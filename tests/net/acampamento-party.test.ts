@@ -152,50 +152,39 @@ describe('acampamento da party', () => {
     expect(c.contas).toEqual({});
   });
 
-  it('o acesso ao baú libera ataque e aura no totem, sem dar gestão nem usar o baú pessoal do dono', () => {
+  it('quem tem gestão inscreve proteção, reforço, ataque e aura com material da party', () => {
     const { s, entrar, acampar, doAcampamento } = montar();
     const dona = entrar('u1#1', 'Lia', 'personagem-lia');
-    const membro = entrar('u2#1', 'Sol', 'personagem-sol', 'arqueiro');
+    const membro = entrar('u2#1', 'Sol', 'personagem-sol');
     acampar(dona, 0);
     s.definirGrupo('u1#1', 'g');
     s.definirGrupo('u2#1', 'g');
     const totem = obter(doAcampamento('totem_acampamento', 'personagem-lia')[0], 'totem');
-    membro.interagir(totem);
-    expect(membro.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
     dona.interagir(totem);
-    dona.acao({ a: 'acampamento', op: 'acesso', nome: 'Sol', nivel: 'bau' });
+    dona.acao({ a: 'acampamento', op: 'acesso', nome: 'Sol', nivel: 'gestao' });
     const a = obter(dona.f.acampamento, 'acampamento');
     const compartilhado = obter(a.compartilhado, 'compartilhado');
-    const escama = { itemId: 'escama_trovejante', ref: null, qtd: 1 };
-    a.caixa.itens.push({ ...escama, invId: 'pessoal' });
-    compartilhado.bau.itens.push({ ...escama, invId: 'party', qtd: 2 });
     const bolsa = obter(membro.e().bolsa, 'bolsa');
-    bolsa.mochila.push({ ...escama, invId: 'mochila' });
+    bolsa.conhecidas = [{ id: 'bola_de_fogo', rank: 1, caminhos: [] }];
+    compartilhado.bau.itens.push(
+      { itemId: 'erva_lunar', invId: 'erva', qtd: 1, ref: null },
+      { itemId: 'minerio_ferro', invId: 'ferro', qtd: 1, ref: null },
+      { itemId: 'escama_trovejante', invId: 'escamas', qtd: 3, ref: null },
+    );
     membro.interagir(totem);
+    membro.acao({ a: 'manter', recurso: 'vigilia' });
+    membro.acao({ a: 'manter', recurso: 'minerio_ferro' });
+    expect(a.grau).toBe(6);
+    expect(a.selos?.map(selo => selo.tipo)).toEqual(['vigilia']);
     const aviso = membro.avisos().at(-1);
     if (aviso?.tipo !== 'banco') throw new Error('totem fechado');
-    expect(aviso.gestao?.podeGerir).toBe(false);
     for (const chave of ['trovao', 'tempestade']) {
-      expect(aviso.opcoes?.find(o => o.chave === chave)).toMatchObject({ indisponivel: false, estoque: { mochila: 1, bau: 2 } });
+      expect(aviso.opcoes?.find(o => o.chave === chave)).toMatchObject({ indisponivel: false, estoque: { mochila: 0, bau: 3 } });
     }
     membro.acao({ a: 'manter', recurso: 'trovao' });
-    expect(bolsa.mochila.some(i => i.invId === 'mochila')).toBe(false);
     membro.acao({ a: 'manter', recurso: 'tempestade', qtd: 2 });
-    expect(a.selos?.map(selo => selo.tipo)).toEqual(['trovao', 'tempestade', 'tempestade']);
+    expect(a.selos?.map(selo => selo.tipo)).toEqual(['vigilia', 'trovao', 'tempestade', 'tempestade']);
     expect(compartilhado.bau.itens).toEqual([]);
-    membro.acao({ a: 'manter', recurso: 'trovao' });
-    expect(a.caixa.itens[0]?.qtd).toBe(1);
-    for (const recurso of ['vigilia', 'madeira_antiga', 'acender', 'recolher', 'pessoal']) {
-      expect(aviso.opcoes?.some(o => o.chave === recurso)).toBe(false);
-      membro.acao({ a: 'manter', recurso });
-      expect(membro.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
-    }
-    membro.acao({ a: 'fila', op: 'remover', i: 1, tipo: 'tempestade' });
-    expect(membro.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
-    dona.acao({ a: 'acampamento', op: 'acesso', nome: 'Sol', nivel: 'nenhum' });
-    membro.acao({ a: 'manter', recurso: 'trovao' });
-    expect(membro.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
-    expect(a.selos).toHaveLength(3);
   });
 
   it('a gestão liberada abre o totem, e a manutenção usa o baú da party', () => {

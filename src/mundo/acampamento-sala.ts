@@ -170,11 +170,11 @@ function slots(b: Balcao, acesso: CaixaAberta): number {
 
 export function avisoDaCaixa(b: Balcao, acesso: CaixaAberta): AvisoDoMundo {
   const { a, propria, compartilhada } = acesso;
-  const opcoes = acesso.totem || propria ? opcoesDoAcampamento(b, a, propria, compartilhada, acesso.gere) : [];
+  const opcoes = opcoesDoAcampamento(b, a, propria, compartilhada, acesso.gere);
   const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
   if (acesso.totem) return { tipo: 'banco', caixa: true, itens: [], ouro: 0, slots: 0, titulo: 'Totem do acampamento',
-    gestao: { podeGerir: acesso.gere, nivelFogueira: a.nivelFogueira ?? 1, fogoMs: Math.max(0, a.acesoAteMs - b.agora), circulo: a.circulo ?? 12, grau: a.grau ?? 0, fila: itensDaFila(a, b.agora), saude: saudeDoAcampamento(a, b.agora, b.ctx.balance.mundo.ciclo) },
-    opcoes: [...(acesso.gere && a.acesoAteMs && a.acesoAteMs <= b.agora ? [{ chave: 'recolher', nome: 'Recolher as brasas' }] : []), ...opcoes.filter(op => op.chave !== 'party' && op.chave !== 'pessoal')] };
+    gestao: { nivelFogueira: a.nivelFogueira ?? 1, fogoMs: Math.max(0, a.acesoAteMs - b.agora), circulo: a.circulo ?? 12, grau: a.grau ?? 0, fila: itensDaFila(a, b.agora), saude: saudeDoAcampamento(a, b.agora, b.ctx.balance.mundo.ciclo) },
+    opcoes: [...(a.acesoAteMs && a.acesoAteMs <= b.agora ? [{ chave: 'recolher', nome: 'Recolher as brasas' }] : []), ...opcoes.filter(op => op.chave !== 'party' && op.chave !== 'pessoal')] };
   return { tipo: 'banco', itens: bau.itens.map(i => ({ ...i })), ouro: bau.ouro, slots: slots(b, acesso), caixa: true,
     titulo: compartilhada ? 'Baú da party' : 'Meu baú pessoal', opcoes: opcoes.filter(op => op.chave === 'party' || op.chave === 'pessoal') };
 }

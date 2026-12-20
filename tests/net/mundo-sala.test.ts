@@ -558,7 +558,7 @@ it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party'
   acao(dono, { a: 'acampamento', op: 'acesso', nome: 'Visita', nivel: 'bau' });
   expect(s.estado.objetos.filter(o => o.tipo === 'barraca_acampamento')).toHaveLength(2);
   interagirCom(s, visita, 'totem_acampamento');
-  expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'banco', gestao: { podeGerir: false } });
+  expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
   interagirCom(s, visita, 'caixa_acampamento');
   const bau = visita.avisos().at(-1);
   // O baú compartilhado soma uma mochila por barraca às duas de base.

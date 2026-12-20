@@ -74,7 +74,6 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
   corpo.classList.add('gestao-acampamento');
   const recebidoEm = o.recebidoEm;
   const itens = o.ctx.conteudo.itens;
-  const { podeGerir } = gestao;
 
   // O resumo: a fogueira (com o tempo correndo), o nível, o círculo e o reforço.
   const resumo = el('section', 'resumo-totem');
@@ -85,8 +84,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     if (recurso) o.enviar({ a: 'manter', recurso });
   });
   const nivel = (gestao.nivelFogueira ?? 1).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-  resumo.append(fogo, chip(t('totem.nivel'), nivel), ...chipsDeSaude(gestao), chip(t('totem.reforco'), `+${String(gestao.grau)}`));
-  if (podeGerir) resumo.append(botaoFogo);
+  resumo.append(fogo, chip(t('totem.nivel'), nivel), ...chipsDeSaude(gestao), chip(t('totem.reforco'), `+${String(gestao.grau)}`), botaoFogo);
 
   // A fila.
   const fila = gestao.fila;
@@ -97,9 +95,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
   const relogios: { span: HTMLElement; s: SeloNaFila }[] = [];
   const lista = el('ol', 'fila-selos');
   if (fila.length === 0) lista.append(el('li', 'fila-vazia', t('totem.filaVazia')));
-  const reordenavel = podeGerir && fila.length > 1;
-  if (reordenavel) corpo.dataset.reordenavel = 'sim';
-  else delete corpo.dataset.reordenavel;
+  if (fila.length > 1) corpo.dataset.reordenavel = 'sim';
   let arrastando: number | null = null;
   fila.forEach((s, i) => {
     const chave = `${String(i)}:${s.tipo}`;
@@ -109,7 +105,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     const cor = s.elemento ? o.ctx.conteudo.elementos.get(s.elemento)?.cor : undefined;
     if (cor) li.style.setProperty('--cor-selo', cor);
     // Arrastar para outra posição (os botões fazem o mesmo para quem não arrasta).
-    if (reordenavel) {
+    if (fila.length > 1) {
       li.draggable = true;
       li.addEventListener('dragstart', (ev) => { arrastando = i; ev.dataTransfer?.setData('text/plain', String(i)); li.classList.add('arrastado'); });
       li.addEventListener('dragend', () => { arrastando = null; li.classList.remove('arrastado'); });
@@ -130,17 +126,13 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     const prazo = el('span', 'prazo-selo');
     relogios.push({ span: prazo, s });
     const detalhes = el('span', 'detalhe-selo', t('totem.detalhe', { nivel: s.nivel, vida: s.vida }));
-    info.append(titulo, prazo, detalhes);
-    if (opcoes.some(op => op.chave === s.tipo)) info.append(botao('Inscrever mais deste selo', () => {
+    info.append(titulo, prazo, detalhes, botao('Inscrever mais deste selo', () => {
       abrir('inscrever');
       escolher(s.modo);
       const campo = cartas.querySelector<HTMLInputElement>('[data-chave="qtd-' + s.tipo + '"]');
       campo?.closest('article')?.scrollIntoView({ block: 'nearest' });
       campo?.focus({ preventScroll: true });
     }, false, 'botao-selo'));
-    li.append(posicao, info);
-    lista.append(li);
-    if (!podeGerir) return;
     const acoes = el('div', 'acoes-selo');
     // Ícones do jogo (sem pictograma, D-067): setas para subir e descer, texto curto para topo e fim.
     const mover = (para: number, rotulo: string, conteudo: string | Element, desligado: boolean) => {
@@ -171,7 +163,8 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
       apagar.setAttribute('aria-label', `${t('totem.apagar')}: ${s.nome}`);
       acoes.append(apagar);
     }
-    li.append(acoes);
+    li.append(posicao, info, acoes);
+    lista.append(li);
   });
 
   // O que inscrever, por categoria.
@@ -194,8 +187,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
       cartas.append(carta);
     }
   };
-  const categorias = CATEGORIAS.filter(modo => opcoes.some(op => categoriaDe(op.chave) === modo));
-  for (const modo of categorias) abas.append(comChave(botao(rotuloCategoria(modo), () => { escolher(modo); }), modo));
+  for (const modo of CATEGORIAS) abas.append(comChave(botao(rotuloCategoria(modo), () => { escolher(modo); }), modo));
 
   // D-217: a party (acessos, mescla) e mudar ou levantar o acampamento, para o dono; para o membro, de quem é.
   const party = desenharPartyNoTotem(gestao.party, ui.party, o.enviar, o.redesenhar);
@@ -211,15 +203,15 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     party: el('section', 'pagina-totem'),
   };
   paginas.fila.append(cabecalho, lista);
-  paginas.inscrever.append(paragrafo(t(podeGerir ? 'totem.inscreverDica' : 'totem.inscreverDicaBau')), abas, cartas);
+  paginas.inscrever.append(paragrafo(t('totem.inscreverDica')), abas, cartas);
   paginas.party.append(party);
-  const temParty = podeGerir && party.childElementCount > 0;
+  const temParty = party.childElementCount > 0;
   const seletor = linhaDeAcoes();
   seletor.classList.add('paginas-totem');
   seletor.setAttribute('role', 'tablist');
   const rotulos: Record<PaginaDoTotem, string> = {
     fila: t('totem.pagina.fila', { n: fila.length }),
-    inscrever: t(podeGerir ? 'totem.inscreverTitulo' : 'totem.inscrever'),
+    inscrever: t('totem.inscreverTitulo'),
     party: t('totem.pagina.party'),
   };
   const abrir = (p: PaginaDoTotem) => {
@@ -268,7 +260,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     if (resumo.isConnected) window.setTimeout(contar, 1000);
   };
   contar();
-  escolher(categorias.includes(ui.categoria) ? ui.categoria : categorias[0] ?? 'ataque');
+  escolher(ui.categoria);
 }
 
 /** 14/12/2026: a saúde real (círculo e todos os selos da fila) e o escudo que apanha agora, com a barra de cada um. */

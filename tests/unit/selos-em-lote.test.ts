@@ -32,17 +32,19 @@ function montar() {
 }
 
 describe('selos em lote', () => {
-  it('aceita cada elemento da fusão conhecida e preserva o material de um elemento desconhecido', () => {
+  it('o dono pode inscrever ataques e auras mesmo de elementos fora da fusão aprendida', () => {
     const { bolsa, a, b } = montar();
     bolsa.conhecidas = [{ id: 'f__projetil_fogo__feixe_gelo__explosao_raio', rank: 1, caminhos: [] }];
-    bolsa.mochila = ['pano_cultista', 'cristal_de_gelo', 'escama_trovejante', 'madeira_antiga'].map(itemId => ({ itemId, invId: itemId, qtd: 1, ref: null }));
+    bolsa.mochila = ['pano_cultista', 'cristal_de_gelo', 'escama_trovejante', 'madeira_antiga'].map(itemId => ({ itemId, invId: itemId, qtd: itemId === 'madeira_antiga' ? 2 : 1, ref: null }));
     const opcoes = opcoesDoAcampamento(b, a, true, false);
-    for (const tipo of ['brasa', 'geada', 'trovao', 'estaca']) {
-      expect(opcoes.find(o => o.chave === tipo)?.indisponivel).toBe(tipo === 'estaca');
-      expect(manterDefesa(b, a, tipo)).toBe(tipo !== 'estaca');
+    const tipos = ['brasa', 'geada', 'trovao', 'estaca', 'raizes'];
+    for (const tipo of tipos) {
+      expect(opcoes.find(o => o.chave === tipo)?.indisponivel).toBe(false);
+      expect(manterDefesa(b, a, tipo)).toBe(true);
     }
-    expect(a.selos?.map(s => s.tipo)).toEqual(['brasa', 'geada', 'trovao']);
-    expect(bolsa.mochila).toMatchObject([{ itemId: 'madeira_antiga', qtd: 1 }]);
+    expect(a.selos?.map(s => s.tipo)).toEqual(tipos);
+    expect(bolsa.mochila).toHaveLength(0);
+    expect(manterDefesa(b, a, 'raizes')).toBe(false);
   });
 
   it('conta o estoque da mochila e dos baús e gasta primeiro a mochila', () => {
