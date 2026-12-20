@@ -46,6 +46,7 @@ export interface QuadroVivo {
  * tela). O atlas não usa: quem desenha o personagem no lugar dele (render/cena3d/vivos3d.ts) precisa.
  */
 export interface LugarDoVivo {
+  jogador?: boolean;
   travessia?: import('../movimento/travessia-visual').TravessiaVisual | undefined;
   druida?: boolean;
   astral?: import('../../combat/druida/dados').Animal | undefined;

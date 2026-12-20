@@ -563,7 +563,7 @@ export class CamadaEntidades {
       ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado, retorta: e.retorta,
         instanteRetorta: q.instanteRetorta,
       }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
-        travessia: q.ajuste?.travessia, druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
+        travessia: q.ajuste?.travessia, jogador: e.arquetipo === 'jogador', druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
         astral: movimento?.astral, impulso: movimento?.impulso, impulsoMs: q.ajuste?.desdeMs ?? 0,
         ira: ira ? { basico: !!habilidade && ehBasico(e, habilidade), reduzido: q.reduzido } : undefined,
         rastro: m.golpe && RASTRO_DE_PERTO.has(m.golpe) ? (ira ? COR_FRENESI : m.corRastro) : null }) // D-221: a cena 3D põe no lugar
@@ -587,7 +587,7 @@ export class CamadaEntidades {
     }
     if (m.vivo) m.vivo.visible = false;
     // Não iniciar a transferência de uma folha inteira enquanto o GLB chega.
-    // A silhueta mantém o alvo visível. Um GLB que falhou ainda pode usar o atlas.
+    // O jogador já tem corpo provisório na cena 3D. Um GLB que falhou ainda pode usar o atlas.
     if (emVivo && this.o.vivos?.carregando?.(modeloVivo)) return esconder();
     if (!atlas || !atlas.existe(escolha.modelo)) return esconder();
     const n = atlas.quadrosDe(escolha.modelo, estado);
