@@ -111,24 +111,33 @@ export function capturar(q: Quadro, ocupados: Set<string>): void {
     alvos.sort((a,b) => Number(b.id === prioritaria) - Number(a.id === prioritaria));
     u.capturados = alvos.slice(0,LIMITE_CAPTURA.inimigos).map(e=>e.id);
   }
+  const puxar = pulsoDeAtracao(u,idade);
   for (const id of u.capturados) {
     if (ocupados.has(id)) continue;
     const e = inimigo(q,id);
     if (!e || distancia(e,u)>u.raio || !visivel(q,u,e)) continue;
     ocupados.add(id);
     if (u.tipo === 'horizonte' && id === u.hospedeiro) continue;
-    const passo = t < 0.5 ? 16 : 8;
-    if (idade % passo !== 0 || distancia(e,u) < 1.2) continue;
+    if (!puxar || distancia(e,u) < 1.2) continue;
     const giro = (u.tipo === 'disco' ? 0.94 : 0.45) * (1-t);
     mover(q,e,projetar(e,rumo(e,u),1,giro),1,true);
   }
 }
 
+// Fase contínua em centésimos de tick. A frequência dobra na segunda metade.
+// Arredondar o intervalo perderia vários dos pequenos ganhos a cada dez níveis.
+export function pulsoDeAtracao(u: UltimateAlquimica, idade: number): boolean {
+  const duracao = u.fim-u.inicio;
+  const pulsos = (i:number) => Math.floor((2*i+Math.max(0,2*i-duracao))*(u.atracaoPct??100)/3200);
+  return pulsos(idade)>pulsos(idade-1);
+}
+
 export function colapsar(q: Quadro, etapa: string, primeiro: boolean): void {
   const { u } = q;
+  const raio = u.raioDano ?? u.raio;
   const dentro = u.capturados.flatMap(id => {
     const e = inimigo(q,id);
-    return e && distancia(e,u)<=u.raio && visivel(q,u,e) ? [e] : [];
+    return e && distancia(e,u)<=raio && visivel(q,u,e) ? [e] : [];
   });
   if (u.tipo === 'supernova' && primeiro) {
     for (const e of dentro) {
@@ -144,7 +153,7 @@ export function colapsar(q: Quadro, etapa: string, primeiro: boolean): void {
       const a = i*Math.PI/3;
       const d = { x:Math.cos(a), y:Math.sin(a) };
       const inicio = projetar(u,d,2);
-      const ponta = projetar(inicio,d,0,u.raio);
+      const ponta = projetar(inicio,d,0,raio);
       if (!visivel(q,u,inicio)) continue;
       fio(q,inicio,ponta,etapa);
       u.pontos.push(ponta);
@@ -154,14 +163,14 @@ export function colapsar(q: Quadro, etapa: string, primeiro: boolean): void {
   // O capturado recebe o colapso com a massa acumulada mesmo se estiver sobre um fio.
   // Os fios só atingem os demais. O deslocamento vem por último para preservar a geometria.
   const aquecidos = u.tipo === 'eclipse'
-    ? proximos(q,u,u.raio+3).filter(e=>calor(q,e)>0 && e.id !== u.alvo).slice(0,4).map(ponto)
+    ? proximos(q,u,raio+3).filter(e=>calor(q,e)>0 && e.id !== u.alvo).slice(0,4).map(ponto)
     : undefined;
   const bonusPct = Math.min(28, 2 * (u.detritos + u.tiros));
   for (const e of dentro) atingir(q,e,etapa,bonusPct);
   if (aquecidos) for (const e of aquecidos) fio(q,u,e,etapa);
   if (u.tipo === 'orbita') for (const ponta of u.pontos) fio(q,u,ponta,etapa);
-  if (u.tipo === 'errante') fio(q,u,projetar(u,u.dir,0,u.raio),etapa,1.4);
-  if (u.tipo === 'disco') fio(q,u,projetar(u,u.rumo,u.raio+2),etapa,1.3);
+  if (u.tipo === 'errante') fio(q,u,projetar(u,u.dir,0,raio),etapa,1.4);
+  if (u.tipo === 'disco') fio(q,u,projetar(u,u.rumo,raio+2),etapa,1.3);
   for (const e of dentro) {
     if (u.tipo === 'disco') mover(q,e,projetar(e,u.rumo,1),4);
     if (u.tipo === 'supernova') mover(q,e,projetar(e,u.rumo,1),3);

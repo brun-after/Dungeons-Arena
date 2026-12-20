@@ -423,6 +423,8 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
     ...(estado.solos ? { solos: estado.solos.map((s) => ({ ...s })) } : {}),
     ...(estado.bombas && { bombas: estado.bombas.map(b => ({ ...b, fonte: { ...b.fonte }, ...(b.alvos && { alvos: [...b.alvos] }), ...(b.impactosIrmaos && { impactosIrmaos: b.impactosIrmaos.slice() }), ...(b.oficio && { oficio: { ...b.oficio, atingidos: [...b.oficio.atingidos] } }) })) }),
     ...(estado.residuos && { residuos: estado.residuos.map(r => ({ ...r, ...(r.corpos && { corpos: [...r.corpos] }),
+      ...(r.escorreAte && { escorreAte: {...r.escorreAte} }),
+      ...(r.aderidos && { aderidos: r.aderidos.map(a=>({...a})) }),
       ...(r.deslizaram && { deslizaram: r.deslizaram.slice() }),
       ...(r.enraizados && { enraizados: r.enraizados.slice() }),
       ...(r.desviosVisuais && { desviosVisuais: [...r.desviosVisuais] }),

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BotDeDuelo } from '../../src/bench/bot-duelo';
+import { singularidadeNoNivel } from '../../src/combat/alquimista/alcance';
+import { pulsoDeAtracao } from '../../src/combat/alquimista/ultimates-eter';
 import { pedirFormula } from '../../src/combat/alquimista/comandos';
 import { idFormula } from '../../src/combat/alquimista/tipos';
 import { fonteDaHabilidade } from '../../src/combat/acao';
@@ -76,14 +78,46 @@ describe('Ultimates da manopla',()=>{
     ate(42);
     expect(u).toMatchObject({x:6,y:4});
   });
-  it('os seis núcleos têm raio 6 e crescem nos marcos 2 e 4',()=>{
+  it('os seis núcleos crescem por nível, sem saltos de raio nos ranks nem crescimento além do nível 100',()=>{
     const {e,usar}=cena();
     const ids=Object.keys(FENOMENOS).filter(id=>eter(usar(id)));
     expect(ids).toHaveLength(6);
-    for(const id of ids) for(const [nivel,raio] of [[1,6],[15,7],[60,8]] as const) {
+    for(const id of ids) for(const [nivel,raio,dano] of [[1,4.225,4.225],[30,7,7],[65,7.875,7.5],[100,8.75,8],[120,8.75,8]] as const) {
       e.nivel=nivel;
-      expect(usar(id).raio).toBe(raio);
+      expect(usar(id)).toMatchObject({raio,raioDano:dano});
     }
+    for(let n=2;n<=100;n++) {
+      const delta=singularidadeNoNivel(n).raio-singularidadeNoNivel(n-1).raio;
+      expect(delta).toBeCloseTo(n<=30 ? (7-4.225)/29 : .025);
+    }
+  });
+  it('a frequência dos puxões sobe em degraus de dez níveis e fica fixada no lançamento',()=>{
+    const {e,usar}=cena();
+    for(let n=10;n<=100;n+=10) {
+      e.nivel=n-1;
+      const antes=usar('ult_jardim_de_cristal');
+      e.nivel=n;
+      const depois=usar('ult_jardim_de_cristal');
+      expect(depois.atracaoPct).toBe(100+3*n/10);
+      expect(antes.atracaoPct).toBe(97+3*n/10);
+    }
+    const contar=(nivel:number)=>{
+      e.nivel=nivel;
+      const u=usar('ult_jardim_de_cristal');
+      return Array.from({length:u.fim-u.inicio},(_,i)=>i+1).filter(i=>pulsoDeAtracao(u,i)).length;
+    };
+    expect(contar(100)).toBeGreaterThan(contar(1));
+  });
+  it('o anel externo captura sem dar dano de colapso a quem permanece nele',()=>{
+    const {estado,e,usar,ate,inimigo,saida}=cena();
+    e.nivel=100;
+    const alvo=inimigo('borda',10,8);
+    alvo.arquetipo='boss';
+    estado.entidades.push(alvo);
+    const u=usar('ult_jardim_de_cristal',e,{x:2,y:5});
+    ate(u.fim);
+    expect(u.capturados).toContain(alvo.id);
+    expect(saida.some(ev=>ev.t==='impacto' && ev.alvoId===alvo.id)).toBe(false);
   });
   it('o núcleo anterior prevalece no cruzamento',()=>{
     const {estado,usar,ate,inimigo,jogador}=cena();
@@ -96,7 +130,7 @@ describe('Ultimates da manopla',()=>{
     expect(Object.values(FENOMENOS)).toHaveLength(21);
     expect(u.capturados).toEqual(['c']);
     expect(v.capturados).toEqual([]);
-    expect(u.raio).toBeGreaterThanOrEqual(6);
+    expect(u.raio).toBe(4.225);
   });
   it('respeita cobertura, chefes imóveis e aliados',()=>{
     const mapa=SALA_ABERTA.map((linha,i)=>i===5?'#......#...#':linha);

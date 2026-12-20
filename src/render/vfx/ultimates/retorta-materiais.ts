@@ -19,6 +19,13 @@ const vertice = `
     #include <defaultnormal_vertex>
     n=normalize(transformedNormal);
     vec3 q=position;
+    #ifdef TRILHA
+      // Veios e largura variam em coordenadas do chão, inclusive nas emendas.
+      vec2 mundo=(instanceMatrix*vec4(q,1.)).xz;
+      q.z*=.88+.21*sin(5.*mundo.x+3.*mundo.y)+.13*sin(7.*mundo.y-2.*mundo.x);
+      p.xz=(instanceMatrix*vec4(q,1.)).xz;
+      p.y=abs(position.x);
+    #endif
     #ifdef VOLUME
       mat3 base=mat3(m);
       vec3 olhar=vec3(cross(base[1],base[2]).z,cross(base[2],base[0]).z,cross(base[0],base[1]).z);
@@ -122,6 +129,18 @@ const seiva = margem+`
     cor+=b*(.14*veio+.39*filete+.16*bolha*quente);
     cor+=ouro*(.08*anel+.15*bolha+.81*reflexoAgua+.26*filete*veio);
 `+sombra;
+// O brilho acompanha só as laterais. Nas emendas, a resina tem a mesma cor
+// e opacidade em ambos os trechos, sem contorno transversal entre passadas.
+const trilha=margem+`
+    float borda=filete*(1.-smoothstep(.42,.74,y));
+    float mel=smoothstep(.28,.79,turbulencia);
+    float fibra=fio(onda+.18*turbulencia-.54,.054);
+    float luzMel=fio(onda-.66,.038)*smoothstep(.45,.67,turbulencia);
+    cor=mix(a,b,.18+.5*mel)*(.26+.53*onda*onda);
+    cor+=ouro*(.11*fibra+.59*luzMel+.81*reflexoAgua+.35*borda);
+    cor+=b*(.19*borda+.13*anel*mel);
+    op=.97*(1.-smoothstep(.74,1.,r));
+`;
 const petroleo=margem+`
     vec3 iris=.5+.5*cos(11.*turbulencia+6.*onda+vec3(1.4,-1.2,.9));
     cor=vec3(.019,.011,.033)+a*.21+b*(.19*filete+.055*onda)+iris*vec3(.095,.086,.19)*onda;
@@ -213,7 +232,7 @@ const haste=`
     op=.81;
 `;
 
-const fragmentos={ vidro, gotas, seiva, petroleo, azougue, cinza, bruma, labareda, halo, gema, pedra,
+const fragmentos={ vidro, gotas, seiva, trilha, petroleo, azougue, cinza, bruma, labareda, halo, gema, pedra,
   nucleo, plasma, brilho, fita, haste };
 
 export function material(tipo:keyof typeof fragmentos) {
@@ -221,7 +240,7 @@ export function material(tipo:keyof typeof fragmentos) {
   const volume=tipo==='halo'||tipo==='bruma'||tipo==='brilho'||tipo==='labareda';
   return new THREE.ShaderMaterial({
     name:'retorta-'+tipo, transparent:!solido, depthWrite:solido,
-    defines:{ ...(volume && { VOLUME:1 }), ...(tipo==='labareda' && { CHAMA:1 }) },
+    defines:{ ...(volume && { VOLUME:1 }), ...(tipo==='labareda' && { CHAMA:1 }), ...(tipo==='trilha' && { TRILHA:1 }) },
     uniforms:{ tempo:{ value:0 } },
     blending:tipo==='halo'||tipo==='brilho'?THREE.AdditiveBlending:THREE.NormalBlending,
     vertexShader:vertice, fragmentShader:base+fragmentos[tipo]+fim,

@@ -54,6 +54,15 @@ export function deslocar(s: EstadoJogo, ctx: ContextoSimulacao, o: Entidade, cen
   return moveu;
 }
 
+/** Na faixa interna o Éter vence duas casas. Recalcula a direção entre elas
+ * para não passar do eixo do polo em trajetórias diagonais. */
+export function puxarPeloEter(s: EstadoJogo, ctx: ContextoSimulacao, o: Entidade, centro: Celula, raio: number) {
+  const perto = distancia(o,centro) <= raio*.76;
+  if (!deslocar(s,ctx,o,centro,-1)) return false;
+  if (perto) deslocar(s,ctx,o,centro,-1);
+  return true;
+}
+
 /** Uma colisão usa a mesma rolagem, defesas, runa, XP e autoria dos demais golpes. */
 export function ferir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, a: Formula, mult: number, out: EventoSimulacao[], b?: Bomba, i = 0, id?: number) {
   if (!vivo(o) || !podeFerir(e, o, ctx.modo)) return;

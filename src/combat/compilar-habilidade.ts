@@ -336,8 +336,7 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
   const leituras = def.leituras ? (op.leituras ?? []).filter((l) => l.faixa > 0 && def.leituras?.[l.estilo]) : [];
   // D-161: e os ajustes da skill (raio, saltos, conjuração...) e os efeitos ao abater que elas prometem.
   if (leituras.length > 0) Object.assign(h, aplicarLeituras(h, def.leituras, leituras));
-  // Só os seis grandes núcleos da Retorta ultrapassam o teto de cinco células. A mira,
-  // o Grimório e a simulação usam o mesmo raio de captura, com os marcos de rank.
+  // Raio de catálogo por rank. A singularidade efetiva usa o nível exato ao lançar.
   if (b.tags.includes('ultimate') && b.visual?.assinatura === 'ult_alquimista' && b.raioArea === 6) {
     h.raioArea = Math.min(8, raio);
   }

@@ -10,7 +10,7 @@ import { vivo, type Entidade } from '../../entities/entidade';
 import { podeFerir } from '../../modos/relacao';
 import { tiroLivre } from '../linha-de-tiro';
 import { capturar, compactar, elo } from './marcos';
-import { deslocar, distancia, explosao, ferir, ponto, presa, propriedade, proximos } from './impactos';
+import { deslocar, distancia, explosao, ferir, ponto, presa, propriedade, proximos, puxarPeloEter } from './impactos';
 import { caminhoFormula } from './oficio';
 import { contem, expirarCapturas, idFormula, LIMITE, livre, MAX_CAPTURAS_VISUAIS, par, registrarCaptura,
   type Bomba, type Formula, type Residuo } from './tipos';
@@ -174,7 +174,8 @@ function atrair(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo) 
     if (b.donoId !== e.id || !livre(b) || distancia(b,r)>r.raio || !tiroLivre(s,ctx,ponto(b),r)) continue;
     // Uma carga na borda conserva o prazo de chegada. Renovar o prazo a cada
     // pulso mantinha a Resina eternamente a caminho do centro.
-    const passos = Math.max(1,Math.ceil(distancia(b,r)/0.22));
+    const d = distancia(b,r);
+    const passos = Math.max(1,Math.ceil(d/(.22+.12*(1-d/r.raio))));
     if (b.x !== r.x || b.y !== r.y) acompanhar(b,'bomba');
     b.vx = (r.x-b.x)/passos; b.vy = (r.y-b.y)/passos;
     b.chegada = Math.min(b.chegada,s.tick+passos);
@@ -207,6 +208,45 @@ function desacelerar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Enti
   aplicarEfeito(s,ctx,o,construirEfeito('atolado',{duracaoMs:650,pct:30}),{id:e.id,...ponto(r)},null,out);
 }
 
+// Cada contato herda apenas a cola e o prazo da gota original. Não cria novos
+// campos, frascos, explosões ou polos. O primeiro vínculo de cada alvo prevalece.
+function espalharResina(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, out: EventoSimulacao[]) {
+  const vistos = new Set<string>();
+  const fontes: Entidade[] = [];
+  const aderidos: NonNullable<Residuo['aderidos']> = [];
+  function incluir(o: Entidade, de?: string) {
+    if (vistos.has(o.id) || !vivo(o) || !podeFerir(e,o,ctx.modo) ||
+        o.efeitos.some(f=>f.tipo==='imune_dano' && f.ateTick>s.tick)) return;
+    vistos.add(o.id);
+    fontes.push(o);
+    desacelerar(s,ctx,e,o,r,out);
+    if (o.id === r.presa) return;
+    aderidos.push({id:o.id,...(de && {de})});
+  }
+  const host = r.presa && buscarEntidade(s,r.presa);
+  if (host) incluir(host);
+  for (const a of r.aderidos??[]) {
+    const o = buscarEntidade(s,a.id);
+    if (o) incluir(o,a.de);
+  }
+  if (r.escorreAte && !r.presa) for (const o of proximos(s,ctx,e,r,r.raio)) incluir(o);
+  // A fila cresce durante a visita, inclusive se toda a fileira já estiver em contato.
+  for (const o of fontes) {
+    for (const vizinho of proximos(s,ctx,e,o,1.65)) incluir(vizinho,o.id);
+  }
+  if (aderidos.length) r.aderidos = aderidos;
+  else delete r.aderidos;
+  for (const a of aderidos) {
+    if (!a.de) continue;
+    const de = buscarEntidade(s,a.de), alvo = buscarEntidade(s,a.id);
+    if (!de || !alvo || !vistos.has(a.de) || distancia(de,alvo)>3 || !tiroLivre(s,ctx,de,alvo)) {
+      delete a.de;
+    } else if (distancia(de,alvo)>1.65 && (alvo.tracao?.fim??0)<=s.tick) {
+      deslocar(s,ctx,alvo,de,-1);
+    }
+  }
+}
+
 function pulsar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, out: EventoSimulacao[]) {
   const lista = proximos(s,ctx,e,r,r.raio).slice(0,r.caco?3:8);
   const eter=contem(r,'eter');
@@ -226,7 +266,7 @@ function pulsar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, 
       if(duro) { desacelerar(s,ctx,e,o,r,out); continue; }
     }
     if (eter && o.id !== r.presa && (o.tracao?.fim??0)<=s.tick) {
-      const movido = deslocar(s,ctx,o,r,-1);
+      const movido = puxarPeloEter(s,ctx,o,r,r.raio);
       if (movido && r.presa && distancia(o,r)<1.6) {
         const host = buscarEntidade(s,r.presa);
         if (host) ferir(s,ctx,e,host,'eter',0.18,out,undefined,1);
@@ -286,6 +326,9 @@ export function processarCampos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
         }
       }
       atrair(s,ctx,e,r);
+    }
+    if (idade%6===0 && contem(r,'resina') && !contem(r,'oleo') && (r.presa || r.aderidos || r.escorreAte)) {
+      espalharResina(s,ctx,e,r,out);
     }
     if (idade%18===0) pulsar(s,ctx,e,r,out);
   }

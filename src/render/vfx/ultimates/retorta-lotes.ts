@@ -1,4 +1,4 @@
-import { gema, lagrima, lasca, poca } from './retorta-formas';
+import { faixaDeResina, gema, lagrima, lasca, poca } from './retorta-formas';
 import { material } from './retorta-materiais';
 import * as THREE from 'three';
 import type { Formula } from '../../../combat/alquimista/tipos';
@@ -79,6 +79,7 @@ export class LotesAlquimicos {
     halo:lote(new THREE.SphereGeometry(1,12,8),material('halo'),400),
     gema:lote(gema(),this.gema,360),
     seiva:lote(poca(),material('seiva'),208),
+    trilha:lote(faixaDeResina(),material('trilha'),288),
     petroleo:lote(poca(),material('petroleo'),88),
     azougue:lote(poca(),material('azougue'),120),
     cinza:lote(poca(),material('cinza'),64),
@@ -93,7 +94,7 @@ export class LotesAlquimicos {
     for (const [nome,{mesh}] of this.grupos) {
       mesh.name='retorta-'+nome;
       // Desenhar o chão antes dos volumes transparentes, e os reflexos por último.
-      mesh.renderOrder=['seiva','petroleo','azougue','cinza'].includes(nome)?-2:
+      mesh.renderOrder=['seiva','trilha','petroleo','azougue','cinza'].includes(nome)?-2:
         nome==='bruma'?-1:nome==='brilho'||nome==='halo'?2:0;
       mesh.visible=false;
       cena.add(mesh);

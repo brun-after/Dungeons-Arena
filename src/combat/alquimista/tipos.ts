@@ -74,6 +74,8 @@ export function registrarCaptura(foco: FocoDeCaptura, origem: Celula, tick: numb
 }
 
 export interface Residuo extends Celula, Dose {
+  escorreAte?: Celula;
+  aderidos?: { id: string; de?: string }[];
   capturasVisuais?: CapturaVisual[];
   desviosVisuais?: number[];
   caco?: boolean; trilhaDe?: number; enraizados?: string[]; deslizaram?: string[];

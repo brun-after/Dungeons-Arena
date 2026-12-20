@@ -31,6 +31,11 @@ export function fenomenoDe(id: string): Fenomeno | undefined {
   return Object.hasOwn(FENOMENOS, id) ? FENOMENOS[id as keyof typeof FENOMENOS] : undefined;
 }
 
+export function buracoNegro(id:string) {
+  const tipo = fenomenoDe(id);
+  return tipo==='horizonte' || tipo==='supernova' || tipo==='orbita' || tipo==='disco' || tipo==='errante' || tipo==='eclipse';
+}
+
 
 export interface UltimateAlquimica extends Celula {
   id: number;
@@ -44,6 +49,8 @@ export interface UltimateAlquimica extends Celula {
   repetir?: number;
   repetida?: boolean;
   raio: number;
+  raioDano?: number;
+  atracaoPct?: number;
   origem: Celula;
   mira: Celula;
   rumo: Celula;

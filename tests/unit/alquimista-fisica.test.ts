@@ -4,7 +4,7 @@ import { posicaoTracao } from '../../src/render/vfx/ultimates/retorta-tracao';
 import { deslocar } from '../../src/combat/alquimista/impactos';
 import { describe, expect, it } from 'vitest';
 import type { Celula, Comando } from '../../src/core/comandos';
-import { criarEstado } from '../../src/core/estado';
+import { clonarEstado, criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
 import { simular } from '../../src/core/simulacao';
 import { ticksDe } from '../../src/core/tempo';
@@ -315,18 +315,63 @@ describe('Alcance, controle e contato da Retorta',()=>{
     expect(b.vx).toBeLessThan(0);
   });
 
-  it('o Éter com Resina desloca uma vez por pulso e conserva o polo de quatro casas',()=>{
+  it('o Éter puro alcança quatro células e puxa com mais força na faixa interna',()=>{
+    for (const [x,fim] of [[9,9],[8,7],[7,5]] as const) {
+      const {s,ctx,j,alvo}=cena('eter','resina',x);
+      expect(deixarResiduo(s,j,{x:4,y:5},'eter').raio).toBeCloseTo(3.25*1.3);
+      processarCampos(s,ctx,[]);
+      expect(alvo.x).toBe(fim);
+    }
+  });
+
+  it('a Resina propaga pelos vizinhos, puxa pelo contato anterior e expira sem gerar campos',()=>{
+    const {s,ctx,j,alvo}=cena('resina','eter',4);
+    const criar=(id:string,x:number)=>criarInimigo(obter(ctx.conteudo.presets.get('boneco')),id,x,5,ctx.balance);
+    const b=criar('b',5), c=criar('c',6), d=criar('d',9);
+    s.entidades.push(b,c,d);
+    const r=deixarResiduo(s,j,alvo,'resina');
+    r.presa=alvo.id;
+    processarCampos(s,ctx,[]);
+    expect(r.aderidos).toEqual([{id:b.id,de:alvo.id},{id:c.id,de:b.id}]);
+    expect(c.efeitos.some(f=>f.tipo==='atolado')).toBe(true);
+    const copia=clonarEstado(s);
+    expect(copia.residuos?.[0]?.aderidos?.[0]).not.toBe(r.aderidos?.[0]);
+    c.x=c.px=8;
+    s.tick+=6;
+    processarCampos(s,ctx,[]);
+    expect(r.aderidos?.at(-1)).toEqual({id:d.id,de:c.id});
+    expect(c.x).toBe(7);
+    expect(s.residuos).toHaveLength(1);
+    s.tick=r.ateTick;
+    processarCampos(s,ctx,[]);
+    expect(s.residuos).toBeUndefined();
+  });
+
+  it('o rastro da dose também transmite a cola, sem atravessar a parede',()=>{
+    const {s,ctx,j,alvo}=cena('resina','eter',4,true);
+    const protegido=criarInimigo(obter(ctx.conteudo.presets.get('boneco')),'outro',6,5,ctx.balance);
+    s.entidades.push(protegido);
+    beber(s,ctx,j,'resina',undefined,[]);
+    j.y=j.py=6;
+    s.tick+=12;
+    processarCorpo(s,ctx,[]);
+    processarCampos(s,ctx,[]);
+    expect(s.residuos?.[0]).toMatchObject({escorreAte:{x:3,y:6},aderidos:[{id:alvo.id}]});
+    expect(protegido.efeitos).toEqual([]);
+  });
+
+  it('o Éter com Resina acelera no segundo pulso ao se aproximar do polo',()=>{
     const {s,ctx,j,alvo}=cena('eter','resina',8);
     const host=criarInimigo(obter(ctx.conteudo.presets.get('boneco')),'host',4,5,ctx.balance);
     s.entidades.push(host);
     const polo=deixarResiduo(s,j,host,'resina','eter');
     polo.presa=host.id;
-    expect(polo.raio).toBe(4);
+    expect(polo.raio).toBe(5.2);
     processarCampos(s,ctx,[]);
     expect(alvo.x).toBe(7);
     s.tick+=18;
     processarCampos(s,ctx,[]);
-    expect(alvo.x).toBe(6);
+    expect(alvo.x).toBe(5);
   });
 
   it('beber o núcleo exige caminhar para puxar, sem criar uma cadeia de implosões',()=>{

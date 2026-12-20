@@ -4,6 +4,7 @@ import { eter, projetar, type UltimateAlquimica } from '../../../combat/alquimis
 import type { P } from '../cena';
 import { CELULA_PX } from '../../camera-calculo';
 import { alturaBomba, borda, cores, faseNucleo } from './retorta-visual';
+import type { TrilhasDeResina } from './retorta-resina';
 
 type Projetar = (x:number,y:number)=>P;
 const tau=Math.PI*2;
@@ -101,14 +102,31 @@ function trajetoria(g: Graphics,u:UltimateAlquimica,proj:Projetar,tick:number,tr
   }
 }
 
-export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha:number,tresD:boolean,reduzido:boolean,perto?:(x:number,y:number)=>boolean):void {
+export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha:number,tresD:boolean,reduzido:boolean,perto?:(x:number,y:number)=>boolean,resina?:TrilhasDeResina):void {
   if(tresD) return;
   const tick=estado.tick+alpha;
   for(const u of estado.ultimatesAlquimicas ?? []) {
     if (!perto || perto(u.x,u.y)) trajetoria(g,u,proj,tick,tresD,reduzido);
   }
+  resina?.iniciar(estado.tick);
   for(const r of estado.residuos ?? []) {
     if(perto&&!perto(r.x,r.y)) continue;
+    resina?.campo(estado,r,(de,ate,w,k)=>{
+      const a=proj(de.x,de.y), b=proj(ate.x,ate.y);
+      const x=(a.x+b.x)/2, y=(a.y+b.y)/2+Math.sin(k)*w*6;
+      const faixa=w*CELULA_PX;
+      g.moveTo(a.x,a.y).quadraticCurveTo(x,y,b.x,b.y).stroke({color:0x9a5210,width:faixa*1.55,alpha:.61,cap:'round'});
+      g.moveTo(a.x,a.y).quadraticCurveTo(x,y,b.x,b.y).stroke({color:0xffce58,width:faixa*.32,alpha:.55,cap:'round'});
+      g.circle(x+faixa*Math.sin(2*k),y,faixa*.14).fill(0xe5982e);
+    },(alvo,de)=>{
+      const p=proj(alvo.x,alvo.y);
+      if(de) {
+        const q=proj(de.x,de.y);
+        g.moveTo(q.x,q.y-7).quadraticCurveTo((p.x+q.x)/2,(p.y+q.y)/2+5,p.x,p.y-7).stroke({color:0xffbb42,width:2});
+      }
+      g.ellipse(p.x,p.y-5,3,5).fill(0xffbf43);
+    });
+    if(resina && (r.escorreAte || r.presa) && r.a==='resina' && !r.b) continue;
     const [a,b]=cores(r);
     for(let i=0;i<=24;i++) {
       const ang=i*tau/24;
@@ -118,6 +136,7 @@ export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha
     }
     g.fill({color:a,alpha:0.24}).stroke({color:b,alpha:0.65,width:1.4});
   }
+  resina?.finalizar();
   for(const b of estado.bombas ?? []) {
     if(perto&&!perto(b.x,b.y)) continue;
     const [cor,outra]=cores(b);
