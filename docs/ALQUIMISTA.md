@@ -9,7 +9,7 @@ O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de clas
 | 1 ou 2 | Prepara uma fórmula sem custo. |
 | 1 → 1 ou 2 → 2 | Arremessa a fórmula pura. |
 | 1 → 2 ou 2 → 1 | Mistura as duas. Qualquer uma das duas teclas confirma o arremesso. |
-| V durante o preparo | Bebe a substância. Sem preparo, desliza. |
+| V durante o preparo | Bebe a substância e regenera vida enquanto durar a mutação. Sem preparo, desliza. |
 | Selecionar um aliado e arremessar | Reveste os ataques dele e prende a bomba ao aliado por até 6 s. Atravessar a trajetória de outro arremesso não transfere a bomba. |
 | 1 em recarga | Atrai bombas próprias soltas. |
 | 2 em recarga | Repele bombas próprias soltas. |
@@ -19,6 +19,20 @@ O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de clas
 A bomba acompanha o aliado e explode onde ele estiver ao fim dos 6 s ou quando o Alquimista usar X. Se o aliado morrer ou sair, a bomba explode na última posição conhecida. Atrair e repelir só movem bombas soltas.
 
 As recargas são independentes. A barra de pressão identifica a receita. O Grimório e as dicas de combate detalham os três usos da substância. O revestimento independe do pavio e normalmente dura até cinco acertos de ações distintas ou dez segundos. Uma rajada consome uma única carga por ação. O próximo revestimento substitui o anterior.
+
+## Cura ao beber
+
+Qualquer fórmula pura ou mistura regenera vida a cada segundo, mesmo com o Alquimista parado. A primeira parcela vem após um segundo. A cura base por dose em 6 s sobe no nível 5 e depois a cada 5 níveis, até o nível 70.
+
+| Nível | 1 | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 ou mais |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Vida máxima | 6% | 7% | 8% | 9% | 10% | 11% | 12% | 13% | 14% | 15% | 16% | 18% | 20% | 22% | 24% |
+
+Cada degrau dos cinco estilos aumenta a cura como nas outras habilidades de classe. O Suporte do Artífice aumenta a cura feita e a Recuperação do Mutagênico aumenta a cura recebida. O Grimório e a dica de Beber mostram a taxa do personagem antes de reduções temporárias, como veneno.
+
+Beber duas vezes acumula duas curas com prazos independentes. No nível 70, as duas doses completas somam 48% antes dos bônus. A terceira substitui a mais antiga. A Retorta de Fermentação prolonga cada dose para 8,4 s com a mesma taxa por segundo. A última parcela cobre os 0,4 s restantes.
+
+Cada uso de Beber conta uma vez, mesmo quando o Metabolismo Duplo divide uma mistura em duas mutações. O Mutagênico conserva a cura imediata sobre a vida perdida ao iniciar a primeira mutação.
 
 ## Mira e leitura do combate
 

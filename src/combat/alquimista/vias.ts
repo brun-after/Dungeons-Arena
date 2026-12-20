@@ -21,7 +21,7 @@ import { aplicar, carregar, escudo, type Uso } from '../subclasses';
 import { muralhaEm } from '../tatica';
 import { criarBomba } from './bombas';
 import { deixarResiduo } from './campos';
-import { beber, imbuir } from './corpo';
+import { aplicarMutacao, beber, imbuir } from './corpo';
 import { aplicarFormula, ferir } from './impactos';
 import { formulaDe, idFormula, livre, retorta, type Bomba, type Formula } from './tipos';
 import { adiante, amigos, empurrarDaVia, estilhacos, fenda, hostis, miraMovel, ponto, presa, processarCampoDaVia,
@@ -237,7 +237,7 @@ function bebidaDaVia(u: Uso, s: Especializacao, t: EstadoTecnica, a: Formula, b?
   const barra = e.bolsa?.barra.slice(0,2) ?? e.habilidades.slice(0,2);
   r.mutacoes = b ? [] : (r.mutacoes ?? []).filter(m => m.ateTick > estado.tick && !m.b && m.a !== a && barra.includes(idFormula(m.a))).slice(-1);
   beber(estado,ctx,e,a,undefined,saida);
-  if (b) beber(estado,ctx,e,b,undefined,saida);
+  if (b) aplicarMutacao(estado,ctx,e,b,undefined,saida);
   return true;
 }
 
