@@ -264,7 +264,14 @@ export class CamadaTelegrafia {
         const alto = arco ? Math.min(48,11*arco) : 0;
         const declive = arco ? .6 * Math.PI * alto * Math.cos(t*Math.PI)/arco : 0;
         if (arco) voo.ellipse(x,yChao,3.5,1.6).fill({color:0x323329,alpha:.55});
-        desenharFlechaEmVoo(voo, x, y-alto*Math.sin(t*Math.PI), Math.atan2(yChao - atras.y-declive, x - atras.x), flecha);
+        const pontaY = y - alto * Math.sin(t * Math.PI);
+        const angulo = Math.atan2(yChao - atras.y - declive, x - atras.x);
+        if (p.pontaArqueiro) {
+          const corPonta = p.pontaArqueiro.id === 'flecha_explosiva' ? 0x8bdeff : p.pontaArqueiro.id === 'marca_do_cacador' ? 0xff804a : 0xffdf69;
+          voo.moveTo(x, pontaY).lineTo(x - 24 * Math.cos(angulo), pontaY - 24 * Math.sin(angulo)).stroke({ color: corPonta, width: 3, alpha: 0.65 });
+          voo.circle(x, pontaY, 5).fill({ color: corPonta, alpha: 0.5 });
+        }
+        desenharFlechaEmVoo(voo, x, pontaY, angulo, flecha);
         continue;
       }
       if (p.habilidadeId === 'projetil_fisico') {

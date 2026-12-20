@@ -16,6 +16,7 @@ export interface ModoDeMovimento {
   rumoY?: number;
   /** A tirolesa: as células que ainda faltam e a velocidade (células por segundo). */
   restante?: number;
+  comprimentoCorda?: number;
   velocidade?: number;
   lentidaoPct?: number;
   pesada?: boolean;

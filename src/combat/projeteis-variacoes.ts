@@ -121,6 +121,7 @@ export function iniciarVolta(estado: EstadoJogo, p: Projetil, def: VariacaoBasic
     // Bumerangue duplo: no ápice vira dois, que voltam abrindo para os lados.
     v.lado = 1;
     const irmao: Projetil = { ...p, id: novoId(estado), atingidos: [], var: { ...v, lado: -1 } };
+    delete irmao.pontaArqueiro;
     estado.projeteis.push(irmao);
     saida.push({ t: 'projetilLancado', tick: estado.tick, projetilId: irmao.id, acaoId: p.acaoId, donoId: p.donoId, habilidadeId: p.habilidadeId, chave: p.chave });
   }
@@ -237,6 +238,7 @@ function fragmento(estado: EstadoJogo, p: Projetil, x: number, y: number, dx: nu
   delete novo.var;
   delete novo.curados;
   delete novo.carregado;
+  delete novo.pontaArqueiro;
   estado.projeteis.push(novo);
   saida.push({ t: 'projetilLancado', tick: estado.tick, projetilId: novo.id, acaoId: p.acaoId, donoId: p.donoId, habilidadeId: p.habilidadeId, chave: p.chave });
 }

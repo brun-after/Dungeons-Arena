@@ -84,7 +84,9 @@ export function basicoElemental(estado: EstadoJogo, ctx: ContextoSimulacao, ator
   const arma = ator.alquimia?.armaAlquimica;
   const alquimica = arma && arma.ateTick > tick ? arma.elemento : undefined;
   const ponta = noBalanco ?? depois ?? alquimica;
-  return ponta ? golpeComPonta(ctx, hab, ponta) : hab;
+  if (!ponta) return hab;
+  const tiro = golpeComPonta(ctx, hab, ponta);
+  return (noBalanco || depois) && tiro !== hab && tiro.politicaImpacto === 'projetil' ? { ...tiro, efeitosDoCombo: tiro.efeitos } : tiro;
 }
 
 /** O eco do Piscar: a cópia do Mago no ponto de partida provoca os inimigos perto; o Mago some por um instante. */

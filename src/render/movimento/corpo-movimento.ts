@@ -1,3 +1,5 @@
+import { balancoDaCorda } from '../../combat/balanco';
+export { ARCO_DO_BALANCO, balancoDaCorda } from '../../combat/balanco';
 // Marco 40 (13/11/2026, D-164): o corpo de quem usa o movimento da classe. Antes, o movimento era só o token mais rápido,
 // uns pixels acima ou piscando; agora cada mecânica conta a fantasia dela no próprio corpo:
 // - o Voo arcano sobe alto (passa por cima dos telhados), deitado no ar, e desce no fim;
@@ -324,14 +326,5 @@ export function pendulo(u: number): { alturaPx: number; angulo: number; desvioPx
   const desvioPx = (Math.min(1, Math.max(0, u)) - 0.5) * 2 * CORDA_PX * 0.82;
   const angulo = Math.asin(desvioPx / CORDA_PX);
   return { alturaPx: PIVO_PX - MAOS_PX - CORDA_PX * Math.cos(angulo), angulo, desvioPx };
-}
-/** D-168: o comprimento de cada arco do balanço (células): a corda é lançada de novo a cada um. */
-export const ARCO_DO_BALANCO = 3.5;
-
-/** Em que arco do balanço o Arqueiro está e quanto dele já fez (0 a 1), pelo que falta da corrida. */
-export function balancoDaCorda(m: { restante?: number }, total: number): { arco: number; u: number; andou: number } {
-  const andou = Math.max(0, total - (m.restante ?? 0));
-  const arco = Math.floor(andou / ARCO_DO_BALANCO);
-  return { arco, u: (andou - arco * ARCO_DO_BALANCO) / ARCO_DO_BALANCO, andou };
 }
 

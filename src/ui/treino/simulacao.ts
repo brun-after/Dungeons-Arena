@@ -108,7 +108,10 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
   let impacto = false;
   function avancar(ms: number, emitir: (e: EventoSimulacao) => void) {
     while (estado.tick < Math.round(ms / DT_MS)) {
-      if (estado.tick === Math.round(400 / DT_MS)) recusada = !iniciarAcao(estado, ctx, autor, id, destino, eventos, ctx.conteudo.ultimates.has(id));
+      if (estado.tick === Math.round(400 / DT_MS)) {
+        recusada = !iniciarAcao(estado, ctx, autor, id, destino, eventos, ctx.conteudo.ultimates.has(id));
+        if (autor.flechaPronta) recusada = !iniciarAcao(estado, ctx, autor, autor.ataqueBasico, alvo.id, eventos);
+      }
       simular(estado, ctx, [], eventos, DT_MS, true);
       for (const e of eventos) {
         if (e.t === 'impacto' || e.t === 'efeitoAplicado') impacto = true;

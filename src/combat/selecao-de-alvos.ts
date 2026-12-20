@@ -1,6 +1,6 @@
-import type { Celula } from '../core/comandos';
+import type { Celula, EntidadeId } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
-import type { EstadoJogo } from '../core/estado';
+import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { vivo, type Entidade } from '../entities/entidade';
 import { podeAjudar, podeFerir } from '../modos/relacao';
 import { vizinhosDe } from '../entities/vizinhanca';
@@ -78,4 +78,42 @@ export function aliadoMaisFerido(estado: EstadoJogo, ctx: ContextoSimulacao, ato
     if (!melhor || f < fm || (f === fm && e.id < melhor.id)) melhor = e;
   }
   return melhor;
+}
+
+/**
+ * Ajuste de 15/10/2026 (D-065): o alvo selecionado, se ainda dá para atacá-lo. Morto ou fora do estado, a seleção e a
+ * trava se desfazem; invisível, a seleção fica (travado, quem ataca espera a furtividade acabar).
+ */
+export function alvoAtual(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade): Entidade | null {
+  if (!ator.alvoSelecionado) return null;
+  const e = buscarEntidade(estado, ator.alvoSelecionado);
+  if (!e || !vivo(e) || !podeFerir(ator, e, ctx.modo)) {
+    ator.alvoSelecionado = null;
+    ator.alvoTravado = false;
+    return null;
+  }
+  return alvoOfensivoValido(estado, ctx, ator, e) ? e : null;
+}
+/**
+ * Ajuste de 15/10/2026 (D-065): o hostil seguinte (ou o anterior) ao atual para a troca manual de alvo — os válidos
+ * por `relacao()` até `raio` células, avatar primeiro, depois por distância e id; dá a volta na lista.
+ */
+export function proximoHostil(
+  estado: EstadoJogo,
+  ctx: ContextoSimulacao,
+  ator: Entidade,
+  atualId: EntidadeId | null,
+  sentido: 1 | -1,
+  raio: number,
+): Entidade | null {
+  const origem = celulaOcupada(ator);
+  const lista = estado.entidades
+    .filter((e) => e.id !== ator.id && alvoOfensivoValido(estado, ctx, ator, e) && chebyshev(origem, celulaOcupada(e)) <= raio)
+    .map((e) => ({ e, p: prioridadeDeAlvo(e), d: chebyshev(origem, celulaOcupada(e)) }))
+    .sort((a, b) => a.p - b.p || a.d - b.d || (a.e.id < b.e.id ? -1 : a.e.id > b.e.id ? 1 : 0))
+    .map((x) => x.e);
+  if (lista.length === 0) return null;
+  const i = atualId ? lista.findIndex((e) => e.id === atualId) : -1;
+  if (i < 0) return sentido === 1 ? (lista[0] ?? null) : (lista[lista.length - 1] ?? null);
+  return lista[(i + sentido + lista.length) % lista.length] ?? null;
 }

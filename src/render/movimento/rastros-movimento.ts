@@ -348,6 +348,10 @@ export class RastrosDeMovimento {
     const topo = { x: preso.x, y: preso.y - PIVO_PX };
     const p = this.tela(pos.x, pos.y);
     const maos = { x: p.x, y: p.y - pendulo(b.u).alturaPx - MAOS_PX };
+    if (b.impulso) {
+      g.moveTo(topo.x, topo.y).lineTo(maos.x, maos.y).stroke({ color: 0xffc742, width: 5, alpha: 0.38 });
+      g.circle(topo.x, topo.y, 5).fill({ color: 0xffda63, alpha: 0.92 });
+    }
     const vibra = 6 * Math.max(0, 1 - b.u * 6) * Math.sin(b.u * 80);
     g.moveTo(topo.x, topo.y).quadraticCurveTo((topo.x + maos.x) / 2 + vibra, (topo.y + maos.y) / 2, maos.x, maos.y).stroke({ color: 0xd8d0c0, width: 1.6, alpha: 0.9 });
     g.circle(topo.x, topo.y, 2.4).fill({ color: 0x6b4a2a, alpha: 0.9 });

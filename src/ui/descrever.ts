@@ -103,6 +103,7 @@ export interface OpcoesDescricao {
   rankMax?: number;
   /** Dano e cura já com o perfil (afinidade e passivas), em % extra. */
   perfilDanoPct?: number;
+  flecha?: string | undefined;
 }
 
 /** As linhas da descrição de uma habilidade compilada. */
@@ -118,13 +119,15 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
   const tatica = TATICAS.get(h.id);
   if (tatica) linhas.push(tatica.uso);
   if (tele && h.alcanceCelulas) linhas.push(`Alcance da mira · ${h.alcanceCelulas} células`);
-  if (!tele) linhas.push(h.fenomeno ? historiaDoFenomeno(h.fenomeno) : linhaDaForma(h));
+  if (o.flecha) linhas.push(o.flecha);
+  else if (!tele) linhas.push(h.fenomeno ? historiaDoFenomeno(h.fenomeno) : linhaDaForma(h));
   const mult = h.multDano * (1 + (o.perfilDanoPct ?? 0) / 100);
   if (h.id === CIRCULO_RUNICO) linhas.push(USO_DO_CIRCULO);
   if (h.formulaDano !== null) linhas.push(t('desc.dano', { formula: h.formulaDano, media: numero(media(h.formulaDano) * mult) }));
   if (h.formulaCura !== null) linhas.push(t('desc.cura', { formula: h.formulaCura, media: numero(media(h.formulaCura) * h.multCura) }));
   if (h.elemento) linhas.push(t('desc.elemento', { nome: nomeDoElemento(h.elemento) }));
   for (const ef of h.efeitos) {
+    if (o.flecha && ef.tipo === 'critico_garantido') continue;
     if (h.id === CIRCULO_RUNICO && ecoRunico(ef) > 0) continue;
     if (ef.tipo === 'campo_veneno' && ef.interno) {
       const onde = h.id === 'muro_fogo' ? 'Na entrada em cada trecho' : 'A cada segundo em um raio de 1 célula';
@@ -148,9 +151,10 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
     if (ritmo.partes) linhas.push('Parcelas da rolagem base em % · ' + ritmo.partes.join(' / '));
   }
   if (tatica) linhas.push('Quando doa em uma fusão comum — ' + DONS[tatica.dom].texto);
-  linhas.push(t(`desc.mobilidade.${h.mobilidade}`));
+  if (!o.flecha) linhas.push(t(`desc.mobilidade.${h.mobilidade}`));
   const conj = String(Math.round((o.preparoMs ?? h.conjuracaoMs) / 10) / 100).replace('.', ',');
-  linhas.push(h.recargaMs > 0 ? t('desc.tempo', { conj, recarga: segundos(h.recargaMs) }) : t('desc.tempoSemRecarga', { conj }));
+  if (o.flecha) linhas.push('Preparo imediato · recarga de ' + segundos(h.recargaMs) + ' s');
+  else linhas.push(h.recargaMs > 0 ? t('desc.tempo', { conj, recarga: segundos(h.recargaMs) }) : t('desc.tempoSemRecarga', { conj }));
   // 07/11/2026 (D-136): cargas, o círculo no ar e a lança dos mortos.
   if (h.cargas) linhas.push(t('desc.cargas', { n: h.cargas }));
   if (h.disparoMs) linhas.push(t('desc.disparo', { s: segundos(h.disparoMs) }));

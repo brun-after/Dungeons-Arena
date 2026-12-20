@@ -131,7 +131,16 @@ describe('movimento da classe (D-164)', () => {
     expect(fase.celulas[j.y * fase.largura + j.x]).not.toBe(fase.celulas[2 * fase.largura + 4]);
   });
 
-  it('a Tirolesa corre reta, não muda de rumo e para na parede', () => {
+  it('a Chegada só corrige o rumo na ancoragem seguinte e limita a curva a 60 graus', () => {
+    const { j, passo } = cena('arqueiro');
+    passo([{ t: 'movimentoClasse', dx: 1000, dy: 0 }]);
+    passo([{ t: 'mover', dir: 'S', dx: 0, dy: 1000 }], 520);
+    expect(j.movimentoClasse?.modo?.rumoX).toBeCloseTo(0.5);
+    expect(j.movimentoClasse?.modo?.rumoY).toBeCloseTo(Math.sqrt(3) / 2);
+    expect(j.py).toBeGreaterThan(5);
+  });
+
+  it('a Chegada mantém o rumo no mesmo arco e para na parede', () => {
     const { j, passo } = cena('arqueiro');
     passo([{ t: 'movimentoClasse', dx: 1000, dy: 0 }]);
     expect(modo(j)).toBe('tirolesa');

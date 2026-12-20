@@ -51,6 +51,11 @@ function porNaBarra(ctx: ContextoSimulacao, e: Entidade, tick: number, fracao: n
   e.mira = { desdeTick: tick - Math.round(Math.max(0, Math.min(1, fracao)) * ticksParaCarregar(ctx, e)) };
 }
 
+export function soltarComImpulso(ctx: ContextoSimulacao, e: Entidade, tick: number): void {
+  const mira = fracaoMira(ctx, e, tick);
+  if (mira !== null) porNaBarra(ctx, e, tick, mira + 0.30);
+}
+
 /** D-171: a skill que não é de classe (nem o básico) adianta a barra; o Flecheiro arcano (`miraSkill`) enche mais. */
 export function adiantarMiraPorSkill(ctx: ContextoSimulacao, e: Entidade, habId: string, basico: boolean, tick: number): void {
   if (basico || !temMira(e) || ehSkillDeClasse(ctx, e, habId)) return;

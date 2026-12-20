@@ -1,3 +1,4 @@
+import { botaoDaFlecha } from './flechas';
 import { criarPainelRetorta } from './painel-retorta';
 import { painelTecnicas } from './tecnicas';
 import { precarregarDescidas } from '../render/descidas-iso';
@@ -649,7 +650,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
         recarga: h.recargaMs > 0 ? recargaRestante(estado, j.id, h.id) / ticksDe(h.recargaMs) : 0,
         semMana: j.mana < h.custoRecurso,
         // 07/11/2026 (D-136): as cargas prontas (o Dardo funesto); o Dízimo que erguia um morto virou a Lanças da escuridão.
-        ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }), ...(retorta.botao(estado,j,h) ?? modoDoCirculo(estado, j, h)), ...formaDaSkill(ctx, j, h, estado.tick),
+        ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }), ...(retorta.botao(estado,j,h) ?? modoDoCirculo(estado, j, h)), ...formaDaSkill(ctx, j, h, estado.tick), ...botaoDaFlecha(j, h, estado.tick, recargaRestante(estado, j.id, h.id) === 0),
       }));
     }
     ponteiro.atualizar(q.agoraMs); cliqueObjeto.atualizar(q.agoraMs);
