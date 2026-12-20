@@ -155,12 +155,18 @@ export function criarPainelDesempenho(palco: Palco): PainelDesempenho | null {
   const relatorio = () =>
     medidor.relatorio({ conteudo: versaoDoConteudo(), modo: modoDaUrl(), aparelho: aparelho(palco, gpuNome), agoraMs: performance.now(), comentario: comentario.value.trim() });
   const json = () => JSON.stringify(relatorio(), null, 1);
-  const avisar = (chave: 'perf.copiado' | 'perf.enviado' | 'perf.falhou') => {
+  const avisar = (chave: 'perf.copiado' | 'perf.enviado' | 'perf.falhou' | 'perf.copiaFalhou') => {
     mostrarAviso(elemento.parentElement ?? document.body, t(chave));
   };
-  const copiar = botao(t('perf.copiar'), () => {
-    void navigator.clipboard.writeText(json()).then(() => { avisar('perf.copiado'); }, () => { avisar('perf.falhou'); });
-  });
+  const copiarRelatorio = async () => {
+    try {
+      await navigator.clipboard.writeText(json());
+      avisar('perf.copiado');
+    } catch {
+      avisar('perf.copiaFalhou');
+    }
+  };
+  const copiar = botao(t('perf.copiar'), () => { void copiarRelatorio(); });
   const baixar = botao(t('perf.baixar'), () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([json()], { type: 'application/json' }));

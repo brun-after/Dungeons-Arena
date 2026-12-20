@@ -29,6 +29,15 @@ test('cinco slots, confirmação de exclusão e recriação pelo menu do Mundo',
     await acoes.getByRole('button', { name: /Abrir.*mochila/i }).click();
     await page.getByRole('button', { name: 'Ficha', exact: true }).click();
     await expect(page.locator('.tabela-ficha')).toBeVisible();
+    // A tecla do mapa só deve ser consumida na cena, sem outro diálogo e sem repetição.
+    const enviarM = (repeat = false) => page.evaluate(repetida =>
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM', cancelable: true, repeat: repetida })), repeat);
+    expect(await enviarM()).toBe(true);
+    await page.keyboard.press('Escape');
+    expect(await enviarM(true)).toBe(true);
+    await page.keyboard.press('KeyM');
+    await expect(page.locator('dialog.mapa-expandido')).toBeVisible();
+    await expect(page.locator('dialog[open]')).toHaveCount(1);
     await page.keyboard.press('Escape');
   }
   await page.getByRole('button', { name: /^Sair do Mundo/ }).click();

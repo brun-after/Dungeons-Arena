@@ -499,11 +499,15 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   };
   const teclaMapa = (ev: KeyboardEvent) => {
     // 19/11/2026 (D-187): a tecla do mapa vem das Configurações (o M, por padrão).
-    if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
+    if (ev.repeat || ev.defaultPrevented) return;
+    if (ev.target instanceof HTMLElement && ev.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (document.querySelector('dialog[open]')) return;
     const codigo = normalizarCodigo(ev.code), atalhos = lerPreferencias().atalhos;
     if (codigo === atalhos.mapa) verMapa();
     else if (codigo === atalhos.portal) usarPortal(); // 07/12/2026: o Portal temporário e a Pedra de retorno.
     else if (codigo === atalhos.retorno) usarRetorno();
+    else return;
+    ev.preventDefault();
   };
 
   const tratarAviso = (a: AvisoDoMundo) => {

@@ -10,6 +10,7 @@ export const textosDesempenho = {
   'perf.baixar': 'Baixar',
   'perf.enviar': 'Enviar',
   'perf.copiado': 'Relatório copiado',
+  'perf.copiaFalhou': 'Não foi possível copiar. Use Baixar para salvar o relatório.',
   'perf.enviado': 'Relatório enviado. Obrigado!',
   'perf.falhou': 'Não deu para enviar; use Copiar ou Baixar',
   'perf.comentario': 'O que você estava fazendo quando travou? (opcional)',
