@@ -97,9 +97,36 @@ export class Vivos3d implements PalcoDosVivos {
     return this.chave(modelo) !== null;
   }
 
-  preparar(modelo: string): void {
-    if (modelo === 'aventureiro') void this.astrais.preparar(this.renderer, this.camera);
+  preparar(modelo: string, classe = modelo): void {
+    if (classe === 'aventureiro') void this.astrais.preparar(this.renderer, this.camera);
     if (this.suporta(modelo)) this.elenco.base(modelo);
+  }
+
+  /** Veste e posa o mesmo ator que o primeiro quadro usará. Não pede rastros, áudio nem golpes reais. */
+  amostrar(poses: readonly PedidoVivo[], classe: string, camera: THREE.Camera): void {
+    if (classe === 'aventureiro') {
+      this.astrais.amostrar(() => { this.renderer.render(this.cena, camera); });
+    }
+    const primeira = poses[0];
+    if (!primeira || !this.elenco.base(primeira.modelo)) return;
+    const lugar = { x: 0, y: 0, escala: 1, alturaPx: 0 };
+    this.pedir(primeira, lugar);
+    const a = this.atores.get(primeira.id);
+    if (!a) return;
+    try {
+      for (const pose of poses) {
+        if (pose !== primeira) this.pedir(pose, lugar);
+        a.ator.raiz.position.set(0.5, 0, 0.5);
+        this.soEle(a.ator.raiz, null, camera);
+      }
+      if (classe === 'mago') {
+        this.transformacao.preparar(a.ator.raiz, { a: 0, b: 1, forca: 1, cheia: true }, a.altura, 0);
+        this.soEle(a.ator.raiz, this.transformacao.material, camera);
+      }
+      this.soEle(a.ator.raiz, this.piscar, camera);
+    } finally {
+      a.ator.raiz.visible = false;
+    }
   }
 
   carregando(modelo: string): boolean {
@@ -247,7 +274,7 @@ export class Vivos3d implements PalcoDosVivos {
   }
 
   /** Desenha só `raiz` por cima do quadro (com `material` no lugar dos dela, quando dado). */
-  private soEle(raiz: THREE.Object3D, material: THREE.Material | null): void {
+  private soEle(raiz: THREE.Object3D, material: THREE.Material | null, camera = this.camera): void {
     const antes = { auto: this.renderer.autoClear, sobre: this.cena.overrideMaterial };
     this.renderer.autoClear = false;
     this.cena.overrideMaterial = material;
@@ -259,10 +286,13 @@ export class Vivos3d implements PalcoDosVivos {
         visiveis.push(filho);
       }
     }
-    this.renderer.render(this.cena, this.camera);
-    for (const filho of visiveis) filho.visible = true;
-    this.renderer.autoClear = antes.auto;
-    this.cena.overrideMaterial = antes.sobre;
+    try {
+      this.renderer.render(this.cena, camera);
+    } finally {
+      for (const filho of visiveis) filho.visible = true;
+      this.renderer.autoClear = antes.auto;
+      this.cena.overrideMaterial = antes.sobre;
+    }
   }
 
   /** Esconde quem não foi pedido neste quadro e solta quem sumiu há tempo. */

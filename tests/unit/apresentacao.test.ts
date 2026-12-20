@@ -195,11 +195,11 @@ describe('efeitos visuais como dado (D-055)', () => {
     let ligado = true;
     const c = new ControladorImpacto(() => ligado);
     for (let i = 0; i < 5; i++) c.pedir('forte', 0);
-    expect(c.quadro(10).congelado).toBe(true);
+    expect(c.quadro(10).flash).toBeGreaterThan(0);
     expect(c.ativosAgora).toBe(IMPACTOS_SIMULTANEOS);
     expect(c.quadro(310).dx).not.toBe(0);
     ligado = false;
-    expect(c.quadro(320)).toMatchObject({ dx: 0, dy: 0, flash: 0, congelado: false });
+    expect(c.quadro(320)).toMatchObject({ dx: 0, dy: 0, flash: 0, zoomExtra: 0 });
   });
 });
 

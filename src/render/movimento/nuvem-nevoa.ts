@@ -73,15 +73,17 @@ export class NuvemDaNevoa {
 
   constructor(camadaAr: Container) {
     // As camadas translúcidas são desenhadas direto no palco, mesmo com servos distantes.
+    this.massa.visible = false;
     camadaAr.addChild(this.massa, this.nitido);
   }
 
   quadro(nuvens: readonly NuvemNoQuadro[], agoraMs: number, reduzido: boolean): void {
+    if (!nuvens.length && !this.pedacos.length && !this.massa.visible) return;
     const massa = this.massa.clear();
     const nitido = this.nitido.clear();
     const t = reduzido ? 0 : agoraMs / 1000;
     for (const n of nuvens) this.nuvem(massa, nitido, n, agoraMs, t);
-    this.pedacos = this.pedacos.filter((p) => agoraMs - p.ms < DESFAZ_MS);
+    if (this.pedacos.length) this.pedacos = this.pedacos.filter((p) => agoraMs - p.ms < DESFAZ_MS);
     for (const p of this.pedacos) this.desfazer(massa, nitido, p, (agoraMs - p.ms) / DESFAZ_MS, reduzido);
     massa.visible = nuvens.length > 0 || this.pedacos.length > 0;
   }
@@ -150,6 +152,7 @@ export class NuvemDaNevoa {
   }
 
   limpar(): void {
+    this.massa.visible = false;
     this.massa.clear();
     this.nitido.clear();
     this.pedacos = [];

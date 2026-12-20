@@ -3,7 +3,7 @@ import type { RastrosDeMovimento } from '../movimento/rastros-movimento';
 import type { SistemaParticulas } from '../particulas';
 import { bolaDeFogo, relampago } from './blocos';
 import type { DiretorVfx } from './diretor';
-import { gestoDoSolve } from './gestos-movimento-alquimista';
+import { gestoDaPonteDePrata, gestoDaEmboscada, gestoDoSolve } from './gestos-movimento-alquimista';
 import { voo } from './grimorio/continuos';
 import { RECEITAS } from './grimorio/receitas';
 import { TEXTURAS_HD } from './texturas';
@@ -17,6 +17,7 @@ export function prepararEfeitos(
   particulas: SistemaParticulas,
   diretor: DiretorVfx,
   rastros?: RastrosDeMovimento,
+  classe?: string,
 ): void {
   if (!diretor.ativo) return;
   particulas.preparar(app.renderer);
@@ -28,6 +29,10 @@ export function prepararEfeitos(
     bolaDeFogo(c, ate);
     relampago(c, () => de, () => ate, 0xaaddff);
     gestoDoSolve(c, de, ate, 350);
+    if (classe === 'alquimista') {
+      gestoDaPonteDePrata(c, de, ate);
+      gestoDaEmboscada(c, ate, 2, null, [de]);
+    }
     tocarUltimate('ult_sentenca_runica', {
       c, classe: 'mago', atorId: 'amostra', origem: () => de, mira: ate, dir: { x: 1, y: 0 },
       runa: 'raio', ...coresDa('raio', 0xffffff), raio: 2, rank: 3, n: 0.5, estilo: null, estilos: [],
@@ -35,7 +40,7 @@ export function prepararEfeitos(
     });
     particulas.emitir('explosao', 0, 0, 0xff9933);
     particulas.atualizar(16);
-    rastros?.preparar();
+    rastros?.preparar(classe);
     diretor.quadro(160, (_, pincel) => {
       for (const nome of TEXTURAS_HD) pincel.desenhar(nome, 8, 8, { aditivo: true });
       const dardo = RECEITAS.dardo_arcano;

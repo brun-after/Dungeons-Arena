@@ -61,8 +61,8 @@ describe('os rastros das armas (marco 24)', () => {
     expect(PRESETS_ARMAS.vento_giro.every((e) => e.forma === 'espiral')).toBe(true);
   });
 
-  it('o básico do Guerreiro tem uma pausa leve, mais curta que a do golpe pesado', () => {
-    expect(RECEITAS.golpe_leve.congelaMs).toBeGreaterThan(0);
-    expect(RECEITAS.golpe_leve.congelaMs).toBeLessThan(RECEITAS.golpe.congelaMs);
+  it('o básico do Guerreiro tem um tremor mais leve que o do golpe pesado', () => {
+    expect(RECEITAS.golpe_leve.tremorPx).toBeGreaterThan(0);
+    expect(RECEITAS.golpe_leve.tremorPx).toBeLessThan(RECEITAS.golpe.tremorPx);
   });
 });

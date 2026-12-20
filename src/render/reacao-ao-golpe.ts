@@ -9,7 +9,7 @@ import type { Barramento } from '../core/events';
 import type { EstadoJogo } from '../core/estado';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import type { Golpe } from './caminhada';
-import { fracaoDaCarga, GOLPE_MIN_MS, PAUSA_DO_IMPACTO_MS } from './quadros-personagem';
+import { fracaoDaCarga, GOLPE_MIN_MS } from './quadros-personagem';
 
 /** A reação em curso: desde quando, de que lado veio (vetor unitário em células) e se foi crítico. */
 export interface Golpeado {
@@ -77,8 +77,8 @@ const INVESTIDA: Readonly<Partial<Record<Golpe, number>>> = {
 };
 
 /**
- * A investida de quem golpeia (células, na direção do golpe): cresce com o golpe até o impacto, segura na pausa do
- * acerto e volta na volta. `preparo` (0 a 1) enquanto conjura; `desdeMs` depois do lançamento.
+ * A investida de quem golpeia (células, na direção do golpe): cresce com o golpe até o impacto
+ * e recua em seguida. `preparo` (0 a 1) enquanto conjura; `desdeMs` depois do lançamento.
  */
 export function investidaDoGolpe(golpe: Golpe | null, preparo: number | null, desdeMs: number | null, conjuraMs: number): number {
   const max = golpe ? INVESTIDA[golpe] ?? 0 : 0;
@@ -91,8 +91,7 @@ export function investidaDoGolpe(golpe: Golpe | null, preparo: number | null, de
   }
   const semPreparo = conjuraMs < 150 ? GOLPE_MIN_MS : 0;
   if (desdeMs < semPreparo) return max * (desdeMs / semPreparo) ** 1.5;
-  const t = desdeMs - semPreparo - PAUSA_DO_IMPACTO_MS;
-  if (t < 0) return max;
+  const t = desdeMs - semPreparo;
   const volta = Math.max(0, 1 - t / 320);
   return max * volta * volta;
 }

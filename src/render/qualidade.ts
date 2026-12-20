@@ -24,7 +24,7 @@ export interface PresetQualidade {
   particulas: number;
   luz: boolean;
   poeira: boolean;
-  /** Tremor, flash, congelamento e soco de zoom (também dependem do movimento reduzido). */
+  /** Tremor, flash e soco de zoom (também dependem do movimento reduzido). */
   impacto: boolean;
   /** Auras de status persistentes. */
   auras: boolean;
