@@ -69,7 +69,8 @@ describe('registro (§2.8)', () => {
     // Marco 40 (D-161): mais o levantar do Renascer e os estados das leituras (área ampliada, eco, apavorar, explodir ao cair, guardar e devolver o absorvido, retornar, saltar ao alvo).
     // Marco 42 (D-176): mais a tocha, apagar a luz, o arrastado do vento e dispersar os tiros.
     // Marco 49 (D-195): mais o enfeitiçado, o iludido e o sem visão do psíquico.
-    expect(TIPOS_EFEITO).toHaveLength(109); // D-173: mais a montaria alugada. D-178: o descanso e o sono do covil.
+    // D-173: montaria alugada. D-178: descanso e sono do covil. A marca rúnica tem seu próprio estado.
+    expect(TIPOS_EFEITO).toHaveLength(110);
     const pesos = Object.fromEntries(elegiveisParaOrbe().map((d) => [d.id, d.pesoOrbe]));
     expect(pesos).toEqual({
       cura_periodica: 20,

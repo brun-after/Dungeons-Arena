@@ -155,7 +155,7 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
     const agora = o.agora();
     if (agora - (ultimoAviso.get(ev.tipo) ?? -Infinity) < AVISO_EFEITO_MS) return;
     ultimoAviso.set(ev.tipo, agora);
-    const f = estado().entidades.find((x) => x.id === idLocal)?.efeitos.find((x) => x.tipo === ev.tipo);
+    const f = estado().entidades.find((x) => x.id === idLocal)?.efeitos.find((x) => x.tipo === ev.tipo && (x.tipo !== 'marca_runica' || x.origemId === ev.origemId));
     if (!f) return;
     o.aviso(t('aviso.efeitoGanho', { nome: nomeDoEfeito(ev.tipo), desc: descreverEfeito({ ...f, duracaoMs: (f.ateTick - ev.tick) * DT_MS }) }));
   });
@@ -418,6 +418,7 @@ const COR_SANGRANDO = 0xe0524a;
  * para ler sobre o chão escuro (as trevas, roxo fundo, sumiam).
  */
 export function corDoNumeroDoEstado(ctx: Pick<ContextoSimulacao, 'conteudo'>, tipo: TipoEfeito): number | null {
+  if (tipo === 'marca_runica') return Number.parseInt(REGISTRO_EFEITOS.marca_runica.cor.slice(1), 16);
   if (tipo === 'sangrando') return COR_SANGRANDO;
   const el = elementoDoEstado(ctx, tipo);
   const def = el ? ctx.conteudo.elementos.get(el) : undefined;

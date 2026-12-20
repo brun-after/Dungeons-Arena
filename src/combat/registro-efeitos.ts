@@ -106,6 +106,7 @@ export const TIPOS_EFEITO = [
   'dispersar_tiros',
   // Marco 49 (21/11/2026, D-195): a mente tomada pelo psíquico — vira contra os seus, mira em si mesmo, não enxerga ninguém.
   'enfeiticado', 'iludido', 'sem_visao',
+  'marca_runica',
 ] as const;
 export type TipoEfeito = (typeof TIPOS_EFEITO)[number];
 
@@ -316,6 +317,7 @@ const DEFINICOES: Readonly<Record<TipoEfeito, Def>> = {
   muralha_pedra: instantaneo('efeito_muralha_pedra', '#a1887f', ['valor'], { duracaoMs: 5000, valor: 1, pct: 0 }, 'muralha_pedra', true),
   campo_cura: instantaneo('efeito_campo_cura', '#6cdbac', ['valor'], { duracaoMs: 6000, valor: 3, pct: 0 }, 'campo_cura', true),
   campo_veneno: instantaneo('efeito_campo_veneno', '#69ad67', ['valor'], { duracaoMs: 5000, valor: 2, pct: 0 }, 'campo_veneno', false),
+  marca_runica: negativo('runa', '#a0d8ef', ['valor'], { duracaoMs: 3000, valor: 1, pct: 0 }, { periodico: 'dano' }),
   dano_periodico: negativo('caveira', '#8e44ad', ['valor'], { duracaoMs: 4000, valor: 2, pct: 0 }, { periodico: 'dano' }),
   atordoar: negativo('atordoar', '#f1c40f', [], { duracaoMs: 1500, valor: 0, pct: 0 }, { bloqueiaMovimento: true, bloqueiaAcoes: 'todas' }),
   silenciar: negativo('silencio', '#9b59b6', [], { duracaoMs: 3000, valor: 0, pct: 0 }, { bloqueiaAcoes: 'magicas' }),

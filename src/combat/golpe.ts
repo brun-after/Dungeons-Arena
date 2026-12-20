@@ -343,7 +343,7 @@ export function aplicarImpacto(
   // no golpe absorvido (o estado do elemento não pega no afim).
   if (saldoRunico > 0) {
     const duracaoMs = PULSOS_RUNICOS * ctx.balance.efeitos.intervaloPeriodicoMs;
-    const marca = construirEfeito('dano_periodico', { valor: Math.ceil(saldoRunico / PULSOS_RUNICOS), duracaoMs });
+    const marca = construirEfeito('marca_runica', { valor: Math.ceil(saldoRunico / PULSOS_RUNICOS), duracaoMs });
     aplicarEfeito(estado, ctx, alvo, marca, { ...origem, marcaRunica: { chave: hab.chave, saldo: saldoRunico } }, null, saida);
   }
   if (falha || imune || absorveu || repetida) return;

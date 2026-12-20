@@ -153,6 +153,11 @@ export class EfeitosDeHabilidade {
       const local = estado().entidades.find(e => e.id === this.o.idLocal);
       if (ev.alvoId === this.o.idLocal && local && ev.dano >= local.hpMax * 0.2) this.o.impacto.pedir('dano', agora());
     });
+    bus.on('efeitoResultado', ev => {
+      if (ev.tipo !== 'marca_runica' || ev.dano <= 0) return;
+      const alvo = pos(ev.alvoId);
+      if (alvo) this.o.particulas.emitir('runas', alvo.x, alvo.y, cor(REGISTRO_EFEITOS.marca_runica.cor));
+    });
     bus.on('deslocado', ev => {
       const h = ev.habilidadeId ? habilidades(ev.habilidadeId) : undefined;
       const causa = h?.id.startsWith('recuo_') ? 'recuo' : ev.causa;

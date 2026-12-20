@@ -121,6 +121,7 @@ export const ptBR = {
   'hud.efeitos': 'Efeitos ativos',
   'hud.alvo': '{nome} · nível {nivel}',
   'hud.alvoTravado': 'Alvo travado: {nome}',
+  'efeito.marca_runica': 'Marca rúnica',
   'efeito.dano_periodico': 'Sangrando',
   'efeito.atordoar': 'Atordoado',
   'efeito.silenciar': 'Silenciado',

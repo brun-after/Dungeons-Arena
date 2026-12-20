@@ -10,6 +10,9 @@ import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { ticksDe } from '../../src/core/tempo';
 import { criarEntidade, posicionar } from '../../src/entities/entidade';
 import { criarJogador } from '../../src/entities/fabrica';
+import { nomeDoEfeito, descreverEfeito } from '../../src/ui/descrever';
+import { AURA_DO_ESTADO } from '../../src/render/materiais';
+import { PRESETS_PARTICULA } from '../../src/render/presets-particula';
 import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
@@ -39,7 +42,7 @@ function cena() {
       processarEfeitos(estado, ctx, saida);
     }
   }
-  const pulsos = () => saida.filter(e => e.t === 'efeitoResultado' && e.habilidadeId === CIRCULO_RUNICO && e.tipo === 'dano_periodico');
+  const pulsos = () => saida.filter(e => e.t === 'efeitoResultado' && e.habilidadeId === CIRCULO_RUNICO && e.tipo === 'marca_runica');
   return { estado, j, mago, a, b, fora, saida, efeito, acertar, avancar, pulsos };
 }
 
@@ -67,6 +70,14 @@ describe('Círculo rúnico', () => {
     expect(pulsos()).toHaveLength(6);
     expect(saida.filter(e => e.t === 'impacto')).toHaveLength(2);
     expect(a.efeitos.some(f => f.marcaRunica)).toBe(false);
+  });
+  it('identifica a marca no HUD e mostra runas no alvo em vez de brasas', () => {
+    const { a, acertar } = cena();
+    acertar();
+    const f = exigir(a.efeitos.find(x => x.marcaRunica));
+    expect(nomeDoEfeito(f.tipo)).toBe('Marca rúnica');
+    expect(descreverEfeito({ ...f, duracaoMs: 3000 })).toContain('mesmo fora do círculo');
+    expect(PRESETS_PARTICULA[exigir(AURA_DO_ESTADO[f.tipo])].some(p => p.textura === 'runa')).toBe(true);
   });
   it('reduz o total de todos os ranks e não arredonda cada parcela para cima', () => {
     for (const [i, rank] of ctx.balance.habilidades.ranks.entries()) {
@@ -123,13 +134,15 @@ describe('Círculo rúnico', () => {
     expect(a.efeitos.some(f => f.marcaRunica)).toBe(false);
   });
   it('separa autores e dano periódico comum, e conserva os saldos ao clonar um combate', () => {
-    const { a, estado, acertar, efeito, avancar, mago, pulsos } = cena();
+    const { a, estado, acertar, efeito, avancar, mago, pulsos, saida } = cena();
     const outro = mago('m2');
     estado.entidades.push(outro);
     acertar();
     acertar(CIRCULO_RUNICO, outro, 2);
     efeito('dano_periodico', 3, 3000);
-    expect(a.efeitos.filter(f => f.tipo === 'dano_periodico')).toHaveLength(3);
+    expect(a.efeitos.filter(f => f.tipo === 'dano_periodico')).toHaveLength(1);
+    expect(a.efeitos.filter(f => f.tipo === 'marca_runica')).toHaveLength(2);
+    expect(saida.filter(e => e.t === 'efeitoAplicado' && e.habilidadeId === CIRCULO_RUNICO && e.tipo === 'marca_runica')).toHaveLength(2);
     avancar(1000);
     const copia = clonarEstado(estado);
     avancar(2000);

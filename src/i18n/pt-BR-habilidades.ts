@@ -64,6 +64,7 @@ export const textosHabilidades = {
   'efeito.atolado': 'Atolado',
 
   // O que cada efeito faz, com os números (descrição gerada a partir das peças).
+  'desc.efeito.marca_runica': 'A marca acompanha o alvo por {s} s e causa até {valor} de dano por segundo, mesmo fora do círculo.',
   'desc.efeito.dano_periodico': 'Sangra {valor} por segundo por {s} s',
   'desc.efeito.atordoar': 'Atordoa por {s} s (não anda nem age)',
   'desc.efeito.silenciar': 'Silencia por {s} s (sem magias)',
