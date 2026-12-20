@@ -7,7 +7,7 @@ import { lerLugar } from '../mundo/lugares';
 import { direcaoGeografica, rumoNaTela } from '../mundo/orientacao';
 import { icone } from './icones';
 import type { OpcoesAcampamentosELoot } from './mundo-acampamentos-loot';
-import { botao, campoNumero, dialogo, linhaDeAcoes, paragrafo, subtitulo, type Dialogo } from './mundo-dialogos';
+import { botao, campoNumero, dialogo, entradaDaParty, linhaDeAcoes, paragrafo, subtitulo, type Dialogo } from './mundo-dialogos';
 import { tempoCurto } from './painel-acampamentos';
 import './painel-party.css';
 
@@ -214,16 +214,8 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
       corpo.append(acao(t('social.chamarAmigos'), () => { fechar(); o.abrirAmigos?.(); }));
     }
     if (!grupo.id) {
-      const entrada = document.createElement('input');
-      entrada.placeholder = t('mundo.grupo.digitarCodigo');
-      entrada.setAttribute('aria-label', entrada.placeholder);
-      entrada.maxLength = 12;
-      entrada.required = true;
-      entrada.pattern = '[a-zA-Z0-9]{12}';
       corpo.append(subtitulo('Criar ou entrar por código'), botao(t('mundo.grupo.criarCodigo'), () => { o.enviar({ a: 'grupo', op: 'criar_codigo' }); }),
-        linhaDeAcoes(entrada, acao(t('mundo.grupo.entrarCodigo'), () => {
-          if (entrada.reportValidity()) o.enviar({ a: 'grupo', op: 'entrar_codigo', codigo: entrada.value.trim().toUpperCase() });
-        })));
+        linhaDeAcoes(...entradaDaParty(codigo => { o.enviar({ a: 'grupo', op: 'entrar_codigo', codigo }); }, 'botao-cabecalho')));
     } else {
       corpo.append(subtitulo(t('party.membros', { n: grupo.membros.length, max: o.ctx.balance.mundo.grupo.max })));
       if (grupo.nome) corpo.append(subtitulo(grupo.nome));
@@ -248,6 +240,7 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
         const modos = bloco('party-modos');
         for (const m of MODALIDADES) {
           const btn = acao(titulo(m), () => {
+            if (m === modo) return;
             if (modo === 'times' || m === 'times' || m === 'duelo') escolhas.clear();
             modo = m;
             aviso.textContent = '';

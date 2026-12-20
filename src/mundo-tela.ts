@@ -531,7 +531,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     } else if (a.tipo === 'destinosRetorno') {
       abrirRetorno(a, reino, destino => { eu.viajar(destino, 'pergaminho'); });
     } else if (a.tipo === 'portais') {
-      abrirPortal(a, Date.now(), (destino, pagamento) => {
+      abrirPortal(a, horaDaSala, (destino, pagamento) => {
         eu.viajar(destino, pagamento);
       });
     } else if (a.tipo === 'visoesParty') {

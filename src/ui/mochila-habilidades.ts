@@ -92,6 +92,8 @@ export function desenharHabilidades(
 ): void {
   const bolsa = j.bolsa;
   if (!bolsa) return;
+  const podeTrocar = ctx.modo.comandosDeRede.includes('equiparHabilidade');
+  const podeEvoluir = ctx.modo.comandosDeRede.includes('subirRank');
   const rankMax = ctx.balance.habilidades.rankMax;
   const compilada = (id: string): Habilidade | undefined => resolverHabilidade(ctx, chaveDoAtor(ctx, j, id));
   const pontos = el('p', 'linha-pontos', t('habilidades.pontos', { n: bolsa.pontosHabilidade }));
@@ -104,15 +106,19 @@ export function desenharHabilidades(
     corpo.append(botao(t('progressao.cancelar'), 'cancelar-essencia', () => { ui.essenciaInvId = null; redesenhar(); }));
   }
 
-  // As 4 teclas: blocos com o ícone e o nome; "tirar" esvazia a tecla.
+  if (!podeTrocar) corpo.append(el('p', 'detalhe-item', 'Na arena, você pode consultar e testar habilidades. Para mudar a barra, volte à campanha.'));
+  if (!podeEvoluir) corpo.append(el('p', 'detalhe-item', 'Evolua seus ranks e continue os estudos na campanha.'));
+
+  // A barra continua disponível para consulta mesmo quando a sala não permite trocas.
   // D-205 (25/11/2026): a barra do grimório aceita arrastar (entre teclas e dos cartões), com os botões ainda valendo;
   // a ultimate, a sintonia e os combos ficam recolhidos abaixo dos cartões.
   const barra = el('section', 'grimorio-barra');
-  barra.append(el('p', 'grimorio-dica', 'Abra uma habilidade para testar ou trocar de tecla. As duas primeiras são da classe.'));
+  if (podeTrocar) barra.append(el('p', 'grimorio-dica', 'Abra uma habilidade para testar ou trocar de tecla. As duas primeiras são da classe.'));
   const status = el('p', 'grimorio-status');
   status.setAttribute('role', 'status');
   let arrastando: string | null = null;
   const arrastar = (elemento: HTMLElement, id: string) => {
+    if (!podeTrocar) return;
     elemento.draggable = true;
     elemento.addEventListener('dragstart', (ev) => {
       if (!ev.dataTransfer) return;
@@ -134,7 +140,7 @@ export function desenharHabilidades(
     const li = el('li', h ? 'bloco-tecla' : 'bloco-tecla vazio');
     li.dataset.tecla = String(slot + 1);
     li.addEventListener('dragover', (ev) => {
-      if (!arrastando) return;
+      if (!podeTrocar || !arrastando) return;
       ev.preventDefault();
       const valido = !teclaRecusa(ctx, bolsa, slot, arrastando);
       if (ev.dataTransfer) ev.dataTransfer.dropEffect = valido ? 'move' : 'none';
@@ -144,7 +150,7 @@ export function desenharHabilidades(
       if (!(ev.relatedTarget instanceof Node) || !li.contains(ev.relatedTarget)) li.classList.remove('destino-skill');
     });
     li.addEventListener('drop', (ev) => {
-      if (!arrastando) return;
+      if (!podeTrocar || !arrastando) return;
       ev.preventDefault();
       li.classList.remove('destino-skill');
       if (teclaRecusa(ctx, bolsa, slot, arrastando)) {
@@ -167,10 +173,12 @@ export function desenharHabilidades(
       consultar.className = 'consultar-tecla';
       consultar.setAttribute('aria-label', 'Consultar ' + (h?.nome ?? id));
       li.querySelector('.nome-tecla')?.replaceChildren(consultar);
-      const tirar = botao('', `limpar-${slot}`, () => { emitir({ t: 'equiparHabilidade', id: null, slot }); });
-      tirar.append(icone('fechar'));
-      tirar.setAttribute('aria-label', t('habilidades.tirarDaTecla', { n: slot + 1 }));
-      li.append(tirar);
+      if (podeTrocar) {
+        const tirar = botao('', `limpar-${slot}`, () => { emitir({ t: 'equiparHabilidade', id: null, slot }); });
+        tirar.append(icone('fechar'));
+        tirar.setAttribute('aria-label', t('habilidades.tirarDaTecla', { n: slot + 1 }));
+        li.append(tirar);
+      }
     }
     teclas.append(li);
   }
@@ -179,7 +187,7 @@ export function desenharHabilidades(
     const editar = el('details','apoio-menu editar-barra');
     editar.open = !!ui.editarBarra;
     editar.ontoggle = () => { if (editar.isConnected) ui.editarBarra = editar.open; };
-    editar.append(el('summary','','Reorganizar a barra de atalhos'),barra);
+    editar.append(el('summary','',podeTrocar ? 'Reorganizar a barra de atalhos' : 'Consultar a barra de atalhos'),barra);
     const titulo = el('div','titulo-habilidades');
     titulo.append(el('h3','subtitulo-modal','Em uso'),pontos);
     corpo.append(titulo,editar);
@@ -319,7 +327,7 @@ export function desenharHabilidades(
       // Marco 25 (D-103): a aceleração corta o tempo; a velocidade só aparece em saves antigos acelerados.
       const velocidade = velocidadeDoEstudo(bolsa.estudo);
       acoes.append(falta, el('span', 'detalhe-item', velocidade > 1 ? t('progressao.velocidadeEstudo', { n: Math.round(velocidade * 100) / 100 }) : t('progressao.acelerarEstudo')));
-    } else if (proximo <= rankMax) {
+    } else if (podeEvoluir && proximo <= rankMax) {
       const essencias = conhecida ? bolsa.mochila.filter((i) => {
         const p = ctx.conteudo.itens.get(i.itemId)?.progressao;
         return i.qtd > 0 && p?.tipo === 'rank' && p.familia === familiaDaHabilidade(ctx, id) && (!ui.essenciaInvId || ui.essenciaInvId === i.invId);
@@ -365,7 +373,7 @@ export function desenharHabilidades(
         }
       }
     }
-    if (conhecida && !h.passiva) acoes.append(botoesDeTecla(ctx, bolsa, id, h.nome, emitir));
+    if (podeTrocar && conhecida && !h.passiva) acoes.append(botoesDeTecla(ctx, bolsa, id, h.nome, emitir));
     const pasta = conhecida && !ui.essenciaInvId ? seletorDePasta(org, id, h.nome, mudouOrg) : null;
     if (pasta) acoes.append(pasta);
     li.append(acoes);
@@ -404,7 +412,7 @@ export function desenharHabilidades(
       if (li) usadas.append(li);
     }
     if (usadas.childElementCount) corpo.querySelector('.editar-barra')?.before(usadas);
-    else corpo.append(el('p', 'detalhe-item', 'Sua barra está vazia. Abra uma habilidade conhecida e escolha uma tecla.'));
+    else if (podeTrocar) corpo.append(el('p', 'detalhe-item', 'Sua barra está vazia. Abra uma habilidade conhecida e escolha uma tecla.'));
     const ferramentas = el('details', 'apoio-menu ferramentas-grimorio');
     ferramentas.open = !!ui.organizar || !!estado.busca || !!org.filtro;
     ferramentas.ontoggle = () => { if (ferramentas.isConnected) ui.organizar = ferramentas.open; };

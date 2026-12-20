@@ -24,8 +24,13 @@ test('painel social começa recolhido e recebe cliques e toques sem atingir o mu
     const codigo = social.getByRole('textbox', { name: 'Código da party', exact: true });
     await ativar(codigo);
     await expect(codigo).toBeFocused();
-    await page.keyboard.type('AB12CD34EF56');
+    await page.keyboard.type('AB12');
+    await ativar(social.getByRole('button', { name: 'Entrar na party', exact: true }));
+    await expect(codigo).toBeFocused();
+    await expect(social.locator('.grupo-mundo input:invalid')).toHaveCount(1);
+    await codigo.fill('AB12CD34EF56');
     await expect(codigo).toHaveValue('AB12CD34EF56');
+    await expect(social.locator('.grupo-mundo input:invalid')).toHaveCount(0);
     const mensagem = social.locator('.form-chat input');
     await ativar(mensagem);
     await expect(mensagem).toBeFocused();
@@ -60,7 +65,7 @@ test('dois clientes entram por código e preservam mapas e configurações pesso
         const codigo = (await p.locator('.grupo-mundo').innerText()).match(/Código da party: ([A-Z0-9]{12})/)?.[1];
         if (!codigo)
             throw new Error('código ausente');
-        await q.getByRole('textbox', { name: 'Código da party', exact: true }).fill(codigo);
+        await q.getByRole('textbox', { name: 'Código da party', exact: true }).fill(codigo.toLowerCase());
         await q.getByRole('button', { name: 'Entrar na party', exact: true }).click();
         await expect(p.locator('.grupo-mundo')).toContainText('BiaParty');
         await expect(q.locator('.grupo-mundo')).toContainText('AnaParty');

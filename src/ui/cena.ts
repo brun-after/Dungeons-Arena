@@ -170,6 +170,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const prefs: Preferencias = lerPreferencias();
   const com3d = !o.tileset && webglAcelerado();
   let aparencia: Preferencias = prefs;
+  let chaveDaBarra = '';
   const jogador = () => o.estado().entidades.find((e) => e.id === idLocal);
   const sincronizarSkin = (p: Preferencias) => { sincronizarSkinLocal(jogador(), p, emitir); }; // 06/11/2026
 
@@ -232,6 +233,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       if (p.seguirAlvo !== aparencia.seguirAlvo) emitir({ t: 'seguirAlvo', ligado: p.seguirAlvo });
       sincronizarSkin(p);
       controles?.trocarTipo(p.controle);
+      if (p.atalhos !== aparencia.atalhos) chaveDaBarra = '';
       aparencia = p;
       teclado?.atualizar();
     },
@@ -387,7 +389,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       .map((h) => ({ id: h.id, nome: h.nome, icone: h.icone, fonte: h, classe: classeDaHabilidade(ctx.conteudo, h.id), descricao: linhasDaSkill(ctx, j, h.id) }));
     seletor.abrir(slot, id, opcoes, ancora);
   };
-  const barra = criarBarraHabilidades(controleSkill.usar, corDoElemento, pedirTroca);
+  const barra = criarBarraHabilidades(controleSkill.usar, corDoElemento, ctx.modo.comandosDeRede.includes('equiparHabilidade') ? pedirTroca : undefined);
   // Ajuste de 15/10/2026 (D-060): o d20 perto da barra (o chip do canto saiu).
   const dado = new DadoD20();
   ui.append(dado.elemento);
@@ -395,7 +397,6 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   faixaSuperior(ui).append(quadroAlvo.elemento);
   // Marco 14: a barra é a do jogador (teclas 1–4), refeita quando muda (rank, caminho ou troca de tecla).
   let habilidadesDaBarra: (Habilidade | null)[] = [];
-  let chaveDaBarra = '';
   const sincronizarBarra = (j: Entidade) => {
     const bolsa = j.bolsa;
     // Marco 24 (25/10/2026, D-094): com bolsa, a barra é posicional (a tecla é o espaço, mesmo com vazios antes).

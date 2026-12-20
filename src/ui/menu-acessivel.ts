@@ -146,7 +146,7 @@ export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entid
       acao('Ver objetivo','ver-objetivo',() => { ir('desafios'); }), acao('Desafixar','desafixar',() => { p.objetivo = ''; salvar(); }));
   } else if (p.dicas) {
     const proxima = b.conhecidas.find(c => caminhosDoRank(ctx,c.id,c.rank+1).length && motivoParaNaoSubir(ctx,j,c.id,undefined) === 'caminho_invalido');
-    if (proxima && b.pontosHabilidade) {
+    if (proxima && b.pontosHabilidade && ctx.modo.comandosDeRede.includes('subirRank')) {
       pista.append(elemento('strong','',(resolverHabilidade(ctx,proxima.id)?.nome ?? 'Uma habilidade') + ' pode evoluir'),
         acao('Comparar caminhos','comparar', () => { abrirSkill(proxima.id); }));
     } else if (b.pontosAtributo) {

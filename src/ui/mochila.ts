@@ -236,6 +236,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     }
   }, o.jornada);
   function abrirPocoes() {
+    if (!o.jogador()?.bolsa) return;
     recolherCartas();
     aba = 'alquimia';
     alquimia.abrirPocoes();
@@ -271,9 +272,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
 
   const botaoAbrir = el('button', 'botao-cabecalho botao-mochila');
   botaoAbrir.type = 'button';
-  botaoAbrir.addEventListener('click', () => {
-    modal.abrir();
-  });
+  botaoAbrir.addEventListener('click', () => { if (o.jogador()?.bolsa) modal.abrir(); });
 
   // D-076 (17/10/2026): trocar equipamentos não fecha a mochila, permitindo organizar vários slots.
   const agir = (cmd: Comando) => {
@@ -465,7 +464,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
         ? () => { agir({ t: 'equipar', invId: entrada.invId, slot }); }
         : null;
     const conhecida = item?.pocaoEnsinada && j.bolsa && conheceReceita(j.bolsa, item.pocaoEnsinada);
-    const bloqueio = conhecida ? t('item.receita_conhecida') : item && j.nivel < item.nivelMinimo ? t('mochila.requerNivel', { nivel: item.nivelMinimo }) : null;
+    const bloqueio = item?.progressao?.tipo === 'rank' && !ctx.modo.comandosDeRede.includes('subirRank')
+      ? 'Use esta essência fora da arena para evoluir uma habilidade.'
+      : conhecida ? t('item.receita_conhecida') : item && j.nivel < item.nivelMinimo ? t('mochila.requerNivel', { nivel: item.nivelMinimo }) : null;
     const id = item?.tipo === 'livro' && (item.ensina ?? entrada.ref);
     if (id && !bloqueio && j.bolsa) {
       const leitura = leituraDoLivro(j, ctx, id);
@@ -789,7 +790,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     abrirPocoes,
     alternar: () => {
       if (modal.aberto()) modal.fechar();
-      else modal.abrir();
+      else if (o.jogador()?.bolsa) modal.abrir();
     },
     aberta: modal.aberto,
     atualizar,
