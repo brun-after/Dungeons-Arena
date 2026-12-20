@@ -86,6 +86,14 @@
 .painel-social .grupo-mundo > input { width: 100%; box-sizing: border-box; }
 .painel-social .grupo-mundo > .botao-menu { width: 100%; min-height: 36px; padding: 6px; font-size: 14px; }
 @media (max-height: 540px) {
+  /* Em janelas baixas o chat aberto precisa da altura da tela para rolar a lista
+     da party. Ao recolher, o botão volta para a linha abaixo do minimapa. */
+  body:not(.toque) .camada-ui > .painel-social[data-fechado='0'] {
+    position: absolute;
+    grid-area: auto;
+    margin: 0;
+    max-height: calc((100dvh - var(--seguro-topo) - var(--seguro-base)) / var(--escala-ui, 1) - 16px);
+  }
   body .camada-mundo .painel-social[data-fechado='0'] {
     top: calc(8px + var(--seguro-topo));
     max-height: calc(100dvh - 16px - var(--seguro-topo) - var(--seguro-base, 0px));

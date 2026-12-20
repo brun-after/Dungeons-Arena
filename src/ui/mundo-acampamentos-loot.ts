@@ -121,7 +121,8 @@ function menuSuspenso(rotulo: string, dica: string, opcoes: readonly [HTMLElemen
     if (e.pointerType === 'mouse' && matchMedia('(hover: hover)').matches) marcar(true);
   });
   menu.addEventListener('pointerleave', e => {
-    if (e.pointerType === 'mouse' && !lista.contains(document.activeElement)) { fixado = false; marcar(false); }
+    // Depois do clique, cruzar outro botão na diagonal não deve fechar a lista.
+    if (e.pointerType === 'mouse' && !fixado && !lista.contains(document.activeElement)) marcar(false);
   });
   menu.addEventListener('keydown', e => {
     if (!['ArrowDown', 'ArrowUp', 'Escape', 'Home', 'End'].includes(e.key)) return;

@@ -71,36 +71,7 @@ export function atalhosJornada(ui: HTMLElement, abrir: (destino: Destino) => voi
     expandir(false);
     seta.focus();
   });
-  // No Mundo o chat entra na cena depois da mochila. Meça só ao abri-lo, redimensionar ou girar.
-  let chat: HTMLElement | null = null;
-  const posicionar = () => {
-    if (!chat) return;
-    const base = ui.getBoundingClientRect();
-    const topo = chat.getBoundingClientRect().bottom - base.top + 6;
-    nav.style.setProperty('--altura-atalhos', String(Math.floor(base.height - topo - 4)) + 'px');
-    nav.style.top = String(Math.round(topo)) + 'px';
-    nav.classList.toggle('sem-espaco', topo + 42 > base.height);
-  };
-  const tamanho = new ResizeObserver(posicionar);
-  const localizar = () => {
-    const novo = ui.querySelector<HTMLElement>('.painel-social');
-    if (novo === chat) return;
-    if (chat) tamanho.unobserve(chat);
-    chat = novo;
-    if (chat) tamanho.observe(chat);
-    else { nav.style.top = ''; nav.classList.remove('sem-espaco'); }
-    posicionar();
-  };
-  const filhos = new MutationObserver(localizar);
-  // No celular os dois ficam lado a lado no cabeçalho, no fluxo normal.
-  if (!document.body.classList.contains('toque')) {
-    filhos.observe(ui, { childList: true });
-    tamanho.observe(ui);
-    localizar();
-  }
   return { nav, menus, destruir() {
-    filhos.disconnect();
-    tamanho.disconnect();
     document.removeEventListener('pointerdown', fora, true);
     document.removeEventListener('focusin', fora);
     nav.remove();

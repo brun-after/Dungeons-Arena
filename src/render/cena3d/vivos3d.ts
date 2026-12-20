@@ -19,6 +19,7 @@ import { peloGolpe } from '../quadros-personagem';
 import { COS_ELEVACAO } from './escala';
 import { FumacaIra } from './fumaca-ira';
 import { RastrosDaLamina } from './rastro-da-lamina';
+import { viajante } from './viajante';
 import { Transformacao3d, type DesenhoDaTransformacao } from './transformacao3d';
 
 /** Quadros sem pedido até o ator ser solto (volta a ser montado quando reaparece). */
@@ -54,6 +55,7 @@ export class Vivos3d implements PalcoDosVivos {
   private readonly astrais: AnimaisAstrais;
   private readonly elenco: ElencoVivo;
   private readonly atores = new Map<string, NoMundo>();
+  private reserva?: ReturnType<typeof viajante>;
   private readonly origem = new THREE.Vector3();
   /** O material da silhueta: o jogador atrás de parede, telhado ou árvore aparece em contorno (desenhado por último). */
   // O deslocamento de profundidade puxa o contorno para a câmera: na própria pele (a mesma profundidade do quadro) o
@@ -107,11 +109,19 @@ export class Vivos3d implements PalcoDosVivos {
   pedir(p: PedidoVivo, lugar?: LugarDoVivo): QuadroVivo | null {
     if (this.destruido || !lugar) return null;
     const chave = this.chave(p.modelo);
-    const base = chave ? this.elenco.base(chave) : null;
-    if (!chave || !base) return null;
+    if (!chave) return null;
+    const pronto = this.elenco.base(chave);
     let a = this.atores.get(p.id);
+    // Enquanto chegam o GLB e os shaders, mantenha o ator do quadro anterior.
+    // Na primeira aparição, use uma malha local. Só uma falha real pede o atlas.
+    let base = pronto;
+    if (!base) {
+      if (!lugar.jogador || !this.elenco.carregando(chave)) return null;
+      base = a && a.semPedido <= 1 ? a.ator.base : (this.reserva ??= viajante());
+    }
     if (a && a.ator.base !== base) {
       a.alvorada?.destruir();
+      for (const m of a.translucidos?.values() ?? []) m.dispose();
       this.elenco.soltar(a.ator);
       a = undefined;
     }
@@ -137,7 +147,13 @@ export class Vivos3d implements PalcoDosVivos {
       return { textura: Texture.EMPTY, ancoraX: 0.5, ancoraY: 1, escala: 1, topo: 1.22 * CELULA_PX };
     }
     const v = lugar.travessia;
-    this.elenco.atualizar(a.ator, v ? { ...pedido, travessia: v } : pedido, this.origem);
+    if (pronto) this.elenco.atualizar(a.ator, v ? { ...pedido, travessia: v } : pedido, this.origem);
+    else {
+      // O equipamento do pedido novo pode ser incompatível com o esqueleto anterior.
+      if (base !== this.reserva) this.elenco.posar(a.ator, { ...p, modelo: base.nome });
+      a.ator.raiz.position.copy(this.origem);
+      a.ator.raiz.rotation.y = Math.atan2(Math.cos(p.angulo), Math.sin(p.angulo));
+    }
     if (a.alvorada) {
       a.alvorada.visible = true;
       a.alvorada.atualizar(this.origem, p.tempoMs);
@@ -159,7 +175,7 @@ export class Vivos3d implements PalcoDosVivos {
       a.ator.raiz.traverse((m) => { m.castShadow = false; m.receiveShadow = this.sombras; });
       a.sombraPosta = true;
     }
-    const classe = CLASSES[chave];
+    const classe = CLASSES[base.nome];
     a.altura = ((classe?.altura ?? 1.14) + (classe?.elevacao ?? 0)) * lugar.escala;
     return { textura: Texture.EMPTY, ancoraX: 0.5, ancoraY: 1, escala: 1, topo: ((classe?.altura ?? 1.14) + (classe?.elevacao ?? 0) * 1.15) * CELULA_PX };
   }
@@ -300,6 +316,8 @@ export class Vivos3d implements PalcoDosVivos {
     this.piscar.dispose();
     this.transformacao.destruir();
     this.atores.clear();
+    this.reserva?.modelo.geometry.dispose();
+    this.reserva?.modelo.material.dispose();
     this.silhueta.dispose();
     this.elenco.destruir();
   }
