@@ -18,14 +18,14 @@ export function rostoDeCasca(tipo: TipoArvore, casca: T.Color): T.BufferGeometry
     tintas.push(cor.r, cor.g, cor.b);
   }
   function veio(cor: T.Color, x: number, y: number, z: number, rx: number, ry: number, inclinacao = 0, arco = 0, n = 6) {
-    const borda = (i: number) => {
+    // Faixas transversais preservam a curva mesmo nos veios côncavos do sorriso.
+    const borda = (i: number, sinal: number) => {
       const u = Math.cos(i * 2 * Math.PI / n), v = Math.sin(i * 2 * Math.PI / n);
-      ponto(x + rx * u, y + ry * v + inclinacao * u + arco * u * u, z, cor);
+      ponto(x + rx * u, y + ry * v * sinal + inclinacao * u + arco * u * u, z + 0.008 * v, cor);
     };
-    for (let i = 0; i < n; ++i) {
-      ponto(x, y, z + 0.013, cor);
-      borda(i);
-      borda(i + 1);
+    for (let i = 0; i < n / 2; ++i) {
+      if (i > 0) { borda(i, -1); borda(i, 1); borda(i + 1, 1); }
+      if (i + 1 < n / 2) { borda(i, -1); borda(i + 1, 1); borda(i + 1, -1); }
     }
   }
 
@@ -44,12 +44,12 @@ export function rostoDeCasca(tipo: TipoArvore, casca: T.Color): T.BufferGeometry
     } else {
       const brava = tipo === 'raivosa';
       const incl = brava ? s * 0.051 : 0;
-      const arco = tipo === 'pacifica' ? -0.038 : 0;
-      veio(sombra, x, 0.052, 0.055, 0.113, 0.082, incl, arco);
-      veio(iris, x, 0.051, 0.07, 0.079, arco ? 0.027 : 0.05, incl * 0.8, arco);
+      const arco = tipo === 'pacifica' ? -0.064 : 0;
+      veio(sombra, x, 0.052, 0.055, 0.113, arco ? 0.061 : 0.082, incl, arco, 12);
+      veio(iris, x, 0.051, 0.07, 0.079, arco ? 0.023 : 0.05, incl * 0.8, arco, 12);
       if (!arco) veio(brava ? brilho : breu, x * 0.87, 0.051, 0.091, 0.02, 0.039);
-      veio(fundo, x, 0.134, 0.085, 0.121, 0.05, incl * 1.45, arco);
-      veio(luz, x, 0.152, 0.105, 0.109, 0.025, incl * 1.45, arco);
+      veio(fundo, x, 0.134, 0.085, 0.121, brava ? 0.05 : 0.03, incl * 1.45, arco, 10);
+      veio(luz, x, 0.152, 0.105, 0.109, 0.025, incl * 1.45, arco, 10);
     }
   }
   if (tipo === 'fujona') {

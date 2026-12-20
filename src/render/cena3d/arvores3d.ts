@@ -208,7 +208,8 @@ export class Arvores3d {
     rosto.scale.setScalar(k * erguida);
     rosto.position.set(0.12, pinho ? 0.36 : 0.45, 0.12).multiplyScalar(k).applyQuaternion(t.corpo.quaternion);
     rosto.position.y += elevacao;
-    rosto.position.addScaledVector(CAMERA, k * (pinho ? 0.87 : 0.43));
+    const cortina = a.visual.nome.startsWith('salgueiro');
+    rosto.position.addScaledVector(CAMERA, k * (cortina ? 1.56 : pinho ? 1.15 : 0.58));
     rosto.rotation.z = -oscilacao * 0.7;
     this.pecas.relevo.color.setScalar(1 - this.escuro * 0.57);
     enxame.visible = vento;
