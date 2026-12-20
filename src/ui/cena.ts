@@ -1,3 +1,5 @@
+import { lancaDoMago } from '../combat/mago';
+import { botaoDoMago } from './mago';
 import { botaoDaFlecha } from './flechas';
 import { criarPainelRetorta } from './painel-retorta';
 import { painelTecnicas } from './tecnicas';
@@ -340,6 +342,10 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       const oc = celulaOcupada(e);
       return oc.x === c.x && oc.y === c.y && !!local && podeFerir(local, e, ctx.modo) && !e.morto;
     });
+    if (local && lancaDoMago(o.estado(), local)?.manual) {
+      emitir({ t: 'usarHabilidade', id: 'lanca_errante', alvo: hostil?.id ?? c });
+      return false;
+    }
     if (miraPocao.tocar(hostil?.id)) return false;
     if (movToque.tocar(c) || golpeQuebravel.tocar(c, performance.now()) || cliqueObjeto.tocar(c, performance.now())) return false; // D-203: a loja clicada abre
     golpeQuebravel.esquecer();
@@ -651,6 +657,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
         semMana: j.mana < h.custoRecurso,
         // 07/11/2026 (D-136): as cargas prontas (o Dardo funesto); o Dízimo que erguia um morto virou a Lanças da escuridão.
         ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }), ...(retorta.botao(estado,j,h) ?? modoDoCirculo(estado, j, h)), ...formaDaSkill(ctx, j, h, estado.tick), ...botaoDaFlecha(j, h, estado.tick, recargaRestante(estado, j.id, h.id) === 0),
+        ...botaoDoMago(estado, j, h),
       }));
     }
     ponteiro.atualizar(q.agoraMs); cliqueObjeto.atualizar(q.agoraMs);

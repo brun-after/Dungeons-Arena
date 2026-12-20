@@ -151,7 +151,7 @@ describe('encarnação elemental do Mago', () => {
 
   it('lançar a magia emite `encarnou`; a fase nova zera', () => {
     const a = arena('mago');
-    a.tick([['j', { t: 'usarHabilidade', id: 'raio_em_cadeia', alvo: 'b' }]]);
+    a.tick([['j', { t: 'usarHabilidade', id: 'lanca_errante', alvo: 'b' }]]);
     a.ticks(ticksDe(875) + 5);
     expect(a.de('encarnou')).toEqual([expect.objectContaining({ id: 'j', elemento: 'raio' })]);
     expect(personagemNoInicio(a.j, { x: 1, y: 1 }).encarnacao).toBeUndefined();

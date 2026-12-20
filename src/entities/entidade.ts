@@ -226,6 +226,8 @@ export const SLOTS_BARRA = 6;
 export const SLOTS_CLASSE = 2;
 /** Marco 14: uma habilidade que o personagem conhece, no rank e com os caminhos escolhidos (definitivos). */
 export interface HabilidadeConhecida {
+  /** Rank gratuito antes de a magia do Mago virar comum. */
+  rankHerdado?: number;
   id: string;
   rank: number;
   caminhos: string[];

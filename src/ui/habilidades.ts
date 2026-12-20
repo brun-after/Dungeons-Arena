@@ -27,6 +27,7 @@ export interface EstadoBotao {
   icone?: string;
   /** O que a habilidade faz nesse outro modo (dica e leitor de tela). */
   dica?: string;
+  guia?: string;
   legenda?: string;
   tempo?: string;
   /** 07/11/2026 (D-136): as cargas prontas (só nas skills com mais de uma). */
@@ -219,10 +220,14 @@ export function criarBarraHabilidades(
           item.duracao = duracao;
         }
         // 05/12/2026 (D-215): a dica entra na chave (a do círculo no chão muda com a carga, sem trocar o ícone).
-        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}/${s.ligada === true}/${s.legenda ?? ''}/${s.tempo ?? ''}`;
+        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}/${s.ligada === true}/${s.guia ?? ''}/${s.legenda ?? ''}/${s.tempo ?? ''}`;
         if (chave === item.ultimo) continue;
         const [, , iconeAntes = '', , dicaAntes = ''] = item.ultimo.split('/');
         item.ultimo = chave;
+        if (s.guia || item.b.dataset.guia) {
+          if (s.guia) item.b.dataset.guia = s.guia;
+          else delete item.b.dataset.guia;
+        }
         const f = s.legenda && formulaDe(item.h.id);
         if (f && s.legenda) {
           if (item.b.dataset.legenda !== s.legenda) {

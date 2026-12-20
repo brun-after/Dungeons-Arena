@@ -1,4 +1,5 @@
 // Marco 19 (17/10/2026): campos persistentes, obstáculos, aparo e cura efetiva no mesmo núcleo dos modos.
+import { combinarComum } from './mago';
 import { comecarDeslize } from './deslize';
 import { noAr } from './movimento-classe';
 import type { Celula } from '../core/comandos';
@@ -121,6 +122,7 @@ export function processarCampos(estado: EstadoJogo, ctx: ContextoSimulacao, said
     if (!dono || !vivo(dono)) continue;
     // A cortina queima na entrada, mesmo se o jogador cruzar entre dois pulsos.
     // Ficar sobre o mesmo trecho não reaplica a queimadura.
+    const magia = estado.encantos && c.tipo === 'veneno' && c.habilidadeId && ctx.conteudo.habilidades.get(c.habilidadeId);
     const cortina = c.habilidadeId === 'muro_fogo' && c.raio === 0;
     if (cortina) c.proximoPulso = estado.tick + 1;
     const brasas = c.habilidadeId === 'campo_fogo';
@@ -131,6 +133,7 @@ export function processarCampos(estado: EstadoJogo, ctx: ContextoSimulacao, said
       const fora = c.tipo === 'amaldicoado' ? Math.hypot(e.px - c.x, e.py - c.y) > c.raio + 0.5 : chebyshev(e, c) > c.raio;
       if (!vivo(e) || (c.tipo !== 'cura' && noAr(e)) || fora || !(c.tipo === 'cura' ? podeAjudar(dono, e, ctx.modo) : podeFerir(dono, e, ctx.modo))) continue;
       const origem = { id: dono.id, x: dono.x, y: dono.y, ...(c.habilidadeId && { habilidadeId: c.habilidadeId }) };
+      if (magia && (!cortina || !c.doses?.[e.id])) combinarComum(estado, ctx, dono, e, magia, c.acaoId ?? c.id);
       if (cortina) {
         doses?.set(e.id, 1);
         if (!c.doses?.[e.id]) aplicarEfeito(estado, ctx, e, c.efeito, origem, e, saida);

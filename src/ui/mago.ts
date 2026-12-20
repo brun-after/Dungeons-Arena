@@ -1,0 +1,29 @@
+import { lancaDoMago } from '../combat/mago';
+import type { Habilidade } from '../combat/habilidades';
+import type { Entidade } from '../entities/entidade';
+import type { EstadoJogo } from '../core/estado';
+import { msDe } from '../core/tempo';
+import type { EstadoBotao } from './habilidades';
+
+export function botaoDoMago(estado: EstadoJogo, j: Entidade, h: Habilidade): Partial<EstadoBotao> | undefined {
+  if (!estado.encantos) return;
+  const tick = estado.tick;
+  if (h.id === 'lanca_errante') {
+    const c = lancaDoMago(estado, j);
+    if (!c) return;
+    const preparo = tick < c.disparo;
+    const guia = c.manual ? 'Mire' : preparo ? 'Guiar' : 'Auto';
+    const fim = preparo ? c.disparo : c.ateTick;
+    const dica = c.manual ? 'Clique ou toque nos inimigos na ordem de ataque.' :
+      preparo ? 'Toque de novo para escolher os alvos.' : 'A lança persegue alvos diferentes.';
+    return { ligada: true, semMana: false, recarga: 0, cargas: c.limite - c.visitados.length,
+      duracao: (fim - tick) / (fim - (preparo ? c.inicio : c.disparo)), dica,
+      guia: guia + ' ' + String(Math.ceil(msDe(fim - tick) / 1000)) + 's' };
+  }
+  const c = estado.encantos.find(x => x.donoId === j.id && x.chave.startsWith(h.id) && x.ateTick > tick);
+  if (!c) return;
+  const dica = c.tipo === 'forja' ? 'Acerte outro inimigo no círculo com um elemento diferente.' :
+    c.tipo === 'olho' ? 'Alterne duas magias comuns de elementos diferentes no mesmo inimigo.' :
+    c.tipo === 'tornado' ? 'Lance um campo ou a Monção sobre o tornado.' : h.nome;
+  return { ligada: true, duracao: (c.ateTick - tick) / (c.ateTick - c.inicio), dica };
+}

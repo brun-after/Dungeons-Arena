@@ -1,4 +1,13 @@
 {
+  "mago": {
+    "terrenoMs": 9000, "raioTerreno": 3, "pulsoMs": 1000, "duracaoMs": 6000,
+    "golens": 3, "raioAura": 2, "golemPct": 24, "tornadoPct": 32, "chuvaPct": 28,
+    "busca": 8, "velocidadeTornado": 4, "velocidadeLanca": 24,
+    "invocacaoMs": 3000, "manualMs": 3000, "vooMs": 6000,
+    "alvosIniciais": 5, "alvosFinais": 10, "nivelMax": 60,
+    "vinculoMs": 8000, "ondas": 3, "escudo": 5, "escudoMs": 3000, "raioOnda": 3,
+    "saltos": 4, "eloPct": 55, "ultimatePct": 45
+  },
   "arremesso": { "limite": 21, "primeiraPct": 60, "adicionalPct": 15, "tetoPct": 120, "ricochetePct": 50 },
   "dragoes": { "alturaAtlas": 3.3, "larguraAtlas": 8, "alturaMin": 1.1, "alturaMax": 2.2, "nivelMax": 100, "folgaCorredor": 1, "salaMin": 12, "salaPorCorredor": 3, "salaExtra": 4, "areaPorSala": 2 },
   "necromancia": { "ataquesPorInvocacao": 12, "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": 75, "servosExtras": 8, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
@@ -43,7 +52,7 @@
       "concentracaoJanelaMs": 12000,
       "concentracaoExtraPct": 25,
       "encarnacao": { "fogoDanoPct": 5, "fogoIntervaloMs": 1000, "geloReducaoPct": 10, "geloResfriarMs": 2000, "raioVelocidadePct": 15, "duracaoMs": 10000, "lentidaoPct": 20, "duplaJanelaMs": 3000, "duplaDuracaoMs": 6000,
-        "sobrecarga": { "ganhoMagiaPct": 25, "ganhoTrocaPct": 10, "estagiosPct": [34, 67, 100], "instavelMs": 6000, "fogoDanoPctPorEstagio": 5, "geloReducaoPctPorEstagio": 5, "raioVelocidadePctPorEstagio": 5, "lentidaoMenosPctPorEstagio": 5, "manaDescargaPct": 100, "toqueIntervaloMs": 1000, "toqueRaio": 1, "toqueBase": 2, "toquePctNivel": 25, "toquePctPorEstagio": 50, "toqueCuraPct": 100, "toqueEstadoMs": 4000, "toqueEstagioMin": 2, "ganhoBasicoPct": 5, "basicoMult": 0.5, "ondaRaioBase": 1, "ondaNiveisPorCelula": 10, "ondaRaioMax": 5, "ondaMult": 0.5, "descargaPvpPct": 40 } }
+        "sobrecarga": { "ganhoMagiaPct": 25, "ganhoTrocaPct": 10, "estagiosPct": [34, 67, 100], "instavelMs": 6000, "fogoDanoPctPorEstagio": 5, "geloReducaoPctPorEstagio": 5, "raioVelocidadePctPorEstagio": 5, "lentidaoMenosPctPorEstagio": 5, "manaDescargaPct": 100, "toqueIntervaloMs": 1000, "toqueRaio": 1, "toqueBase": 2, "toquePctNivel": 25, "toquePctPorEstagio": 50, "toqueCuraPct": 50, "descargaCuraPct": 20, "toqueEstadoMs": 4000, "toqueEstagioMin": 1, "ganhoBasicoPct": 5, "basicoMult": 0.5, "ondaRaioBase": 1, "ondaNiveisPorCelula": 10, "ondaRaioMax": 5, "ondaMult": 0.5, "descargaPvpPct": 40 } }
     },
     "aventureiro": {
       "nivelCorte": 20,

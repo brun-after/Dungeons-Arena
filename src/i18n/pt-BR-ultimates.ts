@@ -2,81 +2,81 @@
 // cada skill do par doa. Gerado junto do ultimates.json; os nomes, o texto e as leituras ficam no próprio dado.
 
 export const textosUltimates = {
-  // Lança do Firmamento (mago: lanca_de_gelo + raio_em_cadeia)
+  // Guarda do Firmamento (mago: forja_de_auras + lanca_errante)
   'narrativa.ultimate.ult_lanca_do_firmamento': 'O Mago não mira mais: abre uma porta no ar e deixa o céu passar por ela, inteiro, numa linha só.',
   'ultimate.visual.ult_lanca_do_firmamento': 'Um portal rúnico de pé gira à frente do Mago e se enche de luz; a descarga sai dele como uma lança comprida, e na ponta estoura em fagulhas que voam atrás dos inimigos.',
-  'ultimate.doa.ult_lanca_do_firmamento.lanca_de_gelo': 'quase tudo: a linha que atravessa a sala inteira.',
-  'ultimate.doa.ult_lanca_do_firmamento.raio_em_cadeia': 'pouco: as fagulhas que, no fim, procuram alvos sozinhas.',
-  // Sentença Rúnica (mago: lanca_de_gelo + nova_glacial)
+  'ultimate.doa.ult_lanca_do_firmamento.forja_de_auras': 'um golem que pulsa na mira.',
+  'ultimate.doa.ult_lanca_do_firmamento.lanca_errante': 'uma lança que parte imediatamente em busca de inimigos.',
+  // Bastião da Tormenta (mago: forja_de_auras + olho_do_ciclone)
   'narrativa.ultimate.ult_sentenca_runica': 'Dentro do círculo vale a lei do Mago. Esta lei tem uma pena só, e ela cai do céu.',
   'ultimate.visual.ult_sentenca_runica': 'As runas se desenham no chão em volta dos inimigos, uma a uma; correntes de luz os seguram, e uma estaca de energia desce vertical no centro, rachando o círculo em raios.',
-  'ultimate.doa.ult_sentenca_runica.nova_glacial': 'muito: o círculo que prende e esfria quem está dentro.',
-  'ultimate.doa.ult_sentenca_runica.lanca_de_gelo': 'o golpe: a descarga, aqui de pé, caindo como estaca.',
-  // Coroa de Descargas (mago: lanca_de_gelo + afinidade_elemental)
+  'ultimate.doa.ult_sentenca_runica.forja_de_auras': 'um golem que pulsa na mira.',
+  'ultimate.doa.ult_sentenca_runica.olho_do_ciclone': 'um tornado que caça o inimigo com menos vida.',
+  // Coroa dos Guardiões (mago: forja_de_auras + prisma_de_eco)
   'narrativa.ultimate.ult_coroa_de_descargas': 'Encarnado, o Mago não precisa juntar a magia: ela já é o corpo dele. A descarga sai três vezes, sem respirar.',
   'ultimate.visual.ult_coroa_de_descargas': 'Um anel de runas de pé se abre atrás do Mago como uma coroa; o corpo dele brilha na cor da runa e três feixes largos varrem o cone à frente, em leque.',
-  'ultimate.doa.ult_coroa_de_descargas.afinidade_elemental': 'a forma: o corpo de elemento e o halo que o guarda.',
-  'ultimate.doa.ult_coroa_de_descargas.lanca_de_gelo': 'os golpes: três descargas em leque.',
-  // Juízo Celeste (mago: lanca_de_gelo + sobrecarga_arcana)
+  'ultimate.doa.ult_coroa_de_descargas.forja_de_auras': 'um golem que pulsa na mira.',
+  'ultimate.doa.ult_coroa_de_descargas.prisma_de_eco': 'um prisma que converte magias em ondas e escudo.',
+  // Dilúvio de Basalto (mago: forja_de_auras + moncao_arcana)
   'narrativa.ultimate.ult_juizo_celeste': 'O Cataclismo pede tempo; a Descarga, pressa. No Juízo, o céu demora a abrir, e quando abre não para mais.',
   'ultimate.visual.ult_juizo_celeste': 'O círculo gira deitado no alto, acima dos inimigos, juntando nuvem e runas; uma coluna de luz desce reta e, no chão, abre anéis que correm para fora.',
-  'ultimate.doa.ult_juizo_celeste.sobrecarga_arcana': 'quase tudo: o céu que abre e cai sobre a área.',
-  'ultimate.doa.ult_juizo_celeste.lanca_de_gelo': 'a coluna: a descarga reta que desce do círculo.',
-  // Núcleo Perfurado (mago: lanca_de_gelo + orbe_instavel)
+  'ultimate.doa.ult_juizo_celeste.forja_de_auras': 'um golem que pulsa na mira.',
+  'ultimate.doa.ult_juizo_celeste.moncao_arcana': 'uma chuva que imbui tornados e muda de elemento a cada combo.',
+  // Sentinela Astral (mago: forja_de_auras + elo_dos_astros)
   'narrativa.ultimate.ult_nucleo_perfurado': 'Um orbe instável é perigoso perto. O Mago resolve isso furando o orbe e mandando-o para longe.',
   'ultimate.visual.ult_nucleo_perfurado': 'Entre as runas do portal nasce uma esfera trêmula; a descarga a fura e a arrasta pela linha, e no fim ela incha e explode em estilhaços.',
-  'ultimate.doa.ult_nucleo_perfurado.orbe_instavel': 'a explosão: a esfera que estoura no fim.',
-  'ultimate.doa.ult_nucleo_perfurado.lanca_de_gelo': 'o caminho: a linha que leva a esfera.',
-  // Constelação Cativa (mago: raio_em_cadeia + nova_glacial)
+  'ultimate.doa.ult_nucleo_perfurado.forja_de_auras': 'um golem que pulsa na mira.',
+  'ultimate.doa.ult_nucleo_perfurado.elo_dos_astros': 'uma estrela que salta quando você alterna o alvo e o elemento.',
+  // Agulha do Furacão (mago: lanca_errante + olho_do_ciclone)
   'narrativa.ultimate.ult_constelacao_cativa': 'O Mago escreve a lei do círculo e põe estrelas de guarda. Quem tenta sair leva o tiro.',
   'ultimate.visual.ult_constelacao_cativa': 'Runas no chão em volta dos inimigos e, sobre elas, pontos de luz que giram como uma constelação; de cada ponto parte um míssil fino, três vezes.',
-  'ultimate.doa.ult_constelacao_cativa.nova_glacial': 'o cárcere: o círculo que prende.',
-  'ultimate.doa.ult_constelacao_cativa.raio_em_cadeia': 'os tiros: os mísseis que as estrelas soltam.',
-  // Corpo de Estrelas (mago: raio_em_cadeia + afinidade_elemental)
+  'ultimate.doa.ult_constelacao_cativa.lanca_errante': 'uma lança que parte imediatamente em busca de inimigos.',
+  'ultimate.doa.ult_constelacao_cativa.olho_do_ciclone': 'um tornado que caça o inimigo com menos vida.',
+  // Estilhaços de Luz (mago: lanca_errante + prisma_de_eco)
   'narrativa.ultimate.ult_corpo_de_estrelas': 'Um míssil é uma faísca. Um Mago encarnado é uma fornalha delas.',
   'ultimate.visual.ult_corpo_de_estrelas': 'O halo se ergue nas costas do Mago e o corpo dele vira um núcleo de estrelas; de cada estrela parte um míssil em curva até um inimigo diferente, em três ondas.',
-  'ultimate.doa.ult_corpo_de_estrelas.afinidade_elemental': 'o corpo: o Mago virado núcleo de luz.',
-  'ultimate.doa.ult_corpo_de_estrelas.raio_em_cadeia': 'os mísseis, agora muitos, um por inimigo.',
-  // Chuva de Cometas (mago: raio_em_cadeia + sobrecarga_arcana)
+  'ultimate.doa.ult_corpo_de_estrelas.lanca_errante': 'uma lança que parte imediatamente em busca de inimigos.',
+  'ultimate.doa.ult_corpo_de_estrelas.prisma_de_eco': 'um prisma que converte magias em ondas e escudo.',
+  // Chuva de Relâmpagos (mago: lanca_errante + moncao_arcana)
   'narrativa.ultimate.ult_chuva_de_cometas': 'O míssil arcano, solto do alto de um Cataclismo, chega como pedra em brasa.',
   'ultimate.visual.ult_chuva_de_cometas': 'O círculo deitado gira no céu; dele caem cometas pequenos, inclinados, com cauda de fogo, que racham o chão em pontos sorteados da área.',
-  'ultimate.doa.ult_chuva_de_cometas.sobrecarga_arcana': 'a altura: o céu que se abre.',
-  'ultimate.doa.ult_chuva_de_cometas.raio_em_cadeia': 'os projéteis: cada cometa é um míssil.',
-  // Órbita Instável (mago: raio_em_cadeia + orbe_instavel)
+  'ultimate.doa.ult_chuva_de_cometas.lanca_errante': 'uma lança que parte imediatamente em busca de inimigos.',
+  'ultimate.doa.ult_chuva_de_cometas.moncao_arcana': 'uma chuva que imbui tornados e muda de elemento a cada combo.',
+  // Órbita Perfurante (mago: lanca_errante + elo_dos_astros)
   'narrativa.ultimate.ult_orbita_instavel': 'Orbes instáveis não ficam parados. O Mago os põe para girar, e espera.',
   'ultimate.visual.ult_orbita_instavel': 'Três esferas trêmulas giram sobre o círculo; mísseis riscam do Mago até elas, que incham, estouram em sequência e deixam o centro implodir.',
-  'ultimate.doa.ult_orbita_instavel.orbe_instavel': 'quase tudo: as esferas que estouram.',
-  'ultimate.doa.ult_orbita_instavel.raio_em_cadeia': 'o pavio: os mísseis que alimentam as esferas.',
-  // Domínio Elemental (mago: nova_glacial + afinidade_elemental)
+  'ultimate.doa.ult_orbita_instavel.lanca_errante': 'uma lança que parte imediatamente em busca de inimigos.',
+  'ultimate.doa.ult_orbita_instavel.elo_dos_astros': 'uma estrela que salta quando você alterna o alvo e o elemento.',
+  // Coração do Ciclone (mago: olho_do_ciclone + prisma_de_eco)
   'narrativa.ultimate.ult_dominio_elemental': 'Encarnado, o Mago não escreve a lei do círculo: ele é a lei.',
   'ultimate.visual.ult_dominio_elemental': 'Um círculo grande se desenha sob o Mago e o chão dentro dele vira a matéria da runa; ondas lentas saem do centro, prendendo os inimigos e cobrindo os aliados.',
-  'ultimate.doa.ult_dominio_elemental.nova_glacial': 'o lugar: o círculo e a lei dentro dele.',
-  'ultimate.doa.ult_dominio_elemental.afinidade_elemental': 'a matéria: o chão vira o elemento do Mago.',
-  // Selo do Fim (mago: nova_glacial + sobrecarga_arcana)
+  'ultimate.doa.ult_dominio_elemental.olho_do_ciclone': 'um tornado que caça o inimigo com menos vida.',
+  'ultimate.doa.ult_dominio_elemental.prisma_de_eco': 'um prisma que converte magias em ondas e escudo.',
+  // Tempestade Viva (mago: olho_do_ciclone + moncao_arcana)
   'narrativa.ultimate.ult_selo_do_fim': 'O Cataclismo é lento e os inimigos fogem dele. Com o Selo, ninguém foge.',
   'ultimate.visual.ult_selo_do_fim': 'Runas largas se desenham devagar no chão e se fecham como um selo; o céu escurece sobre ele e desaba num clarão que apaga o círculo.',
-  'ultimate.doa.ult_selo_do_fim.nova_glacial': 'a espera: o selo que prende até o céu cair.',
-  'ultimate.doa.ult_selo_do_fim.sobrecarga_arcana': 'o fim: a queda no centro.',
-  // Prisão de Esferas (mago: nova_glacial + orbe_instavel)
+  'ultimate.doa.ult_selo_do_fim.olho_do_ciclone': 'um tornado que caça o inimigo com menos vida.',
+  'ultimate.doa.ult_selo_do_fim.moncao_arcana': 'uma chuva que imbui tornados e muda de elemento a cada combo.',
+  // Constelação Voraz (mago: olho_do_ciclone + elo_dos_astros)
   'narrativa.ultimate.ult_prisao_de_esferas': 'O círculo segura, o orbe chama. Entre os dois, o inimigo não escolhe.',
   'ultimate.visual.ult_prisao_de_esferas': 'Uma esfera escura cresce no meio do círculo e as runas se arrastam para ela, trazendo os inimigos; no fim, ela afunda em si e estoura para fora.',
-  'ultimate.doa.ult_prisao_de_esferas.nova_glacial': 'a prisão: o círculo que segura.',
-  'ultimate.doa.ult_prisao_de_esferas.orbe_instavel': 'o centro: a esfera que puxa e implode.',
-  // Ascensão (mago: afinidade_elemental + sobrecarga_arcana)
+  'ultimate.doa.ult_prisao_de_esferas.olho_do_ciclone': 'um tornado que caça o inimigo com menos vida.',
+  'ultimate.doa.ult_prisao_de_esferas.elo_dos_astros': 'uma estrela que salta quando você alterna o alvo e o elemento.',
+  // Aurora de Vidro (mago: prisma_de_eco + moncao_arcana)
   'narrativa.ultimate.ult_ascensao': 'O Mago que encarna o Cataclismo não chama o céu. Ele sobe até lá.',
   'ultimate.visual.ult_ascensao': 'O Mago se ergue um palmo acima do círculo, envolto no elemento; nuvens fecham em volta e o céu cai em três anéis concêntricos.',
-  'ultimate.doa.ult_ascensao.afinidade_elemental': 'a subida: o corpo que vira tempestade.',
-  'ultimate.doa.ult_ascensao.sobrecarga_arcana': 'a queda: os três anéis de céu.',
-  // Sol Interior (mago: afinidade_elemental + orbe_instavel)
+  'ultimate.doa.ult_ascensao.prisma_de_eco': 'um prisma que converte magias em ondas e escudo.',
+  'ultimate.doa.ult_ascensao.moncao_arcana': 'uma chuva que imbui tornados e muda de elemento a cada combo.',
+  // Espelho das Estrelas (mago: prisma_de_eco + elo_dos_astros)
   'narrativa.ultimate.ult_sol_interior': 'O Mago encarnado guarda tanto elemento que ele mesmo vira o orbe instável. Só ele sobrevive ao próprio estouro.',
   'ultimate.visual.ult_sol_interior': 'O halo de pé gira atrás do Mago e o corpo dele incha de luz até virar uma esfera; ela puxa tudo em volta e estoura em anel, e os restos de luz ficam orbitando o Mago.',
-  'ultimate.doa.ult_sol_interior.orbe_instavel': 'o estouro: o corpo vira a esfera.',
-  'ultimate.doa.ult_sol_interior.afinidade_elemental': 'o abrigo: o elemento que sobra protege o Mago.',
-  // Singularidade (mago: sobrecarga_arcana + orbe_instavel)
+  'ultimate.doa.ult_sol_interior.prisma_de_eco': 'um prisma que converte magias em ondas e escudo.',
+  'ultimate.doa.ult_sol_interior.elo_dos_astros': 'uma estrela que salta quando você alterna o alvo e o elemento.',
+  // Eclipse de Marés (mago: moncao_arcana + elo_dos_astros)
   'narrativa.ultimate.ult_singularidade': 'O orbe que o Mago lança é instável; o que o céu solta, também. A Singularidade é os dois de uma vez.',
   'ultimate.visual.ult_singularidade': 'O círculo deitado no alto escurece e uma esfera desce dele devagar, curvando a luz em volta; os inimigos deslizam para o centro, e a esfera estoura num clarão violeta.',
-  'ultimate.doa.ult_singularidade.sobrecarga_arcana': 'o tamanho: o orbe é do céu.',
-  'ultimate.doa.ult_singularidade.orbe_instavel': 'a natureza: puxa, incha e estoura.',
+  'ultimate.doa.ult_singularidade.moncao_arcana': 'uma chuva que imbui tornados e muda de elemento a cada combo.',
+  'ultimate.doa.ult_singularidade.elo_dos_astros': 'uma estrela que salta quando você alterna o alvo e o elemento.',
   // Ciclone de Aço (guerreiro: redemoinho + investida_de_escudo)
   'narrativa.ultimate.ult_ciclone_de_aco': 'O Guerreiro não espera a roda de inimigos fechar. Ele vai até ela, girando.',
   'ultimate.visual.ult_ciclone_de_aco': 'O círculo de guerra se acende sob o Guerreiro; ele parte em linha como um pião de aço, deixando um rastro de vento cortante, e no fim abre um anel de lâminas que varre em volta.',

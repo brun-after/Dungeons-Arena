@@ -16,6 +16,7 @@ import { migrarMovimentoLivre } from './migracao-25';
 import { migrarSkillsDeClasse } from './migracao-24';
 import { migrarForcaParaVontade, migrarSemAtributoDeClasse } from './migracao-39';
 import { migrarSkillsDeNucleo } from './migracao-40';
+import { prepararMagos } from './migracao-mago';
 import { migrarSemFeras, prepararDruidas } from './migracao-61';
 import { migrarMagiasUnificadas } from './magias-unificadas';
 import { MAX_REGRAS, RE_REGRA_ESTILO } from '../world/estilo';
@@ -596,8 +597,9 @@ export function lerRegistro(bruto: unknown, migracoes: Readonly<Record<number, M
   const estadoOk = forma(e) && (e.entidades as unknown[]).some((x) => ehObjeto(x) && ehObjeto(x.bolsa));
   if (!estadoOk) return { ok: false, erro: 'estado' };
   if (temNaoFinito(r)) return { ok: false, erro: 'nao_finito' };
-  const preparar = (estado: unknown) => alvo >= 34
-    ? prepararDruidas(estado as EstadoJogo, { conteudo: conteudoOficial(), balance: BALANCE_PADRAO })
+  const contexto = alvo >= 34 ? { conteudo: conteudoOficial(), balance: BALANCE_PADRAO } : null;
+  const preparar = (estado: unknown) => contexto
+    ? prepararMagos(prepararDruidas(estado as EstadoJogo, contexto), contexto)
     : estado as EstadoJogo;
   const est = ehObjeto(r.estatisticas) ? r.estatisticas : {};
   return {

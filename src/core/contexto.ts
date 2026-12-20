@@ -32,6 +32,7 @@ export type MomentoCargaClasse = 'furiaCheia' | 'encarnacao' | 'miraFirme' | 'se
 
 
 export interface Balance {
+  mago: typeof balanceJson.mago;
   arremesso: typeof balanceJson.arremesso;
   coletaLoot: import('./regras-loot').RegrasDaColetaDeLoot; npcAliado: import('./regras-loot').RegrasDoNpcAliado; // D-218
   dragoes: { alturaAtlas: number; larguraAtlas: number; alturaMin: number; alturaMax: number; nivelMax: number; folgaCorredor: number; salaMin: number; salaPorCorredor: number; salaExtra: number; areaPorSala: number };
@@ -53,7 +54,7 @@ export interface Balance {
       /** Marco 22 (D-089): encarnação elemental. */
       encarnacao: { fogoDanoPct: number; fogoIntervaloMs: number; geloReducaoPct: number; geloResfriarMs: number; raioVelocidadePct: number; duracaoMs: number; lentidaoPct: number; duplaJanelaMs: number; duplaDuracaoMs: number;
         /** Marco 62 (13/12/2026, D-225): a sobrecarga (combat/sobrecarga.ts). */
-        sobrecarga: { ganhoMagiaPct: number; ganhoTrocaPct: number; estagiosPct: number[]; instavelMs: number; fogoDanoPctPorEstagio: number; geloReducaoPctPorEstagio: number; raioVelocidadePctPorEstagio: number; lentidaoMenosPctPorEstagio: number; manaDescargaPct: number; toqueIntervaloMs: number; toqueRaio: number; toqueBase: number; toquePctNivel: number; toquePctPorEstagio: number; toqueCuraPct: number; toqueEstadoMs: number; toqueEstagioMin: number; ganhoBasicoPct: number; basicoMult: number; ondaRaioBase: number; ondaNiveisPorCelula: number; ondaRaioMax: number; ondaMult: number; descargaPvpPct: number } } };
+        sobrecarga: { ganhoMagiaPct: number; ganhoTrocaPct: number; estagiosPct: number[]; instavelMs: number; fogoDanoPctPorEstagio: number; geloReducaoPctPorEstagio: number; raioVelocidadePctPorEstagio: number; lentidaoMenosPctPorEstagio: number; manaDescargaPct: number; toqueIntervaloMs: number; toqueRaio: number; toqueBase: number; toquePctNivel: number; toquePctPorEstagio: number; toqueCuraPct: number; descargaCuraPct: number; toqueEstadoMs: number; toqueEstagioMin: number; ganhoBasicoPct: number; basicoMult: number; ondaRaioBase: number; ondaNiveisPorCelula: number; ondaRaioMax: number; ondaMult: number; descargaPvpPct: number } } };
     aventureiro: { nivelCorte: number; danoMult: number;
       /** D-165: o Rosnar e o Rugido (base, por nível de diferença e teto, em ms). */
       gritoDeFera: { baseMs: number; porNivelMs: number; maxMs: number };

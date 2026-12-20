@@ -51,9 +51,9 @@ describe('selos em lote', () => {
 
   it('reconhece a magia da ultimate do gestor só enquanto o par aprendido está ativo', () => {
     const { bolsa, a, b } = montar();
-    // As duas habilidades são de gelo. A Sentença Rúnica usa a runa de fogo do mago.
-    bolsa.conhecidas = ['lanca_de_gelo', 'nova_glacial'].map(id => ({ id, rank: 1, caminhos: [] }));
-    bolsa.barra = ['lanca_de_gelo', 'nova_glacial', null, null, null, null];
+    // As habilidades são de terra e psíquico. O Bastião da Tormenta usa a runa de fogo do mago.
+    bolsa.conhecidas = ['forja_de_auras', 'olho_do_ciclone'].map(id => ({ id, rank: 1, caminhos: [] }));
+    bolsa.barra = ['forja_de_auras', 'olho_do_ciclone', null, null, null, null];
     bolsa.mochila = [{ itemId: 'pano_cultista', invId: 'pano', qtd: 3, ref: null }];
     const opcoes = () => opcoesDoAcampamento(b, a, false, true, true).map(o => o.chave);
     expect(opcoes()).toContain('brasa');

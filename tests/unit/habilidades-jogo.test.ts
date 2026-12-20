@@ -174,6 +174,7 @@ describe('elementos e sinergias no golpe', () => {
   it('raio em cadeia salta para o vizinho, pela relação do modo (o jogador nunca é atingido)', () => {
     const c = cenario('mago');
     c.ent('j').mana = 50;
+    comKit(c.ent('j'), ['forja_de_auras','lanca_errante','raio_em_cadeia']);
     c.tick([['j', { t: 'usarHabilidade', id: 'raio_em_cadeia', alvo: 'a' }]]);
     c.ticks(120);
     const atingidos = new Set(c.eventos.flatMap((e) => (e.t === 'impacto' && e.habilidadeId === 'raio_em_cadeia' ? [e.alvoId] : [])));
@@ -245,11 +246,11 @@ describe('progressão de habilidades', () => {
     const j = c.ent('j');
     const bolsa = obter(j.bolsa, 'bolsa');
     bolsa.pontosHabilidade = 6;
-    expect(bolsa.barra.slice(0, 2)).toEqual(['lanca_de_gelo', 'raio_em_cadeia']);
+    expect(bolsa.barra.slice(0, 2)).toEqual(['forja_de_auras', 'lanca_errante']);
     // Skill de outra classe não se aprende; a da própria vem do livro; a geral pede o livro antes do ponto.
     c.tick([['j', { t: 'subirRank', id: 'redemoinho' }]]);
     expect(c.eventos.at(-1)).toMatchObject({ t: 'habilidadeRecusada', motivo: 'nao_aprendivel' });
-    c.tick([['j', { t: 'subirRank', id: 'nova_glacial' }]]);
+    c.tick([['j', { t: 'subirRank', id: 'olho_do_ciclone' }]]);
     expect(c.eventos.at(-1)).toMatchObject({ t: 'habilidadeRecusada', motivo: 'de_classe' });
     c.tick([['j', { t: 'subirRank', id: 'seta_arcana' }]]);
     expect(c.eventos.at(-1)).toMatchObject({ t: 'habilidadeRecusada', motivo: 'nao_liberada' });
@@ -265,11 +266,11 @@ describe('progressão de habilidades', () => {
     // A geral não entra nas teclas de classe, e a de classe não sai delas; dentro do mesmo tipo, troca de lugar.
     c.tick([['j', { t: 'equiparHabilidade', id: 'seta_arcana', slot: 0 }]]);
     expect(c.eventos.at(-1)).toMatchObject({ t: 'habilidadeRecusada', motivo: 'tecla_errada' });
-    c.tick([['j', { t: 'equiparHabilidade', id: 'lanca_de_gelo', slot: 4 }]]);
+    c.tick([['j', { t: 'equiparHabilidade', id: 'forja_de_auras', slot: 4 }]]);
     expect(c.eventos.at(-1)).toMatchObject({ t: 'habilidadeRecusada', motivo: 'tecla_errada' });
-    c.tick([['j', { t: 'equiparHabilidade', id: 'lanca_de_gelo', slot: 1 }]]);
-    expect(bolsa.barra.slice(0, 2)).toEqual(['raio_em_cadeia', 'lanca_de_gelo']);
-    expect(j.habilidades.slice(0, 2)).toEqual(['raio_em_cadeia', 'lanca_de_gelo']);
+    c.tick([['j', { t: 'equiparHabilidade', id: 'forja_de_auras', slot: 1 }]]);
+    expect(bolsa.barra.slice(0, 2)).toEqual(['lanca_errante', 'forja_de_auras']);
+    expect(j.habilidades.slice(0, 2)).toEqual(['lanca_errante', 'forja_de_auras']);
     c.tick([['j', { t: 'equiparHabilidade', id: 'seta_arcana', slot: 5 }]]);
     expect(bolsa.barra[5]).toBe('seta_arcana');
     // Passiva geral conhecida só vale ligada (D-095): ligar melhora a ficha, e ela não vai para a tecla.
@@ -289,12 +290,12 @@ describe('progressão de habilidades', () => {
     const bolsa = obter(j.bolsa, 'bolsa');
     for (let n = 1; n < 12; n++) j.xp += xpParaProximo(n, c.ctx.balance.xp);
     aplicarSubidas(j, c.ctx, 0, c.eventos);
-    const lanca = obter(bolsa.conhecidas.find((x) => x.id === 'lanca_de_gelo'), 'lança');
+    const lanca = obter(bolsa.conhecidas.find((x) => x.id === 'forja_de_auras'), 'lança');
     const evolucao = obter(c.ctx.balance.habilidades.ranksEvolucao[0], 'rank de evolução');
     expect(lanca.rank).toBe(evolucao - 1);
     const pontos = bolsa.pontosHabilidade;
-    const caminho = obter(CONTEUDO.definicoes.get('lanca_de_gelo')?.evolucoes[evolucao]?.[0], 'caminho');
-    c.tick([['j', { t: 'subirRank', id: 'lanca_de_gelo', caminho }]]);
+    const caminho = obter(CONTEUDO.definicoes.get('forja_de_auras')?.evolucoes[evolucao]?.[0], 'caminho');
+    c.tick([['j', { t: 'subirRank', id: 'forja_de_auras', caminho }]]);
     expect(lanca.rank).toBeGreaterThanOrEqual(evolucao);
     expect(lanca.caminhos).toEqual([caminho]);
     expect(bolsa.pontosHabilidade).toBe(pontos);
