@@ -134,8 +134,13 @@ export class BotDeDuelo {
           cmds.push({ t: 'usarHabilidade', id: h.id, alvo: eu.id });
           break;
         }
-        // A lança usa o próprio Mago como origem, mas procura inimigos assim que fica pronta.
-        if (h.id === 'lanca_errante' && distancia <= ctx.balance.mago.busca) {
+        // A lança demora três segundos. Contra um inimigo frágil e sozinho,
+        // prefira a magia imediata e guarde a mana para o próximo grupo.
+        if (h.id === 'lanca_errante') {
+          const raio = ctx.balance.mago.busca;
+          if (distancia > raio) continue;
+          const grupo = estado.entidades.some(e => e !== alvo && vivo(e) && podeFerir(eu,e,ctx.modo) && chebyshev(eu,e) <= raio);
+          if (!grupo && alvo.hp < eu.hpMax) continue;
           cmds.push({ t: 'usarHabilidade', id: h.id, alvo: eu.id });
           break;
         }
