@@ -149,9 +149,10 @@ export function reconciliarParty(sala: SalaDaParty): void {
 
 /** A party vista do totem: os membros presentes da party do dono e os que já têm algo no acampamento. */
 export function partyNoTotem(sala: SalaDaParty, host: string, a: AcampamentoDaFicha, quemVe: string, convites: ReadonlyMap<string, ConviteDeMescla>): PartyNoTotem | undefined {
-  const dono = jogadorDe(sala, host);
+  const dono = jogadorDe(sala, host) ?? sala.jogadores().find(j => sala.mesmaConta(host, j.chave));
   const grupo = dono ? dono.e.grupo : a.compartilhado?.grupo;
-  const membros = sala.jogadores().filter(j => j.chave !== host && grupo && j.e.grupo === grupo);
+  const membros = sala.jogadores().filter((j,i,todos) => j.chave !== host && !sala.mesmaConta(host,j.chave) &&
+    grupo && j.e.grupo === grupo && !todos.slice(0,i).some(k => k.e.grupo === grupo && sala.mesmaConta(j.chave,k.chave)));
   const nomeParty = a.compartilhado?.nomeParty ?? sala.nomeParty?.(host);
   const vagas = a.compartilhado?.contas ?? {};
   const chaveDe = (j: JogadorNaSala) => Object.keys(vagas).find(k => vagas[k] === sala.social?.(j.chave)) ?? j.chave;
@@ -160,7 +161,7 @@ export function partyNoTotem(sala: SalaDaParty, host: string, a: AcampamentoDaFi
   return {
     ...(nomeParty && { nomeParty }),
     dono: dono?.e.nome ?? sala.fichaDoDono(host)?.personagem.nome ?? '',
-    meu: quemVe === host,
+    meu: quemVe === host || sala.mesmaConta(host, quemVe),
     raio: raioDoAcampamento(a, sala.ctx.balance.mundo.acampamento.party),
     barracas: a.compartilhado?.barracas?.length ?? 0,
     membros: [...membros.map((j) => ({
@@ -178,7 +179,7 @@ export function partyNoTotem(sala: SalaDaParty, host: string, a: AcampamentoDaFi
 /** O membro da party do dono pelo nome (presente nesta sala). */
 function membroPeloNome(sala: SalaDaParty, host: JogadorNaSala, nome: string): JogadorNaSala | undefined {
   const alvo = nome.toLocaleLowerCase('pt-BR');
-  return sala.jogadores().find((j) => j.chave !== host.chave && !!host.e.grupo && j.e.grupo === host.e.grupo && j.e.nome.toLocaleLowerCase('pt-BR') === alvo);
+  return sala.jogadores().find((j) => j.chave !== host.chave && !sala.mesmaConta(host.chave, j.chave) && !!host.e.grupo && j.e.grupo === host.e.grupo && j.e.nome.toLocaleLowerCase('pt-BR') === alvo);
 }
 
 /** O dono libera ou tira o acesso de um membro (a barraca vem e vai junto). */
@@ -189,7 +190,7 @@ export function mudarAcesso(sala: SalaDaParty, host: JogadorNaSala, a: Acampamen
     const chaves = id ? Object.keys(c.contas ?? {}).filter(k => c.contas?.[k] === id) : [membro.chave];
     for (const k of chaves) definirAcesso(a, grupo, { chave: host.chave, nome: host.e.nome }, { chave: k, nome: membro.nome }, nivel);
   };
-  const m = sala.jogadores().find(j => j.chave !== host.chave && !!host.e.grupo && host.e.grupo === j.e.grupo &&
+  const m = sala.jogadores().find(j => j.chave !== host.chave && !sala.mesmaConta(host.chave, j.chave) && !!host.e.grupo && host.e.grupo === j.e.grupo &&
     j.e.nome === nome && (!chave || chave === j.chave || (c?.contas?.[chave] && c.contas[chave] === sala.social?.(j.chave))));
   if (!m || !host.e.grupo) {
     if (nivel !== 'nenhum' || !c || !chave || !c.contas?.[chave] || !c.barracas?.some(b => b.dono === chave && b.nome === nome)) return 'nao_encontrado';
@@ -233,7 +234,8 @@ export function aceitarMescla(sala: SalaDaParty, convidado: JogadorNaSala, nome:
   const convite = convites.get(convidado.chave);
   convites.delete(convidado.chave);
   if (!convite || convite.expira <= sala.agora || convite.nomeHost.toLocaleLowerCase('pt-BR') !== nome.toLocaleLowerCase('pt-BR')) return 'convite_expirado';
-  const host = jogadorDe(sala, convite.host);
+  const presente = jogadorDe(sala, convite.host) ?? sala.jogadores().find(j => sala.mesmaConta(convite.host, j.chave));
+  const host = presente && { ...presente, chave: convite.host, ficha: sala.fichaDoDono(convite.host) ?? presente.ficha };
   const grupo = convidado.e.grupo;
   const a = host && acampamentoValido(host.ficha, sala.agora, convite.regiao);
   const meu = proprio(convidado.ficha, sala.agora);
@@ -282,27 +284,4 @@ export function levantarAcampamento(sala: SalaDaParty, host: JogadorNaSala, a: A
   }
   if (sobra.length) sala.largar(ponto, sobra);
   sala.avisarAcampamentos(host.chave);
-}
-
-/**
- * 06/12/2026 (D-218): os personagens da mesma conta mesclam sem convite (o dono pode estar fora do jogo). O acampamento
- * de quem pede é guardado no do outro, como na mescla da party; o « grupo » do baú compartilhado é a conta.
- */
-export function mesclarDaConta(sala: SalaDaParty, dono: string, nomeDono: string, conta: string, quem: JogadorNaSala): MotivoDoMundo | null {
-  const a = proprio(sala.fichaDoDono(dono), sala.agora);
-  const meu = proprio(quem.ficha, sala.agora);
-  if (!a || a.mesclado || !meu || dono === quem.chave) return 'destino_invalido';
-  const grupo = a.compartilhado?.grupo ?? `conta:${conta}`;
-  meu.mesclado = pontoDaBarraca(a, dono, grupo);
-  sala.tirarObjetos(quem.chave, meu.regiao);
-  const c = garantirCompartilhado(a, grupo);
-  c.mesclados = [...new Set([...(c.mesclados ?? []), quem.chave])];
-  (c.acessos ??= {})[quem.chave] = 'gestao';
-  garantirBarraca(c, dono, nomeDono);
-  garantirBarraca(c, quem.chave, quem.e.nome);
-  quem.ficha.barraca = pontoDaBarraca(a, dono, grupo);
-  sala.arrumarBarracas(dono, a);
-  sala.avisarAcampamentos(quem.chave);
-  sala.avisar(quem.chave, { tipo: 'chat', canal: 'sistema', de: '', texto: `${quem.e.nome} mesclou o acampamento ao de ${nomeDono}.` });
-  return null;
 }

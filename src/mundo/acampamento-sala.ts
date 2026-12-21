@@ -9,6 +9,7 @@ import { PREFIXO_ACAMPAMENTO } from '../world/fogo-aceso';
 import { barracasNoChao, raioDoAcampamento, membrosDoAcampamento, registrarEntrada, registrarSaida, slotsDoBauDaParty, type BarracaDoAcampamento } from './acampamento-party';
 import { chaveDoDono } from './objetos-mundo';
 import { novoObjeto } from '../world/objeto-novo';
+import { bloqueada } from './barracas';
 import { passavel } from '../world/fase';
 import type { AvisoDoMundo, MotivoDoMundo } from './avisos';
 import { moverOuro, guardarNoBanco, tirarDoBanco } from './banco';
@@ -21,6 +22,7 @@ export interface AcampamentoDaFicha {
   nivelFogueira?: number;
   simuladoAteMs?: number;
   xpAusente?: { instante: number; valor: number };
+  lonaDono?: BarracaDoAcampamento['estilo'];
   posicaoTotem?: Celula;
   posicaoCaixa?: Celula; // Deslocamento a partir da fogueira.
   dia?: number;
@@ -131,15 +133,16 @@ export function sincronizarBarracas(estado: EstadoJogo, ctx: ContextoSimulacao, 
   const lugar = (b: BarracaDoAcampamento) => ({ x: fogo.x + b.dx, y: fogo.y + b.dy });
   estado.objetos = estado.objetos.filter(o => o.tipo !== 'barraca_acampamento' || !o.objetoId.startsWith(prefixo) || barracas.some(b => b.dono === o.inquilino));
   for (const b of barracas) {
-    if (estado.objetos.some(o => o.objetoId === prefixo + b.dono)) continue;
+    const atual = estado.objetos.find(o => o.objetoId === prefixo + b.dono);
+    if (atual && Math.hypot(atual.x-fogo.x,atual.y-fogo.y)<raio) continue;
+    if (atual) estado.objetos = estado.objetos.filter(o => o !== atual);
     // O lugar dela; se for árvore, rocha ou já tiver objeto, a célula livre mais perto em volta da fogueira.
-    const ocupada = (x: number, y: number) => Math.hypot(fogo.x - x, fogo.y - y) >= raio || !passavel(ctx.fase, x, y) ||
-      (nestaRegiao && !nestaRegiao({ x, y })) || estado.objetos.some(o =>
-        o.tipo === 'barraca_acampamento' ? Math.hypot(o.x - x, o.y - y) < 2 : o.x === x && o.y === y);
+    const ocupada = (x: number, y: number) => Math.hypot(fogo.x - x, fogo.y - y) >= raio ||
+      (nestaRegiao && !nestaRegiao({ x, y })) || bloqueada(estado.objetos,ctx,{ x,y });
     const base = lugar(b);
     const c = !ocupada(base.x, base.y) ? base : EM_VOLTA.map(d => ({ x: fogo.x + d.x, y: fogo.y + d.y })).find(p => !ocupada(p.x, p.y));
     if (!c) continue;
-    estado.objetos.push(novoObjeto(`acamp_${a.regiao}_${dono}_barraca_${b.dono}`, 'barraca_acampamento', c.x, c.y, { ref, inquilino: b.dono, nomeInquilino: b.nome }));
+    estado.objetos.push(novoObjeto(`acamp_${a.regiao}_${dono}_barraca_${b.dono}`, 'barraca_acampamento', c.x, c.y, { ref, inquilino: b.dono, nomeInquilino: b.nome, ...(b.estilo && { lona: { formato: b.estilo.formato, cor: b.estilo.cor, aberta: b.estilo.aberta } }) }));
   }
 }
 
@@ -159,7 +162,7 @@ export interface CaixaAberta {
   dono: string;
   gere: boolean;
   /** D-218: quem abriu é outro personagem da conta do dono (usa e gere sem permissão). */
-  daConta?: boolean;
+  participante?: string;
 }
 
 function slots(b: Balcao, acesso: CaixaAberta): number {
@@ -204,8 +207,8 @@ export function atenderCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' 
     // D-217: no baú da party, cada um tem a sua cota (o que guardou volta para ele quando a party acaba).
     if (compartilhada && a.compartilhado && item) {
       const registro = { itemId: item.id, ref: refDaPilha };
-      if (acao.op === 'guardar') registrarEntrada(a.compartilhado, chaveDoDono(b.e), registro, acao.qtd);
-      else registrarSaida(a.compartilhado, chaveDoDono(b.e), registro, acao.qtd);
+      if (acao.op === 'guardar') registrarEntrada(a.compartilhado, acesso.participante ?? chaveDoDono(b.e), registro, acao.qtd);
+      else registrarSaida(a.compartilhado, acesso.participante ?? chaveDoDono(b.e), registro, acao.qtd);
     }
   }
   b.avisar(avisoDaCaixa(b, acesso));

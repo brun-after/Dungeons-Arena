@@ -39,6 +39,7 @@ import { DistribuicaoAtributos } from './distribuicao-atributos';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { atualizarFeridas, desenharHabilidades, type EstadoAbaHabilidades } from './mochila-habilidades';
 import { painelAlquimia } from './pocoes';
+import { elixires } from '../progression/elixires';
 import { conheceReceita, receitasPocoes } from '../progression/receitas-pocao';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
@@ -280,7 +281,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   const agir = (cmd: Comando) => {
     emitir(cmd);
     const id = cmd.t === 'usarItem' && o.jogador()?.bolsa?.mochila.find((i) => i.invId === cmd.invId)?.itemId;
-    if ((id && receitasPocoes.get(id)?.alvo === 'hostil') || (o.toque && cmd.t !== 'equipar' && cmd.t !== 'desequipar')) modal.fechar();
+    if ((id && (receitasPocoes.get(id)?.alvo === 'hostil' || elixires.has(id))) || (o.toque && cmd.t !== 'equipar' && cmd.t !== 'desequipar')) modal.fechar();
   };
 
   const linhaItem = (opcoes: {

@@ -50,6 +50,13 @@ function lote(g: THREE.BufferGeometry, m: THREE.ShaderMaterial, n: number) {
   return {mesh,cores};
 }
 
+function loteDeslize(n: number) {
+  const plano = new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2);
+  const cortes = new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage);
+  plano.setAttribute('cortes',cortes);
+  return { ...lote(plano,material('deslize'),n), cortes };
+}
+
 const vertical = new THREE.Vector3(0,1,0);
 export class LotesAlquimicos {
   private readonly vidro=material('vidro');
@@ -80,6 +87,7 @@ export class LotesAlquimicos {
     gema:lote(gema(),this.gema,360),
     seiva:lote(poca(),material('seiva'),208),
     trilha:lote(faixaDeResina(),material('trilha'),288),
+    deslize:loteDeslize(512),
     petroleo:lote(poca(),material('petroleo'),88),
     azougue:lote(poca(),material('azougue'),120),
     cinza:lote(poca(),material('cinza'),64),
@@ -94,7 +102,7 @@ export class LotesAlquimicos {
     for (const [nome,{mesh}] of this.grupos) {
       mesh.name='retorta-'+nome;
       // Desenhar o chão antes dos volumes transparentes, e os reflexos por último.
-      mesh.renderOrder=['seiva','trilha','petroleo','azougue','cinza'].includes(nome)?-2:
+      mesh.renderOrder=['seiva','trilha','deslize','petroleo','azougue','cinza'].includes(nome)?-2:
         nome==='bruma'?-1:nome==='brilho'||nome==='halo'?2:0;
       mesh.visible=false;
       cena.add(mesh);
@@ -142,11 +150,17 @@ export class LotesAlquimicos {
     o.quaternion.setFromUnitVectors(vertical,v.multiplyScalar(1/comprimento));
     this.gravar(tipo,cor,segunda);
   }
+  /** Inclinação das emendas e distância de cada extremidade do rio. */
+  cortesDoDeslize(entrada:number, saida:number, inicio:number, fim:number) {
+    const {mesh,cortes}=this.lotes.deslize;
+    if (mesh.count<cortes.count) cortes.setXYZW(mesh.count,entrada,saida,inicio,fim);
+  }
   finalizar() {
     for (const [, {mesh,cores}] of this.grupos) {
       mesh.visible=mesh.count>0;
       if (!mesh.visible) continue;
-      for (const atributo of [mesh.instanceMatrix,mesh.instanceColor,cores]) if (atributo) {
+      const cortes = mesh===this.lotes.deslize.mesh ? this.lotes.deslize.cortes : undefined;
+      for (const atributo of [mesh.instanceMatrix,mesh.instanceColor,cores,cortes]) if (atributo) {
         atributo.clearUpdateRanges();
         atributo.addUpdateRange(0,mesh.count*atributo.itemSize);
         atributo.needsUpdate=true;

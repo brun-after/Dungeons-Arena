@@ -139,8 +139,8 @@ export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: E
   const acordada = filtroDeAtivacao(estado, ctx.modo.iaRaioAtivacao);
   const fogueiras = ctx.modo.acampamento ? estado.objetos.filter(o => ehDeAcampamento(o) && fogoAceso(o, estado.tick)) : [];
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
-    if (e.emDialogo || e.controlador !== 'ia' || !vivo(e) || e.arquetipo === 'boneco') continue;
-    if (e.arvore) {
+    if (e.bonecoAte || e.quedaPortal || e.emDialogo || e.controlador !== 'ia' || !vivo(e) || e.arquetipo === 'boneco') continue;
+    if (e.arvore && !e.invocacao) {
       if (e.arvore.modo !== 'dormindo' || estado.tick >= e.arvore.proximoTick) pensarArvore(estado, ctx, e, saida);
       continue;
     }

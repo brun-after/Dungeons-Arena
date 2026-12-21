@@ -116,3 +116,10 @@ export function calendarioDaVila(agora: number, regras: RegrasDoCiclo) {
   const dia = diaDoCiclo(agora, regras);
   return { dia, fechada: dia % 11 !== 0, abertura: Math.floor(dia / 11), amanhecer: (dia + 1) * duracaoDoCiclo(regras) };
 }
+
+export function fimDoTurno(agora: number, ciclo: RegrasDoCiclo) {
+  const duracao = duracaoDoCiclo(ciclo);
+  const inicio = diaDoCiclo(agora,ciclo)*duracao;
+  const noite = inicio + duracao - ciclo.minutos.noite*60_000;
+  return agora < noite ? noite : inicio + duracao;
+}

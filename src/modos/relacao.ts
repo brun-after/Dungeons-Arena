@@ -48,8 +48,8 @@ function reacaoDaArvore(a: ArvoreViva, outro: Lado): Relacao {
  */
 export function relacao(a: Lado, b: Lado, modo: Pick<ModoDeJogo, 'politicaRelacao'>): Relacao {
   if (a.id === b.id) return 'proprio';
-  if (a.arvore) return reacaoDaArvore(a.arvore, b);
-  if (b.arvore) return reacaoDaArvore(b.arvore, a);
+  if (a.arvore && !a.invocacao) return reacaoDaArvore(a.arvore, b);
+  if (b.arvore && !b.invocacao) return reacaoDaArvore(b.arvore, a);
   const r = relacaoDaEquipe(a, b, modo);
   // Marco 49 (D-195): o enfeitiçado (só um dos lados) vira contra os seus e deixa de ver os de fora como inimigos.
   if (enfeiticado(a) !== enfeiticado(b)) return r === 'aliado' ? 'hostil' : 'neutro';
@@ -80,7 +80,7 @@ export function podeFerir(a: Lado, b: Lado, modo: Pick<ModoDeJogo, 'politicaRela
 
 /** A mira explícita, o projétil ou a área podem pegar o tronco sem que a IA e o auto-alvo o detectem. */
 export function podeAtingir(a: Lado, b: Lado, modo: Parameters<typeof podeFerir>[2]): boolean {
-  return (!!b.arvore && !a.arvore && a.id !== b.id) || podeFerir(a, b, modo);
+  return (!!b.arvore && !b.invocacao && !b.arvore.plantada && !a.arvore && a.id !== b.id) || podeFerir(a, b, modo);
 }
 
 /** Marco 14: pode ajudar `b` (curar, proteger, fortalecer)? O próprio e os aliados, pela relação do modo. */

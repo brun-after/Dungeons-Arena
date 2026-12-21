@@ -5,6 +5,9 @@ import { RUIDO } from '../../cena3d/chao-elemental3d-shaders';
 // rastro ou uma chama podem inclinar no mundo sem expor a borda da malha.
 const vertice = `
   attribute vec3 secundario;
+  #ifdef DESLIZE
+    attribute vec4 cortes;
+  #endif
   varying vec3 n, p, a, b;
   varying float raio, frente, semente;
   uniform float tempo;
@@ -39,7 +42,20 @@ const vertice = `
       q.x+=.35*k*sin(tempo*6.+semente-5.*k);
       q.z+=.22*k*cos(tempo*5.+semente-3.*k);
     #endif
-    gl_Position=projectionMatrix*m*vec4(q,1.);
+    #ifdef DESLIZE
+      // A largura lateral é a mesma nas duas margens de cada emenda. Cortar
+      // na bissetriz evita tanto frestas como dupla opacidade nas curvas.
+      vec4 mundo=instanceMatrix*vec4(q,1.);
+      vec2 lateral=instanceMatrix[2].xz;
+      mundo.xz+=vec2(lateral.y,-lateral.x)*q.z*mix(cortes.x,cortes.y,uv.x);
+      float d=2.*length(instanceMatrix[0].xz);
+      p=vec3(mundo.x,q.z,mundo.z);
+      raio=cortes.z+d*uv.x;
+      frente=cortes.w+d*(1.-uv.x);
+      gl_Position=projectionMatrix*modelViewMatrix*mundo;
+    #else
+      gl_Position=projectionMatrix*m*vec4(q,1.);
+    #endif
   }`;
 
 const base = `
@@ -142,6 +158,20 @@ const trilha=margem+`
     cor+=b*(.19*borda+.13*anel*mel);
     op=.97*(1.-smoothstep(.74,1.,r));
 `;
+// Coordenadas do piso para que a corrente, as bolhas e os reflexos continuem
+// de um trecho a outro, mesmo quando a direção do deslize muda.
+const deslize=`
+    float onda=ruido(p.xz*3.3+tempo*.16);
+    float fluxo=sin(raio*5.-tempo*3.+y*2.5);
+    float ponta=max(0.,.84-2.*min(raio,frente));
+    float r=length(vec2(y,ponta))+.12*(onda-.5)+.023*fluxo;
+    float filete=fio(r-.755,.087);
+    float veio=fio(r-.46+.09*fluxo,.065)*smoothstep(.33,.78,onda);
+    float bolha=smoothstep(.68,.91,ruido(p.xz*8.+onda-.29*tempo));
+    float luzAgua=.88*filete+.70*veio+.48*bolha;
+    cor=mix(a*(.76+.24*onda),b,min(1.,luzAgua));
+    op=(.24+.04*onda+.15*luzAgua)*(1.-smoothstep(.80,.98,r));
+`;
 const petroleo=margem+`
     vec3 iris=.5+.5*cos(11.*turbulencia+6.*onda+vec3(1.4,-1.2,.9));
     cor=vec3(.019,.011,.033)+a*.21+b*(.19*filete+.055*onda)+iris*vec3(.095,.086,.19)*onda;
@@ -233,7 +263,7 @@ const haste=`
     op=.81;
 `;
 
-const fragmentos={ vidro, gotas, seiva, trilha, petroleo, azougue, cinza, bruma, labareda, halo, gema, pedra,
+const fragmentos={ vidro, gotas, seiva, trilha, deslize, petroleo, azougue, cinza, bruma, labareda, halo, gema, pedra,
   nucleo, plasma, brilho, fita, haste };
 
 export function material(tipo:keyof typeof fragmentos) {
@@ -241,7 +271,8 @@ export function material(tipo:keyof typeof fragmentos) {
   const volume=tipo==='halo'||tipo==='bruma'||tipo==='brilho'||tipo==='labareda';
   return new THREE.ShaderMaterial({
     name:'retorta-'+tipo, transparent:!solido, depthWrite:solido,
-    defines:{ ...(volume && { VOLUME:1 }), ...(tipo==='labareda' && { CHAMA:1 }), ...(tipo==='trilha' && { TRILHA:1 }) },
+    defines:{ ...(volume && { VOLUME:1 }), ...(tipo==='labareda' && { CHAMA:1 }),
+      ...(tipo==='trilha' && { TRILHA:1 }), ...(tipo==='deslize' && { DESLIZE:1 }) },
     uniforms:{ tempo:{ value:0 } },
     blending:tipo==='halo'||tipo==='brilho'?THREE.AdditiveBlending:THREE.NormalBlending,
     vertexShader:vertice, fragmentShader:base+fragmentos[tipo]+fim,

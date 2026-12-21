@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.77 · **Data:** 13/12/2026
-**Status:** Em construção. Marcos 1–6 concluídos e validados em aparelho real; 8A, 9A e 10A concluídos: campanha completa, com 26 efeitos, economia, fases geradas sem fim, invocações e save com migrações. Arena online na AWS em São Paulo. Convergência concluída (12 a 16): habilidades, dificuldade, campanha em grupo, ritmo calibrado por simulação e endurecimento. Marco 17: conta Google, progresso na nuvem e o personagem da campanha na arena. Marcos 29 e 30: o Mundo, um reino aberto para todos, com chat, grupo, banco, missões, troca e mercado (guia em [docs/MUNDO.md](docs/MUNDO.md))
+**Versão do documento:** 3.78 · **Data:** 21/12/2026
+**Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
+> - **3.78 (21/12/2026)** — A escadaria do portal leva ao menu do Mundo, da Campanha e dos tutoriais. Saem a Arena, o treino contra bot e o editor de fases (D-230).
 > - **3.77 (13/12/2026)**: marco 62: a sobrecarga do Mago, com a transformação no elemento, o toque que fere e cura e a Descarga elemental (D-225).
 > - **3.76 (12/12/2026)**: marco 61: o Druida no lugar do Aventureiro, com sete formas, quimeras e a Forma Primordial (D-223).
 > - **3.75 (06/12/2026)**: o painel Acampamentos, o Portal temporário só dos aliados, o filtro de loot com a lista de loots próximos e o NPC que não serve de fazenda (D-218).
@@ -130,24 +131,21 @@ Divergências em relação a ela são registradas em [`docs/DECISOES.md`](docs/D
 
 | Onde | Como | Disponível a partir de |
 |---|---|---|
-| **Navegador (nuvem)** | <https://brun-after.github.io/Dungeons-Arena/> — menu: campanha, arena online e treino | Etapa 1 (tela inicial); Etapa 2 (jogável) |
-| **Arena de treino** | <https://brun-after.github.io/Dungeons-Arena/?arena=loopback&latencia=80> — você contra um bot, com sala e rede simuladas na página (`latencia`, `jitter` e `perda` na URL) | Marco 4 |
-| **Arena online** | Menu → **Arena online** → *Criar sala* (mostra um código) ou *Entrar com código* | Marco 5 (no ar em `wss://dungeons-bruno.duckdns.org`) |
+| **Navegador (nuvem)** | [Dungeons Dimensions](https://brun-after.github.io/Dungeons-Arena/) → **Jogar** → **Mundo**, **Campanha** ou **Tutoriais e updates** | D-230 |
 | **Local: cliente** | `npm install` e `npm run dev`, depois abrir `http://localhost:5173` | Etapa 1 |
-| **Local: servidor da arena** | `npm run dev:server` (sobe em `ws://localhost:2567`); com ele rodando, a arena online de `localhost` já funciona | Marco 5 |
-| **Local: celular no mesmo Wi-Fi** | `npm run dev -- --host` e abrir no celular `http://IP-DO-PC:5173/?arena=online&servidor=ws://IP-DO-PC:2567` | Marco 5 |
+| **Local: servidor** | `npm run dev:server` inicia o servidor em `ws://localhost:2567` | Marco 5 |
+| **Local: celular no mesmo Wi-Fi** | `npm run dev -- --host` e abrir no celular `http://IP-DO-PC:5173/?jogo=mundo&servidor=ws://IP-DO-PC:2567` | Marco 29 |
 | **Local: stack completa** | `docker compose up --build` (servidor e Redis; o Caddy só na VM) | Marco 5 |
 | **Teste de carga** | `npm run carga -- --url ws://localhost:2567 --clientes 10 --segundos 60`; com `--perfil suportado` ou `--perfil degradado` (rede simulada sobre o WSS real), `--fase arena-02` (cena padrão 60×40) e `--modo grupo` (campanha em grupo, até 6) | Marcos 5, 7 e 16 |
-| **Campanha e save** | Menu → **Campanha** → escolha um slot (1–3). Salva sozinho; **Menu** no cabeçalho salva e sai; **Exportar/Importar** levam o save para outro aparelho | Marco 6 |
+| **Campanha e save** | Menu → **Campanha** → escolha um slot. O jogo salva automaticamente. **Menu** no cabeçalho salva e sai. **Exportar/Importar** levam o save para outro aparelho. | Marco 6 |
 | **Dificuldade** | Na tela de slots, o seletor de cada slot (Fácil, Normal, Difícil, Pesadelo); na pausa, troca a qualquer momento. O personagem é o mesmo em qualquer uma | Marco 15 |
 | **Campanha em grupo** | Tela de slots → **Jogar em grupo** (no slot com personagem) mostra um código; os outros (até 6) digitam o código no próprio slot e **Entrar no grupo**. Cada um joga com o seu personagem, que volta para o slot dele; a fase avança quando todos os vivos estão na saída | Marco 15 |
-| **Conta e nuvem** | Tela de slots → **Entrar com Google**; em cada slot, **Enviar para a nuvem** e **Baixar da nuvem**. Jogar sem conta continua igual; salvar pelo menu e sair do grupo ou da arena enviam sozinhos quando há conta | Marco 17 |
-| **Arena com o seu personagem** | Menu → **Arena online** → escolha o slot (o primeiro já vem escolhido) → criar sala ou entrar numa sala da sua faixa. O servidor confere o personagem; ele entra inteiro, ganha XP, ouro e itens, e **Salvar e sair** grava no slot | Marco 17 |
+| **Conta e nuvem** | Tela de slots → **Entrar com Google**. Em cada slot, use **Enviar para a nuvem** e **Baixar da nuvem**. Com a conta conectada, o jogo envia o progresso ao salvar pelo menu e ao sair do grupo. | Marco 17 |
 | **Diagnóstico de balanceamento** | `npm run balancear:diagnostico -- --registrar` (cinco classes, fontes, custos, desgaste e experimentos; executado também na CI); [guia e opções](docs/DIAGNOSTICO-BALANCEAMENTO.md) | D-082 |
 | **Balanceamento** | `npm run balancear` (tabela das metas do ritmo); `-- --registrar` grava [`docs/BALANCEAMENTO.md`](docs/BALANCEAMENTO.md) | Marco 15 |
 | **Benchmarks do cliente** | `?bench=carga` ou `?bench=padrao` no navegador (o resultado aparece na tela; `&qualidade=baixo` e `&segundos=60` opcionais); `npm run bench` roda tudo e grava em `docs/BENCHMARKS.md` | Marco 16 |
 | **Teste com pessoas** | Link <https://brun-after.github.io/Dungeons-Arena/?pesquisa=1>; roteiro e resumo em [`docs/TESTES-HUMANOS.md`](docs/TESTES-HUMANOS.md) | Marco 7 |
-| **Editor de aventuras** | Menu → **Editor de fases** (ou `?editor`): aventuras de até 12 fases; pincel, balde e retângulo; baú, loja, item, armadilha, som, inimigo com nível, porta interna e saída com tranca; toque longo abre o inspetor; **Fases** troca, gera (também "no meu estilo") e escolhe o tileset (imagem 4×4 ou 5×5); **Testar** testa a fase e **Testar a aventura**, a aventura inteira; **Exportar** baixa a fase. Para jogar valendo: Campanha → slot vazio → escolha a aventura | Marcos 6 e 11A |
+| **Aventuras já salvas no aparelho** | **Campanha** → slot vazio → **Dificuldade e fase** → escolha a aventura | Marcos 6 e 11A |
 | **Local: verificação completa** | `npm run verificar` (typecheck, lint, testes, build e balanceamento completo) | Etapa 1 |
 | **Testes** | `npm test` (unidade, simulação, rede e integração com o servidor), `npm run test:e2e` (Playwright) | Etapa 1 |
 | **Offline** | Depois da primeira visita, a campanha abre em modo avião (PWA) | Etapa 2 |
@@ -208,7 +206,7 @@ forma do arquétipo.
 | Peça | Serviço | Custo |
 |---|---|---|
 | Código, CI e revisão | GitHub (repositório público) + GitHub Actions | US$ 0 |
-| Cliente (campanha, editor, PWA) | GitHub Pages | US$ 0 |
+| Cliente (Mundo, Campanha, PWA) | GitHub Pages | US$ 0 |
 | Servidor da arena (Node.js + Colyseus) | VM **AWS Lightsail** em São Paulo (2 vCPU / 1 GB) com Docker Compose | **US$ 7/mês**, pagos com créditos da AWS (D-038) |
 | Checkpoints da arena | Redis no mesmo Docker Compose (processo separado do servidor) | US$ 0 |
 | HTTPS / WSS | Caddy (certificado Let's Encrypt automático) + subdomínio DuckDNS | US$ 0 |

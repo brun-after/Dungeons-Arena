@@ -3,7 +3,7 @@ import { msDe } from './core/tempo';
 import { aplicarCalendario } from './mundo/calendario-vilas';
 import { painelPersonagem, retratoPersonagem } from './ui/retrato-personagem';
 import { formularioDeCriacao } from './ui/mundo-criar-personagem';
-import capaSelecao from './assets/dungeons-portao.webp';
+import capaSelecao from './assets/dungeons-portal.webp';
 import { normalizarCodigo } from './input/atalhos';
 import { lerPreferencias } from './plataforma/preferencias';
 import { ConsultaParty } from './plataforma/consulta-party';
@@ -463,7 +463,13 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     } });
   const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala, { reino, calendario: ctx.balance.mundo.calendarioVilas, ir:()=>{ viagem.abrir(); } });
   // 06/12/2026 (D-218): os botões Acampamentos e Loot (engrenagem) e, com a cena, a lista de loots próximos.
-  const extras = criarAcampamentosELoot({ ctx, reino, enviar: enviarAcao, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada, abrirAmigos: social.abrirAmigos, abrirMissoes: () => { economia.abrirDiario(); } });
+  const extras = criarAcampamentosELoot({ ctx, reino,
+    marcar: r => {
+      const lugar = 'regiao:' + r.regiao;
+      const area = noAtlas?.areaDe(lugar);
+      orientacao.definir({ lugar, nome: r.barraca ? r.criador ?? 'Party' : 'Meu acampamento',
+        ponto: { x: r.x+(area?.dx ?? 0), y: r.y+(area?.dy ?? 0) } });
+    }, enviar: enviarAcao, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada, abrirAmigos: social.abrirAmigos, abrirMissoes: () => { economia.abrirDiario(); } });
   const desmontar = () => {
     clearInterval(pollingParty.timer);
     viagem.fechar(); relogio.destruir();

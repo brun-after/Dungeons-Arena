@@ -44,6 +44,27 @@ it('clicar para cima substitui a direção mantida e termina olhando para cima',
   expect(e.direcao).toBe('parado');
 });
 
+it('a simulação da sala e a predição acompanham a mesma curva do Deslizamento', () => {
+  const { cliente, e, passo } = entrar('alquimista');
+  // Faixa livre a oeste das pilastras do Fosso dos desafios.
+  posicionar(e, 2, 8);
+  cliente.enviarComando({ t: 'movimentoClasse', botao: 1, dx: 1000, dy: 0 });
+  for (let i = 0; i < 6; i++) passo();
+  cliente.enviarComando({ t: 'guiarDeslize', dx: 0, dy: 1000 });
+  for (let i = 0; i < 14; i++) passo();
+  const previsto = cliente.previsto && buscarEntidade(cliente.previsto, e.id);
+  expect(cliente.rejeitados).toBe(0);
+  expect(e.py).toBeGreaterThan(9);
+  expect(previsto?.py).toBeGreaterThan(9);
+  expect(previsto?.movimentoClasse?.modo?.desvioPrata).toBeCloseTo(Math.PI / 2);
+  for (let i = 0; i < 42; i++) passo();
+  const fim = cliente.previsto && buscarEntidade(cliente.previsto, e.id);
+  expect(fim?.alquimia?.rio?.celulas).toEqual(e.alquimia?.rio?.celulas);
+  expect(fim?.px).toBeCloseTo(e.px, 2);
+  expect(fim?.py).toBeCloseTo(e.py, 2);
+  expect(e.direcao).toBe('parado');
+});
+
 it('a sala e a predição da Chegada acompanham a curva e a soltura sem deixar o arqueiro andando', () => {
   const { cliente, e, passo } = entrar('arqueiro');
   posicionar(e, 3, 3);
@@ -67,4 +88,30 @@ it('a sala e a predição da Chegada acompanham a curva e a soltura sem deixar o
   expect(previsto()?.px).toBeCloseTo(e.px, 2);
   expect(previsto()?.py).toBeCloseTo(e.py, 2);
   expect(e.direcao).toBe('parado');
+});
+
+it('a sala transmite a Âncora no alvo e o voo dobrado, e o cliente acompanha a curva no Acelerar', () => {
+  const { cliente, e, passo } = entrar('mago');
+  posicionar(e, 3, 10);
+  cliente.enviarComando({ t: 'movimentoClasse', botao: 2, alvo: { x: 8, y: 10 } });
+  for (let i = 0; i < 40; i++) passo();
+  posicionar(e, 6, 10);
+  cliente.enviarComando({ t: 'movimentoClasse', botao: 0 });
+  for (let i = 0; i < 6; i++) passo();
+  const alvo = { x: 4, y: 8 };
+  cliente.enviarComando({ t: 'movimentoClasse', botao: 1, alvo });
+  cliente.enviarComando({ t: 'mover', dir: 'S' });
+  for (let i = 0; i < 5; i++) passo();
+  cliente.enviarComando({ t: 'mover', dir: 'parado' });
+  for (let i = 0; i < 9; i++) passo();
+  const previsto = cliente.previsto && buscarEntidade(cliente.previsto, e.id);
+  expect(cliente.rejeitados).toBe(0);
+  expect(e.movimentoClasse?.ancora).toMatchObject(alvo);
+  expect(previsto?.movimentoClasse?.ancora).toEqual(e.movimentoClasse?.ancora);
+  expect(e.movimentoClasse?.modo?.vooEstendido).toBe(true);
+  expect(previsto?.movimentoClasse?.modo).toEqual(e.movimentoClasse?.modo);
+  expect(e.px).toBeGreaterThan(6);
+  expect(e.py).toBeGreaterThan(10);
+  expect(previsto?.px).toBeCloseTo(e.px, 2);
+  expect(previsto?.py).toBeCloseTo(e.py, 2);
 });

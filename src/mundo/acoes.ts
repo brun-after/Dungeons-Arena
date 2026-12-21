@@ -9,6 +9,7 @@
 // - o Portal temporário (09/11/2026, D-143): abrir daqui até o ponto marcado no mapa.
 // Aqui só a forma: as regras ficam em cada módulo. Puro.
 
+import { lerEdicao, type EdicaoBarraca } from './barracas';
 import { lerVinculos, type AcaoVinculos } from './vinculos';
 import { LUGARES_DE_RENASCER, type LugarDeRenascer } from './renascer';
 import { ehObjeto } from '../core/validar';
@@ -29,6 +30,7 @@ export type AcaoDoMundo =
   | { a: 'acampar' }
   /** 06/12/2026 (D-218): o painel Acampamentos (a saúde e o ataque de cada um) e a ida a um deles por fragmentos. */
   | { a: 'destinosRetorno' }
+  | { a: 'acampamentos'; op: 'editar'; destino: string; estilo: EdicaoBarraca }
   | { a: 'acampamentos'; op: 'ver' }
   | { a: 'acampamentos'; op: 'ir'; regiao: string; party?: true; destino?: string }
   /** 14/12/2026: `qtd` inscreve vários selos (ou reforços) de uma vez; o material sai da mochila e depois do baú. */
@@ -122,6 +124,10 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
     case 'destinosRetorno': return { a: 'destinosRetorno' };
     case 'acampar': return { a: 'acampar' };
     case 'acampamentos':
+      if (v.op === 'editar') {
+        const estilo = lerEdicao(v.estilo);
+        return estilo && texto(v.destino) ? { a: 'acampamentos', op: 'editar', estilo, destino: v.destino } : null;
+      }
       if (v.op === 'ver') return { a: 'acampamentos', op: 'ver' };
       return v.op === 'ir' && id(v.regiao) ? { a: 'acampamentos', op: 'ir', regiao: v.regiao, ...(typeof v.destino === 'string' && v.destino.length <= 128 && { destino: v.destino }), ...(v.party === true && { party: true as const }) } : null;
     case 'manter':

@@ -798,7 +798,7 @@
     },
     "troca": { "raio": 4, "maxItens": 8 },
     "mercado": { "taxaAnuncioPct": 2, "taxaVendaPct": 8, "anunciosPorPersonagem": 10, "duracaoH": 72, "precoMax": 1000000, "pagina": 20 },
-    "eventos": { "janelaMin": 60, "duracaoMin": 20, "chancePct": 35, "luaLootPct": 200, "perigosComLua": ["normal", "perigoso"] },
+    "eventos": { "janelaMin": 40, "duracaoMin": 20, "chancePct": 75, "luaLootPct": 200, "perigosComLua": ["normal", "perigoso"] },
     "noite": {
       "densidadePct": 50, "maxExtras": 60, "porConferencia": 2, "distancia": [14, 28], "niveisExtra": [2, 5],
       "percepcaoMenosPct": 50, "sonoDoCovilPct": 50, "noturnos": ["vampiro", "esqueleto"], "noturnosPct": 35, "recompensaPct": 40, "semTumuloDesde": 0.5, "porMata": 4, "presetsDaMata": ["lobo", "aranha"],

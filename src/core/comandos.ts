@@ -26,7 +26,7 @@ export type Comando =
   // Ajuste de 15/10/2026 (D-065): `travar` (padrão true com alvo): a escolha manual trava; false destrava.
   // Marco 60 (D-215): `circulo` escolhe um círculo do Alquimista como alvo (o `alvo` fica null).
   | { t: 'selecionarAlvo'; alvo: EntidadeId | null; travar?: boolean; circulo?: number }
-  | { t: 'usarItem'; invId: string; alvo?: string; estudar?: true }
+  | { t: 'usarItem'; invId: string; alvo?: string | Celula; estudar?: true }
   | { t: 'criarPortais'; qtd: number }
   | { t: 'prepararPocao'; itemId: string }
   | { t: 'soltarItem'; invId: string; qtd: number }
@@ -93,6 +93,8 @@ export type Comando =
   | { t: 'movimentoClasse'; dx?: number; dy?: number; alvo?: Celula; botao?: number }
   /** A Chegada já lançada. O vetor do mouse é opcional e não muda a caminhada depois da corda. */
   | { t: 'controlarCorda'; manter: boolean; dx?: number; dy?: number }
+  /** Corrige somente o rumo do Deslizamento já em curso. */
+  | { t: 'guiarDeslize'; dx: number; dy: number }
   /** D-164: troca a mecânica de movimento ativa (G). */
   | { t: 'trocarMovimento' };
 
@@ -142,6 +144,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'desativarPassiva',
   'movimentoClasse',
   'controlarCorda',
+  'guiarDeslize',
   'trocarMovimento',
 ];
 

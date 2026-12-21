@@ -20,6 +20,7 @@ import { criarPainelParty } from './painel-party';
 import './loot-acampamentos.css';
 
 export interface OpcoesAcampamentosELoot {
+  marcar: (r: import('../mundo/painel-acampamentos').ResumoDeAcampamento) => void;
   ctx: ContextoSimulacao;
   reino: Reino;
   enviar: (a: AcaoDoMundo) => void;
@@ -47,7 +48,7 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
   const ui = () => o.camada.querySelector<HTMLElement>('.camada-ui') ?? o.camada;
   const party = criarPainelParty(o);
   const painel = criarPainelDeAcampamentos({
-    enviar: o.enviar,
+    marcar: o.marcar, enviar: o.enviar,
     nomeDaRegiao: (id) => o.reino.regioes.find((r) => r.id === id)?.nome ?? id,
     fragmentos: () => { const e = o.euAgora(); return e ? fragmentosNaMochila(e) : 0; },
     custo: o.ctx.balance.mundo.portalTemporario.fragmentosAcampamento,

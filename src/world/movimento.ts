@@ -1,4 +1,5 @@
 import { balancoDaCorda, curvarCorda, LIMITE_DA_CORDA } from '../combat/balanco';
+import { curvarDeslize, prolongarRio } from '../combat/deslize-prata';
 import { ehDragao, porteDoDragao } from './porte-dragoes';
 import { renteAoTronco, temTronco, troncoBarra } from './troncos';
 import { alturaEm, barraPorAltura, fatorDeSubida } from './relevo';
@@ -13,6 +14,7 @@ import { muralhaEm } from '../combat/tatica';
 import { direcaoDe } from '../combat/orientacao';
 import { formaVoa, velocidadeDaForma } from '../combat/druida/formas';
 import { fatorNaAgua } from '../combat/druida/movimento-forma';
+import { estenderVoo, orbitarNoCirculo } from '../combat/movimento-extras';
 import { atravessaCorpos, fatorDeVelocidade, fimDaTirolesa, fimDoSalto, naTirolesa, noAr, noSalto } from '../combat/movimento-classe';
 import { andarCabeNoDeslize } from '../combat/deslize';
 import { andarNaTravessia, iniciarTravessia } from './escalar';
@@ -207,6 +209,7 @@ export function moverEntidades(
   // Marco 26 (29/10/2026, D-122): a colisão pergunta só aos corpos de perto (a grade segue quem anda).
   const grade = new GradeDeCorpos(estado.entidades);
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
+    if (e.bonecoAte || e.quedaPortal || e.sono) { pararMovimento(e); continue; }
     integrarEntidade(e, estado, ctx, saida, dtMs, grade);
     grade.atualizar(e);
   }
@@ -345,7 +348,9 @@ export function integrarEntidade(e: Entidade, estado: EstadoJogo, ctx: ContextoS
   }
   // O freio é lido antes de andar (a lentidão que valeu neste tick); só quem tem arranque precisa dele.
   const freio = arranque ? freioAgora(e, estado, ctx) : 0;
+  const x = e.px, y = e.py;
   const andou = andarNoTick(e, estado, ctx, saida, dtMs, grade);
+  if (e.movimentoClasse?.circulo && andou > EPS) estenderVoo(e, ctx, estado.tick, x, y);
   if (arranque) ajustarImpulso(e, andou > EPS, freio, dtMs, ctx);
 }
 
@@ -384,11 +389,16 @@ function andarNaTirolesa(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao
       m.rumoX = Math.cos(angulo);
       m.rumoY = Math.sin(angulo);
     }
+  } else if (m.partidaPrata !== undefined) {
+    curvarDeslize(m, dtMs);
+  }
+  if (b || m.partidaPrata !== undefined) {
     const olhar = !e.acao && direcaoDe(m.rumoX, m.rumoY);
     if (olhar) e.olhando = olhar;
   }
   const trecho = Math.min(m.restante ?? 0, passo);
   const andou = trecho > EPS ? andar(e, m.rumoX * trecho, m.rumoY * trecho, estado, ctx, saida, grade) : 0;
+  if (m.partidaPrata !== undefined) prolongarRio(e);
   m.restante = Math.max(0, (m.restante ?? 0) - trecho);
   if (andou < trecho * 0.9 || m.restante <= EPS) fimDaTirolesa(estado, ctx, e, saida);
 }
@@ -467,6 +477,10 @@ function andarNoTick(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, sa
       ux = rumo.dx / n;
       uy = rumo.dy / n;
       trecho = restante;
+      if (e.movimentoClasse?.circulo) {
+        const orbita = orbitarNoCirculo(e, ctx, estado.tick, ux, uy, trecho);
+        if (orbita) { ux = orbita.dx; uy = orbita.dy; }
+      }
     } else {
       return total;
     }

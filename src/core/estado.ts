@@ -148,6 +148,7 @@ export interface ObjetoNoMundo {
   /** D-217: `raio`, o alcance da barreira (cresce com as barracas da party; ausente = 3). */
   protecao?: { grupo?: string | null; circulo: boolean; selos: import('../mundo/selos').Selo[]; raio?: number; aliados?: string[] };
   /** D-217: de quem é a barraca (`barraca_acampamento`), e o nome que aparece. */
+  lona?: import('../mundo/barracas').Lona;
   inquilino?: string;
   nomeInquilino?: string;
   objetoId: string;
@@ -165,6 +166,12 @@ export interface ObjetoNoMundo {
    * Marco 9A: conteúdo do baú ou estoque da loja (ids de item); vazio nos demais. No `item`, a
    * quantidade é o `valor`; no `ouro`, o `valor` é a quantia.
    */
+  lote?: import('../progression/estoques').Lote;
+  revendas?: import('../progression/estoques').Revenda[];
+  chegadaTick?: number;
+  fimVisita?: number;
+  abertura?: number;
+  baseLoja?: string[];
   itens: string[];
   /** Ouro dentro do baú; 0 nos demais. */
   ouro: number;
@@ -462,7 +469,9 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
     projeteis: estado.projeteis.map((p) => ({ ...p, ...(p.pontaArqueiro && { pontaArqueiro: {
       ...p.pontaArqueiro, pontas: p.pontaArqueiro.pontas.map(copiarPonta), espalhou: [...p.pontaArqueiro.espalhou],
     } }), ...(p.efeitosDoCombo && { efeitosDoCombo: p.efeitosDoCombo.map(f => ({ ...f, interno: copiaEfeito(f.interno) })) }), atingidos: [...p.atingidos], ...(p.curados && { curados: [...p.curados] }), ...(p.var && { var: { ...p.var } }), ...(p.rota && { rota: { ...p.rota } }), ...(p.traz && { traz: { ...p.traz } }), ...(p.perm && { perm: { ...p.perm } }) })),
-    objetos: estado.objetos.map((o) => ({ ...o, efeito: copiaEfeito(o.efeito), itens: [...o.itens] })),
+    objetos: estado.objetos.map((o) => ({ ...o, efeito: copiaEfeito(o.efeito), itens: [...o.itens],
+      ...(o.lote && { lote: { ...o.lote, vendidos:{ ...o.lote.vendidos } } }),
+      ...(o.revendas && { revendas:o.revendas.map(v => ({ ...v })) }) })),
     respawns: estado.respawns.map((r) => ({ ...r, habilidades: [...r.habilidades] })),
     rastros: estado.rastros.map((r) => ({ ...r, interno: copiaEfeito(r.interno), atingidos: [...r.atingidos] })),
     ...(estado.reservaEnxame && { reservaEnxame: [...estado.reservaEnxame] }),

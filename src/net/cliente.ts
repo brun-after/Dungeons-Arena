@@ -9,6 +9,7 @@
 
 import { aplicarPatch } from '../arena/patches';
 import { controlarCorda } from '../combat/balanco';
+import { guiarDeslize } from '../combat/deslize-prata';
 import { MAX_ADIANTAMENTO_TICKS, mensagemDaAcaoDoMundo, versaoDoConteudo, type MensagemServidor, type MotivoRejeicao } from '../arena/protocolo';
 import type { Bolsa } from '../entities/entidade';
 import type { Certificado } from '../integridade/certificado';
@@ -350,6 +351,7 @@ export class ClienteArena {
         if (p.tickCliente !== k && !(k === this.baseTick && p.tickCliente < k)) continue;
         if (p.cmd.t === 'mover') definirDirecao(e, p.cmd.dir, p.cmd.dx, p.cmd.dy);
         else if (p.cmd.t === 'controlarCorda') controlarCorda(e, k, p.cmd);
+        else if (p.cmd.t === 'guiarDeslize') guiarDeslize(e, p.cmd.dx, p.cmd.dy);
         else if (p.cmd.t === 'irPara') planejarIrPara(e, { x: p.cmd.x, y: p.cmd.y }, this.ctx, k, this.descarte);
       }
       this.descarte.length = 0;

@@ -30,6 +30,7 @@ export interface IdentificacaoCamp {
 }
 
 export interface ResumoDeAcampamento extends IdentificacaoCamp {
+  minhaBarraca?: import('./barracas').MinhaBarraca;
   protegidoMs?: number;
   selos?: number;
   regiao: string;
@@ -136,7 +137,7 @@ export function locaisAcessiveis(ficha: FichaDoMundo, agora: number, host?: Hosp
     const indice = ordem.indexOf(donoId + '/' + a.regiao);
     const cor = 'hsl(' + String((198 + indice * 137) % 360) + ' 78% 68%)';
     const destino = donoId === ficha.personagem.bolsa.personagemId ? 'acampamento:' + a.regiao : 'barraca:' + donoId + ':' + a.regiao;
-    return { a, info: { destino, criador, cor, ...(nomeParty && { nomeParty }),
+    return { a, donoId, daConta, info: { destino, criador, cor, ...(nomeParty && { nomeParty }),
       ...(!daConta && { barraca: true as const, dono: legado?.a === a ? legado.dono : { jogador: criador, personagem: criador } }) } };
   });
 }

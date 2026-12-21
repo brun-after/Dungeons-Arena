@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { carregarAcampamentos } from '../../server/acampamentos-conta';
 import { contaSocial, consolidar } from '../../server/conta-social';
 import { PersistenciaEmMemoria } from '../../server/persistencia-mundo';
 import { VinculosMundo } from '../../server/vinculos-mundo';
@@ -17,6 +18,35 @@ const ctx = contexto(faseDeTexto(SALA_ABERTA));
 const eu = contaSocial('a'), outra = contaSocial('b');
 
 describe('Conta, barraca e descanso', () => {
+  it('consolida acampamentos e permissões por conta sem repetir o depósito ao reiniciar', async () => {
+    const reino = ctx.conteudo.reinos.get('reino_central');
+    if (!reino) throw new Error('reino');
+    const banco = new PersistenciaEmMemoria();
+    for (const conta of ['a','b']) for (const slot of [1,2]) {
+      const id = conta + String(slot);
+      const f = fichaNova(ctx,reino,'mago',id,id);
+      if (!f) throw new Error('ficha');
+      if (conta === 'a') {
+        f.acampamento = { x:2,y:2,regiao:'campos_do_oeste',ateMs:100000,acesoAteMs:0,caixa:{ ouro:12,itens:[] } };
+        if (slot === 1) f.acampamento.compartilhado = {
+          grupo:'g',nomeParty:'Time',usuarios:[],bau:{ ouro:0,itens:[] },
+          acessos:{ a2:'gestao',b1:'gestao',b2:'gestao' },
+          barracas:['a1','a2','b1','b2'].map((dono,dx) => ({ dono, nome:dono, dx, dy:0 })),
+        };
+      }
+      await banco.gravar(conta,slot,f);
+    }
+    for (let n=0;n<2;n++) {
+      const lista = await carregarAcampamentos(banco,1);
+      const c = lista[0]?.ficha.acampamento?.compartilhado;
+      expect(c?.acessos).toEqual({ b1:'gestao' });
+      expect(c?.contas?.['b1']).toBe(outra);
+      expect(c?.barracas?.map(b => b.dono)).toEqual(['a1','b1']);
+      expect((await banco.carregar('a',2))?.banco.ouro).toBe(12);
+      expect((await banco.carregar('a',2))?.acampamento).toBeUndefined();
+    }
+  });
+
   it('mantém liderança, convite e vaga ao trocar o slot', () => {
     const grupos = new GruposDoMundo(4, 5000);
     const convite = grupos.convidar('a#1','b#1',0);

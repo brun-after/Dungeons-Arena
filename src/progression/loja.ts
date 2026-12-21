@@ -1,8 +1,8 @@
 // Loja (§2.10). Marco 9A (14/10/2026). Compra pelo `valorBase` e venda a `vendaPct`, só com a
 // janela aberta (world/interacao.ts). Cada operação é uma transação no tick (§3.6): confere janela,
-// estoque, saldo e espaço; só então cobra e entrega. Saldo nunca fica negativo. O estoque é
-// ilimitado na v1 (D-050): a loja é o dreno de ouro, não um recurso disputado.
+// estoque, saldo e espaço; só então cobra e entrega. Saldo nunca fica negativo.
 
+import { aceitaVenda, exporRevenda, fatorDaOferta, saldoLoja } from './estoques';
 import { ofertasDoMundo } from '../mundo/lojas-mundo';
 import { fatorDaNoite } from '../mundo/vila-noite';
 import { vitrineDaLoja } from './vitrine';
@@ -27,9 +27,9 @@ export function lojaAberta(estado: EstadoJogo, e: Entidade): ObjetoNoMundo | nul
  * D-075: oferta estável inclusive em lojas de saves antigos; não consome o RNG do combate. Marco 47 (20/11/2026,
  * D-190): no fim, a vitrine de armadura gerada (progression/vitrine.ts), que renova a cada dia do Mundo.
  */
-export function estoqueDaLoja(estado: EstadoJogo, ctx: ContextoSimulacao, loja: ObjetoNoMundo): string[] {
-  if (!estudoAvanca(ctx.modo)) return loja.itens;
-  const s = `${estado.faseId}/${loja.objetoId}/${loja.x}/${loja.y}`;
+export function catalogoDaLoja(estado: EstadoJogo, ctx: ContextoSimulacao, loja: ObjetoNoMundo): string[] {
+  if (loja.ref === 'alquimista' || !estudoAvanca(ctx.modo)) return loja.itens;
+  const s = [estado.faseId,loja.objetoId,loja.lote?.rodada ?? loja.abertura ?? loja.x,loja.lote ? 0 : loja.y].join('/');
   const r = ctx.balance.progressaoItens;
   const extras = ['aceleracao_mente_comum', 'tomo_potencial'];
   if (hashTexto(`${s}/incomum`) % 100 < r.aceleracaoIncomumChancePct) extras.push('aceleracao_mente_incomum');
@@ -38,6 +38,10 @@ export function estoqueDaLoja(estado: EstadoJogo, ctx: ContextoSimulacao, loja: 
   livros.sort((a, b) => hashTexto(`${s}/${a.id}`) - hashTexto(`${s}/${b.id}`));
   extras.push(...livros.slice(0, 3).map((i) => i.id));
   return [...new Set([...loja.itens, ...extras, ...ofertasDoMundo(estado, ctx, loja), ...vitrineDaLoja(estado, ctx, loja)])];
+}
+
+export function estoqueDaLoja(estado: EstadoJogo,ctx: ContextoSimulacao,loja: ObjetoNoMundo): string[] {
+  return [...new Set([...catalogoDaLoja(estado,ctx,loja),...(loja.revendas ?? []).filter(v => v.qtd && v.ate > estado.tick).map(v => v.itemId)])];
 }
 
 export function comprar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, itemId: string, saida: EventoSimulacao[]): void {
@@ -50,14 +54,19 @@ function tentarComprar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
   if (!bolsa) return 'sem_mochila';
   const loja = lojaAberta(estado, e);
   if (!loja) return 'loja_fechada';
-  if (!estoqueDaLoja(estado, ctx, loja).includes(itemId)) return 'fora_do_estoque';
+  const catalogo = catalogoDaLoja(estado,ctx,loja).includes(itemId);
+  const revenda = loja.revendas?.find(v => v.itemId === itemId && v.qtd && v.ate > estado.tick);
+  if (!catalogo && !revenda) return 'fora_do_estoque';
   const item = ctx.conteudo.itens.get(itemId);
   if (!item) return 'nao_encontrado';
   // Marco 17: o Carisma acima de 10 dá desconto.
-  const preco = precoDoItem(item, e, ctx, fatorDaNoite(ctx, loja));
+  if (!saldoLoja(loja,item,estado.tick,catalogo)) return 'fora_do_estoque';
+  const preco = precoDoItem(item, e, ctx, fatorDaOferta(loja,itemId,fatorDaNoite(ctx, loja)));
   if (bolsa.ouro < preco) return 'sem_ouro';
-  const ref = preco === 0 && item.id === 'pergaminho_retorno' ? 'resgate_dungeon' : null;
+  const ref = preco === 0 && item.id === 'pergaminho_retorno' ? 'resgate_dungeon' : revenda?.ref ?? null;
   if (!cabeNaMochila(bolsa, item, 1, ctx.balance.inventario, ref)) return 'mochila_cheia';
+  if (revenda) revenda.qtd--;
+  else if (loja.lote) loja.lote.vendidos[itemId] = (loja.lote.vendidos[itemId] ?? 0)+1;
   bolsa.ouro -= preco;
   guardarItem(bolsa, item, 1, ctx.balance.inventario, ref);
   if (item.progressao?.tipo === 'ponto') bolsa.tomosComprados = (bolsa.tomosComprados ?? 0) + 1;
@@ -77,12 +86,13 @@ export function vender(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
 function tentarVender(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, invId: string, saida: EventoSimulacao[], qtd: number): MotivoItem | null {
   const bolsa = e.bolsa;
   if (!bolsa) return 'sem_mochila';
-  if (!lojaAberta(estado, e)) return 'loja_fechada';
+  const loja = lojaAberta(estado,e);
+  if (!loja) return 'loja_fechada';
   const indice = bolsa.mochila.findIndex((i) => i.invId === invId);
   const entrada = bolsa.mochila[indice];
   const item = entrada ? ctx.conteudo.itens.get(entrada.itemId) : undefined;
   if (!entrada || !item) return 'nao_encontrado';
-  if (!vendavel(item) || entrada.ref === 'resgate_dungeon') return 'nao_vendavel';
+  if (!aceitaVenda(loja,item) || !vendavel(item) || entrada.ref === 'resgate_dungeon') return 'nao_vendavel';
   const unidades = Math.max(1, Math.min(entrada.qtd, Math.floor(qtd)));
   const preco = precoDeVenda(item, ctx.balance.economia.vendaPct) * unidades;
   entrada.qtd -= unidades;
@@ -90,7 +100,9 @@ function tentarVender(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, i
   bolsa.ouro += preco;
   // Marco 53 (D-203): a venda fica desfazível até a loja fechar (a mesma pilha vendida de novo soma na mesma linha).
   const i = e.interacao;
-  if (i?.tipo === 'loja') {
+  // Uma revenda pública pode ser comprada imediatamente. Não a duplicar no desfazer privado.
+  if (loja.ref === 'errante') exporRevenda(loja,item.id,entrada.ref,unidades,estado.tick);
+  else if (i?.tipo === 'loja') {
     const vendas = (i.vendas ??= []);
     const ultima = vendas[vendas.length - 1];
     if (ultima && ultima.itemId === item.id && ultima.ref === entrada.ref) {

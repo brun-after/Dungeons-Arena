@@ -1,8 +1,6 @@
 /* A mochila usa a tipografia do jogo ampliada pelo leitor e a mesma paleta nos dois modos de entrada. */
-dialog.modal.mochila[data-pagina],dialog.previa-golpe,dialog.modal.central-guias,.guia-partida,.guia-legenda {
-  --menta:#9bdec6; --ouro-claro:#f0c68a; --borda-menu:#40555a; --papel:#151e22; --painel:#1d292e; --texto-menu:15px;
-}
 dialog.modal.mochila[data-pagina],dialog.previa-golpe,dialog.modal.central-guias {
+  --texto-menu:15px;
   background:var(--papel); color:#f6f1e5; border:1px solid var(--borda-menu); border-radius:16px;
   font:var(--texto-menu)/1.45 'Segoe UI',sans-serif; box-shadow:0 20px 64px #0008;
 }
