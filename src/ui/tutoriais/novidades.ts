@@ -13,6 +13,14 @@ export interface Nota {
 // Lista editorial pública. Cada mudança tem identidade própria, mesmo na mesma versão.
 // Não incluir segredos nem notas técnicas no cliente. Ver docs/TUTORIAIS.md.
 export const notas: readonly Nota[] = [
+  { id:'deslize-guiado', data:'21/12/2026', tema:'alquimista', licao:'dose',
+    texto:'Guie o Deslizamento com o mouse ou o direcional do celular para fazer curvas de até 90°.' },
+  { id:'ancora-em-voo', data:'21/12/2026', tema:'mago', licao:'recuar',
+    texto:'Durante o Voo Arcano, mire no chão para colocar a Âncora Rúnica sem pousar.' },
+  { id:'acelerar-curvas', data:'21/12/2026', tema:'mago', licao:'recuar',
+    texto:'O círculo de Acelerar ajuda o Mago a fazer curvas ao redor do centro.' },
+  { id:'acelerar-voo', data:'21/12/2026', tema:'mago', licao:'recuar',
+    texto:'Decolar do seu círculo de Acelerar ou cruzá-lo no ar dobra o tempo restante uma vez por voo.' },
   { id:'chegada-extensao', data:'21/12/2026', tema:'arqueiro', licao:'flanco',
     texto:'Segure Chegada para estender o arpéu e percorrer até cinco vezes a distância normal.' },
   { id:'deslize-resina', data:'21/12/2026', tema:'alquimista', licao:'dose',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Color, InstancedMesh, Matrix4, Scene } from 'three';
+import { Color, InstancedMesh, Matrix4, Scene, ShaderMaterial, Vector3 } from 'three';
 import { beber } from '../../src/combat/alquimista/corpo';
 import { usarMovimento } from '../../src/combat/movimento-classe';
 import { criarEstado } from '../../src/core/estado';
@@ -10,6 +10,12 @@ import { CorpoEmMovimento } from '../../src/render/movimento/corpo-movimento';
 import { TrilhasDeslize } from '../../src/render/movimento/trilhas-deslize';
 import { Retorta3d } from '../../src/render/vfx/ultimates/retorta3d';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
+
+function faixaNaCena(cena: Scene): InstancedMesh {
+  const faixa = cena.getObjectByName('retorta-deslize');
+  if (!(faixa instanceof InstancedMesh)) throw Error('Faixa ausente');
+  return faixa as InstancedMesh;
+}
 
 function montar() {
   const mapa = [...SALA_ABERTA];
@@ -43,7 +49,7 @@ describe('Deslizamento do Alquimista', () => {
     expect(fim?.freio).toBeGreaterThan(.9);
   });
 
-  it('desenha o metal até os pés, para no muro e seca com o campo', () => {
+  it('desenha o líquido até os pés, para no muro e seca com o campo', () => {
     const { e, s, deslizar, avancar } = montar();
     const trilhas = new TrilhasDeslize();
     const corpo = new CorpoEmMovimento({ posicao: j => ({ x: j.px, y: j.py }), tipoDe: () => null });
@@ -52,7 +58,7 @@ describe('Deslizamento do Alquimista', () => {
     const quadro = () => {
       trilhas.quadro(s, r => {
         expect(r.resina).toBe(false);
-        marcas.push(r.ate.x);
+        marcas.push(r.pontos.at(-1)?.x ?? NaN);
       });
     };
     quadro();
@@ -76,12 +82,58 @@ describe('Deslizamento do Alquimista', () => {
     expect(marcas).toHaveLength(0);
   });
 
+  it('recupera a curva completa ao entrar e a corta nos pés interpolados durante o movimento', () => {
+    const { e, s, deslizar } = montar();
+    deslizar(1);
+    const celulas = [{x:2,y:5},{x:2.5,y:5},{x:2.9,y:4.8},{x:3.1,y:4.4},{x:3.1,y:4}];
+    e.alquimia = { rio: { celulas, ateTick:120, resina:true } };
+    const trilhas = new TrilhasDeslize();
+    const pes = {x:3,y:4.6};
+    const quadros: unknown[] = [];
+    trilhas.quadro(s, t => quadros.push(t), () => pes);
+    if (e.movimentoClasse) delete e.movimentoClasse.modo;
+    new TrilhasDeslize().quadro(s, t => quadros.push(t), () => ({x:1,y:1}));
+    expect(quadros).toEqual([
+      { pontos: [...celulas.slice(0,3), pes], resina:true },
+      { pontos: celulas, resina:true },
+    ]);
+    expect(celulas).toHaveLength(5);
+  });
+
+  it('une as duas margens na curva sem sobrepor o verde nem cobrir o chão com polígonos opacos', () => {
+    const { e, s } = montar();
+    const celulas = [{x:2,y:5},{x:2.5,y:5},{x:2.9,y:4.8},{x:3.1,y:4.4},{x:3.1,y:4}];
+    e.alquimia = { rio: { celulas, ateTick:120 } };
+    const cena = new Scene();
+    const efeitos = new Retorta3d(cena, x => x*.2);
+    efeitos.quadro(s);
+    const trilha = faixaNaCena(cena);
+    if (!(trilha.material instanceof ShaderMaterial)) throw Error('Material ausente');
+    expect(trilha.material.transparent).toBe(true);
+    expect(trilha.material.depthWrite).toBe(false);
+    expect(trilha.count).toBe(celulas.length-1);
+    const cortes = trilha.geometry.getAttribute('cortes');
+    const borda = (i: number, ponta: number, lado: number) => {
+      const m = new Matrix4();
+      trilha.getMatrixAt(i,m);
+      const curva = ponta === 1 ? cortes.getY(i) : cortes.getX(i);
+      const v = new Vector3(ponta,0,lado).applyMatrix4(m);
+      v.x += m.elements[10]*curva*lado;
+      v.z -= m.elements[8]*curva*lado;
+      return v;
+    };
+    for (let i=1; i<trilha.count; i++) {
+      for (const lado of [-1,1]) expect(borda(i-1,1,lado).distanceTo(borda(i,-1,lado))).toBeLessThan(.00001);
+    }
+    expect(trilha.geometry.getAttribute('secundario').getY(0)).toBeGreaterThan(.8);
+    efeitos.destruir();
+  });
+
   for (const botao of [0, 1]) it(`liga a resina da mistura entre pulsos no botão ${botao}`, () => {
     const { e, s, ctx, deslizar, avancar } = montar();
     const cena = new Scene();
     const efeitos = new Retorta3d(cena, () => 0);
-    const trilha = cena.getObjectByName('retorta-trilha');
-    if (!(trilha instanceof InstancedMesh)) throw Error('Faixa ausente');
+    const trilha = faixaNaCena(cena);
     beber(s, ctx, e, 'eter', 'resina', []);
     deslizar(botao);
     avancar(11);
@@ -93,17 +145,17 @@ describe('Deslizamento do Alquimista', () => {
       const cor = new Color(), m = new Matrix4();
       trilha.getColorAt(i, cor);
       trilha.getMatrixAt(i, m);
-      expect(cor.r).toBeGreaterThan(cor.b);
+      expect(cor.g).toBeGreaterThan(Math.max(cor.r, cor.b));
       const x = m.elements[12] - .5, raio = m.elements[0];
-      expect(x - raio).toBeLessThan(fim);
+      expect(x - raio).toBeCloseTo(fim, 5);
       fim = x + raio;
     }
-    expect(fim).toBeGreaterThanOrEqual(e.px);
+    expect(fim).toBeCloseTo(e.px, 5);
     if (e.retorta) delete e.retorta.mutacoes;
     efeitos.quadro(s);
-    const cor = new Color();
-    trilha.getColorAt(0, cor);
-    expect(cor.r).toBeGreaterThan(cor.b);
+    const filete = trilha.geometry.getAttribute('secundario');
+    expect(filete.getX(0)).toBeGreaterThan(filete.getY(0));
+    expect(filete.getY(0)).toBeGreaterThan(filete.getZ(0));
     efeitos.destruir();
   });
 });

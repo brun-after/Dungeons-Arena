@@ -3092,6 +3092,13 @@ body.toque .botao-habilidade.de-classe {
   font-size: 0.68rem;
 }
 
+.movimento-classe[data-voo-estendido='true'] .resta {
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px #bba5ff, 0 0 8px #9875ed88;
+  color: #ebddff;
+  background: #221b4670;
+}
+
 .movimento-classe .resta {
   position: absolute;
   inset: 0;

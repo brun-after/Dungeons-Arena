@@ -8,8 +8,10 @@ import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { DT_MS } from '../../src/core/loop';
 import { simular } from '../../src/core/simulacao';
+import { ticksDe } from '../../src/core/tempo';
 import { posicionar, type Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
+import { velocidadeDeViagem } from '../../src/world/movimento';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 const obter = <T,>(v: T | undefined | null): T => {
@@ -43,6 +45,121 @@ function cena(classe: string, nivel = 1) {
 }
 const modo = (e: Entidade) => e.movimentoClasse?.modo?.tipo;
 const dist = (a: Entidade, b: Entidade) => Math.max(Math.abs(a.px - b.px), Math.abs(a.py - b.py));
+
+describe('Voo Arcano, Âncora Rúnica e Acelerar', () => {
+  const voo = { t: 'movimentoClasse', botao: 0 } as const;
+  const ancora = { t: 'movimentoClasse', botao: 1, alvo: { x: 7, y: 3 } } as const;
+  const acelerar = { t: 'movimentoClasse', botao: 2, alvo: { x: 7, y: 5 } } as const;
+
+  it('finca o totem na mira sem interromper o voo e a segunda ativação volta a esse ponto', () => {
+    const c = cena('mago');
+    c.passo([voo]);
+    const antes = { ...c.j.movimentoClasse?.modo };
+    c.passo([ancora], 100);
+    expect(c.j.movimentoClasse?.ancora).toMatchObject(ancora.alvo);
+    expect(c.j.movimentoClasse?.modo).toEqual(antes);
+    expect(c.j.movimentoClasse?.ativo).toBe('voo_arcano');
+    c.passo([{ ...ancora, alvo: { x: 8, y: 5 } }]);
+    expect(c.j).toMatchObject(ancora.alvo);
+    expect(c.j.movimentoClasse?.ancora).toBeUndefined();
+    expect(modo(c.j)).toBeUndefined();
+  });
+
+  it('recusa parede e mira fora do raio de retorno sem pousar nem consumir a carga', () => {
+    const c = cena('mago');
+    c.passo([voo]);
+    for (const alvo of [{ x: 0, y: 5 }, { x: 10, y: 9 }]) c.passo([{ ...ancora, alvo }]);
+    expect(c.eventos).toContainEqual(expect.objectContaining({ motivo: 'bloqueado' }));
+    expect(c.eventos).toContainEqual(expect.objectContaining({ motivo: 'ancora_longe' }));
+    expect(c.j.movimentoClasse?.ancora).toBeUndefined();
+    expect(c.j.movimentoClasse?.cargas.ancora_runica).toBeUndefined();
+    c.passo([ancora]);
+    expect(c.j.movimentoClasse?.ancora).toMatchObject(ancora.alvo);
+    expect(modo(c.j)).toBe('voo');
+  });
+
+  it('no chão o totem continua nos pés do Mago mesmo se vier uma mira', () => {
+    const c = cena('mago');
+    c.passo([ancora]);
+    expect(c.j.movimentoClasse?.ancora).toMatchObject({ x: 2, y: 5 });
+  });
+
+  it('decolando no círculo ativo, dobra a duração calculada à velocidade atual e pousa no novo prazo', () => {
+    const c = cena('mago');
+    c.passo([acelerar]);
+    posicionar(c.j, 7, 5);
+    c.passo([], 800);
+    const duracao = ticksDe(10000 / velocidadeDeViagem(c.j, c.estado, ctx));
+    const fim = c.estado.tick + 2 * duracao;
+    c.passo([voo]);
+    expect(c.j.movimentoClasse?.modo).toMatchObject({ vooEstendido: true, ateTick: fim });
+    while (c.estado.tick < fim) c.passo();
+    expect(modo(c.j)).toBe('voo');
+    c.passo();
+    expect(modo(c.j)).toBeUndefined();
+  });
+
+  it('passando pelo círculo entre pulsos, dobra só o restante e não repete ao reentrar', () => {
+    const c = cena('mago');
+    c.passo([acelerar], 650);
+    c.passo([voo], 200);
+    const antes = obter(c.j.movimentoClasse?.modo?.ateTick);
+    const tick = c.estado.tick;
+    expect(tick % ticksDe(ctx.balance.movimentoClasse.acelerar.pulsoMs)).not.toBe(0);
+    posicionar(c.j, 4.49, 5);
+    c.passo([{ t: 'mover', dir: 'E' }]);
+    expect(c.j.px).toBeGreaterThan(4.5);
+    const fim = tick + 2 * (antes - tick);
+    expect(c.j.movimentoClasse?.modo?.ateTick).toBe(fim);
+    c.passo([{ t: 'mover', dir: 'O' }], 100);
+    expect(c.j.px).toBeLessThan(4.5);
+    c.passo([{ t: 'mover', dir: 'E' }], 200);
+    expect(c.j.px).toBeGreaterThan(4.5);
+    expect(c.j.movimentoClasse?.modo?.ateTick).toBe(fim);
+  });
+
+  it.each([100, 8500])('sem um círculo vigente (%i ms), nem prolonga o voo nem desvia o rumo', (ms) => {
+    const c = cena('mago');
+    c.passo([acelerar], ms);
+    posicionar(c.j, 5, 5);
+    c.passo([voo, { t: 'mover', dir: 'S' }], 100);
+    expect(c.j.movimentoClasse?.modo?.vooEstendido).toBeUndefined();
+    expect(c.j.px).toBe(5);
+    expect(c.j.py).toBeGreaterThan(5);
+  });
+
+  it('respeita um destino clicado mesmo em tangente ao círculo do Mago', () => {
+    const c = cena('mago');
+    c.passo([acelerar], 600);
+    posicionar(c.j, 5, 5);
+    c.passo([{ t: 'irPara', x: 5, y: 8 }], 300);
+    expect(c.j.px).toBe(5);
+    expect(c.j.py).toBeGreaterThan(5);
+    c.passo([], 1200);
+    expect(c.j.py).toBeCloseTo(8, 1);
+  });
+
+  it.each([-1, 1])('ajuda a completar uma volta com oito direções (sentido %i) e deixa sair em linha reta', (sentido) => {
+    const c = cena('mago');
+    c.passo([acelerar], 600);
+    posicionar(c.j, 8.5, 5);
+    const direcoes = ['E', 'SE', 'S', 'SO', 'O', 'NO', 'N', 'NE'] as const;
+    let volta = 0;
+    for (let i = 0; i < 210 && volta < 2 * Math.PI; i++) {
+      const x = c.j.px - 7, y = c.j.py - 5;
+      const indice = Math.round(Math.atan2(y, x) * 4 / Math.PI) + 2 * sentido;
+      c.passo([{ t: 'mover', dir: obter(direcoes[(indice + 8) % 8]) }]);
+      const nx = c.j.px - 7, ny = c.j.py - 5;
+      expect(Math.hypot(nx, ny)).toBeCloseTo(1.5, 6);
+      volta += sentido * Math.atan2(x * ny - y * nx, x * nx + y * ny);
+    }
+    expect(volta).toBeGreaterThanOrEqual(2 * Math.PI);
+    const y = c.j.py;
+    c.passo([{ t: 'mover', dir: 'E' }], 400);
+    expect(c.j.py).toBe(y);
+    expect(c.j.px).toBeGreaterThan(9.5);
+  });
+});
 
 describe('movimento da classe: o que cada mecânica faz (D-168)', () => {
   it('a névoa leva todos os servos, mesmo os longe, para junto do Necromante, sem lutar, e acaba sem o escudo amarelo', () => {

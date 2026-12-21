@@ -41,7 +41,7 @@ export const cursos = {
       iniciais.forja_de_auras, iniciais.lanca_errante,
     ],
     planos: [
-      { id:'recuar', titulo:'Recuar pelo alto', alvo:'movimento', texto:'Guarde o Voo Arcano para quando fecharem o cerco. Passe por cima do grupo e só volte a atacar ao pousar a uma distância segura.' },
+      { id:'recuar', titulo:'Recuar pelo alto', alvo:'movimento', texto:'Contorne o centro do seu círculo de Acelerar para ganhar a curva. Decole de dentro dele ou atravesse-o com Voo Arcano para dobrar o tempo restante uma vez por voo. No ar, mire a Âncora Rúnica no chão com o mouse ou toque no mapa. Use de novo dentro do alcance para voltar.' },
       { id:'zona', titulo:'Defender uma passagem', alvo:'barra', treino:['forja_de_auras','bola_de_fogo'], texto:'Marque a entrada com a Forja e lance fogo de dentro do círculo. Deixe os golens pressionarem quem atravessar.' },
       { id:'cacar', titulo:'Atacar a retaguarda', alvo:'barra', treino:['lanca_errante'], texto:'Prepare a Lança antes de avançar. Toque de novo e priorize o inimigo distante que está atacando seu grupo.' },
     ], estilos:['artilheiro','ocultista'],
@@ -52,7 +52,7 @@ export const cursos = {
       { id:'mistura', titulo:'Misture e lance', alvo:'barra', treino:['circulo_petrificacao','circulo_refracao','circulo_petrificacao'],
         texto:'Toque em Resina Viva e depois em Éter Abissal. Confirme com uma das duas para lançar a mistura. Durante a recarga, a primeira fórmula atrai bombas soltas e a segunda as repele.' },
       { id:'dose', titulo:'Beba a fórmula', alvo:'beber', treino:['circulo_petrificacao','beber'],
-        texto:'Prepare uma fórmula e use o segundo movimento, que vira Beber. Até duas doses podem curar juntas. Se beber Resina, use Deslizamento para deixar uma trilha adesiva. Propulsão cancela o preparo.' },
+        texto:'Prepare uma fórmula e use o segundo movimento, que vira Beber. Até duas doses podem curar juntas. Se beber Resina, use Deslizamento para deixar uma trilha adesiva. Guie a curva de até 90° com o mouse ou o direcional do celular. Propulsão cancela o preparo.' },
     ],
     planos: [
       { id:'recuar', titulo:'Recuar deixando armadilhas', alvo:'barra', treino:['circulo_petrificacao'], texto:'Repita a Resina Viva para lançá-la pura no caminho de quem persegue você. Espere os inimigos se encostarem para espalhar a resina.' },

@@ -10,6 +10,8 @@ export interface ModoDeMovimento {
   id: string;
   desdeTick: number;
   ateTick?: number;
+  /** O Acelerar já dobrou o tempo restante deste Voo Arcano. */
+  vooEstendido?: boolean;
   x?: number;
   y?: number;
   rumoX?: number;
@@ -47,6 +49,9 @@ export interface ModoDeMovimento {
   atingidos?: string[];
   /** Marco 60 (05/12/2026, D-215): o deslize no mercúrio do Caminho de Prata (a tirolesa sem corda, rente ao chão). */
   prata?: boolean;
+  /** Direção de partida e desvio pedido pelo mouse, em radianos. Só no Deslizamento. */
+  partidaPrata?: number;
+  desvioPrata?: number;
 }
 
 export interface EstadoMovimento {

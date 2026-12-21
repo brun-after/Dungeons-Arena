@@ -33,7 +33,7 @@ export interface OpcoesMovimentoToque {
   jogador: () => Entidade | undefined;
   emitir: (c: Comando) => void;
   /** A célula sob o cursor (o mouse), para os que miram no teclado. */
-  cursor: () => Celula | null;
+  cursor: (sobreMapa?: boolean) => Celula | null;
   rumoDoMouse: (capturado?: PointerEvent) => Rumo;
   /** Um aviso curto na tela (o "toque no mapa"). */
   avisar: (texto: string) => void;
@@ -79,6 +79,22 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
   const emCurso = (m: MovimentoDaClasse | null) => {
     const eu = o.jogador();
     return !!m && eu?.movimentoClasse?.modo?.id === m.id;
+  };
+  const mirarAncora = (m: MovimentoDaClasse) => {
+    const mc = o.jogador()?.movimentoClasse;
+    return m.tipo === 'ancora' && mc?.modo?.tipo === 'voo' && (mc.ancora?.ateTick ?? 0) <= o.estado().tick;
+  };
+  const miraNoMapa = (m: MovimentoDaClasse) => m.mira || mirarAncora(m) || (m.tipo === 'prata' && o.teclas);
+
+  // O mouse tem prioridade sobre as teclas. No celular o direcional continua livre para guiar.
+  let deslize: { desde: number; enviado: number; mira: Rumo } | null = null;
+  const acompanharDeslize = (desde: number, tick: number) => {
+    const mouse = o.rumoDoMouse();
+    const mira = !o.teclas && mouse.dir === 'parado' ? rumo : mouse;
+    if (mira.dir === 'parado') return;
+    if (deslize?.desde === desde && (tick - deslize.enviado < 3 || !rumoMudou(deslize.mira, mira))) return;
+    o.emitir({ t: 'guiarDeslize', dx: mira.dx, dy: mira.dy });
+    deslize = { desde, enviado: tick, mira };
   };
 
   // A Chegada sai ao pressionar. A confirmação de que continua pressionada nunca lança outro movimento.
@@ -143,7 +159,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       if (mirando === i) {
         armar(null);
         o.avisar(t('movimento.mirarCancelado'));
-      } else if (m.mira && !emCurso(m)) {
+      } else if (miraNoMapa(m) && !emCurso(m)) {
         armar(i);
         o.avisar(t('movimento.mirar'));
       } else {
@@ -175,7 +191,14 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     const eu = o.jogador();
     const lista = eu ? movimentosDosBotoes(o.ctx, eu) : [];
     const tick = o.estado().tick;
-    if (eu?.movimentoClasse?.modo?.id === 'chegada') guiarCorda(tick);
+    const modo = eu?.movimentoClasse?.modo;
+    if (modo?.id === 'chegada') guiarCorda(tick);
+    if (modo?.id === 'caminho_de_prata') acompanharDeslize(modo.desdeTick, tick);
+    else deslize = null;
+    if (mirando !== null) {
+      const m = lista[mirando];
+      if (!m || !miraNoMapa(m) || (eu && comandoDeMovimento(o.estado(), eu, mirando))) armar(null);
+    }
     botoes.forEach((b, i) => {
       const m = lista[i];
       b.botao.hidden = !m;
@@ -212,7 +235,6 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         if (b.tecla.textContent !== nome) b.tecla.textContent = nome;
         const rotulo = t('movimento.botao', { nome: alternativo || nomeDoMovimento(m) });
         if (b.botao.getAttribute('aria-label') !== rotulo) b.botao.setAttribute('aria-label',rotulo);
-        if (mirando === i) armar(null);
       }
       const cargas = (eu.movimentoClasse?.cargas[m.id] ?? []).filter((x) => x > tick);
       const salto = eu.movimentoClasse?.modo;
@@ -225,7 +247,11 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       const proxima = cargas.length > 0 ? Math.min(...cargas) : 0;
       const soltar = m.id === 'chegada' && salto?.id === m.id && (!corda || salto.cordaEstendida === true) && balancoDaCorda(salto).impulso;
       if (b.botao.dataset.impulso !== String(soltar)) b.botao.dataset.impulso = String(soltar);
-      const texto = soltar ? 'Soltar' : bombas ? String(bombas) : carregando === 'true' ? String(Math.ceil(((proxima - tick) * DT_MS) / 1000)) : '';
+      const voo = m.tipo === 'voo' && salto?.tipo === 'voo' ? salto : undefined;
+      const estendido = String(!!voo?.vooEstendido);
+      if (b.botao.dataset.vooEstendido !== estendido) b.botao.dataset.vooEstendido = estendido;
+      const segundos = (fim: number) => Math.max(0, Math.ceil(((fim - tick) * DT_MS) / 1000));
+      const texto = voo?.ateTick ? `${segundos(voo.ateTick)}s` : soltar ? 'Soltar' : bombas ? String(bombas) : carregando === 'true' ? String(segundos(proxima)) : '';
       if (b.resta && b.resta.textContent !== texto) b.resta.textContent = texto;
     });
   };
@@ -236,12 +262,18 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       rumo = r;
       const m = doBotao(i);
       if (!m) return;
+      armar(null);
       if (m.id === 'chegada') {
         if (corda) return;
         segurarCorda(i, null);
         return soltarCorda;
       }
-      const c = m.mira ? o.cursor() : null;
+      if (m.tipo === 'prata') {
+        const mira = o.rumoDoMouse();
+        usar(i, undefined, mira.dir === 'parado' ? r : mira);
+        return;
+      }
+      const c = mirarAncora(m) ? o.cursor(true) : m.mira ? o.cursor() : null;
       usar(i, c ?? undefined);
       return undefined;
     },
@@ -250,7 +282,11 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       if (mirando === null) return false;
       const i = mirando;
       armar(null);
-      usar(i, c);
+      const m = doBotao(i);
+      if (!m || !miraNoMapa(m)) return false;
+      const mira = m.tipo === 'prata' ? o.rumoDoMouse() : PARADO;
+      if (mira.dir !== 'parado') usar(i, undefined, mira);
+      else usar(i, c);
       return true;
     },
     desligar: () => {
