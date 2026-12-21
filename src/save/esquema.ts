@@ -497,7 +497,7 @@ function migrarHpNecromante(r: Objeto, de: number, para: number, xp: boolean): O
           && Array.isArray(b.conhecidas) && b.conhecidas.every(c => ehObjeto(c) && typeof c.id === 'string' && typeof c.rank === 'number')
           && Array.isArray(b.barra) && typeof b.defesaBase === 'number' && typeof e.nivel === 'number' && typeof e.hp === 'number';
         if (fichaCompleta) {
-          // A ficha de hoje já deriva mana na escala nova. Mantenha a unidade do save até a migração 34 → 35.
+          // A ficha de hoje já deriva mana na escala nova. Mantenha a unidade do save até a migração da versão 34 para a 35.
           const { mana, manaMax } = e;
           recalcularFicha(e, { balance: BALANCE_PADRAO, conteudo });
           e.mana = mana;

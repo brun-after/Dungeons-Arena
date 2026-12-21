@@ -37,7 +37,7 @@ function migrarEstado(v: unknown): unknown {
   return migrarEfeitosDeMana({ ...v, entidades });
 }
 
-/** Campanha 34 → 35. O esquema do save garante que a conversão ocorra uma única vez. */
+/** Campanha da versão 34 para a 35. O esquema do save garante que a conversão ocorra uma única vez. */
 export function migrarMana(r: Objeto): Objeto {
   const fasesVisitadas = ehObjeto(r.fasesVisitadas)
     ? Object.fromEntries(Object.entries(r.fasesVisitadas).map(([id, fase]) => [id, migrarEstado(fase)]))
