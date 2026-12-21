@@ -142,7 +142,7 @@ describe('Magias e poder dos mortos', () => {
     inv.exercito = 14;
     expect(rampaDeInvocacao(morto, 0, ctx, true)).toBeLessThan(0.10);
     j.atributos.inteligencia = 10;
-    const base = () => fatorDeDominio(ctx, j, 'servos') * fatorDosServos(ctx, j);
+    const base = () => fatorDeDominio(ctx, j, 'servos') * fatorDosServos(ctx, j) * (1 + (inv.estiloPct ?? 0) / 100);
     expect(poderDaHorda(ctx, morto, j).fator).toBeCloseTo(base());
     expect(poderDaHorda(ctx, morto, j).adicional).toBe(0);
     inv.exercito = 1;
@@ -153,6 +153,23 @@ describe('Magias e poder dos mortos', () => {
     expect(poderDaHorda(ctx, morto, j).adicional).toBeGreaterThan(solo.adicional);
     j.atributos.inteligencia = 500;
     expect(poderDaHorda(ctx, morto, j).fator).toBeCloseTo(base() * 1.5);
+  });
+
+  it('limita o bônus conjunto do Caster sem reaplicar o estilo no projétil ou limitar o Front', () => {
+    const { ctx, estado, j, morto, inv } = cena();
+    j.atributos.inteligencia = 100;
+    inv.modo = 'caster';
+    inv.estiloPct = 136;
+    inv.exercito = 10;
+    const magia = obter(habilidadeDoAtor(ctx, morto, 'projetil_fogo', estado.tick));
+    const basico = obter(habilidadeDoAtor(ctx, morto, morto.ataqueBasico, estado.tick));
+    const multiplicador = (h: typeof magia) => fonteDaHabilidade(morto, ctx, estado.tick, h).multDano;
+    const caster = multiplicador(magia);
+    const front = multiplicador(basico);
+    expect(poderDaHorda(ctx, morto, j).fator).toBeCloseTo(2 * fatorDosServos(ctx, j));
+    inv.estiloPct = 0;
+    expect(multiplicador(magia)).toBeCloseTo(caster);
+    expect(multiplicador(basico) * 2.36).toBeCloseTo(front);
   });
 
   it('o disparo iniciado antes da troca mantém a versão reduzida, o nível certo e a recarga', () => {

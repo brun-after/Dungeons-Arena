@@ -88,7 +88,9 @@ export function poderDaHorda(ctx: ContextoSimulacao, morto: Entidade, dono: Enti
   const nivel = nivelDaHorda(ctx, morto, dono);
   const regra = ctx.balance.necromancia.caster;
   const bonus = Math.min(regra.bonusMaxPct, inteligenciaExtra(ctx, dono) * regra.bonusPorIntPct);
-  const fator = (1 + bonus / 100) * fatorDosServos(ctx, dono) * fatorDeDominio(ctx, dono, 'servos');
+  const estilo = 1 + (morto.invocacao?.estiloPct ?? 0) / 100;
+  const combinado = (1 + bonus / 100) * estilo * fatorDeDominio(ctx, dono, 'servos');
+  const fator = Math.min(combinado, 1 + regra.bonusCombinadoMaxPct / 100) * fatorDosServos(ctx, dono);
   // Em grupos pequenos o poder do dono se divide entre menos mortos. O adicional vem
   // apenas do Necromante. A parcela original do monstro continua em 10%, mesmo num chefe.
   const n = Math.max(1, morto.invocacao?.exercito ?? 1);

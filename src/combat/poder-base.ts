@@ -74,9 +74,10 @@ export function multiplicadorDosEstilos(efeitos: EfeitosDeEstilo, hab: Pick<Habi
 }
 
 /** O que os estilos dão à fonte de quem tem ficha (sem ficha: neutro). */
-export function estilosNaFonte(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, e: Entidade, hab: Pick<Habilidade, 'politicaImpacto' | 'raioArea'>): { multDano: number; multCura: number; potencia: number } {
+export function estilosNaFonte(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, e: Entidade, hab: Pick<Habilidade, 'politicaImpacto' | 'raioArea' | 'daHorda'>): { multDano: number; multCura: number; potencia: number } {
   if (!e.bolsa) {
-    const inv = e.invocacao?.estiloPct ?? 0;
+    // Em poderDaHorda o estilo do Caster já entra no teto conjunto com Inteligência e domínio.
+    const inv = hab.daHorda ? 0 : e.invocacao?.estiloPct ?? 0;
     return { multDano: 1 + inv / 100, multCura: 1, potencia: 1 };
   }
   const t = efeitosDeEstiloDe(ctx, e);

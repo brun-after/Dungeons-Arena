@@ -23,7 +23,7 @@ Pressione **L** com os atalhos padrão do Necromante, toque na caveira junto à 
 
 O nível de referência acompanha o nível atual do Necromante, limitado à faixa da espécie. Um Fagulheiro de nível 30 reanimado por um Necromante de nível 15 usa atributos de nível 15, Golpe furioso e Bola de fogo. Uma espécie com nível mínimo 25 usa sua versão de nível 25 nesse mesmo cenário.
 
-A base do Caster é 10% do dano da técnica. Cada ponto útil de Inteligência do dono acima de 10 aumenta essa parcela em 1%, até 50% de bônus. Em hordas pequenas, o poder do Necromante se divide entre menos mortos. Com dez, esse adicional acaba. Só os reforços sofrem a redução pelo excedente, tanto em Front como em Caster. Os parâmetros ficam em `necromancia.caster` no arquivo `src/data/balance.json`.
+A base do Caster é 10% do dano da técnica. Cada ponto útil de Inteligência do dono acima de 10 aumenta essa parcela em 1%, até 50% de bônus. O multiplicador conjunto de Inteligência, domínio e estilo de invocação pode no máximo dobrar o dano do Caster. Em hordas pequenas, o poder do Necromante se divide entre menos mortos. Com dez, esse adicional acaba. Só os reforços sofrem a redução pelo excedente, tanto em Front como em Caster. Os parâmetros ficam em `necromancia.caster` no arquivo `src/data/balance.json`.
 
 ## Habilidades
 
