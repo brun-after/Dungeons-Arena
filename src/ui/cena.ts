@@ -254,7 +254,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const personagens = o.tileset ? null : new AtlasDePersonagens();
   if (com3d) await proximaEtapa();
   const fontesOcultas = new FontesOcultas();
-  const c3d = com3d ? montarCena3dNoJogo({ fontesOcultas, host, palco, camera, ctx, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, escuroInicial: ap.escuro(), sombras: ap.qualidade().luz }) : null;
+  const c3d = com3d ? montarCena3dNoJogo({ fontesOcultas, host, palco, camera, ctx, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, reduzido: ap.movimentoReduzido, escuroInicial: ap.escuro(), sombras: ap.qualidade().luz }) : null;
   const faseDoChao = o.atlas?.faseVazia ?? fase;
   const solo: SoloDoTerreno | null = c3d || o.tileset ? null : soloDaFase(faseDoChao, temaDaFase(ctx), ctx.balance.visual, ap.qualidade().soloEscala, pintor);
   if (solo) await solo.texturas;

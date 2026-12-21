@@ -1077,7 +1077,7 @@
       "raioArea": 0,
       "custoRecurso": 4,
       "recargaMs": 10500,
-      "conjuracaoMs": 650,
+      "conjuracaoMs": 700,
       "politicaAlvo": "hostil",
       "politicaImpacto": "projetil",
       "interrupcao": "interrompivel",

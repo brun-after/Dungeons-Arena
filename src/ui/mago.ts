@@ -27,9 +27,11 @@ export function botaoDoMago(estado: EstadoJogo, j: Entidade, h: Habilidade): Par
   }
   const c = estado.encantos.find(x => x.donoId === j.id && x.chave.startsWith(h.id) && x.ateTick > tick);
   if (!c) return;
-  const dica = c.tipo === 'forja' ? 'Acerte outro inimigo no círculo com um elemento diferente.' :
-    c.tipo === 'olho' ? 'Alterne duas magias comuns de elementos diferentes no mesmo inimigo.' :
-    c.tipo === 'tornado' ? 'Lance um campo ou a Monção sobre o tornado.' : h.nome;
+  const dica = c.tipo === 'forja' ? 'Use outra magia elemental dentro da Forja ou acerte outro inimigo nela.' :
+    c.tipo === 'olho' ? 'Alterne magias de elementos diferentes no círculo. De fora, acerte o mesmo inimigo nele.' :
+    c.tipo === 'tornado' ? 'Lance de dentro do tornado ou coloque um campo elemental sobre ele.' :
+    c.tipo === 'chuva' ? 'Mude o elemento lançando de dentro da chuva ou acertando alguém nela.' :
+    c.tipo === 'elo' ? 'Use outro elemento dentro do círculo ou acerte outro inimigo nele.' : h.nome;
   return { ligada: true, duracao: (c.ateTick - tick) / (c.ateTick - c.inicio), dica };
 }
 

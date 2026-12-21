@@ -46,6 +46,7 @@ export interface OpcoesCenaJogo3d {
   projecao: () => Projecao;
   escalaSolo: number;
   resolucao?: () => number;
+  reduzido?: () => boolean;
   escuroInicial: { ambiente: number; nivel: number };
   sombras: boolean;
   quebraveis: ReadonlySet<string>;
@@ -140,7 +141,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   return {
     palco,
     programasProntos: programas.pronto,
-    prepararCombate: prepararCombate(palco, vivos, retorta, materia),
+    prepararCombate: prepararCombate(palco, vivos, retorta, materia, encantos),
     portais,
     vivos,
     destrocos,
@@ -186,8 +187,9 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         fundoAtual = fundo;
         palco.renderer.setClearColor(corDoFundo.setHex(0x14121a).lerp(PRETO, fundo * 0.75), 1);
       }
-      chaos.quadro(areasDoChao(q.estado.camposTaticos ?? [], q.estado.tick, q.estado.solos ?? [], o.materiaDoSolo), q.agoraMs, q.escuro.nivel);
-      encantos.quadro(q.estado, vista);
+      const areas = areasDoChao(q.estado.camposTaticos ?? [], q.estado.tick, q.estado.solos ?? [], o.materiaDoSolo);
+      encantos.quadro(q.estado, vista, o.reduzido?.() ?? false, areas);
+      chaos.quadro(areas, q.agoraMs, q.escuro.nivel);
       destrocos.finalizar();
       retorta.quadro(q.estado, q.agoraMs, vista, q.jogador, q.miraAlquimica);
       vivos.antesDoQuadro();

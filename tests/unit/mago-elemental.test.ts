@@ -1,4 +1,8 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import type { AreaNoChao3d } from '../../src/render/cena3d/chao-elemental3d';
+import { Encantos3d } from '../../src/render/cena3d/encantos3d';
+import { gravarSelo, ouro } from '../../src/render/selos-mago';
 import { GeradorDePatches, aplicarPatch } from '../../src/arena/patches';
 import { fonteDaHabilidade, iniciarAcao, usarUltimate } from '../../src/combat/acao';
 import { aplicarImpacto } from '../../src/combat/golpe';
@@ -37,15 +41,142 @@ function cena(ids: readonly string[] = classe.iniciais) {
   const eventos: EventoSimulacao[] = [];
   const hab = (id: string) => obter(habilidadeDoAtor(ctx,j,id,estado.tick));
   const fonte = (id: string) => ({ ...fonteDaHabilidade(j,ctx,estado.tick,hab(id)), d20Minimo: 15 });
-  const hit = (id: string, alvo = a) => { aplicarImpacto(estado,ctx,alvo,{ acaoId: novoId(estado), fonte: fonte(id), hab: hab(id), indice: 0 },eventos); };
-  const soltar = (id: string) => { lancamentoDoMago(estado,ctx,j,hab(id),novoId(estado),fonte(id),a,eventos); };
+  const hit = (id: string, alvo = a, acaoId = novoId(estado)) => { aplicarImpacto(estado,ctx,alvo,{ acaoId, fonte: fonte(id), hab: hab(id), indice: 0 },eventos); };
+  const soltar = (id: string, mira = a) => {
+    const acaoId = novoId(estado);
+    lancamentoDoMago(estado,ctx,j,hab(id),acaoId,fonte(id),mira,eventos);
+    return acaoId;
+  };
   const rodar = (n: number) => { for (let i=0;i<n;i++) { processarEncantos(estado,ctx,eventos); estado.tick++; } };
   const sim = (n: number) => { for (let i=0;i<n;i++) simular(estado,ctx,[],eventos,DT_MS); };
   return { estado,j,a,b,fora,eventos,hit,soltar,rodar,sim,boneco };
 }
 
 describe('Encantamentos do Mago', () => {
-  it('a Forja exige outro alvo dentro do terreno e seus golens renovam o estado sem criar cópias', () => {
+  it('acende a gravação ao entrar, usa o relevo 3D e limpa os lotes ao sair da câmera', () => {
+    const c = cena();
+    c.hit('forja_de_auras');
+    const f = obter(c.estado.encantos?.[0]);
+    const cores = () => {
+      const tintas: number[] = [];
+      gravarSelo(c.estado,f,false,(_x,_y,_X,_Y,_l,cor)=>tintas.push(cor));
+      return tintas;
+    };
+    expect(cores()).toContain(ouro);
+    c.j.x = 1;
+    expect(cores()).not.toContain(ouro);
+    c.hit('projetil_fogo',c.b);
+    const mundo = new THREE.Scene();
+    const visual = new Encantos3d(mundo,x => x/10);
+    visual.amostrar(()=>{ expect(mundo.children.some(o=>o.visible)).toBe(true); });
+    expect(mundo.children.every(o=>!o.visible)).toBe(true);
+    const areas: AreaNoChao3d[] = [];
+    const vista = [0,0,12,12];
+    visual.quadro(c.estado,vista,true,areas);
+    expect(areas).toMatchObject([{materia:'gelo',raio:f.raio-.5,estatico:true},{materia:'fogo',raio:r.raioAura-.5}]);
+    const selo = obter(mundo.children.find((o): o is THREE.Mesh => o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh)));
+    const pos = selo.geometry.getAttribute('position');
+    expect(pos.getY(0)).toBeCloseTo((f.x+f.raio)/10+.045);
+    const rochas = obter(mundo.children.find((o): o is THREE.InstancedMesh => o instanceof THREE.InstancedMesh && o.count > 0));
+    const antes = rochas.count;
+    const matriz = rochas.instanceMatrix.array.slice();
+    c.estado.tick += 60;
+    visual.quadro(c.estado,vista,true);
+    expect(rochas.count).toBe(antes);
+    expect(rochas.instanceMatrix.array).toEqual(matriz);
+    visual.quadro(c.estado,[50,50,60,60]);
+    expect(mundo.children.every(o=>!o.visible)).toBe(true);
+    visual.destruir();
+    expect(mundo.children).toHaveLength(0);
+  });
+
+  it('na borda da Forja, o lançamento basta e vários impactos da mesma magia não criam cópias', () => {
+    const c = cena();
+    c.hit('forja_de_auras');
+    c.j.x = c.a.x - r.raioTerreno - 1;
+    c.soltar('projetil_fogo',c.fora);
+    expect(c.estado.encantos).toHaveLength(1);
+    c.j.x++;
+    c.soltar('projetil_gelo');
+    expect(c.estado.encantos).toHaveLength(1);
+    const id = c.soltar('projetil_fogo',c.fora);
+    const g = obter(c.estado.encantos?.find(e=>e.tipo==='golem'));
+    expect(g.elemento).toBe('fogo');
+    expect(g.proximo-g.inicio).toBe(ticksDe(r.pulsoMs));
+    expect(Math.hypot(g.x-c.a.x,g.y-c.a.y)).toBeLessThanOrEqual(r.raioTerreno);
+    expect(Math.hypot(g.x-c.j.x,g.y-c.j.y)).toBeGreaterThan(0);
+    c.hit('projetil_fogo',c.b,id);
+    c.hit('projetil_fogo',c.a,id);
+    expect(c.estado.encantos?.filter(e=>e.tipo==='golem')).toHaveLength(1);
+    c.rodar(ticksDe(r.terrenoMs)+1);
+    c.soltar('projetil_fogo');
+    expect(c.estado.encantos).toBeUndefined();
+  });
+
+  it('uma cura comum só ativa a Forja quando o lançamento se completa', () => {
+    const c = cena(['forja_de_auras','cura_sagrado']);
+    c.hit('forja_de_auras');
+    c.j.hp--;
+    expect(iniciarAcao(c.estado,ctx,c.j,'cura_sagrado',c.j.id,c.eventos)).toBe(true);
+    expect(c.estado.encantos).toHaveLength(1);
+    c.sim(110);
+    expect(c.estado.encantos?.find(e=>e.tipo==='golem')).toMatchObject({elemento:'sagrado'});
+  });
+
+  it('o Mago não pode ativar o terreno de outro conjurador', () => {
+    const c = cena(['olho_do_ciclone']);
+    c.hit('olho_do_ciclone');
+    const olho = obter(c.estado.encantos?.[0]);
+    olho.donoId = c.b.id;
+    c.soltar('projetil_gelo');
+    c.hit('projetil_fogo');
+    expect(olho).toMatchObject({tipo:'olho',marcas:[]});
+    expect(c.estado.encantos).toHaveLength(1);
+  });
+
+  it('dois lançamentos no Olho sem acertar criam um tornado que aceita o próximo elemento', () => {
+    const c = cena(['olho_do_ciclone']);
+    c.hit('olho_do_ciclone');
+    const id = c.soltar('projetil_gelo',c.fora);
+    c.hit('projetil_gelo',c.a,id);
+    c.soltar('nova_glacial');
+    expect(c.estado.encantos?.[0]).toMatchObject({tipo:'olho',marcas:[{alvoId:c.j.id}]});
+    c.soltar('projetil_fogo',c.fora);
+    expect(c.estado.encantos?.find(e=>e.tipo==='tornado')).toMatchObject({x:c.j.x,y:c.j.y,elemento:'vento'});
+    c.soltar('raio_em_cadeia',c.fora);
+    expect(c.estado.encantos?.find(e=>e.tipo==='tornado')?.elemento).toBe('raio');
+  });
+
+  it.each([true,false])('combina lançamento e acerto dentro do Olho, lançamento primeiro = %s', primeiro => {
+    const c = cena(['olho_do_ciclone']);
+    c.hit('olho_do_ciclone');
+    const deFora = () => {
+      c.j.x = 1;
+      const id = c.soltar('projetil_gelo',c.b);
+      c.hit('projetil_gelo',c.b,id);
+    };
+    const deDentro = () => {
+      c.j.x = 3;
+      c.soltar('projetil_fogo',c.fora);
+    };
+    (primeiro ? deDentro : deFora)();
+    expect(c.estado.encantos?.[0]?.tipo).toBe('olho');
+    (primeiro ? deFora : deDentro)();
+    expect(c.estado.encantos?.filter(e=>e.tipo==='tornado')).toHaveLength(1);
+  });
+
+  it('Monção e Elo respondem ao lançamento mesmo se a mira cair fora do terreno', () => {
+    const c = cena(['moncao_arcana','elo_dos_astros']);
+    c.hit('elo_dos_astros');
+    c.soltar('moncao_arcana');
+    c.j.x = c.a.x;
+    c.soltar('raio_em_cadeia',c.fora);
+    expect(c.estado.encantos?.find(e=>e.tipo==='chuva')?.elemento).toBe('raio');
+    expect(c.estado.encantos?.find(e=>e.tipo==='elo')).toMatchObject({elemento:'raio',restantes:r.saltos-1});
+    expect(c.estado.encantos?.filter(e=>e.tipo==='explosao')).toHaveLength(1);
+  });
+
+  it('por impacto a Forja exige outro alvo dentro do terreno e seus golens renovam o estado sem criar cópias', () => {
     const c = cena();
     c.hit('forja_de_auras');
     c.hit('projetil_fogo');
@@ -125,8 +256,10 @@ describe('Encantamentos do Mago', () => {
     const c = cena(['elo_dos_astros','prisma_de_eco']);
     c.hit('elo_dos_astros');
     c.soltar('prisma_de_eco');
-    c.soltar('projetil_fogo');
-    c.hit('projetil_fogo', c.b);
+    const acao = c.soltar('projetil_fogo',c.b);
+    c.hit('projetil_fogo',c.b,acao);
+    c.hit('projetil_fogo',c.a,acao);
+    expect(c.estado.encantos?.filter(e=>e.tipo==='explosao')).toHaveLength(1);
     expect(c.estado.encantos?.find(e=>e.tipo==='elo')).toMatchObject({alvoId:c.b.id,restantes:r.saltos-1});
     expect(c.estado.encantos?.find(e=>e.tipo==='prisma')).toMatchObject({restantes:r.ondas-1});
     const hp = c.a.hp;

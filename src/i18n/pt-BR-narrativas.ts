@@ -83,12 +83,12 @@ export const textosNarrativas = {
   'narrativa.skill.salto_esmagador': 'O Guerreiro bate a arma aos pés. O tremor corre pelo chão e abre uma fenda na mira.',
 
   // ----- Mago.
-  'narrativa.skill.forja_de_auras': 'Acertar grava um círculo de 9 s. Acerte outro inimigo nele com uma magia comum de outro elemento para erguer um golem dessa aura. Até três golens pulsam e renovam os efeitos por 6 s.',
+  'narrativa.skill.forja_de_auras': 'O acerto grava um círculo por 9 s. Lance uma magia comum de outro elemento de dentro dele ou acerte outro inimigo lá. Até três golens da aura escolhida surgem por 6 s.',
   'narrativa.skill.lanca_errante': 'A lança absorve a última magia comum de outro elemento durante 3 s. Depois persegue 5 alvos, até 10 no nível 60. Aperte de novo antes do disparo e toque nos inimigos para guiar a lança por mais 3 s.',
-  'narrativa.skill.olho_do_ciclone': 'O acerto encanta o chão por 9 s. Acerte o mesmo inimigo ali com duas magias comuns de elementos diferentes. O tornado caça quem tem menos vida por 6 s. Lance um campo ou a Monção sobre ele para tingi-lo.',
+  'narrativa.skill.olho_do_ciclone': 'O acerto abre o Olho por 9 s. Lance duas magias comuns de elementos diferentes de dentro dele. De fora, acerte o mesmo inimigo ali. O tornado caça quem tem menos vida por 6 s. Lance de dentro dele ou cubra-o com um campo para mudar seu elemento.',
   'narrativa.skill.prisma_de_eco': 'Erga uma defesa de luz. Durante 8 s, cada magia comum de outro elemento libera uma onda desse elemento ao seu redor e recompõe seu escudo. Até três ondas.',
-  'narrativa.skill.moncao_arcana': 'Chove por 6 s na área escolhida. Acertos comuns de outro elemento mudam a chuva. Ao tocar o tornado, a chuva transfere seu elemento para ele.',
-  'narrativa.skill.elo_dos_astros': 'Prenda uma estrela ao alvo por 8 s. Cada magia comum de outro elemento que acertar um segundo inimigo próximo também explode no marcado e transfere a estrela para o novo alvo. Até quatro saltos.',
+  'narrativa.skill.moncao_arcana': 'Chove por 6 s. Lance uma magia comum de outro elemento de dentro da chuva ou acerte alguém nela para mudar seu elemento. A chuva também transfere o elemento ao tornado.',
+  'narrativa.skill.elo_dos_astros': 'Prenda uma estrela ao alvo por 8 s. Lance uma magia comum de outro elemento de dentro do círculo ou acerte outro inimigo nele. A estrela explode e salta se houver outro alvo na mira. Até quatro ativações.',
   'narrativa.skill.lanca_de_gelo': 'Você solta de uma vez tudo o que vinha juntando, numa linha que atravessa a sala.',
   'narrativa.skill.raio_em_cadeia': 'Você concentra uma faísca na ponta dos dedos e dispara um míssil arcano contra o alvo.',
   'narrativa.skill.nova_glacial': 'Você grava uma runa em quem estiver no círculo quando ele surgir. A marca continua pulsando mesmo longe dali.',
