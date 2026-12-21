@@ -30,7 +30,7 @@ import { fatorDeRecargaDasPecas } from './efeitos-de-peca';
 import { podeFerir } from '../modos/relacao';
 import { emCombate } from '../progression/buffs';
 import { aplicarEfeito } from './efeitos';
-import { avancar, teleportar } from './efeitos-instantaneos';
+import { avancar, teleportar, terrenoParaDeslocamento } from './efeitos-instantaneos';
 import { chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import { construirEfeito } from './registro-efeitos';
@@ -39,7 +39,7 @@ import { sairDoVeu, TIPOS_ALQUIMICOS, usarMovimentoAlquimico } from './movimento
 import { corpoCabe } from '../world/corpo';
 import { passavel } from '../world/fase';
 import { velocidadeDeViagem } from '../world/movimento';
-import { armadilhaDoRecuo, assentarServo, deixarEco, levarServosNaNevoa, pontaDaAfinidade, processarCirculos, servosDaNevoa, tocarEmVolta } from './movimento-extras';
+import { armadilhaDoRecuo, assentarServo, deixarEco, estenderVoo, levarServosNaNevoa, pontaDaAfinidade, processarCirculos, servosDaNevoa, tocarEmVolta } from './movimento-extras';
 import { animalAstral, bonusDaDisparada, continuarSalto, iniciarSaltoDruida } from './druida/movimento-forma';
 
 /** Os modos que dão o bônus de viagem (e o perdem ao atacar ou ser atingido). */
@@ -286,21 +286,25 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   if (atual && (atual.tipo === 'salto' || atual.tipo === 'tirolesa')) return;
   // 15/11/2026: lido antes de a corrida acabar (usar o salto encerra a marcha).
   const extensao = m.tipo === 'salto' ? extensaoDoSalto(estado, ctx, e, atual) : 0;
-  if (atual?.tipo === 'voo' && atual.id !== m.id && !cabeAli(ctx, e.px, e.py)) { recusar('pouso'); return; }
-  (e.movimentoClasse ??= { ativo: m.id, cargas: {} }).ativo = m.id;
-  // Os modos de viagem desligam no mesmo botão.
-  if (atual && atual.id === m.id) {
-    // Não pousa no telhado.
-    if (atual.tipo === 'voo' && !cabeAli(ctx, e.px, e.py)) { recusar('pouso'); return; }
-    terminar(estado, ctx, e, saida);
-    return;
+  const mc = (e.movimentoClasse ??= { ativo: m.id, cargas: {} });
+  const ancora = mc.ancora && mc.ancora.ateTick > tick ? mc.ancora : undefined;
+  // Fincar o totem no ar mantém o voo ativo, mesmo sobre um telhado. Voltar ainda exige pousar.
+  const fincarEmVoo = atual?.tipo === 'voo' && m.tipo === 'ancora' && !ancora;
+  if (!fincarEmVoo) {
+    if (atual?.tipo === 'voo' && !cabeAli(ctx, e.px, e.py)) { recusar('pouso'); return; }
+    mc.ativo = m.id;
+    // Os modos de viagem desligam no mesmo botão.
+    if (atual && atual.id === m.id) {
+      terminar(estado, ctx, e, saida);
+      return;
+    }
+    if (atual?.tipo === 'voo') pousar(estado, ctx, e);
+    if (atual) terminar(estado, ctx, e, saida);
   }
-  if (atual?.tipo === 'voo') pousar(estado, ctx, e);
-  if (atual) terminar(estado, ctx, e, saida);
   // D-168: a ponta do eneágono de quem usa, a partir do marco elemental da mecânica.
   const ponta = p.elemental > 0 ? pontaDaAfinidade(ctx, e, tick) : undefined;
   const iniciar = (tipo: ModoDeMovimento['tipo'], extra: Partial<ModoDeMovimento> = {}) => {
-    (e.movimentoClasse ??= { ativo: m.id, cargas: {} }).modo = { tipo, id: m.id, desdeTick: tick, ...(ponta && { ponta }), ...extra };
+    mc.modo = { tipo, id: m.id, desdeTick: tick, ...(ponta && { ponta }), ...extra };
     saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio', ...(ponta && { ponta }) });
   };
   const r = rumoDe(e, dx, dy, alvo);
@@ -317,8 +321,9 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       const daForma = m.forma === 'disparada' ? { astral: animalAstral(ctx, e), atravessa: true, ...(e.formaCorpo && { forma: e.formaCorpo }) } : {};
       if (m.forma === 'disparada' && e.seguindo?.andando) { e.waypoints = []; e.caminho = []; delete e.seguindo; }
       iniciar(tipo, { ateTick: tick + duracao, ...(m.pesada && { pesada: true }), ...daForma });
+      if (tipo === 'voo') estenderVoo(e, ctx, tick);
       // D-170: a névoa leva a cor da afinidade no rastro (só desenho).
-      const viagem = e.movimentoClasse.modo;
+      const viagem = mc.modo;
       if (tipo === 'nevoa' && viagem) viagem.ponta = pontaDaAfinidade(ctx, e, tick);
       if (tipo === 'nevoa') {
         // D-168: a névoa leva todos os servos (os do posto ficam), em volta do Necromante, até o fim.
@@ -390,19 +395,22 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       comecarDeslize(ctx, e, tick, causa, x, y);
       if (m.tipo === 'recuo') largarSeguirNoRecuo(estado, ctx, e, rumo);
       saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio', ...(ponta && { ponta }) });
-      if (m.tipo === 'recuo') (e.movimentoClasse ??= { ativo: m.id, cargas: {} }).recuoTick = tick;
-      if (m.tipo === 'avanco') (e.movimentoClasse ??= { ativo: m.id, cargas: {} }).avancoAteTick = Math.max(tick, e.deslize?.ateTick ?? tick);
+      if (m.tipo === 'recuo') mc.recuoTick = tick;
+      if (m.tipo === 'avanco') mc.avancoAteTick = Math.max(tick, e.deslize?.ateTick ?? tick);
       if (m.tipo === 'recuo' && p.armadilha > 0) armadilhaDoRecuo(estado, ctx, e, { x, y }, pontaDaAfinidade(ctx, e, tick), saida);
       return;
     }
     case 'ancora': {
       // D-168: a 1ª ativação finca o totem (o ponto de volta); a 2ª, perto dele, volta para lá, deixando um rastro da ponta
       // do Mago (à vista de todos até o marco do eco; depois, só dele e dos aliados) e, no marco, o eco de isca.
-      const mc = (e.movimentoClasse ??= { ativo: m.id, cargas: {} });
-      const ancora = mc.ancora && mc.ancora.ateTick > tick ? mc.ancora : undefined;
       if (!ancora) {
+        const c = fincarEmVoo && alvo ? alvo : e;
+        if (fincarEmVoo) {
+          if (Math.hypot(e.px - c.x, e.py - c.y) > alcance + 0.5) { recusar('ancora_longe'); return; }
+          if (!terrenoParaDeslocamento(estado, ctx, e, c.x, c.y) || !cabeAli(ctx, c.x, c.y)) { recusar('bloqueado'); return; }
+        }
         if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
-        mc.ancora = { x: e.x, y: e.y, ateTick: tick + ticksDe(p.duracaoMs), raio: alcance };
+        mc.ancora = { x: c.x, y: c.y, ateTick: tick + ticksDe(p.duracaoMs), raio: alcance };
         saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio' });
         return;
       }
@@ -434,7 +442,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       }
       if (!centro) { recusar('bloqueado'); return; }
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
-      (e.movimentoClasse ??= { ativo: m.id, cargas: {} }).circulo = { x: centro.x, y: centro.y, raio: p.raio, pct: p.velocidadePct, desdeTick: tick, ateTick: tick + ticksDe(p.duracaoMs), ...(ponta && { ponta }) };
+      mc.circulo = { x: centro.x, y: centro.y, raio: p.raio, pct: p.velocidadePct, desdeTick: tick, ateTick: tick + ticksDe(p.duracaoMs), ...(ponta && { ponta }) };
       saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio', ...(ponta && { ponta }) });
       return;
     }

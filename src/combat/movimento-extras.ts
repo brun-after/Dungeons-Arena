@@ -19,6 +19,7 @@ import { podeAjudar, podeFerir } from '../modos/relacao';
 import { PONTAS_ELEMENTAIS, vinculoDe, type PontaElemental } from '../progression/vinculo';
 import { passavel } from '../world/fase';
 import { corpoCabe } from '../world/corpo';
+import { segmentoCruza } from './circulos/tipos';
 import { aplicarEfeito } from './efeitos';
 import { causarDano } from './efeitos-fluxo';
 import { runaPadrao } from './encaixe-runa';
@@ -140,6 +141,43 @@ export function armadilhaDoRecuo(estado: EstadoJogo, ctx: ContextoSimulacao, don
   saida.push({ t: 'armadilhaArmada', tick: estado.tick, donoId: dono.id, armadilhaId: id, x: c.x, y: c.y });
 }
 
+function circuloFormado(e: Entidade, ctx: ContextoSimulacao, tick: number) {
+  const c = e.movimentoClasse?.circulo;
+  return c && tick < c.ateTick && tick - c.desdeTick >= ticksDe(ctx.balance.movimentoClasse.acelerar.formarMs) ? c : undefined;
+}
+
+/** Testa a decolagem ou o trecho voado, inclusive entre dois pulsos do Acelerar. */
+export function estenderVoo(e: Entidade, ctx: ContextoSimulacao, tick: number, x = e.px, y = e.py): void {
+  const voo = e.movimentoClasse?.modo;
+  if (voo?.tipo !== 'voo' || voo.vooEstendido || voo.ateTick === undefined || voo.ateTick <= tick) return;
+  const c = circuloFormado(e, ctx, tick);
+  if (!c || !segmentoCruza(c, { x, y }, { x: e.px, y: e.py })) return;
+  voo.ateTick += voo.ateTick - tick;
+  voo.vooEstendido = true;
+}
+
+const MEIO_OCTANTE = Math.sin(Math.PI / 8);
+
+/** Ajuda o Mago a contornar o centro no sentido escolhido, mantendo o passo e o raio da órbita. */
+export function orbitarNoCirculo(e: Entidade, ctx: ContextoSimulacao, tick: number, ux: number, uy: number, passo: number) {
+  const c = circuloFormado(e, ctx, tick);
+  if (!c) return;
+  const x = e.px - c.x, y = e.py - c.y;
+  const r = Math.hypot(x, y);
+  if (r < 0.5 || r > c.raio + 0.5 + 1e-9 || passo >= r) return;
+  // Um octante do teclado cobre ±22,5° em torno da tangente. A ajuda se desfaz até os 45°.
+  const radial = Math.abs((x * ux + y * uy) / r);
+  const ajuda = Math.min(1, (Math.SQRT1_2 - radial) / (Math.SQRT1_2 - MEIO_OCTANTE));
+  if (ajuda <= 0) return;
+  // A corda da circunferência compensa a deriva para fora que um passo só tangencial causaria.
+  const paraDentro = passo / (2 * r);
+  const lado = Math.sign(x * uy - y * ux) * Math.sqrt(1 - paraDentro ** 2);
+  const dx = (1 - ajuda) * ux + ajuda * (-y * lado - x * paraDentro) / r;
+  const dy = (1 - ajuda) * uy + ajuda * (x * lado - y * paraDentro) / r;
+  const n = Math.hypot(dx, dy);
+  return { dx: dx / n, dy: dy / n };
+}
+
 /** Os círculos do Acelerar: quem está dentro (inimigo também) corre; no marco, o elemento a cada tanto. */
 export function processarCirculos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   const b = ctx.balance.movimentoClasse.acelerar;
@@ -155,7 +193,7 @@ export function processarCirculos(estado: EstadoJogo, ctx: ContextoSimulacao, sa
       continue;
     }
     // D-170: o círculo só vale depois de formado; o buff dura um pulso (sai logo de quem sai do círculo).
-    if (tick - c.desdeTick < ticksDe(b.formarMs)) continue;
+    if (!circuloFormado(dono, ctx, tick)) continue;
     for (const o of estado.entidades) {
       if (!vivo(o) || Math.hypot(o.px - c.x, o.py - c.y) > c.raio + 0.5) continue;
       if (pulso) aplicarEfeito(estado, ctx, o, construirEfeito('acelerado', { pct: c.pct, duracaoMs: b.pulsoMs + 60 }), { id: dono.id, x: c.x, y: c.y }, null, saida, false);

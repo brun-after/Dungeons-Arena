@@ -27,10 +27,11 @@ export function formularioDeCriacao(slot: number, classes: Conteudo['classes'], 
   enviar.className = 'botao-menu';
   enviar.textContent = t('mundo.comecar');
   const previa = document.createElement('div');
+  previa.className = 'previa-criacao';
   const atualizarPrevia = () => { previa.replaceChildren(painelPersonagem(classe.value, undefined, { escolherSkin: true })); };
   classe.addEventListener('change', atualizarPrevia);
   atualizarPrevia();
-  form.append(previa, rotuloNome, nome, rotuloClasse, classe, enviar);
+  form.append(rotuloNome, nome, rotuloClasse, classe, previa, enviar);
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
     enviar.disabled = true;

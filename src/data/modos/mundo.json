@@ -26,7 +26,7 @@
   "spawnerDinamico": false,
   "portas": { "inimigosCruzamChance": 0 },
   "saida": "qualquer",
-  "comandosDeRede": ["mover", "irPara", "usarHabilidade", "ataqueBasico", "selecionarAlvo", "usarItem", "soltarItem", "filtroLoot", "pegarLoot", "equipar", "desequipar", "distribuirPonto", "distribuirPontos", "atualizarSistema", "escolherFormas", "escolherRuna", "tecnicaEstilo", "interagir", "abrirMenu", "fecharMochila", "comprar", "vender", "desfazerVenda", "fecharLoja", "moverItem", "dispensar", "modoInvocacao", "subirRank", "acelerarEstudo", "fundir", "prepararPocao", "criarPortais", "forjar", "forjarMolde", "engastar", "extrair", "equiparHabilidade", "autoAtaque", "seguirAlvo", "skin", "usarUltimate", "ativarPassiva", "desativarPassiva", "movimentoClasse", "controlarCorda", "trocarMovimento"],
+  "comandosDeRede": ["mover", "irPara", "usarHabilidade", "ataqueBasico", "selecionarAlvo", "usarItem", "soltarItem", "filtroLoot", "pegarLoot", "equipar", "desequipar", "distribuirPonto", "distribuirPontos", "atualizarSistema", "escolherFormas", "escolherRuna", "tecnicaEstilo", "interagir", "abrirMenu", "fecharMochila", "comprar", "vender", "desfazerVenda", "fecharLoja", "moverItem", "dispensar", "modoInvocacao", "subirRank", "acelerarEstudo", "fundir", "prepararPocao", "criarPortais", "forjar", "forjarMolde", "engastar", "extrair", "equiparHabilidade", "autoAtaque", "seguirAlvo", "skin", "usarUltimate", "ativarPassiva", "desativarPassiva", "movimentoClasse", "controlarCorda", "guiarDeslize", "trocarMovimento"],
   "faixas": [],
   "recompensaJogador": null,
   "partilhaXp": { "aliadoPct": 75, "raio": 12, "exigeGrupo": true },

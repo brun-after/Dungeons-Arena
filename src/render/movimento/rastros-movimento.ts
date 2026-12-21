@@ -24,7 +24,7 @@ import type { PontaElemental } from '../../progression/vinculo';
 import { centroDaCelula, centroNoChao, type Projecao } from '../projecao';
 import { anelDePoeira, baseDoTotem, circuloAcelerar, COR_ARCANA, linhaDeAlcance, marcaDoPosto, rachaduras, sigilo } from './chao-movimento';
 import { NuvemDaNevoa, type NuvemNoQuadro } from './nuvem-nevoa';
-import { TrilhasDeslize } from './trilhas-deslize';
+import { TrilhasDeslize, VERDE_DESLIZE, reflexoDeslize } from './trilhas-deslize';
 import { ARCO_DO_BALANCO, balancoDaCorda, MAOS_PX, naNevoa, pendulo, PIVO_PX, type CorpoEmMovimento } from './corpo-movimento';
 
 type Efemero =
@@ -160,7 +160,7 @@ export class RastrosDeMovimento {
       linhaDeAlcance(this.chao, p, this.o.limitePosto, true);
     } else if (classe === 'alquimista') {
       this.ondula(this.chao, p, 0.5);
-      this.rioDePrata(this.chao, p, { x: 10, y: 8 }, false, 1, 300);
+      this.rioDePrata(this.chao, [p, { x: 10, y: 8 }], false, 1, 300);
     } else if (classe === 'arqueiro') {
       this.cordaDoBalanco(this.ar, 'amostra', p, { restante: 0.5, rumoX: 1 });
     }
@@ -173,8 +173,8 @@ export class RastrosDeMovimento {
     if (ar.context.instructions.length) ar.clear();
     const reduzido = this.o.reduzido();
     const giro = reduzido ? 0 : agoraMs;
-    if (!this.o.retorta3d?.()) this.deslizes.quadro(estado, ({ de, ate, resina }, f) => {
-      this.rioDePrata(chao, this.noChao(de.x, de.y), this.noChao(ate.x, ate.y), resina, f, giro);
+    if (!this.o.retorta3d?.()) this.deslizes.quadro(estado, ({ pontos, resina }, f) => {
+      this.rioDePrata(chao, pontos.map(c => this.noChao(c.x, c.y)), resina, f, giro);
     }, this.o.posicao);
     const nuvens: NuvemNoQuadro[] = [];
     for (const e of estado.entidades) {
@@ -327,17 +327,23 @@ export class RastrosDeMovimento {
     g.circle(p.x + dx * 28 * u, p.y - 3 - 8 * u, 3 + 7 * u).fill({ color: POEIRA, alpha: 0.32 * f });
   }
 
-  /** Na vista 2D, uma faixa contínua com margem escura e reflexo móvel. */
-  private rioDePrata(g: Graphics, a: Ponto, b: Ponto, resina: boolean, f: number, ms: number): void {
-    const cor = resina ? 0xc1711d : 0x8baac4, luz = resina ? 0xffda86 : 0xe9fdff;
-    const dx = b.x - a.x, dy = b.y - a.y, comprimento = Math.hypot(dx, dy) || 1;
-    g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: resina ? 0x61330d : 0x264259, width: 25*f, alpha: .8*f, cap: 'round' });
-    g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: cor, width: 21*f, alpha: .87*f, cap: 'round' });
-    for (let i = 0; i < comprimento; i += 34) {
-      const t = i / comprimento, k = Math.min(1, (i + 9 + 6 * Math.sin(ms/170 - i*.06)) / comprimento);
-      const d = f * (5 + 2 * Math.sin(i));
-      const x = a.x - dy * d / comprimento, y = a.y + dx * d / comprimento;
-      g.moveTo(x + dx*t, y + dy*t).lineTo(x + dx*k, y + dy*k).stroke({ color: luz, width: 2*f, alpha: .8*f, cap: 'round' });
+  /** Um único traço para o líquido, sem acumular opacidade nas emendas. */
+  private rioDePrata(g: Graphics, pontos: Ponto[], resina: boolean, f: number, ms: number): void {
+    const largura = (resina ? 28 : 24)*f;
+    for (const lado of [0, -1, 1]) {
+      let distancia = 0;
+      for (let i = 0; i < pontos.length; i++) {
+        const p = pontos[i];
+        if (!p) continue;
+        const a = pontos[i-1] ?? p, b = pontos[i+1] ?? p;
+        distancia += Math.hypot(p.x-a.x, p.y-a.y);
+        const dx = b.x-a.x, dy = b.y-a.y;
+        const d = largura*lado*(.37 + .035*Math.sin(ms/260 - distancia*.12 + lado))/(Math.hypot(dx, dy) || 1);
+        if (i === 0) g.moveTo(p.x-dy*d, p.y+dx*d);
+        else g.lineTo(p.x-dy*d, p.y+dx*d);
+      }
+      g.stroke({ color: lado ? reflexoDeslize(resina) : VERDE_DESLIZE,
+        width: lado ? 1.5*f : largura, alpha: (lado ? .39 : .24)*f, cap: 'round', join: 'round' });
     }
   }
 

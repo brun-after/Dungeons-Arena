@@ -29,10 +29,10 @@ test('offline: depois da primeira visita, a campanha abre, anda e salva sem rede
   await page.getByRole('button', { name: 'Salvar e voltar aos slots' }).click();
   await expect(page.locator('[data-slot="1"]')).toContainText('nível 1');
 
-  // Navegação para um endereço que o cache nunca viu: cai no index.html do precache (o menu abre).
+  // Um endereço que o cache nunca viu cai na abertura. O menu também funciona sem rede.
   await page.goto('./qualquer-pagina');
-  await expect(page.locator('body')).not.toBeEmpty();
-  await expect(page.getByRole('link').first()).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('link', { name: /^Jogar$/i }).click({ timeout: 15_000 });
+  await expect(page.getByRole('link', { name: 'Campanha', exact: true })).toBeVisible();
   await context.setOffline(false);
   expect(erros).toEqual([]);
 });
