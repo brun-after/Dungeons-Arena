@@ -2,6 +2,8 @@ import type { ContextoSimulacao } from '../../core/contexto';
 import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { buscarEntidade, type EstadoJogo } from '../../core/estado';
+import { criarLegenda } from './legenda';
+import { roteiroMenu, type Pedido } from './roteiro';
 import { criarPratica, type Orientacao } from './pratica';
 import { praticaDe } from './iniciais';
 import type { Entidade } from '../../entities/entidade';
@@ -23,9 +25,13 @@ export interface PartidaGuiada {
 export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: OpcoesSala, aoFechar: () => void, partida: PartidaGuiada) {
   let ativa: Classe | undefined;
   let atual: Licao | undefined;
-  let temaAtual: Tema = 'jogo';
   let abrirDepois = false;
+  const legenda = criarLegenda();
+  let roteiro: ReturnType<typeof roteiroMenu>;
+  let pendente: Pedido | null = null;
   let marcado: HTMLElement | null = null;
+  const aviso = el('strong','guia-aviso');
+  aviso.setAttribute('role','status');
   let timer: number | undefined;
   const painel = el('aside','guia-partida');
   painel.setAttribute('aria-label','Ajuda na partida');
@@ -41,7 +47,11 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
     for (const desligar of soltar.splice(0)) desligar();
     pratica = undefined;
     delete painel.dataset.passo;
-    marcado?.classList.remove('guia-alvo');
+    roteiro?.destruir();
+    roteiro = undefined;
+    pendente = null;
+    aviso.textContent = '';
+    legenda.remover();
     marcado = null;
     window.clearInterval(timer);
     timer = undefined;
@@ -56,6 +66,7 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
     const cabeca = el('div','guia-topo');
     const recolher = botao('−', () => {
       const fechado = painel.classList.toggle('recolhido');
+      indicar();
       recolher.textContent = fechado ? 'Retomar' : '−';
       recolher.setAttribute('aria-label', fechado ? 'Retomar' : 'Recolher painel');
       recolher.setAttribute('aria-expanded', String(!fechado));
@@ -90,11 +101,10 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
 
   function iniciar(tema: Tema, id?: string) {
     limpar();
-    const aulas = licoes(ctx.conteudo,tema);
+    const aulas = licoes(ctx.conteudo,tema).filter(a => !a.somenteMundo || ctx.modo.id === 'mundo');
     const indice = id ? aulas.findIndex(a => a.id === id) : 0;
     const aula = aulas[indice];
     if (!aula) return;
-    temaAtual = tema;
     atual = aula;
     const acoes = el('div','guia-acoes');
     const anterior = aulas[indice-1];
@@ -102,9 +112,31 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
     const fim = () => { concluir(tema); limpar(); };
     if (anterior) acoes.append(botao('Voltar',() => { iniciar(tema,anterior.id); }));
     if (aula.treino) acoes.append(botao('Simular',() => { central.simular(tema,aula); }));
-    acoes.append(botao(proxima ? 'Próximo' : 'Concluir', proxima ? () => { iniciar(tema,proxima.id); } : fim,true));
+    roteiro = roteiroMenu(ctx,tema,aula,indicar);
+    if (roteiro) {
+      const clicar = (evento: MouseEvent) => {
+        if (!marcado || !pendente || !evento.composedPath().includes(marcado)) return;
+        roteiro?.ativar(pendente);
+        aviso.textContent = '';
+        // Os controles da mochila podem ser substituídos no próprio clique.
+        window.setTimeout(indicar,0);
+      };
+      document.addEventListener('click',clicar,true);
+      soltar.push(() => { document.removeEventListener('click',clicar,true); });
+    }
+    acoes.append(botao(proxima ? 'Próximo' : 'Concluir',() => {
+      indicar();
+      if (pendente) {
+        aviso.textContent = 'Clique no botão destacado “' + pendente.nome + '” para avançar.';
+        legenda.mostrar(marcado,pendente.mensagem,painel,true);
+        return;
+      }
+      if (proxima) iniciar(tema,proxima.id);
+      else fim();
+    },true));
     const texto = el('div','guia-resumo');
     texto.setAttribute('aria-live','polite');
+    if (aula.exemplo) texto.append(el('small','guia-amostra','Treino · Sem gastar ingredientes'));
     texto.append(el('h3','',aula.titulo));
     const inicial = praticaDe(aula);
     if (inicial) {
@@ -117,7 +149,10 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
       const repetir = botao('Repetir',() => { iniciar(tema,aula.id); });
       repetir.classList.add('guia-repetir');
       texto.append(repetir);
-    } else texto.append(el('p','',aula.texto));
+    } else {
+      instrucao.textContent = aula.texto;
+      texto.append(instrucao);
+    }
     if (tema !== 'jogo' && indice >= cursos[tema].mecanicas.length) {
       const plano = indice - cursos[tema].mecanicas.length;
       texto.append(el('small','guia-convite', (plano >= 0 && plano < 3 ? 'Estilo ' + String(plano+1) + ' de 3 · ' : '') + convite));
@@ -125,7 +160,7 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
     texto.append(dica);
     const nunca = botao('Não exibir mais tutoriais',dispensar);
     nunca.classList.add('guia-ocultar');
-    painel.replaceChildren(topo(nome(tema) + ' · ' + String(indice+1) + '/' + String(aulas.length)),texto,acoes,nunca);
+    painel.replaceChildren(topo(nome(tema) + ' · ' + String(indice+1) + '/' + String(aulas.length)),texto,aviso,acoes,nunca);
     ui.append(painel);
     indicar();
     // A mochila redesenha os botões e pode abrir pelo teclado. Só observar durante a aula.
@@ -145,12 +180,14 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
 
   function indicar() {
     if (!atual) return;
-    const mochila = document.querySelector<HTMLDialogElement>('dialog.mochila[open]');
+    const mochila = document.querySelector<HTMLDialogElement>('dialog.mochila[data-pagina][open]');
     const pai = mochila ?? ui;
     if (painel.parentElement !== pai) pai.append(painel);
     const alvo = atual.alvo;
     const habilidade = atual.treino?.[0];
-    const aba = ['ficha','itens','alquimia','habilidades'].includes(alvo);
+    const anterior = pendente;
+    pendente = roteiro?.pedido(mochila) ?? null;
+    if (pendente?.seletor !== anterior?.seletor) aviso.textContent = '';
     let guia: Orientacao | undefined;
     if (pratica) {
       const estado = partida.estado();
@@ -161,30 +198,22 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
       }
     }
     let seletor: string;
-    let pista = 'Use o botão destacado ou avance para continuar.';
-    if (mochila) {
-      if (!aba) {
-        seletor = '.modal-fechar';
-        pista = 'Feche a mochila para voltar aos controles.';
-      } else if (mochila.dataset.pagina !== alvo) {
-        seletor = '[data-chave="aba-' + alvo + '"]';
-        pista = 'Abra a seção destacada.';
-      } else if (alvo === 'habilidades') {
-        seletor = mochila.querySelector('.ver-golpe') ? '.ver-golpe' : '.abrir-carta';
-        pista = 'Abra uma carta e selecione Ver em ação.';
-      } else if (alvo === 'ficha') {
-        const estilo = ctx.conteudo.estilos.get(temaAtual)?.find(e => e.id === atual?.id);
-        const atributo = estilo && Object.keys(estilo.pesos)[0];
-        seletor = atributo ? '[data-chave="dica-' + atributo + '"]' : '.botao-dica';
-        pista = 'Consulte o atributo sem gastar pontos.';
-      } else if (alvo === 'alquimia') {
-        const naBancada = mochila.querySelector('[data-chave="criar-Magias"][aria-pressed]');
-        seletor = naBancada ? '[data-chave="criar-Magias"]' : '[data-chave="criar-Magias"], [data-chave="trocar-objetivo"]';
-        pista = naBancada ? 'Confira as habilidades disponíveis antes de escolher.' : 'Escolha Habilidade para ver a bancada.';
-      } else {
-        seletor = '[data-chave="secao-equipamentos"]';
-        pista = 'Veja também o que está equipado.';
+    let pista = '';
+    let perto = '';
+    if (roteiro) {
+      seletor = pendente?.seletor ?? '';
+      perto = pendente?.mensagem ?? '';
+      if (!pendente) {
+        if (atual.resultado) {
+          if (instrucao.textContent !== atual.resultado) {
+            instrucao.textContent = atual.resultado;
+            if (instrucao.parentElement) instrucao.parentElement.scrollTop = 0;
+          }
+        } else pista = atual.exemplo ? 'Confira a prévia ou use Simular.' : 'Etapa concluída.';
       }
+    } else if (mochila) {
+      seletor = '.modal-fechar';
+      perto = 'Feche para voltar à partida';
     } else if (guia) {
       const controle = guia.controle;
       pista = guia.aviso ?? '';
@@ -192,11 +221,7 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
         : controle === 'detonar' ? '[data-retorta="Detonar"],[data-retorta="Implodir"]'
         : controle === 'cancelar' ? '[data-retorta="Cancelar"]'
         : controle ? '[data-testid="habilidade-' + controle + '"]' : '';
-    } else if (aba) {
-      seletor = '.botao-mochila';
-      pista = 'Abra a mochila pelo botão destacado.';
-    } else if (alvo === 'pausa') seletor = '.botao-pausa';
-    else if (alvo === 'movimento' || alvo === 'arpéu') seletor = '[data-testid="movimento-classe-' + (alvo === 'arpéu' ? '1' : '0') + '"]';
+    } else if (alvo === 'movimento' || alvo === 'arpéu') seletor = '[data-testid="movimento-classe-' + (alvo === 'arpéu' ? '1' : '0') + '"]';
     else if (alvo === 'beber' && ui.querySelector('[data-retorta="Beber"]')) seletor = '[data-retorta="Beber"]';
     else {
       const passos = atual.treino;
@@ -217,20 +242,23 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
       seletor = id ? '[data-testid="habilidade-' + id + '"]' : '.botao-habilidade:not(.vazio)';
     }
     let botaoAlvo = seletor ? pai.querySelector<HTMLElement>(seletor) : null;
-    if (seletor && !mochila && !botaoAlvo && habilidade && !aba) {
+    if (seletor && !mochila && !botaoAlvo && habilidade && !roteiro) {
       botaoAlvo = ui.querySelector('.botao-mochila');
       pista = 'Fora da barra? Veja Habilidades na mochila ou use Simular.';
     }
     if (seletor && (!botaoAlvo || !botaoAlvo.getClientRects().length)) {
       botaoAlvo = null;
-      pista = 'Este controle está indisponível agora. Você pode avançar.';
+      pista = pendente ? 'Volte ao menu indicado ou use Pular para sair.' : 'Este controle está indisponível agora. Você pode avançar.';
+    }
+    if (botaoAlvo && !perto) {
+      const nomeControle = botaoAlvo.getAttribute('aria-label') ?? botaoAlvo.title;
+      perto = pista && !guia ? pista : nomeControle.split(' (')[0] ?? '';
+      if (perto === pista) pista = '';
     }
     if (dica.textContent !== pista) dica.textContent = pista;
-    if (marcado === botaoAlvo) return;
-    marcado?.classList.remove('guia-alvo');
     marcado = botaoAlvo;
-    marcado?.classList.add('guia-alvo');
-    if (mochila) marcado?.scrollIntoView({ block:'nearest', inline:'nearest' });
+    const oculto = document.querySelector('dialog[open]:not(.mochila[data-pagina])') || getComputedStyle(painel).visibility === 'hidden';
+    legenda.mostrar(oculto ? null : marcado,perto,painel);
   }
 
   return {

@@ -3,31 +3,31 @@ dialog.modal.central-guias {
   height:min(740px,calc(100dvh - 24px - var(--seguro-topo) - var(--seguro-base)));
 }
 dialog.central-guias .modal-corpo { overflow:hidden; gap:10px; flex:1 }
-.guia-lista,.guia-resumo { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-color:#aa8157 #211914; touch-action:pan-y }
+.guia-lista,.guia-resumo { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-color:#608179 var(--papel); touch-action:pan-y }
 .guia-lista { padding:3px; display:flex; flex-direction:column; gap:10px }
 .guia-lista > * { flex:none }
-.guia-item { background:#1a1412b8; border:1px solid #73543c; padding:14px; border-radius:7px }
-.guia-item.em-foco { border-color:#f2c373; box-shadow:inset 4px 0 #f2c373 }
-.guia-lista h3,.guia-partida h3 { font:700 1.13em/1.25 var(--fonte-titulo); color:#ffe2a7; margin:3px 0 }
-.guia-item p,.guia-resumo p { margin:5px 0 9px; line-height:1.45; color:#fff3df }
-.guia-item small,.guia-convite { color:#eac38d; font-weight:600; margin:2px; display:block }
+.guia-item { background:var(--painel); border:1px solid var(--borda-menu); padding:14px; border-radius:7px }
+.guia-item.em-foco { border-color:var(--menta); box-shadow:inset 4px 0 var(--menta) }
+.guia-lista h3,.guia-partida h3 { font:700 1.13em/1.25 Georgia,serif; color:#f6f1e5; margin:3px 0 }
+.guia-item p,.guia-resumo p { margin:5px 0 9px; line-height:1.45; color:#d4e4e0 }
+.guia-item small,.guia-convite { color:var(--ouro-claro); font-weight:600; margin:2px; display:block }
 .guia-opcoes,.guia-acoes,.guia-topo { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
 .guia-opcoes,.guia-topo { justify-content:space-between }
 .guia-opcoes label { font-size:.9rem; cursor:pointer }
-.guia-opcoes input { accent-color:#ffca74; vertical-align:middle; width:18px; height:18px }
+.guia-opcoes input { accent-color:var(--menta); vertical-align:middle; width:18px; height:18px }
 :is(.central-guias,.guia-partida) .guia-acao {
-  color:#ffe5b7; background:#422b1d; border:1px solid #97704b; border-radius:6px; cursor:pointer;
+  color:#f0f5ec; background:#223238; border:1px solid var(--borda-menu); border-radius:6px; cursor:pointer;
   min-height:39px; padding:6px 11px; font:600 14px/1.25 system-ui,sans-serif; margin:0; width:auto;
 }
 .central-guias nav .guia-acao { flex:1 }
-:is(.central-guias,.guia-partida) .guia-acao:is(:hover,:focus-visible) { border-color:#ffd58c; background:#634326 }
+:is(.central-guias,.guia-partida) .guia-acao:is(:hover,:focus-visible) { border-color:var(--menta); background:#26443f }
 :is(.central-guias,.guia-partida) .guia-acao:is(.primaria,[aria-pressed=true]) {
-  background:#ffce85; border-color:#ffe2ae; color:#301e11
+  background:var(--menta); border-color:#ffe2ae; color:#102b26
 }
 .guia-partida {
   pointer-events:auto; display:flex; flex-direction:column; gap:6px; padding:10px;
-  font:14px/1.34 system-ui,sans-serif; color:#ffe4b5; border:1px solid #bb8c56; border-radius:9px;
-  background:linear-gradient(145deg,#322319fa,#171213fa); box-shadow:0 6px 24px #08050575; box-sizing:border-box;
+  font:14px/1.34 system-ui,sans-serif; color:#f6f1e5; border:1px solid var(--borda-menu); border-radius:9px;
+  background:var(--papel); box-shadow:0 6px 24px #0008; box-sizing:border-box;
 }
 .camada-ui > .guia-partida {
   /* Deixe o centro livre para selecionar inimigos e arrastar a câmera. */
@@ -39,7 +39,7 @@ dialog.central-guias .modal-corpo { overflow:hidden; gap:10px; flex:1 }
 body:not(.toque) .camada-ui:has(.barra-consumiveis > :nth-child(3)) > .guia-partida {
   right:calc(172px + var(--seguro-dir));
 }
-.guia-topo strong { font:700 1.1em var(--fonte-titulo) }
+.guia-topo strong { font:700 1.1em Georgia,serif }
 .guia-topo strong { margin-right:auto }
 .guia-topo .guia-acao { min-width:34px }
 .guia-partida.recolhido > :not(.guia-topo),.guia-partida.recolhido .guia-topo strong { display:none }
@@ -54,27 +54,29 @@ body.toque .camada-ui:has(.painel-social[data-fechado="0"], .convite-hud, .party
 .guia-partida .guia-acao { min-height:34px; padding:5px 8px; font-size:13px }
 .guia-partida .guia-acoes .guia-acao { flex:auto }
 .guia-partida .guia-nota {
-  display:block; width:100%; background:transparent; border:0; border-top:1px solid #70523d; border-radius:0;
-  text-align:left; font-weight:400; color:#fff4e4; padding:8px 4px; line-height:1.4;
+  display:block; width:100%; background:transparent; border:0; border-top:1px solid var(--borda-menu); border-radius:0;
+  text-align:left; font-weight:400; color:#f6f1e5; padding:8px 4px; line-height:1.4;
 }
-.guia-nota strong { color:#ffd697 }
-.guia-nota span,.guia-pista { color:#9ae5d5; font-weight:600 }
+.guia-nota strong { color:var(--ouro-claro) }
+.guia-nota span,.guia-pista { color:var(--menta); font-weight:600 }
 .guia-pista { display:block; margin:5px 0 }
 .guia-pista:empty,.guia-partida:not([data-passo="fim"]) .guia-repetir { display:none }
-.guia-progresso,.guia-passos li::marker { color:#9ae5d5; font-weight:700 }
+.guia-progresso,.guia-passos li::marker { color:var(--menta); font-weight:700 }
 .guia-progresso { display:block; font-size:.9em; margin:6px 0 2px }
 .guia-partida[data-passo] .guia-resumo p { margin:3px 0 5px; line-height:1.35 }
-.guia-passos { padding-left:1.4rem; margin:8px 0 12px; color:#f3e3cf; line-height:1.4 }
+.guia-passos { padding-left:1.4rem; margin:8px 0 12px; color:#d4e4e0; line-height:1.4 }
 .guia-passos li+li { margin-top:6px }
 .guia-partida .guia-ocultar { background:none; border:none; min-height:29px; text-decoration:underline }
-.mochila > .guia-partida { max-height:31%; border-radius:0; flex-shrink:0; display:grid; grid-template-columns:1fr auto; grid-template-rows:auto auto; padding:6px 12px }
-.mochila .guia-resumo { grid-area:1/1/3/2; max-height:20vh }
+.mochila > .guia-partida { max-height:31%; border-radius:0; flex-shrink:0; display:grid; grid-template-columns:1fr auto; grid-template-rows:auto auto auto; padding:6px 12px }
+.mochila .guia-resumo { grid-area:1/1/4/2; max-height:20vh }
 .mochila .guia-topo { grid-area:1/2 }
 .mochila .guia-acoes { grid-area:2/2 }
 .mochila .guia-ocultar { display:none }
+.mochila .guia-aviso { grid-area:3/2; max-width:275px }
+.mochila .guia-acoes { grid-area:2/2 }
 body .guia-alvo {
-  outline:3px solid #ffda76 !important; outline-offset:2px;
-  box-shadow:0 0 0 5px #231509,0 0 16px 7px #ffc05a99 !important;
+  outline:3px solid #f0c68a !important; outline-offset:2px;
+  box-shadow:0 0 0 5px #151e22,0 0 16px 7px #9bdec680 !important;
   scroll-margin:10px;
 }
 @media (max-width:620px), (max-height:540px) {
@@ -88,6 +90,7 @@ body .guia-alvo {
   .mochila .guia-topo { position:absolute; right:6px }
   .mochila .guia-topo strong { display:none }
   .mochila .guia-resumo { padding-right:100px }
+  .mochila .guia-aviso { max-width:none }
 }
 @media (max-width:720px) and (min-height:541px) {
   .camada-ui > .guia-partida:not(.recolhido) {
@@ -101,3 +104,33 @@ body .guia-alvo {
   .guia-partida .guia-ocultar { min-height:23px; padding:2px }
   .mochila .guia-resumo { max-height:13vh }
 }
+
+
+.guia-aviso { color:var(--ouro-claro); font-weight:600; font-size:.95em }
+.guia-aviso:empty { display:none }
+.guia-legenda {
+  position:fixed; z-index:60; pointer-events:none; width:max-content; max-width:min(235px,76vw);
+  padding:6px 10px; border-radius:7px; box-shadow:0 3px 14px #0008;
+  font:700 13px/1.3 'Segoe UI',sans-serif; color:#102b26; background:var(--menta);
+  text-align:center; box-sizing:border-box; overflow-wrap:anywhere;
+}
+.guia-legenda::after {
+  content:''; position:absolute; width:10px; height:10px; background:inherit; transform:rotate(45deg);
+}
+.guia-legenda[data-lado="acima"]::after { bottom:-5px; left:calc(var(--seta) - 5px) }
+.guia-legenda[data-lado="abaixo"]::after { top:-5px; left:calc(var(--seta) - 5px) }
+.guia-legenda[data-lado="direita"]::after { left:-5px; top:calc(50% - 5px) }
+.guia-legenda[data-lado="esquerda"]::after { right:-5px; top:calc(50% - 5px) }
+.conteudo-alquimia:has(> .guia-bancada) > :not(.escolha-alquimia,.guia-bancada) { display:none }
+.guia-bancada { flex:none; min-width:0 }
+.guia-amostra { display:block; color:var(--menta); font-weight:600 }
+.guia-bancada :is(.previa-alquimia,.grimorio-alquimia,.bandeja-alquimia,.guia-comparar) {
+  background:var(--painel); border:1px solid var(--borda-menu); padding:10px; border-radius:10px;
+}
+.guia-bancada .previa-alquimia { scroll-margin-top:72px }
+.guia-bancada .guia-comparar { max-width:300px; color:#f6f1e5; text-align:left; font-size:14px }
+.guia-comparar strong { color:var(--menta) }
+.guia-comparar strong:last-of-type { color:var(--ouro-claro) }
+.guia-comparar p { margin:3px 0 9px }
+.guia-bancada .linha-bandeja:not(:has(.peca-alquimia)) { display:none }
+.guia-bancada button:disabled { pointer-events:none }

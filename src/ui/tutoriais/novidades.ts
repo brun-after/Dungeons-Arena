@@ -19,7 +19,7 @@ export const notas: readonly Nota[] = [
     texto:'Depois de beber Resina, o Deslizamento deixa uma trilha de resina no lugar do mercúrio.' },
   { id:'mana-variedade', data:'20/12/2026', tema:'jogo', destaque:true, licao:'mana',
     texto:'Alternar habilidades pode reduzir o custo de mana. A barra já mostra o desconto.' },
-  { id:'feridas-ciclos', data:'20/12/2026', tema:'jogo', destaque:true, licao:'criar',
+  { id:'feridas-ciclos', data:'20/12/2026', tema:'jogo', destaque:true, licao:'feridas',
     texto:'Habilidades feridas na transmutação se recuperam após dois ciclos de jogo online.' },
   { id:'mago-terrenos', data:'20/12/2026', tema:'mago', licao:'forja',
     texto:'Agora você pode ativar a Forja lançando uma magia de outro elemento de dentro do círculo.' },

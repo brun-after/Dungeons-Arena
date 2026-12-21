@@ -1,5 +1,75 @@
 import { expect, test } from '@playwright/test';
 
+test('Próximo exige cada ação do menu e a bancada ensina as fusões sem gastar itens', async ({ page, isMobile }) => {
+  test.setTimeout(180000);
+  await page.goto('/?jogo=campanha&slot=0&classe=mago');
+  const guia = page.locator('.guia-partida');
+  const proximo = guia.getByText('Próximo',{ exact:true });
+  const alerta = guia.locator('.guia-aviso');
+  const legenda = page.locator('.guia-legenda');
+  const mochila = page.locator('dialog.mochila[open]');
+  const alvo = async (seletor: string) => {
+    const b = page.locator(seletor + '.guia-alvo');
+    await expect(b).toBeVisible();
+    await expect(legenda).toBeVisible();
+    if (isMobile) await b.tap();
+    else await b.click();
+  };
+  const chave = (id: string) => alvo('[data-chave="' + id + '"]');
+  const bloqueado = async (nome: string) => {
+    await proximo.click();
+    await expect(alerta).toContainText(nome);
+    await expect(legenda).toBeVisible();
+  };
+  await guia.getByText('Tutorial do jogo',{ exact:true }).click({ timeout:45000 });
+  await proximo.click();
+  await proximo.click();
+  await bloqueado('Menu');
+  await alvo('.botao-mochila');
+  await bloqueado('Habilidades');
+  await chave('aba-habilidades');
+  await bloqueado('Abrir carta');
+  await alvo('.abrir-carta');
+  await bloqueado('Ver em ação');
+  await alvo('.ver-golpe');
+  await page.locator('dialog.previa-golpe[open] .modal-fechar').click();
+  await proximo.click();
+  await chave('aba-ficha');
+  await bloqueado('?');
+  await alvo('.botao-dica');
+  await proximo.click();
+  await chave('aba-itens');
+  await bloqueado('Equipamentos');
+  await chave('secao-equipamentos');
+  await proximo.click();
+  await chave('aba-alquimia');
+  await bloqueado('Habilidade');
+  await chave('criar-Magias');
+  await proximo.click();
+  const mesa = mochila.locator('.guia-bancada');
+  await expect(mesa).toBeVisible();
+  await expect(mochila.locator('[data-chave="transmutar"]:visible')).toHaveCount(0);
+  await chave('orbe-projetil_fogo');
+  await bloqueado('Filactério');
+  await chave('peca-filacterio_rachado');
+  await expect(mesa.locator('.nome-fusao')).toBeVisible();
+  for (const id of ['orbe-explosao_raio','orbe-feixe_gelo','peca-runa_fogo','conferir-risco']) {
+    await proximo.click();
+    await chave(id);
+  }
+  await expect(guia).toContainText('dois ciclos');
+  await proximo.click();
+  await chave('trocar-objetivo');
+  await chave('criar-Poções');
+  await chave('filtro-preparo');
+  await proximo.click();
+  await expect(guia).toContainText('Volte quando quiser');
+  await alvo('.modal-fechar');
+  await guia.getByText('Pular').click();
+  await expect(legenda).toHaveCount(0);
+  await expect(page.locator('.guia-alvo')).toHaveCount(0);
+});
+
 test('Necromante começa com Seta e Colheita, com alvos e simulador próprios', async ({ page, isMobile }) => {
   await page.goto('/?jogo=campanha&slot=0&classe=necromante');
   const guia = page.locator('.guia-partida');

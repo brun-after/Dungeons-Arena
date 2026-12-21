@@ -20,8 +20,10 @@ const alvoEm = (x: number, y: number, tipo: string): HTMLElement | null => {
 /** Liga o arrastar num elemento (só o botão principal ou o dedo). */
 export function tornarArrastavel(el: HTMLElement, a: Arrastavel): void {
   el.style.touchAction = 'none';
+  // A ativação por teclado ou leitor de tela não passa pelo pointerup.
+  el.addEventListener('click', e => { if (e.detail === 0 && !el.matches(':disabled')) a.aoTocar(); });
   el.addEventListener('pointerdown', (ev) => {
-    if (ev.button !== 0) return;
+    if (ev.button !== 0 || el.matches(':disabled')) return;
     ev.preventDefault();
     const x0 = ev.clientX;
     const y0 = ev.clientY;

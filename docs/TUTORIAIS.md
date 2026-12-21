@@ -8,6 +8,12 @@ As duas primeiras aulas de cada classe em `src/ui/tutoriais/licoes.ts` seguem a 
 
 Ao mudar uma habilidade, confira como `src/ui/tutoriais/pratica.ts` identifica a etapa, o controle a destacar e a conclusão pelos eventos locais e pelo estado do combate. O guia observa a partida sem emitir comandos. Para ajustar o ritmo da demonstração, revise `src/ui/treino/simulacao.ts`. Os testes em `tests/unit/tutoriais.test.ts` executam cada sequência no motor e verificam se a prática chega ao último passo e à conclusão.
 
+## Menu do personagem e Criar
+
+Na partida, o roteiro em `src/ui/tutoriais/roteiro.ts` indica o controle de cada etapa do menu. Próximo pede a ação pendente e volta a mostrar o botão, inclusive depois de rolar a página. Pular continua disponível. Ao mudar um botão, confira o seletor, o nome exibido no aviso e a instrução curta ao lado do alvo. As cores são compartilhadas com a mochila em `src/ui/menu-acessivel.css`.
+
+Nas aulas de transmutação, `src/ui/tutoriais/bancada.ts` monta uma bancada de exemplo com uma ficha separada, sem enviar comandos à partida. Os exemplos em `licoes.ts` também alimentam o simulador. A aula de portais fica disponível para leitura em todos os modos e para prática apenas no Mundo. Os testes verificam se as receitas são válidas, se os passos de menu exigem interação e se a comparação de resultados funciona sem confirmar uma transmutação.
+
 ## Como publicar uma mudança
 
 1. Verifique se a mudança é pública e altera uma decisão do jogador. Não coloque segredos, notas técnicas, ajustes de desempenho ou mudanças apenas visuais no catálogo enviado ao cliente.
