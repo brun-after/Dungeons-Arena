@@ -53,7 +53,7 @@ export const cursos = {
       { id:'mistura', titulo:'Misture e lance', alvo:'barra', treino:['circulo_petrificacao','circulo_refracao','circulo_petrificacao'],
         texto:'Toque em Resina Viva e depois em Éter Abissal. Confirme com uma das duas para lançar a mistura. Durante a recarga, a primeira fórmula atrai bombas soltas e a segunda as repele.' },
       { id:'dose', titulo:'Beba a fórmula', alvo:'beber', treino:['circulo_petrificacao','beber'],
-        texto:'Prepare uma fórmula e use o segundo movimento, que vira Beber. A dose regenera vida e concede uma mutação. Até duas curas podem agir juntas. Propulsão cancela o preparo.' },
+        texto:'Prepare uma fórmula e use o segundo movimento, que vira Beber. Até duas doses podem curar juntas. Se beber Resina, use Deslizamento para deixar uma trilha adesiva. Propulsão cancela o preparo.' },
     ],
     planos: [
       { id:'recuar', titulo:'Recuar deixando armadilhas', alvo:'barra', treino:['circulo_petrificacao'], texto:'Repita a Resina Viva para lançá-la pura no caminho de quem persegue você. Espere os inimigos se encostarem para espalhar a resina.' },
@@ -71,7 +71,7 @@ export const cursos = {
     planos: [
       { id:'recuar', titulo:'Manter distância', alvo:'movimento', texto:'Use Salto para Trás quando o inimigo encostar. Evite dano para recuperar a Mira firme e atire de longe.' },
       { id:'linha', titulo:'Alinhar a fileira', alvo:'barra', treino:['flecha_perfurante'], texto:'Mude de lado até alinhar dois inimigos. Prepare o Tiro carregado contra o primeiro para arremessá-lo contra o segundo.' },
-      { id:'flanco', titulo:'Atirar em movimento', alvo:'arpéu', texto:'Use Chegada para balançar pelo flanco. Segure a direção para fazer a curva e aperte de novo para soltar a corda quando estiver dourada e recuperar Mira.' },
+      { id:'flanco', titulo:'Atirar em movimento', alvo:'arpéu', texto:'Segure Chegada para prolongar o balanço pelo flanco. Guie a curva com o direcional ou o mouse e solte quando a corda ficar dourada para recuperar Mira. Se deu só um toque, toque de novo para descer.' },
     ], estilos:['mira_firme','cacador'],
   },
   aventureiro: {

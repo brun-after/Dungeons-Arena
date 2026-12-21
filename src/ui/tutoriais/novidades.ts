@@ -13,6 +13,10 @@ export interface Nota {
 // Lista editorial pública. Cada mudança tem identidade própria, mesmo na mesma versão.
 // Não incluir segredos nem notas técnicas no cliente. Ver docs/TUTORIAIS.md.
 export const notas: readonly Nota[] = [
+  { id:'chegada-extensao', data:'21/12/2026', tema:'arqueiro', licao:'flanco',
+    texto:'Segure Chegada para estender o arpéu e percorrer até cinco vezes a distância normal.' },
+  { id:'deslize-resina', data:'21/12/2026', tema:'alquimista', licao:'dose',
+    texto:'Depois de beber Resina, o Deslizamento deixa uma trilha de resina no lugar do mercúrio.' },
   { id:'mana-variedade', data:'20/12/2026', tema:'jogo', destaque:true, licao:'mana',
     texto:'Alternar habilidades pode reduzir o custo de mana. A barra já mostra o desconto.' },
   { id:'feridas-ciclos', data:'20/12/2026', tema:'jogo', destaque:true, licao:'criar',
@@ -52,11 +56,13 @@ export const notas: readonly Nota[] = [
 const prefixo = 'dungeons-arena:tutoriais:';
 const temporario = new Map<string, boolean>();
 function ler(chave: string): boolean {
+  const local = temporario.get(chave);
+  if (local !== undefined) return local;
   try { return lerOpcao(prefixo + chave) === '1'; }
-  catch { return temporario.get(chave) ?? false; }
+  catch { return false; }
 }
 function gravar(chave: string, ativo = true) {
-  try { salvarOpcao(prefixo + chave, ativo ? '1' : '0'); }
+  try { salvarOpcao(prefixo + chave, ativo ? '1' : '0'); temporario.delete(chave); }
   catch { temporario.set(chave, ativo); }
 }
 
