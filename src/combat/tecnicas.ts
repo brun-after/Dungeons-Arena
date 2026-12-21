@@ -433,12 +433,11 @@ export function defenderTecnica(u: Uso, agressor: Entidade, dano: number, bloque
       m.forca = Math.floor(Math.min(a.hpMax / 4, (m.forca ?? 0) + n));
     }
     if (m.id !== 'guardiao') continue;
-    // A reserva de mana cresce bem menos que a vida. Converta por nível e
-    // limite o custo por golpe para sobrar mana para conjurar e evitar a morte.
+    // A cada 10 de mana, o domo absorve 1 de dano mais 1 a cada 6 níveis. Cobre só o dano absorvido.
     const taxa = 1 + Math.floor(a.nivel / 6);
-    const gasto = Math.min(Math.floor(a.mana), Math.max(4, Math.ceil(a.manaMax / 4)), Math.ceil(dano * 0.4 / taxa));
-    const n = Math.min(Math.ceil(dano * 0.4), gasto * taxa);
-    a.mana -= gasto;
+    const disponivel = Math.min(a.mana, Math.max(40, Math.ceil(a.manaMax / 4)));
+    const n = Math.min(Math.ceil(dano * 0.4), Math.floor(disponivel * taxa / 10));
+    a.mana -= Math.ceil(n * 10 / taxa);
     dano -= n;
     m.valor = Math.floor(Math.min(a.hpMax / 3, m.valor + n));
     if (a === e && dano >= e.hp && e.mana > 0 && tick >= (m.salvacao ?? 0)) {

@@ -33,7 +33,7 @@ const media = (f: string | null) => {
   return (x.min + x.max) / 2;
 };
 /** O dano (ou a cura) médio por ponto de recurso. */
-const porMana = (h: Habilidade) => ((media(h.formulaDano) * h.multDano || media(h.formulaCura) * h.multCura) / Math.max(1, h.custoRecurso)).toFixed(1);
+const porMana = (h: Habilidade) => ((media(h.formulaDano) * h.multDano || media(h.formulaCura) * h.multCura) / Math.max(1, h.custoRecurso)).toFixed(2).replace('.', ',');
 const segundos = (ms: number) => (ms / 1000).toFixed(1);
 
 /** A forma em palavras (só os eixos que fogem do padrão). */

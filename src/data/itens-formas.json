@@ -440,13 +440,13 @@
         "ultima": {
           "nome": "Revoada sem fim",
           "genero": "m",
-          "texto": "Abater dá +40% de velocidade e o crítico devolve 2 de mana.",
+          "texto": "Abater dá +40% de velocidade e o crítico devolve 20 de mana.",
           "ganchos": [
             {
               "quando": "aoMatar",
               "efeito": { "aplicar": { "tipo": "ab_recarga", "duracaoMs": 5000, "pct": 40 }, "em": "portador" }
             },
-            { "quando": "aoCritico", "efeito": { "mana": 2 } }
+            { "quando": "aoCritico", "efeito": { "mana": 20 } }
           ]
         }
       }
@@ -668,17 +668,17 @@
         "lendaria": {
           "nome": "Tratado das correntes",
           "genero": "m",
-          "texto": "O crítico devolve 2 de mana.",
+          "texto": "O crítico devolve 20 de mana.",
           "ganchos": [
-            { "quando": "aoCritico", "efeito": { "mana": 2 } }
+            { "quando": "aoCritico", "efeito": { "mana": 20 } }
           ]
         },
         "ultima": {
           "nome": "Códice da tempestade",
           "genero": "m",
-          "texto": "O crítico devolve 3 de mana e eletriza.",
+          "texto": "O crítico devolve 30 de mana e eletriza.",
           "ganchos": [
-            { "quando": "aoCritico", "efeito": { "mana": 3 } },
+            { "quando": "aoCritico", "efeito": { "mana": 30 } },
             { "quando": "aoCritico", "efeito": { "aplicar": { "tipo": "eletrizado", "duracaoMs": 3000 }, "em": "alvo" } }
           ]
         }
@@ -796,14 +796,14 @@
         "ultima": {
           "nome": "Livro do firmamento",
           "genero": "m",
-          "texto": "O orbe tem 30% de chance de cegar; abater devolve 3 de mana.",
+          "texto": "O orbe tem 30% de chance de cegar; abater devolve 30 de mana.",
           "ganchos": [
             {
               "quando": "aoAcertar",
               "se": { "habilidade": "basico_estelar", "chancePct": 30 },
               "efeito": { "aplicar": { "tipo": "cego", "duracaoMs": 2000 }, "em": "alvo" }
             },
-            { "quando": "aoMatar", "efeito": { "mana": 3 } }
+            { "quando": "aoMatar", "efeito": { "mana": 30 } }
           ]
         }
       }
@@ -904,17 +904,17 @@
         "lendaria": {
           "nome": "Roda dos astros",
           "genero": "m",
-          "texto": "O crítico devolve 2 de mana.",
+          "texto": "O crítico devolve 20 de mana.",
           "ganchos": [
-            { "quando": "aoCritico", "efeito": { "mana": 2 } }
+            { "quando": "aoCritico", "efeito": { "mana": 20 } }
           ]
         },
         "ultima": {
           "nome": "Sistema eterno",
           "genero": "m",
-          "texto": "O crítico devolve 3 de mana; abater acelera os dardos.",
+          "texto": "O crítico devolve 30 de mana; abater acelera os dardos.",
           "ganchos": [
-            { "quando": "aoCritico", "efeito": { "mana": 3 } },
+            { "quando": "aoCritico", "efeito": { "mana": 30 } },
             {
               "quando": "aoMatar",
               "efeito": { "aplicar": { "tipo": "ab_recarga", "duracaoMs": 4000, "pct": 30 }, "em": "portador" }
@@ -1262,17 +1262,17 @@
         "lendaria": {
           "nome": "Gadanha das almas",
           "genero": "m",
-          "texto": "Abater devolve 2 de mana.",
+          "texto": "Abater devolve 20 de mana.",
           "ganchos": [
-            { "quando": "aoMatar", "efeito": { "mana": 2 } }
+            { "quando": "aoMatar", "efeito": { "mana": 20 } }
           ]
         },
         "ultima": {
           "nome": "Fim de todas as safras",
           "genero": "m",
-          "texto": "Abater devolve 3 de mana e cura 6%.",
+          "texto": "Abater devolve 30 de mana e cura 6%.",
           "ganchos": [
-            { "quando": "aoMatar", "efeito": { "mana": 3 } },
+            { "quando": "aoMatar", "efeito": { "mana": 30 } },
             { "quando": "aoMatar", "efeito": { "curarPct": 6 } }
           ]
         }
@@ -1950,17 +1950,17 @@
         "lendaria": {
           "nome": "Anel do eco profundo",
           "genero": "m",
-          "texto": "O crítico devolve 3 de mana.",
+          "texto": "O crítico devolve 30 de mana.",
           "ganchos": [
-            { "quando": "aoCritico", "efeito": { "mana": 3 } }
+            { "quando": "aoCritico", "efeito": { "mana": 30 } }
           ]
         },
         "ultima": {
           "nome": "Eco do primeiro dia",
           "genero": "m",
-          "texto": "O crítico devolve 5 de mana e potencializa o próximo golpe (+20%).",
+          "texto": "O crítico devolve 50 de mana e potencializa o próximo golpe (+20%).",
           "ganchos": [
-            { "quando": "aoCritico", "efeito": { "mana": 5 } },
+            { "quando": "aoCritico", "efeito": { "mana": 50 } },
             {
               "quando": "aoCritico",
               "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 3000, "pct": 20 }, "em": "portador" }
@@ -2093,7 +2093,7 @@
         "ultima": {
           "nome": "Braço da primeira obra",
           "genero": "f",
-          "texto": "O frasco tem 40% de chance de envenenar; o crítico devolve 2 de mana.",
+          "texto": "O frasco tem 40% de chance de envenenar; o crítico devolve 20 de mana.",
           "ganchos": [
             {
               "quando": "aoAcertar",
@@ -2113,7 +2113,7 @@
             {
               "quando": "aoCritico",
               "efeito": {
-                "mana": 2
+                "mana": 20
               }
             }
           ]
@@ -2247,7 +2247,7 @@
         "ultima": {
           "nome": "Braço do alambique rubro",
           "genero": "f",
-          "texto": "Os frascos têm 35% de chance de queimar; abater devolve 3 de mana.",
+          "texto": "Os frascos têm 35% de chance de queimar; abater devolve 30 de mana.",
           "ganchos": [
             {
               "quando": "aoAcertar",
@@ -2267,7 +2267,7 @@
             {
               "quando": "aoMatar",
               "efeito": {
-                "mana": 3
+                "mana": 30
               }
             }
           ]
@@ -2394,7 +2394,7 @@
         "ultima": {
           "nome": "Mão de Hermes",
           "genero": "f",
-          "texto": "O crítico cura 5% da vida e devolve 3 de mana.",
+          "texto": "O crítico cura 5% da vida e devolve 30 de mana.",
           "ganchos": [
             {
               "quando": "aoCritico",
@@ -2405,7 +2405,7 @@
             {
               "quando": "aoCritico",
               "efeito": {
-                "mana": 3
+                "mana": 30
               }
             }
           ]
@@ -2624,7 +2624,7 @@
         "ultima": {
           "nome": "Alforje do caldo profundo",
           "genero": "m",
-          "texto": "A poça tem 40% de chance de fazer definhar; abater devolve 3 de mana.",
+          "texto": "A poça tem 40% de chance de fazer definhar; abater devolve 30 de mana.",
           "ganchos": [
             {
               "quando": "aoAcertar",
@@ -2644,7 +2644,7 @@
             {
               "quando": "aoMatar",
               "efeito": {
-                "mana": 3
+                "mana": 30
               }
             }
           ]

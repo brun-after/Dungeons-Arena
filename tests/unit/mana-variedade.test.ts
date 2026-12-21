@@ -32,6 +32,14 @@ function montar() {
 }
 
 describe('mana por compreensão e variedade', () => {
+  it('consome os pontos do crédito antigo sem transformar uma habilidade paga em gratuita', () => {
+    const { bolsa, custo, usar } = montar();
+    bolsa.creditoMana = { [alvo]: 250_000_000 };
+    expect(custo().custoMana).toBe(45);
+    usar(alvo);
+    expect(custo().custoMana).toBe(50);
+  });
+
   it('os pulsos usam a compreensão e o crédito sem dar novas escolhas', () => {
     const { j, bolsa } = montar();
     const h = obter(resolverHabilidade(ctx, 'feixe_fogo'));
@@ -47,8 +55,8 @@ describe('mana por compreensão e variedade', () => {
   it('cobra +20% até o domínio, sem sobretaxa de classe nem cobrança nas consultas', () => {
     const { j, bolsa, custo, estado } = montar();
     bolsa.compreensao = {};
-    expect(custo().custoMana).toBe(6);
-    expect(custo('flecha_perfurante').custoMana).toBe(3);
+    expect(custo().custoMana).toBe(60);
+    expect(custo('flecha_perfurante').custoMana).toBe(30);
     expect(bolsa.creditoMana).toBeUndefined();
     bolsa.compreensao[alvo] = 50;
     let pago = 0;
@@ -59,27 +67,27 @@ describe('mana por compreensão e variedade', () => {
     }
     expect(pago).toBe(33);
     bolsa.compreensao[alvo] = 100;
-    expect(custo().custoMana).toBe(5);
+    expect(custo().custoMana).toBe(50);
     expect(preverMana(j, alvo, 0, true).custoMana).toBe(0);
   });
 
   it('arredonda uma única vez, só consome no lançamento e separa as duas recargas', () => {
     const { estado, j, custo, usar, ir } = montar();
-    expect(outras.map(id => { usar(id); return custo().custoMana; })).toEqual([5, 5, 4, 4, 3]);
+    expect(outras.map(id => { usar(id); return custo().custoMana; })).toEqual([45, 41, 37, 33, 30]);
     expect(custo().maximo).toBe(true);
-    j.mana = 2;
+    j.mana = 29;
     expect(iniciarAcao(estado, ctx, j, alvo, { x: 4, y: 3 }, [])).toBe(false);
-    expect(custo().custoMana).toBe(3);
-    j.mana = 3;
+    expect(custo().custoMana).toBe(30);
+    j.mana = 30;
     expect(iniciarAcao(estado, ctx, j, alvo, { x: 4, y: 3 }, [])).toBe(true);
     expect(j.mana).toBe(0);
     ir(12_000);
     outras.forEach(usar);
-    expect(custo().custoMana).toBe(5);
+    expect(custo().custoMana).toBe(50);
     ir(30_000);
-    expect(custo().custoMana).toBe(5);
+    expect(custo().custoMana).toBe(50);
     outras.forEach(usar);
-    expect(custo().custoMana).toBe(3);
+    expect(custo().custoMana).toBe(30);
   });
 
   it('não acumula durante a recarga da magia nem por ações automáticas', () => {
@@ -88,7 +96,7 @@ describe('mana por compreensão e variedade', () => {
     outras.forEach(usar);
     ir(9000);
     for (const id of outras) registrarMana(estado, j, [custo(id)], false);
-    expect(custo().custoMana).toBe(5);
+    expect(custo().custoMana).toBe(50);
     expect(j.variedade?.[alvo]).toBeUndefined();
   });
 
@@ -98,14 +106,14 @@ describe('mana por compreensão e variedade', () => {
     ir(6000);
     usar('flecha_perfurante');
     ir(8000);
-    expect(custo().custoMana).toBe(5);
+    expect(custo().custoMana).toBe(45);
     usar('projetil_fogo');
-    expect(custo().custoMana).toBe(4);
+    expect(custo().custoMana).toBe(40);
     const copia = clonarEstado(estado);
     ir(18_000);
-    expect(custo().custoMana).toBe(4);
+    expect(custo().custoMana).toBe(40);
     ir(18_100);
-    expect(custo().custoMana).toBe(5);
+    expect(custo().custoMana).toBe(45);
     expect(copia.entidades[0]?.variedade?.[alvo]?.outras.flecha_perfurante).toBe(ticksDe(6000));
   });
 });

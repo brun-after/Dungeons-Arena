@@ -336,12 +336,12 @@
         "dano": 0.25,
         "sustain": 0.25
       },
-      "texto": "Abater devolve até 4 de mana, e você revela armadilhas com mais facilidade.",
+      "texto": "Abater devolve até 40 de mana, e você revela armadilhas com mais facilidade.",
       "ganchos": [
         {
           "quando": "aoMatar",
           "efeito": {
-            "mana": 4
+            "mana": 40
           }
         },
         {

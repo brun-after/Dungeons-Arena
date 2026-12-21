@@ -107,7 +107,7 @@ function gerar(id: string, ctx: ContextoHabilidades): DefinicaoHabilidade | null
     ...campos,
     formulaDano: `1d${faces}`,
     formulaCura: null,
-    custoRecurso: inteiro(rng, 2, 6),
+    custoRecurso: 10 * inteiro(rng, 2, 6),
     recargaMs: inteiro(rng, 8, 18) * 500,
     conjuracaoMs: inteiro(rng, 5, 9) * 100,
     politicaAlvo: 'hostil',
@@ -141,7 +141,7 @@ function gerar(id: string, ctx: ContextoHabilidades): DefinicaoHabilidade | null
   let h = comDados(quantos, faces);
   for (let tentativa = 0; tentativa < 8 && poder(h) > limite; tentativa++) {
     if (h.efeitos.length > 0) h = { ...h, efeitos: [] };
-    else if (h.custoRecurso < 8) h = { ...h, custoRecurso: h.custoRecurso + 1 };
+    else if (h.custoRecurso < 80) h = { ...h, custoRecurso: h.custoRecurso + 10 };
     else h = { ...h, formulaDano: '1d3' };
   }
   const caminhos = caminhosPossiveis(h);

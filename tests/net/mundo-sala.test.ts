@@ -232,7 +232,7 @@ describe('sala do Mundo', () => {
     const segundo = obter(movs.filter((m) => m.nivel <= e.nivel)[1], 'segundo movimento');
     e.movimentoClasse = { ativo: segundo.id, cargas: { [segundo.id]: [s.estado.tick + 300] } };
     e.hp = Math.floor(e.hpMax / 3);
-    e.mana = 7;
+    e.mana = 78;
     s.estado.recargas[`${e.id}_bola_de_fogo`] = s.estado.tick + 400;
     // Sem a proteção de quem entrou no jogo (ela também viajaria, com o tempo que falta).
     e.efeitos = e.efeitos.filter((x) => x.tipo !== 'imune_dano');
@@ -256,7 +256,7 @@ describe('sala do Mundo', () => {
     expect(j.movimentoClasse?.ativo).toBe(segundo.id);
     expect(j.movimentoClasse?.cargas[segundo.id]).toEqual([outra.estado.tick + 300 - correu]);
     expect(j.hp).toBe(Math.floor(e.hpMax / 3));
-    expect(j.mana).toBe(7);
+    expect(j.mana).toBe(78);
     expect(outra.estado.recargas[`${j.id}_bola_de_fogo`]).toBe(outra.estado.tick + 400 - correu);
     const queimando = obter(j.efeitos.find((x) => x.tipo === 'queimando'), 'queimando');
     expect(queimando.ateTick).toBe(outra.estado.tick + 200 - correu);

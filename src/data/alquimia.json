@@ -555,12 +555,12 @@
    "elemento": "psiquico",
    "dimensao": "oniria",
    "arma": {
-    "texto": "golpes devolvem 2 de mana",
+    "texto": "golpes devolvem 20 de mana",
     "ganchos": [
      {
       "quando": "aoAcertar",
       "efeito": {
-       "mana": 2
+       "mana": 20
       }
      }
     ]
@@ -838,12 +838,12 @@
    "elemento": "fisico",
    "dimensao": "ignarea",
    "arma": {
-    "texto": "abater dá 3 de mana",
+    "texto": "abater dá 30 de mana",
     "ganchos": [
      {
       "quando": "aoMatar",
       "efeito": {
-       "mana": 3
+       "mana": 30
       }
      }
     ]
@@ -1501,12 +1501,12 @@
    "custoPct": -20,
    "elemento": "fisico",
    "arma": {
-    "texto": "abater devolve 4 de mana",
+    "texto": "abater devolve 40 de mana",
     "ganchos": [
      {
       "quando": "aoMatar",
       "efeito": {
-       "mana": 4
+       "mana": 40
       }
      }
     ]

@@ -37,6 +37,18 @@ describe('ida e volta pelo editor', () => {
     expect({ ...b, id: a.id }).toEqual(a);
   });
 
+  it('converte orbes e efeitos de mana do rascunho v2 sem mudar os percentuais', () => {
+    const objetos = [
+      { tipo: 'orbe_recurso', x: 2, y: 3, valor: 4, modo: 'abs' },
+      { tipo: 'orbe_recurso', x: 3, y: 3, valor: 50, modo: 'pct' },
+      { tipo: 'orbe_efeito', x: 4, y: 3, valor: 1, modo: 'abs', efeito: { tipo: 'recuperar_recurso', valor: 2 } },
+    ];
+    const r = lerRegistroAventura({ id: 'a', nome: 'A', versao: 2, fases: [{ ...sala(), objetos }] });
+    expect(lerRegistroAventura(r)?.fases[0]?.objetos).toMatchObject([
+      { valor: 40 }, { valor: 50 }, { valor: 1, efeito: { valor: 20 } },
+    ]);
+  });
+
   it('o rascunho antigo (uma fase, orbes do 8A) vira aventura de uma fase', () => {
     const f = sala();
     const antigo = {

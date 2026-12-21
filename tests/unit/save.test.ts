@@ -48,6 +48,31 @@ function registro(slot: number, estado = estadoJogado()): RegistroProgresso {
 }
 
 describe('registro de save (puro)', () => {
+  it('converte uma vez a mana do save 34, inclusive frações, efeitos, orbes e fases visitadas', () => {
+    const r = registro(1, estadoJogado(0));
+    const j = r.estado.entidades[0];
+    if (!j?.bolsa) throw new Error('jogador');
+    j.bolsa.creditoMana = { cura: 25_000_000 };
+    const antigo = { ...j, mana: 7.5, manaMax: 12, efeitos: [{ tipo: 'recuperar_recurso', valor: 2, pct: 5 }] };
+    const fase = { ...r.estado, entidades: [antigo], objetos: [
+      { tipo: 'orbe_recurso', modo: 'abs', valor: 3 },
+      { tipo: 'orbe_recurso', modo: 'pct', valor: 50 },
+      { tipo: 'orbe_hp', modo: 'abs', valor: 3 },
+    ] };
+    const lido = lerRegistro({ ...r, versaoSchema: 34, estado: fase, fasesVisitadas: { antes: fase } });
+    if (!lido.ok) throw new Error(lido.erro);
+    const relido = lerRegistro(lido.registro);
+    if (!relido.ok) throw new Error(relido.erro);
+    for (const estado of [lido.registro.estado, relido.registro.estado, relido.registro.fasesVisitadas.antes]) {
+      expect(estado?.entidades[0]).toMatchObject({
+        hp: j.hp, mana: 75, manaMax: 120, bolsa: { creditoMana: { cura: 250_000_000 } },
+        efeitos: [{ tipo: 'recuperar_recurso', valor: 20, pct: 5 }],
+      });
+      expect(estado?.objetos.map(o => o.valor)).toEqual([30, 50, 3]);
+    }
+    expect(antigo.mana).toBe(7.5);
+  });
+
   it('exportar e importar preserva o estado exatamente (mesmo digest)', () => {
     const r = registro(1);
     const lido = importarRegistro(exportarRegistro(r), 2);

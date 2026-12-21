@@ -329,7 +329,7 @@ const DEFINICOES: Readonly<Record<TipoEfeito, Def>> = {
   bonus_dano: positivo('seta_cima', '#e74c3c', 18, ['pct'], { duracaoMs: 10_000, valor: 0, pct: 25 }, { danoCausado: 1 }),
   ab_dano: positivo('espada', '#d35400', 14, ['valor'], { duracaoMs: 15_000, valor: 3, pct: 0 }, { ataqueBasico: 'dano' }),
   ab_recarga: positivo('relogio', '#16a085', 10, ['pct'], { duracaoMs: 15_000, valor: 0, pct: 30 }, { ataqueBasico: 'recarga' }),
-  recuperar_recurso: positivo('gota', '#3498db', 8, ['valor', 'pct'], { duracaoMs: 8000, valor: 2, pct: 0 }, { periodico: 'recurso' }),
+  recuperar_recurso: positivo('gota', '#3498db', 8, ['valor', 'pct'], { duracaoMs: 8000, valor: 20, pct: 0 }, { periodico: 'recurso' }),
   ab_alcance: positivo('longo', '#2980b9', 8, ['valor'], { duracaoMs: 15_000, valor: 1, pct: 0 }, { ataqueBasico: 'alcance' }),
   ab_multi_alvo: positivo('multi', '#e67e22', 6, ['valor'], { duracaoMs: 15_000, valor: 1, pct: 0 }, { ataqueBasico: 'alvos' }),
   imune_dano: positivo('escudo', '#f1c40f', 4, [], { duracaoMs: 3000, valor: 0, pct: 0 }, { imuneDano: true }),

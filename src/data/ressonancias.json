@@ -13,7 +13,7 @@
     {"id": "eco_raio", "eixo": "eco", "elemento": "raio", "nome": "Trovão", "texto": "Depois do raio, o trovão: o alvo fica atordoado um instante.", "efeito": {"tipo": "atordoar", "duracaoMs": 600}},
     {"id": "eco_trevas", "eixo": "eco", "elemento": "trevas", "nome": "Assombração", "texto": "O eco volta como medo: o alvo foge.", "efeito": {"tipo": "aterrorizado", "duracaoMs": 1500}},
     {"id": "eco_fisico", "eixo": "eco", "elemento": "fisico", "nome": "Golpe duplo", "texto": "O golpe bate uma segunda vez.", "efeito": {"tipo": "dano_direto", "valor": 10}},
-    {"id": "eco_psiquico", "eixo": "eco", "elemento": "psiquico", "nome": "Déjà-vu", "texto": "Você já fez isso: parte do recurso volta.", "efeito": {"tipo": "recuperar_recurso", "valor": 10, "em": "conjurador"}},
+    {"id": "eco_psiquico", "eixo": "eco", "elemento": "psiquico", "nome": "Déjà-vu", "texto": "Você já fez isso: parte do recurso volta.", "efeito": {"tipo": "recuperar_recurso", "valor": 100, "em": "conjurador"}},
     {"id": "controle_gelo", "eixo": "controle", "elemento": "gelo", "nome": "Prisão de gelo", "texto": "O alvo congela no lugar.", "efeito": {"tipo": "congelado", "duracaoMs": 1000}},
     {"id": "controle_terra", "eixo": "controle", "elemento": "terra", "nome": "Raízes", "texto": "Raízes prendem o alvo e quem está colado nele.", "efeito": {"tipo": "enraizado", "duracaoMs": 1500}, "raio": 1},
     {"id": "controle_trevas", "eixo": "controle", "elemento": "trevas", "nome": "Sombras que prendem", "texto": "As sombras seguram as pernas do alvo.", "efeito": {"tipo": "sem_movimento", "duracaoMs": 1200}},

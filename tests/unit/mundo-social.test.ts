@@ -85,6 +85,15 @@ describe('missões do quadro', () => {
     expect(aceitarMissao(g, ofertas, ofertas[2] ?? '', 1, 2)).toBe('missoes_cheias');
   });
 
+  it('converte o crédito de mana da ficha v2 uma única vez', () => {
+    const antiga = { ...ficha(), versao: 2 };
+    antiga.personagem.bolsa.creditoMana = { cura: 25_000_000 };
+    const lida = obter(lerFichaDoMundo(antiga, REINO), 'lida');
+    const relida = obter(lerFichaDoMundo(lida, REINO), 'relida');
+    expect(relida.personagem.bolsa.creditoMana).toEqual({ cura: 250_000_000 });
+    expect(antiga.personagem.bolsa.creditoMana.cura).toBe(25_000_000);
+  });
+
   it('a ficha da versão 1 lê com o banco e as missões vazios', () => {
     const v1: Partial<FichaDoMundo> = { ...ficha() };
     delete v1.banco;
