@@ -8,6 +8,8 @@ export default defineConfig(({ mode }) => ({
   base: './',
   build: {
     target: 'es2023',
+    // O Playwright usa telas internas de simulação. Seu cliente fica fora do diretório publicado.
+    outDir: mode === 'e2e' ? 'dist-e2e' : 'dist',
     sourcemap: mode !== 'android',
   },
   // No app, o registro do service worker vira uma função vazia.
@@ -22,15 +24,15 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: 'Dungeons Dimensions',
         short_name: 'Dungeons',
-        description: 'RPG de ação em tempo real: campanha, arena e editor de fases.',
+        description: 'Dungeons Dimensions. Explore um mundo compartilhado ou jogue a campanha sozinho ou em grupo.',
         lang: 'pt-BR',
         start_url: './?jogar=1', // D-205: a raiz da web é a landing; o jogo instalado abre no menu
         scope: './',
         display: 'standalone',
         // Ajuste de 16/10/2026 (D-067): o jogo instalado abre deitado.
         orientation: 'landscape',
-        background_color: '#14121a',
-        theme_color: '#14121a',
+        background_color: '#151e22',
+        theme_color: '#151e22',
         icons: [
           { src: 'icones/icone-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icones/icone-512.png', sizes: '512x512', type: 'image/png' },

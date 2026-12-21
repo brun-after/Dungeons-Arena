@@ -568,19 +568,36 @@ test.describe('arena em loopback', () => {
   });
 });
 
-test.describe('menu e arena online', () => {
-  test.skip(({ isMobile }) => isMobile, 'só desktop');
+test('a landing exibe só o título e Jogar, que abre o menu com Mundo e Campanha', async ({ page, isMobile }) => {
+  await page.goto('./');
+  const titulo = page.getByRole('heading', { level: 1, name: /^Dungeons Dimensions$/i });
+  const jogar = page.getByRole('link', { name: /^Jogar$/i });
+  await expect(titulo).toBeInViewport({ ratio: 0.99 });
+  await expect(jogar).toBeInViewport({ ratio: 0.99 });
+  await expect(page.locator('#app')).toHaveText(/^\s*Dungeons\s*Dimensions\s*Jogar\s*$/i, { useInnerText: true });
+  await expect(page.locator('#app a, #app button')).toHaveCount(1);
+  if (isMobile) await jogar.tap();
+  else {
+    await page.keyboard.press('Tab');
+    await expect(jogar).toBeFocused();
+    await page.keyboard.press('Enter');
+  }
+  await expect(page).toHaveURL(/\?jogar=1$/);
+  await expect(titulo).toBeVisible();
+  const campanha = page.getByRole('link', { name: 'Campanha', exact: true });
+  const mundo = page.getByRole('link', { name: 'Mundo', exact: true });
+  await expect(mundo).toHaveAttribute('href', './?jogo=mundo');
+  await expect(campanha).toHaveAttribute('href', './?jogo=campanha');
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(2);
+  await expect(page.locator('a[href*="arena="], a[href*="?editor"]')).toHaveCount(0);
+  await campanha.click();
+  await expect(page.locator('[data-slot="1"]')).toBeVisible();
+  await page.getByRole('link', { name: 'Voltar ao menu' }).click();
+  await expect(mundo).toBeVisible();
+});
 
-  test('a landing (D-205) leva ao menu, e o menu à campanha, à arena online e ao treino', async ({ page }) => {
-    await page.goto('./');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dungeons Dimensions');
-    await page.getByRole('link', { name: 'Entrar no jogo' }).click();
-    await expect(page).toHaveURL(/\?jogar=1$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dungeons Dimensions');
-    for (const nome of ['Campanha', 'Arena online', 'Treino de arena (contra um bot)', 'Editor de fases']) {
-      await expect(page.getByRole('link', { name: nome })).toBeVisible();
-    }
-  });
+test.describe('arena online', () => {
+  test.skip(({ isMobile }) => isMobile, 'só desktop');
 
   test('dois jogadores: um cria a sala, o outro entra pelo código e os dois se veem', async ({ browser }) => {
     // Dois navegadores com WebGL por software: mais lento que os outros testes.

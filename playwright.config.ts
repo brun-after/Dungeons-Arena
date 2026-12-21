@@ -28,7 +28,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `npm run build && npm run preview -- --port ${PORTA} --strictPort`,
+      command: `npm run build -- --mode e2e && npm run preview -- --mode e2e --port ${PORTA} --strictPort`,
       url: `http://localhost:${PORTA}`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

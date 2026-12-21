@@ -9,10 +9,10 @@
   gap: clamp(22px, 6vmin, 44px);
   overflow: hidden;
   touch-action: none;
-  color: #e9c689;
+  color: var(--ouro-claro);
   background:
-    radial-gradient(ellipse 55% 70% at 50% 46%, #262131 0%, #12101c 46%, transparent 100%),
-    #06060b;
+    radial-gradient(ellipse 55% 70% at 50% 46%, #1c3439 0%, var(--papel) 46%, transparent 100%),
+    #091213;
 }
 
 .selo-entrada, .aro-entrada, .runas-entrada {
@@ -25,8 +25,8 @@
   width: var(--selo);
   height: var(--selo);
   border: 1px solid #8a6844;
-  box-shadow: 0 0 0 5px #110f18, 0 0 0 6px #715436, 0 0 55px #db913326, inset 0 0 32px #cb82271a;
-  background: radial-gradient(circle, #393043, #13101d 62%, #221b22 100%);
+  box-shadow: 0 0 0 5px #101b20, 0 0 0 6px #715436, 0 0 55px #db913326, inset 0 0 32px #cb82271a;
+  background: radial-gradient(circle, #37504d, #121b1e 62%, #1b292b 100%);
 }
 .aro-entrada, .runas-entrada {
   position: absolute;
@@ -41,7 +41,7 @@
   position: absolute;
   inset: 5%;
   border-radius: 50%;
-  background: #191522;
+  background: var(--papel);
   border: 1px solid #b88d55;
 }
 .aro-entrada::after {
@@ -57,17 +57,17 @@
   width: 5%;
   aspect-ratio: 1;
   transform: rotate(45deg);
-  border: 2px solid #251622;
+  border: 2px solid #102b26;
   outline: 1px solid #f5c784;
-  background: #ffd486;
-  box-shadow: 0 0 14px #ffb34299;
+  background: var(--menta);
+  box-shadow: 0 0 14px #9bdec699;
   z-index: 1;
 }
 .selo-entrada::before { top: -3%; }
 .selo-entrada::after { bottom: -3%; }
 .runas-entrada {
   inset: 8%;
-  background: radial-gradient(ellipse, #42354c 0%, #211c30 44%, #0f0c18 76%);
+  background: radial-gradient(ellipse, #36534e 0%, #1c3439 44%, #0c181b 76%);
   border: 1px solid #725434;
 }
 .runas-entrada .runa-classe {
@@ -95,5 +95,5 @@
 .legenda-entrada::after { transform: rotate(180deg); }
 .preparando-cena.pronta { pointer-events: none; }
 .preparando-cena.pronta .aro-entrada, .preparando-cena.sem-movimento .aro-entrada { animation: none; }
-.preparando-cena.pronta .selo-entrada { box-shadow: 0 0 0 5px #110f18, 0 0 0 6px #ffd48e, 0 0 60px #ffb9474d; }
+.preparando-cena.pronta .selo-entrada { box-shadow: 0 0 0 5px #101b20, 0 0 0 6px #ffd48e, 0 0 60px #9bdec64d; }
 @keyframes orbita-entrada { to { transform: rotate(360deg); } }

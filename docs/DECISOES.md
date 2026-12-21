@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.98 · **Data:** 15/12/2026
+**Versão:** 1.99 · **Data:** 21/12/2026
 
 > **Histórico**
+> - **1.99 (21/12/2026)** — D-230. Entrada pelo portal e retirada da Arena, do treino contra bot e do editor de fases.
 > - **1.98 (15/12/2026)** — D-215 e D-223. Balanceamento do Frasco de Essência e das formas do Druida, equipamento do simulador e volta da cobrança de todas as metas.
 > - **1.97 (14/12/2026)**: D-226, com a cena 3D, o chão dos campos táticos, o amaldiçoado e as marcas das entregas (a chuva ácida, a brasa, a geada) ficam no mundo 3D (placa no relevo com shader do elemento e o que sobe dele), não mais desenhados pelo Pixi por cima da cena; a cena 3D é a única que vale.
 > - **1.96 (14/12/2026)**: D-229, cada cidade abre os portões no seu dia (o portal leva também às fechadas, até o portão sul), a escolha de onde nascer ao entrar no jogo e o totem em páginas (a fila separada da inscrição).
@@ -6990,6 +6991,17 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-230 — Entrada pelo portal e modos disponíveis (21/12/2026)
+
+Para concentrar a entrada no Mundo e na Campanha, a tela inicial da web mostra apenas a escadaria com o portal,
+o nome do jogo e **Jogar**. O botão leva ao mesmo menu que o aplicativo instalado abre diretamente.
+Os tutoriais continuam a oferecer prática de habilidades em alvos.
+
+A pedido do responsável pelo jogo, a Arena, o treino contra bot e o editor de fases saem do cliente público.
+Isso substitui as decisões de produto da especificação original (§2.13 e §3.10) e os atalhos do D-205.
+As aventuras locais e os personagens já salvos ficam disponíveis na Campanha. O Playwright mantém as telas
+antigas no build separado de testes (`--mode e2e`, pasta `dist-e2e`) para simular a rede e montar fases de combate.
 
 ## D-229 — Cidades em dias próprios, onde nascer ao entrar e o totem em páginas (14/12/2026)
 

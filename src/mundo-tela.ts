@@ -3,7 +3,7 @@ import { msDe } from './core/tempo';
 import { aplicarCalendario } from './mundo/calendario-vilas';
 import { painelPersonagem, retratoPersonagem } from './ui/retrato-personagem';
 import { formularioDeCriacao } from './ui/mundo-criar-personagem';
-import capaSelecao from './assets/dungeons-portao.webp';
+import capaSelecao from './assets/dungeons-portal.webp';
 import { normalizarCodigo } from './input/atalhos';
 import { lerPreferencias } from './plataforma/preferencias';
 import { ConsultaParty } from './plataforma/consulta-party';

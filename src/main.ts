@@ -4,14 +4,10 @@
 //   ?jogo=campanha    slots da campanha (marco 6B); com &slot=N, joga no slot N (0 = sem salvar; com &skills=a,b, essas na barra)
 //   ?jogo=grupo&slot=N&criar=1 | &codigo=XXXXXX   campanha cooperativa (marco 15)
 //   ?jogo=mundo       o Mundo aberto (marco 29): personagens no servidor, regiões, vilas e dungeons
-//   ?arena=online     lobby e arena no servidor real (marco 5)
-//   ?arena=loopback   treino de arena com sala e bot na página (marco 4)
-//   ?editor[=id]      editor de fases (marco 6C), sob demanda
-//   ?jogo=teste&fase=id   "Testar agora" do editor
 //   ?bench=carga|padrao|trocas   benchmarks do cliente (marco 16)
 //   ?galeria=efeitos[&visao=iso]  a galeria das assinaturas de efeito (marco 26, D-124)
 //   ?pesquisa=1       teste com pessoas (marco 7A): campanha medida, questionário e envio anônimo
-// O código da arena e do SDK de rede é carregado sob demanda (§3.8, code splitting).
+// O SDK de rede é carregado sob demanda (§3.8, code splitting).
 
 import { ehDificuldade } from './modos/dificuldade';
 import { MAX_SLOTS, type RefFase } from './save/esquema';
@@ -19,6 +15,7 @@ import { faseSeguinte } from './save/fases-campanha';
 import './estilos.css';
 import { registerSW } from 'virtual:pwa-register';
 import { iniciarJogo } from './jogo';
+import { rotearTeste } from './rotas-e2e';
 import './ui/portal.css';
 import './ui/tema-mundo.css';
 import './ui/hud-toque.css';
@@ -57,38 +54,20 @@ function geradaComTema(tema: string): RefFase | undefined {
 function rotear(raiz: HTMLElement): void {
   const params = new URLSearchParams(location.search);
   if (params.get('party-observador') === '1') { void import('./ui/party-observador').then(m => { m.iniciarObservador(raiz); }); return; }
-  const arena = params.get('arena');
-  if (arena === 'loopback') {
-    void import('./arena-tela').then((m) => m.iniciarArenaLoopback(raiz));
-  } else if (arena === 'online') {
-    void import('./arena-tela').then((m) => {
-      m.iniciarArenaOnline(raiz);
-    });
-  } else if (params.get('galeria') === 'efeitos') {
+  if (import.meta.env.MODE === 'e2e' && rotearTeste(raiz, params)) return;
+  if (params.get('galeria') === 'efeitos') {
     // Marco 26 (D-124): a galeria das assinaturas de efeito (ferramenta de revisão, sob demanda).
     void import('./galeria-tela').then((m) => m.iniciarGaleria(raiz, params));
   } else if (params.has('bench')) {
     // Marco 16: benchmarks do cliente (sob demanda, fora do pacote principal).
     void import('./bench-tela').then((m) => m.iniciarBench(raiz, params));
-  } else if (params.has('editor')) {
-    const indice = Number(params.get('fase') ?? 0);
-    void import('./editor/editor').then((m) => m.iniciarEditor(raiz, params.get('editor') || null, Number.isInteger(indice) ? indice : 0));
   } else if (params.get('pesquisa') === '1') {
     void iniciarJogo(raiz, { slot: null, pesquisa: true });
-  } else if (params.get('jogo') === 'teste' && params.get('fase')) {
-    // Marco 11A: `indice` (a fase da aventura) e `seguir` (testar a aventura inteira).
-    const indice = Number(params.get('indice') ?? 0);
-    void iniciarJogo(raiz, {
-      slot: null,
-      teste: params.get('fase') ?? '',
-      testeIndice: Number.isInteger(indice) && indice >= 0 && indice < 12 ? indice : 0,
-      testeSeguir: params.get('seguir') === '1',
-    });
   } else if (params.get('jogo') === 'mundo') {
     // Marco 29 (D-128): o Mundo (o código de rede vem sob demanda).
     void import('./mundo-tela').then((m) => m.iniciarMundo(raiz));
   } else if (params.get('jogo') === 'grupo') {
-    // Marco 15: campanha cooperativa (o código de rede vem sob demanda, como o da arena).
+    // Marco 15: campanha cooperativa (o código de rede vem sob demanda).
     const slot = Number(params.get('slot'));
     const codigo = params.get('codigo');
     const dificuldade = params.get('dificuldade');
