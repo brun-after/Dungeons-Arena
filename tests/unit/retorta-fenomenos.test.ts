@@ -77,6 +77,7 @@ describe('Fenômenos da Retorta em 3D',()=>{
       expect(Object.keys(n).length).toBeGreaterThan(0);
       expect(n.nucleo??0).toBe(eter(u)?1:0);
       expect(n.plasma??0).toBe(eter(u)?1:0);
+      expect(n.caco??0).toBe(eter(u) && k===.12 ? 18 : 0);
       for(const [nome,teto] of Object.entries({fita:100,faisca:32,gema:22,bruma:20,halo:16,labareda:14,
         seiva:20,petroleo:10,azougue:15,haste:0,gota:0,brilho:0})) expect(n[nome]??0).toBeLessThanOrEqual(teto);
     }

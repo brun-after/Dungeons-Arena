@@ -7,6 +7,7 @@ import { Graphics, type Container } from 'pixi.js';
 import dados from '../data/combos.json';
 import { ticksDe } from '../core/tempo';
 import type { EstadoJogo } from '../core/estado';
+import type { ContextoSimulacao } from '../core/contexto';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { centroDaCelula, type Projecao } from './projecao';
@@ -43,14 +44,14 @@ export class CamadaCombosTaticos {
       if (visual && desenho && !this.reduzido()) this.particulas?.emitir(emissao[desenho] ?? 'faiscas', ev.x ?? alvo?.x ?? ator?.x ?? 0, ev.y ?? alvo?.y ?? ator?.y ?? 0, Number.parseInt(visual.cor.slice(1), 16));
     });
   }
-  desenhar(estado: EstadoJogo, agora: number, alpha = 0, cena3d?: Destrocos3d): void {
+  desenhar(estado: EstadoJogo, agora: number, alpha = 0, cena3d?: Destrocos3d, ctx?: ContextoSimulacao): void {
     const g = this.g.clear();
     const projetar = (x: number, y: number) => { const p = centroDaCelula(x, y); return this.projecao().projetar(p.x, p.y); };
     desenharEncantos(g, estado, projetar, !!cena3d, this.reduzido(), this.emCamera);
     this.fragmentos.comecar();
     for (const t of estado.telecineses ?? []) desenharTelecinese(this.fragmentos, t, estado.tick + alpha, projetar, this.reduzido(), this.emCamera, cena3d);
     this.fragmentos.terminar();
-    desenharRetorta(g, estado, projetar, alpha, !!cena3d, this.reduzido(), this.emCamera, this.resina);
+    desenharRetorta(g, estado, projetar, alpha, !!cena3d, this.reduzido(), this.emCamera, this.resina, ctx);
     const campos = estado.camposTaticos ?? [];
     // 14/12/2026 (D-226): com a cena 3D, o chão dos campos é desenhado no mundo (render/cena3d/chao-elemental3d.ts).
     this.pisos.desenhar(this.chaoNo3d() ? [] : campos, estado.tick, agora, this.projecao(), this.reduzido(), this.simples(), cena3d ? undefined : estado, this.emCamera);

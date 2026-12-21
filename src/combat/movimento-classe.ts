@@ -123,9 +123,12 @@ function sairDaNevoa(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): v
   }
 }
 
-/** A tirolesa bateu ou acabou. */
-export function fimDaTirolesa(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
-  if (naTirolesa(e)) terminar(estado, ctx, e, saida);
+/** Só uma soltura voluntária na parte dourada do arco concede Mira. */
+export function fimDaTirolesa(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[], soltou = false): void {
+  const m = modo(e);
+  if (m?.tipo !== 'tirolesa') return;
+  if (soltou && m.id === 'chegada' && balancoDaCorda(m).impulso) soltarComImpulso(ctx, e, estado.tick);
+  terminar(estado, ctx, e, saida);
 }
 
 /** O salto chegou: atordoa os inimigos em volta da queda. */
@@ -277,8 +280,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
     return;
   }
   if (atual?.tipo === 'tirolesa' && atual.id === 'chegada' && m.id === atual.id) {
-    if (balancoDaCorda(atual).impulso) soltarComImpulso(ctx, e, tick);
-    terminar(estado, ctx, e, saida);
+    fimDaTirolesa(estado, ctx, e, saida, true);
     return;
   }
   if (atual && (atual.tipo === 'salto' || atual.tipo === 'tirolesa')) return;

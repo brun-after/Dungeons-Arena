@@ -227,6 +227,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   corpoMovimento.ligar(o.bus, o.estado, () => performance.now());
   const corDaPonta = (p: PontaElemental) => Number.parseInt((p === 'fisico' ? '#d8cfc0' : ctx.conteudo.elementos.get(p)?.cor ?? '#ffffff').slice(1), 16);
   const rastrosMovimento = new RastrosDeMovimento(palco.chao, palco.efeitos, corpoMovimento, {
+    retorta3d: () => !!o.mundo3d && !palco.terreno.visible,
     projecao: () => camera.projecaoAtual, posicao: (e) => posicaoDoQuadro(e), reduzido,
     borda2d: e => palco.terreno.visible && visivelParaLocal(e, o.estado()),
     // D-168: a cor da ponta (o Físico, a do aço) e quem o jogador local vê como aliado (o rastro do Piscar com eco).

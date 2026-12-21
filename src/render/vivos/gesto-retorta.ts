@@ -20,7 +20,11 @@ export class GestoDaRetorta {
   private readonly tornozeloD: Bone | undefined;
   private readonly tornozeloE: Bone | undefined;
   private readonly ombro: Bone | undefined;
+  private readonly ombroD: Bone | undefined;
   private readonly cranio: Bone | undefined;
+  private readonly lombar: Bone | undefined;
+  private readonly costas: Bone | undefined;
+  private readonly pescoco: Bone | undefined;
   private readonly tronco: Bone | undefined;
   private readonly inversa = new Matrix4();
   private readonly eixo = new Vector3();
@@ -37,8 +41,12 @@ export class GestoDaRetorta {
     this.tornozeloD = esqueleto.getBoneByName('foot_r');
     this.tornozeloE = esqueleto.getBoneByName('foot_l');
     this.ombro = esqueleto.getBoneByName('upperarm_l');
+    this.ombroD = esqueleto.getBoneByName('upperarm_r');
     this.cranio = esqueleto.getBoneByName('Head') ?? esqueleto.getBoneByName('head');
     this.tronco = esqueleto.getBoneByName('spine_03');
+    this.lombar = esqueleto.getBoneByName('spine_01');
+    this.costas = esqueleto.getBoneByName('spine_02');
+    this.pescoco = esqueleto.getBoneByName('neck_01');
   }
 
   atualizar(grupo: Object3D, arma: Object3D | undefined, levantar: number, inclinar: number) {
@@ -78,6 +86,38 @@ export class GestoDaRetorta {
       this.maoE.getWorldPosition(this.esquerda);
     }
     this.esquerda.applyMatrix4(this.inversa);
+  }
+
+  /** Cada braço busca um lado da base do bojo e acompanha o impulso depois da soltura. */
+  sustentar(grupo: Object3D, centro: Vector3, raio: number, peso: number, seguir: number, tronco: number) {
+    this.lombar?.rotateX(tronco*0.64);
+    this.costas?.rotateX(tronco*0.36);
+    this.pescoco?.rotateX(-tronco*0.7);
+    for (const lado of [-1, 1]) {
+      const mao = lado > 0 ? this.maoE : this.maoD;
+      const ombro = lado > 0 ? this.ombro : this.ombroD;
+      const cotovelo = lado > 0 ? this.cotovelo : this.cotoveloD;
+      if (!mao || !ombro || !cotovelo) continue;
+      const pos = lado > 0 ? this.esquerda : this.direita;
+      // Triângulo ombro, cotovelo e mão. O cotovelo abre para fora no plano
+      // perpendicular à pega, mesmo quando o frasco passa por cima da cabeça.
+      const topo = ombro.getWorldPosition(this.eixo);
+      const meio = cotovelo.getWorldPosition(lado > 0 ? this.bracoE : this.bracoD);
+      const a = topo.distanceTo(meio), b = mao.getWorldPosition(this.de).distanceTo(meio);
+      pos.set(lado*(raio*0.39 + 0.09*seguir), centro.y-raio*0.91-0.19*seguir,
+        centro.z-raio*0.22+0.16*seguir).applyMatrix4(grupo.matrixWorld).lerp(this.de,1-peso);
+      const direcao = this.de.subVectors(pos,topo).normalize();
+      const d = Math.max(1e-5,Math.min(a+b,topo.distanceTo(pos)));
+      const projecao = Math.min(a,(a*a-b*b+d*d)/(2*d));
+      const lateral = this.ate.set(lado,-0.35,0.25).transformDirection(grupo.matrixWorld);
+      lateral.addScaledVector(direcao,-lateral.dot(direcao)).normalize();
+      this.alvo.copy(topo).addScaledVector(direcao,projecao)
+        .addScaledVector(lateral,Math.sqrt(Math.max(0,a*a-projecao*projecao))).lerp(meio,1-peso);
+      this.apontar(ombro, cotovelo);
+      this.alvo.copy(pos);
+      this.apontar(cotovelo, mao);
+      mao.getWorldPosition(pos).applyMatrix4(this.inversa);
+    }
   }
 
   antebraco(esquerda: boolean) {

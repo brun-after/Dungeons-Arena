@@ -87,7 +87,7 @@ export const textosMovimento = {
   'movimento.acelerar': 'Acelerar',
   'movimento.acelerar.texto': 'Conjura um círculo grande no chão por 8 s: quem estiver dentro, inimigos também, corre muito mais rápido. A partir do nível 30, o círculo aplica o seu elemento em quem pisa (o Sagrado cura os aliados).',
   'movimento.chegada': 'Chegada',
-  'movimento.chegada.texto': 'Balance no arpéu por 10 células e mais 1 a cada 10 níveis. Segure uma direção para virar até 60° a cada novo arco. Aperte de novo para soltar a corda. Se estiver dourada, ganhe 30% da Mira firme. Os básicos priorizam o alvo selecionado e levam seu elemento a partir do nível 30.',
+  'movimento.chegada.texto': 'Toque para avançar 10 células, mais 1 a cada 10 níveis. Mantenha o botão pressionado para ir até 5× mais longe. Guie a curva com o direcional ou o mouse. Solte durante a extensão ou aperte de novo após um toque para descer. Se a corda estiver dourada, ganhe 30% da Mira firme. Os básicos priorizam o alvo selecionado e levam seu elemento a partir do nível 30.',
   'movimento.salto_atras': 'Salto para Trás',
   'movimento.salto_atras.texto': 'Pula algumas células para trás (mais longe com o nível). A partir do nível 30, deixa uma armadilha do seu elemento onde estava.',
   'movimento.camuflagem': 'Camuflagem',
@@ -110,7 +110,7 @@ export const textosMovimento = {
   'movimento.recusa.sem_circulo': 'Sem círculo seu no chão para ir',
   'movimento.recusa.circulo_longe': 'Nenhum círculo seu a até 5 células: parta de dentro de um círculo para ir mais longe',
   'movimento.caminho_de_prata': 'Deslizamento',
-  'movimento.caminho_de_prata.texto': 'Deslize e deixe uma trilha de mercúrio. Com uma fórmula preparada, beba o conteúdo da manopla.',
+  'movimento.caminho_de_prata.texto': 'Deslize e deixe uma trilha de mercúrio ou, se bebeu Resina, uma trilha de resina. Com uma fórmula preparada, beba o conteúdo da manopla.',
   'movimento.vestir_filo': 'Salto explosivo',
   'movimento.vestir_filo.texto': 'Salte sobre criaturas e obstáculos baixos. Com bombas ativas, detone todas as suas cargas.',
 };

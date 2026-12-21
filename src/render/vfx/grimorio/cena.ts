@@ -1,5 +1,6 @@
 import { numeroDePortais, portal, portaisDaRota } from './origens';
 import { figura } from './figuras';
+import { acenderMao, jorrarFagulhas } from './fagulheiro';
 import { CELULA_PX } from '../../camera-calculo';
 import { acabamento } from './acabamento';
 import { glifo, polar, TAU, tons } from './tracos';
@@ -21,19 +22,22 @@ export function corDe(h: Habilidade): number {
   return tons(formaDe(h), h.runa ? COR_DA_RUNA[h.runa] : visualDe(h).cor)[0];
 }
 
-export function ficha(h: Habilidade): Forma {
-  return formaDe(h);
+export function ficha(h: Habilidade, preset?: string): Forma {
+  const forma = formaDe(h);
+  // A ficha em cache também serve ao Guerreiro, que conserva o arco da espada.
+  return preset === 'goblin' && h.id === 'lamina_em_brasa'
+    ? { ...forma, identidade: { fagulhas: true } } : forma;
 }
 
 const desfechos = new Map(dados.assinados.map(c => [c.id, c.depois]));
 
-type Posicao = (id: string) => P | null;
+type Posicao = (id: string) => (P & { preset?: string }) | null;
 
 /** O mesmo gesto no combate e na galeria. A posição viva também decide se o
  * desenho ainda pode ser visto depois de um cancelamento ou de uma camuflagem. */
 export function prepararForma(c: CenaVfx, h: Habilidade, ms: number, origem: () => P | null,
-  alvo: () => P | null, aoFim?: () => void, estilo?: string): void {
-  const f = ficha(h);
+  alvo: () => P | null, aoFim?: () => void, estilo?: string, preset?: string): void {
+  const f = ficha(h, preset);
   const ultimate = h.tags.includes('ultimate');
   const angulo = estilo ? Array.from(estilo).reduce((s, l) => s + l.charCodeAt(0), 0) * 0.13 : 0;
   const cor = corDe(h);
@@ -43,6 +47,10 @@ export function prepararForma(c: CenaVfx, h: Habilidade, ms: number, origem: () 
       const de = origem();
       const em = alvo();
       if (!de || !em) return false;
+      if (f.identidade?.fagulhas) {
+        acenderMao(p, c.tela(de), c.tela(em), t, c.reduzido || !c.particulas.limite);
+        return undefined;
+      }
       if (ultimate || h.raridadeFusao) {
         const chao = c.chao(de);
         const luz = tons(f, cor)[1];
@@ -98,6 +106,10 @@ export function resolver(c: CenaVfx, f: Forma, de: P, em: P, cor: number, raio =
         }
       }
       const inicio = c.tela(de), fim = c.tela(centro), piso = c.chao(centro);
+      if (f.identidade?.fagulhas) {
+        jorrarFagulhas(p, c, inicio, fim, t, celulas);
+        return undefined;
+      }
       pintar(p, f, { fase: 'resolucao', t, de: inicio, em: fim, piso, cor,
         iso: c.iso, minimo: c.particulas.limite === 0, reduzido: c.reduzido, raio });
       if (f.giro) return undefined;
@@ -126,9 +138,10 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
   bus.on('acaoIniciada', ev => {
     for (const [id, fim] of preparos) if (fim <= ev.tick) preparos.delete(id);
     const h = buscar(ev.chave);
-    if (!h || !pos(ev.atorId)) return;
+    if (!h || h.passiva) return;
+    const fonte = pos(ev.atorId);
+    if (!fonte) return;
     const ms = (ev.lancamentoTick - ev.tick) * DT_MS;
-    if (h.passiva) return;
     const c = diretor.cena();
     const mira = { x: ev.alvoX, y: ev.alvoY };
     preparos.set(ev.acaoId, Math.max(ev.tick + 10, ev.lancamentoTick + 1));
@@ -143,7 +156,7 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
         const canal = h.entrega?.cadencia === 'feixe' || h.entrega?.cadencia === 'rajada';
         return h.politicaImpacto === 'area' && !canal && !h.fenomeno ? mira : alvo;
       }, () => { preparos.delete(ev.acaoId); },
-      h.tags.includes('ultimate') ? ator?.estilo(ev.atorId) : undefined);
+      h.tags.includes('ultimate') ? ator?.estilo(ev.atorId) : undefined, fonte.preset);
   });
   function noEvento(id: string | undefined, de: P | null, em: P | null, raio = 0.7): void {
     if (!id || !em) return;
@@ -213,13 +226,14 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
   });
   bus.on('faseLancada', ev => {
     preparos.delete(ev.acaoId);
-    if (!pos(ev.fonteId) || !ev.celulas.length) return;
+    const fonte = pos(ev.fonteId);
+    if (!fonte || !ev.celulas.length) return;
     const h = buscar(ev.chave);
     if (!h || h.fenomeno || h.circulo || h.politicaImpacto === 'projetil') return;
     // A etapa tem ficha própria e precede a reconstrução local da área.
     const centro = h.tipoArea === 'ao_redor' ? ev.origem : h.tipoArea === 'cone' ? ev.mira :
       ev.celulas.find(v => v.x === ev.mira.x && v.y === ev.mira.y) ?? ev.celulas.at(-1);
-    if (centro) resolver(diretor.cena(), ficha(h), ev.origemVisual ?? ev.origem, centro, corDe(h), h.raioArea, ev.celulas, 0, false, ev.fonteId);
+    if (centro) resolver(diretor.cena(), ficha(h, fonte.preset), ev.origemVisual ?? ev.origem, centro, corDe(h), h.raioArea, ev.celulas, 0, false, ev.fonteId);
   });
   bus.on('impacto', ev => {
     if (ev.falha || ev.imune || ev.absorveu || ev.giroDaArma) return;

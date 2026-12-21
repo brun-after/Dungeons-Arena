@@ -137,7 +137,8 @@ const trilha=margem+`
     float fibra=fio(onda+.18*turbulencia-.54,.054);
     float luzMel=fio(onda-.66,.038)*smoothstep(.45,.67,turbulencia);
     cor=mix(a,b,.18+.5*mel)*(.26+.53*onda*onda);
-    cor+=ouro*(.11*fibra+.59*luzMel+.81*reflexoAgua+.35*borda);
+    vec3 reflexoDaTrilha=b.b>b.r ? frio : ouro;
+    cor+=reflexoDaTrilha*(.11*fibra+.59*luzMel+.81*reflexoAgua+.35*borda);
     cor+=b*(.19*borda+.13*anel*mel);
     op=.97*(1.-smoothstep(.74,1.,r));
 `;

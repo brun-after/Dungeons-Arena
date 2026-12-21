@@ -24,6 +24,7 @@ import type { PontaElemental } from '../../progression/vinculo';
 import { centroDaCelula, centroNoChao, type Projecao } from '../projecao';
 import { anelDePoeira, baseDoTotem, circuloAcelerar, COR_ARCANA, linhaDeAlcance, marcaDoPosto, rachaduras, sigilo } from './chao-movimento';
 import { NuvemDaNevoa, type NuvemNoQuadro } from './nuvem-nevoa';
+import { TrilhasDeslize } from './trilhas-deslize';
 import { ARCO_DO_BALANCO, balancoDaCorda, MAOS_PX, naNevoa, pendulo, PIVO_PX, type CorpoEmMovimento } from './corpo-movimento';
 
 type Efemero =
@@ -48,6 +49,7 @@ const LIMITE = 160;
 const DURACAO_DO_RASTRO = { poeira: 560, folha: 900, ondula: 700 } as const;
 
 export interface OpcoesRastros {
+  retorta3d?: () => boolean;
   borda2d?: (e: Entidade) => boolean;
   projecao: () => Projecao;
   posicao: (e: Entidade) => PontoVisual;
@@ -68,6 +70,7 @@ export class RastrosDeMovimento {
   private readonly adornos = new Graphics();
   private efemeros: Efemero[] = [];
   private readonly nevoa: NuvemDaNevoa;
+  private readonly deslizes = new TrilhasDeslize();
   private readonly ultimaPoeira = new Map<string, { x: number; y: number; ms: number }>();
 
   constructor(camadaChao: Container, camadaAr: Container, private readonly corpo: CorpoEmMovimento, private readonly o: OpcoesRastros) {
@@ -157,7 +160,7 @@ export class RastrosDeMovimento {
       linhaDeAlcance(this.chao, p, this.o.limitePosto, true);
     } else if (classe === 'alquimista') {
       this.ondula(this.chao, p, 0.5);
-      this.rioDePrata(this.chao, [p], 1, 300);
+      this.rioDePrata(this.chao, p, { x: 10, y: 8 }, false, 1, 300);
     } else if (classe === 'arqueiro') {
       this.cordaDoBalanco(this.ar, 'amostra', p, { restante: 0.5, rumoX: 1 });
     }
@@ -170,6 +173,9 @@ export class RastrosDeMovimento {
     if (ar.context.instructions.length) ar.clear();
     const reduzido = this.o.reduzido();
     const giro = reduzido ? 0 : agoraMs;
+    if (!this.o.retorta3d?.()) this.deslizes.quadro(estado, ({ de, ate, resina }, f) => {
+      this.rioDePrata(chao, this.noChao(de.x, de.y), this.noChao(ate.x, ate.y), resina, f, giro);
+    }, this.o.posicao);
     const nuvens: NuvemNoQuadro[] = [];
     for (const e of estado.entidades) {
       if (e.morto) continue;
@@ -192,7 +198,7 @@ export class RastrosDeMovimento {
         }
       }
       const mc = e.movimentoClasse;
-      if (!mc?.ancora && !mc?.circulo && !mc?.modo && !e.invocacao?.posto && !e.alquimia?.rio) continue;
+      if (!mc?.ancora && !mc?.circulo && !mc?.modo && !e.invocacao?.posto) continue;
       const aliado = this.o.aliadoDoLocal(e);
       if (mc?.ancora && mc.ancora.ateTick > estado.tick) this.totemDaAncora(chao, ar, mc.ancora, agoraMs, reduzido, aliado);
       const c = mc?.circulo;
@@ -207,9 +213,6 @@ export class RastrosDeMovimento {
         marcaDoPosto(chao, centro, giro);
         if (aliado) linhaDeAlcance(chao, centro, this.o.limitePosto, true);
       }
-      // D-215 (05/12/2026): o rio de mercúrio do Caminho de Prata, pelo estado (todos veem o mesmo), secando no fim.
-      const rio = e.alquimia?.rio;
-      if (rio && rio.ateTick > estado.tick) this.rioDePrata(chao, rio.celulas, Math.min(1, ((rio.ateTick - estado.tick) * DT_MS) / 1000), agoraMs);
       const m = mc?.modo;
       if (!m || (m.tipo === 'camuflado' && !aliado)) continue;
       const pos = this.o.posicao(e);
@@ -217,12 +220,10 @@ export class RastrosDeMovimento {
         const membros = [e, ...estado.entidades.filter((s) => !s.morto && s.invocacao?.donoId === e.id && naNevoa(s, estado))];
         const cor = this.o.corDasAfinidades?.(e) ?? (m.ponta ? this.o.corDaPonta(m.ponta) : CINZA);
         nuvens.push({ id: e.id, membros: membros.map((s) => { const q = this.o.posicao(s); return this.tela(q.x, q.y); }), cor });
-      } else if (m.tipo === 'tirolesa' && m.prata) {
-        // D-215: o deslize no mercúrio; o rio em si vem do estado (logo abaixo, mesmo depois do deslize).
       } else if (m.tipo === 'vestido') {
         // D-215: vestido do chão, só a ondulação por onde escorre (para todos: no PvP é o que se vê dele).
         if (!reduzido) this.levantar(e, pos, agoraMs, 'ondula', 150, this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 });
-      } else if (m.tipo === 'tirolesa') {
+      } else if (m.tipo === 'tirolesa' && !m.prata) {
         this.cordaDoBalanco(ar, e.id, pos, m);
       } else if (!reduzido && !m.astral && (m.tipo === 'marcha' || m.tipo === 'camuflado')) {
         const ultima = this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 };
@@ -326,14 +327,18 @@ export class RastrosDeMovimento {
     g.circle(p.x + dx * 28 * u, p.y - 3 - 8 * u, 3 + 7 * u).fill({ color: POEIRA, alpha: 0.32 * f });
   }
 
-  /** D-215: o rio de mercúrio do Caminho de Prata: as poças ligadas pelas células, com o brilho que corre por ele. */
-  private rioDePrata(g: Graphics, celulas: readonly Ponto[], resta: number, agoraMs: number): void {
-    celulas.forEach((cel, i) => {
-      const c = this.noChao(cel.x, cel.y);
-      g.ellipse(c.x, c.y, 17, 8).fill({ color: 0xb8c4cc, alpha: 0.5 * resta });
-      const brilho = 0.5 + 0.5 * Math.sin(agoraMs / 160 - i * 0.9);
-      g.ellipse(c.x - 4, c.y - 2, 6, 1.8).fill({ color: 0xffffff, alpha: 0.5 * resta * brilho });
-    });
+  /** Na vista 2D, uma faixa contínua com margem escura e reflexo móvel. */
+  private rioDePrata(g: Graphics, a: Ponto, b: Ponto, resina: boolean, f: number, ms: number): void {
+    const cor = resina ? 0xc1711d : 0x8baac4, luz = resina ? 0xffda86 : 0xe9fdff;
+    const dx = b.x - a.x, dy = b.y - a.y, comprimento = Math.hypot(dx, dy) || 1;
+    g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: resina ? 0x61330d : 0x264259, width: 25*f, alpha: .8*f, cap: 'round' });
+    g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: cor, width: 21*f, alpha: .87*f, cap: 'round' });
+    for (let i = 0; i < comprimento; i += 34) {
+      const t = i / comprimento, k = Math.min(1, (i + 9 + 6 * Math.sin(ms/170 - i*.06)) / comprimento);
+      const d = f * (5 + 2 * Math.sin(i));
+      const x = a.x - dy * d / comprimento, y = a.y + dx * d / comprimento;
+      g.moveTo(x + dx*t, y + dy*t).lineTo(x + dx*k, y + dy*k).stroke({ color: luz, width: 2*f, alpha: .8*f, cap: 'round' });
+    }
   }
 
   /** D-215: a ondulação do Véu no chão: um anel cor de terra que abre e some. */
@@ -379,6 +384,7 @@ export class RastrosDeMovimento {
     this.efemeros = [];
     this.nevoa.limpar();
     this.ultimaPoeira.clear();
+    this.deslizes.limpar();
   }
 
   destruir(): void {

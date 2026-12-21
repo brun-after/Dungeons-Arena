@@ -11,6 +11,7 @@ import { ciclo, LotesAlquimicos, type Altura } from './retorta-lotes';
 import { aderencia, atracao, campo, explodir, prever, type MiraAlquimica, type Ruptura } from './retorta-reacoes';
 import { ultimate } from './retorta-fenomenos';
 import { TrilhasDeResina } from './retorta-resina';
+import { TrilhasDeslize } from '../../movimento/trilhas-deslize';
 export type { MiraAlquimica } from './retorta-reacoes';
 
 interface Rastro extends Ruptura {
@@ -31,12 +32,33 @@ function visivel(vista: readonly number[] | undefined, p: Celula, raio: number) 
 export class Retorta3d {
   private readonly palco: LotesAlquimicos;
   private readonly resina = new TrilhasDeResina();
+  private readonly deslizes = new TrilhasDeslize();
   private readonly rastros = new Map<number,Rastro>();
   private readonly rupturas: Ruptura[]=[];
   private numero=0;
   private tick=-1;
 
-  constructor(cena: Scene, altura: Altura) { this.palco = new LotesAlquimicos(cena, altura); }
+  constructor(cena: Scene, altura: Altura, private readonly pes?: (e:{id:string})=>Celula|undefined) {
+    this.palco = new LotesAlquimicos(cena, altura);
+  }
+
+  private faixa(a:Celula, b:Celula, w:number, k:number, t:number, resina:boolean) {
+    const p=this.palco;
+    const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy);
+    const ha=p.altura(a.x,a.y), hb=p.altura(b.x,b.y);
+    if (d<.01 || Math.abs(ha-hb)>1) return;
+    const x=(a.x+b.x)/2, y=(a.y+b.y)/2, h=(ha+hb)/2;
+    const ang=-Math.atan2(dy,dx), luz=resina?0xffda86:0xe4fbff;
+    p.peca('trilha',resina?0x994509:0x486e8c,x,y,h+.038,.77*Math.hypot(d,hb-ha),.087*w,w,0,ang,Math.atan2(hb-ha,d),resina?TINTA.resina:0xbbefff);
+    const lado=Math.sin(k*2.4), l=w*(.72+.62*Math.abs(lado))*Math.sign(lado);
+    const px=x-dy*l/d, py=y+dx*l/d, gota=w*(.09+.12*Math.abs(lado));
+    p.peca('liquido',resina?0xc77819:0x7daccc,px,py,p.altura(px,py)+.04,gota,.073*w,gota*.71,0,ang,0,luz);
+    if (w>.36) {
+      const f=ciclo(t*.89+k*.618);
+      const u=x+dx*(f-.5), v=y+dy*(f-.5);
+      p.peca('brilho',luz,u,v,p.altura(u,v)+.11,.052*Math.sin(Math.PI*f),.021,.03,0,ang);
+    }
+  }
 
   amostrar(desenhar: () => void): void {
     try {
@@ -145,6 +167,20 @@ export class Retorta3d {
     p.iniciar(t);
     if (mira && jogador) prever(p,mira,jogador,t);
     corposEmTracao(p,s,vista);
+    this.deslizes.quadro(s,({de,ate,resina},f)=>{
+      const dx=ate.x-de.x, dy=ate.y-de.y, d=Math.hypot(dx,dy);
+      if (!visivel(vista,de,d+1)) return;
+      // Passos de uma célula para acompanhar o relevo sem mover as gotas já depositadas.
+      // Uma correção de posição muito longa não pode esgotar o lote de uma só vez.
+      const passo=Math.max(1,d/32);
+      let a=de;
+      for (let i=0;i*passo<d;i++) {
+        const u=Math.min(1,(i+1)*passo/d);
+        const b={x:de.x+u*dx,y:de.y+u*dy};
+        this.faixa(a,b,f*(resina ? .65 : .54),i+1,t,resina);
+        a=b;
+      }
+    },this.pes);
     for (const e of s.entidades) if (e.retorta?.mutacoes && visivel(vista,e,6)) {
       for (const d of e.retorta.mutacoes) materiaEmTracao(p,s,e,d);
     }
@@ -169,22 +205,7 @@ export class Retorta3d {
       if (!visivel(vista,r,r.raio+1)) continue;
       if(++n>30) break;
       campo(p,s,r,t);
-      this.resina.campo(s,r,(a,b,w,k)=>{
-        const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy);
-        const ha=p.altura(a.x,a.y), hb=p.altura(b.x,b.y);
-        if (d<.01 || Math.abs(ha-hb)>1) return;
-        const x=(a.x+b.x)/2, y=(a.y+b.y)/2, h=(ha+hb)/2;
-        const ang=-Math.atan2(dy,dx);
-        p.peca('trilha',0x994509,x,y,h+.038,.77*Math.hypot(d,hb-ha),.087*w,w,0,ang,Math.atan2(hb-ha,d),TINTA.resina);
-        const lado=Math.sin(k*2.4), l=w*(.72+.62*Math.abs(lado))*Math.sign(lado);
-        const px=x-dy*l/d, py=y+dx*l/d, gota=w*(.09+.12*Math.abs(lado));
-        p.peca('liquido',0xc77819,px,py,p.altura(px,py)+.04,gota,.073*w,gota*.71,0,ang,0,0xffdb6b);
-        if (w>.36) {
-          const f=ciclo(t*.89+k*.618);
-          const u=x+dx*(f-.5), v=y+dy*(f-.5);
-          p.peca('brilho',0xffda86,u,v,p.altura(u,v)+.11,.052*Math.sin(Math.PI*f),.021,.03,0,ang);
-        }
-      },(alvo,de,k)=>{
+      this.resina.campo(s,r,(a,b,w,k)=>{ this.faixa(a,b,w,k,t,true); },(alvo,de,k)=>{
         const z=p.altura(alvo.x,alvo.y);
         const f=ciclo(.82*t+k*.29);
         p.peca('gota',0xc47c1b,alvo.x+.22,alvo.y,z+.52-.37*f,.088,.13+.11*f,.087,0,k,.26,TINTA.resina);
@@ -212,6 +233,7 @@ export class Retorta3d {
     p.finalizar();
   }
   destruir():void {
+    this.deslizes.limpar();
     this.rastros.clear();
     this.rupturas.length=0;
     this.palco.destruir();

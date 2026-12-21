@@ -22,7 +22,7 @@ import { DT_MS } from '../core/loop';
 import { movimentosDosBotoes, type MovimentoDaClasse } from '../combat/movimento-classe';
 import type { Entidade } from '../entities/entidade';
 import { t } from '../i18n';
-import { comandoDoMovimento, PARADO, type Rumo } from '../input/direcao';
+import { comandoDoMovimento, PARADO, rumoMudou, type Rumo } from '../input/direcao';
 import { gravura } from './gravuras/icone';
 import { teclaDaAcao } from './nome-tecla';
 import { nomeDoMovimento, textoDoMovimento } from './movimentos-grimorio';
@@ -34,6 +34,7 @@ export interface OpcoesMovimentoToque {
   emitir: (c: Comando) => void;
   /** A célula sob o cursor (o mouse), para os que miram no teclado. */
   cursor: () => Celula | null;
+  rumoDoMouse: (capturado?: PointerEvent) => Rumo;
   /** Um aviso curto na tela (o "toque no mapa"). */
   avisar: (texto: string) => void;
   /** D-173: no computador, mostra a tecla de cada botão. */
@@ -44,7 +45,8 @@ export interface MovimentoToque {
   /** Os botões do celular, lado a lado (vão junto do direcional). */
   botoes: HTMLElement;
   /** Os botões 0, 1 e 2 (Shift, V e X por padrão; D-187: as teclas das Configurações). */
-  doTeclado: (rumo: Rumo, botao: number) => void;
+  doTeclado: (rumo: Rumo, botao: number) => undefined | (() => void);
+  soltarCorda: () => void;
   /** O rumo do joystick (o toque nos botões usa o último). */
   rumo: (r: Rumo) => void;
   /** Toque no mapa: com uma mira armada, escolhe o ponto e devolve true (o toque não anda). */
@@ -69,8 +71,8 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     const eu = o.jogador();
     return eu ? (movimentosDosBotoes(o.ctx, eu)[i] ?? null) : null;
   };
-  const usar = (i: number, alvo?: Celula) => {
-    const base = comandoDoMovimento(rumo);
+  const usar = (i: number, alvo?: Celula, direcao = rumo) => {
+    const base = comandoDoMovimento(direcao);
     if (base.t === 'movimentoClasse') o.emitir({ ...base, botao: i, ...(alvo && { alvo }) });
   };
   /** O modo em curso desliga no mesmo botão (sem mira). */
@@ -78,6 +80,30 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     const eu = o.jogador();
     return !!m && eu?.movimentoClasse?.modo?.id === m.id;
   };
+
+  // A Chegada sai ao pressionar. A confirmação de que continua pressionada nunca lança outro movimento.
+  let corda: { ponteiro: number | null; mouse?: PointerEvent; enviado?: number; mira: Rumo } | null = null;
+  const soltarCorda = () => {
+    if (corda?.enviado !== undefined) o.emitir({ t: 'controlarCorda', manter: false });
+    corda = null;
+  };
+  const segurarCorda = (i: number, ponteiro: number | null) => {
+    armar(null);
+    const mira = ponteiro === null && rumo.dir === 'parado' ? o.rumoDoMouse() : rumo;
+    usar(i, undefined, mira);
+    corda = { ponteiro, mira };
+  };
+  const guiarCorda = (tick: number) => {
+    if (!corda) return;
+    const mira = rumo.dir === 'parado' && (corda.ponteiro === null || corda.mouse) ? o.rumoDoMouse(corda.mouse) : PARADO;
+    // Renova a cada 200 ms. Se a mira mudou, responde em até 50 ms, sem enviar um pacote por quadro.
+    if (corda.enviado !== undefined && tick - corda.enviado < (rumoMudou(corda.mira, mira) ? 3 : 12)) return;
+    o.emitir({ t: 'controlarCorda', manter: true, ...(mira.dir !== 'parado' && { dx: mira.dx, dy: mira.dy }) });
+    corda.enviado = tick;
+    corda.mira = mira;
+  };
+  window.addEventListener('blur', soltarCorda);
+  document.addEventListener('visibilitychange', soltarCorda);
 
   const botoes = Array.from({ length: MAX_BOTOES }, (_, i) => {
     const botao = document.createElement('button');
@@ -90,17 +116,30 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       ev.preventDefault();
       botao.classList.add('pressionado');
       const eu = o.jogador();
+      if (doBotao(i)?.id === 'chegada') {
+        if (corda) return;
+        botao.setPointerCapture(ev.pointerId);
+        segurarCorda(i, ev.pointerId);
+        return;
+      }
       imediato = !!eu && !!comandoDeMovimento(o.estado(),eu,i);
       if (imediato) {
         armar(null);
         usar(i);
       }
     });
-    botao.addEventListener('pointerup', () => {
+    botao.addEventListener('pointermove', ev => {
+      if (corda?.ponteiro !== ev.pointerId || ev.pointerType !== 'mouse') return;
+      const area = botao.getBoundingClientRect();
+      if (ev.clientX < area.left || ev.clientX > area.right || ev.clientY < area.top || ev.clientY > area.bottom) corda.mouse = ev;
+      else delete corda.mouse;
+    });
+    botao.addEventListener('pointerup', (ev) => {
+      if (corda?.ponteiro === ev.pointerId) soltarCorda();
       botao.classList.remove('pressionado');
       if (imediato) { imediato = false; return; }
       const m = doBotao(i);
-      if (!m) return;
+      if (!m || m.id === 'chegada') return;
       if (mirando === i) {
         armar(null);
         o.avisar(t('movimento.mirarCancelado'));
@@ -113,7 +152,11 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       }
     });
     botao.addEventListener('click', ev => { if (!ev.detail) usar(i); });
-    const soltar = () => { botao.classList.remove('pressionado'); };
+    const soltar = (ev: PointerEvent) => {
+      if (corda?.ponteiro === ev.pointerId) soltarCorda();
+      botao.classList.remove('pressionado');
+    };
+    botao.addEventListener('lostpointercapture', soltar);
     botao.addEventListener('pointercancel', soltar);
     botao.addEventListener('pointerleave', soltar);
     caixa.append(botao);
@@ -132,6 +175,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     const eu = o.jogador();
     const lista = eu ? movimentosDosBotoes(o.ctx, eu) : [];
     const tick = o.estado().tick;
+    if (eu?.movimentoClasse?.modo?.id === 'chegada') guiarCorda(tick);
     botoes.forEach((b, i) => {
       const m = lista[i];
       b.botao.hidden = !m;
@@ -179,7 +223,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       if (b.botao.dataset.recarga !== carregando) b.botao.dataset.recarga = carregando;
       // Os segundos até a próxima carga voltar.
       const proxima = cargas.length > 0 ? Math.min(...cargas) : 0;
-      const soltar = m.id === 'chegada' && salto?.id === m.id && balancoDaCorda(salto).impulso;
+      const soltar = m.id === 'chegada' && salto?.id === m.id && (!corda || salto.cordaEstendida === true) && balancoDaCorda(salto).impulso;
       if (b.botao.dataset.impulso !== String(soltar)) b.botao.dataset.impulso = String(soltar);
       const texto = soltar ? 'Soltar' : bombas ? String(bombas) : carregando === 'true' ? String(Math.ceil(((proxima - tick) * DT_MS) / 1000)) : '';
       if (b.resta && b.resta.textContent !== texto) b.resta.textContent = texto;
@@ -187,13 +231,19 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
   };
 
   return {
-    botoes: caixa, atualizar,
+    botoes: caixa, atualizar, soltarCorda,
     doTeclado: (r, i) => {
       rumo = r;
       const m = doBotao(i);
       if (!m) return;
+      if (m.id === 'chegada') {
+        if (corda) return;
+        segurarCorda(i, null);
+        return soltarCorda;
+      }
       const c = m.mira ? o.cursor() : null;
       usar(i, c ?? undefined);
+      return undefined;
     },
     rumo: (r) => { rumo = r; },
     tocar: (c) => {
@@ -204,6 +254,9 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       return true;
     },
     desligar: () => {
+      window.removeEventListener('blur', soltarCorda);
+      document.removeEventListener('visibilitychange', soltarCorda);
+      soltarCorda();
       caixa.remove();
     },
   };

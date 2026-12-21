@@ -17,6 +17,11 @@ export interface ModoDeMovimento {
   /** A tirolesa: as células que ainda faltam e a velocidade (células por segundo). */
   restante?: number;
   comprimentoCorda?: number;
+  /** Confirmação de que o botão continua pressionado e o rumo indicado pelo mouse. */
+  cordaAteTick?: number;
+  cordaEstendida?: boolean;
+  miraCordaX?: number;
+  miraCordaY?: number;
   velocidade?: number;
   lentidaoPct?: number;
   pesada?: boolean;

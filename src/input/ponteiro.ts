@@ -80,6 +80,8 @@ export interface Ponteiro {
   atualizar: (agoraMs: number) => void;
   /** Marco 40 (13/11/2026): a célula sob o cursor (ou o último toque), para mirar as skills postas no campo. */
   celulaDoCursor: (sobreMapa?: boolean) => Celula | null;
+  /** Direção contínua até o mouse no mapa ou capturado por um botão do HUD. */
+  rumoDoMouse: (capturado?: PointerEvent) => Rumo;
   desligar: () => void;
 }
 
@@ -148,14 +150,14 @@ export function ligarPonteiro(alvo: HTMLElement, opcoes: OpcoesPonteiro): Pontei
   };
 
   /** D-115: a direção do personagem até o cursor, na projeção atual. */
-  const guiarAgora = () => {
-    if (!mouse || !guiar) return;
-    const eu = guiar.posicaoNaTela();
-    if (!eu) return;
-    const dx = mouse.x - eu.x;
-    const dy = mouse.y - eu.y;
-    emitirRumo(Math.hypot(dx, dy) < PARADO_PERTO_PX ? PARADO : vetorDaTela(dx, dy, guiar.isometrico()));
+  const rumoAte = (p: { x: number; y: number } | null) => {
+    const eu = guiar?.posicaoNaTela();
+    if (!p || !eu || !guiar) return PARADO;
+    const dx = p.x - eu.x;
+    const dy = p.y - eu.y;
+    return Math.hypot(dx, dy) < PARADO_PERTO_PX ? PARADO : vetorDaTela(dx, dy, guiar.isometrico());
   };
+  const guiarAgora = () => { emitirRumo(rumoAte(mouse)); };
 
   const medidasPinca = () => {
     const [a, b] = [...pontos.values()];
@@ -309,6 +311,7 @@ export function ligarPonteiro(alvo: HTMLElement, opcoes: OpcoesPonteiro): Pontei
       if (mouse.guiando) guiarAgora();
     },
     celulaDoCursor: (sobreMapa) => (cursor && (!sobreMapa || mouseNaTela) ? camera.celulaSob(cursor.x, cursor.y) : null),
+    rumoDoMouse: (ev) => rumoAte(ev ? local(ev) : mouseNaTela),
     desligar: () => {
       clearTimeout(temporizador);
       alvo.removeEventListener('pointerleave', aoSairDaTela);

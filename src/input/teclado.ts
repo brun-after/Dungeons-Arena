@@ -39,7 +39,7 @@ export interface OpcoesTeclado {
   /** D-187: dispensa as invocações (sem tecla por padrão desde a D-186). */
   aoDispensar?: () => void;
   /** D-172: o movimento do botão (0 o principal; 1 e 2 os outros), no rumo das teclas. */
-  aoMovimento?: (rumo: Rumo, botao: number) => void;
+  aoMovimento?: (rumo: Rumo, botao: number) => undefined | (() => void);
   /** Com um modal aberto, as teclas não chegam ao jogo (marco 6). */
   bloqueado?: () => boolean;
   /**
@@ -86,9 +86,12 @@ export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
   };
 
   /** A função de cada ação; as que o chamador não passou ficam de fora (a tecla segue para a página). */
-  const mover = (botao: number) => opcoes.aoMovimento && (() => { opcoes.aoMovimento?.(atual, botao); });
+  const mover = (botao: number) => opcoes.aoMovimento && ((codigo: string) => {
+    const soltar = opcoes.aoMovimento?.(atual, botao);
+    if (soltar) aoSoltarAtalho.set(codigo, soltar);
+  });
   const trocar = (sentido: 1 | -1) => opcoes.aoTrocarAlvo && (() => { opcoes.aoTrocarAlvo?.(sentido); });
-  const funcoes: Partial<Record<AcaoTeclado, (() => void) | undefined>> = {
+  const funcoes: Partial<Record<AcaoTeclado, ((codigo: string) => void) | undefined>> = {
     movimento1: mover(0),
     movimento2: mover(1),
     movimento3: mover(2),
@@ -129,14 +132,14 @@ export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
     const atalho = indiceDoAtalhoDaAcao(acao);
     const funcao = atalho >= 0 ? () => {
       const soltar = opcoes.aoAtalho(atalho);
-      if (typeof soltar === 'function') aoSoltarAtalho.set(ev.code, soltar);
+      if (soltar) aoSoltarAtalho.set(ev.code, soltar);
     } : funcoes[acao];
     if (!funcao) return;
     // Marco 12: sem isto, a ação padrão deste mesmo Esc fecharia na hora a pausa que ele abre. D-187: vale para
     // qualquer tecla com ação (o Espaço não rola a página, o Alt não abre o menu).
     ev.preventDefault();
     if (ev.repeat) return;
-    funcao();
+    funcao(ev.code);
   };
   const aoSoltar = (ev: KeyboardEvent) => {
     aoSoltarAtalho.get(ev.code)?.();

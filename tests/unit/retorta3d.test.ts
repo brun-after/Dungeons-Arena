@@ -11,6 +11,8 @@ import { habilidadeDoAtor } from '../../src/combat/perfil';
 import { iniciarUltimateAlquimica } from '../../src/combat/alquimista/ultimates';
 import { FENOMENOS, eter } from '../../src/combat/alquimista/ultimates-tipos';
 import { Retorta3d } from '../../src/render/vfx/ultimates/retorta3d';
+import { ticksDe } from '../../src/core/tempo';
+import { faseNucleo } from '../../src/render/vfx/ultimates/retorta-visual';
 
 function precisa<T>(v:T | undefined | null) {
   if (v==null) throw new Error('Dados da cena ausentes');
@@ -43,6 +45,33 @@ function montar() {
   return {cena,r,s,e,alvo,ctx,lote,conferir};
 }
 describe('Retorta no palco 3D',()=>{
+  it('quebra o vidro no impacto e só completa a abertura após 1500 ms, com ou sem eco',()=>{
+    const {r,s,e,alvo,ctx,lote,conferir}=montar();
+    const hab=precisa(habilidadeDoAtor(ctx,e,'ult_prisma_condensado',0));
+    s.tick=211;
+    iniciarUltimateAlquimica(s,ctx,e,hab,fonteDaHabilidade(e,ctx,s.tick,hab),alvo,[]);
+    const u=precisa(s.ultimatesAlquimicas?.[0]);
+    r.quadro(s);
+    expect(lote('caco').count).toBeGreaterThan(0);
+    expect(faseNucleo(u,s.tick).escala).toBeLessThan(.05);
+    const fim=u.inicio+ticksDe(1500);
+    for (const variante of [u,{...u,repetir:u.fim+ticksDe(700)}]) {
+      let anterior=0;
+      for (let tick=u.inicio;tick<fim;tick++) {
+        const {escala}=faseNucleo(variante,tick);
+        expect(escala).toBeGreaterThan(anterior);
+        expect(escala).toBeLessThan(1);
+        anterior=escala;
+      }
+      expect(faseNucleo(variante,fim).escala).toBe(1);
+    }
+    s.tick=fim;
+    r.quadro(s);
+    expect(lote('caco').count).toBe(0);
+    expect(lote('nucleo').instanceMatrix.array[0]).toBeCloseTo(u.raio*.205);
+    expect(conferir()).toBeGreaterThan(0);
+    r.destruir();
+  });
   it('conserva a matéria de cada ingrediente nas sete fórmulas e nas 21 misturas',()=>{
     const {r,s,e,alvo,lote,conferir}=montar();
     const marca={eter:'fita',resina:'seiva',fulminato:'labareda',mercurio:'azougue',

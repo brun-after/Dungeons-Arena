@@ -8,7 +8,8 @@ import { giganteAgora, modeloDaForma } from './vivos/druida/modelo-da-forma';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
 import { pintarInvocacao } from './tom-dos-mortos';
-import { alfaDoCorpo, sumidoPara, topoDosRotulosEmVoo } from './movimento-visual';
+import { alfaDoCorpo, sumidoPara, topoDosRotulosEmVoo, type Acompanhante, type AjusteVisual } from './movimento-visual';
+export type { Acompanhante, AjusteVisual } from './movimento-visual';
 import { FormaEspectral } from './forma-espectral';
 import { PosturasElementais } from './posturas-elementais';
 import { desenharDestaqueProprio } from './destaque-proprio'; import { desenharPorteDoNivel, escalaDoNivel, tintaDoNivel } from './porte-nivel';
@@ -30,6 +31,7 @@ import { acaoDePerto, acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-vi
 import { ehBasico } from '../combat/basico';
 import { emFrenesi } from '../combat/furia';
 import { instanteDaRetorta, type InstanteDaRetorta } from './vivos/instante-retorta';
+import { buracoNegro } from '../combat/alquimista/ultimates-tipos';
 import { COR_FRENESI } from './materiais';
 import { desenharArco, faseDoArco } from './arco-do-golpe';
 import { msDe } from '../core/tempo';
@@ -49,14 +51,14 @@ import { textoIndicador, forcaDoIndicador, faseDe } from './indicador-entidade';
 export { forcaDoIndicador } from './indicador-entidade';
 import { faseDoSaque } from './vivos/saque-secundario';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
-import { semAVolta, direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe, type MovimentoDoAtlas } from './quadros-personagem';
+import { semAVolta, direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe } from './quadros-personagem';
 import { anelDeVida, arcoNaElipse } from './anel-invocacao';
 import { coresDasRunas, desenharRuna } from './runas';
 import { atualizarTochaPortada } from './tocha-portada';
 import { atualizarMarcaDoChefe } from './marca-de-chefe';
 import { temLuzPropria } from '../combat/luz-propria';
 import type { PedidoDaPlaca } from './cena3d/placas3d';
-import { investidaDoGolpe, recuoDoGolpeado, type Golpeado } from './reacao-ao-golpe';
+import { investidaDoGolpe, recuoDoGolpeado } from './reacao-ao-golpe';
 
 // Marco 31 (31/10/2026, D-130): a marca de equipe no chão fica discreta, em tons sóbrios (dourado para o próprio,
 // cinza-azulado para o aliado, vermelho escuro para o hostil) em vez do anel saturado.
@@ -169,31 +171,6 @@ export interface OpcoesEntidades {
   /** Marco 26 (28/10/2026, D-116): a runa da classe sobre a cabeça dos jogadores (preferência). */
   runaDaClasse?: () => boolean;
 }
-
-/** Marco 24 (D-098): quem voa solto (o falcão). Marco 40 (13/11/2026): `estado`, a pose do movimento; `alfa`, multiplica a do corpo. */
-export interface AjusteVisual { travessia?: import('./movimento/travessia-visual').TravessiaVisual; estado?: MovimentoDoAtlas | null; alfa?: number; desdeMs?: number;
-  /** D-215 (05/12/2026): virou estátua: o corpo todo em cinza de pedra (filtro, render/tom-dos-mortos.ts). */ pedra?: boolean;
-  /** Altura extra do desenho, em px de mundo. */
-  alturaPx: number;
-  /** Inclinação na curva, em rad. */
-  inclina: number;
-  escala: number;
-  /** Cor que tinge o desenho (null: a de sempre). */
-  tinta: number | null;
-  /** Soma à profundidade (o falcão no ombro fica na frente do dono). */
-  zMais: number;
-  /** 06/11/2026: outro modelo no lugar do da entidade (o falcão da skin do Mágico é a cartola). */
-  modelo?: string;
-  /** 06/11/2026: o giro da figura 3D em volta do meio dela, em rad (a cartola do Mágico virando). */
-  gira?: number;
-  /** 06/11/2026: uma segunda figura 3D solta, na própria posição (o pombo que sai da cartola). */
-  acompanhante?: Acompanhante | null;
-  /** 12/12/2026: levou um golpe (render/reacao-ao-golpe.ts): o recuo, o piscar e a reação do corpo vivo. */
-  golpeado?: Golpeado | null;
-}
-
-/** A segunda figura do ajuste: o modelo do atlas, a posição na grade, a altura, o rumo e a tinta. */
-export interface Acompanhante { modelo: string; x: number; y: number; alturaPx: number; angulo: number; tinta: number | null; parado?: boolean }
 
 /** O meio da figura do atlas acima da âncora (px do atlas), em volta do qual o `gira` roda: o da cartola que voa. */
 const MEIO_DO_GIRO_PX = 15;
@@ -371,7 +348,9 @@ export class CamadaEntidades {
       const dx = e.px - m.ultimoX;
       const dy = e.py - m.ultimoY;
       if (dx * dx + dy * dy > 1e-6) m.angulo = Math.atan2(dy, dx);
-      if (e.acao) m.anguloAcao = m.angulo = Math.atan2(e.acao.alvoY - e.py, e.acao.alvoX - e.px) || m.angulo;
+      if (e.acao && (e.acao.alvoX !== e.px || e.acao.alvoY !== e.py)) {
+        m.anguloAcao = m.angulo = Math.atan2(e.acao.alvoY - e.py, e.acao.alvoX - e.px);
+      }
       m.ultimoX = e.px;
       m.ultimoY = e.py;
 
@@ -390,7 +369,7 @@ export class CamadaEntidades {
       const p = voo ? posicaoDaTravessia(voo, tickVisual) : ajuste?.travessia ?? posicaoTracao(e,tickVisual) ?? posicao(e);
       // Marco 26 (25/10/2026, D-108): o primeiro quadro só guarda a posição (com NaN, nunca contava como andando).
       if (Number.isNaN(m.visualX) || Math.abs(p.x - m.visualX) > 0.001 || Math.abs(p.y - m.visualY) > 0.001) {
-        if (!Number.isNaN(m.visualX)) m.andandoAteMs = agoraMs + ANDANDO_MS;
+        if (!Number.isNaN(m.visualX)) m.andandoAteMs = ajuste?.deslize ? 0 : agoraMs + ANDANDO_MS;
         m.visualX = p.x;
         m.visualY = p.y;
       }
@@ -415,7 +394,7 @@ export class CamadaEntidades {
         m.sobre.visible = m.raiz.visible;
       }
 
-      const andando = agoraMs < m.andandoAteMs && !e.morto;
+      const andando = agoraMs < m.andandoAteMs && !e.morto && !ajuste?.deslize;
       const escolha = this.fonteDe(e, ctx, ajuste?.modelo);
       // Marco 24 (D-098): o golpe da arma (ou o giro) da ação em curso, e quanto da conjuração já passou.
       if (e.acao) m.maoSecundaria = e.acao.maoSecundaria ?? (!!e.aparencia?.secundaria && e.aparencia.secundaria !== e.aparencia.arma && armaPorBasico.get(e.acao.habilidadeId)?.id === e.aparencia.secundaria);
@@ -437,7 +416,7 @@ export class CamadaEntidades {
       if (e.acao) m.conjuraMs = msDe(conjura);
       if (m.raiz.visible) this.desenharCorpo(m, e, escolha, { // D-202: escondido (longe ou dentro de casa), sem corpo
         iso, reduzido, agoraMs, andando, preparo, ajuste, tick: estado.tick,
-        instanteRetorta: this.o.vivos?.aparencia ? instanteDaRetorta(ctx, e, estado.tick, agoraMs, reduzido, preparoAcao) : undefined,
+        instanteRetorta: this.o.vivos?.aparencia ? instanteDaRetorta(ctx, e, estado, agoraMs, reduzido, preparoAcao) : undefined,
         angulo: Math.atan2(dty, dtx), x: p.x + ox, y: p.y + oy,
       });
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
@@ -539,13 +518,15 @@ export class CamadaEntidades {
     const ataqueMs = q.agoraMs - m.ataqueDesdeMs;
     const comPreparo = m.conjuraMs >= 150;
     const preparando = (m.preparoAcao !== null && m.preparoAcao < 1) || !!m.lancada?.viva; // D-194: a magia viva conjura
-    const estadoBase = estadoDoPersonagem({ morto: e.morto, golpeando: false, conjurando: preparando, andando: q.andando, golpe: m.golpe, fisico: m.fisico, movimento: q.ajuste?.estado });
+    const estadoBase = estadoDoPersonagem({ morto: e.morto, golpeando: false, conjurando: preparando && !q.instanteRetorta?.ultimate?.arremesso, andando: q.andando, golpe: m.golpe, fisico: m.fisico, movimento: q.ajuste?.estado });
     const modeloVivo = modeloVivoDe(e, escolha.modelo, q.tick);
     const emVivo = !!this.o.vivos?.suporta(modeloVivo);
     // 12/12/2026: o corpo vivo tem a volta do autor depois do golpe; o atlas só o clipe do golpe (volta mais curta).
     const doAtlas = perfilDoAtlas(peloGolpe(estadoBase) ? estadoBase : estadoDoPersonagem({ morto: false, golpeando: true, conjurando: false, andando: false, golpe: m.golpe }), escolha.modelo);
     const perfil = emVivo ? doAtlas : semAVolta(doAtlas);
-    const golpeando = !preparando && ataqueMs < duracaoVisualDoGolpe(perfil, comPreparo);
+    // No arremesso de Éter o corpo já completou o gesto antes de o vidro quebrar.
+    const golpeando = !preparando && ataqueMs < duracaoVisualDoGolpe(perfil, comPreparo)
+      && !(m.habilidadeGolpe && buracoNegro(m.habilidadeGolpe));
     const estado = golpeando ? estadoDoPersonagem({ morto: e.morto, golpeando: true, conjurando: false, andando: q.andando, golpe: m.golpe, movimento: q.ajuste?.estado }) : estadoBase;
     const ciclo = q.reduzido && estado !== 'morte' && !peloGolpe(estado) ? 0 : q.agoraMs + faseDe(e.id) * 1000;
     const tempo = estado === 'morte' ? q.agoraMs - m.morteDesdeMs : estado === 'voar' ? (q.ajuste?.desdeMs ?? 0) : ciclo;
@@ -560,7 +541,7 @@ export class CamadaEntidades {
     const movimento = e.morto ? undefined : e.movimentoClasse?.modo;
     const vivo = emVivo && this.o.vivos
       ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado, retorta: e.retorta,
-        instanteRetorta: q.instanteRetorta,
+        instanteRetorta: q.instanteRetorta, deslize: q.ajuste?.deslize,
       }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
         travessia: q.ajuste?.travessia, jogador: e.arquetipo === 'jogador', druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
         astral: movimento?.astral, impulso: movimento?.impulso, impulsoMs: q.ajuste?.desdeMs ?? 0,

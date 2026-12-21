@@ -1,15 +1,16 @@
 import { expect, it } from 'vitest';
 import { buscarEntidade } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
+import { posicionar } from '../../src/entities/entidade';
 import { ClienteArena } from '../../src/net/cliente';
 import { novaSala } from './apoio';
 
-it('clicar para cima substitui a direção mantida e termina olhando para cima', () => {
+function entrar(classeId: string) {
   const sala = novaSala();
   let receber: (texto: string) => void = () => {};
   const conexao = sala.conectar((texto) => { receber(texto); });
   const cliente = new ClienteArena({
-    ctx: sala.ctx, nome: 'Teste', pedidoFicha: { classeId: 'aventureiro' }, agoraMs: () => 0,
+    ctx: sala.ctx, nome: 'Teste', pedidoFicha: { classeId }, agoraMs: () => 0,
     transporte: {
       enviar: (texto) => { conexao.receber(texto); },
       aoReceber: (ouvinte) => { receber = ouvinte; },
@@ -25,6 +26,11 @@ it('clicar para cima substitui a direção mantida e termina olhando para cima',
   sala.estado.entidades = [e];
   e.autoAtaque = false;
   const passo = () => { sala.tick(DT_MS); cliente.passo(); };
+  return { cliente, e, passo };
+}
+
+it('clicar para cima substitui a direção mantida e termina olhando para cima', () => {
+  const { cliente, e, passo } = entrar('aventureiro');
   cliente.enviarComando({ t: 'mover', dir: 'S' });
   for (let i = 0; i < 6; i++) passo();
   const destino = { x: e.px, y: e.py - 1 };
@@ -35,5 +41,30 @@ it('clicar para cima substitui a direção mantida e termina olhando para cima',
   const previsto = cliente.previsto;
   if (!previsto) throw new Error('sem estado previsto');
   expect(buscarEntidade(previsto, e.id)?.olhando).toBe('N');
+  expect(e.direcao).toBe('parado');
+});
+
+it('a sala e a predição da Chegada acompanham a curva e a soltura sem deixar o arqueiro andando', () => {
+  const { cliente, e, passo } = entrar('arqueiro');
+  posicionar(e, 3, 3);
+  const previsto = () => cliente.previsto && buscarEntidade(cliente.previsto, e.id);
+  cliente.enviarComando({ t: 'movimentoClasse', botao: 1, dx: 1000, dy: 0 });
+  for (let i = 0; i < 72; i++) {
+    if (i % 12 === 0) cliente.enviarComando({ t: 'controlarCorda', manter: true });
+    passo();
+  }
+  expect(e.movimentoClasse?.modo?.cordaEstendida).toBe(true);
+  expect(previsto()?.movimentoClasse?.modo?.cordaEstendida).toBe(true);
+  cliente.enviarComando({ t: 'controlarCorda', manter: true, dx: 0, dy: 1000 });
+  for (let i = 0; i < 8; i++) passo();
+  expect(e.py).toBeGreaterThan(3);
+  expect(previsto()?.py).toBeGreaterThan(3);
+  cliente.enviarComando({ t: 'controlarCorda', manter: false });
+  for (let i = 0; i < 12; i++) passo();
+  expect(cliente.rejeitados).toBe(0);
+  expect(e.movimentoClasse?.modo).toBeUndefined();
+  expect(previsto()?.movimentoClasse?.modo).toBeUndefined();
+  expect(previsto()?.px).toBeCloseTo(e.px, 2);
+  expect(previsto()?.py).toBeCloseTo(e.py, 2);
   expect(e.direcao).toBe('parado');
 });

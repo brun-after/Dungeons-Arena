@@ -91,6 +91,8 @@ export type Comando =
   // D-172: `botao` escolhe o movimento (0 o principal, no Shift; 1 e 2 os outros, no V e no X (D-186), do de menor recarga ao
   // de maior); sem ele, o movimento ativo.
   | { t: 'movimentoClasse'; dx?: number; dy?: number; alvo?: Celula; botao?: number }
+  /** A Chegada já lançada. O vetor do mouse é opcional e não muda a caminhada depois da corda. */
+  | { t: 'controlarCorda'; manter: boolean; dx?: number; dy?: number }
   /** D-164: troca a mecânica de movimento ativa (G). */
   | { t: 'trocarMovimento' };
 
@@ -139,6 +141,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'ativarPassiva',
   'desativarPassiva',
   'movimentoClasse',
+  'controlarCorda',
   'trocarMovimento',
 ];
 

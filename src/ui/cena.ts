@@ -332,7 +332,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const suporte = criarAlvoDeSuporte({ ctx, toque, estado: o.estado, jogador, cursor: sobreMapa => ponteiro.celulaDoCursor(sobreMapa), aoEscolher: (nome) => { hud.registrar(nome ? t('log.aliadoEscolhido', { nome }) : t('log.aliadoEsquecido')); } });
   const retorta = criarPainelRetorta(ui,ctx,suporte);
   const controleSkill = controlesDeSkill(emitir, (id) => suporte.alvoPara(id) ?? golpeQuebravel.escudoSelecionado());
-  const movToque = criarMovimentoToque({ ctx, estado: o.estado, jogador, emitir, teclas: !toque, cursor: () => ponteiro.celulaDoCursor(), avisar: (texto) => { mostrarAviso(ui, texto, 1500); } });
+  const movToque = criarMovimentoToque({ ctx, estado: o.estado, jogador, emitir, teclas: !toque, cursor: () => ponteiro.celulaDoCursor(), rumoDoMouse: ev => ponteiro.rumoDoMouse(ev), avisar: (texto) => { mostrarAviso(ui, texto, 1500); } });
   // Toque ou clique num hostil seleciona e trava o alvo (no travado, destrava: D-065); no chão, mira o frasco em preparo ou anda.
   const golpeQuebravel = criarGolpeNoQuebravel({ ctx, estado: o.estado, jogador, emitir });
   const cliqueObjeto = criarCliqueEmObjeto(ctx, o.estado, jogador, emitir, isometrico); // Marco 53 (22/11/2026, D-203)
@@ -425,7 +425,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   };
   // Marco 6: mochila e ficha. Ao abrir, o jogador para; enquanto aberta, o teclado não chega ao jogo.
   let teclado: Teclado | null = null;
-  const cancelarControles = () => { barra.soltar(); teclado?.soltarTudo(); };
+  const cancelarControles = () => { barra.soltar(); teclado?.soltarTudo(); movToque.soltarCorda(); };
   const mochila = criarMochila({
     qualidade: ap.qualidade, reduzido: ap.movimentoReduzido, ...(o.jornada && { jornada: o.jornada }),
     ui, ctx, jogador, bus, emitir: miraPocao.emitir,
@@ -544,9 +544,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
 
   teclado = ligarTeclado({
     aoCentralizar: () => { centralizar.tocar(performance.now()); },
-    aoMudarDirecao: (rumo) => {
-      emitir(comandoMover(rumo));
-    },
+    aoMudarDirecao: (rumo) => { movToque.rumo(rumo); emitir(comandoMover(rumo)); },
     // 1–6: habilidades; 7–9 e 0: consumíveis na ordem da mochila (D-050, marco 24).
     aoAtalho: (indice) => {
       if (indice >= SLOTS_BARRA) {
@@ -712,7 +710,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       terreno?.animar(q.agoraMs, reduzido);
       visao.esmaecer(grupo?.[0] ? q.posicao(grupo[0]) : j ? posicaoVisual : null, grupo ? 10000 : dtMs);
       c3d?.cena.destrocos.iniciar();
-      ap.combos.desenhar(estado, q.agoraMs, q.alpha, c3d?.cena.destrocos);
+      ap.combos.desenhar(estado, q.agoraMs, q.alpha, c3d?.cena.destrocos, ctx);
       objetos.desenhar(estado, q.agoraMs, reduzido, vista, ctx.modo.vilasFechadas ? ctx.fase.refugios?.filter((r) => ctx.modo.vilasFechadas?.includes(r.regiao ?? '') ?? false) : undefined);
       sprites.desenhar(estado, ctx, posicaoDosCorpos, q.alpha, q.agoraMs, q.aoRemover);
       const g0 = performance.now(); palco.renderizar();

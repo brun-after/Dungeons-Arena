@@ -1,15 +1,18 @@
 import type { Graphics } from 'pixi.js';
 import type { EstadoJogo } from '../../../core/estado';
-import { eter, projetar, type UltimateAlquimica } from '../../../combat/alquimista/ultimates-tipos';
+import type { ContextoSimulacao } from '../../../core/contexto';
+import { destinoDaUltimate } from '../../../combat/alquimista/ultimates-impacto';
+import { buracoNegro, eter, projetar, type UltimateAlquimica } from '../../../combat/alquimista/ultimates-tipos';
 import type { P } from '../cena';
 import { CELULA_PX } from '../../camera-calculo';
-import { alturaBomba, borda, cores, faseNucleo } from './retorta-visual';
+import { alturaBomba, arremessoDeEter, borda, cores, faseNucleo, FATOR_FRASCO_ETER, TINTA } from './retorta-visual';
+import { desenharFrascoEmVoo } from '../../frasco-em-voo';
 import type { TrilhasDeResina } from './retorta-resina';
 
 type Projetar = (x:number,y:number)=>P;
 const tau=Math.PI*2;
-function disco(g:Graphics,p:P,r:number,giro:number,tom:number):void {
-  const x=p.x, y=p.y-r*1.7;
+function disco(g:Graphics,p:P,r:number,giro:number,tom:number,altura:number):void {
+  const x=p.x, y=p.y-altura;
   for (let j=0;j<2;j++) {
     if (j===1) g.circle(x,y,r).fill(0x080313).stroke({color:0xfff0ca,width:2});
     for (let i=0;i<6;i++) {
@@ -33,7 +36,7 @@ function disco(g:Graphics,p:P,r:number,giro:number,tom:number):void {
 
 function trajetoria(g: Graphics,u:UltimateAlquimica,proj:Projetar,tick:number,tresD:boolean,reduzido:boolean):void {
   const p=proj(u.x,u.y);
-  const { t, giro,raio }=faseNucleo(u,tick);
+  const { t, giro,raio,escala,altura,quebra }=faseNucleo(u,tick);
   const [cor,segunda]=cores(u);
   const lugar=(d:number,lado=0)=>projetar(u,u.rumo,d,lado);
   const ligar=(a:P,b:P,c:number,w=2)=>{
@@ -50,11 +53,22 @@ function trajetoria(g: Graphics,u:UltimateAlquimica,proj:Projetar,tick:number,tr
       else g.lineTo(c.x,c.y);
     }
     g.stroke({color:tom,width:t<0.16?2.6:1.2,alpha:t<0.16?0.94:0.5});
-    if(!tresD) disco(g,p,raio*CELULA_PX,reduzido?0:giro,tom);
+    if(!reduzido && quebra<1) {
+      const inicio=proj(u.mira.x,u.mira.y);
+      for(let i=0;i<12;i++) {
+        const a=i*2.4+quebra*quebra*2.6;
+        const d=CELULA_PX*(.39*(1-quebra)+(i%3*.22+.61)*Math.sin(Math.PI*quebra));
+        const x=inicio.x+(p.x-inicio.x)*quebra+d*Math.cos(a);
+        const y=inicio.y+(p.y-inicio.y)*quebra+d*(.64*Math.sin(a)-.52)-altura*CELULA_PX*.8;
+        const r=4*(1-quebra);
+        g.poly([x-r,y+r,x+r,y+r,x+Math.sin(a)*r,y-2*r]).fill(i%2?0xffefdc:tom);
+      }
+    }
+    if(!tresD) disco(g,p,raio*CELULA_PX,reduzido?0:giro,tom,altura*CELULA_PX*.8);
     if(!reduzido) for(let i=0;i<5;i++) {
       const a=giro+i*tau/5;
       for(let j=0;j<10;j++) {
-        const r=u.raio*(0.94-0.071*j);
+        const r=u.raio*escala*(0.94-0.071*j);
         const f=proj(u.x+Math.cos(a+0.14*j)*r,u.y+Math.sin(a+0.14*j)*r);
         if(!j)g.moveTo(f.x,f.y);
         else g.lineTo(f.x,f.y);
@@ -102,9 +116,21 @@ function trajetoria(g: Graphics,u:UltimateAlquimica,proj:Projetar,tick:number,tr
   }
 }
 
-export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha:number,tresD:boolean,reduzido:boolean,perto?:(x:number,y:number)=>boolean,resina?:TrilhasDeResina):void {
+export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha:number,tresD:boolean,reduzido:boolean,perto?:(x:number,y:number)=>boolean,resina?:TrilhasDeResina,ctx?:ContextoSimulacao):void {
   if(tresD) return;
   const tick=estado.tick+alpha;
+  for(const e of estado.entidades) {
+    const a=e.acao;
+    if(!a || e.morto || !buracoNegro(a.habilidadeId) || (perto && !perto(e.x,e.y))) continue;
+    const {voo,formar,altura,inclinacao}=arremessoDeEter((tick-a.inicioTick)/Math.max(1,a.lancamentoTick-a.inicioTick));
+    const mira={x:a.alvoX,y:a.alvoY};
+    const destino=ctx ? destinoDaUltimate({estado,ctx},e,mira) : mira;
+    const de=proj(e.px,e.py), ate=proj(destino.x,destino.y);
+    const x=de.x+(ate.x-de.x)*voo, y=de.y+(ate.y-de.y)*voo;
+    const h=(altura*(1-voo)+.55*voo)*CELULA_PX*.8;
+    const giro=(inclinacao+(reduzido ? 0 : voo*tau))*(ate.x<de.x?-1:1);
+    desenharFrascoEmVoo(g,x,y,voo,CELULA_PX*(reduzido ? .4 : 1),giro,TINTA.eter,1+(FATOR_FRASCO_ETER-1)*formar,h);
+  }
   for(const u of estado.ultimatesAlquimicas ?? []) {
     if (!perto || perto(u.x,u.y)) trajetoria(g,u,proj,tick,tresD,reduzido);
   }

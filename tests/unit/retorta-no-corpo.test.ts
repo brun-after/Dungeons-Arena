@@ -27,7 +27,9 @@ function ator(acervo = new AcervoDaRetorta()) {
   const ombro = osso('upperarm_l', raiz, 0.24, 1.4);
   const cotovelo = osso('lowerarm_l', ombro, 0, -0.38);
   const mao = osso('hand_l', cotovelo, 0, -0.32);
-  const direita = osso('hand_r', raiz, -0.32, 0.95);
+  const ombroD = osso('upperarm_r', raiz, -0.24, 1.4);
+  const cotoveloD = osso('lowerarm_r', ombroD, 0, -0.38);
+  const direita = osso('hand_r', cotoveloD, 0, -0.32);
   const arma = new Group();
   arma.name = 'arma-equipada-r';
   direita.add(arma);
@@ -35,10 +37,44 @@ function ator(acervo = new AcervoDaRetorta()) {
   const quadro = (r?: Retorta, agoraMs = 0, reduzido = false) => {
     efeito.atualizar(r, { tick: 5, agoraMs, reduzido }, camera, [arma]);
   };
-  return { acervo, efeito, quadro, cabeca, mao, raiz, arma, camera, malhas: efeito.materia };
+  return { acervo, efeito, quadro, cabeca, mao, direita, raiz, arma, camera, malhas: efeito.materia };
 }
 
 describe('sinais 3D de Alquimia no personagem', () => {
+  it('as duas mãos erguem a ampola de Éter a 5× e o voo se solta do corpo até a mira', () => {
+    const { efeito, quadro, mao, direita, raiz, camera, malhas } = ator();
+    const r = { pressao: 0, preparo: { a:'enxofre' as const } };
+    quadro(r);
+    const vidro = malhas.ampola;
+    if (!vidro) throw Error('Ampola ausente');
+    const normal = vidro.scale.x;
+    const conjurar = (progresso:number) => {
+      efeito.atualizar(r,{tick:1, agoraMs:1100*progresso, reduzido:false,
+        ultimate:{a:'eter', b:'resina', progresso, arremesso:{id:3, x:35, y:12, piso:1}}},camera,[]);
+      return vidro.getWorldPosition(new Vector3());
+    };
+    const erguido = conjurar(.4);
+    expect(vidro.scale.x).toBeCloseTo(5*normal);
+    for (const m of [mao,direita]) {
+      const p = m.getWorldPosition(new Vector3());
+      expect(p.y).toBeGreaterThan(raiz.position.y+.94);
+      expect(p.distanceTo(erguido)).toBeCloseTo(5*normal,1);
+    }
+    const meio = conjurar(.79);
+    expect(meio.y).toBeGreaterThan(erguido.y);
+    raiz.position.x += 2;
+    expect(conjurar(.79).distanceTo(meio)).toBeCloseTo(0);
+    const fim = conjurar(.9999);
+    expect(fim.x).toBeCloseTo(35.5,2);
+    expect(fim.z).toBeCloseTo(12.5,2);
+    expect(fim.y).toBeCloseTo(1+5*normal,2);
+    conjurar(1);
+    expect(vidro.visible).toBe(false);
+    quadro(r);
+    expect(vidro.visible).toBe(true);
+    expect(vidro.scale.x).toBeCloseTo(normal);
+  });
+
   it('a ultimate faz as duas correntes subirem das mãos até o encontro acima do rosto', () => {
     const { efeito, camera, malhas } = ator();
     function conjurar(progresso: number) {

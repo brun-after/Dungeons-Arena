@@ -28,6 +28,7 @@ import { processarCampos } from '../combat/tatica';
 import { atualizarAparencias, processarBuffsArmados, usarRefugio } from '../progression/buffs';
 import { sustentarFrenesi } from '../combat/frenesi';
 import { processarMovimentoClasse, trocarMovimento, usarMovimento } from '../combat/movimento-classe';
+import { controlarCorda } from '../combat/balanco';
 import { processarTirosDoBalanco } from '../combat/movimento-tiros';
 import { alvoOfensivoValido, iniciarAcao, processarAcoes, processarAutoAtaque, usarUltimate } from '../combat/acao';
 import { dispararArmadilhaEm, processarEfeitos, processarGatilhosDeEfeito } from '../combat/efeitos';
@@ -245,6 +246,9 @@ function aplicarComandos(
       // Marco 40 (13/11/2026, D-164): o movimento da classe.
       case 'movimentoClasse':
         if (!movimentoRetorta(estado, ctx, ator, cmd.botao, saida)) usarMovimento(estado, ctx, ator, saida, cmd.dx, cmd.dy, cmd.alvo, cmd.botao);
+        break;
+      case 'controlarCorda':
+        controlarCorda(ator, estado.tick, cmd);
         break;
       case 'trocarMovimento':
         trocarMovimento(estado, ctx, ator, saida);

@@ -4,6 +4,7 @@
 // (render/cena3d/atores3d.ts) usam o mesmo elenco: lá cada ator vai para a vaga do atlas; aqui, para o lugar dele.
 
 import { posarNaBorda } from './pose-relevo';
+import { posarDeslize } from './pose-deslize';
 import { ajustarPecaDruida, prepararDruidaHumano } from './druida/humano';
 import { ajustarClipe } from './druida/ossos';
 import { desenhoDeAljava, instrumentoDoDesenho } from '../../data/instrumentos';
@@ -428,6 +429,7 @@ export class ElencoVivo {
     }
     this.reagir(a, p, deGolpe || preparaMagia || base === 'conjurar', tocadas, tocar);
     a.mixer.update(0);
+    if (p.deslize && p.estado === 'parado') posarDeslize(a.ossos, p.deslize);
     if (a.bainha) a.bainha.arma.quaternion.copy(a.bainha.pega);
     for (const x of a.extras) {
       if (x.name === 'instrumento-de-classe') animarInstrumento(x,p,deGolpe || base==='conjurar');
