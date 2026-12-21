@@ -184,12 +184,22 @@ export class Vivos3d implements PalcoDosVivos {
     const v = lugar.travessia;
     const arremesso = pedido.instanteRetorta?.ultimate?.arremesso;
     if (arremesso) arremesso.piso = this.altura(arremesso.x, arremesso.y);
+    a.ator.raiz.rotation.set(0,0,0);
     if (pronto) this.elenco.atualizar(a.ator, v ? { ...pedido, travessia: v } : pedido, this.origem);
     else {
       // O equipamento do pedido novo pode ser incompatível com o esqueleto anterior.
       if (base !== this.reserva) this.elenco.posar(a.ator, { ...p, modelo: base.nome });
       a.ator.raiz.position.copy(this.origem);
       a.ator.raiz.rotation.y = Math.atan2(Math.cos(p.angulo), Math.sin(p.angulo));
+    }
+    if (lugar.deitarMs !== undefined) {
+      const t = Math.min(1,Math.max(0,lugar.deitarMs/850));
+      const curva = t*t*(3-2*t);
+      const corpo = a.ator.raiz;
+      corpo.rotation.set(-curva*Math.PI/2, Math.PI/4, 0,'YXZ');
+      corpo.position.x += curva*.44;
+      corpo.position.z += curva*.44;
+      corpo.position.y += curva*(.22+.014*Math.sin(lugar.deitarMs/630));
     }
     if (a.alvorada) {
       a.alvorada.visible = true;

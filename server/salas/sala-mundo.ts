@@ -38,6 +38,8 @@ import { DT_MS } from '../../src/core/loop';
 import { MercadoEmMemoria, type LojaDoMercado } from '../mercado-mundo';
 import { registrarLog } from '../metricas';
 import { atenderMercado, atenderSocial, publicarGrupo } from '../mundo-servicos';
+import { Comercio } from '../comercio';
+import { carregarAcampamentos } from '../acampamentos-conta';
 import { contaSocial } from '../conta-social';
 import { VinculosMundo } from '../vinculos-mundo';
 import { slotPermitido, slotValido, type PersistenciaMundo } from '../persistencia-mundo';
@@ -111,7 +113,7 @@ export class CoordenadorDoMundo {
   private cargaDeAcampamentos?: Promise<void>;
   prepararAcampamentos(): Promise<void> {
     return this.cargaDeAcampamentos ??= (async () => {
-      for (const { identidade, ficha } of await this.persistencia.listarAcampados?.() ?? []) {
+      for (const { identidade, ficha } of await carregarAcampamentos(this.persistencia,this.horaDoMundo())) {
         const dono = ficha.personagem.bolsa.personagemId;
         if (!this.acampados.has(dono)) this.acampados.set(dono, { identidade, ficha, salas: new Map() });
       }
@@ -137,6 +139,7 @@ export class CoordenadorDoMundo {
   }
 
   async atualizarAcampamentosAusentes(): Promise<void> {
+    for (const id of this.online.keys()) this.comercio.registrar(this.socialId(id));
     await this.prepararAcampamentos();
     for (const [dono, registro] of this.acampados) {
       if (this.reconciliarAusencia(dono, registro, this.horaDoMundo())) await this.gravarAcampamentosAusentes(registro);
@@ -301,12 +304,15 @@ export class CoordenadorDoMundo {
   private readonly perfis = new Map<string, Perfil>();
   readonly grupos: GruposDoMundo;
   readonly vinculos: VinculosMundo;
+  readonly comercio: Comercio;
 
   constructor(
     readonly persistencia: PersistenciaMundo,
     readonly conteudo: Conteudo = conteudoOficial(),
     readonly mercado: LojaDoMercado = new MercadoEmMemoria(),
+    dir?: string,
   ) {
+    this.comercio = new Comercio(BALANCE_PADRAO.mundo.lojaDungeon,this.horaDoMundo,dir);
     this.reino = reinoDoMundo(conteudo);
     this.continuo = modoPorId(conteudo, MODO_MUNDO).continuo === true || process.env.MUNDO_CONTINUO === '1';
     const g = BALANCE_PADRAO.mundo.grupo;
@@ -317,6 +323,7 @@ export class CoordenadorDoMundo {
   /** Quem entrou numa sala: o perfil e o lugar (o grupo mostra onde cada um está). */
   registrarPerfil(identidade: string, ficha: FichaDoMundo, lugar: string): void {
     const p = ficha.personagem;
+    this.comercio.registrar(this.socialId(identidade));
     this.perfis.set(identidade, { personagemId: p.bolsa.personagemId, nome: p.nome, classeId: p.bolsa.classeId, nivel: p.nivel });
     this.vinculos.entrou(identidade, { id: p.bolsa.personagemId, nome: p.nome }, contaSocial(separar(identidade).conta));
     const anterior = this.grupos.ativar(identidade);
@@ -579,6 +586,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       versaoConteudo: versaoDoConteudo(),
       portais: this.coordenador.portais,
       codigoDoJogador: (conta: string) => this.coordenador.codigoDoJogador(conta),
+      lote: this.coordenador.comercio.lote,
       acampados: this.coordenador.acampados,
       nivelDoAcampamento: (identidade: string) => this.coordenador.nivelDoAcampamento(identidade),
       contaSocial,
@@ -733,6 +741,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
     }
     if (!slotValido(o.slot) || !await slotPermitido(this.coordenador.persistencia, conta, o.slot)) throw new ServerError(400, 'slot_invalido');
     const slot = o.slot;
+    await this.coordenador.prepararAcampamentos();
     let ficha = await this.coordenador.carregar(conta, slot);
     if (!ficha && ehObjeto(o.criar) && typeof o.criar.classeId === 'string') {
       const nome = typeof o.criar.nome === 'string' ? o.criar.nome : '';

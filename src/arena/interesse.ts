@@ -43,7 +43,7 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
     entidades: publico.entidades.filter((e) => e.id === propriaId || ve(e)),
     // 16/11/2026 (D-184): a luz de XP só vai ao dono; 06/12/2026: o lobo entregador também (D-217), e o objeto
     // `soPara` só ao dono e ao grupo dele (D-218).
-    objetos: publico.objetos.filter((o) => ve(o) && (!SO_DO_DONO.has(o.tipo) || !o.ref || o.ref === propriaId) && (!o.soPara || mostraA(o.soPara, chave, propria.grupo))),
+    objetos: publico.objetos.filter((o) => (ve(o) || o.ref === 'errante') && (!SO_DO_DONO.has(o.tipo) || !o.ref || o.ref === propriaId) && (!o.soPara || mostraA(o.soPara, chave, propria.grupo))),
     projeteis: publico.projeteis.filter(ve),
     rastros: publico.rastros.filter(ve),
     respawns: publico.respawns.filter(ve),

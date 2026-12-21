@@ -122,3 +122,11 @@ body.toque .loot-proximo { bottom: auto; top: calc(96px + var(--seguro-topo, 0px
 .painel-loot .modal-corpo > * { flex:none; }
 .painel-loot .acoes-slot { position:sticky; bottom:0; background:#172125; padding:8px; border-radius:8px; }
 .painel-acampamentos .viagem-acampamento { color:#b9ead7; margin:.5em 0; }
+
+.paleta-lona { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0 }
+.amostra-lona { width:30px; height:30px; border-radius:50%; border:2px solid #151921; cursor:pointer }
+.amostra-lona[aria-pressed=true] { outline:2px solid #ffde92 }
+.grade-barraca { display:grid; gap:2px; width:min(100%,340px); max-height:40vh; overflow:auto; margin:auto }
+.casa-barraca { aspect-ratio:1; border:1px solid #7d8c7e; background:#365148; color:white; cursor:pointer; border-radius:4px }
+.casa-barraca:disabled { background:#222831; border-color:transparent; cursor:default }
+.casa-barraca:enabled:hover { outline:2px solid #ffde92 }

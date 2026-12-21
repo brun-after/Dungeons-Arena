@@ -139,7 +139,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
     const marcos = [...destinos, ...(atual ? marcosDoEstado(atual).filter((x) => x.tipo !== 'masmorra') : [])];
     const barracas = acampamentos.map(a => ({ ...mapa.ponto(a.x, a.y), a }));
     for (const p of barracas) ocupados.push({ x: p.x - 12, y: p.y - 25, largura: 24 });
-    for (const p of barracas) rotulo([p.a.nomeParty, p.a.criador].filter(Boolean).join(' · ') || t('mapa.marco.acampamento'), p.x, p.y - 22, '#164e80');
+    for (const p of barracas) rotulo(p.a.barraca ? p.a.criador ?? 'Party' : 'Meu', p.x, p.y - 22, '#164e80');
     for (const m of marcos) {
       if (m.tipo === 'acampamento') continue;
       const p = mapa.ponto(m.x, m.y);
@@ -147,7 +147,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
     }
     // Só os lugares de passagem, de caça e os ninhos levam rótulo no papel; os serviços ficam no índice.
     for (const m of marcos) {
-      if (!m.rotulo || !COM_ROTULO.has(m.tipo)) continue;
+      if (!m.rotulo || (!COM_ROTULO.has(m.tipo) && m.rotulo !== 'Mercador ambulante')) continue;
       const p = mapa.ponto(m.x, m.y);
       rotulo(m.rotulo, p.x, p.y, m.tipo === 'saida' ? '#2e5437' : m.tipo === 'ninho' ? '#82281d' : undefined);
     }

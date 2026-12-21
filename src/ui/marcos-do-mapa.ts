@@ -79,6 +79,7 @@ export function marcosDoEstado(estado: EstadoJogo): MarcoDoMapa[] {
   for (const o of estado.objetos) {
     if (o.tipo === 'fogueira' && ehDeAcampamento(o)) marcos.push({ tipo: 'acampamento', x: o.x, y: o.y, rotulo: t('mapa.marco.acampamento') });
     else if (o.tipo === 'pedra_save' || o.tipo === 'pedra_portal' || o.tipo === 'fogueira') marcos.push({ tipo: o.tipo, x: o.x, y: o.y });
+    else if (o.tipo === 'loja' && o.ref === 'errante') marcos.push({ tipo:'mercado', x:o.x,y:o.y,rotulo:'Mercador ambulante' });
     else if (o.tipo === 'loja' && o.ref === REF_NOTURNO) marcos.push({ tipo: 'noturno', x: o.x, y: o.y, rotulo: t('mapa.predio.noturno') });
     else if (o.tipo === 'porta_estrutura') marcos.push({ tipo: 'masmorra', x: o.x, y: o.y });
   }

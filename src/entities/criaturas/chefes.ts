@@ -15,7 +15,7 @@ import { presetDe } from './terreno';
 /** O tick das mecânicas: começa no primeiro encontro (a arena) e acaba com o chefe (os objetos somem). */
 export function processarChefes(estado: EstadoJogo, ctx: ContextoSimulacao, acordada: (e: Entidade) => boolean, saida: EventoSimulacao[]): void {
   for (const e of estado.entidades) {
-    if (e.arquetipo !== 'boss' || e.controlador !== 'ia' || !acordada(e) || !vivo(e)) continue;
+    if (e.bonecoAte || e.quedaPortal || e.arquetipo !== 'boss' || e.controlador !== 'ia' || !acordada(e) || !vivo(e)) continue;
     const m = presetDe(ctx, e)?.chefe;
     if (!m) continue;
     const c = criaturaDoChefe(e);

@@ -1,3 +1,7 @@
+import { Comercio } from '../../server/comercio';
+import { fatorDaOferta,quantidadeInicial } from '../../src/progression/estoques';
+import { vender } from '../../src/progression/loja';
+import { ticksDe } from '../../src/core/tempo';
 // Marco 47 (20/11/2026, D-190): a vitrine de armadura gerada das lojas — determinística pela semente e pela rodada,
 // renovada a cada dia do Mundo, com todos os propósitos, preço pela raridade, pelo grau e pelos efeitos.
 
@@ -153,5 +157,63 @@ describe('vitrine de armadura (D-190)', () => {
     comprar(c.estado, c.ctx, c.j, item.id, c.eventos);
     expect(c.b.ouro).toBe(ouro);
     expect(c.b.mochila.filter((m) => m.itemId === item.id)).toHaveLength(1);
+  });
+});
+
+describe('estoque do Mundo', () => {
+  it('conta cada jogador uma vez na semana anterior e compartilha o saldo por loja', () => {
+    let agora = 1_800_000_000_000;
+    const {ctx} = cena();
+    const comercio = new Comercio(ctx.balance.mundo.lojaDungeon,() => agora);
+    for (let i=0;i<11;i++) comercio.registrar(String(i));
+    comercio.registrar('1');
+    agora += 7*86400000;
+    comercio.registrar('12');
+    const lote = comercio.lote('a',1);
+    expect(lote.ativos).toBe(11);
+    expect(RARIDADES.map(r => quantidadeInicial(lote.ativos,r))).toEqual([8,7,6,5,4,3]);
+    expect(quantidadeInicial(0,'ultima')).toBe(1);
+    lote.vendidos.x = 5;
+    expect(comercio.lote('a',1).vendidos.x).toBe(5);
+    expect(comercio.lote('b',1).vendidos.x).toBeUndefined();
+    expect(comercio.lote('a',2).vendidos.x).toBeUndefined();
+  });
+  it('não debita compras recusadas, esgota e aceita revenda por três minutos', () => {
+    const {ctx,estado,loja,j,b,eventos} = cena('errante');
+    loja.lote = { ativos:0,rodada:9,vendidos:{} };
+    b.ouro = 0;
+    comprar(estado,ctx,j,'pocao_vida',eventos);
+    expect(loja.lote.vendidos).toEqual({});
+    b.ouro = 10000;
+    comprar(estado,ctx,j,'pocao_vida',eventos);
+    const depois = b.ouro;
+    comprar(estado,ctx,j,'pocao_vida',eventos);
+    expect(b.ouro).toBe(depois);
+    expect(eventos.at(-1)).toMatchObject({ t:'itemRecusado',motivo:'fora_do_estoque' });
+    b.mochila.push({ itemId:'lenha',invId:'madeira',qtd:1,ref:null });
+    vender(estado,ctx,j,'madeira',eventos);
+    expect(eventos.at(-1)).toMatchObject({ motivo:'nao_vendavel' });
+    const id = obter(b.mochila.find(i => i.itemId === 'pocao_vida')).invId;
+    vender(estado,ctx,j,id,eventos);
+    expect(loja.revendas?.[0]?.qtd).toBe(1);
+    comprar(estado,ctx,j,'pocao_vida',eventos);
+    expect(loja.revendas?.[0]?.qtd).toBe(0);
+    vender(estado,ctx,j,obter(b.mochila.find(i => i.itemId === 'pocao_vida')).invId,eventos);
+    estado.tick += ticksDe(180_000);
+    comprar(estado,ctx,j,'pocao_vida',eventos);
+    expect(eventos.at(-1)).toMatchObject({ motivo:'fora_do_estoque' });
+    const fatores = Array.from({ length:3000 },(_,i) => fatorDaOferta(loja,String(i),1.5));
+    expect([Math.min(...fatores),Math.max(...fatores)]).toEqual([.8,2]);
+  });
+  it('apotecário só oferece frascos e receitas, com rotação por abertura', () => {
+    const {ctx,loja} = cena('alquimista');
+    marcarVitrinesDaVila([loja],ctx,4,[1,10]);
+    const antes = [...loja.itens];
+    expect(antes.filter(i => i.startsWith('elixir_'))).toHaveLength(6);
+    expect(antes.filter(i => i.startsWith('receita_'))).toHaveLength(8);
+    marcarVitrinesDaVila([loja],ctx,4,[1,10]);
+    expect(loja.itens).toEqual(antes);
+    marcarVitrinesDaVila([loja],ctx,15,[1,10]);
+    expect(loja.itens).not.toEqual(antes);
   });
 });

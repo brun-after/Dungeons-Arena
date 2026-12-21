@@ -6,7 +6,10 @@ import { CELULA_PX } from '../camera-calculo';
 
 // Barraca de campanha em gomos, com duas abas abertas e o interior habitável.
 // Uma única geometria colorida por vértice, compartilhada pelas barracas da cena.
-export function modeloBarraca() {
+export function modeloBarraca(lona?: import('../../mundo/barracas').Lona) {
+  const perfil = lona?.formato === 'triangular' ? [0,.24,.48,.72,.98] :
+    lona?.formato === 'pavilhao' ? [0,.55,.95,.98,.98] : [0,.39,.72,.88,.98];
+  const tinta = new T.Color(lona?.cor ?? 0x396f71);
   const pos: number[] = [], cores: number[] = [];
   type P = [number, number, number];
   function face(cor: number, a: P, b: P, c: P, d?: P) {
@@ -31,20 +34,22 @@ export function modeloBarraca() {
   const ouro = 0xe9b65e, couro = 0x673e2a, linho = 0xf2d5a1;
   for (const lado of [-1,1]) {
     const ponto = (i: number, z: number): P => {
-      const x = [0,.39,.72,.88,.98][i] ?? 0;
-      const y = [1.89,1.68,1.23,.62,.04][i] ?? 0;
+      const x = perfil[i] ?? 0;
+      const y = (lona?.formato === 'triangular' ? [1.89,1.43,.97,.51,.04] : [1.89,1.68,1.23,.62,.04])[i] ?? 0;
       return [x * lado, y - (z === 0 ? .07 : 0), z];
     };
     for (let i = 0; i < 4; i++) {
-      for (const z of [-.82,0]) face([0x346565,0x396f71,0x295459,0x203e49][i] ?? 0,
+      for (const z of [-.82,0]) face(tinta.clone().multiplyScalar(1-i*.13).getHex(),
         ponto(i,z),ponto(i+1,z),ponto(i+1,z+.82),ponto(i,z+.82));
+      if (lona?.aberta === false) face(tinta.getHex(),ponto(i,.825),ponto(i+1,.825),[0,.04,.825]);
       face(0x233942,ponto(i,-.82),ponto(i+1,-.82),[0,.04,-.82]);
       for (const z of [-.82,.82]) haste(ponto(i,z),ponto(i+1,z),.043,ouro);
       haste(ponto(i,0),ponto(i+1,0),.017,linho);
     }
-    const canto: P = [lado*.86,.62,.86];
+    if (lona?.aberta === false) haste([0,.04,.84],[0,1.89,.84],.018,linho);
+    const canto: P = [lado*(perfil[3] ?? .86),.62,.86];
     face(0xac6435,ponto(0,.82),ponto(1,.82),ponto(2,.82),canto);
-    face(0xca8140,ponto(2,.82),ponto(4,.82),[lado*.73,.04,.87],canto);
+    face(0xca8140,ponto(2,.82),ponto(4,.82),[lado*.77,.04,.87],canto);
     haste(ponto(0,.82),canto,.022,linho);
     haste([lado*.74,.64,.855],[lado*.96,.65,.85],.04,ouro);
     for (const z of [-.73,.73]) {
@@ -100,7 +105,7 @@ function cupula() {
 }
 
 export class Acampamentos3d {
-  private readonly lona = modeloBarraca();
+  private readonly lonas = new Map<string,T.BufferGeometry>();
   private readonly tecido = new T.MeshStandardMaterial({ color: 0xaaaaaa, vertexColors: true, roughness: .94, side: T.DoubleSide });
   private readonly esfera = new T.SphereGeometry(1,48,18,0,Math.PI*2,0,Math.PI/2);
   private readonly objetos = new Map<string,T.Mesh>();
@@ -119,11 +124,12 @@ export class Acampamentos3d {
       vistos.add(o.objetoId);
       let m = this.objetos.get(o.objetoId);
       if (!m) {
-        m = barraca ? new T.Mesh(this.lona,this.tecido) : new T.Mesh(this.esfera,cupula());
+        m = barraca ? new T.Mesh(this.geometria(o.lona),this.tecido) : new T.Mesh(this.esfera,cupula());
         m.castShadow = m.receiveShadow = barraca;
         this.objetos.set(o.objetoId,m);
         this.cena.add(m);
       }
+      if (barraca) m.geometry = this.geometria(o.lona);
       m.position.set(o.x+.5,this.altura(o.x,o.y),o.y+.5);
       if (m.material instanceof T.ShaderMaterial) {
         m.scale.set(r,Math.min(4,r*.82),r);
@@ -144,6 +150,13 @@ export class Acampamentos3d {
     }
   }
 
+  private geometria(lona?: import('../../mundo/barracas').Lona) {
+    const chave = lona ? [lona.formato,lona.cor,lona.aberta].join('/') : '';
+    let g = this.lonas.get(chave);
+    if (!g) { g = modeloBarraca(lona); this.lonas.set(chave,g); }
+    return g;
+  }
+
   destruir() {
     for (const m of this.objetos.values()) {
       this.cena.remove(m);
@@ -152,6 +165,6 @@ export class Acampamentos3d {
     this.objetos.clear();
     this.esfera.dispose();
     this.tecido.dispose();
-    this.lona.dispose();
+    for (const g of this.lonas.values()) g.dispose();
   }
 }

@@ -4,6 +4,7 @@ import type CATALOGO from '../assets/cenario/catalogo.json';
 export type TipoArvore = 'raivosa' | 'cacadora' | 'pacifica' | 'fujona';
 
 export interface ArvoreViva {
+  plantada?: boolean;
   tipo: TipoArvore;
   modo: 'dormindo' | 'andando' | 'perseguindo' | 'fugindo';
   visual: { nome: keyof typeof CATALOGO; escala: number; x: number; y: number };

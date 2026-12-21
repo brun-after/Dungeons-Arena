@@ -39,6 +39,7 @@ function montar() {
       recebidas,
       avisos: () => recebidas.flatMap((m): AvisoDoMundo[] => (m.t === 'mundo' ? [m.aviso] : [])),
       acao: (acao: unknown) => { conexao.receber(JSON.stringify({ t: 'acaoMundo', acao })); },
+      cmd: (cmd: unknown) => { conexao.receber(JSON.stringify({ t: 'cmd', pacote: { sessaoId: bem.sessaoId, seq: ++seq.n, epocaSala: s.epoca, tickCliente: s.estado.tick, cmd } })); },
       interagir: (o: ObjetoNoMundo) => {
         posicionar(obter(buscarEntidade(s.estado, bem.entidadeId), 'entidade'), o.x, o.y);
         conexao.receber(JSON.stringify({ t: 'cmd', pacote: { sessaoId: bem.sessaoId, seq: ++seq.n, epocaSala: s.epoca, tickCliente: s.estado.tick, cmd: { t: 'interagir' } } }));
@@ -90,10 +91,38 @@ describe('acampamento da party', () => {
     posicionar(outro.e(), tenda.x + 4, tenda.y);
     dona.interagir(tenda);
     expect(dona.e().sono?.objetoId).toBe(tenda.objetoId);
+    dona.cmd({ t:'mover',dir:'E' });
+    dona.cmd({ t:'irPara',x:tenda.x+5,y:tenda.y });
+    dona.cmd({ t:'ataqueBasico' });
     rodar(65);
+    expect(dona.e()).toMatchObject({ x:tenda.x,y:tenda.y,sono:{ objetoId:tenda.objetoId },acao:null });
     dona.interagir(tenda);
     expect(dona.e().sono).toBeUndefined();
     expect(dona.e().descanso?.carga).toBeGreaterThan(0);
+  });
+
+  it('um acampamento e uma barraca por conta, com baú pessoal, edição e espera compartilhados', () => {
+    const { entrar, acampar, doAcampamento } = montar();
+    const dona = entrar('u1#1','Lia','personagem-lia');
+    const outra = entrar('u1#2','Lua','personagem-lua');
+    acampar(dona,0);
+    acampar(outra,1);
+    expect(outra.f.acampamento).toBeUndefined();
+    outra.interagir(obter(doAcampamento('caixa_acampamento','personagem-lia')[0],'caixa'));
+    expect(outra.avisos().at(-1)).toMatchObject({ tipo:'banco', titulo:'Meu baú pessoal' });
+    outra.acao({ a:'acampamentos',op:'ver' });
+    const aviso = outra.avisos().at(-1);
+    if (aviso?.tipo !== 'acampamentos') throw new Error('painel');
+    const r = obter(aviso.resumo?.[0],'resumo');
+    const b = obter(r.minhaBarraca,'edição');
+    const editar = (dx: number,dy: number) => outra.acao({ a:'acampamentos',op:'editar', destino:r.destino, estilo:{ dx,dy,cor:0xa64338,aberta:false,formato:'pavilhao' } });
+    editar(0,0);
+    expect(dona.f.acampamento?.lonaDono).toBeUndefined();
+    editar(b.dx,b.dy);
+    expect(dona.f.acampamento?.lonaDono?.aberta).toBe(false);
+    expect(doAcampamento('barraca_acampamento','personagem-lia')).toHaveLength(1);
+    editar(b.dx,b.dy);
+    expect(outra.avisos().at(-1)).toMatchObject({ tipo:'recusa' });
   });
 
   it('a barreira cresce, uma segunda ficha usa a vaga e a revogação encerra o sono', () => {

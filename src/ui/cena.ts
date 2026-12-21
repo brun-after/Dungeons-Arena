@@ -347,7 +347,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       emitir({ t: 'usarHabilidade', id: 'lanca_errante', alvo: alvoDaLanca(o.estado(), ctx, local, camera, ponto) ?? hostil?.id ?? c });
       return false;
     }
-    if (miraPocao.tocar(hostil?.id)) return false;
+    if (miraPocao.tocar(hostil?.id,c)) return false;
     if (movToque.tocar(c) || golpeQuebravel.tocar(c, performance.now()) || cliqueObjeto.tocar(c, performance.now())) return false; // D-203: a loja clicada abre
     golpeQuebravel.esquecer();
     if (!hostil) {

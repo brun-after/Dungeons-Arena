@@ -48,3 +48,36 @@ O filtro automático padrão guarda uma unidade de cada equipamento e uma pilha 
 ## Validação
 
 Os testes em [pocoes.test.ts](../tests/unit/pocoes.test.ts) conferem as receitas, a troca de materiais, a escolha de alvos, a renovação em voo, as fontes e o excedente de loot.
+
+## Lojas do Mundo
+
+A cada abertura da cidade, o apotecário mantém quatro poções básicas e sorteia dez poções, oito receitas e seis dos vinte elixires exclusivos. Os elixires não têm receita nem entram no sorteio de itens das dungeons. O ferreiro renova a vitrine e os equipamentos adicionais. O generalista renova os materiais. As mercadorias da cidade não esgotam.
+
+As dungeons renovam na semana comercial do servidor. As bancas ambulantes renovam na troca de vendedor. Uma visita de evento dura o equivalente a um dia ou uma noite. O multiplicador de preço de cada produto fica entre 0,8 e 2 durante a visita. Ambulantes recusam materiais comuns e incomuns. As vendas a eles são finais. A mercadoria pode ser comprada por qualquer visitante por até três minutos ou até a partida.
+
+A quantidade inicial de cada produto fora das cidades é uma fração das contas distintas ativas na semana comercial anterior, arredondada para cima, com mínimo de um exemplar. Comum recebe 70%, incomum 60%, raro 50%, épico 40%, lendário 30% e última 20%. O coordenador mantém as contagens e os saldos em comercio.json no volume de dados. Sem histórico, começa com um exemplar. As revendas temporárias permanecem apenas na sala.
+
+## Elixires do apotecário
+
+| Elixir | Efeito | Ouro base |
+| --- | --- | ---: |
+| Bosque de Bolso | Plante uma árvore no chão escolhido. Ela dura cinco minutos. | 3200 |
+| Coração de Carvalho | Desperte uma árvore. Ela acompanha você e luta até perder toda a vida. | 9200 |
+| Teatro de Palha | Transforme os inimigos próximos do alvo em bonecos de treino por 20 s. Conservam a vida e não atacam. | 8500 |
+| Alçapão do Acaso | Em 3 s, um portal leva você ou o inimigo escolhido e os vizinhos a outro ponto da região. | 6700 |
+| Areia de Ontem | Remova a recarga das suas habilidades e recupere toda a mana. | 8100 |
+| Nove Gargantas | Por 18 s, seus ataques básicos alcançam quatro células além do normal e atingem oito alvos extras. | 5400 |
+| Aurora Engarrafada | Purifique seu grupo e proteja todos contra dano por 6 s. | 8900 |
+| Procissão dos Ausentes | O grupo desaparece por até 12 s e atravessa corpos por 20 s. | 4900 |
+| Catedral de Vidro | Envolva o grupo em escudos de 350 pontos por 30 s e intercepte projéteis por 10 s. | 7100 |
+| Cauda de Cometa | Corra 120% mais rápido por 25 s e atravesse corpos. Esquiva de 60% durante a corrida. | 4600 |
+| Baile dos Traidores | Enfeitice os inimigos ao redor do alvo por 9 s, voltando-os contra os próprios aliados. | 7400 |
+| Inverno Imóvel | Congele os inimigos por 8 s e aumente o dano que recebem em 65% por 15 s. | 6900 |
+| Eclipse de Veludo | Apague a visão e silencie os inimigos durante 12 s. | 5700 |
+| Banquete Astral | Por 30 s, o grupo recupera 30 de vida e 15 de mana por pulso. | 6300 |
+| Pomar de Brasas | Enraíze os inimigos por 6 s e incendeie a área atingida por 10 s, causando 28 de dano por pulso. | 6200 |
+| Coro dos Gigantes | O grupo causa 75% mais dano durante 20 s. Os ataques básicos atingem mais três alvos. | 7800 |
+| Dízimo Rubro | Os inimigos sangram por 15 s. Cada golpe contra eles cura o atacante em 25 pontos. | 5900 |
+| Sol na Garganta | Durante 15 s, garanta críticos e atravesse alvos com projéteis. Sua próxima magia recebe 150% de dano extra. | 8300 |
+| Silêncio das Coroas | Dissipe até oito bênçãos por inimigo e reduza o dano que causam e a cura recebida em 70% por 18 s. | 6500 |
+| Mil Tambores | Por 20 s, reduza a recarga dos ataques básicos do grupo em 65% e acrescente 35 de dano a cada golpe básico. | 6800 |

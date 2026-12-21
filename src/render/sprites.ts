@@ -117,6 +117,7 @@ export function desenharSilhueta(g: Graphics, arquetipo: Arquetipo, cor: number)
 
 /** A mesma escolha para a preparação e o desenho evita baixar a folha 2D do ator 3D. */
 export function modeloVivoDe(e: Entidade, modelo: string, tick: number): string {
+  if (e.bonecoAte) return modelo;
   const chefe = e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null;
   return chefe ?? modeloDaForma(e, tick) ?? chaveDaSkin(e.aparencia?.skin, modelo) ?? modelo;
 }
@@ -295,6 +296,7 @@ export class CamadaEntidades {
 
   /** O modelo da entidade (null: silhueta). */
   private fonteDe(e: Entidade, ctx: ContextoSimulacao, trocado?: string): EscolhaDeFonte | null {
+    if (e.bonecoAte) return { modelo:ctx.conteudo.presets.get('boneco')?.modelo ?? 'generico' };
     const astral = e.movimentoClasse?.modo?.astral;
     if (astral && !this.o.vivos?.aparencia && this.o.personagens?.existe('forma_' + astral)) return { modelo: 'forma_' + astral };
     if (e.formaPocao && this.o.personagens?.existe('forma_' + e.formaPocao.animal)) return { modelo: 'forma_' + e.formaPocao.animal };
@@ -327,7 +329,7 @@ export class CamadaEntidades {
     const coresRunas = runas ? coresDasRunas(estado.entidades) : null;
     for (const e of corposEmCena(estado, this.marcadores)) {
       vistos.add(e.id);
-      if (e.arvore) {
+      if (e.arvore && !e.bonecoAte) {
         this.o.arvores?.desenhar(e, e.arvore, ctx, { local, posicao, proj, agoraMs, tickVisual, reduzido, oculto: this.o.oculto });
         continue;
       }
@@ -386,7 +388,7 @@ export class CamadaEntidades {
       const [dtx, dty] = [frente.x - pt.x, frente.y - pt.y];
       const norma = Math.hypot(dtx, dty) || 1;
       if (Math.abs(dtx) > 0.01) m.sentido = dtx > 0 ? 1 : -1;
-      m.raiz.alpha = alfaDoCorpo(e, estado.tick) * (ajuste?.alfa ?? 1) * (ajuste?.travessia?.alfa ?? 1);
+      m.raiz.alpha = (e.quedaPortal ? Math.max(0,Math.min(1,(e.quedaPortal.fim-estado.tick)/140)) : 1) * alfaDoCorpo(e, estado.tick) * (ajuste?.alfa ?? 1) * (ajuste?.travessia?.alfa ?? 1);
       m.raiz.visible = e.id === this.o.idLocal || (!sumidoPara(e, local, estado.tick, ctx.modo) && !(this.o.oculto?.(p.x, p.y) ?? false));
       if (this.o.rotulos) {
         m.sobre.position.set(pt.x, pt.y);
@@ -542,8 +544,9 @@ export class CamadaEntidades {
     const vivo = emVivo && this.o.vivos
       ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado, retorta: e.retorta,
         instanteRetorta: q.instanteRetorta, deslize: q.ajuste?.deslize,
-      }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
+      }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: e.quedaPortal ? -80*Math.max(0,1-(e.quedaPortal.fim-q.tick)/180) : q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
         travessia: q.ajuste?.travessia, jogador: e.arquetipo === 'jogador', druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
+        ...(e.sono && { deitarMs: msDe(q.tick-e.sono.inicio) }),
         astral: movimento?.astral, impulso: movimento?.impulso, impulsoMs: q.ajuste?.desdeMs ?? 0,
         ira: ira ? { basico: !!habilidade && ehBasico(e, habilidade), reduzido: q.reduzido } : undefined,
         rastro: m.golpe && RASTRO_DE_PERTO.has(m.golpe) ? (ira ? COR_FRENESI : m.corRastro) : null }) // D-221: a cena 3D põe no lugar

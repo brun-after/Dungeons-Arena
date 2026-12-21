@@ -88,7 +88,8 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
   if (!(o.supabaseUrl && o.supabaseChaveServico)) registrarLog('mundo_sem_nuvem', {});
   // Marco 30 (D-129): os anúncios do mercado ficam no mesmo Supabase (ou na memória).
   const mercado: LojaDoMercado = o.supabaseUrl && o.supabaseChaveServico ? new MercadoSupabase(o.supabaseUrl, o.supabaseChaveServico) : new MercadoEmMemoria();
-  const coordenador = new CoordenadorDoMundo(persistencia, conteudoMundo, mercado);
+  const coordenador = new CoordenadorDoMundo(persistencia, conteudoMundo, mercado, o.dirDados);
+  await coordenador.comercio.carregar();
   SalaMundoColyseus.coordenador = coordenador;
   // 09/11/2026 (D-144): as regiões montadas de antemão (a primeira sala de cada uma não trava o servidor).
   if (o.aquecerMundo) coordenador.aquecer();
@@ -192,9 +193,9 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     const conta = token ? await persistencia.autenticar(token) : null;
     if (!conta) return resposta(401, { ok: false, motivo: 'sem_conta' });
     const [limiteSlots, resumos] = await Promise.all([persistencia.limiteDeSlots(conta), persistencia.listar(conta)]);
+    await coordenador.prepararAcampamentos();
     const personagens = await Promise.all(resumos.filter(r => r.slot <= limiteSlots).map(async resumo => {
       const ficha = await coordenador.carregar(conta, resumo.slot);
-      if (ficha) await coordenador.prepararAcampamentos();
       if (ficha) coordenador.sincronizarAcampamentos(ficha, conta, resumo.slot, false);
       const e = ficha ? conferirPersonagem(ficha.personagem, ctxCertificacao, 'previa', 'previa')?.entidade : null;
       // 14/12/2026: os acampamentos e o estado de cada um, para a tela de escolha.
@@ -256,6 +257,10 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     gracefullyShutdown: false,
   });
   await servidor.listen(o.porta);
+  const relogioComercio = setInterval(() => {
+    void coordenador.comercio.salvar().catch(() => { registrarLog('mundo_gravacao_falhou',{motivo:'comercio'}); });
+  },5000);
+  relogioComercio.unref();
   let emAndamento: Promise<void> | undefined;
   const relogioDosAcampamentos = setInterval(() => {
     emAndamento ??= coordenador.atualizarAcampamentosAusentes()
@@ -271,7 +276,9 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     encerrar: async () => {
       clearInterval(relogioDosAcampamentos);
       await emAndamento;
+      clearInterval(relogioComercio);
       await servidor.gracefullyShutdown(false);
+      await coordenador.comercio.salvar();
     },
   };
 }

@@ -15,7 +15,7 @@ export function estoqueDeDungeon(conteudo: Conteudo, reino: Reino, nivel: number
 }
 
 export function ofertasDoMundo(estado: EstadoJogo, ctx: ContextoSimulacao, loja: ObjetoNoMundo): string[] {
-  if(!ctx.fase.exterior) return [];
+  if(!ctx.fase.exterior || loja.ref === 'alquimista' || loja.ref === 'errante') return [];
   const r=ctx.balance.mundo.ofertas;
   const periodo=ticksDe(r.periodoS*1000), duracao=ticksDe(r.duracaoS*1000);
   // A origem é compartilhada pelo servidor na mesma sala; nunca usa Date.now no núcleo.
@@ -50,7 +50,7 @@ export function estoqueSemanalDaDungeon(conteudo: Conteudo, territorio: Reino, d
   const s = `${dungeon.id}/${semana}`;
   const chance = (nome: string, pct: number) => hashTexto(`${s}/${nome}`) % 10_000 < pct * 100;
   const embaralhar = (lista: readonly string[], nome: string) => [...lista].sort((a, b) => hashTexto(`${s}/${nome}/${a}`) - hashTexto(`${s}/${nome}/${b}`) || a.localeCompare(b));
-  const vendavel = (i: Item) => i.valorBase > 0 && i.tipo !== 'chave' && i.nivelMinimo <= dungeon.nivel + r.nivelFolga;
+  const vendavel = (i: Item) => i.valorBase > 0 && !i.id.startsWith('elixir_') && i.tipo !== 'chave' && i.nivelMinimo <= dungeon.nivel + r.nivelFolga;
   const daRaridade = (raridade: Item['raridade']) => [...conteudo.itens.values()].filter((i) => i.raridade === raridade && vendavel(i)).map((i) => i.id);
   const vila = [...new Set(Object.values(territorio.lojas).flat())].filter((id) => { const i = conteudo.itens.get(id); return !!i && vendavel(i); });
   const raros = embaralhar(daRaridade('raro'), 'raro');
@@ -69,11 +69,12 @@ export function estoqueSemanalDaDungeon(conteudo: Conteudo, territorio: Reino, d
  * Marco 47 (20/11/2026, D-190): a loja da dungeon na semana: o estoque fixo sorteado e a vitrine de armadura com o
  * perfil das dungeons (raridade mínima incomum), renovada na mesma semana.
  */
-export function aplicarEstoqueDaDungeon(objetos: ObjetoNoMundo[], ctx: ContextoSimulacao, territorio: Reino, dungeon: { id: string; nivel: number }, semana: number): void {
+export function aplicarEstoqueDaDungeon(objetos: ObjetoNoMundo[], ctx: ContextoSimulacao, territorio: Reino, dungeon: { id: string; nivel: number }, semana: number, lote?: import('../progression/estoques').ObterLote): void {
   const itens = estoqueSemanalDaDungeon(ctx.conteudo, territorio, dungeon, semana, ctx.balance.mundo.lojaDungeon);
   for (const o of objetos) {
     if (o.tipo !== 'loja') continue;
     o.itens = [...itens];
+    if (o.lote?.rodada !== semana) o.lote = lote?.(dungeon.id+'/'+o.objetoId,semana) ?? { ativos:0, vendidos:{},rodada:semana };
     o.vitrine = ctx.conteudo.sorteio.lojas.perfilDungeon;
     o.rodadaVitrine = semana;
     o.nivelVitrine = dungeon.nivel;
@@ -88,7 +89,27 @@ export function marcarVitrinesDaVila(objetos: ObjetoNoMundo[], ctx: ContextoSimu
   const r = ctx.conteudo.sorteio;
   const n = Math.max(1, Math.round((nivel[0] + nivel[1]) / 2));
   for (const o of objetos) {
-    if (o.tipo !== 'loja' || o.ref === null || !oficioComVitrine(r, o)) continue;
+    if (o.tipo !== 'loja' || o.ref === null) continue;
+    if (o.abertura !== dia && ['alquimista','ferreiro','mercado','mercador'].includes(o.ref)) {
+      o.abertura = dia;
+      const sortear = (ids: string[], n: number) => {
+        const peso = (id: string) => hashTexto([o.objetoId,dia,id].join('/'));
+        return ids.sort((a,b) => peso(a)-peso(b)).slice(0,n);
+      };
+      const itens = [...ctx.conteudo.itens.values()];
+      const ids = (f: (i: Item) => boolean) => itens.filter(f).map(i => i.id);
+      if (o.ref === 'alquimista') {
+        const receitas = ids(i => i.tipo === 'receita');
+        o.itens = [...new Set(['pocao_vida','pocao_mana','pocao_vida_maior','pocao_mana_maior',
+          ...sortear(receitas.map(id => id.slice(8)),10),...sortear(receitas,8),...sortear(ids(i => i.id.startsWith('elixir_')),6)])];
+      } else {
+        o.baseLoja ??= [...o.itens];
+        if (o.ref === 'mercado') o.baseLoja = [...new Set([...o.baseLoja,'pergaminho_retorno','pergaminho_entregador','montaria_de_aluguel'])];
+        const tipo = o.ref === 'ferreiro' ? 'equipamento' : 'material';
+        o.itens = [...new Set([...o.baseLoja,...sortear(ids(i => i.tipo === tipo && i.dropavel && i.valorBase > 0 && i.nivelMinimo <= n+5 && i.raridade !== 'ultima'),5)])];
+      }
+    }
+    if (!oficioComVitrine(r, o)) continue;
     if (o.vitrine === r.lojas.perfilVila && o.rodadaVitrine === dia && o.nivelVitrine === n) continue;
     o.vitrine = r.lojas.perfilVila;
     o.rodadaVitrine = dia;

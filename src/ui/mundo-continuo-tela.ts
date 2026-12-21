@@ -34,7 +34,7 @@ export interface MundoContinuoNaTela {
   aoMedirRegiao: ((regiaoId: string, ms: number) => void) | null;
 }
 
-export type PontoDeAcampamento = import('../mundo/painel-acampamentos').IdentificacaoCamp & { abrir?: () => void; regiao: string; x: number; y: number };
+export type PontoDeAcampamento = import('../mundo/painel-acampamentos').IdentificacaoCamp & { barraca?: true; abrir?: () => void; regiao: string; x: number; y: number };
 
 export function acampamentosNoMapa(pontos: readonly PontoDeAcampamento[], atlas: Pick<MundoContinuoNaTela, 'areaDe'> | null): readonly PontoDeAcampamento[] {
   if (!atlas) return pontos;

@@ -33,7 +33,7 @@ export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly 
     for (const [i, a] of locais.entries()) {
       const barraca = document.createElementNS(ns, 'path');
       barraca.setAttribute('d', TRACADO_BARRACA);
-      barraca.setAttribute('transform', `translate(${p.x + (i - (locais.length - 1) / 2) * 24} ${p.y - 28})`);
+      barraca.setAttribute('transform', `translate(${p.x + (i - (locais.length - 1) / 2) * 55} ${p.y - 28})`);
       barraca.setAttribute('fill', a.cor ?? AZUL_BARRACA);
       barraca.style.pointerEvents = 'all';
       barraca.style.cursor = 'pointer';
@@ -48,7 +48,13 @@ export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly 
       barraca.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); a.abrir?.(); }
       });
-      marcadores.append(barraca);
+      const nome = document.createElementNS(ns, 'text');
+      nome.setAttribute('x', String(p.x+(i-(locais.length-1)/2)*55));
+      nome.setAttribute('y', String(p.y-46));
+      nome.setAttribute('text-anchor','middle');
+      nome.style.cssText = 'font-size:12px;fill:#fff;stroke:#14243b;paint-order:stroke;stroke-width:3px;pointer-events:none';
+      nome.textContent = a.barraca ? a.criador ?? 'Party' : 'Meu';
+      marcadores.append(barraca,nome);
     }
     if (vista) {
       grupo.setAttribute('role', 'button'); grupo.setAttribute('tabindex', '0');

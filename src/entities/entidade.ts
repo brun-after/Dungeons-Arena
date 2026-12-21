@@ -76,7 +76,6 @@ export interface DadosInvocacao {
   donoId: EntidadeId;
   expiraTick: number;
   dominado: boolean;
-  /** Marco 10A-3: comportamento, avatar (isca que bloqueia e atrai), golpes que o avatar ainda aguenta. */
   comportamento: ComportamentoInvocacao;
   avatar: boolean;
   golpesRestantes: number;
@@ -85,7 +84,6 @@ export interface DadosInvocacao {
   criadoTick: number;
   /** Cascata de dominação: 0 para invocações, 1 para dominados, 2 para quem um dominado dominou… */
   nivelDominacao: number;
-  /** Mortos do Necromante têm atributos próprios; o modelo só guarda a semelhança visual. */
   /** 01/11/2026: reservas cumulativas; curar HP não repõe estas reservas. */
   /** Marco 39 (D-148): o estilo de invocação do dono ao invocar (% de dano a mais). */
   estiloPct?: number;
@@ -385,6 +383,8 @@ export interface Entidade {
   defesa: number;
   /** Marco 28 (D-127): o % de dano dos itens equipados (derivado em recalcularFicha). */
   danoItensPct?: number;
+  bonecoAte?: number;
+  quedaPortal?: { x:number; y:number; fim:number };
   sono?: { objetoId: string; inicio: number };
   descanso?: { fim: number; carga: number; fracaoMana: number };
   agressaoAcampamento?: { objetoId: string; tick: number };

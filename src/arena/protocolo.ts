@@ -152,10 +152,11 @@ export function lerComando(v: unknown): Comando | null {
       if (v.circulo !== undefined) return inteiro(v.circulo) ? { t: 'selecionarAlvo', alvo: null, circulo: v.circulo } : null; // Marco 60 (D-215)
       if (v.travar === undefined) return { t: 'selecionarAlvo', alvo: v.alvo };
       return typeof v.travar === 'boolean' ? { t: 'selecionarAlvo', alvo: v.alvo, travar: v.travar } : null;
-    case 'usarItem':
+    case 'usarItem': {
       if (v.estudar !== undefined) return v.estudar === true && id(v.invId) && v.alvo === undefined ? { t: 'usarItem', invId: v.invId, estudar: true } : null;
-      if (v.alvo !== undefined && !id(v.alvo)) return null;
-      return id(v.invId) ? { t: 'usarItem', invId: v.invId, ...(v.alvo !== undefined && { alvo: v.alvo }) } : null;
+      const alvo = id(v.alvo) ? v.alvo : lerCelula(v.alvo);
+      return id(v.invId) && (v.alvo === undefined || alvo) ? { t:'usarItem',invId:v.invId,...(alvo && { alvo }) } : null;
+    }
     case 'criarPortais':
       return inteiro(v.qtd) && v.qtd > 0 && v.qtd <= 1000 ? { t: 'criarPortais', qtd: v.qtd } : null;
     case 'prepararPocao':

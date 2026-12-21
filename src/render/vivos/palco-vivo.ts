@@ -51,6 +51,7 @@ export interface LugarDoVivo {
   druida?: boolean;
   astral?: import('../../combat/druida/dados').Animal | undefined;
   impulso?: import('../../combat/druida/dados').Animal | undefined;
+  deitarMs?: number;
   impulsoMs?: number;
   x: number;
   y: number;

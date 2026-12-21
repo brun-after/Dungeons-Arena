@@ -1,3 +1,4 @@
+import { elixires } from '../progression/elixires';
 import type { Comando } from '../core/comandos';
 import { faixaDeJogo } from './aviso';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -28,11 +29,13 @@ function botao(rotulo: string, acao: () => void): HTMLButtonElement {
 
 export function mirarPocao(ui: HTMLElement, jogador: () => Entidade | undefined, enviar: Emitir, ctx: ContextoSimulacao) {
   let invId = '';
+  let terreno = false;
   const mira = el('div', 'mira-pocao');
   mira.setAttribute('role', 'status');
   function cancelar() {
     if (!invId) return false;
     invId = '';
+    terreno = false;
     mira.remove();
     return true;
   }
@@ -41,6 +44,20 @@ export function mirarPocao(ui: HTMLElement, jogador: () => Entidade | undefined,
       cancelar();
       const item = jogador()?.bolsa?.mochila.find((i) => i.invId === cmd.invId);
       const r = item && receitasPocoes.get(item.itemId);
+      const f = item && elixires.get(item.itemId);
+      if (f && f.alvo !== 'proprio' && f.alvo !== 'grupo') {
+        invId = cmd.invId;
+        terreno = f.alvo === 'chao' || f.alvo === 'arvore';
+        const alvo = terreno ? f.alvo === 'chao' ? 'um lugar livre' : 'uma árvore' : 'um inimigo';
+        mira.replaceChildren(f.nome + ' · Escolha ' + alvo + ' a até 10 células',botao('Cancelar',cancelar));
+        if (f.alvo === 'portal') mira.append(botao('Em mim e ao redor',() => {
+          const eu = jogador();
+          if (eu && invId) enviar({ t:'usarItem',invId,alvo:eu.id });
+          cancelar();
+        }));
+        faixaDeJogo(ui).append(mira);
+        return;
+      }
       if (r?.alvo === 'hostil') {
         invId = cmd.invId;
         mira.replaceChildren((ctx.conteudo.itens.get(r.itemId)?.nome ?? r.itemId) + ' · Escolha um inimigo em até ' + String(r.raio) + ' células', botao('Cancelar', cancelar));
@@ -50,12 +67,13 @@ export function mirarPocao(ui: HTMLElement, jogador: () => Entidade | undefined,
     }
     enviar(cmd);
   };
-  return { emitir, cancelar, tocar(alvo?: string) {
+  return { emitir, cancelar, tocar(id?: string,ponto?: import('../core/comandos').Celula) {
     if (!invId) return false;
+    const alvo = terreno ? ponto : id;
     if (alvo) {
       enviar({ t: 'usarItem', invId, alvo });
       cancelar();
-    } else mira.replaceChildren('Selecione um inimigo visível ou cancele a mira.', botao('Cancelar', cancelar));
+    }
     return true;
   } };
 }
