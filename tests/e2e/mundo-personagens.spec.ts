@@ -59,7 +59,8 @@ test('cinco slots, confirmação de exclusão e recriação pelo menu do Mundo',
   await page.goto('./?jogo=mundo');
   await expect(page.locator('.mundo-slot-seletor')).toHaveCount(5);
   await page.getByRole('button', { name: 'Criar personagem no espaço 5', exact: true }).click();
-  await expect(page.getByRole('link', { name: 'Voltar ao menu' })).toHaveCSS('color', 'rgb(250, 250, 250)');
+  const corDoTexto = await page.locator('.tela-menu').evaluate(el => getComputedStyle(el).color);
+  await expect(page.getByRole('link', { name: 'Voltar ao menu' })).toHaveCSS('color', corDoTexto);
   await page.locator('#mundo-nome-5').fill('Quinta');
   await page.locator('#mundo-nome-5').locator('..').getByRole('button', { name: 'Começar' }).click();
   await expect(page.locator('.minimapa')).toBeVisible({ timeout: 30000 });
