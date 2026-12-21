@@ -150,5 +150,7 @@ export type Pratica = keyof typeof praticas;
 
 export function praticaDe(aula: Licao) {
   const id = aula.id === 'emboscada' ? aula.id : aula.treino?.[0];
-  if (id && Object.hasOwn(praticas,id) && praticas[id as Pratica].id === aula.id) return id as Pratica;
+  if (!id || !Object.hasOwn(praticas,id)) return undefined;
+  const chave = id as Pratica;
+  return praticas[chave].id === aula.id ? chave : undefined;
 }
