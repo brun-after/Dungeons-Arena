@@ -104,10 +104,15 @@ export class Encantos3d {
     const alvo = c.fila.length ? estado.entidades.find(e => e.id === c.fila[0]) : undefined;
     const voo = estado.tick >= c.disparo && alvo;
     const g = voo ? Math.atan2(c.y-voo.y,voo.x-c.x) : Math.PI/4;
-    const h = y+(voo ? 1 : 2.16+.084*Math.sin(4*t));
+    // Em espera, a lança fica inclinada junto ao ombro, fora da coluna da barra
+    // de vida e do emblema. Em voo o centro volta à posição simulada.
+    const h = y+(voo ? 1 : 1.52+.075*Math.sin(4*t));
     const cos = Math.cos(g), sen = Math.sin(g);
-    const haste = (l: THREE.InstancedMesh, tinta: number, d: number, r: number, largo: number) => {
-      this.por(l,tinta,x+d*cos,h,z-d*sen,r,largo,r,g,Math.PI/2);
+    const a = voo ? 0 : .88;
+    const haste = (l: THREE.InstancedMesh, tinta: number, d: number, r: number, largo: number, lado = 0, angulo = 0) => {
+      const u = (voo ? 0 : 1.31) + d*Math.cos(a) - lado*Math.sin(a);
+      const v = d*Math.sin(a) + lado*Math.cos(a);
+      this.por(l,tinta,x+u*cos,h+v,z-u*sen,r,largo,r,g,Math.PI/2+a+angulo);
     };
     haste(this.metal,0x493343,-.22,.054,1.64);
     haste(this.cristal,cor,-.13,.079,1.01);
@@ -116,13 +121,14 @@ export class Encantos3d {
     haste(this.cristal,cor,.844,.185,.479);
     haste(this.cristal,luz,.958,.115,.39);
     for (const s of [-1,1]) {
-      this.por(this.cristal,ouro,x+.53*cos,h+s*.13,z-.53*sen,.083,.28,.09,g,Math.PI/2-s*.72);
-      this.por(this.cristal,cor,x-.74*cos,h+s*.083,z+.74*sen,.074,.36,.057,g,Math.PI/2+s*.39);
+      haste(this.cristal,ouro,.53,.083,.28,s*.13,s*.72);
+      haste(this.cristal,cor,-.74,.074,.36,s*.083,-s*.39);
     }
     if (voo) haste(this.cristal,cor,-1.26,.053,.72);
     else for (let i=0; i<5; i++) {
-      const a = 4*t+i*volta/5;
-      this.por(this.cristal,c.manual ? ouro : cor,x+.32*sen*Math.cos(a),h+.32*Math.sin(a),z+.32*cos*Math.cos(a),.052,.103,.052,g,Math.PI/2);
+      const b = 4*t+i*volta/5;
+      const u = 1.31-.31*Math.sin(a)*Math.sin(b), v = .31*Math.cos(b);
+      this.por(this.cristal,c.manual ? ouro : cor,x+u*cos+v*sen,h+.31*Math.cos(a)*Math.sin(b),z-u*sen+v*cos,.052,.103,.052,g,Math.PI/2+a);
     }
   }
 
@@ -171,7 +177,7 @@ export class Encantos3d {
         const n = c.tipo === 'prisma' ? c.restantes : 1;
         for (let i=0; i<n; i++) {
           const g = t*2+i*volta/n, r = c.tipo === 'prisma' ? .79 : 0;
-          const px = x+r*Math.cos(g), pz = z+r*Math.sin(g), h = y+(r ? 1.16 : 2.04)+.1*Math.sin(g);
+          const px = x+r*Math.cos(g), pz = z+r*Math.sin(g), h = y+(r ? .82 : 2.04)+.1*Math.sin(g);
           this.por(this.cristal,cor,px,h,pz,.128,.265,.128,g);
           this.por(this.metal,ouro,px,h,pz,.134,.05,.134,g);
           if (!r) {

@@ -84,14 +84,15 @@ export function desenharEncantos(g: Graphics, estado: EstadoJogo, projetar: (x: 
       if (!cena3d) {
         const alvo = estado.tick >= c.disparo && estado.entidades.find(e=>e.id === c.fila[0]);
         const p = alvo && projetar(alvo.x,alvo.y);
-        const a = p ? Math.atan2(p.y-y,p.x-x) : -.32;
-        const h = y-(alvo ? 28 : 61)+2*Math.sin(t*4);
+        const a = p ? Math.atan2(p.y-y,p.x-x) : -.88;
+        const centro = p ? x : x+49;
+        const h = y-(alvo ? 28 : 48)+2*Math.sin(t*4);
         const linha = (d: number, fim: number, width: number, color: number) =>
-          g.moveTo(x+d*Math.cos(a),h+d*Math.sin(a)).lineTo(x+fim*Math.cos(a),h+fim*Math.sin(a)).stroke({width,color,alpha});
+          g.moveTo(centro+d*Math.cos(a),h+d*Math.sin(a)).lineTo(centro+fim*Math.cos(a),h+fim*Math.sin(a)).stroke({width,color,alpha});
         linha(-29,20,5,pedra);
         linha(-31,23,2,cor);
         linha(9,14,8,ouro);
-        const ponta = (d: number,s: number) => [x+d*Math.cos(a)-s*Math.sin(a),h+d*Math.sin(a)+s*Math.cos(a)];
+        const ponta = (d: number,s: number) => [centro+d*Math.cos(a)-s*Math.sin(a),h+d*Math.sin(a)+s*Math.cos(a)];
         g.poly([...ponta(14,0),...ponta(9,-7),...ponta(36,0),...ponta(9,7)]).fill({color:cor,alpha}).stroke({color:luz,width:1.4,alpha});
         linha(14,31,1.5,luz);
       }
@@ -100,7 +101,7 @@ export function desenharEncantos(g: Graphics, estado: EstadoJogo, projetar: (x: 
         const alvo = estado.entidades.find(e => e.id === m.alvoId);
         if (!alvo || alvo.morto) continue;
         const p = projetar(alvo.x,alvo.y);
-        gema(g,p.x,p.y-53,5,corDoEncanto(m.elemento),alpha);
+        gema(g,p.x-26,p.y-44,5,corDoEncanto(m.elemento),alpha);
       }
     } else if (c.tipo === 'golem') {
       golem(g,x,y,t,cor,meio,alpha);
