@@ -22,7 +22,7 @@ import { SLOTS_DE_EQUIPAMENTO, type Slot } from '../modos/modo';
 import { DT_MS } from '../core/loop';
 import { leituraDoLivro, motivoParaNaoEstudarLivro, nivelParaRank, reaprendivel, ticksDeEstudo, ticksRestantesDoEstudo } from '../progression/habilidades-personagem';
 import { derivarFicha, multiplicadoresDoItem } from '../progression/derivados';
-import { descontoNaLojaPct, pontosUteis, perfilDestreza, reducaoRecargaBasicoPct, vidaPorCelula } from '../progression/efeitos-atributo';
+import { descontoNaLojaPct, mediaManaPorSegundo, perfilDestreza, reducaoRecargaBasicoPct, vidaPorCelula } from '../progression/efeitos-atributo';
 import { painelDeEstilos, previaDoPonto } from './radar-estilos';
 import { criarPainelEstatisticas, danoDoBasico, estatisticasDoJogador } from './estatisticas';
 import { criarEscolhaDruida } from './escolha-druida';
@@ -634,8 +634,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       // Marco 39 (D-148): a rolagem e o bônus fixo do poder base (nível e classe), com os estilos e os itens por cima.
       const dano = danoDoBasico(ctx, j, bolsa, efetiva) ?? { min: 0, max: 0 };
       const recarga = (basico.recargaMs * (1 - reducaoRecargaBasicoPct(efetiva.atributos, ctx.balance, perfilDestreza(ctx, j)) / 100)) / 1000;
-      const manaPorSegundo =
-        ctx.balance.recursos.regenManaPorSegundo * (1 + (Math.max(0, pontosUteis(efetiva.atributos.sabedoria, ctx.balance) - 10) * ctx.balance.atributos.efeitos.regenManaPorSabedoriaPct) / 100);
+      const manaPorSegundo = mediaManaPorSegundo(efetiva.atributos, ctx.balance);
       const derivados = el(
         'p',
         'derivados-ficha',

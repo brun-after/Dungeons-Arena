@@ -210,7 +210,7 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
     formulaCura,
     multDano: nucleo.multDano * fatia * ferem * (1 + (material?.danoPct ?? 0) / 100) * mRaro,
     multCura: nucleo.multCura * fatia * curam * mRaro,
-    custoRecurso: Math.max(1, custo),
+    custoRecurso: Math.max(10, custo),
     custoVida: nucleo.custoVida + (material?.custoVidaPct ?? 0),
     recargaMs: Math.max(500, recarga),
     conjuracaoMs: maior((h) => h.conjuracaoMs),

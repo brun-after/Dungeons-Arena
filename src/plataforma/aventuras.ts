@@ -4,6 +4,7 @@
 // Marco 11A (16/10/2026, D-066): a aventura tem várias fases (`fases`, até 12). O registro antigo (uma fase solta,
 // com os orbes no formato do 8A) é lido como uma aventura de uma fase.
 
+import { migrarEfeitosDeMana } from '../save/migracao-mana';
 import { MAX_FASES_AVENTURA, type Aventura } from '../editor/aventura';
 import { clonarFaseEditavel, type FaseEditavel, type ObjetoEditavel } from '../editor/grade';
 import type { InimigoPosicionado, PortaInterna } from '../world/fase';
@@ -11,7 +12,7 @@ import { TAMANHO_MAX, TAMANHO_MIN } from '../world/validacao-fase';
 import { apagarDoBanco, gravarNoBanco, lerDoBanco, listarDoBanco } from './banco';
 
 export interface RegistroAventura extends Aventura {
-  versao: 2;
+  versao: 3;
   atualizadoEm: number;
 }
 
@@ -71,13 +72,16 @@ export function lerFaseEditavel(r: Bruto): FaseEditavel | null {
 export function lerRegistroAventura(bruto: unknown): RegistroAventura | null {
   if (!ehObjeto(bruto) || typeof bruto.id !== 'string' || typeof bruto.nome !== 'string') return null;
   const atualizadoEm = typeof bruto.atualizadoEm === 'number' ? bruto.atualizadoEm : 0;
+  // A fase editável também guarda o valor absoluto dos orbes e os efeitos já resolvidos.
+  const lerFase = (f: Bruto) => lerFaseEditavel(typeof bruto.versao === 'number' && bruto.versao >= 3
+    ? f : { ...f, objetos: migrarEfeitosDeMana(f.objetos) });
   if (!Array.isArray(bruto.fases)) {
-    const unica = lerFaseEditavel(bruto);
-    return unica ? { id: bruto.id, nome: bruto.nome, fases: [unica], versao: 2, atualizadoEm } : null;
+    const unica = lerFase(bruto);
+    return unica ? { id: bruto.id, nome: bruto.nome, fases: [unica], versao: 3, atualizadoEm } : null;
   }
-  const fases = bruto.fases.slice(0, MAX_FASES_AVENTURA).map((f) => (ehObjeto(f) ? lerFaseEditavel(f) : null));
+  const fases = bruto.fases.slice(0, MAX_FASES_AVENTURA).map((f) => (ehObjeto(f) ? lerFase(f) : null));
   if (fases.length === 0 || fases.some((f) => f === null)) return null;
-  return { id: bruto.id, nome: bruto.nome, fases: fases as FaseEditavel[], versao: 2, atualizadoEm };
+  return { id: bruto.id, nome: bruto.nome, fases: fases as FaseEditavel[], versao: 3, atualizadoEm };
 }
 
 export async function listarAventuras(): Promise<RegistroAventura[]> {
@@ -97,7 +101,7 @@ export async function gravarAventura(a: Aventura): Promise<void> {
     id: a.id,
     nome: a.nome,
     fases: a.fases.map(clonarFaseEditavel),
-    versao: 2,
+    versao: 3,
     atualizadoEm: Date.now(),
   };
   await gravarNoBanco('aventuras', registro);

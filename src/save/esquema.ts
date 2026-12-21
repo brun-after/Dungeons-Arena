@@ -18,11 +18,12 @@ import { migrarForcaParaVontade, migrarSemAtributoDeClasse } from './migracao-39
 import { migrarSkillsDeNucleo } from './migracao-40';
 import { prepararMagos } from './migracao-mago';
 import { migrarSemFeras, prepararDruidas } from './migracao-61';
+import { migrarMana } from './migracao-mana';
 import { migrarMagiasUnificadas } from './magias-unificadas';
 import { MAX_REGRAS, RE_REGRA_ESTILO } from '../world/estilo';
 import type { ParametrosGeracao } from '../world/gerador';
 
-export const VERSAO_SCHEMA = 34;
+export const VERSAO_SCHEMA = 35;
 // Marco 23 (24/10/2026, D-092): dez slots de personagem por jogador (eram três).
 export const MAX_SLOTS = 10;
 export const SLOTS: readonly number[] = Array.from({ length: MAX_SLOTS }, (_, i) => i + 1);
@@ -423,6 +424,7 @@ export const MIGRACOES: Readonly<Record<number, Migracao>> = {
   32: (r) => migrarMagiasUnificadas(r, { conteudo: conteudoOficial(), balance: BALANCE_PADRAO }),
   // Marco 61 (12/12/2026, D-223): o Aventureiro virou o Druida; saem o companheiro e os campos das feras.
   33: (r) => migrarSemFeras(r),
+  34: migrarMana,
 };
 
 /** D-127: toda entidade ganha `dominio: 10` nos atributos (e na base da ficha, quem tem bolsa). */
@@ -494,7 +496,13 @@ function migrarHpNecromante(r: Objeto, de: number, para: number, xp: boolean): O
           && ehObjeto(b.equipamento) && Object.values(b.equipamento).every(i => i === null || (ehObjeto(i) && typeof i.itemId === 'string'))
           && Array.isArray(b.conhecidas) && b.conhecidas.every(c => ehObjeto(c) && typeof c.id === 'string' && typeof c.rank === 'number')
           && Array.isArray(b.barra) && typeof b.defesaBase === 'number' && typeof e.nivel === 'number' && typeof e.hp === 'number';
-        if (fichaCompleta) recalcularFicha(e, { balance: BALANCE_PADRAO, conteudo });
+        if (fichaCompleta) {
+          // A ficha de hoje já deriva mana na escala nova. Mantenha a unidade do save até a migração 34 → 35.
+          const { mana, manaMax } = e;
+          recalcularFicha(e, { balance: BALANCE_PADRAO, conteudo });
+          e.mana = mana;
+          e.manaMax = manaMax;
+        }
       }
       return e;
     }) };

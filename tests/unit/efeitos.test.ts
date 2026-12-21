@@ -23,6 +23,7 @@ import { Leitor } from '../../src/core/validar';
 import { chavesDeOrbe } from '../../src/editor/grade';
 import type { Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
+import { manaMaxima } from '../../src/progression/ficha';
 import { lerRegistro, VERSAO_SCHEMA } from '../../src/save/esquema';
 import { bloqueia } from '../../src/world/colisao';
 import { largarOrbeEfeito } from '../../src/world/objetos';
@@ -188,11 +189,11 @@ describe('efeitos com duração', () => {
     j.hp = 10;
     j.mana = 0;
     c.aplicar('j', 'cura_periodica', { duracaoMs: 2000, valor: 5 });
-    c.aplicar('j', 'recuperar_recurso', { duracaoMs: 2000, valor: 3 });
+    c.aplicar('j', 'recuperar_recurso', { duracaoMs: 2000, valor: 30 });
     c.ticks(ticksDe(2000) + 1);
     expect(c.ent('j').hp).toBe(20);
-    // 17/10/2026: regeneração natural de 0,5/s: 2 × 3 do efeito + 1 natural.
-    expect(c.ent('j').mana).toBe(7);
+    // Dois pulsos de 30 mais 10 de regeneração natural.
+    expect(c.ent('j').mana).toBe(70);
     expect(c.eventos.filter((e) => e.t === 'efeitoResultado').length).toBe(4);
   });
 
@@ -273,6 +274,16 @@ describe('efeitos com duração', () => {
 });
 
 describe('instantâneos', () => {
+  it('com 12 de Sabedoria, recuperar 65% dá exatamente 78 de 120 de mana', () => {
+    const c = cenario();
+    const j = c.ent('j');
+    j.manaMax = manaMaxima(12);
+    j.mana = 0;
+    c.aplicar('j', 'recuperar_recurso', { duracaoMs: 0, valor: 0, pct: 65 });
+    expect(j).toMatchObject({ mana: 78, manaMax: 120 });
+    expect(c.eventos).toContainEqual(expect.objectContaining({ t: 'efeitoResultado', mana: 78 }));
+  });
+
   it('cura e recuperar_recurso sem duração: valor fixo + percentual, até o máximo', () => {
     const c = cenario();
     const j = c.ent('j');

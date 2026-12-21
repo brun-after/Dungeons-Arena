@@ -161,7 +161,7 @@ describe('elementos e sinergias no golpe', () => {
   it('fogo sobre resfriado: derrete (dano extra, o frio sai) e o golpe registra a sinergia', () => {
     const c = cenario('mago');
     c.aplicar('a', 'resfriado');
-    c.ent('j').mana = 50;
+    c.ent('j').mana = c.ent('j').manaMax;
     c.tick([['j', { t: 'usarHabilidade', id: 'projetil_fogo', alvo: { x: 5, y: 5 } }]]);
     c.ticks(80);
     const impacto = c.eventos.find((e) => e.t === 'impacto' && e.alvoId === 'a' && !e.falha);
@@ -173,7 +173,7 @@ describe('elementos e sinergias no golpe', () => {
 
   it('raio em cadeia salta para o vizinho, pela relação do modo (o jogador nunca é atingido)', () => {
     const c = cenario('mago');
-    c.ent('j').mana = 50;
+    c.ent('j').mana = c.ent('j').manaMax;
     comKit(c.ent('j'), ['forja_de_auras','lanca_errante','raio_em_cadeia']);
     c.tick([['j', { t: 'usarHabilidade', id: 'raio_em_cadeia', alvo: 'a' }]]);
     c.ticks(120);
@@ -231,7 +231,7 @@ describe('progressão de habilidades', () => {
     c.tick([['j', { t: 'subirRank', id: 'projetil_fogo', caminho: 'brutal' }]]);
     expect(bolsa.conhecidas.find((x) => x.id === 'projetil_fogo')).toMatchObject({ rank: 3, caminhos: ['brutal'] });
     // A barra usa a habilidade compilada no rank e caminho do personagem.
-    c.ent('j').mana = 50;
+    c.ent('j').mana = c.ent('j').manaMax;
     c.tick([['j', { t: 'usarHabilidade', id: 'projetil_fogo', alvo: { x: 5, y: 5 } }]]);
     // Marco 39 (D-156): sem a parte da forma do estilo (`^mod`) nem a da sintonia (`%N`, marco 40), que dependem da build.
     expect(c.ent('j').acao?.chave.replace(/\^[^%!]*/, '').replace(/%\d+/, '')).toBe('projetil_fogo@3/brutal');
@@ -416,7 +416,7 @@ describe('determinismo com o sistema de habilidades', () => {
       const c = cenario('mago');
       const ids = ['projetil_fogo', 'lanca_de_gelo', 'raio_em_cadeia', 'barreira'];
       for (let i = 0; i < 1500; i++) {
-        c.ent('j').mana = 50;
+        c.ent('j').mana = c.ent('j').manaMax;
         c.tick(i % 30 === 0 ? [['j', { t: 'usarHabilidade', id: ids[(i / 30) % 4] ?? 'projetil_fogo', alvo: i % 60 === 0 ? { x: 5, y: 5 } : 'a' }]] : []);
       }
       return digest(c.estado);

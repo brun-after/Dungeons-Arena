@@ -107,7 +107,8 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
   }
   if (ehObjeto(b.creditoMana)) {
     for (const [id, valor] of Object.entries(b.creditoMana)) {
-      const credito = inteiroEntre(valor, 0, PRECISAO_MANA - 1);
+      // O crédito anterior à escala 10× pode chegar a quase dez pontos até ser gasto.
+      const credito = inteiroEntre(valor, 0, 10 * PRECISAO_MANA - 1);
       if (credito && conhece(id)) (bolsa.creditoMana ??= {})[id] = credito;
     }
   }

@@ -16,7 +16,7 @@ export function ritmoDoCanal(h: Habilidade, r: RegrasEntrega) {
   const partes = e.cadencia === 'rajada' ? RAJADAS.get(h.id) : undefined;
   const intervalo = Math.max(1, ticksDe(partes ? e.duracaoMs / partes.length : regra.intervaloMs));
   const quantidade = Math.ceil(ticksDe(e.duracaoMs) / intervalo);
-  const custo = Math.max(1, Math.round(h.custoRecurso * regra.custoPorPulsoPct / 100));
+  const custo = Math.max(10, Math.round(h.custoRecurso * regra.custoPorPulsoPct / 100));
   return { partes, intervalo, quantidade, custo, intervaloMs: msDe(intervalo) };
 }
 

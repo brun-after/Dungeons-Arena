@@ -110,9 +110,9 @@ describe('ficha (§2.5, §2.12)', () => {
     expect(hpMaximo(40, 10, 4, 1)).toBe(80);
     expect(hpMaximo(140, 10, 4, 1.5)).toBe(270);
     expect(hpMaximo(0, 0, 4, 1)).toBe(1);
-    expect(manaMaxima(10)).toBe(10);
-    expect(manaMaxima(15)).toBe(15);
-    expect(manaMaxima(0)).toBe(1);
+    expect(manaMaxima(10)).toBe(100);
+    expect(manaMaxima(15)).toBe(150);
+    expect(manaMaxima(0)).toBe(10);
   });
 
   it('bônus de atributo: o atributo da habilidade (marco 18)', () => {

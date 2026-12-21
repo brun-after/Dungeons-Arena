@@ -43,7 +43,7 @@ export const DONS = {
   esquiva: { texto: 'O fim da reação abre uma janela de esquiva.', efeito: pessoal('esquiva', 950, 25) },
   casca: { texto: 'O último pulso devolve uma pequena proteção.', efeito: pessoal('escudo', 2500, 0, 5) },
   firmeza: { texto: 'Depois do último pulso você resiste a controle.', efeito: pessoal('firme', 1500, 35) },
-  recurso: { texto: 'O último pulso recupera um ponto de recurso.', efeito: pessoal('recuperar_recurso', 0, 0, 1) },
+  recurso: { texto: 'O último pulso recupera 10 pontos de mana.', efeito: pessoal('recuperar_recurso', 0, 0, 10) },
   impeto: { texto: 'O último pulso acelera seus passos.', efeito: pessoal('acelerado', 1600, 20) },
 } satisfies Record<string, Dom>;
 export type TipoDom = keyof typeof DONS;

@@ -159,9 +159,9 @@
     "curaNpcAoAbaterPct": 50,
     "regenBossPorSegundoPct": 5,
     "regenBossEsperaMs": 5000,
-    "regenManaPorSegundo": 0.5,
+    "regenManaPorSegundo": 5,
     "regenHpPorCelula": 1,
-    "regenManaPorCelula": 0.5
+    "regenManaPorCelula": 5
   },
   "respawn": {
     "inimigoS": 60,
@@ -455,7 +455,7 @@
       "troca": 4,
       "invocacao": 10,
       "cura": 0.8,
-      "recurso": 0.5,
+      "recurso": 0.05,
       "imunePorS": 5,
       "marca": 1,
       "atrasado": 0.9,
@@ -763,7 +763,7 @@
     "repeticaoDungeon": { "fatorPorVez": 0.5, "bonusPorNivelPct": 8, "bonusMaxPct": 80, "niveisPorMetade": 4 },
     "exercitoNecromante": {"noNivelBase": 4, "nivelBase": 8, "maximo": 10, "niveisPorVaga": 7, "recargaMs": 6000, "duracaoMs": 90000, "presets": ["cavaleiro_profano", "piromante_profano", "arcanista_glacial", "espectro_tempestade"]},
     "atencaoBatalha": {"raio": 16, "bonus": 10, "memoriaMs": 8000},
-    "tocha": { "atraiMult": 1.6, "afastaRaio": 5, "iguaisAvancamPct": 50, "fracosAvancamPct": 50, "fracosAlcancePct": 50, "janelaIguaisMs": 20000, "raioDoFogo": 4, "visaoSemTocha": 3, "visaoComTocha": 10, "visaoDesdeEscuro": 0.45, "manaPct": 2, "manaMin": 1 },
+    "tocha": { "atraiMult": 1.6, "afastaRaio": 5, "iguaisAvancamPct": 50, "fracosAvancamPct": 50, "fracosAlcancePct": 50, "janelaIguaisMs": 20000, "raioDoFogo": 4, "visaoSemTocha": 3, "visaoComTocha": 10, "visaoDesdeEscuro": 0.45, "manaPct": 2, "manaMin": 10 },
     "elementosPelaHora": { "noite": ["trevas", "gelo"], "dia": ["sagrado", "fogo"], "pct": 15 },
     "vilaNoite": { "fechaDesde": 0.5, "fecham": ["ferreiro", "alquimista", "mercado"], "_docSobretaxa": "Marco 53 (D-203): à noite, o vendedor da noite e o comerciante andarilho cobram mais que a loja da vila.", "sobretaxa": { "lojas": ["noturno", "errante"], "pct": 50 }, "estoque": ["tocha", "lenha", "po_revelador", "pocao_vida", "pocao_mana", "pergaminho_retorno"] },
     "acampamento": { "lenhaPorNoite": 3, "duraMin": 120, "raioFogo": 1.5, "raioDescanso": 2, "noiteDesde": 0.5, "curaPctPorS": 2, "descansoMinS": 60, "marcaMin": 10, "bonusDanoPct": 10, "bonusMin": 10, "atraiChancePorMinPct": 40, "atraiDistancia": [9, 14], "party": { "raioBase": 3.5, "raioPorBarraca": 1, "mesclaExpiraS": 120 }, "inscricaoMax": 60 },

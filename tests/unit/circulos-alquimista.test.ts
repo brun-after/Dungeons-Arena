@@ -116,13 +116,13 @@ describe('Manopla do Alquimista',()=>{
     a.tick([usar('resina'),usar('eter'),usar('eter')]);
     const eventos=a.de('acaoIniciada').filter(e=>e.atorId===j.id);
     expect(eventos).toHaveLength(1);
-    expect(eventos[0]?.custoMana).toBe(7);
+    expect(eventos[0]?.custoMana).toBe(63); // (40 + 30) com 10% de desconto da afinidade mágica.
     expect(mana-j.mana).toBe(eventos[0]?.custoMana);
     const b=arena(), semMana=b.ent('j');
-    semMana.mana=5;
+    semMana.mana=50;
     b.tick([usar('eter'),usar('resina'),movimento(1)]);
     expect(b.de('acaoRecusada').at(-1)?.motivo).toBe('recurso');
-    expect(semMana.mana).toBe(5);
+    expect(semMana.mana).toBe(50);
     expect(semMana.retorta?.preparo).toEqual({a:'eter',b:'resina'});
     expect(b.estado.recargas).toEqual({});
   });

@@ -11,6 +11,7 @@ import {
   chanceDeDesarmarPct,
   chanceDeRevelarPct,
   descontoNaLojaPct,
+  mediaManaPorSegundo,
   perfilDestreza,
   raioDeRevelar,
   reducaoConjuracaoPct,
@@ -71,7 +72,7 @@ function linhasProprias(nome: NomeAtributo, a: Atributos, ctx: ContextoSimulacao
         ...(j.bolsa?.classeId === 'necromante' ? [t('dica.inteligencia.mortos')] : []),
       ];
     case 'sabedoria': {
-      const regen = b.recursos.regenManaPorSegundo * (1 + (Math.max(0, a.sabedoria - 10) * b.atributos.efeitos.regenManaPorSabedoriaPct) / 100);
+      const regen = mediaManaPorSegundo(a, b);
       return [
         t('dica.sabedoria.1', { mana: manaMax, regen: fmt(regen) }),
         t('dica.sabedoria.2', { raio: raioDeRevelar(a, b), revelar: fmt(chanceDeRevelarPct(a, b), 0), desarmar: fmt(chanceDeDesarmarPct(a, b), 0) }),

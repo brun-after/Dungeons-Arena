@@ -24,7 +24,7 @@ function cena() {
   if (!classe || !boneco) throw Error('Faltam dados do arqueiro');
   const estado = criarEstado({ semente: 9, faseId: ctx.fase.id });
   const j = comKit(criarJogador(classe, 'j', 2, 5, ctx.balance), [...pontas, 'chuva_de_flechas']);
-  j.manaMax = j.mana = 100;
+  j.manaMax = j.mana = 1000;
   const a = criarInimigo(boneco, 'a', 4, 5, ctx.balance);
   const b = criarInimigo(boneco, 'b', 6, 5, ctx.balance);
   estado.entidades.push(j, a, b);
@@ -49,7 +49,7 @@ describe('Flechas preparadas do Arqueiro', () => {
     expect(eventos.some(e => e.t === 'impacto')).toBe(false);
     expect(j.efeitos).toHaveLength(0);
     const mana = j.mana;
-    expect(mana).toBeLessThan(100);
+    expect(mana).toBeLessThan(j.manaMax);
     expect(usar(id)).toBe(false);
     expect(j.flechasProntas?.[0]?.id).toBe(id);
     expect(recargaRestante(estado, j.id, j.ataqueBasico)).toBe(0);

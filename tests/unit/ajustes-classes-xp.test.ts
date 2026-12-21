@@ -376,6 +376,8 @@ describe('botas ao cruzar inimigos e saves legados', () => {
   it('migra HP antigo do Necromante e inicia histórico vazio sem inventar XP anterior', () => {
     const c = cena('necromante', 1); obter(c.j.bolsa).hpBase = 42;
     c.j.hp = c.j.hpMax = 82;
+    c.j.mana = 7.5;
+    c.j.manaMax = 12;
     const antigo = { versaoSchema: 19, slot: 1, faseRef: { tipo: 'oficial', id: 'fase-01' }, estado: c.estado, fasesVisitadas: {} };
     const r = lerRegistro(antigo); expect(r.ok).toBe(true);
     if (!r.ok) return;
@@ -383,6 +385,7 @@ describe('botas ao cruzar inimigos e saves legados', () => {
     // 42 -> 32 (v19) -> a do catálogo (v21, marco 22; 62 desde 07/11/2026, D-136).
     expect(j.bolsa?.hpBase).toBe(62); expect(j.hpMax).toBeGreaterThanOrEqual(102); expect(j.hpMax).toBeLessThanOrEqual(110); expect(j.hp).toBe(82); // a vida máxima sobe; a atual não cura sozinha
     expect(j.bolsa?.xpPorFase).toEqual({});
+    expect(j).toMatchObject({ mana: 75, manaMax: 120 });
     expect(c.j.bolsa?.hpBase).toBe(42);
   });
 });

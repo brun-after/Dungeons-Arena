@@ -593,7 +593,7 @@ export interface NovaEntidade {
 }
 export function criarEntidade(n: NovaEntidade): Entidade {
   const hpMax = n.hpMax ?? 100;
-  const manaMax = n.manaMax ?? 10;
+  const manaMax = n.manaMax ?? 100;
   const jogador = n.tipo === 'jogador';
   return {
     id: n.id,

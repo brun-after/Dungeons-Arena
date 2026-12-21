@@ -52,7 +52,7 @@ describe('andar enquanto conjura (mobilidade por habilidade)', () => {
   const andouConjurando = (classe: string, id: string | null, n = 30) => {
     const c = cena(contexto(faseDeTexto(SALA_ABERTA)), classe, [3, 2], [['boneco', 3, 4]]);
     c.ent('j').autoAtaque = false;
-    c.ent('j').mana = 50;
+    c.ent('j').mana = c.ent('j').manaMax;
     const cmds: [string, Comando][] = [['j', { t: 'mover', dir: 'S' }]];
     if (id) cmds.push(['j', { t: 'usarHabilidade', id, alvo: 'i0' }]);
     c.tick(cmds);

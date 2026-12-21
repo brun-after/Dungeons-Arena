@@ -8,9 +8,9 @@ export function hpMaximo(hpBase: number, constituicao: number, hpAtributoMult: n
   return Math.max(1, Math.round((hpBase + constituicao * hpAtributoMult) * dificuldadeMult));
 }
 
-/** `mana = max(1, round(10 × (1 + (sabedoria − 10) × 10 / 100)))` (§2.12). */
+/** Dez pontos de mana por ponto efetivo de Sabedoria, inclusive as frações acima de 30. */
 export function manaMaxima(sabedoria: number): number {
-  return Math.max(1, Math.round(10 * (1 + ((sabedoria - 10) * 10) / 100)));
+  return Math.max(10, Math.round(sabedoria * 10));
 }
 
 /**

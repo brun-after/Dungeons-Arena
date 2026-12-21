@@ -30,7 +30,7 @@ const skill = (id: string) => obter(resolverHabilidade(ctx, id));
 function cena(id: string, x = 8) {
   const estado = criarEstado({ semente: 3, faseId: ctx.fase.id });
   const ator = comKit(criarJogador(obter(ctx.conteudo.classes.get('mago')), 'j', 2, 5, ctx.balance), [id]);
-  ator.mana = ator.manaMax = 200;
+  ator.mana = ator.manaMax = 2000;
   estado.entidades.push(ator);
   const inimigo = (nome: string, x: number, y = 5) => {
     const e = criarInimigo(obter(ctx.conteudo.presets.get('goblin')), nome, x, y, ctx.balance);
@@ -150,8 +150,8 @@ describe('decisões por skill', () => {
     expect(c.impactos().length).toBeGreaterThan(0);
     expect(c.impactos().length).toBeLessThan(6);
     expect(c.saida.filter(e => e.t === 'projetilLancado')).toHaveLength(6);
-    // Cinco pulsos adicionais de 1,2 de mana, incluindo o crédito de arredondamento.
-    expect(c.ator.mana).toBe(194);
+    // Cinco pulsos adicionais de 12 de mana, incluindo o acréscimo de compreensão.
+    expect(c.ator.mana).toBe(1940);
     expect(c.alvo.efeitos.some(f => f.tipo === 'congelado')).toBe(false);
   });
 
@@ -169,7 +169,7 @@ describe('decisões por skill', () => {
     expect(iniciarAcao(c.estado, ctx, c.ator, c.hab.id, c.alvo.id, c.saida)).toBe(true);
     expect(c.ator.acao?.alvoId).toBe(c.alvo.id);
     c.estado.tick = obter(c.ator.acao).lancamentoTick;
-    c.ator.mana = 2;
+    c.ator.mana = 20;
     c.passar(65);
     const impactos = c.impactos();
     expect(c.saida.filter(e => e.t === 'projetilLancado')).toHaveLength(3);

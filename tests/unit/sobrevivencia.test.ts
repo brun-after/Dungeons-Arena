@@ -94,18 +94,18 @@ describe('penalidade de morte (§2.12)', () => {
 });
 
 describe('regeneração por célula caminhada (§2.12)', () => {
-  it('dois passos recuperam uma mana e duas vidas sem regeneração por tempo', () => {
+  it('dois passos recuperam 10 de mana e duas vidas sem regeneração por tempo', () => {
     const c = cenario();
     const j = c.j();
     j.hp = 10;
     j.mana = 0;
     regenerarPorPasso(c.estado, c.ctx, j);
-    expect(j.mana).toBe(0.5);
+    expect(j.mana).toBe(5);
     regenerarPorPasso(c.estado, c.ctx, j);
-    expect(j.mana).toBe(1);
+    expect(j.mana).toBe(10);
     expect(j.hp).toBe(12);
   });
-  it('cada passo dá +1 de vida e +0,5 de mana; com hostil perseguindo, nada; no Livre, nada', () => {
+  it('cada passo dá +1 de vida e +5 de mana; com hostil perseguindo, nada; no Livre, nada', () => {
     const c = cenario();
     const j = c.j();
     j.hp = 10;
@@ -116,7 +116,7 @@ describe('regeneração por célula caminhada (§2.12)', () => {
     expect(passos).toBe(3);
     expect(j.hp).toBe(10 + passos);
     // A mana também sobe pela regeneração por segundo; aqui só confere que subiu ao menos o dos passos.
-    expect(j.mana).toBeGreaterThanOrEqual(passos * 0.5);
+    expect(j.mana).toBeGreaterThanOrEqual(passos * 5);
 
     const p = cenario();
     p.perseguidor();

@@ -24,7 +24,7 @@
       "gelo": { "efeitos": [{ "tipo": "escudo", "valor": 16, "duracaoMs": 6000 }] },
       "raio": { "efeitos": [{ "tipo": "acelerado", "pct": 30, "duracaoMs": 3000 }] },
       "veneno": { "efeitos": [{ "tipo": "purificar", "desde": 3 }] },
-      "psiquico": { "efeitos": [{ "tipo": "recuperar_recurso", "valor": 10, "duracaoMs": 0 }] },
+      "psiquico": { "efeitos": [{ "tipo": "recuperar_recurso", "valor": 100, "duracaoMs": 0 }] },
       "terra": { "efeitos": [{ "tipo": "escudo", "valor": 16, "duracaoMs": 6000 }] },
       "trevas": { "efeitos": [{ "tipo": "cura_periodica", "valor": 3, "duracaoMs": 4000 }] },
       "sagrado": { "curaPct": 25, "efeitos": [{ "tipo": "purificar", "desde": 8 }] }

@@ -80,8 +80,8 @@ describe('efeitos dos atributos', () => {
     const b = BALANCE_PADRAO;
     const em60 = (sab: number) => Array.from({ length: 60 }, (_, i) => manaPorSegundo(com('sabedoria', sab), i + 1, b));
     expect(em60(10).every(Number.isInteger)).toBe(true);
-    expect(em60(10).reduce((s, m) => s + m, 0)).toBe(30);
-    expect(em60(30).reduce((s, m) => s + m, 0)).toBe(48);
+    expect(em60(10).reduce((s, m) => s + m, 0)).toBe(300);
+    expect(em60(30).reduce((s, m) => s + m, 0)).toBe(480);
     const sabio = em60(30);
     expect(sabio.every((m) => Number.isInteger(m))).toBe(true);
     expect(sabio.reduce((s, m) => s + m, 0)).toBeGreaterThan(60 * b.recursos.regenManaPorSegundo);

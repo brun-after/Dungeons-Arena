@@ -21,7 +21,7 @@ export function custoDaHabilidade(ctx: ContextoSimulacao, ator: Entidade, hab: H
   const perfil = perfilPara(ctx, ator, hab);
   const via = hab.custoRecurso > 0 && hab.tipoAtaque === 'magico' && hab.formulaDano && !ehBasico(ator, hab.id)
     && !hab.tags.includes('ultimate') ? subclasseDe(ctx, ator) : null;
-  const sobrecarga = via?.estilo.id === 'artilheiro' ? (via.grau >= 45 || hab.custoRecurso < 4 ? 1 : 2) : 0;
+  const sobrecarga = via?.estilo.id === 'artilheiro' ? (via.grau >= 45 || hab.custoRecurso < 40 ? 10 : 20) : 0;
   const semMana = !!ator.classeSemMana && !!ctx.conteudo.classes.get(ator.bolsa?.classeId ?? ator.classeId ?? '')?.exclusivas.includes(hab.id);
   const normal = semMana || comumNoPrimordial(ctx, ator, hab) ? 0 : Math.max(0, Math.round(hab.custoRecurso * (1 + perfil.custoPct / 100)) + sobrecarga);
   return {
@@ -44,11 +44,12 @@ export function preverMana(e: Entidade, id: string, normal: number, geral: boole
   const n = Math.min(5, v ? Object.keys(v.outras).length : 0);
   const compreensao = geral ? Math.min(100, Math.max(0, e.bolsa?.compreensao?.[id] ?? 0)) : 100;
   const bruto = normal * (600 - compreensao) * 100_000;
-  const inteiro = (valor: number) => Math.max(normal > 0 ? 1 : 0, Math.ceil((valor - credito) / PRECISAO_MANA));
+  const piso = Math.min(normal, 10);
+  const inteiro = (valor: number) => Math.max(piso, Math.ceil((valor - credito) / PRECISAO_MANA));
   const semDesconto = inteiro(bruto);
   const percentual = bruto * 9 ** n / 10 ** n;
-  const garantido = v?.minimo && n >= 2 ? bruto - PRECISAO_MANA : bruto;
-  const valor = normal ? Math.max(PRECISAO_MANA, Math.min(percentual, garantido)) : 0;
+  const garantido = v?.minimo && n >= 2 ? bruto - 10 * PRECISAO_MANA : bruto;
+  const valor = normal ? Math.max(piso * PRECISAO_MANA, Math.min(percentual, garantido)) : 0;
   const custoMana = inteiro(valor);
   return {
     custoMana, desconto: semDesconto - custoMana, maximo: n === 5 && custoMana < semDesconto,

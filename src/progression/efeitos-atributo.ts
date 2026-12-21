@@ -46,12 +46,16 @@ export function bonusDeEspecializacao(atributos: Atributos, atributo: keyof Atri
   return Math.min(e.especializacaoMax, Math.floor(pontos * e.especializacaoPorPonto));
 }
 
-/** Mana regenerada no segundo `segundo` (contado desde o tick 0): a base mais a parte inteira do bônus da Sabedoria. */
-export function manaPorSegundo(atributos: Atributos, segundo: number, b: Balance): number {
+/** Média para a ficha e a simulação. A Sabedoria acima de 30 tem rendimento reduzido. */
+export function mediaManaPorSegundo(atributos: Atributos, b: Balance): number {
   const base = b.recursos.regenManaPorSegundo;
-  const bonus = (base * acimaDe10(pontosUteis(atributos.sabedoria, b)) * b.atributos.efeitos.regenManaPorSabedoriaPct) / 100;
-  // 17/10/2026: distribui também a base fracionária, mantendo mana inteira por segundo.
-  const total = base + bonus;
+  const pontos = acimaDe10(pontosUteis(atributos.sabedoria, b));
+  return base + base * pontos * b.atributos.efeitos.regenManaPorSabedoriaPct / 100;
+}
+
+/** Distribui a parte fracionária sem gravar frações no saldo. */
+export function manaPorSegundo(atributos: Atributos, segundo: number, b: Balance): number {
+  const total = mediaManaPorSegundo(atributos, b);
   return Math.floor(segundo * total) - Math.floor((segundo - 1) * total);
 }
 

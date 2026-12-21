@@ -5,6 +5,7 @@
 // Marco 30 (30/10/2026, D-129): a ficha ganha o baú do banco (fora da mochila: a morte não leva) e as missões do
 // quadro (as aceitas, com o progresso, e as feitas por dia). A versão 1 lê com os dois vazios.
 
+import { migrarCreditoMana } from '../save/migracao-mana';
 import { lerTipoDeSelo } from './selos';
 import { livroAtual } from '../progression/livros-retirados';
 import type { AcampamentoDaFicha } from './acampamento-sala';
@@ -16,7 +17,7 @@ import { criarJogador } from '../entities/fabrica';
 import { pedidoDoPersonagem, type PedidoDePersonagem } from '../coop/personagem';
 import type { Reino } from './reino';
 
-export const VERSAO_FICHA_MUNDO = 2;
+export const VERSAO_FICHA_MUNDO = 3;
 export const SLOTS_BASE_MUNDO = 5;
 export const MAX_SLOTS_MUNDO = 10;
 
@@ -181,7 +182,8 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
   if (ehObjeto(v.recargas)) for (const [k, x] of Object.entries(v.recargas)) if (typeof x === 'number' && Number.isFinite(x)) recargas[k] = x;
   return {
     versao: VERSAO_FICHA_MUNDO,
-    personagem: v.personagem as unknown as PedidoDePersonagem,
+    personagem: (typeof v.versao === 'number' && v.versao >= 3 ? v.personagem
+      : { ...v.personagem, bolsa: migrarCreditoMana(v.personagem.bolsa) }) as unknown as PedidoDePersonagem,
     vilaSalva: vila,
     descobertas: [...new Set([`regiao:${reino.inicio}`, ...descobertas])],
     recargas,
