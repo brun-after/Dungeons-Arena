@@ -78,6 +78,13 @@ body .guia-alvo {
   .mochila .guia-topo strong { display:none }
   .mochila .guia-resumo { padding-right:100px }
 }
+/* Deixe o centro livre para selecionar inimigos e arrastar a câmera. */
+@media (max-width:720px) and (min-height:541px) {
+  .camada-ui > .guia-partida:not(.recolhido) {
+    top:calc(88px + var(--seguro-topo)); transform:none;
+    max-height:calc(46% - 88px - var(--seguro-topo));
+  }
+}
 @media (max-height:540px) {
   .camada-ui > .guia-partida { top:39%; left:calc(8px + var(--seguro-esq)); right:auto; max-height:54%; width:min(310px,40%) }
   .guia-partida .guia-acoes .guia-acao { min-height:28px }

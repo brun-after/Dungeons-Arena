@@ -4,7 +4,10 @@ test('Necromante começa com Seta e Colheita, com alvos e simulador próprios', 
   await page.goto('/?jogo=campanha&slot=0&classe=necromante');
   const guia = page.locator('.guia-partida');
   await expect(guia).toBeVisible({ timeout:45000 });
+  const centroLivre = () => guia.evaluate(painel => !painel.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2)));
+  expect(await centroLivre()).toBe(true);
   await guia.getByText('Tutorial de Necromante',{ exact:true }).click();
+  expect(await centroLivre()).toBe(true);
   await expect(guia.locator('h3')).toHaveText('Seta de almas');
   await expect(page.getByTestId('habilidade-dardo_funesto')).toHaveClass(/guia-alvo/);
   if (isMobile) await page.getByTestId('alvo').tap();
