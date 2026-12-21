@@ -7,7 +7,7 @@ import { fatorDeDominio } from '../progression/dominio';
 import { ehBasico, fatorDosServos } from './basico';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { ataqueDoMorto } from './sintonia-necromante';
-import { limiteDeInvocacoes } from './efeitos-fluxo';
+import { limiteDaHorda } from './reserva-necromante';
 
 export const DISPARO_DA_HORDA = 'toque_funesto';
 
@@ -70,8 +70,17 @@ export function magiasDaHorda(ctx: ContextoSimulacao, morto: Entidade, dono: Ent
 const inteligenciaExtra = (ctx: ContextoSimulacao, dono: Entidade) =>
   Math.max(0, pontosUteis(dono.atributos.inteligencia, ctx.balance) - 10);
 
-export function poderBaseDoMorto(ctx: ContextoSimulacao, dono: Entidade): number {
+function poderBaseDoMorto(ctx: ContextoSimulacao, dono: Entidade): number {
   return 8 + Math.floor(dono.nivel / 2) + Math.floor(inteligenciaExtra(ctx, dono) * ctx.balance.necromancia.atributoPorInt);
+}
+
+/** Tanto os reanimados como os mortos das habilidades usam a força do dono no ataque básico. */
+export function prepararPoderDoMorto(ctx: ContextoSimulacao, morto: Entidade, dono: Entidade): number {
+  const servos = fatorDosServos(ctx, dono) * fatorDeDominio(ctx, dono, 'servos');
+  const poder = Math.max(1, Math.round(poderBaseDoMorto(ctx, dono) * servos));
+  morto.nivel = dono.nivel;
+  morto.atributos = { ...morto.atributos, vontade: poder, inteligencia: poder };
+  return servos;
 }
 
 /** A magia usa os atributos do catálogo, nunca os atributos ou o nível do cadáver. */
@@ -83,7 +92,7 @@ export function poderDaHorda(ctx: ContextoSimulacao, morto: Entidade, dono: Enti
   // Em grupos pequenos o poder do dono se divide entre menos mortos. O adicional vem
   // apenas do Necromante. A parcela original do monstro continua em 10%, mesmo num chefe.
   const n = Math.max(1, morto.invocacao?.exercito ?? 1);
-  const divisao = Math.pow(Math.max(1, limiteDeInvocacoes(ctx, dono) / n), ctx.balance.necromancia.perdaPorQuantidade);
+  const divisao = Math.pow(Math.max(1, limiteDaHorda(ctx) / n), ctx.balance.necromancia.perdaPorQuantidade);
   const adicional = poderBaseDoMorto(ctx, dono) * (divisao - 1);
   return { atributos: atributosDoInimigo(nivel, ctx.balance), fator, adicional };
 }

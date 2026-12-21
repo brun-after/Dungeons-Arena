@@ -5,6 +5,10 @@ import type { EstadoJogo } from '../core/estado';
 import { aleatorio } from '../core/rng';
 import { pontosUteis } from '../progression/efeitos-atributo';
 
+export function limiteDaHorda(ctx: ContextoSimulacao): number {
+  return ctx.modo.limites.invocacoesPorJogador + ctx.balance.necromancia.servosExtras;
+}
+
 export function prepararReservas(morto: Entidade, dono: Entidade, ctx: ContextoSimulacao, estado: EstadoJogo): void {
   if (!morto.invocacao || (dono.classeId ?? dono.bolsa?.classeId) !== 'necromante') return;
   // Sorteia uma única vez, depois de confirmar o nascimento. A comitiva leva a escolha entre salas.

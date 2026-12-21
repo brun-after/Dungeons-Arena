@@ -11,6 +11,7 @@ import { msDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { podeFerir } from '../modos/relacao';
 import { causarDano } from './efeitos-fluxo';
+import { limiteDaHorda } from './reserva-necromante';
 import { celulaOcupada, chebyshev } from './geometria';
 
 /** Multiplicador de dano da rampa: `1 + min(máx, porMinuto × minutos + porAbate × abates)`. */
@@ -26,7 +27,7 @@ export function rampaDeInvocacao(e: Entidade, tick: number, ctx: ContextoSimulac
   const n = ctx.balance.necromancia;
   // Os 10% já são a parcela de uma horda cheia. Só o excesso temporário sofre nova redução.
   if (magiaDaHorda) {
-    const limite = ctx.modo.limites.invocacoesPorJogador + n.servosExtras;
+    const limite = limiteDaHorda(ctx);
     return base * (n.caster.danoPct / 100) * Math.pow(Math.max(1, (inv.exercito ?? 1) / limite), -n.perdaPorQuantidade);
   }
   return base * (n.danoPct / 100) * Math.pow(Math.max(1, inv.exercito ?? 1), -n.perdaPorQuantidade);

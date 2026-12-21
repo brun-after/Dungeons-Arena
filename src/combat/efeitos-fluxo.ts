@@ -1,4 +1,5 @@
-import { prepararReservas, retirarVida } from './reserva-necromante';
+import { limiteDaHorda, prepararReservas, retirarVida } from './reserva-necromante';
+import { prepararPoderDoMorto } from './magias-horda';
 import { chaoAVista } from '../world/geografia';
 import { noAr } from './movimento-classe';
 import { classeDe, extraGuerreiro, protecaoInicial, pulsarAura } from './ajustes-classes';
@@ -64,7 +65,7 @@ export function contarAvatares(estado: EstadoJogo, donoId: EntidadeId): number {
 /** Teto das invocações comuns. Os reforços temporários têm prazo próprio. */
 export function limiteDeInvocacoes(ctx: ContextoSimulacao, dono: Entidade): number {
   const necromante = (dono.classeId ?? dono.bolsa?.classeId) === 'necromante';
-  return ctx.modo.limites.invocacoesPorJogador + (necromante ? ctx.balance.necromancia.servosExtras : 0);
+  return necromante ? limiteDaHorda(ctx) : ctx.modo.limites.invocacoesPorJogador;
 }
 
 /** A vaga do servo da passiva fica reservada mesmo durante a recarga do retorno. */
@@ -229,6 +230,7 @@ export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
     }
     if (mortoAtivo && e.invocacao) {
       e.invocacao.necromancia = 'reanimado';
+      prepararPoderDoMorto(ctx, e, dono);
       e.hpMax = Math.max(1, Math.round(e.hpMax * fatorDeDominio(ctx, dono, 'servos')));
       prepararReservas(e, dono, ctx, estado);
     }

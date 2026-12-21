@@ -12,8 +12,8 @@ import { fato, muralhaEm } from './tatica';
 import { passavel } from '../world/fase';
 import { reservaCelula } from '../world/colisao';
 import { aoCairOMorto, retornoDoServo, vidaDoMorto } from './sintonia-necromante';
-import { ehBasico, fatorDosServos } from './basico';
-import { poderBaseDoMorto } from './magias-horda';
+import { ehBasico } from './basico';
+import { prepararPoderDoMorto } from './magias-horda';
 import { fatorDeDominio, marcoDe } from '../progression/dominio';
 
 const necromante = (e: Entidade) => vivo(e) && (e.classeId ?? e.bolsa?.classeId) === 'necromante';
@@ -60,13 +60,7 @@ export function erguer(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidad
     }
   }
   morto.nome = tipo === 'servo' ? 'Servo do ossuário' : `${tipo === 'eco' ? 'Eco' : 'Reanimado'} de ${fonte?.nome ?? 'morto'}`;
-  morto.nivel = dono.nivel;
-  // Marco 22 (D-090): a Inteligência do Necromante acima de 10 fortalece os mortos (a build focada rende).
-  // Marco 27 (D-126): sem o cajado, o Necromante ergue mortos mais fracos (força e vida).
-  // Marco 28 (D-127): o Ritual fortalece o ataque e a vida dos mortos.
-  const servos = fatorDosServos(ctx, dono) * fatorDeDominio(ctx, dono, 'servos');
-  const poder = Math.max(1, Math.round(poderBaseDoMorto(ctx, dono) * servos));
-  morto.atributos = { ...morto.atributos, vontade: poder, inteligencia: poder };
+  const servos = prepararPoderDoMorto(ctx, morto, dono);
   // Marco 24 (D-095): a sintonia da terra dá mais vida aos mortos.
   // Marco 39 (12/11/2026, D-154): a força das invocações dos estilos também vale na vida do morto (antes, o cálculo da
   // vida aqui apagava o que `invocar` tinha posto).
@@ -96,10 +90,11 @@ function trazerDeVolta(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidad
   }
 }
 
-/** Marco 22 (D-090): cada morto sabe quantos do mesmo dono estão de pé (o dano de cada um cai com a quantidade). */
+/** O reforço sofre a redução pelo grupo inteiro, sem enfraquecer a horda que já estava de pé. */
 function contarExercito(estado: EstadoJogo, dono: Entidade): void {
   const mortos = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === dono.id && !!e.invocacao.necromancia);
-  for (const m of mortos) if (m.invocacao) m.invocacao.exercito = mortos.length;
+  const regulares = mortos.reduce((n, m) => m.invocacao?.extra ? n : n + 1, 0);
+  for (const m of mortos) if (m.invocacao) m.invocacao.exercito = m.invocacao.extra ? mortos.length : regulares;
 }
 
 /** Passiva de classe, sem depender das quatro habilidades equipadas. */

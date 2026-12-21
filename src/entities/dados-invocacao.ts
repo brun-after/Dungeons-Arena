@@ -32,7 +32,7 @@ export interface DadosInvocacao {
   presetOriginal?: string;
   generalOriginal?: boolean;
   magiasDoEco?: readonly string[];
-  /** Marco 22 (D-090): quantos mortos do mesmo Necromante estão de pé (o dano de cada um cai com a quantidade). */
+  /** Quantidade usada no cálculo de dano. Só os reforços contam também os excedentes. */
   exercito?: number;
   modeloOriginal?: string;
   materiaDoLivro?: 'fogo' | 'terra';

@@ -99,6 +99,26 @@ describe('Comando da horda', () => {
 });
 
 describe('Magias e poder dos mortos', () => {
+  it('quatro reforços usam o poder do dono sem reduzir o dano dos dez regulares', () => {
+    const { ctx, estado, j, morto, fonte, eventos } = cena();
+    processarServosNecromantes(estado, ctx, eventos);
+    for (let i = 0; i < 8; i++) expect(erguer(estado, ctx, j, 'reanimado', fonte, eventos)).toBe(true);
+    const dano = (caster: boolean) => rampaDeInvocacao(morto, estado.tick, ctx, caster);
+    const antes = [dano(false), dano(true)];
+    invocar(estado, ctx, j, construirEfeito('invocar_temporario', { ref: 'esqueleto_profano', valor: 4, duracaoMs: 12000 }), eventos);
+    processarServosNecromantes(estado, ctx, eventos);
+    expect([dano(false), dano(true)]).toEqual(antes);
+    const extras = estado.entidades.filter(e => e.invocacao?.extra);
+    expect(extras).toHaveLength(4);
+    for (const extra of extras) {
+      expect(extra.nivel).toBe(j.nivel);
+      expect(extra.atributos.vontade).toBe(morto.atributos.vontade);
+      expect(extra.atributos.inteligencia).toBe(morto.atributos.inteligencia);
+      expect(extra.invocacao?.exercito).toBe(14);
+      for (const caster of [false, true]) expect(rampaDeInvocacao(extra, estado.tick, ctx, caster)).toBeLessThan(dano(caster));
+    }
+  });
+
   it('usa a versão de nível 15 do inimigo de nível 30 e acompanha as mudanças de nível do dono', () => {
     const { ctx, morto, j, fonte } = cena();
     expect(fonte.nivel).toBe(30);
