@@ -30,14 +30,21 @@ dialog.central-guias .modal-corpo { overflow:hidden; gap:10px; flex:1 }
   background:linear-gradient(145deg,#322319fa,#171213fa); box-shadow:0 6px 24px #08050575; box-sizing:border-box;
 }
 .camada-ui > .guia-partida {
-  position:absolute; z-index:12; right:calc(12px + var(--seguro-dir)); top:45%;
-  transform:translateY(-50%); width:min(334px,calc(100% - 24px)); max-height:min(47%,395px);
+  /* Deixe o centro livre para selecionar inimigos e arrastar a câmera. */
+  --inicio-guia:calc(68px + var(--seguro-topo));
+  position:absolute; z-index:12; right:calc(12px + var(--seguro-dir)); top:var(--inicio-guia);
+  width:min(334px,calc(100% - 24px)); max-height:min(395px,calc(50% - var(--inicio-guia)));
 }
 .guia-topo strong { font:700 1.1em var(--fonte-titulo) }
 .guia-topo strong { margin-right:auto }
 .guia-topo .guia-acao { min-width:34px }
 .guia-partida.recolhido > :not(.guia-topo),.guia-partida.recolhido .guia-topo strong { display:none }
-.camada-ui > .guia-partida.recolhido { width:auto; top:28% }
+.camada-ui > .guia-partida.recolhido { width:auto; top:28%; transform:translateY(-50%) }
+/* Dê prioridade aos menus e convites. Ao fechar, o guia reaparece na mesma aula. */
+.camada-ui:has(.menu-suspenso.aberto, .destinos-rapidos:not([hidden])) > .guia-partida,
+body.toque .camada-ui:has(.painel-social[data-fechado="0"], .convite-hud, .party-placar button) > .guia-partida {
+  visibility:hidden;
+}
 .mochila > .guia-partida.recolhido { display:flex; align-items:end }
 .mochila .guia-partida.recolhido .guia-topo { position:static }
 .guia-partida .guia-acao { min-height:34px; padding:5px 8px; font-size:13px }
@@ -71,22 +78,21 @@ body .guia-alvo {
   .central-guias .guia-acao { padding:5px 7px; min-height:35px; font-size:13px }
   .central-guias .guia-opcoes label { font-size:13px }
   .central-guias .guia-item { padding:10px; font-size:14px }
-  .camada-ui > .guia-partida { width:min(290px,76%); right:calc(7px + var(--seguro-dir)); max-height:44%; padding:6px; gap:4px; font-size:13px }
+  .camada-ui > .guia-partida { width:min(290px,76%); right:calc(7px + var(--seguro-dir)); padding:6px; gap:4px; font-size:13px }
   .guia-partida .guia-acao { padding:4px 6px; font-size:12px; min-height:32px }
   .mochila > .guia-partida { display:flex; gap:3px; padding:5px; font-size:12px; max-height:32% }
   .mochila .guia-topo { position:absolute; right:6px }
   .mochila .guia-topo strong { display:none }
   .mochila .guia-resumo { padding-right:100px }
 }
-/* Deixe o centro livre para selecionar inimigos e arrastar a câmera. */
 @media (max-width:720px) and (min-height:541px) {
   .camada-ui > .guia-partida:not(.recolhido) {
-    top:calc(88px + var(--seguro-topo)); transform:none;
-    max-height:calc(46% - 88px - var(--seguro-topo));
+    --inicio-guia:calc(88px + var(--seguro-topo));
+    max-height:calc(46% - var(--inicio-guia));
   }
 }
 @media (max-height:540px) {
-  .camada-ui > .guia-partida { top:39%; left:calc(8px + var(--seguro-esq)); right:auto; max-height:54%; width:min(310px,40%) }
+  .camada-ui > .guia-partida { top:39%; transform:translateY(-50%); left:calc(8px + var(--seguro-esq)); right:auto; max-height:54%; width:min(310px,40%) }
   .guia-partida .guia-acoes .guia-acao { min-height:28px }
   .guia-partida .guia-ocultar { min-height:23px; padding:2px }
   .mochila .guia-resumo { max-height:13vh }

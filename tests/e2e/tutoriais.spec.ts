@@ -9,6 +9,15 @@ test('Necromante começa com Seta e Colheita, com alvos e simulador próprios', 
   await guia.getByText('Tutorial de Necromante',{ exact:true }).click();
   expect(await centroLivre()).toBe(true);
   await expect(guia.locator('h3')).toHaveText('Seta de almas');
+  if (isMobile) {
+    const atalhos = page.locator('.atalhos-jornada');
+    await atalhos.getByRole('button',{ name:'Expandir atalhos' }).tap();
+    await expect(guia).toBeHidden();
+    await atalhos.getByRole('button',{ name:'Habilidades' }).tap();
+    await page.locator('dialog.mochila[open] .modal-fechar').tap();
+    await expect(guia.locator('h3')).toBeVisible();
+    await expect(guia.locator('h3')).toHaveText('Seta de almas');
+  }
   await expect(page.getByTestId('habilidade-dardo_funesto')).toHaveClass(/guia-alvo/);
   if (isMobile) await page.getByTestId('alvo').tap();
   else await page.keyboard.press('q');
