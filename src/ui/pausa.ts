@@ -7,6 +7,9 @@ import { DIFICULDADES, type Dificuldade } from '../modos/dificuldade';
 import type { Preferencias } from '../plataforma/preferencias';
 import { criarConfiguracoes } from './configuracoes';
 import { criarGuia } from './guia';
+import { tutoriaisNaPartida } from './tutoriais/partida';
+import type { ContextoSimulacao } from '../core/contexto';
+import type { OpcoesSala } from './treino/sala';
 import { criarModal } from './modal';
 import { icone } from './icones';
 
@@ -16,6 +19,7 @@ export interface AcaoDaPausa {
 }
 
 export interface Pausa {
+  tutoriais: ReturnType<typeof tutoriaisNaPartida>;
   botao: HTMLButtonElement;
   abrir: () => void;
   /** Algum modal da pausa está aberto (pausa, configurações ou guia). */
@@ -35,6 +39,9 @@ export interface OpcaoDificuldade {
 }
 
 export function criarPausa(o: {
+  ctx: ContextoSimulacao;
+  ui: HTMLElement;
+  treino: OpcoesSala;
   pausaOJogo: boolean;
   toque: boolean;
   direcional?: boolean;
@@ -50,7 +57,7 @@ export function criarPausa(o: {
     // Sem dificuldade nesta sessão.
   };
   // `modal` é declarado adiante; estas funções só rodam depois de tudo montado.
-  const algumAberto = (): boolean => modal.aberto() || config.modal.aberto() || guia.aberto();
+  const algumAberto = (): boolean => modal.aberto() || config.modal.aberto() || guia.aberto() || tutoriais.central.aberto();
   const avisar = () => {
     // O `close` do <dialog> chega depois; o estado é relido no próximo quadro.
     setTimeout(() => {
@@ -60,6 +67,7 @@ export function criarPausa(o: {
 
   const config = criarConfiguracoes({ toque: o.toque, direcional: o.direcional ?? o.toque, aoMudar: o.aoMudarPreferencias, aoFechar: avisar });
   const guia = criarGuia(avisar);
+  const tutoriais = tutoriaisNaPartida(o.ctx,o.ui,o.treino,avisar);
   const modal = criarModal({
     titulo: t(o.pausaOJogo ? 'pausa.titulo' : 'pausa.tituloArena'),
     rotuloFechar: t('pausa.fechar'),
@@ -88,6 +96,10 @@ export function criarPausa(o: {
       modal.fechar();
       config.abrir();
     }, 'configuracoes'),
+    botaoMenu('Tutoriais e updates', () => {
+      modal.fechar();
+      tutoriais.abrir();
+    }, 'tutoriais'),
     botaoMenu(t('pausa.guia'), () => {
       modal.fechar();
       guia.abrir();
@@ -145,6 +157,7 @@ export function criarPausa(o: {
   });
 
   return {
+    tutoriais,
     botao,
     abrir: () => {
       abrirAntes();
