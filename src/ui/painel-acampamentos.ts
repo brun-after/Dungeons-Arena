@@ -67,7 +67,11 @@ function editar(b: MinhaBarraca, destino: string, o: OpcoesDoPainelDeAcampamento
     for (const botao of cores.children) botao.setAttribute('aria-pressed',String(botao.getAttribute('value') === String(cor)));
     for (const casa of grade.querySelectorAll('button')) {
       const aqui = casa.value === [dx,dy].join(',');
-      casa.textContent = aqui ? '▲' : casa.value === '0,0' ? '🔥' : casa.disabled ? '·' : '';
+      const fogo = casa.value === '0,0';
+      casa.classList.toggle('fogo',fogo);
+      casa.setAttribute('aria-pressed',String(aqui));
+      casa.ariaLabel = fogo ? 'Fogueira' : (aqui ? 'Minha barraca em ' : 'Posição ') + casa.value;
+      casa.textContent = !fogo && casa.disabled ? '·' : '';
       casa.style.background = aqui ? '#'+cor.toString(16).padStart(6,'0') : '';
     }
   };
@@ -82,7 +86,6 @@ function editar(b: MinhaBarraca, destino: string, o: OpcoesDoPainelDeAcampamento
     const fora = Math.hypot(x,y) >= b.raio;
     const casa = botao('',() => { dx = x; dy = y; pintar(); },fora || b.ocupadas.some(p => p.x === x && p.y === y),'casa-barraca');
     casa.value = [x,y].join(',');
-    casa.ariaLabel = 'Posição ' + casa.value;
     if (fora) casa.style.visibility = 'hidden';
     grade.append(casa);
   }

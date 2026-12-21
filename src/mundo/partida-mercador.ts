@@ -26,7 +26,9 @@ export function partirMercador(estado: EstadoJogo, ctx: ContextoSimulacao, id: s
   }
   // Fecha o balcão. O NPC da partida mantém o desenho do vendedor.
   ator.objetoId = id + '-partida-' + String(estado.tick);
-  for (const e of estado.entidades) if (e.interacao?.objetoId === id) e.interacao = null;
+  // Bloqueia a compra já neste tick, mesmo se a próxima banca usar o mesmo id.
+  // processarInteracoes emite lojaFechada ao cliente e arma a recarga.
+  for (const e of estado.entidades) if (e.interacao?.tipo === 'loja' && e.interacao.objetoId === id) e.interacao.ateTick = estado.tick;
   delete ator.revendas;
   delete ator.lote;
   ator.tipo = 'npc';

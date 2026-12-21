@@ -130,3 +130,13 @@ body.toque .loot-proximo { bottom: auto; top: calc(96px + var(--seguro-topo, 0px
 .casa-barraca { aspect-ratio:1; border:1px solid #7d8c7e; background:#365148; color:white; cursor:pointer; border-radius:4px }
 .casa-barraca:disabled { background:#222831; border-color:transparent; cursor:default }
 .casa-barraca:enabled:hover { outline:2px solid #ffde92 }
+
+.casa-barraca[aria-pressed=true]::before, .casa-barraca.fogo::before {
+  content:''; display:block; width:80%; height:78%; margin:auto;
+  background:#fff8dd; filter:drop-shadow(0 1px 1px #192321);
+  clip-path:polygon(50% 0,100% 100%,68% 100%,50% 47%,32% 100%,0 100%);
+}
+.casa-barraca.fogo::before {
+  background:linear-gradient(#ff6738,#ffd85a);
+  clip-path:polygon(55% 0,68% 49%,92% 30%,86% 78%,50% 100%,14% 78%,9% 38%,32% 56%);
+}
