@@ -29,6 +29,7 @@ import { atualizarAparencias, processarBuffsArmados, usarRefugio } from '../prog
 import { sustentarFrenesi } from '../combat/frenesi';
 import { processarMovimentoClasse, trocarMovimento, usarMovimento } from '../combat/movimento-classe';
 import { controlarCorda } from '../combat/balanco';
+import { guiarDeslize } from '../combat/deslize-prata';
 import { processarTirosDoBalanco } from '../combat/movimento-tiros';
 import { alvoOfensivoValido, iniciarAcao, processarAcoes, processarAutoAtaque, usarUltimate } from '../combat/acao';
 import { dispararArmadilhaEm, processarEfeitos, processarGatilhosDeEfeito } from '../combat/efeitos';
@@ -256,6 +257,9 @@ function aplicarComandos(
         break;
       case 'controlarCorda':
         controlarCorda(ator, estado.tick, cmd);
+        break;
+      case 'guiarDeslize':
+        guiarDeslize(ator, cmd.dx, cmd.dy);
         break;
       case 'trocarMovimento':
         trocarMovimento(estado, ctx, ator, saida);

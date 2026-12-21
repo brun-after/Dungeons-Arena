@@ -124,6 +124,10 @@ describe('movimento da classe (D-164)', () => {
     passo([{ t: 'mover', dir: 'parado' }]);
     expect(j.x).toBeGreaterThanOrEqual(4);
     expect(j.x).toBeLessThanOrEqual(5);
+    // Pode lançar a Âncora no chão desde o telhado, sem precisar de um pouso no ponto de partida.
+    passo([{ t: 'movimentoClasse', botao: 1, alvo: { x: 7, y: 2 } }]);
+    expect(j.movimentoClasse.ancora).toMatchObject({ x: 7, y: 2 });
+    expect(modo(j)).toBe('voo');
     passo([{ t: 'movimentoClasse' }]);
     expect(modo(j)).toBe('voo');
     expect(eventos.some((e) => e.t === 'movimentoClasse' && e.motivo === 'pouso')).toBe(true);

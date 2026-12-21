@@ -172,6 +172,7 @@ export function ligarPonteiro(alvo: HTMLElement, opcoes: OpcoesPonteiro): Pontei
     cursor = p;
     clearTimeout(temporizador);
     if (ev.pointerType === 'mouse' && guiar) {
+      mouseNaTela = p;
       // D-115: o botão do meio ou o direito arrastam a câmera; o esquerdo anda na hora.
       pontos.set(ev.pointerId, { x: p.x, y: p.y, inicioX: p.x, inicioY: p.y, tipo: 'mouse' });
       if (ev.button !== 0) {
@@ -185,6 +186,7 @@ export function ligarPonteiro(alvo: HTMLElement, opcoes: OpcoesPonteiro): Pontei
       rumo = PARADO;
       return;
     }
+    mouseNaTela = null;
     pontos.set(ev.pointerId, { x: p.x, y: p.y, inicioX: p.x, inicioY: p.y, tipo: ev.pointerType });
 
     if (pontos.size === 1) {

@@ -141,11 +141,12 @@ export interface EstadoAlquimico {
   /** Artífice (05/12/2026): o aliado no círculo leva na arma o elemento do último frasco, até o tick. */
   armaAlquimica?: { elemento: Elemento; ateTick: number };
   /** Caminho de Prata (05/12/2026): o rio de mercúrio que ficou no chão, as células dele e até quando dura. */
-  rio?: { celulas: { x: number; y: number }[]; ateTick: number };
+  /** Pontos contínuos do percurso, da saída até os pés. A dose vale por toda a trilha. */
+  rio?: { celulas: { x: number; y: number }[]; ateTick: number; resina?: boolean };
 }
 
 export function clonarAlquimico(a: EstadoAlquimico): EstadoAlquimico {
-  return { ...a, ...(a.natureza && { natureza: { ...a.natureza } }), ...(a.armaAlquimica && { armaAlquimica: { ...a.armaAlquimica } }), ...(a.rio && { rio: { celulas: a.rio.celulas.map((c) => ({ ...c })), ateTick: a.rio.ateTick } }) };
+  return { ...a, ...(a.natureza && { natureza: { ...a.natureza } }), ...(a.armaAlquimica && { armaAlquimica: { ...a.armaAlquimica } }), ...(a.rio && { rio: { ...a.rio, celulas: a.rio.celulas.map((c) => ({ ...c })) } }) };
 }
 
 /** `balance.circulosAlquimicos`. */

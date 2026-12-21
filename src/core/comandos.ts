@@ -93,6 +93,8 @@ export type Comando =
   | { t: 'movimentoClasse'; dx?: number; dy?: number; alvo?: Celula; botao?: number }
   /** A Chegada já lançada. O vetor do mouse é opcional e não muda a caminhada depois da corda. */
   | { t: 'controlarCorda'; manter: boolean; dx?: number; dy?: number }
+  /** Corrige somente o rumo do Deslizamento já em curso. */
+  | { t: 'guiarDeslize'; dx: number; dy: number }
   /** D-164: troca a mecânica de movimento ativa (G). */
   | { t: 'trocarMovimento' };
 
@@ -142,6 +144,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'desativarPassiva',
   'movimentoClasse',
   'controlarCorda',
+  'guiarDeslize',
   'trocarMovimento',
 ];
 

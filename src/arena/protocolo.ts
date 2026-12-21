@@ -254,6 +254,8 @@ export function lerComando(v: unknown): Comando | null {
       if (v.dx === undefined && v.dy === undefined) return { t: 'movimentoClasse', ...comAlvo };
       return inteiro(v.dx) && inteiro(v.dy) && Math.abs(v.dx) <= 1000 && Math.abs(v.dy) <= 1000 ? { t: 'movimentoClasse', dx: v.dx, dy: v.dy, ...comAlvo } : null;
     }
+    case 'guiarDeslize':
+      return rumo(v.dx) && rumo(v.dy) && (v.dx !== 0 || v.dy !== 0) ? { t: 'guiarDeslize', dx: v.dx, dy: v.dy } : null;
     case 'controlarCorda':
       if (typeof v.manter !== 'boolean') return null;
       if (v.dx === undefined && v.dy === undefined) return { t: 'controlarCorda', manter: v.manter };

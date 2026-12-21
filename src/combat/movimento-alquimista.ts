@@ -1,5 +1,5 @@
 import { direcaoDaVia, propulsaoDaVia } from './alquimista/vias';
-import { retorta } from './alquimista/tipos';
+import { contem, retorta } from './alquimista/tipos';
 // Os movimentos do Alquimista (marco 60, 05/12/2026, D-215). Separado de movimento-classe.ts (o limite de linhas).
 // - Solve et Coagula (05/12/2026): só vai a um círculo próprio. Atira o frasco no círculo, se dissolve e se refaz no
 //   centro dele, e o círculo é liberado na chegada. De fora de um círculo, só alcança um a até `coagula.alcanceSemCirculo`
@@ -82,14 +82,10 @@ export function usarMovimentoAlquimico(estado: EstadoJogo, ctx: ContextoSimulaca
         return;
       }
       if (!f.gastar()) { f.recusar('recarga'); return; }
-      f.iniciar('tirolesa', { rumoX: f.rumo.dx, rumoY: f.rumo.dy, restante: alcance, velocidade: p.velocidade, prata: true });
-      // O rio de mercúrio fica no caminho (05/12/2026): os aliados deslizam nele e os hostis atolam (processarRiosDePrata).
-      const celulas: Celula[] = [];
-      for (let k = 0; k <= alcance; k++) {
-        const c = { x: Math.round(e.x + f.rumo.dx * k), y: Math.round(e.y + f.rumo.dy * k) };
-        if (!celulas.some((x) => x.x === c.x && x.y === c.y)) celulas.push(c);
-      }
-      e.alquimia = { ...e.alquimia, rio: { celulas, ateTick: tick + ticksDe(r.prata.rastroMs) } };
+      f.iniciar('tirolesa', { rumoX: f.rumo.dx, rumoY: f.rumo.dy, partidaPrata: Math.atan2(f.rumo.dy, f.rumo.dx), restante: alcance, velocidade: p.velocidade, prata: true });
+      const resina = e.retorta?.mutacoes?.some(d => d.ateTick > tick && contem(d, 'resina')) ?? false;
+      // Só molha o terreno percorrido. A integração acrescenta os pontos depois de resolver as colisões.
+      e.alquimia = { ...e.alquimia, rio: { celulas: [{ x: e.px, y: e.py }], ateTick: tick + ticksDe(r.prata.rastroMs), resina } };
       banharNoRio(estado, ctx, e, saida);
       return;
     }
@@ -108,7 +104,11 @@ function banharNoRio(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade,
   const p = regrasDosCirculos(ctx).prata;
   const origem = { id: dono.id, x: dono.x, y: dono.y };
   const vistos = new Set<string>([dono.id]);
-  for (const c of rio.celulas) {
+  let anterior: Celula | undefined;
+  for (const ponto of rio.celulas) {
+    const c = { x: Math.round(ponto.x), y: Math.round(ponto.y) };
+    if (anterior?.x === c.x && anterior.y === c.y) continue;
+    anterior = c;
     for (const h of vizinhosDe(estado, c.x, c.y, 1)) {
       if (vistos.has(h.id) || !vivo(h) || chebyshev(c, celulaOcupada(h)) > 0) continue;
       vistos.add(h.id);
