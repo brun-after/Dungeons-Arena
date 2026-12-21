@@ -9,6 +9,7 @@ import { PREFIXO_ACAMPAMENTO } from '../world/fogo-aceso';
 import { barracasNoChao, raioDoAcampamento, membrosDoAcampamento, registrarEntrada, registrarSaida, slotsDoBauDaParty, type BarracaDoAcampamento } from './acampamento-party';
 import { chaveDoDono } from './objetos-mundo';
 import { novoObjeto } from '../world/objeto-novo';
+import { bloqueada } from './barracas';
 import { passavel } from '../world/fase';
 import type { AvisoDoMundo, MotivoDoMundo } from './avisos';
 import { moverOuro, guardarNoBanco, tirarDoBanco } from './banco';
@@ -136,9 +137,8 @@ export function sincronizarBarracas(estado: EstadoJogo, ctx: ContextoSimulacao, 
     if (atual && Math.hypot(atual.x-fogo.x,atual.y-fogo.y)<raio) continue;
     if (atual) estado.objetos = estado.objetos.filter(o => o !== atual);
     // O lugar dela; se for árvore, rocha ou já tiver objeto, a célula livre mais perto em volta da fogueira.
-    const ocupada = (x: number, y: number) => Math.hypot(fogo.x - x, fogo.y - y) >= raio || !passavel(ctx.fase, x, y) ||
-      (nestaRegiao && !nestaRegiao({ x, y })) || estado.objetos.some(o =>
-        ['barraca_acampamento','totem_acampamento','fogueira'].includes(o.tipo) ? Math.hypot(o.x - x, o.y - y) < 2 : o.x === x && o.y === y);
+    const ocupada = (x: number, y: number) => Math.hypot(fogo.x - x, fogo.y - y) >= raio ||
+      (nestaRegiao && !nestaRegiao({ x, y })) || bloqueada(estado.objetos,ctx,{ x,y });
     const base = lugar(b);
     const c = !ocupada(base.x, base.y) ? base : EM_VOLTA.map(d => ({ x: fogo.x + d.x, y: fogo.y + d.y })).find(p => !ocupada(p.x, p.y));
     if (!c) continue;

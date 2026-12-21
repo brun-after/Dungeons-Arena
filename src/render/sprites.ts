@@ -319,7 +319,7 @@ export class CamadaEntidades {
     aoRemover?: (id: string) => void,
   ): void {
     const local = estado.entidades.find((e) => e.id === this.o.idLocal);
-    const vistos = new Set<string>();
+    const vistos = new Set<string>(), arvores = new Set<string>();
     const tickVisual = estado.tick + alpha;
     const travessias = estado.fases?.filter(f => f.pulso && f.pulso.chegada > tickVisual);
     const proj = this.o.projecao();
@@ -327,12 +327,14 @@ export class CamadaEntidades {
     const reduzido = this.o.reduzido();
     const runas = this.o.runaDaClasse?.() ?? true;
     const coresRunas = runas ? coresDasRunas(estado.entidades) : null;
-    for (const e of corposEmCena(estado, this.marcadores)) {
-      vistos.add(e.id);
+    for (const original of corposEmCena(estado, this.marcadores)) {
+      const e: Entidade = original.bonecoAte ? { ...original, arquetipo:'boneco', preset:'boneco', aparencia:null } : original;
       if (e.arvore && !e.bonecoAte) {
+        arvores.add(e.id);
         this.o.arvores?.desenhar(e, e.arvore, ctx, { local, posicao, proj, agoraMs, tickVisual, reduzido, oculto: this.o.oculto });
         continue;
       }
+      vistos.add(e.id);
       let m = this.marcadores.get(e.id);
       if (!m) {
         const r = local ? relacao(local, e, ctx.modo) : 'neutro';
@@ -340,6 +342,7 @@ export class CamadaEntidades {
         m = this.criar(e, cor);
         this.marcadores.set(e.id, m);
       }
+      if (m.anterior && m.anterior.arquetipo !== e.arquetipo) desenharSilhueta(m.silhueta.clear(),e.arquetipo,m.cor);
       m.anterior = e;
       const porte=ehDragao(e.invocacao?.modeloOriginal ?? e.preset)?porteDoDragao(e.nivel,ctx.balance):null;
       const general = e.arquetipo === 'boss' && ctx.conteudo.presets.get(e.preset)?.general;
@@ -464,7 +467,7 @@ export class CamadaEntidades {
       this.marcadores.delete(id);
       aoRemover?.(id);
     }
-    this.o.arvores?.removerAusentes(vistos, aoRemover);
+    this.o.arvores?.removerAusentes(arvores, aoRemover);
     this.o.vivos?.desenhar();
     this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null);
   }

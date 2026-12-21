@@ -2,6 +2,7 @@ import { ehObjeto } from '../core/validar';
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { ObjetoNoMundo } from '../core/estado';
+import { temTronco } from '../world/troncos';
 import { passavel } from '../world/fase';
 
 export const FORMATOS = ['arco','triangular','pavilhao'] as const;
@@ -30,7 +31,7 @@ export function lerPersonalizacao(v: unknown) {
   return undefined;
 }
 
-export function bloqueada(objetos: ObjetoNoMundo[], ctx: ContextoSimulacao, ponto: Celula, ignorar: string) {
-  return !passavel(ctx.fase,ponto.x,ponto.y) || objetos.some(o => o.objetoId !== ignorar &&
+export function bloqueada(objetos: ObjetoNoMundo[], ctx: ContextoSimulacao, ponto: Celula, ignorar?: string) {
+  return !passavel(ctx.fase,ponto.x,ponto.y) || temTronco(ctx.fase,ponto.x,ponto.y) || objetos.some(o => o.objetoId !== ignorar &&
     Math.hypot(o.x-ponto.x,o.y-ponto.y) < (['fogueira','totem_acampamento','barraca_acampamento'].includes(o.tipo) ? 2 : 1));
 }

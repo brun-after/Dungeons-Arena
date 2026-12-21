@@ -115,7 +115,7 @@ describe('acampamento da party', () => {
     if (aviso?.tipo !== 'acampamentos') throw new Error('painel');
     const r = obter(aviso.resumo?.[0],'resumo');
     const b = obter(r.minhaBarraca,'edição');
-    const editar = (dx: number,dy: number) => outra.acao({ a:'acampamentos',op:'editar', destino:r.destino, estilo:{ dx,dy,cor:0xa64338,aberta:false,formato:'pavilhao' } });
+    const editar = (dx: number,dy: number) => { outra.acao({ a:'acampamentos',op:'editar', destino:r.destino, estilo:{ dx,dy,cor:0xa64338,aberta:false,formato:'pavilhao' } }); };
     editar(0,0);
     expect(dona.f.acampamento?.lonaDono).toBeUndefined();
     editar(b.dx,b.dy);
@@ -166,6 +166,8 @@ describe('acampamento da party', () => {
     const alt = entrar('u2#2', 'Lua', 'personagem-lua');
     acampar(alt, 1);
     s.definirGrupo('u2#2', 'g');
+    alt.interagir(totem);
+    expect(alt.avisos().at(-1)).toMatchObject({ tipo:'banco',gestao:{ party:{ meu:false } } });
     dona.acao({ a: 'acampamento', op: 'mesclar', nome: 'Lua' });
     alt.acao({ a: 'acampamento', op: 'aceitarMescla', nome: 'Lia' });
     expect(alt.f.acampamento?.mesclado?.dono).toBe('personagem-lia');
