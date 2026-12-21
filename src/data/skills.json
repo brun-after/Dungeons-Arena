@@ -4504,7 +4504,7 @@
       "leituras": {
         "senhor_da_horda": {
           "eixo": "invocacao",
-          "texto": "Cada alma colhida levanta um servo.",
+          "texto": "Cada abate ergue um servo. Com a horda cheia, ele luta por até 8 s.",
           "aoAbater": [
             {
               "tipo": "invocar_temporario",
@@ -6561,7 +6561,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "Os esqueletos duram 25% mais",
+          "texto": "Os esqueletos acima do limite da horda duram 25% mais",
           "duracaoPct": 25
         },
         "4": {

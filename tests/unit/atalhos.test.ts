@@ -1,7 +1,7 @@
 // 19/11/2026 (D-187): as teclas configuráveis — normalização, troca entre ações, reservadas e o interagir no EWAS.
 
 import { describe, expect, it } from 'vitest';
-import { acaoDaTecla, acaoDoAtalho, definirTecla, indiceDoAtalhoDaAcao, nomeCurtoDaTecla, normalizarCodigo, normalizarTeclas, TECLAS_PADRAO, teclaPermitida } from '../../src/input/atalhos';
+import { acaoDaTecla, acaoDoAtalho, atalhosDaClasse, definirTecla, indiceDoAtalhoDaAcao, nomeCurtoDaTecla, normalizarCodigo, normalizarTeclas, TECLAS_PADRAO, teclaPermitida } from '../../src/input/atalhos';
 import { letraInteragir, teclaDeInteragir } from '../../src/input/teclas';
 import { normalizarPreferencias } from '../../src/plataforma/preferencias';
 
@@ -25,6 +25,15 @@ describe('teclas das ações (D-187)', () => {
     expect(antigo.portal).toBeNull();
     expect(antigo.pocoes).toBe('KeyP');
     expect(antigo.retorno).toBe('KeyH');
+  });
+
+  it('o L da Horda é exclusivo do Necromante e respeita as teclas reconfiguradas', () => {
+    expect(acaoDaTecla(atalhosDaClasse(TECLAS_PADRAO, 'necromante'), 'KeyL')).toBe('dispensar');
+    expect(acaoDaTecla(atalhosDaClasse(TECLAS_PADRAO, 'mago'), 'KeyL')).toBe('diario');
+    const manual = definirTecla(TECLAS_PADRAO, 'dispensar', 'KeyV');
+    expect(atalhosDaClasse(manual, 'necromante')).toBe(manual);
+    const outroL = definirTecla(TECLAS_PADRAO, 'mochila', 'KeyL');
+    expect(acaoDaTecla(atalhosDaClasse(outroL, 'necromante'), 'KeyL')).toBe('mochila');
   });
 
   it('os direcionais e o Tab não entram em ação nenhuma', () => {

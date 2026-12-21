@@ -5,15 +5,15 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
 import { posicionar, vivo, type Entidade } from '../entities/entidade';
 import { podeAjudar, podeFerir } from '../modos/relacao';
-import { contarInvocacoes, invocar, limiteDeInvocacoes } from './efeitos-fluxo';
+import { contarInvocacoes, invocar, limiteDeInvocacoes, vagasDaHorda, vagasDeNpc } from './efeitos-fluxo';
 import { chebyshev } from './geometria';
 import { construirEfeito, type EfeitoCanonico } from './registro-efeitos';
 import { fato, muralhaEm } from './tatica';
 import { passavel } from '../world/fase';
 import { reservaCelula } from '../world/colisao';
 import { aoCairOMorto, retornoDoServo, vidaDoMorto } from './sintonia-necromante';
-import { ehBasico, fatorDosServos } from './basico';
-import { pontosUteis } from '../progression/efeitos-atributo';
+import { ehBasico } from './basico';
+import { prepararPoderDoMorto } from './magias-horda';
 import { fatorDeDominio, marcoDe } from '../progression/dominio';
 
 const necromante = (e: Entidade) => vivo(e) && (e.classeId ?? e.bolsa?.classeId) === 'necromante';
@@ -32,14 +32,10 @@ function lugarPerto(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade):
   return null;
 }
 
-/** Todos os mortos têm o mesmo orçamento de atributos. Chefes só emprestam a aparência. */
+/** O corpo segue o orçamento do servo. A espécie e a forma de general definem o repertório do Caster. */
 export function erguer(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, tipo: 'servo' | 'reanimado' | 'eco', fonte: Entidade | null, saida: EventoSimulacao[], duracaoMs?: number): boolean {
   const r = ctx.balance.necromancia;
-  const meus = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === dono.id);
-  const temServo = meus.some((e) => e.invocacao?.necromancia === 'servo');
-  // Reserva um espaço para o servo, inclusive durante os oito segundos de retorno.
-  if (contarInvocacoes(estado, dono.id) >= limiteDeInvocacoes(ctx, dono) - (tipo !== 'servo' && !temServo ? 1 : 0)) return false;
-  if (estado.entidades.filter((e) => vivo(e) && e.controlador === 'ia').length >= ctx.modo.limites.npcs) return false;
+  if (!vagasDaHorda(estado, ctx, dono, tipo === 'servo') || !vagasDeNpc(estado, ctx)) return false;
   const lugar = lugarPerto(estado, ctx, dono);
   if (!lugar) return false;
   const antes = estado.entidades.length;
@@ -52,23 +48,26 @@ export function erguer(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidad
   morto.invocacao.necromancia = tipo;
   if (tipo === 'servo') morto.invocacao.expiraTick = Number.MAX_SAFE_INTEGER;
   const classe = fonte ? ctx.conteudo.classes.get(fonte.classeId ?? fonte.bolsa?.classeId ?? '') : undefined;
-  const modelo = fonte ? ctx.conteudo.presets.get(fonte.preset)?.modelo ?? classe?.modelo : undefined;
+  const modelo = fonte ? fonte.invocacao?.modeloOriginal ?? ctx.conteudo.presets.get(fonte.preset)?.modelo ?? classe?.modelo : undefined;
   if (modelo) morto.invocacao.modeloOriginal = modelo;
+  if (fonte && necromante(dono)) {
+    const original = fonte.invocacao;
+    if (tipo === 'eco' || original?.magiasDoEco) {
+      morto.invocacao.magiasDoEco = [...(original?.magiasDoEco ?? fonte.habilidades)];
+    } else {
+      morto.invocacao.presetOriginal = original?.presetOriginal ?? fonte.preset;
+      if (original?.generalOriginal || fonte.arquetipo === 'boss') morto.invocacao.generalOriginal = true;
+    }
+  }
   morto.nome = tipo === 'servo' ? 'Servo do ossuário' : `${tipo === 'eco' ? 'Eco' : 'Reanimado'} de ${fonte?.nome ?? 'morto'}`;
-  morto.nivel = dono.nivel;
-  // Marco 22 (D-090): a Inteligência do Necromante acima de 10 fortalece os mortos (a build focada rende).
-  // Marco 27 (D-126): sem o cajado, o Necromante ergue mortos mais fracos (força e vida).
-  // Marco 28 (D-127): o Ritual fortalece o ataque e a vida dos mortos.
-  const servos = fatorDosServos(ctx, dono) * fatorDeDominio(ctx, dono, 'servos');
-  const poder = Math.max(1, Math.round((8 + Math.floor(dono.nivel / 2) + Math.floor(Math.max(0, pontosUteis(dono.atributos.inteligencia, ctx.balance) - 10) * r.atributoPorInt)) * servos));
-  morto.atributos = { ...morto.atributos, vontade: poder, inteligencia: poder };
+  const servos = prepararPoderDoMorto(ctx, morto, dono);
   // Marco 24 (D-095): a sintonia da terra dá mais vida aos mortos.
   // Marco 39 (12/11/2026, D-154): a força das invocações dos estilos também vale na vida do morto (antes, o cálculo da
   // vida aqui apagava o que `invocar` tinha posto).
   const doEstilo = 1 + (morto.invocacao.estiloPct ?? 0) / 100;
   morto.hpMax = Math.max(1, Math.round(vidaDoMorto(ctx, dono, Math.round((r.vidaBase + dono.nivel * r.vidaPorNivel) * (tipo === 'servo' ? r.vidaServoPct / 100 : 1)), estado.tick) * servos * doEstilo));
   morto.hp = morto.hpMax;
-  prepararReservas(morto, dono, ctx);
+  prepararReservas(morto, dono, ctx, estado);
   morto.aparencia = fonte?.aparencia ? { ...fonte.aparencia } : null;
   contarExercito(estado, dono);
   return true;
@@ -91,10 +90,11 @@ function trazerDeVolta(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidad
   }
 }
 
-/** Marco 22 (D-090): cada morto sabe quantos do mesmo dono estão de pé (o dano de cada um cai com a quantidade). */
+/** O reforço sofre a redução pelo grupo inteiro, sem enfraquecer a horda que já estava de pé. */
 function contarExercito(estado: EstadoJogo, dono: Entidade): void {
   const mortos = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === dono.id && !!e.invocacao.necromancia);
-  for (const m of mortos) if (m.invocacao) m.invocacao.exercito = mortos.length;
+  const regulares = mortos.reduce((n, m) => m.invocacao?.extra ? n : n + 1, 0);
+  for (const m of mortos) if (m.invocacao) m.invocacao.exercito = m.invocacao.extra ? mortos.length : regulares;
 }
 
 /** Passiva de classe, sem depender das quatro habilidades equipadas. */

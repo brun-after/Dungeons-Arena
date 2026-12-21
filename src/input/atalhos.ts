@@ -100,6 +100,12 @@ export function acaoDaTecla(mapa: Readonly<MapaTeclas>, codigo: string): AcaoTec
   return ACOES_DO_TECLADO.find((a) => mapa[a] === c) ?? null;
 }
 
+/** O L padrão abre a Horda do Necromante. O Diário segue no menu e qualquer remapeamento tem prioridade. */
+export function atalhosDaClasse(mapa: Readonly<MapaTeclas>, classeId: string | undefined): Readonly<MapaTeclas> {
+  if (classeId !== 'necromante' || mapa.dispensar || mapa.diario !== 'KeyL') return mapa;
+  return { ...mapa, dispensar: 'KeyL', diario: null };
+}
+
 /** Quantas habilidades têm tecla (as posições seguintes, até 9, são dos consumíveis). */
 export const HABILIDADES_NO_TECLADO = 6;
 

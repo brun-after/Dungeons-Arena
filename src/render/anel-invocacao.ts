@@ -1,4 +1,4 @@
-// 01/11/2026: mortos com reservas mostram o menor saldo; outras invocações mantêm o prazo.
+// O anel acompanha a primeira condição de queda entre o prazo e as reservas de combate.
 
 import type { Graphics } from 'pixi.js';
 import type { DadosInvocacao, Entidade } from '../entities/entidade';
@@ -33,8 +33,8 @@ export function anelDeVida(e: Entidade, estado: EstadoJogo): AnelDaInvocacao | n
 export function anelDaInvocacao(inv: Pick<DadosInvocacao, 'criadoTick' | 'expiraTick' | 'ataquesRestantes' | 'ataquesTotal' | 'resistenciaRestante' | 'resistenciaTotal'>, tick: number): AnelDaInvocacao {
   const total = inv.expiraTick - inv.criadoTick;
   const reserva = inv.ataquesTotal && inv.resistenciaTotal ? Math.min((inv.ataquesRestantes ?? 0) / inv.ataquesTotal, (inv.resistenciaRestante ?? 0) / inv.resistenciaTotal) : undefined;
-  if (reserva === undefined && (inv.expiraTick >= PERMANENTE_TICKS || total <= 0)) return { fracao: 1, cor: COR_ANEL_NECROMANTE, alpha: 0.95 };
-  const fracao = Math.max(0, Math.min(1, reserva ?? ((inv.expiraTick - tick) / total)));
+  const prazo = inv.expiraTick >= PERMANENTE_TICKS || total <= 0 ? 1 : (inv.expiraTick - tick) / total;
+  const fracao = Math.max(0, Math.min(1, reserva ?? 1, prazo));
   // No último terço, de roxo a branco e de 0,95 a 0,25 de opacidade.
   const fim = fracao < 1 / 3 ? 1 - fracao * 3 : 0;
   return { fracao, cor: misturarCor(COR_ANEL_NECROMANTE, 0xffffff, fim), alpha: 0.95 - 0.7 * fim };

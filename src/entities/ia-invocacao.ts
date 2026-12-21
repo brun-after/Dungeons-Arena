@@ -14,6 +14,9 @@ import { aplicarEfeito } from '../combat/efeitos';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { construirEfeito } from '../combat/registro-efeitos';
 import { ataqueDoMorto } from '../combat/sintonia-necromante';
+import { DISPARO_DA_HORDA, magiasDaHorda } from '../combat/magias-horda';
+import { habilidadeDoAtor } from '../combat/perfil';
+import { tiroLivre } from '../combat/linha-de-tiro';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -170,6 +173,12 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
     return;
   }
   mudarModo(ia, 'perseguindo', alvo.id, estado.tick);
+  if (inv.necromancia && inv.modo === 'caster' && dono) {
+    if (e.acao || estado.tick < ia.proximoAtaqueTick) return;
+    const magia = escolherMagia(estado, ctx, e, dono, alvo, ia.ataquesFeitos);
+    if (magia) perseguirEAtacar(estado, ctx, e, ia, preset, alvo, magia.alcance, magia.id, saida, magia.celula);
+    return;
+  }
   // Marco 24 (D-095): com a vertente Lich, os mortos atiram de longe.
   if (inv.materiaDoLivro === 'fogo') {
     // Usa o feitiço do piromante com a mira fixa de área. Só o servo deste
@@ -182,10 +191,36 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
   perseguirEAtacar(estado, ctx, e, ia, preset, alvo, lich?.alcance ?? 1, lich?.habilidade ?? e.ataqueBasico, saida);
 }
 
+/** Alterna as técnicas prontas, preferindo uma que já alcance o alvo. */
+function escolherMagia(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dono: Entidade, alvo: Entidade, vez: number) {
+  const ids = magiasDaHorda(ctx, e, dono);
+  const origem = celulaOcupada(e), destino = celulaOcupada(alvo);
+  const distancia = chebyshev(origem, destino);
+  let melhor: { id: string; alcance: number; celula: boolean } | undefined;
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[(vez + i) % ids.length];
+    if (!id || recargaRestante(estado, e.id, id)) continue;
+    const h = habilidadeDoAtor(ctx, e, id, estado.tick);
+    if (!h) continue;
+    const alcance = h.tipoArea === 'ao_redor' ? h.raioArea : h.alcanceCelulas;
+    const livre = h.politicaImpacto !== 'projetil' || tiroLivre(estado, ctx, origem, destino);
+    const magia = { id, alcance: livre ? alcance : 0, celula: h.politicaAlvo === 'celula' };
+    if (distancia <= magia.alcance) return magia;
+    if (!melhor || magia.alcance > melhor.alcance) melhor = magia;
+  }
+  if (melhor || recargaRestante(estado, e.id, DISPARO_DA_HORDA)) return melhor;
+  // A técnica original tem prioridade. Durante a recarga, não deixa o morto parado por vários segundos.
+  const disparo = ctx.conteudo.habilidades.get(DISPARO_DA_HORDA);
+  if (!disparo) return;
+  return { id: disparo.id, alcance: tiroLivre(estado, ctx, origem, destino) ? disparo.alcanceCelulas : 0, celula: false };
+}
+
 /** Vai até o alvo (sem empilhar com as irmãs) e, no alcance, ataca no intervalo do preset. */
-function perseguirEAtacar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, preset: PresetInimigo, alvo: Entidade, alcance: number, habilidade: string, saida: EventoSimulacao[]): void {
+function perseguirEAtacar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, preset: PresetInimigo, alvo: Entidade, alcance: number, habilidade: string, saida: EventoSimulacao[], miraCelula = habilidade === 'bola_de_fogo'): void {
   const celulaAlvo = celulaOcupada(alvo);
   if (chebyshev(celulaOcupada(e), celulaAlvo) <= alcance) {
+    const caster = e.invocacao?.modo === 'caster';
+    if (caster && e.caminho.length > 0 && !empilhada(estado, e)) pararMovimento(e);
     // Na mesma célula de uma irmã: dá um passo para outra vizinha do alvo antes de golpear.
     if (!emPasso(e) && e.caminho.length === 0 && empilhada(estado, e)) {
       const lugar = lugarProprio(estado, ctx, e, celulaAlvo, VIZINHAS);
@@ -195,8 +230,9 @@ function perseguirEAtacar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidad
       }
     }
     if (!emPasso(e) && e.caminho.length === 0) pararMovimento(e);
-    if (!e.acao && estado.tick >= ia.proximoAtaqueTick && iniciarAcao(estado, ctx, e, habilidade, habilidade === 'bola_de_fogo' ? celulaAlvo : alvo.id, saida)) {
-      ia.proximoAtaqueTick = estado.tick + ticksDe(preset.intervaloAtaqueMs);
+    if (!e.acao && estado.tick >= ia.proximoAtaqueTick && iniciarAcao(estado, ctx, e, habilidade, miraCelula ? celulaAlvo : alvo.id, saida)) {
+      const intervalo = caster ? Math.max(preset.intervaloAtaqueMs, ctx.balance.necromancia.caster.recargaMinMs) : preset.intervaloAtaqueMs;
+      ia.proximoAtaqueTick = estado.tick + ticksDe(intervalo);
       ia.ataquesFeitos++;
     }
     return;

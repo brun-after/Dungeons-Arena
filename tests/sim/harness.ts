@@ -2,6 +2,7 @@
 // validando invariantes a cada tick. Cresce a cada marco.
 
 import type { ComandoDoTick, Dir8 } from '../../src/core/comandos';
+import { limiteDeInvocacoes } from '../../src/combat/efeitos-fluxo';
 import type { ContextoSimulacao } from '../../src/core/contexto';
 import { criarEstado, type EstadoJogo } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
@@ -166,10 +167,18 @@ export function verificarInvariantes(estado: EstadoJogo, ctx: ContextoSimulacao)
   // Marco 8A-2: invocações (não dominadas) e armadilhas dentro dos limites do modo, por dono.
   const porDono = new Map<string, number>();
   for (const e of estado.entidades) {
+    if (e.invocacao?.extra) {
+      if (e.invocacao.expiraTick >= Number.MAX_SAFE_INTEGER) erros.push(`${e.id} é um reforço sem prazo`);
+      continue;
+    }
     // Marco 22: o falcão do Aventureiro tem vaga própria.
     if (e.invocacao && !e.invocacao.dominado && !e.invocacao.avatar && !e.invocacao.pergaminho && e.hp > 0) porDono.set(e.invocacao.donoId, (porDono.get(e.invocacao.donoId) ?? 0) + 1);
   }
-  for (const [dono, n] of porDono) if (n > ctx.modo.limites.invocacoesPorJogador) erros.push(`${dono} com ${n} invocações`);
+  for (const [id, n] of porDono) {
+    const dono = estado.entidades.find(e => e.id === id);
+    const limite = dono ? limiteDeInvocacoes(ctx, dono) : ctx.modo.limites.invocacoesPorJogador;
+    if (n > limite) erros.push(`${id} com ${n} invocações`);
+  }
   // Marco 27 (D-126): as invocações de pergaminho acumulam num teto próprio.
   for (const dono of new Set(estado.entidades.map((e) => e.invocacao?.donoId).filter((d): d is string => d !== undefined))) {
     const n = estado.entidades.filter((e) => e.invocacao?.donoId === dono && e.invocacao.pergaminho && e.hp > 0).length;

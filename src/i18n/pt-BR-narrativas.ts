@@ -110,7 +110,7 @@ export const textosNarrativas = {
   'narrativa.skill.ceifa_de_almas': 'A foice passa pelos vivos e leva o que os mantém de pé; o que sobra é puxado para perto.',
   'narrativa.skill.mortalha_funebre': 'O Necromante se envolve em um véu que intercepta projéteis e envenena quem o atinge de perto.',
   'narrativa.skill.explosao_cadaverica': 'Um morto ainda serve uma última vez: o Necromante desfaz o corpo de uma só vez, no meio dos inimigos.',
-  'narrativa.skill.levante_profano': 'O chão devolve o que recebeu. Os mortos se levantam e ficam enquanto o Necromante mandar.',
+  'narrativa.skill.levante_profano': 'O chão devolve o que recebeu. Mesmo quando a horda está cheia, mais mortos se erguem por alguns instantes.',
 
   // ----- Aventureiro.
 

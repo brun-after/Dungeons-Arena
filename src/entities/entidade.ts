@@ -3,6 +3,8 @@ import type { EloDeForma } from '../combat/elos-forma';
 import { clonarVia } from '../combat/alquimista/vias-estado';
 import { clonarAlquimico } from '../combat/circulos/tipos';
 import type { Interacao } from './interacao-tipos';
+import type { DadosInvocacao } from './dados-invocacao';
+export type { ComportamentoInvocacao, DadosInvocacao } from './dados-invocacao';
 import type { MemoriaTatica } from '../combat/estado-tatico';
 // Entidade (§2.5). Só dados, para clonar, comparar no digest e gravar em checkpoint.
 import type { Celula, Dir8, EntidadeId } from '../core/comandos';
@@ -67,48 +69,6 @@ export interface EfeitoAtivo {
   /** Marco 14: quando começou (o anel de duração do HUD) e quantos acúmulos tem (regra `soma`). */
   inicioTick: number;
   acumulos: number;
-}
-/** Comportamento da invocação (§2.9, marco 10A-3). */
-// Marco 38 (08/11/2026, D-142): `escoltado`, o protegido da missão de escolta (só segue o dono, nunca ataca).
-export type ComportamentoInvocacao = 'agressivo' | 'assassino' | 'protetor' | 'curador' | 'isca' | 'torre' | 'escoltado';
-/** Invocação ou dominado (§2.9): de quem é, até quando, e se foi dominado (sobrevive ao dono). */
-export interface DadosInvocacao {
-  donoId: EntidadeId;
-  expiraTick: number;
-  dominado: boolean;
-  comportamento: ComportamentoInvocacao;
-  avatar: boolean;
-  golpesRestantes: number;
-  /** Rampa (§2.9): a invocação fica mais forte com o tempo e com os abates. */
-  abates: number;
-  criadoTick: number;
-  /** Cascata de dominação: 0 para invocações, 1 para dominados, 2 para quem um dominado dominou… */
-  nivelDominacao: number;
-  /** 01/11/2026: reservas cumulativas; curar HP não repõe estas reservas. */
-  /** Marco 39 (D-148): o estilo de invocação do dono ao invocar (% de dano a mais). */
-  estiloPct?: number;
-  ataquesRestantes?: number;
-  ataquesTotal?: number;
-  ultimoAtaqueId?: number;
-  resistenciaRestante?: number;
-  resistenciaTotal?: number;
-  exercitoBoss?: boolean;
-  necromancia?: 'servo' | 'reanimado' | 'eco';
-  /** Marco 22 (D-090): quantos mortos do mesmo Necromante estão de pé (o dano de cada um cai com a quantidade). */
-  exercito?: number;
-  modeloOriginal?: string;
-  materiaDoLivro?: 'fogo' | 'terra';
-  /** Marco 24 (24/10/2026): invocação temporária fora do limite (Levante profano). */
-  extra?: boolean;
-  /** Marco 27 (29/10/2026, D-126): veio de um pergaminho; conta no limite próprio dos pergaminhos (acumulam). */
-  pergaminho?: boolean;
-  /**
-   * Marco 40 (13/11/2026, D-164): o servo deixado no Posto dos Mortos (a célula do posto). D-168 (14/11/2026): até o
-   * tick `ateTick` (1 min); depois volta a ser um servo comum.
-   */
-  posto?: { x: number; y: number; ateTick?: number };
-  /** Marco 40 (14/11/2026, D-168): o servo vai na névoa do Necromante até este tick (em volta dele, sem lutar). */
-  nevoaAteTick?: number;
 }
 /** Ação em conjuração (§2.7, etapa 3). Ticks publicados para a telegrafia (§3.6). */
 /**
@@ -783,7 +743,11 @@ export function clonarEntidade(e: Entidade): Entidade {
         }
       : null,
     bolsa: e.bolsa ? clonarBolsa(e.bolsa) : null,
-    invocacao: e.invocacao ? { ...e.invocacao, ...(e.invocacao.posto && { posto: { ...e.invocacao.posto } }) } : null,
+    invocacao: e.invocacao ? {
+      ...e.invocacao,
+      ...(e.invocacao.posto && { posto: { ...e.invocacao.posto } }),
+      ...(e.invocacao.magiasDoEco && { magiasDoEco: [...e.invocacao.magiasDoEco] }),
+    } : null,
     interacao: e.interacao ? { ...e.interacao, ...(e.interacao.vendas && { vendas: e.interacao.vendas.map((v) => ({ ...v })) }) } : null,
     buffsArmados: e.buffsArmados.map((b) => ({ ateTick: b.ateTick, efeito: { ...b.efeito, interno: b.efeito.interno ? { ...b.efeito.interno } : null } })),
     aparencia: clonarAparencia(e.aparencia),

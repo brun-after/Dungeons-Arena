@@ -51,6 +51,7 @@ export type Comando =
   | { t: 'moverItem'; invId: string; posicao: number }
   /** Marco 10A-3: dispensa as próprias invocações (§2.9). */
   | { t: 'dispensar' }
+  | { t: 'modoInvocacao'; alvo: EntidadeId; modo: 'front' | 'caster' }
   /** Marco 14: sobe o rank (ou aprende, do 0 para o 1); nos ranks de evolução, com o caminho escolhido. */
   | { t: 'subirRank'; id: string; caminho?: string; invId?: string; rankEsperado?: number }
   /** Legado D-068: recusado com orientação para usar Aceleração da mente (D-075). */
@@ -122,6 +123,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'fecharLoja',
   'moverItem',
   'dispensar',
+  'modoInvocacao',
   'subirRank',
   'acelerarEstudo',
   'forjar',

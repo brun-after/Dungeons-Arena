@@ -65,7 +65,7 @@ export const textosClasses = {
   'efeito.fase': 'Em etapas',
   'desc.efeito.fase': 'Outra etapa sai depois de {s} s',
   'efeito.invocar_temporario': 'Invocação',
-  'desc.efeito.invocar_temporario': 'Ergue {valor} aliados: Necromantes usam ataques e resistência, dentro do limite do exército; outras classes usam {s} s, além do limite',
+  'desc.efeito.invocar_temporario': 'Reforços ({valor}) por até {s} s. Na horda do Necromante, só os que excedem o limite têm prazo. Todos gastam ataques e resistência',
   'efeito.reflexo': 'Reflexo',
   'desc.efeito.reflexo': 'Por {s} s, quem golpeia de perto recebe: {interno}',
   'efeito.executar': 'Execução',

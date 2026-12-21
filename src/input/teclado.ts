@@ -36,7 +36,7 @@ export interface OpcoesTeclado {
   aoAlternarBasico?: () => void;
   /** D-187: um ataque básico (sem tecla por padrão desde a D-185). */
   aoAtacar?: () => void;
-  /** D-187: dispensa as invocações (sem tecla por padrão desde a D-186). */
+  /** Abre a Horda do Necromante ou dispensa as invocações das demais classes. */
   aoDispensar?: () => void;
   /** D-172: o movimento do botão (0 o principal; 1 e 2 os outros), no rumo das teclas. */
   aoMovimento?: (rumo: Rumo, botao: number) => undefined | (() => void);

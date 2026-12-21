@@ -47,6 +47,7 @@ import { aplicarImpacto } from './golpe';
 import { construirEfeito } from './registro-efeitos';
 import type { Habilidade } from './habilidades';
 import { rampaDeInvocacao } from './invocacoes';
+import { habilidadeDisponivel, poderDaHorda } from './magias-horda';
 import { chaveDoAtor, habilidadeDoAtor, perfilPara } from './perfil';
 import { lancarProjetil } from './projeteis';
 import { alcanceSemArma, aoUsarSkill, basicoComVariacao, basicoDaVez, chaveDoBasico, consumirRiposta, contarBasico, ehBasico, fatorDaVelocidade, multiplosDaVez, preparaGiro, recargaDoBasicoPct } from './basico';
@@ -106,7 +107,7 @@ export function fonteDe(e: Entidade, ctx: ContextoSimulacao, tick: number, hab: 
     potencia: (poder ? poder.potencia * estilos.potencia : potenciaDeEfeito(e.atributos, ctx.balance)) * (1 + passivosDe(ctx, e).potenciaPct / 100),
     carisma: e.atributos.carisma,
     // Marco 10A-3: a rampa da invocação multiplica junto com os efeitos (§2.9).
-    multDano: multiplicadorDanoCausado(e, tick) * rampaDeInvocacao(e, tick, ctx) * (1 + (e.danoItensPct ?? 0) / 100) * estilos.multDano,
+    multDano: multiplicadorDanoCausado(e, tick) * rampaDeInvocacao(e, tick, ctx, hab.daHorda) * (1 + (e.danoItensPct ?? 0) / 100) * estilos.multDano,
     multCura: estilos.multCura,
   };
 }
@@ -143,9 +144,6 @@ export function alcanceDe(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidad
 /** 05/11/2026 (D-132): anda agora (direção mantida ou um caminho a seguir). */
 export function emMovimento(e: Entidade): boolean {
   return e.direcao !== 'parado' || e.waypoints.length > 0 || e.caminho.length > 0;
-}
-function habilidadeDisponivel(ator: Entidade, id: string): boolean {
-  return ehBasico(ator, id) || ator.habilidades.includes(id);
 }
 /**
  * Intenção + validação + início da conjuração. Retorna se a ação começou.
@@ -194,7 +192,7 @@ export function iniciarAcao(
       return h ? alcanceDe(ctx, ator, h, estado.tick) : null;
     });
   }
-  const hab = ultimate || habilidadeDisponivel(ator, habilidadeId) ? habilidadeDoAtor(ctx, ator, habilidadeId, estado.tick) : undefined;
+  const hab = ultimate || habilidadeDisponivel(estado, ctx, ator, habilidadeId) ? habilidadeDoAtor(ctx, ator, habilidadeId, estado.tick) : undefined;
   // Passiva não se conjura (marco 14): vale enquanto conhecida.
   if (!hab || hab.passiva) return recusar('sem_habilidade');
   // Marco 61 (12/12/2026, D-223): a skill de forma do Druida. Sair e tirar uma parte da quimera são na hora (e começam a
@@ -357,7 +355,7 @@ export function iniciarAcao(
     lancamentoTick,
     impactoPrevistoTick: lancamentoTick + viagem,
   };
-  if (!ehBasico(ator, hab.id) && participaDeCombo(ctx, ator, hab.id)) {
+  if (!hab.daHorda && !ehBasico(ator, hab.id) && participaDeCombo(ctx, ator, hab.id)) {
     const previa = prepararSequencia(estado, ctx, clonarEntidade(ator), hab, ator.acao.acaoId, alvo, mira);
     if (previa.raioArea !== hab.raioArea) ator.acao.raioCombo = previa.raioArea;
   }
@@ -490,6 +488,15 @@ function prepararLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
   // Marco 40 (13/11/2026, D-161): a área ampliada e o eco (os estados das leituras de estilo) mudam a magia de agora.
   if (nadando(ctx, ator) && !deSuporte(habilidadeBase)) return;
   if (habilidadeBase.formulaDano) ator.efeitos = ator.efeitos.filter((f) => f.tipo !== 'veu_noturno');
+  if (habilidadeBase.daHorda) {
+    const dono = ator.invocacao && buscarEntidade(estado, ator.invocacao.donoId);
+    if (!dono || !vivo(dono) || !consumirAtaque(ator, acaoId)) return;
+    const { atributos, fator, adicional } = poderDaHorda(ctx, ator, dono);
+    const fonte = fonteDaHabilidade({ ...ator, atributos }, ctx, estado.tick, habilidadeBase);
+    fonte.bonusAtributo += adicional;
+    fonte.multDano *= fator;
+    return { hab: habilidadeBase, fonte, tecnica: undefined, combo: null, multiplos: undefined };
+  }
   const poderes = daFase ? undefined : lancarEstilo(estado, ctx, ator, habilidadeBase, acaoId, saida);
   const lida = comBuffsDeLeitura(ator, daFase ? habilidadeBase : basicoElemental(estado, ctx, ator, basicoComVariacao(estado, ator, prepararSequencia(estado, ctx, ator, habilidadeBase, acaoId, alvo, mira)), ehBasico(ator, habilidadeBase.id)), estado.tick);
   // Marco 40 (13/11/2026, D-163): o combo de papel (a skill anterior de um papel, esta de outro) muda esta.

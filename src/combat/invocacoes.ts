@@ -11,10 +11,11 @@ import { msDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { podeFerir } from '../modos/relacao';
 import { causarDano } from './efeitos-fluxo';
+import { limiteDaHorda } from './reserva-necromante';
 import { celulaOcupada, chebyshev } from './geometria';
 
 /** Multiplicador de dano da rampa: `1 + min(máx, porMinuto × minutos + porAbate × abates)`. */
-export function rampaDeInvocacao(e: Entidade, tick: number, ctx: ContextoSimulacao): number {
+export function rampaDeInvocacao(e: Entidade, tick: number, ctx: ContextoSimulacao, magiaDaHorda = false): number {
   const inv = e.invocacao;
   if (!inv) return 1;
   const r = ctx.balance.invocacoes;
@@ -24,6 +25,11 @@ export function rampaDeInvocacao(e: Entidade, tick: number, ctx: ContextoSimulac
   if (!inv.necromancia) return base;
   // Marco 22 (D-090): quanto maior o exército, menos cada morto bate (`quantidade ^ -perdaPorQuantidade`).
   const n = ctx.balance.necromancia;
+  // Os 10% já são a parcela de uma horda cheia. Só o excesso temporário sofre nova redução.
+  if (magiaDaHorda) {
+    const limite = limiteDaHorda(ctx);
+    return base * (n.caster.danoPct / 100) * Math.pow(Math.max(1, (inv.exercito ?? 1) / limite), -n.perdaPorQuantidade);
+  }
   return base * (n.danoPct / 100) * Math.pow(Math.max(1, inv.exercito ?? 1), -n.perdaPorQuantidade);
 }
 

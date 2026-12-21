@@ -134,6 +134,10 @@ export const cursos = {
       praticas.emboscada,
       { id:'servos', titulo:'Ataque pelos servos', alvo:'barra', treino:['dizimo_vital'],
         texto:'Seu servo retorna sozinho e abates reanimam inimigos. Quando aprender Lanças da escuridão, observe a posição dos mortos antes de lançar. Os disparos partem deles.' },
+      { id:'horda', titulo:'Escolha a função de cada morto', alvo:'ficha',
+        texto:'Na Ficha, escolha Gerenciar horda. Você também pode apertar L ou tocar na caveira. Cada morto tem 50% de chance de entrar em cada função. Front usa ataques básicos. Caster usa magias da criatura no nível mais próximo do seu, com 10% do dano base e bônus de Inteligência.' },
+      { id:'reforcos', titulo:'Reforce a horda cheia', alvo:'ficha',
+        texto:'Com 10 mortos, use Erguer mortos ou uma ultimate que invoque aliados. Os reforços duram pelo tempo da habilidade. Em Gerenciar horda, veja quanto tempo resta para cada um.' },
     ],
     planos: [
       { id:'distancia', titulo:'Atacar de longe', alvo:'barra', treino:['dardo_funesto'], texto:'Deixe um servo na frente. Use Seta de almas e recue antes que o inimigo alcance você.' },

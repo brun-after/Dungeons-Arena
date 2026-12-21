@@ -3,7 +3,7 @@
 // dicionário principal (pt-BR.ts) por espalhamento, com as mesmas chaves tipadas.
 
 export const textosHabilidades = {
-  'classe.necromante.dom': 'Um servo morto-vivo retorna passivamente após 8 s. Seus abates reanimam inimigos; aliados que caem perto deixam ecos independentes. Servos, reanimados e ecos duram até esgotar a quantidade de ataques ou a resistência a dano recebido. Sabedoria e Ritual reforçam sua resistência; curas não repõem reservas. Até 10 mortos: quanto maior o exército, menos cada um bate, e a sua Inteligência os fortalece. Mortos que se afastam demais voltam para o seu lado. O vínculo com os mortos cura você com parte do dano que eles causam e levam, e as Lanças da escuridão saem do peito de cada um. Dano próprio reduzido e proteção contra grupos nos primeiros 5 s de combate.',
+  'classe.necromante.dom': 'Seu servo retorna após 8 s. Abates reanimam inimigos e aliados caídos deixam ecos. A horda comporta 10 mortos. Habilidades e ultimates podem trazer reforços temporários além desse limite. Cada morto tem 50% de chance de entrar como Front e 50% como Caster. No painel da horda, escolha ataques básicos ou magias para cada um. Os mortos caem ao esgotar ataques ou resistência. Sabedoria e Ritual aumentam a resistência. Curas não repõem reservas. Sua Inteligência fortalece a horda, mas cada morto bate menos em grupos maiores. Os distantes voltam para perto. Parte do dano que causam e sofrem cura você. Cada um dispara Lanças da escuridão. Você causa menos dano direto e ganha proteção contra grupos nos primeiros 5 s de combate.',
   'efeito.definhando': 'Definhando',
   'desc.efeito.definhando': 'Reduz dano causado e cura recebida em {pct}% por {s} s',
   'efeito.drenar_invocacao': 'Dreno dos mortos',

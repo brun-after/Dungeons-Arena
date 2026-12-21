@@ -49,7 +49,7 @@ export const textosTeclas = {
   'acaoTecla.pocoes': 'Alquimia · Poções',
   'acaoTecla.portal': 'Portal temporário (Mundo)',
   'acaoTecla.retorno': 'Pedra de retorno (Mundo)',
-  'acaoTecla.dispensar': 'Dispensar as invocações',
+  'acaoTecla.dispensar': 'Horda do Necromante (L por padrão) ou dispensar invocações',
   'acaoTecla.centralizar': 'Centralizar a câmera',
   'acaoTecla.pausar': 'Limpar o alvo e pausar',
 } as const;

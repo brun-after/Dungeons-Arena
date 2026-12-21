@@ -60,6 +60,9 @@ export function variantesDoAtor(ctx: ContextoPerfil, ator: Entidade, def: Defini
 
 /** A chave compilada da habilidade para este ator. */
 export function chaveDoAtor(ctx: ContextoPerfil, ator: Entidade, id: string, tick?: number): string {
+  if (ator.invocacao?.necromancia && ator.invocacao.modo === 'caster' && id !== ator.ataqueBasico) {
+    return formatarChave({ id, rank: 1, caminhos: [], mods: [], variantes: ['horda'] });
+  }
   const bolsa = ator.bolsa;
   const def = definicaoDe(ctx, id);
   const tags = def?.base.tags ?? [];

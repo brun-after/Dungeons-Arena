@@ -1,6 +1,6 @@
 import { compararHabilidades } from './comparar-habilidades';
 import { buscaItens } from './busca-itens';
-import { acao, destinos, inicioMochila, lerLeitura, navegacao, preferenciasMenu, salvarLeitura, type Aba } from './menu-acessivel';
+import { acao, inicioMochila, lerLeitura, navegacao, preferenciasMenu, salvarLeitura, type Aba } from './menu-acessivel';
 import { atalhosJornada } from './atalhos-jornada';
 import { janelaDeTreino } from './treino/janela';
 import type { OpcoesSala } from './treino/sala';
@@ -46,9 +46,10 @@ import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { desenharAlquimia } from './alquimia/bancada';
 import { bancadaVazia } from './alquimia/bancada-estado';
 import { desenharDiario } from './mochila-diario';
+import { desenharHorda, invocacoesDoDono } from './mochila-horda';
 import { duracaoLegivel } from './tempo';
 import { criarModal } from './modal';
-import { acaoDoAtalho, HABILIDADES_NO_TECLADO, nomeCurtoDaTecla, normalizarCodigo } from '../input/atalhos';
+import { acaoDoAtalho, HABILIDADES_NO_TECLADO, nomeCurtoDaTecla } from '../input/atalhos';
 import { lerPreferencias } from '../plataforma/preferencias';
 import { icone, iconeDoItem } from './icones';
 import { classeDoItem, comRuna } from './runa-dom';
@@ -76,6 +77,7 @@ export interface Mochila {
   botao: HTMLButtonElement;
   alternar: () => void;
   abrirPocoes: () => void;
+  invocacoes: () => void;
   aberta: () => boolean;
   /** Chamado a cada quadro: atualiza o botão e, com o modal aberto, o conteúdo. */
   atualizar: () => void;
@@ -177,6 +179,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   };
   let dica: DicaAtributo | null = null;
   let assinatura = '';
+  let atualizarHorda: ReturnType<typeof desenharHorda> | undefined;
   const estadoHabilidades: EstadoAbaHabilidades = { escolhendo: null };
   // Marco 50 (21/11/2026, D-196): o que está na bancada da alquimia (fica entre um redesenho e outro).
   const bancada = bancadaVazia();
@@ -200,7 +203,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     rotuloFechar: t('mochila.fechar'),
     classe: 'mochila',
     aoAbrir: () => {
-      document.addEventListener('keydown', teclaNaMochila, true);
+      document.addEventListener('keydown', atalhos.teclaNaMochila, true);
       leitura = lerLeitura(personagem());
       dispensada = false;
       abaDesenhada = 'inicio';
@@ -212,22 +215,25 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     },
     // Marco 53 (22/11/2026, D-203): o que se soltou aqui só fica recolhível 5 s depois de fechar.
     aoFechar: () => {
-      document.removeEventListener('keydown', teclaNaMochila, true);
+      document.removeEventListener('keydown', atalhos.teclaNaMochila, true);
       distribuicao.limpar();
       organizar = false;
       buscaItem = '';
       recolherCartas();
+      atualizarHorda = undefined;
       aba = 'inicio';
       emitir({ t: 'fecharMochila' });
     },
   });
-  // A tecla da mochila (`I`, ou a das Configurações, D-187) fecha de dentro do modal (a entrada de jogo fica bloqueada
-  // enquanto ele está aberto).
   const topo = modal.dialogo.querySelector('header');
   const saldo = el('span','saldo-menu');
   const prefs = acao('Preferências','preferencias',() => { ir(aba === 'preferencias' ? retorno : 'preferencias'); });
   topo?.querySelector('.modal-fechar')?.before(saldo, prefs);
-  const atalhos = atalhosJornada(o.ui, destino => {
+  const classe = () => {
+    const j = o.jogador();
+    return j?.bolsa?.classeId ?? j?.classeId;
+  };
+  function alternarAba(destino: Aba) {
     if (!o.jogador()?.bolsa) return;
     if (modal.aberto()) {
       if (aba === destino) modal.fechar();
@@ -237,6 +243,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       aba = destino;
       modal.abrir();
     }
+  }
+  const atalhos = atalhosJornada(o.ui, alternarAba, { classe, modal,
+    alternarPocoes: () => { if (aba === 'alquimia' && alquimia.emPocoes()) modal.fechar(); else abrirPocoes(); },
   }, o.jornada);
   function abrirPocoes() {
     if (!o.jogador()?.bolsa) return;
@@ -247,30 +256,6 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     else modal.abrir();
     const conteudo = modal.corpo.querySelector('.conteudo-alquimia');
     if (conteudo) conteudo.scrollTop = 0;
-  }
-
-  function teclaNaMochila(ev: KeyboardEvent) {
-    if (!modal.aberto() || ev.repeat || document.querySelector('dialog[open]:not(.mochila)')) return;
-    if (ev.target instanceof HTMLElement && ev.target.closest('input, textarea, select, [contenteditable]')) return;
-    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    const teclas = lerPreferencias().atalhos;
-    const destino = destinos.find(([id]) => teclas[id] === normalizarCodigo(ev.code));
-    if (destino) {
-      ev.stopPropagation();
-      ev.preventDefault();
-      atalhos.menus[destino[0]]();
-      return;
-    }
-    if (normalizarCodigo(ev.code) === teclas.pocoes) {
-      ev.stopPropagation();
-      if (aba === 'alquimia' && alquimia.emPocoes()) modal.fechar();
-      else abrirPocoes();
-      return;
-    }
-    if (normalizarCodigo(ev.code) !== teclas.mochila) return;
-    // Sem parar aqui, a mesma tecla chegaria ao teclado do jogo já com a mochila fechada e a abriria de novo.
-    ev.stopPropagation();
-    modal.fechar();
   }
 
   const botaoAbrir = el('button', 'botao-cabecalho botao-mochila');
@@ -651,9 +636,11 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       derivados.dataset.danoMax = String(dano.max);
       detalhes.append(derivados);
     }
-    // Marco 10A-3: dispensar as invocações (só aparece com alguma viva).
+    // O Necromante administra os mortos na Horda, inclusive a dispensa.
     const estado = o.estado?.();
-    if (estado?.entidades.some((x) => x.invocacao?.donoId === j.id && !x.invocacao.dominado && !x.morto)) {
+    if (j.bolsa?.classeId === 'necromante') {
+      corpo.append(botao('Gerenciar horda', 'aba-horda', () => { ir('horda'); }));
+    } else if (estado?.entidades.some((x) => x.invocacao?.donoId === j.id && !x.invocacao.dominado && !x.morto)) {
       corpo.append(el('h3', 'subtitulo-modal', t('ficha.invocacoes')));
       corpo.append(botao(t('ficha.dispensar'), 'dispensar', () => { agir({ t: 'dispensar' }); modal.fechar(); }));
     }
@@ -662,6 +649,10 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   /** A assinatura do que muda a mochila (o estudo entra sem o tempo que falta, que corre a cada tick). */
   const assinaturaDe = (j: Entidade): string => {
     const b = j.bolsa;
+    if (aba === 'horda') {
+      const invocacoes = invocacoesDoDono(o.estado?.(), j);
+      return JSON.stringify([j.nivel, b?.ouro, invocacoes.map(e => [e.id, e.invocacao?.modo])]);
+    }
     const estudo = b?.estudo ? { id: b.estudo.id, velocidade12: b.estudo.velocidade12 } : null;
     const feridas = b?.feridas && Object.keys(b.feridas);
     return JSON.stringify([b ? { ...b, estudo, feridas } : null, j.nivel, j.xp, j.aparencia]);
@@ -671,6 +662,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     const j = o.jogador();
     if (!j?.bolsa) return;
     assinatura = assinaturaDe(j);
+    atualizarHorda = undefined;
     const focoAntes = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.chave : undefined;
     const corpo = modal.corpo;
     // A dica dos atributos é da aba Ficha: sai a cada redesenho (a ficha cria outra).
@@ -706,6 +698,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     else if (aba === 'preferencias') preferenciasMenu(conteudo, leitura, () => { estadoHabilidades.niveis?.clear(); salvar(); });
     else if (aba === 'itens' || aba === 'equipamentos') { conteudo.classList.add('inventario-paineis'); desenharItens(j, conteudo); }
     else if (aba === 'ficha') desenharFicha(j, conteudo);
+    else if (aba === 'horda') {
+      atualizarHorda = desenharHorda(conteudo, j, ctx, o.estado?.(), emitir, modal.fechar);
+    }
     else if (aba === 'habilidades') {
       estadoHabilidades.padrao = leitura.nivel;
       estadoHabilidades.ver = treino.abrir;
@@ -764,6 +759,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     }
     const mudou = distribuicao.aguardando && distribuicao.atualizar(j.bolsa, o.estado?.().tick ?? 0, o.retornoDosPontos?.());
     if (modal.aberto() && (mudou || assinaturaDe(j) !== assinatura)) desenhar();
+    if (modal.aberto() && atualizarHorda) atualizarHorda(o.estado?.());
     if (modal.aberto() && aba === 'inicio') {
       for (const [id, n, max] of [['vida', j.hp, j.hpMax], ['mana', j.mana, j.manaMax]] as const) {
         const m = modal.corpo.querySelector<HTMLProgressElement>('progress.' + id);
@@ -786,9 +782,10 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   return {
     equipar: (slot,id) => { emitir({t:'equiparHabilidade',slot,id}); },
     menus: atalhos.menus,
-    destruir: () => { atalhos.destruir(); comparacao.destruir(); treino.destruir(); document.removeEventListener('keydown', teclaNaMochila, true); dica?.destruir(); },
+    destruir: () => { atalhos.destruir(); comparacao.destruir(); treino.destruir(); document.removeEventListener('keydown', atalhos.teclaNaMochila, true); dica?.destruir(); },
     botao: botaoAbrir,
     abrirPocoes,
+    invocacoes: () => { if (classe() === 'necromante') alternarAba('horda'); else emitir({ t: 'dispensar' }); },
     alternar: () => {
       if (modal.aberto()) modal.fechar();
       else if (o.jogador()?.bolsa) modal.abrir();

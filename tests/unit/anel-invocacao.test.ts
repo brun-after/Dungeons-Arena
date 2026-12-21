@@ -21,7 +21,14 @@ describe('anel das invocações do Necromante', () => {
   });
 });
 
-it('o anel acompanha a menor reserva, independentemente do tempo', () => {
+it('um reforço mostra a menor fração entre o prazo e as reservas', () => {
+  const inv = { criadoTick: 100, expiraTick: 500, ataquesTotal: 12, ataquesRestantes: 6, resistenciaTotal: 40, resistenciaRestante: 30 };
+  expect(anelDaInvocacao(inv, 100).fracao).toBe(0.5);
+  expect(anelDaInvocacao(inv, 400).fracao).toBe(0.25);
+  expect(anelDaInvocacao(inv, 500).fracao).toBe(0);
+});
+
+it('o anel de um morto sem prazo acompanha a menor reserva, independentemente do tempo', () => {
   const inv = { criadoTick: 0, expiraTick: Number.MAX_SAFE_INTEGER, ataquesTotal: 100, ataquesRestantes: 70, resistenciaTotal: 40, resistenciaRestante: 10 };
   expect(anelDaInvocacao(inv, 0).fracao).toBe(0.25);
   expect(anelDaInvocacao(inv, 999999).fracao).toBe(0.25);

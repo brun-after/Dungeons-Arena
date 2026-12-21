@@ -1,4 +1,5 @@
-import { prepararReservas, retirarVida } from './reserva-necromante';
+import { limiteDaHorda, prepararReservas, retirarVida } from './reserva-necromante';
+import { prepararPoderDoMorto } from './magias-horda';
 import { chaoAVista } from '../world/geografia';
 import { noAr } from './movimento-classe';
 import { classeDe, extraGuerreiro, protecaoInicial, pulsarAura } from './ajustes-classes';
@@ -61,10 +62,20 @@ export function contarAvatares(estado: EstadoJogo, donoId: EntidadeId): number {
   return estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === donoId && e.invocacao.avatar).length;
 }
 
-/** O Necromante tem dois espaços próprios adicionais; todos os seus mortos contam no mesmo teto. */
+/** Teto das invocações comuns. Os reforços temporários têm prazo próprio. */
 export function limiteDeInvocacoes(ctx: ContextoSimulacao, dono: Entidade): number {
   const necromante = (dono.classeId ?? dono.bolsa?.classeId) === 'necromante';
-  return ctx.modo.limites.invocacoesPorJogador + (necromante ? ctx.balance.necromancia.servosExtras : 0);
+  return necromante ? limiteDaHorda(ctx) : ctx.modo.limites.invocacoesPorJogador;
+}
+
+/** A vaga do servo da passiva fica reservada mesmo durante a recarga do retorno. */
+export function vagasDaHorda(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, paraServo = false): number {
+  const reservar = !paraServo && !estado.entidades.some((e) => vivo(e) && e.invocacao?.donoId === dono.id && e.invocacao.necromancia === 'servo');
+  return Math.max(0, limiteDeInvocacoes(ctx, dono) - contarInvocacoes(estado, dono.id) - (reservar ? 1 : 0));
+}
+
+export function vagasDeNpc(estado: EstadoJogo, ctx: ContextoSimulacao): number {
+  return Math.max(0, ctx.modo.limites.npcs - estado.entidades.filter((e) => vivo(e) && e.controlador === 'ia').length);
 }
 
 /** Só as de habilidade contam no limite do modo (as de fase e do spawner não têm dono jogador). */
@@ -76,13 +87,13 @@ export function contarArmadilhas(estado: EstadoJogo, donoId: EntidadeId): number
 export function excedeLimite(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, efeitos: readonly EfeitoCanonico[], pergaminho = false): boolean {
   const lim = ctx.modo.limites;
   let invocacoes = pergaminho ? contarPergaminhos(estado, ator.id) : contarInvocacoes(estado, ator.id);
+  let reforcos = 0;
   let avatares = contarAvatares(estado, ator.id);
   let armadilhas = contarArmadilhas(estado, ator.id);
   for (const ef of efeitos) {
     if (ef.tipo === 'invocar_temporario') {
-      if ((ator.classeId ?? ator.bolsa?.classeId) !== 'necromante') continue;
-      invocacoes += Math.max(1, ef.valor);
-      if (invocacoes > limiteDeInvocacoes(ctx, ator) - 1) return true;
+      // O excedente pode nascer com prazo, mas ainda precisa caber na sala.
+      if ((ator.classeId ?? ator.bolsa?.classeId) === 'necromante') reforcos += Math.max(1, ef.valor);
       continue;
     }
     const fluxo = REGISTRO_EFEITOS[ef.tipo].fluxo;
@@ -91,6 +102,7 @@ export function excedeLimite(estado: EstadoJogo, ctx: ContextoSimulacao, ator: E
     else if (fluxo === 'invocar') invocacoes += Math.max(1, ef.valor);
     if (fluxo === 'armadilha') armadilhas += 1;
   }
+  if (reforcos > 0 && reforcos > vagasDeNpc(estado, ctx)) return true;
   // Marco 28 (D-127): o Engenho do Aventureiro abre vagas a mais para pergaminhos.
   // 06/11/2026 (D-135): o monstro (sem ficha) tem o teto próprio de armadilhas, quando o modo o dá.
   const tetoArmadilhas = !ator.bolsa && ator.controlador === 'ia' ? (lim.armadilhasPorInimigo ?? lim.armadilhasPorJogador) : lim.armadilhasPorJogador;
@@ -180,12 +192,14 @@ export function vizinhasLivres(estado: EstadoJogo, ctx: ContextoSimulacao, quem:
 }
 
 export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, ef: EfeitoCanonico, saida: EventoSimulacao[], habilidadeId?: string, destino?: Celula): void {
-  const reserva = ef.ref ? ctx.conteudo.presets.get(ef.ref) : undefined;
-  const preset = reserva;
+  const preset = ef.ref ? ctx.conteudo.presets.get(ef.ref) : undefined;
   if (!preset) return;
-  for (let i = 0; i < Math.max(1, ef.valor); i++) {
-    const mortoAtivo = ef.tipo === 'invocar_temporario' && (dono.classeId ?? dono.bolsa?.classeId) === 'necromante';
-    if (mortoAtivo && contarInvocacoes(estado, dono.id) >= limiteDeInvocacoes(ctx, dono) - 1) return;
+  const quantidade = Math.max(1, ef.valor);
+  const mortoAtivo = ef.tipo === 'invocar_temporario' && (dono.classeId ?? dono.bolsa?.classeId) === 'necromante';
+  if (mortoAtivo && quantidade > vagasDeNpc(estado, ctx)) return;
+  // Preenche as vagas livres primeiro. Só os mortos além delas expiram com o efeito.
+  const vagas = mortoAtivo ? vagasDaHorda(estado, ctx, dono) : 0;
+  for (let i = 0; i < quantidade; i++) {
     const cria = habilidadeId === 'ninhada_viscosa';
     const e = criarInimigo(preset, `v${estado.proximoId++}`, dono.x, dono.y, ctx.balance, cria ? { nivel: dono.nivel } : {});
     if (cria) e.criatura = { dividiu: true };
@@ -205,7 +219,7 @@ export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
       // Avatar (§2.9): golpesRestantes = rolar('1d4') (ou a fórmula do preset), pelo PRNG do estado.
       if (p.golpes) e.invocacao.golpesRestantes = Math.max(1, rolar(estado.rng, p.golpes).total);
     }
-    if (e.invocacao && ef.tipo === 'invocar_temporario') e.invocacao.extra = !mortoAtivo;
+    if (e.invocacao && ef.tipo === 'invocar_temporario') e.invocacao.extra = i >= vagas;
     if (e.invocacao && (habilidadeId === 'invocar_fogo' || habilidadeId === 'invocar_terra')) e.invocacao.materiaDoLivro = habilidadeId === 'invocar_fogo' ? 'fogo' : 'terra';
     // Marco 39 (D-148): a força das invocações do estilo do dono (dano e vida), fixada ao invocar.
     const estiloInvoc = efeitosDeEstiloDe(ctx, dono).invoc;
@@ -216,8 +230,9 @@ export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
     }
     if (mortoAtivo && e.invocacao) {
       e.invocacao.necromancia = 'reanimado';
+      prepararPoderDoMorto(ctx, e, dono);
       e.hpMax = Math.max(1, Math.round(e.hpMax * fatorDeDominio(ctx, dono, 'servos')));
-      prepararReservas(e, dono, ctx);
+      prepararReservas(e, dono, ctx, estado);
     }
     posicionar(e, lugar.x, lugar.y);
     e.origemX = lugar.x;

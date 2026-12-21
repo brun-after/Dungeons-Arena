@@ -360,7 +360,7 @@ export function aplicarImpacto(
   }
   // A primeira colisão válida da nuvem planta um único foco de silêncio.
   // Os demais grãos continuam distribuindo o dano e o veneno normalmente.
-  if (hab.id === 'fragmentos_veneno' && dano > 0 && conjurador && !estado.camposTaticos?.some(
+  if (!hab.daHorda && hab.id === 'fragmentos_veneno' && dano > 0 && conjurador && !estado.camposTaticos?.some(
     c => c.acaoId === impacto.acaoId && c.donoId === conjurador.id && c.habilidadeId === hab.id,
   )) {
     const interno = construirEfeito('silenciar', { duracaoMs: 450 });

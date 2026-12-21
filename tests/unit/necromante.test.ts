@@ -1,5 +1,8 @@
 import { consumirAtaque, retirarVida } from '../../src/combat/reserva-necromante';
-import { invocar, processarFluxo } from '../../src/combat/efeitos-fluxo';
+import { contarInvocacoes, invocar, processarFluxo } from '../../src/combat/efeitos-fluxo';
+import { agendarFase } from '../../src/combat/fases';
+import { DT_MS } from '../../src/core/loop';
+import { simular } from '../../src/core/simulacao';
 import { describe, expect, it } from 'vitest';
 import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
@@ -13,12 +16,13 @@ import { aplicarEfeito, multiplicadorCuraRecebida, multiplicadorDanoCausado } fr
 import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { iniciarAcao, processarAcoes } from '../../src/combat/acao';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
-import { perfilPara } from '../../src/combat/perfil';
+import { habilidadeDoAtor, perfilPara } from '../../src/combat/perfil';
 import { lerRegistro, MIGRACOES, VERSAO_SCHEMA } from '../../src/save/esquema';
 import { lerIdItemBase } from '../../src/progression/gerar-item-base';
 import { estadoPublico } from '../../src/arena/estado-publico';
 import { GeradorDePatches, aplicarPatch } from '../../src/arena/patches';
 import { recolherXp } from '../apoio/xp';
+import { verificarInvariantes } from '../sim/harness';
 
 function obter<T>(v: T | null | undefined): T { if (v == null) throw Error('ausente'); return v; }
 
@@ -277,14 +281,103 @@ describe('Reservas dos mortos (01/11/2026)', () => {
 });
 
 
-it('Levante do Necromante usa reservas e não acumula além do limite', () => {
-  const c = cena(); c.passiva();
-  for (let i = 0; i < 12; i++) invocar(c.estado, c.ctx, c.j, construirEfeito('invocar_temporario', { ref: 'esqueleto_profano', valor: 2, duracaoMs: 12000 }), c.eventos);
-  expect(c.meus().length).toBeLessThanOrEqual(10);
-  for (const m of c.meus()) {
-    expect(m.invocacao?.expiraTick).toBe(Number.MAX_SAFE_INTEGER);
-    expect(m.invocacao?.ataquesRestantes).toBeGreaterThan(0);
+describe('reforços temporários do Necromante', () => {
+  function horda(n = 10) {
+    const c = cena();
+    c.passiva();
+    for (let i = 1; i < n; i++) c.matar(c.npc(`alvo${i}`), c.j);
+    expect(c.meus()).toHaveLength(n);
+    return c;
   }
+
+  it.each([9, 10])('Erguer mortos com %i vivos preenche as vagas e só o excedente expira', (n) => {
+    const c = horda(n);
+    const anteriores = c.meus();
+    comKit(c.j, ['levante_profano']);
+    const efeito = obter(habilidadeDoAtor(c.ctx, c.j, 'levante_profano', c.estado.tick)?.efeitos.find(ef => ef.tipo === 'invocar_temporario'));
+    expect(iniciarAcao(c.estado, c.ctx, c.j, 'levante_profano', undefined, c.eventos)).toBe(true);
+    for (let i = 0; i < ticksDe(3000); i++) simular(c.estado, c.ctx, [], c.eventos, DT_MS);
+    const extras = c.meus().filter(e => e.invocacao?.extra);
+    expect(c.meus()).toHaveLength(n + 2);
+    expect(contarInvocacoes(c.estado, c.j.id)).toBe(10);
+    expect(extras).toHaveLength(n + 2 - 10);
+    expect(verificarInvariantes(c.estado, c.ctx)).toEqual([]);
+    for (const e of extras) {
+      const inv = obter(e.invocacao);
+      expect(inv.expiraTick).toBe(inv.criadoTick + ticksDe(efeito.duracaoMs));
+      expect(inv.ataquesRestantes).toBeGreaterThan(0);
+      expect(inv.resistenciaRestante).toBeGreaterThan(0);
+    }
+    c.estado.tick = obter(extras[0]?.invocacao).expiraTick;
+    processarFluxo(c.estado, c.ctx, () => {});
+    expect(c.meus()).toHaveLength(10);
+    expect(c.meus()).toEqual(expect.arrayContaining(anteriores));
+    expect(c.meus().every(e => e.invocacao?.expiraTick === Number.MAX_SAFE_INTEGER)).toBe(true);
+  });
+
+  it.each([
+    ['ult_portao_dos_lamentos_1', 2, 10000],
+    ['ult_guarda_de_ossos_1', 2, 10000],
+    ['ult_legiao_sepulcral_1', 4, 12000],
+    ['ult_seara_dos_mortos_1', 3, 10000],
+    ['ult_cripta_1', 2, 10000],
+    ['ult_cemiterio_desperto_2', 2, 10000],
+  ] as const)('a fase %s soma reforços à horda cheia pelo prazo da ultimate', (id, quantidade, duracaoMs) => {
+    const c = horda();
+    const anteriores = c.meus();
+    agendarFase(c.estado, c.j, id, null, 500);
+    c.estado.tick += ticksDe(500);
+    processarAcoes(c.estado, c.ctx, c.eventos);
+    c.estado.tick += ticksDe(duracaoMs) - 1;
+    processarFluxo(c.estado, c.ctx, () => {});
+    expect(c.meus().filter(e => e.invocacao?.extra)).toHaveLength(quantidade);
+    expect(contarInvocacoes(c.estado, c.j.id)).toBe(10);
+    c.estado.tick++;
+    processarFluxo(c.estado, c.ctx, () => {});
+    expect(c.meus()).toEqual(anteriores);
+  });
+
+  it('reserva a vaga do servo caído e não prorroga os reforços quando o servo volta', () => {
+    const c = horda();
+    c.matar(c.servo());
+    const efeito = construirEfeito('invocar_temporario', { ref: 'esqueleto_profano', valor: 2, duracaoMs: 12000 });
+    invocar(c.estado, c.ctx, c.j, efeito, c.eventos);
+    expect(contarInvocacoes(c.estado, c.j.id)).toBe(9);
+    c.estado.tick += ticksDe(8000);
+    c.passiva();
+    expect(c.meus()).toHaveLength(12);
+    expect(c.servo().invocacao?.expiraTick).toBe(Number.MAX_SAFE_INTEGER);
+    c.estado.tick += ticksDe(4000);
+    processarFluxo(c.estado, c.ctx, () => {});
+    expect(c.meus()).toHaveLength(10);
+  });
+
+  it('o próximo abate repõe a vaga normal, sem renovar o prazo de reforços de lançamentos diferentes', () => {
+    const c = horda();
+    const efeito = construirEfeito('invocar_temporario', { ref: 'esqueleto_profano', valor: 1, duracaoMs: 6000 });
+    invocar(c.estado, c.ctx, c.j, efeito, c.eventos);
+    c.estado.tick += ticksDe(2000);
+    invocar(c.estado, c.ctx, c.j, efeito, c.eventos);
+    c.matar(obter(c.meus().find(e => e.invocacao?.necromancia === 'reanimado' && !e.invocacao.extra)));
+    c.matar(c.npc('novo'), c.j);
+    expect(c.meus()).toHaveLength(12);
+    expect(contarInvocacoes(c.estado, c.j.id)).toBe(10);
+    for (const [ms, n] of [[4000, 11], [2000, 10]] as const) {
+      c.estado.tick += ticksDe(ms);
+      processarFluxo(c.estado, c.ctx, () => {});
+      expect(c.meus()).toHaveLength(n);
+    }
+  });
+
+  it('respeita o teto de NPCs da sala antes de gastar mana', () => {
+    const c = horda();
+    const ctx = { ...c.ctx, modo: { ...c.ctx.modo, limites: { ...c.ctx.modo.limites, npcs: 11 } } };
+    comKit(c.j, ['levante_profano']);
+    const mana = c.j.mana;
+    expect(iniciarAcao(c.estado, ctx, c.j, 'levante_profano', undefined, c.eventos)).toBe(false);
+    expect(c.j.mana).toBe(mana);
+    expect(c.meus()).toHaveLength(10);
+  });
 });
 
 
