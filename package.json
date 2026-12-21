@@ -2,7 +2,7 @@
   "name": "dungeons-arena",
   "version": "0.1.0",
   "private": true,
-  "description": "RPG de ação em tempo real para navegador: campanha solo, arena multiplayer e editor de fases.",
+  "description": "Dungeons Dimensions, RPG de ação com Mundo compartilhado e Campanha solo ou em grupo.",
   "type": "module",
   "engines": {
     "node": ">=24"

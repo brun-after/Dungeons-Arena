@@ -1,9 +1,6 @@
-// Menu inicial (§2.15): campanha, arena online e treino de arena (loopback). Links simples, para
-// funcionar com teclado, toque e leitores de tela, e para cada modo ter um endereço próprio.
-// 25/11/2026 (D-205): o menu da cidadela (entrega visual da VPS): a arte do portão ao fundo e cada modo num cartão de
-// madeira com ícone e uma linha do que é. Na web ele fica em `?jogar=1` (a raiz é a landing); no app, na raiz.
+// Na web, Jogar leva ao menu em `?jogar=1`. O app abre o menu diretamente.
 
-import capa from '../assets/dungeons-portao.webp';
+import capa from '../assets/dungeons-portal.webp';
 import { t, type ChaveTexto } from '../i18n';
 import { icone } from './icones';
 import { criarCampoServidor } from './servidor-menu';
@@ -63,19 +60,12 @@ export function mostrarMenu(raiz: HTMLElement): void {
   const titulo = document.createElement('h1');
   titulo.id = 'titulo-menu';
   titulo.textContent = t('app.titulo');
-  const subtitulo = document.createElement('p');
-  subtitulo.className = 'subtitulo-menu';
-  subtitulo.textContent = t('menu.subtitulo');
-  tela.append(titulo, subtitulo);
+  tela.append(titulo);
 
   // [endereço, nome, a linha do que é, ícone]
   const opcoes: [string, ChaveTexto, ChaveTexto, string][] = [
-    ['./?jogo=campanha', 'menu.campanha', 'menu.descricao.campanha', 'livro'],
-    // Marco 29 (D-128): o Mundo aberto.
     ['./?jogo=mundo', 'menu.mundo', 'menu.descricao.mundo', 'mapa'],
-    ['./?arena=online', 'menu.arenaOnline', 'menu.descricao.arena', 'espada'],
-    ['./?arena=loopback', 'menu.treino', 'menu.descricao.treino', 'alvo'],
-    ['./?editor', 'menu.editor', 'menu.descricao.editor', 'martelo'],
+    ['./?jogo=campanha', 'menu.campanha', 'menu.descricao.campanha', 'livro'],
   ];
   const grade = document.createElement('nav');
   grade.className = 'opcoes-cidadela';
@@ -96,9 +86,9 @@ export function mostrarMenu(raiz: HTMLElement): void {
   guias.type = 'button';
   guias.className = 'botao-menu';
   const rotuloGuias = document.createElement('strong');
-  rotuloGuias.textContent = 'Tutoriais e updates';
+  rotuloGuias.textContent = t('menu.guias');
   const descricaoGuias = document.createElement('small');
-  descricaoGuias.textContent = 'Novidades, classes e treino';
+  descricaoGuias.textContent = t('menu.descricao.guias');
   guias.append(icone('pergaminho'), rotuloGuias, descricaoGuias);
   guias.onclick = () => { void import('./tutoriais/menu').then(m => { m.abrirTutoriais(); }); };
   grade.append(guias);

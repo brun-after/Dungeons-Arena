@@ -26,6 +26,16 @@
   --seguro-dir: env(safe-area-inset-right, 0px);
 }
 
+/* 21/12/2026: cores do menu do jogador, também nas telas antes da partida. */
+:is(dialog.modal.mochila[data-pagina], dialog.previa-golpe, .portal-hero, .tela-menu, .preparando-cena),
+body:has(#app > .tela-menu) > dialog.modal {
+  --menta: #9bdec6;
+  --ouro-claro: #f0c68a;
+  --borda-menu: #40555a;
+  --papel: #151e22;
+  --painel: #1d292e;
+}
+
 * {
   box-sizing: border-box;
 }
