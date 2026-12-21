@@ -1,4 +1,5 @@
 import type { Conteudo } from '../../core/conteudo';
+import { idDaFusao, type Receita } from '../../combat/fusao/receita';
 import { iniciais, praticas, type AulaInicial } from './iniciais';
 import { t, type ChaveTexto } from '../../i18n';
 
@@ -8,25 +9,56 @@ export interface Licao {
   titulo: string;
   texto: string;
   alvo: Alvo;
+  exemplo?: Receita;
+  resultado?: string;
+  somenteMundo?: boolean;
   // O primeiro golpe também identifica o botão da barra. Os demais compõem a simulação.
   treino?: readonly [string, ...string[]];
 }
 
+function formula(id: string, titulo: string, texto: string, exemplo: Receita): Licao {
+  return { id, titulo, texto, alvo:'alquimia', exemplo, treino:[idDaFusao(exemplo)] };
+}
+
+const fogo = 'projetil_fogo';
+const par = [fogo, 'explosao_raio'];
+const trio = [...par, 'feixe_gelo'];
 export const jogo: readonly Licao[] = [
   { id:'mover', titulo:'Saia da linha de ataque', alvo:'movimento',
     texto:'Ande com as teclas de direção ou o controle na tela. Experimente o primeiro movimento de classe em um lugar seguro. Se aparecer uma mira, indique o destino no mapa.' },
   { id:'mana', titulo:'Alterne as habilidades', alvo:'barra',
     texto:'Selecione um inimigo e use uma habilidade. Observe o custo na barra. Intercalar golpes diferentes pode baratear a repetição. Nas habilidades comuns, ganhar compreensão também reduz o custo.' },
   { id:'treino', titulo:'Veja antes de usar', alvo:'habilidades',
-    texto:'Abra Habilidades, escolha uma carta e veja o golpe em ação. Você pode pausar e repetir o treino sem gastar mana da partida. Observe como a Bola de fogo cobre uma área.', treino:['bola_de_fogo'] },
+    texto:'O treino mostra o alcance e o efeito do golpe. Pause ou repita sem gastar mana da partida.', treino:['bola_de_fogo'] },
   { id:'ficha', titulo:'Teste seus atributos', alvo:'ficha',
-    texto:'Abra a Ficha e toque em ? para conferir os efeitos de cada atributo. Quando tiver pontos, use + para comparar estilos. Só confirme se gostar da prévia. Fechar descarta a prévia.' },
+    texto:'O botão ? explica o atributo. Se tiver pontos, use + para comparar estilos. Só confirme se gostar da prévia.' },
   { id:'itens', titulo:'Prepare a mochila', alvo:'itens',
-    texto:'Entre em Itens e selecione uma peça para comparar com a equipada. Confira os efeitos e use Equipar se a troca fizer sentido para sua build.' },
-  { id:'criar', titulo:'Cuide das habilidades feridas', alvo:'alquimia',
-    texto:'Abra Criar e escolha Habilidade antes de transmutar. Uma falha pode ferir uma habilidade e tirá-la da barra. Jogue por dois ciclos do Mundo para recuperá-la e equipe-a de novo.' },
+    texto:'Veja o que está equipado antes de trocar uma peça. Compare os bônus com os atributos que sua build usa.' },
+  { id:'criar', titulo:'Para que serve Criar?', alvo:'alquimia',
+    texto:'Transforme o que encontrou em uma habilidade nova ou em poções para a próxima luta. No Mundo, também dá para criar portais. Vamos começar pelas habilidades.' },
+  formula('material','Uma habilidade e um material',
+    'Para manter o golpe e mudar um efeito, use uma habilidade comum e um material. O Filactério rachado reduz a recarga da Bola de fogo. Habilidades de classe, passivas e ultimates ficam de fora.',
+    { partes:[fogo], material:'filacterio_rachado', runas:[] }),
+  formula('par','Duas habilidades em um espaço',
+    'O Núcleo é a base. A segunda habilidade, em Forma, muda como o golpe atinge o alvo. Combine Bola de fogo com Trovão e compare a área e o custo na prévia. O material agora é opcional.',
+    { partes:par, material:null, runas:[] }),
+  formula('eco','Uma terceira habilidade no Eco',
+    'O Eco modifica o par. Acrescente Sopro gélido e compare com a simulação anterior. Também dá para usar uma fusão pronta e outra habilidade, até três partes diferentes no total.',
+    { partes:trio, material:null, runas:[] }),
+  formula('runas','Ajuste o efeito com runas',
+    'Uma runa de outro elemento acrescenta um efeito. A de fogo reforça o fogo que já existe. O par aceita uma runa e o trio aceita duas, contando as herdadas de outra fusão.',
+    { partes:trio, material:null, runas:['fogo'] }),
+  { id:'feridas', titulo:'Antes de transmutar', alvo:'alquimia',
+    resultado:'Uma habilidade ferida sai da barra. Após dois ciclos do Mundo online com este personagem, reequipe-a com o mesmo rank e evoluções. A compreensão volta a zero.',
+    texto:'Pratique as habilidades para aumentar a compreensão média. Ela e a Inteligência elevam a chance de sucesso. Fora de combate, confira a prévia antes de confirmar. Na arena, só é possível simular.',
+    exemplo:{ partes:par, material:'filacterio_rachado', runas:['fogo'] } },
+  { id:'pocoes', titulo:'Prepare poções para a próxima luta', alvo:'alquimia',
+    resultado:'O filtro mostra o que você já pode preparar. Desative-o para conferir o que falta em cada receita.',
+    texto:'Escolha uma receita pelo alvo e confira os ingredientes. Prepare fora de combate para se curar, apoiar aliados ou atingir inimigos. Novas receitas aparecem no loot.' },
+  { id:'portais', titulo:'Encurte a viagem com um portal', alvo:'alquimia', somenteMundo:true,
+    texto:'No Mundo, junte fragmentos fora de combate. Ao usar o portal, escolha uma região descoberta para viajar com o grupo. O portal é temporário e não abre em dungeons.' },
   { id:'menu', titulo:'Volte quando quiser', alvo:'pausa',
-    texto:'Abra o menu e escolha Tutoriais e updates para rever qualquer aula ou mudança. O Guia do jogador traz mais detalhes. Em partidas online, o jogo continua enquanto você consulta os menus.' },
+    texto:'Na pausa, Tutoriais e updates reúne todas as aulas e novidades. No modo online, o jogo continua enquanto você consulta o menu.' },
 ];
 
 interface Curso {

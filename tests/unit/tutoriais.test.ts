@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 import { criarJogador } from '../../src/entities/fabrica';
+import { montarFusao } from '../../src/progression/alquimia';
+import { idDaFusao } from '../../src/combat/fusao/receita';
 import { t, type ChaveTexto } from '../../src/i18n';
 import { contextoTreino, prepararGolpe } from '../../src/ui/treino/simulacao';
 import { cursos, ehClasse, licoes, type Tema } from '../../src/ui/tutoriais/licoes';
@@ -12,6 +14,29 @@ const sala = contextoTreino(contexto(faseDeTexto(SALA_ABERTA)));
 const temas: Tema[] = ['jogo', ...Object.keys(cursos).filter(ehClasse)];
 
 describe('Cobertura dos tutoriais e dos updates públicos', () => {
+  it('valida as receitas de treino na bancada e leva a nota de recuperação até a explicação do risco', () => {
+    const curso = licoes(CONTEUDO,'jogo');
+    const modelo = CONTEUDO.classes.get('mago');
+    if (!modelo) throw new Error('Modelo ausente');
+    const ficha = criarJogador(modelo,'exemplo',3,6,sala.balance).bolsa;
+    if (!ficha) throw new Error('Ficha ausente');
+    const exemplos = curso.filter(a => a.exemplo);
+    expect(exemplos.map(a => a.id)).toEqual(['material','par','eco','runas','feridas']);
+    for (const aula of exemplos) {
+      const receita = aula.exemplo;
+      if (!receita) throw new Error('Receita ausente');
+      const { partes,material } = receita;
+      const runas = receita.runas.map(r => 'runa_' + r);
+      ficha.conhecidas = partes.map(id => ({ id, rank:1, caminhos:[] }));
+      ficha.mochila = [...runas,...(material ? [material] : [])].map(itemId => ({ invId:itemId, itemId, ref:null, qtd:1 }));
+      const tentativa = montarFusao(sala,ficha,{ partes,material,runas });
+      expect(tentativa,aula.id).toMatchObject({ receita });
+      if (aula.id !== 'feridas') expect(aula.treino).toEqual([idDaFusao(receita)]);
+    }
+    expect(notas.find(n => n.id === 'feridas-ciclos')?.licao).toBe('feridas');
+    expect(curso.find(a => a.id === 'portais')?.somenteMundo).toBe(true);
+  });
+
   it('exige um curso para cada classe jogável e destino válido para cada nota', () => {
     expect(Object.keys(cursos).sort()).toEqual([...CONTEUDO.classes.keys()].sort());
     expect(new Set(notas.map(n => n.id)).size).toBe(notas.length);

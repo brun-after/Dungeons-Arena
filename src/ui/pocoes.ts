@@ -172,6 +172,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     barra.append(select);
     for (const [nome, valor] of [['Na mochila', 'estoque'], ['Só com ingredientes', 'preparo']] as const) {
       const b = botao(nome, () => { mostrar = mostrar === valor ? '' : valor; pai.scrollTop = 0; atualizar(); });
+      b.dataset.chave = 'filtro-' + valor;
       b.setAttribute('aria-pressed', String(mostrar === valor));
       barra.append(b);
     }

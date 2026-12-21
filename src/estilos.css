@@ -28,6 +28,7 @@
 
 /* 21/12/2026: cores do menu do jogador, também nas telas antes da partida. */
 :is(dialog.modal.mochila[data-pagina], dialog.previa-golpe, .portal-hero, .tela-menu, .preparando-cena),
+dialog.modal.central-guias, .guia-partida, .guia-legenda,
 body:has(#app > .tela-menu) > dialog.modal {
   --menta: #9bdec6;
   --ouro-claro: #f0c68a;

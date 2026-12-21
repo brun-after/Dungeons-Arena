@@ -21,7 +21,7 @@ export const convite = 'São sugestões. Misture estilos e teste outras combina�
 export function criarCentral(ctx: ContextoSimulacao, op: OpcoesSala, aoFechar: () => void,
   acompanhar?: (tema: Tema, id: string) => void) {
   const nome = (tema: Tema) => tema === 'jogo' ? 'Jogo' : ctx.conteudo.classes.get(tema)?.nome ?? tema;
-  const modal = criarModal({ titulo:'Tutoriais e updates', rotuloFechar:'Fechar tutoriais e updates', classe:'modal-mundo central-guias',
+  const modal = criarModal({ titulo:'Tutoriais e updates', rotuloFechar:'Fechar tutoriais e updates', classe:'central-guias',
     aoFechar: () => { observador.disconnect(); aoFechar(); } });
   const lista = el('div', 'guia-lista');
   const navegacao = el('nav', 'guia-acoes');
@@ -111,6 +111,8 @@ export function criarCentral(ctx: ContextoSimulacao, op: OpcoesSala, aoFechar: (
       const linha = el('article','guia-item');
       linha.dataset.licao = aula.id;
       linha.append(el('h3','',aula.titulo), el('p','',aula.texto));
+      if (aula.id === 'feridas') linha.append(el('p','','O sucesso consome as habilidades, as runas e o material. Depois do estudo, equipe a nova magia. Se falhar, o material fica, as runas se perdem e as habilidades ficam feridas.'));
+      if (aula.resultado) linha.append(el('p','',aula.resultado));
       const skill = praticaDe(aula);
       if (skill) {
         const passos = el('ol','guia-passos');
@@ -118,7 +120,7 @@ export function criarCentral(ctx: ContextoSimulacao, op: OpcoesSala, aoFechar: (
         linha.append(passos);
       }
       const acoes = el('div','guia-acoes');
-      if (acompanhar && (tema === 'jogo' || tema === atual)) {
+      if (acompanhar && (tema === 'jogo' || tema === atual) && (!aula.somenteMundo || ctx.modo.id === 'mundo')) {
         acoes.append(botao('Mostrar no jogo', () => { modal.fechar(); acompanhar(tema,aula.id); }, true));
       }
       if (aula.treino) acoes.append(botao('Simular', () => { simular(tema,aula); }));
