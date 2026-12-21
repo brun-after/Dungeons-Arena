@@ -103,7 +103,7 @@ export function executarTatica(estado: EstadoJogo, ctx: ContextoSimulacao, alvo:
     for (const d of [0, -1, 1]) {
       const p = { x: mira.x + (horizontal ? d : 0), y: mira.y + (horizontal ? 0 : d) };
       if (!passavel(ctx.fase, p.x, p.y) || muralhaEm(estado, p.x, p.y)) continue;
-      if (criarCampo(estado, ctx, ator, 'veneno', p, ef, origem.habilidadeId, 0)) acendeu = true;
+      if (criarCampo(estado, ctx, ator, 'veneno', p, ef, origem.habilidadeId, 0, origem.acaoId)) acendeu = true;
     }
     if (acendeu) fato(ator, 'nevoa', undefined, origem.acaoId);
   } else if ((ef.tipo === 'campo_cura' || ef.tipo === 'campo_veneno') && mira && passavel(ctx.fase, mira.x, mira.y)

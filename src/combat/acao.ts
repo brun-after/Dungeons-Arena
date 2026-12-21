@@ -594,11 +594,11 @@ function lancar(
   const usoAtual = prepararLancamento(estado, ctx, ator, habilidadeBase, acaoId, mira, alvo, saida, daFase, falcaoChegou, uso);
   if (!usoAtual) return;
   const { hab, fonte, tecnica, combo, multiplos } = usoAtual;
+  if (!daFase) lancamentoDoMago(estado, ctx, ator, hab, acaoId, fonte, mira, saida);
   if (TELECINESE.has(hab.id)) {
     if (destrocos) lancarDestrocos(estado, ctx, ator, hab, acaoId, fonte, mira, destrocos, alcanceDe(ctx,ator,hab,estado.tick));
     return;
   }
-  if (!daFase) lancamentoDoMago(estado, ctx, ator, hab, acaoId, fonte, mira, saida);
   if (!daFase && iniciarUltimateAlquimica(estado, ctx, ator, hab, fonte, mira, saida)) return;
   if (!daFase && lancarFormula(estado, ctx, ator, hab, fonte, mira, saida, uso, combo)) return;
   if (!daFase && aoLancarNoCirculo(estado, ctx, ator, hab, fonte, mira, saida)) return; // Marco 60 (D-215): inscreve, ou alimenta o círculo.

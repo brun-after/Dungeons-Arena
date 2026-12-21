@@ -52,6 +52,8 @@ export interface AreaNoChao3d {
   materia: MateriaDoChao;
   quadrada: boolean;
   faltaMs: number;
+  intensidade?: number;
+  estatico?: boolean;
 }
 
 /** Os campos táticos que viram chão (a muralha é de pé, não chão). */
@@ -191,12 +193,12 @@ export class ChaosElementais3d {
   }
 
   private animar(placa: Placa, alfa: number, t: number, luz: number, agoraMs: number, i: number): number {
-    const a = Math.max(0, Math.min(1, alfa));
+    const a = Math.max(0, Math.min(1, alfa)) * (placa.area.intensidade ?? 1);
     const u = placa.malha.material.uniforms;
-    if (u.uT) u.uT.value = t;
+    if (u.uT) u.uT.value = placa.area.estatico ? 0 : t;
     if (u.uAlfa) u.uAlfa.value = a * a * (3 - 2 * a);
     if (u.uLuz) u.uLuz.value = luz;
-    return this.subir(placa.area, agoraMs, a, i);
+    return placa.area.estatico ? i : this.subir(placa.area, agoraMs, a, i);
   }
 
   private placaDe(area: AreaNoChao3d, agoraMs: number): Placa {

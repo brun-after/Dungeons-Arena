@@ -10,6 +10,7 @@ import type { Repertorio } from '../vfx/preparo-jogador';
 import type { Retorta3d } from '../vfx/ultimates/retorta3d';
 import type { PedidoVivo } from '../vivos/classes-vivas';
 import { pedidoVivo } from '../vivos/pedido-vivo';
+import type { Encantos3d } from './encantos3d';
 import type { Materia3d } from './materia3d';
 import type { Palco3d } from './palco3d';
 import { esperarGpu } from './programas3d';
@@ -41,7 +42,7 @@ function posesDoJogador(ctx: ContextoSimulacao, e: Entidade, modelo: string, viv
 
 /** Depois da compilação geral e antes de ligar o relógio. O recorte usa a mesma saída
  * de cor, as luzes, os materiais e o esqueleto que estarão ativos na partida. */
-export function prepararCombate(palco: Palco3d, vivos: Vivos3d, retorta: Retorta3d, materia: Materia3d) {
+export function prepararCombate(palco: Palco3d, vivos: Vivos3d, retorta: Retorta3d, materia: Materia3d, encantos: Encantos3d) {
   return async (ctx: ContextoSimulacao, e: Entidade, tick: number, r: Repertorio) => {
     const classe = e.bolsa?.classeId ?? e.classeId ?? '';
     const modelo = ctx.conteudo.classes.get(classe)?.modelo;
@@ -69,6 +70,7 @@ export function prepararCombate(palco: Palco3d, vivos: Vivos3d, retorta: Retorta
         materia.quadro([{ ...frente, tinta: 'gelo' }, { ...frente, tinta: 'veneno' }], []);
         const desenhar = () => { renderer.render(cena, camera); };
         if (classe === 'alquimista') retorta.amostrar(desenhar);
+        else if (classe === 'mago') encantos.amostrar(desenhar);
         else desenhar();
         if (vivos.suporta(vivo)) vivos.amostrar(posesDoJogador(ctx, e, modelo, vivo, r), classe, camera);
       } finally {

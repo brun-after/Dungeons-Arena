@@ -2,6 +2,8 @@
 // amaldiçoado do Alquimista. 13/12/2026 (D-226): sem a textura quadrada esticada na área; cada campo é a mancha do
 // elemento, com contorno próprio e a animação dele (render/chao-elemental.ts). Some aos poucos no último segundo.
 import { Container, Graphics } from 'pixi.js';
+import type { EstadoJogo } from '../core/estado';
+import { gravarSelo, pisoDoEncanto, tempoDoEncanto, type Traco } from './selos-mago';
 import type { CampoTatico } from '../combat/estado-tatico';
 import { DT_MS } from '../core/loop';
 import { CELULA_PX } from './camera-calculo';
@@ -16,6 +18,7 @@ export class PisosDosCampos {
   private readonly camada = new Container({ label: 'superficies-dos-campos', zIndex: -Infinity });
   private readonly base = new Graphics();
   private readonly detalhes = new Graphics();
+  private comSelos = false;
   private readonly nasceu = new Map<number, number>();
 
   constructor(pai: Container) {
@@ -23,8 +26,9 @@ export class PisosDosCampos {
     this.camada.addChild(this.base, this.detalhes);
   }
 
-  desenhar(campos: readonly CampoTatico[], tick: number, agora: number, projecao: Projecao, reduzido: boolean, simples: boolean): void {
-    if (campos.length === 0 && this.nasceu.size === 0) return;
+  desenhar(campos: readonly CampoTatico[], tick: number, agora: number, projecao: Projecao, reduzido: boolean, simples: boolean, estado?: EstadoJogo, emCamera?: (x:number,y:number)=>boolean): void {
+    if (campos.length === 0 && this.nasceu.size === 0 && !this.comSelos && !estado?.encantos?.length) return;
+    this.comSelos = !!estado?.encantos?.length;
     this.base.clear();
     this.detalhes.clear();
     const ponto = (x: number, y: number) => projecao.projetar((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX);
@@ -38,6 +42,21 @@ export class PisosDosCampos {
       const falta = (c.ateTick - tick) * DT_MS;
       const alfa = reduzido ? 1 : Math.min(1, 0.3 + (agora - nasceu) / FADE_MS, falta / FADE_MS);
       desenharChaoElemental(pincel, { semente: c.id, x: c.x, y: c.y, raio: c.raio, quadrada: c.tipo !== 'amaldicoado' }, materiaDoCampo(c), reduzido ? 0 : agora, { alfa, simples });
+    }
+    if (estado?.encantos) {
+      const traco: Traco = (x,y,X,Y,largura,color,alpha) => {
+        const a = ponto(x,y), b = ponto(X,Y);
+        this.detalhes.moveTo(a.x,a.y).lineTo(b.x,b.y).stroke({ color, alpha, width: Math.max(1,largura*CELULA_PX), cap: 'round' });
+      };
+      for (const c of estado.encantos) {
+        if (emCamera && !emCamera(c.x,c.y)) continue;
+        const piso = pisoDoEncanto(c);
+        if (piso) {
+          const alfa = tempoDoEncanto(c,tick,reduzido).alfa * piso.intensidade;
+          desenharChaoElemental(pincel,piso,piso.materia,reduzido ? 0 : agora,{ alfa, simples });
+        }
+        gravarSelo(estado,c,reduzido,traco);
+      }
     }
     for (const id of this.nasceu.keys()) if (!vistos.has(id)) this.nasceu.delete(id);
   }
