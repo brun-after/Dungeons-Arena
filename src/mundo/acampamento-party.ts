@@ -17,7 +17,7 @@ import type { AcampamentoDaFicha } from './acampamento-sala';
 export const NIVEIS_DE_ACESSO = ['nenhum', 'bau', 'gestao'] as const;
 export type NivelDeAcesso = (typeof NIVEIS_DE_ACESSO)[number];
 
-export interface BarracaDoAcampamento { dono: string; nome: string; dx: number; dy: number }
+export interface BarracaDoAcampamento { dono: string; nome: string; dx: number; dy: number; estilo?: ReturnType<typeof import('./barracas').lerPersonalizacao> }
 
 /** O acampamento guardado dentro do de outro membro (volta inteiro, no lugar dele, quando a party acaba). */
 export interface Mescla { dono: string; grupo: string; regiao: string; x: number; y: number }
@@ -115,6 +115,8 @@ export function tirarMembro(c: Compartilhado, chave: string, dono: string): void
  */
 export function barracasNoChao(a: AcampamentoDaFicha, dono: string, nomeDono: string): BarracaDoAcampamento[] {
   const daParty = a.compartilhado?.barracas ?? [];
+  const estilo = a.lonaDono;
+  if (estilo) return [{ dono, nome: nomeDono, dx: estilo.dx, dy: estilo.dy, estilo }, ...daParty.filter(b => b.dono !== dono)];
   if (daParty.some((b) => b.dono === dono)) return daParty;
   const usados = new Set(daParty.map((b) => `${String(b.dx)},${String(b.dy)}`));
   const lugar = LUGARES_DAS_BARRACAS.find((l) => !usados.has(`${String(l.x)},${String(l.y)}`));

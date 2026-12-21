@@ -95,7 +95,7 @@ export function conferirArvores(estado: EstadoJogo, ctx: ContextoSimulacao, joga
   // Mesmo vencida, a árvore não desaparece diante de ninguém nem durante um ataque.
   for (let i = estado.entidades.length - 1; i >= 0; i--) {
     const e = estado.entidades[i];
-    if (!e?.arvore) continue;
+    if (!e?.arvore || e.invocacao || e.arvore.plantada) continue;
     if (estado.tick >= e.arvore.expiraTick && !e.acao && !jogadores.some(j => chebyshev(e, j) <= raio)) {
       estado.entidades.splice(i, 1);
     } else presentes.push(e);

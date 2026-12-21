@@ -12,7 +12,8 @@ import { t } from '../i18n';
 import { precoDeVenda, vendavel, type Item } from '../progression/itens';
 import { ofertasDoMundo } from '../mundo/lojas-mundo';
 import { precoDoItem } from '../progression/itens-progressao';
-import { estoqueDaLoja, lojaAberta } from '../progression/loja';
+import { aceitaVenda, fatorDaOferta, saldoLoja } from '../progression/estoques';
+import { catalogoDaLoja, estoqueDaLoja, lojaAberta } from '../progression/loja';
 import { armaDoItem, molduraDoItem, resumoDoItem } from './mochila';
 import { motivoParaNaoForjar, receitaDaLoja } from '../progression/forja';
 import { fundivel } from '../progression/fusao-elemental';
@@ -72,7 +73,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
   /** Marco 51 (21/11/2026, D-197): a mesa da forja (o que está posto nela e a cena), só da tela. */
   const mesa = mesaVazia();
   const assinaturaDe = (bolsa: NonNullable<Entidade['bolsa']>, loja: ObjetoNoMundo) =>
-    JSON.stringify([bolsa.mochila, bolsa.equipamento, bolsa.ouro, bolsa.tomosComprados, loja.objetoId, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
+    JSON.stringify([bolsa.mochila, bolsa.equipamento, bolsa.ouro, bolsa.tomosComprados, loja.objetoId, loja.lote, loja.revendas, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
 
   const modal = criarModal({
     titulo: t('loja.titulo'),
@@ -156,12 +157,16 @@ export function criarLoja(o: OpcoesLoja): Loja {
     listas.append(el('h3', 'subtitulo-modal', t('loja.estoque')));
     const estoque = el('ul', 'lista-itens estoque-loja');
     const vitrine = new Set(vitrineDaLoja(o.estado(), o.ctx, loja));
+    const catalogo = new Set(catalogoDaLoja(o.estado(),o.ctx,loja));
+    if (loja.ref === 'errante') listas.prepend(el('p','detalhe-item','O ambulante só compra materiais raros ou superiores. As vendas são finais e ficam na banca por até 3 minutos.'));
     const ofertas = ofertasDoMundo(o.estado(), o.ctx, loja);
     // Marco 17: o preço já com o desconto do Carisma.
     const linhaDeCompra = (item: Item, rotulo: string) => {
       // Marco 53 (D-203): à noite, o vendedor da noite e o andarilho cobram mais (o relógio do cliente, como no aviso).
-      const preco = precoDoItem(item, j, o.ctx, fatorDaNoite(o.ctx, loja, o.ctx.fase.exterior ? horaDoMundo(agoraDoMundo(), o.ctx.balance.mundo.ciclo).noite : 0));
-      const oferta = linha(item, rotulo, 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
+      const preco = precoDoItem(item, j, o.ctx, fatorDaOferta(loja,item.id,fatorDaNoite(o.ctx, loja, o.ctx.fase.exterior ? horaDoMundo(agoraDoMundo(), o.ctx.balance.mundo.ciclo).noite : 0)));
+      const saldo = saldoLoja(loja,item,o.estado().tick,catalogo.has(item.id));
+      if (Number.isFinite(saldo)) rotulo += saldo ? ' · Restam ' + String(saldo) : ' · Esgotado';
+      const oferta = linha(item, rotulo, 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: !saldo || bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
       const indicador = indicadorDeEquipamento(ctx, j, item);
       if (indicador) oferta.querySelector('.nome-item')?.append(' ', indicador);
       return oferta;
@@ -187,7 +192,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
       const idProtegido = entrada.itemId + (entrada.ref ? '/' + entrada.ref : '');
       const protegido = protegidos.includes(idProtegido);
       const item = itens.get(entrada.itemId);
-      const pode = item ? vendavel(item) && entrada.ref !== 'resgate_dungeon' : false;
+      const pode = item ? aceitaVenda(loja,item) && vendavel(item) && entrada.ref !== 'resgate_dungeon' : false;
       const preco = item ? precoDeVenda(item, ctx.balance.economia.vendaPct) : 0;
       const oferta = linha(
           item,

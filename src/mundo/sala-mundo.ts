@@ -1,4 +1,4 @@
-import { andarMercadoresDeSaida, partirMercador } from './partida-mercador';
+import { conferirBancas, andarMercadoresDeSaida, partirMercador } from './partida-mercador';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { donoDoAcampamento } from './acampamento';
 import { atenderCaixa } from './acampamento-sala';
@@ -53,13 +53,11 @@ import { chaveDoDono, REF_ERRANTE } from './objetos-mundo';
 import { aplicarEstoqueDaDungeon, semanaDaLoja } from './lojas-mundo';
 import { territorioDoLugar, estruturaDoDestino, type PapelNpc, type Reino, type RegiaoDoMundo } from './reino';
 import type { ExteriorGerado } from '../world/gerador-exterior';
-
 export const MODO_MUNDO = 'mundo';
 export { PERGAMINHO_RETORNO };
-
 export type { RegistroDeAcampamentos } from './sala-de-acampamentos';
-
 export interface OpcoesSalaMundo {
+  lote?: import('../progression/estoques').ObterLote;
   nivelDoAcampamento?: (identidade: string) => number | undefined;
   contaSocial?: (conta: string) => string;
   nomeDaParty?: (identidade: string) => string | undefined;
@@ -78,13 +76,10 @@ export interface OpcoesSalaMundo {
   portais?: PortaisTemporarios;
   instancia?: string; // Marco 56 (D-209): a instância da masmorra (as escadas levam o grupo aos outros andares dela).
 }
-
 export type { PendenciaDoMundo, ResultadoDoMercado } from './pendencias';
-
 /** De quanto em quanto tempo a sala confere o evento da região (1 s). */
 const CONFERIR_EVENTO_TICKS = 60;
 const ID_MERCADOR_ERRANTE = 'evento-mercador';
-
 export interface Presenca {
   interlocutor?: string;
   identidade: string;
@@ -96,7 +91,6 @@ export interface Presenca {
   /** Marco 41 (D-169): a vizinha cuja sala já foi aquecida nesta ida à passagem. */
   aquecida?: string | undefined;
 }
-
 export class SalaMundo extends SalaDePortais {
   readonly canal: number;
   private readonly exterior: ExteriorGerado | null;
@@ -116,7 +110,6 @@ export class SalaMundo extends SalaDePortais {
   private semanaDaLoja = Number.NaN; // D-144: a semana do estoque aplicado à loja da dungeon
   /** Marco 54 (26/11/2026, D-207): no Mundo contínuo, as estruturas de todas as regiões (em coordenadas do atlas). */
   protected readonly regiaoDoAtlas: RegiaoDoMundo | null;
-
   constructor(
     readonly reino: Reino,
     lugar: Lugar,
@@ -137,21 +130,19 @@ export class SalaMundo extends SalaDePortais {
     this.regiaoDoAtlas = montado.regiaoDoAtlas ?? null;
     this.escoltas = new EscoltasDaRegiao(lugar.tipo === 'regiao' ? lugar.regiao : this.regiaoDoAtlas);
     this.renovarLojaDaDungeon();
+    conferirBancas(this.estado,this.ctx,opcoesMundo.agora(),opcoesMundo.lote);
   }
-
   /** O servidor guarda a ficha de quem vai entrar por esta identidade (e onde chega, ou o spawn). */
   // Marco 41 (D-169): com o estado que viaja e o tempo da viagem (as contagens seguem correndo).
   reservar(identidade: string, ficha: FichaDoMundo, chegada: Celula | null = null, grupo: string | null = null, comitiva: readonly InvocacaoQueViaja[] = [], viagem: EstadoQueViaja | null = null, decorridoTicks = 0): void {
     this.reservas.set(identidade, { ficha, chegada, grupo, comitiva, viagem, decorridoTicks });
   }
-
   /** As pendências desde a última retirada (o servidor grava e troca as sessões de sala). */
   retirarPendencias(): PendenciaDoMundo[] {
     const p = this.pendencias;
     this.pendencias = [];
     return p;
   }
-
   /** Manda o aviso de troca de sala e tira a sessão daqui (a ficha já seguiu na pendência). */
   despedir(sessaoId: string, aviso: AvisoDoMundo): void {
     const s = this.sessoes.get(sessaoId);
@@ -161,7 +152,6 @@ export class SalaMundo extends SalaDePortais {
     retirarComitiva(this.estado, s.entidadeId); // D-144: as invocações seguiram com o dono
     this.removerSessao(s);
   }
-
   protected override criarPersonagem(_msg: Extract<MensagemCliente, { t: 'entrar' }>, jogadorId: string, entidadeId: EntidadeId, _n: number, identidade: string | null): EntradaDePersonagem {
     const reserva = identidade ? this.reservas.get(identidade) : undefined;
     if (!identidade || !reserva) return { ok: false, motivo: 'personagem_invalido' };
@@ -237,7 +227,8 @@ export class SalaMundo extends SalaDePortais {
       this.conferirSono(e);
       if (e.nascimentoNoPortao && (Math.hypot(e.px - e.nascimentoNoPortao.x, e.py - e.nascimentoNoPortao.y) > 10 || this.eventosDoTick.some(ev => (ev.t === 'impacto' && ev.fonteId === e.id && ev.alvoId !== e.id) || (ev.t === 'acaoIniciada' && ev.atorId === e.id && ev.alvoId !== null && ev.alvoId !== e.id && resolverHabilidade(this.ctx, ev.chave)?.politicaAlvo === 'hostil')))) delete e.nascimentoNoPortao;
       if (this.estado.tick % CONFERIR_EVENTO_TICKS === 0 && !e.morto) this.pedraDaAbertura(e, p.ficha);
-      p.ficha = fichaAtualizada(p.ficha, e);
+      Object.assign(p.ficha, fichaAtualizada(p.ficha, e));
+      if (e.sono || e.quedaPortal || e.bonecoAte) continue;
       if (this.conferirMorte(s, e, p) || this.conferirBorda(s, e, p)) continue;
       this.conferirEscadas(s, e, p);
       this.conferirEscondidas(s, e, p);
@@ -246,6 +237,7 @@ export class SalaMundo extends SalaDePortais {
       if (this.trocas.todas().length > 0) limparTrocas(this.social(), this.trocas); // D-144: a troca abandonada
       this.renovarLojaDaDungeon();
       this.conferirEvento();
+      conferirBancas(this.estado,this.ctx,this.opcoesMundo.agora(),this.opcoesMundo.lote);
       this.conferirFocos();
     }
     andarMercadoresDeSaida(this.estado);
@@ -275,7 +267,7 @@ export class SalaMundo extends SalaDePortais {
       const c = celulaDoMercador(this.estado, this.ctx);
       if (c) {
         agora.mercador = c;
-        this.estado.objetos.push(novoObjeto(ID_MERCADOR_ERRANTE, 'loja', c.x, c.y, { ref: REF_ERRANTE, itens: [...territorioDoLugar(this.reino, this.lugar.regiao.id).mercadorErrante] }));
+        this.estado.objetos.push(novoObjeto(ID_MERCADOR_ERRANTE, 'loja', c.x, c.y, { ref: REF_ERRANTE, fimVisita: agora.fim, itens: [...territorioDoLugar(this.reino, this.lugar.regiao.id).mercadorErrante] }));
       } else this.evento = null;
     }
     if (antes || this.evento) for (const s of this.sessoes.values()) this.avisar(s, { tipo: 'evento', ...(this.evento ?? { evento: null, fim: 0 }) });
@@ -332,7 +324,7 @@ export class SalaMundo extends SalaDePortais {
       const fim = acampando && !ponto ? 'cancelado' : resultado;
       this.avisar(s, { tipo: 'retorno', fim });
       if (fim !== 'concluido') this.dar(e, PERGAMINHO_RETORNO);
-      p.ficha = fichaAtualizada(p.ficha, e);
+      Object.assign(p.ficha, fichaAtualizada(p.ficha, e));
       if (ponto) this.irAoAcampamento(s, e, p, ponto);
       else if (fim === 'concluido') this.chegarPeloPortal(s, p, destino ?? p.ficha.vilaSalva);
       else if (fim === 'desviado') {
@@ -350,7 +342,7 @@ export class SalaMundo extends SalaDePortais {
     if (semana === this.semanaDaLoja) return;
     this.semanaDaLoja = semana;
     const d = this.lugar.tipo === 'masmorra' ? this.lugar.masmorra : this.lugar.covil;
-    aplicarEstoqueDaDungeon(this.estado.objetos, this.ctx, territorioDoLugar(this.reino, d.id), d, semana);
+    aplicarEstoqueDaDungeon(this.estado.objetos, this.ctx, territorioDoLugar(this.reino, d.id), d, semana, this.opcoesMundo.lote);
   }
 
   /** Marco 30 (D-129): a estrutura escondida perto de quem passa entra no mapa (mundo/sala-viagem.ts). */
@@ -360,7 +352,8 @@ export class SalaMundo extends SalaDePortais {
   }
 
   protected override aoViajar(s: Sessao, destino: string, pagamento: 'ouro' | 'pergaminho'): void {
-    if (s.partida) return;
+    const eu = buscarEntidade(this.estado,s.entidadeId);
+    if (s.partida || eu?.sono || eu?.quedaPortal || eu?.bonecoAte) return;
     const motivo = this.viajar(s, destino, pagamento);
     if (motivo) this.avisar(s, { tipo: 'recusa', motivo });
   }
@@ -382,7 +375,7 @@ export class SalaMundo extends SalaDePortais {
       if (m.qtd <= 0) bolsa.mochila.splice(i, 1);
       // Marco 38 (D-142): a viagem sai no fim da conjuração (servicosDoTick), se ele ficar no círculo.
       this.retornos.iniciar(this.estado, this.ctx, e, this.eventosDoTick, destino);
-      p.ficha = fichaAtualizada(p.ficha, e);
+      Object.assign(p.ficha, fichaAtualizada(p.ficha, e));
       this.avisar(s, { tipo: 'retorno', fim: null });
       return null;
     } else {
@@ -478,10 +471,10 @@ export class SalaMundo extends SalaDePortais {
       // A masmorra é instanciada: a do grupo (todos entram na mesma) ou a de quem está só; o covil é um só.
       this.trocar(s, p, `${estrutura.destino.tipo}:${estrutura.destino.id}`, null, instanciaDaEntrada(estrutura, p, this.estado.tick));
     } else if (tipo === 'barraca_acampamento' && objetoId) {
-      this.descansar(s, e, objetoId);
+      if (!this.retornos.conjurando(e.id)) this.descansar(s, e, objetoId);
     } else if ((tipo === 'caixa_acampamento' || tipo === 'totem_acampamento') && objetoId) {
       const dono = donoDoAcampamento({ ref });
-      this.caixaSelecionada.set(e.id, { dono, objetoId, compartilhada: dono !== chaveDoDono(e) });
+      this.caixaSelecionada.set(e.id, { dono, objetoId, compartilhada: dono !== chaveDoDono(e) && !this.mesmaConta(dono, chaveDoDono(e)) });
       const b = this.balcao(s, e, p), acesso = this.acessoCaixa(e);
       if (b && acesso) this.avisarCaixa(s, b, acesso);
       else this.avisar(s, { tipo: 'recusa', motivo: this.motivoDaCaixa(e) });
@@ -610,6 +603,8 @@ export class SalaMundo extends SalaDePortais {
   protected override ocupadoParaPartida(id: string): boolean { return !!this.trocas.de(id) || this.retornos.conjurando(id); }
   protected override aoAcaoDoMundo(s: Sessao, acao: AcaoDoMundo): void {
     if (acao.a === 'niveisCidades') { this.informarNiveis(s); return; }
+    const jogador = buscarEntidade(this.estado,s.entidadeId);
+    if ((jogador?.sono || jogador?.bonecoAte || jogador?.quedaPortal) && !['chat', 'grupo', 'vinculos'].includes(acao.a)) return;
     if (acao.a === 'desafio') { this.acaoDesafio(s, acao); return; }
     if (s.partida && acao.a !== 'grupo' && acao.a !== 'chat' && acao.a !== 'vinculos') return;
     const e = buscarEntidade(this.estado, s.entidadeId);

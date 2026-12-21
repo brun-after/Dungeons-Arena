@@ -1,3 +1,6 @@
+import { processarElixires } from '../../src/progression/usar-elixir';
+import { elixires } from '../../src/progression/elixires';
+import { podeFerir } from '../../src/modos/relacao';
 import { describe, expect, it } from 'vitest';
 import { lerComando } from '../../src/arena/protocolo';
 import { noAr, processarMovimentoClasse } from '../../src/combat/movimento-classe';
@@ -322,5 +325,79 @@ describe('fontes de materiais', () => {
     processarObjetosDoMundo(estado, ctx);
     expect(o.abertoTick).toBe(0);
     expect([o.x, o.y]).not.toEqual([4, 5]);
+  });
+});
+
+describe('elixires do apotecário', () => {
+  it('vinte exclusivos, sem receita nem sorteio e com efeito executável', () => {
+    expect(elixires.size).toBe(20);
+    for (const [id,f] of elixires) {
+      expect(receitasPocoes.has(id)).toBe(false);
+      expect(CONTEUDO.itens.get(id)).toMatchObject({ dropavel:false, tipo:'consumivel' });
+      if (f.alvo === 'arvore' || f.alvo === 'chao') continue;
+      const { estado,ctx,j,bolsa,dar,saida } = cena();
+      const alvo = criarInimigo(obter(CONTEUDO.presets.get('goblin')),'alvo',4,5,ctx.balance);
+      estado.entidades.push(alvo);
+      usarItem(estado,j,ctx,dar(id),saida,alvo.id);
+      expect(bolsa.mochila,id).toHaveLength(0);
+      expect(saida.at(-1),id).toMatchObject({ t:'usouItem' });
+    }
+  });
+
+  it('a árvore nasce na célula indicada, expira em cinco minutos ou vira uma aliada sem prazo', () => {
+    const { estado,ctx,j,dar,saida,bolsa } = cena();
+    const p = {x:6,y:6};
+    const id = dar('elixir_bosque',2);
+    expect(lerComando({ t:'usarItem',invId:id,alvo:p })).toEqual({ t:'usarItem',invId:id,alvo:p });
+    usarItem(estado,j,ctx,id,saida,{x:100,y:100});
+    expect(bolsa.mochila[0]?.qtd).toBe(2);
+    usarItem(estado,j,ctx,id,saida,p);
+    expect(estado.entidades[1]).toMatchObject({ ...p,arvore:{plantada:true} });
+    estado.tick += ticksDe(300_000);
+    processarElixires(estado,ctx);
+    expect(estado.entidades).toHaveLength(1);
+    usarItem(estado,j,ctx,id,saida,p);
+    usarItem(estado,j,ctx,dar('elixir_entalhe'),saida,p);
+    const guardia = obter(estado.entidades[1]);
+    expect(guardia.invocacao).toMatchObject({ donoId:j.id,expiraTick:Number.MAX_SAFE_INTEGER });
+    expect(podeFerir(guardia,j,ctx.modo)).toBe(false);
+    const monstro = criarInimigo(obter(CONTEUDO.presets.get('goblin')),'alvo',7,6,ctx.balance);
+    estado.entidades.push(monstro);
+    for (let i=0;i<180;i++) simular(estado,ctx,[],saida,DT_MS);
+    expect(saida.some(ev => ev.t === 'acaoIniciada' && ev.atorId === guardia.id)).toBe(true);
+  });
+
+  it('bonecos preservam vida e não atacam por 20 segundos', () => {
+    const { estado,ctx,j,dar,saida } = cena();
+    const inimigos = [4,5].map(x => criarInimigo(obter(CONTEUDO.presets.get('goblin')),String(x),x,5,ctx.balance));
+    estado.entidades.push(...inimigos);
+    const antes = inimigos.map(e => e.hp);
+    usarItem(estado,j,ctx,dar('elixir_palha'),saida,'4');
+    expect(inimigos.map(e => e.hp)).toEqual(antes);
+    j.autoAtaque = false;
+    for (let i=0;i<120;i++) simular(estado,ctx,[],saida,DT_MS);
+    expect(inimigos.every(e => !!e.bonecoAte && !e.acao)).toBe(true);
+    estado.tick = ticksDe(20_000);
+    processarElixires(estado,ctx);
+    expect(inimigos.some(e => e.bonecoAte)).toBe(false);
+  });
+
+  it('portal em si leva o grupo ao extremo de um mapa pequeno em três segundos', () => {
+    const { estado,ctx,j,dar,saida } = cena();
+    const amigo = criarJogador(obter(CONTEUDO.classes.get('mago')),'b',3,4,ctx.balance);
+    const outro = criarJogador(obter(CONTEUDO.classes.get('mago')),'c',3,6,ctx.balance);
+    amigo.grupo = j.grupo = 'party';
+    estado.entidades.push(amigo,outro);
+    usarItem(estado,j,ctx,dar('elixir_abismo'),saida,j.id);
+    expect(amigo.quedaPortal?.fim).toBe(ticksDe(3000));
+    expect(outro.quedaPortal).toBeUndefined();
+    estado.tick = ticksDe(3000)-1;
+    processarElixires(estado,ctx);
+    expect(j.x).toBe(3);
+    estado.tick++;
+    processarElixires(estado,ctx);
+    expect(j.x).toBe(10);
+    expect(amigo.x).toBe(10);
+    expect(j.y).not.toBe(amigo.y);
   });
 });

@@ -255,7 +255,8 @@ export class CamadaObjetos {
     this.posicoesDeFigura.set(o.objetoId, pos);
     const x = entrega?.x ?? pos.x / CELULA_PX - 0.5;
     const y = entrega?.y ?? pos.y / CELULA_PX - 0.5;
-    const escala = entrega?.escala ?? 1;
+    const chegada = o.tipo === 'loja' && o.chegadaTick !== undefined ? Math.min(1,Math.max(.01,(tick-o.chegadaTick-15)/45)) : 1;
+    const escala = entrega?.escala ?? chegada;
     const angulo = entrega?.angulo ?? pos.direcao * Math.PI / 4;
     const estado = (entrega?.andando ?? andando) ? 'andar' : 'parado';
     const p = proj.projetar((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX);

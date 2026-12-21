@@ -6,13 +6,17 @@ O servidor identifica amigos e membros de guilda pela conta autenticada. O nome 
 
 A party de combate tem uma vaga por conta e fica em memória no servidor. Trocar de personagem mantém o grupo e a liderança. Sair explicitamente da party libera a vaga. A party recebe o nome inicial “Companhia de …” e o líder pode alterá-lo no painel Party.
 
+Cada conta pode manter um acampamento próprio por região, além dos acampamentos compartilhados. A ficha que montou o acampamento continua armazenando os dados. Todos os personagens da conta podem usar o baú pessoal, levantar, mover e administrar o mesmo acampamento. Na primeira carga, a sala consolida as vagas antigas. Se houver dois acampamentos da mesma conta na mesma região, fica o do primeiro slot e os bens dos baús da duplicata são recolhidos ao banco do slot de origem.
+
 Cada totem controla suas próprias permissões. O acesso concedido à conta permite localizar o acampamento, ir até ele e usar a barraca mesmo depois de mudar de party. O baú compartilhado e a gestão exigem também a party ativa do dono. O dono pode escolher “Nenhum” para revogar a permissão mesmo com o convidado ausente. A mescla de acampamentos de contas diferentes termina quando a party é desfeita.
 
 O mapa, a viagem e o nascimento distinguem acampamentos de donos diferentes na mesma região. As permissões são conferidas novamente no servidor ao usar o destino. O tempo dos selos corresponde à duração restante de toda a fila. Um ataque pode quebrar a defesa antes desse prazo.
 
 ## Descanso
 
-Interaja com sua barraca para entrar e dormir a qualquer hora. Interaja outra vez ou caminhe para acordar. Combate, morte, remoção da barraca ou perda de acesso também interrompem o sono.
+Abra Acampamentos ou clique na barraca do mapa. O título Meu identifica a sua conta. Nos outros acampamentos, aparece o nome do dono. Ir para permite marcar o destino ou usar fragmentos de portal. A edição da sua barraca reúne posição, formato, cor e abertura. A primeira alteração é livre. Depois, aguarde cinco ciclos completos para salvar outra alteração nessa barraca.
+
+Interaja com sua barraca fora de combate para dormir. Use E ou o botão de interação para acordar. Movimento, ataques e viagens ficam bloqueados durante o sono. Morte, remoção da barraca ou perda de acesso interrompem o descanso.
 
 | Tempo de sono contínuo | Estágio | Velocidade adicional de estudo |
 | --- | --- | --- |

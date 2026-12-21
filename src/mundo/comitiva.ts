@@ -18,6 +18,7 @@ import { criarInimigo } from '../entities/fabrica';
 
 export interface InvocacaoQueViaja {
   /** O id na sala de antes (os efeitos que ela pôs no dono seguem apontando para ela). */
+  arvore?: Entidade['arvore'];
   idAntes?: EntidadeId;
   tipo?: Entidade['tipo'];
   preset: string;
@@ -60,7 +61,7 @@ export function recolherComitiva(estado: EstadoJogo, donoId: EntidadeId): Invoca
     const inv = e.invocacao as DadosInvocacao;
     const semPrazo = inv.expiraTick >= Number.MAX_SAFE_INTEGER;
     return {
-      idAntes: e.id,
+      idAntes: e.id, ...(e.arvore && { arvore:e.arvore }),
       tipo: e.tipo,
       preset: e.preset,
       nome: e.nome,
@@ -104,6 +105,11 @@ export function soltarComitiva(estado: EstadoJogo, ctx: ContextoSimulacao, dono:
     e.tipo = v.tipo ?? 'invocacao';
     e.equipe = dono.equipe;
     e.xpBase = 0;
+    if (v.arvore) {
+      e.arvore = { ...v.arvore, modo:'andando' };
+      e.ataqueBasico = 'cabecada_arvore';
+      e.habilidades = ['cabecada_arvore','folhas_arvore'];
+    }
     e.nome = v.nome;
     e.nivel = v.nivel;
     e.atributos = { ...v.atributos };

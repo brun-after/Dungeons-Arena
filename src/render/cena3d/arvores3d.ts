@@ -118,7 +118,7 @@ export class Arvores3d {
     const [x0 = 0, y0 = 0, x1 = 0, y1 = 0] = vista;
     for (const e of estado.entidades) {
       const a = e.arvore;
-      if (!a || e.morto) continue;
+      if (!a || e.morto || e.bonecoAte) continue;
       const anterior = this.arvores.get(e.id);
       if (e.px + 5 < x0 || e.py + 5 < y0 || e.px > x1 + 5 || e.py > y1 + 5) {
         // O outro painel da party pode reutilizar o modelo e o passo. Fora da vista não há animação.

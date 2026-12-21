@@ -1,5 +1,6 @@
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
+import { fimDoTurno } from './ciclo';
 import { ticksDe } from '../core/tempo';
 import { passavel } from '../world/fase';
 import { novoObjeto } from '../world/objeto-novo';
@@ -25,6 +26,11 @@ export function partirMercador(estado: EstadoJogo, ctx: ContextoSimulacao, id: s
   }
   // Fecha o balcão. O NPC da partida mantém o desenho do vendedor.
   ator.objetoId = id + '-partida-' + String(estado.tick);
+  // Bloqueia a compra já neste tick, mesmo se a próxima banca usar o mesmo id.
+  // processarInteracoes emite lojaFechada ao cliente e arma a recarga.
+  for (const e of estado.entidades) if (e.interacao?.tipo === 'loja' && e.interacao.objetoId === id) e.interacao.ateTick = estado.tick;
+  delete ator.revendas;
+  delete ator.lote;
   ator.tipo = 'npc';
   ator.ref = SAIDA_MERCADOR;
   const portal = novoObjeto(ator.objetoId + '-portal', 'portal_temporario', melhor.x, melhor.y, { ref: SAIDA_MERCADOR });
@@ -51,4 +57,26 @@ export function andarMercadoresDeSaida(estado: EstadoJogo): void {
   const ativas = lista.filter(p => p.proximo >= 0);
   if (ativas.length) partidas.set(estado, ativas);
   else partidas.delete(estado);
+}
+
+// Os vendedores de rota trocam de turno ao amanhecer e ao anoitecer.
+// O evento tem seu próprio prazo. Um portal de chegada fica aberto por dois segundos.
+export function conferirBancas(estado: EstadoJogo,ctx: ContextoSimulacao,agora: number,lote?: import('../progression/estoques').ObterLote) {
+  const fim = fimDoTurno(agora,ctx.balance.mundo.ciclo);
+  for (const o of [...estado.objetos]) {
+    if (o.tipo !== 'loja' || o.ref !== 'errante') continue;
+    const rodada = o.fimVisita ?? fim;
+    if (o.lote?.rodada === rodada) {
+      if (o.revendas?.length) o.revendas = o.revendas.filter(v => v.ate > estado.tick && v.qtd > 0);
+      continue;
+    }
+    const id = o.objetoId;
+    const banca = o.lote ? novoObjeto(id,'loja',o.x,o.y,{ ref:o.ref,itens:o.itens }) : o;
+    if (o.lote) {
+      partirMercador(estado,ctx,id);
+      estado.objetos.push(banca);
+    }
+    banca.lote = lote?.(estado.faseId+'/'+id,rodada) ?? { ativos:0, vendidos:{}, rodada };
+    banca.chegadaTick = estado.tick;
+  }
 }

@@ -1,6 +1,7 @@
 // Mochila, equipamento e pontos de atributo (§2.10, §2.12). Marco 6 (13/10/2026).
 // Tudo chega por comando (§3.3); cada recusa sai como evento com motivo, para a interface explicar.
 
+import { usarElixir } from './usar-elixir';
 import { alvosPocao, ativarForma } from './pocoes';
 import { aprenderReceita, receitasPocoes } from './receitas-pocao';
 import { aplicarEfeito } from '../combat/efeitos';
@@ -176,7 +177,7 @@ function serviria(e: Entidade, ef: EfeitoCanonico): boolean {
  * Consumível: aplica os efeitos pelo dispatcher único (§2.8, marco 8A) e gasta uma unidade. Se
  * nenhum efeito serviria agora, recusa sem gastar.
  */
-export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, invId: string, saida: EventoSimulacao[], alvoId?: string, estudar = false): void {
+export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, invId: string, saida: EventoSimulacao[], alvoId?: string | import('../core/comandos').Celula, estudar = false): void {
   const tick = estado.tick;
   const r = ((): Resultado => {
     const bolsa = e.bolsa;
@@ -215,6 +216,12 @@ export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao
       return OK;
     }
     if (item.tipo !== 'consumivel') return recusa('nao_consumivel');
+    if (item.id.startsWith('elixir_')) {
+      if (!usarElixir(estado,ctx,e,item,alvoId,saida)) return recusa('alvo_pocao');
+      if (--entrada.qtd === 0) bolsa.mochila.splice(indice,1);
+      saida.push({ t:'usouItem',tick,id:e.id,itemId:item.id,hp:0,mana:0 });
+      return OK;
+    }
     if (item.progressao) {
       if (!aplicarItemDeProgressao(e, ctx, item, tick, saida)) return recusa('sem_efeito');
       entrada.qtd--;
@@ -227,7 +234,7 @@ export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao
     const pergaminho = ehPergaminho(item);
     if (excedeLimite(estado, ctx, e, item.efeitos, pergaminho)) return recusa('limite');
     const receita = receitasPocoes.get(item.id);
-    const alvos = alvosPocao(estado, ctx, e, receita, alvoId);
+    const alvos = alvosPocao(estado, ctx, e, receita, typeof alvoId === 'string' ? alvoId : undefined);
     if (!alvos.length) return recusa('alvo_pocao');
     const uteis = alvos.filter((a) => item.efeitos.some((ef) => serviria(a, ef))).slice(0, receita?.maxAlvos ?? 1);
     if (!uteis.length || (receita && !ativarForma(e, receita, tick))) return recusa('sem_efeito');

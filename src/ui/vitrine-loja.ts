@@ -39,6 +39,7 @@ export function textoDaRenovacao(estado: EstadoJogo, ctx: ContextoSimulacao, loj
   const ticks = ticksAteRenovar(estado, ctx, loja);
   if (ticks !== null) return t('loja.vitrineRenova', { tempo: duracaoLegivel(ticks * DT_MS) });
   const ciclo = duracaoDoCiclo(ctx.balance.mundo.ciclo);
+  if (loja.abertura !== undefined) return 'Renova na próxima abertura da cidade.';
   return ciclo > 0 ? t('loja.vitrineRenova', { tempo: duracaoLegivel(ciclo - (agoraDoMundo() % ciclo)) }) : '';
 }
 

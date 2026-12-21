@@ -207,6 +207,7 @@ export function moverEntidades(
   // Marco 26 (29/10/2026, D-122): a colisão pergunta só aos corpos de perto (a grade segue quem anda).
   const grade = new GradeDeCorpos(estado.entidades);
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
+    if (e.bonecoAte || e.quedaPortal || e.sono) { pararMovimento(e); continue; }
     integrarEntidade(e, estado, ctx, saida, dtMs, grade);
     grade.atualizar(e);
   }

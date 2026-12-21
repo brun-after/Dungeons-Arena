@@ -102,7 +102,14 @@ export class CamadaPortas {
       const trancada = s.tranca !== 'livre' && !estado.saidaAberta;
       lista.push({ x: s.x, y: s.y, par: false, trancado: trancada, desenho: { ...this.estiloDe(d?.saida ?? null), tMs, aceso: !trancada } });
     }
+    for (const e of estado.entidades) if (e.quedaPortal && e.quedaPortal.fim > estado.tick) {
+      lista.push({ x:e.x, y:e.y, escala:1.15, par:false, trancado:false, desenho:{ estilo:'psiquico',cor:0xd586ff,tMs,aceso:true } });
+    }
     for (const o of estado.objetos) {
+      if (o.tipo === 'loja' && o.chegadaTick !== undefined && estado.tick-o.chegadaTick < 120) {
+        lista.push({ x:o.x,y:o.y, escala:Math.sin(Math.PI*(estado.tick-o.chegadaTick)/120),par:false,trancado:false,
+          desenho:{ estilo:'psiquico',cor:0x5ce1ff,tMs,aceso:true } });
+      }
       if (o.tipo === 'lobo_entregador' && o.itemId === 'mensageiro_banco' && (!o.ref || o.ref === this.o.idLocal)) {
         const { portalX, portalY, abertura } = entregaDoBanco(o, estado.tick);
         if (abertura > 0) lista.push({ x: portalX, y: portalY, escala: abertura * 0.84, par: false, trancado: false,

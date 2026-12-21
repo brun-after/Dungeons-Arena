@@ -261,7 +261,7 @@ export class SalaMundoContinuo extends SalaMundo {
         const c = celulaDoMercador(this.estado, this.ctx, this.chegadaDaCidade(origem ?? null));
         if (c && area && zonaEm(this.mundo.zonas, c.x, c.y) === r.id) {
           agora.mercador = { x: c.x - area.x, y: c.y - area.y };
-          this.estado.objetos.push(novoObjeto(idMercador, 'loja', c.x, c.y, { ref: REF_ERRANTE, itens: [...territorioDoLugar(this.reino, r.id).mercadorErrante] }));
+          this.estado.objetos.push(novoObjeto(idMercador, 'loja', c.x, c.y, { ref: REF_ERRANTE, fimVisita: agora.fim, itens: [...territorioDoLugar(this.reino, r.id).mercadorErrante] }));
         } else agora = null;
       }
       if (!antes && !agora) continue;

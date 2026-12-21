@@ -415,7 +415,7 @@ function rodarTraco(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, t: 
 /** O tick dos traços: só as criaturas acordadas (as que a IA pensa). */
 export function processarTracos(estado: EstadoJogo, ctx: ContextoSimulacao, acordada: (e: Entidade) => boolean, saida: EventoSimulacao[]): void {
   for (const e of estado.entidades) {
-    if (e.controlador !== 'ia' || !acordada(e)) continue;
+    if (e.bonecoAte || e.quedaPortal || e.controlador !== 'ia' || !acordada(e)) continue;
     // O objeto com prazo (a pedra do Fundeiro) se desfaz.
     if (e.criatura?.someTick !== undefined && estado.tick >= e.criatura.someTick && vivo(e)) { e.hp = 0; continue; }
     if (e.criatura && vivo(e)) atualizarDisputas(estado, ctx, e, saida);

@@ -62,6 +62,8 @@ import { regenerarRecursos } from '../progression/recursos';
 import { definirDirecao, moverEntidades, pararMovimento, planejarIrPara, rumoDe } from '../world/movimento';
 import { aoMovimentoManual, processarSeguirAlvo } from '../combat/seguir-alvo';
 import { aoMoverAMaoNoCirculo, processarRumoAoCirculo } from '../combat/circulos/rumo';
+import { processarElixires } from '../progression/usar-elixir';
+import { acordar } from '../progression/descanso';
 import { fecharLoja, interagir, processarInteracoes } from '../world/interacao';
 import { revelarArmadilhas } from '../world/armadilhas-ocultas';
 import { atualizarEstilosDespertos } from '../progression/estilos-despertos';
@@ -100,6 +102,7 @@ export function simular(
 ): void {
   // Marco 18: o que este tick emitir (missões e diário leem só os eventos dele).
   const inicio = saida.length;
+  processarElixires(estado,ctx);
   processarServosNecromantes(estado, ctx, saida);
   // Marco 41 (14/11/2026, D-169): a trégua de quem está numa passagem entre as regiões do Mundo.
   processarPassagens(estado, ctx);
@@ -205,7 +208,11 @@ function aplicarComandos(
 ): void {
   for (const { entidadeId, cmd } of comandos) {
     const ator = buscarEntidade(estado, entidadeId);
-    if (!ator || !vivo(ator)) continue;
+    if (!ator || !vivo(ator) || ator.bonecoAte || ator.quedaPortal) continue;
+    if (ator.sono) {
+      if (cmd.t === 'interagir' && !cmd.objetoId) acordar(ator, estado.tick);
+      continue;
+    }
     switch (cmd.t) {
       case 'mover':
         // Marco 26 (D-121): o direcional diante do seguir alvo (contrário cancela, o resto pausa).

@@ -7,6 +7,7 @@
 
 import { lerTipoDeSelo } from './selos';
 import { livroAtual } from '../progression/livros-retirados';
+import { lerPersonalizacao } from './barracas';
 import type { AcampamentoDaFicha } from './acampamento-sala';
 import type { ContextoSimulacao } from '../core/contexto';
 import { lerMissaoDoMundo, type MissaoDoMundo } from './missoes-mundo';
@@ -116,7 +117,7 @@ function lerDaParty(c: Record<string, unknown>): Partial<NonNullable<Acampamento
   const texto = (x: unknown): x is string => typeof x === 'string' && x.length > 0 && x.length <= 80;
   const acessos = ehObjeto(c.acessos) ? Object.fromEntries(Object.entries(c.acessos).filter((e): e is [string, 'bau' | 'gestao'] => e[1] === 'bau' || e[1] === 'gestao')) : {};
   const cotas = ehObjeto(c.cotas) ? Object.fromEntries(Object.entries(c.cotas).flatMap(([quem, v]) => ehObjeto(v) ? [[quem, Object.fromEntries(Object.entries(v).flatMap(([k, n]) => inteiroNaoNegativo(n) > 0 ? [[k, inteiroNaoNegativo(n)]] : []))]] : [])) : {};
-  const barracas = (Array.isArray(c.barracas) ? c.barracas : []).flatMap((b) => ehObjeto(b) && texto(b.dono) && typeof b.nome === 'string' ? [{ dono: b.dono, nome: b.nome.slice(0, 40), dx: Math.max(-8, Math.min(8, Math.trunc(numero(b.dx)))), dy: Math.max(-8, Math.min(8, Math.trunc(numero(b.dy)))) }] : []);
+  const barracas = (Array.isArray(c.barracas) ? c.barracas : []).flatMap((b) => ehObjeto(b) && texto(b.dono) && typeof b.nome === 'string' ? [{ estilo: lerPersonalizacao(b.estilo), dono: b.dono, nome: b.nome.slice(0, 40), dx: Math.max(-32, Math.min(32, Math.trunc(numero(b.dx)))), dy: Math.max(-32, Math.min(32, Math.trunc(numero(b.dy)))) }] : []);
   const mesclados = (Array.isArray(c.mesclados) ? c.mesclados : []).filter(texto);
   const contas = ehObjeto(c.contas) ? Object.fromEntries(Object.entries(c.contas)
     .filter((e): e is [string, string] => texto(e[1]) && !!acessos[e[0]])) : {};
@@ -138,6 +139,7 @@ function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDa
     return [{ itemId: livroAtual(d.itemId), qtd: inteiroNaoNegativo(d.qtd), ref: typeof d.ref === 'string' ? d.ref : null, ateMs: d.ateMs === null ? null : numero(d.ateMs) }];
   });
   return { acampamento: {
+    lonaDono: lerPersonalizacao(v.lonaDono),
     ...(dropsNoChao.length > 0 && { dropsNoChao }),
     ...(typeof v.nivelFogueira === 'number' && { nivelFogueira: Math.max(1, numero(v.nivelFogueira)) }),
     ...(typeof v.simuladoAteMs === 'number' && { simuladoAteMs: numero(v.simuladoAteMs) }),
