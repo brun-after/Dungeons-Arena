@@ -14,7 +14,7 @@ export function ancoraVisual(c: Celula) {
 
 function alturaDoCentro(p:Palco,s:EstadoJogo,c:Celula) {
   const piso = p.altura(c.x,c.y);
-  if ('tipo' in c && 'capturados' in c) return piso + 2.27*faseNucleo(c as UltimateAlquimica,s.tick).escala;
+  if ('tipo' in c && 'capturados' in c) return piso + faseNucleo(c as UltimateAlquimica,s.tick).altura;
   return piso + ('presa' in c && c.presa ? 1.19 : 'hp' in c ? .87 : .49);
 }
 

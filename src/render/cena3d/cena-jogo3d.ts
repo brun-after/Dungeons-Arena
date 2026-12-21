@@ -113,12 +113,12 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
   const encantos = new Encantos3d(palco.cena, altura);
   const destrocos = new Destrocos3d(palco.cena, altura);
-  const retorta = new Retorta3d(palco.cena, altura);
   const acampamentos = new Acampamentos3d(palco.cena, altura);
   const materia = new Materia3d(palco.cena, altura);
   const lente = new Lente3d();
   const portais = new Portais3d(palco.cena, altura);
   const vivos = new Vivos3d(palco.renderer, palco.cena, palco.camera, altura, o.sombras);
+  const retorta = new Retorta3d(palco.cena, altura, e => vivos.pes(e.id));
   const placas = new Placas3d(palco.cena, palco.camera, altura);
   // 14/12/2026 (D-226): o chão tomado pelos elementos (campos táticos e o chão amaldiçoado) no mundo, não no Pixi.
   const chaos = new ChaosElementais3d(palco.cena, altura);

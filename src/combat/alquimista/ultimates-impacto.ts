@@ -33,12 +33,28 @@ export const rumo = (a: Celula, b: Celula): Celula => {
   const d = distancia(a, b);
   return d ? { x: (b.x - a.x) / d, y: (b.y - a.y) / d } : { x: 0, y: 1 };
 };
-export function aberto(q: Quadro, p: Celula): boolean {
+type Terreno = Pick<Quadro, 'estado' | 'ctx'>;
+export function aberto(q: Terreno, p: Celula): boolean {
   const { x, y } = ponto(p);
   return passavel(q.ctx.fase, x, y) && !muralhaEm(q.estado, x, y);
 }
-export function visivel(q: Quadro, a: Celula, b: Celula): boolean {
+export function visivel(q: Terreno, a: Celula, b: Celula): boolean {
   return tiroLivre(q.estado, q.ctx, ponto(a), ponto(b));
+}
+
+/** Compartilhado pelo voo do frasco e pela simulação. Uma mira na parede
+ * para do lado de cá, inclusive quando há uma muralha temporária. */
+export function destinoDaUltimate(q: Terreno, origem: Celula, mira: Celula): Celula {
+  const alvo = ponto(mira);
+  if (aberto(q,alvo) && visivel(q,origem,alvo)) return alvo;
+  let livre = ponto(origem);
+  const passos = Math.ceil(distancia(mira,origem)*2);
+  for (let i=1;i<=passos;i++) {
+    const p = ponto({x:origem.x+(mira.x-origem.x)*i/passos, y:origem.y+(mira.y-origem.y)*i/passos});
+    if (!aberto(q,p) || !visivel(q,origem,p)) break;
+    livre = p;
+  }
+  return livre;
 }
 export const valido = (q: Quadro, e?: Entidade): e is Entidade =>
   !!e && vivo(e) && podeFerir(q.ator, e, q.ctx.modo);

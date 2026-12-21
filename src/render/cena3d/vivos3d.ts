@@ -133,6 +133,14 @@ export class Vivos3d implements PalcoDosVivos {
     return this.elenco.carregando(modelo);
   }
 
+  /** Ponto já interpolado para ligar o rastro do deslize aos pés. */
+  pes(id: string) {
+    const a = this.atores.get(id);
+    if (!a || !a.ator.raiz.visible) return;
+    const p = a.ator.raiz.position;
+    return { x: p.x - .5, y: p.z - .5 };
+  }
+
   pedir(p: PedidoVivo, lugar?: LugarDoVivo): QuadroVivo | null {
     if (this.destruido || !lugar) return null;
     const chave = this.chave(p.modelo);
@@ -174,6 +182,8 @@ export class Vivos3d implements PalcoDosVivos {
       return { textura: Texture.EMPTY, ancoraX: 0.5, ancoraY: 1, escala: 1, topo: 1.22 * CELULA_PX };
     }
     const v = lugar.travessia;
+    const arremesso = pedido.instanteRetorta?.ultimate?.arremesso;
+    if (arremesso) arremesso.piso = this.altura(arremesso.x, arremesso.y);
     if (pronto) this.elenco.atualizar(a.ator, v ? { ...pedido, travessia: v } : pedido, this.origem);
     else {
       // O equipamento do pedido novo pode ser incompatível com o esqueleto anterior.

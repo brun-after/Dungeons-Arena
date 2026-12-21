@@ -4,6 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { alvoOfensivoValido, fonteDaHabilidade } from '../../src/combat/acao';
 import { aplicarImpacto } from '../../src/combat/golpe';
+import { balancoDaCorda } from '../../src/combat/balanco';
+import { fracaoMira } from '../../src/combat/mira';
 import { alcanceNoNivel, atravessaCorpos, fatorDeVelocidade, movimentoAtivo, movimentosLiberados, noAr, parametros, postoDormente } from '../../src/combat/movimento-classe';
 import { velocidadeDeViagem } from '../../src/world/movimento';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
@@ -131,25 +133,94 @@ describe('movimento da classe (D-164)', () => {
     expect(fase.celulas[j.y * fase.largura + j.x]).not.toBe(fase.celulas[2 * fase.largura + 4]);
   });
 
-  it('a Chegada só corrige o rumo na ancoragem seguinte e limita a curva a 60 graus', () => {
+  it('a Chegada curva desde o primeiro arco, limitada a 60 graus por 5 células', () => {
     const { j, passo } = cena('arqueiro');
     passo([{ t: 'movimentoClasse', dx: 1000, dy: 0 }]);
-    passo([{ t: 'mover', dir: 'S', dx: 0, dy: 1000 }], 520);
-    expect(j.movimentoClasse?.modo?.rumoX).toBeCloseTo(0.5);
-    expect(j.movimentoClasse?.modo?.rumoY).toBeCloseTo(Math.sqrt(3) / 2);
+    const corda = obter(j.movimentoClasse?.modo);
+    const inicio = balancoDaCorda(corda).andou;
+    passo([{ t: 'mover', dir: 'S', dx: 0, dy: 1000 }], 200);
+    expect(balancoDaCorda(corda).arco).toBe(0);
+    const angulo = Math.atan2(obter(corda.rumoY), obter(corda.rumoX));
+    expect(angulo).toBeCloseTo((balancoDaCorda(corda).andou - inicio) * Math.PI / 15, 6);
     expect(j.py).toBeGreaterThan(5);
+    passo([{ t: 'mover', dir: 'parado' }], 100);
+    expect(Math.atan2(obter(corda.rumoY), obter(corda.rumoX))).toBeCloseTo(angulo);
   });
 
-  it('a Chegada mantém o rumo no mesmo arco e para na parede', () => {
+  it('a Chegada ainda para na parede com o botão mantido', () => {
     const { j, passo } = cena('arqueiro');
     passo([{ t: 'movimentoClasse', dx: 1000, dy: 0 }]);
     expect(modo(j)).toBe('tirolesa');
-    passo([{ t: 'mover', dir: 'S', dx: 0, dy: 1000 }], 200);
-    expect(j.y).toBe(5);
-    passo([{ t: 'mover', dir: 'parado' }], 1500);
+    for (let i = 0; i < 6; i++) passo([{ t: 'controlarCorda', manter: true }], 200);
     expect(modo(j)).toBeUndefined();
     expect(j.x).toBe(10);
     expect(j.y).toBe(5);
+  });
+
+  const pista = contexto(faseDeTexto(SALA_ABERTA.map(linha => linha.includes('.') ? '#' + '.'.repeat(108) + '#' : '#'.repeat(110))));
+  const lancarCorda = (nivel = 1) => {
+    const c = cena('arqueiro', nivel, pista);
+    c.passo([{ t: 'movimentoClasse', botao: 1, dx: 1000, dy: 0 }]);
+    return c;
+  };
+
+  it('um toque conserva o alcance original mesmo se o botão for solto no primeiro arco', () => {
+    const c = lancarCorda();
+    c.passo([{ t: 'controlarCorda', manter: true }], 100);
+    c.passo([{ t: 'controlarCorda', manter: false }], 1200);
+    expect(c.j.px).toBeCloseTo(12);
+    expect(modo(c.j)).toBeUndefined();
+  });
+
+  it.each([[1, 10], [30, 13], [100, 20]])('segurar no nível %i cobre exatamente 5× o alcance de %i sem reiniciar o balanço', (nivel, base) => {
+    const c = lancarCorda(nivel);
+    for (let i = 0; i < 600 && modo(c.j); i++) {
+      c.passo(i % 12 === 0 ? [{ t: 'controlarCorda', manter: true }] : []);
+      const m = c.j.movimentoClasse?.modo;
+      if (m) expect(balancoDaCorda(m).andou).toBeCloseTo(c.j.px - 2, 6);
+    }
+    expect(modo(c.j)).toBeUndefined();
+    expect(c.j.px).toBeCloseTo(2 + base * 5);
+    expect(c.eventos.flatMap(ev => ev.t === 'movimentoClasse' && ev.mov === 'chegada' ? [ev.fase] : [])).toEqual(['inicio', 'fim']);
+  });
+
+  it('soltar durante a extensão interrompe no ponto atual e mantém o bônus da corda dourada', () => {
+    const c = lancarCorda();
+    while (c.j.px < 14 && modo(c.j)) c.passo([{ t: 'controlarCorda', manter: true }]);
+    const antes = c.j.px;
+    const mira = obter(fracaoMira(pista, c.j, c.estado.tick));
+    c.passo([{ t: 'controlarCorda', manter: false }]);
+    expect(c.j.px).toBe(antes);
+    expect(modo(c.j)).toBeUndefined();
+    expect(fracaoMira(pista, c.j, c.estado.tick)).toBeCloseTo(mira + 0.3, 2);
+    expect(c.j.movimentoClasse?.cargas.chegada).toHaveLength(1);
+  });
+
+  it('na extensão o mouse curva, o direcional tem prioridade e a perda de sinal solta a corda', () => {
+    const c = lancarCorda();
+    for (let i = 0; i < 5; i++) c.passo([{ t: 'controlarCorda', manter: true }], 200);
+    expect(c.j.movimentoClasse?.modo?.cordaEstendida).toBe(true);
+    c.passo([{ t: 'controlarCorda', manter: true, dx: 0, dy: 1000 }], 100);
+    const rumoY = obter(c.j.movimentoClasse?.modo?.rumoY);
+    expect(rumoY).toBeGreaterThan(0);
+    expect(rumoY).toBeLessThan(0.5);
+    c.passo([{ t: 'mover', dir: 'N' }], 100);
+    expect(c.j.movimentoClasse?.modo?.rumoY).toBeLessThan(rumoY);
+    c.passo([{ t: 'mover', dir: 'parado' }], 450);
+    expect(modo(c.j)).toBeUndefined();
+    expect(c.j.direcao).toBe('parado');
+  });
+
+  it('a rede aceita apenas a pressão e o rumo do mouse, sem escolher a distância ou iniciar outra habilidade', () => {
+    const cmd: Comando = { t: 'controlarCorda', manter: true, dx: 0, dy: -1000 };
+    expect(lerComando({ ...cmd, alcance: 1000 })).toEqual(cmd);
+    expect(lerComando({ ...cmd, dx: 1001 })).toBeNull();
+    expect(lerComando({ ...cmd, dy: undefined })).toBeNull();
+    expect(lerComando({ ...cmd, manter: 1 })).toBeNull();
+    expect(lerComando({ t: 'controlarCorda', manter: false })).toEqual({ t: 'controlarCorda', manter: false });
+    const c = cena('arqueiro');
+    c.passo([cmd]);
+    expect(modo(c.j)).toBeUndefined();
   });
 
   it('o Salto de Guerra cai o mais longe que cabe e atordoa os inimigos em volta da queda', () => {

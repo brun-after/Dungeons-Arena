@@ -75,6 +75,7 @@ export interface OpcoesEfeitos {
 interface Area {
   chave: string;
   atorId: string;
+  preset?: string;
   origem: PontoVisual;
   mira: PontoVisual;
   ate: number;
@@ -103,10 +104,10 @@ export class EfeitosDeHabilidade {
   };
 
   ligar(bus: Barramento<EventosDaSimulacao>, estado: () => EstadoJogo, agora: () => number): void {
-    const pos = (id: string): PontoVisual | null => {
+    const pos = (id: string): Pick<Entidade, 'x' | 'y' | 'preset'> | null => {
       const st = estado();
       const e = st.entidades.find(x => x.id === id);
-      return e && this.o.visivel(e, st) ? { x: e.x, y: e.y } : null;
+      return e && this.o.visivel(e, st) ? { x: e.x, y: e.y, preset: e.preset } : null;
     };
     const { habilidades, diretor } = this.o;
     ligarFormas(bus, diretor, pos, this.formaNaTela, {
@@ -189,7 +190,7 @@ export class EfeitosDeHabilidade {
       celulasDaForma(a.raio ? { ...h, raioArea: a.raio } : h, a.origem, a.mira, this.o.fase);
     if (h.politicaImpacto !== 'proprio' && !celulas.length) return;
     const centro = proprio || celulas.some(no => no.x === em.x && no.y === em.y) ? em : celulas.at(-1) ?? em;
-    resolver(this.o.diretor.cena(), ficha(h), de, centro, corDe(h), a.raio ?? h.raioArea, celulas, 0, viajou, a.atorId);
+    resolver(this.o.diretor.cena(), ficha(h, a.preset), de, centro, corDe(h), a.raio ?? h.raioArea, celulas, 0, viajou, a.atorId);
   }
 
   quadro(estado: EstadoJogo, agoraMs: number, posicao: (e: Entidade) => PontoVisual): void {
@@ -206,7 +207,7 @@ export class EfeitosDeHabilidade {
       // A área sem evento próprio (ou vinda de servidor anterior) sai da
       // célula ocupada agora. A chegada de um projétil usa sempre a rota.
       const ator = estado.entidades.find(e => e.id === area.atorId);
-      if (ator && this.posicoes.has(ator.id)) this.area({ ...area, origem: { x: ator.x, y: ator.y } });
+      if (ator && this.posicoes.has(ator.id)) this.area({ ...area, preset: ator.preset, origem: { x: ator.x, y: ator.y } });
     }
     for (const [id, tick] of this.acertos) if (estado.tick - tick > 90) this.acertos.delete(id);
     for (const [id, pr] of this.chegadas) if (estado.tick - pr.ate > 1800) this.chegadas.delete(id);

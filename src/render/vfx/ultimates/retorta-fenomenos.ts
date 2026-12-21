@@ -37,17 +37,37 @@ function acrecao(p:Palco,u:U,h:number,r:number,giro:number,cor:number) {
   }
 }
 
+/** O bojo rompe na mira. Até as variantes móveis deixam os cacos saírem desse ponto
+ * antes de puxá-los de volta para a posição atual do núcleo. */
+function estilhacar(p:Palco,u:U,k:number,h:number,cor:number) {
+  const z=piso(p,u.mira)+.55, arco=Math.sin(Math.PI*k);
+  const volta=k*k*(3-2*k);
+  const x=u.mira.x+(u.x-u.mira.x)*volta, y=u.mira.y+(u.y-u.mira.y)*volta;
+  const claridade=1-unitario(k*3.5);
+  p.peca('halo',T.eter,x,y,z,1.25*claridade,.73*claridade,1.25*claridade,0,0,0,marfim);
+  for(let i=0;i<18;i++) {
+    const a=i*2.4+volta*2.6, resto=1-k;
+    const d=.39*resto+arco*(.64+.29*(i%3));
+    const px=x+d*Math.cos(a), py=y+d*Math.sin(a);
+    const altura=z+(h-z)*volta+(.34+.32*(i%4))*arco+.22*Math.sin(4*i)*resto;
+    const r=(.095+.023*(i%3))*resto;
+    const tinta=i%3 ? T.eter : cor;
+    p.peca('caco',i%2 ? prata : tinta,px,py,altura,r,1.81*r,.52*r,k*7+i,a,i-9*k,marfim);
+  }
+}
+
 function singularidade(p:Palco,s:EstadoJogo,u:U,t:number) {
-  const {giro,raio:r,escala}=faseNucleo(u,s.tick);
+  const {giro,raio:r,escala,quebra,altura}=faseNucleo(u,s.tick);
   const cor=borda(u);
   // A mesma âncora que recebe os objetos reais em retorta-tracao.
-  const z=piso(p,u), h=z+2.27*escala;
+  const z=piso(p,u), h=z+altura;
+  if (quebra<1) estilhacar(p,u,quebra,h,cor);
   acrecao(p,u,h,r,giro,cor);
   const n=10+Math.min(8,u.detritos)+Math.min(6,u.tiros);
   for(let i=0;i<n;i++) {
     const k=ciclo(t*(.43+.07*(i%3))+i*.382);
     const a=i*2.39+k*k*4.9+giro*.24;
-    const d=r*.94+(u.raio-r*.94)*(1-k)**1.55;
+    const d=r*.94+(u.raio*escala-r*.94)*(1-k)**1.55;
     const x=u.x+Math.cos(a)*d, y=u.y+Math.sin(a)*d;
     const altura=z+.14+(h-z)*k+.32*Math.sin(a+i)*k;
     const f=(.12+.88*Math.sin(Math.PI*k))*escala;

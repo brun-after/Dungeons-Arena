@@ -13,6 +13,7 @@ const animais: Readonly<Partial<Record<string, TexturaRica>>> = {
 };
 
 export interface Identidade {
+  fagulhas?: boolean;
   animal?: TexturaRica;
   bando?: boolean;
   ponta?: TexturaRica;

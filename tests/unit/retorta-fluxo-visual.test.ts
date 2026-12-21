@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { FORMULAS, idFormula } from '../../src/combat/alquimista/tipos';
-import { FENOMENOS } from '../../src/combat/alquimista/ultimates-tipos';
+import { buracoNegro, FENOMENOS } from '../../src/combat/alquimista/ultimates-tipos';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { criarEstado } from '../../src/core/estado';
 import type { EventosDaSimulacao } from '../../src/core/eventos-simulacao';
@@ -48,22 +48,34 @@ function preparar(retorta3d?: () => boolean) {
       origem:{ x:2, y:2 }, mira:{ x:4, y:4 }, celulas:[{ x:4, y:4 }],
     });
   }
-  return { iniciar, desenho, diretor, ator };
+  return { iniciar, desenho, diretor, ator, estado };
 }
 
 describe('fluxo de ações da Retorta', () => {
   it('a conjuração 3D preserva a fórmula em mãos e mostra o par de cada ultimate', () => {
-    const { ator, diretor } = preparar();
+    const { ator, diretor, estado } = preparar();
+    estado.tick = 7;
     ator.retorta = { pressao: 10, preparo: { a: 'enxofre' } };
     for (const id of Object.keys(FENOMENOS)) {
       ator.acao = { acaoId: 1, habilidadeId: id, chave: id, alvoId: null, alvoX: 3, alvoY: 3,
         inicioTick: 0, lancamentoTick: 14, impactoPrevistoTick: 20 };
-      const u = instanteDaRetorta(ctx, ator, 7, 120, false, 0.5)?.ultimate;
+      const u = instanteDaRetorta(ctx, ator, estado, 120, false, 0.5)?.ultimate;
       if (!u) throw Error(id);
+      expect(!!u.arremesso).toBe(buracoNegro(id));
       expect([idFormula(u.a), idFormula(u.b)]).toEqual(CONTEUDO.ultimates.get(id)?.par);
       expect(u.progresso).toBe(0.5);
     }
     expect(ator.retorta.preparo).toEqual({ a: 'enxofre' });
+    diretor.limpar();
+  });
+
+  it('o frasco se quebra na última célula livre antes do muro', () => {
+    const { ator, diretor, estado } = preparar();
+    const id = 'ult_prisma_condensado';
+    ator.acao = { acaoId: 7, habilidadeId: id, chave: id, alvoId: null, alvoX: 0, alvoY: 2,
+      inicioTick: 0, lancamentoTick: 66, impactoPrevistoTick: 66 };
+    const u = instanteDaRetorta(ctx, ator, estado, 950, false, 0.86)?.ultimate;
+    expect(u?.arremesso).toEqual({ id:7, x:1, y:2 });
     diretor.limpar();
   });
 

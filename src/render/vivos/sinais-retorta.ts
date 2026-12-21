@@ -1,11 +1,12 @@
 import { Matrix4, Vector3, type Camera, type Object3D, type Skeleton } from 'three';
 import type { Dose, Formula, Preparo, Retorta } from '../../combat/alquimista/tipos';
-import type { InstanteDaRetorta } from './instante-retorta';
-import { TINTA } from '../vfx/ultimates/retorta-visual';
+import type { AlvoDoFrasco, InstanteDaRetorta } from './instante-retorta';
+import { arremessoDeEter, FATOR_FRASCO_ETER, TINTA } from '../vfx/ultimates/retorta-visual';
 import { GestoDaRetorta } from './gesto-retorta';
 import { MateriaDaRetorta, type AcervoDaRetorta } from './materia-retorta';
 
 const TAU = Math.PI * 2;
+const RAIO_FRASCO = 0.111;
 const fase = (v: number) => v - Math.floor(v);
 const suave = (v: number) => {
   const k = Math.min(1, Math.max(0, v));
@@ -28,6 +29,8 @@ export class SinaisDaRetorta {
   private readonly b = new Vector3();
   private readonly c = new Vector3();
   private readonly d = new Vector3();
+  private readonly soltura = new Vector3();
+  private lancado: number | undefined;
   private bebendoDesde = -Infinity;
   private ultimaDose = -1;
   private ultimoBanho = -1;
@@ -46,6 +49,7 @@ export class SinaisDaRetorta {
   atualizar(r: Retorta | undefined, t: InstanteDaRetorta | undefined, camera: Camera, extras: readonly Object3D[]) {
     const m = this.materia;
     m.iniciar();
+    if (!t?.ultimate?.arremesso) this.lancado = undefined;
     if (!t || !retortaAtiva(r, t)) {
       this.ultimaDose = this.ultimoBanho = -1;
       this.bebendoDesde = this.revestidoDesde = -Infinity;
@@ -65,14 +69,18 @@ export class SinaisDaRetorta {
     const inclinar = suave((idade - 170) / 140) * suave((600 - idade) / 145);
     const banho = r?.imbuida;
     const arma = banho ? extras.find(x => x.name === 'arma-equipada-r') : undefined;
-    this.gesto.atualizar(m, arma, levantar, inclinar);
+    const arremesso = t.ultimate?.arremesso;
+    this.gesto.atualizar(m, arma, arremesso ? 0 : levantar, inclinar);
     this.local.copy(m.matrixWorld).invert();
     this.lateral.setFromMatrixColumn(camera.matrixWorld, 0).transformDirection(this.local);
     this.frente.setFromMatrixColumn(camera.matrixWorld, 2).transformDirection(this.local);
     const preparo = t.uso ?? r?.preparo;
-    if (bebida) this.beber(bebida, idade, levantar);
-    else if (preparo) this.carregar(preparo);
-    if (t.ultimate) this.conjurar(t.ultimate);
+    if (arremesso && t.ultimate) this.arremessar(t.ultimate, arremesso);
+    else {
+      if (bebida) this.beber(bebida, idade, levantar);
+      else if (preparo) this.carregar(preparo);
+      if (t.ultimate) this.conjurar(t.ultimate);
+    }
     if (banho && banho.ateTick > t.tick && banho.cargas > 0) {
       if (banho.ateTick !== this.ultimoBanho || banho.cargas !== this.cargas) {
         this.revestidoDesde = t.agoraMs;
@@ -133,6 +141,37 @@ export class SinaisDaRetorta {
     }
   }
 
+  private arremessar(u: NonNullable<InstanteDaRetorta['ultimate']>, alvo: AlvoDoFrasco) {
+    const m = this.materia, g = this.gesto;
+    const { formar, altura, frente, pegar, seguir, inclinacao, voo, tronco } = arremessoDeEter(u.progresso);
+    const raio = RAIO_FRASCO * (1 + (FATOR_FRASCO_ETER-1)*formar);
+    const centro = this.c.set(0, altura, frente);
+    g.sustentar(m, centro, raio, pegar, seguir, tronco);
+    if (voo >= 1) return;
+    if (voo > 0) {
+      // Congela a origem no mundo ao soltar. Um passo do ator não arrasta o vidro.
+      if (this.lancado !== alvo.id) {
+        this.soltura.copy(centro).applyMatrix4(m.matrixWorld);
+        this.lancado = alvo.id;
+      }
+      const destino = this.a.set(alvo.x+0.5, (alvo.piso ?? 0)+raio, alvo.y+0.5);
+      centro.lerpVectors(this.soltura,destino,voo);
+      centro.y += 4*voo*(1-voo)*(this.reduzido ? 0.55 : 1.25);
+      centro.applyMatrix4(this.local);
+    } else {
+      this.lancado = undefined;
+      for (let i=0; i<2; i++) {
+        const mao = i ? g.direita : g.esquerda;
+        const cor = TINTA[i ? u.a : u.b];
+        this.filete(mao,centro,cor,i*Math.PI,0.016,raio*0.86,this.reduzido ? 4 : 8);
+      }
+    }
+    const angulo = inclinacao + (this.reduzido ? 0 : voo*TAU);
+    const boca = this.d.set(0,Math.cos(angulo),Math.sin(angulo)).multiplyScalar(1.53*raio).add(centro);
+    m.frasco().segurar(u,centro,boca,raio);
+    m.volume(m.vapor,TINTA.eter,centro.x,centro.y,centro.z,raio*1.15,raio*1.21);
+  }
+
   private carregar(p: Preparo) {
     const m = this.materia, g = this.gesto;
     const lado = this.a.subVectors(g.direita, g.peito).dot(this.lateral) < 0 ? -1 : 1;
@@ -142,7 +181,7 @@ export class SinaisDaRetorta {
     if (visivel < 0.26) centro.addScaledVector(this.lateral, lado*(0.26-visivel));
     const gargalo = this.d.copy(centro).addScaledVector(this.lateral, lado*0.044);
     gargalo.y += p.b ? 0.188 : 0.163;
-    m.frasco().segurar(p, centro, gargalo, p.b ? 0.127 : 0.111);
+    m.frasco().segurar(p, centro, gargalo, p.b ? 0.127 : RAIO_FRASCO);
     const origem = g.antebraco(false);
     for (let i = 0; i < (p.b ? 2 : 1); i++) {
       const tinta = TINTA[i && p.b ? p.b : p.a];

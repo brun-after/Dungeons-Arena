@@ -21,7 +21,7 @@ import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
 import type { Entidade, PontoVisual } from '../../entities/entidade';
-import type { AjusteVisual } from '../sprites';
+import type { AjusteVisual } from '../movimento-visual';
 import { duracaoDoAvancoVisual } from '../vfx/deslizes';
 
 /** Um movimento em curso ou recém-feito, visto pelo desenho. */
@@ -71,11 +71,17 @@ const suave = (t: number) => {
 };
 export const duracaoDoAvanco = (de: PontoVisual, para: PontoVisual): number => Math.max(140, MS_POR_CELULA_AVANCO * Math.hypot(para.x - de.x, para.y - de.y));
 
+interface Passo extends PontoVisual {
+  ateMs: number;
+  angulo: number;
+  freada?: { ms: number; peso: number; freio: number };
+}
+
 export class CorpoEmMovimento {
   readonly lances = new Map<string, Lance>();
   /** O último teletransporte de cada um (a chegada se materializa). */
   readonly chegadas = new Map<string, { ms: number; de: PontoVisual; para: PontoVisual }>();
-  private readonly passos = new Map<string, { x: number; y: number; ateMs: number; angulo: number }>();
+  private readonly passos = new Map<string, Passo>();
   /**
    * 14/11/2026: a distância de cada salto, vista no primeiro quadro dele (pela simulação, não pelo evento: online o
    * evento do movimento pode não chegar, e o arco sumia).
@@ -125,7 +131,7 @@ export class CorpoEmMovimento {
   }
 
   /** Quem está se movendo agora (o atlas corre só andando) e para onde olha (a montaria vira junto). */
-  private passo(e: Entidade, p: PontoVisual, agoraMs: number): { andando: boolean; angulo: number } {
+  private passo(e: Entidade, p: PontoVisual, agoraMs: number): Passo {
     const s = this.passos.get(e.id) ?? { x: p.x, y: p.y, ateMs: 0, angulo: 0 };
     const dx = p.x - s.x;
     const dy = p.y - s.y;
@@ -136,13 +142,14 @@ export class CorpoEmMovimento {
     s.x = p.x;
     s.y = p.y;
     this.passos.set(e.id, s);
-    return { andando: agoraMs < s.ateMs, angulo: s.angulo };
+    return s;
   }
 
   /** O ajuste do corpo pelo movimento (null: o corpo de sempre). */
   ajuste(e: Entidade, agoraMs: number, estado: EstadoJogo): AjusteVisual | null {
     const pos = this.o.posicao(e);
-    const { andando, angulo } = this.passo(e, pos, agoraMs);
+    const passo = this.passo(e, pos, agoraMs);
+    const andando = agoraMs < passo.ateMs, angulo = passo.angulo;
     const a: AjusteVisual = { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0, estado: null, alfa: 1 };
     let mudou = this.doCompanheiro(e, estado, agoraMs, a);
     const m = e.movimentoClasse?.modo;
@@ -196,11 +203,15 @@ export class CorpoEmMovimento {
           a.alfa = 1 - suave(desde / 300);
           break;
         case 'tirolesa': {
-          // Marco 60 (D-215): o Caminho de Prata desliza rente ao chão, inclinado para a frente, sem corda.
+          // O peso entra e sai com o movimento, inclusive quando só há o estado da sala.
           if (m.prata) {
-            a.alturaPx = 3 + 1.5 * Math.sin(agoraMs / 90);
-            a.inclina = 0.22 * (Math.cos(angulo) >= 0 ? 1 : -1);
-            a.estado = null;
+            const falta = 1000 * (m.restante ?? 0) / (m.velocidade || 12);
+            const peso = suave(desde / 135) * suave(falta / 185);
+            const freio = 1 - suave(falta / 320);
+            a.deslize = { peso, freio };
+            if (peso > .08) passo.freada = { peso, freio, ms: agoraMs };
+            else delete passo.freada;
+            a.alturaPx = 1.8 * peso;
             break;
           }
           // D-168: o balanço na corda, como quem se lança de teia em teia: desce no meio do arco e sobe nas pontas,
@@ -209,7 +220,8 @@ export class CorpoEmMovimento {
           const b = balancoDaCorda(m, l?.corda?.total ?? 1);
           const p = pendulo(b.u);
           a.alturaPx = p.alturaPx;
-          a.inclina = p.angulo * 0.85 * (Math.cos(angulo) >= 0 ? 1 : -1);
+          // Volta à vertical na troca da corda e acompanha a curva sem inverter a pose de uma vez.
+          a.inclina = p.angulo * 0.85 * Math.sin(Math.PI * b.u) * (m.rumoX ?? Math.cos(angulo));
           a.estado = 'saltar';
           a.zMais = NO_AR;
           break;
@@ -247,6 +259,16 @@ export class CorpoEmMovimento {
         // Fim da névoa: o corpo volta a se formar da escuridão.
         mudou = true;
         a.alfa = suave((agoraMs - l.fimMs) / 320);
+      }
+    }
+    // Colisão ou interrupção antes do fim previsto. Termine a flexão no lugar.
+    if (!a.deslize && passo.freada) {
+      const f = passo.freada, volta = suave((agoraMs - f.ms) / 145);
+      if (volta >= 1 || m || e.morto || e.escalada) delete passo.freada;
+      else {
+        a.deslize = { peso: f.peso * (1 - volta), freio: f.freio + (1 - f.freio) * volta };
+        a.alturaPx = 1.8 * a.deslize.peso;
+        mudou = true;
       }
     }
     // 20/11/2026 (D-191): a escalada do muro e o pulo curto da queda.

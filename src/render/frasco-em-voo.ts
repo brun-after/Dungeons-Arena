@@ -20,12 +20,12 @@ export function fracaoDoVoo(restante: number, total: number): number {
  * Desenha o frasco em (x, yChao) erguido pela parábola: `t` é a fração do voo, `alto` o topo do arco, `giro` o ângulo
  * do vidro (gira no ar), `cor` o líquido.
  */
-export function desenharFrascoEmVoo(g: Graphics, x: number, yChao: number, t: number, alto: number, giro: number, cor: number, escala = 1): void {
+export function desenharFrascoEmVoo(g: Graphics, x: number, yChao: number, t: number, alto: number, giro: number, cor: number, escala = 1, elevacao = 0): void {
   const h = alto * 4 * t * (1 - t);
   // A sombra encolhe quando o frasco está alto.
   const s = 1 - (0.45 * h) / Math.max(1, alto);
   g.ellipse(x, yChao, 4.2 * s * escala, 1.8 * s * escala).fill({ color: 0x1c1a14, alpha: 0.45 * s });
-  const y = yChao - h;
+  const y = yChao - h - elevacao;
   const c = Math.cos(giro);
   const sn = Math.sin(giro);
   const p = (u: number, v: number): [number, number] => [x + (u * c - v * sn) * escala, y + (u * sn + v * c) * escala];

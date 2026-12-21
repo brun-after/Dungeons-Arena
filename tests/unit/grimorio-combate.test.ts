@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fonteDaHabilidade, processarAcoes } from '../../src/combat/acao';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { lancarEntrega } from '../../src/combat/entrega/lancar';
+import { celulasDoCone } from '../../src/combat/formas';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao, EventosDaSimulacao } from '../../src/core/eventos-simulacao';
 import { Barramento } from '../../src/core/events';
@@ -65,6 +66,52 @@ function montar(limite: number) {
 }
 
 describe('Grimório no caminho da partida', () => {
+  it.each([0, 300])('o Golpe furioso do Fagulheiro espalha brasas pelo cone sem o corte do Guerreiro, limite %i', limite => {
+    const { ator, alvo: fagulheiro, bus, desenhar, reiniciar, iniciar } = montar(limite);
+    const id = 'lamina_em_brasa';
+    const origem = { x: fagulheiro.x, y: fagulheiro.y };
+    const mira = { x: origem.x - 2, y: origem.y };
+    const celulas = celulasDoCone(origem, mira, 3);
+    bus.emitir('acaoIniciada', {
+      t: 'acaoIniciada', tick: 0, inicioTick: 0, acaoId: 1, atorId: fagulheiro.id, alvoId: ator.id,
+      alvoX: mira.x, alvoY: mira.y, chave: id, habilidadeId: id, lancamentoTick: 30, impactoPrevistoTick: 30,
+    });
+    const preparo = desenhar(420);
+    expect(preparo.length).toBeGreaterThan(0);
+    expect(preparo).not.toContain('arco_luz');
+    bus.emitir('faseLancada', {
+      t: 'faseLancada', tick: 30, acaoId: 1, fonteId: fagulheiro.id, chave: id, habilidadeId: id, origem, mira, celulas,
+    });
+    const jato = desenhar(540);
+    expect(jato).not.toContain('arco_luz');
+    expect(jato.filter(n => n === 'brasa').length).toBeGreaterThan(2);
+    const marca = vi.spyOn(Pincel.prototype, 'desenhar');
+    try {
+      desenhar(740);
+      const pousos = marca.mock.calls.map(([, x, y]) => ({ x: Math.round(x / 48), y: Math.round(y / 48) }));
+      expect(pousos.length).toBeGreaterThan(2);
+      for (const ponto of pousos) expect(celulas).toContainEqual(ponto);
+    } finally { marca.mockRestore(); }
+    reiniciar();
+    iniciar(id, 2);
+    expect(desenhar(180)).toContain('arco_luz');
+  });
+
+  it('o cone reconstruído sem fase explícita também usa a mão do Fagulheiro', () => {
+    const { estado, alvo, bus, desenhar } = montar(300);
+    const id = 'lamina_em_brasa';
+    bus.emitir('acaoIniciada', {
+      t: 'acaoIniciada', tick: 0, inicioTick: 0, acaoId: 3, atorId: alvo.id, alvoId: null,
+      alvoX: alvo.x - 2, alvoY: alvo.y, chave: id, habilidadeId: id, lancamentoTick: 30, impactoPrevistoTick: 30,
+    });
+    desenhar(480);
+    estado.tick = 30;
+    desenhar(500);
+    const jato = desenhar(600);
+    expect(jato).toContain('brasa');
+    expect(jato).not.toContain('arco_luz');
+  });
+
   it.each([0, 300])('a conjuração da ficha e a do barramento pedem as mesmas texturas com limite %i', limite => {
     const { desenhar, reiniciar, iniciar, ator, alvo, diretor, bus } = montar(limite);
     let id = 0;
