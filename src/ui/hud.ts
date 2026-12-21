@@ -66,7 +66,7 @@ export class Hud {
   private readonly tema = document.createElement('span');
   /** 09/11/2026 (D-143): quantos mortos o Necromante tem de pé, ao lado da vida. */
   readonly estilo = document.createElement('button');
-  private readonly invocacoes = document.createElement('span');
+  readonly invocacoes = document.createElement('button');
   private readonly numeros = document.createElement('span');
   private readonly rede = document.createElement('span');
   /** Marco 8A: ícones dos efeitos ativos, na cor do registro; marco 14: com duração e cartão. */
@@ -115,7 +115,8 @@ export class Hud {
     this.efeitos.setAttribute('aria-label', t('hud.efeitos'));
     this.invocacoes.className = 'chip-invocacoes';
     this.invocacoes.hidden = true;
-    this.invocacoes.setAttribute('role', 'status');
+    this.invocacoes.type = 'button';
+    this.invocacoes.setAttribute('aria-haspopup', 'dialog');
     this.tema.className = 'chip-tema';
     this.tema.hidden = true;
     this.estilo.className = 'chip-estilo';
@@ -237,7 +238,7 @@ export class Hud {
     this.invocacoes.hidden = !inv;
     if (inv) {
       this.invocacoes.replaceChildren(icone('caveira'), document.createTextNode(textoInv));
-      const dica = t('hud.invocacoes', { vivas: inv.vivas, limite: inv.limite, extras: inv.extras });
+      const dica = 'Abrir a horda · ' + t('hud.invocacoes', { vivas: inv.vivas, limite: inv.limite, extras: inv.extras });
       this.invocacoes.title = dica;
       this.invocacoes.setAttribute('aria-label', dica);
       this.invocacoes.dataset.cheio = String(inv.vivas >= inv.limite);

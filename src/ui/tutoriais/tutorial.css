@@ -97,6 +97,11 @@ body .guia-alvo {
 }
 @media (max-height:540px) {
   .camada-ui > .guia-partida { top:39%; transform:translateY(-50%); left:calc(8px + var(--seguro-esq)); right:auto; max-height:54%; width:min(310px,40%) }
+  /* A caveira sob a barra de vida abre a Horda e precisa ficar ao alcance do toque. */
+  body.toque .camada-ui:has(.chip-invocacoes:not([hidden])) > .guia-partida {
+    --inicio-guia:calc(86px + var(--seguro-topo));
+    top:var(--inicio-guia); max-height:calc(66% - var(--inicio-guia)); transform:none;
+  }
   .guia-partida .guia-acoes .guia-acao { min-height:28px }
   .guia-partida .guia-ocultar { min-height:23px; padding:2px }
   .mochila .guia-resumo { max-height:13vh }

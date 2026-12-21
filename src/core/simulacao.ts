@@ -362,6 +362,15 @@ function aplicarComandos(
       case 'dispensar':
         dispensarInvocacoes(estado, ator, saida);
         break;
+      case 'modoInvocacao': {
+        if ((ator.classeId ?? ator.bolsa?.classeId) !== 'necromante') break;
+        const morto = buscarEntidade(estado, cmd.alvo);
+        const inv = morto?.invocacao;
+        if (morto && vivo(morto) && inv?.necromancia && inv.donoId === ator.id && !inv.dominado && !inv.avatar) {
+          inv.modo = cmd.modo;
+        }
+        break;
+      }
       // Marco 14: ranks, caminhos e a barra de habilidades.
       case 'subirRank':
         subirRank(ator, ctx, cmd.id, cmd.caminho, estado.tick, saida, cmd.invId, cmd.rankEsperado);

@@ -83,7 +83,10 @@ describe('campanha cooperativa no servidor real', () => {
     expect(a.cliente.anfitriao).toBe(true);
     expect(b.cliente.anfitriao).toBe(false);
     expect(a.cliente.bolsaPropria?.classeId).toBe('necromante');
-    expect(b.cliente.previsto?.entidades.some((e) => e.invocacao?.donoId === a.cliente.entidadeId && e.invocacao.necromancia === 'servo')).toBe(true);
+    const servo = b.cliente.previsto?.entidades.find((e) => e.invocacao?.donoId === a.cliente.entidadeId && e.invocacao.necromancia === 'servo');
+    if (!servo?.invocacao?.modo) throw new Error('O cliente aliado não recebeu a função do servo');
+    const modo = servo.invocacao.modo === 'front' ? 'caster' : 'front';
+    a.cliente.enviarComando({ t: 'modoInvocacao', alvo: servo.id, modo });
     expect(b.cliente.bolsaPropria?.classeId).toBe('mago');
     const outroEmA = a.cliente.previsto && b.cliente.entidadeId ? buscarEntidade(a.cliente.previsto, b.cliente.entidadeId) : undefined;
     expect(outroEmA?.bolsa).toBeNull();
@@ -93,6 +96,9 @@ describe('campanha cooperativa no servidor real', () => {
     const qtdAntes = b.cliente.bolsaPropria?.mochila.find((i) => i.itemId === 'pocao_vida')?.qtd ?? 0;
     a.cliente.enviarComando({ t: 'soltarItem', invId: pocao.invId, qtd: 1 });
     await jogar(400, [a.cliente, b.cliente]);
+    for (const cliente of [a.cliente, b.cliente]) {
+      expect(cliente.previsto?.entidades.find(e => e.id === servo.id)?.invocacao?.modo).toBe(modo);
+    }
     const drop = b.cliente.previsto?.objetos.find((o) => o.itemId === 'pocao_vida' && o.aguardaSaidaDe === a.cliente.entidadeId);
     if (!drop) throw new Error('Drop não chegou ao aliado');
     a.cliente.enviarComando({ t: 'irPara', x: drop.x, y: drop.y - 2 });

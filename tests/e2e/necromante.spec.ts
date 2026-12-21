@@ -85,6 +85,40 @@ test('passiva, reanimado e eco funcionam e persistem no save', async ({ page }, 
   expect(erros).toEqual([]);
 });
 
+test('Horda abre no L e no toque, troca a função individual e exige dispensa explícita', async ({ page, hasTouch }, info) => {
+  test.setTimeout(150_000);
+  await page.goto('/');
+  await page.addScriptTag({ content: semear });
+  await expect(page.locator('body')).toHaveAttribute('data-semeado', 'sim');
+  await page.goto('/?jogo=campanha&slot=1&diag=1');
+  const contador = page.getByRole('button', { name: /Abrir a horda/ });
+  await expect(contador).toContainText('3/10', { timeout: 30_000 });
+  await page.keyboard.press('KeyL');
+  const painel = page.locator('dialog.mochila[data-pagina=horda][open]');
+  const grupos = painel.getByRole('group');
+  await expect(grupos).toHaveCount(3);
+  const selecionadas = grupos.locator('[aria-pressed=true]');
+  const antes = await selecionadas.allTextContents();
+  const troca = antes[0] === 'Front' ? 'Caster' : 'Front';
+  const botao = grupos.first().getByRole('button', { name: troca });
+  if (hasTouch) await botao.tap();
+  else await botao.click();
+  await expect(selecionadas).toHaveText([troca, ...antes.slice(1)]);
+  await page.keyboard.press('KeyL');
+  await expect(painel).toBeHidden();
+  if (hasTouch) await contador.tap();
+  else await contador.click();
+  await expect(selecionadas).toHaveText([troca, ...antes.slice(1)]);
+  await expect(painel.locator('.magias-horda')).toHaveCount(3);
+  expect(await painel.locator('.conteudo-modal').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await page.screenshot({ path: info.outputPath('horda.png') });
+  await painel.getByRole('button', { name: 'Diário' }).click();
+  await expect(page.locator('dialog.mochila[open]')).toHaveAttribute('data-pagina', 'diario');
+  await page.keyboard.press('KeyL');
+  await painel.getByRole('button', { name: 'Dispensar todas as invocações' }).click();
+  await expect(contador).toContainText('0/10');
+});
+
 test('a simulação continua após ativar a Forma de Névoa com servos', async ({ page }) => {
   const erros: string[] = [];
   page.on('pageerror', erro => erros.push(erro.message));

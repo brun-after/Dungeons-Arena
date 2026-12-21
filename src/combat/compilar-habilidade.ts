@@ -332,6 +332,25 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
   h.multDano = multDano;
   h.multCura = multCura;
   h.tags = etiquetasDe(h, b.tags);
+  if (op.variantes?.includes('horda')) {
+    // Uma reserva paga um único disparo ou área. Preserva fórmula, elemento, geometria e
+    // visual, sem replicar controle, invocações, cura, salvas ou pulsos de um chefe por servo.
+    h.chave = formatarChave({ id: b.id, rank, caminhos: [], mods: [], variantes: ['horda'] });
+    h.daHorda = true;
+    h.efeitos = [];
+    h.formulaCura = null;
+    h.custoVida = h.custoRecurso = 0;
+    h.saltos = null;
+    h.perfura = false;
+    delete h.entrega;
+    delete h.variacao;
+    delete h.lanca;
+    delete h.aoAbater;
+    delete h.disparoMs;
+    delete h.cargas;
+    delete h.papel;
+    return h;
+  }
   // Marco 40 (12/11/2026, D-159): as leituras de estilo da skill de classe, cada uma na faixa do seu estilo.
   const leituras = def.leituras ? (op.leituras ?? []).filter((l) => l.faixa > 0 && def.leituras?.[l.estilo]) : [];
   // D-161: e os ajustes da skill (raio, saltos, conjuração...) e os efeitos ao abater que elas prometem.

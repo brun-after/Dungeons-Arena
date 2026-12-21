@@ -6,12 +6,12 @@ import { caminhosDoRank, motivoParaNaoSubir } from '../progression/habilidades-p
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { icone } from './icones';
 import { retratoPersonagem } from './retrato-personagem';
-import { nomeCurtoDaTecla } from '../input/atalhos';
+import { atalhosDaClasse, nomeCurtoDaTecla } from '../input/atalhos';
 import { lerPreferencias } from '../plataforma/preferencias';
 import './menu-acessivel.css';
 import './atalhos-jornada.css';
 
-export type Aba = 'inicio' | 'ficha' | 'equipamentos' | 'itens' | 'habilidades' | 'alquimia' | 'diario' | 'desafios' | 'monstruario' | 'preferencias';
+export type Aba = 'inicio' | 'ficha' | 'equipamentos' | 'itens' | 'habilidades' | 'alquimia' | 'diario' | 'desafios' | 'monstruario' | 'preferencias' | 'horda';
 export const LEITURAS = ['Básico', 'Intermediário', 'Avançado'] as const;
 export interface Leitura {
   tamanho: number;
@@ -160,8 +160,9 @@ export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entid
   pai.append(pista);
   const opcoes = elemento('nav','destinos-menu');
   opcoes.setAttribute('aria-label','Destinos da mochila');
-  const teclas = lerPreferencias().atalhos;
-  for (const [id, nome, desc, ic] of destinos) {
+  const teclas = atalhosDaClasse(lerPreferencias().atalhos, b.classeId);
+  const horda = ['horda', 'Horda', 'Front, Caster e dispensa', 'caveira'] as const;
+  for (const [id, nome, desc, ic] of b.classeId === 'necromante' ? [...destinos, horda] : destinos) {
     const destino = acao('', 'aba-' + id, () => { ir(id); });
     destino.className = 'destino-menu';
     destino.setAttribute('aria-label',nome);
@@ -169,7 +170,7 @@ export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entid
     texto.append(elemento('strong','',nome), elemento('span','',id === 'alquimia' && ctx.modo.id !== 'mundo' ? 'Poções e transmutação' : desc));
     const pontos = id === 'ficha' ? b.pontosAtributo : id === 'habilidades' ? b.pontosHabilidade : 0;
     if (pontos) texto.append(elemento('small','',pontos === 1 ? '1 ponto disponível' : String(pontos) + ' pontos disponíveis'));
-    const tecla = teclas[id];
+    const tecla = teclas[id === 'horda' ? 'dispensar' : id];
     destino.append(icone(ic), texto);
     if (tecla) destino.append(elemento('kbd', 'tecla-menu', nomeCurtoDaTecla(tecla)));
     opcoes.append(destino);

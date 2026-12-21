@@ -44,7 +44,11 @@ export function impactoEmArea(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
       ...(hab.tags.includes('ultimate') && deslocaQuemConjura(hab) && { destinoConjurador: celulaOcupada(ator) }),
     });
   }
-  const atingidos = alvosDaForma(estado, ctx, ator, hab, celulas);
+  let atingidos = alvosDaForma(estado, ctx, ator, hab, celulas);
+  if (hab.daHorda) {
+    atingidos = atingidos.sort((a, b) => chebyshev(celulaOcupada(a), mira) - chebyshev(celulaOcupada(b), mira))
+      .slice(0, ctx.balance.necromancia.caster.alvosMax);
+  }
   // Marco 26 (D-113): a área quebra os quebráveis que pega.
   const elemento = elementoDoCenario(ctx, hab);
   if (!deSuporte(hab)) quebrarEm(estado, ctx, celulas, ator, saida, elemento);

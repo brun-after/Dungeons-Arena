@@ -1,0 +1,64 @@
+.resumo-horda, .resumo-horda h3, .funcoes-horda, .rodape-horda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.resumo-horda {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--borda-menu);
+  border-radius: 10px;
+  background: linear-gradient(115deg, #1c3439, #18282d);
+  color: var(--menta);
+  font-weight: 600;
+}
+.resumo-horda h3 { margin: 0; color: #fff8e5; font: 600 1.5em Georgia, serif }
+.resumo-horda .icone { width: 1.25em; height: 1.25em; color: var(--ouro-claro) }
+.limite-horda { margin-right: auto; color: var(--ouro-claro); font-variant-numeric: tabular-nums }
+.dica-horda, .vazio-horda { margin: 12px 0 16px; color: #cbdcda }
+.lista-horda { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0 }
+@media(min-width: 1100px) {
+  .lista-horda:has(> li:nth-child(5)) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+.membro-horda {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  background: var(--painel);
+  border: 1px solid var(--borda-menu);
+  border-radius: 10px;
+}
+.indice-horda {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--papel);
+  color: var(--menta);
+  font-weight: 600;
+  border-radius: 50%;
+}
+.info-horda { display: grid; gap: 2px }
+.reserva-horda, .magias-horda { font-size: .92em; color: #cbdcda }
+.reserva-horda { color: var(--ouro-claro); font-variant-numeric: tabular-nums }
+dialog.modal.mochila[data-pagina=horda] .funcoes-horda button { min-height: 44px; min-width: 5em; flex: 1 }
+.rodape-horda { justify-content: space-between; flex-wrap: wrap; margin-top: 18px }
+dialog.modal.mochila[data-pagina=horda] .rodape-horda button { color: var(--ouro-claro); margin-left: auto; min-height: 44px }
+@media(max-width: 610px) {
+  .membro-horda { grid-template-columns: 1.8em 1fr; padding: 8px 10px; gap: 6px 8px }
+  .funcoes-horda { grid-column: 1/-1 }
+  .resumo-horda { padding: 10px; gap: 6px 12px }
+  .resumo-horda h3 { font-size: 1.25em }
+  .dica-horda { margin: 8px 0 }
+  .rodape-horda { margin-top: 10px }
+  .rodape-horda button { width: 100% }
+}
+@media(max-height: 480px) and (orientation: landscape) {
+  dialog.modal.mochila[data-pagina=horda] .conteudo-modal { padding: 8px 12px }
+  .resumo-horda { padding: 6px 10px }
+  .resumo-horda h3 { font-size: 1.15em }
+  .dica-horda { margin: 6px 0; font-size: .94em }
+  .membro-horda { padding: 6px 10px }
+}

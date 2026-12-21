@@ -528,6 +528,10 @@ body.toque .faixa-controles {
 /* 09/11/2026 (D-143): a contagem de mortos do Necromante, ao lado da vida. */
 .chip-invocacoes {
   display: inline-flex;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 1px solid #9388aa;
+  min-height: 26px;
   align-items: center;
   gap: 3px;
   padding: 0 6px;
@@ -541,6 +545,10 @@ body.toque .faixa-controles {
 
 .chip-invocacoes[hidden] {
   display: none;
+}
+
+.chip-invocacoes:is(:hover, :focus-visible) {
+  outline: 2px solid #f0c68a;
 }
 
 .chip-invocacoes[data-cheio='true'] {

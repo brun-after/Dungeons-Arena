@@ -214,6 +214,9 @@ export function lerComando(v: unknown): Comando | null {
       return { t: 'fecharLoja' };
     case 'dispensar':
       return { t: 'dispensar' };
+    case 'modoInvocacao':
+      return id(v.alvo) && (v.modo === 'front' || v.modo === 'caster')
+        ? { t: 'modoInvocacao', alvo: v.alvo, modo: v.modo } : null;
     case 'moverItem':
       return id(v.invId) && inteiro(v.posicao) && v.posicao >= 0 && v.posicao < 1000 ? { t: 'moverItem', invId: v.invId, posicao: v.posicao } : null;
     // Marco 15: os comandos de personagem; quem decide se valem é o modo da sala (`comandosDeRede`).

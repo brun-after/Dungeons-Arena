@@ -696,7 +696,7 @@
         "levante_profano"
       ],
       "nome": "Portão dos Lamentos",
-      "texto": "Um portão de pé se abre à frente: primeiro saem as almas, em setas; depois, espectros que ficam lutando ao seu lado.",
+      "texto": "O portão dispara setas de alma e libera dois espectros. Os que excedem o limite da horda lutam por até 10 s.",
       "circulo": {
         "plano": "vertical",
         "onde": "frente"
@@ -724,7 +724,7 @@
         "mortalha_funebre"
       ],
       "nome": "Guarda de Ossos",
-      "texto": "O círculo ergue servos de osso em volta de você, que recebem os golpes no seu lugar; sob a ordem, eles empurram os inimigos para longe.",
+      "texto": "Dois guardas de osso recebem golpes no seu lugar e empurram os inimigos. Os que excedem o limite da horda duram até 10 s.",
       "circulo": {
         "plano": "chao",
         "onde": "conjurador"
@@ -752,7 +752,7 @@
         "levante_profano"
       ],
       "nome": "Legião Sepulcral",
-      "texto": "O maior círculo do Necromante se abre e os mortos sobem em fila: uma legião de esqueletos que já nasce sob a ordem dele.",
+      "texto": "Quatro esqueletos se erguem em fila e já nascem sob sua ordem. Os que excedem o limite da horda lutam por até 12 s.",
       "circulo": {
         "plano": "chao",
         "onde": "conjurador"
@@ -794,7 +794,7 @@
         "levante_profano"
       ],
       "nome": "Seara dos Mortos",
-      "texto": "A foice passa pela área e, onde as almas caem, o círculo as planta: esqueletos brotam do chão no meio dos inimigos.",
+      "texto": "A foice ceifa a área e três esqueletos brotam entre os inimigos. Os que excedem o limite da horda lutam por até 10 s.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -822,7 +822,7 @@
         "levante_profano"
       ],
       "nome": "Cripta",
-      "texto": "O círculo vira uma cripta em volta de você: espectros saem dela para cuidar de você e dos aliados, e o véu cobre todos.",
+      "texto": "Dois espectros saem da cripta e o véu cobre você e seus aliados. Os espectros acima do limite da horda duram até 10 s.",
       "circulo": {
         "plano": "chao",
         "onde": "conjurador"
@@ -836,7 +836,7 @@
         "levante_profano"
       ],
       "nome": "Cemitério Desperto",
-      "texto": "O círculo vira um cemitério sob os inimigos: os mortos sobem, os que não cabem estouram, e os que ficam lutam por você.",
+      "texto": "O cemitério explode sob os inimigos e dois esqueletos se erguem. Os que excedem o limite da horda lutam por até 10 s.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"

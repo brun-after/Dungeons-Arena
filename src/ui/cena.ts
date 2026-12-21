@@ -29,6 +29,7 @@ import { t } from '../i18n';
 import { ligarPonteiro } from '../input/ponteiro'; import { criarCliqueEmObjeto } from './clique-objeto';
 import { comandoMover } from '../input/direcao';
 import { ligarTeclado, type Teclado } from '../input/teclado';
+import { atalhosDaClasse } from '../input/atalhos';
 import { podeFerir } from '../modos/relacao';
 import { criarAlvoDeSuporte } from './alvo-suporte'; import { linhasDaSkill } from './descricao-skill'; import { criarMovimentoToque } from './movimento-toque';
 import { consumiveisComAtalho } from '../progression/inventario';
@@ -423,7 +424,6 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     habilidadesDaBarra = habs;
     barra.definir(habs, livre);
   };
-  // Marco 6: mochila e ficha. Ao abrir, o jogador para; enquanto aberta, o teclado não chega ao jogo.
   let teclado: Teclado | null = null;
   const cancelarControles = () => { barra.soltar(); teclado?.soltarTudo(); movToque.soltarCorda(); };
   const mochila = criarMochila({
@@ -438,6 +438,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       emitir({ t: 'mover', dir: 'parado' });
     },
   });
+  hud.invocacoes.onclick = mochila.invocacoes;
   // Marco 9A: a loja abre sozinha com a janela da simulação; a mochila fecha para dar lugar a ela.
   const loja = criarLoja({
     ctx,
@@ -554,7 +555,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       const h = habilidadesDaBarra[indice];
       return h ? controleSkill.usar(h.id) : undefined;
     },
-    aoInteragir: interagir, aoAtacar: () => { const alvo = golpeQuebravel.escudoSelecionado(); emitir({ t: 'ataqueBasico', ...(alvo && { alvo }) }); }, aoDispensar: () => { emitir({ t: 'dispensar' }); },
+    aoInteragir: interagir, aoAtacar: () => { const alvo = golpeQuebravel.escudoSelecionado(); emitir({ t: 'ataqueBasico', ...(alvo && { alvo }) }); },
+    aoDispensar: mochila.invocacoes,
     aoTrocarAlvo: trocarAlvo,
     aoTravarAlvo: travarAlvo,
     aoUltimate: usarUltimate,
@@ -570,7 +572,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     },
     isometrico,
     iniciais: o.troca?.teclas() ?? [],
-    teclas: () => aparencia.teclasMovimento, atalhos: () => aparencia.atalhos,
+    teclas: () => aparencia.teclasMovimento, atalhos: () => atalhosDaClasse(aparencia.atalhos, jogador()?.bolsa?.classeId),
     menus: mochila.menus, aoMochila: mochila.alternar, aoPocoes: mochila.abrirPocoes,
     // Marco 30 (30/10/2026, D-129): qualquer diálogo modal aberto (os do Mundo: quadro, banco, mercado, troca, portal)
     // fica com o teclado; o Esc dele fecha o diálogo, não abre a pausa.

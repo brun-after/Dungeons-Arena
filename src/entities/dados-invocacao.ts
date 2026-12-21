@@ -1,0 +1,50 @@
+import type { EntidadeId } from '../core/comandos';
+
+/** Comportamento da invocação (§2.9, marco 10A-3). */
+// Marco 38 (08/11/2026, D-142): `escoltado`, o protegido da missão de escolta (só segue o dono, nunca ataca).
+export type ComportamentoInvocacao = 'agressivo' | 'assassino' | 'protetor' | 'curador' | 'isca' | 'torre' | 'escoltado';
+/** Invocação ou dominado (§2.9): de quem é, até quando, e se foi dominado (sobrevive ao dono). */
+export interface DadosInvocacao {
+  donoId: EntidadeId;
+  expiraTick: number;
+  dominado: boolean;
+  comportamento: ComportamentoInvocacao;
+  avatar: boolean;
+  golpesRestantes: number;
+  /** Rampa (§2.9): a invocação fica mais forte com o tempo e com os abates. */
+  abates: number;
+  criadoTick: number;
+  /** Cascata de dominação: 0 para invocações, 1 para dominados, 2 para quem um dominado dominou… */
+  nivelDominacao: number;
+  /** 01/11/2026: reservas cumulativas; curar HP não repõe estas reservas. */
+  /** Marco 39 (D-148): o estilo de invocação do dono ao invocar (% de dano a mais). */
+  estiloPct?: number;
+  ataquesRestantes?: number;
+  ataquesTotal?: number;
+  ultimoAtaqueId?: number;
+  resistenciaRestante?: number;
+  resistenciaTotal?: number;
+  exercitoBoss?: boolean;
+  necromancia?: 'servo' | 'reanimado' | 'eco';
+  /** Papel escolhido pelo dono. Mortos antigos sem o campo continuam Front. */
+  modo?: 'front' | 'caster';
+  /** O corpo usa o preset do servo, mas as magias vêm da criatura derrubada. */
+  presetOriginal?: string;
+  generalOriginal?: boolean;
+  magiasDoEco?: readonly string[];
+  /** Marco 22 (D-090): quantos mortos do mesmo Necromante estão de pé (o dano de cada um cai com a quantidade). */
+  exercito?: number;
+  modeloOriginal?: string;
+  materiaDoLivro?: 'fogo' | 'terra';
+  /** Marco 24 (24/10/2026): invocação temporária fora do limite (Levante profano). */
+  extra?: boolean;
+  /** Marco 27 (29/10/2026, D-126): veio de um pergaminho; conta no limite próprio dos pergaminhos (acumulam). */
+  pergaminho?: boolean;
+  /**
+   * Marco 40 (13/11/2026, D-164): o servo deixado no Posto dos Mortos (a célula do posto). D-168 (14/11/2026): até o
+   * tick `ateTick` (1 min); depois volta a ser um servo comum.
+   */
+  posto?: { x: number; y: number; ateTick?: number };
+  /** Marco 40 (14/11/2026, D-168): o servo vai na névoa do Necromante até este tick (em volta dele, sem lutar). */
+  nevoaAteTick?: number;
+}
