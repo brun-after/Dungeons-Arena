@@ -7,7 +7,7 @@ import { DIFICULDADES, type Dificuldade } from '../modos/dificuldade';
 import type { Preferencias } from '../plataforma/preferencias';
 import { criarConfiguracoes } from './configuracoes';
 import { criarGuia } from './guia';
-import { tutoriaisNaPartida } from './tutoriais/partida';
+import { tutoriaisNaPartida, type PartidaGuiada } from './tutoriais/partida';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { OpcoesSala } from './treino/sala';
 import { criarModal } from './modal';
@@ -42,6 +42,7 @@ export function criarPausa(o: {
   ctx: ContextoSimulacao;
   ui: HTMLElement;
   treino: OpcoesSala;
+  partida: PartidaGuiada;
   pausaOJogo: boolean;
   toque: boolean;
   direcional?: boolean;
@@ -67,7 +68,7 @@ export function criarPausa(o: {
 
   const config = criarConfiguracoes({ toque: o.toque, direcional: o.direcional ?? o.toque, aoMudar: o.aoMudarPreferencias, aoFechar: avisar });
   const guia = criarGuia(avisar);
-  const tutoriais = tutoriaisNaPartida(o.ctx,o.ui,o.treino,avisar);
+  const tutoriais = tutoriaisNaPartida(o.ctx,o.ui,o.treino,avisar,o.partida);
   const modal = criarModal({
     titulo: t(o.pausaOJogo ? 'pausa.titulo' : 'pausa.tituloArena'),
     rotuloFechar: t('pausa.fechar'),

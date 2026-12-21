@@ -35,7 +35,9 @@ export function contextoTreino({ balance, conteudo }: Pick<ContextoSimulacao, 'b
 
 /** Um combate descartável. Não usa o estado, o relógio, os comandos nem o barramento da partida. */
 export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, selo, sequencia }: Demonstracao) {
-  const estado = criarEstado({ semente: 8, faseId: ctx.fase.id });
+  // Nesta aula o espantalho precisa sofrer o puxão depois de Definhando. Com 8 ele esquiva da foice.
+  const semente = id === 'dardo_funesto' && sequencia?.includes('ceifa_de_almas') ? 1 : 8;
+  const estado = criarEstado({ semente, faseId: ctx.fase.id });
   // O Grimório também demonstra fórmulas que a ficha aberta não tem como equipar.
   const formula = !criatura && !selo && formulaDe(id);
   const classe = ctx.conteudo.classes.get(formula ? 'alquimista' : jogador.classeId ?? jogador.bolsa?.classeId ?? '');
@@ -128,6 +130,20 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
     const acao = habilidadeDoAtor(ctx, autor, chave === 'aliado' ? id : chave, estado.tick);
     if (!acao) return false;
     legenda = chave === 'aliado' ? 'Imbuir aliado' : acao.nome;
+    if (sequencia && id === chave) {
+      if (formula) legenda = (indice === 0 ? 'Preparar · ' : 'Lançar · ') + acao.nome;
+      if (id === 'dardo_funesto') legenda = indice === 0 ? 'Primeira carga' : 'Segunda carga';
+      if (id === 'forma_lobo' || id === 'forma_urso') legenda = indice === 0 ? acao.nome : 'Voltar à forma humana';
+    }
+    if (chave === 'chuva_de_flechas' && sequencia?.[0] === chave) {
+      autor.alvoSelecionado = alvo.id;
+      legenda = autor.miraChuva ? 'Soltar sobre o alvo' : 'Segurar para mirar';
+      return iniciarAcao(estado,ctx,autor,chave,alvo.id,eventos,false,autor.miraChuva ? 'soltar' : 'iniciar');
+    }
+    if (chave === 'lanca_errante' && indice > 0) {
+      legenda = indice === passos.length - 1 ? 'Marcar o espantalho' : 'Guiar a lança';
+      return iniciarAcao(estado,ctx,autor,chave,alvo.id,eventos);
+    }
     const destino = acao.politicaAlvo === 'celula' ? { x: alvo.x, y: alvo.y }
       : acao.lanca || ['aliado','aliados','proprio'].includes(acao.politicaAlvo) ? autor.id : alvo.id;
     if (formula && sequencia) return pedirFormula(estado, ctx, autor, acao.id, chave === 'aliado' ? 'aliado' : destino, eventos);
@@ -140,7 +156,10 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
       if (passo && estado.tick >= proximo && !autor.acao && !recusada) {
         recusada = !executar(passo);
         indice++;
-        proximo = estado.tick + ticksDe(formula ? 800 : 1600);
+        // A Seta fica suspensa por dois segundos. Mostre o efeito antes de seguir com a próxima ação.
+        // A Lança aceita o segundo toque só durante o preparo, antes de completar três segundos.
+        const intervalo = passo === 'dardo_funesto' ? 3000 : id === 'lanca_errante' ? 850 : formula ? 800 : 1600;
+        proximo = estado.tick + ticksDe(intervalo);
         if (indice === passos.length && autor.flechasProntas) {
           recusada ||= !iniciarAcao(estado, ctx, autor, autor.ataqueBasico, alvo.id, eventos);
         }

@@ -1,5 +1,47 @@
 import { expect, test } from '@playwright/test';
 
+test('Necromante começa com Seta e Colheita, com alvos e simulador próprios', async ({ page, isMobile }) => {
+  await page.goto('/?jogo=campanha&slot=0&classe=necromante');
+  const guia = page.locator('.guia-partida');
+  await expect(guia).toBeVisible({ timeout:45000 });
+  await guia.getByText('Tutorial de Necromante',{ exact:true }).click();
+  await expect(guia.locator('h3')).toHaveText('Seta de almas');
+  await expect(page.getByTestId('habilidade-dardo_funesto')).toHaveClass(/guia-alvo/);
+  if (isMobile) await page.getByTestId('alvo').tap();
+  else await page.keyboard.press('q');
+  await expect(guia).toContainText('Definhando');
+  await guia.getByText('Próximo').click();
+  await expect(guia.locator('h3')).toHaveText('Colheita');
+  await expect(page.getByTestId('habilidade-ceifa_de_almas')).toHaveClass(/guia-alvo/);
+  await guia.getByText('Simular').click();
+  const treino = page.locator('dialog.previa-golpe[open]');
+  await expect(treino.locator('.titulo-golpe')).toContainText('Colheita',{ timeout:45000 });
+  await treino.locator('.modal-fechar').click();
+  await expect(guia.locator('h3')).toHaveText('Colheita');
+  await guia.getByText('Voltar').click();
+  await expect(guia.locator('h3')).toHaveText('Seta de almas');
+  await guia.getByText('Pular').click();
+  await expect(page.locator('.guia-alvo')).toHaveCount(0);
+});
+
+test('Druida acompanha as duas transformações e a saída pelo estado da partida', async ({ page, isMobile }) => {
+  await page.goto('/?jogo=campanha&slot=0&classe=aventureiro');
+  const guia = page.locator('.guia-partida');
+  await expect(guia).toBeVisible({ timeout:45000 });
+  await guia.getByText('Tutorial de Druida',{ exact:true }).click();
+  for (const animal of ['lobo','urso']) {
+    if (animal === 'urso') await guia.getByText('Próximo').click();
+    const forma = page.getByTestId('habilidade-forma_' + animal);
+    await expect(forma).toHaveClass(/guia-alvo/);
+    const usar = () => isMobile ? forma.tap() : forma.click();
+    await usar();
+    await expect(guia).toHaveAttribute('data-passo','3');
+    await usar();
+    await expect(guia).toHaveAttribute('data-passo','fim');
+    await expect(guia.getByText('Repetir')).toBeVisible();
+  }
+});
+
 test('arquivo no menu, links para aulas e simulação sem entrar na partida', async ({ page }) => {
   await page.goto('/?jogar=1');
   await page.getByRole('button',{ name:/Tutoriais e updates/ }).click();

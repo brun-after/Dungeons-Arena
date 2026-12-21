@@ -4,6 +4,8 @@ import { criarJogador } from '../../src/entities/fabrica';
 import { t, type ChaveTexto } from '../../src/i18n';
 import { contextoTreino, prepararGolpe } from '../../src/ui/treino/simulacao';
 import { cursos, ehClasse, licoes, type Tema } from '../../src/ui/tutoriais/licoes';
+import { iniciais, praticaDe } from '../../src/ui/tutoriais/iniciais';
+import { criarPratica } from '../../src/ui/tutoriais/pratica';
 import { concluir, notas, oferecer, ocultar, pendentes, registrar, type Nota } from '../../src/ui/tutoriais/novidades';
 
 const sala = contextoTreino(contexto(faseDeTexto(SALA_ABERTA)));
@@ -27,8 +29,9 @@ describe('Cobertura dos tutoriais e dos updates públicos', () => {
       expect(curso.planos).toHaveLength(3);
       expect(new Set(curso.estilos).size).toBe(2);
       for (const e of curso.estilos) expect(CONTEUDO.estilos.get(tema)?.find(s => s.id === e)?.texto).toBeTruthy();
-      const iniciais = CONTEUDO.classes.get(tema)?.iniciais ?? [];
-      for (const id of iniciais) expect(aulas.some(a => a.treino?.includes(id)),id).toBe(true);
+      const kit = CONTEUDO.classes.get(tema)?.iniciais;
+      expect(kit).toHaveLength(2);
+      expect(aulas.slice(0,2).map(praticaDe)).toEqual(kit);
       const principal = CONTEUDO.movimentos.get(tema)?.find(m => m.principal);
       if (!principal) throw new Error('Revise o movimento principal de ' + tema);
       const movimento = t(('movimento.' + principal.id) as ChaveTexto);
@@ -42,12 +45,26 @@ describe('Cobertura dos tutoriais e dos updates públicos', () => {
       const original = structuredClone(jogador);
       const [id,...sequencia] = aula.treino;
       const g = prepararGolpe(sala,{ jogador,id,...(sequencia.length && { sequencia }) });
+      const inicial = praticaDe(aula);
+      const pratica = inicial && criarPratica(inicial,g.autor.id);
+      const etapas = new Set<number>();
+      if (pratica) {
+        expect(pratica.aula.passos.length).toBeGreaterThanOrEqual(3);
+        expect(pratica.orientar(g.estado,g.autor)).toMatchObject({ indice:0, controle:id, concluida:false });
+        g.autor.alvoSelecionado = g.alvo.id;
+      }
       const efeitos = new Set<string>();
       for (let ms = 0; ms <= 20100; ms += 100) {
         const info = g.avancar(ms, e => {
+          pratica?.observar(e);
+          if (e.t === 'efeitoAplicado' && e.origemId === g.autor.id) efeitos.add(e.tipo);
+          if (e.t === 'deslocado' && e.causa === 'puxao' && e.origemId === g.autor.id && aula.id === 'emboscada') {
+            expect(efeitos.has('definhando')).toBe(true);
+          }
           if (e.t === 'acaoRecusada' && e.atorId === g.autor.id) throw new Error(aula.id + ' · ' + e.motivo);
         });
         expect(info.recusada,aula.id).toBe(false);
+        if (pratica) etapas.add(pratica.orientar(g.estado,g.autor).indice);
         for (const e of g.estado.encantos ?? []) efeitos.add(e.tipo + '-' + e.elemento);
         if (g.autor.formaDoador === 'urso') efeitos.add('quimera');
         if (g.autor.retorta?.curas?.length) efeitos.add('dose');
@@ -57,11 +74,47 @@ describe('Cobertura dos tutoriais e dos updates públicos', () => {
         }
         if (info.acabou) break;
       }
-      const esperado: Record<string,string> = { forja:'golem-fogo', lanca:'lanca-fogo', quimera:'quimera', dose:'dose', mistura:'mistura', apoio:'apoio' };
+      if (pratica) {
+        expect([...etapas],aula.id).toContain(pratica.aula.passos.length - 1);
+        expect(pratica.orientar(g.estado,g.autor),aula.id).toMatchObject({ concluida:true, controle:null });
+      }
+      const esperado: Record<string,string> = { seta:'definhando', colheita:'puxao', emboscada:'puxao', forja:'golem-fogo', lanca:'lanca-fogo', quimera:'quimera', dose:'dose', mistura:'mistura', apoio:'apoio' };
       if (esperado[aula.id]) expect(efeitos).toContain(esperado[aula.id]);
       else expect(g.alvo.hp,aula.id).toBeLessThan(g.alvo.hpMax);
       expect(jogador).toEqual(original);
     }
+  });
+});
+
+describe('Prática das habilidades iniciais', () => {
+  it('exige doze aulas próprias e identifica o próximo botão antes, durante e depois da ação', () => {
+    const kit = [...CONTEUDO.classes.values()].flatMap(c => c.iniciais);
+    expect(Object.keys(iniciais).sort()).toEqual(kit.sort());
+    const modelo = CONTEUDO.classes.get('necromante');
+    if (!modelo) throw new Error('Necromante ausente');
+    const jogador = criarJogador(modelo,'eu',3,6,sala.balance);
+    const id = 'ceifa_de_almas';
+    const g = prepararGolpe(sala,{ jogador,id });
+    const pratica = criarPratica(id,g.autor.id);
+    const passo = () => pratica.orientar(g.estado,g.autor);
+    expect(passo().indice).toBe(0);
+    g.autor.alvoSelecionado = g.alvo.id;
+    g.autor.x = 1;
+    expect(passo().indice).toBe(1);
+    g.autor.x = 3;
+    expect(passo()).toMatchObject({ indice:2, controle:id });
+    pratica.observar({ t:'acaoRecusada', atorId:g.autor.id, habilidadeId:id, tick:0, motivo:'recurso' });
+    expect(passo().aviso).toContain('mana');
+    g.avancar(1500,e => {
+      if (e.t === 'impacto') {
+        pratica.observar({ ...e, fonteId:'outro' });
+        pratica.observar({ ...e, falha:true });
+        expect(passo().concluida).toBe(false);
+      }
+      pratica.observar(e);
+    });
+    expect(passo().concluida).toBe(true);
+    expect(criarPratica(id,g.autor.id).orientar(g.estado,g.autor).concluida).toBe(false);
   });
 });
 

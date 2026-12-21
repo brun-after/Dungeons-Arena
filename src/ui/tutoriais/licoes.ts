@@ -1,4 +1,5 @@
 import type { Conteudo } from '../../core/conteudo';
+import { iniciais, praticas, type AulaInicial } from './iniciais';
 import { t, type ChaveTexto } from '../../i18n';
 
 export type Alvo = 'movimento' | 'habilidades' | 'ficha' | 'itens' | 'alquimia' | 'pausa' | 'barra' | 'beber' | 'arpéu';
@@ -29,7 +30,7 @@ export const jogo: readonly Licao[] = [
 ];
 
 interface Curso {
-  mecanicas: readonly Licao[];
+  mecanicas: readonly [AulaInicial, AulaInicial, ...Licao[]];
   planos: readonly [Licao, Licao, Licao];
   estilos: readonly [string, string];
 }
@@ -37,10 +38,7 @@ interface Curso {
 export const cursos = {
   mago: {
     mecanicas: [
-      { id:'forja', titulo:'Acenda a Forja de Auras', alvo:'barra', treino:['forja_de_auras','bola_de_fogo'],
-        texto:'Acerte um inimigo com a Forja. Dentro do círculo, lance uma magia comum de outro elemento, como Bola de fogo, para chamar um golem. Também vale acertar outro inimigo dentro dele.' },
-      { id:'lanca', titulo:'Guie a Lança Errante', alvo:'barra', treino:['lanca_errante','bola_de_fogo'],
-        texto:'Ative a Lança. Durante o preparo, use uma magia comum de outro elemento para imbuí-la. Toque na Lança de novo e marque os inimigos na ordem desejada ou deixe a mira automática escolher.' },
+      iniciais.forja_de_auras, iniciais.lanca_errante,
     ],
     planos: [
       { id:'recuar', titulo:'Recuar pelo alto', alvo:'movimento', texto:'Guarde o Voo Arcano para quando fecharem o cerco. Passe por cima do grupo e só volte a atacar ao pousar a uma distância segura.' },
@@ -50,6 +48,7 @@ export const cursos = {
   },
   alquimista: {
     mecanicas: [
+      iniciais.circulo_petrificacao, iniciais.circulo_refracao,
       { id:'mistura', titulo:'Misture e lance', alvo:'barra', treino:['circulo_petrificacao','circulo_refracao','circulo_petrificacao'],
         texto:'Toque em Resina Viva e depois em Éter Abissal. Confirme com uma das duas para lançar a mistura. Durante a recarga, a primeira fórmula atrai bombas soltas e a segunda as repele.' },
       { id:'dose', titulo:'Beba a fórmula', alvo:'beber', treino:['circulo_petrificacao','beber'],
@@ -63,10 +62,9 @@ export const cursos = {
   },
   arqueiro: {
     mecanicas: [
+      iniciais.flecha_perfurante, iniciais.chuva_de_flechas,
       { id:'flechas', titulo:'Combine dois preparos', alvo:'barra', treino:['flecha_perfurante','olho_de_aguia'],
         texto:'Ative Tiro carregado antes do básico. Quando aprender Olho da tempestade, prepare os dois antes de disparar. O básico consome uma carga de cada. Com Mira firme cheia, a mistura atravessa a fileira.' },
-      { id:'chuva', titulo:'Conduza a Chuva de flechas', alvo:'barra', treino:['chuva_de_flechas'],
-        texto:'Segure Chuva de flechas para avançar a mira. Quando o grupo estiver dentro da área marcada, solte para disparar.' },
     ],
     planos: [
       { id:'recuar', titulo:'Manter distância', alvo:'movimento', texto:'Use Salto para Trás quando o inimigo encostar. Evite dano para recuperar a Mira firme e atire de longe.' },
@@ -76,8 +74,9 @@ export const cursos = {
   },
   aventureiro: {
     mecanicas: [
+      iniciais.forma_lobo, iniciais.forma_urso,
       { id:'quimera', titulo:'Monte uma quimera', alvo:'barra', treino:['forma_lobo','forma_urso'],
-        texto:'Ative o lobo e, ainda transformado, use o urso. A primeira forma dá o corpo e a segunda acrescenta uma parte. Você recebe mais dano na quimera. Repita a forma principal para voltar ao normal.' },
+        texto:'Ative o lobo e, ainda transformado, use o urso. A primeira forma dá o corpo e a segunda acrescenta uma parte. Você recebe mais dano na quimera. Toque em uma forma para removê-la e na outra para voltar ao normal.' },
     ],
     planos: [
       { id:'flanco', titulo:'Entrar pelo flanco', alvo:'movimento', texto:'Use Corrida astral para atravessar a linha de frente sem ser visto. Ataque só quando chegar ao alvo, pois o golpe quebra o sigilo.' },
@@ -87,6 +86,7 @@ export const cursos = {
   },
   guerreiro: {
     mecanicas: [
+      iniciais.redemoinho, iniciais.investida_de_escudo,
       { id:'furia', titulo:'Lute dentro da aura', alvo:'barra', treino:['investida_de_escudo','redemoinho'],
         texto:'Alcance a linha de frente com Investida brutal e use Redemoinho de perto. Entre as habilidades, mantenha os básicos para recuperar vida e encher a fúria. Com a barra cheia, suas curas dobram.' },
     ],
@@ -98,6 +98,8 @@ export const cursos = {
   },
   necromante: {
     mecanicas: [
+      iniciais.dardo_funesto, iniciais.ceifa_de_almas,
+      praticas.emboscada,
       { id:'servos', titulo:'Ataque pelos servos', alvo:'barra', treino:['dizimo_vital'],
         texto:'Seu servo retorna sozinho e abates reanimam inimigos. Quando aprender Lanças da escuridão, observe a posição dos mortos antes de lançar. Os disparos partem deles.' },
     ],

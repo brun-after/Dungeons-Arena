@@ -2,6 +2,12 @@
 
 O menu inicial e a pausa abrem o mesmo arquivo. A aba Jogo é comum a todas as classes. Em Personagem, cada classe tem aulas de mecânicas, três formas de jogar e duas sugestões que consultam os estilos atuais. Na partida, Mostrar no jogo destaca o controle real. Simular usa um jogador de exemplo em um combate descartável.
 
+## Habilidades iniciais
+
+As duas primeiras aulas de cada classe em `src/ui/tutoriais/licoes.ts` seguem a ordem de `iniciais` do catálogo de classes. Cada habilidade tem sua própria aula em `src/ui/tutoriais/iniciais.ts`. Escreva pelo menos três passos, o resultado esperado e a sequência da simulação. Uma demonstração do combo pode vir depois das duas práticas individuais.
+
+Ao mudar uma habilidade, confira como `src/ui/tutoriais/pratica.ts` identifica a etapa, o controle a destacar e a conclusão pelos eventos locais e pelo estado do combate. O guia observa a partida sem emitir comandos. Para ajustar o ritmo da demonstração, revise `src/ui/treino/simulacao.ts`. Os testes em `tests/unit/tutoriais.test.ts` executam cada sequência no motor e verificam se a prática chega ao último passo e à conclusão.
+
 ## Como publicar uma mudança
 
 1. Verifique se a mudança é pública e altera uma decisão do jogador. Não coloque segredos, notas técnicas, ajustes de desempenho ou mudanças apenas visuais no catálogo enviado ao cliente.

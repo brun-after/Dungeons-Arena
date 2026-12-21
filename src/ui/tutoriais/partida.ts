@@ -1,4 +1,9 @@
 import type { ContextoSimulacao } from '../../core/contexto';
+import type { Barramento } from '../../core/events';
+import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
+import { buscarEntidade, type EstadoJogo } from '../../core/estado';
+import { criarPratica, type Orientacao } from './pratica';
+import { praticaDe } from './iniciais';
 import type { Entidade } from '../../entities/entidade';
 import type { OpcoesSala } from '../treino/sala';
 import { elemento as el } from '../menu-acessivel';
@@ -9,7 +14,13 @@ import { concluir, oferecer, ocultar, pendentes, registrar } from './novidades';
 // Trocar de região recria a apresentação, mas não é outra entrada do jogador.
 const convidados = new Set<Classe>();
 
-export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: OpcoesSala, aoFechar: () => void) {
+export interface PartidaGuiada {
+  idLocal: string;
+  estado: () => EstadoJogo;
+  bus: Barramento<EventosDaSimulacao>;
+}
+
+export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: OpcoesSala, aoFechar: () => void, partida: PartidaGuiada) {
   let ativa: Classe | undefined;
   let atual: Licao | undefined;
   let temaAtual: Tema = 'jogo';
@@ -19,10 +30,17 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
   const painel = el('aside','guia-partida');
   painel.setAttribute('aria-label','Ajuda na partida');
   const dica = el('small','guia-pista');
+  const progresso = el('strong','guia-progresso');
+  const instrucao = el('p','');
+  const soltar: (() => void)[] = [];
+  let pratica: ReturnType<typeof criarPratica> | undefined;
   const central = criarCentral(ctx,op,aoFechar,iniciar);
   const nome = (tema: Tema) => tema === 'jogo' ? 'Jogo' : ctx.conteudo.classes.get(tema)?.nome ?? tema;
 
   function limpar() {
+    for (const desligar of soltar.splice(0)) desligar();
+    pratica = undefined;
+    delete painel.dataset.passo;
     marcado?.classList.remove('guia-alvo');
     marcado = null;
     window.clearInterval(timer);
@@ -87,7 +105,19 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
     acoes.append(botao(proxima ? 'Próximo' : 'Concluir', proxima ? () => { iniciar(tema,proxima.id); } : fim,true));
     const texto = el('div','guia-resumo');
     texto.setAttribute('aria-live','polite');
-    texto.append(el('h3','',aula.titulo),el('p','',aula.texto));
+    texto.append(el('h3','',aula.titulo));
+    const inicial = praticaDe(aula);
+    if (inicial) {
+      pratica = criarPratica(inicial,partida.idLocal);
+      const { observar } = pratica;
+      for (const evento of ['acaoIniciada','acaoCancelada','acaoRecusada','impacto','efeitoAplicado'] as const) {
+        soltar.push(partida.bus.on(evento,observar));
+      }
+      texto.append(progresso,instrucao);
+      const repetir = botao('Repetir',() => { iniciar(tema,aula.id); });
+      repetir.classList.add('guia-repetir');
+      texto.append(repetir);
+    } else texto.append(el('p','',aula.texto));
     if (tema !== 'jogo' && indice >= cursos[tema].mecanicas.length) {
       const plano = indice - cursos[tema].mecanicas.length;
       texto.append(el('small','guia-convite', (plano >= 0 && plano < 3 ? 'Estilo ' + String(plano+1) + ' de 3 · ' : '') + convite));
@@ -102,6 +132,17 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
     timer = window.setInterval(indicar, 180);
   }
 
+  function mostrarPasso(guia: Orientacao, total: number) {
+    const chave = guia.concluida ? 'fim' : String(guia.indice + 1);
+    if (painel.dataset.passo !== chave) {
+      painel.dataset.passo = chave;
+      progresso.textContent = guia.concluida ? 'Prática concluída' : 'Passo ' + chave + ' de ' + String(total);
+      instrucao.textContent = guia.texto;
+      const resumo = instrucao.parentElement;
+      if (resumo) resumo.scrollTop = 0;
+    }
+  }
+
   function indicar() {
     if (!atual) return;
     const mochila = document.querySelector<HTMLDialogElement>('dialog.mochila[open]');
@@ -110,6 +151,15 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
     const alvo = atual.alvo;
     const habilidade = atual.treino?.[0];
     const aba = ['ficha','itens','alquimia','habilidades'].includes(alvo);
+    let guia: Orientacao | undefined;
+    if (pratica) {
+      const estado = partida.estado();
+      const jogador = buscarEntidade(estado,partida.idLocal);
+      if (jogador && !jogador.morto) {
+        guia = pratica.orientar(estado,jogador);
+        mostrarPasso(guia,pratica.aula.passos.length);
+      }
+    }
     let seletor: string;
     let pista = 'Use o botão destacado ou avance para continuar.';
     if (mochila) {
@@ -135,6 +185,13 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
         seletor = '[data-chave="secao-equipamentos"]';
         pista = 'Veja também o que está equipado.';
       }
+    } else if (guia) {
+      const controle = guia.controle;
+      pista = guia.aviso ?? '';
+      seletor = controle === 'basico' ? '[data-testid="auto-ataque"],[data-testid="parar-ataque"]'
+        : controle === 'detonar' ? '[data-retorta="Detonar"],[data-retorta="Implodir"]'
+        : controle === 'cancelar' ? '[data-retorta="Cancelar"]'
+        : controle ? '[data-testid="habilidade-' + controle + '"]' : '';
     } else if (aba) {
       seletor = '.botao-mochila';
       pista = 'Abra a mochila pelo botão destacado.';
@@ -159,12 +216,12 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
       }
       seletor = id ? '[data-testid="habilidade-' + id + '"]' : '.botao-habilidade:not(.vazio)';
     }
-    let botaoAlvo = pai.querySelector<HTMLElement>(seletor);
-    if (!mochila && !botaoAlvo && habilidade && !aba) {
+    let botaoAlvo = seletor ? pai.querySelector<HTMLElement>(seletor) : null;
+    if (seletor && !mochila && !botaoAlvo && habilidade && !aba) {
       botaoAlvo = ui.querySelector('.botao-mochila');
       pista = 'Fora da barra? Veja Habilidades na mochila ou use Simular.';
     }
-    if (!botaoAlvo || !botaoAlvo.getClientRects().length) {
+    if (seletor && (!botaoAlvo || !botaoAlvo.getClientRects().length)) {
       botaoAlvo = null;
       pista = 'Este controle está indisponível agora. Você pode avançar.';
     }

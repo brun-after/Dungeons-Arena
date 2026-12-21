@@ -7,6 +7,7 @@ import type { OpcoesSala } from '../treino/sala';
 import { ehClasse, licoes, cursos, type Classe, type Tema, type Licao } from './licoes';
 import { notas, ocultar, ocultos, registrar, vista, type Nota } from './novidades';
 import './tutorial.css';
+import { praticas, praticaDe } from './iniciais';
 
 export function botao(texto: string, fazer: () => void, principal = false) {
   const b = el('button', principal ? 'guia-acao primaria' : 'guia-acao', texto);
@@ -110,6 +111,12 @@ export function criarCentral(ctx: ContextoSimulacao, op: OpcoesSala, aoFechar: (
       const linha = el('article','guia-item');
       linha.dataset.licao = aula.id;
       linha.append(el('h3','',aula.titulo), el('p','',aula.texto));
+      const skill = praticaDe(aula);
+      if (skill) {
+        const passos = el('ol','guia-passos');
+        for (const passo of praticas[skill].passos) passos.append(el('li','',passo));
+        linha.append(passos);
+      }
       const acoes = el('div','guia-acoes');
       if (acompanhar && (tema === 'jogo' || tema === atual)) {
         acoes.append(botao('Mostrar no jogo', () => { modal.fechar(); acompanhar(tema,aula.id); }, true));

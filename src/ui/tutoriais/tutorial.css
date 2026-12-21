@@ -49,6 +49,12 @@ dialog.central-guias .modal-corpo { overflow:hidden; gap:10px; flex:1 }
 .guia-nota strong { color:#ffd697 }
 .guia-nota span,.guia-pista { color:#9ae5d5; font-weight:600 }
 .guia-pista { display:block; margin:5px 0 }
+.guia-pista:empty,.guia-partida:not([data-passo="fim"]) .guia-repetir { display:none }
+.guia-progresso,.guia-passos li::marker { color:#9ae5d5; font-weight:700 }
+.guia-progresso { display:block; font-size:.9em; margin:6px 0 2px }
+.guia-partida[data-passo] .guia-resumo p { margin:3px 0 5px; line-height:1.35 }
+.guia-passos { padding-left:1.4rem; margin:8px 0 12px; color:#f3e3cf; line-height:1.4 }
+.guia-passos li+li { margin-top:6px }
 .guia-partida .guia-ocultar { background:none; border:none; min-height:29px; text-decoration:underline }
 .mochila > .guia-partida { max-height:31%; border-radius:0; flex-shrink:0; display:grid; grid-template-columns:1fr auto; grid-template-rows:auto auto; padding:6px 12px }
 .mochila .guia-resumo { grid-area:1/1/3/2; max-height:20vh }
