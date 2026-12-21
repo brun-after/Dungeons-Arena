@@ -97,14 +97,14 @@ export function criarPausa(o: {
       modal.fechar();
       config.abrir();
     }, 'configuracoes'),
-    botaoMenu('Tutoriais e updates', () => {
-      modal.fechar();
-      tutoriais.abrir();
-    }, 'tutoriais'),
     botaoMenu(t('pausa.guia'), () => {
       modal.fechar();
       guia.abrir();
     }, 'guia'),
+    botaoMenu('Tutoriais e updates', () => {
+      modal.fechar();
+      tutoriais.abrir();
+    }, 'tutoriais'),
     ...o.acoes.map((a, i) => botaoMenu(a.rotulo, a.fazer, `acao-${i}`)),
   );
   modal.corpo.append(lista);

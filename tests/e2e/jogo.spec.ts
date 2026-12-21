@@ -38,6 +38,8 @@ async function clicarCelula(page: Page, diag: Locator, x: number, y: number): Pr
 
 /** Espera o jogador e a câmera pararem (célula e posição na tela iguais em duas leituras). */
 async function esperarParado(page: Page, diag: Locator) {
+  // O diagnóstico já tem coordenadas enquanto a entrada ainda pode interceptar o clique no mapa.
+  await expect(page.locator('.preparando-cena')).toHaveCount(0, { timeout: 30_000 });
   await expect
     .poll(
       async () => {
