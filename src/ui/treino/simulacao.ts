@@ -35,9 +35,7 @@ export function contextoTreino({ balance, conteudo }: Pick<ContextoSimulacao, 'b
 
 /** Um combate descartável. Não usa o estado, o relógio, os comandos nem o barramento da partida. */
 export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, selo, sequencia }: Demonstracao) {
-  // Nesta aula o espantalho precisa sofrer o puxão depois de Definhando. Com 8 ele esquiva da foice.
-  const semente = id === 'dardo_funesto' && sequencia?.includes('ceifa_de_almas') ? 1 : 8;
-  const estado = criarEstado({ semente, faseId: ctx.fase.id });
+  const estado = criarEstado({ semente: 8, faseId: ctx.fase.id });
   // O Grimório também demonstra fórmulas que a ficha aberta não tem como equipar.
   const formula = !criatura && !selo && formulaDe(id);
   const classe = ctx.conteudo.classes.get(formula ? 'alquimista' : jogador.classeId ?? jogador.bolsa?.classeId ?? '');

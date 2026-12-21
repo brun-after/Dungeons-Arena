@@ -13,6 +13,10 @@ export interface Nota {
 // Lista editorial pública. Cada mudança tem identidade própria, mesmo na mesma versão.
 // Não incluir segredos nem notas técnicas no cliente. Ver docs/TUTORIAIS.md.
 export const notas: readonly Nota[] = [
+  { id:'horda-funcoes', data:'21/12/2026', tema:'necromante', licao:'horda',
+    texto:'Aperte L ou toque na caveira para alternar cada morto entre Front e Caster.' },
+  { id:'horda-reforcos', data:'21/12/2026', tema:'necromante', licao:'reforcos',
+    texto:'Erguer mortos e as ultimates de invocação podem ultrapassar o limite de 10 mortos por tempo limitado.' },
   { id:'deslize-guiado', data:'21/12/2026', tema:'alquimista', licao:'dose',
     texto:'Guie o Deslizamento com o mouse ou o direcional do celular para fazer curvas de até 90°.' },
   { id:'ancora-em-voo', data:'21/12/2026', tema:'mago', licao:'recuar',
