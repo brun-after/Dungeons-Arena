@@ -31,9 +31,13 @@ dialog.central-guias .modal-corpo { overflow:hidden; gap:10px; flex:1 }
 }
 .camada-ui > .guia-partida {
   /* Deixe o centro livre para selecionar inimigos e arrastar a câmera. */
-  --inicio-guia:calc(68px + var(--seguro-topo));
+  --inicio-guia:calc(54px + var(--seguro-topo));
   position:absolute; z-index:12; right:calc(12px + var(--seguro-dir)); top:var(--inicio-guia);
-  width:min(334px,calc(100% - 24px)); max-height:min(395px,calc(50% - var(--inicio-guia)));
+  width:min(368px,calc(100% - 24px)); max-height:clamp(200px,calc(40% - var(--inicio-guia)),395px);
+  padding:7px; gap:4px;
+}
+body:not(.toque) .camada-ui:has(.barra-consumiveis > :nth-child(3)) > .guia-partida {
+  right:calc(172px + var(--seguro-dir));
 }
 .guia-topo strong { font:700 1.1em var(--fonte-titulo) }
 .guia-topo strong { margin-right:auto }
