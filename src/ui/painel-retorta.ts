@@ -95,7 +95,6 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
   painel.append(vidro,linhas,estado);
   ui.append(painel);
   let ultimo = '';
-  let aprendeu = false;
   let mira: MiraAlquimica | undefined;
   let faltaMana = false;
   const mostrar = (p: Preparo, nome: string, texto: string, fase: string, alerta = false) => {
@@ -136,7 +135,6 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
     const campo = polo ?? s.residuos?.find(b=>b.donoId===j.id && b.ateTick>s.tick);
     const mutacao = r?.mutacoes?.find(m=>m.ateTick>s.tick);
     if (p) {
-      aprendeu = true;
       const id = idFormula(p.a);
       const h = habilidadeDoAtor(ctx,j,id,s.tick);
       const alvo = suporte.alvoPara(id);
@@ -198,11 +196,7 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
       mostrar(dose,receita(dose).nome,aliado.nome + ' · ' + String(dose.cargas) + (dose.cargas===1?' ataque imbuído':' ataques imbuídos'),segundos(dose.ateTick-s.tick));
       return;
     }
-    const primeira = equipadas(j).find(id=>id && formulaDe(id));
-    if (primeira && !aprendeu && !r?.pressao) {
-      const a = formulaDe(primeira);
-      if (a) { mostrar({a},'Escolha uma fórmula','Repita para lançar ou toque na outra para misturar',''); return; }
-    }
+    // A introdução pulável agora fica no tutorial. Este painel só acompanha o combate.
     painel.hidden = true;
   };
   function botao(s: EstadoJogo, j: Entidade, h: Habilidade) {

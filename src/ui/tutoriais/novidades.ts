@@ -1,0 +1,79 @@
+import { lerOpcao, salvarOpcao } from '../../plataforma/perfil-da-conta';
+import type { Classe, Tema } from './licoes';
+
+export interface Nota {
+  id: string;
+  data: string;
+  tema: Tema;
+  licao: string;
+  texto: string;
+  destaque?: boolean;
+}
+
+// Lista editorial pública. Cada mudança tem identidade própria, mesmo na mesma versão.
+// Não incluir segredos nem notas técnicas no cliente. Ver docs/TUTORIAIS.md.
+export const notas: readonly Nota[] = [
+  { id:'chegada-extensao', data:'21/12/2026', tema:'arqueiro', licao:'flanco',
+    texto:'Segure Chegada para estender o arpéu e percorrer até cinco vezes a distância normal.' },
+  { id:'deslize-resina', data:'21/12/2026', tema:'alquimista', licao:'dose',
+    texto:'Depois de beber Resina, o Deslizamento deixa uma trilha de resina no lugar do mercúrio.' },
+  { id:'mana-variedade', data:'20/12/2026', tema:'jogo', destaque:true, licao:'mana',
+    texto:'Alternar habilidades pode reduzir o custo de mana. A barra já mostra o desconto.' },
+  { id:'feridas-ciclos', data:'20/12/2026', tema:'jogo', destaque:true, licao:'criar',
+    texto:'Habilidades feridas na transmutação se recuperam após dois ciclos de jogo online.' },
+  { id:'mago-terrenos', data:'20/12/2026', tema:'mago', licao:'forja',
+    texto:'Agora você pode ativar a Forja lançando uma magia de outro elemento de dentro do círculo.' },
+  { id:'mago-lanca', data:'20/12/2026', tema:'mago', licao:'lanca',
+    texto:'A Lança Errante aceita outro elemento e permite escolher a ordem dos alvos.' },
+  { id:'retorta-cura', data:'20/12/2026', tema:'alquimista', licao:'dose',
+    texto:'Beber agora regenera vida. Duas doses podem curar ao mesmo tempo.' },
+  { id:'retorta-aliado', data:'20/12/2026', tema:'alquimista', licao:'apoio',
+    texto:'O aliado escolhido recebe ataques imbuídos e carrega a bomba por até seis segundos.' },
+  { id:'retorta-resina', data:'20/12/2026', tema:'alquimista', licao:'recuar',
+    texto:'A Resina Viva se espalha por contato entre inimigos.' },
+  { id:'retorta-cenario', data:'20/12/2026', tema:'alquimista', licao:'cerco',
+    texto:'As detonações atingem objetos quebráveis na área real da explosão.' },
+  { id:'arqueiro-preparos', data:'20/12/2026', tema:'arqueiro', licao:'flechas',
+    texto:'Combine preparos de flecha no mesmo ataque básico. Com a Mira cheia, o disparo atravessa a fileira.' },
+  { id:'arqueiro-arpéu', data:'20/12/2026', tema:'arqueiro', licao:'flanco',
+    texto:'Agora você controla a curva do arpéu e escolhe quando soltar a corda.' },
+  { id:'ficha-previa', data:'20/12/2026', tema:'jogo', licao:'ficha',
+    texto:'No Mundo, os pontos ficam reservados até a confirmação da distribuição na Ficha.' },
+  { id:'retorta-formulas', data:'19/12/2026', tema:'alquimista', licao:'mistura',
+    texto:'Combine fórmulas na Retorta e use os botões em recarga para atrair ou repelir bombas soltas.' },
+  { id:'estilos', data:'19/12/2026', tema:'jogo', licao:'ficha',
+    texto:'Cada classe ganhou cinco estilos com efeitos próprios. Compare as combinações de atributos na Ficha.' },
+  { id:'estilo-carniceiro', data:'19/12/2026', tema:'guerreiro', licao:'carniceiro',
+    texto:'O estilo Carniceiro recupera vida por inimigo atingido em golpes de contato.' },
+  { id:'estilo-horda', data:'19/12/2026', tema:'necromante', licao:'senhor_da_horda',
+    texto:'O Senhor da Horda fortalece servos e aliados próximos ao usar a ultimate.' },
+  { id:'druida-astral', data:'19/12/2026', tema:'aventureiro', licao:'flanco',
+    texto:'A Corrida astral permite atravessar inimigos em sigilo.' },
+  { id:'druida-formas', data:'12/12/2026', tema:'aventureiro', licao:'quimera',
+    texto:'O Druida combina duas formas animais. A ordem define o corpo e a parte extra da quimera.' },
+];
+
+const prefixo = 'dungeons-arena:tutoriais:';
+const temporario = new Map<string, boolean>();
+function ler(chave: string): boolean {
+  const local = temporario.get(chave);
+  if (local !== undefined) return local;
+  try { return lerOpcao(prefixo + chave) === '1'; }
+  catch { return false; }
+}
+function gravar(chave: string, ativo = true) {
+  try { salvarOpcao(prefixo + chave, ativo ? '1' : '0'); temporario.delete(chave); }
+  catch { temporario.set(chave, ativo); }
+}
+
+// Marcas independentes evitam apagar leituras de outra classe ao sincronizar aparelhos.
+export const vista = (n: Nota) => ler('nota:' + n.id);
+export const registrar = (n: Nota) => { gravar('nota:' + n.id); };
+export const ocultos = () => ler('ocultos');
+export const ocultar = (valor: boolean) => { gravar('ocultos', valor); };
+export const concluir = (tema: Tema) => { gravar('concluido:' + tema); };
+export const oferecer = (tema: Tema) => !ocultos() && !ler('concluido:' + tema);
+
+export function pendentes(classe: Classe, historico = notas) {
+  return historico.filter(n => (n.tema === classe || n.tema === 'jogo' && n.destaque) && !vista(n));
+}

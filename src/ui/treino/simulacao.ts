@@ -1,4 +1,5 @@
 import { formulaDe } from '../../combat/alquimista/tipos';
+import { movimentoRetorta, pedirFormula } from '../../combat/alquimista/comandos';
 import { defenderAcampamento } from '../../mundo/saques';
 import { diaDoCiclo } from '../../mundo/ciclo';
 import { SELOS, VIDA_DO_SELO, type Selo } from '../../mundo/selos';
@@ -19,20 +20,24 @@ import { carregarFase } from '../../world/fase';
 
 export interface Demonstracao {
   id: string;
+  /** Entradas seguintes no mesmo combate descartável, usadas pelas aulas. */
+  sequencia?: readonly string[];
   selo?: { tipo: Selo; grau: number };
   jogador: Entidade;
   criatura?: { preset: PresetInimigo; nivel: number };
 }
 
-export function contextoTreino({ balance, conteudo }: ContextoSimulacao): ContextoSimulacao {
+export function contextoTreino({ balance, conteudo }: Pick<ContextoSimulacao, 'balance' | 'conteudo'>): ContextoSimulacao {
   const mapa = ['############', ...Array<string>(10).fill('#..........#'), '############'];
   const fase = carregarFase({ id: 'treino', nome: 'Demonstração', ordem: 1, tipo: 'campanha', mapa, spawns: [{ x: 1, y: 1 }] });
   return { fase, balance, conteudo, modo: modoPorId(conteudo, 'campanha') };
 }
 
 /** Um combate descartável. Não usa o estado, o relógio, os comandos nem o barramento da partida. */
-export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, selo }: Demonstracao) {
-  const estado = criarEstado({ semente: 8, faseId: ctx.fase.id });
+export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, selo, sequencia }: Demonstracao) {
+  // Nesta aula o espantalho precisa sofrer o puxão depois de Definhando. Com 8 ele esquiva da foice.
+  const semente = id === 'dardo_funesto' && sequencia?.includes('ceifa_de_almas') ? 1 : 8;
+  const estado = criarEstado({ semente, faseId: ctx.fase.id });
   // O Grimório também demonstra fórmulas que a ficha aberta não tem como equipar.
   const formula = !criatura && !selo && formulaDe(id);
   const classe = ctx.conteudo.classes.get(formula ? 'alquimista' : jogador.classeId ?? jogador.bolsa?.classeId ?? '');
@@ -47,10 +52,13 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
     autor.atributos = copia.atributos;
     autor.aparencia = copia.aparencia;
     autor.nivel = jogador.nivel;
-    autor.habilidades = [id];
+    autor.habilidades = [...new Set([id, ...(sequencia ?? []).filter(s => s !== 'beber' && s !== 'aliado')])];
     if (autor.bolsa) {
       const b = autor.bolsa;
-      if (!b.conhecidas.some(c => c.id === id)) b.conhecidas.push({ id, rank: 1, caminhos: [] });
+      for (const chave of autor.habilidades) {
+        if (!b.conhecidas.some(c => c.id === chave)) b.conhecidas.push({ id: chave, rank: 1, caminhos: [] });
+      }
+      if (sequencia) b.barra = [...autor.habilidades];
       b.estudo = null;
     }
   }
@@ -92,25 +100,69 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
   const h = habilidadeDoAtor(ctx, autor, id, 0);
   if (!h || h.passiva) throw new Error('Esta habilidade não tem um lançamento ativo.');
   const alcance = h.tipoArea === 'ao_redor' ? h.raioArea : h.alcanceCelulas;
-  const distancia = Math.max(1, Math.min(alcance || 2, h.variacao?.multiplos ? 2 : 4));
+  const distancia = Math.max(1, Math.min(alcance || 2, h.variacao?.multiplos || sequencia && !formula ? 2 : 4));
   autor.x = autor.px = 7 - distancia;
   const alvo = criarInimigo(boneco, 'alvo', 7, 6, ctx.balance);
   if (criatura) alvo.equipe = 'jogadores';
   alvo.hpMax = alvo.hp = 100000;
   estado.entidades.push(autor, alvo);
+  if (sequencia?.includes('aliado')) {
+    const aliado = criarJogador(classe, 'aliado', 6, 6, ctx.balance);
+    aliado.nome = 'Aliado';
+    estado.entidades.push(aliado);
+  }
   // As lanças partem do servo, inclusive quando a habilidade veio de um livro.
   if (h.lanca && !h.lanca.junto) erguer(estado, ctx, autor, 'servo', null, []);
   const emSi = !h.lanca && ['aliado', 'aliados', 'proprio'].includes(h.politicaAlvo);
-  const destino = h.politicaAlvo === 'celula' ? { x: alvo.x, y: alvo.y } : emSi || h.lanca ? autor.id : alvo.id;
   const eventos: EventoSimulacao[] = [];
   let fim = Math.max(3400, h.conjuracaoMs + 2400 + (h.entrega?.duracaoMs ?? 0));
   let recusada = false;
   let impacto = false;
+  const passos = [id, ...(sequencia ?? [])];
+  let proximo = ticksDe(400);
+  let indice = 0;
+  let legenda = '';
+  function executar(chave: string) {
+    if (chave === 'beber') {
+      legenda = 'Beber';
+      return movimentoRetorta(estado, ctx, autor, 1, eventos);
+    }
+    const acao = habilidadeDoAtor(ctx, autor, chave === 'aliado' ? id : chave, estado.tick);
+    if (!acao) return false;
+    legenda = chave === 'aliado' ? 'Imbuir aliado' : acao.nome;
+    if (sequencia && id === chave) {
+      if (formula) legenda = (indice === 0 ? 'Preparar · ' : 'Lançar · ') + acao.nome;
+      if (id === 'dardo_funesto') legenda = indice === 0 ? 'Primeira carga' : 'Segunda carga';
+      if (id === 'forma_lobo' || id === 'forma_urso') legenda = indice === 0 ? acao.nome : 'Voltar à forma humana';
+    }
+    if (chave === 'chuva_de_flechas' && sequencia?.[0] === chave) {
+      autor.alvoSelecionado = alvo.id;
+      legenda = autor.miraChuva ? 'Soltar sobre o alvo' : 'Segurar para mirar';
+      return iniciarAcao(estado,ctx,autor,chave,alvo.id,eventos,false,autor.miraChuva ? 'soltar' : 'iniciar');
+    }
+    if (chave === 'lanca_errante' && indice > 0) {
+      legenda = indice === passos.length - 1 ? 'Marcar o espantalho' : 'Guiar a lança';
+      return iniciarAcao(estado,ctx,autor,chave,alvo.id,eventos);
+    }
+    const destino = acao.politicaAlvo === 'celula' ? { x: alvo.x, y: alvo.y }
+      : acao.lanca || ['aliado','aliados','proprio'].includes(acao.politicaAlvo) ? autor.id : alvo.id;
+    if (formula && sequencia) return pedirFormula(estado, ctx, autor, acao.id, chave === 'aliado' ? 'aliado' : destino, eventos);
+    return iniciarAcao(estado, ctx, autor, chave, destino, eventos, ctx.conteudo.ultimates.has(chave));
+  }
+  if (sequencia || id === 'lanca_errante') fim = Math.max(fim, 7500);
   function avancar(ms: number, emitir: (e: EventoSimulacao) => void) {
     while (estado.tick < Math.round(ms / DT_MS)) {
-      if (estado.tick === Math.round(400 / DT_MS)) {
-        recusada = !iniciarAcao(estado, ctx, autor, id, destino, eventos, ctx.conteudo.ultimates.has(id));
-        if (autor.flechasProntas) recusada = !iniciarAcao(estado, ctx, autor, autor.ataqueBasico, alvo.id, eventos);
+      const passo = passos[indice];
+      if (passo && estado.tick >= proximo && !autor.acao && !recusada) {
+        recusada = !executar(passo);
+        indice++;
+        // A Seta fica suspensa por dois segundos. Mostre o efeito antes de seguir com a próxima ação.
+        // A Lança aceita o segundo toque só durante o preparo, antes de completar três segundos.
+        const intervalo = passo === 'dardo_funesto' ? 3000 : id === 'lanca_errante' ? 850 : formula ? 800 : 1600;
+        proximo = estado.tick + ticksDe(intervalo);
+        if (indice === passos.length && autor.flechasProntas) {
+          recusada ||= !iniciarAcao(estado, ctx, autor, autor.ataqueBasico, alvo.id, eventos);
+        }
       }
       simular(estado, ctx, [], eventos, DT_MS, true);
       for (const e of eventos) {
@@ -126,9 +178,9 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
     const frascos = estado.bombas ?? [];
     const residuos = estado.residuos ?? [];
     const fenomenos = estado.ultimatesAlquimicas ?? [];
-    const emArea = campos.length + solos.length + circulos.length + estado.armadilhas.length +
+    const emArea = campos.length + solos.length + circulos.length + estado.armadilhas.length + (estado.encantos?.length ?? 0) +
       frascos.length + residuos.length + fenomenos.length > 0;
-    const noAutor = emSi && alvo.hp === alvo.hpMax && !alvo.efeitos.length;
+    const noAutor = (emSi || sequencia?.includes('beber') === true) && alvo.hp === alvo.hpMax && !alvo.efeitos.length;
     const atingido = noAutor ? autor : alvo;
     const efeitos = atingido.efeitos.filter(e => e.ateTick > estado.tick);
     for (const e of [...campos, ...circulos, ...residuos, ...efeitos]) fim = Math.max(fim, e.ateTick * DT_MS + 700);
@@ -137,7 +189,7 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
     for (const solo of solos) fim = Math.max(fim, solo.proximoTick * DT_MS + 1200);
     return { campos, circulos, solos, emArea, efeitos, emSi: noAutor, impacto, recusada, acabou: recusada || ms >= Math.min(20000, fim) };
   }
-  return { autor, alvo, estado, h, avancar };
+  return { autor, alvo, estado, h, avancar, get legenda() { return legenda; } };
 }
 
 export type Golpe = ReturnType<typeof prepararGolpe>;

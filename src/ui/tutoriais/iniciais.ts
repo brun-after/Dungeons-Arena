@@ -1,0 +1,156 @@
+import type { Licao } from './licoes';
+
+// Cada etapa termina com uma mudança observável na partida. A simulação é independente da barra do jogador.
+export interface AulaInicial extends Licao {
+  treino: readonly [string, ...string[]];
+  passos: readonly [string, string, string, ...string[]];
+  resultado: string;
+}
+
+export const iniciais = {
+  dardo_funesto: {
+    id:'seta', titulo:'Seta de almas', alvo:'barra', treino:['dardo_funesto','dardo_funesto'],
+    texto:'Enfraqueça a ameaça mais perigosa sem sair de trás dos servos. A Seta começa com duas cargas.',
+    passos:[
+      'Toque num inimigo com caminho livre para o disparo. No início, a Seta alcança seis células.',
+      'Use Seta de almas uma vez. A Seta fica suspensa antes do disparo. Ao acertar, Definhando reduz em 20% o dano que o alvo causa e a cura que recebe por 4 s.',
+      'A primeira Seta acertou. Confira as cargas no botão. Use a segunda Seta em outro inimigo para enfraquecer os dois ou repita no primeiro para manter a pressão.',
+    ],
+    resultado:'Você acertou duas Setas. As cargas voltam uma por vez. Guarde uma para quando um inimigo passar pelos servos.',
+  },
+  ceifa_de_almas: {
+    id:'colheita', titulo:'Colheita', alvo:'barra', treino:['ceifa_de_almas'],
+    texto:'A foice varre um cone à sua frente e puxa quem for atingido. Escolha a direção para trazer o grupo até os servos.',
+    passos:[
+      'Fique atrás de um servo e toque no inimigo no meio do grupo. O alvo define a direção do cone.',
+      'Aproxime-se até quatro células do alvo. Mantenha os outros inimigos à frente, em vez de se deixar cercar.',
+      'Use Colheita. A foice pode puxar os atingidos uma célula na sua direção. Prepare uma saída antes de lançar.',
+    ],
+    resultado:'A foice acertou. Recue para que seus servos fiquem entre você e os sobreviventes. Um abate pode reforçar sua horda.',
+  },
+  redemoinho: {
+    id:'giro', titulo:'Redemoinho', alvo:'barra', treino:['redemoinho'],
+    texto:'O giro atinge os inimigos ao seu redor. Ele custa vida e pode acumular escudo com os acertos.',
+    passos:[
+      'Escolha um inimigo próximo. O centro do giro é você, mesmo quando o alvo está longe.',
+      'Chegue ao lado dele. Se houver mais inimigos, tente manter vários ao seu redor, a uma célula de distância.',
+      'Confira a vida e use Redemoinho. Evite sair do grupo durante o preparo para o golpe alcançar os inimigos.',
+    ],
+    resultado:'O giro acertou. Use ataques básicos enquanto a habilidade recarrega para recuperar vida e encher a fúria.',
+  },
+  investida_de_escudo: {
+    id:'investida', titulo:'Investida brutal', alvo:'barra', treino:['investida_de_escudo'],
+    texto:'Avance em linha, empurre os inimigos e ganhe proteção. O ponto onde você termina importa para o golpe seguinte.',
+    passos:[
+      'Toque no inimigo à frente e alinhe os demais atrás dele. Evite avançar para longe dos aliados.',
+      'Chegue a até duas células do primeiro inimigo. Reserve espaço para o empurrão.',
+      'Use Investida brutal. Acompanhe o avanço e veja onde o alvo parou antes de tentar Redemoinho.',
+    ],
+    resultado:'Você atingiu a linha de frente. Se o empurrão abriu distância, encoste de novo antes de girar.',
+  },
+  forma_lobo: {
+    id:'lobo', titulo:'Forma do lobo', alvo:'barra', treino:['forma_lobo','forma_lobo'],
+    texto:'Entre de lobo para alcançar uma presa. A transformação funciona mesmo sem alvo, mas o golpe de entrada precisa de um inimigo.',
+    passos:[
+      'Escolha uma presa a até cinco células para aproveitar o avanço. Sem inimigos, use a forma para praticar a transformação.',
+      'Ative Forma do lobo. O golpe de entrada avança na direção da presa e pode causar sangramento.',
+      'Use as garras de perto. Depois toque em Forma do lobo outra vez para sair dessa forma e iniciar a recarga.',
+    ],
+    resultado:'Você saiu do lobo. Para formar uma quimera, da próxima vez ative o urso antes de sair.',
+  },
+  forma_urso: {
+    id:'urso', titulo:'Forma do urso', alvo:'barra', treino:['forma_urso','forma_urso'],
+    texto:'Use o urso para abrir espaço. Seu golpe de entrada atordoa e empurra inimigos próximos.',
+    passos:[
+      'Escolha um inimigo e chegue ao lado dele. Sem inimigos, você ainda pode praticar a mudança de forma.',
+      'Toque em Forma do urso. O impacto sai ao seu redor, então entre quando o grupo já estiver perto.',
+      'Aproveite o espaço para recuar ou usar as garras. Toque em Forma do urso outra vez para retirar o urso.',
+    ],
+    resultado:'Você saiu do urso. Em uma quimera, tocar em uma das formas tira apenas essa parte e mantém a outra.',
+  },
+  flecha_perfurante: {
+    id:'tiro', titulo:'Tiro carregado', alvo:'barra', treino:['flecha_perfurante'],
+    texto:'Esta habilidade prepara o próximo ataque básico. A ponta atinge a força total a partir da quarta célula.',
+    passos:[
+      'Escolha um alvo distante e alinhe outro inimigo atrás dele para aproveitar a colisão.',
+      'Toque em Tiro carregado uma vez. O botão aceso indica que a flecha está pronta para o próximo básico.',
+      'Mantenha o ataque básico ligado e o alvo ao alcance. Observe a carga sumir quando a flecha sair.',
+    ],
+    resultado:'O básico consumiu o preparo. A explosão arremessa a vítima e pode ferir quem estiver atrás. Com Mira cheia, o empurrão vai mais longe.',
+  },
+  chuva_de_flechas: {
+    id:'chuva', titulo:'Chuva de flechas', alvo:'barra', treino:['chuva_de_flechas','chuva_de_flechas'],
+    texto:'Posicione a área da salva antes de disparar. Você controla a distância pelo tempo que segura o botão.',
+    passos:[
+      'Toque num inimigo no centro do grupo. Sem inimigos ao alcance, segure o botão para mirar à frente.',
+      'Mantenha Chuva de flechas pressionada. A marca no chão avança enquanto você segura.',
+      'Solte o botão quando a área cobrir o grupo. Mire onde os inimigos estarão quando as flechas caírem.',
+    ],
+    resultado:'A salva acertou a área. Experimente soltar mais cedo contra inimigos que correm na sua direção.',
+  },
+  forja_de_auras: {
+    id:'forja', titulo:'Forja de Auras', alvo:'barra', treino:['forja_de_auras','projetil_fogo'],
+    texto:'O primeiro acerto grava um círculo no chão. Use uma magia comum de outro elemento para criar um golem.',
+    passos:[
+      'Selecione uma presa perto de uma passagem. O círculo aparece onde a Forja acerta.',
+      'Use Forja de Auras e espere o círculo surgir. Se a magia errar, tente outra vez quando recarregar.',
+      'Ande para dentro do círculo. De fora, também vale acertar outro inimigo dentro dele com uma magia de outro elemento.',
+      'Lance Bola de fogo de dentro do círculo. O fogo combina com a Forja de gelo e cria um golem.',
+    ],
+    resultado:'Um golem surgiu. Mantenha os inimigos perto dele para aproveitar os pulsos da aura.',
+  },
+  lanca_errante: {
+    id:'lanca', titulo:'Lança Errante', alvo:'barra', treino:['lanca_errante','projetil_fogo','lanca_errante','lanca_errante'],
+    texto:'A Lança pode buscar alvos sozinha ou seguir sua ordem. Durante o preparo, uma magia comum de outro elemento também pode imbuí-la.',
+    passos:[
+      'Ative Lança Errante perto de inimigos. Procure a indicação Guiar no botão.',
+      'Toque na Lança de novo antes do disparo para assumir a mira. Se preferir o modo automático, basta esperar.',
+      'Toque nos inimigos no mapa na ordem de ataque. Escolha alvos diferentes enquanto a mira estiver ativa.',
+    ],
+    resultado:'Você indicou a rota da Lança. Experimente lançar Bola de fogo durante o preparo para mudar o elemento.',
+  },
+  circulo_petrificacao: {
+    id:'resina', titulo:'Resina Viva', alvo:'barra', treino:['circulo_petrificacao','circulo_petrificacao'],
+    texto:'A Resina adere à vítima e pode se espalhar por contato. Primeiro pratique um frasco puro.',
+    passos:[
+      'Toque em Resina Viva uma vez para preparar. O botão muda para Lançar e a outra fórmula oferece Misturar.',
+      'Escolha uma presa junto de outras ou toque no chão para mirar. Toque de novo em Resina Viva para lançar sem misturar.',
+      'Espere o frasco grudar e use Detonar no terceiro movimento. Se preferir, deixe o pavio terminar.',
+    ],
+    resultado:'A bomba terminou. Para espalhar a Resina, tente deixá-la na vítima enquanto ela se aproxima do grupo.',
+  },
+  circulo_refracao: {
+    id:'eter', titulo:'Éter Abissal', alvo:'barra', treino:['circulo_refracao','circulo_refracao'],
+    texto:'O Éter cria um ponto de atração. Use-o para reunir inimigos antes da implosão.',
+    passos:[
+      'Toque uma vez em Éter Abissal para preparar o frasco. Não escolha Resina desta vez.',
+      'Mire no meio do grupo e repita Éter Abissal para lançar. O terceiro movimento vira Detonar.',
+      'Use Detonar ou espere o pavio terminar para abrir o núcleo de atração.',
+      'Deixe o núcleo puxar os inimigos. Quando o terceiro movimento mostrar Implodir, toque para antecipar o fim ou aguarde.',
+    ],
+    resultado:'A implosão terminou. Compare o efeito de antecipá-la com o de esperar o grupo se reunir.',
+  },
+} as const satisfies Record<string, AulaInicial>;
+
+export const praticas = {
+  ...iniciais,
+  emboscada: {
+    id:'emboscada', titulo:'Traga a presa para os servos', alvo:'barra', treino:['dardo_funesto','ceifa_de_almas'],
+    texto:'Combine as duas habilidades para puxar um inimigo enfraquecido até a sua linha de servos.',
+    passos:[
+      'Escolha um inimigo com bastante vida. Fique atrás dos servos e deixe espaço para recuar.',
+      'Use uma Seta de almas e espere o disparo acertar. Guarde a segunda carga para quem escapar.',
+      'A presa está Definhando. A até quatro células, use Colheita na mesma presa antes de o efeito acabar.',
+    ],
+    resultado:'Você acertou a Colheita enquanto a presa estava Definhando. Recue e deixe os servos segurarem a linha.',
+  },
+} as const satisfies Record<string, AulaInicial>;
+
+export type Pratica = keyof typeof praticas;
+
+export function praticaDe(aula: Licao) {
+  const id = aula.id === 'emboscada' ? aula.id : aula.treino?.[0];
+  if (!id || !Object.hasOwn(praticas,id)) return undefined;
+  const chave = id as Pratica;
+  return praticas[chave].id === aula.id ? chave : undefined;
+}

@@ -92,6 +92,16 @@ export function mostrarMenu(raiz: HTMLElement): void {
     a.append(icone(simbolo), nome, detalhe);
     grade.append(a);
   }
+  const guias = document.createElement('button');
+  guias.type = 'button';
+  guias.className = 'botao-menu';
+  const rotuloGuias = document.createElement('strong');
+  rotuloGuias.textContent = 'Tutoriais e updates';
+  const descricaoGuias = document.createElement('small');
+  descricaoGuias.textContent = 'Novidades, classes e treino';
+  guias.append(icone('pergaminho'), rotuloGuias, descricaoGuias);
+  guias.onclick = () => { void import('./tutoriais/menu').then(m => { m.abrirTutoriais(); }); };
+  grade.append(guias);
   tela.append(grade);
   // Marco 7A: entrada discreta para quem foi convidado a testar.
   const pesquisa = document.createElement('a');

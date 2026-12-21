@@ -121,7 +121,12 @@ function visor(ctx: ContextoSimulacao, op: OpcoesSala) {
       atualizar(terreno, 'Resistência do selo · ' + String(atual.golpe.protecao.vida) + ' · Círculo esgotado');
       atualizar(alvo, [info.emSi ? 'Aliado' : 'Espantalho', 'Vida ' + String(alvoAtual.hp), ...efeitos].join(' · '));
     }
-    atualizar(etapa, fase);
+    const golpe = atual.golpe;
+    if (pedido.sequencia && 'legenda' in golpe && golpe.legenda && !info.acabou) {
+      atualizar(etapa, golpe.legenda);
+      if (autor.retorta?.curas?.length) atualizar(alvo, 'Regenerando · Vida ' + String(Math.ceil(autor.hp)));
+      if (estado.encantos?.length) atualizar(terreno, 'Encantamento ativo · ' + h.nome);
+    } else atualizar(etapa, fase);
     if (info.acabou) {
       parar();
       pausa.hidden = true;

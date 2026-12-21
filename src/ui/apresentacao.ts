@@ -376,6 +376,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   sistema.addEventListener('change', aplicarPreferencias);
 
   const pausa = criarPausa({
+    ctx, ui:o.ui, treino:{ qualidade, reduzido }, partida:o,
     dificuldade: o.dificuldade,
     // Marco 18: a fase gerada mostra a semente (vem do id; as oficiais mostram o próprio id).
     fase: { nome: ctx.fase.nome, semente: (hashTexto(ctx.fase.id) >>> 0).toString(36).toUpperCase().slice(0, 6) },
@@ -500,6 +501,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   return {
     particulas, combos,
     encerrar: () => {
+      pausa.tutoriais.destruir();
       combos.destruir();
       entregaTela.destruir();
       diretor.destruir();
@@ -551,6 +553,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
         }
       }
       const eu = estado.entidades.find((e) => e.id === idLocal);
+      if (!o.observador) pausa.tutoriais.atualizar(eu);
       indicadorCombo.atualizar(estado, ctx, eu);
       const pos = eu ? posicao(eu) : null;
       som.quadro(pos, agoraMs);
