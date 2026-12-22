@@ -6,7 +6,7 @@ import { acaoTecnica } from '../progression/tecnicas';
 import { lerAcaoDoMundo, type AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import type { Celula, Comando, ComandoEmpacotado, Dir8 } from '../core/comandos';
-import { lerIdDaFusao } from '../combat/fusao/receita';
+import { lerIdDaFusao, MAX_MATERIAIS_FUSAO } from '../combat/fusao/receita';
 import { lerFiltroDeLoot } from '../progression/filtro-loot';
 import { ehPonta } from '../combat/runas';
 import { FONTES_OFICIAIS } from '../core/conteudo';
@@ -286,7 +286,13 @@ export function lerComando(v: unknown): Comando | null {
     case 'fundir': {
       const ids = (l: unknown, max: number, valido = id): l is string[] => Array.isArray(l) && l.length <= max && l.every(valido);
       if (!ids(v.partes, 3, idDeSkill) || !ids(v.runas, 2) || !(v.material === null || id(v.material))) return null;
-      return { t: 'fundir', partes: [...v.partes], runas: [...v.runas], material: v.material };
+      if (v.materiais !== undefined && (!ids(v.materiais, MAX_MATERIAIS_FUSAO) || (v.materiais[0] ?? null) !== v.material)) return null;
+      if (v.runaTransmutacao !== undefined && v.runaTransmutacao !== null && !id(v.runaTransmutacao)) return null;
+      return {
+        t: 'fundir', partes: [...v.partes], runas: [...v.runas], material: v.material,
+        ...(v.materiais !== undefined && { materiais: [...v.materiais] }),
+        ...(v.runaTransmutacao !== undefined && { runaTransmutacao: v.runaTransmutacao }),
+      };
     }
     // Marco 51 (D-197): a forja confere a receita, as peças, os materiais, o ouro e a loja do ferreiro.
     case 'forjarMolde':

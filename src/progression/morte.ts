@@ -57,7 +57,7 @@ import { largarItem, largarObjeto, largarOrbeEfeito, largarOuro, largarPerto } f
 import { concederXpDeProgressao, perderXp } from './nivel';
 import { ID_LIVRO_RARO } from './itens';
 import { assinaturaDoLivro, assinaturasNaBolsa } from './livros-equivalentes';
-import { familiaDaHabilidade } from './itens-progressao';
+import { familiasDeEssencia } from './itens-progressao';
 import { sortearItem, sortearReceita } from './sorteio';
 import { pecasDoAbate } from './loot-pecas';
 import { antesDeCair, aoCair } from '../entities/criaturas/morte';
@@ -368,12 +368,16 @@ export function sortearItensDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, 
   if (receita) entregar(receita.id);
   // D-075: essências temáticas têm sorteio independente, sem deslocar o RNG do combate e do loot existente.
   const rngEssencia = criarRng(hashTexto(`${estado.faseId}/${e.id}/${e.nivel}/essencia`));
-  const chance = boss ? ctx.balance.progressaoItens.essenciaBossChancePct : ctx.balance.progressaoItens.essenciaChancePct;
+  const chance = boss ? ctx.balance.progressaoItens.runaTransmutacaoBossChancePct : ctx.balance.progressaoItens.essenciaChancePct;
   if (ctx.modo.sobrevivencia.estudoAvanca && aleatorio(rngEssencia) * 100 < chance) {
-    const familias = [...new Set([e.ataqueBasico, ...e.habilidades].map((h) => familiaDaHabilidade(ctx, h)).filter(Boolean))];
-    const familia = boss ? 'fusao' : familias[inteiro(rngEssencia, 0, Math.max(0, familias.length - 1))] ?? 'arcana';
-    const essencia = ctx.conteudo.itens.get(`essencia_${familia}`);
-    if (essencia) entregar(essencia.id);
+    // 22/12/2026. A runa de transmutação herda o sorteio da antiga essência de fusão.
+    if (boss) entregar('runa_de_transmutacao');
+    else {
+      const familias = [...new Set([e.ataqueBasico, ...e.habilidades].flatMap(h => familiasDeEssencia(ctx, h)))];
+      const familia = familias[inteiro(rngEssencia, 0, Math.max(0, familias.length - 1))] ?? 'arcana';
+      const essencia = ctx.conteudo.itens.get(`essencia_${familia}`);
+      if (essencia) entregar(essencia.id);
+    }
   }
   largarMateriais(estado, ctx, e, entregar);
   largarRunaElemental(estado, ctx, e, entregar);

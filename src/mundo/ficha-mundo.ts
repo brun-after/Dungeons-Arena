@@ -7,7 +7,7 @@
 
 import { migrarCreditoMana } from '../save/migracao-mana';
 import { lerTipoDeSelo } from './selos';
-import { livroAtual } from '../progression/livros-retirados';
+import { atualizarItensDaBolsa, itemAtual } from '../progression/itens-retirados';
 import { lerPersonalizacao } from './barracas';
 import type { AcampamentoDaFicha } from './acampamento-sala';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -73,7 +73,7 @@ function lerItens(v: unknown): ItemNaMochila[] {
   const itens: ItemNaMochila[] = [];
   for (const x of v.slice(0, MAX_ITENS_BANCO)) {
     if (!ehObjeto(x) || typeof x.invId !== 'string' || typeof x.itemId !== 'string' || typeof x.qtd !== 'number' || !Number.isInteger(x.qtd) || x.qtd < 1) continue;
-    itens.push({ invId: x.invId, itemId: livroAtual(x.itemId), qtd: x.qtd, ref: typeof x.ref === 'string' ? x.ref : null });
+    itens.push({ invId: x.invId, itemId: itemAtual(x.itemId), qtd: x.qtd, ref: typeof x.ref === 'string' ? x.ref : null });
   }
   return itens;
 }
@@ -137,7 +137,7 @@ function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDa
   });
   const dropsNoChao = (Array.isArray(v.dropsNoChao) ? v.dropsNoChao : []).flatMap(d => {
     if (!ehObjeto(d) || typeof d.itemId !== 'string' || inteiroNaoNegativo(d.qtd) < 1 || (d.ateMs !== null && typeof d.ateMs !== 'number')) return [];
-    return [{ itemId: livroAtual(d.itemId), qtd: inteiroNaoNegativo(d.qtd), ref: typeof d.ref === 'string' ? d.ref : null, ateMs: d.ateMs === null ? null : numero(d.ateMs) }];
+    return [{ itemId: itemAtual(d.itemId), qtd: inteiroNaoNegativo(d.qtd), ref: typeof d.ref === 'string' ? d.ref : null, ateMs: d.ateMs === null ? null : numero(d.ateMs) }];
   });
   return { acampamento: {
     lonaDono: lerPersonalizacao(v.lonaDono),
@@ -182,10 +182,10 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
   const descobertas = Array.isArray(v.descobertas) ? v.descobertas.filter((x): x is string => typeof x === 'string').slice(0, 500) : [];
   const recargas: Record<string, number> = {};
   if (ehObjeto(v.recargas)) for (const [k, x] of Object.entries(v.recargas)) if (typeof x === 'number' && Number.isFinite(x)) recargas[k] = x;
+  const bolsa = typeof v.versao === 'number' && v.versao >= 3 ? v.personagem.bolsa : migrarCreditoMana(v.personagem.bolsa);
   return {
     versao: VERSAO_FICHA_MUNDO,
-    personagem: (typeof v.versao === 'number' && v.versao >= 3 ? v.personagem
-      : { ...v.personagem, bolsa: migrarCreditoMana(v.personagem.bolsa) }) as unknown as PedidoDePersonagem,
+    personagem: { ...v.personagem, bolsa: atualizarItensDaBolsa(bolsa) } as unknown as PedidoDePersonagem,
     vilaSalva: vila,
     descobertas: [...new Set([`regiao:${reino.inicio}`, ...descobertas])],
     recargas,

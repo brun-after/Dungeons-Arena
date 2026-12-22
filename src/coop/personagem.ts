@@ -18,6 +18,7 @@ import { recalcularFicha } from '../progression/derivados';
 import { caminhosDoRank, nivelParaRank, ticksDeEstudo } from '../progression/habilidades-personagem';
 import { ehDaClasse, ehDeAlgumaClasse, teclaRecusa } from '../progression/habilidades-classe';
 import { empilha } from '../progression/inventario';
+import { familiasDeEssencia } from '../progression/itens-progressao';
 import { cabeNoSlot, NOMES_ATRIBUTOS } from '../progression/itens';
 import { ticksDe } from '../core/tempo';
 import { jogadorDoSave, type RegistroProgresso } from '../save/esquema';
@@ -102,7 +103,20 @@ function conferirConhecida(v: unknown, nivel: number, ctx: ContextoSimulacao): H
     }
     caminhos.push(escolhido);
   }
-  return rank > 0 ? { id, rank, caminhos } : null;
+  if (rank <= 0) return null;
+  const conhecida: HabilidadeConhecida = { id, rank, caminhos };
+  if (Array.isArray(v.essencias)) {
+    const familias = familiasDeEssencia(ctx, id);
+    for (const uso of lista(v.essencias).slice(0, rank - 1)) {
+      if (!ehObjeto(uso) || typeof uso.itemId !== 'string') continue;
+      const p = ctx.conteudo.itens.get(uso.itemId)?.progressao;
+      const r = inteiro(uso.rank);
+      if (p?.tipo !== 'rank' || !familias.includes(p.familia) || !r || r < 2 || r > rank || conhecida.essencias?.some(e => e.rank === r)) continue;
+      const compreensao = limitar(inteiro(uso.compreensao) ?? 0, 0, ctx.balance.alquimia.compreensao.essenciaPct);
+      (conhecida.essencias ??= []).push({ itemId: uso.itemId, rank: r, compreensao });
+    }
+  }
+  return conhecida;
 }
 
 /** Habilidades: ids que existem, rank pelo nível, caminhos válidos e pontos dentro do que os níveis deram. */
@@ -113,7 +127,7 @@ function conferirHabilidades(b: Objeto, bolsa: Bolsa, nivel: number, ctx: Contex
     const c = conferirConhecida(v, nivel, ctx);
     // Marco 24 (D-094): skill exclusiva de outra classe não entra.
     if (!c || vistas.has(c.id) || (ehDeAlgumaClasse(ctx, c.id) && !ehDaClasse(ctx, bolsa, c.id))) continue;
-    if (bolsa.classeId === 'mago' && SUCESSORAS.has(c.id) && ehObjeto(v) && inteiro(v.rankHerdado)) {
+    if ((ehFusao(c.id) || (bolsa.classeId === 'mago' && SUCESSORAS.has(c.id))) && ehObjeto(v) && inteiro(v.rankHerdado)) {
       c.rankHerdado = limitar(inteiro(v.rankHerdado) ?? 1, 1, c.rank);
     }
     vistas.add(c.id);
@@ -132,6 +146,7 @@ function conferirHabilidades(b: Objeto, bolsa: Bolsa, nivel: number, ctx: Contex
     const maior = conhecidas.reduce<HabilidadeConhecida | null>((m, c) => (c.rank > (c.rankHerdado ?? 1) && !ehDaClasse(ctx, bolsa, c.id) && (!m || c.rank > m.rank) ? c : m), null);
     if (!maior) break;
     maior.rank--;
+    if (maior.essencias) maior.essencias = maior.essencias.filter(uso => uso.rank <= maior.rank);
     maior.caminhos = maior.caminhos.slice(0, ctx.balance.habilidades.ranksEvolucao.filter((r) => r <= maior.rank).length);
     excesso--;
   }

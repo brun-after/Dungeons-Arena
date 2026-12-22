@@ -184,7 +184,9 @@ export const SLOTS_BARRA = 6;
 export const SLOTS_CLASSE = 2;
 /** Marco 14: uma habilidade que o personagem conhece, no rank e com os caminhos escolhidos (definitivos). */
 export interface HabilidadeConhecida {
-  rankHerdado?: number; // Rank gratuito antes de a magia do Mago virar comum.
+  rankHerdado?: number; // Ranks da transmutação ou da conversão das magias do Mago.
+  /** Histórico para a descrição. Os bônus já estão incorporados ao rank e à compreensão. */
+  essencias?: { itemId: string; rank: number; compreensao: number }[];
   id: string;
   rank: number;
   caminhos: string[];
@@ -662,7 +664,9 @@ function clonarBolsa(b: Bolsa): Bolsa {
     ...(b.xpPorFase ? { xpPorFase: Object.fromEntries(Object.entries(b.xpPorFase).map(([id, r]) => [id, { ...r }])) } : {}),
     equipamento: Object.fromEntries(Object.entries(b.equipamento).map(([slot, i]) => [slot, copiarItem(i)])) as Bolsa['equipamento'],
     mochila: b.mochila.map((i) => ({ ...i })),
-    conhecidas: b.conhecidas.map((c) => ({ ...c, caminhos: [...c.caminhos] })),
+    conhecidas: b.conhecidas.map((c) => ({
+      ...c, caminhos: [...c.caminhos], ...(c.essencias && { essencias: c.essencias.map(e => ({ ...e })) }),
+    })),
     barra: [...b.barra],
     estudo: b.estudo ? { ...b.estudo } : null,
     missoes: { ...b.missoes },

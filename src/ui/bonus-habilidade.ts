@@ -1,0 +1,94 @@
+import { lerIdDaFusao, materiaisDaReceita } from '../combat/fusao/receita';
+import { fatorRecargaDosMateriais } from '../combat/fusao/fundir';
+import type { MaterialNaMagia } from '../combat/fusao/catalogo';
+import type { Habilidade } from '../combat/habilidades';
+import type { ContextoSimulacao } from '../core/contexto';
+import type { Bolsa } from '../entities/entidade';
+import { familiasDeEssencia } from '../progression/itens-progressao';
+import { iconeDoItem } from './icones';
+import { elemento } from './menu-acessivel';
+import './bonus-habilidade.css';
+
+export interface BonusExibido {
+  fonte: 'essencia' | 'material';
+  titulo: string;
+  detalhe: string;
+  itemId?: string;
+}
+
+const numero = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+
+/** Um uso já registrado e uma previsão de uso têm o mesmo formato. O histórico nunca reaplica bônus. */
+export function efeitoDaEssencia(ctx: ContextoSimulacao, h: Habilidade, rank: number, compreensao: number): string {
+  const antes = ctx.balance.habilidades.ranks[rank - 2];
+  const depois = ctx.balance.habilidades.ranks[rank - 1];
+  const partes = ['Rank ' + String(rank - 1) + ' → ' + String(rank)];
+  const escala = (nome: string, a: number, b: number) => {
+    if (a !== b) partes.push(nome + ' do rank +' + numero(a) + '% → +' + numero(b) + '%');
+  };
+  if (antes && depois) {
+    if (h.formulaDano || h.formulaCura) escala(h.formulaDano && h.formulaCura ? 'Dano e cura' : h.formulaCura ? 'Cura' : 'Dano', antes.danoPct, depois.danoPct);
+    if (h.efeitos.some(e => e.valor > 0)) escala('Efeitos', antes.efeitoPct, depois.efeitoPct);
+  }
+  if (compreensao > 0) partes.push('+' + numero(compreensao) + ' p.p. de compreensão');
+  return partes.join(' · ');
+}
+
+/** Na prévia só há a receita. Na ficha, há também os usos efetivos de essência. */
+export function bonusDaHabilidade(ctx: ContextoSimulacao, h: Habilidade, bolsa?: Bolsa): BonusExibido[] {
+  const saida: BonusExibido[] = [];
+  const receita = lerIdDaFusao(h.id);
+  const materiais = receita ? materiaisDaReceita(receita) : [];
+  const redutores: MaterialNaMagia[] = [];
+  for (const id of materiais) {
+    const m = ctx.conteudo.alquimia.materiais.get(id);
+    const item = ctx.conteudo.itens.get(id);
+    if (!m || !item) continue;
+    const efeitos = [m.texto];
+    if (m.danoPct && h.formulaDano && !m.texto.includes('dano')) efeitos.push((m.danoPct > 0 ? '+' : '') + String(m.danoPct) + '% de dano');
+    if (m.custoVidaPct) efeitos.push(String(m.custoVidaPct) + '% da vida ao lançar');
+    if (m.recargaPct) redutores.push(m);
+    saida.push({ fonte: 'material', itemId: id, titulo: item.nome, detalhe: efeitos.join(' · ') });
+  }
+  if (redutores.length) {
+    const reducao = 100 * (1 - fatorRecargaDosMateriais(redutores));
+    saida.push({ fonte: 'material', titulo: 'Recarga final', detalhe: numero(h.recargaMs / 1000) + ' s · Redução combinada de ' + numero(reducao) + '%' });
+  }
+  const conhecida = bolsa?.conhecidas.find(c => c.id === h.id);
+  for (const uso of conhecida?.essencias ?? []) {
+    const item = ctx.conteudo.itens.get(uso.itemId);
+    if (!item) continue;
+    saida.push({ fonte: 'essencia', itemId: item.id, titulo: item.nome, detalhe: efeitoDaEssencia(ctx, h, uso.rank, uso.compreensao) });
+  }
+  if (bolsa?.compreensaoAcelerada?.includes(h.id) && !conhecida?.essencias?.some(e => e.compreensao > 0)) {
+    saida.push({ fonte: 'essencia', titulo: 'Essência aplicada', detalhe: 'A compreensão já recebeu o impulso único.' });
+  }
+  if (receita && h.rank < ctx.balance.habilidades.rankMax) {
+    const nomes = familiasDeEssencia(ctx, h.id).map(f => ctx.conteudo.itens.get('essencia_' + f)?.nome).filter(Boolean);
+    if (nomes.length) saida.push({ fonte: 'essencia', titulo: 'Aceita', detalhe: nomes.join(' ou ') });
+  }
+  return saida;
+}
+
+export function blocoDeBonus(ctx: ContextoSimulacao, h: Habilidade, bolsa?: Bolsa): HTMLElement | null {
+  const bonus = bonusDaHabilidade(ctx, h, bolsa);
+  if (!bonus.length) return null;
+  const bloco = elemento('div', 'bonus-habilidade');
+  for (const fonte of ['material', 'essencia'] as const) {
+    const itens = bonus.filter(b => b.fonte === fonte);
+    if (!itens.length) continue;
+    const grupo = elemento('section', 'bonus-' + fonte);
+    grupo.append(elemento('strong', 'bonus-titulo', fonte === 'material' ? 'Materiais' : 'Essências'));
+    for (const b of itens) {
+      const linha = elemento('div', 'bonus-linha');
+      const item = b.itemId && ctx.conteudo.itens.get(b.itemId);
+      if (item) linha.append(iconeDoItem(item.icone, item));
+      const texto = elemento('span', '');
+      texto.append(elemento('b', '', b.titulo), ' · ' + b.detalhe);
+      linha.append(texto);
+      grupo.append(linha);
+    }
+    bloco.append(grupo);
+  }
+  return bloco;
+}

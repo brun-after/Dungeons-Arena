@@ -9,10 +9,22 @@ import type { Item } from './itens';
 import { precoDeCompra } from './efeitos-atributo';
 import { precoDaPeca } from './sorteio-pecas';
 
-export function familiaDaHabilidade(ctx: ContextoSimulacao, id: string): string {
+// 22/12/2026. A ponta física usa a essência marcial. O id histórico da essência de Trevas é "sombra".
+const familiaDoElemento = (elemento: string) => elemento === 'trevas' ? 'sombra' : elemento === 'fisico' ? 'tecnica' : elemento;
+
+/** As partes e as runas contam uma vez cada. O material e o nível da fusão não mudam esta lista. */
+export function familiasDeEssencia(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, id: string): string[] {
   const d = definicaoDe(ctx, id);
-  if (!d) return '';
-  return d.familiaEvolucao ?? (d.fusao ? 'fusao' : d.base.elemento ?? (d.base.passiva || !d.base.formulaDano ? 'suporte' : d.base.tipoAtaque === 'fisico' ? 'tecnica' : 'arcana'));
+  if (!d) return [];
+  if (d.base.elementosFusao?.length) return [...new Set(d.base.elementosFusao.map(familiaDoElemento))];
+  // As quatro definições antigas de inimigos também traziam "fusao" como família.
+  if (d.familiaEvolucao && d.familiaEvolucao !== 'fusao') return [familiaDoElemento(d.familiaEvolucao)];
+  if (d.base.elemento) return [familiaDoElemento(d.base.elemento)];
+  return [d.base.passiva || !d.base.formulaDano ? 'suporte' : d.base.tipoAtaque === 'fisico' ? 'tecnica' : 'arcana'];
+}
+
+export function familiaDaHabilidade(ctx: ContextoSimulacao, id: string): string {
+  return familiasDeEssencia(ctx, id)[0] ?? '';
 }
 
 export function aplicarItemDeProgressao(e: Entidade, ctx: ContextoSimulacao, item: Item, tick: number, saida: EventoSimulacao[]): boolean {

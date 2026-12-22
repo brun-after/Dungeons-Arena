@@ -5,6 +5,7 @@ import type { Entidade } from '../entities/entidade';
 import { teclaRecusa } from '../progression/habilidades-classe';
 import { gravura } from './gravuras/icone';
 import { conteudoDaLeitura, linhasAvancadas } from './leitura-habilidade';
+import { blocoDeBonus } from './bonus-habilidade';
 import { acao, elemento, LEITURAS } from './menu-acessivel';
 import { criarModal } from './modal';
 import type { janelaDeTreino } from './treino/janela';
@@ -67,6 +68,8 @@ export function compararHabilidades(ctx: ContextoSimulacao, jogador: () => Entid
       grade.append(carta);
       return { palco, chave, mostrar(n: number) {
         conteudo.replaceChildren();
+        const bonus = blocoDeBonus(ctx,h,b);
+        if (bonus) conteudo.append(bonus);
         conteudoDaLeitura(conteudo,h,j,ctx,n);
         if (n === 2) {
           const linhas = linhasAvancadas(ctx, j, h);

@@ -5,7 +5,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { ehObjeto } from '../src/core/validar';
-import { livroAtual } from '../src/progression/livros-retirados';
+import { itemAtual } from '../src/progression/itens-retirados';
 import { anuncioAtivo, aReceber, type Anuncio, type EstadoDoAnuncio } from '../src/mundo/mercado';
 
 /** Quantos anúncios ativos o quadro carrega de uma vez (a busca e a página são feitas sobre eles). */
@@ -81,7 +81,7 @@ function lerLinha(v: unknown): Anuncio | null {
     id,
     vendedor,
     vendedorNome: nome,
-    item: { invId: it.invId, itemId: livroAtual(it.itemId), qtd: it.qtd, ref: typeof it.ref === 'string' ? it.ref : null },
+    item: { invId: it.invId, itemId: itemAtual(it.itemId), qtd: it.qtd, ref: typeof it.ref === 'string' ? it.ref : null },
     preco,
     liquido,
     criadoEm: Date.parse(criado),

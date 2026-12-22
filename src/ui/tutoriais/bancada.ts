@@ -23,7 +23,7 @@ export function bancadaDeTreino(ctx: ContextoSimulacao, receita: Receita, risco:
   const prontas = risco || runa ? receita.partes.length : receita.partes.length - 1;
   for (const [i,id] of receita.partes.slice(0,prontas).entries()) b.vertices[i] = id;
   if (risco) {
-    b.material = material;
+    if (material) b.materiais.push(material);
     if (runa) b.runas.push(runa);
   }
   const caixa = el('section','guia-bancada');
@@ -31,7 +31,7 @@ export function bancadaDeTreino(ctx: ContextoSimulacao, receita: Receita, risco:
   function proximo() {
     if (risco) return conferiu ? null : 'conferir-risco';
     for (const id of receita.partes) if (!b.vertices.includes(id)) return 'orbe-' + id;
-    if (material && !b.material) return 'peca-' + material;
+    if (material && !b.materiais.includes(material)) return 'peca-' + material;
     if (runa && !b.runas.length) return 'peca-' + runa;
     return null;
   }
@@ -56,8 +56,8 @@ export function bancadaDeTreino(ctx: ContextoSimulacao, receita: Receita, risco:
       comparar.onclick = () => {
         conferiu = true;
         const resumo = el('div','guia-comparar');
-        resumo.append(el('strong','','Sucesso'),el('p','','As habilidades, runas e o material são consumidos. Depois do estudo, equipe a nova magia em Habilidades.'),
-          el('strong','','Falha'), el('p','','As habilidades ficam feridas. Você perde as runas e mantém o material na mochila.'));
+        resumo.append(el('strong','','Sucesso'),el('p','','Você mantém as habilidades intactas e gasta as runas e os materiais. Depois do estudo, equipe a nova magia em Habilidades.'),
+          el('strong','','Falha'), el('p','','As habilidades ficam feridas e perdem a compreensão. Você gasta as runas e mantém os materiais na mochila.'));
         comparar.replaceWith(resumo);
         atualizar();
         resumo.scrollIntoView({ block:'center' });

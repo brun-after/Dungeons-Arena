@@ -16,6 +16,7 @@ export interface OpcaoSeletor {
   classe?: string | null;
   /** 09/11/2026 (D-144): a descrição (a mesma do menu de habilidades), mostrada ao passar o mouse ou o foco. */
   descricao?: readonly string[];
+  bonus?: () => HTMLElement | null;
 }
 
 export interface SeletorBarra {
@@ -51,13 +52,18 @@ export function criarSeletorBarra(raiz: HTMLElement, aoEscolher: (slot: number, 
   const descricao = document.createElement('ul');
   descricao.className = 'descricao-habilidade descricao-seletor';
   descricao.setAttribute('aria-live', 'polite');
-  const descrever = (nome: string, linhas: readonly string[] | undefined) => {
+  const descrever = (nome: string, linhas: readonly string[] | undefined, bonus?: HTMLElement | null) => {
     descricao.textContent = '';
     descricao.hidden = !linhas?.length;
     const titulo = document.createElement('li');
     titulo.className = 'titulo-descricao';
     titulo.textContent = nome;
     descricao.append(titulo);
+    if (bonus) {
+      const linha = document.createElement('li');
+      linha.append(bonus);
+      descricao.append(linha);
+    }
     for (const l of linhas ?? []) {
       const li = document.createElement('li');
       li.textContent = l;
@@ -81,7 +87,7 @@ export function criarSeletorBarra(raiz: HTMLElement, aoEscolher: (slot: number, 
       fechar();
     });
     if (linhas) {
-      const mostrar = () => { descrever(texto, linhas); };
+      const mostrar = () => { descrever(texto, linhas, typeof idIcone === 'string' ? null : idIcone.bonus?.()); };
       b.addEventListener('pointerenter', mostrar);
       b.addEventListener('focus', mostrar);
     }
@@ -94,7 +100,7 @@ export function criarSeletorBarra(raiz: HTMLElement, aoEscolher: (slot: number, 
     titulo.className = 'titulo-seletor';
     titulo.textContent = t('habilidades.escolherNaBarra', { n: slot + 1 });
     const daTecla = opcoes.find((o) => o.id === atual);
-    descrever(daTecla?.nome ?? '', daTecla?.descricao);
+    descrever(daTecla?.nome ?? '', daTecla?.descricao, daTecla?.bonus?.());
     caixa.append(titulo, descricao);
     for (const o of opcoes) caixa.append(opcao(o.nome, o, `barra-${o.id}`, o.id === atual, () => { aoEscolher(slot, o.id); }, o.classe ?? null, o.descricao));
     if (atual) caixa.append(opcao(t('habilidades.tirarDaTecla', { n: slot + 1 }), 'fechar', 'barra-tirar', false, () => { aoEscolher(slot, null); }));

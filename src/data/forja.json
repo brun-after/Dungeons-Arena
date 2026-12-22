@@ -210,8 +210,8 @@
       }
     },
     {
-      "id": "essencia_fusao",
-      "nome": "Essência de fusão",
+      "id": "essencia_vento",
+      "nome": "Essência de vento",
       "texto": "Converte outra essência para esta família.",
       "entrada": [
         {
@@ -222,7 +222,7 @@
       "ouro": 500,
       "saida": {
         "tipo": "item",
-        "item": "essencia_fusao"
+        "item": "essencia_vento"
       }
     },
     {
@@ -370,12 +370,12 @@
       }
     },
     {
-      "id": "converter_fusao",
-      "nome": "Converter essência de fusão",
+      "id": "converter_vento",
+      "nome": "Converter essência de vento",
       "texto": "Duas essências desta família viram uma essência arcana.",
       "entrada": [
         {
-          "item": "essencia_fusao",
+          "item": "essencia_vento",
           "qtd": 2
         }
       ],
@@ -611,6 +611,16 @@
         "tipo": "item",
         "item": "pergaminho_retorno"
       }
+    },
+    {
+      "id": "runa_de_transmutacao",
+      "nome": "Runa de transmutação",
+      "texto": "Permite repetir uma fórmula conhecida para tentar melhorar a raridade da fusão.",
+      "oficio": "alquimista",
+      "grau": 2,
+      "entrada": [{ "item": "essencia_arcana", "qtd": 2 }],
+      "ouro": 500,
+      "saida": { "tipo": "item", "item": "runa_de_transmutacao" }
     },
     {
       "id": "alquimista_essencia_arcana",

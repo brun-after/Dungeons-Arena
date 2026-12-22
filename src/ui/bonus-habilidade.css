@@ -1,0 +1,33 @@
+.bonus-habilidade {
+  display: grid;
+  gap: .38rem;
+  margin: .5rem 0;
+  font-size: .9em;
+  line-height: 1.45;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.bonus-habilidade .bonus-material {
+  color: #ffda96;
+  background: rgb(119 73 20 / 22%);
+}
+.bonus-habilidade .bonus-essencia, .acoes-habilidade .previsao-essencia {
+  color: #94ebdf;
+  background: rgb(19 94 94 / 25%);
+}
+.bonus-habilidade > section, .acoes-habilidade .previsao-essencia {
+  padding: .36rem .58rem;
+  border-inline-start: 2px solid currentColor;
+  border-radius: 0 .3rem .3rem 0;
+}
+.bonus-habilidade .bonus-titulo {
+  display: block;
+  font-size: .84em;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.bonus-linha { display: flex; align-items: center; gap: .38rem; padding: .1rem 0; }
+.bonus-linha > .icone, .previsao-essencia > .icone { width: 1.55em; height: 1.55em; flex: none; vertical-align: middle; }
+.acoes-habilidade .previsao-essencia { flex: 1 0 100%; box-sizing: border-box; min-width: 0; font-size: .9em; }

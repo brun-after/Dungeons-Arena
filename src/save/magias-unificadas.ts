@@ -1,7 +1,7 @@
 import type { ContextoHabilidades } from '../combat/compilar-habilidade';
 import { ehObjeto, type Objeto } from '../core/validar';
 import { assinaturaDoLivro } from '../progression/livros-equivalentes';
-import { livroAtual } from '../progression/livros-retirados';
+import { itemAtual } from '../progression/itens-retirados';
 
 const lista = (v: unknown): unknown[] => Array.isArray(v) ? v : [];
 const rankDe = (c: Objeto): number => typeof c.rank === 'number' && Number.isInteger(c.rank) ? Math.max(1, c.rank) : 1;
@@ -79,7 +79,7 @@ function consolidarBolsa(b: Objeto, mapa: ReadonlyMap<string, string>): Objeto {
   };
   const itens = lista(b.mochila).map(item => {
     if (!ehObjeto(item) || typeof item.itemId !== 'string') return item;
-    const itemId = livroAtual(item.itemId, mapa);
+    const itemId = itemAtual(item.itemId, mapa);
     if (itemId !== item.itemId) alteradas.add(item.itemId);
     return { ...item, itemId, ...(typeof item.ref === 'string' && { ref: atual(item.ref) }) };
   });
@@ -117,7 +117,7 @@ export function migrarMagiasUnificadas(r: Objeto, ctx: ContextoHabilidades): Obj
       if (bolsa === e.bolsa) return e;
       return { ...e, bolsa, habilidades: lista(bolsa.barra).filter(id => typeof id === 'string'), tatica: undefined };
     });
-    const item = (id: unknown) => typeof id === 'string' ? livroAtual(id, ctx.conteudo.magiasRetiradas) : id;
+    const item = (id: unknown) => typeof id === 'string' ? itemAtual(id, ctx.conteudo.magiasRetiradas) : id;
     const objetos = lista(v.objetos).map(o => ehObjeto(o) ? { ...o, itemId: item(o.itemId), itens: lista(o.itens).map(item) } : o);
     return { ...v, entidades, objetos, ...(recargas && { recargas: Object.fromEntries(recargas) }) };
   };

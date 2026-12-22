@@ -117,7 +117,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     const barra = el('div', 'escolha-alquimia');
     pai.append(barra);
     const objetivos = [
-      ['Magias','Habilidade','estrela','Combine habilidades ou use um material. Confira o risco antes de transmutar.'],
+      ['Magias','Habilidade','estrela','Combine habilidades e até três materiais. Confira a chance antes de transmutar.'],
       ['Poções','Poção','pocao','Escolha uma receita, veja o que falta e use um frasco pronto.'],
       ['Portais','Portal','teleporte','Junte fragmentos e abra um caminho para uma região descoberta.'],
     ] as const;
