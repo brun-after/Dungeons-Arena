@@ -20,7 +20,7 @@ import { fundivel } from '../progression/fusao-elemental';
 import { ferreiroAberto } from '../progression/moldes';
 import { desenharMesaDaForja, mesaVazia } from './forja/mesa';
 import { criarModal } from './modal';
-import { nomeDaEntrada } from './nome-do-item';
+import { nomeDaEntrada, rotuloDaOferta } from './nome-do-item';
 import { linhasDaReceita, moldeDaReceita } from './forja/texto-receita';
 import { fatorDaNoite } from '../mundo/vila-noite';
 import { horaDoMundo } from '../mundo/ciclo';
@@ -73,7 +73,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
   /** Marco 51 (21/11/2026, D-197): a mesa da forja (o que está posto nela e a cena), só da tela. */
   const mesa = mesaVazia();
   const assinaturaDe = (bolsa: NonNullable<Entidade['bolsa']>, loja: ObjetoNoMundo) =>
-    JSON.stringify([bolsa.mochila, bolsa.equipamento, bolsa.ouro, bolsa.tomosComprados, loja.objetoId, loja.lote, loja.revendas, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
+    JSON.stringify([bolsa.mochila, bolsa.equipamento, bolsa.atributosBase, o.jogador()?.nivel, bolsa.ouro, bolsa.tomosComprados, loja.objetoId, loja.lote, loja.revendas, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
 
   const modal = criarModal({
     titulo: t('loja.titulo'),
@@ -108,9 +108,14 @@ export function criarLoja(o: OpcoesLoja): Loja {
     iconeItem.setAttribute('aria-hidden', 'true');
     const textos = el('span', 'textos-item');
     // Marco 26 (28/10/2026, D-116): o livro de skill de classe leva a runa da classe.
-    textos.append(comRuna(el('span', `nome-item raridade-${item?.raridade ?? 'comum'}`, rotulo), item ? classeDoItem(ctx.conteudo, item.id) : null));
+    const jogador = o.jogador();
+    const oferta = rotuloDaOferta(rotulo, item);
+    const nome = el('span', `nome-item raridade-${item?.raridade ?? 'comum'}`, oferta);
+    const indicador = indicadorDeEquipamento(ctx, jogador, item);
+    if (indicador) nome.append(' ', indicador);
+    textos.append(comRuna(nome, item ? classeDoItem(ctx.conteudo, item.id) : null));
     const molde = item ? moldeDaReceita(ctx, item.id) : null;
-    const detalhe = nota ?? (molde ? linhasDaReceita(ctx, molde, o.jogador()?.bolsa?.classeId).join(' · ') : item ? resumoDoItem(item, armaDoItem(ctx, item), o.jogador()?.bolsa?.classeId, ctx.balance) : '');
+    const detalhe = nota ?? (molde ? linhasDaReceita(ctx, molde, jogador?.bolsa?.classeId).join(' · ') : item ? resumoDoItem(item, armaDoItem(ctx, item), jogador?.bolsa?.classeId, ctx.balance) : '');
     if (detalhe) textos.append(el('span', 'detalhe-item', detalhe));
     conteudo.append(iconeItem, textos);
     if (qtd > 1) conteudo.append(el('span', 'qtd-item', `×${qtd}`));
@@ -123,7 +128,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
       b.type = 'button';
       b.dataset.chave = acao.chave;
       b.disabled = acao.desligado;
-      b.setAttribute('aria-label', `${acao.texto}: ${rotulo}`);
+      b.setAttribute('aria-label', `${acao.texto}: ${oferta}`);
       b.addEventListener('click', () => { acao.fazer(quantas?.valor() ?? 1); });
       li.append(b);
     }
@@ -166,10 +171,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
       const preco = precoDoItem(item, j, o.ctx, fatorDaOferta(loja,item.id,fatorDaNoite(o.ctx, loja, o.ctx.fase.exterior ? horaDoMundo(agoraDoMundo(), o.ctx.balance.mundo.ciclo).noite : 0)));
       const saldo = saldoLoja(loja,item,o.estado().tick,catalogo.has(item.id));
       if (Number.isFinite(saldo)) rotulo += saldo ? ' · Restam ' + String(saldo) : ' · Esgotado';
-      const oferta = linha(item, rotulo, 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: !saldo || bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
-      const indicador = indicadorDeEquipamento(ctx, j, item);
-      if (indicador) oferta.querySelector('.nome-item')?.append(' ', indicador);
-      return oferta;
+      return linha(item, rotulo, 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: !saldo || bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
     };
     for (const id of estoqueDaLoja(o.estado(), o.ctx, loja)) {
       const item = itens.get(id);

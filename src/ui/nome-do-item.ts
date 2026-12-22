@@ -4,8 +4,17 @@
 
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import type { ContextoSimulacao } from '../core/contexto';
+import { t } from '../i18n';
+import type { Item } from '../progression/itens';
 
 type ContextoDoNome = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
+
+/** Lojas e anúncios usam o requisito da mochila. Os nomes gerados já trazem a abreviação do nível. */
+export function rotuloDaOferta(rotulo: string, item: Item | undefined): string {
+  if (!item) return rotulo;
+  const nivel = t('mochila.requerNivel', { nivel: item.nivelMinimo });
+  return `${rotulo.replace(` · nv ${item.nivelMinimo}`, '')} · ${nivel}`;
+}
 
 export function nomeDaEntrada(ctx: ContextoDoNome, entrada: { itemId: string; ref?: string | null }): string {
   const item = ctx.conteudo.itens.get(entrada.itemId);

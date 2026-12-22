@@ -1,5 +1,6 @@
 import { DURACAO_RECONSTRUCAO, inicioDaVolta } from '../world/reconstrucao';
 import { povoarFontes, renovarFonte } from './fontes';
+import { PREFIXO_SAQUE_NOTURNO } from './noite';
 import { rendimentoDaFonte } from '../modos/regras-por-zona';
 // Os objetos do Mundo (marco 29, 30/10/2026, D-128), montados a partir do exterior gerado:
 // - as lojas dos NPCs (mercador, ferreiro, alquimista) são objetos `loja` com o papel em `ref` e o estoque do reino;
@@ -16,7 +17,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo, TipoObjeto } from '../core/estado';
 import type { EventoSimulacao, MotivoItem } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
-import type { Entidade } from '../entities/entidade';
+import type { Entidade, ItemNaMochila } from '../entities/entidade';
 import { aplicarEfeito } from '../combat/efeitos';
 import { recalcularFicha } from '../progression/derivados';
 import { guardarItem, recusarItem } from '../progression/inventario';
@@ -141,29 +142,46 @@ export function concluirColeta(estado: EstadoJogo, ctx: ContextoSimulacao, e: En
   saida.push({ t: 'coletado', tick: estado.tick, id: e.id, objetoId: o.objetoId, itemId, qtd });
 }
 
-/**
- * Morte fora de dungeon (regra `tumuloNaMorte` do modo): a mochila e o equipado vão para um túmulo no lugar da
- * morte. Fora do PvP (sem fogo amigo), só o dono abre até `donoExclusivoS`; com PvP, qualquer um, na hora.
- */
+/** Uma pilha por célula livre ao alcance da coleta. Em passagens apertadas a lista permite pegar até pilhas sobrepostas. */
+function espalharNaNoite(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, pilhas: ItemNaMochila[], saida: EventoSimulacao[]): void {
+  const prazo = ctx.balance.mundo.tumulo.duracaoS * 1000;
+  const livres: { x: number; y: number }[] = [];
+  const ocupados: { x: number; y: number }[] = [];
+  largarPerto(ctx, e.x, e.y, (x, y) => {
+    if (estado.objetos.some(o => o.x === x && o.y === y)) ocupados.push({ x, y });
+    else livres.push({ x, y });
+    return livres.length === pilhas.length;
+  }, ctx.balance.coletaLoot.raioPegar);
+  const pontos = livres.length ? livres : ocupados;
+  if (!pontos.length) pontos.push(e);
+  for (const [i, m] of pilhas.entries()) {
+    const p = pontos[i % pontos.length] ?? e;
+    largarItem(estado, m.itemId, p.x, p.y, saida, m.qtd, `${PREFIXO_SAQUE_NOTURNO}${estado.proximoId++}`, m.ref, prazo, true);
+  }
+}
+
+/** Fora de dungeon a mochila e o equipamento ficam em um túmulo de dia ou espalhados pelo chão à noite. */
 export function criarTumulo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[], semTumulo = false): void {
   const bolsa = e.bolsa;
   if (!bolsa) return;
-  const itens: string[] = [];
   // 02/11/2026: pedras subsidiadas não se convertem em pedras revendáveis no loot do túmulo.
-  for (const m of bolsa.mochila) if (m.ref !== 'resgate_dungeon') for (let k = 0; k < m.qtd; k++) itens.push(m.itemId);
+  const pilhas = bolsa.mochila.filter(m => m.ref !== 'resgate_dungeon');
   for (const [slot, m] of Object.entries(bolsa.equipamento)) {
     if (!m) continue;
-    itens.push(m.itemId);
+    pilhas.push(m);
     bolsa.equipamento[slot as keyof typeof bolsa.equipamento] = null;
   }
   bolsa.mochila = [];
-  if (itens.length === 0) return;
+  if (pilhas.length === 0) return;
   recalcularFicha(e, ctx);
-  // Marco 44 (15/11/2026, D-178): morto na noite fechada, os itens somem com ele.
   if (semTumulo) {
-    saida.push({ t: 'tumuloCriado', tick: estado.tick, id: e.id, objetoId: '', x: e.x, y: e.y, itens: 0 });
+    espalharNaNoite(estado, ctx, e, pilhas, saida);
+    const itens = pilhas.reduce((total, m) => total + m.qtd, 0);
+    saida.push({ t: 'tumuloCriado', tick: estado.tick, id: e.id, objetoId: '', x: e.x, y: e.y, itens });
     return;
   }
+  const itens: string[] = [];
+  for (const m of pilhas) for (let k = 0; k < m.qtd; k++) itens.push(m.itemId);
   const regras = ctx.balance.mundo.tumulo;
   const liberaTick = pvpEm(ctx.modo, e) ? estado.tick : estado.tick + ticksDe(regras.donoExclusivoS * 1000);
   const objetoId = `t${estado.tick}_${e.id}`;
@@ -188,12 +206,18 @@ function abrirTumulo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o:
   return null;
 }
 
-/** Etapa dos objetos do Mundo: os nós coletados renascem e os túmulos vazios ou vencidos somem. */
+/** O saque da morte vence no mesmo tick que o túmulo venceria, mesmo fora da checagem periódica dos drops. */
+function fimDoSaque(o: ObjetoNoMundo, limite: number): boolean {
+  if (o.tipo === 'tumulo') return o.itens.length === 0 || (o.largadoTick ?? 0) <= limite;
+  return o.tipo === 'item' && (o.largadoTick ?? 0) <= limite && o.objetoId.startsWith(PREFIXO_SAQUE_NOTURNO);
+}
+
+/** Etapa dos objetos do Mundo: os nós coletados renascem e o saque vencido some. */
 export function processarObjetosDoMundo(estado: EstadoJogo, ctx: ContextoSimulacao): void {
   const regras = ctx.balance.mundo;
   povoarFontes(estado, ctx);
   const renascer = ticksDe(regras.coleta.renascerS * 1000);
-  const dura = ticksDe(regras.tumulo.duracaoS * 1000);
+  const limite = estado.tick - ticksDe(regras.tumulo.duracaoS * 1000);
   let some = false;
   for (const o of estado.objetos) {
     const cenario = o.tipo === 'quebravel' || o.ref === 'fonte_natural';
@@ -206,7 +230,7 @@ export function processarObjetosDoMundo(estado: EstadoJogo, ctx: ContextoSimulac
       if (o.ref === 'fonte_natural') some = true;
       else if (!cenario) renovarFonte(estado, ctx, o);
     }
-    if (o.tipo === 'tumulo' && (o.itens.length === 0 || estado.tick >= (o.largadoTick ?? 0) + dura)) some = true;
+    if (fimDoSaque(o, limite)) some = true;
   }
-  if (some) estado.objetos = estado.objetos.filter((o) => (o.ref !== 'fonte_natural' || o.abertoTick > 0) && (o.tipo !== 'tumulo' || (o.itens.length > 0 && estado.tick < (o.largadoTick ?? 0) + dura)));
+  if (some) estado.objetos = estado.objetos.filter((o) => (o.ref !== 'fonte_natural' || o.abertoTick > 0) && !fimDoSaque(o, limite));
 }

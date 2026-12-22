@@ -366,9 +366,6 @@ body:has(#app > .tela-menu) > dialog.modal .guia-lista { scrollbar-color: #60817
 body:has(#app > .tela-menu) > dialog.modal .guia-opcoes input { accent-color: var(--menta); }
 body:has(#app > .tela-menu) > dialog.modal :is(.guia-item p, .destino-detalhe, .dono-party) { color: var(--texto-suave); }
 
-.painel-cartografia .janela-cartografia { border: 1px solid #8f6b47; border-radius: 0.25rem; background: #25191d; }
-.painel-cartografia .legenda-cartografia { color: #e1c8ab; font-size: 0.875rem; }
-
 .grimorio-barra {
   padding: 0.85rem;
   border: 1px solid #886548;

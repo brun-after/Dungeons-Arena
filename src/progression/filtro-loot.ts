@@ -127,8 +127,9 @@ export function entraNoFiltro(ctx: ContextoSimulacao, e: Entidade, item: Item, r
     case 'livro':
       return f.magiasNovas && !conheceMagia(ctx, e, item, ref);
     case 'equipamento':
-      if (querEquiparAuto(ctx, e) && lugarDoEquiparAuto(ctx, e, item)) return true;
-      return f.equipamentos && item.nivelMinimo >= e.nivel - f.abaixo && item.nivelMinimo <= e.nivel + f.acima;
+      // Se já passa pelo filtro, só é preciso simular a troca quando a coleta acontecer.
+      if (f.equipamentos && item.nivelMinimo >= e.nivel - f.abaixo && item.nivelMinimo <= e.nivel + f.acima) return true;
+      return querEquiparAuto(ctx, e) && lugarDoEquiparAuto(ctx, e, item) !== null;
     default: {
       const marcado = item.tipo === 'consumivel' ? f.consumiveis : item.tipo === 'material' ? f.materiais : f.outros;
       return marcado;

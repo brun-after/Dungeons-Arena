@@ -23,7 +23,7 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   j.bolsa.mochila.push({ invId: 'teste-erva', itemId: 'erva_lunar', qtd: 3, ref: null });
   j.bolsa.proximoInv = 1000;
   salvo.registro.estado.entidades = [j];
-  salvo.registro.estado.objetos = [novoObjeto('loja-progresso', 'loja', j.x, j.y)];
+  salvo.registro.estado.objetos = [novoObjeto('loja-progresso', 'loja', j.x, j.y, { itens: ['escudo_madeira', 'paves_do_campanario', 'livro_ceifa_de_almas'] })];
   await page.locator('[data-slot="2"] input[type="file"]').setInputFiles({ name: 'loja.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(salvo)) });
   // O change grava no IndexedDB e redesenha o slot de forma assíncrona.
   await expect(page.locator('[data-slot="2"]').getByRole('link', { name: 'Continuar', exact: true })).toBeVisible();
@@ -33,6 +33,17 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   else await page.keyboard.press('KeyE');
   const loja = page.getByRole('dialog', { name: 'Loja' });
   await expect(loja.locator('[data-chave="comprar-aceleracao_mente_comum"]')).toBeVisible();
+  // O nível limita o uso, sem impedir a compra antecipada. A vitrine gerada exibe o nível uma só vez.
+  const estoque = loja.locator('.estoque-loja');
+  await expect(estoque.locator('[data-chave="comprar-escudo_madeira"]')).toHaveAccessibleName(/Requer nível 1$/);
+  await expect(estoque.locator('[data-chave="comprar-livro_ceifa_de_almas"]')).toHaveAccessibleName(/Requer nível 5$/);
+  const paves = estoque.locator('.linha-item').filter({ has: page.locator('[data-chave="comprar-paves_do_campanario"]') });
+  await expect(paves.locator('.nome-item')).toContainText('Requer nível 24');
+  await expect(paves.locator('.nome-item [role="img"]')).toBeVisible();
+  await expect(paves.getByRole('button')).toBeEnabled();
+  const peca = loja.locator('.vitrine-loja .nome-item').first();
+  await expect(peca).toContainText(/Requer nível \d+/);
+  await expect(peca).not.toContainText(' · nv ');
   const tomo = loja.locator('[data-chave="comprar-tomo_potencial"]');
   await expect(tomo).toContainText('10000');
   const arteLoja = loja.locator('.linha-item:has([data-chave="comprar-tomo_potencial"]) .miniatura-loot');
@@ -74,15 +85,20 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   await expect(mochila.locator('.ordem-item')).toHaveCount(0);
   const erva = mochila.locator('.linha-item').filter({ has: page.locator('[data-chave="soltar-teste-erva"]') });
   await expect(erva.locator('.qtd-item')).toHaveText('×3');
+  await expect(erva.locator('.comparacao-equipamento')).toHaveCount(0);
   await erva.getByRole('button', { name: /^Soltar 1:/ }).click();
   await expect(erva.locator('.qtd-item')).toHaveText('×2');
   await erva.getByRole('button', { name: /^Soltar pilha:/ }).click();
   await expect(erva).toHaveCount(0);
   await expect(mochila.locator('[data-chave="inv-teste-elmo"]')).toBeEnabled();
+  const linha = (id: string) => mochila.locator('.linha-item').filter({ has: page.locator(`[data-chave="inv-teste-${id}"]`) });
+  await expect(linha('elmo').getByRole('img', { name: 'Melhor que o equipado' })).toBeVisible();
   await mochila.locator('[data-chave="inv-teste-elmo"]').click();
   await expect(mochila).toBeVisible();
   await mochila.getByRole('button', { name: 'Equipamentos', exact: true }).click();
   await expect(mochila.locator('[data-chave="slot-cabeca"]')).toBeVisible();
+  await expect(linha('escudo').getByRole('img', { name: 'Melhor que o equipado' })).toBeVisible();
+  await expect(mochila.locator('.slots .comparacao-equipamento')).toHaveCount(0);
   await mochila.locator('[data-chave="inv-teste-escudo"]').click();
   await expect(mochila).toBeVisible();
   await expect(mochila.locator('[data-chave="slot-arma_secundaria"]')).toBeVisible();

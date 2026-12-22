@@ -13,7 +13,7 @@ import type { Balance } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo, RespawnPendente } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 import { PREFIXO_FOCO } from './focos';
-import { ID_CHEFE_NOTURNO } from './noite';
+import { ID_CHEFE_NOTURNO, PREFIXO_SAQUE_NOTURNO } from './noite';
 import { REF_NOTURNO } from './vila-noite';
 
 type Regras = Balance['mundo']['hibernacao'];
@@ -104,7 +104,8 @@ export class Hibernacao {
     for (const o of estado.objetos) {
       const objetivo = this.prefixoAtivo && o.objetoId.startsWith(this.prefixoAtivo);
       const temporario = o.ref?.startsWith('acampamento:') || o.ref === 'errante' || o.objetoId.startsWith('encontro_') || o.objetoId.startsWith('evento-mercador:') || o.ref === SAIDA_MERCADOR || o.ref === REF_NOTURNO;
-      if (!objetivo && !temporario && !SEMPRE_ACORDADOS.has(o.tipo) && longe(o)) this.bloco(o.x, o.y).objetos.push(o);
+      const saqueDaMorte = o.tipo === 'item' && o.objetoId.startsWith(PREFIXO_SAQUE_NOTURNO);
+      if (!objetivo && !temporario && !saqueDaMorte && !SEMPRE_ACORDADOS.has(o.tipo) && longe(o)) this.bloco(o.x, o.y).objetos.push(o);
       else objetos.push(o);
     }
     estado.objetos = objetos;

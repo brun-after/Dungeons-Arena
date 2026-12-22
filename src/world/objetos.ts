@@ -143,16 +143,18 @@ const VIZINHANCA: readonly (readonly [number, number])[] = [
  * nunca sob uma árvore, um rochedo, um arbusto ou uma peça do cenário (o item sumia embaixo dela); sem lugar nas
  * vizinhas, tenta o anel seguinte.
  */
-export function largarPerto(ctx: ContextoSimulacao, x0: number, y0: number, largar: (x: number, y: number) => boolean): boolean {
+export function largarPerto(ctx: ContextoSimulacao, x0: number, y0: number, largar: (x: number, y: number) => boolean, raio = 2): boolean {
   for (const [dx, dy] of VIZINHANCA) {
     const x = x0 + dx;
     const y = y0 + dy;
     if (chaoAVista(ctx.fase, x, y) && largar(x, y)) return true;
   }
-  for (let dy = -2; dy <= 2; dy++) {
-    for (let dx = -2; dx <= 2; dx++) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) !== 2) continue;
-      if (chaoAVista(ctx.fase, x0 + dx, y0 + dy) && largar(x0 + dx, y0 + dy)) return true;
+  for (let r = 2; r <= raio; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        if (chaoAVista(ctx.fase, x0 + dx, y0 + dy) && largar(x0 + dx, y0 + dy)) return true;
+      }
     }
   }
   return false;
@@ -175,7 +177,7 @@ export function largarObjeto(
   return true;
 }
 
-/** Coloca um item (`qtd` unidades) no mundo, se a célula estiver livre de outro objeto. */
+/** Coloca uma pilha no chão. Só o saque da morte admite sobreposição se faltarem células livres. */
 export function largarItem(
   estado: EstadoJogo,
   itemId: string,
@@ -186,8 +188,9 @@ export function largarItem(
   objetoId = `d:${estado.proximoId++}`,
   ref: string | null = null,
   prazoMs?: number,
+  permitirSobreposicao = false,
 ): boolean {
-  if (ocupada(estado, x, y)) return false;
+  if (!permitirSobreposicao && ocupada(estado, x, y)) return false;
   estado.objetos.push(novoObjeto(objetoId, 'item', x, y, { valor: qtd, itemId, ref, largadoTick: estado.tick, ...(prazoMs !== undefined && { prazoMs }) }));
   saida.push({ t: 'objetoSurgiu', tick: estado.tick, objetoId, tipo: 'item', x, y });
   return true;

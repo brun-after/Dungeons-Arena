@@ -55,10 +55,8 @@ export function itensEquipados(bolsa: Bolsa, itens: Catalogo<Item>): Item[] {
   return lista;
 }
 
-/** Ficha efetiva de quem tem `bolsa`, só a partir da base, do nível e do equipamento. */
-export function derivarFicha(bolsa: Bolsa, nivel: number, ctx: Pick<ContextoSimulacao, 'balance' | 'conteudo'>): FichaDerivada {
-  const { balance } = ctx;
-  const equipados = itensEquipados(bolsa, ctx.conteudo.itens);
+/** Mesmas contas para a ficha e para simular trocas sem alterar a bolsa. */
+export function efeitoDoEquipamento(bolsa: Bolsa, equipados: readonly Item[], defesaPassiva: number, balance: ContextoSimulacao['balance']) {
   const atributos = { ...bolsa.atributosBase };
   for (const nome of NOMES_ATRIBUTOS) {
     let fixos = 0;
@@ -75,13 +73,21 @@ export function derivarFicha(bolsa: Bolsa, nivel: number, ctx: Pick<ContextoSimu
       balance.atributos.maximo,
     );
   }
-  const passivas = passivasDaBolsa(ctx, bolsa);
-  const soma = (f: (p: (typeof passivas)[number]) => number) => passivas.reduce((s, p) => s + f(p), 0);
   const mults = equipados.map((i) => multiplicadoresDoItem(i, balance));
   const danoPct = mults.reduce((s, m) => s + m.danoPct, 0);
   const defesaPct = mults.reduce((s, m) => s + m.defesaPct, 0);
-  const defesaBruta = bolsa.defesaBase + equipados.reduce((s, i) => s + i.bonusDefesa, 0) + soma((p) => p.defesa);
+  const defesaBruta = bolsa.defesaBase + equipados.reduce((s, i) => s + i.bonusDefesa, 0) + defesaPassiva;
   const defesa = Math.max(0, Math.round(defesaBruta * (1 + defesaPct / 100)));
+  return { atributos, defesa, danoPct, defesaPct };
+}
+
+/** Ficha efetiva de quem tem `bolsa`, só a partir da base, do nível e do equipamento. */
+export function derivarFicha(bolsa: Bolsa, nivel: number, ctx: Pick<ContextoSimulacao, 'balance' | 'conteudo'>): FichaDerivada {
+  const { balance } = ctx;
+  const passivas = passivasDaBolsa(ctx, bolsa);
+  const soma = (f: (p: (typeof passivas)[number]) => number) => passivas.reduce((s, p) => s + f(p), 0);
+  const equipados = itensEquipados(bolsa, ctx.conteudo.itens);
+  const { atributos, defesa, danoPct, defesaPct } = efeitoDoEquipamento(bolsa, equipados, soma(p => p.defesa), balance);
   // 07/11/2026 (D-136): a vida base segue o catálogo da classe (um ajuste dela vale também para quem já existe, no
   // save e no Mundo); a da bolsa fica só para quem não tem classe no catálogo.
   const hpBase = (ctx.conteudo.classes.get(bolsa.classeId)?.hpBase ?? bolsa.hpBase) + (nivel - 1) * balance.xp.hpPorNivel;

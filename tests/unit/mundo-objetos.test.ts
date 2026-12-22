@@ -2,6 +2,9 @@
 // dungeon, os pedidos ao servidor e os objetos montados a partir do exterior.
 
 import { describe, expect, it } from 'vitest';
+import { estadoPublico } from '../../src/arena/estado-publico';
+import { recortarPorInteresse } from '../../src/arena/interesse';
+import { idGerada } from '../../src/combat/chave-habilidade';
 import type { Comando } from '../../src/core/comandos';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { buscarEntidade, criarEstado, type ObjetoNoMundo } from '../../src/core/estado';
@@ -10,6 +13,7 @@ import { simular, type EventoSimulacao } from '../../src/core/simulacao';
 import { ticksDe } from '../../src/core/tempo';
 import type { Entidade } from '../../src/entities/entidade';
 import { criarJogador } from '../../src/entities/fabrica';
+import { Hibernacao } from '../../src/mundo/hibernacao';
 import { criarTumulo, objetosDoExterior } from '../../src/mundo/objetos-mundo';
 import { guardarItem } from '../../src/progression/inventario';
 import { gerarExterior } from '../../src/world/gerador-exterior';
@@ -23,8 +27,9 @@ function obter<T>(v: T | undefined | null, nome: string): T {
 
 const CANAL = ticksDe(BALANCE_PADRAO.mundo.coleta.canalMs);
 
-function cenario(modoId = 'mundo') {
-  const ctx = contexto(faseDeTexto(SALA_ABERTA), BALANCE_PADRAO, modoId);
+function cenario(modoId = 'mundo', noite = 0) {
+  const base = contexto(faseDeTexto(SALA_ABERTA), BALANCE_PADRAO, modoId);
+  const ctx = { ...base, modo: { ...base.modo, noite } };
   const estado = criarEstado({ semente: 5, faseId: 'teste' });
   const classe = obter(CONTEUDO.classes.get('guerreiro'), 'classe');
   for (const [id, x, y] of [['j', 3, 5], ['outro', 8, 8]] as const) estado.entidades.push(criarJogador(classe, id, x, y, BALANCE_PADRAO));
@@ -129,6 +134,75 @@ describe('túmulo', () => {
   it('a regra do modo cria o túmulo na morte só no Mundo', () => {
     expect(contexto(faseDeTexto(SALA_ABERTA), BALANCE_PADRAO, 'mundo').modo.tumuloNaMorte).toBe(true);
     expect(contexto(faseDeTexto(SALA_ABERTA), BALANCE_PADRAO, 'campanha').modo.tumuloNaMorte).toBeUndefined();
+  });
+});
+
+describe('morte na noite fechada', () => {
+  it('espalha pilhas, livro e equipamento sem lápide, visíveis e coletáveis por quem está perto', () => {
+    const c = cenario('mundo', 1);
+    const bolsa = obter(c.e().bolsa, 'bolsa');
+    const arma = obter(bolsa.equipamento.arma_principal, 'arma');
+    const ref = idGerada(9, 10);
+    bolsa.mochila = [
+      { invId: 'a', itemId: 'tocha', qtd: 7, ref: null },
+      { invId: 'b', itemId: 'livro_raro', qtd: 1, ref },
+      { invId: 'c', itemId: 'pedra_runica', qtd: 1, ref: 'resgate_dungeon' },
+    ];
+    c.objeto(novoObjeto('ocupado', 'bau', 3, 5));
+    c.e().hp = 0;
+    c.tick();
+    expect(c.e().morto).toBe(true);
+    expect(bolsa.mochila).toHaveLength(0);
+    expect(bolsa.equipamento.arma_principal).toBeNull();
+    expect(c.de('tumuloCriado')).toMatchObject([{ objetoId: '', itens: 9 }]);
+    expect(c.estado.objetos.some(o => o.tipo === 'tumulo')).toBe(false);
+    const outro = c.e('outro');
+    outro.x = outro.px = 5;
+    outro.y = outro.py = 5;
+    const visao = recortarPorInteresse(estadoPublico(c.estado), outro.id, c.ctx.balance.coletaLoot.raioLista);
+    const loot = visao.objetos.filter(o => o.tipo === 'item');
+    expect(loot.map(o => [o.itemId, o.valor, o.ref])).toEqual([
+      ['tocha', 7, null], ['livro_raro', 1, ref], [arma.itemId, 1, arma.ref],
+    ]);
+    expect(new Set(visao.objetos.map(o => [o.x, o.y].join(','))).size).toBe(4);
+    expect(c.de('objetoSurgiu').map(ev => ev.objetoId)).toEqual(loot.map(o => o.objetoId));
+    const livro = obter(loot.find(o => o.itemId === 'livro_raro'), 'livro');
+    c.tick('outro', { t: 'pegarLoot', objetoId: livro.objetoId });
+    expect(outro.bolsa?.mochila.some(m => m.ref === ref)).toBe(true);
+    expect(c.estado.objetos.some(o => o.objetoId === livro.objetoId)).toBe(false);
+  });
+
+  it('expira em 5 minutos mesmo após o amanhecer e com a região vazia', () => {
+    const c = cenario('mundo', 1);
+    c.estado.tick = 17;
+    c.e().hp = 0;
+    c.tick();
+    c.ctx.modo.noite = 0;
+    c.estado.entidades = [];
+    new Hibernacao(c.ctx.balance.mundo.hibernacao).conferir(c.estado, true);
+    const fim = 17 + ticksDe(300_000);
+    c.estado.tick = fim - 1;
+    c.tick();
+    const loot = c.estado.objetos.filter(o => o.tipo === 'item');
+    expect(loot.length).toBeGreaterThan(0);
+    expect(loot.every(o => o.largadoTick === 17 && o.prazoMs === 300_000)).toBe(true);
+    c.tick();
+    expect(c.estado.objetos.some(o => o.tipo === 'item')).toBe(false);
+  });
+
+  it('não perde pilhas quando faltam células livres', () => {
+    const c = cenario('mundo', 1);
+    const ctx = { ...c.ctx, fase: faseDeTexto(['#####', '#.###', '#####']) };
+    const bolsa = obter(c.e().bolsa, 'bolsa');
+    bolsa.mochila = Array.from({ length: ctx.balance.inventario.capacidade }, (_, i) => (
+      { invId: String(i), itemId: 'tocha', ref: null, qtd: 10 }
+    ));
+    c.e().x = c.e().y = 1;
+    criarTumulo(c.estado, ctx, c.e(), c.eventos, true);
+    expect(c.estado.objetos.every(o => o.x === 1 && o.y === 1)).toBe(true);
+    const tochas = c.estado.objetos.filter(o => o.itemId === 'tocha');
+    expect(new Set(tochas.map(o => o.objetoId)).size).toBe(ctx.balance.inventario.capacidade);
+    expect(tochas.every(o => o.valor === 10)).toBe(true);
   });
 });
 

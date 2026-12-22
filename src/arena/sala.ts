@@ -158,6 +158,9 @@ export class SalaArena {
     return this.sessoes.size;
   }
 
+  /** A simulação ainda precisa existir depois do prazo normal de sala vazia? */
+  manterSalaVazia?(): boolean;
+
   /**
    * Contadores acumulados da sala desde a criação. São monotônicos: quem sai não tira o que já
    * foi enviado (a soma por sessão ficava negativa quando um jogador saía).
