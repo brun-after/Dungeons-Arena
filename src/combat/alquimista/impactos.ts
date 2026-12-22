@@ -2,11 +2,11 @@ import { potenciaNaDistancia } from './alcance';
 import { origemTracao, registrarTracao } from './tracao';
 import type { Celula } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
-import { novoId, type EstadoJogo } from '../../core/estado';
+import { buscarEntidade, novoId, type EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { vivo, type Entidade } from '../../entities/entidade';
 import { vizinhosDe } from '../../entities/vizinhanca';
-import { podeAtingir, podeFerir } from '../../modos/relacao';
+import { podeAjudar, podeAtingir, podeFerir } from '../../modos/relacao';
 import { efeitosDeSintonia } from '../../progression/sintonia';
 import { fonteDaHabilidade } from '../acao';
 import { aplicarEfeito } from '../efeitos';
@@ -64,17 +64,23 @@ export function puxarPeloEter(s: EstadoJogo, ctx: ContextoSimulacao, o: Entidade
   return true;
 }
 
+type Credito = Pick<Bomba, 'aliadoXp'>;
+
 /** Uma colisão usa a mesma rolagem, defesas, runa, XP e autoria dos demais golpes. */
-export function ferir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, a: Formula, mult: number, out: EventoSimulacao[], b?: Bomba, i = 0, id?: number) {
+export function ferir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, a: Formula, mult: number, out: EventoSimulacao[], origem?: Bomba | Credito, i = 0, id?: number) {
   if (!vivo(o) || !podeAtingir(e, o, ctx.modo)) return;
   const h = habilidadeDoAtor(ctx, e, idFormula(a), s.tick);
   if (!h) return;
+  const b = origem && 'fonte' in origem ? origem : undefined;
   const base = b?.fonte ?? fonteDaHabilidade(e, ctx, s.tick, h);
+  // Só o crédito muda. A fonte, o dano e os efeitos da fórmula continuam sendo do Alquimista.
+  const aliado = origem?.aliadoXp && buscarEntidade(s, origem.aliadoXp);
+  const creditoId = aliado && aliado.bolsa && podeAjudar(e, aliado, ctx.modo) && podeAtingir(aliado, o, ctx.modo) ? aliado.id : undefined;
   const hab = { ...h, formulaDano: h.formulaDano ?? '1d6', formulaCura: null, efeitos: [], tags: [...h.tags, 'reacao_retorta'] };
   aplicarImpacto(s, ctx, o, { acaoId: id ?? b?.id ?? novoId(s), fonte: { ...base, multDano: base.multDano * mult }, hab, indice: i,
-    secundario: !!i, mira: ponto(b ?? o) }, out);
+    secundario: !!i, mira: ponto(b ?? o), ...(creditoId && { creditoId }) }, out);
 }
-export function propriedade(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, p: Preparo, centro: Celula, out: EventoSimulacao[]) {
+export function propriedade(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, p: Preparo & Credito, centro: Celula, out: EventoSimulacao[]) {
   if (!vivo(o)) return;
   const origem = { id: e.id, ...ponto(centro) };
   if (contem(p, 'resina')) {
@@ -87,7 +93,7 @@ export function propriedade(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
   if (par(p,'resina','oleo')) return;
   if (contem(p, 'oleo') || contem(p, 'mercurio')) {
     const bateu = !deslocar(s, ctx, o, de, contem(p, 'oleo') ? 3 : 2);
-    if (bateu && contem(p, 'mercurio')) ferir(s, ctx, e, o, 'mercurio', 0.35, out);
+    if (bateu && contem(p, 'mercurio')) ferir(s, ctx, e, o, 'mercurio', 0.35, out, p.aliadoXp ? { aliadoXp: p.aliadoXp } : undefined);
   } else if (contem(p, 'fulminato') && !contem(p, 'eter')) deslocar(s, ctx, o, de, 1);
 }
 
@@ -107,7 +113,7 @@ export function aplicarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidad
     if (outro) ferir(s, ctx, e, outro, 'enxofre', 0.4, out);
   }
 }
-export function explosao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: Celula, p: Preparo, r: number, mult: number, out: EventoSimulacao[], b?: Bomba) {
+export function explosao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: Celula, p: Preparo & Credito, r: number, mult: number, out: EventoSimulacao[], b?: Bomba) {
   const local = ponto(c);
   const id = b?.id ?? novoId(s);
   const sintonia = b ? efeitosDeSintonia(ctx, e, 'circuloAplica', s.tick) : [];
@@ -126,7 +132,7 @@ export function explosao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: 
       historico.push(o.id);
     }
     const queda=b ? potenciaNaDistancia(distancia(o,c),r) : 1;
-    ferir(s, ctx, e, o, p.a, mult*queda*(1-.25*anteriores), out, b, i, id);
+    ferir(s, ctx, e, o, p.a, mult*queda*(1-.25*anteriores), out, b ?? p, i, id);
     if (anteriores) continue;
     // O Verniz dá um passo de deslize e endurece onde a vítima ainda pode pisar.
     if (par(p,'resina','oleo')) deslocar(s,ctx,o,distancia(c,o)<.7?e:c,1);

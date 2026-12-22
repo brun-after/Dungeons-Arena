@@ -41,6 +41,26 @@ function ator(acervo = new AcervoDaRetorta()) {
 }
 
 describe('sinais 3D de Alquimia no personagem', () => {
+  it('a manopla recolhe em Atrair e avança em Repelir sem deslocar a raiz', () => {
+    const acervo = new AcervoDaRetorta();
+    function alcance(tipo: 'atrair' | 'repelir', progresso: number, reduzido = false) {
+      const { efeito, quadro, direita, raiz, camera, malhas } = ator(acervo);
+      const origem = raiz.position.clone();
+      efeito.atualizar({ pressao: 18 }, { tick: 5, agoraMs: 420*progresso, reduzido,
+        controle: { tipo, progresso, angulo: 0 } }, camera, []);
+      const mao = malhas.worldToLocal(direita.getWorldPosition(new Vector3()));
+      expect(raiz.position).toEqual(origem);
+      expect(malhas.luz.count).toBe(reduzido ? 1 : 7);
+      quadro({ pressao: 18 });
+      expect(malhas.visible).toBe(false);
+      return mao.z;
+    }
+    expect(alcance('atrair', .2) - alcance('atrair', .62)).toBeGreaterThan(.15);
+    const estendida = alcance('repelir', .62);
+    expect(estendida - alcance('repelir', .2)).toBeGreaterThan(.15);
+    expect(alcance('repelir', .62, true)).toBeLessThan(estendida);
+  });
+
   it('as duas mãos erguem a ampola de Éter a 5× e o voo se solta do corpo até a mira', () => {
     const { efeito, quadro, mao, direita, raiz, camera, malhas } = ator();
     const r = { pressao: 0, preparo: { a:'enxofre' as const } };

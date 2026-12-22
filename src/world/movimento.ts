@@ -310,6 +310,10 @@ function ajustarImpulso(e: Entidade, andou: boolean, freio: number, dtMs: number
 
 /** Integra o movimento de uma única entidade por um tick (usado também pela predição do cliente). */
 export function integrarEntidade(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number, grade?: GradeDeCorpos) {
+  // O servo que embarcou ou assumiu um posto não volta ao destino do salto anterior.
+  if (e.movimentoClasse?.modo?.trampolim !== undefined && (e.invocacao?.posto || (e.invocacao?.nevoaAteTick ?? 0) > estado.tick)) {
+    delete e.movimentoClasse.modo;
+  }
   const passageiro = e.movimentoClasse?.passageiroDe;
   if (passageiro) {
     const passo = passoNaNevoa(estado, ctx, e, passageiro, dtMs);
@@ -365,7 +369,7 @@ export function integrarEntidade(e: Entidade, estado: EstadoJogo, ctx: ContextoS
 }
 
 /** D-171: para onde o corpo quer andar agora (o próximo ponto do caminho ou a direção), sem andar; null parado. */
-function rumoPretendido(e: Entidade): { dx: number; dy: number } | null {
+export function rumoPretendido(e: Entidade): { dx: number; dy: number } | null {
   const wp = e.waypoints[0] ?? e.caminho[0];
   if (wp) return { dx: wp.x - e.px, dy: wp.y - e.py };
   if (e.direcao === 'parado') return null;
@@ -417,6 +421,12 @@ function andarNaTirolesa(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao
 function andarNoSalto(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number): void {
   const m = e.movimentoClasse?.modo;
   if (!m || m.x === undefined || m.y === undefined) return;
+  if (m.trampolim !== undefined && m.velocidade === 0) {
+    const rumo = rumoPretendido(e);
+    if (rumo) { m.rumoX = rumo.dx; m.rumoY = rumo.dy; }
+    if (estado.tick + 1 >= (m.saltoAteTick ?? estado.tick)) fimDoSalto(estado, ctx, e, saida);
+    return;
+  }
   const dx = m.x - e.px;
   const dy = m.y - e.py;
   const d = Math.hypot(dx, dy);

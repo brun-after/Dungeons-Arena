@@ -1,5 +1,6 @@
 import { vetorDoOlhar } from '../combat/orientacao';
 import { tiroLivre } from '../combat/linha-de-tiro';
+import { noLimiteDeBombas } from '../combat/alquimista/controles';
 import { formulaDe, idFormula } from '../combat/alquimista/tipos';
 // O alvo das habilidades de suporte de alvo único (09/11/2026, D-144): buffs, curas e escudos. Por padrão vão no
 // próprio personagem; com Shift, no aliado ou invocação por perto com a menor vida (jogadores primeiro); e quem tocou
@@ -80,7 +81,7 @@ export function criarAlvoDeSuporte(o: OpcoesAlvoDeSuporte): AlvoDeSuporte {
     esquecer,
     mirarChao: (c) => {
       const eu = o.jogador();
-      if (!eu?.retorta?.preparo) return false;
+      if (!eu?.retorta?.preparo || noLimiteDeBombas(o.estado(),o.ctx,eu)) return false;
       esquecer();
       terreno = c;
       return true;

@@ -113,6 +113,7 @@ export const chaveDoChefe = (preset: string): string | null => (Object.hasOwn(CH
 export const OSSOS_DAS_PERNAS = /^(root|pelvis|thigh|calf|foot|ball)/i;
 
 export interface PedidoVivo {
+  quique?: number | undefined;
   deslize?: import('./pose-deslize').PoseDeslize | undefined;
   instanteRetorta?: import('./instante-retorta').InstanteDaRetorta | undefined;
   retorta?: import('../../combat/alquimista/tipos').Retorta | undefined;

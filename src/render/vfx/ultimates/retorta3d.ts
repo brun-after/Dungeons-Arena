@@ -1,12 +1,13 @@
 import { raioDeRuptura, RAIO_IMPLOSAO, RAIO_IMPLOSAO_CACO } from '../../../combat/alquimista/alcance';
 import { corposEmTracao, materiaEmTracao } from './retorta-tracao';
+import { trampolins3d } from './trampolim-visual';
 import type { Scene } from 'three';
 import type { Celula } from '../../../core/comandos';
 import type { EstadoJogo } from '../../../core/estado';
 import { DT_MS } from '../../../core/loop';
 import { contem, type Bomba, type Residuo } from '../../../combat/alquimista/tipos';
 import type { UltimateAlquimica } from '../../../combat/alquimista/ultimates-tipos';
-import { alturaBomba, TINTA } from './retorta-visual';
+import { alturaBomba, COR_CONTROLE, hospedeiroDoFrasco, TINTA } from './retorta-visual';
 import { ciclo, LotesAlquimicos, type Altura } from './retorta-lotes';
 import { aderencia, atracao, campo, explodir, prever, type MiraAlquimica, type Ruptura } from './retorta-reacoes';
 import { ultimate } from './retorta-fenomenos';
@@ -76,7 +77,7 @@ export class Retorta3d {
     }
   }
 
-  private lembrar(s:EstadoJogo, p:Bomba | UltimateAlquimica | Residuo, h:number, t:number) {
+  private lembrar(s:EstadoJogo, p:Bomba | UltimateAlquimica | Residuo, h:number, t:number, centro:Celula=p) {
     let r=this.rastros.get(p.id);
     const bomba='chegada' in p;
     if (!r) {
@@ -90,7 +91,7 @@ export class Retorta3d {
       this.rastros.set(p.id,r);
     }
     r.quadro=this.numero;
-    r.x=p.x; r.y=p.y; r.altura=h;
+    r.x=centro.x; r.y=centro.y; r.altura=h;
     if (!bomba) return;
     if (r.quicou!==p.quicou) {
       if(r.tick>=0 && !p.fragmento && this.rupturas.length<MAX_RUPTURAS) this.rupturas.push({
@@ -120,16 +121,16 @@ export class Retorta3d {
     }
   }
 
-  private bomba(s:EstadoJogo,b:Bomba,t:number) {
+  private bomba(s:EstadoJogo,b:Bomba,t:number,alvo?:Celula) {
     const p=this.palco;
     const a=TINTA[b.a], outra=b.b?TINTA[b.b]:a;
-    const piso=p.altura(b.x,b.y);
+    const centro=b.transportada ? b : alvo ?? b;
+    const piso=p.altura(centro.x,centro.y);
     const voo=!b.presa && !b.fixada && (b.captura!==undefined || s.tick<b.chegada && Math.hypot(b.vx,b.vy)>.01);
-    const alvo=b.presa?s.entidades.find(e=>e.id===b.presa&&!e.morto):undefined;
     // Deslocamento para o ombro voltado à câmera. A cola continua conectada ao corpo quando ele anda.
     const x=alvo?alvo.x+.34:b.x, y=alvo?alvo.y+.04:b.y;
     const h=piso+(alvo ? 0.94:voo?alturaBomba(b,s.tick):b.fragmento ? 0.14:.254);
-    this.lembrar(s,b,h,t);
+    this.lembrar(s,b,h,t,centro);
     const ang=Math.atan2(b.vx,b.vy);
     const giro=voo?(s.tick-b.desdeTick)*.14:alvo ? 0.44:0;
     if(b.fragmento) {
@@ -143,8 +144,8 @@ export class Retorta3d {
     if(b.fixada) p.peca('seiva',0x875013,x,y,piso+.041,.63,.12,.47,0,b.id,0,TINTA.resina);
     if(voo && b.controle && !alvo && b.captura===undefined) {
       const dono=s.entidades.find(e=>e.id===b.donoId);
-      if(dono && b.controle==='atrair') atracao(p,b,dono,p.altura(dono.x,dono.y)+.8,t*2.6,a,false,h);
-      if(dono && b.controle==='repelir') atracao(p,dono,b,h,t*2.6,outra);
+      if(dono && b.controle==='atrair') atracao(p,b,dono,p.altura(dono.x,dono.y)+.8,t*2.6,COR_CONTROLE.atrair,false,h);
+      if(dono && b.controle==='repelir') atracao(p,dono,b,h,t*2.6,COR_CONTROLE.repelir);
     }
     if (!voo) {
       // O prazo da aderência não é um pavio. O frasco à espera de Detonar mantém só o brilho.
@@ -161,7 +162,7 @@ export class Retorta3d {
     }
   }
 
-  quadro(s:EstadoJogo, agoraMs=s.tick*DT_MS, vista?:readonly number[], jogador?:Celula|null, mira?:MiraAlquimica):void {
+  quadro(s:EstadoJogo, agoraMs=s.tick*DT_MS, vista?:readonly number[], jogador?:Celula|null, mira?:MiraAlquimica, reduzido=false):void {
     const p=this.palco;
     const t=agoraMs*.001;
     if (s.tick<this.tick || s.tick-this.tick>30) {
@@ -173,6 +174,7 @@ export class Retorta3d {
     p.iniciar(t);
     if (mira && jogador) prever(p,mira,jogador,t);
     corposEmTracao(p,s,vista);
+    trampolins3d(p,s,reduzido,vista);
     this.deslizes.quadro(s,({pontos,resina},f)=>{
       let total=0;
       for (let i=1;i<pontos.length;i++) {
@@ -202,9 +204,10 @@ export class Retorta3d {
     }
     let n=0;
     if(s.bombas) for(const b of s.bombas) {
-      if (!visivel(vista,b,3)) continue;
+      const alvo=hospedeiroDoFrasco(s,b,s.tick);
+      if (!visivel(vista,alvo ?? b,3)) continue;
       if (++n>80) break;
-      this.bomba(s,b,t);
+      this.bomba(s,b,t,alvo);
       if (b.capturasVisuais) materiaEmTracao(p,s,b,b);
     }
     n=0;
@@ -217,16 +220,20 @@ export class Retorta3d {
     }
     n=0;
     this.resina.iniciar(s.tick);
-    if(s.residuos) for (const r of s.residuos) {
-      if (!visivel(vista,r,r.raio+1)) continue;
-      if(++n>30) break;
-      campo(p,s,r,t);
+    const desenharCola = (r: Bomba | Residuo) => {
       this.resina.campo(s,r,(a,b,w,k)=>{ this.faixa(a,b,w,k,t); },(alvo,de,k)=>{
         const z=p.altura(alvo.x,alvo.y);
         const f=ciclo(.82*t+k*.29);
         p.peca('gota',0xc47c1b,alvo.x+.22,alvo.y,z+.52-.37*f,.088,.13+.11*f,.087,0,k,.26,TINTA.resina);
-        if(de && Math.hypot(alvo.x-de.x,alvo.y-de.y)<=3.1) atracao(p,de,alvo,z+.49,t+k*.27,TINTA.resina,true);
+        if(de) atracao(p,de,alvo,z+.49,t+k*.27,TINTA.resina,true);
       });
+    };
+    for(const b of s.bombas ?? []) if (b.aderidos && visivel(vista,b,3)) desenharCola(b);
+    if(s.residuos) for (const r of s.residuos) {
+      if (!visivel(vista,r,r.raio+1)) continue;
+      if(++n>30) break;
+      campo(p,s,r,t);
+      desenharCola(r);
       materiaEmTracao(p,s,r,r);
       if(contem(r,'eter')) this.lembrar(s,r,p.altura(r.x,r.y)+.65,t);
     }

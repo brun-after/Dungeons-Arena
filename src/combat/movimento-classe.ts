@@ -16,7 +16,7 @@ import { explosao } from './alquimista/impactos';
 // Aventureiro precisa estar perto para montar e fica onde a viagem acabar.
 // O Druida combina Corrida astral, Salto duplo e Travessia selvagem em druida/movimento-forma.ts.
 
-import { desnivel, passaDesnivel } from '../world/relevo';
+import { criarTrampolim, processarTrampolins, quicarDeNovo, trajetoriaDoSalto } from './trampolim';
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -39,7 +39,7 @@ import { comecarDeslize, largarSeguirNoRecuo } from './deslize';
 import { sairDoVeu, TIPOS_ALQUIMICOS, usarMovimentoAlquimico } from './movimento-alquimista';
 import { corpoCabe } from '../world/corpo';
 import { passavel } from '../world/fase';
-import { velocidadeDeViagem } from '../world/movimento';
+import { rumoPretendido, velocidadeDeViagem } from '../world/movimento';
 import { armadilhaDoRecuo, assentarServo, deixarEco, estenderVoo, levarServosNaNevoa, pontaDaAfinidade, processarCirculos, servosDaNevoa, tocarEmVolta } from './movimento-extras';
 import { animalAstral, bonusDaDisparada, continuarSalto, iniciarSaltoDruida } from './druida/movimento-forma';
 import { acaoDoPosto, liberarTravessia, processarTravessia, servoDoPosto } from './posto-dos-mortos';
@@ -102,7 +102,8 @@ function terminar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida
   }
   if (m.tipo === 'nevoa') sairDaNevoa(estado, ctx, e);
   if (m.tipo === 'vestido') sairDoVeu(estado, ctx, e, m, saida); // Marco 60 (D-215): a emboscada pelo chão.
-  saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'fim' });
+  // Só o uso pago ativa os efeitos das peças. Os quiques no chão não são novos usos da classe.
+  if (m.trampolim === undefined || m.saltoInicial) saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'fim' });
 }
 
 /**
@@ -148,7 +149,8 @@ export function fimDoSalto(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entida
   const ponta = m?.ponta;
   terminar(estado, ctx, e, saida);
   if (m?.id === 'vestir_filo') {
-    explosao(estado,ctx,e,e,{a:'fulminato'},2,0.65,saida);
+    if (m.trampolim !== undefined && !m.velocidade) quicarDeNovo(estado, ctx, e, m);
+    else if (m.trampolim === undefined || m.saltoInicial) explosao(estado,ctx,e,e,{a:'fulminato'},2,0.65,saida);
     return;
   }
   const s = ctx.balance.movimentoClasse.salto;
@@ -275,6 +277,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   const tick = estado.tick;
   const recusar = (motivo: string) => { saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'recusado', motivo }); };
   const atual = modo(e);
+  if (atual?.trampolim !== undefined) return;
   const acaoPosto = m.tipo === 'posto' ? acaoDoPosto(estado, e, p.postos) : null;
   if (m.tipo === 'posto' && !acaoPosto) { recusar('sem_servo_posto'); return; }
   if (m.forma === 'salto' || m.forma === 'esquiva') {
@@ -347,24 +350,18 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       return;
     }
     case 'salto': {
-      // A queda mais longe que cabe (passa por cima do que houver no meio).
-      let destino: { x: number; y: number } | null = null;
-      // Marco 42 (15/11/2026, D-176): o salto passa o muro baixo, não o alto nem a montanha (a reta para antes).
-      const longe = alcance + extensao;
-      let teto = longe;
-      for (let k = 1; k <= longe; k++) if (!passaDesnivel(ctx.balance.relevo, desnivel(ctx.fase, e, aFrente(e, r, k)), 'saltar')) { teto = k - 1; break; }
-      for (let k = teto; k >= 1 && !destino; k--) {
-        const c = aFrente(e, r, k);
-        if (cabeAli(ctx, c.x, c.y)) destino = c;
+      if (m.id === 'vestir_filo') {
+        if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
+        const rumo = dx || dy || alvo ? r : rumoPretendido(e);
+        iniciar('salto', criarTrampolim(estado, ctx, e, p, alcance + extensao, rumo));
+        return;
       }
+      const destino = trajetoriaDoSalto(estado, ctx, e, r, alcance, extensao);
       if (!destino) { recusar('bloqueado'); return; }
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
       e.waypoints = [];
       e.caminho = [];
-      // 15/11/2026: o voo acompanha a corrida (não é mais fixo): parado, um pouco mais lento; depois de correr, um pouco mais rápido.
-      const corrida = velocidadeDeViagem(e, estado, ctx) * (1 + b.viagemPct / 100);
-      const pct = b.salto.velocidadeParadoPct + (b.salto.velocidadeMaxPct - b.salto.velocidadeParadoPct) * Math.min(1, extensao / Math.max(1, b.salto.extensao));
-      iniciar('salto', { x: destino.x, y: destino.y, velocidade: Math.max(1, (corrida * pct) / 100) });
+      iniciar('salto', destino);
       return;
     }
     case 'tirolesa':
@@ -491,6 +488,7 @@ export function processarMovimentoClasse(estado: EstadoJogo, ctx: ContextoSimula
   const tick = estado.tick;
   processarPostos(estado, ctx, saida);
   processarCirculos(estado, ctx, saida);
+  processarTrampolins(estado, ctx);
   for (const e of estado.entidades) {
     if (e.formaPocao && (!vivo(e) || tick >= e.formaPocao.ateTick)) e.formaPocao = null;
     const m = e.movimentoClasse?.modo;

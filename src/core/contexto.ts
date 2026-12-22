@@ -225,6 +225,7 @@ export interface Balance {
    * névoa, marcha); os pares [nível 1, nível 100] são as limitações em combate, que melhoram com o nível.
    */
   movimentoClasse: {
+    trampolim: { verticalMs: number; desvioGraus: number };
     druida: { primeiro: number; proximo: number; minApoios: number; maxApoios: number; nivelMax: number; saltoMs: number; impulsoMs: number; apoioMs: number };
     viagemPct: number;
     /** Marco 53 (D-203): o recuo foge do inimigo que persegue a até tantas células (senão, o "para trás" de sempre). */

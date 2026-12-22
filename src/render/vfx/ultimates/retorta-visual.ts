@@ -1,8 +1,11 @@
 import type { Bomba, Formula, Preparo } from '../../../combat/alquimista/tipos';
+import { origemTracao } from '../../../combat/alquimista/tracao';
+import { buscarEntidade, type EstadoJogo } from '../../../core/estado';
 import type { UltimateAlquimica } from '../../../combat/alquimista/ultimates-tipos';
 import { ticksDe } from '../../../core/tempo';
 
 export const FATOR_FRASCO_ETER = 5;
+export const COR_CONTROLE = { atrair: 0x56e5ff, repelir: 0xffaf4f };
 export const SOLTAR_FRASCO = 0.58;
 const CRESCER = ticksDe(1500);
 const QUEBRAR = ticksDe(480);
@@ -29,6 +32,13 @@ export const TINTA: Record<Formula,number> = {
 };
 export const cores = (p: Preparo): [number, number] => [TINTA[p.a],p.b ? TINTA[p.b] : 0xffe0a0];
 export const borda = (u: UltimateAlquimica): number => TINTA[u.a === 'eter' ? u.b : u.a];
+/** A colisão já resolveu o destino, mas a Resina continua no ombro durante o impulso. */
+export function hospedeiroDoFrasco(s: EstadoJogo, b: Bomba, tick: number) {
+  if (!b.presa) return;
+  const alvo = buscarEntidade(s,b.presa);
+  if (!alvo || alvo.morto) return;
+  return b.transportada ? alvo : origemTracao(alvo,tick);
+}
 export function alturaBomba(b: Bomba,tick: number): number {
   if (b.presa) return 1.25;
   if (b.captura !== undefined) return 1.9 + 0.34*Math.sin(tick/8+b.id);

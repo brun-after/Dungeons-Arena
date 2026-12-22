@@ -403,6 +403,8 @@ export class ElencoVivo {
     // A guarda: o golpe sai da pose parada no começo da carga e volta a ela no fim da volta (sem o estalo de trocar
     // de clipe; as espadadas da UAL começam e terminam com a espada em lugares diferentes).
     let guarda = 0;
+    // O pé volta à pose apoiada antes de cada novo impulso do trampolim.
+    if (p.estado === 'saltar' && p.quique !== undefined) guarda = 1 - p.quique;
     if ((deGolpe || preparaMagia) && g) {
       if (g.desdeMs === null) guarda = 1 - saida((g.preparo ?? 0) / 0.3);
       // A volta do autor já termina na guarda: só o fim dela se mistura com a pose parada (os pés e a empunhadura).

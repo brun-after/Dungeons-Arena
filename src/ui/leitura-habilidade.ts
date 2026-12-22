@@ -46,7 +46,7 @@ function usosDoFrasco(ctx: ContextoSimulacao, a: Formula, j: Entidade): string[]
     'Repita a fórmula para arremessar. ' + r.jogar,
     tecla('Beber', 'movimento2') + ' · ' + descricaoCuraAoBeber(ctx, j, a) + ' ' + r.beber,
     'A cura base cresce em etapas até 24% em 6 s no nível 70. Seus estilos aumentam a cura. Beber uma mistura conta como uma dose.',
-    'Arremessar em aliado · Ele carrega a bomba por até ' + String(PAVIO_ALIADO_MS / 1000) + ' s. Depois ela cai e aguarda Detonar. ' + r.aliado,
+    'Arremessar em aliado · Ele carrega a bomba por até ' + String(PAVIO_ALIADO_MS / 1000) + ' s e recebe o crédito de XP da explosão. Depois ela cai e aguarda Detonar. ' + r.aliado,
   ];
   if (b && a !== b) {
     const mistura = receita({ a, b });
@@ -55,9 +55,9 @@ function usosDoFrasco(ctx: ContextoSimulacao, a: Formula, j: Entidade): string[]
       mistura.nome + ' · ' + mistura.jogar, 'Beber a mistura · ' + mistura.beber, 'Mistura em aliado · ' + mistura.aliado);
   }
   linhas.push(tecla('Propulsão', 'movimento1') + ' cancela o preparo. Com bombas ativas, Salto explosivo vira ' + tecla('Detonar', 'movimento3') + '. Os frascos só explodem ao seu comando.');
-  if (posicao >= 0) linhas.push('Durante a recarga, ' + (posicao === 0
-    ? tecla('a primeira fórmula', 'habilidade1') + ' atrai as bombas, mesmo no chão ou grudadas em inimigos.'
-    : tecla('a segunda fórmula', 'habilidade2') + ' repele as bombas, mesmo no chão ou grudadas em inimigos.'));
+  if (posicao >= 0) linhas.push('Durante a recarga ou no limite de bombas, ' + (posicao === 0
+    ? tecla('a primeira fórmula', 'habilidade1') + ' atrai as bombas e todos os inimigos grudados nelas.'
+    : tecla('a segunda fórmula', 'habilidade2') + ' repele as bombas e todos os inimigos grudados nelas.'));
   return linhas;
 }
 
