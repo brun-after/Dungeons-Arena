@@ -54,7 +54,7 @@ function usosDoFrasco(ctx: ContextoSimulacao, a: Formula, j: Entidade): string[]
       mistura.nome + ' · ' + mistura.jogar, 'Beber a mistura · ' + mistura.beber, 'Mistura em aliado · ' + mistura.aliado);
   }
   linhas.push(tecla('Propulsão', 'movimento1') + ' cancela o preparo. Com bombas ativas, Salto explosivo vira ' + tecla('Detonar', 'movimento3') + '. Os frascos só explodem ao seu comando.');
-  if (posicao >= 0) linhas.push('Durante a recarga, ' + (posicao === 0
+  if (posicao >= 0) linhas.push('Durante a recarga ou no limite de bombas, ' + (posicao === 0
     ? tecla('a primeira fórmula', 'habilidade1') + ' atrai as bombas, mesmo no chão ou grudadas em inimigos.'
     : tecla('a segunda fórmula', 'habilidade2') + ' repele as bombas, mesmo no chão ou grudadas em inimigos.'));
   return linhas;

@@ -20,9 +20,13 @@ export interface Dose extends Preparo, FocoDeCaptura {
   ateTick: number;
   rumoX?: number; rumoY?: number; quicou?: number; presa?: string; armadura?: number;
 }
-export interface Uso extends Preparo { beber?: boolean; aliado?: string; comando?: 'detonar' | 'atrair' | 'repelir' }
+export interface Uso extends Preparo {
+  beber?: boolean; aliado?: string; comando?: 'detonar' | 'atrair' | 'repelir';
+  limiteBombas?: typeof LIMITE.bombas | typeof LIMITE.extras;
+}
 export interface CuraDaBebida { a: Formula; inicioTick: number; ateTick: number }
 export interface Retorta {
+  gesto?: { tipo: 'atrair' | 'repelir'; inicio: number; fim: number; angulo: number };
   reacao?: { id: string; tick: number };
   oficio?: import('./oficio').OficioNaBomba;
   circuito?: { id: string; tick: number };
@@ -109,7 +113,7 @@ export const controlavel = (b: Bomba) => !b.transportada && b.captura === undefi
   b.acionarEm === undefined && (!comPavio(b) || livre(b));
 export const LIMITE = { bombas: 4, extras: 6, cacos: 8, campos: 3, gotas: 4, quicar: 4, cadeia: 3, secundarias: 12, detonar: 4, porPasso: 32 } as const;
 export function clonarRetorta(r: Retorta): Retorta {
-  return { ...r, ...(r.reacao && { reacao: { ...r.reacao } }), ...(r.oficio && { oficio: { ...r.oficio, atingidos: r.oficio.atingidos.slice() } }),
+  return { ...r, ...(r.gesto && { gesto: { ...r.gesto } }), ...(r.reacao && { reacao: { ...r.reacao } }), ...(r.oficio && { oficio: { ...r.oficio, atingidos: r.oficio.atingidos.slice() } }),
     ...(r.circuito && { circuito: { ...r.circuito } }), ...(r.pavio && { pavio: { ...r.pavio } }),
     ...(r.preparo && { preparo: { ...r.preparo } }), ...(r.mutacoes && { mutacoes: r.mutacoes.map(m => ({ ...m, ...clonarCapturas(m) })) }),
     ...(r.curas && { curas: r.curas.map(c => ({ ...c })) }),

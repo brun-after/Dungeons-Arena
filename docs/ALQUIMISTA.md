@@ -1,6 +1,6 @@
 # Alquimista bombardeiro
 
-Revisão de 21/12/2026 · Detonação manual
+Revisão de 21/12/2026 · Detonação manual e controle das bombas
 
 O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de classe dão acesso a mais cinco fórmulas. A barra mantém dois espaços de classe e quatro de habilidades comuns.
 
@@ -13,8 +13,8 @@ O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de clas
 | 1 → 2 ou 2 → 1 | Mistura as duas. Qualquer uma das duas teclas confirma o arremesso. |
 | V durante o preparo | Bebe a substância e regenera vida enquanto durar a mutação. Sem preparo, desliza. |
 | Selecionar um aliado e arremessar | Reveste os ataques dele e prende a bomba ao aliado por até 6 s. Atravessar a trajetória de outro arremesso não transfere a bomba. |
-| 1 em recarga | Atrai suas bombas, inclusive as que pousaram ou grudaram no cenário ou em inimigos. |
-| 2 em recarga | Repele essas mesmas bombas. |
+| 1 em recarga ou no limite de bombas | Atrai suas bombas, inclusive as que pousaram ou grudaram no cenário ou em inimigos. |
+| 2 em recarga ou no limite de bombas | Repele essas mesmas bombas. |
 | X | Detona as bombas, inclusive durante o gesto de lançamento. Outro toque alcança os novos cacos. Se só restam núcleos de Éter, antecipa a implosão. Sem cargas ou núcleos, executa Salto explosivo. |
 | Shift | Cancela o preparo. A Propulsão bem-sucedida alivia 36 pontos de pressão. |
 
@@ -42,7 +42,9 @@ Cada uso de Beber conta uma vez, mesmo quando o Metabolismo Duplo divide uma mis
 
 Com o frasco na mão, toque no chão para marcar o local, em um inimigo para travar a mira ou em um aliado para imbuir os ataques dele. Trocar de alvo abandona o aliado anterior. Sem marcação, o mouse sobre a arena aponta a trajetória. No toque, o jogo procura um alvo visível ao alcance e, sem inimigos, lança na direção do personagem.
 
-O painel antecipa o custo total e o efeito de beber. Cada botão em recarga controla as bombas desde o gesto de lançamento até o último instante da própria recarga. Você pode reposicioná-las várias vezes sem gastar mana ou cancelar a outra fórmula preparada. Quando um botão fica pronto, ele volta a preparar a fórmula. Sem bombas para mover, o botão mostra apenas a recarga restante.
+O painel antecipa o custo total e o efeito de beber. Cada botão em recarga controla as bombas desde o gesto de lançamento até o último instante da própria recarga. Você pode reposicioná-las várias vezes sem gastar mana ou cancelar a outra fórmula preparada. Ao atrair, o alquimista recolhe a manopla até o peito com um pulso azul. Ao repelir, estende o braço com um pulso âmbar. O gesto permite continuar andando.
+
+Com 4 bombas ativas, ou 6 com a Retorta de Multiplicação, os dois botões continuam como Atrair e Repelir mesmo depois da recarga. O último arremesso já ocupa uma vaga ao sair da mão. Cacos e bombas de outros jogadores ficam fora da conta. Se nenhuma bomba puder ser movida, o painel orienta a usar Detonar. Quando houver espaço, cada botão que já terminou a recarga volta a preparar sua fórmula.
 
 Uma dica mostra qual fórmula pode reagir com a substância que já está na arena. A confirmação de reação só aparece no contato. O arrasto das criaturas acompanha os deslocamentos permitidos pela colisão. Os detritos e os projéteis que entram no campo têm rastros a partir do ponto de captura.
 

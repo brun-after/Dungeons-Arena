@@ -1,5 +1,6 @@
 import { comandoDaFormula, comandoDeMovimento } from '../../src/combat/alquimista/controles';
 import { receita } from '../../src/ui/formulas-alquimicas';
+import { botaoDaFormula } from '../../src/ui/painel-retorta';
 import { reagirAoAcerto } from '../../src/combat/alquimista/corpo';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clonarEstado } from '../../src/core/estado';
@@ -57,16 +58,16 @@ describe('Manopla do Alquimista',()=>{
   it.each(['resina','eter'] as const)('os dois botões confirmam a mistura e aceitam controle imediato por %s', botao=>{
     const a=arena([]), j=a.ent('j');
     a.tick([usar('resina')]);
-    expect(comandoDaFormula(a.estado,j,'resina')).toBe('lancar');
-    expect(comandoDaFormula(a.estado,j,'eter')).toBe('misturar');
+    expect(comandoDaFormula(a.estado,ctx,j,'resina')).toBe('lancar');
+    expect(comandoDaFormula(a.estado,ctx,j,'eter')).toBe('misturar');
     expect(comandoDeMovimento(a.estado,j,1)).toBe('Beber');
     a.tick([usar('eter')]);
-    expect(comandoDaFormula(a.estado,j,'eter')).toBe('lancar');
+    expect(comandoDaFormula(a.estado,ctx,j,'eter')).toBe('lancar');
     a.tick([usar(botao,7,5),usar(botao,7,5)]);
     expect(comandoDeMovimento(a.estado,j,1)).toBeUndefined();
     expect(comandoDeMovimento(a.estado,j,2)).toBe('Detonar');
-    expect(comandoDaFormula(a.estado,j,'resina')).toBe('atrair');
-    expect(comandoDaFormula(a.estado,j,'eter')).toBe('repelir');
+    expect(comandoDaFormula(a.estado,ctx,j,'resina')).toBe('atrair');
+    expect(comandoDaFormula(a.estado,ctx,j,'eter')).toBe('repelir');
     expect(a.de('acaoIniciada').filter(x=>x.atorId===j.id)).toHaveLength(1);
     for(let i=0;i<30 && !a.estado.bombas?.length;i++) a.tick();
     expect(a.estado.bombas?.[0]).toMatchObject({a:'resina',b:'eter',controle:botao==='eter'?'repelir':'atrair'});
@@ -89,7 +90,7 @@ describe('Manopla do Alquimista',()=>{
     const a=arena(), j=a.ent('j');
     a.tick([usar('resina'),usar('resina')]); a.ticks(52);
     expect(a.estado.bombas?.[0]?.presa).toBe('b0');
-    expect(comandoDaFormula(a.estado,j,'resina')).toBe('atrair');
+    expect(comandoDaFormula(a.estado,ctx,j,'resina')).toBe('atrair');
     a.tick([usar('eter'),movimento(2)]);
     expect(j.retorta?.preparo).toEqual({a:'eter'});
     expect(comandoDeMovimento(a.estado,j,1)).toBe('Beber');
@@ -183,7 +184,7 @@ describe('Manopla do Alquimista',()=>{
     const vida=g.hp;
     a.tick([usar('resina'),{t:'usarHabilidade',id:idFormula('resina'),alvo:g.id}]);
     expect(comandoDeMovimento(a.estado,j,2)).toBe('Detonar');
-    expect(comandoDaFormula(a.estado,j,'resina')).toBe('recarga');
+    expect(comandoDaFormula(a.estado,ctx,j,'resina')).toBe('recarga');
     a.ticks(ticksDe(3000));
     const carga=obter(a.estado.bombas?.[0],'carga no aliado');
     expect(carga).toMatchObject({presa:g.id,x:g.x,y:g.y});
@@ -197,7 +198,7 @@ describe('Manopla do Alquimista',()=>{
     g.x=8;
     a.tick();
     expect(carga.transportada).toBeUndefined();
-    expect(comandoDaFormula(a.estado,j,'resina')).toBe('atrair');
+    expect(comandoDaFormula(a.estado,ctx,j,'resina')).toBe('atrair');
     expect(a.ent('b1').hp).toBe(5000);
     a.tick([movimento(2)]);
     expect(a.estado.bombas).toBeUndefined();
@@ -258,18 +259,102 @@ describe('Manopla do Alquimista',()=>{
     a.tick([movimento(2)]); a.ticks(4);
     expect(a.estado.bombas?.length??0).toBe(0);
   });
-  it('limita cargas sem apagar outras e clona por valor',()=>{
-    const a=arena(), j=a.ent('j');
-    for(let i=0;i<9;i++) criarBomba(a.estado,ctx,j,'oleo',undefined,{x:6,y:5});
-    expect(a.estado.bombas).toHaveLength(4);
+  it('clona por valor as cargas e o preparo iniciado abaixo do limite',()=>{
+    const a=arena([]), j=a.ent('j');
+    for(let i=0;i<3;i++) criarBomba(a.estado,ctx,j,'oleo',undefined,{x:6,y:5});
     a.tick([usar('resina')]);
     const copia=clonarEstado(a.estado);
     expect(copia.bombas).toEqual(a.estado.bombas);
     expect(copia.bombas?.[0]).not.toBe(a.estado.bombas?.[0]);
+    expect(copia.entidades[0]?.retorta?.preparo).toEqual({a:'resina'});
     expect(copia.entidades[0]?.retorta?.preparo).not.toBe(j.retorta?.preparo);
+  });
+  it('no limite, 1 atrai e 2 repele sem custo mesmo com ambas as fórmulas prontas, até X liberar espaço',()=>{
+    const a=arena([]), j=a.ent('j');
+    for(let i=0;i<9;i++) criarBomba(a.estado,ctx,j,'eter',undefined,{x:6,y:5});
+    a.ticks(45);
+    expect(a.estado.bombas).toHaveLength(4);
+    const um=botaoDaFormula(a.estado,ctx,j,'resina');
+    const dois=botaoDaFormula(a.estado,ctx,j,'eter');
+    expect(um).toMatchObject({legenda:'Atrair',tempo:'',mana:0,semMana:false,recarga:0});
+    expect(dois).toMatchObject({legenda:'Repelir',tempo:'',mana:0,semMana:false,recarga:0});
+    expect(um.dica).toContain('Limite');
+    expect(dois.dica).not.toContain('0s');
     const mana=j.mana;
-    a.tick([usar('resina')]); expect(j.mana).toBe(mana);
-    expect(j.retorta?.preparo?.a).toBe('resina');
+    a.tick([usar('resina')]);
+    expect(a.estado.bombas?.every(b=>b.vx<0)).toBe(true);
+    a.tick([usar('eter')]);
+    expect(a.estado.bombas?.every(b=>b.vx>0)).toBe(true);
+    expect(j.retorta?.preparo).toBeUndefined();
+    expect(j.retorta?.pressao).toBe(0);
+    expect(j.mana).toBe(mana);
+    expect(a.estado.recargas).toEqual({});
+    expect(a.de('acaoIniciada')).toHaveLength(0);
+    expect(a.de('acaoRecusada')).toHaveLength(0);
+    a.tick([movimento(2)]);
+    expect(a.estado.bombas).toBeUndefined();
+    expect(comandoDaFormula(a.estado,ctx,j,'resina')).toBe('preparar');
+    expect(comandoDaFormula(a.estado,ctx,j,'eter')).toBe('preparar');
+  });
+  it('a última vaga já permite repelir durante o gesto de lançamento e X mantém a recarga real',()=>{
+    const a=arena([]), j=a.ent('j');
+    for(let i=0;i<3;i++) criarBomba(a.estado,ctx,j,'eter',undefined,{x:6,y:5});
+    a.tick([usar('resina'),usar('resina')]);
+    expect(a.estado.bombas).toHaveLength(3);
+    expect(botaoDaFormula(a.estado,ctx,j,'resina').tempo).toMatch(/^[1-9]\d*s$/);
+    expect(botaoDaFormula(a.estado,ctx,j,'eter')).toMatchObject({legenda:'Repelir',tempo:''});
+    a.tick([usar('eter')]);
+    expect(j.acao?.uso?.comando).toBe('repelir');
+    for(let i=0;i<30 && a.estado.bombas?.length===3;i++) a.tick();
+    expect(a.estado.bombas).toHaveLength(4);
+    expect(a.estado.bombas?.[3]?.controle).toBe('repelir');
+    a.ticks(10);
+    a.tick([movimento(2)]);
+    expect(comandoDaFormula(a.estado,ctx,j,'resina')).toBe('recarga');
+    expect(comandoDaFormula(a.estado,ctx,j,'eter')).toBe('preparar');
+  });
+  it('trocar de Retorta preserva a vaga do sexto arremesso já confirmado',()=>{
+    const a=arena([]), j=a.ent('j');
+    if (!j.bolsa) throw Error('Bolsa ausente');
+    j.bolsa.equipamento.arma_secundaria = { itemId:'retorta_multiplicacao', invId:'retorta', qtd:1, ref:null };
+    for(let i=0;i<5;i++) criarBomba(a.estado,ctx,j,'eter',undefined,{x:6,y:5});
+    a.tick([usar('resina'),usar('resina')]);
+    expect(j.acao?.uso?.limiteBombas).toBe(6);
+    j.bolsa.equipamento.arma_secundaria = null;
+    a.ticks(30);
+    expect(a.estado.bombas).toHaveLength(6);
+    expect(comandoDaFormula(a.estado,ctx,j,'eter')).toBe('repelir');
+    expect(criarBomba(a.estado,ctx,j,'eter',undefined,{x:6,y:5})).toBeUndefined();
+  });
+  it('no limite só com cargas em órbita ou no aliado, orienta a detonar e não abre preparo',()=>{
+    const a=arena([]), j=a.ent('j');
+    const aliado=criarJogador(obter(CONTEUDO.classes.get('guerreiro'),'classe'),'aliado',4,5,ctx.balance);
+    aliado.equipe=j.equipe;
+    a.estado.entidades.push(aliado);
+    for(let i=0;i<4;i++) {
+      const b=obter(criarBomba(a.estado,ctx,j,'eter',undefined,aliado),'bomba');
+      if(i===0) { b.presa=aliado.id; b.transportada=true; }
+      else b.captura=42;
+    }
+    expect(botaoDaFormula(a.estado,ctx,j,'resina').dica).toContain('Use Detonar');
+    expect(comandoDaFormula(a.estado,ctx,j,'eter')).toBe('aguardar');
+    a.tick([usar('resina'),usar('eter'),usar('resina')]);
+    expect(j.retorta?.preparo).toBeUndefined();
+    expect(a.estado.bombas?.every(b=>!b.controle)).toBe(true);
+    expect(a.de('acaoRecusada')).toHaveLength(0);
+    expect(comandoDeMovimento(a.estado,j,2)).toBe('Detonar');
+  });
+  it('cacos e bombas de outro dono não ocupam vagas',()=>{
+    const a=arena([]), j=a.ent('j');
+    const outro=criarJogador(obter(CONTEUDO.classes.get('alquimista'),'classe'),'outro',4,5,ctx.balance);
+    a.estado.entidades.push(outro);
+    for(let i=0;i<3;i++) criarBomba(a.estado,ctx,j,'eter',undefined,{x:6,y:5});
+    const caco=obter(criarBomba(a.estado,ctx,j,'cristal',undefined,{x:6,y:5}),'caco');
+    caco.fragmento=true;
+    criarBomba(a.estado,ctx,outro,'eter',undefined,{x:6,y:5});
+    expect(a.estado.bombas).toHaveLength(5);
+    expect(comandoDaFormula(a.estado,ctx,j,'resina')).toBe('preparar');
+    expect(comandoDaFormula(a.estado,ctx,j,'eter')).toBe('preparar');
   });
   for(const [i,f] of FORMULAS.entries()) for(const g of FORMULAS.slice(i+1)){
     it('mistura '+f+' com '+g+' nos dois sentidos sem círculos ou laço infinito',()=>{

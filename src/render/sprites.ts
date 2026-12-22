@@ -30,7 +30,7 @@ import type { Golpe } from './caminhada';
 import { acaoDePerto, acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
 import { ehBasico } from '../combat/basico';
 import { emFrenesi } from '../combat/furia';
-import { instanteDaRetorta, type InstanteDaRetorta } from './vivos/instante-retorta';
+import { anguloDoControle, instanteDaRetorta, tickDoGesto, type InstanteDaRetorta, type RelogioDaRetorta } from './vivos/instante-retorta';
 import { buracoNegro } from '../combat/alquimista/ultimates-tipos';
 import { COR_FRENESI } from './materiais';
 import { desenharArco, faseDoArco } from './arco-do-golpe';
@@ -183,7 +183,7 @@ interface EscolhaDeFonte {
   modelo: string;
 }
 
-export interface Marcador {
+export interface Marcador extends RelogioDaRetorta {
   anterior?: Entidade;
   materia?: Graphics;
   raiz: Container;
@@ -421,7 +421,8 @@ export class CamadaEntidades {
       if (e.acao) m.conjuraMs = msDe(conjura);
       if (m.raiz.visible) this.desenharCorpo(m, e, escolha, { // D-202: escondido (longe ou dentro de casa), sem corpo
         iso, reduzido, agoraMs, andando, preparo, ajuste, tick: estado.tick,
-        instanteRetorta: this.o.vivos?.aparencia ? instanteDaRetorta(ctx, e, estado, agoraMs, reduzido, preparoAcao) : undefined,
+        instanteRetorta: this.o.vivos?.aparencia || (e.retorta?.gesto && !e.acao)
+          ? instanteDaRetorta(ctx, e, estado, agoraMs, reduzido, preparoAcao, tickDoGesto(m,e,tickVisual)) : undefined,
         angulo: Math.atan2(dty, dtx), x: p.x + ox, y: p.y + oy,
       });
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
@@ -544,8 +545,9 @@ export class CamadaEntidades {
     const golpeado = q.ajuste?.golpeado ? { desdeMs: q.agoraMs - q.ajuste.golpeado.desdeMs, forte: q.ajuste.golpeado.forte, variacao: q.ajuste.golpeado.variacao } : undefined;
     const ira = !e.morto && m.raiz.visible && emFrenesi(e, q.tick);
     const movimento = e.morto ? undefined : e.movimentoClasse?.modo;
+    const orientacao = anguloDoControle(m.angulo,q.instanteRetorta);
     const vivo = emVivo && this.o.vivos
-      ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado, retorta: e.retorta,
+      ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, orientacao, golpe), golpeado, retorta: e.retorta,
         instanteRetorta: q.instanteRetorta, deslize: q.ajuste?.deslize,
       }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: e.quedaPortal ? -80*Math.max(0,1-(e.quedaPortal.fim-q.tick)/180) : q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
         travessia: q.ajuste?.travessia, jogador: e.arquetipo === 'jogador', druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
@@ -576,8 +578,12 @@ export class CamadaEntidades {
     // O jogador já tem corpo provisório na cena 3D. Um GLB que falhou ainda pode usar o atlas.
     if (emVivo && this.o.vivos?.carregando?.(modeloVivo)) return esconder();
     if (!atlas || !atlas.existe(escolha.modelo)) return esconder();
-    const n = atlas.quadrosDe(escolha.modelo, estado);
-    const indice = quadroDoEstado(estado, n, tempo, fracao);
+    const gesto = !q.ajuste?.estado && q.instanteRetorta?.controle;
+    const pose = gesto ? (q.andando ? 'andarConjurar' : 'conjurar') : estado;
+    const n = atlas.quadrosDe(escolha.modelo, pose);
+    const indice = gesto && !q.reduzido && !q.andando
+      ? Math.floor((n-1)*(gesto.tipo === 'atrair' ? 1-gesto.progresso : gesto.progresso))
+      : quadroDoEstado(pose, n, tempo, fracao);
     if (!m.figura3d) {
       m.figura3d = new Figura3d();
       m.corpo.addChildAt(m.figura3d.raiz, m.corpo.getChildIndex(m.silhueta));
@@ -594,8 +600,8 @@ export class CamadaEntidades {
       !!medidas &&
       m.figura3d.atualizar(atlas, {
         modelo: escolha.modelo,
-        estado,
-        direcao: direcaoDoAngulo(m.angulo),
+        estado: pose,
+        direcao: direcaoDoAngulo(orientacao),
         indice,
         escala: medidas.escala * m.escalaAtlas * (q.ajuste?.escala ?? 1),
         alturaPx: q.ajuste?.alturaPx ?? 0,

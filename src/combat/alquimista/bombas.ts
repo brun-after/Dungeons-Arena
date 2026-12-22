@@ -19,13 +19,18 @@ import { deslocar, distancia, explosao, ferir, ponto, presa, propriedade, proxim
 import { acenderTrilha, emVoo, marcarTrilha, quicarHospedeiro } from './misturas';
 import { aderir, amparar, onda, seguirCalor, toparComPedra } from './marcos';
 import { caminhoFormula, resolverOficio, retortaDe } from './oficio';
-import { comPavio, contem, controlavel, idFormula, LIMITE, livre, par, type Bomba, type Formula } from './tipos';
+import { comPavio, contem, controlavel, idFormula, LIMITE, livre, par, retorta, type Bomba, type Formula } from './tipos';
 import { colisaoDaVia } from './vias';
 import { atravessouReagente, conduzir, decantar, reagir, registrarRumo } from './sequencias';
 
-export function cabemBombas(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade) {
-  return (s.bombas?.filter(b => b.donoId === e.id && !b.fragmento).length ?? 0) <
-    (retortaDe(ctx, e) === 'multiplicacao' ? LIMITE.extras : LIMITE.bombas);
+export function limiteDeBombas(ctx: ContextoSimulacao, e: Entidade) {
+  return retortaDe(ctx,e) === 'multiplicacao' ? LIMITE.extras : LIMITE.bombas;
+}
+
+export function cabemBombas(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, reservadas = 0, limite = limiteDeBombas(ctx,e)) {
+  let ocupadas = reservadas;
+  for (const b of s.bombas ?? []) if (b.donoId === e.id && !b.fragmento) ocupadas++;
+  return ocupadas < limite;
 }
 function apontar(b: Bomba, dx: number, dy: number, v: number) {
   const n = Math.hypot(dx, dy) || 1;
@@ -41,9 +46,9 @@ function velocidadeDeImpacto(b: Bomba) {
   return Math.hypot(b.vx,b.vy);
 }
 
-export function criarBomba(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: Formula, b: Formula | undefined, mira: Celula): Bomba | undefined {
+export function criarBomba(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: Formula, b: Formula | undefined, mira: Celula, limite = limiteDeBombas(ctx,e)): Bomba | undefined {
   const h = habilidadeDoAtor(ctx, e, idFormula(a), s.tick);
-  if (!h || !cabemBombas(s, ctx, e)) return;
+  if (!h || !cabemBombas(s, ctx, e, 0, limite)) return;
   const compressao = retortaDe(ctx, e) === 'compressao';
   const d = distancia(e,mira);
   const impulsoInicial = d / Math.max(6, Math.ceil(d / (compressao ? 0.28 : 0.205)));
@@ -94,6 +99,7 @@ function pousar(s: EstadoJogo, b: Bomba) {
 
 export function manipular(s: EstadoJogo, e: Entidade, atrair: boolean, mira?: Celula, desdeIndice = 0) {
   const bombas = s.bombas ?? [];
+  let orientou = false;
   for (let i = desdeIndice; i < bombas.length; i++) {
     const b = bombas[i];
     if (!b || b.donoId !== e.id || !controlavel(b)) continue;
@@ -113,16 +119,23 @@ export function manipular(s: EstadoJogo, e: Entidade, atrair: boolean, mira?: Ce
     if (atrair) {
       if (Math.hypot(dx,dy) > 0.01) { b.rumoX = dx; b.rumoY = dy; }
       recolher(s,e,b);
-      continue;
+    } else {
+      // No mesmo ponto, a direção anterior sobrevive ao recolhimento. Um eixo nulo
+      // é válido (tiro vertical) e não deve ser substituído por uma diagonal.
+      if (Math.hypot(dx,dy) > 0.01) apontar(b, dx, dy, 0.36);
+      else if (mira && distancia(mira,e)>0.01) apontar(b,mira.x-e.x,mira.y-e.y,0.36);
+      else if (b.rumoX || b.rumoY) apontar(b,b.rumoX ?? 0,b.rumoY ?? 0,0.36);
+      else if (e.rumoX || e.rumoY) apontar(b,e.rumoX,e.rumoY,0.36);
+      else apontar(b,1,0,0.36);
+      b.chegada = s.tick + passos;
     }
-    // No mesmo ponto, a direção anterior sobrevive ao recolhimento. Um eixo nulo
-    // é válido (tiro vertical) e não deve ser substituído por uma diagonal.
-    if (Math.hypot(dx,dy) > 0.01) apontar(b, dx, dy, 0.36);
-    else if (mira && distancia(mira,e)>0.01) apontar(b,mira.x-e.x,mira.y-e.y,0.36);
-    else if (b.rumoX || b.rumoY) apontar(b,b.rumoX ?? 0,b.rumoY ?? 0,0.36);
-    else if (e.rumoX || e.rumoY) apontar(b,e.rumoX,e.rumoY,0.36);
-    else apontar(b,1,0,0.36);
-    b.chegada = s.tick + passos;
+    // 21/12/2026: um gesto por comando, mesmo se o frasco pousar entre dois
+    // quadros. Não inicia ação nem interfere na mira ou na passada do personagem.
+    if (!orientou) {
+      const angulo = atrair ? Math.atan2(b.rumoY ?? e.rumoY,b.rumoX ?? e.rumoX) : Math.atan2(b.vy,b.vx);
+      retorta(e).gesto = { tipo:b.controle, inicio:s.tick, fim:s.tick+ticksDe(420), angulo };
+      orientou = true;
+    }
   }
 }
 export function interagirComBomba(s: EstadoJogo, ctx: ContextoSimulacao, p: { x: number; y: number; dirX: number; dirY: number; donoId: string; habilidadeId: string }) {

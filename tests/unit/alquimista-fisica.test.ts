@@ -98,11 +98,11 @@ describe('Tempo para comandar frascos em combate',()=>{
   });
 
   it('o frasco pousado aguarda X mesmo após a recarga e o antigo prazo de explosão',()=>{
-    const {s,j,arremessar,avancar,passo} = cena('eter','oleo');
+    const {s,j,ctx,arremessar,avancar,passo} = cena('eter','oleo');
     const b = arremessar('eter');
     avancar(b.ateTick-s.tick+2);
     expect(s.bombas).toContain(b);
-    expect(comandoDaFormula(s,j,'eter')).toBe('preparar');
+    expect(comandoDaFormula(s,ctx,j,'eter')).toBe('preparar');
     expect(s.residuos).toBeUndefined();
     passo({t:'movimentoClasse',botao:2});
     expect(s.bombas).toBeUndefined();
@@ -110,22 +110,22 @@ describe('Tempo para comandar frascos em combate',()=>{
   });
 
   it.each([undefined,7])('1 recolhe a Resina após o pouso, até o último tick da recarga (alvo em %s)',x=>{
-    const {s,j,arremessar,avancar,passo,tecla,alvo} = cena('resina','eter',x);
+    const {s,j,ctx,arremessar,avancar,passo,tecla,alvo} = cena('resina','eter',x);
     const b = arremessar('resina');
     avancar(45);
     if (x) expect(b.presa).toBe(alvo.id);
     else expect(b.fixada).toBe(true);
-    expect(comandoDaFormula(s,j,'eter')).toBe('preparar');
-    expect(comandoDaFormula(s,j,'resina')).toBe('atrair');
+    expect(comandoDaFormula(s,ctx,j,'eter')).toBe('preparar');
+    expect(comandoDaFormula(s,ctx,j,'resina')).toBe('atrair');
     avancar(recargaRestante(s,j.id,idFormula('resina'))-1);
-    expect(comandoDaFormula(s,j,'resina')).toBe('atrair');
+    expect(comandoDaFormula(s,ctx,j,'resina')).toBe('atrair');
     expect(s.bombas).toContain(b);
     j.mana=0;
     passo(tecla('resina'));
     expect(b.presa).toBeUndefined();
     expect(b.fixada).toBeUndefined();
     expect(b.vx).toBeLessThan(0);
-    expect(comandoDaFormula(s,j,'resina')).toBe('preparar');
+    expect(comandoDaFormula(s,ctx,j,'resina')).toBe('preparar');
     avancar(20);
     expect(b.x).toBe(j.x);
     expect(b.y).toBe(j.y);
@@ -133,20 +133,20 @@ describe('Tempo para comandar frascos em combate',()=>{
   });
 
   it('2 solta a Resina da vítima, sem deixar uma cópia da cola e sem consumir o outro preparo',()=>{
-    const {s,j,arremessar,avancar,passo,tecla,alvo} = cena('eter','resina',5);
+    const {s,j,ctx,arremessar,avancar,passo,tecla,alvo} = cena('eter','resina',5);
     const b = arremessar('resina');
     avancar(40);
     expect(b.presa).toBe(alvo.id);
     expect(s.residuos?.some(r=>r.frascoId===b.id)).toBe(true);
     passo(tecla('eter'));
-    expect(comandoDaFormula(s,j,'resina')).toBe('repelir');
+    expect(comandoDaFormula(s,ctx,j,'resina')).toBe('repelir');
     passo(tecla('resina'));
     avancar(15);
     expect(b.x).toBeGreaterThan(alvo.x+3);
     expect(b.presa).toBeUndefined();
     expect(s.residuos?.some(r=>r.frascoId===b.id && r.presa===alvo.id)).toBeFalsy();
     expect(j.retorta?.preparo).toEqual({a:'eter'});
-    expect(comandoDaFormula(s,j,'resina')).toBe('repelir');
+    expect(comandoDaFormula(s,ctx,j,'resina')).toBe('repelir');
   });
 
   it('ao perder a vítima a Resina cai, ignora tiros mágicos e aguarda Detonar',()=>{

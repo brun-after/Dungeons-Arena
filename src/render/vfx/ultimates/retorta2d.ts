@@ -5,7 +5,7 @@ import { destinoDaUltimate } from '../../../combat/alquimista/ultimates-impacto'
 import { buracoNegro, eter, projetar, type UltimateAlquimica } from '../../../combat/alquimista/ultimates-tipos';
 import type { P } from '../cena';
 import { CELULA_PX } from '../../camera-calculo';
-import { alturaBomba, arremessoDeEter, borda, cores, faseNucleo, FATOR_FRASCO_ETER, TINTA } from './retorta-visual';
+import { alturaBomba, arremessoDeEter, borda, COR_CONTROLE, cores, faseNucleo, FATOR_FRASCO_ETER, TINTA } from './retorta-visual';
 import { desenharFrascoEmVoo } from '../../frasco-em-voo';
 import type { TrilhasDeResina } from './retorta-resina';
 
@@ -172,7 +172,8 @@ export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha
     g.ellipse(p.x,p.y,0.9*r,0.36*r).fill({color:0x130b1e,alpha:0.55});
     if (!reduzido && !b.presa && !b.fixada && b.captura===undefined) {
       const antes=proj(b.x-b.vx*3,b.y-b.vy*3);
-      g.moveTo(antes.x,antes.y-h).lineTo(p.x,p.y-h).stroke({color:outra,alpha:0.46,width:r*0.7});
+      const pulso = b.controle && (b.controleAte ?? 0) > tick ? COR_CONTROLE[b.controle] : undefined;
+      g.moveTo(antes.x,antes.y-h).lineTo(p.x,p.y-h).stroke({color:pulso ?? outra,alpha:pulso ? 0.85 : 0.46,width:r*0.7});
     }
     g.circle(p.x,p.y-h,r).fill(cor).stroke({color:outra,width:1.8});
     g.rect(p.x-r*0.4,p.y-h-1.4*r,r*0.82,r*0.53).fill(outra);

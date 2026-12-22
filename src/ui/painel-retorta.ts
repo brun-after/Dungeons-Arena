@@ -2,7 +2,7 @@ import './retorta.css';
 import { nomeDaSequencia } from '../combat/alquimista/sequencias';
 import { retortaDe } from '../combat/alquimista/oficio';
 import { alcanceDe, custoDaHabilidade, recargaRestante } from '../combat/acao';
-import { comandoDaFormula, equipadas, nucleosAtivos } from '../combat/alquimista/controles';
+import { comandoDaFormula, equipadas, noLimiteDeBombas, nucleosAtivos } from '../combat/alquimista/controles';
 import { alquimista, comPavio, controlavel, formulaDe, idFormula, PAVIO_ALIADO_MS, type Formula, type Preparo } from '../combat/alquimista/tipos';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { tiroLivre } from '../combat/linha-de-tiro';
@@ -59,14 +59,18 @@ function custo(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, f: Formula) {
   return h ? custoDaHabilidade(ctx,j,h).custoMana : 0;
 }
 
-export function botaoDaFormula(s: EstadoJogo, j: Entidade, f: Formula, mira?: MiraAlquimica, faltaMana = false): Partial<EstadoBotao> {
-  const acao = comandoDaFormula(s,j,f);
-  const tempo = segundos(recargaRestante(s,j.id,idFormula(f)));
-  if (acao === 'atrair' || acao === 'repelir') {
+export function botaoDaFormula(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, f: Formula, mira?: MiraAlquimica, faltaMana = false): Partial<EstadoBotao> {
+  const acao = comandoDaFormula(s,ctx,j,f);
+  const restante = recargaRestante(s,j.id,idFormula(f));
+  const tempo = restante ? segundos(restante) : '';
+  if (acao === 'atrair' || acao === 'repelir' || acao === 'aguardar') {
+    const controle = { recarga:0, semMana:false, mana:0, economia:0, maximo:false, tempo };
+    if (acao === 'aguardar') return { ...controle, legenda:'Limite', dica:'Limite de bombas. Use Detonar no terceiro movimento.' };
     const puxar = acao === 'atrair';
     const dica = puxar ? 'Puxe as bombas até você, mesmo as que já grudaram.' : 'Empurre as bombas para longe, mesmo as que já grudaram.';
-    return { recarga:0, semMana:false, mana:0, economia:0, maximo:false, legenda:puxar ? 'Atrair' : 'Repelir', tempo,
-      icone:puxar ? 'hab_telecinese_puxao':'hab_onda_de_repulsao', dica:dica + ' ' + CURTO[f] + ' em ' + tempo };
+    const aviso = tempo ? 'Recarga de ' + CURTO[f] + ' · ' + tempo : 'Limite de bombas. Use Detonar para liberar espaço.';
+    return { ...controle, legenda:puxar ? 'Atrair' : 'Repelir',
+      icone:puxar ? 'hab_telecinese_puxao':'hab_onda_de_repulsao', dica:dica + ' ' + aviso };
   }
   if (acao === 'recarga' || acao === 'ruptura') {
     const rotulo = acao === 'ruptura' ? 'Ruptura' : tempo;
@@ -130,11 +134,17 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
     const r = j.retorta;
     const p = r?.preparo;
     const acao = j.acao?.uso;
-    const bomba = s.bombas?.find(b=>b.donoId===j.id && !b.detonar);
+    const bomba = s.bombas?.find(b=>b.donoId===j.id && controlavel(b)) ?? s.bombas?.find(b=>b.donoId===j.id && !b.detonar);
+    const limite = noLimiteDeBombas(s,ctx,j);
     const polo = nucleosAtivos(s,j)[0];
     const campo = polo ?? s.residuos?.find(b=>b.donoId===j.id && b.ateTick>s.tick);
     const mutacao = r?.mutacoes?.find(m=>m.ateTick>s.tick);
     if (p) {
+      const nome = receita(p).nome;
+      if (limite) {
+        mostrar(p,nome + ' em mãos','Use Beber ou libere espaço com Detonar.','Limite de bombas');
+        return;
+      }
       const id = idFormula(p.a);
       const h = habilidadeDoAtor(ctx,j,id,s.tick);
       const alvo = suporte.alvoPara(id);
@@ -143,7 +153,6 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
       if (c) mira = { ...p, x:c.x,y:c.y, aliado:!!aliado, ajusteRaio:(h?.raioArea??2)-2 };
       const total = custo(s,ctx,j,p.a) + (p.b ? custo(s,ctx,j,p.b) : 0);
       faltaMana = j.mana < total;
-      const nome = receita(p).nome;
       const fora = c && aliado && h && chebyshev(celulaOcupada(j),c)>alcanceDe(ctx,j,h,s.tick);
       const bloqueio = c && !tiroLivre(s,ctx,j,c);
       const vitima = c && s.entidades.find(e=>!e.morto && j!==e && e.x===c.x && e.y===c.y);
@@ -174,12 +183,12 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
       const modo = bomba.acionarEm ? 'Detonando' : alvo ? (bomba.transportada ? 'Com ' : 'Presa em ') + alvo.nome : bomba.fixada ? 'Fixada no cenário'
         : bomba.captura !== undefined ? 'Em órbita' : pousou ? 'No chão' : bomba.controle === 'atrair' ? 'Voltando'
         : bomba.controle === 'repelir' ? 'Repelida' : bomba.fragmento ? 'Fragmentos' : 'Em voo';
-      const controle = controlavel(bomba) && equipadas(j).some(id => id && recargaRestante(s,j.id,id));
-      const combinar = !bomba.transportada && (bomba.presa || bomba.fixada) ? proxima(s,j,bomba) : undefined;
+      const controle = controlavel(bomba) && (limite || equipadas(j).some(id => id && recargaRestante(s,j.id,id)));
+      const combinar = !limite && !bomba.transportada && (bomba.presa || bomba.fixada) ? proxima(s,j,bomba) : undefined;
       const dica = controle ? 'Reposicione ou detone' : combinar ?? 'Use Detonar';
       const tempo = bomba.transportada ? 'Cai em ' + segundos(bomba.ateTick-s.tick)
         : comPavio(bomba) ? segundos(bomba.ateTick-s.tick) : '';
-      mostrar(bomba,receita(bomba).nome,bomba.acionarEm ? modo : modo + ' · ' + dica,tempo);
+      mostrar(bomba,limite ? 'Limite de bombas' : receita(bomba).nome,bomba.acionarEm ? modo : modo + ' · ' + dica,tempo);
       return;
     }
     if (campo) {
@@ -205,7 +214,7 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
   };
   function botao(s: EstadoJogo, j: Entidade, h: Habilidade) {
     const f = formulaDe(h.id);
-    return f && alquimista(j) ? botaoDaFormula(s,j,f,mira,faltaMana) : undefined;
+    return f && alquimista(j) ? botaoDaFormula(s,ctx,j,f,mira,faltaMana) : undefined;
   }
   function posicionar(pai: HTMLElement) {
     if (painel.parentElement !== pai) pai.append(painel);

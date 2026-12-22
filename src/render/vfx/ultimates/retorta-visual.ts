@@ -3,6 +3,7 @@ import type { UltimateAlquimica } from '../../../combat/alquimista/ultimates-tip
 import { ticksDe } from '../../../core/tempo';
 
 export const FATOR_FRASCO_ETER = 5;
+export const COR_CONTROLE = { atrair: 0x56e5ff, repelir: 0xffaf4f };
 export const SOLTAR_FRASCO = 0.58;
 const CRESCER = ticksDe(1500);
 const QUEBRAR = ticksDe(480);

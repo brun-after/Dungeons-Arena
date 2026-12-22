@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { comCombosDoLancamento } from '../../src/combat/combos-assinados';
 import { aoAcertarComManopla, processarCargasEmprestadas } from '../../src/combat/emprestimos';
 import { criarBomba, processarBombas } from '../../src/combat/alquimista/bombas';
+import { comandoDaFormula, comandoDeMovimento } from '../../src/combat/alquimista/controles';
+import { movimentoRetorta, pedirFormula } from '../../src/combat/alquimista/comandos';
+import { criarAlvoDeSuporte } from '../../src/ui/alvo-suporte';
+import { criarPainelRetorta } from '../../src/ui/painel-retorta';
 import { atingirCampo, deixarResiduo, processarCampos } from '../../src/combat/alquimista/campos';
 import { aderir, capturar, compactar, seguirCalor, toparComPedra } from '../../src/combat/alquimista/marcos';
 import { aplicarOficioNaBomba, caminhoFormula, comboFormula, resolverOficio, retortaDe } from '../../src/combat/alquimista/oficio';
@@ -90,8 +94,56 @@ describe('as fórmulas do Alquimista', () => {
     const { j, bolsa, s, alvo } = cena();
     bolsa.equipamento.arma_secundaria = item('retorta_multiplicacao');
     expect(retortaDe(ctx, j)).toBe('multiplicacao');
-    for (let i = 0; i < 6; i++) expect(criarBomba(s, ctx, j, 'eter', undefined, alvo)).toBeDefined();
+    for (let i = 0; i < 5; i++) expect(criarBomba(s, ctx, j, 'eter', undefined, alvo)).toBeDefined();
+    expect(comandoDaFormula(s,ctx,j,'resina')).toBe('preparar');
+    bolsa.equipamento.arma_secundaria = null;
+    expect(comandoDaFormula(s,ctx,j,'resina')).toBe('atrair');
+    bolsa.equipamento.arma_secundaria = item('retorta_multiplicacao');
+    expect(comandoDaFormula(s,ctx,j,'eter')).toBe('preparar');
+    expect(criarBomba(s, ctx, j, 'eter', undefined, alvo)).toBeDefined();
+    expect(comandoDaFormula(s,ctx,j,'resina')).toBe('atrair');
+    expect(comandoDaFormula(s,ctx,j,'eter')).toBe('repelir');
     expect(criarBomba(s, ctx, j, 'resina', 'eter', alvo)).toBeUndefined();
+  });
+
+  it('ao retirar Multiplicação no limite, guarda a receita e libera o clique no chão até detonar', () => {
+    const { j, bolsa, s, alvo, out } = cena();
+    bolsa.equipamento.arma_secundaria = item('retorta_multiplicacao');
+    for (let i = 0; i < 4; i++) criarBomba(s,ctx,j,'eter',undefined,alvo);
+    s.tick = 20;
+    pedirFormula(s,ctx,j,idFormula('resina'),alvo,out);
+    const elementos: { textContent: string }[] = [];
+    const criar = () => {
+      const el = { textContent:'', setAttribute:vi.fn(), append:vi.fn(), replaceChildren:vi.fn(), cloneNode:vi.fn(),
+        style:{setProperty:vi.fn()}, classList:{add:vi.fn(),toggle:vi.fn()} };
+      elementos.push(el);
+      return el;
+    };
+    vi.stubGlobal('document',{createElement:criar,createElementNS:criar});
+    vi.stubGlobal('addEventListener',vi.fn());
+    vi.stubGlobal('removeEventListener',vi.fn());
+    try {
+      const suporte = criarAlvoDeSuporte({ctx,estado:()=>s,jogador:()=>j,toque:true,aoEscolher:()=>{}});
+      const painel = criarPainelRetorta(document.createElement('div'),ctx,suporte);
+      expect(suporte.mirarChao({x:3,y:4})).toBe(true);
+      painel.atualizar(s,j);
+      expect(painel.mira).toMatchObject({x:3,y:4});
+      bolsa.equipamento.arma_secundaria = null;
+      painel.atualizar(s,j);
+      expect(painel.mira).toBeUndefined();
+      expect(suporte.mirarChao({x:2,y:4})).toBe(false);
+      const texto = elementos.map(el=>el.textContent).join(' ');
+      expect(texto).toContain('Resina Viva em mãos');
+      expect(texto).toContain('Beber ou libere espaço com Detonar');
+      expect(comandoDeMovimento(s,j,1)).toBe('Beber');
+      movimentoRetorta(s,ctx,j,2,out);
+      processarBombas(s,ctx,out);
+      expect(comandoDaFormula(s,ctx,j,'resina')).toBe('lancar');
+      expect(suporte.mirarChao({x:4,y:4})).toBe(true);
+      painel.atualizar(s,j);
+      expect(painel.mira).toMatchObject({x:4,y:4});
+      suporte.destruir();
+    } finally { vi.unstubAllGlobals(); }
   });
 });
 

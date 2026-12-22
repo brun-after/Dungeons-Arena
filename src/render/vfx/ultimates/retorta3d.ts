@@ -6,7 +6,7 @@ import type { EstadoJogo } from '../../../core/estado';
 import { DT_MS } from '../../../core/loop';
 import { contem, type Bomba, type Residuo } from '../../../combat/alquimista/tipos';
 import type { UltimateAlquimica } from '../../../combat/alquimista/ultimates-tipos';
-import { alturaBomba, TINTA } from './retorta-visual';
+import { alturaBomba, COR_CONTROLE, TINTA } from './retorta-visual';
 import { ciclo, LotesAlquimicos, type Altura } from './retorta-lotes';
 import { aderencia, atracao, campo, explodir, prever, type MiraAlquimica, type Ruptura } from './retorta-reacoes';
 import { ultimate } from './retorta-fenomenos';
@@ -143,8 +143,8 @@ export class Retorta3d {
     if(b.fixada) p.peca('seiva',0x875013,x,y,piso+.041,.63,.12,.47,0,b.id,0,TINTA.resina);
     if(voo && b.controle && !alvo && b.captura===undefined) {
       const dono=s.entidades.find(e=>e.id===b.donoId);
-      if(dono && b.controle==='atrair') atracao(p,b,dono,p.altura(dono.x,dono.y)+.8,t*2.6,a,false,h);
-      if(dono && b.controle==='repelir') atracao(p,dono,b,h,t*2.6,outra);
+      if(dono && b.controle==='atrair') atracao(p,b,dono,p.altura(dono.x,dono.y)+.8,t*2.6,COR_CONTROLE.atrair,false,h);
+      if(dono && b.controle==='repelir') atracao(p,dono,b,h,t*2.6,COR_CONTROLE.repelir);
     }
     if (!voo) {
       // O prazo da aderência não é um pavio. O frasco à espera de Detonar mantém só o brilho.
