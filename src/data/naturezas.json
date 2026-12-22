@@ -11,6 +11,7 @@
     { "id": "elemental", "resistencias": { "psiquico": 25 } },
     { "id": "demonio", "resistencias": { "sagrado": -50, "fogo": 50 },
       "reacoes": [{ "estado": "consagrado", "aplica": { "tipo": "silenciar", "duracaoMs": 3000 }, "intervaloMs": 8000 }] },
+    { "id": "casca_viva", "resistencias": { "fisico": 30 } },
     { "id": "planta", "resistencias": { "fogo": -50, "vento": -25, "terra": 25 },
       "reacoes": [{ "estado": "queimando", "aplica": { "tipo": "exposto", "duracaoMs": 3000, "pct": 25 }, "intervaloMs": 6000 }] },
     { "id": "enxame", "resistencias": { "fogo": -25, "vento": -50 },
@@ -25,6 +26,7 @@
     { "id": "humanoide", "resistencias": { "psiquico": -15 } }
   ],
   "presets": {
+    "arvore_viva": ["casca_viva"],
     "goblin": ["humanoide"], "esqueleto": ["morto_vivo"], "orc": ["humanoide"], "troll": ["constructo"],
     "vampiro": ["morto_vivo"], "cultista": ["humanoide", "mente"], "lobo": ["besta", "agil"], "aranha": ["besta"],
     "slime": ["elemental"], "boss": ["demonio"],

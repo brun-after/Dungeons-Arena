@@ -2927,7 +2927,7 @@
     {
       "id": "arvore_viva",
       "nome": "Árvore viva",
-      "hpBase": 85,
+      "hpBase": 3600,
       "hesitacaoS": 0,
       "deteccao": 0,
       "xp": 15,
@@ -2939,7 +2939,10 @@
       "habilidades": ["folhas_arvore"],
       "intervaloAtaqueMs": 1900,
       "soMundo": true,
-      "resistencias": { "fogo": -12, "terra": 8 },
+      "resistencias": {
+        "fogo": 50, "gelo": 50, "raio": 50, "veneno": 50, "psiquico": 50,
+        "terra": 50, "trevas": 50, "sagrado": 50, "vento": 50
+      },
       "resistenciasMagias": { "feixe": -8, "escombros": 10 }
     }
   ]

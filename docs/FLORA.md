@@ -38,6 +38,8 @@ Uma árvore em repouso se confunde com as vizinhas. Um toque no tronco dá a ord
 | Pacífica | Sorriso e olhos serenos | Revida uma vez contra o agressor, procura outro lugar e volta a se disfarçar. |
 | Fujona | Olhos arregalados e boca aberta | Corre para o lado oposto ao golpe sem revidar. É a única que revela braços e pernas. |
 
+As quatro árvores e a guardiã despertada por elixir têm a mesma vida dos dragões elementais comuns de nível equivalente. A base de 3.600 PV recebe os bônus de constituição e de vida dos inimigos. A casca resiste a 30% do dano físico e a 50% de cada um dos nove elementos. Os modificadores de feixes e escombros continuam separados.
+
 As três primeiras se arrastam pelas raízes. Usam **Cabeçada de tronco** de perto e **Revoada de folhas** em cone. As duas ações têm preparação visível.
 
 ### Frequência e duração

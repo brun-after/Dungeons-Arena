@@ -2,6 +2,7 @@ import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
+import { hpDoInimigo } from '../entities/fabrica';
 import { criarEntidade, vivo, type Entidade } from '../entities/entidade';
 import { quebravelEm } from '../combat/quebraveis';
 import { arvoreDoTalhao } from '../world/itens-do-cenario';
@@ -33,7 +34,8 @@ export function arvoreElixir(estado: EstadoJogo,ctx: ContextoSimulacao,dono: Ent
     estado.entidades.push(e);
     return true;
   }
-  if (!arvore && !natural) return false;
+  const especie = ctx.conteudo.presets.get('arvore_viva');
+  if (!especie || (!arvore && !natural)) return false;
   const vizinho = arvore ?? [{ x:p.x,y:p.y+1 },{ x:p.x-1,y:p.y },{ x:p.x+1,y:p.y },{ x:p.x,y:p.y-1 },
     { x:p.x+1,y:p.y+1 },{ x:p.x-1,y:p.y+1 },{ x:p.x+1,y:p.y-1 },{ x:p.x-1,y:p.y-1 }].find(c => livre(c.x,c.y));
   if (!vizinho) return false;
@@ -42,9 +44,9 @@ export function arvoreElixir(estado: EstadoJogo,ctx: ContextoSimulacao,dono: Ent
     fonte.abertoTick = Math.max(1,estado.tick);
     if (fonte.ref === 'fonte_natural') estado.objetos.push(fonte);
   }
-  const r = CENARIO.arvoresVivas;
   const e = criarEntidade({ id:'guardia-'+String(estado.proximoId++),tipo:'invocacao',x:vizinho.x,y:vizinho.y,
-    nome:'Árvore viva',equipe:dono.equipe,nivel:dono.nivel,preset:'lobo_espiritual',hpMax:r.hpBase+(dono.nivel-1)*r.hpPorNivel,
+    nome:especie.nome,equipe:dono.equipe,nivel:dono.nivel,preset:especie.id,
+    hpMax:hpDoInimigo(especie.hpBase,dono.nivel,ctx.balance),
     ataqueBasico:'cabecada_arvore',habilidades:['cabecada_arvore','folhas_arvore'] });
   e.arvore = { tipo:'raivosa',modo:'andando',visual,proximoTick:0,expiraTick:Number.MAX_SAFE_INTEGER };
   e.invocacao = { donoId:dono.id,comportamento:'agressivo',criadoTick:estado.tick,expiraTick:Number.MAX_SAFE_INTEGER,
