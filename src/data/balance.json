@@ -243,7 +243,45 @@
     "mente": { "chancePct": 30, "intervaloMs": 5000, "entrePersonagensPct": 50, "duracaoMs": { "enfeiticado": 2500, "confuso": 2000, "aterrorizado": 1800, "iludido": 3000, "sem_visao": 2500 } }
   },
   "alquimia": {
+    "raizes": {
+      "terra": { "criaturaMs": 400, "pvpMs": 200 },
+      "fogo": { "avisoMs": 1000, "raio": 1, "alvos": 3, "danoPct": 20 },
+      "gelo": { "duracaoMs": 2000, "lentidaoMs": 1000, "lentidaoPct": 15 },
+      "raio": { "raio": 1, "golpePct": 25, "tetoPct": 20 },
+      "veneno": { "danoPct": 15, "duracaoMs": 3000 },
+      "sagrado": { "raio": 3, "curaPct": 40, "tetoPct": 5 },
+      "psiquico": { "duracaoMs": 2000 },
+      "vento": { "tolerancia": 2 }
+    },
+    "extraordinarias": {
+      "floresta": { "raio": 2, "alvos": 2, "danoPct": 20 },
+      "supernova": { "avisoMs": 1500, "raio": 2, "danoPct": 30, "alvos": 3 },
+      "retorno": { "janelaMs": 2000 },
+      "pacto": { "duracaoMs": 4000, "alcance": 5, "curaPct": 10, "tetoPct": 8 },
+      "fortaleza": { "duracaoMs": 4000, "placas": 3, "vidaPct": 15, "anguloGraus": 90 },
+      "coroa": { "duracaoMs": 2500, "lentidaoPct": 20, "lentidaoMs": 1200 }
+    },
     "_doc": "Marco 50 (21/11/2026, D-196): o orçamento das fusões abertas (combat/fusao/), a compreensão e a runa elemental que cai das criaturas.",
+    "rituais": {
+      "formas": {
+        "passo":    { "raio": 1, "avisoMs": 500, "alvos": 2 },
+        "dardo":    { "raio": 1, "avisoMs": 550, "alvos": 1 },
+        "onda":     { "raio": 2, "avisoMs": 850, "alvos": 3 },
+        "fio":      { "raio": 1, "avisoMs": 650, "alvos": 3 },
+        "selo":     { "raio": 1, "avisoMs": 650, "alvos": 2 },
+        "terreno":  { "raio": 2, "avisoMs": 950, "alvos": 3 },
+        "guarda":   { "raio": 2, "avisoMs": 450, "alvos": 2 },
+        "espirito": { "raio": 2, "avisoMs": 750, "alvos": 2 }
+      },
+      "fogoPct": 24, "brasaPct": 32, "raioPct": 20, "arcoPct": 12, "salto": 2,
+      "venenoPct": 12, "toxinaPct": 26, "trevasPct": 16, "drenoPct": 35,
+      "amparoMs": 2300, "pressaPct": 18, "vigorPct": 14, "miraExtra": 1,
+      "geloPct": 18, "geloMs": 1400, "psiquicoPct": 15, "psiquicoMs": 2200,
+      "ventoPct": 20, "ventoMs": 1800, "terraPct": 30, "terraMs": 2400,
+      "sagradoPct": 24, "maxVidaPct": 5, "maxPvPPct": 3, "limiteAlvos": 3,
+      "recargaPlenaMs": 4000, "recargaMinPct": 35, "impactoMs": 450,
+      "doacao": { "rapidezMs": 100, "focoPct": 15, "alcance": 1, "duracaoPct": 25, "escudoPct": 8, "curaPct": 6 }
+    },
     "par": { "orcamentoPct": 112, "custo": 1.1, "recarga": 1, "runas": 1 },
     "trio": { "orcamentoPct": 130, "custo": 1.35, "recarga": 1.25, "runas": 2 },
     "ressonanciaPct": 15,

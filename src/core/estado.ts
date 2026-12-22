@@ -24,6 +24,7 @@ export { criarEntidade, clonarEntidade, type Entidade } from '../entities/entida
 
 /** Projétil em voo (§2.7, etapa 4). Continua mesmo se o lançador morrer ou for atordoado. */
 export interface Projetil {
+  supernovaAtivada?: boolean;
   pontaArqueiro?: import('../combat/flechas').PontaArqueiro;
   faroAlquimico?: string;
   pavioLiquido?: boolean;
@@ -334,6 +335,11 @@ export interface RespawnPendente {
 }
 
 export interface EstadoJogo {
+  raizesRituais?: import('../combat/fusao/raiz-ritual').RastroDaRaiz[];
+  rituaisAtivos?: import('../combat/fusao/ritual-combate').RitualAtivo[];
+  pactosDeSangue?: import('../combat/fusao/vinculos-extraordinarios').PactoDeSangue[];
+  coroasDoInverno?: import('../combat/fusao/vinculos-extraordinarios').CoroaDoInverno[];
+  supernovas?: { donoId: string; acaoId: number; x: number; y: number; dano: number; tick: number }[];
   encantos?: import('../combat/mago').Encanto[];
   telecineses?: import('../combat/telecinese').Telecinese[];
   camposTaticos?: CampoTatico[];
@@ -436,7 +442,14 @@ const copiarPonta = (p: import('../combat/flechas').Ponta) => ({
 // Clone explícito, campo a campo (§5.3 regra 4): nada de ida e volta por JSON em estado vivo.
 export function clonarEstado(estado: EstadoJogo): EstadoJogo {
   return {
-    ...(estado.fases ? { fases: estado.fases.map(x => ({ ...x, ...(x.pulso && { pulso: { ...x.pulso, fonte: { ...x.pulso.fonte } } }) })) } : {}),
+    ...(estado.raizesRituais && { raizesRituais: estado.raizesRituais.map(r => ({ ...r, ritual: { ...r.ritual }, atingidos: [...r.atingidos] })) }),
+    ...(estado.rituaisAtivos && { rituaisAtivos: estado.rituaisAtivos.map(r => ({ ...r, ritual: { ...r.ritual } })) }),
+    ...(estado.pactosDeSangue && { pactosDeSangue: estado.pactosDeSangue.map(p => ({ ...p })) }),
+    ...(estado.coroasDoInverno && { coroasDoInverno: estado.coroasDoInverno.map(c => ({ ...c, atingidos: [...c.atingidos] })) }),
+    ...(estado.supernovas && { supernovas: estado.supernovas.map(s => ({ ...s })) }),
+    ...(estado.fases ? { fases: estado.fases.map(x => ({ ...x, ...(x.pulso && { pulso: {
+      ...x.pulso, fonte: { ...x.pulso.fonte }, ...(x.pulso.sinapse && { sinapse: { ...x.pulso.sinapse } }),
+    } }) })) } : {}),
     ...(estado.solos ? { solos: estado.solos.map((s) => ({ ...s })) } : {}),
     ...(estado.flechasCravadas && { flechasCravadas: estado.flechasCravadas.map(f => ({ ...f, ponta: copiarPonta(f.ponta) })) }),
     ...(estado.bombas && { bombas: estado.bombas.map(b => ({ ...b, ...clonarCapturas(b), fonte: { ...b.fonte },

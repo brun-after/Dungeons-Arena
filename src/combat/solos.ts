@@ -170,7 +170,7 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, s: Solo, def: SoloDa
   const fonte = fonteDoSolo(estado, s, def.pctPulso);
   alvos.forEach((alvo, indice) => {
     const antes = alvo.hp;
-    aplicarImpacto(estado, ctx, alvo, { acaoId: s.acaoId, fonte, hab, indice, secundario: indice > 0, mira: { x: s.x, y: s.y } }, saida);
+    aplicarImpacto(estado, ctx, alvo, { acaoId: s.acaoId, fonte, hab, indice, deCampo: true, secundario: indice > 0, mira: { x: s.x, y: s.y } }, saida);
     drenado += Math.max(0, antes - alvo.hp);
     if (s.pulsados === 0 && def.enraizaMs > 0 && vivo(alvo)) {
       aplicarEfeito(estado, ctx, alvo, construirEfeito('enraizado', { duracaoMs: def.enraizaMs }), { id: s.donoId, x: s.x, y: s.y, acaoId: s.acaoId }, null, saida);

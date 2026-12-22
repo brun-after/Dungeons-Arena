@@ -76,6 +76,7 @@
   background: rgba(67, 147, 124, .15);
 }
 .caderno-formulas .pagina-caderno { overflow-wrap: anywhere; min-width: 0; }
+.pagina-caderno > .nome-item:has(.gravura) { display: flex; align-items: center; gap: 10px; }
 .caderno-formulas .paginas-caderno:not(.assinaturas-caderno) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
 }
@@ -83,6 +84,7 @@
 .caderno-formulas .teclas-da-carta .detalhe-item { white-space: nowrap; }
 .caderno-formulas .teclas-da-carta .botao-tecla { min-width: 44px; min-height: 44px; }
 @container (min-width: 630px) {
+  .paginas-caderno .pagina-caderno:only-child .bonus-extraordinaria { grid-column: 1 / -1; }
   .paginas-caderno:not(.assinaturas-caderno) .pagina-caderno:only-child .bonus-habilidade:has(> section + section) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

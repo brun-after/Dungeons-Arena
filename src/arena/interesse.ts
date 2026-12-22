@@ -26,13 +26,30 @@ const SO_DO_DONO: ReadonlySet<string> = new Set(['orbe_xp', 'lobo_entregador']);
 /** O recorte do estado público visto por uma sessão; sem a própria entidade no mundo, só as listas vazias. */
 export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, raio: number, personagemId?: string): EstadoJogo {
   const propria = publico.entidades.find((e) => e.id === propriaId);
-  if (!propria) return { ...publico, entidades: [], ...(publico.flechasCravadas && { flechasCravadas: [] }), ...(publico.trampolins && { trampolins: [] }), ...(publico.bombas && { bombas: [] }), ...(publico.residuos && { residuos: [] }), ...(publico.ultimatesAlquimicas && { ultimatesAlquimicas: [] }), ...(publico.cargasEmprestadas && { cargasEmprestadas: [] }), ...(publico.encantos && { encantos: [] }), ...(publico.telecineses && { telecineses: [] }), objetos: [], projeteis: [], rastros: [], respawns: [] };
+  if (!propria) return {
+    ...publico,
+    ...(publico.pactosDeSangue && { pactosDeSangue: [] }),
+    ...(publico.raizesRituais && { raizesRituais: [] }),
+    ...(publico.rituaisAtivos && { rituaisAtivos: [] }),
+    ...(publico.supernovas && { supernovas: [] }),
+    ...(publico.coroasDoInverno && { coroasDoInverno: [] }),
+    entidades: [], ...(publico.flechasCravadas && { flechasCravadas: [] }), ...(publico.trampolins && { trampolins: [] }), ...(publico.bombas && { bombas: [] }), ...(publico.residuos && { residuos: [] }), ...(publico.ultimatesAlquimicas && { ultimatesAlquimicas: [] }), ...(publico.cargasEmprestadas && { cargasEmprestadas: [] }), ...(publico.encantos && { encantos: [] }), ...(publico.telecineses && { telecineses: [] }), objetos: [], projeteis: [], rastros: [], respawns: [] };
   const chave = personagemId || propria.bolsa?.personagemId || propriaId;
   // A party recebe as vizinhanças de todos os aliados na mesma sala para as câmeras e o mapa.
   const focos = propria.grupo ? publico.entidades.filter(e => e.id === propriaId || e.grupo === propria.grupo && e.arquetipo === 'jogador') : [propria];
   const ve = (p: Posicionado) => focos.some(f => perto(p, f, raio));
+  const veRitual = (p: Posicionado & { atorId: string; origemX: number; origemY: number }) =>
+    p.atorId === propriaId || ve(p) || ve({ x: p.origemX, y: p.origemY });
+  // O Posto pode continuar válido além do recorte. O dono precisa do servo para ver a segunda ativação.
+  const entidades = publico.entidades.filter((e) => e.id === propriaId || (e.invocacao?.donoId === propriaId && e.invocacao.posto) || ve(e));
   return {
     ...publico,
+    ...(publico.pactosDeSangue && { pactosDeSangue: publico.pactosDeSangue.filter(p =>
+      p.atorId === propriaId || entidades.some(e => e.id === p.aliadoId || e.id === p.vitimaId)) }),
+    ...(publico.supernovas && { supernovas: publico.supernovas.filter(ve) }),
+    ...(publico.raizesRituais && { raizesRituais: publico.raizesRituais.filter(veRitual) }),
+    ...(publico.rituaisAtivos && { rituaisAtivos: publico.rituaisAtivos.filter(veRitual) }),
+    ...(publico.coroasDoInverno && { coroasDoInverno: publico.coroasDoInverno.filter(ve) }),
     ...(publico.cargasEmprestadas && { cargasEmprestadas: publico.cargasEmprestadas.filter(ve) }),
     ...(publico.flechasCravadas && { flechasCravadas: publico.flechasCravadas.filter(ve) }),
     ...(publico.bombas && { bombas: publico.bombas.filter(b => b.donoId === propriaId || ve(b)) }),
@@ -41,8 +58,7 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
     ...(publico.ultimatesAlquimicas && { ultimatesAlquimicas: publico.ultimatesAlquimicas.filter(u => ve(u) || ve(u.mira) || ve(u.origem)) }),
     ...(publico.encantos && { encantos: publico.encantos.filter(c => c.donoId === propriaId || ve(c)) }),
     ...(publico.telecineses && { telecineses: publico.telecineses.filter(t => ve(t) || ve(t.mira)) }),
-    // O Posto pode continuar válido além do recorte. O dono precisa do servo para ver a segunda ativação.
-    entidades: publico.entidades.filter((e) => e.id === propriaId || (e.invocacao?.donoId === propriaId && e.invocacao.posto) || ve(e)),
+    entidades,
     // 16/11/2026 (D-184): a luz de XP só vai ao dono; 06/12/2026: o lobo entregador também (D-217), e o objeto
     // `soPara` só ao dono e ao grupo dele (D-218).
     objetos: publico.objetos.filter((o) => (ve(o) || o.ref === 'errante') && (!SO_DO_DONO.has(o.tipo) || !o.ref || o.ref === propriaId) && (!o.soPara || mostraA(o.soPara, chave, propria.grupo))),

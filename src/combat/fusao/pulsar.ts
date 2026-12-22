@@ -5,7 +5,7 @@ import type { Celula } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
 import { buscarEntidade, type EstadoJogo, type FaseAgendada } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
-import { ticksDe } from '../../core/tempo';
+import { msDe, ticksDe } from '../../core/tempo';
 import { vivo, type Entidade } from '../../entities/entidade';
 import { vizinhosDe } from '../../entities/vizinhanca';
 import { podeAjudar, podeFerir } from '../../modos/relacao';
@@ -24,12 +24,27 @@ import { construirEfeito } from '../registro-efeitos';
 import { saltar } from '../saltos';
 import { tiroLivre } from '../linha-de-tiro';
 import { domDe } from './dons';
+import { sinalExtraordinario } from './extraordinarias';
 import { celulasDoFenomeno } from './figura';
 import type { Fenomeno } from './fenomenos';
+import { iniciarFortaleza } from './fortaleza';
+import { acompanharRaiz, alcanceDaRaiz, romperRaiz } from './raiz-ritual';
+import type { Ritual } from './rituais';
+import { abrirRetorno } from './retorno';
+import { fixarCoroa, iniciarPacto, ramificarFloresta } from './vinculos-extraordinarios';
 
 export interface PulsoAlquimico {
   fonte: FonteDeDano;
   geracao: number;
+  geracaoPresa?: number;
+  /** Saldo do enxerto até o pulso anterior. A Sinapse é a definição imutável da runa ainda disponível. */
+  danoRaiz?: number;
+  curaRaiz?: number;
+  sinapse?: Ritual;
+  ventoPreso?: boolean;
+  vagem?: number;
+  presaX?: number;
+  presaY?: number;
   inicio: number;
   indice: number;
   total: number;
@@ -71,6 +86,7 @@ export function iniciarFenomeno(st: EstadoJogo, ctx: ContextoSimulacao, ator: En
     alcance, total: Math.max(f.figuras.length, dom?.pulsos ?? 1, pulsosMaterial, f.operacao === 'bastiao' ? chebyshev(de, em) : 1), intervalo: Math.max(1, ticksDe(dom?.intervaloMs ?? intervaloMs)), chegada,
   };
   const presa = alvo ?? (f.ancora === 'presa' ? presaPerto(st, ctx, ator, mira, h.raioArea) : undefined);
+  if ((h.extraordinaria === 'floresta' || h.ritual?.raiz) && presa) pulso.geracaoPresa = presa.geracao;
   const aviso = f.traco === 'queda' ? ticksDe(ctx.balance.entrega.ceu.quedaMs) : 0;
   const fase = { atorId: ator.id, acaoId: base.acaoId, chave: h.chave, alvoId: presa?.id ?? null, x: em.x, y: em.y, origemX: de.x, origemY: de.y, tick: Math.max(chegada, st.tick + aviso), pulso };
   if (fase.tick <= st.tick) pulsarFenomeno(st, ctx, ator, h, fase, pulso, saida);
@@ -130,13 +146,27 @@ export function pulsarFenomeno(st: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
   if (!f || fase.acaoId === undefined || ator.geracao !== p.geracao || !vivo(ator)) return;
   const r = ctx.balance.alquimia.fenomeno;
   const preso = fase.alvoId ? buscarEntidade(st, fase.alvoId) : null;
-  if (f.operacao === 'enxerto' && (!preso || !vivo(preso) || chebyshev(ator, preso) > p.alcance || !tiroLivre(st, ctx, ator, preso))) return;
-  const centro = centroDoPulso(st, ctx, ator, f, fase, p);
+  const raiz = h.ritual?.raiz ? h.ritual : undefined;
+  // Todas as variações da Raiz acompanham a presa original até a última batida ou a ruptura.
+  if (f.operacao === 'enxerto') {
+    const floresta = h.extraordinaria === 'floresta';
+    const alcance = raiz ? alcanceDaRaiz(ctx, raiz, p) : p.alcance;
+    if (!preso || !vivo(preso) || chebyshev(ator, preso) > alcance || !tiroLivre(st, ctx, ator, preso)
+      || ((floresta || raiz) && (p.geracaoPresa !== preso.geracao || !podeFerir(ator, preso, ctx.modo) || refugioProtege(st, ctx, ator, preso)))) {
+      if (raiz && preso && p.indice > 0 && p.geracaoPresa === preso.geracao) romperRaiz(st, ctx, ator, preso, raiz, fase.acaoId, p, saida);
+      if (floresta && p.indice > 0) sinalExtraordinario(saida, st.tick, ator, 'floresta', 'fim', ator, preso ?? fase, r.pulsoMs);
+      return;
+    }
+    if (floresta && p.indice === 0) sinalExtraordinario(saida, st.tick, ator, 'floresta', 'inicio', ator, preso,
+      msDe(p.total * p.intervalo), ctx.balance.alquimia.extraordinarias.floresta.raio);
+  }
+  const centro = (h.extraordinaria === 'floresta' || raiz) && preso ? celulaOcupada(preso) : centroDoPulso(st, ctx, ator, f, fase, p);
   if (!centro) {
     if (st.tick < p.inicio + ticksDe(r.vigiaMs)) (st.fases ??= []).push({ ...fase, tick: st.tick + 1 });
     return;
   }
   const de = { x: fase.origemX ?? ator.x, y: fase.origemY ?? ator.y };
+  if (h.extraordinaria === 'retorno' && p.indice === 0 && p.chegada && chebyshev(de, centro) > 0) abrirRetorno(st, ctx, ator, h, de, saida);
   const figura = f.figuras[p.indice % f.figuras.length] ?? 'disco';
   const ultimo = p.indice + 1 === p.total;
   const raio = f.operacao === 'moinho' ? Math.min(r.raioMax, p.indice + 1) : p.raio + (f.traco === 'dilatacao' && ultimo ? 1 : 0);
@@ -162,7 +192,9 @@ export function pulsarFenomeno(st: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
   if (f.operacao === 'sutura') {
     atingidos = atingidos.sort((a,b) => chebyshev(de,a) - chebyshev(de,b)).slice(0,1);
   } else if (f.operacao === 'enxerto') atingidos = atingidos.filter(e => e === preso);
-  const impacto = { acaoId: fase.acaoId, fonte, hab: hostil, mira: centro };
+  const deCampo = f.operacao === 'enxerto' || f.ancora === 'vigia' || h.entrega?.permanencia === 'pulsa'
+    || (f.ancora === 'mira' && p.total > 1);
+  const impacto = { acaoId: fase.acaoId, fonte, hab: hostil, mira: centro, deCampo };
   let ceifado = 0;
   let primeiroFerido: Entidade | undefined;
   atingidos.forEach((e, indice) => {
@@ -173,6 +205,11 @@ export function pulsarFenomeno(st: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
     if (e.hp < hp && vivo(e)) primeiroFerido ??= e;
     ceifado += Math.max(0, hp - e.hp);
   });
+  if (h.extraordinaria === 'floresta' && preso) {
+    if (ceifado > 0) ramificarFloresta(st, ctx, ator, preso, fase.acaoId, ceifado, saida);
+    if (ultimo) sinalExtraordinario(saida, st.tick, ator, 'floresta', 'fim', ator, preso, r.pulsoMs);
+  }
+  if (h.extraordinaria === 'coroa' && ultimo) fixarCoroa(st, ctx, ator, centro, raio, saida);
   const presente = ultimo ? domDe(f.dom)?.efeito : undefined;
   const destino = presente?.em === 'conjurador' ? ator : primeiroFerido;
   if (destino && presente && vivo(destino)) {
@@ -183,8 +220,11 @@ export function pulsarFenomeno(st: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
   if (atingidos[0] && h.saltos) saltar(st, ctx, ator, hostil, atingidos[0], h.saltos.quantidade, impacto, atingidos.map(e => e.id), saida);
   if (ceifado > 0 && (f.dom === 'dreno' || f.efeito === 'roubo_de_vida' || f.eco === 'espirito' || f.traco === 'sifao' || f.operacao === 'enxerto') && vivo(ator)) {
     const fontes = f.eco === 'espirito' && (f.efeito === 'roubo_de_vida' || f.traco === 'sifao' || f.operacao === 'enxerto') ? 2 : 1;
+    const antes = ator.hp;
     aplicarEfeito(st, ctx, ator, construirEfeito('cura', { valor: Math.max(1, Math.round(ceifado * fontes * r.sifaoPct / 100)) }), ator, null, saida);
+    if (raiz?.runa === 'sagrado') p.curaRaiz = (p.curaRaiz ?? 0) + ator.hp - antes;
   }
+  if (raiz && preso) acompanharRaiz(st, ctx, ator, preso, raiz, fase.acaoId, p, ceifado, saida);
   if (f.operacao === 'sutura' && atingidos[0] && ceifado > 0) {
     const vitima = celulaOcupada(atingidos[0]);
     const rumo = { x: centro.x - de.x, y: centro.y - de.y };
@@ -194,7 +234,9 @@ export function pulsarFenomeno(st: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
     const aliado = alvosDaForma(st, ctx, ator, apoio, linha).filter(e => e.hp < e.hpMax && podeAjudar(ator, e, ctx.modo))
       .sort((a,b) => chebyshev(vitima,a) - chebyshev(vitima,b))[0];
     if (aliado) {
+      const antes = aliado.hp;
       aplicarEfeito(st, ctx, aliado, construirEfeito('cura', { valor: Math.max(1, Math.round(ceifado * r.suturaPct / 100)) }), ator, null, saida);
+      if (h.extraordinaria === 'pacto' && aliado.hp > antes) iniciarPacto(st, ctx, ator, atingidos[0], aliado, saida);
       saida.push({ t: 'pulsoAlquimico', tick: st.tick, fonteId: ator.id, chave: h.chave, x: aliado.x, y: aliado.y, deX: vitima.x, deY: vitima.y, raio: 0, figura: 'trilho' });
     }
   }
@@ -206,7 +248,9 @@ export function pulsarFenomeno(st: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
   }
   const parou = f.operacao === 'bastiao' && (atingidos.length > 0 || !passavel(ctx.fase, centro.x, centro.y));
   if ((ultimo || parou) && (f.operacao === 'bastiao' || f.operacao === 'prisma' || f.traco === 'parede')) {
+    const antes = st.camposTaticos?.length ?? 0;
     aplicarEfeito(st, ctx, ator, construirEfeito('muralha_pedra'), ator, centro, saida);
+    if (h.extraordinaria === 'fortaleza' && (st.camposTaticos?.length ?? 0) > antes) iniciarFortaleza(st, ctx, ator, h.id, centro, saida);
   }
   if (!ultimo && !parou) {
     (st.fases ??= []).push({ ...fase, tick: st.tick + p.intervalo, pulso: { ...p, indice: p.indice + 1 } });

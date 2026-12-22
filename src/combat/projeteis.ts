@@ -247,7 +247,12 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         const saltos = p.atingidos.length === 0 && !volta ? quantidadeDeSaltos(hab, alvo, estado.tick, dono, ctx) : 0;
         // O próprio dano do básico pode interromper a ação que deu o bônus da supressão.
         const emAcao = !!(alvo.acao || alvo.canal);
-        aplicarImpacto(estado, ctx, alvo, { acaoId: p.acaoId, fonte, hab, indice: p.atingidos.length, ...(volta && { secundario: true }) }, saida);
+        const bloqueio = aplicarImpacto(estado, ctx, alvo, { acaoId: p.acaoId, fonte, hab, projetil: p, indice: p.atingidos.length, ...(volta && { secundario: true }) }, saida);
+        if (bloqueio) {
+          interceptacao = bloqueio;
+          fim = 'parede';
+          break;
+        }
         if (p.pontaArqueiro && dono && !volta) {
           impactoDaPonta(estado, ctx, dono, alvo, p.pontaArqueiro, p.atingidos.length, saida, emAcao);
           if (!p.pontaArqueiro.cheia) delete p.pontaArqueiro;

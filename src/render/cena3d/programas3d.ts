@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { materialDaAgua } from './agua3d';
 import { malhaDoChao } from './chao-elemental3d';
+import { materialExtraordinario } from './malha-extraordinaria';
 
 // O ANGLE também pode finalizar o código nativo somente no primeiro desenho.
 // A cerca sinaliza a conclusão sem bloquear o JS com gl.finish ou leitura de pixels.
@@ -55,6 +56,12 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   incluir(new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true }), 'lote');
   incluir(new THREE.MeshLambertMaterial({ vertexColors: true }), 'flora');
   incluir(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), 'flora');
+  // As técnicas extraordinárias compartilham uma malha com transparência por vértice.
+  const magia = geometria.clone();
+  magia.setAttribute('color', new THREE.Uint8BufferAttribute(new Uint8Array(16).fill(255), 4, true));
+  const extraordinario = materialExtraordinario();
+  materiais.push(extraordinario);
+  grupo.add(new THREE.Mesh(magia, extraordinario));
   const onda = geometria.clone().deleteAttribute('normal');
   const agua = materialDaAgua().clone();
   materiais.push(agua);
@@ -140,6 +147,7 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
     console.warn('O WebGL vai preparar os materiais no primeiro uso.', erro);
   }).finally(() => {
     onda.dispose();
+    magia.dispose();
     piso.geometry.dispose();
     for (const o of grupo.children) if (o instanceof THREE.InstancedMesh) o.dispose();
     corpo.skeleton.dispose();

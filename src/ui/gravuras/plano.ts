@@ -1,10 +1,15 @@
 import type { Habilidade } from '../../combat/habilidades';
+import type { Extraordinaria } from '../../combat/fusao/extraordinarias';
 import type { Familia, Fenomeno } from '../../combat/fusao/fenomenos';
+import type { RitualVisual } from '../../combat/fusao/rituais';
 import { lerIdDaFusao } from '../../combat/fusao/receita';
 import { ARMAS, MATERIAIS, MATRIZES, NUCLEOS, TECNICAS, ULTIMAS, VARIANTES, type Gesto, type Matriz, type Motivo } from './matrizes';
 
-export type Fonte = Pick<Habilidade, 'id' | 'icone'> & Partial<Pick<Habilidade, 'elemento' | 'fenomeno' | 'politicaImpacto' | 'tipoArea'>>;
+export type Fonte = Pick<Habilidade, 'id' | 'icone'> & Partial<Pick<Habilidade,
+  'elemento' | 'fenomeno' | 'politicaImpacto' | 'tipoArea' | 'ritual' | 'sinalRitual' | 'extraordinaria'>>;
+export interface Sigilo extends RitualVisual { extraordinaria?: Extraordinaria }
 export interface Plano {
+  sigilo?: Sigilo;
   base: Matriz;
   tinta: string;
   gesto: Gesto;
@@ -12,6 +17,11 @@ export interface Plano {
   eco: Familia | null;
   material: string | null;
 }
+
+const condutoras: Record<Familia, Matriz> = {
+  passo: 'pena', dardo: 'arpao', onda: 'vortex', fio: 'fio',
+  selo: 'olho', terreno: 'rocha', guarda: 'escudo', espirito: 'mascara',
+};
 
 const encontros: Record<NonNullable<Fenomeno['operacao']>, Matriz> = {
   enxerto: 'vampira', moinho: 'moinho', prisma: 'prisma', sutura: 'espada', bastiao: 'torre', quarentena: 'cogumelo',
@@ -84,6 +94,15 @@ export function planoDaSkill(h: Fonte): Plano | null {
   const item = MATERIAIS[h.id];
   if (item) return { base: item[0], tinta: item[1] ?? '', gesto: 'simples', rastro: null, eco: null, material: null };
   const receita = lerIdDaFusao(h.id);
+  const ritual = h.sinalRitual ?? h.ritual;
+  if (ritual) {
+    // O cache identifica a gravura pela fórmula visual, sem nome, tradução ou valores de combate.
+    const { familia, doacao, eco, runa, secundaria, semente, raiz } = ritual;
+    const sigilo: Sigilo = { familia, doacao, runa, semente, ...(eco && { eco }), ...(secundaria && { secundaria }),
+      ...(raiz && { raiz }), ...(h.extraordinaria && { extraordinaria: h.extraordinaria }) };
+    return { sigilo, base: condutoras[familia], tinta: runa, gesto: 'sigilo', rastro: condutoras[doacao],
+      eco: eco ?? null, material: receita?.material ?? null };
+  }
   const id = receita?.partes[0] ?? h.id;
   const simbolo = receita ? h.icone.slice(h.icone.indexOf('!') + 1).split('+')[0] ?? '' : h.icone;
   const tinta = h.elemento ?? /sig_[a-z]+_([a-z]+)$/.exec(simbolo)?.[1] ?? '';

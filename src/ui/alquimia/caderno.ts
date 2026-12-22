@@ -5,11 +5,13 @@ import { historiaDoFenomeno } from '../../combat/fusao/fenomenos';
 
 import { botoesDeTecla } from '../botoes-de-tecla';
 import { blocoDeBonus } from '../bonus-habilidade';
+import { gravura } from '../gravuras/icone';
 import type { Comando } from '../../core/comandos';
 import { definicaoDe, ingredienteDaReceita, resolverHabilidade } from '../../combat/compilar-habilidade';
 import { habilidadeDoAtor } from '../../combat/perfil';
 import { formatarChave } from '../../combat/chave-habilidade';
 import { ehFusao } from '../../combat/fusao/receita';
+import { EXTRAORDINARIAS } from '../../combat/fusao/extraordinarias';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { Entidade } from '../../entities/entidade';
 import { t, type ChaveTexto } from '../../i18n';
@@ -38,8 +40,21 @@ export function desenharCaderno(ctx: ContextoSimulacao, j: Entidade, emitir: (cm
     const pagina = el('article', 'pagina-caderno');
     const cor = h.elemento ? ctx.conteudo.elementos.get(h.elemento)?.cor : undefined;
     if (cor) pagina.style.setProperty('--cor-elemento', cor);
-    pagina.append(el('strong', 'nome-item', h.nome));
-    pagina.append(el('p', 'detalhe-item', t('alquimia.receita', { partes: partes.map(p => ingredienteDaReceita(ctx, p)?.base.nome ?? p).join(' + ') })));
+    const nome = el('strong', 'nome-item', h.nome);
+    if (h.ritual || h.sinalRitual) nome.prepend(gravura(h, true), ' ');
+    pagina.append(nome);
+    const ingredientes = partes.map(p => ingredienteDaReceita(ctx, p)?.base.nome ?? p);
+    const ritual = h.ritual ?? h.sinalRitual;
+    if (h.extraordinaria) {
+      const { material } = EXTRAORDINARIAS[h.extraordinaria];
+      if (material) ingredientes.push(ctx.conteudo.itens.get(material)?.nome ?? material);
+    }
+    if (ritual) {
+      for (const runa of [ritual.runa, ritual.secundaria]) {
+        if (runa) ingredientes.push(ctx.conteudo.itens.get('runa_' + runa)?.nome ?? runa);
+      }
+    }
+    pagina.append(el('p', 'detalhe-item', t('alquimia.receita', { partes: ingredientes.join(' + ') })));
     const bonus = blocoDeBonus(ctx, h, bolsa);
     if (bonus) pagina.append(bonus);
     pagina.append(el('p', 'detalhe-item', h.fenomeno ? historiaDoFenomeno(h.fenomeno) : t('alquimia.forma', { texto: formaEmPalavras(h.entrega) })));

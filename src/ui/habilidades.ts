@@ -10,6 +10,10 @@ import { corDaFormula, desenhoDaRetorta } from './vidraria';
 // um botão "+" no fim abre o mesmo seletor.
 
 import type { Habilidade } from '../combat/habilidades';
+import { retornoDisponivel } from '../combat/fusao/retorno';
+import type { ContextoSimulacao } from '../core/contexto';
+import { ticksDe } from '../core/tempo';
+import type { Entidade } from '../entities/entidade';
 import type { Celula, Comando } from '../core/comandos';
 import { t } from '../i18n';
 import { icone } from './icones';
@@ -37,6 +41,16 @@ export interface EstadoBotao {
   cargas?: number;
   /** Marco 61 (D-223): a forma do Druida desta skill está vestida agora (a skill fica acesa na barra). */
   ligada?: boolean;
+}
+
+export function botaoDoRetorno(ctx: ContextoSimulacao, ator: Entidade, id: string, tick: number): EstadoBotao | undefined {
+  const janela = retornoDisponivel(ator, id, tick);
+  if (!janela) return undefined;
+  return {
+    recarga: 0, semMana: false, ligada: true, guia: 'Voltar',
+    duracao: janela / ticksDe(ctx.balance.alquimia.extraordinarias.retorno.janelaMs),
+    dica: 'Voltar ao eco sem gastar mana. A recarga original continua.',
+  };
 }
 
 export interface BarraHabilidades {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
-import { ELEMENTOS_DO_GERADOR, FORMAS, type Forma } from '../../src/combat/elementos';
+import { ELEMENTOS, ELEMENTOS_DO_GERADOR, FORMAS, type Forma } from '../../src/combat/elementos';
+import { EXTRAORDINARIAS } from '../../src/combat/fusao/extraordinarias';
+import { idDaFusao } from '../../src/combat/fusao/receita';
 import { MATRIZES, MATERIAIS } from '../../src/ui/gravuras/matrizes';
 import { planoDaSkill, type Fonte } from '../../src/ui/gravuras/plano';
 import nucleos from '../../src/data/nucleos.json';
@@ -16,6 +18,33 @@ function plano(id: string) {
 }
 
 describe('gravuras das habilidades', () => {
+  it('grava os seis motivos extraordinários no mesmo plano em todas as raridades', () => {
+    for (const [tipo, regra] of Object.entries(EXTRAORDINARIAS)) {
+      const id = idDaFusao({ partes: regra.partes, runas: [regra.runa], material: regra.material ?? null });
+      const p = plano(id);
+      expect(p.sigilo).toMatchObject({ extraordinaria: tipo, runa: regra.runa });
+      expect(p.material).toBe(regra.material ?? null);
+      expect(plano(id + '__g1')).toEqual(p);
+      expect(plano(id + '__g2')).toEqual(p);
+    }
+  });
+  it('leva a runa, o eco e a segunda joia ao cache sem gravar nomes ou números da ficha', () => {
+    const base = 'f__prisao_terra__dreno_trevas';
+    expect(plano(base).sigilo).toBeUndefined();
+    for (const runa of ELEMENTOS) {
+      const p = plano(base + '__rr_' + runa);
+      expect(p.sigilo).toMatchObject({ runa, raiz: true });
+      expect(p.sigilo).not.toHaveProperty('nome');
+    }
+    const h = resolverHabilidade(ctx, 'f__projetil_fogo__chuva_gelo__prisao_terra__rr_fogo_vento');
+    if (!h?.ritual) throw new Error('Faltou ritual do trio');
+    const p = planoDaSkill(h);
+    expect(p?.sigilo).toMatchObject({ familia: h.ritual.familia, doacao: h.ritual.doacao, eco: 'selo',
+      runa: 'fogo', secundaria: 'vento', semente: h.ritual.semente });
+    expect(planoDaSkill({ ...h, ritual: { ...h.ritual, nome: 'Outro título' } })).toEqual(p);
+    expect(planoDaSkill({ ...h, ritual: { ...h.ritual, semente: h.ritual.semente + 1 } })).not.toEqual(p);
+    expect(plano('f__projetil_fogo__rr_fogo__mm_cristal_arcano').sigilo).toMatchObject({ familia: 'dardo', runa: 'fogo' });
+  });
   it('cobre o catálogo, os movimentos, as habilidades por semente e cada material', () => {
     const fontes: Fonte[] = [...CONTEUDO.definicoes.values()].map(d => d.base);
     for (const lista of CONTEUDO.movimentos.values()) fontes.push(...lista);

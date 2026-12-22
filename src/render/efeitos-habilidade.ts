@@ -25,6 +25,7 @@ import type { DiretorVfx } from './vfx/diretor';
 import type { NomeTextura } from './vfx/pincel';
 import { assinaturaDe } from './vfx/resolver';
 import { ligarGestos } from './vfx/gestos';
+import { ligarExtraordinarias } from './vfx/extraordinarias';
 import { corDe, ficha, ligarFormas, resolver } from './vfx/grimorio/cena';
 import { Continuos } from './vfx/grimorio/continuos';
 import { formaEspectralAtiva } from './forma-espectral';
@@ -115,6 +116,7 @@ export class EfeitosDeHabilidade {
       estilo: id => this.o.estilo?.(id),
     });
     ligarGestos(bus, diretor, pos);
+    ligarExtraordinarias(bus, diretor, estado, this.o.retorta3d);
     bus.on('acaoIniciada', ev => {
       const h = this.formaNaTela(ev.chave);
       if (!h || !pos(ev.atorId) || h.circulo || h.passiva || h.fenomeno || h.tags.includes('ultimate')) return;
