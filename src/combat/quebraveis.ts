@@ -11,7 +11,7 @@ import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
-import { aleatorio, criarRng, hashTexto, inteiro } from '../core/rng';
+import { aleatorio, criarRng, escolher, hashTexto, inteiro } from '../core/rng';
 import type { Entidade } from '../entities/entidade';
 import { ladoDoJogador } from '../modos/dificuldade';
 import { sortearEfeitoDeOrbe } from './registro-efeitos';
@@ -146,6 +146,7 @@ export function quebrar(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoM
     const e = estado.entidades.find(e => e.id === porId);
     if (!e?.bolsa || e.controlador === 'ia' || o.abertoTick || o.abridorId || !o.itemId) return;
     let itemId = o.itemId;
+    let madeiraExtra: string | undefined;
     let qtd = o.valor * rendimentoDaFonte(ctx.modo, o.x, o.y);
     if (o.ref === 'fonte_natural') estado.objetos.push(o);
     reagir(estado, ctx, o, e, elemento);
@@ -165,12 +166,19 @@ export function quebrar(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoM
         else if (itemId === 'minerio_ferro') itemId = 'cristal_arcano';
         else itemId = 'seiva_venenosa';
       }
+      // Só árvores que renderam lenha ou madeira antiga. O bônus preserva o saque original.
+      const extras = ctx.balance.quebraveis.madeirasExtras;
+      if (qtd && o.itemId === 'lenha' && aleatorio(sorte) * 100 < extras.chancePct) {
+        madeiraExtra = escolher(sorte, extras.itens);
+      }
     }
     o.abertoTick = Math.max(1, estado.tick);
-    const item = ctx.conteudo.itens.get(itemId);
-    if (qtd && item) {
-      if (!guardarItem(e.bolsa, item, qtd, ctx.balance.inventario)) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, itemId, x, y, saida, qtd));
-      saida.push({ t: 'coletado', tick: estado.tick, id: e.id, objetoId: o.objetoId, itemId, qtd });
+    if (!qtd) return;
+    for (const id of madeiraExtra ? [itemId, madeiraExtra] : [itemId]) {
+      const item = ctx.conteudo.itens.get(id);
+      if (!item) continue;
+      if (!guardarItem(e.bolsa, item, qtd, ctx.balance.inventario)) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, id, x, y, saida, qtd));
+      saida.push({ t: 'coletado', tick: estado.tick, id: e.id, objetoId: o.objetoId, itemId: id, qtd });
     }
     return;
   }

@@ -124,7 +124,7 @@ export class Retorta3d {
   private bomba(s:EstadoJogo,b:Bomba,t:number,alvo?:Celula) {
     const p=this.palco;
     const a=TINTA[b.a], outra=b.b?TINTA[b.b]:a;
-    const centro=b.transportada ? b : alvo ?? b;
+    const centro=alvo ?? b;
     const piso=p.altura(centro.x,centro.y);
     const voo=!b.presa && !b.fixada && (b.captura!==undefined || s.tick<b.chegada && Math.hypot(b.vx,b.vy)>.01);
     // Deslocamento para o ombro voltado à câmera. A cola continua conectada ao corpo quando ele anda.

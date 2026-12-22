@@ -171,7 +171,7 @@ export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha
   }
   resina?.finalizar();
   for(const b of estado.bombas ?? []) {
-    const centro = b.transportada ? b : hospedeiroDoFrasco(estado,b,tick) ?? b;
+    const centro = hospedeiroDoFrasco(estado,b,tick) ?? b;
     if(perto&&!perto(centro.x,centro.y)) continue;
     const [cor,outra]=cores(b);
     const p=proj(centro.x,centro.y);

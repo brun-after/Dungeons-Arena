@@ -564,13 +564,15 @@ export function fatorDeVelocidade(ctx: ContextoSimulacao, e: Entidade): number {
 // distância: uma rota de fuga preparada antes do desafio. Marcos: 30 o servo parado recupera vida, 50 dois postos, 70 o
 // servo chega à troca com escudo, 90 os outros servos se reúnem no Necromante ao trocar.
 
-/** O servo que vai ao posto: D-170, sempre o da passiva (o servo); entre eles, o de vida mais cheia (empate: ao acaso). */
+/** Prioriza o portador de uma bomba aliada. Entre iguais, vale a vida mais cheia e o sorteio de D-170. */
 function servoParaPosto(estado: EstadoJogo, e: Entidade): Entidade | undefined {
   const livres = estado.entidades.filter((s) => servoDoPosto(s, e) && !s.invocacao?.posto);
   if (livres.length === 0) return undefined;
+  const portadores = livres.filter(s => estado.bombas?.some(b => b.transportada && b.presa === s.id && b.ateTick > estado.tick));
+  const candidatos = portadores.length ? portadores : livres;
   const fracao = (s: Entidade) => s.hp / Math.max(1, s.hpMax);
-  const maior = Math.max(...livres.map(fracao));
-  return escolher(estado.rng, livres.filter((s) => fracao(s) >= maior - 1e-9));
+  const maior = Math.max(...candidatos.map(fracao));
+  return escolher(estado.rng, candidatos.filter((s) => fracao(s) >= maior - 1e-9));
 }
 
 /** Leva o servo ao ponto (pela escuridão) e o deixa no posto. */

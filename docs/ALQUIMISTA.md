@@ -22,6 +22,8 @@ Os frascos das fórmulas puras e misturas esperam o comando Detonar, mesmo depoi
 
 O primeiro contato da bomba provoca a perseguição ao Alquimista. Inimigos que encostam na vítima também grudam e podem prender outros por contato. Atrair e Repelir deslocam o grupo inteiro até o primeiro obstáculo. Várias bombas na mesma criatura dão um único impulso por comando. Se a vítima morrer, outro inimigo da cadeia fica com a carga. Sem uma vítima válida, a bomba cai e aguarda Detonar.
 
+Para passar **Resina Viva** a um aliado, acerte o corpo dele, mire a célula que ele ocupa ou deixe o frasco pousado para ele recolher ao passar. Misturas com Resina também funcionam. O Servo do ossuário de um Necromante aliado consegue transportar qualquer fórmula e levar a carga ao destino do **Posto dos Mortos**. Nesse caso, o crédito da explosão é do Necromante.
+
 A bomba acompanha o aliado por até 6 s. Se ele morrer, sair ou o tempo acabar, ela cai na última posição conhecida e espera o comando. Enquanto o aliado a carrega, você pode detoná-la onde ele estiver. Atrair e Repelir não movem cargas transportadas por aliados nem capturadas por uma ultimate. O dano usa os atributos do Alquimista. O crédito de XP pela explosão vai para o aliado que recebeu o frasco, inclusive depois da queda se ele ainda estiver presente e for elegível. A divisão normal de XP do grupo continua valendo.
 
 As recargas são independentes. A barra de pressão identifica a receita. O Grimório e as dicas de combate detalham os três usos da substância. O revestimento continua mesmo depois da detonação e normalmente dura até cinco acertos de ações distintas ou dez segundos. Uma rajada consome uma única carga por ação. O próximo revestimento substitui o anterior.

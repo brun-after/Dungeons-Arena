@@ -144,7 +144,7 @@ export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: E
       if (e.arvore.modo !== 'dormindo' || estado.tick >= e.arvore.proximoTick) pensarArvore(estado, ctx, e, saida);
       continue;
     }
-    const fogueira = fogueiras.find(o => recuaDaFogueira(e, o, estado.tick));
+    const fogueira = fogueiras.find(o => recuaDaFogueira(e, o, estado.tick, ctx));
     if (!fogueira && !acordada(e)) continue;
     const preset = presetDe(ctx, e);
     if (!preset) continue;

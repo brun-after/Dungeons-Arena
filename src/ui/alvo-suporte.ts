@@ -1,6 +1,7 @@
 import { vetorDoOlhar } from '../combat/orientacao';
 import { tiroLivre } from '../combat/linha-de-tiro';
 import { noLimiteDeBombas } from '../combat/alquimista/controles';
+import { podeTransportar, portadorEm } from '../combat/alquimista/portadores';
 import { formulaDe, idFormula } from '../combat/alquimista/tipos';
 // O alvo das habilidades de suporte de alvo único (09/11/2026, D-144): buffs, curas e escudos. Por padrão vão no
 // próprio personagem; com Shift, no aliado ou invocação por perto com a menor vida (jogadores primeiro); e quem tocou
@@ -33,7 +34,7 @@ export interface AlvoDeSuporte {
    */
   alvoPara(habilidadeId: string): EntidadeId | Celula | undefined;
   /** Toque ou clique numa célula: no aliado, escolhe-o e devolve true; fora dele, esquece a escolha. */
-  tocar(c: Celula): boolean;
+  tocar(c: Celula, id?: EntidadeId): boolean;
   esquecer(): void;
   mirarChao(c: Celula): boolean;
   destruir(): void;
@@ -90,10 +91,10 @@ export function criarAlvoDeSuporte(o: OpcoesAlvoDeSuporte): AlvoDeSuporte {
       const eu = o.jogador();
       const estado = o.estado();
       const hab = eu ? habilidadeDoAtor(o.ctx, eu, habilidadeId, estado.tick) : undefined;
-      // Só um aliado selecionado recebe a mistura. A mira livre continua ofensiva.
+      // A mira livre também distingue o portador na célula de destino.
       if (eu && hab && formulaDe(habilidadeId)) {
         const aliado = valido(eu, escolhido);
-        if (aliado) return aliado.id;
+        if (aliado && podeTransportar(estado, o.ctx, eu, aliado)) return aliado.id;
         if (escolhido) esquecer();
         const preparo = eu.retorta?.preparo;
         // Ao confirmar a mistura, os dois botões têm a mesma trajetória e alcance.
@@ -101,12 +102,16 @@ export function criarAlvoDeSuporte(o: OpcoesAlvoDeSuporte): AlvoDeSuporte {
         const alcance = Math.floor(alcanceDe(o.ctx,eu,base,estado.tick));
         const origem = celulaOcupada(eu);
         if (!preparo) terreno = undefined;
-        if (terreno) return dentroDoAlcance(origem,terreno,alcance);
+        const mirar = (ponto: Celula) => {
+          const c = dentroDoAlcance(origem,ponto,alcance);
+          return (preparo && portadorEm(estado, o.ctx, eu, preparo, c)?.id) ?? c;
+        };
+        if (terreno) return mirar(terreno);
         const selecao = eu.alvoSelecionado && estado.entidades.find(x => x.id === eu.alvoSelecionado);
         const alvo = selecao && alvoOfensivoValido(estado,o.ctx,eu,selecao) ? selecao : null;
         if (eu.alvoTravado && alvo) return dentroDoAlcance(origem,celulaOcupada(alvo),alcance);
         const c = !o.toque && o.cursor?.(true);
-        if (c) return dentroDoAlcance(origem,c,alcance);
+        if (c) return mirar(c);
         const perto = alvo && chebyshev(origem,alvo) <= alcance && tiroLivre(estado,o.ctx,eu,alvo)
           ? alvo : autoAlvo(estado,o.ctx,eu,alcance,a => tiroLivre(estado,o.ctx,eu,a));
         if (perto) return celulaOcupada(perto);
@@ -123,11 +128,13 @@ export function criarAlvoDeSuporte(o: OpcoesAlvoDeSuporte): AlvoDeSuporte {
       if (!aliado) esquecer();
       return aliado?.id ?? eu.id;
     },
-    tocar: (c) => {
+    tocar: (c, id) => {
       const eu = o.jogador();
       const aliado = eu ? o.estado().entidades.find((e) => {
+        if (id && id !== e.id) return false;
         const oc = celulaOcupada(e);
-        return oc.x === c.x && oc.y === c.y && !!valido(eu, e.id);
+        return oc.x === c.x && oc.y === c.y && !!valido(eu, e.id)
+          && (!eu.retorta?.preparo || podeTransportar(o.estado(), o.ctx, eu, e));
       }) : undefined;
       if (!aliado) {
         esquecer();

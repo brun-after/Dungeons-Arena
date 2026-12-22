@@ -1,4 +1,5 @@
 import type { Bomba, Formula, Preparo } from '../../../combat/alquimista/tipos';
+import { posicaoNoPasso } from '../../../entities/entidade';
 import { origemTracao } from '../../../combat/alquimista/tracao';
 import { buscarEntidade, type EstadoJogo } from '../../../core/estado';
 import type { UltimateAlquimica } from '../../../combat/alquimista/ultimates-tipos';
@@ -32,12 +33,12 @@ export const TINTA: Record<Formula,number> = {
 };
 export const cores = (p: Preparo): [number, number] => [TINTA[p.a],p.b ? TINTA[p.b] : 0xffe0a0];
 export const borda = (u: UltimateAlquimica): number => TINTA[u.a === 'eter' ? u.b : u.a];
-/** A colisão já resolveu o destino, mas a Resina continua no ombro durante o impulso. */
+/** O frasco acompanha o ombro durante o passo do aliado ou o impulso da vítima. */
 export function hospedeiroDoFrasco(s: EstadoJogo, b: Bomba, tick: number) {
   if (!b.presa) return;
   const alvo = buscarEntidade(s,b.presa);
   if (!alvo || alvo.morto) return;
-  return b.transportada ? alvo : origemTracao(alvo,tick);
+  return b.transportada ? posicaoNoPasso(alvo) : origemTracao(alvo,tick);
 }
 export function alturaBomba(b: Bomba,tick: number): number {
   if (b.presa) return 1.25;

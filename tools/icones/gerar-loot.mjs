@@ -6,6 +6,7 @@ import { build } from 'esbuild';
 import { chromium } from 'playwright';
 import { conteudoOficial } from '../../src/core/conteudo.ts';
 import { desenhoEquipado, estiloDoEquipamento } from '../../src/data/desenho-equipado.ts';
+import { ICONES_DE_MADEIRA } from '../../src/data/icones-madeiras.ts';
 import { planoDaSkill } from '../../src/ui/gravuras/plano.ts';
 
 const origens = `
@@ -60,6 +61,10 @@ const destino = 'src/assets/loot';
 const ficha = [...itens.values()].map(item => {
   const { id } = item;
   if (origens.includes(id)) return { id, base: id };
+  if (Object.hasOwn(ICONES_DE_MADEIRA, id)) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24">${ICONES_DE_MADEIRA[id]}</svg>`;
+    return { id, arte: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) };
+  }
   if (item.tipo === 'equipamento') {
     const nome = desenhoEquipado(item);
     const pasta = 'src/assets/inventario/';

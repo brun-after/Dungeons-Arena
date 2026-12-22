@@ -195,6 +195,10 @@ export function lerComando(v: unknown): Comando | null {
       return { t: 'atualizarSistema', pontos };
     }
     case 'interagir':
+      if (v.montaria !== undefined) {
+        if (v.objetoId !== undefined || !id(v.alvo) || (v.montaria !== 'pedir' && v.montaria !== 'aceitar' && v.montaria !== 'sair')) return null;
+        return { t: 'interagir', montaria: v.montaria, alvo: v.alvo };
+      }
       return v.objetoId === undefined ? { t: 'interagir' } : typeof v.objetoId === 'string' && v.objetoId.length <= 250 ? { t: 'interagir', objetoId: v.objetoId } : null;
     case 'abrirMenu':
       return { t: 'abrirMenu' };

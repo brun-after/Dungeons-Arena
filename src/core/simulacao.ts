@@ -48,7 +48,8 @@ import { processarSolos } from '../combat/solos';
 import { alvoDaUltimate, aoUsarUltimateAlquimica, processarCirculosAlquimicos, selecionarCirculo } from '../combat/circulos';
 import { processarRiosDePrata } from '../combat/movimento-alquimista';
 import { processarCanais } from '../combat/entrega/canal';
-import { vivo } from '../entities/entidade';
+import { montadoNoDruida, vivo } from '../entities/entidade';
+import { acompanharDruida, desmontar, interagirMontaria } from '../combat/druida/montaria';
 import { skinValida } from '../entities/skins';
 import { alertarNinhos, filtroDeAtivacao, processarIa } from '../entities/ia';
 import { processarTracos } from '../entities/criaturas/tracos';
@@ -169,6 +170,7 @@ export function simular(
   revelarArmadilhas(estado, ctx, saida);
   avancarEstudos(estado, ctx, saida);
   moverEntidades(estado, ctx, saida, dtMs);
+  acompanharDruida(estado, ctx);
   if (estado.pactosDeSangue || estado.coroasDoInverno) atualizarVinculosExtraordinarios(estado, ctx, saida);
   if (estado.rituaisAtivos) resolverRituais(estado, ctx, saida);
   if (estado.raizesRituais) atualizarRaizesRituais(estado, ctx, saida);
@@ -220,10 +222,16 @@ function aplicarComandos(
     const ator = buscarEntidade(estado, entidadeId);
     if (!ator || !vivo(ator) || ator.bonecoAte || ator.quedaPortal) continue;
     if (ator.sono) {
-      if (cmd.t === 'interagir' && !cmd.objetoId) acordar(ator, estado.tick);
+      if (cmd.t === 'interagir' && !cmd.objetoId && !cmd.montaria) acordar(ator, estado.tick);
       continue;
     }
     if (ator.movimentoClasse?.passageiroDe && saiDaNuvem(cmd)) desembarcar(ator);
+    if (ator.montariaDruida && cmd.t === 'interagir' && !cmd.montaria) desmontar(estado, ator);
+    if (montadoNoDruida(ator)) {
+      // O cliente renova o direcional mantido. Só a escolha de outro destino ou viagem desmonta.
+      if (cmd.t === 'mover') continue;
+      if (cmd.t === 'irPara' || cmd.t === 'movimentoClasse' || cmd.t === 'viajarNasTrevas') desmontar(estado, ator);
+    }
     switch (cmd.t) {
       case 'viajarNasTrevas':
         viajarNasTrevas(estado, ctx, ator, cmd.alvo, saida);
@@ -358,7 +366,8 @@ function aplicarComandos(
         mochilaFechada(estado, ctx, ator.id);
         break;
       case 'interagir':
-        interagir(estado, ctx, ator, saida, cmd.objetoId);
+        if (cmd.montaria) interagirMontaria(estado, ctx, ator, cmd);
+        else interagir(estado, ctx, ator, saida, cmd.objetoId);
         break;
       case 'comprar':
         comprar(estado, ctx, ator, cmd.itemId, saida);

@@ -477,6 +477,8 @@ export interface Entidade {
    * (o patch da rede leva o null; a chave apagada não iria).
    */
   formaCorpo?: Animal | null; formaDoador?: Animal | null;
+  /** Vínculo recíproco, substituído por inteiro. Prazo nulo indica que o Druida já aceitou. */
+  montariaDruida?: Readonly<{ outroId: EntidadeId; papel: 'druida' | 'passageiro'; pedidoAteTick: number | null }> | null;
   /** D-223: a última forma usada (a ultimate em humano volta a ela) e o tick da última troca (o visual). */
   formaUltima?: Animal | null;
   formaDesdeTick?: number;
@@ -652,6 +654,9 @@ export function posicionar(e: Entidade, x: number, y: number): void {
 }
 export function vivo(e: Entidade): boolean {
   return !e.morto && e.hp > 0;
+}
+export function montadoNoDruida(e: Entidade): boolean {
+  return e.montariaDruida?.papel === 'passageiro' && e.montariaDruida.pedidoAteTick === null;
 }
 /** Congelada por baú ou loja (§2.2, etapa 5): não começa passo nem ação. */
 export function congelada(e: Entidade): boolean {

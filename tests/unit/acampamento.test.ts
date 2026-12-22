@@ -6,6 +6,7 @@ import { marcosDoEstado } from '../../src/ui/marcos-do-mapa';
 import { novoObjeto } from '../../src/world/objeto-novo';
 import { moverEntidades } from '../../src/world/movimento';
 import { processarIa } from '../../src/entities/ia';
+import { alfaNoEscuro } from '../../src/ui/visao-no-escuro';
 import { chanceDeAfastar, recuaDaFogueira } from '../../src/mundo/repulsao-fogueira';
 import { alvoDeInteracao } from '../../src/world/interacao';
 import { quebrarEm, quebravelEm } from '../../src/combat/quebraveis';
@@ -73,6 +74,95 @@ function montar() {
 }
 
 describe('a fogueira de acampamento (D-178)', () => {
+  it('afasta inclusive o monstro de nível alto e reduz seu dano com a madeira murcha', () => {
+    const { ctx, estado, fogo, eu } = montar();
+    const preset = CONTEUDO.presets.get('goblin');
+    if (!preset) throw new Error('goblin');
+    const monstro = criarInimigo(preset, 'forte', fogo.x + 1, fogo.y, ctx.balance);
+    monstro.nivel = 16;
+    estado.entidades.push(monstro);
+    const a = { regiao: 'r', x: fogo.x, y: fogo.y, ateMs: 10000, acesoAteMs: 10000, dia: 0, circulo: 12, caixa: { itens: [], ouro: 0 } };
+    fogo.valor = 5000;
+    expect(recuaDaFogueira(monstro, fogo, estado.tick)).toBe(false);
+    fogo.magiaFogueira = 'afastar';
+    expect(recuaDaFogueira(monstro, fogo, estado.tick)).toBe(true);
+    defenderAcampamento(estado, ctx, fogo, a, 1);
+    expect(a.circulo).toBe(12);
+    fogo.magiaFogueira = 'enfraquecer';
+    defenderAcampamento(estado, ctx, fogo, a, 2);
+    expect(monstro.efeitos).toContainEqual(expect.objectContaining({ tipo: 'definhando', pct: 30 }));
+    expect(a.circulo).toBeCloseTo(10.6);
+    expect(eu.efeitos).toEqual([]);
+  });
+
+  it('a luz lunar revela na sombra e remove a invisibilidade só de monstros no alcance', () => {
+    const { ctx, estado, fogo, eu } = montar();
+    const preset = CONTEUDO.presets.get('goblin');
+    if (!preset) throw new Error('goblin');
+    const perto = criarInimigo(preset, 'perto', fogo.x + 14, fogo.y, ctx.balance);
+    const longe = criarInimigo(preset, 'longe', fogo.x + 16, fogo.y, ctx.balance);
+    const aliado = criarInimigo(preset, 'amigo', fogo.x + 8, fogo.y, ctx.balance);
+    aliado.equipe = eu.equipe;
+    estado.entidades.push(perto, longe, aliado);
+    for (const e of estado.entidades) e.invisivelAteTick = 100;
+    fogo.valor = 500;
+    expect(alfaNoEscuro(ctx, estado, eu, perto, 1)).toBe(0);
+    fogo.magiaFogueira = 'revelar';
+    processarAcampamentos(estado, ctx, [], 0);
+    expect(alfaNoEscuro(ctx, estado, eu, perto, 1)).toBe(1);
+    expect(perto.invisivelAteTick).toBe(estado.tick);
+    expect([eu, longe, aliado].map(e => e.invisivelAteTick)).toEqual([100, 100, 100]);
+    fogo.valor = estado.tick;
+    expect(alfaNoEscuro(ctx, estado, eu, perto, 1)).toBe(0);
+  });
+
+  it('o chamado dobra o raio de busca e atrai patrulhas fora do raio normal', () => {
+    const { ctx, estado, fogo } = montar();
+    const preset = CONTEUDO.presets.get('goblin');
+    if (!preset) throw new Error('goblin');
+    let x = fogo.x + 20;
+    while (x < fogo.x + 30 && !passavel(ctx.fase, x, fogo.y)) x++;
+    const e = criarInimigo(preset, 'longe', x, fogo.y, ctx.balance);
+    estado.entidades = [e];
+    e.caminho = [{ x: x + 1, y: fogo.y }];
+    const a = { regiao: 'r', x: fogo.x, y: fogo.y, ateMs: 10000, acesoAteMs: 10000, dia: 0, circulo: 12, caixa: { itens: [], ouro: 0 } };
+    fogo.valor = 5000;
+    defenderAcampamento(estado, ctx, fogo, a, 1);
+    expect(e.caminho.at(-1)?.x).toBe(x + 1);
+    fogo.magiaFogueira = 'atrair';
+    defenderAcampamento(estado, ctx, fogo, a, 2);
+    expect(e.caminho.at(-1)).toEqual({ x: fogo.x, y: fogo.y });
+    const contar = () => {
+      let n = 0, alcance = 0;
+      for (estado.tick = 1; estado.tick < 4000; estado.tick++) {
+        conferirAcampamentos(estado, ctx, 1, (_p, _de, ate) => { n++; alcance = ate; return true; });
+      }
+      return { n, alcance };
+    };
+    const chamado = contar();
+    delete fogo.magiaFogueira;
+    const normal = contar();
+    expect(chamado.alcance).toBe(30);
+    expect(chamado.n).toBeGreaterThan(normal.n * 3);
+    fogo.magiaFogueira = 'afastar';
+    expect(contar().n).toBe(0);
+  });
+
+  it('recria a magia salva apenas enquanto durar a mesma chama', () => {
+    const { reino, ctx, estado, fogo } = montar();
+    const f = fichaNova(ctx, reino, 'mago', 'Teste', 'pers1');
+    const acampamento = { regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y, ateMs: 30000, acesoAteMs: 10000, magiaFogueira: 'atrair' };
+    const salvo = lerFichaDoMundo({ ...f, acampamento }, reino);
+    if (!salvo) throw new Error('sem ficha');
+    estado.objetos = [];
+    garantirAcampamento(estado, ctx, salvo, acampamento.regiao, 'pers1', 100);
+    expect(estado.objetos.find(o => o.tipo === 'fogueira')?.magiaFogueira).toBe('atrair');
+    estado.objetos = [];
+    garantirAcampamento(estado, ctx, salvo, acampamento.regiao, 'pers1', 11000);
+    expect(estado.objetos.find(o => o.tipo === 'fogueira')?.magiaFogueira).toBeUndefined();
+    expect(lerFichaDoMundo({ ...f, acampamento: { ...acampamento, magiaFogueira: 'invalida' } }, reino)?.acampamento?.magiaFogueira).toBeUndefined();
+  });
+
   it('o jogador monta o acampamento e o baú sem consumir lenha', () => {
     const { estado, eu, fogo } = montar();
     expect(eu.bolsa?.mochila.some((m) => m.itemId === 'lenha')).toBe(false);

@@ -3,7 +3,7 @@ import type { ContextoSimulacao } from '../../core/contexto';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import type { Celula } from '../../core/comandos';
 import { vivo, type Entidade } from '../../entities/entidade';
-import { podeAjudar } from '../../modos/relacao';
+import { podeTransportar, portadorEm } from './portadores';
 import { tiroLivre } from '../linha-de-tiro';
 import { acaoBloqueada } from '../efeitos';
 import { habilidadeDoAtor, perfilPara } from '../perfil';
@@ -28,10 +28,11 @@ function usar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, uso: Uso,
   const b = outro && habilidadeDoAtor(ctx, e, outro, estado.tick);
   if (outro && !b) return;
   if (uso.beber) alvo = { x: e.x, y: e.y };
+  else if (alvo && typeof alvo !== 'string') alvo = portadorEm(estado, ctx, e, uso, alvo)?.id ?? alvo;
   if (typeof alvo === 'string') {
     const escolhido = buscarEntidade(estado, alvo);
     if (!escolhido || !vivo(escolhido)) { recusar('sem_alvo'); return; }
-    if (escolhido !== e && podeAjudar(e, escolhido, ctx.modo)) {
+    if (podeTransportar(estado, ctx, e, escolhido)) {
       if (!tiroLivre(estado,ctx,e,escolhido)) { recusar('sem_alvo'); return; }
       uso.aliado = escolhido.id;
       alvo = { x: escolhido.x, y: escolhido.y };
