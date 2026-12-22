@@ -178,13 +178,19 @@ export class BotDeDuelo {
    * puder pagar as duas fórmulas. O ataque básico e as comuns continuam com a regra geral. */
   private formula(estado: EstadoJogo, ctx: ContextoSimulacao, eu: Entidade, alvo: Entidade, distancia: number): Comando | null {
     if (estado.tick - this.ultimoToque < ticksDe(100)) return null;
-    const bombas = estado.bombas?.filter(b=>b.donoId===eu.id && !b.detonar) ?? [];
-    const preparo = eu.retorta?.preparo;
-    if (!preparo && bombas.some(b=>b.presa===alvo.id || (b.fixada && chebyshev(b,alvo)<=1))) {
+    const cabe = cabemBombas(estado,ctx,eu);
+    // X preserva o preparo e libera espaço se os alvos já saíram da área.
+    const detonar = estado.bombas?.some(b => {
+      if (b.donoId !== eu.id || b.detonar || b.acionarEm !== undefined) return false;
+      const pousou = b.presa || b.fixada || (!b.vx && !b.vy);
+      return pousou && (!cabe || b.presa === alvo.id || chebyshev(b,alvo) <= 1);
+    });
+    if (detonar) {
       this.ultimoToque=estado.tick;
       return { t:'movimentoClasse',botao:2 };
     }
-    if (!cabemBombas(estado,ctx,eu) || (eu.retorta?.rupturaAte ?? 0)>estado.tick) return null;
+    if (!cabe || (eu.retorta?.rupturaAte ?? 0)>estado.tick) return null;
+    const preparo = eu.retorta?.preparo;
     const prontas = equipadas(eu).flatMap(id=>{
       if (!id || !formulaDe(id) || !eu.habilidades.includes(id) || recargaRestante(estado,eu.id,id)>0) return [];
       const h = habilidadeDoAtor(ctx,eu,id,estado.tick);

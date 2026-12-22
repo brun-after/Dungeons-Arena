@@ -75,6 +75,8 @@ describe('Manopla do Alquimista',()=>{
     const a=arena(), j=a.ent('j');
     a.tick([usar('eter'),usar('resina'),usar('eter')]);
     a.ticks(60);
+    expect(comandoDeMovimento(a.estado,j,2)).toBe('Detonar');
+    a.tick([movimento(2)]);
     expect(comandoDeMovimento(a.estado,j,2)).toBe('Implodir');
     expect(j.retorta?.reacao).toBeUndefined();
     const antes = a.ent('b0').hp;
@@ -87,7 +89,7 @@ describe('Manopla do Alquimista',()=>{
     const a=arena(), j=a.ent('j');
     a.tick([usar('resina'),usar('resina')]); a.ticks(52);
     expect(a.estado.bombas?.[0]?.presa).toBe('b0');
-    expect(comandoDaFormula(a.estado,j,'resina')).toBe('recarga');
+    expect(comandoDaFormula(a.estado,j,'resina')).toBe('atrair');
     a.tick([usar('eter'),movimento(2)]);
     expect(j.retorta?.preparo).toEqual({a:'eter'});
     expect(comandoDeMovimento(a.estado,j,1)).toBe('Beber');
@@ -174,7 +176,7 @@ describe('Manopla do Alquimista',()=>{
     expect(g.retorta?.imbuida).toMatchObject({a:'resina',donoId:'j',cargas:5});
     expect(j.retorta?.imbuida).toBeUndefined();
   });
-  it('o aliado leva a bomba por seis segundos e a explosão só fere o inimigo no destino',()=>{
+  it('após seis segundos a bomba cai do aliado e espera X para ferir o inimigo no destino',()=>{
     const a=arena([{x:4,y:4},{x:9,y:5}]), j=a.ent('j');
     const g=criarJogador(obter(CONTEUDO.classes.get('guerreiro'),'classe'),'aliado',4,5,ctx.balance);
     g.equipe=j.equipe; a.estado.entidades.push(g);
@@ -194,13 +196,17 @@ describe('Manopla do Alquimista',()=>{
     expect(a.ent('b1').hp).toBe(5000);
     g.x=8;
     a.tick();
+    expect(carga.transportada).toBeUndefined();
+    expect(comandoDaFormula(a.estado,j,'resina')).toBe('atrair');
+    expect(a.ent('b1').hp).toBe(5000);
+    a.tick([movimento(2)]);
     expect(a.estado.bombas).toBeUndefined();
     expect(a.ent('b0').hp).toBe(5000);
     expect(a.ent('b1').hp).toBeLessThan(5000);
     expect(g.hp).toBe(vida);
     expect(g.retorta?.imbuida?.cargas).toBe(5);
   });
-  it('tiro e explosão próximos não encurtam o pavio e a saída do aliado abre a bomba no último local',()=>{
+  it('tiro e explosão próximos preservam a carga e a saída do aliado a deixa no último local',()=>{
     const a=arena([{x:9,y:5}],[idFormula('eter'),idFormula('fulminato')]), j=a.ent('j');
     const g=criarJogador(obter(CONTEUDO.classes.get('guerreiro'),'classe'),'aliado',4,5,ctx.balance);
     g.equipe=j.equipe; a.estado.entidades.push(g);
@@ -217,6 +223,10 @@ describe('Manopla do Alquimista',()=>{
     expect(a.estado.bombas).toEqual([carga]);
     a.estado.entidades.splice(a.estado.entidades.indexOf(g),1);
     a.tick();
+    expect(a.estado.bombas).toEqual([carga]);
+    expect(carga).toMatchObject({x:8,y:5,pousada:true});
+    expect(a.ent('b0').hp).toBe(5000);
+    a.tick([movimento(2)]);
     expect(a.estado.bombas).toBeUndefined();
     expect(a.ent('b0').hp).toBeLessThan(5000);
   });
@@ -271,6 +281,13 @@ describe('Manopla do Alquimista',()=>{
         expect(z.ent('j').retorta?.pressao).toBeGreaterThan(0);
         expect(z.estado.circulos).toBeUndefined();
         z.ticks(680);
+        expect(z.estado.bombas).toHaveLength(1);
+        z.tick([movimento(2)]);
+        if (z.estado.bombas?.length) {
+          expect(z.estado.bombas.every(c=>c.fragmento)).toBe(true);
+          z.tick([movimento(2)]);
+          z.ticks(4);
+        }
         expect(z.estado.bombas?.length??0).toBe(0);
         expect(z.estado.entidades.every(p=>Number.isFinite(p.hp+p.x+p.y))).toBe(true);
       }

@@ -186,6 +186,7 @@ function criarMina(u: Uso, p: Celula) {
   const b = criarBomba(u.estado,u.ctx,u.e,'fulminato',undefined,p);
   if (!b) return;
   Object.assign(b,ponto(p));
+  b.mina = true;
   b.fixada = true;
   b.vx = b.vy = 0;
   b.chegada = u.estado.tick;

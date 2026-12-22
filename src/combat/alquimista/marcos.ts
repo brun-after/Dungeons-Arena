@@ -135,19 +135,19 @@ export function aderir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bo
     if (o) {
       delete b.fixada;
       b.presa = o.id;
-      b.ateTick = Math.min(b.ateTick, s.tick + ticksDe(2600));
+      if (b.fragmento) b.ateTick = Math.min(b.ateTick, s.tick + ticksDe(2600));
       const gota = s.residuos?.find(r => r.donoId === e.id && r.a === 'resina' && !r.b && !r.presa && distancia(r, b) < 0.8);
       if (gota) gota.presa = o.id;
     }
   }
   if (!b.presa && !b.fixada) return;
   for (const outra of s.bombas ?? []) {
-    if (outra === b || outra.donoId !== e.id || !livre(outra) || distancia(outra, b) >= 0.7) continue;
+    if (outra === b || outra.donoId !== e.id || !livre(outra) || (outra.controleAte ?? 0) > s.tick || distancia(outra, b) >= 0.7) continue;
     // Misturas e sequências têm reação própria no contato com a resina.
     if (outra.b || outra.sequencia || outra.combo || outra.oficio || contem(outra, 'eter')) continue;
     outra.vx = outra.vy = 0;
     outra.adesivo = b.id;
-    outra.ateTick = Math.min(outra.ateTick, b.ateTick);
+    if (outra.fragmento) outra.ateTick = Math.min(outra.ateTick, b.ateTick);
     if (b.presa && caminhoFormula(e, id, 4)) outra.presa = b.presa;
     else outra.fixada = true;
   }

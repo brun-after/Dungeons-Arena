@@ -42,6 +42,27 @@ test('o Druida chega com as formas do lobo e do urso', async ({ page }) => {
   await expect(page.locator('.barra.classe')).toBeHidden();
 });
 
+test('Alquimista ainda pode atrair a Resina depois que ela gruda e detonar no momento escolhido', async ({ page, isMobile }) => {
+  await page.goto('/?jogo=campanha&slot=1&dificuldade=normal&classe=alquimista');
+  const resina = page.getByTestId('habilidade-circulo_petrificacao');
+  const detonar = page.getByTestId('movimento-classe-2');
+  const painel = page.locator('.painel-retorta');
+  const usar = () => isMobile ? resina.tap() : page.keyboard.press('Digit1');
+  await expect(resina).toBeVisible({ timeout: 30000 });
+  await usar();
+  await expect(resina).toHaveAttribute('data-legenda','Lançar');
+  await usar();
+  await expect(painel).toContainText(/Fixada no cenário|Presa em/);
+  await expect(resina).toHaveAttribute('data-legenda','Atrair');
+  await usar();
+  await expect(painel).toContainText('No chão');
+  await expect(detonar).toHaveAttribute('data-retorta','Detonar');
+  if (isMobile) await detonar.tap();
+  else await page.keyboard.press('KeyX');
+  await expect(detonar).toHaveAttribute('data-retorta','');
+  await expect(resina).not.toHaveAttribute('data-legenda','Atrair');
+});
+
 test('Alquimista prepara o Núcleo Gravitacional e só aquece a Retorta ao beber', async ({ page, isMobile }) => {
   await page.goto('/?jogo=campanha&slot=1&dificuldade=normal&classe=alquimista');
   const barra = page.locator('.barra.classe[data-tipo="pressao"]');

@@ -146,13 +146,13 @@ export class Retorta3d {
       if(dono && b.controle==='atrair') atracao(p,b,dono,p.altura(dono.x,dono.y)+.8,t*2.6,a,false,h);
       if(dono && b.controle==='repelir') atracao(p,dono,b,h,t*2.6,outra);
     }
-    // O pavio some com o tempo restante. Quando a bomba aguarda o X, fica apenas o brilho de prontidão.
-    const fim=b.acionarEm??b.pousoAte??b.ateTick;
-    const falta=Math.min(1, Math.max(0,(fim-s.tick)/55));
-    const intensidade=.052+.026*(1+Math.sin(t*(falta<.5?21:7)));
     if (!voo) {
-      p.ligar('haste',0x945127,x,y,h+.22,x+.09*falta,y,h+.33+.15*falta,.017);
-      p.peca('brilho',falta<.35?0xff6634:outra,x+.09*falta,y,h+.33+.15*falta,intensidade);
+      // O prazo da aderência não é um pavio. O frasco à espera de Detonar mantém só o brilho.
+      const fim=b.acionarEm??(b.mina?b.ateTick:undefined);
+      const falta=fim===undefined?0:Math.min(1, Math.max(0,(fim-s.tick)/55));
+      const intensidade=.052+.026*(1+Math.sin(t*(fim!==undefined && falta<.5?21:7)));
+      if (fim!==undefined) p.ligar('haste',0x945127,x,y,h+.22,x+.09*falta,y,h+.33+.15*falta,.017);
+      p.peca('brilho',fim!==undefined && falta<.35?0xff6634:outra,x+.09*falta,y,h+.33+.15*falta,intensidade);
       p.peca('halo',0xff7828,x+.09*falta,y,h+.33+.15*falta,intensidade*3.7);
     }
     if (voo && b.b) {

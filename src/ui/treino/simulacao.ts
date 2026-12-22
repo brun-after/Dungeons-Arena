@@ -121,6 +121,10 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
   let indice = 0;
   let legenda = '';
   function executar(chave: string) {
+    if (chave === 'detonar') {
+      legenda = 'Detonar';
+      return movimentoRetorta(estado, ctx, autor, 2, eventos);
+    }
     if (chave === 'beber') {
       legenda = 'Beber';
       return movimentoRetorta(estado, ctx, autor, 1, eventos);
@@ -150,7 +154,8 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
   if (sequencia || id === 'lanca_errante') fim = Math.max(fim, 7500);
   function avancar(ms: number, emitir: (e: EventoSimulacao) => void) {
     while (estado.tick < Math.round(ms / DT_MS)) {
-      const passo = passos[indice];
+      // A demonstração usa o mesmo comando do jogador, inclusive para os cacos do Cristal.
+      const passo = passos[indice] ?? (formula && estado.bombas?.some(b => b.donoId === autor.id && !b.detonar) ? 'detonar' : undefined);
       if (passo && estado.tick >= proximo && !autor.acao && !recusada) {
         recusada = !executar(passo);
         indice++;

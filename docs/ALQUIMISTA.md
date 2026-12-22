@@ -1,5 +1,7 @@
 # Alquimista bombardeiro
 
+Revisão de 21/12/2026 · Detonação manual
+
 O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de classe dão acesso a mais cinco fórmulas. A barra mantém dois espaços de classe e quatro de habilidades comuns.
 
 ## Comandos
@@ -11,14 +13,16 @@ O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de clas
 | 1 → 2 ou 2 → 1 | Mistura as duas. Qualquer uma das duas teclas confirma o arremesso. |
 | V durante o preparo | Bebe a substância e regenera vida enquanto durar a mutação. Sem preparo, desliza. |
 | Selecionar um aliado e arremessar | Reveste os ataques dele e prende a bomba ao aliado por até 6 s. Atravessar a trajetória de outro arremesso não transfere a bomba. |
-| 1 em recarga | Atrai bombas próprias soltas. |
-| 2 em recarga | Repele bombas próprias soltas. |
+| 1 em recarga | Atrai suas bombas, inclusive as que pousaram ou grudaram no cenário ou em inimigos. |
+| 2 em recarga | Repele essas mesmas bombas. |
 | X | Detona as bombas, inclusive durante o gesto de lançamento. Outro toque alcança os novos cacos. Se só restam núcleos de Éter, antecipa a implosão. Sem cargas ou núcleos, executa Salto explosivo. |
 | Shift | Cancela o preparo. A Propulsão bem-sucedida alivia 36 pontos de pressão. |
 
-A bomba acompanha o aliado e explode onde ele estiver ao fim dos 6 s ou quando o Alquimista usar X. Se o aliado morrer ou sair, a bomba explode na última posição conhecida. Atrair e repelir só movem bombas soltas.
+Os frascos das fórmulas puras e misturas esperam o comando Detonar, mesmo depois da recarga. O contato com inimigos, paredes ou o chão pode mudar a trajetória ou prender o frasco. A Resina ainda gruda e o Mercúrio ainda ricocheteia. A aderência dura até 9,5 s a partir do lançamento, mais o bônus de sintonia arcana. Quando ela acaba ou a vítima morre, a bomba cai e continua disponível para detonar.
 
-As recargas são independentes. A barra de pressão identifica a receita. O Grimório e as dicas de combate detalham os três usos da substância. O revestimento independe do pavio e normalmente dura até cinco acertos de ações distintas ou dez segundos. Uma rajada consome uma única carga por ação. O próximo revestimento substitui o anterior.
+A bomba acompanha o aliado por até 6 s. Se ele morrer, sair ou o tempo acabar, ela cai na última posição conhecida e espera o comando. Enquanto o aliado a carrega, você pode detoná-la onde ele estiver. Atrair e Repelir não movem cargas transportadas por aliados nem capturadas por uma ultimate.
+
+As recargas são independentes. A barra de pressão identifica a receita. O Grimório e as dicas de combate detalham os três usos da substância. O revestimento continua mesmo depois da detonação e normalmente dura até cinco acertos de ações distintas ou dez segundos. Uma rajada consome uma única carga por ação. O próximo revestimento substitui o anterior.
 
 ## Cura ao beber
 
@@ -38,14 +42,14 @@ Cada uso de Beber conta uma vez, mesmo quando o Metabolismo Duplo divide uma mis
 
 Com o frasco na mão, toque no chão para marcar o local, em um inimigo para travar a mira ou em um aliado para imbuir os ataques dele. Trocar de alvo abandona o aliado anterior. Sem marcação, o mouse sobre a arena aponta a trajetória. No toque, o jogo procura um alvo visível ao alcance e, sem inimigos, lança na direção do personagem.
 
-O painel antecipa o custo total e o efeito de beber. Em voo, os botões em recarga controlam as cargas soltas, mesmo que o comando chegue durante a animação de saída. Uma bomba em solo livre pode ser redirecionada antes de abrir. Uma carga presa acompanha a vítima. Os botões de atração e repulsão deixam de aparecer quando acaba a última bomba solta.
+O painel antecipa o custo total e o efeito de beber. Cada botão em recarga controla as bombas desde o gesto de lançamento até o último instante da própria recarga. Você pode reposicioná-las várias vezes sem gastar mana ou cancelar a outra fórmula preparada. Quando um botão fica pronto, ele volta a preparar a fórmula. Sem bombas para mover, o botão mostra apenas a recarga restante.
 
 Uma dica mostra qual fórmula pode reagir com a substância que já está na arena. A confirmação de reação só aparece no contato. O arrasto das criaturas acompanha os deslocamentos permitidos pela colisão. Os detritos e os projéteis que entram no campo têm rastros a partir do ponto de captura.
 
 ## Como testar o par inicial
 
-1. Misture Resina e Éter e arremesse contra uma criatura. O Núcleo Gravitacional acompanha a vítima e atrai os inimigos e a matéria ao redor.
-2. Em outra luta, arremesse Éter puro e depois Resina pura sobre o grupo reunido. A Massa Compacta mantém o grupo unido. Misturar dentro da Manopla e reagir com o terreno são jogadas diferentes.
+1. Misture Resina e Éter, arremesse contra uma criatura e use Detonar junto dela. O Núcleo Gravitacional acompanha a vítima e atrai os inimigos e a matéria ao redor.
+2. Em outra luta, arremesse Éter puro e detone. Lance Resina pura sobre o grupo reunido e detone enquanto o Éter ainda estiver ativo. A Massa Compacta mantém o grupo unido. Misturar dentro da Manopla e reagir com o terreno são jogadas diferentes.
 3. Use a ultimate do par. O buraco negro tem espaço próprio. Pode capturar até oito criaturas, oito destroços, seis projéteis e quatro bombas. Cada um dos seis pares com Éter produz um desfecho diferente.
 
 As cinco vias e dez duplas estão no [guia de técnicas](TECNICAS-DE-SUBCLASSE.md). As sequências entre fórmulas e com habilidades comuns estão em [Escolhas de combate](ESCOLHAS-DE-COMBATE.md).
@@ -94,7 +98,7 @@ Na Matilha de Prata e na Fornalha Predadora, mudar de presa com um ataque básic
 
 Os seis buracos negros de Éter começam com raio de 4,225 células. O raio visual e o de atração crescem linearmente até 7 no nível 30 e 8,75 no nível 100. O colapso acompanha até o nível 30 e chega a 8 no 100. A frequência dos puxões aumenta três pontos percentuais a cada dez níveis. Esses valores são fixados no lançamento e preservados no eco.
 
-- Cada dono pode manter quatro bombas principais, seis com Multiplicação, e oito fragmentos de uma única geração. O teto de ricochetes é quatro por frasco e dois por caco.
+- Cada dono pode manter quatro bombas principais, seis com Multiplicação, e oito fragmentos de uma única geração. O teto de ricochetes é quatro por frasco e dois por caco. Os cacos liberados pela detonação do Cristal e as minas criadas por técnicas mantêm seus próprios gatilhos e prazos.
 - Até três campos mistos e quatro gotas por dono. A ultimate tem sua própria vaga. As cadeias alcançam até três etapas e doze detonações secundárias. A fila processa até quatro detonações por dono e 32 por passo.
 - Outras classes recebem Reação em Cadeia ao equipar a Manopla. O limite é de quatro cargas emprestadas por portador, uma por alvo.
 - Os identificadores anteriores permanecem nos livros, fórmulas, pares de ultimate e vias. A ordem da barra permanece. Uma escolha de evolução incompatível volta a ficar pendente a partir daquele marco. O nível do personagem libera os ranks novamente ao escolher o novo caminho, sem exigir outro livro.

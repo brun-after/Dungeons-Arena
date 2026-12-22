@@ -113,7 +113,10 @@ export function atingirCampo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   const f = antes?.a;
   const a = !b.b && f && (b.combo || f === 'oleo') ? f : b.a;
   const segunda = b.b ?? (a !== b.a ? b.a : undefined);
-  const r = deixarResiduo(s,e,b,a,segunda);
+  // A carga grudada já tem uma gota na vítima. Reaproveite-a para que
+  // outro frasco detonado no mesmo passo encontre uma única origem.
+  const gota = a === 'resina' && !segunda ? s.residuos?.find(o => o.frascoId === b.id && o.ateTick > s.tick) : undefined;
+  const r = gota ?? deixarResiduo(s,e,b,a,segunda);
   if (!s.residuos?.includes(r)) return;
   if (b.fragmento && contem(r,'eter')) {
     r.caco=true;

@@ -19,7 +19,7 @@ import { deslocar, distancia, explosao, ferir, ponto, presa, propriedade, proxim
 import { acenderTrilha, emVoo, marcarTrilha, quicarHospedeiro } from './misturas';
 import { aderir, amparar, onda, seguirCalor, toparComPedra } from './marcos';
 import { caminhoFormula, resolverOficio, retortaDe } from './oficio';
-import { contem, idFormula, LIMITE, livre, par, type Bomba, type Formula } from './tipos';
+import { comPavio, contem, controlavel, idFormula, LIMITE, livre, par, type Bomba, type Formula } from './tipos';
 import { colisaoDaVia } from './vias';
 import { atravessouReagente, conduzir, decantar, reagir, registrarRumo } from './sequencias';
 
@@ -70,15 +70,39 @@ function recolher(s: EstadoJogo, e: Entidade, b: Bomba) {
   b.chegada = s.tick + Math.ceil(d / 0.25);
 }
 
+function soltar(s: EstadoJogo, b: Bomba) {
+  if (b.presa || b.fixada) {
+    // A gota ligada ao frasco não pode continuar colando criaturas na posição anterior.
+    const gota = s.residuos?.find(r => r.frascoId === b.id);
+    if (gota) gota.ateTick = s.tick;
+    delete b.presa;
+    delete b.fixada;
+    delete b.transportada;
+    delete b.adesivo;
+  }
+}
+
+// O frasco para de simular o voo. Guardamos o último impulso para os efeitos
+// direcionais (leque de Cristal, trilha de Óleo etc.) quando o dono usar Detonar.
+function pousar(s: EstadoJogo, b: Bomba) {
+  b.rumoX = b.vx; b.rumoY = b.vy;
+  b.vx = b.vy = 0;
+  b.chegada = s.tick;
+  b.pousada = true;
+  delete b.controle;
+}
+
 export function manipular(s: EstadoJogo, e: Entidade, atrair: boolean, mira?: Celula, desdeIndice = 0) {
   const bombas = s.bombas ?? [];
   for (let i = desdeIndice; i < bombas.length; i++) {
     const b = bombas[i];
-    if (!b || b.donoId !== e.id || !livre(b) || b.acionarEm !== undefined) continue;
+    if (!b || b.donoId !== e.id || !controlavel(b)) continue;
     // A força do comando permite reposicionar a carga, sem renovar o alcance a cada toque.
     const passos=Math.min(12,Math.floor((10-distancia(e,b))/.36));
     if (!atrair && passos<=0) continue;
-    delete b.pousoAte;
+    soltar(s,b);
+    delete b.pousada;
+    delete b.ultimo;
     delete b.polo;
     delete b.orbita;
     delete b.trilha;
@@ -110,9 +134,9 @@ export function interagirComBomba(s: EstadoJogo, ctx: ContextoSimulacao, p: { x:
     if (ehBasico(e, p.habilidadeId)) {
       if (!livre(b) || b.acionarEm !== undefined || (b.controleAte ?? 0) > s.tick) continue;
       apontar(b, p.dirX, p.dirY, 0.32 * (1 + somaDeSintonia(ctx, e, 'circuloPeso', 'pct', s.tick) / 100));
-      delete b.pousoAte;
+      delete b.pousada;
       b.chegada = Math.min(b.desdeTick+ticksDe(b.fragmento?370:680),s.tick + 18); b.manipulada = true;
-    } else if (habilidadeDoAtor(ctx, e, p.habilidadeId, s.tick)?.tipoAtaque === 'magico') detonarNoComando(s,b);
+    } else if (comPavio(b) && habilidadeDoAtor(ctx, e, p.habilidadeId, s.tick)?.tipoAtaque === 'magico') detonarNoComando(s,b);
   }
 }
 
@@ -162,13 +186,13 @@ function dividir(s: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, b: Bomba
 function impulso(s: EstadoJogo, ctx: ContextoSimulacao, b: Bomba) {
   for (const o of s.bombas ?? []) {
     if (o.donoId !== b.donoId || o === b || o.transportada || o.detonar || o.origem === b.id || distancia(o, b) > 2.4 || !tiroLivre(s,ctx,ponto(b),ponto(o))) continue;
-    if ((o.fixada || o.presa) && (b.geracao ?? 0) < LIMITE.cadeia && (b.secundarias ?? 0) < LIMITE.secundarias) {
+    if (comPavio(o) && (o.fixada || o.presa) && (b.geracao ?? 0) < LIMITE.cadeia && (b.secundarias ?? 0) < LIMITE.secundarias) {
       b.fila ??= b.id;
       b.secundarias = (b.secundarias ?? 0) + 1;
       o.detonar = true; o.geracao = (b.geracao ?? 0) + 1; o.fila = b.fila;
     } else if (livre(o) && (o.controleAte ?? 0) <= s.tick) {
       apontar(o, o.x - b.x, o.y - b.y, 0.34);
-      delete o.pousoAte;
+      delete o.pousada;
       o.chegada = s.tick + 19; o.manipulada = true;
     }
   }
@@ -177,6 +201,7 @@ function detonar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, o
   // X e a fila de reações podem resolver antes do passo de movimento da carga.
   const alvo = b.presa && buscarEntidade(s,b.presa);
   if (alvo && vivo(alvo)) { b.x = alvo.x; b.y = alvo.y; }
+  if (b.pousada && !b.vx && !b.vy) { b.vx = b.rumoX ?? 0; b.vy = b.rumoY ?? 0; }
   decantar(s,ctx,e,b,out,dividir);
   reagir(s,ctx,e,b,out);
   colisaoDaVia(s, ctx, e, b, out);
@@ -217,7 +242,8 @@ function rebater(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, v
     if (volta === 'b' && vitima && s.tick < b.chegada) {
       b.ultimo = vitima.id;
       ferir(s, ctx, e, vitima, 'mercurio', 0.35, out, b, 1);
-    } else b.detonar = true;
+    } else if (b.fragmento) b.detonar = true;
+    else pousar(s,b);
     return;
   }
   colisaoDaVia(s, ctx, e, b, out);
@@ -246,15 +272,19 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
   // A carga no aliado não aplica aderência, impulso nem troca de hospedeiro da Resina.
   if (b.transportada && b.presa) {
     const aliado = buscarEntidade(s, b.presa);
-    if (aliado && vivo(aliado) && podeAjudar(e, aliado, ctx.modo)) {
-      b.x = aliado.x; b.y = aliado.y;
-    } else {
-      delete b.presa;
-      b.detonar = true;
-    }
+    const carregando = aliado && vivo(aliado) && podeAjudar(e, aliado, ctx.modo);
+    if (carregando) { b.x = aliado.x; b.y = aliado.y; }
+    if (!carregando || s.tick >= b.ateTick) { soltar(s,b); pousar(s,b); }
     return;
   }
   if (b.detonar || b.captura !== undefined) return;
+  if (!comPavio(b) && (b.presa || b.fixada) && s.tick >= b.ateTick) {
+    const alvo = b.presa && buscarEntidade(s,b.presa);
+    if (alvo && vivo(alvo)) { b.x = alvo.x; b.y = alvo.y; }
+    soltar(s,b);
+    pousar(s,b);
+    return;
+  }
   if (b.fragmento && b.fixada && contem(b,'resina')) {
     const alvo = proximos(s,ctx,e,b,0.8)[0];
     if (alvo) { delete b.fixada; b.presa = alvo.id; }
@@ -263,20 +293,19 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
   if (b.presa) {
     const alvo = buscarEntidade(s, b.presa);
     if (alvo && vivo(alvo)) { quicarHospedeiro(s,ctx,b,alvo,out); b.x = alvo.x; b.y = alvo.y; }
-    else if (!b.movida && contem(b, 'resina') && caminhoFormula(e, idFormula('resina'), 5) === 'a') {
-      const outra = presa(s, ctx, e, b);
-      if (outra) { b.presa = outra.id; b.movida = true; } else b.detonar = true;
-    } else b.detonar = true;
+    else {
+      const outra = !b.movida && contem(b, 'resina') && caminhoFormula(e, idFormula('resina'), 5) === 'a' && presa(s, ctx, e, b);
+      if (outra) { b.presa = outra.id; b.movida = true; }
+      else if (b.fragmento) b.detonar = true;
+      else { soltar(s,b); pousar(s,b); }
+    }
     return;
   }
   if (b.fixada || b.desdeTick === s.tick) return;
   const idade = s.tick - b.desdeTick;
-  if (b.pousoAte !== undefined) {
-    if (b.vx || b.vy) delete b.pousoAte;
-    else {
-      if (b.pousoAte <= s.tick || proximos(s,ctx,e,b,0.65).length) b.detonar = true;
-      return;
-    }
+  if (b.pousada) {
+    if (!b.vx && !b.vy) return;
+    delete b.pousada;
   }
   if (b.controle === 'atrair') {
     if (distancia(b,e)<0.01 || s.tick >= (b.controleAte ?? 0)) {
@@ -321,7 +350,10 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
   const abrindo = !chegada && !b.manipulada && !b.fragmento && idade < ticksDe(350) && pertoDaMira;
   if (abrindo && !parede) return;
   const viva = contem(b, 'enxofre') || contem(b, 'mercurio') || contem(b, 'resina');
-  const atingido = (viva || b.fragmento || chegada || b.manipulada) && (!b.fragmento || idade > 5 && b.combo !== 'guarda') ? proximos(s, ctx, e, b, 0.65)[0] : undefined;
+  // Ao soltar uma carga, o primeiro passo ainda está dentro da vítima.
+  // O comando vence a aderência até o fim do deslocamento, nunca uma parede.
+  const emControle = b.controle && (!chegada || b.controle === 'atrair');
+  const atingido = !emControle && (viva || b.fragmento || chegada || b.manipulada) && (!b.fragmento || idade > 5 && b.combo !== 'guarda') ? proximos(s, ctx, e, b, 0.65)[0] : undefined;
   if (!atingido) delete b.ultimo;
   if (atingido && atingido.id === b.ultimo && !parede) return;
   if (contem(b, 'oleo') && !b.sequencia && idade % (b.b ? 5 : 9) === 0) {
@@ -330,6 +362,7 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
     r.rumoX = b.vx; r.rumoY = b.vy;
     marcarTrilha(s,b,r);
   }
+  if (emControle && !parede) return;
   const pedra = !parede && !atingido && toparComPedra(s, e, b);
   if (!atingido && !parede && !chegada && !pedra && !atravessouReagente(s,ctx,b)) return;
   if (!chegada && !b.fragmento && !b.controle && idade < ticksDe(200)) {
@@ -338,30 +371,20 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
     if (!parede) { b.x -= b.vx; b.y -= b.vy; }
     return;
   }
-  decantar(s,ctx,e,b,out,dividir);
+  if (b.sequencia || (!b.fragmento && contem(b,'cristal'))) { pousar(s,b); return; }
   if (reagir(s,ctx,e,b,out)) return;
-  if (b.ressoou && (b.combo === 'nucleo_gravitacional' || b.combo === 'massa_compacta')) {
-    b.detonar = true;
-    return;
-  }
-  if (!parede && !atingido && !pedra && !b.fragmento && !b.ressoou && !b.combo && !b.oficio &&
-      !contem(b,'resina') && !contem(b,'mercurio') && !contem(b,'enxofre')) {
-    // Em chão livre o frasco ainda pode ser recolhido, rebatido ou aberto com X.
-    // Só um pouso natural tem pavio curto. Uma carga reposicionada espera o X.
-    b.vx = b.vy = 0;
-    if (!b.manipulada) b.pousoAte = Math.min(b.ateTick,s.tick+ticksDe(900));
-    return;
-  }
-  if (!b.fragmento && contem(b,'cristal')) { b.detonar = true; return; }
   if (contem(b, 'resina') && !contem(b, 'eter') && !contem(b,'oleo') && (!contem(b,'mercurio') || atingido)
       && b.combo !== 'massa_compacta' && b.combo !== 'chuva_de_piche') {
     if (atingido && contem(b,'fulminato')) propriedade(s,ctx,e,atingido,b,b,out);
-    if (atingido) { b.presa = atingido.id; b.ateTick = Math.min(b.ateTick, s.tick + ticksDe(2600)); }
+    if (atingido) {
+      b.presa = atingido.id;
+      if (b.fragmento) b.ateTick = Math.min(b.ateTick, s.tick + ticksDe(2600));
+    }
     else b.fixada = true;
     b.vx = 0; b.vy = 0;
     if (!b.fragmento) {
       const r = deixarResiduo(s, e, b, 'resina');
-      if (!b.b) r.frascoId = b.id;
+      r.frascoId = b.id;
       if (atingido) { r.presa = atingido.id; b.x = atingido.x; b.y = atingido.y; }
     }
     colisaoDaVia(s,ctx,e,b,out);
@@ -375,9 +398,13 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
     return;
   }
   if (contem(b, 'mercurio') && !b.manipulada && b.quicou < 1) { b.chegada = s.tick + 20; b.quicou++; return; }
-  if (!parede && !atingido && (b.manipulada || b.fragmento) && !contem(b,'eter')) { b.vx = 0; b.vy = 0; return; }
+  if (b.fragmento) {
+    if (!parede && !atingido && !contem(b,'eter')) { b.vx = 0; b.vy = 0; }
+    else b.detonar = true;
+    return;
+  }
   if (par(b, 'resina', 'eter') && atingido) { b.x = atingido.x; b.y = atingido.y; }
-  b.detonar = true;
+  pousar(s,b);
 }
 
 export function processarBombas(s: EstadoJogo, ctx: ContextoSimulacao, out: EventoSimulacao[]) {
@@ -387,7 +414,7 @@ export function processarBombas(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
   for (const b of [...ativas]) {
     const e = buscarEntidade(s, b.donoId);
     if (!e || !vivo(e)) { ativas.splice(ativas.indexOf(b), 1); continue; }
-    if (b.ateTick <= s.tick || b.acionarEm !== undefined && b.acionarEm <= s.tick) b.detonar = true;
+    if ((comPavio(b) && b.ateTick <= s.tick) || (b.acionarEm !== undefined && b.acionarEm <= s.tick)) b.detonar = true;
     andar(s, ctx, e, b, out);
     if (!b.detonar) continue;
     let fila = pendentes.get(e.id);

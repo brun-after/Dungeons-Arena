@@ -3,7 +3,6 @@
 import type { ContextoSimulacao } from '../../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
-import { ticksDe } from '../../core/tempo';
 import { vivo, type Entidade } from '../../entities/entidade';
 import { atravessavelPorTiro } from '../../world/fase';
 import { tiroLivre } from '../linha-de-tiro';
@@ -219,6 +218,9 @@ export function reagir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bo
   }
   if (!b.detonar && conduzir(s,ctx,e,b,out)) return true;
   if (b.combo === 'rastro_de_caca_alquimico') return false;
+  // O frasco ainda pode ser retirado da área. Só consuma a matéria que
+  // estiver ao alcance no momento de abrir o campo.
+  if (!b.detonar && (b.combo === 'nucleo_gravitacional' || b.combo === 'massa_compacta' || b.combo === 'chuva_de_piche')) return false;
   b.reagente = r.id;
   if (r.frascoId !== undefined) {
     const cola = s.bombas?.find(o => o.id === r.frascoId);
@@ -232,7 +234,6 @@ export function reagir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bo
       if (!alvo || !vivo(alvo)) break;
       b.presa = alvo.id;
       b.vx = b.vy = 0;
-      b.ateTick = Math.min(b.ateTick,s.tick+ticksDe(2600));
       r.ateTick = s.tick;
       registrarReacao(s,ctx,e,b.combo,out);
       return true;

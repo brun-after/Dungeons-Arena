@@ -82,14 +82,14 @@ export const cursos = {
     mecanicas: [
       iniciais.circulo_petrificacao, iniciais.circulo_refracao,
       { id:'mistura', titulo:'Misture e lance', alvo:'barra', treino:['circulo_petrificacao','circulo_refracao','circulo_petrificacao'],
-        texto:'Toque em Resina Viva e depois em Éter Abissal. Confirme com uma das duas para lançar a mistura. Durante a recarga, a primeira fórmula atrai bombas soltas e a segunda as repele.' },
+        texto:'Toque em Resina Viva e depois em Éter Abissal. Confirme com uma das duas para lançar a mistura. Durante a recarga, a primeira fórmula atrai as bombas e a segunda as repele, mesmo no chão ou grudadas em inimigos. Use Detonar quando quiser explodir as bombas.' },
       { id:'dose', titulo:'Beba a fórmula', alvo:'beber', treino:['circulo_petrificacao','beber'],
         texto:'Prepare uma fórmula e use o segundo movimento, que vira Beber. Até duas doses podem curar juntas. Se beber Resina, use Deslizamento para deixar uma trilha adesiva. Guie a curva de até 90° com o mouse ou o direcional do celular. Propulsão cancela o preparo.' },
     ],
     planos: [
       { id:'recuar', titulo:'Recuar deixando armadilhas', alvo:'barra', treino:['circulo_petrificacao'], texto:'Repita a Resina Viva para lançá-la pura no caminho de quem persegue você. Espere os inimigos se encostarem para espalhar a resina.' },
       { id:'cerco', titulo:'Juntar e detonar', alvo:'barra', treino:['circulo_refracao'], texto:'Lance Éter no grupo. Use o terceiro movimento para detonar as bombas, ou antecipar a implosão se só restarem núcleos.' },
-      { id:'apoio', titulo:'Avançar em dupla', alvo:'barra', treino:['circulo_petrificacao','aliado'], texto:'Selecione um aliado antes de confirmar o frasco. Ele ganha ataques imbuídos e leva a bomba por até seis segundos. Detone quando ele alcançar o grupo.' },
+      { id:'apoio', titulo:'Avançar em dupla', alvo:'barra', treino:['circulo_petrificacao','aliado'], texto:'Selecione um aliado antes de confirmar o frasco. Ele ganha ataques imbuídos e leva a bomba por até seis segundos. Detone quando ele alcançar o grupo. Se o tempo acabar, a bomba cai e aguarda o comando.' },
     ], estilos:['prismatico','hermetico'],
   },
   arqueiro: {

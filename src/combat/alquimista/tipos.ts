@@ -40,7 +40,8 @@ export interface Retorta {
 }
 export interface Bomba extends Celula, Preparo, FocoDeCaptura {
   ajusteRaio?:number; impactosIrmaos?:string[];
-  rumoX?: number; rumoY?: number; impulsoInicial?: number; acionarEm?: number; pousoAte?: number;
+  rumoX?: number; rumoY?: number; impulsoInicial?: number; acionarEm?: number;
+  mina?: boolean; pousada?: boolean;
   controle?: 'atrair' | 'repelir'; controleAte?: number; reagente?: number;
   orbita?: number; polo?: number; trilha?: number; ressoou?: boolean; herdou?: boolean;
   oficio?: import('./oficio').OficioNaBomba;
@@ -102,6 +103,10 @@ export interface Residuo extends Celula, Dose {
 export const retorta = (e: Entidade): Retorta => e.retorta ??= { pressao: 0 };
 export const PAVIO_ALIADO_MS = 6000;
 export const livre = (b: Bomba) => !b.presa && !b.fixada && !b.detonar && b.captura === undefined;
+// 21/12/2026: a aderência resiste a forças passivas, mas o dono pode soltar o próprio frasco.
+export const comPavio = (b: Bomba) => !!(b.fragmento || b.mina);
+export const controlavel = (b: Bomba) => !b.transportada && b.captura === undefined && !b.detonar &&
+  b.acionarEm === undefined && (!comPavio(b) || livre(b));
 export const LIMITE = { bombas: 4, extras: 6, cacos: 8, campos: 3, gotas: 4, quicar: 4, cadeia: 3, secundarias: 12, detonar: 4, porPasso: 32 } as const;
 export function clonarRetorta(r: Retorta): Retorta {
   return { ...r, ...(r.reacao && { reacao: { ...r.reacao } }), ...(r.oficio && { oficio: { ...r.oficio, atingidos: r.oficio.atingidos.slice() } }),
