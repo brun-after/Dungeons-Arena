@@ -14,6 +14,8 @@ import type { Atrasado, EstadoJogo, FaseAgendada, ObjetoNoMundo, Projetil, Rastr
 export interface EntidadeAlterada {
   id: string;
   campos: Partial<Entidade>;
+  /** Campos opcionais que deixaram de existir, como o sono ao acordar. */
+  removidos?: string[];
 }
 
 export interface PatchDeEstado {
@@ -59,27 +61,35 @@ type Campos = Map<string, string>;
  */
 export interface CacheDeCampos {
   campos: WeakMap<Entidade, ReadonlyMap<string, string>>;
-  diferencas: WeakMap<ReadonlyMap<string, string>, Record<string, unknown> | null>;
+  diferencas: WeakMap<ReadonlyMap<string, string>, EntidadeAlterada | null>;
 }
 
 export const novoCacheDeCampos = (): CacheDeCampos => ({ campos: new WeakMap(), diferencas: new WeakMap() });
 
 function camposDe(e: Entidade): Campos {
   const campos: Campos = new Map();
-  for (const [k, v] of Object.entries(e)) campos.set(k, JSON.stringify(v));
+  for (const [k, v] of Object.entries(e)) if (v !== undefined) campos.set(k, JSON.stringify(v));
   return campos;
 }
 
 /** Os campos que mudaram (null se nenhum). */
-function diferenca(e: Entidade, campos: ReadonlyMap<string, string>, anteriores: ReadonlyMap<string, string>): Record<string, unknown> | null {
+function diferenca(e: Entidade, campos: ReadonlyMap<string, string>, anteriores: ReadonlyMap<string, string>): EntidadeAlterada | null {
   let mudados: Record<string, unknown> | null = null;
+  let novos = 0;
   for (const [k, texto] of campos) {
-    if (anteriores.get(k) !== texto) {
-      mudados ??= {};
-      mudados[k] = (e as unknown as Record<string, unknown>)[k];
-    }
+    const antes = anteriores.get(k);
+    if (antes === texto) continue;
+    if (antes === undefined) novos++;
+    mudados ??= {};
+    mudados[k] = (e as unknown as Record<string, unknown>)[k];
   }
-  return mudados;
+  // Só percorre as chaves antigas quando houve remoção. Uma adição no mesmo
+  // tick (por exemplo, o bônus de descanso) pode manter o tamanho do mapa.
+  if (anteriores.size + novos > campos.size) {
+    const removidos = [...anteriores.keys()].filter(k => !campos.has(k));
+    return { id: e.id, campos: mudados ?? {}, removidos };
+  }
+  return mudados ? { id: e.id, campos: mudados } : null;
 }
 
 /** Gera patches sucessivos a partir dos estados públicos transmitidos. */
@@ -128,7 +138,7 @@ export class GeradorDePatches {
         mudados = diferenca(e, campos, anteriores);
         cache?.diferencas.set(anteriores, mudados);
       }
-      if (mudados) alteradas.push({ id: e.id, campos: mudados });
+      if (mudados) alteradas.push(mudados);
     }
     const removidas = [...this.entidades.keys()].filter((id) => !atuais.has(id));
 
@@ -230,12 +240,15 @@ export class GeradorDePatches {
 export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo {
   if (base.tick !== patch.base) throw new Error(`patch parte do tick ${patch.base}, base está no ${base.tick}`);
   const removidas = new Set(patch.entidades.removidas);
-  const alteradas = new Map(patch.entidades.alteradas.map((a) => [a.id, a.campos]));
+  const alteradas = new Map(patch.entidades.alteradas.map((a) => [a.id, a]));
   const entidades = base.entidades
     .filter((e) => !removidas.has(e.id))
     .map((e) => {
-      const campos = alteradas.get(e.id);
-      return campos ? { ...e, ...campos } : e;
+      const alteracao = alteradas.get(e.id);
+      if (!alteracao) return e;
+      const atual = { ...e, ...alteracao.campos };
+      if (alteracao.removidos) for (const k of alteracao.removidos) Reflect.deleteProperty(atual, k);
+      return atual;
     });
   entidades.push(...patch.entidades.novas);
 
