@@ -74,7 +74,7 @@ export class Encantos3d {
   private readonly selos: Selos3d;
 
   constructor(cena: THREE.Scene, private altura: AlturaDoChao3d,
-    private particulas?: ChaosElementais3d) {
+    private particulas?: ChaosElementais3d, private costas?: (id: string) => THREE.Vector3 | undefined) {
     this.elementos = new CorposElementais3d(cena);
     this.selos = new Selos3d(cena,altura);
     cena.add(...this.lotes);
@@ -122,6 +122,14 @@ export class Encantos3d {
       });
     } else {
       const k = g.elemento === 'sagrado' ? h/1.57 : h;
+      const vivo = corpoVivo(g,tick);
+      const costas = vivo && g.elemento === 'sagrado' ? this.costas?.(g.corpoId) : undefined;
+      if (costas) {
+        // A base das penas fica na altura dos ombros e recuada em relação ao peito.
+        x = costas.x + .12*k*sen;
+        y = costas.y - 1.27*k;
+        z = costas.z + .12*k*cos;
+      }
       let n = 0;
       montarGolem(g,tick,t,reduzido,(forma,cor,dx,dy,dz,rx,ry,rz,inclinacao=0,avanco=0) => {
         const px = x+k*(dx*cos+dz*sen), pz = z+k*(dz*cos-dx*sen);
@@ -130,7 +138,7 @@ export class Encantos3d {
           const i = n++;
           this.particulas?.emitirDaForja(px,y+k*Math.max(0,dy-ry),pz,(t*.91+i*.61)%1,i*.43,h*(rx*2.44+.092),true,.84);
         }
-      },corpoVivo(g,tick));
+      },vivo);
     }
     raiosDoGolem(g,tick,reduzido,(x,y,X,Y,h,r,cor) => {
       const baixo = this.altura(x,y), alto = this.altura(X,Y);

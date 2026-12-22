@@ -1,9 +1,9 @@
-import { Scene, InstancedMesh } from 'three';
+import { Scene, InstancedMesh, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { Golem } from '../../src/combat/mago';
 import { criarEstado } from '../../src/core/estado';
 import { Encantos3d } from '../../src/render/cena3d/encantos3d';
-import { montarGolem, raiosDoGolem, type FormaDoGolem } from '../../src/render/golem';
+import { marcarCorpo, montarGolem, raiosDoGolem, type FormaDoGolem } from '../../src/render/golem';
 import { pisoDoEncanto, tempoDoEncanto } from '../../src/render/selos-mago';
 import { desenharFios } from '../../src/render/fios-do-golem';
 import { alturaDoGolem } from '../../src/render/altura-golem';
@@ -28,6 +28,31 @@ describe('Modelos dos golens da Forja', () => {
     sagrado.nivelDono = 80;
     expect(pedidoDoGolem(sagrado,36,false)).toMatchObject({ modelo:'mago', golem:alturaDoGolem(sagrado), estado:'golpeCorte', arma:{ modelo:'espada' } });
     expect(pedidoDoGolem(sagrado,36,true)?.estado).toBe('parado');
+  });
+
+  it('acompanha o avanço das costas do sagrado durante o corte mesmo com os pés parados', () => {
+    const mundo = new Scene();
+    const estado = criarEstado({ semente: 1, faseId: 'teste' });
+    const g = golem('sagrado');
+    const costas = new Vector3(g.x,1,g.y);
+    const visual = new Encantos3d(mundo,()=>0,undefined,id => id === g.corpoId ? costas : undefined);
+    estado.encantos = [g];
+    estado.tick = 60;
+    g.ataque = 56;
+    marcarCorpo(g,estado.tick);
+    const posicoes = () => {
+      visual.quadro(estado,[0,0,16,16]);
+      return mundo.children.flatMap(o => o instanceof InstancedMesh && o.visible
+        ? Array.from({length:o.count},(_,i) => new Vector3().fromArray(o.instanceMatrix.array,i*16+12)) : []);
+    };
+    const antes = posicoes();
+    const avanco = new Vector3(.25,-.25,.5);
+    costas.add(avanco);
+    const depois = posicoes();
+    expect(depois.length).toBeGreaterThan(0);
+    expect(depois).toHaveLength(antes.length);
+    for (const [i,p] of antes.entries()) expect(depois[i]?.distanceTo(p.add(avanco))).toBeLessThan(.00001);
+    visual.destruir();
   });
 
   it('dobra um fio metálico contínuo e mantém chamas em todas as extremidades do pavio', () => {

@@ -57,6 +57,7 @@ export class Vivos3d implements PalcoDosVivos {
   private readonly atores = new Map<string, NoMundo>();
   private reserva?: ReturnType<typeof viajante>;
   private readonly origem = new THREE.Vector3();
+  private readonly pontoDasAsas = new THREE.Vector3();
   /** O material da silhueta: o jogador atrás de parede, telhado ou árvore aparece em contorno (desenhado por último). */
   // O deslocamento de profundidade puxa o contorno para a câmera: na própria pele (a mesma profundidade do quadro) o
   // teste "mais longe" falha; só passa onde outra coisa ficou na frente.
@@ -131,6 +132,13 @@ export class Vivos3d implements PalcoDosVivos {
 
   carregando(modelo: string): boolean {
     return this.elenco.carregando(modelo);
+  }
+
+  /** O corte desloca o tronco para fora da posição de repouso da invocação. */
+  costasDoGolem(id: string) {
+    const a = this.atores.get(id);
+    if (!a?.ator.raiz.visible) return;
+    return a.ator.esqueleto.getBoneByName('spine_03')?.getWorldPosition(this.pontoDasAsas);
   }
 
   /** Ponto já interpolado para ligar o rastro do deslize aos pés. */

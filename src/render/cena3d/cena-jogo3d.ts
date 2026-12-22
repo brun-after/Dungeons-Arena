@@ -123,7 +123,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const placas = new Placas3d(palco.cena, palco.camera, altura);
   // 14/12/2026 (D-226): o chão tomado pelos elementos (campos táticos e o chão amaldiçoado) no mundo, não no Pixi.
   const chaos = new ChaosElementais3d(palco.cena, altura);
-  const encantos = new Encantos3d(palco.cena,altura,chaos);
+  const encantos = new Encantos3d(palco.cena,altura,chaos,id => vivos.costasDoGolem(id));
   const vis = o.balance.visual.luz;
   const regioes = criarRegioes3d(palco.cena, { fontesOcultas: o.fontesOcultas, balance: o.balance, escalaSolo: o.escalaSolo, sombras: o.sombras, raioTocha: vis.raioTocha * 1.4, quebraveis: o.quebraveis }, o.regioes);
   const luz = criarLuz3d(palco.cena, null, o.sombras);
