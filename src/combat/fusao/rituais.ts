@@ -92,7 +92,6 @@ export function comporRitual(receita: Receita, defs: readonly DefinicaoHabilidad
   if (!a || !receita.runas.length) return undefined;
   const troca = b && doacoesDoPar(a, b).condutor === b.base.id;
   const [condutor, doador] = troca ? [b, a] : [a, b];
-  if (!condutor) return undefined;
   const familia = familiaDaParte(condutor);
   const doacao = doador ? familiaDaParte(doador) : oficio(materiais[0], familia);
   const runas = [...receita.runas].sort();

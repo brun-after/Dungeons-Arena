@@ -103,7 +103,7 @@ function manifestar(st: EstadoJogo, ctx: ContextoSimulacao, p: RitualAtivo, ator
   const aplicar = (e: Entidade, tipo: TipoEfeito, valor: number, pct = 0, duracaoMs = 0) => {
     aplicarEfeito(st, ctx, e, construirEfeito(tipo, { valor, pct, duracaoMs }), ator, null, saida);
   };
-  const escudar = (e: Entidade, pct: number) => aplicar(e, 'escudo_acumulado', parcela(e, pct), teto(e), r.terraMs);
+  const escudar = (e: Entidade, pct: number) => { aplicar(e, 'escudo_acumulado', parcela(e, pct), teto(e), r.terraMs); };
   let drenado = 0;
   for (const [i, alvo] of alvos.entries()) {
     const anterior = alvos[i - 1];
@@ -112,7 +112,7 @@ function manifestar(st: EstadoJogo, ctx: ContextoSimulacao, p: RitualAtivo, ator
     const foco = doacao === 'dardo' && !i ? 1 + r.doacao.focoPct / 100 : 1;
     const tempo = (ms: number) => Math.round(ms * (doacao === 'selo' ? 1 + r.doacao.duracaoPct / 100 : 1));
     const ferir = (pct: number) => aplicarDanoDerivado(st, ctx, ator, alvo, parcela(alvo, pct * foco), saida, teto(alvo));
-    const curar = (pct: number) => aplicar(alvo, 'cura', parcela(alvo, pct * foco));
+    const curar = (pct: number) => { aplicar(alvo, 'cura', parcela(alvo, pct * foco)); };
     switch (runa) {
       case 'fogo':
         if (aliados) aplicar(alvo, 'ab_dano', parcela(alvo, r.venenoPct * foco), 0, tempo(r.amparoMs));

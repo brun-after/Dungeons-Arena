@@ -5,6 +5,7 @@ import { historiaDoFenomeno } from '../../combat/fusao/fenomenos';
 
 import { botoesDeTecla } from '../botoes-de-tecla';
 import { blocoDeBonus } from '../bonus-habilidade';
+import { gravura } from '../gravuras/icone';
 import type { Comando } from '../../core/comandos';
 import { definicaoDe, ingredienteDaReceita, resolverHabilidade } from '../../combat/compilar-habilidade';
 import { habilidadeDoAtor } from '../../combat/perfil';
@@ -39,7 +40,9 @@ export function desenharCaderno(ctx: ContextoSimulacao, j: Entidade, emitir: (cm
     const pagina = el('article', 'pagina-caderno');
     const cor = h.elemento ? ctx.conteudo.elementos.get(h.elemento)?.cor : undefined;
     if (cor) pagina.style.setProperty('--cor-elemento', cor);
-    pagina.append(el('strong', 'nome-item', h.nome));
+    const nome = el('strong', 'nome-item', h.nome);
+    if (h.ritual || h.sinalRitual) nome.prepend(gravura(h, true), ' ');
+    pagina.append(nome);
     const ingredientes = partes.map(p => ingredienteDaReceita(ctx, p)?.base.nome ?? p);
     const ritual = h.ritual ?? h.sinalRitual;
     if (h.extraordinaria) {

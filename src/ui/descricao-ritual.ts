@@ -23,13 +23,14 @@ export function descricaoRitual(ctx: ContextoSimulacao, h: Habilidade, ritual: R
     espirito: 'Um espectro busca os mais feridos na mira',
   };
   const duracao = (ms: number) => tempo(Math.round(ms * (doacao === 'selo' ? 1 + r.doacao.duracaoPct / 100 : 1)));
-  const dano = (pct: number) => pct + '% da potência';
-  const recarga = h.recargaMs >= r.recargaPlenaMs ? '' : ' Recarga curta reduz a potência deste pulso.';
+  const dano = (pct: number) => String(pct) + '% da potência';
+  const escalaComPotencia = !aliados || !['vento', 'raio', 'trevas', 'psiquico'].includes(runa);
+  const recarga = h.recargaMs >= r.recargaPlenaMs || !escalaComPotencia ? '' : ' Recarga curta reduz a potência deste pulso.';
   const alcance = linha ? (raio > 1 ? ' e alcança as células vizinhas' : '')
     : ' num raio de ' + String(raio) + (raio === 1 ? ' célula' : ' células');
   const alvo = aliados ? (alvos > 1 ? 'aliados' : 'aliado') : (alvos > 1 ? 'inimigos' : 'inimigo');
   const efeitos = {
-    fogo: aliados ? 'Infunde o ataque básico com fogo por ' + duracao(r.amparoMs) + '.'
+    fogo: aliados ? `O ataque básico ganha ${dano(r.venenoPct)} em dano por ${duracao(r.amparoMs)}.`
       : `Causa ${dano(r.fogoPct)} em dano. Contra quem já queima, causa ${r.brasaPct}%.`,
     raio: aliados ? `Acelera a recarga do ataque básico em ${r.pressaPct}% por ${duracao(r.amparoMs)}.`
       : `O primeiro raio causa ${dano(r.raioPct)} e os arcos seguintes, ${r.arcoPct}%.`,
@@ -45,12 +46,13 @@ export function descricaoRitual(ctx: ContextoSimulacao, h: Habilidade, ritual: R
     vento: `Acelera os passos em ${r.ventoPct}% por ${duracao(r.ventoMs)}.`,
   };
   const detalhes = [
-    pedra, formas[familia] + alcance + ' após ' + tempo(avisoMs) + '.', 'Até ' + String(alvos) + ' ' + alvo + '.',
+    pedra + '.', formas[familia] + alcance + ' após ' + tempo(avisoMs) + '.', 'Até ' + String(alvos) + ' ' + alvo + '.',
     efeitos[runa], arco && 'Salta entre alvos a até ' + String(r.salto) + ' células.',
     doacao === 'selo' && 'Prioriza quem tem menos vida.',
     doacao === 'guarda' && 'Ao atingir alguém, protege você com um escudo.',
     doacao === 'espirito' && 'Ao atingir alguém, devolve vida a você.',
-    doacao === 'dardo' && 'Concentra o poder no primeiro alvo.',
+    doacao === 'dardo' && escalaComPotencia && `O primeiro alvo recebe +${r.doacao.focoPct}% de potência.`,
+    !aliados && `Dano extra limitado a ${r.maxVidaPct}% da vida máxima do alvo (${r.maxPvPPct}% em PvP).`,
     aliados && 'Sem aliado no local, o efeito volta para você.',
   ];
   return detalhes.filter(Boolean).join(' ') + recarga;
