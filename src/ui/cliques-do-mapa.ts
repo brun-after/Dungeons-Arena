@@ -103,7 +103,7 @@ export function criarCliquesDoMapa(o: Opcoes) {
       return false;
     }
     if (o.miraPocao.tocar(hostil?.id, c) || o.movToque.tocar(c)) return false;
-    if (visivel && acerto?.ponto) {
+    if (visivel && acerto.ponto) {
       abrirCriatura(visivel);
       return false;
     }
