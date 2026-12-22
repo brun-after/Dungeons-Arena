@@ -1,13 +1,15 @@
 import type { Graphics } from 'pixi.js';
 import type { EstadoJogo } from '../../../core/estado';
 import type { ContextoSimulacao } from '../../../core/contexto';
+import type { Bomba, Residuo } from '../../../combat/alquimista/tipos';
 import { destinoDaUltimate } from '../../../combat/alquimista/ultimates-impacto';
 import { buracoNegro, eter, projetar, type UltimateAlquimica } from '../../../combat/alquimista/ultimates-tipos';
 import type { P } from '../cena';
 import { CELULA_PX } from '../../camera-calculo';
-import { alturaBomba, arremessoDeEter, borda, COR_CONTROLE, cores, faseNucleo, FATOR_FRASCO_ETER, TINTA } from './retorta-visual';
+import { alturaBomba, arremessoDeEter, borda, COR_CONTROLE, cores, faseNucleo, FATOR_FRASCO_ETER, hospedeiroDoFrasco, TINTA } from './retorta-visual';
 import { desenharFrascoEmVoo } from '../../frasco-em-voo';
 import type { TrilhasDeResina } from './retorta-resina';
+import { trampolins2d } from './trampolim-visual';
 
 type Projetar = (x:number,y:number)=>P;
 const tau=Math.PI*2;
@@ -119,6 +121,7 @@ function trajetoria(g: Graphics,u:UltimateAlquimica,proj:Projetar,tick:number,tr
 export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha:number,tresD:boolean,reduzido:boolean,perto?:(x:number,y:number)=>boolean,resina?:TrilhasDeResina,ctx?:ContextoSimulacao):void {
   if(tresD) return;
   const tick=estado.tick+alpha;
+  trampolins2d(g,estado,proj,tick,reduzido,perto);
   for(const e of estado.entidades) {
     const a=e.acao;
     if(!a || e.morto || !buracoNegro(a.habilidadeId) || (perto && !perto(e.x,e.y))) continue;
@@ -135,8 +138,7 @@ export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha
     if (!perto || perto(u.x,u.y)) trajetoria(g,u,proj,tick,tresD,reduzido);
   }
   resina?.iniciar(estado.tick);
-  for(const r of estado.residuos ?? []) {
-    if(perto&&!perto(r.x,r.y)) continue;
+  const desenharCola = (r: Bomba | Residuo) => {
     resina?.campo(estado,r,(de,ate,w,k)=>{
       const a=proj(de.x,de.y), b=proj(ate.x,ate.y);
       const x=(a.x+b.x)/2, y=(a.y+b.y)/2+Math.sin(k)*w*6;
@@ -152,6 +154,11 @@ export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha
       }
       g.ellipse(p.x,p.y-5,3,5).fill(0xffbf43);
     });
+  };
+  for(const b of estado.bombas ?? []) if (b.aderidos && (!perto || perto(b.x,b.y))) desenharCola(b);
+  for(const r of estado.residuos ?? []) {
+    if(perto&&!perto(r.x,r.y)) continue;
+    desenharCola(r);
     if(resina && (r.escorreAte || r.presa) && r.a==='resina' && !r.b) continue;
     const [a,b]=cores(r);
     for(let i=0;i<=24;i++) {
@@ -164,9 +171,10 @@ export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha
   }
   resina?.finalizar();
   for(const b of estado.bombas ?? []) {
-    if(perto&&!perto(b.x,b.y)) continue;
+    const centro = b.transportada ? b : hospedeiroDoFrasco(estado,b,tick) ?? b;
+    if(perto&&!perto(centro.x,centro.y)) continue;
     const [cor,outra]=cores(b);
-    const p=proj(b.x,b.y);
+    const p=proj(centro.x,centro.y);
     const h=CELULA_PX*alturaBomba(b,tick)*0.8;
     const r=b.fragmento?4.5:8;
     g.ellipse(p.x,p.y,0.9*r,0.36*r).fill({color:0x130b1e,alpha:0.55});

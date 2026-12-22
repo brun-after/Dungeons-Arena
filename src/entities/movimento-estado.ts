@@ -25,6 +25,12 @@ export interface ModoDeMovimento {
   miraCordaX?: number;
   miraCordaY?: number;
   velocidade?: number;
+  /** Cada quique referencia a poça e guarda a origem e o pouso previstos para os dois renderizadores. */
+  trampolim?: number;
+  partidaX?: number;
+  partidaY?: number;
+  saltoAteTick?: number;
+  saltoInicial?: boolean;
   lentidaoPct?: number;
   pesada?: boolean;
   /** Atacou ou foi atingido: o bônus de viagem acabou (o modo segue até o fim). */

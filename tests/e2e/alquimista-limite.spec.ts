@@ -20,14 +20,12 @@ test('Alquimista mantém Atrair e Repelir com quatro bombas após a recarga até
   await expect(resina).toHaveAttribute('data-tempo', '', { timeout: 25000 });
   await expect(resina).toHaveAttribute('data-legenda', 'Atrair');
   await expect(eter).toHaveAttribute('data-legenda', 'Repelir');
+  await expect(painel).toContainText('Presa em');
   await um();
-  await expect(painel).toContainText('No chão');
-  // O impulso dura só 12 ticks. Observe o painel antes do comando para registrar
-  // a transição mesmo se o frasco pousar antes da próxima consulta do Playwright.
-  await Promise.all([
-    page.waitForFunction(() => document.querySelector('.painel-retorta')?.textContent?.includes('Repelida'), undefined, { polling:'raf', timeout:10000 }),
-    isMobile ? eter.tap() : page.keyboard.press('Digit2'),
-  ]);
+  await expect(painel).toContainText(/Presa em .+Atraída/);
+  if (isMobile) await eter.tap();
+  else await page.keyboard.press('Digit2');
+  await expect(painel).toContainText(/Presa em .+Repelida/);
   if (isMobile) await detonar.tap();
   else await page.keyboard.press('KeyX');
   await expect(resina).toHaveAttribute('data-legenda', 'Resina');

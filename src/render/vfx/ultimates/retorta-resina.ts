@@ -1,4 +1,4 @@
-import { contem, type Residuo } from '../../../combat/alquimista/tipos';
+import { contem, type Bomba, type Residuo } from '../../../combat/alquimista/tipos';
 import { origemTracao } from '../../../combat/alquimista/tracao';
 import type { Celula } from '../../../core/comandos';
 import { buscarEntidade, type EstadoJogo } from '../../../core/estado';
@@ -20,10 +20,11 @@ export class TrilhasDeResina {
     this.vistos.clear();
   }
 
-  campo(s:EstadoJogo,r:Residuo,trecho:Trecho,ligar:Ligacao) {
-    if (!contem(r,'resina')) return;
-    const fade=Math.min(1,(r.ateTick-s.tick)/24);
-    if (r.escorreAte && !r.presa) {
+  campo(s:EstadoJogo,r:Residuo | Bomba,trecho:Trecho,ligar:Ligacao) {
+    const frasco = 'chegada' in r;
+    if (frasco ? !r.aderidos : !contem(r,'resina')) return;
+    const fade=frasco ? 1 : Math.min(1,(r.ateTick-s.tick)/24);
+    if (!frasco && r.escorreAte && !r.presa) {
       const idade=(s.tick-r.desdeTick)/(r.ateTick-r.desdeTick);
       trecho(r,r.escorreAte,(.73-.37*idade)*fade,r.id);
     }
@@ -35,7 +36,10 @@ export class TrilhasDeResina {
       const atual=origemTracao(e,s.tick);
       const fonte=de && buscarEntidade(s,de);
       const k=r.id+id.length+id.charCodeAt(0);
-      if (id!==r.presa) ligar(atual,fonte && !fonte.morto ? origemTracao(fonte,s.tick) : undefined,k);
+      if (id!==r.presa) {
+        const de=fonte && !fonte.morto ? origemTracao(fonte,s.tick) : undefined;
+        ligar(atual,de && Math.hypot(de.x-atual.x,de.y-atual.y)<=3.1 ? de : undefined,k);
+      }
       let pontos=this.caminhos.get(id);
       if (!pontos) this.caminhos.set(id,pontos=[]);
       const ult=pontos.at(-1);

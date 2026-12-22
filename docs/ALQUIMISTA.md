@@ -1,6 +1,6 @@
 # Alquimista bombardeiro
 
-Revisão de 21/12/2026 · Detonação manual e controle das bombas
+Revisão de 21/12/2026 · Resina, controle das bombas e trampolim
 
 O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de classe dão acesso a mais cinco fórmulas. A barra mantém dois espaços de classe e quatro de habilidades comuns.
 
@@ -18,11 +18,19 @@ O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de clas
 | X | Detona as bombas, inclusive durante o gesto de lançamento. Outro toque alcança os novos cacos. Se só restam núcleos de Éter, antecipa a implosão. Sem cargas ou núcleos, executa Salto explosivo. |
 | Shift | Cancela o preparo. A Propulsão bem-sucedida alivia 36 pontos de pressão. |
 
-Os frascos das fórmulas puras e misturas esperam o comando Detonar, mesmo depois da recarga. O contato com inimigos, paredes ou o chão pode mudar a trajetória ou prender o frasco. A Resina ainda gruda e o Mercúrio ainda ricocheteia. A aderência dura até 9,5 s a partir do lançamento, mais o bônus de sintonia arcana. Quando ela acaba ou a vítima morre, a bomba cai e continua disponível para detonar.
+Os frascos das fórmulas puras e misturas esperam o comando Detonar, mesmo depois da recarga. O Mercúrio ricocheteia. No cenário, a Resina se solta depois de 9,5 s mais o bônus de sintonia arcana. Em inimigos, permanece grudada até a detonação, mesmo quando a gota no chão desaparece.
 
-A bomba acompanha o aliado por até 6 s. Se ele morrer, sair ou o tempo acabar, ela cai na última posição conhecida e espera o comando. Enquanto o aliado a carrega, você pode detoná-la onde ele estiver. Atrair e Repelir não movem cargas transportadas por aliados nem capturadas por uma ultimate.
+O primeiro contato da bomba provoca a perseguição ao Alquimista. Inimigos que encostam na vítima também grudam e podem prender outros por contato. Atrair e Repelir deslocam o grupo inteiro até o primeiro obstáculo. Várias bombas na mesma criatura dão um único impulso por comando. Se a vítima morrer, outro inimigo da cadeia fica com a carga. Sem uma vítima válida, a bomba cai e aguarda Detonar.
+
+A bomba acompanha o aliado por até 6 s. Se ele morrer, sair ou o tempo acabar, ela cai na última posição conhecida e espera o comando. Enquanto o aliado a carrega, você pode detoná-la onde ele estiver. Atrair e Repelir não movem cargas transportadas por aliados nem capturadas por uma ultimate. O dano usa os atributos do Alquimista. O crédito de XP pela explosão vai para o aliado que recebeu o frasco, inclusive depois da queda se ele ainda estiver presente e for elegível. A divisão normal de XP do grupo continua valendo.
 
 As recargas são independentes. A barra de pressão identifica a receita. O Grimório e as dicas de combate detalham os três usos da substância. O revestimento continua mesmo depois da detonação e normalmente dura até cinco acertos de ações distintas ou dez segundos. Uma rajada consome uma única carga por ação. O próximo revestimento substitui o anterior.
+
+## Salto explosivo
+
+Sem bombas ou núcleos de Éter, o terceiro movimento quebra um frasco aos pés do Alquimista e cria um trampolim com raio de 2 células por 6 s. Se já estiver andando, ele dá o salto habitual e deixa a área no ponto de partida. Parado, quica no mesmo lugar até escolher uma direção ou a área acabar. Um toque de direção durante o salto vale na próxima aterrissagem.
+
+Aliados que pisam na área também podem quicar no lugar ou escolher a direção de saída. Inimigos são lançados para um dos lados, a cerca de 45° do rumo de entrada. As proteções contra deslocamento continuam valendo. Só o salto inicial consome a carga e pode causar o dano do movimento.
 
 ## Cura ao beber
 
@@ -79,7 +87,7 @@ A mira continua em seis células. A área de impacto é radial e aparece na pré
 | Fulminato | 2,85 | Maior área. Uma parede bloqueia a propagação entre cargas. |
 | Éter | 2,05 | Atrai até 4,225 células e implode em 2,25. Com Resina, atrai até 5,2. Na faixa interna de 76% do raio, cada pulso puxa até duas casas. Na borda, uma. |
 | Mercúrio | 2,05 | O primeiro ricochete em criatura já causa dano. |
-| Resina | 1,85 | Cada inimigo coberto espalha a cola a até 1,65 célula, com linha de visão. O vínculo puxa quem se afasta e rompe além de três células. Toda a cadeia expira com a gota de origem. |
+| Resina | 1,85 | Cada inimigo coberto espalha a cola a até 1,65 célula com linha de visão. O frasco mantém o grupo unido. Em rastros sem bomba, o vínculo se desfaz além de três células ou quando a gota seca. |
 | Óleo | 1,85 | A trilha espera o frasco passar e desloca cada alvo uma vez. |
 | Enxofre | 1,65 | A perseguição tem uma janela curta. O frasco termina o percurso na última direção escolhida. |
 | Cristal | 1,45 | A fratura atinge o centro. Cada caco cobre 1,15 célula. Até três cacos irmãos ferem a mesma vítima, com potência decrescente. |

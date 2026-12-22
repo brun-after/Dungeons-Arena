@@ -548,7 +548,7 @@ export class CamadaEntidades {
     const orientacao = anguloDoControle(m.angulo,q.instanteRetorta);
     const vivo = emVivo && this.o.vivos
       ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, orientacao, golpe), golpeado, retorta: e.retorta,
-        instanteRetorta: q.instanteRetorta, deslize: q.ajuste?.deslize,
+        instanteRetorta: q.instanteRetorta, deslize: q.ajuste?.deslize, quique: q.ajuste?.quique,
       }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: e.quedaPortal ? -80*Math.max(0,1-(e.quedaPortal.fim-q.tick)/180) : q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
         travessia: q.ajuste?.travessia, jogador: e.arquetipo === 'jogador', druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
         ...(e.sono && { deitarMs: msDe(q.tick-e.sono.inicio) }),

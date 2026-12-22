@@ -112,5 +112,5 @@ export const textosMovimento = {
   'movimento.caminho_de_prata': 'Deslizamento',
   'movimento.caminho_de_prata.texto': 'Deslize na direção do mouse e guie a curva em até 90° para cada lado. No celular, use o direcional. A trilha acelera aliados e atola inimigos. Se bebeu Resina, deixa um rastro de resina. Com uma fórmula preparada, o botão vira Beber.',
   'movimento.vestir_filo': 'Salto explosivo',
-  'movimento.vestir_filo.texto': 'Salte sobre criaturas e obstáculos baixos. Com bombas ativas, detone todas as suas cargas.',
+  'movimento.vestir_filo.texto': 'Quebre um frasco aos pés e crie um trampolim de raio 2 por 6 s. Você e aliados quicam no lugar ou saltam na direção do movimento. Inimigos desviam 45° para um dos lados. Com bombas ativas, use este botão para detoná-las.',
 };

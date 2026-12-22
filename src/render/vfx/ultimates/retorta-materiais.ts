@@ -263,7 +263,23 @@ const haste=`
     op=.81;
 `;
 
-const fragmentos={ vidro, gotas, seiva, trilha, deslize, petroleo, azougue, cinza, bruma, labareda, halo, gema, pedra,
+// A borda arredondada permanece visível de cima. Pequenas bolsas de ar
+// mais claras acompanham a deformação da superfície.
+const gel=`
+    float r=length(p.xz);
+    float contorno=fio(r-.946,.035);
+    vec2 cel=p.xz*6.;
+    vec2 sorte=vec2(hash(floor(cel)),hash(floor(cel)+47.));
+    float d=length(fract(cel)-.25-.5*sorte);
+    float ar=fio(d-.075-.11*sorte.x,.063)*smoothstep(.55,.95,sorte.y)*(1.-smoothstep(.73,.92,r));
+    float escama=fio(r-.75,.025)*(.5+.5*sin(16.*atan(p.z,p.x+.00001)));
+    float brilho=fio(length(p.xz+vec2(.13,.21))-.46,.036)*smoothstep(.43,.65,r);
+    cor=mix(a,b,.015+.51*y*y+.2*contorno)*(.19+.67*luz);
+    cor+=b*(.46*ar+.56*contorno+.21*escama)+frio*(.45*brilho+.79*reflexo+.28*recorte);
+    op=(.71+.23*contorno+.22*ar)*(1.-smoothstep(.965,1.,r));
+`;
+
+const fragmentos={ vidro, gotas, seiva, trilha, deslize, petroleo, azougue, cinza, gel, bruma, labareda, halo, gema, pedra,
   nucleo, plasma, brilho, fita, haste };
 
 export function material(tipo:keyof typeof fragmentos) {

@@ -82,7 +82,7 @@ export const cursos = {
     mecanicas: [
       iniciais.circulo_petrificacao, iniciais.circulo_refracao,
       { id:'mistura', titulo:'Misture e lance', alvo:'barra', treino:['circulo_petrificacao','circulo_refracao','circulo_petrificacao'],
-        texto:'Toque em Resina Viva e depois em Éter Abissal. Confirme com uma das duas para lançar a mistura. Durante a recarga ou no limite de bombas, a primeira fórmula atrai as bombas e a segunda as repele, mesmo no chão ou grudadas em inimigos. Use Detonar para explodir as bombas e liberar espaço.' },
+        texto:'Toque em Resina Viva e depois em Éter Abissal. Confirme com uma das duas para lançar a mistura. Durante a recarga ou no limite de bombas, a primeira fórmula atrai as bombas e a segunda as repele. Os inimigos grudados vão junto. Use Detonar para explodir as bombas e liberar espaço.' },
       { id:'dose', titulo:'Beba a fórmula', alvo:'beber', treino:['circulo_petrificacao','beber'],
         texto:'Prepare uma fórmula e use o segundo movimento, que vira Beber. Até duas doses podem curar juntas. Se beber Resina, use Deslizamento para deixar uma trilha adesiva. Guie a curva de até 90° com o mouse ou o direcional do celular. Propulsão cancela o preparo.' },
     ],

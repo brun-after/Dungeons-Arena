@@ -49,6 +49,7 @@ export function lancarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
         if (aliado) {
           imbuir(s, ctx, e, aliado, a, b);
           bomba.presa = aliado.id;
+          bomba.aliadoXp = aliado.id;
           bomba.transportada = true;
           bomba.x = aliado.x;
           bomba.y = aliado.y;

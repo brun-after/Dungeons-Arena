@@ -9,7 +9,7 @@ import { DT_MS } from '../../src/core/loop';
 import { simular } from '../../src/core/simulacao';
 import { ticksDe } from '../../src/core/tempo';
 import { criarJogador, criarInimigo } from '../../src/entities/fabrica';
-import { criarBomba, detonarNoComando, interagirComBomba, manipular } from '../../src/combat/alquimista/bombas';
+import { criarBomba, detonarNoComando, interagirComBomba, manipular, processarBombas } from '../../src/combat/alquimista/bombas';
 import { comandoDaFormula } from '../../src/combat/alquimista/controles';
 import { recargaRestante } from '../../src/combat/acao';
 import { deixarResiduo, processarCampos } from '../../src/combat/alquimista/campos';
@@ -122,17 +122,18 @@ describe('Tempo para comandar frascos em combate',()=>{
     expect(s.bombas).toContain(b);
     j.mana=0;
     passo(tecla('resina'));
-    expect(b.presa).toBeUndefined();
+    expect(b.presa).toBe(x ? alvo.id : undefined);
     expect(b.fixada).toBeUndefined();
-    expect(b.vx).toBeLessThan(0);
+    if (!x) expect(b.vx).toBeLessThan(0);
     expect(comandoDaFormula(s,ctx,j,'resina')).toBe('preparar');
     avancar(20);
-    expect(b.x).toBe(j.x);
+    expect(b.x).toBe(x ? j.x+1 : j.x);
+    if (x) expect(alvo.x).toBe(b.x);
     expect(b.y).toBe(j.y);
     expect(s.bombas).toContain(b);
   });
 
-  it('2 solta a Resina da vítima, sem deixar uma cópia da cola e sem consumir o outro preparo',()=>{
+  it('2 repele a vítima com a Resina e preserva o outro preparo',()=>{
     const {s,j,ctx,arremessar,avancar,passo,tecla,alvo} = cena('eter','resina',5);
     const b = arremessar('resina');
     avancar(40);
@@ -142,11 +143,86 @@ describe('Tempo para comandar frascos em combate',()=>{
     expect(comandoDaFormula(s,ctx,j,'resina')).toBe('repelir');
     passo(tecla('resina'));
     avancar(15);
-    expect(b.x).toBeGreaterThan(alvo.x+3);
-    expect(b.presa).toBeUndefined();
-    expect(s.residuos?.some(r=>r.frascoId===b.id && r.presa===alvo.id)).toBeFalsy();
+    expect(alvo.x).toBe(9);
+    expect(b.x).toBe(alvo.x);
+    expect(b.presa).toBe(alvo.id);
+    expect(s.residuos?.filter(r=>r.frascoId===b.id && r.presa===alvo.id)).toHaveLength(1);
     expect(j.retorta?.preparo).toEqual({a:'eter'});
     expect(comandoDaFormula(s,ctx,j,'resina')).toBe('repelir');
+  });
+
+  it('a adesão dura até X, incorpora contatos tardios em cadeia e carrega todos nos dois sentidos',()=>{
+    const {s,j,ctx,criar,avancar,passo,alvo}=cena('resina','eter',7);
+    const bomba=criar('resina');
+    avancar(bomba.ateTick+65);
+    expect(bomba.presa).toBe(alvo.id);
+    expect(s.residuos).toBeUndefined();
+    const vizinho=(id:string,x:number)=>criarInimigo(obter(ctx.conteudo.presets.get('boneco')),id,x,5,ctx.balance);
+    const b=vizinho('b',8), c=vizinho('c',9);
+    s.entidades.push(b,c);
+    avancar(7);
+    expect(bomba.aderidos).toEqual([{id:b.id,de:alvo.id},{id:c.id,de:b.id}]);
+    const copia=clonarEstado(s);
+    expect(copia.bombas?.[0]?.aderidos?.[0]).not.toBe(bomba.aderidos?.[0]);
+    manipular(s,j,true);
+    passo();
+    expect([alvo.x,b.x,c.x]).toEqual([4,5,6]);
+    expect(alvo.tracao?.x).toBe(7);
+    expect(bomba).toMatchObject({x:4,presa:alvo.id});
+    manipular(s,j,false);
+    passo();
+    expect([alvo.x,b.x,c.x]).toEqual([8,9,10]);
+    expect(bomba).toMatchObject({x:8,presa:alvo.id});
+    s.entidades.splice(s.entidades.indexOf(alvo),1);
+    passo();
+    expect(bomba).toMatchObject({x:9,presa:b.id});
+    passo({t:'movimentoClasse',botao:2});
+    expect(s.bombas).toBeUndefined();
+  });
+
+  it('Atrair e X no mesmo tick atingem o alvo mesmo após mudar de bloco em uma sala cheia',()=>{
+    const {s,j,alvo}=cena('resina','eter',16);
+    const ctx=contexto(faseDeTexto(['#'.repeat(26),...Array<string>(12).fill('#'+'.'.repeat(24)+'#'),'#'.repeat(26)]));
+    j.x=j.px=10;
+    const b=obter(criarBomba(s,ctx,j,'resina',undefined,alvo));
+    Object.assign(b,{presa:alvo.id,x:16,y:5,vx:0,vy:0});
+    for(let i=0;i<62;i++) s.entidades.push(criarInimigo(obter(ctx.conteudo.presets.get('boneco')),
+      'distante'+String(i),1+i%23,9+Math.floor(i/23),ctx.balance));
+    s.tick=100;
+    manipular(s,j,true);
+    detonarNoComando(s,b);
+    processarBombas(s,ctx,[]);
+    expect(alvo.x).toBe(11);
+    expect(alvo.hp).toBeLessThan(alvo.hpMax);
+    expect(s.bombas).toBeUndefined();
+  });
+
+  it('uma parede para o conjunto e várias bombas na mesma vítima dão um impulso por comando',()=>{
+    const {s,j,criar,passo,alvo}=cena('resina','eter',7,true);
+    const bombas=[criar('resina'),criar('resina')];
+    for(const b of bombas) Object.assign(b,{presa:alvo.id,x:7,y:5,vx:0,vy:0});
+    manipular(s,j,true);
+    passo();
+    expect(alvo.x).toBe(6);
+    expect(bombas.every(b=>b.presa===alvo.id && b.x===6)).toBe(true);
+    const livre=cena('resina','eter',4);
+    for(let i=0;i<2;i++) Object.assign(livre.criar('resina'),{presa:livre.alvo.id,x:4,y:5,vx:0,vy:0});
+    manipular(livre.s,livre.j,false);
+    livre.passo();
+    expect(livre.alvo.x).toBe(8);
+    expect(livre.s.bombas?.every(b=>b.x===8)).toBe(true);
+  });
+
+  it('não arrasta uma vítima que virou aliada',()=>{
+    const {s,j,criar,avancar,passo,alvo}=cena('resina','eter',7);
+    const b=criar('resina');
+    avancar(45);
+    expect(b.presa).toBe(alvo.id);
+    alvo.equipe=j.equipe;
+    manipular(s,j,true);
+    passo();
+    expect(b.presa).toBeUndefined();
+    expect(alvo.x).toBe(7);
   });
 
   it('ao perder a vítima a Resina cai, ignora tiros mágicos e aguarda Detonar',()=>{

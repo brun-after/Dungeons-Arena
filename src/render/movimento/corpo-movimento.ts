@@ -21,7 +21,7 @@ import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
 import type { Entidade, PontoVisual } from '../../entities/entidade';
-import type { AjusteVisual } from '../movimento-visual';
+import { QUEDA_FRASCO_TRAMPOLIM, type AjusteVisual } from '../movimento-visual';
 import { duracaoDoAvancoVisual } from '../vfx/deslizes';
 
 /** Um movimento em curso ou recém-feito, visto pelo desenho. */
@@ -170,6 +170,22 @@ export class CorpoEmMovimento {
           break;
         }
         case 'salto': {
+          if (m.trampolim !== undefined && m.saltoAteTick !== undefined) {
+            // O impulso vertical não tem distância horizontal. A fase de todos os
+            // saltos vem do modo, inclusive ao entrar na sala no meio do arco.
+            const reduzido = this.o.reduzido?.();
+            const parado = m.saltoInicial && !m.velocidade && !reduzido;
+            const inicio = m.desdeTick + (parado ? QUEDA_FRASCO_TRAMPOLIM : 0);
+            const t = Math.max(0, Math.min(1, (estado.tick - inicio) / Math.max(1, m.saltoAteTick - inicio)));
+            const arco = 4 * t * (1 - t);
+            if (!reduzido) a.quique = suave(arco * 1.65);
+            a.alturaPx = arco * (reduzido ? 28 : 54);
+            a.inclina = reduzido ? 0 : .14 * Math.sin(2*Math.PI*t) * Math.sign(Math.cos(angulo));
+            a.estado = 'saltar';
+            a.desdeMs = desde;
+            a.zMais = NO_AR;
+            break;
+          }
           const falta = m.x !== undefined && m.y !== undefined ? Math.hypot(m.x - e.px, m.y - e.py) : 0;
           if (m.saltosV !== undefined) {
             a.alturaPx = 56 * arcoDruida(m, falta);

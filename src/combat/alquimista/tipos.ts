@@ -52,6 +52,9 @@ export interface Bomba extends Celula, Preparo, FocoDeCaptura {
   id: number; donoId: string; desdeTick: number; ateTick: number; chegada: number;
   vx: number; vy: number; alvoX: number; alvoY: number;
   presa?: string; transportada?: boolean; fixada?: boolean; captura?: number; detonar?: boolean; fragmento?: boolean;
+  aderidos?: { id: string; de?: string }[];
+  aliadoXp?: string;
+  arrastar?: 'atrair' | 'repelir';
   quicou: number; ultimo?: string; sequencia?: boolean; combo?: string; alvo?: string;
   fonte: FonteDeDano; chave: string; manipulada?: boolean; geracao?: number;
   movida?: boolean; viaX?: number; viaY?: number; alvos?: string[];
@@ -93,6 +96,7 @@ export function registrarCaptura(foco: FocoDeCaptura, origem: Celula, tick: numb
 }
 
 export interface Residuo extends Celula, Dose {
+  aliadoXp?: string;
   escorreAte?: Celula;
   aderidos?: { id: string; de?: string }[];
   desviosVisuais?: number[];
@@ -107,7 +111,7 @@ export interface Residuo extends Celula, Dose {
 export const retorta = (e: Entidade): Retorta => e.retorta ??= { pressao: 0 };
 export const PAVIO_ALIADO_MS = 6000;
 export const livre = (b: Bomba) => !b.presa && !b.fixada && !b.detonar && b.captura === undefined;
-// 21/12/2026: a aderência resiste a forças passivas, mas o dono pode soltar o próprio frasco.
+// 21/12/2026: o dono move o frasco junto com as criaturas aderidas.
 export const comPavio = (b: Bomba) => !!(b.fragmento || b.mina);
 export const controlavel = (b: Bomba) => !b.transportada && b.captura === undefined && !b.detonar &&
   b.acionarEm === undefined && (!comPavio(b) || livre(b));

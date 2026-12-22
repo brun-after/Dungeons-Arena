@@ -67,7 +67,7 @@ export function botaoDaFormula(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidad
     const controle = { recarga:0, semMana:false, mana:0, economia:0, maximo:false, tempo };
     if (acao === 'aguardar') return { ...controle, legenda:'Limite', dica:'Limite de bombas. Use Detonar no terceiro movimento.' };
     const puxar = acao === 'atrair';
-    const dica = puxar ? 'Puxe as bombas até você, mesmo as que já grudaram.' : 'Empurre as bombas para longe, mesmo as que já grudaram.';
+    const dica = puxar ? 'Puxe as bombas e os inimigos grudados até você.' : 'Empurre as bombas e os inimigos grudados para longe.';
     const aviso = tempo ? 'Recarga de ' + CURTO[f] + ' · ' + tempo : 'Limite de bombas. Use Detonar para liberar espaço.';
     return { ...controle, legenda:puxar ? 'Atrair' : 'Repelir',
       icone:puxar ? 'hab_telecinese_puxao':'hab_onda_de_repulsao', dica:dica + ' ' + aviso };
@@ -185,10 +185,13 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
         : bomba.controle === 'repelir' ? 'Repelida' : bomba.fragmento ? 'Fragmentos' : 'Em voo';
       const controle = controlavel(bomba) && (limite || equipadas(j).some(id => id && recargaRestante(s,j.id,id)));
       const combinar = !limite && !bomba.transportada && (bomba.presa || bomba.fixada) ? proxima(s,j,bomba) : undefined;
-      const dica = controle ? 'Reposicione ou detone' : combinar ?? 'Use Detonar';
+      const aderidos = bomba.aderidos?.length ?? 0;
+      const grupo = aderidos > 0 ? ' +' + String(aderidos) : '';
+      const ultimo = alvo && !bomba.transportada && bomba.controle;
+      const dica = controle ? (ultimo ? (ultimo === 'atrair' ? 'Atraída' : 'Repelida') : 'Reposicione ou detone') : combinar ?? 'Use Detonar';
       const tempo = bomba.transportada ? 'Cai em ' + segundos(bomba.ateTick-s.tick)
         : comPavio(bomba) ? segundos(bomba.ateTick-s.tick) : '';
-      mostrar(bomba,limite ? 'Limite de bombas' : receita(bomba).nome,bomba.acionarEm ? modo : modo + ' · ' + dica,tempo);
+      mostrar(bomba,limite ? 'Limite de bombas' : receita(bomba).nome,bomba.acionarEm ? modo : modo + grupo + ' · ' + dica,tempo);
       return;
     }
     if (campo) {

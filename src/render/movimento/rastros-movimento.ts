@@ -114,7 +114,7 @@ export class RastrosDeMovimento {
         const cor = this.o.corDaPonta(ev.ponta);
         for (let i = 0; i < 7; i++) this.por({ t: 'faisca', x: l.de.x, y: l.de.y, x2: quem.px, y2: quem.py, inicio: ms + i * 25, dur: 900 + i * 60, cor });
       }
-      if (ev.fase === 'fim' && l?.tipo === 'salto' && ev.mov !== 'salto_druida') {
+      if (ev.fase === 'fim' && l?.tipo === 'salto' && ev.mov !== 'salto_druida' && ev.mov !== 'vestir_filo') {
         this.por({ t: 'pouso', x: quem.px, y: quem.py, inicio: ms, dur: 1400, semente: (ms % 997) / 997 });
         for (let i = 0; i < 5; i++) this.por({ t: 'poeira', x: quem.px, y: quem.py, inicio: ms, dur: 700, dx: (i - 2) * 0.35 });
       }
