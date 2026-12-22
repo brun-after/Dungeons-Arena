@@ -399,6 +399,12 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
   ou inferior ao do acampamento recuam. O nível é a média da party do dono, ou o nível dele quando joga sozinho.
   Cada nível de vantagem do monstro reduz o afastamento em 5 pontos percentuais. Com 14 níveis a mais, ele pode avançar sempre.
   Com o dono offline, vale a última média registrada. A mesma chance de recuo vale nas incursões com a sala inativa.
+- **Magias do fogo.** Com a fogueira acesa, abra o totem e escolha **Magias do fogo**. O dono e quem tem permissão de gestão podem queimar uma madeira da mochila ou dos baús a que têm acesso. Só o dono pode gastar do baú pessoal. A magia dura até a chama apagar ou alguém trocar a madeira. Cada troca custa uma unidade e mantém o horário em que o fogo termina.
+  Ao derrubar uma árvore natural que rende lenha ou madeira antiga, há 30% de chance de encontrar também uma das três madeiras especiais, em partes iguais.
+  - **Repulsão** usa madeira antiga. Todos os monstros em até 15 células recuam, mesmo os mais fortes. O fogo deixa de chamar novas criaturas à noite.
+  - **Definhamento** usa madeira murcha. Em até 15 células, os monstros causam 30% menos dano, desgastam menos as defesas e recebem 30% menos cura.
+  - **Luz lunar** usa madeira lunar. Revela monstros invisíveis ou escondidos no escuro e na sombra das árvores em até 15 células.
+  - **Chamado** usa madeira cantante. O fogo deixa de repelir e desvia as patrulhas em até 30 células para o acampamento. À noite, a chance de chamar novas criaturas fica seis vezes maior.
 - **Defender o baú.** O acampamento ganha um círculo fraco a cada amanhecer. Invasores podem rompê-lo,
   atravessar e saquear. Use magias conhecidas para inscrever selos adicionais. O totem central mostra o tempo do fogo, a magia,
   o combustível e a ordem dos selos. Cada unidade de material compra um dia de proteção no fim da fila.

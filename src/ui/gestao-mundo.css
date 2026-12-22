@@ -123,6 +123,34 @@
   background:linear-gradient(135deg,#36271d,var(--arena-madeira)); border:1px solid var(--arena-metal); color:var(--arena-papel); padding:.8rem; border-radius:6px;
 }
 .gestao-acampamento .cartas-acampamento article.indisponivel { opacity:1; }
+.gestao-acampamento .magias-fogueira {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  margin-top: .7rem;
+}
+.gestao-acampamento .magias-fogueira article {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  border-top: 3px solid var(--cor-magia);
+}
+.magias-fogueira .subtitulo-modal {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+  font-size: 1rem;
+  color: var(--arena-papel);
+}
+.magias-fogueira .subtitulo-modal svg.icone { width: 1.7rem; height: 1.7rem; }
+.magias-fogueira article .botao-selo { min-height: 2.4rem; font-size: .88rem; }
+.magias-fogueira article .botao-selo:disabled { opacity: .65; }
+.gestao-acampamento .magias-fogueira article.ativa { border-color:var(--cor-magia); }
+.gestao-acampamento .magias-fogueira .estoque-selo { margin-top: auto; color: var(--arena-papel); }
+.gestao-acampamento .magias-fogueira .ativa button { opacity:1; color:var(--cor-magia); }
+@media (max-width: 540px) {
+  .gestao-acampamento .paginas-totem { flex-wrap:wrap; }
+  .gestao-acampamento .paginas-totem button { flex-basis:42%; }
+}
 .ganho-selo { padding:.55rem; background:#131e19; border-left:3px solid #85ca96; color:#c1f4c7; }
 .efeito-selo,.ganho-selo { font-size:.87rem; line-height:1.4; }
 .cartas-acampamento article > .botao-selo { margin-top:.45rem; width:100%; }

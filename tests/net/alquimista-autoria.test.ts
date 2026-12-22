@@ -17,7 +17,7 @@ function obter<T>(v: T | undefined | null): T {
 const reino = obter(CONTEUDO.reinos.get('reino_central'));
 const regiao = obter(reino.regioes.find(r => r.id === 'campos_do_oeste'));
 
-function cena(grupo: string | null = null) {
+function cena(grupo: string | null = null, classeAliado = 'guerreiro') {
   const ctx = contexto(faseDeTexto(Array.from({ length: 48 }, () => '.'.repeat(48))), undefined, 'mundo');
   const estado = criarEstado({ semente: 5, faseId: ctx.fase.id });
   const sala = new SalaMundo(reino, { tipo: 'regiao', regiao }, CONTEUDO, {
@@ -42,7 +42,8 @@ function cena(grupo: string | null = null) {
     return { e, enviar, eventos: () => recebidas.flatMap(m => m.t === 'eventos' ? m.eventos : []) };
   }
   const a = entrar('Ana', 'alquimista', 17);
-  const aliado = entrar('Bia', 'guerreiro', 20).e;
+  const bia = entrar('Bia', classeAliado, 20);
+  const aliado = bia.e;
   function goblin(id: string, x: number) {
     const o = criarInimigo(obter(CONTEUDO.presets.get('goblin')), id, x, 20, ctx.balance);
     o.xpBase = 100;
@@ -59,10 +60,60 @@ function cena(grupo: string | null = null) {
     a.enviar({ t: 'movimentoClasse', botao: 2 });
     for (let i = 0; i < 10 && s.bombas?.length; i++) avancar(1);
   }
-  return { s, a, aliado, goblin, avancar, lancar, detonar };
+  return { s, a, aliado, bia, goblin, avancar, lancar, detonar };
 }
 
 describe('Autoria do Alquimista na sala do Mundo', () => {
+  it('a Resina lançada na célula de um aliado viaja com ele sem exigir seleção por ID', () => {
+    const { a, aliado, lancar, avancar } = cena();
+    const b = lancar({ x: aliado.x, y: aliado.y });
+    expect(b).toMatchObject({ transportada: true, presa: aliado.id, aliadoXp: aliado.id, donoId: a.e.id });
+    expect(aliado.retorta?.imbuida).toMatchObject({ a: 'resina', donoId: a.e.id });
+    posicionar(aliado, 23, 18);
+    avancar(1);
+    expect(b).toMatchObject({ x: 23, y: 18 });
+  });
+
+  it('a Resina passa pelo aliado em voo, gruda nele ao pisar e cai uma única vez', () => {
+    const { s, aliado, lancar, avancar } = cena();
+    const b = lancar({ x: 22, y: 20 });
+    avancar(30);
+    expect(b.fixada).toBe(true);
+    expect(aliado.retorta?.imbuida).toBeUndefined();
+    expect(s.residuos?.some(r => r.frascoId === b.id)).toBe(true);
+    posicionar(aliado, 22, 20);
+    avancar(1);
+    expect(b).toMatchObject({ transportada: true, presa: aliado.id, aliadoXp: aliado.id });
+    expect(b.fixada).toBeUndefined();
+    expect(s.residuos?.some(r => r.frascoId === b.id)).toBeFalsy();
+    const prazo = aliado.retorta?.imbuida?.ateTick;
+    expect(prazo).toBeDefined();
+    posicionar(aliado, 23, 20);
+    avancar(b.ateTick - s.tick + 5);
+    expect(b).toMatchObject({ pousada: true, x: 23, y: 20 });
+    expect(b.transportada).toBeUndefined();
+    expect(aliado.retorta?.imbuida?.ateTick).toBe(prazo);
+  });
+
+  it('Posto dos Mortos reposiciona a carga do servo da passiva e o abate é do Necromante', () => {
+    const { s, a, aliado, bia, avancar, lancar, detonar, goblin } = cena(null, 'necromante');
+    avancar(2);
+    const servo = obter(s.entidades.find(e => e.invocacao?.donoId === aliado.id && e.invocacao.necromancia === 'servo'));
+    const b = lancar({ x: servo.x, y: servo.y }, 'eter');
+    expect(b).toMatchObject({ transportada: true, presa: servo.id, aliadoXp: aliado.id, donoId: a.e.id });
+    const destino = { x: 26, y: 20 };
+    bia.enviar({ t: 'movimentoClasse', botao: 1, alvo: destino });
+    avancar(3);
+    expect(servo.invocacao?.posto).toMatchObject(destino);
+    expect(b).toMatchObject({ ...destino, presa: servo.id, transportada: true });
+    const alvo = goblin('vitima', 27);
+    alvo.hp = 1;
+    detonar();
+    expect(alvo.ultimoGolpe?.fonteId).toBe(aliado.id);
+    expect(a.eventos()).toContainEqual(expect.objectContaining({ t: 'impacto', fonteId: a.e.id, alvoId: alvo.id }));
+    expect(s.bombas?.length ?? 0).toBe(0);
+  });
+
   it('o contato provoca o revide uma vez por inimigo sem causar dano nem participação', () => {
     const { s, a, aliado, goblin, avancar, lancar } = cena();
     const um = goblin('um', 22), dois = goblin('dois', 23);

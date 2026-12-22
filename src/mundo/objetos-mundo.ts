@@ -98,6 +98,7 @@ export function interagirNoMundo(estado: EstadoJogo, ctx: ContextoSimulacao, e: 
     if (apagadaDeAcampamento(o, tick)) {
       if (o.valor !== 0) {
         o.valor = 0;
+        delete o.magiaFogueira;
         saida.push({ t: 'fogueiraRecolhida', tick, dono: donoDoAcampamento(o), x: o.x, y: o.y });
         return null;
       }

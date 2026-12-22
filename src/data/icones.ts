@@ -5,6 +5,7 @@
 
 import { hashTexto } from '../core/rng';
 import { ICONES_DE_ESSENCIA } from './icones-essencias';
+import { ICONES_DE_MADEIRA } from './icones-madeiras';
 import { ehSigilo, mioloDoSigilo, svgDoSigilo } from './sigilos';
 
 /** O miolo de cada ícone (dentro de `<svg viewBox="0 0 24 24">`). `F` marca as partes preenchidas. */
@@ -170,6 +171,7 @@ function emblema(motivo: keyof typeof SIMBOLOS, marca: keyof typeof SIMBOLOS): s
 export const ICONES = {
   ...SIMBOLOS,
   ...ICONES_DE_ESSENCIA,
+  ...ICONES_DE_MADEIRA,
   efeito_descansado: '<path d="M12 2a10 10 0 1 0 10 11 9 9 0 0 1-10-11Z"/><path d="M18 3v6m-3-3h6"/>',
   efeito_adormecido: '<path d="M3 10h9L3 20h9m2-17h7l-7 8h7"/>',
   efeito_definhando: emblema('caveira', 'seta_baixo'),

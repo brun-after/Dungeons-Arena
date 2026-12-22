@@ -3,7 +3,7 @@
 
 import { semVisao } from '../combat/mente';
 import { ticksDe } from '../core/tempo';
-import type { Entidade } from '../entities/entidade';
+import { montadoNoDruida, type Entidade, type PontoVisual } from '../entities/entidade';
 import type { ModoDeJogo } from '../modos/modo';
 import { relacao } from '../modos/relacao';
 import type { TravessiaVisual } from './movimento/travessia-visual';
@@ -16,6 +16,7 @@ export const QUEDA_FRASCO_TRAMPOLIM = ticksDe(100);
 /** A pose e os ajustes aplicados ao corpo vivo e ao atlas. */
 export interface AjusteVisual {
   travessia?: TravessiaVisual;
+  sela?: { posicao: PontoVisual; angulo: number };
   deslize?: PoseDeslize;
   quique?: number;
   estado?: MovimentoDoAtlas | null;
@@ -44,7 +45,7 @@ export interface Acompanhante { modelo: string; x: number; y: number; alturaPx: 
 /** Vida, mana e runa acompanham a altura projetada da figura durante o voo. */
 export function topoDosRotulosEmVoo(e: Entidade, topo: number, alturaProjetada: number, emTravessia = !!e.escalada): number {
   const m = e.movimentoClasse?.modo;
-  return emTravessia || m?.tipo === 'voo' || m?.trampolim !== undefined ? topo - alturaProjetada : topo;
+  return montadoNoDruida(e) || emTravessia || m?.tipo === 'voo' || m?.trampolim !== undefined ? topo - alturaProjetada : topo;
 }
 
 /** D-170: o invisível (o Arqueiro camuflado) some para o jogador hostil; o aliado o vê translúcido. */

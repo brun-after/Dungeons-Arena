@@ -6,6 +6,7 @@ import { podeAjudar } from '../modos/relacao';
 import { luzDoAndar } from '../mundo/andares';
 import { criarLuzesDeMagia } from './luzes-magia';
 import { fogoAceso } from '../world/fogo-aceso';
+import { MAGIAS_DA_FOGUEIRA } from '../mundo/magias-fogueira';
 import { luzesDosAmbientes } from '../render/solo/ambientes-solo';
 import { faixaDeJogo, faixaSuperior } from './aviso';
 import { IndicadorCombo } from './combos';
@@ -478,7 +479,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
         // Marco 44 (D-178): o fogo é a fonte: a chama fica acesa por inteiro (um núcleo curto e pleno, no alto do poste), e
         // a luz que ela joga no chão nasce embaixo dela e cai com a distância.
         const alto = obj.tipo === 'poste_tocha' ? 0.75 : 0.25;
-        pontos.push({ x: obj.x, y: obj.y, cor: 0xff9a40, semente: obj.x * 13 + obj.y, intensidade: vis.intensidadeFogo, raio: obj.tipo === 'fogueira' ? vis.raioTocha * 1.6 : vis.raioTocha });
+        pontos.push({ x: obj.x, y: obj.y, cor: obj.magiaFogueira ? MAGIAS_DA_FOGUEIRA[obj.magiaFogueira].cor : 0xff9a40, semente: obj.x * 13 + obj.y, intensidade: vis.intensidadeFogo, raio: obj.tipo === 'fogueira' ? vis.raioTocha * 1.6 : vis.raioTocha });
         pontos.push({ x: obj.x - alto, y: obj.y - alto, cor: 0xffd8a0, semente: obj.x * 17 + obj.y, intensidade: 1, raio: obj.tipo === 'fogueira' ? 1.1 : 0.7 });
       }
     }

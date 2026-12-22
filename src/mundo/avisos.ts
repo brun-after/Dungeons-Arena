@@ -148,7 +148,7 @@ export type AvisoDoMundo =
   /** Marco 30: uma missão aceita andou (o cliente atualiza o painel e avisa quando completa). */
   | { tipo: 'missao'; id: string; nome?: string; progresso: number; meta: number }
   // Marco 44 (D-178): `caixa` é a caixa do acampamento (sem ouro), no mesmo painel do banco.
-  | { tipo: 'banco'; itens: ItemNaMochila[]; ouro: number; slots: number; caixa?: true; titulo?: string; defesa?: string; gestao?: { nivelFogueira?: number; fogoMs: number; circulo: number; grau: number; fila: import('./selos').SeloNaFila[]; party?: PartyNoTotem; mesclarConta?: string; saude?: import('./selos').SaudeDoAcampamento }; opcoes?: import('./selos').OpcaoDoAcampamento[] }
+  | { tipo: 'banco'; itens: ItemNaMochila[]; ouro: number; slots: number; caixa?: true; titulo?: string; defesa?: string; gestao?: { nivelFogueira?: number; magiaFogueira?: import('./magias-fogueira').MagiaDaFogueira; fogoMs: number; circulo: number; grau: number; fila: import('./selos').SeloNaFila[]; party?: PartyNoTotem; mesclarConta?: string; saude?: import('./selos').SaudeDoAcampamento }; opcoes?: import('./selos').OpcaoDoAcampamento[] }
   // D-205: 'troca' é o chat de dentro da troca, só entre os dois.
   | import('./vinculos').VinculosVistos
   | { tipo: 'conviteEnviado'; nome: string }

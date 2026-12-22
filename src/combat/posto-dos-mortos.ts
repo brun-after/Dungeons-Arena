@@ -3,7 +3,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
-import { posicionar, vivo, type Entidade } from '../entities/entidade';
+import { montadoNoDruida, posicionar, vivo, type Entidade } from '../entities/entidade';
 import { podeFerir, relacao } from '../modos/relacao';
 import { seloImpedePasso } from '../mundo/selos';
 import { linhaLivre } from '../world/corpo';
@@ -54,7 +54,7 @@ export function aliadoEmTravessia(estado: EstadoJogo, aliado: Entidade): boolean
 }
 
 export function emViagem(aliado: Entidade, tick: number): boolean {
-  return !!aliado.movimentoClasse?.passageiroDe || (aliado.movimentoClasse?.travessiaAteTick ?? -1) >= tick;
+  return montadoNoDruida(aliado) || !!aliado.movimentoClasse?.passageiroDe || (aliado.movimentoClasse?.travessiaAteTick ?? -1) >= tick;
 }
 
 function podePartir(estado: EstadoJogo, ctx: ContextoSimulacao, aliado: Entidade, servo: Entidade): boolean {

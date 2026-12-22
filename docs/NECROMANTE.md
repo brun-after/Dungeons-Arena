@@ -8,6 +8,8 @@ Nova classe selecionável ao criar um personagem, com modelo nativo próprio nas
 
 A passiva funciona mesmo sem habilidades equipadas. O Servo do ossuário acompanha o jogador desde o primeiro instante. Quando cai, sua vaga fica reservada durante os 8 segundos de retorno.
 
+O **Servo do ossuário** pode carregar uma bomba de um Alquimista aliado por até seis segundos. Mire o servo com o frasco ou deixe a carga no chão para ele recolher. Ao usar **Posto dos Mortos**, o Necromante envia primeiro o servo que leva a bomba. O Alquimista pode detoná-la no destino. Se o Necromante usar **Trocar** a tempo, a carga acompanha o servo na troca de posição.
+
 Abates do Necromante ou dos seus mortos a até 6 células podem reanimar a vítima. O dono ganha a experiência do abate uma única vez. Outro Necromante hostil pode roubar um morto ao derrotá-lo. A queda de um aliado próximo pode deixar um eco, uma vez por aliado a cada 30 segundos. O eco usa a aparência do aliado e pode repetir técnicas ofensivas comuns ou de criaturas. O jogador original revive normalmente.
 
 Os **10 lugares** da horda são compartilhados entre servos, reanimados e ecos. Cada morto tem 12 ataques e uma reserva de resistência. Esgotar qualquer uma das reservas o derruba. Curas e mudanças de função preservam o saldo. Mortos da horda não deixam saque nem experiência.

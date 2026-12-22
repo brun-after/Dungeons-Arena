@@ -3,6 +3,7 @@ import { registrarEncontro } from './diario';
 import { especieInspecionavel } from '../combat/segredos-especie';
 import { dropsDaForja } from './moldes';
 import { voltarAHumano } from '../combat/druida/formas';
+import { desmontar } from '../combat/druida/montaria';
 import { lootPctEm, perigoEm } from '../modos/regras-por-zona';
 import { ninhoDe } from '../world/ninhos';
 import { idDoInimigo, opcoesDoPosicionado } from '../world/populacao';
@@ -164,6 +165,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       null,
     );
     morteTecnica(estado, ctx, e, porId?.id, saida);
+    desmontar(estado, e);
     e.morto = true;
     delete e.recursoEstilo;
     delete e.tecnica;

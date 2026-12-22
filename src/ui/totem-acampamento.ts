@@ -10,6 +10,8 @@ import type { ContextoSimulacao } from '../core/contexto';
 import { t, type ChaveTexto } from '../i18n';
 import type { AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
+import { ALCANCE_DA_FOGUEIRA } from '../mundo/repulsao-fogueira';
+import { ehMagiaDaFogueira, MAGIAS_DA_FOGUEIRA } from '../mundo/magias-fogueira';
 import { duracaoDoCiclo } from '../mundo/ciclo';
 import { criarJogador } from '../entities/fabrica';
 import { PRESETS_QUALIDADE } from '../render/qualidade';
@@ -26,7 +28,7 @@ type Gestao = NonNullable<Extract<AvisoDoMundo, { tipo: 'banco' }>['gestao']>;
 type Opcao = NonNullable<Extract<AvisoDoMundo, { tipo: 'banco' }>['opcoes']>[number];
 type Categoria = 'neutra' | 'efeito' | 'ataque' | 'melhoria';
 const CATEGORIAS: readonly Categoria[] = ['neutra', 'efeito', 'ataque', 'melhoria'];
-export type PaginaDoTotem = 'fila' | 'inscrever' | 'party';
+export type PaginaDoTotem = 'fila' | 'inscrever' | 'magias' | 'party';
 
 export interface EstadoDoTotem {
   /** 14/12/2026: a página aberta (a fila, a inscrição ou a party). */
@@ -64,6 +66,42 @@ function chip(rotulo: string, valor: string): HTMLElement {
   const c = el('div', 'chip-totem');
   c.append(el('span', 'rotulo-chip', rotulo), el('strong', 'valor-chip', valor));
   return c;
+}
+
+function magiasNoTotem(pagina: HTMLElement, gestao: Gestao, opcoes: readonly Opcao[], o: OpcoesDoTotem) {
+  const cartas = el('div', 'cartas-acampamento magias-fogueira');
+  const regras = o.ctx.balance.mundo.acampamento.magias;
+  const atualizar: ((acesa: boolean) => void)[] = [];
+  for (const id of Object.keys(MAGIAS_DA_FOGUEIRA)) {
+    if (!ehMagiaDaFogueira(id)) continue;
+    const op = opcoes.find(x => x.chave === id);
+    if (!op?.estoque) continue;
+    const carta = el('article');
+    carta.style.setProperty('--cor-magia', '#' + MAGIAS_DA_FOGUEIRA[id].cor.toString(16));
+    const descricao = t(`totem.fogo.${id}.dica`, {
+      raio: ALCANCE_DA_FOGUEIRA, pct: regras.fraquezaPct, raioLuz: regras.raioRevelacao,
+      raioAtracao: regras.raioAtracao, mult: regras.atracaoMult,
+    });
+    const estoque = t('totem.fogo.estoque', { madeira: op.nome, ...op.estoque });
+    const ativar = comChave(botao('', () => { o.enviar({ a: 'manter', recurso: id }); }, true, 'botao-selo'), 'magia-' + id);
+    const titulo = subtitulo(t(`totem.fogo.${id}`));
+    titulo.prepend(icone(MAGIAS_DA_FOGUEIRA[id].madeira));
+    carta.append(titulo, paragrafo(descricao), el('p', 'estoque-selo', estoque), ativar);
+    cartas.append(carta);
+    atualizar.push(acesa => {
+      const ativa = acesa && gestao.magiaFogueira === id;
+      carta.classList.toggle('ativa', ativa);
+      ativar.disabled = !acesa || ativa || !!op.indisponivel;
+      ativar.textContent = !acesa ? t('totem.fogo.acenda') : ativa ? t('totem.fogo.ativa') : t('totem.fogo.queimar', { madeira: op.nome });
+    });
+  }
+  pagina.append(paragrafo(t('totem.magiasDica')), cartas);
+  let anterior: boolean | undefined;
+  return (acesa: boolean) => {
+    if (anterior === acesa) return;
+    anterior = acesa;
+    for (const atualizarCarta of atualizar) atualizarCarta(acesa);
+  };
 }
 
 function categoriaDe(chave: string): Categoria {
@@ -181,7 +219,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     cartas.replaceChildren();
     for (const tab of abas.querySelectorAll('button')) tab.setAttribute('aria-pressed', String(tab.dataset.chave === modo));
     for (const op of opcoes) {
-      if (op.chave === 'acender' || op.chave === 'recolher' || categoriaDe(op.chave) !== modo) continue;
+      if (op.chave === 'acender' || op.chave === 'recolher' || ehMagiaDaFogueira(op.chave) || categoriaDe(op.chave) !== modo) continue;
       const [nome, ...detalhes] = op.nome.split(' · ');
       const carta = el('article', op.indisponivel ? 'indisponivel' : undefined);
       carta.append(subtitulo(nome ?? op.nome), paragrafo(detalhes.join(' · ')), ...pedidoDeQuantidade(op, modo === 'melhoria', ui, o, gestao, atualizarGanhos));
@@ -202,10 +240,12 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
   const paginas: Record<PaginaDoTotem, HTMLElement> = {
     fila: el('section', 'pagina-totem'),
     inscrever: el('section', 'pagina-totem'),
+    magias: el('section', 'pagina-totem'),
     party: el('section', 'pagina-totem'),
   };
   paginas.fila.append(cabecalho, lista);
   paginas.inscrever.append(paragrafo(t('totem.inscreverDica')), abas, cartas);
+  const atualizarMagias = magiasNoTotem(paginas.magias, gestao, opcoes, o);
   paginas.party.append(party);
   const temParty = party.childElementCount > 0;
   const seletor = linhaDeAcoes();
@@ -214,6 +254,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
   const rotulos: Record<PaginaDoTotem, string> = {
     fila: t('totem.pagina.fila', { n: fila.length }),
     inscrever: t('totem.inscreverTitulo'),
+    magias: t('totem.magias'),
     party: t('totem.pagina.party'),
   };
   const abrir = (p: PaginaDoTotem) => {
@@ -225,7 +266,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
       b.setAttribute('aria-pressed', String(b.dataset.chave === `pagina-${p}`));
     }
   };
-  for (const p of ['fila', 'inscrever', 'party'] as const) {
+  for (const p of ['fila', 'inscrever', 'magias', 'party'] as const) {
     if (p === 'party' && !temParty) continue;
     const b = comChave(botao(rotulos[p], () => { abrir(p); }, false, 'aba-pagina-totem'), `pagina-${p}`);
     b.setAttribute('role', 'tab');
@@ -235,7 +276,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
   paginas.inscrever.append(botao('Ver fila completa', () => { abrir('fila'); }, false, 'botao-selo'));
   const topo = el('div', 'topo-selos');
   topo.append(cobertura, seletor);
-  corpo.append(resumo, topo, paginas.fila, paginas.inscrever, ...(temParty ? [paginas.party] : []));
+  corpo.append(resumo, topo, paginas.fila, paginas.inscrever, paginas.magias, ...(temParty ? [paginas.party] : []));
   abrir(ui.pagina === 'party' && !temParty ? 'fila' : ui.pagina);
 
   // Os relógios: a fogueira e os prazos da fila correm enquanto o painel está aberto.
@@ -248,7 +289,9 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     if (contador) contador.textContent = tempo ? duracaoLegivel(tempo) : '';
     const vivo = o.fogoLocal?.();
     const restante = Math.max(0, vivo?.restante ?? gestao.fogoMs - passou);
-    if (valorFogo) valorFogo.textContent = restante > 0 ? duracaoLegivel(restante) : t('totem.apagada');
+    atualizarMagias(restante > 0);
+    const nome = gestao.magiaFogueira ? t(`totem.fogo.${gestao.magiaFogueira}`) + ' · ' : '';
+    if (valorFogo) valorFogo.textContent = restante > 0 ? nome + duracaoLegivel(restante) : t('totem.apagada');
     const usado = vivo?.usado ?? (gestao.fogoMs > 0 || opcoes.some((op) => op.chave === 'recolher'));
     botaoFogo.hidden = restante > 0;
     botaoFogo.dataset.recurso = usado ? 'recolher' : 'acender';

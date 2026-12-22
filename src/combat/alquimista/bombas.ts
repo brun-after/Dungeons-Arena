@@ -6,7 +6,7 @@ import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { ticksDe } from '../../core/tempo';
 import { vivo, type Entidade } from '../../entities/entidade';
 import { somaDeSintonia } from '../../progression/sintonia';
-import { podeAjudar, podeFerir } from '../../modos/relacao';
+import { podeFerir } from '../../modos/relacao';
 import { atravessavelPorTiro } from '../../world/fase';
 import { fonteDaHabilidade } from '../acao';
 import { ehBasico } from '../basico';
@@ -16,11 +16,13 @@ import { habilidadeDoAtor } from '../perfil';
 import { muralhaEm } from '../tatica';
 import { atingirCampo, deixarResiduo } from './campos';
 import { acompanharGrupo } from './aderencia';
+import { imbuir } from './corpo';
+import { podeTransportar, portadorEm } from './portadores';
 import { deslocar, distancia, explosao, ferir, ponto, presa, propriedade, proximos } from './impactos';
 import { acenderTrilha, emVoo, marcarTrilha, quicarHospedeiro } from './misturas';
 import { aderir, amparar, onda, seguirCalor, toparComPedra } from './marcos';
 import { caminhoFormula, resolverOficio, retortaDe } from './oficio';
-import { comPavio, contem, controlavel, idFormula, LIMITE, livre, par, retorta, type Bomba, type Formula } from './tipos';
+import { comPavio, contem, controlavel, idFormula, LIMITE, livre, par, PAVIO_ALIADO_MS, retorta, type Bomba, type Formula } from './tipos';
 import { colisaoDaVia } from './vias';
 import { atravessouReagente, conduzir, decantar, reagir, registrarRumo } from './sequencias';
 
@@ -88,6 +90,22 @@ function soltar(s: EstadoJogo, b: Bomba) {
     delete b.transportada;
     delete b.adesivo;
   }
+}
+
+/** A entrega direta e o contato no chão concedem o mesmo revestimento e prazo. */
+export function transportar(s: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, b: Bomba, aliado: Entidade) {
+  soltar(s, b);
+  delete b.pousada;
+  delete b.controle;
+  imbuir(s, ctx, dono, aliado, b.a, b.b);
+  b.presa = aliado.id;
+  b.aliadoXp = aliado.invocacao?.necromancia === 'servo' ? aliado.invocacao.donoId : aliado.id;
+  b.transportada = true;
+  b.x = aliado.x;
+  b.y = aliado.y;
+  b.vx = b.vy = 0;
+  b.chegada = s.tick;
+  b.ateTick = s.tick + ticksDe(PAVIO_ALIADO_MS);
 }
 
 // O frasco para de simular o voo. Guardamos o último impulso para os efeitos
@@ -294,7 +312,7 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
   // A carga no aliado não aplica aderência, impulso nem troca de hospedeiro da Resina.
   if (b.transportada && b.presa) {
     const aliado = buscarEntidade(s, b.presa);
-    const carregando = aliado && vivo(aliado) && podeAjudar(e, aliado, ctx.modo);
+    const carregando = aliado && podeTransportar(s, ctx, e, aliado);
     if (carregando) { b.x = aliado.x; b.y = aliado.y; }
     if (!carregando || s.tick >= b.ateTick) { soltar(s,b); pousar(s,b); }
     return;
@@ -304,6 +322,12 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
     soltar(s,b);
     pousar(s,b);
     return;
+  }
+  // Uma carga já entregue cai de vez no fim do prazo, mesmo com o portador parado sobre ela.
+  if ((b.fixada || b.pousada) && !b.aliadoXp && !b.presa && !comPavio(b) && !b.vx && !b.vy &&
+      b.acionarEm === undefined && s.tick < b.ateTick) {
+    const aliado = portadorEm(s, ctx, e, b, b);
+    if (aliado) { transportar(s, ctx, e, b, aliado); return; }
   }
   if (b.fragmento && b.fixada && contem(b,'resina')) {
     const alvo = proximos(s,ctx,e,b,0.8)[0];

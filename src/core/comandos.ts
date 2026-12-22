@@ -7,6 +7,7 @@ import type { Elemento } from '../combat/elementos';
 import type { Slot } from '../modos/modo';
 
 export type EntidadeId = string;
+export type InteracaoMontaria = { t: 'interagir'; montaria: 'pedir' | 'aceitar' | 'sair'; alvo: EntidadeId; objetoId?: never };
 
 export interface Celula {
   x: number;
@@ -37,7 +38,8 @@ export type Comando =
   | { t: 'desequipar'; slot: Slot }
   | { t: 'distribuirPontos'; pontos: Partial<Atributos> }
   | { t: 'distribuirPonto'; atributo: keyof Atributos }
-  | { t: 'interagir'; objetoId?: string }
+  | { t: 'interagir'; objetoId?: string; montaria?: never }
+  | InteracaoMontaria
   /** Ajuste de 16/10/2026 (D-067): abriu a mochila (gasta a carga de refúgio, se houver). */
   | { t: 'abrirMenu' }
   /** Marco 53 (D-203): a mochila fechou; o que o jogador soltou nela fica recolhível em 5 s. */

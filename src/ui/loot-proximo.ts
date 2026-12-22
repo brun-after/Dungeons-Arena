@@ -1,7 +1,7 @@
 import { indicadorDeEquipamento } from './comparacao-equipamento';
 import { faixaDeJogo } from './aviso';
 // O loot do chão na tela do Mundo (06/12/2026, D-218):
-// - a lista de loots próximos: os itens a até `coletaLoot.raioLista` células, com o ícone da mochila, o nome e a marca
+// - a lista de loots próximos: os itens a até `coletaLoot.raioLista` células, com o ícone do chão, o nome e a marca
 //   do que está fora do filtro; tocar num deles pede à sala (`pegarLoot`), que confere a distância e a mochila;
 // - passar o cursor sobre um loot mostra o que ele é (o nome, a quantidade e se o filtro o pega);
 // - de tempos em tempos, a configuração de loot confere se a entidade tem o filtro (configurar-loot.ts).
@@ -16,6 +16,7 @@ import { entraNoFiltro } from '../progression/filtro-loot';
 import { COR_RARIDADE } from '../render/objetos';
 import type { ConfiguracaoDeLoot } from './configurar-loot';
 import { iconeDoItem } from './icones';
+import { miniaturaDoLoot } from './atlas-loot';
 
 const PASSO_MS = 250;
 const MAX_NA_LISTA = 8;
@@ -78,7 +79,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
       const texto = document.createElement('span');
       const indicador = indicadorDeEquipamento(ctx, j, item);
       texto.textContent = nome(obj);
-      b.append(iconeDoItem(item?.icone ?? 'circulo', item), texto);
+      b.append((item && miniaturaDoLoot(item.id)) ?? iconeDoItem(item?.icone ?? 'circulo', item), texto);
       if (indicador) {
         b.title += ' · ' + indicador.title;
         b.setAttribute('aria-label', t('loot.pegar', { nome: b.title }));
