@@ -25,7 +25,7 @@ import { guardarItem } from '../progression/inventario';
 import { instanciaDaEntrada, passoDaEscada, quemVaiJunto } from './escadas';
 import { novoObjeto } from '../world/objeto-novo';
 import { eventoDaRegiao, type EventoAtivo } from './eventos-mundo';
-import { conferirFocosENoite, conferirSonoDoCovil } from './noite';
+import { conferirFocosENoite, conferirSonoDoCovil, PREFIXO_SAQUE_NOTURNO } from './noite';
 import type { ModoDeJogo } from '../modos/modo';
 import { largarItem, largarPerto } from '../world/objetos';
 import type { AcaoDoMundo } from './acoes';
@@ -132,6 +132,11 @@ export class SalaMundo extends SalaDePortais {
     this.renovarLojaDaDungeon();
     conferirBancas(this.estado,this.ctx,opcoesMundo.agora(),opcoesMundo.lote);
   }
+  /** Mesmo que o último jogador saia, o saque noturno pode ser recolhido até vencer. */
+  override manterSalaVazia(): boolean {
+    return this.estado.objetos.some(o => o.tipo === 'item' && o.objetoId.startsWith(PREFIXO_SAQUE_NOTURNO));
+  }
+
   /** O servidor guarda a ficha de quem vai entrar por esta identidade (e onde chega, ou o spawn). */
   // Marco 41 (D-169): com o estado que viaja e o tempo da viagem (as contagens seguem correndo).
   reservar(identidade: string, ficha: FichaDoMundo, chegada: Celula | null = null, grupo: string | null = null, comitiva: readonly InvocacaoQueViaja[] = [], viagem: EstadoQueViaja | null = null, decorridoTicks = 0): void {

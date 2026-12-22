@@ -68,6 +68,27 @@ function interagirCom(s: SalaMundo, c: ReturnType<typeof entrar>, tipo: string) 
 }
 
 describe('sala do Mundo', () => {
+  it('avisa da morte sem lápide e mantém a sala vazia só até o saque noturno vencer', () => {
+    const s = sala('regiao:vila_do_centro');
+    const c = entrar(s, 'noturno');
+    s.ctx = { ...s.ctx, modo: { ...s.ctx.modo, noite: 1 } };
+    c.e().hp = 0;
+    const inicio = s.estado.tick;
+    rodar(s);
+    const eventos = c.recebidas.flatMap(m => m.t === 'eventos' ? m.eventos : []);
+    expect(eventos).toContainEqual(expect.objectContaining({ t: 'tumuloCriado', id: c.bem.entidadeId, objetoId: '' }));
+    c.conexao.encerrar();
+    expect(s.jogadores).toBe(0);
+    s.estado.tick = inicio + ticksDe(120_000);
+    rodar(s);
+    expect(s.manterSalaVazia()).toBe(true);
+    s.estado.tick = inicio + ticksDe(300_000) - 1;
+    rodar(s);
+    expect(s.manterSalaVazia()).toBe(true);
+    rodar(s);
+    expect(s.manterSalaVazia()).toBe(false);
+  });
+
   it('a reserva de reconexão não conta como tempo online para habilidades feridas', () => {
     const s = sala('regiao:vila_do_centro');
     const c = entrar(s, 'ferida');

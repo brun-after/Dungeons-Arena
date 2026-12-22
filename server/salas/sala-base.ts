@@ -151,7 +151,7 @@ export abstract class SalaColyseusBase extends Room {
   }
 
   private expirarSeVazia(): void {
-    if (this.vaziaDesde !== null && Date.now() - this.vaziaDesde >= EXPIRACAO_SALA_VAZIA_MS) {
+    if (this.vaziaDesde !== null && Date.now() - this.vaziaDesde >= EXPIRACAO_SALA_VAZIA_MS && !this.sala.manterSalaVazia?.()) {
       void this.disconnect();
     }
   }
