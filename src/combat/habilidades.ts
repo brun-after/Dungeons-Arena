@@ -127,6 +127,7 @@ export interface Passiva {
 }
 
 export interface Habilidade {
+  extraordinaria?: import('./fusao/extraordinarias').Extraordinaria;
   /** Projeção ofensiva da técnica de um morto, inclusive depois que o projétil saiu da mão. */
   daHorda?: true;
   id: string;

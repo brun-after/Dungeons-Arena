@@ -243,6 +243,14 @@
     "mente": { "chancePct": 30, "intervaloMs": 5000, "entrePersonagensPct": 50, "duracaoMs": { "enfeiticado": 2500, "confuso": 2000, "aterrorizado": 1800, "iludido": 3000, "sem_visao": 2500 } }
   },
   "alquimia": {
+    "extraordinarias": {
+      "floresta": { "raio": 2, "alvos": 2, "danoPct": 20 },
+      "supernova": { "avisoMs": 1500, "raio": 2, "danoPct": 30, "alvos": 3 },
+      "retorno": { "janelaMs": 2000 },
+      "pacto": { "duracaoMs": 4000, "alcance": 5, "curaPct": 10, "tetoPct": 8 },
+      "fortaleza": { "duracaoMs": 4000, "placas": 3, "vidaPct": 15, "anguloGraus": 90 },
+      "coroa": { "duracaoMs": 2500, "lentidaoPct": 20, "lentidaoMs": 1200 }
+    },
     "_doc": "Marco 50 (21/11/2026, D-196): o orçamento das fusões abertas (combat/fusao/), a compreensão e a runa elemental que cai das criaturas.",
     "par": { "orcamentoPct": 112, "custo": 1.1, "recarga": 1, "runas": 1 },
     "trio": { "orcamentoPct": 130, "custo": 1.35, "recarga": 1.25, "runas": 2 },

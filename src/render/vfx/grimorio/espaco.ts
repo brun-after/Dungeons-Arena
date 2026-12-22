@@ -1,4 +1,5 @@
 import type { Container } from 'pixi.js';
+import type { QuadroExtraordinario } from '../extraordinarias';
 import type { Tinta } from './arte';
 
 export interface Frente {
@@ -23,10 +24,12 @@ export interface Lente {
 // Um quadro por palco, inclusive quando cada integrante da party tem uma câmera.
 // Frentes em células do mapa. Lentes em pixels projetados, antes do zoom.
 export class Espaco {
+  readonly extraordinarias: QuadroExtraordinario[] = [];
   readonly frentes: Frente[] = [];
   readonly lentes: Lente[] = [];
 
   limpar(): void {
+    this.extraordinarias.length = 0;
     this.frentes.length = 0;
     this.lentes.length = 0;
   }

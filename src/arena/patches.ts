@@ -19,6 +19,9 @@ export interface EntidadeAlterada {
 }
 
 export interface PatchDeEstado {
+  pactosDeSangue?: NonNullable<EstadoJogo['pactosDeSangue']> | null;
+  supernovas?: NonNullable<EstadoJogo['supernovas']> | null;
+  coroasDoInverno?: NonNullable<EstadoJogo['coroasDoInverno']> | null;
   encantos?: import('../combat/mago').Encanto[] | null;
   telecineses?: import('../combat/telecinese').Telecinese[] | null;
   flechasCravadas?: NonNullable<EstadoJogo['flechasCravadas']> | null;
@@ -111,6 +114,9 @@ export class GeradorDePatches {
   private camposTaticos = '';
   private solos = '';
   private circulos = '';
+  private pactosDeSangue = '';
+  private supernovas = '';
+  private coroasDoInverno = '';
   private terrenos = '';
   private fases = '';
   private recargas: Record<string, number> = {};
@@ -168,6 +174,12 @@ export class GeradorDePatches {
     const solos = textoSolos === this.solos ? undefined : publico.solos ?? null;
     const textoCirculos = JSON.stringify(publico.circulos ?? null);
     const circulos = textoCirculos === this.circulos ? undefined : publico.circulos ?? null;
+    const textoPactosDeSangue = JSON.stringify(publico.pactosDeSangue ?? null);
+    const pactosDeSangue = textoPactosDeSangue === this.pactosDeSangue ? undefined : publico.pactosDeSangue ?? null;
+    const textoSupernovas = JSON.stringify(publico.supernovas ?? null);
+    const supernovas = textoSupernovas === this.supernovas ? undefined : publico.supernovas ?? null;
+    const textoCoroasDoInverno = JSON.stringify(publico.coroasDoInverno ?? null);
+    const coroasDoInverno = textoCoroasDoInverno === this.coroasDoInverno ? undefined : publico.coroasDoInverno ?? null;
     const textoTerrenos = JSON.stringify(publico.terrenos ?? null);
     const terrenos = textoTerrenos === this.terrenos ? undefined : publico.terrenos ?? null;
     const textoFases = JSON.stringify(publico.fases ?? null);
@@ -196,6 +208,9 @@ export class GeradorDePatches {
       ...(camposTaticos !== undefined ? { camposTaticos } : {}),
       ...(solos !== undefined ? { solos } : {}),
       ...(circulos !== undefined ? { circulos } : {}),
+      ...(pactosDeSangue !== undefined ? { pactosDeSangue } : {}),
+      ...(supernovas !== undefined ? { supernovas } : {}),
+      ...(coroasDoInverno !== undefined ? { coroasDoInverno } : {}),
       ...(terrenos !== undefined ? { terrenos } : {}),
       ...(fases !== undefined ? { fases } : {}),
       base: this.tickAnterior,
@@ -222,6 +237,9 @@ export class GeradorDePatches {
     this.camposTaticos = textoCampos;
     this.solos = textoSolos;
     this.circulos = textoCirculos;
+    this.pactosDeSangue = textoPactosDeSangue;
+    this.supernovas = textoSupernovas;
+    this.coroasDoInverno = textoCoroasDoInverno;
     this.terrenos = textoTerrenos;
     this.fases = textoFases;
     this.entidades = atuais;
@@ -271,6 +289,9 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
     ...(patch.camposTaticos ? { camposTaticos: patch.camposTaticos } : {}),
     ...(patch.solos ? { solos: patch.solos } : {}),
     ...(patch.circulos ? { circulos: patch.circulos } : {}),
+    ...(patch.pactosDeSangue ? { pactosDeSangue: patch.pactosDeSangue } : {}),
+    ...(patch.supernovas ? { supernovas: patch.supernovas } : {}),
+    ...(patch.coroasDoInverno ? { coroasDoInverno: patch.coroasDoInverno } : {}),
     ...(patch.terrenos ? { terrenos: patch.terrenos } : {}),
     ...(patch.fases ? { fases: patch.fases } : {}),
     tick: patch.tick,
@@ -296,6 +317,9 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
   if (patch.camposTaticos === null) delete resultado.camposTaticos;
   if (patch.solos === null) delete resultado.solos;
   if (patch.circulos === null) delete resultado.circulos;
+  if (patch.pactosDeSangue === null) delete resultado.pactosDeSangue;
+  if (patch.supernovas === null) delete resultado.supernovas;
+  if (patch.coroasDoInverno === null) delete resultado.coroasDoInverno;
   if (patch.terrenos === null) delete resultado.terrenos;
   if (patch.fases === null) delete resultado.fases;
   return resultado;

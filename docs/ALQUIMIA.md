@@ -1,8 +1,9 @@
 # Alquimia: fusões, runas e materiais
 
-**Versão:** 2.1 · **Data:** 22/12/2026
+**Versão 2.2** · 22/12/2026
 
 > **Histórico**
+> - **2.2 (22/12/2026)** — Seis propriedades extraordinárias surgem ao combinar uma receita e uma runa elemental.
 > - **2.1 (22/12/2026)** — A fusão preserva as habilidades. Três materiais, runa de transmutação e essências elementais.
 > - **2.0 (06/12/2026)** — As fusões doam em vez de somar (D-214): uma parte conduz, a outra doa até duas partes.
 > - **1.9 (02/12/2026)** — Os encontros têm narrativa, figura e impacto próprios.
@@ -18,6 +19,25 @@
 >   Alquimia.
 
 Este guia explica a alquimia como ela está no código. As decisões ficam em [DECISOES.md](DECISOES.md) (D-192 a D-198).
+
+## Habilidades extraordinárias
+
+Uma transmutação bem-sucedida com a combinação abaixo já concede o efeito. A bancada mostra a runa que falta e destaca a vantagem antes da confirmação. A raridade continua escalando a potência normal da habilidade. A Runa de transmutação serve para repetir a fórmula.
+
+| Resultado | Partes | Runa | Efeito e resposta em combate |
+| --- | --- | --- | --- |
+| Floresta Faminta | Raízes + Drenar vida | Trevas | A cada pulso até dois vizinhos da presa, a no máximo duas células, recebem 20% do dano cada. Só a presa alimenta o dreno. Distância ou cobertura rompem o vínculo. |
+| Coração de Supernova | Bola de fogo + Filactério rachado | Fogo | O primeiro acerto deixa um sol fixo. Após 1,5 s, ele causa 30% do dano direto a até três inimigos no raio de duas células. Sair do anel evita a explosão. |
+| Retorno Celestial | Investida + Clarão | Sagrado | Após a chegada, use a tecla outra vez em até 2 s para voltar à origem sem mana extra, novo dano ou mudança na recarga. O caminho e o destino devem estar livres. Atordoamento impede a volta enquanto durar. |
+| Pacto de Sangue | Lâmina arremessada + Prece | Trevas | A cura conecta o aliado à vítima por até 4 s, com visão livre e até cinco células. Seu dano direto à vítima cura o aliado em 10% do dano, até 8% da vida máxima dele. |
+| Fortaleza Viva | Golem + Muralha | Terra | Ao fincar a muralha surgem três placas por 4 s. Protegem o arco frontal de 90 graus contra projéteis e absorvem juntas até 15% da vida máxima. O excesso atravessa. |
+| Coroa do Inverno | Granizo + Redemoinho de aço | Gelo | A última borda permanece por 2,5 s. Cada inimigo sofre 20% de lentidão por 1,2 s uma vez, sem dano adicional. O centro fica livre. Uma lentidão igual ou maior prevalece. |
+
+Os pares aceitam as duas ordens. O eco pode acompanhar o par quando a receita conserva o fenômeno dele. Uma assinatura que substitui o fenômeno assume a combinação. A Supernova usa a infusão de uma única habilidade. Os outros encaixes continuam disponíveis. Como o jogo recompila a habilidade pelo ID, as fórmulas compatíveis já conhecidas também ganham a propriedade.
+
+As receitas ficam em `src/combat/fusao/extraordinarias.ts` e os valores em `alquimia.extraordinarias` de `src/data/balance.json`. A simulação envia os eventos de início, impacto e fim para a apresentação em 2D ou 3D.
+
+Para comparar a leitura de cada efeito, veja as amostras em cena isolada no [WebGL 3D](imagens/extraordinarias-3d.png) e no [Pixi 2D](imagens/extraordinarias-2d.png). As placas restantes indicam quantos projéteis ainda podem ser interceptados. O eco marca a origem do retorno. O anel do sol e a borda de gelo coincidem com as respectivas áreas de risco.
 
 ## Formas de lançamento
 

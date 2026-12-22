@@ -82,7 +82,7 @@ import { criarLoja } from './loja';
 import { mirarPocao } from './pocoes';
 import { criarMochila } from './mochila';
 import { DadoD20 } from './dado';
-import { controlesDeSkill, criarBarraHabilidades } from './habilidades';
+import { botaoDoRetorno, controlesDeSkill, criarBarraHabilidades } from './habilidades';
 import { teclaRecusa } from '../progression/habilidades-classe';
 import { criarSeletorBarra } from './seletor-barra';
 import { Hud } from './hud';
@@ -160,8 +160,7 @@ function div(classe: string): HTMLDivElement {
   return el;
 }
 
-// Resolver uma promessa em cache continua na mesma tarefa. Dar a vez ao navegador
-// entre Pixi, interface, WebGL e ícones permite mostrar o progresso do carregamento.
+// Entre Pixi, interface, WebGL e ícones o navegador precisa de uma nova tarefa para mostrar o progresso.
 const proximaEtapa = () => new Promise<void>(resolve => setTimeout(resolve, 0));
 
 /** Monta a cena. Retorna null se os gráficos não puderem iniciar (a mensagem já fica na tela). */
@@ -655,6 +654,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       camera.atualizar(dtS, q.focoDaCamera ?? posicaoVisual, velocidade(j.atributos.destreza, ctx.balance.movimento.velocidadeBaseMs, false, ctx.balance.movimento.velocidadeMaxMult), q.focoDaCamera ? null : j.escalada);
       sincronizarBarra(j);
       barra.atualizar((h) => {
+        const retorno = h.extraordinaria === 'retorno' && botaoDoRetorno(ctx, j, h.id, estado.tick);
+        if (retorno) return retorno;
         const custo = custoDaHabilidade(ctx, j, h);
         return {
           recarga: h.recargaMs > 0 ? recargaRestante(estado, j.id, h.id) / ticksDe(h.recargaMs) : 0,

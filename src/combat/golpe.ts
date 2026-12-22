@@ -12,6 +12,7 @@ import { danoDoGigante, fatoresDoPrimordial, golpeDoGigante } from './druida/gig
 import { curarAoBater } from './druida/garras';
 import { dispararRessonancias } from './ressonancias';
 import { retirarVida } from './reserva-necromante';
+import { alimentarPacto } from './fusao/vinculos-extraordinarios';
 import { multiplicadorDardo, registrarDardo } from './concentracao-arcana';
 import { encherFuria } from './frenesi';
 import { entregaRemota, extraGuerreiro, multiplicadorDireto, protecaoInicial, pulsarAura } from './ajustes-classes';
@@ -28,7 +29,9 @@ import { ticksDe } from '../core/tempo';
 // efeitos, só quando acerta); resistência do preset, exposto e escudo; a cura passa pelo veneno e pelo rank.
 
 import type { ContextoSimulacao } from '../core/contexto';
-import type { EstadoJogo } from '../core/estado';
+import type { EstadoJogo, Projetil } from '../core/estado';
+import { absorverFortaleza } from './fusao/fortaleza';
+import { armarSupernova } from './fusao/supernova';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { buscarEntidade } from '../core/estado';
 import { vivo, type Entidade } from '../entities/entidade';
@@ -73,6 +76,8 @@ import { forcaDoChefe } from '../entities/criaturas/chefes';
 import { barreiraBarraTiro } from '../mundo/selos';
 
 export interface Impacto {
+  /** Só a colisão direta carrega o tiro. Saltos, explosões e marcas não gastam placas. */
+  projetil?: Projetil;
   saltoDeId?: string;
   /** Participação e abate podem caber ao portador sem trocar os atributos de quem lançou. */
   creditoId?: string;
@@ -83,6 +88,8 @@ export interface Impacto {
   indice: number;
   secundario?: boolean;
   deEncanto?: boolean;
+  /** O pulso do campo usa as defesas de um impacto, mas não é um golpe direto para o Pacto. */
+  deCampo?: boolean;
   /** Célula mirada (teleporte e avanço usam). */
   mira?: { x: number; y: number };
   /** Bônus do ataque básico (`ab_dano`), somado à rolagem. */
@@ -160,7 +167,7 @@ export function aplicarImpacto(
   alvo: Entidade,
   impacto: Impacto,
   saida: EventoSimulacao[],
-): void {
+): { interceptadoPor: string; defesa: string } | undefined {
   if (!vivo(alvo)) return;
   // Marco 61 (12/12/2026, D-223): o Druida em forma leva o dano pelo corpo dela (o urso e o tatu menos, a quimera mais).
   if (impacto.hab.formulaDano !== null && alvo.formaCorpo) impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: impacto.fonte.multDano * danoRecebidoDaForma(ctx, alvo) } };
@@ -269,12 +276,27 @@ export function aplicarImpacto(
       saldoRunico = antesDoEscudo - entrada + Math.round(ecos * POTENCIA_RUNICA * recebido * defesa.fator);
       antesDoEscudo = entrada;
     }
+    // 22/12/2026. Só o excedente da última placa chega aos escudos e à vida.
+    const recebidoPelasPlacas = antesDoEscudo;
+    if (antesDoEscudo > 0 && alvo.fortaleza && impacto.projetil && hab.politicaImpacto === 'projetil') {
+      const habilidadeId = alvo.fortaleza.habilidadeId;
+      antesDoEscudo = absorverFortaleza(estado, ctx, alvo, impacto.projetil, antesDoEscudo, saida);
+      if (antesDoEscudo === 0) return { interceptadoPor: alvo.id, defesa: habilidadeId };
+      golpeBruto *= antesDoEscudo / recebidoPelasPlacas;
+    }
     dano = absorverEscudo(alvo, antesDoEscudo, tick);
-    absorvidoEscudo = antesDoEscudo - dano;
+    absorvidoEscudo = recebidoPelasPlacas - dano;
     if (atacante && atacante !== alvo && (antesDoEscudo || defesa.esquivou || defesa.fator < 1)) {
       dano = defenderTecnica({ estado, ctx, e: alvo, acaoId: impacto.acaoId, saida }, atacante, dano, absorvidoEscudo, defesa.fator < 1);
     }
     const efetivo = retirarVida(alvo, dano);
+    if (hab.extraordinaria === 'supernova' && impacto.projetil && atacante) {
+      armarSupernova(estado, ctx, atacante, impacto.projetil, efetivo, saida);
+    }
+    if (estado.pactosDeSangue && atacante && efetivo > 0 && !impacto.deCampo && !impacto.deEncanto
+      && !hab.daHorda && !hab.circulo && hab.entrega?.cadencia !== 'feixe') {
+      alimentarPacto(estado, ctx, atacante, alvo, efetivo, saida);
+    }
     if (atacante && hab.id.startsWith('descarga_')) curarPelaDescarga(estado, ctx, atacante, alvo, hab, efetivo, saida);
     if (atacante && (antesDoEscudo > 0 || defesa.esquivou)) {
       defenderEstilo(estado, ctx, alvo, atacante, impacto.acaoId, defesa.esquivou || defesa.fator < 1, antesDoEscudo > 0, saida);
@@ -498,6 +520,7 @@ export function aplicarImpacto(
     // Marco 46 (16/11/2026, D-189): as peças de quem levou o golpe (botas, peitoral e manto).
     if (dano > 0) aoSerAtingidoDasPecas(estado, ctx, alvo, conjurador, hab, dano, saida);
   }
+  return undefined;
 }
 
 function escudoAtivo(e: Entidade, tick: number): number {

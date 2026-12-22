@@ -13,6 +13,14 @@ export interface RegraDaMistura {
 }
 
 export interface RegrasAlquimia {
+  extraordinarias: {
+    floresta: { raio: number; alvos: number; danoPct: number };
+    supernova: { avisoMs: number; raio: number; danoPct: number; alvos: number };
+    retorno: { janelaMs: number };
+    pacto: { duracaoMs: number; alcance: number; curaPct: number; tetoPct: number };
+    fortaleza: { duracaoMs: number; placas: number; vidaPct: number; anguloGraus: number };
+    coroa: { duracaoMs: number; lentidaoPct: number; lentidaoMs: number };
+  };
   par: RegraDaMistura;
   trio: RegraDaMistura;
   ressonanciaPct: number;

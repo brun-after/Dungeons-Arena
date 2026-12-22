@@ -10,6 +10,7 @@ import { definicaoDe, ingredienteDaReceita, resolverHabilidade } from '../../com
 import { habilidadeDoAtor } from '../../combat/perfil';
 import { formatarChave } from '../../combat/chave-habilidade';
 import { ehFusao } from '../../combat/fusao/receita';
+import { EXTRAORDINARIAS } from '../../combat/fusao/extraordinarias';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { Entidade } from '../../entities/entidade';
 import { t, type ChaveTexto } from '../../i18n';
@@ -39,7 +40,13 @@ export function desenharCaderno(ctx: ContextoSimulacao, j: Entidade, emitir: (cm
     const cor = h.elemento ? ctx.conteudo.elementos.get(h.elemento)?.cor : undefined;
     if (cor) pagina.style.setProperty('--cor-elemento', cor);
     pagina.append(el('strong', 'nome-item', h.nome));
-    pagina.append(el('p', 'detalhe-item', t('alquimia.receita', { partes: partes.map(p => ingredienteDaReceita(ctx, p)?.base.nome ?? p).join(' + ') })));
+    const ingredientes = partes.map(p => ingredienteDaReceita(ctx, p)?.base.nome ?? p);
+    if (h.extraordinaria) {
+      const { runa, material } = EXTRAORDINARIAS[h.extraordinaria];
+      if (material) ingredientes.push(ctx.conteudo.itens.get(material)?.nome ?? material);
+      ingredientes.push(ctx.conteudo.itens.get('runa_' + runa)?.nome ?? runa);
+    }
+    pagina.append(el('p', 'detalhe-item', t('alquimia.receita', { partes: ingredientes.join(' + ') })));
     const bonus = blocoDeBonus(ctx, h, bolsa);
     if (bonus) pagina.append(bonus);
     pagina.append(el('p', 'detalhe-item', h.fenomeno ? historiaDoFenomeno(h.fenomeno) : t('alquimia.forma', { texto: formaEmPalavras(h.entrega) })));

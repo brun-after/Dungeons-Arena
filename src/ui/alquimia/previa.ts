@@ -18,6 +18,7 @@ import { ticksDeEstudo } from '../../progression/habilidades-personagem';
 import { chancesDeRaridade, mesmaFormulaConhecida, tentativasDaFormula } from '../../progression/fusao-raridade';
 import { raridadeDaFusao } from '../../combat/fusao/receita';
 import { bonusDaRaridade } from '../../combat/fusao/regras';
+import { candidataExtraordinaria, EXTRAORDINARIAS } from '../../combat/fusao/extraordinarias';
 import { DT_MS } from '../../core/loop';
 import { descreverHabilidade, nomeDoEfeito } from '../descrever';
 import { blocoDeBonus } from '../bonus-habilidade';
@@ -82,6 +83,12 @@ export function desenharPrevia(ctx: ContextoSimulacao, j: Entidade, p: Provisori
   caixa.append(el('p', 'detalhe-item', t('alquimia.nascimento', { rank, grau: h.grau, min: Math.round((ticksDeEstudo(ctx, j, p.id) * DT_MS) / 60000) })));
   const bonus = blocoDeBonus(ctx, h);
   if (bonus) caixa.append(bonus);
+  const candidata = !h.extraordinaria && !(m.receita.partes.length === 3 && m.assinatura) && candidataExtraordinaria(m.receita);
+  if (candidata) {
+    const regra = EXTRAORDINARIAS[candidata];
+    const runa = ctx.conteudo.itens.get('runa_' + regra.runa);
+    if (runa) caixa.append(el('p', 'detalhe-item bonus-titulo', 'Use ' + runa.nome + ' nesta fórmula para obter ' + regra.nome + ' em qualquer raridade.'));
+  }
   const comparacao = el('section', 'comparacao-magias');
   comparacao.append(el('strong', '', t('alquimia.comparar')), el('span', '', t('alquimia.previaComum')), comparar(h, t('alquimia.resultado')));
   for (const id of p.selecionadas) {

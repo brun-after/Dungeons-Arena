@@ -40,6 +40,8 @@ import { processarSinergiasPassivas } from '../combat/sinergias-passivas';
 import { dispararGanchosDosEventos } from '../progression/ganchos-do-portador';
 import { dispensarInvocacoes } from '../combat/invocacoes';
 import { moverProjeteis } from '../combat/projeteis';
+import { processarSupernovas } from '../combat/fusao/supernova';
+import { atualizarVinculosExtraordinarios } from '../combat/fusao/vinculos-extraordinarios';
 import { processarSolos } from '../combat/solos';
 import { alvoDaUltimate, aoUsarUltimateAlquimica, processarCirculosAlquimicos, selecionarCirculo } from '../combat/circulos';
 import { processarRiosDePrata } from '../combat/movimento-alquimista';
@@ -121,6 +123,7 @@ export function simular(
   processarEncantos(estado, ctx, saida);
   // Marco 49 (21/11/2026, D-194): a rajada e o feixe pulsam.
   processarCanais(estado, ctx, saida);
+  if (estado.supernovas) processarSupernovas(estado, ctx, saida);
   moverProjeteis(estado, ctx, saida, dtMs);
   if (estado.flechasCravadas) processarFlechasCravadas(estado, ctx, saida);
   // Marco 27 (D-126): o solo amaldiçoado e a runa pulsam.
@@ -164,6 +167,7 @@ export function simular(
   revelarArmadilhas(estado, ctx, saida);
   avancarEstudos(estado, ctx, saida);
   moverEntidades(estado, ctx, saida, dtMs);
+  if (estado.pactosDeSangue || estado.coroasDoInverno) atualizarVinculosExtraordinarios(estado, ctx, saida);
   // Gatilhos por célula alcançada (§2.3): portas antes da coleta e das armadilhas.
   processarPortas(estado, ctx, saida);
   coletarObjetos(estado, ctx, saida);
