@@ -9,6 +9,7 @@ import { GeradorDePatches, aplicarPatch } from '../../src/arena/patches';
 import { fonteDaHabilidade, iniciarAcao, usarUltimate } from '../../src/combat/acao';
 import { aplicarImpacto } from '../../src/combat/golpe';
 import { erguerGolem } from '../../src/combat/golens';
+import { percentualDoGolem } from '../../src/combat/escala-golem';
 import { acaoBloqueada, aplicarEfeito, movimentoBloqueado, sofrerDano } from '../../src/combat/efeitos';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { posicionar } from '../../src/entities/entidade';
@@ -156,6 +157,7 @@ describe('Encantamentos do Mago', () => {
     }
     const golens = clonarEstado(c.estado).encantos?.filter(e => e.tipo === 'golem') ?? [];
     expect(golens.map(g => g.nivelDono)).toEqual([1, 40, 80, 100]);
+    expect(golens.map(g => percentualDoGolem(g,r))).toEqual([9, 10, 13, 13]);
     const alturas = golens.map(alturaDoGolem);
     expect(alturas[0]).toBeCloseTo(1.68);
     expect(alturas[1]).toBeCloseTo(1.12 * (1.5 + 39 / 79), 6);
@@ -479,7 +481,10 @@ describe('Encantamentos do Mago', () => {
     const depois = c.b.hp;
     c.rodar(ticksDe(r.pulsoMs));
     expect(c.b.hp).toBeLessThan(depois);
-    expect(c.b.efeitos.some(e => e.tipo === 'queimando')).toBe(true);
+    expect(c.b.efeitos.find(e => e.tipo === 'queimando')?.origemId).toBe(c.j.id);
+    expect(c.b.ultimoGolpe?.fonteId).toBe(c.j.id);
+    const g = obter(c.estado.encantos?.find(e => e.tipo === 'golem'));
+    expect(c.eventos.some(e => e.t === 'impacto' && e.fonteId === g.corpoId && e.alvoId === c.b.id)).toBe(true);
     c.rodar(ticksDe(r.forja.duracaoMs));
     expect(c.estado.encantos).toBeUndefined();
   });

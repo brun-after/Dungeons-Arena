@@ -13,6 +13,7 @@ import { pararMovimento, planejarCaminho } from '../world/movimento';
 import { acaoBloqueada, aplicarEfeito, movimentoBloqueado, REGISTRO_EFEITOS } from './efeitos';
 import { tornarInvocacao } from './efeitos-fluxo';
 import type { Elemento } from './elementos';
+import { percentualDoGolem } from './escala-golem';
 import { tiroLivre } from './linha-de-tiro';
 import type { Golem } from './mago';
 import { construirEfeito } from './registro-efeitos';
@@ -23,17 +24,18 @@ type Origem = Pick<Golem, 'donoId' | 'acaoId' | 'chave' | 'fonte'>;
 type Pulso = (estado: EstadoJogo, ctx: ContextoSimulacao, c: Golem, alvos: Entidade[], pct: number, saida: EventoSimulacao[]) => void;
 const distancia = (a: Celula, b: Celula) => Math.hypot(a.x - b.x, a.y - b.y);
 
-function aoRedor(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, p: Celula, raio: number, aliados = false) {
+function aoRedor(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, corpo: Entidade, p: Celula, raio: number, aliados = false) {
   const centro = { x: Math.round(p.x), y: Math.round(p.y) };
   return vizinhosDe(estado, p.x, p.y, raio).filter(e => distancia(p, e) <= raio &&
-    (aliados ? alvoDeSuporteValido(ctx,j,e) && !podeFerir(j,e,ctx.modo) : alvoOfensivoValido(estado,ctx,j,e)) &&
+    (aliados ? alvoDeSuporteValido(ctx,j,e) && !podeFerir(j,e,ctx.modo)
+      : alvoOfensivoValido(estado,ctx,j,e) && podeFerir(corpo,e,ctx.modo)) &&
     tiroLivre(estado, ctx, centro, e))
     .sort((a,b) => distancia(p,a) - distancia(p,b) || (a.id < b.id ? -1 : 1));
 }
 
 function trevas(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, g: Golem, corpo: Entidade, saida: EventoSimulacao[], nasce: boolean) {
   const r = ctx.balance.mago.forja;
-  for (const e of aoRedor(estado,ctx,j,g,g.raio)) {
+  for (const e of aoRedor(estado,ctx,j,corpo,g,g.raio)) {
     if (nasce) aplicarEfeito(estado,ctx,e,construirEfeito('aterrorizado',{duracaoMs:r.panicoMs}),corpo,null,saida);
     const renovar = e.efeitos.some(f => f.tipo === 'silenciar' && f.ateTick > estado.tick);
     aplicarEfeito(estado,ctx,e,construirEfeito('silenciar',{duracaoMs:r.silencioMs}),corpo,null,saida,!renovar);
@@ -72,7 +74,7 @@ export function erguerGolem(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entid
 
 function perseguir(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, g: Golem, corpo: Entidade) {
   const r = ctx.balance.mago.forja;
-  const alvo = aoRedor(estado,ctx,j,g,ctx.balance.mago.busca)[0];
+  const alvo = aoRedor(estado,ctx,j,corpo,g,ctx.balance.mago.busca)[0];
   const destino = alvo ?? j;
   const d = distancia(g,destino);
   if (d > 0) g.direcao = Math.atan2(destino.y-g.y,destino.x-g.x);
@@ -111,9 +113,9 @@ function perseguir(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, g: G
   else planejarCaminho(corpo,destino,ctx,estado.tick,[]);
 }
 
-function amparar(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, g: Golem, saida: EventoSimulacao[]) {
+function amparar(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, corpo: Entidade, g: Golem, saida: EventoSimulacao[]) {
   const r = ctx.balance.mago.forja;
-  for (const aliado of aoRedor(estado,ctx,j,g,g.raio,true)) {
+  for (const aliado of aoRedor(estado,ctx,j,corpo,g,g.raio,true)) {
     if (aliado.hp < aliado.hpMax) aplicarEfeito(estado,ctx,aliado,construirEfeito('cura',{valor:0,pct:r.curaPct}),j,null,saida);
     for (const efeito of aliado.efeitos) {
       if (efeito.ateTick > estado.tick && !REGISTRO_EFEITOS[efeito.tipo].positivo) {
@@ -123,12 +125,12 @@ function amparar(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, g: Gol
   }
 }
 
-function encadear(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, primeiro: Entidade) {
+function encadear(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, corpo: Entidade, primeiro: Entidade) {
   const r = ctx.balance.mago.forja;
   const cadeia = [primeiro];
   let anterior = primeiro;
   for (let i=0; i<r.saltos; i++) {
-    const proximo = aoRedor(estado,ctx,j,anterior,r.alcanceSalto).find(e => !cadeia.includes(e));
+    const proximo = aoRedor(estado,ctx,j,corpo,anterior,r.alcanceSalto).find(e => !cadeia.includes(e));
     if (!proximo) break;
     cadeia.push(proximo);
     anterior = proximo;
@@ -152,16 +154,16 @@ export function animarGolem(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entid
   }
   if (estado.tick < g.proximo || acaoBloqueada(corpo,estado.tick,'magico')) return;
   g.proximo = estado.tick + ticksDe(r.pulsoMs);
-  if (g.elemento === 'sagrado') amparar(estado,ctx,j,g,saida);
-  let alvos = aoRedor(estado,ctx,j,g,g.raio);
+  if (g.elemento === 'sagrado') amparar(estado,ctx,j,corpo,g,saida);
+  let alvos = aoRedor(estado,ctx,j,corpo,g,g.raio);
   const alvo = alvos[0];
   if (!alvo) return;
   g.ataque = estado.tick;
   g.direcao = Math.atan2(alvo.y-g.y,alvo.x-g.x);
-  if (g.elemento === 'raio') alvos = encadear(estado,ctx,j,alvo);
+  if (g.elemento === 'raio') alvos = encadear(estado,ctx,j,corpo,alvo);
   if (g.elemento === 'sagrado') {
     // A lâmina varre o semicírculo voltado para o inimigo mais próximo.
     alvos = alvos.filter(e => (e.x-g.x)*(alvo.x-g.x) + (e.y-g.y)*(alvo.y-g.y) >= 0);
   }
-  atingir(estado,ctx,g,alvos,r.golemPct,saida);
+  atingir(estado,ctx,g,alvos,percentualDoGolem(g,r),saida);
 }

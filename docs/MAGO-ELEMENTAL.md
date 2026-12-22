@@ -21,12 +21,12 @@ As 15 ultimates preservam os círculos, as etapas e a evolução por nível. Cad
 
 No nível 1, o Mago invoca golens com 1,5 vez a sua altura. Cada nível acrescenta a mesma medida aos novos golens, até o limite de 2,5 vezes a altura do Mago no nível 80. Os golens já invocados mantêm a altura que tinham ao nascer.
 
-Cada Mago pode manter até dez golens, somando Forjas e ultimates. Eles duram 18 s, têm metade da vida máxima do Mago e podem morrer antes. Procuram o inimigo visível mais próximo, aproximam-se dele e atacam a cada segundo. Sem alvo, acompanham o Mago até surgir outra ameaça. O dano direto das habilidades exclusivas do Mago caiu 10%. Os pulsos mantêm a força anterior.
+Cada Mago pode manter até dez golens, somando Forjas e ultimates. Eles duram 12 s, têm metade da vida máxima do Mago e podem morrer antes. Procuram o inimigo visível mais próximo, aproximam-se dele e atacam a cada segundo. Sem alvo, acompanham o Mago até surgir outra ameaça. O dano direto das habilidades exclusivas do Mago caiu 10%. Cada pulso aplica o estado elemental e causa 9% do dano da Forja no nível 1, chegando a 13% no nível 80. O ataque parte do golem e o Mago recebe o crédito pelo abate.
 
 | Elemento | Efeito |
 | --- | --- |
 | Fogo | Causa dano em área e renova a queimadura. |
-| Terra | Dura 22 s, recebe 35% menos dano e enraíza inimigos próximos. |
+| Terra | Dura 16 s, recebe 35% menos dano e enraíza inimigos próximos. |
 | Gelo | Aplica frio. Três acúmulos congelam por 1,5 s antes das resistências. |
 | Raio | Avança até quatro células de uma vez e encadeia o golpe em até três outros inimigos. |
 | Trevas | Assusta os inimigos ao nascer e mantém uma aura de silêncio. O silêncio impede ataques físicos e mágicos, mas permite andar. |

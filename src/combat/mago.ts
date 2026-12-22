@@ -273,7 +273,14 @@ function atingir(estado: EstadoJogo, ctx: ContextoSimulacao, c: Encanto, alvos: 
   const ultima = base.tags.includes('ultimate');
   const hab: Habilidade = { ...base, elemento: c.elemento, politicaAlvo: 'hostil', politicaImpacto: lanca ? 'projetil' : 'area',
     formulaDano: ultima || c.tipo === 'onda' ? '1d6' : base.formulaDano, formulaCura: null, efeitos: [efeito] };
-  const fonte = { ...c.fonte, multDano: c.fonte.multDano * pct / 100 * (ultima ? ctx.balance.mago.ultimatePct / 100 : 1) };
+  // O golpe parte do próprio golem. Ele herda a potência da magia, sem voltar
+  // a disparar as reações do equipamento e do estilo do Mago a cada pulso.
+  const id = c.tipo === 'golem' ? c.corpoId : c.fonte.id;
+  const fonte = { ...c.fonte, id, multDano: c.fonte.multDano * pct / 100 * (ultima ? ctx.balance.mago.ultimatePct / 100 : 1) };
+  if (c.tipo === 'golem') {
+    delete fonte.poderesEstilo;
+    delete fonte.varianteEstilo;
+  }
   const acaoId = novoId(estado);
   const cadeia = c.tipo === 'golem' && c.elemento === 'raio' ? c.cadeia = [] as Celula[] : undefined;
   for (const [i, alvo] of alvos.entries()) {
@@ -306,7 +313,8 @@ function voar(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, c: Lanca,
   if (!alvo || !mover(c, alvo, r.velocidadeLanca)) return;
   c.fila.shift();
   c.visitados.push(alvo.id);
-  atingir(estado, ctx, c, [alvo], 100, saida);
+  // O voo é a própria entrega do dano da Lança, mesmo ocorrendo após a conjuração.
+  atingir(estado, ctx, c, [alvo], r.danoDiretoPct, saida);
   if (c.visitados.length >= c.limite) c.ateTick = estado.tick;
 }
 

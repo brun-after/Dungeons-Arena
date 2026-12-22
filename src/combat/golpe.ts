@@ -205,7 +205,9 @@ export function aplicarImpacto(
   let critico = false;
   let imune = false;
   const conjurador = buscarEntidade(estado, fonte.id);
-  const origem = { habilidadeId: hab.id, acaoId: impacto.acaoId, id: fonte.id, x: conjurador?.x ?? alvo.x, y: conjurador?.y ?? alvo.y };
+  // O corpo ataca do seu lugar, mas a queimadura e o crédito persistem após a invocação expirar.
+  const mago = conjurador?.invocacao?.golem ? buscarEntidade(estado,conjurador.invocacao.donoId) : undefined;
+  const origem = { habilidadeId: hab.id, acaoId: impacto.acaoId, id: mago?.id ?? fonte.id, x: conjurador?.x ?? alvo.x, y: conjurador?.y ?? alvo.y };
   const mira = impacto.mira ?? { x: alvo.x, y: alvo.y };
   // Marco 40 (13/11/2026, D-162): o golpe físico sem elemento reage como Físico (o mágico sem elemento não reage).
   const ponta = hab.elemento ?? (hab.tipoAtaque === 'fisico' ? 'fisico' : null);
@@ -243,7 +245,7 @@ export function aplicarImpacto(
     // Marco 39 (D-151): na skill com runa, a absorção só anula a parte elemental (multiplicadorRecebido).
     const absorve = absorvido > 0 && hab.fracaoElemental === undefined ? Math.max(0, comPenetracao(100 + absorvido, pen) - 100) : 0;
     // Marco 25 (25/10/2026, D-102): entre personagens, as skills de classe batem menos no modo que pede (arena).
-    const pvp = (atacante?.bolsa && alvo.bolsa && ehDeAlgumaClasse(ctx, hab.id) ? fatorDeClasseEntrePersonagens(ctx.modo) : 1) * descargaEntrePersonagens(ctx, atacante, alvo, hab); // D-225
+    const pvp = ((mago ?? atacante)?.bolsa && alvo.bolsa && ehDeAlgumaClasse(ctx, hab.id) ? fatorDeClasseEntrePersonagens(ctx.modo) : 1) * descargaEntrePersonagens(ctx, atacante, alvo, hab); // D-225
     // Marco 45 (16/11/2026, D-182): os traços das criaturas de Filo e as mecânicas dos chefes, nos dois lados.
     const criatura = fatorRecebidoDaCriatura(estado, ctx, alvo, atacante, hab, costas) * (atacante ? fatorCausadoDaCriatura(estado, ctx, atacante, alvo) * forcaDoChefe(estado, ctx, atacante) : 1);
     const recebido = (absorve > 0 ? absorve / 100 : multiplicadorRecebido(estado, ctx, alvo, hab, tick, extraPct, resistenciaIgnorada(ctx, atacante), pen) * multiplicadorMarco24(ctx, atacante, alvo, hab, costas, tick)) * fatorDoGolpe(estado, ctx, fonte, alvo) * fatorDoNpcAliado(estado, ctx, atacante, alvo) * protecaoInicial(estado, ctx, alvo, atacante) * pvp * criatura * (1 - resistenciaFisicaDasPecas(ctx, alvo, hab) / 100);
@@ -258,7 +260,7 @@ export function aplicarImpacto(
     ({ d20, mult, falha, critico, imune } = r);
     // Entre personagens o estado guarda menos do golpe (o duelo não vira uma troca de queimaduras).
     const entrePersonagens = entreJogadores(estado, atacante, alvo) ? ctx.balance.elementosFerem.entrePersonagensPct / 100 : 1;
-    if (absorve === 0) r.dano = ajustarGolpe(ctx, atacante, alvo, tick, r.dano);
+    if (absorve === 0) r.dano = ajustarGolpe(ctx, mago ?? atacante, alvo, tick, r.dano);
     golpeBruto = recebido > 0 && !r.falha ? (r.dano / recebido) * entrePersonagens : 0;
     absorveu = absorve > 0 && !r.falha;
     if (absorveu) {
@@ -312,7 +314,7 @@ export function aplicarImpacto(
     curaDoBasico(estado, ctx, atacante, alvo, hab.id, efetivo, saida);
     sustentoAoSofrer(estado, ctx, alvo, efetivo, hab.elemento, saida); // Marco 60 (D-215): o Alquimista no próprio círculo.
     if (dano > 0) {
-      const fonteId = impacto.creditoId ?? fonte.id;
+      const fonteId = impacto.creditoId ?? origem.id;
       registrarParticipacao(alvo, fonteId, tick, ctx);
       alvo.ultimoGolpe = { fonteId, chave: hab.chave };
       if (atacante) registrarDardo(ctx, atacante, alvo, hab, tick, Math.min(hpAntes, dano));
