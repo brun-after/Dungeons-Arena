@@ -7,7 +7,8 @@ import { criarCenario3d, criarModelosDoCenario } from '../../src/render/cena3d/c
 import { RAMOS, FOLHAS } from '../../src/render/cena3d/gestos-arvore';
 import { faseDeTexto } from '../apoio/fases';
 
-const geometria = (malha: Mesh) => malha.geometry;
+const ehMalha = (objeto: unknown): objeto is Mesh => objeto instanceof Mesh;
+const ehTronco = (objeto: unknown): objeto is InstancedMesh => objeto instanceof InstancedMesh;
 const vista = [0, 0, 16, 16] as const;
 const altura = (x: number, y: number) => (x + y) / 5;
 function exemplar(tipo: ArvoreViva['tipo'], nome: ArvoreViva['visual']['nome']): Entidade & { arvore: ArvoreViva } {
@@ -64,13 +65,13 @@ describe('árvores vivas na cena 3D', () => {
     const quadro = (ms: number) => { arvores.quadro({ entidades: [e], tick: 0 }, vista, ms); };
     quadro(0);
     const base = cena.children[0], tronco = base?.children[0];
-    if (!(tronco instanceof InstancedMesh)) throw new Error('Sem tronco');
-    const original = geometria(tronco), posicoes = original.getAttribute('position').array.slice();
+    if (!ehTronco(tronco)) throw new Error('Sem tronco');
+    const original = tronco.geometry, posicoes = original.getAttribute('position').array.slice();
     e.arvore.modo = 'andando';
     for (let i = 1; i <= 3; i++) quadro(i * 100);
     const face = base?.children[1];
-    if (!(face instanceof Mesh)) throw new Error('Sem rosto');
-    const relevo = geometria(face);
+    if (!ehMalha(face)) throw new Error('Sem rosto');
+    const relevo = face.geometry;
     expect(face.material).toBe(tronco.material);
     expect(face.position.equals(tronco.position)).toBe(true);
     expect(relevo.hasAttribute('normal')).toBe(true);
@@ -78,7 +79,7 @@ describe('árvores vivas na cena 3D', () => {
     relevo.computeBoundingBox();
     expect(relevo.boundingBox?.min.z).toBeLessThan(0);
     expect(relevo.boundingBox?.max.z).toBeGreaterThan(.3);
-    expect(geometria(tronco).getAttribute('position').array).not.toEqual(posicoes);
+    expect(tronco.geometry.getAttribute('position').array).not.toEqual(posicoes);
     expect(original.getAttribute('position').array).toEqual(posicoes);
     e.arvore.modo = 'dormindo';
     for (let i = 4; i <= 6; i++) quadro(i * 100);
@@ -123,7 +124,7 @@ describe('árvores vivas na cena 3D', () => {
     const quadro = (tick: number) => { arvores.quadro({ entidades: [e], tick }, vista, tick * 16); };
     quadro(0);
     const [tronco, face, ramos, folhas] = cena.children[0]?.children ?? [];
-    if (!(tronco instanceof InstancedMesh && face instanceof Mesh && ramos instanceof InstancedMesh && folhas instanceof InstancedMesh)) throw new Error('Sem peças');
+    if (!(ehTronco(tronco) && ehMalha(face) && ramos instanceof InstancedMesh && folhas instanceof InstancedMesh)) throw new Error('Sem peças');
     expect(ramos.count).toBeLessThanOrEqual(RAMOS);
     const inicio = ramos.instanceMatrix.array.slice();
     quadro(10);
@@ -152,10 +153,10 @@ describe('árvores vivas na cena 3D', () => {
     e.arvore.modo = 'fugindo';
     quadro(150);
     const pe = cena.children[0]?.children[0];
-    if (!(pe instanceof InstancedMesh)) throw new Error('Sem tronco');
+    if (!ehTronco(pe)) throw new Error('Sem tronco');
     expect(pe.position.y).toBeGreaterThan(tronco.position.y);
     // A abertura depende do giro da árvore, mas permanece igual ao trocar o temperamento.
-    expect(geometria(pe).getAttribute('position').array).toEqual(geometria(tronco).getAttribute('position').array);
+    expect(pe.geometry.getAttribute('position').array).toEqual(tronco.geometry.getAttribute('position').array);
     e.morto = true;
     quadro(151);
     expect(cena.children).toHaveLength(0);
