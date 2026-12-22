@@ -83,7 +83,8 @@ export function desenharPrevia(ctx: ContextoSimulacao, j: Entidade, p: Provisori
   caixa.append(el('p', 'detalhe-item', t('alquimia.nascimento', { rank, grau: h.grau, min: Math.round((ticksDeEstudo(ctx, j, p.id) * DT_MS) / 60000) })));
   const bonus = blocoDeBonus(ctx, h);
   if (bonus) caixa.append(bonus);
-  const candidata = !h.extraordinaria && !(m.receita.partes.length === 3 && m.assinatura) && candidataExtraordinaria(m.receita);
+  const candidata = !m.receita.runas.length && !(m.receita.partes.length === 3 && m.assinatura) && candidataExtraordinaria(m.receita);
+  if (!m.receita.runas.length) caixa.append(el('p', 'detalhe-item', 'Encaixe uma runa elemental para ver a propriedade extraordinária antes de transmutar.'));
   if (candidata) {
     const regra = EXTRAORDINARIAS[candidata];
     const runa = ctx.conteudo.itens.get('runa_' + regra.runa);

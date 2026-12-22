@@ -1,4 +1,5 @@
 import { processarFortaleza } from './fusao/fortaleza';
+import { iniciarRitual } from './fusao/ritual-combate';
 import { expirarRetorno, retornoDisponivel, voltarAoEco } from './fusao/retorno';
 import { emViagem } from './posto-dos-mortos';
 import { modificadorDoArqueiro, armarFlecha, limparPreparo, prepararPonta, impactoDaPonta, alcanceDaFlecha } from './flechas';
@@ -589,8 +590,7 @@ function lancar(
   destrocos?: readonly OrigemDeDestrocos[],
   uso?: Uso,
 ): void {
-  // 07/11/2026 (D-136): o projétil com `disparoMs` fica no círculo no ar e sai depois (o lançamento inteiro, adiado,
-  // como o golpe do falcão: o alcance já valeu na conjuração; quem conjurou pode andar enquanto isso).
+  // D-136. O disparo adiado guarda a origem e o alcance da conjuração.
   if (!daFase && !falcaoChegou && (habilidadeBase.disparoMs ?? 0) > 0 && habilidadeBase.politicaImpacto === 'projetil') {
     agendarFase(estado, ator, habilidadeBase.chave, alvo ?? mira, habilidadeBase.disparoMs ?? 0);
     const f = estado.fases?.at(-1);
@@ -630,9 +630,9 @@ function lancar(
   if (hab.fenomeno) {
     if (contraSi(ator, estado.tick) && !deSuporte(hab)) aplicarImpacto(estado, ctx, ator, { ...base, indice: 0 }, saida);
     else iniciarFenomeno(estado, ctx, ator, hab, base, alvo, mira, alcance, saida);
-    return;
-  }
-  efeitosNoDisparo(estado, ctx, ator, hab, acaoId, partida, alvo, mira, saida);
+  } else efeitosNoDisparo(estado, ctx, ator, hab, acaoId, partida, alvo, mira, saida);
+  if (hab.ritual && !daFase && !contraSi(ator, estado.tick)) iniciarRitual(estado, ctx, ator, hab, fonte, acaoId, partida, mira, alcance, saida);
+  if (hab.fenomeno) return;
   if (hab.id === 'lanca_errante') return; // O impacto só acontece quando a lança alcança a vítima.
   // Marco 27 (D-126): o solo amaldiçoado (Necromante) e a runa (Mago) caem sob o alvo e pulsam (combat/solos.ts).
   if (hab.variacao?.solo) {

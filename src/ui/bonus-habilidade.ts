@@ -1,6 +1,7 @@
 import { lerIdDaFusao, materiaisDaReceita } from '../combat/fusao/receita';
 import { fatorRecargaDosMateriais } from '../combat/fusao/fundir';
 import { EXTRAORDINARIAS, type Extraordinaria } from '../combat/fusao/extraordinarias';
+import { descricaoRitual } from './descricao-ritual';
 import type { MaterialNaMagia } from '../combat/fusao/catalogo';
 import type { Entrega } from '../combat/entrega/tipos';
 import type { Habilidade } from '../combat/habilidades';
@@ -54,6 +55,7 @@ export function efeitoDaEssencia(ctx: ContextoSimulacao, h: Habilidade, rank: nu
 export function bonusDaHabilidade(ctx: ContextoSimulacao, h: Habilidade, bolsa?: Bolsa | null): BonusExibido[] {
   const saida: BonusExibido[] = [];
   if (h.extraordinaria) saida.push({ fonte: 'extraordinaria', titulo: EXTRAORDINARIAS[h.extraordinaria].nome, detalhe: vantagem(ctx, h.extraordinaria) });
+  if (h.ritual) saida.push({ fonte: 'extraordinaria', titulo: h.ritual.nome, detalhe: descricaoRitual(ctx, h, h.ritual) });
   const receita = lerIdDaFusao(h.id);
   const materiais = receita ? materiaisDaReceita(receita) : [];
   const redutores: MaterialNaMagia[] = [];

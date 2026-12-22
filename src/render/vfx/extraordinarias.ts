@@ -20,6 +20,7 @@ export interface QuadroExtraordinario {
   placas: number;
   angulo: number;
   simples: boolean;
+  ritual?: Evento['ritual'];
 }
 
 interface Vinculo {
@@ -30,6 +31,7 @@ interface Vinculo {
 
 function chave(ev: Evento) {
   const id = ev.tipo + '/' + ev.fonteId;
+  if (ev.tipo === 'procedural') return id + '/' + String(ev.acaoId ?? ev.ritual?.semente);
   if (ev.tipo === 'coroa' || ev.tipo === 'supernova') return id + '/' + String(ev.x) + '/' + String(ev.y);
   if (ev.tipo === 'pacto') return id + '/' + (ev.origemId ?? '');
   return id;
@@ -38,11 +40,14 @@ function chave(ev: Evento) {
 export function ligarExtraordinarias(bus: Barramento<EventosDaSimulacao>, diretor: DiretorVfx, estado: () => EstadoJogo, no3d?: () => boolean) {
   const ligados = new Map<string, Vinculo>();
   bus.on('extraordinaria', ev => {
+    if (ev.tipo === 'procedural' && !ev.ritual) return;
     const c = diretor.cena();
     const id = chave(ev);
     const anterior = ligados.get(id);
     const inicio = ev.fase === 'inicio';
-    const encerra = ev.fase === 'fim' || (ev.fase === 'impacto' && (ev.tipo === 'retorno' || ev.tipo === 'supernova'));
+    // A raiz de gelo persiste sob as passagens sucessivas durante os dois segundos.
+    const encerraRitual = ev.tipo === 'procedural' && !(ev.ritual?.raiz && ev.ritual.runa === 'gelo');
+    const encerra = ev.fase === 'fim' || (ev.fase === 'impacto' && (encerraRitual || ev.tipo === 'retorno' || ev.tipo === 'supernova'));
     if (anterior && (inicio || encerra)) {
       anterior.ativo = false;
       ligados.delete(id);
@@ -67,6 +72,7 @@ export function ligarExtraordinarias(bus: Barramento<EventosDaSimulacao>, direto
     const q: QuadroExtraordinario = {
       tipo: ev.tipo, fase: ev.fase, de, ate, raio: ev.raio, angulo, placas: vinculo.placas, t: 0,
       simples: c.reduzido || c.particulas.limite === 0,
+      ritual: ev.ritual,
     };
     c.tocar({
       // Os eventos instantâneos não prolongam a regra, apenas deixam o estilhaço cair.
@@ -89,7 +95,7 @@ export function ligarExtraordinarias(bus: Barramento<EventosDaSimulacao>, direto
         }
         q.t = t;
         // Um rompimento cai no ponto do evento. O pulso de cura acompanha o vínculo.
-        const seguir = inicio || (ev.tipo === 'pacto' && ev.fase === 'impacto');
+        const seguir = (inicio && (ev.tipo !== 'procedural' || ev.ritual?.raiz)) || (ev.tipo === 'pacto' && ev.fase === 'impacto');
         q.de = seguir ? origem : de;
         q.ate = seguir ? destino : ate;
         q.placas = vinculo.placas;

@@ -13,6 +13,7 @@ import { curarAoBater } from './druida/garras';
 import { dispararRessonancias } from './ressonancias';
 import { retirarVida } from './reserva-necromante';
 import { alimentarPacto } from './fusao/vinculos-extraordinarios';
+import { dispararSinapse } from './fusao/raiz-ritual';
 import { multiplicadorDardo, registrarDardo } from './concentracao-arcana';
 import { encherFuria } from './frenesi';
 import { entregaRemota, extraGuerreiro, multiplicadorDireto, protecaoInicial, pulsarAura } from './ajustes-classes';
@@ -293,9 +294,10 @@ export function aplicarImpacto(
     if (hab.extraordinaria === 'supernova' && impacto.projetil && atacante) {
       armarSupernova(estado, ctx, atacante, impacto.projetil, efetivo, saida);
     }
-    if (estado.pactosDeSangue && atacante && efetivo > 0 && !impacto.deCampo && !impacto.deEncanto
+    if ((estado.pactosDeSangue || estado.fases) && atacante && efetivo > 0 && !impacto.deCampo && !impacto.deEncanto
       && !hab.daHorda && !hab.circulo && hab.entrega?.cadencia !== 'feixe') {
       alimentarPacto(estado, ctx, atacante, alvo, efetivo, saida);
+      if (estado.fases) dispararSinapse(estado, ctx, atacante, alvo, impacto.acaoId, efetivo, saida);
     }
     if (atacante && hab.id.startsWith('descarga_')) curarPelaDescarga(estado, ctx, atacante, alvo, hab, efetivo, saida);
     if (atacante && (antesDoEscudo > 0 || defesa.esquivou)) {

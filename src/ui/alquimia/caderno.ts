@@ -41,10 +41,15 @@ export function desenharCaderno(ctx: ContextoSimulacao, j: Entidade, emitir: (cm
     if (cor) pagina.style.setProperty('--cor-elemento', cor);
     pagina.append(el('strong', 'nome-item', h.nome));
     const ingredientes = partes.map(p => ingredienteDaReceita(ctx, p)?.base.nome ?? p);
+    const ritual = h.ritual ?? h.sinalRitual;
     if (h.extraordinaria) {
-      const { runa, material } = EXTRAORDINARIAS[h.extraordinaria];
+      const { material } = EXTRAORDINARIAS[h.extraordinaria];
       if (material) ingredientes.push(ctx.conteudo.itens.get(material)?.nome ?? material);
-      ingredientes.push(ctx.conteudo.itens.get('runa_' + runa)?.nome ?? runa);
+    }
+    if (ritual) {
+      for (const runa of [ritual.runa, ritual.secundaria]) {
+        if (runa) ingredientes.push(ctx.conteudo.itens.get('runa_' + runa)?.nome ?? runa);
+      }
     }
     pagina.append(el('p', 'detalhe-item', t('alquimia.receita', { partes: ingredientes.join(' + ') })));
     const bonus = blocoDeBonus(ctx, h, bolsa);

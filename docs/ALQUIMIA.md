@@ -1,8 +1,9 @@
 # Alquimia: fusões, runas e materiais
 
-**Versão 2.2** · 22/12/2026
+**Versão 2.3** · 22/12/2026
 
 > **Histórico**
+> - **2.3 (22/12/2026)** — Todas as receitas com runa elemental têm uma propriedade, uma gravura e uma manifestação de combate. A Raiz Vampira ganha nove variações.
 > - **2.2 (22/12/2026)** — Seis propriedades extraordinárias surgem ao combinar uma receita e uma runa elemental.
 > - **2.1 (22/12/2026)** — A fusão preserva as habilidades. Três materiais, runa de transmutação e essências elementais.
 > - **2.0 (06/12/2026)** — As fusões doam em vez de somar (D-214): uma parte conduz, a outra doa até duas partes.
@@ -22,7 +23,34 @@ Este guia explica a alquimia como ela está no código. As decisões ficam em [D
 
 ## Habilidades extraordinárias
 
-Uma transmutação bem-sucedida com a combinação abaixo já concede o efeito. A bancada mostra a runa que falta e destaca a vantagem antes da confirmação. A raridade continua escalando a potência normal da habilidade. A Runa de transmutação serve para repetir a fórmula.
+Ao encaixar uma runa elemental, a bancada mostra qual propriedade extraordinária a receita vai ganhar. Basta uma transmutação bem-sucedida. A fórmula sem runa mantém a habilidade comum. A raridade continua escalando a potência normal da habilidade. A Runa de transmutação serve para repetir a fórmula.
+
+### Como se forma uma propriedade
+
+O jogo compõe apenas a receita que o jogador está montando. Uma habilidade com material, uma dupla, um trio ou uma habilidade antiga seguem a mesma regra. O ID basta para reconstruir a composição. Receitas compatíveis já conhecidas ganham o efeito automaticamente.
+
+1. O condutor define a silhueta, a área, o tempo de aviso e o número de alvos. Uma passagem marca o caminho real, um fio atravessa a linha, a lança se crava no destino e o espectro busca os mais feridos. Onda, terreno, guarda e selo têm contornos próprios.
+2. O doador altera a manifestação. A onda alcança mais um alvo, o terreno alarga a figura e o fio faz o efeito saltar. O passo encurta o aviso, o dardo concentra o impacto, o selo prioriza feridos, a guarda concede escudo e o espírito devolve vida. Na infusão, o primeiro material na ordem canônica empresta essa função.
+3. A runa dá a matéria e a reação. Por exemplo, uma brasa reage ao alvo em chamas, o gelo se quebra contra lentidão forte e o sagrado converte a cura em escudo na vida cheia. A magia de suporte também tem respostas próprias.
+4. Com duas runas preservam-se as duas camadas elementais normais. A assinatura tem prioridade. Depois, a afinidade do condutor, do doador e do eco determina a runa da propriedade. O desempate segue a ordem canônica do ID. A segunda runa e o eco entram também no desenho. O rank, a raridade e a ordem dos materiais na bancada não sorteiam outro efeito.
+
+O sinal no chão é um aviso. O servidor escolhe os alvos no instante do impacto, respeitando a visão livre, as equipes e os refúgios. O pulso procedural ocorre uma vez por lançamento, inclusive nas salvas e rajadas. Ele atinge até três alvos. A potência de referência usa a rolagem média com os atributos do autor e o multiplicador da habilidade. A recarga abaixo de 4 s reduz o valor proporcionalmente até o piso de 35%. A parcela direta é limitada a 5% da vida máxima do alvo, ou 3% contra outro jogador. Os efeitos especiais abaixo têm regras próprias.
+
+### Nove escolhas para Raízes e Drenar vida
+
+| Runa | Resultado | Como muda a jogada |
+| --- | --- | --- |
+| Terra | Sepultamento | A última batida prolonga a prisão em 0,4 s contra criaturas e 0,2 s em PvP. |
+| Fogo | Lenha de Sangue | Os carvões se unem após 1 s e explodem por 20% do dano total em até três inimigos. |
+| Gelo | Seiva de Vidro | A seiva deixa uma faixa de gelo por 2 s que reduz os passos de quem cruza pela primeira vez. |
+| Raio | Sinapse | Um novo golpe direto durante o elo salta uma vez. O arco vale 25% do golpe, até 20% do dano já causado pela raiz. |
+| Veneno | Parasita | Se a presa rompe o elo, a vagem libera 15% do dano previsto ao longo de 3 s. A estimativa usa a média dos pulsos já acertados. Purificar o veneno remove a vagem. |
+| Sagrado | Árvore da Vida | A folha leva 40% da cura efetiva ao aliado ferido mais próximo, até 5% da vida máxima dele. |
+| Psíquico | Olho Subterrâneo | O segundo pulso deixa um sinal fixo por 2 s na última posição vista, sem seguir a presa atrás de paredes. |
+| Vento | Raiz Peregrina | Ao prender a vítima, ganha duas células de tolerância para recuar enquanto houver visão livre. |
+| Trevas | Floresta Faminta | Os pulsos se ramificam em até dois vizinhos. |
+
+### Seis técnicas com regras próprias
 
 | Resultado | Partes | Runa | Efeito e resposta em combate |
 | --- | --- | --- | --- |
@@ -35,7 +63,9 @@ Uma transmutação bem-sucedida com a combinação abaixo já concede o efeito. 
 
 Os pares aceitam as duas ordens. O eco pode acompanhar o par quando a receita conserva o fenômeno dele. Uma assinatura que substitui o fenômeno assume a combinação. A Supernova usa a infusão de uma única habilidade. Os outros encaixes continuam disponíveis. Como o jogo recompila a habilidade pelo ID, as fórmulas compatíveis já conhecidas também ganham a propriedade.
 
-As receitas ficam em `src/combat/fusao/extraordinarias.ts` e os valores em `alquimia.extraordinarias` de `src/data/balance.json`. A simulação envia os eventos de início, impacto e fim para a apresentação em 2D ou 3D.
+As seis receitas ficam em `src/combat/fusao/extraordinarias.ts`. O gerador fica em `rituais.ts`, o pulso em `ritual-combate.ts` e as variações da raiz em `raiz-ritual.ts`. Os valores ficam em `alquimia.extraordinarias`, `alquimia.rituais` e `alquimia.raizes` de `src/data/balance.json`. A simulação envia os eventos de início, impacto e fim para a apresentação em 2D ou 3D.
+
+Veja as composições em [WebGL](imagens/rituais-3d.png), em [Pixi](imagens/rituais-2d.png) e na [prancha de sigilos](imagens/sigilos-rituais.png).
 
 Para comparar a leitura de cada efeito, veja as amostras em cena isolada no [WebGL 3D](imagens/extraordinarias-3d.png) e no [Pixi 2D](imagens/extraordinarias-2d.png). As placas restantes indicam quantos projéteis ainda podem ser interceptados. O eco marca a origem do retorno. O anel do sol e a borda de gelo coincidem com as respectivas áreas de risco.
 

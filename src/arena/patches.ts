@@ -19,6 +19,8 @@ export interface EntidadeAlterada {
 }
 
 export interface PatchDeEstado {
+  rituaisAtivos?: NonNullable<EstadoJogo['rituaisAtivos']> | null;
+  raizesRituais?: NonNullable<EstadoJogo['raizesRituais']> | null;
   pactosDeSangue?: NonNullable<EstadoJogo['pactosDeSangue']> | null;
   supernovas?: NonNullable<EstadoJogo['supernovas']> | null;
   coroasDoInverno?: NonNullable<EstadoJogo['coroasDoInverno']> | null;
@@ -114,6 +116,8 @@ export class GeradorDePatches {
   private camposTaticos = '';
   private solos = '';
   private circulos = '';
+  private rituaisAtivos = '';
+  private raizesRituais = '';
   private pactosDeSangue = '';
   private supernovas = '';
   private coroasDoInverno = '';
@@ -174,6 +178,10 @@ export class GeradorDePatches {
     const solos = textoSolos === this.solos ? undefined : publico.solos ?? null;
     const textoCirculos = JSON.stringify(publico.circulos ?? null);
     const circulos = textoCirculos === this.circulos ? undefined : publico.circulos ?? null;
+    const textoRituaisAtivos = JSON.stringify(publico.rituaisAtivos ?? null);
+    const rituaisAtivos = textoRituaisAtivos === this.rituaisAtivos ? undefined : publico.rituaisAtivos ?? null;
+    const textoRaizesRituais = JSON.stringify(publico.raizesRituais ?? null);
+    const raizesRituais = textoRaizesRituais === this.raizesRituais ? undefined : publico.raizesRituais ?? null;
     const textoPactosDeSangue = JSON.stringify(publico.pactosDeSangue ?? null);
     const pactosDeSangue = textoPactosDeSangue === this.pactosDeSangue ? undefined : publico.pactosDeSangue ?? null;
     const textoSupernovas = JSON.stringify(publico.supernovas ?? null);
@@ -208,6 +216,8 @@ export class GeradorDePatches {
       ...(camposTaticos !== undefined ? { camposTaticos } : {}),
       ...(solos !== undefined ? { solos } : {}),
       ...(circulos !== undefined ? { circulos } : {}),
+      ...(rituaisAtivos !== undefined ? { rituaisAtivos } : {}),
+      ...(raizesRituais !== undefined ? { raizesRituais } : {}),
       ...(pactosDeSangue !== undefined ? { pactosDeSangue } : {}),
       ...(supernovas !== undefined ? { supernovas } : {}),
       ...(coroasDoInverno !== undefined ? { coroasDoInverno } : {}),
@@ -237,6 +247,8 @@ export class GeradorDePatches {
     this.camposTaticos = textoCampos;
     this.solos = textoSolos;
     this.circulos = textoCirculos;
+    this.rituaisAtivos = textoRituaisAtivos;
+    this.raizesRituais = textoRaizesRituais;
     this.pactosDeSangue = textoPactosDeSangue;
     this.supernovas = textoSupernovas;
     this.coroasDoInverno = textoCoroasDoInverno;
@@ -289,6 +301,8 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
     ...(patch.camposTaticos ? { camposTaticos: patch.camposTaticos } : {}),
     ...(patch.solos ? { solos: patch.solos } : {}),
     ...(patch.circulos ? { circulos: patch.circulos } : {}),
+    ...(patch.rituaisAtivos ? { rituaisAtivos: patch.rituaisAtivos } : {}),
+    ...(patch.raizesRituais ? { raizesRituais: patch.raizesRituais } : {}),
     ...(patch.pactosDeSangue ? { pactosDeSangue: patch.pactosDeSangue } : {}),
     ...(patch.supernovas ? { supernovas: patch.supernovas } : {}),
     ...(patch.coroasDoInverno ? { coroasDoInverno: patch.coroasDoInverno } : {}),
@@ -317,6 +331,8 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
   if (patch.camposTaticos === null) delete resultado.camposTaticos;
   if (patch.solos === null) delete resultado.solos;
   if (patch.circulos === null) delete resultado.circulos;
+  if (patch.rituaisAtivos === null) delete resultado.rituaisAtivos;
+  if (patch.raizesRituais === null) delete resultado.raizesRituais;
   if (patch.pactosDeSangue === null) delete resultado.pactosDeSangue;
   if (patch.supernovas === null) delete resultado.supernovas;
   if (patch.coroasDoInverno === null) delete resultado.coroasDoInverno;

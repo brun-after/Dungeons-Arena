@@ -1,6 +1,7 @@
 // 22/12/2026. A silhueta carrega o estado do combate. Os arcos contam o tempo
 // de retorno, as placas contam as defesas e as bordas seguem a área real.
 import type { Scene } from 'three';
+import { procedural } from './rituais3d';
 import type { QuadroExtraordinario as Quadro } from '../vfx/extraordinarias';
 import { bordaDoMoinho, entre, fio, polar, saturar, TAU } from '../vfx/formas-extraordinarias';
 import { arco, deslocar, elevar, local, MalhaExtraordinaria, type V } from './malha-extraordinaria';
@@ -343,7 +344,7 @@ function coroa(m: MalhaExtraordinaria, q: Quadro) {
   }
 }
 
-const desenhar = { floresta, supernova, retorno, pacto, fortaleza, coroa };
+const desenhar = { floresta, supernova, retorno, pacto, fortaleza, coroa, procedural };
 export class Extraordinarias3d {
   private readonly lote: MalhaExtraordinaria;
 

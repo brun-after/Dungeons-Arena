@@ -13,6 +13,16 @@ export interface RegraDaMistura {
 }
 
 export interface RegrasAlquimia {
+  raizes: {
+    terra: { criaturaMs: number; pvpMs: number };
+    fogo: { avisoMs: number; raio: number; alvos: number; danoPct: number };
+    gelo: { duracaoMs: number; lentidaoMs: number; lentidaoPct: number };
+    raio: { raio: number; golpePct: number; tetoPct: number };
+    veneno: { danoPct: number; duracaoMs: number };
+    sagrado: { raio: number; curaPct: number; tetoPct: number };
+    psiquico: { duracaoMs: number };
+    vento: { tolerancia: number };
+  };
   extraordinarias: {
     floresta: { raio: number; alvos: number; danoPct: number };
     supernova: { avisoMs: number; raio: number; danoPct: number; alvos: number };
@@ -20,6 +30,17 @@ export interface RegrasAlquimia {
     pacto: { duracaoMs: number; alcance: number; curaPct: number; tetoPct: number };
     fortaleza: { duracaoMs: number; placas: number; vidaPct: number; anguloGraus: number };
     coroa: { duracaoMs: number; lentidaoPct: number; lentidaoMs: number };
+  };
+  rituais: {
+    formas: Record<import('./fenomenos').Familia, { raio: number; avisoMs: number; alvos: number }>;
+    fogoPct: number; brasaPct: number; raioPct: number; arcoPct: number; salto: number;
+    venenoPct: number; toxinaPct: number; trevasPct: number; drenoPct: number;
+    amparoMs: number; pressaPct: number; vigorPct: number; miraExtra: number;
+    geloPct: number; geloMs: number; psiquicoPct: number; psiquicoMs: number;
+    ventoPct: number; ventoMs: number; terraPct: number; terraMs: number;
+    sagradoPct: number; maxVidaPct: number; maxPvPPct: number; limiteAlvos: number;
+    recargaPlenaMs: number; recargaMinPct: number; impactoMs: number;
+    doacao: { rapidezMs: number; focoPct: number; alcance: number; duracaoPct: number; escudoPct: number; curaPct: number };
   };
   par: RegraDaMistura;
   trio: RegraDaMistura;

@@ -29,6 +29,8 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
   if (!propria) return {
     ...publico,
     ...(publico.pactosDeSangue && { pactosDeSangue: [] }),
+    ...(publico.raizesRituais && { raizesRituais: [] }),
+    ...(publico.rituaisAtivos && { rituaisAtivos: [] }),
     ...(publico.supernovas && { supernovas: [] }),
     ...(publico.coroasDoInverno && { coroasDoInverno: [] }),
     entidades: [], ...(publico.flechasCravadas && { flechasCravadas: [] }), ...(publico.trampolins && { trampolins: [] }), ...(publico.bombas && { bombas: [] }), ...(publico.residuos && { residuos: [] }), ...(publico.ultimatesAlquimicas && { ultimatesAlquimicas: [] }), ...(publico.cargasEmprestadas && { cargasEmprestadas: [] }), ...(publico.encantos && { encantos: [] }), ...(publico.telecineses && { telecineses: [] }), objetos: [], projeteis: [], rastros: [], respawns: [] };
@@ -36,6 +38,8 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
   // A party recebe as vizinhanças de todos os aliados na mesma sala para as câmeras e o mapa.
   const focos = propria.grupo ? publico.entidades.filter(e => e.id === propriaId || e.grupo === propria.grupo && e.arquetipo === 'jogador') : [propria];
   const ve = (p: Posicionado) => focos.some(f => perto(p, f, raio));
+  const veRitual = (p: Posicionado & { atorId: string; origemX: number; origemY: number }) =>
+    p.atorId === propriaId || ve(p) || ve({ x: p.origemX, y: p.origemY });
   // O Posto pode continuar válido além do recorte. O dono precisa do servo para ver a segunda ativação.
   const entidades = publico.entidades.filter((e) => e.id === propriaId || (e.invocacao?.donoId === propriaId && e.invocacao.posto) || ve(e));
   return {
@@ -43,6 +47,8 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
     ...(publico.pactosDeSangue && { pactosDeSangue: publico.pactosDeSangue.filter(p =>
       p.atorId === propriaId || entidades.some(e => e.id === p.aliadoId || e.id === p.vitimaId)) }),
     ...(publico.supernovas && { supernovas: publico.supernovas.filter(ve) }),
+    ...(publico.raizesRituais && { raizesRituais: publico.raizesRituais.filter(veRitual) }),
+    ...(publico.rituaisAtivos && { rituaisAtivos: publico.rituaisAtivos.filter(veRitual) }),
     ...(publico.coroasDoInverno && { coroasDoInverno: publico.coroasDoInverno.filter(ve) }),
     ...(publico.cargasEmprestadas && { cargasEmprestadas: publico.cargasEmprestadas.filter(ve) }),
     ...(publico.flechasCravadas && { flechasCravadas: publico.flechasCravadas.filter(ve) }),

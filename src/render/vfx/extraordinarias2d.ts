@@ -5,6 +5,7 @@ import type { CenaVfx, P } from './cena';
 import type { QuadroExtraordinario } from './extraordinarias';
 import { bordaDoMoinho, entre, fio, polar, saturar, TAU } from './formas-extraordinarias';
 import type { Pincel } from './pincel';
+import { pintarRitual } from './rituais2d';
 
 export function pintarExtraordinaria(c: CenaVfx, p: Pincel, q: QuadroExtraordinario): void {
   const { tipo, de, ate, fase, t, simples } = q;
@@ -16,6 +17,9 @@ export function pintarExtraordinaria(c: CenaVfx, p: Pincel, q: QuadroExtraordina
   };
   const partes = simples ? 5 : 10;
   switch (tipo) {
+    case 'procedural':
+      if (q.ritual) pintarRitual(c, p, p.emUso < p.limite * .42 || q.simples ? q : { ...q, simples: true }, q.ritual);
+      return;
     case 'floresta': {
       const ponta = inicio || fim ? b : a;
       const alfa = fim ? 1 - t : inicio ? 1 : saturar((1 - t) * 3);

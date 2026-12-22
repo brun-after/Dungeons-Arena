@@ -41,6 +41,8 @@ import { dispararGanchosDosEventos } from '../progression/ganchos-do-portador';
 import { dispensarInvocacoes } from '../combat/invocacoes';
 import { moverProjeteis } from '../combat/projeteis';
 import { processarSupernovas } from '../combat/fusao/supernova';
+import { resolverRituais } from '../combat/fusao/ritual-combate';
+import { atualizarRaizesRituais } from '../combat/fusao/raiz-ritual';
 import { atualizarVinculosExtraordinarios } from '../combat/fusao/vinculos-extraordinarios';
 import { processarSolos } from '../combat/solos';
 import { alvoDaUltimate, aoUsarUltimateAlquimica, processarCirculosAlquimicos, selecionarCirculo } from '../combat/circulos';
@@ -168,6 +170,8 @@ export function simular(
   avancarEstudos(estado, ctx, saida);
   moverEntidades(estado, ctx, saida, dtMs);
   if (estado.pactosDeSangue || estado.coroasDoInverno) atualizarVinculosExtraordinarios(estado, ctx, saida);
+  if (estado.rituaisAtivos) resolverRituais(estado, ctx, saida);
+  if (estado.raizesRituais) atualizarRaizesRituais(estado, ctx, saida);
   // Gatilhos por célula alcançada (§2.3): portas antes da coleta e das armadilhas.
   processarPortas(estado, ctx, saida);
   coletarObjetos(estado, ctx, saida);

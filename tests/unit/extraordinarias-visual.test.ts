@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { Container, Texture } from 'pixi.js';
 import { Mesh, Scene } from 'three';
+import { ELEMENTOS } from '../../src/combat/elementos';
+import { FAMILIAS } from '../../src/combat/fusao/fenomenos';
+import type { RitualVisual } from '../../src/combat/fusao/rituais';
 import type { EventoExtraordinario, EventosDaSimulacao } from '../../src/core/eventos-simulacao';
 import { criarEstado } from '../../src/core/estado';
 import { Barramento } from '../../src/core/events';
@@ -12,17 +15,17 @@ import { ligarExtraordinarias } from '../../src/render/vfx/extraordinarias';
 import { espacoDo } from '../../src/render/vfx/grimorio/espaco';
 import { bordaDoMoinho } from '../../src/render/vfx/formas-extraordinarias';
 
-function preparar(tresD: boolean) {
+function preparar(tresD: boolean, reduzido = !tresD) {
   const estado = criarEstado({ semente: 7, faseId: 'teste' });
   const bus = new Barramento<EventosDaSimulacao>();
   const mundo = new Container();
   const pedidos: string[] = [];
   const ponto = (x: number, y: number) => ({ x: x * 48, y: y * 48 });
   const particulas = {
-    limite: tresD ? 300 : 0, iso: true, naTela: ponto, noChao: ponto,
+    limite: reduzido ? 0 : 300, iso: true, naTela: ponto, noChao: ponto,
     texturaDoPincel(nome: string) { pedidos.push(nome); return Texture.WHITE; },
   } as unknown as SistemaParticulas;
-  const diretor = new DiretorVfx({ efeitos: mundo.addChild(new Container()), chao: new Container(), impacto: new ControladorImpacto(() => false), particulas, reduzido: () => !tresD });
+  const diretor = new DiretorVfx({ efeitos: mundo.addChild(new Container()), chao: new Container(), impacto: new ControladorImpacto(() => false), particulas, reduzido: () => reduzido });
   const alvo = { x: 5, y: 6 };
   diretor.definirPosicoes(id => id === 'ator' ? { x: 3, y: 3 } : id === 'inimigo' ? alvo : null);
   ligarExtraordinarias(bus, diretor, () => estado, () => tresD);
@@ -101,5 +104,90 @@ describe('técnicas extraordinárias no palco', () => {
       const p = bordaDoMoinho({ x: 6, y: 7 }, 3, i / 36);
       expect(Math.max(Math.abs(p.x - 6), Math.abs(p.y - 7))).toBeCloseTo(3);
     }
+  });
+});
+
+// A comparação usa só coordenadas. Uma troca de pigmento não basta para
+// diferenciar famílias, runas, doações ou a presença de um terceiro eco.
+const receita: RitualVisual = { familia: 'terreno', doacao: 'selo', runa: 'fogo', semente: 1472 };
+
+function gravura(ritual: RitualVisual, t = .41, simples = false, fase: EventoExtraordinario['fase'] = 'inicio') {
+  const cena = new Scene();
+  const fx = new Extraordinarias3d(cena, () => 0);
+  fx.quadro([{
+    tipo: 'procedural', ritual, fase, de: { x: 1, y: 2 }, ate: { x: 5, y: 2 }, raio: 2, angulo: 0, t, placas: 3, simples,
+  }], [0, 0, 8, 8]);
+  const lote = cena.children.find((filho): filho is Mesh => filho instanceof Mesh);
+  if (!lote) throw new Error('Malha ausente');
+  const n = lote.geometry.drawRange.count;
+  const xyz = lote.geometry.getAttribute('position');
+  expect(n).toBeGreaterThan(6);
+  let hash = 0;
+  for (let i = 0; i < n; i++) {
+    for (const v of [xyz.getX(i), xyz.getY(i), xyz.getZ(i)]) {
+      if (!Number.isFinite(v)) throw new Error('Coordenada inválida');
+      hash = Math.imul(hash ^ Math.round(v * 10000), 16777619);
+    }
+  }
+  fx.destruir();
+  return hash;
+}
+
+describe('rituais de fusão', () => {
+  it('os oito condutores e as oito doações têm geometrias próprias', () => {
+    expect(new Set(FAMILIAS.map(familia => gravura({ ...receita, familia }))).size).toBe(FAMILIAS.length);
+    expect(new Set(FAMILIAS.map(doacao => gravura({ ...receita, doacao }))).size).toBe(FAMILIAS.length);
+    expect(gravura({ ...receita, eco: 'fio' })).not.toBe(gravura(receita));
+  });
+
+  it('a runa muda a geometria e a receita repete o desenho no mesmo instante', () => {
+    expect(new Set(ELEMENTOS.map(runa => gravura({ ...receita, runa }))).size).toBe(ELEMENTOS.length);
+    const a = gravura(receita);
+    expect(gravura({ ...receita, secundaria: 'gelo' })).not.toBe(a);
+    expect(gravura({ ...receita, semente: 5115 })).not.toBe(a);
+    expect(gravura(receita, .62)).not.toBe(a);
+    expect(gravura(receita)).toBe(a);
+  });
+
+  it.each(FAMILIAS)('preserva %s no Pixi sem partículas e no WebGL reduzido', familia => {
+    const pixi = preparar(false);
+    const ritual = { ...receita, familia };
+    pixi.emitir('procedural', 'inicio', { ritual });
+    pixi.quadro(105);
+    expect(pixi.pedidos.length).toBeGreaterThan(2);
+    expect(gravura(ritual, .4, true)).not.toBe(0);
+    pixi.diretor.destruir();
+  });
+
+  it('o impacto encerra só sua própria ação e a raiz de gelo sobrevive à passagem', () => {
+    const { quadro, emitir, diretor } = preparar(true);
+    const gelo: RitualVisual = { ...receita, raiz: true, runa: 'gelo' };
+    emitir('procedural', 'inicio', { ritual: receita, acaoId: 10 });
+    emitir('procedural', 'inicio', { ritual: receita, acaoId: 11 });
+    emitir('procedural', 'inicio', { ritual: gelo, acaoId: 12 });
+    expect(quadro(110)).toHaveLength(3);
+    emitir('procedural', 'impacto', { ritual: receita, acaoId: 10 });
+    emitir('procedural', 'impacto', { ritual: gelo, acaoId: 12 });
+    expect(quadro(240).map(v => v.fase)).toEqual(['inicio', 'inicio', 'impacto', 'impacto']);
+    expect(quadro(660).map(v => v.ritual?.runa)).toEqual(['fogo', 'gelo']);
+    diretor.destruir();
+  });
+
+  it('as oito raízes alternativas têm silhuetas distintas inclusive no modo reduzido', () => {
+    const raizes = ELEMENTOS.filter(e => e !== 'trevas');
+    const formas = raizes.map(runa => gravura({ ...receita, raiz: true, runa }, .48, true,
+      runa === 'terra' || runa === 'sagrado' ? 'impacto' : 'inicio'));
+    expect(new Set(formas).size).toBe(raizes.length);
+  });
+
+  it('mesmo sem partículas o vento acompanha a presa e o aviso de chão continua fixo', () => {
+    const { diretor, emitir, quadro, alvo } = preparar(true, true);
+    const ritual: RitualVisual = { ...receita, raiz: true, runa: 'vento' };
+    emitir('procedural', 'inicio', { ritual, acaoId: 3, origemId: 'ator', destinoId: 'inimigo' });
+    emitir('procedural', 'inicio', { ritual: receita, acaoId: 4, destinoId: 'inimigo' });
+    expect(quadro(70)[0]?.simples).toBe(true);
+    alvo.x = 8;
+    expect(quadro(320).map(v => v.ate.x)).toEqual([8, 6]);
+    diretor.destruir();
   });
 });

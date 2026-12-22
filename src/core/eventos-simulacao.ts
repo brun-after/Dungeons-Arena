@@ -129,7 +129,9 @@ export interface EventoExtraordinario {
   t: 'extraordinaria';
   tick: number;
   fonteId: EntidadeId;
-  tipo: import('../combat/fusao/extraordinarias').Extraordinaria;
+  tipo: import('../combat/fusao/extraordinarias').Extraordinaria | 'procedural';
+  ritual?: import('../combat/fusao/rituais').RitualVisual;
+  acaoId?: number;
   fase: 'inicio' | 'impacto' | 'fim';
   x: number;
   y: number;
