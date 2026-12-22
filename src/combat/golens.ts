@@ -53,6 +53,9 @@ export function erguerGolem(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entid
   const hpMax = Math.max(1, Math.round(j.hpMax * r.vidaPct / 100));
   const corpo = criarEntidade({ id: 'golem-' + String(id), tipo: 'invocacao', nome: 'Golem de ' + elemento,
     x: p.x, y: p.y, hpMax, nivel: j.nivel, defesa: j.defesa });
+  // A mira pode estar entre células. A busca de caminho exige a célula inteira
+  // em x/y e a posição contínua do corpo em px/py.
+  posicionar(corpo,p.x,p.y);
   tornarInvocacao(corpo,j,inicio,ateTick,0);
   if (!corpo.invocacao) return;
   corpo.invocacao.golem = elemento;

@@ -8,6 +8,7 @@ import { gravarSelo, ouro } from '../../src/render/selos-mago';
 import { GeradorDePatches, aplicarPatch } from '../../src/arena/patches';
 import { fonteDaHabilidade, iniciarAcao, usarUltimate } from '../../src/combat/acao';
 import { aplicarImpacto } from '../../src/combat/golpe';
+import { erguerGolem } from '../../src/combat/golens';
 import { acaoBloqueada, aplicarEfeito, movimentoBloqueado, sofrerDano } from '../../src/combat/efeitos';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { posicionar } from '../../src/entities/entidade';
@@ -200,6 +201,18 @@ describe('Encantamentos do Mago', () => {
     c.soltar('projetil_gelo');
     expect(golens()).toHaveLength(10);
     expect(golens().at(-1)?.elemento).toBe('gelo');
+  });
+
+  it('começa a andar mesmo quando a mira de origem cai entre duas células', () => {
+    const c = cena();
+    const h = obter(habilidadeDoAtor(ctx,c.j,'forja_de_auras',0));
+    const fonte = fonteDaHabilidade(c.j,ctx,0,h);
+    erguerGolem(c.estado,ctx,c.j,{ donoId:c.j.id, acaoId:novoId(c.estado), chave:h.chave, fonte },
+      { x:2.23, y:8.81 },'fogo',c.eventos);
+    const corpo = obter(c.estado.entidades.find(e=>e.invocacao?.golem));
+    expect(corpo).toMatchObject({ x:2, y:9, px:2.23, py:8.81 });
+    c.sim(ticksDe(800));
+    expect(Math.hypot(corpo.px-c.a.x,corpo.py-c.a.y)).toBeLessThan(2);
   });
 
   it('persegue, queima em área, segue o Mago sem alvos e volta ao combate', () => {
