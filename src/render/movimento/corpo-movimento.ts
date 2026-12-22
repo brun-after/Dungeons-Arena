@@ -79,6 +79,8 @@ interface Passo extends PontoVisual {
 
 export class CorpoEmMovimento {
   readonly lances = new Map<string, Lance>();
+  /** Quanto do corpo já foi envolvido pelo Posto, apurado junto com a fumaça do quadro. */
+  readonly trevasDoPosto = new Map<string, number>();
   /** O último teletransporte de cada um (a chegada se materializa). */
   readonly chegadas = new Map<string, { ms: number; de: PontoVisual; para: PontoVisual }>();
   private readonly passos = new Map<string, Passo>();
@@ -151,7 +153,7 @@ export class CorpoEmMovimento {
     const passo = this.passo(e, pos, agoraMs);
     const andando = agoraMs < passo.ateMs, angulo = passo.angulo;
     const a: AjusteVisual = { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0, estado: null, alfa: 1 };
-    let mudou = this.doCompanheiro(e, estado, agoraMs, a);
+    let mudou = this.doCompanheiro(e, estado, a);
     const m = e.movimentoClasse?.modo;
     const l = this.lances.get(e.id);
     // O tempo do modo vem da simulação (o início dele em ticks), não do evento.
@@ -200,7 +202,7 @@ export class CorpoEmMovimento {
           a.estado = andando ? 'correr' : null;
           break;
         case 'nevoa':
-          a.alfa = 1 - suave(desde / 300);
+          this.envolver(a, suave(desde / 300));
           break;
         case 'tirolesa': {
           // O peso entra e sai com o movimento, inclusive quando só há o estado da sala.
@@ -258,7 +260,7 @@ export class CorpoEmMovimento {
       } else if (l.tipo === 'nevoa' && l.fimMs !== null && agoraMs - l.fimMs < 320) {
         // Fim da névoa: o corpo volta a se formar da escuridão.
         mudou = true;
-        a.alfa = suave((agoraMs - l.fimMs) / 320);
+        this.envolver(a, 1 - suave((agoraMs - l.fimMs) / 320));
       }
     }
     // Colisão ou interrupção antes do fim previsto. Termine a flexão no lugar.
@@ -292,25 +294,33 @@ export class CorpoEmMovimento {
       a.alfa = (a.alfa ?? 1) * u;
       a.escala = 0.82 + 0.18 * u;
     }
+    const trevas = this.trevasDoPosto.get(e.id);
+    if (trevas !== undefined && !e.morto) {
+      this.envolver(a, trevas);
+      mudou = true;
+    }
     return mudou ? a : null;
   }
 
-  /** Os servos na névoa somem do corpo próprio (a nuvem é deles). */
-  private doCompanheiro(e: Entidade, estado: EstadoJogo, agoraMs: number, a: AjusteVisual): boolean {
-    const inv = e.invocacao;
-    if (!inv || e.morto) return false;
-    const dono = buscarEntidade(estado, inv.donoId);
-    const m = dono?.movimentoClasse?.modo;
-    if (!dono || !m) return false;
-    if (m.tipo === 'nevoa' && naNevoa(e, estado)) {
-      a.alfa = 1 - suave((agoraMs - (this.lances.get(dono.id)?.inicioMs ?? agoraMs)) / 300);
-      return true;
-    }
-    return false;
+  /** A fumaça encobre a transição em 3D, evitando clonar os materiais e fazer
+   * uma passada do renderizador para cada membro translúcido da horda. */
+  private envolver(a: AjusteVisual, peso: number): void {
+    a.escala *= 1 - .35 * peso;
+    a.alfa = (a.alfa ?? 1) * (this.o.no3d?.() ? (peso >= .7 ? 0 : 1) : 1 - peso);
+  }
+
+  private doCompanheiro(e: Entidade, estado: EstadoJogo, a: AjusteVisual): boolean {
+    if (e.morto || !naNevoa(e, estado)) return false;
+    const id = e.movimentoClasse?.passageiroDe ?? e.invocacao?.donoId;
+    const m = id && buscarEntidade(estado, id)?.movimentoClasse?.modo;
+    if (!m || m.tipo !== 'nevoa') return false;
+    this.envolver(a, suave((estado.tick - m.desdeTick) * DT_MS / 300));
+    return true;
   }
 
   limpar(): void {
     this.lances.clear();
+    this.trevasDoPosto.clear();
     this.chegadas.clear();
     this.passos.clear();
     this.saltos.clear();
@@ -324,12 +334,12 @@ function subidaDoVoo(m: { ateTick?: number }, estado: EstadoJogo, desde: number)
   return Math.min(suave(desde / 450), suave(resta / 500));
 }
 
-/** O servo vai na névoa do dono (D-168: o núcleo marca quem entrou, e ele vai até o fim, longe ou perto). */
-export function naNevoa(servo: Entidade, estado: EstadoJogo): boolean {
-  return (servo.invocacao?.nevoaAteTick ?? 0) > estado.tick;
+/** Servos e jogadores que entraram na nuvem. */
+export function naNevoa(e: Entidade, estado: EstadoJogo): boolean {
+  return !!e.movimentoClasse?.passageiroDe || (e.invocacao?.nevoaAteTick ?? 0) > estado.tick;
 }
 
-/** Está dentro da névoa (o próprio Necromante ou um servo dele)? As auras não piscam em quem virou nuvem. */
+/** As auras não piscam em quem virou nuvem. */
 export function viradoNevoa(e: Entidade, estado: EstadoJogo): boolean {
   return e.movimentoClasse?.modo?.tipo === 'nevoa' || naNevoa(e, estado);
 }

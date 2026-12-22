@@ -1,4 +1,6 @@
 import { animalAstral } from '../combat/druida/movimento-forma';
+import { podeUsarPostoAliado } from '../combat/posto-dos-mortos';
+import { podeEntrarNaNevoa } from '../combat/viagem-nevoa';
 import { perfilVisualDe } from '../render/perfil-visual';
 import { podeAjudar } from '../modos/relacao';
 import { luzDoAndar } from '../mundo/andares';
@@ -565,7 +567,11 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       terrenosVivos.quadro(estado, agoraMs, pos);
       efeitosArma.quadro(estado, agoraMs, posicao);
       const detalhes = particulas.atualizar(Math.min(100, dtMs));
-      rastrosMovimento.quadro(estado, agoraMs, detalhes);
+      rastrosMovimento.quadro(estado, agoraMs, detalhes, e => {
+        if (!eu || o.observador || e === eu || !camera.emCamera(e.px, e.py) || !visivelParaLocal(e, estado, eu)) return null;
+        if (e.invocacao?.posto) return podeUsarPostoAliado(estado, ctx, eu, e) ? t('movimento.posto.viajar') : null;
+        return podeEntrarNaNevoa(estado, ctx, eu, e) ? t('movimento.nevoa.entrar') : null;
+      });
       pontosDoQuadro = pontosDeLuz(estado, posicao);
       luz?.desenhar(pontosDoQuadro, agoraMs, qualidade().luz, reduzido());
       minimapa.atualizar(estado, agoraMs);

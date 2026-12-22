@@ -21,6 +21,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { DT_MS } from '../core/loop';
 import { ticksDe } from '../core/tempo';
 import { posicaoNoPasso, type PontoVisual } from '../entities/entidade';
+import { desembarcar, saiDaNuvem } from '../combat/viagem-nevoa';
 import { definirDirecao, integrarEntidade, planejarIrPara } from '../world/movimento';
 import { BufferRemoto } from './interpolacao-remota';
 import type { Transporte } from './transporte';
@@ -143,7 +144,7 @@ export class ClienteArena {
     }
     if (!this.sessaoId) return;
     if (cmd.t === 'mover') this.direcaoMantida = cmd.dir === 'parado' ? null : cmd;
-    else if (cmd.t === 'irPara') this.direcaoMantida = null;
+    else if (cmd.t === 'irPara' || cmd.t === 'viajarNasTrevas') this.direcaoMantida = null;
     // Não acumular ações nem fingir movimento durante a interrupção. Soltar o direcional ainda fica registrado.
     if (!this.conectado) return;
     const pacote: ComandoEmpacotado = { sessaoId: this.sessaoId, epocaSala: this.epoca, seq: ++this.seq, tickCliente: this.tickLocal, cmd };
@@ -349,6 +350,7 @@ export class ClienteArena {
       // Pendentes atrasados (tick já passado na base) entram no primeiro tick reaplicado.
       for (const p of this.pendentes) {
         if (p.tickCliente !== k && !(k === this.baseTick && p.tickCliente < k)) continue;
+        if (e.movimentoClasse?.passageiroDe && saiDaNuvem(p.cmd)) desembarcar(e);
         if (p.cmd.t === 'mover') definirDirecao(e, p.cmd.dir, p.cmd.dx, p.cmd.dy);
         else if (p.cmd.t === 'controlarCorda') controlarCorda(e, k, p.cmd);
         else if (p.cmd.t === 'guiarDeslize') guiarDeslize(e, p.cmd.dx, p.cmd.dy);
