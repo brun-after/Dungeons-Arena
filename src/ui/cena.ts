@@ -59,6 +59,7 @@ import type { TexturasTileset } from '../render/tileset-textura';
 import { velocidade } from '../world/movimento';
 import { faixaSuperior, mostrarAviso, organizarTopoNoToque } from './aviso';
 import { iconeDoItem } from './icones';
+import { carregarAtlasLoot } from './atlas-loot';
 import { criarCabecalho } from './cabecalho';
 import { criarBarraConsumiveis } from './consumiveis';
 import { criarBotaoAutoAtaque } from './botao-auto-ataque';
@@ -281,7 +282,12 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   // Marco 31 (D-130): a telegrafia acima do escuro (a área do golpe inimigo se lê mesmo fora da luz).
   const telegrafia = new CamadaTelegrafia(palco.marcas, palco.voo, projecao, () => aparencia.areaExata, ap.particulas, true);
   if (com3d) await proximaEtapa();
-  await Promise.all([carregarTexturasDeIcones([...new Set([...ctx.conteudo.itens.values()].map((i) => i.icone)), 'pergaminho'], 'item'), o.tileset ? null : modelos3d.carregar(), c3d ? null : precarregarDescidas(fase)]);
+  const [atlasLoot] = await Promise.all([
+    carregarAtlasLoot(palco.app.renderer),
+    carregarTexturasDeIcones([...new Set([...ctx.conteudo.itens.values()].map(i => i.icone)), 'pergaminho'], 'item'),
+    o.tileset ? null : modelos3d.carregar(),
+    c3d ? null : precarregarDescidas(fase),
+  ]);
   const objetos = new CamadaObjetos(
     palco.chao,
     (id) => ctx.conteudo.itens.get(id)?.raridade,
@@ -294,6 +300,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     ctx.balance.visual.ouroMontes, personagens,
     ref => [...ctx.conteudo.reinos.values()].flatMap(r => r.regioes).flatMap(r => r.estruturas).find(e => e.id === ref)?.nome,
     idLocal, (id) => { const i = ctx.conteudo.itens.get(id); return i ? iconeDoItem(i.icone, i) : undefined; },
+    atlasLoot,
   );
   objetos.fragmentos.cena3d = c3d?.cena.destrocos;
   bus.on('quebrou', ev => { objetos.fragmentos.testemunhar(ev.objetoId, ev.tick, camera.emCamera(ev.x, ev.y)); });
