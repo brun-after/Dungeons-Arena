@@ -1,68 +1,116 @@
-// 20/12/2026. Um nó da casca se abre em veios, órbitas e boca. Os relevos
-// compartilham uma malha por expressão e espécie, inclusive à distância.
 import * as T from 'three';
 import type { TipoArvore } from '../../entities/arvore';
 
+// Cada coluna segue uma fibra da raiz à forquilha. Mais amostras na frente
+// permitem cavar as pálpebras, a pupila e a boca na mesma superfície.
+const FIBRAS = [
+  0, .013, .024, .04, .059, .07, .08, .095, .11, .121, .132, .15, .17, .188,
+  .202, .215, .226, .237, .252, .263, .272, .26, .21, .13, 0,
+];
+const SUAVE = T.MathUtils.smoothstep;
+const OLHOS = { raivosa: 0xff701b, cacadora: 0x85eadd, pacifica: 0xc1fa64, fujona: 0xffecac };
+
 export function rostoDeCasca(tipo: TipoArvore, casca: T.Color): T.BufferGeometry {
-  const pontos: number[] = [], tintas: number[] = [];
-  const sombra = new T.Color(0x210f0a), breu = new T.Color(0x100912);
-  const luz = casca.clone().lerp(new T.Color(0xf4c17a), 0.27);
-  const tom = casca.clone().multiplyScalar(1.3);
-  const fundo = casca.clone().multiplyScalar(0.53);
-  const iris = new T.Color({ raivosa: 0xff721e, cacadora: 0xace6dc, pacifica: 0xc6ee76, fujona: 0xffecb1 }[tipo]);
-  const brilho = new T.Color(0xfff3c0);
+  const pontos: number[] = [], tintas: number[] = [], uv: number[] = [], indices: number[] = [];
+  const assustada = tipo === 'fujona', brava = tipo === 'raivosa', feliz = tipo === 'pacifica';
+  const iris = new T.Color(OLHOS[tipo]);
+  const escuro = new T.Color(0x170b08), breu = new T.Color(0x080406);
+  const pupila = brava ? new T.Color(0xfff4b3) : breu;
+  const lingua = new T.Color(0xd55332);
 
-  // Pontas, dobras e incisões embaixo dos olhos acompanham a curvatura da casca.
-  function ponto(x: number, y: number, z: number, cor: T.Color) {
-    pontos.push(x, y, z - x * x * 1.1 - y * y * 0.4);
-    tintas.push(cor.r, cor.g, cor.b);
-  }
-  function veio(cor: T.Color, x: number, y: number, z: number, rx: number, ry: number, inclinacao = 0, arco = 0, n = 6) {
-    // Faixas transversais preservam a curva mesmo nos veios côncavos do sorriso.
-    const borda = (i: number, sinal: number) => {
-      const u = Math.cos(i * 2 * Math.PI / n), v = Math.sin(i * 2 * Math.PI / n);
-      ponto(x + rx * u, y + ry * v * sinal + inclinacao * u + arco * u * u, z + 0.008 * v, cor);
-    };
-    for (let i = 0; i < n / 2; ++i) {
-      if (i > 0) { borda(i, -1); borda(i, 1); borda(i + 1, 1); }
-      if (i + 1 < n / 2) { borda(i, -1); borda(i + 1, 1); borda(i + 1, -1); }
+  // A seção oval envolve o tronco. A altura acompanha a profundidade
+  // para que a câmera isométrica enxergue o fundo das cavidades.
+  function fibra(x: number, i: number, lado: number) {
+    const fim = i - 20; // As quatro últimas fibras fecham o dorso.
+    const z = fim > 0 ? .052 - .25 * Math.sin(fim * Math.PI / 8)
+      : .052 + .31 * Math.sqrt(Math.max(0, 1 - (x / .272) ** 2));
+    const veio = Math.sin(i * 2.37 + lado * .38) * .011 + Math.cos(i * 1.1) * .008;
+    const frente = 1 - SUAVE(i, 16, 20);
+    const eixo = lado * i / (FIBRAS.length - 1);
+
+    function ponto(y: number, relevo: number, luz: number, cor = casca, largura = 1, sulco = 1) {
+      const r = relevo * frente + veio * (1 + (sulco - 1) * frente);
+      const px = lado * x * (largura + r * 1.25);
+      const pz = z * largura + r;
+      pontos.push(px, .51 + y + .42 * (pz - .31 * largura), pz);
+      const madeira = (1 - frente) * 1.14;
+      tintas.push(cor.r * luz * frente + casca.r * madeira, cor.g * luz * frente + casca.g * madeira,
+        cor.b * luz * frente + casca.b * madeira);
+      // Quadrante de casca do atlas da própria árvore, com veios verticais.
+      uv.push(.75 + eixo * .235 + Math.sin(13 * y + 27 * eixo) * .004, .517 + (y + .5) * .415);
     }
+
+    const lateral = fim > 0 ? .28 : x;
+    const raiz = .5 + .5 * Math.cos(eixo * 32 + 1);
+    const u = Math.min(1, lateral / (assustada ? .098 : .155));
+    const abertura = 1 - SUAVE(lateral, assustada ? .08 : .126, assustada ? .104 : .165);
+    const boca = assustada ? -.17 : feliz ? -.184 + .087 * u * u : -.116 - (brava ? .086 * u * u : 0);
+    const raio = .009 + (assustada ? .081 : .026) * Math.sqrt(1 - u * u);
+    const canto = Math.min(1, abertura * 1.6);
+    const labio = boca - raio;
+    ponto(-.48, .015 * raiz, .85, casca, .46 + .24 * raiz, .25);
+    ponto(-.39 + veio, .016, 1.22, casca, .71 + .16 * raiz);
+    ponto(labio - .075, .023, 1.05, casca, .9 + raiz * .05);
+    ponto(labio - .026, .039 * abertura, 1.85, casca, .97);
+    ponto(labio, .021 * abertura, 1.1 - .65 * abertura);
+    ponto(labio + .005, -.022 * canto, 1, canto ? escuro : casca);
+    ponto(boca - raio * .59, -.035 * canto, 1.7, assustada && x < .064 ? lingua : canto ? breu : casca);
+    ponto(boca - raio * .23, -.041 * canto, 1, canto ? breu : casca);
+    ponto(boca + raio * .83, -.032 * canto, 1, canto ? breu : casca);
+    ponto(boca + raio, .013 * abertura, 1 - .74 * abertura);
+    ponto(boca + raio + .022, .026 * abertura, 1.28);
+
+    // A dobra sob o olho une o nariz à lateral do tronco.
+    const t = T.MathUtils.clamp((lateral - .11) / .092, -1, 1);
+    const olho = 1 - SUAVE(Math.abs(lateral - .11), .084, .109);
+    const centro = (assustada ? .09 : .066) + (brava ? .051 * t : feliz ? -.067 * t * t : 0);
+    const h = .008 + (assustada ? .089 : feliz ? .016 : .041) * Math.sqrt(1 - t * t);
+    const baixo = centro - h, alto = centro + h;
+    const nariz = 1 - SUAVE(lateral, 0, .052);
+    const orbita = -.033 * olho + .035 * nariz;
+    const dentro = Math.abs(t) < .98;
+    const cor = dentro ? iris : olho ? escuro : casca;
+    const distancia = Math.abs(x - .095);
+    const fenda = !feliz && distancia < (assustada ? .029 : .018);
+    const meiaPupila = h * (fenda ? .61 - .32 * (distancia / (assustada ? .026 : .015)) ** 2 : .52);
+    const foco = fenda ? pupila : cor;
+    const brilho = dentro ? (brava ? 2.6 : 3.25) : 1;
+    ponto(baixo - .039, .021 + .052 * nariz, 1.52);
+    ponto(baixo - .021, .023 + .028 * nariz, 1.8);
+    ponto(baixo - .007, orbita, 1, olho ? escuro : casca, 1, .3);
+    ponto(baixo + .003, orbita + .004, brilho * .7, cor, 1, .1);
+    ponto(centro - meiaPupila, orbita + .015, brilho, foco, 1, .1);
+    ponto(centro, orbita + .019, brilho * 1.4, foco, 1, .1);
+    ponto(centro + meiaPupila, orbita + .014, brilho, foco, 1, .1);
+    ponto(alto - .002, orbita, brilho * .52, cor, 1, .1);
+    ponto(alto + .009, orbita, 1, olho ? escuro : casca, 1, .3);
+
+    const testa = alto + .044 + (assustada ? -.028 : brava ? .029 : 0) * t;
+    ponto(alto + .015, .027, .38);
+    ponto(testa + .01, .045 + .042 * olho, 2.56);
+    ponto(testa + .029, .031 + .018 * olho, 1.52);
+    ponto(testa + .044 + veio * .5, .019, 1.2);
+    ponto(.347 + veio, .009, 1.16, casca, .77 + .11 * raiz);
+    ponto(.441 + veio * 2, .004, 1.28, casca, .49 + .18 * raiz);
+    ponto(.58 + raiz * .10, 0, 1.24, casca, .14, .16);
   }
 
-  veio(fundo, 0, 0, 0, 0.26, 0.32, 0, 0, 10);
-  veio(tom, 0, 0, 0.018, 0.235, 0.29, 0, 0, 10);
-  for (const s of [-1, 1]) {
-    veio(casca, s * 0.19, -0.04, 0.03, 0.062, 0.22, s * 0.09);
-    veio(luz, s * 0.21, -0.04, 0.043, 0.031, 0.13, s * 0.085);
-    veio(fundo, s * 0.12, 0.125, 0.034, 0.129, 0.103, s * 0.085);
-    const x = s * 0.105;
-    if (tipo === 'fujona') {
-      veio(sombra, x, 0.074, 0.054, 0.10, 0.122, 0, 0, 10);
-      veio(iris, x, 0.07, 0.07, 0.083, 0.098, 0, 0, 10);
-      veio(breu, x * 0.84, 0.06, 0.086, 0.033, 0.054);
-      veio(luz, x, 0.2, 0.075, 0.093, 0.03, -s * 0.045);
-    } else {
-      const brava = tipo === 'raivosa';
-      const incl = brava ? s * 0.051 : 0;
-      const arco = tipo === 'pacifica' ? -0.064 : 0;
-      veio(sombra, x, 0.052, 0.055, 0.113, arco ? 0.061 : 0.082, incl, arco, 12);
-      veio(iris, x, 0.051, 0.07, 0.079, arco ? 0.023 : 0.05, incl * 0.8, arco, 12);
-      if (!arco) veio(brava ? brilho : breu, x * 0.87, 0.051, 0.091, 0.02, 0.039);
-      veio(fundo, x, 0.134, 0.085, 0.121, brava ? 0.05 : 0.03, incl * 1.45, arco, 10);
-      veio(luz, x, 0.152, 0.105, 0.109, 0.025, incl * 1.45, arco, 10);
-    }
+  for (let i = 1 - FIBRAS.length; i < FIBRAS.length - 1; i++) {
+    fibra(FIBRAS[Math.abs(i)] ?? 0, Math.abs(i), Math.sign(i));
   }
-  if (tipo === 'fujona') {
-    veio(breu, 0, -0.131, 0.06, 0.095, 0.104, 0, 0, 10);
-    veio(new T.Color(0xe1694b), 0, -0.181, 0.082, 0.064, 0.034);
-  } else {
-    const arco = tipo === 'raivosa' ? -0.091 : tipo === 'pacifica' ? 0.09 : 0;
-    const y = tipo === 'pacifica' ? -0.167 : -0.102;
-    veio(luz, 0, y - 0.034, 0.046, 0.14, 0.04, 0, arco, 12);
-    veio(breu, 0, y, 0.065, 0.152, 0.037, 0, arco, 12);
+  const colunas = 2 * (FIBRAS.length - 1);
+  const linhas = pontos.length / (3 * colunas);
+  for (let i = 0; i < colunas; i++) {
+    for (let j = 0; j < linhas - 1; j++) {
+      const a = i * linhas + j, b = (i + 1) % colunas * linhas + j;
+      indices.push(a, b, a + 1, a + 1, b, b + 1);
+    }
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pontos, 3));
   g.setAttribute('color', new T.Float32BufferAttribute(tintas, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.setIndex(indices);
+  g.computeVertexNormals();
   return g;
 }
