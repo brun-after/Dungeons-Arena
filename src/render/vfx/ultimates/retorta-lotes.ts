@@ -90,6 +90,11 @@ export class LotesAlquimicos {
     deslize:loteDeslize(512),
     petroleo:lote(poca(),material('petroleo'),88),
     azougue:lote(poca(),material('azougue'),120),
+    gel:lote(new THREE.LatheGeometry([
+      [1,0],[.99,.18],[.965,.3],[.94,.34],[.91,.31],[.84,.23],[.76,.26],
+      [.65,.44],[.54,.63],[.43,.76],[.3,.88],[.19,.96],[.09,.99],[0,1],
+    ].map(([r,h])=>new THREE.Vector2(r,h)),48),material('gel'),24),
+    onda:lote(new THREE.TorusGeometry(1,.025,6,40).rotateX(-Math.PI/2),this.fita,48),
     cinza:lote(poca(),material('cinza'),64),
   };
   private readonly grupos=Object.entries(this.lotes);
@@ -102,7 +107,7 @@ export class LotesAlquimicos {
     for (const [nome,{mesh}] of this.grupos) {
       mesh.name='retorta-'+nome;
       // Desenhar o chão antes dos volumes transparentes, e os reflexos por último.
-      mesh.renderOrder=['seiva','trilha','deslize','petroleo','azougue','cinza'].includes(nome)?-2:
+      mesh.renderOrder=['seiva','trilha','deslize','petroleo','azougue','cinza','gel'].includes(nome)?-2:
         nome==='bruma'?-1:nome==='brilho'||nome==='halo'?2:0;
       mesh.visible=false;
       cena.add(mesh);

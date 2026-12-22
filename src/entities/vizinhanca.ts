@@ -20,6 +20,11 @@ interface Grade {
 
 const grades = new WeakMap<EstadoJogo, Grade>();
 
+/** Um deslocamento instantâneo pode mudar de bloco antes do próximo ataque no mesmo tick. */
+export function invalidarVizinhanca(estado: EstadoJogo) {
+  grades.delete(estado);
+}
+
 const chave = (bx: number, by: number) => by * 65_536 + bx;
 
 function gradeDe(estado: EstadoJogo): Grade {

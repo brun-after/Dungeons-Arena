@@ -13,6 +13,10 @@ export interface Nota {
 // Lista editorial pública. Cada mudança tem identidade própria, mesmo na mesma versão.
 // Não incluir segredos nem notas técnicas no cliente. Ver docs/TUTORIAIS.md.
 export const notas: readonly Nota[] = [
+  { id:'retorta-trampolim', data:'21/12/2026', tema:'alquimista', licao:'dose',
+    texto:'Salto explosivo deixa um trampolim por 6 s. Você e aliados podem quicar no lugar ou saltar em uma direção. Inimigos saltam para os lados.' },
+  { id:'retorta-inimigos-grudados', data:'21/12/2026', tema:'alquimista', licao:'resina',
+    texto:'A Resina gruda até Detonar. Atrair e Repelir movem também a vítima e os inimigos que encostarem nela.' },
   { id:'retorta-detonacao-manual', data:'21/12/2026', tema:'alquimista', licao:'resina',
     texto:'Os frascos só explodem quando você usa Detonar no terceiro movimento, mesmo depois de atingir um inimigo.' },
   { id:'retorta-reposicionar', data:'21/12/2026', tema:'alquimista', licao:'mistura',

@@ -55,7 +55,7 @@ test('Alquimista ainda pode atrair a Resina depois que ela gruda e detonar no mo
   await expect(painel).toContainText(/Fixada no cenário|Presa em/);
   await expect(resina).toHaveAttribute('data-legenda','Atrair');
   await usar();
-  await expect(painel).toContainText('No chão');
+  await expect(painel).toContainText(/No chão|Presa em .+Atraída/);
   await expect(detonar).toHaveAttribute('data-retorta','Detonar');
   if (isMobile) await detonar.tap();
   else await page.keyboard.press('KeyX');

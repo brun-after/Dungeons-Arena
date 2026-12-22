@@ -1,5 +1,6 @@
 import { clonarUltimateAlquimica, type UltimateAlquimica } from '../combat/alquimista/ultimates-tipos';
 import { clonarCapturas, type Bomba, type Residuo } from '../combat/alquimista/tipos';
+import type { Trampolim } from '../combat/trampolim';
 import type { PulsoAlquimico } from '../combat/fusao/pulsar';
 import type { CampoTatico } from '../combat/estado-tatico';
 import type { EstadoVariacao } from '../combat/projeteis-variacoes';
@@ -342,6 +343,7 @@ export interface EstadoJogo {
   circulos?: CirculoAlquimico[];
   flechasCravadas?: import('../combat/flechas-impacto').FlechaCravada[];
   bombas?: Bomba[];
+  trampolins?: Trampolim[];
   residuos?: Residuo[];
   ultimatesAlquimicas?: UltimateAlquimica[];
   cargasEmprestadas?: import('../combat/emprestimos').CargaEmprestada[];
@@ -437,7 +439,9 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
     ...(estado.fases ? { fases: estado.fases.map(x => ({ ...x, ...(x.pulso && { pulso: { ...x.pulso, fonte: { ...x.pulso.fonte } } }) })) } : {}),
     ...(estado.solos ? { solos: estado.solos.map((s) => ({ ...s })) } : {}),
     ...(estado.flechasCravadas && { flechasCravadas: estado.flechasCravadas.map(f => ({ ...f, ponta: copiarPonta(f.ponta) })) }),
-    ...(estado.bombas && { bombas: estado.bombas.map(b => ({ ...b, ...clonarCapturas(b), fonte: { ...b.fonte }, ...(b.alvos && { alvos: [...b.alvos] }), ...(b.impactosIrmaos && { impactosIrmaos: b.impactosIrmaos.slice() }), ...(b.oficio && { oficio: { ...b.oficio, atingidos: [...b.oficio.atingidos] } }) })) }),
+    ...(estado.bombas && { bombas: estado.bombas.map(b => ({ ...b, ...clonarCapturas(b), fonte: { ...b.fonte },
+      ...(b.aderidos && { aderidos: b.aderidos.map(a=>({...a})) }),
+      ...(b.alvos && { alvos: [...b.alvos] }), ...(b.impactosIrmaos && { impactosIrmaos: b.impactosIrmaos.slice() }), ...(b.oficio && { oficio: { ...b.oficio, atingidos: [...b.oficio.atingidos] } }) })) }),
     ...(estado.residuos && { residuos: estado.residuos.map(r => ({ ...r, ...(r.corpos && { corpos: [...r.corpos] }),
       ...(r.escorreAte && { escorreAte: {...r.escorreAte} }),
       ...(r.aderidos && { aderidos: r.aderidos.map(a=>({...a})) }),
@@ -445,6 +449,7 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
       ...(r.enraizados && { enraizados: r.enraizados.slice() }),
       ...(r.desviosVisuais && { desviosVisuais: [...r.desviosVisuais] }),
       ...clonarCapturas(r) })) }),
+    ...(estado.trampolins && { trampolins: estado.trampolins.map(t => ({ ...t })) }),
     ...(estado.ultimatesAlquimicas && { ultimatesAlquimicas: estado.ultimatesAlquimicas.map(clonarUltimateAlquimica) }),
     ...(estado.cargasEmprestadas && { cargasEmprestadas: estado.cargasEmprestadas.map(c => ({ ...c })) }),
     ...(estado.circulos ? { circulos: estado.circulos.map(clonarCirculo) } : {}),

@@ -1,6 +1,8 @@
+import type { ContextoSimulacao } from '../../core/contexto';
 import type { EstadoJogo } from '../../core/estado';
 import type { Entidade } from '../../entities/entidade';
 import { recargaRestante } from '../acao';
+import { cabemBombas } from './bombas';
 import { alquimista, contem, controlavel, idFormula, type Formula } from './tipos';
 
 export const equipadas = (e: Entidade) => e.bolsa?.barra.slice(0, 2) ?? e.habilidades.slice(0, 2);
@@ -23,10 +25,16 @@ export function cargasDaRetorta(s: EstadoJogo, e: Entidade) {
   return { total, controlaveis };
 }
 
-export function comandoDaFormula(s: EstadoJogo, e: Entidade, f: Formula) {
+/** O último arremesso pago já ocupa a vaga enquanto o frasco sai da mão. */
+export function noLimiteDeBombas(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade) {
+  return !cabemBombas(s,ctx,e,arremesso(e) ? 1 : 0);
+}
+
+export function comandoDaFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, f: Formula) {
   const id = idFormula(f);
-  if (recargaRestante(s, e.id, id)) {
-    if (!cargasDaRetorta(s,e).controlaveis) return 'recarga';
+  const limite = noLimiteDeBombas(s,ctx,e);
+  if (limite || recargaRestante(s, e.id, id)) {
+    if (!cargasDaRetorta(s,e).controlaveis) return limite ? 'aguardar' : 'recarga';
     return equipadas(e)[0] === id ? 'atrair' : 'repelir';
   }
   if ((e.retorta?.rupturaAte ?? 0) > s.tick) return 'ruptura';

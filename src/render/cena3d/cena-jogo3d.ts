@@ -191,7 +191,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       encantos.quadro(q.estado, vista, o.reduzido?.() ?? false, areas);
       chaos.quadro(areas, q.agoraMs, q.escuro.nivel);
       destrocos.finalizar();
-      retorta.quadro(q.estado, q.agoraMs, vista, q.jogador, q.miraAlquimica);
+      retorta.quadro(q.estado, q.agoraMs, vista, q.jogador, q.miraAlquimica, o.reduzido?.() ?? false);
       vivos.antesDoQuadro();
       placas.antesDoQuadro();
       acampamentos.quadro(q.estado, a, q.agoraMs);

@@ -35,12 +35,12 @@ export function lancarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
   const modelo = retortaDe(ctx, e);
   const mult = (tanque.pressao >= 86 ? 1.25 : tanque.pressao >= 61 ? 1.12 : 1) * (b && modelo === 'destilacao' ? 1.16 : 1);
   const inicio = s.bombas?.length ?? 0;
-  if (!usoDaVia(s, ctx, e, a, b, mira, aliado, !!uso?.beber, out)) {
+  if (!usoDaVia(s, ctx, e, a, b, mira, aliado, !!uso?.beber, out, uso?.limiteBombas)) {
     if (uso?.beber) {
       delete tanque.mutacoes;
       beber(s, ctx, e, a, b, out);
     } else {
-      const bomba = criarBomba(s, ctx, e, a, b, aliado ?? mira);
+      const bomba = criarBomba(s, ctx, e, a, b, aliado ?? mira, uso?.limiteBombas);
       if (bomba) {
         bomba.fonte = { ...fonte, multDano: fonte.multDano * mult };
         if (combo) bomba.combo = combo;
@@ -49,6 +49,7 @@ export function lancarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
         if (aliado) {
           imbuir(s, ctx, e, aliado, a, b);
           bomba.presa = aliado.id;
+          bomba.aliadoXp = aliado.id;
           bomba.transportada = true;
           bomba.x = aliado.x;
           bomba.y = aliado.y;

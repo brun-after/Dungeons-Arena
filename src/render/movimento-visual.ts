@@ -2,6 +2,7 @@
 // montaria saem de render/movimento/corpo-movimento.ts (o ajuste do corpo), que multiplica esta transparência.
 
 import { semVisao } from '../combat/mente';
+import { ticksDe } from '../core/tempo';
 import type { Entidade } from '../entities/entidade';
 import type { ModoDeJogo } from '../modos/modo';
 import { relacao } from '../modos/relacao';
@@ -10,10 +11,13 @@ import type { MovimentoDoAtlas } from './quadros-personagem';
 import type { Golpeado } from './reacao-ao-golpe';
 import type { PoseDeslize } from './vivos/pose-deslize';
 
+export const QUEDA_FRASCO_TRAMPOLIM = ticksDe(100);
+
 /** A pose e os ajustes aplicados ao corpo vivo e ao atlas. */
 export interface AjusteVisual {
   travessia?: TravessiaVisual;
   deslize?: PoseDeslize;
+  quique?: number;
   estado?: MovimentoDoAtlas | null;
   alfa?: number;
   desdeMs?: number;
@@ -39,7 +43,8 @@ export interface Acompanhante { modelo: string; x: number; y: number; alturaPx: 
 
 /** Vida, mana e runa acompanham a altura projetada da figura durante o voo. */
 export function topoDosRotulosEmVoo(e: Entidade, topo: number, alturaProjetada: number): number {
-  return e.escalada || e.movimentoClasse?.modo?.tipo === 'voo' ? topo - alturaProjetada : topo;
+  const m = e.movimentoClasse?.modo;
+  return e.escalada || m?.tipo === 'voo' || m?.trampolim !== undefined ? topo - alturaProjetada : topo;
 }
 
 /** D-170: o invisível (o Arqueiro camuflado) some para o jogador hostil; o aliado o vê translúcido. */
