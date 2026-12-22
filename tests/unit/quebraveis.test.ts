@@ -10,6 +10,7 @@ import { OBSTACULO } from '../../src/world/geografia';
 import { quebrarEm, quebravelEm, saqueDe } from '../../src/combat/quebraveis';
 import type { Comando } from '../../src/core/comandos';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
+import { svgDoItem } from '../../src/data/arte-item';
 import { buscarEntidade, criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
 import { simular, type EventoSimulacao } from '../../src/core/simulacao';
@@ -119,6 +120,46 @@ describe('detonações do Alquimista no cenário', () => {
     expect(dentro.abertoTick).toBe(20);
     expect(c.estado.objetos.filter(o => o.ref === 'fonte_natural')).toMatchObject([{ x: 5, y: 4, abertoTick: 20 }]);
     expect(c.eventos.filter(ev => ev.t === 'quebrou')).toHaveLength(2);
+  });
+});
+
+describe('madeiras da fogueira', () => {
+  const madeiras = ['madeira_murcha', 'madeira_lunar', 'madeira_cantante'];
+
+  it('distingue as quatro madeiras no inventário e explica o uso no fogo', () => {
+    const desenhos = new Set<string>();
+    for (const id of ['madeira_antiga', ...madeiras]) {
+      const item = obter(CONTEUDO.itens.get(id), id);
+      expect(item.tipo).toBe('material');
+      expect(item.descricao).toContain('fogueira');
+      desenhos.add(svgDoItem(item.icone));
+    }
+    expect(desenhos.size).toBe(4);
+  });
+
+  it('a árvore dá madeira especial junto da colheita normal, sem repetir a coleta nem gastar a sorte do combate', () => {
+    const c = cenario('guerreiro', 'mundo');
+    const { largura, altura } = c.ctx.fase;
+    const obstaculos = new Uint8Array(largura * altura).fill(OBSTACULO.arvore);
+    const ctx = { ...c.ctx, fase: { ...c.ctx.fase, obstaculos }, modo: { ...c.ctx.modo, perigo: 'perigoso' as const } };
+    const antes = { ...c.estado.rng };
+    const vistas = new Set<string>();
+    for (let y = 1; y < altura - 1; y++) for (let x = 1; x < largura - 1; x++) {
+      const eventos: EventoSimulacao[] = [];
+      expect(quebrarEm(c.estado, ctx, [{ x, y }, { x, y }], c.j(), eventos)).toBe(1);
+      const coleta = eventos.filter(ev => ev.t === 'coletado');
+      if (!coleta.length) continue;
+      expect(['lenha', 'madeira_antiga']).toContain(coleta[0]?.itemId);
+      expect(coleta.length).toBeLessThanOrEqual(2);
+      if (coleta[1]) {
+        expect(coleta[1].qtd).toBe(coleta[0]?.qtd);
+        vistas.add(coleta[1].itemId);
+      }
+    }
+    expect(vistas).toEqual(new Set(madeiras));
+    const bolsa = obter(c.j().bolsa, 'bolsa');
+    for (const id of madeiras) expect(bolsa.mochila.some(i => i.itemId === id)).toBe(true);
+    expect(c.estado.rng).toEqual(antes);
   });
 });
 

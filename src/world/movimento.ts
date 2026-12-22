@@ -35,7 +35,7 @@ import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { lentidaoPct, movimentoBloqueado } from '../combat/efeitos';
 import type { Mobilidade } from '../combat/habilidades';
-import { sincronizarPosicao, type Entidade } from '../entities/entidade';
+import { montadoNoDruida, sincronizarPosicao, type Entidade } from '../entities/entidade';
 import { regenerarPorPasso } from '../progression/recursos';
 import { msDe, ticksDe } from '../core/tempo';
 import { bloqueia, celulaLivrePara, ordemRotativa } from './colisao';
@@ -310,6 +310,7 @@ function ajustarImpulso(e: Entidade, andou: boolean, freio: number, dtMs: number
 
 /** Integra o movimento de uma única entidade por um tick (usado também pela predição do cliente). */
 export function integrarEntidade(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number, grade?: GradeDeCorpos) {
+  if (montadoNoDruida(e)) return;
   // O servo que embarcou ou assumiu um posto não volta ao destino do salto anterior.
   if (e.movimentoClasse?.modo?.trampolim !== undefined && (e.invocacao?.posto || (e.invocacao?.nevoaAteTick ?? 0) > estado.tick)) {
     delete e.movimentoClasse.modo;

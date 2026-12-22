@@ -86,6 +86,12 @@ e o instante sem dano de toda ultimate. Depois, a forma atual fica **humanoide e
 - **O visual:** o roteiro está em `render/vfx/ultimates/roteiros-aventureiro.ts`. A matéria do animal sobe, a coroa de
   espinhos se fecha e a fera desperta com o gesto dela.
 
+## Montaria aliada
+
+Em forma de lobo, urso, cervo, tatu ou sapo, o Druida pode levar um aliado por vez. O aliado se aproxima a até duas células e usa **E** ou o botão de interação para pedir. O Druida tem cinco segundos para aceitar com **E** ou pelo mesmo botão. Os dois precisam continuar próximos até o aceite.
+
+O Druida conduz o movimento. Qualquer um dos dois pode usar **E** para desmontar. O passageiro também desce ao indicar outro destino no mapa ou usar sua habilidade de movimento. A montaria termina se o Druida perder a forma quadrúpede ou se o vínculo de aliança acabar. Quimera, Forma Primordial e disfarces de poção ficam de fora.
+
 ## O movimento
 
 - **Shift · Corrida astral** — O druida assume a aparência astral do animal da tecla 1 ou da forma atual.

@@ -109,7 +109,7 @@ export const textosMovimento = {
   'movimento.troca_de_corpo': 'Troca de Corpo',
   'movimento.troca_de_corpo.texto': 'Troca de lugar com um servo (o selecionado, ou o mais longe).',
   'movimento.posto_dos_mortos': 'Posto dos Mortos',
-  'movimento.posto_dos_mortos.texto': 'Envie um Servo do ossuário da sua passiva ao ponto mirado, até 10 células mais 1 a cada 10 níveis. Ele fica lá por até 1 min sem atrair monstros e volta se você se afastar mais de 30 células. Use Trocar para trocar de lugar com ele. Se um aliado clicar ou tocar no servo, os dois vêm para o seu lado e o posto se desfaz sem recarga.',
+  'movimento.posto_dos_mortos.texto': 'Envie um Servo do ossuário da sua passiva ao ponto mirado, até 10 células mais 1 a cada 10 níveis. O servo que carrega uma bomba aliada tem prioridade e leva a carga. Ele fica lá por até 1 min sem atrair monstros e volta se você se afastar mais de 30 células. Use Trocar para trocar de lugar com ele. Se um aliado clicar ou tocar no servo, os dois vêm para o seu lado e o posto se desfaz sem recarga.',
   // Marco 60 (05/12/2026, D-215): os movimentos do Alquimista.
   'movimento.solve_et_coagula': 'Propulsão',
   'movimento.solve_et_coagula.texto': 'Descarga da Retorta que impulsiona na direção do movimento, reduz a pressão e cancela a fórmula em preparo.',

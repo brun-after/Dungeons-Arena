@@ -17,7 +17,9 @@ import { destinarDropDoSelo, largarDropDoSelo } from './loot-de-selo';
 import { bloqueada, CORES } from './barracas';
 import { calendarioDaVila, duracaoDoCiclo } from './ciclo';
 import { enviarPeloEntregador, enviarRemessa, soltarLobos } from './entregador';
-import { aliadoDoEscudo, manterDefesa, mexerNaFila, seloAtual } from './selos';
+import { aliadoDoEscudo, gastarDoAcampamento, manterDefesa, mexerNaFila, seloAtual } from './selos';
+import { ehMagiaDaFogueira, MAGIAS_DA_FOGUEIRA } from './magias-fogueira';
+import { fogoAceso } from '../world/fogo-aceso';
 import { pode, gastarParaManter, raioDoAcampamento } from './acampamento-party';
 import { pararMovimento } from '../world/movimento';
 import { pvpEm } from '../modos/regras-por-zona';
@@ -133,14 +135,22 @@ export abstract class SalaDeAcampamentos extends SalaArena {
         if (!acesso.gere || !b || (trocaDeBau && !acesso.propria)) { this.avisar(s, { tipo: 'recusa', motivo: 'sem_permissao' }); break; }
         if (acesso.totem ? trocaDeBau : !trocaDeBau) { this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' }); break; }
         const a = acesso.a;
-        if (acao.recurso === 'acender' || acao.recurso === 'recolher') {
+        const magia = ehMagiaDaFogueira(acao.recurso) ? acao.recurso : null;
+        if (magia || acao.recurso === 'acender' || acao.recurso === 'recolher') {
           const fogo = this.estado.objetos.find(o => o.tipo === 'fogueira' && this.regiaoDe(o)?.id === a.regiao && donoDoAcampamento(o) === acesso.dono);
           if (!fogo) break;
           const eventos: EventoSimulacao[] = [];
-          if (acao.recurso === 'acender') {
+          if (magia) {
+            if (!fogoAceso(fogo, this.estado.tick) || a.acesoAteMs <= b.agora || a.magiaFogueira === magia || (acao.qtd ?? 1) !== 1) {
+              this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' });
+            } else if (gastarDoAcampamento(b.bolsa, a, acesso.participante ?? chaveDoDono(e), MAGIAS_DA_FOGUEIRA[magia].madeira, 1, acesso.propria)) {
+              a.magiaFogueira = fogo.magiaFogueira = magia;
+            } else this.avisar(s, { tipo: 'recusa', motivo: 'sem_item' });
+          } else if (acao.recurso === 'acender') {
             if (!acenderAcampamento(this.estado, this.ctx, fogo, eventos, e, (n) => gastarParaManter(b.bolsa, a, acesso.participante ?? chaveDoDono(e), 'lenha', n))) this.avisar(s, { tipo: 'recusa', motivo: 'sem_item' });
           } else if (fogo.valor !== 0 && fogo.valor <= this.estado.tick) {
             fogo.valor = 0;
+            delete fogo.magiaFogueira;
             eventos.push({ t: 'fogueiraRecolhida', tick: this.estado.tick, dono: acesso.dono, x: fogo.x, y: fogo.y });
           }
           this.registrarMontagem(eventos);

@@ -144,6 +144,7 @@ export interface ObjetoNoMundo {
   arcos?: readonly { x: number; y: number }[];
   biomaColeta?: string;
   nivelFogueira?: number;
+  magiaFogueira?: import('../mundo/magias-fogueira').MagiaDaFogueira;
   ataqueRunicoTick?: number;
   impactoRunicoTick?: number;
   /** D-217: `raio`, o alcance da barreira (cresce com as barracas da party; ausente = 3). */

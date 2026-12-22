@@ -1,6 +1,7 @@
 // 02/11/2026: exército próprio do boss e atenção atraída por combate recente no Mundo.
 import { vizinhosDe } from './vizinhanca';
 import { fogoAceso } from '../world/fogo-aceso';
+import { naLuzLunar } from '../mundo/magias-fogueira';
 import { ninhoDe } from '../world/ninhos';
 import { fatorDaNoite, percepcaoNoEscuro } from '../mundo/noite';
 import { temLuzPropria } from '../combat/luz-propria';
@@ -83,7 +84,7 @@ export function raioDeAtencao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
 export function iluminado(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): boolean {
   if (temLuzPropria(e) || naTrilhaDeLuz(estado, e)) return true;
   const r = ctx.balance.mundo.tocha.raioDoFogo;
-  return estado.objetos.some((o) => fogoAceso(o, estado.tick) && chebyshev(o, e) <= r);
+  return estado.objetos.some((o) => fogoAceso(o, estado.tick) && (chebyshev(o, e) <= r || naLuzLunar(e, o, ctx)));
 }
 
 /**

@@ -20,7 +20,9 @@ import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
-import type { Entidade, PontoVisual } from '../../entities/entidade';
+import { montadoNoDruida, type Entidade, type PontoVisual } from '../../entities/entidade';
+import { rumoDe } from '../../world/movimento';
+import { escalaDoNivel } from '../porte-nivel';
 import { QUEDA_FRASCO_TRAMPOLIM, type AjusteVisual } from '../movimento-visual';
 import { duracaoDoAvancoVisual } from '../vfx/deslizes';
 
@@ -53,6 +55,8 @@ export interface OpcoesCorpoMovimento {
 
 /** Alturas em px de tela. */
 const ALTURA_VOO = 62;
+/** Deslocamento dos pés do passageiro para o quadril assentar no dorso de cada modelo. */
+const SELA_PX: Partial<Record<Animal, number>> = { lobo: 7, urso: 18, sapo: 6, tatu: 8, cervo: 10 };
 /** O salto sobe com a distância (um pulo de 10 células passa de 90 px): um arco de verdade, não um pulinho. */
 const ALTURA_SALTO_POR_CELULA = 9;
 const ALTURA_SALTO_MINIMA = 40;
@@ -153,6 +157,19 @@ export class CorpoEmMovimento {
     const passo = this.passo(e, pos, agoraMs);
     const andando = agoraMs < passo.ateMs, angulo = passo.angulo;
     const a: AjusteVisual = { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0, estado: null, alfa: 1 };
+    if (e.montariaDruida && montadoNoDruida(e) && !e.morto) {
+      const druida = buscarEntidade(estado, e.montariaDruida.outroId);
+      if (druida?.formaCorpo && !montadoNoDruida(druida)) {
+        const ajuste = this.ajuste(druida, agoraMs, estado);
+        const rumo = rumoDe(druida.olhando ?? 'E');
+        // O próprio jogador é previsto e o aliado é interpolado. Ambos usam o mesmo ponto na tela.
+        a.sela = { posicao: this.o.posicao(druida), angulo: Math.atan2(rumo.dy, rumo.dx) };
+        a.estado = 'montar';
+        a.alturaPx = (SELA_PX[druida.formaCorpo] ?? 0) * escalaDoNivel(druida) + (ajuste?.alturaPx ?? 0);
+        a.zMais = (ajuste?.zMais ?? 0) + 1;
+        return a;
+      }
+    }
     let mudou = this.doCompanheiro(e, estado, a);
     const m = e.movimentoClasse?.modo;
     const l = this.lances.get(e.id);

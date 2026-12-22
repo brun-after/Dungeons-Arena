@@ -375,7 +375,8 @@ export class CamadaEntidades {
 
       const voo = !e.morto ? travessias?.find(f => f.atorId === e.id) : undefined;
       const ajuste = this.o.ajuste?.(e, agoraMs) ?? null;
-      const p = voo ? posicaoDaTravessia(voo, tickVisual) : ajuste?.travessia ?? posicaoTracao(e,tickVisual) ?? posicao(e);
+      if (ajuste?.sela && !e.acao) m.angulo = ajuste.sela.angulo;
+      const p = voo ? posicaoDaTravessia(voo, tickVisual) : ajuste?.sela?.posicao ?? ajuste?.travessia ?? posicaoTracao(e,tickVisual) ?? posicao(e);
       // Marco 26 (25/10/2026, D-108): o primeiro quadro só guarda a posição (com NaN, nunca contava como andando).
       if (Number.isNaN(m.visualX) || Math.abs(p.x - m.visualX) > 0.001 || Math.abs(p.y - m.visualY) > 0.001) {
         if (!Number.isNaN(m.visualX)) m.andandoAteMs = ajuste?.deslize ? 0 : agoraMs + ANDANDO_MS;
@@ -403,7 +404,7 @@ export class CamadaEntidades {
         m.sobre.visible = m.raiz.visible;
       }
 
-      const andando = agoraMs < m.andandoAteMs && !e.morto && !ajuste?.deslize;
+      const andando = agoraMs < m.andandoAteMs && !e.morto && !ajuste?.deslize && !ajuste?.sela;
       const escolha = this.fonteDe(e, ctx, ajuste?.modelo);
       // Marco 24 (D-098): o golpe da arma (ou o giro) da ação em curso, e quanto da conjuração já passou.
       if (e.acao) m.maoSecundaria = e.acao.maoSecundaria ?? (!!e.aparencia?.secundaria && e.aparencia.secundaria !== e.aparencia.arma && armaPorBasico.get(e.acao.habilidadeId)?.id === e.aparencia.secundaria);

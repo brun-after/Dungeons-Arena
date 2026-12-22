@@ -55,18 +55,11 @@ export interface Balance {
     aventureiro: { nivelCorte: number; danoMult: number;
       /** D-165: o Rosnar e o Rugido (base, por nível de diferença e teto, em ms). */
       gritoDeFera: { baseMs: number; porNivelMs: number; maxMs: number };
-      /**
-       * Marco 61 (12/12/2026, D-223): o Druida (o falcão, as feras, a marca e as cópias saíram). Na quimera, o doador
-       * vale `doadorPct` e o corpo grande leva mais dano.
-       */
-      /**
-       * Marco 61 (D-223): `danoProprioPct`, o dano próprio a mais do Druida (todas as skills e golpes dele) até `nivelPleno`,
-       * caindo até `danoProprioAltoPct` em `nivelAlto`; contra quem
-       * tem ficha (PvP) vale só `danoProprioPvpPct` desse bônus; o golpe de entrada sai com `danoEntradaPct` do dano dele, sem o bônus.
-       */
-      druida: { duracao: { formaMs: number; quimeraMs: number }; danoProprioPct: number; danoProprioAltoPct: number; nivelPleno: number; nivelAlto: number; danoProprioPvpPct: number; danoEntradaPct: number; quimera: { doadorPct: number; danoRecebidoPct: number };
-        /** 13/12/2026: a Forma Primordial cura `curaPct` da vida máxima (o excedente vira escudo por `escudoMs`) e as skills comuns nela saem na hora, sem mana, com `danoComunsPct` a mais e a recarga em `recargaComunsPct`%. */
-        primordial: { curaPct: number; escudoMs: number; danoComunsPct: number; recargaComunsPct: number } } };
+      /** D-223. A quimera recebe doadorPct do segundo animal e leva mais dano.
+       * O bônus de dano próprio cai entre nivelPleno e nivelAlto e só parte vale no PvP.
+       * O golpe de entrada não recebe o bônus. A Forma Primordial converte cura excedente em escudo
+       * e permite skills comuns instantâneas e sem mana. A montaria só vale em quadrúpedes puros. */
+      druida: typeof balanceJson.ajustesClasses.aventureiro.druida };
     arqueiro: { secundariosMult: number; /** 05/11/2026 (D-132): o alcance que sobra andando, em %. */ alcanceAndandoPct: number;
       /** 14/11/2026 (D-171): o alcance ofensivo sem a Mira cheia (%) e o multiplicador da conjuração das skills. */
       alcanceSemMiraPct: number; conjuracaoMult: number;
@@ -190,6 +183,7 @@ export interface Balance {
    */
   quebraveis: {
     tipos: string[];
+    madeirasExtras: { chancePct: number; itens: string[] };
     saque: Record<'nada' | 'ouro' | 'orbe_hp' | 'orbe_recurso' | 'orbe_efeito', number>;
     ouroMin: number;
     ouroMax: number;
@@ -507,7 +501,9 @@ export interface Balance {
     acampamento: {
       lenhaPorNoite: number; duraMin: number; raioFogo: number; raioDescanso: number; noiteDesde: number; curaPctPorS: number;
       descansoMinS: number; marcaMin: number; bonusDanoPct: number; bonusMin: number; atraiChancePorMinPct: number;
-      atraiDistancia: [number, number]; /** D-217 (06/12/2026): a party no acampamento. */ party: { raioBase: number; raioPorBarraca: number; mesclaExpiraS: number };
+      atraiDistancia: [number, number];
+      magias: { raioRevelacao: number; fraquezaPct: number; raioAtracao: number; atracaoMult: number };
+      /** D-217 (06/12/2026): a party no acampamento. */ party: { raioBase: number; raioPorBarraca: number; mesclaExpiraS: number };
       /** 14/12/2026: quantos selos (ou reforços) o totem inscreve de uma vez. */
       inscricaoMax: number;
     };

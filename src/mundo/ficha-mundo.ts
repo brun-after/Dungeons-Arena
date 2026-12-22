@@ -7,6 +7,7 @@
 
 import { migrarCreditoMana } from '../save/migracao-mana';
 import { lerTipoDeSelo } from './selos';
+import { ehMagiaDaFogueira } from './magias-fogueira';
 import { atualizarItensDaBolsa, itemAtual } from '../progression/itens-retirados';
 import { lerPersonalizacao } from './barracas';
 import type { AcampamentoDaFicha } from './acampamento-sala';
@@ -141,6 +142,7 @@ function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDa
   });
   return { acampamento: {
     lonaDono: lerPersonalizacao(v.lonaDono),
+    ...(ehMagiaDaFogueira(v.magiaFogueira) && { magiaFogueira: v.magiaFogueira }),
     ...(dropsNoChao.length > 0 && { dropsNoChao }),
     ...(typeof v.nivelFogueira === 'number' && { nivelFogueira: Math.max(1, numero(v.nivelFogueira)) }),
     ...(typeof v.simuladoAteMs === 'number' && { simuladoAteMs: numero(v.simuladoAteMs) }),

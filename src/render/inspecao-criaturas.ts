@@ -1,6 +1,7 @@
 // 22/12/2026. O clique usa os corpos do último quadro, já interpolados e elevados pelo
 // relevo. As placas e os modelos vivos do Three também passam por estes rótulos Pixi.
 import { Graphics, GraphicsContext, type Container } from 'pixi.js';
+import { podeTransportar } from '../combat/alquimista/portadores';
 import { especieInspecionavel } from '../combat/segredos-especie';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -59,12 +60,15 @@ export class InspecaoDeCriaturas {
   }
 
   registrar(estado: EstadoJogo, ctx: ContextoSimulacao, local: Entidade | undefined, m: Marcador, e: Entidade, largura: number, raio: number): void {
-    if (!local || m.raiz.alpha <= 0 || !vivo(e) || e.bonecoAte || e.controlador !== 'ia' || e.id === local.id) return;
-    if (e.arquetipo === 'jogador' || e.bolsa) return;
-    const npc = e.invocacao?.comportamento === 'escoltado' || ehNpcAliado(estado, e);
-    if (!npc && (!especieInspecionavel(ctx, e) || relacao(local, e, ctx.modo) !== 'hostil')) return;
+    if (!local || m.raiz.alpha <= 0 || !vivo(e) || e.bonecoAte || e.id === local.id) return;
+    // Na mira da Manopla o toque no corpo deve valer mesmo acima da célula dos pés.
+    const portador = local.retorta?.preparo && (e.arquetipo === 'jogador' || e.invocacao?.necromancia === 'servo')
+      && podeTransportar(estado, ctx, local, e);
+    if (!portador && (e.controlador !== 'ia' || e.arquetipo === 'jogador' || e.bolsa)) return;
+    const npc = !portador && (e.invocacao?.comportamento === 'escoltado' || ehNpcAliado(estado, e));
+    if (!portador && !npc && (!especieInspecionavel(ctx, e) || relacao(local, e, ctx.modo) !== 'hostil')) return;
     const { x, y, zIndex: z } = m.raiz;
-    const ponto = npc ? null : this.ponto(x - largura / 2, y + m.topo - 6, m.raiz.alpha);
+    const ponto = npc || portador ? null : this.ponto(x - largura / 2, y + m.topo - 6, m.raiz.alpha);
     const base = m.silhueta.visible ? -m.topo : (m.vivo?.visible ? m.vivo.y : m.figura3d?.raiz.y ?? 0) + raio * 0.35;
     this.alvos.push({ e, npc, x, z, raio, topo: y + m.topo, base: y + base, ponto });
   }

@@ -18,6 +18,7 @@ import { quebrarNaDetonacao } from './cenario';
 import { atrairEscombros, espalharEscombros, vagasDeEscombros } from './escombros';
 import { construirEfeito } from '../registro-efeitos';
 import { caminhoFormula } from './oficio';
+import { podeTransportar } from './portadores';
 import { contem, idFormula, par, type Bomba, type Formula, type Preparo } from './tipos';
 
 export const ponto = (p: Celula): Celula => ({ x: Math.round(p.x), y: Math.round(p.y) });
@@ -25,7 +26,10 @@ export const distancia = (a: Celula, b: Celula) => Math.hypot(a.x - b.x, a.y - b
 export function proximos(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: Celula, raio: number, afeta = podeFerir) {
   const local = ponto(c);
   return vizinhosDe(s, local.x, local.y, Math.ceil(raio + 1))
-    .filter(o => o !== e && vivo(o) && afeta(e, o, ctx.modo) && distancia(o, c) <= raio && tiroLivre(s, ctx, local, o))
+    .filter(o => o !== e && vivo(o) && afeta(e, o, ctx.modo) && distancia(o, c) <= raio &&
+      // Na zona de PvP o servo do mesmo grupo não deve virar vítima da própria carga.
+      !(o.invocacao?.necromancia === 'servo' && (afeta === podeFerir || afeta === podeAtingir) && podeTransportar(s, ctx, e, o)) &&
+      tiroLivre(s, ctx, local, o))
     .sort((a, b) => distancia(a, c) - distancia(b, c) || (a.id < b.id ? -1 : 1));
 }
 export function aquecido(s: EstadoJogo, o: Entidade) {

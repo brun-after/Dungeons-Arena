@@ -1,9 +1,11 @@
 import { desenhoDaVeste } from './desenhos-de-veste';
 import { ehIcone, ICONES } from './icones';
 import { ICONES_DE_ESSENCIA } from './icones-essencias';
+import { ICONES_DE_MADEIRA } from './icones-madeiras';
 
 const DESENHOS: Readonly<Record<string, string>> = {
   ...ICONES_DE_ESSENCIA,
+  ...ICONES_DE_MADEIRA,
   pocao: '<path fill="url(#vidro)" d="M9 3h6v5l4.4 7.8q2 4.7-2.9 5.3h-9q-4.9-.6-2.9-5.3L9 8Z"/><path fill="url(#rubi)" d="M7.1 14q3-1 5.3.2t4.5-.2l1.6 3q.8 2.6-2.3 2.7H7.8q-3-.1-2.3-2.7Z"/><path fill="url(#couro)" d="M9 2h6v4H9Z"/><path fill="none" stroke="#fff1db" d="m8.4 12-1.6 3.1m.3 2.8.4.5"/>',
   espada: '<path fill="url(#aco)" d="m7.6 14.1 9.5-11 4.6-.9-1 4.7-10.4 10.3Z"/><path fill="none" stroke="#f6e6c9" d="m9.5 14.9 10-10.6"/><path fill="url(#couro)" d="m7.1 15.9 1.5 1.5-3.9 4.2-2-2Z"/><path fill="url(#ouro)" d="m5.2 13.9 6.2 5.4-1.5 1.2-6-5.2Z"/>',
   elmo: '<path fill="url(#aco)" d="M3.9 14.7 4.7 8Q7 2.7 12.3 2.5 18.4 2.6 20 9.6l.4 5.7-2 5-3.3-1.6-1.4-5.5-4.1.1-1.1 5.8-3.1 1.4Z"/><path fill="url(#ouro)" d="M4.4 12.1Q12 8.3 20 12l.1 2.1q-7.7-3.8-16 .1Z"/><path fill="none" stroke="#f6e6c9" d="M6.4 8.8q1.5-3.5 4.1-4.1m.8 7.4-.5 4.6"/>',

@@ -20,6 +20,7 @@ import type { FichaDoMundo } from './ficha-mundo';
 export interface AcampamentoDaFicha {
   dropsNoChao?: import('./loot-de-selo').DropNoChao[];
   nivelFogueira?: number;
+  magiaFogueira?: import('./magias-fogueira').MagiaDaFogueira;
   simuladoAteMs?: number;
   xpAusente?: { instante: number; valor: number };
   lonaDono?: BarracaDoAcampamento['estilo'];
@@ -90,6 +91,7 @@ export function registrarAcampamentos(eventos: readonly EventoSimulacao[], regia
       a.nivelFogueira = ev.nivelFogueira ?? f.personagem.nivel;
       a.posicaoCaixa = { x: ev.caixaDx, y: ev.caixaDy };
     }
+    if (ev.t !== 'acampamentoMontado') delete a.magiaFogueira;
     if (ev.t === 'fogueiraRecolhida') a.acesoAteMs = 0;
     if (ev.t === 'acampamentoAceso') a.acesoAteMs = agoraMs + msDe(ev.ateTick - tick);
     f.acampamento = a;
@@ -106,7 +108,7 @@ export function garantirAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
   const id = `acamp_${regiao}_${dono}`;
   const ateTick = a.acesoAteMs > agoraMs ? estado.tick + ticksDe(a.acesoAteMs - agoraMs) : a.acesoAteMs ? -1 : 0;
   const selo = seloAtual(a, agoraMs);
-  estado.objetos.push(novoObjeto(id, 'fogueira', a.x, a.y, { ref, valor: ateTick, nivelFogueira: a.nivelFogueira ?? ficha.personagem.nivel, protecao: { circulo: a.dia !== diaDoCiclo(agoraMs, ctx.balance.mundo.ciclo) || (a.circulo ?? 12) > 0, selos: selo ? [selo.tipo] : [] } }));
+  estado.objetos.push(novoObjeto(id, 'fogueira', a.x, a.y, { ref, valor: ateTick, ...(ateTick > estado.tick && a.magiaFogueira && { magiaFogueira: a.magiaFogueira }), nivelFogueira: a.nivelFogueira ?? ficha.personagem.nivel, protecao: { circulo: a.dia !== diaDoCiclo(agoraMs, ctx.balance.mundo.ciclo) || (a.circulo ?? 12) > 0, selos: selo ? [selo.tipo] : [] } }));
   const caixa = [...(a.posicaoCaixa ? [a.posicaoCaixa] : []), { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }].map((d) => ({ x: a.x + d.x, y: a.y + d.y })).find((c) => passavel(ctx.fase, c.x, c.y));
   const totem = [...(a.posicaoTotem ? [a.posicaoTotem] : []), { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 0 }, { x: 0, y: -1 }].map(d => ({ x: a.x + d.x, y: a.y + d.y })).find(c => passavel(ctx.fase, c.x, c.y) && (c.x !== caixa?.x || c.y !== caixa.y));
   if (totem) estado.objetos.push(novoObjeto(`${id}_totem`, 'totem_acampamento', totem.x, totem.y, { ref }));
@@ -176,7 +178,7 @@ export function avisoDaCaixa(b: Balcao, acesso: CaixaAberta): AvisoDoMundo {
   const opcoes = opcoesDoAcampamento(b, a, propria, compartilhada, acesso.gere);
   const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
   if (acesso.totem) return { tipo: 'banco', caixa: true, itens: [], ouro: 0, slots: 0, titulo: 'Totem do acampamento',
-    gestao: { nivelFogueira: a.nivelFogueira ?? 1, fogoMs: Math.max(0, a.acesoAteMs - b.agora), circulo: a.circulo ?? 12, grau: a.grau ?? 0, fila: itensDaFila(a, b.agora), saude: saudeDoAcampamento(a, b.agora, b.ctx.balance.mundo.ciclo) },
+    gestao: { ...(a.acesoAteMs > b.agora && a.magiaFogueira && { magiaFogueira: a.magiaFogueira }), nivelFogueira: a.nivelFogueira ?? 1, fogoMs: Math.max(0, a.acesoAteMs - b.agora), circulo: a.circulo ?? 12, grau: a.grau ?? 0, fila: itensDaFila(a, b.agora), saude: saudeDoAcampamento(a, b.agora, b.ctx.balance.mundo.ciclo) },
     opcoes: [...(a.acesoAteMs && a.acesoAteMs <= b.agora ? [{ chave: 'recolher', nome: 'Recolher as brasas' }] : []), ...opcoes.filter(op => op.chave !== 'party' && op.chave !== 'pessoal')] };
   return { tipo: 'banco', itens: bau.itens.map(i => ({ ...i })), ouro: bau.ouro, slots: slots(b, acesso), caixa: true,
     titulo: compartilhada ? 'Baú da party' : 'Meu baú pessoal', opcoes: opcoes.filter(op => op.chave === 'party' || op.chave === 'pessoal') };

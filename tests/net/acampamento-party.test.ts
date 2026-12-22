@@ -61,6 +61,43 @@ function montar() {
 }
 
 describe('acampamento da party', () => {
+  it('o totem consome uma madeira por magia, respeita a gestão e não cobra por recusas', () => {
+    const { s, entrar, acampar, doAcampamento } = montar();
+    const dona = entrar('u1', 'Dona', 'p1'), gestora = entrar('u2', 'Lia', 'p2');
+    acampar(dona, 0);
+    s.definirGrupo('u1', 'g');
+    s.definirGrupo('u2', 'g');
+    const a = obter(dona.f.acampamento, 'acampamento');
+    const totem = obter(doAcampamento('totem_acampamento', 'p1')[0], 'totem');
+    const fogo = obter(doAcampamento('fogueira', 'p1')[0], 'fogo');
+    const mochila = obter(dona.e().bolsa, 'bolsa').mochila;
+    mochila.push({ invId: 'feixe', itemId: 'lenha', ref: null, qtd: 3 });
+    a.caixa.itens.push({ invId: 'antiga', itemId: 'madeira_antiga', ref: null, qtd: 2 });
+    dona.interagir(totem);
+    dona.acao({ a: 'manter', recurso: 'afastar' });
+    expect(fogo.magiaFogueira).toBeUndefined();
+    expect(a.caixa.itens[0]?.qtd).toBe(2);
+    dona.acao({ a: 'manter', recurso: 'acender' });
+    dona.acao({ a: 'manter', recurso: 'afastar' });
+    dona.acao({ a: 'manter', recurso: 'afastar' });
+    expect(a.caixa.itens[0]?.qtd).toBe(1);
+    expect(fogo.magiaFogueira).toBe('afastar');
+    const lunar = { invId: 'lunar', itemId: 'madeira_lunar', ref: null, qtd: 2 };
+    obter(gestora.e().bolsa, 'bolsa').mochila.push(lunar);
+    gestora.interagir(totem);
+    gestora.acao({ a: 'manter', recurso: 'revelar' });
+    expect(lunar.qtd).toBe(2);
+    dona.acao({ a: 'acampamento', op: 'acesso', nome: 'Lia', nivel: 'gestao' });
+    gestora.interagir(totem);
+    gestora.acao({ a: 'manter', recurso: 'revelar' });
+    expect(lunar.qtd).toBe(1);
+    expect(gestora.avisos().at(-1)).toMatchObject({ tipo: 'banco', gestao: { magiaFogueira: 'revelar' } });
+    gestora.acao({ a: 'manter', recurso: 'afastar' });
+    expect(a.caixa.itens[0]?.qtd).toBe(1);
+    expect(fogo.magiaFogueira).toBe('revelar');
+    expect(a.magiaFogueira).toBe('revelar');
+  });
+
   it('o arqueiro inscreve orbes com a runa de raio e recebe uma recusa se sair do alcance do totem', () => {
     const { entrar, acampar, doAcampamento } = montar();
     const dona = entrar('u1#1', 'Lia', 'personagem-lia', 'arqueiro');

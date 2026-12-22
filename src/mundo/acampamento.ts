@@ -1,4 +1,5 @@
 import { gastarMaterial } from './selos';
+import { revelarNaFogueira } from './magias-fogueira';
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
@@ -64,6 +65,7 @@ export function montarAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, e:
 export function acenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoMundo, saida: EventoSimulacao[], ator: Entidade, gastar?: (unidades: number) => boolean): boolean {
   const lenha = ctx.balance.mundo.acampamento.lenhaPorNoite;
   if (o.valor !== 0 || !ator.bolsa || !(gastar ? gastar(lenha) : gastarMaterial(ator.bolsa, 'lenha', lenha))) return false;
+  delete o.magiaFogueira;
   o.valor = ctx.modo.amanhecerTick ?? estado.tick + ticksDe(ctx.balance.mundo.ciclo.minutos.noite * 60_000);
   saida.push({ t: 'acampamentoAceso', tick: estado.tick, objetoId: o.objetoId, dono: donoDoAcampamento(o), x: o.x, y: o.y, ateTick: o.valor });
   return true;
@@ -77,7 +79,14 @@ export const apagadaDeAcampamento = (o: ObjetoNoMundo, tick: number): boolean =>
  * dela) a acende.
  */
 export function processarAcampamentos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], inicio: number): void {
-  if (!estado.objetos.some((o) => apagadaDeAcampamento(o, estado.tick))) return;
+  if (!ctx.modo.acampamento) return;
+  let apagada = false;
+  for (const o of estado.objetos) {
+    if (o.tipo !== 'fogueira') continue;
+    if (o.magiaFogueira === 'revelar') revelarNaFogueira(estado, ctx, o);
+    if (apagadaDeAcampamento(o, estado.tick)) apagada = true;
+  }
+  if (!apagada) return;
   const raio = ctx.balance.mundo.acampamento.raioFogo;
   const fim = saida.length;
   for (let i = inicio; i < fim; i++) {
@@ -139,9 +148,10 @@ export function conferirAcampamentos(
   }
   if (!noite) return;
   for (const o of fogos) {
-    if (!ehDeAcampamento(o)) continue;
+    if (o.magiaFogueira === 'afastar') continue;
+    const atrai = o.magiaFogueira === 'atrair';
     const rng = criarRng(hashTexto(`${o.objetoId}/atrai/${String(tick)}`));
-    if (aleatorio(rng) * 100 * 60 >= a.atraiChancePorMinPct) continue;
-    nascerPerto(o, a.atraiDistancia[0], a.atraiDistancia[1], `${o.objetoId}:${String(tick)}`);
+    if (aleatorio(rng) * 100 * 60 >= a.atraiChancePorMinPct * (atrai ? a.magias.atracaoMult : 1)) continue;
+    nascerPerto(o, a.atraiDistancia[0], atrai ? a.magias.raioAtracao : a.atraiDistancia[1], `${o.objetoId}:${String(tick)}`);
   }
 }

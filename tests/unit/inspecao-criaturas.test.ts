@@ -56,6 +56,23 @@ function preparar(cena3d = false, modo = 'campanha') {
   return { quadro, tela, camada, inimigo, heroi, pontos, estado, mundo, ctx };
 }
 
+it.each([false, true])('com a Resina preparada o corpo do aliado recebe o toque sem abrir a ficha (3D: %s)', tres => {
+  const { quadro, tela, camada, inimigo, heroi, pontos, estado, ctx } = preparar(tres);
+  const classe = ctx.conteudo.classes.get('guerreiro');
+  if (!classe) throw new Error('Faltou a classe do aliado');
+  const aliado = criarJogador(classe, 'aliado', inimigo.x, inimigo.y, ctx.balance);
+  aliado.equipe = heroi.equipe;
+  aliado.controlador = 'remoto';
+  estado.entidades.splice(1, 1, aliado);
+  quadro();
+  expect(camada.inspecionar(tela(0, -10))).toBeNull();
+  heroi.retorta = { pressao: 0, preparo: { a: 'resina' } };
+  quadro();
+  expect(camada.inspecionar(tela(0, -10))).toMatchObject({ id: aliado.id, ponto: false });
+  expect(pontos()).toHaveLength(0);
+  camada.destruir();
+});
+
 it.each(['mundo', 'cooperativo', 'livre'])('o ponto acompanha o monstro no estado e no patch do cliente em %s', modo => {
   const { ctx, estado, heroi, inimigo, camada, pontos } = preparar(true, modo);
   heroi.controlador = 'remoto';

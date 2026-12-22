@@ -1,4 +1,5 @@
 import { celulaOcupada } from '../combat/geometria';
+import { podeTransportar } from '../combat/alquimista/portadores';
 import { lancaDoMago } from '../combat/mago';
 import { especieInspecionavel } from '../combat/segredos-especie';
 import type { Celula, Comando } from '../core/comandos';
@@ -103,6 +104,10 @@ export function criarCliquesDoMapa(o: Opcoes) {
       return false;
     }
     if (o.miraPocao.tocar(hostil?.id, c) || o.movToque.tocar(c)) return false;
+    if (eu?.retorta?.preparo && visivel && podeTransportar(mundo, ctx, eu, visivel)) {
+      suporte.tocar(celulaOcupada(visivel), visivel.id);
+      return false;
+    }
     if (visivel && acerto.ponto) {
       abrirCriatura(visivel);
       return false;

@@ -1,4 +1,5 @@
 import { criarCliquesDoMapa } from './cliques-do-mapa';
+import { acaoMontaria } from './montaria-druida';
 import { botaoDoMago } from './mago';
 import { botaoDaFlecha } from './flechas';
 import { criarPainelRetorta } from './painel-retorta';
@@ -207,7 +208,11 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   if (o.zoomInicial) camera.zoom = o.zoomInicial; let visao: ControleVisao | null = null;
   const bus = new Barramento<EventosDaSimulacao>();
   let controles: Controles | null = null;
-  const interagir = () => { cliques.cancelar(); emitir({ t: 'interagir' }); };
+  const interagir = () => {
+    cliques.cancelar();
+    const eu = jogador();
+    emitir((eu && acaoMontaria(o.estado(), ctx, eu)) ?? { t: 'interagir' });
+  };
   const ap = montarApresentacao({
     destinoMapa: o.destinoMapa,
     observador: o.partyVisaoForcada === true,
