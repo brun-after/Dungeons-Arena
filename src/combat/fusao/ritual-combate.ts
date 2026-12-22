@@ -111,7 +111,7 @@ function manifestar(st: EstadoJogo, ctx: ContextoSimulacao, p: RitualAtivo, ator
     const tem = (tipo: TipoEfeito) => alvo.efeitos.some(f => f.tipo === tipo && f.ateTick > st.tick);
     const foco = doacao === 'dardo' && !i ? 1 + r.doacao.focoPct / 100 : 1;
     const tempo = (ms: number) => Math.round(ms * (doacao === 'selo' ? 1 + r.doacao.duracaoPct / 100 : 1));
-    const ferir = (pct: number) => aplicarDanoDerivado(st, ctx, ator, alvo, parcela(alvo, pct * foco), saida);
+    const ferir = (pct: number) => aplicarDanoDerivado(st, ctx, ator, alvo, parcela(alvo, pct * foco), saida, teto(alvo));
     const curar = (pct: number) => aplicar(alvo, 'cura', parcela(alvo, pct * foco));
     switch (runa) {
       case 'fogo':

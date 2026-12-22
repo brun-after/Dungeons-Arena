@@ -75,12 +75,13 @@ describe('Raiz Vampira com runa', () => {
   it.each([['ia', 400], ['remoto', 200]] as const)('Sepultamento só prolonga a prisão na terceira batida contra %s', (controlador, extraMs) => {
     const c = cena('terra');
     c.presa.controlador = controlador;
-    const tempo = () => obter(c.presa.efeitos.find(f => f.tipo === 'enraizado')).ateTick - c.st.tick;
+    const fimDaPrisao = () => obter(c.presa.efeitos.find(f => f.tipo === 'enraizado')).ateTick;
     c.lancar();
+    const antes = fimDaPrisao();
     c.pulso();
-    const antes = tempo();
+    expect(fimDaPrisao()).toBe(antes);
     c.pulso();
-    expect(tempo()).toBe(antes + ticksDe(extraMs));
+    expect(fimDaPrisao()).toBe(antes + ticksDe(extraMs));
     expect(c.sinais()).toMatchObject([{ fase: 'impacto', duracaoMs: extraMs }]);
   });
 
@@ -88,6 +89,15 @@ describe('Raiz Vampira com runa', () => {
     const c = cena('terra', 'pluminha');
     c.completar();
     expect(c.presa.efeitos.some(f => f.tipo === 'enraizado')).toBe(false);
+    expect(c.sinais()).toHaveLength(0);
+  });
+
+  it('Sepultamento não estende a prisão de outra ação do mesmo conjurador', () => {
+    const c = cena('terra');
+    aplicarEfeito(c.st, ctx, c.presa, construirEfeito('enraizado', { duracaoMs: 5000 }), c.ator, null, c.saida);
+    c.st.tick++;
+    c.completar();
+    expect(c.presa.efeitos.find(f => f.tipo === 'enraizado')?.ateTick).toBe(ticksDe(5000));
     expect(c.sinais()).toHaveLength(0);
   });
 
@@ -138,14 +148,17 @@ describe('Raiz Vampira com runa', () => {
     const golpe = (acaoId: number, deCampo = false) =>
       aplicarImpacto(c.st, ctx, c.presa, { fonte, hab, acaoId, indice: 0, deCampo }, c.saida);
     golpe(2, true);
-    expect(vizinho.hp).toBe(vizinho.hpMax);
+    // O campo descarrega o estado eletrizado comum. O nó de cobre ainda espera um golpe direto.
+    expect(vizinho.hp).toBeLessThan(vizinho.hpMax);
+    expect(c.sinais()).toMatchObject([{ fase: 'inicio' }]);
+    const antesDoArco = vizinho.hp;
     const hp = c.presa.hp;
     golpe(3);
     const arco = Math.round(Math.min((hp - c.presa.hp) * 0.25, raiz * 0.2));
     expect(arco).toBeGreaterThan(0);
-    expect(vizinho.hpMax - vizinho.hp).toBe(arco);
+    expect(antesDoArco - vizinho.hp).toBe(arco);
     golpe(4);
-    expect(vizinho.hpMax - vizinho.hp).toBe(arco);
+    expect(antesDoArco - vizinho.hp).toBe(arco);
     expect(c.sinais()).toMatchObject([{ fase: 'inicio' }, { fase: 'impacto', destinoId: 'outro' }]);
   });
 
@@ -153,6 +166,8 @@ describe('Raiz Vampira com runa', () => {
     const c = cena('veneno');
     c.lancar();
     const previsto = (c.presa.hpMax - c.presa.hp) * 3;
+    // Mede o dano base sem o bônus temporário da marca de Trevas, verificado separadamente.
+    c.presa.efeitos = c.presa.efeitos.filter(e => e.tipo !== 'marcado');
     posicionar(c.presa, 8, 5);
     c.pulso();
     const hp = c.presa.hp;
@@ -163,6 +178,22 @@ describe('Raiz Vampira com runa', () => {
     c.avancar(1000);
     expect(hp - c.presa.hp).toBe(Math.round(previsto * 0.15));
     expect(c.st.raizesRituais).toBeUndefined();
+  });
+
+  it('Parasita considera a marca de Trevas apenas nas parcelas em que ela ainda está ativa', () => {
+    const c = cena('veneno');
+    c.lancar();
+    const marca = obter(c.presa.efeitos.find(e => e.tipo === 'marcado'));
+    const total = Math.round((c.presa.hpMax - c.presa.hp) * 3 * 0.15);
+    posicionar(c.presa, 8, 5);
+    c.pulso();
+    for (let i = 1; i <= 3; i++) {
+      const hp = c.presa.hp;
+      c.avancar(1000);
+      const base = Math.round(total * i / 3) - Math.round(total * (i - 1) / 3);
+      const fator = marca.ateTick > c.st.tick ? 1 + marca.pct / 100 : 1;
+      expect(hp - c.presa.hp).toBe(Math.round(base * fator));
+    }
   });
 
   it.each(['purificar', 'retirada', 'renascer', 'terminar'])('Parasita não explode ao %s', causa => {

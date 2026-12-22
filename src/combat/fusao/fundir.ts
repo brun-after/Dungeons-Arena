@@ -226,7 +226,7 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
     chave: id,
     icone: idDoIconeDeMagia(id, simbolos),
     nome: '',
-    ...(extraordinaria ? { extraordinaria, sinalRitual: ritual } : ritual && { ritual }),
+    ...(ritual && (extraordinaria ? { extraordinaria, sinalRitual: ritual } : { ritual })),
     ...(fenomeno && {
       fenomeno, elemento,
       visual: { cor: elemento ? ctx.conteudo.elementos.get(elemento)?.cor ?? null : null, conjuracao: null, viagem: null, impacto: null, som: nucleo.visual?.som ?? null, camera: 'leve', projetil: null },

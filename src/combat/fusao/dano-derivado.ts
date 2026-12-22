@@ -10,10 +10,10 @@ import { retirarVida } from '../reserva-necromante';
 
 /** A fração do golpe já inclui os bônus do autor. Aplica as defesas do novo alvo
  * sem repetir crítico, estados, roubo de vida ou ganchos de um segundo golpe. */
-export function aplicarDanoDerivado(st: EstadoJogo, ctx: ContextoSimulacao, atacante: Entidade, alvo: Entidade, dano: number, saida: EventoSimulacao[]): number {
+export function aplicarDanoDerivado(st: EstadoJogo, ctx: ContextoSimulacao, atacante: Entidade, alvo: Entidade, dano: number, saida: EventoSimulacao[], limite = Infinity): number {
   const tick = st.tick;
   if (!vivo(alvo) || !podeFerir(atacante, alvo, ctx.modo) || imuneADano(alvo, tick)) return 0;
-  const bruto = Math.round(dano * multiplicadorDanoRecebido(alvo, tick) * protecaoInicial(st, ctx, alvo, atacante));
+  const bruto = Math.min(limite, Math.round(dano * multiplicadorDanoRecebido(alvo, tick) * protecaoInicial(st, ctx, alvo, atacante)));
   if (bruto <= 0) return 0;
   const efetivo = retirarVida(alvo, absorverEscudo(alvo, bruto, tick));
   if (efetivo > 0) {

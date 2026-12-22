@@ -4,11 +4,13 @@ import { aplicarPatch, GeradorDePatches } from '../../src/arena/patches';
 import { fonteDaHabilidade, iniciarAcao, processarAcoes } from '../../src/combat/acao';
 import { idGerada } from '../../src/combat/chave-habilidade';
 import { definicaoDe, resolverHabilidade } from '../../src/combat/compilar-habilidade';
+import { aplicarEfeito } from '../../src/combat/efeitos';
 import { ELEMENTOS, type Elemento } from '../../src/combat/elementos';
 import { FAMILIAS, familiaDaParte, type Familia } from '../../src/combat/fusao/fenomenos';
 import { idDaFusao } from '../../src/combat/fusao/receita';
 import { iniciarRitual, resolverRituais } from '../../src/combat/fusao/ritual-combate';
 import { parametrosDoRitual, type RitualVisual } from '../../src/combat/fusao/rituais';
+import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { clonarEstado, criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { posicionar } from '../../src/entities/entidade';
@@ -23,7 +25,7 @@ function obter<T>(v: T | null | undefined): T {
   if (v == null) throw new Error('Ausente');
   return v;
 }
-const partes = ['projetil_fogo', 'explosao_gelo'];
+const partes = ['projetil_fogo', 'chuva_gelo'];
 const id = (runa: Elemento) => idDaFusao({ partes, runas: [runa], material: null });
 
 describe('composição sem catálogo de receitas por ID', () => {
@@ -125,6 +127,16 @@ describe('o ritual respeita o aviso e a simulação', () => {
     if (runa === 'trevas' || runa === 'sagrado') expect(ator.hp).toBeGreaterThan(obter(antes.entidades[0]).hp);
     if (runa === 'terra') expect(ator.efeitos.some(e => e.tipo === 'escudo_acumulado')).toBe(true);
     if (runa === 'vento') expect(ator.efeitos.some(e => e.tipo === 'acelerado')).toBe(true);
+  });
+
+  it('a vulnerabilidade não amplia o dano do pulso acima do teto de vida', () => {
+    const { st, ator, alvo, saida, armar } = sala('fogo');
+    aplicarEfeito(st, ctx, alvo, construirEfeito('exposto', { pct: 50, duracaoMs: 3000 }), ator, null, saida);
+    const p = armar();
+    p.potencia = alvo.hpMax;
+    st.tick = p.tick;
+    resolverRituais(st, ctx, saida);
+    expect(alvo.hpMax - alvo.hp).toBe(Math.floor(alvo.hpMax * r.maxVidaPct / 100));
   });
 
   it('uma transmutação real lança um único aviso mesmo com pulsos múltiplos', () => {

@@ -180,8 +180,9 @@ export function acompanharRaiz(st: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
   if (p.sinapse || p.vagem !== undefined || p.ventoPreso) {
     sinalRitual(saida, st.tick, ator, ritual, 'fim', ator, presa, ms, 0, acaoId);
   }
-  if (ritual.runa === 'terra' && prisao && vivo(presa) && prisao.inicioTick === st.tick) {
-    // Estende somente o controle desta batida. Não cria outro estado se o alvo resistiu.
+  if (ritual.runa === 'terra' && prisao && vivo(presa) && prisao.inicioTick >= p.inicio) {
+    // Enraizado ignora reaplicações. A prisão iniciada na primeira batida ainda pode estar ativa.
+    // Prolonga a expiração dessa prisão, sem renovar o tempo inicial nem alongar um controle anterior.
     const extra = entreJogadores(st, ator, presa) ? r.terra.pvpMs : r.terra.criaturaMs;
     prisao.ateTick += ticksDe(extra);
     sinalRitual(saida, st.tick, ator, ritual, 'impacto', presa, presa, extra, 0, acaoId);
