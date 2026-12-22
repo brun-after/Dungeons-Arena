@@ -28,7 +28,7 @@ import type { PaletaTema } from '../world/temas';
 import { desenharDecoracao } from './decoracao';
 import { paletaDe } from './terreno';
 import { texturaDoIcone } from './icones-textura';
-import { texturaDoLoot } from './icone-do-chao';
+import { IconeDoChao, texturaDoLoot } from './icone-do-chao';
 import { chama, esfera, desenharObjetoDoMundo } from './objetos-mundo';
 import { aplicarLuzDoMundo, chamaDaLuz, ehLuzDoMundo } from './luzes-do-mundo';
 import type { ObjetosPreRenderizados } from './objetos-3d';
@@ -78,7 +78,7 @@ export class CamadaObjetos {
   private readonly halos = new Map<string, Sprite>();
   private readonly camadaHalo: Container;
   private texturaHalo: Texture | null = null;
-  private readonly itens = new Map<string, { visual: Container; quantidade: Text; desenho: Sprite; sombra: Sprite }>();
+  private readonly itens = new Map<string, IconeDoChao>();
   /** Marco 26 (D-113): os quebráveis, um Graphics por objeto, desenhado uma vez (o enfeite não anima). */
   private readonly quebras = new Map<string, Graphics>();
   /** Marco 31 (D-130): os objetos repintados, um sprite por objeto e a chave do desenho que ele mostra. */
@@ -114,6 +114,7 @@ export class CamadaObjetos {
     /** 16/11/2026 (D-184): quem joga aqui; a luz de XP só aparece para o dono. */
     private readonly idLocal: string | null = null,
     private readonly imagemDoLoot: (itemId: string) => HTMLImageElement | undefined = () => undefined, // D-218: o ícone da mochila
+    private readonly atlasLoot?: (itemId: string) => Texture | undefined,
   ) {
     this.camadaHalo = camada;
     camada.addChild(this.g);
@@ -518,10 +519,8 @@ export class CamadaObjetos {
         continue;
       }
       if (o.tipo === 'item') {
-        const cor = COR_RARIDADE[(o.itemId && this.raridadeDe(o.itemId)) || 'comum'];
-        g.circle(cx, cy, 16 + pulso).fill({ color: cor, alpha: 0.2 });
         vistos.add(o.objetoId);
-        this.desenharItem(o, cx, cy, iso ? proj : undefined);
+        this.desenharItem(o, cx, cy, pulso, iso ? proj : undefined);
         continue;
       }
       // Marco 31 (D-130): de cima, os que têm desenho repintado, com os pés um pouco abaixo do centro da célula.
@@ -624,36 +623,24 @@ export class CamadaObjetos {
     this.pintado(o, `quebravel:${tipo}:${variante}`, desenho, g.x, g.y, camada, g.zIndex + 0.001);
   }
 
-  /** Usa o mesmo desenho da mochila; no isométrico ele fica legível, sem achatar com o piso. */
-  private desenharItem(o: ObjetoNoMundo, cx: number, cy: number, proj?: Projecao): void {
-    // 06/12/2026 (D-218): o ícone da mochila em versão leve, um por item (render/icone-do-chao.ts); até ele, o genérico.
-    const textura = (o.itemId ? texturaDoLoot(o.itemId, () => this.imagemDoLoot(o.itemId ?? '')) : undefined) ?? texturaDoIcone((o.itemId && this.iconeDe(o.itemId)) || 'pergaminho', 'item');
+  /** No isométrico o item e o halo acompanham o relevo sem achatar a ilustração. */
+  private desenharItem(o: ObjetoNoMundo, cx: number, cy: number, pulso: number, proj?: Projecao): void {
+    const id = o.itemId;
+    const textura = (id ? this.atlasLoot?.(id) ?? texturaDoLoot(id, this.imagemDoLoot) : undefined)
+      ?? texturaDoIcone((id && this.iconeDe(id)) || 'pergaminho', 'item');
     if (!textura) return;
     let item = this.itens.get(o.objetoId);
-    if (!item) {
-      const visual = new Container();
-      const sombra = new Sprite(textura);
-      sombra.anchor.set(0.5);
-      sombra.width = sombra.height = 30;
-      sombra.tint = 0x10151c;
-      sombra.position.set(1.5, 1.5);
-      const desenho = new Sprite(textura);
-      desenho.anchor.set(0.5);
-      desenho.width = desenho.height = 28;
-      const quantidade = new Text({ text: '', style: { fontSize: 12, fontWeight: 'bold', fill: 0xffffff, stroke: { color: 0x10151c, width: 3 } } });
-      quantidade.position.set(8, 5);
-      visual.addChild(sombra, desenho, quantidade);
-      item = { visual, quantidade, desenho, sombra };
+    if (!item || item.id !== id) {
+      item?.visual.destroy({ children: true });
+      item = new IconeDoChao(id, textura, COR_RARIDADE[(id && this.raridadeDe(id)) || 'comum']);
       this.itens.set(o.objetoId, item);
     }
-    if (item.desenho.texture !== textura) { item.desenho.texture = item.sombra.texture = textura; item.desenho.width = item.desenho.height = 28; item.sombra.width = item.sombra.height = 30; }
+    item.atualizar(textura, o.valor, pulso);
     const camada = proj && this.emPe ? this.emPe.camada : this.camadaHalo;
     if (item.visual.parent !== camada) camada.addChild(item.visual);
     const p = proj ? proj.projetar(cx, cy) : { x: cx, y: cy, z: cy };
     item.visual.position.set(p.x, p.y - (proj ? 9 : 0));
     item.visual.zIndex = p.z;
-    const qtd = o.valor > 1 ? `×${o.valor}` : '';
-    if (item.quantidade.text !== qtd) item.quantidade.text = qtd;
   }
 
   /** `tMs` 0 com movimento reduzido (sem flutuar). */
