@@ -171,6 +171,7 @@ export interface Balance {
    * `folgaCorpoACorpo` e `trocaCorpoACorpo`. O direcional a mais de `anguloCancelaGraus` do alvo cancela.
    */
   seguirAlvo: {
+    raioMaximo: number;
     folgaDistancia: number;
     folgaCorpoACorpo: number;
     trocaDistancia: number;

@@ -26,7 +26,7 @@ import { lerMovimentos, TIPOS_MOVIMENTO, type MovimentoDaClasse, type Parametros
 export { lerMovimentos, TIPOS_MOVIMENTO, type MovimentoDaClasse, type ParametrosMovimento, type TipoMovimento };
 import { buscarEntidade } from '../core/estado';
 import { escolher } from '../core/rng';
-import { posicionar, vivo, type Entidade, type ModoDeMovimento } from '../entities/entidade';
+import { posicionar, renovarSeguimento, vivo, type Entidade, type ModoDeMovimento } from '../entities/entidade';
 import { fatorDeRecargaDasPecas } from './efeitos-de-peca';
 import { podeFerir } from '../modos/relacao';
 import { emCombate } from '../progression/buffs';
@@ -174,6 +174,7 @@ function gastarCarga(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, m:
   // Marco 46 (D-189): as perneiras encurtam a recarga.
   const fator = (!ehPrincipal(m) && emCombate(estado, ctx, e) ? ctx.balance.movimentoClasse.recargaEmCombatePct / 100 : 1) * fatorDeRecargaDasPecas(ctx, e);
   mc.cargas[m.id] = [...prontas, estado.tick + ticksDe(p.recargaMs * fator)];
+  renovarSeguimento(e);
   return true;
 }
 

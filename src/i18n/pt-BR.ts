@@ -309,7 +309,7 @@ export const ptBR = {
   'config.sensibilidadeZoom': 'Sensibilidade do zoom (roda e pinça)',
   'config.cameraNoMouse': 'A câmera olha para onde o mouse aponta',
   'config.cameraNaBorda': 'No modo janela, o cursor na borda da tela move a câmera',
-  'config.seguirAlvo': 'Seguir o alvo (andar até ele ficar no alcance)',
+  'config.seguirAlvo': 'Seguir o alvo em um raio de 5 células. Usar uma habilidade manualmente renova o raio.',
   'config.runaDaClasse': 'Runa da classe sobre os personagens',
   'config.iconeMonstruario': 'Ícone do Monstruário sobre os inimigos',
   'config.controles': 'Controles',

@@ -194,6 +194,7 @@
     "pesoRaridade": { "comum": 60, "incomum": 28, "raro": 10, "epico": 2, "lendario": 1, "ultima": 0 }
   },
   "seguirAlvo": {
+    "raioMaximo": 5,
     "folgaDistancia": 0.3333,
     "folgaCorpoACorpo": 1,
     "trocaDistancia": 1,

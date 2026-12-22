@@ -2,7 +2,7 @@ import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import type { Celula } from '../../core/comandos';
-import { vivo, type Entidade } from '../../entities/entidade';
+import { renovarSeguimento, vivo, type Entidade } from '../../entities/entidade';
 import { podeTransportar, portadorEm } from './portadores';
 import { tiroLivre } from '../linha-de-tiro';
 import { acaoBloqueada } from '../efeitos';
@@ -41,6 +41,7 @@ function usar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, uso: Uso,
   // Trocar a Retorta durante a conjuração não perde a vaga do arremesso já pago.
   if (!uso.beber) uso.limiteBombas = limiteDeBombas(ctx,e);
   if (!iniciarAcao(estado, ctx, e, id, alvo, saida, false, undefined, uso)) return;
+  renovarSeguimento(e);
   if (b) {
     registrarRecarga(estado, chaveRecarga(e.id, b.id), b.recargaMs * (1 + perfilPara(ctx, e, b).recargaPct / 100), b);
   }

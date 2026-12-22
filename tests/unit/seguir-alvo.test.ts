@@ -65,19 +65,77 @@ describe('seguir alvo (D-121)', () => {
     expect(c.j().x).toBe(4);
   });
 
-  it('acompanha o alvo mais lento por várias células sem bater no corpo dele', () => {
+  it('acompanha sem bater no alvo, para em 5 células e só ganha mais 5 com uma habilidade manual aceita', () => {
     const c = cena('guerreiro', [['b', 5, 5]]);
     c.j().atributos.destreza = 100;
     c.tick({ t: 'seguirAlvo', ligado: true }, { t: 'selecionarAlvo', alvo: 'b', travar: true });
     const b = c.ent('b');
+    const distancia = (x: number, y: number) => Math.hypot(c.j().px - x, c.j().py - y);
     for (let i = 1; i <= 120; i++) {
       b.px = 5 + 0.035 * i;
       b.x = Math.round(b.px);
       c.tick();
       expect(b.px - c.j().px).toBeGreaterThan(0.85);
+      expect(distancia(2, 5)).toBeLessThanOrEqual(5 + 1e-9);
     }
-    expect(c.j().px).toBeGreaterThan(7);
+    expect(distancia(2, 5)).toBeCloseTo(5);
     expect(c.j().alvoSelecionado).toBe('b');
+    expect(c.j().ultimoBasicoTick).toBeDefined();
+    c.estado.recargas.j_redemoinho = c.estado.tick + 100;
+    c.tick({ t: 'usarHabilidade', id: 'redemoinho' });
+    c.ticks(15);
+    expect(c.j().origemSeguimento).toEqual({ x: 2, y: 5 });
+    delete c.estado.recargas.j_redemoinho;
+    const { px, py } = c.j();
+    c.tick({ t: 'usarHabilidade', id: 'redemoinho' });
+    expect(c.j().origemSeguimento).toEqual({ x: px, y: py });
+    c.ticks(25);
+    for (let i = 1; i <= 165; i++) {
+      b.px = 9.2 + 0.035 * i;
+      b.x = Math.round(b.px);
+      c.tick();
+      expect(distancia(px, py)).toBeLessThanOrEqual(5 + 1e-9);
+    }
+    expect(distancia(px, py)).toBeCloseTo(5);
+  });
+
+  it('respeita o círculo na diagonal mesmo com origem fracionária e alta velocidade', () => {
+    const c = cena('guerreiro', [['b', 5, 8]]);
+    c.j().px = 2.25;
+    c.j().atributos.destreza = 100;
+    c.tick({ t: 'seguirAlvo', ligado: true }, { t: 'selecionarAlvo', alvo: 'b', travar: true });
+    const b = c.ent('b');
+    const distancia = () => Math.hypot(c.j().px - 2.25, c.j().py - 5);
+    for (let i = 1; i <= 120; i++) {
+      b.px = 5 + 0.035 * i;
+      b.py = Math.min(10, 8 + 0.035 * i);
+      b.x = Math.round(b.px);
+      b.y = Math.round(b.py);
+      c.tick();
+      expect(distancia()).toBeLessThanOrEqual(5 + 1e-9);
+    }
+    expect(distancia()).toBeCloseTo(5);
+  });
+
+  it('mantém o centro entre abates e trocas de alvo, sem limitar a caminhada manual', () => {
+    const c = cena('guerreiro', [['a', 6, 5], ['b', 9, 5], ['c', 11, 5]]);
+    c.tick({ t: 'seguirAlvo', ligado: true }, { t: 'selecionarAlvo', alvo: 'a', travar: false });
+    for (const id of ['a', 'b']) {
+      c.ticks(70);
+      c.ent(id).morto = true;
+      c.ent(id).hp = 0;
+      c.tick();
+    }
+    c.ticks(50);
+    expect(c.j().alvoSelecionado).toBe('c');
+    expect(c.j().px).toBeCloseTo(7);
+    c.tick({ t: 'selecionarAlvo', alvo: null });
+    c.tick({ t: 'selecionarAlvo', alvo: 'c', travar: true });
+    c.ticks(10);
+    expect(c.j().px).toBeCloseTo(7);
+    c.tick({ t: 'mover', dir: 'E' });
+    c.ticks(5);
+    expect(c.j().px).toBeGreaterThan(7);
   });
 
   it('na barreira ampliada da party pausa o básico e a perseguição, mas permite sair a pé', () => {

@@ -48,7 +48,8 @@ import { processarSolos } from '../combat/solos';
 import { alvoDaUltimate, aoUsarUltimateAlquimica, processarCirculosAlquimicos, selecionarCirculo } from '../combat/circulos';
 import { processarRiosDePrata } from '../combat/movimento-alquimista';
 import { processarCanais } from '../combat/entrega/canal';
-import { montadoNoDruida, vivo } from '../entities/entidade';
+import { montadoNoDruida, renovarSeguimento, vivo } from '../entities/entidade';
+import { ehBasico } from '../combat/basico';
 import { acompanharDruida, desmontar, interagirMontaria } from '../combat/druida/montaria';
 import { skinValida } from '../entities/skins';
 import { alertarNinhos, filtroDeAtivacao, processarIa } from '../entities/ia';
@@ -250,9 +251,12 @@ function aplicarComandos(
       case 'ataqueBasico':
         iniciarAcao(estado, ctx, ator, ator.ataqueBasico, cmd.alvo, saida);
         break;
-      case 'usarHabilidade':
-        if (!pedirFormula(estado, ctx, ator, cmd.id, cmd.alvo, saida)) iniciarAcao(estado, ctx, ator, cmd.id, cmd.alvo, saida, false, cmd.pressao);
+      case 'usarHabilidade': {
+        if (pedirFormula(estado, ctx, ator, cmd.id, cmd.alvo, saida)) break;
+        const iniciou = iniciarAcao(estado, ctx, ator, cmd.id, cmd.alvo, saida, false, cmd.pressao);
+        if (iniciou && cmd.pressao !== 'iniciar' && !ehBasico(ator, cmd.id)) renovarSeguimento(ator);
         break;
+      }
       case 'selecionarAlvo': {
         // Marco 60 (D-215): o círculo do Alquimista como alvo; escolher outra coisa larga o círculo.
         if (cmd.circulo !== undefined) {
@@ -305,7 +309,10 @@ function aplicarComandos(
         break;
       case 'usarUltimate':
         // 06/12/2026: com um círculo escolhido, a ultimate do Alquimista vai a ele (combat/circulos/ultimate.ts).
-        if (usarUltimate(estado, ctx, ator, alvoDaUltimate(estado, ctx, ator, cmd.alvo), saida)) aoUsarUltimateAlquimica(estado, ctx, ator);
+        if (usarUltimate(estado, ctx, ator, alvoDaUltimate(estado, ctx, ator, cmd.alvo), saida)) {
+          renovarSeguimento(ator);
+          aoUsarUltimateAlquimica(estado, ctx, ator);
+        }
         break;
       // Marco 6 (13/10/2026): mochila, equipamento e pontos de atributo.
       case 'equipar':

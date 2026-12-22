@@ -39,7 +39,7 @@ import { montadoNoDruida, sincronizarPosicao, type Entidade } from '../entities/
 import { regenerarPorPasso } from '../progression/recursos';
 import { msDe, ticksDe } from '../core/tempo';
 import { bloqueia, celulaLivrePara, ordemRotativa } from './colisao';
-import { corpoCabe, suavizarCaminho, type Barreira } from './corpo';
+import { corpoCabe, distanciaAteBorda, suavizarCaminho, type Barreira } from './corpo';
 import { passavel, tipoEm } from './fase';
 import { seloImpedePasso } from '../mundo/selos';
 import { podePisarNoRefugio } from './refugio';
@@ -505,9 +505,13 @@ function andarNoTick(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, sa
     } else {
       return total;
     }
-    // O alvo pode se mover dentro da célula entre dois planos. Corta o trecho
-    // na interseção com o círculo de folga antes de acionar a colisão física.
+    // Limita o trecho ao raio do jogador e à distância segura do corpo do alvo.
     if (wp && e.seguindo?.andando) {
+      const origem = e.origemSeguimento;
+      if (origem) {
+        trecho = Math.min(trecho, distanciaAteBorda(e.px - origem.x, e.py - origem.y, ux, uy, ctx.balance.seguirAlvo.raioMaximo));
+        if (trecho <= EPS) e.seguindo.novaBuscaTick = estado.tick + 5;
+      }
       const alvo = buscarEntidade(estado, e.seguindo.id);
       if (alvo) {
         const dx = alvo.px - e.px, dy = alvo.py - e.py;
@@ -516,12 +520,12 @@ function andarNoTick(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, sa
         const margem = distanciaDeSeguimento(ctx);
         if (frente > 0 && Math.abs(lateral) < margem) {
           trecho = Math.min(trecho, frente - Math.sqrt(margem ** 2 - lateral ** 2));
-          if (trecho <= EPS) {
-            pararMovimento(e);
-            e.seguindo.andando = false;
-            return total;
-          }
         }
+      }
+      if (trecho <= EPS) {
+        pararMovimento(e);
+        e.seguindo.andando = false;
+        return total;
       }
     }
     // Quem anda olha para onde vai (Marco 24, D-097), salvo se está golpeando alguém.
@@ -701,6 +705,9 @@ function escorregar(e: Entidade, sx: number, sy: number, estado: EstadoJogo, ctx
 
 /** O corpo da entidade cabe em (x, y): terreno, muralhas e quem a bloqueia (só barra quem se aproxima). */
 function cabe(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: ContextoSimulacao, grade?: GradeDeCorpos, semTronco = false, h0?: number): boolean {
+  // Desvios de colisão e pousos de escalada podem sair do rumo planejado.
+  const origem = e.seguindo?.andando && !naTirolesa(e) && e.origemSeguimento;
+  if (origem && (x - origem.x) ** 2 + (y - origem.y) ** 2 > ctx.balance.seguirAlvo.raioMaximo ** 2 + EPS) return false;
   if (!podePisarNoRefugio(estado, ctx, e, x, y)) return false;
   const r = raioNoTerreno(e,ctx);
   // Marco 40 (D-164): quem voa passa por cima dos telhados das casas.
