@@ -11,6 +11,7 @@ import elementos from '../data/elementos.json';
 import { svgDoItem } from '../data/arte-item';
 import { ehIcone, ICONES, mioloDaMagia } from '../data/icones';
 import { ehSigilo, mioloDoSigilo } from '../data/sigilos';
+import { miniaturaDoLoot } from './miniatura-loot';
 
 export { svgDoIcone } from '../data/icones';
 
@@ -76,8 +77,17 @@ function ilustracaoEquipada(item: Item) {
   return formas[`../assets/inventario/formas/${nome}.webp`] ?? ilustracao(base ?? chave);
 }
 
-/** Arte colorida para itens; controles e habilidades conservam seus símbolos. */
-export function iconeDoItem(id: string, item?: Item | null): HTMLImageElement {
+/** Vários itens têm o mesmo símbolo. A arte do chão e dos menus é escolhida pelo ID do item. */
+export function iconeDoItem(item: Item | undefined, reserva = 'circulo'): HTMLElement {
+  const miniatura = item && miniaturaDoLoot(item.id);
+  if (!miniatura) return imagemAvulsaDoItem(item, reserva);
+  if (item.tipo === 'equipamento') miniatura.classList.add('arte-equipamento');
+  return miniatura;
+}
+
+/** Equipamentos gerados e itens sem recorte ainda precisam de uma imagem decodificável pelo chão. */
+export function imagemAvulsaDoItem(item: Item | undefined, reserva = 'circulo'): HTMLImageElement {
+  const id = item?.icone ?? reserva;
   const img = document.createElement('img');
   img.className = 'icone';
   img.alt = '';

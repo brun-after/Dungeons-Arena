@@ -2500,7 +2500,18 @@ svg.icone {
   height: 1.35em;
 }
 
-.icone-item :is(svg,img).icone {
+.miniatura-loot {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  vertical-align: middle;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-clip: padding-box;
+}
+
+.icone-item .icone {
   width: 1.4em;
   height: 1.4em;
 }
@@ -2705,7 +2716,7 @@ body.toque .log-combate {
 .botao-consumivel:active {
   transform: scale(0.94);
 }
-.botao-consumivel :is(svg,img).icone {
+.botao-consumivel .icone {
   flex-shrink: 0;
   width: 24px;
   height: 24px;
@@ -4422,7 +4433,7 @@ body.movimento-reduzido .borda-controle {
   height: 44px;
   flex-shrink: 0;
 }
-.icone-item.equipamento-ilustrado img.arte-equipamento {
+.icone-item.equipamento-ilustrado .arte-equipamento {
   width: 42px;
   height: 42px;
   object-fit: contain;

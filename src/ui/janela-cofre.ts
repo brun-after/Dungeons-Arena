@@ -109,7 +109,7 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
     if (!naEntrega) {
       b.addEventListener('dblclick', () => { mover(lado, i, i.qtd); });
     }
-    b.append(iconeDoItem(item?.icone ?? i.itemId, item));
+    b.append(iconeDoItem(item, i.itemId));
     if (i.qtd > 1) b.append(el('span', 'qtd-casa', `×${String(i.qtd)}`));
     if (!naEntrega) tornarArrastavel({ el: b, lado, soltar: () => { mover(lado, i, i.qtd); } }, colunaDe);
     b.title = naEntrega ? nome(i) : t(lado === 'bau' ? 'mundo.cofre.dicaTirar' : 'mundo.cofre.dicaGuardar', { nome: nome(i) });
@@ -278,7 +278,7 @@ function barraDoEscolhido(
     return barra;
   }
   const item = itemDe(i.itemId);
-  barra.append(iconeDoItem(item?.icone ?? i.itemId, item), el('span', 'nome-cofre', nome(i)));
+  barra.append(iconeDoItem(item, i.itemId), el('span', 'nome-cofre', nome(i)));
   const q = i.qtd > 1 ? seletorDeQuantidade(i.qtd, `qtd-${i.invId}`, nome(i)) : null;
   if (q) barra.append(q.el);
   const texto = t(lado === 'bau' ? 'mundo.cofre.tirar' : 'mundo.cofre.guardar');

@@ -35,6 +35,9 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   await expect(loja.locator('[data-chave="comprar-aceleracao_mente_comum"]')).toBeVisible();
   const tomo = loja.locator('[data-chave="comprar-tomo_potencial"]');
   await expect(tomo).toContainText('10000');
+  const arteLoja = loja.locator('.linha-item:has([data-chave="comprar-tomo_potencial"]) .miniatura-loot');
+  await expect(arteLoja).toBeVisible();
+  const recorte = await arteLoja.evaluate(el => getComputedStyle(el).backgroundPosition);
   await tomo.click();
   await expect(tomo).toContainText('10000');
   await expect(loja.locator('[data-ouro]')).toHaveAttribute('data-ouro', '90000');
@@ -57,7 +60,11 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   await page.getByRole('button', { name: /Abrir a mochila/ }).click();
   const mochila = page.getByRole('dialog', { name: 'Mochila' });
   await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
-  await mochila.getByRole('button', { name: 'Usar: Tomo do potencial', exact: true }).click();
+  const usarTomo = page.getByRole('button', { name: 'Usar: Tomo do potencial', exact: true });
+  const arteMochila = mochila.locator('.linha-item').filter({ has: usarTomo }).locator('.miniatura-loot');
+  await expect(arteMochila).toBeVisible();
+  await expect(arteMochila).toHaveCSS('background-position', recorte);
+  await usarTomo.click();
   if (isMobile) await page.getByRole('button', { name: /Abrir a mochila/ }).click();
   await mochila.getByRole('button', { name: /^Habilidades/ }).click();
   await expect(mochila.locator('[data-pontos-habilidade]')).toHaveAttribute('data-pontos-habilidade', '1');

@@ -59,7 +59,7 @@ export function criarBarraConsumiveis(ctx: ContextoSimulacao, emitir: (c: Comand
       const rotulo = tecla ? t('consumiveis.usarComTecla', { nome: item.nome, tecla }) : t('consumiveis.usar', { nome: item.nome });
       b.title = rotulo;
       b.setAttribute('aria-label', rotulo);
-      b.append(iconeDoItem(item.icone));
+      b.append(iconeDoItem(item));
       if (j) {
         const nome = document.createElement('span');
         nome.className = 'nome';

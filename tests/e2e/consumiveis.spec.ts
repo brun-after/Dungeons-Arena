@@ -29,6 +29,15 @@ test('P abre as quatro receitas iniciais dentro de Criar', async ({ page }) => {
   expect(await cards.evaluateAll((els) => els.map((e) => e.getAttribute('data-pocao')))).toEqual([
     'pocao_vida', 'pocao_mana', 'pocao_vida_maior', 'pocao_mana_maior',
   ]);
+  // As quatro variantes compartilham o símbolo "pocao", mas a arte acompanha cada item.
+  const frascos = cards.locator('h4 .miniatura-loot');
+  await expect(frascos).toHaveCount(4);
+  const posicoes = await frascos.evaluateAll(els => els.map(el => getComputedStyle(el).backgroundPosition));
+  expect(new Set(posicoes).size).toBe(4);
+  await expect(frascos.nth(1)).toHaveCSS('filter', 'none');
+  const vida = page.locator('.barra-consumiveis [data-item="pocao_vida"] .miniatura-loot');
+  expect(await vida.evaluate(el => getComputedStyle(el).backgroundPosition)).toBe(posicoes[0]);
+  await expect(vida).toHaveCSS('background-image', /^url\(/);
   await page.keyboard.press('p');
   await expect(modal).toHaveCount(0);
 });
