@@ -44,6 +44,7 @@ import { podeAjudar, podeFerir } from '../modos/relacao';
 import { compreender } from '../progression/compreensao';
 import { dispararGanchosDe, passivosDe } from '../progression/ganchos-do-portador';
 import { resistenciaPct, sinergiasAtivas } from './elementos';
+import { fatorDaMagia, tipoDeMagia } from './segredos-especie';
 import { reagir } from './reacoes';
 import { absorcaoPct } from './afinidade';
 import { estenderNoClima, multiplicadorClima } from './clima';
@@ -128,7 +129,8 @@ function multiplicadorRecebido(estado: EstadoJogo, ctx: ContextoSimulacao, alvo:
   const elemental = passa(comPenetracao(resistenciaPct(ctx, alvo, hab.elemento, tick), penPct));
   const m = partesDoGolpe(ctx, alvo, hab, tick, elemental, passa);
   if (m <= 0) return 0;
-  return multiplicadorDanoRecebido(alvo, tick) * m * (1 + sinergiaPct / 100) * (1 - auraDeDefesaPct(estado, ctx, alvo) / 100) * (1 - reducaoNoCirculoPct(estado, ctx, alvo) / 100);
+  const magia = fatorDaMagia(estado, ctx, alvo, tipoDeMagia(hab));
+  return multiplicadorDanoRecebido(alvo, tick) * m * magia * (1 + sinergiaPct / 100) * (1 - auraDeDefesaPct(estado, ctx, alvo) / 100) * (1 - reducaoNoCirculoPct(estado, ctx, alvo) / 100);
 }
 
 /**

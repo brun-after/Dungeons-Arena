@@ -65,7 +65,8 @@ export interface OpcoesPonteiro {
   /** Marco 53 (D-203): o cursor na borda desliza a câmera (no modo janela; Configurações). */
   cameraNaBorda?: () => boolean;
   /** A célula tocada (para achar quem está nela) e o ponto contínuo exato. `false`: não andou (selecionou um alvo). */
-  aoIrPara: (celula: Celula, ponto: Celula) => boolean;
+  aoIrPara: (celula: Celula, ponto: Celula, tela: Celula, seguindo: boolean) => boolean;
+  cancelarClique?: () => void;
   /** D-115: o mouse guiando como o joystick (sem isto, o mouse se comporta como o toque). */
   guiar?: {
     /** O personagem local na tela (px do alvo), ou null sem personagem. */
@@ -140,7 +141,7 @@ export function ligarPonteiro(alvo: HTMLElement, opcoes: OpcoesPonteiro): Pontei
     const celula = camera.celulaSob(p.x, p.y);
     if (ultimaCelula && ultimaCelula.x === celula.x && ultimaCelula.y === celula.y) return true;
     ultimaCelula = celula;
-    return opcoes.aoIrPara(celula, camera.pontoSob(p.x, p.y));
+    return opcoes.aoIrPara(celula, camera.pontoSob(p.x, p.y), p, gesto === 'seguindo');
   };
 
   const emitirRumo = (novo: Rumo) => {
@@ -176,6 +177,7 @@ export function ligarPonteiro(alvo: HTMLElement, opcoes: OpcoesPonteiro): Pontei
       // D-115: o botão do meio ou o direito arrastam a câmera; o esquerdo anda na hora.
       pontos.set(ev.pointerId, { x: p.x, y: p.y, inicioX: p.x, inicioY: p.y, tipo: 'mouse' });
       if (ev.button !== 0) {
+        opcoes.cancelarClique?.();
         gesto = 'arrastando';
         return;
       }
@@ -199,6 +201,7 @@ export function ligarPonteiro(alvo: HTMLElement, opcoes: OpcoesPonteiro): Pontei
         if (atual) irParaPonto(atual);
       }, SEGURAR_MS);
     } else if (pontos.size === 2) {
+      opcoes.cancelarClique?.();
       const m = medidasPinca();
       if (m) {
         gesto = 'pinca';
@@ -243,6 +246,7 @@ export function ligarPonteiro(alvo: HTMLElement, opcoes: OpcoesPonteiro): Pontei
     if (gesto === 'pendente') {
       const zonaMorta = ponto.tipo === 'mouse' ? ZONA_MORTA_MOUSE_PX : ZONA_MORTA_TOQUE_PX;
       if (Math.hypot(p.x - ponto.inicioX, p.y - ponto.inicioY) > zonaMorta) {
+        opcoes.cancelarClique?.();
         gesto = 'arrastando';
         clearTimeout(temporizador);
         camera.arrastar(p.x - ponto.inicioX, p.y - ponto.inicioY);
@@ -254,13 +258,14 @@ export function ligarPonteiro(alvo: HTMLElement, opcoes: OpcoesPonteiro): Pontei
   };
 
   const aoSoltar = (ev: PointerEvent) => {
+    if (ev.type === 'pointercancel') opcoes.cancelarClique?.();
     if (mouse && ev.pointerId === mouse.id) {
       // Depois de guiar, soltar para na hora (como soltar o joystick); o clique curto segue até o ponto.
       if (mouse.guiando) {
         emitirRumo(PARADO);
         // Marco 53 (D-203): um clique um pouco mais longo, sem arrastar, continua sendo "ir até lá".
         const curto = performance.now() - mouse.desdeMs <= CLIQUE_ATE_MS && Math.hypot(mouse.x - mouse.inicioX, mouse.y - mouse.inicioY) <= ZONA_MORTA_MOUSE_PX * 2;
-        if (curto) {
+        if (curto && ev.type === 'pointerup') {
           ultimaCelula = null;
           irParaPonto({ x: mouse.inicioX, y: mouse.inicioY });
         }

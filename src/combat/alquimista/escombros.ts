@@ -12,6 +12,7 @@ import { muralhaEm } from '../tatica';
 import { aplicarEfeito } from '../efeitos';
 import { tiroLivre } from '../linha-de-tiro';
 import { construirEfeito } from '../registro-efeitos';
+import { fatorDaMagia } from '../segredos-especie';
 import { distanciaAoFio } from './cenario';
 import { idFormula, registrarCaptura, type FocoDeCaptura } from './tipos';
 
@@ -38,7 +39,7 @@ function colidir(s: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, foco: Fo
     const n = Math.min(quantidade, 2 - choques.filter(id => id === alvo.id).length);
     if (n <= 0) continue;
     for (let i=0; i<n; i++) choques.push(alvo.id);
-    const valor = Math.round(ctx.balance.tatica.colisaoDano * n / 4);
+    const valor = Math.round(ctx.balance.tatica.colisaoDano * n / 4) * fatorDaMagia(s, ctx, alvo, 'escombros');
     if (valor) aplicarEfeito(s,ctx,alvo,construirEfeito('dano_direto',{valor}),
       {id:dono.id, x:de.x, y:de.y, habilidadeId},null,out);
     quantidade -= n;

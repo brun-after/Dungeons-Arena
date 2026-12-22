@@ -287,10 +287,13 @@ describe('mecânicas de arena dos chefes', () => {
 });
 
 describe('o monstruário no diário', () => {
-  it('as 54 criaturas entram no diário, e cada uma tem lore e dica (os comuns, também o terreno)', () => {
+  it('as 54 criaturas das dimensões e os encontros especiais entram no diário com lore e dica', () => {
     const c = cena();
     const criaturas = entradasDoDiario(c.ctx).filter((e) => e.tipo === 'criatura');
-    expect(criaturas).toHaveLength(54);
+    expect(criaturas.filter(e => preset(e.id.slice(9)).dimensao)).toHaveLength(54);
+    expect(criaturas.filter(e => !preset(e.id.slice(9)).dimensao).map(e => e.id).sort()).toEqual([
+      'criatura:arvore_viva', 'criatura:reflexo_do_sonho', 'criatura:sombra_roubada',
+    ]);
     const textos: Record<string, string> = textosFilo;
     for (const e of criaturas) {
       const p = preset(e.id.slice(9));

@@ -12,13 +12,15 @@ export class QuadroAlvo {
   private readonly nome = document.createElement('span');
   private readonly cadeado = document.createElement('span');
   private readonly vida = document.createElement('div');
+  private readonly ficha = document.createElement('button');
   private readonly preenchimento = document.createElement('div');
   /** Texto anunciado (alvo e trava); muda só quando um dos dois muda. */
   private readonly anuncio = document.createElement('span');
   private ultimo = '';
   private readonly afinidade = document.createElement('span');
 
-  constructor(private readonly descreverAfinidade: (alvo: Entidade) => string | null = () => null) {
+  constructor(private readonly descreverAfinidade: (alvo: Entidade) => string | null = () => null,
+    private readonly inspecao?: { temFicha: (eu: Entidade, e: Entidade) => boolean; abrirCriatura: (e: Entidade) => void }) {
     this.elemento.className = 'quadro-alvo';
     this.elemento.hidden = true;
     this.nome.className = 'nome-alvo';
@@ -32,13 +34,17 @@ export class QuadroAlvo {
     this.anuncio.className = 'so-leitor';
     this.anuncio.setAttribute('aria-live', 'polite');
     this.afinidade.className = 'afinidade-alvo';
-    this.elemento.append(this.cadeado, this.nome, this.vida, this.afinidade, this.anuncio);
+    this.ficha.type = 'button';
+    this.ficha.className = 'ponto-monstruario';
+    this.ficha.textContent = 'i';
+    this.elemento.append(this.cadeado, this.nome, this.ficha, this.vida, this.afinidade, this.anuncio);
   }
 
   atualizar(jogador: Entidade | undefined, alvo: Entidade | undefined): void {
     const visivel = !!jogador && !!alvo && !alvo.morto;
     const travado = visivel && jogador.alvoTravado;
-    const chave = visivel ? `${alvo.id}/${alvo.hp}/${alvo.hpMax}/${alvo.nivel}/${travado}` : '';
+    const temFicha = visivel && !!this.inspecao?.temFicha(jogador, alvo);
+    const chave = visivel ? `${alvo.id}/${alvo.hp}/${alvo.hpMax}/${alvo.nivel}/${travado}/${temFicha}/${alvo.preset}` : '';
     if (chave === this.ultimo) return;
     const anterior = this.ultimo.split('/');
     this.ultimo = chave;
@@ -47,6 +53,10 @@ export class QuadroAlvo {
     if (!visivel) return;
     const texto = t('hud.alvo', { nome: alvo.nome, nivel: alvo.nivel });
     this.nome.textContent = texto;
+    this.ficha.hidden = !temFicha;
+    this.ficha.title = `Ver ${alvo.nome} no Monstruário`;
+    this.ficha.setAttribute('aria-label', this.ficha.title);
+    this.ficha.onclick = temFicha ? () => { this.inspecao?.abrirCriatura(alvo); } : null;
     const afinidade = this.descreverAfinidade(alvo);
     this.afinidade.hidden = !afinidade;
     this.afinidade.textContent = afinidade ?? '';

@@ -14,8 +14,8 @@ import { interagivel } from '../world/objetos';
 const ESPERA_MS = 15_000;
 
 export interface CliqueEmObjeto {
-  /** O clique numa célula: true quando era um objeto (o clique foi usado). */
-  tocar: (c: Celula, agoraMs: number) => boolean;
+  /** Reencontra o objeto pelo id mesmo que o mercador tenha andado desde o clique. */
+  tocar: (objetoId: string, agoraMs: number) => boolean;
   /** A cada quadro: chegou perto do objeto pedido, interage. */
   atualizar: (agoraMs: number) => void;
   /** Outro comando de movimento do jogador cancela o pedido. */
@@ -44,17 +44,17 @@ export function objetoClicado(estado: EstadoJogo, c: Celula, iso = true): Objeto
   return melhor;
 }
 
-export function criarCliqueEmObjeto(ctx: ContextoSimulacao, estado: () => EstadoJogo, jogador: () => Entidade | undefined, emitir: (cmd: Comando) => void, iso: () => boolean = () => true): CliqueEmObjeto {
+export function criarCliqueEmObjeto(ctx: ContextoSimulacao, estado: () => EstadoJogo, jogador: () => Entidade | undefined, emitir: (cmd: Comando) => void): CliqueEmObjeto {
   let pedido: { objetoId: string; ateMs: number } | null = null;
   const alcance = ctx.balance.economia.alcanceInteracao;
 
   const perto = (eu: Entidade, o: ObjetoNoMundo) => chebyshev(celulaOcupada(eu), o) <= alcance;
 
   return {
-    tocar: (c, agoraMs) => {
+    tocar: (objetoId, agoraMs) => {
       const eu = jogador();
-      const o = eu && !eu.morto && !eu.interacao ? objetoClicado(estado(), c, iso()) : null;
-      if (!eu || !o) {
+      const o = estado().objetos.find(x => x.objetoId === objetoId);
+      if (!eu || eu.morto || eu.interacao || !o || !interagivel(o)) {
         pedido = null;
         return false;
       }
@@ -71,7 +71,7 @@ export function criarCliqueEmObjeto(ctx: ContextoSimulacao, estado: () => Estado
       if (!pedido) return;
       const eu = jogador();
       const o = estado().objetos.find((x) => x.objetoId === pedido?.objetoId);
-      if (!eu || !o || eu.morto || agoraMs > pedido.ateMs) {
+      if (!eu || !o || eu.interacao || eu.morto || agoraMs > pedido.ateMs) {
         pedido = null;
         return;
       }

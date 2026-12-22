@@ -1,5 +1,6 @@
 import { corposEmCena } from './vfx/deslizes';
 import type { ArvoresNaCena } from './arvores-iso';
+import { InspecaoDeCriaturas } from './inspecao-criaturas';
 import { posicaoTracao } from '../combat/alquimista/tracao';
 import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
 import { desenhoDaTransformacao, transformacaoDe, type TransformacaoVisual } from './transformacao-elemental';
@@ -36,7 +37,6 @@ import { COR_FRENESI } from './materiais';
 import { desenharArco, faseDoArco } from './arco-do-golpe';
 import { msDe } from '../core/tempo';
 import { runaDoElemento } from './runas-elementos';
-import type { Runa } from './runas';
 import { CELULA_PX } from './camera-calculo';
 import type { PontoVisual } from './interpolacao';
 import { MODELO_JOGADOR } from './classes-jogaveis';
@@ -53,7 +53,7 @@ import { faseDoSaque } from './vivos/saque-secundario';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
 import { semAVolta, direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe } from './quadros-personagem';
 import { anelDeVida, arcoNaElipse } from './anel-invocacao';
-import { coresDasRunas, desenharRuna } from './runas';
+import { coresDasRunas, desenharRuna, type Runa } from './runas';
 import { atualizarTochaPortada } from './tocha-portada';
 import { atualizarMarcaDoChefe } from './marca-de-chefe';
 import { temLuzPropria } from '../combat/luz-propria';
@@ -68,6 +68,7 @@ const COR_HOSTIL = 0x9b2f2a;
 const COR_NEUTRO = 0x7a7570;
 const RAIO = CELULA_PX * 0.32;
 const LARGURA_BARRA = CELULA_PX * 0.84;
+const larguraDaBarra = (m: Marcador) => LARGURA_BARRA * (m.escala > 1 ? 1.3 : 1);
 /** Marco 26 (D-116): o lado da runa da classe sobre a cabeça, em px de tela. */
 const TAMANHO_RUNA = 18;
 /** Altura do token: célula × 1,12 (§2.16). */
@@ -254,13 +255,15 @@ export interface Marcador extends RelogioDaRetorta {
 export class CamadaEntidades {
   private readonly marcadores = new Map<string, Marcador>();
   private readonly armasEmVoo: ArmasEmVoo;
+  private readonly inspecao: InspecaoDeCriaturas;
 
-  constructor(
-    private readonly camada: Container,
-    private readonly o: OpcoesEntidades,
-  ) {
+  constructor(private readonly camada: Container, private readonly o: OpcoesEntidades) {
     this.armasEmVoo = new ArmasEmVoo(camada);
+    this.inspecao = new InspecaoDeCriaturas(o.rotulos ?? camada);
   }
+
+  inspecionar(p: PontoVisual) { return this.inspecao.inspecionar(p); }
+  npcEm(p: PontoVisual) { return this.inspecao.npcEm(p); }
 
   private criar(e: Entidade, cor: number): Marcador {
     const raiz = new Container({ label: e.id });
@@ -327,11 +330,12 @@ export class CamadaEntidades {
     const reduzido = this.o.reduzido();
     const runas = this.o.runaDaClasse?.() ?? true;
     const coresRunas = runas ? coresDasRunas(estado.entidades) : null;
+    this.inspecao.iniciar();
     for (const original of corposEmCena(estado, this.marcadores)) {
       const e: Entidade = original.bonecoAte ? { ...original, arquetipo:'boneco', preset:'boneco', aparencia:null } : original;
       if (e.arvore && !e.bonecoAte) {
         arvores.add(e.id);
-        this.o.arvores?.desenhar(e, e.arvore, ctx, { local, posicao, proj, agoraMs, tickVisual, reduzido, oculto: this.o.oculto });
+        this.o.arvores?.desenhar(e, e.arvore, ctx, { local, posicao, proj, agoraMs, tickVisual, reduzido, oculto: this.o.oculto, inspecao: this.inspecao });
         continue;
       }
       vistos.add(e.id);
@@ -419,7 +423,7 @@ export class CamadaEntidades {
       const preparo = m.golpe ? preparoAcao : null;
       m.preparoAcao = preparoAcao;
       if (e.acao) m.conjuraMs = msDe(conjura);
-      if (m.raiz.visible) this.desenharCorpo(m, e, escolha, { // D-202: escondido (longe ou dentro de casa), sem corpo
+      const corpoVisivel = m.raiz.visible && this.desenharCorpo(m, e, escolha, { // D-202: escondido (longe ou dentro de casa), sem corpo
         iso, reduzido, agoraMs, andando, preparo, ajuste, tick: estado.tick,
         instanteRetorta: this.o.vivos?.aparencia || (e.retorta?.gesto && !e.acao)
           ? instanteDaRetorta(ctx, e, estado, agoraMs, reduzido, preparoAcao, tickDoGesto(m,e,tickVisual)) : undefined,
@@ -456,9 +460,11 @@ export class CamadaEntidades {
         m.aneis.ellipse(0, 0, r, r * m.achatamento).stroke({ width: 2, color: 0xb7ebf4, alpha: 0.7 * (1 - pulso) });
       }
       this.desenharBarras(m, e, tickVisual, e.id === this.o.idLocal, anelVida === null);
+      if (corpoVisivel) this.inspecao.registrar(estado, ctx, local, m, e, larguraDaBarra(m), RAIO * m.escala);
       if (m.runa) this.desenharRunaDe(m, e, coresRunas?.get(e.id) ?? null); atualizarMarcaDoChefe(m.sobre, m.topo, m.achatamento, m.escala, e, ctx, agoraMs, reduzido); // D-211 o destaque do chefe
     }
 
+    this.inspecao.terminar();
     for (const [id, m] of this.marcadores) {
       if (vistos.has(id)) continue;
       m.formaEspectral.destruir();
@@ -477,7 +483,7 @@ export class CamadaEntidades {
     m: Marcador,
     e: Entidade,
     escolha: EscolhaDeFonte | null,
-    q: {
+    q: PontoVisual & {
       instanteRetorta: InstanteDaRetorta | undefined;
       iso: boolean;
       reduzido: boolean;
@@ -487,18 +493,16 @@ export class CamadaEntidades {
       preparo: number | null;
       ajuste: AjusteVisual | null;
       tick: number;
-      x: number;
-      y: number;
     },
-  ): void {
-    // 06/12/2026: sem o token 2D, o corpo é o personagem vivo ou o atlas 3D; enquanto o atlas carrega, nada; sem 3D
-    // (ou na vista de cima), a silhueta do arquétipo.
+  ): boolean {
+    // A silhueta cobre modelos ausentes. Durante o carregamento do atlas ainda não há corpo clicável.
     const desenhado = !!escolha && this.corpo3d(m, e, escolha, q);
     const carregando = !desenhado && !!escolha && q.iso && !!this.o.personagens?.carregando(escolha.modelo);
     m.silhueta.visible = !desenhado && !carregando;
     m.seta.visible = m.silhueta.visible && e.arquetipo !== 'boneco';
     m.seta.rotation = q.angulo;
     if (!desenhado) m.topo = -RAIO * m.escala;
+    return !carregando;
   }
 
   /** No isométrico monta a pose equipada do modelo vivo ou do atlas (false: não há o que mostrar). */
@@ -725,7 +729,7 @@ export class CamadaEntidades {
     const status = e.morto ? [] : efeitosAtivos(e, estado.tick).filter((d) => d.ehStatus);
     const principal = status.find((d) => !d.positivo) ?? status[0];
     if (principal) {
-      const largura = LARGURA_BARRA * (m.escala > 1 ? 1.3 : 1);
+      const largura = larguraDaBarra(m);
       g.circle(largura / 2 + 7, m.topo - 6, 5).fill(Number.parseInt(principal.cor.slice(1), 16)).stroke({ width: 1, color: 0x000000 });
     }
   }
@@ -733,7 +737,7 @@ export class CamadaEntidades {
   private desenharBarras(m: Marcador, e: Entidade, tickVisual: number, proprio: boolean, mostrarVida: boolean): void {
     const g = m.barras.clear();
     if (e.morto) return;
-    const largura = LARGURA_BARRA * (m.escala > 1 ? 1.3 : 1);
+    const largura = larguraDaBarra(m);
     const x = -largura / 2;
     let y = m.topo - 8;
 
@@ -780,6 +784,7 @@ export class CamadaEntidades {
   }
 
   destruir(): void {
+    this.inspecao.destruir();
     this.o.arvores?.removerAusentes();
     this.armasEmVoo.destruir();
     for (const m of this.marcadores.values()) {

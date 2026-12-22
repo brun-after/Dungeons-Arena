@@ -9,6 +9,7 @@ import { Camera } from '../../src/render/camera';
 import { CELULA_PX } from '../../src/render/camera-calculo';
 import { MODELO_JOGADOR } from '../../src/render/classes-jogaveis';
 import catalogoDosPersonagens from '../../src/assets/personagens/catalogo.json';
+import catalogoDoCenario from '../../src/assets/cenario/catalogo.json';
 import { ESPESSURA_PAREDE, paredesDaSala, paredeDeBorda, placasDaParede } from '../../src/render/paredes-iso';
 import { alfaDoTelhado, dentroDoTelhado } from '../../src/render/telhados-iso';
 import type { Telhado } from '../../src/world/fase';
@@ -218,7 +219,12 @@ describe('profundidade e paredes em prisma', () => {
 // 06/12/2026: sem o desenho 2D, quem não tem o atlas 3D vira só a silhueta; todo modelo em uso precisa do dele.
 describe('atlas 3D dos modelos', () => {
   it('todo modelo dos presets, das classes e o do jogador tem atlas pré-renderizado', () => {
-    const usados = new Set([...[...CONTEUDO.presets.values()].map((p) => p.modelo), ...[...CONTEUDO.classes.values()].map((c) => c.modelo), MODELO_JOGADOR]);
+    // A árvore viva usa a mesma arte da mata, inclusive no retrato.
+    for (const p of CONTEUDO.presets.values()) {
+      const catalogo = p.id === 'arvore_viva' ? catalogoDoCenario : catalogoDosPersonagens;
+      expect(Object.hasOwn(catalogo, p.modelo), p.id).toBe(true);
+    }
+    const usados = new Set([...[...CONTEUDO.classes.values()].map((c) => c.modelo), MODELO_JOGADOR]);
     for (const nome of usados) if (nome) expect(Object.hasOwn(catalogoDosPersonagens, nome), nome).toBe(true);
   });
 });

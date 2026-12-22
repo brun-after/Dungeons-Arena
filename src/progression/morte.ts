@@ -1,5 +1,6 @@
 import { morteTecnica } from '../combat/tecnicas';
 import { registrarEncontro } from './diario';
+import { especieInspecionavel } from '../combat/segredos-especie';
 import { dropsDaForja } from './moldes';
 import { voltarAHumano } from '../combat/druida/formas';
 import { lootPctEm, perigoEm } from '../modos/regras-por-zona';
@@ -187,8 +188,12 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       const jogador = buscarEntidade(estado, autor);
       if (jogador?.bolsa) registrarEncontro(estado, ctx, jogador, e, saida);
     }
+    // O diário também precisa da espécie depois da remoção na campanha e nos
+    // encontros de árvores. As coordenadas continuam exclusivas dos desafios do Mundo.
+    const registrar = abate || ((e.equipe === 'inimigos' || e.arvore) && especieInspecionavel(ctx, e));
     saida.push({ t: 'morreu', tick: estado.tick, id: e.id, porId: porId?.id ?? null,
-      ...(abate && { preset: e.preset, x: e.x, y: e.y, ...(e.arquetipo === 'boss' && { chefe: true }), ...(autor && { creditado: autor }) }) });
+      ...(registrar && { preset: e.preset, ...(e.arquetipo === 'boss' && { chefe: true }), ...(autor && { creditado: autor }) }),
+      ...(abate && { x: e.x, y: e.y }) });
     // Marco 48 (20/11/2026, D-193): quem morre queimando passa o fogo aos vizinhos.
     espalharAoMorrer(estado, ctx, e, saida);
     // Marco 18: os ganchos "ao abater" de quem derrubou (com a habilidade do último golpe, se foi dele).
@@ -266,7 +271,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       if (!e.invocacao) colherMorto(estado, ctx, e, quemAbateu, saida);
       removidos.add(e.id);
       // Os encontros temporários só voltam pelo sorteio da noite ou do próprio foco.
-      if (e.preset && !e.invocacao && !ctx.fase.eventos.includes('enxame') && !e.id.startsWith(PREFIXO_NOITE) && !e.id.startsWith(PREFIXO_FOCO)) {
+      if (e.preset && !e.invocacao && !e.arvore && !ctx.fase.eventos.includes('enxame') && !e.id.startsWith(PREFIXO_NOITE) && !e.id.startsWith(PREFIXO_FOCO)) {
         const segundos = e.arquetipo === 'boss' ? ctx.balance.respawn.bossS : ctx.balance.respawn.inimigoS;
         estado.respawns.push({
           id: e.id,

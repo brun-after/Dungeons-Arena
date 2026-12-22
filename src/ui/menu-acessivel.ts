@@ -40,7 +40,7 @@ export function salvarLeitura(p: Leitura, personagem: string) {
   } catch { /* As preferências continuam valendo nesta sessão. */ }
 }
 
-export function elemento<K extends keyof HTMLElementTagNameMap>(tag: K, classe: string, texto = '') {
+export function elemento<K extends keyof HTMLElementTagNameMap>(tag: K, classe = '', texto = '') {
   const e = document.createElement(tag);
   e.className = classe;
   e.textContent = texto;

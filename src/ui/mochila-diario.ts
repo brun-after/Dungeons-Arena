@@ -1,5 +1,4 @@
 import { acao, progresso } from './menu-acessivel';
-import type { VerGolpe } from './treino/janela';
 // Aba "Diário" da mochila (marco 18, 17/10/2026, D-070). Mostra o que o personagem já descobriu — reações, combos,
 // ressonâncias, marcos de nível, fusões, variações de item, conjuntos, regras de buff, missões, origens raras e eventos
 // de fase — e o que falta como silhueta ("???", com o tipo à vista). As missões aparecem com a contagem. Um rumor
@@ -12,7 +11,6 @@ import type { Entidade } from '../entities/entidade';
 import { t, type ChaveTexto } from '../i18n';
 import { entradasDoDiario, TIPOS_DE_ENTRADA, type EntradaDoDiario, type TipoDeEntrada } from '../progression/diario';
 import { descreverEntrada } from './diario-detalhes';
-import { desenharMonstruario } from './mochila-monstruario';
 
 export { descreverEntrada } from './diario-detalhes';
 
@@ -27,8 +25,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, text
 const RUMORES = 12;
 const PISTAS_DE_RESSONANCIA = 3;
 
-export function desenharDiario(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulacao, secao: 'diario' | 'desafios' | 'monstruario', ver: VerGolpe, objetivo: string, fixar: (id: string) => void): void {
-  if (secao === 'monstruario') { desenharMonstruario(corpo, j, ctx, ver); return; }
+export function desenharDiario(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulacao, secao: 'diario' | 'desafios', objetivo: string, fixar: (id: string) => void): void {
   const bolsa = j.bolsa;
   if (!bolsa) return;
   if (secao === 'desafios') {

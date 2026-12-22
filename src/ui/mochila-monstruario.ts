@@ -1,6 +1,9 @@
 import { habilidadesDoNivel } from '../entities/fabrica';
 import { descreverHabilidade } from './descrever';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
+import { especieDoMonstruario, segredosDaEspecie } from '../combat/segredos-especie';
+import { catalogoNpcs, paginaDoNpc, type FichaNpc } from './ficha-npc';
+import carvalho from '../assets/cenario/carvalho_1.webp';
 import { acao } from './menu-acessivel';
 import type { VerGolpe } from './treino/janela';
 // Marco 45 (16/11/2026, D-182): o monstruário de Filo, a última parte do diário. Agrupa as 54 criaturas pelas nove
@@ -17,6 +20,9 @@ import { formaDeChefe } from '../entities/criaturas/generais';
 import { t, tOu, type ChaveTexto } from '../i18n';
 import { retrato3d } from '../render/retrato';
 import { lootDaCriatura } from '../progression/loot-pecas';
+
+type CriaturaVista = { criatura: string; nivel: number; chefe: boolean };
+export type Inspecao = CriaturaVista | { npc: FichaNpc };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -35,12 +41,36 @@ function desenho(preset: PresetInimigo, vista: boolean): HTMLElement {
     caixa.append(el('span', 'silhueta-monstro'));
     return caixa;
   }
+  if (preset.id === 'arvore_viva') {
+    const arvore = el('img');
+    arvore.alt = '';
+    arvore.src = carvalho;
+    caixa.append(arvore);
+    return caixa;
+  }
   const r = retrato3d(preset.modelo);
   if (r) caixa.append(r.canvas);
   return caixa;
 }
 
 const nomeDoElemento = (el: string) => tOu(`elemento.${el}`, el);
+
+function segredos(preset: PresetInimigo, ctx: ContextoSimulacao) {
+  const dados = segredosDaEspecie(ctx, preset, nomeDoElemento);
+  const secao = el('section', 'segredos-especie');
+  secao.append(el('strong', '', 'Segredos da espécie · dano recebido'));
+  for (const [tipo, titulo, sinal] of [['fraquezas', 'Fraquezas', '+'], ['resistencias', 'Resistências', '−']] as const) {
+    const grupo = el('div', tipo);
+    grupo.append(el('strong', '', titulo));
+    for (const { nome, pct } of dados[tipo]) {
+      const linha = el('span', '', nome);
+      linha.append(el('b', '', `${sinal}${pct}%`));
+      grupo.append(linha);
+    }
+    secao.append(grupo);
+  }
+  return secao;
+}
 
 /** A ficha e o loot da criatura vista (números do conteúdo e do modo do lugar). */
 function fichaDaCriatura(preset: PresetInimigo, ctx: ContextoSimulacao): HTMLElement[] {
@@ -49,8 +79,8 @@ function fichaDaCriatura(preset: PresetInimigo, ctx: ContextoSimulacao): HTMLEle
   const loot = lootDaCriatura(ctx, preset);
   const linhas = [linha(t('monstro.ficha', { hp: preset.hpBase, xp: preset.xp }))];
   if (loot.elemento) linhas.push(linha(t('monstro.elemento', { elemento: nomeDoElemento(loot.elemento) })));
-  const resistencias = Object.entries(preset.resistencias).filter(([, v]) => v !== 0).map(([k, v]) => `${nomeDoElemento(k)} ${String(v)}%`);
-  if (resistencias.length > 0) linhas.push(linha(t('monstro.resistencias', { lista: resistencias.join(', ') })));
+  linhas.push(segredos(preset, ctx));
+  if (!preset.dimensao) return linhas;
   const itemPct = Math.round(Math.min(100, (chefe ? ctx.balance.drops.chanceItemBoss : ctx.balance.drops.chanceItem) * (ctx.modo.lootPct ?? 100)));
   linhas.push(linha(t('monstro.lootItem', { pct: itemPct })));
   linhas.push(linha(chefe ? t('monstro.lootPecasChefe', { n: loot.pecasDoChefe }) : t('monstro.lootPeca', { pct: Math.round(loot.pecaPct * 10) / 10 })));
@@ -81,9 +111,10 @@ function tecnicas(p: PresetInimigo, nivel: number, j: Entidade, ctx: ContextoSim
   return bloco;
 }
 
-function pagina(preset: PresetInimigo, j: Entidade, bolsa: NonNullable<Entidade['bolsa']>, vistas: ReadonlySet<string>, ctx: ContextoSimulacao, ver: VerGolpe): HTMLElement {
+function pagina(preset: PresetInimigo, j: Entidade, vistas: ReadonlySet<string>, ctx: ContextoSimulacao, ver: VerGolpe, foco?: CriaturaVista): HTMLElement {
   const id = `criatura:${preset.id}`;
-  const vista = vistas.has(id);
+  // A cena já mostra esse indivíduo mesmo antes da próxima anotação do diário pelo servidor.
+  const vista = !!foco || vistas.has(id);
   const caiu = vistas.has(`${id}:caiu`);
   const chefe = preset.arquetipo === 'boss';
   const li = el('li', vista ? 'pagina-monstro vista' : 'pagina-monstro silhueta');
@@ -95,13 +126,17 @@ function pagina(preset: PresetInimigo, j: Entidade, bolsa: NonNullable<Entidade[
     textos.append(el('strong', undefined, t('monstro.silhueta')));
     return li;
   }
-  const titulo = el('strong', undefined, preset.nome);
-  if (chefe) titulo.append(' ', el('span', 'marca-chefe', t('monstro.chefe')));
-  textos.append(titulo, ...fichaDaCriatura(preset, ctx));
-  const registro = bolsa.encontros?.[preset.id];
+  const forma = foco?.chefe ? formaDeChefe(preset) : preset;
+  const titulo = el('strong', 'nome-monstro', forma.nome);
+  if (forma !== preset) titulo.append(' · ' + preset.nome);
+  if (forma.arquetipo === 'boss') titulo.append(' ', el('span', 'marca-chefe', t('monstro.chefe')));
+  textos.append(titulo, ...fichaDaCriatura(forma, ctx));
+  const registro = j.bolsa?.encontros?.[preset.id];
   textos.append(el('span', 'linha-diario mortes-especie', 'Mortes causadas por esta espécie · ' + (registro ? String(registro.mortes) : 'Sem registro')));
-  if (registro?.nivel || !registro?.general) textos.append(tecnicas(preset, registro?.nivel ?? 0, j, ctx, ver));
-  if (registro?.general) textos.append(tecnicas(formaDeChefe(preset), registro.general, j, ctx, ver));
+  const nivel = Math.max(registro?.nivel ?? 0, forma === preset ? foco?.nivel ?? 0 : 0);
+  const grau = Math.max(registro?.general ?? 0, forma !== preset ? foco?.nivel ?? 0 : 0);
+  if (nivel || !grau) textos.append(tecnicas(preset, nivel, j, ctx, ver));
+  if (grau) textos.append(tecnicas(formaDeChefe(preset), grau, j, ctx, ver));
   if (!caiu) {
     textos.append(el('span', 'linha-diario', t('monstro.derrote')));
     return li;
@@ -134,31 +169,55 @@ function pagina(preset: PresetInimigo, j: Entidade, bolsa: NonNullable<Entidade[
   return li;
 }
 
-export function desenharMonstruario(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulacao, ver: VerGolpe): void {
+export function desenharMonstruario(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulacao, ver: VerGolpe, foco: Inspecao | null, voltar: () => void): void {
   const bolsa = j.bolsa;
+  const vistas = new Set(bolsa?.diario);
+  const topo = el('div', 'topo-monstruario');
+  topo.append(el('h3', 'subtitulo-modal', t('monstro.titulo')));
+  corpo.append(topo);
+  if (foco) {
+    const lista = el('ul', 'paginas-monstro inspecao');
+    if ('npc' in foco) lista.append(paginaDoNpc(foco.npc));
+    else {
+      const preset = ctx.conteudo.presets.get(foco.criatura);
+      if (preset) lista.append(pagina(preset, j, vistas, ctx, ver, foco));
+    }
+    if (bolsa) topo.append(acao('Ver índice', 'indice-monstruario', voltar));
+    corpo.append(lista);
+    return;
+  }
   if (!bolsa) return;
-  const vistas = new Set(bolsa.diario);
-  corpo.append(el('h3', 'subtitulo-modal', t('monstro.titulo')));
+  corpo.append(el('p', 'dica-inspecao', 'Clique ou toque duas vezes em uma criatura ou personagem para abrir a ficha. O ponto ao lado da vida também abre o Monstruário.'));
+  const pessoas = el('details', 'grupo-diario grupo-npcs');
+  const fichas = catalogoNpcs(ctx);
+  pessoas.append(el('summary', undefined, `Personagens de Filo (${fichas.length})`));
+  pessoas.addEventListener('toggle', () => {
+    const lista = el('ul', 'paginas-monstro');
+    for (const ficha of fichas) lista.append(paginaDoNpc(ficha));
+    pessoas.append(lista);
+  }, { once: true });
+  corpo.append(pessoas);
   // Marco 47 (D-190): a garantia contra azar do loot de armadura, com o contador de quem lê.
   const g = ctx.conteudo.sorteio.loot.garantia;
   const azar = bolsa.azarDePeca ?? { semPeca: 0, semRara: 0 };
   corpo.append(el('p', 'linha-diario garantia-loot', t('monstro.garantia', { semPeca: Math.floor(azar.semPeca), tetoPeca: g.abatesSemPeca, semRara: Math.floor(azar.semRara), tetoRara: g.abatesSemRara })));
-  for (const d of ctx.conteudo.dimensoes.values()) {
-    const lista = [...ctx.conteudo.presets.values()].filter((p) => p.dimensao === d.id).sort((a, b) => Number(a.arquetipo === 'boss') - Number(b.arquetipo === 'boss') || a.nivelMin - b.nivelMin);
+  for (const d of [...ctx.conteudo.dimensoes.values(), null]) {
+    const lista = [...ctx.conteudo.presets.values()].filter(p => especieDoMonstruario(p) && p.dimensao === (d?.id ?? null)).sort((a, b) => Number(a.arquetipo === 'boss') - Number(b.arquetipo === 'boss') || a.nivelMin - b.nivelMin);
     if (lista.length === 0) continue;
     const grupo = el('details', 'grupo-diario grupo-monstruario');
-    grupo.dataset.dimensao = d.id;
-    grupo.style.setProperty('--cor-fenda', d.fenda.cor);
+    grupo.dataset.dimensao = d?.id ?? 'especiais';
+    if (d) grupo.style.setProperty('--cor-fenda', d.fenda.cor);
     const n = lista.filter((p) => vistas.has(`criatura:${p.id}`)).length;
-    grupo.append(el('summary', undefined, t('monstro.grupo', { dimensao: t(`dimensao.${d.id}.nome` as ChaveTexto), n, total: lista.length })));
-    grupo.append(el('p', 'sotaque-dimensao', t(`dimensao.${d.id}.sotaque` as ChaveTexto)));
+    const dimensao = d ? t(`dimensao.${d.id}.nome` as ChaveTexto) : 'Encontros especiais';
+    grupo.append(el('summary', undefined, t('monstro.grupo', { dimensao, n, total: lista.length })));
+    if (d) grupo.append(el('p', 'sotaque-dimensao', t(`dimensao.${d.id}.sotaque` as ChaveTexto)));
     const ul = el('ul', 'paginas-monstro');
     // O desenho só é pedido ao abrir o grupo (são até seis atlas por dimensão).
     let aberto = false;
     grupo.addEventListener('toggle', () => {
       if (aberto || !grupo.open) return;
       aberto = true;
-      for (const p of lista) ul.append(pagina(p, j, bolsa, vistas, ctx, ver));
+      for (const p of lista) ul.append(pagina(p, j, vistas, ctx, ver));
     });
     grupo.append(ul);
     corpo.append(grupo);
