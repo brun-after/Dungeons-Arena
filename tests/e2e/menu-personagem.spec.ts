@@ -61,6 +61,49 @@ test('leitura em três níveis, demonstração e retorno à habilidade', async (
   expect(erros).toEqual([]);
 });
 
+test('troca pela barra mantém a leitura intermediária ao lado das opções', async ({ page, isMobile }, info) => {
+  if (isMobile) await page.setViewportSize({ width: 740, height: 360 });
+  await page.goto('./?jogo=campanha&slot=1&classe=alquimista');
+  const resina = page.getByTestId('habilidade-circulo_petrificacao');
+  const eter = page.getByTestId('habilidade-circulo_refracao');
+  await expect(resina).toBeVisible({ timeout: 30_000 });
+  await resina.click({ button: 'right' });
+  const seletor = page.locator('.seletor-barra');
+  const descricao = seletor.locator('.descricao-seletor');
+  const atual = seletor.locator('[data-chave="barra-circulo_petrificacao"]');
+  const outra = seletor.locator('[data-chave="barra-circulo_refracao"]');
+  await expect(atual).toBeFocused();
+  await expect(descricao.locator('.titulo-descricao')).toHaveText(await atual.innerText());
+  await expect(descricao.locator('.custo-skill')).toBeVisible();
+  await expect(descricao.locator('.forma-skill')).toBeVisible();
+  await expect(seletor.locator('.descricao-habilidade, .historia-habilidade')).toHaveCount(0);
+
+  const antes = await outra.boundingBox();
+  // A fórmula tem mais texto que o painel. Ler até o fim não pode arrastar nem encobrir a lista.
+  const rolagem = await descricao.evaluate(el => {
+    el.scrollTop = el.scrollHeight;
+    return el.scrollTop;
+  });
+  expect(rolagem).toBeGreaterThan(0);
+  expect(await outra.boundingBox()).toEqual(antes);
+  await outra.hover();
+  await expect(descricao.locator('.titulo-descricao')).toHaveText(await outra.innerText());
+  await expect(descricao).toHaveJSProperty('scrollTop', 0);
+  expect(await outra.boundingBox()).toEqual(antes);
+  const lista = await seletor.getByRole('menu').boundingBox();
+  const painel = await descricao.boundingBox();
+  if (!lista || !painel) throw Error('Seletor incompleto');
+  expect(lista.x + lista.width).toBeLessThanOrEqual(painel.x);
+  expect(painel.y).toBeGreaterThanOrEqual(0);
+  expect(painel.x + painel.width).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+  await page.screenshot({ path: info.outputPath('seletor-da-barra.png') });
+  await outra.click();
+  await expect(seletor).toBeHidden();
+  await page.getByRole('button', { name: 'Confirmar troca' }).click();
+  await expect(eter.locator('.tecla')).toHaveText('1');
+  await expect(resina.locator('.tecla')).toHaveText('2');
+});
+
 test('atalhos, cartas em uso, comparação e troca confirmada nas teclas compatíveis', async ({ page }, info) => {
   test.setTimeout(180000);
   const erros: string[] = [];

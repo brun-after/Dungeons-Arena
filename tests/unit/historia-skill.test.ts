@@ -4,7 +4,6 @@ import { ASSINATURAS_VISUAIS } from '../../src/combat/assinaturas-visuais';
 import { criarJogador } from '../../src/entities/fabrica';
 import { t, tOu } from '../../src/i18n';
 import { historiaDaSkill } from '../../src/ui/historia-skill';
-import { linhasDaSkill } from '../../src/ui/descricao-skill';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 function obter<T>(v: T | null | undefined): T {
@@ -60,11 +59,10 @@ describe('a história das skills (D-175)', () => {
     }
   });
 
-  it('a descrição do seletor da barra abre com a história e o visual', () => {
-    const j = mago();
-    const linhas = linhasDaSkill(ctx, j, 'nova_glacial');
-    expect(linhas[0]).toBe(t('narrativa.skill.nova_glacial'));
-    expect(linhas[1]).toContain(t('visual.nova_glacial'));
+  it('a história da Nova glacial preserva a narrativa e o visual próprios', () => {
+    const historia = obter(historiaDaSkill(ctx, mago(), 'nova_glacial', 0));
+    expect(historia.narrativa).toBe(t('narrativa.skill.nova_glacial'));
+    expect(historia.visual).toContain(t('visual.nova_glacial'));
   });
 
   it('a receita diz a runa, a sintonia e o nível da skill de classe', () => {

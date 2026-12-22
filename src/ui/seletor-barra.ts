@@ -2,33 +2,25 @@
 // (celular) num botão da barra, ou o botão "+" de uma tecla livre, abre esta lista com as habilidades ativas
 // conhecidas. Escolher uma põe na tecla (o núcleo troca de lugar se ela já estava em outra); "Tirar" esvazia a tecla.
 
+import type { Habilidade } from '../combat/habilidades';
+import type { ContextoSimulacao } from '../core/contexto';
+import type { Entidade } from '../entities/entidade';
 import { t } from '../i18n';
+import { blocoDeBonus } from './bonus-habilidade';
 import { icone } from './icones';
 import { gravura } from './gravuras/icone';
-import { comRuna } from './runa-dom';
-
-export interface OpcaoSeletor {
-  id: string;
-  nome: string;
-  icone: string;
-  fonte?: import('./gravuras/plano').Fonte;
-  /** Marco 26 (28/10/2026, D-116): a classe da skill de classe (leva a runa), ou null. */
-  classe?: string | null;
-  /** 09/11/2026 (D-144): a descrição (a mesma do menu de habilidades), mostrada ao passar o mouse ou o foco. */
-  descricao?: readonly string[];
-  bonus?: () => HTMLElement | null;
-}
+import { conteudoDaLeitura } from './leitura-habilidade';
+import { elemento } from './menu-acessivel';
+import { classeDaHabilidade, comRuna } from './runa-dom';
 
 export interface SeletorBarra {
-  abrir: (slot: number, atual: string | null, opcoes: readonly OpcaoSeletor[], ancora: HTMLElement) => void;
+  abrir: (slot: number, jogador: Entidade, opcoes: readonly Habilidade[], ancora: HTMLElement) => void;
   fechar: () => void;
   aberto: () => boolean;
 }
 
-export function criarSeletorBarra(raiz: HTMLElement, aoEscolher: (slot: number, id: string | null) => void): SeletorBarra {
-  const caixa = document.createElement('div');
-  caixa.className = 'seletor-barra';
-  caixa.setAttribute('role', 'menu');
+export function criarSeletorBarra(raiz: HTMLElement, ctx: ContextoSimulacao, aoEscolher: (slot: number, id: string | null) => void): SeletorBarra {
+  const caixa = elemento('div', 'seletor-barra');
   caixa.hidden = true;
   raiz.append(caixa);
 
@@ -48,71 +40,60 @@ export function criarSeletorBarra(raiz: HTMLElement, aoEscolher: (slot: number, 
     }
   };
 
-  // 09/11/2026 (D-144): o quadro da descrição, no alto da lista: a da tecla clicada e, ao passar por uma opção, a dela.
-  const descricao = document.createElement('ul');
-  descricao.className = 'descricao-habilidade descricao-seletor';
-  descricao.setAttribute('aria-live', 'polite');
-  const descrever = (nome: string, linhas: readonly string[] | undefined, bonus?: HTMLElement | null) => {
-    descricao.textContent = '';
-    descricao.hidden = !linhas?.length;
-    const titulo = document.createElement('li');
-    titulo.className = 'titulo-descricao';
-    titulo.textContent = nome;
-    descricao.append(titulo);
-    if (bonus) {
-      const linha = document.createElement('li');
-      linha.append(bonus);
-      descricao.append(linha);
-    }
-    for (const l of linhas ?? []) {
-      const li = document.createElement('li');
-      li.textContent = l;
-      descricao.append(li);
-    }
-  };
-
-  const opcao = (texto: string, idIcone: string | OpcaoSeletor, chave: string, marcado: boolean, aoClicar: () => void, classe: string | null = null, linhas?: readonly string[]) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'opcao-seletor';
-    b.setAttribute('role', 'menuitemradio');
-    b.setAttribute('aria-checked', String(marcado));
-    b.dataset.chave = chave;
-    b.append(typeof idIcone === 'string' ? icone(idIcone) : gravura(idIcone.fonte ?? idIcone));
-    const nome = document.createElement('span');
-    nome.textContent = texto;
-    b.append(comRuna(nome, classe, 12));
-    b.addEventListener('click', () => {
-      aoClicar();
-      fechar();
-    });
-    if (linhas) {
-      const mostrar = () => { descrever(texto, linhas, typeof idIcone === 'string' ? null : idIcone.bonus?.()); };
-      b.addEventListener('pointerenter', mostrar);
-      b.addEventListener('focus', mostrar);
-    }
-    return b;
-  };
-
-  const abrir: SeletorBarra['abrir'] = (slot, atual, opcoes, ancora) => {
+  const abrir: SeletorBarra['abrir'] = (slot, jogador, opcoes, ancora) => {
     fechar();
-    const titulo = document.createElement('p');
-    titulo.className = 'titulo-seletor';
-    titulo.textContent = t('habilidades.escolherNaBarra', { n: slot + 1 });
-    const daTecla = opcoes.find((o) => o.id === atual);
-    descrever(daTecla?.nome ?? '', daTecla?.descricao, daTecla?.bonus?.());
-    caixa.append(titulo, descricao);
-    for (const o of opcoes) caixa.append(opcao(o.nome, o, `barra-${o.id}`, o.id === atual, () => { aoEscolher(slot, o.id); }, o.classe ?? null, o.descricao));
-    if (atual) caixa.append(opcao(t('habilidades.tirarDaTecla', { n: slot + 1 }), 'fechar', 'barra-tirar', false, () => { aoEscolher(slot, null); }));
+    const atual = jogador.bolsa?.barra[slot];
+    const titulo = t('habilidades.escolherNaBarra', { n: slot + 1 });
+    const lista = elemento('div', 'opcoes-seletor');
+    lista.setAttribute('role', 'menu');
+    lista.setAttribute('aria-label', titulo);
+    const descricao = elemento('div', 'descricao-seletor');
+    descricao.setAttribute('aria-live', 'polite');
+    caixa.append(elemento('p', 'titulo-seletor', titulo), lista, descricao);
+
+    // 22/12/2026: só a opção em foco ou sob o ponteiro monta a leitura intermediária do grimório.
+    let exibida: Habilidade | undefined;
+    const descrever = (h: Habilidade) => {
+      if (h === exibida) return;
+      exibida = h;
+      descricao.replaceChildren(elemento('h3', 'titulo-descricao', h.nome));
+      const bonus = blocoDeBonus(ctx, h, jogador.bolsa);
+      if (bonus) descricao.append(bonus);
+      conteudoDaLeitura(descricao, h, jogador, ctx, 1);
+      descricao.scrollTop = 0;
+    };
+    const adicionar = (h: Habilidade | null) => {
+      const b = elemento('button', 'opcao-seletor');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitemradio');
+      b.setAttribute('aria-checked', String(!!h && h.id === atual));
+      b.dataset.chave = `barra-${h?.id ?? 'tirar'}`;
+      if (h) {
+        b.append(gravura(h), comRuna(elemento('span', '', h.nome), classeDaHabilidade(ctx.conteudo, h.id), 12));
+        const mostrar = () => { descrever(h); };
+        b.addEventListener('pointerenter', mostrar);
+        b.addEventListener('focus', mostrar);
+      } else {
+        b.append(icone('fechar'), elemento('span', '', t('habilidades.tirarDaTecla', { n: slot + 1 })));
+      }
+      b.addEventListener('click', () => {
+        aoEscolher(slot, h?.id ?? null);
+        fechar();
+      });
+      lista.append(b);
+    };
+    for (const h of opcoes) adicionar(h);
+    if (atual) adicionar(null);
     caixa.hidden = false;
-    // Acima do botão, sem sair da tela.
+
+    // A posição do botão está em pixels da tela, a do seletor segue a escala da interface.
     const r = ancora.getBoundingClientRect();
     const base = raiz.getBoundingClientRect();
-    const largura = caixa.offsetWidth;
-    const esquerda = Math.min(Math.max(8, r.left + r.width / 2 - largura / 2 - base.left), base.width - largura - 8);
-    caixa.style.left = `${esquerda}px`;
-    caixa.style.bottom = `${Math.max(8, base.bottom - r.top + 8)}px`;
-    (caixa.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? caixa.querySelector<HTMLButtonElement>('.opcao-seletor'))?.focus();
+    const escala = Number(getComputedStyle(caixa).zoom) || 1;
+    const centro = (r.left + r.width / 2 - base.left) / escala;
+    caixa.style.setProperty('--centro-tecla', `${centro}px`);
+    caixa.style.setProperty('--base-seletor', `${Math.max(0, base.bottom - r.top) / escala + 8}px`);
+    (lista.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? lista.querySelector('button'))?.focus();
     document.addEventListener('pointerdown', foraDaCaixa, true);
     document.addEventListener('keydown', aoTecla, true);
   };

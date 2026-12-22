@@ -2790,16 +2790,21 @@ body.toque .botao-consumivel {
   background: rgba(31, 28, 40, 0.55);
 }
 .seletor-barra {
+  --largura-seletor: min(36rem, calc(100% - 16px));
+  --altura-seletor: min(60%, calc(100% - var(--base-seletor) - 8px));
   position: absolute;
   z-index: 40;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 180px;
-  max-width: min(320px, calc(100% - 16px));
-  max-height: 60vh;
+  left: clamp(8px, calc(var(--centro-tecla) - var(--largura-seletor) * .21), calc(100% - var(--largura-seletor) - 8px));
+  bottom: var(--base-seletor);
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px 10px;
+  width: var(--largura-seletor);
+  min-height: min(11rem, var(--altura-seletor));
+  max-height: var(--altura-seletor);
   padding: 8px;
-  overflow-y: auto;
+  overflow-wrap: anywhere;
   border: 1px solid var(--borda);
   border-radius: 10px;
   background: var(--painel);
@@ -2807,16 +2812,25 @@ body.toque .botao-consumivel {
   zoom: var(--escala-ui, 1);
   pointer-events: auto;
 }
-.seletor-barra[hidden] {
-  display: none;
-}
 .titulo-seletor {
-  margin: 0 0 2px;
+  margin: 2px 4px;
   font-size: 0.75rem;
   color: var(--texto-suave);
 }
+.opcoes-seletor,
+.descricao-seletor {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.opcoes-seletor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .opcao-seletor {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
   min-height: 36px;
@@ -4001,29 +4015,27 @@ dialog.mochila[open] { display: flex; flex-direction: column; }
   }
 }
 
-/* 09/11/2026 (D-144): a descrição da habilidade no seletor da barra (a da tecla e a da opção sob o mouse). */
-.seletor-barra .descricao-seletor {
-  max-width: 22rem;
-  margin: 0 0 6px;
-  padding: 6px 8px;
+/* 22/12/2026: a lista define a altura. Trocar a descrição não move os botões sob o ponteiro. */
+.descricao-seletor {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  contain: size;
+  padding: 10px 12px;
   border-radius: 6px;
-  background: #1c1822;
-  font-size: 0.78rem;
-  line-height: 1.35;
-  list-style: none;
-  /* fica à vista enquanto a lista rola */
-  position: sticky;
-  top: -8px;
-  z-index: 1;
+  background: #132023;
+  color: #d5e6df;
+  --ouro-claro: #f0c68a;
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
-
-.seletor-barra .descricao-seletor[hidden] {
-  display: none;
+.descricao-seletor .titulo-descricao {
+  margin: 0 0 6px;
+  color: #fff8e5;
+  font-size: 1rem;
 }
-
-.seletor-barra .descricao-seletor .titulo-descricao {
-  font-weight: 700;
-  margin-bottom: 2px;
+.descricao-seletor .forma-skill,
+.descricao-seletor .forma-skill p:last-child {
+  margin-bottom: 0;
 }
 
 /* 09/11/2026 (D-143): o mapa do Mundo no celular. A ajuda fica recolhida; ampliado, o mapa ocupa a tela toda. */
