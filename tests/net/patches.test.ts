@@ -27,6 +27,23 @@ describe('patches de estado (§3.6, D-035)', () => {
     // 24/10/2026: ~18 s sozinho; com a suíte inteira em paralelo passava de 60 s.
   }, 150_000);
 
+  it('transmite a remoção isolada de um campo opcional sem modificar a base', () => {
+    const { estado } = criarCenario({ semente: 1 });
+    const e = estado.entidades[0];
+    if (!e) throw new Error('sem entidade');
+    e.sono = { objetoId: 'barraca', inicio: 0 };
+    const gerador = new GeradorDePatches();
+    const base = estadoPublico(estado);
+    gerador.gerar(base);
+    delete e.sono;
+    const depois = estadoPublico(estado);
+    const patch = gerador.gerar(depois);
+    const cliente = aplicarPatch(base, JSON.parse(JSON.stringify(patch)) as typeof patch);
+    expect(cliente.entidades[0]).not.toHaveProperty('sono');
+    expect(base.entidades[0]?.sono).toBeDefined();
+    expect(gerador.gerar(depois).entidades.alteradas).toHaveLength(0);
+  });
+
   it('patch de outra base é recusado', () => {
     const cenario = criarCenario({ semente: 1 });
     const gerador = new GeradorDePatches();

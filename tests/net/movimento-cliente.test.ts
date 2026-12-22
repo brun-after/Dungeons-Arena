@@ -29,6 +29,28 @@ function entrar(classeId: string) {
   return { cliente, e, passo };
 }
 
+it('a predição aguarda o despertar e o primeiro passo chega em pé após E', () => {
+  const { cliente, e, passo } = entrar('mago');
+  const previsto = () => cliente.previsto && buscarEntidade(cliente.previsto, e.id);
+  posicionar(e, 2, 8);
+  e.sono = { objetoId: 'barraca', inicio: 0 };
+  for (let i = 0; i < 6; i++) passo();
+  expect(previsto()?.sono).toBeDefined();
+  cliente.enviarComando({ t: 'mover', dir: 'S' });
+  for (let i = 0; i < 5; i++) {
+    passo();
+    expect(previsto()?.py).toBe(8);
+  }
+  cliente.enviarComando({ t: 'interagir' });
+  for (let i = 0; i < 6; i++) passo();
+  expect(previsto()?.sono).toBeUndefined();
+  expect(previsto()?.descanso).toBeDefined();
+  cliente.enviarComando({ t: 'mover', dir: 'S' });
+  for (let i = 0; i < 6; i++) passo();
+  expect(previsto()?.py).toBeGreaterThan(8);
+  expect(e.py).toBeGreaterThan(8);
+});
+
 it('clicar para cima substitui a direção mantida e termina olhando para cima', () => {
   const { cliente, e, passo } = entrar('aventureiro');
   cliente.enviarComando({ t: 'mover', dir: 'S' });
