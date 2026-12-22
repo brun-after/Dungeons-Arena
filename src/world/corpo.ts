@@ -16,6 +16,14 @@ const ALCANCE_SUAVIZAR = 24;
 /** Quais células barram o corpo além do terreno (as muralhas táticas, o perigo que a IA evita). */
 export type Barreira = (x: number, y: number) => boolean;
 
+/** Distância até sair do círculo no rumo unitário (ux, uy). O ponto (dx, dy) é relativo ao centro. */
+export function distanciaAteBorda(dx: number, dy: number, ux: number, uy: number, raio: number): number {
+  const folga = raio ** 2 - dx * dx - dy * dy;
+  if (folga < -1e-9) return 0;
+  const projecao = dx * ux + dy * uy;
+  return Math.sqrt(projecao ** 2 + Math.max(0, folga)) - projecao;
+}
+
 /** A distância ao quadrado de (x, y) até o ponto mais próximo da célula (i, j). */
 function distancia2(x: number, y: number, i: number, j: number): number {
   const qx = Math.max(i - 0.5, Math.min(x, i + 0.5));

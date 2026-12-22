@@ -39,7 +39,7 @@ import { montadoNoDruida, sincronizarPosicao, type Entidade } from '../entities/
 import { regenerarPorPasso } from '../progression/recursos';
 import { msDe, ticksDe } from '../core/tempo';
 import { bloqueia, celulaLivrePara, ordemRotativa } from './colisao';
-import { corpoCabe, suavizarCaminho, type Barreira } from './corpo';
+import { corpoCabe, distanciaAteBorda, suavizarCaminho, type Barreira } from './corpo';
 import { passavel, tipoEm } from './fase';
 import { seloImpedePasso } from '../mundo/selos';
 import { podePisarNoRefugio } from './refugio';
@@ -505,23 +505,12 @@ function andarNoTick(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, sa
     } else {
       return total;
     }
-    // O alvo pode se mover dentro da célula entre dois planos. Corta o trecho
-    // na interseção com o círculo de folga antes de acionar a colisão física.
+    // Limita o trecho ao raio do jogador e à distância segura do corpo do alvo.
     if (wp && e.seguindo?.andando) {
       const origem = e.origemSeguimento;
       if (origem) {
-        // Distância até a saída do círculo no rumo deste trecho, inclusive na diagonal.
-        const dx = e.px - origem.x, dy = e.py - origem.y;
-        const folga = ctx.balance.seguirAlvo.raioMaximo ** 2 - dx * dx - dy * dy;
-        const projecao = dx * ux + dy * uy;
-        const limite = folga < -EPS ? 0 : Math.sqrt(projecao ** 2 + Math.max(0, folga)) - projecao;
-        if (limite <= EPS) {
-          pararMovimento(e);
-          e.seguindo.andando = false;
-          e.seguindo.novaBuscaTick = estado.tick + 5;
-          return total;
-        }
-        trecho = Math.min(trecho, limite);
+        trecho = Math.min(trecho, distanciaAteBorda(e.px - origem.x, e.py - origem.y, ux, uy, ctx.balance.seguirAlvo.raioMaximo));
+        if (trecho <= EPS) e.seguindo.novaBuscaTick = estado.tick + 5;
       }
       const alvo = buscarEntidade(estado, e.seguindo.id);
       if (alvo) {
@@ -531,12 +520,12 @@ function andarNoTick(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, sa
         const margem = distanciaDeSeguimento(ctx);
         if (frente > 0 && Math.abs(lateral) < margem) {
           trecho = Math.min(trecho, frente - Math.sqrt(margem ** 2 - lateral ** 2));
-          if (trecho <= EPS) {
-            pararMovimento(e);
-            e.seguindo.andando = false;
-            return total;
-          }
         }
+      }
+      if (trecho <= EPS) {
+        pararMovimento(e);
+        e.seguindo.andando = false;
+        return total;
       }
     }
     // Quem anda olha para onde vai (Marco 24, D-097), salvo se está golpeando alguém.
