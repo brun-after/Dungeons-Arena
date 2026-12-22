@@ -6,7 +6,8 @@
     "forja": {
       "duracaoMs": 12000, "terraMs": 16000, "vidaPct": 50, "terraReducaoPct": 35,
       "velocidade": 4.5, "velocidadeRaio": 8, "distanciaDono": 1.5, "distanciaGolpe": 1.1,
-      "buscaMs": 150, "dashMs": 1500, "dashMin": 2.5, "dashMax": 4,
+      "buscaMs": 150, "dashMs": 1350, "dashMin": 2.5, "travessiaMs": 220,
+      "raioCorrente": 0.62, "passagemPct": 60,
       "saltos": 3, "alcanceSalto": 3, "panicoMs": 1200, "silencioMs": 300,
       "curaPct": 3, "purificarMs": 3000
     },

@@ -23,9 +23,11 @@ export type PecaDoGolem = (forma: FormaDoGolem, cor: number, x: number, y: numbe
   rx: number, ry: number, rz: number, inclinacao?: number, avanco?: number) => void;
 
 const lados = [-1,1];
-const faisca = 0xffee79;
-const sombra = 0x130c21;
-const arco = 0x9df5ff;
+const faisca = 0xffe02d;
+const sombra = 0x0d071a;
+const penumbra = 0x29113e;
+const violeta = 0xa959f9;
+const arco = 0xffc313;
 
 interface Pose {
   p: PecaDoGolem;
@@ -35,25 +37,95 @@ interface Pose {
   golpe: number;
 }
 
-// Aparição sem esqueleto. A massa escura se afunila atrás do núcleo, e os
-// filamentos passam pela névoa ao se enrolarem e se abrirem para o golpe.
-function sombrio({ p, t, golpe }: Pose) {
-  const y = .69+.026*Math.sin(3*t);
-  for (let i=0; i<13; i++) {
-    const u = i/13, a = t*3+u*4;
-    const r = .172*(1-.84*u);
-    p('vulto',i%3 ? 0x090414 : 0x230c3d,.042*Math.sin(a),y*(1-u),-.73*u**3,r,r*1.6,r,.24*Math.cos(a));
+// Aparição de um olho só. Duas lâminas crescem da névoa e se fecham em
+// tesoura à frente do olho. O dorso ondula e a extremidade da cauda vem depois.
+function sombrio({ p, t, passo, golpe }: Pose) {
+  const y = .669+.028*Math.sin(3*t)+.021*passo-.07*golpe;
+  const z = .056+.029*Math.cos(3*t)+.18*golpe;
+  const deriva = .034*Math.sin(2.34*t)+.036*passo;
+  const pulso = .5+.5*Math.sin(4.6*t);
+  // Só os vultos emitem fumaça. A parte densa fica atrás do olho e das garras.
+  for (let i=0; i<16; i++) {
+    const u = i/16, a = 3*t-6*u;
+    const r = .137*(1-.82*u);
+    const lateral = deriva*(1-u)+(.046+.123*u)*Math.sin(a)*u;
+    const h = .093+(y-.15)*(1-u)**2+.052*u*Math.sin(a+.8);
+    const d = -.08-.786*u**2-.14*u*passo;
+    p('vulto',i%3 ? sombra : penumbra,lateral,h,d,r,r*1.32,r*1.35,.25*Math.sin(a));
+    if (i%2) p('vulto',0x4b1b79,lateral+r*Math.cos(a),h+.042,d-.045,r*.47,r*.78,r*.48);
   }
+
+  // O eixo de cada lasca une as extremidades do arco, inclusive nas
+  // investidas em profundidade. A sobreposição mantém contínuo o fio da lâmina.
+  const lasca = (cor: number, x: number, h: number, d: number, X: number, H: number, D: number,
+    largura: number, espessura: number, comprimento = .91) => {
+    // Orientar o eixo para cima preserva a largura também na projeção 2D.
+    const sentido = H<h ? -1 : 1;
+    const dx = (X-x)*sentido, dy = (H-h)*sentido, dz = (D-d)*sentido;
+    p('luz',cor,(x+X)/2,(h+H)/2,(d+D)/2,largura,comprimento*Math.hypot(dx,dy,dz),espessura,
+      Math.atan2(dx,Math.hypot(dy,dz)),Math.atan2(dz,dy));
+  };
   for (const s of lados) {
-    for (let i=0;i<15;i++) {
-      const u = i/14, a = u*2.95, r = .067*(1-.96*u);
-      const x = s*(.083+(.153+golpe*.08)*Math.sin(a)+.097*u);
-      const z = -.026+.115*Math.sin(t*3+4*u+s)+golpe*u*.52;
-      p('vulto',i<10 ? sombra : 0x421767,x,y-.11+.35*u+.039*Math.sin(4*u+t*3),z,r,r+.027,r,-s*Math.cos(a));
+    const ondula = .036*Math.sin(3.4*t+s)+.039*s*passo;
+    const fecha = s > 0 ? golpe : golpe*golpe;
+    const cotovelo = deriva+s*(.382-.117*fecha);
+    const alto = y+.013+ondula+.082*fecha;
+    const adiante = z-.084+.254*fecha;
+    // Barbas de sombra arrepiadas na borda dos braços.
+    for (let i=0; i<4; i++) {
+      const u = i/4;
+      const x = deriva+s*(.125+.23*u), h = y+.035+ondula*u;
+      const d = z-.13-.027*u;
+      p('vulto',i%2 ? sombra : penumbra,x,h,d,.061,.097-.042*u,.076,s*.46,-.47);
+      lasca(i%2 ? penumbra : sombra,x,h,d,x+s*(.052+.111*u),h+.168-.07*u,d-.11,.048,.047,.64);
     }
-    p('luz',0xc76aff,s*.052,y,.15,.038,.011,.018,s*.34);
-    p('luz',0xffeaff,s*.051,y,.167,.017,.008,.011,s*.34);
+    lasca(sombra,deriva+s*.069,y+.018,z,cotovelo,alto,adiante,.132,.117,.8);
+    lasca(sombra,cotovelo-s*.104,alto-.046,adiante,cotovelo+s*.088,alto+.008,adiante+.046,.086,.074,.72);
+    lasca(0x462365,deriva+s*.155,y+.051,z+.022,cotovelo,alto+.028,adiante+.04,.027,.024,.62);
+
+    // Uma foice negra de dorso espesso e bordo violeta. A ponta entra em
+    // direção ao centro e cruza o eixo do corpo na parte final do ataque.
+    // O dorso e o fio seguem a mesma curva. Desenhar o fio inteiro por último
+    // evita que a raiz de uma lasca escura cubra o brilho da anterior.
+    for (let faixa=0; faixa<2; faixa++) {
+      let x = cotovelo, h = alto, d = adiante;
+      for (let i=1; i<=12; i++) {
+        const u = i/12, curva = Math.sin(Math.PI*u);
+        const X = cotovelo+s*(.192*curva+.041*u-fecha*(.39*u+.073*curva));
+        const H = alto-.347*u+.037*curva+(.185+.072*s)*u*fecha;
+        const D = adiante+.302*u+.183*curva+.264*fecha*u;
+        const r = .075*(1-u*u)+.006, ponta = Math.min(1.93,12.56-i);
+        if (!faixa) {
+          lasca(i<4 ? 0x1b0d31 : sombra,x,h,d,X,H,D,r,r*.8,ponta);
+        } else {
+          const cor = i<4 ? 0x8e46e5 : i<9 ? 0xc789ff : 0xf9dfff;
+          const k = .012+.041*r;
+          lasca(cor,x,h-.43*r,d+.54*r,X,H-.42*r,D+.54*r,k,k*.86,Math.min(1.41,ponta));
+        }
+        x = X; h = H; d = D;
+      }
+    }
+    for (let i=0; i<3; i++) {
+      const u = (t*.72+i*.34+.19*s+1)%1;
+      const r = .014*(1-u);
+      p('luz',violeta,cotovelo+s*(.06+.072*u),alto+.184*u,adiante-.126*u,r,.041*(1-u),r,-s*.51);
+    }
   }
+
+  // Olho vertical encastrado numa coroa vazada de obsidiana. A pupila se
+  // contrai antes do corte e a luz atravessa as três fendas inferiores.
+  p('rocha',sombra,deriva,y-.035,z,.193,.185,.148,.084,-.31);
+  p('luz',sombra,deriva,y+.037,z+.019,.145,.233,.135,.018,-.35);
+  for (const s of lados) {
+    p('luz',penumbra,deriva+s*.095,y+.069,z+.076,.067,.158,.051,s*.46,-.42);
+    p('luz',sombra,deriva+s*.106,y-.051,z+.067,.062,.158,.062,s*.52,.25);
+    p('luz',0x6d2b92,deriva+s*.083,y-.104,z+.118,.014,.088,.016,s*.52,.18);
+  }
+  p('luz',0x54248a,deriva,y+.043,z+.139,.11,.145,.037,.01,.27);
+  p('luz',0xde93ff,deriva,y+.044,z+.16,.083,.096,.031,.01,.27);
+  p('luz',sombra,deriva,y+.047,z+.179,.026-.012*golpe,.083,.016,0,.27);
+  p('luz',0xfff2ff,deriva,y+.053,z+.19,.008,.031+.017*pulso,.01,0,.27);
+  p('luz',violeta,deriva,y-.13,z+.142,.017,.061,.016);
 }
 
 function serafim({ p, flutua: v, t, golpe }: Pose, apenasAdornos: boolean) {
@@ -113,28 +185,37 @@ export function montarGolem(g: Golem, tick: number, t: number, reduzido: boolean
   }
 }
 
-type TracoEletrico = (x: number, y: number, X: number, Y: number, altura: number, raio: number, cor: number) => void;
+type TracoEletrico = (x: number, y: number, X: number, Y: number, altura: number, raio: number, cor: number, alturaFim: number) => void;
 
 // Pontos da simulação, inclusive o último salto que já pode estar atrás do golem.
 export function raiosDoGolem(g: Golem, tick: number, reduzido: boolean, linha: TracoEletrico) {
   if (g.elemento !== 'raio') return;
-  const ligar = (de: Celula, ate: Celula, altura: number, idade: number) => {
+  const ligar = (de: Celula, ate: Celula, altura: number, idade: number, ramo = 0) => {
     if (idade < 0 || idade >= 1) return;
     const dx = ate.x-de.x, dy = ate.y-de.y;
-    const n = Math.min(22,Math.ceil(Math.hypot(dx,dy)*5));
-    let x = de.x, y = de.y;
+    const n = Math.max(4,Math.min(22,Math.ceil(Math.hypot(dx,dy)*5)));
+    const fase = reduzido ? 0 : Math.floor(tick/3)*1.7+ramo*2.2;
+    let x = de.x, y = de.y, h = altura;
     for (let i=1; i<=n; i++) {
-      const oscilacao = i === n || reduzido ? 0 : .038*Math.sin(i*13.7+Math.floor(tick/3));
+      const u = i/n;
+      const oscilacao = i === n || reduzido ? 0 : .038*Math.sin(i*2.63+fase);
       const X = de.x+dx*i/n-dy*oscilacao, Y = de.y+dy*i/n+dx*oscilacao;
-      linha(x,y,X,Y,altura,(1-idade)*.052,i%2 ? arco : faisca);
-      x = X; y = Y;
+      const H = altura+(.46-altura)*u+(i === n ? 0 : .085*Math.sin(fase+i*2.68)+ramo*.19*Math.sin(u*Math.PI));
+      linha(x,y,X,Y,h,(1-idade)*(ramo ? .021 : .046),i%2 ? arco : faisca,H);
+      x = X; y = Y; h = H;
     }
   };
-  if (g.dash) ligar(g.dash,g,.26,msDe(tick-g.dash.tick)/390);
+  if (g.dash && tick >= g.dash.tick) {
+    const idade = Math.max(0,msDe(tick-g.dash.ateTick)/225);
+    const fim = tick < g.dash.ateTick ? g : { x:g.dash.fimX, y:g.dash.fimY };
+    ligar(g.dash,fim,.55,idade);
+    if (!reduzido) for (const s of lados) ligar(g.dash,fim,.55,idade,s);
+  }
   if (g.cadeia && g.ataque != null) {
     let de: Celula = g;
-    for (const ate of g.cadeia) {
-      ligar(de,ate,.84,msDe(tick-g.ataque)/320);
+    for (const [i,ate] of g.cadeia.entries()) {
+      const direto = i < (g.diretos ?? 1);
+      ligar(direto ? g : de,ate,direto ? .91 : .46,msDe(tick-g.ataque)/320);
       de = ate;
     }
   }
