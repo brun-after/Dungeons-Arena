@@ -277,6 +277,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     projecao,
     reduzido: () => ap.movimentoReduzido(),
     runaDaClasse: () => aparencia.runaDaClasse,
+    iconeMonstruario: () => aparencia.iconeMonstruario,
     corElemento: (el) => Number.parseInt((ctx.conteudo.elementos.get(el)?.cor ?? '#ffffff').slice(1), 16),
     ajuste: (e, agoraMs) => ap.ajusteVisual(e, agoraMs),
     oculto: (x, y) => longeDaVista(vistaAtual, x, y) || (visao?.oculto(x, y) ?? false) || mundo.oculto(x, y) || !!c3d?.cena.oculto(x, y), // D-202; 12/12/2026: o telhado 3D

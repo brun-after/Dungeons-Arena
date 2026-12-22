@@ -63,6 +63,8 @@ export interface Preferencias {
   seguirAlvo: boolean;
   /** Marco 26 (28/10/2026, D-116): a runa da classe sobre a cabeça dos jogadores. */
   runaDaClasse: boolean;
+  /** Atalho do Monstruário sobre cada inimigo no mapa. */
+  iconeMonstruario: boolean;
   /** 06/11/2026: as skins liberadas por código neste aparelho (ids de entities/skins.ts). */
   skinsLiberadas: string[];
   /** Marco 53 (22/11/2026, D-203): a sensibilidade do zoom (roda, pinça do touchpad e dos dedos), de 0,25 a 2. */
@@ -107,6 +109,7 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   servidor: '',
   seguirAlvo: true,
   runaDaClasse: true,
+  iconeMonstruario: false,
   skinsLiberadas: [],
   skinsEscolhidas: {},
   sensibilidadeZoom: 1,
@@ -152,6 +155,7 @@ export function normalizarPreferencias(dados: unknown): Preferencias {
     servidor: typeof d.servidor === 'string' && enderecoDeServidorValido(d.servidor.trim()) ? d.servidor.trim() : PADRAO.servidor,
     seguirAlvo: booleano(d.seguirAlvo, PADRAO.seguirAlvo),
     runaDaClasse: booleano(d.runaDaClasse, PADRAO.runaDaClasse),
+    iconeMonstruario: booleano(d.iconeMonstruario, PADRAO.iconeMonstruario),
     ...normalizarSkins(d.skinsLiberadas, d.skinsEscolhidas),
   };
 }

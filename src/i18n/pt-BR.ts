@@ -311,6 +311,7 @@ export const ptBR = {
   'config.cameraNaBorda': 'No modo janela, o cursor na borda da tela move a câmera',
   'config.seguirAlvo': 'Seguir o alvo (andar até ele ficar no alcance)',
   'config.runaDaClasse': 'Runa da classe sobre os personagens',
+  'config.iconeMonstruario': 'Ícone do Monstruário sobre os inimigos',
   'config.controles': 'Controles',
   'config.controle': 'Movimento',
   'config.acessibilidade': 'Acessibilidade',
