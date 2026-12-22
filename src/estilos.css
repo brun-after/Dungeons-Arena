@@ -26,8 +26,9 @@
   --seguro-dir: env(safe-area-inset-right, 0px);
 }
 
-/* 21/12/2026: cores do menu do jogador, também nas telas antes da partida. */
-:is(dialog.modal.mochila[data-pagina], dialog.previa-golpe, .portal-hero, .tela-menu, .preparando-cena),
+/* Paleta do menu do jogador, das janelas do Mundo e das telas antes da partida. */
+dialog.modal:is(.modal-mundo, .pausa, .configuracoes, .mochila), .camada-mundo,
+:is(dialog.previa-golpe, .portal-hero, .tela-menu, .preparando-cena),
 dialog.modal.central-guias, .guia-partida, .guia-legenda,
 body:has(#app > .tela-menu) > dialog.modal {
   --menta: #9bdec6;
@@ -1747,6 +1748,17 @@ body.toque .botao-habilidade .tecla {
   color: var(--texto-suave);
 }
 
+.comparacao-equipamento {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  color: #e4e8e6;
+  font: bold 1rem/1 sans-serif;
+}
+.comparacao-equipamento[data-resultado='melhor'] { color: #83e4b3; }
+.comparacao-equipamento[data-resultado='pior'] { color: #ff998d; }
+.comparacao-equipamento .icone { width: 1.15em; height: 1.15em; }
 .nome-item.raridade-comum {
   color: #b5b5b5;
 }
@@ -3834,20 +3846,19 @@ body[data-party-visao='1'] dialog.modal::backdrop { background: transparent; bac
 .janela-cartografia .mapa-terreno { max-width: none; width: min(100%, calc(max(220px, 100dvh - 330px) * 1.515)); }
 .painel-cartografia { min-width: 0; }
 .abas-cartografia { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-.abas-cartografia [aria-pressed='true'] { color: #ffe1a0; border-color: #b99f6c; background: #344b48; }
 .mapa-expandido .vazio-modal { margin: 4px 0; }
 .zoom-cartografia { margin-bottom: 8px; }
 .legenda-cartografia { color: #a6bdc3; font-size: .8rem; line-height: 1.6; }
-.destino-mapa { color: #ffdf9a; font-size: .85rem; min-height: 1.3em; }
+.destino-mapa { color: var(--ouro-claro); font-size: .85rem; min-height: 1.3em; }
 .destino-mapa:empty { display: none; }
 .atlas-reino { display: block; width: 100%; max-height: max(240px, calc(100dvh - 320px)); background: radial-gradient(ellipse at center, #243d43, #101e25 70%); border-radius: 12px; }
 .atlas-reino [role='button'] { cursor: pointer; }
 .atlas-reino text { fill: #e3e9dd; font: 600 15px sans-serif; text-anchor: middle; pointer-events: none; }
 .atlas-reino .atlas-detalhe { font-size: 12px; fill: #acc1bd; }
-.mapa-expandido summary { color: #edddba; cursor: pointer; padding: 12px 0; }
-.mapa-expandido .regiao-mapa { border-color: #355059; background: #172b32; border-radius: 10px; gap: 6px; }
+.mapa-expandido summary { color: var(--menta); cursor: pointer; padding: 12px 0; }
+.mapa-expandido .regiao-mapa { gap: 6px; }
 .mapa-expandido .regiao-mapa > span { color: #d3dfda; font-weight: 600; }
-.mapa-expandido .marcar-lugar { text-align: left; background: #102127; color: #b5cdcf; }
+.mapa-expandido .marcar-lugar { text-align: left; }
 body .minimapa.minimapa-mundo { opacity: .9; image-rendering: auto; background: #101e25e6; border-color: #627b7b; }
 .guia-mundo { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(124px + var(--seguro-base)); display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(520px, calc(100% - 32px)); box-sizing: border-box; padding: 10px 12px; color: #ffdfa1; background: #101e25ed; border: 1px solid #a68f60; border-radius: 12px; font-size: .85rem; pointer-events: auto; zoom: var(--escala-ui, 1); }
 .guia-mundo[hidden] { display: none; }

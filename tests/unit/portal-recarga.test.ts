@@ -1,5 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { destinosDosPortais } from '../../src/mundo/destinos-portais';
+import { reinoDoConteudo } from '../../src/mundo/reino';
 import { abrirPortal } from '../../src/ui/mundo-paineis';
+import { CONTEUDO } from '../apoio/fases';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -13,7 +16,7 @@ function abrirDuranteRecarga() {
   const criar = (tag: string) => {
     const alvo = new EventTarget();
     return Object.assign(alvo, {
-      tag, textContent: '', disabled: false, isConnected: true,
+      tag, className: '', textContent: '', value: '', hidden: false, disabled: false, isConnected: true,
       append: vi.fn(), setAttribute: vi.fn(), showModal: vi.fn(),
       close() { alvo.dispatchEvent(new Event('close')); },
       remove() { this.isConnected = false; },
@@ -29,15 +32,16 @@ function abrirDuranteRecarga() {
     },
   });
   const viajar = vi.fn();
+  const destinos = destinosDosPortais(reinoDoConteudo(CONTEUDO), 'vila_do_centro', [], [], () => 10);
   abrirPortal({
     tipo: 'portais', livreEm: horaDaSala() + 1500, temPergaminho: true,
-    destinos: [{ nome: 'Vila', regiao: 'vila', custo: 10, aceitaPedra: true }],
+    destinos: [{ nome: 'Vila', regiao: 'vila', custo: 10, aceitaPedra: true }, ...destinos],
   }, horaDaSala, viajar);
   const recarga = elementos.find(el => el.textContent.includes('recarrega'));
   const ouro = elementos.find(el => el.tag === 'button' && el.textContent.includes('de ouro'));
   const pedra = elementos.find(el => el.textContent === 'Usar pedra de retorno');
   if (!recarga || !ouro || !pedra) throw new Error('Controles do portal ausentes');
-  return { recarga, ouro, pedra, viajar };
+  return { recarga, ouro, pedra, viajar, elementos };
 }
 
 it('libera o pagamento em ouro no fim da recarga sem precisar reabrir o portal', () => {
@@ -60,4 +64,33 @@ it('permite a pedra durante a recarga e cancela a contagem ao fechar a janela', 
   pedra.dispatchEvent(new Event('click'));
   expect(viajar).toHaveBeenCalledWith('vila', 'pergaminho');
   expect(vi.getTimerCount()).toBe(0);
+});
+
+it('filtra a linha inteira sem perder a recarga, o pagamento ou a correspondência entre vila e região', () => {
+  const { elementos, viajar, pedra } = abrirDuranteRecarga();
+  const campo = elementos.find(el => el.tag === 'input');
+  const vazio = elementos.find(el => el.textContent.includes('Nenhum destino'));
+  const linhas = elementos.filter(el => el.className === 'acoes-slot');
+  if (!campo || !vazio) throw new Error('Busca ausente');
+  const buscar = (valor: string) => {
+    campo.value = valor;
+    campo.dispatchEvent(new Event('input'));
+    return linhas.filter(el => !el.hidden);
+  };
+  const pedravale = buscar('  ENCOSTA   DO LESTE ');
+  expect(pedravale).toHaveLength(1);
+  expect(linhas.find(el => el.append.mock.calls.some(([b]) => b === pedra))?.hidden).toBe(true);
+  expect(buscar('pedravale')).toContain(pedravale[0]);
+  expect(buscar('pantano das mascaras')).toHaveLength(1);
+  expect(buscar('sem destino')).toHaveLength(0);
+  expect(vazio.hidden).toBe(false);
+  expect(buscar('')).toHaveLength(linhas.length);
+  expect(vazio.hidden).toBe(true);
+  const ouro = elementos.find(el => el.textContent.includes('Encosta do Leste'));
+  if (!ouro) throw new Error('Pedravale ausente');
+  expect(ouro.disabled).toBe(true);
+  vi.advanceTimersByTime(1500);
+  buscar('encosta');
+  ouro.dispatchEvent(new Event('click'));
+  expect(viajar).toHaveBeenCalledWith('encosta_do_leste', 'ouro');
 });

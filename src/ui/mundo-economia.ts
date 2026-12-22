@@ -17,7 +17,8 @@ import type { Reino } from '../mundo/reino';
 import { botao, campoNumero, comChave, linhaDeAcoes, linhaDeItem, lista, painel, paragrafo, subtitulo } from './mundo-dialogos';
 import { desenharTotem, novoEstadoDoTotem } from './totem-acampamento';
 import { desenharCofre, novoEstadoDoCofre } from './janela-cofre';
-import { nomeDaEntrada } from './nome-do-item';
+import { nomeDaEntrada, rotuloDaOferta } from './nome-do-item';
+import { indicadorDeEquipamento } from './comparacao-equipamento';
 import { criarDiarioDeMissoes } from './diario-missoes';
 
 type Aviso<T extends AvisoDoMundo['tipo']> = Extract<AvisoDoMundo, { tipo: T }>;
@@ -50,7 +51,10 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
   const itens = o.ctx.conteudo.itens;
   const nomeDoItem = (id: string) => itens.get(id)?.nome ?? id;
   // Marco 53 (D-203): o livro raro diz a skill que ensina.
-  const pilha = (i: { itemId: string; qtd: number; ref?: string | null }) => (i.qtd > 1 ? t('mundo.pilha', { nome: nomeDaEntrada(o.ctx, i), qtd: i.qtd }) : nomeDaEntrada(o.ctx, i));
+  const pilha = (i: { itemId: string; qtd: number; ref?: string | null }) => {
+    const nome = rotuloDaOferta(nomeDaEntrada(o.ctx, i), itens.get(i.itemId));
+    return i.qtd > 1 ? t('mundo.pilha', { nome, qtd: i.qtd }) : nome;
+  };
   const missoes = new Map(o.reino.missoes.map((m) => [m.id, m]));
   const mochila = (): ItemNaMochila[] => o.eu()?.bolsa?.mochila ?? [];
   const quantidadeNaMochila = (id: string) => mochila().reduce((total, item) => total + (item.itemId === id ? item.qtd : 0), 0);
@@ -183,10 +187,13 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
       // Os anúncios.
       const ul = lista();
       if (a.anuncios.length === 0) corpo.append(paragrafo(t('mundo.mercado.nenhum')));
+      const jogador = o.eu();
       for (const x of a.anuncios) {
+        const indicador = indicadorDeEquipamento(o.ctx, jogador, itens.get(x.itemId));
         ul.append(
           linhaDeItem(
             t('mundo.mercado.anuncio', { item: pilha(x), preco: x.preco, vendedor: x.vendedor }),
+            ...(indicador ? [indicador] : []),
             // O próprio anúncio não se compra (o servidor recusa; o botão já vem desligado).
             comChave(botao(t('mundo.mercado.comprar', { preco: x.preco }), () => { o.enviar({ a: 'mercado', op: 'comprar', id: x.id, preco: x.preco }); }, ouro() < x.preco || a.meus.some((m) => m.id === x.id)), `comprar-${x.id}`),
           ),

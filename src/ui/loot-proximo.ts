@@ -62,7 +62,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
   };
 
   const desenharLista = (j: Entidade, perto: readonly ObjetoNoMundo[]) => {
-    const chave = (perto.length ? JSON.stringify(j.bolsa?.equipamento) : '') + perto.map((x) => `${x.objetoId}:${String(x.valor)}:${String(pega(j, x))}`).join('|');
+    const chave = (perto.length ? JSON.stringify([j.bolsa?.equipamento, j.bolsa?.atributosBase, j.nivel]) : '') + perto.map((x) => `${x.objetoId}:${String(x.valor)}:${String(pega(j, x))}`).join('|');
     if (chave === chaveDaLista) return;
     chaveDaLista = chave;
     painel.hidden = perto.length === 0;

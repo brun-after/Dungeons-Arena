@@ -1,4 +1,5 @@
 import { compararHabilidades } from './comparar-habilidades';
+import { indicadorDeEquipamento } from './comparacao-equipamento';
 import { buscaItens } from './busca-itens';
 import { acao, elemento as el, inicioMochila, lerLeitura, navegacao, preferenciasMenu, salvarLeitura, type Aba } from './menu-acessivel';
 import { desenharMonstruario, type Inspecao } from './mochila-monstruario';
@@ -9,9 +10,6 @@ import { retratoPersonagem } from './retrato-personagem';
 // Mochila e ficha (§2.10, §2.12). Marco 6 (13/10/2026). Só lê o estado e emite comandos.
 // No toque, tocar a linha inteira equipa, usa ou desequipa; equipar e desequipar mantêm o modal aberto. No desktop, cada linha
 // tem o seu botão. A lista é redesenhada só quando a bolsa, o nível ou o XP mudam.
-// Marco 9A (14/10/2026): ouro, ordenação manual (subir e descer, persistida no save) e a tecla de atalho de
-// cada consumível (7–9 e 0 desde o marco 24, D-050).
-// Marco 14 (14/10/2026): a aba Habilidades (ui/mochila-habilidades.ts) e os livros (usar ensina).
 
 import { textoDaPeca } from './texto-da-peca';
 import type { Comando } from '../core/comandos';
@@ -290,6 +288,8 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     const nome = el('span', `nome-item raridade-${opcoes.item?.raridade ?? 'comum'}`, opcoes.rotulo);
     // Marco 26 (28/10/2026, D-116): o livro que ensina skill de classe leva a runa da classe.
     if (opcoes.item) comRuna(nome, classeDoItem(ctx.conteudo, opcoes.item.id));
+    const indicador = opcoes.ordem && indicadorDeEquipamento(ctx, o.jogador(), opcoes.item);
+    if (indicador) nome.append(' ', indicador);
     textos.append(nome);
     // Marco 53 (22/11/2026, D-203): a receita da forja diz para quem serve, a raridade e onde cai.
     const molde = opcoes.item ? moldeDaReceita(ctx, opcoes.item.id) : null;
@@ -302,6 +302,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     if (o.toque && acao && !opcoes.bloqueio && opcoes.item?.tipo !== 'livro') {
       const b = botao('', opcoes.chave, acao, 'linha-toque');
       b.setAttribute('aria-label', `${opcoes.textoAcao}: ${opcoes.rotulo}`);
+      if (indicador) b.setAttribute('aria-description', indicador.title);
       b.append(conteudo);
       li.append(b);
     } else {
@@ -365,7 +366,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       ouro,
       el('h3', 'subtitulo-modal', somenteEquip ? 'Equipamentos disponíveis' : t('mochila.itens', { n: bolsa.mochila.length, max: ctx.balance.inventario.capacidade })),
     );
-    if (somenteEquip) bolsaPainel.append(el('p','detalhe-item','Compare as peças disponíveis com o que você já usa.'));
+    if (somenteEquip) bolsaPainel.append(el('p','detalhe-item','As setas comparam cada peça com a equipada e dão mais peso aos atributos em que você investiu.'));
     const lista = el('ul', 'lista-itens');
     if (!somenteEquip && bolsa.estudo) {
       const aviso = el('p','estudo-item', (resolverHabilidade(ctx,bolsa.estudo.id)?.nome ?? 'Habilidade') + ' · ');

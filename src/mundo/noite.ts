@@ -35,6 +35,8 @@ import type { RegiaoDoMundo } from './reino';
 /** Os monstros da noite (nunca renascem: a noite traz outros). */
 export const PREFIXO_NOITE = 'noite:';
 export const ID_CHEFE_NOTURNO = `${PREFIXO_NOITE}chefe`;
+/** Distingue no chão os itens que seguem o prazo de morte mesmo longe dos jogadores. */
+export const PREFIXO_SAQUE_NOTURNO = 'morte:';
 
 export interface RegrasDaNoite {
   /** Os extras na noite fechada, em % dos monstros da região (a meia-luz, proporcional). */
@@ -56,7 +58,7 @@ export interface RegrasDaNoite {
   sonoDoCovilPct: number;
   /** Marco 44 (D-178): na noite fechada, o XP e o saque crescem esta % (a meia-luz, proporcional). */
   recompensaPct: number;
-  /** Marco 44 (D-178): a partir deste escuro da noite, quem morre não deixa túmulo (o que levava se perde). */
+  /** A partir deste escuro da noite, quem morre deixa o saque espalhado no chão. */
   semTumuloDesde: number;
   /** Os monstros de cada mata fechada (sempre) e os presets quando a região não tem monstros (as seguras). */
   porMata: number;

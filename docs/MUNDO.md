@@ -93,9 +93,9 @@ D-129 ([DECISOES.md](DECISOES.md)); aqui fica como jogar, como rodar e onde mexe
   - **covis**: compartilhados, com um chefe especial que renasce. Quem deu ao menos 10% do dano tem o próprio
     sorteio do drop exclusivo.
 - **Morte fora de dungeon:**
-  - a mochila e o equipado ficam num túmulo onde você caiu, e você renasce na vila salva;
-  - por 10 minutos só você abre o túmulo; na região perigosa, qualquer um abre na hora;
-  - o túmulo some em 30 minutos.
+  - De dia, a mochila e o equipamento ficam num túmulo onde você caiu. Só você pode abri-lo nos primeiros 2 min e 30 s. Em região perigosa, qualquer pessoa pode abrir na hora.
+  - Na noite fechada, os itens ficam espalhados pelo chão. Qualquer jogador pode recolhê-los.
+  - Tanto o túmulo quanto os itens espalhados somem após 5 minutos.
 - **Portais:** a pedra leva a uma vila já visitada, por ouro (mais caro quanto mais longe) e com recarga. O
   **pergaminho de retorno** (alquimista) leva à vila salva de qualquer lugar.
 - **Coleta:** veios e ervas pedem alguns segundos parado; um golpe interrompe. O nó volta depois de um tempo.
@@ -388,7 +388,7 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
 - **A tocha.** Atrai os monstros de nível maior que o seu e afasta metade dos de nível menor a uma distância de 5
   células. Os demais podem avançar com cautela. Atacar uma criatura pode provocá-la. Os do seu nível decidem na sorte. Quando o tempo acaba, ela queima a sua mana
   até apagar.
-- **O que a noite muda.** Dá mais XP e mais saque. Morrer na noite fechada não deixa túmulo.
+- **O que a noite muda.** Dá mais XP e mais saque. Morrer na noite fechada espalha os itens no chão por 5 minutos, sem lápide.
 - **Montar e guardar.** No ermo, use **Acampar**. Cada personagem pode manter um acampamento por região.
   O baú pessoal tem o dobro da capacidade da mochila, funciona com o fogo apagado e fica marcado em dourado.
   Pelo baú, também é possível abrir um compartimento compartilhado com a party. Cada membro que o utiliza acrescenta

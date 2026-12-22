@@ -17,6 +17,7 @@ import { t, type ChaveTexto } from '../i18n';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import { nomeDaEntrada, limitesDasCriaturas, territorioDoLugar, type Reino } from '../mundo/reino';
 import { botao, dialogo, paragrafo } from './mundo-dialogos';
+import { buscaNoMapa, buscaRegiao } from './busca-regiao';
 
 export function abrirRetorno(aviso: Extract<AvisoDoMundo, { tipo: 'destinosRetorno' }>, reino: Reino, viajar: (destino: string) => void): void {
   if (document.querySelector('dialog.escolher-retorno[open]')) return;
@@ -51,6 +52,7 @@ export function abrirPortal(aviso: Extract<AvisoDoMundo, { tipo: 'portais' }>, h
   const recarga = paragrafo('');
   d.corpo.append(recarga);
   const pagos: HTMLButtonElement[] = [];
+  const linhas = [];
   for (const destino of aviso.destinos) {
     const linha = document.createElement('div');
     linha.className = 'acoes-slot';
@@ -76,7 +78,12 @@ export function abrirPortal(aviso: Extract<AvisoDoMundo, { tipo: 'portais' }>, h
       });
       linha.append(perg);
     }
-    d.corpo.append(linha);
+    linhas.push({ nome: destino.nome, el: linha });
+  }
+  if (linhas.length) {
+    const { campo, vazio } = buscaRegiao(linhas);
+    d.corpo.append(campo, vazio);
+    for (const { el } of linhas) d.corpo.append(el);
   }
 
   // Só as viagens pagas aguardam a recarga. Releia a hora da sala ao voltar de uma aba em segundo plano.
@@ -143,7 +150,14 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
   // 09/11/2026 (D-143): as instruções e a bússola recolhidas (no celular, tomavam meia tela antes do mapa).
   const ajuda = document.createElement('details'); ajuda.className = 'ajuda-mapa';
   // D-205 (25/11/2026): o lugar fica à vista; a ajuda recolhida vai para baixo do mapa do terreno.
-  d.corpo.append(paragrafo(t('mundo.mapa.lugar', { nome: atual?.nome ?? lugar }), 'localizacao-cartografia'));
+  const busca = buscaNoMapa(reino, descobertas, (territorio, id, nome) => {
+    territorioAtual = territorio;
+    void abrirRegiao(id, nome);
+  });
+  const topoMapa = document.createElement('div');
+  topoMapa.className = 'topo-cartografia';
+  topoMapa.append(paragrafo(t('mundo.mapa.lugar', { nome: atual?.nome ?? lugar }), 'localizacao-cartografia'), busca.campo);
+  d.corpo.append(topoMapa, busca.vazio, busca.resultados);
   const resumo = document.createElement('summary'); resumo.textContent = t('mundo.mapa.comoUsar');
   ajuda.append(resumo, paragrafo(t('mundo.mapa.instrucoes')));
   const bussola = document.createElement('div'); bussola.className = 'bussola-mapa';

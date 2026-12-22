@@ -20,7 +20,7 @@ export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly 
   norte.textContent = 'N';
   const agulha = document.createElementNS(ns, 'path');
   agulha.setAttribute('d', 'M32 37 L40 64 L32 58 L24 64 Z');
-  agulha.setAttribute('fill', '#dcba83');
+  agulha.setAttribute('fill', 'var(--ouro-claro)');
   svg.append(norte, agulha);
   // Esta vista resume os caminhos do reino. As ligações respeitam as passagens abertas.
   const marcadores = document.createDocumentFragment();
@@ -35,7 +35,7 @@ export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly 
       const controle = lado === 'sul' ? `${cx + curva} ${cy}` : `${cx} ${cy + curva}`;
       via.setAttribute('d', `M${a.x} ${a.y} Q${controle} ${b.x} ${b.y}`);
       via.setAttribute('fill', 'none');
-      via.setAttribute('stroke', '#bda070');
+      via.setAttribute('stroke', '#83aaa2');
       via.setAttribute('stroke-width', '2');
       if (!descobertas.includes('regiao:' + r.id) || !descobertas.includes('regiao:' + outra.id)) {
         via.setAttribute('stroke-dasharray', '3 5');

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { criarJogador } from '../../src/entities/fabrica';
-import { lugarDoEquiparAuto, pontuacaoDoItem } from '../../src/progression/equipar-auto';
+import { compararEquipamento, lugarDoEquiparAuto } from '../../src/progression/equipar-auto';
+import type { Item } from '../../src/progression/itens';
 import { entraNoFiltro, filtroPadrao, lerFiltroDeLoot, pegarLoot, type FiltroDeLoot } from '../../src/progression/filtro-loot';
 import { idItemGerado } from '../../src/progression/gerar-item';
 import { coletarObjetos, largarItem } from '../../src/world/objetos';
@@ -40,11 +41,60 @@ function pisarEm(c: ReturnType<typeof cena>, itemId: string): EventoSimulacao[] 
   return saida;
 }
 
+describe('comparação na ficha do jogador', () => {
+  function compararCom(bonusAtributos: Item['bonusAtributos']) {
+    const { ctx, bolsa, eu } = cena();
+    const tomo = item('tomo_aprendiz');
+    const itens = new Map(ctx.conteudo.itens);
+    itens.set(tomo.id, { ...tomo, bonusAtributos });
+    const contexto = { ...ctx, conteudo: { ...ctx.conteudo, itens } };
+    const candidata = (bonus: Item['bonusAtributos']) => ({ ...tomo, id: 'outro', bonusAtributos: bonus });
+    return { eu, bolsa, contexto, candidata };
+  }
+
+  it('inverte a recomendação e a troca automática quando muda o investimento, sem alterar a bolsa', () => {
+    const { eu, bolsa, contexto, candidata } = compararCom({ destreza: { modo: 'abs', valor: 3 } });
+    const nova = candidata({ inteligencia: { modo: 'abs', valor: 2 } });
+    const base = { ...bolsa.atributosBase };
+    bolsa.atributosBase.inteligencia += 8;
+    const antes = structuredClone(bolsa);
+    expect(compararEquipamento(contexto, eu, nova)).toBe(1);
+    expect(lugarDoEquiparAuto(contexto, eu, nova)).toBe('arma_principal');
+    expect(bolsa).toEqual(antes);
+    bolsa.atributosBase = { ...base, destreza: base.destreza + 8 };
+    expect(compararEquipamento(contexto, eu, nova)).toBe(-1);
+    expect(lugarDoEquiparAuto(contexto, eu, nova)).toBeNull();
+  });
+
+  it('calcula o percentual sobre a ficha atual e respeita o teto e os empates', () => {
+    const { eu, bolsa, contexto, candidata } = compararCom({ inteligencia: { modo: 'abs', valor: 3 } });
+    const nova = candidata({ inteligencia: { modo: 'pct', valor: 10 } });
+    for (const [pontos, sinal] of [[20, -1], [30, 0], [40, 1], [100, 0]] as const) {
+      bolsa.atributosBase.inteligencia = pontos;
+      expect(compararEquipamento(contexto, eu, nova)).toBe(sinal);
+      if (!sinal) expect(lugarDoEquiparAuto(contexto, eu, nova)).toBeNull();
+    }
+    expect(compararEquipamento(contexto, eu, item('erva_lunar'))).toBeNull();
+    expect(compararEquipamento(contexto, eu, item('elmo_ferro'))).toBe(1);
+  });
+
+  it('inclui os bônus dos outros espaços e não soma o item substituído duas vezes', () => {
+    const { eu, bolsa, contexto, candidata } = compararCom({ inteligencia: { modo: 'abs', valor: 3 } });
+    bolsa.atributosBase.inteligencia = 30;
+    const nova = candidata({ inteligencia: { modo: 'pct', valor: 10 } });
+    expect(compararEquipamento(contexto, eu, nova)).toBe(0);
+    contexto.conteudo.itens.set('anel', { ...item('anel_sabio'), bonusAtributos: { inteligencia: { modo: 'abs', valor: 5 } } });
+    bolsa.equipamento.anel = { invId: 'auxiliar', itemId: 'anel', ref: null, qtd: 1 };
+    expect(compararEquipamento(contexto, eu, nova)).toBe(1);
+  });
+});
+
 describe('o equipar automático (D-228)', () => {
-  it('a pontuação cresce com o nível e a raridade', () => {
-    const r = cena().ctx.balance.coletaLoot.equiparAuto;
-    expect(pontuacaoDoItem(item(peitoral(20, 'raro')), r)).toBeGreaterThan(pontuacaoDoItem(item(peitoral(20, 'comum')), r));
-    expect(pontuacaoDoItem(item(peitoral(20, 'comum')), r)).toBeGreaterThan(pontuacaoDoItem(item(peitoral(5, 'comum')), r));
+  it('considera os ganhos do nível e da raridade da peça', () => {
+    const c = cena();
+    pisarEm(c, peitoral(20, 'comum'));
+    expect(compararEquipamento(c.ctx, c.eu, item(peitoral(20, 'raro')))).toBe(1);
+    expect(compararEquipamento(c.ctx, c.eu, item(peitoral(5, 'comum')))).toBe(-1);
   });
 
   it('veste no lugar vazio, mesmo fora da faixa de níveis do filtro', () => {

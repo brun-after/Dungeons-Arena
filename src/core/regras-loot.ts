@@ -18,17 +18,13 @@ export interface RegrasDaColetaDeLoot {
   equiparAuto: RegrasDoEquiparAuto;
 }
 
-/**
- * A pontuação de uma peça (D-228): cada ponto de atributo absoluto vale `porPontoDeAtributo`, cada ponto percentual
- * `porPctDeAtributo`, cada ponto de defesa `porDefesa`, cada nível mínimo `porNivel` (as armas crescem no dano pelo
- * nível) e cada degrau de raridade acima de comum `porRaridade`.
- */
+/** Pesos para a variação efetiva da ficha ao substituir uma peça. */
 export interface RegrasDoEquiparAuto {
   porPontoDeAtributo: number;
-  porPctDeAtributo: number;
+  /** Peso adicional proporcional à fração dos pontos investidos no atributo. */
+  pesoDoInvestimento: number;
   porDefesa: number;
-  porNivel: number;
-  porRaridade: number;
+  porPctDeDano: number;
 }
 
 /**
