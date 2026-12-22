@@ -11,6 +11,7 @@ import { receitasPocoes } from '../progression/receitas-pocao';
 import { definicaoDe } from '../combat/compilar-habilidade';
 import { levaRuna, idDoEncaixe } from '../combat/encaixe-runa';
 import { ehPonta } from '../combat/runas';
+import { especieDoMonstruario } from '../combat/segredos-especie';
 import type { ContextoSimulacao } from '../core/contexto';
 import { ehObjeto } from '../core/validar';
 import type { Bolsa } from '../entities/entidade';
@@ -145,7 +146,7 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
   if (ehObjeto(b.encontros)) {
     for (const [id, r] of Object.entries(b.encontros)) {
       const p = ctx.conteudo.presets.get(id);
-      if (!p?.dimensao || !ehObjeto(r) || !bolsa.diario.includes(`criatura:${id}`)) continue;
+      if (!p || !especieDoMonstruario(p) || !ehObjeto(r) || !bolsa.diario.includes(`criatura:${id}`)) continue;
       const nivel = inteiroEntre(r.nivel, 0, 10_000);
       const general = inteiroEntre(r.general, 0, 10_000);
       const mortes = inteiroEntre(r.mortes, 0, 1_000_000);

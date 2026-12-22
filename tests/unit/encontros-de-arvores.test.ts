@@ -3,6 +3,7 @@ import { estadoPublico } from '../../src/arena/estado-publico';
 import { recortarPorInteresse } from '../../src/arena/interesse';
 import CATALOGO from '../../src/assets/cenario/catalogo.json';
 import { chebyshev } from '../../src/combat/geometria';
+import { especieInspecionavel } from '../../src/combat/segredos-especie';
 import type { Comando } from '../../src/core/comandos';
 import { criarEstado } from '../../src/core/estado';
 import { ticksDe } from '../../src/core/tempo';
@@ -128,6 +129,10 @@ describe('Árvores nos caminhos do Mundo', () => {
   it('sai de cena fora da vista sem hibernar, deixar cadáver nem gerar respawn', () => {
     const { estado, j, ctx, encontro } = bosque();
     const e = encontro();
+    expect(e.preset).toBe('arvore_viva');
+    expect(especieInspecionavel(ctx, e)).toBe(true);
+    expect(e.hpMax).toBe(regras.hpBase + (e.nivel - 1) * regras.hpPorNivel);
+    expect(e.xpBase).toBe(regras.xpBase);
     estado.entidades = [e];
     const h = new Hibernacao(ctx.balance.mundo.hibernacao);
     h.conferir(estado, true);

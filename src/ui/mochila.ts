@@ -1,6 +1,7 @@
 import { compararHabilidades } from './comparar-habilidades';
 import { buscaItens } from './busca-itens';
-import { acao, inicioMochila, lerLeitura, navegacao, preferenciasMenu, salvarLeitura, type Aba } from './menu-acessivel';
+import { acao, elemento as el, inicioMochila, lerLeitura, navegacao, preferenciasMenu, salvarLeitura, type Aba } from './menu-acessivel';
+import { desenharMonstruario, type Inspecao } from './mochila-monstruario';
 import { atalhosJornada } from './atalhos-jornada';
 import { janelaDeTreino } from './treino/janela';
 import type { OpcoesSala } from './treino/sala';
@@ -71,6 +72,7 @@ export interface OpcoesMochila extends OpcoesSala {
 }
 
 export interface Mochila {
+  inspecionar: (ficha: Inspecao) => void;
   equipar: (slot:number, id:string|null) => void;
   menus: ReturnType<typeof atalhosJornada>['menus'];
   destruir: () => void;
@@ -83,18 +85,9 @@ export interface Mochila {
   atualizar: () => void;
 }
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (classe) e.className = classe;
-  if (texto !== undefined) e.textContent = texto;
-  return e;
-}
-
 function botao(texto: string, chave: string, aoClicar: () => void, classe = 'botao-cabecalho'): HTMLButtonElement {
-  const b = el('button', classe, texto);
-  b.type = 'button';
-  b.dataset.chave = chave;
-  b.addEventListener('click', aoClicar);
+  const b = acao(texto, chave, aoClicar);
+  b.className = classe;
   return b;
 }
 
@@ -153,6 +146,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   const telaAtualizacao = criarTelaAtualizacao({ ctx, jogador: o.jogador, emitir });
   const itens = ctx.conteudo.itens;
   let aba: Aba = 'inicio';
+  let inspecao: Inspecao | null = null;
   let retorno: Aba = 'inicio';
   const personagem = () => o.jogador()?.bolsa?.personagemId || o.jogador()?.nome || 'local';
   let leitura = lerLeitura(personagem());
@@ -167,6 +161,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     desenhar();
   };
   const ir = (destino: Aba) => {
+    if (destino !== 'preferencias' && aba !== 'preferencias') inspecao = null;
     if (destino === 'preferencias') retorno = aba;
     if (aba === 'habilidades') recolherCartas();
     if (destino === 'alquimia' && aba !== 'preferencias') alquimia.escolher();
@@ -209,7 +204,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       abaDesenhada = 'inicio';
       alquimia.limpar();
       // D-067: abrir a mochila gasta a carga de refúgio (imune por 45 s), se houver.
-      emitir({ t: 'abrirMenu' });
+      if (o.jogador()?.bolsa) emitir({ t: 'abrirMenu' });
       o.aoAbrir();
       desenhar();
     },
@@ -221,8 +216,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       buscaItem = '';
       recolherCartas();
       atualizarHorda = undefined;
+      inspecao = null;
       aba = 'inicio';
-      emitir({ t: 'fecharMochila' });
+      if (o.jogador()?.bolsa) emitir({ t: 'fecharMochila' });
     },
   });
   const topo = modal.dialogo.querySelector('header');
@@ -660,7 +656,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
 
   const desenhar = () => {
     const j = o.jogador();
-    if (!j?.bolsa) return;
+    if (!j || (!j.bolsa && !inspecao)) return;
     assinatura = assinaturaDe(j);
     atualizarHorda = undefined;
     const focoAntes = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.chave : undefined;
@@ -673,8 +669,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     modal.dialogo.dataset.texto = String(leitura.tamanho);
     modal.dialogo.dataset.pagina = aba;
     prefs.textContent = aba === 'preferencias' ? 'Voltar' : 'Preferências';
-    saldo.textContent = String(j.bolsa.ouro) + ' de ouro';
-    corpo.append(navegacao(aba, ir));
+    prefs.hidden = saldo.hidden = !j.bolsa;
+    saldo.textContent = j.bolsa ? String(j.bolsa.ouro) + ' de ouro' : '';
+    if (j.bolsa) corpo.append(navegacao(aba, ir));
     const conteudo = el('div', 'conteudo-modal');
     if (aba === 'inicio') {
       inicioMochila(conteudo, ctx, j, { ...leitura, dicas: leitura.dicas && !dispensada }, ir, id => {
@@ -724,9 +721,8 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       else if (modo === 'Poções') alquimia.listar(conteudo, j, emitir, agir);
       else if (modo === 'Magias') desenharAlquimia(conteudo, j, ctx, alquimia.acompanhar(emitir), bancada, desenhar);
     }
-    else {
-      desenharDiario(conteudo, j, ctx, aba, treino.abrir, leitura.objetivo, id => { leitura.objetivo = id; salvar(); });
-    }
+    else if (aba === 'monstruario') desenharMonstruario(conteudo, j, ctx, treino.abrir, inspecao, () => { ir('monstruario'); });
+    else desenharDiario(conteudo, j, ctx, aba, leitura.objetivo, id => { leitura.objetivo = id; salvar(); });
     corpo.append(conteudo);
     const voltarAoTopo = aba === 'habilidades' && (abaDesenhada !== aba || !estadoHabilidades.aberta && !focoAntes);
     const posicoes = voltarAoTopo || abaDesenhada !== aba ? [] : rolagens.get(aba) ?? [];
@@ -780,6 +776,11 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   };
 
   return {
+    inspecionar: ficha => {
+      inspecao = ficha;
+      aba = 'monstruario';
+      modal.abrir();
+    },
     equipar: (slot,id) => { emitir({t:'equiparHabilidade',slot,id}); },
     menus: atalhos.menus,
     destruir: () => { atalhos.destruir(); comparacao.destruir(); treino.destruir(); document.removeEventListener('keydown', atalhos.teclaNaMochila, true); dica?.destruir(); },

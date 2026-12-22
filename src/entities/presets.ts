@@ -5,6 +5,7 @@
 import { ehObjeto, Leitor, type Objeto } from '../core/validar';
 import { formulaValida } from '../combat/dados';
 import { ehElemento, type Elemento } from '../combat/elementos';
+import { MAGIAS_DA_ESPECIE, type TipoDeMagia } from '../combat/segredos-especie';
 import { lerPassiva, type Passiva } from '../combat/habilidades';
 import { ehTipoEfeito, type TipoEfeito } from '../combat/registro-efeitos';
 import { lerChefe, lerFaixa, lerNaFenda, lerTracos } from './criaturas/ler';
@@ -39,6 +40,8 @@ export interface PresetInimigo {
   invocacao: PresetInvocacao | null;
   /** Marco 14: resistência por elemento, em % (−100 a 100; 100 = imune), e tipos de efeito que não pegam. */
   resistencias: Readonly<Partial<Record<Elemento, number>>>;
+  /** Modifica o dano direto pela forma da magia. Valor negativo é fraqueza. */
+  resistenciasMagias?: Readonly<Partial<Record<TipoDeMagia, number>>>;
   imunidades: readonly TipoEfeito[];
   /**
    * 06/11/2026 (D-135): o jeito próprio de caçar (entities/ia-especiais.ts) — o saltador corre e pula no alvo; o
@@ -177,6 +180,7 @@ export function lerPresets(json: unknown): { presets: Map<string, PresetInimigo>
       habilidadesPorNivel: lerHabilidadesPorNivel(l, o.habilidadesPorNivel),
       invocacao: lerInvocacao(l, o.invocacao),
       resistencias: lerResistencias(l, o.resistencias),
+      ...(o.resistenciasMagias !== undefined && { resistenciasMagias: lerResistenciasMagias(l, o.resistenciasMagias) }),
       imunidades: o.imunidades === undefined ? [] : l.listaDeTextos(o, 'imunidades').filter((t): t is TipoEfeito => {
         if (ehTipoEfeito(t)) return true;
         l.erro(`imunidades: tipo de efeito desconhecido "${t}"`);
@@ -225,6 +229,16 @@ function lerResistencias(l: Leitor, v: unknown): Partial<Record<Elemento, number
   for (const chave of Object.keys(o)) {
     if (ehElemento(chave)) saida[chave] = l.numero(o, chave, { min: -100, max: 100 });
     else l.erro(`resistencias: elemento desconhecido "${chave}"`);
+  }
+  return saida;
+}
+
+function lerResistenciasMagias(l: Leitor, v: unknown): Partial<Record<TipoDeMagia, number>> {
+  const o = l.objeto(v, 'resistenciasMagias');
+  const saida: Partial<Record<TipoDeMagia, number>> = {};
+  for (const chave of Object.keys(o)) {
+    if (!Object.hasOwn(MAGIAS_DA_ESPECIE, chave)) l.erro(`resistenciasMagias: tipo desconhecido "${chave}"`);
+    else saida[chave as TipoDeMagia] = l.numero(o, chave, { inteiro: true, min: -100, max: 100 });
   }
   return saida;
 }

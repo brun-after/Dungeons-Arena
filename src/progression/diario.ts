@@ -11,6 +11,7 @@ import { bonusAtivos } from './conjuntos';
 import { variacoesDeItem } from './gerar-item-base';
 import { ingredienteDaReceita } from '../combat/compilar-habilidade';
 import { assinaturaDaFusao } from '../combat/fusao/fundir';
+import { especieDoMonstruario } from '../combat/segredos-especie';
 
 // Marco 26 (26/10/2026, D-111): as sinergias passivas (data/sinergias.json) também entram.
 export const TIPOS_DE_ENTRADA = ['reacao', 'combo', 'ressonancia', 'sinergia', 'estilo', 'marco', 'fusao', 'item', 'conjunto', 'buff', 'missao', 'origem', 'evento', 'criatura'] as const;
@@ -52,7 +53,7 @@ export function entradasDoDiario(ctx: Pick<ContextoSimulacao, 'conteudo'>): Entr
   for (const id of c.missoes.keys()) saida.push(e('missao', id));
   for (const id of c.origens.keys()) saida.push(e('origem', id));
   for (const id of EVENTOS_DE_FASE) saida.push(e('evento', id));
-  for (const p of c.presets.values()) if (p.dimensao) saida.push(e('criatura', p.id));
+  for (const p of c.presets.values()) if (especieDoMonstruario(p)) saida.push(e('criatura', p.id));
   return saida;
 }
 
@@ -128,7 +129,7 @@ export function registrarDescobertas(estado: EstadoJogo, ctx: ContextoSimulacao,
         const morto = estado.entidades.find((x) => x.id === ev.id);
         // O processamento de mortes já pode ter removido a criatura e o servo que deu o golpe.
         const preset = ctx.conteudo.presets.get(ev.preset ?? morto?.preset ?? '');
-        if (!preset?.dimensao || !ev.porId) break;
+        if (!preset || !especieDoMonstruario(preset) || !ev.porId) break;
         const fonte = estado.entidades.find((x) => x.id === ev.porId);
         const quem = fonte?.bolsa ? fonte : porId(ev.creditado ?? fonte?.invocacao?.donoId ?? '');
         if (!quem?.bolsa) break;
@@ -159,9 +160,10 @@ export function registrarDescobertas(estado: EstadoJogo, ctx: ContextoSimulacao,
 
 /** Os desbloqueios só aumentam com o nível. Uma ficha antiga não revela golpes futuros. */
 export function registrarEncontro(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, c: Entidade, saida: EventoSimulacao[], fatal = false): void {
-  if (!j.bolsa || c.bolsa || c.equipe !== 'inimigos' || c.invocacao || c.criatura?.donoId) return;
+  if (!j.bolsa || c.bolsa || c.invocacao || c.arvore?.plantada || c.arvore?.modo === 'dormindo') return;
+  if (!c.arvore && c.equipe !== 'inimigos') return;
   const p = ctx.conteudo.presets.get(c.preset);
-  if (!p?.dimensao) return;
+  if (!p || !especieDoMonstruario(p) || (p.dimensao && c.criatura?.donoId)) return;
   const forma = p.general && p.arquetipo !== 'boss' && c.arquetipo === 'boss' ? 'general' : 'nivel';
   const registros = j.bolsa.encontros ??= {};
   const registro = registros[p.id] ??= { nivel: 0, general: 0, mortes: 0 };

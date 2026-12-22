@@ -61,6 +61,8 @@ function clareira(estado: EstadoJogo, ctx: ContextoSimulacao, rng: EstadoRng, jo
 function formarGrupo(estado: EstadoJogo, ctx: ContextoSimulacao, rng: EstadoRng, jogadores: readonly Entidade[],
   jogador: Entidade, flora: FloraEm, vagas: number): Entidade[] {
   const grupo: Entidade[] = [];
+  const especie = ctx.conteudo.presets.get('arvore_viva');
+  if (!especie) return grupo;
   const quantidade = Math.min(vagas, aleatorio(rng) * 100 < regras.grupoPct ? inteiro(rng, 2, 3) : 1);
   const tipos = [...(quantidade === 1 ? SOLITARIAS : COMBATENTES)];
   const { repousoMinMs, repousoMaxMs } = ctx.balance.ia.arvores;
@@ -71,9 +73,9 @@ function formarGrupo(estado: EstadoJogo, ctx: ContextoSimulacao, rng: EstadoRng,
     const tipo = escolher(rng, tipos);
     tipos.splice(tipos.indexOf(tipo), 1);
     const e = criarEntidade({
-      ...p, id: `arvore-${estado.proximoId++}`, nome: 'Árvore viva', tipo: 'inimigo', equipe: 'arvores',
-      nivel, hpMax: regras.hpBase + (nivel - 1) * regras.hpPorNivel, xpBase: regras.xpBase,
-      ataqueBasico: 'cabecada_arvore', habilidades: ['cabecada_arvore', 'folhas_arvore'],
+      ...p, id: `arvore-${estado.proximoId++}`, preset: especie.id, nome: especie.nome, tipo: 'inimigo', equipe: 'arvores',
+      nivel, hpMax: especie.hpBase + (nivel - 1) * regras.hpPorNivel, xpBase: especie.xp,
+      ataqueBasico: especie.ataqueBasico, habilidades: [especie.ataqueBasico, ...especie.habilidades],
     });
     e.arvore = {
       tipo, modo: 'dormindo', visual,

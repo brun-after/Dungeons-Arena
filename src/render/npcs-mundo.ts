@@ -18,6 +18,23 @@ export interface FiguraDeNpc {
   aviso: boolean;
 }
 
+/** O mercador anda entre células. Use a posição desenhada do balcão ou dos pés no último quadro. */
+export function npcNoPonto(objetos: readonly ObjetoNoMundo[], altos: ReadonlyMap<string, Graphics>, tela: { x: number; y: number }) {
+  let frente = -Infinity;
+  let alvo: ObjetoNoMundo | null = null;
+  for (const o of objetos) {
+    if (o.tipo !== 'loja' && o.tipo !== 'npc') continue;
+    const figura = altos.get(o.objetoId);
+    if (!figura?.visible || figura.zIndex < frente) continue;
+    const p = figura.toLocal(tela);
+    const barraca = o.tipo === 'loja' && !figuraDoNpc(o);
+    if (Math.abs(p.x) > (barraca ? 25 : 17) || p.y > 8 || p.y < (barraca ? -64 : -54)) continue;
+    alvo = o;
+    frente = figura.zIndex;
+  }
+  return alvo;
+}
+
 /** Quem atende atrás de um balcão (os outros papéis da vila já têm a loja ou a pedra). */
 const COM_BALCAO: ReadonlySet<string> = new Set(['missoes', 'banco']);
 

@@ -35,7 +35,7 @@ import type { ObjetosPreRenderizados } from './objetos-3d';
 import type { AtlasDePersonagens } from './personagens-3d';
 import { quadroDoEstado } from './quadros-personagem';
 import { varianteEmPassos, type PintorDeDesenhos } from './pintura';
-import { desenharAviso, desenharBalcao, desenharMochila, direcaoDoPasso, entregaDoBanco, modeloDoNpc, figuraDoNpc, type FiguraDeNpc } from './npcs-mundo';
+import { desenharAviso, desenharBalcao, desenharMochila, direcaoDoPasso, entregaDoBanco, modeloDoNpc, figuraDoNpc, npcNoPonto, type FiguraDeNpc } from './npcs-mundo';
 import { desenharCirculoDeRetorno, progressoDoCirculo } from './circulo-retorno';
 import { BALANCE_PADRAO } from '../core/contexto';
 import { FragmentosDoCenario } from './fragmentos-do-cenario';
@@ -197,10 +197,10 @@ export class CamadaObjetos {
     return true;
   }
 
-  /**
-   * A loja em tamanho real: o vendedor fica atrás do balcão (o balcão cobre as pernas). A barraca está girada 22° no
-   * render (tools/objetos/receitas.ts): atrás dela é o sentido contrário à frente, na grade.
-   */
+  npcEm(objetos: readonly ObjetoNoMundo[], tela: { x: number; y: number }) {
+    return npcNoPonto(objetos, this.altos, tela);
+  }
+  /** A barraca está girada 22° no render. O vendedor fica atrás do balcão. */
   private vendedorDaLoja(o: ObjetoNoMundo, proj: Projecao, camada: Container, tMs: number): void {
     const id = `${o.objetoId}#v`;
     const c = centroDaCelula(o.x, o.y);

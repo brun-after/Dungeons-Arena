@@ -1,6 +1,5 @@
-import { tocarViagem } from './viagem-necro';
-import { lancaDoMago } from '../combat/mago';
-import { alvoDaLanca, botaoDoMago } from './mago';
+import { criarCliquesDoMapa } from './cliques-do-mapa';
+import { botaoDoMago } from './mago';
 import { botaoDaFlecha } from './flechas';
 import { criarPainelRetorta } from './painel-retorta';
 import { painelTecnicas } from './tecnicas';
@@ -10,7 +9,6 @@ import { montarCena3dNoJogo } from './cena-3d-no-jogo';
 import { agruparParty, enquadrarGrupoParty } from '../render/party-visao';
 // Cena da campanha e da arena. Quem chama fornece o estado e recebe os comandos.
 import { chaveRecarga, custoDaHabilidade, proximoHostil, recargaRestante } from '../combat/acao';
-import { celulaOcupada } from '../combat/geometria';
 import type { Habilidade } from '../combat/habilidades';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { habilidadeDoAtor } from '../combat/perfil';
@@ -23,11 +21,10 @@ import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
 import { SLOTS_BARRA, type Entidade, type PontoVisual } from '../entities/entidade';
 import { t } from '../i18n';
-import { ligarPonteiro } from '../input/ponteiro'; import { criarCliqueEmObjeto } from './clique-objeto';
+import { ligarPonteiro } from '../input/ponteiro';
 import { comandoMover } from '../input/direcao';
 import { ligarTeclado, type Teclado } from '../input/teclado';
 import { atalhosDaClasse } from '../input/atalhos';
-import { podeFerir } from '../modos/relacao';
 import { criarAlvoDeSuporte } from './alvo-suporte'; import { linhasDaSkill } from './descricao-skill'; import { criarMovimentoToque } from './movimento-toque';
 import { consumiveisComAtalho } from '../progression/inventario';
 import { detectarToque, mostrarDirecional, sinaisDoNavegador } from '../plataforma/dispositivo';
@@ -41,7 +38,7 @@ import { relevoDaFase } from '../render/relevo-tela';
 import { definirCoresDosElementos } from '../render/adornos';
 import { CamadaNumeros } from '../render/numeros';
 import { armadilhaDoBestiario } from '../render/bestiario-chao';
-import { CamadaFluxo } from '../render/fluxo'; import { donoHostil, modoDoCirculo, tocarCirculo, trocarAlvoComCirculos } from './escolha-de-circulo'; import { formaDaSkill } from './nome-da-forma';
+import { CamadaFluxo } from '../render/fluxo'; import { donoHostil, modoDoCirculo, trocarAlvoComCirculos } from './escolha-de-circulo'; import { formaDaSkill } from './nome-da-forma';
 import { CamadaObjetos } from '../render/objetos';
 import { carregarTexturasDeIcones } from '../render/icones-textura';
 import { CamadaPortas } from '../render/portas';
@@ -209,7 +206,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   if (o.zoomInicial) camera.zoom = o.zoomInicial; let visao: ControleVisao | null = null;
   const bus = new Barramento<EventosDaSimulacao>();
   let controles: Controles | null = null;
-  const interagir = () => { emitir({ t: 'interagir' }); };
+  const interagir = () => { cliques.cancelar(); emitir({ t: 'interagir' }); };
   const ap = montarApresentacao({
     destinoMapa: o.destinoMapa,
     observador: o.partyVisaoForcada === true,
@@ -225,7 +222,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     interagir,
     direcional,
     pausaOJogo: o.pausaOJogo ?? false,
-    aoAbrirPausa: () => { controleSkill.cancelar(); barra.soltar(); }, mundo3d: com3d,
+    aoAbrirPausa: () => { cliques.cancelar(); controleSkill.cancelar(); barra.soltar(); }, mundo3d: com3d,
     acoesDaPausa: o.acoesDaPausa ?? [],
     dificuldade: o.dificuldade,
     aviso: (texto) => {
@@ -333,34 +330,15 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const movToque = criarMovimentoToque({ ctx, estado: o.estado, jogador, emitir, teclas: !toque, cursor: sobreMapa => ponteiro.celulaDoCursor(sobreMapa), rumoDoMouse: ev => ponteiro.rumoDoMouse(ev), avisar: (texto) => { mostrarAviso(ui, texto, 1500); } });
   // Toque ou clique num hostil seleciona e trava o alvo (no travado, destrava: D-065); no chão, mira o frasco em preparo ou anda.
   const golpeQuebravel = criarGolpeNoQuebravel({ ctx, estado: o.estado, jogador, emitir });
-  const cliqueObjeto = criarCliqueEmObjeto(ctx, o.estado, jogador, emitir, isometrico); // Marco 53 (22/11/2026, D-203)
   const miraPocao = mirarPocao(ui, jogador, emitir, ctx);
-  const aoTocarCelula = (c: Celula, ponto: Celula = c): boolean => {
-    const local = jogador();
-    const hostil = o.estado().entidades.find((e) => {
-      const oc = celulaOcupada(e);
-      return oc.x === c.x && oc.y === c.y && !!local && podeFerir(local, e, ctx.modo) && !e.morto;
-    });
-    if (local && lancaDoMago(o.estado(), local)?.manual) {
-      emitir({ t: 'usarHabilidade', id: 'lanca_errante', alvo: alvoDaLanca(o.estado(), ctx, local, camera, ponto) ?? hostil?.id ?? c });
-      return false;
-    }
-    if (miraPocao.tocar(hostil?.id,c)) return false;
-    if (movToque.tocar(c) || golpeQuebravel.tocar(c, performance.now()) || cliqueObjeto.tocar(c, performance.now())) return false; // D-203: a loja clicada abre
-    golpeQuebravel.esquecer();
-    if (local && !local.retorta?.preparo && tocarViagem(o.estado(), ctx, local, camera, ponto, emitir)) { suporte.esquecer(); return false; }
-    if (!hostil) {
-      if (suporte.tocar(c) || suporte.mirarChao(c) || tocarCirculo(o.estado(), ctx, local, c, emitir)) return false; // D-215: o círculo do Alquimista
-      emitir({ t: 'irPara', x: ponto.x, y: ponto.y });
-      return true;
-    }
-    suporte.esquecer();
-    if (local?.alvoSelecionado === hostil.id && local.alvoTravado) emitir({ t: 'selecionarAlvo', alvo: hostil.id, travar: false });
-    else emitir({ t: 'selecionarAlvo', alvo: hostil.id });
-    return false;
-  };
+  const bloqueado = () => mochila.aberta() || loja.aberta() || ap.menuAberto() || seletor.aberto() || document.querySelector('dialog.modal[open]') !== null;
+  const cliques = criarCliquesDoMapa({
+    ctx, estado: o.estado, jogador, emitir, camera, sprites, objetos, suporte, movToque, miraPocao, golpeQuebravel,
+    abrir: ficha => { mochila.inspecionar(ficha); }, bloqueado,
+  });
   // Ajuste de 15/10/2026 (D-065): Q / botão de alvo trocam para o hostil seguinte (e travam); T / segurar o botão trava ou destrava.
   const trocarAlvo = (sentido: 1 | -1) => {
+    cliques.cancelar();
     const local = jogador();
     if (!local) return;
     suporte.esquecer();
@@ -368,6 +346,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     if (proximo) emitir({ t: 'selecionarAlvo', alvo: proximo.id });
   };
   const travarAlvo = () => {
+    cliques.cancelar();
     suporte.esquecer();
     const local = jogador();
     const atual = local?.alvoSelecionado ? o.estado().entidades.find((e) => e.id === local.alvoSelecionado && !e.morto) : undefined;
@@ -402,7 +381,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   // Ajuste de 15/10/2026 (D-060): o d20 perto da barra (o chip do canto saiu).
   const dado = new DadoD20();
   ui.append(dado.elemento);
-  const quadroAlvo = new QuadroAlvo((alvo) => descreverAfinidade(ctx, alvo));
+  const quadroAlvo = new QuadroAlvo((alvo) => descreverAfinidade(ctx, alvo), cliques);
   faixaSuperior(ui).append(quadroAlvo.elemento);
   // Marco 14: a barra é a do jogador (teclas 1–4), refeita quando muda (rank, caminho ou troca de tecla).
   let habilidadesDaBarra: (Habilidade | null)[] = [];
@@ -423,7 +402,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     barra.definir(habs, livre);
   };
   let teclado: Teclado | null = null;
-  const cancelarControles = () => { barra.soltar(); teclado?.soltarTudo(); movToque.soltarCorda(); };
+  const cancelarControles = () => { cliques.cancelar(); barra.soltar(); teclado?.soltarTudo(); movToque.soltarCorda(); };
   const mochila = criarMochila({
     qualidade: ap.qualidade, reduzido: ap.movimentoReduzido, ...(o.jornada && { jornada: o.jornada }),
     ui, ctx, jogador, bus, emitir: miraPocao.emitir,
@@ -479,7 +458,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       tipo: prefs.controle,
       direcional,
       aoLadoDoDirecional: centralizar.elemento,
-      aoMudarDirecao: (rumo) => { golpeQuebravel.esquecer(); movToque.rumo(rumo); emitir(comandoMover(rumo)); },
+      aoMudarDirecao: (rumo) => { cliques.cancelar(); movToque.rumo(rumo); emitir(comandoMover(rumo)); },
       principal: botaoUltimate.elemento,
       movimento: movToque.botoes,
       aoInteragir: interagir,
@@ -543,7 +522,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
 
   teclado = ligarTeclado({
     aoCentralizar: () => { centralizar.tocar(performance.now()); },
-    aoMudarDirecao: (rumo) => { movToque.rumo(rumo); emitir(comandoMover(rumo)); },
+    aoMudarDirecao: (rumo) => { cliques.cancelar(); movToque.rumo(rumo); emitir(comandoMover(rumo)); },
     // 1–6: habilidades; 7–9 e 0: consumíveis na ordem da mochila (D-050, marco 24).
     aoAtalho: (indice) => {
       if (indice >= SLOTS_BARRA) {
@@ -574,16 +553,17 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     menus: mochila.menus, aoMochila: mochila.alternar, aoPocoes: mochila.abrirPocoes,
     // Marco 30 (30/10/2026, D-129): qualquer diálogo modal aberto (os do Mundo: quadro, banco, mercado, troca, portal)
     // fica com o teclado; o Esc dele fecha o diálogo, não abre a pausa.
-    bloqueado: () => mochila.aberta() || loja.aberta() || ap.menuAberto() || seletor.aberto() || document.querySelector('dialog.modal[open]') !== null,
+    bloqueado,
   });
   let posicaoVisual: { x: number; y: number } | null = null; let vistaAtual: readonly number[] = [];
   const ponteiro = ligarPonteiro(palco.canvas, {
     camera,
     sensibilidade: () => lerPreferencias().sensibilidadeZoom, cameraNoMouse: () => lerPreferencias().cameraNoMouse, cameraNaBorda: () => lerPreferencias().cameraNaBorda,
-    aoIrPara: aoTocarCelula,
+    aoIrPara: cliques.tocar, cancelarClique: cliques.cancelar,
     guiar: {
       posicaoNaTela: () => (posicaoVisual ? camera.paraTela(posicaoVisual.x, posicaoVisual.y) : null),
       aoMudarDirecao: (rumo) => {
+        cliques.cancelar();
         emitir(comandoMover(rumo));
       },
       isometrico,
@@ -666,7 +646,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
         };
       });
     }
-    ponteiro.atualizar(q.agoraMs); cliqueObjeto.atualizar(q.agoraMs);
+    ponteiro.atualizar(q.agoraMs); cliques.atualizar(performance.now());
     golpeQuebravel.atualizar(performance.now());
     centralizar.marcar(camera.estaSolta);
     atualizarTecnicas(j, estado.tick);
@@ -779,6 +759,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     mundo, celulaDoCursor: () => ponteiro.celulaDoCursor(),
     desmontar: () => {
       preparo.destruir();
+      ponteiro.desligar();
       paineisParty.limpar(); perf?.desligar();
       mochila.destruir(); teclado.desligar(); barra.soltar(); suporte.destruir(); movToque.desligar();
       encerrarSessaoDeTela();
@@ -787,6 +768,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       terreno?.destruir();
       pintor.destruir();
       modelos3d.destruir();
+      sprites.destruir();
       personagens?.destruir();
       c3d?.destruir();
       ap.encerrar();

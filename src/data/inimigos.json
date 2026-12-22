@@ -3,6 +3,7 @@
   "presets": [
     {
       "id": "goblin",
+      "resistenciasMagias": { "cadeia": -10, "escombros": 8 },
       "nome": "Fagulheiro",
       "hpBase": 40,
       "hesitacaoS": 5,
@@ -45,6 +46,7 @@
     },
     {
       "id": "esqueleto",
+      "resistenciasMagias": { "escombros": -12, "alvo_unico": 6 },
       "nome": "Arqueiro de Osso",
       "hpBase": 45,
       "hesitacaoS": 6,
@@ -88,6 +90,7 @@
     },
     {
       "id": "orc",
+      "resistenciasMagias": { "escombros": -10, "area": 8 },
       "nome": "Quebra-gelo",
       "hpBase": 60,
       "hesitacaoS": 4,
@@ -142,6 +145,7 @@
     },
     {
       "id": "troll",
+      "resistenciasMagias": { "feixe": -10, "escombros": 12 },
       "nome": "Colosso de Geodo",
       "hpBase": 70,
       "hesitacaoS": 7,
@@ -183,6 +187,7 @@
     },
     {
       "id": "vampiro",
+      "resistenciasMagias": { "alvo_unico": -8, "area": 8 },
       "nome": "Bebedor",
       "hpBase": 55,
       "hesitacaoS": 3,
@@ -222,6 +227,7 @@
     },
     {
       "id": "cultista",
+      "resistenciasMagias": { "escombros": -10, "feixe": 8 },
       "nome": "Pregador",
       "hpBase": 50,
       "hesitacaoS": 5,
@@ -256,6 +262,7 @@
     },
     {
       "id": "lobo",
+      "resistenciasMagias": { "area": -10, "alvo_unico": 10 },
       "nome": "Galgo do Vendaval",
       "hpBase": 35,
       "hesitacaoS": 4,
@@ -287,6 +294,7 @@
     },
     {
       "id": "aranha",
+      "resistenciasMagias": { "area": -8, "cadeia": 10 },
       "nome": "Tecelã do Vazio",
       "hpBase": 30,
       "hesitacaoS": 6,
@@ -316,6 +324,7 @@
     },
     {
       "id": "slime",
+      "resistenciasMagias": { "feixe": -10, "escombros": 12 },
       "nome": "Gosminho",
       "hpBase": 25,
       "hesitacaoS": 8,
@@ -364,6 +373,7 @@
     },
     {
       "id": "boss",
+      "resistenciasMagias": { "cadeia": -8, "area": 6 },
       "nome": "Arauto Caído",
       "hpBase": 350,
       "hesitacaoS": 1,
@@ -733,6 +743,7 @@
     },
     {
       "id": "rei_goblin",
+      "resistenciasMagias": { "area": -6, "alvo_unico": 8 },
       "nome": "Rei das Fagulhas",
       "hpBase": 2200,
       "hesitacaoS": 1,
@@ -765,6 +776,7 @@
     },
     {
       "id": "bruxa_do_pantano",
+      "resistenciasMagias": { "alvo_unico": -8, "cadeia": 6 },
       "nome": "Bruxa dos Sonhos",
       "hpBase": 3750,
       "hesitacaoS": 1,
@@ -801,6 +813,7 @@
     },
     {
       "id": "dragao_das_ruinas",
+      "resistenciasMagias": { "feixe": -6, "escombros": 10 },
       "nome": "Dragão das Ruínas",
       "hpBase": 4800,
       "hesitacaoS": 0.8,
@@ -837,6 +850,7 @@
     },
     {
       "id": "dragao_fogo",
+      "resistenciasMagias": { "alvo_unico": -8, "area": 6 },
       "nome": "Dragão da Fornalha",
       "hpBase": 3600,
       "hesitacaoS": 0.8,
@@ -872,6 +886,7 @@
     },
     {
       "id": "dragao_gelo",
+      "resistenciasMagias": { "escombros": -10, "feixe": 6 },
       "nome": "Dragão do Silêncio",
       "hpBase": 3600,
       "hesitacaoS": 0.8,
@@ -907,6 +922,7 @@
     },
     {
       "id": "dragao_raio",
+      "resistenciasMagias": { "escombros": -8, "cadeia": 10 },
       "nome": "Dragão da Tempestade Engrenada",
       "hpBase": 3600,
       "hesitacaoS": 0.8,
@@ -943,6 +959,7 @@
     },
     {
       "id": "dragao_veneno",
+      "resistenciasMagias": { "area": -6, "alvo_unico": 6 },
       "nome": "Dragão Fermentado",
       "hpBase": 3600,
       "hesitacaoS": 0.8,
@@ -979,6 +996,7 @@
     },
     {
       "id": "necromante_ancestral",
+      "resistenciasMagias": { "cadeia": -8, "feixe": 8 },
       "nome": "Necromante Ancestral",
       "hpBase": 2800,
       "hesitacaoS": 0.8,
@@ -1132,6 +1150,7 @@
     },
     {
       "id": "arremessador",
+      "resistenciasMagias": { "alvo_unico": -8, "escombros": 10 },
       "nome": "Fundeiro",
       "hpBase": 42,
       "hesitacaoS": 5,
@@ -1172,6 +1191,7 @@
     },
     {
       "id": "duende_saltador",
+      "resistenciasMagias": { "area": -10, "alvo_unico": 8 },
       "nome": "Saltafaísca",
       "hpBase": 30,
       "hesitacaoS": 2,
@@ -1200,6 +1220,7 @@
     },
     {
       "id": "runista_medroso",
+      "resistenciasMagias": { "escombros": -12, "area": 6 },
       "nome": "Riscador",
       "hpBase": 34,
       "hesitacaoS": 1,
@@ -1271,6 +1292,7 @@
     },
     {
       "id": "ticaozinho",
+      "resistenciasMagias": { "area": -10, "escombros": 6 },
       "nome": "Tiçãozinho",
       "hpBase": 22,
       "hesitacaoS": 6,
@@ -1327,6 +1349,7 @@
     },
     {
       "id": "vidraceiro",
+      "resistenciasMagias": { "escombros": -12, "feixe": 10 },
       "nome": "Vidraceiro",
       "hpBase": 38,
       "hesitacaoS": 5,
@@ -1375,6 +1398,7 @@
     },
     {
       "id": "fornalheiro",
+      "resistenciasMagias": { "feixe": -8, "area": 10 },
       "nome": "Fornalheiro",
       "hpBase": 85,
       "hesitacaoS": 6,
@@ -1407,6 +1431,7 @@
     },
     {
       "id": "floquinho",
+      "resistenciasMagias": { "escombros": -10, "alvo_unico": 8 },
       "nome": "Floquinho",
       "hpBase": 26,
       "hesitacaoS": 6,
@@ -1440,6 +1465,7 @@
     },
     {
       "id": "silente",
+      "resistenciasMagias": { "cadeia": -10, "escombros": 12 },
       "nome": "Silente",
       "hpBase": 40,
       "hesitacaoS": 3,
@@ -1479,6 +1505,7 @@
     },
     {
       "id": "escultor_de_geada",
+      "resistenciasMagias": { "escombros": -12, "area": 8 },
       "nome": "Escultor de Geada",
       "hpBase": 50,
       "hesitacaoS": 5,
@@ -1513,6 +1540,7 @@
     },
     {
       "id": "zunzum",
+      "resistenciasMagias": { "area": -10, "alvo_unico": 10 },
       "nome": "Zunzum",
       "hpBase": 24,
       "hesitacaoS": 5,
@@ -1561,6 +1589,7 @@
     },
     {
       "id": "bobinadora",
+      "resistenciasMagias": { "escombros": -10, "cadeia": 10 },
       "nome": "Bobinadora",
       "hpBase": 45,
       "hesitacaoS": 5,
@@ -1596,6 +1625,7 @@
     },
     {
       "id": "para_raios",
+      "resistenciasMagias": { "alvo_unico": -8, "cadeia": 12 },
       "nome": "Para-raios",
       "hpBase": 90,
       "hesitacaoS": 6,
@@ -1636,6 +1666,7 @@
     },
     {
       "id": "esporeiro",
+      "resistenciasMagias": { "alvo_unico": -8, "area": 6 },
       "nome": "Esporeiro",
       "hpBase": 48,
       "hesitacaoS": 5,
@@ -1671,6 +1702,7 @@
     },
     {
       "id": "enxame_putrido",
+      "resistenciasMagias": { "area": -6, "alvo_unico": 6 },
       "nome": "Enxame",
       "hpBase": 34,
       "hesitacaoS": 2,
@@ -1716,6 +1748,7 @@
     },
     {
       "id": "breuzinho",
+      "resistenciasMagias": { "feixe": -10, "escombros": 12 },
       "nome": "Breuzinho",
       "hpBase": 20,
       "hesitacaoS": 2,
@@ -1757,6 +1790,7 @@
     },
     {
       "id": "faminto",
+      "resistenciasMagias": { "cadeia": -8, "area": 8 },
       "nome": "Faminto",
       "hpBase": 60,
       "hesitacaoS": 4,
@@ -1799,6 +1833,7 @@
     },
     {
       "id": "sonequinha",
+      "resistenciasMagias": { "alvo_unico": -10, "feixe": 6 },
       "nome": "Sonequinha",
       "hpBase": 30,
       "hesitacaoS": 7,
@@ -1876,6 +1911,7 @@
     },
     {
       "id": "espelhante",
+      "resistenciasMagias": { "escombros": -12, "feixe": 12 },
       "nome": "Espelhante",
       "hpBase": 46,
       "hesitacaoS": 5,
@@ -1915,6 +1951,7 @@
     },
     {
       "id": "marionetista",
+      "resistenciasMagias": { "cadeia": -10, "alvo_unico": 8 },
       "nome": "Marionetista",
       "hpBase": 44,
       "hesitacaoS": 5,
@@ -1956,6 +1993,7 @@
     },
     {
       "id": "pedrico",
+      "resistenciasMagias": { "feixe": -10, "escombros": 12 },
       "nome": "Pedrico",
       "hpBase": 30,
       "hesitacaoS": 6,
@@ -1998,6 +2036,7 @@
     },
     {
       "id": "obelisco_vigia",
+      "resistenciasMagias": { "alvo_unico": -12, "area": 10 },
       "nome": "Obelisco Vigia",
       "hpBase": 120,
       "hesitacaoS": 1,
@@ -2040,6 +2079,7 @@
     },
     {
       "id": "candelinha",
+      "resistenciasMagias": { "escombros": -10, "feixe": 8 },
       "nome": "Candelinha",
       "hpBase": 22,
       "hesitacaoS": 3,
@@ -2081,6 +2121,7 @@
     },
     {
       "id": "penitente",
+      "resistenciasMagias": { "area": -8, "alvo_unico": 8 },
       "nome": "Penitente",
       "hpBase": 55,
       "hesitacaoS": 3,
@@ -2130,6 +2171,7 @@
     },
     {
       "id": "guardiao_de_marmore",
+      "resistenciasMagias": { "cadeia": -8, "escombros": 10 },
       "nome": "Guardião de Mármore",
       "hpBase": 110,
       "hesitacaoS": 5,
@@ -2171,6 +2213,7 @@
     },
     {
       "id": "pluminha",
+      "resistenciasMagias": { "area": -10, "alvo_unico": 8 },
       "nome": "Pluminha",
       "hpBase": 22,
       "hesitacaoS": 5,
@@ -2243,6 +2286,7 @@
     },
     {
       "id": "velejador",
+      "resistenciasMagias": { "cadeia": -10, "escombros": 8 },
       "nome": "Velejador",
       "hpBase": 40,
       "hesitacaoS": 5,
@@ -2274,6 +2318,7 @@
     },
     {
       "id": "ciclonista",
+      "resistenciasMagias": { "feixe": -10, "area": 10 },
       "nome": "Ciclonista",
       "hpBase": 46,
       "hesitacaoS": 5,
@@ -2347,6 +2392,7 @@
     },
     {
       "id": "imperatriz_das_estatuas",
+      "resistenciasMagias": { "escombros": -10, "alvo_unico": 6 },
       "nome": "Imperatriz das Estátuas",
       "hpBase": 3400,
       "hesitacaoS": 0.8,
@@ -2381,6 +2427,7 @@
     },
     {
       "id": "maquinista_voltaico",
+      "resistenciasMagias": { "escombros": -8, "cadeia": 8 },
       "nome": "Maquinista Voltaico",
       "hpBase": 3000,
       "hesitacaoS": 0.8,
@@ -2417,6 +2464,7 @@
     },
     {
       "id": "mae_colmeia",
+      "resistenciasMagias": { "area": -8, "alvo_unico": 8 },
       "nome": "Mãe-Colmeia",
       "hpBase": 3600,
       "hesitacaoS": 0.8,
@@ -2452,6 +2500,7 @@
     },
     {
       "id": "o_apagador",
+      "resistenciasMagias": { "feixe": -8, "escombros": 10 },
       "nome": "O Apagador",
       "hpBase": 3800,
       "hesitacaoS": 0.8,
@@ -2487,6 +2536,7 @@
     },
     {
       "id": "rei_das_mascaras",
+      "resistenciasMagias": { "alvo_unico": -8, "cadeia": 6 },
       "nome": "Rei das Máscaras",
       "hpBase": 3400,
       "hesitacaoS": 0.8,
@@ -2520,6 +2570,7 @@
     },
     {
       "id": "monarca_de_geodo",
+      "resistenciasMagias": { "feixe": -8, "escombros": 10 },
       "nome": "Monarca de Geodo",
       "hpBase": 4200,
       "hesitacaoS": 0.8,
@@ -2555,6 +2606,7 @@
     },
     {
       "id": "hierofante",
+      "resistenciasMagias": { "escombros": -8, "feixe": 8 },
       "nome": "Hierofante",
       "hpBase": 3600,
       "hesitacaoS": 0.8,
@@ -2589,6 +2641,7 @@
     },
     {
       "id": "almirante_dos_ventos",
+      "resistenciasMagias": { "alvo_unico": -6, "area": 8 },
       "nome": "Almirante dos Ventos",
       "hpBase": 3400,
       "hesitacaoS": 0.8,
@@ -2629,6 +2682,7 @@
     },
     {
       "id": "harpia_soberana",
+      "resistenciasMagias": { "cadeia": -8, "escombros": 8 },
       "nome": "Harpia Soberana",
       "hpBase": 3200,
       "hesitacaoS": 0.8,
@@ -2830,6 +2884,7 @@
     },
     {
       "id": "sombra_roubada",
+      "resistenciasMagias": { "feixe": -10, "escombros": 10 },
       "nome": "Sombra roubada",
       "hpBase": 300,
       "hesitacaoS": 0,
@@ -2853,6 +2908,7 @@
     },
     {
       "id": "reflexo_do_sonho",
+      "resistenciasMagias": { "escombros": -10, "alvo_unico": 10 },
       "nome": "Reflexo",
       "hpBase": 240,
       "hesitacaoS": 0,
@@ -2867,6 +2923,24 @@
       "intervaloAtaqueMs": 2400,
       "soMundo": true,
       "nivelMin": 1
+    },
+    {
+      "id": "arvore_viva",
+      "nome": "Árvore viva",
+      "hpBase": 85,
+      "hesitacaoS": 0,
+      "deteccao": 0,
+      "xp": 15,
+      "modelo": "carvalho_1",
+      "arquetipo": "perseguidor",
+      "classe": "corpo_a_corpo",
+      "defesa": 0,
+      "ataqueBasico": "cabecada_arvore",
+      "habilidades": ["folhas_arvore"],
+      "intervaloAtaqueMs": 1900,
+      "soMundo": true,
+      "resistencias": { "fogo": -12, "terra": 8 },
+      "resistenciasMagias": { "feixe": -8, "escombros": 10 }
     }
   ]
 }

@@ -835,6 +835,22 @@ body.toque .mensagens-topo {
   text-overflow: ellipsis;
 }
 
+.quadro-alvo .ponto-monstruario {
+  flex: none;
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: #191321;
+  color: #ffdc8e;
+  font: bold 17px/1 Georgia, serif;
+}
+.quadro-alvo .ponto-monstruario:hover { background: #ffdc8e; color: #191321; }
+body.toque .quadro-alvo .ponto-monstruario { width: 32px; height: 32px; }
+
 .quadro-alvo .barra {
   /* O cabeçalho respeita a escala escolhida; a barra do alvo acompanha a mesma medida visível. */
   width: calc(var(--largura-barra-vida) * var(--escala-ui, 1));
@@ -4157,7 +4173,7 @@ body:not(.toque) .botao-acao.centralizar.flutuante {
 .pagina-monstro { display: flex; gap: 8px; align-items: flex-start; padding: 5px 7px; background: #1b1724; border-radius: 3px; }
 .pagina-monstro.silhueta { opacity: 0.7; }
 .desenho-monstro { flex: 0 0 72px; height: 72px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
-.desenho-monstro canvas { max-width: 72px; max-height: 72px; object-fit: contain; }
+.desenho-monstro :is(canvas, img) { max-width: 72px; max-height: 72px; object-fit: contain; }
 .desenho-monstro.sombra { align-items: center; }
 .silhueta-monstro { width: 44px; height: 56px; border-radius: 50% 50% 18% 18%; background: #0c0a10; box-shadow: 0 0 8px var(--cor-fenda, #7d6aa0); }
 .textos-monstro { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -4170,6 +4186,39 @@ body:not(.toque) .botao-acao.centralizar.flutuante {
 .general-monstro { border-color: #d3a751; }
 .general-monstro summary { cursor: pointer; color: #f0c674; }
 .pagina-monstro .dica-monstro { line-height: 1.4; color: #a4dfce; margin: 3px 0; }
+.topo-monstruario { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.topo-monstruario .subtitulo-modal { margin: 0; }
+.dica-inspecao { color: var(--menta); margin: 6px 0 12px; }
+.inspecao.paginas-monstro { padding: 0; }
+.pagina-monstro.vista { padding: clamp(10px, 2vw, 20px); gap: 14px; }
+.pagina-monstro.vista .textos-monstro { flex: 1; }
+.nome-monstro, .pagina-npc strong { font: 600 1.35em Georgia, serif; color: #fff5df; }
+.pagina-npc strong { display: flex; gap: 9px; align-items: center; }
+.pagina-npc .icone { color: var(--ouro-claro); }
+.oficio-npc { color: var(--ouro-claro); font-weight: 600; }
+.pagina-npc .lore-monstro { margin: 10px 0; line-height: 1.55; max-width: 72ch; }
+.pagina-npc .servico-npc { border-left: 2px solid var(--menta); padding-left: 10px; }
+.segredos-especie {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 8px 22px;
+  margin: 10px 0;
+  padding: 12px 14px;
+  background: #0f1a1e;
+  border-radius: 8px;
+}
+.segredos-especie > strong { grid-column: 1 / -1; color: var(--ouro-claro); }
+.segredos-especie span { display: flex; justify-content: space-between; gap: 8px; color: #f6f1e5; }
+.segredos-especie b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.segredos-especie .fraquezas :is(strong, b) { color: #ffb290; }
+.segredos-especie .resistencias :is(strong, b) { color: #95d9ff; }
+@media (max-width: 560px) {
+  .pagina-monstro.vista { display: block; }
+  .pagina-monstro.vista .desenho-monstro { float: right; height: 52px; }
+  .pagina-monstro.vista .desenho-monstro :is(canvas, img) { max-width: 52px; max-height: 52px; }
+  .pagina-monstro.vista .textos-monstro { display: block; }
+  .pagina-monstro.vista .textos-monstro > span { display: block; }
+}
 /* 19/11/2026 (D-187): as teclas das ações nas Configurações. */
 .linha-tecla {
   min-height: 36px;

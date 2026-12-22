@@ -9,6 +9,8 @@ import {
   aplicarPecaDoCenario, carregarPecaDoCenario, criarSombraDoCenario, esmaecerPecaDoCenario, posicionarPecaDoCenario,
 } from './cenario-iso';
 import { montarGestos } from './gestos-arvore';
+import type { InspecaoDeCriaturas } from './inspecao-criaturas';
+import { sumidoPara } from './movimento-visual';
 import { centroDaCelula, type Projecao } from './projecao';
 import { corDoHp } from './sprites';
 import type { Palco } from './stage';
@@ -16,6 +18,7 @@ import type { Palco } from './stage';
 type Camadas = Pick<Palco, 'entidades' | 'terreno' | 'rotulos'>;
 
 interface Quadro {
+  inspecao: InspecaoDeCriaturas;
   local: Entidade | undefined;
   posicao: (e: Entidade) => PontoVisual;
   proj: Projecao;
@@ -101,10 +104,14 @@ export class ArvoresNaCena {
 
     // Na cena 3D o próprio cenário desenha o corpo. Só o alvo e a luta precisam de interface.
     const alvo = q.local?.alvoSelecionado === e.id;
-    if (a.modo !== 'perseguindo' && e.hp >= e.hpMax && !alvo) return;
-    const marca = item.marca ??= this.palco.rotulos.addChild(new Graphics({ label: e.id + ':rotulos' }));
+    const mostrarVida = a.modo === 'perseguindo' || e.hp < e.hpMax || alvo;
     const c = centroDaCelula(x, y);
     const p = q.proj.projetar(c.x, c.y);
+    if (q.local && (this.cena3d || item.corpo?.raiz.visible) && !sumidoPara(e, q.local, Math.floor(q.tickVisual), ctx.modo)) {
+      q.inspecao.arvore(ctx, e, p, mostrarVida);
+    }
+    if (!mostrarVida) return;
+    const marca = item.marca ??= this.palco.rotulos.addChild(new Graphics({ label: e.id + ':rotulos' }));
     marca.position.set(p.x, p.y);
     marca.visible = true;
     marca.clear();
