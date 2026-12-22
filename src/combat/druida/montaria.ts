@@ -74,7 +74,10 @@ export function interagirMontaria(estado: EstadoJogo, ctx: ContextoSimulacao, at
   }
   const vinculo = ator.montariaDruida;
   if (vinculo?.outroId !== outro.id || outro.montariaDruida?.outroId !== ator.id) return;
-  if (cmd.montaria === 'sair') return desmontar(estado, ator);
+  if (cmd.montaria === 'sair') {
+    desmontar(estado, ator);
+    return;
+  }
   if (vinculo.papel !== 'druida' || vinculo.pedidoAteTick === null || estado.tick >= vinculo.pedidoAteTick
     || !parceiros(estado, ctx, outro, ator) || !aoAlcance(estado, ctx, outro, ator)) return;
   vincular(outro, ator, null);

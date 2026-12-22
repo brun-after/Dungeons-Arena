@@ -83,8 +83,10 @@ function magiasNoTotem(pagina: HTMLElement, gestao: Gestao, opcoes: readonly Opc
       raioAtracao: regras.raioAtracao, mult: regras.atracaoMult,
     });
     const estoque = t('totem.fogo.estoque', { madeira: op.nome, ...op.estoque });
-    const ativar = comChave(botao('', () => o.enviar({ a: 'manter', recurso: id }), true, 'botao-selo'), 'magia-' + id);
-    carta.append(subtitulo(t(`totem.fogo.${id}`)), paragrafo(descricao), el('p', 'estoque-selo', estoque), ativar);
+    const ativar = comChave(botao('', () => { o.enviar({ a: 'manter', recurso: id }); }, true, 'botao-selo'), 'magia-' + id);
+    const titulo = subtitulo(t(`totem.fogo.${id}`));
+    titulo.prepend(icone(MAGIAS_DA_FOGUEIRA[id].madeira));
+    carta.append(titulo, paragrafo(descricao), el('p', 'estoque-selo', estoque), ativar);
     cartas.append(carta);
     atualizar.push(acesa => {
       const ativa = acesa && gestao.magiaFogueira === id;
