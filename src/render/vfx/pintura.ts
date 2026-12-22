@@ -255,7 +255,12 @@ export function desenharTextura(g: C2D, nome: TexturaRica): void {
     case 'espinho':
       { espinho(g); return; }
     case 'mao_ossea':
-      { maoOssea(g); return; }
+    case 'mao_ossea1':
+    case 'mao_ossea2':
+    case 'mao_ossea3':
+    case 'mao_ossea4':
+    case 'mao_ossea5':
+      { maoOssea(g, Number(nome.slice('mao_ossea'.length)) / 5); return; }
     case 'choque':
       { choque(g); return; }
     case 'clarao':

@@ -91,17 +91,21 @@ export function resolver(c: CenaVfx, f: Forma, de: P, em: P, cor: number, raio =
     if (!c.reduzido) c.tremor('leve');
     return;
   }
+  // Só a invocação tem uma segunda tentativa de sair. Os pulsos da cova
+  // e os sinais de dano em área conservam a duração normal.
+  const erguer = !c.reduzido && f.textura === 'mao_ossea' && f.visual?.figura === 'bicho';
   c.tocar({
-    ms: f.giro ? 620 : f.trajetoria === 'radial' || f.permanencia === 'erupcao' ? 540 : 390,
+    ms: erguer ? 780 : f.giro ? 620 : f.trajetoria === 'radial' || f.permanencia === 'erupcao' ? 540 : 390,
     desenhar(t, _ms, p) {
       const centro = f.giro && atorId ? c.ondeEsta(atorId) : em;
       if (!centro) return false;
-      if (f.visual && !c.reduzido && c.particulas.limite && p.espaco.frentes.length < 16) {
+      const frente = erguer ? t * 2 : t;
+      if (frente <= 1 && f.visual && !c.reduzido && c.particulas.limite && p.espaco.frentes.length < 16) {
         const muralha = f.visual.figura === 'parede';
         const locais = muralha && celulas.length ? celulas.slice(0, 7) : [centro];
         for (const no of locais) {
           if (p.espaco.frentes.length >= 16) break;
-          p.espaco.frentes.push({ x: no.x, y: no.y, t, raio, tinta: f.visual.tinta, giro: !!f.giro,
+          p.espaco.frentes.push({ x: no.x, y: no.y, t: frente, raio, tinta: f.visual.tinta, giro: !!f.giro,
             muralha, tumulo: !!f.tumulo, fincado: f.permanencia === 'erupcao' || f.visual.figura === 'pilar' });
         }
       }

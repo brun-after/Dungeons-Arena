@@ -9,6 +9,8 @@ import { desenharTextura, LADO_RICO } from './pintura';
 
 export { LADO_RICO };
 const COLUNAS = 8;
+const DEDOS_CURVADOS = ['mao_ossea1', 'mao_ossea2', 'mao_ossea3', 'mao_ossea4', 'mao_ossea5'] as const;
+export const QUADROS_MAO = ['mao_ossea', ...DEDOS_CURVADOS] as const;
 
 export const TEXTURAS_RICAS = [
   // Fogo: a labareda em 8 quadros, a brasa, a fumaça macia em 3 variações e a cinza.
@@ -29,6 +31,8 @@ export const TEXTURAS_RICAS = [
   // Marco 60 (05/12/2026, D-215): o Alquimista: a runa, o frasco, o caco de vidro, o círculo de transmutação e a fatia do aro.
   'runa_alquimista', 'frasco', 'caco', 'circulo_alquimico', 'fatia_aro',
   ...ESTAMPAS,
+  // As cinco células livres no fim da última linha. Mantém a posição das demais.
+  ...DEDOS_CURVADOS,
 ] as const;
 export type TexturaRica = (typeof TEXTURAS_RICAS)[number];
 

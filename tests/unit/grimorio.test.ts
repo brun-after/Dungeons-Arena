@@ -33,6 +33,30 @@ function amostra(f: Forma, t: number) {
 }
 
 describe('Grimório da Alquimia', () => {
+  it.each(['basico_cova', 'garras_do_ossuario'])('%s mantém os dedos verticais do início ao fim do gesto', id => {
+    const h = CONTEUDO.habilidades.get(id);
+    if (!h) throw new Error(id);
+    const f = formaDe(h);
+    for (const reduzido of [false, true]) {
+      for (const t of [0.15, 0.5, 0.9]) {
+        const lados: number[] = [];
+        pintar({
+          desenhar(nome, x, y, traco) {
+            if (!nome.startsWith('mao_ossea')) return;
+            if (reduzido) expect(nome).toBe('mao_ossea');
+            lados.push(Math.sign(x - ponto.x));
+            expect(y).toBeGreaterThanOrEqual(ponto.y);
+            expect(traco?.ay).toBeGreaterThan(0.9);
+            expect(Math.abs(traco?.rot ?? 0)).toBeLessThan(0.2);
+            expect(Math.abs(traco?.sx ?? 0)).toBeCloseTo(traco?.sy ?? 0);
+          },
+          esticar() { throw new Error('Uma mão não é um feixe'); },
+        }, f, { ...quadro, t, reduzido });
+        expect(lados).toEqual([-1, 1]);
+      }
+    }
+  });
+
   it('mantém sete eixos e uma só opção radial', () => {
     expect(Object.values(EIXOS).map(a => a.length)).toEqual([7, 10, 4, 3, 5, 4, 3]);
     const f = RECEITAS.circulo_inversao;

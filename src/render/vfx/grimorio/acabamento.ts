@@ -87,7 +87,7 @@ export function acabamento(p: Tela, f: Forma, de: P, em: P, piso: P, fase: numbe
     gesto(p, f, f.gesto, de, em, fase, simples);
     return;
   }
-  if (simples || v?.tinta === 'trevas' || v?.tinta === 'psiquico') return;
+  if (simples || v?.tinta === 'trevas' || v?.tinta === 'psiquico' || f.textura === 'mao_ossea') return;
   // A matéria determina tanto a silhueta quanto o movimento depois do contato.
   const sobe = v?.tinta === 'fogo';
   for (let i = 0; i < 7; i++) {
