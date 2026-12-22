@@ -54,8 +54,13 @@ export class Encantos3d {
   private readonly rocha = lote(new THREE.DodecahedronGeometry(1), this.pedra, 768);
   private readonly metal = lote(new THREE.CylinderGeometry(1,.82,1,8),this.pedra,256);
   private readonly espiral = lote(fita(), this.vento,64);
-  private readonly aco = new THREE.MeshStandardMaterial({ flatShading: true, roughness: .25, metalness: .43, emissive:0x45566b });
-  private readonly fio = lote(new THREE.CylinderGeometry(1,1,1,7), this.aco, 2048);
+  private readonly aco = new THREE.MeshStandardMaterial({ flatShading: true, roughness: .29, metalness: .65, emissive:0x221f19 });
+  private readonly fio = lote(new THREE.CylinderGeometry(1,1,1,7), this.aco);
+  private readonly placa = lote(new THREE.OctahedronGeometry(1), this.aco);
+  private readonly amarelo = new THREE.MeshBasicMaterial({ toneMapped:false });
+  private readonly halo = new THREE.MeshBasicMaterial({ transparent:true, opacity:.23, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false });
+  private readonly descarga = lote(new THREE.CylinderGeometry(.78,1,1,5), this.amarelo, 4096);
+  private readonly corona = lote(new THREE.CylinderGeometry(.7,1,1,5), this.halo, 4096);
   private readonly pavio = lote(new THREE.CylinderGeometry(1,1,1,6), this.pedra, 768);
   private readonly elementos: CorposElementais3d;
   private readonly nevoa = new THREE.MeshBasicMaterial({ transparent: true, opacity: .47, depthWrite: false });
@@ -68,7 +73,7 @@ export class Encantos3d {
     veu: lote(veu(),this.brilho,128),
     vulto: lote(new THREE.DodecahedronGeometry(1),this.nevoa,1024),
   };
-  private readonly lotes = [...Object.values(this.partes),this.metal,this.espiral,this.fio,this.pavio];
+  private readonly lotes = [...Object.values(this.partes),this.metal,this.espiral,this.fio,this.pavio,this.placa,this.descarga,this.corona];
   private readonly obj = new THREE.Object3D();
   private readonly tinta = new THREE.Color();
   private readonly selos: Selos3d;
@@ -104,11 +109,11 @@ export class Encantos3d {
       desenharFios(g,tick,t,reduzido,(tipo,cor,u,v,w,U,V,W,r) => {
         const dx = U-u, dy = V-v, dz = W-w, d = Math.hypot(dx,dz);
         const largura = h*r, comprimento = h*Math.hypot(d,dy);
-        const arco = tipo === 'arco';
-        this.por(arco ? this.cristal : tipo === 'metal' ? this.fio : this.pavio,cor,
-          x+h*((u+U)*cos+(w+W)*sen)*.5, y+h*(v+V)*.5, z+h*((w+W)*cos-(u+U)*sen)*.5,
-          largura,arco ? comprimento*.62 : comprimento+largura*.84,largura,
-          a+Math.atan2(-dz,dx),-Math.atan2(d,dy));
+        const malha = tipo === 'arco' ? this.descarga : tipo === 'metal' ? this.fio : tipo === 'folha' ? this.placa : this.pavio;
+        const px = x+h*((u+U)*cos+(w+W)*sen)*.5, py = y+h*(v+V)*.5, pz = z+h*((w+W)*cos-(u+U)*sen)*.5;
+        const giro = a+Math.atan2(-dz,dx), angulo = -Math.atan2(d,dy);
+        this.por(malha,cor,px,py,pz,largura,tipo === 'folha' ? comprimento*.64 : comprimento+largura*.84,largura,giro,angulo);
+        if (tipo === 'arco' && !reduzido) this.por(this.corona,0xffac00,px,py,pz,largura*2.4,comprimento+largura,largura*2.4,giro,angulo);
       }, (u,v,w,r) => {
         const i = foco++, s = i*.618+g.id*.39;
         const f = (t*(1.6+.35*Math.sin(i))+s)%1;
@@ -140,11 +145,13 @@ export class Encantos3d {
         }
       },vivo);
     }
-    raiosDoGolem(g,tick,reduzido,(x,y,X,Y,h,r,cor) => {
-      const baixo = this.altura(x,y), alto = this.altura(X,Y);
+    raiosDoGolem(g,tick,reduzido,(x,y,X,Y,inicio,r,cor,fim) => {
+      const baixo = this.altura(x,y)+inicio*h/1.4, alto = this.altura(X,Y)+fim*h/1.4;
       const d = Math.hypot(X-x,Y-y);
-      this.por(this.cristal,cor,.5+(x+X)/2,h*alturaDoGolem(g)/1.4+(baixo+alto)/2,.5+(y+Y)/2,
-        r,Math.hypot(d,alto-baixo)*.59,r,Math.atan2(y-Y,X-x),-Math.atan2(d,alto-baixo));
+      const px = .5+(x+X)/2, py = (baixo+alto)/2, pz = .5+(y+Y)/2;
+      const comp = Math.hypot(d,alto-baixo)+r, giro = Math.atan2(y-Y,X-x), angulo = -Math.atan2(d,alto-baixo);
+      this.por(this.descarga,cor,px,py,pz,r,comp,r,giro,angulo);
+      if (!reduzido) this.por(this.corona,0xffac00,px,py,pz,2.6*r,comp,2.6*r,giro,angulo);
     });
   }
 
@@ -274,6 +281,8 @@ export class Encantos3d {
     this.selos.destruir();
     for (const l of this.lotes) { l.removeFromParent(); l.dispose(); l.geometry.dispose(); }
     this.aco.dispose();
+    this.amarelo.dispose();
+    this.halo.dispose();
     this.nevoa.dispose();
     this.brilho.dispose();
     this.pedra.dispose();

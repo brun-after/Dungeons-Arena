@@ -29,6 +29,7 @@ export function botaoDoMago(estado: EstadoJogo, j: Entidade, h: Habilidade): Par
   const c = meus.find(x => x.tipo === 'forja' || x.tipo === 'olho') ?? meus.at(-1);
   if (!c) return;
   const dica = c.tipo === 'forja' ? 'Lance uma magia comum elemental dentro da Forja ou acerte outro inimigo nela com outro elemento.' :
+    c.tipo === 'golem' && c.elemento === 'raio' ? 'Vira corrente entre inimigos, fere quem atravessa e solta relâmpagos que eletrizam os alvos próximos.' :
     c.tipo === 'golem' ? 'Os golens perseguem inimigos e voltam para você quando não há alvos.' :
     c.tipo === 'olho' ? 'Alterne magias de elementos diferentes no círculo. De fora, acerte o mesmo inimigo nele.' :
     c.tipo === 'tornado' ? 'Lance de dentro do tornado ou coloque um campo elemental sobre ele.' :

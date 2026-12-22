@@ -45,7 +45,9 @@ export type Encanto = Base & (
   | { tipo: 'forja'; alvoId: string; despertos: (string | number)[] }
   | { tipo: 'olho'; marcas: Marca[] }
   | { tipo: 'golem'; corpoId: string; nivelDono: number; hp: number; hpMax: number; busca: number;
-      direcao?: number; movimento?: number; ataque?: number; dash?: Celula & { tick: number }; cadeia?: Celula[] }
+      direcao?: number; movimento?: number; ataque?: number;
+      dash?: Celula & { tick: number; ateTick: number; fimX: number; fimY: number; alvoId: string; atingidos: string[] };
+      visitados?: string[]; cadeia?: Celula[]; diretos?: number }
   | { tipo: 'chuva' | 'onda' | 'explosao' }
   | { tipo: 'tornado'; ultimaInfusao: number; buscarProximo?: boolean }
   | { tipo: 'elo'; alvoId: string; restantes: number; ultima: number }
@@ -265,14 +267,14 @@ function mover(c: Celula, alvo: Celula, velocidade: number): boolean {
   return f === 1;
 }
 
-function atingir(estado: EstadoJogo, ctx: ContextoSimulacao, c: Encanto, alvos: Entidade[], pct: number, saida: EventoSimulacao[]) {
+function atingir(estado: EstadoJogo, ctx: ContextoSimulacao, c: Encanto, alvos: Entidade[], pct: number, saida: EventoSimulacao[], passagem = false) {
   const base = resolverHabilidade(ctx, c.chave);
   const efeito = ctx.conteudo.elementos.get(c.elemento)?.estado;
   if (!base || !efeito) return;
   const lanca = c.tipo === 'lanca';
   const ultima = base.tags.includes('ultimate');
   const hab: Habilidade = { ...base, elemento: c.elemento, politicaAlvo: 'hostil', politicaImpacto: lanca ? 'projetil' : 'area',
-    formulaDano: ultima || c.tipo === 'onda' ? '1d6' : base.formulaDano, formulaCura: null, efeitos: [efeito] };
+    formulaDano: ultima || c.tipo === 'onda' ? '1d6' : base.formulaDano, formulaCura: null, efeitos: passagem ? [] : [efeito] };
   // O golpe parte do próprio golem. Ele herda a potência da magia, sem voltar
   // a disparar as reações do equipamento e do estilo do Mago a cada pulso.
   const id = c.tipo === 'golem' ? c.corpoId : c.fonte.id;
@@ -282,15 +284,17 @@ function atingir(estado: EstadoJogo, ctx: ContextoSimulacao, c: Encanto, alvos: 
     delete fonte.varianteEstilo;
   }
   const acaoId = novoId(estado);
-  const cadeia = c.tipo === 'golem' && c.elemento === 'raio' ? c.cadeia = [] as Celula[] : undefined;
+  const raio = !passagem && c.tipo === 'golem' && c.elemento === 'raio' ? c : undefined;
+  if (raio) raio.cadeia = [];
   for (const [i, alvo] of alvos.entries()) {
     const antes = alvo.hp;
     aplicarImpacto(estado, ctx, alvo, {
       hab, fonte, acaoId, indice: lanca ? c.visitados.length : i + 1, secundario: true, deEncanto: true,
     }, saida);
-    if (cadeia) {
-      cadeia.push(celulaOcupada(alvo));
-      if (alvo.hp >= antes) break;
+    if (raio?.cadeia) {
+      raio.cadeia.push(celulaOcupada(alvo));
+      // Os disparos que saem do corpo são independentes. Só um salto depende do acerto anterior.
+      if (i + 1 >= (raio.diretos ?? 1) && alvo.hp >= antes) break;
     }
   }
 }

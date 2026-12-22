@@ -279,12 +279,68 @@ describe('Encantamentos do Mago', () => {
     posicionar(c.b,7,5);
     c.rodar(ticksDe(r.pulsoMs)+1);
     expect(g.dash).toMatchObject({x:1,y:5});
-    expect(g.x).toBeGreaterThan(1);
+    expect(g.x).toBeGreaterThan(c.a.x);
+    expect(g.diretos).toBe(2);
     expect(g.cadeia).toEqual([{x:5,y:5},{x:7,y:5},{x:10,y:5}]);
+    expect([c.a,c.b].every(e=>e.efeitos.some(f=>f.tipo==='eletrizado'))).toBe(true);
     expect(c.fora.hp).toBeLessThan(c.fora.hpMax);
     const copia = clonarEstado(c.estado).encantos?.find(e => e.tipo === 'golem');
     expect(copia).toEqual(g);
     expect(copia?.cadeia).not.toBe(g.cadeia);
+    expect(copia?.dash?.atingidos).not.toBe(g.dash?.atingidos);
+    expect(copia?.visitados).not.toBe(g.visitados);
+    c.rodar(ticksDe(r.forja.dashMs));
+    expect(g.dash?.alvoId).toBe(c.b.id);
+    c.rodar(ticksDe(r.forja.dashMs));
+    expect(g.dash?.alvoId).toBe(c.fora.id);
+    c.rodar(ticksDe(r.forja.dashMs));
+    expect(g.dash?.alvoId).toBe(c.a.id);
+  });
+
+  it('a corrente atravessa e fere cada inimigo uma vez, poupando aliados e quem está fora da linha', () => {
+    const c = cena();
+    c.hit('forja_de_auras');
+    c.soltar('raio_em_cadeia');
+    const g = obter(c.estado.encantos?.find(e => e.tipo === 'golem'));
+    posicionar(obter(c.estado.entidades.find(e => e.id === g.corpoId)),1,5);
+    posicionar(c.a,8,5);
+    posicionar(c.b,9,1);
+    const amigo = c.boneco(3,5);
+    amigo.equipe = c.j.equipe;
+    c.rodar(1);
+    expect(g.x).toBeGreaterThan(1);
+    expect(g.x).toBeLessThan(3);
+    const cruza = c.boneco(5,5);
+    const distante = c.boneco(6,6);
+    c.rodar(ticksDe(r.forja.travessiaMs));
+    expect(g.dash?.atingidos).toEqual([cruza.id,c.a.id]);
+    expect(cruza.hp).toBeLessThan(cruza.hpMax);
+    expect(cruza.ultimoGolpe?.fonteId).toBe(c.j.id);
+    expect(c.eventos.filter(e=>e.t==='impacto' && e.fonteId===g.corpoId)).toHaveLength(2);
+    expect(amigo.hp).toBe(amigo.hpMax);
+    expect(distante.hp).toBe(distante.hpMax);
+    expect(g.cadeia).toBeUndefined();
+  });
+
+  it('raio mantém as descargas em alvo único e perde a travessia se for silenciado', () => {
+    const c = cena();
+    c.hit('forja_de_auras');
+    c.soltar('raio_em_cadeia');
+    const g = obter(c.estado.encantos?.find(e => e.tipo === 'golem'));
+    const corpo = obter(c.estado.entidades.find(e => e.id === g.corpoId));
+    posicionar(corpo,1,5);
+    c.fora.hp = c.b.hp = 0;
+    c.rodar(2);
+    const x = g.x;
+    aplicarEfeito(c.estado,ctx,corpo,construirEfeito('silenciar',{duracaoMs:600}),c.a,null,c.eventos);
+    c.rodar(ticksDe(400));
+    expect(g.x).toBe(x);
+    expect(g.dash?.atingidos).toEqual([]);
+    posicionar(corpo,4,5);
+    c.rodar(ticksDe(3000));
+    expect(g.dash?.tick).toBe(0);
+    expect(c.a.efeitos.some(f=>f.tipo==='eletrizado' && f.ateTick>c.estado.tick)).toBe(true);
+    expect(c.eventos.filter(e=>e.t==='impacto' && e.fonteId===g.corpoId)).toHaveLength(3);
   });
 
   it('trevas assusta uma única vez e silencia quem permanece ou entra, permitindo sair a pé', () => {

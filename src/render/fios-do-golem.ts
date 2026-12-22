@@ -2,96 +2,116 @@ import type { Golem } from '../combat/mago';
 import { msDe } from '../core/tempo';
 
 // Espaço local do golem, do chão (0) ao alto da cabeça (1), com +z para a frente.
-type Segmento = (tipo: 'metal' | 'pavio' | 'arco', cor: number, x: number, y: number, z: number,
+type Segmento = (tipo: 'metal' | 'folha' | 'pavio' | 'arco', cor: number, x: number, y: number, z: number,
   X: number, Y: number, Z: number, raio: number) => void;
 type Foco = (x: number, y: number, z: number, raio: number) => void;
 const lados = [-1,1];
 
+type Ponto = [number, number, number];
+const grafite = 0x50535a, aco = 0x969ba3, prata = 0xdce0e4;
+const raio = 0xf7dc6f, ouro = 0xffc313, faisca = 0xffed53;
+
 function eletrico(linha: Segmento, fase: number, marcha: number, golpe: number, dash: number, reduzido: boolean) {
   const passo = Math.sin(fase)*marcha;
   const levanta = Math.cos(fase)*marcha;
-  const balanco = .012*Math.sin(fase*.39)+.018*passo;
-  const h = .698+.017*Math.abs(passo)-.044*dash-.026*golpe;
-  const frente = .055+.064*marcha+.125*dash+.083*golpe;
-  const peito = h-.105;
-  const pulso = Math.sin(fase*1.37);
-  const fio = 0xd1e6ff;
-  const azul = 0x73cfff;
-  const branco = 0xfaffff;
-  const ouro = 0xffe768;
+  const apoio = .013*Math.abs(passo)-.027*dash-.014*golpe;
+  const base = .422+apoio;
+  const alto = .739+apoio+.005*Math.sin(fase*.18);
+  // Cintura, esterno e pescoço seguem um eixo único, inclinado por inteiro no avanço.
+  const inclinacao = .046*marcha+.103*dash+.102*golpe;
+  const eixo = (y: number) => (y-base)*inclinacao/(alto-base);
+  const peca = (tipo: 'metal' | 'folha' | 'arco', cor: number, a: Ponto, b: Ponto, r: number) => {
+    linha(tipo,cor,a[0],a[1],a[2],b[0],b[1],b[2],r);
+  };
 
-  // A ponta de um pé é o início do fio. Cada curva começa exatamente no fim da
-  // anterior, inclusive nas dobras que voltam do punho e na alça da cabeça.
-  const peE = .016+Math.max(0,-levanta)*.115;
-  let x = -.116, y = peE, z = .07-.167*passo;
-  function ate(X: number, Y: number, Z: number) {
-    linha('metal',fio,x,y,z,X,Y,Z,.012);
-    x = X; y = Y; z = Z;
-  }
-  function curva(n: number, ax: number, ay: number, az: number, bx: number, by: number, bz: number,
-    X: number, Y: number, Z: number) {
-    const x0 = x, y0 = y, z0 = z;
+  // As pontas do arco ficam presas às juntas. Só os vértices internos cintilam.
+  const pulso = Math.floor(fase*.58);
+  let ordem = 0;
+  function descarga(a: Ponto, b: Ponto, desvio: number, largura = .012, n = 5) {
+    const f = pulso*2.37 + ordem++*3.926;
+    const dx = b[0]-a[0], dy = b[1]-a[1], dz = b[2]-a[2];
+    let x = a[0], y = a[1], z = a[2];
     for (let i=1; i<=n; i++) {
-      const u = i/n, v = 1-u, a = v*v*v, b = 3*v*v*u, c = 3*v*u*u, d = u*u*u;
-      ate(a*x0+b*ax+c*bx+d*X,a*y0+b*ay+c*by+d*Y,a*z0+b*az+c*bz+d*Z);
+      const u = i/n, d = i === n ? 0 : desvio*(i%2 ? 1 : -1);
+      const X = a[0]+u*dx+d*(.65+.32*Math.cos(f+i));
+      const Y = a[1]+u*dy+d*.62*Math.sin(f+i*.7);
+      const Z = a[2]+u*dz+d*.84*Math.sin(f+i*.37);
+      const cor = i%3 === 0 ? raio : i%2 ? ouro : faisca;
+      linha('arco',cor,x,y,z,X,Y,Z,largura*(1.12-.19*u));
+      x = X; y = Y; z = Z;
     }
   }
-  curva(3,-.136,peE,.017-.17*passo,-.133,peE,-.08-.17*passo,-.12,peE+.064,-.063-.17*passo);
-  curva(4,-.096,.21,-.018-.147*passo,-.136,.237,.11-.1*passo,-.08,.309,.046-.08*passo);
-  curva(4,-.052,.37,-.008,-.083,.417,-.083,-.029,.453,-.041);
-  // Uma espira aberta conduz a carga ao redor do núcleo suspenso.
-  for (let i=0; i<=14; i++) {
-    const u = i/14, a = u*2*Math.PI-Math.PI, r = .05+.048*Math.sin(u*Math.PI);
-    ate(balanco*u+r*Math.cos(a),.48+(h-.493)*u,frente*u+r*Math.sin(a));
-  }
-  const faisca = Math.floor(fase*.77);
-  function raio(x0: number, y0: number, z0: number, dx: number, dy: number, dz: number, cor: number) {
-    let px = x0, py = y0, pz = z0;
-    for (let i=1; i<=4; i++) {
-      const u = i/4, ruido = i === 4 ? 0 : .042*Math.sin(faisca*1.71+i*2.55+dx*3);
-      const X = x0+u*dx+ruido*.42, Y = y0+u*dy+ruido, Z = z0+u*dz-ruido*.47;
-      linha('arco',i === 2 ? branco : cor,px,py,pz,X,Y,Z,.014-.0017*i);
-      px = X; py = Y; pz = Z;
-    }
-  }
+
+  const quadril: Ponto = [0,base,0], peito: Ponto = [0,alto-.066,eixo(alto-.066)];
+  const gola: Ponto = [0,alto,inclinacao];
+  const nucleo: Ponto = [0,peito[1],peito[2]+.102];
+  const topo: Ponto = [0,alto+.215,eixo(alto+.215)];
+  // Pavio de aço, com placas chanfradas assentadas sobre o eixo central.
+  peca('metal',grafite,quadril,peito,.058);
+  peca('folha',aco,[0,base-.046,0],peito,.081);
+  peca('metal',aco,[0,alto-.147,eixo(alto-.147)],gola,.086);
+  peca('folha',prata,[0,alto-.194,eixo(alto-.194)],gola,.116);
+  peca('metal',grafite,gola,[0,alto+.147,eixo(alto+.147)],.044);
+  peca('metal',aco,[0,alto+.105,eixo(alto+.105)],[0,alto+.174,eixo(alto+.174)],.064);
+  peca('folha',prata,[0,alto+.056,eixo(alto+.056)+.025],topo,.079);
+  // O corte em V da máscara e o raio do esterno permanecem acesos entre pulsos.
+  const visor: Ponto = [0,alto+.119,eixo(alto+.119)+.085];
+  const carga = .018+.003*Math.sin(fase*.94)+.005*golpe;
+  peca('arco',faisca,[.029,alto+.023,nucleo[2]],[-.024,nucleo[1],nucleo[2]],carga);
+  peca('arco',raio,[-.024,nucleo[1],nucleo[2]],[.024,nucleo[1],nucleo[2]],carga);
+  peca('arco',ouro,[.024,nucleo[1],nucleo[2]],[-.024,alto-.166,nucleo[2]-.024],carga);
+
   for (const s of lados) {
     const soco = s > 0 ? golpe : 0;
-    const maoX = balanco+s*(.237-.19*soco+.017*pulso);
-    const maoY = h-.296+.288*soco+.021*s*passo;
-    const maoZ = frente+.062-.12*s*passo+.407*soco-.213*dash;
-    const cotovelo = balanco+s*(.288-.196*soco);
-    curva(5,balanco+s*.195,h+.066,frente-.035,cotovelo,h-.13+.12*soco,frente-.077+.216*soco,
-      maoX,maoY,maoZ);
-    raio(maoX,maoY,maoZ,s*.157,.133*Math.sin(faisca+s),.09+.106*soco,s>0 ? ouro : azul);
-    if (!reduzido) raio(maoX,maoY,maoZ,-s*.07,-.143,.064,azul);
-    curva(3,maoX-s*.013,maoY-.05,maoZ+.033,maoX-s*.051,maoY-.026,maoZ+.04,maoX-s*.038,maoY+.027,maoZ+.025);
-    curva(5,cotovelo-s*.047,h-.127+.11*soco,frente+.224*soco,balanco+s*.142,h-.012,frente+.036,
-      balanco+s*.046,h+.008,frente+.024);
-    if (s < 0) {
-      const cabeca = frente+.056+.055*dash;
-      curva(3,balanco-.018,h+.032,frente+.011,balanco+.012,h+.067,cabeca-.036,balanco-.017,h+.089,cabeca);
-      for (let i=1; i<=12; i++) {
-        const a = Math.PI*2*i/12;
-        ate(balanco+.071*Math.sin(a)+.017*(i/6-1),h+.177-.088*Math.cos(a),cabeca+.04*Math.sin(2*a));
-      }
-      curva(3,balanco-.01,h+.063,cabeca+.015,balanco+.02,h+.043,frente,balanco+.061,h-.011,frente);
-    }
-  }
-  curva(6,balanco+.134,peito,frente-.046,.014,.527,-.099,.048,.427,-.03);
-  const peD = .016+Math.max(0,levanta)*.115;
-  curva(4,.074,.384,-.024,.15,.291,.109+.09*passo,.119,.243,.069+.093*passo);
-  curva(4,.102,.207,.032+.142*passo,.147,peD+.063,-.09+.17*passo,.121,peD+.019,-.047+.17*passo);
-  curva(3,.109,peD,-.024+.17*passo,.138,peD,.013+.17*passo,.131,peD,.074+.17*passo);
+    const contrapeso = s < 0 ? golpe : 0;
+    const d = s*passo;
+    const sobe = Math.max(0,s*levanta)*.114;
+    const joelho: Ponto = [s*.124,.24+.48*sobe,.062+.09*d];
+    const canela: Ponto = [s*.151,.058+sobe,-.032+.163*d];
+    const pe: Ponto = [s*.17,.024+sobe,.071+.165*d];
+    const coxa: Ponto = [s*.065,base-.028,.017*d];
+    peca('metal',aco,quadril,coxa,.049);
+    peca('metal',grafite,coxa,joelho,.036);
+    peca('folha',aco,[coxa[0],coxa[1]+.024,coxa[2]],joelho,.052);
+    peca('metal',aco,joelho,canela,.027);
+    peca('folha',prata,[joelho[0],joelho[1]+.024,joelho[2]+.021],canela,.047);
+    peca('metal',grafite,canela,pe,.026);
 
-  const carga = .025+.005*pulso+.009*golpe;
-  linha('arco',azul,balanco,peito-.035,frente,balanco,peito+.035,frente,carga);
-  linha('arco',branco,balanco,peito-.026,frente+carga,balanco,peito+.026,frente+carga,carga*.55);
-  raio(balanco,peito,frente,.149,.084,.021,ouro);
-  raio(balanco,peito,frente,-.132,-.072,.01,azul);
-  if (!reduzido) {
-    const s = Math.sin(faisca) > 0 ? 1 : -1;
-    raio(balanco,h+.15,frente+.1,.169*s,.078,.07,azul);
-    raio(-.12*s,.16,.01,-.197*s,.137,.008,ouro);
+    const ombro: Ponto = [s*.17,alto-.012,inclinacao+.047*(s*golpe-d)];
+    const punho: Ponto = [s*(.262-.186*soco+.05*contrapeso),
+      alto-.357+.321*soco+.066*contrapeso+.017*d,ombro[2]+.116+.324*soco-.066*d-.12*contrapeso-.134*dash];
+    const cotovelo: Ponto = [s*(.233-.067*soco+.067*contrapeso),
+      alto-.174+.147*soco,(ombro[2]+punho[2])*.5-.121*(1-soco)];
+    const ponta: Ponto = [s*.268,alto+.081,ombro[2]-.054];
+    peca('metal',grafite,gola,ombro,.046);
+    peca('folha',aco,[s*.038,alto-.121,nucleo[2]-.018],ombro,.069);
+    peca('folha',prata,[s*.104,alto-.072,ombro[2]+.023],ponta,.076);
+    peca('metal',aco,ombro,cotovelo,.036);
+    peca('metal',grafite,cotovelo,punho,.032);
+    peca('folha',prata,[cotovelo[0]+s*.032,cotovelo[1]+.038,cotovelo[2]-.024],punho,.054);
+    peca('folha',aco,[punho[0],punho[1]+.052,punho[2]-.044],
+      [punho[0],punho[1]-.055+.056*soco,punho[2]+.038+.046*soco],.047);
+
+    // As descargas desenham a silhueta inteira e saltam do lado externo das manoplas.
+    const borda: Ponto = [cotovelo[0]+s*.052,cotovelo[1],cotovelo[2]+.022];
+    const junta: Ponto = [joelho[0]+s*.042,joelho[1],joelho[2]+.013];
+    const salto: Ponto = [punho[0]+s*(.111+.043*Math.sin(pulso+s)),
+      punho[1]+.105*Math.cos(pulso+s),punho[2]+.102+.11*soco];
+    peca('arco',faisca,visor,[s*.052,alto+.137,visor[2]-.033],.011);
+    descarga(nucleo,[s*.151,alto-.011,ombro[2]+.07],.028);
+    descarga(ponta,borda,.046,.015);
+    descarga(borda,punho,.036,.014);
+    descarga(punho,salto,.04,.013);
+    descarga([s*.066,base,.032],junta,.038,.013);
+    descarga(junta,pe,.041,.013);
+    descarga([s*.082,alto-.116,nucleo[2]-.013],[s*.065,base,.042],.032);
+    if (!reduzido) {
+      descarga([s*.049,alto+.165,topo[2]],ponta,.045,.011);
+      descarga([s*.198,alto+.024,ombro[2]-.047],punho,.046,.01,7);
+      descarga(salto,[punho[0]+s*.08,punho[1]-.105,punho[2]+.035],.035,.009,4);
+      descarga([s*.148,canela[1]+.064,canela[2]-.039],[s*.246,.011,canela[2]-.132],.038,.011,4);
+      descarga([s*.137,alto-.029,ombro[2]-.058],[s*.04,base,-.069],.047,.011,7);
+    }
   }
 }
 
@@ -148,7 +168,8 @@ export function desenharFios(g: Golem, tick: number, t: number, reduzido: boolea
   const u = reduzido || g.ataque == null ? 1 : Math.max(0,msDe(tick-g.ataque)/(carga ? 270 : 435));
   const golpe = u < 1 ? Math.sin(Math.PI*Math.sqrt(u)) : 0;
   if (carga) {
-    const dash = reduzido || !g.dash ? 0 : Math.max(0,1-msDe(Math.max(0,tick-g.dash.tick))/240);
+    if (g.dash && tick < g.dash.ateTick) return;
+    const dash = reduzido || !g.dash ? 0 : Math.max(0,1-msDe(tick-g.dash.ateTick)/200);
     eletrico(segmento,fase,marcha,golpe,dash,reduzido);
   } else if (g.elemento === 'fogo') {
     pavio(segmento,foco,fase,marcha,golpe);

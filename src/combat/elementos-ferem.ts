@@ -74,7 +74,11 @@ export function ferirPeloElemento(estado: EstadoJogo, ctx: ContextoSimulacao, g:
   if (g.dano > 0 && g.golpe > 0) {
     // Raio: a descarga salta do eletrizado para os vizinhos.
     if (tinha('eletrizado') && livre(estado, alvo, 'el:descarga', r.intervaloMs)) {
-      alvo.efeitos = alvo.efeitos.filter((f) => f.tipo !== 'eletrizado');
+      // O relâmpago do golem descarrega a carga anterior e já deixa a próxima.
+      // Durante a travessia há só dano, sem recarga.
+      if (conjurador?.invocacao?.golem !== 'raio' || !g.hab.efeitos.some(e => e.tipo === 'eletrizado')) {
+        alvo.efeitos = alvo.efeitos.filter((f) => f.tipo !== 'eletrizado');
+      }
       for (const o of hostisEmVolta(estado, ctx, conjurador, alvo, r.descarga.raio, r.descarga.alvos)) direto(o, (g.golpe * r.descarga.pct) / 100);
     }
     // Gelo: o congelado estilhaça com o golpe de outro elemento (o Físico já estilhaça pela reação).

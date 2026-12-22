@@ -14,21 +14,21 @@ export function fios2d(g: Graphics, c: Golem, tick: number, t: number, reduzido:
   const cos = Math.cos(a), sen = Math.sin(a);
   const px = (u:number,w:number) => x+k*(u*cos+w*sen);
   const py = (u:number,v:number,w:number) => y-k*(v-.42*(w*cos-u*sen));
-  const fio: number[] = [];
   desenharFios(c,tick,t,reduzido,(tipo,color,u,v,w,U,V,W,r) => {
     const bx = px(u,w), by = py(u,v,w), ex = px(U,W), ey = py(U,V,W);
     const largura = Math.max(.75,k*r*2);
-    if (tipo === 'metal') {
-      if (!fio.length) fio.push(bx,by);
-      fio.push(ex,ey);
+    if (tipo === 'folha') {
+      const dx = ex-bx, dy = ey-by, d = Math.max(1,Math.hypot(dx,dy));
+      const mx = (ex+bx)/2, my = (ey+by)/2;
+      const nx = dy*k*r/d, ny = -dx*k*r/d;
+      g.poly([bx,by,mx+nx,my+ny,ex,ey,mx-nx,my-ny]).fill({color,alpha});
+      g.poly([bx,by,mx+nx,my+ny,ex,ey]).fill({color:0x232126,alpha:alpha*.48});
       return;
     }
+    if (tipo === 'metal') g.moveTo(bx,by).lineTo(ex,ey).stroke({color:0x24232a,width:largura+1.5,alpha,cap:'round'});
+    if (tipo === 'arco') g.moveTo(bx,by).lineTo(ex,ey).stroke({color:0xffb500,width:largura*2.25,alpha:alpha*.24,cap:'round'});
     g.moveTo(bx,by).lineTo(ex,ey).stroke({color,width:largura,alpha,cap:'round'});
   },()=>{});
-  if (fio.length) {
-    g.poly(fio,false).stroke({color:0x243550,width:k*.024+1.4,alpha,join:'round'});
-    g.poly(fio,false).stroke({color:0xd1e6ff,width:k*.024,alpha,join:'round'});
-  }
 }
 
 export function desenharGolem(g: Graphics, c: Golem, tick: number, t: number, alpha: number, reduzido: boolean,
@@ -39,13 +39,15 @@ export function desenharGolem(g: Graphics, c: Golem, tick: number, t: number, al
   const apenasAdornos = corpoVivo(c,tick);
   const tamanho = alturaDoGolem(c)*CELULA_PX*COS_ELEVACAO;
   const k = tamanho/(c.elemento === 'sagrado' ? 1.57 : 1);
-  g.ellipse(x,y,tamanho*.19,tamanho*.054).fill({color:0x17111e,alpha:.33*alpha});
+  if (!c.dash || tick >= c.dash.ateTick) g.ellipse(x,y,tamanho*.19,tamanho*.054).fill({color:0x17111e,alpha:.33*alpha});
   if (c.elemento === 'raio' || (c.elemento === 'fogo' && !apenasAdornos)) {
     fios2d(g,c,tick,t,reduzido,x,y,k,alpha);
   }
-  raiosDoGolem(c,tick,reduzido,(x,y,X,Y,h,r,cor) => {
+  raiosDoGolem(c,tick,reduzido,(x,y,X,Y,h,r,cor,H) => {
     const a = projetar(x,y), b = projetar(X,Y);
-    g.moveTo(a.x,a.y-k*h/1.4).lineTo(b.x,b.y-k*h/1.4).stroke({color:cor,width:r*k*1.4,alpha});
+    const inicio = a.y-k*h/1.4, fim = b.y-k*H/1.4;
+    g.moveTo(a.x,inicio).lineTo(b.x,fim).stroke({color:0xffae00,width:k*r*2.65,alpha:.3*alpha,cap:'round'});
+    g.moveTo(a.x,inicio).lineTo(b.x,fim).stroke({color:cor,width:k*r*1.2,alpha,cap:'round'});
   });
   // Vista de três quartos. Os membros da frente avançam na direção da marcha
   // sem achatar a leitura das asas e das faces nos deslocamentos laterais.

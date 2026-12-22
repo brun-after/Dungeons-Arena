@@ -56,6 +56,7 @@ export function gravarSelo(estado: EstadoJogo, c: Encanto, reduzido: boolean, tr
     return;
   }
   if (c.tipo === 'golem') {
+    if (c.dash && estado.tick < c.dash.ateTick) return;
     const pulso = t % 1;
     anel(r * (.22 + .78 * pulso),cor,.079,.7 * (1 - pulso));
     for (let i=0; i<3; i++) arco(r,t*.45+i*volta/3,1.6,9,cor,.042,.46);

@@ -28,8 +28,8 @@ Cada Mago pode manter até dez golens, somando Forjas e ultimates. Eles duram 12
 | Fogo | Causa dano em área e renova a queimadura. |
 | Terra | Dura 16 s, recebe 35% menos dano e enraíza inimigos próximos. |
 | Gelo | Aplica frio. Três acúmulos congelam por 1,5 s antes das resistências. |
-| Raio | Avança até quatro células de uma vez e encadeia o golpe em até três outros inimigos. |
-| Trevas | Assusta os inimigos ao nascer e mantém uma aura de silêncio. O silêncio impede ataques físicos e mágicos, mas permite andar. |
+| Raio | O corpo metálico vira uma corrente amarela por 0,22 s. Alterna entre inimigos visíveis e causa 60% do dano de um pulso a cada inimigo atravessado, uma vez por passagem. Ao se materializar, dispara relâmpagos em todos os inimigos próximos, aplica Eletrizado e pode atingir outros por encadeamento. Com um único alvo próximo, permanece ao lado dele e continua disparando. |
+| Trevas | Flutua sobre uma cauda de névoa e fecha duas lâminas curvas ao atacar. Assusta os inimigos ao nascer e mantém uma aura de silêncio. O silêncio impede ataques físicos e mágicos, mas permite andar. |
 | Sagrado | Corta com a espada de luz e cura 3% da vida máxima de cada aliado próximo por pulso. Cada pulso também tira 3 s da duração dos efeitos negativos. |
 
 ## Sobrecarga
