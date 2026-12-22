@@ -6,6 +6,7 @@
 // Quem é atingido sai da relação do modo: `podeAtingir` para ofensivas, `podeAjudar` para as de suporte. A
 // telegrafia (render) usa as mesmas células.
 
+import { arvoreNatural, limiteDaArvore } from '../entities/arvore';
 import { tiroPassaEntre } from '../world/relevo';
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -112,6 +113,10 @@ export function celulasDaForma(hab: Habilidade, origem: Celula, mira: Celula, fa
   }
 }
 
+export function curaArvore(hab: Habilidade): boolean {
+  return hab.formulaCura !== null || hab.efeitos.some(ef => ef.em === 'alvo' && (ef.tipo === 'cura' || ef.tipo === 'cura_periodica'));
+}
+
 /** A habilidade ajuda (aliado, aliados) em vez de ferir? */
 export function deSuporte(hab: Habilidade): boolean {
   return hab.politicaAlvo === 'aliado' || hab.politicaAlvo === 'aliados';
@@ -120,6 +125,8 @@ export function deSuporte(hab: Habilidade): boolean {
 /** Quem a habilidade pode afetar, pela relação do modo (nunca pelo tipo da entidade, §2.5). */
 export function afetavel(ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, hab: Habilidade): boolean {
   if (!vivo(alvo)) return false;
+  if (ator.arvore && arvoreNatural(ator) && alvo.hp <= limiteDaArvore(alvo)) return false;
+  if (deSuporte(hab) && ator.controlador !== 'ia' && arvoreNatural(alvo)) return curaArvore(hab);
   return deSuporte(hab) ? podeAjudar(ator, alvo, ctx.modo) : podeAtingir(ator, alvo, ctx.modo);
 }
 

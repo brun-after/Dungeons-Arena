@@ -29,7 +29,7 @@ As árvores adultas marcam a mata, as mudas acompanham as trilhas e o sub-bosque
 
 Há 23 aparências e quatro temperamentos independentes. O servidor escolhe a aparência com [a mesma função da flora](../src/world/itens-do-cenario.ts), usando a altitude, a mata, o bioma e a posição local do talhão. O exemplar guarda o modelo, a escala e a variação de posição, cor e giro quando muda de lugar. Arbustos e cactos ficam fora do sorteio.
 
-Uma árvore em repouso se confunde com as vizinhas. Um toque no tronco dá a ordem de atacar aquela célula. Projéteis e golpes em área também podem acordá-la. Sem provocação, ela apenas se ergue de vez em quando, anda alguns passos e recolhe o rosto e as raízes. A próxima caminhada começa depois de 12 a 35 segundos de repouso.
+Uma árvore em repouso se confunde com as vizinhas. O primeiro toque no tronco seleciona a árvore para cura, mesmo com a vida cheia. Um novo toque após a seleção permite atacar. Projéteis e golpes em área também podem acordá-la. Sem provocação, ela apenas se ergue de vez em quando, anda alguns passos e recolhe o rosto e as raízes. A próxima caminhada começa depois de 12 a 35 segundos de repouso.
 
 | Temperamento | Face ao despertar | Reação ao dano |
 | --- | --- | --- |
@@ -37,6 +37,12 @@ Uma árvore em repouso se confunde com as vizinhas. Um toque no tronco dá a ord
 | Caçadora | Olhar neutro | Persegue jogadores. Suas folhas passam sem ferir os demais monstros. |
 | Pacífica | Sorriso e olhos serenos | Revida uma vez contra o agressor, procura outro lugar e volta a se disfarçar. |
 | Fujona | Olhos arregalados e boca aberta | Corre para o lado oposto ao golpe sem revidar. É a única que revela braços e pernas. |
+
+As quatro árvores naturais têm a mesma vida dos dragões elementais comuns de nível equivalente. A base de 3.600 PV recebe os bônus de constituição e de vida dos inimigos. A casca resiste a 30% do dano físico e a 50% de cada um dos nove elementos. Os modificadores de feixes e escombros continuam separados.
+
+As árvores naturais param de atacar o jogador ao chegar a 20% de vida. Abater a árvore, curá-la ou usar a Seiva sagrada para árvores vivas rende uma única recompensa de 450 de ouro, uma Runa curinga, duas Orquídeas-fênix e cinco Madeiras antigas. A árvore desaparece num redemoinho de folhas inofensivo. A seiva tem preço base de 10 de ouro no apotecário da vila.
+
+Árvores plantadas ou despertadas por jogadores acompanham o nível do dono, com 85 PV no nível 1 e mais 7 por nível. Não recebem seiva nem dão a recompensa.
 
 As três primeiras se arrastam pelas raízes. Usam **Cabeçada de tronco** de perto e **Revoada de folhas** em cone. As duas ações têm preparação visível.
 

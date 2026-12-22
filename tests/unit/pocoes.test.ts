@@ -329,8 +329,8 @@ describe('fontes de materiais', () => {
 });
 
 describe('elixires do apotecário', () => {
-  it('vinte exclusivos, sem receita nem sorteio e com efeito executável', () => {
-    expect(elixires.size).toBe(20);
+  it('elixires exclusivos, sem receita nem sorteio e com efeito executável', () => {
+    expect(elixires.size).toBe(21);
     for (const [id,f] of elixires) {
       expect(receitasPocoes.has(id)).toBe(false);
       expect(CONTEUDO.itens.get(id)).toMatchObject({ dropavel:false, tipo:'consumivel' });
@@ -342,6 +342,42 @@ describe('elixires do apotecário', () => {
       expect(bolsa.mochila,id).toHaveLength(0);
       expect(saida.at(-1),id).toMatchObject({ t:'usouItem' });
     }
+  });
+
+  it('a seiva exige uma árvore natural próxima e só consome uma dose por recompensa', () => {
+    const { estado, ctx, j, dar, saida, bolsa } = cena();
+    const p = { x: 6, y: 6 };
+    const seiva = dar('elixir_seiva_sagrada', 2);
+    expect(CONTEUDO.itens.get('elixir_seiva_sagrada')).toMatchObject({
+      nome: 'Seiva sagrada para árvores vivas', valorBase: 10,
+      descricao: 'use numa árvore viva natural (Não deve funcionar em árvores vivas criadas pelo jogador)',
+    });
+    j.nivel = 10;
+    usarItem(estado, j, ctx, dar('elixir_bosque'), saida, p);
+    expect(estado.entidades[1]).toMatchObject({ nivel: 10, hpMax: 148 });
+    usarItem(estado, j, ctx, seiva, saida, p);
+    usarItem(estado, j, ctx, dar('elixir_entalhe'), saida, p);
+    const guardia = obter(estado.entidades[1]);
+    usarItem(estado, j, ctx, seiva, saida, guardia.id);
+    expect(guardia).toMatchObject({ nivel: 10, hpMax: 148 });
+    guardia.hp -= 10;
+    j.nivel++;
+    processarElixires(estado, ctx);
+    expect(guardia).toMatchObject({ nivel: 11, hpMax: 155, hp: 145 });
+    expect(estado.objetos).toHaveLength(0);
+    const arvore = criarInimigo(obter(CONTEUDO.presets.get('arvore_viva')), 'natural', 30, 5, ctx.balance);
+    arvore.arvore = { tipo: 'pacifica', modo: 'dormindo', proximoTick: 9999, expiraTick: 9999,
+      visual: { nome: 'faia_1', x: 5, y: 5, escala: 1 } };
+    estado.entidades.push(arvore);
+    usarItem(estado, j, ctx, seiva, saida, arvore.id);
+    expect(bolsa.mochila.find(i => i.invId === seiva)?.qtd).toBe(2);
+    arvore.x = arvore.px = 5;
+    usarItem(estado, j, ctx, seiva, saida, { x: 5, y: 5 });
+    usarItem(estado, j, ctx, seiva, saida, arvore.id);
+    expect(bolsa.mochila.find(i => i.invId === seiva)?.qtd).toBe(1);
+    expect(estado.entidades).not.toContain(arvore);
+    expect(estado.objetos.filter(o => o.itemId === 'runa_de_fusao')).toHaveLength(1);
+    expect(saida.filter(ev => ev.t === 'redemoinhoDeFolhas')).toHaveLength(1);
   });
 
   it('a árvore nasce na célula indicada, expira em cinco minutos ou vira uma aliada sem prazo', () => {

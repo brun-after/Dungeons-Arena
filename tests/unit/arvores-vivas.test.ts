@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { autoAlvo, iniciarAcao } from '../../src/combat/acao';
+import { aplicarImpacto } from '../../src/combat/golpe';
+import { processarMortes } from '../../src/progression/morte';
 import { registrarParticipacao } from '../../src/combat/participacao';
 import { criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
@@ -32,6 +34,51 @@ function bosque(tipo: TipoArvore, semente = 5) {
 }
 
 describe('árvores vivas no ciclo de simulação', () => {
+  it.each(['cabecada_arvore', 'folhas_arvore'])('%s respeita o piso de vida até num golpe letal', id => {
+    const { s, ctx, arvore, jogador, eventos, provocar, avancar, golpes } = bosque('cacadora');
+    const hab = ctx.conteudo.habilidades.get(id);
+    if (!hab) throw new Error('Sem ataque da árvore');
+    jogador.hp = jogador.hpMax = 101;
+    const fonte = { id: arvore.id, equipe: arvore.equipe, bonusAtributo: 0, multRolagem: 1, potencia: 1,
+      d20Minimo: 20, carisma: 0, multDano: 1, multCura: 1 };
+    const atingir = () => aplicarImpacto(s, ctx, jogador, { acaoId: 1, hab: { ...hab, formulaDano: '500' }, fonte, indice: 0 }, eventos);
+    atingir();
+    expect(jogador.hp).toBe(21);
+    provocar();
+    avancar(1500);
+    expect(golpes()).toHaveLength(0);
+    jogador.hp = 9;
+    atingir();
+    expect(jogador.hp).toBe(9);
+  });
+
+  it.each([400, 250])('curar com %i PV entrega a recompensa sem abate nem dano', hp => {
+    const { s, ctx, arvore, jogador, eventos, avancar } = bosque('pacifica');
+    arvore.hp = hp;
+    jogador.habilidades.push('curar');
+    jogador.manaMax = jogador.mana = 300;
+    expect(iniciarAcao(s, ctx, jogador, 'curar', arvore.id, eventos)).toBe(true);
+    expect(jogador.acao?.alvoId).toBe(arvore.id);
+    avancar(1500);
+    expect(s.entidades).not.toContain(arvore);
+    expect(jogador.hp).toBe(jogador.hpMax);
+    expect(eventos.some(ev => ev.t === 'morreu')).toBe(false);
+    expect(eventos.filter(ev => ev.t === 'redemoinhoDeFolhas')).toHaveLength(1);
+    expect(s.objetos.filter(o => o.itemId === 'runa_de_fusao')).toHaveLength(1);
+    expect(s.objetos.some(o => o.tipo === 'ouro' && o.valor === 450)).toBe(true);
+    expect(s.objetos.some(o => o.itemId === 'orquidea_fenix' && o.valor === 2)).toBe(true);
+  });
+
+  it('a morte natural dá um único tesouro e a da árvore plantada não dá nenhum', () => {
+    const { s, ctx, arvore, a, eventos } = bosque('raivosa');
+    s.entidades.push({ ...arvore, id: 'plantada', arvore: { ...a, plantada: true }, hp: 0 });
+    arvore.hp = 0;
+    processarMortes(s, ctx, eventos);
+    processarMortes(s, ctx, eventos);
+    expect(eventos.filter(ev => ev.t === 'redemoinhoDeFolhas')).toHaveLength(1);
+    expect(s.objetos.filter(o => o.itemId === 'runa_de_fusao')).toHaveLength(1);
+  });
+
   it.each(['raivosa', 'cacadora', 'pacifica', 'fujona'] as const)('%s repousa, caminha e se planta de novo sem iniciar combate', tipo => {
     const { s, ctx, jogador, arvore, a, avancar, golpes } = bosque(tipo);
     jogador.autoAtaque = true;

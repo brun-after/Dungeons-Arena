@@ -9,6 +9,8 @@ import { ehRetorno } from './buffs-de-leitura';
 import { aoSerAtingido, noAr } from './movimento-classe';
 import { danoRecebidoDaForma, defesaDaForma, ehGolpeDeForma } from './druida/formas';
 import { danoDoGigante, fatoresDoPrimordial, golpeDoGigante } from './druida/gigante';
+import { arvoreNatural, limiteDaArvore } from '../entities/arvore';
+import { agradecerCuidado } from '../progression/presente-arvore';
 import { curarAoBater } from './druida/garras';
 import { dispararRessonancias } from './ressonancias';
 import { retirarVida } from './reserva-necromante';
@@ -294,6 +296,9 @@ export function aplicarImpacto(
     if (atacante && atacante !== alvo && (antesDoEscudo || defesa.esquivou || defesa.fator < 1)) {
       dano = defenderTecnica({ estado, ctx, e: alvo, acaoId: impacto.acaoId, saida }, atacante, dano, absorvidoEscudo, defesa.fator < 1);
     }
+    if (atacante && arvoreNatural(atacante) && alvo.controlador !== 'ia') {
+      dano = Math.min(dano, Math.max(0, alvo.hp - limiteDaArvore(alvo)));
+    }
     const efetivo = retirarVida(alvo, dano);
     if (hab.extraordinaria === 'supernova' && impacto.projetil && atacante) {
       armarSupernova(estado, ctx, atacante, impacto.projetil, efetivo, saida);
@@ -343,6 +348,7 @@ export function aplicarImpacto(
     const antes = alvo.hp;
     alvo.hp = Math.min(alvo.hpMax, alvo.hp + pedida);
     cura += alvo.hp - antes;
+    if (pedida > 0 && alvo.arvore) agradecerCuidado(estado, ctx, alvo, conjurador, saida);
   }
 
   const disparadas = falha || imune || absorveu ? [] : sinergias.map((s) => s.id);

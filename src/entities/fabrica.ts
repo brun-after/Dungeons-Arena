@@ -69,6 +69,13 @@ export function habilidadesDoNivel(preset: PresetInimigo, nivel: number): string
   return preset.habilidadesPorNivel.filter((h) => nivel >= h.aPartirDoNivel).map((h) => h.id);
 }
 
+/** Também atende às árvores, que usam a vida do nível sem ganhar os atributos de ataque. */
+export function hpDoInimigo(hpBase: number, nivel: number, balance: Balance, atributos = atributosDoInimigo(nivel, balance), extrema = false): number {
+  const vidaPct = balance.inimigos.vidaPct * (extrema ? balance.afinidade.vidaExtremaPct / 100 : 1);
+  const hp = hpMaximo(hpBase, atributos.constituicao, balance.hp.hpAtributoMult, balance.hp.dificuldadeMult);
+  return Math.max(1, Math.round((hp * vidaPct) / 100));
+}
+
 export function criarInimigo(
   preset: PresetInimigo,
   id: EntidadeId,
@@ -80,8 +87,6 @@ export function criarInimigo(
   const nivel = opcoes.nivel ?? 1;
   const atributos = atributosDoInimigo(nivel, balance);
   const af = opcoes.afinidade;
-  // A variante extrema é mais resistente (`vidaExtremaPct`).
-  const vidaPct = balance.inimigos.vidaPct * (af?.extrema ? balance.afinidade.vidaExtremaPct / 100 : 1);
   const e = criarEntidade({
     id,
     tipo: 'inimigo',
@@ -91,7 +96,7 @@ export function criarInimigo(
     classe: preset.classe,
     defesa: preset.defesa,
     atributos,
-    hpMax: Math.max(1, Math.round((hpMaximo(opcoes.hpBase ?? preset.hpBase, atributos.constituicao, balance.hp.hpAtributoMult, balance.hp.dificuldadeMult) * vidaPct) / 100)),
+    hpMax: hpDoInimigo(opcoes.hpBase ?? preset.hpBase, nivel, balance, atributos, af?.extrema),
     manaMax: manaMaxima(atributos.sabedoria),
     ataqueBasico: preset.ataqueBasico,
     // 08/11/2026 (D-139): as skills que o preset ganha com o nível entram junto das fixas.

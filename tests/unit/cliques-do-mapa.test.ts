@@ -19,7 +19,9 @@ function cena() {
   estado.entidades.push(j, a, b);
   const comandos: Comando[] = [];
   const abrir = vi.fn(), bloqueado = vi.fn(() => false), pocao = vi.fn(() => false);
+  const tocarAliado = vi.fn(() => true), golpear = vi.fn(() => true);
   const camera = new Camera(criarProjecao('iso', 12, 12), 'janela', false);
+  let escolhido: string | null = null;
   const cliques = criarCliquesDoMapa({
     ctx, estado: () => estado, jogador: () => j, camera, emitir: c => comandos.push(c), abrir, bloqueado,
     objetos: { npcEm: () => null },
@@ -28,13 +30,27 @@ function cena() {
       return e ? { id: e.id, preset: e.preset, ponto: p === e } : null;
     } },
     miraPocao: { tocar: pocao }, movToque: { tocar: () => false },
-    suporte: { tocar: () => false, mirarChao: () => false, esquecer: vi.fn(), destruir: vi.fn(), alvoPara: () => undefined },
-    golpeQuebravel: { tocar: () => false, atualizar: vi.fn(), esquecer: vi.fn(), escudoSelecionado: () => null },
+    suporte: { get escolhido() { return escolhido; }, tocar(_c, id) { escolhido = id ?? null; return id ? tocarAliado() : false; },
+      mirarChao: () => false, esquecer() { escolhido = null; }, destruir: vi.fn(), alvoPara: () => undefined },
+    golpeQuebravel: { tocar: c => c.x === a.x && c.y === a.y && !!a.arvore && golpear(), atualizar: vi.fn(), esquecer: vi.fn(), escudoSelecionado: () => null },
   });
   const clicar = (p: { x: number; y: number }, ms: number, ponto = false) =>
     cliques.tocar(p, p, ponto ? p : { x: p.x, y: p.y }, false, ms);
-  return { j, a, b, estado, comandos, abrir, bloqueado, pocao, clicar, ...cliques };
+  return { j, a, b, estado, tocarAliado, golpear, comandos, abrir, bloqueado, pocao, clicar, ...cliques };
 }
+
+it('primeiro escolhe a árvore para cura e só ataca no toque seguinte', () => {
+  const { a, clicar, atualizar, tocarAliado, golpear } = cena();
+  a.arvore = { tipo: 'pacifica', modo: 'andando', proximoTick: 100, expiraTick: 500,
+    visual: { nome: 'faia_1', x: a.x, y: a.y, escala: 1 } };
+  clicar(a, 0);
+  atualizar(300);
+  expect(tocarAliado).toHaveBeenCalledOnce();
+  expect(golpear).not.toHaveBeenCalled();
+  clicar(a, 450);
+  atualizar(720);
+  expect(golpear).toHaveBeenCalledOnce();
+});
 
 it('um clique trava ou destrava só após a janela e o ponto não alterna a trava', () => {
   const { j, a, comandos, abrir, clicar, atualizar } = cena();

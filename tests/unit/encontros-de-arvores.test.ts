@@ -2,16 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { estadoPublico } from '../../src/arena/estado-publico';
 import { recortarPorInteresse } from '../../src/arena/interesse';
 import CATALOGO from '../../src/assets/cenario/catalogo.json';
+import { ELEMENTOS, resistenciaPct } from '../../src/combat/elementos';
 import { chebyshev } from '../../src/combat/geometria';
-import { especieInspecionavel } from '../../src/combat/segredos-especie';
+import { aplicarImpacto } from '../../src/combat/golpe';
+import { especieInspecionavel, segredosDaEspecie } from '../../src/combat/segredos-especie';
 import type { Comando } from '../../src/core/comandos';
 import { criarEstado } from '../../src/core/estado';
 import { ticksDe } from '../../src/core/tempo';
 import CENARIO from '../../src/data/mundo/cenario.json';
 import { criarEntidade, type Entidade } from '../../src/entities/entidade';
+import { criarInimigo } from '../../src/entities/fabrica';
 import { conferirArvores, type FloraDoLugar } from '../../src/mundo/encontros-de-arvores';
 import { Hibernacao } from '../../src/mundo/hibernacao';
 import { BIOMAS } from '../../src/mundo/reino';
+import { arvoreElixir } from '../../src/progression/arvore-elixir';
 import { processarMortes } from '../../src/progression/morte';
 import { criarGolpeNoQuebravel } from '../../src/ui/golpe-quebravel';
 import { OBSTACULO } from '../../src/world/geografia';
@@ -36,9 +40,9 @@ function bosque() {
     conferirArvores(estado, ctx, jogadores, 9, () => f);
     return estado.entidades.filter(e => e.arvore);
   };
-  function encontro() {
+  function encontro(regiao = floresta) {
     for (let i = 1; i < 500; i++) {
-      const e = sortear(i)[0];
+      const e = sortear(i, [j], regiao)[0];
       if (e) return e;
     }
     throw new Error('Não houve encontro');
@@ -61,6 +65,55 @@ describe('Árvores nos caminhos do Mundo', () => {
     const series = new Set(Object.values(CENARIO.arvores).flat().filter(s => s !== 'cacto'));
     expect(nomes).toEqual(new Set(Object.keys(CATALOGO).filter(n => series.has(n.replace(/_\d+$/, '')))));
     expect(nomes.size).toBe(23);
+  });
+
+  it.each([1, 15, 50, 100])('tem a vida de um dragão elemental e a resistência da casca no nível %i', nivel => {
+    const { ctx, estado, j, encontro } = bosque();
+    const e = encontro({ ...floresta, nivel: [nivel, nivel] });
+    const dragao = ctx.conteudo.presets.get('dragao_fogo');
+    const especie = ctx.conteudo.presets.get(e.preset);
+    if (!dragao || !especie) throw new Error('Faltou a espécie de referência');
+    const hp = criarInimigo(dragao, 'dragao', 0, 0, ctx.balance, { nivel }).hpMax;
+    const conferir = (alvo: Entidade) => {
+      expect(alvo.hpMax).toBe(hp);
+      expect(alvo.hp).toBe(hp);
+      expect(resistenciaPct(ctx, alvo, null, estado.tick)).toBe(30);
+      for (const el of ELEMENTOS) expect(resistenciaPct(ctx, alvo, el, estado.tick), el).toBe(50);
+    };
+    conferir(e);
+    const ficha = segredosDaEspecie(ctx, especie, el => el);
+    expect(ficha.resistencias).toContainEqual({ nome: 'fisico', pct: 30 });
+    for (const el of ELEMENTOS) expect(ficha.resistencias).toContainEqual({ nome: el, pct: 50 });
+
+    j.nivel = nivel;
+    expect(arvoreElixir(estado, ctx, j, e, false)).toBe(true);
+    const guardia = estado.entidades.find(a => a.arvore && a.invocacao?.donoId === j.id);
+    if (!guardia) throw new Error('Sem guardiã');
+    expect(guardia.nivel).toBe(nivel);
+    expect(guardia.hpMax).toBe(85 + 7 * (nivel - 1));
+    expect(guardia.hp).toBe(guardia.hpMax);
+  });
+
+  it('deixa passar 70% do golpe físico e 50% de cada golpe elemental sem modificadores', () => {
+    const { ctx, encontro } = bosque();
+    const arvore = encontro();
+    const golpe = ctx.conteudo.habilidades.get('golpe');
+    if (!golpe) throw new Error('Sem golpe de referência');
+    const fonte = { id: 'fonte', equipe: 'jogadores', bonusAtributo: 0, multRolagem: 1, potencia: 1,
+      d20Minimo: 20, carisma: 0, multDano: 1, multCura: 1 };
+    for (const elemento of [null, ...ELEMENTOS]) {
+      const hab = { ...golpe, elemento, formulaDano: '500', efeitos: [] };
+      const dano = (preset: string) => {
+        const estado = criarEstado({ faseId: 'teste', semente: 11 });
+        const alvo = { ...arvore, preset, efeitos: [], participacao: [] };
+        estado.entidades.push(alvo);
+        aplicarImpacto(estado, ctx, alvo, { acaoId: 1, hab, fonte, indice: 0 }, []);
+        return alvo.hpMax - alvo.hp;
+      };
+      const base = dano('');
+      expect(base).toBeGreaterThan(0);
+      expect(Math.abs(dano(arvore.preset) - base * (elemento ? .5 : .7))).toBeLessThanOrEqual(1);
+    }
   });
 
   it('encontros raros, temporários e sem lugar fixo, às vezes em dupla ou trio misto', () => {
@@ -131,7 +184,7 @@ describe('Árvores nos caminhos do Mundo', () => {
     const e = encontro();
     expect(e.preset).toBe('arvore_viva');
     expect(especieInspecionavel(ctx, e)).toBe(true);
-    expect(e.hpMax).toBe(regras.hpBase + (e.nivel - 1) * regras.hpPorNivel);
+    expect(e.hpMax).toBeGreaterThan(3600);
     expect(e.xpBase).toBe(regras.xpBase);
     estado.entidades = [e];
     const h = new Hibernacao(ctx.balance.mundo.hibernacao);
@@ -145,6 +198,7 @@ describe('Árvores nos caminhos do Mundo', () => {
     e.hp = 0;
     processarMortes(estado, ctx, []);
     expect(estado.entidades).not.toContain(e);
+    expect(estado.objetos.some(o => o.itemId === 'runa_de_fusao')).toBe(true);
     expect(estado.respawns).toHaveLength(0);
   });
 

@@ -1,4 +1,4 @@
-import { elixires } from '../progression/elixires';
+import { elixires, SEIVA_SAGRADA } from '../progression/elixires';
 import type { Comando } from '../core/comandos';
 import { faixaDeJogo } from './aviso';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -30,12 +30,14 @@ function botao(rotulo: string, acao: () => void): HTMLButtonElement {
 export function mirarPocao(ui: HTMLElement, jogador: () => Entidade | undefined, enviar: Emitir, ctx: ContextoSimulacao) {
   let invId = '';
   let terreno = false;
+  let seiva = false;
   const mira = el('div', 'mira-pocao');
   mira.setAttribute('role', 'status');
   function cancelar() {
     if (!invId) return false;
     invId = '';
     terreno = false;
+    seiva = false;
     mira.remove();
     return true;
   }
@@ -48,7 +50,8 @@ export function mirarPocao(ui: HTMLElement, jogador: () => Entidade | undefined,
       if (f && f.alvo !== 'proprio' && f.alvo !== 'grupo') {
         invId = cmd.invId;
         terreno = f.alvo === 'chao' || f.alvo === 'arvore';
-        const alvo = terreno ? f.alvo === 'chao' ? 'um lugar livre' : 'uma árvore' : 'um inimigo';
+        seiva = item.itemId === SEIVA_SAGRADA;
+        const alvo = seiva ? 'uma árvore viva natural' : terreno ? f.alvo === 'chao' ? 'um lugar livre' : 'uma árvore' : 'um inimigo';
         mira.replaceChildren(f.nome + ' · Escolha ' + alvo + ' a até 10 células',botao('Cancelar',cancelar));
         if (f.alvo === 'portal') mira.append(botao('Em mim e ao redor',() => {
           const eu = jogador();
@@ -69,7 +72,7 @@ export function mirarPocao(ui: HTMLElement, jogador: () => Entidade | undefined,
   };
   return { emitir, cancelar, tocar(id?: string,ponto?: import('../core/comandos').Celula) {
     if (!invId) return false;
-    const alvo = terreno ? ponto : id;
+    const alvo = seiva ? id ?? ponto : terreno ? ponto : id;
     if (alvo) {
       enviar({ t: 'usarItem', invId, alvo });
       cancelar();

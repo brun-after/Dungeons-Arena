@@ -1,3 +1,4 @@
+import { arvoreNatural } from '../entities/arvore';
 import { celulaOcupada } from '../combat/geometria';
 import { podeTransportar } from '../combat/alquimista/portadores';
 import { lancaDoMago } from '../combat/mago';
@@ -103,13 +104,31 @@ export function criarCliquesDoMapa(o: Opcoes) {
       emitir({ t: 'usarHabilidade', id: 'lanca_errante', alvo: alvoDaLanca(mundo, ctx, eu, camera, ponto) ?? hostil?.id ?? c });
       return false;
     }
-    if (o.miraPocao.tocar(hostil?.id, c) || o.movToque.tocar(c)) return false;
+    const arvore = visivel ?? mundo.entidades.find(e => !e.morto && arvoreNatural(e) && e.x === c.x && e.y === c.y);
+    const natural = arvore && arvoreNatural(arvore) ? arvore : undefined;
+    if (o.miraPocao.tocar(natural?.id ?? hostil?.id, natural ? celulaOcupada(natural) : c) || o.movToque.tocar(c)) return false;
     if (eu?.retorta?.preparo && visivel && podeTransportar(mundo, ctx, eu, visivel)) {
       suporte.tocar(celulaOcupada(visivel), visivel.id);
       return false;
     }
     if (visivel && acerto.ponto) {
       abrirCriatura(visivel);
+      return false;
+    }
+    if (natural && eu && !seguindo && !eu.retorta?.preparo) {
+      const escolher = (ms: number) => {
+        const atual = estado().entidades.find(e => e.id === natural.id && !e.morto && arvoreNatural(e));
+        if (!atual) return;
+        const onde = celulaOcupada(atual);
+        if (suporte.escolhido === atual.id) {
+          suporte.esquecer();
+          if (podeFerir(eu, atual, ctx.modo)) selecionar(atual.id);
+          else golpeQuebravel.tocar(onde, ms);
+        } else suporte.tocar(onde, atual.id);
+      };
+      if (visivel && temFicha(eu, visivel)) return clicar('criatura:' + visivel.id, escolher, () => { abrirCriatura(visivel); });
+      golpeQuebravel.esquecer();
+      escolher(agora);
       return false;
     }
     if (!visivel && golpeQuebravel.tocar(c, agora)) return false;

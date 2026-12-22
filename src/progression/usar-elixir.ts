@@ -12,8 +12,11 @@ import { celulaDeParada, pararMovimento } from '../world/movimento';
 import { emPassagem } from '../world/passagem';
 import { emRefugio } from '../world/refugio';
 import { tipoEm } from '../world/fase';
-import { arvoreElixir } from './arvore-elixir';
-import { elixires } from './elixires';
+import { ajustarArvoreArtificial, arvoreElixir } from './arvore-elixir';
+import { elixires, SEIVA_SAGRADA } from './elixires';
+import { agradecerCuidado } from './presente-arvore';
+import { arvoreNatural } from '../entities/arvore';
+import { celulaOcupada } from '../combat/geometria';
 import type { Item } from './itens';
 
 const distancia = (a: Celula,b: Celula) => Math.hypot(a.x-b.x,a.y-b.y);
@@ -64,6 +67,16 @@ export function usarElixir(estado: EstadoJogo,ctx: ContextoSimulacao,e: Entidade
   if (!f || e.sono || !vivo(e)) return false;
   const regiao = zona(ctx,e);
   const perto = (p: Celula) => distancia(p,e)<=10 && regiao >= 0 && zona(ctx,p) === regiao;
+  if (item.id === SEIVA_SAGRADA) {
+    if (!alvo) return false;
+    const arvore = estado.entidades.find(a => {
+      if (!arvoreNatural(a) || !vivo(a)) return false;
+      if (typeof alvo === 'string') return a.id === alvo;
+      const c = celulaOcupada(a);
+      return c.x === alvo.x && c.y === alvo.y;
+    });
+    return !!arvore && perto(arvore) && agradecerCuidado(estado, ctx, arvore, e, saida);
+  }
   if (f.alvo === 'arvore' || f.alvo === 'chao') {
     return !!alvo && typeof alvo !== 'string' && perto(alvo) && arvoreElixir(estado,ctx,e,alvo,f.alvo === 'chao');
   }
@@ -105,6 +118,7 @@ export function processarElixires(estado: EstadoJogo,ctx: ContextoSimulacao) {
   for (let i=estado.entidades.length-1;i>=0;i--) {
     const e = estado.entidades[i];
     if (!e) continue;
+    if (e.arvore) ajustarArvoreArtificial(estado, e);
     if (e.arvore?.plantada && e.arvore.expiraTick <= estado.tick) { estado.entidades.splice(i,1); continue; }
     if (e.bonecoAte && (e.bonecoAte <= estado.tick || !vivo(e))) delete e.bonecoAte;
     const portal = e.quedaPortal;

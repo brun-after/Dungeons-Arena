@@ -7,6 +7,7 @@ import type { EstadoJogo } from '../core/estado';
 import { aleatorio, criarRng, escolher, hashTexto, inteiro, type EstadoRng } from '../core/rng';
 import { ticksDe } from '../core/tempo';
 import CENARIO from '../data/mundo/cenario.json';
+import { hpDoInimigo } from '../entities/fabrica';
 import type { TipoArvore } from '../entities/arvore';
 import { criarEntidade, type Entidade } from '../entities/entidade';
 import { tipoEm, type Fase } from '../world/fase';
@@ -74,7 +75,7 @@ function formarGrupo(estado: EstadoJogo, ctx: ContextoSimulacao, rng: EstadoRng,
     tipos.splice(tipos.indexOf(tipo), 1);
     const e = criarEntidade({
       ...p, id: `arvore-${estado.proximoId++}`, preset: especie.id, nome: especie.nome, tipo: 'inimigo', equipe: 'arvores',
-      nivel, hpMax: especie.hpBase + (nivel - 1) * regras.hpPorNivel, xpBase: especie.xp,
+      nivel, hpMax: hpDoInimigo(especie.hpBase, nivel, ctx.balance), xpBase: especie.xp,
       ataqueBasico: especie.ataqueBasico, habilidades: [especie.ataqueBasico, ...especie.habilidades],
     });
     e.arvore = {

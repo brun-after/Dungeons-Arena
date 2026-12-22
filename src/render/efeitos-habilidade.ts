@@ -1,3 +1,4 @@
+import { PX } from './vfx/blocos';
 import { TELECINESE } from '../combat/telecinese-catalogo';
 import { formulaDe } from '../combat/alquimista/tipos';
 import { fenomenoDe } from '../combat/alquimista/ultimates-tipos';
@@ -170,6 +171,27 @@ export class EfeitosDeHabilidade {
       if (!ev.protegido && ev.alvoId === this.o.idLocal) this.o.impacto.pedir('forte', agora());
     });
     bus.on('explodiu', () => { this.o.impacto.pedir('forte', agora()); });
+    // A posição vem no evento porque a árvore já saiu do mundo quando as folhas aparecem.
+    bus.on('redemoinhoDeFolhas', ev => {
+      const c = diretor.cena();
+      const n = c.reduzido ? 9 : 30;
+      const cores = [0x97d449, 0x5cab53, 0xffc856, 0xdaf599];
+      c.tocar({
+        ms: c.reduzido ? 650 : 1050,
+        desenhar: (t, _ms, p) => {
+          const centro = c.chao(ev);
+          for (let i = 0; i < n; i++) {
+            const f = i / n;
+            const a = i * 2.4 + t * (c.reduzido ? 2 : 10 + f * 3);
+            const r = PX * (.26 + f * .59) * (1 + .4 * Math.sin(Math.PI * t) - t * .58);
+            const x = centro.x + r * Math.cos(a);
+            const y = centro.y + r * Math.sin(a) * (c.iso ? .5 : 1) - PX * (t * 1.65 + f * .88);
+            p.desenhar('folha', x, y, { rot: a + Math.PI / 2, sx: .29 + f * .24,
+              alpha: Math.min(1, (1 - t) * 3), cor: cores[i % cores.length] ?? 0x97d449 });
+          }
+        },
+      });
+    });
     bus.on('morreu', (ev) => {
       const e = estado().entidades.find((x) => x.id === ev.id);
       const p = pos(ev.id);

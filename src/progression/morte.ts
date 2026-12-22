@@ -1,6 +1,8 @@
 import { morteTecnica } from '../combat/tecnicas';
 import { registrarEncontro } from './diario';
 import { especieInspecionavel } from '../combat/segredos-especie';
+import { arvoreNatural } from '../entities/arvore';
+import { tesouroDaArvore } from './presente-arvore';
 import { dropsDaForja } from './moldes';
 import { voltarAHumano } from '../combat/druida/formas';
 import { desmontar } from '../combat/druida/montaria';
@@ -257,6 +259,11 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       aoCair(estado, ctx, e, saida);
       concederXp(estado, ctx, e, saida, quemAbateu);
       delete e.abatidoPorSelo;
+      if (e.arvore && !e.invocacao) {
+        if (arvoreNatural(e)) tesouroDaArvore(estado, ctx, e, saida);
+        removidos.add(e.id);
+        continue;
+      }
       // Boss morto abre a passagem (§2.1, marco 10A-1).
       aoMorrerBoss(estado, ctx, e, saida);
       // Invocações não soltam nada nem voltam (§2.9). Marco 39 (12/11/2026, D-145): onde o modo manda (o Mundo), o

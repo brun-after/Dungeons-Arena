@@ -1,3 +1,4 @@
+import { SEIVA_SAGRADA } from '../progression/elixires';
 // 02/11/2026: oferta temporária sem RNG de combate; dungeons têm estoque superior ao das vilas.
 import type { Conteudo } from '../core/conteudo';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -100,8 +101,8 @@ export function marcarVitrinesDaVila(objetos: ObjetoNoMundo[], ctx: ContextoSimu
       const ids = (f: (i: Item) => boolean) => itens.filter(f).map(i => i.id);
       if (o.ref === 'alquimista') {
         const receitas = ids(i => i.tipo === 'receita');
-        o.itens = [...new Set(['pocao_vida','pocao_mana','pocao_vida_maior','pocao_mana_maior',
-          ...sortear(receitas.map(id => id.slice(8)),10),...sortear(receitas,8),...sortear(ids(i => i.id.startsWith('elixir_')),6)])];
+        o.itens = [...new Set(['pocao_vida','pocao_mana','pocao_vida_maior','pocao_mana_maior',SEIVA_SAGRADA,
+          ...sortear(receitas.map(id => id.slice(8)),10),...sortear(receitas,8),...sortear(ids(i => i.id.startsWith('elixir_') && i.id !== SEIVA_SAGRADA),6)])];
       } else {
         o.baseLoja ??= [...o.itens];
         if (o.ref === 'mercado') o.baseLoja = [...new Set([...o.baseLoja,'pergaminho_retorno','pergaminho_entregador','montaria_de_aluguel'])];

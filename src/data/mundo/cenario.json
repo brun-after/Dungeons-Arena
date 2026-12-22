@@ -4,7 +4,7 @@
     "intervaloMs": 30000, "chancePct": 8, "grupoPct": 10,
     "duracaoMs": 150000, "limiteSala": 12, "tentativas": 24,
     "distanciaMin": 16, "distanciaMax": 22, "raioGrupo": 3, "raioMata": 3,
-    "hpBase": 85, "hpPorNivel": 7, "xpBase": 15
+    "hpBaseArtificial": 85, "hpPorNivelArtificial": 7, "xpBase": 15
   },
   "arvores": {
     "campo": [
