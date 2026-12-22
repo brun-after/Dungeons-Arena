@@ -2,9 +2,10 @@
 // desfazer a party (cada um leva o que guardou, o acampamento mesclado volta ao lugar), mudar de lugar e levantar.
 
 import { describe, expect, it } from 'vitest';
+import { aplicarPatch } from '../../src/arena/patches';
 import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
-import { buscarEntidade, type ObjetoNoMundo } from '../../src/core/estado';
+import { buscarEntidade, type EstadoJogo, type ObjetoNoMundo } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
 import { posicionar, type Entidade } from '../../src/entities/entidade';
 import { lerAcaoDoMundo } from '../../src/mundo/acoes';
@@ -96,9 +97,26 @@ describe('acampamento da party', () => {
     dona.cmd({ t:'ataqueBasico' });
     rodar(65);
     expect(dona.e()).toMatchObject({ x:tenda.x,y:tenda.y,sono:{ objetoId:tenda.objetoId },acao:null });
-    dona.interagir(tenda);
+    // Reconstruir o que chega ao cliente, inclusive a remoção da pose ao apertar E.
+    const naTela = (mensagens: MensagemServidor[]) => {
+      let estado: EstadoJogo | undefined;
+      for (const m of mensagens) {
+        if (m.t === 'estado') estado = m.estado;
+        if (m.t === 'patch' && estado) estado = aplicarPatch(estado, m.patch);
+      }
+      return obter(buscarEntidade(obter(estado, 'estado do cliente'), dona.e().id), 'corpo na tela');
+    };
+    const dormindo = naTela(dona.recebidas);
+    expect(dormindo.sono?.objetoId).toBe(tenda.objetoId);
+    expect(naTela(outro.recebidas).sono).toBeDefined();
+    dona.cmd({ t: 'interagir' });
+    rodar(6);
     expect(dona.e().sono).toBeUndefined();
     expect(dona.e().descanso?.carga).toBeGreaterThan(0);
+    expect(naTela(dona.recebidas).sono).toBeUndefined();
+    expect(naTela(outro.recebidas).sono).toBeUndefined();
+    expect(naTela(dona.recebidas).descanso).toEqual(dona.e().descanso);
+    expect(dormindo.sono?.objetoId).toBe(tenda.objetoId);
   });
 
   it('um acampamento e uma barraca por conta, com baú pessoal, edição e espera compartilhados', () => {

@@ -35,6 +35,16 @@ it('o jogador entra em 3D e conserva o corpo anterior durante a troca de modelo'
     const lobo = quadro();
     expect(reserva?.parent).toBeNull();
 
+    // Ao receber o despertar, o mesmo corpo volta à vertical já no primeiro passo.
+    expect(vivos.pedir(pedido, { ...lugar, deitarMs: 1500 })).not.toBeNull();
+    vivos.desenhar();
+    expect(lobo?.rotation.x).toBeCloseTo(-Math.PI / 2);
+    lugar.x++;
+    pedido.estado = 'andar';
+    expect(quadro()).toBe(lobo);
+    expect(lobo?.rotation.x).toBeCloseTo(0);
+    expect(lobo?.rotation.z).toBeCloseTo(0);
+
     pedido.modelo = 'forma:urso';
     lugar.x++;
     expect(quadro()).toBe(lobo);

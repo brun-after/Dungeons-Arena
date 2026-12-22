@@ -345,7 +345,7 @@ export class ClienteArena {
     const id = this.entidadeId;
     if (!estado || !id) return;
     const e = buscarEntidade(estado, id);
-    if (e) {
+    if (e && !e.sono) {
       const k = estado.tick;
       // Pendentes atrasados (tick já passado na base) entram no primeiro tick reaplicado.
       for (const p of this.pendentes) {
