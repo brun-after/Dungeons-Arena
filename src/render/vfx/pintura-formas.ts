@@ -262,32 +262,107 @@ export function espinho(g: C2D): void {
   g.restore();
 }
 
-export function maoOssea(g: C2D): void {
+/** Uma peça do esqueleto, com a diáfise estreita e a cabeça mais larga.
+ * A luz vem do alto à esquerda, mesmo nas falanges que dobram para dentro. */
+function ossoDaMao(g: C2D, x: number, y: number, ateX: number, ateY: number, r: number, ponta = false): void {
+  const dx = ateX - x, dy = ateY - y;
+  const l = Math.hypot(dx, dy);
   g.save();
-  g.translate(C, C + 6);
-  g.strokeStyle = cinza(235);
-  g.lineCap = 'round';
-  g.lineWidth = 4;
-  // Palma e cinco dedos abertos para cima, com nós.
+  g.translate(x, y);
+  g.rotate(Math.atan2(dy, dx));
+  if (dy > dx) g.scale(1, -1);
   g.beginPath();
-  g.moveTo(-6, 22);
-  g.lineTo(-4, 6);
-  g.moveTo(6, 22);
-  g.lineTo(4, 6);
+  g.moveTo(-0.35, -r * 0.54);
+  g.lineTo(l * 0.13, -r);
+  if (ponta) {
+    g.quadraticCurveTo(l * 0.48, -r * 0.58, l * 0.8, -r * 0.75);
+    g.quadraticCurveTo(l * 1.28, 0, l * 0.82, r * 0.64);
+    g.lineTo(l * 0.21, r * 0.76);
+  } else {
+    g.quadraticCurveTo(l * 0.53, -r * 0.38, l * 0.8, -r);
+    g.lineTo(l - 0.28, -r * 0.73);
+    g.lineTo(l + 0.12, r * 0.19);
+    g.lineTo(l * 0.86, r);
+    g.bezierCurveTo(l * 0.66, r * 0.73, l * 0.39, r * 0.42, l * 0.19, r * 0.93);
+  }
+  g.lineTo(0, r * 0.58);
+  g.closePath();
+  g.strokeStyle = cinza(30);
+  g.lineWidth = 2;
+  g.lineJoin = 'round';
   g.stroke();
-  const dedos: [number, number][] = [[-16, -6], [-9, -20], [0, -26], [9, -20], [17, -4]];
-  for (const [x, y] of dedos) {
+  const luz = g.createLinearGradient(0, -r, 0, r);
+  luz.addColorStop(0, cinza(223));
+  luz.addColorStop(0.22, cinza(255));
+  luz.addColorStop(0.56, cinza(224));
+  luz.addColorStop(0.64, cinza(157));
+  luz.addColorStop(1, cinza(78));
+  g.fillStyle = luz;
+  g.fill();
+  // Rebaixo entre as juntas e uma lasca clara na borda iluminada.
+  g.fillStyle = cinza(45, 0.56);
+  g.beginPath();
+  g.moveTo(0, -r * 0.37);
+  g.lineTo(l * 0.36, r * 0.13);
+  g.lineTo(l * 0.15, r * 0.06);
+  g.lineTo(l * 0.21, r * 0.72);
+  g.lineTo(0, r * 0.58);
+  g.fill();
+  if (!ponta) {
+    g.fillStyle = branco(0.95);
     g.beginPath();
-    g.moveTo(x * 0.3, 4);
-    g.lineTo(x * 0.7, y * 0.5);
-    g.lineTo(x, y);
-    g.stroke();
-    g.fillStyle = cinza(255);
-    g.beginPath();
-    g.arc(x * 0.7, y * 0.5, 2.6, 0, Math.PI * 2);
+    g.moveTo(l * 0.43, -r * 0.56);
+    g.lineTo(l * 0.8, -r * 0.96);
+    g.lineTo(l * 0.91, -r * 0.53);
+    g.lineTo(l * 0.77, -r * 0.18);
     g.fill();
   }
   g.restore();
+}
+
+/** A mão é vista pela palma. Cada falange gira mais que a anterior, até
+ * que a ponta passe à frente do dedo. Só projetamos as juntas ao fazer o atlas. */
+function dedo(g: C2D, dobra: number, r: number, x: number, y: number, juntas: [number, number, number, number, number, number]): void {
+  const [ax, ay, bx, by, cx, cy] = juntas;
+  const a = ax + (x - ax) * dobra;
+  const b = bx + (x - bx) * dobra + (32 - x) * 0.12 * dobra;
+  const c = cx + (x - cx) * dobra + (32 - x) * 0.22 * dobra;
+  const y1 = y - (y - ay) * Math.cos(dobra * 0.96);
+  const y2 = y1 - (ay - by) * Math.cos(dobra * 2.17);
+  const y3 = y2 - (by - cy) * Math.cos(dobra * 2.95);
+  ossoDaMao(g, x, y, a, y1, r);
+  ossoDaMao(g, a, y1, b, y2, r - 0.2);
+  ossoDaMao(g, b, y2, c, y3, r - 0.45, true);
+}
+
+/** Mão erguida. O punho termina na âncora de brotar (0,92 da célula).
+ * Os vãos entre os dedos precisam sobreviver à redução de 64 para 32 px. */
+export function maoOssea(g: C2D, dobra = 0): void {
+  // Rádio e ulna, carpo e os quatro metacarpos vistos de frente.
+  g.save();
+  g.globalAlpha *= 0.78;
+  ossoDaMao(g, 28, 60, 29, 47, 3.9);
+  ossoDaMao(g, 37, 59, 37, 47, 3.1);
+  g.restore();
+  ossoDaMao(g, 26, 45, 34, 44, 3.7);
+  ossoDaMao(g, 39, 43, 34, 47, 3.1);
+  ossoDaMao(g, 39, 43, 44, 28, 2.5);
+  ossoDaMao(g, 35, 42, 37, 25.5, 2.8);
+  ossoDaMao(g, 30.5, 42, 30, 24, 3);
+  ossoDaMao(g, 26, 43, 23, 25, 3);
+
+  // O mínimo fecha primeiro. O indicador ainda busca a borda do círculo.
+  dedo(g, Math.min(1, dobra * 1.2), 2.2, 44, 28, [45.8, 20.5, 45.6, 16, 44, 12.5]);
+  dedo(g, Math.min(1, dobra * 1.1), 2.5, 37, 25.5, [38, 16, 38, 10.5, 36.8, 6.5]);
+  dedo(g, dobra, 2.7, 30, 24, [30, 13.5, 30.6, 7.4, 30, 3]);
+  dedo(g, dobra * 0.86, 2.6, 23, 25, [21.7, 15.5, 22, 10, 23.6, 6]);
+
+  // Polegar em oposição, passando à frente da palma quando a mão agarra.
+  const x = 17.5 + 5 * dobra, y = 36 - 2 * dobra;
+  const baseX = 12.4 + 14 * dobra, baseY = 28 + 1.5 * dobra;
+  ossoDaMao(g, 27, 44, x, y, 3.4);
+  ossoDaMao(g, x, y, baseX, baseY, 2.9);
+  ossoDaMao(g, baseX, baseY, 12.8 + 20 * dobra, 22 + 6 * dobra, 2.6, true);
 }
 
 /** A onda de choque: um anel com degradê dos dois lados (claro no meio, some para dentro e para fora). */

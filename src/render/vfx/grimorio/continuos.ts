@@ -12,7 +12,7 @@ import type { Pincel } from '../pincel';
 import { alturaDoArco, ehFrasco, fracaoDoVoo } from '../../frasco-em-voo';
 import { ficha } from './cena';
 import type { Forma } from './formas';
-import { pintar } from './pintar';
+import { pintar, puxarMao } from './pintar';
 import { glifo, polar, ponta, porte, rastro, soma, TAU, tons, type Tela } from './tracos';
 
 interface Amostra {
@@ -265,7 +265,11 @@ export class Continuos {
       const [cor, luz] = tons(f, 0xffffff);
       const centro = c.chao(s);
       if (h.variacao?.solo?.forma !== 'cone') glifo(p, centro, (s.raio + 0.35) * CELULA_PX, c.iso ? 0.44 : 0.84, cor, luz, fase * 0.17, 0.57, false, simples);
-      p.desenhar(f.textura, centro.x, centro.y - 7 - Math.sin(fase) * 4, { sx: 0.74, cor, alpha: 0.81 });
+      if (f.textura === 'mao_ossea') {
+        puxarMao(p, centro.x, centro.y + 3, 1, 0.74, luz, 0.81, c.reduzido ? 0 : tempo * 1.55 + s.id * 0.37);
+      } else {
+        p.desenhar(f.textura, centro.x, centro.y - 7 - Math.sin(fase) * 4, { sx: 0.74, cor, alpha: 0.81 });
+      }
     }
     for (const [id, amostra] of this.rastros) if (amostra.tick !== tick) this.rastros.delete(id);
   }

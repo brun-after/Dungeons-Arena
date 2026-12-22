@@ -5,6 +5,7 @@ import { CELULA_PX } from '../../camera-calculo';
 // do mundo do Pixi. Só as camadas da figura se animam, o ator é sempre real.
 import type { P } from '../cena';
 import type { Forma } from './formas';
+import { QUADROS_MAO } from '../texturas';
 import { glifo, polar, ponta, porte, rastro, soma, TAU, tons, varrer, type Tela } from './tracos';
 
 export interface Quadro {
@@ -126,6 +127,35 @@ function casca(p: Tela, f: Forma, q: Quadro, cor: number, luz: number, alpha: nu
   }
 }
 
+/** Os dedos agarram antes de o punho fazer força. Ao escorregar, a mão
+ * se abre para tentar outra vez. Cada pose é um único sprite do atlas. */
+export function puxarMao(p: Tela, x: number, y: number, lado: number, tamanho: number, cor: number, alpha: number, ciclo: number): void {
+  const fase = ciclo % 1;
+  const fechar = limitar((fase - 0.24) * 3.2) * limitar((1 - fase) * 3.4);
+  const puxar = limitar((fase - 0.49) * 3.5) * limitar((1 - fase) * 5);
+  const pose = QUADROS_MAO[Math.round(fechar * (QUADROS_MAO.length - 1))] ?? 'mao_ossea';
+  const escala = tamanho * (1 - 0.16 * puxar);
+  p.desenhar(pose, x, y, {
+    ay: 0.92, sx: lado * escala, sy: escala, rot: lado * (0.035 - 0.18 * fechar + 0.08 * puxar),
+    cor, alpha,
+  });
+}
+
+/** Cada punho se apoia num lado do círculo. O segundo tenta se erguer
+ * um pouco depois do primeiro, com outro ritmo. */
+function maosDaCova(p: Tela, q: Quadro, raio: number, escala: number, cor: number, invocacao: boolean): void {
+  const tamanho = Math.min(1.26, Math.max(0.92, escala));
+  const distancia = Math.min(raio * 0.72, 25 * tamanho);
+  for (let lado = -1; lado <= 1; lado += 2) {
+    const t = q.t - (lado > 0 && !q.reduzido ? 0.12 : 0);
+    const subir = q.reduzido ? 1 : abrir(limitar(t * 4.5)) * limitar((1 - q.t) * 5);
+    if (subir <= 0) continue;
+    const ciclo = q.reduzido ? 0 : t * (invocacao ? (lado < 0 ? 1.85 : 1.52) : 1.1);
+    puxarMao(p, q.piso.x + lado * distancia, q.piso.y + 4, lado, tamanho * subir,
+      cor, Math.min(subir * 2, 1, (1 - q.t) * 5), ciclo);
+  }
+}
+
 /** O corpo, a cadência e a matéria modulam o desfecho sem criar outros acertos. */
 export function pintar(p: Tela, f: Forma, q: Quadro): void {
   const { de, em, t, piso } = q;
@@ -165,8 +195,9 @@ export function pintar(p: Tela, f: Forma, q: Quadro): void {
   const radial = f.trajetoria === 'radial';
   const escala = radial && f.contrair ? 1 - 0.9 * u : 0.1 + 0.9 * u;
   if (q.fase === 'veste') { casca(p, f, q, cor, luz, 0.78); return; }
+  const maos = f.textura === 'mao_ossea' && (f.origem === 'sob_alvo' || f.origem === 'chao');
   if (f.origem === 'selo' || f.origem === 'sob_alvo' || f.marca === 'chao' || figura === 'duo' || figura === 'arm') {
-    glifo(p, piso, raio, k, cor, luz, fase, a, false, true);
+    glifo(p, piso, raio, k, cor, luz, fase, maos ? a * 0.48 : a, false, true);
   }
   if (f.trajetoria === 'varredura' || motivos?.includes('corte')) {
     const redor = figura === 'anel' || figura === 'onda';
@@ -177,11 +208,16 @@ export function pintar(p: Tela, f: Forma, q: Quadro): void {
   if (radial || figura === 'onda' || figura === 'anel' || motivos?.includes('onda')) {
     const r = raio * escala;
     p.desenhar('orla', piso.x, piso.y, { sx: r / 14, sy: k * r / 14, cor, alpha: a, aditivo: true });
-    for (let i = 0; i < (simples ? 2 : 4); i++) {
+    if (!maos) for (let i = 0; i < (simples ? 2 : 4); i++) {
       const b = i * Math.PI / 2 + fase * 0.34;
       const no = polar(piso, b, r, k);
       p.desenhar(f.textura, no.x, no.y - 4, { cor: i % 2 ? cor : luz, sx: 0.36 * s, alpha: a, rot: b + (f.contrair ? Math.PI : 0) });
     }
+  }
+  if (maos) {
+    // Evita empilhar clarões sobre as mãos quando vários servos nascem juntos.
+    maosDaCova(p, q, raio, s, f.visual?.tinta === 'osso' ? cor : luz, figura === 'bicho');
+    return;
   }
   if (figura === 'prisao' || motivos?.includes('prisao') || figura === 'arm') {
     prender(p, f, em, piso, t, cor, a);

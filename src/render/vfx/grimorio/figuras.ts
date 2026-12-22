@@ -57,6 +57,8 @@ export function figura(p: Tela, f: Forma, de: P, em: P, piso: P, t: number, pont
       }
       break;
     case 'bicho': {
+      // O par já saiu do piso em pintar. Não sobrepor outras mãos no ar.
+      if (f.textura === 'mao_ossea' && f.origem === 'sob_alvo') break;
       const r = 28 * u;
       glifo(p, piso, r + 12, k, cor, luz, giro, a, false, simples);
       for (const lado of [-1, 1]) {

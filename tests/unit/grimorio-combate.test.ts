@@ -66,6 +66,35 @@ function montar(limite: number) {
 }
 
 describe('Grimório no caminho da partida', () => {
+  it.each([0, 300])('as mãos de cada invocação formam um par preso ao chão, limite %i', limite => {
+    const { ator, alvo, bus, desenhar, reiniciar } = montar(limite);
+    const pincel = vi.spyOn(Pincel.prototype, 'desenhar');
+    try {
+      for (const habilidadeId of ['levante_profano', 'ult_legiao_sepulcral_1', 'ult_seara_dos_mortos_1', 'ult_cemiterio_desperto_2']) {
+        reiniciar();
+        pincel.mockClear();
+        bus.emitir('invocou', { t: 'invocou', tick: 0, donoId: ator.id, id: alvo.id, habilidadeId });
+        desenhar(150);
+        const maos = pincel.mock.calls.filter(([nome]) => nome.startsWith('mao_ossea'));
+        expect(maos, habilidadeId).toHaveLength(2);
+        for (const [, x, y, traco] of maos) {
+          expect(traco?.ay).toBeGreaterThan(0.9);
+          expect(y).toBeCloseTo(alvo.y * 48 + 4);
+          expect(Math.sign(traco?.sx ?? 0)).toBe(Math.sign(x - alvo.x * 48));
+          expect(traco?.sy).toBeGreaterThan(0);
+        }
+        const poses = (ms: number) => desenhar(ms).filter(nome => nome.startsWith('mao_ossea'));
+        const apoio = poses(250);
+        expect(apoio).toHaveLength(2);
+        expect(apoio[0]).not.toBe(apoio[1]);
+        expect(apoio).toContain('mao_ossea5');
+        expect(poses(470)).toContain('mao_ossea');
+        expect(poses(670)).toContain('mao_ossea5');
+        expect(poses(790)).toHaveLength(0);
+      }
+    } finally { pincel.mockRestore(); }
+  });
+
   it.each([0, 300])('o Golpe furioso do Fagulheiro espalha brasas pelo cone sem o corte do Guerreiro, limite %i', limite => {
     const { ator, alvo: fagulheiro, bus, desenhar, reiniciar, iniciar } = montar(limite);
     const id = 'lamina_em_brasa';
