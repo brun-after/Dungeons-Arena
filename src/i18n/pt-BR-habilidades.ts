@@ -67,7 +67,7 @@ export const textosHabilidades = {
   'desc.efeito.marca_runica': 'A marca acompanha o alvo por {s} s e causa até {valor} de dano por segundo, mesmo fora do círculo.',
   'desc.efeito.dano_periodico': 'Sangra {valor} por segundo por {s} s',
   'desc.efeito.atordoar': 'Atordoa por {s} s (não anda nem age)',
-  'desc.efeito.silenciar': 'Silencia por {s} s (sem magias)',
+  'desc.efeito.silenciar': 'Impede ataques físicos e mágicos por {s} s. Ainda permite andar.',
   'desc.efeito.sem_movimento': 'Prende no lugar por {s} s',
   'desc.efeito.sem_ataque': 'Desarma por {s} s (sem golpes físicos)',
   'desc.efeito.modificar_dano': '−{pct}% de dano causado por {s} s',

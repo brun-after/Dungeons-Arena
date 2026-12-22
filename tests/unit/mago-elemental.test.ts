@@ -2,10 +2,18 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import type { AreaNoChao3d } from '../../src/render/cena3d/chao-elemental3d';
 import { Encantos3d } from '../../src/render/cena3d/encantos3d';
+import { alturaDoGolem } from '../../src/render/altura-golem';
+import { montarCiclone } from '../../src/render/ciclone';
 import { gravarSelo, ouro } from '../../src/render/selos-mago';
 import { GeradorDePatches, aplicarPatch } from '../../src/arena/patches';
 import { fonteDaHabilidade, iniciarAcao, usarUltimate } from '../../src/combat/acao';
 import { aplicarImpacto } from '../../src/combat/golpe';
+import { erguerGolem } from '../../src/combat/golens';
+import { percentualDoGolem } from '../../src/combat/escala-golem';
+import { acaoBloqueada, aplicarEfeito, movimentoBloqueado, sofrerDano } from '../../src/combat/efeitos';
+import { construirEfeito } from '../../src/combat/registro-efeitos';
+import { posicionar } from '../../src/entities/entidade';
+import { recolherComitiva, retirarComitiva } from '../../src/mundo/comitiva';
 import { lancaDoMago, limiteDaLanca, processarEncantos, lancamentoDoMago } from '../../src/combat/mago';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
 import { clonarEstado, criarEstado, novoId } from '../../src/core/estado';
@@ -53,6 +61,33 @@ function cena(ids: readonly string[] = classe.iniciais) {
 }
 
 describe('Encantamentos do Mago', () => {
+  it('o kit e a mana iniciais bastam para manter dois golens com uma Forja e duas Bolas de fogo', () => {
+    const estado = criarEstado({ semente: 1, faseId: 'teste' });
+    const j = criarJogador(classe, 'j', 3, 5, ctx.balance);
+    j.autoAtaque = false;
+    const alvo = criarInimigo(obter(CONTEUDO.presets.get('boneco')), 'b', 5, 5, ctx.balance);
+    alvo.hp = alvo.hpMax = 2000;
+    estado.entidades.push(j, alvo);
+    const eventos: EventoSimulacao[] = [];
+    const manaInicial = j.mana;
+    let gasto = 0;
+    const usar = (id: string, esperarMs: number) => {
+      const antes = j.mana;
+      expect(iniciarAcao(estado, ctx, j, id, alvo.id, eventos)).toBe(true);
+      gasto += antes - j.mana;
+      for (let i = 0; i < ticksDe(esperarMs); i++) simular(estado, ctx, [], eventos, DT_MS);
+    };
+    const golens = () => estado.entidades.filter(e => e.hp > 0 && e.invocacao?.donoId === j.id && e.invocacao.golem === 'fogo');
+    usar('forja_de_auras', 1300);
+    expect(estado.encantos?.some(c => c.tipo === 'forja')).toBe(true);
+    usar('projetil_fogo', 4100);
+    expect(golens()).toHaveLength(1);
+    usar('projetil_fogo', 1000);
+    expect(gasto).toBeLessThanOrEqual(manaInicial);
+    expect(golens()).toHaveLength(2);
+    expect(estado.encantos?.filter(c => c.tipo === 'golem')).toHaveLength(2);
+  });
+
   it('acende a gravação ao entrar, usa o relevo 3D e limpa os lotes ao sair da câmera', () => {
     const c = cena();
     c.hit('forja_de_auras');
@@ -73,7 +108,7 @@ describe('Encantamentos do Mago', () => {
     const areas: AreaNoChao3d[] = [];
     const vista = [0,0,12,12];
     visual.quadro(c.estado,vista,true,areas);
-    expect(areas).toMatchObject([{materia:'gelo',raio:f.raio-.5,estatico:true},{materia:'fogo',raio:r.raioAura-.5}]);
+    expect(areas).toMatchObject([{materia:'gelo',raio:f.raio-.5,estatico:true}]);
     const selo = obter(mundo.children.find((o): o is THREE.Mesh => o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh)));
     const pos = selo.geometry.getAttribute('position');
     expect(pos.getY(0)).toBeCloseTo((f.x+f.raio)/10+.045);
@@ -97,8 +132,6 @@ describe('Encantamentos do Mago', () => {
     c.soltar('projetil_fogo',c.fora);
     expect(c.estado.encantos).toHaveLength(1);
     c.j.x++;
-    c.soltar('projetil_gelo');
-    expect(c.estado.encantos).toHaveLength(1);
     const id = c.soltar('projetil_fogo',c.fora);
     const g = obter(c.estado.encantos?.find(e=>e.tipo==='golem'));
     expect(g.elemento).toBe('fogo');
@@ -110,7 +143,211 @@ describe('Encantamentos do Mago', () => {
     expect(c.estado.encantos?.filter(e=>e.tipo==='golem')).toHaveLength(1);
     c.rodar(ticksDe(r.terrenoMs)+1);
     c.soltar('projetil_fogo');
+    expect(c.estado.encantos).toEqual([g]);
+    c.rodar(ticksDe(r.forja.duracaoMs-r.terrenoMs));
     expect(c.estado.encantos).toBeUndefined();
+  });
+
+  it('grava o nível de cada invocação e aumenta a altura linearmente só entre os níveis 1 e 80', () => {
+    const c = cena();
+    c.hit('forja_de_auras');
+    for (const nivel of [1, 40, 80, 100]) {
+      c.j.nivel = nivel;
+      c.soltar('projetil_fogo');
+    }
+    const golens = clonarEstado(c.estado).encantos?.filter(e => e.tipo === 'golem') ?? [];
+    expect(golens.map(g => g.nivelDono)).toEqual([1, 40, 80, 100]);
+    expect(golens.map(g => percentualDoGolem(g,r))).toEqual([9, 10, 13, 13]);
+    const alturas = golens.map(alturaDoGolem);
+    expect(alturas[0]).toBeCloseTo(1.68);
+    expect(alturas[1]).toBeCloseTo(1.12 * (1.5 + 39 / 79), 6);
+    expect(alturas[2]).toBeCloseTo(2.8);
+    expect(alturas[3]).toBe(alturas[2]);
+    expect(alturaDoGolem({ ...obter(golens[0]), nivelDono: 0 })).toBe(alturas[0]);
+  });
+
+  it('escolta em flancos separados, respeita a party e deixa a sala sem corpos ou círculos órfãos', () => {
+    const c = cena();
+    c.hit('forja_de_auras');
+    c.soltar('projetil_fogo');
+    c.soltar('projetil_gelo');
+    for (const e of [c.a,c.b,c.fora]) e.invisivelAteTick = 9999;
+    c.j.grupo = 'party';
+    posicionar(c.j,4,7);
+    c.sim(ticksDe(2000));
+    const [um,dois] = c.estado.entidades.filter(e => e.invocacao?.golem);
+    expect(obter(um).grupo).toBe('party');
+    expect(Math.abs(obter(um).py-obter(dois).py)).toBeGreaterThan(2);
+    expect(recolherComitiva(c.estado,c.j.id)).toEqual([]);
+    retirarComitiva(c.estado,c.j.id);
+    expect(c.estado.entidades.some(e=>e.invocacao?.golem)).toBe(false);
+    expect(c.estado.encantos?.length ?? 0).toBe(0);
+  });
+
+  it('o limite de dez é por dono, inclusive entre Forjas, e um abate libera a vaga', () => {
+    const c = cena();
+    c.hit('forja_de_auras');
+    c.soltar('projetil_fogo');
+    const bola = obter(habilidadeDoAtor(ctx,c.j,'projetil_fogo',0));
+    c.rodar(ticksDe(bola.recargaMs + bola.conjuracaoMs));
+    c.soltar('projetil_fogo');
+    const golens = () => c.estado.encantos?.filter(e => e.tipo === 'golem') ?? [];
+    expect(golens()).toHaveLength(2);
+    c.hit('forja_de_auras');
+    for (let i=0;i<12;i++) c.soltar('projetil_fogo');
+    expect(golens()).toHaveLength(10);
+    const id = obter(golens()[0]).corpoId;
+    obter(c.estado.entidades.find(e => e.id === id)).hp = 0;
+    c.rodar(1);
+    expect(golens()).toHaveLength(9);
+    c.soltar('projetil_gelo');
+    expect(golens()).toHaveLength(10);
+    expect(golens().at(-1)?.elemento).toBe('gelo');
+  });
+
+  it('começa a andar mesmo quando a mira de origem cai entre duas células', () => {
+    const c = cena();
+    const h = obter(habilidadeDoAtor(ctx,c.j,'forja_de_auras',0));
+    const fonte = fonteDaHabilidade(c.j,ctx,0,h);
+    erguerGolem(c.estado,ctx,c.j,{ donoId:c.j.id, acaoId:novoId(c.estado), chave:h.chave, fonte },
+      { x:2.23, y:8.81 },'fogo',c.eventos);
+    const corpo = obter(c.estado.entidades.find(e=>e.invocacao?.golem));
+    expect(corpo).toMatchObject({ x:2, y:9, px:2.23, py:8.81 });
+    c.sim(ticksDe(800));
+    expect(Math.hypot(corpo.px-c.a.x,corpo.py-c.a.y)).toBeLessThan(2);
+  });
+
+  it('persegue, queima em área, segue o Mago sem alvos e volta ao combate', () => {
+    const c = cena();
+    c.hit('forja_de_auras');
+    c.soltar('projetil_fogo');
+    const g = obter(c.estado.encantos?.find(e => e.tipo === 'golem'));
+    const longe = Math.hypot(g.x-c.a.x,g.y-c.a.y);
+    c.sim(ticksDe(2100));
+    expect(Math.hypot(g.x-c.a.x,g.y-c.a.y)).toBeLessThan(longe);
+    expect(c.a.efeitos.some(e => e.tipo === 'queimando')).toBe(true);
+    expect(g.ataque).toBeDefined();
+    for (const e of [c.a,c.b,c.fora]) e.invisivelAteTick = 9999;
+    posicionar(c.j,2,9);
+    c.sim(ticksDe(2000));
+    expect(Math.hypot(g.x-c.j.x,g.y-c.j.y)).toBeLessThanOrEqual(r.forja.distanciaDono);
+    const perto = c.boneco(6,9);
+    c.sim(ticksDe(2100));
+    expect(perto.hp).toBeLessThan(perto.hpMax);
+    c.j.hp = 0;
+    c.sim(2);
+    expect(c.estado.encantos).toBeUndefined();
+    expect(c.estado.entidades.some(e => e.id === g.corpoId && e.hp>0)).toBe(false);
+  });
+
+  it('a terra enraíza em área e seu corpo resiste mais tempo e a mais dano', () => {
+    const c = cena(['forja_de_auras','nova_terra']);
+    c.hit('forja_de_auras');
+    c.hit('nova_terra',c.b);
+    c.soltar('projetil_fogo');
+    const terra = obter(c.estado.entidades.find(e => e.invocacao?.golem === 'terra'));
+    const fogo = obter(c.estado.entidades.find(e => e.invocacao?.golem === 'fogo'));
+    expect(obter(terra.invocacao).expiraTick).toBeGreaterThan(obter(fogo.invocacao).expiraTick);
+    expect(sofrerDano(terra,10,0)).toBeLessThan(sofrerDano(fogo,10,0));
+    c.rodar(1);
+    expect(c.a.efeitos.some(e => e.tipo === 'enraizado')).toBe(true);
+    expect(c.b.efeitos.some(e => e.tipo === 'enraizado')).toBe(true);
+    expect(c.j.efeitos.some(e => e.tipo === 'enraizado')).toBe(false);
+  });
+
+  it('o gelo da própria Forja resfria antes de congelar por tempo limitado', () => {
+    const c = cena();
+    c.hit('forja_de_auras');
+    c.soltar('projetil_gelo');
+    const corpo = obter(c.estado.entidades.find(e => e.invocacao?.golem === 'gelo'));
+    posicionar(corpo,5,6);
+    c.rodar(ticksDe(r.pulsoMs)+1);
+    expect(c.b.efeitos.some(e => e.tipo === 'resfriado')).toBe(true);
+    expect(movimentoBloqueado(c.b,c.estado.tick)).toBe(false);
+    c.rodar(ticksDe(2*r.pulsoMs));
+    const gelo = obter(c.b.efeitos.find(e => e.tipo === 'congelado'));
+    expect(movimentoBloqueado(c.b,c.estado.tick)).toBe(true);
+    expect(movimentoBloqueado(c.b,gelo.ateTick)).toBe(false);
+  });
+
+  it('raio avança e salta entre vítimas distintas além do raio inicial, inclusive na réplica', () => {
+    const c = cena();
+    c.hit('forja_de_auras');
+    c.soltar('raio_em_cadeia');
+    const g = obter(c.estado.encantos?.find(e => e.tipo === 'golem'));
+    posicionar(obter(c.estado.entidades.find(e => e.id === g.corpoId)),1,5);
+    posicionar(c.b,7,5);
+    c.rodar(ticksDe(r.pulsoMs)+1);
+    expect(g.dash).toMatchObject({x:1,y:5});
+    expect(g.x).toBeGreaterThan(1);
+    expect(g.cadeia).toEqual([{x:5,y:5},{x:7,y:5},{x:10,y:5}]);
+    expect(c.fora.hp).toBeLessThan(c.fora.hpMax);
+    const copia = clonarEstado(c.estado).encantos?.find(e => e.tipo === 'golem');
+    expect(copia).toEqual(g);
+    expect(copia?.cadeia).not.toBe(g.cadeia);
+  });
+
+  it('trevas assusta uma única vez e silencia quem permanece ou entra, permitindo sair a pé', () => {
+    const c = cena(['forja_de_auras','projetil_trevas']);
+    c.hit('forja_de_auras');
+    c.hit('projetil_trevas',c.b);
+    const medo = obter(c.a.efeitos.find(e => e.tipo === 'aterrorizado'));
+    const fim = medo.ateTick;
+    c.rodar(ticksDe(r.forja.panicoMs)+1);
+    expect(medo.ateTick).toBe(fim);
+    expect(acaoBloqueada(c.a,c.estado.tick,'fisico')).toBe(true);
+    expect(acaoBloqueada(c.a,c.estado.tick,'magico')).toBe(true);
+    expect(movimentoBloqueado(c.a,c.estado.tick)).toBe(false);
+    posicionar(c.fora,7,5);
+    posicionar(c.a,1,1);
+    c.rodar(ticksDe(r.forja.silencioMs)+1);
+    expect(acaoBloqueada(c.a,c.estado.tick,'fisico')).toBe(false);
+    expect(acaoBloqueada(c.fora,c.estado.tick,'fisico')).toBe(true);
+    expect(c.fora.efeitos.some(e => e.tipo === 'aterrorizado')).toBe(false);
+  });
+
+  it('sagrado cura e acelera só os estados negativos dos aliados, enquanto corta inimigos', () => {
+    const c = cena(['forja_de_auras','cura_sagrado']);
+    c.hit('forja_de_auras');
+    c.soltar('cura_sagrado');
+    const g = obter(c.estado.encantos?.find(e => e.tipo === 'golem'));
+    posicionar(obter(c.estado.entidades.find(e => e.id === g.corpoId)),4,5);
+    const amigo = c.boneco(4,6);
+    amigo.equipe = c.j.equipe;
+    const fim = ticksDe(10000);
+    for (const e of [c.j,amigo,c.fora]) {
+      e.hp -= 10;
+      for (const tipo of ['bonus_dano','sangrando'] as const) aplicarEfeito(c.estado,ctx,e,construirEfeito(tipo,{duracaoMs:10000}),c.j,null,c.eventos);
+    }
+    const antes = c.a.hp;
+    c.rodar(ticksDe(r.pulsoMs)+1);
+    for (const e of [c.j,amigo]) {
+      expect(e.hp).toBeGreaterThan(e.hpMax-10);
+      expect(e.efeitos.find(f=>f.tipo==='sangrando')?.ateTick).toBe(fim-ticksDe(r.forja.purificarMs));
+      expect(e.efeitos.find(f=>f.tipo==='bonus_dano')?.ateTick).toBe(fim);
+    }
+    expect(c.fora.hp).toBe(c.fora.hpMax-10);
+    expect(c.a.hp).toBeLessThan(antes);
+  });
+
+  it('no PvP o sagrado poupa o grupo e não cura nem purifica o adversário da mesma equipe', () => {
+    const c = cena(['forja_de_auras','cura_sagrado']);
+    c.hit('forja_de_auras');
+    c.soltar('cura_sagrado');
+    const g = obter(c.estado.encantos?.find(e => e.tipo === 'golem'));
+    posicionar(obter(c.estado.entidades.find(e => e.id === g.corpoId)),4,5);
+    const pvp = { ...ctx, modo:{ ...ctx.modo, fogoAmigo:true } };
+    c.j.grupo = c.b.grupo = 'grupo';
+    for (const e of [c.a,c.b]) {
+      e.equipe = c.j.equipe;
+      e.hp = 1000;
+      aplicarEfeito(c.estado,pvp,e,construirEfeito('sangrando',{duracaoMs:10000}),c.j,null,c.eventos);
+    }
+    c.estado.tick = g.proximo;
+    processarEncantos(c.estado,pvp,c.eventos);
+    expect(c.a.hp).toBeLessThan(1000);
+    expect(c.a.efeitos.find(f=>f.tipo==='sangrando')?.ateTick).toBe(ticksDe(10000));
+    expect(c.b.hp).toBeGreaterThan(1000);
   });
 
   it('uma cura comum só ativa a Forja quando o lançamento se completa', () => {
@@ -145,6 +382,58 @@ describe('Encantamentos do Mago', () => {
     expect(c.estado.encantos?.find(e=>e.tipo==='tornado')).toMatchObject({x:c.j.x,y:c.j.y,elemento:'vento'});
     c.soltar('raio_em_cadeia',c.fora);
     expect(c.estado.encantos?.find(e=>e.tipo==='tornado')?.elemento).toBe('raio');
+  });
+
+  it.each([['fogo','chama'],['terra','rocha'],['gelo','gelo']] as const)('o funil de %s carrega o material por toda a volta em 2D e 3D', (elemento, material) => {
+    for (const reduzido of [true,false]) {
+      const quadrantes = new Set<number>();
+      montarCiclone(elemento,15,.35,reduzido,(forma,_cor,x,_h,z) => {
+        if (forma === material) quadrantes.add(Math.sign(x)*2+Math.sign(z));
+      });
+      expect(quadrantes.size).toBe(4);
+    }
+  });
+
+  it('a recarga inicial permite sobrepor dois Olhos e ativar os dois com o mesmo par de magias', () => {
+    const c = cena(['olho_do_ciclone']);
+    c.hit('olho_do_ciclone');
+    const h = obter(habilidadeDoAtor(ctx,c.j,'olho_do_ciclone',0));
+    c.rodar(ticksDe(h.recargaMs + h.conjuracaoMs + 1000));
+    c.hit('olho_do_ciclone',c.b);
+    expect(c.estado.encantos?.filter(e=>e.tipo==='olho')).toHaveLength(2);
+    c.soltar('projetil_gelo');
+    const id = c.soltar('projetil_fogo');
+    c.hit('projetil_fogo',c.b,id);
+    c.rodar(ticksDe(1000));
+    const tornados = obter(c.estado.encantos);
+    expect(tornados.map(e=>e.tipo)).toEqual(['tornado','tornado']);
+    expect(new Set(tornados.map(e=>e.acaoId)).size).toBe(2);
+    const a = obter(tornados[0]), b = obter(tornados[1]);
+    expect(Math.hypot(a.x-b.x,a.y-b.y)).toBeGreaterThan(1);
+    c.rodar(ticksDe(r.duracaoMs));
+    expect(c.estado.encantos).toBeUndefined();
+  });
+
+  it('sem inimigos o tornado acompanha o Mago e ao reencontrá-los ataca o mais próximo', () => {
+    const c = cena(['olho_do_ciclone']);
+    c.hit('olho_do_ciclone');
+    c.hit('projetil_gelo');
+    c.hit('projetil_fogo');
+    const t = obter(c.estado.encantos?.find(e=>e.tipo==='tornado'));
+    c.rodar(1);
+    c.a.morto = c.b.morto = c.fora.morto = true;
+    c.j.x = 2;
+    c.rodar(ticksDe(800));
+    expect(Math.hypot(t.x-c.j.x,t.y-c.j.y)).toBeCloseTo(1);
+    c.j.y = 7;
+    c.rodar(ticksDe(800));
+    expect(Math.hypot(t.x-c.j.x,t.y-c.j.y)).toBeCloseTo(1);
+    const perto = c.boneco(3,9), fraco = c.boneco(8,6);
+    fraco.hp = 10;
+    c.rodar(ticksDe(1500));
+    expect(t).toMatchObject({x:perto.x,y:perto.y});
+    expect(perto.hp).toBeLessThan(perto.hpMax);
+    expect(fraco.hp).toBe(10);
   });
 
   it.each([true,false])('combina lançamento e acerto dentro do Olho, lançamento primeiro = %s', primeiro => {
@@ -192,8 +481,11 @@ describe('Encantamentos do Mago', () => {
     const depois = c.b.hp;
     c.rodar(ticksDe(r.pulsoMs));
     expect(c.b.hp).toBeLessThan(depois);
-    expect(c.b.efeitos.some(e => e.tipo === 'queimando')).toBe(true);
-    c.rodar(ticksDe(r.terrenoMs));
+    expect(c.b.efeitos.find(e => e.tipo === 'queimando')?.origemId).toBe(c.j.id);
+    expect(c.b.ultimoGolpe?.fonteId).toBe(c.j.id);
+    const g = obter(c.estado.encantos?.find(e => e.tipo === 'golem'));
+    expect(c.eventos.some(e => e.t === 'impacto' && e.fonteId === g.corpoId && e.alvoId === c.b.id)).toBe(true);
+    c.rodar(ticksDe(r.forja.duracaoMs));
     expect(c.estado.encantos).toBeUndefined();
   });
 

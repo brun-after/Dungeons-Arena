@@ -20,9 +20,9 @@ export function tempoDoEncanto(c: Encanto, tick: number, reduzido: boolean) {
 
 // Só as áreas imóveis recebem placas de terreno. A pintura do chão soma meia célula ao raio.
 export function pisoDoEncanto(c: Encanto) {
-  if (c.tipo !== 'forja' && c.tipo !== 'olho' && c.tipo !== 'golem' && c.tipo !== 'chuva') return;
+  if (c.tipo !== 'forja' && c.tipo !== 'olho' && c.tipo !== 'chuva') return;
   return { x: c.x, y: c.y, semente: c.id, raio: Math.max(0, c.raio - .5), quadrada: false,
-    materia: c.elemento, intensidade: c.tipo === 'chuva' ? .83 : c.tipo === 'golem' ? .54 : .62 };
+    materia: c.elemento, intensidade: c.tipo === 'chuva' ? .83 : .62 };
 }
 
 export type Traco = (x: number, y: number, x2: number, y2: number, largura: number, cor: number, alfa: number) => void;
@@ -59,6 +59,11 @@ export function gravarSelo(estado: EstadoJogo, c: Encanto, reduzido: boolean, tr
     const pulso = t % 1;
     anel(r * (.22 + .78 * pulso),cor,.079,.7 * (1 - pulso));
     for (let i=0; i<3; i++) arco(r,t*.45+i*volta/3,1.6,9,cor,.042,.46);
+    // A vida aparece só quando o corpo apanha, no lado da base voltado para a câmera.
+    if (c.hp < c.hpMax) {
+      arco(.54,-.23,2.03,16,0x1b1223,.09,.85);
+      arco(.54,-.23,2.03*c.hp/c.hpMax,16,luz,.056,1);
+    }
     return;
   }
   const dono = estado.entidades.find(e => e.id === c.donoId);

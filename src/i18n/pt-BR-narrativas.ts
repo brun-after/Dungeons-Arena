@@ -83,9 +83,9 @@ export const textosNarrativas = {
   'narrativa.skill.salto_esmagador': 'O Guerreiro bate a arma aos pés. O tremor corre pelo chão e abre uma fenda na mira.',
 
   // ----- Mago.
-  'narrativa.skill.forja_de_auras': 'O acerto grava um círculo por 9 s. Lance uma magia comum de outro elemento de dentro dele ou acerte outro inimigo lá. Até três golens da aura escolhida surgem por 6 s.',
+  'narrativa.skill.forja_de_auras': 'O acerto grava um círculo por 9 s. Lance uma magia comum elemental de dentro dele. De fora, use outro elemento e acerte outro inimigo no círculo. Até 10 golens perseguem inimigos e escoltam você por 12 s. O de terra dura 16 s.',
   'narrativa.skill.lanca_errante': 'A lança absorve a última magia comum de outro elemento durante 3 s. Depois persegue 5 alvos, até 10 no nível 60. Aperte de novo antes do disparo e toque nos inimigos para guiar a lança por mais 3 s.',
-  'narrativa.skill.olho_do_ciclone': 'O acerto abre o Olho por 9 s. Lance duas magias comuns de elementos diferentes de dentro dele. De fora, acerte o mesmo inimigo ali. O tornado caça quem tem menos vida por 6 s. Lance de dentro dele ou cubra-o com um campo para mudar seu elemento.',
+  'narrativa.skill.olho_do_ciclone': 'Cada acerto abre um Olho por 18 s. Sobreponha os círculos e lance duas magias comuns de elementos diferentes de dentro deles. De fora, acerte o mesmo inimigo ali. Cada Olho gera um tornado de 6 s que caça quem tem menos vida. Sem alvo, ele segue você até encontrar o inimigo mais próximo. Lance de dentro do tornado ou cubra-o com um campo para mudar seu elemento.',
   'narrativa.skill.prisma_de_eco': 'Erga uma defesa de luz. Durante 8 s, cada magia comum de outro elemento libera uma onda desse elemento ao seu redor e recompõe seu escudo. Até três ondas.',
   'narrativa.skill.moncao_arcana': 'Chove por 6 s. Lance uma magia comum de outro elemento de dentro da chuva ou acerte alguém nela para mudar seu elemento. A chuva também transfere o elemento ao tornado.',
   'narrativa.skill.elo_dos_astros': 'Prenda uma estrela ao alvo por 8 s. Lance uma magia comum de outro elemento de dentro do círculo ou acerte outro inimigo nele. A estrela explode e salta se houver outro alvo na mira. Até quatro ativações.',

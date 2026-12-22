@@ -1,6 +1,6 @@
 import { MISTURAR } from './flechas';
 import { CIRCULO_RUNICO, ecoRunico, USO_DO_CIRCULO } from '../combat/circulo-runico';
-import { TELECINESE, RAIO_DESTROCOS } from '../combat/telecinese-catalogo';
+import { TELECINESE, RAIO_DESTROCOS, VORTICE_MS } from '../combat/telecinese-catalogo';
 import { TATICAS } from '../combat/taticas-comuns';
 import { formulaDe } from '../combat/alquimista/tipos';
 import { raioDeRuptura, raioDoPolo, singularidadeNoNivel } from '../combat/alquimista/alcance';
@@ -125,7 +125,7 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
   }
   if (["forja_de_auras","lanca_errante","olho_do_ciclone","prisma_de_eco","moncao_arcana","elo_dos_astros"].includes(h.id)) linhas.push(t((`narrativa.skill.${h.id}`) as ChaveTexto));
   const tele = TELECINESE.get(h.id);
-  if (tele) linhas.push('Telecinese · ' + tele.descricao, `Com ao menos uma peça a até ${RAIO_DESTROCOS} células, o vórtice aguarda um inimigo por até 2 s. Sem alvo, as peças caem e podem ser reutilizadas.`);
+  if (tele) linhas.push('Telecinese · ' + tele.descricao, `Requer uma peça a até ${RAIO_DESTROCOS} células. Sem alvo, os destroços seguem você por até ${VORTICE_MS / 1000} s e atacam quando um inimigo entra no seu alcance. Se ninguém aparecer, caem aos seus pés e podem ser reutilizados.`);
   const tatica = TATICAS.get(h.id);
   if (tatica) linhas.push(tatica.uso);
   if (tele && h.alcanceCelulas) linhas.push(`Alcance da mira · ${h.alcanceCelulas} células`);

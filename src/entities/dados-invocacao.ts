@@ -5,6 +5,9 @@ import type { EntidadeId } from '../core/comandos';
 export type ComportamentoInvocacao = 'agressivo' | 'assassino' | 'protetor' | 'curador' | 'isca' | 'torre' | 'escoltado';
 /** Invocação ou dominado (§2.9): de quem é, até quando, e se foi dominado (sobrevive ao dono). */
 export interface DadosInvocacao {
+  /** O corpo pode ser atingido. A Forja comanda o movimento e os ataques. */
+  golem?: import('../combat/elementos').Elemento;
+  reducaoDanoPct?: number;
   donoId: EntidadeId;
   expiraTick: number;
   dominado: boolean;

@@ -246,7 +246,7 @@ export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
  * Invocação herda a equipe do dono (§2.9) e não dá XP nem drops a quem a derrota. `nivelDominacao`
  * 0 é invocação; ≥ 1, dominado. O comportamento padrão é `agressivo` (lacaios e dominados).
  */
-function tornarInvocacao(e: Entidade, dono: Entidade, tick: number, expiraTick: number, nivelDominacao: number, tipo: 'invocacao' | 'avatar' = 'invocacao'): void {
+export function tornarInvocacao(e: Entidade, dono: Entidade, tick: number, expiraTick: number, nivelDominacao: number, tipo: 'invocacao' | 'avatar' = 'invocacao'): void {
   e.tipo = tipo;
   e.equipe = dono.equipe;
   e.xpBase = 0;
@@ -269,7 +269,7 @@ function tornarInvocacao(e: Entidade, dono: Entidade, tick: number, expiraTick: 
  * dominados não dominam. Devolve se dominou.
  */
 export function tentarDominar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): boolean {
-  if (e.controlador !== 'ia' || e.invocacao?.dominado) return false;
+  if (e.controlador !== 'ia' || e.invocacao?.dominado || e.invocacao?.golem) return false;
   const marca = e.efeitos.find((f) => REGISTRO_EFEITOS[f.tipo].domina && f.ateTick > estado.tick);
   const dono = marca ? buscarEntidade(estado, marca.origemId) : undefined;
   const nivelDono = dono?.invocacao?.nivelDominacao ?? 0;

@@ -14,7 +14,7 @@ import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { coreografia } from '../../src/render/coreografia-telecinese';
 import { materialDaPeca, pecaDaPilha } from '../../src/render/pecas-de-cenario';
 import { ticksDe } from '../../src/core/tempo';
-import { clonarEntidade } from '../../src/entities/entidade';
+import { clonarEntidade, posicionar } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { processarObjetosDoMundo } from '../../src/mundo/objetos-mundo';
 import { novoObjeto } from '../../src/world/objeto-novo';
@@ -134,7 +134,7 @@ describe('telecinese', () => {
     expect(barril.destrocos).toBe(0);
   });
 
-  it.each([...TELECINESE.keys()])('%s mantém uma peça sem alvo por 2 s e a devolve no vórtice sem renovar o prazo', id => {
+  it.each([...TELECINESE.keys()])('%s acompanha o conjurador por até 2 s e devolve a peça aos pés dele sem renovar o prazo', id => {
     const {estado,ctx,ator,outro,alvo,objeto,eventos} = montar(id);
     alvo.hp = 0;
     const pilha = objeto(6);
@@ -154,17 +154,60 @@ describe('telecinese', () => {
     const mana = outro.mana;
     expect(iniciarAcao(estado,ctx,outro,id,undefined,eventos)).toBe(false);
     expect(outro.mana).toBe(mana);
+    posicionar(ator, 5, 6);
     estado.tick += ticksDe(VORTICE_MS)-1;
     processarTelecineses(estado,ctx,eventos);
     expect(estado.telecineses).toHaveLength(1);
+    expect(t).toMatchObject({ x: 5, y: 6 });
+    posicionar(ator, 6, 6);
     estado.tick++;
     processarTelecineses(estado,ctx,eventos);
     expect(estado.telecineses).toBeUndefined();
     const solta = estado.objetos.find(o => o.tipo === 'destrocos');
-    expect(solta).toMatchObject({x:2,y:4,destrocos:1,ref:'barril',reconstruirEm:inicioDaVolta(pilha)});
+    expect(solta).toMatchObject({x:6,y:6,destrocos:1,ref:'barril',reconstruirEm:inicioDaVolta(pilha)});
     expect(iniciarAcao(estado,ctx,outro,id,undefined,eventos)).toBe(true);
     expect(solta?.destrocos).toBe(0);
     expect(eventos.some(ev=>ev.t==='quebrou')).toBe(false);
+  });
+
+  it.each([...TELECINESE.keys()])('%s encontra um alvo fora do alcance da pilha e do local de conjuração', id => {
+    const { estado, ctx, ator, alvo, objeto, eventos, avancar } = montar(id);
+    posicionar(alvo, 10, 6);
+    quebrarEm(estado, ctx, [objeto(1)], ator, eventos);
+    expect(iniciarAcao(estado, ctx, ator, id, undefined, eventos)).toBe(true);
+    estado.tick++;
+    processarAcoes(estado, ctx, eventos);
+    const t = estado.telecineses?.[0];
+    if (!t?.esperaAte) throw new Error('Faltou o vórtice em espera');
+    posicionar(ator, 3, 5);
+    estado.tick += ticksDe(200);
+    processarTelecineses(estado, ctx, eventos);
+    expect(t).toMatchObject({ x: 3, y: 5 });
+    posicionar(ator, 8, 6);
+    estado.tick += ticksDe(900);
+    processarTelecineses(estado, ctx, eventos);
+    expect(t).toMatchObject({ x: 8, y: 6, mira: { x: 10, y: 6 } });
+    expect(t.esperaAte).toBeUndefined();
+    posicionar(ator, 8, 2);
+    const acertos = avancar();
+    expect(t).toMatchObject({ x: 8, y: 6 });
+    if (id === 'telecinese_cerco') expect(muralhaEm(estado, 9, 6)).toBeTruthy();
+    else expect(acertos.length).toBeGreaterThan(0);
+  });
+
+  it('ignora o inimigo que só está no alcance da posição antiga do conjurador', () => {
+    const { estado, ctx, ator, alvo, objeto, eventos } = montar();
+    alvo.hp = 0;
+    quebrarEm(estado, ctx, [objeto(3)], ator, eventos);
+    expect(iniciarAcao(estado, ctx, ator, 'telecinese_rajada', undefined, eventos)).toBe(true);
+    estado.tick++;
+    processarAcoes(estado, ctx, eventos);
+    posicionar(ator, 10, 4);
+    posicionar(alvo, 2, 4);
+    alvo.hp = 9999;
+    estado.tick += ticksDe(1000);
+    processarTelecineses(estado, ctx, eventos);
+    expect(estado.telecineses?.[0]?.esperaAte).toBeDefined();
   });
 
   it('o vórtice lança a rajada na direção de um inimigo que apareceu durante a espera',()=>{

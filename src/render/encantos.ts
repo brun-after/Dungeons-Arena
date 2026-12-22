@@ -1,7 +1,9 @@
 import type { Graphics } from 'pixi.js';
+import { desenharGolem } from './golem2d';
 import type { Celula } from '../core/comandos';
 import type { EstadoJogo } from '../core/estado';
 import { PALETAS_DO_CHAO } from './chao-elemental';
+import { ciclone2d } from './ciclone';
 import { corDoEncanto, luz, ouro, tempoDoEncanto, volta } from './selos-mago';
 
 const pedra = 0x383142;
@@ -10,61 +12,13 @@ function gema(g: Graphics, x: number, y: number, r: number, cor: number, alpha: 
   g.poly([x,y-r*1.45,x,y+.32*r,x-r*.84,y]).fill({color:luz,alpha:.7*alpha});
 }
 
-function golem(g: Graphics, x: number, y: number, t: number, cor: number, fundo: number, alpha: number) {
-  const h = y-28+2*Math.sin(t*3);
-  const bloco = (px: number, py: number, r: number, color: number) => {
-    g.poly([px-r,py-r*.48,px-r*.42,py-r,px+r*.56,py-r*.84,px+r,py,px+r*.6,py+r*.83,px-r*.66,py+r,px-r,py+.33*r])
-      .fill({color,alpha}).stroke({color:0x1c1923,width:1,alpha});
-    g.poly([px-r,py+.33*r,px,py+.38*r,px+r,py,px+r*.6,py+r*.83,px-r*.66,py+r])
-      .fill({color:0x1c1923,alpha:.47*alpha});
-    g.poly([px-r,py-r*.48,px-r*.42,py-r,px+r*.56,py-r*.84,px+.4*r,py-.39*r,px-.5*r,py])
-      .fill({color:0xfff4d5,alpha:.26*alpha});
-  };
-  g.ellipse(x,y,21,6).fill({color:0x17111e,alpha:.33*alpha});
-  for (const s of [-1,1]) bloco(x+s*7,y-7,7,pedra);
-  bloco(x,h+8,11,pedra);
-  bloco(x,h,14,fundo);
-  bloco(x,h-12,8,pedra);
-  g.moveTo(x-5,h-12).lineTo(x+5,h-12).stroke({color:cor,width:2.6,alpha});
-  for (const s of [-1,1]) {
-    g.moveTo(x+s*2,h-2).lineTo(x+s*10,h-6).stroke({color:ouro,width:1.5,alpha});
-  }
-  gema(g,x,h,4.6,cor,alpha);
-  for (const s of [-1,1]) {
-    const px = x+s*19, py = h+13+s*2*Math.cos(t*3);
-    bloco(px,h-2,8,pedra);
-    gema(g,px+s*2,h-7,4,cor,alpha);
-    bloco(px,py,8,fundo);
-    g.moveTo(px-6,py-5).lineTo(px+6,py-5).stroke({color:ouro,width:2.4,alpha});
-    gema(g,px,py+1,2.5,cor,alpha);
-  }
-}
-
-function tornado(g: Graphics, x: number, y: number, t: number, cor: number, clara: number, alpha: number) {
-  for (let i=0; i<3; i++) {
-    let px = x, py = y;
-    for (let k=0; k<=42; k++) {
-      const u = k/42, r = 3+27*u*u, a = t*5+volta*(i/3+u*1.85);
-      const X = x+Math.cos(a)*r+4*u*Math.sin(t*3);
-      const Y = y-72*u+Math.sin(a)*r*.31;
-      if (k) {
-        const op = alpha*(.45+.35*Math.sin(a));
-        g.moveTo(px,py).lineTo(X,Y).stroke({color:cor,alpha:op,width:2+6*u,cap:'round'});
-        g.moveTo(px,py-2).lineTo(X,Y-2).stroke({color:k%7 === 0 ? luz : clara,alpha:op,width:1.3,cap:'round'});
-      }
-      px = X;
-      py = Y;
-    }
-  }
-}
-
 /** No 3D só as indicações de mira e de marca ficam na interface. */
 export function desenharEncantos(g: Graphics, estado: EstadoJogo, projetar: (x: number,y: number) => Celula, cena3d: boolean, reduzido: boolean, emCamera?: (x:number,y:number)=>boolean) {
   for (const c of estado.encantos ?? []) {
     if (c.ateTick <= estado.tick || (emCamera && !emCamera(c.x,c.y))) continue;
     if (cena3d && c.tipo !== 'lanca' && c.tipo !== 'olho') continue;
     const cor = corDoEncanto(c.elemento);
-    const { meio, borda } = PALETAS_DO_CHAO[c.elemento];
+    const { borda } = PALETAS_DO_CHAO[c.elemento];
     const { t, alfa: alpha } = tempoDoEncanto(c,estado.tick,reduzido);
     const { x,y } = projetar(c.x,c.y);
     if (c.tipo === 'lanca') {
@@ -104,9 +58,9 @@ export function desenharEncantos(g: Graphics, estado: EstadoJogo, projetar: (x: 
         gema(g,p.x-26,p.y-44,5,corDoEncanto(m.elemento),alpha);
       }
     } else if (c.tipo === 'golem') {
-      golem(g,x,y,t,cor,meio,alpha);
+      desenharGolem(g,c,estado.tick,t,alpha,reduzido,projetar);
     } else if (c.tipo === 'tornado') {
-      tornado(g,x,y,t,cor,borda,alpha);
+      ciclone2d(g,x,y,c.elemento,c.id,t,reduzido,alpha);
     } else if (c.tipo === 'prisma' || c.tipo === 'elo') {
       const n = c.tipo === 'prisma' ? c.restantes : 1;
       for (let i=0; i<n; i++) {

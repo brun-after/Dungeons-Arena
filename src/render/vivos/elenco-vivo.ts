@@ -4,6 +4,7 @@
 // (render/cena3d/atores3d.ts) usam o mesmo elenco: lá cada ator vai para a vaga do atlas; aqui, para o lugar dele.
 
 import { posarNaBorda } from './pose-relevo';
+import { vestirGolem } from './golem-vivo';
 import { posarDeslize } from './pose-deslize';
 import { ajustarPecaDruida, prepararDruidaHumano } from './druida/humano';
 import { ajustarClipe } from './druida/ossos';
@@ -61,6 +62,7 @@ export interface PecaFundida {
   esconder: RegExp | null;
 }
 export interface Ator {
+  forja?: import('../cena3d/transformacao3d').Transformacao3d;
   sinaisRetorta?: SinaisDaRetorta;
   liquidos?: Liquidos;
   bainha: Bainha | null;
@@ -274,6 +276,10 @@ export class ElencoVivo {
   vestir(a: Ator, p: PedidoVivo): void {
     const roupa = JSON.stringify([p.pecas, p.desenhos, p.acabamentos, p.arma, p.secundaria, p.grauDoApoio, p.realce]);
     if (a.roupa === roupa) return;
+    if (a.forja) {
+      a.forja.destruir();
+      delete a.forja;
+    }
     a.roupa = roupa;
     for (const x of a.extras) x.removeFromParent();
     a.extras = [];
@@ -548,10 +554,12 @@ export class ElencoVivo {
       a.sinaisRetorta = new SinaisDaRetorta(this.acervoRetorta ??= new AcervoDaRetorta(), a.raiz, a.esqueleto, a.base.escala, a.base.largura);
     }
     a.sinaisRetorta?.atualizar(p.retorta, p.instanteRetorta, this.camera, a.extras);
+    if (p.golem) vestirGolem(a,p.golem,p.tempoMs);
   }
 
   /** Solta o ator (a cena, o esqueleto e os panos dele). */
   soltar(a: Ator): void {
+    a.forja?.destruir();
     a.sinaisRetorta?.destruir();
     a.raiz.removeFromParent();
     for (const material of a.panos) material.dispose();

@@ -1,4 +1,5 @@
 import { corposEmCena } from './vfx/deslizes';
+import { CorposDosGolens } from './corpos-golens';
 import type { ArvoresNaCena } from './arvores-iso';
 import { InspecaoDeCriaturas } from './inspecao-criaturas';
 import { posicaoTracao } from '../combat/alquimista/tracao';
@@ -16,8 +17,6 @@ import { PosturasElementais } from './posturas-elementais';
 import { desenharDestaqueProprio } from './destaque-proprio'; import { desenharPorteDoNivel, escalaDoNivel, tintaDoNivel } from './porte-nivel';
 import { ehDragao, porteDoDragao } from '../world/porte-dragoes';
 import { tipoEm } from '../world/fase';
-// Corpos e indicadores das entidades em ambas as projeções. A silhueta do arquétipo cobre a ausência de modelo.
-
 import type { Elemento } from '../combat/elementos';
 import { misturarCor } from './decoracao';
 import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
@@ -254,6 +253,7 @@ export interface Marcador extends RelogioDaRetorta {
 }
 
 export class CamadaEntidades {
+  private readonly golens = new CorposDosGolens();
   private readonly marcadores = new Map<string, Marcador>();
   private readonly armasEmVoo: ArmasEmVoo;
   private readonly inspecao: InspecaoDeCriaturas;
@@ -298,7 +298,6 @@ export class CamadaEntidades {
     };
   }
 
-  /** O modelo da entidade (null: silhueta). */
   private fonteDe(e: Entidade, ctx: ContextoSimulacao, trocado?: string): EscolhaDeFonte | null {
     if (e.bonecoAte) return { modelo:ctx.conteudo.presets.get('boneco')?.modelo ?? 'generico' };
     const astral = e.movimentoClasse?.modo?.astral;
@@ -333,6 +332,7 @@ export class CamadaEntidades {
     const coresRunas = runas ? coresDasRunas(estado.entidades) : null;
     this.inspecao.iniciar(this.o.iconeMonstruario?.() ?? false);
     for (const original of corposEmCena(estado, this.marcadores)) {
+      if (original.invocacao?.golem) continue; // O encanto já desenha o corpo e a aura.
       const e: Entidade = original.bonecoAte ? { ...original, arquetipo:'boneco', preset:'boneco', aparencia:null } : original;
       if (e.arvore && !e.bonecoAte) {
         arvores.add(e.id);
@@ -477,6 +477,7 @@ export class CamadaEntidades {
       aoRemover?.(id);
     }
     this.o.arvores?.removerAusentes(arvores, aoRemover);
+    this.golens.desenhar(estado,this.camada,proj,reduzido,this.o.vivos,this.o.personagens,this.o.oculto);
     this.o.vivos?.desenhar();
     this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null);
   }
@@ -763,11 +764,7 @@ export class CamadaEntidades {
     }
   }
 
-  /**
-   * Marco 26 (28/10/2026, D-116): a runa da classe acima das barras. A do jogador local é 1,25× maior e tem um halo;
-   * jogadores da mesma classe têm cores diferentes (`coresDasRunas`). Some com o morto e com a preferência desligada.
-   * Só redesenha quando a classe, a cor ou o dono mudam.
-   */
+  /** A runa acima das barras é maior no jogador local e usa a cor de cada jogador. */
   private desenharRunaDe(m: Marcador, e: Entidade, cor: number | null): void {
     const g = m.runa;
     if (!g) return;
@@ -786,6 +783,7 @@ export class CamadaEntidades {
   }
 
   destruir(): void {
+    this.golens.destruir();
     this.inspecao.destruir();
     this.o.arvores?.removerAusentes();
     this.armasEmVoo.destruir();

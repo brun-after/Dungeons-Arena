@@ -20,7 +20,8 @@ const SAIDA_MS = 450;
 /** Quanto a placa fica acima do chão (unidades), para não brigar com ele. */
 const FOLGA = 0.04;
 /** Quantos do que sobe cabem na cena. */
-const LIMITE = 320;
+const LIMITE_FORJA = 512;
+const LIMITE = 320 + LIMITE_FORJA;
 
 /** O que sobe de cada matéria: o tipo, a cor, quantos por célula de área, o ciclo (ms), a subida e o tamanho. */
 interface Subida { tipo: number; cor: number; alfa: number; porCelula: number; teto: number; cicloMs: number; sobe: number; escala: number }
@@ -130,6 +131,7 @@ export function malhaDoChao(area: AreaNoChao3d, altura: AlturaDoChao3d) {
 }
 
 export class ChaosElementais3d {
+  private daForja = 0;
   private readonly placas = new Map<string, Placa>();
   private readonly matriz = new THREE.Matrix4();
   private readonly sobe = new THREE.InstancedBufferAttribute(new Float32Array(LIMITE * 4), 4);
@@ -155,12 +157,22 @@ export class ChaosElementais3d {
     cena.add(this.subidas);
   }
 
+  /** As emissões dos corpos usam a mesma passada das chamas e da fumaça do cenário. */
+  emitirDaForja(x: number, y: number, z: number, fase: number, semente: number, tamanho: number, trevas: boolean, alfa: number) {
+    if (this.daForja >= LIMITE_FORJA) return;
+    const i = this.daForja++;
+    this.subidas.setMatrixAt(i,this.matriz.makeTranslation(x,y,z));
+    this.sobe.setXYZW(i,fase,trevas ? TIPO_DO_QUE_SOBE.trevas : TIPO_DO_QUE_SOBE.pavio,semente,tamanho);
+    this.tinta.setXYZW(i,.087,.008,.17,alfa);
+  }
+
   /** Acompanha as áreas: cria a placa das novas, anima todas e deixa sumir aos poucos as que saíram. */
   quadro(areas: readonly AreaNoChao3d[], agoraMs: number, escuro: number): void {
     const vistas = new Set<string>();
     const t = agoraMs / 1000;
     const luz = 1 - 0.7 * Math.max(0, Math.min(1, escuro));
-    let i = 0;
+    let i = this.daForja;
+    this.daForja = 0;
     for (const area of areas) {
       vistas.add(area.chave);
       const placa = this.placaDe(area, agoraMs);
@@ -177,7 +189,11 @@ export class ChaosElementais3d {
     if (u) u.value = t;
     this.subidas.count = i;
     this.subidas.visible = i > 0;
-    if (i) this.subidas.instanceMatrix.needsUpdate = this.sobe.needsUpdate = this.tinta.needsUpdate = true;
+    if (i) for (const atributo of [this.subidas.instanceMatrix,this.sobe,this.tinta]) {
+      atributo.clearUpdateRanges();
+      atributo.addUpdateRange(0,i*atributo.itemSize);
+      atributo.needsUpdate = true;
+    }
   }
 
   contagem(): number {

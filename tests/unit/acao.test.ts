@@ -85,13 +85,14 @@ describe('ciclo de uma ação (§2.7)', () => {
     expect(a.estado.recargas[chaveRecarga('j', 'explosao')]).toBeGreaterThan(a.estado.tick);
   });
 
-  it('silêncio bloqueia só ação mágica; a física continua', () => {
+  it('silêncio impede magia e ataque básico físico', () => {
     const a = arena(1, 4);
     a.ent('j').efeitos.push({ valor: 0, pct: 0, proximoTick: 0, interno: null, ref: null, inicioTick: 0, acumulos: 1, tipo: 'silenciar', ateTick: 1_000, origemId: 'b' });
     a.tick([['j', { t: 'usarHabilidade', id: 'seta_arcana', alvo: 'b' }]]);
     expect(a.de('acaoRecusada').at(-1)).toMatchObject({ motivo: 'bloqueado' });
     a.tick([['j', { t: 'ataqueBasico', alvo: 'b' }]]);
-    expect(a.de('acaoIniciada')).toHaveLength(1);
+    expect(a.de('acaoIniciada')).toHaveLength(0);
+    expect(a.de('acaoRecusada').filter(e => e.motivo === 'bloqueado')).toHaveLength(2);
   });
 
   it('golpe de contato erra se o alvo sair do alcance antes do impacto', () => {

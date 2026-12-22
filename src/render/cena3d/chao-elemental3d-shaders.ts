@@ -164,7 +164,7 @@ export const FRAGMENTO_DO_CHAO = `
   }
 `;
 
-export const TIPO_DO_QUE_SOBE = { chama: 0, fumaca: 1, neblina: 2, fagulha: 3, trevas: 4 } as const;
+export const TIPO_DO_QUE_SOBE = { pavio: -1, chama: 0, fumaca: 1, neblina: 2, fagulha: 3, trevas: 4 } as const;
 
 export const VERTICE_DO_QUE_SOBE = `
   attribute vec4 sobe;
@@ -182,7 +182,7 @@ export const VERTICE_DO_QUE_SOBE = `
       // metade inferior da fumaça na profundidade do terreno.
       centro.xy += vec2(position.x * 1.24, uv.y * (1.08 + .42 * sobe.x)) * sobe.w;
     } else {
-      float alto = sobe.y < .5 ? 1.35 : sobe.y > 1.5 && sobe.y < 2.5 ? .45 : 1.0;
+      float alto = sobe.y < -.5 ? 1.82 : sobe.y < .5 ? 1.35 : sobe.y > 1.5 && sobe.y < 2.5 ? .45 : 1.0;
       centro.xy += position.xy * vec2(1.0, alto) * sobe.w;
     }
     gl_Position = projectionMatrix * centro;
@@ -200,7 +200,21 @@ export const FRAGMENTO_DO_QUE_SOBE = `
     float vida = smoothstep(0.0, .15, fase) * (1.0 - smoothstep(.55, 1.0, fase));
     vec3 cor = vTinta.rgb;
     float a = 0.0;
-    if (tipo < .5) {
+    if (tipo < -.5) {
+      // Na silhueta do golem a labareda precisa desaparecer dos dois lados.
+      // A corrente quente se estreita, entorta e se rompe em línguas menores.
+      float y = p.y * .5 + .5;
+      vec2 q = vec2(p.x * 1.85 + semente, y * 3.1 - fase * 1.8 - uT * 1.34);
+      float curva = ruido(q * .84) - .5;
+      float x = abs(p.x + curva * (.4 + .66 * y));
+      float calor = .65 * ruido(q * 1.23 + curva) + .35 * ruido(q * 3.2);
+      float f = 1.0 - x * 1.11 - y * .83 + (calor - .48) * 1.22;
+      float borda = smoothstep(.0, .25, y) * (1.0 - smoothstep(.7, 1.0, y)) *
+        (1.0 - smoothstep(.58, 1.0, abs(p.x)));
+      cor = mix(vec3(1.0,.024,.001),vec3(1.0,.32,.018),smoothstep(.25,.63,f));
+      cor = mix(cor,vec3(1.0,.93,.48),smoothstep(.63,1.10,f));
+      a = smoothstep(.12,.53,f) * borda * vida;
+    } else if (tipo < .5) {
       float y = p.y * .5 + .5;
       float x = p.x + .18 * sin(y * 5.0 + uT * 9.0 + semente * 10.0) * y;
       float w = mix(.85, .06, y);

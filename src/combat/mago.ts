@@ -26,6 +26,7 @@ import { tiroLivre } from './linha-de-tiro';
 import { construirEfeito } from './registro-efeitos';
 import { runaDoAtor } from './runas';
 import { alvoOfensivoValido } from './selecao-de-alvos';
+import { animarGolem, erguerGolem } from './golens';
 
 interface Base extends Celula {
   id: number;
@@ -43,13 +44,16 @@ interface Marca { alvoId: string; elemento: Elemento; skill: string; acaoId: num
 export type Encanto = Base & (
   | { tipo: 'forja'; alvoId: string; despertos: (string | number)[] }
   | { tipo: 'olho'; marcas: Marca[] }
-  | { tipo: 'golem' | 'chuva' | 'onda' | 'explosao' }
-  | { tipo: 'tornado'; ultimaInfusao: number }
+  | { tipo: 'golem'; corpoId: string; nivelDono: number; hp: number; hpMax: number; busca: number;
+      direcao?: number; movimento?: number; ataque?: number; dash?: Celula & { tick: number }; cadeia?: Celula[] }
+  | { tipo: 'chuva' | 'onda' | 'explosao' }
+  | { tipo: 'tornado'; ultimaInfusao: number; buscarProximo?: boolean }
   | { tipo: 'elo'; alvoId: string; restantes: number; ultima: number }
   | { tipo: 'prisma'; restantes: number }
   | { tipo: 'lanca'; disparo: number; manual: boolean; limite: number; fila: string[]; visitados: string[] }
 );
 export type Lanca = Extract<Encanto, { tipo: 'lanca' }>;
+export type Golem = Extract<Encanto, { tipo: 'golem' }>;
 type Regras = ContextoSimulacao['balance']['mago'];
 const distancia = (a: Celula, b: Celula) => Math.hypot(a.x - b.x, a.y - b.y);
 const celula = (p: Celula) => ({ x: Math.round(p.x), y: Math.round(p.y) });
@@ -109,21 +113,13 @@ function origemDoPulso({ donoId, acaoId, chave, fonte }: Base) {
   return { donoId, acaoId, chave, fonte };
 }
 
-function golem(estado: EstadoJogo, r: Regras, origem: Base, p: Celula, elemento: Elemento, formar = false) {
-  const todos = estado.encantos ??= [];
-  const meus = todos.filter(c => c.tipo === 'golem' && c.donoId === origem.donoId && c.ateTick > estado.tick);
-  if (meus.length >= r.golens) return;
-  todos.push({ ...origemDoPulso(origem), tipo: 'golem', id: novoId(estado), inicio: estado.tick, ateTick: estado.tick + ticksDe(r.duracaoMs),
-    x: p.x, y: p.y, elemento, raio: r.raioAura, proximo: estado.tick + (formar ? ticksDe(r.pulsoMs) : 0) });
-}
-
 function tornado(estado: EstadoJogo, r: Regras, origem: Base, p: Celula) {
-  unico(estado, { ...origemDoPulso(origem), tipo: 'tornado', ultimaInfusao: -1, id: novoId(estado), inicio: estado.tick, ateTick: estado.tick + ticksDe(r.duracaoMs),
+  (estado.encantos ??= []).push({ ...origemDoPulso(origem), tipo: 'tornado', ultimaInfusao: -1, id: novoId(estado), inicio: estado.tick, ateTick: estado.tick + ticksDe(r.duracaoMs),
     x: p.x, y: p.y, elemento: 'vento', raio: r.raioAura, proximo: estado.tick });
 }
 
 /** O primeiro acerto de classe abre o terreno após a rolagem e a defesa. */
-export function acertoDoMago(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, alvo: Entidade, h: Habilidade, acaoId: number, fonte: FonteDeDano): void {
+export function acertoDoMago(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, alvo: Entidade, h: Habilidade, acaoId: number, fonte: FonteDeDano, saida: EventoSimulacao[]): void {
   if (!ehMago(j) || !vivo(j) || !podeFerir(j, alvo, ctx.modo)) return;
   const r = ctx.balance.mago;
   const p = celulaOcupada(alvo);
@@ -131,18 +127,18 @@ export function acertoDoMago(estado: EstadoJogo, ctx: ContextoSimulacao, j: Enti
     if (estado.encantos?.some(c => c.donoId === j.id && c.acaoId === acaoId)) return;
     const b = base(estado, j, h, acaoId, fonte, p, h.elemento ?? 'vento', r.raioTerreno, r.terrenoMs);
     if (h.id === 'forja_de_auras') unico(estado, { ...b, tipo: 'forja', alvoId: alvo.id, despertos: [] });
-    else if (h.id === 'olho_do_ciclone') unico(estado, { ...b, tipo: 'olho', marcas: [] });
+    else if (h.id === 'olho_do_ciclone') (estado.encantos ??= []).push({ ...b, tipo: 'olho', marcas: [], ateTick: estado.tick + ticksDe(r.olhoMs) });
     else unico(estado, { ...b, tipo: 'elo', alvoId: alvo.id, restantes: r.saltos, ultima: acaoId, ateTick: estado.tick + ticksDe(r.vinculoMs) });
     return;
   }
   if (!estado.encantos) return;
-  combinarComum(estado, ctx, j, alvo, h, acaoId);
+  combinarComum(estado, ctx, j, alvo, h, acaoId, saida);
 }
 
 /** Com o Mago no chão encantado o lançamento vale por si. Fora dele
  * é preciso acertar alguém na área. A mesma ação não se combina consigo. */
 function combinarNoTerreno(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, c: Encanto,
-  h: Habilidade, elementos: Elemento[], acaoId: number, mira: Celula, vitima?: Entidade) {
+  h: Habilidade, elementos: Elemento[], acaoId: number, mira: Celula, saida: EventoSimulacao[], vitima?: Entidade) {
   const r = ctx.balance.mago;
   const p = celulaOcupada(vitima ?? j);
   if (!ativo(c, j, estado.tick) || distancia(c,p) > c.raio) return;
@@ -161,14 +157,15 @@ function combinarNoTerreno(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entida
     }
     return;
   }
-  const outro = elementos.find(e => e !== c.elemento);
+  // Dentro da Forja vale inclusive o gelo da runa inicial. De fora ainda é preciso combinar elementos.
+  const outro = c.tipo === 'forja' && !vitima ? elementos[0] : elementos.find(e => e !== c.elemento);
   if (!outro) return;
   if (c.tipo === 'forja') {
-    if (c.despertos.length >= r.golens || c.despertos.includes(acaoId)) return;
+    if (c.despertos.includes(acaoId)) return;
     if (vitima && (c.alvoId === vitima.id || c.despertos.includes(vitima.id))) return;
     // ID numérico para um lançamento dentro da área, textual para uma vítima.
     c.despertos.push(vitima?.id ?? acaoId);
-    golem(estado, r, c, vitima ? p : aoLadoDoMago(estado,ctx,c,p,mira), outro, !vitima);
+    erguerGolem(estado, ctx, j, origemDoPulso(c), vitima ? p : aoLadoDoMago(estado,ctx,c,p,mira), outro, saida, !vitima);
   } else if (c.tipo === 'chuva' && acaoId > c.acaoId) {
     c.elemento = outro;
     c.acaoId = acaoId;
@@ -201,11 +198,11 @@ function aoLadoDoMago(estado: EstadoJogo, ctx: ContextoSimulacao, c: Encanto, p:
 }
 
 /** Um campo comum também conta quando aplica o elemento a um inimigo. */
-export function combinarComum(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, alvo: Entidade, h: Habilidade, acaoId: number) {
+export function combinarComum(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, alvo: Entidade, h: Habilidade, acaoId: number, saida: EventoSimulacao[]) {
   if (!estado.encantos || !ehMago(j) || !vivo(j)) return;
   const elementos = comum(ctx, j, h);
   if (!elementos.length) return;
-  for (const c of estado.encantos) combinarNoTerreno(estado, ctx, j, c, h, elementos, acaoId, alvo, alvo);
+  for (const c of estado.encantos) combinarNoTerreno(estado, ctx, j, c, h, elementos, acaoId, alvo, saida, alvo);
 }
 
 export function lancamentoDoMago(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, h: Habilidade, acaoId: number, fonte: FonteDeDano, mira: Celula, saida: EventoSimulacao[]): void {
@@ -217,7 +214,7 @@ export function lancamentoDoMago(estado: EstadoJogo, ctx: ContextoSimulacao, j: 
   if (elementos.length) for (const c of estado.encantos?.slice() ?? []) {
     if (!ativo(c, j, estado.tick)) continue;
     const outro = elementos.find(e => e !== c.elemento);
-    combinarNoTerreno(estado, ctx, j, c, h, elementos, acaoId, mira);
+    combinarNoTerreno(estado, ctx, j, c, h, elementos, acaoId, mira, saida);
     if (c.tipo === 'tornado' && (distancia(c,j) <= c.raio ||
         (ctx.conteudo.definicoes.get(h.id)?.nucleo === 'chuva' && distancia(c,mira) <= h.raioArea))) {
       infundir(c, acaoId, outro ?? h.elemento);
@@ -251,7 +248,7 @@ export function lancamentoDoMago(estado: EstadoJogo, ctx: ContextoSimulacao, j: 
       unico(estado, { ...b, tipo: 'chuva', proximo: estado.tick + ticksDe(r.pulsoMs) });
     } else if (id === 'prisma_de_eco') {
       unico(estado, { ...criar(j, r.raioOnda, r.vinculoMs), tipo: 'prisma', restantes: r.ondas });
-    } else if (par && id === 'forja_de_auras') golem(estado, r, criar(mira, r.raioAura, r.duracaoMs), mira, el);
+    } else if (par && id === 'forja_de_auras') erguerGolem(estado, ctx, j, { donoId: j.id, acaoId, chave: h.chave, fonte }, mira, el, saida);
     else if (par && id === 'olho_do_ciclone') tornado(estado, r, criar(mira, r.raioAura, r.duracaoMs), mira);
     else if (par && id === 'elo_dos_astros') {
       const alvo = perto(estado, ctx, j, mira, r.raioTerreno).sort((a,b) => distancia(a,mira) - distancia(b,mira))[0];
@@ -276,12 +273,25 @@ function atingir(estado: EstadoJogo, ctx: ContextoSimulacao, c: Encanto, alvos: 
   const ultima = base.tags.includes('ultimate');
   const hab: Habilidade = { ...base, elemento: c.elemento, politicaAlvo: 'hostil', politicaImpacto: lanca ? 'projetil' : 'area',
     formulaDano: ultima || c.tipo === 'onda' ? '1d6' : base.formulaDano, formulaCura: null, efeitos: [efeito] };
-  const fonte = { ...c.fonte, multDano: c.fonte.multDano * pct / 100 * (ultima ? ctx.balance.mago.ultimatePct / 100 : 1) };
+  // O golpe parte do próprio golem. Ele herda a potência da magia, sem voltar
+  // a disparar as reações do equipamento e do estilo do Mago a cada pulso.
+  const id = c.tipo === 'golem' ? c.corpoId : c.fonte.id;
+  const fonte = { ...c.fonte, id, multDano: c.fonte.multDano * pct / 100 * (ultima ? ctx.balance.mago.ultimatePct / 100 : 1) };
+  if (c.tipo === 'golem') {
+    delete fonte.poderesEstilo;
+    delete fonte.varianteEstilo;
+  }
   const acaoId = novoId(estado);
+  const cadeia = c.tipo === 'golem' && c.elemento === 'raio' ? c.cadeia = [] as Celula[] : undefined;
   for (const [i, alvo] of alvos.entries()) {
+    const antes = alvo.hp;
     aplicarImpacto(estado, ctx, alvo, {
       hab, fonte, acaoId, indice: lanca ? c.visitados.length : i + 1, secundario: true, deEncanto: true,
     }, saida);
+    if (cadeia) {
+      cadeia.push(celulaOcupada(alvo));
+      if (alvo.hp >= antes) break;
+    }
   }
 }
 
@@ -303,11 +313,38 @@ function voar(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, c: Lanca,
   if (!alvo || !mover(c, alvo, r.velocidadeLanca)) return;
   c.fila.shift();
   c.visitados.push(alvo.id);
-  atingir(estado, ctx, c, [alvo], 100, saida);
+  // O voo é a própria entrega do dano da Lança, mesmo ocorrendo após a conjuração.
+  atingir(estado, ctx, c, [alvo], r.danoDiretoPct, saida);
   if (c.visitados.length >= c.limite) c.ateTick = estado.tick;
 }
 
 type Tornado = Extract<Encanto, { tipo: 'tornado' }>;
+
+function perseguir(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, c: Tornado) {
+  const r = ctx.balance.mago;
+  // O primeiro grupo é caçado por vida. Ao voltar para o Mago, passa a caçar por proximidade.
+  const alvo = perto(estado, ctx, j, c, r.busca).sort((a,b) => (c.buscarProximo ? 0 : a.hp - b.hp)
+    || distancia(c,a) - distancia(c,b) || (a.id < b.id ? -1 : 1))[0];
+  if (!alvo) c.buscarProximo = true;
+  const centro = alvo ?? j;
+  // Funis simultâneos flanqueiam o mesmo alvo, mantendo-o dentro do raio dos dois.
+  let n = 0, indice = 0;
+  for (const outro of estado.encantos ?? []) {
+    if (outro.tipo !== 'tornado' || !ativo(outro,j,estado.tick)) continue;
+    if (outro === c) indice = n;
+    n++;
+  }
+  if (n > 1 || !alvo) {
+    const a = indice * Math.PI * 2 / n - Math.PI / 4;
+    const v = { x: centro.x + Math.cos(a), y: centro.y + Math.sin(a) };
+    const p = celula(v);
+    if (passavel(ctx.fase,p.x,p.y) && tiroLivre(estado,ctx,celula(c),p)) {
+      mover(c, v, r.velocidadeTornado);
+      return;
+    }
+  }
+  mover(c, centro, r.velocidadeTornado);
+}
 
 // A ordem é a da conjuração. Brasas e pulsos atrasados de uma magia anterior
 // não podem desfazer a chuva que acabou de mudar o elemento do tornado.
@@ -339,6 +376,7 @@ export function processarEncantos(estado: EstadoJogo, ctx: ContextoSimulacao, sa
     if (!j || !vivo(j)) c.ateTick = estado.tick;
     if (!j || c.ateTick <= estado.tick) continue;
     if (c.tipo === 'lanca') { voar(estado, ctx, j, c, saida); continue; }
+    if (c.tipo === 'golem') { animarGolem(estado, ctx, j, c, saida, atingir); continue; }
     if (c.tipo === 'forja' || c.tipo === 'olho') continue;
     if (c.tipo === 'elo' || c.tipo === 'prisma') {
       const p = c.tipo === 'elo' ? buscarEntidade(estado, c.alvoId) : j;
@@ -348,12 +386,11 @@ export function processarEncantos(estado: EstadoJogo, ctx: ContextoSimulacao, sa
     }
     if (c.tipo === 'tornado') {
       imbuir(estado, ctx, c);
-      const alvo = perto(estado, ctx, j, c, r.busca).sort((a,b) => a.hp - b.hp || distancia(c,a) - distancia(c,b) || (a.id < b.id ? -1 : 1))[0];
-      if (alvo) mover(c, alvo, r.velocidadeTornado);
+      perseguir(estado, ctx, j, c);
     }
     if (estado.tick < c.proximo) continue;
     c.proximo = estado.tick + ticksDe(r.pulsoMs);
-    const pct = { golem: r.golemPct, tornado: r.tornadoPct, chuva: r.chuvaPct, onda: 100, explosao: r.eloPct }[c.tipo];
+    const pct = { tornado: r.tornadoPct, chuva: r.chuvaPct, onda: 100, explosao: r.eloPct }[c.tipo];
     atingir(estado,ctx,c,perto(estado, ctx, j, c, c.raio),pct,saida);
   }
   estado.encantos = estado.encantos.filter(c => c.ateTick > estado.tick);

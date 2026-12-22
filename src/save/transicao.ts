@@ -79,6 +79,7 @@ export function avancarFase(r: RegistroProgresso, destino: DestinoDaTransicao, a
   const deixada = clonarEstado(r.estado);
   deixada.entidades = deixada.entidades.filter((e) => e.id !== jogador.id && e.invocacao?.donoId !== jogador.id);
   deixada.projeteis = [];
+  if (deixada.encantos) deixada.encantos = deixada.encantos.filter(c => c.donoId !== jogador.id);
   if (deixada.camposTaticos) deixada.camposTaticos = deixada.camposTaticos.filter((c) => c.donoId !== jogador.id);
   const chaveDestino = chaveDaFase(destino.ref);
   const guardada = r.fasesVisitadas[chaveDestino];
