@@ -29,6 +29,7 @@ import { ligarTeclado, type Teclado } from '../input/teclado';
 import { atalhosDaClasse } from '../input/atalhos';
 import { podeFerir } from '../modos/relacao';
 import { criarAlvoDeSuporte } from './alvo-suporte'; import { linhasDaSkill } from './descricao-skill'; import { criarMovimentoToque } from './movimento-toque';
+import { blocoDeBonus } from './bonus-habilidade';
 import { consumiveisComAtalho } from '../progression/inventario';
 import { detectarToque, mostrarDirecional, sinaisDoNavegador } from '../plataforma/dispositivo';
 import { lerPreferencias, type Preferencias } from '../plataforma/preferencias';
@@ -393,9 +394,9 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     if (slot < 0) return;
     const opcoes = bolsa.conhecidas
       .filter((c) => teclaRecusa(ctx, bolsa, slot, c.id) === null)
-      .map((c) => resolverHabilidade(ctx, c.id))
+      .map((c) => habilidadeDoAtor(ctx, j, c.id))
       .filter((h): h is Habilidade => !!h && !h.passiva)
-      .map((h) => ({ id: h.id, nome: h.nome, icone: h.icone, fonte: h, classe: classeDaHabilidade(ctx.conteudo, h.id), descricao: linhasDaSkill(ctx, j, h.id) }));
+      .map((h) => ({ id: h.id, nome: h.nome, icone: h.icone, fonte: h, classe: classeDaHabilidade(ctx.conteudo, h.id), descricao: linhasDaSkill(ctx, j, h.id), bonus: () => blocoDeBonus(ctx, h, j.bolsa) }));
     seletor.abrir(slot, id, opcoes, ancora);
   };
   const barra = criarBarraHabilidades(controleSkill.usar, corDoElemento, ctx.modo.comandosDeRede.includes('equiparHabilidade') ? pedirTroca : undefined);

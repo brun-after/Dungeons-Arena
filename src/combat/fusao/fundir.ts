@@ -1,5 +1,5 @@
-// 02/12/2026. O id conserva as partes, as runas, o material e a raridade. Cada par ou trio
-// compila um fenômeno. A infusão de um material numa única skill conserva a habilidade original.
+// 22/12/2026. O id conserva as partes, as runas, os materiais e a raridade. Cada par ou trio
+// compila um fenômeno. A infusão em uma única skill conserva a habilidade original.
 
 import type { ContextoSimulacao } from '../../core/contexto';
 import { idDoIconeDeMagia } from '../../data/icones';
@@ -13,8 +13,8 @@ import { doacoesDoPar, fenomenoDoPar } from './doacoes';
 import { domDe, DONS } from './dons';
 import { TATICAS } from '../taticas-comuns';
 import { construirEfeito, type EfeitoCanonico } from '../registro-efeitos';
-import { chaveDoPar, type Assinatura, type TipoPar } from './catalogo';
-import { lerIdDaFusao, type Receita } from './receita';
+import { chaveDoPar, type Assinatura, type MaterialNaMagia, type TipoPar } from './catalogo';
+import { lerIdDaFusao, materiaisDaReceita, type Receita } from './receita';
 import { bonusDaRaridade } from './regras';
 
 type Ctx = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
@@ -96,14 +96,38 @@ function formaValida(bruto: Record<string, unknown>): Entrega | undefined {
 
 const grauMaior = (gs: readonly Grau[]): Grau => GRAUS[Math.max(...gs.map((g) => GRAUS.indexOf(g)))] ?? 'B';
 
+/** A recarga de cada encaixe se aplica ao tempo que restou, sem arredondar entre encaixes. */
+export function fatorRecargaDosMateriais(materiais: readonly Pick<MaterialNaMagia, 'recargaPct'>[]): number {
+  return materiais.reduce((total, m) => total * (1 + m.recargaPct / 100), 1);
+}
+
+/** Os demais percentuais se somam. A entrega combina eixos distintos e, em conflito,
+ * prevalece o último na ordem canônica da receita. */
+function combinarMateriais(materiais: readonly MaterialNaMagia[]) {
+  const fator = (campo: 'danoPct' | 'custoPct' | 'duracaoPct') =>
+    1 + materiais.reduce((total, m) => total + m[campo], 0) / 100;
+  let entrega: Record<string, unknown> | undefined;
+  for (const m of materiais) if (m.entrega) entrega = { ...entrega, ...m.entrega };
+  return {
+    dano: fator('danoPct'), custo: fator('custoPct'), recarga: fatorRecargaDosMateriais(materiais), duracao: fator('duracaoPct'),
+    custoVidaPct: materiais.reduce((n, m) => n + m.custoVidaPct, 0),
+    saltos: materiais.reduce((n, m) => n + m.saltos, 0),
+    perfura: materiais.some(m => m.perfura),
+    efeitos: materiais.flatMap(m => m.efeitos),
+    entrega,
+  };
+}
+
 /** A definição da fusão (null quando o id não é de fusão ou alguma parte não serve). */
 export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): DefinicaoHabilidade | null {
   const receita = lerIdDaFusao(id);
   if (!receita) return null;
   const defs = receita.partes.map(resolver);
   if (!defs.every((d): d is DefinicaoHabilidade => !!d && !d.basico && !d.interna && d.base.passiva === null)) return null;
-  const material = receita.material ? ctx.conteudo.alquimia.materiais.get(receita.material) : undefined;
-  if (receita.material && !material) return null;
+  const idsMateriais = materiaisDaReceita(receita);
+  const materiais = idsMateriais.map(id => ctx.conteudo.alquimia.materiais.get(id));
+  if (!materiais.every((m): m is MaterialNaMagia => !!m)) return null;
+  const material = combinarMateriais(materiais);
   const r = ctx.balance.alquimia;
   const m = misturar(ctx, receita, defs);
   const [dNucleo, dForma] = defs;
@@ -120,7 +144,7 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   const desenho = defs.length === 3 && m.assinatura ? m.assinatura.fenomeno : par;
   const corpoDoado = doado && desenho === doado.fenomeno ? doado.elementoDoCorpo : undefined;
   const elemento = corpoDoado && corpoDoado !== 'fisico' ? corpoDoado : nucleo.elemento ?? m.elementos[0] ?? null;
-  const nomeDoPar = desenho ? desenho.nome : `${nucleo.nome} · ${ctx.conteudo.itens.get(receita.material ?? '')?.nome ?? ''}`;
+  const nomeDoPar = desenho ? desenho.nome : [nucleo.nome, ...idsMateriais.map(id => ctx.conteudo.itens.get(id)?.nome ?? id)].join(' · ');
   const nome = eco && !m.assinatura ? nomeDoPar + " · " + (defs[2]?.base.nome ?? eco) : nomeDoPar;
   const fenomeno: Fenomeno | undefined = desenho && { ...desenho, nome, ...(eco && !m.assinatura && { eco }) };
   if (fenomeno && doado && dForma && !m.assinatura) {
@@ -136,7 +160,7 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
       fenomeno.texto += ' ' + (doador?.base.nome ?? '') + ' — ' + DONS[tipo].texto;
     }
   }
-  const entrega = fenomeno && !material?.entrega ? undefined : formaValida(fenomeno ? { ...material?.entrega } : { ...(nucleo.entrega ?? ctx.conteudo.alquimia.formas.get(dNucleo.nucleo ?? '')), ...material?.entrega });
+  const entrega = fenomeno && !material.entrega ? undefined : formaValida(fenomeno ? { ...material.entrega } : { ...(nucleo.entrega ?? ctx.conteudo.alquimia.formas.get(dNucleo.nucleo ?? '')), ...material.entrega });
   const efeitos: EfeitoCanonico[] = fenomeno ? [] : nucleo.efeitos.map(e => naFatia(e, fatia));
   if (fenomeno?.efeito && fenomeno.efeito !== 'roubo_de_vida') {
     const efeito = construirEfeito(fenomeno.efeito);
@@ -159,10 +183,10 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
       if (e) efeitos[ja] = { ...e, duracaoMs: Math.round(e.duracaoMs * amp), valor: Math.round(e.valor * amp), pct: Math.round(e.pct * amp) };
     } else efeitos.push(naFatia(estado, r.runa.camadaPct / 100));
   }
-  const duracaoMat = 1 + (material?.duracaoPct ?? 0) / 100;
+  const duracaoMat = material.duracao;
   const finais = efeitos.map((e) => (duracaoMat !== 1 && e.duracaoMs > 0 ? { ...e, duracaoMs: Math.round(e.duracaoMs * duracaoMat) } : e));
   // O estado do material que a magia já tem reforça o dela (o maior de cada número); o novo entra inteiro.
-  for (const m of material?.efeitos ?? []) {
+  for (const m of material.efeitos) {
     const i = finais.findIndex((e) => e.tipo === m.tipo && e.em === m.em);
     const e = finais[i];
     if (e) finais[i] = { ...e, duracaoMs: Math.max(e.duracaoMs, m.duracaoMs), valor: Math.max(e.valor, m.valor), pct: Math.max(e.pct, m.pct) };
@@ -175,8 +199,8 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   const formulaDano = nucleo.formulaDano ?? defs.find((d) => d.base.formulaDano !== null)?.base.formulaDano ?? (fenomeno && !soAmparo ? r.fenomeno.danoBase : null);
   const formulaCura = nucleo.formulaCura ?? defs.find((d) => d.base.formulaCura !== null)?.base.formulaCura ?? null;
   const maior = (f: (h: Habilidade) => number) => Math.max(...defs.map((d) => f(d.base)));
-  const custo = Math.round(maior((h) => h.custoRecurso) * m.custoMult * (1 + (material?.custoPct ?? 0) / 100));
-  const recarga = Math.round(maior((h) => h.recargaMs) * m.recargaMult * (1 + (material?.recargaPct ?? 0) / 100));
+  const custo = Math.round(maior((h) => h.custoRecurso) * m.custoMult * material.custo);
+  const recarga = Math.round(maior((h) => h.recargaMs) * m.recargaMult * material.recarga);
   // D-198: a raridade multiplica o dano, a cura e a força dos estados.
   const raro = receita.raridade ?? 3;
   const mRaro = 1 + bonusDaRaridade(r, raro) / 100;
@@ -185,10 +209,12 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   const elementosFusao: ('fisico' | Elemento)[] = [];
   for (const el of [...defs.map((d) => d.base.elemento ?? 'fisico'), ...receita.runas]) if (!elementosFusao.includes(el)) elementosFusao.push(el);
   const saltosBase = fenomeno ? null : nucleo.saltos;
-  const saltosExtra = (fenomeno?.traco === 'salto' || fenomeno?.dom === 'salto' ? 1 : 0) + (material?.saltos ?? 0) + (assinatura?.saltos ?? 0);
+  const saltosExtra = (fenomeno?.traco === 'salto' || fenomeno?.dom === 'salto' ? 1 : 0) + material.saltos + (assinatura?.saltos ?? 0);
   const simbolos = defs.map((d) => d.base.icone);
-  const iconeMaterial = receita.material && ctx.conteudo.itens.get(receita.material)?.icone;
-  if (iconeMaterial) simbolos.push(iconeMaterial);
+  for (const item of idsMateriais) {
+    const icone = ctx.conteudo.itens.get(item)?.icone;
+    if (icone) simbolos.push(icone);
+  }
   const base: Habilidade = {
     ...nucleo,
     id,
@@ -204,14 +230,14 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
       raioArea: Math.min(r.fenomeno.raioMax, Math.max(r.fenomeno.raio, maior(h => h.raioArea))) + (fenomeno.eco === 'onda' ? 1 : 0),
       velocidadeProjetil: 0,
     }),
-    perfura: !!material?.perfura || (!fenomeno && nucleo.perfura),
+    perfura: material.perfura || (!fenomeno && nucleo.perfura),
     saltos: saltosBase ? { ...saltosBase, quantidade: saltosBase.quantidade + saltosExtra } : saltosExtra > 0 ? { quantidade: saltosExtra, raio: 3, pct: 75 } : null,
     formulaDano,
     formulaCura,
-    multDano: nucleo.multDano * fatia * ferem * (1 + (material?.danoPct ?? 0) / 100) * mRaro,
+    multDano: nucleo.multDano * fatia * ferem * material.dano * mRaro,
     multCura: nucleo.multCura * fatia * curam * mRaro,
     custoRecurso: Math.max(10, custo),
-    custoVida: nucleo.custoVida + (material?.custoVidaPct ?? 0),
+    custoVida: nucleo.custoVida + material.custoVidaPct,
     recargaMs: Math.max(500, recarga),
     conjuracaoMs: maior((h) => h.conjuracaoMs),
     efeitos: comRaridade,

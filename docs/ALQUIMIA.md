@@ -1,8 +1,9 @@
 # Alquimia: fusões, runas e materiais
 
-**Versão:** 2.0 · **Data:** 06/12/2026
+**Versão:** 2.1 · **Data:** 22/12/2026
 
 > **Histórico**
+> - **2.1 (22/12/2026)** — A fusão preserva as habilidades. Três materiais, runa de transmutação e essências elementais.
 > - **2.0 (06/12/2026)** — As fusões doam em vez de somar (D-214): uma parte conduz, a outra doa até duas partes.
 > - **1.9 (02/12/2026)** — Os encontros têm narrativa, figura e impacto próprios.
 > - **1.8 (29/11/2026)**: marco 58 (D-212). A skill sem dano (cura, escudo, campo, postura, invocação…) também enche a compreensão.
@@ -52,11 +53,14 @@ experimentadas no navegador ficam locais.
    skill. A carta da skill mostra o sigilo da compreensão.
 2. **Montar a mistura.** Na aba Alquimia da mochila, arraste ou toque os orbes até os vértices do círculo, na ordem
    núcleo, forma e eco. Ponha as runas e o material nos encaixes. A prévia mostra a magia nova contra as partes.
-   Uma habilidade sozinha precisa de um material. Com duas ou três, o material é opcional.
+   Uma habilidade sozinha precisa de pelo menos um material. Com duas ou três, os materiais são opcionais.
+   Há três encaixes de materiais, incluindo os que já estão nas fusões usadas como ingredientes.
 3. **Transmutar.** A bancada mostra a chance de sucesso. A base é a média da compreensão das habilidades selecionadas.
    A Inteligência cobre uma fração do que falta, igual a `INT / (50 + INT)`. Com média de 100%, o sucesso é garantido.
-   No sucesso, a mistura consome os ingredientes e começa o estudo no rank médio das habilidades, arredondado para baixo.
-   Na falha, o material fica na mochila e as runas são gastas. As habilidades da tentativa ficam feridas e saem da
+   No sucesso, a mistura gasta as runas e os materiais adicionados. As habilidades de origem permanecem equipadas
+   com os mesmos ranks, caminhos, raridades e compreensão. A nova magia inicia o estudo no rank médio das habilidades
+   selecionadas, arredondado para baixo. Os ranks herdados não custam outros pontos ao entrar no grupo.
+   Na falha, os materiais ficam na mochila e as runas são gastas. As habilidades da tentativa ficam feridas e saem da
    barra. Elas mantêm rank, caminhos e raridade. A recuperação exige dois ciclos completos do Mundo com o próprio
    personagem online (80 minutos na configuração atual). O tempo para durante uma desconexão, inclusive na reserva
    de reconexão. Depois é possível equipá-las de novo com compreensão zero, sem livro, ponto ou novo estudo.
@@ -86,10 +90,11 @@ mas não volta a acumular descontos. O ataque básico, a ultimate e os disparos 
 ## O id é a receita
 
 ```
-f__<núcleo>[__<forma>][__<eco>][__rr_<el>_<el>][__mm_<material>]
+f__<núcleo>[__<forma>][__<eco>][__rr_<el>_<el>][__mm_<material>]…[__g2 ou __g1]
 ```
 
-- `combat/fusao/receita.ts` lê e escreve o id. As runas vão em ordem alfabética, para a mesma mistura dar o mesmo id.
+- `combat/fusao/receita.ts` lê e escreve o id. As runas e os materiais vão em ordem alfabética. Cada material
+  acrescenta um segmento `__mm_`, inclusive se repetido. Receitas anteriores continuam válidas.
 - A fusão de fusão é achatada: `f__a__b` + `c` vira `f__a__b__c`. Passou de 3 partes, a mistura não fecha. As runas e o
   material de uma fusão que entra de novo continuam nela.
 - `definicaoDe` resolve os ids `f__` por `definicaoDaFusao` (`combat/fusao/fundir.ts`), com memória por catálogo. A
@@ -155,12 +160,25 @@ anota, e o caderno de fórmulas mostra as achadas e deixa as outras em branco.
 
 ## Materiais na magia
 
-A magia leva um material. O efeito dele está em `alquimia.json → materiais` e pode mexer em:
+A magia leva até três materiais, inclusive da mesma pilha. O efeito de cada um vem de `alquimia.json → materiais`.
+Os materiais podem mudar
 - dano, custo, recarga, duração, custo de vida, perfurar ou saltar;
 - estados extras (o mesmo estado reforça o que a magia já tem);
 - a forma (por exemplo, o fragmento de portal faz a magia sair de dois círculos atrás de quem lança).
 
-O efeito dos materiais na arma e no equipamento vem no marco 51 (a forja).
+A recarga é multiplicada pelos fatores dos materiais antes de arredondar, uma vez, para milissegundos.
+Por exemplo, três Filactérios rachados levam a Bola de fogo de 4 s a 3 s, 2,25 s e finalmente 1,688 s.
+O piso continua em 0,5 s. Os percentuais de dano, custo e duração dos materiais são somados por atributo.
+Os bônus de materiais ficam em dourado e o histórico de essências aparece em verde-água.
+
+## Essências nas habilidades
+
+Uma fusão aceita uma essência de qualquer elemento da receita, incluindo as runas elementais.
+A ponta física aceita a essência técnica e Trevas aceita a de sombra. A essência substitui um ponto de habilidade.
+O primeiro impulso de compreensão da habilidade vale até 25 pontos percentuais, limitado a 100%.
+Depois da atualização, cada uso registra o nome, o rank obtido e o ganho de compreensão efetivo.
+As fichas antigas só registravam se o impulso já tinha ocorrido. A antiga essência de fusão vira uma
+Runa de transmutação por unidade.
 
 ## As fusões fixas antigas
 
@@ -215,11 +233,13 @@ Cada transmutação sai num nível, contado de trás para frente:
 - O visual é a mesma magia com mais camadas: o 2º lapida o brilho, e o 1º soma a filigrana dourada, a estrela, o glifo
   e as colunas de luz (`render/vfx/manifestacao-raridade.ts`).
 - **Tentar de novo.**
-  - As partes consumidas voltam na hora, sem ponto e sem estudo, no rank 1, com a compreensão adiantada em 20% por
-    vez que já foram consumidas. Da 5ª vez em diante, nascem compreendidas.
+  - A primeira criação não exige Runa de transmutação. Para repetir uma fórmula conhecida, a bancada separa
+    uma unidade no encaixe próprio, sem ocupar uma runa elemental. Ela se gasta mesmo na falha ou sem melhoria.
+    A runa de fusão curinga continua servindo apenas como runa elemental. Quem já tinha habilidades consumidas
+    antes desta atualização conserva o direito de reaprendê-las.
   - Cada tentativa anterior da mesma fórmula soma +3% ao 1º nível e +5% ao 2º, até 50% e 60%.
-  - Fica sempre o melhor nível: um resultado inferior nunca toma o lugar do superior. Se não melhorar, a fusão de
-    antes fica, e o que entrou se gasta.
+  - Fica o melhor nível. Um resultado igual ou inferior preserva a fusão anterior e dispensa novo estudo.
+    Na melhoria, a habilidade assume a raridade nova ao concluir o estudo e conserva a tecla e o progresso.
   - No 1º nível, a fórmula está no teto.
 - Números em `balance.json → alquimia.raridade`.
 

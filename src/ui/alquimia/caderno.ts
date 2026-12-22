@@ -4,8 +4,11 @@ import { historiaDoFenomeno } from '../../combat/fusao/fenomenos';
 // as descobertas). Textos por textContent.
 
 import { botoesDeTecla } from '../botoes-de-tecla';
+import { blocoDeBonus } from '../bonus-habilidade';
 import type { Comando } from '../../core/comandos';
 import { definicaoDe, ingredienteDaReceita, resolverHabilidade } from '../../combat/compilar-habilidade';
+import { habilidadeDoAtor } from '../../combat/perfil';
+import { formatarChave } from '../../combat/chave-habilidade';
 import { ehFusao } from '../../combat/fusao/receita';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { Entidade } from '../../entities/entidade';
@@ -27,7 +30,9 @@ export function desenharCaderno(ctx: ContextoSimulacao, j: Entidade, emitir: (cm
   const ids = [...bolsa.conhecidas.map((c) => c.id), ...(bolsa.estudo ? [bolsa.estudo.id] : [])].filter(ehFusao);
   const paginas = el('div', 'paginas-caderno');
   for (const id of ids) {
-    const h = resolverHabilidade(ctx, id);
+    const h = bolsa.estudo?.id === id
+      ? resolverHabilidade(ctx, formatarChave({ id, rank: bolsa.estudo.rank ?? 1, caminhos: [], mods: [] }))
+      : habilidadeDoAtor(ctx, j, id);
     const partes = definicaoDe(ctx, id)?.fusao ?? [];
     if (!h) continue;
     const pagina = el('article', 'pagina-caderno');
@@ -35,6 +40,8 @@ export function desenharCaderno(ctx: ContextoSimulacao, j: Entidade, emitir: (cm
     if (cor) pagina.style.setProperty('--cor-elemento', cor);
     pagina.append(el('strong', 'nome-item', h.nome));
     pagina.append(el('p', 'detalhe-item', t('alquimia.receita', { partes: partes.map(p => ingredienteDaReceita(ctx, p)?.base.nome ?? p).join(' + ') })));
+    const bonus = blocoDeBonus(ctx, h, bolsa);
+    if (bonus) pagina.append(bonus);
     pagina.append(el('p', 'detalhe-item', h.fenomeno ? historiaDoFenomeno(h.fenomeno) : t('alquimia.forma', { texto: formaEmPalavras(h.entrega) })));
     if (bolsa.estudo?.id === id) pagina.append(el('p', 'detalhe-item', t('alquimia.aguardeEstudo')));
     else if (ctx.modo.comandosDeRede.includes('equiparHabilidade')) pagina.append(botoesDeTecla(ctx, bolsa, id, h.nome, emitir));

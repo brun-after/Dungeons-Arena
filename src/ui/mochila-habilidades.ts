@@ -25,12 +25,13 @@ import { t, type ChaveTexto } from '../i18n';
 import { DT_MS } from '../core/loop';
 import { aprendiveisDa, caminhosDoRank, motivoParaNaoSubir, reaprendivel, nivelParaRank, ticksDeEstudo, ticksRestantesDoEstudo, velocidadeDoEstudo } from '../progression/habilidades-personagem';
 import { definicaoDe } from '../combat/compilar-habilidade';
-import { familiaDaHabilidade } from '../progression/itens-progressao';
+import { familiasDeEssencia } from '../progression/itens-progressao';
 import { duracaoLegivel } from './tempo';
 import { descreverBonus, descreverCaminho, descreverHabilidade, nomeDoElemento } from './descrever';
 import { contagemPorPasta, organizar, type SkillParaOrganizar } from './grimorio-organizacao';
 import { carregarOrganizacao, desenharOrganizador, gravarOrganizacao, rotuloDoGrupo, seletorDePasta, type EstadoDoOrganizador } from './grimorio-pastas';
-import { icone } from './icones';
+import { icone, iconeDoItem } from './icones';
+import { efeitoDaEssencia } from './bonus-habilidade';
 import { gravura } from './gravuras/icone';
 import { classeDaHabilidade, comRuna } from './runa-dom';
 import { desenharPassivasGerais, desenharSintonia } from './painel-sintonia';
@@ -350,7 +351,7 @@ export function desenharHabilidades(
     } else if (podeEvoluir && proximo <= rankMax) {
       const essencias = conhecida ? bolsa.mochila.filter((i) => {
         const p = ctx.conteudo.itens.get(i.itemId)?.progressao;
-        return i.qtd > 0 && p?.tipo === 'rank' && p.familia === familiaDaHabilidade(ctx, id) && (!ui.essenciaInvId || ui.essenciaInvId === i.invId);
+        return i.qtd > 0 && p?.tipo === 'rank' && familiasDeEssencia(ctx, id).includes(p.familia) && (!ui.essenciaInvId || ui.essenciaInvId === i.invId);
       }) : [];
       const pagamentos: (string | undefined)[] = ui.essenciaInvId ? essencias.map((i) => i.invId) : [undefined, ...essencias.map((i) => i.invId)];
       for (const invId of pagamentos) {
@@ -362,6 +363,15 @@ export function desenharHabilidades(
           ui.essenciaInvId = null;
         };
         const motivo = motivoParaNaoSubir(ctx, j, id, undefined, invId);
+        const essencia = entrada && ctx.conteudo.itens.get(entrada.itemId);
+        if (essencia) {
+          const extra = !fundivel(ctx, id) || bolsa.compreensaoAcelerada?.includes(id) ? 0
+            : Math.min(100 - compreensaoDe(bolsa, id), ctx.balance.alquimia.compreensao.essenciaPct);
+          const previsao = el('div', 'previsao-essencia');
+          previsao.append(iconeDoItem(essencia.icone, essencia), ' ', el('strong', '', essencia.nome),
+            ' · ', efeitoDaEssencia(ctx, h, proximo, extra));
+          acoes.append(previsao);
+        }
         if (motivo === 'caminho_invalido' && opcoes.length > 0) {
           acoes.append(el('p', 'detalhe-item', rotulo), el('p', 'detalhe-item', t('habilidades.caminhos', { rank: proximo })));
           const grade = el('div', 'caminhos');
@@ -400,7 +410,7 @@ export function desenharHabilidades(
     return li;
   };
 
-  const conhecidasVisiveis = bolsa.conhecidas.filter((c) => !ui.essenciaInvId || (familiaSelecionada?.tipo === 'rank' && familiaDaHabilidade(ctx, c.id) === familiaSelecionada.familia));
+  const conhecidasVisiveis = bolsa.conhecidas.filter((c) => !ui.essenciaInvId || (familiaSelecionada?.tipo === 'rank' && familiasDeEssencia(ctx, c.id).includes(familiaSelecionada.familia)));
   if (ui.essenciaInvId && conhecidasVisiveis.length === 0) corpo.append(el('p', 'detalhe-item', t('progressao.semCompativeis')));
   const ativas = conhecidasVisiveis.filter((c) => !resolverHabilidade(ctx, c.id)?.passiva);
   const passivas = conhecidasVisiveis.filter((c) => resolverHabilidade(ctx, c.id)?.passiva);

@@ -58,12 +58,26 @@ export function substituirFusaoAntiga(bolsa: Bolsa, novoId: string, rankNovo: nu
   if (!antigoId || !antiga) return null;
   if (raridadeDaFusao(antigoId) <= raridadeDaFusao(novoId)) return 'descartada';
   const rank = Math.max(rankNovo, antiga.rank);
-  const i = bolsa.conhecidas.indexOf(antiga);
-  bolsa.conhecidas[i] = { id: novoId, rank, caminhos: rank === antiga.rank ? [...antiga.caminhos] : [] };
-  bolsa.barra = bolsa.barra.map((b) => (b === antigoId ? novoId : b));
-  if (bolsa.compreensao?.[antigoId] !== undefined) {
-    const { [antigoId]: compreensao, ...resto } = bolsa.compreensao;
-    bolsa.compreensao = { ...resto, [novoId]: Math.max(compreensao ?? 0, resto[novoId] ?? 0) };
-  }
+  // 22/12/2026: só a diferença obtida na bancada é gratuita. Os pontos e as essências
+  // já investidos continuam na mesma habilidade, mesmo que mude o sufixo de raridade.
+  if (rank > antiga.rank) antiga.rankHerdado = (antiga.rankHerdado ?? 1) + (rank - antiga.rank);
+  antiga.id = novoId;
+  antiga.rank = rank;
+  const trocar = (id: string) => id === antigoId ? novoId : id;
+  bolsa.barra = bolsa.barra.map(id => id === null ? null : trocar(id));
+  if (bolsa.paginas) bolsa.paginas = bolsa.paginas.map(trocar);
+  if (bolsa.compreensaoAcelerada) bolsa.compreensaoAcelerada = bolsa.compreensaoAcelerada.map(trocar);
+  const mover = <T>(mapa: Record<string, T> | undefined, combinar?: (anterior: T, atual: T) => T) => {
+    const valor = mapa?.[antigoId];
+    if (mapa && valor !== undefined) {
+      const atual = mapa[novoId];
+      mapa[novoId] = combinar && atual !== undefined ? combinar(valor, atual) : valor;
+      Reflect.deleteProperty(mapa, antigoId);
+    }
+  };
+  mover(bolsa.compreensao, Math.max);
+  mover(bolsa.creditoMana);
+  mover(bolsa.feridas);
+  mover(bolsa.variantes);
   return rank;
 }

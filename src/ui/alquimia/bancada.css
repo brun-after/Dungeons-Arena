@@ -1,0 +1,98 @@
+/* 22/12/2026. As peças ficam perto do círculo para arrastar no computador ou selecionar por toque. */
+.conteudo-alquimia { container-type: inline-size; }
+.conteudo-alquimia .bancada-alquimia {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 310px) minmax(0, 1.25fr);
+  overflow-wrap: anywhere;
+}
+.bancada-alquimia > * { min-width: 0; }
+.bancada-alquimia .roda-alquimia { order: 0; }
+.bancada-alquimia .palco-circulo { max-width: 100%; height: auto; aspect-ratio: 1; }
+.bancada-alquimia .acoes-alquimia { width: 100%; }
+.bancada-alquimia .bandeja-alquimia {
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--borda);
+  border-radius: 0;
+  background: none;
+}
+.bancada-alquimia .peca-alquimia {
+  min-height: 44px;
+  max-width: 100%;
+  text-align: left;
+  border-radius: 10px;
+}
+.bancada-alquimia .peca-alquimia:disabled { opacity: .55; cursor: default; }
+.bancada-alquimia .encaixes-alquimia {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.bancada-alquimia .grupo-encaixe {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+.bancada-alquimia .rotulo-encaixe {
+  grid-column: 1 / -1;
+  color: var(--texto-menu-suave, #cbdcda);
+  font-size: .9em;
+}
+.bancada-alquimia .encaixe-alquimia {
+  min-width: 0;
+  min-height: 52px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5px;
+  overflow-wrap: anywhere;
+}
+.bancada-alquimia .grupo-encaixe:nth-child(2) { grid-template-columns: repeat(auto-fit, minmax(114px, 1fr)); }
+.bancada-alquimia .grupo-encaixe:nth-child(2) .encaixe-alquimia { flex-direction: row; }
+.bancada-alquimia .encaixe-alquimia:only-of-type { grid-column: 1 / -1; }
+.bancada-alquimia .encaixe-alquimia.ocupado:not(:disabled) { cursor: pointer; }
+.bancada-alquimia .encaixe-alquimia.herdado { border-color: #78bbaf; opacity: 1; }
+.bancada-alquimia .marca-herdado { color: #8ae0cf; font-size: .8em; }
+.bancada-alquimia .encaixe-transmutacao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px dashed var(--borda);
+  border-radius: 6px;
+  background: rgba(12, 10, 18, .7);
+  font-size: .9em;
+}
+.bancada-alquimia .comparacao-magias { margin: .7em 0; display: grid; gap: 5px; }
+.bancada-alquimia .comparacao-magias > span { color: #cbdcda; font-size: .9em; }
+.bancada-alquimia .comparar-magia {
+  display: grid;
+  padding: 6px 8px;
+  border-left: 2px solid var(--borda);
+  background: rgba(12, 10, 18, .45);
+}
+.bancada-alquimia .comparar-magia:first-of-type {
+  border-left-color: #8ae0cf;
+  background: rgba(67, 147, 124, .15);
+}
+.caderno-formulas .pagina-caderno { overflow-wrap: anywhere; min-width: 0; }
+.caderno-formulas .paginas-caderno:not(.assinaturas-caderno) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+}
+.caderno-formulas .pagina-caderno .teclas-da-carta { flex-wrap: wrap; gap: 6px; }
+.caderno-formulas .teclas-da-carta .detalhe-item { white-space: nowrap; }
+.caderno-formulas .teclas-da-carta .botao-tecla { min-width: 44px; min-height: 44px; }
+@container (min-width: 630px) {
+  .paginas-caderno:not(.assinaturas-caderno) .pagina-caderno:only-child .bonus-habilidade:has(> section + section) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 780px) {
+  .conteudo-alquimia .bancada-alquimia { grid-template-columns: minmax(0, 1fr) minmax(252px, 1fr); }
+  .bancada-alquimia .previa-alquimia { grid-column: 1 / -1; }
+}
+@container (max-width: 510px) {
+  .conteudo-alquimia .bancada-alquimia { grid-template-columns: minmax(0, 1fr); }
+  .bancada-alquimia .orbes-alquimia { max-height: 192px; }
+  .bancada-alquimia .palco-circulo { width: 216px; }
+}

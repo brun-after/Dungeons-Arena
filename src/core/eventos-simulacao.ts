@@ -104,14 +104,12 @@ export type MotivoHabilidade =
   | 'estudando'
   | 'sem_estudo'
   | 'aceleracoes_esgotadas'
-  /**
-   * Marco 50 (21/11/2026, D-196): a transmutação recusada: as partes não servem (desconhecida, de classe, repetida, a
-   * fusão já existe), falta compreensão, passa de 3 skills, a runa não serve ou não cabe, o material não serve.
-   */
+  /** Recusas da transmutação. A runa de transmutação é exigida só ao refazer uma fórmula conhecida. */
   | 'fusao_partes'
   | 'habilidade_ferida'
   | 'fusao_teto'
   | 'fusao_runa'
+  | 'fusao_transmutacao'
   | 'fusao_material'
   /** Marco 52 (D-198): a fusão desta fórmula já está no 1º nível de raridade. */
   | 'fusao_maxima'

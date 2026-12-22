@@ -1,10 +1,10 @@
 // Marco 50 (21/11/2026, D-196): as fusões abertas. O id é a receita; a definição sai dela, igual em qualquer lado; o
-// orçamento divide o poder (par 112%, par harmônico 127%, trio 130%); a transmutação pede compreensão, consome as
-// partes, as runas e o material, e a fusão nasce no rank da média; as fusões fixas antigas viram abertas.
+// orçamento divide o poder (par 112%, par harmônico 127%, trio 130%). A transmutação cria uma habilidade adicional
+// no rank médio, preservando as originais. As fusões fixas antigas viram abertas.
 import { describe, expect, it } from 'vitest';
 import { definicaoDe, resolverHabilidade } from '../../src/combat/compilar-habilidade';
-import { misturar } from '../../src/combat/fusao/fundir';
-import { achatar, idDaFusao, lerIdDaFusao } from '../../src/combat/fusao/receita';
+import { fatorRecargaDosMateriais, misturar } from '../../src/combat/fusao/fundir';
+import { achatar, formulaDaFusao, idDaFusao, lerIdDaFusao, materiaisDaReceita } from '../../src/combat/fusao/receita';
 import { aplicarImpacto } from '../../src/combat/golpe';
 import { iniciarAcao, fonteDaHabilidade } from '../../src/combat/acao';
 import { conferirPersonagem, pedidoDoPersonagem } from '../../src/coop/personagem';
@@ -56,6 +56,21 @@ describe('a receita no id (D-196)', () => {
     expect(achatar(['f__projetil_fogo__explosao_raio', 'feixe_gelo'])).toEqual(['projetil_fogo', 'explosao_raio', 'feixe_gelo']);
     expect(achatar(['f__projetil_fogo__explosao_raio', 'f__feixe_gelo__nova_raio'])).toBeNull();
   });
+
+  it('representa até três materiais, na ordem canônica e sem descartar repetições ou mudar ids antigos', () => {
+    const receita = { partes: ['projetil_fogo'], runas: [], material: 'nucleo_igneo' };
+    const id = idDaFusao({ ...receita, materiais: ['nucleo_igneo', 'erva_lunar', 'erva_lunar'], raridade: 2 });
+    expect(id).toBe('f__projetil_fogo__mm_erva_lunar__mm_erva_lunar__mm_nucleo_igneo__g2');
+    expect(formulaDaFusao(id)).toBe(idDaFusao({ ...receita, materiais: ['erva_lunar', 'nucleo_igneo', 'erva_lunar'] }));
+    const volta = obter(lerIdDaFusao(id));
+    expect(volta.material).toBe('erva_lunar');
+    expect(materiaisDaReceita(volta)).toEqual(['erva_lunar', 'erva_lunar', 'nucleo_igneo']);
+    expect(idDaFusao(volta)).toBe(id);
+    expect(materiaisDaReceita(obter(lerIdDaFusao(idDaFusao(receita))))).toEqual(['nucleo_igneo']);
+    expect(materiaisDaReceita({ ...receita, materiais: [] })).toEqual([]);
+    expect(lerIdDaFusao('f__a__mm_b__mm_c__mm_d__mm_e')).toBeNull();
+    expect(definicaoDe(ctx, 'f__projetil_fogo__mm_nucleo_igneo__mm_inexistente')).toBeNull();
+  });
 });
 
 describe('a definição da fusão (D-196)', () => {
@@ -98,25 +113,83 @@ describe('a definição da fusão (D-196)', () => {
     const comMaterial = obter(resolverHabilidade(ctx, 'f__projetil_fisico__explosao_fisico__mm_filacterio_rachado'));
     expect(comMaterial.recargaMs).toBeLessThan(sem.recargaMs);
   });
+
+  it('compõe só a recarga, sem arredondar entre encaixes, e soma os demais percentuais', () => {
+    const base = 'f__projetil_fisico__explosao_fisico';
+    const simples = obter(definicaoDe(ctx, base)).base;
+    const tripla = obter(definicaoDe(ctx, base + '__mm_filacterio_rachado__mm_filacterio_rachado__mm_pluma_de_vento')).base;
+    expect(tripla.recargaMs).toBe(Math.round(simples.recargaMs * 0.75 * 0.75 * 0.85));
+    expect(fatorRecargaDosMateriais([{ recargaPct: -25 }, { recargaPct: -25 }])).toBe(0.5625);
+    expect(tripla.multDano).toBeCloseTo(simples.multDano * 1.2, 6);
+    const original = obter(definicaoDe(ctx, 'projetil_fogo')).base;
+    const barata = obter(definicaoDe(ctx, 'f__projetil_fogo__mm_dente_de_ouro__mm_dente_de_ouro')).base;
+    expect(barata.custoRecurso).toBe(Math.max(10, Math.round(original.custoRecurso * 0.6)));
+    const comRuna = obter(definicaoDe(ctx, base + '__rr_fogo')).base;
+    const longa = obter(definicaoDe(ctx, base + '__rr_fogo__mm_erva_lunar__mm_erva_lunar')).base;
+    const efeito = obter(comRuna.efeitos.find(e => e.duracaoMs > 0));
+    expect(longa.efeitos.find(e => e.tipo === efeito.tipo)?.duracaoMs).toBe(Math.round(efeito.duracaoMs * 1.4));
+  });
+
+  it('soma efeitos, saltos e modificações da entrega', () => {
+    const base = 'f__projetil_fisico__explosao_fisico';
+    const simples = obter(definicaoDe(ctx, base)).base;
+    const mista = obter(definicaoDe(ctx, base + '__mm_cristal_de_gelo__mm_erva_curativa__mm_osso_antigo')).base;
+    expect(mista.efeitos.map(e => e.tipo)).toEqual(expect.arrayContaining(['resfriado', 'cura']));
+    expect(mista.perfura).toBe(true);
+    const saltos = obter(definicaoDe(ctx, base + '__mm_nucleo_trovejante__mm_vidro_de_raio')).base;
+    expect(saltos.saltos?.quantidade).toBe((simples.saltos?.quantidade ?? 0) + 3);
+    const entrega = obter(definicaoDe(ctx, base + '__mm_areia_vitrea__mm_fragmento_portal__mm_mascara_partida')).base.entrega;
+    expect(entrega).toMatchObject({ marca: 'chao', origem: 'circulos_atras', cadencia: 'salva', quantidade: 3 });
+  });
 });
 
 describe('a transmutação (D-196)', () => {
-  it('consome as partes, a runa e o material e começa o estudo; a fusão nasce na média dos ranks', () => {
+  it('consome só runa e material, mantém as habilidades e cria uma nova na média dos ranks', () => {
     const c = mago({ explosao_fisico: 3, explosao_raio: 2 });
     item(c.j, 'r1', 'runa_fogo');
     item(c.j, 'm1', 'nucleo_igneo');
     c.b.barra[2] = 'explosao_fisico';
+    obter(c.b.conhecidas.find(k => k.id === 'explosao_fisico')).caminhos = ['eficiente'];
+    c.b.paginas = ['explosao_fisico'];
+    c.b.creditoMana = { explosao_fisico: 7 };
+    const antes = structuredClone(c.b);
     expect(fundir(c.estado, c.j, ctx, { partes: ['explosao_fisico', 'explosao_raio'], runas: ['r1'], material: 'm1' }, c.saida)).toBe(true);
     const id = 'f__explosao_fisico__explosao_raio__rr_fogo__mm_nucleo_igneo';
-    expect(c.b.conhecidas.some((k) => k.id === 'explosao_fisico' || k.id === 'explosao_raio')).toBe(false);
-    expect(c.b.barra).not.toContain('explosao_fisico');
+    expect(c.b.conhecidas).toEqual(antes.conhecidas);
+    expect(c.b.barra).toEqual(antes.barra);
+    expect(c.b.paginas).toEqual(antes.paginas);
+    expect(c.b.creditoMana).toEqual(antes.creditoMana);
+    expect(c.b.compreensao).toEqual(antes.compreensao);
+    expect(c.b.consumidas).toEqual(antes.consumidas);
     expect(c.b.mochila.some((i) => i.invId === 'r1' || i.invId === 'm1')).toBe(false);
     expect(c.b.estudo?.id).toBe(id);
     expect(c.b.estudo?.rank).toBe(2);
     c.b.estudo = { ...obter(c.b.estudo), restanteTicks: 1 };
     avancarEstudos(c.estado, ctx, c.saida);
     expect(c.b.conhecidas.find((k) => k.id === id)?.rank).toBe(2);
+    expect(c.b.conhecidas).toEqual(expect.arrayContaining(antes.conhecidas));
+    expect(c.b.barra[2]).toBe('explosao_fisico');
     expect(c.saida.some((e) => e.t === 'fusaoCriada')).toBe(true);
+  });
+
+  it('confere as quantidades da mesma pilha antes de gastar e inclui os materiais de cada fusão herdada', () => {
+    const a = 'f__explosao_raio__mm_osso_antigo__g2';
+    const b = 'f__projetil_fogo__mm_erva_lunar';
+    const c = mago({ [a]: 3, [b]: 2 });
+    item(c.j, 'm', 'filacterio_rachado');
+    const pedido = { partes: [a], runas: [], material: null, materiais: ['m', 'm'] };
+    expect(montarFusao(ctx, c.b, pedido)).toBe('fusao_material');
+    const pilha = obter(c.b.mochila.find(i => i.invId === 'm'));
+    pilha.qtd = 2;
+    expect(montarFusao(ctx, c.b, { ...pedido, partes: [a, b] })).toBe('fusao_material');
+    expect(montarFusao(ctx, c.b, { ...pedido, partes: [a, b], materiais: ['m'] })).toMatchObject({
+      receita: { materiais: ['osso_antigo', 'erva_lunar', 'filacterio_rachado'] },
+    });
+    expect(fundir(c.estado, c.j, ctx, pedido, c.saida)).toBe(true);
+    expect(c.b.mochila).not.toContain(pilha);
+    expect(c.b.conhecidas).toContainEqual({ id: a, rank: 3, caminhos: [] });
+    expect(c.b.compreensao?.[a]).toBe(100);
+    expect(formulaDaFusao(obter(c.b.estudo).id)).toBe('f__explosao_raio__mm_filacterio_rachado__mm_filacterio_rachado__mm_osso_antigo');
   });
 
   it('aceita compreensão parcial e recusa com runa demais, com skill de classe e acima de 3', () => {
@@ -202,6 +275,7 @@ describe('a transmutação (D-196)', () => {
     expect(fundir(c.estado, c.j, ctx, pedido, c.saida)).toBe(true);
     const h = obter(resolverHabilidade(ctx, obter(c.b.estudo).id));
     expect(h.recargaMs).toBeLessThan(obter(resolverHabilidade(ctx, 'projetil_fogo')).recargaMs);
+    expect(c.b.compreensao?.projetil_fogo).toBe(15);
     expect(c.b.mochila.some((i) => i.invId === 'm')).toBe(false);
   });
 

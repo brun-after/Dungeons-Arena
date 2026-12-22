@@ -325,7 +325,7 @@ function aplicarComandos(
         escolherRuna(ctx, ator, cmd.habilidade, cmd.runa, estado.tick);
         break;
       case 'fundir':
-        fundir(estado, ator, ctx, { partes: cmd.partes, runas: cmd.runas, material: cmd.material }, saida);
+        fundir(estado, ator, ctx, cmd, saida);
         break;
       case 'forjarMolde':
         forjarMolde(estado, ctx, ator, cmd.receita, cmd.base, cmd.segunda, saida);

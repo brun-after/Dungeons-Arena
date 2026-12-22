@@ -13,6 +13,7 @@ import type { Entidade } from '../entities/entidade';
 import { acao, elemento, LEITURAS } from './menu-acessivel';
 import { descreverEfeito, descreverHabilidade, linhaDaForma, linhasDeEscala, nomeDoElemento, segundos } from './descrever';
 import type { EstadoAbaHabilidades } from './mochila-habilidades';
+import { blocoDeBonus } from './bonus-habilidade';
 
 /** A carta e a comparação mostram os mesmos custos e tempos para o personagem atual. */
 export function linhasAvancadas(ctx: ContextoSimulacao, j: Entidade, h: Habilidade) {
@@ -72,6 +73,10 @@ export function leituraHabilidade(pai: HTMLElement, h: Habilidade, j: Entidade, 
       redesenhar();
     },nivel === i)); });
     pai.append(controles);
+  }
+  if (aberta) {
+    const bonus = blocoDeBonus(ctx,h,j.bolsa);
+    if (bonus) pai.append(bonus);
   }
   conteudoDaLeitura(pai,h,j,ctx,nivel);
   if (!h.passiva && aberta && ui.ver) {

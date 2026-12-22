@@ -11,7 +11,7 @@ import { beneficio } from './descanso';
 // `Entidade.habilidades` é sempre derivada da barra (`habilidadesDaBarra`), como a ficha deriva da bolsa.
 
 import { ligarAoAprender } from './passivas-gerais';
-import { familiaDaHabilidade } from './itens-progressao';
+import { familiasDeEssencia } from './itens-progressao';
 import { definicaoDe } from '../combat/compilar-habilidade';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EventoSimulacao, MotivoHabilidade } from '../core/eventos-simulacao';
@@ -82,7 +82,7 @@ export function motivoParaNaoSubir(ctx: ContextoSimulacao, e: Entidade, id: stri
   if (invId !== undefined) {
     const entrada = bolsa.mochila.find((i) => i.invId === invId && i.qtd > 0);
     const item = entrada ? ctx.conteudo.itens.get(entrada.itemId) : undefined;
-    if (!conhecida || item?.progressao?.tipo !== 'rank' || item.progressao.familia !== familiaDaHabilidade(ctx, id)) return 'essencia_incompativel';
+    if (!conhecida || item?.progressao?.tipo !== 'rank' || !familiasDeEssencia(ctx, id).includes(item.progressao.familia)) return 'essencia_incompativel';
   } else if (bolsa.pontosHabilidade <= 0 && !reaprende) return 'sem_pontos';
   if (e.nivel < nivelParaRank(ctx, id, novo)) return 'nivel_baixo';
   const opcoes = caminhosDoRank(ctx, id, novo);
@@ -127,7 +127,9 @@ export function subirRank(e: Entidade, ctx: ContextoSimulacao, id: string, camin
     bolsa.mochila = bolsa.mochila.filter((i) => i.qtd > 0);
     bolsa.ranksPorItens = (bolsa.ranksPorItens ?? 0) + 1;
     // Marco 50 (D-196): a essência da família também acelera a compreensão (uma vez por skill).
-    acelerarCompreensao(ctx, e, id);
+    const antes = bolsa.compreensao?.[id] ?? 0;
+    const depois = acelerarCompreensao(ctx, e, id) ?? antes;
+    (conhecida.essencias ??= []).push({ itemId: entrada.itemId, rank: conhecida.rank + 1, compreensao: depois - antes });
     saida.push({ t: 'usouItem', tick, id: e.id, itemId: entrada.itemId, hp: 0, mana: 0 });
   } else bolsa.pontosHabilidade--;
   conhecida.rank++;
@@ -252,7 +254,7 @@ export function concluirEstudo(e: Entidade, ctx: ContextoSimulacao, tick: number
   } else if (!bolsa.conhecidas.some((c) => c.id === estudo.id)) {
     // Marco 50 (D-196): a fusão nasce no rank da média das partes.
     const rank = Math.min(ctx.balance.habilidades.rankMax, Math.max(1, estudo.rank ?? 1));
-    bolsa.conhecidas.push({ id: estudo.id, rank, caminhos: [] });
+    bolsa.conhecidas.push({ id: estudo.id, rank, caminhos: [], ...(rank > 1 && definicaoDe(ctx, estudo.id)?.fusao && { rankHerdado: rank }) });
     ocuparTeclaLivre(ctx, bolsa, estudo.id);
     ligarAoAprender(ctx, bolsa, estudo.id);
     atualizar(e, ctx);

@@ -5,6 +5,8 @@ import { historiaDoFenomeno } from '../../combat/fusao/fenomenos';
 // textContent.
 
 import { resolverHabilidade } from '../../combat/compilar-habilidade';
+import { formatarChave, lerChave } from '../../combat/chave-habilidade';
+import { chaveDoAtor, habilidadeDoAtor } from '../../combat/perfil';
 import { faixaDaFormula } from '../../combat/dados';
 import { ENTREGA_PADRAO, type Entrega } from '../../combat/entrega/tipos';
 import type { Habilidade } from '../../combat/habilidades';
@@ -18,6 +20,7 @@ import { raridadeDaFusao } from '../../combat/fusao/receita';
 import { bonusDaRaridade } from '../../combat/fusao/regras';
 import { DT_MS } from '../../core/loop';
 import { descreverHabilidade, nomeDoEfeito } from '../descrever';
+import { blocoDeBonus } from '../bonus-habilidade';
 import type { Provisoria } from './bancada-estado';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string): HTMLElementTagNameMap[K] {
@@ -32,9 +35,17 @@ const media = (f: string | null) => {
   const x = faixaDaFormula(f);
   return (x.min + x.max) / 2;
 };
-/** O dano (ou a cura) médio por ponto de recurso. */
-const porMana = (h: Habilidade) => ((media(h.formulaDano) * h.multDano || media(h.formulaCura) * h.multCura) / Math.max(1, h.custoRecurso)).toFixed(2).replace('.', ',');
-const segundos = (ms: number) => (ms / 1000).toFixed(1);
+/** 22/12/2026. Uma linha por habilidade, com o rank e os modificadores do próprio personagem. */
+function comparar(h: Habilidade, nome = h.nome) {
+  const ficha = el('div', 'comparar-magia');
+  const tempo = (h.recargaMs / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+  ficha.append(el('strong', '', t('alquimia.compararRank', { nome, rank: h.rank })),
+    el('span', '', t('alquimia.compararCusto', { custo: h.custoRecurso, tempo })));
+  const porMana = (valor: number) => (valor / h.custoRecurso).toFixed(2).replace('.', ',');
+  if (h.custoRecurso > 0 && h.formulaDano) ficha.append(el('span', '', t('alquimia.compararDano', { valor: porMana(media(h.formulaDano) * h.multDano) })));
+  if (h.custoRecurso > 0 && h.formulaCura) ficha.append(el('span', '', t('alquimia.compararCura', { valor: porMana(media(h.formulaCura) * h.multCura) })));
+  return ficha;
+}
 
 /** A forma em palavras (só os eixos que fogem do padrão). */
 export function formaEmPalavras(e: Entrega | undefined): string {
@@ -49,11 +60,18 @@ export function formaEmPalavras(e: Entrega | undefined): string {
 export function desenharPrevia(ctx: ContextoSimulacao, j: Entidade, p: Provisoria | null, motivo: MotivoHabilidade | null): HTMLElement {
   const caixa = el('div', 'previa-alquimia');
   caixa.append(el('h4', 'subtitulo-modal', t('alquimia.previa')));
+  if (motivo) caixa.append(el('p', 'detalhe-item motivo-fusao', t('alquimia.previaInvalida', { motivo: t(`habilidades.motivo.${motivo}` as ChaveTexto) })));
   if (!p) {
     caixa.append(el('p', 'detalhe-item', t('alquimia.previaVazia')));
     return caixa;
   }
-  const h = resolverHabilidade(ctx, p.id);
+  // Uma fusão que já existe entra com o próprio rank. Suas partes originais podem nem estar na mochila.
+  const ja = j.bolsa ? (j.bolsa.conhecidas.some(c => c.id === p.id) ? p.id : mesmaFormulaConhecida(j.bolsa, p.id)) : null;
+  const rankDe = (id: string) => j.bolsa?.conhecidas.find(c => c.id === id)?.rank ?? 1;
+  const herdado = Math.floor(p.selecionadas.reduce((s, id) => s + rankDe(id), 0) / p.selecionadas.length);
+  const rank = Math.max(herdado, ja ? rankDe(ja) : 1);
+  const chave = lerChave(chaveDoAtor(ctx, j, p.id));
+  const h = chave && resolverHabilidade(ctx, formatarChave({ ...chave, rank }));
   if (!h) return caixa;
   const m = p.mistura;
   const nome = el('strong', 'nome-item nome-fusao', h.nome);
@@ -61,6 +79,17 @@ export function desenharPrevia(ctx: ContextoSimulacao, j: Entidade, p: Provisori
   if (cor) nome.style.color = cor;
   nome.prepend(gravura(h, true), ' ');
   caixa.append(nome);
+  caixa.append(el('p', 'detalhe-item', t('alquimia.nascimento', { rank, grau: h.grau, min: Math.round((ticksDeEstudo(ctx, j, p.id) * DT_MS) / 60000) })));
+  const bonus = blocoDeBonus(ctx, h);
+  if (bonus) caixa.append(bonus);
+  const comparacao = el('section', 'comparacao-magias');
+  comparacao.append(el('strong', '', t('alquimia.comparar')), el('span', '', t('alquimia.previaComum')), comparar(h, t('alquimia.resultado')));
+  for (const id of p.selecionadas) {
+    const parte = habilidadeDoAtor(ctx, j, id);
+    if (parte) comparacao.append(comparar(parte));
+  }
+  comparacao.append(el('span', '', t('alquimia.compararBase')));
+  caixa.append(comparacao);
   const ul = el('ul', 'descricao-habilidade');
   const linha = (texto: string, classe?: string) => { ul.append(el('li', classe, texto)); };
   const historia = h.fenomeno && historiaDoFenomeno(h.fenomeno);
@@ -77,27 +106,16 @@ export function desenharPrevia(ctx: ContextoSimulacao, j: Entidade, p: Provisori
   if (m.elementos.length > 0) linha(t('alquimia.elementos', { lista: m.elementos.map((x) => t(`elemento.${x}` as ChaveTexto)).join(', ') }));
   if (!h.fenomeno || h.entrega) linha(t('alquimia.forma', { texto: formaEmPalavras(h.entrega) }));
   if (h.efeitos.length > 0) linha(t('alquimia.efeitos', { lista: [...new Set(h.efeitos.map((e) => nomeDoEfeito(e.tipo)))].join(', ') }));
-  const partes = p.receita.partes.map((x) => resolverHabilidade(ctx, x)).filter((x): x is Habilidade => !!x);
-  linha(t('alquimia.compararDano', { fusao: porMana(h), partes: partes.map(porMana).join(' / ') }));
-  linha(t('alquimia.compararRecarga', { fusao: segundos(h.recargaMs), partes: partes.map((x) => segundos(x.recargaMs)).join(' / ') }));
-  linha(t('alquimia.compararCusto', { fusao: h.custoRecurso, partes: partes.map((x) => x.custoRecurso).join(' / ') }));
-  const ranks = p.receita.partes.map((x) => j.bolsa?.conhecidas.find((c) => c.id === x)?.rank ?? 1);
-  const rank = Math.max(1, Math.floor(ranks.reduce((a, b) => a + b, 0) / Math.max(1, ranks.length)));
-  linha(t('alquimia.nascimento', { rank, grau: h.grau, min: Math.round((ticksDeEstudo(ctx, j, p.id) * DT_MS) / 60000) }));
   // Marco 52 (21/11/2026, D-198): as chances de cada nível de raridade, pela Inteligência de quem transmuta.
   const tentativas = j.bolsa ? tentativasDaFormula(j.bolsa, p.id) : 0;
   const ch = chancesDeRaridade(ctx.balance.alquimia, j.atributos, tentativas);
   if (tentativas > 0) linha(t('alquimia.tentativas', { n: tentativas }), 'linha-ressonante');
   const r = ctx.balance.alquimia;
   linha(t('alquimia.raridades', { p3: Math.round(ch[3]), p2: Math.round(ch[2]), b2: bonusDaRaridade(r, 2), p1: Math.round(ch[1]), b1: bonusDaRaridade(r, 1) }), 'linha-raridade');
-  const ja = j.bolsa ? (j.bolsa.conhecidas.some((c) => c.id === p.id) ? p.id : mesmaFormulaConhecida(j.bolsa, p.id)) : null;
   if (ja) linha(t('alquimia.refazer', { n: raridadeDaFusao(ja) }), 'linha-instavel');
-  const material = p.receita.material ? ctx.conteudo.alquimia.materiais.get(p.receita.material) : undefined;
-  if (material && p.receita.material) linha(t('alquimia.materialNaMagia', { nome: ctx.conteudo.itens.get(p.receita.material)?.nome ?? p.receita.material, texto: material.texto }));
   caixa.append(ul);
   const desc = el('ul', 'descricao-habilidade descricao-fusao');
   for (const l of descreverHabilidade(h, {})) if (l !== historia) desc.append(el('li', undefined, l));
   caixa.append(desc);
-  if (motivo) caixa.append(el('p', 'detalhe-item motivo-fusao', t('alquimia.previaInvalida', { motivo: t(`habilidades.motivo.${motivo}` as ChaveTexto) })));
   return caixa;
 }

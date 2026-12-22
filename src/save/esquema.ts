@@ -20,10 +20,11 @@ import { prepararMagos } from './migracao-mago';
 import { migrarSemFeras, prepararDruidas } from './migracao-61';
 import { migrarMana } from './migracao-mana';
 import { migrarMagiasUnificadas } from './magias-unificadas';
+import { atualizarItensDaBolsa, itemAtual } from '../progression/itens-retirados';
 import { MAX_REGRAS, RE_REGRA_ESTILO } from '../world/estilo';
 import type { ParametrosGeracao } from '../world/gerador';
 
-export const VERSAO_SCHEMA = 35;
+export const VERSAO_SCHEMA = 36;
 // Marco 23 (24/10/2026, D-092): dez slots de personagem por jogador (eram três).
 export const MAX_SLOTS = 10;
 export const SLOTS: readonly number[] = Array.from({ length: MAX_SLOTS }, (_, i) => i + 1);
@@ -425,6 +426,24 @@ export const MIGRACOES: Readonly<Record<number, Migracao>> = {
   // Marco 61 (12/12/2026, D-223): o Aventureiro virou o Druida; saem o companheiro e os campos das feras.
   33: (r) => migrarSemFeras(r),
   34: migrarMana,
+  // 22/12/2026. Troca a essência de fusão na mochila, chão e estoques, inclusive em fases já visitadas.
+  35: (r) => {
+    const trocar = (id: unknown) => typeof id === 'string' ? itemAtual(id) : id;
+    const fase = (v: unknown) => {
+      if (!ehObjeto(v) || !Array.isArray(v.entidades) || !Array.isArray(v.objetos)) return v;
+      const entidades = v.entidades.map((e: unknown) =>
+        ehObjeto(e) && ehObjeto(e.bolsa) ? { ...e, bolsa: atualizarItensDaBolsa(e.bolsa) } : e);
+      const objetos = v.objetos.map((o: unknown) => ehObjeto(o) ? {
+        ...o,
+        ...(typeof o.itemId === 'string' && { itemId: trocar(o.itemId) }),
+        ...(Array.isArray(o.itens) && { itens: o.itens.map(trocar) }),
+      } : o);
+      return { ...v, entidades, objetos };
+    };
+    const fasesVisitadas = ehObjeto(r.fasesVisitadas)
+      ? Object.fromEntries(Object.entries(r.fasesVisitadas).map(([id, v]) => [id, fase(v)])) : r.fasesVisitadas;
+    return { ...r, estado: fase(r.estado), fasesVisitadas };
+  },
 };
 
 /** D-127: toda entidade ganha `dominio: 10` nos atributos (e na base da ficha, quem tem bolsa). */

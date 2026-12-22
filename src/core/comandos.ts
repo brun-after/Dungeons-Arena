@@ -77,8 +77,8 @@ export type Comando =
   /** Marco 39 (D-151): a runa do encaixe de uma skill de classe ou ultimate (null = volta para a padrão). */
   | { t: 'tecnicaEstilo'; acao: import('../progression/tecnicas').AcaoTecnica; habilidade?: string }
   | { t: 'escolherRuna'; habilidade: string; runa: 'fisico' | Elemento | null }
-  /** Marco 50 (21/11/2026, D-196): transmuta 2 ou 3 skills (núcleo, forma, eco), com runas (invIds) e 1 material (invId). */
-  | { t: 'fundir'; partes: string[]; runas: string[]; material: string | null }
+  /** O primeiro material mantém a leitura dos pedidos antigos. A runa de repetição tem encaixe próprio. */
+  | { t: 'fundir'; partes: string[]; runas: string[]; material: string | null; materiais?: readonly string[]; runaTransmutacao?: string | null }
   /** Marco 51 (21/11/2026, D-197): no ferreiro, a receita (invId) transforma a peça base (invId), às vezes com a segunda. */
   | { t: 'forjarMolde'; receita: string; base: string; segunda: string | null }
   /** D-197: põe o material (invId) num engaste livre da peça (invId). */

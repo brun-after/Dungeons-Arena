@@ -10,9 +10,8 @@ export interface CenaDoCirculo {
   /** A cor de cada vértice (núcleo, forma, eco); null = vazio. */
   vertices: readonly (string | null)[];
   tom: TomDoCirculo;
-  /** Quantas runas e material estão no anel (acendem marcas no anel). */
-  runas: readonly string[];
-  material: string | null;
+  /** Cada encaixe ocupado acende quatro marcas do anel. */
+  ocupados: number;
 }
 
 const TONS: Record<TomDoCirculo, string> = { vazio: '#6d6480', neutro: '#9b7bff', ressonante: '#f2c14e', instavel: '#e0503c' };
@@ -72,7 +71,7 @@ export function criarCirculo(tamanho: number, cena: () => CenaDoCirculo): Circul
       g.stroke();
     }
     const giro = parado ? 0 : tSeg * 0.25;
-    const acesas = c.runas.length * 4 + (c.material ? 4 : 0);
+    const acesas = c.ocupados * 4;
     for (let i = 0; i < 24; i++) {
       const ang = giro + (i / 24) * Math.PI * 2;
       g.save();
