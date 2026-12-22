@@ -107,7 +107,8 @@ function aproximar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, alvo
 
 export function processarSeguirAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   for (const e of estado.entidades) {
-    if (emViagem(e, estado.tick) || e.movimentoClasse?.modo?.astral || e.movimentoClasse?.modo?.saltosV !== undefined || !e.seguirAlvo || !vivo(e)) continue;
+    const modo = e.movimentoClasse?.modo;
+    if (emViagem(e, estado.tick) || modo?.astral || modo?.saltosV !== undefined || modo?.trampolim !== undefined || !e.seguirAlvo || !vivo(e)) continue;
     if (ctx.modo.acampamento && dentroDoAcampamento(estado, e)) {
       if (e.seguindo?.andando) pararMovimento(e);
       delete e.seguindo;

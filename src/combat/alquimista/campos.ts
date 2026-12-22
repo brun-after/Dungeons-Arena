@@ -16,6 +16,7 @@ import { contem, expirarCapturas, idFormula, LIMITE, livre, MAX_CAPTURAS_VISUAIS
   type Bomba, type Formula, type Residuo } from './tipos';
 import { reagiuDaVia } from './vias';
 import { registrarReacao, registrarRumo } from './sequencias';
+import { vincular } from './aderencia';
 
 export function deixarResiduo(s: EstadoJogo, e: Entidade, c: Celula, a: Formula, b?: Formula): Residuo {
   const todos = s.residuos ??= [];
@@ -118,6 +119,7 @@ export function atingirCampo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   const gota = a === 'resina' && !segunda ? s.residuos?.find(o => o.frascoId === b.id && o.ateTick > s.tick) : undefined;
   const r = gota ?? deixarResiduo(s,e,b,a,segunda);
   if (!s.residuos?.includes(r)) return;
+  if (b.aliadoXp) r.aliadoXp = b.aliadoXp;
   if (b.fragmento && contem(r,'eter')) {
     r.caco=true;
     r.raio=1.85;
@@ -210,48 +212,10 @@ function fim(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, out
 }
 // O contato repetido com cola não acumula camadas de gelo nem congela a vítima.
 function desacelerar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, r: Residuo, out: EventoSimulacao[]) {
-  if (o.efeitos.some(f=>f.ateTick>s.tick && (f.tipo==='atolado' || f.tipo==='resfriado' || f.tipo==='sem_movimento'))) return;
+  if (o.efeitos.some(f=>f.ateTick>s.tick && (f.tipo==='imune_dano' || f.tipo==='atolado' || f.tipo==='resfriado' || f.tipo==='sem_movimento'))) return;
   aplicarEfeito(s,ctx,o,construirEfeito('atolado',{duracaoMs:650,pct:30}),{id:e.id,...ponto(r)},null,out);
 }
 
-// Cada contato herda apenas a cola e o prazo da gota original. Não cria novos
-// campos, frascos, explosões ou polos. O primeiro vínculo de cada alvo prevalece.
-function espalharResina(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, out: EventoSimulacao[]) {
-  const vistos = new Set<string>();
-  const fontes: Entidade[] = [];
-  const aderidos: NonNullable<Residuo['aderidos']> = [];
-  function incluir(o: Entidade, de?: string) {
-    if (vistos.has(o.id) || !vivo(o) || !podeFerir(e,o,ctx.modo) ||
-        o.efeitos.some(f=>f.tipo==='imune_dano' && f.ateTick>s.tick)) return;
-    vistos.add(o.id);
-    fontes.push(o);
-    desacelerar(s,ctx,e,o,r,out);
-    if (o.id === r.presa) return;
-    aderidos.push({id:o.id,...(de && {de})});
-  }
-  const host = r.presa && buscarEntidade(s,r.presa);
-  if (host) incluir(host);
-  for (const a of r.aderidos??[]) {
-    const o = buscarEntidade(s,a.id);
-    if (o) incluir(o,a.de);
-  }
-  if (r.escorreAte && !r.presa) for (const o of proximos(s,ctx,e,r,r.raio)) incluir(o);
-  // A fila cresce durante a visita, inclusive se toda a fileira já estiver em contato.
-  for (const o of fontes) {
-    for (const vizinho of proximos(s,ctx,e,o,1.65)) incluir(vizinho,o.id);
-  }
-  if (aderidos.length) r.aderidos = aderidos;
-  else delete r.aderidos;
-  for (const a of aderidos) {
-    if (!a.de) continue;
-    const de = buscarEntidade(s,a.de), alvo = buscarEntidade(s,a.id);
-    if (!de || !alvo || !vistos.has(a.de) || distancia(de,alvo)>3 || !tiroLivre(s,ctx,de,alvo)) {
-      delete a.de;
-    } else if (distancia(de,alvo)>1.65 && (alvo.tracao?.fim??0)<=s.tick) {
-      deslocar(s,ctx,alvo,de,-1);
-    }
-  }
-}
 
 function pulsar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, out: EventoSimulacao[]) {
   const lista = proximos(s,ctx,e,r,r.raio).slice(0,r.caco?3:8);
@@ -336,7 +300,13 @@ export function processarCampos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
       atrair(s,ctx,e,r);
     }
     if (idade%6===0 && contem(r,'resina') && !contem(r,'oleo') && (r.presa || r.aderidos || r.escorreAte)) {
-      espalharResina(s,ctx,e,r,out);
+      const bomba = r.frascoId !== undefined && s.bombas?.find(b=>b.id===r.frascoId && b.presa===r.presa);
+      if (bomba && bomba.aderidos && r.presa) {
+        for (const id of [r.presa,...bomba.aderidos.map(a=>a.id)]) {
+          const o = buscarEntidade(s,id);
+          if (o && vivo(o) && podeFerir(e,o,ctx.modo)) desacelerar(s,ctx,e,o,r,out);
+        }
+      } else for (const o of vincular(s,ctx,e,r,out)) desacelerar(s,ctx,e,o,r,out);
     }
     if (idade%18===0) pulsar(s,ctx,e,r,out);
   }

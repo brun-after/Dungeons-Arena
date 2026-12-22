@@ -29,7 +29,7 @@
     "alquimista": [
       { "id": "solve_et_coagula", "principal": true, "nivel": 1, "tipo": "coagula", "alcance": 6, "crescimento": 0.5, "velocidade": 14, "recargaMs": 4000, "icone": "hab_solve_et_coagula", "cor": "#d8c07a", "marcos": { "30": { "cargas": 2 } } },
       { "id": "caminho_de_prata", "nivel": 1, "tipo": "prata", "alcance": 10, "crescimento": 1, "velocidade": 12, "duracaoMs": 6000, "recargaMs": 7000, "icone": "hab_caminho_de_prata", "cor": "#c8d3dc", "marcos": { "30": { "elemental": 1 } } },
-      { "id": "vestir_filo", "nivel": 1, "tipo": "salto", "alcance": 5, "raio": 2, "recargaMs": 14000, "icone": "hab_vestir_filo", "cor": "#ea8a47", "marcos": { "50": { "cargas": 2 } } }
+      { "id": "vestir_filo", "nivel": 1, "tipo": "salto", "alcance": 5, "raio": 2, "duracaoMs": 6000, "recargaMs": 14000, "icone": "hab_vestir_filo", "cor": "#ea8a47", "marcos": { "50": { "cargas": 2 } } }
     ]
   }
 }

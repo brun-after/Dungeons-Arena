@@ -23,7 +23,7 @@ import { criarBomba } from './bombas';
 import { deixarResiduo } from './campos';
 import { aplicarMutacao, beber, imbuir } from './corpo';
 import { aplicarFormula, ferir } from './impactos';
-import { formulaDe, idFormula, livre, retorta, type Bomba, type Formula } from './tipos';
+import { formulaDe, idFormula, livre, retorta, type Bomba, type Formula, type Uso as UsoDaFormula } from './tipos';
 import { adiante, amigos, empurrarDaVia, estilhacos, fenda, hostis, miraMovel, ponto, presa, processarCampoDaVia,
   proteger, saltar, vapor, visivel } from './vias-campo';
 import { consumirDupla, dados, dupla, memoriaDaVia, type EstadoDaVia } from './vias-estado';
@@ -244,7 +244,7 @@ function bebidaDaVia(u: Uso, s: Especializacao, t: EstadoTecnica, a: Formula, b?
 
 // true significa que a técnica substituiu a entrega normal da fórmula.
 export function usoDaVia(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: Formula, b: Formula | undefined,
-  mira: Celula, aliado: Entidade | undefined, bebida: boolean, saida: EventoSimulacao[]) {
+  mira: Celula, aliado: Entidade | undefined, bebida: boolean, saida: EventoSimulacao[], limite?: UsoDaFormula['limiteBombas']) {
   const s = subclasseDe(ctx,e);
   if (!s) return false;
   const t = memoriaDaVia(e,s.estilo.id);
@@ -267,7 +267,7 @@ export function usoDaVia(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
   if (b && dupla(t,estado.tick,'Ampola Bipartida')) {
     if (aliado) imbuir(estado,ctx,e,aliado,a,undefined);
     else if (alvo) assistido(u,alvo,a);
-    if (alvo || !aliado) criarBomba(estado,ctx,e,b,undefined,alvo ?? mira);
+    if (alvo || !aliado) criarBomba(estado,ctx,e,b,undefined,alvo ?? mira,limite);
     consumirDupla(t);
     return true;
   }

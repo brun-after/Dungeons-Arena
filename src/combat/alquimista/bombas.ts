@@ -15,17 +15,23 @@ import { raioDeRuptura } from './alcance';
 import { habilidadeDoAtor } from '../perfil';
 import { muralhaEm } from '../tatica';
 import { atingirCampo, deixarResiduo } from './campos';
+import { acompanharGrupo } from './aderencia';
 import { deslocar, distancia, explosao, ferir, ponto, presa, propriedade, proximos } from './impactos';
 import { acenderTrilha, emVoo, marcarTrilha, quicarHospedeiro } from './misturas';
 import { aderir, amparar, onda, seguirCalor, toparComPedra } from './marcos';
 import { caminhoFormula, resolverOficio, retortaDe } from './oficio';
-import { comPavio, contem, controlavel, idFormula, LIMITE, livre, par, type Bomba, type Formula } from './tipos';
+import { comPavio, contem, controlavel, idFormula, LIMITE, livre, par, retorta, type Bomba, type Formula } from './tipos';
 import { colisaoDaVia } from './vias';
 import { atravessouReagente, conduzir, decantar, reagir, registrarRumo } from './sequencias';
 
-export function cabemBombas(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade) {
-  return (s.bombas?.filter(b => b.donoId === e.id && !b.fragmento).length ?? 0) <
-    (retortaDe(ctx, e) === 'multiplicacao' ? LIMITE.extras : LIMITE.bombas);
+export function limiteDeBombas(ctx: ContextoSimulacao, e: Entidade) {
+  return retortaDe(ctx,e) === 'multiplicacao' ? LIMITE.extras : LIMITE.bombas;
+}
+
+export function cabemBombas(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, reservadas = 0, limite = limiteDeBombas(ctx,e)) {
+  let ocupadas = reservadas;
+  for (const b of s.bombas ?? []) if (b.donoId === e.id && !b.fragmento) ocupadas++;
+  return ocupadas < limite;
 }
 function apontar(b: Bomba, dx: number, dy: number, v: number) {
   const n = Math.hypot(dx, dy) || 1;
@@ -41,9 +47,9 @@ function velocidadeDeImpacto(b: Bomba) {
   return Math.hypot(b.vx,b.vy);
 }
 
-export function criarBomba(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: Formula, b: Formula | undefined, mira: Celula): Bomba | undefined {
+export function criarBomba(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: Formula, b: Formula | undefined, mira: Celula, limite = limiteDeBombas(ctx,e)): Bomba | undefined {
   const h = habilidadeDoAtor(ctx, e, idFormula(a), s.tick);
-  if (!h || !cabemBombas(s, ctx, e)) return;
+  if (!h || !cabemBombas(s, ctx, e, 0, limite)) return;
   const compressao = retortaDe(ctx, e) === 'compressao';
   const d = distancia(e,mira);
   const impulsoInicial = d / Math.max(6, Math.ceil(d / (compressao ? 0.28 : 0.205)));
@@ -76,6 +82,8 @@ function soltar(s: EstadoJogo, b: Bomba) {
     const gota = s.residuos?.find(r => r.frascoId === b.id);
     if (gota) gota.ateTick = s.tick;
     delete b.presa;
+    delete b.aderidos;
+    delete b.arrastar;
     delete b.fixada;
     delete b.transportada;
     delete b.adesivo;
@@ -94,13 +102,14 @@ function pousar(s: EstadoJogo, b: Bomba) {
 
 export function manipular(s: EstadoJogo, e: Entidade, atrair: boolean, mira?: Celula, desdeIndice = 0) {
   const bombas = s.bombas ?? [];
+  let orientou = false;
   for (let i = desdeIndice; i < bombas.length; i++) {
     const b = bombas[i];
     if (!b || b.donoId !== e.id || !controlavel(b)) continue;
     // A força do comando permite reposicionar a carga, sem renovar o alcance a cada toque.
     const passos=Math.min(12,Math.floor((10-distancia(e,b))/.36));
     if (!atrair && passos<=0) continue;
-    soltar(s,b);
+    if (!b.presa) soltar(s,b);
     delete b.pousada;
     delete b.ultimo;
     delete b.polo;
@@ -113,16 +122,28 @@ export function manipular(s: EstadoJogo, e: Entidade, atrair: boolean, mira?: Ce
     if (atrair) {
       if (Math.hypot(dx,dy) > 0.01) { b.rumoX = dx; b.rumoY = dy; }
       recolher(s,e,b);
-      continue;
+    } else {
+      // No mesmo ponto, a direção anterior sobrevive ao recolhimento. Um eixo nulo
+      // é válido (tiro vertical) e não deve ser substituído por uma diagonal.
+      if (Math.hypot(dx,dy) > 0.01) apontar(b, dx, dy, 0.36);
+      else if (mira && distancia(mira,e)>0.01) apontar(b,mira.x-e.x,mira.y-e.y,0.36);
+      else if (b.rumoX || b.rumoY) apontar(b,b.rumoX ?? 0,b.rumoY ?? 0,0.36);
+      else if (e.rumoX || e.rumoY) apontar(b,e.rumoX,e.rumoY,0.36);
+      else apontar(b,1,0,0.36);
+      b.chegada = s.tick + passos;
     }
-    // No mesmo ponto, a direção anterior sobrevive ao recolhimento. Um eixo nulo
-    // é válido (tiro vertical) e não deve ser substituído por uma diagonal.
-    if (Math.hypot(dx,dy) > 0.01) apontar(b, dx, dy, 0.36);
-    else if (mira && distancia(mira,e)>0.01) apontar(b,mira.x-e.x,mira.y-e.y,0.36);
-    else if (b.rumoX || b.rumoY) apontar(b,b.rumoX ?? 0,b.rumoY ?? 0,0.36);
-    else if (e.rumoX || e.rumoY) apontar(b,e.rumoX,e.rumoY,0.36);
-    else apontar(b,1,0,0.36);
-    b.chegada = s.tick + passos;
+    // 21/12/2026: um gesto por comando, mesmo se o frasco pousar entre dois
+    // quadros. Não inicia ação nem interfere na mira ou na passada do personagem.
+    if (!orientou) {
+      const angulo = atrair ? Math.atan2(b.rumoY ?? e.rumoY,b.rumoX ?? e.rumoX) : Math.atan2(b.vy,b.vx);
+      retorta(e).gesto = { tipo:b.controle, inicio:s.tick, fim:s.tick+ticksDe(420), angulo };
+      orientou = true;
+    }
+    if (b.presa) {
+      b.arrastar = b.controle;
+      b.vx = b.vy = 0;
+      b.chegada = s.tick;
+    }
   }
 }
 export function interagirComBomba(s: EstadoJogo, ctx: ContextoSimulacao, p: { x: number; y: number; dirX: number; dirY: number; donoId: string; habilidadeId: string }) {
@@ -156,6 +177,7 @@ function dividir(s: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, b: Bomba
       x: b.x, y: b.y, vx: Math.cos(ang) * 0.155, vy: Math.sin(ang) * 0.155, quicou: 0,
       alvoX: b.alvoX, alvoY: b.alvoY, chave: b.chave, fonte: { ...b.fonte }, fragmento: true, desdeTick: s.tick, chegada: s.tick + 22, ateTick: s.tick + ticksDe(8000) };
     c.rumoX = c.vx; c.rumoY = c.vy;
+    if (b.aliadoXp) c.aliadoXp = b.aliadoXp;
     if (livreAoAbrir) {
       // O lado que bateu na superfície não consome os cacos no instante da abertura.
       const fecha = (dx: number, dy: number) => {
@@ -278,9 +300,7 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
     return;
   }
   if (b.detonar || b.captura !== undefined) return;
-  if (!comPavio(b) && (b.presa || b.fixada) && s.tick >= b.ateTick) {
-    const alvo = b.presa && buscarEntidade(s,b.presa);
-    if (alvo && vivo(alvo)) { b.x = alvo.x; b.y = alvo.y; }
+  if (!comPavio(b) && b.fixada && !b.presa && s.tick >= b.ateTick) {
     soltar(s,b);
     pousar(s,b);
     return;
@@ -292,10 +312,20 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
   if (b.fixada || b.presa) aderir(s, ctx, e, b);
   if (b.presa) {
     const alvo = buscarEntidade(s, b.presa);
-    if (alvo && vivo(alvo)) { quicarHospedeiro(s,ctx,b,alvo,out); b.x = alvo.x; b.y = alvo.y; }
+    if (alvo && vivo(alvo) && podeFerir(e,alvo,ctx.modo)) {
+      quicarHospedeiro(s,ctx,b,alvo,out);
+      b.x = alvo.x; b.y = alvo.y;
+    }
     else {
-      const outra = !b.movida && contem(b, 'resina') && caminhoFormula(e, idFormula('resina'), 5) === 'a' && presa(s, ctx, e, b);
-      if (outra) { b.presa = outra.id; b.movida = true; }
+      const restante = b.aderidos?.map(a=>buscarEntidade(s,a.id)).find(o=>o && vivo(o) && podeFerir(e,o,ctx.modo));
+      const outra = restante || (!b.movida && contem(b, 'resina') && caminhoFormula(e, idFormula('resina'), 5) === 'a' && presa(s, ctx, e, b));
+      if (outra) {
+        b.presa = outra.id;
+        if (!restante) { delete b.aderidos; b.movida = true; }
+        else b.aderidos = b.aderidos?.filter(a=>a.id!==outra.id) ?? [];
+        const gota = s.residuos?.find(r => r.frascoId === b.id);
+        if (gota) gota.presa = outra.id;
+      }
       else if (b.fragmento) b.detonar = true;
       else { soltar(s,b); pousar(s,b); }
     }
@@ -410,12 +440,14 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
 export function processarBombas(s: EstadoJogo, ctx: ContextoSimulacao, out: EventoSimulacao[]) {
   if (!s.bombas?.length) return;
   const ativas = s.bombas;
+  const movidos = new Set<string>();
   const pendentes = new Map<string, Bomba[]>();
   for (const b of [...ativas]) {
     const e = buscarEntidade(s, b.donoId);
     if (!e || !vivo(e)) { ativas.splice(ativas.indexOf(b), 1); continue; }
     if ((comPavio(b) && b.ateTick <= s.tick) || (b.acionarEm !== undefined && b.acionarEm <= s.tick)) b.detonar = true;
     andar(s, ctx, e, b, out);
+    if (b.presa) acompanharGrupo(s,ctx,e,b,out,movidos);
     if (!b.detonar) continue;
     let fila = pendentes.get(e.id);
     if (!fila) { fila = []; pendentes.set(e.id, fila); }

@@ -44,7 +44,7 @@ export function acaoDoPosto(estado: EstadoJogo, dono: Entidade, maxPostos: numbe
 
 /** No Mundo a equipe do servo não carrega o grupo. O PvP é conferido entre os dois jogadores. */
 export function aliadoDaViagem(ctx: ContextoSimulacao, aliado: Entidade, dono: Entidade): boolean {
-  return aliado.tipo === 'jogador' && dono.tipo === 'jogador' && vivo(aliado) && vivo(dono)
+  return aliado.arquetipo === 'jogador' && dono.arquetipo === 'jogador' && vivo(aliado) && vivo(dono)
     && (dono.bolsa?.classeId ?? dono.classeId) === 'necromante'
     && relacao(aliado, dono, ctx.modo) === 'aliado' && !podeFerir(aliado, dono, ctx.modo);
 }
@@ -62,7 +62,7 @@ function podePartir(estado: EstadoJogo, ctx: ContextoSimulacao, aliado: Entidade
   const posto = inv?.posto;
   if (!inv || !posto || inv.necromancia !== 'servo' || !vivo(servo) || (posto.ateTick ?? 0) <= estado.tick || inv.donoId === aliado.id) return false;
   const modo = aliado.movimentoClasse?.modo?.tipo;
-  if (aliado.tipo !== 'jogador' || !vivo(aliado) || aliado.bonecoAte || aliado.quedaPortal || aliado.sono || aliado.movimentoClasse?.passageiroDe
+  if (aliado.arquetipo !== 'jogador' || !vivo(aliado) || aliado.bonecoAte || aliado.quedaPortal || aliado.sono || aliado.movimentoClasse?.passageiroDe
     || modo === 'salto' || modo === 'tirolesa' || modo === 'nevoa') return false;
   const limite = ctx.balance.movimentoClasse.posto.limite;
   if (chebyshev(aliado, posto) > (ctx.modo.areaDeInteresse?.raio ?? limite) || relacao(aliado, servo, ctx.modo) !== 'aliado') return false;

@@ -139,6 +139,7 @@ export function processarCorpo(s:EstadoJogo,ctx:ContextoSimulacao,out:EventoSimu
     const r=e.retorta;
     if (!r) continue;
     if (!vivo(e)) { delete e.retorta; continue; }
+    if (r.gesto && r.gesto.fim <= s.tick) delete r.gesto;
     if (r.imbuida && (r.imbuida.ateTick<=s.tick || r.imbuida.cargas<=0)) delete r.imbuida;
     if (r.rupturaAte && r.rupturaAte<=s.tick) delete r.rupturaAte;
     if (r.curas) {

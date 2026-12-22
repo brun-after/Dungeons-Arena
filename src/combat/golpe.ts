@@ -75,6 +75,8 @@ import { barreiraBarraTiro } from '../mundo/selos';
 
 export interface Impacto {
   saltoDeId?: string;
+  /** Participação e abate podem caber ao portador sem trocar os atributos de quem lançou. */
+  creditoId?: string;
   acaoId: number;
   fonte: FonteDeDano;
   hab: Habilidade;
@@ -286,8 +288,9 @@ export function aplicarImpacto(
     curaDoBasico(estado, ctx, atacante, alvo, hab.id, efetivo, saida);
     sustentoAoSofrer(estado, ctx, alvo, efetivo, hab.elemento, saida); // Marco 60 (D-215): o Alquimista no próprio círculo.
     if (dano > 0) {
-      registrarParticipacao(alvo, fonte.id, tick, ctx);
-      alvo.ultimoGolpe = { fonteId: fonte.id, chave: hab.chave };
+      const fonteId = impacto.creditoId ?? fonte.id;
+      registrarParticipacao(alvo, fonteId, tick, ctx);
+      alvo.ultimoGolpe = { fonteId, chave: hab.chave };
       if (atacante) registrarDardo(ctx, atacante, alvo, hab, tick, Math.min(hpAntes, dano));
       // Marco 50 (21/11/2026, D-196): o acerto ensina a skill (a compreensão para a alquimia).
       if (!repetida) compreender(ctx, atacante, alvo, hab, impacto.indice);

@@ -1,7 +1,7 @@
 import { Matrix4, Vector3, type Camera, type Object3D, type Skeleton } from 'three';
 import type { Dose, Formula, Preparo, Retorta } from '../../combat/alquimista/tipos';
 import type { AlvoDoFrasco, InstanteDaRetorta } from './instante-retorta';
-import { arremessoDeEter, FATOR_FRASCO_ETER, TINTA } from '../vfx/ultimates/retorta-visual';
+import { arremessoDeEter, COR_CONTROLE, FATOR_FRASCO_ETER, TINTA } from '../vfx/ultimates/retorta-visual';
 import { GestoDaRetorta } from './gesto-retorta';
 import { MateriaDaRetorta, type AcervoDaRetorta } from './materia-retorta';
 
@@ -14,7 +14,7 @@ const suave = (v: number) => {
 };
 
 export function retortaAtiva(r: Retorta | undefined, t: InstanteDaRetorta | undefined) {
-  return !!t && !!(t.uso || t.ultimate || r?.preparo || r?.imbuida || r?.mutacoes?.length || r?.rupturaAte || (r?.pressao ?? 0) >= 31);
+  return !!t && !!(t.controle || t.uso || t.ultimate || r?.preparo || r?.imbuida || r?.mutacoes?.length || r?.rupturaAte || (r?.pressao ?? 0) >= 31);
 }
 
 /** Os sinais pertencem ao ator, não à posição da tela. A câmera só escolhe
@@ -78,7 +78,10 @@ export class SinaisDaRetorta {
     if (arremesso && t.ultimate) this.arremessar(t.ultimate, arremesso);
     else {
       if (bebida) this.beber(bebida, idade, levantar);
-      else if (preparo) this.carregar(preparo);
+      else {
+        if (t.controle && !t.ultimate) this.controlar(t.controle);
+        if (preparo) this.carregar(preparo);
+      }
       if (t.ultimate) this.conjurar(t.ultimate);
     }
     if (banho && banho.ateTick > t.tick && banho.cargas > 0) {
@@ -115,6 +118,29 @@ export class SinaisDaRetorta {
       const espessura = raio*(0.47 + envoltoria*0.56 + pulso*0.64);
       m.haste(m.luz, cor, anterior, v, espessura, 1.44);
       anterior.copy(v);
+    }
+  }
+
+  private controlar({tipo, progresso: t}: NonNullable<InstanteDaRetorta['controle']>) {
+    const puxar = tipo === 'atrair';
+    const peso = suave(t/0.18)*suave((1-t)/0.32);
+    const estender = puxar ? 1-suave((t-0.17)/0.47) : suave((t-0.15)/0.31);
+    const g = this.gesto, m = this.materia;
+    g.controlar(m,estender,peso*(this.reduzido ? 0.44 : 1));
+    // O pulso percorre a manopla no sentido da força, mesmo com o frasco fora da câmera.
+    const cor = COR_CONTROLE[tipo];
+    const mao = g.direita;
+    m.volume(m.luz,cor,mao.x,mao.y,mao.z,0.075*peso);
+    if (this.reduzido) return;
+    const fase = suave((t-0.06)/0.68);
+    const distancia = puxar ? 1-fase : fase;
+    const raio = 0.06 + 0.21*distancia;
+    for (let i=0; i<6; i++) {
+      const a = i*TAU/6 + fase*1.2;
+      const x = Math.cos(a), y = Math.sin(a);
+      this.a.set(mao.x+x*raio,mao.y+y*raio,mao.z+0.43*distancia);
+      this.b.set(this.a.x-0.055*x,this.a.y-0.055*y,this.a.z-0.11);
+      m.haste(m.luz,cor,this.a,this.b,0.018*peso);
     }
   }
 

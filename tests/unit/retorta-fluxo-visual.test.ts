@@ -1,6 +1,8 @@
 import { Container } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
-import { FORMULAS, idFormula } from '../../src/combat/alquimista/tipos';
+import { criarBomba, manipular } from '../../src/combat/alquimista/bombas';
+import { processarCorpo } from '../../src/combat/alquimista/corpo';
+import { clonarRetorta, FORMULAS, idFormula } from '../../src/combat/alquimista/tipos';
 import { buracoNegro, FENOMENOS } from '../../src/combat/alquimista/ultimates-tipos';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { criarEstado } from '../../src/core/estado';
@@ -12,7 +14,7 @@ import { ControladorImpacto } from '../../src/render/impacto';
 import type { SistemaParticulas } from '../../src/render/particulas';
 import { PRESETS_QUALIDADE } from '../../src/render/qualidade';
 import { DiretorVfx } from '../../src/render/vfx/diretor';
-import { instanteDaRetorta } from '../../src/render/vivos/instante-retorta';
+import { anguloDoControle, instanteDaRetorta, tickDoGesto } from '../../src/render/vivos/instante-retorta';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
@@ -52,6 +54,51 @@ function preparar(retorta3d?: () => boolean) {
 }
 
 describe('fluxo de ações da Retorta', () => {
+  it('mostra o gesto desde o início mesmo se a previsão local estiver 30 ticks adiantada', () => {
+    const { ator, diretor, estado } = preparar();
+    const marcador = {};
+    ator.retorta = { pressao: 0, gesto: { tipo:'atrair', inicio:2, fim:28, angulo:0 } };
+    const amostra = (tick: number) => instanteDaRetorta(ctx,ator,estado,0,false,null,tickDoGesto(marcador,ator,tick))?.controle;
+    expect(amostra(32)?.progresso).toBe(0);
+    expect(amostra(45)?.progresso).toBe(.5);
+    ator.retorta.gesto = { tipo:'repelir', inicio:18, fim:44, angulo:0 };
+    expect(amostra(48)).toMatchObject({ tipo:'repelir', progresso:0 });
+    expect(amostra(74)).toBeUndefined();
+    diretor.limpar();
+  });
+
+  it('o gesto acompanha a primeira bomba movida e troca de sentido sem travar a ação', () => {
+    const { ator, diretor, estado } = preparar();
+    const b = criarBomba(estado,ctx,ator,'resina',undefined,{ x:2, y:6 });
+    if (!b) throw Error('Bomba ausente');
+    Object.assign(b, { y:6, fixada:true, captura:1 });
+    manipular(estado,ator,true);
+    expect(ator.retorta?.gesto).toBeUndefined();
+    delete b.captura;
+    criarBomba(estado,ctx,ator,'eter',undefined,{ x:5, y:2 });
+    manipular(estado,ator,true);
+    const gesto = ator.retorta?.gesto;
+    if (!ator.retorta || !gesto) throw Error('Gesto ausente');
+    const copia = clonarRetorta(ator.retorta);
+    expect(copia.gesto).toEqual(gesto);
+    expect(copia.gesto).not.toBe(gesto);
+    const meio = (gesto.inicio+gesto.fim)/2;
+    const t = instanteDaRetorta(ctx,ator,estado,200,false,null,meio);
+    expect(t?.controle).toEqual({ tipo:'atrair', angulo:Math.PI/2, progresso:.5 });
+    expect(anguloDoControle(0,t)).toBeCloseTo(Math.PI/2);
+    expect(anguloDoControle(0,instanteDaRetorta(ctx,ator,estado,200,true,null,meio))).toBe(0);
+    estado.tick++;
+    manipular(estado,ator,false);
+    expect(ator.acao).toBeFalsy();
+    expect(ator.retorta.gesto).toMatchObject({ tipo:'repelir', inicio:estado.tick, angulo:Math.PI/2 });
+    expect(copia.gesto?.tipo).toBe('atrair');
+    estado.tick = gesto.fim+1;
+    expect(instanteDaRetorta(ctx,ator,estado,500,false,null)?.controle).toBeUndefined();
+    processarCorpo(estado,ctx,[]);
+    expect(ator.retorta.gesto).toBeUndefined();
+    diretor.limpar();
+  });
+
   it('a conjuração 3D preserva a fórmula em mãos e mostra o par de cada ultimate', () => {
     const { ator, diretor, estado } = preparar();
     estado.tick = 7;

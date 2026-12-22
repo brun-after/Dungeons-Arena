@@ -216,6 +216,16 @@ function revidar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: Es
   comecarPerseguicao(estado, ctx, e, ia, agressor.id, saida);
 }
 
+/** A aderência provoca o revide, mas não é dano nem participação no abate. */
+export function provocarPorAderencia(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, alvo: Entidade, saida: EventoSimulacao[]): void {
+  if (!ctx.balance.ia.revide || alvo.controlador !== 'ia' || alvo.arquetipo === 'boneco' || !vivo(alvo)
+    || alvo.bonecoAte || alvo.quedaPortal || alvo.emDialogo || alvo.arvore || (alvo.invocacao && !alvo.invocacao.exercitoBoss)
+    || !presetDe(ctx, alvo) || !alvoDaIa(estado, ctx, alvo, dono)) return;
+  const ia = alvo.ia ??= criarEstadoIa(estado, alvo, ctx.balance.ia);
+  ia.ultimaAgressaoVista = estado.tick - 1;
+  if (ia.modo !== 'perseguindo' || ia.alvoId !== dono.id) comecarPerseguicao(estado, ctx, alvo, ia, dono.id, saida);
+}
+
 /** O golpe avisa os demais guardiões antes de a vítima sair da sala, mesmo se for fatal.
  * Não inventa participação no dano nem propaga o alerta para outras hordas. */
 export function alertarNinhos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], inicio: number): void {
