@@ -72,7 +72,7 @@ export function substituirFusaoAntiga(bolsa: Bolsa, novoId: string, rankNovo: nu
     if (mapa && valor !== undefined) {
       const atual = mapa[novoId];
       mapa[novoId] = combinar && atual !== undefined ? combinar(valor, atual) : valor;
-      delete mapa[antigoId];
+      Reflect.deleteProperty(mapa, antigoId);
     }
   };
   mover(bolsa.compreensao, Math.max);

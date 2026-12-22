@@ -130,7 +130,7 @@ describe('refazer a mesma fórmula (D-198)', () => {
     expect(c.b.feridas?.explosao_fisico).toBeGreaterThan(0);
     expect(c.b.feridas?.explosao_raio).toBeGreaterThan(0);
     expect(c.b.feridas?.[id]).toBeUndefined();
-    expect(c.b.compreensao?.[id]).toBe(65);
+    expect(c.b.compreensao[id]).toBe(65);
     expect(c.b.mochila.find(i => i.invId === 't')?.qtd).toBe(1);
     expect(c.b.mochila.find(i => i.invId === 'r')).toBeUndefined();
     expect(c.b.mochila.find(i => i.invId === 'x')?.qtd).toBe(2);

@@ -38,7 +38,7 @@ const media = (f: string | null) => {
 /** 22/12/2026. Uma linha por habilidade, com o rank e os modificadores do próprio personagem. */
 function comparar(h: Habilidade, nome = h.nome) {
   const ficha = el('div', 'comparar-magia');
-  const tempo = (h.recargaMs / 1000).toFixed(1).replace('.', ',');
+  const tempo = (h.recargaMs / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
   ficha.append(el('strong', '', t('alquimia.compararRank', { nome, rank: h.rank })),
     el('span', '', t('alquimia.compararCusto', { custo: h.custoRecurso, tempo })));
   const porMana = (valor: number) => (valor / h.custoRecurso).toFixed(2).replace('.', ',');
