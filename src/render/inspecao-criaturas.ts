@@ -29,13 +29,15 @@ export class InspecaoDeCriaturas {
   private readonly alvos: Area[] = [];
   private readonly pontos: Graphics[] = [];
   private usados = 0;
+  private mostrarIcones = false;
   private readonly desenho = new GraphicsContext()
     .circle(0, 0, RAIO).fill(0x191321).stroke({ color: OURO, width: 1.25 })
     .circle(0, -2.8, 1.15).rect(-1, -0.7, 2, 4.2).fill(OURO);
 
   constructor(private readonly camada: Container) {}
 
-  iniciar(): void {
+  iniciar(mostrarIcones: boolean): void {
+    this.mostrarIcones = mostrarIcones;
     this.alvos.length = 0;
     this.usados = 0;
   }
@@ -48,7 +50,8 @@ export class InspecaoDeCriaturas {
     }
   }
 
-  private ponto(xEsquerda: number, y: number, alfa: number): Graphics {
+  private ponto(xEsquerda: number, y: number, alfa: number): Graphics | null {
+    if (!this.mostrarIcones) return null;
     const g = this.pontos[this.usados++] ??= this.camada.addChild(new Graphics({ context: this.desenho, label: 'inspecionar-criatura' }));
     const zoom = this.camada.parent?.scale.x ?? 1;
     const escala = Math.min(1.65, Math.max(1, 0.85 / zoom));

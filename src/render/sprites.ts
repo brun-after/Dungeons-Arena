@@ -172,6 +172,7 @@ export interface OpcoesEntidades {
   oculto?: (x: number, y: number) => boolean;
   /** Marco 26 (28/10/2026, D-116): a runa da classe sobre a cabeça dos jogadores (preferência). */
   runaDaClasse?: () => boolean;
+  iconeMonstruario?: () => boolean;
 }
 
 /** O meio da figura do atlas acima da âncora (px do atlas), em volta do qual o `gira` roda: o da cartola que voa. */
@@ -330,7 +331,7 @@ export class CamadaEntidades {
     const reduzido = this.o.reduzido();
     const runas = this.o.runaDaClasse?.() ?? true;
     const coresRunas = runas ? coresDasRunas(estado.entidades) : null;
-    this.inspecao.iniciar();
+    this.inspecao.iniciar(this.o.iconeMonstruario?.() ?? false);
     for (const original of corposEmCena(estado, this.marcadores)) {
       const e: Entidade = original.bonecoAte ? { ...original, arquetipo:'boneco', preset:'boneco', aparencia:null } : original;
       if (e.arvore && !e.bonecoAte) {

@@ -405,11 +405,14 @@ test.describe('desktop', () => {
     expect(erros).toEqual([]);
   });
 
-  test('configurações: qualidade e tamanho da interface persistem depois de recarregar', async ({ page }) => {
+  test('configurações: qualidade, tamanho da interface e ícone do Monstruário persistem depois de recarregar', async ({ page }) => {
     const { erros } = await abrir(page);
     await page.getByRole('button', { name: 'Pausar (Esc)' }).click();
     await page.getByRole('dialog', { name: 'Jogo pausado' }).getByRole('button', { name: 'Configurações' }).click();
     const config = page.getByRole('dialog', { name: 'Configurações' });
+    const icone = config.getByRole('checkbox', { name: 'Ícone do Monstruário sobre os inimigos' });
+    await expect(icone).not.toBeChecked();
+    await icone.check();
     await config.getByLabel('Qualidade').selectOption('minimo');
     await config.getByLabel('Tamanho da interface (%)').fill('120');
     await expect(page.locator('body')).toHaveAttribute('data-qualidade', 'minimo');
@@ -419,6 +422,11 @@ test.describe('desktop', () => {
     await expect(page.locator('body')).toHaveAttribute('data-qualidade', 'minimo');
     await expect(page.locator('body')).toHaveAttribute('data-particulas', '0');
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--escala-ui').trim())).toBe('1.2');
+    await page.getByRole('button', { name: 'Pausar (Esc)' }).click();
+    await page.getByRole('dialog', { name: 'Jogo pausado' }).getByRole('button', { name: 'Configurações' }).click();
+    await expect(icone).toBeChecked();
+    await icone.uncheck();
+    await expect(icone).not.toBeChecked();
     expect(erros).toEqual([]);
   });
 

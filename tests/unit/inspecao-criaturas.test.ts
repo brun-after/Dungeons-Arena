@@ -10,6 +10,7 @@ import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { posicaoNoPasso } from '../../src/entities/entidade';
 import { ClienteArena } from '../../src/net/cliente';
 import { RedeLocal, REDE_PERFEITA } from '../../src/net/rede-local';
+import { normalizarPreferencias } from '../../src/plataforma/preferencias';
 import { ArvoresNaCena } from '../../src/render/arvores-iso';
 import { centroDaCelula, criarProjecao } from '../../src/render/projecao';
 import { CamadaEntidades } from '../../src/render/sprites';
@@ -34,10 +35,12 @@ function preparar(cena3d = false, modo = 'campanha') {
   mundo.scale.set(1.5);
   const proj = criarProjecao('iso', 12, 12, () => 19);
   let oculto = false;
+  const opcoes = { iconeMonstruario: true };
   const camada = new CamadaEntidades(palco.entidades, {
     idLocal: heroi.id, rotulos: palco.rotulos, projecao: () => proj, reduzido: () => false,
     arvores: new ArvoresNaCena(palco, cena3d),
     oculto: () => oculto,
+    iconeMonstruario: () => opcoes.iconeMonstruario,
     vivos: cena3d ? {
       suporta: () => true, desenhar: () => undefined, aparencia: () => undefined,
       pedir: () => ({ textura: Texture.EMPTY, topo: 57, ancoraX: 0.5, ancoraY: 1, escala: 1 }),
@@ -53,8 +56,33 @@ function preparar(cena3d = false, modo = 'campanha') {
     return mundo.toGlobal({ x: p.x + dx, y: p.y + dy });
   };
   const pontos = () => palco.rotulos.children.filter(g => g.visible && g.label === 'inspecionar-criatura');
-  return { quadro, tela, camada, inimigo, heroi, pontos, estado, mundo, ctx };
+  return { quadro, tela, camada, inimigo, heroi, pontos, estado, mundo, ctx, opcoes };
 }
+
+it.each([false, true])('o ícone começa desligado e só responde enquanto estiver visível (3D: %s)', tres => {
+  const { quadro, tela, camada, inimigo, pontos, opcoes } = preparar(tres);
+  opcoes.iconeMonstruario = normalizarPreferencias({}).iconeMonstruario;
+  quadro();
+  expect(pontos()).toHaveLength(0);
+  const corpo = tela(0, -10);
+  expect(camada.inspecionar(corpo)).toMatchObject({ id: inimigo.id, ponto: false });
+  opcoes.iconeMonstruario = normalizarPreferencias({ iconeMonstruario: true }).iconeMonstruario;
+  quadro();
+  const g = pontos()[0];
+  if (!g) throw new Error('Faltou o ícone ativado');
+  const icone = g.toGlobal({ x: 0, y: 0 });
+  expect(camada.inspecionar(icone)?.ponto).toBe(true);
+  opcoes.iconeMonstruario = false;
+  quadro();
+  expect(pontos()).toHaveLength(0);
+  expect(camada.inspecionar(icone)).toBeNull();
+  expect(camada.inspecionar(corpo)).toMatchObject({ id: inimigo.id, ponto: false });
+  opcoes.iconeMonstruario = true;
+  quadro();
+  expect(pontos()).toEqual([g]);
+  expect(camada.inspecionar(icone)?.ponto).toBe(true);
+  camada.destruir();
+});
 
 it.each([false, true])('com a Resina preparada o corpo do aliado recebe o toque sem abrir a ficha (3D: %s)', tres => {
   const { quadro, tela, camada, inimigo, heroi, pontos, estado, ctx } = preparar(tres);
@@ -170,7 +198,7 @@ it('a frente da cena tem prioridade e um NPC aliado não ganha a ficha do monstr
 });
 
 it('a árvore só oferece inspeção depois de despertar e só mostra o ponto quando tem barra', () => {
-  const { quadro, tela, camada, inimigo, pontos } = preparar(true);
+  const { quadro, tela, camada, inimigo, pontos, opcoes } = preparar(true);
   inimigo.preset = 'arvore_viva';
   inimigo.arvore = {
     tipo: 'raivosa', modo: 'dormindo', proximoTick: 90, expiraTick: 900,
@@ -187,6 +215,12 @@ it('a árvore só oferece inspeção depois de despertar e só mostra o ponto qu
   quadro();
   expect(pontos()).toHaveLength(1);
   expect(camada.inspecionar(tela(-29, 19))?.ponto).toBe(true);
+  opcoes.iconeMonstruario = false;
+  quadro();
+  expect(pontos()).toHaveLength(0);
+  expect(camada.inspecionar(tela(-29, 19))).toBeNull();
+  expect(camada.inspecionar(tela(0, -24))?.preset).toBe('arvore_viva');
+  opcoes.iconeMonstruario = true;
   inimigo.arvore.modo = 'dormindo';
   quadro();
   expect(camada.inspecionar(tela(-29, 19))).toBeNull();
