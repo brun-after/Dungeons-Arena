@@ -134,6 +134,31 @@ function gravura(ritual: RitualVisual, t = .41, simples = false, fase: EventoExt
 }
 
 describe('rituais de fusão', () => {
+  it('preserva todas as faces com oito impactos densos e 48 sinais reduzidos e limpa o quadro seguinte', () => {
+    const cena = new Scene();
+    const fx = new Extraordinarias3d(cena, () => 0);
+    const ritual: RitualVisual = { familia: 'terreno', doacao: 'dardo', runa: 'veneno', eco: 'fio', secundaria: 'raio', semente: 135375 };
+    const q = { tipo: 'procedural', ritual, fase: 'impacto', de: { x: 1, y: 2 }, ate: { x: 5, y: 2 },
+      raio: 2, angulo: 0, t: .51, placas: 3, simples: false } as const;
+    const faces = () => cena.children.filter((m): m is Mesh => m instanceof Mesh && m.visible)
+      .reduce((n, m) => n + m.geometry.drawRange.count / 3, 0);
+    for (const quantidade of [8, 48]) {
+      fx.quadro([{ ...q, simples: quantidade > 8 }], []);
+      const uma = faces();
+      expect(uma).toBeGreaterThan(0);
+      const lote = Array.from({ length: quantidade }, () => q);
+      fx.quadro(lote, []);
+      expect(faces()).toBe(quantidade * uma);
+      const tamanho = cena.children.length;
+      fx.quadro([], []);
+      expect(faces()).toBe(0);
+      fx.quadro(lote, []);
+      expect(cena.children).toHaveLength(tamanho);
+    }
+    fx.destruir();
+    expect(cena.children).toHaveLength(0);
+  });
+
   it('os oito condutores e as oito doações têm geometrias próprias', () => {
     expect(new Set(FAMILIAS.map(familia => gravura({ ...receita, familia }))).size).toBe(FAMILIAS.length);
     expect(new Set(FAMILIAS.map(doacao => gravura({ ...receita, doacao }))).size).toBe(FAMILIAS.length);

@@ -1,4 +1,4 @@
-// 22/12/2026. Uma malha dinâmica para o conjunto inteiro de técnicas. A largura
+// 22/12/2026. Uma malha dinâmica compartilhada pelas técnicas. A largura
 // dos fios segue a câmera ortográfica. Raízes e placas têm faces em profundidade.
 import * as THREE from 'three';
 import type { P } from '../vfx/cena';
@@ -32,8 +32,9 @@ export class MalhaExtraordinaria {
   private readonly material = materialExtraordinario();
   readonly malha = new THREE.Mesh(this.geometria, this.material);
   private n = 0;
+  private continuacao?: MalhaExtraordinaria;
 
-  constructor(cena: THREE.Scene, private readonly altura: (x: number, y: number) => number) {
+  constructor(private readonly cena: THREE.Scene, private readonly altura: (x: number, y: number) => number) {
     this.geometria.setAttribute('position', this.posicoes);
     this.geometria.setAttribute('color', this.cores);
     this.geometria.setDrawRange(0, 0);
@@ -53,7 +54,14 @@ export class MalhaExtraordinaria {
   }
 
   face(a: V, b: V, c: V, cor: number, alpha = 1, alphaB = alpha, alphaC = alpha) {
-    if (this.n + 3 > MAX_VERTICES || (alpha <= 0 && alphaB <= 0 && alphaC <= 0)) return;
+    if (alpha <= 0 && alphaB <= 0 && alphaC <= 0) return;
+    // Não cortar o último aviso numa sala cheia. Só aloca o lote seguinte
+    // quando o atual enche e o reaproveita pelo resto da cena.
+    if (this.n + 3 > MAX_VERTICES) {
+      this.continuacao ??= new MalhaExtraordinaria(this.cena, this.altura);
+      this.continuacao.face(a, b, c, cor, alpha, alphaB, alphaC);
+      return;
+    }
     let tom = this.tons.get(cor);
     if (!tom) {
       tom = new THREE.Color(cor);
@@ -113,9 +121,11 @@ export class MalhaExtraordinaria {
       a.needsUpdate = true;
     }
     this.n = 0;
+    this.continuacao?.exibir();
   }
 
   destruir() {
+    this.continuacao?.destruir();
     this.malha.removeFromParent();
     this.geometria.dispose();
     this.material.dispose();

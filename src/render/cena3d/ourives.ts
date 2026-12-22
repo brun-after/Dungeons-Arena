@@ -1,5 +1,5 @@
 // Um fio acompanha a trama. As lâminas têm seção de losango, dois gumes,
-// nervura em relevo e faces com brilhos opostos. Uma malha atende a cena toda.
+// nervura em relevo e faces com brilhos opostos. A cena reaproveita os lotes de geometria.
 import type { Elemento } from '../../combat/elementos';
 import type { RitualVisual } from '../../combat/fusao/rituais';
 import type { QuadroExtraordinario } from '../vfx/extraordinarias';
