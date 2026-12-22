@@ -13,6 +13,7 @@ import { refugioProtege } from '../world/refugio';
 import { desnivel, passaDesnivel } from '../world/relevo';
 import { tiroLivre } from './linha-de-tiro';
 import type { ParametrosMovimento } from './movimentos-dados';
+import { emViagem } from './posto-dos-mortos';
 
 export interface Trampolim extends Celula {
   id: number;
@@ -92,7 +93,8 @@ export function processarTrampolins(s: EstadoJogo, ctx: ContextoSimulacao): void
     const dono = buscarEntidade(s, t.donoId);
     if (!dono || !vivo(dono) || t.ateTick <= s.tick) return false;
     for (const e of vizinhosDe(s, t.x, t.y, t.raio)) {
-      if (!vivo(e) || e.movimentoClasse?.modo || e.escalada || e.quedaPortal || e.bonecoAte || e.sono || e.invocacao?.posto || !dentro(e, t)) continue;
+      if (!vivo(e) || e.movimentoClasse?.modo || e.escalada || e.quedaPortal || e.bonecoAte || e.sono || !dentro(e, t)) continue;
+      if (emViagem(e,s.tick) || e.invocacao?.posto || (e.invocacao?.nevoaAteTick ?? 0) > s.tick) continue;
       const lado = relacao(dono, e, ctx.modo);
       if (lado === 'neutro' || !tiroLivre(s, ctx, { x: Math.round(t.x), y: Math.round(t.y) }, e)) continue;
       const hostil = lado === 'hostil';

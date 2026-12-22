@@ -1,4 +1,5 @@
 import { balancoDaCorda } from './balanco';
+import { desembarcar, NEVOA_PULSO_MS, protegerPassageiro } from './viagem-nevoa';
 import { soltarComImpulso } from './mira';
 import { explosao } from './alquimista/impactos';
 // Marco 40 (13/11/2026, D-164): o movimento da classe. Cada classe tem três mecânicas (data/movimentos.json), uma
@@ -41,6 +42,7 @@ import { passavel } from '../world/fase';
 import { rumoPretendido, velocidadeDeViagem } from '../world/movimento';
 import { armadilhaDoRecuo, assentarServo, deixarEco, estenderVoo, levarServosNaNevoa, pontaDaAfinidade, processarCirculos, servosDaNevoa, tocarEmVolta } from './movimento-extras';
 import { animalAstral, bonusDaDisparada, continuarSalto, iniciarSaltoDruida } from './druida/movimento-forma';
+import { acaoDoPosto, liberarTravessia, processarTravessia, servoDoPosto } from './posto-dos-mortos';
 
 /** Os modos que dão o bônus de viagem (e o perdem ao atacar ou ser atingido). */
 const VIAGEM: readonly ModoDeMovimento['tipo'][] = ['voo', 'nevoa', 'marcha'];
@@ -80,7 +82,7 @@ const modo = (e: Entidade): ModoDeMovimento | undefined => e.movimentoClasse?.mo
 /** Voando ou no meio do salto: fora do alcance do que está no chão (armadilhas, rastros, campos, golpes de perto). */
 export const noAr = (e: Entidade): boolean => modo(e)?.tipo === 'voo' || modo(e)?.tipo === 'salto';
 /** Quem atravessa os corpos (a tirolesa, a névoa, o salto). */
-export const atravessaCorpos = (e: Entidade): boolean => ['tirolesa', 'nevoa', 'salto', 'vestido'].includes(modo(e)?.tipo ?? '') || modo(e)?.atravessa === true; // D-215: o Véu escorre; D-223: a Disparada do falcão e do tatu
+export const atravessaCorpos = (e: Entidade): boolean => !!e.movimentoClasse?.passageiroDe || ['tirolesa', 'nevoa', 'salto', 'vestido'].includes(modo(e)?.tipo ?? '') || modo(e)?.atravessa === true; // D-215: o Véu escorre; D-223: a Disparada do falcão e do tatu
 export const naTirolesa = (e: Entidade): boolean => modo(e)?.tipo === 'tirolesa';
 export const noSalto = (e: Entidade): boolean => modo(e)?.tipo === 'salto';
 
@@ -104,9 +106,6 @@ function terminar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida
   if (m.trampolim === undefined || m.saltoInicial) saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'fim' });
 }
 
-/** O pulso da proteção da névoa. */
-const NEVOA_PULSO_MS = 500;
-
 /**
  * D-168: a névoa acaba para todos de uma vez: sai a proteção dela (o escudo amarelo não pisca ao reaparecer) e o servo
  * que ficou dentro de uma parede volta para junto do Necromante.
@@ -118,6 +117,7 @@ function sairDaNevoa(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): v
   };
   daNevoa(e);
   for (const s of estado.entidades) {
+    if (s.movimentoClasse?.passageiroDe === e.id) desembarcar(s);
     if (s.invocacao?.donoId !== e.id || s.invocacao.nevoaAteTick === undefined) continue;
     daNevoa(s);
     assentarServo(ctx, s, e);
@@ -278,6 +278,8 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   const recusar = (motivo: string) => { saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'recusado', motivo }); };
   const atual = modo(e);
   if (atual?.trampolim !== undefined) return;
+  const acaoPosto = m.tipo === 'posto' ? acaoDoPosto(estado, e, p.postos) : null;
+  if (m.tipo === 'posto' && !acaoPosto) { recusar('sem_servo_posto'); return; }
   if (m.forma === 'salto' || m.forma === 'esquiva') {
     iniciarSaltoDruida(estado, ctx, e, m, rumoDe(e, dx, dy, alvo), alcance, () => gastarCarga(estado, ctx, e, m, p), recusar, saida);
     return;
@@ -336,13 +338,12 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       return;
     }
     case 'posto': {
-      if (postosDe(estado, e).length >= Math.max(1, p.postos)) {
+      if (acaoPosto === 'trocar') {
         trocarComPosto(estado, ctx, e, p, saida);
         return;
       }
       const c = noAlcance(e, alvo ?? aFrente(e, r, alcance), alcance);
       if (!cabeAli(ctx, c.x, c.y)) { recusar('bloqueado'); return; }
-      if (!servoParaPosto(estado, e)) { recusar('sem_servo'); return; }
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
       deixarNoPosto(estado, e, c, p, saida);
       saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio' });
@@ -460,7 +461,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
 
 /** O servo do Necromante para a troca e a possessão: o selecionado, ou o mais longe dentro do alcance. */
 function servoPerto(estado: EstadoJogo, e: Entidade, alcance: number): Entidade | undefined {
-  return estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === e.id && chebyshev(s, e) <= alcance)
+  return estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === e.id && !s.invocacao.posto?.aliadoId && chebyshev(s, e) <= alcance)
     .sort((a, b) => (a.id === e.alvoSelecionado ? -1 : 0) - (b.id === e.alvoSelecionado ? -1 : 0) || chebyshev(b, e) - chebyshev(a, e))[0];
 }
 
@@ -470,6 +471,7 @@ function protegerNaNevoa(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
   const origem = { id: e.id, x: e.x, y: e.y };
   aplicarEfeito(estado, ctx, e, construirEfeito('imune_dano', { duracaoMs: NEVOA_PULSO_MS + 200 }), origem, null, saida, false);
   for (const s of estado.entidades) {
+    if (s.movimentoClasse?.passageiroDe === e.id) protegerPassageiro(estado, ctx, s, e, saida);
     if (!vivo(s) || s.invocacao?.donoId !== e.id || (s.invocacao.nevoaAteTick ?? 0) <= estado.tick) continue;
     aplicarEfeito(estado, ctx, s, construirEfeito('imune_dano', { duracaoMs: NEVOA_PULSO_MS + 200 }), origem, null, saida, false);
     aplicarEfeito(estado, ctx, s, construirEfeito('acelerado', { pct: b.viagemPct, duracaoMs: NEVOA_PULSO_MS + 200 }), origem, null, saida, false);
@@ -562,11 +564,9 @@ export function fatorDeVelocidade(ctx: ContextoSimulacao, e: Entidade): number {
 // distância: uma rota de fuga preparada antes do desafio. Marcos: 30 o servo parado recupera vida, 50 dois postos, 70 o
 // servo chega à troca com escudo, 90 os outros servos se reúnem no Necromante ao trocar.
 
-const postosDe = (estado: EstadoJogo, e: Entidade) => estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === e.id && s.invocacao.posto);
-
 /** O servo que vai ao posto: D-170, sempre o da passiva (o servo); entre eles, o de vida mais cheia (empate: ao acaso). */
 function servoParaPosto(estado: EstadoJogo, e: Entidade): Entidade | undefined {
-  const livres = estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === e.id && s.invocacao.necromancia === 'servo' && !s.invocacao.posto);
+  const livres = estado.entidades.filter((s) => servoDoPosto(s, e) && !s.invocacao?.posto);
   if (livres.length === 0) return undefined;
   const fracao = (s: Entidade) => s.hp / Math.max(1, s.hpMax);
   const maior = Math.max(...livres.map(fracao));
@@ -588,7 +588,8 @@ function deixarNoPosto(estado: EstadoJogo, e: Entidade, c: Celula, p: Parametros
 
 /** A segunda ativação: troca de corpo com o servo do posto (com dois, o mais longe). */
 function trocarComPosto(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, p: ParametrosMovimento, saida: EventoSimulacao[]): void {
-  const servo = [...postosDe(estado, e)].sort((a, b) => chebyshev(b, e) - chebyshev(a, e) || a.id.localeCompare(b.id))[0];
+  const servo = estado.entidades.filter(s => servoDoPosto(s, e) && !s.invocacao?.posto?.aliadoId && (s.invocacao?.posto?.ateTick ?? 0) > estado.tick)
+    .sort((a, b) => chebyshev(b, e) - chebyshev(a, e) || a.id.localeCompare(b.id))[0];
   if (!servo?.invocacao) return;
   delete servo.invocacao.posto;
   const { x, y } = e;
@@ -627,14 +628,16 @@ function processarPostos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Even
   const pulso = tick % ticksDe(500) === 0;
   for (const s of estado.entidades) {
     const posto = s.invocacao?.posto;
-    if (!posto || !s.invocacao || !vivo(s)) continue;
+    if (!posto || !s.invocacao) continue;
     const dono = buscarEntidade(estado, s.invocacao.donoId);
-    if (!dono || !vivo(dono) || (posto.ateTick ?? 0) <= tick) {
+    if (!vivo(s) || !dono || !vivo(dono) || (posto.ateTick ?? 0) <= tick) {
+      liberarTravessia(estado, s);
       delete s.invocacao.posto;
       continue;
     }
     // D-170: longe demais do Necromante (o limite, alto), o servo volta para perto dele e deixa o posto.
     if (Math.hypot(dono.px - posto.x, dono.py - posto.y) > ctx.balance.movimentoClasse.posto.limite) { // 12/12/2026: o corpo, como a linha desenhada
+      liberarTravessia(estado, s);
       delete s.invocacao.posto;
       const { x, y } = s;
       if (teleportar(estado, ctx, s, { x: dono.x, y: dono.y })) saida.push({ t: 'deslocado', tick, id: s.id, deX: x, deY: y, paraX: s.x, paraY: s.y, origemId: dono.id, causa: 'teleporte' });
@@ -645,6 +648,7 @@ function processarPostos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Even
     s.caminho = [];
     s.direcao = 'parado';
     s.alvoSelecionado = null;
+    if (posto.aliadoId && processarTravessia(estado, ctx, dono, s, saida)) continue;
     if (!pulso) continue;
     const mov = movimentosLiberados(ctx, dono).find((m) => m.tipo === 'posto');
     const cura = mov ? parametros(mov, dono.nivel).curaPctPorS : 0;

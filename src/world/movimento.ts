@@ -17,6 +17,7 @@ import { fatorNaAgua } from '../combat/druida/movimento-forma';
 import { estenderVoo, orbitarNoCirculo } from '../combat/movimento-extras';
 import { atravessaCorpos, fatorDeVelocidade, fimDaTirolesa, fimDoSalto, naTirolesa, noAr, noSalto } from '../combat/movimento-classe';
 import { andarCabeNoDeslize } from '../combat/deslize';
+import { desembarcar, passoNaNevoa } from '../combat/viagem-nevoa';
 import { andarNaTravessia, iniciarTravessia } from './escalar';
 // Movimento livre (§2.2, §2.3). Marco 26 (25/10/2026, D-104): antes célula a célula, em passos cardinais (a diagonal
 // virava escadinha); agora a posição é contínua e anda em qualquer ângulo.
@@ -209,7 +210,7 @@ export function moverEntidades(
   // Marco 26 (29/10/2026, D-122): a colisão pergunta só aos corpos de perto (a grade segue quem anda).
   const grade = new GradeDeCorpos(estado.entidades);
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
-    if (e.bonecoAte || e.quedaPortal || e.sono) { pararMovimento(e); continue; }
+    if (e.bonecoAte || e.quedaPortal || e.sono) { desembarcar(e); pararMovimento(e); continue; }
     integrarEntidade(e, estado, ctx, saida, dtMs, grade);
     grade.atualizar(e);
   }
@@ -309,6 +310,19 @@ function ajustarImpulso(e: Entidade, andou: boolean, freio: number, dtMs: number
 
 /** Integra o movimento de uma única entidade por um tick (usado também pela predição do cliente). */
 export function integrarEntidade(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number, grade?: GradeDeCorpos) {
+  // O servo que embarcou ou assumiu um posto não volta ao destino do salto anterior.
+  if (e.movimentoClasse?.modo?.trampolim !== undefined && (e.invocacao?.posto || (e.invocacao?.nevoaAteTick ?? 0) > estado.tick)) {
+    delete e.movimentoClasse.modo;
+  }
+  const passageiro = e.movimentoClasse?.passageiroDe;
+  if (passageiro) {
+    const passo = passoNaNevoa(estado, ctx, e, passageiro, dtMs);
+    if (passo) {
+      if (passo.dx || passo.dy) andar(e, passo.dx, passo.dy, estado, ctx, saida, grade);
+      return;
+    }
+    desembarcar(e);
+  }
   if (e.morto) {
     if (e.escalada) e.escalada = null;
     return;

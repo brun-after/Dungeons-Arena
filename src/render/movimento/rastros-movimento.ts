@@ -14,8 +14,10 @@
 // D-170: o que fica no chão está em chao-movimento.ts (nas coordenadas do plano); aqui, o que sobe no ar (projetado).
 
 import { tempoNaBorda, rampa } from './travessia-visual';
+import { RotulosDeViagem } from './rotulo-viagem';
 import { Graphics, type Container } from 'pixi.js';
-import type { EstadoJogo } from '../../core/estado';
+import { ENVOLVER_POSTO_MS } from '../../combat/posto-dos-mortos';
+import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
@@ -23,7 +25,7 @@ import type { Entidade, PontoVisual } from '../../entities/entidade';
 import type { PontaElemental } from '../../progression/vinculo';
 import { centroDaCelula, centroNoChao, type Projecao } from '../projecao';
 import { anelDePoeira, baseDoTotem, circuloAcelerar, COR_ARCANA, linhaDeAlcance, marcaDoPosto, rachaduras, sigilo } from './chao-movimento';
-import { NuvemDaNevoa, type NuvemNoQuadro } from './nuvem-nevoa';
+import { NuvemDaNevoa, type NuvemNoQuadro, type TrevasNoQuadro } from './nuvem-nevoa';
 import { TrilhasDeslize, VERDE_DESLIZE, reflexoDeslize } from './trilhas-deslize';
 import { ARCO_DO_BALANCO, balancoDaCorda, MAOS_PX, naNevoa, pendulo, PIVO_PX, type CorpoEmMovimento } from './corpo-movimento';
 
@@ -70,17 +72,24 @@ export class RastrosDeMovimento {
   private readonly adornos = new Graphics();
   private efemeros: Efemero[] = [];
   private readonly nevoa: NuvemDaNevoa;
+  private readonly chegadasDoPosto = new Map<string, { aliadoId: string; inicio: number }>();
   private readonly deslizes = new TrilhasDeslize();
   private readonly ultimaPoeira = new Map<string, { x: number; y: number; ms: number }>();
+  private readonly rotulos: RotulosDeViagem;
 
   constructor(camadaChao: Container, camadaAr: Container, private readonly corpo: CorpoEmMovimento, private readonly o: OpcoesRastros) {
     camadaChao.addChild(this.chao);
     camadaAr.addChild(this.ar, this.adornos);
+    this.rotulos = new RotulosDeViagem(camadaAr);
     this.nevoa = new NuvemDaNevoa(camadaAr);
   }
 
   ligar(bus: Barramento<EventosDaSimulacao>, estado: () => EstadoJogo, agora: () => number): void {
     bus.on('deslocado', (ev) => {
+      if (ev.causa === 'teleporte' && ev.habilidadeId === 'posto_dos_mortos' && ev.origemId !== ev.id) {
+        this.chegadasDoPosto.set(ev.origemId, { aliadoId: ev.id, inicio: agora() });
+        return;
+      }
       if (ev.origemId !== ev.id) return;
       if (ev.habilidadeId === 'recuo_fisico' || ev.habilidadeId === 'recuo_gelo' || ev.habilidadeId === 'recuo_psiquico') return;
       const ms = agora();
@@ -166,7 +175,7 @@ export class RastrosDeMovimento {
     }
   }
 
-  quadro(estado: EstadoJogo, agoraMs: number, detalhes = true): void {
+  quadro(estado: EstadoJogo, agoraMs: number, detalhes = true, convite?: (e: Entidade) => string | null): void {
     const { chao, ar, adornos } = this;
     if (detalhes && adornos.context.instructions.length) adornos.clear();
     if (chao.context.instructions.length) chao.clear();
@@ -177,6 +186,8 @@ export class RastrosDeMovimento {
       this.rioDePrata(chao, pontos.map(c => this.noChao(c.x, c.y)), resina, f, giro);
     }, this.o.posicao);
     const nuvens: NuvemNoQuadro[] = [];
+    const travessias: TrevasNoQuadro[] = [];
+    if (this.corpo.trevasDoPosto.size) this.corpo.trevasDoPosto.clear();
     for (const e of estado.entidades) {
       if (e.morto) continue;
       if (e.escalada && this.o.borda2d?.(e)) {
@@ -208,18 +219,34 @@ export class RastrosDeMovimento {
         circuloAcelerar(chao, this.noChao(c.x, c.y), c.raio, c.ponta ? this.o.corDaPonta(c.ponta) : COR_ARCANA, formar, fim, giro);
       }
       const posto = e.invocacao?.posto;
+      if (aliado && (posto || mc?.modo?.tipo === 'nevoa')) {
+        const legenda = convite?.(e);
+        if (legenda) {
+          const p = this.o.posicao(e);
+          this.rotulos.mostrar(legenda, this.tela(p.x, p.y));
+        }
+      }
       if (posto) {
         const centro = this.noChao(posto.x, posto.y);
         marcaDoPosto(chao, centro, giro);
         if (aliado) linhaDeAlcance(chao, centro, this.o.limitePosto, true);
+        if (posto.aliadoId && posto.travessiaTick !== undefined) {
+          const t = 1 - (posto.travessiaTick - estado.tick) * DT_MS / ENVOLVER_POSTO_MS;
+          this.travessiaDoPosto(travessias, e, buscarEntidade(estado, posto.aliadoId), t, false);
+        }
       }
       const m = mc?.modo;
       if (!m || (m.tipo === 'camuflado' && !aliado)) continue;
       const pos = this.o.posicao(e);
       if (m.tipo === 'nevoa') {
-        const membros = [e, ...estado.entidades.filter((s) => !s.morto && s.invocacao?.donoId === e.id && naNevoa(s, estado))];
+        const membros = [this.tela(pos.x, pos.y)];
+        for (const s of estado.entidades) {
+          if (s.morto || (s.movimentoClasse?.passageiroDe ?? s.invocacao?.donoId) !== e.id || !naNevoa(s, estado)) continue;
+          const q = this.o.posicao(s);
+          membros.push(this.tela(q.x, q.y));
+        }
         const cor = this.o.corDasAfinidades?.(e) ?? (m.ponta ? this.o.corDaPonta(m.ponta) : CINZA);
-        nuvens.push({ id: e.id, membros: membros.map((s) => { const q = this.o.posicao(s); return this.tela(q.x, q.y); }), cor });
+        nuvens.push({ id: e.id, membros, cor, entrada: rampa(0, 300, (estado.tick - m.desdeTick) * DT_MS) });
       } else if (m.tipo === 'vestido') {
         // D-215: vestido do chão, só a ondulação por onde escorre (para todos: no PvP é o que se vê dele).
         if (!reduzido) this.levantar(e, pos, agoraMs, 'ondula', 150, this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 });
@@ -230,7 +257,17 @@ export class RastrosDeMovimento {
         this.levantar(e, pos, agoraMs, m.tipo === 'camuflado' ? 'folha' : 'poeira', m.forma ? 70 : 110, ultima);
       }
     }
-    this.nevoa.quadro(nuvens, agoraMs, reduzido);
+    for (const [id, chegada] of this.chegadasDoPosto) {
+      const t = (agoraMs - chegada.inicio) / 650;
+      const servo = buscarEntidade(estado, id);
+      // Online, o evento pode preceder o estado com as novas posições. Se ainda
+      // vemos a reserva antiga, mantenha o manto fechado até o próximo pacote.
+      const posto = servo?.invocacao?.posto;
+      if (t >= 1 || (posto && posto.aliadoId !== chegada.aliadoId)) this.chegadasDoPosto.delete(id);
+      else if (servo && !posto) this.travessiaDoPosto(travessias, servo, buscarEntidade(estado, chegada.aliadoId), Math.max(0, t), true);
+    }
+    this.nevoa.quadro(nuvens, agoraMs, reduzido, travessias);
+    this.rotulos.fimDoQuadro();
     if (!this.efemeros.length) return;
     this.efemeros = this.efemeros.filter((f) => agoraMs - f.inicio < f.dur);
     for (const f of this.efemeros) {
@@ -252,6 +289,17 @@ export class RastrosDeMovimento {
         else this.faisca(this.adornos, p, this.tela(f.x2, f.y2), u, f.cor, f.inicio);
       }
     }
+  }
+
+  /** O mesmo instante guia a fumaça e os dois corpos. A partida vem da reserva,
+   * portanto o cancelamento a interrompe e somente o teleporte confirmado abre a saída. */
+  private travessiaDoPosto(lista: TrevasNoQuadro[], servo: Entidade, aliado: Entidade | undefined, t: number, chegada: boolean): void {
+    if (!aliado || aliado.morto || servo.morto) return;
+    const a = this.o.posicao(aliado), s = this.o.posicao(servo);
+    lista.push({ servo: this.tela(s.x, s.y), aliado: this.tela(a.x, a.y), t, chegada });
+    const u = chegada ? 1 - t : t;
+    this.corpo.trevasDoPosto.set(servo.id, rampa(.06, .38, u));
+    this.corpo.trevasDoPosto.set(aliado.id, rampa(.54, .94, u));
   }
 
   /** Poeira (ou folhas) a cada passo de quem corre. */
@@ -389,7 +437,10 @@ export class RastrosDeMovimento {
     this.adornos.clear();
     this.efemeros = [];
     this.nevoa.limpar();
+    this.chegadasDoPosto.clear();
+    this.corpo.trevasDoPosto.clear();
     this.ultimaPoeira.clear();
+    this.rotulos.fimDoQuadro();
     this.deslizes.limpar();
   }
 
@@ -397,6 +448,7 @@ export class RastrosDeMovimento {
     this.chao.destroy();
     this.ar.destroy();
     this.adornos.destroy();
+    this.rotulos.destruir();
     this.nevoa.destruir();
   }
 }

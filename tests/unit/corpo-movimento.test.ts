@@ -1,5 +1,8 @@
 // Marco 40 (14/11/2026, D-164): o corpo do movimento da classe no desenho — o Salto de Guerra sai do chão num arco.
 import { describe, expect, it } from 'vitest';
+import { Container } from 'pixi.js';
+import { erguer } from '../../src/combat/necromancia';
+import { ENVOLVER_POSTO_MS } from '../../src/combat/posto-dos-mortos';
 import type { Comando } from '../../src/core/comandos';
 import { criarEstado } from '../../src/core/estado';
 import { Barramento } from '../../src/core/events';
@@ -7,7 +10,9 @@ import type { EventoSimulacao, EventosDaSimulacao } from '../../src/core/eventos
 import { DT_MS } from '../../src/core/loop';
 import { simular } from '../../src/core/simulacao';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
-import { CorpoEmMovimento } from '../../src/render/movimento/corpo-movimento';
+import { CorpoEmMovimento, viradoNevoa } from '../../src/render/movimento/corpo-movimento';
+import { RastrosDeMovimento } from '../../src/render/movimento/rastros-movimento';
+import { criarProjecao } from '../../src/render/projecao';
 import { topoDosRotulosEmVoo } from '../../src/render/movimento-visual';
 import { movimentosDosBotoes, usarMovimento } from '../../src/combat/movimento-classe';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
@@ -15,6 +20,68 @@ import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
 
 describe('corpo do movimento da classe (D-164)', () => {
+  function horda(no3d: boolean) {
+    const necro = CONTEUDO.classes.get('necromante'), mago = CONTEUDO.classes.get('mago');
+    if (!necro || !mago) throw Error('Sem as classes');
+    const estado = criarEstado({ semente: 9, faseId: ctx.fase.id });
+    const dono = criarJogador(necro, 'necro', 3, 5, ctx.balance);
+    const aliado = criarJogador(mago, 'aliado', 5, 5, ctx.balance);
+    estado.entidades.push(dono, aliado);
+    erguer(estado, ctx, dono, 'servo', null, []);
+    const servo = estado.entidades[2];
+    if (!servo?.invocacao) throw Error('Sem servo');
+    const posicao = (e: typeof aliado) => ({ x: e.px, y: e.py });
+    const corpo = new CorpoEmMovimento({ tipoDe: () => null, posicao, no3d: () => no3d });
+    return { estado, dono, aliado, servo, inv: servo.invocacao, corpo, posicao };
+  }
+
+  it('sem eventos, o estado da névoa oculta os três corpos sem passes translúcidos em 3D', () => {
+    const { estado, dono, aliado, servo, inv, corpo } = horda(true);
+    dono.movimentoClasse = { ativo: 'forma_de_nevoa', cargas: {}, modo: { tipo: 'nevoa', id: 'forma_de_nevoa', desdeTick: 0 } };
+    aliado.movimentoClasse = { ativo: 'voo_arcano', cargas: {}, passageiroDe: dono.id };
+    inv.nevoaAteTick = 300;
+    for (const e of [dono, aliado, servo]) {
+      expect(viradoNevoa(e, estado)).toBe(true);
+      for (let tick = 0; tick <= 20; tick++) {
+        estado.tick = tick;
+        expect([0, 1]).toContain(corpo.ajuste(e, tick * DT_MS, estado)?.alfa);
+      }
+      expect(corpo.ajuste(e, 400, estado)?.alfa).toBe(0);
+    }
+    delete aliado.movimentoClasse.passageiroDe;
+    expect(corpo.ajuste(aliado, 410, estado)).toBeNull();
+  });
+
+  it.each([true, false])('o manto envolve o aliado, libera e recompõe o servo por último (3D = %s)', no3d => {
+    const { estado, aliado, servo, inv, corpo, posicao } = horda(no3d);
+    const bus = new Barramento<EventosDaSimulacao>();
+    const rastros = new RastrosDeMovimento(new Container(), new Container(), corpo, {
+      posicao, projecao: () => criarProjecao('iso', 10, 10), reduzido: () => false,
+      corDaPonta: () => 0, aliadoDoLocal: () => true, formarAcelerarMs: 300, limitePosto: 5,
+    });
+    rastros.ligar(bus, () => estado, () => 400);
+    const alfas = (ms: number) => {
+      rastros.quadro(estado, ms);
+      return [aliado, servo].map(e => corpo.ajuste(e, ms, estado)?.alfa ?? 1);
+    };
+    const travessiaTick = Math.round(ENVOLVER_POSTO_MS / DT_MS);
+    const posto = { x: servo.x, y: servo.y, aliadoId: aliado.id, travessiaTick };
+    inv.posto = posto;
+    estado.tick = travessiaTick - 1;
+    expect(alfas(380)).toEqual([0, 0]);
+    delete inv.posto;
+    expect(alfas(390)).toEqual([1, 1]); // cancelamento sem teleporte
+    bus.emitir('deslocado', { t: 'deslocado', tick: travessiaTick, id: aliado.id, origemId: servo.id, causa: 'teleporte',
+      habilidadeId: 'posto_dos_mortos', deX: 1, deY: 2, paraX: aliado.x, paraY: aliado.y });
+    inv.posto = posto; // o evento chegou antes da atualização das posições
+    expect(alfas(400)).toEqual([0, 0]);
+    delete inv.posto;
+    expect(alfas(430)).toEqual([0, 0]);
+    expect(alfas(730)).toEqual([1, 0]);
+    expect(alfas(1100)).toEqual([1, 1]);
+    rastros.destruir();
+  });
+
   it('a barra e a runa acompanham a projeção do voo do Mago e voltam no pouso', () => {
     const classe = CONTEUDO.classes.get('mago');
     if (!classe) throw Error('Mago ausente');

@@ -62,6 +62,10 @@ export interface ModoDeMovimento {
 
 export interface EstadoMovimento {
   ativo: string;
+  /** Id do Necromante cuja nuvem o jogador escolheu acompanhar. */
+  passageiroDe?: string;
+  /** Até chegar pelo Posto dos Mortos. Também vence se o servo desaparecer da sala. */
+  travessiaAteTick?: number;
   /** Por mecânica, os ticks em que cada carga gasta volta. */
   cargas: Record<string, number[]>;
   modo?: ModoDeMovimento;

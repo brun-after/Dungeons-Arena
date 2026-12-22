@@ -4,6 +4,7 @@ import { recortarPorInteresse } from '../../src/arena/interesse';
 import { aplicarPatch, GeradorDePatches } from '../../src/arena/patches';
 import { criarBomba } from '../../src/combat/alquimista/bombas';
 import { deixarResiduo } from '../../src/combat/alquimista/campos';
+import { processarTrampolins } from '../../src/combat/trampolim';
 import type { Comando } from '../../src/core/comandos';
 import { clonarEstado, criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
@@ -11,7 +12,7 @@ import { simular, type EventoSimulacao } from '../../src/core/simulacao';
 import { ticksDe } from '../../src/core/tempo';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { comecarPerseguicao, criarEstadoIa } from '../../src/entities/ia';
-import { velocidadeDeViagem } from '../../src/world/movimento';
+import { integrarEntidade, velocidadeDeViagem } from '../../src/world/movimento';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 function obter<T>(v: T | undefined): T {
@@ -94,6 +95,25 @@ describe('Trampolim do Alquimista', () => {
     ate(obter(salto.saltoAteTick) + 1);
     expect([j.px, j.py]).toEqual([5, 10]);
     expect(j.movimentoClasse?.cargas.vestir_filo).toHaveLength(1);
+  });
+
+  it('respeita a viagem de aliados e interrompe o salto de um servo recolhido pela névoa', () => {
+    const { s, ctx, passo, jogador, inimigo, eventos } = cena();
+    passo(x);
+    const passageiro = jogador('mago','a',6,5), viajante = jogador('guerreiro','b',4,5);
+    passageiro.movimentoClasse = { ativo:'', cargas:{}, passageiroDe:'necro' };
+    viajante.movimentoClasse = { ativo:'', cargas:{}, travessiaAteTick:s.tick+8 };
+    const servo = inimigo(5,6);
+    servo.invocacao = { donoId:'necro', expiraTick:999, dominado:false, comportamento:'agressivo',
+      avatar:false, golpesRestantes:3, abates:0, criadoTick:0, nivelDominacao:0, necromancia:'servo' };
+    processarTrampolins(s,ctx);
+    expect(passageiro.movimentoClasse.modo).toBeUndefined();
+    expect(viajante.movimentoClasse.modo).toBeUndefined();
+    expect(servo.movimentoClasse?.modo?.trampolim).toBeDefined();
+    servo.invocacao.nevoaAteTick = s.tick+30;
+    integrarEntidade(servo,s,ctx,eventos,DT_MS);
+    processarTrampolins(s,ctx);
+    expect(servo.movimentoClasse?.modo).toBeUndefined();
   });
 
   it('um aliado na borda quica e escolhe a saída sem gastar movimento nem atacar ao pousar', () => {

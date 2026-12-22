@@ -700,6 +700,8 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.reacoesAte ? { reacoesAte: { ...e.reacoesAte } } : {}),
     ...(e.movimentoClasse ? { movimentoClasse: {
       ativo: e.movimentoClasse.ativo,
+      ...(e.movimentoClasse.passageiroDe && { passageiroDe: e.movimentoClasse.passageiroDe }),
+      ...(e.movimentoClasse.travessiaAteTick !== undefined && { travessiaAteTick: e.movimentoClasse.travessiaAteTick }),
       cargas: Object.fromEntries(Object.entries(e.movimentoClasse.cargas).map(([k, v]) => [k, [...v]])),
       ...(e.movimentoClasse.modo ? { modo: { ...e.movimentoClasse.modo, ...(e.movimentoClasse.modo.prolongar && { prolongar: { ...e.movimentoClasse.modo.prolongar } }), ...(e.movimentoClasse.modo.atingidos && { atingidos: [...e.movimentoClasse.modo.atingidos] }) } } : {}),
       ...(e.movimentoClasse.ancora ? { ancora: { ...e.movimentoClasse.ancora } } : {}),

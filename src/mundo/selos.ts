@@ -333,7 +333,8 @@ export function dentroDoAcampamento(estado: EstadoJogo, e: Entidade): boolean {
     o.tipo === 'fogueira' && Math.hypot(e.px - o.x, e.py - o.y) < (o.protecao?.raio ?? 3));
 }
 
-export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: number): boolean {
+/** Consultar um possível lugar de chegada não conta como bater na barreira. */
+export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: number, registrarImpacto = true): boolean {
   for (const o of barreirasDoTick(estado)) {
     const escudo = o.protecao;
     // D-217: a barreira alarga com as barracas da party (`raio`).
@@ -342,6 +343,7 @@ export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: n
     const distancia = Math.hypot(o.x - x, o.y - y);
     if (distancia >= raio || distancia >= Math.hypot(o.x - e.px, o.y - e.py)) continue;
     if (!aliadoDoEscudo(estado, o, e) && (escudo.circulo || escudo.selos.some(s => e.controlador !== 'ia' || protege(s, e.nivel)))) {
+      if (!registrarImpacto) return true;
       o.impactoRunicoTick = estado.tick;
       if (e.controlador !== 'ia') e.agressaoAcampamento = { objetoId: o.objetoId, tick: estado.tick };
       return true;

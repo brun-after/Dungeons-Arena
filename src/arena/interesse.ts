@@ -41,7 +41,8 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
     ...(publico.ultimatesAlquimicas && { ultimatesAlquimicas: publico.ultimatesAlquimicas.filter(u => ve(u) || ve(u.mira) || ve(u.origem)) }),
     ...(publico.encantos && { encantos: publico.encantos.filter(c => c.donoId === propriaId || ve(c)) }),
     ...(publico.telecineses && { telecineses: publico.telecineses.filter(t => ve(t) || ve(t.mira)) }),
-    entidades: publico.entidades.filter((e) => e.id === propriaId || ve(e)),
+    // O Posto pode continuar válido além do recorte. O dono precisa do servo para ver a segunda ativação.
+    entidades: publico.entidades.filter((e) => e.id === propriaId || (e.invocacao?.donoId === propriaId && e.invocacao.posto) || ve(e)),
     // 16/11/2026 (D-184): a luz de XP só vai ao dono; 06/12/2026: o lobo entregador também (D-217), e o objeto
     // `soPara` só ao dono e ao grupo dele (D-218).
     objetos: publico.objetos.filter((o) => (ve(o) || o.ref === 'errante') && (!SO_DO_DONO.has(o.tipo) || !o.ref || o.ref === propriaId) && (!o.soPara || mostraA(o.soPara, chave, propria.grupo))),

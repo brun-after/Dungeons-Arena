@@ -1,3 +1,4 @@
+import { tocarViagem } from './viagem-necro';
 import { lancaDoMago } from '../combat/mago';
 import { alvoDaLanca, botaoDoMago } from './mago';
 import { botaoDaFlecha } from './flechas';
@@ -7,11 +8,7 @@ import { precarregarDescidas } from '../render/descidas-iso';
 import { criarPaineisParty } from './party-paineis';
 import { montarCena3dNoJogo } from './cena-3d-no-jogo';
 import { agruparParty, enquadrarGrupoParty } from '../render/party-visao';
-// Cena de jogo no navegador, compartilhada pela campanha e pela arena: palco, câmera, camadas do
-// mundo, HUD, controles, cabeçalho, entrada e feedback. Quem chama decide de onde vem o estado
-// (simulação local ou cliente de rede) e para onde vão os comandos.
-// Marco 12 (14/10/2026): áudio, efeitos, luz, minimapa, prompt, pausa e configurações (ui/apresentacao.ts).
-// Marco 13 (14/10/2026): visão de cima ou isométrica (ui/visao.ts).
+// Cena da campanha e da arena. Quem chama fornece o estado e recebe os comandos.
 import { chaveRecarga, custoDaHabilidade, proximoHostil, recargaRestante } from '../combat/acao';
 import { celulaOcupada } from '../combat/geometria';
 import type { Habilidade } from '../combat/habilidades';
@@ -351,6 +348,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     if (miraPocao.tocar(hostil?.id,c)) return false;
     if (movToque.tocar(c) || golpeQuebravel.tocar(c, performance.now()) || cliqueObjeto.tocar(c, performance.now())) return false; // D-203: a loja clicada abre
     golpeQuebravel.esquecer();
+    if (local && !local.retorta?.preparo && tocarViagem(o.estado(), ctx, local, camera, ponto, emitir)) { suporte.esquecer(); return false; }
     if (!hostil) {
       if (suporte.tocar(c) || suporte.mirarChao(c) || tocarCirculo(o.estado(), ctx, local, c, emitir)) return false; // D-215: o círculo do Alquimista
       emitir({ t: 'irPara', x: ponto.x, y: ponto.y });
