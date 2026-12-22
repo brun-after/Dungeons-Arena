@@ -296,7 +296,7 @@ export function aplicarImpacto(
     if (atacante && atacante !== alvo && (antesDoEscudo || defesa.esquivou || defesa.fator < 1)) {
       dano = defenderTecnica({ estado, ctx, e: alvo, acaoId: impacto.acaoId, saida }, atacante, dano, absorvidoEscudo, defesa.fator < 1);
     }
-    if (atacante && arvoreNatural(atacante) && alvo.tipo === 'jogador') {
+    if (atacante && arvoreNatural(atacante) && alvo.controlador !== 'ia') {
       dano = Math.min(dano, Math.max(0, alvo.hp - limiteDaArvore(alvo)));
     }
     const efetivo = retirarVida(alvo, dano);

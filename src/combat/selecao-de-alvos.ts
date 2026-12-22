@@ -31,7 +31,7 @@ export function alvoOfensivoValido(estado: EstadoJogo, ctx: ContextoSimulacao, a
 /** Marco 14: alvo de suporte válido: vivo e o próprio ou aliado, pela relação do modo. */
 export function alvoDeSuporteValido(ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade): boolean {
   // Marco 22: o falcão divide a vida do dono; curá-lo não faria nada.
-  return vivo(alvo) && (podeAjudar(ator, alvo, ctx.modo) || (ator.tipo === 'jogador' && arvoreNatural(alvo)));
+  return vivo(alvo) && (podeAjudar(ator, alvo, ctx.modo) || (ator.controlador !== 'ia' && arvoreNatural(alvo)));
 }
 
 export function alvoValido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, hab: Habilidade): boolean {

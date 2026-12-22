@@ -126,7 +126,7 @@ export function deSuporte(hab: Habilidade): boolean {
 export function afetavel(ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, hab: Habilidade): boolean {
   if (!vivo(alvo)) return false;
   if (ator.arvore && arvoreNatural(ator) && alvo.hp <= limiteDaArvore(alvo)) return false;
-  if (deSuporte(hab) && ator.tipo === 'jogador' && arvoreNatural(alvo)) return curaArvore(hab);
+  if (deSuporte(hab) && ator.controlador !== 'ia' && arvoreNatural(alvo)) return curaArvore(hab);
   return deSuporte(hab) ? podeAjudar(ator, alvo, ctx.modo) : podeAtingir(ator, alvo, ctx.modo);
 }
 

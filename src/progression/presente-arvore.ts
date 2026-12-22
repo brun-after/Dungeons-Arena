@@ -24,7 +24,7 @@ export function tesouroDaArvore(estado: EstadoJogo, ctx: ContextoSimulacao, e: E
 
 /** Retira sem abate, experiência ou cadáver. Invalida também referências de impactos do mesmo tick. */
 export function agradecerCuidado(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, autor: Entidade | undefined, saida: EventoSimulacao[]) {
-  if (!arvoreNatural(e) || !vivo(e) || autor?.tipo !== 'jogador') return false;
+  if (!arvoreNatural(e) || !vivo(e) || !autor || autor.controlador === 'ia') return false;
   e.morto = true;
   e.acao = null;
   tesouroDaArvore(estado, ctx, e, saida);

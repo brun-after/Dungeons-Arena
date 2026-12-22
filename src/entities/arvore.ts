@@ -8,7 +8,7 @@ export function arvoreNatural(e: Pick<Entidade, 'arvore' | 'invocacao'>): boolea
 }
 
 export function limiteDaArvore(alvo: Entidade): number {
-  return alvo.tipo === 'jogador' ? Math.ceil(alvo.hpMax / 5) : 0;
+  return alvo.controlador !== 'ia' ? Math.ceil(alvo.hpMax / 5) : 0;
 }
 
 export type TipoArvore = 'raivosa' | 'cacadora' | 'pacifica' | 'fujona';
