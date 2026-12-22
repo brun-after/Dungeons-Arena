@@ -81,7 +81,7 @@ function ilustracaoEquipada(item: Item) {
 export function iconeDoItem(item: Item | undefined, reserva = 'circulo'): HTMLElement {
   const miniatura = item && miniaturaDoLoot(item.id);
   if (!miniatura) return imagemAvulsaDoItem(item, reserva);
-  if (item?.tipo === 'equipamento') miniatura.classList.add('arte-equipamento');
+  if (item.tipo === 'equipamento') miniatura.classList.add('arte-equipamento');
   return miniatura;
 }
 
