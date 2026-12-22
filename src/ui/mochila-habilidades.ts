@@ -368,7 +368,7 @@ export function desenharHabilidades(
           const extra = !fundivel(ctx, id) || bolsa.compreensaoAcelerada?.includes(id) ? 0
             : Math.min(100 - compreensaoDe(bolsa, id), ctx.balance.alquimia.compreensao.essenciaPct);
           const previsao = el('div', 'previsao-essencia');
-          previsao.append(iconeDoItem(essencia.icone, essencia), ' ', el('strong', '', essencia.nome),
+          previsao.append(iconeDoItem(essencia), ' ', el('strong', '', essencia.nome),
             ' · ', efeitoDaEssencia(ctx, h, proximo, extra));
           acoes.append(previsao);
         }

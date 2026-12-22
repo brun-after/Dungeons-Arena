@@ -91,7 +91,7 @@ export function desenharMesaDaForja(raiz: HTMLElement, estado: EstadoJogo, ctx: 
     const def = it ? itens.get(it.itemId) : undefined;
     e.append(el('span', 'rotulo-encaixe', rotulo));
     if (def) {
-      e.append(iconeDoItem(def.icone, def), el('span', 'detalhe-item', def.nome));
+      e.append(iconeDoItem(def), el('span', 'detalhe-item', def.nome));
       e.addEventListener('click', () => { aoTirar(); redesenhar(); });
     } else e.append(el('span', 'detalhe-item', t('alquimia.encaixeVazio')));
     return e;
@@ -144,12 +144,13 @@ export function desenharMesaDaForja(raiz: HTMLElement, estado: EstadoJogo, ctx: 
       for (let i = 0; i < n; i++) {
         const mat = materiais[i];
         if (mat) {
-          const b = botao(itens.get(mat)?.nome ?? mat, `extrair-${String(i)}`, () => {
+          const material = itens.get(mat);
+          const b = botao(material?.nome ?? mat, `extrair-${String(i)}`, () => {
             emitir({ t: 'extrair', peca: peca.invId, indice: i });
             redesenhar();
           }, 'encaixe-alquimia ocupado');
-          b.title = t('forja.extrair', { nome: itens.get(mat)?.nome ?? mat });
-          b.prepend(iconeDoItem(itens.get(mat)?.icone ?? 'pedra'));
+          b.title = t('forja.extrair', { nome: material?.nome ?? mat });
+          b.prepend(iconeDoItem(material, 'pedra'));
           linha.append(b);
         } else {
           const livre = el('div', 'encaixe-alquimia');
@@ -173,7 +174,7 @@ export function desenharMesaDaForja(raiz: HTMLElement, estado: EstadoJogo, ctx: 
     p.dataset.chave = `forja-${i.invId}`;
     const cor = corDaPeca(i.itemId);
     if (cor && tipo === 'peca') p.style.setProperty('--cor-elemento', cor);
-    p.append(iconeDoItem(def?.icone ?? 'circulo', def), el('span', 'detalhe-item', `${def?.nome ?? i.itemId}${i.qtd > 1 ? ` ×${String(i.qtd)}` : ''}`));
+    p.append(iconeDoItem(def), el('span', 'detalhe-item', `${def?.nome ?? i.itemId}${i.qtd > 1 ? ` ×${String(i.qtd)}` : ''}`));
     if (tipo === 'material') p.title = ctx.conteudo.alquimia.materiais.get(i.itemId)?.arma.texto ?? '';
     tornarArrastavel(p, { tipo, aoTocar: () => { por(); redesenhar(); }, aoSoltar: (alvo) => {
       if (tipo === 'peca' && alvo.dataset.alvo === 'espaco-segunda') m.segunda = i.invId;

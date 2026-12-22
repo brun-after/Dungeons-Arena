@@ -16,7 +16,6 @@ import { entraNoFiltro } from '../progression/filtro-loot';
 import { COR_RARIDADE } from '../render/objetos';
 import type { ConfiguracaoDeLoot } from './configurar-loot';
 import { iconeDoItem } from './icones';
-import { miniaturaDoLoot } from './atlas-loot';
 
 const PASSO_MS = 250;
 const MAX_NA_LISTA = 8;
@@ -79,7 +78,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
       const texto = document.createElement('span');
       const indicador = indicadorDeEquipamento(ctx, j, item);
       texto.textContent = nome(obj);
-      b.append((item && miniaturaDoLoot(item.id)) ?? iconeDoItem(item?.icone ?? 'circulo', item), texto);
+      b.append(iconeDoItem(item), texto);
       if (indicador) {
         b.title += ' · ' + indicador.title;
         b.setAttribute('aria-label', t('loot.pegar', { nome: b.title }));

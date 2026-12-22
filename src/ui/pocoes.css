@@ -36,7 +36,7 @@
 .receita-portal { --tom: #8cddec; margin: 1rem auto; max-width: 31rem; text-align: center; gap: .8rem; background: radial-gradient(ellipse at top, #254454, #12191e 75%); }
 .receita-portal h4, .lote-portal, .pedras-portal { display: flex; align-items: center; justify-content: center; gap: .7rem; }
 .receita-portal h4 { font: bold 1.4rem var(--fonte-titulo); }
-.pedras-portal .icone { border: 1px solid #98f6ff; border-radius: 50%; padding: .4rem; box-shadow: 0 0 15px #56e9ff44; background: #132538; }
+.pedras-portal .icone { border: 1px solid #98f6ff; border-radius: 50%; padding: .4rem; box-shadow: 0 0 15px #56e9ff44; background-color: #132538; }
 .pedras-portal .ausente { filter: grayscale(1); opacity: .35; }
 .lote-portal button { min-width: 40px; }
 .lote-portal strong { min-width: 2ch; }

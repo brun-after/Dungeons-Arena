@@ -58,7 +58,7 @@ import type { TemasDosPortais } from '../save/destinos';
 import type { TexturasTileset } from '../render/tileset-textura';
 import { velocidade } from '../world/movimento';
 import { faixaSuperior, mostrarAviso, organizarTopoNoToque } from './aviso';
-import { iconeDoItem } from './icones';
+import { imagemAvulsaDoItem } from './icones';
 import { carregarAtlasLoot } from './atlas-loot';
 import { criarCabecalho } from './cabecalho';
 import { criarBarraConsumiveis } from './consumiveis';
@@ -298,7 +298,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     o.tileset ? null : modelos3d,
     ctx.balance.visual.ouroMontes, personagens,
     ref => [...ctx.conteudo.reinos.values()].flatMap(r => r.regioes).flatMap(r => r.estruturas).find(e => e.id === ref)?.nome,
-    idLocal, (id) => { const i = ctx.conteudo.itens.get(id); return i ? iconeDoItem(i.icone, i) : undefined; },
+    idLocal, (id) => { const i = ctx.conteudo.itens.get(id); return i ? imagemAvulsaDoItem(i) : undefined; },
     atlasLoot,
   );
   objetos.fragmentos.cena3d = c3d?.cena.destrocos;

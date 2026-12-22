@@ -192,10 +192,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
       const card = el('article', 'receita-pocao ' + item.raridade);
       card.dataset.pocao = r.itemId;
       const nome = el('h4', '', item.nome + (entrada ? ' ×' + String(quantidades.get(item.id) ?? 0) : ''));
-      const frasco = iconeDoItem(item.icone, item);
-      const matiz = r.alvo === 'hostil' ? 335 : r.alvo === 'aliados' ? 105 : r.itemId.includes('mana') ? 215 : r.itemId.includes('vida') ? 0 : 165;
-      frasco.style.filter = 'hue-rotate(' + String(matiz) + 'deg)';
-      nome.prepend(frasco);
+      nome.prepend(iconeDoItem(item));
       card.append(nome, el('small', '', (raridades[item.raridade] ?? item.raridade) + '  ·  ' + (alvos[r.alvo] ?? r.alvo)), el('p', '', item.descricao));
       const acoes = el('div', 'acoes-pocao');
       if (entrada) {
@@ -237,10 +234,10 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     quantidade = Math.min(quantidade, Math.max(1, max));
     const card = el('article', 'receita-pocao receita-portal');
     const titulo = el('h4', '', 'Portal temporário');
-    titulo.prepend(iconeDoItem('teleporte', ctx.conteudo.itens.get('portal_temporario')));
+    titulo.prepend(iconeDoItem(ctx.conteudo.itens.get('portal_temporario'), 'teleporte'));
     const pedras = el('div', 'pedras-portal');
     for (let i = 0; i < custo; i++) {
-      const pedra = iconeDoItem('runa', ctx.conteudo.itens.get('fragmento_portal'));
+      const pedra = iconeDoItem(ctx.conteudo.itens.get('fragmento_portal'), 'runa');
       if (i >= tem) pedra.classList.add('ausente');
       pedras.append(pedra);
     }

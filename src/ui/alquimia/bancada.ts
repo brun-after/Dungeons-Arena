@@ -139,7 +139,7 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
       e.type = 'button';
       e.dataset.chave = `encaixe-${tipo}-${String(i)}`;
       if (def) {
-        e.append(tipo === 'material' ? gravura(def) : iconeDoItem(def.id), el('span', 'detalhe-item', def.nome));
+        e.append(iconeDoItem(def), el('span', 'detalhe-item', def.nome));
       } else e.append(el('span', 'detalhe-item', t('alquimia.encaixeVazio')));
       if (herdado) {
         e.classList.add('herdado');
@@ -166,7 +166,7 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
   );
   if (repetir) {
     const extra = el('div', 'encaixe-transmutacao');
-    extra.append(iconeDoItem(ID_RUNA_TRANSMUTACAO), el('span', runa ? 'linha-ressonante' : 'motivo-fusao',
+    extra.append(iconeDoItem(ctx.conteudo.itens.get(ID_RUNA_TRANSMUTACAO), ID_RUNA_TRANSMUTACAO), el('span', runa ? 'linha-ressonante' : 'motivo-fusao',
       runa ? t('alquimia.runaAutomatica', { qtd: runa.qtd }) : t('habilidades.motivo.fusao_transmutacao')));
     encaixes.append(extra);
   }
@@ -234,7 +234,7 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
     const elemento = elementoDaRuna(i.itemId);
     const cor = elemento ? ctx.conteudo.elementos.get(elemento)?.cor : undefined;
     if (cor) p.style.setProperty('--cor-elemento', cor);
-    p.append(tipo === 'material' && def ? gravura(def) : iconeDoItem(i.itemId), el('span', 'detalhe-item', `${def?.nome ?? i.itemId} ×${String(i.qtd - usadas)}`));
+    p.append(iconeDoItem(def, i.itemId), el('span', 'detalhe-item', `${def?.nome ?? i.itemId} ×${String(i.qtd - usadas)}`));
     p.disabled = usadas >= i.qtd || vagas <= 0;
     const texto = tipo === 'material' ? ctx.conteudo.alquimia.materiais.get(i.itemId)?.texto : def?.descricao;
     if (texto) p.title = texto;

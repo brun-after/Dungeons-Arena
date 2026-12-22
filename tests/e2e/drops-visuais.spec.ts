@@ -11,7 +11,8 @@ test('drops usam os desenhos dos itens nas duas projeções e limpam sprites col
     import { criarEstado } from './src/core/estado';
     import { CamadaObjetos } from './src/render/objetos';
     import { carregarTexturasDeIcones } from './src/render/icones-textura';
-    import { carregarAtlasLoot, miniaturaDoLoot } from './src/ui/atlas-loot';
+    import { carregarAtlasLoot } from './src/ui/atlas-loot';
+    import { miniaturaDoLoot } from './src/ui/miniatura-loot';
     import { criarProjecao } from './src/render/projecao';
     import { criarTerreno } from './src/render/terreno';
     import { carregarFase } from './src/world/fase';

@@ -282,9 +282,8 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   }): HTMLLIElement => {
     const li = el('li', opcoes.vazio ? 'linha-item vazio' : 'linha-item');
     const conteudo = el('span', 'conteudo-item');
-    // D-067: o ícone do item é SVG do conjunto (o campo `icone` é um id).
     const iconeItem = el('span', molduraDoItem(opcoes.item));
-    iconeItem.append(iconeDoItem(opcoes.item?.icone ?? 'circulo', opcoes.item));
+    iconeItem.append(iconeDoItem(opcoes.item));
     iconeItem.setAttribute('aria-hidden', 'true');
     const textos = el('span', 'textos-item');
     const nome = el('span', `nome-item raridade-${opcoes.item?.raridade ?? 'comum'}`, opcoes.rotulo);

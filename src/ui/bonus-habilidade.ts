@@ -9,7 +9,6 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { Bolsa } from '../entities/entidade';
 import { familiasDeEssencia } from '../progression/itens-progressao';
 import { iconeDoItem } from './icones';
-import { gravura } from './gravuras/icone';
 import { elemento } from './menu-acessivel';
 import './bonus-habilidade.css';
 
@@ -106,7 +105,7 @@ export function blocoDeBonus(ctx: ContextoSimulacao, h: Habilidade, bolsa?: Bols
     for (const b of itens) {
       const linha = elemento('div', 'bonus-linha');
       const item = b.itemId && ctx.conteudo.itens.get(b.itemId);
-      if (item) linha.append(fonte === 'material' ? gravura(item) : iconeDoItem(item.icone, item));
+      if (item) linha.append(iconeDoItem(item));
       const texto = elemento('span', '');
       texto.append(elemento('b', '', b.titulo), ' · ' + b.detalhe);
       linha.append(texto);
