@@ -1,5 +1,6 @@
 import { MATRIZES, MATERIAIS, type Matriz } from './matrizes';
 import type { Plano } from './plano';
+import { pintarSigilo } from './sigilos';
 
 const cores: Record<string, string> = {
   gelo: '#84cbff', raio: '#ffd438', fogo: '#fc4d19', veneno: '#92d63c', trevas: '#ac75ec',
@@ -80,7 +81,8 @@ export function pintarGravura(atlas: HTMLImageElement, p: Plano, circular: boole
   };
   const moldura = p.eco === 'selo' || p.eco === 'guarda';
   const rastro = p.rastro ?? p.base;
-  switch (p.gesto) {
+  if (p.sigilo) pintarSigilo(c, p.sigilo);
+  else switch (p.gesto) {
     case 'toque':
       camada(p.base, 34, 61, 65, 74, 24);
       sombra(59, 35, 38, 28);
@@ -172,7 +174,7 @@ export function pintarGravura(atlas: HTMLImageElement, p: Plano, circular: boole
   }
 
   // O terceiro ingrediente modifica o contorno, o rastro ou o centro livre.
-  switch (p.eco) {
+  if (!p.sigilo) switch (p.eco) {
     case 'selo': case 'guarda':
       sombra(50,79,40,11);
       if (p.eco === 'selo') camada('raizes',50,57,99,87);
@@ -196,6 +198,10 @@ export function pintarGravura(atlas: HTMLImageElement, p: Plano, circular: boole
     const [forma, tom] = material;
     // No toque, recue a insígnia para dentro do círculo.
     if (circular) c.translate(9, -9);
+    if (p.sigilo) {
+      c.translate(0, 22);
+      c.scale(.78, .78);
+    }
     c.fillStyle = '#0c0907';
     c.strokeStyle = '#ac9365';
     c.lineWidth = 1.6;

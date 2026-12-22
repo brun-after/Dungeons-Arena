@@ -1,3 +1,6 @@
+import { processarFortaleza } from './fusao/fortaleza';
+import { iniciarRitual } from './fusao/ritual-combate';
+import { expirarRetorno, retornoDisponivel, voltarAoEco } from './fusao/retorno';
 import { emViagem } from './posto-dos-mortos';
 import { modificadorDoArqueiro, armarFlecha, limparPreparo, prepararPonta, impactoDaPonta, alcanceDaFlecha } from './flechas';
 import { iniciarUltimateAlquimica } from './alquimista/ultimates';
@@ -19,7 +22,6 @@ import { lancarEstilo } from './subclasses';
 import { tempoDePreparo } from './preparo';
 import { classeDe } from './ajustes-classes';
 import { andarCabeNoDeslize } from './deslize';
-import { clonarEntidade } from '../entities/entidade';
 import { velocidadeFrenesiPct } from './furia';
 import { prepararSequencia, participaDeCombo } from './sequencias';
 // §2.7. O início da conjuração reserva custo e recarga. O impacto verifica novamente a geometria.
@@ -33,7 +35,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, novoId, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao, MotivoCancelamento, MotivoRecusa } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
-import { vivo, type Entidade } from '../entities/entidade';
+import { clonarEntidade, vivo, type Entidade } from '../entities/entidade';
 import { fatoresDoMundo, ladoDoJogador } from '../modos/dificuldade';
 import { bonusDeAtributo } from '../progression/ficha';
 import { ordemRotativa } from '../world/colisao';
@@ -146,10 +148,7 @@ export function alcanceDe(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidad
 export function emMovimento(e: Entidade): boolean {
   return e.direcao !== 'parado' || e.waypoints.length > 0 || e.caminho.length > 0;
 }
-/**
- * Intenção + validação + início da conjuração. Retorna se a ação começou.
- * `alvoPedido`: id de entidade, célula (área) ou nada (alvo selecionado, depois auto-alvo).
- */
+/** Valida e inicia a ação em entidade ou célula. Sem pedido, usa a seleção ou a mira automática. */
 export function iniciarAcao(
   estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade,
   habilidadeId: string,
@@ -182,8 +181,7 @@ export function iniciarAcao(
     return false;
   };
   if (!vivo(ator)) return false;
-  // Marco 49 (21/11/2026, D-194): pedir a skill do canal de novo solta a rajada ou o feixe na hora; o feixe pedido
-  // num alvo diferente troca de alvo.
+  // D-194. Repetir o comando solta a rajada ou o feixe. Um novo alvo redireciona o feixe.
   if (ator.canal?.habilidadeId === habilidadeId) return trocarAlvoDoFeixe(estado, ctx, ator, typeof alvoPedido === 'string' ? alvoPedido : null) || soltarCanal(estado, ctx, ator, saida);
   // Marco 27 (D-126): o 3º básico sai pela arma da mão secundária (quando o alvo está no alcance dela).
   if (!ultimate) {
@@ -196,11 +194,8 @@ export function iniciarAcao(
   const hab = ultimate || habilidadeDisponivel(estado, ctx, ator, habilidadeId) ? habilidadeDoAtor(ctx, ator, habilidadeId, estado.tick) : undefined;
   // Passiva não se conjura (marco 14): vale enquanto conhecida.
   if (!hab || hab.passiva) return recusar('sem_habilidade');
-  // Marco 61 (12/12/2026, D-223): a skill de forma do Druida. Sair e tirar uma parte da quimera são na hora (e começam a
-  // recarga); entrar e montar a quimera seguem como o golpe de entrada, e sem alvo ele só se transforma.
-  // 13/12/2026: na Forma Primordial a forma fica a do começo; a skill de classe só fere (e recarrega na hora).
-  // 13/12/2026: também durante a conjuração da ultimate (o espetáculo): antes, a skill da forma atual a desfazia no meio
-  // dele, e a fera despertava de novo por cima (o lobo crescia duas vezes). Agora ela cai no "ocupado" logo abaixo.
+  // D-223. Sair da forma ou tirar uma parte da quimera inicia a recarga na hora. Entrar usa o golpe de entrada.
+  // A ultimate fixa a forma desde a conjuração para evitar dois despertares sobrepostos.
   const conjurandoUltimate = !!ator.acao && ctx.conteudo.ultimates.has(ator.acao.habilidadeId);
   const animal = ultimate || conjurandoUltimate || emPrimordial(ator) ? null : animalDaSkill(ctx, hab.id);
   const transicao = animal ? transicaoDe(ator, animal) : null;
@@ -216,6 +211,11 @@ export function iniciarAcao(
   if (acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) return recusar('bloqueado');
   // Marco 40 (D-164): no meio do salto e esperando a âncora não se ataca.
   if (motivoDoMovimento(ator)) return recusar('movimento');
+  if (hab.extraordinaria === 'retorno' && retornoDisponivel(ator, hab.id, estado.tick)) {
+    if (!voltarAoEco(estado, ctx, ator, saida)) return recusar('bloqueado');
+    if (substituiBasico) cancelar(ator, estado, 'substituido', saida);
+    return true;
+  }
   if (recargaRestante(estado, ator.id, chaveDoBasico(ator, hab.id)) > 0) return recusar('recarga');
   const preparar = !ultimate && modificadorDoArqueiro(ator, hab.id);
   if (preparar && (ator.flechasProntas?.some(f => f.id === hab.id) || ator.miraChuva)) return recusar('ocupado');
@@ -404,10 +404,7 @@ function cancelar(ator: Entidade, estado: EstadoJogo, motivo: MotivoCancelamento
   saida.push({ t: 'acaoCancelada', tick: estado.tick, acaoId: ator.acao.acaoId, atorId: ator.id, motivo });
   ator.acao = null;
 }
-/**
- * Marco 24 (24/10/2026, D-094): as fases que vencem saem antes das conjurações — a habilidade da fase no alvo guardado
- * (ou na célula, se ele morreu ou é de área), sem custo, recarga, combo nem ganchos de uso.
- */
+/** D-094. Fases vencidas saem antes das conjurações no alvo ou célula guardada, sem novo custo, recarga, combo ou ganchos de uso. */
 function processarFases(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   for (const f of fasesVencidas(estado)) {
     const ator = buscarEntidade(estado, f.atorId);
@@ -432,6 +429,8 @@ function processarFases(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Event
 export function processarAcoes(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   processarFases(estado, ctx, saida);
   for (const ator of ordemRotativa(estado.entidades, estado.tick)) {
+    if (ator.retornoCelestial) expirarRetorno(ator, estado.tick, saida);
+    if (ator.fortaleza) processarFortaleza(estado, ator, saida);
     if (ator.flechasProntas) limparPreparo(ator);
     if (ator.miraChuva) {
       const hab = habilidadeDoAtor(ctx, ator, 'chuva_de_flechas', estado.tick);
@@ -591,8 +590,7 @@ function lancar(
   destrocos?: readonly OrigemDeDestrocos[],
   uso?: Uso,
 ): void {
-  // 07/11/2026 (D-136): o projétil com `disparoMs` fica no círculo no ar e sai depois (o lançamento inteiro, adiado,
-  // como o golpe do falcão: o alcance já valeu na conjuração; quem conjurou pode andar enquanto isso).
+  // D-136. O disparo adiado guarda a origem e o alcance da conjuração.
   if (!daFase && !falcaoChegou && (habilidadeBase.disparoMs ?? 0) > 0 && habilidadeBase.politicaImpacto === 'projetil') {
     agendarFase(estado, ator, habilidadeBase.chave, alvo ?? mira, habilidadeBase.disparoMs ?? 0);
     const f = estado.fases?.at(-1);
@@ -632,9 +630,9 @@ function lancar(
   if (hab.fenomeno) {
     if (contraSi(ator, estado.tick) && !deSuporte(hab)) aplicarImpacto(estado, ctx, ator, { ...base, indice: 0 }, saida);
     else iniciarFenomeno(estado, ctx, ator, hab, base, alvo, mira, alcance, saida);
-    return;
-  }
-  efeitosNoDisparo(estado, ctx, ator, hab, acaoId, partida, alvo, mira, saida);
+  } else efeitosNoDisparo(estado, ctx, ator, hab, acaoId, partida, alvo, mira, saida);
+  if (hab.ritual && !daFase && !contraSi(ator, estado.tick)) iniciarRitual(estado, ctx, ator, hab, fonte, acaoId, partida, mira, alcance, saida);
+  if (hab.fenomeno) return;
   if (hab.id === 'lanca_errante') return; // O impacto só acontece quando a lança alcança a vítima.
   // Marco 27 (D-126): o solo amaldiçoado (Necromante) e a runa (Mago) caem sob o alvo e pulsam (combat/solos.ts).
   if (hab.variacao?.solo) {

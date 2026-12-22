@@ -125,7 +125,26 @@ export type MotivoHabilidade =
 
 export type MotivoCancelamento = 'morte' | 'interrompido' | 'alvo_invalido' | 'substituido';
 
+export interface EventoExtraordinario {
+  t: 'extraordinaria';
+  tick: number;
+  fonteId: EntidadeId;
+  tipo: import('../combat/fusao/extraordinarias').Extraordinaria | 'procedural';
+  ritual?: import('../combat/fusao/rituais').RitualVisual;
+  acaoId?: number;
+  fase: 'inicio' | 'impacto' | 'fim';
+  x: number;
+  y: number;
+  destinoX: number;
+  destinoY: number;
+  origemId?: EntidadeId;
+  destinoId?: EntidadeId;
+  duracaoMs: number;
+  raio: number;
+}
+
 export type EventoSimulacao =
+  | EventoExtraordinario
   | { t: 'orbeDeSelo'; tick: number; x: number; y: number; alvoId: EntidadeId; origem: { x: number; y: number }; elemento: import('../mundo/selos').ElementoDeSelo; viagemMs: number }
   | { t: 'pulsoDeSelo'; tick: number; alvoId: EntidadeId; x: number; y: number; origem: { x: number; y: number }; efeito: import('../mundo/selos').ElementoDeSelo | 'cura' }
   | { t: 'moveu'; tick: number; id: EntidadeId; x: number; y: number }

@@ -294,6 +294,8 @@ export interface Estudo {
 // 22/11/2026 (marco 53): a interação em curso mora em interacao-tipos.ts (só tipos).
 export type { Interacao, VendaDesfazivel } from './interacao-tipos';
 export interface Entidade {
+  fortaleza?: { ateTick: number; placas: number; resistencia: number; habilidadeId: string };
+  retornoCelestial?: { ateTick: number; x: number; y: number; habilidadeId: string; geracao: number };
   arvore?: import('./arvore').ArvoreViva;
   desconectada?: boolean; // Corpo na reserva de reconexão.
   variedade?: Record<string, { desde: number; outras: Record<string, number>; minimo?: true }> | null;
@@ -697,6 +699,8 @@ function clonarBolsa(b: Bolsa): Bolsa {
 export function clonarEntidade(e: Entidade): Entidade {
   return {
     ...e,
+    ...(e.fortaleza && { fortaleza: { ...e.fortaleza } }),
+    ...(e.retornoCelestial && { retornoCelestial: { ...e.retornoCelestial } }),
     ...(e.arvore && { arvore: { ...e.arvore, visual: { ...e.arvore.visual } } }),
     ...(e.encontro ? { encontro: { ...e.encontro } } : {}),
     ...(e.canal ? { canal: { ...e.canal, ...(e.canal.efeitosDoCombo && { efeitosDoCombo: e.canal.efeitosDoCombo.map(f => ({ ...f, interno: f.interno && { ...f.interno } })) }), exposicao: { ...e.canal.exposicao } } } : {}),

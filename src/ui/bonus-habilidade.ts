@@ -1,5 +1,7 @@
 import { lerIdDaFusao, materiaisDaReceita } from '../combat/fusao/receita';
 import { fatorRecargaDosMateriais } from '../combat/fusao/fundir';
+import { EXTRAORDINARIAS, type Extraordinaria } from '../combat/fusao/extraordinarias';
+import { descricaoRitual } from './descricao-ritual';
 import type { MaterialNaMagia } from '../combat/fusao/catalogo';
 import type { Entrega } from '../combat/entrega/tipos';
 import type { Habilidade } from '../combat/habilidades';
@@ -12,13 +14,26 @@ import { elemento } from './menu-acessivel';
 import './bonus-habilidade.css';
 
 export interface BonusExibido {
-  fonte: 'essencia' | 'material';
+  fonte: 'essencia' | 'material' | 'extraordinaria';
   titulo: string;
   detalhe: string;
   itemId?: string;
 }
 
 const numero = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+
+function vantagem(ctx: ContextoSimulacao, tipo: Extraordinaria): string {
+  const { floresta, supernova, retorno, pacto, fortaleza, coroa } = ctx.balance.alquimia.extraordinarias;
+  const segundos = (ms: number) => numero(ms / 1000) + ' s';
+  switch (tipo) {
+    case 'floresta': return `Cada pulso causa ${floresta.danoPct}% do dano a até ${floresta.alvos} outros inimigos a ${floresta.raio} células da presa. Só a presa fica enraizada e fornece cura.`;
+    case 'supernova': return `O primeiro impacto explode após ${segundos(supernova.avisoMs)}. Até ${supernova.alvos} inimigos a ${supernova.raio} células recebem ${supernova.danoPct}% do dano direto.`;
+    case 'retorno': return `Use a mesma tecla em até ${segundos(retorno.janelaMs)} para voltar à origem pelo caminho livre. A volta é gratuita, mantém a recarga e não repete o Clarão.`;
+    case 'pacto': return `Ao curar um aliado, liga-o à vítima por ${segundos(pacto.duracaoMs)}. Ele recupera ${pacto.curaPct}% do seu dano direto à vítima, até ${pacto.tetoPct}% da vida máxima dele. O elo exige visão livre e até ${pacto.alcance} células.`;
+    case 'fortaleza': return `Ao fincar a muralha, ${fortaleza.placas} placas protegem os ${fortaleza.anguloGraus} graus à frente por ${segundos(fortaleza.duracaoMs)}. Cada uma intercepta um projétil. Juntas absorvem até ${fortaleza.vidaPct}% da sua vida máxima. O excesso atravessa.`;
+    case 'coroa': return `A última borda dura ${segundos(coroa.duracaoMs)}. Cada inimigo que a cruzar sofre ${coroa.lentidaoPct}% de lentidão por ${segundos(coroa.lentidaoMs)}, uma única vez. O centro fica livre.`;
+  }
+}
 
 /** Um uso já registrado e uma previsão de uso têm o mesmo formato. O histórico nunca reaplica bônus. */
 export function efeitoDaEssencia(ctx: ContextoSimulacao, h: Habilidade, rank: number, compreensao: number): string {
@@ -39,6 +54,8 @@ export function efeitoDaEssencia(ctx: ContextoSimulacao, h: Habilidade, rank: nu
 /** Na prévia só há a receita. Na ficha, há também os usos efetivos de essência. */
 export function bonusDaHabilidade(ctx: ContextoSimulacao, h: Habilidade, bolsa?: Bolsa | null): BonusExibido[] {
   const saida: BonusExibido[] = [];
+  if (h.extraordinaria) saida.push({ fonte: 'extraordinaria', titulo: EXTRAORDINARIAS[h.extraordinaria].nome, detalhe: vantagem(ctx, h.extraordinaria) });
+  if (h.ritual) saida.push({ fonte: 'extraordinaria', titulo: h.ritual.nome, detalhe: descricaoRitual(ctx, h, h.ritual) });
   const receita = lerIdDaFusao(h.id);
   const materiais = receita ? materiaisDaReceita(receita) : [];
   const redutores: MaterialNaMagia[] = [];
@@ -81,11 +98,11 @@ export function blocoDeBonus(ctx: ContextoSimulacao, h: Habilidade, bolsa?: Bols
   const bonus = bonusDaHabilidade(ctx, h, bolsa);
   if (!bonus.length) return null;
   const bloco = elemento('div', 'bonus-habilidade');
-  for (const fonte of ['material', 'essencia'] as const) {
+  for (const fonte of ['extraordinaria', 'material', 'essencia'] as const) {
     const itens = bonus.filter(b => b.fonte === fonte);
     if (!itens.length) continue;
     const grupo = elemento('section', 'bonus-' + fonte);
-    grupo.append(elemento('strong', 'bonus-titulo', fonte === 'material' ? 'Materiais' : 'Essências'));
+    grupo.append(elemento('strong', 'bonus-titulo', fonte === 'extraordinaria' ? 'Propriedade extraordinária' : fonte === 'material' ? 'Materiais' : 'Essências'));
     for (const b of itens) {
       const linha = elemento('div', 'bonus-linha');
       const item = b.itemId && ctx.conteudo.itens.get(b.itemId);

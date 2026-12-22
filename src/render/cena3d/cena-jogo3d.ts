@@ -1,4 +1,5 @@
 import { Encantos3d } from './encantos3d';
+import { Extraordinarias3d } from './extraordinarias3d';
 import { Destrocos3d } from './destrocos3d';
 import { Retorta3d, type MiraAlquimica } from '../vfx/ultimates/retorta3d';
 import { espacoDo } from '../vfx/grimorio/espaco';
@@ -112,6 +113,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   /** O chão em unidades no ponto (células; o centro da célula é o inteiro + 0,5): o relevo da projeção 2D. */
   const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
   const encantos = new Encantos3d(palco.cena, altura);
+  const extraordinarias = new Extraordinarias3d(palco.cena, altura);
   const destrocos = new Destrocos3d(palco.cena, altura);
   const acampamentos = new Acampamentos3d(palco.cena, altura);
   const materia = new Materia3d(palco.cena, altura);
@@ -174,6 +176,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       }
       const espaco = espacoDo(q.mundo);
       const vista = q.vista.map(v => v / CELULA_PX);
+      extraordinarias.quadro(espaco.extraordinarias, vista);
       materia.quadro(espaco.frentes, fontes, q.estado.camposTaticos, q.estado.tick, vista);
       const meia = Math.max(q.largura, q.altura) / 2 / (CELULA_PX * zoom);
       luz.atualizar(q.agoraMs, foco.x + 0.5, foco.y + 0.5, h, meia, fontes, q.escuro);
@@ -211,6 +214,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
     },
     destruir: () => {
       encantos.destruir();
+      extraordinarias.destruir();
       destrocos.destruir();
       retorta.destruir();
       acampamentos.destruir();

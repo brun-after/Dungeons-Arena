@@ -8,6 +8,8 @@ import type { Elemento } from '../elementos';
 import { ENTREGA_PADRAO, lerEntrega, type Entrega } from '../entrega/tipos';
 import { GRAUS, type DefinicaoHabilidade, type Grau, type Habilidade } from '../habilidades';
 import { encontroDosIngredientes } from './encontros';
+import { candidataExtraordinaria, EXTRAORDINARIAS } from './extraordinarias';
+import { comporRitual } from './rituais';
 import { familiaDaParte, type Fenomeno } from './fenomenos';
 import { doacoesDoPar, fenomenoDoPar } from './doacoes';
 import { domDe, DONS } from './dons';
@@ -144,7 +146,10 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   const desenho = defs.length === 3 && m.assinatura ? m.assinatura.fenomeno : par;
   const corpoDoado = doado && desenho === doado.fenomeno ? doado.elementoDoCorpo : undefined;
   const elemento = corpoDoado && corpoDoado !== 'fisico' ? corpoDoado : nucleo.elemento ?? m.elementos[0] ?? null;
-  const nomeDoPar = desenho ? desenho.nome : [nucleo.nome, ...idsMateriais.map(id => ctx.conteudo.itens.get(id)?.nome ?? id)].join(' · ');
+  const candidata = defs.length === 3 && m.assinatura ? undefined : candidataExtraordinaria(receita);
+  const extraordinaria = candidata && receita.runas.includes(EXTRAORDINARIAS[candidata].runa) ? candidata : undefined;
+  const ritual = comporRitual(receita, defs, materiais, extraordinaria, desenho?.operacao === 'enxerto');
+  const nomeDoPar = ritual?.nome ?? desenho?.nome ?? [nucleo.nome, ...idsMateriais.map(id => ctx.conteudo.itens.get(id)?.nome ?? id)].join(' · ');
   const nome = eco && !m.assinatura ? nomeDoPar + " · " + (defs[2]?.base.nome ?? eco) : nomeDoPar;
   const fenomeno: Fenomeno | undefined = desenho && { ...desenho, nome, ...(eco && !m.assinatura && { eco }) };
   if (fenomeno && doado && dForma && !m.assinatura) {
@@ -221,6 +226,7 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
     chave: id,
     icone: idDoIconeDeMagia(id, simbolos),
     nome: '',
+    ...(ritual && (extraordinaria ? { extraordinaria, sinalRitual: ritual } : { ritual })),
     ...(fenomeno && {
       fenomeno, elemento,
       visual: { cor: elemento ? ctx.conteudo.elementos.get(elemento)?.cor ?? null : null, conjuracao: null, viagem: null, impacto: null, som: nucleo.visual?.som ?? null, camera: 'leve', projetil: null },
