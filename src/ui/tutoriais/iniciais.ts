@@ -90,14 +90,14 @@ export const iniciais = {
   },
   forja_de_auras: {
     id:'forja', titulo:'Forja de Auras', alvo:'barra', treino:['forja_de_auras','projetil_fogo'],
-    texto:'O primeiro acerto grava um círculo no chão. Use uma magia comum de outro elemento para criar um golem.',
+    texto:'O primeiro acerto grava um círculo no chão. Lance uma magia comum de dentro dele para criar um golem do mesmo elemento da magia.',
     passos:[
       'Selecione uma presa perto de uma passagem. O círculo aparece onde a Forja acerta.',
       'Use Forja de Auras e espere o círculo surgir. Se a magia errar, tente outra vez quando recarregar.',
       'Ande para dentro do círculo. De fora, também vale acertar outro inimigo dentro dele com uma magia de outro elemento.',
       'Lance Bola de fogo de dentro do círculo. O fogo combina com a Forja de gelo e cria um golem.',
     ],
-    resultado:'Um golem surgiu. Mantenha os inimigos perto dele para aproveitar os pulsos da aura.',
+    resultado:'O golem de fogo persegue inimigos e queima quem fica perto. Sem alvos, ele acompanha você. Lance outra magia no círculo para criar mais um.',
   },
   lanca_errante: {
     id:'lanca', titulo:'Lança Errante', alvo:'barra', treino:['lanca_errante','projetil_fogo','lanca_errante','lanca_errante'],

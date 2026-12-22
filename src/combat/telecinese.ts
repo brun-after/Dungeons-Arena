@@ -210,6 +210,11 @@ export function processarTelecineses(estado: EstadoJogo, ctx: ContextoSimulacao,
   estado.telecineses = estado.telecineses.filter(t => {
     const ator = buscarEntidade(estado, t.fonte.id);
     if (t.esperaAte !== undefined) {
+      // Só a órbita acompanha o conjurador. Ao disparar, a origem do voo fica fixa.
+      if (ator && vivo(ator)) {
+        t.x = ator.x;
+        t.y = ator.y;
+      }
       if (!ator || !vivo(ator) || estado.tick >= t.esperaAte) {
         for (const o of t.origens) soltarDestrocos(estado,t,o);
         return false;

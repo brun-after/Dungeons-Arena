@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
+import { erguerGolem } from '../../src/combat/golens';
 import { buscarEntidade, criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
 import { ticksDe } from '../../src/core/tempo';
@@ -80,6 +81,19 @@ function dupla(regras: RegrasDesafio, moitas = false) {
 }
 
 describe('desafios da party', () => {
+  it('ao entrar em um duelo privado não deixa um golem sem o encanto no Mundo', () => {
+    const s = nova(), a = entrar(s, 'Ana'), b = entrar(s, 'Bia');
+    const fonte = { id:a.id, equipe:a.original.equipe, bonusAtributo:0, multRolagem:1, potencia:1, carisma:10, multDano:1, multCura:1 };
+    erguerGolem(s.estado,s.ctx,a.original,{ donoId:a.id, chave:'forja_de_auras', acaoId:0, fonte },{ x:31,y:31 },'fogo',[]);
+    expect(s.estado.entidades.some(e=>e.invocacao?.golem)).toBe(true);
+    a.acao({ op:'convidar', convidados:[b.id], regras:{ modo:'duelo' } });
+    b.responder('aceitar');
+    s.rodar();
+    expect(a.placar()?.fase).toBe('jogando');
+    expect(s.estado.encantos ?? []).toHaveLength(0);
+    expect(s.estado.entidades.some(e=>e.invocacao?.golem)).toBe(false);
+  });
+
   it.each<RegrasDesafio>([
     { modo: 'baus', total: 3, meta: 1 }, { modo: 'caca', preset: 'goblin' }, { modo: 'duelo' },
     { modo: 'npc' }, { modo: 'acampamento' },

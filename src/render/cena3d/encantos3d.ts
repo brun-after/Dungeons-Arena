@@ -1,10 +1,16 @@
 import * as THREE from 'three';
-import type { Encanto } from '../../combat/mago';
+import type { Encanto, Golem } from '../../combat/mago';
+import { corpoOculto, corpoVivo, montarGolem, raiosDoGolem } from '../golem';
+import { labareda, estalactite, veu } from './golem3d';
+import { CorposElementais3d } from './corpos-elementais3d';
+import { alturaDoGolem } from '../altura-golem';
+import { desenharFios } from '../fios-do-golem';
 import type { EstadoJogo } from '../../core/estado';
 import { msDe } from '../../core/tempo';
 import { PALETAS_DO_CHAO } from '../chao-elemental';
+import { montarCiclone, raioDoFunil } from '../ciclone';
 import { corDoEncanto, gravarSelo, luz, ouro, pisoDoEncanto, tempoDoEncanto, volta } from '../selos-mago';
-import type { AlturaDoChao3d, AreaNoChao3d } from './chao-elemental3d';
+import type { AlturaDoChao3d, AreaNoChao3d, ChaosElementais3d } from './chao-elemental3d';
 import { Selos3d } from './selos3d';
 
 function lote(geometria: THREE.BufferGeometry, material: THREE.Material, capacidade = 512) {
@@ -27,7 +33,7 @@ function fita() {
     const f = Math.min(1,u*10,(1-u)*7);
     for (const v of [0,.78,1]) {
       const h = u + (v-.5)*f*.155;
-      const r = .105+.94*h*h + .085*Math.sin(5*h);
+      const r = raioDoFunil(h);
       pos.push(Math.cos(a)*r,h*2.4,Math.sin(a)*r);
       cores.push(1,1,1,f*(v === 0 ? 0 : v === 1 ? .93 : .55));
     }
@@ -44,60 +50,94 @@ export class Encantos3d {
   private readonly aura = new THREE.MeshBasicMaterial({ transparent: true, opacity: .91, depthWrite: false });
   private readonly vento = new THREE.MeshBasicMaterial({ transparent: true, vertexColors: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   private readonly pedra = new THREE.MeshStandardMaterial({ flatShading: true, roughness: .88 });
-  private readonly cristal = lote(new THREE.OctahedronGeometry(1), this.aura);
-  private readonly rocha = lote(new THREE.DodecahedronGeometry(1), this.pedra);
+  private readonly cristal = lote(new THREE.OctahedronGeometry(1), this.aura, 2048);
+  private readonly rocha = lote(new THREE.DodecahedronGeometry(1), this.pedra, 768);
   private readonly metal = lote(new THREE.CylinderGeometry(1,.82,1,8),this.pedra,256);
   private readonly espiral = lote(fita(), this.vento,64);
-  private readonly lotes = [this.cristal,this.rocha,this.metal,this.espiral];
+  private readonly aco = new THREE.MeshStandardMaterial({ flatShading: true, roughness: .25, metalness: .43, emissive:0x45566b });
+  private readonly fio = lote(new THREE.CylinderGeometry(1,1,1,7), this.aco, 2048);
+  private readonly pavio = lote(new THREE.CylinderGeometry(1,1,1,6), this.pedra, 768);
+  private readonly elementos: CorposElementais3d;
+  private readonly nevoa = new THREE.MeshBasicMaterial({ transparent: true, opacity: .47, depthWrite: false });
+  private readonly brilho = new THREE.MeshBasicMaterial({ transparent: true, vertexColors: true, depthWrite: false });
+  private readonly partes = {
+    rocha: this.rocha, luz: this.cristal,
+    aco: lote(new THREE.DodecahedronGeometry(1),this.aco),
+    chama: lote(labareda(),this.brilho),
+    gelo: lote(estalactite(),this.brilho),
+    veu: lote(veu(),this.brilho,128),
+    vulto: lote(new THREE.DodecahedronGeometry(1),this.nevoa,1024),
+  };
+  private readonly lotes = [...Object.values(this.partes),this.metal,this.espiral,this.fio,this.pavio];
   private readonly obj = new THREE.Object3D();
   private readonly tinta = new THREE.Color();
   private readonly selos: Selos3d;
 
-  constructor(cena: THREE.Scene, private altura: AlturaDoChao3d) {
+  constructor(cena: THREE.Scene, private altura: AlturaDoChao3d,
+    private particulas?: ChaosElementais3d) {
+    this.elementos = new CorposElementais3d(cena);
     this.selos = new Selos3d(cena,altura);
     cena.add(...this.lotes);
   }
 
-  private por(l: THREE.InstancedMesh, cor: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, giro = 0, inclinacao = 0) {
+  private por(l: THREE.InstancedMesh, cor: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, giro = 0, inclinacao = 0, avanco = 0) {
     if (l.count >= l.instanceMatrix.count) return;
     const o = this.obj;
     o.position.set(x,y,z);
     o.scale.set(sx,sy,sz);
-    o.rotation.set(0,giro,inclinacao,'YXZ');
+    o.rotation.set(avanco,giro,inclinacao,'YXZ');
     o.updateMatrix();
     l.setMatrixAt(l.count, o.matrix);
     l.setColorAt(l.count++, this.tinta.setHex(cor));
   }
 
-  private golem(x: number, y: number, z: number, t: number, cor: number, clara: number, escura: number) {
-    const v = .055*Math.sin(t*3);
-    const basalto = 0x494353;
-    // A frente da couraça acompanha a diagonal da câmera isométrica.
-    const parte = (l: THREE.InstancedMesh, tinta: number, dx: number, dy: number, dz: number,
-      sx: number, sy: number, sz: number, giro = 0, inclinacao = 0) => {
-      const k = .88;
-      this.por(l,tinta,x+(dx+dz)*k*Math.SQRT1_2,y+dy*k,z+(dz-dx)*k*Math.SQRT1_2,
-        sx*k,sy*k,sz*k,giro+Math.PI/4,inclinacao);
-    };
-    parte(this.rocha,basalto,0,.76+v,0,.41,.48,.31,.3);
-    parte(this.metal,ouro,0,.59+v,0,.33,.093,.29);
-    parte(this.rocha,escura,0,1.03+v,0,.5,.34,.36,.1);
-    parte(this.rocha,basalto,0,1.39+v,0,.27,.26,.26,.32);
-    parte(this.metal,ouro,0,1.5+v,0,.25,.065,.24);
-    parte(this.cristal,clara,0,1.37+v,.237,.185,.047,.07);
-    // Veios na couraça, ombreiras fendidas e punhos suspensos.
-    for (const s of [-1,1]) {
-      parte(this.rocha,basalto,s*.21,.25,0,.224,.32,.245,s*.34);
-      parte(this.cristal,cor,s*.19,1.06+v,.26,.054,.245,.07,0,-s*.99);
-      parte(this.rocha,basalto,s*.51,1.11+v,0,.286,.3,.304,s*.29);
-      parte(this.cristal,cor,s*.57,1.28+v,0,.15,.31,.167,.12,-s*.58);
-      parte(this.metal,ouro,s*.64,.804-s*v,.115,.223,.131,.22,0,s*.18);
-      parte(this.rocha,escura,s*.65,.564-s*v,.16,.273,.31,.255,s*.32);
-      parte(this.cristal,cor,s*.65,.56-s*v,.38,.114,.147,.055,s*.24);
+  private golem(g: Golem, tick: number, x: number, y: number, z: number, t: number, reduzido: boolean) {
+    const a = Math.PI/2-(g.direcao ?? Math.PI/4);
+    const cos = Math.cos(a), sen = Math.sin(a);
+    const h = alturaDoGolem(g);
+    if (g.elemento === 'terra' || g.elemento === 'gelo') {
+      this.elementos.desenhar(g,x,y,z,a,h,tick,t,reduzido);
+      return;
     }
-    parte(this.cristal,ouro,0,.983+v,.342,.193,.29,.086);
-    parte(this.cristal,cor,0,.983+v,.399,.141,.217,.086);
-    parte(this.cristal,luz,0,1.025+v,.458,.075,.111,.041);
+    if (g.elemento === 'fogo' || g.elemento === 'raio') {
+      let foco = 0;
+      desenharFios(g,tick,t,reduzido,(tipo,cor,u,v,w,U,V,W,r) => {
+        const dx = U-u, dy = V-v, dz = W-w, d = Math.hypot(dx,dz);
+        const largura = h*r, comprimento = h*Math.hypot(d,dy);
+        const arco = tipo === 'arco';
+        this.por(arco ? this.cristal : tipo === 'metal' ? this.fio : this.pavio,cor,
+          x+h*((u+U)*cos+(w+W)*sen)*.5, y+h*(v+V)*.5, z+h*((w+W)*cos-(u+U)*sen)*.5,
+          largura,arco ? comprimento*.62 : comprimento+largura*.84,largura,
+          a+Math.atan2(-dz,dx),-Math.atan2(d,dy));
+      }, (u,v,w,r) => {
+        const i = foco++, s = i*.618+g.id*.39;
+        const f = (t*(1.6+.35*Math.sin(i))+s)%1;
+        const px = x+h*(u*cos+w*sen), pz = z+h*(w*cos-u*sen);
+        this.particulas?.emitirDaForja(px,y+h*(v+r*(.3+f*.62)),pz,f,s,h*r*1.61,false,.98);
+        if (i%2 === 0) {
+          const b = .009*h*(1-f);
+          this.por(this.cristal,i%6 ? 0xff6221 : 0xffde73,px+.13*h*f*Math.sin(s*11),
+            y+h*(v+.32*f),pz+.08*h*f*Math.cos(s*13),b,b*2.9,b);
+        }
+      });
+    } else {
+      const k = g.elemento === 'sagrado' ? h/1.57 : h;
+      let n = 0;
+      montarGolem(g,tick,t,reduzido,(forma,cor,dx,dy,dz,rx,ry,rz,inclinacao=0,avanco=0) => {
+        const px = x+k*(dx*cos+dz*sen), pz = z+k*(dz*cos-dx*sen);
+        this.por(this.partes[forma],cor,px,y+k*dy,pz,k*rx,k*ry,k*rz,a,-inclinacao,avanco);
+        if (g.elemento === 'trevas' && forma === 'vulto') {
+          const i = n++;
+          this.particulas?.emitirDaForja(px,y+k*Math.max(0,dy-ry),pz,(t*.91+i*.61)%1,i*.43,h*(rx*2.44+.092),true,.84);
+        }
+      },corpoVivo(g,tick));
+    }
+    raiosDoGolem(g,tick,reduzido,(x,y,X,Y,h,r,cor) => {
+      const baixo = this.altura(x,y), alto = this.altura(X,Y);
+      const d = Math.hypot(X-x,Y-y);
+      this.por(this.cristal,cor,.5+(x+X)/2,h*alturaDoGolem(g)/1.4+(baixo+alto)/2,.5+(y+Y)/2,
+        r,Math.hypot(d,alto-baixo)*.59,r,Math.atan2(y-Y,X-x),-Math.atan2(d,alto-baixo));
+    });
   }
 
   private lanca(estado: EstadoJogo, c: Extract<Encanto,{ tipo: 'lanca' }>, x: number, y: number, z: number, t: number, cor: number) {
@@ -133,8 +173,10 @@ export class Encantos3d {
   }
 
   quadro(estado: EstadoJogo, vista: number[], reduzido = false, areas: AreaNoChao3d[] = []) {
+    this.elementos.iniciar();
     for (const l of this.lotes) l.count = 0;
     for (const c of estado.encantos ?? []) {
+      if (c.tipo === 'golem' && corpoOculto(c,estado.tick)) continue;
       if (c.x < (vista[0] ?? 0)-4 || c.x > (vista[2] ?? 0)+4 || c.y < (vista[1] ?? 0)-4 || c.y > (vista[3] ?? 0)+4 || c.ateTick <= estado.tick) continue;
       const piso = pisoDoEncanto(c);
       if (piso) areas.push({ ...piso, chave: 'm'+String(c.id), faltaMs: msDe(c.ateTick-estado.tick), estatico: reduzido });
@@ -142,20 +184,15 @@ export class Encantos3d {
       const x = c.x + .5, z = c.y + .5, y = this.altura(c.x,c.y);
       const { t, alfa, vida } = tempoDoEncanto(c,estado.tick,reduzido);
       const cor = corDoEncanto(c.elemento);
-      const { meio, borda } = PALETAS_DO_CHAO[c.elemento];
+      const { borda } = PALETAS_DO_CHAO[c.elemento];
       if (c.tipo === 'tornado') {
-        const a = 5*t;
-        for (let i=0; i<3; i++) {
-          const r = (.92+i*.075)*alfa;
-          this.por(this.espiral,i === 1 ? borda : cor,x,y+.04,z,r,.95,r,a+i*volta/3,.075);
-        }
-        for (let i=0; i<12; i++) {
-          const u = (i*.39+t*.53)%1, r = .23+u*u, g = a+i*2.4;
-          this.por(this.cristal,i%3 ? cor : borda,x+r*Math.cos(g),y+.17+u*2.1,z-r*Math.sin(g),.044,.154*alfa,.044,g+Math.PI/2,.97);
-        }
+        montarCiclone(c.elemento,c.id,t,reduzido,(forma,tinta,dx,dy,dz,sx,sy,sz,giro,inc) => {
+          const lote = forma === 'espiral' ? this.espiral : this.partes[forma];
+          this.por(lote,tinta,x+alfa*dx,y+dy,z+alfa*dz,sx*alfa,sy,sz*alfa,giro,inc);
+        });
       } else if (c.tipo === 'golem') {
         const emerge = reduzido ? 0 : Math.max(0,1-t*2.8);
-        this.golem(x,y-emerge*1.46,z,t,cor,borda,meio);
+        this.golem(c,estado.tick,x,y-emerge*alturaDoGolem(c)*1.4,z,t,reduzido);
       } else if (c.tipo === 'lanca') {
         this.lanca(estado,c,x,y,z,t,cor);
       } else if (c.tipo === 'chuva') {
@@ -195,6 +232,7 @@ export class Encantos3d {
         }
       }
     }
+    this.elementos.concluir();
     this.terminar();
   }
 
@@ -224,8 +262,12 @@ export class Encantos3d {
   }
 
   destruir() {
+    this.elementos.destruir();
     this.selos.destruir();
     for (const l of this.lotes) { l.removeFromParent(); l.dispose(); l.geometry.dispose(); }
+    this.aco.dispose();
+    this.nevoa.dispose();
+    this.brilho.dispose();
     this.pedra.dispose();
     this.aura.dispose();
     this.vento.dispose();

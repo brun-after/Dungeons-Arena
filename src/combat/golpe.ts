@@ -380,7 +380,7 @@ export function aplicarImpacto(
   }
   if (falha || imune || absorveu || repetida) return;
   if (conjurador && !impacto.deEncanto && conjurador !== alvo && (hab.elemento || hab.elementosFusao || hab.runa)) {
-    acertoDoMago(estado, ctx, conjurador, alvo, hab, impacto.acaoId, fonte);
+    acertoDoMago(estado, ctx, conjurador, alvo, hab, impacto.acaoId, fonte, saida);
   }
   if (parcelada && hab.formulaDano !== null) {
     const ids = alvo.parcelasRecebidas ??= [];

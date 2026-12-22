@@ -222,7 +222,7 @@ export function velocidadeAgora(e: Entidade, estado: EstadoJogo, ctx: ContextoSi
   const inv = e.invocacao;
   const vel =
     inv && !inv.dominado
-      ? 1000 / ctx.balance.invocacoes.passoMs
+      ? inv.golem ? (inv.golem === 'raio' ? ctx.balance.mago.forja.velocidadeRaio : ctx.balance.mago.forja.velocidade) : 1000 / ctx.balance.invocacoes.passoMs
       : velocidade(e.atributos.destreza, ctx.balance.movimento.velocidadeBaseMs, inv?.dominado ?? false, ctx.balance.movimento.velocidadeMaxMult);
   // Marco 14: o frio (resfriado) deixa mais lento. Ajuste de 15/10/2026: conjurar uma habilidade `lenta` também.
   const conjurando = 1 - freioDaConjuracao(e, ctx);

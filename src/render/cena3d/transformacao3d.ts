@@ -34,6 +34,7 @@ uniform int uA;
 uniform int uB;
 uniform float uForca;
 uniform float uCheia;
+uniform bool uForja;
 uniform vec3 uOrigem;
 uniform vec3 uLado;
 uniform float uAltura;
@@ -143,7 +144,15 @@ void main() {
   float pulso = 1.0 + uCheia * 0.35 * sin(uTempo * 9.0);
   float forca = clamp(uForca * pulso, 0.0, 1.2);
   vec4 c;
-  if (uB < 0) c = padrao(uA, p, n, fres, uTempo, forca, lado);
+  if (uForja) {
+    // O duplo sagrado desaparece a partir das pernas.
+    c = padrao(uA, p, n, fres, uTempo, 1.0, 1.0);
+    float luz = 0.64 + 0.36 * max(0.0, dot(n, normalize(vec3(-0.45, 0.79, 0.44))));
+    c.rgb *= luz;
+    c *= 0.52 * smoothstep(0.21, 0.61, p.y);
+    if (c.a < 0.01) discard;
+  }
+  else if (uB < 0) c = padrao(uA, p, n, fres, uTempo, forca, lado);
   else {
     // A dupla: um lado de cada elemento, a costura irregular. O gelo, dividido, toma o lado inteiro.
     float m = smoothstep(-0.06, 0.06, lado + (fbm(p * 4.0 + uTempo * 0.2) - 0.5) * 0.3);
@@ -165,6 +174,7 @@ export interface DesenhoDaTransformacao {
 /** O material da passada (um só, os uniformes trocados a cada ator). */
 export class Transformacao3d {
   private readonly u = {
+    uForja: { value: false },
     uTempo: { value: 0 }, uA: { value: 0 }, uB: { value: -1 }, uForca: { value: 0 }, uCheia: { value: 0 },
     uOrigem: { value: new THREE.Vector3() }, uLado: { value: new THREE.Vector3(1, 0, 0) }, uAltura: { value: 1 },
   };
@@ -182,6 +192,15 @@ export class Transformacao3d {
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -4,
   });
+
+  /** Na Forja o modelo usa este material na própria passada de desenho do elenco. */
+  constructor(forja = false) {
+    if (forja) {
+      this.u.uForja.value = true;
+      this.material.depthWrite = true;
+      this.material.polygonOffset = false;
+    }
+  }
 
   /** Põe nos uniformes o desenho de `raiz` (a origem nos pés, o lado pelo eixo x dela, a altura em unidades). */
   preparar(raiz: THREE.Object3D, d: DesenhoDaTransformacao, altura: number, tempoS: number): void {

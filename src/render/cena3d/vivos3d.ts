@@ -205,7 +205,7 @@ export class Vivos3d implements PalcoDosVivos {
       a.alvorada.visible = true;
       a.alvorada.atualizar(this.origem, p.tempoMs);
     }
-    a.ator.raiz.scale.copy(a.escalaBase).multiplyScalar(lugar.escala);
+    if (!p.golem) a.ator.raiz.scale.copy(a.escalaBase).multiplyScalar(lugar.escala);
     a.ator.raiz.visible = true;
     if (v) this.passagens.desenhar(v, a.ator.raiz, lugar.escala, this.astrais, p.angulo);
     a.brilho = lugar.brilho ?? 0;

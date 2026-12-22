@@ -55,9 +55,10 @@ function prazosDaInvocacao(inv: DadosInvocacao, base: number, ida: boolean): Dad
 
 /** O retrato das invocações do dono, na hora em que ele sai da sala. */
 export function recolherComitiva(estado: EstadoJogo, donoId: EntidadeId): InvocacaoQueViaja[] {
-  const ids = new Set(estado.entidades.filter((e) => daComitiva(e, donoId)).map((e) => e.id));
+  // O corpo do golem só existe junto do encanto da sala onde nasceu.
+  const ids = new Set(estado.entidades.filter((e) => daComitiva(e, donoId) && !e.invocacao?.golem).map((e) => e.id));
   const origem = (id: EntidadeId) => (id === donoId || ids.has(id) ? id : ORIGEM_DE_FORA);
-  return estado.entidades.filter((e) => daComitiva(e, donoId)).map((e) => {
+  return estado.entidades.filter((e) => ids.has(e.id)).map((e) => {
     const inv = e.invocacao as DadosInvocacao;
     const semPrazo = inv.expiraTick >= Number.MAX_SAFE_INTEGER;
     return {
@@ -87,6 +88,7 @@ export function recolherComitiva(estado: EstadoJogo, donoId: EntidadeId): Invoca
 /** O dono saiu da sala: as invocações dele saem junto (já seguiram no retrato). */
 export function retirarComitiva(estado: EstadoJogo, donoId: EntidadeId): void {
   estado.entidades = estado.entidades.filter((e) => !daComitiva(e, donoId));
+  if (estado.encantos) estado.encantos = estado.encantos.filter(c => c.donoId !== donoId);
 }
 
 /**

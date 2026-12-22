@@ -81,7 +81,10 @@ export function entregaRemota(hab: Habilidade): boolean {
 export function multiplicadorDireto(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, secundario: boolean, alvo?: Entidade): number {
   const classe = classeDe(ator);
   // Marco 22 (D-089): o Mago encarnado em fogo.
-  if (classe === 'mago') return multiplicadorEncarnacao(ctx, ator, hab);
+  if (classe === 'mago') {
+    const direto = !secundario && ctx.conteudo.classes.get('mago')?.exclusivas.includes(hab.id);
+    return multiplicadorEncarnacao(ctx, ator, hab) * (direto ? ctx.balance.mago.danoDiretoPct / 100 : 1);
+  }
   if (classe === 'aventureiro' && !ator.invocacao) {
     // Marco 61 (D-223): o Druida bate com o próprio corpo (sem feras); as entradas e os golpes de fera ainda crescem
     // com os estilos (a chave `feras`).

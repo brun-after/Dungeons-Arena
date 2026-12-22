@@ -320,7 +320,7 @@ const DEFINICOES: Readonly<Record<TipoEfeito, Def>> = {
   marca_runica: negativo('efeito_marca_runica', '#a0d8ef', ['valor'], { duracaoMs: 3000, valor: 1, pct: 0 }, { periodico: 'dano' }),
   dano_periodico: negativo('caveira', '#8e44ad', ['valor'], { duracaoMs: 4000, valor: 2, pct: 0 }, { periodico: 'dano' }),
   atordoar: negativo('atordoar', '#f1c40f', [], { duracaoMs: 1500, valor: 0, pct: 0 }, { bloqueiaMovimento: true, bloqueiaAcoes: 'todas' }),
-  silenciar: negativo('silencio', '#9b59b6', [], { duracaoMs: 3000, valor: 0, pct: 0 }, { bloqueiaAcoes: 'magicas' }),
+  silenciar: negativo('silencio', '#9b59b6', [], { duracaoMs: 3000, valor: 0, pct: 0 }, { bloqueiaAcoes: 'todas' }),
   sem_movimento: negativo('corrente', '#95a5a6', [], { duracaoMs: 2000, valor: 0, pct: 0 }, { bloqueiaMovimento: true }),
   sem_ataque: negativo('mao', '#e67e22', [], { duracaoMs: 3000, valor: 0, pct: 0 }, { bloqueiaAcoes: 'fisicas' }),
   modificar_dano: negativo('seta_baixo', '#c0392b', ['pct'], { duracaoMs: 5000, valor: 0, pct: 30 }, { danoCausado: -1 }),

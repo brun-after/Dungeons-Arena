@@ -6,7 +6,7 @@ import type { NomePreset } from './presets-particula';
 import { Graphics, type Container } from 'pixi.js';
 import dados from '../data/combos.json';
 import { ticksDe } from '../core/tempo';
-import type { EstadoJogo } from '../core/estado';
+import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
@@ -49,7 +49,11 @@ export class CamadaCombosTaticos {
     const projetar = (x: number, y: number) => { const p = centroDaCelula(x, y); return this.projecao().projetar(p.x, p.y); };
     desenharEncantos(g, estado, projetar, !!cena3d, this.reduzido(), this.emCamera);
     this.fragmentos.comecar();
-    for (const t of estado.telecineses ?? []) desenharTelecinese(this.fragmentos, t, estado.tick + alpha, projetar, this.reduzido(), this.emCamera, cena3d);
+    for (const t of estado.telecineses ?? []) {
+      const ator = t.esperaAte !== undefined ? buscarEntidade(estado, t.fonte.id) : undefined;
+      const voo = ator ? { ...t, x: ator.px, y: ator.py } : t;
+      desenharTelecinese(this.fragmentos, voo, estado.tick + alpha, projetar, this.reduzido(), this.emCamera, cena3d);
+    }
     this.fragmentos.terminar();
     desenharRetorta(g, estado, projetar, alpha, !!cena3d, this.reduzido(), this.emCamera, this.resina, ctx);
     const campos = estado.camposTaticos ?? [];

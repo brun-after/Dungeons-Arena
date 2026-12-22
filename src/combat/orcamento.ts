@@ -105,7 +105,8 @@ export function pesoDoEfeito(ef: EfeitoCanonico, r: RegrasOrcamento): number {
   }
   if (d.periodico === 'dano' || d.periodico === 'cura') return ef.valor * s * p.periodico + (d.curaRecebida < 0 ? (ef.pct * s * p.buffPorPctS) / 2 : 0);
   if (d.periodico === 'recurso') return ef.valor * s * p.recurso;
-  if (d.bloqueiaAcoes === 'todas') return s * p.controlePorS;
+  // O silêncio deixa o alvo livre para se deslocar. Pânico e confusão comandam o movimento.
+  if (d.bloqueiaAcoes === 'todas' && (d.bloqueiaMovimento || d.ia)) return s * p.controlePorS;
   if (d.bloqueiaMovimento || d.bloqueiaAcoes !== 'nenhuma') return s * p.travaPorS;
   if (d.imuneDano) return s * p.imunePorS;
   if (d.escudo) return ef.valor * p.escudo;

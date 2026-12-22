@@ -25,9 +25,11 @@ export function botaoDoMago(estado: EstadoJogo, j: Entidade, h: Habilidade): Par
       duracao: (fim - tick) / (fim - (preparo ? c.inicio : c.disparo)), dica,
       guia: guia + ' ' + String(Math.ceil(msDe(fim - tick) / 1000)) + 's' };
   }
-  const c = estado.encantos.find(x => x.donoId === j.id && x.chave.startsWith(h.id) && x.ateTick > tick);
+  const meus = estado.encantos.filter(x => x.donoId === j.id && x.chave.startsWith(h.id) && x.ateTick > tick);
+  const c = meus.find(x => x.tipo === 'forja' || x.tipo === 'olho') ?? meus.at(-1);
   if (!c) return;
-  const dica = c.tipo === 'forja' ? 'Use outra magia elemental dentro da Forja ou acerte outro inimigo nela.' :
+  const dica = c.tipo === 'forja' ? 'Lance uma magia comum elemental dentro da Forja ou acerte outro inimigo nela com outro elemento.' :
+    c.tipo === 'golem' ? 'Os golens perseguem inimigos e voltam para você quando não há alvos.' :
     c.tipo === 'olho' ? 'Alterne magias de elementos diferentes no círculo. De fora, acerte o mesmo inimigo nele.' :
     c.tipo === 'tornado' ? 'Lance de dentro do tornado ou coloque um campo elemental sobre ele.' :
     c.tipo === 'chuva' ? 'Mude o elemento lançando de dentro da chuva ou acertando alguém nela.' :

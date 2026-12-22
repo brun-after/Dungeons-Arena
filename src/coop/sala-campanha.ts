@@ -199,6 +199,7 @@ export class SalaCampanha extends SalaArena {
     const idsJogadores = new Set([...this.sessoes.values()].map((s) => s.entidadeId));
     deixado.entidades = deixado.entidades.filter((e) => e.controlador === 'ia' && !e.invocacao);
     deixado.projeteis = [];
+    if (deixado.encantos) deixado.encantos = deixado.encantos.filter(c => !idsJogadores.has(c.donoId));
     if (deixado.camposTaticos) deixado.camposTaticos = deixado.camposTaticos.filter((c) => !idsJogadores.has(c.donoId));
     this.mundos.set(chaveDaFase(this.faseRef), deixado);
     this.referencias[chaveDaFase(this.faseRef)] = refDeixada;

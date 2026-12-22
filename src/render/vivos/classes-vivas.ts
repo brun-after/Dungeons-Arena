@@ -4,6 +4,7 @@
 // pela chave `filo:<modelo>` (só a cena 3D pede).
 
 import { alvorada, ambulante, banqueiro, mensageiro } from './trajes-npcs';
+import { ALTURA_MAGO } from '../altura-golem';
 import * as THREE from 'three';
 import { assar, CLIPES_DA_FERA, loboDruida, ursoDruida, type Fera } from './feras-vivas';
 import { cervoDruida, falcaoDruida, revoadaDruida, sapoDruida, tatuDruida } from './druida/animais';
@@ -75,7 +76,7 @@ export const CLASSES: Record<string, Classe> = {
   'npc:banqueiro': { ...classe('alquimista', 1.13, HUMANO), veste: banqueiro, tingir: { Peasant: 0x6686bd } },
   'npc:alvorada': { ...classe('mago', 1.18, HUMANO), veste: alvorada, tingir: { Peasant: 0xffeac3, Hair: 0xfff3bc } },
   guerreiro: classe('guerreiro', 1.14, { ...HUMANO, parado: 'Sword_Idle' }),
-  mago: classe('mago', 1.12, MAGIA),
+  mago: classe('mago', ALTURA_MAGO, MAGIA),
   arqueiro: classe('arqueiro', 1.08, MAGIA),
   necromante: classe('necromante', 1.14, MAGIA),
   aventureiro: classe('aventureiro', 1.12, HUMANO),
@@ -113,6 +114,8 @@ export const chaveDoChefe = (preset: string): string | null => (Object.hasOwn(CH
 export const OSSOS_DAS_PERNAS = /^(root|pelvis|thigh|calf|foot|ball)/i;
 
 export interface PedidoVivo {
+  /** Altura em células do duplo sagrado da Forja. */
+  golem?: number;
   quique?: number | undefined;
   deslize?: import('./pose-deslize').PoseDeslize | undefined;
   instanteRetorta?: import('./instante-retorta').InstanteDaRetorta | undefined;

@@ -197,12 +197,12 @@ describe('efeitos com duração', () => {
     expect(c.eventos.filter((e) => e.t === 'efeitoResultado').length).toBe(4);
   });
 
-  it('bloqueios: atordoar (tudo), silenciar (mágicas), sem_ataque (físicas), sem_movimento', () => {
+  it('silenciar bloqueia os dois tipos de ataque e preserva o movimento', () => {
     const c = cenario();
     const j = c.ent('j');
     const t = c.estado.tick;
     c.aplicar('j', 'silenciar');
-    expect([acaoBloqueada(j, t, 'magico'), acaoBloqueada(j, t, 'fisico')]).toEqual([true, false]);
+    expect([acaoBloqueada(j, t, 'magico'), acaoBloqueada(j, t, 'fisico'), movimentoBloqueado(j,t)]).toEqual([true, true, false]);
     j.efeitos = [];
     c.aplicar('j', 'sem_ataque');
     expect([acaoBloqueada(j, t, 'magico'), acaoBloqueada(j, t, 'fisico'), movimentoBloqueado(j, t)]).toEqual([false, true, false]);

@@ -473,6 +473,8 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
       ...(c.tipo === 'lanca' && { fila: c.fila.slice(), visitados: c.visitados.slice() }),
       ...(c.tipo === 'olho' && { marcas: c.marcas.map(m => ({ ...m })) }),
       ...(c.tipo === 'forja' && { despertos: c.despertos.slice() }),
+      ...(c.tipo === 'golem' && c.dash && { dash: { ...c.dash } }),
+      ...(c.tipo === 'golem' && c.cadeia && { cadeia: c.cadeia.map(p => ({ ...p })) }),
     })) }),
     ...(estado.telecineses && { telecineses: estado.telecineses.map(t => ({
       ...t, mira: { ...t.mira }, atingidos: [...t.atingidos], fonte: { ...t.fonte }, origens: t.origens.map(o => ({ ...o })),

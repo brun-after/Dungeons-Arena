@@ -1,7 +1,15 @@
 {
   "mago": {
-    "terrenoMs": 9000, "raioTerreno": 3, "pulsoMs": 1000, "duracaoMs": 6000,
-    "golens": 3, "raioAura": 2, "golemPct": 24, "tornadoPct": 32, "chuvaPct": 28,
+    "terrenoMs": 9000, "olhoMs": 18000, "raioTerreno": 3, "pulsoMs": 1000, "duracaoMs": 6000,
+    "golens": 10, "raioAura": 2, "golemPct": 24, "tornadoPct": 32, "chuvaPct": 28,
+    "danoDiretoPct": 90,
+    "forja": {
+      "duracaoMs": 18000, "terraMs": 22000, "vidaPct": 50, "terraReducaoPct": 35,
+      "velocidade": 4.5, "velocidadeRaio": 8, "distanciaDono": 1.5, "distanciaGolpe": 1.1,
+      "buscaMs": 150, "dashMs": 1500, "dashMin": 2.5, "dashMax": 4,
+      "saltos": 3, "alcanceSalto": 3, "panicoMs": 1200, "silencioMs": 300,
+      "curaPct": 3, "purificarMs": 3000
+    },
     "busca": 8, "velocidadeTornado": 4, "velocidadeLanca": 24,
     "invocacaoMs": 3000, "manualMs": 3000, "vooMs": 6000,
     "alvosIniciais": 5, "alvosFinais": 10, "nivelMax": 60,

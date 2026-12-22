@@ -263,7 +263,13 @@ export abstract class SalaDeDesafios extends SalaDeAcampamentos {
       const fora = new Set(suspensos);
       this.estado.entidades = this.estado.entidades.filter(e => !fora.has(e));
       try { super.simularTick(comandos.filter(c => !privados.has(c.entidadeId)), dtMs); }
-      finally { this.estado.entidades.push(...suspensos); }
+      finally {
+        // A magia do jogador ausente acaba nesse tick. Só restaure o corpo se a Forja ainda o mantiver.
+        for (const e of suspensos) {
+          if (e.invocacao?.golem && !this.estado.encantos?.some(c => c.tipo === 'golem' && c.corpoId === e.id)) continue;
+          this.estado.entidades.push(e);
+        }
+      }
     } else super.simularTick(comandos, dtMs);
     for (const d of this.desafios) this.apurar(d);
   }

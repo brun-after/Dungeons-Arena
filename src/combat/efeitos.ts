@@ -154,7 +154,7 @@ export function multiplicadorDanoRecebido(e: Entidade, tick: number): number {
   for (const [f, d] of comDefinicao(e, tick)) if (d.danoRecebido !== 0) mais += d.danoRecebido * f.pct;
   // Marco 40 (D-157): cada marca da forma do estilo soma o seu `pct`.
   for (const [f, d] of comDefinicao(e, tick)) if (d.marcas) mais += f.valor * f.pct;
-  return Math.max(0.1, 1 + mais / 100);
+  return Math.max(0.1, 1 + mais / 100) * (1 - (e.invocacao?.reducaoDanoPct ?? 0) / 100);
 }
 
 /** Marco 14: o escudo absorve dano antes da vida e se gasta; devolve o dano que sobra. */
