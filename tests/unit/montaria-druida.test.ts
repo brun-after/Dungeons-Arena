@@ -141,6 +141,12 @@ describe('Montaria em Druida aliado', () => {
       expect(acaoMontaria(estado, ctx, aliado)).toBeNull();
     }
     druida.formaCorpo = 'lobo';
+    druida.classeId = 'mago';
+    expect(acaoMontaria(estado, ctx, aliado)).toBeNull();
+    druida.classeId = 'aventureiro';
+    druida.formaPocao = { animal: 'urso', ateTick: 20 };
+    expect(acaoMontaria(estado, ctx, aliado)).toBeNull();
+    druida.formaPocao = null;
     druida.giganteAteTick = 20;
     expect(acaoMontaria(estado, ctx, aliado)).toBeNull();
     druida.giganteAteTick = null;

@@ -5,6 +5,7 @@ import type { ContextoSimulacao } from '../../core/contexto';
 import type { Celula } from '../../core/comandos';
 import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
+import { ticksDe } from '../../core/tempo';
 import type { Entidade } from '../../entities/entidade';
 import type { FonteDeDano } from '../dano';
 import type { Habilidade } from '../habilidades';

@@ -234,6 +234,19 @@ describe('Manopla do Alquimista',()=>{
     expect(segundo.hp).toBe(1);
     expect(estado.bombas).toBeUndefined();
   });
+  it('entrega a Resina por célula mesmo quando o lançamento rompe a pressão da Manopla', () => {
+    const a = arena([]), j = a.ent('j');
+    const aliado = criarJogador(obter(CONTEUDO.classes.get('guerreiro'), 'classe'), 'aliado', 4, 5, ctx.balance);
+    aliado.equipe = j.equipe;
+    a.estado.entidades.push(aliado);
+    j.retorta = { pressao: 99 };
+    a.tick([usar('resina'), usar('resina', 4, 5)]);
+    a.ticks(32);
+    expect(a.estado.bombas?.[0]).toMatchObject({ presa: aliado.id, transportada: true });
+    expect(j.retorta.pressao).toBe(0);
+    expect(j.retorta.rupturaAte).toBeGreaterThan(a.estado.tick);
+  });
+
   it('após seis segundos a bomba cai do aliado e espera X para ferir o inimigo no destino',()=>{
     const a=arena([{x:4,y:4},{x:9,y:5}]), j=a.ent('j');
     const g=criarJogador(obter(CONTEUDO.classes.get('guerreiro'),'classe'),'aliado',4,5,ctx.balance);
