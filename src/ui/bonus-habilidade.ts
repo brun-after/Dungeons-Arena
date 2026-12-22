@@ -24,9 +24,9 @@ const numero = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits:
 export function efeitoDaEssencia(ctx: ContextoSimulacao, h: Habilidade, rank: number, compreensao: number): string {
   const antes = ctx.balance.habilidades.ranks[rank - 2];
   const depois = ctx.balance.habilidades.ranks[rank - 1];
-  const partes = ['Rank ' + String(rank - 1) + ' → ' + String(rank)];
+  const partes = ['Rank ' + String(rank - 1) + ' para ' + String(rank)];
   const escala = (nome: string, a: number, b: number) => {
-    if (a !== b) partes.push(nome + ' do rank +' + numero(a) + '% → +' + numero(b) + '%');
+    if (a !== b) partes.push(nome + ' do rank de +' + numero(a) + '% para +' + numero(b) + '%');
   };
   if (antes && depois) {
     if (h.formulaDano || h.formulaCura) escala(h.formulaDano && h.formulaCura ? 'Dano e cura' : h.formulaCura ? 'Cura' : 'Dano', antes.danoPct, depois.danoPct);

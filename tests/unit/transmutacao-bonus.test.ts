@@ -33,7 +33,7 @@ describe('transmutação no cliente e na ficha de grupo', () => {
     expect(bonus.find(b => b.titulo === 'Recarga final')?.detalhe).toContain('1,688 s');
     const ganho = bonus.find(b => b.itemId === 'essencia_fogo');
     expect(ganho?.detalhe).toContain('8 p.p.');
-    expect(ganho?.detalhe).toContain('Rank 2 → 3');
+    expect(ganho?.detalhe).toContain('Rank 2 para 3');
   });
 
   it('preserva o histórico e não cobra os ranks herdados de novo ao reconectar', () => {
