@@ -7,6 +7,7 @@ import { criarCenario3d, criarModelosDoCenario } from '../../src/render/cena3d/c
 import { RAMOS, FOLHAS } from '../../src/render/cena3d/gestos-arvore';
 import { faseDeTexto } from '../apoio/fases';
 
+const geometria = (malha: Mesh) => malha.geometry;
 const vista = [0, 0, 16, 16] as const;
 const altura = (x: number, y: number) => (x + y) / 5;
 function exemplar(tipo: ArvoreViva['tipo'], nome: ArvoreViva['visual']['nome']): Entidade & { arvore: ArvoreViva } {
@@ -24,7 +25,7 @@ describe('árvores vivas na cena 3D', () => {
     cenario?.atualizar(vista);
     const normal = mata.getObjectByName('cenario-3d')?.children[0];
     const arvores = new Arvores3d(cena, modelos.modelo, altura, true);
-    const quadro = (ms: number) => { arvores.quadro({ entidades: [e], tick: 0 }, vista, ms, 0); };
+    const quadro = (ms: number) => { arvores.quadro({ entidades: [e], tick: 0 }, vista, ms); };
     quadro(0);
     const base = cena.children[0], tronco = base?.children[0];
     if (!(normal instanceof InstancedMesh && base instanceof Group && tronco instanceof InstancedMesh)) throw new Error('Sem árvores');
@@ -56,6 +57,37 @@ describe('árvores vivas na cena 3D', () => {
     modelos.destruir();
   });
 
+  it.each(['raivosa', 'cacadora', 'pacifica', 'fujona'] as const)('esculpe a %s na casca sem deformar a mata', tipo => {
+    const modelos = criarModelosDoCenario(), cena = new Scene();
+    const arvores = new Arvores3d(cena, modelos.modelo, altura, true);
+    const e = exemplar(tipo, 'pinheiro_neve_3');
+    const quadro = (ms: number) => { arvores.quadro({ entidades: [e], tick: 0 }, vista, ms); };
+    quadro(0);
+    const base = cena.children[0], tronco = base?.children[0];
+    if (!(tronco instanceof InstancedMesh)) throw new Error('Sem tronco');
+    const original = geometria(tronco), posicoes = original.getAttribute('position').array.slice();
+    e.arvore.modo = 'andando';
+    for (let i = 1; i <= 3; i++) quadro(i * 100);
+    const face = base?.children[1];
+    if (!(face instanceof Mesh)) throw new Error('Sem rosto');
+    const relevo = geometria(face);
+    expect(face.material).toBe(tronco.material);
+    expect(face.position.equals(tronco.position)).toBe(true);
+    expect(relevo.hasAttribute('normal')).toBe(true);
+    expect(relevo.hasAttribute('uv')).toBe(true);
+    relevo.computeBoundingBox();
+    expect(relevo.boundingBox?.min.z).toBeLessThan(0);
+    expect(relevo.boundingBox?.max.z).toBeGreaterThan(.3);
+    expect(geometria(tronco).getAttribute('position').array).not.toEqual(posicoes);
+    expect(original.getAttribute('position').array).toEqual(posicoes);
+    e.arvore.modo = 'dormindo';
+    for (let i = 4; i <= 6; i++) quadro(i * 100);
+    expect(tronco.geometry).toBe(original);
+    expect(face.visible).toBe(false);
+    arvores.destruir();
+    modelos.destruir();
+  });
+
   it('alterna os painéis da party sem reconstruir a árvore ou animá-la no painel distante', () => {
     const modelos = criarModelosDoCenario(), cena = new Scene();
     const arvores = new Arvores3d(cena, modelos.modelo, altura, true);
@@ -64,20 +96,20 @@ describe('árvores vivas na cena 3D', () => {
     const estado = { entidades: [e], tick: 0 };
     const alcance = [0, 0, 5000, 5000] as const;
     const longe = [80, 80, 96, 96];
-    arvores.quadro(estado, vista, 0, 0, alcance);
+    arvores.quadro(estado, vista, 0, alcance);
     const base = cena.children[0], ramos = base?.children[2];
     if (!(ramos instanceof InstancedMesh)) throw new Error('Sem raízes');
     const matrizes = ramos.instanceMatrix.version, cores = ramos.instanceColor?.version;
-    arvores.quadro(estado, longe, 16, 0, alcance);
+    arvores.quadro(estado, longe, 16, alcance);
     expect(base?.visible).toBe(false);
     expect(arvores.cobre(1, 1)).toBe(false);
     expect(ramos.instanceMatrix.version).toBe(matrizes);
-    arvores.quadro(estado, vista, 32, 0, alcance);
+    arvores.quadro(estado, vista, 32, alcance);
     expect(cena.children[0]).toBe(base);
     expect(base?.visible).toBe(true);
     expect(ramos.instanceMatrix.version).toBeGreaterThan(matrizes);
     expect(ramos.instanceColor?.version).toBe(cores);
-    arvores.quadro(estado, longe, 48, 0);
+    arvores.quadro(estado, longe, 48);
     expect(cena.children).toHaveLength(0);
     arvores.destruir();
     modelos.destruir();
@@ -88,7 +120,7 @@ describe('árvores vivas na cena 3D', () => {
     const arvores = new Arvores3d(cena, modelos.modelo, altura, true);
     const e = exemplar('raivosa', 'pinheiro_neve_3');
     e.arvore.modo = 'perseguindo';
-    const quadro = (tick: number) => { arvores.quadro({ entidades: [e], tick }, vista, tick * 16, 0); };
+    const quadro = (tick: number) => { arvores.quadro({ entidades: [e], tick }, vista, tick * 16); };
     quadro(0);
     const [tronco, face, ramos, folhas] = cena.children[0]?.children ?? [];
     if (!(tronco instanceof InstancedMesh && face instanceof Mesh && ramos instanceof InstancedMesh && folhas instanceof InstancedMesh)) throw new Error('Sem peças');
@@ -108,10 +140,13 @@ describe('árvores vivas na cena 3D', () => {
     expect(folhas.visible).toBe(false);
     e.acao = { habilidadeId: 'cabecada_arvore', acaoId: 2, inicioTick: 90, lancamentoTick: 126,
       impactoPrevistoTick: 126, chave: '', alvoId: null, alvoX: 4, alvoY: 2 };
+    const encaixe = tronco.quaternion.clone().invert().multiply(face.quaternion);
     quadro(113);
     expect(tronco.rotation.z).toBeGreaterThan(0);
     quadro(126);
     expect(tronco.rotation.z).toBeLessThan(-0.5);
+    expect(face.position.equals(tronco.position)).toBe(true);
+    expect(tronco.quaternion.clone().invert().multiply(face.quaternion).angleTo(encaixe)).toBeLessThan(1e-6);
     e.acao = null;
     e.arvore.tipo = 'fujona';
     e.arvore.modo = 'fugindo';
@@ -119,7 +154,8 @@ describe('árvores vivas na cena 3D', () => {
     const pe = cena.children[0]?.children[0];
     if (!(pe instanceof InstancedMesh)) throw new Error('Sem tronco');
     expect(pe.position.y).toBeGreaterThan(tronco.position.y);
-    expect(pe.geometry).toBe(tronco.geometry);
+    // A abertura depende do giro da árvore, mas permanece igual ao trocar o temperamento.
+    expect(geometria(pe).getAttribute('position').array).toEqual(geometria(tronco).getAttribute('position').array);
     e.morto = true;
     quadro(151);
     expect(cena.children).toHaveLength(0);

@@ -11,15 +11,13 @@ import type { AlturaDoChao3d } from './chao-elemental3d';
 import type { Regioes3d } from './regioes3d';
 import { FOLHAS, GestosDaArvore, laminaDeFolha, RAMOS } from './gestos-arvore';
 import { rostoDeCasca } from './rosto-de-casca';
-import { direcaoDaCamera } from './escala';
 
-const CAMERA = new T.Vector3().copy(direcaoDaCamera());
+const FRENTE = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 4);
 const SUAVE = T.MathUtils.smoothstep;
 
 function criarPecas() {
   return {
     rostos: new Map<string, T.BufferGeometry>(),
-    relevo: new T.MeshBasicMaterial({ vertexColors: true }),
     galho: new T.CylinderGeometry(0.65, 1, 1, 5),
     madeira: new T.MeshLambertMaterial(),
     folha: laminaDeFolha(),
@@ -27,7 +25,7 @@ function criarPecas() {
   };
 }
 
-function despertar(pecas: ReturnType<typeof criarPecas>, a: ArvoreViva, casca: T.Color, sombras: boolean) {
+function despertar(pecas: ReturnType<typeof criarPecas>, a: ArvoreViva, t: Exemplar, sombras: boolean) {
   const ramos = new T.InstancedMesh(pecas.galho, pecas.madeira, RAMOS);
   ramos.frustumCulled = false;
   ramos.castShadow = ramos.receiveShadow = sombras;
@@ -36,16 +34,16 @@ function despertar(pecas: ReturnType<typeof criarPecas>, a: ArvoreViva, casca: T
   const chave = especie + '-' + a.tipo;
   let g = pecas.rostos.get(chave);
   if (!g) {
-    g = rostoDeCasca(a.tipo, casca);
+    g = rostoDeCasca(a.tipo, t.casca);
     pecas.rostos.set(chave, g);
   }
-  const rosto = new T.Mesh(g, pecas.relevo);
-  rosto.rotation.set(-0.25, Math.PI / 4, 0, 'YXZ');
+  const rosto = new T.Mesh(g, t.corpo.material);
+  rosto.castShadow = rosto.receiveShadow = sombras;
   const cor = especie === 'outono' || especie === 'morta' ? 0xff852d : especie === 'pinheiro_neve' ? 0x9bfddd : 0x9bdc42;
   const enxame = new T.InstancedMesh(pecas.folha, pecas.verniz, FOLHAS);
   enxame.frustumCulled = false;
   enxame.instanceMatrix.setUsage(T.DynamicDrawUsage);
-  return { rosto, ramos, enxame, cor };
+  return { rosto, ramos, enxame, cor, copa: abrirCopa(t) };
 }
 
 interface Exemplar {
@@ -65,7 +63,49 @@ interface Exemplar {
   quadro: number;
 }
 
+// Afasta só as folhas baixas que cruzam a linha de visão do rosto.
+// O giro aleatório e a escala da planta estão na matriz da instância.
+function abrirCopa(t: Exemplar) {
+  const { corpo, visual } = t;
+  const original = corpo.geometry;
+  const pos = original.getAttribute('position'), uv = original.getAttribute('uv');
+  const matriz = new T.Matrix4();
+  corpo.getMatrixAt(0, matriz);
+  const p = new T.Vector3();
+  const levantar = new Float32Array(pos.count);
+  // As agulhas do pinheiro formam leques largos que atravessam o centro.
+  const largura = visual.nome.startsWith('pinheiro') ? .76 : .42;
+  let baixa = false;
+  for (let i = 0; i < pos.count; i++) {
+    if (uv.getX(i) > .5 && uv.getY(i) > .5) continue; // Madeira
+    p.fromBufferAttribute(pos, i).applyMatrix4(matriz).divideScalar(visual.escala);
+    const frente = (p.x + p.z) * Math.SQRT1_2;
+    const lado = Math.abs(p.x - p.z) * Math.SQRT1_2;
+    const arco = .9 + .56 * frente - .31 * lado * lado;
+    const sobe = (arco - p.y) * SUAVE(frente, -.18, .18) * (1 - SUAVE(lado, largura, largura + .47));
+    if (sobe <= 0) continue;
+    levantar[i] = sobe * visual.escala / matriz.elements[5];
+    baixa = true;
+  }
+  if (!baixa) return;
+  const aberta = original.clone();
+  const vertices = aberta.getAttribute('position');
+  let anterior = 0;
+  return {
+    animar(erguida: number) {
+      if (anterior === erguida) return;
+      anterior = erguida;
+      corpo.geometry = erguida ? aberta : original;
+      if (!erguida) return;
+      for (let i = 0; i < pos.count; i++) vertices.setY(i, pos.getY(i) + (levantar[i] ?? 0) * erguida);
+      vertices.needsUpdate = true;
+    },
+    destruir() { aberta.dispose(); },
+  };
+}
+
 function soltar(t: Exemplar) {
+  t.partes?.copa?.destruir();
   t.base.removeFromParent();
   t.corpo.dispose();
   t.partes?.ramos.dispose();
@@ -77,7 +117,6 @@ export class Arvores3d {
   private readonly gestos = new GestosDaArvore();
   private pecas?: ReturnType<typeof criarPecas>;
   private desenho = 0;
-  private escuro = 0;
 
   constructor(
     private readonly cena: T.Scene,
@@ -111,10 +150,10 @@ export class Arvores3d {
     };
   }
 
-  quadro(estado: Pick<EstadoJogo, 'entidades' | 'tick'>, vista: readonly number[], ms: number, escuro: number,
+  quadro(estado: Pick<EstadoJogo, 'entidades' | 'tick'>, vista: readonly number[], ms: number,
     alcancePx?: readonly [number, number, number, number]) {
     this.desenho++;
-    this.escuro = escuro;
+
     const [x0 = 0, y0 = 0, x1 = 0, y1 = 0] = vista;
     for (const e of estado.entidades) {
       const a = e.arvore;
@@ -153,6 +192,7 @@ export class Arvores3d {
       if (dorme && !t.erguida) {
         if (t.partes) {
           t.partes.ramos.visible = t.partes.rosto.visible = t.partes.enxame.visible = false;
+          t.partes.copa?.animar(0);
           t.corpo.position.y = 0;
           t.corpo.rotation.set(0, 0, 0);
           t.golpe = null;
@@ -170,7 +210,7 @@ export class Arvores3d {
   private animar(t: Exemplar, a: ArvoreViva, e: Entidade, x: number, y: number, dt: number, tick: number) {
     this.pecas ??= criarPecas();
     if (!t.partes) {
-      t.partes = despertar(this.pecas, a, t.casca, this.sombras);
+      t.partes = despertar(this.pecas, a, t, this.sombras);
       t.base.add(t.partes.rosto, t.partes.ramos, t.partes.enxame);
     }
     const { rosto, ramos, enxame, cor } = t.partes;
@@ -214,16 +254,10 @@ export class Arvores3d {
     } else {
       this.gestos.arrastar(ramos, t.casca, t.passo, subida, rumo, x, y, k * erguida, this.altura);
     }
-    // A casca fica voltada para a câmera isométrica. O avanço no eixo óptico
-    // mantém o recorte do rosto legível sob os ramos baixos dos pinheiros.
-    const pinho = a.visual.nome.startsWith('pinheiro');
+    t.partes.copa?.animar(erguida);
     rosto.scale.setScalar(k * erguida);
-    rosto.position.set(0.12, pinho ? 0.36 : 0.45, 0.12).multiplyScalar(k).applyQuaternion(t.corpo.quaternion);
-    rosto.position.y += elevacao;
-    const cortina = a.visual.nome.startsWith('salgueiro');
-    rosto.position.addScaledVector(CAMERA, k * (cortina ? 1.56 : pinho ? 1.15 : 0.58));
-    rosto.rotation.z = -oscilacao * 0.7;
-    this.pecas.relevo.color.setScalar(1 - this.escuro * 0.57);
+    rosto.position.copy(t.corpo.position);
+    rosto.quaternion.copy(t.corpo.quaternion).multiply(FRENTE);
     enxame.visible = vento;
     if (vento) {
       enxame.rotation.y = rumo;
@@ -249,7 +283,6 @@ export class Arvores3d {
     p.verniz.dispose();
     p.galho.dispose();
     p.madeira.dispose();
-    p.relevo.dispose();
     for (const g of p.rostos.values()) g.dispose();
   }
 }

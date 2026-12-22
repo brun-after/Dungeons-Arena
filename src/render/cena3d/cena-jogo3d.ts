@@ -198,7 +198,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       vivos.antesDoQuadro();
       placas.antesDoQuadro();
       acampamentos.quadro(q.estado, a, q.agoraMs);
-      arvores.quadro(q.estado, vista, q.agoraMs, q.escuro.nivel, q.alcance);
+      arvores.quadro(q.estado, vista, q.agoraMs, q.alcance);
       palco.desenhar();
       vivos.depoisDoQuadro();
       // O contorno é um desenho a mais do jogador inteiro: só quando há algo alto na frente dele.
