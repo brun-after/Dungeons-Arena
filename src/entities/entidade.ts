@@ -378,6 +378,8 @@ export interface Entidade {
   autoAtaque: boolean;
   /** Marco 26 (28/10/2026, D-121): a opção seguir alvo do jogador (comando `seguirAlvo`); ausente = desligada. */
   seguirAlvo?: boolean;
+  /** Centro do raio da perseguição automática, independente do inimigo selecionado. */
+  origemSeguimento?: { x: number; y: number };
   /** 06/11/2026: a skin escolhida (entities/skins.ts, comando `skin`); ausente ou null = o visual do equipamento. */
   skin?: string | null;
   /** O alvo que a automação segue, a célula onde o caminho foi planejado e se ela está andando atrás dele. */
@@ -654,6 +656,12 @@ export function posicionar(e: Entidade, x: number, y: number): void {
   e.caminho = [];
   e.waypoints = [];
 }
+/** Ao usar uma habilidade manual, pode voltar a seguir imediatamente a partir daqui. */
+export function renovarSeguimento(e: Entidade): void {
+  if (!e.origemSeguimento) return;
+  e.origemSeguimento = { x: e.px, y: e.py };
+  if (e.seguindo) delete e.seguindo.novaBuscaTick;
+}
 export function vivo(e: Entidade): boolean {
   return !e.morto && e.hp > 0;
 }
@@ -736,6 +744,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.sintoniaVistos ? { sintoniaVistos: { ...e.sintoniaVistos } } : {}),
     ...(e.habilidadeAnterior ? { habilidadeAnterior: { ...e.habilidadeAnterior } } : {}),
     ...(e.seguindo ? { seguindo: { ...e.seguindo } } : {}),
+    ...(e.origemSeguimento ? { origemSeguimento: { ...e.origemSeguimento } } : {}),
     ...(e.armas ? { armas: { ...e.armas } } : {}),
     ...(e.criatura ? { criatura: clonarCriatura(e.criatura) } : {}),
     ...(e.tracao && { tracao:{ ...e.tracao } }),

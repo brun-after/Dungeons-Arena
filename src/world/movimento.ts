@@ -508,6 +508,21 @@ function andarNoTick(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, sa
     // O alvo pode se mover dentro da célula entre dois planos. Corta o trecho
     // na interseção com o círculo de folga antes de acionar a colisão física.
     if (wp && e.seguindo?.andando) {
+      const origem = e.origemSeguimento;
+      if (origem) {
+        // Distância até a saída do círculo no rumo deste trecho, inclusive na diagonal.
+        const dx = e.px - origem.x, dy = e.py - origem.y;
+        const folga = ctx.balance.seguirAlvo.raioMaximo ** 2 - dx * dx - dy * dy;
+        const projecao = dx * ux + dy * uy;
+        const limite = folga < -EPS ? 0 : Math.sqrt(projecao ** 2 + Math.max(0, folga)) - projecao;
+        if (limite <= EPS) {
+          pararMovimento(e);
+          e.seguindo.andando = false;
+          e.seguindo.novaBuscaTick = estado.tick + 5;
+          return total;
+        }
+        trecho = Math.min(trecho, limite);
+      }
       const alvo = buscarEntidade(estado, e.seguindo.id);
       if (alvo) {
         const dx = alvo.px - e.px, dy = alvo.py - e.py;
@@ -701,6 +716,9 @@ function escorregar(e: Entidade, sx: number, sy: number, estado: EstadoJogo, ctx
 
 /** O corpo da entidade cabe em (x, y): terreno, muralhas e quem a bloqueia (só barra quem se aproxima). */
 function cabe(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: ContextoSimulacao, grade?: GradeDeCorpos, semTronco = false, h0?: number): boolean {
+  // Desvios de colisão e pousos de escalada podem sair do rumo planejado.
+  const origem = e.seguindo?.andando && !naTirolesa(e) && e.origemSeguimento;
+  if (origem && (x - origem.x) ** 2 + (y - origem.y) ** 2 > ctx.balance.seguirAlvo.raioMaximo ** 2 + EPS) return false;
   if (!podePisarNoRefugio(estado, ctx, e, x, y)) return false;
   const r = raioNoTerreno(e,ctx);
   // Marco 40 (D-164): quem voa passa por cima dos telhados das casas.

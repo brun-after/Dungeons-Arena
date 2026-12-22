@@ -1,5 +1,6 @@
 // Seguir alvo (marco 26, 28/10/2026, D-121). Com a opção ligada, o alvo selecionado e o básico automático, o
 // personagem do jogador anda sozinho para manter o alvo no alcance do ataque básico:
+// - o raio a partir do jogador vale inclusive entre abates. Só uma habilidade manual renova o centro na luta;
 // - fora do alcance, mas dentro da folga (à distância, mais 1/3 do alcance; corpo a corpo, mais 100%), segue o alvo;
 //   além da folga, para e não persegue;
 // - morto o alvo seguido, escolhe o hostil mais perto (à distância, no alcance; corpo a corpo, em até 4×) e segue;
@@ -70,7 +71,11 @@ export function raioDeTroca(ctx: ContextoSimulacao, alcance: number, distancia: 
  */
 export function aoMovimentoManual(estado: EstadoJogo, e: Entidade, rumo: { dx: number; dy: number } | null, anguloCancelaGraus: number): void {
   const s = e.seguindo;
-  if (!s) return;
+  if (!s) {
+    // Quem saiu da luta e foi a outro lugar a pé começa a próxima perseguição de lá.
+    delete e.origemSeguimento;
+    return;
+  }
   s.andando = false;
   const alvo = buscarEntidade(estado, s.id);
   if (!alvo) return;
@@ -107,6 +112,7 @@ function aproximar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, alvo
 
 export function processarSeguirAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   for (const e of estado.entidades) {
+    if (e.origemSeguimento && !vivo(e)) delete e.origemSeguimento;
     const modo = e.movimentoClasse?.modo;
     if (emViagem(e, estado.tick) || modo?.astral || modo?.saltosV !== undefined || modo?.trampolim !== undefined || !e.seguirAlvo || !vivo(e)) continue;
     if (ctx.modo.acampamento && dentroDoAcampamento(estado, e)) {
@@ -136,6 +142,8 @@ export function processarSeguirAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, 
     const s = e.seguindo?.id === alvo.id ? e.seguindo : (e.seguindo = { id: alvo.id, x: cel.x, y: cel.y, andando: false });
     // O direcional manual tem a vez; e o alvo cancelado não é mais seguido.
     if (e.direcao !== 'parado' || e.seguirCanceladoDe === alvo.id) continue;
+    // A posição contínua evita ganhar distância pelo arredondamento da célula.
+    e.origemSeguimento ??= { x: e.px, y: e.py };
     const d = chebyshev(celulaOcupada(e), cel);
     // 06/11/2026 (D-135): atrás da parede, o alvo do básico de projétil não está "no alcance": segue andando até ele.
     const perto = d <= alcanceDeAproximar(estado, ctx, e, basico.alcance) && !semLinha(estado, ctx, e, basico.hab, alvo);
