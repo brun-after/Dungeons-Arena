@@ -26,8 +26,8 @@ import { ligarPonteiro } from '../input/ponteiro';
 import { comandoMover } from '../input/direcao';
 import { ligarTeclado, type Teclado } from '../input/teclado';
 import { atalhosDaClasse } from '../input/atalhos';
-import { criarAlvoDeSuporte } from './alvo-suporte'; import { linhasDaSkill } from './descricao-skill'; import { criarMovimentoToque } from './movimento-toque';
-import { blocoDeBonus } from './bonus-habilidade';
+import { criarAlvoDeSuporte } from './alvo-suporte';
+import { criarMovimentoToque } from './movimento-toque';
 import { consumiveisComAtalho } from '../progression/inventario';
 import { detectarToque, mostrarDirecional, sinaisDoNavegador } from '../plataforma/dispositivo';
 import { lerPreferencias, type Preferencias } from '../plataforma/preferencias';
@@ -95,7 +95,6 @@ import { prepararAmbiente } from '../render/cena3d/ambiente3d';
 import { criarGolpeNoQuebravel } from './golpe-quebravel';
 import { criarBotaoCentralizar } from './botao-centralizar';
 import { criarEntradaDaCena, type EntradaDaCena } from './entrada-da-cena';
-import { classeDaHabilidade } from './runa-dom';
 
 export interface OpcoesCena {
   raiz: HTMLElement;
@@ -379,18 +378,15 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const atualizarTecnicas = painelTecnicas(ui, ctx, emitir, hud.estilo);
   const corDoElemento = (h: Habilidade) => (h.elemento ? (ctx.conteudo.elementos.get(h.elemento)?.cor ?? null) : null);
   // D-067: o seletor rápido põe uma habilidade ativa conhecida na tecla do botão (clique direito ou toque longo).
-  const seletor = criarSeletorBarra(ui, (slot, id) => { mochila.equipar(slot,id); });
+  const seletor = criarSeletorBarra(ui, ctx, (slot, id) => { mochila.equipar(slot,id); });
   const pedirTroca = (slot: number, ancora: HTMLElement) => {
     const j = jogador(); const bolsa = j?.bolsa;
-    if (!j || !bolsa) return;
-    const id = bolsa.barra[slot] ?? null;
-    if (slot < 0) return;
+    if (!j || !bolsa || slot < 0) return;
     const opcoes = bolsa.conhecidas
       .filter((c) => teclaRecusa(ctx, bolsa, slot, c.id) === null)
       .map((c) => habilidadeDoAtor(ctx, j, c.id))
-      .filter((h): h is Habilidade => !!h && !h.passiva)
-      .map((h) => ({ id: h.id, nome: h.nome, icone: h.icone, fonte: h, classe: classeDaHabilidade(ctx.conteudo, h.id), descricao: linhasDaSkill(ctx, j, h.id), bonus: () => blocoDeBonus(ctx, h, j.bolsa) }));
-    seletor.abrir(slot, id, opcoes, ancora);
+      .filter((h): h is Habilidade => !!h && !h.passiva);
+    seletor.abrir(slot, j, opcoes, ancora);
   };
   const barra = criarBarraHabilidades(controleSkill.usar, corDoElemento, ctx.modo.comandosDeRede.includes('equiparHabilidade') ? pedirTroca : undefined);
   // Ajuste de 15/10/2026 (D-060): o d20 perto da barra (o chip do canto saiu).

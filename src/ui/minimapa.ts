@@ -56,7 +56,7 @@ export function marcadorDaEntidade(ctx: ContextoSimulacao, idLocal: string, e: E
     if (e.invocacao && rel !== 'hostil') return { cor: '#b07ef0', r: 2 };
     if (rel === 'aliado' || rel === 'proprio') return { cor: '#27ae60', r: 2 };
     const ativo = e.ia?.modo === 'perseguindo' || e.arvore?.modo === 'perseguindo' || e.controlador !== 'ia';
-    return { cor: '#e74c3c', r: ativo ? 2.5 : 1.5 };
+    return { cor: '#e74c3c', r: ativo ? 3 : 2 };
 }
 
 export function criarMinimapa(ctx: ContextoSimulacao, idLocal: string, toque: boolean, destino?: () => { x: number; y: number } | null, refs?: ReferenciasMapa): Minimapa {
