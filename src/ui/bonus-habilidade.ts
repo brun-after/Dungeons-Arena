@@ -35,7 +35,7 @@ export function efeitoDaEssencia(ctx: ContextoSimulacao, h: Habilidade, rank: nu
 }
 
 /** Na prévia só há a receita. Na ficha, há também os usos efetivos de essência. */
-export function bonusDaHabilidade(ctx: ContextoSimulacao, h: Habilidade, bolsa?: Bolsa): BonusExibido[] {
+export function bonusDaHabilidade(ctx: ContextoSimulacao, h: Habilidade, bolsa?: Bolsa | null): BonusExibido[] {
   const saida: BonusExibido[] = [];
   const receita = lerIdDaFusao(h.id);
   const materiais = receita ? materiaisDaReceita(receita) : [];
@@ -70,7 +70,7 @@ export function bonusDaHabilidade(ctx: ContextoSimulacao, h: Habilidade, bolsa?:
   return saida;
 }
 
-export function blocoDeBonus(ctx: ContextoSimulacao, h: Habilidade, bolsa?: Bolsa): HTMLElement | null {
+export function blocoDeBonus(ctx: ContextoSimulacao, h: Habilidade, bolsa?: Bolsa | null): HTMLElement | null {
   const bonus = bonusDaHabilidade(ctx, h, bolsa);
   if (!bonus.length) return null;
   const bloco = elemento('div', 'bonus-habilidade');
