@@ -117,7 +117,9 @@ export function criarRelevoDaTela(fase: Fase, encostaMax: number, pxPorNivel: nu
     const ne = cantos[i + 1] ?? 0;
     const se = cantos[i + 2] ?? 0;
     const so = cantos[i + 3] ?? 0;
-    return ((no * (1 - u) + ne * u) * (1 - v) + (so * (1 - u) + se * u) * v) * pxPorNivel;
+    // 22/12/2026. As duas malhas cortam o chão na diagonal NO–SE. A média bilinear
+    // afundava os pés nas cristas e os deixava suspensos nas concavidades.
+    return (u >= v ? no * (1 - u) + ne * (u - v) + se * v : no * (1 - v) + so * (v - u) + se * u) * pxPorNivel;
   };
   return { largura: w, altura: h, pxPorNivel, celulas, cantos, alturaPx };
 }

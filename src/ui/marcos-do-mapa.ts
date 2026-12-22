@@ -14,7 +14,7 @@ import { REF_NOTURNO } from '../mundo/vila-noite';
 import { t, type ChaveTexto } from '../i18n';
 import { FONTE_DO_JOGO } from './runa-texto';
 
-export type TipoDeMarco = 'portao' | 'casa' | TipoPredio | 'masmorra' | 'pedra_save' | 'pedra_portal' | 'fogueira' | 'acampamento' | 'noturno' | 'ninho' | 'chefe' | 'saida' | 'caca';
+export type TipoDeMarco = 'mercador' | 'portao' | 'casa' | TipoPredio | 'masmorra' | 'pedra_save' | 'pedra_portal' | 'fogueira' | 'acampamento' | 'noturno' | 'ninho' | 'chefe' | 'saida' | 'caca';
 
 // Silhueta com entrada aberta, compartilhada pelo canvas do terreno e pelo atlas SVG.
 export const TRACADO_BARRACA = 'M -10 8 L -2 -8 L 4 -9 L 11 6 L 5 9 L -2 -3 L -6 8 Z';
@@ -79,7 +79,7 @@ export function marcosDoEstado(estado: EstadoJogo): MarcoDoMapa[] {
   for (const o of estado.objetos) {
     if (o.tipo === 'fogueira' && ehDeAcampamento(o)) marcos.push({ tipo: 'acampamento', x: o.x, y: o.y, rotulo: t('mapa.marco.acampamento') });
     else if (o.tipo === 'pedra_save' || o.tipo === 'pedra_portal' || o.tipo === 'fogueira') marcos.push({ tipo: o.tipo, x: o.x, y: o.y });
-    else if (o.tipo === 'loja' && o.ref === 'errante') marcos.push({ tipo:'mercado', x:o.x,y:o.y,rotulo:'Mercador ambulante' });
+    else if (o.tipo === 'loja' && o.ref === 'errante') marcos.push({ tipo:'mercador', x:o.x,y:o.y,rotulo:'Mercador ambulante' });
     else if (o.tipo === 'loja' && o.ref === REF_NOTURNO) marcos.push({ tipo: 'noturno', x: o.x, y: o.y, rotulo: t('mapa.predio.noturno') });
     else if (o.tipo === 'porta_estrutura') marcos.push({ tipo: 'masmorra', x: o.x, y: o.y });
   }
@@ -149,40 +149,16 @@ export function desenharMarco(g: CanvasRenderingContext2D, tipo: TipoDeMarco, x:
     g.closePath();
     g.fill();
     g.stroke();
-  } else if (tipo === 'casa' || tipo in COR_PREDIO) {
-    // A casinha: parede clara e telhado na cor do serviço (ou marrom, na casa comum).
-    const telhado = tipo === 'casa' ? '#9a6a45' : COR_PREDIO[tipo as TipoPredio];
-    g.fillStyle = '#e8dcc4';
-    g.beginPath();
-    g.rect(x - h * 0.7, y - h * 0.05, h * 1.4, h * 1.0);
-    g.fill();
-    g.stroke();
-    g.fillStyle = telhado;
-    g.beginPath();
-    g.moveTo(x - h, y);
-    g.lineTo(x, y - h);
-    g.lineTo(x + h, y);
-    g.closePath();
-    g.fill();
-    g.stroke();
-    if (tipo !== 'casa') sinalDoPredio(g, tipo as TipoPredio, x, y + h * 0.45, h * 0.42);
+  } else if (tipo in COR_PREDIO) {
+    g.fillStyle = COR_PREDIO[tipo as TipoPredio];
+    g.beginPath(); g.arc(x, y, h, 0, Math.PI * 2); g.fill(); g.stroke();
+    sinalDoPredio(g, tipo as TipoPredio, x, y, h * .84);
   } else if (tipo === 'masmorra') {
-    // A boca da caverna: o arco escuro com a borda de pedra.
-    g.fillStyle = '#8a7f72';
-    g.beginPath();
-    g.moveTo(x - h, y + h);
-    g.quadraticCurveTo(x - h, y - h, x, y - h);
-    g.quadraticCurveTo(x + h, y - h, x + h, y + h);
-    g.closePath();
-    g.fill();
-    g.stroke();
-    g.fillStyle = '#120d0a';
-    g.beginPath();
-    g.ellipse(x, y + h * 0.35, h * 0.45, h * 0.6, 0, Math.PI, 0);
-    g.lineTo(x + h * 0.45, y + h);
-    g.lineTo(x - h * 0.45, y + h);
-    g.closePath();
-    g.fill();
+    g.translate(x, y); g.scale(l / 20, l / 20);
+    const montanha = new Path2D('M-11 8 L-6 -3 L-4 -2 L1 -10 L5 -4 L7 -5 L11 8 H5 Q0 -5 -5 8 Z');
+    g.fillStyle = '#f8d49c'; g.stroke(montanha); g.fill(montanha);
+    g.fillStyle = '#3c2a24';
+    g.fill(new Path2D('M1 -7 L5 2 L1 0 Z'));
   } else if (tipo === 'pedra_save' || tipo === 'pedra_portal') {
     // O cristal: azul no save, violeta no portal.
     g.fillStyle = tipo === 'pedra_save' ? '#5cc8ff' : '#b77cff';
@@ -256,7 +232,8 @@ function sinalDoPredio(g: CanvasRenderingContext2D, tipo: TipoPredio, x: number,
     g.stroke();
   } else if (tipo === 'banco') {
     // A moeda.
-    g.fillStyle = '#c99a2e';
+    g.fillStyle = '#49331f';
+    g.beginPath();
     g.arc(x, y, r * 0.6, 0, Math.PI * 2);
     g.fill();
   } else if (tipo === 'mercado') {

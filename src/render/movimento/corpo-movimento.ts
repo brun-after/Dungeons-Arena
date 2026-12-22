@@ -12,7 +12,7 @@ export { ARCO_DO_BALANCO, balancoDaCorda } from '../../combat/balanco';
 // - quem chega de um teletransporte se materializa em vez de surgir de uma vez.
 // Só apresentação: lê os eventos e o estado; a simulação não muda.
 
-import { travessiaVisual } from './travessia-visual';
+import { escaladaNoQuadro, travessiaVisual } from './travessia-visual';
 import type { Animal } from '../../combat/druida/dados';
 import { arcoDruida } from '../../combat/druida/movimento-forma';
 import type { TipoMovimento } from '../../combat/movimento-classe';
@@ -150,6 +150,7 @@ export class CorpoEmMovimento {
   /** O ajuste do corpo pelo movimento (null: o corpo de sempre). */
   ajuste(e: Entidade, agoraMs: number, estado: EstadoJogo): AjusteVisual | null {
     const pos = this.o.posicao(e);
+    const escalada = escaladaNoQuadro(e, pos);
     const passo = this.passo(e, pos, agoraMs);
     const andando = agoraMs < passo.ateMs, angulo = passo.angulo;
     const a: AjusteVisual = { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0, estado: null, alfa: 1 };
@@ -282,7 +283,7 @@ export class CorpoEmMovimento {
     // Colisão ou interrupção antes do fim previsto. Termine a flexão no lugar.
     if (!a.deslize && passo.freada) {
       const f = passo.freada, volta = suave((agoraMs - f.ms) / 145);
-      if (volta >= 1 || m || e.morto || e.escalada) delete passo.freada;
+      if (volta >= 1 || m || e.morto || escalada) delete passo.freada;
       else {
         a.deslize = { peso: f.peso * (1 - volta), freio: f.freio + (1 - f.freio) * volta };
         a.alturaPx = 1.8 * a.deslize.peso;
@@ -290,8 +291,8 @@ export class CorpoEmMovimento {
       }
     }
     // 20/11/2026 (D-191): a escalada do muro e o pulo curto da queda.
-    if (e.escalada && !e.morto && this.o.chaoPx && m?.tipo !== 'salto' && m?.tipo !== 'voo' && m?.tipo !== 'tirolesa') {
-      const v = travessiaVisual(e, e.escalada, pos, this.o.chaoPx, this.o.reduzido?.() ?? false);
+    if (escalada && !e.morto && this.o.chaoPx && m?.tipo !== 'salto' && m?.tipo !== 'voo' && m?.tipo !== 'tirolesa') {
+      const v = travessiaVisual(e, escalada, pos, this.o.chaoPx, this.o.reduzido?.() ?? false);
       if (v.classe === 'aventureiro' && this.o.animalDe && !m?.astral) v.animal = this.o.animalDe(e);
       if (v.animal && this.o.no3d?.() === false) {
         const k = suave((v.t - .23) / .2) * (1 - suave((v.t - .62) / .25));

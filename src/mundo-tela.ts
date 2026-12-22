@@ -1,3 +1,4 @@
+import { lerSetas, type ReferenciasMapa } from './ui/referencias-mapa';
 import { telaMundo } from './ui/tela-mundo';
 import { msDe } from './core/tempo';
 import { aplicarCalendario } from './mundo/calendario-vilas';
@@ -43,7 +44,7 @@ import { PORTAL_TEMPORARIO } from './mundo/objetos-mundo';
 import type { ContextoSimulacao } from './core/contexto';
 import { proximaEtapa, type DestinoNoMapa } from './mundo/orientacao';
 import { etapaNoAtlas } from './mundo/orientacao-atlas';
-import { marcarLocalDeMissao, carregarTerrenoDoMapa, acampamentosNoMapa, mundoContinuoNaTela, type MundoContinuoNaTela } from './ui/mundo-continuo-tela';
+import { marcarLocalDeMissao, carregarTerrenoDoMapa, mundoContinuoNaTela, type MundoContinuoNaTela } from './ui/mundo-continuo-tela';
 import { descidaDaTroca, mostrarDescida } from './ui/escada-tela';
 import type { CenaDoMundo } from './ui/cena-mundo';
 import { ENDERECO_DO_MENU } from './ui/menu';
@@ -392,7 +393,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   let diferencaRelogioMs = 0;
   const horaDaSala = () => Date.now() + diferencaRelogioMs;
   let pontosAcampados: import('./ui/mundo-continuo-tela').PontoDeAcampamento[] = [];
-  let mapaPendente = false;
   let ultimoLugar: Extract<AvisoDoMundo, { tipo: 'lugar' }> | null = null;
   const avisosAntes: AvisoDoMundo[] = [];
   eu.aoMundo = (a) => avisosAntes.push(a);
@@ -477,7 +477,9 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     cena?.desmontar(); extras.destruir();
     cena = null;
     removeEventListener('keydown', teclaMapa);
-    document.querySelector('.mapa-expandido')?.remove();
+    const mapa = document.querySelector<HTMLDialogElement>('dialog.mapa-expandido');
+    mapa?.close();
+    mapa?.remove();
   };
   const euAgora = () => (eu.previsto ? buscarEntidade(eu.previsto, idDoJogador()) : undefined);
   /** O lugar de onde se está: a zona da posição, no Mundo contínuo; o da sala, fora dele. */
@@ -486,22 +488,21 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     return (noAtlas && e ? noAtlas.zonaDe(e.x, e.y) : null) ?? ultimoLugar?.lugar ?? pedido.lugar;
   };
   const etapaDe = (d: DestinoNoMapa) => (noAtlas ? etapaNoAtlas(reino, noAtlas.atlas.atlas, lugarAgora(), d) : proximaEtapa(reino, pedido.lugar, d, ctx.fase));
-  const verMapa = () => {
-    if (mapaPendente || document.querySelector('.mapa-expandido')) return;
-    mapaPendente = true;
-    enviarAcao({ a: 'acampamentos', op: 'ver' });
-    window.setTimeout(() => { if (mapaPendente) mostrarMapa(); }, 700);
+  const referenciasMapa: ReferenciasMapa = {
+    atlas: noAtlas?.atlas ?? null, observarMapa: noAtlas?.observarMapa, lugar: lugarAgora, membros: () => membrosParty,
+    acampamentos: () => pontosAcampados, setas: lerSetas(),
   };
-  const mostrarMapa = () => {
-    mapaPendente = false;
-    if (!ultimoLugar) return;
+  const verMapa = () => {
+    if (!ultimoLugar || document.querySelector('.mapa-expandido')) return;
+    enviarAcao({ a: 'acampamentos', op: 'ver' });
     const lugarDoMapa = lugarAgora();
-    // Marco 55 (D-208): no Mundo contínuo, o mapa do terreno é o da região da zona, em coordenadas da área dela.
-    const ctxDoMapa = noAtlas ? noAtlas.ctxDaRegiao(lugarDoMapa) : ctx;
-    const area = noAtlas?.areaDe(lugarDoMapa) ?? { x: 0, y: 0 };
     const atlasDoMapa = continuo ? noAtlas ?? mundoContinuoNaTela(conteudo, reino, modo) : null;
-    const estadoDoMapa = noAtlas ? () => noAtlas.estadoNaRegiao(estadoAtual(), lugarDoMapa) : estadoAtual;
-    abrirMapa(reino, lugarDoMapa, ultimoLugar.descobertas, ultimoLugar.vilaSalva, ctxDoMapa ? { ctx: ctxDoMapa, ctxDe: async id => atlasDoMapa ? carregarTerrenoDoMapa(atlasDoMapa, id, ESPERA_REGIAO_MS) : terrenoDe(id), acampamentos: acampamentosNoMapa(pontosAcampados, atlasDoMapa), estado: estadoDoMapa, idLocal: idDoJogador(), membros: membrosParty, orientacao, andar: (p) => { condutor.conduzir({ tipo: 'ponto', x: p.x + area.x, y: p.y + area.y }); } } : undefined);
+    abrirMapa(reino, lugarDoMapa, ultimoLugar.descobertas, ultimoLugar.vilaSalva, {
+      ctx, ctxDe: async id => atlasDoMapa ? carregarTerrenoDoMapa(atlasDoMapa, id, ESPERA_REGIAO_MS) : terrenoDe(id),
+      referenciasMapa,
+      estado: estadoAtual, idLocal: idDoJogador(), membros: membrosParty, orientacao,
+      andar: p => { condutor.conduzir({ tipo: 'ponto', ...p }); },
+    });
   };
   const teclaMapa = (ev: KeyboardEvent) => {
     // 19/11/2026 (D-187): a tecla do mapa vem das Configurações (o M, por padrão).
@@ -528,7 +529,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       ...r, abrir: () => { if (r.destino) extras.detalhe(r.destino); },
     })) ?? a.pontos ?? [];
       extras.receber(a);
-      if (mapaPendente) mostrarMapa();
       return; }
     if (a.tipo === 'salvo' && ultimoLugar) ultimoLugar.vilaSalva = a.vila;
     if (a.tipo === 'lugar') {
@@ -653,6 +653,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     usosDoItem: { [PORTAL_TEMPORARIO]: usarPortal, [PERGAMINHO_RETORNO]: usarRetorno },
     jornada: extras.jornada,
     pausaOJogo: false, partyMundo: true,
+    referenciasMapa,
     destinoMapa: () => (orientacao.destino ? (etapaDe(orientacao.destino)?.ponto ?? null) : null),
     atlas: noAtlas?.desenho ?? null,
     visoesExternas: () => visoesExternas,

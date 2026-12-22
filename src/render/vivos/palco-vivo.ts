@@ -183,7 +183,7 @@ export class PalcoVivo implements PalcoDosVivos {
   }
 
   /** O quadro do personagem (null enquanto o modelo carrega: o atlas continua). */
-  pedir(p: PedidoVivo): QuadroVivo | null {
+  pedir(p: PedidoVivo, lugar?: LugarDoVivo): QuadroVivo | null {
     if (this.destruido) return null;
     const base = this.elenco.base(p.modelo);
     if (!base) return null;
@@ -194,7 +194,7 @@ export class PalcoVivo implements PalcoDosVivos {
       a = this.novoNoAtlas(base);
       this.atores.set(p.id, a);
     }
-    a.pedido = p;
+    a.pedido = lugar?.travessia ? { ...p, travessia: lugar.travessia } : p;
     a.semPedido = 0;
     this.pedidos++;
     const classe = CLASSES[p.modelo];

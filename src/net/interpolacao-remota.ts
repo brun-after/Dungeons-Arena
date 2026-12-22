@@ -24,7 +24,11 @@ export class BufferRemoto {
     const ultimo = this.snapshots.at(-1);
     if (ultimo && tick <= ultimo.tick) return;
     const posicoes = new Map<string, PontoVisual>();
-    for (const e of estado.entidades) posicoes.set(e.id, posicaoNoPasso(e));
+    for (const e of estado.entidades) {
+      const p = posicaoNoPasso(e);
+      p.escaladaRemota = e.escalada ?? null;
+      posicoes.set(e.id, p);
+    }
     this.snapshots.push({ tick, posicoes });
     if (this.snapshots.length > MAX_SNAPSHOTS) this.snapshots.shift();
   }
@@ -46,7 +50,13 @@ export class BufferRemoto {
       const t = (tick - antes.tick) / Math.max(1, depois.tick - antes.tick);
       // Saltos grandes (respawn, teleporte) não são animados.
       if (Math.abs(b.x - a.x) + Math.abs(b.y - a.y) > 2) return t < 0.5 ? a : b;
-      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+      // A queda pode durar pouco mais que o atraso do buffer. Consultar a entidade
+      // mais recente encerrava a pose antes de a posição desenhada alcançar a borda.
+      const s = b.escaladaRemota && b.escaladaRemota.desdeTick <= tick ? b.escaladaRemota : a.escaladaRemota;
+      return {
+        x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t,
+        escaladaRemota: s && tick < s.ateTick ? s : null,
+      };
     }
     return a ?? b ?? null;
   }

@@ -96,6 +96,7 @@ import { COR_ORBE_XP } from '../render/orbe-xp';
 import { EntregaNaTela } from '../render/entrega-tela';
 
 export interface OpcoesApresentacao {
+  referenciasMapa?: import('./referencias-mapa').ReferenciasMapa | undefined;
   destinoMapa?: (() => { x: number; y: number } | null) | undefined;
   /** Câmera auxiliar sem áudio, com orçamento de 30 fps e resolução de no máximo um pixel por ponto CSS. */
   observador?: boolean;
@@ -343,7 +344,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const flash = new Graphics();
   palco.tela.addChild(flash);
 
-  const minimapa = criarMinimapa(ctx, idLocal, toque, o.destinoMapa);
+  const minimapa = criarMinimapa(ctx, idLocal, toque, o.destinoMapa, o.referenciasMapa);
   const prompt = criarPrompt(ctx, idLocal, toque, () => letraInteragir(prefs.teclasMovimento, camera.projecaoAtual.visao === 'iso', prefs.atalhos), o);
   const indicadorCombo = new IndicadorCombo();
   o.ui.append(minimapa.elemento, medidor.elemento);

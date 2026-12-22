@@ -64,7 +64,7 @@ body.toque .cabecalho .painel-social[data-fechado='1'] > button {
   width: 100%;
   padding: 3px;
 }
-body.toque .cabecalho .minimapa-mundo { width: 116px; height: 72px; }
+body.toque .cabecalho .minimapa-mundo { width: 104px; height: 104px; }
 body.toque .faixa-controles .barra-habilidades { zoom: 1; } /* A faixa já aplica a escala do usuário. */
 
 .atalhos-topo {
@@ -217,7 +217,7 @@ body.toque .loot-proximo > button { max-width: 95%; min-height: 36px; font-size:
   body.toque .atalhos-topo .relogio-mundo:has(.ir-cidade:not([hidden])) > span { -webkit-line-clamp: 4; }
   body.toque .mensagens-topo .quadro-alvo { flex-wrap: wrap; justify-content: center; border-radius: 8px; }
   body.toque .cabecalho .minimapa { width: 76px; height: 70px; }
-  body.toque .cabecalho .minimapa-mundo { width: 84px; height: 52px; }
+  body.toque .cabecalho .minimapa-mundo { width: 82px; height: 82px; }
 }
 /* Nas telas curtas, a mão e o alvo ficam abaixo da fileira de movimentos. */
 @media (max-width: 740px) and (orientation: landscape) {

@@ -571,7 +571,7 @@ export class CamadaEntidades {
       m.vivo.position.y = -(q.ajuste?.alturaPx ?? 0);
       m.vivo.visible = true;
       if (m.figura3d) m.figura3d.raiz.visible = false;
-      m.topo = topoDosRotulosEmVoo(e, -vivo.topo * m.escalaAtlas * 1.02, -m.vivo.position.y);
+      m.topo = topoDosRotulosEmVoo(e, -vivo.topo * m.escalaAtlas * 1.02, -m.vivo.position.y, !!q.ajuste?.travessia);
       // Na cena 3D (textura vazia) a lâmina deixa o rastro dela; no atlas do palco vivo, o arco.
       if (vivo.textura !== Texture.EMPTY) this.arcoDoGolpe(m, e, q, golpeando ? ataqueMs : null);
       else m.arco?.clear();
@@ -630,7 +630,7 @@ export class CamadaEntidades {
     // 12/12/2026: a figura que é só o corpo (o monstro comum) vai para a placa da cena 3D, atrás das paredes.
     const corpo = this.o.placas && !gira ? m.figura3d.soCorpo() : null;
     m.figura3d.raiz.visible = !(corpo && this.o.placas?.pedir(e.id, { ...corpo, escala: m.figura3d.raiz.scale.x, x: q.x, y: q.y, alturaPx: q.ajuste?.alturaPx ?? 0, alfa: m.raiz.alpha }));
-    m.topo = topoDosRotulosEmVoo(e, -medidas.topo * m.escalaAtlas * 1.02, q.ajuste?.alturaPx ?? 0);
+    m.topo = topoDosRotulosEmVoo(e, -medidas.topo * m.escalaAtlas * 1.02, q.ajuste?.alturaPx ?? 0, !!q.ajuste?.travessia);
     this.arcoDoGolpe(m, e, q, golpeando ? ataqueMs : null);
     return true;
   }

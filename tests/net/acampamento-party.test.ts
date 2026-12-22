@@ -39,6 +39,7 @@ function montar() {
       e: (): Entidade => obter(buscarEntidade(s.estado, bem.entidadeId), 'entidade'),
       recebidas,
       avisos: () => recebidas.flatMap((m): AvisoDoMundo[] => (m.t === 'mundo' ? [m.aviso] : [])),
+      mapas: () => recebidas.flatMap(m => m.t === 'mundo' && m.aviso.tipo === 'acampamentos' ? [m.aviso.resumo] : []),
       acao: (acao: unknown) => { conexao.receber(JSON.stringify({ t: 'acaoMundo', acao })); },
       cmd: (cmd: unknown) => { conexao.receber(JSON.stringify({ t: 'cmd', pacote: { sessaoId: bem.sessaoId, seq: ++seq.n, epocaSala: s.epoca, tickCliente: s.estado.tick, cmd } })); },
       interagir: (o: ObjetoNoMundo) => {
@@ -61,6 +62,53 @@ function montar() {
 }
 
 describe('acampamento da party', () => {
+  it('atualiza o mapa da conta e das barracas autorizadas ao mover, revogar ou levantar, sem consultar o painel', () => {
+    const { s, entrar, acampar, doAcampamento, rodar } = montar();
+    const dona = entrar('u1#1', 'Lia', 'personagem-lia');
+    const mesmaConta = entrar('u1#2', 'Lua', 'personagem-lua');
+    const visita = entrar('u2#1', 'Sol', 'personagem-sol');
+    const alheio = entrar('u3#1', 'Leo', 'personagem-leo');
+    for (const id of ['u1#1', 'u2#1', 'u3#1']) s.definirGrupo(id, 'g');
+    acampar(dona, 0);
+    const totem = () => obter(doAcampamento('totem_acampamento', 'personagem-lia')[0], 'totem');
+    dona.interagir(totem());
+    dona.acao({ a: 'acampamento', op: 'acesso', nivel: 'bau', nome: 'Sol' });
+    const { x, y, regiao } = obter(dona.f.acampamento, 'acampamento');
+    const cor = obter(visita.mapas().at(-1)?.[0]?.cor, 'cor da barraca');
+    expect(visita.mapas().at(-1)).toMatchObject([{ x, y, regiao, cor, barraca: true }]);
+    dona.acao({ a: 'acampamento', op: 'mudar' });
+    acampar(dona, 1);
+    rodar(60);
+    const atual = obter(dona.f.acampamento, 'acampamento');
+    expect(Math.hypot(atual.x - x, atual.y - y)).toBeGreaterThan(5);
+    const ponto = { x: atual.x, y: atual.y, regiao: atual.regiao };
+    expect(visita.mapas().at(-1)).toMatchObject([{ ...ponto, cor, barraca: true }]);
+    expect(mesmaConta.mapas().at(-1)).toMatchObject([ponto]);
+    expect(mesmaConta.mapas().at(-1)?.[0]?.barraca).toBeUndefined();
+    const envios = visita.mapas().length;
+    rodar(60);
+    expect(visita.mapas()).toHaveLength(envios);
+    s.definirGrupo('u2#1', null);
+    dona.interagir(totem());
+    dona.acao({ a: 'acampamento', op: 'acesso', nivel: 'nenhum', nome: 'Sol', chave: 'personagem-sol' });
+    rodar(60);
+    expect(visita.mapas().at(-1)).toEqual([]);
+    dona.acao({ a: 'acampamento', op: 'levantar' });
+    rodar(60);
+    expect(mesmaConta.mapas().at(-1)).toEqual([]);
+    expect(alheio.mapas()).toEqual([[]]);
+  });
+
+  it('apaga o marcador do acampamento vazio expirado sem reabrir o mapa', () => {
+    const { entrar, acampar, rodar } = montar();
+    const dona = entrar('u1#1', 'Lia', 'personagem-lia');
+    acampar(dona, 0);
+    expect(dona.mapas().at(-1)).toHaveLength(1);
+    obter(dona.f.acampamento, 'acampamento').ateMs = 1;
+    rodar(60);
+    expect(dona.mapas().at(-1)).toEqual([]);
+  });
+
   it('o arqueiro inscreve orbes com a runa de raio e recebe uma recusa se sair do alcance do totem', () => {
     const { entrar, acampar, doAcampamento } = montar();
     const dona = entrar('u1#1', 'Lia', 'personagem-lia', 'arqueiro');

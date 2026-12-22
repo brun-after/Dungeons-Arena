@@ -104,7 +104,8 @@ function morroDaCaverna(e: EntradaDoRelevo, h: Uint8Array, c: EntradaDoRelevo['e
     for (let x = Math.max(0, c.x - alcance); x < Math.min(n, c.x + c.largura + alcance); x++) {
       const dx = x < c.x ? c.x - x : x >= c.x + c.largura ? x - (c.x + c.largura - 1) : 0;
       const dy = y < c.y ? c.y - y : 0;
-      const alvo = boca + e.alturaDoMorro - Math.max(dx, dy);
+      // A radial arredonda o sopé sem mudar a altura da entrada nem a da fachada.
+      const alvo = boca + e.alturaDoMorro - Math.round(Math.hypot(dx, dy));
       if (alvo > (h[y * n + x] ?? 0)) h[y * n + x] = Math.min(ALTURA_MAX, alvo);
     }
   }

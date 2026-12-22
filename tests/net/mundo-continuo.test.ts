@@ -2,6 +2,7 @@
 // sem troca de sala, o portal só reposiciona, o PvP é o da zona dos dois e o que está longe hiberna.
 
 import { describe, expect, it } from 'vitest';
+import { aplicarPatch } from '../../src/arena/patches';
 import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { buscarEntidade } from '../../src/core/estado';
@@ -56,6 +57,35 @@ const rodar = (s: SalaMundoContinuo, n = 1) => {
 };
 
 describe('sala do Mundo contínuo', () => {
+  it('manda o aliado e o mercador móvel distantes nas coordenadas do atlas e retira o aliado ao sair da party', () => {
+    const s = sala();
+    const eu = entrar(s, 'eu');
+    const aliado = entrar(s, 'aliado', 'eclipse_baluarte');
+    const recebido = () => {
+      let estado = eu.bem.estado;
+      for (const m of eu.recebidas) {
+        if (m.t === 'estado') estado = m.estado;
+        if (m.t === 'patch') estado = aplicarPatch(estado, m.patch);
+      }
+      return estado;
+    };
+    const mercador = obter(s.estado.objetos.find(o => o.tipo === 'loja' && o.ref === 'errante' &&
+      Math.hypot(o.x - eu.e().x, o.y - eu.e().y) > 100), 'mercador em outra região');
+    const partida = { x: mercador.x, y: mercador.y };
+    rodar(s, 3);
+    expect(buscarEntidade(recebido(), aliado.e().id)).toBeUndefined();
+    s.definirGrupo('eu', 'g');
+    s.definirGrupo('aliado', 'g');
+    rodar(s, 6);
+    const mapa = recebido();
+    expect(buscarEntidade(mapa, aliado.e().id)).toMatchObject({ x: aliado.e().x, y: aliado.e().y, grupo: 'g' });
+    expect({ x: mercador.x, y: mercador.y }).not.toEqual(partida);
+    expect(mapa.objetos.find(o => o.objetoId === mercador.objetoId)).toMatchObject({ x: mercador.x, y: mercador.y });
+    s.definirGrupo('aliado', null);
+    rodar(s, 6);
+    expect(buscarEntidade(recebido(), aliado.e().id)).toBeUndefined();
+  });
+
   it('só anuncia a loja real, inclusive ao entrar em uma zona sem vila, e a retira mesmo longe de todos', () => {
     const regiao = 'campos_do_oeste';
     const area = obter(MUNDO.atlas.areas.get(regiao), 'área');

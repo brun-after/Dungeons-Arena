@@ -121,6 +121,7 @@ export interface OpcoesCena {
   /** Marco 18: registrar a primeira descoberta do servidor na nuvem (a arena e os testes desligam). */
   nuvemDescobertas?: boolean;
   partyMundo?: boolean;
+  referenciasMapa?: import('./referencias-mapa').ReferenciasMapa | undefined;
   destinoMapa?: () => { x: number; y: number } | null;
   partyVisaoForcada?: boolean;
   visoesExternas?: () => readonly import('../mundo/avisos').VisaoExternaParty[];
@@ -209,6 +210,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const interagir = () => { cliques.cancelar(); emitir({ t: 'interagir' }); };
   const ap = montarApresentacao({
     destinoMapa: o.destinoMapa,
+    referenciasMapa: o.referenciasMapa,
     observador: o.partyVisaoForcada === true,
     ctx,
     palco,

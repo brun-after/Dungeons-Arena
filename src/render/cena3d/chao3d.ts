@@ -6,7 +6,8 @@
 
 import * as THREE from 'three';
 import type { Fase } from '../../world/fase';
-import { tipoEm } from '../../world/fase';
+import { facesDaCelula, temPiso } from '../penhascos';
+import { materialDosPenhascos, penhascosDoBloco } from './penhascos3d';
 import { relevoDaFase, type RelevoDaTela } from '../relevo-tela';
 import { criarAssador, type AssadorDoBloco, type ImagemAssada } from '../solo/assador-remoto';
 import { pesosDoBloco } from '../solo/mascaras';
@@ -17,10 +18,7 @@ import { unidadesPorNivel } from './escala';
 import { celulasCobertas } from '../descidas-iso';
 
 const BLOCO = 16;
-/** Diferença mínima (unidades) entre os cantos de duas células para a face vertical do vão. */
-const VAO = 0.004;
 const COR_ANTES = 0x3b3a30;
-const COR_PENHASCO = 0x4d4840;
 
 export interface Chao3d {
   /** A altura do chão (unidades) num ponto da grade (células, contínuas). */
@@ -52,15 +50,11 @@ export function cantosDe(r: RelevoDaTela | null, x: number, y: number): readonly
 export function criarChao3d(cena: THREE.Object3D, fase: Fase, solo: SoloDoTerreno | null, pxPorNivel: number, sombras: boolean): Chao3d {
   const relevo = relevoDaFase(fase);
   const cobertas = celulasCobertas(fase);
-  const semVao = (x: number, y: number): boolean => {
-    const t = tipoEm(fase, x, y);
-    return t === 'vazio' || t === 'parede';
-  };
   const u = unidadesPorNivel(pxPorNivel);
   const grupo = new THREE.Group();
   grupo.name = 'chao-3d';
   cena.add(grupo);
-  const matPenhasco = new THREE.MeshLambertMaterial({ color: COR_PENHASCO, side: THREE.DoubleSide });
+  const matPenhasco = materialDosPenhascos();
   const matAntes = new THREE.MeshLambertMaterial({ color: COR_ANTES });
   const porLinha = Math.ceil(fase.largura / BLOCO);
   const blocos = new Map<number, Bloco>();
@@ -87,12 +81,12 @@ export function criarChao3d(cena: THREE.Object3D, fase: Fase, solo: SoloDoTerren
     const pos: number[] = [];
     const uv: number[] = [];
     const idx: number[] = [];
-    const vaos: number[] = [];
+    const rocha = penhascosDoBloco(fase, u);
     for (let y = b.by; y < fimY; y++) {
       for (let x = b.bx; x < fimX; x++) {
         // D-221: a escadaria com peça tem o piso dela (render/cena3d/descidas3d.ts), mais fundo que o relevo.
         // No subsolo, a rocha em volta das salas fica no escuro, como na cena 2D (o relevo dela é o do teto da caverna).
-        if (tipoEm(fase, x, y) === 'vazio' || (fase.subsolo && tipoEm(fase, x, y) === 'parede') || cobertas.has(y * fase.largura + x)) continue;
+        if (!temPiso(fase, cobertas, x, y)) continue;
         const [no, ne, se, so] = cantosDe(relevo, x, y);
         const base = pos.length / 3;
         pos.push(x, no * u, y, x + 1, ne * u, y, x + 1, se * u, y + 1, x, so * u, y + 1);
@@ -102,14 +96,7 @@ export function criarChao3d(cena: THREE.Object3D, fase: Fase, solo: SoloDoTerren
         const v1 = (y + 1 - b.by) / h;
         uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
         idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
-        // O vão com a vizinha de baixo (+y) e a da direita (+x): a face vertical entre os dois cantos de cada lado.
-        if (relevo) {
-          const [vno, vne] = cantosDe(relevo, x, y + 1);
-          // D-221: o vão só entre chão e chão (na rocha em volta da caverna e no vazio virava lâminas no escuro).
-          if (y + 1 < fase.altura && !semVao(x, y) && !semVao(x, y + 1) && (Math.abs(so - vno) * u > VAO || Math.abs(se - vne) * u > VAO)) vaos.push(x, so * u, y + 1, x + 1, se * u, y + 1, x + 1, vne * u, y + 1, x, vno * u, y + 1);
-          const [hno, , , hso] = cantosDe(relevo, x + 1, y);
-          if (x + 1 < fase.largura && !semVao(x, y) && !semVao(x + 1, y) && (Math.abs(ne - hno) * u > VAO || Math.abs(se - hso) * u > VAO)) vaos.push(x + 1, ne * u, y, x + 1, se * u, y + 1, x + 1, hso * u, y + 1, x + 1, hno * u, y);
-        }
+        if (relevo) facesDaCelula(fase, relevo, cobertas, x, y, rocha.incluir);
       }
     }
     const chao = new THREE.BufferGeometry();
@@ -117,16 +104,7 @@ export function criarChao3d(cena: THREE.Object3D, fase: Fase, solo: SoloDoTerren
     chao.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     chao.setIndex(idx);
     chao.computeVertexNormals();
-    let geoVaos: THREE.BufferGeometry | null = null;
-    if (vaos.length > 0) {
-      geoVaos = new THREE.BufferGeometry();
-      geoVaos.setAttribute('position', new THREE.Float32BufferAttribute(vaos, 3));
-      const iv: number[] = [];
-      for (let q = 0; q < vaos.length / 12; q++) iv.push(q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3);
-      geoVaos.setIndex(iv);
-      geoVaos.computeVertexNormals();
-    }
-    return { chao, vaos: geoVaos };
+    return { chao, vaos: rocha.malha() };
   };
 
   const colocarTextura = (b: Bloco, imagem: ImagemAssada) => {
