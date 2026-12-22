@@ -1,11 +1,12 @@
 import type { Celula, EntidadeId } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
+import { arvoreNatural, limiteDaArvore } from '../entities/arvore';
 import { vivo, type Entidade } from '../entities/entidade';
 import { podeAjudar, podeAtingir, podeFerir } from '../modos/relacao';
 import { vizinhosDe } from '../entities/vizinhanca';
 import { REGISTRO_EFEITOS } from './efeitos';
-import { deSuporte } from './formas';
+import { curaArvore, deSuporte } from './formas';
 import { celulaOcupada, chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import { ocultoDosMonstros } from './movimento-classe';
@@ -16,6 +17,7 @@ import { semVisao } from './mente';
 /** Alvo ofensivo válido: vivo, visível e passível de dano pela relação do modo (§2.5). */
 export function alvoOfensivoValido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, manual = false): boolean {
   // Marco 24 (D-094): quem tem a marca do caçador de quem ataca não some para ele.
+  if (ator.arvore && arvoreNatural(ator) && alvo.hp <= limiteDaArvore(alvo)) return false;
   const visivel = alvo.invisivelAteTick <= estado.tick || alvo.efeitos.some((f) => f.ateTick > estado.tick && f.origemId === ator.id && REGISTRO_EFEITOS[f.tipo].revela);
   // Marco 30 (30/10/2026, D-129): quem está no refúgio (a vila do Mundo) não é alvo dos monstros. D-138: salvo em
   // combate com eles; e quem está dentro, sem combate, não fere o monstro de fora.
@@ -29,10 +31,11 @@ export function alvoOfensivoValido(estado: EstadoJogo, ctx: ContextoSimulacao, a
 /** Marco 14: alvo de suporte válido: vivo e o próprio ou aliado, pela relação do modo. */
 export function alvoDeSuporteValido(ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade): boolean {
   // Marco 22: o falcão divide a vida do dono; curá-lo não faria nada.
-  return vivo(alvo) && podeAjudar(ator, alvo, ctx.modo);
+  return vivo(alvo) && (podeAjudar(ator, alvo, ctx.modo) || (ator.tipo === 'jogador' && arvoreNatural(alvo)));
 }
 
 export function alvoValido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, hab: Habilidade): boolean {
+  if (deSuporte(hab) && arvoreNatural(alvo) && !curaArvore(hab)) return false;
   return deSuporte(hab) ? alvoDeSuporteValido(ctx, ator, alvo) : alvoOfensivoValido(estado, ctx, ator, alvo, true);
 }
 
@@ -79,7 +82,7 @@ export function autoAlvo(
 export function aliadoMaisFerido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alcance: number, origem: Celula): Entidade | null {
   let melhor: Entidade | null = null;
   for (const e of vizinhosDe(estado, origem.x, origem.y, alcance)) {
-    if (chebyshev(origem, celulaOcupada(e)) > alcance || !alvoDeSuporteValido(ctx, ator, e)) continue;
+    if (arvoreNatural(e) || chebyshev(origem, celulaOcupada(e)) > alcance || !alvoDeSuporteValido(ctx, ator, e)) continue;
     const f = e.hp / Math.max(1, e.hpMax);
     const fm = melhor ? melhor.hp / Math.max(1, melhor.hpMax) : Infinity;
     if (!melhor || f < fm || (f === fm && e.id < melhor.id)) melhor = e;

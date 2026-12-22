@@ -65,7 +65,7 @@ export const textosFilo = {
   'monstro.ficha': 'Vida base {hp} · XP {xp}',
   'monstro.elemento': 'Elemento: {elemento}',
   'monstro.arvore_viva.lore': 'Há clareiras onde ninguém deixa o machado encostado num tronco. Pela manhã, a árvore pode ter levado o machado para outra mata.',
-  'monstro.arvore_viva.dica': 'Observe as raízes. Algumas árvores atacam ao despertar, outras só revidam e há as que preferem fugir.',
+  'monstro.arvore_viva.dica': 'Toque na árvore natural e use uma cura, mesmo com a vida cheia, ou ofereça Seiva sagrada. Ela deixa o mesmo tesouro que daria ao morrer.',
   'monstro.arvore_viva.fenda': 'Pode despertar em grupo na orla da mata. Cuidado com as folhas lançadas em leque.',
   'monstro.sombra_roubada.lore': 'O Necromante Ancestral costura uma boca na sombra que rouba. A primeira coisa que ela procura é o calcanhar do antigo dono.',
   'monstro.sombra_roubada.dica': 'Leve a sombra para a luz antes de atacar.',

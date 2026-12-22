@@ -14,6 +14,8 @@ import type { EstadoJogo } from '../core/estado';
 import { alcanceDe, alvoDeSuporteValido, alvoOfensivoValido, autoAlvo } from '../combat/acao';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { habilidadeDoAtor } from '../combat/perfil';
+import { arvoreNatural } from '../entities/arvore';
+import { curaArvore } from '../combat/formas';
 import { vivo, type Entidade } from '../entities/entidade';
 
 export interface OpcoesAlvoDeSuporte {
@@ -28,6 +30,7 @@ export interface OpcoesAlvoDeSuporte {
 }
 
 export interface AlvoDeSuporte {
+  readonly escolhido: EntidadeId | null;
   /**
    * O alvo a pedir para a habilidade (undefined: o núcleo decide). As de suporte de alvo único pedem o aliado; as de
    * armadilha (marco 40, 13/11/2026), a célula do cursor, puxada para dentro do alcance.
@@ -43,7 +46,7 @@ export interface AlvoDeSuporte {
 /** O aliado ou invocação no alcance com a menor fração de vida, jogadores antes das invocações (sem contar o próprio). */
 export function aliadoMaisFeridoPerto(estado: EstadoJogo, ctx: ContextoSimulacao, eu: Entidade, alcance: number): Entidade | null {
   const origem = celulaOcupada(eu);
-  const candidatos = estado.entidades.filter((e) => e.id !== eu.id && alvoDeSuporteValido(ctx, eu, e) && chebyshev(origem, celulaOcupada(e)) <= alcance);
+  const candidatos = estado.entidades.filter((e) => e.id !== eu.id && !arvoreNatural(e) && alvoDeSuporteValido(ctx, eu, e) && chebyshev(origem, celulaOcupada(e)) <= alcance);
   const fracao = (e: Entidade) => e.hp / Math.max(1, e.hpMax);
   candidatos.sort((a, b) => Number(!!a.invocacao) - Number(!!b.invocacao) || fracao(a) - fracao(b) || a.id.localeCompare(b.id));
   return candidatos[0] ?? null;
@@ -79,6 +82,7 @@ export function criarAlvoDeSuporte(o: OpcoesAlvoDeSuporte): AlvoDeSuporte {
   };
 
   return {
+    get escolhido() { return escolhido; },
     esquecer,
     mirarChao: (c) => {
       const eu = o.jogador();
@@ -125,6 +129,7 @@ export function criarAlvoDeSuporte(o: OpcoesAlvoDeSuporte): AlvoDeSuporte {
       if (!eu || hab?.politicaAlvo !== 'aliado') return undefined;
       if (shift) return aliadoMaisFeridoPerto(estado, o.ctx, eu, alcanceDe(o.ctx, eu, hab, estado.tick))?.id ?? eu.id;
       const aliado = valido(eu, escolhido);
+      if (aliado && arvoreNatural(aliado) && !curaArvore(hab)) return eu.id;
       if (!aliado) esquecer();
       return aliado?.id ?? eu.id;
     },
@@ -142,7 +147,7 @@ export function criarAlvoDeSuporte(o: OpcoesAlvoDeSuporte): AlvoDeSuporte {
       }
       terreno = undefined;
       escolhido = aliado.id;
-      o.aoEscolher(aliado.nome);
+      o.aoEscolher(arvoreNatural(aliado) ? aliado.nome + ' · Cure ou use Seiva sagrada. Toque novamente para atacar.' : aliado.nome);
       return true;
     },
     destruir: () => {

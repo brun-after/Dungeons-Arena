@@ -60,6 +60,7 @@ const lado = 48;
 const destino = 'src/assets/loot';
 const ficha = [...itens.values()].map(item => {
   const { id } = item;
+  if (id === 'elixir_seiva_sagrada') return { id, base: 'pocao_seiva', selo: 'folha_nevoa' };
   if (origens.includes(id)) return { id, base: id };
   if (Object.hasOwn(ICONES_DE_MADEIRA, id)) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24">${ICONES_DE_MADEIRA[id]}</svg>`;

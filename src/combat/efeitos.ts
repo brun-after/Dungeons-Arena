@@ -1,5 +1,6 @@
 import { ajustarGolpe } from './equilibrio-vias';
 import { parcelaRunica } from './circulo-runico';
+import { agradecerCuidado } from '../progression/presente-arvore';
 import { retirarVida } from './reserva-necromante';
 import { extraGuerreiro, protecaoInicial, pulsarAura } from './ajustes-classes';
 import { imuneAoEstado } from './afinidade';
@@ -283,6 +284,7 @@ export function aplicarEfeito(
         resultado(saida, tick, alvo, origem.id, ef, { cura }, origem.habilidadeId, origem.presaDoDreno);
         const ator = buscarEntidade(estado, origem.id);
         if (ator) fluxoRestaurador(estado, ctx, ator, alvo, cura, saida);
+        if (alvo.arvore && (ef.valor > 0 || ef.pct > 0)) agradecerCuidado(estado, ctx, alvo, ator, saida);
         break;
       }
       case 'recurso':
@@ -499,6 +501,7 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
           resultado(saida, tick, e, f.origemId, f, periodico === 'cura' ? { cura: ganho } : { mana: ganho }, f.habilidadeId);
           const ator = buscarEntidade(estado, f.origemId);
           if (periodico === 'cura' && ator) fluxoRestaurador(estado, ctx, ator, e, ganho, saida);
+          if (periodico === 'cura' && e.arvore && (f.valor > 0 || f.pct > 0) && agradecerCuidado(estado, ctx, e, ator, saida)) break;
         }
       }
     }

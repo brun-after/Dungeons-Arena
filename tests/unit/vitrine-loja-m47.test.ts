@@ -209,11 +209,13 @@ describe('estoque do Mundo', () => {
     const {ctx,loja} = cena('alquimista');
     marcarVitrinesDaVila([loja],ctx,4,[1,10]);
     const antes = [...loja.itens];
-    expect(antes.filter(i => i.startsWith('elixir_'))).toHaveLength(6);
+    expect(antes.filter(i => i.startsWith('elixir_'))).toHaveLength(7);
+    expect(antes).toContain('elixir_seiva_sagrada');
     expect(antes.filter(i => i.startsWith('receita_'))).toHaveLength(8);
     marcarVitrinesDaVila([loja],ctx,4,[1,10]);
     expect(loja.itens).toEqual(antes);
     marcarVitrinesDaVila([loja],ctx,15,[1,10]);
     expect(loja.itens).not.toEqual(antes);
+    expect(loja.itens).toContain('elixir_seiva_sagrada');
   });
 });

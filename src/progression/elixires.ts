@@ -14,6 +14,7 @@ function frasco(nome: string, descricao: string, preco: number, alvo: Alvo, ...e
   return {nome,descricao,preco,alvo,efeitos};
 }
 
+export const SEIVA_SAGRADA = 'elixir_seiva_sagrada';
 export const elixires = new Map<string,Formula>([
   ['elixir_bosque',frasco('Bosque de Bolso','Plante uma árvore no chão escolhido. Ela dura cinco minutos.',3200,'chao')],
   ['elixir_entalhe',frasco('Coração de Carvalho','Desperte uma árvore. Ela acompanha você e luta até perder toda a vida.',9200,'arvore')],
@@ -34,6 +35,7 @@ export const elixires = new Map<string,Formula>([
   ['elixir_fome',frasco('Dízimo Rubro','Os inimigos sangram por 15 s. Cada golpe contra eles cura o atacante em 25 pontos.',5900,'inimigo',['sangrando',15,0,14],['consagrado',15,0,25])],
   ['elixir_sol',frasco('Sol na Garganta','Durante 15 s, garanta críticos e atravesse alvos com projéteis. Sua próxima magia recebe 150% de dano extra.',8300,'proprio',['critico_garantido',15],['atravessar',15],['sobrecarga',15,150])],
   ['elixir_ruina',frasco('Silêncio das Coroas','Dissipe até oito bênçãos por inimigo e reduza o dano que causam e a cura recebida em 70% por 18 s.',6500,'inimigo',['dissipar',0,0,8],['definhando',18,70])],
+  [SEIVA_SAGRADA,frasco('Seiva sagrada para árvores vivas','use numa árvore viva natural (Não deve funcionar em árvores vivas criadas pelo jogador)',10,'arvore')],
   ['elixir_pulso',frasco('Mil Tambores','Por 20 s, reduza a recarga dos ataques básicos do grupo em 65% e acrescente 35 de dano a cada golpe básico.',6800,'grupo',['ab_recarga',20,65],['ab_dano',20,0,35])],
 ]);
 
@@ -42,7 +44,8 @@ export function registrarElixires(itens: Map<string,Item>) {
   if (!modelo) return;
   for (const [id,f] of elixires) {
     const area = f.alvo === 'grupo' ? ' Raio de 6 células.' : f.alvo === 'inimigo' || f.alvo === 'portal' ? ' Raio de 3 células.' : '';
-    itens.set(id,{ ...modelo,id,nome:'Elixir · '+f.nome,descricao:f.descricao+area,valorBase:f.preco,raridade:'lendario',dropavel:false,
+    itens.set(id,{ ...modelo,id,nome:id === SEIVA_SAGRADA ? f.nome : 'Elixir · '+f.nome,descricao:f.descricao+area,
+      valorBase:f.preco,raridade:id === SEIVA_SAGRADA ? 'comum' : 'lendario',dropavel:false,
       efeitos:f.efeitos.map(([tipo,s,pct=0,valor=0]) => construirEfeito(tipo,{ duracaoMs:s*1000,pct,valor })) });
   }
 }

@@ -89,7 +89,9 @@ describe('Árvores nos caminhos do Mundo', () => {
     expect(arvoreElixir(estado, ctx, j, e, false)).toBe(true);
     const guardia = estado.entidades.find(a => a.arvore && a.invocacao?.donoId === j.id);
     if (!guardia) throw new Error('Sem guardiã');
-    conferir(guardia);
+    expect(guardia.nivel).toBe(nivel);
+    expect(guardia.hpMax).toBe(85 + 7 * (nivel - 1));
+    expect(guardia.hp).toBe(guardia.hpMax);
   });
 
   it('deixa passar 70% do golpe físico e 50% de cada golpe elemental sem modificadores', () => {
@@ -196,6 +198,7 @@ describe('Árvores nos caminhos do Mundo', () => {
     e.hp = 0;
     processarMortes(estado, ctx, []);
     expect(estado.entidades).not.toContain(e);
+    expect(estado.objetos.some(o => o.itemId === 'runa_de_fusao')).toBe(true);
     expect(estado.respawns).toHaveLength(0);
   });
 

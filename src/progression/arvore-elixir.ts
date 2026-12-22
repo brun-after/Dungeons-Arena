@@ -2,7 +2,7 @@ import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
-import { hpDoInimigo } from '../entities/fabrica';
+import { buscarEntidade } from '../core/estado';
 import { criarEntidade, vivo, type Entidade } from '../entities/entidade';
 import { quebravelEm } from '../combat/quebraveis';
 import { arvoreDoTalhao } from '../world/itens-do-cenario';
@@ -11,6 +11,23 @@ import { tipoEm } from '../world/fase';
 import { emRefugio } from '../world/refugio';
 import { emPassagem } from '../world/passagem';
 import CENARIO from '../data/mundo/cenario.json';
+
+function vidaArtificial(nivel: number) {
+  const r = CENARIO.arvoresVivas;
+  return r.hpBaseArtificial + (nivel - 1) * r.hpPorNivelArtificial;
+}
+
+// Acompanha o dono inclusive ao trocar de sala. Preserva o dano já recebido.
+export function ajustarArvoreArtificial(estado: EstadoJogo, e: Entidade) {
+  const id = e.invocacao?.donoId ?? e.arvore?.plantadorId;
+  if (!id || !vivo(e)) return;
+  const dono = buscarEntidade(estado, id);
+  if (!dono || e.nivel === dono.nivel) return;
+  const hpMax = vidaArtificial(dono.nivel);
+  e.nivel = dono.nivel;
+  e.hp = Math.max(1, hpMax - (e.hpMax - e.hp));
+  e.hpMax = hpMax;
+}
 
 function visualLocal(ctx: ContextoSimulacao, p: Celula) {
   const bioma = ctx.fase.bioma;
@@ -29,8 +46,8 @@ export function arvoreElixir(estado: EstadoJogo,ctx: ContextoSimulacao,dono: Ent
   if (plantar) {
     if (natural || arvore || !livre(p.x,p.y) || emRefugio(ctx.fase,p.x,p.y) || emPassagem(ctx.fase,p.x,p.y)) return false;
     const e = criarEntidade({ id:'muda-'+String(estado.proximoId++),tipo:'inimigo',x:p.x,y:p.y,equipe:'arvores',
-      nome:'Árvore de bolso',arquetipo:'boneco',hpMax:9999 });
-    e.arvore = { tipo:'pacifica',modo:'dormindo',visual,proximoTick:Number.MAX_SAFE_INTEGER,expiraTick:estado.tick+ticksDe(300_000),plantada:true };
+      nome:'Árvore de bolso',arquetipo:'boneco',nivel:dono.nivel,hpMax:vidaArtificial(dono.nivel) });
+    e.arvore = { tipo:'pacifica',modo:'dormindo',visual,proximoTick:Number.MAX_SAFE_INTEGER,expiraTick:estado.tick+ticksDe(300_000),plantada:true,plantadorId:dono.id };
     estado.entidades.push(e);
     return true;
   }
@@ -46,7 +63,7 @@ export function arvoreElixir(estado: EstadoJogo,ctx: ContextoSimulacao,dono: Ent
   }
   const e = criarEntidade({ id:'guardia-'+String(estado.proximoId++),tipo:'invocacao',x:vizinho.x,y:vizinho.y,
     nome:especie.nome,equipe:dono.equipe,nivel:dono.nivel,preset:especie.id,
-    hpMax:hpDoInimigo(especie.hpBase,dono.nivel,ctx.balance),
+    hpMax:vidaArtificial(dono.nivel),
     ataqueBasico:'cabecada_arvore',habilidades:['cabecada_arvore','folhas_arvore'] });
   e.arvore = { tipo:'raivosa',modo:'andando',visual,proximoTick:0,expiraTick:Number.MAX_SAFE_INTEGER };
   e.invocacao = { donoId:dono.id,comportamento:'agressivo',criadoTick:estado.tick,expiraTick:Number.MAX_SAFE_INTEGER,

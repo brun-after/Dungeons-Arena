@@ -197,8 +197,8 @@ export function largarItem(
 }
 
 /** Coloca ouro no mundo (marco 9A), se a célula estiver livre de outro objeto. */
-export function largarOuro(estado: EstadoJogo, quantia: number, x: number, y: number, saida: EventoSimulacao[]): boolean {
-  if (quantia <= 0 || ocupada(estado, x, y)) return false;
+export function largarOuro(estado: EstadoJogo, quantia: number, x: number, y: number, saida: EventoSimulacao[], permitirSobreposicao = false): boolean {
+  if (quantia <= 0 || (!permitirSobreposicao && ocupada(estado, x, y))) return false;
   const objetoId = `d:${estado.proximoId++}`;
   estado.objetos.push(novoObjeto(objetoId, 'ouro', x, y, { valor: quantia, largadoTick: estado.tick }));
   saida.push({ t: 'objetoSurgiu', tick: estado.tick, objetoId, tipo: 'ouro', x, y });
