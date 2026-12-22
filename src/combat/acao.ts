@@ -1,3 +1,4 @@
+import { emViagem } from './posto-dos-mortos';
 import { modificadorDoArqueiro, armarFlecha, limparPreparo, prepararPonta, impactoDaPonta, alcanceDaFlecha } from './flechas';
 import { iniciarUltimateAlquimica } from './alquimista/ultimates';
 import { comboFormula } from './alquimista/oficio';
@@ -747,15 +748,14 @@ function lancar(
   }
 }
 /**
- * Ataque básico automático (§2.7): a cada 250 ms, contra o alvo selecionado no alcance ou, sem
- * seleção, contra o hostil mais próximo que esteja perseguindo o atacante.
+ * Básico automático (§2.7) a cada 250 ms contra o alvo selecionado no alcance ou o perseguidor mais próximo.
  * Ajuste de 15/10/2026 (D-065): o alvo escolhido fica selecionado (não troca a cada golpe); travado, só ele —
  * fora do alcance, o automático espera em vez de bater em outro.
  */
 export function processarAutoAtaque(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   if (estado.tick % Math.max(1, ticksDe(ctx.balance.combate.autoAtaqueMs)) !== 0) return;
   for (const ator of ordemRotativa(estado.entidades, estado.tick)) {
-    if (ator.bonecoAte || ator.quedaPortal || ator.sono || ator.movimentoClasse?.modo?.astral || !ator.autoAtaque || !vivo(ator) || ator.paralelo || (ator.acao && !simultaneo(ator, estado.tick)) || ator.canal || ator.miraChuva || nadando(ctx, ator)) continue;
+    if (ator.bonecoAte || ator.quedaPortal || ator.sono || emViagem(ator, estado.tick) || ator.movimentoClasse?.modo?.astral || !ator.autoAtaque || !vivo(ator) || ator.paralelo || (ator.acao && !simultaneo(ator, estado.tick)) || ator.canal || ator.miraChuva || nadando(ctx, ator)) continue;
     if (ctx.modo.acampamento && dentroDoAcampamento(estado, ator)) continue;
     const hab = habilidadeDoAtor(ctx, ator, ator.ataqueBasico);
     if (!hab || motivoDoMovimento(ator) || recargaRestante(estado, ator.id, hab.id) > 0 || acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) {

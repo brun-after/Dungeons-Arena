@@ -117,6 +117,30 @@ test('Horda abre no L e no toque, troca a função individual e exige dispensa e
   await page.keyboard.press('KeyL');
   await painel.getByRole('button', { name: 'Dispensar todas as invocações' }).click();
   await expect(contador).toContainText('0/10');
+  const posto = page.getByTestId('movimento-classe-1');
+  await expect(posto).toBeDisabled();
+  await expect(posto).toContainText('Sem servo');
+  await expect(posto).toHaveAttribute('aria-description', /Servo do ossuário livre/);
+  await page.keyboard.press('KeyV');
+  await expect(page.locator('.aviso')).toContainText('Servo do ossuário livre');
+  await expect(posto).not.toHaveAttribute('data-mirando', 'true');
+});
+
+test('Posto dos Mortos permite a troca imediata pelo botão sem pedir uma nova mira', async ({ page, hasTouch }) => {
+  await page.goto('/');
+  await page.addScriptTag({ content: semear });
+  await expect(page.locator('body')).toHaveAttribute('data-semeado', 'sim');
+  await page.goto('/?jogo=campanha&slot=1&diag=1');
+  await expect(page.getByRole('button', { name: /Abrir a horda/ })).toContainText('3/10', { timeout: 30_000 });
+  const posto = page.getByTestId('movimento-classe-1');
+  await expect(posto).toBeEnabled();
+  await page.keyboard.press('KeyV');
+  await expect(posto).toContainText('Trocar');
+  await expect(posto).toHaveAttribute('data-recarga', 'false');
+  if (hasTouch) await posto.tap();
+  else await posto.click();
+  await expect(posto).not.toContainText('Trocar');
+  await expect(posto).not.toHaveAttribute('data-mirando', 'true');
 });
 
 test('a simulação continua após ativar a Forma de Névoa com servos', async ({ page }) => {

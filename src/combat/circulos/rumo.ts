@@ -1,3 +1,4 @@
+import { emViagem } from '../posto-dos-mortos';
 import { dentroDoAcampamento } from '../../mundo/selos';
 // Andar até o círculo escolhido (06/12/2026, D-215). Com o círculo do Alquimista como alvo e o básico automático
 // ligado, quem está fora do alcance do básico anda até ter o centro dele no alcance; lá, o automático
@@ -34,7 +35,7 @@ export function aoMoverAMaoNoCirculo(e: Entidade): void {
 export function processarRumoAoCirculo(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   for (const e of estado.entidades) {
     const a = e.alquimia;
-    if (!a || (a.alvoCirculo === undefined && a.rumoCirculo === undefined)) continue;
+    if (!a || emViagem(e, estado.tick) || (a.alvoCirculo === undefined && a.rumoCirculo === undefined)) continue;
     const c = vivo(e) && e.autoAtaque && !(ctx.modo.acampamento && dentroDoAcampamento(estado, e)) ? circuloMirado(estado, ctx, e) : undefined;
     const hab = c ? habilidadeDoAtor(ctx, e, e.ataqueBasico, estado.tick) : undefined;
     if (!c || !hab || a.rumoCanceladoDe === c.id) {

@@ -241,7 +241,7 @@ export interface Balance {
      */
     salto: { velocidadeParadoPct: number; velocidadeMaxPct: number; raio: number; atordoarMs: number; danoPorNivel: number; extensao: number; corridaMetadePct: number; dashGracaMs: number };
     /** D-168: os servos vão num anel em volta do Necromante (raio em células), no mínimo nesta velocidade. */
-    nevoa: { servosRaio: number; anel: number; velocidadeMin: number };
+    nevoa: { servosRaio: number; anel: number; velocidadeMin: number; raioEmbarque: number };
     /** Marco 40 (14/11/2026, D-168): o eco do Piscar (vida, duração, quem provoca) e a invisibilidade do Mago. */
     eco: { hpPct: number; duracaoMs: number; provocarRaio: number; invisivelMs: number };
     /** D-168: os tiros elementais depois da camuflagem. */

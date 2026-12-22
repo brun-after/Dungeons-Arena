@@ -28,6 +28,7 @@ import { processarCampos } from '../combat/tatica';
 import { atualizarAparencias, processarBuffsArmados, usarRefugio } from '../progression/buffs';
 import { sustentarFrenesi } from '../combat/frenesi';
 import { processarMovimentoClasse, trocarMovimento, usarMovimento } from '../combat/movimento-classe';
+import { desembarcar, saiDaNuvem, viajarNasTrevas } from '../combat/viagem-nevoa';
 import { controlarCorda } from '../combat/balanco';
 import { guiarDeslize } from '../combat/deslize-prata';
 import { processarTirosDoBalanco } from '../combat/movimento-tiros';
@@ -214,7 +215,11 @@ function aplicarComandos(
       if (cmd.t === 'interagir' && !cmd.objetoId) acordar(ator, estado.tick);
       continue;
     }
+    if (ator.movimentoClasse?.passageiroDe && saiDaNuvem(cmd)) desembarcar(ator);
     switch (cmd.t) {
+      case 'viajarNasTrevas':
+        viajarNasTrevas(estado, ctx, ator, cmd.alvo, saida);
+        break;
       case 'mover':
         // Marco 26 (D-121): o direcional diante do seguir alvo (contrário cancela, o resto pausa).
         if (cmd.dir !== 'parado') aoMoverAMaoNoCirculo(ator);

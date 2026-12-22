@@ -52,6 +52,8 @@ export type Comando =
   /** Marco 10A-3: dispensa as próprias invocações (§2.9). */
   | { t: 'dispensar' }
   | { t: 'modoInvocacao'; alvo: EntidadeId; modo: 'front' | 'caster' }
+  /** O passageiro escolhe a nuvem ou o servo. A simulação resolve o destino. */
+  | { t: 'viajarNasTrevas'; alvo: EntidadeId }
   /** Marco 14: sobe o rank (ou aprende, do 0 para o 1); nos ranks de evolução, com o caminho escolhido. */
   | { t: 'subirRank'; id: string; caminho?: string; invId?: string; rankEsperado?: number }
   /** Legado D-068: recusado com orientação para usar Aceleração da mente (D-075). */
@@ -124,6 +126,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'moverItem',
   'dispensar',
   'modoInvocacao',
+  'viajarNasTrevas',
   'subirRank',
   'acelerarEstudo',
   'forjar',

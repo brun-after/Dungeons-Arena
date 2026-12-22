@@ -10,6 +10,7 @@
 // nenhuma da barra estiver pronta): o Guerreiro com o Redemoinho pronto chega a 1 célula sem assumir o controle. A folga
 // para seguir quem foge e a troca depois do abate continuam medidas pelo básico.
 
+import { emViagem } from './posto-dos-mortos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -106,7 +107,7 @@ function aproximar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, alvo
 
 export function processarSeguirAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   for (const e of estado.entidades) {
-    if (e.movimentoClasse?.modo?.astral || e.movimentoClasse?.modo?.saltosV !== undefined || !e.seguirAlvo || !vivo(e)) continue;
+    if (emViagem(e, estado.tick) || e.movimentoClasse?.modo?.astral || e.movimentoClasse?.modo?.saltosV !== undefined || !e.seguirAlvo || !vivo(e)) continue;
     if (ctx.modo.acampamento && dentroDoAcampamento(estado, e)) {
       if (e.seguindo?.andando) pararMovimento(e);
       delete e.seguindo;

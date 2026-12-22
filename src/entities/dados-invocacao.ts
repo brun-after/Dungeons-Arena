@@ -44,7 +44,12 @@ export interface DadosInvocacao {
    * Marco 40 (13/11/2026, D-164): o servo deixado no Posto dos Mortos (a célula do posto). D-168 (14/11/2026): até o
    * tick `ateTick` (1 min); depois volta a ser um servo comum.
    */
-  posto?: { x: number; y: number; ateTick?: number };
+  posto?: {
+    x: number; y: number; ateTick?: number;
+    /** O aliado que reservou o posto e o instante em que as trevas terminam de envolvê-lo. */
+    aliadoId?: EntidadeId;
+    travessiaTick?: number;
+  };
   /** Marco 40 (14/11/2026, D-168): o servo vai na névoa do Necromante até este tick (em volta dele, sem lutar). */
   nevoaAteTick?: number;
 }
