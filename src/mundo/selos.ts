@@ -8,7 +8,6 @@ import { ultimateDe } from '../combat/ultimate-do-par';
 import { pontasDaSkill, type PontaElemental } from '../progression/vinculo';
 import { diaDoCiclo, duracaoDoCiclo, type RegrasDoCiclo } from './ciclo';
 import { gastarParaManter, noBauDaParty } from './acampamento-party';
-import { MAGIAS_DA_FOGUEIRA } from './magias-fogueira';
 import { chaveDoDono } from './objetos-mundo';
 
 export const SELOS = {
@@ -247,10 +246,6 @@ export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: b
   for (const [id, ganho] of Object.entries(reforcos)) {
     const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, id, propria);
     ops.push({ chave: id, indisponivel: total <= 0, material: nomeDe(id), estoque: { mochila, bau }, nome: `Reforçar +${ganho} · 1 ${nomeDe(id)}` });
-  }
-  for (const [chave, { madeira }] of Object.entries(MAGIAS_DA_FOGUEIRA)) {
-    const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, madeira, propria);
-    ops.push({ chave, nome: nomeDe(madeira), estoque: { mochila, bau }, indisponivel: !total });
   }
   const elementos = elementosConhecidos(b);
   for (const [id, def] of Object.entries(SELOS)) {

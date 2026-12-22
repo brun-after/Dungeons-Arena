@@ -1,5 +1,6 @@
 import { diaDoCiclo } from './ciclo';
-import { type SeloAtivo, itensDaFila, saudeDoAcampamento, seloAtual, opcoesDoAcampamento } from './selos';
+import { MAGIAS_DA_FOGUEIRA, type MagiaDaFogueira } from './magias-fogueira';
+import { type SeloAtivo, estoqueDoMaterial, itensDaFila, saudeDoAcampamento, seloAtual, opcoesDoAcampamento } from './selos';
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -20,7 +21,7 @@ import type { FichaDoMundo } from './ficha-mundo';
 export interface AcampamentoDaFicha {
   dropsNoChao?: import('./loot-de-selo').DropNoChao[];
   nivelFogueira?: number;
-  magiaFogueira?: import('./magias-fogueira').MagiaDaFogueira;
+  magiaFogueira?: MagiaDaFogueira;
   simuladoAteMs?: number;
   xpAusente?: { instante: number; valor: number };
   lonaDono?: BarracaDoAcampamento['estilo'];
@@ -176,6 +177,14 @@ function slots(b: Balcao, acesso: CaixaAberta): number {
 export function avisoDaCaixa(b: Balcao, acesso: CaixaAberta): AvisoDoMundo {
   const { a, propria, compartilhada } = acesso;
   const opcoes = opcoesDoAcampamento(b, a, propria, compartilhada, acesso.gere);
+  // O combustível só é oferecido no totem. A lista de selos e reforços independe dele.
+  if (acesso.totem && acesso.gere) {
+    for (const [chave, { madeira }] of Object.entries(MAGIAS_DA_FOGUEIRA)) {
+      const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, madeira, propria);
+      const nome = b.ctx.conteudo.itens.get(madeira)?.nome ?? madeira;
+      opcoes.push({ chave, nome, estoque: { mochila, bau }, indisponivel: !total });
+    }
+  }
   const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
   if (acesso.totem) return { tipo: 'banco', caixa: true, itens: [], ouro: 0, slots: 0, titulo: 'Totem do acampamento',
     gestao: { ...(a.acesoAteMs > b.agora && a.magiaFogueira && { magiaFogueira: a.magiaFogueira }), nivelFogueira: a.nivelFogueira ?? 1, fogoMs: Math.max(0, a.acesoAteMs - b.agora), circulo: a.circulo ?? 12, grau: a.grau ?? 0, fila: itensDaFila(a, b.agora), saude: saudeDoAcampamento(a, b.agora, b.ctx.balance.mundo.ciclo) },

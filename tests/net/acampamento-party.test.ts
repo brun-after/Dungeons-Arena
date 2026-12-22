@@ -74,6 +74,14 @@ describe('acampamento da party', () => {
     mochila.push({ invId: 'feixe', itemId: 'lenha', ref: null, qtd: 3 });
     a.caixa.itens.push({ invId: 'antiga', itemId: 'madeira_antiga', ref: null, qtd: 2 });
     dona.interagir(totem);
+    const painel = dona.avisos().at(-1);
+    if (painel?.tipo !== 'banco') throw new Error('totem fechado');
+    expect(painel.opcoes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ chave: 'afastar', estoque: { mochila: 0, bau: 2 }, indisponivel: false }),
+      expect.objectContaining({ chave: 'revelar', indisponivel: true }),
+      expect.objectContaining({ chave: 'enfraquecer', indisponivel: true }),
+      expect.objectContaining({ chave: 'atrair', indisponivel: true }),
+    ]));
     dona.acao({ a: 'manter', recurso: 'afastar' });
     expect(fogo.magiaFogueira).toBeUndefined();
     expect(a.caixa.itens[0]?.qtd).toBe(2);

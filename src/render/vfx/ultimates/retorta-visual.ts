@@ -1,4 +1,5 @@
 import type { Bomba, Formula, Preparo } from '../../../combat/alquimista/tipos';
+import { posicaoNoPasso } from '../../../entities/entidade';
 import { origemTracao } from '../../../combat/alquimista/tracao';
 import { buscarEntidade, type EstadoJogo } from '../../../core/estado';
 import type { UltimateAlquimica } from '../../../combat/alquimista/ultimates-tipos';
@@ -37,7 +38,7 @@ export function hospedeiroDoFrasco(s: EstadoJogo, b: Bomba, tick: number) {
   if (!b.presa) return;
   const alvo = buscarEntidade(s,b.presa);
   if (!alvo || alvo.morto) return;
-  return origemTracao(alvo,tick);
+  return b.transportada ? posicaoNoPasso(alvo) : origemTracao(alvo,tick);
 }
 export function alturaBomba(b: Bomba,tick: number): number {
   if (b.presa) return 1.25;
