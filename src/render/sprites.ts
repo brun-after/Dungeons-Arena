@@ -37,7 +37,6 @@ import { COR_FRENESI } from './materiais';
 import { desenharArco, faseDoArco } from './arco-do-golpe';
 import { msDe } from '../core/tempo';
 import { runaDoElemento } from './runas-elementos';
-import type { Runa } from './runas';
 import { CELULA_PX } from './camera-calculo';
 import type { PontoVisual } from './interpolacao';
 import { MODELO_JOGADOR } from './classes-jogaveis';
@@ -54,7 +53,7 @@ import { faseDoSaque } from './vivos/saque-secundario';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
 import { semAVolta, direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe } from './quadros-personagem';
 import { anelDeVida, arcoNaElipse } from './anel-invocacao';
-import { coresDasRunas, desenharRuna } from './runas';
+import { coresDasRunas, desenharRuna, type Runa } from './runas';
 import { atualizarTochaPortada } from './tocha-portada';
 import { atualizarMarcaDoChefe } from './marca-de-chefe';
 import { temLuzPropria } from '../combat/luz-propria';
@@ -258,10 +257,7 @@ export class CamadaEntidades {
   private readonly armasEmVoo: ArmasEmVoo;
   private readonly inspecao: InspecaoDeCriaturas;
 
-  constructor(
-    private readonly camada: Container,
-    private readonly o: OpcoesEntidades,
-  ) {
+  constructor(private readonly camada: Container, private readonly o: OpcoesEntidades) {
     this.armasEmVoo = new ArmasEmVoo(camada);
     this.inspecao = new InspecaoDeCriaturas(o.rotulos ?? camada);
   }
@@ -487,7 +483,7 @@ export class CamadaEntidades {
     m: Marcador,
     e: Entidade,
     escolha: EscolhaDeFonte | null,
-    q: {
+    q: PontoVisual & {
       instanteRetorta: InstanteDaRetorta | undefined;
       iso: boolean;
       reduzido: boolean;
@@ -497,12 +493,9 @@ export class CamadaEntidades {
       preparo: number | null;
       ajuste: AjusteVisual | null;
       tick: number;
-      x: number;
-      y: number;
     },
   ): boolean {
-    // 06/12/2026: sem o token 2D, o corpo é o personagem vivo ou o atlas 3D; enquanto o atlas carrega, nada; sem 3D
-    // (ou na vista de cima), a silhueta do arquétipo.
+    // A silhueta cobre modelos ausentes. Durante o carregamento do atlas ainda não há corpo clicável.
     const desenhado = !!escolha && this.corpo3d(m, e, escolha, q);
     const carregando = !desenhado && !!escolha && q.iso && !!this.o.personagens?.carregando(escolha.modelo);
     m.silhueta.visible = !desenhado && !carregando;
