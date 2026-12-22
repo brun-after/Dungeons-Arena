@@ -10,6 +10,7 @@ import { facesDaCelula, temPiso, type FaceDoPenhasco } from '../../src/render/pe
 import { criarProjecao } from '../../src/render/projecao';
 import { criarPenhascosIso } from '../../src/render/relevo-iso';
 import { criarRelevoDaTela } from '../../src/render/relevo-tela';
+import { verticesDaCelula } from '../../src/render/solo/malha-relevo';
 import { pesosDoBloco } from '../../src/render/solo/mascaras';
 import { carregarFase, type Fase } from '../../src/world/fase';
 import { OBSTACULO } from '../../src/world/geografia';
@@ -26,6 +27,26 @@ function terreno(mapa: string[], alturas: number[]): Fase {
 const { pxPorNivel, encostaMax } = BALANCE_PADRAO.relevo;
 
 describe('continuidade das faces do relevo', () => {
+  it('encaixa os quatro cantos provisórios da encosta com os vizinhos, inclusive entre blocos de 16', () => {
+    const mapa = Array<string>(18).fill(','.repeat(18));
+    const alturas = Array.from({ length: 18 * 18 }, (_, i) => Math.max(0, i % 18 - 12) + Math.max(0, Math.floor(i / 18) - 12));
+    const r = criarRelevoDaTela(terreno(mapa, alturas), encostaMax, pxPorNivel);
+    if (!r) throw new Error('relevo ausente');
+    const cantos = (x: number, y: number) => {
+      const v = verticesDaCelula(r, x, y);
+      return [v.slice(0, 2), v.slice(2, 4), v.slice(4, 6), v.slice(6, 8)];
+    };
+    const [no, ne, se, so] = cantos(15, 15);
+    expect([no, ne]).toEqual([cantos(15, 14)[3], cantos(15, 14)[2]]);
+    expect([no, so]).toEqual([cantos(14, 15)[1], cantos(14, 15)[2]]);
+    expect([ne, se]).toEqual([cantos(16, 15)[0], cantos(16, 15)[3]]);
+    expect([so, se]).toEqual([cantos(15, 16)[0], cantos(15, 16)[1]]);
+    // Uma grade plana também encaixaria, mas aqui o canto SE é dois níveis mais alto que o NO.
+    const posicao = (celula: number, nivel: number) => celula * CELULA_PX - nivel * pxPorNivel / Math.SQRT1_2;
+    expect(no?.[0]).toBeCloseTo(posicao(15, 5));
+    expect(se?.[1]).toBeCloseTo(posicao(16, 7));
+  });
+
   it('fecha da crista ao pé e dá volume à rocha, inclusive na passagem entre blocos 3D', () => {
     const f = terreno(['...............#.'], [...Array<number>(15).fill(0), 9, 0]);
     const cena = new Group();

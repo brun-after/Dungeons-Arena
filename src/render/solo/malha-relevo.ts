@@ -23,6 +23,18 @@ export interface RecorteDoBloco {
   fimY: number;
 }
 
+/** Mesmo contorno no solo provisório e na textura pronta, inclusive na junção de dois blocos. */
+export function verticesDaCelula(relevo: RelevoDaTela, x: number, y: number): number[] {
+  const k = (y * relevo.largura + x) * 4;
+  const d = (c: number) => deslocamentoNoPlano((relevo.cantos[k + c] ?? 0) * relevo.pxPorNivel);
+  const no = d(0), ne = d(1), se = d(2), so = d(3);
+  const px = x * CELULA_PX;
+  const py = y * CELULA_PX;
+  const fimX = px + CELULA_PX;
+  const fimY = py + CELULA_PX;
+  return [px - no, py - no, fimX - ne, py - ne, fimX - se, fimY - se, px - so, fimY - so];
+}
+
 export function malhaDoBloco(textura: Texture, relevo: RelevoDaTela, r: RecorteDoBloco): MeshSimple {
   const colunas = r.fimX - r.bx;
   const linhas = r.fimY - r.by;
@@ -30,26 +42,15 @@ export function malhaDoBloco(textura: Texture, relevo: RelevoDaTela, r: RecorteD
   const vertices = new Float32Array(total * 8);
   const uvs = new Float32Array(total * 8);
   const indices = new Uint32Array(total * 6);
-  const x0 = r.bx * CELULA_PX;
-  const y0 = r.by * CELULA_PX;
-  const lx = colunas * CELULA_PX;
-  const ly = linhas * CELULA_PX;
   let i = 0;
   for (let y = r.by; y < r.fimY; y++) {
     for (let x = r.bx; x < r.fimX; x++) {
-      const k = (y * relevo.largura + x) * 4;
-      // Noroeste, nordeste, sudeste, sudoeste.
-      const cantos: readonly (readonly [number, number])[] = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]];
-      for (let c = 0; c < 4; c++) {
-        const [cx, cy] = cantos[c] as readonly [number, number];
-        const d = deslocamentoNoPlano((relevo.cantos[k + c] ?? 0) * relevo.pxPorNivel);
-        const px = cx * CELULA_PX;
-        const py = cy * CELULA_PX;
-        vertices[i * 8 + c * 2] = px - d;
-        vertices[i * 8 + c * 2 + 1] = py - d;
-        uvs[i * 8 + c * 2] = (px - x0) / lx;
-        uvs[i * 8 + c * 2 + 1] = (py - y0) / ly;
-      }
+      vertices.set(verticesDaCelula(relevo, x, y), i * 8);
+      const u0 = (x - r.bx) / colunas;
+      const u1 = (x + 1 - r.bx) / colunas;
+      const v0 = (y - r.by) / linhas;
+      const v1 = (y + 1 - r.by) / linhas;
+      uvs.set([u0, v0, u1, v0, u1, v1, u0, v1], i * 8);
       const v = i * 4;
       indices.set([v, v + 1, v + 2, v, v + 2, v + 3], i * 6);
       i++;

@@ -177,6 +177,9 @@ export function criarPenhascosIso(camada: Container, fase: Fase, p: Projecao, fu
   // A face que sustenta o limite da região fica atrás de todo o chão. Assim a
   // chegada da vizinha cobre somente o trecho abaixo do piso dela.
   const limite = fundo && fase.exterior ? fundo.addChildAt(new Graphics(), 0) : null;
+  // Na entrada com escadaria o recorte da arte pode deixar uma fresta entre os degraus e a encosta.
+  // Fecha a pedra atrás do piso, sem passar na frente da peça nem dos personagens.
+  const omitidas = limite && cobertas.size ? new Set<number>() : cobertas;
   for (let d = 0; d <= w + h - 2; d++) {
     let g: Graphics | null = null;
     let px = -1;
@@ -188,14 +191,15 @@ export function criarPenhascosIso(camada: Container, fase: Fase, p: Projecao, fu
       const aBaixo = ponto(f.inicio, f.peA);
       const bBaixo = ponto(f.fim, f.peB);
       const cor = f.sul ? sul : leste;
-      if (f.limite && limite) {
+      const k = f.y * w + f.x;
+      const vizinha = k - (f.sul ? w : 1);
+      if (limite && (f.limite || (cobertas.size > 0 && (cobertas.has(k) || cobertas.has(vizinha))))) {
         limite.poly([a.x, a.y, b.x, b.y, bBaixo.x, bBaixo.y, aBaixo.x, aBaixo.y]).fill(cor);
         return;
       }
-      const k = f.y * w + f.x;
       g ??= new Graphics();
       desenharFace(g, { a, b, aBaixo, bBaixo }, cor, estilo.borda, pxPorNivel,
-        f.sul ? f.x * 7 + f.y * 13 : f.x * 11 + f.y * 5 + 3, neve, acabamentoEntre(k - (f.sul ? w : 1), k));
+        f.sul ? f.x * 7 + f.y * 13 : f.x * 11 + f.y * 5 + 3, neve, acabamentoEntre(vizinha, k));
     };
     const fechar = () => {
       if (!g) return;
@@ -212,7 +216,7 @@ export function criarPenhascosIso(camada: Container, fase: Fase, p: Projecao, fu
         fechar();
         px = Math.floor(x / PEDACO);
       }
-      if (temPiso(fase, cobertas, x, y)) facesDaCelula(fase, relevo, cobertas, x, y, incluir);
+      if (temPiso(fase, omitidas, x, y)) facesDaCelula(fase, relevo, omitidas, x, y, incluir);
     }
     fechar();
   }

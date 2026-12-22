@@ -12,8 +12,10 @@
 // reserva (sem texturas, editor e tileset do jogador).
 
 import { CanvasSource, Container, Graphics, ImageSource, Sprite, Texture, type MeshSimple } from 'pixi.js';
+import { estiloDoPenhasco } from './penhascos';
+import { OBSTACULO } from '../world/geografia';
 import { relevoDaFase } from './relevo-tela';
-import { deslocamentoDaCelula, malhaDoBloco } from './solo/malha-relevo';
+import { deslocamentoDaCelula, malhaDoBloco, verticesDaCelula } from './solo/malha-relevo';
 import { criarAssador, type AssadorDoBloco, type ImagemAssada } from './solo/assador-remoto';
 import { pesosDoBloco, type ConfigSolo } from './solo/mascaras';
 import type { TexturasDoSolo } from './solo/texturas';
@@ -26,7 +28,7 @@ import type { Tema } from '../world/temas';
 import { eixoDaPonte, tipoEm, type Fase, type TipoCelula } from '../world/fase';
 import { pecaDaCelula } from '../world/tileset';
 import { CELULA_PX } from './camera-calculo';
-import { COR_BRILHO_AGUA, desenharBrilhoDaAgua, desenharCelulaExterior, ehCelulaExterior } from './terreno-exterior';
+import { CORES_EXTERIOR, COR_BRILHO_AGUA, desenharBrilhoDaAgua, desenharCelulaExterior, ehCelulaExterior } from './terreno-exterior';
 import type { TexturasTileset } from './tileset-textura';
 import { chaveDoAssado, guardarAssado, pegarAssado, soltarAssado, temAssado } from './solo/assados-guardados';
 
@@ -232,6 +234,7 @@ export function criarTerreno(
   let iso = false;
   // Marco 43 (15/11/2026, D-177): o relevo ergue o chão no isométrico (o assado vira malha; o resto, por célula).
   const relevo = relevoDaFase(fase);
+  const rocha = estiloDoPenhasco(fase).rocha;
   const ergue = () => (iso ? relevo : null);
   /** Desenha `f` com o Graphics erguido pela altura da célula (x, y). */
   const naAltura = (gr: Graphics, x: number, y: number, f: () => void) => {
@@ -359,6 +362,16 @@ export function criarTerreno(
         const peca = tileset ? pecaDaCelula(fase, x, y, 0) : null;
         const textura = peca && tileset ? tileset.textura(peca) : null;
         if (!textura) {
+          // Uma placa plana na altura central deixava frestas nas encostas até chegar a textura.
+          const r = ergue();
+          if (r && tipo !== 'vazio' && tipo !== 'saida' && (!tileset || tipo !== 'parede')) {
+            // Mesmo substrato do solo texturizado sob montanhas, rochedos e árvores.
+            const natural = fase.obstaculos?.[y * fase.largura + x];
+            const cor = natural === OBSTACULO.montanha ? rocha : natural ? CORES_EXTERIOR.mato
+              : ehCelulaExterior(tipo) ? CORES_EXTERIOR[tipo] : tipo === 'piso' ? paleta.piso[0] : paleta.parede;
+            b.g.poly(verticesDaCelula(r, x, y)).fill(cor);
+            continue;
+          }
           // Sem tileset (ou sem a peça no atlas): a cor lisa; parede funda com tileset fica no escuro.
           if (!tileset || tipo === 'piso' || tipo === 'saida' || ehCelulaExterior(tipo)) naAltura(b.g, x, y, () => { desenharCelula(b.g, fase, paleta, x, y, tipo, tema !== null); });
           continue;

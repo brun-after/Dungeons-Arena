@@ -91,7 +91,7 @@ export function montarVisao(o: OpcoesVisao): ControleVisao {
     cenario?.destruir();
     const no2d = iso && !o.mundo3d;
     paredes = no2d ? criarParedes(p) : null;
-    penhascos = no2d ? criarPenhascosIso(palco.entidades, fase, p) : null;
+    penhascos = no2d ? criarPenhascosIso(palco.entidades, fase, p, palco.mundo) : null;
     escadarias = iso ? criarEscadariasIso(palco.entidades, fase, p) : null;
     descidas = no2d ? criarDescidasIso(palco.entidades, fase, p) : null; // D-221: a 3D tem as peças
     // Marco 31 (D-130): os telhados das casas.
