@@ -114,7 +114,8 @@ describe('Segredos de cada espécie', () => {
       return alvo.hpMax - alvo.hp;
     };
     for (const [p, h, pct] of [
-      ['lobo', 'seta_arcana', -10], ['lobo', 'bola_de_fogo', 10], ['goblin', 'cadeia_raio', 10],
+      ['zunzum', 'seta_arcana', -10], ['lobo', 'bola_de_fogo', 10], ['goblin', 'cadeia_raio', 10],
+      ['lobo', 'cadeia_raio', -10], ['esqueleto', 'feixe_raio', -6],
       ['esqueleto', 'telecinese_chuva', 12], ['goblin', 'telecinese_arremesso', -8], ['troll', 'feixe_raio', 10],
     ] as const) {
       const base = dano(p, h, true);

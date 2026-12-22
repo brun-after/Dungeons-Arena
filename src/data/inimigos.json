@@ -46,7 +46,7 @@
     },
     {
       "id": "esqueleto",
-      "resistenciasMagias": { "escombros": -12, "alvo_unico": 6 },
+      "resistenciasMagias": { "escombros": -12, "feixe": 6 },
       "nome": "Arqueiro de Osso",
       "hpBase": 45,
       "hesitacaoS": 6,
@@ -262,7 +262,7 @@
     },
     {
       "id": "lobo",
-      "resistenciasMagias": { "area": -10, "alvo_unico": 10 },
+      "resistenciasMagias": { "area": -10, "cadeia": 10 },
       "nome": "Galgo do Vendaval",
       "hpBase": 35,
       "hesitacaoS": 4,
