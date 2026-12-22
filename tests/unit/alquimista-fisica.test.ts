@@ -9,7 +9,9 @@ import { DT_MS } from '../../src/core/loop';
 import { simular } from '../../src/core/simulacao';
 import { ticksDe } from '../../src/core/tempo';
 import { criarJogador, criarInimigo } from '../../src/entities/fabrica';
-import { criarBomba, detonarNoComando, manipular } from '../../src/combat/alquimista/bombas';
+import { criarBomba, detonarNoComando, interagirComBomba, manipular } from '../../src/combat/alquimista/bombas';
+import { comandoDaFormula } from '../../src/combat/alquimista/controles';
+import { recargaRestante } from '../../src/combat/acao';
 import { deixarResiduo, processarCampos } from '../../src/combat/alquimista/campos';
 import { idFormula, type Formula } from '../../src/combat/alquimista/tipos';
 import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
@@ -46,11 +48,13 @@ function cena(a: Formula, b: Formula, x?: number, muro=false) {
 
 describe('Tempo para comandar frascos em combate',()=>{
   it('dar tempo ao comando preserva o impulso anterior na colisão',()=>{
-    const {criar,avancar,alvo} = cena('fulminato','eter',7);
+    const {criar,avancar,alvo,passo} = cena('fulminato','eter',7);
     const b = criar('fulminato');
     expect(b.vx).toBeLessThan(0.2);
     expect(b.impulsoInicial).toBeCloseTo(0.2);
     avancar(32);
+    expect(alvo.hp).toBe(alvo.hpMax);
+    passo({t:'movimentoClasse',botao:2});
     expect(alvo.hp).toBeLessThan(alvo.hpMax);
   });
 
@@ -77,7 +81,7 @@ describe('Tempo para comandar frascos em combate',()=>{
     const {s,j,passo,avancar,tecla,arremessar} = cena('eter','fulminato');
     const b = arremessar('eter','fulminato');
     avancar(36);
-    expect(b.pousoAte).toBeGreaterThan(s.tick);
+    expect(b.pousada).toBe(true);
     expect(b.x).toBeCloseTo(7);
     const ate = b.ateTick;
     passo(tecla('eter'));
@@ -93,14 +97,71 @@ describe('Tempo para comandar frascos em combate',()=>{
     expect(s.residuos?.some(r=>r.a==='eter' && r.b==='fulminato')).toBe(true);
   });
 
-  it('a bomba pousada sem novos comandos resolve sozinha',()=>{
-    const {s,arremessar,avancar} = cena('eter','oleo');
+  it('o frasco pousado aguarda X mesmo após a recarga e o antigo prazo de explosão',()=>{
+    const {s,j,arremessar,avancar,passo} = cena('eter','oleo');
     const b = arremessar('eter');
-    avancar(35);
+    avancar(b.ateTick-s.tick+2);
     expect(s.bombas).toContain(b);
-    avancar(55);
+    expect(comandoDaFormula(s,j,'eter')).toBe('preparar');
+    expect(s.residuos).toBeUndefined();
+    passo({t:'movimentoClasse',botao:2});
     expect(s.bombas).toBeUndefined();
     expect(s.residuos?.some(r=>r.a==='eter' && r.x===7)).toBe(true);
+  });
+
+  it.each([undefined,7])('1 recolhe a Resina após o pouso, até o último tick da recarga (alvo em %s)',x=>{
+    const {s,j,arremessar,avancar,passo,tecla,alvo} = cena('resina','eter',x);
+    const b = arremessar('resina');
+    avancar(45);
+    if (x) expect(b.presa).toBe(alvo.id);
+    else expect(b.fixada).toBe(true);
+    expect(comandoDaFormula(s,j,'eter')).toBe('preparar');
+    expect(comandoDaFormula(s,j,'resina')).toBe('atrair');
+    avancar(recargaRestante(s,j.id,idFormula('resina'))-1);
+    expect(comandoDaFormula(s,j,'resina')).toBe('atrair');
+    expect(s.bombas).toContain(b);
+    j.mana=0;
+    passo(tecla('resina'));
+    expect(b.presa).toBeUndefined();
+    expect(b.fixada).toBeUndefined();
+    expect(b.vx).toBeLessThan(0);
+    expect(comandoDaFormula(s,j,'resina')).toBe('preparar');
+    avancar(20);
+    expect(b.x).toBe(j.x);
+    expect(b.y).toBe(j.y);
+    expect(s.bombas).toContain(b);
+  });
+
+  it('2 solta a Resina da vítima, sem deixar uma cópia da cola e sem consumir o outro preparo',()=>{
+    const {s,j,arremessar,avancar,passo,tecla,alvo} = cena('eter','resina',5);
+    const b = arremessar('resina');
+    avancar(40);
+    expect(b.presa).toBe(alvo.id);
+    expect(s.residuos?.some(r=>r.frascoId===b.id)).toBe(true);
+    passo(tecla('eter'));
+    expect(comandoDaFormula(s,j,'resina')).toBe('repelir');
+    passo(tecla('resina'));
+    avancar(15);
+    expect(b.x).toBeGreaterThan(alvo.x+3);
+    expect(b.presa).toBeUndefined();
+    expect(s.residuos?.some(r=>r.frascoId===b.id && r.presa===alvo.id)).toBeFalsy();
+    expect(j.retorta?.preparo).toEqual({a:'eter'});
+    expect(comandoDaFormula(s,j,'resina')).toBe('repelir');
+  });
+
+  it('ao perder a vítima a Resina cai, ignora tiros mágicos e aguarda Detonar',()=>{
+    const {s,j,ctx,arremessar,avancar,passo,alvo} = cena('resina','eter',7);
+    const b = arremessar('resina');
+    avancar(45);
+    expect(b.presa).toBe(alvo.id);
+    s.entidades.splice(s.entidades.indexOf(alvo),1);
+    passo();
+    expect(b.presa).toBeUndefined();
+    interagirComBomba(s,ctx,{x:b.x,y:b.y,dirX:1,dirY:0,donoId:j.id,habilidadeId:idFormula('eter')});
+    passo();
+    expect(s.bombas).toEqual([b]);
+    passo({t:'movimentoClasse',botao:2});
+    expect(s.bombas).toBeUndefined();
   });
 
   it('atrair no instante do lançamento mantém o frasco junto ao dono e repelir vertical não desvia para o lado',()=>{
@@ -130,7 +191,8 @@ describe('Tempo para comandar frascos em combate',()=>{
     avancar(4);
     expect(b.x).toBeGreaterThan(4);
     avancar(3);
-    expect(s.bombas).toBeUndefined();
+    expect(s.bombas).toContain(b);
+    expect(b.vx).toBe(0);
     expect(b.x).toBeLessThan(4.5);
   });
 
@@ -160,9 +222,12 @@ describe('Tempo para comandar frascos em combate',()=>{
 
 describe('A matéria da Retorta continua reagindo após o combo de papel',()=>{
   it('Éter + Resina cria o polo em apenas uma ação e sem carga adesiva anterior',()=>{
-    const {s,j,arremessar,avancar,alvo} = cena('eter','resina',7);
+    const {s,j,arremessar,avancar,alvo,passo} = cena('eter','resina',7);
     arremessar('eter','resina');
     avancar(36);
+    expect(s.bombas).toHaveLength(1);
+    expect(s.residuos).toBeUndefined();
+    passo({t:'movimentoClasse',botao:2});
     expect(s.bombas).toBeUndefined();
     expect(s.residuos?.find(r=>r.b)).toMatchObject({presa:alvo.id,a:'eter',b:'resina'});
     expect(j.retorta?.reacao).toBeUndefined();
@@ -174,7 +239,6 @@ describe('A matéria da Retorta continua reagindo após o combo de papel',()=>{
     avancar(36);
     expect(cola.presa).toBe(alvo.id);
     alvo.x=alvo.px=6;
-    manipular(s,j,true);
     avancar(4);
     expect(cola.x).toBe(alvo.x);
     for (let i=1;i<=4;i++) deixarResiduo(s,j,{x:i,y:1},'oleo');
@@ -183,26 +247,41 @@ describe('A matéria da Retorta continua reagindo após o combo de papel',()=>{
     expect(eter.combo).toBeUndefined();
     expect(j.retorta?.reacao).toBeUndefined();
     avancar(36);
+    expect(s.bombas).toEqual([cola,eter]);
+    passo({t:'movimentoClasse',botao:2});
     expect(j.retorta?.reacao?.id).toBe('nucleo_gravitacional');
     expect(j.retorta?.reacao?.tick).toBeGreaterThan(eter.desdeTick);
     expect(s.residuos?.find(r=>r.combo==='nucleo_gravitacional')).toMatchObject({presa:alvo.id,x:alvo.x});
-    expect(s.bombas).toContain(cola);
-    passo({t:'movimentoClasse',botao:2});
     expect(s.bombas).toBeUndefined();
     expect(s.residuos?.some(r=>!r.b && r.a==='resina')).toBe(false);
   });
 
   it('na ordem inversa, Resina entra no Éter ativo e liga os corpos, sem ficar em voo para sempre',()=>{
-    const {s,j,arremessar,avancar,alvo} = cena('eter','resina',7);
+    const {s,j,arremessar,avancar,alvo,passo} = cena('eter','resina',7);
     arremessar('eter');
     avancar(36);
+    passo({t:'movimentoClasse',botao:2});
     delete j.ultimaDePapel;
     arremessar('resina');
     avancar(45);
+    passo({t:'movimentoClasse',botao:2});
     const grupo = obter(s.residuos?.find(r=>r.combo==='massa_compacta'));
     expect(j.retorta?.reacao).toEqual({ id:'massa_compacta',tick:grupo.desdeTick });
     expect(grupo.corpos).toContain(alvo.id);
     expect(s.bombas).toBeUndefined();
+  });
+
+  it('o Éter retirado da Resina antes de X não abre o núcleo longe da gota',()=>{
+    const {s,j,criar,avancar,passo} = cena('resina','eter');
+    const gota = deixarResiduo(s,j,{x:7,y:5},'resina');
+    criar('eter');
+    avancar(40);
+    manipular(s,j,true);
+    avancar(20);
+    passo({t:'movimentoClasse',botao:2});
+    expect(s.residuos).toContain(gota);
+    expect(s.residuos?.some(r=>r.a==='eter' && !r.b && r.x===j.x)).toBe(true);
+    expect(j.retorta?.reacao).toBeUndefined();
   });
 
   it('uma Resina do outro lado de cobertura não reage',()=>{
@@ -217,14 +296,16 @@ describe('A matéria da Retorta continua reagindo após o combo de papel',()=>{
   });
 
   it('Éter encontra a carga a meio caminho, mesmo apontado para trás dela',()=>{
-    const {s,alvo,criar,avancar} = cena('resina','eter',5);
+    const {s,alvo,criar,avancar,passo} = cena('resina','eter',5);
     const cola = criar('resina');
     avancar(35);
     expect(cola.presa).toBe(alvo.id);
     criar('eter',{x:9,y:5});
     avancar(20);
+    expect(s.bombas).toHaveLength(2);
+    passo({t:'movimentoClasse',botao:2});
     expect(s.residuos?.find(g=>g.combo==='nucleo_gravitacional')?.presa).toBe(alvo.id);
-    expect(s.bombas).toEqual([cola]);
+    expect(s.bombas).toBeUndefined();
   });
 
   it('o comando preparado só altera a carga criada após o índice salvo',()=>{
@@ -273,10 +354,14 @@ describe('Alcance, controle e contato da Retorta',()=>{
     expect(potenciaNaDistancia(2,2)).toBeCloseTo(.65);
   });
 
-  it.each(['cristal','mercurio'] as const)('%s acerta a vítima antes de os cacos ou o frasco sumirem',f=>{
-    const {criar,avancar,alvo}=cena(f,'resina',7);
+  it.each(['cristal','mercurio'] as const)('%s preserva o dano da fratura ou do ricochete',f=>{
+    const {criar,avancar,alvo,passo}=cena(f,'resina',7);
     criar(f);
     avancar(34);
+    if (f==='cristal') {
+      expect(alvo.hp).toBe(alvo.hpMax);
+      passo({t:'movimentoClasse',botao:2});
+    }
     expect(alvo.hp).toBeLessThan(alvo.hpMax);
   });
 

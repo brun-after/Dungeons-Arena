@@ -115,9 +115,9 @@ export const iniciais = {
     passos:[
       'Toque em Resina Viva uma vez para preparar. O botão muda para Lançar e a outra fórmula oferece Misturar.',
       'Escolha uma presa junto de outras ou toque no chão para mirar. Toque de novo em Resina Viva para lançar sem misturar.',
-      'Espere o frasco grudar e use Detonar no terceiro movimento. Se preferir, deixe o pavio terminar.',
+      'Espere o frasco grudar e use Detonar no terceiro movimento. Se quiser reposicioná-lo antes, toque no botão da Resina durante a recarga.',
     ],
-    resultado:'A bomba terminou. Para espalhar a Resina, tente deixá-la na vítima enquanto ela se aproxima do grupo.',
+    resultado:'Você detonou a bomba. Para espalhar a Resina, tente deixá-la na vítima enquanto ela se aproxima do grupo.',
   },
   circulo_refracao: {
     id:'eter', titulo:'Éter Abissal', alvo:'barra', treino:['circulo_refracao','circulo_refracao'],
@@ -125,7 +125,7 @@ export const iniciais = {
     passos:[
       'Toque uma vez em Éter Abissal para preparar o frasco. Não escolha Resina desta vez.',
       'Mire no meio do grupo e repita Éter Abissal para lançar. O terceiro movimento vira Detonar.',
-      'Use Detonar ou espere o pavio terminar para abrir o núcleo de atração.',
+      'Quando o frasco estiver no meio dos inimigos, use Detonar para abrir o núcleo de atração.',
       'Deixe o núcleo puxar os inimigos. Quando o terceiro movimento mostrar Implodir, toque para antecipar o fim ou aguarde.',
     ],
     resultado:'A implosão terminou. Compare o efeito de antecipá-la com o de esperar o grupo se reunir.',

@@ -69,7 +69,7 @@
     },
     "alquimista": {
       "tecnica": "O ataque básico impulsiona as bombas com 25% mais força.",
-      "arcana": "O pavio das bombas dura mais 3 s.",
+      "arcana": "As bombas podem ficar presas a inimigos e superfícies por mais 3 s.",
       "suporte": "Detonar um frasco cura você e os aliados na explosão em 4% da vida.",
       "fogo": "As explosões das bombas queimam.",
       "veneno": "As explosões das bombas envenenam.",
@@ -238,7 +238,7 @@
         "arcana",
         "fogo"
       ],
-      "texto": "O pavio das bombas dura mais 6 s e as explosões queimam."
+      "texto": "As bombas podem ficar presas a inimigos e superfícies por mais 6 s e as explosões queimam."
     },
     {
       "id": "mestre_do_sal",

@@ -87,6 +87,8 @@ describe('Demonstração isolada', () => {
     golpe.avancar(700, () => {});
     expect(golpe.estado.bombas?.[0]?.a).toBe('enxofre');
     expect(golpe.avancar(3600, () => {})).toMatchObject({ emArea: true, acabou: false });
+    expect(golpe).toMatchObject({ legenda: 'Detonar' });
+    expect(golpe.estado.bombas).toBeUndefined();
     expect(golpe.estado.residuos?.[0]?.a).toBe('enxofre');
     expect(golpe.avancar(7000, () => {})).toMatchObject({ emArea: false, acabou: true });
     expect(JSON.stringify(jogador)).toBe(antes);

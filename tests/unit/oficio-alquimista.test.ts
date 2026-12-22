@@ -167,7 +167,7 @@ describe('marcos da fórmula em combate', () => {
     expect(carga.vy).toBe(0);
   });
 
-  it('a sintonia arcana prolonga o pavio e a de suporte cura ao detonar', () => {
+  it('a sintonia arcana prolonga a aderência e a de suporte cura ao detonar', () => {
     const { s, j, bolsa, alvo, out } = cena();
     const simples = pegar(criarBomba(s, ctx, j, 'eter', undefined, alvo));
     bolsa.barra[2] = 'seta_arcana';

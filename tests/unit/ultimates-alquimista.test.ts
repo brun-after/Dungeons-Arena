@@ -185,6 +185,20 @@ describe('Ultimates da manopla',()=>{
 });
 
 describe('Comandos da manopla no bot de duelo',()=>{
+  it('usa Detonar quando o frasco pousa junto do alvo, mesmo com outra fórmula preparada',()=>{
+    const {ctx,estado,e,inimigo}=cena();
+    const alvo=inimigo('i');
+    estado.entidades.push(alvo);
+    const b=obter(criarBomba(estado,ctx,e,'eter',undefined,alvo));
+    e.retorta={pressao:0,preparo:{a:'resina'}};
+    const bot=new BotDeDuelo(e.id,true,false,false);
+    const detonar={t:'movimentoClasse',botao:2};
+    expect(bot.agir(estado,ctx)).not.toContainEqual(detonar);
+    estado.tick=b.chegada;
+    b.x=alvo.x; b.y=alvo.y; b.vx=b.vy=0;
+    expect(bot.agir(estado,ctx)).toContainEqual(detonar);
+  });
+
   it.each([true,false])('confirma o preparo com o protocolo normal e mistura apenas contra um grupo (%s)',grupo=>{
     const {ctx,estado,e,inimigo,saida}=cena();
     const a=idFormula('resina'), b=idFormula('eter');

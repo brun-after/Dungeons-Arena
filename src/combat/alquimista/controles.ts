@@ -1,7 +1,7 @@
 import type { EstadoJogo } from '../../core/estado';
 import type { Entidade } from '../../entities/entidade';
 import { recargaRestante } from '../acao';
-import { alquimista, contem, idFormula, livre, type Formula } from './tipos';
+import { alquimista, contem, controlavel, idFormula, type Formula } from './tipos';
 
 export const equipadas = (e: Entidade) => e.bolsa?.barra.slice(0, 2) ?? e.habilidades.slice(0, 2);
 
@@ -14,19 +14,19 @@ export function arremesso(e: Entidade) {
 export function cargasDaRetorta(s: EstadoJogo, e: Entidade) {
   const saindo = arremesso(e);
   let total = saindo ? 1 : 0;
-  let soltas = saindo && !saindo.aliado && saindo.comando !== 'detonar' ? 1 : 0;
+  let controlaveis = saindo && !saindo.aliado && saindo.comando !== 'detonar' ? 1 : 0;
   for (const b of s.bombas ?? []) {
     if (b.donoId !== e.id || b.detonar) continue;
     total++;
-    if (livre(b) && b.acionarEm === undefined) soltas++;
+    if (controlavel(b)) controlaveis++;
   }
-  return { total, soltas };
+  return { total, controlaveis };
 }
 
 export function comandoDaFormula(s: EstadoJogo, e: Entidade, f: Formula) {
   const id = idFormula(f);
   if (recargaRestante(s, e.id, id)) {
-    if (!cargasDaRetorta(s,e).soltas) return 'recarga';
+    if (!cargasDaRetorta(s,e).controlaveis) return 'recarga';
     return equipadas(e)[0] === id ? 'atrair' : 'repelir';
   }
   if ((e.retorta?.rupturaAte ?? 0) > s.tick) return 'ruptura';

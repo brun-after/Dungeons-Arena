@@ -2,8 +2,8 @@ import './retorta.css';
 import { nomeDaSequencia } from '../combat/alquimista/sequencias';
 import { retortaDe } from '../combat/alquimista/oficio';
 import { alcanceDe, custoDaHabilidade, recargaRestante } from '../combat/acao';
-import { cargasDaRetorta, comandoDaFormula, equipadas, nucleosAtivos } from '../combat/alquimista/controles';
-import { alquimista, formulaDe, idFormula, PAVIO_ALIADO_MS, type Formula, type Preparo } from '../combat/alquimista/tipos';
+import { comandoDaFormula, equipadas, nucleosAtivos } from '../combat/alquimista/controles';
+import { alquimista, comPavio, controlavel, formulaDe, idFormula, PAVIO_ALIADO_MS, type Formula, type Preparo } from '../combat/alquimista/tipos';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { tiroLivre } from '../combat/linha-de-tiro';
 import { habilidadeDoAtor } from '../combat/perfil';
@@ -24,13 +24,13 @@ const CURTO: Record<Formula,string> = {
 };
 const EFEITO: Record<string,string> = {
   'Resina Viva':'Gruda no alvo', 'Éter Abissal':'Atrai e implode', 'Cristal de Cisão':'Espalha fragmentos',
-  'Enxofre Faminto':'Persegue alvos', 'Mercúrio Elástico':'Ricocheteia', 'Óleo Glacial':'Faz deslizar', Fulminato:'Explode no impacto',
+  'Enxofre Faminto':'Persegue alvos', 'Mercúrio Elástico':'Ricocheteia', 'Óleo Glacial':'Faz deslizar', Fulminato:'Empurra ao detonar',
   'Núcleo Gravitacional':'Atrai tudo para a vítima', 'Massa Compacta':'Prende o grupo', Enxame:'Cacos perseguem o grupo',
   'Constelação':'Cria focos de atração', Bombardeio:'Explode em sequência', 'Prisma Saltador':'Cacos ricocheteiam',
   'Granizo Rasteiro':'Abre trilhas de gelo', 'Campo Minado':'Espalha minas adesivas', 'Estrela Faminta':'Persegue e arrasta',
-  'Pavio Vivo':'Persegue e explode', 'Caçador de Ecos':'Ricocheteia até a presa', Serpente:'Persegue pelo chão',
+  'Pavio Vivo':'Persegue o alvo mais quente', 'Caçador de Ecos':'Ricocheteia até a presa', Serpente:'Persegue pelo chão',
   Parasita:'Gruda e persegue', Colapso:'Puxa e explode', 'Buraco Negro Errante':'Ricocheteia e atrai',
-  'Redemoinho Glacial':'Arrasta para o centro', 'Canhão de Demolição':'Explode nas colisões',
+  'Redemoinho Glacial':'Arrasta para o centro', 'Canhão de Demolição':'Onda a cada quique',
   'Rastro de Pólvora':'Incendeia a trilha', Napalm:'Gruda e incendeia', Avalanche:'Desliza e ricocheteia',
   'Borracha Viva':'Gruda e rebate', 'Verniz de Captura':'Desliza e endurece',
 };
@@ -64,8 +64,8 @@ export function botaoDaFormula(s: EstadoJogo, j: Entidade, f: Formula, mira?: Mi
   const tempo = segundos(recargaRestante(s,j.id,idFormula(f)));
   if (acao === 'atrair' || acao === 'repelir') {
     const puxar = acao === 'atrair';
-    const dica = puxar ? 'Puxe as bombas soltas até você.' : 'Empurre as bombas soltas para longe.';
-    return { recarga:0, semMana:false, legenda:puxar ? 'Atrair' : 'Repelir', tempo,
+    const dica = puxar ? 'Puxe as bombas até você, mesmo as que já grudaram.' : 'Empurre as bombas para longe, mesmo as que já grudaram.';
+    return { recarga:0, semMana:false, mana:0, economia:0, maximo:false, legenda:puxar ? 'Atrair' : 'Repelir', tempo,
       icone:puxar ? 'hab_telecinese_puxao':'hab_onda_de_repulsao', dica:dica + ' ' + CURTO[f] + ' em ' + tempo };
   }
   if (acao === 'recarga' || acao === 'ruptura') {
@@ -170,12 +170,16 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
     }
     if (bomba) {
       const alvo = bomba.presa && buscarEntidade(s,bomba.presa);
+      const pousou = !bomba.vx && !bomba.vy && s.tick >= bomba.chegada;
       const modo = bomba.acionarEm ? 'Detonando' : alvo ? (bomba.transportada ? 'Com ' : 'Presa em ') + alvo.nome : bomba.fixada ? 'Fixada no cenário'
-        : bomba.captura !== undefined ? 'Em órbita' : bomba.pousoAte ? 'No chão' : bomba.controle === 'atrair' ? 'Voltando'
+        : bomba.captura !== undefined ? 'Em órbita' : pousou ? 'No chão' : bomba.controle === 'atrair' ? 'Voltando'
         : bomba.controle === 'repelir' ? 'Repelida' : bomba.fragmento ? 'Fragmentos' : 'Em voo';
-      const dica = !cargasDaRetorta(s,j).soltas ? proxima(s,j,bomba) ?? 'Só pode detonar' : 'Controle as bombas soltas';
-      const fim = bomba.acionarEm ?? bomba.pousoAte ?? (bomba.presa || bomba.fixada || s.tick >= bomba.chegada ? bomba.ateTick : undefined);
-      mostrar(bomba,receita(bomba).nome,modo + ' · ' + dica,fim ? segundos(fim-s.tick) : '');
+      const controle = controlavel(bomba) && equipadas(j).some(id => id && recargaRestante(s,j.id,id));
+      const combinar = !bomba.transportada && (bomba.presa || bomba.fixada) ? proxima(s,j,bomba) : undefined;
+      const dica = controle ? 'Reposicione ou detone' : combinar ?? 'Use Detonar';
+      const tempo = bomba.transportada ? 'Cai em ' + segundos(bomba.ateTick-s.tick)
+        : comPavio(bomba) ? segundos(bomba.ateTick-s.tick) : '';
+      mostrar(bomba,receita(bomba).nome,bomba.acionarEm ? modo : modo + ' · ' + dica,tempo);
       return;
     }
     if (campo) {

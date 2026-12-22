@@ -189,10 +189,10 @@ export const textosNarrativas = {
   // Marco 60 (05/12/2026, D-215): o Alquimista.
   'narrativa.skill.circulo_refracao': 'A implosão atrai criaturas, cargas, projéteis e detritos. Beba para mover a atração consigo ou lance em um aliado para concentrar os inimigos a cada golpe.',
   'narrativa.skill.circulo_condensacao': 'A explosão empurra criaturas e cargas soltas. Beba para provocar explosões ao se mover ou arremesse em um aliado para que os ataques dele explodam.',
-  'narrativa.skill.circulo_petrificacao': 'O frasco gruda, prende outras bombas e explode. Beba para deixar um rastro aderente ou lance em um aliado para colar as vítimas dos ataques dele.',
+  'narrativa.skill.circulo_petrificacao': 'O frasco gruda, prende outras bombas e explode ao seu comando. Beba para deixar um rastro aderente ou lance em um aliado para colar as vítimas dos ataques dele.',
   'narrativa.skill.circulo_inversao': 'Abra o frasco no ar para espalhar cargas menores. Beba para soltar cacos ao sofrer golpes ou lance em um aliado para fragmentar os ataques dele.',
   'narrativa.skill.circulo_transposicao': 'O chão fica escorregadio e inflamável. Beba para deslizar sobre obstáculos baixos ou lance em um aliado para os golpes dele arrastarem inimigos.',
-  'narrativa.skill.circulo_espelho': 'O frasco ricocheteia até explodir. Beba para rebater nas paredes ou lance em um aliado para os tiros e as vítimas dele ricochetearem.',
+  'narrativa.skill.circulo_espelho': 'O frasco ricocheteia e você escolhe quando detonar. Beba para rebater nas paredes ou lance em um aliado para os tiros e as vítimas dele ricochetearem.',
   'narrativa.skill.circulo_natureza': 'A carga persegue fontes de calor e troca de presa se o alvo morre. Beba para investir até uma presa ou lance em um aliado para guiar os disparos dele.',
   'narrativa.skill.frasco_essencia': 'Uma ampola pressurizada estoura no impacto. A onda de pressão move as bombas soltas.',
   'narrativa.skill.frasco_latao': 'O frasco de latão quica no primeiro inimigo e procura o próximo.',
@@ -202,7 +202,7 @@ export const textosNarrativas = {
   'narrativa.skill.frasco_bandoleira': 'Três frascos da bandoleira de uma vez, em leque.',
   'narrativa.skill.frasco_cinto': 'O frasco de chumbo do cinto bate pesado e empurra.',
   'narrativa.skill.frasco_alforje': 'O frasco do alforje quebra e deixa uma poça que ferve duas vezes.',
-  'visualExtra.classe.alquimista': 'A manopla enche os tubos de líquido e o frasco se parte no impacto.',
+  'visualExtra.classe.alquimista': 'A manopla enche os tubos de líquido e o frasco se parte ao detonar.',
   // Marco 61 (12/12/2026, D-223): o Druida.
   'narrativa.skill.forma_falcao': 'O druida pula e já cai falcão, com as garras no primeiro que estiver embaixo.',
   'narrativa.skill.forma_lobo': 'O druida cai de quatro e o lobo sai mordendo.',

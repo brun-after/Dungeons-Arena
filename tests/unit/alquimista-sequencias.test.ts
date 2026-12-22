@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { criarBomba, processarBombas } from '../../src/combat/alquimista/bombas';
 import { deixarResiduo, processarCampos } from '../../src/combat/alquimista/campos';
-import { pedirFormula } from '../../src/combat/alquimista/comandos';
+import { movimentoRetorta, pedirFormula } from '../../src/combat/alquimista/comandos';
 import { FORMULAS, idFormula, type Formula } from '../../src/combat/alquimista/tipos';
 import { processarAcoes } from '../../src/combat/acao';
 import { criarEstado } from '../../src/core/estado';
+import { ticksDe } from '../../src/core/tempo';
 import { criarJogador, criarInimigo } from '../../src/entities/fabrica';
 import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -21,8 +22,11 @@ function arena(a: Formula, b: Formula) {
   o.hp = o.hpMax = 10000;
   j.mana = j.manaMax = 10000;
   s.entidades.push(j,o);
+  // Começamos no último passo de voo, já fora da janela de saída da mão.
+  s.tick = ticksDe(500);
   const bomba = (f: Formula, segunda?: Formula) => {
     const carga = exigir(criarBomba(s,ctx,j,f,segunda,o));
+    carga.desdeTick = s.tick - ticksDe(500);
     carga.x = o.x - 0.2;
     carga.y = o.y;
     carga.vx = 0.2;
@@ -31,27 +35,38 @@ function arena(a: Formula, b: Formula) {
     return carga;
   };
   const passo = () => { s.tick++; processarBombas(s,ctx,[]); };
+  const detonar = () => {
+    expect(movimentoRetorta(s,ctx,j,2,[])).toBe(true);
+    passo();
+  };
   const seq = () => {
     const carga = bomba(a,b);
     carga.sequencia = true;
     passo();
+    expect(s.bombas).toEqual([carga]);
+    expect(carga).toMatchObject({a,b,sequencia:true});
+    detonar();
     return carga;
   };
-  return { s, j, o, bomba, passo, seq };
+  return { s, j, o, bomba, passo, detonar, seq };
 }
 
 describe('Fórmulas em sequência e Decantação', () => {
   it('Resina e Éter formam Núcleo Gravitacional somente em contato com a matéria do lançador', () => {
-    const {s,j,o,bomba,passo} = arena('resina','eter');
+    const {s,j,o,bomba,passo,detonar} = arena('resina','eter');
     bomba('resina');
     passo();
     bomba('eter').combo = 'nucleo_gravitacional';
     passo();
+    expect(s.bombas).toHaveLength(2);
+    expect(s.residuos?.some(r=>r.b)).toBeFalsy();
+    detonar();
     expect(s.residuos?.find(r => r.combo === 'nucleo_gravitacional')).toMatchObject({a:'resina',b:'eter',presa:o.id,donoId:j.id});
     const outro = arena('resina','eter');
     deixarResiduo(outro.s,outro.o,outro.o,'resina');
     outro.bomba('eter').combo = 'nucleo_gravitacional';
     outro.passo();
+    outro.detonar();
     expect(outro.s.residuos?.some(r=>r.b)).toBe(false);
   });
 
@@ -68,13 +83,22 @@ describe('Fórmulas em sequência e Decantação', () => {
     expect(outra.x).toBeGreaterThan(4);
   });
 
-  it('Barril Vivo gruda e aguarda a detonação, Chuva de Piche espalha fogo no piso', () => {
-    const {s,o,seq,passo} = arena('resina','fulminato');
-    const b = seq();
-    expect(b.presa).toBe(o.id);
-    expect(s.bombas).toContain(b);
-    b.detonar = true;
+  it('Barril Vivo gruda no contato entre as duas fórmulas puras e aguarda a detonação', () => {
+    const {s,o,bomba,passo,detonar} = arena('resina','fulminato');
+    bomba('resina');
     passo();
+    const b = bomba('fulminato');
+    b.combo = 'barril_vivo';
+    passo();
+    expect(b.presa).toBe(o.id);
+    expect(s.bombas).toHaveLength(2);
+    detonar();
+    expect(s.bombas).toBeUndefined();
+  });
+
+  it('a Decantação separa os reagentes de Barril Vivo e Chuva de Piche apenas ao detonar', () => {
+    const {s,seq} = arena('resina','fulminato');
+    expect(seq().combo).toBe('barril_vivo');
     expect(s.bombas).toBeUndefined();
     const outra = arena('fulminato','resina');
     outra.seq();
@@ -82,11 +106,13 @@ describe('Fórmulas em sequência e Decantação', () => {
   });
 
   it('Estilhaço de Retorno usa a direção registrada do Mercúrio', () => {
-    const {s,j,o,bomba,passo} = arena('mercurio','cristal');
+    const {s,j,o,bomba,passo,detonar} = arena('mercurio','cristal');
     const r = deixarResiduo(s,j,o,'mercurio');
     r.rumoX = -1; r.rumoY = 0;
     bomba('cristal').combo = 'estilhaco_de_retorno';
     passo();
+    expect(s.bombas).toHaveLength(1);
+    detonar();
     expect(s.bombas).toHaveLength(8);
     expect(s.bombas?.every(c=>c.fragmento && c.vx<0)).toBe(true);
   });
@@ -150,13 +176,29 @@ describe('Fórmulas em sequência e Decantação', () => {
 
 describe('Trajetórias de arremessos mistos', () => {
   const pares = FORMULAS.flatMap(a=>FORMULAS.filter(b=>b!==a).map(b=>[a,b] as const));
-  it.each(pares)('%s + %s resolve o primeiro contato sem depender da ordem dos botões', (a,b) => {
-    const {s,j,o,bomba,passo} = arena(a,b);
+  it.each(pares)('%s + %s conserva o frasco no contato e só abre com Detonar', (a,b) => {
+    const {s,j,o,bomba,passo,detonar} = arena(a,b);
     const antes = o.hp;
     const f = bomba(a,b);
     const tem = (x: Formula) => x===a || x===b;
     if (tem('cristal') && tem('enxofre')) s.entidades.push(criarInimigo(exigir(CONTEUDO.presets.get('boneco')),'outra',7,7,ctx.balance));
     passo();
+    expect(s.bombas).toEqual([f]);
+    expect(s.residuos?.some(r=>r.b)).toBeFalsy();
+    if (!tem('mercurio')) expect(o.hp).toBe(antes);
+    if (!tem('cristal')) {
+      if (tem('resina') && !tem('eter') && !tem('oleo')) {
+        expect(f.presa).toBe(o.id);
+        expect(f.ateTick).toBeGreaterThan(s.tick);
+        if (tem('fulminato')) expect(o.efeitos.some(ef=>ef.tipo==='queimando')).toBe(true);
+      } else if (tem('mercurio')) {
+        expect(f.quicou).toBe(1);
+        if (tem('fulminato')) expect(o.hp).toBeLessThan(antes);
+        if (tem('oleo')) expect(o.x).toBeGreaterThan(5);
+      }
+    }
+    detonar();
+    expect(s.bombas ?? []).not.toContain(f);
     if (tem('cristal')) {
       const cacos = exigir(s.bombas);
       expect(cacos).toHaveLength(8);
@@ -167,15 +209,6 @@ describe('Trajetórias de arremessos mistos', () => {
         for (let t=0; t<26; t++) passo();
         expect(s.residuos?.filter(r=>r.b)).toHaveLength(3);
       }
-    } else if (tem('resina') && !tem('eter') && !tem('oleo')) {
-      expect(f.presa).toBe(o.id);
-      expect(f.ateTick).toBeGreaterThan(s.tick);
-      if (tem('fulminato')) expect(o.efeitos.some(ef=>ef.tipo==='queimando')).toBe(true);
-    } else if (tem('mercurio')) {
-      expect(f.quicou).toBe(1);
-      expect(s.bombas).toContain(f);
-      if (tem('fulminato')) expect(o.hp).toBeLessThan(antes);
-      if (tem('oleo')) expect(o.x).toBeGreaterThan(5);
     } else {
       const campo = exigir(s.residuos?.find(r=>r.a===a && r.b===b));
       expect(campo.donoId).toBe(j.id);
@@ -197,12 +230,14 @@ describe('Trajetórias de arremessos mistos', () => {
   });
 
   it('o Rastro de Pólvora acende a própria trilha de trás para frente', () => {
-    const {s,j,o,bomba,passo} = arena('fulminato','oleo');
+    const {s,j,o,bomba,passo,detonar} = arena('fulminato','oleo');
     const b = bomba('fulminato','oleo');
     const de = deixarResiduo(s,j,j,'oleo');
     const ate = deixarResiduo(s,j,o,'oleo');
     de.rastro = ate.rastro = b.id;
     passo();
+    expect(ate.acendeEm).toBeUndefined();
+    detonar();
     processarCampos(s,ctx,[]);
     expect(ate.inflamou).toBe(true);
     expect(de.inflamou).toBeUndefined();
@@ -214,12 +249,12 @@ describe('Trajetórias de arremessos mistos', () => {
 
 describe('Cristal e tetos da Retorta', () => {
   it.each([['a','a'],['b','a'],['a','b'],['b','b']] as const)('caminho III %s e V %s conserva a matéria do IV', (terceiro,quinto) => {
-    const {s,j,bomba,passo} = arena('cristal','mercurio');
+    const {s,j,bomba,detonar} = arena('cristal','mercurio');
     const h = exigir(j.bolsa?.conhecidas.find(c=>c.id===idFormula('cristal')));
     h.rank = 5;
     h.caminhos = ['formula_inversao_3'+terceiro,'formula_inversao_5'+quinto];
-    bomba('cristal','mercurio').detonar = true;
-    passo();
+    bomba('cristal','mercurio');
+    detonar();
     const cacos = exigir(s.bombas);
     expect(cacos.every(c=>c.herdou)).toBe(true);
     expect(cacos.filter(c=>c.combo==='guarda')).toHaveLength(quinto==='b' ? 2 : 0);
@@ -228,23 +263,22 @@ describe('Cristal e tetos da Retorta', () => {
   });
 
   it('o lado livre do II evita cacos apontados contra a primeira parede', () => {
-    const {s,j,bomba,passo} = arena('cristal','mercurio');
+    const {s,j,bomba,detonar} = arena('cristal','mercurio');
     exigir(j.bolsa?.conhecidas.find(c=>c.id===idFormula('cristal'))).rank=2;
     const f = bomba('cristal');
-    f.x=1; f.detonar=true;
-    passo();
+    f.x=1;
+    detonar();
     expect(s.bombas?.every(c=>c.vx > -0.001)).toBe(true);
   });
 
   it('uma segunda divisão lotada vira impacto sem apagar cacos nem criar netos', () => {
-    const {s,bomba,passo} = arena('cristal','oleo');
+    const {s,bomba,passo,detonar} = arena('cristal','oleo');
     const primeira = bomba('cristal');
-    primeira.detonar=true;
-    bomba('cristal').detonar=true;
-    passo();
+    bomba('cristal');
+    detonar();
     expect(s.bombas).toHaveLength(8);
-    for (const b of s.bombas ?? []) { expect(b.origem).toBe(primeira.id); b.detonar=true; }
-    passo();
+    for (const b of s.bombas ?? []) expect(b.origem).toBe(primeira.id);
+    detonar();
     expect(s.bombas).toHaveLength(4);
     passo();
     expect(s.bombas).toBeUndefined();
@@ -264,8 +298,8 @@ describe('Cristal e tetos da Retorta', () => {
     const {s,o,bomba,passo} = arena('fulminato','resina');
     const inicial = bomba('fulminato');
     inicial.detonar = true;
-    // As seis principais da Multiplicação mais os oito fragmentos de uma divisão anterior.
-    for (let i=0;i<13;i++) exigir(s.bombas).push({...inicial,id:80+i,fixada:true,detonar:false,fragmento:i>=5});
+    // Cinco minas e oito fragmentos de uma divisão anterior podem entrar na cadeia.
+    for (let i=0;i<13;i++) exigir(s.bombas).push({...inicial,id:80+i,fixada:true,detonar:false,mina:i<5,fragmento:i>=5});
     passo();
     const vida = o.hp;
     expect(s.bombas?.filter(c=>c.fila===inicial.id)).toHaveLength(12);
@@ -275,15 +309,29 @@ describe('Cristal e tetos da Retorta', () => {
     expect(o.hp).toBe(vida);
   });
 
+  it('o Fulminato de uma mina não detona um frasco de Resina preso ao inimigo', () => {
+    const {s,bomba,passo,detonar} = arena('fulminato','resina');
+    const resina = bomba('resina');
+    passo();
+    const mina = bomba('fulminato');
+    mina.mina = mina.fixada = true;
+    mina.ateTick = s.tick + 1;
+    passo();
+    passo();
+    expect(s.bombas).toEqual([resina]);
+    expect(resina.detonar).toBeFalsy();
+    detonar();
+    expect(s.bombas).toBeUndefined();
+  });
+
   it('detonações diretas de X têm prioridade sobre os retornos da cadeia', () => {
-    const {s,bomba,passo} = arena('fulminato','resina');
+    const {s,bomba,passo,detonar} = arena('fulminato','resina');
     const inicial = bomba('fulminato');
     inicial.detonar = true;
     for (let i=0;i<4;i++) exigir(s.bombas).push({...inicial,id:80+i,fixada:true,detonar:false,fragmento:true});
     passo();
     const direta = bomba('resina');
-    direta.detonar = true;
-    passo();
+    detonar();
     expect(s.bombas).not.toContain(direta);
     expect(s.bombas?.[0]?.fila).toBe(inicial.id);
   });

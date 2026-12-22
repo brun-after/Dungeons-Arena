@@ -13,6 +13,10 @@ export interface Nota {
 // Lista editorial pública. Cada mudança tem identidade própria, mesmo na mesma versão.
 // Não incluir segredos nem notas técnicas no cliente. Ver docs/TUTORIAIS.md.
 export const notas: readonly Nota[] = [
+  { id:'retorta-detonacao-manual', data:'21/12/2026', tema:'alquimista', licao:'resina',
+    texto:'Os frascos só explodem quando você usa Detonar no terceiro movimento, mesmo depois de atingir um inimigo.' },
+  { id:'retorta-reposicionar', data:'21/12/2026', tema:'alquimista', licao:'mistura',
+    texto:'Durante a recarga, Atrair e Repelir também movem bombas no chão ou grudadas em inimigos.' },
   { id:'horda-funcoes', data:'21/12/2026', tema:'necromante', licao:'horda',
     texto:'Aperte L ou toque na caveira para alternar cada morto entre Front e Caster.' },
   { id:'horda-reforcos', data:'21/12/2026', tema:'necromante', licao:'reforcos',

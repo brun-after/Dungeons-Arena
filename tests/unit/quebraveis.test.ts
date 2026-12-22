@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { lerComando } from '../../src/arena/protocolo';
 import { criarBomba, processarBombas } from '../../src/combat/alquimista/bombas';
+import { movimentoRetorta } from '../../src/combat/alquimista/comandos';
 import { FORMULAS, idFormula } from '../../src/combat/alquimista/tipos';
 import { OBSTACULO } from '../../src/world/geografia';
 import { quebrarEm, quebravelEm, saqueDe } from '../../src/combat/quebraveis';
@@ -94,7 +95,7 @@ describe('detonações do Alquimista no cenário', () => {
     expect(c.eventos.filter(ev => ev.t === 'quebrou')).toHaveLength(2);
   });
 
-  it('a detonação automática respeita cobertura, posição fracionária e uma única coleta por árvore', () => {
+  it('só X quebra o cenário e respeita cobertura, posição fracionária e uma única coleta por árvore', () => {
     const c = cenario('alquimista', 'mundo');
     const mapa = SALA_ABERTA.slice();
     mapa[5] = '#.....#....#';
@@ -106,8 +107,12 @@ describe('detonações do Alquimista no cenário', () => {
     c.estado.tick = 20;
     for (let i=0; i<2; i++) {
       const b = obter(criarBomba(c.estado, ctx, c.j(), 'eter', undefined, dentro), 'bomba');
-      b.x = 5.2; b.y = 5; b.ateTick = c.estado.tick;
+      b.x = 5.2; b.y = 5; b.vx = b.vy = 0; b.pousada = true;
+      b.desdeTick = 0; b.ateTick = c.estado.tick;
     }
+    processarBombas(c.estado, ctx, c.eventos);
+    expect(dentro.abertoTick).toBe(0);
+    expect(movimentoRetorta(c.estado,ctx,c.j(),2,c.eventos)).toBe(true);
     processarBombas(c.estado, ctx, c.eventos);
     expect(coberto.abertoTick).toBe(0);
     expect(fora.abertoTick).toBe(0);
