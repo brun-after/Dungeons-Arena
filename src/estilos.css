@@ -3852,13 +3852,7 @@ body[data-party-visao='1'] dialog.modal::backdrop { background: transparent; bac
 .destino-mapa { color: #ffdf9a; font-size: .85rem; min-height: 1.3em; }
 .destino-mapa:empty { display: none; }
 .atlas-reino { display: block; width: 100%; max-height: max(240px, calc(100dvh - 320px)); background: radial-gradient(ellipse at center, #243d43, #101e25 70%); border-radius: 12px; }
-.atlas-reino polygon { fill: #344e48; stroke: #82988a; stroke-width: 2; stroke-linejoin: round; }
-.atlas-reino [data-perigo='seguro'] polygon { fill: #365d51; }
-.atlas-reino [data-perigo='perigoso'] polygon { fill: #62413e; }
-.atlas-reino [data-perigo='desconhecido'] polygon { fill: #1b2b33; stroke: #364b52; }
-.atlas-reino [data-atual='true'] polygon { stroke: #f6ce78; stroke-width: 4; }
 .atlas-reino [role='button'] { cursor: pointer; }
-.atlas-reino [role='button']:hover polygon, .atlas-reino [role='button']:focus polygon { fill: #506c61; stroke: #f6ce78; }
 .atlas-reino text { fill: #e3e9dd; font: 600 15px sans-serif; text-anchor: middle; pointer-events: none; }
 .atlas-reino .atlas-detalhe { font-size: 12px; fill: #acc1bd; }
 .mapa-expandido summary { color: #edddba; cursor: pointer; padding: 12px 0; }
@@ -3891,13 +3885,13 @@ body.toque .guia-mundo { bottom: calc(190px + var(--seguro-base)); max-width: ca
   margin: 0 auto;
 }
 body .minimapa.minimapa-mundo {
-  width: 176px;
-  height: 106px;
+  width: 152px;
+  height: 152px;
   border: 0;
   background: transparent;
   touch-action: none;
 }
-body.toque .minimapa.minimapa-mundo { width: 132px; height: 82px; }
+body.toque .minimapa.minimapa-mundo { width: 106px; height: 106px; }
 
 /* Navegacao persistente e paineis de inventario independentes. */
 .tela-menu, dialog.modal { background-color: #101010; color: #fafafa; }

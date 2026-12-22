@@ -174,11 +174,21 @@ export function gerarGeografia(e: EntradaGeografia): Geografia {
       const c = recorte && pesoCostura && alvoCostura ? costuraPerto(recorte, abertos, x, y) : null;
       if (c && pesoCostura && alvoCostura) {
         const w = 1 - suaviza(0, FAIXA_DA_COSTURA, c.d);
-        const ponto = c.lado.em(aoLongoDoLado(c.lado.lado, x, y));
+        const t = aoLongoDoLado(c.lado.lado, x, y);
+        const ponto = c.lado.em(t);
         pesoCostura[k] = w;
         alvoCostura[k] = ponto.altura;
         // A serra da costura passa de um lado ao outro; fora dela, a serra de dentro some perto da borda.
-        montanha[k] = ponto.serra ? Math.max(montanha[k] ?? 0, w * (0.8 + 0.4 * crista(x * 2.5, y * 2.5))) : (montanha[k] ?? 0) * (1 - w);
+        if (ponto.serra) {
+          // A linha comum conserva o perfil. Para dentro, as pontas afunilam em espigões
+          // de comprimentos diferentes, em vez de prolongar cada trecho como uma faixa reta.
+          const rugosidade = aspereza(x, y);
+          const abertura = Math.round(c.d * (.45 + rugosidade * .6));
+          const ponta = abertura > 0 && (!c.lado.em(t - abertura).serra || !c.lado.em(t + abertura).serra);
+          const distancia = c.d * (ponta ? 1.65 : 1) * (1.3 - rugosidade * .6);
+          const forca = 1 - suaviza(0, FAIXA_DA_COSTURA, distancia);
+          montanha[k] = Math.max(montanha[k] ?? 0, forca * (.8 + .4 * crista(x * 2.5, y * 2.5)));
+        } else montanha[k] = (montanha[k] ?? 0) * (1 - w);
       }
     }
   }

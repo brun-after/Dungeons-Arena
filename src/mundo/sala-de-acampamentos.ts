@@ -55,6 +55,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   protected proximoCheckpoint: number;
   private readonly chaveDaSala = Symbol();
   private readonly acampados: Map<string, RegistroDeAcampamentos>;
+  private readonly marcadoresEnviados = new WeakMap<Sessao, string>();
   protected readonly caixaSelecionada = new Map<string, { dono: string; objetoId: string; compartilhada: boolean }>();
   protected readonly presencas = new Map<EntidadeId, Presenca>();
   /** D-217: os convites de mescla de acampamento em aberto (do convidado para o anfitrião). */
@@ -254,10 +255,10 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     if (this.lugar.tipo === 'regiao') registrarAcampamentos(eventos, this.lugar.regiao.id, (d) => this.fichaDoDono(d), this.opcoesMundo.agora(), this.estado.tick, this.ctx);
   }
 
-  protected hospedeiro(ficha: FichaDoMundo) {
+  protected hospedeiro(ficha: FichaDoMundo, registros = this.acampados, contaAtual?: string) {
     const id = ficha.personagem.bolsa.personagemId;
-    const minhaConta = this.contaDaChave(id);
-    const acessiveis = minhaConta ? acampamentosDaConta(this.acampados, id, minhaConta,
+    const minhaConta = contaAtual ?? this.contaDaChave(id);
+    const acessiveis = minhaConta ? acampamentosDaConta(registros, id, minhaConta,
       this.opcoesMundo.contaSocial?.(minhaConta) ?? minhaConta, this.opcoesMundo.agora()) : [];
     const base = { ficha, jogador: ficha.personagem.nome, acessiveis };
     const b = ficha.barraca;
@@ -293,11 +294,45 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     return { tenda, fogo, membro, espera, raio, livre };
   }
 
-  protected avisarAcampamentos(s: Sessao, p: Presenca): void {
+  /** Um único percurso pelos registros da sala para todos os minimapas. O índice só limita a busca,
+   * acampamentosDaConta e daParty continuam conferindo as permissões de cada personagem. */
+  private atualizarMarcadores(presentes: { conta: string | undefined; social: string | undefined }[]): void {
+    const porConta = new Map<string, Map<string, RegistroDeAcampamentos>>();
+    const porSocial = new Map<string, Map<string, RegistroDeAcampamentos>>();
+    for (const { conta, social } of presentes) {
+      if (!conta || !social || porConta.has(conta)) continue;
+      const candidatos = new Map<string, RegistroDeAcampamentos>();
+      porConta.set(conta, candidatos);
+      porSocial.set(social, candidatos);
+    }
+    if (!porConta.size) return;
+    for (const [id, r] of this.acampados) {
+      porConta.get(contaDe(r.identidade))?.set(id, r);
+      for (const a of [r.ficha.acampamento, ...r.ficha.acampamentos ?? []]) {
+        if (!a?.compartilhado?.contas) continue;
+        for (const social of Object.values(a.compartilhado.contas)) porSocial.get(social)?.set(id, r);
+      }
+    }
+    for (const s of this.sessoes.values()) {
+      const p = this.presencas.get(s.entidadeId);
+      if (!p || !s.conectada) continue;
+      const candidatos = porConta.get(contaDe(p.identidade));
+      if (candidatos) this.avisarAcampamentos(s, p, candidatos);
+    }
+  }
+
+  protected avisarAcampamentos(s: Sessao, p: Presenca, candidatos?: Map<string, RegistroDeAcampamentos>): void {
+    if (!s.conectada) return;
     const agora = this.opcoesMundo.agora();
-    const resumo = resumoDosAcampamentos(p.ficha, agora, this.ctx, this.hospedeiro(p.ficha));
+    const host = this.hospedeiro(p.ficha, candidatos, contaDe(p.identidade));
+    const locais = locaisAcessiveis(p.ficha, agora, host);
+    const versao = JSON.stringify(locais.map(({ a, info }) => [a.regiao, a.x, a.y, info.destino, info.nomeParty, info.criador, info.barraca, info.cor]));
+    // Consulta explícita sempre recebe o painel completo. A conferência periódica só o refaz se o mapa mudou.
+    if (candidatos && this.marcadoresEnviados.get(s) === versao) return;
+    this.marcadoresEnviados.set(s, versao);
+    const resumo = resumoDosAcampamentos(p.ficha, agora, this.ctx, host);
     const e = buscarEntidade(this.estado,s.entidadeId);
-    if (e) for (const local of locaisAcessiveis(p.ficha,agora,this.hospedeiro(p.ficha))) {
+    if (e) for (const local of locais) {
       const r = resumo.find(x => x.destino === local.info.destino);
       const dados = this.tendaDoJogador(e,local);
       if (!r || !dados) continue;
@@ -472,6 +507,8 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       else if (acao.op === 'levantar') {
         levantarAcampamento(sala, host, acesso.a);
         const registro = this.acampados.get(host.chave);
+        // A presença pode ter uma ficha mais nova. A conta inteira precisa ver a remoção.
+        if (registro) registro.ficha = host.ficha;
         if (registro && host.chave !== eu.chave) this.opcoesMundo.gravarAcampamentosAusentes?.(registro);
         this.avisarAcampamentos(s,p);
         this.caixaSelecionada.delete(e.id);
@@ -727,6 +764,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       }
       else this.estado.objetos = this.estado.objetos.filter(o => o.ref !== fogo.ref || this.regiaoDe(o)?.id !== r.id);
     }
+    this.atualizarMarcadores(presentes);
     if (pulsos.length) this.transmitirEventos(pulsos);
   }
 

@@ -1,7 +1,7 @@
 // Marco 55 (26/11/2026, D-208): o Mundo contínuo na página. Um só por página (sobrevive à ida a uma masmorra e à
 // volta): o atlas do cliente (mundo/atlas-cliente.ts), o trabalhador que gera as regiões (plataforma/gerador-remoto.ts),
-// a primeira a de onde o jogador está, e o desenho delas na cena (ui/atlas-na-cena.ts). O mapa, o guia, a lápide e o
-// Portal temporário falam em coordenadas da área da região (as da fase dela); aqui ficam as conversões.
+// a primeira a de onde o jogador está, e o desenho delas na cena (ui/atlas-na-cena.ts). O terreno é contínuo.
+// Estrelas, guia, lápide e Portal temporário guardam o ponto na área da região.
 
 import type { Conteudo } from '../core/conteudo';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -20,6 +20,8 @@ export interface MundoContinuoNaTela {
   esperarRegiao: (x: number, y: number, prazoMs: number, motivo?: 'mapa') => Promise<boolean>;
   /** O jogador andou: quando muda de área, as regiões são pedidas de novo na ordem de onde ele está. */
   seguir: (x: number, y: number) => void;
+  /** Pede também o entorno ao explorar longe da câmera. null solta essa vizinhança. */
+  observarMapa: (centro: { x: number; y: number } | null) => void;
   /** O lugar da zona do ponto (`regiao:<id>`), ou null fora de toda zona. */
   zonaDe: (x: number, y: number) => string | null;
   /** O ponto do atlas nas coordenadas da área da zona dele. */
@@ -65,6 +67,7 @@ export function mundoContinuoNaTela(conteudo: Conteudo, reino: Reino, modo: Modo
   const desejadas = new Set<string>();
   let vizinhas: string[] = [];
   let mapa: string | null = null;
+  let entorno: string[] = [];
   const party = new Map<string, string>();
   const gerador: GeradorDeRegioes = criarGeradorDeRegioes(reino, atlas.atlas, (regiaoId, ex, fase) => {
     if (ex && desejadas.has(regiaoId)) {
@@ -88,6 +91,7 @@ export function mundoContinuoNaTela(conteudo: Conteudo, reino: Reino, modo: Modo
     if (mapa) desejadas.add(mapa);
     for (const id of party.values()) desejadas.add(id);
     for (const id of vizinhas) desejadas.add(id);
+    for (const id of entorno) desejadas.add(id);
     for (const id of party.values()) {
       if (vizinhas[0] === id) continue;
       const a = atlas.atlas.areas.get(id);
@@ -152,6 +156,14 @@ export function mundoContinuoNaTela(conteudo: Conteudo, reino: Reino, modo: Modo
       });
     },
     seguir,
+    observarMapa(centro) {
+      const id = centro && atlas.areaEm(centro.x, centro.y);
+      if (centro && id && id === entorno[0]) return;
+      if (!centro && !entorno.length && !mapa) return;
+      entorno = centro && id ? atlas.ordemDePedido(centro.x, centro.y) : [];
+      mapa = null;
+      atualizarPedidos();
+    },
     zonaDe: (x, y) => {
       const z = zonaEm(atlas.zonas, x, y);
       return z ? `regiao:${z}` : null;

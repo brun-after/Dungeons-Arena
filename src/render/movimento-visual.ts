@@ -43,9 +43,9 @@ export interface AjusteVisual {
 export interface Acompanhante { modelo: string; x: number; y: number; alturaPx: number; angulo: number; tinta: number | null; parado?: boolean }
 
 /** Vida, mana e runa acompanham a altura projetada da figura durante o voo. */
-export function topoDosRotulosEmVoo(e: Entidade, topo: number, alturaProjetada: number): number {
+export function topoDosRotulosEmVoo(e: Entidade, topo: number, alturaProjetada: number, emTravessia = !!e.escalada): number {
   const m = e.movimentoClasse?.modo;
-  return montadoNoDruida(e) || e.escalada || m?.tipo === 'voo' || m?.trampolim !== undefined ? topo - alturaProjetada : topo;
+  return montadoNoDruida(e) || emTravessia || m?.tipo === 'voo' || m?.trampolim !== undefined ? topo - alturaProjetada : topo;
 }
 
 /** D-170: o invisível (o Arqueiro camuflado) some para o jogador hostil; o aliado o vê translúcido. */

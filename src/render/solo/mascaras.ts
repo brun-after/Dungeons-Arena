@@ -118,8 +118,9 @@ function ordem(c: CamadaSolo, solo: SoloTema): number {
  */
 /** Marco 42 (D-176): a altura entre os centros das células (bilinear), em níveis. */
 function alturaSuave(fase: Fase, u: number, v: number): number {
-  const pu = u - 0.5;
-  const pv = v - 0.5;
+  // A vizinhança que ainda não foi carregada não projeta uma sombra de desnível na divisa.
+  const pu = fase.exterior ? Math.max(0, Math.min(fase.largura - 1, u - 0.5)) : u - 0.5;
+  const pv = fase.exterior ? Math.max(0, Math.min(fase.altura - 1, v - 0.5)) : v - 0.5;
   const x0 = Math.floor(pu);
   const y0 = Math.floor(pv);
   const tx = pu - x0;
@@ -145,13 +146,15 @@ export function pesosDoBloco(fase: Fase, solo: SoloTema, bx: number, by: number,
   const fechadaEm: boolean[] = [];
   const presentes = new Set<CamadaSolo>();
   for (let y = 0; y < ac; y++) for (let x = 0; x < lc; x++) {
-    const tipo = tipoEm(fase, bx + x - borda, by + y - borda);
-    const c = camadaNaFase(fase, bx + x - borda, by + y - borda, solo);
+    // 22/12/2026. A amostra além de uma região do exterior continua a sua borda. Ler
+    // 'vazio' ou o obstáculo da linha seguinte pintava uma faixa escura no meio do caminho.
+    const cx = fase.exterior ? Math.max(0, Math.min(fase.largura - 1, bx + x - borda)) : bx + x - borda;
+    const cy = fase.exterior ? Math.max(0, Math.min(fase.altura - 1, by + y - borda)) : by + y - borda;
+    const tipo = tipoEm(fase, cx, cy);
+    const c = camadaNaFase(fase, cx, cy, solo);
     camadaEm.push(c);
     // Marco 43 (D-177): o obstáculo natural e o objeto do cenário não escurecem o chão em quadrado (o sprite tem a sombra
     // dele); a montanha, sim (é encosta de pedra).
-    const cx = bx + x - borda;
-    const cy = by + y - borda;
     const natural = cx >= 0 && cy >= 0 && cx < fase.largura && cy < fase.altura ? (fase.obstaculos?.[cy * fase.largura + cx] ?? 0) : 0;
     fechadaEm.push(fechada(tipo) && (natural === 0 || natural === 1));
     presentes.add(c);

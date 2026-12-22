@@ -2,7 +2,8 @@ import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 import { janelaComZoom } from './zoom-mapa';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
-import { mapaDoLugar } from './mapa-lugar';
+import { camadasIniciais, lerSetas, menuDoMapa, type ReferenciasMapa } from './referencias-mapa';
+import { mapaDoLugar, type OpcoesDoMapa } from './mapa-lugar';
 import { atlasDoReino } from './mapa-reino';
 import type { OrientacaoMundo } from './orientacao-mundo';
 import { icone } from './icones';
@@ -132,8 +133,10 @@ export function criarFaixaDoLugar(): { elemento: HTMLElement; mostrar: (aviso: E
 }
 
 /** O mapa do reino: a grade das regiões, com névoa nas que o personagem ainda não viu. */
-export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly string[], vilaSalva: string, terreno?: { acampamentos?: readonly import('./mundo-continuo-tela').PontoDeAcampamento[]; ctxDe?: (id: string) => Promise<ContextoSimulacao | null>; ctx: ContextoSimulacao; estado: () => EstadoJogo | null; idLocal: string; membros?: readonly import('../mundo/avisos').MembroVisto[]; orientacao?: OrientacaoMundo; andar?: (ponto: { x: number; y: number }) => void }): void {
+export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly string[], vilaSalva: string, terreno?: { referenciasMapa?: ReferenciasMapa; acampamentos?: readonly import('./mundo-continuo-tela').PontoDeAcampamento[]; ctxDe?: (id: string) => Promise<ContextoSimulacao | null>; ctx: ContextoSimulacao; estado: () => EstadoJogo | null; idLocal: string; membros?: readonly import('../mundo/avisos').MembroVisto[]; orientacao?: OrientacaoMundo; andar?: (ponto: { x: number; y: number }) => void }): void {
   if (document.querySelector('.mapa-expandido')) return;
+  const camadas = camadasIniciais();
+  const refs = terreno?.referenciasMapa;
   const d = dialogo(t('mundo.mapa.titulo'));
   d.el.classList.add('mapa-expandido');
   const atual = [...reino.regioes, ...reino.masmorras, ...reino.covis].find(x => lugar.endsWith(`:${x.id}`));
@@ -157,19 +160,33 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
     statusDestino.textContent = t('mundo.mapa.destino', { nome });
   };
   d.corpo.append(statusDestino);
-  if (terreno?.acampamentos?.length) {
-    const locais = document.createElement('div');
-    locais.className = 'legenda-acampamentos';
-    for (const a of terreno.acampamentos) {
+  const locais = document.createElement('div');
+  locais.className = 'legenda-acampamentos';
+  let anteriores: ReturnType<ReferenciasMapa['acampamentos']> | undefined;
+  let ultimoDestino = destinoAtivo;
+  const atualizarLocais = () => {
+    const destino = terreno?.orientacao?.destino;
+    if (destino !== ultimoDestino) {
+      statusDestino.textContent = destino ? t('mundo.mapa.destino', { nome: destino.nome }) : '';
+      ultimoDestino = destino;
+    }
+    const atuais = refs?.acampamentos() ?? terreno?.acampamentos;
+    if (atuais === anteriores) return;
+    anteriores = atuais;
+    locais.replaceChildren();
+    for (const a of atuais ?? []) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = [a.nomeParty, a.criador, reino.regioes.find(r => r.id === a.regiao)?.nome ?? a.regiao].filter(Boolean).join(' · ');
+      b.dataset.camada = a.barraca ? 'party' : 'meu';
+      b.hidden = !(a.barraca ? camadas.party : camadas.meu);
       if (a.cor) b.style.borderLeft = '4px solid ' + a.cor;
       if (a.abrir) b.addEventListener('click', a.abrir);
       locais.append(b);
     }
-    d.corpo.append(locais);
-  }
+    locais.setAttribute('aria-label', 'Acampamentos');
+  };
+  atualizarLocais();
   const chave = `mapa:${reino.id}:marcas`;
   let marcasSalvas: string[] = [];
   try {
@@ -191,9 +208,12 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
   grade.className = 'mapa-reino';
   const atlas = document.createElement('div');
   const botoesReinos = new Map<string,HTMLButtonElement>();
+  let territorioAtual = territorioDoLugar(reino,atual?.id??reino.inicio);
+  const acampamentosVisiveis = () => (refs?.acampamentos() ?? terreno?.acampamentos ?? []).filter(a => a.barraca ? camadas.party : camadas.meu);
   const desenharReino = (mapa: Reino) => {
+  territorioAtual = mapa;
   grade.textContent='';
-  atlas.replaceChildren(atlasDoReino(mapa, lugar, descobertas, (id, nome) => { void abrirRegiao(id, nome); }, terreno?.acampamentos));
+  atlas.replaceChildren(atlasDoReino(mapa, lugar, descobertas, (id, nome) => { void abrirRegiao(id, nome); }, acampamentosVisiveis(), refs?.membros() ?? []));
   for(const [id,b] of botoesReinos)b.setAttribute('aria-pressed',String(id===mapa.id));
   grade.style.gridTemplateColumns = `repeat(${String(mapa.largura)}, 1fr)`;
   for (let gy = 0; gy < mapa.altura; gy++) {
@@ -214,7 +234,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
       const marcas: string[] = [];
       for (const m of terreno?.membros ?? []) if (m.lugar === `regiao:${r.id}` || r.estruturas.some(e => m.lugar === `${e.destino.tipo}:${e.destino.id}`)) marcas.push(m.nome);
       if (lugar === `regiao:${r.id}`) marcas.push(t('mundo.mapa.aqui'));
-      if (terreno?.acampamentos?.some(a => a.regiao === r.id)) marcas.push(t('mapa.marco.acampamento'));
+      if (acampamentosVisiveis().some(a => a.regiao === r.id)) marcas.push(t('mapa.marco.acampamento'));
       if (vilaSalva === r.id) marcas.push(t('mundo.mapa.vila'));
       if (vista) {
         const b = document.createElement('button');
@@ -252,7 +272,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
     b.textContent=territorio.nome+(membros.length?` · ${membros.map(m=>m.nome).join(', ')}`:'');
     b.addEventListener('click',()=>{desenharReino(territorio);});botoesReinos.set(territorio.id,b);escolhas.append(b);
   }
-  desenharReino(territorioDoLugar(reino,atual?.id??reino.inicio));
+  desenharReino(territorioAtual);
   const local = document.createElement('section');
   const geografia = document.createElement('section');
   const lista = document.createElement('section');
@@ -272,6 +292,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
   const mostrar = (painel: HTMLElement) => {
     opcoes.forEach((opcao, i) => { opcao.painel.hidden = opcao.painel !== painel; botoes[i]?.setAttribute('aria-pressed', String(opcao.painel === painel)); });
     escolhas.hidden = painel === local;
+    if (painel !== local) desenharReino(territorioAtual);
   };
   let consulta = 0;
   async function abrirRegiao(id: string, nome: string) {
@@ -280,6 +301,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
     mostrar(local);
     d.el.dataset.zoom = '0';
     local.replaceChildren(paragrafo(t('mundo.mapa.carregando')));
+    if (id === lugar) refs?.observarMapa?.(null);
     const contexto = id === lugar ? terreno.ctx : await terreno.ctxDe?.(id);
     if (vez !== consulta || !d.el.isConnected) return;
     if (contexto) desenharLocal(contexto, id, nome);
@@ -290,14 +312,27 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
     const indice = document.createElement('aside');
     indice.className = 'indice-cartografia';
     indice.setAttribute('aria-label', t('mundo.mapa.pontosTerreno'));
-    const canvas = mapaDoLugar(contexto, id === lugar ? terreno.estado : () => null, terreno.idLocal, id, descobertas, terreno.orientacao, undefined, id === lugar ? terreno.andar : undefined, indice, terreno.acampamentos?.filter(a => id === `regiao:${a.regiao}`));
-    // 09/11/2026 (D-143): a janela com zoom é a mesma do Portal temporário (ampliada no celular, o mapa ocupa a tela).
-    const { janela, zoom } = janelaComZoom(canvas, d.el, { reduzir: t('mundo.mapa.reduzir'), ampliar: t('mundo.mapa.ampliar') });
+    const continuo = !!refs?.atlas && id.startsWith('regiao:');
+    const opcoes: OpcoesDoMapa = { atualizarLocais, referencias: continuo || id === lugar ? refs : undefined, camadas, distante: id !== lugar };
+    const canvas = mapaDoLugar(continuo ? terreno.ctx : contexto, continuo || id === lugar ? terreno.estado : () => null,
+      terreno.idLocal, id, descobertas, terreno.orientacao, undefined, continuo || id === lugar ? terreno.andar : undefined, indice, opcoes);
+    const { janela, zoom } = janelaComZoom(canvas, d.el, { reduzir: t('mundo.mapa.reduzir'), ampliar: t('mundo.mapa.ampliar') }, opcoes.ampliar);
+    if (opcoes.centralizar) {
+      canvas.classList.add('mapa-continuo');
+      const centro = document.createElement('button');
+      centro.type = 'button'; centro.className = 'botao-cabecalho';
+      centro.textContent = 'Centralizar';
+      centro.addEventListener('click', opcoes.centralizar);
+      zoom.append(centro);
+    }
+    const filtros = menuDoMapa(refs?.setas ?? lerSetas(), camadas, () => {
+      for (const b of locais.querySelectorAll('button')) b.hidden = !(b.dataset.camada === 'party' ? camadas.party : camadas.meu);
+      opcoes.repintar?.();
+    });
     // D-205 (25/11/2026): o mapa e o índice dos pontos lado a lado; a chave curta dos símbolos acima.
     const prancha = document.createElement('div');
     prancha.className = 'prancha-cartografia';
     prancha.append(janela);
-    if (indice.childElementCount > 0) prancha.append(indice);
     const legenda = document.createElement('ul');
     legenda.className = 'chaves-cartografia';
     for (const simbolo of ['eu', 'acampamento', 'saida', 'portao', 'ninho', 'chefe', 'ponto'] as const) {
@@ -313,10 +348,25 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
       const [min, max] = limitesDasCriaturas(reino, regiao);
       titulo += ' · ' + t('mundo.mapa.niveis', { min, max });
     }
-    local.replaceChildren(paragrafo(titulo), zoom, prancha, ajuda);
+    const lateral = document.createElement('div');
+    lateral.className = 'opcoes-cartografia';
+    lateral.append(filtros, indice);
+    prancha.append(lateral);
+    local.replaceChildren(zoom, prancha, locais, paragrafo(titulo), ajuda);
   }
   if (terreno) desenharLocal(terreno.ctx, lugar, atual?.nome ?? lugar);
   d.corpo.append(abas, escolhas, local, geografia, lista);
+  const topo = d.el.querySelector('.modal-topo');
+  const ajustarAbas = () => {
+    if (topo && window.innerHeight <= 510 && window.innerWidth >= 620) topo.insertBefore(abas, topo.lastElementChild);
+    else d.corpo.insertBefore(abas, escolhas);
+  };
+  ajustarAbas();
+  window.addEventListener('resize', ajustarAbas);
+  d.el.addEventListener('close', () => {
+    window.removeEventListener('resize', ajustarAbas);
+    refs?.observarMapa?.(null);
+  });
   mostrar(terreno ? local : geografia);
 }
 

@@ -13,7 +13,7 @@
 // - a Chegada (D-170): a corda esticada do alto até as mãos, no pêndulo do corpo; a camuflagem solta folhas.
 // D-170: o que fica no chão está em chao-movimento.ts (nas coordenadas do plano); aqui, o que sobe no ar (projetado).
 
-import { tempoNaBorda, rampa } from './travessia-visual';
+import { escaladaNoQuadro, tempoNaBorda, rampa } from './travessia-visual';
 import { RotulosDeViagem } from './rotulo-viagem';
 import { Graphics, type Container } from 'pixi.js';
 import { ENVOLVER_POSTO_MS } from '../../combat/posto-dos-mortos';
@@ -190,9 +190,11 @@ export class RastrosDeMovimento {
     if (this.corpo.trevasDoPosto.size) this.corpo.trevasDoPosto.clear();
     for (const e of estado.entidades) {
       if (e.morto) continue;
-      if (e.escalada && this.o.borda2d?.(e)) {
-        const s = e.escalada, t = tempoNaBorda(s, this.o.posicao(e));
-        const classe = e.bolsa?.classeId ?? e.classeId;
+      const classe = e.bolsa?.classeId ?? e.classeId;
+      const posBorda = classe ? this.o.posicao(e) : null;
+      const s = posBorda && escaladaNoQuadro(e, posBorda);
+      if (s && this.o.borda2d?.(e)) {
+        const t = tempoNaBorda(s, posBorda);
         const de = this.tela(s.deX, s.deY), para = this.tela(s.paraX, s.paraY);
         if (classe === 'mago') sigilo(chao, this.noChao(s.paraX, s.paraY), .58, Math.sin(Math.PI * t), giro, COR_ARCANA);
         if (classe === 'arqueiro') {

@@ -36,7 +36,8 @@ test('o status deixa o mapa livre e a Jornada continua clicável em diferentes e
     expect(mini.top).toBeGreaterThan(status.bottom);
     expect(chat.top).toBeGreaterThan(mini.bottom);
     expect(hora.top).toBeGreaterThan(botoes.bottom);
-    await mapa.click({ position: { x: 10, y: 5 } });
+    // A área clicável do mostrador é circular. Exercita a borda superior junto ao status.
+    await mapa.click({ position: { x: ((await mapa.boundingBox())?.width ?? 0) / 2, y: 8 } });
     await page.locator('dialog.mapa-expandido').getByRole('button', { name: 'Fechar', exact: true }).click();
     await jornada.click();
     await expect(relogio).toBeHidden();

@@ -622,6 +622,8 @@ export function criarEntidade(n: NovaEntidade): Entidade {
 export interface PontoVisual {
   x: number;
   y: number;
+  /** Nos remotos, a travessia no instante da posição interpolada. Null indica que o corpo estava no chão. */
+  escaladaRemota?: Escalada | null;
 }
 /** Sem travessia, uma troca direta da célula leva o corpo ao centro dela. */
 export function posicaoNoPasso(e: Pick<Entidade, 'x' | 'y' | 'px' | 'py' | 'escalada'>): PontoVisual {

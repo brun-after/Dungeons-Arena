@@ -6,6 +6,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { msDe, ticksDe } from '../core/tempo';
 import type { Entidade } from '../entities/entidade';
+import { invadeCelula } from './corpo';
 import { duracaoDaSubidaMs, lentidaoDaQuedaPct, progressoDaEscalada, travessiaAPe } from './escalada';
 import { passavel } from './fase';
 import { podePisarNoRefugio } from './refugio';
@@ -13,46 +14,65 @@ import { seloImpedePasso } from '../mundo/selos';
 import { alturaEm } from './relevo';
 import { temTronco } from './troncos';
 
-/** Folga além do raio para achar a célula que a frente do corpo toca. */
-const FOLGA_DA_FRENTE = 0.05;
-/** O passo da busca da borda da célula de chegada ao longo do rumo (células) e até onde procura. */
-const PASSO_BORDA = 0.05;
+/** Limita o alcance ao longo do rumo. Quem só roça a encosta continua deslizando ao lado dela. */
 const ALCANCE_BORDA = 1.5;
 
 /** O corpo cabe em (x, y) para quem fica na altura `h0` (o relevo medido de lá). */
 export type CabeNaAltura = (x: number, y: number, h0: number) => boolean;
+
+// Na diagonal a lateral do corpo chega à face antes da ponta. Dentre as células
+// que barraram o passo, escolhe a primeira que o centro cruzaria mantendo o rumo.
+// Uma quina tangenciada fica de fora.
+function bordaNoRumo(e: Entidade, sx: number, sy: number, raio: number, ctx: ContextoSimulacao) {
+  const { fase } = ctx;
+  const origem = { x: e.px, y: e.py };
+  const x = e.px + sx, y = e.py + sy;
+  const h0 = alturaEm(fase, e.px, e.py);
+  const s = Math.hypot(sx, sy);
+  if (s < 1e-9) return null;
+  const ux = sx / s, uy = sy / s;
+  let borda = null;
+  for (let j = Math.round(y - raio); j <= Math.round(y + raio); j++) {
+    for (let i = Math.round(x - raio); i <= Math.round(x + raio); i++) {
+      if (!invadeCelula(x, y, raio, i, j, origem)) continue;
+      const h1 = alturaEm(fase, i, j);
+      const tipo = travessiaAPe(ctx.balance.relevo, h1 - h0);
+      if (tipo === 'andar' || !passavel(fase, i, j) || temTronco(fase, i, j)) continue;
+      // Entrada exata no quadrado. Um eixo parado precisa estar dentro da faixa.
+      if ((!ux && Math.round(e.px) !== i) || (!uy && Math.round(e.py) !== j)) continue;
+      const tx = ux ? (i - .5 * Math.sign(ux) - e.px) / ux : 0;
+      const ty = uy ? (j - .5 * Math.sign(uy) - e.py) / uy : 0;
+      const t = Math.max(0, tx, ty);
+      if (t > ALCANCE_BORDA || (borda && t >= borda.t)) continue;
+      const bx = e.px + ux * t, by = e.py + uy * t;
+      if (Math.abs(bx - i) > .5 + 1e-9 || Math.abs(by - j) > .5 + 1e-9) continue;
+      borda = { ci: i, cj: j, tipo, t, ux, uy, h0, h1 };
+    }
+  }
+  return borda;
+}
 
 /**
  * O passo (sx, sy) não coube: se a frente do corpo toca uma célula de chão que se escala ou se desce num pulo, começa a
  * travessia até um pouco dentro dela. Devolve se começou.
  */
 export function iniciarTravessia(e: Entidade, sx: number, sy: number, estado: EstadoJogo, ctx: ContextoSimulacao, raio: number, velocidade: number, cabe: CabeNaAltura): boolean {
-  const fase = ctx.fase;
-  if (!fase.alturas) return false;
-  const s = Math.sqrt(sx * sx + sy * sy);
-  if (s < 1e-9) return false;
-  const ux = sx / s;
-  const uy = sy / s;
-  const i0 = Math.round(e.px);
-  const j0 = Math.round(e.py);
-  const ci = Math.round(e.px + ux * (raio + FOLGA_DA_FRENTE));
-  const cj = Math.round(e.py + uy * (raio + FOLGA_DA_FRENTE));
-  if (ci === i0 && cj === j0) return false;
-  // Só o chão: a árvore, a rocha e o resto do cenário seguem barrando pela célula.
-  if (!passavel(fase, ci, cj) || temTronco(fase, ci, cj)) return false;
-  const h0 = alturaEm(fase, e.px, e.py);
-  const h1 = alturaEm(fase, ci, cj);
+  if (!ctx.fase.alturas) return false;
+  const borda = bordaNoRumo(e, sx, sy, raio, ctx);
+  if (!borda?.tipo) return false;
+  const { ci, cj, tipo, t, ux, uy, h0, h1 } = borda;
   const regras = ctx.balance.relevo;
-  const tipo = travessiaAPe(regras, h1 - h0);
-  if (tipo !== 'subir' && tipo !== 'descer') return false;
-  // A borda da célula pelo rumo; o centro entra `entradaNaCelula` além dela (o corpo inteiro em cima, sem encostar
-  // na borda de baixo). Se ali não cabe, o meio da célula.
-  let t = 0;
-  while (t <= ALCANCE_BORDA && (Math.round(e.px + ux * t) !== ci || Math.round(e.py + uy * t) !== cj)) t += PASSO_BORDA;
-  if (t > ALCANCE_BORDA) return false;
-  let px = e.px + ux * (t + regras.escalada.entradaNaCelula);
-  let py = e.py + uy * (t + regras.escalada.entradaNaCelula);
-  if (Math.round(px) !== ci || Math.round(py) !== cj || !cabe(px, py, h1)) {
+  // A folga é perpendicular à face. Aplicada ao longo da diagonal, encolhia
+  // abaixo do raio e mandava o corpo de volta ao centro, às vezes para trás.
+  const entrada = regras.escalada.entradaNaCelula;
+  const pouso = (de: number, u: number, celula: number) => {
+    if (Math.round(de) !== celula) return celula - Math.sign(u) * (.5 - entrada);
+    const alvo = de + u * (t + entrada);
+    return Math.round(alvo) === celula ? alvo : de;
+  };
+  let px = pouso(e.px, ux, ci);
+  let py = pouso(e.py, uy, cj);
+  if (!cabe(px, py, h1)) {
     if (!cabe(ci, cj, h1)) return false;
     px = ci;
     py = cj;

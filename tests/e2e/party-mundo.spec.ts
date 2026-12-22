@@ -95,7 +95,9 @@ test('dois clientes entram por código e preservam mapas e configurações pesso
         await andarAte(0.68, 0.64);
         await expect(p.locator('.camera-party:visible')).toHaveCount(2, { timeout: 40000 });
         await p.screenshot({ path: testInfo.outputPath('party-duas-cameras.png') });
-        await andarAte(0.5, 0.5);
+        // O centro do mapa segue Bia. Para voltar à Ana na praça, use a posição viva da aliada.
+        await q.locator('.painel-social > button[aria-expanded="false"]').click();
+        await q.locator('.grupo-mundo').getByRole('button', { name: 'Seguir', exact: true }).click();
         await expect(p.locator('.camera-party:visible')).toHaveCount(1, { timeout: 40000 });
     }
     finally {

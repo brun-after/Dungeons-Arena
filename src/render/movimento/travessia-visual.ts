@@ -18,6 +18,10 @@ export function rampa(a: number, b: number, t: number) {
   return u * u * (3 - 2 * u);
 }
 
+export function escaladaNoQuadro(e: Entidade, p: PontoVisual) {
+  return p.escaladaRemota === undefined ? e.escalada : p.escaladaRemota;
+}
+
 // A posição interpolada já inclui a predição do cliente ou o atraso do remoto.
 // Inverte a curva de andarNaTravessia sem criar um segundo relógio de animação.
 export function tempoNaBorda(s: Escalada, p: PontoVisual): number {

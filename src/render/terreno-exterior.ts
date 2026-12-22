@@ -39,7 +39,9 @@ export function desenharBrilhoDaAgua(g: Graphics, x: number, y: number): void {
 
 export const COR_BRILHO_AGUA = AGUA_BRILHO;
 
-export function ehCelulaExterior(tipo: TipoCelula): boolean {
+export const CORES_EXTERIOR = { mato: MATO[0], estrada: ESTRADA, agua: AGUA, fachada: BASE_FACHADA };
+
+export function ehCelulaExterior(tipo: TipoCelula): tipo is keyof typeof CORES_EXTERIOR {
   return tipo === 'mato' || tipo === 'estrada' || tipo === 'agua' || tipo === 'fachada';
 }
 

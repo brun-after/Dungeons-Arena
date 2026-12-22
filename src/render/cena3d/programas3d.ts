@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { materialDaAgua } from './agua3d';
 import { malhaDoChao } from './chao-elemental3d';
 import { materialExtraordinario } from './malha-extraordinaria';
+import { materialDosPenhascos } from './penhascos3d';
 
 // O ANGLE também pode finalizar o código nativo somente no primeiro desenho.
 // A cerca sinaliza a conclusão sem bloquear o JS com gl.finish ou leitura de pixels.
@@ -31,6 +32,7 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   // Geometrias mínimas com os mesmos atributos e materiais do desenho real.
   const grupo = new THREE.Group();
   const geometria = new THREE.PlaneGeometry();
+  geometria.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(12).fill(1), 3));
   const map = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
   map.needsUpdate = true;
   const materiais: THREE.Material[] = [];
@@ -47,6 +49,7 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   incluir(new THREE.MeshLambertMaterial());
   incluir(new THREE.MeshLambertMaterial({ map }));
   incluir(new THREE.MeshLambertMaterial({ side: lado }));
+  incluir(materialDosPenhascos());
   incluir(new THREE.MeshLambertMaterial({ map, side: lado, alphaTest: 0.5 }));
   // Telhados translúcidos são desenhados por dentro e por fora.
   for (const side of [THREE.BackSide, THREE.FrontSide] as const) {

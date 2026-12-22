@@ -4,11 +4,13 @@ import { DT_MS } from '../../src/core/loop';
 import { simular } from '../../src/core/simulacao';
 import { posicionar, posicaoNoPasso, type Entidade } from '../../src/entities/entidade';
 import { criarJogador } from '../../src/entities/fabrica';
+import { BufferRemoto } from '../../src/net/interpolacao-remota';
 import { Camera } from '../../src/render/camera';
 import { CorpoEmMovimento } from '../../src/render/movimento/corpo-movimento';
 import { tempoNaBorda, travessiaVisual } from '../../src/render/movimento/travessia-visual';
 import { criarProjecao } from '../../src/render/projecao';
 import type { Escalada } from '../../src/world/escalada';
+import { definirDirecao, integrarEntidade } from '../../src/world/movimento';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
@@ -30,6 +32,53 @@ function amostra(e: Entidade, s: Escalada, t: number) {
 }
 
 describe('travessia do relevo', () => {
+  it.each(['SE', 'NE', 'SO', 'NO'] as const)('o passo %s cruza as duas faces de uma crista e anima cada travessia', dir => {
+    const f = faseDeTexto(SALA_ABERTA);
+    const alturas = new Uint8Array(f.largura * f.altura).map((_, i) => i % f.largura === 5 ? 5 : 0);
+    const c = contexto({ ...f, alturas });
+    const e = jogador('guerreiro');
+    const dx = dir.endsWith('E') ? 1 : -1;
+    posicionar(e, 5 - dx * 2, 5);
+    definirDirecao(e, dir);
+    const estado = criarEstado({ semente: 3, faseId: f.id });
+    estado.entidades.push(e);
+    const corpo = new CorpoEmMovimento({
+      tipoDe: () => null, posicao: posicaoNoPasso,
+      chaoPx: x => Math.round(x) === 5 ? 60 : 0,
+    });
+    const vistos = new Set<string>();
+    for (; estado.tick < 250; estado.tick++) {
+      integrarEntidade(e, estado, c, [], DT_MS);
+      const a = corpo.ajuste(e, estado.tick * DT_MS, estado);
+      if (a?.travessia && a.travessia.t > .3 && a.travessia.t < .7) {
+        expect(a.estado).toBe('saltar');
+        vistos.add(a.travessia.percurso.tipo);
+      }
+      if ((e.x - 5) * dx > 0 && !e.escalada) break;
+    }
+    expect([...vistos]).toEqual(['subir', 'descer']);
+    expect(e.x).toBe(5 + dx);
+  });
+
+  it('a diagonal anda em encostas baixas e desliza ao lado de faces intransponíveis', () => {
+    const f = faseDeTexto(SALA_ABERTA);
+    for (const h of [2, 9]) {
+      const alturas = new Uint8Array(f.largura * f.altura).map((_, i) => i % f.largura >= 5 ? h : 0);
+      const c = contexto({ ...f, alturas });
+      const e = jogador('guerreiro');
+      posicionar(e, 3, 2);
+      definirDirecao(e, 'SE');
+      const estado = criarEstado({ semente: 3, faseId: f.id });
+      estado.entidades.push(e);
+      for (; estado.tick < 120; estado.tick++) {
+        integrarEntidade(e, estado, c, [], DT_MS);
+        expect(e.escalada ?? null).toBeNull();
+      }
+      expect(e.py).toBeGreaterThan(4);
+      expect(e.x >= 5).toBe(h === 2);
+    }
+  });
+
   it('a posição usada por interpolação e rede não volta à célula inicial no meio da travessia', () => {
     const e = jogador('guerreiro');
     e.escalada = percurso(true);
@@ -40,6 +89,31 @@ describe('travessia do relevo', () => {
     expect(posicaoNoPasso(e).x).toBe(8);
     e.x = 3;
     expect(posicaoNoPasso(e).x).toBe(3);
+  });
+
+  it('a queda curta do remoto segue a posição interpolada, inclusive após o pouso na sala', () => {
+    const e = jogador('arqueiro'), s = { ...percurso(false), desdeTick: 12, ateTick: 18 };
+    const estado = criarEstado({ semente: 3, faseId: 'teste' });
+    estado.entidades.push(e);
+    const remotos = new BufferRemoto();
+    let tick = 10;
+    const corpo = new CorpoEmMovimento({
+      tipoDe: () => null, chaoPx: chao,
+      posicao: ator => remotos.posicao(ator.id, tick) ?? posicaoNoPasso(ator),
+    });
+    posicionar(e, s.deX, s.deY);
+    remotos.registrar(9, estado);
+    e.escalada = s;
+    remotos.registrar(12, estado);
+    expect(corpo.ajuste(e, 0, estado)?.travessia).toBeUndefined();
+    e.px = ponto(s, .5).x;
+    remotos.registrar(15, estado);
+    posicionar(e, s.paraX, s.paraY);
+    remotos.registrar(18, estado);
+    tick = 16;
+    expect(corpo.ajuste(e, 100, estado)?.travessia?.t).toBeCloseTo(2 / 3);
+    tick = 18;
+    expect(corpo.ajuste(e, 140, estado)?.travessia).toBeUndefined();
   });
 
   it.each(classes)('%s cruza a face uma vez, com altura contínua, e pousa no patamar nas duas direções', classe => {

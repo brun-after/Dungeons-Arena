@@ -37,7 +37,7 @@ export function ligarZoomMapa(canvas: HTMLCanvasElement, ampliar: (fator: number
  * 09/11/2026 (D-143): a janela rolável do mapa com os botões de zoom (o mapa do terreno e o do Portal temporário).
  * Ampliado, o diálogo ganha `data-zoom="1"`: no celular, o CSS esconde o resto e o mapa ocupa a tela.
  */
-export function janelaComZoom(canvas: HTMLCanvasElement, dialogo: HTMLElement, rotulos: { reduzir: string; ampliar: string }): { janela: HTMLDivElement; zoom: HTMLDivElement } {
+export function janelaComZoom(canvas: HTMLCanvasElement, dialogo: HTMLElement, rotulos: { reduzir: string; ampliar: string }, redesenhar?: (escala: number) => void): { janela: HTMLDivElement; zoom: HTMLDivElement } {
   const janela = document.createElement('div');
   janela.className = 'janela-cartografia';
   janela.append(canvas);
@@ -50,6 +50,7 @@ export function janelaComZoom(canvas: HTMLCanvasElement, dialogo: HTMLElement, r
     const centroY = janela.scrollTop + janela.clientHeight / 2;
     escala = Math.max(1, Math.min(4, nova));
     dialogo.dataset.zoom = escala > 1 ? '1' : '0';
+    if (redesenhar) { redesenhar(escala); return; }
     canvas.style.setProperty('--zoom-mapa', String(escala));
     const fator = canvas.offsetWidth / anterior;
     janela.scrollLeft = centroX * fator - janela.clientWidth / 2;
@@ -65,4 +66,44 @@ export function janelaComZoom(canvas: HTMLCanvasElement, dialogo: HTMLElement, r
     zoom.append(b);
   }
   return { janela, zoom };
+}
+
+/**
+ * Marco 53 (D-203): arrastar o minimapa ampliado (o mouse ou um dedo). Passados uns px de arrasto, o clique que vem
+ * ao soltar é engolido (não abre o mapa grande).
+ */
+export function ligarArrastoDoMapa(canvas: HTMLCanvasElement, permitido: () => boolean, mover: (dx: number, dy: number) => void): void {
+  let ponto: { id: number; x: number; y: number; andou: number } | null = null;
+  let engolirClique = false;
+  canvas.addEventListener('pointerdown', (ev) => {
+    engolirClique = false;
+    if (!permitido() || !ev.isPrimary || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    ponto = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, andou: 0 };
+  });
+  canvas.addEventListener('touchstart', e => { if (e.touches.length > 1) ponto = null; }, { passive: true });
+  canvas.addEventListener('pointermove', (ev) => {
+    if (!ponto || ev.pointerId !== ponto.id) return;
+    const r = canvas.getBoundingClientRect();
+    const escala = canvas.width / Math.max(1, r.width);
+    const dx = (ev.clientX - ponto.x) * escala;
+    const dy = (ev.clientY - ponto.y) * escala;
+    ponto.andou += Math.hypot(ev.clientX - ponto.x, ev.clientY - ponto.y);
+    ponto.x = ev.clientX;
+    ponto.y = ev.clientY;
+    if (ponto.andou > 4) {
+      if (!canvas.hasPointerCapture(ev.pointerId)) canvas.setPointerCapture(ev.pointerId);
+      engolirClique = true;
+      mover(dx, dy);
+    }
+  });
+  const soltar = (ev: PointerEvent) => {
+    if (ponto?.id === ev.pointerId) ponto = null;
+  };
+  canvas.addEventListener('pointerup', soltar);
+  canvas.addEventListener('pointercancel', soltar);
+  canvas.addEventListener('click', (ev) => {
+    if (!engolirClique) return;
+    engolirClique = false;
+    ev.stopImmediatePropagation();
+  }, true);
 }

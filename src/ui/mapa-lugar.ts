@@ -1,11 +1,17 @@
-import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
+import { relacao } from '../modos/relacao';
+import { etapaNoAtlas } from '../mundo/orientacao-atlas';
+import { pontosDoMapa } from './pontos-mapa';
+import { criarFundoDoMapa, janelaDoMapa } from './terreno-mapa';
+import { aliadoDaParty, camadasIniciais, cidadesDoMapa, grupoDoMarco, referenciasVivas, type Camadas, type ReferenciasMapa } from './referencias-mapa';
+import { desenharIndicador, indicadores, marcarJogador } from './indicadores-mapa';
+import { ligarArrastoDoMapa } from './zoom-mapa';
 import { marcadorDaEntidade } from './minimapa';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { t } from '../i18n';
 import { nomeDaEntrada, portaDa, reinoDoConteudo } from '../mundo/reino';
 import { proximaEtapa } from '../mundo/orientacao';
-import { eixoDaPonte, tipoEm } from '../world/fase';
+import { tipoEm } from '../world/fase';
 import { cartografia, rosaDosVentos } from './cartografia';
 import { lapideAtiva, type OrientacaoMundo } from './orientacao-mundo';
 import { desenharMarco, marcosDaFase, marcosDoEstado, type MarcoDoMapa, type TipoDeMarco } from './marcos-do-mapa';
@@ -18,71 +24,64 @@ export interface EscolhaNoMapa {
   escolhido: () => { x: number; y: number } | null;
 }
 
-/**
- * Marco 53 (22/11/2026, D-203): `andar` leva o personagem até o ponto marcado (o condutor, ui/condutor.ts); só no mapa
- * do lugar onde ele está.
- * D-205 (25/11/2026): a cartografia em pergaminho da entrega visual: papel, moldura, bússola num medalhão, rótulos
- * que não se sobrepõem, clique num marco para segui-lo e o índice dos pontos (`indice`) ao lado do mapa.
- */
-export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | null, idLocal: string, lugar: string, descobertas: readonly string[], orientacao?: OrientacaoMundo, escolha?: EscolhaNoMapa, andar?: (ponto: { x: number; y: number }) => void, indice?: HTMLElement, acampamentos: readonly import('./mundo-continuo-tela').PontoDeAcampamento[] = []): HTMLCanvasElement {
+export interface OpcoesDoMapa {
+  referencias?: ReferenciasMapa | undefined;
+  camadas: Camadas;
+  distante: boolean;
+  ampliar?: (zoom: number) => void;
+  centralizar?: () => void;
+  repintar?: () => void;
+  atualizarLocais?: () => void;
+}
+
+/** O exterior usa o atlas de colisão da cena. Interiores e a seleção de portal conservam a fase local. */
+export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | null, idLocal: string, lugar: string, descobertas: readonly string[], orientacao?: OrientacaoMundo, escolha?: EscolhaNoMapa, andar?: (ponto: { x: number; y: number }) => void, indice?: HTMLElement, opcoes?: OpcoesDoMapa): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.className = 'mapa-terreno'; c.width = 1000; c.height = 520; c.tabIndex = 0;
   c.setAttribute('aria-label', t('mundo.mapa.pontos'));
   const g = c.getContext('2d');
   if (!g) return c;
   const fase = ctx.fase;
-  const mapa = cartografia(fase.largura, fase.altura, c.width, c.height, 30);
+  const refs = opcoes?.referencias;
+  const atlas = refs?.atlas ?? null;
+  const camadas = opcoes?.camadas ?? camadasIniciais();
   const reino = reinoDoConteudo(ctx.conteudo);
-  const regiao = reino.regioes.find(r => lugar === `regiao:${r.id}`);
-  const entradas = regiao?.estruturas.filter(e => !e.escondida || descobertas.includes(`${e.destino.tipo}:${e.destino.id}`)) ?? [];
-  // 27/11/2026 (D-208): no Mundo contínuo, a fase da região está na área dela (as estruturas deslocadas por dx/dy).
-  const e0 = regiao?.estruturas[0];
-  const f0 = fase.estruturas?.[0];
-  const desvio = e0 && f0 ? { x: f0.x - e0.x, y: f0.y - e0.y } : { x: 0, y: 0 };
-  const chave = `mapa:pontos:${lugar}`;
-  let pontos: { x: number; y: number }[] = [];
-  try {
-    const v: unknown = JSON.parse(lerOpcao(chave) ?? '[]');
-    if (Array.isArray(v)) pontos = v.filter((p: unknown): p is { x: number; y: number } => typeof p === 'object' && p !== null && 'x' in p && 'y' in p && typeof p.x === 'number' && typeof p.y === 'number' && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.y >= 0 && p.x < fase.largura && p.y < fase.altura).slice(0, 50);
-  } catch { /* Armazenamento opcional. */ }
-  // A cartografia é calculada uma vez; só posições, rótulos e o rumo são atualizados.
-  const fundo = document.createElement('canvas'); fundo.width = c.width; fundo.height = c.height;
-  const fg = fundo.getContext('2d');
-  const m = mapa.matriz;
-  if (fg) {
-    const papel = fg.createRadialGradient(490, 235, 130, 490, 235, 580);
-    papel.addColorStop(0, '#eedab1'); papel.addColorStop(0.76, '#d3b383'); papel.addColorStop(1, '#a67950');
-    fg.fillStyle = papel; fg.fillRect(0, 0, c.width, c.height);
-    fg.fillStyle = '#6b3e2514';
-    for (let i = 0; i < 3300; i++) fg.fillRect((i * 223) % c.width, (i * i * 37 + i * 17) % c.height, i % 5 + 1, 1);
-    fg.strokeStyle = '#805c3b'; fg.strokeRect(10.5, 10.5, c.width - 21, c.height - 21);
-    fg.strokeStyle = '#805c3b88'; fg.strokeRect(15.5, 15.5, c.width - 31, c.height - 31);
-    fg.save(); fg.transform(m.a, m.b, m.c, m.d, m.e, m.f);
-    const cores: Record<string, string> = { mato: '#838a5d', estrada: '#e1ba7f', agua: '#486e73', piso: '#a88a64', fachada: '#af7451', parede: '#634634', saida: '#8eb38a' };
-    for (let y = 0; y < fase.altura; y++) for (let x = 0; x < fase.largura; x++) {
-      const tipo = tipoEm(fase, x, y);
-      fg.fillStyle = tipo === 'estrada' && eixoDaPonte(fase, x, y) ? '#774927' : cores[tipo] ?? '#816448'; fg.fillRect(x, y, 1.02, 1.02);
-      // Margens dos rios, fachadas e relevos: detalhe derivado do terreno real.
-      if (tipo === 'agua' || tipo === 'fachada' || tipo === 'parede') {
-        fg.strokeStyle = tipo === 'agua' ? '#6392a0' : '#80917b'; fg.lineWidth = .12;
-        fg.beginPath();
-        if (x > 0 && tipoEm(fase, x - 1, y) !== tipo) { fg.moveTo(x, y); fg.lineTo(x, y + 1); }
-        if (y > 0 && tipoEm(fase, x, y - 1) !== tipo) { fg.moveTo(x, y); fg.lineTo(x + 1, y); }
-        fg.stroke();
+  const cidades = refs ? cidadesDoMapa(reino, refs) : [];
+  const estrelas = pontosDoMapa(atlas, fase, lugar);
+  const terreno = criarFundoDoMapa(fase);
+  const area = atlas?.atlas.areas.get(lugar.slice('regiao:'.length));
+  const inicial = area ? { x: area.x + area.largura / 2, y: area.y + area.altura / 2 } : { x: fase.largura / 2, y: fase.altura / 2 };
+  let foco = opcoes?.distante ? inicial : null;
+  let escala = 1;
+  let mapa = cartografia(fase.largura, fase.altura, c.width, c.height, 30);
+  let sinais: ReturnType<typeof indicadores> = [];
+  let destinos: MarcoDoMapa[] = [];
+  let anterior: typeof fase.ambientes | null = null;
+  const atualizarMarcos = () => {
+    if (anterior === fase.ambientes) return;
+    anterior = fase.ambientes;
+    destinos = marcosDaFase(fase, nomeDoDestino);
+    for (const r of reino.regioes) {
+      const reg = atlas?.regioes.get(r.id);
+      if (atlas ? !reg : lugar !== 'regiao:' + r.id) continue;
+      const e0 = r.estruturas[0], f0 = fase.estruturas?.[0];
+      const dx = reg ? reg.area.x + reg.area.dx : e0 && f0 ? f0.x - e0.x : 0;
+      const dy = reg ? reg.area.y + reg.area.dy : e0 && f0 ? f0.y - e0.y : 0;
+      for (const e of r.estruturas) {
+        if (e.escondida && !descobertas.includes(e.destino.tipo + ':' + e.destino.id)) continue;
+        const p = portaDa(e).frente;
+        destinos.push({ tipo: 'masmorra', x: p.x + dx, y: p.y + dy, rotulo: nomeDaEntrada(reino, e, ctx.conteudo.dimensoes) });
       }
     }
-    fg.strokeStyle = 'rgba(220,232,210,.1)'; fg.lineWidth = .15;
-    for (let x = 0; x <= fase.largura; x += 20) { fg.beginPath(); fg.moveTo(x, 0); fg.lineTo(x, fase.altura); fg.stroke(); }
-    for (let y = 0; y <= fase.altura; y += 20) { fg.beginPath(); fg.moveTo(0, y); fg.lineTo(fase.largura, y); fg.stroke(); }
-    fg.strokeStyle = '#b8c3a2'; fg.lineWidth = .4; fg.strokeRect(0, 0, fase.largura, fase.altura);
-    fg.restore();
-    fg.beginPath();
-    fg.arc(916, 71, 39, 0, Math.PI * 2);
-    fg.fillStyle = '#4b3322'; fg.fill();
-    fg.strokeStyle = '#a57a46'; fg.lineWidth = 2; fg.stroke();
-    rosaDosVentos(fg, 916, 71, 25);
-  }
-  // Marco 53 (22/11/2026, D-203): os marcos do lugar (portões com o nome de onde levam, casas, serviços da vila).
+    if (indice) {
+      const abertos = Array.from(indice.querySelectorAll('details[open] summary'), el => el.textContent);
+      const novo = !indice.childElementCount;
+      indice.replaceChildren();
+      const locais = destinos.filter(m => !atlas || estrelas.local(m).lugar === lugar);
+      preencherIndice(indice, locais, seguir);
+      if (!novo) for (const el of indice.querySelectorAll('details')) el.open = abertos.includes(el.querySelector('summary')?.textContent ?? '');
+    }
+  };
   const nomeDoDestino = (id: string) => {
     if (!descobertas.includes(id)) {
       const lado = fase.passagens?.find(p => p.destino === id)?.lado;
@@ -91,41 +90,63 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
     const l = lerLugar(reino, id);
     return l?.tipo === 'regiao' ? l.regiao.nome : null;
   };
-  const destinos: MarcoDoMapa[] = [
-    ...marcosDaFase(fase, nomeDoDestino),
-    ...entradas.map((estrutura): MarcoDoMapa => { const p = portaDa(estrutura).frente; return { tipo: 'masmorra', x: p.x + desvio.x, y: p.y + desvio.y, rotulo: nomeDaEntrada(reino, estrutura, ctx.conteudo.dimensoes) }; }),
-  ];
   const seguir = (marco: MarcoDoMapa) => {
     if (!marco.rotulo) return;
     const ponto = { x: Math.floor(marco.x), y: Math.floor(marco.y) };
-    orientacao?.definir({ lugar, nome: marco.rotulo, ponto });
+    orientacao?.definir({ ...estrelas.local(ponto), nome: marco.rotulo });
     andar?.(ponto);
     desenhar();
   };
-  let cursor = { x: Math.floor(fase.largura / 2), y: Math.floor(fase.altura / 2) };
+  let cursor = inicial;
   let mostrarCursor = false;
   // O rótulo tenta acima, abaixo e mais acima do marco; com as três posições ocupadas, fica sem rótulo.
   const ocupados: { x: number; y: number; largura: number }[] = [];
-  const rotulo = (nome: string, x: number, y: number, cor = '#302012') => {
-    g.font = `16px "${FONTE_DO_JOGO}", Georgia, serif`;
+  const rotulo = (nome: string, x: number, y: number, cor = '#fff0c9') => {
+    if (x < 0 || x > c.width || y < 0 || y > c.height) return;
+    g.font = `600 16px "${FONTE_DO_JOGO}", Georgia, serif`;
     const largura = Math.min(220, g.measureText(nome).width + 16);
     const esquerda = Math.max(20, Math.min(c.width - largura - 20, x - largura / 2));
-    for (const topo of [y - 33, y + 13, y - 57]) {
+    for (const topo of [y - 39, y + 17, y - 62, y + 40]) {
       if (topo < 20 || topo + 22 > c.height - 20 ||
         ocupados.some(r => topo < r.y + 25 && topo + 25 > r.y && esquerda < r.x + r.largura + 4 && esquerda + largura + 4 > r.x)) continue;
       ocupados.push({ x: esquerda, y: topo, largura });
-      g.fillStyle = '#f5dfb5'; g.strokeStyle = '#78512c'; g.lineWidth = 1;
-      g.beginPath(); g.roundRect(esquerda, topo, largura, 22, 3); g.fill(); g.stroke();
-      g.fillStyle = cor; g.textAlign = 'center'; g.fillText(nome, esquerda + largura / 2, topo + 16, largura - 10);
+      g.save();
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#201710dc';
+      g.strokeText(nome, esquerda + largura / 2, topo + 16, largura - 10);
+      g.fillStyle = cor;
+      g.fillText(nome, esquerda + largura / 2, topo + 16, largura - 10);
+      g.restore();
       break;
     }
   };
   const desenhar = () => {
+    // Em retrato sobra altura e falta largura para ler os nomes. A matriz e os cliques
+    // acompanham a rotação sem esticar o terreno nem encolher os ícones.
+    const retrato = atlas && window.innerWidth < 620 && window.innerHeight > window.innerWidth;
+    const largura = retrato ? 600 : 1000;
+    if (c.width !== largura) {
+      c.width = largura;
+      c.height = retrato ? 600 : 520;
+    }
     g.clearRect(0, 0, c.width, c.height);
     ocupados.length = 0;
-    g.drawImage(fundo, 0, 0);
+    atualizarMarcos();
+    opcoes?.atualizarLocais?.();
     const atual = estado(), eu = atual?.entidades.find(e => e.id === idLocal);
-    const etapa = orientacao?.destino ? proximaEtapa(reino, lugar, orientacao.destino, fase) : null;
+    const centro = foco ?? eu ?? inicial;
+    if (atlas) {
+      if (foco) refs?.observarMapa?.(foco);
+      mapa = janelaDoMapa(centro, c.width, c.height, 2.55 * escala);
+    }
+    if (!mostrarCursor) cursor = mapa.celula(c.width / 2, c.height / 2);
+    terreno(g, mapa, c.width, c.height);
+    const cx = c.width / 2, cy = c.height / 2;
+    const sombra = g.createRadialGradient(cx, cy, 160, cx, cy, Math.hypot(cx, cy));
+    sombra.addColorStop(0, '#160e0900'); sombra.addColorStop(1, '#160e0999');
+    g.fillStyle = sombra; g.fillRect(0, 0, c.width, c.height);
+    const destino = orientacao?.destino;
+    const etapa = !destino ? null : atlas ? etapaNoAtlas(reino, atlas.atlas, refs?.lugar() ?? lugar, destino) : proximaEtapa(reino, lugar, destino, fase);
     if (etapa?.ponto) {
       const b = mapa.ponto(etapa.ponto.x, etapa.ponto.y);
       g.strokeStyle = '#f6ce78'; g.lineWidth = 2; g.setLineDash([7, 6]);
@@ -136,22 +157,36 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
       g.setLineDash([]);
       g.strokeRect(b.x - 7, b.y - 7, 14, 14);
     }
-    const marcos = [...destinos, ...(atual ? marcosDoEstado(atual).filter((x) => x.tipo !== 'masmorra') : [])];
-    const barracas = acampamentos.map(a => ({ ...mapa.ponto(a.x, a.y), a }));
-    for (const p of barracas) ocupados.push({ x: p.x - 12, y: p.y - 25, largura: 24 });
-    for (const p of barracas) rotulo(p.a.barraca ? p.a.criador ?? 'Party' : 'Meu', p.x, p.y - 22, '#164e80');
-    for (const m of marcos) {
-      if (m.tipo === 'acampamento') continue;
+    const visivel = (m: MarcoDoMapa) => {
       const p = mapa.ponto(m.x, m.y);
-      desenharMarco(g, m.tipo, p.x, p.y, m.tipo === 'casa' ? 11 : 21);
+      return p.x >= 0 && p.x <= c.width && p.y >= 0 && p.y <= c.height && camadas[grupoDoMarco(m.tipo)];
+    };
+    const vivos = atual ? marcosDoEstado(atual).filter(m => m.tipo !== 'masmorra' && m.tipo !== 'acampamento'
+      && m.tipo !== 'noturno' && m.tipo !== 'mercador') : [];
+    const marcos = [...destinos, ...vivos].filter(visivel);
+    const pontos = refs ? referenciasVivas(refs, atual, eu, cidades).filter(p => camadas[p.tipo]) : [];
+    sinais = indicadores(pontos, mapa.ponto, eu ?? centro, c.width, c.height);
+    for (const p of sinais) ocupados.push({ x: p.x - 13, y: p.y - 13, largura: 26 });
+    for (const m of marcos) {
+      if (m.tipo === 'casa') continue;
+      const p = mapa.ponto(m.x, m.y);
+      ocupados.push({ x: p.x - 9, y: p.y - 11, largura: 18 });
+    }
+    for (const p of sinais) {
+      if (!p.borda || p.alvo.tipo === 'aliado') rotulo(p.alvo.nome, p.x, p.y, p.alvo.cor);
+    }
+    for (const m of marcos) {
+      if (m.tipo === 'casa') continue;
+      const p = mapa.ponto(m.x, m.y);
+      desenharMarco(g, m.tipo, p.x, p.y, 18);
     }
     // Só os lugares de passagem, de caça e os ninhos levam rótulo no papel; os serviços ficam no índice.
     for (const m of marcos) {
-      if (!m.rotulo || (!COM_ROTULO.has(m.tipo) && m.rotulo !== 'Mercador ambulante')) continue;
+      if (!m.rotulo || !COM_ROTULO.has(m.tipo)) continue;
       const p = mapa.ponto(m.x, m.y);
-      rotulo(m.rotulo, p.x, p.y, m.tipo === 'saida' ? '#2e5437' : m.tipo === 'ninho' ? '#82281d' : undefined);
+      rotulo(m.rotulo, p.x, p.y, m.tipo === 'saida' ? '#c6ffdb' : m.tipo === 'ninho' ? '#ffcfa1' : undefined);
     }
-    for (const p of pontos) {
+    if (camadas.marcas) for (const p of estrelas.visiveis()) {
       const q = mapa.ponto(p.x, p.y);
       g.fillStyle = '#ffe0a0'; g.beginPath();
       for (let i = 0; i < 10; i++) {
@@ -163,9 +198,9 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
     }
     const chefes: MarcoDoMapa[] = [];
     for (const entidade of atual?.entidades ?? []) {
-      if (entidade.id === idLocal) continue;
+      if (entidade.id === idLocal || (refs && aliadoDaParty(eu, entidade))) continue;
       const marcador = marcadorDaEntidade(ctx, idLocal, entidade, eu, atual ?? undefined);
-      if (!marcador) continue;
+      if (!marcador || (!camadas.inimigos && eu && relacao(eu, entidade, ctx.modo) === 'hostil')) continue;
       const p = mapa.ponto(entidade.x, entidade.y);
       if (marcador.chefe) {
         chefes.push({ tipo: 'chefe', x: p.x, y: p.y, rotulo: t('mapa.marco.chefe', { nome: entidade.nome, nivel: entidade.nivel }) });
@@ -178,28 +213,20 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
     }
     for (const p of chefes) {
       desenharMarco(g, 'chefe', p.x, p.y - 10, 24);
-      if (p.rotulo) rotulo(p.rotulo, p.x, p.y - 20, '#802615');
+      if (p.rotulo) rotulo(p.rotulo, p.x, p.y - 20, '#ffdc9e');
     }
-    for (const p of barracas) {
-      g.strokeStyle = '#183d5e';
-      g.lineWidth = 2;
-      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - 6); g.stroke();
-      desenharMarco(g, 'acampamento', p.x, p.y - 15, 24, p.a.cor);
-    }
-    if (eu) {
-      const p = mapa.ponto(eu.x, eu.y);
-      g.fillStyle = '#ffffff'; g.strokeStyle = '#13262d'; g.lineWidth = 3;
-      g.beginPath(); g.arc(p.x, p.y, 7, 0, Math.PI * 2); g.fill(); g.stroke();
-      g.strokeStyle = '#ffffff77'; g.lineWidth = 1; g.beginPath(); g.arc(p.x, p.y, 12, 0, Math.PI * 2); g.stroke();
-    }
+    for (const p of sinais) desenharIndicador(g, p);
+    if (eu) marcarJogador(g, mapa.ponto(eu.x, eu.y), 7);
+    if (!sinais.some(p => p.x < 98 && p.y < 78)) rosaDosVentos(g, 53, 37, 29);
     // 09/11/2026 (D-143): a lápide de quem morreu (5 min) e o ponto escolhido para o portal.
     const lapide = lapideAtiva(orientacao, Date.now());
-    if (lapide?.lugar === lugar) {
-      const q = mapa.ponto(lapide.ponto.x, lapide.ponto.y);
+    if (lapide && (lapide.lugar === lugar || (atlas && lapide.lugar.startsWith('regiao:')))) {
+      const p = estrelas.global(lapide.lugar, lapide.ponto);
+      const q = mapa.ponto(p.x, p.y);
       g.fillStyle = '#d9d4ff'; g.strokeStyle = '#1b1530'; g.lineWidth = 2;
       g.beginPath(); g.roundRect(q.x - 6, q.y - 12, 12, 16, [6, 6, 1, 1]); g.fill(); g.stroke();
       g.strokeStyle = '#1b1530'; g.beginPath(); g.moveTo(q.x, q.y - 9); g.lineTo(q.x, q.y); g.moveTo(q.x - 3, q.y - 6); g.lineTo(q.x + 3, q.y - 6); g.stroke();
-      rotulo(t('mundo.lapide.nome'), q.x, q.y, '#55386b');
+      rotulo(t('mundo.lapide.nome'), q.x, q.y, '#d9d4ff');
     }
     const alvo = escolha?.escolhido();
     if (alvo) {
@@ -212,6 +239,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
   };
   const marcar = (x: number, y: number) => {
     if (x < 0 || y < 0 || x >= fase.largura || y >= fase.altura) return;
+    if (atlas && tipoEm(fase, x, y) === 'vazio') return;
     if (escolha) {
       escolha.escolher({ x, y });
       desenhar();
@@ -219,7 +247,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
     }
     const q = mapa.ponto(x, y);
     const destino = destinos.find((m) => {
-      if (!m.rotulo || m.tipo === 'casa') return false;
+      if (!m.rotulo || m.tipo === 'casa' || !camadas[grupoDoMarco(m.tipo)]) return false;
       const p = mapa.ponto(m.x, m.y);
       return Math.hypot(p.x - q.x, p.y - q.y) < 13;
     });
@@ -227,31 +255,41 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
       seguir(destino);
       return;
     }
-    const perto = pontos.findIndex(p => { const a = mapa.ponto(p.x, p.y); return Math.hypot(a.x - q.x, a.y - q.y) < 14; });
-    if (perto >= 0) {
-      const marcado = pontos[perto];
-      const ativo = orientacao?.destino;
-      const selecionado = ativo?.lugar === lugar && ativo.ponto?.x === marcado?.x && ativo.ponto?.y === marcado?.y;
-      if (orientacao && marcado && !selecionado) {
-        orientacao.definir({ lugar, nome: t('mundo.mapa.ponto', marcado), ponto: marcado });
-        andar?.(marcado);
-      } else { pontos.splice(perto, 1); if (selecionado) orientacao?.definir(null); }
-    } else if (pontos.length < 50) {
-      pontos.push({ x, y });
-      orientacao?.definir({ lugar, nome: t('mundo.mapa.ponto', { x, y }), ponto: { x, y } });
-      andar?.({ x, y });
+    const perto = camadas.marcas && estrelas.visiveis().find(p => {
+      const a = mapa.ponto(p.x, p.y);
+      return Math.hypot(a.x - q.x, a.y - q.y) < 14;
+    });
+    const ponto = perto || { x, y };
+    const local = estrelas.local(ponto);
+    const ativo = orientacao?.destino;
+    if (perto && (!orientacao || (ativo?.lugar === local.lugar && ativo.ponto?.x === local.ponto.x && ativo.ponto.y === local.ponto.y))) {
+      estrelas.alterar(ponto, true);
+      orientacao?.definir(null);
+    } else if (perto || estrelas.alterar(ponto, false)) {
+      orientacao?.definir({ ...local, nome: t('mundo.mapa.ponto', local.ponto) });
+      andar?.(ponto);
     }
-    try { salvarOpcao(chave, JSON.stringify(pontos)); } catch { /* Armazenamento opcional. */ }
     desenhar();
   };
+  if (opcoes) {
+    opcoes.repintar = desenhar;
+    if (atlas) {
+      opcoes.ampliar = valor => { escala = valor; c.dataset.escala = String(escala); desenhar(); };
+      opcoes.centralizar = () => { foco = null; refs?.observarMapa?.(null); desenhar(); };
+      ligarArrastoDoMapa(c, () => true, (dx, dy) => {
+        const base = foco ?? estado()?.entidades.find(e => e.id === idLocal) ?? inicial;
+        const q = { x: base.x - (dy + dx / 2) / mapa.matriz.a, y: base.y - (dy - dx / 2) / mapa.matriz.a };
+        if (atlas.regiaoEm(q.x, q.y)) { foco = q; desenhar(); }
+      });
+    }
+  }
   c.addEventListener('click', e => {
     const r = c.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width * c.width, y = (e.clientY - r.top) / r.height * c.height;
-    for (const a of acampamentos) {
-      const pos = mapa.ponto(a.x, a.y);
-      if (a.abrir && Math.hypot(pos.x - x, pos.y - 15 - y) < 17) { a.abrir(); return; }
+    for (const a of sinais) {
+      if (a.alvo.abrir && Math.hypot(a.x - x, a.y - y) < a.lado * .68) { a.alvo.abrir(); return; }
     }
-    const p = mapa.celula((e.clientX - r.left) / r.width * c.width, (e.clientY - r.top) / r.height * c.height);
+    const p = mapa.celula(x, y);
     marcar(p.x, p.y);
   });
   c.addEventListener('keydown', e => {
@@ -259,7 +297,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
     if (delta) { e.preventDefault(); mostrarCursor = true; cursor = { x: Math.max(0, Math.min(fase.largura - 1, cursor.x + (delta[0] ?? 0))), y: Math.max(0, Math.min(fase.altura - 1, cursor.y + (delta[1] ?? 0))) }; desenhar(); }
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); marcar(cursor.x, cursor.y); }
   });
-  if (indice) preencherIndice(indice, destinos, seguir);
+
   desenhar();
   // Escondido (outra aba do painel), o mapa não redesenha.
   const timer = window.setInterval(() => {

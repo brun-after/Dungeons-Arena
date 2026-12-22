@@ -17,7 +17,15 @@ test('expande pelo minimapa, marca lugares e pontos e apaga a faixa em cinco seg
   const mapa = page.locator('.mapa-expandido');
   await expect(mapa).toBeVisible();
   const terreno = mapa.locator('.mapa-terreno');
-  const larguraInicial = await terreno.evaluate(canvas => canvas.clientWidth);
+  const tamanho = await mini.boundingBox();
+  expect(tamanho?.height).toEqual(tamanho?.width);
+  await mapa.getByText('Setas e filtros', { exact: true }).click();
+  const seta = mapa.getByRole('checkbox', { name: 'Seta no minimapa de Cidade mais próxima' });
+  await seta.check();
+  const cidades = mapa.getByRole('checkbox', { name: 'Mostrar no mapa · Cidade mais próxima' });
+  await cidades.uncheck();
+  await expect(mapa.getByRole('checkbox', { name: 'Mostrar no mapa · Aliados' })).toBeDisabled();
+  await mapa.getByText('Setas e filtros', { exact: true }).click();
   if (testInfo.project.name === 'celular') {
     await terreno.evaluate(canvas => {
       const tocar = (id: number, x: number) => new Touch({ identifier: id, target: canvas, clientX: x });
@@ -29,9 +37,13 @@ test('expande pelo minimapa, marca lugares e pontos e apaga a faixa em cinco seg
     await terreno.hover();
     await page.mouse.wheel(0, -120);
   }
-  await expect.poll(() => terreno.evaluate(canvas => canvas.clientWidth)).toBeGreaterThan(larguraInicial);
+  await expect.poll(() => terreno.evaluate(canvas => Number(canvas.getAttribute('data-escala')))).toBeGreaterThan(1);
   await mapa.getByRole('button', { name: 'Fechar', exact: true }).click();
   await mini.click();
+  await mapa.getByText('Setas e filtros', { exact: true }).click();
+  await expect(seta).toBeChecked();
+  await expect(cidades).toBeChecked();
+  await mapa.getByText('Setas e filtros', { exact: true }).click();
   await expect(mapa).toContainText('Você está em: Vila do Centro');
   await expect(mapa).toContainText('Reino do Eclipse');
   await mapa.getByRole('button', { name: 'Geografia do reino', exact: true }).click();
@@ -50,7 +62,7 @@ test('expande pelo minimapa, marca lugares e pontos e apaga a faixa em cinco seg
   await mini.click();
   const marcarPonto = async () => {
     const canvas = mapa.locator('.mapa-terreno');
-    // Centro do losango: funciona no desktop, celular e em qualquer escala CSS.
+    // Centro do mapa: funciona no desktop, celular e em qualquer escala CSS.
     await canvas.click({ position: await canvas.evaluate(c => ({ x: c.getBoundingClientRect().width * .5, y: c.getBoundingClientRect().height * .5 })) });
   };
   await marcarPonto();

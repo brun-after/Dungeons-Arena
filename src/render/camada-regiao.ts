@@ -123,7 +123,7 @@ export function criarCamadaDaRegiao(m: MeiosDaRegiao, fase: Fase, tema: Tema | n
   if (no2d) etapas.push(
     () => { if (fase.telhados?.length) telhados = criarTelhados(m.palco.entidades, fase, p, { altura: cfg.altura, perto: cfg.telhadoPerto }); },
     () => { if (enfeites) cenario = criarCenarioIso(m.palco.entidades, chao, fase, p, enfeites.pecas, m.camuflagem, m.fontesOcultas, dx, dy); },
-    () => { penhascos = criarPenhascosIso(m.palco.entidades, fase, p); },
+    () => { penhascos = criarPenhascosIso(m.palco.entidades, fase, p, m.palco.mundo); },
     () => { descidas = criarDescidasIso(m.palco.entidades, fase, p); },
   );
   return {

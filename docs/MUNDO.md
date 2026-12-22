@@ -325,8 +325,14 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
 - **No cliente** (marco 55): uma cena só no exterior. As regiões são geradas num trabalhador, a de onde o jogador
   está primeiro, e carimbadas na fase do atlas (`mundo/atlas-carimbo.ts`, o mesmo do servidor); cada uma é desenhada
   no lugar dela quando a vista chega perto (`ui/atlas-na-cena.ts`). A cena só troca para entrar num interior.
-- **Mapa e guia**: o mapa do terreno é o da região da zona onde se está; o guia vai ao cruzamento da próxima costura
-  pelo caminho a pé (`mundo/orientacao-atlas.ts`). O minimapa mostra 200 células em volta do jogador.
+- **Mapa e guia**. O minimapa circular e a aba Terreno acompanham a posição no atlas, mesmo nas divisas.
+  O desenho usa as alturas, os obstáculos, as estradas e a água da mesma grade que orienta o movimento.
+  Arraste o mapa para explorar, use a roda ou a pinça para mudar a escala e **Centralizar** para voltar ao jogador.
+  Ao marcar uma estrela, o jogo guarda o ponto na área da região correspondente. As estrelas antigas continuam válidas.
+  O guia indica o próximo cruzamento da rota a pé (`mundo/orientacao-atlas.ts`).
+- Em **Setas e filtros**, a coluna **Setas no minimapa** salva as preferências do perfil. A coluna **Neste mapa**
+  vale até fechar a janela. Os aliados continuam visíveis. O ícone da bolsa indica o mercador mais próximo,
+  o da fortaleza indica a cidade mais próxima e as tendas usam a cor de cada acampamento acessível.
 - **Medir no cliente**: `?bench=mundo&rota=vila_do_centro,encosta_do_leste,mar_de_areia,eclipse_almas` anda cruzando
   as costuras e mede o pior quadro em cada uma (também em `npm run bench`).
 - **Andares das masmorras** (marco 56): masmorra com mais de 6 salas tem andares (`andares` no reino, ou
@@ -408,7 +414,8 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
   Em abates das barreiras, itens raros ou melhores e itens de nível igual ou superior à média menos três vão direto
   para o baú pessoal. Se uma pilha não couber, o acampamento tenta o compartimento da party. Excedentes ficam no chão
   com o prazo normal do item. Itens comuns abaixo desse corte somem em cinco segundos. O XP fica público por três minutos.
-  A barraca azul localiza o acampamento no terreno e no minimapa. O atlas também marca as regiões onde você acampou.
+  No mapa, os acampamentos da conta têm tendas maiores que as barracas de outras equipes. A cor vem da lista
+  de locais acessíveis. A sala atualiza os marcadores quando muda o local ou o acesso à barraca.
   Quem atravessa as defesas pode levar uma unidade do baú pessoal ou, se ele estiver vazio, do compartilhado.
   Vigília, Guarda, Bastião e Fortaleza são neutros e bloqueiam inimigos até os níveis 15, 35, 60 e 100.
   Sem reforços, um selo neutro se rompe no 60º golpe de uma criatura do nível máximo protegido. Um elemental se rompe no 30º. Criaturas de nível menor podem causar menos desgaste. O círculo diário básico resiste a pelo menos quatro golpes.
