@@ -3,7 +3,8 @@
 **Versão:** 2.05 · **Data:** 23/12/2026
 
 > **Histórico**
-> - **2.05 (23/12/2026)** — D-235. O XP numa linha só do nível 1 ao 100, sem o corte do 20, o bônus por inimigo acima para toda criatura e o nível certo do monstro no Mundo.
+> - **2.05 (23/12/2026)** — D-235. O XP numa linha só do nível 1 ao 100, sem o corte do 20, o ritmo próprio de cada modo, o bônus por inimigo acima para toda criatura e o nível certo do monstro no Mundo.
+> - **2.04 (23/12/2026)** — D-234. Quem o selo do acampamento barra não entra mais saltando, puxado, trocado de lugar nem renascendo lá dentro.
 > - **2.03 (23/12/2026)** — D-233. O acesso ao acampamento da party vale para a conta até o dono revogar, com ou sem a party.
 > - **2.02 (23/12/2026)** — D-232, continuação. As runas das classes refeitas com o traço de lâmina e uma runa própria para cada dimensão.
 > - **2.01 (23/12/2026)** — D-232. As dimensões só com o nome, sem subtítulo, e Putrévia vira Toxívia.
@@ -7011,9 +7012,12 @@ travavam quem passava do 20:
 
 **Decisão.**
 - **Uma curva só** (`progression/curva-xp.ts`, `balance.xp.curva`), medida em abates de uma criatura comum do nível do
-  jogador: sair do nível n custa `3 + 4 × (n − 1)` abates. Cada nível pede 4 abates a mais que o anterior, do 1 ao 99.
-  `abatesPorNivel` é o botão do ritmo. Saem a tabela, o `nível × 100`, a curva longa e a faixa avançada. A
-  dificuldade volta a valer igual em todo nível (80, 100, 125 e 160%).
+  jogador: sair do nível n custa `3 + k × (n − 1)` abates. Cada nível pede k abates a mais que o anterior, do 1 ao 99.
+  Saem a tabela, o `nível × 100`, a curva longa e a faixa avançada. A dificuldade volta a valer igual em todo nível
+  (80, 100, 125 e 160%).
+- **Cada modo tem o seu ritmo** (o k), pedido do usuário: 4 na Campanha e no cooperativo (`abatesPorNivel`) e 6,25 no
+  Mundo (`abatesPorNivelXp` em `modos/mundo.json`). Os personagens dos dois são separados. Quem lê o custo do nível
+  pede a curva por `curvaDeXp(ctx)`; as funções não aceitam mais o balance inteiro.
 - **Inimigo acima rende mais, sempre.** +8% por nível acima do jogador, até +80%, para toda criatura e em todo modo com
   progressão. Antes era só do chefe de masmorra (D-138), que fica com o corte pela metade a cada repetição.
 - **Inimigo abaixo** segue pela metade a cada 10 níveis, com piso de 1. No Mundo, conta o nível do monstro que caiu; na
@@ -7025,22 +7029,44 @@ travavam quem passava do 20:
 - **XP guardado** (save 37, ficha do Mundo 4): a barra fica na mesma porcentagem, e o nível não muda.
 - O teto de XP por minuto do certificado sobe de 120 para 300, porque o nível alto agora rende o que deve.
 
-**Medido** (combate sem parar, Normal, equipamento raro, mediana das classes):
+**Medido** (combate sem parar, Normal, equipamento raro, mediana das classes, 8 sementes, comuns do próprio nível):
 
-| Nível | Antes (min) | Agora (min) |
-|---|---|---|
-| 10 | 1,4 | 2,1 |
-| 19 | 3,2 | 7,0 |
-| 20 | 27,2 | 6,2 |
-| 30 | 24,7 | 8,1 |
-| 50 | 41,4 | 12,1 |
-| 75 | 61,1 | 17,0 |
-| 99 | 82,9 | 22,4 |
-| Do 1 ao 100 | 65,4 h | 19,1 h |
+| Nível | Antes, na Campanha | Campanha | Mundo |
+|---|---|---|---|
+| 10 | 25 abates | 39 abates, 3,0 min | 59 abates, 4,6 min |
+| 20 | 348 abates | 79 abates, 6,0 min | 122 abates, 9,3 min |
+| 30 | 364 abates | 119 abates, 8,4 min | 184 abates, 13,1 min |
+| 50 | 679 abates | 199 abates, 11,9 min | 309 abates, 18,5 min |
+| 75 | 1.077 abates | 299 abates, 16,9 min | 466 abates, 26,4 min |
+| 99 | 1.460 abates | 395 abates, 25,1 min | 616 abates, 39,0 min |
+| Do 1 ao 100 | 67.700 abates | 19.700 abates, 20,5 h | 30.600 abates, 31,9 h |
 
-**Alternativas.** 3 abates por nível levariam ao 100 em cerca de 15 h de combate, e 5 em cerca de 25 h.
+A primeira medição, com uma semente só, dava 19,1 h na Campanha; é o « 19 h » do pedido. Caçar monstros 5 níveis acima
+encurta o Mundo para cerca de 25 h.
+
+**Em aberto.** No simulador, o Arqueiro e o Necromante abatem bem mais devagar que as outras classes, e sobem de nível
+no mesmo passo. Um estudo à parte vai dizer se é da classe ou do robô do simulador, antes de qualquer ajuste.
 
 **Fora.** A recompensa da Arena (15 × nível por abate, com teto por hora) e o XP fixo das missões do quadro não mudam.
+
+## D-234 — O selo do acampamento barra todos os caminhos para dentro (23/12/2026)
+
+**Problema.** Com um selo até o nível 15 de pé, um monstro de nível 9 entrou e matou quem estava lá dentro. A barreira só
+era consultada por quem andava, escalava ou dava o salto do Guerreiro. O avanço, o teleporte, o puxão, o empurrão e a
+troca de lugar mudam a posição direto: o Saltafaísca pousava a 2 células da fogueira. E a barreira só segurava quem
+vinha de fora: o monstro que renascia na origem dele, ou que já estava no lugar quando ela se erguia, ficava dentro.
+
+**Decisão.**
+- **O deslocamento pergunta à barreira.** `terrenoParaDeslocamento` recusa a célula dentro da barreira que barra o
+  corpo. O avanço para na borda: não atravessa o acampamento nem pousa ao lado do alvo. O mergulho, a cova, as
+  invocações dos monstros (`vizinhasLivres`), o poleiro do Velejador, a troca de lugar e a Transposição do Alquimista
+  seguem a mesma regra.
+- **O renascer espera.** O monstro cuja origem ficou dentro de um acampamento que o barra só volta quando a defesa cai.
+- **Quem está dentro sai.** A cada segundo, a defesa de pé põe na borda o monstro que ela barra (`porParaFora`). A
+  árvore que dorme fica.
+- **A bola do Floquinho** bate na barreira, sem ferir quem está do lado de dentro.
+
+**Fora.** O desgaste não mudou: o monstro barrado ainda gasta o círculo e o selo, e entra quando eles acabam.
 
 ## D-233 — O acesso ao acampamento da party não depende mais da party (23/12/2026)
 

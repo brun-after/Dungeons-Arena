@@ -219,7 +219,7 @@ for (const classe of CLASSES) for (const nivel of alto.niveis) {
   corpoAlto.push([classe, String(nivel), `${br(vitorias)}%`, br(tempo)]);
 }
 tabela('Níveis altos (equipamento raro do nível, Normal, duas sementes)', ['Classe', 'Nível', 'Vitórias', 'Tempo no comum (s)'], corpoAlto);
-const taxas = alto.ritmoNiveis.map((n) => mediana(CLASSES.map((c) => economiaPorMinuto(c, n, SEMENTES[0] ?? 1000, metas.comuns, 'normal', equipar('raro')).xp)));
+const taxas = alto.ritmoNiveis.map((n) => mediana(CLASSES.map((c) => SEMENTES.reduce((s, x) => s + economiaPorMinuto(c, n, x, metas.comuns, 'normal', equipar('raro')).xp, 0) / SEMENTES.length)));
 const taxaEm = (n: number): number => {
   const i = Math.max(0, alto.ritmoNiveis.findLastIndex((x) => x <= n));
   const a = alto.ritmoNiveis[i] ?? n;

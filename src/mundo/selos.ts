@@ -333,6 +333,17 @@ export function dentroDoAcampamento(estado: EstadoJogo, e: Entidade): boolean {
     o.tipo === 'fogueira' && Math.hypot(e.px - o.x, e.py - o.y) < (o.protecao?.raio ?? 3));
 }
 
+/** A defesa de pé deste acampamento barra `e`: o círculo barra todos; os selos, os jogadores e os monstros até o nível deles. */
+export function escudoBarra(estado: EstadoJogo, fogo: ObjetoNoMundo, e: Entidade): boolean {
+  const escudo = fogo.protecao;
+  return !!escudo && !aliadoDoEscudo(estado, fogo, e) && (escudo.circulo || escudo.selos.some(s => e.controlador !== 'ia' || protege(s, e.nivel)));
+}
+
+/** 23/12/2026 (D-234): o ponto está dentro de um acampamento cuja defesa barra `e`, venha ele de onde vier (o renascer). */
+export function acampamentoBarra(estado: EstadoJogo, e: Entidade, x: number, y: number): boolean {
+  return barreirasDoTick(estado).some(o => Math.hypot(o.x - x, o.y - y) < (o.protecao?.raio ?? 3) && escudoBarra(estado, o, e));
+}
+
 /** Consultar um possível lugar de chegada não conta como bater na barreira. */
 export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: number, registrarImpacto = true): boolean {
   for (const o of barreirasDoTick(estado)) {
@@ -342,7 +353,7 @@ export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: n
     if (!escudo || Math.abs(o.x - x) >= raio || Math.abs(o.y - y) >= raio) continue;
     const distancia = Math.hypot(o.x - x, o.y - y);
     if (distancia >= raio || distancia >= Math.hypot(o.x - e.px, o.y - e.py)) continue;
-    if (!aliadoDoEscudo(estado, o, e) && (escudo.circulo || escudo.selos.some(s => e.controlador !== 'ia' || protege(s, e.nivel)))) {
+    if (escudoBarra(estado, o, e)) {
       if (!registrarImpacto) return true;
       o.impactoRunicoTick = estado.tick;
       if (e.controlador !== 'ia') e.agressaoAcampamento = { objetoId: o.objetoId, tick: estado.tick };

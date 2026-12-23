@@ -14,6 +14,7 @@ import { aplicaAntifarmDeFase, xpDeCriatura, xpDoChefeDaDungeon } from './xp-ant
 import { morteSemTumulo, PREFIXO_NOITE, recompensaDaNoite } from '../mundo/noite';
 import { PREFIXO_FOCO } from '../mundo/focos';
 import { criarTumulo } from '../mundo/objetos-mundo';
+import { acampamentoBarra } from '../mundo/selos';
 import { novaMemoria } from '../combat/estado-tatico';
 import { colherMorto } from '../combat/necromancia';
 import { aoAbaterComEncarnacao } from '../combat/encarnacao-efeitos';
@@ -503,8 +504,9 @@ function processarRespawns(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Ev
     const pos = indice !== undefined && r.id === idDoInimigo(indice) ? ctx.fase.inimigos[indice] : undefined;
     const opcoes = pos ? opcoesDoPosicionado(ctx, preset, pos) : { habilidadesExtras: r.habilidades };
     const e = criarInimigo(preset, r.id, r.x, r.y, ctx.balance, { ...opcoes, nivel: r.nivel });
-    // Origem ocupada por quem bloqueia: o respawn espera a célula liberar.
-    if (!celulaLivrePara(e, r.x, r.y, estado.entidades, ctx.balance.colisao)) {
+    // Origem ocupada por quem bloqueia: o respawn espera a célula liberar. 23/12/2026 (D-234): ou debaixo de um
+    // acampamento cuja defesa barra quem volta.
+    if (!celulaLivrePara(e, r.x, r.y, estado.entidades, ctx.balance.colisao) || (ctx.modo.acampamento && acampamentoBarra(estado, e, r.x, r.y))) {
       pendentes.push(r);
       continue;
     }

@@ -24,7 +24,7 @@ Cada visita à fase constitui um encontro, iniciado na primeira aplicação ofen
 
 ## A curva de experiência
 
-23/12/2026 (D-235). Sair do nível n custa `3 + 4 × (n − 1)` abates de uma criatura comum do mesmo nível, do 1 ao 99, e a criatura de nível n rende `1 + 25% × (n − 1)` vezes o XP dela no nível 1 (`balance.xp.curva`, `progression/curva-xp.ts`). Não há faixa em que o ganho mude de regra.
+23/12/2026 (D-235). Sair do nível n custa `3 + k × (n − 1)` abates de uma criatura comum do mesmo nível, do 1 ao 99, com k = 4 na Campanha e no cooperativo e 6,25 no Mundo, e a criatura de nível n rende `1 + 25% × (n − 1)` vezes o XP dela no nível 1 (`balance.xp.curva`, `progression/curva-xp.ts`). Não há faixa em que o ganho mude de regra.
 
 A criatura **acima** do jogador rende 8% a mais por nível de diferença, até 80%. Um abate rende no máximo um nível inteiro de quem o recebe.
 

@@ -48,7 +48,8 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - **Sem atributo de classe** (D-155): a classe cresce nos estilos (`estilos.json → melhorias`, `progression/dominio.ts`);
   não volte a pôr `dominio` em `Atributos`.
 - **XP numa linha só** (D-235): o custo do nível e o XP da criatura saem de `progression/curva-xp.ts` e `balance.xp.curva`
-  (em abates de um comum do nível), sem faixa que mude a regra num nível; o ritmo é `abatesPorNivel`. A diferença de
+  (em abates de um comum do nível), sem faixa que mude a regra num nível. O ritmo é do modo (`abatesPorNivel` na
+  Campanha, `abatesPorNivelXp` em `modos/mundo.json`): leia a curva por `curvaDeXp(ctx)`. A diferença de
   nível fica só em `xpDeCriatura` (`progression/xp-antifarm.ts`). Mudou a curva, converta o XP guardado (`save/migracao-xp.ts`).
 - **Relevo pelo desnível** (marco 42, D-176): quem anda, salta, voa ou atira consulta `world/relevo.ts`; não compare
   alturas soltas no código. Na tela, a altura do chão vem de `render/relevo-tela.ts`, e o `zIndex` usa o `z` da

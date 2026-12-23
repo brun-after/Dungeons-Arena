@@ -2,7 +2,7 @@ import { monstroDoErmo } from './magias-fogueira';
 import { raioDoAcampamento } from './acampamento-party';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
-import { vivo } from '../entities/entidade';
+import { posicionar, vivo, type Entidade } from '../entities/entidade';
 import { atacarPeloSelo } from './ataques-de-selo';
 import { construirEfeito } from '../combat/registro-efeitos';
 import { planejarCaminho } from '../world/movimento';
@@ -10,9 +10,15 @@ import { fogoAceso } from '../world/fogo-aceso';
 import type { AcampamentoDaFicha } from './acampamento-sala';
 import { diaDoCiclo } from './ciclo';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
-import { aplicarEfeito, multiplicadorCuraRecebida } from '../combat/efeitos';
+import { anotarDeslocamento, aplicarEfeito, multiplicadorCuraRecebida } from '../combat/efeitos';
+import { invalidarVizinhanca } from '../entities/vizinhanca';
+import { celulaLivrePara } from '../world/colisao';
+import { passavel } from '../world/fase';
+import { emPassagem } from '../world/passagem';
+import { emRefugio } from '../world/refugio';
+import { temTronco } from '../world/troncos';
 import { donoDoAcampamento } from './acampamento';
-import { CIRCULO_DO_DIA, SELOS, aliadoDoEscudo, protege, seloAtual, type SeloAtivo } from './selos';
+import { CIRCULO_DO_DIA, SELOS, acampamentoBarra, aliadoDoEscudo, escudoBarra, protege, seloAtual, type SeloAtivo } from './selos';
 
 import type { RegiaoDoMundo } from './reino';
 import { aleatorio, escolher, criarRng, hashTexto, inteiro } from '../core/rng';
@@ -119,6 +125,39 @@ export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: stri
   a.simuladoAteMs = agora;
 }
 
+/** A célula livre mais perto de `e` logo além da borda da barreira. */
+function foraDaBarreira(estado: EstadoJogo, ctx: ContextoSimulacao, fogo: ObjetoNoMundo, raio: number, e: Entidade): { x: number; y: number } | null {
+  const alcance = Math.ceil(raio) + 4;
+  let melhor: { x: number; y: number } | null = null, menor = Infinity;
+  for (let dy = -alcance; dy <= alcance; dy++) for (let dx = -alcance; dx <= alcance; dx++) {
+    const x = fogo.x + dx, y = fogo.y + dy, d = Math.hypot(x - e.px, y - e.py);
+    if (d >= menor || Math.hypot(dx, dy) < raio || !passavel(ctx.fase, x, y) || temTronco(ctx.fase, x, y) || emRefugio(ctx.fase, x, y) || emPassagem(ctx.fase, x, y)
+      || acampamentoBarra(estado, e, x, y) || !celulaLivrePara(e, x, y, estado.entidades, ctx.balance.colisao)) continue;
+    melhor = { x, y };
+    menor = d;
+  }
+  return melhor;
+}
+
+/**
+ * 23/12/2026 (D-234): a barreira só segurava quem viesse de fora. O monstro que ela barra e que já estava dentro quando
+ * ela se ergueu (a sala refeita sobre a origem dele, o círculo que renova, o selo novo, a barraca que alarga) é posto
+ * para fora. A árvore que dorme fica: é parte do lugar.
+ */
+function porParaFora(estado: EstadoJogo, ctx: ContextoSimulacao, fogo: ObjetoNoMundo, raio: number, saida: EventoSimulacao[]): void {
+  for (const e of estado.entidades) {
+    if (Math.hypot(e.px - fogo.x, e.py - fogo.y) >= raio || !vivo(e) || e.emDialogo || e.quedaPortal || e.arvore?.modo === 'dormindo'
+      || !monstroDoErmo(e, ctx) || !escudoBarra(estado, fogo, e)) continue;
+    const lugar = foraDaBarreira(estado, ctx, fogo, raio, e);
+    if (!lugar) continue;
+    const { x, y } = e;
+    posicionar(e, lugar.x, lugar.y);
+    invalidarVizinhanca(estado);
+    fogo.impactoRunicoTick = estado.tick;
+    anotarDeslocamento(saida, estado.tick, e, x, y, { id: 'selo:' + fogo.objetoId, x: fogo.x, y: fogo.y }, 'empurrao');
+  }
+}
+
 /** D-218: `aliados` são as chaves dos outros personagens da conta do dono (aliados sem precisar de party). */
 export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, fogo: ObjetoNoMundo, a: AcampamentoDaFicha, agora: number, saida: EventoSimulacao[] = [], grupoDoDono?: string | null, aliados: readonly string[] = []): void {
   atualizarCirculo(a, agora, ctx);
@@ -221,4 +260,5 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
 
   }
   fogo.protecao = { grupo: grupoDoDono === undefined ? estado.entidades.find(e => e.bolsa?.personagemId === donoDoAcampamento(fogo))?.grupo ?? null : grupoDoDono, circulo: (a.circulo ?? 0) > 0, selos: atual && atual.vida > 0 ? [atual.tipo] : [], raio: limite, ...(aliados.length && { aliados: [...aliados] }) };
+  porParaFora(estado, ctx, fogo, limite, saida);
 }

@@ -3,7 +3,7 @@
 **Versão:** 1.17 · **Data:** 23/12/2026
 
 > **Histórico**
-> - **1.17 (23/12/2026)** — D-235: o XP do monstro pelo nível dele, com bônus para os que estão acima do seu.
+> - **1.17 (23/12/2026)** — D-235: o XP do monstro pelo nível dele, com bônus para os que estão acima do seu, e o ritmo de subida próprio do Mundo.
 > - **1.16 (23/12/2026)** — D-231: a saída ao fechar a página, a queda de 10 s, a animação de desconexão, o teto de ouro e o limite do mercado.
 > - **1.15 (17/12/2026)** — Amigos, guildas, convites pela lista e canal de guilda.
 > - **1.14 (14/12/2026)**: D-229: cada cidade abre no seu dia, o portal até a fechada e a escolha de onde nascer ao entrar.
@@ -75,7 +75,8 @@ D-129 ([DECISOES.md](DECISOES.md)); aqui fica como jogar, como rodar e onde mexe
     A XP de quem abate é dividida com quem está perto, os do grupo
     aparecem em azul no minimapa, nunca se ferem (nem no PvP) e entram juntos nas masmorras.
     O XP depende do nível do monstro: acima do seu, rende 8% a mais por nível, até 80%; abaixo, cai pela metade a cada
-    10 níveis. Depois do 70, o nível dos monstros mais fortes do mundo aberto, você conta como 70 e não perde XP por ter subido;
+    10 níveis. Depois do 70, o nível dos monstros mais fortes do mundo aberto, você conta como 70 e não perde XP por ter subido.
+    Subir no Mundo é mais longo que na Campanha: cerca de 32 horas de combate até o 100, contra umas 20;
   - **troca** com quem está a até 4 células: cada um põe itens e ouro, os dois confirmam e o servidor troca tudo de
     uma vez. Desde o D-205 a janela mostra os dois lados como inventários; em vez de dar ouro, um lado pode **cobrar**
     um valor (o outro paga, faz uma contraproposta ou recusa), e a troca tem um chat próprio que cada um pode
