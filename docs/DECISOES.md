@@ -1,8 +1,10 @@
 # Decisões de projeto
 
-**Versão:** 2.00 · **Data:** 23/12/2026
+**Versão:** 2.02 · **Data:** 23/12/2026
 
 > **Histórico**
+> - **2.02 (23/12/2026)** — D-232, continuação. As runas das classes refeitas com o traço de lâmina e uma runa própria para cada dimensão.
+> - **2.01 (23/12/2026)** — D-232. As dimensões só com o nome, sem subtítulo, e Putrévia vira Toxívia.
 > - **2.00 (23/12/2026)** — D-231. Saída do Mundo ao fechar a página, animação de desconexão e correções de segurança e de gravação do servidor.
 > - **1.99 (21/12/2026)** — D-230. Entrada pelo portal e retirada da Arena, do treino contra bot e do editor de fases.
 > - **1.98 (15/12/2026)** — D-215 e D-223. Balanceamento do Frasco de Essência e das formas do Druida, equipamento do simulador e volta da cobrança de todas as metas.
@@ -6992,6 +6994,35 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-232 — As dimensões só com o nome, e Toxívia no lugar de Putrévia (23/12/2026)
+
+**Problema.** Cada dimensão aparecia com um subtítulo ("Putrévia, a Fermentada") na entrada das masmorras, no aviso do
+chefe e no monstruário. O nome Putrévia também já não agradava.
+
+**Decisão.**
+- As nove dimensões aparecem só com o nome. O campo `epiteto` sai de `dimensoes.json` e do tipo `Dimensao`.
+- Putrévia passa a se chamar **Toxívia**. O id `putrevia` fica, como o `aventureiro` do Druida, porque os inimigos, as
+  fontes e a alquimia apontam para ele.
+
+### D-232, continuação: as runas novas das classes e das dimensões (23/12/2026)
+
+**Problema.** As runas das classes eram linhas de uma espessura só: sumiam nos tamanhos pequenos e pareciam ícones de
+geometria. A do Druida ainda era o falcão do Aventureiro. A dimensão não tinha runa: usava a do elemento do sotaque, a
+mesma que acende nas magias.
+
+**Decisão** (as opções foram desenhadas em pares e o usuário escolheu uma a uma).
+- **O traço de lâmina** (`render/tracos-lamina.ts`): a runa é feita de polígonos cheios com a largura que engrossa e
+  afina. O tipo `Traco` ganha `forma`, desenhada no Pixi, no SVG (`ui/runa-dom.ts`), no canvas das texturas
+  (`vfx/pintura.ts`) e na fonte (`tools/fonte/runas.ts`). As runas dos elementos seguem em linhas.
+- **Em tamanho pequeno** (abaixo de 40 px: a runa sobre a cabeça e o selo do chefe), a cor ganha 0,6 px e o contorno escuro
+  desce de 3 para 2,4 px (`FORMA_PEQUENA`); sem isso, o contorno fechava os vãos e a runa ficava apagada.
+- **As classes** levam um losango, a alma: Guerreiro (espada com guarda de chifres), Mago (triângulo com um elemento em
+  cada ponta), Arqueiro (flecha na mira partida), Necromante (almas que se erguem da foice), Alquimista (mercúrio no
+  círculo traçado) e Druida (galhada com a raiz em garras). As cores não mudam.
+- **As dimensões** (`render/runas-dimensoes.ts`) levam a fenda no centro; em Fulgúria, o raio é a fenda. Na fonte, elas
+  ocupam U+E020 em diante, na ordem de `DIMENSOES_DA_FONTE`. O medalhão da entrada, os avisos e o selo do chefe pedem a
+  runa pelo id da dimensão, nunca pelo `sotaque`.
 
 ## D-231 — Sair do Mundo de verdade, a animação de desconexão e a segurança do servidor (23/12/2026)
 
