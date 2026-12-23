@@ -13,7 +13,7 @@ import { liquidoDaVenda } from '../../src/mundo/mercado';
 import type { AcaoSocial, ResultadoDoMercado } from '../../src/mundo/pendencias';
 import { PersistenciaEmMemoria } from '../../server/persistencia-mundo';
 import { atenderMercado, atenderSocial } from '../../server/mundo-servicos';
-import { CoordenadorDoMundo } from '../../server/salas/sala-mundo';
+import { CoordenadorDoMundo } from '../../server/coordenador-mundo';
 import { CONTEUDO } from '../apoio/fases';
 
 function ficha(nome: string): FichaDoMundo {

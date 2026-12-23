@@ -15,7 +15,7 @@ import type { GrupoDoMundo } from '../src/mundo/grupos';
 import { anuncioVisto, aReceber, casaBusca, liquidoDaVenda, type Anuncio } from '../src/mundo/mercado';
 import type { PendenciaDoMundo, ResultadoDoMercado } from '../src/mundo/pendencias';
 import { registrarLog } from './metricas';
-import type { CoordenadorDoMundo } from './salas/sala-mundo';
+import type { CoordenadorDoMundo } from './coordenador-mundo';
 
 type Social = Extract<PendenciaDoMundo, { tipo: 'social' }>;
 type PedidoDoMercado = Extract<PendenciaDoMundo, { tipo: 'mercado' }>;

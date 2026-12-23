@@ -212,7 +212,7 @@ manualmente:
   entidades, rejeições, reconexões e memória.
 - **`GET /metricas`** (JSON agregado, sem dado pessoal):
   - processo: RSS, heap, uptime e atraso do agendador p95/p99;
-  - cada sala: código, tipo, fase, jogadores, tick, banda, fila, entidades, rejeições e reconexões.
+  - cada sala (sem o código, que é a chave de entrada dos grupos, D-231): tipo, fase, jogadores, tick, banda, fila, entidades, rejeições e reconexões.
 
   Para conferir do seu PC:
 

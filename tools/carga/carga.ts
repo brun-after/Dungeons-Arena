@@ -212,9 +212,10 @@ async function amostrarMetricas(): Promise<void> {
     if (!r.ok) return;
     const m = (await r.json()) as {
       processo: { rssMb: number; heapMb: number; atrasoAgendadorP95Ms: number };
-      porSala: { codigo: string; tickP95Ms?: number; tickP99Ms?: number }[];
+      porSala: { clientes: number; tickP95Ms?: number; tickP99Ms?: number }[];
     };
-    const sala = m.porSala.find((x) => x.codigo === codigo);
+    // 23/12/2026 (D-231): o servidor não mostra mais o código; a sala da carga é a mais cheia.
+    const sala = [...m.porSala].sort((a, b) => b.clientes - a.clientes)[0];
     amostras.push({
       s: Math.round((performance.now() - inicio) / 1000),
       rssMb: m.processo.rssMb,

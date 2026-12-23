@@ -364,7 +364,13 @@ export type EventoSimulacao =
   | { t: 'zonaDoChefe'; tick: number; id: EntidadeId; tipo: string; x: number; y: number; raio: number; ateTick: number }
   | { t: 'regraDoChefe'; tick: number; id: EntidadeId; regra: string; ateTick: number }
   | { t: 'fenda'; tick: number; id: EntidadeId; dimensao: string; x: number; y: number }
-  | { t: 'surgiu'; tick: number; id: EntidadeId };
+  | { t: 'surgiu'; tick: number; id: EntidadeId }
+  /**
+   * 23/12/2026 (D-231): o personagem de alguém saiu do Mundo (saiu do jogo, ou caiu e o corpo foi recolhido), com as
+   * invocações (`junto`), e a volta de quem reconectou. A entidade já não está no estado: a posição vai no evento.
+   */
+  | { t: 'desconectou'; tick: number; id: EntidadeId; x: number; y: number; junto?: EntidadeId[] }
+  | { t: 'reconectou'; tick: number; id: EntidadeId; x: number; y: number };
 
 /** Mapa evento -> payload para o `Barramento`. */
 export type EventosDaSimulacao = { [E in EventoSimulacao as E['t']]: E };

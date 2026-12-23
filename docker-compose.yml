@@ -23,6 +23,8 @@ services:
       SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY:-}
     # Marco 16: o servidor não leva a VM junto se algo crescer demais (o Node fica em 512 MB de heap, Dockerfile).
     mem_limit: 700m
+    # 23/12/2026 (D-231): ao encerrar, o servidor espera as gravações do Mundo (até 15 s). O padrão do Docker, 10 s, matava antes.
+    stop_grace_period: 30s
     logging:
       driver: json-file
       options:

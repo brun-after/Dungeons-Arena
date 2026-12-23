@@ -9,9 +9,11 @@ import { conferirPersonagem } from '../src/coop/personagem';
 //   POST /relatorios    → relatório anônimo do teste com pessoas (marco 7A, D-044)
 //   POST /desempenho    → relatório anônimo de desempenho do `?perf=1` (07/12/2026, D-219)
 //   POST /certificar    → marco 17 (D-063): certifica o personagem (corpo `{personagem, anterior}`, texto JSON)
+//   POST /mundo/sair    → 23/12/2026 (D-231): a página que fecha avisa que saiu (corpo: a chave de reconexão da sessão)
 //   GET /mundo/personagens → marco 29 (D-128): os personagens do Mundo da conta (cabeçalho `Authorization: Bearer`)
 //   GET /metricas       → marco 16 (D-062): processo (memória, uptime, atraso do agendador) e cada sala (tick,
-//                         jogadores, banda, filas, entidades, rejeições, reconexões); agregado, sem dado pessoal
+//                         jogadores, banda, filas, entidades, rejeições, reconexões); agregado, sem dado pessoal e
+//                         sem o código da sala, que é a chave de entrada dos grupos (D-231)
 // O matchmaking do Colyseus continua nas rotas padrão (/matchmake/...).
 
 import { MercadoEmMemoria, MercadoSupabase, type LojaDoMercado } from './mercado-mundo';
@@ -19,6 +21,7 @@ import http from 'node:http';
 import { createEndpoint, createRouter, defineRoom, defineServer, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { MAX_BYTES_MENSAGEM, versaoDoConteudo } from '../src/arena/protocolo';
+import { lerCorpo } from './corpo';
 import { codigoValido, LimiteDeTentativas, normalizarCodigo } from './codigo-sala';
 import { monitorarAgendador, registrarLog } from './metricas';
 import { SalaColyseusBase } from './salas/sala-base';
@@ -27,7 +30,8 @@ import { contextoDaArena } from '../src/arena/contexto-arena';
 import { receberDesempenho, receberRelatorio, type PedidoDeRelatorio } from './relatorios';
 import { SalaCampanhaColyseus } from './salas/sala-campanha';
 import { SalaLivreColyseus } from './salas/sala-livre';
-import { CoordenadorDoMundo, reinoDoMundo, SalaMundoColyseus } from './salas/sala-mundo';
+import { CoordenadorDoMundo, reinoDoMundo } from './coordenador-mundo';
+import { SalaMundoColyseus } from './salas/sala-mundo';
 import { conteudoOficial } from '../src/core/conteudo';
 import { resumoDosAcampamentos } from '../src/mundo/resumo-acampamentos';
 import { PersistenciaEmMemoria, PersistenciaSupabase, slotPermitido, slotValido, type PersistenciaMundo } from './persistencia-mundo';
@@ -54,6 +58,12 @@ export interface OpcoesServidor {
 /** Teto do corpo do `/certificar` (um personagem com a mochila cheia cabe com folga). */
 const MAX_CORPO_CERTIFICADO = 64 * 1024;
 
+/** 23/12/2026 (D-231): o nome digitado na exclusão (24 letras, com folga para os acentos) e a chave de quem sai. */
+const MAX_CORPO_CURTO = 256;
+/** Quanto o encerramento espera pelas gravações (o Docker dá 30 s antes de matar o processo, docker-compose.yml). */
+const PRAZO_GRAVACOES_MS = 15_000;
+const REGRAVAR_A_CADA_MS = 10_000;
+
 const MB = 1024 * 1024;
 const arredondar = (v: number) => Math.round(v * 10) / 10;
 
@@ -78,6 +88,9 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
   SalaColyseusBase.limites = {
     maxSalas: o.maxSalas ?? 6,
     criacao: new LimiteDeTentativas(o.criacoesPorMinuto ?? 6, 60_000),
+    // Folga para muita gente atrás do mesmo endereço e para a carga (40 bots de uma máquina só).
+    entradasPorOrigem: new LimiteDeTentativas(120, 60_000),
+    entradasPorConta: new LimiteDeTentativas(12, 60_000),
     agendador,
     certificador,
   };
@@ -94,6 +107,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
   // 09/11/2026 (D-144): as regiões montadas de antemão (a primeira sala de cada uma não trava o servidor).
   if (o.aquecerMundo) coordenador.aquecer();
   const limiteMundo = new LimiteDeTentativas(30, 60_000);
+  const limiteSaidas = new LimiteDeTentativas(120, 60_000);
   const httpServer = http.createServer();
   const inicio = Date.now();
 
@@ -148,7 +162,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
       origem: req.headers.get('origin'),
       chaveLimite: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local',
       tamanho: tamanho === null ? null : Number(tamanho),
-      texto: () => req.text(),
+      texto: (maxBytes) => lerCorpo(req, maxBytes),
     };
   };
   const relatorios = createEndpoint('/relatorios', { method: 'POST', disableBody: true }, async (ctx) => {
@@ -171,8 +185,8 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     if (!req) return resposta(400, { ok: false, motivo: 'sem_corpo' });
     const origem = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
     if (!limiteCertificacao.permitir(origem, Date.now())) return resposta(429, { ok: false, motivo: 'muitas_tentativas' });
-    const texto = await req.text();
-    if (texto.length > MAX_CORPO_CERTIFICADO) return resposta(413, { ok: false, motivo: 'grande_demais' });
+    const texto = await lerCorpo(req, MAX_CORPO_CERTIFICADO);
+    if (texto === null) return resposta(413, { ok: false, motivo: 'grande_demais' });
     let corpo: unknown;
     try {
       corpo = JSON.parse(texto);
@@ -215,7 +229,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     const slot = Number(ctx.params.slot);
     if (!slotValido(slot) || !await slotPermitido(persistencia, conta, slot)) return resposta(400, { ok: false, motivo: 'slot_invalido' });
     // Nome digitado na confirmação; texto simples dispensa serialização de uma ficha no cliente.
-    const nome = await req?.text() ?? '';
+    const nome = (req && await lerCorpo(req, MAX_CORPO_CURTO)) ?? '';
     if (!nome || nome.length > 24) return resposta(400, { ok: false, motivo: 'nome_diferente' });
     try {
       const motivo = await coordenador.excluir(conta, slot, nome);
@@ -223,6 +237,17 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     } catch {
       return resposta(503, { ok: false, motivo: 'indisponivel' });
     }
+  });
+
+  // 23/12/2026 (D-231): a reserva da saída, para quando o WebSocket não leva o aviso (a página fechando, a rede
+  // travada). Sem conta nem token: a chave é a de reconexão, de uma sessão só. A resposta não diz se ela existia.
+  const sairDoMundo = createEndpoint('/mundo/sair', { method: 'POST', disableBody: true }, async (ctx) => {
+    const req = ctx.request;
+    const origem = req?.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+    if (!limiteSaidas.permitir(origem, Date.now())) return resposta(429, { ok: false, motivo: 'muitas_tentativas' });
+    const [sala, chave] = ((req && await lerCorpo(req, MAX_CORPO_CURTO)) ?? '').split(':');
+    if (sala && chave && coordenador.sairPelaChave(sala, chave)) registrarLog('mundo_saida_por_fora', {});
+    return resposta(200, { ok: true });
   });
 
   const metricas = createEndpoint('/metricas', { method: 'GET' }, async () => {
@@ -241,7 +266,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
       limites: { maxSalas: SalaColyseusBase.limites?.maxSalas ?? null },
       salas: salas.length,
       clientes: salas.reduce((s, x) => s + x.clients, 0),
-      porSala: salas.map((s) => ({ codigo: s.roomId, nome: s.name, clientes: s.clients, ...((s.metadata ?? {}) as Record<string, unknown>) })),
+      porSala: salas.map((s) => ({ nome: s.name, clientes: s.clients, ...((s.metadata ?? {}) as Record<string, unknown>) })),
     });
   });
 
@@ -251,7 +276,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
       campanha: defineRoom(SalaCampanhaColyseus),
       mundo: defineRoom(SalaMundoColyseus).filterBy(['lugar', 'instancia']),
     },
-    routes: createRouter({ saude, saudeMundo, buscarSala, listarSalas, relatorios, desempenho, metricas, certificar, personagensMundo, excluirPersonagemMundo }),
+    routes: createRouter({ saude, saudeMundo, buscarSala, listarSalas, relatorios, desempenho, metricas, certificar, personagensMundo, excluirPersonagemMundo, sairDoMundo }),
     transport: new WebSocketTransport({ server: httpServer, maxPayload: o.maxPayload ?? MAX_BYTES_MENSAGEM + 4096 }),
     greet: false,
     gracefullyShutdown: false,
@@ -261,6 +286,8 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     void coordenador.comercio.salvar().catch(() => { registrarLog('mundo_gravacao_falhou',{motivo:'comercio'}); });
   },5000);
   relogioComercio.unref();
+  const relogioDasFalhas = setInterval(() => { coordenador.regravarFalhas(); }, REGRAVAR_A_CADA_MS);
+  relogioDasFalhas.unref();
   let emAndamento: Promise<void> | undefined;
   const relogioDosAcampamentos = setInterval(() => {
     emAndamento ??= coordenador.atualizarAcampamentosAusentes()
@@ -277,7 +304,12 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
       clearInterval(relogioDosAcampamentos);
       await emAndamento;
       clearInterval(relogioComercio);
+      clearInterval(relogioDasFalhas);
+      // 23/12/2026 (D-231): as fichas de agora entram na fila antes de as salas fecharem, e o processo espera por elas.
+      coordenador.guardarTodos();
       await servidor.gracefullyShutdown(false);
+      const restaram = await coordenador.esvaziarGravacoes(PRAZO_GRAVACOES_MS);
+      if (restaram) registrarLog('mundo_gravacoes_perdidas', { quantas: restaram });
       await coordenador.comercio.salvar();
     },
   };
