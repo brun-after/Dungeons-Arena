@@ -1,5 +1,7 @@
 import { lerHistoricoXp } from '../progression/xp-antifarm';
-import { conteudoOficial } from '../core/conteudo';
+import { conteudoOficial, type Conteudo } from '../core/conteudo';
+import { parametros } from '../combat/movimentos-dados';
+import { ticksDe } from '../core/tempo';
 import { BALANCE_PADRAO } from '../core/contexto';
 import { recalcularFicha } from '../progression/derivados';
 // Save da campanha (§3.5). Marco 6B (13/10/2026). Puro: sem IndexedDB, sem DOM (tsconfig.nucleo).
@@ -591,6 +593,30 @@ export function lerRefFase(v: unknown): RefFase | null {
   return null;
 }
 
+/** 23/12/2026: saves antigos podiam trazer os ticks absolutos de outra fase, inclusive de cargas já vencidas. */
+function corrigirRecargasDeMovimento(estado: EstadoJogo, conteudo: Conteudo): EstadoJogo {
+  const tick = estado.tick;
+  const entidades = estado.entidades.map(e => {
+    if (!ehObjeto(e) || !e.bolsa || !e.movimentoClasse) return e;
+    const mc = e.movimentoClasse;
+    const cargas = new Map(Object.entries(mc.cargas));
+    for (const m of conteudo.movimentos.get(e.bolsa.classeId) ?? []) {
+      const fins = cargas.get(m.id);
+      if (!Array.isArray(fins) || !fins.length) continue;
+      // Uma carga pode ter sido gasta em combate, antes de trocar de equipamento.
+      const fator = m.principal ? 1 : Math.max(1, BALANCE_PADRAO.movimentoClasse.recargaEmCombatePct / 100);
+      const limite = tick + ticksDe(parametros(m, e.nivel).recargaMs * fator);
+      const validos = fins.filter(t => t <= limite);
+      if (validos.length) cargas.set(m.id, validos);
+      else cargas.delete(m.id);
+    }
+    const movimentoClasse = { ...mc, cargas: Object.fromEntries(cargas) };
+    if (mc.modo && mc.modo.desdeTick > tick) delete movimentoClasse.modo;
+    return { ...e, movimentoClasse };
+  });
+  return { ...estado, entidades };
+}
+
 /**
  * Lê um registro vindo do banco ou de um arquivo importado: migra até a versão atual e confere a
  * forma antes de qualquer gravação (§3.5). `alvo` e `migracoes` são parâmetros para o teste.
@@ -628,9 +654,11 @@ export function lerRegistro(bruto: unknown, migracoes: Readonly<Record<number, M
   if (!estadoOk) return { ok: false, erro: 'estado' };
   if (temNaoFinito(r)) return { ok: false, erro: 'nao_finito' };
   const contexto = alvo >= 34 ? { conteudo: conteudoOficial(), balance: BALANCE_PADRAO } : null;
-  const preparar = (estado: unknown) => contexto
-    ? prepararMagos(prepararDruidas(estado as EstadoJogo, contexto), contexto)
-    : estado as EstadoJogo;
+  const preparar = (estado: unknown) => {
+    if (!contexto) return estado as EstadoJogo;
+    const preparado = prepararMagos(prepararDruidas(estado as EstadoJogo, contexto), contexto);
+    return corrigirRecargasDeMovimento(preparado, contexto.conteudo);
+  };
   const est = ehObjeto(r.estatisticas) ? r.estatisticas : {};
   return {
     ok: true,
