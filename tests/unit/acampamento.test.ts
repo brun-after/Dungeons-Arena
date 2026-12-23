@@ -522,7 +522,7 @@ it('a defesa neutra bloqueia sem dano e a estaca atinge só até o teto de níve
   const { estado, ctx, fogo } = montar();
   const preset = CONTEUDO.presets.get('goblin');
   if (!preset) throw new Error('preset');
-  const inimigo = criarInimigo(preset, 'invasor', fogo.x + 2, fogo.y, ctx.balance);
+  const inimigo = criarInimigo(preset, 'invasor', fogo.x + 4, fogo.y, ctx.balance);
   inimigo.nivel = 35;
   estado.entidades.push(inimigo);
   const hp = inimigo.hp;

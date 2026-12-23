@@ -16,10 +16,13 @@ import { passavel } from '../world/fase';
 import { desnivel, passaDesnivel } from '../world/relevo';
 import { caminho } from '../world/navegacao';
 import { suavizarCaminho } from '../world/corpo';
+import { seloImpedePasso } from '../mundo/selos';
 
 export function terrenoParaDeslocamento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, x: number, y: number): boolean {
   // Marco 42 (15/11/2026, D-176): o deslocamento sobe no máximo o muro baixo (como o salto); desce qualquer altura.
-  return !muralhaEm(estado, x, y) && passavel(ctx.fase, x, y) && passaDesnivel(ctx.balance.relevo, desnivel(ctx.fase, e, { x, y }), 'saltar');
+  // 23/12/2026 (D-234): nem o salto, o teleporte ou o puxão entram no acampamento de quem a barreira barra.
+  return !muralhaEm(estado, x, y) && passavel(ctx.fase, x, y) && passaDesnivel(ctx.balance.relevo, desnivel(ctx.fase, e, { x, y }), 'saltar')
+    && !(ctx.modo.acampamento && seloImpedePasso(estado, e, x, y, false));
 }
 
 export function livreParaDeslocamento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, x: number, y: number): boolean {
@@ -86,6 +89,8 @@ function fimDoAvanco(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, mi
     if (c.x < 0 || c.y < 0 || c.x >= ctx.fase.largura || c.y >= ctx.fase.altura || muralhaEm(estado, c.x, c.y)) return achada;
     // Marco 42 (D-176): o muro alto e a montanha param o dash (as paredes do mapa, não).
     if (!passaDesnivel(ctx.balance.relevo, desnivel(ctx.fase, e, c), 'saltar')) return achada;
+    // 23/12/2026 (D-234): a barreira do acampamento para o dash na borda (ele nem a atravessa nem pousa ao lado do alvo).
+    if (ctx.modo.acampamento && seloImpedePasso(estado, e, c.x, c.y)) return achada;
     if (hostilEm(estado, ctx, e, c)) return achada ?? (i > 0 ? vizinhaLivre(estado, ctx, e, c, celulas) : null);
     if (livreParaDeslocamento(estado, ctx, e, c.x, c.y)) achada = c;
   }
