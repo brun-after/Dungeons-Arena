@@ -262,6 +262,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
         uptimeS: Math.round((Date.now() - inicio) / 1000),
         atrasoAgendadorP95Ms: agendador.p95Ms(),
         atrasoAgendadorP99Ms: agendador.p99Ms(),
+        atrasoAgendadorMaxMs: agendador.maxMs(),
       },
       limites: { maxSalas: SalaColyseusBase.limites?.maxSalas ?? null },
       salas: salas.length,
@@ -277,7 +278,19 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
       mundo: defineRoom(SalaMundoColyseus).filterBy(['lugar', 'instancia']),
     },
     routes: createRouter({ saude, saudeMundo, buscarSala, listarSalas, relatorios, desempenho, metricas, certificar, personagensMundo, excluirPersonagemMundo, sairDoMundo }),
-    transport: new WebSocketTransport({ server: httpServer, maxPayload: o.maxPayload ?? MAX_BYTES_MENSAGEM + 4096 }),
+    transport: new WebSocketTransport({
+      server: httpServer,
+      maxPayload: o.maxPayload ?? MAX_BYTES_MENSAGEM + 4096,
+      // Os patches a 20 Hz disputam o mesmo TCP com os pongs. Comprime só mensagens grandes
+      // na saída, sem reutilizar o dicionário entre mensagens ou exigir suporte do cliente.
+      perMessageDeflate: {
+        serverNoContextTakeover: true,
+        clientNoContextTakeover: true,
+        threshold: 512,
+        zlibDeflateOptions: { level: 1, memLevel: 7 },
+        concurrencyLimit: 2,
+      },
+    }),
     greet: false,
     gracefullyShutdown: false,
   });

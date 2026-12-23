@@ -36,7 +36,7 @@ const MARGEM_TICKS = 2;
  * TCP no perfil degradado entregava tudo de uma vez, estourando o balde de 20 (D-047).
  */
 const RENOVACAO_MOVIMENTO_TICKS = 6;
-const INTERVALO_PING_MS = 2000;
+const INTERVALO_PING_MS = 1000;
 const ESTADO_EXPIRADO_MS = 2000;
 const INTERVALO_RESSINCRONIZAR_MS = 1000;
 const ATRASO_REMOTOS_TICKS = ticksDe(100);
@@ -68,6 +68,8 @@ export class ClienteArena {
   previsto: EstadoJogo | null = null;
   tickLocal = 0;
   rttMs = 0;
+  private readonly ultimosRtts: number[] = [];
+  private rttParaComandosMs = 0;
   /** Erros de correção (células) medidos em cada reconciliação. */
   readonly erros: number[] = [];
   readonly remotos = new BufferRemoto();
@@ -265,6 +267,12 @@ export class ClienteArena {
       case 'pong': {
         const amostra = this.o.agoraMs() - msg.enviadoMs;
         this.rttMs = this.rttMs === 0 ? amostra : this.rttMs * 0.8 + amostra * 0.2;
+        // O painel inclui os picos. Para agendar comandos, uma retransmissão isolada
+        // não deve adiantar o relógio por vários segundos. Duas amostras confirmam a mudança.
+        this.ultimosRtts.push(amostra);
+        if (this.ultimosRtts.length > 3) this.ultimosRtts.shift();
+        const ordenados = [...this.ultimosRtts].sort((a, b) => a - b);
+        this.rttParaComandosMs = ordenados[ordenados.length === 3 ? 1 : 0] ?? amostra;
         break;
       }
       case 'rejeitado':
@@ -285,7 +293,7 @@ export class ClienteArena {
     this.remotos.registrar(tick, estado);
     this.ticksDesdeEstado = 0;
     // O cliente mira ficar RTT + margem à frente do servidor (D-033).
-    this.alvoTickLocal = tick + Math.min(MAX_ADIANTAMENTO_TICKS, Math.ceil(this.rttMs / DT_MS) + MARGEM_TICKS);
+    this.alvoTickLocal = tick + Math.min(MAX_ADIANTAMENTO_TICKS, Math.ceil(this.rttParaComandosMs / DT_MS) + MARGEM_TICKS);
   }
 
   /** Reconciliação contínua (§3.6): base autoritativa + reaplicação dos pendentes. */
