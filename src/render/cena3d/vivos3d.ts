@@ -52,6 +52,8 @@ function trocarMateriais(raiz: THREE.Object3D, trocar: (m: THREE.Material) => TH
 
 export class Vivos3d implements PalcoDosVivos {
   private readonly passagens: Passagens3d;
+  /** 23/12/2026 (D-231): os grãos de quem se desconecta, também das criaturas que são placas. */
+  readonly desfazer: Passagens3d['desfazer'] = (v, escala) => { this.passagens.desfazer(v, escala); };
   private readonly astrais: AnimaisAstrais;
   private readonly elenco: ElencoVivo;
   private readonly atores = new Map<string, NoMundo>();

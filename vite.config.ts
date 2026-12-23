@@ -12,6 +12,10 @@ export default defineConfig(({ mode }) => ({
     outDir: mode === 'e2e' ? 'dist-e2e' : 'dist',
     sourcemap: mode !== 'android',
   },
+  // 23/12/2026 (D-231): as cópias do repositório em .claude/worktrees e os arquivos brutos não são deste cliente; o Vite
+  // os vigiava e procurava dependências nos HTML deles, e demorava a abrir.
+  server: { watch: { ignored: ['**/.claude/**', '**/.brutos/**'] } },
+  optimizeDeps: { entries: ['index.html'] },
   // No app, o registro do service worker vira uma função vazia.
   resolve: { alias: mode === 'android' ? { 'virtual:pwa-register': '/src/plataforma/sem-pwa.ts' } : {} },
   plugins: [

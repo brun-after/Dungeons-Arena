@@ -146,6 +146,8 @@ export interface Apresentacao {
   /** Marco 24 (D-098): a posição desenhada (o falcão voa solto) e o ajuste do voo para os sprites. */
   posicaoVisual: (base: (e: Entidade) => PontoVisual) => (e: Entidade) => PontoVisual;
   ajusteVisual: (e: Entidade, agoraMs: number) => AjusteVisual | null;
+  /** 23/12/2026 (D-231): quem está saindo do Mundo, para a camada das entidades. */
+  desconexoes: CorpoEmMovimento['desconexoes'];
   /** Antes de aplicar a câmera: atualiza efeitos, som, minimapa e prompt. */
   quadro: (estado: EstadoJogo, agoraMs: number, dtMs: number, posicao: (e: Entidade) => PontoVisual) => void;
   /** Depois de atualizar a câmera: aplica o tremor e o flash. */
@@ -528,6 +530,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     quadroPermitido: (agoraMs) => pulador.deveDesenhar(agoraMs, alvoFps()),
     // D-124: o corpo puxado, empurrado ou arremessado desliza em vez de pular.
     posicaoVisual: (base) => deslizando(base),
+    desconexoes: corpoMovimento.desconexoes,
     ajusteVisual: (e, agoraMs) => {
       const estado = o.estado();
       const a = comPedra(corpoMovimento.ajuste(e, agoraMs, estado), pedraDe(estado, e, quantidadeDaPedra));

@@ -12,6 +12,7 @@ export { ARCO_DO_BALANCO, balancoDaCorda } from '../../combat/balanco';
 // - quem chega de um teletransporte se materializa em vez de surgir de uma vez.
 // Só apresentação: lê os eventos e o estado; a simulação não muda.
 
+import { Desconexoes } from './desconexao';
 import { escaladaNoQuadro, travessiaVisual } from './travessia-visual';
 import type { Animal } from '../../combat/druida/dados';
 import { arcoDruida } from '../../combat/druida/movimento-forma';
@@ -83,6 +84,8 @@ interface Passo extends PontoVisual {
 
 export class CorpoEmMovimento {
   readonly lances = new Map<string, Lance>();
+  /** 23/12/2026 (D-231): quem está saindo do Mundo se desfaz; quem volta se refaz. */
+  readonly desconexoes = new Desconexoes();
   /** Quanto do corpo já foi envolvido pelo Posto, apurado junto com a fumaça do quadro. */
   readonly trevasDoPosto = new Map<string, number>();
   /** O último teletransporte de cada um (a chegada se materializa). */
@@ -113,6 +116,8 @@ export class CorpoEmMovimento {
       }
       if (ev.causa === 'teleporte') this.chegadas.set(ev.id, { ms: agora(), de, para });
     });
+    bus.on('desconectou', (ev) => { this.desconexoes.desconectou([ev.id, ...(ev.junto ?? [])], agora()); });
+    bus.on('reconectou', (ev) => { this.desconexoes.reconectou(ev.id, agora()); });
     bus.on('movimentoClasse', (ev) => {
       const ms = agora();
       if (ev.fase === 'fim' || ev.fase === 'perdeu') {
@@ -333,6 +338,13 @@ export class CorpoEmMovimento {
       this.envolver(a, trevas);
       mudou = true;
     }
+    const desfeito = this.desconexoes.travessia(e, pos, agoraMs, this.o.reduzido?.() ?? false);
+    if (desfeito) {
+      a.travessia = desfeito;
+      a.alturaPx = desfeito.alturaPx;
+      if (e.arquetipo === 'jogador' && !e.morto) a.estado = 'saltar'; // a pose é a da magia, de pose-relevo.ts
+      mudou = true;
+    }
     return mudou ? a : null;
   }
 
@@ -354,6 +366,7 @@ export class CorpoEmMovimento {
 
   limpar(): void {
     this.lances.clear();
+    this.desconexoes.limpar();
     this.trevasDoPosto.clear();
     this.chegadas.clear();
     this.passos.clear();

@@ -2,11 +2,12 @@
 // protótipo (bench/mundo-3d.ts) saiu, com o mundo 3D já no jogo; a cena 2D e a 3D usam a mesma geração, o mesmo
 // jogador, a mesma simulação e o mesmo passeio: só quem desenha muda.
 
-import { conteudoOficial, modoPorId } from '../core/conteudo';
+import { conteudoOficial, modoPorId, type Conteudo } from '../core/conteudo';
 import type { Comando, ComandoDoTick } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { simular, type EventoSimulacao } from '../core/simulacao';
+import { ticksDe } from '../core/tempo';
 import type { Entidade } from '../entities/entidade';
 import { criarInimigo, criarJogador } from '../entities/fabrica';
 import { catalogoDeGeracao } from '../world/gerador';
@@ -79,6 +80,7 @@ export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
     estado.entidades.push(m);
     i++;
   }
+  const saidas = params.get('desconexao') === '1' ? ensaioDaDesconexao(estado, ctx, conteudo, x, y) : null;
   const fila: Comando[] = [];
   const passeio = params.get('passeio') === '1';
   const centro = { x: Math.min(ctx.fase.largura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, x)), y: Math.min(ctx.fase.altura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, y)) };
@@ -95,6 +97,7 @@ export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
       eventos.length = 0;
       const comandos: ComandoDoTick[] = fila.splice(0).map((cmd) => ({ tick: estado.tick, entidadeId: jogador.id, cmd }));
       simular(estado, ctx, comandos, eventos, dtMs);
+      saidas?.(eventos);
       if (passeio) {
         angulo += (VEL_PASSEIO * dtMs) / 1000 / RAIO_PASSEIO;
         jogador.px = centro.x + Math.cos(angulo) * RAIO_PASSEIO;
@@ -104,5 +107,32 @@ export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
       }
       for (const ev of eventos) aoEvento(ev);
     },
+  };
+}
+
+/**
+ * 23/12/2026 (D-231): `&desconexao=1` põe uma pessoa de cada classe e uma invocação perto do jogador; todas saem do Mundo
+ * e voltam, em ciclo de 5 s, para rever a animação sem dois navegadores.
+ */
+function ensaioDaDesconexao(estado: EstadoJogo, ctx: ContextoSimulacao, conteudo: Conteudo, x: number, y: number): (eventos: EventoSimulacao[]) => void {
+  const pessoas: Entidade[] = [];
+  const pontos = [...conteudo.classes.keys(), null].map((id, i) => ({ id, x: x - 3 + 2 * (i % 4), y: y - 3 + 5 * Math.floor(i / 4) }));
+  for (const p of pontos) {
+    const classe = p.id && conteudo.classes.get(p.id), esqueleto = conteudo.presets.get('esqueleto_do_ossuario');
+    if (!passavel(ctx.fase, p.x, p.y) || (!classe && !esqueleto)) continue;
+    const e = classe ? criarJogador(classe, `ensaio-${classe.id}`, p.x, p.y, ctx.balance) : esqueleto && criarInimigo(esqueleto, 'ensaio-servo', p.x, p.y, ctx.balance, { nivel: 3 });
+    if (!e) continue;
+    e.controlador = 'remoto';
+    pessoas.push(e);
+  }
+  estado.entidades.push(...pessoas);
+  const [sai, volta, ciclo] = [ticksDe(1500), ticksDe(3500), ticksDe(5000)];
+  return (eventos) => {
+    const t = estado.tick % ciclo;
+    if (t !== sai && t !== volta) return;
+    const fora = t === sai;
+    estado.entidades = estado.entidades.filter(e => !pessoas.includes(e));
+    if (!fora) estado.entidades.push(...pessoas);
+    for (const e of pessoas) eventos.push({ t: fora ? 'desconectou' : 'reconectou', tick: estado.tick, id: e.id, x: e.px, y: e.py });
   };
 }

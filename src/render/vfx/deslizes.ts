@@ -5,7 +5,8 @@
 // segura o corpo.
 
 import type { EstadoJogo } from '../../core/estado';
-import type { Entidade, PontoVisual } from '../../entities/entidade';
+import type { PontoVisual } from '../../entities/entidade';
+import type { CorpoDesenhado, Desconexoes } from '../movimento/desconexao';
 import type { CausaDeslocamento } from '../../core/eventos-simulacao';
 
 const DURACAO_MS: Record<CausaDeslocamento, number> = {
@@ -88,7 +89,8 @@ export class Deslizes {
 }
 
 // A simulação já distribuiu o saque. Conserve só o modelo visível até o fim do arremesso letal.
-export function corposEmCena(estado: EstadoJogo, marcadores: ReadonlyMap<string, { anterior?: Entidade }>) {
+// 23/12/2026 (D-231): e o de quem se desconectou, até se desfazer.
+export function corposEmCena(estado: EstadoJogo, marcadores: ReadonlyMap<string, CorpoDesenhado>, desconexoes?: Desconexoes, agoraMs = 0) {
   let corpos = estado.entidades;
   for (const f of estado.flechasCravadas ?? []) {
     if (!f.corpoId || f.paraX === undefined || f.paraY === undefined || corpos.some(o => o.id === f.corpoId)) continue;
@@ -97,5 +99,5 @@ export function corposEmCena(estado: EstadoJogo, marcadores: ReadonlyMap<string,
     if (corpos === estado.entidades) corpos = corpos.slice();
     corpos.push({ ...anterior, x: f.paraX, y: f.paraY, px: f.paraX, py: f.paraY, morto: true, hp: 0, acao: null });
   }
-  return corpos;
+  return desconexoes?.corpos(corpos, marcadores, agoraMs) ?? corpos;
 }
