@@ -230,7 +230,7 @@ let minAte30 = 0;
 let minAte100 = 0;
 for (let n = 1; n < BALANCE_PADRAO.xp.nivelMax; n++) {
   const m = xpParaProximo(n, BALANCE_PADRAO.xp) / taxaEm(n);
-  if (n < BALANCE_PADRAO.xp.curvaLonga.aPartirDe) minAte30 += m;
+  if (n < BALANCE_PADRAO.xp.nivelPlenoDasClasses) minAte30 += m;
   else minAte100 += m;
 }
 conferir('ritmo: tempo do 30 ao 100 em vezes o do 1 ao 30', minAte100 / minAte30, alto.razaoTempoMin, alto.razaoTempoMax, '×');

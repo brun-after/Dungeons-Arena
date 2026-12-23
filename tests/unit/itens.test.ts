@@ -173,8 +173,7 @@ describe('nível e pontos (§2.12)', () => {
     expect(c.de('subiuNivel').map((x) => x.nivel)).toEqual([2, 3]);
   });
 
-  it('para no nível máximo; sem tabela, usa nível × 100', () => {
-    expect(xpParaProximo(15, BALANCE_PADRAO.xp)).toBe(1500);
+  it('para no nível máximo', () => {
     const c = cenario();
     c.j().xp = 10_000_000;
     aplicarSubidas(c.j(), c.ctx, 0, c.eventos);

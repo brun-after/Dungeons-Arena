@@ -4,6 +4,7 @@
 import type { Afinidade } from '../combat/afinidade';
 import type { Balance } from '../core/contexto';
 import type { EntidadeId } from '../core/comandos';
+import { crescimentoDoXp } from '../progression/curva-xp';
 import { hpMaximo, manaMaxima } from '../progression/ficha';
 import { criarBolsa } from '../progression/inventario';
 import { ATRIBUTOS_NEUTROS, criarEntidade, type Atributos, type Entidade } from './entidade';
@@ -106,7 +107,7 @@ export function criarInimigo(
     arquetipo: preset.arquetipo,
     nivel,
     // XP cresce com o nível (o mesmo goblin no nível 5 vale mais).
-    xpBase: Math.round(preset.xp * (1 + (balance.inimigos.xpPorNivelPct / 100) * (nivel - 1)) * (1 + (af ? (af.extrema ? balance.afinidade.xpExtremaPct : balance.afinidade.xpPct) : 0) / 100)),
+    xpBase: Math.round(preset.xp * crescimentoDoXp(nivel, balance.xp) * (1 + (af ? (af.extrema ? balance.afinidade.xpExtremaPct : balance.afinidade.xpPct) : 0) / 100)),
   });
   if (af) e.afinidade = { elemento: af.elemento, extrema: af.extrema };
   return e;

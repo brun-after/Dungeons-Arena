@@ -7,16 +7,9 @@ import type { Entidade } from '../entities/entidade';
 import { recalcularFicha } from './derivados';
 import { sincronizarRanksDeClasse } from './habilidades-classe';
 import { NOMES_ATRIBUTOS } from './itens';
+import { xpParaProximo } from './curva-xp';
 
-/**
- * XP para passar do nível `nivel` ao seguinte: tabela configurável, com fallback `nivel × 100`. Marco 28 (30/10/2026,
- * D-127): acima do nível da curva longa, cada nível custa mais `crescimentoPct`% por nível (o 100 é meta de muitas horas).
- */
-export function xpParaProximo(nivel: number, xp: Balance['xp']): number {
-  const base = xp.tabela[nivel - 1] ?? nivel * xp.fallbackPorNivel;
-  const acima = Math.max(0, nivel - xp.curvaLonga.aPartirDe);
-  return Math.round(base * (1 + (acima * xp.curvaLonga.crescimentoPct) / 100));
-}
+export { xpParaProximo };
 
 /**
  * Marco 28 (D-127): os pontos de atributo que chegar ao nível `nivel` dá, por faixa. Marco 39 (12/11/2026, D-147): a

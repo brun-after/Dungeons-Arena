@@ -20,7 +20,7 @@
   "arremesso": { "limite": 21, "primeiraPct": 60, "adicionalPct": 15, "tetoPct": 120, "ricochetePct": 50 },
   "dragoes": { "alturaAtlas": 3.3, "larguraAtlas": 8, "alturaMin": 1.1, "alturaMax": 2.2, "nivelMax": 100, "folgaCorredor": 1, "salaMin": 12, "salaPorCorredor": 3, "salaExtra": 4, "areaPorSala": 2 },
   "necromancia": { "caster": { "danoPct": 10, "bonusPorIntPct": 1, "bonusMaxPct": 50, "bonusCombinadoMaxPct": 100, "alvosMax": 3, "recargaMinMs": 1500 }, "ataquesPorInvocacao": 12, "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": 75, "servosExtras": 8, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
-  "versao": 39,
+  "versao": 40,
   "ajustesClasses": {
     "alquimista": {
       "bebida": {
@@ -210,17 +210,18 @@
     "ouroMax": 3
   },
   "xp": {
+    "_docCurva": "D-235 (23/12/2026): uma linha só do 1 ao 100, medida em abates de um comum do nível do jogador (xp `xpDoComum` no nível 1, +`crescimentoPct`% por nível): sair do nível n custa abatesIniciais + abatesPorNivel × (n − 1) abates. `abatesPorNivel` é o botão do ritmo. `criaturasSuperiores`: o bônus por nível que a criatura está acima; `tetoPorAbatePct`: o máximo que um abate rende, em % do nível de quem o recebe; `contratoPctDoNivel`: o que o contrato do Mundo soma, em % do nível da região.",
+    "curva": { "xpDoComum": 10, "crescimentoPct": 25, "abatesIniciais": 3, "abatesPorNivel": 4 },
     "criaturasInferiores": { "niveisPorMeiaVida": 10, "xpMinimo": 1 },
+    "criaturasSuperiores": { "bonusPorNivelPct": 8, "bonusMaxPct": 80 },
+    "tetoPorAbatePct": 100,
+    "contratoPctDoNivel": 10,
     "decaimentoAntifarm": 0.8,
-    "tabela": [30, 60, 100, 150, 220, 300, 400, 520, 660, 820],
-    "fallbackPorNivel": 100,
     "nivelMax": 100,
     "pontosPorNivel": 3,
     "pontosPorFaixa": [{ "aPartirDe": 31, "pontos": 2 }],
-    "curvaLonga": { "aPartirDe": 30, "crescimentoPct": 4 },
     "nivelPlenoDasClasses": 30,
     "hpPorNivel": 5,
-    "faixaAvancada": { "nivelInicio": 20, "percentuais": { "facil": 5, "normal": 10, "dificil": 35, "pesadelo": 170 } },
     "orbe": {
       "raioColeta": 1,
       "prazoMs": 180000,
@@ -579,7 +580,7 @@
   },
   "integridade": {
     "nivelSemHistorico": 5,
-    "xpPorMinutoBase": 120,
+    "xpPorMinutoBase": 300,
     "xpPorMinutoPorNivelPct": 25,
     "folgaXp": 300,
     "ouroPorMinuto": 200,
@@ -599,7 +600,6 @@
       { "atributo": "destreza", "porNivel": 1, "aPartirDoNivel": 7 },
       { "atributo": "sabedoria", "porNivel": 1, "aPartirDoNivel": 10 }
     ],
-    "xpPorNivelPct": 25,
     "vidaPct": 130
   },
   "armadilhas": {
@@ -811,7 +811,7 @@
       "nivelPorAndar": 2, "inimigosExtraACada": 2, "luzPctPorAndar": 10, "luzPctMin": 55,
       "tipos": { "caverna": { "entrada": "rampa", "andares": ["caverna"] }, "mina": { "entrada": "rampa", "andares": ["caverna"] }, "cripta": { "entrada": "degraus", "andares": ["construido", "construido", "caverna"] }, "templo": { "entrada": "degraus", "andares": ["construido", "construido", "caverna"] }, "castelo": { "entrada": "degraus", "andares": ["construido", "construido", "caverna"] }, "torre": { "entrada": "degraus", "andares": ["construido"] } } },
     "refugio": { "combateS": 8 },
-    "repeticaoDungeon": { "fatorPorVez": 0.5, "bonusPorNivelPct": 8, "bonusMaxPct": 80, "niveisPorMetade": 4 },
+    "repeticaoDungeon": { "fatorPorVez": 0.5 },
     "exercitoNecromante": {"noNivelBase": 4, "nivelBase": 8, "maximo": 10, "niveisPorVaga": 7, "recargaMs": 6000, "duracaoMs": 90000, "presets": ["cavaleiro_profano", "piromante_profano", "arcanista_glacial", "espectro_tempestade"]},
     "atencaoBatalha": {"raio": 16, "bonus": 10, "memoriaMs": 8000},
     "tocha": { "atraiMult": 1.6, "afastaRaio": 5, "iguaisAvancamPct": 50, "fracosAvancamPct": 50, "fracosAlcancePct": 50, "janelaIguaisMs": 20000, "raioDoFogo": 4, "visaoSemTocha": 3, "visaoComTocha": 10, "visaoDesdeEscuro": 0.45, "manaPct": 2, "manaMin": 10 },

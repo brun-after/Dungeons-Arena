@@ -14,7 +14,7 @@ import { fatorDeDominio, fatorDeSkillDeClasse, marcoDe } from '../../src/progres
 import { pontosUteis } from '../../src/progression/efeitos-atributo';
 import { idItemGerado } from '../../src/progression/gerar-item';
 import { distribuirPonto, usarItem } from '../../src/progression/inventario';
-import { pontosAteONivel, tetoDoAtributo, xpParaProximo } from '../../src/progression/nivel';
+import { pontosAteONivel, tetoDoAtributo } from '../../src/progression/nivel';
 import { MIGRACOES } from '../../src/save/esquema';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -82,10 +82,8 @@ describe('invocações iguais', () => {
 });
 
 describe('nível 100 e o teto 10 + 2 × nível (marco 39)', () => {
-  it('a curva até o 30 é a de antes; os pontos ficam escassos depois (3 até o 30, 2 depois)', () => {
-    for (let n = 1; n <= 30; n++) expect(xpParaProximo(n, b.xp)).toBe(b.xp.tabela[n - 1] ?? n * b.xp.fallbackPorNivel);
-    expect(xpParaProximo(31, b.xp)).toBeGreaterThan(31 * b.xp.fallbackPorNivel);
-    expect(xpParaProximo(99, b.xp)).toBeGreaterThan(xpParaProximo(50, b.xp) * 2);
+  // 23/12/2026 (D-235): a curva é uma só até o 100 (tests/unit/xp-continuo.test.ts).
+  it('os pontos ficam escassos depois do 30 (3 até o 30, 2 depois)', () => {
     expect(pontosAteONivel(30, b.xp)).toBe(29 * b.xp.pontosPorNivel);
     expect(pontosAteONivel(100, b.xp)).toBe(227);
   });

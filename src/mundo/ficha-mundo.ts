@@ -6,6 +6,7 @@
 // quadro (as aceitas, com o progresso, e as feitas por dia). A versão 1 lê com os dois vazios.
 
 import { migrarCreditoMana } from '../save/migracao-mana';
+import { migrarXpDaFicha } from '../save/migracao-xp';
 import { lerTipoDeSelo } from './selos';
 import { ehMagiaDaFogueira } from './magias-fogueira';
 import { atualizarItensDaBolsa, itemAtual } from '../progression/itens-retirados';
@@ -19,7 +20,7 @@ import { criarJogador } from '../entities/fabrica';
 import { pedidoDoPersonagem, type PedidoDePersonagem } from '../coop/personagem';
 import type { Reino } from './reino';
 
-export const VERSAO_FICHA_MUNDO = 3;
+export const VERSAO_FICHA_MUNDO = 4;
 export const SLOTS_BASE_MUNDO = 5;
 export const MAX_SLOTS_MUNDO = 10;
 
@@ -184,10 +185,13 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
   const descobertas = Array.isArray(v.descobertas) ? v.descobertas.filter((x): x is string => typeof x === 'string').slice(0, 500) : [];
   const recargas: Record<string, number> = {};
   if (ehObjeto(v.recargas)) for (const [k, x] of Object.entries(v.recargas)) if (typeof x === 'number' && Number.isFinite(x)) recargas[k] = x;
-  const bolsa = typeof v.versao === 'number' && v.versao >= 3 ? v.personagem.bolsa : migrarCreditoMana(v.personagem.bolsa);
+  const versao = typeof v.versao === 'number' ? v.versao : 0;
+  const bolsa = versao >= 3 ? v.personagem.bolsa : migrarCreditoMana(v.personagem.bolsa);
+  // 23/12/2026 (D-235): a ficha de antes da curva nova mantém a mesma parte da barra de XP.
+  const personagem = versao >= 4 ? v.personagem : migrarXpDaFicha(v.personagem);
   return {
     versao: VERSAO_FICHA_MUNDO,
-    personagem: { ...v.personagem, bolsa: atualizarItensDaBolsa(bolsa) } as unknown as PedidoDePersonagem,
+    personagem: { ...personagem, bolsa: atualizarItensDaBolsa(bolsa) } as unknown as PedidoDePersonagem,
     vilaSalva: vila,
     descobertas: [...new Set([`regiao:${reino.inicio}`, ...descobertas])],
     recargas,

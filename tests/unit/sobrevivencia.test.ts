@@ -9,7 +9,7 @@ import { simular, type EventoSimulacao } from '../../src/core/simulacao';
 import type { Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { perseguido, regenerarPorPasso } from '../../src/progression/recursos';
-import { perderXp } from '../../src/progression/nivel';
+import { perderXp, xpParaProximo } from '../../src/progression/nivel';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 function obter<T>(v: T | undefined | null, nome: string): T {
@@ -76,7 +76,7 @@ describe('penalidade de morte (§2.12)', () => {
     const niveis = perderXp(j, c.ctx, 50, true);
     expect(niveis).toBe(1);
     expect(j.nivel).toBe(2);
-    expect(j.xp).toBe(10 - 50 + obter(BALANCE_PADRAO.xp.tabela[1], 'tabela'));
+    expect(j.xp).toBe(10 - 50 + xpParaProximo(2, BALANCE_PADRAO.xp));
     expect(bolsa.pontosAtributo).toBe(0);
     expect(bolsa.atributosBase.vontade).toBe(12);
   });

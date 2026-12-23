@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { multiplicadorDardo, registrarDardo } from '../../src/combat/concentracao-arcana';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 import { criarJogador } from '../../src/entities/fabrica';
+import { xpParaProximo } from '../../src/progression/curva-xp';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { criarEntidade } from '../../src/entities/entidade';
 import { clonarEstado, criarEstado } from '../../src/core/estado';
@@ -186,7 +187,7 @@ describe('ajustes das classes (18/10/2026)', () => {
 });
 
 describe('XP de criaturas inferiores', () => {
-  it.each([[20,10,.5],[21,10,0.5 ** 1.1],[21,9,0.5 ** 1.2],[21,21,1],[20,21,1],[60,10,.03125]])('jogador %i contra fase %i: fator %s com A zero', (nivel, nivelFase, fator) => {
+  it.each([[20,10,.5],[21,10,0.5 ** 1.1],[21,9,0.5 ** 1.2],[21,21,1],[20,21,1.08],[60,10,.03125]])('jogador %i contra fase %i: fator %s com A zero', (nivel, nivelFase, fator) => {
     const c = cena('aventureiro', nivel); c.alvo.nivel = nivelFase;
     expect(xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, 100)).toBeCloseTo(100 * fator);
     expect(c.j.bolsa?.xpPorFase?.['fase-02']?.xpBaseAcumulado ?? 0).toBe(nivel > nivelFase ? 100 : 0);
@@ -215,7 +216,7 @@ describe('XP de criaturas inferiores', () => {
   });
   it('cada H de XP base reduz pela metade, com incremento só depois do ganho', () => {
     const c = cena('aventureiro', 20); c.alvo.nivel = 10;
-    const h = obter(c.ctx.balance.xp.tabela[9]);
+    const h = xpParaProximo(10, c.ctx.balance.xp);
     expect(xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, h)).toBe(h * .5);
     expect(xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, h)).toBe(h * .25);
     expect(xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, h)).toBe(h * .125);
@@ -229,14 +230,14 @@ describe('XP de criaturas inferiores', () => {
     const c = cena('aventureiro', 20); c.alvo.nivel = 10;
     const ctx = contexto(faseDeTexto(SALA_ABERTA, 'fase-02'), BALANCE_PADRAO, 'mundo');
     expect(ctx.modo.fadigaDeXpPorFase).toBe(false);
-    const h = obter(ctx.balance.xp.tabela[9]);
+    const h = xpParaProximo(10, ctx.balance.xp);
     for (let i = 0; i < 10; i++) expect(xpDeCriatura(c.estado, ctx, c.j, c.alvo, h)).toBe(h * .5);
     expect(c.j.bolsa?.xpPorFase).toBeUndefined();
     expect(xpDeCriatura(c.estado, ctx, c.j, c.alvo, .1)).toBe(1);
   });
   it('avançar, ganhar XP sem diferença e voltar preserva cada fase independentemente', () => {
     const c = cena('aventureiro', 20); c.alvo.nivel = 10;
-    const h = obter(c.ctx.balance.xp.tabela[9]);
+    const h = xpParaProximo(10, c.ctx.balance.xp);
     xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, h);
     c.estado.faseId = 'posterior'; c.alvo.nivel = 20;
     expect(xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, 100)).toBe(100);
@@ -260,17 +261,17 @@ describe('XP de criaturas inferiores', () => {
     c.estado.faseId = 'fase-03'; c.alvo.nivel = 11;
     expect(xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, 100)).toBe(50);
   });
-  it('H fica fixado no contador, mesmo após mudar a tabela ou nível do jogador', () => {
+  it('H fica fixado no contador, mesmo após mudar a curva ou nível do jogador', () => {
     const c = cena('aventureiro', 20); c.alvo.nivel = 10;
     xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, 100);
     const h = obter(c.j.bolsa?.xpPorFase?.['fase-02']?.meiaVidaXp);
-    const ctx = { ...c.ctx, balance: { ...c.ctx.balance, xp: { ...c.ctx.balance.xp, tabela: [] } } };
+    const ctx = { ...c.ctx, balance: { ...c.ctx.balance, xp: { ...c.ctx.balance.xp, curva: { ...c.ctx.balance.xp.curva, abatesPorNivel: 9 } } } };
     c.j.nivel = 21;
     xpDeCriatura(c.estado, ctx, c.j, c.alvo, 100);
     expect(c.j.bolsa?.xpPorFase?.['fase-02']?.meiaVidaXp).toBe(h);
   });
   it('abate inferior concede no mínimo 1 XP mesmo com cota fracionária e A soma a cota base', () => {
-    const c = cena('aventureiro', 30); c.alvo.xpBase = 1;
+    const c = cena('aventureiro', 30); c.alvo.xpBase = .1;
     c.alvo.hp = 0; c.alvo.participacao = [{ id: c.j.id, tick: 0 }];
     processarMortes(c.estado, c.ctx, c.eventos); recolherXp(c.estado, c.ctx);
     expect(c.j.xp).toBe(1); expect(c.j.bolsa?.xpFracao ?? 0).toBe(0);

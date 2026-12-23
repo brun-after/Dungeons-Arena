@@ -125,17 +125,11 @@ function concederXp(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade,
   const total = Math.max(1, Math.round(morto.xpBase * ctx.balance.xp.decaimentoAntifarm ** morto.abates * recompensa));
   const cota = (p: Entidade) => Math.max(1, Math.round(total * parte(p)));
   for (const p of participantes) {
-    const faixa = ctx.balance.xp.faixaAvancada;
-    const fator = p.nivel >= faixa.nivelInicio && ctx.modo.sobrevivencia.estudoAvanca
-      ? faixa.percentuais[estado.dificuldade] / ctx.balance.dificuldades[estado.dificuldade].recompensaPct : 1;
-    // Na faixa avançada, usa a cota antes do arredondamento e do mínimo de 1 XP.
-    // A campanha usa apenas o novo desgaste permanente: o antigo decaimento por respawn
-    // é substituído pelo contador da fase; o piso incide somente no XP recebido por abate.
-    const bruto = aplicaAntifarmDeFase(ctx, p, morto) ? morto.xpBase * recompensa * parte(p)
-      : p.nivel >= faixa.nivelInicio && ctx.modo.sobrevivencia.estudoAvanca
-        ? morto.xpBase * ctx.balance.xp.decaimentoAntifarm ** morto.abates * recompensa * parte(p) : cota(p);
-    // D-138: o chefe da masmorra do Mundo rende menos a cada repetição e pela diferença de nível.
-    const xp = xpDoChefeDaDungeon(ctx, p, morto, xpDeCriatura(estado, ctx, p, morto, bruto * fator));
+    // Onde se progride, o desgaste é o da fase e o da diferença de nível, não o antigo decaimento por respawn.
+    // 23/12/2026 (D-235): saiu a faixa avançada (D-075), que cortava o XP para 10% a partir do nível 20.
+    const bruto = aplicaAntifarmDeFase(ctx, p, morto) ? morto.xpBase * recompensa * parte(p) : cota(p);
+    // D-138: o chefe da masmorra do Mundo rende menos a cada repetição.
+    const xp = xpDoChefeDaDungeon(ctx, p, morto, xpDeCriatura(estado, ctx, p, morto, bruto));
     // 16/11/2026 (D-184): onde o modo manda, o XP fica no chão como a luz do dono (com a sorte contra os mais fracos).
     if (xpVaiAoChao(ctx, morto) && p.controlador !== 'ia') {
       const sorte = sorteDoXp(estado, ctx, p, morto);

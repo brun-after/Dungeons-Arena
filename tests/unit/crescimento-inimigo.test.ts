@@ -47,7 +47,7 @@ describe('crescimento do inimigo por nível', () => {
     const esperado = Math.round((hpMaximo(goblin().hpBase, e5.atributos.constituicao, b.hp.hpAtributoMult, b.hp.dificuldadeMult) * b.inimigos.vidaPct) / 100);
     expect(e5.hpMax).toBe(esperado);
     expect(e5.hpMax).toBeGreaterThan(criarInimigo(goblin(), 'g', 1, 1, b).hpMax);
-    expect(e5.xpBase).toBe(Math.round(goblin().xp * (1 + (b.inimigos.xpPorNivelPct / 100) * 4)));
+    expect(e5.xpBase).toBe(Math.round(goblin().xp * (1 + (b.xp.curva.crescimentoPct / 100) * 4)));
     expect(e5.nivel).toBe(5);
   });
 });

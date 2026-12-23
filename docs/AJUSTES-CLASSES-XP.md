@@ -1,7 +1,8 @@
 # Classes, experiência e Botas do vento
 
-**Versão:** 1.6 · **Data:** 23/10/2026 · **Balance:** 33 · **Save:** 22
+**Versão:** 1.7 · **Data:** 23/12/2026 · **Balance:** 40 · **Save:** 37
 
+> **1.7 (23/12/2026)**: D-235: a curva de XP numa linha só até o 100, sem a faixa avançada; a criatura acima do jogador rende mais; no Mundo conta o nível da criatura abatida.
 > **1.6 (23/10/2026)**: marco 22 (D-090): Necromante nas metas; mortos com 75% de dano × quantidade^-0,8, até 10, reanimados por 20 s, +1 atributo nos mortos por ponto de Inteligência acima de 10, vida base 50; retorno a 10 células; Dízimo ergue sem morto ao alcance. 94/94 metas.
 > **1.5 (23/10/2026)**: marco 22 (D-089): identidade das classes. O Aventureiro ganha o falcão (mesma vida, origem das habilidades); o Mago, a encarnação elemental (fogo +5% de dano mágico e queima em volta, gelo -10% de dano recebido e resfria, raio +15% de velocidade e +1 salto); o Arqueiro, a Mira firme (6 s sem levar dano; o tiro carregado tem d20 mínimo 16, atravessa e vai até o alcance máximo). 77/77 metas.
 > **1.4 (23/10/2026)**: marco 21 (D-088): o Guerreiro se cura ao abater; a aura vale desde o nível 1 (3% a 15% de dano, 20% a 50% de cura, metade da defesa), o pulso remoto não espera mais o 16; barra de fúria. Os trechos abaixo sobre a aura de 1% a 5% e o pulso remoto do 16 ao 20 são históricos.
@@ -21,11 +22,17 @@ Implementação baseada no arquivo `AJUSTES-CLASSES-A-PARTIR-DA-MAIN.md` forneci
 
 Cada visita à fase constitui um encontro, iniciado na primeira aplicação ofensiva hostil envolvendo o personagem. A janela de proteção dura cinco segundos de simulação; não começa durante exploração sem agressão e não renova em troca de alvo, mortes, ondas ou respawn. Uma transição de fase inicia outra visita. O checkpoint conserva o tick inicial, portanto carregar o mesmo estado não renova a janela. A contagem de hostis vivos é refeita em cada aplicação, incluindo criaturas distantes. A proteção pertence ao dono.
 
+## A curva de experiência
+
+23/12/2026 (D-235). Sair do nível n custa `3 + 4 × (n − 1)` abates de uma criatura comum do mesmo nível, do 1 ao 99, e a criatura de nível n rende `1 + 25% × (n − 1)` vezes o XP dela no nível 1 (`balance.xp.curva`, `progression/curva-xp.ts`). Não há faixa em que o ganho mude de regra.
+
+A criatura **acima** do jogador rende 8% a mais por nível de diferença, até 80%. Um abate rende no máximo um nível inteiro de quem o recebe.
+
 ## Experiência de criaturas inferiores
 
-O antifarm vale para personagens com bolsa nos modos cuja regra permite progressão de estudo, em abates de criaturas de IA sem invocação. `XP_base` é a cota do participante após dificuldade, divisão no grupo e faixa avançada, antes das duas reduções abaixo. A antiga penalidade de mortes repetidas da mesma criatura não se acumula na campanha, pois faria o ganho cair abaixo do piso solicitado. PvP e outras fontes de recompensa conservam suas regras e não entram no contador.
+O antifarm vale para personagens com bolsa nos modos cuja regra permite progressão de estudo, em abates de criaturas de IA sem invocação. `XP_base` é a cota do participante após dificuldade, e divisão no grupo, antes das duas reduções abaixo. A antiga penalidade de mortes repetidas da mesma criatura não se acumula na campanha, pois faria o ganho cair abaixo do piso solicitado. PvP e outras fontes de recompensa conservam suas regras e não entram no contador.
 
-Cada personagem mantém, por fase, `A_fase = xpBaseAcumulado` e `H = meiaVidaXp`. A fase atual e cada fase anterior usam somente seu próprio contador. Para fases com níveis mistos, o nível de referência é o menor configurado; se a fase não tem uma lista de inimigos (apenas spawner), usa-se o nível da criatura abatida.
+Cada personagem mantém, por fase, `A_fase = xpBaseAcumulado` e `H = meiaVidaXp`. A fase atual e cada fase anterior usam somente seu próprio contador. Para fases com níveis mistos, o nível de referência é o menor configurado; se a fase não tem uma lista de inimigos (apenas spawner), usa-se o nível da criatura abatida. No Mundo não há contador nem fadiga: conta sempre o nível da criatura abatida, e o jogador acima do 70 conta como 70 (D-235).
 
 ```text
 d = nível do jogador − nível dos inimigos da fase

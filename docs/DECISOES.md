@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.03 · **Data:** 23/12/2026
+**Versão:** 2.05 · **Data:** 23/12/2026
 
 > **Histórico**
+> - **2.05 (23/12/2026)** — D-235. O XP numa linha só do nível 1 ao 100, sem o corte do 20, o bônus por inimigo acima para toda criatura e o nível certo do monstro no Mundo.
 > - **2.03 (23/12/2026)** — D-233. O acesso ao acampamento da party vale para a conta até o dono revogar, com ou sem a party.
 > - **2.02 (23/12/2026)** — D-232, continuação. As runas das classes refeitas com o traço de lâmina e uma runa própria para cada dimensão.
 > - **2.01 (23/12/2026)** — D-232. As dimensões só com o nome, sem subtítulo, e Putrévia vira Toxívia.
@@ -6995,6 +6996,51 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-235 — O XP numa linha só, do nível 1 ao 100 (23/12/2026)
+
+**Problema.** O jogo ia até o nível 20, depois 30, depois 100, e cada etapa deixou a sua regra de XP. Somadas, elas
+travavam quem passava do 20:
+
+- a **faixa avançada** (D-075) cortava o XP a 10% no Normal a partir do 20 (5% no Fácil, 35% no Difícil, 170% no
+  Pesadelo). Do 19 para o 20, um nível passava de 3 para 27 minutos de combate;
+- a **curva longa** (D-127) encarecia mais 4% por nível depois do 30;
+- no **Mundo contínuo** (D-207), a diferença de nível era medida contra o monstro mais fraco da fase. O mapa inteiro é uma
+  fase só, com monstros do 1: todo monstro contava como nível 1, e o XP caía pela metade a cada 10 níveis do jogador. No
+  nível 20, um monstro 32 rendia 3 de XP.
+
+**Decisão.**
+- **Uma curva só** (`progression/curva-xp.ts`, `balance.xp.curva`), medida em abates de uma criatura comum do nível do
+  jogador: sair do nível n custa `3 + 4 × (n − 1)` abates. Cada nível pede 4 abates a mais que o anterior, do 1 ao 99.
+  `abatesPorNivel` é o botão do ritmo. Saem a tabela, o `nível × 100`, a curva longa e a faixa avançada. A
+  dificuldade volta a valer igual em todo nível (80, 100, 125 e 160%).
+- **Inimigo acima rende mais, sempre.** +8% por nível acima do jogador, até +80%, para toda criatura e em todo modo com
+  progressão. Antes era só do chefe de masmorra (D-138), que fica com o corte pela metade a cada repetição.
+- **Inimigo abaixo** segue pela metade a cada 10 níveis, com piso de 1. No Mundo, conta o nível do monstro que caiu; na
+  campanha segue o menor da fase, com a fadiga. O chefe de masmorra passa a usar esta regra (antes, metade a cada 4).
+- **Quem passa do conteúdo não é punido.** Os monstros do Mundo aberto param no 70 (`tetoDeNivelXp` do modo). Do 70 ao
+  100, o jogador conta como 70 nesta conta.
+- **Um abate rende no máximo um nível** (`tetoPorAbatePct`), para um chefe muito acima não pular vários.
+- **Contratos** do Mundo somam 10% do nível da região. A **árvore viva** rende pelo nível dela.
+- **XP guardado** (save 37, ficha do Mundo 4): a barra fica na mesma porcentagem, e o nível não muda.
+- O teto de XP por minuto do certificado sobe de 120 para 300, porque o nível alto agora rende o que deve.
+
+**Medido** (combate sem parar, Normal, equipamento raro, mediana das classes):
+
+| Nível | Antes (min) | Agora (min) |
+|---|---|---|
+| 10 | 1,4 | 2,1 |
+| 19 | 3,2 | 7,0 |
+| 20 | 27,2 | 6,2 |
+| 30 | 24,7 | 8,1 |
+| 50 | 41,4 | 12,1 |
+| 75 | 61,1 | 17,0 |
+| 99 | 82,9 | 22,4 |
+| Do 1 ao 100 | 65,4 h | 19,1 h |
+
+**Alternativas.** 3 abates por nível levariam ao 100 em cerca de 15 h de combate, e 5 em cerca de 25 h.
+
+**Fora.** A recompensa da Arena (15 × nível por abate, com teto por hora) e o XP fixo das missões do quadro não mudam.
 
 ## D-233 — O acesso ao acampamento da party não depende mais da party (23/12/2026)
 
