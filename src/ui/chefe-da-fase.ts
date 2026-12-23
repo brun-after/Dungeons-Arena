@@ -14,5 +14,5 @@ export function textoDoChefe(estado: EstadoJogo, ctx: ContextoSimulacao, onde: '
   if (!chefe) return '';
   const dim = dimensaoDoChefe(ctx, chefe);
   if (!dim) return t(`mundo.chefe.${onde}` as ChaveTexto, { chefe: chefe.nome });
-  return t(`mundo.chefe.${onde}Dim` as ChaveTexto, { chefe: chefe.nome, runa: caractereDaRuna(dim.sotaque), dimensao: t(`dimensao.${dim.id}.nome` as ChaveTexto) });
+  return t(`mundo.chefe.${onde}Dim` as ChaveTexto, { chefe: chefe.nome, runa: caractereDaRuna(dim.id), dimensao: t(`dimensao.${dim.id}.nome` as ChaveTexto) });
 }

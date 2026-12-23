@@ -7,9 +7,9 @@ import { Graphics, type Container } from 'pixi.js';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Dimensao } from '../entities/criaturas/dimensoes';
 import type { Entidade } from '../entities/entidade';
-import { ehElemento } from '../combat/elementos';
 import { idDoInimigo } from '../world/populacao';
-import { desenharRunaDoElemento, runaDoElemento } from './runas-elementos';
+import { desenharTracos } from './runas';
+import { RUNAS_DIMENSOES } from './runas-dimensoes';
 
 const VERMELHO = 0xff3b2f;
 const TAMANHO_SELO = 24;
@@ -68,7 +68,8 @@ export function atualizarMarcaDoChefe(sobre: Container, topo: number, k: number,
     m.desenhado = chave;
     m.selo.clear();
     m.selo.circle(0, 0, TAMANHO_SELO * 0.7).fill({ color: 0x120a0c, alpha: 0.9 }).stroke({ width: 2, color: VERMELHO, alpha: 0.95 });
-    if (dim && ehElemento(dim.sotaque)) desenharRunaDoElemento(m.selo, runaDoElemento(dim.sotaque, cor(dim.cor)), TAMANHO_SELO * 0.9);
+    const tracos = dim ? RUNAS_DIMENSOES[dim.id] : undefined;
+    if (dim && tracos) desenharTracos(m.selo, { cor: cor(dim.cor), tracos }, cor(dim.cor), TAMANHO_SELO * 0.9);
   }
   m.selo.position.set(0, topo - 40);
 }

@@ -15,7 +15,6 @@ export interface Fenda {
 export interface Dimensao {
   id: string;
   nome: string;
-  epiteto: string;
   sotaque: string;
   cor: string;
   fenda: Fenda;
@@ -32,7 +31,6 @@ export function lerDimensoes(json: unknown): { dimensoes: Map<string, Dimensao>;
     const d: Dimensao = {
       id: l.texto(o, 'id'),
       nome: l.texto(o, 'nome'),
-      epiteto: l.texto(o, 'epiteto'),
       sotaque: l.texto(o, 'sotaque'),
       cor: l.texto(o, 'cor'),
       fenda: { cor: l.texto(f, 'cor'), borda: l.texto(f, 'borda'), jeito: l.texto(f, 'jeito') },

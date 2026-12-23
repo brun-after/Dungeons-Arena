@@ -5,7 +5,9 @@ import type { Entidade } from '../../src/entities/entidade';
 import { normalizarPreferencias, PREFERENCIAS_PADRAO } from '../../src/plataforma/preferencias';
 import { ARMA_DE_CLASSE, ehClasseJogavel } from '../../src/render/classes-jogaveis';
 import { coresDasRunas, girarMatiz, RUNAS, runaDe } from '../../src/render/runas';
+import { RUNAS_DIMENSOES } from '../../src/render/runas-dimensoes';
 import { classeDaHabilidade, classeDoItem } from '../../src/ui/runa-dom';
+import { caractereDaRuna, DIMENSOES_DA_FONTE } from '../../src/ui/runa-texto';
 
 const { conteudo } = lerConteudo(FONTES_OFICIAIS);
 
@@ -54,6 +56,29 @@ describe('runas das classes', () => {
     const livro = [...conteudo.itens.values()].find((i) => i.tipo === 'livro' && i.ensina === skill);
     if (livro) expect(classeDoItem(conteudo, livro.id)).toBe('guerreiro');
     expect(classeDoItem(conteudo, 'pocao_vida')).toBeNull();
+  });
+});
+
+// D-232 (23/12/2026): a dimensão tem a própria runa, e não mais a do elemento do sotaque.
+describe('runas das dimensões', () => {
+  it('há uma runa e um caractere próprio para cada dimensão do conteúdo', () => {
+    const ids = [...conteudo.dimensoes.keys()];
+    expect(Object.keys(RUNAS_DIMENSOES).sort()).toEqual([...ids].sort());
+    expect([...DIMENSOES_DA_FONTE].sort()).toEqual([...ids].sort());
+    expect(new Set(ids.map(caractereDaRuna)).size).toBe(ids.length);
+    for (const d of conteudo.dimensoes.values()) expect(caractereDaRuna(d.id), d.id).not.toBe(caractereDaRuna(d.sotaque));
+  });
+
+  it('as formas das runas são polígonos finitos dentro do quadro de 100 × 100', () => {
+    const todas = [...Object.entries(RUNAS).map(([id, r]) => [id, r.tracos] as const), ...Object.entries(RUNAS_DIMENSOES)];
+    for (const [id, tracos] of todas) {
+      for (const tr of tracos) {
+        if (tr.t !== 'forma') continue;
+        expect(tr.p.length % 2, id).toBe(0);
+        expect(tr.p.length, id).toBeGreaterThanOrEqual(6);
+        for (const v of tr.p) expect(v >= -2 && v <= 102, `${id}: ${String(v)}`).toBe(true);
+      }
+    }
   });
 });
 

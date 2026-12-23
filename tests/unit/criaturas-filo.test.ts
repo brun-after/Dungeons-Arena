@@ -301,7 +301,12 @@ describe('o monstruário no diário', () => {
       expect(textos[`monstro.${p.id}.dica`], p.id).toBeTruthy();
       if (p.arquetipo !== 'boss') expect(textos[`monstro.${p.id}.fenda`], p.id).toBeTruthy();
     }
-    for (const d of CONTEUDO.dimensoes.keys()) expect(textos[`dimensao.${d}.nome`], d).toBeTruthy();
+    // D-232 (23/12/2026): a dimensão tem só o nome, sem subtítulo, o mesmo nos dados e no dicionário.
+    for (const d of CONTEUDO.dimensoes.values()) {
+      expect(textos[`dimensao.${d.id}.nome`], d.id).toBe(d.nome);
+      expect(d.nome, d.id).not.toContain(',');
+    }
+    expect(CONTEUDO.dimensoes.get('putrevia')?.nome).toBe('Toxívia');
   });
 
   it('ver de perto revela a criatura; derrotar revela o resto e conta a vitória do chefe', () => {
