@@ -524,8 +524,10 @@ export interface Balance {
     /** No covil, quem causou ao menos esta % do dano no boss leva o próprio sorteio. */
     covil: { contribuicaoMinPct: number };
     checkpointS: number;
-    /** Marco 53 (D-203): a reserva de quem caiu no Mundo, em segundos (a entidade fica parada até lá). */
+    /** Marco 53 (D-203): a reserva da sessão de quem caiu no Mundo, em segundos. */
     reconexaoS: number;
+    /** 23/12/2026 (D-231): quanto o corpo de quem caiu ainda fica no mundo, em segundos (depois, só a sessão espera). */
+    corpoAusenteS: number;
     /** Invisível para inimigos por alguns segundos depois de passar de região. */
     passagemProtecaoS: number;
     /** Marco 38 (08/11/2026, D-142): o passo do mercador errante e a distância em que ele para perto de alguém. */
@@ -557,7 +559,9 @@ export interface Balance {
     /** Troca direta: a distância entre os dois e as pilhas por lado. */
     troca: { raio: number; maxItens: number };
     /** Mercado do reino: as taxas que tiram ouro da economia, o limite de anúncios, a validade e a página. */
-    mercado: { taxaAnuncioPct: number; taxaVendaPct: number; anunciosPorPersonagem: number; duracaoH: number; precoMax: number; pagina: number };
+    mercado: { taxaAnuncioPct: number; taxaVendaPct: number; anunciosPorPersonagem: number; duracaoH: number; precoMax: number; pagina: number;
+      /** 23/12/2026 (D-231): cada pedido ao mercado consulta o banco de dados; quantos cabem por janela, por pessoa. */
+      pedidos: { porJanela: number; janelaS: number } };
     /** Marco 30 (D-129): os eventos por região, sorteados por janela de tempo (mundo/eventos-mundo.ts). */
     eventos: RegrasDeEventos;
     /** Marco 42 (15/11/2026, D-176): o dia e a noite do Mundo (mundo/ciclo.ts). */

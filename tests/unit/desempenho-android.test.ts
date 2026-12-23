@@ -231,8 +231,21 @@ describe('endereço do servidor', () => {
     expect(enderecoDoServidor()).toBe('wss://oficial.exemplo');
     gravarPreferencias({ ...PREFERENCIAS_PADRAO, servidor: 'ws://192.168.3.51:2567' });
     expect(enderecoDoServidor()).toBe('ws://192.168.3.51:2567');
-    pagina('?servidor=ws://10.0.0.2:2567');
-    expect(enderecoDoServidor()).toBe('ws://10.0.0.2:2567');
+    pagina('?servidor=wss://oficial.exemplo');
+    expect(enderecoDoServidor()).toBe('wss://oficial.exemplo');
+  });
+
+  // 23/12/2026 (D-231): o jogo manda o token da conta ao servidor; um link não escolhe para quem.
+  it('?servidor= de outra máquina não vale; o da própria (o PC, o celular no Wi-Fi), sim', () => {
+    vi.stubEnv('VITE_ARENA_URL', 'wss://oficial.exemplo');
+    for (const alheio of ['wss://ataque.exemplo', 'ws://10.0.0.2:2567', 'ws://localhost:2567', 'wss://oficial.exemplo.ataque.exemplo']) {
+      pagina(`?servidor=${alheio}`);
+      expect(enderecoDoServidor()).toBe('wss://oficial.exemplo');
+    }
+    pagina('?servidor=ws://192.168.3.51:2567', '192.168.3.51');
+    expect(enderecoDoServidor()).toBe('ws://192.168.3.51:2567');
+    pagina('?servidor=ws://127.0.0.1:2599', 'localhost');
+    expect(enderecoDoServidor()).toBe('ws://127.0.0.1:2599');
   });
 
   it('em localhost sem nada configurado: o servidor local; no app (também localhost), nenhum', () => {

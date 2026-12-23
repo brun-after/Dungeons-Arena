@@ -5,11 +5,12 @@ import { atenderCaixa } from './acampamento-sala';
 import { ondeRenascer, type LugarDeRenascer } from './renascer';
 import { versaoDoConteudo, type MensagemCliente } from '../arena/protocolo';
 import type { RegistroDeAcampamentos } from './sala-de-acampamentos';
-import { PERGAMINHO_RETORNO, SalaDePortais } from './sala-de-portais';
+import { PERGAMINHO_RETORNO } from './sala-de-portais';
+import { SalaDeSaidas } from './sala-de-saidas';
 import { type EntradaDePersonagem, type OpcoesSala, type Sessao } from '../arena/sala';
 import { estadoPublico } from '../arena/estado-publico';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
-import { retirarComitiva, soltarComitiva, type InvocacaoQueViaja } from './comitiva';
+import { soltarComitiva } from './comitiva';
 import { conferirPersonagem, previaDoPersonagem } from '../coop/personagem';
 import type { Celula, EntidadeId } from '../core/comandos';
 import { modoPorId, type Conteudo } from '../core/conteudo';
@@ -30,6 +31,7 @@ import type { ModoDeJogo } from '../modos/modo';
 import { largarItem, largarPerto } from '../world/objetos';
 import type { AcaoDoMundo } from './acoes';
 import type { AvisoDoMundo, MotivoDoMundo } from './avisos';
+import { guardarExcedente } from './banco';
 import { idDoInimigo } from '../world/populacao';
 import { interlocutorDoBalcao, atenderBanco, atenderMissao, avisoDoBanco, avisoDoQuadro, missoesPorId, type Balcao } from './balcao';
 import { LimiteDoChat } from './chat';
@@ -41,10 +43,10 @@ import { EscoltasDaRegiao } from './escoltas';
 import type { PortaisTemporarios } from './portais-temporarios';
 import { destinosDosPortais } from './destinos-portais';
 import { celulaDoMercador, chegadaNaPedra, escondidasReveladas, lugarAoAcaso, pendenciaDeTroca, travessia, vizinhaDaPassagem } from './sala-viagem';
-import { aplicarBagagem, type EstadoQueViaja } from './bagagem';
+import { aplicarBagagem } from './bagagem';
 import { naPassagem } from '../world/passagem';
 import { abateDeMissao, progredirMissoes, type FatoDeMissao } from './missoes-mundo';
-import type { AcaoSocial, PendenciaDoMundo, ResultadoDoMercado } from './pendencias';
+import type { AcaoSocial } from './pendencias';
 import { atenderChat, atenderTroca, cancelarTrocaDe, limparTrocas, type Participante, type SalaSocial } from './sala-social';
 import { TrocasDaSala } from './troca';
 import { descobrir, fichaAposMorteNaDungeon, fichaAposChefeDaDungeon, fichaAtualizada, type FichaDoMundo } from './ficha-mundo';
@@ -91,19 +93,17 @@ export interface Presenca {
   /** Marco 41 (D-169): a vizinha cuja sala já foi aquecida nesta ida à passagem. */
   aquecida?: string | undefined;
 }
-export class SalaMundo extends SalaDePortais {
+export class SalaMundo extends SalaDeSaidas {
   readonly canal: number;
   private readonly exterior: ExteriorGerado | null;
-  private readonly reservas = new Map<string, { ficha: FichaDoMundo; chegada: Celula | null; grupo: string | null; comitiva: readonly InvocacaoQueViaja[]; viagem: EstadoQueViaja | null; decorridoTicks: number }>();
   /** Marco 30: o evento da região em curso e o modo sem ele (a lua sangrenta troca o modo enquanto dura). */
   protected evento: EventoAtivo | null = null;
   protected readonly modoDaRegiao: ModoDeJogo;
-  private readonly despedidos = new Set<string>();
-  private pendencias: PendenciaDoMundo[] = [];
   /** Dano no chefe do covil por jogador (a contribuição do loot). */
   private readonly danoNoChefe = new Map<EntidadeId, Map<EntidadeId, number>>();
   private readonly trocas = new TrocasDaSala();
   private readonly limiteDoChat: LimiteDoChat;
+  private readonly limiteDoMercado: LimiteDoChat;
   private readonly errantes: ErrantesDaRegiao;
   private readonly encontros = new EncontrosDeMissao();
   private readonly escoltas: EscoltasDaRegiao;
@@ -125,6 +125,8 @@ export class SalaMundo extends SalaDePortais {
     this.exterior = montado.exterior;
     const chat = this.ctx.balance.mundo.chat;
     this.limiteDoChat = new LimiteDoChat(chat.porJanela, chat.janelaS * 1000);
+    const pedidos = this.ctx.balance.mundo.mercado.pedidos;
+    this.limiteDoMercado = new LimiteDoChat(pedidos.porJanela, pedidos.janelaS * 1000); // D-231
     this.modoDaRegiao = this.ctx.modo;
     this.errantes = new ErrantesDaRegiao(this.exterior?.rotas ?? []);
     this.regiaoDoAtlas = montado.regiaoDoAtlas ?? null;
@@ -137,29 +139,10 @@ export class SalaMundo extends SalaDePortais {
     return this.estado.objetos.some(o => o.tipo === 'item' && o.objetoId.startsWith(PREFIXO_SAQUE_NOTURNO));
   }
 
-  /** O servidor guarda a ficha de quem vai entrar por esta identidade (e onde chega, ou o spawn). */
-  // Marco 41 (D-169): com o estado que viaja e o tempo da viagem (as contagens seguem correndo).
-  reservar(identidade: string, ficha: FichaDoMundo, chegada: Celula | null = null, grupo: string | null = null, comitiva: readonly InvocacaoQueViaja[] = [], viagem: EstadoQueViaja | null = null, decorridoTicks = 0): void {
-    this.reservas.set(identidade, { ficha, chegada, grupo, comitiva, viagem, decorridoTicks });
-  }
-  /** As pendências desde a última retirada (o servidor grava e troca as sessões de sala). */
-  retirarPendencias(): PendenciaDoMundo[] {
-    const p = this.pendencias;
-    this.pendencias = [];
-    return p;
-  }
-  /** Manda o aviso de troca de sala e tira a sessão daqui (a ficha já seguiu na pendência). */
-  despedir(sessaoId: string, aviso: AvisoDoMundo): void {
-    const s = this.sessoes.get(sessaoId);
-    if (!s) return;
-    this.enviarPara(s, { t: 'mundo', aviso });
-    this.despedidos.add(sessaoId);
-    retirarComitiva(this.estado, s.entidadeId); // D-144: as invocações seguiram com o dono
-    this.removerSessao(s);
-  }
   protected override criarPersonagem(_msg: Extract<MensagemCliente, { t: 'entrar' }>, jogadorId: string, entidadeId: EntidadeId, _n: number, identidade: string | null): EntradaDePersonagem {
     const reserva = identidade ? this.reservas.get(identidade) : undefined;
     if (!identidade || !reserva) return { ok: false, motivo: 'personagem_invalido' };
+    guardarExcedente(reserva.ficha.banco, reserva.ficha.personagem.bolsa, this.ctx.balance.economia.ouroMax); // D-231
     const r = conferirPersonagem(reserva.ficha.personagem, this.ctx, entidadeId, jogadorId, this.estado.tick);
     if (!r) return { ok: false, motivo: 'personagem_invalido' };
     this.reservas.delete(identidade);
@@ -210,7 +193,7 @@ export class SalaMundo extends SalaDePortais {
     cancelarTrocaDe(this.social(), s.entidadeId, this.trocas);
     this.retornos.esquecer(this.estado, s.entidadeId);
     const p = this.presencas.get(s.entidadeId);
-    if (p) this.limiteDoChat.esquecer(p.identidade);
+    if (p) for (const l of [this.limiteDoChat, this.limiteDoMercado]) l.esquecer(p.identidade);
     this.caixaSelecionada.delete(s.entidadeId);
     this.presencas.delete(s.entidadeId);
     if (this.despedidos.delete(s.sessaoId) || !p) return;
@@ -220,6 +203,7 @@ export class SalaMundo extends SalaDePortais {
 
   protected override depoisDoTick(): void {
     this.lerEventos();
+    this.recolherAusentes(); // D-231: o corpo de quem caiu sai do mundo antes da sessão
     if (this.estado.tick % CONFERIR_EVENTO_TICKS === 0) {
       this.sincronizarCalendario();
       this.conferirDefesas();
@@ -232,6 +216,7 @@ export class SalaMundo extends SalaDePortais {
       this.conferirSono(e);
       if (e.nascimentoNoPortao && (Math.hypot(e.px - e.nascimentoNoPortao.x, e.py - e.nascimentoNoPortao.y) > 10 || this.eventosDoTick.some(ev => (ev.t === 'impacto' && ev.fonteId === e.id && ev.alvoId !== e.id) || (ev.t === 'acaoIniciada' && ev.atorId === e.id && ev.alvoId !== null && ev.alvoId !== e.id && resolverHabilidade(this.ctx, ev.chave)?.politicaAlvo === 'hostil')))) delete e.nascimentoNoPortao;
       if (this.estado.tick % CONFERIR_EVENTO_TICKS === 0 && !e.morto) this.pedraDaAbertura(e, p.ficha);
+      if (e.bolsa && guardarExcedente(p.ficha.banco, e.bolsa, this.ctx.balance.economia.ouroMax)) this.avisar(s, { tipo: 'recusa', motivo: 'ouro_no_banco' });
       Object.assign(p.ficha, fichaAtualizada(p.ficha, e));
       if (e.sono || e.quedaPortal || e.bonecoAte) continue;
       if (this.conferirMorte(s, e, p) || this.conferirBorda(s, e, p)) continue;
@@ -494,7 +479,7 @@ export class SalaMundo extends SalaDePortais {
         this.escoltas.garantir(this.estado, this.ctx, e, p.ficha, missoesPorId(this.reino));
         this.avisar(s, avisoDoQuadro(b));
       } else if (ref === 'banco') this.avisar(s, avisoDoBanco(b));
-      else if (ref === 'mercado') this.pedirMercado(p, e, { a: 'mercado', op: 'listar', pagina: 0, busca: '' }, { item: null, ouro: 0 });
+      else if (ref === 'mercado') this.acaoDeMercado(s, e, p, { a: 'mercado', op: 'listar', pagina: 0, busca: '' });
     }
   }
 
@@ -670,29 +655,11 @@ export class SalaMundo extends SalaDePortais {
   definirGrupo(identidade: string, grupo: string | null): boolean {
     const s = this.sessaoDaIdentidade(identidade);
     const p = s ? this.presencas.get(s.entidadeId) : undefined;
-    const e = s ? buscarEntidade(this.estado, s.entidadeId) : undefined;
+    const e = s ? this.corpoDe(s.entidadeId) : undefined;
     if (!p || !e) return false;
     if (p.grupo !== grupo) this.interromperDesafio(e.id);
     p.grupo = grupo;
     e.grupo = grupo;
-    return true;
-  }
-
-  /** Aplica o resultado de um pedido do mercado (a devolução, a compra, as vendas recebidas). false = não está aqui. */
-  concluirMercado(identidade: string, r: ResultadoDoMercado): boolean {
-    const s = this.sessaoDaIdentidade(identidade);
-    const e = s ? buscarEntidade(this.estado, s.entidadeId) : undefined;
-    const p = s ? this.presencas.get(s.entidadeId) : undefined;
-    if (!e?.bolsa || !p) return false;
-    e.bolsa.ouro += r.ouro;
-    p.ficha.banco.ouro += r.ouroNoBanco;
-    for (const m of r.itens) {
-      const item = this.ctx.conteudo.itens.get(m.itemId);
-      if (item && !guardarItem(e.bolsa, item, m.qtd, this.ctx.balance.inventario, m.ref)) {
-        largarPerto(this.ctx, e.x, e.y, (x, y) => largarItem(this.estado, m.itemId, x, y, [], m.qtd, undefined, m.ref));
-      }
-    }
-    p.ficha = fichaAtualizada(p.ficha, e);
     return true;
   }
 
@@ -748,6 +715,10 @@ export class SalaMundo extends SalaDePortais {
     if (!bolsa) return;
     if (!this.pertoDoNpc(e, 'mercado')) {
       this.avisar(s, { tipo: 'recusa', motivo: 'longe' });
+      return;
+    }
+    if (!this.limiteDoMercado.permitir(p.identidade, this.opcoesMundo.agora())) {
+      this.avisar(s, { tipo: 'recusa', motivo: 'mercado_rapido' });
       return;
     }
     const reserva = reservaDoMercado(bolsa, acao, this.ctx.balance.mundo.mercado);

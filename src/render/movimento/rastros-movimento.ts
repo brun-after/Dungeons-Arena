@@ -13,6 +13,7 @@
 // - a Chegada (D-170): a corda esticada do alto até as mãos, no pêndulo do corpo; a camuflagem solta folhas.
 // D-170: o que fica no chão está em chao-movimento.ts (nas coordenadas do plano); aqui, o que sobe no ar (projetado).
 
+import { graoDesfeito } from './desconexao';
 import { escaladaNoQuadro, tempoNaBorda, rampa } from './travessia-visual';
 import { RotulosDeViagem } from './rotulo-viagem';
 import { Graphics, type Container } from 'pixi.js';
@@ -71,6 +72,7 @@ export class RastrosDeMovimento {
   private readonly ar = new Graphics();
   private readonly adornos = new Graphics();
   private efemeros: Efemero[] = [];
+  private readonly solto = { dx: 0, dy: 0, alto: 0, tamanho: 0 };
   private readonly nevoa: NuvemDaNevoa;
   private readonly chegadasDoPosto = new Map<string, { aliadoId: string; inicio: number }>();
   private readonly deslizes = new TrilhasDeslize();
@@ -268,6 +270,7 @@ export class RastrosDeMovimento {
       if (t >= 1 || (posto && posto.aliadoId !== chegada.aliadoId)) this.chegadasDoPosto.delete(id);
       else if (servo && !posto) this.travessiaDoPosto(travessias, servo, buscarEntidade(estado, chegada.aliadoId), Math.max(0, t), true);
     }
+    this.desfeitos(ar, estado, agoraMs, reduzido);
     this.nevoa.quadro(nuvens, agoraMs, reduzido, travessias);
     this.rotulos.fimDoQuadro();
     if (!this.efemeros.length) return;
@@ -289,6 +292,20 @@ export class RastrosDeMovimento {
         else if (f.t === 'poeira') this.nuvemDePoeira(this.adornos, p, u, f.dx);
         else if (f.t === 'folha') this.folha(this.adornos, p, u, f.dx);
         else this.faisca(this.adornos, p, this.tela(f.x2, f.y2), u, f.cor, f.inicio);
+      }
+    }
+  }
+
+  /** 23/12/2026 (D-231): quem se desconecta, na cena 2D (em 3D, os grãos são de cena3d/passagens3d.ts). */
+  private desfeitos(ar: Graphics, estado: EstadoJogo, agoraMs: number, reduzido: boolean): void {
+    for (const e of this.corpo.desconexoes.visiveis(estado)) {
+      if (!this.o.borda2d?.(e)) continue;
+      const v = this.corpo.desconexoes.travessia(e, this.o.posicao(e), agoraMs, reduzido);
+      if (!v) continue;
+      const p = this.tela(v.x, v.y);
+      for (let i = 0; i < (reduzido ? 14 : 44); i++) {
+        const g = graoDesfeito(i, v.t, reduzido, this.solto);
+        if (g.tamanho > .02) ar.circle(p.x + 44 * g.dx, p.y + 18 * g.dy - 40 * g.alto, 2.4 * g.tamanho).fill({ color: i % 4 ? 0xffbd58 : 0xfff4c9, alpha: .85 });
       }
     }
   }

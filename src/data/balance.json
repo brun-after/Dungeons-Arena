@@ -830,6 +830,8 @@
     "covil": { "contribuicaoMinPct": 10 },
     "checkpointS": 60,
     "reconexaoS": 300,
+    "_docCorpoAusente": "23/12/2026 (D-231): a queda sem aviso (a rede, o celular fechado) deixa o corpo no mundo por este tempo; depois ele sai, e a sessão segue reservada por reconexaoS.",
+    "corpoAusenteS": 10,
     "passagemProtecaoS": 3,
     "errantes": { "passoMs": 650, "pausaPertoCelulas": 2 },
     "escolta": { "raioChegada": 3, "duracaoMin": 30 },
@@ -850,7 +852,7 @@
       "invasor": "goblin", "protegido": "peregrino"
     },
     "troca": { "raio": 4, "maxItens": 8 },
-    "mercado": { "taxaAnuncioPct": 2, "taxaVendaPct": 8, "anunciosPorPersonagem": 10, "duracaoH": 72, "precoMax": 1000000, "pagina": 20 },
+    "mercado": { "taxaAnuncioPct": 2, "taxaVendaPct": 8, "anunciosPorPersonagem": 10, "duracaoH": 72, "precoMax": 1000000, "pagina": 20, "pedidos": { "porJanela": 20, "janelaS": 10 } },
     "eventos": { "janelaMin": 40, "duracaoMin": 20, "chancePct": 75, "luaLootPct": 200, "perigosComLua": ["normal", "perigoso"] },
     "noite": {
       "densidadePct": 50, "maxExtras": 60, "porConferencia": 2, "distancia": [14, 28], "niveisExtra": [2, 5],

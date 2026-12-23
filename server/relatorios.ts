@@ -28,7 +28,8 @@ export interface PedidoDeRelatorio {
   origem: string | null;
   chaveLimite: string;
   tamanho: number | null;
-  texto: () => Promise<string>;
+  /** O corpo, lido até o teto (null: passou dele; 23/12/2026, D-231). */
+  texto: (maxBytes: number) => Promise<string | null>;
 }
 
 /** Cada tipo de relatório: o validador, o teto de bytes e o arquivo onde as linhas vão. */
@@ -53,8 +54,8 @@ async function receber(tipo: TipoDeRelatorio, o: OpcoesRelatorios, pedido: Pedid
   if (!origemPermitida(pedido.origem)) return { status: 403, motivo: 'origem' };
   if (pedido.tamanho !== null && pedido.tamanho > tipo.maxBytes) return { status: 413, motivo: 'grande_demais' };
   if (!o.limite.permitir(pedido.chaveLimite, agoraMs)) return { status: 429, motivo: 'muitos_envios' };
-  const texto = await pedido.texto();
-  if (texto.length > tipo.maxBytes) return { status: 413, motivo: 'grande_demais' };
+  const texto = await pedido.texto(tipo.maxBytes);
+  if (texto === null || texto.length > tipo.maxBytes) return { status: 413, motivo: 'grande_demais' };
   let bruto: unknown;
   try {
     bruto = JSON.parse(texto);

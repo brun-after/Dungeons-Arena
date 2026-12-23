@@ -132,6 +132,8 @@ export class SalaArena {
   /** PRNG só para IDs de sessão: não consome a sequência da simulação. */
   private readonly rngSessoes: EstadoRng;
   protected readonly eventosDoTick: EventoSimulacao[] = [];
+  /** 23/12/2026 (D-231): o que acontece entre dois ticks (alguém sai, alguém volta) vai aos outros no tick seguinte. */
+  protected readonly eventosDeFora: EventoSimulacao[] = [];
   private patches = new GeradorDePatches();
   /** Marco 29 (D-128): com área de interesse, um gerador por sessão (cada uma vê um recorte diferente). */
   private patchesPorSessao = new Map<string, GeradorDePatches>();
@@ -220,9 +222,11 @@ export class SalaArena {
         }
         if (buscarEntidade(this.estado, sessao.entidadeId)?.miraChuva) this.agendar(sessao, cancelarChuva, this.estado.tick);
         sessao.direcao = 'parado';
+        this.aoCair?.(sessao);
       },
       retomar: () => {
         if (!sessao || !this.sessoes.has(sessao.sessaoId)) return;
+        this.aoVoltar?.(sessao);
         sessao.conectada = true;
         const corpo = buscarEntidade(this.estado, sessao.entidadeId);
         if (corpo) corpo.desconectada = false;
@@ -485,6 +489,10 @@ export class SalaArena {
   /** Gancho: depois de cada tick (a sala cooperativa manda o canal privado e confere a saída). */
   protected depoisDoTick?(): void;
 
+  /** 23/12/2026 (D-231): ganchos da queda e da volta dentro da reserva (o Mundo tira e devolve o corpo). */
+  protected aoCair?(s: Sessao): void;
+  protected aoVoltar?(s: Sessao): void;
+
   /** Gancho: a sessão saiu de vez (a entidade já saiu do mundo). */
   protected aoRemoverSessao?(s: Sessao): void;
 
@@ -586,6 +594,7 @@ export class SalaArena {
     }
 
     this.eventosDoTick.length = 0;
+    this.eventosDoTick.push(...this.eventosDeFora.splice(0));
     this.aplicarTetoDeRecompensa();
     this.simularTick(comandos, dtMs);
     if (this.eventosDoTick.length > 0) this.transmitirEventos(this.eventosDoTick);

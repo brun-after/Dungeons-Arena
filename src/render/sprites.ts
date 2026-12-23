@@ -1,4 +1,4 @@
-import { corposEmCena } from './vfx/deslizes';
+import { corposEmCena } from './vfx/deslizes'; import { CLASSE_DESCONEXAO } from './movimento/desconexao';
 import { CorposDosGolens } from './corpos-golens';
 import type { ArvoresNaCena } from './arvores-iso';
 import { InspecaoDeCriaturas } from './inspecao-criaturas';
@@ -171,7 +171,7 @@ export interface OpcoesEntidades {
   oculto?: (x: number, y: number) => boolean;
   /** Marco 26 (28/10/2026, D-116): a runa da classe sobre a cabeça dos jogadores (preferência). */
   runaDaClasse?: () => boolean;
-  iconeMonstruario?: () => boolean;
+  iconeMonstruario?: () => boolean; desconexoes?: import('./movimento/desconexao').Desconexoes; // D-231: quem está saindo do Mundo
 }
 
 /** O meio da figura do atlas acima da âncora (px do atlas), em volta do qual o `gira` roda: o da cartola que voa. */
@@ -331,7 +331,7 @@ export class CamadaEntidades {
     const runas = this.o.runaDaClasse?.() ?? true;
     const coresRunas = runas ? coresDasRunas(estado.entidades) : null;
     this.inspecao.iniciar(this.o.iconeMonstruario?.() ?? false);
-    for (const original of corposEmCena(estado, this.marcadores)) {
+    for (const original of corposEmCena(estado, this.marcadores, this.o.desconexoes, agoraMs)) {
       if (original.invocacao?.golem) continue; // O encanto já desenha o corpo e a aura.
       const e: Entidade = original.bonecoAte ? { ...original, arquetipo:'boneco', preset:'boneco', aparencia:null } : original;
       if (e.arvore && !e.bonecoAte) {
@@ -433,6 +433,7 @@ export class CamadaEntidades {
       });
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
       m.posturas.atualizar(e.morto ? [] : e.efeitos, tickVisual, m.topo, andando, reduzido, agoraMs);
+      if (ajuste?.travessia?.classe === CLASSE_DESCONEXAO && m.raiz.visible) this.o.vivos?.desfazer?.(ajuste.travessia, m.escalaAtlas);
       desenharCorpoElemental(m, voo, ctx, proj, c, pt);
       this.acompanhar(m, voo ? null : ajuste?.acompanhante ?? null, pt, proj, iso, agoraMs);
       atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido); // Marco 43 (D-177)
@@ -469,6 +470,7 @@ export class CamadaEntidades {
     this.inspecao.terminar();
     for (const [id, m] of this.marcadores) {
       if (vistos.has(id)) continue;
+      this.o.desconexoes?.lembrar(id, m, agoraMs);
       m.formaEspectral.destruir();
       m.posturas.destruir();
       m.sobre.destroy({ children: true });

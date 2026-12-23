@@ -1,8 +1,9 @@
 # O Mundo: guia do modo
 
-**Versão:** 1.15 · **Data:** 17/12/2026
+**Versão:** 1.16 · **Data:** 23/12/2026
 
 > **Histórico**
+> - **1.16 (23/12/2026)** — D-231: a saída ao fechar a página, a queda de 10 s, a animação de desconexão, o teto de ouro e o limite do mercado.
 > - **1.15 (17/12/2026)** — Amigos, guildas, convites pela lista e canal de guilda.
 > - **1.14 (14/12/2026)**: D-229: cada cidade abre no seu dia, o portal até a fechada e a escolha de onde nascer ao entrar.
 > - **1.13 (29/11/2026)**: D-211: cada dungeon é dominada por uma dimensão (só os monstros dela), o sorteio da runa ao entrar, o chefe em destaque.
@@ -57,6 +58,9 @@ D-129 ([DECISOES.md](DECISOES.md)); aqui fica como jogar, como rodar e onde mexe
 - **Banco:** um baú de 40 espaços e o ouro guardado, o mesmo em qualquer vila. Não se perde na morte.
 - **Mercado:** anuncie um item com preço para todo o reino (taxa de 2% ao anunciar e de 8% na venda; vale 72 h). O
   ouro das vendas fica para receber no mercado de qualquer vila.
+- **Sair:** o botão Sair e fechar a página tiram o personagem do mundo na hora. Se a conexão cair, o corpo some em 10 s
+  e o lugar fica guardado por 5 min para a volta. Quem está perto vê o corpo se desfazer em grãos de luz.
+- **Limite de ouro:** a mochila leva até 999.999; o que passar vai sozinho para o banco.
 - **Chat e amigos** fica recolhido até você tocar no botão.
   - Escolha **Perto**, **Região**, **Grupo** ou **Guilda** antes de escrever. Toque no nome de quem falou
     para adicionar, convidar, silenciar no aparelho ou denunciar ao servidor.

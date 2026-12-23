@@ -1,4 +1,5 @@
 import type { AnimationClip, AnimationMixer } from 'three';
+import { CLASSE_DESCONEXAO } from '../movimento/desconexao';
 import { rampa, type TravessiaVisual } from '../movimento/travessia-visual';
 
 /** As fases de cada gesto seguem o percurso, inclusive quando os atributos
@@ -23,7 +24,7 @@ export function posarNaBorda(mixer: AnimationMixer, clipes: Map<string, Animatio
     const puxar = rampa(.19, .37, t);
     tocar(arremesso, .08 + .66 * rampa(0, .31, t), peso * (1 - puxar));
     tocar(salto, .15 + .73 * rampa(.24, .93, t), peso * puxar);
-  } else if (v.classe === 'mago' || v.classe === 'alquimista' || v.classe === 'necromante') {
+  } else if (v.classe === 'mago' || v.classe === 'alquimista' || v.classe === 'necromante' || v.classe === CLASSE_DESCONEXAO) {
     const magia = clipes.get('Spell_Simple_Enter') ?? salto;
     tocar(magia, rampa(0, .37, Math.min(t, 1 - t)), peso);
   } else if (duplo) {

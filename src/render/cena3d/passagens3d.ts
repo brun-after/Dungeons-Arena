@@ -1,9 +1,12 @@
 import * as T from 'three';
+import { graoDesfeito } from '../movimento/desconexao';
 import { rampa, type TravessiaVisual } from '../movimento/travessia-visual';
 import type { AnimaisAstrais } from './animais-astrais';
 
 const TAU = Math.PI * 2;
 const cima = new T.Vector3(0, 1, 0);
+/** O pó do Alquimista: a brasa, o dourado e o clarão. */
+const corDoPo = (i: number) => i % 4 === 0 ? 0xfff4c9 : i % 3 ? 0xe8a034 : 0xa74d17;
 const semente = (n: number) => (n * .61803398875) % 1;
 
 /** Dois lotes por cena, um para peças sólidas e outro para a névoa.
@@ -49,6 +52,7 @@ export class Passagens3d {
   private readonly eixo = new T.Vector3();
   private readonly centro = new T.Vector3();
   private readonly escala = new T.Vector3();
+  private readonly solto = { dx: 0, dy: 0, alto: 0, tamanho: 0 };
 
   constructor(cena: T.Scene, private readonly altura: (x: number, y: number) => number) {
     for (const lote of [this.pecas, this.vapor]) {
@@ -165,8 +169,18 @@ export class Passagens3d {
         this.matriz.makeScale(escala * forca * (.55 + .38 * semente(i * 17)), f + t * 4, 1).setPosition(x, y, z);
         this.vapor.setMatrixAt(this.fumos++, this.matriz);
       } else {
-        this.grao(x, y, z, forca * escala * (.016 + .033 * semente(i * 11)), i % 4 === 0 ? 0xfff4c9 : i % 3 ? 0xe8a034 : 0xa74d17);
+        this.grao(x, y, z, forca * escala * (.016 + .033 * semente(i * 11)), corDoPo(i));
       }
+    }
+  }
+
+  /** 23/12/2026 (D-231): quem se desconecta. Os grãos partem da silhueta e se perdem no alto (movimento/desconexao.ts). */
+  desfazer(v: TravessiaVisual, escala: number) {
+    const base = this.altura(v.x, v.y);
+    const n = v.reduzido ? 38 : 150;
+    for (let i = 0; i < n; i++) {
+      const g = graoDesfeito(i, v.t, v.reduzido, this.solto);
+      this.grao(v.x + .5 + escala * g.dx, base + escala * g.alto, v.y + .5 + escala * g.dy, .052 * escala * g.tamanho, corDoPo(i));
     }
   }
 

@@ -2,6 +2,7 @@
 // testes): criar o personagem na vila de início, a lista da conta, a troca de sala pelo bilhete ao passar pela
 // borda, a recusa de quem entra fora da vila salva e a ficha gravada ao sair.
 
+import { matchMaker } from '@colyseus/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { MensagemServidor } from '../../src/arena/protocolo';
 import { versaoDoConteudo } from '../../src/arena/protocolo';
@@ -47,14 +48,17 @@ async function entrarNoLugar(token: string, pedido: Parameters<typeof conectarMu
 }
 
 describe('Mundo (servidor real)', () => {
-  it('ao recusar a entrada durante o aquecimento, encerra a sala incompleta sem erro', async () => {
-    const encerrarSala = vi.spyOn(SalaMundoColyseus.prototype, 'onDispose');
+  it('durante o aquecimento, recusa a entrada sem abrir a sala (D-231); a criada pela metade é descartada sem erro', async () => {
+    const criar = vi.spyOn(SalaMundoColyseus.prototype, 'onCreate'), descartar = vi.spyOn(SalaMundoColyseus.prototype, 'onDispose');
     try {
       await expect(conectarMundo(url(), 'local:aquecimento', { lugar: 'mundo', slot: 1 })).rejects.toThrow('mundo_aquecendo');
-      await esperar(() => encerrarSala.mock.results[0]);
-      expect(encerrarSala.mock.results.map(r => r.type)).toEqual(['return']);
+      expect(criar).not.toHaveBeenCalled();
+      await expect(matchMaker.createRoom('mundo', { lugar: 'mundo', instancia: '' })).rejects.toThrow('mundo_aquecendo');
+      await esperar(() => descartar.mock.results[0]);
+      expect(descartar.mock.results.map(r => r.type)).toEqual(['return']);
     } finally {
-      encerrarSala.mockRestore();
+      criar.mockRestore();
+      descartar.mockRestore();
     }
   });
 

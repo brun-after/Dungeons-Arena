@@ -48,7 +48,9 @@ describe('limites do servidor', () => {
     expect(typeof m.processo.atrasoAgendadorP95Ms).toBe('number');
     expect(m.limites.maxSalas).toBe(6);
     expect(m.salas).toBe(1);
-    expect(m.porSala[0]).toMatchObject({ codigo: a.codigo, tipo: 'arena', fase: 'arena-02' });
+    expect(m.porSala[0]).toMatchObject({ tipo: 'arena', fase: 'arena-02' });
+    // 23/12/2026 (D-231): o código é a chave de entrada dos grupos; o /metricas é público.
+    expect(JSON.stringify(m)).not.toContain(a.codigo);
     expect(Object.keys(m.porSala[0] ?? {})).toEqual(expect.arrayContaining(['tickP95Ms', 'tickP99Ms', 'entidades', 'fila', 'rejeicoes', 'reconexoes', 'bytesPorClientePorS']));
     a.transporte.fechar();
   });

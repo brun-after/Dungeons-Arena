@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Comercio } from '../../server/comercio';
 import { fatorDaOferta,quantidadeInicial } from '../../src/progression/estoques';
 import { vender } from '../../src/progression/loja';
@@ -177,6 +180,31 @@ describe('estoque do Mundo', () => {
     expect(comercio.lote('a',1).vendidos.x).toBe(5);
     expect(comercio.lote('b',1).vendidos.x).toBeUndefined();
     expect(comercio.lote('a',2).vendidos.x).toBeUndefined();
+  });
+  // 23/12/2026 (D-231): o arquivo cortado no meio (a VM caiu) não impede o servidor de subir.
+  it('o arquivo estragado fica guardado ao lado e as lojas recomeçam; outro erro de leitura aparece', async () => {
+    const {ctx} = cena(), dir = mkdtempSync(join(tmpdir(),'comercio-')), arquivo = join(dir,'comercio.json');
+    const novo = () => new Comercio(ctx.balance.mundo.lojaDungeon,() => 1_800_000_000_000,dir);
+    try {
+      for (const estragado of ['{"lojas":[["a",{"ati','{}','null']) {
+        writeFileSync(arquivo,estragado);
+        const c = novo();
+        await c.carregar();
+        expect(c.lote('a',1).vendidos).toEqual({});
+        expect(readdirSync(dir)).toEqual(['comercio-estragado-1800000000000.json']);
+        expect(readFileSync(join(dir,'comercio-estragado-1800000000000.json'),'utf8')).toBe(estragado);
+        rmSync(join(dir,'comercio-estragado-1800000000000.json'));
+      }
+      const c = novo();
+      c.lote('a',1).vendidos.x = 3;
+      await c.salvar();
+      const depois = novo();
+      await depois.carregar();
+      expect(depois.lote('a',1).vendidos.x).toBe(3);
+      rmSync(arquivo);
+      mkdirSync(arquivo);
+      await expect(novo().carregar()).rejects.toThrow();
+    } finally { rmSync(dir,{recursive:true,force:true}); }
   });
   it('não debita compras recusadas, esgota e aceita revenda por três minutos', () => {
     const {ctx,estado,loja,j,b,eventos} = cena('errante');

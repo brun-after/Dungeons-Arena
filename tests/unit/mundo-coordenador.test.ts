@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { fichaNova, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { PersistenciaEmMemoria } from '../../server/persistencia-mundo';
-import { CoordenadorDoMundo } from '../../server/salas/sala-mundo';
+import { CoordenadorDoMundo } from '../../server/coordenador-mundo';
 import { lerLugar } from '../../src/mundo/lugares';
 import { SalaMundo } from '../../src/mundo/sala-mundo';
 import { CONTEUDO } from '../apoio/fases';
@@ -188,10 +188,14 @@ describe('viagem pelo bilhete', () => {
   it('o bilhete válido dá a conta; usado ou desconhecido, não', () => {
     const c = new CoordenadorDoMundo(new Contadora(), CONTEUDO), f = ficha();
     const id = c.emitir({ conta: 'local:viajante', slot: 2, ficha: f, lugar: 'regiao:campos_do_oeste', chegada: null, instancia: null });
-    expect(c.contaDoBilhete(id)).toBe('local:viajante');
-    expect(c.contaDoBilhete('outro')).toBeNull();
+    const conta = (b: string, lugar = 'regiao:campos_do_oeste', instancia: unknown = '') => c.contaDoBilhete(b, lugar, instancia);
+    expect(conta(id)).toBe('local:viajante');
+    expect(conta('outro')).toBeNull();
+    // 23/12/2026 (D-231): só para o lugar e a instância de onde saiu.
+    expect(conta(id, 'regiao:vila_central')).toBeNull();
+    expect(conta(id, 'regiao:campos_do_oeste', 'outra')).toBeNull();
     expect(c.usar(id, 'local:viajante', 'regiao:campos_do_oeste')).not.toBeNull();
-    expect(c.contaDoBilhete(id)).toBeNull();
+    expect(conta(id)).toBeNull();
   });
 
   it('a sessão caída já despedida solta o personagem (antes ficava "já jogando")', () => {

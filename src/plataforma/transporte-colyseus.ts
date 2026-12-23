@@ -96,7 +96,34 @@ export async function conectarMundo(url: string, token: string, pedido: PedidoDo
   // Marco 53 (22/11/2026, D-203): no Mundo, a reserva do servidor dura minutos (o notebook que dorme, a aba suspensa);
   // o SDK insiste por ela inteira (de 5 em 5 s, no máximo), em vez de desistir em menos de um minuto.
   sala.reconnection.maxRetries = TENTATIVAS_RECONEXAO_MUNDO;
-  return embrulhar(sala);
+  const rota = `${url.replace(/^ws/, 'http')}/mundo/sair`;
+  const conexao = embrulhar(sala, () => avisarSaidaPorFora(rota, sala.reconnectionToken));
+  sairAoFecharAPagina(sala, rota);
+  return conexao;
+}
+
+/**
+ * 23/12/2026 (D-231): a página que fecha avisa que saiu. Sem isto, o servidor via só uma queda de rede e guardava o
+ * personagem parado no mundo por 5 min. O aviso vai pela conexão do jogo e também por HTTP (`sendBeacon`, que o
+ * navegador entrega mesmo com a página já fechada), porque a conexão pode estar caída nesse instante. O segundo a
+ * chegar não acha mais a sessão. A chave é a de reconexão: vale para esta sessão, e o token da conta não sai daqui.
+ */
+function sairAoFecharAPagina(sala: Room, rota: string): void {
+  if (typeof window === 'undefined') return; // os testes no Node
+  const aoFechar = () => {
+    sala.reconnection.enabled = false;
+    navigator.sendBeacon(rota, sala.reconnectionToken);
+    if (sala.connection.isOpen) void sala.leave(true);
+  };
+  window.addEventListener('pagehide', aoFechar);
+  sala.onLeave(() => { window.removeEventListener('pagehide', aoFechar); });
+}
+
+/** O mesmo aviso com a página ainda aberta: resolve quando o servidor respondeu, ou desiste em silêncio. */
+async function avisarSaidaPorFora(rota: string, chave: string): Promise<void> {
+  // Sem rede nenhuma, o servidor recolhe o corpo sozinho (`mundo.corpoAusenteS`).
+  const aviso = fetch(rota, { method: 'POST', body: chave, keepalive: true }).then(() => undefined, () => undefined);
+  await Promise.race([aviso, new Promise<void>((r) => { setTimeout(r, PRAZO_SAIDA_MS); })]);
 }
 
 export interface PersonagemDoMundo {
@@ -134,7 +161,8 @@ export async function excluirPersonagemDoMundo(url: string, token: string, slot:
 /** 09/11/2026 (D-144): quanto a saída espera a confirmação do servidor antes de fechar a conexão à força. */
 const PRAZO_SAIDA_MS = 1500;
 
-function embrulhar(sala: Room): Omit<ConexaoArena, 'fase'> {
+/** `porFora`: a saída avisada por HTTP, para quando a conexão do jogo não responde (só o Mundo tem). */
+function embrulhar(sala: Room, porFora?: () => Promise<void>): Omit<ConexaoArena, 'fase'> {
   // Reconexão automática do SDK mesmo logo depois de entrar (o celular suspende a aba a qualquer hora).
   sala.reconnection.minUptime = 0;
 
@@ -163,18 +191,23 @@ function embrulhar(sala: Room): Omit<ConexaoArena, 'fase'> {
   // 19/10/2026: saída voluntária não reconecta se a rede cair durante o fechamento.
   // 09/11/2026 (D-144): o `leave` só resolve quando o servidor responde; com a conexão caída no meio (comum na troca
   // de sala), a promessa nunca voltava e a viagem travava até o bilhete expirar. Depois do prazo, fecha à força.
-  const encerrar = () => {
+  // 23/12/2026 (D-231): fechar à força parece uma queda para o servidor, e o personagem ficava no mundo. Sem resposta
+  // no prazo, ou já sem conexão (a rede caiu e o SDK tentava voltar), a saída vai por HTTP antes.
+  const fecharAForca = async () => {
+    await porFora?.();
+    try { sala.connection.close(); } catch { /* já fechada */ }
+  };
+  const encerrar = async () => {
     sala.reconnection.enabled = false;
-    return new Promise<void>((resolve) => {
-      const prazo = setTimeout(() => {
-        try { sala.connection.close(); } catch { /* já fechada */ }
-        resolve();
-      }, PRAZO_SAIDA_MS);
+    if (!sala.connection.isOpen) { await fecharAForca(); return; }
+    const saiu = await new Promise<boolean>((resolve) => {
+      const prazo = setTimeout(() => { resolve(false); }, PRAZO_SAIDA_MS);
       void sala.leave(true).then(() => {
         clearTimeout(prazo);
-        resolve();
+        resolve(true);
       });
     });
+    if (!saiu) await fecharAForca();
   };
 
   return {

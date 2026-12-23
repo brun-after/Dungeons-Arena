@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.33 · **Data:** 13/12/2026
+**Versão:** 0.34 · **Data:** 23/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -10,7 +10,7 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 
 - `npm run dev` abre o portal em `http://localhost:5173` (`?jogar=1` menu, `?jogo=campanha` slots, `&slot=N` joga no slot (`&slot=0&skills=a,b` põe essas skills na barra, marco 49),
   `?jogo=grupo&slot=N&criar=1|&codigo=X` campanha em grupo, `?jogo=mundo` o Mundo (marco 29, guia em docs/MUNDO.md),
-  `?bench=carga|padrao|trocas` benchmarks, `?bench=mundo&regiao=<id>&x=&y=&tocha=1` o Mundo local sem servidor (marco 43; `&troca=<id>[,<id>]` mede a troca de região, D-202; `&lugar=masmorra:<id>[:<n>]` abre um interior, D-209; `&rota=<id>,<id>` anda pelo Mundo contínuo cruzando as costuras, D-208; `&cena=2d|3d` força a cena 2D ou o mundo em 3D, `&monstros=N` enche a vista); em qualquer tela de jogo, `?cena=2d|3d` força a cena (D-221); no Mundo, `?hora=N` adianta o relógio do dia N minutos e
+  `?bench=carga|padrao|trocas` benchmarks, `?bench=mundo&regiao=<id>&x=&y=&tocha=1` o Mundo local sem servidor (marco 43; `&troca=<id>[,<id>]` mede a troca de região, D-202; `&lugar=masmorra:<id>[:<n>]` abre um interior, D-209; `&rota=<id>,<id>` anda pelo Mundo contínuo cruzando as costuras, D-208; `&cena=2d|3d` força a cena 2D ou o mundo em 3D, `&monstros=N` enche a vista, `&desconexao=1` ensaia a desconexão, D-231); em qualquer tela de jogo, `?cena=2d|3d` força a cena (D-221); no Mundo, `?hora=N` adianta o relógio do dia N minutos e
   `MUNDO_HORA_MIN` faz o mesmo no servidor, marco 42)
 - O Playwright usa um cliente separado (`--mode e2e` em `dist-e2e`) para as telas de teste da Arena e do editor (D-230).
 - `npm run dev:server` inicia o servidor do jogo (Colyseus) em `ws://localhost:2567`. `npm run carga` mede a carga.
@@ -129,6 +129,10 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   `balance.ajustesClasses.mago.encarnacao.sobrecarga`; a descarga é a skill interna `descarga_<elemento>`. O corpo
   tomado pelo elemento é o shader de `render/cena3d/transformacao3d.ts` (um padrão por elemento, a dupla divide o
   corpo), lido de `render/transformacao-elemental.ts`; zere `sobrecarga` com 0 e null, nunca apagando a chave.
+- **Saída do Mundo** (D-231): a página que fecha avisa por `transporte-colyseus.ts` (a conexão e `POST /mundo/sair`);
+  quem cai sai do mundo em `balance.mundo.corpoAusenteS` (`mundo/sala-de-saidas.ts`), com a sessão ainda reservada, e
+  toda entrada encerra antes a sessão caída e só então lê a ficha. Os outros veem pelos eventos `desconectou` e
+  `reconectou` (`render/movimento/desconexao.ts`). Ouro que entra na mochila respeita o teto por `guardarExcedente`.
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.

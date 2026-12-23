@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { semanaDaLoja } from '../src/mundo/lojas-mundo';
 import type { Lote, ObterLote } from '../src/progression/estoques';
 import type { Balance } from '../src/core/contexto';
+import { registrarLog } from './metricas';
 
 interface Dados {
   contas: [number,string[]][];
@@ -25,7 +26,14 @@ export class Comercio {
       this.lojas = new Map(dados.lojas);
       this.contas = new Map(dados.contas.map(([s,ids]) => [s,new Set(ids)]));
     } catch (e) {
-      if (!(e instanceof Error && 'code' in e && e.code === 'ENOENT')) throw e;
+      if (e instanceof Error && 'code' in e && e.code === 'ENOENT') return;
+      // 23/12/2026 (D-231): um arquivo estragado (a VM desligada no meio da escrita) impedia o servidor de subir. Ele fica
+      // guardado ao lado, para ver o que houve, e as lojas recomeçam da rodada de agora. Outro erro de leitura segue subindo.
+      if (!(e instanceof SyntaxError || e instanceof TypeError)) throw e;
+      this.lojas.clear();
+      this.contas.clear();
+      await rename(join(this.dir,'comercio.json'),join(this.dir,`comercio-estragado-${String(this.agora())}.json`));
+      registrarLog('comercio_estragado', { motivo: e.message });
     }
   }
 

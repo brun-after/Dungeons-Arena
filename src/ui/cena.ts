@@ -280,7 +280,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     runaDaClasse: () => aparencia.runaDaClasse,
     iconeMonstruario: () => aparencia.iconeMonstruario,
     corElemento: (el) => Number.parseInt((ctx.conteudo.elementos.get(el)?.cor ?? '#ffffff').slice(1), 16),
-    ajuste: (e, agoraMs) => ap.ajusteVisual(e, agoraMs),
+    ajuste: (e, agoraMs) => ap.ajusteVisual(e, agoraMs), desconexoes: ap.desconexoes,
     oculto: (x, y) => longeDaVista(vistaAtual, x, y) || (visao?.oculto(x, y) ?? false) || mundo.oculto(x, y) || !!c3d?.cena.oculto(x, y), // D-202; 12/12/2026: o telhado 3D
     // Marco 25 (D-103): o arco branco do Arqueiro com a mira cheia.
     armaBranca: (e, tick) => fracaoMira(ctx, e, tick) === 1,
