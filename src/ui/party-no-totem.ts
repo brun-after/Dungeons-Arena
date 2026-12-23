@@ -57,7 +57,7 @@ export function desenharPartyNoTotem(party: PartyNoTotem | undefined, ui: Estado
       }
       lista.append(li);
     }
-    secao.append(lista, paragrafo('A barraca continua disponível à conta ao trocar de party. Baú e gestão exigem a party ativa. Escolha “Nenhum” para revogar. A mescla termina ao desfazer a party.'));
+    secao.append(lista, paragrafo(t('partyTotem.dica')));
   }
   // Mudar de lugar e levantar (só o dono vê esta parte).
   const acoes = el('div', 'acoes-acampamento');

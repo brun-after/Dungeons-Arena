@@ -8,7 +8,7 @@ A party de combate tem uma vaga por conta e fica em memória no servidor. Trocar
 
 Cada conta pode manter um acampamento próprio por região, além dos acampamentos compartilhados. A ficha que montou o acampamento continua armazenando os dados. Todos os personagens da conta podem usar o baú pessoal, levantar, mover e administrar o mesmo acampamento. Na primeira carga, a sala consolida as vagas antigas. Se houver dois acampamentos da mesma conta na mesma região, fica o do primeiro slot e os bens dos baús da duplicata são recolhidos ao banco do slot de origem.
 
-Cada totem controla suas próprias permissões. O acesso concedido à conta permite localizar o acampamento, ir até ele e usar a barraca mesmo depois de mudar de party. O baú compartilhado e a gestão exigem também a party ativa do dono. O dono pode escolher “Nenhum” para revogar a permissão mesmo com o convidado ausente. A mescla de acampamentos de contas diferentes termina quando a party é desfeita.
+Cada totem controla suas próprias permissões. O acesso concedido à conta permite localizar o acampamento, ir até ele, usar a barraca e abrir o baú compartilhado (e o totem, com a gestão) mesmo sem a party, depois de mudar de party ou de o servidor reiniciar (D-233). Ele vale até o dono escolher “Sem acesso”, o que funciona mesmo com o convidado ausente. A mescla de acampamentos de contas diferentes termina quando a party é desfeita: o acampamento volta ao lugar dele com o que o membro guardou, e o acesso fica.
 
 O mapa, a viagem e o nascimento distinguem acampamentos de donos diferentes na mesma região. As permissões são conferidas novamente no servidor ao usar o destino. O tempo dos selos corresponde à duração restante de toda a fila. Um ataque pode quebrar a defesa antes desse prazo.
 

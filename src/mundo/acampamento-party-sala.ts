@@ -2,9 +2,10 @@
 // - Acesso: o dono libera o baú ou a gestão a um membro presente da party (pelo nome); o membro ganha barraca.
 // - Mescla: um dono convida um membro que tem acampamento próprio; aceito, o do convidado é guardado inteiro (some do
 //   mapa) e ele passa a ter barraca e baú aqui.
-// - Fim da party (ou do acampamento): `reconciliarParty`, a cada conferência, devolve a cada um o que guardou no baú
-//   da party (no baú do próprio acampamento, senão na mochila, senão no chão), tira a barraca e devolve o
-//   acampamento mesclado ao lugar dele. Quem não está ao alcance (fora da sala e sem acampamento registrado) espera.
+// - Fim da party (ou do acampamento): `reconciliarParty`, a cada conferência, devolve o acampamento mesclado ao lugar
+//   dele, com o que o membro guardou no baú da party (no baú do próprio acampamento, senão na mochila, senão no chão).
+//   O acesso e a barraca dados à conta ficam até o dono revogar (D-233); sem conta registrada, saem junto. Quem não
+//   está ao alcance (fora da sala e sem acampamento registrado) espera.
 // - Levantar: o acampamento sai do mapa; o que é dos membros volta para eles, o do dono vai para a mochila, e o que
 //   não couber fica no chão como loot.
 
@@ -83,15 +84,22 @@ export function devolver(sala: SalaDaParty, chave: string, itens: readonly ItemN
   if (sobra.length) sala.largar(j ? { x: j.e.x, y: j.e.y } : ponto, sobra);
 }
 
-/** O membro sai do acampamento do dono: leva o que é dele, perde a barraca, e o acampamento mesclado volta. */
-export function separarMembro(sala: SalaDaParty, host: string, a: AcampamentoDaFicha, membro: string): void {
+/** O dono deu acesso à conta deste membro: vale até ele revogar, com ou sem a party. */
+const temVaga = (a: AcampamentoDaFicha, membro: string): boolean => !!a.compartilhado?.contas?.[membro] && nivelDe(a, membro) !== 'nenhum';
+
+/**
+ * O membro sai do acampamento do dono: leva o que é dele, perde a barraca, e o acampamento mesclado volta. Com
+ * `manterAcesso` (D-233), só a mescla acaba: ele continua com a barraca e o acesso que o dono deu.
+ */
+export function separarMembro(sala: SalaDaParty, host: string, a: AcampamentoDaFicha, membro: string, manterAcesso = false): void {
   const c = a.compartilhado;
   if (!c) return;
   const itens = separarCota(c, membro);
-  tirarMembro(c, membro, host);
+  if (manterAcesso) c.mesclados = (c.mesclados ?? []).filter((m) => m !== membro);
+  else tirarMembro(c, membro, host);
   const f = sala.fichaDoDono(membro);
   if (f) {
-    if (f.barraca?.dono === host && f.barraca.regiao === a.regiao) delete f.barraca;
+    if (!manterAcesso && f.barraca?.dono === host && f.barraca.regiao === a.regiao) delete f.barraca;
     for (const x of acampamentosValidos(f, sala.agora)) if (x.mesclado?.dono === host && x.mesclado.regiao === a.regiao) delete x.mesclado;
     sala.garantir(f, membro);
     sala.avisarAcampamentos(membro);
@@ -122,12 +130,13 @@ export function reconciliarParty(sala: SalaDaParty): void {
     const grupoDoDono = sala.grupoAtual(host);
     for (const m of membrosDoAcampamento(c, host)) {
       vistos.add(`${host}/${a.regiao}>${m}`);
-      // Uma vaga concedida explicitamente independe da party de combate.
-      if (c.contas?.[m] && c.acessos?.[m] && !c.mesclados?.includes(m)) continue;
+      // Uma vaga concedida explicitamente independe da party de combate; só a mescla acaba com ela.
+      const vaga = temVaga(a, m);
+      if (vaga && !c.mesclados?.includes(m)) continue;
       const grupoDoMembro = sala.grupoAtual(m);
       const acabou = (grupoDoDono !== undefined && grupoDoDono !== c.grupo) || (grupoDoMembro !== undefined && grupoDoMembro !== c.grupo);
       // Quem saiu e está fora de alcance espera a vez de levar o que é seu.
-      if (acabou && !sala.mesmaConta(host, m) && (grupoDoMembro !== undefined || sala.fichaDoDono(m))) separarMembro(sala, host, a, m);
+      if (acabou && !sala.mesmaConta(host, m) && (grupoDoMembro !== undefined || sala.fichaDoDono(m))) separarMembro(sala, host, a, m, vaga);
     }
   }
   // Quem aponta para um acampamento que não o tem mais (levantado, ou o dono o deixou) volta ao seu.

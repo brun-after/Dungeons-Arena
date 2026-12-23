@@ -146,7 +146,7 @@ export const textosGestao = {
   'partyTotem.nivel.gestao': 'Baú e gestão',
   'partyTotem.convidado': 'Convite enviado',
   'partyTotem.mesclar': 'Mesclar acampamentos',
-  'partyTotem.dica': 'Com acesso, o membro ganha uma barraca: o baú da party cresce uma mochila e a barreira alarga. Ao desfazer a party, cada um leva o que guardou e o acampamento mesclado volta ao lugar dele.',
+  'partyTotem.dica': 'Com acesso, o membro ganha uma barraca: o baú da party cresce uma mochila e a barreira alarga. O acesso vale para a conta, mesmo sem a party, até você escolher “Sem acesso”. Ao desfazer a party, o acampamento mesclado volta ao lugar dele com o que o membro guardou.',
   'partyTotem.mudar': 'Mudar de lugar',
   'partyTotem.levantar': 'Levantar acampamento',
   'partyTotem.confirmarMudar': 'Depois de confirmar, vá até o lugar novo e use Acampar aqui, no painel Acampamentos (em até 10 minutos): o fogo, o baú, os selos e as barracas vão juntos.',

@@ -10,9 +10,9 @@ import { DT_MS } from '../../src/core/loop';
 import { posicionar, type Entidade } from '../../src/entities/entidade';
 import { lerAcaoDoMundo } from '../../src/mundo/acoes';
 import type { AvisoDoMundo } from '../../src/mundo/avisos';
-import { fichaNova, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
+import { fichaNova, lerFichaDoMundo, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { lerLugar } from '../../src/mundo/lugares';
-import { SalaMundo } from '../../src/mundo/sala-mundo';
+import { SalaMundo, type RegistroDeAcampamentos } from '../../src/mundo/sala-mundo';
 import type { Reino } from '../../src/mundo/reino';
 import { CONTEUDO } from '../apoio/fases';
 
@@ -23,10 +23,11 @@ function obter<T>(v: T | undefined | null, nome: string): T {
 
 const REINO: Reino = obter(CONTEUDO.reinos.get('reino_central'), 'reino');
 
-function montar() {
-  const s = new SalaMundo(REINO, obter(lerLugar(REINO, 'regiao:campos_do_oeste'), 'campos'), CONTEUDO, { semente: 9, agora: () => 1_000_000 });
-  const entrar = (identidade: string, nome: string, id: string, classe = 'mago') => {
-    const f: FichaDoMundo = obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, classe, nome, id), 'ficha');
+function montar(acampados = new Map<string, RegistroDeAcampamentos>()) {
+  const s = new SalaMundo(REINO, obter(lerLugar(REINO, 'regiao:campos_do_oeste'), 'campos'), CONTEUDO, { semente: 9, agora: () => 1_000_000, acampados });
+  s.restaurarAcampamentosDaSala();
+  const entrar = (identidade: string, nome: string, id: string, classe = 'mago', salva?: FichaDoMundo) => {
+    const f: FichaDoMundo = salva ?? obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, classe, nome, id), 'ficha');
     s.reservar(identidade, f, null);
     const recebidas: MensagemServidor[] = [];
     const conexao = s.conectar((t) => recebidas.push(JSON.parse(t) as MensagemServidor), identidade);
@@ -294,6 +295,44 @@ describe('acampamento da party', () => {
     expect(c.contas).toEqual({});
   });
 
+  // 23/12/2026 (D-233): a party some com o servidor; o acesso que o dono deu está na ficha dele e continua valendo.
+  it.each([['sem party', null], ['com a party refeita', 'nova']])('o acesso liberado vale depois de o servidor reiniciar, %s', (_, grupo) => {
+    const antes = montar();
+    const dona = antes.entrar('u1#1', 'Lia', 'personagem-lia');
+    const visita = antes.entrar('u2#1', 'Sol', 'personagem-sol');
+    antes.acampar(dona, 0);
+    antes.s.definirGrupo('u1#1', 'g');
+    antes.s.definirGrupo('u2#1', 'g');
+    dona.interagir(obter(antes.doAcampamento('totem_acampamento', 'personagem-lia')[0], 'totem'));
+    dona.acao({ a: 'acampamento', op: 'acesso', nivel: 'gestao', nome: 'Sol' });
+    const salvar = (f: FichaDoMundo) => obter(lerFichaDoMundo(JSON.parse(JSON.stringify(f)), REINO), 'ficha salva');
+    const daDona = salvar(dona.f), daVisita = salvar(visita.f);
+
+    // Só o que foi gravado volta. A dona ainda não entrou.
+    const { s, entrar, doAcampamento, rodar } = montar(new Map([['personagem-lia', { identidade: 'u1#1', ficha: daDona, salas: new Map<string, symbol>() }]]));
+    const sol = entrar('u2#1', 'Sol', 'personagem-sol', 'mago', daVisita), alheio = entrar('u3#1', 'Leo', 'personagem-leo');
+    const caixa = obter(doAcampamento('caixa_acampamento', 'personagem-lia')[0], 'caixa');
+    const totem = obter(doAcampamento('totem_acampamento', 'personagem-lia')[0], 'totem');
+    const abre = () => {
+      sol.interagir(caixa);
+      expect(sol.avisos().at(-1)).toMatchObject({ tipo: 'banco', titulo: 'Baú da party' });
+      sol.interagir(totem);
+      expect(sol.avisos().at(-1)).toMatchObject({ tipo: 'banco', titulo: 'Totem do acampamento' });
+    };
+    abre();
+    const volta = entrar('u1#1', 'Lia', 'personagem-lia', 'mago', daDona);
+    for (const id of ['u1#1', 'u2#1', 'u3#1']) s.definirGrupo(id, grupo);
+    rodar(60);
+    abre();
+    // Quem não recebeu acesso continua fora, mesmo na party da dona, e a dona ainda pode revogar.
+    alheio.interagir(caixa);
+    expect(alheio.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
+    volta.interagir(totem);
+    volta.acao({ a: 'acampamento', op: 'acesso', nivel: 'nenhum', nome: 'Sol', chave: 'personagem-sol' });
+    sol.interagir(caixa);
+    expect(sol.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
+  });
+
   it('o gestor vê só os elementos conhecidos e primeiro os selos com material acessível', () => {
     const { s, entrar, acampar, doAcampamento } = montar();
     const dona = entrar('u1#1', 'Lia', 'personagem-lia');
@@ -357,7 +396,7 @@ describe('acampamento da party', () => {
     expect(dono.f.acampamento?.compartilhado?.bau.itens).toEqual([]);
   });
 
-  it('a mescla pede o aceite, e ao desfazer a party cada um leva o seu e o acampamento volta', () => {
+  it('a mescla pede o aceite; ao desfazer a party o acampamento volta com o que é dele, e o acesso fica até o dono revogar', () => {
     const { s, entrar, acampar, doAcampamento, rodar } = montar();
     const dono = entrar('u1', 'Dona', 'pers-dona'), visita = entrar('u2', 'Visita', 'pers-visita');
     acampar(dono, 0);
@@ -387,8 +426,18 @@ describe('acampamento da party', () => {
     expect(visita.f.acampamento).toMatchObject(lugarDaVisita);
     expect(visita.f.acampamento?.caixa.itens).toMatchObject([{ itemId: 'erva_lunar', qtd: 4 }]);
     expect(dono.f.acampamento?.compartilhado?.bau.itens).toEqual([]);
-    // D-218: a barraca do dono fica (existe mesmo sem companheiros); a da visita sai.
-    expect(doAcampamento('barraca_acampamento', 'pers-dona').map((o) => o.inquilino)).toEqual(['pers-dona']);
+    // D-233: só a mescla acaba. A visita continua com a barraca e o baú até a dona revogar.
+    const barracas = () => doAcampamento('barraca_acampamento', 'pers-dona').map((o) => o.inquilino);
+    expect(barracas()).toEqual(['pers-dona', 'pers-visita']);
+    expect(dono.f.acampamento?.compartilhado).toMatchObject({ acessos: { 'pers-visita': 'bau' }, mesclados: [] });
+    const caixa = obter(doAcampamento('caixa_acampamento', 'pers-dona')[0], 'caixa');
+    visita.interagir(caixa);
+    expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'banco', titulo: 'Baú da party' });
+    dono.interagir(obter(doAcampamento('totem_acampamento', 'pers-dona')[0], 'totem'));
+    dono.acao({ a: 'acampamento', op: 'acesso', nivel: 'nenhum', nome: 'Visita', chave: 'pers-visita' });
+    expect(barracas()).toEqual(['pers-dona']);
+    visita.interagir(caixa);
+    expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
   });
 
   it('muda de lugar sem perder nada e, ao levantar, o que não couber vira loot', () => {
