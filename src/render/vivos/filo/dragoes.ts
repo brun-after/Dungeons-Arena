@@ -3,7 +3,7 @@
 // - da Fornalha (Ignárea): escamas negras rachadas de brasa, a fornalha acesa no peito e a fumaça nos chifres;
 // - do Silêncio (Hiemália): pálido de geada, a crista de cristais de gelo e a boca costurada de gelo (o silêncio);
 // - da Tempestade Engrenada (Fulgúria): as placas de ferro e latão, as engrenagens no dorso e as bobinas nas asas;
-// - Fermentado (Putrévia): inchado, os sacos de gás verdes no pescoço e os fungos crescendo nas costas;
+// - Fermentado (Toxívia): inchado, os sacos de gás verdes no pescoço e os fungos crescendo nas costas;
 // - das Ruínas (Lítia): de pedra viva, com pedaços de muralha e coluna nas costas e o musgo.
 
 import * as THREE from 'three';

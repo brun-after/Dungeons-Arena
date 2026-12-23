@@ -1,5 +1,5 @@
 // Marco 45 (16/11/2026, D-182): os insetos e as aranhas de Filo, feitos do zero: o Zunzum (o fofo de Fulgúria), a
-// Bobinadora (a aranha-bobina), a Tecelã do Vazio, o Enxame Pútrido e a Mãe-Colmeia (a governante de Putrévia).
+// Bobinadora (a aranha-bobina), a Tecelã do Vazio, o Enxame Pútrido e a Mãe-Colmeia (a governante de Toxívia).
 
 import * as THREE from 'three';
 import { animarInseto, arco, bola, brilho, ciclo, cone, em, faisca, mat, metalico, olhos, osso, patasDeInseto, pivo, raizDe, SOTAQUE, sorte, suave, vidro, type Fera } from './kit';
@@ -102,7 +102,7 @@ export function tecelaDoVazio(): Fera {
   };
 }
 
-/** O Enxame Pútrido (Putrévia): a nuvem de moscas gordas de asas foscas em volta de um miolo de podridão que pinga;
+/** O Enxame Pútrido (Toxívia): a nuvem de moscas gordas de asas foscas em volta de um miolo de podridão que pinga;
  * a nuvem gira e se abre no golpe (cada mosca tem o próprio pivô). */
 export function enxamePutrido(): Fera {
   const { grupo, raiz } = raizDe();
@@ -140,7 +140,7 @@ export function enxamePutrido(): Fera {
   };
 }
 
-/** A Mãe-Colmeia (governante de Putrévia): a rainha inchada, o abdome enorme de cera e lodo com os casulos colados, o
+/** A Mãe-Colmeia (governante de Toxívia): a rainha inchada, o abdome enorme de cera e lodo com os casulos colados, o
  * tórax de quitina com coroa de espinhos, as seis patas e as quatro asas rasgadas. */
 export function maeColmeia(): Fera {
   const { grupo, raiz } = raizDe();

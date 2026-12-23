@@ -1,6 +1,7 @@
 // Marco 45 (16/11/2026, D-182): as criaturas de Filo — as nove dimensões nos dados, os traços (placas, remontar,
 // divisão, estilhaço, fome, bando, furtividade), os jeitos de caçar (fole, bola de neve, torre, vigia fixo) e as
 // mecânicas de arena dos chefes (torres, geodo, máscaras, bombardeio, voo, bando, silêncio, pecados).
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { aplicarEfeito } from '../../src/combat/efeitos';
@@ -307,6 +308,9 @@ describe('o monstruário no diário', () => {
       expect(d.nome, d.id).not.toContain(',');
     }
     expect(CONTEUDO.dimensoes.get('putrevia')?.nome).toBe('Toxívia');
+    // Nenhum texto da interface guarda o nome antigo (a história do Gelatino tinha ficado de fora).
+    const pasta = 'src/i18n';
+    for (const arq of readdirSync(pasta)) if (arq.endsWith('.ts')) expect(readFileSync(`${pasta}/${arq}`, 'utf8'), arq).not.toContain('Putrévia');
   });
 
   it('ver de perto revela a criatura; derrotar revela o resto e conta a vitória do chefe', () => {

@@ -71,7 +71,7 @@ export function floquinho(): Fera {
   };
 }
 
-/** O Gosminho (Putrévia): a gota de lodo translúcida com bolhas e ossinhos dentro, o olhar sonolento e a borda que
+/** O Gosminho (Toxívia): a gota de lodo translúcida com bolhas e ossinhos dentro, o olhar sonolento e a borda que
  * escorre; ferido, se divide (o atlas é o mesmo). */
 export function gosminho(): Fera {
   const { grupo, raiz } = raizDe();

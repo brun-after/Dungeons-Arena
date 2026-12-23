@@ -90,7 +90,7 @@ export const contratosDeEstrada = 'Missões de estrada';
 
 /** O nome e a fala são os mesmos da conversa em cada reino. Aqui fica a história por trás do pedido. */
 export const historiasAndarilhos: Readonly<Record<string, string>> = {
-  gelatino: 'O primeiro chapéu de Gelatino foi uma folha de Putrévia. Uma costureira dos Campos do Oeste fez um de verdade, com um furinho exato para a folha passar. É por isso que outro chapéu jamais serviria.',
+  gelatino: 'O primeiro chapéu de Gelatino foi uma folha de Toxívia. Uma costureira dos Campos do Oeste fez um de verdade, com um furinho exato para a folha passar. É por isso que outro chapéu jamais serviria.',
   irma_celina: 'Celina sabe de cor os nomes enterrados na Cripta das Raízes. A cada visita acrescenta um verso à oração para aqueles cujas lápides a floresta já engoliu.',
   ossinho: 'Ossinho passou a vida tentando prender a memória numa gota de resina. Quando acordou no pântano, ainda sabia a receita de cor. Do próprio nome, não se lembrava.',
   grik: 'O dia em que Grik costurou o fole para que ele parasse de soltar fagulhas foi o último no bando. Agora leva no bolso uma lista das portas que queimou e do preço de cada tábua.',
