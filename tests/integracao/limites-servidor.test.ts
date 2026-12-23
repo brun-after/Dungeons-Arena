@@ -46,6 +46,8 @@ describe('limites do servidor', () => {
     expect(m.processo.rssMb).toBeGreaterThan(0);
     expect(m.processo.uptimeS).toBeGreaterThanOrEqual(0);
     expect(typeof m.processo.atrasoAgendadorP95Ms).toBe('number');
+    expect(m.processo.atrasoAgendadorMaxMs).toBeGreaterThanOrEqual(0);
+    expect(m.porSala[0]?.tickMaxMs).toBeGreaterThanOrEqual(0);
     expect(m.limites.maxSalas).toBe(6);
     expect(m.salas).toBe(1);
     expect(m.porSala[0]).toMatchObject({ tipo: 'arena', fase: 'arena-02' });

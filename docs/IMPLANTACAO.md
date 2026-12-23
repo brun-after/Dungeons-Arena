@@ -228,8 +228,10 @@ O `stop_grace_period: 30s` do `docker-compose.yml` dá esse tempo; não o reduza
   O `metricas_sala` sai a cada 10 s, com jogadores, tick p95/p99, atraso do agendador, banda por cliente, fila,
   entidades, rejeições, reconexões e memória.
 - **`GET /metricas`** (JSON agregado, sem dado pessoal):
-  - processo: RSS, heap, uptime e atraso do agendador p95/p99;
-  - cada sala (sem o código, que é a chave de entrada dos grupos, D-231): tipo, fase, jogadores, tick, banda, fila, entidades, rejeições e reconexões.
+  - O processo informa RSS, heap, tempo em execução e atraso do agendador (p95, p99 e máximo). A medição do atraso recomeça a cada minuto.
+  - Cada sala informa tipo, fase, jogadores, duração do tick (p95, p99 e máximo dos últimos 600 ticks), banda, fila de comandos, entidades, rejeições e reconexões. O código de entrada dos grupos continua privado (D-231).
+  - Para investigar um pico isolado, compare `atrasoAgendadorMaxMs` e `tickMaxMs` com o ping no mesmo intervalo. Os percentis podem deixar de fora uma pausa curta.
+  - `bytesPorClientePorS` é a estimativa da sala antes da compressão. Quando o cliente negocia `permessage-deflate`, o servidor comprime mensagens WebSocket a partir de 512 bytes. O navegador descomprime os dados automaticamente.
 
   Para conferir do seu PC:
 

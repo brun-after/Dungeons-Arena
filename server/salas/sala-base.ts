@@ -89,6 +89,7 @@ export abstract class SalaColyseusBase extends Room {
   private reconexoes = 0;
   private tickP95Ms = 0;
   private tickP99Ms = 0;
+  private tickMaxMs = 0;
 
   /** Cria a sala do núcleo a partir das opções (não confiáveis) de quem criou. */
   protected abstract criarSala(opcoes: unknown): SalaArena;
@@ -213,6 +214,7 @@ export abstract class SalaColyseusBase extends Room {
       ...this.metadataPropria(),
       tickP95Ms: this.tickP95Ms,
       tickP99Ms: this.tickP99Ms,
+      tickMaxMs: this.tickMaxMs,
       jogadores: m.jogadores,
       bytesPorClientePorS: this.bytesPorClientePorS,
       entidades: m.entidades,
@@ -228,6 +230,7 @@ export abstract class SalaColyseusBase extends Room {
     this.bytesNaUltimaMedida = m.bytesEnviados;
     this.tickP95Ms = Number(this.duracaoTick.percentil(0.95).toFixed(3));
     this.tickP99Ms = Number(this.duracaoTick.percentil(0.99).toFixed(3));
+    this.tickMaxMs = Number(this.duracaoTick.percentil(1).toFixed(3));
     this.bytesPorClientePorS = m.jogadores > 0 ? Math.round(bytes / m.jogadores / (INTERVALO_METRICAS_MS / 1000)) : 0;
     void this.atualizarMetadata();
     const agendador = SalaColyseusBase.limites?.agendador;
@@ -237,7 +240,9 @@ export abstract class SalaColyseusBase extends Room {
       jogadores: m.jogadores,
       tickP95Ms: this.tickP95Ms,
       tickP99Ms: this.tickP99Ms,
+      tickMaxMs: this.tickMaxMs,
       atrasoAgendadorP95Ms: agendador?.p95Ms() ?? null,
+      atrasoAgendadorMaxMs: agendador?.maxMs() ?? null,
       bytesPorClientePorS: this.bytesPorClientePorS,
       entidades: m.entidades,
       fila: m.fila,
