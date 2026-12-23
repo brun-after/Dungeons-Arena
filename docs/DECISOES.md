@@ -7044,6 +7044,10 @@ travavam quem passava do 20:
 A primeira medição, com uma semente só, dava 19,1 h na Campanha; é o « 19 h » do pedido. Caçar monstros 5 níveis acima
 encurta o Mundo para cerca de 25 h.
 
+O relatório do simulador (`BALANCEAMENTO.md`) mostra menos: 18 h e 27,9 h. A mediana dele, com seis classes, fica com a
+mais rápida das duas do meio, e a tabela acima usa a média das duas. Isso explica 18,6 h e 28,9 h; a última hora de
+diferença ainda não foi explicada.
+
 **Em aberto.** No simulador, o Arqueiro e o Necromante abatem bem mais devagar que as outras classes, e sobem de nível
 no mesmo passo. Um estudo à parte vai dizer se é da classe ou do robô do simulador, antes de qualquer ajuste.
 
