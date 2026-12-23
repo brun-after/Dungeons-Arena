@@ -9,7 +9,7 @@ import { clonarEntidade, clonarEstado, type Entidade, type EstadoJogo } from '..
 import { chaveDaFase, jogadorDoSave, type RefFase, type RegistroProgresso } from './esquema';
 
 /** Leva um personagem para o início de outra fase: mesma ficha e mochila, vida e mana cheias. */
-export function personagemNoInicio(e: Entidade, c: Celula, id = e.id): Entidade {
+export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?: { origem: number; destino: number }): Entidade {
   const p = clonarEntidade(e);
   Object.assign(p, {
     id,
@@ -37,6 +37,19 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id): Entidade 
     interacao: null,
   });
   delete p.encontro;
+  delete p.deslize;
+  // 23/12/2026: modos, alvos e posições pertencem à fase anterior. Só a escolha e as cargas pendentes viajam.
+  if (p.movimentoClasse) {
+    const cargas: Record<string, number[]> = {};
+    if (relogios) {
+      const { origem, destino } = relogios;
+      for (const [mov, fins] of Object.entries(p.movimentoClasse.cargas)) {
+        const pendentes = fins.filter(t => t > origem).map(t => destino + (t - origem));
+        if (pendentes.length) cargas[mov] = pendentes;
+      }
+    }
+    p.movimentoClasse = { ativo: p.movimentoClasse.ativo, cargas };
+  }
   delete p.imuneTeiaAteTick;
   delete p.concentracaoArcana;
   delete p.auraFracoes;
@@ -91,7 +104,7 @@ export function avancarFase(r: RegistroProgresso, destino: DestinoDaTransicao, a
   const estado = guardada ? clonarEstado(guardada) : destino.novoEstado();
   // Marco 15: a dificuldade escolhida vale na fase nova (e na revisitada).
   estado.dificuldade = r.estado.dificuldade;
-  const personagem = personagemNoInicio(jogador, destino.spawn);
+  const personagem = personagemNoInicio(jogador, destino.spawn, jogador.id, { origem: r.estado.tick, destino: estado.tick });
   // 17/10/2026: só a primeira passagem mantém a recuperação antiga; ir e voltar não cura.
   if (guardada || destino.preservarRecursos) {
     personagem.hp = Math.min(personagem.hpMax, jogador.hp);

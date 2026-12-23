@@ -213,6 +213,19 @@ describe('a saída do grupo', () => {
     expect(s.ctx.fase.eventos).not.toContain('enxame');
   });
 
+  it('cada membro leva o restante das cargas para o relógio da outra fase', () => {
+    const s = sala(), a = entrar(s, personagem('guerreiro')), b = entrar(s);
+    s.estado.tick = 100_000;
+    a.entidade().movimentoClasse = { ativo: 'salto_de_guerra', cargas: { salto_de_guerra: [100_120] } };
+    b.entidade().movimentoClasse = { ativo: 'disparada', cargas: { disparada: [99_990] } };
+    expect(s.avancar()).toBe(true);
+    expect(a.entidade().movimentoClasse?.cargas).toEqual({ salto_de_guerra: [120] });
+    expect(b.entidade().movimentoClasse?.cargas).toEqual({});
+    s.estado.tick = 20;
+    expect(s.avancar(true)).toBe(true);
+    expect(a.entidade().movimentoClasse?.cargas).toEqual({ salto_de_guerra: [100_100] });
+  });
+
   it('retorno exige todos os vivos e restaura o mundo; voltar não cura nem recria baús', () => {
     const s = sala(), a = entrar(s), b = entrar(s);
     s.estado.objetos = [];
