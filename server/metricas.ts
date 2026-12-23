@@ -36,6 +36,7 @@ export class Janela {
 export interface AtrasoDoAgendador {
   p95Ms: () => number;
   p99Ms: () => number;
+  maxMs: () => number;
 }
 
 export function monitorarAgendador(): AtrasoDoAgendador {
@@ -46,7 +47,7 @@ export function monitorarAgendador(): AtrasoDoAgendador {
   setInterval(() => {
     h.reset();
   }, 60_000).unref();
-  return { p95Ms: () => ms(95), p99Ms: () => ms(99) };
+  return { p95Ms: () => ms(95), p99Ms: () => ms(99), maxMs: () => Math.round(h.max / 1e4) / 100 };
 }
 
 export function registrarLog(evento: string, dados: Record<string, unknown>): void {

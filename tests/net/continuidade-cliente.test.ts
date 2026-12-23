@@ -30,6 +30,7 @@ function ambiente() {
   };
   rodar(12);
   return { sala, cliente, enviadas, rodar, falharRecuperacao: () => { perderPatch = true; perderCompleto = true; },
+    pong: (ms: number) => { receber(JSON.stringify({ t: 'pong', id: 1, tickServidor: sala.estado.tick, enviadoMs: agora - ms })); },
     repetirEstado: () => { receber(JSON.stringify({ t: 'estado', tick: cliente.baseTick, estado: cliente.base, epocaSala: cliente.epoca, ackSeq: 0 })); } };
 }
 
@@ -92,9 +93,31 @@ describe('continuidade dos estados autoritativos', () => {
     expect(a.cliente.conectado).toBe(true);
   });
 
+  it('exibe o pico isolado sem atrasar os próximos comandos e acompanha uma mudança sustentada', () => {
+    const a = ambiente();
+    const adianto = () => a.cliente.tickLocal - a.cliente.baseTick;
+    a.pong(50);
+    a.pong(50);
+    a.rodar(12);
+    const normal = adianto();
+    a.pong(1750);
+    a.rodar(12);
+    expect(a.cliente.rttMs).toBeGreaterThan(300);
+    expect(adianto()).toBe(normal);
+    a.pong(300);
+    a.rodar(21);
+    expect(adianto()).toBeGreaterThan(15);
+    a.pong(50);
+    a.pong(50);
+    a.rodar(21);
+    // O ajuste fino admite um tick de cada lado do alvo ao acelerar e ao frear.
+    expect(Math.abs(adianto() - normal)).toBeLessThanOrEqual(2);
+  });
+
   it('um RTT extremo não cria centenas de ticks de reaplicação por snapshot', () => {
     const a = ambiente();
-    a.cliente.rttMs = 30000;
+    a.pong(30000);
+    a.pong(30000);
     for (let i = 0; i < 300; i++) {
       a.rodar(1);
       expect(a.cliente.tickLocal - a.cliente.baseTick).toBeLessThanOrEqual(30);
