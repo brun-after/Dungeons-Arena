@@ -217,7 +217,7 @@ describe('progressão de habilidades', () => {
     const bolsa = obter(j.bolsa, 'bolsa');
     c.tick([['j', { t: 'subirRank', id: 'projetil_fogo' }]]);
     expect(c.eventos.at(-1)).toMatchObject({ t: 'habilidadeRecusada', motivo: 'sem_pontos' });
-    j.xp = xpParaProximo(1, c.ctx.balance.xp) + xpParaProximo(2, c.ctx.balance.xp) + xpParaProximo(3, c.ctx.balance.xp) + xpParaProximo(4, c.ctx.balance.xp) + xpParaProximo(5, c.ctx.balance.xp);
+    j.xp = xpParaProximo(1, c.ctx.balance.xp.curva) + xpParaProximo(2, c.ctx.balance.xp.curva) + xpParaProximo(3, c.ctx.balance.xp.curva) + xpParaProximo(4, c.ctx.balance.xp.curva) + xpParaProximo(5, c.ctx.balance.xp.curva);
     aplicarSubidas(j, c.ctx, c.estado.tick, c.eventos);
     expect(j.nivel).toBe(6);
     expect(bolsa.pontosHabilidade).toBe(5);
@@ -288,7 +288,7 @@ describe('progressão de habilidades', () => {
     const c = cenario('mago');
     const j = c.ent('j');
     const bolsa = obter(j.bolsa, 'bolsa');
-    for (let n = 1; n < 12; n++) j.xp += xpParaProximo(n, c.ctx.balance.xp);
+    for (let n = 1; n < 12; n++) j.xp += xpParaProximo(n, c.ctx.balance.xp.curva);
     aplicarSubidas(j, c.ctx, 0, c.eventos);
     const lanca = obter(bolsa.conhecidas.find((x) => x.id === 'forja_de_auras'), 'lança');
     const evolucao = obter(c.ctx.balance.habilidades.ranksEvolucao[0], 'rank de evolução');
@@ -333,7 +333,7 @@ describe('progressão de habilidades', () => {
     const c = cenario();
     const j = c.ent('j');
     const bolsa = obter(j.bolsa, 'bolsa');
-    j.xp = xpParaProximo(1, c.ctx.balance.xp) + xpParaProximo(2, c.ctx.balance.xp);
+    j.xp = xpParaProximo(1, c.ctx.balance.xp.curva) + xpParaProximo(2, c.ctx.balance.xp.curva);
     aplicarSubidas(j, c.ctx, 0, c.eventos);
     expect(bolsa.pontosHabilidade).toBe(2);
     perderXp(j, c.ctx, 10_000, true);

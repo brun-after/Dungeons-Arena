@@ -39,6 +39,14 @@ export function temFadigaDeXp(modo: ModoDeJogo): boolean {
   return modo.fadigaDeXpPorFase ?? true;
 }
 
+/**
+ * 23/12/2026 (D-235): o nível do jogador na conta do XP. Onde o conteúdo para num nível (o Mundo, no 70), quem passou dele
+ * conta como desse nível: caçar o que há de mais forte não perde XP por o jogador ter subido.
+ */
+export function nivelParaXp(modo: ModoDeJogo, nivel: number): number {
+  return Math.min(nivel, modo.tetoDeNivelXp ?? nivel);
+}
+
 export function podeRespawnar(modo: ModoDeJogo): boolean {
   return modo.respawn.ativo;
 }

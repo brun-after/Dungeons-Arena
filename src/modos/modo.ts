@@ -132,6 +132,10 @@ export interface ModoDeJogo {
    * abaixo do nível). Ausente = true (campanha e cooperativo); o Mundo desliga. A diferença de nível vale sempre.
    */
   fadigaDeXpPorFase?: boolean;
+  /** 23/12/2026 (D-235): o nível do monstro mais forte do modo; quem passa dele não perde XP pela diferença. Ausente = sem teto. */
+  tetoDeNivelXp?: number;
+  /** 23/12/2026 (D-235): o ritmo do modo, no lugar de `balance.xp.curva.abatesPorNivel` (progression/curva-xp.ts). */
+  abatesPorNivelXp?: number;
   /** Marco 10A-2 (§2.12): regeneração por célula e penalidade de morte (null = sem). O descanso saiu (D-067). */
   sobrevivencia: {
     regenPorCelula: boolean;
@@ -360,6 +364,8 @@ export function lerModo(json: unknown, arquivo: string): { modo: ModoDeJogo; err
     ...(o.tumuloNaMorte === undefined ? {} : { tumuloNaMorte: l.booleano(o, 'tumuloNaMorte') }),
     ...(o.dropsDeRenascido === undefined ? {} : { dropsDeRenascido: l.booleano(o, 'dropsDeRenascido') }),
     ...(o.fadigaDeXpPorFase === undefined ? {} : { fadigaDeXpPorFase: l.booleano(o, 'fadigaDeXpPorFase') }),
+    ...(o.tetoDeNivelXp === undefined ? {} : { tetoDeNivelXp: l.numero(o, 'tetoDeNivelXp', { min: 1, max: 100, inteiro: true }) }),
+    ...(o.abatesPorNivelXp === undefined ? {} : { abatesPorNivelXp: l.numero(o, 'abatesPorNivelXp', { min: 0.5, max: 50 }) }),
     ...(o.xpNoChao === undefined ? {} : { xpNoChao: l.booleano(o, 'xpNoChao') }),
     ...(o.registroNaTela === undefined ? {} : { registroNaTela: l.booleano(o, 'registroNaTela') }),
   };

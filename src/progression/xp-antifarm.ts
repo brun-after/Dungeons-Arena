@@ -3,8 +3,8 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Bolsa, Entidade } from '../entities/entidade';
 import { ehObjeto } from '../core/validar';
-import { xpParaProximo } from './nivel';
-import { temFadigaDeXp } from '../modos/regras';
+import { curvaDeXp, xpParaProximo } from './curva-xp';
+import { nivelParaXp, temFadigaDeXp } from '../modos/regras';
 
 /** Confere fichas cooperativas e migra o rascunho anterior sem apagar os valores registrados. */
 export function lerHistoricoXp(v: unknown): NonNullable<Bolsa['xpPorFase']> {
@@ -28,9 +28,13 @@ export function unirHistoricosXp(atual: unknown, recebido: unknown): NonNullable
   }));
 }
 
-/** Fases mistas usam o menor nível configurado; fases só com spawner usam o nível da criatura. */
-export function nivelDaFase(ctx: ContextoSimulacao, morto: Entidade): number {
-  return ctx.fase.inimigos.length ? Math.min(...ctx.fase.inimigos.map(e => e.nivel ?? 1)) : morto.nivel;
+/**
+ * O nível contra o qual o do jogador é medido. Fases mistas usam o menor nível configurado; fases só com spawner, o da
+ * criatura. 23/12/2026 (D-235): sem a fadiga por fase (o Mundo), é sempre o da criatura abatida. O Mundo contínuo é uma
+ * fase só, e o menor nível dela é 1: todo monstro contava como nível 1, e o XP caía a cada nível do jogador.
+ */
+export function nivelDeReferencia(ctx: ContextoSimulacao, morto: Entidade): number {
+  return temFadigaDeXp(ctx.modo) && ctx.fase.inimigos.length ? Math.min(...ctx.fase.inimigos.map(e => e.nivel ?? 1)) : morto.nivel;
 }
 
 export function aplicaAntifarmDeFase(ctx: ContextoSimulacao, jogador: Entidade, morto: Entidade): boolean {
@@ -38,36 +42,45 @@ export function aplicaAntifarmDeFase(ctx: ContextoSimulacao, jogador: Entidade, 
 }
 
 /**
- * 08/11/2026 (D-138): o XP do chefe da masmorra do Mundo para quem já a fez: metade a cada vez (até 1 XP) e pela
- * diferença de nível (o chefe acima rende mais; abaixo, cada vez menos). Os outros abates ficam como estão.
+ * 08/11/2026 (D-138): o XP do chefe da masmorra do Mundo para quem já a fez: metade a cada vez (até 1 XP). Os outros
+ * abates ficam como estão. A diferença de nível é a de toda criatura (D-235, `xpDeCriatura`).
  */
 export function xpDoChefeDaDungeon(ctx: ContextoSimulacao, jogador: Entidade, morto: Entidade, xp: number): number {
   const chefe = jogador.bolsa?.dungeonChefe;
   if (!chefe || morto.arquetipo !== 'boss' || chefe.preset !== morto.preset || xp <= 0) return xp;
-  const r = ctx.balance.mundo.repeticaoDungeon;
-  const d = morto.nivel - jogador.nivel;
-  const nivel = d >= 0 ? 1 + Math.min(r.bonusMaxPct, d * r.bonusPorNivelPct) / 100 : 0.5 ** (-d / Math.max(1, r.niveisPorMetade));
-  return Math.max(1, Math.round(xp * r.fatorPorVez ** chefe.vezes * nivel));
+  return Math.max(1, Math.round(xp * ctx.balance.mundo.repeticaoDungeon.fatorPorVez ** chefe.vezes));
 }
 
+/** O XP de um abate, pela diferença de nível e pela fadiga da fase, até o teto por abate (D-235). */
 export function xpDeCriatura(estado: EstadoJogo, ctx: ContextoSimulacao, jogador: Entidade, morto: Entidade, bruto: number): number {
   if (!aplicaAntifarmDeFase(ctx, jogador, morto) || !jogador.bolsa || bruto <= 0) return bruto;
-  const nivel = nivelDaFase(ctx, morto);
-  const d = jogador.nivel - nivel;
-  // Mesmo com desgaste anterior, inimigos do mesmo nível ou acima dão XP integral sem alterar A.
+  const teto = (xpParaProximo(jogador.nivel, curvaDeXp(ctx)) * ctx.balance.xp.tetoPorAbatePct) / 100;
+  return Math.min(teto, pelaDiferencaDeNivel(estado, ctx, jogador.nivel, jogador.bolsa, morto, bruto));
+}
+
+function pelaDiferencaDeNivel(estado: EstadoJogo, ctx: ContextoSimulacao, nivelDoJogador: number, bolsa: Bolsa, morto: Entidade, bruto: number): number {
+  // D-235: a criatura acima do jogador rende mais a cada nível (antes, só o chefe da masmorra, D-138), sem alterar A.
+  const acima = morto.nivel - nivelDoJogador;
+  if (acima > 0) {
+    const s = ctx.balance.xp.criaturasSuperiores;
+    return bruto * (1 + Math.min(s.bonusMaxPct, acima * s.bonusPorNivelPct) / 100);
+  }
+  const nivel = nivelDeReferencia(ctx, morto);
+  const d = nivelParaXp(ctx.modo, nivelDoJogador) - nivel;
+  // Mesmo com desgaste anterior, inimigos do mesmo nível dão XP integral sem alterar A.
   if (d <= 0) return bruto;
   const r = ctx.balance.xp.criaturasInferiores;
   const fatorNivel = 0.5 ** (d / r.niveisPorMeiaVida);
   // 08/11/2026 (D-140): sem fadiga (o Mundo), só a diferença de nível; nada é acumulado na ficha.
   if (!temFadigaDeXp(ctx.modo)) return Math.max(r.xpMinimo, bruto * fatorNivel);
-  const historico = jogador.bolsa.xpPorFase ??= {};
+  const historico = bolsa.xpPorFase ??= {};
   let registro = Object.hasOwn(historico, estado.faseId) ? historico[estado.faseId] : undefined;
   if (!registro) {
     registro = { xpBaseAcumulado: 0 };
     Object.defineProperty(historico, estado.faseId, { value: registro, enumerable: true, writable: true, configurable: true });
   }
   // H nunca depende do nível futuro do jogador e não muda com reajustes da tabela após ser fixado.
-  const h = registro.meiaVidaXp ??= xpParaProximo(nivel, ctx.balance.xp);
+  const h = registro.meiaVidaXp ??= xpParaProximo(nivel, curvaDeXp(ctx));
   const fatorFadiga = 0.5 ** (registro.xpBaseAcumulado / h);
   const ganho = Math.max(r.xpMinimo, bruto * fatorNivel * fatorFadiga);
   // A soma usa a cota ANTES das duas reduções, inclusive quando já se atingiu o piso de 1 XP.

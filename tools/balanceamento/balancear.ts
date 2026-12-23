@@ -5,6 +5,7 @@
 import { writeFileSync } from 'node:fs';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { DIFICULDADES } from '../../src/modos/dificuldade';
+import { curvaDoMundo } from '../../src/mundo/curva-do-mundo';
 import { xpParaProximo } from '../../src/progression/nivel';
 import { CLASSES, aguenta, avisos, chefe, desequipar, dirigirPara, dispersar, dueloDeFichas, equipar, fatiaDaInvocacao, mediana, economiaPorMinuto, pvpLivre, sequencia, xpPorMinuto } from './simulador';
 import { ritmoDasRegioes, tempoDosCovis } from './mundo';
@@ -187,7 +188,7 @@ const corpoXp = CLASSES.map((c) => {
 });
 tabela('Economia (nível 5, comuns em sequência)', ['Classe', 'XP por minuto', 'Ouro por minuto (estimado)'], [...corpoXp, ['invocação', `${br(fatia)}% do dano`, '—']]);
 
-// D-075 (17/10/2026): faixa avançada informativa; compara builds e mede XP/min com combate real.
+// D-075 (17/10/2026): os níveis 20 a 30, informativo (sem corte de XP desde a D-235); compara builds e mede XP/min com combate real.
 const corpoAvancado: string[][] = [];
 const corpoXpAvancado: string[][] = [];
 const corpoOuroAvancado: string[][] = [];
@@ -202,8 +203,8 @@ for (const classe of CLASSES) for (const nivel of [20, 25, 30]) {
   corpoXpAvancado.push([classe, String(nivel), ...economia.map((e) => br(e.xp))]);
   corpoOuroAvancado.push([classe, String(nivel), ...economia.map((e) => br(e.ouro)), ...[economia[1], economia[3]].map((e) => e && e.ouro > 0 ? br(BALANCE_PADRAO.progressaoItens.tomoPrecoBase / e.ouro) : '—')]);
 }
-tabela('Faixa avançada (equipamento raro, Normal, duas sementes; informativo)', ['Classe', 'Nível', 'Build', 'Tempo no comum (s)', 'Vitórias'], corpoAvancado);
-tabela('XP por minuto na faixa avançada (build focada, equipamento raro)', ['Classe', 'Nível', 'Fácil', 'Normal', 'Difícil', 'Pesadelo'], corpoXpAvancado);
+tabela('Níveis 20 a 30 (equipamento raro, Normal, duas sementes; informativo)', ['Classe', 'Nível', 'Build', 'Tempo no comum (s)', 'Vitórias'], corpoAvancado);
+tabela('XP por minuto nos níveis 20 a 30 (build focada, equipamento raro)', ['Classe', 'Nível', 'Fácil', 'Normal', 'Difícil', 'Pesadelo'], corpoXpAvancado);
 
 // Marco 28 (30/10/2026, D-127): os níveis altos (o típico põe parte dos pontos no atributo de classe) e o ritmo do 30
 // ao 100, em vezes o tempo de combate do 1 ao 30, pela XP por minuto interpolada entre os níveis medidos.
@@ -218,7 +219,7 @@ for (const classe of CLASSES) for (const nivel of alto.niveis) {
   corpoAlto.push([classe, String(nivel), `${br(vitorias)}%`, br(tempo)]);
 }
 tabela('Níveis altos (equipamento raro do nível, Normal, duas sementes)', ['Classe', 'Nível', 'Vitórias', 'Tempo no comum (s)'], corpoAlto);
-const taxas = alto.ritmoNiveis.map((n) => mediana(CLASSES.map((c) => economiaPorMinuto(c, n, SEMENTES[0] ?? 1000, metas.comuns, 'normal', equipar('raro')).xp)));
+const taxas = alto.ritmoNiveis.map((n) => mediana(CLASSES.map((c) => SEMENTES.reduce((s, x) => s + economiaPorMinuto(c, n, x, metas.comuns, 'normal', equipar('raro')).xp, 0) / SEMENTES.length)));
 const taxaEm = (n: number): number => {
   const i = Math.max(0, alto.ritmoNiveis.findLastIndex((x) => x <= n));
   const a = alto.ritmoNiveis[i] ?? n;
@@ -226,15 +227,19 @@ const taxaEm = (n: number): number => {
   const f = b === a ? 0 : (n - a) / (b - a);
   return Math.max(1, (taxas[i] ?? 1) * (1 - f) + (taxas[i + 1] ?? taxas[i] ?? 1) * f);
 };
-let minAte30 = 0;
-let minAte100 = 0;
-for (let n = 1; n < BALANCE_PADRAO.xp.nivelMax; n++) {
-  const m = xpParaProximo(n, BALANCE_PADRAO.xp) / taxaEm(n);
-  if (n < BALANCE_PADRAO.xp.curvaLonga.aPartirDe) minAte30 += m;
-  else minAte100 += m;
-}
-conferir('ritmo: tempo do 30 ao 100 em vezes o do 1 ao 30', minAte100 / minAte30, alto.razaoTempoMin, alto.razaoTempoMax, '×');
-tabela('Ritmo até o 100 (só combate, mediana das classes)', ['Trecho', 'Minutos de combate'], [['1 › 30', br(minAte30)], ['30 › 100', br(minAte100)]]);
+// 23/12/2026 (D-235): cada modo tem o seu ritmo; a XP por minuto é a mesma, muda o que o nível custa.
+const corpoRitmo = ([['Campanha', BALANCE_PADRAO.xp.curva], ['Mundo', curvaDoMundo(CONTEUDO)]] as const).map(([modo, curva]) => {
+  let ate30 = 0;
+  let ate100 = 0;
+  for (let n = 1; n < BALANCE_PADRAO.xp.nivelMax; n++) {
+    const m = xpParaProximo(n, curva) / taxaEm(n);
+    if (n < BALANCE_PADRAO.xp.nivelPlenoDasClasses) ate30 += m;
+    else ate100 += m;
+  }
+  conferir(`ritmo (${modo}): tempo do 30 ao 100 em vezes o do 1 ao 30`, ate100 / ate30, alto.razaoTempoMin, alto.razaoTempoMax, '×');
+  return [modo, br(ate30), br(ate100), br((ate30 + ate100) / 60)];
+});
+tabela('Ritmo até o 100 (só combate, mediana das classes)', ['Modo', 'Minutos do 1 ao 30', 'Minutos do 30 ao 100', 'Horas até o 100'], corpoRitmo);
 
 // Marco 30 (30/10/2026, D-129): o Mundo. Cada região com o jogador no meio da faixa (equipamento incomum) e os covis
 // de boss com um grupo no nível do covil; a XP por hora é só de combate (sem caminhada), para comparar as regiões.
@@ -267,11 +272,11 @@ if (args.includes('--registrar')) {
   const doc = [
     '# Balanceamento',
     '',
-    `**Versão:** 1.5 · **Data:** ${data}`,
+    `**Versão:** 1.6 · **Data:** ${data}`,
     '',
     '> Gerado por `npm run balancear -- --registrar` (tools/balanceamento, D-061). As metas ficam em',
     '> `src/data/balance.json → metas`; o teste `tests/sim/ritmo.test.ts` protege as principais. Os números que mudaram',
-    '> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215 e D-223).',
+    '> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215, D-223 e D-235).',
     '',
     `Sementes: ${SEMENTES.length} por cenário (${SEMENTES.join(', ')}). Balance versão ${BALANCE_PADRAO.versao}.`,
     '',
