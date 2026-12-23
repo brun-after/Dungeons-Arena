@@ -187,7 +187,7 @@ const corpoXp = CLASSES.map((c) => {
 });
 tabela('Economia (nível 5, comuns em sequência)', ['Classe', 'XP por minuto', 'Ouro por minuto (estimado)'], [...corpoXp, ['invocação', `${br(fatia)}% do dano`, '—']]);
 
-// D-075 (17/10/2026): faixa avançada informativa; compara builds e mede XP/min com combate real.
+// D-075 (17/10/2026): os níveis 20 a 30, informativo (sem corte de XP desde a D-235); compara builds e mede XP/min com combate real.
 const corpoAvancado: string[][] = [];
 const corpoXpAvancado: string[][] = [];
 const corpoOuroAvancado: string[][] = [];
@@ -202,8 +202,8 @@ for (const classe of CLASSES) for (const nivel of [20, 25, 30]) {
   corpoXpAvancado.push([classe, String(nivel), ...economia.map((e) => br(e.xp))]);
   corpoOuroAvancado.push([classe, String(nivel), ...economia.map((e) => br(e.ouro)), ...[economia[1], economia[3]].map((e) => e && e.ouro > 0 ? br(BALANCE_PADRAO.progressaoItens.tomoPrecoBase / e.ouro) : '—')]);
 }
-tabela('Faixa avançada (equipamento raro, Normal, duas sementes; informativo)', ['Classe', 'Nível', 'Build', 'Tempo no comum (s)', 'Vitórias'], corpoAvancado);
-tabela('XP por minuto na faixa avançada (build focada, equipamento raro)', ['Classe', 'Nível', 'Fácil', 'Normal', 'Difícil', 'Pesadelo'], corpoXpAvancado);
+tabela('Níveis 20 a 30 (equipamento raro, Normal, duas sementes; informativo)', ['Classe', 'Nível', 'Build', 'Tempo no comum (s)', 'Vitórias'], corpoAvancado);
+tabela('XP por minuto nos níveis 20 a 30 (build focada, equipamento raro)', ['Classe', 'Nível', 'Fácil', 'Normal', 'Difícil', 'Pesadelo'], corpoXpAvancado);
 
 // Marco 28 (30/10/2026, D-127): os níveis altos (o típico põe parte dos pontos no atributo de classe) e o ritmo do 30
 // ao 100, em vezes o tempo de combate do 1 ao 30, pela XP por minuto interpolada entre os níveis medidos.
@@ -267,11 +267,11 @@ if (args.includes('--registrar')) {
   const doc = [
     '# Balanceamento',
     '',
-    `**Versão:** 1.5 · **Data:** ${data}`,
+    `**Versão:** 1.6 · **Data:** ${data}`,
     '',
     '> Gerado por `npm run balancear -- --registrar` (tools/balanceamento, D-061). As metas ficam em',
     '> `src/data/balance.json → metas`; o teste `tests/sim/ritmo.test.ts` protege as principais. Os números que mudaram',
-    '> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215 e D-223).',
+    '> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215, D-223 e D-235).',
     '',
     `Sementes: ${SEMENTES.length} por cenário (${SEMENTES.join(', ')}). Balance versão ${BALANCE_PADRAO.versao}.`,
     '',
