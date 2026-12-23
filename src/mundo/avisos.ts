@@ -25,6 +25,8 @@ export type MotivoDoMundo =
   | import('./vinculos').RecusaSocial
   | 'sem_ouro'
   | 'limite_ouro'
+  /** 23/12/2026 (D-231): a mochila passou do teto e o excedente foi para o banco. */
+  | 'ouro_no_banco'
   | 'portal_em_recarga'
   | 'nao_descoberto'
   | 'destino_invalido'
@@ -50,6 +52,8 @@ export type MotivoDoMundo =
   | 'missao_incompleta'
   | 'missao_feita_hoje'
   | 'chat_rapido'
+  /** 23/12/2026 (D-231): pedidos demais ao mercado em poucos segundos. */
+  | 'mercado_rapido'
   | 'chat_vazio'
   | 'sem_grupo'
   | 'grupo_cheio'

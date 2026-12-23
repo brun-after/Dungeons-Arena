@@ -300,6 +300,30 @@ describe('sala do Mundo: social e economia', () => {
     expect(c.ultimo('missao')).toBeUndefined();
   });
 
+  it('o mercado: pedidos demais são recusados antes de reservar e de consultar o banco de dados (D-231)', () => {
+    let agora = 1_000_000;
+    const s = new SalaDeTeste(REINO, obter(lerLugar(REINO, 'regiao:vila_do_centro'), 'vila'), CONTEUDO, { semente: 9, agora: () => agora });
+    const c = entrar(s, 'u1', 'Ana'), d = entrar(s, 'u2', 'Bia');
+    for (const quem of [c, d]) irAoNpc(s, quem, 'mercado');
+    const bolsa = obter(c.e().bolsa, 'bolsa');
+    bolsa.ouro = 1000;
+    s.retirarPendencias();
+    const { porJanela, janelaS } = BALANCE_PADRAO.mundo.mercado.pedidos;
+    const pedidos = () => s.retirarPendencias().filter((p) => p.tipo === 'mercado').length;
+    const listar = { a: 'mercado', op: 'listar', pagina: 0, busca: '' };
+    for (let i = 0; i < porJanela + 30; i++) c.acao(listar);
+    expect(pedidos()).toBe(porJanela);
+    expect(c.ultimo('recusa')).toEqual({ tipo: 'recusa', motivo: 'mercado_rapido' });
+    c.acao({ a: 'mercado', op: 'comprar', id: 'x', preco: 50 });
+    expect([bolsa.ouro, pedidos()]).toEqual([1000, 0]);
+    // O limite é de cada pessoa, e passa com o tempo.
+    d.acao(listar);
+    expect(pedidos()).toBe(1);
+    agora += janelaS * 1000;
+    c.acao(listar);
+    expect(pedidos()).toBe(1);
+  });
+
   it('o mercado: a sala reserva o item e a taxa do anúncio, e o ouro da compra', () => {
     const s = sala('regiao:vila_do_centro');
     const c = entrar(s, 'u1', 'Ana');

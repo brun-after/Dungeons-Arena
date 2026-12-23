@@ -90,6 +90,18 @@ export function moverOuro(banco: Banco, bolsa: Bolsa, op: 'guardar' | 'tirar', v
 }
 
 /**
+ * 23/12/2026 (D-231): o ouro acima do teto da mochila vai para o banco. A troca, a venda, o mercado e as recompensas não
+ * conferiam o teto, e o excedente sumia na entrada seguinte (conferirPersonagem corta nele). Devolve quanto foi.
+ */
+export function guardarExcedente(banco: Banco, bolsa: Pick<Bolsa, 'ouro'>, ouroMax: number): number {
+  const excedente = bolsa.ouro - ouroMax;
+  if (!(excedente > 0)) return 0;
+  bolsa.ouro = ouroMax;
+  banco.ouro += excedente;
+  return excedente;
+}
+
+/**
  * Deposita direto no banco o que chegou para quem saiu do jogo (o mercado). Não confere o limite de pilhas: passar do
  * limite é melhor que perder o item (quem abrir o banco cheio só consegue tirar).
  */

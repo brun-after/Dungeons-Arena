@@ -218,6 +218,7 @@ export const textosMundo = {
 
   'mundo.recusa.sem_ouro': 'Ouro insuficiente.',
   'mundo.recusa.limite_ouro': 'O saque excede o limite de ouro da mochila. Reduza o valor ou deposite ouro primeiro.',
+  'mundo.recusa.ouro_no_banco': 'Sua mochila chegou ao limite de ouro. O que passou foi guardado no seu banco.',
   'mundo.recusa.portal_em_recarga': 'O portal ainda está recarregando.',
   'mundo.recusa.nao_descoberto': 'Você ainda não descobriu esse lugar.',
   'mundo.recusa.destino_invalido': 'Não dá para viajar daqui para lá.',
@@ -246,6 +247,7 @@ export const textosMundo = {
   'mundo.recusa.missao_incompleta': 'A missão ainda não está completa.',
   'mundo.recusa.missao_feita_hoje': 'Você já entregou essa missão hoje. Ela volta amanhã.',
   'mundo.recusa.chat_rapido': 'Calma: espere uns segundos antes de mandar outra mensagem.',
+  'mundo.recusa.mercado_rapido': 'Calma: espere uns segundos antes de pedir outra coisa ao mercado.',
   'mundo.recusa.chat_vazio': 'A mensagem está vazia.',
   'mundo.recusa.sem_grupo': 'Você não está em um grupo.',
   'mundo.recusa.grupo_cheio': 'O grupo está cheio.',

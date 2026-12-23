@@ -28,8 +28,8 @@ const RESERVA = ticksDe(BALANCE_PADRAO.mundo.reconexaoS * 1000);
 const sala = () => new SalaMundo(REINO, obter(lerLugar(REINO, 'regiao:vila_do_centro'), 'lugar'), CONTEUDO, { semente: 9, agora: () => 1_000_000 });
 const ficha = (nome: string) => obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'guerreiro', nome, `pers-${nome}`), 'ficha');
 
-function entrar(s: SalaMundo, nome: string) {
-  s.reservar(nome, ficha(nome));
+function entrar(s: SalaMundo, nome: string, f = ficha(nome)) {
+  s.reservar(nome, f);
   const recebidas: MensagemServidor[] = [];
   const conexao = s.conectar((t) => recebidas.push(JSON.parse(t) as MensagemServidor), nome);
   conexao.receber(JSON.stringify({ t: 'entrar', nome: 'x', pedidoFicha: null, versaoConteudo: versaoDoConteudo() }));
@@ -40,6 +40,7 @@ function entrar(s: SalaMundo, nome: string) {
     conexao, id, sessaoId: bem.sessaoId,
     corpo: () => buscarEntidade(s.estado, id),
     e: (): Entidade => obter(buscarEntidade(s.estado, id), 'corpo'),
+    recusas: () => recebidas.flatMap((m) => (m.t === 'mundo' && m.aviso.tipo === 'recusa' ? [m.aviso.motivo] : [])),
     eventos: <T extends EventoSimulacao['t']>(t: T) => recebidas.flatMap((m) => (m.t === 'eventos' ? m.eventos : [])).filter((ev): ev is Extract<EventoSimulacao, { t: T }> => ev.t === t),
   };
 }
@@ -162,6 +163,32 @@ describe('cair do Mundo', () => {
     a.conexao.retomar();
     expect([a.e().x, a.e().y]).not.toEqual([onde.x, onde.y]);
     expect(Math.max(Math.abs(a.e().x - onde.x), Math.abs(a.e().y - onde.y))).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('o teto de ouro da mochila', () => {
+  const TETO = BALANCE_PADRAO.economia.ouroMax;
+
+  it('o que passa do teto vai para o banco, com aviso, e a ficha guarda os dois', () => {
+    const s = salaCalma(), a = entrar(s, 'rico');
+    obter(a.e().bolsa, 'bolsa').ouro = TETO + 250_000;
+    rodar(s, 1);
+    expect(a.e().bolsa?.ouro).toBe(TETO);
+    expect(a.recusas()).toEqual(['ouro_no_banco']);
+    rodar(s, 5);
+    expect(a.recusas()).toHaveLength(1);
+    s.retirarPendencias();
+    a.conexao.encerrar();
+    const saida = obter(s.retirarPendencias().flatMap((p) => ('ficha' in p ? [p.ficha] : [])).at(-1), 'ficha gravada');
+    expect([saida.personagem.bolsa.ouro, saida.banco.ouro]).toEqual([TETO, 250_000]);
+  });
+
+  it('a ficha gravada com ouro acima do teto entra sem perder nada', () => {
+    const s = salaCalma(), f = ficha('antigo');
+    f.personagem.bolsa.ouro = TETO + 10;
+    f.banco.ouro = 5;
+    const a = entrar(s, 'antigo', f);
+    expect([a.e().bolsa?.ouro, f.banco.ouro]).toEqual([TETO, 15]);
   });
 });
 

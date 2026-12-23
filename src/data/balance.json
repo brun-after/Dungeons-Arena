@@ -852,7 +852,7 @@
       "invasor": "goblin", "protegido": "peregrino"
     },
     "troca": { "raio": 4, "maxItens": 8 },
-    "mercado": { "taxaAnuncioPct": 2, "taxaVendaPct": 8, "anunciosPorPersonagem": 10, "duracaoH": 72, "precoMax": 1000000, "pagina": 20 },
+    "mercado": { "taxaAnuncioPct": 2, "taxaVendaPct": 8, "anunciosPorPersonagem": 10, "duracaoH": 72, "precoMax": 1000000, "pagina": 20, "pedidos": { "porJanela": 20, "janelaS": 10 } },
     "eventos": { "janelaMin": 40, "duracaoMin": 20, "chancePct": 75, "luaLootPct": 200, "perigosComLua": ["normal", "perigoso"] },
     "noite": {
       "densidadePct": 50, "maxExtras": 60, "porConferencia": 2, "distancia": [14, 28], "niveisExtra": [2, 5],

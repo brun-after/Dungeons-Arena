@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.78 · **Data:** 21/12/2026
+**Versão do documento:** 3.79 · **Data:** 23/12/2026
 **Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
+> - **3.79 (23/12/2026)** — Quem fecha a página sai do Mundo na hora, com animação de desconexão para os outros, e correções de segurança e de gravação (D-231).
 > - **3.78 (21/12/2026)** — A escadaria do portal leva ao menu do Mundo, da Campanha e dos tutoriais. Saem a Arena, o treino contra bot e o editor de fases (D-230).
 > - **3.77 (13/12/2026)**: marco 62: a sobrecarga do Mago, com a transformação no elemento, o toque que fere e cura e a Descarga elemental (D-225).
 > - **3.76 (12/12/2026)**: marco 61: o Druida no lugar do Aventureiro, com sete formas, quimeras e a Forma Primordial (D-223).

@@ -1,8 +1,9 @@
 # Implantação do servidor da arena
 
-**Versão:** 0.8 · **Data:** 30/10/2026
+**Versão:** 0.9 · **Data:** 23/12/2026
 
 > **Histórico**
+> - **0.9 (23/12/2026)**: D-231: o segredo `VM_KNOWN_HOSTS`, o encerramento que espera as gravações e o `/metricas` sem os códigos.
 > - **0.8 (30/10/2026)**: marco 29 (D-128): o segredo `SUPABASE_SERVICE_KEY` e a tabela `personagens_mundo` do Mundo.
 > - **0.7 (16/10/2026)**: a tabela `saves` passa a ser aplicada pela integração do Supabase com o GitHub (`supabase/config.toml`).
 > - **0.6 (15/10/2026)**: marco 17 (D-063): `CHAVE_CERTIFICADO`, a conta Google no Supabase e as variáveis do Pages.
@@ -119,6 +120,7 @@ No repositório: **Settings** → **Secrets and variables** → **Actions**.
 | Secret | `VM_HOST` | IP público da VM |
 | Secret | `VM_USER` | `ubuntu` |
 | Secret | `VM_SSH_KEY` | conteúdo **inteiro** da chave **privada** de deploy |
+| Secret | `VM_KNOWN_HOSTS` | a identidade da VM (opcional, recomendado); veja abaixo |
 | Secret | `DOMINIO` | `dungeons-bruno.duckdns.org` |
 | Variable | `ARENA_URL` | `wss://dungeons-bruno.duckdns.org` |
 | Secret | `CHAVE_CERTIFICADO` | texto aleatório de 48 letras e números (marco 17); veja abaixo |
@@ -127,6 +129,18 @@ No repositório: **Settings** → **Secrets and variables** → **Actions**.
 | Secret | `SUPABASE_SERVICE_KEY` | a chave **service_role** do projeto (marco 29); veja abaixo |
 
 Sem `ARENA_URL`, o workflow de deploy fica desligado e o Pages publica o jogo sem arena online.
+
+### Identidade da VM (`VM_KNOWN_HOSTS`, D-231)
+
+Sem este segredo, o deploy aceita a máquina que responder no endereço da VM e manda para ela as chaves do servidor. Com
+ele, só a VM certa. No seu PC, com o IP que está em `VM_HOST`:
+
+```bash
+ssh-keyscan -t ed25519 IP_DA_VM
+```
+
+Compare a chave com a da própria VM (na sessão SSH de sempre, `cat /etc/ssh/ssh_host_ed25519_key.pub`). Se forem iguais,
+cole a linha inteira do `ssh-keyscan` no segredo. Ao recriar a VM ou trocar o IP, refaça.
 
 ### Chave de serviço do Supabase (Mundo, marco 29)
 
@@ -192,6 +206,9 @@ manualmente:
 2. entra na VM por SSH, grava o `.env` (`IMAGEM_SERVIDOR`, `DOMINIO`, `REGIAO=sa-east-1`) e sobe `servidor`, `redis` e
    `caddy` com `docker compose --profile producao`;
 3. confere `https://DOMINIO/saude`.
+
+Ao receber a ordem de parar, o servidor guarda todos os personagens, fecha as salas e espera as gravações, por até 15 s.
+O `stop_grace_period: 30s` do `docker-compose.yml` dá esse tempo; não o reduza.
 
 > Se a VM mudar de região, ajuste `REGIAO` no workflow: é o texto que o lobby mostra antes de entrar.
 

@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.99 · **Data:** 21/12/2026
+**Versão:** 2.00 · **Data:** 23/12/2026
 
 > **Histórico**
+> - **2.00 (23/12/2026)** — D-231. Saída do Mundo ao fechar a página, animação de desconexão e correções de segurança e de gravação do servidor.
 > - **1.99 (21/12/2026)** — D-230. Entrada pelo portal e retirada da Arena, do treino contra bot e do editor de fases.
 > - **1.98 (15/12/2026)** — D-215 e D-223. Balanceamento do Frasco de Essência e das formas do Druida, equipamento do simulador e volta da cobrança de todas as metas.
 > - **1.97 (14/12/2026)**: D-226, com a cena 3D, o chão dos campos táticos, o amaldiçoado e as marcas das entregas (a chuva ácida, a brasa, a geada) ficam no mundo 3D (placa no relevo com shader do elemento e o que sobe dele), não mais desenhados pelo Pixi por cima da cena; a cena 3D é a única que vale.
@@ -6991,6 +6992,47 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-231 — Sair do Mundo de verdade, a animação de desconexão e a segurança do servidor (23/12/2026)
+
+**Problema.** Fechar o navegador não mandava saída nenhuma: o servidor via só uma queda e guardava o personagem,
+parado no mundo, pela reserva da reconexão (5 min). O botão Sair caía no mesmo caso quando a rede não respondia em
+1,5 s. A busca por bugs e falhas de segurança achou outros erros no caminho da saída, da entrada e da gravação.
+
+**Decisão: a saída.**
+- **A página que fecha avisa** por dois caminhos: a saída pela conexão do jogo e `POST /mundo/sair` (`sendBeacon`), com
+  a chave de reconexão da própria sessão. O Sair usa o segundo quando a conexão não responde. A página guardada pelo
+  navegador do celular (`pagehide` com `persisted`) também conta como saída.
+- **Queda sem aviso** (a rede, o aparelho desligado): o corpo fica `balance.mundo.corpoAusenteS` (10 s) e sai do
+  mundo com as invocações. A sessão continua reservada por `reconexaoS`; quem volta reaparece onde estava, ou ao lado.
+- **Reentrada.** A entrada nova encerra antes a sessão que caiu e só então lê a ficha. Antes lia a ficha antiga, e o
+  que se largava ou pegava entre uma gravação e outra se duplicava ou se perdia.
+- **Consequência.** Fechar a página em combate tira o corpo na hora, como o Sair já fazia.
+
+**Decisão: a animação.** Os eventos `desconectou` e `reconectou` levam a quem vê a pessoa o corpo desfeito em grãos que
+sobem e somem, na linguagem do Alquimista no relevo (`render/movimento/desconexao.ts`, 1,3 s; a volta, 0,9 s). A nuvem
+é do mundo 3D (`passagens3d.ts`); a 2D de reserva tem a dela. `?bench=mundo&desconexao=1` repete o ciclo para conferir.
+
+**Decisão: a segurança e as gravações.**
+- **`?servidor=`** só vale para a máquina que serviu a página, ou para o endereço que o aparelho já usa. O jogo manda
+  o token da conta ao servidor; um link com o endereço de outra pessoa entregava a conta de quem clicasse.
+- **Salas.** O Mundo só abre com bilhete ou conta; Arena e Campanha, só por criar ou pelo código. O `/metricas` não
+  mostra mais os códigos. Há teto de entradas por origem e por conta, e de tamanho para o corpo de todo pedido.
+- **Deploy.** Ao encerrar, o servidor guarda todos, fecha as salas e espera as gravações (até 15 s, com 30 s do Docker).
+  Gravação que falha volta à fila a cada 10 s.
+- **Ouro.** O que passa de `economia.ouroMax` na mochila vai para o banco, com aviso (`guardarExcedente`). Antes sumia
+  na entrada seguinte.
+- **Mercado.** Até 20 pedidos a cada 10 s por pessoa (`balance.mundo.mercado.pedidos`): cada um consulta o banco de dados.
+- **Banco de dados** (`20261223120000_limites_da_conta.sql`). Preferências com até 2.000 linhas e 16 MB por conta; as
+  descobertas só no formato do diário e até 600 novas por hora. Tipo novo de entrada no diário entra na migração
+  seguinte (`tests/unit/limites-da-conta.test.ts` acusa).
+- **`comercio.json` estragado** fica guardado ao lado, e o servidor sobe com as lojas da rodada.
+- **SSH do deploy.** O segredo `VM_KNOWN_HOSTS` fixa a identidade da VM; sem ele, o deploy avisa e segue como antes.
+- **Dependências.** Saem as falhas conhecidas do `ws`, do `body-parser`, do `qs` e do Vite.
+
+**Limites conhecidos.** Sobram avisos do `npm audit` em ferramentas de build (Capacitor, PWA, lint), que pedem versão
+maior ou incompatível e não vão para o jogo nem para o servidor. Quem está com a aba no celular em segundo plano e o
+sistema a encerra sem `pagehide` cai no caso da queda: 10 s.
 
 ## D-230 — Entrada pelo portal e modos disponíveis (21/12/2026)
 
