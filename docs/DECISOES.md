@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.03 · **Data:** 23/12/2026
+**Versão:** 2.04 · **Data:** 23/12/2026
 
 > **Histórico**
+> - **2.04 (23/12/2026)** — D-234. Quem o selo do acampamento barra não entra mais saltando, puxado, trocado de lugar nem renascendo lá dentro.
 > - **2.03 (23/12/2026)** — D-233. O acesso ao acampamento da party vale para a conta até o dono revogar, com ou sem a party.
 > - **2.02 (23/12/2026)** — D-232, continuação. As runas das classes refeitas com o traço de lâmina e uma runa própria para cada dimensão.
 > - **2.01 (23/12/2026)** — D-232. As dimensões só com o nome, sem subtítulo, e Putrévia vira Toxívia.
@@ -6995,6 +6996,25 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-234 — O selo do acampamento barra todos os caminhos para dentro (23/12/2026)
+
+**Problema.** Com um selo até o nível 15 de pé, um monstro de nível 9 entrou e matou quem estava lá dentro. A barreira só
+era consultada por quem andava, escalava ou dava o salto do Guerreiro. O avanço, o teleporte, o puxão, o empurrão e a
+troca de lugar mudam a posição direto: o Saltafaísca pousava a 2 células da fogueira. E a barreira só segurava quem
+vinha de fora: o monstro que renascia na origem dele, ou que já estava no lugar quando ela se erguia, ficava dentro.
+
+**Decisão.**
+- **O deslocamento pergunta à barreira.** `terrenoParaDeslocamento` recusa a célula dentro da barreira que barra o
+  corpo. O avanço para na borda: não atravessa o acampamento nem pousa ao lado do alvo. O mergulho, a cova, as
+  invocações dos monstros (`vizinhasLivres`), o poleiro do Velejador, a troca de lugar e a Transposição do Alquimista
+  seguem a mesma regra.
+- **O renascer espera.** O monstro cuja origem ficou dentro de um acampamento que o barra só volta quando a defesa cai.
+- **Quem está dentro sai.** A cada segundo, a defesa de pé põe na borda o monstro que ela barra (`porParaFora`). A
+  árvore que dorme fica.
+- **A bola do Floquinho** bate na barreira, sem ferir quem está do lado de dentro.
+
+**Fora.** O desgaste não mudou: o monstro barrado ainda gasta o círculo e o selo, e entra quando eles acabam.
 
 ## D-233 — O acesso ao acampamento da party não depende mais da party (23/12/2026)
 

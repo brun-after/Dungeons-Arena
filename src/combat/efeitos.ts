@@ -46,6 +46,7 @@ import { agendarFase } from './fases';
 import { fatorDoTique } from './estado-do-golpe';
 import { dispararRessonancias } from './ressonancias';
 import { aleatorio } from '../core/rng';
+import { seloImpedePasso } from '../mundo/selos';
 import { construirEfeito, REGISTRO_EFEITOS, type DefinicaoEfeito, type EfeitoCanonico } from './registro-efeitos';
 
 export { REGISTRO_EFEITOS, TIPOS_EFEITO, type EfeitoCanonico, type TipoEfeito } from './registro-efeitos';
@@ -328,6 +329,8 @@ export function aplicarEfeito(
       case 'trocar': {
         const outro = buscarEntidade(estado, origem.id);
         const { x, y } = alvo;
+        // 23/12/2026 (D-234): a troca não põe para dentro do acampamento quem a barreira barra.
+        if (outro && ctx.modo.acampamento && (seloImpedePasso(estado, alvo, outro.x, outro.y, false) || seloImpedePasso(estado, outro, x, y, false))) break;
         if (outro && vivo(outro) && trocarLugar(alvo, outro)) {
           fato(outro, 'trocou', undefined, origem.acaoId);
           anotarDeslocamento(saida, tick, alvo, x, y, origem, 'troca');

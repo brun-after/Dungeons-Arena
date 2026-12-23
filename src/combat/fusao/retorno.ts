@@ -39,11 +39,13 @@ export function voltarAoEco(st: EstadoJogo, ctx: ContextoSimulacao, ator: Entida
   if (!r || !retornoDisponivel(ator, r.habilidadeId, st.tick) || movimentoBloqueado(ator, st.tick)) return false;
   const de = celulaOcupada(ator);
   if (de.x === r.x && de.y === r.y) return false;
+  // A barreira do acampamento vem antes do terreno: bater nela conta como agressão (o terreno também a barra, D-234).
+  if (ctx.modo.acampamento && linhaAte(de, r).some(c => seloImpedePasso(st, ator, c.x, c.y))) return false;
   if (!livreParaDeslocamento(st, ctx, ator, r.x, r.y) || !tiroLivre(st, ctx, de, r)) return false;
   if (st.entidades.some(e => e !== ator && vivo(e) && e.x === r.x && e.y === r.y)) return false;
   for (const { x, y } of linhaAte(de, r)) {
     if (!terrenoParaDeslocamento(st, ctx, ator, x, y) || emRefugio(ctx.fase, x, y)
-      || !podePisarNoRefugio(st, ctx, ator, x, y) || (ctx.modo.acampamento && seloImpedePasso(st, ator, x, y))) return false;
+      || !podePisarNoRefugio(st, ctx, ator, x, y)) return false;
   }
   delete ator.retornoCelestial;
   reposicionar(ator, r.x, r.y);
