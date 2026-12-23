@@ -76,7 +76,7 @@ function formarGrupo(estado: EstadoJogo, ctx: ContextoSimulacao, rng: EstadoRng,
     tipos.splice(tipos.indexOf(tipo), 1);
     const e = criarEntidade({
       ...p, id: `arvore-${estado.proximoId++}`, preset: especie.id, nome: especie.nome, tipo: 'inimigo', equipe: 'arvores',
-      nivel, hpMax: hpDoInimigo(especie.hpBase, nivel, ctx.balance), xpBase: Math.round(especie.xp * crescimentoDoXp(nivel, ctx.balance.xp)),
+      nivel, hpMax: hpDoInimigo(especie.hpBase, nivel, ctx.balance), xpBase: Math.round(especie.xp * crescimentoDoXp(nivel, ctx.balance.xp.curva)),
       ataqueBasico: especie.ataqueBasico, habilidades: [especie.ataqueBasico, ...especie.habilidades],
     });
     e.arvore = {

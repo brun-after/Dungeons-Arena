@@ -28,7 +28,7 @@ import { prepararBolsaMago, SUCESSORAS } from '../save/migracao-mago';
 import { prepararBolsaDruida } from '../save/migracao-61';
 import { unificarBolsa } from '../save/magias-unificadas';
 import { conferirExtras, reancorarVinculoUso } from './conferir-extras';
-import { pontosAteONivel, tetoDoAtributo, xpParaProximo } from '../progression/nivel';
+import { curvaDeXp, pontosAteONivel, tetoDoAtributo, xpParaProximo } from '../progression/nivel';
 
 const MAX_NOME = 24;
 
@@ -208,7 +208,7 @@ export function conferirPersonagem(pedido: unknown, ctx: ContextoSimulacao, id: 
   const nome = typeof pedido.nome === 'string' ? pedido.nome.trim().slice(0, MAX_NOME) : '';
   e.nome = nome || classe.nome;
   e.nivel = limitar(inteiro(pedido.nivel) ?? 1, 1, ctx.balance.xp.nivelMax);
-  e.xp = limitar(inteiro(pedido.xp) ?? 0, 0, xpParaProximo(e.nivel, ctx.balance.xp) - 1);
+  e.xp = limitar(inteiro(pedido.xp) ?? 0, 0, xpParaProximo(e.nivel, curvaDeXp(ctx)) - 1);
   conferirAtributos(b, bolsa, e.nivel, ctx, classe.atributos);
   for (const campo of ['tomosComprados', 'pontosPorItens', 'ranksPorItens', 'xpLegado'] as const) {
     if (b[campo] !== undefined) bolsa[campo] = limitar(inteiro(b[campo]) ?? 0, 0, 1_000_000);

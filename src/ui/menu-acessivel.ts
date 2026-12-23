@@ -1,7 +1,7 @@
 import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
-import { xpParaProximo } from '../progression/nivel';
+import { curvaDeXp, xpParaProximo } from '../progression/nivel';
 import { caminhosDoRank, motivoParaNaoSubir } from '../progression/habilidades-personagem';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { icone } from './icones';
@@ -124,7 +124,7 @@ export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entid
   info.append(elemento('span','local-menu',ctx.fase.nome), elemento('h3','', j.nome),
     elemento('span','', (j.nome === ctx.conteudo.classes.get(b.classeId)?.nome ? '' : (ctx.conteudo.classes.get(b.classeId)?.nome ?? '') + ' · ') + 'Nível ' + String(j.nivel) + ' · ' + String(b.ouro) + ' de ouro'));
   for (const [id,nome,n,max] of [
-    ['vida','Vida',j.hp,j.hpMax], ['mana','Mana',j.mana,j.manaMax], ['xp','EXP',j.xp,xpParaProximo(j.nivel,ctx.balance.xp)],
+    ['vida','Vida',j.hp,j.hpMax], ['mana','Mana',j.mana,j.manaMax], ['xp','EXP',j.xp,xpParaProximo(j.nivel,curvaDeXp(ctx))],
   ] as const) {
     const linha = elemento('label','medidor-menu',nome);
     const barra = elemento('progress',id);

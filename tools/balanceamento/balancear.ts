@@ -5,6 +5,7 @@
 import { writeFileSync } from 'node:fs';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { DIFICULDADES } from '../../src/modos/dificuldade';
+import { curvaDoMundo } from '../../src/mundo/curva-do-mundo';
 import { xpParaProximo } from '../../src/progression/nivel';
 import { CLASSES, aguenta, avisos, chefe, desequipar, dirigirPara, dispersar, dueloDeFichas, equipar, fatiaDaInvocacao, mediana, economiaPorMinuto, pvpLivre, sequencia, xpPorMinuto } from './simulador';
 import { ritmoDasRegioes, tempoDosCovis } from './mundo';
@@ -226,15 +227,19 @@ const taxaEm = (n: number): number => {
   const f = b === a ? 0 : (n - a) / (b - a);
   return Math.max(1, (taxas[i] ?? 1) * (1 - f) + (taxas[i + 1] ?? taxas[i] ?? 1) * f);
 };
-let minAte30 = 0;
-let minAte100 = 0;
-for (let n = 1; n < BALANCE_PADRAO.xp.nivelMax; n++) {
-  const m = xpParaProximo(n, BALANCE_PADRAO.xp) / taxaEm(n);
-  if (n < BALANCE_PADRAO.xp.nivelPlenoDasClasses) minAte30 += m;
-  else minAte100 += m;
-}
-conferir('ritmo: tempo do 30 ao 100 em vezes o do 1 ao 30', minAte100 / minAte30, alto.razaoTempoMin, alto.razaoTempoMax, '×');
-tabela('Ritmo até o 100 (só combate, mediana das classes)', ['Trecho', 'Minutos de combate'], [['1 › 30', br(minAte30)], ['30 › 100', br(minAte100)]]);
+// 23/12/2026 (D-235): cada modo tem o seu ritmo; a XP por minuto é a mesma, muda o que o nível custa.
+const corpoRitmo = ([['Campanha', BALANCE_PADRAO.xp.curva], ['Mundo', curvaDoMundo(CONTEUDO)]] as const).map(([modo, curva]) => {
+  let ate30 = 0;
+  let ate100 = 0;
+  for (let n = 1; n < BALANCE_PADRAO.xp.nivelMax; n++) {
+    const m = xpParaProximo(n, curva) / taxaEm(n);
+    if (n < BALANCE_PADRAO.xp.nivelPlenoDasClasses) ate30 += m;
+    else ate100 += m;
+  }
+  conferir(`ritmo (${modo}): tempo do 30 ao 100 em vezes o do 1 ao 30`, ate100 / ate30, alto.razaoTempoMin, alto.razaoTempoMax, '×');
+  return [modo, br(ate30), br(ate100), br((ate30 + ate100) / 60)];
+});
+tabela('Ritmo até o 100 (só combate, mediana das classes)', ['Modo', 'Minutos do 1 ao 30', 'Minutos do 30 ao 100', 'Horas até o 100'], corpoRitmo);
 
 // Marco 30 (30/10/2026, D-129): o Mundo. Cada região com o jogador no meio da faixa (equipamento incomum) e os covis
 // de boss com um grupo no nível do covil; a XP por hora é só de combate (sem caminhada), para comparar as regiões.

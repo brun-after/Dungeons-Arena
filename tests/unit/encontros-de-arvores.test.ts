@@ -187,7 +187,7 @@ describe('Árvores nos caminhos do Mundo', () => {
     expect(especieInspecionavel(ctx, e)).toBe(true);
     expect(e.hpMax).toBeGreaterThan(3600);
     // 23/12/2026 (D-235): a árvore rende pelo nível dela, como toda criatura.
-    expect(e.xpBase).toBe(Math.round(regras.xpBase * crescimentoDoXp(e.nivel, ctx.balance.xp)));
+    expect(e.xpBase).toBe(Math.round(regras.xpBase * crescimentoDoXp(e.nivel, ctx.balance.xp.curva)));
     estado.entidades = [e];
     const h = new Hibernacao(ctx.balance.mundo.hibernacao);
     h.conferir(estado, true);

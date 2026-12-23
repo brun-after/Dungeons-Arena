@@ -210,7 +210,7 @@
     "ouroMax": 3
   },
   "xp": {
-    "_docCurva": "D-235 (23/12/2026): uma linha só do 1 ao 100, medida em abates de um comum do nível do jogador (xp `xpDoComum` no nível 1, +`crescimentoPct`% por nível): sair do nível n custa abatesIniciais + abatesPorNivel × (n − 1) abates. `abatesPorNivel` é o botão do ritmo. `criaturasSuperiores`: o bônus por nível que a criatura está acima; `tetoPorAbatePct`: o máximo que um abate rende, em % do nível de quem o recebe; `contratoPctDoNivel`: o que o contrato do Mundo soma, em % do nível da região.",
+    "_docCurva": "D-235 (23/12/2026): uma linha só do 1 ao 100, medida em abates de um comum do nível do jogador (xp `xpDoComum` no nível 1, +`crescimentoPct`% por nível): sair do nível n custa abatesIniciais + abatesPorNivel × (n − 1) abates. `abatesPorNivel` é o botão do ritmo da Campanha; o do Mundo é `abatesPorNivelXp` em modos/mundo.json. `criaturasSuperiores`: o bônus por nível que a criatura está acima; `tetoPorAbatePct`: o máximo que um abate rende, em % do nível de quem o recebe; `contratoPctDoNivel`: o que o contrato do Mundo soma, em % do nível da região.",
     "curva": { "xpDoComum": 10, "crescimentoPct": 25, "abatesIniciais": 3, "abatesPorNivel": 4 },
     "criaturasInferiores": { "niveisPorMeiaVida": 10, "xpMinimo": 1 },
     "criaturasSuperiores": { "bonusPorNivelPct": 8, "bonusMaxPct": 80 },

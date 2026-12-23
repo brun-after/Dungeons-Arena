@@ -209,12 +209,12 @@ describe('nível 30 e o fim da faixa avançada', () => {
   // Marco 28 (D-127): o teto passou a 100. Marco 39 (D-147): depois do 30 o nível dá 2 pontos (balance.xp.pontosPorFaixa).
   it('100 é o teto e os pontos por nível caem para 2 depois do 30', () => {
     const c = cena(); c.j.nivel = 29;
-    c.j.xp = xpParaProximo(29, c.ctx.balance.xp);
+    c.j.xp = xpParaProximo(29, c.ctx.balance.xp.curva);
     aplicarSubidas(c.j, c.ctx, 0, c.eventos);
     expect(c.j.nivel).toBe(30);
     expect(c.b.pontosAtributo).toBe(3);
     expect(c.b.pontosHabilidade).toBe(1);
-    c.j.xp = xpParaProximo(30, c.ctx.balance.xp);
+    c.j.xp = xpParaProximo(30, c.ctx.balance.xp.curva);
     aplicarSubidas(c.j, c.ctx, 0, c.eventos);
     expect(c.j.nivel).toBe(31);
     expect(c.b.pontosAtributo).toBe(5);

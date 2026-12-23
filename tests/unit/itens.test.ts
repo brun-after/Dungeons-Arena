@@ -162,7 +162,7 @@ describe('nível e pontos (§2.12)', () => {
     const c = cenario(BALANCE_PADRAO, 'campanha', 'mago');
     const e = c.j();
     const hpAntes = e.hpMax;
-    const precisa = xpParaProximo(1, BALANCE_PADRAO.xp) + xpParaProximo(2, BALANCE_PADRAO.xp);
+    const precisa = xpParaProximo(1, BALANCE_PADRAO.xp.curva) + xpParaProximo(2, BALANCE_PADRAO.xp.curva);
     e.xp = precisa + 7;
     aplicarSubidas(e, c.ctx, 0, c.eventos);
     expect(e.nivel).toBe(3);
@@ -201,7 +201,7 @@ describe('nível e pontos (§2.12)', () => {
     const goblin = criarInimigo(obter(CONTEUDO.presets.get('goblin'), 'goblin'), 'g', 4, 5, BALANCE_PADRAO);
     goblin.hp = 0;
     goblin.participacao.push({ id: 'j', tick: 0 });
-    c.j().xp = xpParaProximo(1, BALANCE_PADRAO.xp) - 1;
+    c.j().xp = xpParaProximo(1, BALANCE_PADRAO.xp.curva) - 1;
     c.estado.entidades.push(goblin);
     c.tick();
     // D-184: o XP fica na luz, a uma célula (`raioColeta`): o jogador a pega no tick seguinte.

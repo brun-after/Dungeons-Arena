@@ -3,7 +3,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Bolsa, Entidade } from '../entities/entidade';
 import { ehObjeto } from '../core/validar';
-import { xpParaProximo } from './curva-xp';
+import { curvaDeXp, xpParaProximo } from './curva-xp';
 import { nivelParaXp, temFadigaDeXp } from '../modos/regras';
 
 /** Confere fichas cooperativas e migra o rascunho anterior sem apagar os valores registrados. */
@@ -54,7 +54,7 @@ export function xpDoChefeDaDungeon(ctx: ContextoSimulacao, jogador: Entidade, mo
 /** O XP de um abate, pela diferença de nível e pela fadiga da fase, até o teto por abate (D-235). */
 export function xpDeCriatura(estado: EstadoJogo, ctx: ContextoSimulacao, jogador: Entidade, morto: Entidade, bruto: number): number {
   if (!aplicaAntifarmDeFase(ctx, jogador, morto) || !jogador.bolsa || bruto <= 0) return bruto;
-  const teto = (xpParaProximo(jogador.nivel, ctx.balance.xp) * ctx.balance.xp.tetoPorAbatePct) / 100;
+  const teto = (xpParaProximo(jogador.nivel, curvaDeXp(ctx)) * ctx.balance.xp.tetoPorAbatePct) / 100;
   return Math.min(teto, pelaDiferencaDeNivel(estado, ctx, jogador.nivel, jogador.bolsa, morto, bruto));
 }
 
@@ -80,7 +80,7 @@ function pelaDiferencaDeNivel(estado: EstadoJogo, ctx: ContextoSimulacao, nivelD
     Object.defineProperty(historico, estado.faseId, { value: registro, enumerable: true, writable: true, configurable: true });
   }
   // H nunca depende do nível futuro do jogador e não muda com reajustes da tabela após ser fixado.
-  const h = registro.meiaVidaXp ??= xpParaProximo(nivel, ctx.balance.xp);
+  const h = registro.meiaVidaXp ??= xpParaProximo(nivel, curvaDeXp(ctx));
   const fatorFadiga = 0.5 ** (registro.xpBaseAcumulado / h);
   const ganho = Math.max(r.xpMinimo, bruto * fatorNivel * fatorFadiga);
   // A soma usa a cota ANTES das duas reduções, inclusive quando já se atingiu o piso de 1 XP.

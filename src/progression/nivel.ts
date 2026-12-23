@@ -7,9 +7,9 @@ import type { Entidade } from '../entities/entidade';
 import { recalcularFicha } from './derivados';
 import { sincronizarRanksDeClasse } from './habilidades-classe';
 import { NOMES_ATRIBUTOS } from './itens';
-import { xpParaProximo } from './curva-xp';
+import { curvaDeXp, xpParaProximo } from './curva-xp';
 
-export { xpParaProximo };
+export { curvaDeXp, xpParaProximo };
 
 /**
  * Marco 28 (D-127): os pontos de atributo que chegar ao nível `nivel` dá, por faixa. Marco 39 (12/11/2026, D-147): a
@@ -54,9 +54,10 @@ export function concederXpDeProgressao(e: Entidade, ctx: ContextoSimulacao, valo
 export function aplicarSubidas(e: Entidade, ctx: ContextoSimulacao, tick: number, saida: EventoSimulacao[]): void {
   if (!e.bolsa) return;
   const regras = ctx.balance.xp;
+  const curva = curvaDeXp(ctx);
   let subiu = false;
-  while (e.nivel < regras.nivelMax && e.xp >= xpParaProximo(e.nivel, regras)) {
-    e.xp -= xpParaProximo(e.nivel, regras);
+  while (e.nivel < regras.nivelMax && e.xp >= xpParaProximo(e.nivel, curva)) {
+    e.xp -= xpParaProximo(e.nivel, curva);
     e.nivel++;
     e.bolsa.pontosAtributo += pontosDoNivel(e.nivel, regras);
     // Marco 14: cada nível dá pontos de habilidade (ranks e aprender).
@@ -83,7 +84,7 @@ export function perderXp(e: Entidade, ctx: ContextoSimulacao, quanto: number, pe
   while (perdeNivel && e.xp < 0 && e.nivel > 1) {
     const revogados = pontosDoNivel(e.nivel, regras);
     e.nivel--;
-    e.xp += xpParaProximo(e.nivel, regras);
+    e.xp += xpParaProximo(e.nivel, curvaDeXp(ctx));
     niveis++;
     // Marco 14: só os pontos de habilidade não gastos voltam (ranks e caminhos ficam).
     e.bolsa.pontosHabilidade = Math.max(0, e.bolsa.pontosHabilidade - ctx.balance.habilidades.pontosPorNivel);

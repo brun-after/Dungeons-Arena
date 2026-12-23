@@ -76,7 +76,7 @@ describe('penalidade de morte (§2.12)', () => {
     const niveis = perderXp(j, c.ctx, 50, true);
     expect(niveis).toBe(1);
     expect(j.nivel).toBe(2);
-    expect(j.xp).toBe(10 - 50 + xpParaProximo(2, BALANCE_PADRAO.xp));
+    expect(j.xp).toBe(10 - 50 + xpParaProximo(2, BALANCE_PADRAO.xp.curva));
     expect(bolsa.pontosAtributo).toBe(0);
     expect(bolsa.atributosBase.vontade).toBe(12);
   });

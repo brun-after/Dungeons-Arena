@@ -107,7 +107,7 @@ export function criarInimigo(
     arquetipo: preset.arquetipo,
     nivel,
     // XP cresce com o nível (o mesmo goblin no nível 5 vale mais).
-    xpBase: Math.round(preset.xp * crescimentoDoXp(nivel, balance.xp) * (1 + (af ? (af.extrema ? balance.afinidade.xpExtremaPct : balance.afinidade.xpPct) : 0) / 100)),
+    xpBase: Math.round(preset.xp * crescimentoDoXp(nivel, balance.xp.curva) * (1 + (af ? (af.extrema ? balance.afinidade.xpExtremaPct : balance.afinidade.xpPct) : 0) / 100)),
   });
   if (af) e.afinidade = { elemento: af.elemento, extrema: af.extrema };
   return e;

@@ -1,12 +1,15 @@
 // As regras de XP e de nível (`balance.xp`, §2.12). 23/12/2026 (D-235): saíram do contexto com a curva nova.
 
+/**
+ * 23/12/2026 (D-235): a curva do 1 ao 100 (progression/curva-xp.ts), em abates de um comum do nível do jogador. O comum
+ * vale `xpDoComum` no nível 1 e `crescimentoPct`% a mais por nível (o mesmo de toda criatura); sair do nível n custa
+ * `abatesIniciais + abatesPorNivel × (n − 1)` desses abates.
+ */
+export interface CurvaXp { xpDoComum: number; crescimentoPct: number; abatesIniciais: number; abatesPorNivel: number }
+
 export interface RegrasDoXp {
-  /**
-   * 23/12/2026 (D-235): a curva do 1 ao 100 (progression/curva-xp.ts), em abates de um comum do nível do jogador. O
-   * comum vale `xpDoComum` no nível 1 e `crescimentoPct`% a mais por nível (o mesmo de toda criatura); sair do nível
-   * n custa `abatesIniciais + abatesPorNivel × (n − 1)` desses abates.
-   */
-  curva: { xpDoComum: number; crescimentoPct: number; abatesIniciais: number; abatesPorNivel: number };
+  /** A curva da Campanha. O modo pode ter o próprio `abatesPorNivel` (o Mundo): leia sempre por `curvaDeXp(ctx)`. */
+  curva: CurvaXp;
   decaimentoAntifarm: number;
   criaturasInferiores: { niveisPorMeiaVida: number; xpMinimo: number };
   /** D-235: cada nível que a criatura está acima do jogador rende `bonusPorNivelPct`% a mais, até `bonusMaxPct`%. */

@@ -7,6 +7,8 @@
 
 import { migrarCreditoMana } from '../save/migracao-mana';
 import { migrarXpDaFicha } from '../save/migracao-xp';
+import { conteudoOficial } from '../core/conteudo';
+import { curvaDoMundo } from './curva-do-mundo';
 import { lerTipoDeSelo } from './selos';
 import { ehMagiaDaFogueira } from './magias-fogueira';
 import { atualizarItensDaBolsa, itemAtual } from '../progression/itens-retirados';
@@ -188,7 +190,7 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
   const versao = typeof v.versao === 'number' ? v.versao : 0;
   const bolsa = versao >= 3 ? v.personagem.bolsa : migrarCreditoMana(v.personagem.bolsa);
   // 23/12/2026 (D-235): a ficha de antes da curva nova mantém a mesma parte da barra de XP.
-  const personagem = versao >= 4 ? v.personagem : migrarXpDaFicha(v.personagem);
+  const personagem = versao >= 4 ? v.personagem : migrarXpDaFicha(v.personagem, curvaDoMundo(conteudoOficial()));
   return {
     versao: VERSAO_FICHA_MUNDO,
     personagem: { ...personagem, bolsa: atualizarItensDaBolsa(bolsa) } as unknown as PedidoDePersonagem,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { multiplicadorDardo, registrarDardo } from '../../src/combat/concentracao-arcana';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 import { criarJogador } from '../../src/entities/fabrica';
-import { xpParaProximo } from '../../src/progression/curva-xp';
+import { curvaDeXp, xpParaProximo } from '../../src/progression/curva-xp';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { criarEntidade } from '../../src/entities/entidade';
 import { clonarEstado, criarEstado } from '../../src/core/estado';
@@ -216,7 +216,7 @@ describe('XP de criaturas inferiores', () => {
   });
   it('cada H de XP base reduz pela metade, com incremento só depois do ganho', () => {
     const c = cena('aventureiro', 20); c.alvo.nivel = 10;
-    const h = xpParaProximo(10, c.ctx.balance.xp);
+    const h = xpParaProximo(10, curvaDeXp(c.ctx));
     expect(xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, h)).toBe(h * .5);
     expect(xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, h)).toBe(h * .25);
     expect(xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, h)).toBe(h * .125);
@@ -230,14 +230,14 @@ describe('XP de criaturas inferiores', () => {
     const c = cena('aventureiro', 20); c.alvo.nivel = 10;
     const ctx = contexto(faseDeTexto(SALA_ABERTA, 'fase-02'), BALANCE_PADRAO, 'mundo');
     expect(ctx.modo.fadigaDeXpPorFase).toBe(false);
-    const h = xpParaProximo(10, ctx.balance.xp);
+    const h = xpParaProximo(10, curvaDeXp(ctx));
     for (let i = 0; i < 10; i++) expect(xpDeCriatura(c.estado, ctx, c.j, c.alvo, h)).toBe(h * .5);
     expect(c.j.bolsa?.xpPorFase).toBeUndefined();
     expect(xpDeCriatura(c.estado, ctx, c.j, c.alvo, .1)).toBe(1);
   });
   it('avançar, ganhar XP sem diferença e voltar preserva cada fase independentemente', () => {
     const c = cena('aventureiro', 20); c.alvo.nivel = 10;
-    const h = xpParaProximo(10, c.ctx.balance.xp);
+    const h = xpParaProximo(10, curvaDeXp(c.ctx));
     xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, h);
     c.estado.faseId = 'posterior'; c.alvo.nivel = 20;
     expect(xpDeCriatura(c.estado, c.ctx, c.j, c.alvo, 100)).toBe(100);

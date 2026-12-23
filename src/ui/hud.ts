@@ -14,7 +14,7 @@ import type { IdentidadeClasse } from './barra-classe';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { criarPainelEstatisticas, estatisticasDoJogador } from './estatisticas';
-import { xpParaProximo } from '../progression/nivel';
+import { curvaDeXp, xpParaProximo } from '../progression/nivel';
 import { AlertaDeControle } from './alerta-controle';
 import { faixaDeJogo } from './aviso';
 
@@ -248,11 +248,11 @@ export class Hud {
 
   /** Mantém o XP visível inclusive ao atingir o limite de nível. */
   private atualizarXp(jogador: Entidade): void {
-    const regras = this.mundo?.ctx.balance.xp;
-    const temXp = !!regras && !!jogador.bolsa;
+    const ctx = this.mundo?.ctx;
+    const temXp = !!ctx && !!jogador.bolsa;
     this.xp.raiz.hidden = !temXp;
     if (!temXp) return;
-    if (jogador.nivel >= regras.nivelMax) {
+    if (jogador.nivel >= ctx.balance.xp.nivelMax) {
       const texto = 'Nv. ' + String(jogador.nivel) + ' · XP ' + String(jogador.xp) + ' · 100% (Máx.)';
       this.xp.preenchimento.style.width = '100%';
       this.xp.raiz.title = this.xp.raiz.dataset.valor = this.xp.raiz.dataset.pct = texto;
@@ -261,7 +261,7 @@ export class Hud {
       this.xp.raiz.setAttribute('aria-valuenow', '100');
       return;
     }
-    const proximo = xpParaProximo(jogador.nivel, regras);
+    const proximo = xpParaProximo(jogador.nivel, curvaDeXp(ctx));
     const pct = Math.min(100, Math.floor((jogador.xp / Math.max(1, proximo)) * 100));
     this.xp.preenchimento.style.width = `${pct}%`;
     const texto = t('hud.xp', { nivel: jogador.nivel, xp: jogador.xp, proximo, pct });

@@ -93,7 +93,7 @@ describe('crescimento plausível', () => {
   it('o tempo entre certificados tem teto; o XP total soma os níveis', () => {
     const b = BALANCE_PADRAO;
     expect(minutosEntre(0, 10 * 24 * 60 * MIN, b)).toBe(b.integridade.minutosMaxPorCertificado);
-    expect(xpTotal(3, 5, b.xp)).toBe(xpParaProximo(1, b.xp) + xpParaProximo(2, b.xp) + 5);
+    expect(xpTotal(3, 5, b.xp)).toBe(xpParaProximo(1, b.xp.curva) + xpParaProximo(2, b.xp.curva) + 5);
   });
 });
 

@@ -1,7 +1,7 @@
 // Metas do Mundo (marco 30, 30/10/2026, D-129): o ritmo de cada região e o tempo dos covis de boss, medidos com as
 // mesmas lutas do simulador (simulador.ts) e o reino em dados (src/data/mundo/reino-central.json).
 
-import { BALANCE_PADRAO } from '../../src/core/contexto';
+import { curvaDoMundo } from '../../src/mundo/curva-do-mundo';
 import { xpParaProximo } from '../../src/progression/nivel';
 import { CONTEUDO } from './cenarios';
 import { CLASSES, chefe, economiaPorMinuto, equipar, mediana, sequencia } from './simulador';
@@ -41,7 +41,7 @@ export function ritmoDasRegioes(sementes: readonly number[]): RitmoDaRegiao[] {
       nivel,
       vitoriasPct: (100 * lutas.filter((l) => l.venceu).length) / Math.max(1, lutas.length),
       xpPorHora: xpMin * 60,
-      minPorNivel: xpParaProximo(nivel, BALANCE_PADRAO.xp) / Math.max(1, xpMin),
+      minPorNivel: xpParaProximo(nivel, curvaDoMundo(CONTEUDO)) / Math.max(1, xpMin),
     };
   });
 }

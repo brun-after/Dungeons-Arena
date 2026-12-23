@@ -32,6 +32,7 @@
   "partilhaXp": { "aliadoPct": 75, "raio": 12, "exigeGrupo": true },
   "fadigaDeXpPorFase": false,
   "tetoDeNivelXp": 70,
+  "abatesPorNivelXp": 6.25,
   "sobrevivencia": {
     "regenPorCelula": true,
     "revelarArmadilhas": true,
