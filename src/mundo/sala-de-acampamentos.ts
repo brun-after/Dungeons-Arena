@@ -396,10 +396,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     return typeof r === 'string' ? r : 'longe';
   }
 
-  /**
-   * A caixa ou o totem selecionado, se dá para usar. D-217: o membro da party usa o baú da party só com o acesso que o
-   * dono liberou, e o totem só com a gestão.
-   */
+  /** A barraca em que esta pessoa pode dormir: a do dono (e da conta dele) ou a da vaga dela. */
   private barracaPermitida(e: Entidade, objetoId: string) {
     const o = this.estado.objetos.find(o => o.objetoId === objetoId && o.tipo === 'barraca_acampamento');
     if (!o || !o.inquilino || !vivo(e) || (!e.sono && (e.acao || e.canal || e.paralelo || e.miraChuva || emCombate(this.estado, this.ctx, e)))) return;
@@ -449,6 +446,11 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     return social ? Object.keys(a.compartilhado.contas).find(k => c.contas?.[k] === social && c.acessos?.[k]) : undefined;
   }
 
+  /**
+   * A caixa ou o totem selecionado, se dá para usar. D-217: o membro da party usa o baú da party só com o acesso que o
+   * dono liberou, e o totem só com a gestão. 23/12/2026 (D-233): o acesso dado à conta (a vaga) vale até o dono revogar,
+   * com ou sem a party, que some quando o servidor reinicia; só o acesso antigo, sem conta, ainda depende dela.
+   */
   private abrirCaixa(e: Entidade): CaixaAberta | MotivoDoMundo {
     const sel = this.caixaSelecionada.get(e.id);
     if (!vivo(e) || !sel) return 'longe';
@@ -467,7 +469,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     const vaga = this.vagaDaConta(a, e);
     if (!propria) {
       const daParty = !!e.grupo && a.compartilhado?.grupo === e.grupo && this.salaDaParty().grupoAtual(sel.dono) === e.grupo;
-      if (!daParty || !pode(a, vaga ?? quem, false, totem ? 'gestao' : 'bau')) return 'sem_permissao';
+      if ((!vaga && !daParty) || !pode(a, vaga ?? quem, false, totem ? 'gestao' : 'bau')) return 'sem_permissao';
       sel.compartilhada = true;
     }
     if (sel.compartilhada && !a.compartilhado) return 'sem_permissao';

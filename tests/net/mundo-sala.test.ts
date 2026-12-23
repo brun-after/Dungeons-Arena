@@ -547,7 +547,7 @@ it('guarda o loot do golpe fatal da barreira no mesmo tick, mesmo com o dono lon
   expect(bau.itens.length).toBeGreaterThan(0);
 });
 
-it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party', () => {
+it('baú pessoal e baú compartilhado convivem e a permissão vale até o dono revogar', () => {
   const s = sala('regiao:campos_do_oeste'), dono = entrar(s, 'u1');
   const f = obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'mago', 'Visita', 'pers-visita'), 'ficha');
   const visita = entrar(s, 'u2', f);
@@ -599,9 +599,15 @@ it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party'
   // O baú compartilhado soma uma mochila por barraca às duas de base.
   expect(bau).toMatchObject({ tipo: 'banco', slots: 4 * capacidadeMochila, itens: [{ itemId: 'lenha', qtd: 3 }] });
   if (bau?.tipo !== 'banco') throw new Error('baú');
+  // D-233: sair da party não tira o acesso; quem tira é o dono, e vale também para o baú já aberto.
   s.definirGrupo('u2', null);
-  acao(visita, { a: 'banco', op: 'tirar', invId: bau.itens[0]?.invId, qtd: 3, caixa: true });
-  expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa' });
+  const tirar = () => { acao(visita, { a: 'banco', op: 'tirar', invId: bau.itens[0]?.invId, qtd: 1, caixa: true }); };
+  tirar();
+  expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'banco', itens: [{ itemId: 'lenha', qtd: 2 }] });
+  acao(dono, { a: 'acampamento', op: 'acesso', nome: 'Visita', nivel: 'nenhum', chave: visita.e().bolsa?.personagemId });
+  tirar();
+  expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
+  expect(s.fichaDaIdentidade('u1')?.acampamento?.compartilhado?.bau.itens).toMatchObject([{ itemId: 'lenha', qtd: 2 }]);
 });
 
 it('nasce fora da vila fechada, perde a proteção ao sair e recebe uma pedra na abertura', () => {

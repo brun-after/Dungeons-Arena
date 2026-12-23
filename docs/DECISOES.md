@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.02 · **Data:** 23/12/2026
+**Versão:** 2.03 · **Data:** 23/12/2026
 
 > **Histórico**
+> - **2.03 (23/12/2026)** — D-233. O acesso ao acampamento da party vale para a conta até o dono revogar, com ou sem a party.
 > - **2.02 (23/12/2026)** — D-232, continuação. As runas das classes refeitas com o traço de lâmina e uma runa própria para cada dimensão.
 > - **2.01 (23/12/2026)** — D-232. As dimensões só com o nome, sem subtítulo, e Putrévia vira Toxívia.
 > - **2.00 (23/12/2026)** — D-231. Saída do Mundo ao fechar a página, animação de desconexão e correções de segurança e de gravação do servidor.
@@ -6994,6 +6995,25 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-233 — O acesso ao acampamento da party não depende mais da party (23/12/2026)
+
+**Problema.** Quem recebia acesso ao acampamento de outro jogador perdia o baú e o totem na sessão seguinte, e o dono
+precisava liberar de novo toda vez. O acesso ficava gravado na ficha do dono, mas a sala só o aceitava com os dois na
+party de quando foi dado. A party vive na memória do servidor: some a cada reinício e volta com outro id. Com a mescla
+era pior: sem a party, a conferência tirava também o acesso e a barraca.
+
+**Decisão.**
+- **A vaga da conta basta.** O baú da party e, com a gestão, o totem abrem para quem tem a vaga
+  (`compartilhado.contas` e `acessos`), com ou sem a party, com o dono dentro ou fora do jogo. Muda o fim da party do
+  D-217 e a regra de 19/12, que só mantinha a barraca, a viagem e o mapa.
+- **Só o dono tira.** « Sem acesso » no totem fecha o baú, o totem e a barraca, também com o membro ausente.
+- **O fim da party desfaz só a mescla.** O acampamento mesclado volta ao lugar com o que o membro guardou no baú da
+  party. O acesso que veio com a mescla fica até o dono revogar.
+- **Acesso antigo sem conta** segue pela party até a próxima subida do servidor, que registra a conta dele
+  (`server/acampamentos-conta.ts`).
+
+**Fora.** A party continua só em memória: um reinício do servidor ainda a desfaz, e com ela as mesclas.
 
 ## D-232 — As dimensões só com o nome, e Toxívia no lugar de Putrévia (23/12/2026)
 
