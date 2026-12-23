@@ -87,7 +87,7 @@ export function mostrarDescida(camada: HTMLElement, d: DescidaNaTela, todas: rea
   (camada.querySelector('.camada-ui') ?? camada).append(el);
 
   const pintar = (dim: Dimensao) => {
-    runa.textContent = caractereDaRuna(dim.sotaque);
+    runa.textContent = caractereDaRuna(dim.id);
     el.style.setProperty('--dim-cor', dim.cor);
   };
   const pousar = (dim: Dimensao) => {

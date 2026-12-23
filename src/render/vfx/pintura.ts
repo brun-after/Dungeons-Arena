@@ -187,8 +187,19 @@ function runaDaClasse(g: C2D, classe: string): void {
       } else if (t.t === 'curva') {
         g.moveTo(t.de[0], t.de[1]);
         g.quadraticCurveTo(t.controle[0], t.controle[1], t.ate[0], t.ate[1]);
-      } else {
+      } else if (t.t === 'circulo') {
         g.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+      } else {
+        // 23/12/2026 (D-232): a forma cheia; o halo passa da borda tanto quanto passa da linha.
+        g.moveTo(t.p[0] ?? 0, t.p[1] ?? 0);
+        for (let i = 2; i < t.p.length; i += 2) g.lineTo(t.p[i] ?? 0, t.p[i + 1] ?? 0);
+        g.closePath();
+        g.fillStyle = branco(a);
+        g.fill();
+        g.lineWidth = Math.max(0.01, w - TRACO_RUNA);
+        if (w > TRACO_RUNA) g.stroke();
+        g.lineWidth = w;
+        continue;
       }
       g.stroke();
     }

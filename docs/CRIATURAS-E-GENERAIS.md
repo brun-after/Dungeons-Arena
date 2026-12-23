@@ -65,7 +65,7 @@ Estes são exemplos de decisão se as criaturas se encontrarem. A composição d
 | Pedrico | Golpe pesado | 15 · Pele de pedra | **Tempo** · Espere o casco abrir para gastar o ataque forte. Evite o empurrão perto de uma armadilha. |
 | Obelisco Vigia | Pedra arremessada | 15 · Raízes / 35 · Martelo de rocha | **Posição e defesa** · Atraia o tiro na direção em que deseja avançar. Desvie da pedra e volte para a passagem. O campo se estende por 4 células. |
 
-### Putrévia
+### Toxívia
 
 | Criatura | Habilidade de classe | Comuns por nível | Decisão de combate |
 | --- | --- | --- | --- |
@@ -150,8 +150,8 @@ Os chefes exclusivos aprendem habilidades comuns nos níveis 10, 30 e 55. A deci
 | Hiemália | Imperatriz das Estátuas | Chamar escultores | 10 · Granizo / 30 · Sopro gélido / 55 · Armadura de gelo | Quando um aliado congelar, escolha quem vai libertá-lo antes de voltar a atacar a Imperatriz. |
 | Lítia | Dragão das Ruínas | Marca sombria · Chamar fundeiros | 10 · Tremor / 30 · Martelo de rocha / 55 · Pele de pedra | Use as colunas como cobertura e abandone a área antes do desabamento. |
 | Lítia | Monarca de Geodo | Pedra arremessada | 10 · Tremor / 30 · Martelo de rocha / 55 · Pele de pedra | Quebre os quatro pilares e guarde suas recargas para os 15 segundos de exposição. |
-| Putrévia | Dragão Fermentado | Névoa venenosa · Marca sombria | 10 · Contágio / 30 · Pântano tóxico / 55 · Sanguessuga | Destrua um cogumelo quando precisar abrir uma área respirável e preserve os outros para depois. |
-| Putrévia | Mãe-Colmeia | Chamar enxame | 10 · Chuva ácida / 30 · Pântano tóxico / 55 · Sanguessuga | Divida a atenção entre a chefe e os casulos antes que nasçam novos enxames. |
+| Toxívia | Dragão Fermentado | Névoa venenosa · Marca sombria | 10 · Contágio / 30 · Pântano tóxico / 55 · Sanguessuga | Destrua um cogumelo quando precisar abrir uma área respirável e preserve os outros para depois. |
+| Toxívia | Mãe-Colmeia | Chamar enxame | 10 · Chuva ácida / 30 · Pântano tóxico / 55 · Sanguessuga | Divida a atenção entre a chefe e os casulos antes que nasçam novos enxames. |
 | Halônia | Arauto Caído | Marca sombria · Chamar lacaios | 10 · Feixe de luz / 30 · Coroa de luz / 55 · Hino | Desvie das marcas e limpe os lacaios antes de perder espaço. |
 | Halônia | Hierofante | Pregação · Marca sombria | 10 · Clarão / 30 · Coroa de luz / 55 · Hino | Suspenda a ação proibida durante cada decreto, mesmo quando sua rotação pedir cura ou outra habilidade. |
 | Zefíria | Almirante dos Ventos | Rajada · Saraivada | 10 · Chuva de lâminas / 30 · Laço de vento / 55 · Lâmina arremessada | Saia das marcas de bombardeio sem oferecer um ângulo de empurrão para a borda. |

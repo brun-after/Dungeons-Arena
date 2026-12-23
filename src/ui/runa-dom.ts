@@ -39,11 +39,15 @@ export function svgDaRuna(classeId: string, px: number, cor?: number): SVGSVGEle
       continue;
     }
     const p = document.createElementNS(SVG, 'path');
+    if (tr.t === 'forma') {
+      p.setAttribute('fill', tinta);
+      p.setAttribute('stroke', 'none');
+    }
     if (tr.t === 'curva') p.setAttribute('d', `M${tr.de[0]} ${tr.de[1]}Q${tr.controle[0]} ${tr.controle[1]} ${tr.ate[0]} ${tr.ate[1]}`);
     else {
       const pares: string[] = [];
       for (let i = 0; i + 1 < tr.p.length; i += 2) pares.push(`${i === 0 ? 'M' : 'L'}${tr.p[i] ?? 0} ${tr.p[i + 1] ?? 0}`);
-      p.setAttribute('d', pares.join('') + (tr.fechar ? 'Z' : ''));
+      p.setAttribute('d', pares.join('') + (tr.t === 'forma' || tr.fechar ? 'Z' : ''));
     }
     g.append(p);
   }

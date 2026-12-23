@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.34 · **Data:** 23/12/2026
+**Versão:** 0.35 · **Data:** 23/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -74,6 +74,8 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   receita da forja é o item `receita_<id>` com o molde em `forja.json → moldes` (`progression/moldes.ts`).
 - **Fonte do jogo pelo gerador** (D-205): títulos e números usam `var(--fonte-titulo)` (Runas de Filo); o `.otf` sai
   de `tools/fonte` (`npm run fonte`), nunca editado à mão, e a runa no texto vem de `caractereDaRuna` (`ui/runa-texto.ts`).
+  A runa da dimensão é a do id dela (`render/runas-dimensoes.ts`), nunca a do `sotaque`; runa nova se monta com o traço
+  de lâmina de `render/tracos-lamina.ts` (classe leva losango, dimensão leva a fenda) e pede `npm run fonte` (D-232).
   O nome do jogo mudou para Dungeons Dimensions, mas chaves de save, `applicationId` e `dungeons-arena` técnicos ficam.
 - **Mundo contínuo pela posição** (marco 54, D-207): com `mundo.json → continuo`, o Mundo é uma sala só com o atlas
   (`mundo/atlas.ts`, `mundo/mundo-continuo.ts`); a região de alguém é a zona da posição (`zonaEm`), e PvP e loot leem

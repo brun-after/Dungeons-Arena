@@ -1,16 +1,19 @@
 // Runas das classes (marco 26, 28/10/2026, D-116). Um símbolo por classe, desenhado em traços num quadro de 100 × 100
-// (o desenho do usuário em runas_das_classes.svg), com a cor da classe. A mesma fonte desenha no DOM (ui/runa-dom.ts:
+// com a cor da classe. Refeitas em 23/12/2026 (D-232) com o traço de lâmina (tracos-lamina.ts) e um losango, a alma, em
+// todas; as dos elementos seguem em linhas de espessura única. A mesma fonte desenha no DOM (ui/runa-dom.ts:
 // seleção de classe, livros e skills de classe) e no Pixi (sobre a cabeça dos jogadores, render/sprites.ts).
 // `coresDasRunas` dá cores diferentes aos jogadores da mesma classe, iguais em todos os clientes.
 
 import type { Graphics } from 'pixi.js';
 import type { Entidade } from '../entities/entidade';
+import { arco, espelhar, forma, girar, gota, losango, talho } from './tracos-lamina';
 
-/** Um traço da runa: linha por pontos (fechada ou não), curva quadrática ou círculo. */
+/** Um traço da runa: linha por pontos (fechada ou não), curva quadrática, círculo ou forma cheia (x, y, x, y…). */
 export type Traco =
   | { t: 'linha'; p: readonly number[]; fechar?: boolean }
   | { t: 'curva'; de: readonly [number, number]; controle: readonly [number, number]; ate: readonly [number, number] }
-  | { t: 'circulo'; x: number; y: number; r: number; cheio?: boolean };
+  | { t: 'circulo'; x: number; y: number; r: number; cheio?: boolean }
+  | { t: 'forma'; p: readonly number[] };
 
 /** A espessura do traço no quadro de 100. */
 export const TRACO_RUNA = 5;
@@ -21,73 +24,70 @@ export interface Runa {
 }
 
 export const RUNAS: Readonly<Record<string, Runa>> = {
-  // Lâmina e aura de fúria.
+  // A espada cravada, com a guarda em chifres e os dois talhos da fúria.
   guerreiro: {
     cor: 0xc0392b,
     tracos: [
-      { t: 'linha', p: [50, 14, 50, 86] },
-      { t: 'linha', p: [30, 38, 70, 38] },
-      { t: 'linha', p: [30, 38, 22, 20] },
-      { t: 'linha', p: [70, 38, 78, 20] },
-      { t: 'linha', p: [34, 62, 50, 78, 66, 62] },
+      forma([50, 95], [44.5, 82], [45.5, 40], [54.5, 40], [55.5, 82]),
+      talho([5, 5], [50, 40], [50, 20]),
+      losango(50, 13, 6, 7),
+      ...espelhar(talho([8, 7, 0.5], [50, 40], [22, 44], [24, 26], [12, 10]), talho([0.5, 6, 0.5], [22, 54], [26, 72], [39, 86])),
     ],
   },
-  // Círculo, três elementos, núcleo.
+  // O triângulo com um elemento em cada ponta, o círculo rompido e o núcleo aceso.
   mago: {
     cor: 0x4a7fd6,
     tracos: [
-      { t: 'circulo', x: 50, y: 52, r: 30 },
-      { t: 'linha', p: [50, 22, 24, 67, 76, 67], fechar: true },
-      { t: 'linha', p: [50, 22, 50, 10] },
-      { t: 'linha', p: [24, 67, 15, 72] },
-      { t: 'linha', p: [76, 67, 85, 72] },
-      { t: 'circulo', x: 50, y: 52, r: 3, cheio: true },
+      ...girar([0, 120, 240], [talho([3, 7.5, 3], [50, 17], [54, 45], [82, 72.5]), arco(50, 54, 37, -64, 4, [0.5, 6, 0.5]), losango(50, 10, 6, 9)], 50, 54),
+      losango(50, 54, 7, 11),
     ],
   },
-  // Flecha e mira firme.
+  // A flecha que atravessa a mira partida.
   arqueiro: {
     cor: 0xd4ac0d,
     tracos: [
-      { t: 'linha', p: [50, 14, 50, 90] },
-      { t: 'linha', p: [38, 28, 50, 14, 62, 28] },
-      { t: 'circulo', x: 50, y: 56, r: 16 },
-      { t: 'linha', p: [20, 56, 30, 56] },
-      { t: 'linha', p: [70, 56, 80, 56] },
-      { t: 'linha', p: [40, 90, 50, 80, 60, 90] },
+      forma([50, 3], [61, 27], [50, 21], [39, 27]),
+      talho([5, 5], [50, 21], [50, 86]),
+      losango(50, 54, 8, 11),
+      ...espelhar(arco(50, 54, 25, -62, 62, [0.5, 6.5, 0.5]), talho([5, 0.5], [75, 54], [95, 54]), talho([6, 0.5], [50, 84], [37, 97]), talho([5, 0.5], [50, 74], [40, 85])),
     ],
   },
-  // Mortos que se erguem.
+  // As três almas que se erguem da foice.
   necromante: {
     cor: 0x8b68d9,
     tracos: [
-      { t: 'curva', de: [22, 54], controle: [50, 92], ate: [78, 54] },
-      { t: 'linha', p: [34, 64, 34, 34] },
-      { t: 'linha', p: [50, 73, 50, 24] },
-      { t: 'linha', p: [66, 64, 66, 34] },
-      { t: 'circulo', x: 34, y: 28, r: 4 },
-      { t: 'circulo', x: 50, y: 17, r: 4 },
-      { t: 'circulo', x: 66, y: 28, r: 4 },
+      talho([0.5, 11, 0.5], [10, 48], [50, 108], [90, 48]),
+      talho([5, 3], [50, 76], [50, 36]),
+      gota(50, 22, 32, 8),
+      ...espelhar(talho([4, 2.5], [31, 70], [31, 48]), gota(31, 38, 26, 6.5)),
+      losango(50, 91, 4.5, 7),
     ],
   },
-  // Marco 60 (05/12/2026, D-215): o Alquimista: o sinal do mercúrio (a matéria que muda) sobre o círculo traçado.
+  // Marco 60 (05/12/2026, D-215): o Alquimista: o sinal do mercúrio (a matéria que muda) dentro do círculo traçado.
   alquimista: {
     cor: 0x7cb342,
     tracos: [
-      { t: 'curva', de: [32, 14], controle: [50, 34], ate: [68, 14] },
-      { t: 'circulo', x: 50, y: 40, r: 13 },
-      { t: 'linha', p: [50, 53, 50, 90] },
-      { t: 'linha', p: [36, 74, 64, 74] },
-      { t: 'linha', p: [16, 62, 50, 90, 84, 62] },
+      talho([0.5, 8, 0.5], [28, 6], [50, 42], [72, 6]),
+      { t: 'circulo', x: 50, y: 39, r: 14 },
+      losango(50, 39, 4.5, 6),
+      talho([5.5, 5.5, 0.5], [50, 53], [50, 98]),
+      talho([0.5, 5.5, 0.5], [31, 70], [69, 70]),
+      ...espelhar(arco(50, 46, 40, 82, 0, [1, 6.5, 0.5]), losango(90, 36, 4, 5)),
     ],
   },
-  // Falcão preso ao punho.
+  // O Druida (marco 61): a galhada, o tronco e a raiz em garras, com a alma entre os galhos.
   aventureiro: {
     cor: 0x3f9d8f,
     tracos: [
-      { t: 'circulo', x: 50, y: 22, r: 7 },
-      { t: 'linha', p: [50, 29, 50, 76] },
-      { t: 'curva', de: [14, 34], controle: [34, 30], ate: [50, 76] },
-      { t: 'curva', de: [86, 34], controle: [66, 30], ate: [50, 76] },
+      ...espelhar(
+        talho([6, 7, 5, 0.5], [50, 64], [8, 62], [6, 26], [27, 3]),
+        talho([5, 0.5], [30, 58], [31, 34]),
+        talho([5, 0.5], [18, 46], [3, 32]),
+        talho([4, 0.5], [16, 27], [35, 17]),
+        talho([6, 5, 0.5], [50, 72], [32, 76], [27, 96]),
+      ),
+      losango(50, 36, 7, 12),
+      talho([5, 9, 6, 0.5], [50, 58], [50, 72], [50, 84], [50, 98]),
     ],
   },
 };
@@ -142,6 +142,7 @@ export function coresDasRunas(entidades: readonly Entidade[]): Map<string, numbe
 function caminho(g: Graphics, runa: Runa, escala: number, ox: number, oy: number): void {
   const px = (v: number) => ox + v * escala;
   for (const tr of runa.tracos) {
+    if (tr.t === 'forma') continue;
     if (tr.t === 'circulo') {
       g.circle(px(tr.x), oy + tr.y * escala, tr.r * escala);
       continue;
@@ -165,14 +166,35 @@ export function desenharRuna(g: Graphics, classeId: string, cor: number, tamanho
   if (runa) desenharTracos(g, runa, cor, tamanho);
 }
 
-/** Os traços de uma runa qualquer (as das classes e as dos elementos, runas-elementos.ts). */
+/**
+ * As formas cheias em tamanho pequeno (a runa sobre a cabeça e o selo do chefe): a ponta fina do talho fica com menos de
+ * 1 px e o contorno escuro fecha os vãos. Abaixo de `atePx`, a cor ganha um reforço e o contorno afina.
+ */
+const FORMA_PEQUENA = { atePx: 40, reforco: 0.6, contorno: 2.4 } as const;
+const CONTORNO = 3;
+
+/** Os traços de uma runa qualquer (as das classes, as dos elementos e as das dimensões). */
 export function desenharTracos(g: Graphics, runa: Runa, cor: number, tamanho: number): void {
   const escala = tamanho / 100;
   const o = -tamanho / 2;
   const largura = TRACO_RUNA * escala;
-  caminho(g, runa, escala, o, o);
-  g.stroke({ width: largura + 3, color: 0x0b0a10, alpha: 0.85, cap: 'round', join: 'round' });
-  caminho(g, runa, escala, o, o);
-  g.stroke({ width: largura, color: cor, cap: 'round', join: 'round' });
+  const pequena = tamanho < FORMA_PEQUENA.atePx;
+  const reforco = pequena ? FORMA_PEQUENA.reforco : 0;
+  const contorno = (pequena ? FORMA_PEQUENA.contorno : CONTORNO) + reforco;
+  const linhas = runa.tracos.some((tr) => tr.t !== 'forma');
+  const formas = runa.tracos.flatMap((tr) => (tr.t === 'forma' ? [tr.p.map((v) => o + v * escala)] : []));
+  if (linhas) {
+    caminho(g, runa, escala, o, o);
+    g.stroke({ width: largura + CONTORNO, color: 0x0b0a10, alpha: 0.85, cap: 'round', join: 'round' });
+  }
+  for (const p of formas) g.poly(p, true).stroke({ width: contorno, color: 0x0b0a10, alpha: 0.85, cap: 'round', join: 'round' });
+  if (linhas) {
+    caminho(g, runa, escala, o, o);
+    g.stroke({ width: largura, color: cor, cap: 'round', join: 'round' });
+  }
+  for (const p of formas) {
+    g.poly(p, true).fill(cor);
+    if (reforco) g.poly(p, true).stroke({ width: reforco, color: cor, cap: 'round', join: 'round' });
+  }
   for (const tr of runa.tracos) if (tr.t === 'circulo' && tr.cheio) g.circle(o + tr.x * escala, o + tr.y * escala, tr.r * escala).fill(cor);
 }

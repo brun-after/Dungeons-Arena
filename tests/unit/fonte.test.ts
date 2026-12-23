@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import opentype from 'opentype.js';
 import { describe, expect, it } from 'vitest';
 import { gerarFonte } from '../../tools/fonte/gerar';
-import { CLASSES_DA_FONTE, ELEMENTOS_DA_FONTE, caractereDaRuna } from '../../src/ui/runa-texto';
+import { CLASSES_DA_FONTE, DIMENSOES_DA_FONTE, ELEMENTOS_DA_FONTE, caractereDaRuna } from '../../src/ui/runa-texto';
 
 const guardada = () => {
   const b = readFileSync('src/assets/fontes/runas-de-filo.otf');
@@ -33,9 +33,9 @@ describe('fonte Runas de Filo', () => {
     expect(faltam).toEqual([]);
   });
 
-  it('tem uma runa para cada elemento e classe, com desenho', () => {
+  it('tem uma runa para cada elemento, classe e dimensão, com desenho', () => {
     const f = guardada();
-    for (const id of [...ELEMENTOS_DA_FONTE, ...CLASSES_DA_FONTE]) {
+    for (const id of [...ELEMENTOS_DA_FONTE, ...CLASSES_DA_FONTE, ...DIMENSOES_DA_FONTE]) {
       const g = f.charToGlyph(caractereDaRuna(id));
       expect(g.index, id).toBeGreaterThan(0);
       expect(g.path.commands.length, id).toBeGreaterThan(4);
