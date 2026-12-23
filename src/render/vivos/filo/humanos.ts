@@ -47,7 +47,7 @@ export const HUMANOS_FILO: Readonly<Record<string, HumanoDeFilo>> = {
   saltafaisca: { traje: 'campones_m', altura: 0.75, pele: 0x8a8a5a, roupa: 0x4a4a3a, jeito: 'soco', veste: A.saltafaisca },
   para_raios: { traje: 'ranger_m', altura: 1.3, largura: 1.2, pele: 0x6a5a4a, roupa: 0x3a3430, jeito: 'espada', veste: A.paraRaios, quadro: GRANDE },
   maquinista_voltaico: { traje: 'ranger_m', altura: 1.15, pele: 0xb89a80, roupa: 0x3a2e24, jeito: 'magia', veste: A.maquinistaVoltaico, quadro: LARGO },
-  // Putrévia
+  // Toxívia
   bebedor: { traje: 'ranger_m', altura: 1.16, largura: 0.9, pele: 0x8a9a7a, roupa: 0x2a2e22, jeito: 'zumbi', veste: B.bebedor },
   esporeiro: { traje: 'campones_m', altura: 1, pele: 0x9a8a6a, roupa: 0x4a4a30, jeito: 'magia', veste: B.esporeiro },
   // Umbrália
