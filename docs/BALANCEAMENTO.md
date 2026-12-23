@@ -8,7 +8,7 @@
 
 Sementes: 8 por cenário (1000, 8919, 16838, 24757, 32676, 40595, 48514, 56433). Balance versão 40.
 
-## Resultado: 302/302 metas aprovadas
+## Resultado: 303/303 metas aprovadas
 
 
 O identificador `aventureiro` corresponde ao Druida. Nos cenários com equipamento, ele usa garras e escudo,
@@ -329,40 +329,40 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 
 ### Ritmo até o 100 (só combate, mediana das classes)
 
-| Trecho | Minutos de combate |
-|---|---|
-| 1 › 30 | 120,2 |
-| 30 › 100 | 1027,4 |
+| Modo | Minutos do 1 ao 30 | Minutos do 30 ao 100 | Horas até o 100 |
+|---|---|---|---|
+| Campanha | 116,1 | 961,7 | 18 |
+| Mundo | 178 | 1496,2 | 27,9 |
 
 ### Mundo: regiões (meio da faixa, equipamento incomum; informativo além das vitórias)
 
 | Região | Nível | Vitórias | XP por hora de combate | Min de combate por nível |
 |---|---|---|---|---|
-| vila_do_centro | 3 | 100% | 10924 | 0,9 |
-| campos_do_oeste | 4 | 100% | 12249 | 1,3 |
-| encosta_do_leste | 7 | 97,2% | 8783 | 4,6 |
-| floresta_antiga | 7 | 100% | 15783 | 2,6 |
-| ruinas_do_norte | 23 | 95,4% | 48019 | 7,4 |
-| pico_gelado | 13 | 100% | 18251 | 6,7 |
-| pantano_sombrio | 15 | 100% | 41418 | 3,8 |
-| bosque_do_sul | 8 | 100% | 21073 | 2,4 |
-| colinas_do_sudeste | 11 | 97,9% | 18520 | 4,9 |
-| serra_das_vigilias | 21 | 88,5% | 30790 | 9,7 |
-| mata_dos_enforcados | 25 | 100% | 47946 | 8,7 |
-| escarpa_do_corvo | 25 | 88,9% | 30096 | 13,8 |
-| fortes_da_cinza | 21 | 98,1% | 44778 | 6,7 |
-| passo_da_geada | 25 | 96,7% | 41606 | 10 |
-| vale_dos_sinos | 25 | 100% | 42067 | 9,9 |
-| salgueiros_de_cobre | 21 | 100% | 42226 | 7,1 |
-| brejo_das_lanternas | 26 | 96,9% | 50667 | 8,8 |
-| terracos_do_poente | 25 | 87,5% | 39240 | 10,6 |
-| vau_do_sal | 21 | 93,1% | 26989 | 11,1 |
-| penhascos_da_bruma | 25 | 96,7% | 41606 | 10 |
-| charneca_dos_tordos | 26 | 100% | 63656 | 7 |
-| pedralva | 21 | 88,5% | 30790 | 9,7 |
-| pantano_das_mascaras | 25 | 100% | 55216 | 7,5 |
-| campinas_do_ambar | 26 | 100% | 48700 | 9,2 |
-| bosque_de_vidro | 21 | 100% | 39189 | 7,6 |
+| vila_do_centro | 3 | 100% | 10924 | 1,3 |
+| campos_do_oeste | 4 | 100% | 12249 | 1,9 |
+| encosta_do_leste | 7 | 97,2% | 8783 | 6,9 |
+| floresta_antiga | 7 | 100% | 15783 | 3,9 |
+| ruinas_do_norte | 23 | 95,4% | 48019 | 11,4 |
+| pico_gelado | 13 | 100% | 18251 | 10,3 |
+| pantano_sombrio | 15 | 100% | 41418 | 5,9 |
+| bosque_do_sul | 8 | 100% | 21073 | 3,7 |
+| colinas_do_sudeste | 11 | 97,9% | 18520 | 7,4 |
+| serra_das_vigilias | 21 | 88,5% | 30790 | 15 |
+| mata_dos_enforcados | 25 | 100% | 47946 | 13,4 |
+| escarpa_do_corvo | 25 | 88,9% | 30096 | 21,4 |
+| fortes_da_cinza | 21 | 98,1% | 44778 | 10,3 |
+| passo_da_geada | 25 | 96,7% | 41606 | 15,4 |
+| vale_dos_sinos | 25 | 100% | 42067 | 15,3 |
+| salgueiros_de_cobre | 21 | 100% | 42226 | 10,9 |
+| brejo_das_lanternas | 26 | 96,9% | 50667 | 13,7 |
+| terracos_do_poente | 25 | 87,5% | 39240 | 16,4 |
+| vau_do_sal | 21 | 93,1% | 26989 | 17,1 |
+| penhascos_da_bruma | 25 | 96,7% | 41606 | 15,4 |
+| charneca_dos_tordos | 26 | 100% | 63656 | 10,9 |
+| pedralva | 21 | 88,5% | 30790 | 15 |
+| pantano_das_mascaras | 25 | 100% | 55216 | 11,6 |
+| campinas_do_ambar | 26 | 100% | 48700 | 14,2 |
+| bosque_de_vidro | 21 | 100% | 39189 | 11,8 |
 
 ### Mundo: covis de boss (no nível do covil; grupo de 3 com classes misturadas)
 
