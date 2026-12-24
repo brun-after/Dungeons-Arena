@@ -3365,7 +3365,7 @@ body.toque .botao-habilidade.de-classe {
   opacity: 0.45;
 }
 
-/* Marco 63 (23/12/2026, D-236): a máquina do Artífice em campo: o anel e os segundos são do tempo dela. */
+/* Marco 63 (23/12/2026, D-237): a máquina do Artífice em campo: o anel e os segundos são do tempo dela. */
 .botao-ultimate.em-campo {
   border-color: #e8c47a;
   box-shadow: 0 0 10px rgba(216, 111, 184, 0.55);

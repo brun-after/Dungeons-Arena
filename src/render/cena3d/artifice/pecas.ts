@@ -1,4 +1,4 @@
-// Os sete construtos e os quatro encaixes com peça própria (marco 63, 23/12/2026, D-236). Cada um é um conjunto de peças
+// Os sete construtos e os quatro encaixes com peça própria (marco 63, 23/12/2026, D-237). Cada um é um conjunto de peças
 // que não se tocam: a luz da runa segura as placas no ar. Quando ela apaga, as peças caem e viram destroços.
 
 import * as THREE from 'three';

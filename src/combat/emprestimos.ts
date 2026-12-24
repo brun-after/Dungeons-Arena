@@ -35,7 +35,7 @@ export function aoAbaterComArmas(estado: EstadoJogo, ctx: ContextoSimulacao, que
   if (morto.controlador === 'ia' && temEmprestimo(ctx, quem, 'reanimar') && aleatorio(estado.rng) * 100 < emp.reanimarChancePct) {
     erguerEmprestado(estado, ctx, quem, morto, emp.reanimarMs, saida);
   }
-  // Marco 63 (23/12/2026, D-236): o Núcleo na mão de outra classe às vezes tira sucata de quem cai.
+  // Marco 63 (23/12/2026, D-237): o Núcleo na mão de outra classe às vezes tira sucata de quem cai.
   const nucleo = ctx.balance.ajustesClasses.tecnoartifice.emprestimo;
   if (morto.controlador === 'ia' && temEmprestimo(ctx, quem, 'destrocosAoAbater') && aleatorio(estado.rng) * 100 < nucleo.chancePct) {
     soltarSucata(estado, ctx, { x: morto.px, y: morto.py }, { runa: 'psiquico' }, nucleo.pecas);

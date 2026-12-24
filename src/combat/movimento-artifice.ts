@@ -1,4 +1,4 @@
-// Os movimentos do Artífice (marco 63, 23/12/2026, D-236). Separado de movimento-classe.ts (o limite de linhas).
+// Os movimentos do Artífice (marco 63, 23/12/2026, D-237). Separado de movimento-classe.ts (o limite de linhas).
 // - Deslize de Engate (Shift): escorrega à frente nos pistões das botas e veste os construtos plantados por onde passa.
 // - Monorroda (V): as peças viram uma roda e ele viaja nela; os plantados a até `raio` células vão de carona, dobrados
 //   ao lado, e voltam para o chão onde a viagem acaba.

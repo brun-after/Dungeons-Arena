@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): o assador da tecnomagia. Um construto tem dezenas de peças pequenas e uma máquina passa de
+// Marco 63 (23/12/2026, D-237): o assador da tecnomagia. Um construto tem dezenas de peças pequenas e uma máquina passa de
 // cem; soltas na cena, cada uma seria um desenho, e três Artífices juntos derrubariam o quadro de todo mundo em volta.
 // Aqui o modelo inteiro vira uma malha opaca e uma de luz, com um osso rígido por peça que se mexe: dois desenhos por
 // modelo, de qualquer tamanho. Os ossos são achados sozinhos: a pose corre por várias amostras e quem muda de lugar

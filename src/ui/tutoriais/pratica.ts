@@ -169,7 +169,7 @@ export function criarPratica(id: Pratica, local: string) {
         if (p) return passo(1,idFormula(p.a));
         return passo(0,id,aguarde);
       }
-      // Marco 63 (D-236): a volta do construto, de guardado a vestido, plantado e desmontado.
+      // Marco 63 (D-237): a volta do construto, de guardado a vestido, plantado e desmontado.
       case 'construto_canhao':
       case 'construto_barreira': {
         const posta = pecasDoDono(s,local).find(p => 'construto_' + p.peca.peca === id);

@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): o ciclo do construto (docs/ARTIFICE.md, "O ciclo"). A tecla da peça segue sempre o mesmo
+// Marco 63 (23/12/2026, D-237): o ciclo do construto (docs/ARTIFICE.md, "O ciclo"). A tecla da peça segue sempre o mesmo
 // caminho: guardada, ela se veste; no corpo, vai para o chão; plantada, desmonta com um golpe em volta e deixa sucata.
 // Pisar numa plantada veste de novo, sem recarga; um aliado do grupo veste a plantada com E e a mesma tecla devolve.
 // Duas peças no mesmo corpo, ou plantadas lado a lado, se encaixam e dividem a integridade. A recarga só começa quando a

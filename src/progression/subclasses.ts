@@ -131,7 +131,7 @@ export const CAMINHOS: Readonly<Record<string, ReturnType<typeof caminho>>> = {
   artifice: caminho('Engrenagens', 'assistencia', 'designar', 'protetor', 'guarda', 'abrigo', 'contraAtaque'),
   condensador: caminho('Gotas', 'residuo', 'gota', 'concentrar', 'recuperar', 'separar', 'evaporar'),
   andarilho_de_prata: caminho('Vapor', 'impulso', 'esteira', 'corredor', 'desviar', 'retirada', 'sopro'),
-  // Marco 63 (23/12/2026, D-236): o Artífice. Os construtos plantados e a máquina vazia contam como servos.
+  // Marco 63 (23/12/2026, D-237): o Artífice. Os construtos plantados e a máquina vazia contam como servos.
   canhoneiro: caminho('Pólvora', 'longe', 'pressa', 'rajada', 'expor', 'perfurar', 'multi'),
   blindado: caminho('Placas', 'defesa', 'sede', 'escudo', 'firme', 'barreira', 'legiao'),
   engenheiro_de_campo: caminho('Projetos', 'servo', 'mana', 'horda', 'reforco', 'area', 'legiao'),

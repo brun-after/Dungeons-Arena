@@ -1,4 +1,4 @@
-// A tecnomagia na cena 3D (marco 63, 23/12/2026, D-236): os construtos vestidos e plantados e as máquinas das ultimates.
+// A tecnomagia na cena 3D (marco 63, 23/12/2026, D-237): os construtos vestidos e plantados e as máquinas das ultimates.
 // A camada das entidades pede (`pedir`, uma vez por quadro e por corpo) e aqui cada pedido vira uma cópia de um modelo
 // assado. Duas malhas por cópia, nenhuma luz própria e nenhum programa novo: vários Artífices na vista custam poucos
 // desenhos. Os modelos que ainda não existem são assados aos poucos (forno.ts), sem parar o quadro de ninguém.

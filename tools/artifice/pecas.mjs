@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): os sete construtos e os 21 encaixes (docs/ARTIFICE.md, "Os sete construtos" e "Os 21
+// Marco 63 (23/12/2026, D-237): os sete construtos e os 21 encaixes (docs/ARTIFICE.md, "Os sete construtos" e "Os 21
 // encaixes"). `vestido` e `plantado` dizem os golpes que saem (em ciclo; vestido, no lugar do básico; plantado, sozinhos)
 // e a passiva. Sem golpe vestido, o básico continua sendo o Pulso do Núcleo.
 import { aliados, cone, contato, E, emVolta, golpe, linha, naMira, tiro } from './base.mjs';

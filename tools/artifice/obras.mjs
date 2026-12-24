@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): as 21 Obras-primas, as máquinas de vestir das ultimates do Artífice. Os textos vêm do
+// Marco 63 (23/12/2026, D-237): as 21 Obras-primas, as máquinas de vestir das ultimates do Artífice. Os textos vêm do
 // projeto (docs/ARTIFICE.md, "As 21"); aqui eles viram golpes do motor. `a` e `b` são os golpes das duas teclas do par
 // (4 s de recarga cada), `basico` é o que sai no lugar do básico (em ciclo) e `passiva` é o que a máquina faz sempre.
 // `estilo` é a mudança própria de cada obra (as cinco gerais ficam em balance.ajustesClasses.tecnoartifice.maquina).

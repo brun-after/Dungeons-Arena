@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): os golpes da tecnomagia. Eles são habilidades internas do motor de sempre; aqui fica o
+// Marco 63 (23/12/2026, D-237): os golpes da tecnomagia. Eles são habilidades internas do motor de sempre; aqui fica o
 // que elas têm a mais (`tec`, em data/artifice.json): o básico que a peça ou a máquina troca, a força pela ficha do
 // Artífice, as cargas, as séries, as zonas e o que acontece ao lançar e ao acertar. Puro.
 

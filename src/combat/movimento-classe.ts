@@ -313,7 +313,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   // Marco 60 (05/12/2026, D-215): os movimentos do Alquimista (combat/movimento-alquimista.ts).
   const ferramentas = { gastar: () => gastarCarga(estado, ctx, e, m, p), recusar, iniciar, destino: noAlcance(e, alvo ?? aFrente(e, r, alcance), alcance), mira: alvo ?? null, rumo: r };
   if (TIPOS_ALQUIMICOS.includes(m.tipo)) { usarMovimentoAlquimico(estado, ctx, e, m, p, alcance, ferramentas, saida); return; }
-  // Marco 63 (23/12/2026, D-236): os do Artífice (combat/movimento-artifice.ts).
+  // Marco 63 (23/12/2026, D-237): os do Artífice (combat/movimento-artifice.ts).
   if (TIPOS_DO_ARTIFICE.includes(m.tipo)) { usarMovimentoDoArtifice(estado, ctx, e, m, p, alcance, duracaoDaViagem(estado, ctx, e, alcance), ferramentas, saida); return; }
   switch (m.tipo) {
     case 'voo':

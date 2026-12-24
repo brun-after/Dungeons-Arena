@@ -159,7 +159,7 @@ export function iniciarAcao(
     return false;
   };
   if (!vivo(ator)) return false;
-  // Marco 63 (23/12/2026, D-236): a tecla do construto (vestir, plantar, desmontar) e os golpes da máquina.
+  // Marco 63 (23/12/2026, D-237): a tecla do construto (vestir, plantar, desmontar) e os golpes da máquina.
   const tecla = ultimate ? null : teclaDaTecnomagia(estado, ctx, ator, habilidadeId, alvoPedido, saida, (id) => recargaRestante(estado, ator.id, id));
   if (typeof tecla === 'boolean') return tecla;
   if (tecla) ({ id: habilidadeId, alvo: alvoPedido } = tecla);
@@ -499,7 +499,7 @@ function prepararLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
   }
   if (!daFase) contarBasico(ator, hab.id);
   let fonte = daFase ? fonteDaHabilidade(ator, ctx, estado.tick, hab) : comCombo(fonteDaHabilidade(ator, ctx, estado.tick, hab), fazerCombo(estado, ctx, ator, hab, alvo, mira, saida, false));
-  fonte = fonteDaTecnomagia(estado, ctx, ator, hab, fonte, daFase, (quem) => fonteDaHabilidade(quem, ctx, estado.tick, hab)); // D-236
+  fonte = fonteDaTecnomagia(estado, ctx, ator, hab, fonte, daFase, (quem) => fonteDaHabilidade(quem, ctx, estado.tick, hab)); // D-237
   if (tecnica?.variante) fonte.varianteEstilo = tecnica.variante;
   if (poderes?.length) fonte.poderesEstilo = poderes;
   // Marco 24 (D-095): o crítico garantido (Presságio) sai no próximo golpe; a sobrecarga sai na magia que fortaleceu.
@@ -581,7 +581,7 @@ function lancar(
     if (f) Object.assign(f, { acaoId, origemX: ator.x, origemY: ator.y });
     return;
   }
-  const naZona = daFase ? null : golpeNaZona(estado, ctx, ator, habilidadeBase); // D-236
+  const naZona = daFase ? null : golpeNaZona(estado, ctx, ator, habilidadeBase); // D-237
   if (naZona) { ({ hab: habilidadeBase, mira } = naZona); alvo = null; }
   const usoAtual = prepararLancamento(estado, ctx, ator, habilidadeBase, acaoId, mira, alvo, saida, daFase, falcaoChegou, uso);
   if (!usoAtual) return;
@@ -591,7 +591,7 @@ function lancar(
     if (destrocos) lancarDestrocos(estado, ctx, ator, hab, acaoId, fonte, mira, destrocos, alcanceDe(ctx,ator,hab,estado.tick));
     return;
   }
-  if (lancarTecnomagia(estado, ctx, ator, hab, mira, alvo, saida, daFase)) return; // D-236
+  if (lancarTecnomagia(estado, ctx, ator, hab, mira, alvo, saida, daFase)) return; // D-237
   if (!daFase && iniciarUltimateAlquimica(estado, ctx, ator, hab, fonte, mira, saida)) return;
   if (!daFase && lancarFormula(estado, ctx, ator, hab, fonte, mira, saida, uso, combo)) return;
   if (!daFase && aoLancarNoCirculo(estado, ctx, ator, hab, fonte, mira, saida)) return; // Marco 60 (D-215): inscreve, ou alimenta o círculo.
@@ -766,7 +766,7 @@ export function processarAutoAtaque(estado: EstadoJogo, ctx: ContextoSimulacao, 
  * máximo; no mais, segue as regras de qualquer habilidade (alvo, alcance, ocupado). Começar zera o medidor.
  */
 export function usarUltimate(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: EntidadeId | Celula | undefined, saida: EventoSimulacao[]): boolean {
-  if (teclaDaUltimate(estado, ctx, ator, saida)) return false; // D-236: a máquina que já existe (sair, chamar, desistir).
+  if (teclaDaUltimate(estado, ctx, ator, saida)) return false; // D-237: a máquina que já existe (sair, chamar, desistir).
   const u = ultimateDe(ctx, ator);
   const recusa = !u ? 'sem_ultimate' : !medidorCheio(ctx, ator) ? 'sem_carga' : null;
   if (recusa || !u) {

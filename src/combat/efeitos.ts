@@ -187,7 +187,7 @@ export function absorverEscudo(e: Entidade, dano: number, tick: number): number 
 export function sofrerDano(e: Entidade, valor: number, tick: number, fator = 1, ctx?: ContextoSimulacao, fonte?: Entidade): number {
   const bruto = Math.max(0, Math.round(valor * multiplicadorDanoRecebido(e, tick) * fator));
   let dano = absorverEscudo(e, ctx ? ajustarGolpe(ctx, fonte, e, tick, bruto) : bruto, tick);
-  // Marco 63 (23/12/2026, D-236): quem veste a peça ou a máquina do Artífice divide o dano com ela.
+  // Marco 63 (23/12/2026, D-237): quem veste a peça ou a máquina do Artífice divide o dano com ela.
   if (ctx && e.tecno) dano = repartirDano(ctx, e, dano);
   return retirarVida(e, Math.min(e.hp, dano));
 }

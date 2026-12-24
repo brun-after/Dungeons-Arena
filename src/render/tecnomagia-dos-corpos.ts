@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): a tecnomagia na camada das entidades. Com o mundo em 3D, os construtos e a máquina de cada
+// Marco 63 (23/12/2026, D-237): a tecnomagia na camada das entidades. Com o mundo em 3D, os construtos e a máquina de cada
 // corpo são pedidos à cena (render/cena3d/artifice/), e a silhueta de reserva some; sem GPU, é ela que aparece (D-216).
 
 import type { ContextoSimulacao } from '../core/contexto';

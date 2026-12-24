@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): os efeitos do Artífice. A peça de verdade, o cano, a serra, o punho, é modelo em 3D
+// Marco 63 (23/12/2026, D-237): os efeitos do Artífice. A peça de verdade, o cano, a serra, o punho, é modelo em 3D
 // (render/cena3d/artifice/); aqui fica o que salta dela: a runa que acende, o estampido, a limalha, o som que se vê e o
 // vapor. Uma por runa, porque a tecnomagia só funciona com ela acesa:
 // - tec_*: os golpes das peças, dos encaixes e das máquinas;

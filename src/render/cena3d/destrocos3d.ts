@@ -49,7 +49,7 @@ function geometria(tipo: Peca['modelo']): THREE.BufferGeometry {
   return g;
 }
 
-/** Marco 63 (23/12/2026, D-236): a engrenagem da sucata, deitada: oito dentes, o aro rebaixado e o furo. */
+/** Marco 63 (23/12/2026, D-237): a engrenagem da sucata, deitada: oito dentes, o aro rebaixado e o furo. */
 function engrenagem(): THREE.BufferGeometry {
   const N = 32, pontos: number[] = [], cores: number[] = [];
   const quina = (r: number, i: number, y: number) => new THREE.Vector3(r * Math.cos(i * 2 * Math.PI / N), y, r * Math.sin(i * 2 * Math.PI / N));

@@ -36,7 +36,7 @@ describe('as armas de classe', () => {
     for (const f of FAMILIAS_DE_ARMA) expect(armas.filter((b) => CONTEUDO.armas.armas.get(b.arma ?? '')?.familia === f)).toHaveLength(f === 'nucleo' ? 9 : 8);
     const basicos = armas.map((b) => obter(CONTEUDO.armas.armas.get(b.arma ?? '')).basico);
     // Marco 60 (D-215): mais as 8 do Alquimista (ombreiras e porta-frascos). Marco 61 (D-223): mais as 8 garras do
-    // Druida; os arremessáveis ficam no jogo, sem classe. Marco 63 (D-236): mais os 9 Núcleos.
+    // Druida; os arremessáveis ficam no jogo, sem classe. Marco 63 (D-237): mais os 9 Núcleos.
     expect(new Set(basicos).size).toBe(65);
     for (const id of basicos) {
       const h = obter(CONTEUDO.habilidades.get(id));

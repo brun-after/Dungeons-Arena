@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): o Artífice. O ciclo do construto (vestir, plantar, desmontar, vestir de novo pisando), os
+// Marco 63 (23/12/2026, D-237): o Artífice. O ciclo do construto (vestir, plantar, desmontar, vestir de novo pisando), os
 // encaixes, a integridade e a sucata; o aliado que veste; as 21 máquinas com o Artífice, com um aliado e vazias; a
 // preferência do Artífice; os três saltos; e os movimentos da classe.
 import { describe, expect, it } from 'vitest';
@@ -52,7 +52,7 @@ function cena(barra: string[] = ['construto_canhao', 'construto_barreira'], inim
 const ir = (e: Entidade, x: number, y: number): void => { e.px = x; e.py = y; e.x = Math.round(x); e.y = Math.round(y); };
 const maquinaVazia = (c: ReturnType<typeof cena>) => c.estado.entidades.find((e) => e.invocacao?.tecno === 'maquina');
 
-describe('o ciclo do construto (D-236)', () => {
+describe('o ciclo do construto (D-237)', () => {
   it('a tecla veste, planta e desmonta; a recarga só começa no desmonte', () => {
     const c = cena();
     c.tecla('construto_canhao');
@@ -169,7 +169,7 @@ describe('o ciclo do construto (D-236)', () => {
   });
 });
 
-describe('as 21 Obras-primas (D-236)', () => {
+describe('as 21 Obras-primas (D-237)', () => {
   for (const obra of OBRAS) {
     it(`${obra.nome}: o Artífice, o aliado e ela sozinha`, () => {
       const [a, b] = obra.pecas;
@@ -277,7 +277,7 @@ describe('as 21 Obras-primas (D-236)', () => {
   });
 });
 
-describe('os movimentos do Artífice (D-236)', () => {
+describe('os movimentos do Artífice (D-237)', () => {
   it('o Deslize de Engate veste o que está no caminho', () => {
     const c = cena(undefined, []);
     c.tecla('construto_canhao');

@@ -1,4 +1,4 @@
-// O ensaio do Artífice no Mundo local (marco 63, 23/12/2026, D-236), para ver a classe na cena do jogo e medir os quadros:
+// O ensaio do Artífice no Mundo local (marco 63, 23/12/2026, D-237), para ver a classe na cena do jogo e medir os quadros:
 //   ?bench=mundo&classe=tecnoartifice&par=canhao,braco     o jogador faz o ciclo inteiro sozinho (`&manual=1`: só com as teclas)
 //   ?bench=mundo&artifices=6                               seis Artífices em volta, cada um com um par, fora de compasso
 //   `&quem=mago` troca a classe dos outros (as duas primeiras skills e a ultimate dela): a régua de comparação.

@@ -8,7 +8,7 @@ import { gravura } from './gravuras/icone';
 export interface BotaoUltimate {
   elemento: HTMLButtonElement;
   /** `fracao` da carga em [0, 1]; `nome` da ultimate do par (null: sem par); `fonte`, a habilidade da dupla (D-175);
-   *  `obra`, a máquina do Artífice em campo: o anel mostra o tempo dela e a dica, o que a tecla faz (D-236). */
+   *  `obra`, a máquina do Artífice em campo: o anel mostra o tempo dela e a dica, o que a tecla faz (D-237). */
   atualizar: (fracao: number, nome: string | null, fonte?: import('./gravuras/plano').Fonte, obra?: { fracao: number; rotulo: string; resta: string } | null) => void;
 }
 

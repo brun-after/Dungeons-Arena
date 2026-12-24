@@ -1,4 +1,4 @@
-// As máquinas da Bobina, do Fole, da Serra e da Lente (marco 63, 23/12/2026, D-236): seis corpos de vestir. O golpe sai
+// As máquinas da Bobina, do Fole, da Serra e da Lente (marco 63, 23/12/2026, D-237): seis corpos de vestir. O golpe sai
 // em k = 0,5.
 
 import * as THREE from 'three';

@@ -147,14 +147,14 @@ const tomo = (cor: number, sil: Silhueta, extra: readonly Emissao[], corpo = tru
 const solo = (cor: number, extra: readonly Emissao[], marca: TexturaRica = 'poca_veneno'): Spec => ({ familia: 'trevas', cor, silhueta: 'solo', impacto: [fumacaEscura(3, { cor }), ...extra], marca });
 const bumerangue = (cor: number, textura: 'lamina' | 'estilhaco' | 'arco_golpe', extra: readonly Emissao[] = []): Spec => ({ familia: 'vento', cor, silhueta: 'giro', corpo: giratorio(textura, cor), rastro: esteira(cor), impacto: [laminas(3), ...extra], marca: 'rachadura' });
 
-/** Marco 63 (23/12/2026, D-236): o Núcleo do Artífice em voo, girando, com o fio de luz que o puxa de volta. */
+/** Marco 63 (23/12/2026, D-237): o Núcleo do Artífice em voo, girando, com o fio de luz que o puxa de volta. */
 const nucleo = (cor: number, textura: NomeTextura, extra: readonly Emissao[] = [], sil: Silhueta = 'giro'): Spec => ({ familia: 'arcano', cor, silhueta: sil,
   corpo: [em({ textura: 'engrenagem', quantidade: 1, vidaMs: [40, 60], escala: [0.5, 0.46], alpha: [1, 0.8], raio: 0, cor, giro: [-14, 14] })],
   rastro: [em({ textura, quantidade: 1, vidaMs: [150, 240], velocidade: [2, 10], escala: [0.24, 0.08], alpha: [0.8, 0], aditivo: true, raio: 2, cor })],
   impacto: [faiscasMetal(3), ...extra], marca: 'hexagono' });
 
 const SPECS: Readonly<Record<string, Spec>> = {
-  // Artífice (marco 63, D-236): cada Núcleo solta a matéria dele.
+  // Artífice (marco 63, D-237): cada Núcleo solta a matéria dele.
   arma_nucleo_cobre: nucleo(0xd98a5a, 'cintilar'),
   arma_nucleo_ferro_velho: nucleo(0xa08a78, 'faisca', [em({ textura: 'engrenagem', quantidade: 2, vidaMs: [320, 520], velocidade: [70, 150], direcao: 'cima', gravidade: 560, escala: [0.22, 0.16], alpha: [1, 0.5], raio: 4, cor: 0xb0a090, giro: [-9, 9] })], 'impacto'),
   arma_nucleo_giroscopio: nucleo(0xe0c070, 'elo', [cintilar(2)]),

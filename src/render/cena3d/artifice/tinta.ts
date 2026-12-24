@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): os dois materiais da tecnomagia na cena: o corpo (metal, madeira, couro e as peças
+// Marco 63 (23/12/2026, D-237): os dois materiais da tecnomagia na cena: o corpo (metal, madeira, couro e as peças
 // acesas, com a cor de cada vértice) e a luz (runas, vidro, fachos e ondas). Cada cópia tem os uniformes dela (as cores
 // das duas runas, a vida que apaga a runa de cima para baixo), mas o programa é um só: trocar de elemento ou montar a
 // segunda máquina não compila nada.

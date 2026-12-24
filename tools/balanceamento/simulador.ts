@@ -24,7 +24,7 @@ import { concederXpDeProgressao, pontosAteONivel, tetoDoAtributo } from '../../s
 import type { Atributos } from '../../src/entities/entidade';
 
 // Marco 22 (23/10/2026, D-090): o Necromante entra nas metas (antes só no diagnóstico).
-// 06/12/2026 (D-215): o Alquimista também. 23/12/2026 (D-236): e o Artífice.
+// 06/12/2026 (D-215): o Alquimista também. 23/12/2026 (D-237): e o Artífice.
 export const CLASSES = ['aventureiro', 'guerreiro', 'mago', 'arqueiro', 'necromante', 'alquimista', 'tecnoartifice'] as const;
 const LIMITE_S = 120;
 /** O estado público vai a 20 Hz: o evento do golpe chega, em média, meio período depois (e até um inteiro). */

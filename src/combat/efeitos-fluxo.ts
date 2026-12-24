@@ -323,7 +323,7 @@ export function processarFluxo(estado: EstadoJogo, ctx: ContextoSimulacao, aplic
     const inv = e.invocacao;
     if (!inv || !vivo(e)) continue;
     const dono = buscarEntidade(estado, inv.donoId);
-    const semDono = !inv.dominado && !inv.tecno && (!dono || !vivo(dono)); // D-236: a tecnomagia cuida das dela
+    const semDono = !inv.dominado && !inv.tecno && (!dono || !vivo(dono)); // D-237: a tecnomagia cuida das dela
     if (tick >= inv.expiraTick || semDono || inv.ataquesRestantes === 0 || inv.resistenciaRestante === 0) e.hp = 0;
   }
   if (estado.rastros.length > 0) estado.rastros = estado.rastros.filter((r) => r.ateTick > tick);

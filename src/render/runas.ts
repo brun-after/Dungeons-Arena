@@ -75,7 +75,7 @@ export const RUNAS: Readonly<Record<string, Runa>> = {
       ...espelhar(arco(50, 46, 40, 82, 0, [1, 6.5, 0.5]), losango(90, 36, 4, 5)),
     ],
   },
-  // O Artífice (marco 63, 23/12/2026, D-236): a engrenagem aberta em duas, presa por um eixo, com a alma no meio dela.
+  // O Artífice (marco 63, 23/12/2026, D-237): a engrenagem aberta em duas, presa por um eixo, com a alma no meio dela.
   tecnoartifice: {
     cor: 0xd86fb8,
     tracos: [

@@ -72,7 +72,7 @@ export function prepararCombate(palco: Palco3d, vivos: Vivos3d, retorta: Retorta
         const frente = { x: 0, y: 0, t: 0.4, raio: 1, giro: false, muralha: false, tumulo: false, fincado: false };
         materia.quadro([{ ...frente, tinta: 'gelo' }, { ...frente, tinta: 'veneno' }], []);
         const desenhar = () => { renderer.render(cena, camera); };
-        // Marco 63 (D-236): as peças da barra e a máquina delas já assadas e na placa antes do primeiro quadro.
+        // Marco 63 (D-237): as peças da barra e a máquina delas já assadas e na placa antes do primeiro quadro.
         if (obras.length) await vivos.artifice.amostrar(obras, desenhar);
         if (classe === 'alquimista') retorta.amostrar(desenhar);
         else if (classe === 'mago') encantos.amostrar(desenhar);

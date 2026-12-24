@@ -1,4 +1,4 @@
-// As seis máquinas do Braço (marco 63, 23/12/2026, D-236): em cada uma o par decide que corpo o braço tem.
+// As seis máquinas do Braço (marco 63, 23/12/2026, D-237): em cada uma o par decide que corpo o braço tem.
 
 import * as THREE from 'three';
 import { emDois, Exo, SOCO, type Gesto } from './exo';

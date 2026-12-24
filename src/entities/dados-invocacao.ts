@@ -8,7 +8,7 @@ export interface DadosInvocacao {
   /** O corpo pode ser atingido. A Forja comanda o movimento e os ataques. */
   golem?: import('../combat/elementos').Elemento;
   reducaoDanoPct?: number;
-  /** Marco 63 (23/12/2026, D-236): o corpo de um construto plantado ou de uma máquina vazia do Artífice (combat/artifice/). */
+  /** Marco 63 (23/12/2026, D-237): o corpo de um construto plantado ou de uma máquina vazia do Artífice (combat/artifice/). */
   tecno?: 'peca' | 'maquina';
   donoId: EntidadeId;
   expiraTick: number;

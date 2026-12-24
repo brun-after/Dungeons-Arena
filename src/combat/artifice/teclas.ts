@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): onde a tecnomagia entra no motor das ações: o que a tecla faz (o ciclo do construto ou o
+// Marco 63 (23/12/2026, D-237): onde a tecnomagia entra no motor das ações: o que a tecla faz (o ciclo do construto ou o
 // golpe da máquina) e o que acontece quando a habilidade sai (a peça que desmonta, a máquina que se monta, o que os
 // golpes fazem a mais). acao.ts chama só estas funções. Puro.
 

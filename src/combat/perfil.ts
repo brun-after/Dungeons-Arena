@@ -64,7 +64,7 @@ export function chaveDoAtor(ctx: ContextoPerfil, ator: Entidade, id: string, tic
   if (ator.invocacao?.necromancia && ator.invocacao.modo === 'caster' && id !== ator.ataqueBasico) {
     return formatarChave({ id, rank: 1, caminhos: [], mods: [], variantes: ['horda'] });
   }
-  // Marco 63 (23/12/2026, D-236): o golpe da peça ou da máquina leva a runa dela, e não a ficha de quem está dentro.
+  // Marco 63 (23/12/2026, D-237): o golpe da peça ou da máquina leva a runa dela, e não a ficha de quem está dentro.
   const daPeca = ator.tecno ? runaDaTecnomagia(ctx, ator, id) : undefined;
   if (daPeca && ehGolpeTecno(ctx, id)) return formatarChave({ id, rank: 1, caminhos: [], mods: [], runa: daPeca });
   const bolsa = ator.bolsa;

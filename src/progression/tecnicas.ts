@@ -30,7 +30,7 @@ export const TECNICAS: Readonly<Record<string, ReturnType<typeof via>>> = {
   implacavel: via('Ofensiva alternada', 'Encadear', 'Alterne três golpes diferentes em sequência para uma finalização em área.', 'Ímpeto', 'Básicos rápidos e repulsão.', 'rajada', 'repulsao'),
   sobrevivente: via('Acampamento de campo', 'Adaptar', 'Ferido, improvise abrigo curativo. Com pelo menos metade da vida, prepare uma armadilha aos pés.', 'Refúgio', 'Escudo e raízes.', 'escudo', 'raiz'),
   pergaminhista: via('Códice', 'Recitar', 'Grave até três habilidades conhecidas e equipadas no grimório, inclusive de outras classes. Recite na ordem, com custos e recargas normais.', 'Releitura', 'Eco mágico e silêncio.', 'eco', 'silencio'),
-  // Marco 63 (23/12/2026, D-236): o Artífice (combat/artifice/tecnicas.ts).
+  // Marco 63 (23/12/2026, D-237): o Artífice (combat/artifice/tecnicas.ts).
   canhoneiro: via('Fogo Casado', 'Casar fogo', 'Por 8 s, seus construtos no chão e a máquina vazia batem 30% mais. Seus básicos recarregam 25% mais rápido por 4 s.', 'Tiro de Cerco', 'Atravessa e expõe.', 'perfurar', 'expor'),
   blindado: via('Couraça Fechada', 'Fechar placas', 'Ganha escudo de 12% por 8 s e resiste a controles por 4 s. Seus construtos e a máquina vazia ganham escudo de 20%.', 'Placa Extra', 'Escudo e provocação.', 'escudo', 'provocar'),
   engenheiro_de_campo: via('Canteiro', 'Abrir canteiro', 'Adianta em 3 s a volta dos construtos em recarga e devolve 15% da integridade aos que estão no chão.', 'Estaca', 'Amplia a área e prende.', 'area', 'raiz'),
@@ -119,7 +119,7 @@ export const HIBRIDOS: Readonly<Record<string, ReturnType<typeof par>>> = {
   'implacavel+pergaminhista': par('Lâmina de Papel', 'eco', 'critico', ['basico', 'eco']),
   'pergaminhista+sobrevivente': par('Ermitão', 'limpar', 'eco', ['ferido', 'mana']),
   'hermetico+prismatico': parAlquimico('Carne de Cerco', 'Beba e encoste em um inimigo. A primeira colisão lança detritos além da vítima.'),
-  // Marco 63 (23/12/2026, D-236): as dez duplas do Artífice.
+  // Marco 63 (23/12/2026, D-237): as dez duplas do Artífice.
   'blindado+canhoneiro': par('Casamata', 'barreira', 'mira', ['parado', 'expor']),
   'canhoneiro+engenheiro_de_campo': par('Linha de Tiro', 'horda', 'mira', ['longe', 'raio']),
   'canhoneiro+mecanico': par('Pólvora Fresca', 'inspirar', 'rajada', ['basico', 'marcha']),

@@ -176,7 +176,7 @@ export function simular(
   avancarEstudos(estado, ctx, saida);
   moverEntidades(estado, ctx, saida, dtMs);
   acompanharDruida(estado, ctx);
-  // Marco 63 (23/12/2026, D-236): pisar no construto plantado veste de novo.
+  // Marco 63 (23/12/2026, D-237): pisar no construto plantado veste de novo.
   levarCarona(estado, ctx, saida);
   pisarNosConstrutos(estado, ctx, saida);
   if (estado.pactosDeSangue || estado.coroasDoInverno) atualizarVinculosExtraordinarios(estado, ctx, saida);
@@ -206,7 +206,7 @@ export function simular(
   processarPecas(estado, ctx, saida);
   processarGatilhosDeEfeito(estado, ctx, saida);
   alertarNinhos(estado, ctx, saida, inicio);
-  // Marco 63 (D-236): os construtos e as máquinas; antes das mortes, porque o corpo sem vida quebra em vez de morrer.
+  // Marco 63 (D-237): os construtos e as máquinas; antes das mortes, porque o corpo sem vida quebra em vez de morrer.
   processarTecnomagia(estado, ctx, saida);
   const abates = processarMortes(estado, ctx, saida);
   // Marco 18 (D-070): missões e o diário de descobertas.
@@ -287,7 +287,7 @@ function aplicarComandos(
         break;
       // Marco 40 (13/11/2026, D-164): o movimento da classe.
       case 'movimentoClasse':
-        // D-236: quem está na máquina do Artífice usa os três saltos dela.
+        // D-237: quem está na máquina do Artífice usa os três saltos dela.
         if (ator.tecno?.maquina) saltoDoPiloto(estado, ctx, ator, cmd.botao, rumoDoMovimento(ator, cmd.dx, cmd.dy, cmd.alvo), saida);
         else if (!movimentoRetorta(estado, ctx, ator, cmd.botao, saida)) usarMovimento(estado, ctx, ator, saida, cmd.dx, cmd.dy, cmd.alvo, cmd.botao);
         break;
@@ -385,7 +385,7 @@ function aplicarComandos(
         break;
       case 'interagir':
         if (cmd.montaria) interagirMontaria(estado, ctx, ator, cmd);
-        else if (cmd.tecno) interagirTecnomagia(estado, ctx, ator, cmd, saida); // Marco 63 (D-236)
+        else if (cmd.tecno) interagirTecnomagia(estado, ctx, ator, cmd, saida); // Marco 63 (D-237)
         else interagir(estado, ctx, ator, saida, cmd.objetoId);
         break;
       case 'comprar':

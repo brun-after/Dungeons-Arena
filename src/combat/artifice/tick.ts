@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): o que a tecnomagia faz sozinha a cada tick, antes das mortes: as peças que quebram, o
+// Marco 63 (23/12/2026, D-237): o que a tecnomagia faz sozinha a cada tick, antes das mortes: as peças que quebram, o
 // desgaste das plantadas, as torres que batem, as auras, o ruído, as zonas, as máquinas e as trocas de piloto. Só passa
 // por quem tem `tecno`. Puro.
 

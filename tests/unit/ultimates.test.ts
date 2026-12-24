@@ -178,7 +178,7 @@ describe('ultimate do par (D-094)', () => {
         falhas.push(`${u.id}: ${JSON.stringify(eventos.find((e) => e.t === 'acaoRecusada'))}`);
         continue;
       }
-      // Marco 63 (D-236): dentro da máquina, as teclas do par são os dois golpes dela; sem apertar, ela só anda.
+      // Marco 63 (D-237): dentro da máquina, as teclas do par são os dois golpes dela; sem apertar, ela só anda.
       const maquina = u.classe === 'tecnoartifice';
       for (let i = 0; i < 600; i++) {
         if (maquina && i > 60 && i % 30 === 0) tick({ t: 'usarHabilidade', id: par[(i / 30) % 2] ?? '', alvo: 'b' });

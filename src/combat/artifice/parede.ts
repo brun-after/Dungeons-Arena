@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): a parede da Barreira Dobrável plantada (e a da Muralha Viva). É uma muralha tática como
+// Marco 63 (23/12/2026, D-237): a parede da Barreira Dobrável plantada (e a da Muralha Viva). É uma muralha tática como
 // as outras, mas quem é do lado do Artífice anda e atira através dela. Puro.
 
 import type { ContextoSimulacao } from '../../core/contexto';

@@ -1,4 +1,4 @@
-// As máquinas do Canhão e da Barreira (marco 63, 23/12/2026, D-236): nove corpos de vestir. O golpe sai em k = 0,5.
+// As máquinas do Canhão e da Barreira (marco 63, 23/12/2026, D-237): nove corpos de vestir. O golpe sai em k = 0,5.
 
 import * as THREE from 'three';
 import { chave, type Quadro } from './braco';

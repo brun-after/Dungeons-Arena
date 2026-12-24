@@ -31,7 +31,7 @@ export interface ParametrosMovimento {
   eco: number;
   armadilha: number;
   elemental: number;
-  /** Marco 63 (D-236): o Remanejar devolve isto da integridade dos construtos que voam, em %. */
+  /** Marco 63 (D-237): o Remanejar devolve isto da integridade dos construtos que voam, em %. */
   reparoPct: number;
 }
 

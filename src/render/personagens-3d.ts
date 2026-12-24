@@ -48,7 +48,7 @@ interface EntradaArma {
 const CAT = CATALOGO as Readonly<Record<string, Entrada>>;
 const CAT_ARMAS = CATALOGO_ARMAS as Readonly<Record<string, EntradaArma>>;
 
-/** Marco 63 (23/12/2026, D-236): o Artífice usa o corpo do Alquimista, então o atlas (só sem GPU) é o dele também. */
+/** Marco 63 (23/12/2026, D-237): o Artífice usa o corpo do Alquimista, então o atlas (só sem GPU) é o dele também. */
 const doAtlas = (nome: string): string => nome.replace(/^tecnoartifice/, 'alquimista').replace('~engrenagem', '~retorta');
 
 function entrada(pedido: string): Entrada | null {

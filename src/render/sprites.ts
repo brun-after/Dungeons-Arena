@@ -192,7 +192,7 @@ export class CamadaEntidades {
   private readonly marcadores = new Map<string, Marcador>();
   private readonly armasEmVoo: ArmasEmVoo;
   private readonly inspecao: InspecaoDeCriaturas;
-  private readonly tecnomagia: TecnomagiaDosCorpos; // Marco 63 (D-236)
+  private readonly tecnomagia: TecnomagiaDosCorpos; // Marco 63 (D-237)
 
   constructor(private readonly camada: Container, private readonly o: OpcoesEntidades) {
     this.armasEmVoo = new ArmasEmVoo(camada);

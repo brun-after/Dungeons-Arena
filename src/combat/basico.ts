@@ -42,7 +42,7 @@ export function basicoDaVez(
 ): string {
   // Marco 61 (D-223): em forma, o básico é o golpe da forma da vez (os três do animal, ou garras, corpo e peça na quimera).
   if (habilidadeId === ator.ataqueBasico || habilidadeId === ator.armas?.daForma) {
-    // Marco 63 (D-236): a peça vestida e a máquina do Artífice trocam o básico antes da forma.
+    // Marco 63 (D-237): a peça vestida e a máquina do Artífice trocam o básico antes da forma.
     const golpes = ator.armas?.golpes ?? 0;
     const daForma = golpeDaTecnomagia(ctx, ator, golpes) ?? golpeDaForma(ctx, ator, ator.ataqueBasico, golpes);
     if (daForma) {

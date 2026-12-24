@@ -148,7 +148,7 @@ function conduzirAgulha(estado: EstadoJogo, p: Projetil, dtMs: number): void {
   p.dirY = Math.sin(a);
 }
 
-/** Marco 63 (23/12/2026, D-236): o tiro inimigo que para na parede plantada fere o construto. */
+/** Marco 63 (23/12/2026, D-237): o tiro inimigo que para na parede plantada fere o construto. */
 function ferirParede(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, hab: Habilidade, corpoId: string, saida: EventoSimulacao[]): void {
   const corpo = buscarEntidade(estado, corpoId);
   if (!corpo || !vivo(corpo) || p.atingidos.includes(corpo.id)) return;
@@ -159,7 +159,7 @@ function ferirParede(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, ha
 
 export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number): void {
   const restantes: Projetil[] = [];
-  const campos = camposDeTiro(estado, ctx); // Marco 63 (D-236): o ruído, os domos e as lentes do Artífice.
+  const campos = camposDeTiro(estado, ctx); // Marco 63 (D-237): o ruído, os domos e as lentes do Artífice.
   // Os criados no meio do passo (ricochetes, o irmão do divisor, os estilhaços) entram no fim e andam no mesmo tick.
   for (const p of estado.projeteis) {
     let distancia = (p.velocidade * dtMs * (campos ? freioDoTiro(estado, ctx, campos, p) : 1)) / 1000;
@@ -210,7 +210,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       }
       const muralha = muralhaPara(estado, ctx, cx, cy, buscarEntidade(estado, p.donoId));
       if (p.var?.fase !== 'volta' && !passaPorCima(p) && (!atravessavelPorTiro(ctx.fase, cx, cy) || muralha || subiuDemais)) {
-        // D-236: a parede do construto sente o tiro.
+        // D-237: a parede do construto sente o tiro.
         if (muralha?.construto && hab) ferirParede(estado, ctx, p, hab, muralha.construto, saida);
         if (variacao && naParede(estado, ctx, p, variacao, ultimoPasso, saida)) {
           ultimoPasso = 0;

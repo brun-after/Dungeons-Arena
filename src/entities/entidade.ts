@@ -481,7 +481,7 @@ export interface Entidade {
    */
   formaCorpo?: Animal | null; formaDoador?: Animal | null;
   /** Vínculo recíproco, substituído por inteiro. Prazo nulo indica que o Druida já aceitou. */
-  /** Marco 63 (23/12/2026, D-236): os construtos e a máquina do Artífice em volta deste corpo (combat/artifice/estado.ts). */
+  /** Marco 63 (23/12/2026, D-237): os construtos e a máquina do Artífice em volta deste corpo (combat/artifice/estado.ts). */
   tecno?: EstadoTecno | null;
   montariaDruida?: Readonly<{ outroId: EntidadeId; papel: 'druida' | 'passageiro'; pedidoAteTick: number | null }> | null;
   /** D-223: a última forma usada (a ultimate em humano volta a ela) e o tick da última troca (o visual). */

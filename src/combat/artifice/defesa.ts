@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): o que a tecnomagia segura. A peça vestida fica com parte do dano de quem a veste; quem
+// Marco 63 (23/12/2026, D-237): o que a tecnomagia segura. A peça vestida fica com parte do dano de quem a veste; quem
 // está na máquina leva 10%, e o resto sai da vida dela. A barreira e as placas param o tiro que chega pelo lado delas;
 // os domos param os tiros no ar, que caem como destroços; o ruído os deixa lentos; a Lente plantada divide os aliados.
 // O que passou do limite cai no processamento do tique (combat/artifice/tick.ts). Puro.

@@ -82,7 +82,7 @@ export const CLASSES: Record<string, Classe> = {
   necromante: classe('necromante', 1.14, MAGIA),
   aventureiro: classe('aventureiro', 1.12, HUMANO),
   alquimista: { ...classe('alquimista', 1.12, { ...HUMANO, golpe: 'OverhandThrow' }), veste: montarRetorta },
-  // Marco 63 (23/12/2026, D-236): o Artífice, o mesmo corpo humano com o avental de oficina e as lentes na testa.
+  // Marco 63 (23/12/2026, D-237): o Artífice, o mesmo corpo humano com o avental de oficina e as lentes na testa.
   tecnoartifice: { ...classe('alquimista', 1.12, MAGIA), veste: oficina, tingir: { Peasant: 0x8a6a78, Hair: 0x6a3a2a } },
   ...FERAS,
   ...Object.fromEntries(COMBINACOES.flatMap(({ corpo, doador }) => [false, true].map((magico) => [chaveDaQuimera(corpo, doador) + (magico ? SUFIXO_MAGICO : ''), {

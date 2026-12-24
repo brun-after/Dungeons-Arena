@@ -1,4 +1,4 @@
-// O Braço de Colosso (marco 63, 23/12/2026, D-236): o mesmo braço serve no Artífice, onde é grande demais, e no
+// O Braço de Colosso (marco 63, 23/12/2026, D-237): o mesmo braço serve no Artífice, onde é grande demais, e no
 // exoesqueleto, que é o dono dele. Cada parte aponta para +Z e tem as costas para +Y; os dedos fecham para -Y. A pose sai
 // de um ponto só: onde o punho está.
 

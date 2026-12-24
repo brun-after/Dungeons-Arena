@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-236): as formas da tecnomagia. Cada malha daqui é só molde: o material é uma marca que diz a
+// Marco 63 (23/12/2026, D-237): as formas da tecnomagia. Cada malha daqui é só molde: o material é uma marca que diz a
 // cor, o metal e a luz, e o assador (assar.ts) junta tudo numa malha só por modelo, com as cores nos vértices. Nada
 // daqui vai direto para a cena. A frente é +Z, o lado direito de quem veste é -X e a medida é a célula.
 

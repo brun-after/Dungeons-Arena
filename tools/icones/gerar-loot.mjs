@@ -52,7 +52,7 @@ laco_das_tres_luas trompa_da_alvorada ombreira_couro bumerangue_madeira aljava_p
 retorta_compressao retorta_destilacao retorta_contencao retorta_fermentacao retorta_multiplicacao anel_vampiro
 runa_de_transmutacao essencia_vento
 `.trim().split(/\s+/);
-// Marco 63 (23/12/2026, D-236): capas feitas depois da folha original.
+// Marco 63 (23/12/2026, D-237): capas feitas depois da folha original.
 const soltas = { capa_tecnoartifice: 'tools/icones/capa-artifice.webp' };
 
 const imagem = caminho => 'data:image/webp;base64,' + readFileSync(caminho, 'base64');
