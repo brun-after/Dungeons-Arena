@@ -93,7 +93,7 @@ export function painelSino(raiz:HTMLElement, enviar:(a:PedidoSino)=>void, guiar:
         if(o.regiao==='vespera'&&a.etapa<ABERTURA)return;
         const feita=a.extras.includes(i);
         const d=document.createElement('details');d.id='sino-extra-'+String(i);d.open=abertos.includes(d.id);
-        texto(d,'summary',(feita?'✓  ':'◇  ')+o.titulo);
+        texto(d,'summary',o.titulo+(feita?' · Concluída':''));
         if(feita)texto(d,'p',o.historia);
         else if(i===3&&a.escoltando){
           texto(d,'p','Lia precisa chegar viva ao portal central. Espere por ela antes de atravessar.');
