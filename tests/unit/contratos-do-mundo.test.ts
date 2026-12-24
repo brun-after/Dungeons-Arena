@@ -23,6 +23,15 @@ const jogador = () => criarJogador(obter(CONTEUDO.classes.get('mago')), 'p', 24,
 const base = { reino, regiao, conteudo: CONTEUDO, fonte: regiao.id, nivel: 10, janela: 1 };
 
 describe('contratos procedurais', () => {
+  it('mantém a parcela de 10% sobre os 13.311 XP base da região de nível 28', () => {
+    const ofertas = gerarContratos({ ...base, regiao: { ...regiao, nivel: [28, 28] } }, 12);
+    expect(ofertas.length).toBeGreaterThan(0);
+    for (const m of ofertas) {
+      const extra = m.experiencia === 'nivel' ? base.nivel * 16 : 0;
+      expect(m.recompensa.xp).toBe(40 + 28 * 12 + extra + 1331);
+    }
+  });
+
   it('mantém os destinos após reabrir a ficha e omite a marcação sem local definido', () => {
     const ficha = obter(fichaNova(ctx, reino, 'mago', 'Iara', 'teste'));
     const contratos = gerarContratos(base, 12);

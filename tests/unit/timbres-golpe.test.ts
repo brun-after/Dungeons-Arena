@@ -204,6 +204,7 @@ describe('prêmio do chefe da masmorra repetida (D-138)', () => {
     expect(xpDoChefeDaDungeon(ctx, j, chefe, 400)).toBe(100);
     bolsa.dungeonChefe.vezes = 20;
     expect(xpDoChefeDaDungeon(ctx, j, chefe, 400)).toBe(1);
+    expect(xpDoChefeDaDungeon(ctx, j, chefe, 0.5)).toBe(0.5);
     bolsa.dungeonChefe.vezes = 0;
     chefe.nivel = 15;
     expect(xpDoChefeDaDungeon(ctx, j, chefe, 400)).toBe(400);

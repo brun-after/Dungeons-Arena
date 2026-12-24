@@ -1,6 +1,6 @@
 import { BALANCE_PADRAO } from '../core/contexto';
 import { criarRng, escolher, hashTexto, inteiro } from '../core/rng';
-import { xpParaProximo } from '../progression/curva-xp';
+import { xpBaseDoNivel } from '../progression/curva-xp';
 import { curvaDoMundo } from './curva-do-mundo';
 import type { Conteudo } from '../core/conteudo';
 import type { MissaoDoMundo, AlvoDeMissao } from './missoes-mundo';
@@ -90,7 +90,7 @@ export function gerarContratos(c: ContextoDaOferta, quantidade: number): MissaoD
     const experiencia = escolher(rng, ['fixa', 'nivel', 'desempenho'] as const);
     const dificuldade = Math.ceil((regiao.nivel[0] + regiao.nivel[1]) / 2);
     // 23/12/2026 (D-235): mais uma parte do nível da região, para o contrato não encolher diante da curva nova.
-    const doNivel = Math.round((xpParaProximo(dificuldade, curvaDoMundo(conteudo)) * BALANCE_PADRAO.xp.contratoPctDoNivel) / 100);
+    const doNivel = Math.round((xpBaseDoNivel(dificuldade, curvaDoMundo(conteudo)) * BALANCE_PADRAO.xp.contratoPctDoNivel) / 100);
     const xp = 40 + dificuldade * 12 + (experiencia === 'nivel' ? c.nivel * 16 : 0) + doNivel;
     const premios = escolher(rng, [materiais, interiores.flatMap(d => 'recompensa' in d ? d.recompensa : [d.dropExclusivo]), [...conteudo.moldes.keys()].map(id => 'receita_' + id)]);
     const validos = premios.filter(id => conteudo.itens.has(id));
