@@ -218,7 +218,7 @@ export class Passada<M extends THREE.Material = THREE.Material> {
       const copia = this.copias.get(variante(malha));
       if (!copia) continue;
       copia.opacity = this.material.opacity;
-      const original = malha.material as THREE.Material | THREE.Material[];
+      const original = malha.material;
       const daVez = (m: THREE.Material): THREE.Material => (m.visible ? copia : m);
       this.originais.push([malha, original]);
       malha.material = Array.isArray(original) ? original.map(daVez) : daVez(original);

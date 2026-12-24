@@ -353,7 +353,7 @@ export class Vivos3d implements PalcoDosVivos {
       c.opacity = a.alfa * m.opacity;
       return c;
     };
-    const originais = a.programas.malhas.map((malha) => [malha, malha.material as THREE.Material | THREE.Material[]] as const);
+    const originais = a.programas.malhas.map((malha) => [malha, malha.material] as const);
     for (const [malha, m] of originais) malha.material = Array.isArray(m) ? m.map(copia) : copia(m);
     try {
       fazer();
@@ -365,7 +365,7 @@ export class Vivos3d implements PalcoDosVivos {
   /** Pede os programas das cópias transparentes que o ator ainda não tem. */
   private pedirTranslucidos(a: NoMundo): void {
     const falta = (m: THREE.Material) => !a.translucidos?.has(m);
-    if (a.programas.malhas.some(({ material: m }) => (Array.isArray(m) ? m.some(falta) : falta(m as THREE.Material)))) {
+    if (a.programas.malhas.some(({ material: m }) => (Array.isArray(m) ? m.some(falta) : falta(m)))) {
       this.comTranslucidos(a, () => { this.compilar(a.ator.raiz); });
     }
   }
@@ -443,7 +443,7 @@ export class Vivos3d implements PalcoDosVivos {
     if (!e) return;
     const { renderer } = this;
     const { raiz, malha } = e;
-    const material = malha.material as THREE.Material | THREE.Material[];
+    const material = malha.material;
     const camadas: (readonly [THREE.Object3D, number])[] = [];
     raiz.traverse((o) => {
       if (o === malha || !(o instanceof THREE.Mesh)) return;

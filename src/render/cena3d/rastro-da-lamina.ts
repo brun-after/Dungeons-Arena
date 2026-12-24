@@ -101,6 +101,8 @@ export class RastrosDaLamina {
   private readonly material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   private readonly indices: THREE.BufferAttribute;
   private readonly v = new THREE.Vector3();
+  /** 24/12/2026 (D-240): na cena desde o começo, sem aparecer, para o carregamento compilar o rastro antes do primeiro golpe. */
+  private readonly preparo = new THREE.Mesh(new THREE.BufferGeometry(), this.material);
 
   constructor(private readonly cena: THREE.Scene) {
     const idx = new Uint16Array((MAX_LINHAS - 1) * 6);
@@ -109,6 +111,11 @@ export class RastrosDaLamina {
       idx.set([a, a + 1, a + 2, a + 1, a + 3, a + 2], i * 6);
     }
     this.indices = new THREE.BufferAttribute(idx, 1);
+    const g = this.preparo.geometry;
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12), 4));
+    this.preparo.visible = false;
+    cena.add(this.preparo);
   }
 
   /** Grava a lâmina de `arma` (o grupo preso à mão, já com a pose do quadro) no rastro de `id`. */
@@ -197,6 +204,8 @@ export class RastrosDaLamina {
       r.geometria.dispose();
     }
     this.rastros.clear();
+    this.cena.remove(this.preparo);
+    this.preparo.geometry.dispose();
     this.material.dispose();
   }
 }

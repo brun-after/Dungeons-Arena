@@ -150,7 +150,7 @@ export class ElencoVivo {
         // 24/12/2026 (D-240): a veste do servo do Necromante levava 0,4 s numa tarefa só; um quadro cabe entre as etapas.
         for (const etapa of etapas) {
           await new Promise<void>(resolve => { setTimeout(resolve, 16); });
-          if (this.destruido) return;
+          if (this.encerrado()) return;
           etapa();
         }
         this.bases.set(modelo, this.aquecer(base));
@@ -171,6 +171,9 @@ export class ElencoVivo {
     this.renderer.compileAsync(base.modelo, this.camera, this.cena).then(fim, fim);
     return base;
   }
+
+  /** Lido de novo depois de cada espera: a cena pode ter acabado no meio dela. */
+  private encerrado(): boolean { return this.destruido; }
 
   /** A base do modelo e as etapas da veste da classe (esculpir e fundir), que faltam para ela ficar pronta. */
   private montarBase(nome: string, classe: Classe, modelo: THREE.Object3D, brutas: THREE.AnimationClip[]): { base: Base; etapas: (() => void)[] } {

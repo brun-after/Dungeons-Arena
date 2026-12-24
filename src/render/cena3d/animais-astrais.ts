@@ -105,6 +105,9 @@ export class AnimaisAstrais {
     return this.carregar(renderer, camera);
   }
 
+  /** Lido de novo depois de cada espera: a cena pode ter acabado no meio dela. */
+  private encerrado(): boolean { return this.destruido; }
+
   private async carregar(renderer: THREE.WebGLRenderer, camera: THREE.Camera) {
     try {
       const resposta = await fetch(pacote);
@@ -115,7 +118,7 @@ export class AnimaisAstrais {
       const lobo = modelos.get('lobo');
       if (lobo) await renderer.compileAsync(this.criar(lobo.geo), camera, this.cena);
       // Só agora: com os modelos à mão antes do programa, o primeiro desenho parava a página até ele compilar.
-      if (this.destruido) for (const m of modelos.values()) m.geo.dispose();
+      if (this.encerrado()) for (const m of modelos.values()) m.geo.dispose();
       else this.modelos = modelos;
     } catch {
       // Sem o pacote, conserva o modelo de jogo.
