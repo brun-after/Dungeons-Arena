@@ -38,6 +38,8 @@ export interface Modelo {
   onde: Onde;
   /** De onde saem os tiros. */
   boca: THREE.Vector3;
+  /** Até onde ele vai, em células: o nome e as barras ficam acima. */
+  alto: number;
   mover: (p: Pose) => void;
 }
 /** Quem monta um modelo: as peças entram uma depois da outra. */
@@ -66,7 +68,7 @@ export class Montador {
     return r;
   }
   fim(onde: Onde, boca: THREE.Vector3, selo: THREE.Mesh, mover: (p: Pose) => void): Modelo {
-    return { raiz: this.raiz, onde, boca, mover: (p) => { mover(p); if (p.olho) selo.quaternion.copy(p.olho); else selo.rotation.set(0, 0, 0); } };
+    return { raiz: this.raiz, onde, boca, alto: selo.position.y + 0.2, mover: (p) => { mover(p); if (p.olho) selo.quaternion.copy(p.olho); else selo.rotation.set(0, 0, 0); } };
   }
 }
 /** Poses que, juntas, mexem tudo o que se mexe num modelo (o assador acha os ossos por elas). */

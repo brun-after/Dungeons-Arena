@@ -5,6 +5,7 @@
 //   ?bench=mundo&regiao=<id>[&x=..&y=..][&segundos=..]   a região do Mundo sem servidor (marco 43)
 //   ?bench=mundo&regiao=<id>[&monstros=N]   a cena do jogo no aparelho
 //   ?bench=druida[&corpo=<animal>][&estado=..]   as formas e as quimeras do Druida (marco 61)
+//   ?bench=artifice[&so=pecas|vestidas|maquinas|<id>][&k=..][&golpe=..]   a tecnomagia do Artífice (marco 63)
 //   ?bench=trocas
 //     monta e desmonta a cena padrão a cada clique em "Próxima fase" (como a troca de fase do cooperativo), para a
 //     ferramenta medir o heap depois de cada uma (tools/bench).
@@ -157,6 +158,11 @@ export async function iniciarBench(raiz: HTMLElement, params: URLSearchParams): 
   if (pedido === 'druida') {
     // Marco 61 (12/12/2026, D-223): as formas, as quimeras e os gigantes do Druida no palco vivo (bench/druida.ts).
     await (await import('./bench/druida')).iniciarBenchDruida(raiz, params);
+    return;
+  }
+  if (pedido === 'artifice') {
+    // Marco 63 (23/12/2026, D-236): os construtos e as máquinas do Artífice (bench/artifice.ts).
+    await (await import('./bench/artifice')).iniciarBenchArtifice(raiz, params);
     return;
   }
   if (pedido === 'modelos3d') {

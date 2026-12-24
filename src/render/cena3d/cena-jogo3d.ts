@@ -210,7 +210,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
     contagem: () => {
       const info = palco.renderer.info;
       const r = regioes.contagem();
-      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
+      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), tecnomagia: vivos.artifice.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
     },
     destruir: () => {
       encantos.destruir();

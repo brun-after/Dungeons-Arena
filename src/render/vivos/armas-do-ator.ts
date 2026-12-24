@@ -6,7 +6,8 @@ import { montarBainha, type Bainha } from './saque-secundario';
 import type { AcervoEquipado } from './acervo-equipado';
 import { armaIlustrada } from './arma-ilustrada';
 import { ehOmbreira } from './ombreira-no-braco';
-import { TOMOS } from '../equipamento-3d';
+import { ehNucleo, TOMOS } from '../equipamento-3d';
+import { prenderNucleo } from './nucleos-do-artifice';
 import { ARMAS_3D, ESCALA_DO_GRAU, Kit } from './armas3d';
 import type { PedidoVivo } from './palco-vivo';
 import { imagemDoArremesso, texturaDoArremesso } from '../texturas-arremessadas';
@@ -87,6 +88,7 @@ export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, da
     }
     else
       construtor(k);
+    if (ehNucleo(arma.modelo)) { a.extras.push(prenderNucleo(a.raiz, k.g, lado)); continue; } // Marco 63 (D-236): flutua
     const g = new THREE.Group();
     g.name='arma-equipada-'+lado;
     g.userData.corda=modelo?.getObjectByName('corda-armada');

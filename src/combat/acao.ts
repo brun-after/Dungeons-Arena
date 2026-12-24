@@ -1,11 +1,13 @@
-import { alcanceDaTecnomagia, fonteDaTecnomagia } from './artifice/golpes';
+import { fonteDaTecnomagia } from './artifice/golpes';
+import { alcanceCarregado, alcanceDe } from './alcance';
+export { alcanceDe, emMovimento } from './alcance';
 import { aoIniciarGolpeDaMaquina, descerAntesDaUltimate, teclaDaUltimate } from './artifice/maquina';
 import { basicoDeAgora, golpeNaZona, lancarTecnomagia, teclaDaTecnomagia } from './artifice/teclas';
 import { processarFortaleza } from './fusao/fortaleza';
 import { iniciarRitual } from './fusao/ritual-combate';
 import { expirarRetorno, retornoDisponivel, voltarAoEco } from './fusao/retorno';
 import { emViagem } from './posto-dos-mortos';
-import { modificadorDoArqueiro, armarFlecha, limparPreparo, prepararPonta, impactoDaPonta, alcanceDaFlecha } from './flechas';
+import { modificadorDoArqueiro, armarFlecha, limparPreparo, prepararPonta, impactoDaPonta } from './flechas';
 import { iniciarUltimateAlquimica } from './alquimista/ultimates';
 import { comboFormula } from './alquimista/oficio';
 import { lancarFormula } from './alquimista/lancar';
@@ -56,13 +58,13 @@ import { rampaDeInvocacao } from './invocacoes';
 import { habilidadeDisponivel, poderDaHorda } from './magias-horda';
 import { chaveDoAtor, habilidadeDoAtor, perfilPara } from './perfil';
 import { lancarProjetil } from './projeteis';
-import { alcanceSemArma, aoUsarSkill, basicoComVariacao, basicoDaVez, chaveDoBasico, consumirRiposta, contarBasico, ehBasico, fatorDaVelocidade, multiplosDaVez, preparaGiro, recargaDoBasicoPct } from './basico';
+import { aoUsarSkill, basicoComVariacao, basicoDaVez, chaveDoBasico, consumirRiposta, contarBasico, ehBasico, fatorDaVelocidade, multiplosDaVez, preparaGiro, recargaDoBasicoPct } from './basico';
 import { lancarSolo } from './solos';
 import { animalDaSkill, aplicarForma, formaNada, transicaoDe } from './druida/formas';
 import { comumNoPrimordial, emPrimordial, fatoresDoPrimordial } from './druida/gigante';
 import { aoAgirEncarnado, encarnar } from './encarnacao';
 import { aoAgirComSobrecarga } from './sobrecarga';
-import { adiantarMiraPorSkill, consumirMira, miraCheia, temMira } from './mira';
+import { adiantarMiraPorSkill, consumirMira } from './mira';
 import { prepararTiroCheio } from './sintonia-arqueiro';
 import { comBuffsDeLeitura, ehRetorno } from './buffs-de-leitura';
 import { papelDe } from './combos-papel';
@@ -80,8 +82,7 @@ import { agendarFase, fasesVencidas } from './fases';
 import { aplicarRecuoDeDistancia } from '../world/movimento';
 import { virarPara } from './orientacao';
 import { cargaDaClasse, medidorCheio, ultimateDe } from './carga-ultimate';
-import { fatorDeDominio, fatorDeSkillDeClasse } from '../progression/dominio';
-import { alcanceDoTiroCarregado } from './marcos-arqueiro';
+import { fatorDeSkillDeClasse } from '../progression/dominio';
 import { ressonanciaArcana } from './marcos-mago';
 import { semLinha } from './linha-de-tiro';
 import { registrarRecarga } from './cargas';
@@ -124,32 +125,6 @@ export function fonteDaHabilidade(e: Entidade, ctx: ContextoSimulacao, tick: num
   const classe = fatorDeSkillDeClasse(ctx, e, hab.id);
   const direta = fatorDaUltimateDireta(ctx, e, hab); // 06/12/2026 (D-215): a ultimate do Alquimista fora dos círculos.
   return { ...f, potencia: f.potencia * classe, multDano: f.multDano * hab.multDano * (1 + p.danoPct / 100) * classe * direta, multCura: f.multCura * hab.multCura * (1 + p.curaPct / 100) * classe * direta };
-}
-/** Alcance com o perfil (marco 14) e o `ab_alcance` quando é o ataque básico (§2.8, marco 8A). */
-function alcanceInteiro(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, tick: number): number {
-  const basico = ehBasico(ator, hab.id) ? bonusAtaqueBasico(ator, tick).alcance : 0;
-  // Marco 27 (D-126): sem o arco, o básico do Arqueiro perde o alcance característico.
-  return Math.max(0, hab.alcanceCelulas + perfilPara(ctx, ator, hab).alcance + basico + alcanceSemArma(ctx, ator, hab) + alcanceDaTecnomagia(ctx, ator, hab.id, ehBasico(ator, hab.id)));
-}
-export function alcanceDe(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, tick: number): number {
-  if (hab.id === 'chuva_de_flechas' && temMira(ator)) {
-    const basico = habilidadeDoAtor(ctx, ator, ator.ataqueBasico, tick);
-    if (basico) {
-      const cheio = alcanceCarregado(ctx, ator, alcanceInteiro(ctx, ator, basico, tick));
-      return basico.politicaImpacto === 'projetil' ? cheio : Math.round(cheio * ctx.balance.armas.carregadoAlcanceMult);
-    }
-  }
-  const normal = alcanceInteiro(ctx, ator, hab, tick);
-  const alcance = ator.flechasProntas && ehBasico(ator, hab.id) ? alcanceDaFlecha(ctx, ator, hab, normal) : normal;
-  // 05/11/2026 (D-132): o Arqueiro andando alcança menos (parado, o alcance inteiro).
-  // 14/11/2026 (D-171): sem a Mira cheia, alcança 30% menos; cheia (o tiro carregado), o alcance inteiro, andando ou não.
-  if (deSuporte(hab) || !temMira(ator) || miraCheia(ctx, ator, tick)) return alcance;
-  const a = ctx.balance.ajustesClasses.arqueiro;
-  return (alcance * a.alcanceSemMiraPct * (emMovimento(ator) ? a.alcanceAndandoPct : 100)) / 10000;
-}
-/** 05/11/2026 (D-132): anda agora (direção mantida ou um caminho a seguir). */
-export function emMovimento(e: Entidade): boolean {
-  return e.direcao !== 'parado' || e.waypoints.length > 0 || e.caminho.length > 0;
 }
 /** Valida e inicia a ação em entidade ou célula. Sem pedido, usa a seleção ou a mira automática. */
 export function iniciarAcao(
@@ -805,8 +780,4 @@ export function usarUltimate(estado: EstadoJogo, ctx: ContextoSimulacao, ator: E
   aplicarEfeito(estado, ctx, ator, construirEfeito('imune_dano', { duracaoMs: ctx.balance.ultimate.imuneMs }), { id: ator.id, x: ator.x, y: ator.y, habilidadeId: u.id }, null, saida);
   saida.push({ t: 'ultimateUsada', tick: estado.tick, id: ator.id, ultimateId: u.id, acaoId: ator.acao.acaoId });
   return true;
-}
-/** Marco 28 (D-127): o alcance do tiro carregado com o Instinto (por ponto e a Tempestade de aço). */
-function alcanceCarregado(ctx: ContextoSimulacao, ator: Entidade, alcance: number): number {
-  return alcanceDoTiroCarregado(ctx, ator, alcance * fatorDeDominio(ctx, ator, 'alcanceCarregado'));
 }

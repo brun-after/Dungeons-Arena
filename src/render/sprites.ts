@@ -30,7 +30,7 @@ import type { Golpe } from './caminhada';
 import { acaoDePerto, acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
 import { ehBasico } from '../combat/basico';
 import { emFrenesi } from '../combat/furia';
-import { anguloDoControle, instanteDaRetorta, tickDoGesto, type InstanteDaRetorta, type RelogioDaRetorta } from './vivos/instante-retorta';
+import { anguloDoControle, instanteDaRetorta, tickDoGesto, type InstanteDaRetorta } from './vivos/instante-retorta';
 import { buracoNegro } from '../combat/alquimista/ultimates-tipos';
 import { COR_FRENESI } from './materiais';
 import { desenharArco, faseDoArco } from './arco-do-golpe';
@@ -58,6 +58,9 @@ import { atualizarMarcaDoChefe } from './marca-de-chefe';
 import { temLuzPropria } from '../combat/luz-propria';
 import type { PedidoDaPlaca } from './cena3d/placas3d';
 import { investidaDoGolpe, recuoDoGolpeado } from './reacao-ao-golpe';
+import type { Marcador } from './marcador';
+export type { Marcador } from './marcador';
+import { naMaquina, TecnomagiaDosCorpos } from './tecnomagia-dos-corpos';
 
 // Marco 31 (31/10/2026, D-130): a marca de equipe no chão fica discreta, em tons sóbrios (dourado para o próprio,
 // cinza-azulado para o aliado, vermelho escuro para o hostil) em vez do anel saturado.
@@ -184,83 +187,17 @@ interface EscolhaDeFonte {
   modelo: string;
 }
 
-export interface Marcador extends RelogioDaRetorta {
-  anterior?: Entidade;
-  materia?: Graphics;
-  raiz: Container;
-  corpo: Container;
-  formaEspectral: FormaEspectral;
-  posturas: PosturasElementais;
-  /** Marco 31 (D-130): barras, anéis e indicador (na camada de rótulos, ou dentro da raiz). */
-  sobre: Container;
-  chao: Graphics;
-  silhueta: Graphics;
-  seta: Graphics;
-  /** Marco 32 (D-131): a figura pré-renderizada, com a armadura e as armas (null: ainda não montada). */
-  figura3d: Figura3d | null;
-  /** 06/11/2026: a figura do acompanhante do ajuste (o pombo do Mágico). */
-  acomp3d: Figura3d | null;
-  /** Marco 37: o quadrinho do personagem 3D em tempo real (null: o atlas). */
-  vivo: Sprite | null;
-  /** Marco 32 (D-131): o modelo e a arma da figura 3D (o desenho do projétil das armas de arremesso). */
-  dono3d: DonoDoProjetil | null;
-  /** Quando a entidade caiu (para a animação de morte), ou -1. */
-  morteDesdeMs: number;
-  barras: Graphics;
-  aneis: Graphics;
-  indicador: Text;
-  /** Marco 26 (D-116): a runa da classe (só jogadores) e a chave do último desenho (classe, cor, se é o local). */
-  runa: Graphics | null;
-  runaDesenhada: string;
-  cor: number;
-  angulo: number;
-  sentido: number;
-  ultimoX: number;
-  ultimoY: number;
-  visualX: number;
-  visualY: number;
-  andandoAteMs: number;
-  acaoId: number | null;
-  ataqueDesdeMs: number;
-  /** D-194: a última ação lançada, quando e para onde, para a pose segurar (e olhar para lá) enquanto a magia vive. */
-  lancada: { acaoId: number; emMs: number; angulo: number; secundaria: boolean; viva?: boolean } | null;
-  anguloAcao: number;
-  /** Marco 24 (D-098): o golpe da última ação (pela chave), que a pose anima. */
-  golpe: Golpe | null;
-  chaveGolpe: string;
-  habilidadeGolpe?: string;
-  maoSecundaria?: boolean;
-  /** Marco 37. Variação do golpe, duração, tipo e progresso da última conjuração, no corpo 3D e no atlas. */
-  golpes: number;
-  conjuraMs: number;
-  fisico: boolean;
-  preparoAcao: number | null;
-  /** 12/12/2026: o piscar de quem apanhou (0 a 1) e a cor do rastro da lâmina (o elemento da ação, ou o aço). */
-  brilho: number;
-  corRastro: number;
-  /** 12/12/2026: a ação é golpe de perto, e o arco dele no atlas (arco-do-golpe.ts). */
-  dePerto: boolean;
-  arco: Graphics | null;
-  /** Marco 32 (D-131): a runa do elemento da última ação, acesa no tomo enquanto conjura. */
-  runaGolpe: Runa | null;
-  escala: number;
-  escalaAtlas: number;
-  /** Altura do topo do desenho acima da origem (negativo), para barras e indicador. */
-  topo: number;
-  /** Achatamento dos anéis no chão: 1 de cima, 0,5 no isométrico. */
-  achatamento: number;
-  chaoDesenhado: string;
-}
-
 export class CamadaEntidades {
   private readonly golens = new CorposDosGolens();
   private readonly marcadores = new Map<string, Marcador>();
   private readonly armasEmVoo: ArmasEmVoo;
   private readonly inspecao: InspecaoDeCriaturas;
+  private readonly tecnomagia: TecnomagiaDosCorpos; // Marco 63 (D-236)
 
   constructor(private readonly camada: Container, private readonly o: OpcoesEntidades) {
     this.armasEmVoo = new ArmasEmVoo(camada);
     this.inspecao = new InspecaoDeCriaturas(o.rotulos ?? camada);
+    this.tecnomagia = new TecnomagiaDosCorpos(o);
   }
 
   inspecionar(p: PontoVisual) { return this.inspecao.inspecionar(p); }
@@ -405,7 +342,7 @@ export class CamadaEntidades {
         m.sobre.visible = m.raiz.visible;
       }
 
-      const andando = agoraMs < m.andandoAteMs && !e.morto && !ajuste?.deslize && !ajuste?.sela;
+      const andando = agoraMs < m.andandoAteMs && !e.morto && !ajuste?.deslize && !ajuste?.sela && !naMaquina(e);
       const escolha = this.fonteDe(e, ctx, ajuste?.modelo);
       // Marco 24 (D-098): o golpe da arma (ou o giro) da ação em curso, e quanto da conjuração já passou.
       if (e.acao) m.maoSecundaria = e.acao.maoSecundaria ?? (!!e.aparencia?.secundaria && e.aparencia.secundaria !== e.aparencia.arma && armaPorBasico.get(e.acao.habilidadeId)?.id === e.aparencia.secundaria);
@@ -431,6 +368,7 @@ export class CamadaEntidades {
           ? instanteDaRetorta(ctx, e, estado, agoraMs, reduzido, preparoAcao, tickDoGesto(m,e,tickVisual)) : undefined,
         angulo: Math.atan2(dty, dtx), x: p.x + ox, y: p.y + oy,
       });
+      this.tecnomagia.desenhar(m, e, ctx, { x: p.x + ox, y: p.y + oy }, ajuste?.alturaPx ?? 0, tickVisual, agoraMs);
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
       m.posturas.atualizar(e.morto ? [] : e.efeitos, tickVisual, m.topo, andando, reduzido, agoraMs);
       if (ajuste?.travessia?.classe === CLASSE_DESCONEXAO && m.raiz.visible) this.o.vivos?.desfazer?.(ajuste.travessia, m.escalaAtlas);
@@ -480,7 +418,7 @@ export class CamadaEntidades {
     }
     this.o.arvores?.removerAusentes(arvores, aoRemover);
     this.golens.desenhar(estado,this.camada,proj,reduzido,this.o.vivos,this.o.personagens,this.o.oculto);
-    this.o.vivos?.desenhar();
+    this.o.vivos?.desenhar(estado);
     this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null);
   }
 

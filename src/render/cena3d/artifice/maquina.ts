@@ -67,7 +67,7 @@ export class Maquina {
   fim(boca: THREE.Vector3, mover: (p: Pose) => void): ModeloDeMaquina {
     const { m, T } = this, selo = runaNa(m.selo[3], m.selo[0], m.selo[1], m.selo[2]);
     this.raiz.add(selo);
-    return { raiz: this.raiz, onde: 'chao', boca, assento: this.assento, mover: (p) => {
+    return { raiz: this.raiz, onde: 'chao', boca, alto: m.selo[1] + 0.2, assento: this.assento, mover: (p) => {
       T.position.y = m.base - this.baixa - p.agacha * (m.mola ?? 0.16) + (m.flutua ? Math.sin(p.t * 2.3) * m.flutua : Math.sin(p.t * 2.1) * 0.008);
       T.rotation.set(this.inclina + p.vel * (m.flutua ? 0.14 : 0.05), this.gira, 0);
       T.updateMatrix();

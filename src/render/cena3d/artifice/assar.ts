@@ -30,13 +30,14 @@ const localDe = (o: THREE.Object3D): Local => ({ p: o.position.clone(), q: o.qua
 const mudou = (o: THREE.Object3D, l: Local): boolean => o.visible !== l.v || o.position.distanceToSquared(l.p) > 1e-9 || o.scale.distanceToSquared(l.s) > 1e-9 || Math.abs(o.quaternion.dot(l.q)) < 1 - 1e-8;
 
 /** Os ossos do molde: a raiz, as peças e tudo o que se mexe em alguma amostra. */
-function acharOssos<P>(raiz: THREE.Object3D, mover: (p: P) => void, amostras: readonly P[]): THREE.Object3D[] {
+function* acharOssos<P>(raiz: THREE.Object3D, mover: (p: P) => void, amostras: readonly P[]): Generator<void, THREE.Object3D[]> {
   const nos: THREE.Object3D[] = [];
   raiz.traverse((o) => { nos.push(o); });
   const antes = nos.map(localDe), move = new Set<THREE.Object3D>([raiz]);
   for (const p of amostras) {
     mover(p);
     nos.forEach((o, i) => { if (mudou(o, antes[i] as Local)) move.add(o); });
+    yield;
   }
   for (const o of nos) if (o.userData.nasce !== undefined) move.add(o);
   return nos.filter((o) => move.has(o));
@@ -93,11 +94,17 @@ function geometria(l: Lote, veu: boolean): THREE.BufferGeometry | null {
   return g;
 }
 
-/** Assa o modelo. `amostras` são poses que, juntas, mexem tudo o que se mexe. */
+/** Assa o modelo de uma vez. `amostras` são poses que, juntas, mexem tudo o que se mexe. */
 export function assar<P>(raiz: THREE.Object3D, mover: (p: P) => void, amostras: readonly P[]): Molde<P> {
-  const nos = acharOssos(raiz, mover, amostras), indice = new Map(nos.map((o, i) => [o, i])), corpo = lote(), veu = lote(), rel = new THREE.Matrix4();
-  raiz.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
+  const passos = assarAosPoucos(raiz, mover, amostras);
+  for (;;) { const r = passos.next(); if (r.done) return r.value; }
+}
+/** O mesmo, em passos curtos: durante o jogo, o forno (forno.ts) dá uns poucos por quadro. */
+export function* assarAosPoucos<P>(raiz: THREE.Object3D, mover: (p: P) => void, amostras: readonly P[]): Generator<void, Molde<P>> {
+  const nos = yield* acharOssos(raiz, mover, amostras), indice = new Map(nos.map((o, i) => [o, i])), corpo = lote(), veu = lote(), rel = new THREE.Matrix4(), malhas: THREE.Mesh[] = [];
+  raiz.traverse((o) => { if (o instanceof THREE.Mesh) malhas.push(o as THREE.Mesh); });
+  for (const [i, o] of malhas.entries()) {
+    if (i % 24 === 23) yield;
     // Do osso mais perto até a malha, multiplicando os lugares do caminho (o osso pode estar encolhido na amostra).
     rel.identity();
     let q: THREE.Object3D = o;
@@ -107,15 +114,18 @@ export function assar<P>(raiz: THREE.Object3D, mover: (p: P) => void, amostras: 
       q = q.parent ?? raiz;
     }
     const m = marcaDe(o.material as THREE.Material), osso = indice.get(q) as number;
-    incluir(m.veu ? veu : corpo, o.geometry as THREE.BufferGeometry, m, rel, osso);
-  });
-  raiz.traverse((o) => { if (o instanceof THREE.Mesh) (o.geometry as THREE.BufferGeometry).dispose(); });
+    incluir(m.veu ? veu : corpo, o.geometry, m, rel, osso);
+  }
+  yield;
+  for (const o of malhas) o.geometry.dispose();
   // Sobra só o esqueleto: o que não é osso nem caminho até um osso sai, para mover custar pouco.
   const fica = new Set<THREE.Object3D>();
   raiz.traverse((o) => { if (indice.has(o) || o.userData.fica) for (let q: THREE.Object3D | null = o; q && !fica.has(q); q = q.parent) fica.add(q); });
   for (const o of [...fica]) for (const f of [...o.children]) if (!fica.has(f)) o.remove(f);
   const nasce = nos.map((o) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.nasce !== undefined) return q.userData.nasce as number; return -1; });
-  return { raiz, nos, nasce, mover, corpo: geometria(corpo, false), veu: geometria(veu, true), triangulos: (corpo.idx.length + veu.idx.length) / 3 };
+  const doCorpo = geometria(corpo, false);
+  yield;
+  return { raiz, nos, nasce, mover, corpo: doCorpo, veu: geometria(veu, true), triangulos: (corpo.idx.length + veu.idx.length) / 3 };
 }
 
 const v = new THREE.Vector3(), s = new THREE.Vector3(), giro = new THREE.Quaternion(), euler = new THREE.Euler(), m4 = new THREE.Matrix4();

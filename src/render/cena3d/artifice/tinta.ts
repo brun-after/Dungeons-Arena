@@ -22,7 +22,7 @@ export interface UniformesTecno {
   quadro: { value: THREE.Texture | null };
 }
 
-const CASA = 128;
+const CASA = 256;
 let quadro: THREE.CanvasTexture | null = null;
 /** As sete runas num quadro só (oito casas): os traços no vermelho, a porca do centro também no verde. */
 function quadroDeRunas(): THREE.CanvasTexture {
@@ -31,6 +31,8 @@ function quadroDeRunas(): THREE.CanvasTexture {
   tela.width = CASA * 8;
   tela.height = CASA;
   const g = tela.getContext('2d');
+  // O fundo cheio: sem ele, a franja do halo chega à textura com o vermelho inteiro e engorda o traço.
+  if (g) { g.fillStyle = '#000000'; g.fillRect(0, 0, tela.width, tela.height); }
   if (g) PECAS.forEach((p, i) => {
     const formas = tracosDaTecnomagia(p), porca = formas.length - 6;
     g.save();
@@ -39,19 +41,28 @@ function quadroDeRunas(): THREE.CanvasTexture {
     g.clip();
     g.translate(i * CASA + CASA * 0.09, CASA * 0.09);
     g.scale((CASA * 0.82) / 100, (CASA * 0.82) / 100);
-    for (const [k, f] of formas.entries()) {
-      g.fillStyle = k >= porca ? '#ffff00' : '#ff0000';
-      g.shadowColor = '#ff0000';
-      g.shadowBlur = 5;
-      g.beginPath();
-      for (let j = 0; j + 1 < f.p.length; j += 2) { const [x, y] = [f.p[j] as number, f.p[j + 1] as number]; if (j) g.lineTo(x, y); else g.moveTo(x, y); }
-      g.closePath();
-      g.fill();
-    }
+    // Todos os traços num caminho só, para o halo não se somar onde eles se cruzam; depois a porca, por cima.
+    const caminho = (de: number, ate: number): Path2D => {
+      const c = new Path2D();
+      for (const f of formas.slice(de, ate)) {
+        for (let j = 0; j + 1 < f.p.length; j += 2) { const [x, y] = [f.p[j] as number, f.p[j + 1] as number]; if (j) c.lineTo(x, y); else c.moveTo(x, y); }
+        c.closePath();
+      }
+      return c;
+    };
+    g.fillStyle = g.shadowColor = '#b00000';
+    g.shadowBlur = CASA * 0.05;
+    g.fill(caminho(0, porca));
+    g.shadowBlur = 0;
+    g.fillStyle = '#ff0000';
+    g.fill(caminho(0, porca));
+    g.fillStyle = '#ffff00';
+    g.fill(caminho(porca, formas.length));
     g.restore();
   });
   quadro = new THREE.CanvasTexture(tela);
   quadro.anisotropy = 4;
+  quadro.generateMipmaps = true;
   return quadro;
 }
 export const casaDaRuna = (p: Peca): number => PECAS.indexOf(p);

@@ -31,6 +31,8 @@ export interface EstadoMaquina {
   fimTick: number;
   runa: PontaElemental;
   faixa: number;
+  /** O elemento de cada uma das duas peças, para a cor das duas metades da runa. */
+  cores?: [PontaElemental, PontaElemental];
   /** O nível do Artífice ao montar (os ranks da ultimate). */
   nivel: number;
   /** Quanto cada estilo da classe pesa nela (0 a 10), fixado ao montar. */
@@ -86,6 +88,8 @@ export interface EstadoTecno {
   domo?: { restam: number; renovaTick: number };
   /** Os prazos das passivas que batem sozinhas, por golpe. */
   pulsos?: Record<string, number>;
+  /** O golpe que a peça dá sozinha: quando começou a armar e quando sai (o desenho acompanha). */
+  bate?: { golpe: string; desdeTick: number; saiTick: number; x: number; y: number };
   /** O último tiro que o vidro (um por segundo) parou. */
   barrouTick?: number;
   /** Dentro da postura fechada (as costelas, o botão). */
@@ -108,5 +112,6 @@ export function clonarTecno(t: EstadoTecno): EstadoTecno {
     ...(t.foco && { foco: { ...t.foco } }),
     ...(t.domo && { domo: { ...t.domo } }),
     ...(t.pulsos && { pulsos: { ...t.pulsos } }),
+    ...(t.bate && { bate: { ...t.bate } }),
   };
 }

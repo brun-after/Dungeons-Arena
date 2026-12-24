@@ -53,6 +53,12 @@ export function estadoPublico(estado: EstadoJogo): EstadoJogo {
     e.px = milesimoParaOCentro(e.px);
     e.py = milesimoParaOCentro(e.py);
     e.relogioAndar = 0;
+    // Marco 63 (23/12/2026, D-236): os relógios internos da tecnomagia mudam várias vezes por segundo e nada na tela os lê.
+    if (e.tecno) {
+      delete e.tecno.pulsos;
+      delete e.tecno.contador;
+      delete e.tecno.barrouTick;
+    }
   }
   return publico;
 }

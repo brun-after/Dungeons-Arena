@@ -8,7 +8,7 @@
 import { Assets, Rectangle, Texture } from 'pixi.js';
 import CATALOGO from '../assets/personagens/catalogo.json';
 import CATALOGO_ARMAS from '../assets/personagens/armas/catalogo.json';
-import { DESENHOS_DE_GARRAS, TOMOS, tomoFechado } from './equipamento-3d';
+import { DESENHOS_DE_GARRAS, ehNucleo, TOMOS, tomoFechado } from './equipamento-3d';
 import { CELULA_PX } from './camera-calculo';
 import { SEM_PASSO, type EstadoPersonagem } from './quadros-personagem';
 
@@ -79,7 +79,7 @@ export const existeAtlas = (nome: string): boolean => Object.hasOwn(CAT, nome);
 
 /** Há modelo 3D para a arma? */
 // Marco 61 (D-223): o apetrecho de garras só existe em tempo real (o atlas não o tem).
-export const existeArma3d = (modelo: string): boolean => Object.hasOwn(CAT_ARMAS, modelo) || DESENHOS_DE_GARRAS.has(modelo);
+export const existeArma3d = (modelo: string): boolean => Object.hasOwn(CAT_ARMAS, modelo) || DESENHOS_DE_GARRAS.has(modelo) || ehNucleo(modelo);
 
 /** As medidas do atlas em px (o quadro, a âncora dos pés e a primeira coluna de cada estado). */
 export function atlasDe(nome: string): Entrada | null {

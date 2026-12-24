@@ -77,10 +77,12 @@ export interface PalcoDosVivos {
   aparencia?: (id: string, a: AparenciaDoVivo) => void;
   /** 23/12/2026 (D-231): os grãos do corpo que se desfaz (só a cena 3D; na 2D são de rastros-movimento.ts). */
   desfazer?: (v: import('../movimento/travessia-visual').TravessiaVisual, escala: number) => void;
+  /** Marco 63 (23/12/2026, D-236): os construtos e a máquina deste corpo (só a cena 3D); devolve a altura do topo em px. */
+  tecnomagia?: (e: import('../../entities/entidade').Entidade, l: import('../cena3d/artifice/tecnomagia3d').LugarDaTecnomagia) => number | null;
   suporta: (modelo: string) => boolean;
   carregando?: (modelo: string) => boolean;
   pedir: (p: PedidoVivo, lugar?: LugarDoVivo) => QuadroVivo | null;
-  desenhar: () => void;
+  desenhar: (estado?: import('../../core/estado').EstadoJogo) => void;
 }
 
 /** O ator no atlas: a vaga dele, o recorte e o último pedido. */

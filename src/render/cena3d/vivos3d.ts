@@ -18,6 +18,9 @@ import type { AparenciaDoVivo, LugarDoVivo, PalcoDosVivos, QuadroVivo } from '..
 import { peloGolpe } from '../quadros-personagem';
 import { COS_ELEVACAO } from './escala';
 import { FumacaIra } from './fumaca-ira';
+import { Tecnomagia3d, type LugarDaTecnomagia } from './artifice/tecnomagia3d';
+import type { Entidade } from '../../entities/entidade';
+import type { EstadoJogo } from '../../core/estado';
 import { RastrosDaLamina } from './rastro-da-lamina';
 import { viajante } from './viajante';
 import { Transformacao3d, type DesenhoDaTransformacao } from './transformacao3d';
@@ -55,6 +58,8 @@ export class Vivos3d implements PalcoDosVivos {
   /** 23/12/2026 (D-231): os grãos de quem se desconecta, também das criaturas que são placas. */
   readonly desfazer: Passagens3d['desfazer'] = (v, escala) => { this.passagens.desfazer(v, escala); };
   private readonly astrais: AnimaisAstrais;
+  /** Marco 63 (23/12/2026, D-236): os construtos e as máquinas do Artífice, nas mãos dele e de quem os veste. */
+  readonly artifice: Tecnomagia3d;
   private readonly elenco: ElencoVivo;
   private readonly atores = new Map<string, NoMundo>();
   private reserva?: ReturnType<typeof viajante>;
@@ -86,6 +91,7 @@ export class Vivos3d implements PalcoDosVivos {
   ) {
     this.astrais = new AnimaisAstrais(cena);
     this.passagens = new Passagens3d(cena, altura);
+    this.artifice = new Tecnomagia3d(cena, camera, altura);
     this.elenco = new ElencoVivo(renderer, cena, camera);
     this.fumaca = new FumacaIra(cena);
     this.rastros = new RastrosDaLamina(cena);
@@ -237,6 +243,12 @@ export class Vivos3d implements PalcoDosVivos {
     return { textura: Texture.EMPTY, ancoraX: 0.5, ancoraY: 1, escala: 1, topo: ((classe?.altura ?? 1.14) + (classe?.elevacao ?? 0) * 1.15) * CELULA_PX };
   }
 
+  /** Marco 63 (D-236): vem depois de `pedir`, com o ator já na pose do quadro. */
+  tecnomagia(e: Entidade, l: LugarDaTecnomagia): number | null {
+    const a = this.atores.get(e.id);
+    return this.artifice.pedir(e, l, a && a.semPedido === 0 && a.ator.raiz.visible ? a.ator : undefined);
+  }
+
   aparencia(id: string, ap: AparenciaDoVivo): void {
     const a = this.atores.get(id);
     if (!a) return;
@@ -326,7 +338,8 @@ export class Vivos3d implements PalcoDosVivos {
   }
 
   /** Esconde quem não foi pedido neste quadro e solta quem sumiu há tempo. */
-  desenhar(): void {
+  desenhar(estado: EstadoJogo | null = null): void {
+    this.artifice.quadro(estado);
     this.astrais.finalizarPedidos();
     this.passagens.finalizarPedidos();
     for (const [id, a] of this.atores) {
@@ -369,6 +382,7 @@ export class Vivos3d implements PalcoDosVivos {
       this.elenco.soltar(a.ator);
     }
     this.astrais.destruir();
+    this.artifice.destruir();
     this.passagens.destruir();
     this.fumaca.destruir();
     this.rastros.destruir();

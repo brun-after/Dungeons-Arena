@@ -45,7 +45,8 @@ export const skillDaPeca = (ctx: Pick<ContextoSimulacao, 'conteudo'>, p: Peca): 
 /** Os aliados do mesmo grupo: só eles vestem o que é do Artífice. */
 export function doGrupo(ctx: Pick<ContextoSimulacao, 'modo'>, dono: Entidade, e: Entidade): boolean {
   if (e.id === dono.id) return true;
-  if (e.tipo !== 'jogador' || relacao(dono, e, ctx.modo) !== 'aliado' || podeFerir(dono, e, ctx.modo)) return false;
+  // Invocações, construtos e NPCs não vestem: só quem tem bolsa (uma pessoa, ou o companheiro que joga como ela).
+  if (!e.bolsa || e.invocacao || relacao(dono, e, ctx.modo) !== 'aliado' || podeFerir(dono, e, ctx.modo)) return false;
   // No Mundo, a equipe é de todos os jogadores: o que conta é o grupo.
   return ctx.modo.id !== 'mundo' || (!!dono.grupo && dono.grupo === e.grupo);
 }

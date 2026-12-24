@@ -33,6 +33,7 @@ export function enxugarTecno(e: Entidade): void {
     delete t.foco;
     delete t.domo;
     delete t.pulsos;
+    delete t.bate;
     delete t.barrouTick;
     delete t.posturaAteTick;
     delete t.solto;

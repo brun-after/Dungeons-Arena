@@ -53,7 +53,10 @@ function baterSozinho(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, t
   (t.pulsos ??= {})[golpe] = daqui(estado, alvo ? hab.recargaMs || 1000 : 250);
   if (!alvo) return;
   if (alvo !== e) t.rumo = Math.atan2(alvo.py - e.py, alvo.px - e.px);
-  agendarFase(estado, e, chaveDoAtor(ctx, e, golpe, estado.tick), alvo === e ? null : alvo, 0);
+  // Plantada, ela arma o golpe antes de soltar (quem está perto vê o braço subir). No corpo, sai na hora.
+  const arma = plantado ? hab.conjuracaoMs : 0;
+  if (plantado) t.bate = { golpe, desdeTick: estado.tick, saiTick: daqui(estado, arma), x: alvo.px, y: alvo.py };
+  agendarFase(estado, e, chaveDoAtor(ctx, e, golpe, estado.tick), alvo === e ? null : alvo, arma);
 }
 
 function feridos(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, raio: number): Entidade[] {

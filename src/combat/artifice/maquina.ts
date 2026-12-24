@@ -22,7 +22,7 @@ import { chaveDoAtor } from '../perfil';
 import { construirEfeito } from '../registro-efeitos';
 import { runaDoAtor } from '../runas';
 import { parDaUltimate } from '../ultimate-do-par';
-import type { DefinicaoObra } from './dados';
+import type { DefinicaoObra, Peca } from './dados';
 import { avisar, devolverAoChao, doGrupo, novoCorpo, podeVestirPlantado, recolherCorpo, skillDaPeca, soltarSucata, tirarPecas, vestirPlantado } from './construtos';
 import { daqui, ehMaquinaVazia, ehPlantado, enxugarTecno, obraDe, pecaDaSkill, pecasDoDono, pesoDoEstilo, portadorDaMaquina, regrasDe, tecnoDe, venceu, type EstadoMaquina } from './estado';
 import { alvosPerto, rankDaMaquina } from './golpes';
@@ -36,7 +36,9 @@ export function montarMaquina(estado: EstadoJogo, ctx: ContextoSimulacao, dono: 
   const estilos: Partial<Record<string, number>> = {};
   for (const f of formasDosEstilos(ctx, dono)) estilos[f.estilo.id] = f.faixa;
   const runa = runaDoAtor(ctx, dono, hab.id, estado.tick);
+  const cor = (p: Peca) => runaDoAtor(ctx, dono, skillDaPeca(ctx, p), estado.tick)?.runa ?? 'psiquico';
   const m: EstadoMaquina = {
+    cores: [cor(obra.pecas[0]), cor(obra.pecas[1])],
     obra: obra.id, donoId: dono.id, vida: 1, vidaMax: 1, desdeTick: estado.tick, fimTick: estado.tick, runa: runa?.runa ?? 'psiquico', faixa: runa?.faixa ?? 0,
     nivel: dono.nivel, estilos, saltos: [0, 0, 0], prontos: [0, 0],
   };
