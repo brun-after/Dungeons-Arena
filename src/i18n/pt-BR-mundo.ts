@@ -265,7 +265,7 @@ export const textosMundo = {
   'mundo.recusa.denuncia_registrada': 'Denúncia registrada. Obrigado.',
 
   'mundo.quadro.titulo': 'Quadro de missões',
-  'mundo.quadro.texto': 'As missões mudam uma vez por dia, às 21h (horário de Brasília). Aceitas: {ativas} de {max}.',
+  'mundo.quadro.texto': 'As ofertas mudam às 21h (horário de Brasília). Você aceitou {ativas} de {max} missões comuns.',
   'mundo.quadro.aceitas': 'Suas missões',
   'mundo.quadro.nenhuma': 'Nenhuma missão aceita.',
   'mundo.quadro.ativa': '{nome}: {progresso}/{meta}',
