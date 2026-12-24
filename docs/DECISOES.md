@@ -1,9 +1,10 @@
 # Decisões de projeto
 
-**Versão:** 2.07 · **Data:** 23/12/2026
+**Versão:** 2.08 · **Data:** 23/12/2026
 
 > **Histórico**
-> - **2.07 (23/12/2026)** — D-237. O robô do simulador joga o estilo de cada classe, com os três movimentos e a ultimate, e a medida de hordas do Mundo.
+> - **2.08 (23/12/2026)** — D-237. O robô do simulador joga o estilo de cada classe, com os três movimentos e a ultimate, e a medida de hordas do Mundo.
+> - **2.07 (23/12/2026)** — D-238. O limite de armadilhas e de invocações só barra a ação que põe mais delas, e a armadilha do Salto para Trás respeita o limite.
 > - **2.06 (23/12/2026)** — D-236. A flecha do arco longo com a Mira cheia ou o Tiro carregado pousa no alvo, em vez de passar por cima dele.
 > - **2.05 (23/12/2026)** — D-235. O XP numa linha só do nível 1 ao 100, sem o corte do 20, o ritmo próprio de cada modo, o bônus por inimigo acima para toda criatura e o nível certo do monstro no Mundo.
 > - **2.04 (23/12/2026)** — D-234. Quem o selo do acampamento barra não entra mais saltando, puxado, trocado de lugar nem renascendo lá dentro.
@@ -7000,6 +7001,24 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
+## D-238 — O limite de armadilhas não trava mais o ataque (23/12/2026)
+
+**Problema.** A partir do nível 30, cada Salto para Trás do Arqueiro deixa uma armadilha de 20 s, sem olhar o limite do
+modo (3 por jogador). Com 4 no chão, `excedeLimite` recusava toda ação, até o tiro básico, porque contava o que já
+estava posto mesmo quando a ação não punha armadilha nenhuma. Quem saltava muito ficava sem atacar até uma sumir. Os
+tetos de invocações e de avatares tinham a mesma conta.
+
+**Decisão.**
+
+- Cada teto do modo (armadilhas, invocações, pergaminhos, avatares) só barra a ação que põe mais daquilo.
+- A armadilha do salto conta no limite. Com ele cheio, sai a mais antiga do próprio salto (`Armadilha.doRecuo`) e a nova
+  entra. O salto nunca é recusado por isso.
+- A armadilha de skill custou mana e recarga, então o salto não a tira. Com o limite todo tomado por elas, o Arqueiro
+  salta e não deixa outra.
+- A skill de armadilha segue recusada no limite, e as do salto contam nele, como antes.
+
+Nenhum número de balanceamento mudou.
+
 ## D-237 — O robô do simulador joga o estilo de cada classe (23/12/2026)
 
 **Problema.** O simulador media todas as classes com o mesmo robô (`BotDeDuelo`), em duelos. No Mundo, quase todo o XP
@@ -7019,8 +7038,8 @@ Os estilos são os que o usuário descreveu; o do Necromante e os detalhes do Gu
   para trás, corda e, por último, camuflagem.
 - **Necromante**: atrás dos servos, com a mana guardada para a Seta de almas. Deixa um servo no Posto dos Mortos para
   trocar de lugar, troca de corpo com o mais longe e usa a névoa para sair do cerco e chegar à horda seguinte.
-- **Alquimista**: circunda a horda e intercala cada poção com um movimento, um deslize a cada dois Solves. Prepara, mistura diante de um grupo,
-  arremessa, atrai ou repele os frascos, detona e bebe com menos de 60% da vida.
+- **Alquimista**: circunda a horda e intercala cada poção com um movimento, um deslize a cada dois Solves. Prepara,
+  mistura diante de um grupo, arremessa, atrai ou repele os frascos, detona e bebe com menos de 60% da vida.
 - **Druida**: joga por turnos com as formas. Entra com o golpe, monta a quimera, solta cada animal logo depois para a
   recarga correr e bate em volta do alvo sem parar. Guarda a Forma Primordial para quando a cura dela serve.
 

@@ -95,7 +95,7 @@ export const textosMovimento = {
   'movimento.chegada': 'Chegada',
   'movimento.chegada.texto': 'Toque para avançar 10 células, mais 1 a cada 10 níveis. Mantenha o botão pressionado para ir até 5× mais longe. Guie a curva com o direcional ou o mouse. Solte durante a extensão ou aperte de novo após um toque para descer. Se a corda estiver dourada, ganhe 30% da Mira firme. Os básicos priorizam o alvo selecionado e levam seu elemento a partir do nível 30.',
   'movimento.salto_atras': 'Salto para Trás',
-  'movimento.salto_atras.texto': 'Pula algumas células para trás (mais longe com o nível). A partir do nível 30, deixa uma armadilha do seu elemento onde estava.',
+  'movimento.salto_atras.texto': 'Pula algumas células para trás (mais longe com o nível). A partir do nível 30, deixa uma armadilha do seu elemento onde estava; no limite de armadilhas, a mais antiga do salto some.',
   'movimento.camuflagem': 'Camuflagem',
   'movimento.camuflagem.texto': 'Some da vista por um tempo, andando mais devagar. Atacar revela. A partir do nível 30, os tiros nos 3 s depois de sair levam o seu elemento.',
   'movimento.salto_de_guerra': 'Salto de Guerra',
