@@ -67,8 +67,12 @@ export class ConselhoSino {
   }
   abandonar(id:string){
     if(this.concluida){
-      const j=this.presentes.get(id),r=j?.p.ficha.sino;
-      if(r&&j){r.ativo=false;delete r.expedicao;delete j.e.expedicaoSino;}
+      const j=this.presentes.get(id);
+      if(j?.p.ficha.sino){
+        j.p.ficha.sino.ativo=false;
+        delete j.p.ficha.sino.expedicao;
+        delete j.e.expedicaoSino;
+      }
       this.membros.delete(id);this.presentes.delete(id);
       this.salvar();return;
     }
