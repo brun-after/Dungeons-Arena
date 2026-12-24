@@ -34,6 +34,8 @@ export interface Robo {
 
 /** Abaixo desta fração da vida, toma uma poção (quando tem). */
 const VIDA_PARA_POCAO = 0.35;
+/** O robô decide 15 vezes por segundo: mais rápido que uma pessoa, e a medida fica bem mais barata. */
+const DECIDE_A_CADA_TICKS = 4;
 /** De quanto em quanto tempo o caminho até um ponto é refeito. */
 const REFAZER_CAMINHO_TICKS = 15;
 
@@ -44,6 +46,7 @@ export class BotDeEstilo implements Robo {
   constructor(readonly id: string) {}
 
   agir(estado: EstadoJogo, ctx: ContextoSimulacao): Comando[] {
+    if (estado.tick % DECIDE_A_CADA_TICKS !== 0) return [];
     const eu = buscarEntidade(estado, this.id);
     if (!eu || !vivo(eu)) return [];
     this.estilo ??= (ESTILOS[eu.bolsa?.classeId ?? eu.classeId ?? ''] ?? ESTILOS.guerreiro)?.() ?? null;

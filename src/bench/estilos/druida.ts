@@ -18,9 +18,9 @@ const VIDA_PARA_ESQUIVAR = 0.7;
 /** Ferido assim e sem forma pronta, recua. */
 const VIDA_PARA_RECUAR = 0.5;
 /** Quanto a quimera fica montada antes de soltar o animal que veio antes. */
-const QUIMERA_FICA_MS = 1500;
+const QUIMERA_FICA_MS = 1000;
 /** Quanto a forma sozinha fica batendo antes de o Druida soltá-la, se a outra não volta logo. */
-const FORMA_FICA_MS = 4000;
+const FORMA_FICA_MS = 2000;
 const LONGE = 6;
 const ENCOSTADO = 2;
 

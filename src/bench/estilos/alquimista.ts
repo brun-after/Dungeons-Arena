@@ -2,9 +2,10 @@
 // intercala cada um com uma poção. Prepara, mistura diante de um grupo, arremessa, puxa ou empurra os frascos para cima
 // de quem está perto deles e detona. De vez em quando, com a vida baixa, bebe em vez de arremessar.
 
+import { recargaRestante } from '../../combat/acao';
 import { raioDeRuptura } from '../../combat/alquimista/alcance';
 import { comandoDaFormula, comandoDeMovimento, equipadas } from '../../combat/alquimista/controles';
-import { controlavel, formulaDe, idFormula, type Bomba } from '../../combat/alquimista/tipos';
+import { controlavel, formulaDe, idFormula, type Bomba, type Formula } from '../../combat/alquimista/tipos';
 import type { Comando } from '../../core/comandos';
 import { ticksDe } from '../../core/tempo';
 import type { Entidade } from '../../entities/entidade';
@@ -24,6 +25,10 @@ const PUXAR_MS = 500;
 const PEGOS_BASTAM = 3;
 /** Depois deste tempo no chão, um pego já basta. */
 const FRASCO_VELHO_MS = 1500;
+/** Um grupo: tantos a até este raio do alvo. Diante dele, a mistura espera a outra fórmula que já está voltando. */
+const GRUPO = 2;
+const RAIO_DO_GRUPO = 3;
+const ESPERA_MS = 1200;
 /** Cercado: salta por cima. */
 const ENCOSTADO = 2;
 
@@ -122,10 +127,20 @@ export class EstiloAlquimista implements Estilo {
     const primeira = prontas.find((s) => s.h.id === idFormula(preparo.a));
     if (!primeira?.mira) return null;
     const outra = prontas.find((s) => s !== primeira && s.custo + primeira.custo <= v.eu.mana);
-    if (!preparo.b && outra && v.quantos(2, bolo) >= 2) return v.usar(outra);
+    const grupo = !preparo.b && v.quantos(RAIO_DO_GRUPO, bolo) >= GRUPO;
+    if (grupo && outra) return v.usar(outra);
+    if (grupo && this.outraVolta(v, preparo.a)) return null;
     if (preparo.b && !outra) return null;
     this.vezDeMover = true;
     return v.usar(primeira);
+  }
+
+  /** A outra fórmula fica pronta logo, e há mana para as duas? */
+  private outraVolta(v: Visao, a: Formula): boolean {
+    const id = equipadas(v.eu).find((x) => x && x !== idFormula(a) && formulaDe(x));
+    if (!id) return false;
+    const falta = recargaRestante(v.estado, v.eu.id, id);
+    return falta > 0 && falta <= ticksDe(ESPERA_MS) && v.custo(id) + v.custo(idFormula(a)) <= v.eu.mana;
   }
 
   /** Sem poção para arremessar, os frascos longe de todos são puxados (a horda está no caminho) ou empurrados. */
