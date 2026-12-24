@@ -31,15 +31,13 @@ import type { Habilidade } from './habilidades';
 import { quantidadeDeSaltos, saltar } from './saltos';
 import { aoAcertarTiroCheio, aoFimDoTiroCheio, noCaminhoDoTiroCheio } from './sintonia-arqueiro';
 import { elementoDoCenario, quebrar, quebraQuem, quebravelEm, restaurarEm } from './quebraveis';
-import { aindaNoAr, aoAcertarVariacao, aoChegarNaMao, guiar, iniciarVolta, naParede, orbitar, prepararVariacao } from './projeteis-variacoes';
+import { aindaNoAr, aoAcertarVariacao, aoChegarNaMao, FOLGA, guiar, iniciarVolta, naParede, orbitar, prepararVariacao } from './projeteis-variacoes';
 import { aoPararOTiroCarregado, cacadaEmCadeia } from './marcos-arqueiro';
 import { alvoDoPortador } from './entrega/portador';
 import { alvoPerto, andarNaRota, antesDoAcerto, chegar, depoisDoAcerto, noArDaEntrega, passaPorCima, permanecer, toqueDaEntrega, trilhar } from './entrega/no-alvo';
 
 /** Sub-passo máximo da integração, em células: nenhum alvo é atravessado sem teste. */
 const SUBPASSO = 0.25;
-/** Quanto o projétil segue além da célula mirada antes de expirar. */
-const FOLGA = 0.5;
 
 /** Lança o projétil (ou os vários, na variação `multiplos`) e devolve os criados. */
 export function lancarProjetil(

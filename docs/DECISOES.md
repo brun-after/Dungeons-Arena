@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.05 · **Data:** 23/12/2026
+**Versão:** 2.06 · **Data:** 23/12/2026
 
 > **Histórico**
+> - **2.06 (23/12/2026)** — D-236. A flecha do arco longo com a Mira cheia ou o Tiro carregado pousa no alvo, em vez de passar por cima dele.
 > - **2.05 (23/12/2026)** — D-235. O XP numa linha só do nível 1 ao 100, sem o corte do 20, o ritmo próprio de cada modo, o bônus por inimigo acima para toda criatura e o nível certo do monstro no Mundo.
 > - **2.04 (23/12/2026)** — D-234. Quem o selo do acampamento barra não entra mais saltando, puxado, trocado de lugar nem renascendo lá dentro.
 > - **2.03 (23/12/2026)** — D-233. O acesso ao acampamento da party vale para a conta até o dono revogar, com ou sem a party.
@@ -6997,6 +6998,33 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-236 — O tiro carregado do arco longo pousa no alvo (23/12/2026)
+
+**Problema.** O arco longo atira em arco (`porCima`, D-126): a flecha passa por cima de quem está no caminho e só acerta
+nas últimas 0,75 células do voo. O tiro da Mira cheia (D-089) e o Tiro carregado (`flecha_perfurante`) esticam o voo até
+o alcance máximo. Juntos, a flecha só descia lá no fim e passava por cima do próprio alvo. Com o alvo parado, o tiro da
+Mira cheia errava em toda distância, e o Tiro carregado só acertava no limite do alcance. A Mira cheia errava desde o
+marco 27, e o Tiro carregado, desde que passou a sair no básico (20/12/2026). O arco longo é o arco que o jogo gera
+(`gi_arco` e `ib_arco`), o mesmo que o simulador equipa, então a medida do Arqueiro nos níveis altos também saía baixa.
+
+**Decisão.** O arco vai da mão à célula mirada, e o que passa dela fica guardado em `EstadoVariacao.alemDaMira`. A flecha
+pousa na mira, acerta dali em diante e segue rente ao chão, atravessando quem está atrás. Quem está na frente do alvo
+continua a salvo, como no tiro normal. Quem estica o voo depois do lançamento usa `esticarVoo`, e o tiro que salta para
+outro alvo faz um arco novo (`variacaoDoSalto`). O desenho lê a mesma conta (`fracaoDoArco`). Nenhum número de
+balanceamento mudou.
+
+**Medido** (duelos contra comuns do mesmo nível, Normal, equipamento raro, seis sementes, abates por minuto do Arqueiro):
+
+| Nível | 5 | 10 | 20 | 30 | 40 | 50 | 60 | 75 | 99 |
+|---|---|---|---|---|---|---|---|---|---|
+| Antes | 7,4 | 7,7 | 11,7 | 6,8 | 6,4 | 7,6 | 7,5 | 10,8 | 11,4 |
+| Agora | 11,7 | 12,3 | 15,8 | 10,1 | 9,4 | 10,3 | 10,9 | 12,3 | 13,3 |
+
+As 303 metas de balanceamento seguem aprovadas (docs/BALANCEAMENTO.md).
+
+**Fora.** O Arqueiro e o Necromante seguem abaixo do Guerreiro e do Mago. Isso é dano da classe, não defeito, e fica para
+uma decisão de balanceamento.
 
 ## D-235 — O XP numa linha só, do nível 1 ao 100 (23/12/2026)
 

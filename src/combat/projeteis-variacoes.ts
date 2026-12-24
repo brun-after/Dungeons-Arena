@@ -38,6 +38,8 @@ export interface EstadoVariacao {
   miraY?: number;
   /** Distância da flecha que passa sobre as criaturas entre a mão e a célula de queda. */
   distanciaDoArco?: number;
+  /** 23/12/2026 (D-236): quanto o voo segue depois da célula de queda (o tiro da Mira cheia e o Tiro carregado). */
+  alemDaMira?: number;
   paredes: number;
   ricochetes: number;
   /** Na órbita: até quando gira e o próximo golpe. */
@@ -52,6 +54,8 @@ export interface EstadoVariacao {
   lado?: 1 | -1;
 }
 
+/** Quanto o projétil segue além da célula mirada antes de expirar. */
+export const FOLGA = 0.5;
 /** Quanto o projétil de volta pode andar antes de sumir (não fica preso). */
 const VOLTA_MAX = 40;
 /** A distância em que o bumerangue "chega" na mão. */
@@ -66,7 +70,12 @@ export function prepararVariacao(p: Projetil, hab: Habilidade, mira: Celula, des
   const def = hab.variacao;
   if (!def) return;
   p.var = { fase: 'ida', ...(def.guiado && { miraX: mira.x, miraY: mira.y }), ...(esperaAte > 0 && { esperaAte }), paredes: def.ricocheteParede ?? 0, ricochetes: def.ricochetes ?? 0 };
-  if (def.porCima) p.var.distanciaDoArco = Math.max(.5, p.restante-.5);
+  // 23/12/2026 (D-236): o arco vai da mão à célula mirada, mesmo quando o voo segue até o alcance máximo.
+  if (def.porCima) {
+    const ateAMira = Math.hypot(mira.x - p.x, mira.y - p.y);
+    p.var.distanciaDoArco = Math.max(0.5, ateAMira);
+    p.var.alemDaMira = Math.max(0, p.restante - FOLGA - ateAMira);
+  }
   // A tabela voa o alcance todo (para achar a parede).
   if (def.ricocheteParede) p.restante = Math.max(p.restante, hab.alcanceCelulas + 0.5);
   if (desvioExtra) {
@@ -161,9 +170,32 @@ export function naParede(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil
   return false;
 }
 
-/** O tiro parabólico só acerta quando chega na célula mirada (passa por cima de quem está no caminho). */
+/**
+ * O tiro parabólico só acerta quando chega na célula mirada (passa por cima de quem está no caminho).
+ * 23/12/2026 (D-236): o que voa além dela pousa ali e segue rente ao chão, acertando dali em diante.
+ */
 export function aindaNoAr(p: Projetil, def: VariacaoBasico): boolean {
-  return !!def.porCima && p.var?.fase === 'ida' && p.restante > 0.75;
+  return !!def.porCima && p.var?.fase === 'ida' && p.restante - (p.var.alemDaMira ?? 0) > 0.75;
+}
+
+/** Leva o voo até `restante` células, sem mudar onde a flecha em arco pousa (D-236). */
+export function esticarVoo(p: Projetil, restante: number): void {
+  if (restante <= p.restante) return;
+  if (p.var?.distanciaDoArco !== undefined) p.var.alemDaMira = (p.var.alemDaMira ?? 0) + restante - p.restante;
+  p.restante = restante;
+}
+
+/** O tiro que salta de um alvo ao outro faz um arco novo, até o próximo (D-236). */
+export function variacaoDoSalto(p: Projetil, distancia: number): { var?: EstadoVariacao } {
+  if (!p.var) return {};
+  if (p.var.distanciaDoArco === undefined) return { var: { ...p.var } };
+  return { var: { ...p.var, distanciaDoArco: Math.max(0.5, distancia), alemDaMira: 0 } };
+}
+
+/** Quanto do arco já foi feito: 0 na mão, 1 no chão; null no tiro reto. `avanco` é o que o quadro da tela adianta. */
+export function fracaoDoArco(p: Pick<Projetil, 'restante' | 'var'>, avanco = 0): number | null {
+  const d = p.var?.distanciaDoArco;
+  return d ? Math.max(0, Math.min(1, 1 - (p.restante - FOLGA - (p.var?.alemDaMira ?? 0) - avanco) / d)) : null;
 }
 
 /** Cada sub-passo da ida e da volta: a teleguiada e a curva viram, a volta procura a mão, o serrilhado deixa rastro. */
