@@ -116,7 +116,8 @@ export function recalcularFicha(e: Entidade, ctx: Pick<ContextoSimulacao, 'balan
   e.defesa = f.defesa;
   e.hpMax = f.hpMax;
   e.manaMax = f.manaMax;
-  if (f.danoPct > 0) e.danoItensPct = f.danoPct;
+  const dano = f.danoPct + (e.temperaSino && e.bolsa.equipamento.arma_principal?.invId===e.temperaSino ? ctx.balance.mundo.sino.bonus : 0);
+  if (dano > 0) e.danoItensPct = dano;
   else delete e.danoItensPct;
   e.hp = Math.min(e.hp, e.hpMax);
   e.mana = Math.min(e.mana, e.manaMax);

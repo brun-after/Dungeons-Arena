@@ -68,6 +68,8 @@ export class SalaMundoColyseus extends SalaColyseusBase {
     if (!lugar) throw new ServerError(400, 'lugar_invalido');
     this.instancia = typeof o.instancia === 'string' ? o.instancia.slice(0, 120) : '';
     const opcoesDaSala = {
+      sino:this.coordenador.sino,
+      convocarSino:this.coordenador.convocarSino.bind(this.coordenador),
       semente: Math.floor(Math.random() * 2 ** 31),
       canal: this.canal,
       // Marco 42 (D-176): MUNDO_HORA_MIN desloca a hora do Mundo (para ver a noite sem esperar).
@@ -188,7 +190,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
     }
     const lugar = lerLugar(c.reino, o.lugar);
     const id = lugar && idDoLugar(lugar);
-    if (!lugar || !id || (lugar.tipo !== 'regiao' && lugar.tipo !== 'mundo') || o.instancia) throw new ServerError(400, 'lugar_invalido');
+    if (!lugar || !id || id==='regiao:vespera' || (lugar.tipo !== 'regiao' && lugar.tipo !== 'mundo') || o.instancia) throw new ServerError(400, 'lugar_invalido');
     // Com o Mundo contínuo de pé, a região é uma zona dele: uma sala à parte seria outro mundo.
     if (c.mundoMontado && c.lugarDaSala(id) !== id) throw new ServerError(400, 'lugar_invalido');
     if (lugar.tipo === 'mundo' && c.continuo && !c.mundoMontado) throw new ServerError(503, 'mundo_aquecendo');

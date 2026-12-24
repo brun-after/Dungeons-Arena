@@ -25,6 +25,7 @@ export interface OfertaDeItem {
 }
 
 export type AcaoDoMundo =
+  | import('./ultimo-sino').PedidoSino
   | AcaoVinculos
   | AcaoDesafio
   | { a: 'acampar' }
@@ -119,6 +120,11 @@ const umDe = <T extends string>(lista: readonly T[], v: unknown): v is T => type
 export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
   if (!ehObjeto(v)) return null;
   switch (v.a) {
+    case 'sino': {
+      if(v.op==='entrar' && v.convite!==undefined)return typeof v.convite==='string' && v.convite.length>0 && v.convite.length<=80 ? {a:'sino',op:'entrar',convite:v.convite}:null;
+      if (v.op==='auxiliar') return typeof v.indice==='number' && Number.isInteger(v.indice) && v.indice>=0 && v.indice<7 ? {a:'sino',op:v.op,indice:v.indice} : null;
+      return umDe(['entrar','sair','convocar','render','avancar','forjar','portal'] as const,v.op) ? {a:'sino',op:v.op} : null;
+    }
     case 'vinculos': return lerVinculos(v);
     case 'desafio': return lerDesafio(v);
     case 'destinosRetorno': return { a: 'destinosRetorno' };

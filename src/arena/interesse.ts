@@ -41,7 +41,11 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
   const veRitual = (p: Posicionado & { atorId: string; origemX: number; origemY: number }) =>
     p.atorId === propriaId || ve(p) || ve({ x: p.origemX, y: p.origemY });
   // O Posto pode continuar válido além do recorte. O dono precisa do servo para ver a segunda ativação.
-  const entidades = publico.entidades.filter((e) => e.id === propriaId || (e.invocacao?.donoId === propriaId && e.invocacao.posto) || ve(e));
+  const ocultas=new Set<string>();
+  const entidades = publico.entidades.filter((e) => {
+    if(e.id.startsWith('sino-') && e.expedicaoSino!==propria.expedicaoSino){ocultas.add(e.id);return false;}
+    return e.id === propriaId || (e.invocacao?.donoId === propriaId && e.invocacao.posto) || ve(e);
+  });
   return {
     ...publico,
     ...(publico.pactosDeSangue && { pactosDeSangue: publico.pactosDeSangue.filter(p =>
@@ -61,8 +65,8 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
     entidades,
     // 16/11/2026 (D-184): a luz de XP só vai ao dono; 06/12/2026: o lobo entregador também (D-217), e o objeto
     // `soPara` só ao dono e ao grupo dele (D-218).
-    objetos: publico.objetos.filter((o) => (ve(o) || o.ref === 'errante') && (!SO_DO_DONO.has(o.tipo) || !o.ref || o.ref === propriaId) && (!o.soPara || mostraA(o.soPara, chave, propria.grupo))),
-    projeteis: publico.projeteis.filter(ve),
+    objetos: publico.objetos.filter((o) => (o.ref!=='ultimo_sino'||o.objetoId==='sino-portal-'+(propria.expedicaoSino??'')) && (ve(o) || o.ref === 'errante') && (!SO_DO_DONO.has(o.tipo) || !o.ref || o.ref === propriaId) && (!o.soPara || mostraA(o.soPara, chave, propria.grupo))),
+    projeteis: publico.projeteis.filter(p=>!ocultas.has(p.donoId)&&ve(p)),
     rastros: publico.rastros.filter(ve),
     respawns: publico.respawns.filter(ve),
   };

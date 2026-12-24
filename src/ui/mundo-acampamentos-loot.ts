@@ -30,6 +30,7 @@ export interface OpcoesAcampamentosELoot {
   camada: HTMLElement;
   /** O diário das missões aceitas. */
   abrirMissoes: () => void;
+  abrirCampanha: () => void;
   abrirAmigos?: () => void;
 }
 
@@ -62,6 +63,7 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
     emitir: o.emitir,
     raiz: ui,
   });
+  const campanha=Object.assign(document.createElement('button'),{type:'button',className:'botao-cabecalho',textContent:'Missão do Reino',title:'O Último Sino',onclick:o.abrirCampanha});
   const missoes = Object.assign(document.createElement('button'), { type: 'button', className: 'botao-cabecalho', textContent: t('diarioMissoes.botao'), title: t('diarioMissoes.dica'), onclick: o.abrirMissoes });
   let lista: { destruir: () => void } | null = null;
   return {
@@ -70,6 +72,7 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
     jornada: { missoes, party: party.botao, acampamentos: painel.botao, loot: config.botao },
     botoes: [menuSuspenso(t('menuMundo.botao'), t('menuMundo.dica'), [
       [missoes, 'Acompanhar objetivos e entregas'],
+      [campanha, 'O Último Sino · convocar aliados'],
       [party.botao, 'Formar um grupo e lançar desafios'],
       [painel.botao, 'Montar uma barraca ou viajar'],
       [config.botao, 'Escolher o que coletar automaticamente'],

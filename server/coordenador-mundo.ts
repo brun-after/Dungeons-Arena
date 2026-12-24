@@ -79,7 +79,35 @@ interface Perfil {
 }
 
 /** O estado do Mundo no processo: o reino, a persistência, os bilhetes e quem está jogando. */
+import { ID_VESPERA } from '../src/mundo/ultimo-sino';
+import type { Aventureiro } from '../src/mundo/expedicao-sino';
+import { ExpedicoesReino } from '../src/mundo/expedicoes-reino';
+
 export class CoordenadorDoMundo {
+  private readonly livrosPendentes=new Map<string,import('../src/mundo/conselho-sino').LivroSino>();
+  readonly sino = new ExpedicoesReino(randomUUID,()=>this.horaDoMundo(),(id,livro)=>{
+    this.livrosPendentes.set(id,livro);
+    this.gravarSino(id);
+  });
+  private gravarSino(id:string){
+    const chave='sino:'+id, livro=this.livrosPendentes.get(id);
+    if(!livro||this.gravacoesPendentes.has(chave))return;
+    const escrita=Promise.resolve().then(()=>this.persistencia.gravarSino?.(id,livro)).then(()=>{
+      if(this.livrosPendentes.get(id)===livro)this.livrosPendentes.delete(id);
+    }).catch((e:unknown)=>{
+      registrarLog('mundo_gravacao_falhou',{motivo:String(e)});
+    }).finally(()=>{
+      this.gravacoesPendentes.delete(chave);
+      if(this.livrosPendentes.get(id)!==livro)this.gravarSino(id);
+    });
+    this.gravacoesPendentes.set(chave,escrita);
+  }
+  convocarSino(j:Aventureiro) {
+    const id=j.p.identidade;
+    this.sino.convidar(j,this.grupos.grupoDe(id)?.membros??[]);
+    void this.vinculos.aliados(id,ids=> { this.sino.convidar(j,ids); });
+  }
+
   /** Código público da conta, sem enviar o identificador de login para a party. */
   codigoDoJogador(conta: string): string {
     return createHash('sha256').update('party:' + conta).digest('hex').slice(0, 8).toUpperCase();
@@ -287,7 +315,7 @@ export class CoordenadorDoMundo {
 
   /** A sala de um destino: no Mundo contínuo, toda região é o atlas. */
   lugarDaSala(lugar: string): string {
-    return this.continuo && lugar.startsWith('regiao:') ? ID_LUGAR_MUNDO : lugar;
+    return this.continuo && lugar !== ID_VESPERA && lugar.startsWith('regiao:') ? ID_LUGAR_MUNDO : lugar;
   }
 
   /** Personagem -> o lugar onde está (para o grupo) e o perfil (o convite pelo nome). */
@@ -550,11 +578,16 @@ export class CoordenadorDoMundo {
     await this.gravacoesPendentes.get(chave);
     // A nuvem recusou a última gravação: a ficha boa é a que ficou aqui, não a antiga de lá.
     const retida = this.naoGravadas.get(chave);
-    return retida ? structuredClone(retida.ficha) : this.persistencia.carregar(conta, slot);
+    const ficha=retida ? structuredClone(retida.ficha) : await this.persistencia.carregar(conta, slot);
+    const r=ficha?.sino;
+    if(r?.ativo&&r.expedicao&&this.persistencia.lerSino)
+      await this.sino.carregar(r.expedicao,this.persistencia.lerSino.bind(this.persistencia));
+    return ficha;
   }
 
   /** 23/12/2026 (D-231): tenta de novo o que a nuvem recusou (o servidor chama a cada poucos segundos e ao encerrar). */
   regravarFalhas(): void {
+    for(const id of this.livrosPendentes.keys())this.gravarSino(id);
     for (const [chave, f] of this.naoGravadas) if (!this.gravacoesPendentes.has(chave)) this.gravar(f.conta, f.slot, f.ficha);
   }
 

@@ -32,7 +32,9 @@ export function limiteDeSlotsMundo(valor: unknown): number {
 }
 const MAX_NOME = 24;
 
+import { lerSino, type RegistroSino } from './ultimo-sino';
 export interface FichaDoMundo {
+  sino?: RegistroSino | undefined;
   mortesDungeon?: Record<string, number>;
   /** 08/11/2026 (D-138): quantas vezes o personagem derrubou o chefe de cada masmorra (o XP dele cai pela metade). */
   chefesDungeon?: Record<string, number>;
@@ -200,6 +202,7 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
     portalLivreEm: typeof v.portalLivreEm === 'number' && Number.isFinite(v.portalLivreEm) ? v.portalLivreEm : 0,
     banco: { itens: lerItens(ehObjeto(v.banco) ? v.banco.itens : null), ouro: inteiroNaoNegativo(ehObjeto(v.banco) ? v.banco.ouro : 0) },
     missoes: lerMissoes(v.missoes),
+    ...(v.sino!==undefined && {sino:lerSino(v.sino)}),
     ...lerAcampamento(v.acampamento, reino),
     acampamentos: (Array.isArray(v.acampamentos) ? v.acampamentos : []).flatMap(x => lerAcampamento(x, reino).acampamento ?? []),
     ...(typeof v.ultimaAbertura === 'number' && { ultimaAbertura: v.ultimaAbertura }),

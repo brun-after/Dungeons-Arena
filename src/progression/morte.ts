@@ -105,7 +105,7 @@ function partilhaDeGrupo(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Enti
 /** XP a quem abateu e a quem participou na janela (§2.7), com antifarm (§2.12). */
 function concederXp(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade, saida: EventoSimulacao[], quemAbateu?: Entidade): void {
   if (morto.xpBase <= 0) return;
-  if (morto.abatidoPorSelo) {
+  if (morto.abatidoPorSelo && !morto.id.startsWith('sino-')) {
     largarOrbeXp(estado, null, Math.max(1, Math.round(morto.xpBase * ctx.balance.xp.decaimentoAntifarm ** morto.abates)), 1, morto.x, morto.y, saida);
     return;
   }
@@ -116,7 +116,7 @@ function concederXp(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade,
     .filter((e): e is Entidade => e !== undefined && podeFerir(e, morto, ctx.modo))
     .filter((e, i, todos) => todos.findIndex((x) => x.id === e.id) === i)
     .sort((a, b) => (a.id < b.id ? -1 : 1));
-  const grupo = partilhaDeGrupo(estado, ctx, morto, creditado(estado, quemAbateu), lutaram);
+  const grupo = morto.id.startsWith('sino-') ? null : partilhaDeGrupo(estado, ctx, morto, creditado(estado, quemAbateu), lutaram);
   const participantes = grupo ? [...grupo.keys()].sort((a, b) => (a.id < b.id ? -1 : 1)) : lutaram;
   if (participantes.length === 0) return;
   const parte = (p: Entidade) => grupo?.get(p) ?? 1 / participantes.length;
@@ -260,6 +260,12 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
         continue;
       }
       // Boss morto abre a passagem (§2.1, marco 10A-1).
+      // O Último Sino entrega XP individual e premia a expedição na sua própria frente.
+      // Abrir passagens, espalhar itens e converter inimigos vazaria efeitos para outros grupos.
+      if(e.id.startsWith('sino-')){
+        removidos.add(e.id);
+        continue;
+      }
       aoMorrerBoss(estado, ctx, e, saida);
       // Invocações não soltam nada nem voltam (§2.9). Marco 39 (12/11/2026, D-145): onde o modo manda (o Mundo), o
       // renascido também solta, com o ouro e os itens reduzidos pelo desgaste do XP.

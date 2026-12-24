@@ -885,6 +885,7 @@
     }
   },
   "mundo": {
+    "sino": { "prazoH": 72, "preparoH": 24, "ausencias": 5, "soloPct": 25, "bonus": 12, "reforcoPct": 55, "ouro": 2400, "raio": 10, "nivel": 5, "horda": 8, "ondas": 4 },
     "populacaoMax": 300,
     "resgate": {"mortesDesconto": 5, "mortesGratis": 10},
     "_docHibernacao": "Marco 54 (D-207): no Mundo contínuo, o que está longe de todo jogador dorme por bloco e acorda antes de entrar na área de interesse (24). Dorme além de 40 (a detecção mais longa, 12 com a batalha e a tocha, chega a 35) e acorda o bloco de 16 a 30; 26/11/2026: de 60/46/32 para 40/30/16, o tique com 40 jogadores caiu pela metade.",

@@ -19,6 +19,7 @@ export interface Lado {
   invocacao?: { donoId: EntidadeId } | null;
   /** Marco 30 (D-129): o grupo do Mundo; quem é do mesmo grupo nunca se fere, nem com fogo amigo. */
   grupo?: string | null;
+  expedicaoSino?: string;
   /** Marco 54 (D-207): onde está (no Mundo contínuo, o PvP é da zona dos dois). */
   x?: number;
   y?: number;
@@ -48,6 +49,7 @@ function reacaoDaArvore(a: ArvoreViva, outro: Lado): Relacao {
  */
 export function relacao(a: Lado, b: Lado, modo: Pick<ModoDeJogo, 'politicaRelacao'>): Relacao {
   if (a.id === b.id) return 'proprio';
+  if ((a.id.startsWith('sino-') || b.id.startsWith('sino-')) && a.expedicaoSino!==b.expedicaoSino) return 'neutro';
   if (a.arvore && !a.invocacao) return reacaoDaArvore(a.arvore, b);
   if (b.arvore && !b.invocacao) return reacaoDaArvore(b.arvore, a);
   const r = relacaoDaEquipe(a, b, modo);
