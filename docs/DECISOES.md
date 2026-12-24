@@ -7014,7 +7014,7 @@ Os estilos são os que o usuário descreveu; o do Necromante e os detalhes do Gu
 - **Mago**: joga por turnos. Finca o totem, avança e solta tudo; sem skills, volta ao totem ou voa, e recua batendo de
   longe até dois terços da barra voltarem.
 - **Arqueiro**: kiting o tempo todo. Para só para puxar a corda, porque a flecha vai para onde o alvo estava na mira, e
-  correndo de lado ela erra metade das vezes. Encostaram: salto para trás, corda e, por último, camuflagem.
+  correndo de lado ela erra cerca de metade das vezes. Encostaram: salto para trás, corda e, por último, camuflagem.
 - **Necromante**: atrás dos servos, com a mana guardada para a Seta de almas. Deixa um servo no Posto dos Mortos para
   trocar de lugar, troca de corpo com o mais longe e usa a névoa para sair do cerco e chegar à horda seguinte.
 - **Alquimista**: circunda a horda e intercala cada poção com um movimento. Prepara, mistura diante de um grupo,
@@ -7045,9 +7045,11 @@ hordas; as horas são só de combate, do nível 1 ao 100, com o ritmo do Mundo):
 As colunas de duelo e de horda são abates por minuto. O que se lê:
 
 - **O ritmo do Mundo se sustenta.** A mediana das classes dá 30 a 32 h contra hordas, as mesmas 32 h do D-235.
-- **A distância entre as classes é real**, não do robô: a mais lenta leva cerca de três vezes o tempo da mais rápida. O
-  Druida acerta um inimigo por golpe, e o Necromante gasta a mana da Seta de almas mais depressa do que ela volta.
-- **O estilo troca pressa por segurança** no Mago e no Arqueiro: matam no mesmo ritmo e quase não apanham.
+- **A distância entre as classes continua** mesmo com cada uma jogando o seu estilo: a mais lenta leva cerca de três
+  vezes o tempo da mais rápida. O Druida acerta um inimigo por golpe, e o Necromante gasta a mana da Seta de almas mais
+  depressa do que ela volta.
+- **O estilo troca pressa por segurança** no Mago e no Arqueiro: contra a horda de 5 matam uns 9% menos, e nas duas
+  apanham bem menos.
 
 Limites: a barra típica do simulador (três skills), sem elites nem chefes, sem a caminhada entre as hordas. Com 12 hordas
 por nível, diferença menor que uns 2 abates por minuto num nível só é ruído.
