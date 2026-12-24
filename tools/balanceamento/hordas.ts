@@ -13,8 +13,11 @@ import { BotDeDuelo, contextoDoCenario, inimigo, jogadorTipico, mundo, TICKS_POR
 import { equipar } from './simulador';
 
 const COMUNS = ['goblin', 'esqueleto', 'lobo', 'cultista', 'slime', 'aranha'] as const;
-const LARGURA = 44;
-const ALTURA = 30;
+/** O campo, em células, do tamanho de uma região aberta do Mundo: o kiting usa de 50 a 90 células numa luta só, e num
+ *  campo de 44 por 30 o Arqueiro passava 40% dela encurralado. */
+const CAMPO_PADRAO = { largura: 256, altura: 256 };
+/** A esta distância da parede, o robô já não tem para onde recuar. */
+const JUNTO_DA_PAREDE = 2;
 /** O raio da horda e a distância mínima entre dois monstros dela, os do gerador do Mundo. */
 const RAIO = 7;
 const ENTRE_ELES = 2;
@@ -34,6 +37,8 @@ export interface PedidoDeHordas {
   /** Hordas seguidas por semente. */
   seguidas: number;
   robo: TipoDeRobo;
+  /** O tamanho do campo (padrão: `CAMPO_PADRAO`). */
+  campo?: { largura: number; altura: number };
   /** Para diagnóstico: recebe cada evento da luta. */
   aoEvento?: (e: EventoSimulacao) => void;
 }
@@ -49,26 +54,29 @@ export interface MedidaDeHordas {
   recebidoPorS: number;
   movimentos: Record<string, number>;
   ultimates: number;
+  /** Quanto da luta ele passou junto da parede, em %: alto, o campo é que está limitando o recuo. */
+  naParedePct: number;
 }
 
-const campo = {
+const campoAberto = (largura: number, altura: number) => ({
   ...carregarFase({
     id: 'horda', nome: 'Horda', ordem: 1, tipo: 'campanha',
-    mapa: ['#'.repeat(LARGURA), ...Array.from({ length: ALTURA - 2 }, () => `#${'.'.repeat(LARGURA - 2)}#`), '#'.repeat(LARGURA)],
+    mapa: ['#'.repeat(largura), ...Array.from({ length: altura - 2 }, () => `#${'.'.repeat(largura - 2)}#`), '#'.repeat(largura)],
     spawns: [{ x: 2, y: 2 }],
   }),
   exterior: true,
-};
+});
 
 const longe = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 function criarHorda(ctx: ContextoSimulacao, m: Mundo, j: Entidade, rng: EstadoRng, tamanho: number, nivel: number, h: number): Entidade[] {
-  const cx = j.x < LARGURA / 2 ? j.x + CHEGADA : j.x - CHEGADA;
-  const cy = Math.max(RAIO + 1, Math.min(ALTURA - RAIO - 2, j.y));
+  const { largura, altura } = ctx.fase;
+  const cx = j.x < largura / 2 ? j.x + CHEGADA : j.x - CHEGADA;
+  const cy = Math.max(RAIO + 1, Math.min(altura - RAIO - 2, j.y));
   const horda: Entidade[] = [];
   for (let t = 0; horda.length < tamanho && t < 4000; t++) {
     const c = { x: cx + inteiro(rng, -RAIO, RAIO), y: cy + inteiro(rng, -RAIO, RAIO) };
-    const fora = c.x < 1 || c.y < 1 || c.x > LARGURA - 2 || c.y > ALTURA - 2;
+    const fora = c.x < 1 || c.y < 1 || c.x > largura - 2 || c.y > altura - 2;
     if (fora || longe(c, j) < 2 || horda.some((o) => longe(o, c) < ENTRE_ELES) || m.estado.entidades.some((o) => o.hp > 0 && longe(o, c) < 1)) continue;
     const e = inimigo(ctx, COMUNS[Math.floor(aleatorio(rng) * COMUNS.length)] ?? 'goblin', nivel, `h${h}_${horda.length}`, c.x, c.y);
     e.xpBase = 0;
@@ -80,7 +88,10 @@ function criarHorda(ctx: ContextoSimulacao, m: Mundo, j: Entidade, rng: EstadoRn
 const novoRobo = (tipo: TipoDeRobo): Robo => (tipo === 'estilo' ? new BotDeEstilo('j1') : new BotDeDuelo('j1'));
 
 export function medirHordas(p: PedidoDeHordas): MedidaDeHordas {
-  const soma = { ticks: 0, abates: 0, hordas: 0, mortes: 0, dano: 0, servos: 0, recebido: 0, ultimates: 0 };
+  const soma = { ticks: 0, abates: 0, hordas: 0, mortes: 0, dano: 0, servos: 0, recebido: 0, ultimates: 0, naParede: 0 };
+  const { largura, altura } = p.campo ?? CAMPO_PADRAO;
+  const campo = campoAberto(largura, altura);
+  const naParede = (j: Entidade) => Math.min(j.px, j.py, largura - 1 - j.px, altura - 1 - j.py) <= JUNTO_DA_PAREDE;
   const movimentos: Record<string, number> = {};
   for (let s = 0; s < p.sementes; s++) {
     const rng = criarRng(77 + s * 131 + p.tamanho);
@@ -88,7 +99,7 @@ export function medirHordas(p: PedidoDeHordas): MedidaDeHordas {
     for (let h = 0; h < p.seguidas; h++) {
       if (!cena || cena.j.hp <= 0) {
         const ctx: ContextoSimulacao = { ...contextoDoCenario('mundo'), fase: campo };
-        const j = jogadorTipico(ctx, p.classe, p.nivel, 'j1', 8, 15);
+        const j = jogadorTipico(ctx, p.classe, p.nivel, 'j1', Math.round(largura / 2), Math.round(altura / 2));
         equipar('raro')(j, ctx);
         j.mana = j.manaMax;
         cena = { ctx, j, m: mundo(ctx, 1000 + s * 7919 + h, [j]) };
@@ -101,7 +112,10 @@ export function medirHordas(p: PedidoDeHordas): MedidaDeHordas {
       m.estado.entidades.push(...horda);
       const inicio = m.estado.tick;
       m.eventos.length = 0;
-      m.rodar(LIMITE_S * TICKS_POR_S, () => j.hp <= 0 || horda.every((e) => e.hp <= 0));
+      m.rodar(LIMITE_S * TICKS_POR_S, () => {
+        if (naParede(j)) soma.naParede++;
+        return j.hp <= 0 || horda.every((e) => e.hp <= 0);
+      });
       for (const e of m.eventos) {
         p.aoEvento?.(e);
         if (e.t === 'movimentoClasse' && e.id === 'j1' && e.fase === 'inicio') movimentos[e.mov] = (movimentos[e.mov] ?? 0) + 1;
@@ -128,6 +142,6 @@ export function medirHordas(p: PedidoDeHordas): MedidaDeHordas {
   return {
     abatesPorMin: (60 * soma.abates) / segundos, hordas: soma.hordas, mortes: soma.mortes, segundos,
     danoPorS: soma.dano / segundos, dosServosPct: (100 * soma.servos) / Math.max(1, soma.dano), recebidoPorS: soma.recebido / segundos,
-    movimentos, ultimates: soma.ultimates,
+    movimentos, ultimates: soma.ultimates, naParedePct: (100 * soma.naParede) / soma.ticks,
   };
 }

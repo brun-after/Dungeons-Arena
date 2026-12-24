@@ -24,6 +24,8 @@ import { emDirecao, unitario, type Rumo } from './rumos';
 
 /** Quantas direções o robô compara para fugir ou contornar (a cada 22,5 graus). */
 const DIRECOES_AVALIADAS = 16;
+/** Quanto pesa cada célula além do raio, ao recuar em volta da horda. */
+const PESO_DO_LACO = 0.05;
 /** Até onde uma horda ainda é "a luta de agora". */
 export const RAIO_DA_LUTA = 10;
 
@@ -233,6 +235,15 @@ export class Visao {
   /** O rumo de afastamento: longe de todos os que estão perto (o mais perto pesa mais), sem se encurralar. */
   fuga(ameacas: readonly Entidade[] = this.luta, passo = 2.5): Rumo {
     return this.melhorRumo((x, y) => ameacas.reduce((s, e) => s - 1 / (0.3 + Math.hypot(x - e.px, y - e.py) ** 2), 0), passo);
+  }
+
+  /** Recua sem largar a horda (23/12/2026): longe de quem está perto, mas em curva, a até `raio` células do centro dela.
+   *  Fugir em linha reta espalha os monstros, e quem fica para trás desiste da perseguição. */
+  recuo(raio: number, ameacas: readonly Entidade[] = this.luta, passo = 2.5): Rumo {
+    const c = this.centro(this.hostis);
+    if (!c) return this.fuga(ameacas, passo);
+    const laco = (x: number, y: number) => PESO_DO_LACO * Math.max(0, Math.hypot(x - c.x, y - c.y) - raio);
+    return this.melhorRumo((x, y) => ameacas.reduce((s, e) => s - 1 / (0.3 + Math.hypot(x - e.px, y - e.py) ** 2), 0) - laco(x, y), passo);
   }
 
   /** O rumo livre mais parecido com o pedido (contorna a parede). */

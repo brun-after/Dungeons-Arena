@@ -29,12 +29,15 @@ const FRASCO_VELHO_MS = 1500;
 const GRUPO = 2;
 const RAIO_DO_GRUPO = 3;
 const ESPERA_MS = 1200;
+/** Depois de tantos Solves seguidos, a vez é do rio de prata. */
+const SOLVES_POR_DESLIZE = 2;
 /** Cercado: salta por cima. */
 const ENCOSTADO = 2;
 
 export class EstiloAlquimista implements Estilo {
   private sentido: 1 | -1 = 1;
   private vezDeMover = false;
+  private solves = 0;
   private bebendo = false;
   private toque = -Infinity;
   private puxao = -Infinity;
@@ -64,7 +67,7 @@ export class EstiloAlquimista implements Estilo {
     return v.desviando(pedido(this.sentido));
   }
 
-  /** Um movimento a cada poção: o Solve e o rio de prata seguem a volta; cercado, Vestir Filo salta por cima da horda. */
+  /** Um movimento a cada poção: o Solve segue a volta, com o rio de prata de vez em quando; cercado, Vestir Filo salta por cima da horda. */
   private mover(v: Visao, volta: Rumo): Comando | null {
     const livre = (id: string) => {
       const botao = v.botao(id);
@@ -74,9 +77,10 @@ export class EstiloAlquimista implements Estilo {
     const cercado = v.quantos(ENCOSTADO) >= 2;
     if (!this.vezDeMover && !cercado) return null;
     const salto = cercado && livre('vestir_filo') ? v.mover('vestir_filo', { rumo: volta }) : null;
-    const cmd = salto ?? (livre('solve_et_coagula') ? v.mover('solve_et_coagula', { rumo: volta }) : null)
-      ?? (livre('caminho_de_prata') ? v.mover('caminho_de_prata', { rumo: volta }) : null);
+    const daVez = salto ? undefined : (this.solves >= SOLVES_POR_DESLIZE ? ['caminho_de_prata', 'solve_et_coagula'] : ['solve_et_coagula', 'caminho_de_prata']).find(livre);
+    const cmd = salto ?? (daVez ? v.mover(daVez, { rumo: volta }) : null);
     if (cmd) this.vezDeMover = false;
+    if (cmd && daVez) this.solves = daVez === 'solve_et_coagula' ? this.solves + 1 : 0;
     return cmd;
   }
 

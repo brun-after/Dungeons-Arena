@@ -65,6 +65,16 @@ describe('o estilo de cada classe', () => {
     expect(afasta(d.agir(), d.j, { x: 13, y: 9 })).toBe(true);
   });
 
+  it('Arqueiro: recua em curva, sem largar a horda para trás', () => {
+    const c = cena('arqueiro', [[13, 9], [22, 5], [22, 6], [22, 7]]);
+    const v = new Visao(c.m.estado, c.ctx, c.j);
+    const centro = v.centro(v.hostis) ?? { x: 0, y: 0 };
+    const depois = (r: { dx: number; dy: number }) => Math.hypot(c.j.px + r.dx - centro.x, c.j.py + r.dy - centro.y);
+    const antes = Math.hypot(c.j.px - centro.x, c.j.py - centro.y);
+    expect(depois(v.fuga())).toBeGreaterThan(antes + 0.5);
+    expect(depois(v.recuo(8))).toBeLessThan(depois(v.fuga()) - 0.3);
+  });
+
   it('Necromante: guarda a mana da Seta de almas em vez de gastá-la numa skill que pega um só', () => {
     const seta = 'dardo_funesto';
     const com = (sobra: number) => {
@@ -108,9 +118,11 @@ describe('o estilo de cada classe', () => {
 
 describe('contra hordas, toda classe usa os três movimentos e a ultimate', () => {
   it.each(['guerreiro', 'mago', 'arqueiro', 'necromante', 'alquimista', 'aventureiro'])('%s', (classe) => {
-    const m = medirHordas({ classe, nivel: NIVEL, tamanho: 7, sementes: 1, seguidas: 2, robo: 'estilo' });
+    const m = medirHordas({ classe, nivel: NIVEL, tamanho: 7, sementes: 1, seguidas: 3, robo: 'estilo' });
     expect(Object.keys(m.movimentos)).toHaveLength(3);
     expect(m.ultimates).toBeGreaterThan(0);
     expect(m.abatesPorMin).toBeGreaterThan(5);
+    // O campo tem espaço para recuar: ninguém luta encurralado na parede.
+    expect(m.naParedePct).toBeLessThan(5);
   }, 60_000);
 });

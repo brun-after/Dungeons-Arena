@@ -15,6 +15,8 @@ const ENCOSTADO = 2;
 /** A fração do alcance que ele tenta manter livre, até este tanto de células (a Mira cheia alcança bem mais). */
 const FOLGA_DO_ALCANCE = 0.8;
 const FOLGA_MAX = 5;
+/** Até onde ele se afasta do centro da horda: recua em curva, com ela sempre atrás dele. */
+const LACO = 8;
 /** Ferido assim, ou com dois em cima, some. */
 const VIDA_PARA_SUMIR = 0.6;
 /** Quantas células a corda leva antes de ele procurar a parte dourada. */
@@ -59,9 +61,9 @@ export class EstiloArqueiro implements Estilo {
       return b.impulso && b.andou >= CORDA_MIN ? v.segundoToque('chegada') : null;
     }
     if (v.perto > ENCOSTADO || v.cacadores.length === 0) return null;
-    const salto = v.mover('salto_atras', { rumo: v.fuga() });
+    const salto = v.mover('salto_atras', { rumo: v.recuo(LACO) });
     if (salto) return salto;
-    const corda = v.mover('chegada', { rumo: v.fuga(v.luta, 4) });
+    const corda = v.mover('chegada', { rumo: v.recuo(LACO, v.luta, 4) });
     if (corda) return corda;
     return mira < 1 && (v.vida() < VIDA_PARA_SUMIR || v.quantos(ENCOSTADO) >= 2) ? v.mover('camuflagem') : null;
   }
@@ -76,7 +78,7 @@ export class EstiloArqueiro implements Estilo {
 
   private passo(v: Visao, alvo: Entidade, alcance: number) {
     if (v.eu.acao?.habilidadeId === v.eu.ataqueBasico && v.perto >= ENCOSTADO) return PARAR;
-    if (v.perto < Math.min(FOLGA_MAX, alcance * FOLGA_DO_ALCANCE)) return andar(v.fuga());
+    if (v.perto < Math.min(FOLGA_MAX, alcance * FOLGA_DO_ALCANCE)) return andar(v.recuo(LACO));
     return v.celulas(alvo) > alcance ? irAte(alvo) : PARAR;
   }
 }

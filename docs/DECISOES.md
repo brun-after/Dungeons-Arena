@@ -7013,11 +7013,13 @@ Os estilos são os que o usuário descreveu; o do Necromante e os detalhes do Gu
   para o outro com a Arremetida e gira com dois ou mais em volta.
 - **Mago**: joga por turnos. Finca o totem, avança e solta tudo; sem skills, volta ao totem ou voa, e recua batendo de
   longe até dois terços da barra voltarem.
-- **Arqueiro**: kiting o tempo todo. Para só para puxar a corda, porque a flecha vai para onde o alvo estava na mira, e
-  correndo de lado ela erra cerca de metade das vezes. Encostaram: salto para trás, corda e, por último, camuflagem.
+- **Arqueiro**: kiting o tempo todo, em curva, a até 8 células do centro da horda. Em linha reta ele a espalhava, os
+  monstros desistiam e um quarto a um terço da luta ia embora voltando até eles. Para só para puxar a corda, porque a
+  flecha vai para onde o alvo estava na mira, e correndo de lado ela erra cerca de metade das vezes. Encostaram: salto
+  para trás, corda e, por último, camuflagem.
 - **Necromante**: atrás dos servos, com a mana guardada para a Seta de almas. Deixa um servo no Posto dos Mortos para
   trocar de lugar, troca de corpo com o mais longe e usa a névoa para sair do cerco e chegar à horda seguinte.
-- **Alquimista**: circunda a horda e intercala cada poção com um movimento. Prepara, mistura diante de um grupo,
+- **Alquimista**: circunda a horda e intercala cada poção com um movimento, um deslize a cada dois Solves. Prepara, mistura diante de um grupo,
   arremessa, atrai ou repele os frascos, detona e bebe com menos de 60% da vida.
 - **Druida**: joga por turnos com as formas. Entra com o golpe, monta a quimera, solta cada animal logo depois para a
   recarga correr e bate em volta do alvo sem parar. Guarda a Forma Primordial para quando a cura dela serve.
@@ -7025,37 +7027,42 @@ Os estilos são os que o usuário descreveu; o do Necromante e os detalhes do Gu
 As outras ultimates saem quando pegam três inimigos, ou todos os que restam. O robô decide 15 vezes por segundo.
 
 `npm run balancear:hordas` mede a luta (`tools/balanceamento/hordas.ts`): hordas seguidas a céu aberto, espalhadas como
-o gerador do Mundo faz, com a mana e as recargas passando de uma para a outra.
+o gerador do Mundo faz, com a mana e as recargas passando de uma para a outra. O campo tem 256 × 256 células, como as
+menores regiões abertas do Mundo: o Arqueiro usa de 50 a 90 numa luta, e num campo de 44 × 30, o da primeira medida,
+passava mais de 40% dela encostado na parede.
 
 **O que não mudou.** As metas de `npm run balancear` e o ritmo de XP seguem com o robô de duelo. Nenhum número de
 balanceamento mudou.
 
-**Medido** (Normal, equipamento raro, comuns do mesmo nível, média dos níveis 10, 30, 50 e 70, 48 hordas por coluna de
-hordas; as horas são só de combate, do nível 1 ao 100, com o ritmo do Mundo):
+**Medido** (Normal, equipamento raro, comuns do mesmo nível, média dos níveis 10, 30, 50 e 70, 48 hordas por tamanho, já
+com a correção das armadilhas do D-238; as horas são só de combate, do nível 1 ao 100, com o ritmo do Mundo):
 
-| Classe | Duelo | Horda de 5: robô antigo | com estilo | Horda de 7: robô antigo | com estilo | Mortes em 96 hordas | Do 1 ao 100 |
-|---|---|---|---|---|---|---|---|
-| Guerreiro | 22,6 | 15,5 | 18,3 | 19,2 | 23,7 | 1, agora 0 | 20 a 25 h |
-| Alquimista | 17,4 | 13,4 | 17,6 | 15,8 | 20,4 | 9, agora 0 | 23 a 27 h |
-| Mago | 24,1 | 19,6 | 17,8 | 20,0 | 19,8 | 0 e 0 | 25 a 27 h |
-| Arqueiro | 10,5 | 12,5 | 11,4 | 11,4 | 12,0 | 22, agora 2 | 37 a 39 h |
-| Necromante | 12,9 | 9,0 | 9,4 | 8,8 | 9,2 | 9, agora 1 | 53 a 58 h |
-| Druida | 17,7 | 6,3 | 8,4 | 5,4 | 8,4 | 34, agora 0 | 63 a 64 h |
+| Classe | Duelo (robô antigo) | Horda de 5 | Horda de 7 | Mortes em 96 hordas | Do 1 ao 100 |
+|---|---|---|---|---|---|
+| Guerreiro | 22,6 | 17,0 | 23,4 | 1 | 21 a 29 h |
+| Alquimista | 17,4 | 15,8 | 18,5 | 0 | 27 a 34 h |
+| Mago | 24,1 | 17,2 | 17,6 | 0 | 27 a 29 h |
+| Arqueiro | 10,5 | 11,1 | 11,2 | 2 | 40 a 43 h |
+| Necromante | 12,9 | 8,3 | 8,2 | 0 | 60 a 62 h |
+| Druida | 17,7 | 8,6 | 7,8 | 0 | 66 a 71 h |
 
 As colunas de duelo e de horda são abates por minuto. O que se lê:
 
-- **O ritmo do Mundo se sustenta.** A mediana das classes dá 30 a 32 h contra hordas, as mesmas 32 h do D-235.
+- **O ritmo do Mundo fica um pouco mais lento que o planejado.** A mediana das classes dá 34 a 39 h contra hordas; o
+  D-235 mira 32 h.
 - **A distância entre as classes continua** mesmo com cada uma jogando o seu estilo: a mais lenta leva cerca de três
   vezes o tempo da mais rápida. O Druida acerta um inimigo por golpe, e o Necromante gasta a mana da Seta de almas mais
   depressa do que ela volta.
-- **O estilo troca pressa por segurança** no Mago e no Arqueiro: contra a horda de 5 matam uns 9% menos, e nas duas
-  apanham bem menos.
+- **O Arqueiro não estava lento por falta de espaço.** O mesmo robô, no campo de 44 × 30, mata praticamente igual (11,6 e
+  11,8 por minuto); a diferença é que com espaço ele apanha mais de um terço a menos.
+- **O estilo salva as classes de longe.** No campo de 44 × 30, o robô antigo morria em 75 de 576 hordas, e o novo, em 3.
 
-Limites: a barra típica do simulador (três skills), sem elites nem chefes, sem a caminhada entre as hordas. Com 12 hordas
-por nível, diferença menor que uns 2 abates por minuto num nível só é ruído.
+Limites: a barra típica do simulador (três skills), sem elites nem chefes, sem a caminhada entre as hordas. O campo não
+tem árvores nem pedras, nem outra horda por perto, que no Mundo atrapalham quem recua. Com 12 hordas por nível, diferença
+menor que uns 2 abates por minuto num nível só é ruído.
 
 **Fora.** Aproximar o Druida, o Necromante e o Arqueiro das outras é decisão de balanceamento. A medida também achou um
-defeito do jogo, que fica para um PR próprio: com 4 armadilhas no chão (o Salto para trás deixa uma a cada uso, a partir
+defeito do jogo, corrigido à parte no D-238: com 4 armadilhas no chão (o Salto para trás deixa uma a cada uso, a partir
 do nível 30), o Arqueiro não ataca até uma sumir.
 
 ## D-236 — O tiro carregado do arco longo pousa no alvo (23/12/2026)
