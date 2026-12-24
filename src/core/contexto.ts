@@ -440,6 +440,7 @@ export interface Balance {
   };
   /** Marco 29 (30/10/2026, D-128): o modo Mundo (túmulo, portais, coleta, covis e o checkpoint). */
   mundo: {
+    sino: { prazoH:number; preparoH:number; ausencias:number; soloPct:number; bonus: number; reforcoPct: number; ouro: number; raio: number; nivel: number; horda: number; ondas: number };
     populacaoMax: number; resgate: { mortesDesconto: number; mortesGratis: number };
     hibernacao: { raioDormir: number; raioAcordar: number; bloco: number; aCadaTicks: number }; andares: RegrasDosAndares; // Marcos 54, 56 e 57 (D-207, D-209, D-210): mundo/hibernacao.ts, mundo/andares.ts.
     /**

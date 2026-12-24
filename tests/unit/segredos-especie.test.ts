@@ -1,3 +1,4 @@
+import { COMUNS, JORNADA } from '../../src/mundo/ultimo-sino';
 import { describe, expect, it } from 'vitest';
 import { atrairEscombros } from '../../src/combat/alquimista/escombros';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
@@ -28,7 +29,11 @@ const magia = (id: string) => obter(resolverHabilidade(ctx, id));
 describe('Segredos de cada espécie', () => {
   it('cada ficha tem fraqueza e resistência leves além de sua natureza, inclusive nas formas de general', () => {
     const especies = [...CONTEUDO.presets.values()].filter(especieDoMonstruario);
-    expect(especies.filter(p => !p.dimensao).map(p => p.id).sort()).toEqual(['arvore_viva', 'reflexo_do_sonho', 'sombra_roubada']);
+    const sino = [...COMUNS, ...JORNADA.flatMap(m => m.chefe ? [m.chefe] : [])];
+    expect(new Set(sino).size).toBe(16);
+    expect(especies.filter(p => !p.dimensao).map(p => p.id).sort()).toEqual(
+      ['arvore_viva', 'reflexo_do_sonho', 'sombra_roubada', ...sino].sort(),
+    );
     for (const p of especies) {
       const valores = Object.values(p.resistenciasMagias ?? {});
       expect(Math.min(...valores), p.id).toBeLessThan(0);
@@ -59,7 +64,7 @@ describe('Segredos de cada espécie', () => {
     const j = criarJogador(obter(CONTEUDO.classes.get('mago')), 'j', 3, 3, ctx.balance);
     if (!j.bolsa) throw new Error('Ficha ausente');
     const r = { nivel: 12, mortes: 1, general: 0 };
-    const validos = { arvore_viva: r, sombra_roubada: r, reflexo_do_sonho: r };
+    const validos = { arvore_viva: r, sombra_roubada: r, reflexo_do_sonho: r, sino_vaelthor: r, sino_raspa: r };
     const encontros = { ...validos, boneco: r, lobo_espiritual: r };
     const diario = Object.keys(encontros).map(id => `criatura:${id}`);
     conferirExtras(ctx, { diario, encontros }, j.bolsa, 0);

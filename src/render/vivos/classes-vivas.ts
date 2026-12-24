@@ -17,6 +17,7 @@ import type { PecaDeArmadura } from '../equipamento-3d';
 import type { PecaSombria } from './armaduras-sombrias';
 import type { Realce } from './vestes-vivas';
 import { CHEFES, CHEFES_DE_GEOMETRIA } from './chefes-vivos';
+import { VESPERA_MODELOS, esculpirVespera } from './filo/vespera';
 import { PROCS_FILO } from './filo';
 import { SKINS_VIVAS } from './skins-vivas';
 import { skinPorId } from '../../entities/skins';
@@ -98,6 +99,7 @@ export const CLASSES: Record<string, Classe> = {
 };
 // As skins (skins-vivas.ts). 22/11/2026: quem voa (`voo`) fica com as pernas paradas no andar, no ritmo da pose parada.
 // 09/12/2026 (D-220): as criaturas de Filo pela chave `filo:<modelo>` (a cena 3D do protótipo; o jogo não pede).
+for (const [id, cor, altura] of VESPERA_MODELOS) CLASSES[id] = deFera(altura, () => esculpirVespera(id, cor));
 for (const [modelo, c] of Object.entries(PROCS_FILO)) CLASSES[`filo:${modelo}`] ??= deFera(c.altura, c.criar);
 for (const [id, k] of Object.entries(SKINS_VIVAS)) {
   const base = CLASSES[k.classe];

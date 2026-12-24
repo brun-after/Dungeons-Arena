@@ -87,6 +87,7 @@ export interface PedidoDePortal {
 
 /** Confere o pedido de abrir; devolve o motivo da recusa, ou null. Não gasta nada. */
 export function recusaDoPortal(p: PedidoDePortal): MotivoDoMundo | null {
+  if(p.destino.lugar==='regiao:vespera'||p.lugar==='regiao:vespera') return 'destino_invalido';
   const aqui = lerLugar(p.reino, p.lugar);
   const ali = lerLugar(p.reino, p.destino.lugar);
   if (aqui?.tipo !== 'regiao') return 'portal_dungeon';
@@ -142,7 +143,7 @@ export function sincronizarPortais(estado: EstadoJogo, ctx: ContextoSimulacao, p
       queridos.set(idDaPonta(p.id, i), { c: celulaDoPortal(ctx, chegada), soPara: { dono: p.chave ?? p.dono, grupo: p.grupo } });
     });
   }
-  estado.objetos = estado.objetos.filter((o) => o.tipo !== 'portal_temporario' || o.ref === SAIDA_MERCADOR || (o.ref !== null && queridos.has(o.ref)));
+  estado.objetos = estado.objetos.filter((o) => o.tipo !== 'portal_temporario' || o.ref === 'ultimo_sino' || o.ref === SAIDA_MERCADOR || (o.ref !== null && queridos.has(o.ref)));
   for (const [ref, { c, soPara }] of queridos) {
     if (!estado.objetos.some((o) => o.ref === ref && o.tipo === 'portal_temporario')) estado.objetos.push(novoObjeto(idDoObjeto(ref), 'portal_temporario', c.x, c.y, { ref, soPara }));
   }

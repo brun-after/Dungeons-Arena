@@ -293,7 +293,9 @@ describe('o monstruário no diário', () => {
     const criaturas = entradasDoDiario(c.ctx).filter((e) => e.tipo === 'criatura');
     expect(criaturas.filter(e => preset(e.id.slice(9)).dimensao)).toHaveLength(54);
     expect(criaturas.filter(e => !preset(e.id.slice(9)).dimensao).map(e => e.id).sort()).toEqual([
-      'criatura:arvore_viva', 'criatura:reflexo_do_sonho', 'criatura:sombra_roubada',
+      'criatura:arvore_viva', 'criatura:reflexo_do_sonho',
+      ...['agulhao','astrolabio','barqueira','carcereiro','ceifaluz','cerva','escrivao','estalo','estandarte','fundidor','haldora','mariposa','raspa','relicario','vaelthor','voraz'].map(id=>'criatura:sino_'+id),
+      'criatura:sombra_roubada',
     ]);
     const textos: Record<string, string> = textosFilo;
     for (const e of criaturas) {

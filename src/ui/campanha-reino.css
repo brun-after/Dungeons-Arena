@@ -1,0 +1,24 @@
+.campanha-reino,.convite-reino {
+  box-sizing:border-box; width:min(490px,94vw); background:var(--fundo,#161723);
+  color:var(--texto,#eee5da); padding:16px 20px; border:1px solid var(--borda,#776047);
+  border-radius:14px; box-shadow:0 16px 42px #0009; pointer-events:auto;
+  font: 15px/1.45 system-ui; text-align:left; overflow-wrap:anywhere;
+}
+.campanha-reino { max-height:84dvh; overflow:auto; overscroll-behavior:contain; margin:auto; }
+.campanha-reino::backdrop { background:#090914ab }
+.campanha-reino header,.convite-reino:not([hidden]) {display:flex;gap:8px;align-items:center;justify-content:space-between}
+.campanha-reino header {position:sticky;top:-16px;background:var(--fundo,#161723);font-size:11px;letter-spacing:.13em}
+.campanha-reino h2 {font: bold 32px Georgia,serif;margin:8px 0}
+.campanha-reino h3,.campanha-reino strong,.campanha-reino h2,.convite-reino strong {color:var(--destaque,#ffc570);display:block}
+.campanha-reino h3 {margin:16px 0 0;font-size:18px}
+.campanha-reino small {opacity:.86;font-size:13px;display:block}
+.campanha-reino progress {width:100%;height:7px;accent-color:var(--destaque,#ffc570)}
+.campanha-reino p {margin:8px 0}
+.campanha-reino details {border-top:1px solid var(--borda,#776047);padding:6px 0}
+.campanha-reino summary {cursor:pointer;padding:9px 0}
+.campanha-reino button,.convite-reino button {min-height:40px;white-space:normal;margin:6px 5px 6px 0;padding:6px 10px}
+.convite-reino:not([hidden]) {position:fixed;top:calc(var(--seguro-topo,0px) + 12px);left:50%;transform:translateX(-50%);z-index:120;flex-wrap:wrap;padding:8px 14px}
+.convite-reino strong {flex:1 1 165px}
+
+.convite-reino:not([hidden]) {display:block;max-height:36dvh;overflow:auto}
+.convite-reino > div {display:flex;align-items:center;flex-wrap:wrap;gap:5px}

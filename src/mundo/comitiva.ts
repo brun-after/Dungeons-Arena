@@ -39,7 +39,7 @@ export interface InvocacaoQueViaja {
 /** As invocações de `donoId` que viajam com ele. */
 function daComitiva(e: Entidade, donoId: EntidadeId): boolean {
   const inv = e.invocacao;
-  return vivo(e) && !!inv && inv.donoId === donoId && !inv.exercitoBoss;
+  return !e.id.startsWith('sino-') && vivo(e) && !!inv && inv.donoId === donoId && !inv.exercitoBoss;
 }
 
 /** Os prazos de dentro da invocação, deslocados (`ida`: para relativos à saída; senão, de volta a absolutos). */
