@@ -66,7 +66,7 @@ import { familiasDeEssencia } from './itens-progressao';
 import { sortearItem, sortearReceita } from './sorteio';
 import { pecasDoAbate } from './loot-pecas';
 import { antesDeCair, aoCair } from '../entities/criaturas/morte';
-import { largarOrbeXp, sorteDoXp, xpVaiAoChao } from './orbe-xp';
+import { largarOrbeXp, xpVaiAoChao } from './orbe-xp';
 import { espalharAoMorrer } from '../combat/elementos-ferem';
 
 function zerarMovimento(e: Entidade): void {
@@ -106,7 +106,7 @@ function partilhaDeGrupo(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Enti
 function concederXp(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade, saida: EventoSimulacao[], quemAbateu?: Entidade): void {
   if (morto.xpBase <= 0) return;
   if (morto.abatidoPorSelo) {
-    largarOrbeXp(estado, null, Math.max(1, Math.round(morto.xpBase * ctx.balance.xp.decaimentoAntifarm ** morto.abates)), 1, morto.x, morto.y, saida);
+    largarOrbeXp(estado, null, Math.max(1, Math.round(morto.xpBase * ctx.balance.xp.decaimentoAntifarm ** morto.abates)), morto.x, morto.y, saida);
     return;
   }
   const janela = ticksDe(ctx.balance.combate.janelaParticipacaoS * 1000);
@@ -131,10 +131,9 @@ function concederXp(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade,
     const bruto = aplicaAntifarmDeFase(ctx, p, morto) ? morto.xpBase * recompensa * parte(p) : cota(p);
     // D-138: o chefe da masmorra do Mundo rende menos a cada repetição.
     const xp = xpDoChefeDaDungeon(ctx, p, morto, xpDeCriatura(estado, ctx, p, morto, bruto));
-    // 16/11/2026 (D-184): onde o modo manda, o XP fica no chão como a luz do dono (com a sorte contra os mais fracos).
+    // 16/11/2026 (D-184): onde o modo manda, o XP fica no chão como a luz do dono.
     if (xpVaiAoChao(ctx, morto) && p.controlador !== 'ia') {
-      const sorte = sorteDoXp(estado, ctx, p, morto);
-      largarOrbeXp(estado, p, xp * sorte, sorte, morto.x, morto.y, saida);
+      largarOrbeXp(estado, p, xp, morto.x, morto.y, saida);
     } else concederXpDeProgressao(p, ctx, xp, estado.tick, saida);
   }
 }

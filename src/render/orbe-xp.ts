@@ -2,8 +2,7 @@
 // 19/11/2026 (D-184, adendo): luz pura, sem superfície. Antes era uma esfera (disco cheio, reflexo branco e sombra no
 // chão), igual aos orbes de vida e de buff. Agora é um núcleo minúsculo que emana raios de luz em todos os sentidos,
 // tudo somado ao fundo (blend aditivo), sem borda, reflexo nem sombra. O XP (`brilho`, de 0,15 a 1) dá o número e o
-// comprimento dos raios e a força do núcleo. Os raios cintilam e giram devagar. Com a sorte (3× ou 5×), raios extras
-// mais longos e mais claros.
+// comprimento dos raios e a força do núcleo. Os raios cintilam e giram devagar.
 
 import { CanvasSource, Container, Sprite, Texture } from 'pixi.js';
 
@@ -14,7 +13,7 @@ const LADO = 64;
 /** Comprimento e espessura da textura do raio, em px. */
 const RAIO_C = 128;
 const RAIO_E = 16;
-/** Os raios: de 5 (pouco XP) a 16 (muito); a sorte soma raios longos. */
+/** Os raios: de 5 (pouco XP) a 16 (muito). */
 const RAIOS_MIN = 5;
 const RAIOS_MAX = 16;
 
@@ -96,7 +95,7 @@ export class LuzesDeXp {
    * Mostra a luz `id` com o núcleo em (x, y) da `camada`. `tMs` 0 com movimento reduzido (sem cintilar nem girar).
    * `semente` dá a cada luz os seus raios (comprimentos e fases).
    */
-  mostrar(id: string, camada: Container, x: number, y: number, z: number, brilho: number, sorte: number, tMs: number, semente: number): void {
+  mostrar(id: string, camada: Container, x: number, y: number, z: number, brilho: number, tMs: number, semente: number): void {
     let luz = this.luzes.get(id);
     if (!luz) {
       const raiz = new Container();
@@ -111,7 +110,7 @@ export class LuzesDeXp {
     luz.raiz.position.set(x, y);
     luz.raiz.zIndex = z;
     luz.raiz.visible = true;
-    this.raios(luz, b, sorte, tMs, semente);
+    this.raios(luz, b, tMs, semente);
     // O clarão fraco em volta e, por cima de tudo, o núcleo minúsculo.
     luz.brilho.scale.set((8 + 12 * b) / LADO);
     luz.brilho.alpha = 0.25 + 0.3 * b;
@@ -122,10 +121,8 @@ export class LuzesDeXp {
   }
 
   /** Os raios em volta do núcleo: mais e mais longos com o XP; cada um com o seu comprimento, cintilando. */
-  private raios(luz: Luz, b: number, sorte: number, tMs: number, semente: number): void {
-    const comuns = Math.round(RAIOS_MIN + (RAIOS_MAX - RAIOS_MIN) * b);
-    const extras = sorte >= 5 ? 6 : sorte > 1 ? 4 : 0;
-    const n = comuns + extras;
+  private raios(luz: Luz, b: number, tMs: number, semente: number): void {
+    const n = Math.round(RAIOS_MIN + (RAIOS_MAX - RAIOS_MIN) * b);
     while (luz.raios.length < n) {
       const r = this.sprite(this.raio(), 0, 0.5);
       luz.raiz.addChild(r);
@@ -136,15 +133,13 @@ export class LuzesDeXp {
     // 19/11/2026: raios curtos (eram 10 + 34 × brilho), para a luz ficar pequena no chão.
     const comprimento = 6 + 16 * b;
     luz.raios.forEach((r, i) => {
-      const extra = i >= comuns;
       const fase = acaso(semente, i);
       const cintila = tMs === 0 ? 1 : 0.7 + 0.3 * Math.sin(tMs / (260 + fase * 380) + fase * 6.28);
-      // Os comuns espalhados por igual, com um desvio próprio; os da sorte entre eles, deslocados.
-      const base = extra ? ((i - comuns + 0.5) / Math.max(1, extras)) * Math.PI * 2 : (i / comuns) * Math.PI * 2;
+      const base = (i / n) * Math.PI * 2;
       r.rotation = base + (fase - 0.5) * 0.35 + giro * (i % 2 === 0 ? 1 : -1);
-      const tamanho = comprimento * (extra ? 1.35 : 0.55 + 0.6 * fase) * (0.85 + 0.15 * cintila);
-      r.scale.set(tamanho / RAIO_C, (extra ? 3 : 2) / RAIO_E + b * (1.2 / RAIO_E));
-      r.alpha = (extra ? 0.95 : 0.55 + 0.35 * b) * cintila;
+      const tamanho = comprimento * (0.55 + 0.6 * fase) * (0.85 + 0.15 * cintila);
+      r.scale.set(tamanho / RAIO_C, (2 + b * 1.2) / RAIO_E);
+      r.alpha = (0.55 + 0.35 * b) * cintila;
     });
   }
 
