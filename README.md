@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.80 · **Data:** 23/12/2026
+**Versão do documento:** 3.81 · **Data:** 23/12/2026
 **Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
+> - **3.81 (23/12/2026)** — Com o arco longo, o tiro da Mira firme cheia e o Tiro carregado do Arqueiro agora acertam o alvo, em vez de passar por cima dele (D-236).
 > - **3.80 (23/12/2026)** — O XP cresce numa linha só do nível 1 ao 100, sem travar no 20, e todo inimigo acima do seu nível rende mais. A subida no Mundo é mais longa que na Campanha (D-235).
 > - **3.79 (23/12/2026)** — Quem fecha a página sai do Mundo na hora, com animação de desconexão para os outros, e correções de segurança e de gravação (D-231).
 > - **3.78 (21/12/2026)** — A escadaria do portal leva ao menu do Mundo, da Campanha e dos tutoriais. Saem a Arena, o treino contra bot e o editor de fases (D-230).

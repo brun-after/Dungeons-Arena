@@ -6,6 +6,7 @@ import { ehArmadilhaDeLivro } from '../../armadilhas-visual';
 import { CELULA_PX } from '../../camera-calculo';
 import type { BuscaHabilidade } from '../../../combat/habilidades';
 import { pontoEm } from '../../../combat/entrega/rota';
+import { fracaoDoArco } from '../../../combat/projeteis-variacoes';
 import type { EstadoJogo, Projetil } from '../../../core/estado';
 import type { CenaVfx, P } from '../cena';
 import type { Pincel } from '../pincel';
@@ -128,7 +129,7 @@ function altura(pr: Projetil, a: Amostra): number {
   if (pr.rota) return pontoEm(pr.rota, pr.t ?? 0).z * CELULA_PX * 0.6;
   if (ehFrasco(pr.habilidadeId)) return alturaDoArco(a.total) * Math.sin(Math.PI * fracaoDoVoo(pr.restante, a.total));
   const d = pr.var?.distanciaDoArco;
-  return d ? Math.min(48, 11 * d) * Math.sin(Math.PI * Math.max(0, Math.min(1, 1 - (pr.restante - 0.5) / d))) : 0;
+  return d ? Math.min(48, 11 * d) * Math.sin(Math.PI * (fracaoDoArco(pr) ?? 0)) : 0;
 }
 
 export class Continuos {
