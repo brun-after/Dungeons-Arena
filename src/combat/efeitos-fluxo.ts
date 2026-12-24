@@ -85,13 +85,25 @@ export function contarArmadilhas(estado: EstadoJogo, donoId: EntidadeId): number
   return estado.armadilhas.filter((a) => a.donoId === donoId && a.origem === 'habilidade').length;
 }
 
-/** Os limites do modo valem antes de cobrar recurso e recarga (§5.6): a ação é recusada inteira. */
+/**
+ * O teto de armadilhas de habilidade de quem as arma. 06/11/2026 (D-135): o monstro (sem ficha) tem o próprio, quando o
+ * modo o dá.
+ */
+export function limiteDeArmadilhas(ctx: ContextoSimulacao, dono: Entidade): number {
+  const lim = ctx.modo.limites;
+  return !dono.bolsa && dono.controlador === 'ia' ? (lim.armadilhasPorInimigo ?? lim.armadilhasPorJogador) : lim.armadilhasPorJogador;
+}
+
+/**
+ * Os limites do modo valem antes de cobrar recurso e recarga (§5.6): a ação é recusada inteira. 23/12/2026 (D-238): cada
+ * teto só barra a ação que põe mais daquilo; o que já está de pé nunca trava o básico nem as outras skills.
+ */
 export function excedeLimite(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, efeitos: readonly EfeitoCanonico[], pergaminho = false): boolean {
   const lim = ctx.modo.limites;
-  let invocacoes = pergaminho ? contarPergaminhos(estado, ator.id) : contarInvocacoes(estado, ator.id);
+  let invocacoes = 0;
   let reforcos = 0;
-  let avatares = contarAvatares(estado, ator.id);
-  let armadilhas = contarArmadilhas(estado, ator.id);
+  let avatares = 0;
+  let armadilhas = 0;
   for (const ef of efeitos) {
     if (ef.tipo === 'invocar_temporario') {
       // O excedente pode nascer com prazo, mas ainda precisa caber na sala.
@@ -105,10 +117,13 @@ export function excedeLimite(estado: EstadoJogo, ctx: ContextoSimulacao, ator: E
     if (fluxo === 'armadilha') armadilhas += 1;
   }
   if (reforcos > 0 && reforcos > vagasDeNpc(estado, ctx)) return true;
-  // Marco 28 (D-127): o Engenho do Aventureiro abre vagas a mais para pergaminhos.
-  // 06/11/2026 (D-135): o monstro (sem ficha) tem o teto próprio de armadilhas, quando o modo o dá.
-  const tetoArmadilhas = !ator.bolsa && ator.controlador === 'ia' ? (lim.armadilhasPorInimigo ?? lim.armadilhasPorJogador) : lim.armadilhasPorJogador;
-  return invocacoes > (pergaminho ? lim.invocacoesDePergaminho + marcoDe(ctx, ator, 'pergaminhosExtras') : limiteDeInvocacoes(ctx, ator)) || avatares > lim.avataresPorJogador || armadilhas > tetoArmadilhas;
+  if (invocacoes > 0) {
+    // Marco 28 (D-127): o Engenho do Aventureiro abre vagas a mais para pergaminhos.
+    const teto = pergaminho ? lim.invocacoesDePergaminho + marcoDe(ctx, ator, 'pergaminhosExtras') : limiteDeInvocacoes(ctx, ator);
+    if (invocacoes + (pergaminho ? contarPergaminhos(estado, ator.id) : contarInvocacoes(estado, ator.id)) > teto) return true;
+  }
+  if (avatares > 0 && avatares + contarAvatares(estado, ator.id) > lim.avataresPorJogador) return true;
+  return armadilhas > 0 && armadilhas + contarArmadilhas(estado, ator.id) > limiteDeArmadilhas(ctx, ator);
 }
 
 export function agendarAtrasado(estado: EstadoJogo, alvo: Entidade, ef: EfeitoCanonico, origem: OrigemFluxo): void {
