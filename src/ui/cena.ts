@@ -1,5 +1,6 @@
 import { criarCliquesDoMapa } from './cliques-do-mapa';
-import { acaoMontaria } from './montaria-druida';
+import { acaoMontaria } from './montaria-druida'; import { teclaDaAcao as nomeDaTecla } from './nome-tecla';
+import { acaoTecnomagia, botaoDaObra, botaoDaTecnomagia, ligarAvisosDaTecnomagia } from './tecnomagia';
 import { botaoDoMago } from './mago';
 import { botaoDaFlecha } from './flechas';
 import { criarPainelRetorta } from './painel-retorta';
@@ -212,7 +213,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const interagir = () => {
     cliques.cancelar();
     const eu = jogador();
-    emitir((eu && acaoMontaria(o.estado(), ctx, eu)) ?? { t: 'interagir' });
+    emitir((eu && (acaoMontaria(o.estado(), ctx, eu) ?? acaoTecnomagia(o.estado(), ctx, eu))) ?? { t: 'interagir' });
   };
   const ap = montarApresentacao({
     destinoMapa: o.destinoMapa,
@@ -608,6 +609,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   }
   // Marco 18 (D-068 a D-070): combos, ressonâncias, missões, origens raras, forja e descobertas.
   ligarCinematicaUltimate(ui, bus, idLocal, (chave) => resolverHabilidade(ctx, chave));
+  ligarAvisosDaTecnomagia({ bus, ctx, estado: o.estado, idLocal, registrar: (x) => { hud.registrar(x); }, aviso: (x) => { mostrarAviso(ui, x); }, tecla: () => (toque ? t('prompt.toque') : nomeDaTecla('interagir')) });
   ligarFeedbackGrimorio({
     bus,
     ctx,
@@ -657,7 +659,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
           ...(retorta.botao(estado,j,h) ?? modoDoCirculo(estado, j, h)),
           ...formaDaSkill(ctx, j, h, estado.tick),
           ...botaoDaFlecha(j, h, estado.tick, recargaRestante(estado, j.id, h.id) === 0),
-          ...botaoDoMago(estado, j, h),
+          ...botaoDoMago(estado, j, h), ...botaoDaTecnomagia(estado, ctx, j, h),
         };
       });
     }
@@ -675,7 +677,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     if (j) {
       const u = ultimateDe(ctx, j);
       const habilidade = u ? ctx.conteudo.definicoes.get(u.id)?.base : undefined;
-      botaoUltimate.atualizar(cargaDe(j) / ctx.balance.ultimate.max, habilidade?.nome ?? u?.id ?? null, habilidade);
+      botaoUltimate.atualizar(cargaDe(j) / ctx.balance.ultimate.max, habilidade?.nome ?? u?.id ?? null, habilidade, botaoDaObra(estado, ctx, j));
     }
     dado.atualizar(q.agoraMs);
     mochila.atualizar();

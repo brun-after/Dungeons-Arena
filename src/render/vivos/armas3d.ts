@@ -18,6 +18,7 @@ import { cajadoRetorcido } from './skin-cajado';
 import { arcoGlacial } from './skin-arco';
 import { ARMAS_ALQUIMICAS } from './armas-alquimicas';
 import { ARMAS_GARRAS } from './armas-garras';
+import { ARMAS_NUCLEOS } from './nucleos-do-artifice';
 import { CORDA_EM_REPOUSO } from './corda-do-arco';
 import { ARMAS_DOS_DESENHOS } from './armas-dos-desenhos';
 
@@ -601,6 +602,8 @@ const CONSTRUTORES: Readonly<Record<string, Construtor>> = {
   ...ARMAS_DOS_DESENHOS,
   // --- O apetrecho de garras do Druida (marco 61, D-223)
   ...ARMAS_GARRAS,
+  // --- Os Núcleos do Artífice (marco 63, D-239)
+  ...ARMAS_NUCLEOS,
 };
 
 export const ARMAS_3D: Readonly<Record<string, Construtor>> = Object.fromEntries(

@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.81 · **Data:** 23/12/2026
+**Versão do documento:** 3.82 · **Data:** 23/12/2026
 **Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
+> - **3.82 (23/12/2026)** — Marco 63: o Artífice, a sétima classe, com sete construtos de vestir ou plantar, runas próprias e 21 máquinas que lutam sozinhas ou levam um aliado dentro (D-239).
 > - **3.81 (23/12/2026)** — Com o arco longo, o tiro da Mira firme cheia e o Tiro carregado do Arqueiro agora acertam o alvo, em vez de passar por cima dele (D-236).
 > - **3.80 (23/12/2026)** — O XP cresce numa linha só do nível 1 ao 100, sem travar no 20, e todo inimigo acima do seu nível rende mais. A subida no Mundo é mais longa que na Campanha (D-235).
 > - **3.79 (23/12/2026)** — Quem fecha a página sai do Mundo na hora, com animação de desconexão para os outros, e correções de segurança e de gravação (D-231).
@@ -419,6 +420,25 @@ O Aventureiro vira o **Druida**: em vez de mandar em feras, ele vira a fera.
 - **Saves antigos.** As armas e os itens do Aventureiro antigo continuam no jogo, e as skills antigas viram as formas.
 
 Guia em [docs/DRUIDA.md](docs/DRUIDA.md); detalhes em D-223.
+
+### Marco 63 — o Artífice (23/12/2026)
+
+A sétima classe: grava runas no metal e monta o equipamento no meio da luta.
+
+- **Sete construtos.** Canhão, Barreira, Bobina, Fole, Braço de Colosso, Serra e Lente. A mesma tecla veste a peça, planta
+  no chão e a desmonta com um golpe.
+- **21 encaixes.** Duas peças no corpo, ou plantadas lado a lado, viram uma terceira. Separadas, cada uma trabalha sozinha.
+- **Runas da tecnomagia.** Uma por construto, na cor do elemento da skill; o encaixe junta metade de cada uma. A runa
+  apaga conforme a peça se gasta.
+- **Destroços.** O construto que acaba deixa sucata no chão, e o Arremesso em Massa a joga nos inimigos.
+- **Aliados também vestem.** Quem é do grupo encosta numa peça plantada e aperta E.
+- **21 Obras-primas.** A ultimate junta as duas peças numa máquina de 12 s. Ela serve ao Artífice, a um aliado ou luta
+  sozinha quando está vazia. Quem veste leva 10% do dano e troca os movimentos por três saltos. O R do Artífice a retoma.
+- **Núcleo flutuante.** Nove armas novas, que orbitam o personagem e consertam as peças a cada acerto, e a armadura da
+  Engrenagem.
+- **Movimentos.** Deslize de Engate, Monorroda e Remanejar.
+
+Guia em [docs/ARTIFICE.md](docs/ARTIFICE.md); detalhes em D-239.
 
 ### Marco 62 — a sobrecarga do Mago (13/12/2026)
 

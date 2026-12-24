@@ -20,6 +20,8 @@ import { dizimoErgue, invocacaoParaDrenar, podeErguerNoDizimo } from '../combat/
 import { cabemBombas } from '../combat/alquimista/bombas';
 import { equipadas } from '../combat/alquimista/comandos';
 import { alquimista, formulaDe, idFormula } from '../combat/alquimista/tipos';
+import { ehPlantado, pecaDaSkill, pecasDoDono } from '../combat/artifice/estado';
+import type { Peca } from '../combat/artifice/dados';
 import { ticksDe } from '../core/tempo';
 
 /** Quanto tempo o bot espera antes de reavaliar o caminho (para não mandar `irPara` a cada tick). */
@@ -33,6 +35,9 @@ const VIDA_PARA_POCAO = 0.35;
  * voltar dá o golpe de entrada de novo). Entra e monta a quimera como qualquer skill pronta; vestida, só sai depois disso.
  */
 const FORMA_FICA_MS = 8000;
+/** Marco 63 (D-239): abaixo desta fração, a peça vale mais no golpe de desmonte do que no corpo. */
+const PECA_GASTA = 0.4;
+const PLANTAR_ATE = 5;
 
 const DIRECOES: Record<string, Dir8> = { '0,-1': 'N', '1,-1': 'NE', '1,0': 'E', '1,1': 'SE', '0,1': 'S', '-1,1': 'SO', '-1,0': 'O', '-1,-1': 'NO' };
 
@@ -132,6 +137,14 @@ export class BotDeDuelo {
         if (animal && (eu.formaCorpo === animal || eu.formaDoador === animal)) {
           if (estado.tick - (eu.formaDesdeTick ?? estado.tick) < ticksDe(FORMA_FICA_MS)) continue;
           cmds.push({ t: 'usarHabilidade', id: h.id, alvo: alvo.id });
+          break;
+        }
+        // Marco 63 (23/12/2026, D-239): os construtos do Artífice têm o ciclo deles (vestir, plantar, desmontar).
+        const peca = pecaDaSkill(ctx, h.id);
+        if (peca) {
+          const alvoDaPeca = this.construto(estado, eu, alvo, peca, distancia);
+          if (alvoDaPeca === null) continue;
+          cmds.push({ t: 'usarHabilidade', id: h.id, alvo: alvoDaPeca });
           break;
         }
         // O Comando exige mortos perto. O Dízimo ergue um morto ou drena para curar.
@@ -235,6 +248,18 @@ export class BotDeDuelo {
     if (eu.hp > eu.hpMax / 2) return barra;
     const drena = (id: string) => !!habilidadeDoAtor(ctx, eu, id)?.efeitos.some((ef) => ef.tipo === 'drenar_invocacao') && !dizimoErgue(estado, ctx, eu);
     return [...barra.filter(drena), ...barra.filter((id) => !drena(id))];
+  }
+
+  /**
+   * Veste a peça guardada; gasta, planta no inimigo; plantada, desmonta quando ele encosta ou quando ela está no fim. O
+   * alvo da tecla, ou null para deixar como está.
+   */
+  private construto(estado: EstadoJogo, eu: Entidade, alvo: Entidade, peca: Peca, distancia: number): string | { x: number; y: number } | null {
+    const posta = pecasDoDono(estado, eu.id).find((p) => p.peca.peca === peca);
+    if (!posta) return eu.id;
+    const { portador } = posta;
+    if (ehPlantado(portador)) return chebyshev(portador, alvo) <= 1 || portador.hp < portador.hpMax * PECA_GASTA ? eu.id : null;
+    return portador === eu && distancia <= PLANTAR_ATE && posta.peca.integridade < posta.peca.max * PECA_GASTA ? celulaOcupada(alvo) : null;
   }
 
   /** null: não é ritual; true/false: usar agora ou não. */

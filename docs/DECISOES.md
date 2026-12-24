@@ -1,8 +1,10 @@
 # Decisões de projeto
 
-**Versão:** 2.07 · **Data:** 23/12/2026
+**Versão:** 2.09 · **Data:** 24/12/2026
 
 > **Histórico**
+> - **2.09 (24/12/2026)** — D-240. A magia e a roupa de quem chega compilam fora do quadro: o Mago tomado pelo elemento, o Necromante com a horda e o emissário da alvorada não travam mais quem está perto.
+> - **2.08 (23/12/2026)** — D-239. O Artífice, a sétima classe: construtos que se vestem ou se plantam, runas da tecnomagia e 21 máquinas que lutam sozinhas.
 > - **2.07 (23/12/2026)** — D-238. O limite de armadilhas e de invocações só barra a ação que põe mais delas, e a armadilha do Salto para Trás respeita o limite.
 > - **2.06 (23/12/2026)** — D-236. A flecha do arco longo com a Mira cheia ou o Tiro carregado pousa no alvo, em vez de passar por cima dele.
 > - **2.05 (23/12/2026)** — D-235. O XP numa linha só do nível 1 ao 100, sem o corte do 20, o ritmo próprio de cada modo, o bônus por inimigo acima para toda criatura e o nível certo do monstro no Mundo.
@@ -6999,6 +7001,82 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-240 — A magia dos outros não trava o quadro (24/12/2026)
+
+**O problema.** No mundo em 3D, quem não é Mago travava de 5 a 10 s na primeira vez em que um Mago por perto era tomado
+pelo elemento (D-225). O programa de vídeo da transformação só era preparado para o jogador Mago; para os outros,
+nascia dentro do quadro, e desenhar com um programa que ainda compila para a página até ele acabar. A conferência achou o
+mesmo defeito em mais quatro chegadas: o emissário da alvorada (a luz dele mudava o número de luzes da cena, e todo
+material compilava de novo), o Necromante com a horda (as roupas, os mortos translúcidos, a tinta e o piscar), o
+Alquimista com a retorta e o rastro da lâmina no primeiro golpe de alguém.
+
+**As decisões.**
+
+- **Nada compila no desenho** (`render/cena3d/programas-fora.ts`). A compilação é só pedida (`renderer.compile`, que o
+  driver faz em paralelo), e a cada quadro se pergunta ao programa se terminou. Quem não terminou não é desenhado.
+  `ProgramasDoAtor` cuida da roupa; `Passada`, do que se desenha por cima do corpo (a tinta, o piscar, o contorno e a
+  transformação do Mago). A passada substitui o `overrideMaterial`, com uma cópia do material por tipo de malha e os
+  mesmos uniformes: enquanto o programa não chega, o corpo aparece sem o efeito.
+- **A estreia, uma por quadro.** Mesmo pronto, o primeiro desenho de um programa com cada formato de geometria custa de 70
+  a 100 ms no ANGLE (D3D11). As estreias entram numa fila e saem uma por quadro, num recorte de um pixel, a seguinte só
+  quando a placa acaba a anterior.
+- **Quem chega nunca é um vazio.** Enquanto a roupa nova compila, a pessoa aparece como o viajante de capuz que já servia
+  de corpo provisório, por no máximo 0,7 s; depois aparece com o que já está pronto. Os servos, as criaturas e os NPCs de
+  objeto não têm esse corpo e só surgem quando prontos, no mesmo limite. Quem já está à vista não some: só a peça nova espera.
+- **O shader da transformação ficou mais barato de compilar**: um padrão só, chamado num laço de um ou dois lados
+  (`uLados`), no lugar das cópias que o compilador abria. De 3,9 a 7,2 s para 0,3 s, com o mesmo custo de desenho e
+  diferença de no máximo 1/255 por ponto em 57 casos.
+- **A alvorada sem luz de cena.** A `SpotLight` saiu; o banho de luz no traje e a poça no chão são um material próprio, que
+  multiplica o que já está desenhado. O número de luzes da cena não muda mais com a chegada dele.
+- **O que faltava preparar no carregamento.** Os animais astrais só se mostram depois do `compileAsync` (até lá o Druida
+  continua no próprio corpo), e o rastro da lâmina tem uma malha vazia na cena desde o começo.
+- **A veste do servo em etapas.** Esculpir e fundir a veste levava 0,4 s numa tarefa só; agora há um quadro entre as
+  etapas, e a fusão procura cada osso uma vez, e não a cada vértice.
+
+**Sem o defeito.** A fumaça da Ira e a retorta já eram compiladas no carregamento; o que travava junto delas era a roupa.
+
+**O que resta.** Quando o Necromante chega com a horda, a montagem dos corpos na página (ler o modelo, medir, tecer o pano)
+ainda faz quadros de 150 a 300 ms por uns 3 s neste computador. Não é compilação. Sem a extensão
+`KHR_parallel_shader_compile`, o three diz que tudo está pronto, e a compilação volta ao desenho, como antes.
+
+**Conferir.** `?bench=mundo&chega=mago|necromante|golem|alvorada|aventureiro|alquimista|guerreiro[,…]&em=ms&cada=ms`
+(`src/bench/ensaio-chegada.ts`) põe alguém ao lado do jogador na hora marcada e mede os quadros em `window.__chegadas`;
+`&dupla=1` deixa o Mago com os dois elementos. Medidas em docs/BENCHMARKS.md.
+
+## D-239 — O Artífice e a tecnomagia (marco 63, 23/12/2026)
+
+**Pedido.** Uma classe que usa tecnomagia para criar equipamentos. O guia, com as regras inteiras e onde mora cada uma, é
+[ARTIFICE.md](ARTIFICE.md); aqui ficam as escolhas e o motivo delas.
+
+- **A peça é um corpo, não um campo da skill.** Plantada, a peça é uma entidade com `invocacao.tecno` (dono, peças,
+  integridade); vestida, ela mora em `tecno.pecas` de quem a veste. O mesmo estado serve ao Artífice e ao aliado, porque
+  tem dono e portador separados. Duas peças no mesmo portador, ou plantadas a até 1 célula, são um encaixe: ninguém aperta
+  um botão para isso, e não há estado de "encaixado" para sair de compasso.
+- **O que cada peça faz é dado** (`artifice.json`, gerado por `tools/artifice/`): os golpes são skills internas, e a
+  passiva é uma lista curta que o combate lê. Nada de `if` por peça.
+- **A ultimate é um equipamento** (exceção à invocação só de Necromante e Druida, decidida pelo usuário). A máquina é um
+  corpo que anda sozinho ou um que alguém veste, e passar de um para o outro não muda a vida nem o tempo dela. Quem veste
+  leva 10% do dano. Dura 12 s nas 21; o que separa uma da outra é a vida (50%, 70% ou 100% da do Artífice).
+- **Preferência do Artífice.** O R dele sempre vence; o aliado usa E. Enquanto a máquina volta, a vaga fica reservada.
+- **Runas próprias.** Cada peça tem a sua, com a porca sextavada no centro, e o encaixe junta meia runa de cada uma. A cor
+  é a do elemento da skill.
+- **O arremesso é o de telecinese que já existia** (`telecinese_arremesso`): a peça que acaba vira a pilha de destroços
+  de `destrocos-soltos.ts`, com prazo e elemento. A classe não ganhou arremesso próprio.
+- **Nome.** O estilo "Artífice" do Alquimista virou "Provedor". O id `artifice` continua sendo o dele; a classe é
+  `tecnoartifice`.
+
+**Balanceamento.** O dano dos construtos subiu para 112% (`danoConstrutoPct`), porque a classe vencia, mas devagar. O tiro
+bloqueado passou a sair inteiro da integridade da Barreira (`bloqueioPct`): com 40%, dois Artífices se bloqueavam por mais
+de 13 s, contra a meta de 6 a 10.
+
+**Desempenho.** Os modelos são feitos por código, e montar uma máquina custava centenas de milissegundos no quadro em que
+ela nascia. Agora o forno (`cena3d/artifice/forno.ts`) monta as peças em passos curtos, junta cada máquina numa malha só
+por parte móvel e guarda o resultado; quem conjura depois recebe uma cópia. A medida está em
+[BENCHMARKS.md](BENCHMARKS.md).
+
+**Fora.** Fabricar itens para a mochila, e os modelos da classe no atlas 2D: no celular e sem placa de vídeo, o Artífice
+aparece com o corpo do Alquimista.
 
 ## D-238 — O limite de armadilhas não trava mais o ataque (23/12/2026)
 

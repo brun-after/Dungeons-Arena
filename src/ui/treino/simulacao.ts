@@ -134,6 +134,7 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
     legenda = chave === 'aliado' ? 'Imbuir aliado' : acao.nome;
     if (sequencia && id === chave) {
       if (formula) legenda = (indice === 0 ? 'Preparar · ' : 'Lançar · ') + acao.nome;
+      if (id.startsWith('construto_')) legenda = `${['Vestir', 'Plantar'][indice] ?? 'Desmontar'} · ${acao.nome}`;
       if (id === 'dardo_funesto') legenda = indice === 0 ? 'Primeira carga' : 'Segunda carga';
       if (id === 'forma_lobo' || id === 'forma_urso') legenda = indice === 0 ? acao.nome : 'Voltar à forma humana';
     }
@@ -175,7 +176,7 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
       eventos.length = 0;
     }
     // O veneno e a queimadura podem sobreviver à poça. Acompanhar ambos até acabarem.
-    const campos = estado.camposTaticos ?? [];
+    const campos = (estado.camposTaticos ?? []).filter(c => !c.construto); // Marco 63 (D-239): a parede é o próprio construto
     const circulos = estado.circulos ?? [];
     const solos = estado.solos ?? [];
     const frascos = estado.bombas ?? [];

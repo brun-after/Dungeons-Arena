@@ -288,6 +288,19 @@ limita a frequência e não envia bolsas/inventários privados. Áudio dos obser
 Na mesma sala, as câmeras usam a atualização normal do jogo e um único renderer. A visão normal continua
 como padrão; múltiplas câmeras aumentam o trabalho gráfico no aparelho que as ativa.
 
+## Missões e kits de classe
+
+Em **Jornada → Missões** ou no quadro da vila, **Evolução de classe** acompanha o personagem desde o nível 1.
+É uma missão fixa, sem opção de abandono e sem ocupar vaga. A cada dez níveis, do 10 ao 100, o personagem
+pode resgatar uma vez o kit daquele nível. Quem já passou por vários marcos pode escolher o mais recente
+e voltar aos anteriores quando quiser.
+
+Cada kit contém uma arma da família natural da classe e seis peças de armadura para cabeça, corpo, mãos,
+pernas, pés e capa. A linha é sempre a mesma, de raridade comum. Cada entrega segue o nível do marco.
+O resgate exige sete espaços livres na mochila e mantém o equipamento que o personagem já está usando.
+
+Use **Marcar no mapa** no diário ou no quadro para voltar a seguir qualquer missão aceita com destino conhecido.
+
 ## Vilas, viagem e forja (marco 38, 08/11/2026)
 
 - **Vilas.** Toda vila tem mercado, ferreiro e alquimista, cada um no seu prédio, com o atendente no balcão: a

@@ -19,7 +19,7 @@ function jogador(id: string) {
   if (!c) throw Error(id);
   return criarJogador(c, 'eu', 2, 5, ctx.balance);
 }
-const classes = ['mago', 'arqueiro', 'guerreiro', 'necromante', 'alquimista', 'aventureiro'];
+const classes = ['mago', 'arqueiro', 'guerreiro', 'necromante', 'alquimista', 'aventureiro', 'tecnoartifice'];
 const chao = (x: number) => x < 2.5 ? 0 : 60;
 function percurso(subir: boolean): Escalada {
   return { tipo: subir ? 'subir' : 'descer', deX: subir ? 2.18 : 2.82, deY: 5, paraX: subir ? 2.82 : 2.18, paraY: 5, niveis: 5, desdeTick: 10, ateTick: 76 };

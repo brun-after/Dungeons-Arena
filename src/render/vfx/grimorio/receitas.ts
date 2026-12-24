@@ -3,11 +3,11 @@
 import { arte } from './arte';
 import { FORMAS_MAGO } from './mago';
 import { FORMAS_TELECINESE } from './telecinese';
+import { COMBOS_ARTIFICE, FORMAS_ARTIFICE } from './artifice';
 import type { Forma } from './formas';
 import { receita } from './receita';
 export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
-  ...FORMAS_TELECINESE,
-  ...FORMAS_MAGO,
+  ...FORMAS_TELECINESE, ...FORMAS_MAGO, ...FORMAS_ARTIFICE,
   // Primária de classe
   forma_lobo: receita('mao', 'parabola', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'garra', arte('bicho', 'sangue', 'verde', 'salto')),
   forma_urso: receita('chao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'rocha', arte('onda', 'terra', 'verde')),
@@ -656,7 +656,7 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   caminho_de_prata: receita('selo', 'reta', 'golpe', 'trilha', 'nenhuma', 'ida', 'grande', 'caco', arte('linha', 'prata', 'gelo', 'salto')),
   vestir_filo: receita('chao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'grande', 'rocha', arte('casca', 'terra', 'prata'), true),
 };
-export const COMBOS: Readonly<Partial<Record<string, Forma>>> = {
+export const COMBOS: Readonly<Partial<Record<string, Forma>>> = { ...COMBOS_ARTIFICE,
   moedor_de_ferro: receita('mao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'arco_golpe', arte('anel', 'fisico', 'sagrado', 'espiral'), true),
   ariete: receita('chao', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'rocha', arte('area', 'terra', 'fisico', 'fissura', 'prisao')),
   terra_arrasada: receita('mao', 'varredura', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'gota_viva', arte('arco', 'sangue', 'terra', 'fissura', 'corte', 'chuva')),

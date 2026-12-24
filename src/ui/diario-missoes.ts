@@ -7,10 +7,11 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { ItemNaMochila } from '../entities/entidade';
 import { t, type ChaveTexto } from '../i18n';
 import type { AcaoDoMundo } from '../mundo/acoes';
-import type { AvisoDoMundo } from '../mundo/avisos';
-import { metaDa, type MissaoDoMundo } from '../mundo/missoes-mundo';
+import type { AvisoDoMundo, MarcosDeClasse } from '../mundo/avisos';
+import { destinoDaMissao, metaDa, type MissaoDoMundo } from '../mundo/missoes-mundo';
+import { INTERVALO_KIT, kitDeClasse } from '../progression/kits-de-classe';
 import type { Reino } from '../mundo/reino';
-import { painel, paragrafo } from './mundo-dialogos';
+import { botao, comChave, painel, paragrafo } from './mundo-dialogos';
 import './gestao-mundo.css';
 
 type Aviso<T extends AvisoDoMundo['tipo']> = Extract<AvisoDoMundo, { tipo: T }>;
@@ -19,11 +20,13 @@ export interface OpcoesDoDiario {
   ctx: ContextoSimulacao;
   reino: Reino;
   enviar: (acao: AcaoDoMundo) => void;
+  marcarMissao: (lugar: string, nome: string) => void;
   mochila: () => readonly ItemNaMochila[];
 }
 
 export interface DiarioDeMissoes {
   abrir(): void;
+  aberto(): boolean;
   /** A resposta da sala; só desenha se o diário foi aberto. */
   missoes(a: Aviso<'missoes'>): void;
   /** O progresso de uma missão (o diário aberto se atualiza). */
@@ -35,6 +38,65 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, text
   if (classe) e.className = classe;
   if (texto !== undefined) e.textContent = texto;
   return e;
+}
+
+export function botaoDeDestino(o: Pick<OpcoesDoDiario, 'reino' | 'marcarMissao'>, m: MissaoDoMundo, fechar: () => void): HTMLButtonElement[] {
+  const lugar = destinoDaMissao(o.reino, m);
+  if (!lugar) return [];
+  return [comChave(botao('Marcar no mapa', () => {
+    fechar();
+    o.marcarMissao(lugar, m.nome);
+  }), `mapa-${m.id}`)];
+}
+
+/** A missão fixa é separada das aceitas. Quem já passou por vários marcos pode escolher o kit. */
+export function mostrarMarcos(corpo: HTMLElement, o: Pick<OpcoesDoDiario, 'ctx' | 'enviar'>, a: MarcosDeClasse | undefined): void {
+  if (!a) return;
+  const classe = o.ctx.conteudo.classes.get(a.classe)?.nome ?? a.classe;
+  const max = o.ctx.balance.xp.nivelMax;
+  const disponiveis: number[] = [];
+  for (let n = INTERVALO_KIT; n <= Math.min(max, a.nivel); n += INTERVALO_KIT) {
+    if (!a.recebidos.includes(n)) disponiveis.unshift(n);
+  }
+  const proximo = (Math.floor(a.nivel / INTERVALO_KIT) + 1) * INTERVALO_KIT;
+  const nivel = disponiveis[0] ?? Math.min(proximo, max);
+  const kit = kitDeClasse(a.classe, nivel);
+  if (!kit) return;
+  const pronta = disponiveis.length > 0;
+  const card = el('section', 'missao-andamento marco-classe' + (pronta ? ' completa' : ''));
+  const topo = el('div', 'topo-missao');
+  topo.append(el('strong', undefined, `Evolução de classe · ${classe}`), el('span', 'tipo-missao', 'Missão fixa'));
+  card.append(topo);
+  corpo.append(card);
+  if (proximo > max && !pronta) {
+    card.append(el('p', undefined, 'Todos os kits de classe foram resgatados.'));
+    return;
+  }
+  if (proximo <= max) {
+    const progresso = el('progress');
+    progresso.max = INTERVALO_KIT;
+    progresso.value = a.nivel % INTERVALO_KIT;
+    progresso.setAttribute('aria-label', `Progresso até o nível ${proximo}`);
+    card.append(el('p', undefined, `Nível ${a.nivel} · Próximo kit no nível ${proximo}`), progresso);
+  }
+  const detalhes = el('details', 'detalhes-missao');
+  detalhes.append(el('summary', undefined, `${kit.nome} · Arma e armadura completa`));
+  const pecas = el('ul');
+  for (const id of kit.itens) pecas.append(el('li', undefined, o.ctx.conteudo.itens.get(id)?.nome ?? id));
+  detalhes.append(pecas);
+  card.append(detalhes);
+  if (!pronta) return;
+  const cabe = a.livres >= kit.itens.length;
+  if (!cabe) card.append(el('p', undefined, `O kit precisa de ${kit.itens.length} espaços na mochila. Você tem ${a.livres} livres.`));
+  const resgate = (n: number) => comChave(botao(`Resgatar kit de nível ${n}`, () => {
+    o.enviar({ a: 'missao', op: 'resgatarKit', nivel: n });
+  }, !cabe), `kit-${n}`);
+  card.append(resgate(nivel));
+  if (disponiveis.length > 1) {
+    const anteriores = el('details', 'detalhes-missao');
+    anteriores.append(el('summary', undefined, `Kits anteriores (${disponiveis.length - 1})`), ...disponiveis.slice(1).map(resgate));
+    card.append(anteriores);
+  }
 }
 
 function regioesDe(reino: Reino): Map<string, string> {
@@ -87,6 +149,7 @@ export function criarDiarioDeMissoes(o: OpcoesDoDiario): DiarioDeMissoes {
         corpo.append(paragrafo(t('diarioMissoes.carregando')));
         return;
       }
+      mostrarMarcos(corpo, o, a.marcos);
       corpo.append(paragrafo(t('diarioMissoes.texto', { n: a.ativas.length, max: a.ativasMax })));
       if (a.ativas.length === 0) {
         corpo.append(paragrafo(t('diarioMissoes.nenhuma')));
@@ -121,6 +184,7 @@ export function criarDiarioDeMissoes(o: OpcoesDoDiario): DiarioDeMissoes {
         detalhes.append(el('summary',undefined,'Recompensa e detalhes'));
         rodape.append(
           el('span', undefined, completa ? t('diarioMissoes.pronta', { onde: ondeEntregar(m) }) : t('diarioMissoes.progresso', { feito, meta })),
+          ...botaoDeDestino(o, m, () => { p.fechar(); }),
         );
         detalhes.append(
           el('span', undefined, t('diarioMissoes.recompensa', { ouro: m.recompensa.ouro, xp: m.recompensa.xp }) + (m.recompensa.itens.length ? ` · ${m.recompensa.itens.map((i) => itens.get(i)?.nome ?? i).join(', ')}` : '')),
@@ -142,6 +206,7 @@ export function criarDiarioDeMissoes(o: OpcoesDoDiario): DiarioDeMissoes {
   };
 
   return {
+    aberto: () => p.aberto(),
     abrir: () => {
       if (p.aberto()) { p.fechar(); return; }
       ultimo = null;

@@ -1090,7 +1090,7 @@
         "controle"
       ],
       "classe": "alquimista",
-      "nome": "Artífice",
+      "nome": "Provedor",
       "pesos": {
         "carisma": 0.65,
         "sabedoria": 0.35
@@ -1197,6 +1197,202 @@
           "porDegrau": 0,
           "base": 1,
           "desde": 4
+        }
+      ]
+    },
+    {
+      "id": "canhoneiro",
+      "eixos": [
+        "perfuracao",
+        "alvos"
+      ],
+      "classe": "tecnoartifice",
+      "nome": "Canhoneiro",
+      "pesos": {
+        "inteligencia": 0.65,
+        "destreza": 0.35
+      },
+      "efeitos": {
+        "dano": 0.55,
+        "area": 0.2
+      },
+      "texto": "O crítico tira até 0,5 s da recarga dos construtos.",
+      "ganchos": [
+        {
+          "quando": "aoCritico",
+          "efeito": {
+            "recargaClasseMs": 500
+          }
+        }
+      ],
+      "melhorias": [
+        {
+          "chave": "construtoDanoPct",
+          "porDegrau": 1.5
+        }
+      ]
+    },
+    {
+      "id": "blindado",
+      "eixos": [
+        "sustento",
+        "controle"
+      ],
+      "classe": "tecnoartifice",
+      "nome": "Blindado",
+      "pesos": {
+        "constituicao": 0.65,
+        "vontade": 0.35
+      },
+      "efeitos": {
+        "ehp": 0.5,
+        "sustain": 0.15
+      },
+      "texto": "Estados negativos duram até 25% menos em você.",
+      "ganchos": [
+        {
+          "quando": "passivo",
+          "efeito": {
+            "negativosMenosPct": 25
+          }
+        }
+      ],
+      "melhorias": [
+        {
+          "chave": "integridadePct",
+          "porDegrau": 2
+        },
+        {
+          "chave": "vestidoAbsorvePct",
+          "porDegrau": 0.75
+        }
+      ]
+    },
+    {
+      "id": "engenheiro_de_campo",
+      "eixos": [
+        "area",
+        "controle"
+      ],
+      "classe": "tecnoartifice",
+      "nome": "Engenheiro de Campo",
+      "pesos": {
+        "sabedoria": 0.65,
+        "inteligencia": 0.35
+      },
+      "efeitos": {
+        "area": 0.35,
+        "dano": 0.3,
+        "ehp": 0.15
+      },
+      "texto": "Golpes mágicos em área deixam os atingidos expostos (+8% de dano recebido) por 3 s.",
+      "ganchos": [
+        {
+          "quando": "aoAcertar",
+          "se": {
+            "tag": "area",
+            "tipoAtaque": "magico"
+          },
+          "efeito": {
+            "aplicar": {
+              "tipo": "exposto",
+              "duracaoMs": 3000,
+              "pct": 8
+            }
+          }
+        }
+      ],
+      "melhorias": [
+        {
+          "chave": "plantadoDuraPct",
+          "porDegrau": 3
+        },
+        {
+          "chave": "plantadoAlcance",
+          "porDegrau": 0.2,
+          "inteiro": true,
+          "desde": 5
+        }
+      ]
+    },
+    {
+      "id": "mecanico",
+      "eixos": [
+        "grupo",
+        "sustento"
+      ],
+      "classe": "tecnoartifice",
+      "nome": "Mecânico",
+      "pesos": {
+        "carisma": 0.65,
+        "sabedoria": 0.35
+      },
+      "efeitos": {
+        "suporte": 0.55,
+        "ehp": 0.2,
+        "dano": 0.1
+      },
+      "texto": "Ao usar a ultimate, aliados a até 6 células ganham um escudo por 5 s.",
+      "ganchos": [
+        {
+          "quando": "aoUsarUltimate",
+          "efeito": {
+            "aplicarAliados": {
+              "tipo": "escudo",
+              "valor": 8,
+              "duracaoMs": 5000
+            },
+            "raio": 6
+          }
+        }
+      ],
+      "melhorias": [
+        {
+          "chave": "consertoPct",
+          "porDegrau": 4
+        },
+        {
+          "chave": "consertoAliadosPct",
+          "porDegrau": 2
+        }
+      ]
+    },
+    {
+      "id": "sucateiro",
+      "eixos": [
+        "eco",
+        "alvos"
+      ],
+      "classe": "tecnoartifice",
+      "nome": "Sucateiro",
+      "pesos": {
+        "destreza": 0.65,
+        "vontade": 0.35
+      },
+      "efeitos": {
+        "cadencia": 0.35,
+        "dano": 0.35,
+        "ehp": 0.1
+      },
+      "texto": "Abater tira até 0,7 s da recarga dos construtos.",
+      "ganchos": [
+        {
+          "quando": "aoMatar",
+          "efeito": {
+            "recargaClasseMs": 700
+          }
+        }
+      ],
+      "melhorias": [
+        {
+          "chave": "destrocosExtras",
+          "porDegrau": 0.15,
+          "inteiro": true,
+          "desde": 4
+        },
+        {
+          "chave": "arremessoPct",
+          "porDegrau": 1.5
         }
       ]
     }

@@ -42,7 +42,7 @@ Qualquer fórmula pura ou mistura regenera vida a cada segundo, mesmo com o Alqu
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Vida máxima | 6% | 7% | 8% | 9% | 10% | 11% | 12% | 13% | 14% | 15% | 16% | 18% | 20% | 22% | 24% |
 
-Cada degrau dos cinco estilos aumenta a cura como nas outras habilidades de classe. O Suporte do Artífice aumenta a cura feita e a Recuperação do Mutagênico aumenta a cura recebida. O Grimório e a dica de Beber mostram a taxa do personagem antes de reduções temporárias, como veneno.
+Cada degrau dos cinco estilos aumenta a cura como nas outras habilidades de classe. O Suporte do Provedor (antes Artífice) aumenta a cura feita e a Recuperação do Mutagênico aumenta a cura recebida. O Grimório e a dica de Beber mostram a taxa do personagem antes de reduções temporárias, como veneno.
 
 Beber duas vezes acumula duas curas com prazos independentes. No nível 70, as duas doses completas somam 48% antes dos bônus. A terceira substitui a mais antiga. A Retorta de Fermentação prolonga cada dose para 8,4 s com a mesma taxa por segundo. A última parcela cobre os 0,4 s restantes.
 
@@ -119,5 +119,5 @@ Os seis buracos negros de Éter começam com raio de 4,225 células. O raio visu
 ## Validação reproduzível
 
 - `npx vitest run --maxWorkers=1 alquimista retorta-viva` verifica controles, combinações, classes, empréstimo, limites e visuais.
-- `npx tsx tools/balanceamento/alquimista.ts` mede os confrontos do Alquimista com as sementes e metas do simulador do projeto.
+- `npx tsx tools/balanceamento/recorte.ts` mede os confrontos do Alquimista (ou da classe dada, D-239) com as sementes e metas do simulador do projeto.
 - `npm run balancear:vias -- --smoke alquimista` exercita 25 perfis ordenados em três cenários no nível 80. O relatório completo de vias e as metas gerais continuam no CI.

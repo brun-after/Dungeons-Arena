@@ -59,6 +59,12 @@ export class MedidorCombate {
         f.usos++; f.mana += e.custoMana ?? 0; f.vida += e.custoVida ?? 0;
         m.manaGasta += e.custoMana ?? 0; m.vidaGasta += e.custoVida ?? 0;
       }
+      // Marco 63 (D-239): montar um construto cobra mana sem ser um golpe.
+      if (e.t === 'tecnomagia' && e.fase === 'vestiu' && e.custoMana !== undefined && e.id === this.jogadorId) {
+        const f = this.fonte(`construto_${e.pecas?.[0] ?? ''}`);
+        f.usos++; f.mana += e.custoMana;
+        m.manaGasta += e.custoMana;
+      }
       if (e.t === 'acaoCancelada' && e.atorId === this.jogadorId) m.cancelamentos++;
       if (e.t === 'acaoRecusada' && e.atorId === this.jogadorId) m.recusas[e.motivo] = (m.recusas[e.motivo] ?? 0) + 1;
       if (e.t === 'comboFeito' && e.id === this.jogadorId) m.combos++;

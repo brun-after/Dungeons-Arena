@@ -14,7 +14,7 @@ const doacao = {
 const estilos = {
   prismatico: { texto: 'Demolidor projeta cascalho nas rotas abertas.' },
   hermetico: { texto: 'Mutagênico recebe uma carapaça que o acompanha no desfecho.' },
-  artifice: { texto: 'Artífice ergue um abrigo de Retorta na borda.' },
+  artifice: { texto: 'Provedor ergue um abrigo de Retorta na borda.' },
   condensador: { texto: 'Destilador separa os resíduos das duas fórmulas em pontos distintos.' },
   andarilho_de_prata: { texto: 'Volátil abre uma rota de retirada na direção oposta à mira.' },
 };

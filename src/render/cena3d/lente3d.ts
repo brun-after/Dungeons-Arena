@@ -45,6 +45,11 @@ export class Lente3d {
     this.cena.add(m);
   }
 
+  /** O programa pronto antes do primeiro golpe que dobra o espaço (24/12/2026, D-239). */
+  preparar(r: THREE.WebGLRenderer): void {
+    r.compile(this.cena, this.camera);
+  }
+
   desenhar(r: THREE.WebGLRenderer, mundo: Container, lentes: readonly Lente[]): void {
     if (!lentes.length) return;
     r.getDrawingBufferSize(this.tela);

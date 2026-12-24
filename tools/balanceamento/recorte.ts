@@ -1,9 +1,9 @@
 // Recorte repetível das metas oficiais para calibrar os frascos sem mudar os critérios do jogo.
-// npx tsx tools/balanceamento/alquimista.ts
+// npx tsx tools/balanceamento/recorte.ts [classe]
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { chefe, equipar, mediana, pvpLivre, sequencia } from './simulador';
 
-const classe = 'alquimista';
+const classe = process.argv[2] ?? 'alquimista';
 const metas = BALANCE_PADRAO.metas;
 const sementes = Array.from({length:8},(_,i)=>1000+i*7919);
 const arredondar = (n:number) => Math.round(n*100)/100;

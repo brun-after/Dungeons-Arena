@@ -5,7 +5,7 @@ import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { gerarContratos } from '../../src/mundo/gerar-missoes';
 import { EscoltasDaRegiao } from '../../src/mundo/escoltas';
 import { EncontrosDeMissao } from '../../src/mundo/encontros-de-missao';
-import { aceitarMissao, entregarMissao, progredirMissoes } from '../../src/mundo/missoes-mundo';
+import { aceitarMissao, destinoDaMissao, entregarMissao, progredirMissoes } from '../../src/mundo/missoes-mundo';
 import { fichaNova, lerFichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { reinoDoConteudo } from '../../src/mundo/reino';
 import { idDoInimigo } from '../../src/world/populacao';
@@ -29,6 +29,27 @@ describe('contratos procedurais', () => {
     for (const m of ofertas) {
       const extra = m.experiencia === 'nivel' ? base.nivel * 16 : 0;
       expect(m.recompensa.xp).toBe(40 + 28 * 12 + extra + 1331);
+    }
+  });
+
+  it('mantém os destinos após reabrir a ficha e omite a marcação sem local definido', () => {
+    const ficha = obter(fichaNova(ctx, reino, 'mago', 'Iara', 'teste'));
+    const contratos = gerarContratos(base, 12);
+    ficha.missoes.ativas = contratos.map(contrato => ({ id: contrato.id, contrato, dia: 1, progresso: 0 }));
+    const salva = obter(lerFichaDoMundo(JSON.parse(JSON.stringify(ficha)), reino));
+    expect(salva.missoes.ativas).toHaveLength(contratos.length);
+    for (const ativa of salva.missoes.ativas) {
+      const m = obter(ativa.contrato);
+      const lugar = destinoDaMissao(reino, m);
+      if (m.alvo.tipo === 'entregar' && !m.alvo.comprador) expect(lugar).toBeNull();
+      else expect(lugar, m.nome).toMatch(/^(regiao|masmorra|covil):.+/);
+      if (m.alvo.tipo === 'cacar' && m.alvo.regiao) expect(lugar).toBe('regiao:' + regiao.id);
+      if (m.destinoSugerido) {
+        const antigo = { ...m };
+        delete antigo.destinoSugerido;
+        expect(destinoDaMissao(reino, antigo)).toBe(lugar);
+      }
+      expect(lugar).toBe(destinoDaMissao(reino, obter(contratos.find(x => x.id === ativa.id))));
     }
   });
 

@@ -49,6 +49,35 @@ function geometria(tipo: Peca['modelo']): THREE.BufferGeometry {
   return g;
 }
 
+/** Marco 63 (23/12/2026, D-239): a engrenagem da sucata, deitada: oito dentes, o aro rebaixado e o furo. */
+function engrenagem(): THREE.BufferGeometry {
+  const N = 32, pontos: number[] = [], cores: number[] = [];
+  const quina = (r: number, i: number, y: number) => new THREE.Vector3(r * Math.cos(i * 2 * Math.PI / N), y, r * Math.sin(i * 2 * Math.PI / N));
+  const quadro = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, luz: number) => {
+    for (const p of [a, b, c, a, c, d]) { pontos.push(p.x, p.y, p.z); cores.push(luz, luz, luz); }
+  };
+  const fora = (i: number) => i % 4 < 2 ? 0.215 : 0.162, FURO = 0.058, ARO = 0.128, H = 0.045, FUNDO = 0.018;
+  for (let i = 0; i < N; i++) {
+    const j = i + 1, r = fora(i);
+    for (const s of [1, -1]) {
+      const [a, b] = s > 0 ? [j, i] : [i, j];
+      quadro(quina(ARO, a, s * H), quina(r, a, s * H), quina(r, b, s * H), quina(ARO, b, s * H), 1.32);
+      quadro(quina(FURO, a, s * FUNDO), quina(ARO, a, s * H), quina(ARO, b, s * H), quina(FURO, b, s * FUNDO), 0.8);
+    }
+    quadro(quina(r, i, -H), quina(r, i, H), quina(r, j, H), quina(r, j, -H), 0.95);
+    quadro(quina(FURO, j, -FUNDO), quina(FURO, j, FUNDO), quina(FURO, i, FUNDO), quina(FURO, i, -FUNDO), 0.35);
+    // O flanco do dente, onde o raio muda.
+    const q = fora(j % N);
+    if (q < r) quadro(quina(r, j, -H), quina(r, j, H), quina(q, j, H), quina(q, j, -H), 0.7);
+    else if (q > r) quadro(quina(q, j, -H), quina(q, j, H), quina(r, j, H), quina(r, j, -H), 0.7);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pontos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 function lote(g: THREE.BufferGeometry, m: THREE.Material) {
   const malha = new THREE.InstancedMesh(g, m, 128);
   malha.frustumCulled = false;
@@ -81,6 +110,7 @@ export class Destrocos3d {
   private readonly modelos = {
     tala: lote(geometria('tala'), this.material), bloco: lote(geometria('bloco'), this.material),
     prisma: lote(geometria('prisma'), this.material), caco: lote(geometria('caco'), this.material),
+    engrenagem: lote(engrenagem(), this.material),
   };
   private readonly sombras = lote(new THREE.CircleGeometry(1, 10).rotateX(-Math.PI / 2), this.sombra);
   private readonly lotes = [...Object.values(this.modelos), this.sombras];

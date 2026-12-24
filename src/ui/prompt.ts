@@ -16,6 +16,7 @@ import { acabouDeSoltar } from '../world/objetos';
 import { destinoDaPorta, esperaNaPorta, naSaidaAberta } from '../world/portas';
 import { textoDoChefe } from './chefe-da-fase';
 import { textoMontaria } from './montaria-druida';
+import { textoTecnomagia } from './tecnomagia';
 import { icone } from './icones';
 
 const INTERVALO_MS = 200;
@@ -39,7 +40,7 @@ export function criarPrompt(ctx: ContextoSimulacao, idLocal: string, toque: bool
   const texto = (estado: EstadoJogo): string => {
     const eu = estado.entidades.find((e) => e.id === idLocal);
     if (!eu || eu.morto || eu.interacao) return '';
-    const montaria = textoMontaria(estado, ctx, eu, tecla());
+    const montaria = textoMontaria(estado, ctx, eu, tecla()) || textoTecnomagia(estado, ctx, eu, tecla());
     if (montaria || !eu.bolsa) return montaria;
     // Marco 53 (22/11/2026, D-203): parado sobre o que acabou de soltar, o aviso de que ainda não se recolhe.
     if (estado.objetos.some((x) => x.x === eu.x && x.y === eu.y && acabouDeSoltar(x, eu.id, estado.tick))) return t('prompt.acabouDeSoltar');
