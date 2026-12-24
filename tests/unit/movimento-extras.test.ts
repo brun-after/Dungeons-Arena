@@ -2,7 +2,10 @@
 // Âncora com o eco, os marcos elementais (a queda do salto, a armadilha do recuo, os tiros na corda), a Arremetida no ponto
 // mirado e (marco 61) a Disparada do Druida no nível 30.
 import { describe, expect, it } from 'vitest';
+import { iniciarAcao } from '../../src/combat/acao';
+import { aplicarEfeito } from '../../src/combat/efeitos';
 import { movimentoAtivo } from '../../src/combat/movimento-classe';
+import { construirEfeito } from '../../src/combat/registro-efeitos';
 import type { Comando } from '../../src/core/comandos';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
@@ -18,9 +21,11 @@ const obter = <T,>(v: T | undefined | null): T => {
   if (v === undefined || v === null) throw new Error('ausente');
   return v;
 };
-const ctx = contexto(faseDeTexto(SALA_ABERTA));
+const ctxCampanha = contexto(faseDeTexto(SALA_ABERTA));
+const ctxMundo = contexto(faseDeTexto(SALA_ABERTA), undefined, 'mundo');
+const ctx = ctxCampanha;
 
-function cena(classe: string, nivel = 1) {
+function cena(classe: string, nivel = 1, ctx = ctxCampanha) {
   const estado = criarEstado({ semente: 3, faseId: ctx.fase.id });
   const j = criarJogador(obter(CONTEUDO.classes.get(classe)), 'j', 2, 5, ctx.balance);
   j.nivel = nivel;
@@ -274,6 +279,76 @@ describe('movimento da classe: o que cada mecânica faz (D-168)', () => {
     a.j.olhando = 'E';
     a.passo([{ t: 'movimentoClasse', dx: 1000, dy: 0 }]);
     expect(a.estado.armadilhas.some((x) => x.donoId === 'j' && x.x === 2 && x.y === 5 && x.elemento === 'raio')).toBe(true);
+  });
+
+  // 23/12/2026 (D-238): as armadilhas do salto passavam do limite do modo e travavam até o tiro básico.
+  describe('a armadilha do Salto para Trás e o limite do modo', () => {
+    const limite = ctxMundo.modo.limites.armadilhasPorJogador;
+    const PONTOS = [[2, 3], [9, 3], [2, 8], [9, 8]] as const;
+
+    function arqueiro(nivel = 30) {
+      const c = cena('arqueiro', nivel, ctxMundo);
+      c.ativar('salto_atras');
+      /** Salta a partir de (x, y), com a carga cheia; devolve se saltou. */
+      const saltar = (x: number, y: number) => {
+        posicionar(c.j, x, y);
+        if (c.j.movimentoClasse) c.j.movimentoClasse.cargas = {};
+        c.eventos.length = 0;
+        c.passo([{ t: 'movimentoClasse' }]);
+        const saltou = c.eventos.some((e) => e.t === 'deslocado' && e.id === 'j' && e.causa === 'recuo');
+        c.passo([], 600);
+        return saltou;
+      };
+      const deSkill = (x: number, y: number) => {
+        aplicarEfeito(c.estado, ctxMundo, c.j, construirEfeito('armadilha', { valor: 6, duracaoMs: 60_000 }), { id: 'j', x: c.j.x, y: c.j.y }, { x, y }, c.eventos);
+      };
+      const lugares = () => c.estado.armadilhas.filter((a) => a.donoId === 'j').map((a) => [a.x, a.y]);
+      return { ...c, saltar, deSkill, lugares };
+    }
+
+    it('quatro saltos em lugares diferentes: a mais antiga sai e o tiro básico segue saindo', () => {
+      const c = arqueiro();
+      for (const [x, y] of PONTOS) expect(c.saltar(x, y)).toBe(true);
+      expect(limite).toBe(3);
+      expect(c.lugares()).toEqual(PONTOS.slice(1));
+      const alvo = c.orc(c.j.x, c.j.y > 5 ? c.j.y - 3 : c.j.y + 3);
+      c.eventos.length = 0;
+      expect(iniciarAcao(c.estado, ctxMundo, c.j, c.j.ataqueBasico, alvo.id, c.eventos)).toBe(true);
+      expect(c.eventos.some((e) => e.t === 'acaoRecusada')).toBe(false);
+    });
+
+    it('com armadilhas de skill no chão, só a do salto dá lugar', () => {
+      const c = arqueiro();
+      c.deSkill(5, 5);
+      c.deSkill(6, 5);
+      expect(c.saltar(2, 3)).toBe(true);
+      expect(c.saltar(9, 3)).toBe(true);
+      expect(c.lugares()).toEqual([[5, 5], [6, 5], [9, 3]]);
+    });
+
+    it('com o limite tomado por armadilhas de skill, salta sem deixar outra', () => {
+      const c = arqueiro();
+      for (let i = 0; i < limite; i++) c.deSkill(4 + i, 5);
+      const antes = c.lugares();
+      expect(antes).toHaveLength(limite);
+      expect(c.saltar(2, 3)).toBe(true);
+      expect(c.lugares()).toEqual(antes);
+    });
+
+    it('não tira a armadilha do salto de outro Arqueiro', () => {
+      const c = arqueiro();
+      c.saltar(5, 6);
+      obter(c.estado.armadilhas[0]).donoId = 'outro';
+      for (const [x, y] of PONTOS) c.saltar(x, y);
+      expect(c.estado.armadilhas.filter((a) => a.donoId === 'outro')).toHaveLength(1);
+      expect(c.lugares()).toHaveLength(limite);
+    });
+
+    it('antes do nível 30 o salto não deixa armadilha', () => {
+      const c = arqueiro(20);
+      for (const [x, y] of PONTOS) expect(c.saltar(x, y)).toBe(true);
+      expect(c.lugares()).toEqual([]);
+    });
   });
 
   it('balançando na corda da Chegada, o Arqueiro atira sozinho no inimigo perto; no nível 30, com o elemento', () => {

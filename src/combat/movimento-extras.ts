@@ -21,7 +21,7 @@ import { passavel } from '../world/fase';
 import { corpoCabe } from '../world/corpo';
 import { segmentoCruza } from './circulos/tipos';
 import { aplicarEfeito } from './efeitos';
-import { causarDano } from './efeitos-fluxo';
+import { causarDano, contarArmadilhas, limiteDeArmadilhas } from './efeitos-fluxo';
 import { runaPadrao } from './encaixe-runa';
 import { chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
@@ -117,12 +117,23 @@ export function deixarEco(estado: EstadoJogo, ctx: ContextoSimulacao, mago: Enti
   mago.invisivelAteTick = Math.max(mago.invisivelAteTick, tick + ticksDe(b.invisivelMs));
 }
 
-/** A armadilha do Salto para Trás: no ponto de onde saiu, da ponta do Arqueiro (a do Físico explode). */
+/**
+ * A armadilha do Salto para Trás: no ponto de onde saiu, da ponta do Arqueiro (a do Físico explode). 23/12/2026 (D-238):
+ * conta no limite do modo; cheio, sai a mais antiga do próprio salto. Se só há armadilhas de skill (que custaram mana e
+ * recarga), elas ficam e o salto não deixa outra. O salto em si nunca é recusado por isso.
+ */
 export function armadilhaDoRecuo(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, c: Celula, ponta: PontaElemental, saida: EventoSimulacao[]): void {
   if (!passavel(ctx.fase, c.x, c.y) || estado.armadilhas.some((a) => armadilhaCobre(a, c.x, c.y))) return;
+  for (let sobra = contarArmadilhas(estado, dono.id) + 1 - limiteDeArmadilhas(ctx, dono); sobra > 0; sobra--) {
+    // A lista está na ordem em que foram postas: a primeira é a mais antiga.
+    const antiga = estado.armadilhas.findIndex((a) => a.doRecuo && a.donoId === dono.id);
+    if (antiga < 0) return;
+    estado.armadilhas.splice(antiga, 1);
+  }
   const r = ctx.balance.movimentoClasse.armadilhaRecuo;
   const id = estado.proximoId++;
   estado.armadilhas.push({
+    doRecuo: true,
     ...(ponta !== 'fisico' && { elemento: ponta }),
     id,
     donoId: dono.id,
