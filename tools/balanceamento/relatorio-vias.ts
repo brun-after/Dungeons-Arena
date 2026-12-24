@@ -18,6 +18,7 @@ const nomeNaReferencia: Readonly<Record<string,string>> = {
   'Salto de Mina': 'Miragem', Simbiose: 'Arquiteto de Selos', 'Antídoto Reverso': 'Câmara de Vácuo',
   Exalação: 'Espelho de Prata', 'Ampola Bipartida': 'Engenheiro de Cerco',
   'Turbina de Escolta': 'Mecânico Nômade', 'Destilação a Vapor': 'Névoa Metálica',
+  Provedor: 'Artífice',
 };
 // O Artífice (marco 63, D-239) nasceu depois da referência: entra na dispersão e na faixa, sem a coluna do antes.
 const SEM_REFERENCIA: ReadonlySet<string> = new Set(['tecnoartifice']);
@@ -90,8 +91,9 @@ export function relatorio(amostras: Amostra[], registrar: boolean) {
       const p = am[0]?.p;
       if (!p || p.classe !== classe) continue;
       const perfil = p.outra ? AJUSTES_DUPLAS[nome] : AJUSTES_VIAS[p.via];
-      const antes = anterior[nomeNaReferencia[nome] ?? nome];
-      if (!perfil || (antes === undefined && !SEM_REFERENCIA.has(classe))) throw Error(nome);
+      // Um nome da classe nova pode repetir o de uma via antiga de outra classe: sem referência, nem se procura.
+      const nova = SEM_REFERENCIA.has(classe), antes = nova ? undefined : anterior[nomeNaReferencia[nome] ?? nome];
+      if (!perfil || (antes === undefined && !nova)) throw Error(nome);
       const rs = am.flatMap(a => a.dados);
       if (rs.length !== (p.outra ? 48 : 24) || new Set(am.map(a => a.p.via)).size !== (p.outra ? 2 : 1)) throw Error('Cobertura de ' + nome);
       const pontos = nota(rs);

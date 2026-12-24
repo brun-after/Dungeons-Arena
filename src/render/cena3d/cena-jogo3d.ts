@@ -117,6 +117,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const acampamentos = new Acampamentos3d(palco.cena, altura);
   const materia = new Materia3d(palco.cena, altura);
   const lente = new Lente3d();
+  lente.preparar(palco.renderer);
   const portais = new Portais3d(palco.cena, altura);
   const vivos = new Vivos3d(palco.renderer, palco.cena, palco.camera, altura, o.sombras);
   const retorta = new Retorta3d(palco.cena, altura, e => vivos.pes(e.id));

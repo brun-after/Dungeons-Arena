@@ -37,26 +37,36 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   const map = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
   map.needsUpdate = true;
   const materiais: THREE.Material[] = [];
-  const incluir = (m: THREE.Material, tipo: 'comum' | 'lote' | 'flora' = 'comum') => {
+  const incluir = (m: THREE.Material, tipo: 'comum' | 'lote' | 'flora' = 'comum'): THREE.Mesh => {
     materiais.push(m);
+    let malha: THREE.Mesh;
     if (tipo === 'lote' || tipo === 'flora') {
       const lote = new THREE.InstancedMesh(geometria, m, 1);
       if (tipo === 'flora') lote.setColorAt(0, new THREE.Color());
-      grupo.add(lote);
-    } else grupo.add(new THREE.Mesh(geometria, m));
+      malha = lote;
+    } else malha = new THREE.Mesh(geometria, m);
+    grupo.add(malha);
+    return malha;
+  };
+  /** A sombra tem um programa só dela, que nem `compileAsync` prepara: nasce quando o sol desenha a peça. */
+  const projetar = (malha: THREE.Mesh) => {
+    malha.castShadow = true;
+    malha.frustumCulled = false;
+    (malha.material as THREE.Material).shadowSide = THREE.DoubleSide;
   };
   const lado = THREE.DoubleSide;
   // Piso antes e depois de receber a textura, penhascos, paredes e placas de monstros.
   incluir(new THREE.MeshLambertMaterial());
   incluir(new THREE.MeshLambertMaterial({ map }));
-  incluir(new THREE.MeshLambertMaterial({ side: lado }));
+  projetar(incluir(new THREE.MeshLambertMaterial({ map, side: lado })));
+  projetar(incluir(new THREE.MeshLambertMaterial({ side: lado })));
   incluir(materialDosPenhascos());
   incluir(new THREE.MeshLambertMaterial({ map, side: lado, alphaTest: 0.5 }));
   // Telhados translúcidos são desenhados por dentro e por fora.
   for (const side of [THREE.BackSide, THREE.FrontSide] as const) {
     incluir(new THREE.MeshLambertMaterial({ map, side, transparent: true }));
   }
-  incluir(new THREE.MeshLambertMaterial({ map, alphaTest: 0.4, vertexColors: true }), 'flora');
+  projetar(incluir(new THREE.MeshLambertMaterial({ map, alphaTest: 0.4, vertexColors: true }), 'flora'));
   incluir(new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true }), 'lote');
   incluir(new THREE.MeshLambertMaterial({ vertexColors: true }), 'flora');
   incluir(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), 'flora');
@@ -77,12 +87,16 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   piso.rotation.x = Math.PI / 2; // A câmera do recorte olha ao longo de Z.
   materiais.push(piso.material);
   grupo.add(piso);
-  const placa = new THREE.SpriteMaterial({ map, alphaTest: 0.4, transparent: false });
-  materiais.push(placa);
-  grupo.add(new THREE.Sprite(placa));
+  // As placas do cenário (opacas) e as dos enfeites.
+  for (const transparent of [false, true]) {
+    const placa = new THREE.SpriteMaterial({ map, alphaTest: 0.4, transparent });
+    materiais.push(placa);
+    grupo.add(new THREE.Sprite(placa));
+  }
   // O elenco já prepara o esqueleto. A arma, o metal e as duas versões da silhueta
   // só apareciam depois, quando o personagem equipava algo ou passava atrás de uma árvore.
   incluir(new THREE.MeshStandardMaterial());
+  incluir(new THREE.MeshStandardMaterial({ vertexColors: true }));
   incluir(new THREE.MeshStandardMaterial({ map, roughnessMap: map }));
   incluir(new THREE.MeshBasicMaterial({ transparent: true }));
   const contorno = new THREE.MeshBasicMaterial({ transparent: true });
@@ -98,16 +112,24 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   grupo.add(corpo);
   // Os GLBs combinam cores RGBA nos vértices e mapas de metal/rugosidade.
   // Mesmo com o programa pronto, o driver especializa o primeiro desenho de cada variante.
+  const vestir = (o: THREE.MeshStandardMaterialParameters) => {
+    const m = new THREE.MeshStandardMaterial(o);
+    materiais.push(m);
+    const parte = new THREE.SkinnedMesh(pele, m);
+    parte.bind(corpo.skeleton);
+    grupo.add(parte);
+  };
   for (const vertexColors of [false, true]) {
     for (const metal of [false, true]) {
-      const m = new THREE.MeshStandardMaterial({ map, vertexColors, side: lado,
-        metalnessMap: metal ? map : null, roughnessMap: metal ? map : null });
-      materiais.push(m);
-      const parte = new THREE.SkinnedMesh(pele, m);
-      parte.bind(corpo.skeleton);
-      grupo.add(parte);
+      vestir({ map, vertexColors, side: lado, metalnessMap: metal ? map : null, roughnessMap: metal ? map : null });
     }
   }
+  // 24/12/2026 (D-239): a roupa sombria presa ao corpo (vivos/sombrio-base.ts): o metal gasto, a cor lisa, a parte acesa e
+  // o painel com luz própria. Apareciam um a um no meio da luta, com quem entrava na tela.
+  vestir({ map, roughnessMap: map, side: lado });
+  vestir({ side: lado });
+  vestir({});
+  vestir({ map, emissiveMap: map });
   // Marco 63 (23/12/2026, D-239): os dois programas da tecnomagia. Qualquer pessoa pode encontrar um Artífice, então todos
   // os preparam: sem isto, o primeiro construto visto parava o quadro.
   const tecno = pele.clone(), uniformes = novosUniformesTecno();
@@ -139,12 +161,17 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
     const porLote = 4;
     const recorte = new THREE.Vector4();
     const tamanho = new THREE.Vector2();
+    const sois: THREE.DirectionalLight[] = [];
+    cena.traverse((o) => { if (o instanceof THREE.DirectionalLight && o.castShadow) sois.push(o); });
+    const refazerSombra = () => { for (const s of sois) s.shadow.needsUpdate = true; };
     for (let inicio = 0; inicio < grupo.children.length; inicio += porLote) {
       if (encerrado() || gl.isContextLost()) return;
       grupo.children.forEach((filho, i) => { filho.visible = i >= inicio && i < inicio + porLote; });
       renderer.getScissor(recorte);
       const recortando = renderer.getScissorTest();
       cena.add(grupo);
+      const projeta = grupo.children.some((o) => o.visible && o.castShadow);
+      if (projeta) refazerSombra();
       try {
         renderer.setScissorTest(true);
         renderer.getSize(tamanho);
@@ -154,6 +181,7 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
         cena.remove(grupo);
         renderer.setScissor(recorte);
         renderer.setScissorTest(recortando);
+        if (projeta) refazerSombra(); // A do lote de preparo não fica no mapa.
       }
       if ('fenceSync' in gl) await esperarGpu(gl);
     }
