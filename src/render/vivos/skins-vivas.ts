@@ -2,8 +2,7 @@
 // catálogo e o código de cada uma ficam em entities/skins.ts. Cada skin vira uma "classe" do palco com a chave
 // `skin:<id>`: o rig da classe dela, a veste fixa e a arma própria, sem o equipamento.
 
-import type * as THREE from 'three';
-import type { PecaSombria } from './armaduras-sombrias';
+import type { Veste } from './sombrio-base';
 import { vesteDoCeifador } from './skin-ceifador';
 import { ALTURA_DO_CEIFADOR } from './skin-ceifador-medidas';
 import { vesteDaSombraRubra } from './skin-mago';
@@ -24,7 +23,7 @@ export interface SkinViva {
    * inclina para a frente conforme ganha velocidade (palco-vivo.ts).
    */
   voo?: boolean;
-  veste: (ossos: { get(nome: string): THREE.Bone | undefined }) => PecaSombria;
+  veste: Veste;
   arma: { modelo: string; grau: number } | null;
 }
 

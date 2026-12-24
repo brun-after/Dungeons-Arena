@@ -128,7 +128,7 @@ export class Vivos3d implements PalcoDosVivos {
   preparar(modelo: string, classe = modelo): void {
     if (classe === 'aventureiro') void this.astrais.preparar(this.renderer, this.camera);
     if (classe === 'mago') this.aquecerPassadas();
-    if (this.suporta(modelo)) this.elenco.base(modelo);
+    if (this.suporta(modelo)) this.elenco.base(modelo, true);
   }
 
   /**

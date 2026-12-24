@@ -4,11 +4,12 @@
 // do capuz, os dois olhos pálidos acesos e as presas compridas.
 
 import * as THREE from 'three';
+import type { Etapas } from './montagem-em-fatias';
 import { vesteDoServoBase } from './skin-ceifador';
 import { aceso, grupoEm, liso, type Ossos, type PecaSombria } from './sombrio-base';
 
-export function vesteDoServo(ossos: Ossos): PecaSombria {
-  const { extras, esconder, corpo: c } = vesteDoServoBase(ossos);
+export function* vesteDoServo(ossos: Ossos): Etapas<PecaSombria> {
+  const { extras, esconder, corpo: c } = yield* vesteDoServoBase(ossos);
   // a frente da cabeça é +z; os olhos inclinados para dentro e as presas descendo do escuro
   const rosto = grupoEm(c, c.p('Head'));
   const olho = aceso(0xe8ecd8, 2);

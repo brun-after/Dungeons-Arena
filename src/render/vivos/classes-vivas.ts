@@ -14,7 +14,7 @@ import { chaveDaQuimera, COMBINACOES, porteDaQuimera, posturaDaQuimera, vesteDaQ
 import type { AparenciaEquipada } from '../../entities/entidade';
 import type { EstadoPersonagem } from '../quadros-personagem';
 import type { PecaDeArmadura } from '../equipamento-3d';
-import type { PecaSombria } from './armaduras-sombrias';
+import type { Veste } from './sombrio-base';
 import type { Realce } from './vestes-vivas';
 import { CHEFES, CHEFES_DE_GEOMETRIA } from './chefes-vivos';
 import { PROCS_FILO } from './filo';
@@ -34,7 +34,8 @@ export interface Classe {
   altura: number;
   largura: number;
   clipes: Record<'parado' | 'andar' | 'golpe' | 'conjurar' | 'morte', string>;
-  veste: ((ossos: { get(nome: string): THREE.Bone | undefined }) => PecaSombria) | null;
+  /** 24/12/2026 (D-241): a veste pesada (o Ceifador, o Servo) sai em etapas, com um quadro entre elas. */
+  veste: Veste | null;
   arma: { modelo: string; grau: number } | null;
   tingir?: Readonly<Record<string, number>> | undefined;
   /** 06/11/2026: o corpo acima do chão (anda no ar) e o ciclo do andar mais longo (cada passo cobre `passada` vezes o chão). */

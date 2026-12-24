@@ -5,7 +5,7 @@
 // Marco 45 (16/11/2026, D-182): os governantes das dimensões de Filo (filo/humanos-*.ts) e os chefes de geometria.
 
 import * as THREE from 'three';
-import { aceso, Corpo, liso, type Ossos, type PecaSombria } from './sombrio-base';
+import { aceso, Corpo, liso, type Ossos, type PecaSombria, type Veste } from './sombrio-base';
 import { coroa } from './pecas-sombrias';
 import { KITS_DAS_CLASSES } from './kits-classes';
 import { PECAS_DE_ARMADURA } from '../equipamento-3d';
@@ -21,7 +21,7 @@ export interface Chefe {
   parado: string;
   golpe: string;
   arma: { modelo: string; grau: number } | null;
-  veste: (ossos: Ossos) => PecaSombria;
+  veste: Veste;
   /** A cor nova dos materiais do rig cujo nome contém a chave (a pele carbonizada, o pano do lodo). */
   tingir?: Readonly<Record<string, number>>;
 }
