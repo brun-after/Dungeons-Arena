@@ -1,4 +1,4 @@
-// O Braço de Colosso (marco 63, 23/12/2026, D-237): o mesmo braço serve no Artífice, onde é grande demais, e no
+// O Braço de Colosso (marco 63, 23/12/2026, D-239): o mesmo braço serve no Artífice, onde é grande demais, e no
 // exoesqueleto, que é o dono dele. Cada parte aponta para +Z e tem as costas para +Y; os dedos fecham para -Y. A pose sai
 // de um ponto só: onde o punho está.
 
@@ -16,7 +16,7 @@ export function fazerBraco(s: number, lado: 1 | -1 = -1, cano = false): Braco {
   const deitado = (r0: number, r1: number, h: number, m: THREE.Material, x: number, y: number, z: number, n = 7) => em(cil(r0 * s, r1 * s, h * s, m, n), x * s, y * s, z * s, Q);
   const anel = (r: number, t: number, m: THREE.Material, z: number) => em(aro(r * s, t * s, m), 0, 0, z * s);
   // o ombro: a cúpula de chapa com a roda dentada do lado de fora
-  const cupula = malha(new THREE.SphereGeometry(0.27 * s, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), M.chapa);
+  const cupula = malha(() => new THREE.SphereGeometry(0.27 * s, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.58), M.chapa);
   const ombro = junto(em(cupula, 0, 0.02 * s, 0), em(aro(0.265 * s, 0.026 * s, M.latao), 0, -0.02 * s, 0, Q), roda(0.2, 0.06, M.latao, lado * 0.23), roda(0.16, 0.05, M.aco, -lado * 0.2), eixo(0.075, 0.56, M.escuro), em(aro(0.105 * s, 0.018 * s, luz), lado * 0.275 * s, 0, 0, 0, Q),
     ...[0.5, 1.6, 2.7, 3.8, 4.9, 6].map((a) => pedra(0.024 * s, M.cobre, Math.cos(a) * 0.235 * s, 0.13 * s, Math.sin(a) * 0.235 * s)));
   // o braço: dois pistões e a haste de luz que os segura

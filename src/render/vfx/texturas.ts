@@ -33,7 +33,7 @@ export const TEXTURAS_RICAS = [
   ...ESTAMPAS,
   // As cinco células livres no fim da última linha. Mantém a posição das demais.
   ...DEDOS_CURVADOS,
-  // Marco 63 (23/12/2026, D-237): o Artífice: a runa da classe, as sete da tecnomagia e a engrenagem dos destroços.
+  // Marco 63 (23/12/2026, D-239): o Artífice: a runa da classe, as sete da tecnomagia e a engrenagem dos destroços.
   'runa_tecnoartifice', 'tec_canhao', 'tec_barreira', 'tec_bobina', 'tec_fole', 'tec_braco', 'tec_serra', 'tec_lente', 'engrenagem',
 ] as const;
 export type TexturaRica = (typeof TEXTURAS_RICAS)[number];

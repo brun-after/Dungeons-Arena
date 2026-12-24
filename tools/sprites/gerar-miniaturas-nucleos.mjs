@@ -1,5 +1,5 @@
 // node tools/sprites/gerar-miniaturas-nucleos.mjs
-// Marco 63 (23/12/2026, D-237): grava as miniaturas dos Núcleos do Artífice em src/assets/inventario/.
+// Marco 63 (23/12/2026, D-239): grava as miniaturas dos Núcleos do Artífice em src/assets/inventario/.
 import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';

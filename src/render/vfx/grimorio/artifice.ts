@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): o traço de cada golpe do Artífice. A matéria é a da runa que o acende (o estampido, a
+// Marco 63 (23/12/2026, D-239): o traço de cada golpe do Artífice. A matéria é a da runa que o acende (o estampido, a
 // placa, o som, o vapor, o punho, os dentes, a luz) e o gesto é o da forma do golpe, lida dos dados. A peça em 3D já é o
 // corpo do golpe, então aqui nada tem marca nem permanência.
 import dados from '../../../data/artifice.json';

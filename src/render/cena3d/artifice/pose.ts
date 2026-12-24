@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): tudo o que um modelo da tecnomagia precisa saber para se pôr no lugar. A pose é pura:
+// Marco 63 (23/12/2026, D-239): tudo o que um modelo da tecnomagia precisa saber para se pôr no lugar. A pose é pura:
 // o mesmo valor dá sempre o mesmo desenho, então um esqueleto de moldes serve a todas as cópias da cena.
 
 import * as THREE from 'three';

@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): ajudantes do gerador dos dados da tecnomagia (src/data/artifice.json). Os golpes das
+// Marco 63 (23/12/2026, D-239): ajudantes do gerador dos dados da tecnomagia (src/data/artifice.json). Os golpes das
 // peças, dos encaixes e das máquinas são definições internas de habilidade, executadas pelo motor de sempre
 // (combat/acao.ts); o que elas têm a mais (a zona, o avanço, a série, o conserto) fica no `tec` de cada golpe, lido por
 // combat/artifice/. Gere com `node tools/artifice/main.mjs .`.

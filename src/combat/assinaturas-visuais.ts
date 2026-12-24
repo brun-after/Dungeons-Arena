@@ -60,7 +60,7 @@ export const ASSINATURAS_VISUAIS = [
   // Marco 59 (05/12/2026, D-214): a matéria dos acertos das ultimates de cada classe. O espetáculo de cada ultimate
   // (o círculo de conjuração e o roteiro dela) fica em render/vfx/ultimates/.
   'ult_mago', 'ult_guerreiro', 'ult_arqueiro', 'ult_necromante', 'ult_aventureiro', 'ult_alquimista', 'ult_tecnoartifice',
-  // Marco 63 (23/12/2026, D-237): o Artífice: as sete runas da tecnomagia (todo golpe de construto e de máquina), o desmonte
+  // Marco 63 (23/12/2026, D-239): o Artífice: as sete runas da tecnomagia (todo golpe de construto e de máquina), o desmonte
   // de cada peça e os nove Núcleos.
   'tec_disparo', 'tec_guarda', 'tec_ruido', 'tec_sopro', 'tec_impacto', 'tec_corte', 'tec_foco',
   'construto_canhao', 'construto_barreira', 'construto_bobina', 'construto_fole', 'construto_braco', 'construto_serra', 'construto_lente',

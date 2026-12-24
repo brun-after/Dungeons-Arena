@@ -1,4 +1,4 @@
-// As máquinas do Canhão e da Barreira (marco 63, 23/12/2026, D-237): nove corpos de vestir. O golpe sai em k = 0,5.
+// As máquinas do Canhão e da Barreira (marco 63, 23/12/2026, D-239): nove corpos de vestir. O golpe sai em k = 0,5.
 
 import * as THREE from 'three';
 import { chave, type Quadro } from './braco';
@@ -129,7 +129,7 @@ export function riscoDoCeu(): ModeloDeMaquina {
   m.chapa(1.25, caixa(0.3, 0.44, 0.07, M.escuro, 0, 0.72, -0.21), ...arreios());
   prato(m, 0.36, luz2);
   const hastes = m.parte(0, 0, 0, 1.45, T, ...[1, -1].flatMap((s) => [curvo([[s * 0.16, 0.86, -0.28], [s * 0.6, 1.1, -0.42], [s * 0.95, 1.6, -0.2], [s * 0.96, 2, 0.12]], 0.035, M.bruto), pedra(0.08, M.latao, s * 0.96, 2, 0.12)]));
-  const sobe = m.brilho(raioDeLuz(facho)), desce = m.brilho(raioDeLuz(facho2)), mira = m.brilho(em(junto(malha(new THREE.RingGeometry(0.2, 0.24, 24), fio2), malha(new THREE.RingGeometry(0.02, 0.06, 12), claro)), 0, 0.05, 2, -Q));
+  const sobe = m.brilho(raioDeLuz(facho)), desce = m.brilho(raioDeLuz(facho2)), mira = m.brilho(em(junto(malha(() => new THREE.RingGeometry(0.2, 0.24, 24), fio2), malha(() => new THREE.RingGeometry(0.02, 0.06, 12), claro)), 0, 0.05, 2, -Q));
   return m.fim(V(0, 2.2, 0.4), (p) => {
     // A luz sobe do canhão, atravessa a lente e desce no chão; o raio fino do básico sai com a lente de frente.
     const a = golpe(p, 1), frente = a < 1 ? 0 : p.k < 1 ? monte(p.k, 0.08, 0.4, 0.75, 1) : 0, liga = a < 1 ? faixa(a, 0.3, 0.4) * (1 - faixa(a, 0.92, 1)) : 0, raio = p.golpe !== 1 && p.k >= 0.5 && p.k < 1 ? 1 - faixa(p.k, 0.56, 0.75) : 0;
@@ -185,7 +185,7 @@ export function pulmaoDeFerro(): ModeloDeMaquina {
   });
   const espinha = m.parte(0, 0, 0, 1.45, cx, curvo([-1.75, -1.1, 0, 1.1, 1.75].map((z) => [0, raio(z) + 0.05, z] as const), 0.075, M.latao, 16));
   const saco = sanfona(0.3, 0.5, 5), topo = junto(cil(0.33, 0.33, 0.05, M.latao, 14), em(engrenagem(0.2, 12, 0.05, M.cobre, 0.5), 0, 0.05, 0, Q)), folego = m.parte(0, raio(0) + 0.04, 0, 1.5, cx, saco, topo);
-  const pele = m.brilho(malha(new THREE.SphereGeometry(1, 28, 12, 0, TAU, 0, Q), cupula), cx);
+  const pele = m.brilho(malha(() => new THREE.SphereGeometry(1, 28, 12, 0, TAU, 0, Q), cupula), cx);
   return m.fim(V(0, 1, 1.4), (p) => {
     // Fechar as costelas segura tudo; os três fôlegos incham e empurram.
     const a = golpe(p, 1), b = golpe(p, 2), fecha = a < 1 ? monte(a, 0, 0.4, 0.88, 1) : 0, f = b < 1 ? Math.max(0, (b - 0.35) / 0.65) * 3 % 1 : p.golpe === 0 && p.k < 1 ? p.k : 1, s = f < 1 ? (f < 0.45 ? -faixa(f, 0, 0.4) : -1 + 2.1 * faixa(f, 0.45, 0.6) - 1.1 * faixa(f, 0.65, 1)) : 0.18 * Math.sin(p.t * 1.9), e = (1 + 0.075 * s) * (1 - 0.17 * fecha);

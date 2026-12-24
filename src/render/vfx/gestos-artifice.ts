@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): o desenho dos 20 combos do Artífice (data/combos-papel.json), um por frase, feito à mão
+// Marco 63 (23/12/2026, D-239): o desenho dos 20 combos do Artífice (data/combos-papel.json), um por frase, feito à mão
 // como os das outras classes: as placas se abrem antes do tiro, a pólvora corre até a explosão, a estática sai pelo cano,
 // a sucata arremessada volta a ser peça. Só desenho.
 

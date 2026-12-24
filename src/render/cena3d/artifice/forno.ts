@@ -1,4 +1,4 @@
-// O forno da tecnomagia (marco 63, 23/12/2026, D-237): assa cada modelo uma vez só e guarda. Assar um inteiro custa
+// O forno da tecnomagia (marco 63, 23/12/2026, D-239): assa cada modelo uma vez só e guarda. Assar um inteiro custa
 // dezenas de milésimos; no meio da luta isso seria um engasgo para quem está perto. Então ele trabalha em passos de
 // uns poucos milésimos por quadro, e o que se sabe que vai ser usado (as peças da barra, a ultimate) entra antes.
 

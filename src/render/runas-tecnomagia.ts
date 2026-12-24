@@ -1,4 +1,4 @@
-// Runas da tecnomagia (marco 63, 23/12/2026, D-237): uma por construto. São o que faz a peça funcionar: classe leva o
+// Runas da tecnomagia (marco 63, 23/12/2026, D-239): uma por construto. São o que faz a peça funcionar: classe leva o
 // losango, dimensão leva a fenda, e a tecnomagia leva a porca sextavada no centro. Cada runa é desenhada só pela metade
 // direita (x de 50 a 100) e se completa no espelho; no encaixe, cada peça entra com a metade dela e as duas se fecham na
 // mesma porca. A cor é sempre a do elemento da skill. O mesmo traço vira o ícone da skill (data/icones-tecnomagia.ts, por

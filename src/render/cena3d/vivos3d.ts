@@ -58,7 +58,7 @@ export class Vivos3d implements PalcoDosVivos {
   /** 23/12/2026 (D-231): os grãos de quem se desconecta, também das criaturas que são placas. */
   readonly desfazer: Passagens3d['desfazer'] = (v, escala) => { this.passagens.desfazer(v, escala); };
   private readonly astrais: AnimaisAstrais;
-  /** Marco 63 (23/12/2026, D-237): os construtos e as máquinas do Artífice, nas mãos dele e de quem os veste. */
+  /** Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice, nas mãos dele e de quem os veste. */
   readonly artifice: Tecnomagia3d;
   private readonly elenco: ElencoVivo;
   private readonly atores = new Map<string, NoMundo>();
@@ -244,7 +244,7 @@ export class Vivos3d implements PalcoDosVivos {
   }
 
   conjurando(obra: string): void { this.artifice.conhecer([], obra); }
-  /** Marco 63 (D-237): vem depois de `pedir`, com o ator já na pose do quadro. */
+  /** Marco 63 (D-239): vem depois de `pedir`, com o ator já na pose do quadro. */
   tecnomagia(e: Entidade, l: LugarDaTecnomagia): number | null {
     const a = this.atores.get(e.id);
     return this.artifice.pedir(e, l, a && a.semPedido === 0 && a.ator.raiz.visible ? a.ator : undefined);

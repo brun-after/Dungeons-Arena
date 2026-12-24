@@ -77,7 +77,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     const base = comandoDoMovimento(direcao);
     if (base.t === 'movimentoClasse') o.emitir({ ...base, botao: i, ...(alvo && { alvo }) });
   };
-  /** Marco 63 (23/12/2026, D-237): numa máquina, os três botões são os saltos dela: saem na hora, sem mira. */
+  /** Marco 63 (23/12/2026, D-239): numa máquina, os três botões são os saltos dela: saem na hora, sem mira. */
   const saltou = (i: number, direcao = rumo): boolean => {
     if (!o.jogador()?.tecno?.maquina) return false;
     armar(null);

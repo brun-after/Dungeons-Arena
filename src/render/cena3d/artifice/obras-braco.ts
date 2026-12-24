@@ -1,9 +1,9 @@
-// As seis máquinas do Braço (marco 63, 23/12/2026, D-237): em cada uma o par decide que corpo o braço tem.
+// As seis máquinas do Braço (marco 63, 23/12/2026, D-239): em cada uma o par decide que corpo o braço tem.
 
 import * as THREE from 'three';
 import { emDois, Exo, SOCO, type Gesto } from './exo';
 import { batendo, faixa, golpe, monte, type ModeloDeMaquina } from './maquina';
-import { aro, aroDaLente, bola, caixa, cil, cone, curvo, em, engrenagem, fio, forquilha, junto, luz, luz2, M, malha, parede, pedra, placa, Q, raioDeLuz, runaNa, segunda, solida, TAU, tubo, V, facho, facho2, coneDeLuz } from './materiais';
+import { aro, aroDaLente, bola, caixa, cil, cone, curvo, em, engrenagem, fio, forquilha, gravada, junto, luz, luz2, M, malha, parede, pedra, placa, Q, raioDeLuz, runaNa, segunda, solida, TAU, tubo, V, facho, facho2, coneDeLuz } from './materiais';
 import { fazerBraco, type Quadro } from './braco';
 
 const D0 = [-0.95, 0.75, 0.3] as const, E0 = [0.85, 0.8, 0.3] as const, T0 = [0, 0, 0] as const;
@@ -129,9 +129,9 @@ export function miragemDeFerro(): ModeloDeMaquina {
   for (const [q, z] of [[grande.ante, -grande.L2], [grande.mao, 0]] as const) { q.position.z = z; G.add(q); }
   grande.dedos(1);
   const fora: THREE.Mesh[] = [];
-  G.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; if (o.geometry instanceof THREE.PlaneGeometry) fora.push(o); else o.material = solida; });
+  G.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; if (o.material === gravada) fora.push(o); else o.material = solida; });
   for (const o of fora) o.removeFromParent();
-  const clarao = E.brilho(malha(new THREE.RingGeometry(0.4, 0.5, 24), fio));
+  const clarao = E.brilho(malha(() => new THREE.RingGeometry(0.4, 0.5, 24), fio));
   const D1 = [-0.75, 0.95, 0.3] as const, E1 = [0.7, 1.15, 0.4] as const;
   const tres: Gesto = { D: [[0, D1], [0.36, [-0.85, 1.45, -0.55], 'solta'], [0.5, [-0.12, 0.78, 1.45], 'bate'], [0.62, [-0.12, 0.78, 1.45]], [0.72, [-0.7, 0.5, -0.15]], [0.8, [-0.12, 2.3, 1.05], 'bate'], [0.88, [-0.14, 2.35, 1]], [1, D1]], E: [[0, E1], [0.5, [0.8, 1.2, 0], 'bate'], [1, E1]], T: [[0, T0], [0.36, [-0.6, -0.05, 0.05], 'solta'], [0.5, [0.5, 0.42, 0.3], 'bate'], [0.62, [0.5, 0.42, 0.3]], [0.72, [-0.45, 0.32, 0.34]], [0.8, [0.4, -0.2, 0], 'bate'], [1, T0]] };
   return E.lutar(V(0, 1.2, 1.3), [

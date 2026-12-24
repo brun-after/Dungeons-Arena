@@ -206,7 +206,7 @@ export function usarTecnica(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
   const permanente = ['encantador', 'mestre_de_feras', 'mestre_de_elite'].includes(id);
   const ajuste = AJUSTES_VIAS[id];
   if (!ajuste) return;
-  // Marco 63 (23/12/2026, D-237): sem construto nem sucata por perto, a técnica do Artífice não gasta a recarga.
+  // Marco 63 (23/12/2026, D-239): sem construto nem sucata por perto, a técnica do Artífice não gasta a recarga.
   if (s.estilo.classe === 'tecnoartifice' && !tecnicaDoArtifice(u, id)) return;
   t.pronta = tick + ticksDe(ajuste.recargaMs);
   t.posturaAte = tick + ticksDe(8000);

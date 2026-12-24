@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): os ícones das sete runas da tecnomagia, tirados do mesmo traço que o jogo desenha
+// Marco 63 (23/12/2026, D-239): os ícones das sete runas da tecnomagia, tirados do mesmo traço que o jogo desenha
 // (src/render/runas-tecnomagia.ts). O núcleo valida os ícones e não pode ler a pasta render, então o desenho vira dado:
 // npx tsx tools/artifice/icones.ts src/data/icones-tecnomagia.ts
 import { writeFileSync } from 'node:fs';
@@ -26,7 +26,7 @@ const RUNA: Readonly<Record<string, string>> = { canhao: 'disparo', barreira: 'g
 const linhas = PECAS.map((p) => `  tec_${RUNA[p] ?? p}: '<path d="${tracosDaTecnomagia(p).map((f) => caminho(f.p)).join('')}" class="F" stroke="none"/>',`);
 const saida = process.argv[2];
 if (!saida) throw new Error('diga o arquivo de saída');
-writeFileSync(saida, `// Gerado por tools/artifice/icones.ts (marco 63, 23/12/2026, D-237): as sete runas da tecnomagia como ícones 24 x 24.
+writeFileSync(saida, `// Gerado por tools/artifice/icones.ts (marco 63, 23/12/2026, D-239): as sete runas da tecnomagia como ícones 24 x 24.
 // Não edite à mão: o desenho mora em render/runas-tecnomagia.ts.
 export const ICONES_DA_TECNOMAGIA = {
 ${linhas.join('\n')}

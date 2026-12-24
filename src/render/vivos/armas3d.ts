@@ -602,7 +602,7 @@ const CONSTRUTORES: Readonly<Record<string, Construtor>> = {
   ...ARMAS_DOS_DESENHOS,
   // --- O apetrecho de garras do Druida (marco 61, D-223)
   ...ARMAS_GARRAS,
-  // --- Os Núcleos do Artífice (marco 63, D-237)
+  // --- Os Núcleos do Artífice (marco 63, D-239)
   ...ARMAS_NUCLEOS,
 };
 

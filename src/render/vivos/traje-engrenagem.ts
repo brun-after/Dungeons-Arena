@@ -1,4 +1,4 @@
-// O traje do Artífice (marco 63, 23/12/2026, D-237): a oficina que ele veste. Casaco longo de couro grafite com costelas
+// O traje do Artífice (marco 63, 23/12/2026, D-239): a oficina que ele veste. Casaco longo de couro grafite com costelas
 // de latão no peito, a gola alta, a engrenagem do cinto e as lentes: na testa, no começo; depois, o visor de uma lente só
 // sobre o rosto; no alto, o elmo de latão com a lente acesa. A mesma regra dos outros kits: três níveis por peça, o grau
 // ímpar ornamenta e o grau 5 troca o latão por ouro velho. `oficina` é o que o corpo leva sem peça nenhuma vestida.

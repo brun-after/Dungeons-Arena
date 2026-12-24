@@ -37,7 +37,7 @@ describe('sintonia (D-095)', () => {
     const s = CONTEUDO.sintonia;
     expect(Object.keys(s.dominios)).toHaveLength(9);
     for (const c of CONTEUDO.classes.values()) expect(Object.keys(obter(s.classes[c.id], c.id))).toHaveLength(9);
-    expect(s.vertentes).toHaveLength(21); // marco 60 (D-215): as 3 do Alquimista; marco 63 (D-237): as 3 do Artífice
+    expect(s.vertentes).toHaveLength(21); // marco 60 (D-215): as 3 do Alquimista; marco 63 (D-239): as 3 do Artífice
     for (const c of CONTEUDO.classes.values()) expect(s.vertentes.filter((v) => v.classe === c.id)).toHaveLength(3);
     expect(s.encarnacoesDuplas).toHaveLength(21);
   });

@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): a técnica principal dos cinco estilos do Artífice, chamada por combat/tecnicas.ts. Cada uma
+// Marco 63 (23/12/2026, D-239): a técnica principal dos cinco estilos do Artífice, chamada por combat/tecnicas.ts. Cada uma
 // mexe nos construtos e na máquina dele, e não só no corpo: os plantados e a máquina vazia contam como servos. Puro.
 
 import { aplicar, ativar, distancia, escudo, type Uso } from '../subclasses';

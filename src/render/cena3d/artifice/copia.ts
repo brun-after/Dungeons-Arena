@@ -1,4 +1,4 @@
-// Uma cópia na cena de um modelo assado da tecnomagia (marco 63, 23/12/2026, D-237): duas malhas (o corpo e a luz) e um
+// Uma cópia na cena de um modelo assado da tecnomagia (marco 63, 23/12/2026, D-239): duas malhas (o corpo e a luz) e um
 // esqueleto de dados. A cópia guarda só o que é dela (o lugar, o passo, o golpe em curso) e pede a pose ao molde comum.
 
 import * as THREE from 'three';

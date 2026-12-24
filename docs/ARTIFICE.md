@@ -1,6 +1,6 @@
 # O Artífice
 
-**Versão:** 1.0 (marco 63, D-237) · **Data:** 23/12/2026
+**Versão:** 1.0 (marco 63, D-239) · **Data:** 23/12/2026
 
 > **Histórico**
 > - **1.0 (23/12/2026)**: a classe está no jogo. O documento deixa de ser proposta e vira o guia: onde mora cada regra, como

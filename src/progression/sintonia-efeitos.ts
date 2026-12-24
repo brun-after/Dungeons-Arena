@@ -22,7 +22,7 @@ export const TIPOS_SINTONIA = [
   'feraGolpeiaComGeral', 'escudoNaFera', 'habilidadeAplica', 'feraCritico', 'habilidadeCuraAliados', 'feraGuardia',
   // Alquimista (marco 60, D-215): os círculos (combat/circulos/)
   'circuloAplica', 'circuloPeso', 'circuloDuracao', 'circuloCuraAliados', 'circuloEscudoAliados',
-  // Artífice (marco 63, D-237): os construtos (combat/artifice/)
+  // Artífice (marco 63, D-239): os construtos (combat/artifice/)
   'construtoDano', 'construtoDura', 'construtoAplica', 'consertoCura', 'vestirEscudo', 'desmonteSilencia',
   // Mago: a sintonia e as vertentes
   'encarnar', 'encarnacaoEstende', 'encarnacaoRenova', 'suporteHerdaEncarnacao', 'duplaFixa', 'encarnacaoDuracao',

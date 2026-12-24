@@ -107,7 +107,7 @@ describe('combos assinados das classes (D-163)', () => {
       const daClasse = [...c.exclusivas, ...c.saidas];
       const conta = porClasse.get(k.classe) ?? { assinados: 0, oficio: 0, ida: 0, kit: 0, usos: new Map<string, number>() };
       porClasse.set(k.classe, conta);
-      // Marco 63 (D-237): a skill comum que o Artífice já traz (o Arremesso em Massa) não tem núcleo: vale por ela mesma.
+      // Marco 63 (D-239): a skill comum que o Artífice já traz (o Arremesso em Massa) não tem núcleo: vale por ela mesma.
       const semNucleo = c.geralInicial && !CONTEUDO.definicoes.get(c.geralInicial)?.nucleo ? c.geralInicial : undefined;
       const comum = [k.antes, k.depois].find((x) => x.startsWith('@') || x === semNucleo);
       for (const id of [k.antes, k.depois]) {
@@ -126,7 +126,7 @@ describe('combos assinados das classes (D-163)', () => {
         if (c.iniciais.includes(k.antes) && c.iniciais.includes(k.depois)) conta.kit++;
       }
     }
-    expect(porClasse.size).toBe(7); // marco 63 (D-237): o Artífice
+    expect(porClasse.size).toBe(7); // marco 63 (D-239): o Artífice
     for (const [classe, conta] of porClasse) {
       expect({ classe, assinados: conta.assinados, oficio: conta.oficio, ida: conta.ida, kit: conta.kit }).toEqual({ classe, assinados: 10, oficio: 10, ida: 5, kit: 3 });
       const c = obter(CONTEUDO.classes.get(classe));

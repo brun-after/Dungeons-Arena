@@ -226,7 +226,7 @@ describe('atlas 3D dos modelos', () => {
       expect(Object.hasOwn(catalogo, p.modelo), p.id).toBe(true);
     }
     const usados = new Set([...[...CONTEUDO.classes.values()].map((c) => c.modelo), MODELO_JOGADOR]);
-    // Marco 63 (D-237): o Artífice só existe no 3D em tempo real; sem GPU, usa o atlas do Alquimista (existeAtlas).
+    // Marco 63 (D-239): o Artífice só existe no 3D em tempo real; sem GPU, usa o atlas do Alquimista (existeAtlas).
     for (const nome of usados) if (nome) expect(existeAtlas(nome), nome).toBe(true);
   });
 });

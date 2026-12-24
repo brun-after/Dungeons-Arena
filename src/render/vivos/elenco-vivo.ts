@@ -551,7 +551,7 @@ export class ElencoVivo {
     if (p.estado === 'voar') a.raiz.position.y += this.acimaDoChao(a);
     posarNaSela(a.raiz, p.estado === 'montar', this.camera); // D-188, adendo: as pernas abraçam o lobo e o urso.
     if (a.emPe.length > 0 || a.bainha) this.endireitar(a,p);
-    if (p.arma && ehNucleo(p.arma.modelo)) flutuarNucleos(a.raiz, a.extras, p); // Marco 63 (D-237)
+    if (p.arma && ehNucleo(p.arma.modelo)) flutuarNucleos(a.raiz, a.extras, p); // Marco 63 (D-239)
     if (!a.sinaisRetorta && retortaAtiva(p.retorta, p.instanteRetorta)) {
       a.sinaisRetorta = new SinaisDaRetorta(this.acervoRetorta ??= new AcervoDaRetorta(), a.raiz, a.esqueleto, a.base.escala, a.base.largura);
     }

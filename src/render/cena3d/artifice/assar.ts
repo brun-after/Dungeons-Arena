@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): o assador da tecnomagia. Um construto tem dezenas de peças pequenas e uma máquina passa de
+// Marco 63 (23/12/2026, D-239): o assador da tecnomagia. Um construto tem dezenas de peças pequenas e uma máquina passa de
 // cem; soltas na cena, cada uma seria um desenho, e três Artífices juntos derrubariam o quadro de todo mundo em volta.
 // Aqui o modelo inteiro vira uma malha opaca e uma de luz, com um osso rígido por peça que se mexe: dois desenhos por
 // modelo, de qualquer tamanho. Os ossos são achados sozinhos: a pose corre por várias amostras e quem muda de lugar
@@ -78,19 +78,27 @@ function incluir(l: Lote, g: THREE.BufferGeometry, m: Marca, para: THREE.Matrix4
   }
 }
 
-function geometria(l: Lote, veu: boolean): THREE.BufferGeometry | null {
+/** De 0 a 1 para inteiros de 8 bits, sem alocar por número (um modelo grande tem mais de cem mil). */
+function inteiros<T extends Int8Array | Uint8Array>(para: T, de: readonly number[], vezes: number): T {
+  for (let i = 0; i < de.length; i++) para[i] = Math.round(Math.min(1, de[i] as number) * vezes);
+  return para;
+}
+function* geometria(l: Lote, veu: boolean): Generator<void, THREE.BufferGeometry | null> {
   const total = l.pos.length / 3;
   if (!total) return null;
   const g = new THREE.BufferGeometry(), ossos = new Uint16Array(total * 4), pesos = new Uint8Array(total * 4);
-  l.osso.forEach((o, i) => { ossos[i * 4] = o; pesos[i * 4] = 255; });
-  g.setAttribute('position', new THREE.Float32BufferAttribute(l.pos, 3));
-  g.setAttribute('normal', new THREE.Int8BufferAttribute(Int8Array.from(l.nor, (v) => Math.round(v * 127)), 3, true));
-  if (veu) g.setAttribute('uv', new THREE.Float32BufferAttribute(l.uv, 2));
-  else g.setAttribute('color', new THREE.Uint8BufferAttribute(Uint8Array.from(l.cor, (v) => Math.round(Math.min(1, v) * 255)), 3, true));
-  g.setAttribute('tecMat', veu ? new THREE.Float32BufferAttribute(l.mat, 4) : new THREE.Uint8BufferAttribute(Uint8Array.from(l.mat, (v) => Math.round(v * 255)), 4, true));
-  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(ossos, 4));
-  g.setAttribute('skinWeight', new THREE.Uint8BufferAttribute(pesos, 4, true));
-  g.setIndex(total > 65535 ? new THREE.Uint32BufferAttribute(l.idx, 1) : new THREE.Uint16BufferAttribute(l.idx, 1));
+  for (let i = 0; i < total; i++) { ossos[i * 4] = l.osso[i] as number; pesos[i * 4] = 255; }
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(l.pos), 3));
+  yield;
+  g.setAttribute('normal', new THREE.BufferAttribute(inteiros(new Int8Array(l.nor.length), l.nor, 127), 3, true));
+  yield;
+  if (veu) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(l.uv), 2));
+  else g.setAttribute('color', new THREE.BufferAttribute(inteiros(new Uint8Array(l.cor.length), l.cor, 255), 3, true));
+  yield;
+  g.setAttribute('tecMat', veu ? new THREE.BufferAttribute(new Float32Array(l.mat), 4) : new THREE.BufferAttribute(inteiros(new Uint8Array(l.mat.length), l.mat, 255), 4, true));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(ossos, 4));
+  g.setAttribute('skinWeight', new THREE.BufferAttribute(pesos, 4, true));
+  g.setIndex(new THREE.BufferAttribute(total > 65535 ? new Uint32Array(l.idx) : new Uint16Array(l.idx), 1));
   return g;
 }
 
@@ -103,8 +111,7 @@ export function assar<P>(raiz: THREE.Object3D, mover: (p: P) => void, amostras: 
 export function* assarAosPoucos<P>(raiz: THREE.Object3D, mover: (p: P) => void, amostras: readonly P[]): Generator<void, Molde<P>> {
   const nos = yield* acharOssos(raiz, mover, amostras), indice = new Map(nos.map((o, i) => [o, i])), corpo = lote(), veu = lote(), rel = new THREE.Matrix4(), malhas: THREE.Mesh[] = [];
   raiz.traverse((o) => { if (o instanceof THREE.Mesh) malhas.push(o as THREE.Mesh); });
-  for (const [i, o] of malhas.entries()) {
-    if (i % 24 === 23) yield;
+  for (const o of malhas) {
     // Do osso mais perto até a malha, multiplicando os lugares do caminho (o osso pode estar encolhido na amostra).
     rel.identity();
     let q: THREE.Object3D = o;
@@ -114,18 +121,21 @@ export function* assarAosPoucos<P>(raiz: THREE.Object3D, mover: (p: P) => void, 
       q = q.parent ?? raiz;
     }
     const m = marcaDe(o.material as THREE.Material), osso = indice.get(q) as number;
-    incluir(m.veu ? veu : corpo, o.geometry, m, rel, osso);
+    const g = o.userData.faz ? (o.userData.faz as () => THREE.BufferGeometry)() : o.geometry;
+    incluir(m.veu ? veu : corpo, g, m, rel, osso);
+    g.dispose();
+    yield;
   }
-  yield;
-  for (const o of malhas) o.geometry.dispose();
   // Sobra só o esqueleto: o que não é osso nem caminho até um osso sai, para mover custar pouco.
   const fica = new Set<THREE.Object3D>();
   raiz.traverse((o) => { if (indice.has(o) || o.userData.fica) for (let q: THREE.Object3D | null = o; q && !fica.has(q); q = q.parent) fica.add(q); });
   for (const o of [...fica]) for (const f of [...o.children]) if (!fica.has(f)) o.remove(f);
   const nasce = nos.map((o) => { for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.nasce !== undefined) return q.userData.nasce as number; return -1; });
-  const doCorpo = geometria(corpo, false);
   yield;
-  return { raiz, nos, nasce, mover, corpo: doCorpo, veu: geometria(veu, true), triangulos: (corpo.idx.length + veu.idx.length) / 3 };
+  const doCorpo = yield* geometria(corpo, false);
+  yield;
+  const daLuz = yield* geometria(veu, true);
+  return { raiz, nos, nasce, mover, corpo: doCorpo, veu: daLuz, triangulos: (corpo.idx.length + veu.idx.length) / 3 };
 }
 
 const v = new THREE.Vector3(), s = new THREE.Vector3(), giro = new THREE.Quaternion(), euler = new THREE.Euler(), m4 = new THREE.Matrix4();

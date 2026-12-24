@@ -13,7 +13,7 @@ import type { Entidade } from '../entities/entidade';
 import { baseDaArma } from './buffs';
 
 // Marco 61 (12/12/2026, D-223): as garras do Druida; o arremesso fica sem classe dona (só o empréstimo).
-// Marco 63 (23/12/2026, D-237): o Núcleo flutuante do Artífice.
+// Marco 63 (23/12/2026, D-239): o Núcleo flutuante do Artífice.
 export const FAMILIAS_DE_ARMA = ['lamina', 'arco', 'tomo', 'cajado', 'arremesso', 'ombreira', 'garras', 'nucleo'] as const;
 export type FamiliaDeArma = (typeof FAMILIAS_DE_ARMA)[number];
 

@@ -8,7 +8,7 @@
 // - Ossuário: os esporões de osso no antebraço, a rótula de osso e as falanges na ponta do pé;
 // - Retorta (marco 60, 05/12/2026, D-215): os dois frascos presos no antebraço, a bolsa de frascos na coxa e a polaina
 //   de fivelas do Alquimista;
-// - Engrenagem (marco 63, 23/12/2026, D-237): o pistão no antebraço, na coxa e no cano da bota do Artífice.
+// - Engrenagem (marco 63, 23/12/2026, D-239): o pistão no antebraço, na coxa e no cano da bota do Artífice.
 // Cresce um pouco com o nível visual (0 a 2), para a peça subir de grau sem perder a forma.
 
 import * as THREE from 'three';

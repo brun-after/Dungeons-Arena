@@ -23,7 +23,7 @@ const POR_NATUREZA: Readonly<Record<GolpeDeArma, SomId>> = {
   arremesso: 'golpe_faca',
   // Marco 61 (D-223): as garras do Druida rasgam como a faca, de perto.
   garra: 'golpe_rapieira',
-  // Marco 63 (D-237): o Núcleo do Artífice bate com o casco de metal.
+  // Marco 63 (D-239): o Núcleo do Artífice bate com o casco de metal.
   nucleo: 'golpe_cajado',
 };
 

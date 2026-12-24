@@ -1,4 +1,4 @@
-// A página de conferência da tecnomagia (marco 63, 23/12/2026, D-237):
+// A página de conferência da tecnomagia (marco 63, 23/12/2026, D-239):
 //   ?bench=artifice[&so=pecas|vestidas|maquinas|<id>][&k=0.5][&golpe=0|1|2][&giro=0.5][&lado=200][&vida=1][&monta=0.6][&anda=0.7][&runa=fogo]
 // Mostra cada modelo assado do Artífice (os construtos vestidos e plantados, os encaixes fundidos e as 21 máquinas) com a
 // câmera e a luz do jogo, e quantos ossos e triângulos tem. Só leitura: nada de simulação.

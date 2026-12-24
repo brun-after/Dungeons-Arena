@@ -79,7 +79,7 @@ export interface PalcoDosVivos {
   aparencia?: (id: string, a: AparenciaDoVivo) => void;
   /** 23/12/2026 (D-231): os grãos do corpo que se desfaz (só a cena 3D; na 2D são de rastros-movimento.ts). */
   desfazer?: (v: import('../movimento/travessia-visual').TravessiaVisual, escala: number) => void;
-  /** Marco 63 (23/12/2026, D-237): os construtos e a máquina deste corpo (só a cena 3D); devolve a altura do topo em px. */
+  /** Marco 63 (23/12/2026, D-239): os construtos e a máquina deste corpo (só a cena 3D); devolve a altura do topo em px. */
   tecnomagia?: (e: import('../../entities/entidade').Entidade, l: import('../cena3d/artifice/tecnomagia3d').LugarDaTecnomagia) => number | null;
   /** Marco 63: alguém conjura esta obra-prima (o modelo dela entra no forno). */
   conjurando?: (obra: string) => void;
@@ -276,7 +276,7 @@ export class PalcoVivo implements PalcoDosVivos {
     this.cena.add(a.raiz);
     a.raiz.position.set(0, CLASSES[p.modelo]?.elevacao ?? 0, 0);
     a.raiz.rotation.y = giro;
-    // Marco 63 (D-237): na foto, o Núcleo fica parado ao lado do ombro e gira junto com o Artífice.
+    // Marco 63 (D-239): na foto, o Núcleo fica parado ao lado do ombro e gira junto com o Artífice.
     if (p.arma && ehNucleo(p.arma.modelo)) flutuarNucleos(a.raiz, a.extras, p, (0.6 - giro) / 1.1);
     if (a.bainha) a.bainha.arma.quaternion.copy(a.bainha.pega);
     if (a.emPe.length || a.bainha) this.elenco.endireitar(a,p);

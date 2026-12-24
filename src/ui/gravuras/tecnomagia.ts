@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): as gravuras do Artífice. A peça e a Obra-prima levam a própria runa no centro, em cima da
+// Marco 63 (23/12/2026, D-239): as gravuras do Artífice. A peça e a Obra-prima levam a própria runa no centro, em cima da
 // figura do que fazem; os golpes, as técnicas de encaixe e os Núcleos levam a figura inteira, com a runa num selo de
 // latão no canto. A runa é sempre a da peça, e a do encaixe, as duas metades na mesma porca.
 import { PECAS, type Peca } from '../../combat/artifice/dados';

@@ -161,7 +161,7 @@ export async function iniciarBench(raiz: HTMLElement, params: URLSearchParams): 
     return;
   }
   if (pedido === 'artifice') {
-    // Marco 63 (23/12/2026, D-237): os construtos e as máquinas do Artífice (bench/artifice.ts).
+    // Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice (bench/artifice.ts).
     await (await import('./bench/artifice')).iniciarBenchArtifice(raiz, params);
     return;
   }

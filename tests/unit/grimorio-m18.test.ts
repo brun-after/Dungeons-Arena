@@ -41,7 +41,7 @@ function cena() {
 describe('itens base com formas (D-069)', () => {
   // Marco 27 (D-126): as 40 armas de classe e as 12 bases fora das armas; 44 afinidades.
   // Marco 60 (D-215): mais as 8 armas do Alquimista, cada uma com uma afinidade. Marco 61 (D-223): mais as 8 garras do
-  // Druida (9 afinidades); os arremessáveis ficam. Marco 63 (D-237): mais os 9 Núcleos do Artífice.
+  // Druida (9 afinidades); os arremessáveis ficam. Marco 63 (D-239): mais os 9 Núcleos do Artífice.
   it('77 bases × 4 formas + 70 afinidades × 4 = 588 variações, todas resolvem no catálogo', () => {
     const dados = CONTEUDO.itensComFormas;
     expect(dados.bases.size).toBe(77);

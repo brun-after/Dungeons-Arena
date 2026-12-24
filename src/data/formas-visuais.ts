@@ -22,7 +22,7 @@ export const construcoes = {
   serrilha:['presas','zigue','lua'], ossada:['presa','grilhao','coroa'], espinheiro:['galho','agulhas','flor'],
   gemeas:['balanca','asa','presas'], raizame:['galho','elos','orbita'], presa:['presa','lua','sol'],
   rochedo:['bastiao','lasca','coroa'], vendaval:['pena','helice','asa'],
-  // Marco 63 (23/12/2026, D-237): os Núcleos do Artífice.
+  // Marco 63 (23/12/2026, D-239): os Núcleos do Artífice.
   nucleo:['fecho','roda','orbita'], nucleoferro:['elos','bastiao','grilhao'], giroscopio:['balanca','helice','orbita'],
   astrolabio:['agulhas','roda','sol'], bobinado:['elos','raios','zigue'], quartzo:['lasca','leque','vitral'],
   geodo:['lasca','bastiao','flor'], relicario:['fecho','vitral','coroa'], fulguria:['zigue','raios','sol'],

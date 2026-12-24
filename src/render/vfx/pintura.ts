@@ -236,7 +236,7 @@ function engrenagem(g: C2D): void {
 export function desenharTextura(g: C2D, nome: TexturaRica): void {
   if (nome.startsWith('chama')) { chama(g, Number(nome.slice(5))); return; }
   if (nome.startsWith('runa_')) { pintarRuna(g, RUNAS[nome.slice(5)]); return; }
-  // Marco 63 (23/12/2026, D-237): as runas da tecnomagia e a engrenagem.
+  // Marco 63 (23/12/2026, D-239): as runas da tecnomagia e a engrenagem.
   if (nome.startsWith('tec_')) { const peca = nome.slice(4); if (ehPeca(peca)) pintarRuna(g, runaTecno(0xffffff, peca)); return; }
   if (nome === 'engrenagem') { engrenagem(g); return; }
   if (nome.startsWith('runa')) { runa(g, Number(nome.slice(4))); return; }

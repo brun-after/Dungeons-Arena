@@ -1,4 +1,4 @@
-"""Sons do Artífice (marco 63, 23/12/2026, D-237): a catraca que encaixa a peça, o vapor da máquina e a sucata que cai.
+"""Sons do Artífice (marco 63, 23/12/2026, D-239): a catraca que encaixa a peça, o vapor da máquina e a sucata que cai.
 
 Sintetizados aqui, só com a biblioteca padrão, como os do Alquimista (tools/audio/alquimia.py) e os do Necromante (de
 onde vêm o envelope, os filtros e a gravação): WAV mono de 32 kHz com pico de -5 dBFS, determinísticos (semente fixa).

@@ -198,7 +198,7 @@ export function aplicarImpacto(
   }
   const tick = estado.tick;
   // Marco 24 (D-095): a sintonia da sombra do Aventureiro deixa crítico o primeiro golpe do falcão.
-  fonte = forcaNoAlvo(estado, ctx, atacante, alvo, hab, criticoDaFera(ctx, atacante, hab, fonte, tick)); // D-237: a marca da Lente
+  fonte = forcaNoAlvo(estado, ctx, atacante, alvo, hab, criticoDaFera(ctx, atacante, hab, fonte, tick)); // D-239: a marca da Lente
   const hpAntes = alvo.hp;
   let dano = 0;
   let absorvidoEscudo = 0;
@@ -301,7 +301,7 @@ export function aplicarImpacto(
     if (atacante && arvoreNatural(atacante) && alvo.controlador !== 'ia') {
       dano = Math.min(dano, Math.max(0, alvo.hp - limiteDaArvore(alvo)));
     }
-    // Marco 63 (23/12/2026, D-237): a peça vestida e a máquina do Artífice levam a parte delas; a barreira para o tiro.
+    // Marco 63 (23/12/2026, D-239): a peça vestida e a máquina do Artífice levam a parte delas; a barreira para o tiro.
     const desvio = desviarDano(estado, ctx, alvo, dano, impacto.projetil, atacante, saida);
     if (desvio.bloqueado) return { interceptadoPor: alvo.id, defesa: 'tecnomagia' };
     ({ dano } = desvio);
@@ -430,7 +430,7 @@ export function aplicarImpacto(
   if (conjurador) pulsarAura(estado, ctx, conjurador, alvo, Math.min(hpAntes, dano), saida, entregaRemota(hab));
   // Marco 24 (D-094): o primeiro alvo de cada ação enche o medidor da ultimate (a própria ultimate não enche).
   // Marco 24 (D-095): a sintonia do Aventureiro (o falcão golpeia junto, aplica estados, cura em volta).
-  if (conjurador) aoAcertarTecnomagia(estado, ctx, conjurador, alvo, hab, { indice: impacto.indice, dano, basico: ehBasico(conjurador, hab.id) }, saida); // D-237
+  if (conjurador) aoAcertarTecnomagia(estado, ctx, conjurador, alvo, hab, { indice: impacto.indice, dano, basico: ehBasico(conjurador, hab.id) }, saida); // D-239
   if (conjurador) aoAcertarDoDruida(estado, ctx, conjurador, alvo, hab, Math.min(hpAntes, dano), saida);
   // Marco 24 (D-096): a sinergia de sequência no primeiro atingido (Avalanche humana).
   if (conjurador && impacto.indice === 0 && dano > 0 && conjurador.habilidadeAnterior) aoFecharSequencia(estado, ctx, conjurador, alvo, hab, conjurador.habilidadeAnterior.id, conjurador.habilidadeAnterior.tick, saida);

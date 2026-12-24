@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): as consultas ao estado da tecnomagia (combat/artifice/tipos.ts): quem é o dono, onde
+// Marco 63 (23/12/2026, D-239): as consultas ao estado da tecnomagia (combat/artifice/tipos.ts): quem é o dono, onde
 // estão as peças, o que vale agora no corpo ou no chão, a runa dos golpes e a integridade. Puro.
 
 import type { EntidadeId } from '../../core/comandos';

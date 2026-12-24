@@ -13,7 +13,7 @@ import { ehSigilo, mioloDoSigilo, svgDoSigilo } from './sigilos';
 const SIMBOLOS = {
   // Marco 60 (05/12/2026, D-215): o Alquimista: a ombreira, o porta-frascos, o frasco, o círculo de transmutação e o mercúrio.
   ombreira: '<path d="M4 10c1-4 5-6 9-6s6 2 7 5l-2 2-3-1-4 1-4-1Z"/><path d="M6 11v6l3 3h4"/><circle cx="13" cy="8" r="1.6" class="F"/>',
-  // Marco 63 (23/12/2026, D-237): o Núcleo flutuante do Artífice, a porca sextavada dentro do aro partido.
+  // Marco 63 (23/12/2026, D-239): o Núcleo flutuante do Artífice, a porca sextavada dentro do aro partido.
   nucleo: '<path d="m12 7.2 4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6Z"/><circle cx="12" cy="12" r="1.4" class="F"/><path d="M4.2 7.5A9 9 0 0 1 10 3.2M19.8 7.5A9 9 0 0 0 14 3.2M4.2 16.5A9 9 0 0 0 10 20.8M19.8 16.5a9 9 0 0 1-5.8 4.3"/>',
   frascos: '<path d="M3 9h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M7 9V5h2v4M11 9V4h2v5M15 9V5h2v4"/>',
   // 06/12/2026 (D-218): a engrenagem do « Loot » (o filtro de loot, no cabeçalho do Mundo).
@@ -257,7 +257,7 @@ export const ICONES = {
   hab_telecinese_leque: emblema('leque', 'mao'),
   hab_telecinese_prensa: emblema('centralizar', 'mao'),
   hab_golpe: emblema('ataque', 'espada'),
-  // Marco 63 (D-237): o Artífice: a runa de cada construto, os Núcleos e os movimentos.
+  // Marco 63 (D-239): o Artífice: a runa de cada construto, os Núcleos e os movimentos.
   hab_construto_canhao: ICONES_DA_TECNOMAGIA.tec_disparo,
   hab_construto_barreira: ICONES_DA_TECNOMAGIA.tec_guarda,
   hab_construto_bobina: ICONES_DA_TECNOMAGIA.tec_ruido,

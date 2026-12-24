@@ -35,7 +35,7 @@ export const AJUSTES_VIAS: Readonly<Record<string, ReturnType<typeof via>>> = {
   artifice: via(8, 8, 11000),
   condensador: via(4, 3, 12000),
   andarilho_de_prata: via(8, 9, 10500),
-  // Marco 63 (23/12/2026, D-237): o Artífice.
+  // Marco 63 (23/12/2026, D-239): o Artífice.
   canhoneiro: via(6, 4, 11500),
   blindado: via(4, 6, 12000),
   engenheiro_de_campo: via(5, 5, 11000),
@@ -50,7 +50,7 @@ function dupla(dano: number, protecao: number, intervaloMs: number) {
 }
 
 export const AJUSTES_DUPLAS: Readonly<Record<string, ReturnType<typeof dupla>>> = {
-  // Marco 63 (D-237): o Artífice.
+  // Marco 63 (D-239): o Artífice.
   'Casamata': dupla(8, 8, 2200),
   'Linha de Tiro': dupla(7, 5, 2300),
   'Pólvora Fresca': dupla(6, 6, 2300),

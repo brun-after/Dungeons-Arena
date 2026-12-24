@@ -1,4 +1,4 @@
-// A tecnomagia na interface (marco 63, 23/12/2026, D-237): o que cada tecla faz agora com o construto (vestir, plantar,
+// A tecnomagia na interface (marco 63, 23/12/2026, D-239): o que cada tecla faz agora com o construto (vestir, plantar,
 // desmontar, buscar com um aliado), os golpes, os saltos e o tempo de quem está na máquina, a tecla de interagir de quem
 // está perto dela e os avisos. Só lê o estado; a regra é a de combat/artifice/, a mesma do servidor.
 

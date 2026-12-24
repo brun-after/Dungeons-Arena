@@ -184,7 +184,7 @@ export class Passagens3d {
     }
   }
 
-  /** Marco 63 (D-237): a engrenagem aberta gira sob os pés do Artífice e solta faíscas enquanto o Núcleo o ergue. */
+  /** Marco 63 (D-239): a engrenagem aberta gira sob os pés do Artífice e solta faíscas enquanto o Núcleo o ergue. */
   private sustentar(v: TravessiaVisual, corpo: T.Vector3, escala: number) {
     const { t, reduzido } = v;
     const k = rampa(.02, .16, t) * (1 - rampa(.84, .99, t));

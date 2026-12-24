@@ -139,7 +139,7 @@ export function processarArremesso(estado: EstadoJogo, ctx: ContextoSimulacao, a
     }
     (t.choques ??= []).push(c);
   }
-  const daSucata = antes.size > 0 ? forcaDaSucata(estado, ctx, ator, t) : 1; // Marco 63 (D-237)
+  const daSucata = antes.size > 0 ? forcaDaSucata(estado, ctx, ator, t) : 1; // Marco 63 (D-239)
   for (const [alvo, anterior] of antes) {
     const parcela = (forcaNoAlvo(t, regra, alvo.id) - anterior) * daSucata;
     if (parcela <= 0) continue;

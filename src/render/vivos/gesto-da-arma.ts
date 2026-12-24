@@ -39,7 +39,7 @@ const gestos: Readonly<Record<string,Gesto>> = {
   ombreiracobre:['OverhandThrow',0.40,0.22,0.27,-0.31,0,0], ombreiraprata:['OverhandThrow',-0.24,0.31,0.42,0.52,0,0],
   ombreiraoricalco:['OverhandThrow',0.52,-0.36,0.48,-0.42,0,0], bandoleira:['OverhandThrow',0.18,0.38,0.22,0.61,0,0],
   cinturao:['Punch_Cross',0.27,0.19,-0.33,0.44,0,0], alforje:['OverhandThrow',-0.33,-0.27,0.51,0.37,0,0],
-  // Marco 63 (23/12/2026, D-237): o Artífice manda o Núcleo com a mão aberta e o chama de volta.
+  // Marco 63 (23/12/2026, D-239): o Artífice manda o Núcleo com a mão aberta e o chama de volta.
   nucleo:['Spell_Simple_Shoot',0.21,0.17,0.24,0.31,0,0],
   nucleoferro:['Spell_Simple_Shoot',0.34,-0.22,0.31,0.22,0,0],
   giroscopio:['Spell_Simple_Shoot',-0.23,0.26,0.35,0.44,0,0],

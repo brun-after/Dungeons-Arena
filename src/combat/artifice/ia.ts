@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): a máquina sem ninguém dentro. O Núcleo assume o lugar do piloto: ela segue o Artífice,
+// Marco 63 (23/12/2026, D-239): a máquina sem ninguém dentro. O Núcleo assume o lugar do piloto: ela segue o Artífice,
 // escolhe o alvo do jeito dela (`ia` em data/artifice.json), usa o básico, os dois golpes e os três saltos. Chamada de
 // volta, larga a luta e vem aos saltos. Pensa a cada `buscaMs`; entre um pensamento e outro só anda. Puro.
 

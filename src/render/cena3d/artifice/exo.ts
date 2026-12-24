@@ -1,4 +1,4 @@
-// O exoesqueleto (marco 63, 23/12/2026, D-237): o corpo a que o Braço de Colosso pertence. Quem veste fica no peito dele, à
+// O exoesqueleto (marco 63, 23/12/2026, D-239): o corpo a que o Braço de Colosso pertence. Quem veste fica no peito dele, à
 // vista pelas costelas abertas, e o braço de verdade guia o braço grande. O par decide o que mais ele carrega.
 
 import * as THREE from 'three';

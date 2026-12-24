@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): o estado da tecnomagia numa entidade só (`Entidade.tecno`). As peças vestidas ficam em
+// Marco 63 (23/12/2026, D-239): o estado da tecnomagia numa entidade só (`Entidade.tecno`). As peças vestidas ficam em
 // quem as veste (o Artífice ou um aliado); as plantadas, no corpo do construto. A máquina da ultimate fica em volta de
 // quem está dentro ou, vazia, no corpo dela, que luta sozinho (combat/artifice/ia.ts). As zonas (o ruído no chão, o
 // domo, o risco, o cofre, a roda) ficam no Artífice. Tudo são dados: o patch leva o campo inteiro quando ele muda, e

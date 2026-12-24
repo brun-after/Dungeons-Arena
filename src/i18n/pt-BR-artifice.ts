@@ -1,4 +1,4 @@
-// Textos do Artífice (marco 63, 23/12/2026, D-237). Entram no dicionário principal (pt-BR.ts) por espalhamento.
+// Textos do Artífice (marco 63, 23/12/2026, D-239). Entram no dicionário principal (pt-BR.ts) por espalhamento.
 
 export const textosArtifice = {
   'classe.tecnoartifice.descricao': 'Engenheiro de tecnomagia: tira peças de latão da manga, veste-as ou as planta no chão, e delas monta máquinas de guerra. Um Núcleo flutuante bate por ele e mantém tudo aceso.',

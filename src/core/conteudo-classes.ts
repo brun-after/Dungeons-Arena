@@ -39,7 +39,7 @@ export function conferirClassesEUltimates(
       if (outra) erros.push(`skill "${id}" exclusiva de ${outra} e de ${c.id}`);
       dona.set(id, c.id);
     }
-    // Marco 40 (D-158): a geral inicial é uma skill comum de núcleo. Marco 63 (D-237): ou de telecinese, que também é comum
+    // Marco 40 (D-158): a geral inicial é uma skill comum de núcleo. Marco 63 (D-239): ou de telecinese, que também é comum
     // (o Artífice começa com o Arremesso em Massa, que joga os destroços dos construtos).
     const geral = c.geralInicial === null ? null : definicoes.get(c.geralInicial);
     if (c.geralInicial !== null && !geral?.nucleo && !geral?.base.tags.includes('telecinese')) {

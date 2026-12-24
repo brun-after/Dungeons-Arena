@@ -4,7 +4,7 @@
 **Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
-> - **3.82 (23/12/2026)** — Marco 63: o Artífice, a sétima classe, com sete construtos de vestir ou plantar, runas próprias e 21 máquinas que lutam sozinhas ou levam um aliado dentro (D-237).
+> - **3.82 (23/12/2026)** — Marco 63: o Artífice, a sétima classe, com sete construtos de vestir ou plantar, runas próprias e 21 máquinas que lutam sozinhas ou levam um aliado dentro (D-239).
 > - **3.81 (23/12/2026)** — Com o arco longo, o tiro da Mira firme cheia e o Tiro carregado do Arqueiro agora acertam o alvo, em vez de passar por cima dele (D-236).
 > - **3.80 (23/12/2026)** — O XP cresce numa linha só do nível 1 ao 100, sem travar no 20, e todo inimigo acima do seu nível rende mais. A subida no Mundo é mais longa que na Campanha (D-235).
 > - **3.79 (23/12/2026)** — Quem fecha a página sai do Mundo na hora, com animação de desconexão para os outros, e correções de segurança e de gravação (D-231).
@@ -438,7 +438,7 @@ A sétima classe: grava runas no metal e monta o equipamento no meio da luta.
   Engrenagem.
 - **Movimentos.** Deslize de Engate, Monorroda e Remanejar.
 
-Guia em [docs/ARTIFICE.md](docs/ARTIFICE.md); detalhes em D-237.
+Guia em [docs/ARTIFICE.md](docs/ARTIFICE.md); detalhes em D-239.
 
 ### Marco 62 — a sobrecarga do Mago (13/12/2026)
 

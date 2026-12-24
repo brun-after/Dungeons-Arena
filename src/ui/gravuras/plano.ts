@@ -17,7 +17,7 @@ export interface Plano {
   rastro: Matriz | null;
   eco: Familia | null;
   material: string | null;
-  /** Marco 63 (D-237): a runa da peça do Artífice, por cima da figura. */
+  /** Marco 63 (D-239): a runa da peça do Artífice, por cima da figura. */
   runa?: RunaDaGravura;
 }
 

@@ -32,7 +32,7 @@ export interface EstadoBotao {
   maximo?: boolean;
   /** Marco 22 (D-090): ícone de outro modo da habilidade (o Dízimo vital que ergue um morto); ausente, o próprio. */
   icone?: string;
-  /** Marco 63 (D-237): a tecla faz outra habilidade agora (o golpe da máquina): a gravura é a dela. */
+  /** Marco 63 (D-239): a tecla faz outra habilidade agora (o golpe da máquina): a gravura é a dela. */
   outra?: Habilidade;
   /** O que a habilidade faz nesse outro modo (dica e leitor de tela). */
   dica?: string;

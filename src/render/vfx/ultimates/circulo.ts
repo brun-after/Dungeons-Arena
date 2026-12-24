@@ -64,7 +64,7 @@ const GLIFOS: Readonly<Record<ClasseComRuna, readonly NomeTextura[]>> = {
   aventureiro: ['pena', 'runa2', 'folha', 'garra'],
   // Marco 59 (06/12/2026): o Alquimista escreve com os sinais da transmutação.
   alquimista: ['runa_alquimista', 'runa1', 'frasco', 'runa3'],
-  // Marco 63 (23/12/2026, D-237): as runas da tecnomagia correm no aro como numa engrenagem.
+  // Marco 63 (23/12/2026, D-239): as runas da tecnomagia correm no aro como numa engrenagem.
   tecnoartifice: ['tec_canhao', 'engrenagem', 'tec_barreira', 'tec_bobina', 'engrenagem', 'tec_fole', 'tec_braco', 'engrenagem', 'tec_serra', 'tec_lente'],
 };
 
@@ -236,7 +236,7 @@ function desenhoDaClasse(pincel: Pincel, g: Geometria, p: PalcoUltimate, ms: num
       break;
     }
     case 'tecnoartifice': {
-      // Marco 63 (D-237): a engrenagem grande gira por dentro e as pequenas, presas nela, giram ao contrário.
+      // Marco 63 (D-239): a engrenagem grande gira por dentro e as pequenas, presas nela, giram ao contrário.
       pincel.desenhar('engrenagem', g.centro.x, g.centro.y, { sx: (g.r / 30) * g.sx, sy: (g.r / 30) * (g.vertical ? 1 : g.sy * 2), rot: giro * 1.2, alpha: alpha * 0.55, cor: p.clara });
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2;

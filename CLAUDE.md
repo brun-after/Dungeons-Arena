@@ -139,7 +139,7 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   quem cai sai do mundo em `balance.mundo.corpoAusenteS` (`mundo/sala-de-saidas.ts`), com a sessão ainda reservada, e
   toda entrada encerra antes a sessão caída e só então lê a ficha. Os outros veem pelos eventos `desconectou` e
   `reconectou` (`render/movimento/desconexao.ts`). Ouro que entra na mochila respeita o teto por `guardarExcedente`.
-- **Tecnomagia do Artífice** (marco 63, D-237): a classe é `tecnoartifice` (o id `artifice` é o estilo Provedor do
+- **Tecnomagia do Artífice** (marco 63, D-239): a classe é `tecnoartifice` (o id `artifice` é o estilo Provedor do
   Alquimista). O que cada construto, encaixe e máquina faz vem de `artifice.json` (`node tools/artifice/main.mjs .`, nunca
   à mão), nunca `if` por peça; os números, de `balance.ajustesClasses.tecnoartifice`. A peça e a máquina têm dono e
   portador (`combat/artifice/estado.ts`): dano e destroços leem o dono, mira e teclas o portador, e quem pode vestir é

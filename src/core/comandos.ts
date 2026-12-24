@@ -8,7 +8,7 @@ import type { Slot } from '../modos/modo';
 
 export type EntidadeId = string;
 export type InteracaoMontaria = { t: 'interagir'; montaria: 'pedir' | 'aceitar' | 'sair'; alvo: EntidadeId; objetoId?: never; tecno?: never };
-/** Marco 63 (23/12/2026, D-237): a tecla de interagir sobre um construto ou uma máquina do Artífice (`alvo`: o corpo, o piloto ou quem pediu). */
+/** Marco 63 (23/12/2026, D-239): a tecla de interagir sobre um construto ou uma máquina do Artífice (`alvo`: o corpo, o piloto ou quem pediu). */
 export type InteracaoTecnomagia = { t: 'interagir'; tecno: 'vestir' | 'devolver' | 'entrar' | 'sair' | 'pedir' | 'aceitar'; alvo: EntidadeId; objetoId?: never; montaria?: never };
 
 export interface Celula {

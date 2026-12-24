@@ -3,7 +3,7 @@
 **Versão:** 2.07 · **Data:** 23/12/2026
 
 > **Histórico**
-> - **2.07 (23/12/2026)** — D-237. O Artífice, a sétima classe: construtos que se vestem ou se plantam, runas da tecnomagia e 21 máquinas que lutam sozinhas.
+> - **2.07 (23/12/2026)** — D-239. O Artífice, a sétima classe: construtos que se vestem ou se plantam, runas da tecnomagia e 21 máquinas que lutam sozinhas.
 > - **2.06 (23/12/2026)** — D-236. A flecha do arco longo com a Mira cheia ou o Tiro carregado pousa no alvo, em vez de passar por cima dele.
 > - **2.05 (23/12/2026)** — D-235. O XP numa linha só do nível 1 ao 100, sem o corte do 20, o ritmo próprio de cada modo, o bônus por inimigo acima para toda criatura e o nível certo do monstro no Mundo.
 > - **2.04 (23/12/2026)** — D-234. Quem o selo do acampamento barra não entra mais saltando, puxado, trocado de lugar nem renascendo lá dentro.
@@ -7000,7 +7000,7 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
-## D-237 — O Artífice e a tecnomagia (marco 63, 23/12/2026)
+## D-239 — O Artífice e a tecnomagia (marco 63, 23/12/2026)
 
 **Pedido.** Uma classe que usa tecnomagia para criar equipamentos. O guia, com as regras inteiras e onde mora cada uma, é
 [ARTIFICE.md](ARTIFICE.md); aqui ficam as escolhas e o motivo delas.

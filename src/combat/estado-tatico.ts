@@ -41,7 +41,7 @@ export interface CampoTatico {
   proximoPulso: number;
   intervaloTicks: number;
   efeito: EfeitoCanonico | null;
-  /** Marco 63 (23/12/2026, D-237): a parede de um construto plantado (o corpo dele); os aliados do dono passam por ela. */
+  /** Marco 63 (23/12/2026, D-239): a parede de um construto plantado (o corpo dele); os aliados do dono passam por ela. */
   construto?: string;
 }
 export function novaMemoria(): MemoriaTatica {

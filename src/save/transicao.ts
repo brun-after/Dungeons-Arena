@@ -50,7 +50,7 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?:
     }
     p.movimentoClasse = { ativo: p.movimentoClasse.ativo, cargas };
   }
-  // Marco 63 (23/12/2026, D-237): os construtos e a máquina ficam para trás; na fase nova, voltam prontos à barra.
+  // Marco 63 (23/12/2026, D-239): os construtos e a máquina ficam para trás; na fase nova, voltam prontos à barra.
   delete p.tecno;
   delete p.imuneTeiaAteTick;
   delete p.concentracaoArcana;

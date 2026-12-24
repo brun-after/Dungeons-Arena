@@ -1,4 +1,4 @@
-// Os Núcleos do Artífice (marco 63, 23/12/2026, D-237): a arma que não vai na mão. O coração da tecnomagia flutua em
+// Os Núcleos do Artífice (marco 63, 23/12/2026, D-239): a arma que não vai na mão. O coração da tecnomagia flutua em
 // volta de quem o usa, some enquanto o Pulso do Núcleo está voando (é ele que voa) e se guarda no peito da máquina. As
 // medidas são em células, com o centro na origem. Um desenho por Núcleo (data/armas.json, família `nucleo`).
 

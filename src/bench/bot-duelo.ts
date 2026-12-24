@@ -35,7 +35,7 @@ const VIDA_PARA_POCAO = 0.35;
  * voltar dá o golpe de entrada de novo). Entra e monta a quimera como qualquer skill pronta; vestida, só sai depois disso.
  */
 const FORMA_FICA_MS = 8000;
-/** Marco 63 (D-237): abaixo desta fração, a peça vale mais no golpe de desmonte do que no corpo. */
+/** Marco 63 (D-239): abaixo desta fração, a peça vale mais no golpe de desmonte do que no corpo. */
 const PECA_GASTA = 0.4;
 const PLANTAR_ATE = 5;
 
@@ -139,7 +139,7 @@ export class BotDeDuelo {
           cmds.push({ t: 'usarHabilidade', id: h.id, alvo: alvo.id });
           break;
         }
-        // Marco 63 (23/12/2026, D-237): os construtos do Artífice têm o ciclo deles (vestir, plantar, desmontar).
+        // Marco 63 (23/12/2026, D-239): os construtos do Artífice têm o ciclo deles (vestir, plantar, desmontar).
         const peca = pecaDaSkill(ctx, h.id);
         if (peca) {
           const alvoDaPeca = this.construto(estado, eu, alvo, peca, distancia);

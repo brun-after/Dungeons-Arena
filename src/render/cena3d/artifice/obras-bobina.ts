@@ -1,4 +1,4 @@
-// As máquinas da Bobina, do Fole, da Serra e da Lente (marco 63, 23/12/2026, D-237): seis corpos de vestir. O golpe sai
+// As máquinas da Bobina, do Fole, da Serra e da Lente (marco 63, 23/12/2026, D-239): seis corpos de vestir. O golpe sai
 // em k = 0,5.
 
 import * as THREE from 'three';
@@ -66,7 +66,7 @@ export function meiaNoite(): ModeloDeMaquina {
   const min = m.parte(0, 0.21, 0, 1.3, T, ponteiro(1.66, 0.19)), hor = m.parte(0, 0.14, 0, 1.25, T, ponteiro(1.02, 0.25));
   // o arco e o sino, por cima da cabeça
   m.chapa(1.4, ...[1, -1].map((s) => curvo([[s * 0.3, 0.28, -0.1], [s * 0.52, 0.9, -0.14], [s * 0.5, 1.75, -0.06], [s * 0.28, 2.34, 0], [0, 2.46, 0]], 0.04, M.escuro)), em(engrenagem(0.19, 12, 0.07, M.latao, 0.5), 0, 2.46, 0), ...[1, -1].map((s) => em(runaNa(0.24), s * 0.54, 1.3, -0.1, 0, s * Q)), em(aro(0.25, 0.016, luz2), 0, 2.46, 0));
-  const sino = malha(new THREE.LatheGeometry([[0.06, 0.62], [0.2, 0.58], [0.28, 0.4], [0.32, 0.18], [0.44, 0.02], [0.45, -0.03], [0.4, -0.03], [0.27, 0.2]].map(([x, y]) => new THREE.Vector2(x, y)), 20), M.latao);
+  const sino = malha(() => new THREE.LatheGeometry([[0.06, 0.62], [0.2, 0.58], [0.28, 0.4], [0.32, 0.18], [0.44, 0.02], [0.45, -0.03], [0.4, -0.03], [0.27, 0.2]].map(([x, y]) => new THREE.Vector2(x, y)), 20), M.latao);
   const pivo = m.parte(0, 2.4, 0, 1.6, T, em(junto(sino, em(aro(0.445, 0.022, M.cobre), 0, 0, 0, Q), em(aro(0.31, 0.016, luz), 0, 0.24, 0, Q), em(aro(0.09, 0.025, M.aco), 0, 0.69, 0), em(cil(0.018, 0.018, 0.45, M.aco, 5), 0, 0.15, 0), pedra(0.1, luz2, 0, -0.08, 0)), 0, -0.74, 0));
   pivo.scale.setScalar(0.92);
   const ondas = [fio2, fio, fio2].map((f) => m.brilho(onda(f, 0.05)));
@@ -164,9 +164,9 @@ export function vidroSoprado(): ModeloDeMaquina {
   fole.rotation.x = -Q;
   m.parte(0, 0, 0, 1.55, fole, saco, topo);
   m.chapa(1.6, curvo([[0.12, -0.02, -0.26], [0.2, 0.2, -0.1], [0.17, 0.2, 0.2], [0.1, 0.12, 0.4]], 0.035, M.cobre), em(segunda(aroDaLente(0.1)), 0.1, 0.11, 0.44));
-  const casca = m.brilho(junto(malha(new THREE.SphereGeometry(1, 26, 16), vidro), malha(new THREE.SphereGeometry(1.012, 26, 16), vidro2), em(aro(0.76, 0.03, claro, 0.9), -0.42, 0.3, 0.1, 0, -Q, 0.9)), T);
-  const cacos = Array.from({ length: 22 }, (_, i) => { const a = i * 2.4, y = 1 - (i / 22) * 1.8, h = Math.sqrt(Math.max(0, 1 - y * y)), g = m.brilho(malha(new THREE.CircleGeometry(0.17, 3), i % 2 ? fio2 : fio)); return { g, i, d: V(Math.cos(a) * h, y, Math.sin(a) * h) }; });
-  const bolhas = Array.from({ length: 6 }, (_, i) => m.brilho(malha(new THREE.SphereGeometry(1, 12, 8), i % 2 ? vidro : vidro2)));
+  const casca = m.brilho(junto(malha(() => new THREE.SphereGeometry(1, 26, 16), vidro), malha(() => new THREE.SphereGeometry(1.012, 26, 16), vidro2), em(aro(0.76, 0.03, claro, 0.9), -0.42, 0.3, 0.1, 0, -Q, 0.9)), T);
+  const cacos = Array.from({ length: 22 }, (_, i) => { const a = i * 2.4, y = 1 - (i / 22) * 1.8, h = Math.sqrt(Math.max(0, 1 - y * y)), g = m.brilho(malha(() => new THREE.CircleGeometry(0.17, 3), i % 2 ? fio2 : fio)); return { g, i, d: V(Math.cos(a) * h, y, Math.sin(a) * h) }; });
+  const bolhas = Array.from({ length: 6 }, (_, i) => m.brilho(malha(() => new THREE.SphereGeometry(1, 12, 8), i % 2 ? vidro : vidro2)));
   return m.fim(V(0.1, 1.15, 0.5), (p) => {
     const a = golpe(p, 1), b = golpe(p, 2), quebra = b < 1 ? faixa(b, 0.48, 0.5) * (1 - faixa(b, 0.9, 1)) : 0, inteira = 1 - quebra;
     bolaG.rotation.x = p.anda / R + (p.golpe === 0 && p.k < 1 ? faixa(p.k, 0.3, 0.9) * TAU : 0);

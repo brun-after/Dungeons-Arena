@@ -18,7 +18,7 @@ export function habilidadeDisponivel(estado: EstadoJogo, ctx: ContextoSimulacao,
     const dono = buscarEntidade(estado, ator.invocacao.donoId);
     return !!dono && (id === DISPARO_DA_HORDA || magiasDaHorda(ctx, ator, dono).includes(id));
   }
-  return ehBasico(ator, id) || ator.habilidades.includes(id) || golpeDisponivel(ctx, ator, id); // D-237: os golpes do Artífice
+  return ehBasico(ator, id) || ator.habilidades.includes(id) || golpeDisponivel(ctx, ator, id); // D-239: os golpes do Artífice
 }
 
 /** A mesma faixa usada na geração da espécie. Um general preserva o repertório próprio. */

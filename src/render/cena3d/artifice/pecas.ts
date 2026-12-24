@@ -1,4 +1,4 @@
-// Os sete construtos e os quatro encaixes com peça própria (marco 63, 23/12/2026, D-237). Cada um é um conjunto de peças
+// Os sete construtos e os quatro encaixes com peça própria (marco 63, 23/12/2026, D-239). Cada um é um conjunto de peças
 // que não se tocam: a luz da runa segura as placas no ar. Quando ela apaga, as peças caem e viram destroços.
 
 import * as THREE from 'three';
@@ -42,7 +42,7 @@ function barreira(modo: Modo): Modelo {
       p.rotation.y = a;
       lista.push([p, p.position.y]);
     }
-    m.brilho(malha(new THREE.CylinderGeometry(0.58, 0.58, 0.5, 14, 1, true, -0.85, 1.7), veu), 0, 0.56, 0);
+    m.brilho(malha(() => new THREE.CylinderGeometry(0.58, 0.58, 0.5, 14, 1, true, -0.85, 1.7), veu), 0, 0.56, 0);
     return m.fim('corpo', V(0, 0.6, 0.6), m.selo(0, 1.34, 0.4, 0.32), ({ t, tranco: a }) => lista.forEach(([p, y], i) => { p.position.y = y + Math.sin(t * 1.8 + i) * 0.018; p.scale.setScalar(1 + a * 0.07); }));
   }
   for (let i = -2; i <= 2; i++) {
@@ -50,7 +50,7 @@ function barreira(modo: Modo): Modelo {
     p.rotation.set(-0.05, -i * 0.05, 0);
     lista.push([p, p.position.y]);
   }
-  m.brilho(malha(new THREE.PlaneGeometry(2.9, 0.82), veu), 0, 0.5, 0.03);
+  m.brilho(malha(() => new THREE.PlaneGeometry(2.9, 0.82), veu), 0, 0.5, 0.03);
   return m.fim('chao', V(0, 0.6, 0.1), m.selo(0, 1.5, 0, 0.58), ({ t, tranco: a }) => lista.forEach(([p, y], i) => { p.position.y = y + Math.sin(t * 1.4 + i * 0.9) * 0.012; p.position.z = (i % 2 ? 0.07 : 0) - a * 0.05; }));
 }
 
@@ -205,7 +205,7 @@ function bastiao(modo: Modo): Modelo {
   m.peca(0, 0.28, -0.05, nuc.g);
   m.peca(0, 0.42, 0, cil(0.2, 0.24, 0.08, M.escuro), caixa(0.6, 0.06, 0.12, M.latao, 0, 0.04, 0));
   for (let i = 0; i < 4; i++) m.peca(0, 0, 0, garra(0.52, 0.3, M.escuro, 0.06)).rotation.y = (i * TAU) / 4 + TAU / 8;
-  m.brilho(malha(new THREE.RingGeometry(0.2, 0.86, 28), veu), 0, y, z0 + 0.34);
+  m.brilho(malha(() => new THREE.RingGeometry(0.2, 0.86, 28), veu), 0, y, z0 + 0.34);
   return m.fim('chao', V(0, y, 0.78), m.selo(0, 1.62, 0.2, 0.68), ({ t, tranco }) => { nuc.girar(t); tiro(t, tranco); });
 }
 function domo(modo: Modo): Modelo {
@@ -216,7 +216,7 @@ function domo(modo: Modo): Modelo {
     p.rotation.set(-el, a, 0);
     return p;
   });
-  m.brilho(malha(new THREE.SphereGeometry(R * 0.985, 28, 14, 0, TAU, 0, v ? Math.PI * 0.62 : Q), cupula), 0, cy, 0);
+  m.brilho(malha(() => new THREE.SphereGeometry(R * 0.985, 28, 14, 0, TAU, 0, v ? Math.PI * 0.62 : Q), cupula), 0, cy, 0);
   const abrir = (t: number, a: number) => pet.forEach((p, i) => { p.scale.setScalar(1 + a * 0.08 + Math.sin(t * 2 + i) * 0.01); });
   if (v) {
     const f = m.peca(0, 1.2, 0, segunda(junto(forquilha(0.62), deitar(aro(0.085, 0.016, M.cobre)), em(aro(0.11, 0.016, M.latao), 0, 0.04, 0, Q))));

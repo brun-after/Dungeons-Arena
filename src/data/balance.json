@@ -23,7 +23,7 @@
   "versao": 40,
   "ajustesClasses": {
     "tecnoartifice": {
-      "_doc": "Marco 63 (23/12/2026, D-237): os construtos e as máquinas do Artífice (combat/artifice/). Guia em docs/ARTIFICE.md.",
+      "_doc": "Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice (combat/artifice/). Guia em docs/ARTIFICE.md.",
       "integridadePct": 25,
       "absorveVestidaPct": 15,
       "bloqueioPct": 100,

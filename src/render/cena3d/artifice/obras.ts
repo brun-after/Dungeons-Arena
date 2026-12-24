@@ -1,4 +1,4 @@
-// Que corpo cada par de construtos vira na ultimate (marco 63, 23/12/2026, D-237).
+// Que corpo cada par de construtos vira na ultimate (marco 63, 23/12/2026, D-239).
 
 import type { Peca } from '../../../combat/artifice/dados';
 import type { ModeloDeMaquina } from './maquina';

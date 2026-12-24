@@ -73,7 +73,7 @@ export function travessiaVisual(e: Entidade, s: Escalada, pos: PontoVisual, chao
       z = de + h * u + (vapor ? 6 : 2) * vigor * (1 - alfa);
       break;
     }
-    // Marco 63 (23/12/2026, D-237): o Núcleo do Artífice o ergue em linha reta, atravessa e o pousa, como um elevador.
+    // Marco 63 (23/12/2026, D-239): o Núcleo do Artífice o ergue em linha reta, atravessa e o pousa, como um elevador.
     case 'tecnoartifice': {
       const sobeAte = Math.max(de, para) + 5 * vigor;
       const erguer = rampa(.04, .44, t), pousar = rampa(.6, .97, t);

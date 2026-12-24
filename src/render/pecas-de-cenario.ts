@@ -18,7 +18,7 @@ export interface Peca extends Celula {
 export type Projetar = (x: number, y: number) => Celula;
 export const ALTURA_PX = CELULA_PX * COS_ELEVACAO;
 
-/** Marco 63 (23/12/2026, D-237): a sucata dos construtos é latão, tingido pelo elemento que ela guarda. */
+/** Marco 63 (23/12/2026, D-239): a sucata dos construtos é latão, tingido pelo elemento que ela guarda. */
 const LATAO: Partial<Record<NonNullable<OrigemDeDestrocos['reacao']>, number>> = {
   fogo: 0xbf6d39, gelo: 0x7b9fa6, raio: 0xbda251, terra: 0x9a7f4c, veneno: 0x8b9947, trevas: 0x7c627f, sagrado: 0xc9ab63, psiquico: 0xa5708a, vento: 0x909f7b,
 };

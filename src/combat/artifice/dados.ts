@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): os dados da tecnomagia (data/artifice.json, gerado por tools/artifice): os sete
+// Marco 63 (23/12/2026, D-239): os dados da tecnomagia (data/artifice.json, gerado por tools/artifice): os sete
 // construtos do Artífice, os 21 encaixes, as 21 máquinas das ultimates e os golpes de todos. Os golpes são definições
 // internas de habilidade, executadas pelo motor de sempre; o que eles têm a mais (a zona, o avanço, a série, o conserto)
 // fica em `tec`. As regras estão nos outros arquivos desta pasta. Puro.

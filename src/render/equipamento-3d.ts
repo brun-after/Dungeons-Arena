@@ -33,7 +33,7 @@ export function modeloDaArma3d(desenho: string, existe: (m: string) => boolean):
 export const DESENHOS_DE_GARRAS: ReadonlySet<string> = new Set(['garras', 'serrilha', 'ossada', 'espinheiro', 'gemeas', 'raizame', 'presa', 'rochedo', 'vendaval']);
 
 /**
- * Marco 63 (23/12/2026, D-237): os Núcleos do Artífice (render/vivos/nucleos-do-artifice.ts). Flutuam em volta dele,
+ * Marco 63 (23/12/2026, D-239): os Núcleos do Artífice (render/vivos/nucleos-do-artifice.ts). Flutuam em volta dele,
  * nunca na mão, e também só existem em tempo real.
  */
 export const DESENHOS_DE_NUCLEO: ReadonlySet<string> = new Set(['nucleo', 'nucleoferro', 'giroscopio', 'astrolabio', 'bobinado', 'quartzo', 'geodo', 'relicario', 'fulguria']);

@@ -108,7 +108,7 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
       grupo.add(parte);
     }
   }
-  // Marco 63 (23/12/2026, D-237): os dois programas da tecnomagia. Qualquer pessoa pode encontrar um Artífice, então todos
+  // Marco 63 (23/12/2026, D-239): os dois programas da tecnomagia. Qualquer pessoa pode encontrar um Artífice, então todos
   // os preparam: sem isto, o primeiro construto visto parava o quadro.
   const tecno = pele.clone(), uniformes = novosUniformesTecno();
   tecno.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(12).fill(1), 3));

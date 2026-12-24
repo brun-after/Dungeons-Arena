@@ -107,7 +107,7 @@ function veiculo(c: CenaVfx, classe: ClasseComRuna, a: Acerto, cor: number, i: n
       c.particulas.emitirLista([em({ textura: 'pena', quantidade: vezes(4, i), vidaMs: [600, 900], velocidade: [40, 110], gravidade: 40, arrasto: 1.5, escala: [0.4 * tam, 0.3], alpha: [1, 0], raio: 6, cor, giro: [-4, 4] })], a.ate.x, a.ate.y, cor);
       return;
     case 'tecnoartifice':
-      // Marco 63 (D-237): a tecnomagia leva o elemento na engrenagem: ela trava no alvo e solta limalha acesa.
+      // Marco 63 (D-239): a tecnomagia leva o elemento na engrenagem: ela trava no alvo e solta limalha acesa.
       tween(c, { textura: 'engrenagem', de: a.ate, s: [0.75 * tam, 0.5 * tam], a: [0.95, 0], rot: [0, 1.6], cor, ms: 300 });
       c.particulas.emitirLista([em({ textura: 'faisca', quantidade: vezes(4, i), vidaMs: [180, 340], velocidade: [120, 240], gravidade: 420, escala: [0.4 * tam, 0.15], alpha: [1, 0], aditivo: true, raio: 4, cor, esticar: 1.2 })], a.ate.x, a.ate.y, cor);
       return;

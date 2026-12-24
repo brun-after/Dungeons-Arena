@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): as 21 Obras-primas do Artífice. Todas são máquinas de vestir que duram 12 s; o que cada
+// Marco 63 (23/12/2026, D-239): as 21 Obras-primas do Artífice. Todas são máquinas de vestir que duram 12 s; o que cada
 // uma faz (os golpes, o básico, a passiva, a IA) sai de tools/artifice/obras.mjs. Aqui fica o que o motor das ultimates
 // pede: o golpe da chegada (as peças voam e fecham a máquina em volta dele), o rank e a leitura de cada estilo.
 import { E, emVolta, ult } from './base.mjs';

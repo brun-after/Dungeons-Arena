@@ -43,7 +43,7 @@ export const SONS = [
   // Marco 60 (05/12/2026, D-215): o Alquimista (tools/audio/alquimia.py): o frasco que quebra, o giz do círculo e o
   // acorde que se resolve ao liberar.
   'alq_vidro', 'alq_giz', 'alq_acorde',
-  // Marco 63 (23/12/2026, D-237): o Artífice (tools/audio/tecnomagia.py): a catraca que trava a peça, o vapor da máquina
+  // Marco 63 (23/12/2026, D-239): o Artífice (tools/audio/tecnomagia.py): a catraca que trava a peça, o vapor da máquina
   // e a sucata que se espalha.
   'tec_encaixe', 'tec_vapor', 'tec_sucata',
 ] as const;
@@ -218,7 +218,7 @@ export function sonsDoEvento(
       if (ev.fase === 'alimentado' && (ev.peso ?? 0) >= 1) return [{ som: 'alq_vidro', origemId: ev.donoId }];
       if (ev.fase === 'liberado') return [{ som: (ev.peso ?? 0) > 0 ? 'alq_acorde' : 'alq_vidro', origemId: ev.donoId }];
       return [];
-    // D-237: a catraca ao vestir, plantar e entrar; o vapor quando a máquina se monta, abre ou salta; a sucata no fim. A
+    // D-239: a catraca ao vestir, plantar e entrar; o vapor quando a máquina se monta, abre ou salta; a sucata no fim. A
     // peça ou a máquina pode já ter saído do mundo: o fim soa no dono.
     case 'tecnomagia':
       switch (ev.fase) {

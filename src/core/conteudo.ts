@@ -129,7 +129,7 @@ export interface Conteudo {
   movimentos: ReadonlyMap<string, readonly MovimentoDaClasse[]>;
   /** Marco 61 (12/12/2026, D-223): as formas do Druida (data/druida.json). */
   druida: DadosDruida;
-  /** Marco 63 (23/12/2026, D-237): os construtos e as máquinas do Artífice (data/artifice.json). */
+  /** Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice (data/artifice.json). */
   artifice: DadosArtifice;
   /** Marco 46 (16/11/2026, D-189): propósitos, estilos e efeitos das peças de armadura (data/pecas.json). */
   pecas: RegrasDePecas;
@@ -234,7 +234,7 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
     if (h.definicoes.has(id)) ul.erros.push(`ultimates.json: "${id}" já existe em skills.json`);
     h.definicoes.set(id, def);
   }
-  // Marco 63 (D-237): os golpes dos construtos e das máquinas do Artífice.
+  // Marco 63 (D-239): os golpes dos construtos e das máquinas do Artífice.
   const af63 = lerArtifice(artificeJson);
   for (const [id, def] of af63.definicoes) {
     if (h.definicoes.has(id)) af63.erros.push(`artifice.json: "${id}" já existe`);

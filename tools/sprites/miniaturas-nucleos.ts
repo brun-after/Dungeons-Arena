@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): as miniaturas dos Núcleos do Artífice. Como as garras do Druida, eles não têm ilustração
+// Marco 63 (23/12/2026, D-239): as miniaturas dos Núcleos do Artífice. Como as garras do Druida, eles não têm ilustração
 // 2D: o inventário fotografa o mesmo modelo que flutua ao lado dele (render/vivos/nucleos-do-artifice.ts), nas quatro
 // formas (o grau da forma muda o acento) e nos três estilos. Quem chama é tools/sprites/gerar-miniaturas-nucleos.mjs.
 import * as THREE from 'three';

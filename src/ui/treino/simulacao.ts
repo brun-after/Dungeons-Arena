@@ -176,7 +176,7 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
       eventos.length = 0;
     }
     // O veneno e a queimadura podem sobreviver à poça. Acompanhar ambos até acabarem.
-    const campos = (estado.camposTaticos ?? []).filter(c => !c.construto); // Marco 63 (D-237): a parede é o próprio construto
+    const campos = (estado.camposTaticos ?? []).filter(c => !c.construto); // Marco 63 (D-239): a parede é o próprio construto
     const circulos = estado.circulos ?? [];
     const solos = estado.solos ?? [];
     const frascos = estado.bombas ?? [];

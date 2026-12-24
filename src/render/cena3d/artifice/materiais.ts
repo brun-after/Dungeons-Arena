@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): as formas da tecnomagia. Cada malha daqui é só molde: o material é uma marca que diz a
+// Marco 63 (23/12/2026, D-239): as formas da tecnomagia. Cada malha daqui é só molde: o material é uma marca que diz a
 // cor, o metal e a luz, e o assador (assar.ts) junta tudo numa malha só por modelo, com as cores nos vértices. Nada
 // daqui vai direto para a cena. A frente é +Z, o lado direito de quem veste é -X e a medida é a célula.
 
@@ -69,26 +69,31 @@ export const suave = (k: number): number => { const q = Math.min(1, Math.max(0, 
 export const saida = (k: number): number => 1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
 export const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 
-export const malha = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh => {
-  const o = new THREE.Mesh(g, m);
+const POR_FAZER = new THREE.BufferGeometry();
+/** A forma pode vir pronta ou por fazer: a por fazer só é feita quando o assador chega nela, um pouco por quadro. */
+export const malha = (g: THREE.BufferGeometry | (() => THREE.BufferGeometry), m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh => {
+  const o = new THREE.Mesh(typeof g === 'function' ? POR_FAZER : g, m);
+  if (typeof g === 'function') o.userData.faz = g;
   o.position.set(x, y, z);
   return o;
 };
 export const junto = (...os: THREE.Object3D[]): THREE.Group => { const g = new THREE.Group(); g.add(...os); return g; };
 export const em = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0): T => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); return o; };
-export const caixa = (l: number, a: number, p: number, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh => malha(new THREE.BoxGeometry(l, a, p), m, x, y, z);
+export const caixa = (l: number, a: number, p: number, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh => malha(() => new THREE.BoxGeometry(l, a, p), m, x, y, z);
 /** Quantos lados uma roda deste raio precisa para parecer redonda na distância do jogo. */
 const lados = (r: number, min = 8, max = 22): number => Math.max(min, Math.min(max, Math.round(8 + r * 22)));
-export const cil = (r0: number, r1: number, h: number, m: THREE.Material, n = lados(Math.max(r0, r1)), aberto = false): THREE.Mesh => malha(new THREE.CylinderGeometry(r1, r0, h, n, 1, aberto), m);
-export const aro = (r: number, t: number, m: THREE.Material, arco = TAU): THREE.Mesh => malha(new THREE.TorusGeometry(r, t, t > 0.03 ? 6 : 4, Math.max(6, Math.round((lados(r, 12, 30) * arco) / TAU)), arco), m);
-export const bola = (r: number, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh => malha(new THREE.SphereGeometry(r, lados(r, 6, 18), Math.max(4, Math.round(lados(r, 6, 18) * 0.6))), m, x, y, z);
-export const pedra = (r: number, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh => malha(new THREE.IcosahedronGeometry(r, 0), m, x, y, z);
-export const cone = (r: number, h: number, m: THREE.Material, n = 5): THREE.Mesh => malha(new THREE.ConeGeometry(r, h, n), m);
+export const cil = (r0: number, r1: number, h: number, m: THREE.Material, n = lados(Math.max(r0, r1)), aberto = false): THREE.Mesh => malha(() => new THREE.CylinderGeometry(r1, r0, h, n, 1, aberto), m);
+export const aro = (r: number, t: number, m: THREE.Material, arco = TAU): THREE.Mesh => malha(() => new THREE.TorusGeometry(r, t, t > 0.03 ? 6 : 4, Math.max(6, Math.round((lados(r, 12, 30) * arco) / TAU)), arco), m);
+export const bola = (r: number, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh => malha(() => new THREE.SphereGeometry(r, lados(r, 6, 18), Math.max(4, Math.round(lados(r, 6, 18) * 0.6))), m, x, y, z);
+export const pedra = (r: number, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh => malha(() => new THREE.IcosahedronGeometry(r, 0), m, x, y, z);
+export const cone = (r: number, h: number, m: THREE.Material, n = 5): THREE.Mesh => malha(() => new THREE.ConeGeometry(r, h, n), m);
 /** Um tubo torneado deitado no eixo Z (a frente): perfil de [raio, z]. */
 export function tubo(perfil: readonly (readonly [number, number])[], m: THREE.Material, escala = 1): THREE.Mesh {
-  const g = new THREE.LatheGeometry(perfil.map(([r, h]) => new THREE.Vector2(r * escala, h * escala)), lados(Math.max(...perfil.map((p) => p[0])) * escala, 10, 24));
-  g.rotateX(Q);
-  return malha(g, m);
+  return malha(() => {
+    const g = new THREE.LatheGeometry(perfil.map(([r, h]) => new THREE.Vector2(r * escala, h * escala)), lados(Math.max(...perfil.map((p) => p[0])) * escala, 10, 24));
+    g.rotateX(Q);
+    return g;
+  }, m);
 }
 function extrudar(s: THREE.Shape, esp: number, chanfro: number): THREE.ExtrudeGeometry {
   const g = new THREE.ExtrudeGeometry(s, { depth: esp, bevelEnabled: chanfro > 0, bevelSize: chanfro, bevelThickness: chanfro, bevelSegments: 1, curveSegments: 7 });
@@ -111,7 +116,7 @@ export function engrenagem(r: number, dentes: number, esp: number, m: THREE.Mate
       if (i === 0 && f === 0) s.moveTo(x, y); else s.lineTo(x, y);
     }
   }
-  return malha(extrudar(comFuro(s, r * furo), esp, 0), m);
+  return malha(() => extrudar(comFuro(s, r * furo), esp, 0), m);
 }
 /** O disco de serra, com dentes em gancho. */
 export function serra(r: number, dentes: number, esp: number, m: THREE.Material): THREE.Mesh {
@@ -123,7 +128,7 @@ export function serra(r: number, dentes: number, esp: number, m: THREE.Material)
       if (i === 0 && j === 0) s.moveTo(x, y); else s.lineTo(x, y);
     }
   }
-  return malha(extrudar(comFuro(s, r * 0.34), esp, 0), m);
+  return malha(() => extrudar(comFuro(s, r * 0.34), esp, 0), m);
 }
 /** A runa gravada numa face virada para +Z. */
 export const runaNa = (q: number, x = 0, y = 0, z = 0): THREE.Mesh => malha(new THREE.PlaneGeometry(q, q, 2, 1), gravada, x, y, z);
@@ -136,7 +141,7 @@ export function placa(l: number, a: number, esp = 0.05): THREE.Group {
     s.closePath();
     return s;
   };
-  const g = junto(malha(extrudar(forma(1), esp, 0.01), M.latao), malha(extrudar(forma(0.86), esp * 1.35, 0.008), M.chapa));
+  const g = junto(malha(() => extrudar(forma(1), esp, 0.01), M.latao), malha(() => extrudar(forma(0.86), esp * 1.35, 0.008), M.chapa));
   for (const s of [1, -1]) {
     const q = Math.min(l * 0.8, a * 0.62), r = runaNa(q, 0, a * 0.06, s * (esp * 0.675 + 0.016));
     if (s < 0) r.rotation.y = Math.PI;
@@ -146,24 +151,26 @@ export function placa(l: number, a: number, esp = 0.05): THREE.Group {
 }
 /** Uma perna em garra, do centro para fora no eixo Z. */
 export function garra(compr: number, alto: number, m: THREE.Material, grossura = 0.045): THREE.Mesh {
-  const c = new THREE.CatmullRomCurve3([V(0, alto, 0), V(0, alto * 0.95, compr * 0.5), V(0, alto * 0.45, compr * 0.92), V(0, 0, compr)]);
-  const n = 8, g = new THREE.TubeGeometry(c, n, grossura, 5), p = g.getAttribute('position'), centro = V(), v = V();
-  for (let i = 0; i < p.count; i++) {
-    const t = Math.floor(i / 6) / n;
-    c.getPoint(t, centro);
-    v.fromBufferAttribute(p, i).sub(centro).multiplyScalar(1 - t * 0.7).add(centro);
-    p.setXYZ(i, v.x, v.y, v.z);
-  }
-  g.computeVertexNormals();
-  return malha(g, m);
+  return malha(() => {
+    const c = new THREE.CatmullRomCurve3([V(0, alto, 0), V(0, alto * 0.95, compr * 0.5), V(0, alto * 0.45, compr * 0.92), V(0, 0, compr)]);
+    const n = 8, g = new THREE.TubeGeometry(c, n, grossura, 5), p = g.getAttribute('position'), centro = V(), v = V();
+    for (let i = 0; i < p.count; i++) {
+      const t = Math.floor(i / 6) / n;
+      c.getPoint(t, centro);
+      v.fromBufferAttribute(p, i).sub(centro).multiplyScalar(1 - t * 0.7).add(centro);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    g.computeVertexNormals();
+    return g;
+  }, m);
 }
 export type Ponto3 = readonly [number, number, number];
 /** Um cano curvo por pontos. */
-export const curvo = (pts: readonly Ponto3[], r: number, m: THREE.Material, n = 10): THREE.Mesh => malha(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => V(...p))), n, r, r > 0.05 ? 7 : 5), m);
+export const curvo = (pts: readonly Ponto3[], r: number, m: THREE.Material, n = 10): THREE.Mesh => malha(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => V(...p))), n, r, r > 0.05 ? 7 : 5), m);
 export function sanfona(r: number, h: number, dobras: number): THREE.Mesh {
   const p: THREE.Vector2[] = [];
   for (let i = 0; i <= dobras * 2; i++) p.push(new THREE.Vector2(i % 2 ? r * 0.76 : r, (i / (dobras * 2)) * h));
-  return malha(new THREE.LatheGeometry(p, lados(r, 10, 16)), M.couro);
+  return malha(() => new THREE.LatheGeometry(p, lados(r, 10, 16)), M.couro);
 }
 export function forquilha(s: number): THREE.Group {
   const g = new THREE.Group();

@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): a máquina da ultimate do Artífice (docs/ARTIFICE.md, "As ultimates"). As duas peças
+// Marco 63 (23/12/2026, D-239): a máquina da ultimate do Artífice (docs/ARTIFICE.md, "As ultimates"). As duas peças
 // voam para o círculo e viram uma obra que alguém veste. O Artífice manda nela: a tecla da ultimate entra, sai ou a
 // chama de volta de qualquer distância, e um aliado que está dentro desce. O aliado do grupo entra na vazia com E, ou
 // pede quando o Artífice está dentro. Um lugar só, um tempo só. No fim, ela desaba em sucata e devolve as peças. Puro.

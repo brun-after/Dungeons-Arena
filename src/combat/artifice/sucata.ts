@@ -1,4 +1,4 @@
-// Marco 63 (23/12/2026, D-237): a sucata dos construtos. Eles caem como destroços comuns, que o Arremesso em Massa usa;
+// Marco 63 (23/12/2026, D-239): a sucata dos construtos. Eles caem como destroços comuns, que o Arremesso em Massa usa;
 // aqui fica o que essa sucata tem a mais: o elemento dela no acerto, a força a mais do estilo, a Lente que divide o
 // voo e a carga que o arremesso cheio dá à ultimate. Também o que as peças e as máquinas trituram do chão. Puro.
 

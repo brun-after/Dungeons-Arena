@@ -1,4 +1,4 @@
-// O que as 21 máquinas das ultimates têm em comum (marco 63, 23/12/2026, D-237): o corpo que balança sobre o passo, as
+// O que as 21 máquinas das ultimates têm em comum (marco 63, 23/12/2026, D-239): o corpo que balança sobre o passo, as
 // pernas que pisam sem escorregar, o assento de quem veste e as peças que trocam de lugar no golpe. Um golpe vai de k = 0
 // a k = 1 e sai em k = 0,5, o mesmo instante em que a simulação o lança. A frente é +Z e o lado direito é -X.
 

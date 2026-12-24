@@ -92,7 +92,7 @@ export const cursos = {
       { id:'apoio', titulo:'Avançar em dupla', alvo:'barra', treino:['circulo_petrificacao','aliado'], texto:'Selecione um aliado antes de confirmar o frasco. Ele ganha ataques imbuídos e leva a bomba por até seis segundos. Detone quando ele alcançar o grupo. Se o tempo acabar, a bomba cai e aguarda o comando.' },
     ], estilos:['prismatico','hermetico'],
   },
-  // Marco 63 (23/12/2026, D-237): o Artífice.
+  // Marco 63 (23/12/2026, D-239): o Artífice.
   tecnoartifice: {
     mecanicas: [
       iniciais.construto_canhao, iniciais.construto_barreira,
