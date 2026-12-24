@@ -1,8 +1,9 @@
 # O Artífice
 
-**Versão:** 1.0 (marco 63, D-239) · **Data:** 23/12/2026
+**Versão:** 1.1 (marco 63, D-239) · **Data:** 24/12/2026
 
 > **Histórico**
+> - **1.1 (24/12/2026)**: como medir a classe contra as outras (`&usa=1`, `&aquecer=`); os números estão em BENCHMARKS.md.
 > - **1.0 (23/12/2026)**: a classe está no jogo. O documento deixa de ser proposta e vira o guia: onde mora cada regra, como
 >   ver a classe sem servidor e o que o simulador mudou. As runas entraram na versão A.
 > - **0.5 (23/12/2026)**: quem entra na máquina e quem tem preferência. O Artífice usa R e sempre retoma; o aliado do
@@ -615,5 +616,6 @@ Construto novo entra em `tools/artifice/`, ganha a runa em `runas-tecnomagia.ts`
 - `?bench=mundo&regiao=vila_do_centro&classe=tecnoartifice&par=canhao,braco`: o ciclo inteiro na cena do jogo, sozinho.
   `&manual=1` deixa as teclas com você.
 - `&artifices=6` põe outros seis lutando em volta, cada um com um par; `&quem=mago` troca a classe deles, para comparar.
+  `&classe=mago&usa=1` faz outra classe lutar no mesmo compasso, e `&aquecer=8` começa a medir depois do carregamento.
 - `npx tsx tools/balanceamento/recorte.ts tecnoartifice`: as metas do simulador só para a classe.
 - `node tools/sprites/gerar-miniaturas-nucleos.mjs`: refaz as miniaturas dos Núcleos.

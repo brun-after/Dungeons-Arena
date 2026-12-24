@@ -47,7 +47,8 @@ export async function iniciarMundoLocal(raiz: HTMLElement, params: URLSearchPara
   if (!cena) return;
   const interp = new Interpolador();
   const segundos = Number(params.get('segundos') ?? 0);
-  const medidor = new MedidorDaCena(2000, segundos);
+  // `&aquecer=` (s) começa a medir mais tarde: a chegada das regiões ainda pesa nos primeiros segundos.
+  const medidor = new MedidorDaCena(Number(params.get('aquecer') ?? 2) * 1000, segundos);
   const finish = params.get('finish') === '1';
   const gls = contextosDoPalco(raiz);
   const gl = gls[0] ?? null;
