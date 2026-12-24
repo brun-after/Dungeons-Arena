@@ -8,6 +8,7 @@ export const ARMA_DE_CLASSE = {
   mago: { arma: 'tomo', secundaria: null },
   arqueiro: { arma: 'arco', secundaria: null },
   alquimista: { arma: 'ombreira', secundaria: null },
+  tecnoartifice: { arma: 'nucleo', secundaria: null },
 } as const satisfies Readonly<Record<string, { arma: string; secundaria: string | null }>>;
 
 export type ClasseJogavel = keyof typeof ARMA_DE_CLASSE;

@@ -154,6 +154,13 @@
       "pagina": "https://github.com/brun-after/Dungeons-Arena/blob/main/tools/audio/alquimia.py",
       "licenca": "CC0-1.0",
       "licencaUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "tecnomagia": {
+      "autor": "Dungeons Dimensions",
+      "titulo": "Sons do Artífice (sintetizados por tools/audio/tecnomagia.py)",
+      "pagina": "https://github.com/brun-after/Dungeons-Arena/blob/main/tools/audio/tecnomagia.py",
+      "licenca": "CC0-1.0",
+      "licencaUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
     }
   },
   "arquivos": {
@@ -1328,6 +1335,66 @@
       "sha256": "877be4ffe719f44eeeba774075c8faa543d5248de4c37f7ac4bd984ecc5df34b",
       "originalSha256": "d00e74f0bf820a8e0a2d7c0ab6b1c290286faed4710027587161ac8e5e1611c2",
       "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
+    },
+    "tec_encaixe-1": {
+      "arquivo": "tec_encaixe-1.wav",
+      "fonte": "tecnomagia",
+      "original": "tecnomagia.py",
+      "tipo": "efeito",
+      "duracao": 0.62,
+      "sha256": "6bb16742b0087323439b88e37b89d40ee196f0f7d2cd50be99d663bb7b6cffce",
+      "originalSha256": "aae1f40e8d99bddd66363e2b7c318369a73acb14cb0d864ee91bbbb774beee7e",
+      "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
+    },
+    "tec_encaixe-2": {
+      "arquivo": "tec_encaixe-2.wav",
+      "fonte": "tecnomagia",
+      "original": "tecnomagia.py",
+      "tipo": "efeito",
+      "duracao": 0.62,
+      "sha256": "2323ab9db09439efc426ebe5fae746535b0cbbe8a1e3f04d69f115d6086486f1",
+      "originalSha256": "aae1f40e8d99bddd66363e2b7c318369a73acb14cb0d864ee91bbbb774beee7e",
+      "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
+    },
+    "tec_vapor-1": {
+      "arquivo": "tec_vapor-1.wav",
+      "fonte": "tecnomagia",
+      "original": "tecnomagia.py",
+      "tipo": "efeito",
+      "duracao": 0.95,
+      "sha256": "0a2ff355d9406a879a0a58a9f472a4049541486009104bc60b507375ff2c601c",
+      "originalSha256": "aae1f40e8d99bddd66363e2b7c318369a73acb14cb0d864ee91bbbb774beee7e",
+      "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
+    },
+    "tec_vapor-2": {
+      "arquivo": "tec_vapor-2.wav",
+      "fonte": "tecnomagia",
+      "original": "tecnomagia.py",
+      "tipo": "efeito",
+      "duracao": 0.95,
+      "sha256": "800e886edf839965af0d8d3db85763b851222487672fc01a949a2e98511e8c4c",
+      "originalSha256": "aae1f40e8d99bddd66363e2b7c318369a73acb14cb0d864ee91bbbb774beee7e",
+      "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
+    },
+    "tec_sucata-1": {
+      "arquivo": "tec_sucata-1.wav",
+      "fonte": "tecnomagia",
+      "original": "tecnomagia.py",
+      "tipo": "efeito",
+      "duracao": 1.05,
+      "sha256": "8694c13f1d87b4d1c63da5ed23f8202b8610715b62cc4f85ac4b7bacc9c5b6c3",
+      "originalSha256": "aae1f40e8d99bddd66363e2b7c318369a73acb14cb0d864ee91bbbb774beee7e",
+      "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
+    },
+    "tec_sucata-2": {
+      "arquivo": "tec_sucata-2.wav",
+      "fonte": "tecnomagia",
+      "original": "tecnomagia.py",
+      "tipo": "efeito",
+      "duracao": 1.05,
+      "sha256": "e22fd17339e1eac0a17cc864b29b9b09ddbbeff2209c54f0e9ce9308bb4c04ad",
+      "originalSha256": "aae1f40e8d99bddd66363e2b7c318369a73acb14cb0d864ee91bbbb774beee7e",
+      "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
     }
   },
   "efeitos": {
@@ -1572,6 +1639,18 @@
     "alq_acorde": [
       "alq_acorde-1",
       "alq_acorde-2"
+    ],
+    "tec_encaixe": [
+      "tec_encaixe-1",
+      "tec_encaixe-2"
+    ],
+    "tec_vapor": [
+      "tec_vapor-1",
+      "tec_vapor-2"
+    ],
+    "tec_sucata": [
+      "tec_sucata-1",
+      "tec_sucata-2"
     ]
   },
   "ambientes": {

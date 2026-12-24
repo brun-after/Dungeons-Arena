@@ -410,4 +410,109 @@ export const textosUltimates = {
   'ultimate.visual.ult_mar_de_mercurio': 'Esferas cercam a presa. Quando o Alquimista acerta outra criatura com o básico, a matilha cruza o campo para cercá-la. Ao final, ataca por lados opostos.',
   'ultimate.doa.ult_mar_de_mercurio.circulo_espelho': 'Mercúrio Elástico devolve a energia de cada colisão.',
   'ultimate.doa.ult_mar_de_mercurio.circulo_natureza': 'Enxofre Faminto encontra a presa pelo calor.',
+  // Fortaleza Andante (tecnoartifice: construto_canhao + construto_barreira)
+  'narrativa.ultimate.ult_ob_canhao_barreira': 'As muralhas sobem em roda, cada uma com um canhão. Quem está no meio anda a pé, e elas vão junto.',
+  'ultimate.visual.ult_ob_canhao_barreira': 'Oito muralhas armadas que andam em volta de quem veste. A muralha virada para a mira atira. Os tiros inimigos param nas placas.',
+  'ultimate.doa.ult_ob_canhao_barreira.construto_canhao': 'O Canhão de Pulso empresta os canos e a pólvora.',
+  'ultimate.doa.ult_ob_canhao_barreira.construto_barreira': 'A Barreira Dobrável empresta as placas da couraça.',
+  // Grande Silêncio (tecnoartifice: construto_canhao + construto_bobina)
+  'narrativa.ultimate.ult_ob_canhao_bobina': 'Ele dispara uma cápsula que cala a área. Os tiros param no ar e caem. Depois ele devolve todo o som de uma vez.',
+  'ultimate.visual.ult_ob_canhao_bobina': 'Um morteiro de três pernas, com quem veste preso embaixo. Um tiro em arco, que passa por cima de obstáculos.',
+  'ultimate.doa.ult_ob_canhao_bobina.construto_canhao': 'O Canhão de Pulso empresta os canos e a pólvora.',
+  'ultimate.doa.ult_ob_canhao_bobina.construto_bobina': 'A Bobina de Ruído empresta o fio e a voz.',
+  // Fornalha-Mãe (tecnoartifice: construto_canhao + construto_fole)
+  'narrativa.ultimate.ult_ob_canhao_fole': 'Ela puxa todos para perto da boca e sopra o fogo num cone. Quem anda atrás dela se aquece e se cura.',
+  'ultimate.visual.ult_ob_canhao_fole': 'Uma fornalha de quatro patas. Quem veste vai montado. Cospe uma brasa. Os aliados a até 2 células recuperam vida a cada segundo.',
+  'ultimate.doa.ult_ob_canhao_fole.construto_canhao': 'O Canhão de Pulso empresta os canos e a pólvora.',
+  'ultimate.doa.ult_ob_canhao_fole.construto_fole': 'O Fole Vital empresta o ar e o calor.',
+  // Punho de Cerco (tecnoartifice: construto_canhao + construto_braco)
+  'narrativa.ultimate.ult_ob_canhao_braco': 'Os canhões dos ombros abrem caminho enquanto ele anda. O punho é disparado, leva quem estiver na frente, explode e volta para o pulso.',
+  'ultimate.visual.ult_ob_canhao_braco': 'Dois canhões nos ombros e um punho que sai voando. Um soco que alcança 2 células.',
+  'ultimate.doa.ult_ob_canhao_braco.construto_canhao': 'O Canhão de Pulso empresta os canos e a pólvora.',
+  'ultimate.doa.ult_ob_canhao_braco.construto_braco': 'O Braço de Colosso veste a máquina inteira como um exoesqueleto.',
+  // Cerco Dentado (tecnoartifice: construto_canhao + construto_serra)
+  'narrativa.ultimate.ult_ob_canhao_serra': 'As seis serras saltam das pernas, cravam em volta do alvo e fecham o cerco. Depois voltam, e a aranha gira no meio dos inimigos.',
+  'ultimate.visual.ult_ob_canhao_serra': 'Uma aranha de seis pernas que rolam sobre serras. Atropela quem está na frente. Ela anda 20% mais rápido.',
+  'ultimate.doa.ult_ob_canhao_serra.construto_canhao': 'O Canhão de Pulso empresta os canos e a pólvora.',
+  'ultimate.doa.ult_ob_canhao_serra.construto_serra': 'A Serra Orbital empresta os dentes.',
+  // Risco do Céu (tecnoartifice: construto_canhao + construto_lente)
+  'narrativa.ultimate.ult_ob_canhao_lente': 'O canhão das costas atira na lupa, e ela vira um feixe que segue a mira e risca o chão. Depois a lupa desce para a frente e o risco explode.',
+  'ultimate.visual.ult_ob_canhao_lente': 'Uma lupa enorme que flutua sobre a cabeça de quem veste. Um raio fino, com alcance de 8 células.',
+  'ultimate.doa.ult_ob_canhao_lente.construto_canhao': 'O Canhão de Pulso empresta os canos e a pólvora.',
+  'ultimate.doa.ult_ob_canhao_lente.construto_lente': 'A Lente de Foco empresta o vidro e a luz.',
+  // Cofre Selado (tecnoartifice: construto_barreira + construto_bobina)
+  'narrativa.ultimate.ult_ob_barreira_bobina': 'As quatro paredes voam até os inimigos e se fecham em volta deles. O cofre treme com o ruído lá dentro, abre, e as paredes voltam.',
+  'ultimate.visual.ult_ob_barreira_bobina': 'Um cofre de pernas curtas. As paredes são a armadura. Uma placa bate à frente. Os tiros de trás e do lado param nas paredes.',
+  'ultimate.doa.ult_ob_barreira_bobina.construto_barreira': 'A Barreira Dobrável empresta as placas da couraça.',
+  'ultimate.doa.ult_ob_barreira_bobina.construto_bobina': 'A Bobina de Ruído empresta o fio e a voz.',
+  // Pulmão de Ferro (tecnoartifice: construto_barreira + construto_fole)
+  'narrativa.ultimate.ult_ob_barreira_fole': 'As costelas andam na ponta dos pés, com uma pele de luz entre elas. A cada fôlego, quem está dentro se cura e quem está fora é empurrado.',
+  'ultimate.visual.ult_ob_barreira_fole': 'Uma caixa de costelas que anda e cabe o grupo dentro. Um sopro à frente. Os tiros param na pele de luz.',
+  'ultimate.doa.ult_ob_barreira_fole.construto_barreira': 'A Barreira Dobrável empresta as placas da couraça.',
+  'ultimate.doa.ult_ob_barreira_fole.construto_fole': 'O Fole Vital empresta o ar e o calor.',
+  // Muralha Viva (tecnoartifice: construto_barreira + construto_braco)
+  'narrativa.ultimate.ult_ob_barreira_braco': 'Ele avança com o escudo na frente e nenhum tiro passa. Bate com o escudo e abre espaço. Então soca o chão, e uma muralha sobe diante do grupo.',
+  'ultimate.visual.ult_ob_barreira_braco': 'O exoesqueleto mais pesado: um escudo de torre numa mão e o punho na outra. Um soco que empurra 1 célula. Os tiros pela frente não passam.',
+  'ultimate.doa.ult_ob_barreira_braco.construto_barreira': 'A Barreira Dobrável empresta as placas da couraça.',
+  'ultimate.doa.ult_ob_barreira_braco.construto_braco': 'O Braço de Colosso veste a máquina inteira como um exoesqueleto.',
+  // Flor de Ferro (tecnoartifice: construto_barreira + construto_serra)
+  'narrativa.ultimate.ult_ob_barreira_serra': 'As pétalas fecham em botão e giram por entre os inimigos. Quando abrem, viram uma serra larga que joga todos longe. No salto, são uma hélice.',
+  'ultimate.visual.ult_ob_barreira_serra': 'Uma saia de oito pétalas dentadas. Quem veste é o miolo. Uma pétala bate à frente.',
+  'ultimate.doa.ult_ob_barreira_serra.construto_barreira': 'A Barreira Dobrável empresta as placas da couraça.',
+  'ultimate.doa.ult_ob_barreira_serra.construto_serra': 'A Serra Orbital empresta os dentes.',
+  // Mil Reflexos (tecnoartifice: construto_barreira + construto_lente)
+  'narrativa.ultimate.ult_ob_barreira_lente': 'As asas se soltam e cercam os inimigos. Um tiro só entra na roda e salta de espelho em espelho, cada vez mais rápido. Depois os espelhos voltam para as costas.',
+  'ultimate.visual.ult_ob_barreira_lente': 'Asas feitas de oito espelhos. Um tiro que salta para mais um inimigo.',
+  'ultimate.doa.ult_ob_barreira_lente.construto_barreira': 'A Barreira Dobrável empresta as placas da couraça.',
+  'ultimate.doa.ult_ob_barreira_lente.construto_lente': 'A Lente de Foco empresta o vidro e a luz.',
+  // Grande Órgão (tecnoartifice: construto_bobina + construto_fole)
+  'narrativa.ultimate.ult_ob_bobina_fole': 'Cada passo enche os foles, e cada golpe é um som. A nota aguda fere, o acorde grave paralisa e o do meio cura o grupo.',
+  'ultimate.visual.ult_ob_bobina_fole': 'Um órgão de tubos sobre dois pés de fole. Uma nota aguda, que deixa o alvo exposto em 10%.',
+  'ultimate.doa.ult_ob_bobina_fole.construto_bobina': 'A Bobina de Ruído empresta o fio e a voz.',
+  'ultimate.doa.ult_ob_bobina_fole.construto_fole': 'O Fole Vital empresta o ar e o calor.',
+  // Mãos de Trovão (tecnoartifice: construto_bobina + construto_braco)
+  'narrativa.ultimate.ult_ob_bobina_braco': 'Cada passo dele faz o chão tremer. Ele bate palma, e o estrondo cala e joga longe quem está na frente. Depois salta e cai com as duas mãos no chão.',
+  'ultimate.visual.ult_ob_bobina_braco': 'Duas mãos do mesmo tamanho e duas bobinas nas costas. Um soco. Cada passo deixa os inimigos a até 2 células 20% mais lentos.',
+  'ultimate.doa.ult_ob_bobina_braco.construto_bobina': 'A Bobina de Ruído empresta o fio e a voz.',
+  'ultimate.doa.ult_ob_bobina_braco.construto_braco': 'O Braço de Colosso veste a máquina inteira como um exoesqueleto.',
+  // Meia-Noite (tecnoartifice: construto_bobina + construto_serra)
+  'narrativa.ultimate.ult_ob_bobina_serra': 'O mostrador entra por baixo dos inimigos e o tempo deles pesa. O ponteiro corta de hora em hora. Às doze, o sino toca e tudo para.',
+  'ultimate.visual.ult_ob_bobina_serra': 'Um relógio que desliza pelo chão, com ponteiros de serra e um sino. Os dois ponteiros giram soltos. Quem está no mostrador fica 35% mais lento.',
+  'ultimate.doa.ult_ob_bobina_serra.construto_bobina': 'A Bobina de Ruído empresta o fio e a voz.',
+  'ultimate.doa.ult_ob_bobina_serra.construto_serra': 'A Serra Orbital empresta os dentes.',
+  // Lanterna Mágica (tecnoartifice: construto_bobina + construto_lente)
+  'narrativa.ultimate.ult_ob_bobina_lente': 'A mão agarra os inimigos, ergue todos e sacode. Depois abre a palma e bate no chão. No salto, é ela que empurra a cabine para cima.',
+  'ultimate.visual.ult_ob_bobina_lente': 'Uma cabine de lanterna que flutua e projeta uma mão de luz. Um peteleco, com alcance de 5 células.',
+  'ultimate.doa.ult_ob_bobina_lente.construto_bobina': 'A Bobina de Ruído empresta o fio e a voz.',
+  'ultimate.doa.ult_ob_bobina_lente.construto_lente': 'A Lente de Foco empresta o vidro e a luz.',
+  // Coração de Caldeira (tecnoartifice: construto_fole + construto_braco)
+  'narrativa.ultimate.ult_ob_fole_braco': 'Cada soco que acerta solta um calor que cura o grupo. Quando a caldeira fica cheia, ele abre a válvula: o vapor cura todos e afasta os inimigos.',
+  'ultimate.visual.ult_ob_fole_braco': 'Uma caldeira com pernas, que esquenta quanto mais bate. Um soco. Cada acerto cura os aliados a até 3 células e enche a caldeira.',
+  'ultimate.doa.ult_ob_fole_braco.construto_fole': 'O Fole Vital empresta o ar e o calor.',
+  'ultimate.doa.ult_ob_fole_braco.construto_braco': 'O Braço de Colosso veste a máquina inteira como um exoesqueleto.',
+  // Desmanche (tecnoartifice: construto_fole + construto_serra)
+  'narrativa.ultimate.ult_ob_fole_serra': 'O funil aspira a sucata do chão e puxa os inimigos. Os rolos trituram, e tudo sai num jato que cai como chuva. No fim, ele passa por cima.',
+  'ultimate.visual.ult_ob_fole_serra': 'Um rolo compressor com dois rolos dentados e um funil. Os rolos moem quem está na frente. Ele não para quando encosta em alguém.',
+  'ultimate.doa.ult_ob_fole_serra.construto_fole': 'O Fole Vital empresta o ar e o calor.',
+  'ultimate.doa.ult_ob_fole_serra.construto_serra': 'A Serra Orbital empresta os dentes.',
+  // Vidro Soprado (tecnoartifice: construto_fole + construto_lente)
+  'narrativa.ultimate.ult_ob_fole_lente': 'Os tiros param no vidro. Ele sopra bolhas que protegem os aliados. A casca estilhaça, corta quem está perto e se refaz.',
+  'ultimate.visual.ult_ob_fole_lente': 'Uma bola de vidro que rola, com quem veste andando dentro. Rola por cima de quem está na frente. O primeiro tiro a cada segundo não passa do vidro.',
+  'ultimate.doa.ult_ob_fole_lente.construto_fole': 'O Fole Vital empresta o ar e o calor.',
+  'ultimate.doa.ult_ob_fole_lente.construto_lente': 'A Lente de Foco empresta o vidro e a luz.',
+  // Dente de Colosso (tecnoartifice: construto_braco + construto_serra)
+  'narrativa.ultimate.ult_ob_braco_serra': 'Ele salta e já cai agarrando o inimigo mais perto. A serra passa por ele, e o que sobra é jogado nos outros. Depois a serra corta tudo em frente.',
+  'ultimate.visual.ult_ob_braco_serra': 'Uma mão que agarra e uma motosserra no lugar da outra. Um corte que faz sangrar.',
+  'ultimate.doa.ult_ob_braco_serra.construto_braco': 'O Braço de Colosso veste a máquina inteira como um exoesqueleto.',
+  'ultimate.doa.ult_ob_braco_serra.construto_serra': 'A Serra Orbital empresta os dentes.',
+  // Miragem de Ferro (tecnoartifice: construto_braco + construto_lente)
+  'narrativa.ultimate.ult_ob_braco_lente': 'As cópias andam ao lado dele e repetem cada soco. Os três saltam juntos. No fim as cópias entram na lente, e o último soco sai do outro lado muito maior.',
+  'ultimate.visual.ult_ob_braco_lente': 'Um exoesqueleto alto e fino, com duas cópias feitas de luz. Um soco, e cada cópia repete com 40% da força.',
+  'ultimate.doa.ult_ob_braco_lente.construto_braco': 'O Braço de Colosso veste a máquina inteira como um exoesqueleto.',
+  'ultimate.doa.ult_ob_braco_lente.construto_lente': 'A Lente de Foco empresta o vidro e a luz.',
+  // Rosácea (tecnoartifice: construto_serra + construto_lente)
+  'narrativa.ultimate.ult_ob_serra_lente': 'O vitral se desfaz, os cacos cortam o cone à frente e voltam para o lugar. Depois ele passa para a frente e queima com a luz colorida.',
+  'ultimate.visual.ult_ob_serra_lente': 'Um vitral com borda de serra, que flutua nas costas. Um caco que volta para o vitral.',
+  'ultimate.doa.ult_ob_serra_lente.construto_serra': 'A Serra Orbital empresta os dentes.',
+  'ultimate.doa.ult_ob_serra_lente.construto_lente': 'A Lente de Foco empresta o vidro e a luz.',
 } as const;

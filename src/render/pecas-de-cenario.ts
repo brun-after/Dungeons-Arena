@@ -6,7 +6,7 @@ import { CELULA_PX } from './camera-calculo';
 import { COS_ELEVACAO } from './cena3d/escala';
 
 export interface Peca extends Celula {
-  modelo: 'tala' | 'caco' | 'prisma' | 'bloco';
+  modelo: 'tala' | 'caco' | 'prisma' | 'bloco' | 'engrenagem';
   cor: number;
   altura: number;
   rumo: number;
@@ -18,7 +18,13 @@ export interface Peca extends Celula {
 export type Projetar = (x: number, y: number) => Celula;
 export const ALTURA_PX = CELULA_PX * COS_ELEVACAO;
 
+/** Marco 63 (23/12/2026, D-239): a sucata dos construtos é latão, tingido pelo elemento que ela guarda. */
+const LATAO: Partial<Record<NonNullable<OrigemDeDestrocos['reacao']>, number>> = {
+  fogo: 0xbf6d39, gelo: 0x7b9fa6, raio: 0xbda251, terra: 0x9a7f4c, veneno: 0x8b9947, trevas: 0x7c627f, sagrado: 0xc9ab63, psiquico: 0xa5708a, vento: 0x909f7b,
+};
+
 export function materialDaPeca(forma: string, reacao: OrigemDeDestrocos['reacao']) {
+  if (forma === 'engrenagem') return { modelo: 'engrenagem' as const, cor: (reacao && LATAO[reacao]) ?? 0xae8547 };
   const vegetal = forma === 'arbusto' || forma === 'cogumelo';
   const modelo: Peca['modelo'] = forma === 'cristal' || reacao === 'gelo' ? 'prisma'
     : forma === 'vaso' || vegetal ? 'caco' : forma === 'minerio' || forma === 'pedra' ? 'bloco' : 'tala';
@@ -45,11 +51,36 @@ function sombra(g: Graphics): void {
   g.ellipse(0, 0, 6, 2).fill({ color: 0x16131a, alpha: 0.26 });
 }
 
+/** A engrenagem deitada: os dentes, a face clara e o furo. */
+function engrenagemNoPixi(lote: LoteDestrocos, p: Peca, base: Celula, a: number): void {
+  const s = p.tamanho, dentes = (r: number, R: number) => Array.from({ length: 32 }, (_, i) => {
+    const f = i * Math.PI / 16, k = i % 4 < 2 ? R : r;
+    return [k * Math.cos(f), k * Math.sin(f)];
+  }).flat();
+  lote.usar('sombra-peca', base.x, base.y, sombra, 0, s / (1 + p.altura * 0.4));
+  // O achatamento da vista é da escala no y; o giro fica por dentro, no desenho de três posições.
+  const giro = Math.floor(((a % (Math.PI / 4)) + Math.PI / 4) * 12 / Math.PI) % 3;
+  lote.usar(`engrenagem${String(p.cor)}/${String(giro)}`, base.x, base.y - ALTURA_PX * p.altura, g => {
+    const v = dentes(6.4, 8.6).map((_, i, t) => {
+      const j = i - i % 2, x = t[j] ?? 0, y = t[j + 1] ?? 0, f = giro * Math.PI / 12;
+      return i % 2 ? x * Math.sin(f) + y * Math.cos(f) : x * Math.cos(f) - y * Math.sin(f);
+    });
+    g.poly(v.map((n, i) => i % 2 ? n + 2.4 : n)).fill(0x3a2a20);
+    g.poly(v).fill(p.cor).stroke({ color: 0x271b22, width: 1 });
+    g.circle(-0.6, -0.8, 4.3).fill({ color: 0xfff2cb, alpha: 0.3 });
+    g.circle(0, 0, 2.3).fill(0x271b22);
+  }, 0, s, s * (0.62 + 0.3 * Math.cos(p.giro * 2)));
+}
+
 /** Nos dispositivos sem a cena Three, cada material tem silhueta, face de corte e sombra próprias. */
 export function pecaNoPixi(lote: LoteDestrocos, p: Peca, proj: Projetar): void {
   const base = proj(p.x, p.y);
   const frente = proj(p.x + Math.cos(p.rumo), p.y + Math.sin(p.rumo));
   const a = Math.atan2(frente.y - base.y, frente.x - base.x);
+  if (p.modelo === 'engrenagem') {
+    engrenagemNoPixi(lote, p, base, a);
+    return;
+  }
   const s = p.tamanho;
   lote.usar('sombra-peca', base.x, base.y, sombra, 0, s / (1 + p.altura * 0.4));
   lote.usar(p.modelo + String(p.cor), base.x, base.y - ALTURA_PX * p.altura, g => {

@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.07 · **Data:** 23/12/2026
+**Versão:** 2.08 · **Data:** 23/12/2026
 
 > **Histórico**
+> - **2.08 (23/12/2026)** — D-239. O Artífice, a sétima classe: construtos que se vestem ou se plantam, runas da tecnomagia e 21 máquinas que lutam sozinhas.
 > - **2.07 (23/12/2026)** — D-238. O limite de armadilhas e de invocações só barra a ação que põe mais delas, e a armadilha do Salto para Trás respeita o limite.
 > - **2.06 (23/12/2026)** — D-236. A flecha do arco longo com a Mira cheia ou o Tiro carregado pousa no alvo, em vez de passar por cima dele.
 > - **2.05 (23/12/2026)** — D-235. O XP numa linha só do nível 1 ao 100, sem o corte do 20, o ritmo próprio de cada modo, o bônus por inimigo acima para toda criatura e o nível certo do monstro no Mundo.
@@ -6999,6 +7000,40 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-239 — O Artífice e a tecnomagia (marco 63, 23/12/2026)
+
+**Pedido.** Uma classe que usa tecnomagia para criar equipamentos. O guia, com as regras inteiras e onde mora cada uma, é
+[ARTIFICE.md](ARTIFICE.md); aqui ficam as escolhas e o motivo delas.
+
+- **A peça é um corpo, não um campo da skill.** Plantada, a peça é uma entidade com `invocacao.tecno` (dono, peças,
+  integridade); vestida, ela mora em `tecno.pecas` de quem a veste. O mesmo estado serve ao Artífice e ao aliado, porque
+  tem dono e portador separados. Duas peças no mesmo portador, ou plantadas a até 1 célula, são um encaixe: ninguém aperta
+  um botão para isso, e não há estado de "encaixado" para sair de compasso.
+- **O que cada peça faz é dado** (`artifice.json`, gerado por `tools/artifice/`): os golpes são skills internas, e a
+  passiva é uma lista curta que o combate lê. Nada de `if` por peça.
+- **A ultimate é um equipamento** (exceção à invocação só de Necromante e Druida, decidida pelo usuário). A máquina é um
+  corpo que anda sozinho ou um que alguém veste, e passar de um para o outro não muda a vida nem o tempo dela. Quem veste
+  leva 10% do dano. Dura 12 s nas 21; o que separa uma da outra é a vida (50%, 70% ou 100% da do Artífice).
+- **Preferência do Artífice.** O R dele sempre vence; o aliado usa E. Enquanto a máquina volta, a vaga fica reservada.
+- **Runas próprias.** Cada peça tem a sua, com a porca sextavada no centro, e o encaixe junta meia runa de cada uma. A cor
+  é a do elemento da skill.
+- **O arremesso é o de telecinese que já existia** (`telecinese_arremesso`): a peça que acaba vira a pilha de destroços
+  de `destrocos-soltos.ts`, com prazo e elemento. A classe não ganhou arremesso próprio.
+- **Nome.** O estilo "Artífice" do Alquimista virou "Provedor". O id `artifice` continua sendo o dele; a classe é
+  `tecnoartifice`.
+
+**Balanceamento.** O dano dos construtos subiu para 112% (`danoConstrutoPct`), porque a classe vencia, mas devagar. O tiro
+bloqueado passou a sair inteiro da integridade da Barreira (`bloqueioPct`): com 40%, dois Artífices se bloqueavam por mais
+de 13 s, contra a meta de 6 a 10.
+
+**Desempenho.** Os modelos são feitos por código, e montar uma máquina custava centenas de milissegundos no quadro em que
+ela nascia. Agora o forno (`cena3d/artifice/forno.ts`) monta as peças em passos curtos, junta cada máquina numa malha só
+por parte móvel e guarda o resultado; quem conjura depois recebe uma cópia. A medida está em
+[BENCHMARKS.md](BENCHMARKS.md).
+
+**Fora.** Fabricar itens para a mochila, e os modelos da classe no atlas 2D: no celular e sem placa de vídeo, o Artífice
+aparece com o corpo do Alquimista.
 
 ## D-238 — O limite de armadilhas não trava mais o ataque (23/12/2026)
 

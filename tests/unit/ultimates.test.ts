@@ -48,7 +48,7 @@ describe('ultimate do par (D-094)', () => {
     }
   });
 
-  it('cada classe tem uma ultimate por par das suas skills de classe, ou a única (o Druida): 82 ao todo', () => {
+  it('cada classe tem uma ultimate por par das suas skills de classe, ou a única (o Druida): 103 ao todo (marco 63: as 21 Obras-primas)', () => {
     let total = 0;
     for (const c of CONTEUDO.classes.values()) {
       const n = c.exclusivas.length;
@@ -62,7 +62,7 @@ describe('ultimate do par (D-094)', () => {
       expect(new Set(minhas.map((u) => chaveDoPar(u.par?.[0] ?? '', u.par?.[1] ?? ''))).size, c.id).toBe(minhas.length);
       for (const u of minhas) for (const s of u.par ?? []) expect(c.exclusivas, u.id).toContain(s);
     }
-    expect(total).toBe(82);
+    expect(total).toBe(103);
   });
 
   it('o espetáculo dura no mínimo 2 s e as etapas são internas', () => {
@@ -157,7 +157,7 @@ describe('ultimate do par (D-094)', () => {
     expect(cargaDe(j)).toBeGreaterThanOrEqual(ctx.balance.ultimate.classe.furiaCheia.valor);
   });
 
-  it('cada uma das 82 ultimates sai e acerta (ou age) sem quebrar a simulação', () => {
+  it('cada uma das 103 ultimates sai e acerta (ou age) sem quebrar a simulação', () => {
     const falhas: string[] = [];
     for (const u of CONTEUDO.ultimates.values()) {
       const { ctx, j, eventos, tick } = cena(u.classe);
@@ -178,7 +178,12 @@ describe('ultimate do par (D-094)', () => {
         falhas.push(`${u.id}: ${JSON.stringify(eventos.find((e) => e.t === 'acaoRecusada'))}`);
         continue;
       }
-      for (let i = 0; i < 600; i++) tick();
+      // Marco 63 (D-239): dentro da máquina, as teclas do par são os dois golpes dela; sem apertar, ela só anda.
+      const maquina = u.classe === 'tecnoartifice';
+      for (let i = 0; i < 600; i++) {
+        if (maquina && i > 60 && i % 30 === 0) tick({ t: 'usarHabilidade', id: par[(i / 30) % 2] ?? '', alvo: 'b' });
+        else tick();
+      }
       const agiu = eventos.some((e) => (e.t === 'impacto' || e.t === 'efeitoAplicado' || e.t === 'invocou') && e.tick > 0);
       if (!agiu) falhas.push(`${u.id}: sem impacto nem efeito`);
     }

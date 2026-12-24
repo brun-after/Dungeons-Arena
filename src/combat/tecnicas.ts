@@ -17,6 +17,7 @@ import { alvoOfensivoValido } from './selecao-de-alvos';
 import { aplicar, ativar, distancia, escudo, noImpacto, type Uso } from './subclasses';
 import { armarHibrida, impactoDaVia, lancamentoDaVia, processarVia } from './alquimista/vias';
 import { alquimista } from './alquimista/tipos';
+import { tecnicaDoArtifice } from './artifice/tecnicas';
 
 function memoria(e: Entidade, id: string): EstadoTecnica {
   const t = e.tecnica;
@@ -205,6 +206,8 @@ export function usarTecnica(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
   const permanente = ['encantador', 'mestre_de_feras', 'mestre_de_elite'].includes(id);
   const ajuste = AJUSTES_VIAS[id];
   if (!ajuste) return;
+  // Marco 63 (23/12/2026, D-239): sem nenhum construto (o Canteiro não tem o que consertar), a técnica do Artífice não gasta a recarga.
+  if (s.estilo.classe === 'tecnoartifice' && !tecnicaDoArtifice(u, id)) return;
   t.pronta = tick + ticksDe(ajuste.recargaMs);
   t.posturaAte = tick + ticksDe(8000);
   t.ate = permanente ? Number.MAX_SAFE_INTEGER : tick + ticksDe(id === 'duelista' ? 1000 : 8000);

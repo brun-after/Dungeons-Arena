@@ -17,6 +17,7 @@ import { agendarFase } from './fases';
 import { despertarPrimordial } from './druida/gigante';
 import { acumularFuria } from './furia';
 import { chebyshev } from './geometria';
+import { repartirDano } from './artifice/defesa';
 import { registrarParticipacao } from './participacao';
 import { apagarLuz } from './luz-propria';
 import { construirEfeito, REGISTRO_EFEITOS, type EfeitoCanonico, type Instantaneo } from './registro-efeitos';
@@ -31,7 +32,7 @@ function duracaoDoGrito(ctx: ContextoSimulacao, quem: Entidade | undefined, alvo
 /** Dano sem rolagem de quem originou (consumir, detonar), respeitando imunidade e contando participação. */
 function ferir(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade, valor: number, origemId: string, tipo: EfeitoCanonico['tipo'], saida: EventoSimulacao[], habilidadeId?: string): void {
   if (valor <= 0 || imuneADano(alvo, estado.tick)) return;
-  const dano = sofrerDano(alvo, valor, estado.tick);
+  const dano = sofrerDano(alvo, repartirDano(ctx, alvo, valor), estado.tick);
   if (dano > 0) registrarParticipacao(alvo, origemId, estado.tick, ctx);
   saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: alvo.id, origemId, tipo, dano, cura: 0, mana: 0,
     ...(habilidadeId && { habilidadeId }), ...(tipo === 'executar' && dano > 0 && alvo.hp === 0 && { executou: true }) });

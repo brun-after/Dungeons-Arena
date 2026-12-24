@@ -43,7 +43,7 @@ jobs:
         run: npm run build:server
 
   vias:
-    name: Balanceamento individual (30 estilos e 60 híbridos)
+    name: Balanceamento individual (35 estilos e 70 híbridos)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

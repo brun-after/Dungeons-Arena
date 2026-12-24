@@ -4,6 +4,7 @@ import type { Familia, Fenomeno } from '../../combat/fusao/fenomenos';
 import type { RitualVisual } from '../../combat/fusao/rituais';
 import { lerIdDaFusao } from '../../combat/fusao/receita';
 import { ARMAS, MATERIAIS, MATRIZES, NUCLEOS, TECNICAS, ULTIMAS, VARIANTES, type Gesto, type Matriz, type Motivo } from './matrizes';
+import { motivoDaTecnomagia, type RunaDaGravura } from './tecnomagia';
 
 export type Fonte = Pick<Habilidade, 'id' | 'icone'> & Partial<Pick<Habilidade,
   'elemento' | 'fenomeno' | 'politicaImpacto' | 'tipoArea' | 'ritual' | 'sinalRitual' | 'extraordinaria'>>;
@@ -16,6 +17,8 @@ export interface Plano {
   rastro: Matriz | null;
   eco: Familia | null;
   material: string | null;
+  /** Marco 63 (D-239): a runa da peça do Artífice, por cima da figura. */
+  runa?: RunaDaGravura;
 }
 
 const condutoras: Record<Familia, Matriz> = {
@@ -115,6 +118,8 @@ export function planoDaSkill(h: Fonte): Plano | null {
     return { base, gesto, tinta: tom, rastro, eco, material };
   }
   if (!receita || !f) {
+    const tecno = receita ? null : motivoDaTecnomagia(id, simbolo);
+    if (tecno) return { ...compor(tecno.motivo, tinta), ...(tecno.runa && { runa: tecno.runa }) };
     if (!comum) return null;
     const propria = typeof comum === 'string' && ['bola','lanca','seta','colheita','foice','raio','gelo','sangue','raizes'].includes(comum);
     return compor(comum, propria ? '' : tinta);

@@ -15,12 +15,13 @@
 import type * as THREE from 'three';
 import type { PecaDeArmadura } from '../equipamento-3d';
 import { aceso, comuns, Corpo, liso, nivelDe, pano, type Comuns, type Ossos, type PecaSombria } from './sombrio-base';
+import { pecaDoArtifice } from './traje-engrenagem';
 import {
   bandoleira, capa, capuz, chapeu, cinto, coroa, costelas, cristais, estola, galhada, gibao, golaAlta, mascara,
   membros, ombreira, pingente, saia, veu,
 } from './pecas-sombrias';
 
-type Kit = (ossos: Ossos, peca: PecaDeArmadura, grau: number) => PecaSombria;
+export type Kit = (ossos: Ossos, peca: PecaDeArmadura, grau: number) => PecaSombria;
 type Mat = THREE.Material;
 
 interface Contexto {
@@ -236,4 +237,5 @@ export const KITS_DAS_CLASSES: Readonly<Record<string, Kit>> = {
   ossuario: pecaDoNecromante,
   batedor: pecaDoAventureiro,
   retorta: pecaDoAlquimista,
+  engrenagem: pecaDoArtifice,
 };

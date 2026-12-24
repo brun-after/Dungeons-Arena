@@ -47,7 +47,8 @@ export async function iniciarMundoLocal(raiz: HTMLElement, params: URLSearchPara
   if (!cena) return;
   const interp = new Interpolador();
   const segundos = Number(params.get('segundos') ?? 0);
-  const medidor = new MedidorDaCena(2000, segundos);
+  // `&aquecer=` (s) começa a medir mais tarde: a chegada das regiões ainda pesa nos primeiros segundos.
+  const medidor = new MedidorDaCena(Number(params.get('aquecer') ?? 2) * 1000, segundos);
   const finish = params.get('finish') === '1';
   const gls = contextosDoPalco(raiz);
   const gl = gls[0] ?? null;
@@ -56,6 +57,7 @@ export async function iniciarMundoLocal(raiz: HTMLElement, params: URLSearchPara
   // sem o medidor, o quadro inteiro da cena.
   let faseDoQuadro = 0;
   const m = cena.desempenho?.medidor;
+  (globalThis as { medidorDoBench?: typeof m }).medidorDoBench = m; // Marco 63: as fases e as travadas, para a ferramenta
   if (m) {
     const fase = m.fase.bind(m);
     m.fase = (f, ms) => {
@@ -63,7 +65,7 @@ export async function iniciarMundoLocal(raiz: HTMLElement, params: URLSearchPara
       fase(f, ms);
     };
   }
-  // 24/12/2026 (D-240): uma vez só. A pergunta espera a placa esvaziar a fila, e a cada quadro virava uma travada da medida.
+  // 23/12/2026 (D-239): o nome se lê uma vez só. Perguntar à placa a cada quadro esperava por ela, e a medida cobrava isso.
   const gpu = nomeDaGpu(gl);
   iniciarLaco({
     medidor: m, // D-219: `?perf=1` também nos benchmarks

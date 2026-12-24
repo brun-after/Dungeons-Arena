@@ -1,18 +1,18 @@
 # Balanceamento
 
-**Versão:** 1.6 · **Data:** 23/12/2026
+**Versão:** 1.7 · **Data:** 24/12/2026
 
 > Gerado por `npm run balancear -- --registrar` (tools/balanceamento, D-061). As metas ficam em
 > `src/data/balance.json → metas`; o teste `tests/sim/ritmo.test.ts` protege as principais. Os números que mudaram
-> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215, D-223 e D-235).
+> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215, D-223, D-235 e D-239).
 
 Sementes: 8 por cenário (1000, 8919, 16838, 24757, 32676, 40595, 48514, 56433). Balance versão 40.
 
-## Resultado: 303/303 metas aprovadas
+## Resultado: 331/331 metas aprovadas
 
 
 O identificador `aventureiro` corresponde ao Druida. Nos cenários com equipamento, ele usa garras e escudo,
-e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum no nível do personagem.
+e o Alquimista usa ombreira e tomo. O Artífice (`tecnoartifice`) usa o Núcleo e luta com os construtos vestidos. As duas armas de classe são da forma comum no nível do personagem.
 
 ## Tabelas
 
@@ -38,6 +38,9 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | alquimista | 1 | 5 | 5,1 s | 0 |
 | alquimista | 5 | 4 | 4,9 s | 0 |
 | alquimista | 10 | 4 | 4,1 s | 0 |
+| tecnoartifice | 1 | 3 | 5,7 s | 0 |
+| tecnoartifice | 5 | 3 | 4,8 s | 0 |
+| tecnoartifice | 10 | 4 | 6 s | 0 |
 
 ### Quanto o jogador aguenta de um comum (mediana)
 
@@ -61,6 +64,9 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | alquimista | 1 | 7 | 18 s |
 | alquimista | 5 | 7 | 18,9 s |
 | alquimista | 10 | 7 | 17,3 s |
+| tecnoartifice | 1 | 7 | 18 s |
+| tecnoartifice | 5 | 8 | 17,1 s |
+| tecnoartifice | 10 | 7 | 15,5 s |
 
 ### Chefe (nível 1, como na fase 1; jogadores no nível 2; grupo com classes misturadas)
 
@@ -90,6 +96,10 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | alquimista | 2 | 15,4 s | 0 |
 | alquimista | 4 | 19,6 s | 0 |
 | alquimista | 6 | 17,4 s | 0 |
+| tecnoartifice | 1 | 26,3 s | 0 |
+| tecnoartifice | 2 | 21,9 s | 0 |
+| tecnoartifice | 4 | 19,9 s | 0 |
+| tecnoartifice | 6 | 18,8 s | 0 |
 
 ### Dificuldades (Druida; comum no nível 5, chefe sozinho)
 
@@ -110,6 +120,7 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | arqueiro | 7 s |
 | necromante | 6 s |
 | alquimista | 8,4 s |
+| tecnoartifice | 9,9 s |
 
 ### Aviso útil das habilidades inimigas (p95 aproximado da rede)
 
@@ -226,7 +237,8 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | mago | Artilheiro arcano 1,6% · Ocultista 26,6% · Encantador 31,3% · Guardião arcano 96,9% · Lâmina rúnica 12,5% | Artilheiro arcano 9,4% · Ocultista 6,3% · Encantador 3,1% · Guardião arcano 87,5% · Lâmina rúnica 1,6% | Artilheiro arcano 1,6% · Ocultista 0% · Encantador 0% · Guardião arcano 92,2% · Lâmina rúnica 0% | 100% |
 | arqueiro | Atirador 49,2% · Mira firme 42,2% · Inabalável 68,8% · Caçador 42,2% · Flecheiro arcano 46,9% | Atirador 56,3% · Mira firme 27,3% · Inabalável 87,5% · Caçador 5,5% · Flecheiro arcano 36,7% | Atirador 37,5% · Mira firme 4,7% · Inabalável 84,4% · Caçador 0% · Flecheiro arcano 22,7% | 100% |
 | necromante | Senhor da Horda 82,8% · Mestre de Elite 88,3% · Pestilento 81,3% · Pacto de Sangue 62,5% · Ceifador 53,1% | Senhor da Horda 40,6% · Mestre de Elite 64,1% · Pestilento 17,2% · Pacto de Sangue 14,1% · Ceifador 0% | Senhor da Horda 89,1% · Mestre de Elite 81,3% · Pestilento 50% · Pacto de Sangue 12,5% · Ceifador 0% | 100% |
-| alquimista | Demolidor 35,9% · Mutagênico 46,9% · Artífice 75% · Destilador 31,3% · Volátil 39,1% | Demolidor 76,6% · Mutagênico 53,1% · Artífice 20,3% · Destilador 20,3% · Volátil 31,3% | Demolidor 65,6% · Mutagênico 31,3% · Artífice 28,1% · Destilador 60,9% · Volátil 39,1% | 85,9% |
+| alquimista | Demolidor 35,9% · Mutagênico 46,9% · Provedor 75% · Destilador 31,3% · Volátil 39,1% | Demolidor 76,6% · Mutagênico 53,1% · Provedor 20,3% · Destilador 20,3% · Volátil 31,3% | Demolidor 65,6% · Mutagênico 31,3% · Provedor 28,1% · Destilador 60,9% · Volátil 39,1% | 85,9% |
+| tecnoartifice | Canhoneiro 53,9% · Blindado 78,9% · Engenheiro de Campo 45,3% · Mecânico 75,8% · Sucateiro 39,1% | Canhoneiro 40,6% · Blindado 35,2% · Engenheiro de Campo 12,5% · Mecânico 23,4% · Sucateiro 14,8% | Canhoneiro 36,7% · Blindado 15,6% · Engenheiro de Campo 0% · Mecânico 0% · Sucateiro 0% | 94,5% |
 
 ### Economia (nível 5, comuns em sequência)
 
@@ -238,6 +250,7 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | arqueiro | 175,4 | 105,3 |
 | necromante | 184,9 | 110,9 |
 | alquimista | 190 | 114 |
+| tecnoartifice | 174,7 | 104,8 |
 | invocação | 19,7% do dano | — |
 
 ### Níveis 20 a 30 (equipamento raro, Normal, duas sementes; informativo)
@@ -280,6 +293,12 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | alquimista | 25 | dispersa | 2,9 | 12/12 |
 | alquimista | 30 | focada | 3,7 | 12/12 |
 | alquimista | 30 | dispersa | 2 | 12/12 |
+| tecnoartifice | 20 | focada | 5,8 | 12/12 |
+| tecnoartifice | 20 | dispersa | 5,1 | 12/12 |
+| tecnoartifice | 25 | focada | 5,8 | 12/12 |
+| tecnoartifice | 25 | dispersa | 5,1 | 12/12 |
+| tecnoartifice | 30 | focada | 5,8 | 12/12 |
+| tecnoartifice | 30 | dispersa | 3,2 | 12/12 |
 
 ### XP por minuto nos níveis 20 a 30 (build focada, equipamento raro)
 
@@ -303,6 +322,9 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | alquimista | 20 | 438,8 | 566,1 | 608,1 | 650,2 |
 | alquimista | 25 | 684,4 | 948,4 | 751 | 1026,4 |
 | alquimista | 30 | 1220,2 | 999,7 | 1032,1 | 1369,6 |
+| tecnoartifice | 20 | 485,6 | 467,9 | 430,1 | 522,9 |
+| tecnoartifice | 25 | 554,3 | 556,2 | 555,7 | 558,9 |
+| tecnoartifice | 30 | 623,6 | 733 | 688,8 | 728,6 |
 
 ### Níveis altos (equipamento raro do nível, Normal, duas sementes)
 
@@ -326,43 +348,46 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | alquimista | 50 | 100% | 3,1 |
 | alquimista | 75 | 100% | 2,6 |
 | alquimista | 100 | 100% | 4,7 |
+| tecnoartifice | 50 | 100% | 4,1 |
+| tecnoartifice | 75 | 100% | 5,8 |
+| tecnoartifice | 100 | 100% | 5,8 |
 
 ### Ritmo até o 100 (só combate, mediana das classes)
 
 | Modo | Minutos do 1 ao 30 | Minutos do 30 ao 100 | Horas até o 100 |
 |---|---|---|---|
-| Campanha | 116,1 | 961,7 | 18 |
-| Mundo | 178 | 1496,2 | 27,9 |
+| Campanha | 127,6 | 1196,9 | 22,1 |
+| Mundo | 195,5 | 1862,3 | 34,3 |
 
 ### Mundo: regiões (meio da faixa, equipamento incomum; informativo além das vitórias)
 
 | Região | Nível | Vitórias | XP por hora de combate | Min de combate por nível |
 |---|---|---|---|---|
-| vila_do_centro | 3 | 100% | 10924 | 1,3 |
-| campos_do_oeste | 4 | 100% | 12249 | 1,9 |
-| encosta_do_leste | 7 | 97,2% | 8783 | 6,9 |
-| floresta_antiga | 7 | 100% | 15783 | 3,9 |
-| ruinas_do_norte | 23 | 98,1% | 48019 | 11,4 |
-| pico_gelado | 13 | 100% | 30028 | 6,2 |
-| pantano_sombrio | 15 | 100% | 41418 | 5,9 |
-| bosque_do_sul | 8 | 100% | 21073 | 3,7 |
-| colinas_do_sudeste | 11 | 97,9% | 18633 | 7,4 |
-| serra_das_vigilias | 21 | 88,5% | 30790 | 15 |
-| mata_dos_enforcados | 25 | 100% | 47946 | 13,4 |
-| escarpa_do_corvo | 25 | 93,1% | 35846 | 17,9 |
-| fortes_da_cinza | 21 | 98,1% | 44778 | 10,3 |
-| passo_da_geada | 25 | 100% | 47656 | 13,5 |
-| vale_dos_sinos | 25 | 100% | 42067 | 15,3 |
-| salgueiros_de_cobre | 21 | 100% | 42226 | 10,9 |
-| brejo_das_lanternas | 26 | 99% | 50667 | 13,7 |
-| terracos_do_poente | 25 | 87,5% | 39240 | 16,4 |
-| vau_do_sal | 21 | 94,4% | 34970 | 13,2 |
-| penhascos_da_bruma | 25 | 100% | 47656 | 13,5 |
-| charneca_dos_tordos | 26 | 100% | 63656 | 10,9 |
-| pedralva | 21 | 88,5% | 30790 | 15 |
-| pantano_das_mascaras | 25 | 99% | 55216 | 11,6 |
-| campinas_do_ambar | 26 | 100% | 48700 | 14,2 |
-| bosque_de_vidro | 21 | 100% | 39189 | 11,8 |
+| vila_do_centro | 3 | 100% | 9477 | 1,5 |
+| campos_do_oeste | 4 | 100% | 10994 | 2,1 |
+| encosta_do_leste | 7 | 97,6% | 8783 | 6,9 |
+| floresta_antiga | 7 | 100% | 14602 | 4,2 |
+| ruinas_do_norte | 23 | 98,4% | 47167 | 11,6 |
+| pico_gelado | 13 | 100% | 18251 | 10,3 |
+| pantano_sombrio | 15 | 100% | 34924 | 7 |
+| bosque_do_sul | 8 | 100% | 19686 | 3,9 |
+| colinas_do_sudeste | 11 | 98,2% | 18520 | 7,4 |
+| serra_das_vigilias | 21 | 89,3% | 30743 | 15 |
+| mata_dos_enforcados | 25 | 100% | 43907 | 14,6 |
+| escarpa_do_corvo | 25 | 94% | 30096 | 21,4 |
+| fortes_da_cinza | 21 | 98,4% | 44373 | 10,4 |
+| passo_da_geada | 25 | 100% | 41606 | 15,4 |
+| vale_dos_sinos | 25 | 100% | 41604 | 15,4 |
+| salgueiros_de_cobre | 21 | 100% | 41559 | 11,1 |
+| brejo_das_lanternas | 26 | 99,1% | 47406 | 14,6 |
+| terracos_do_poente | 25 | 89,3% | 33697 | 19,1 |
+| vau_do_sal | 21 | 95,2% | 26989 | 17,1 |
+| penhascos_da_bruma | 25 | 100% | 41606 | 15,4 |
+| charneca_dos_tordos | 26 | 100% | 41397 | 16,7 |
+| pedralva | 21 | 89,3% | 30743 | 15 |
+| pantano_das_mascaras | 25 | 99,1% | 48496 | 13,3 |
+| campinas_do_ambar | 26 | 100% | 44064 | 15,7 |
+| bosque_de_vidro | 21 | 100% | 38940 | 11,8 |
 
 ### Mundo: covis de boss (no nível do covil; grupo de 3 com classes misturadas)
 
@@ -394,4 +419,7 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | alquimista | 20 | 245,7 | 328,9 | 312,7 | 341,7 | 30,4 | 29,3 |
 | alquimista | 25 | 421,2 | 594,5 | 412,5 | 545,1 | 16,8 | 18,3 |
 | alquimista | 30 | 689,7 | 581,1 | 565,2 | 848,1 | 17,2 | 11,8 |
+| tecnoartifice | 20 | 280,6 | 250,4 | 327,5 | 314,2 | 39,9 | 31,8 |
+| tecnoartifice | 25 | 314,7 | 253 | 382,2 | 295,8 | 39,5 | 33,8 |
+| tecnoartifice | 30 | 366 | 447,7 | 426,4 | 391,4 | 22,3 | 25,6 |
 

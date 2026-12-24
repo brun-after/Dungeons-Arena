@@ -39,6 +39,16 @@ const gestos: Readonly<Record<string,Gesto>> = {
   ombreiracobre:['OverhandThrow',0.40,0.22,0.27,-0.31,0,0], ombreiraprata:['OverhandThrow',-0.24,0.31,0.42,0.52,0,0],
   ombreiraoricalco:['OverhandThrow',0.52,-0.36,0.48,-0.42,0,0], bandoleira:['OverhandThrow',0.18,0.38,0.22,0.61,0,0],
   cinturao:['Punch_Cross',0.27,0.19,-0.33,0.44,0,0], alforje:['OverhandThrow',-0.33,-0.27,0.51,0.37,0,0],
+  // Marco 63 (23/12/2026, D-239): o Artífice manda o Núcleo com a mão aberta e o chama de volta.
+  nucleo:['Spell_Simple_Shoot',0.21,0.17,0.24,0.31,0,0],
+  nucleoferro:['Spell_Simple_Shoot',0.34,-0.22,0.31,0.22,0,0],
+  giroscopio:['Spell_Simple_Shoot',-0.23,0.26,0.35,0.44,0,0],
+  astrolabio:['Spell_Simple_Shoot',0.17,-0.36,0.29,-0.27,0,0],
+  bobinado:['Spell_Simple_Shoot',0.39,0.19,-0.24,0.38,0,0],
+  quartzo:['Spell_Simple_Shoot',-0.29,-0.21,0.41,0.26,0,0],
+  geodo:['Spell_Simple_Shoot',0.45,0.31,0.21,-0.34,0,0],
+  relicario:['Spell_Simple_Shoot',0.13,-0.47,0.37,0.19,0,0],
+  fulguria:['Spell_Simple_Shoot',0.53,0.24,0.46,0.63,0,0],
   // Marco 61 (12/12/2026, D-223): as garras do Druida rasgam de perto (soco, gancho e o rasgo de cima a baixo).
   garras:['Punch_Cross',0.34,0.21,-0.31,0.58,0,0], serrilha:['Melee_Hook',0.47,0.33,-0.18,-0.66,0,0],
   ossada:['Punch_Jab',0.21,-0.18,-0.42,0.36,0,0], espinheiro:['Melee_Hook',-0.36,0.28,0.24,0.62,0,0],
@@ -65,7 +75,7 @@ for (const arma of armaPorBasico.values()) {
   gestosPorForma.set(chave + 'ultima', [clipe, peito+(lancada ? -0.27 : 0.26), braco-0.08, cotovelo-0.21, punho+(arco ? -0.12 : 0.24), recuo-0.17, impacto+0.21]);
 }
 export function gestoDoPedido(p: PedidoVivo) {
-  if (!['guerreiro','arqueiro','mago','necromante','aventureiro','alquimista'].includes(p.modelo)) return;
+  if (!['guerreiro','arqueiro','mago','necromante','aventureiro','alquimista','tecnoartifice'].includes(p.modelo)) return;
   const habilidade = p.golpe?.habilidade;
   const basico = habilidade ? armaPorBasico.get(habilidade) : undefined;
   if (habilidade && !basico) return;

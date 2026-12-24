@@ -7,10 +7,12 @@
 // - Espreita: a braçadeira de arqueiro e a tira dos dedos, a bainha da faca na coxa e o bico macio da bota;
 // - Ossuário: os esporões de osso no antebraço, a rótula de osso e as falanges na ponta do pé;
 // - Retorta (marco 60, 05/12/2026, D-215): os dois frascos presos no antebraço, a bolsa de frascos na coxa e a polaina
-//   de fivelas do Alquimista.
+//   de fivelas do Alquimista;
+// - Engrenagem (marco 63, 23/12/2026, D-239): o pistão no antebraço, na coxa e no cano da bota do Artífice.
 // Cresce um pouco com o nível visual (0 a 2), para a peça subir de grau sem perder a forma.
 
 import * as THREE from 'three';
+import { pistao } from './traje-engrenagem';
 import { anel, aoLongo, caixa, chifre, Corpo, esfera, liso, nivelDe, torno, V } from './sombrio-base';
 
 type Mat = THREE.Material;
@@ -151,6 +153,23 @@ const DESENHOS: Readonly<Record<string, Desenho>> = {
       falange.rotation.x = 0.2;
       pe.add(falange);
     }
+  },
+  engrenagem: (g, pe, membro, k, sx, m) => {
+    if (membro === 'pes') {
+      for (const s of [-1, 1]) {
+        const p = pistao(0.2 * k, 0.017, m.borda, m.junta);
+        p.position.set(s * 0.066, 0.5, -0.03);
+        g.add(p);
+      }
+      aro(g, 0.07 * k, 0.012, m.borda, 0.84);
+      aro(g, 0.075 * k, 0.012, m.borda, 0.16);
+      pe.add(caixa(0.075 * k, 0.05, 0.05, m.borda, 0, 0.9, 0.005));
+      return;
+    }
+    const mao = membro === 'maos', p = pistao((mao ? 0.15 : 0.22) * k, mao ? 0.016 : 0.02, m.borda, m.junta);
+    p.position.set(sx * (mao ? 0.06 : 0.1), 0.48, 0.01);
+    g.add(p);
+    for (const y of [0.18, 0.78]) aro(g, (mao ? 0.056 : 0.094) * k, 0.01, m.borda, y);
   },
   retorta: (g, pe, membro, k, sx, m) => {
     if (membro === 'maos') {

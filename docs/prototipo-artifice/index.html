@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Construtos do Artífice</title>
+<meta name="claude:search" content="Protótipo em 3D da classe Artífice do jogo Dungeons Dimensions: as 21 ultimates como máquinas e exoesqueletos que o Artífice ou um aliado veste, ou que lutam sozinhas, os três saltos da máquina, os sete construtos de tecnomagia vestidos, no aliado, plantados e desmontados, quatro encaixes, as runas da tecnomagia em duas versões, as 21 combinações e os três movimentos sugeridos.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face { font-family: 'Runas de Filo'; src: url('runas-de-filo.otf') format('opentype'); font-display: swap; }
+:root {
+  --fundo: #e3e8e4; --folha: #f3f5f2; --tinta: #18292b; --meio: #4a5d5e; --linha: #b9c5c0;
+  --cobre: #8b4a2b; --marca: #18292b; --na-marca: #f3f5f2; --runa: #e07adf;
+  --titulo: 'Runas de Filo', Georgia, serif;
+  --texto: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root { --fundo: #16211f; --folha: #1f2d2b; --tinta: #e4eae5; --meio: #a5b5b0; --linha: #3b4c49; --cobre: #dc9a78; --marca: #e4eae5; --na-marca: #16211f; } }
+:root[data-theme='light'] { --fundo: #e3e8e4; --folha: #f3f5f2; --tinta: #18292b; --meio: #4a5d5e; --linha: #b9c5c0; --cobre: #8b4a2b; --marca: #18292b; --na-marca: #f3f5f2; }
+:root[data-theme='dark'] { --fundo: #16211f; --folha: #1f2d2b; --tinta: #e4eae5; --meio: #a5b5b0; --linha: #3b4c49; --cobre: #dc9a78; --marca: #e4eae5; --na-marca: #16211f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--tinta); font: 17px/1.55 var(--texto); }
+.miolo { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+header.miolo { padding-top: 26px; padding-bottom: 18px; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 400; line-height: 1.12; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(30px, 5vw, 46px); }
+h2 { font-size: clamp(25px, 3.4vw, 34px); }
+header p { margin: 8px 0 0; max-width: 62ch; color: var(--meio); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--cobre); outline-offset: 2px; }
+
+.palco { position: relative; background: #0f2226; height: clamp(330px, 56vh, 600px); overflow: hidden; }
+.palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.palco canvas:active { cursor: grabbing; }
+.aviso { position: absolute; inset: 0; display: grid; place-items: center; color: #dfe9e5; text-align: center; padding: 20px; }
+.aviso[hidden] { display: none; }
+.dica { position: absolute; left: 0; right: 0; bottom: 10px; margin: 0 auto; width: max-content; max-width: calc(100% - 24px); font-size: 14px; color: #dfe9e5; background: rgb(8 20 23 / .62); padding: 4px 12px; border-radius: 4px; text-align: center; }
+
+.comando { background: var(--folha); border-bottom: 1px solid var(--linha); }
+.comando .miolo { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; padding-top: 14px; padding-bottom: 14px; }
+.estados { display: grid; grid-template-columns: repeat(5, auto); border: 1px solid var(--tinta); border-radius: 6px; overflow: hidden; }
+.estados button { min-height: 46px; padding: 6px 18px; border: 0; border-left: 1px solid var(--tinta); background: transparent; }
+.estados button:first-child { border-left: 0; }
+.estados button[aria-pressed='true'] { background: var(--marca); color: var(--na-marca); }
+.estados[hidden] { display: none; }
+.estados.passar { grid-template-columns: repeat(3, auto); }
+.ajustes { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-left: auto; }
+.comando label[hidden] { display: none; }
+.comando label:not([hidden]) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+select { font: inherit; color: var(--tinta); background: var(--folha); border: 1px solid var(--linha); border-radius: 6px; min-height: 44px; padding: 4px 10px; }
+
+.ficha { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 10px 40px; padding-top: 28px; padding-bottom: 34px; }
+.ficha .sobre { margin: 8px 0 0; color: var(--meio); }
+.usos { margin: 0; display: grid; }
+.usos div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 14px; padding: 11px 0; border-top: 1px solid var(--linha); }
+.usos div:first-child { border-top: 0; padding-top: 2px; }
+.usos dt { font-weight: 600; }
+.usos dd { margin: 0; }
+.usos div[data-vivo] dt { color: var(--cobre); }
+
+.lista { padding-bottom: 8px; }
+.lista h2 + p { margin: 6px 0 0; color: var(--meio); max-width: 64ch; }
+.grade { display: grid; gap: 12px; margin: 16px 0 34px; padding: 0; list-style: none; }
+.grade.sete { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.grade.quatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grade button { width: 100%; height: 100%; padding: 0; border: 1px solid var(--linha); border-radius: 6px; background: var(--folha); text-align: left; overflow: hidden; display: flex; flex-direction: column; }
+.grade button:hover { border-color: var(--meio); }
+.grade button[aria-pressed='true'] { border-color: var(--cobre); box-shadow: 0 0 0 2px var(--cobre); }
+.grade img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #17323a; }
+.grade.quatro img { aspect-ratio: 16 / 11; }
+.grade span { display: block; padding: 8px 10px 10px; line-height: 1.25; font-size: 16px; }
+.grade small { display: block; font-size: 14px; color: var(--meio); margin-top: 2px; }
+
+.ultimates { border-top: 1px solid var(--linha); padding-top: 30px; padding-bottom: 36px; margin-bottom: 30px; border-bottom: 1px solid var(--linha); }
+.grade.obras { grid-template-columns: repeat(7, minmax(0, 1fr)); margin-bottom: 30px; }
+.grade.obras .foto { background: #0f2226; }
+.muda { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; margin-top: 34px; }
+.ultimates h3.saltos { font-size: 25px; margin-top: 8px; }
+.grade em { display: block; font-style: normal; font-size: 14px; color: var(--cobre); margin-top: 2px; }
+.muda h3 { font-size: 23px; margin-bottom: 12px; }
+.muda .usos div { grid-template-columns: 100px minmax(0, 1fr); }
+.quem-e { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
+.emblema { width: 76px; padding: 8px; background: #14282c; border-radius: 6px; }
+.emblema[hidden] { display: none; }
+.emblema svg, .pares svg, .combina svg { display: block; width: 100%; height: auto; }
+.e1 { fill: var(--e1, #e07adf); } .e2 { fill: var(--e2, #74b9ff); } .porca { fill: #fff; }
+.runas, .movs { border-top: 1px solid var(--linha); padding-top: 30px; padding-bottom: 36px; }
+.nota { margin: 8px 0 0; color: var(--meio); max-width: 66ch; }
+.regras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 32px; margin: 14px 0 18px; }
+.regras p { margin: 0; }
+.pares { list-style: none; margin: 18px 0 14px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; }
+.pares p { margin: 0 0 6px; line-height: 1.25; font-weight: 600; }
+.pares small, .combina small { display: block; font-weight: 400; font-size: 14px; color: var(--meio); }
+.pares li > div { display: grid; gap: 8px; }
+.pares button { position: relative; width: 100%; padding: 12px; border: 2px solid transparent; border-radius: 6px; background: #14282c; color: #dfe9e5; }
+.pares button span { position: absolute; left: 8px; top: 4px; font-size: 14px; font-weight: 600; }
+.pares button svg { max-width: 112px; margin: 0 auto; }
+.pares button[aria-pressed='false'] svg { opacity: .5; }
+.pares button[aria-pressed='true'] { border-color: var(--cobre); box-shadow: 0 0 0 2px var(--cobre); }
+.escolha { margin: 0 0 34px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.escolha button { min-height: 44px; padding: 6px 16px; border: 1px solid var(--tinta); border-radius: 6px; background: transparent; }
+.combina { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.combina li > * { width: 100%; height: 100%; display: flex; flex-direction: column; padding: 12px 10px; border-radius: 6px; border: 2px solid transparent; background: #14282c; color: #e4eae5; text-align: center; line-height: 1.25; font-size: 15px; }
+.combina svg { max-width: 84px; margin: 0 auto 8px; }
+.combina small { color: #a5b5b0; margin-top: 2px; }
+.combina button { border-color: #6d8a85; }
+.combina button[aria-pressed='true'] { border-color: var(--cobre); box-shadow: 0 0 0 2px var(--cobre); }
+.passos.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; }
+.passos.tres strong { display: block; } .passos.tres small { display: block; color: var(--meio); font-size: 14px; margin-bottom: 6px; }
+.exemplos { border-top: 1px solid var(--linha); padding-top: 30px; padding-bottom: 56px; }
+.exemplos > p { margin: 6px 0 22px; color: var(--meio); max-width: 64ch; }
+.sequencia { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 8px 40px; padding: 20px 0; border-top: 1px solid var(--linha); }
+.sequencia h3 { font-size: 23px; }
+.sequencia .quem { margin: 4px 0 0; color: var(--meio); font-size: 16px; }
+.passos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.passos button { width: 100%; height: 100%; min-height: 44px; text-align: left; background: var(--folha); border: 1px solid var(--linha); border-radius: 6px; padding: 10px 12px; line-height: 1.4; font-size: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; }
+.passos button:hover { border-color: var(--meio); }
+.passos button[aria-pressed='true'] { border-color: var(--cobre); box-shadow: 0 0 0 2px var(--cobre); }
+kbd { font: 600 15px/1 var(--texto); min-width: 26px; padding: 6px 7px; text-align: center; border: 1px solid var(--tinta); border-bottom-width: 3px; border-radius: 4px; }
+
+@media (max-width: 1040px) { .passos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ajustes { margin-left: 0; } }
+@media (max-width: 900px) { .pares, .combina { grid-template-columns: repeat(4, minmax(0, 1fr)); } .passos.tres, .regras, .muda { grid-template-columns: minmax(0, 1fr); } .grade.obras { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grade.sete { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .ficha, .sequencia { grid-template-columns: minmax(0, 1fr); }
+  .grade.quatro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .estados { width: 100%; grid-template-columns: repeat(2, 1fr); }
+  .estados button { padding: 6px 8px; }
+  #modos button:nth-child(odd) { border-left: 0; }
+  #modos button:nth-child(n + 3) { border-top: 1px solid var(--tinta); }
+  #modos button:last-child { grid-column: 1 / -1; }
+  .estados.passar { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 480px) { .pares { grid-template-columns: minmax(0, 1fr); } .pares li { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; } .pares li > div { grid-template-columns: 1fr 1fr; } .combina { grid-template-columns: repeat(2, minmax(0, 1fr)); } .passos, .passos.tres { grid-template-columns: minmax(0, 1fr); } .comando label[hidden] { display: none; }
+.comando label:not([hidden]) { flex: 1 1 100%; display: grid; grid-template-columns: 90px minmax(0, 1fr); } .ajustes { width: 100%; } .grade.sete, .grade.obras { grid-template-columns: repeat(2, minmax(0, 1fr)); } .usos div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/" } }</script>
+</head>
+<body>
+<header class="miolo">
+  <h1>Construtos do Artífice</h1>
+  <p>As 21 ultimates agora são máquinas de vestir. Veja cada uma com o Artífice dentro, com um aliado ou lutando sozinha. Mais abaixo estão os construtos, as runas e os movimentos.</p>
+</header>
+<section class="palco" aria-label="Demonstração em 3D">
+  <canvas id="tela" aria-label="O Artífice usando o construto escolhido contra inimigos de treino"></canvas>
+  <p class="aviso" id="aviso">Carregando o Artífice…</p>
+  <p class="dica" id="dica" hidden></p>
+</section>
+<div class="comando"><div class="miolo">
+  <label for="qual">No palco <select id="qual"></select></label>
+  <div class="estados" id="modos" role="group" aria-label="O que fazer com o construto" hidden>
+    <button data-estado="vestido">Vestir</button><button data-estado="aliado">No aliado</button><button data-estado="plantado">Plantar</button><button data-estado="desmontado">Desmontar</button><button data-estado="arremesso">Arremessar</button>
+  </div>
+  <div class="estados passar" id="passar" role="group" aria-label="Passar pelas ultimates">
+    <button id="antes">Anterior</button><button id="depois">Próxima</button><button id="devagar" aria-pressed="false">Câmera lenta</button>
+  </div>
+  <div class="estados passar" id="veste" role="group" aria-label="Quem veste a máquina">
+    <button data-quem="ele">O Artífice</button><button data-quem="aliado">Um aliado</button><button data-quem="ninguem">Ninguém</button>
+  </div>
+  <div class="ajustes">
+    <label for="camera">Câmera <select id="camera"><option value="luta">Na luta</option><option value="perto">De perto</option><option value="jogo">Do jogo</option></select></label>
+    <label for="elemento"><span id="rotulo1">Elemento</span> <select id="elemento"></select></label>
+    <label for="elemento2" id="segundo" hidden><span id="rotulo2"></span> <select id="elemento2"></select></label>
+  </div>
+</div></div>
+<section class="miolo ficha" aria-live="polite">
+  <div class="quem-e"><div class="emblema" id="emblema"></div><div><h2 id="nome"></h2><p class="sobre" id="sobre"></p></div></div>
+  <dl class="usos" id="usos"></dl>
+</section>
+<section class="miolo ultimates">
+  <h2>As 21 ultimates</h2>
+  <p class="nota">Na classe elas se chamam Obras-primas. O par de construtos equipado decide qual é a sua.</p>
+  <div class="regras">
+    <p><strong>As duas peças viram uma máquina.</strong> Ela se monta com você dentro. Aperte R para sair e R para chamá-la de volta. As 21 duram 12 s.</p>
+    <p><strong>Um aliado também veste.</strong> Qualquer um do grupo entra na máquina vazia com E. Se você apertar R, ela volta para você.</p>
+    <p><strong>Vazia, ela luta sozinha.</strong> O Núcleo assume o lugar: segue o Artífice, escolhe os alvos e bate com 70% da força.</p>
+    <p><strong>Quem veste leva 10% do dano.</strong> Os outros 90% saem da vida da máquina. Vazia, ela leva tudo. Sem vida, desaba antes da hora.</p>
+    <p><strong>As teclas viram golpes.</strong> As duas peças do par dão os dois golpes da máquina, e o básico também muda. As skills comuns continuam.</p>
+    <p><strong>No fim, ela desaba.</strong> Ficam 10 destroços no chão, e as duas peças do Artífice voltam prontas para uso.</p>
+  </div>
+  <ul class="grade obras" id="obras"></ul>
+  <h3 class="saltos">Os três saltos de quem veste</h3>
+  <p class="nota">Valem nas 21 máquinas e entram no lugar dos movimentos de classe, seja o Artífice ou um aliado lá dentro.</p>
+  <ul class="passos tres" id="saltos"></ul>
+  <div class="muda">
+    <div>
+      <h3>A vida da máquina</h3>
+      <dl class="usos">
+        <div><dt>Leve</dt><dd>50% da vida do Artífice. São as que flutuam, a bola de vidro e a Miragem.</dd></div>
+        <div><dt>Média</dt><dd>70%. A maioria das que andam sobre pernas.</dd></div>
+        <div><dt>Pesada</dt><dd>100%. As que levam muralhas, a Fornalha e o rolo.</dd></div>
+        <div><dt>Conserto</dt><dd>Acertar o golpe básico devolve um pouco da vida dela.</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h3>O que o nível muda</h3>
+      <dl class="usos">
+        <div><dt>Nível 15</dt><dd>Mais 1 célula de alcance nos dois golpes.</dd></div>
+        <div><dt>Nível 35</dt><dd>15% a mais de dano, cura e vida da máquina.</dd></div>
+        <div><dt>Nível 60</dt><dd>Os três saltos recarregam em metade do tempo.</dd></div>
+        <div><dt>Nível 85</dt><dd>Ao desabar, ela repete o último golpe usado.</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h3>O que o estilo muda</h3>
+      <dl class="usos">
+        <div><dt>Canhoneiro</dt><dd>Mais 20% de dano, e os golpes atravessam armadura.</dd></div>
+        <div><dt>Blindado</dt><dd>A máquina tem 50% a mais de vida.</dd></div>
+        <div><dt>Engenheiro</dt><dd>Dura 3 s a mais, e vazia bate com 85% da força.</dd></div>
+        <div><dt>Mecânico</dt><dd>Os dois golpes também curam ou protegem o grupo.</dd></div>
+        <div><dt>Sucateiro</dt><dd>A queda fere em volta, e os destroços ricocheteiam.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+<section class="miolo lista">
+  <h2>Os sete construtos</h2>
+  <p>Canhão e Barreira são os iniciais. Os outros vêm dos livros da classe. Um aliado do grupo também veste uma peça plantada com E, e a tecla dela a devolve a você.</p>
+  <ul class="grade sete" id="sete"></ul>
+  <h2>Quatro encaixes de exemplo</h2>
+  <p>Duas peças encostadas viram um equipamento novo, com golpe próprio. Separadas, cada uma trabalha sozinha.</p>
+  <ul class="grade quatro" id="quatro"></ul>
+</section>
+<section class="miolo runas">
+  <h2>As runas da tecnomagia</h2>
+  <div class="regras">
+    <p><strong>Sem runa, são só peças soltas.</strong> Acesa, ela segura o construto no ar. Partida, ele cai e vira destroço.</p>
+    <p><strong>A cor é a do elemento da skill.</strong> No encaixe, cada metade guarda a cor da sua peça.</p>
+    <p><strong>Ela mostra a vida da peça.</strong> Vai apagando de cima para baixo até a peça cair.</p>
+  </div>
+  <p class="nota">Toda runa de tecnomagia leva a porca no centro, como a das classes leva o losango. Escolha A ou B de cada uma: o palco e os encaixes mudam na hora.</p>
+  <ul class="pares" id="pares"></ul>
+  <p class="escolha"><span id="escolha"></span> <button id="copiar">Copiar escolha</button></p>
+  <h2>Meia runa de cada, 21 encaixes</h2>
+  <p class="nota">Cada peça entra com metade da sua runa, e as duas se prendem na mesma porca. A ordem não importa. Os quatro com contorno abrem no palco.</p>
+  <ul class="combina" id="combina"></ul>
+</section>
+<section class="miolo movs">
+  <h2>Três movimentos sugeridos</h2>
+  <p class="nota">São os do Artífice fora da máquina: uma fuga curta, uma viagem longa e um movimento para os construtos.</p>
+  <ul class="passos tres" id="movs"></ul>
+</section>
+<section class="miolo exemplos">
+  <h2>Quatro sequências para experimentar</h2>
+  <p>Aperte na ordem. O palco mostra cada passo.</p>
+  <div id="sequencias"></div>
+</section>
+<script type="module" src="construtos.js"></script>
+</body>
+</html>

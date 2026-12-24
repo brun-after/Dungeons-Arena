@@ -39,6 +39,8 @@ export interface Balance {
   dragoes: { alturaAtlas: number; larguraAtlas: number; alturaMin: number; alturaMax: number; nivelMax: number; folgaCorredor: number; salaMin: number; salaPorCorredor: number; salaExtra: number; areaPorSala: number };
   /** Ajustes de classes (18/10/2026): curvas e passivas de produção. */
   ajustesClasses: {
+    /** Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice (combat/artifice/). */
+    tecnoartifice: typeof balanceJson.ajustesClasses.tecnoartifice;
     alquimista: typeof balanceJson.ajustesClasses.alquimista;
     guerreiro: { contatoMaxPct: number; contatoNivel: number; contatoExpoente: number; grupoReducaoMaxPct: number; grupoNivelPleno: number; grupoRaio: number; extraInicioNivel: number; extraMaxPct: number; auraMinPct: number; auraMaxPct: number; auraRaio: number; auraCuraMinPct: number; auraCuraMaxPct: number;
       /** Marco 21 (D-088): fração da defesa do alvo descontada do pulso da aura (100 = inteira). */
@@ -397,7 +399,7 @@ export interface Balance {
     /** O tiro carregado do Arqueiro por uma arma corpo a corpo vira uma linha com este multiplicador do alcance. */
     carregadoAlcanceMult: number;
     /** O que a classe perde sem a arma natural. */
-    semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number; circulosPct: number; /** D-223. */ garrasPct: number };
+    semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number; circulosPct: number; /** D-223. */ garrasPct: number; /** D-239. */ consertoPct: number };
     /** A fração da passiva de outra classe que a arma dela dá. */
     emprestimo: {
       curaAoAbaterChancePct: number;

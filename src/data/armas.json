@@ -49,6 +49,13 @@
       "maos": "qualquer",
       "passiva": "circulos",
       "emprestimo": "reacaoEmCadeia"
+    },
+    "nucleo": {
+      "basico": "nucleo_cobre",
+      "classe": "tecnoartifice",
+      "maos": "qualquer",
+      "passiva": "conserto",
+      "emprestimo": "destrocosAoAbater"
     }
   },
   "armas": {
@@ -368,6 +375,51 @@
       "familia": "ombreira",
       "basico": "frasco_alforje",
       "golpe": "arremesso"
+    },
+    "nucleo": {
+      "familia": "nucleo",
+      "basico": "nucleo_cobre",
+      "golpe": "nucleo"
+    },
+    "nucleoferro": {
+      "familia": "nucleo",
+      "basico": "nucleo_ferro_velho",
+      "golpe": "nucleo"
+    },
+    "giroscopio": {
+      "familia": "nucleo",
+      "basico": "nucleo_giroscopio",
+      "golpe": "nucleo"
+    },
+    "astrolabio": {
+      "familia": "nucleo",
+      "basico": "nucleo_astrolabio",
+      "golpe": "nucleo"
+    },
+    "bobinado": {
+      "familia": "nucleo",
+      "basico": "nucleo_bobinado",
+      "golpe": "nucleo"
+    },
+    "quartzo": {
+      "familia": "nucleo",
+      "basico": "nucleo_quartzo",
+      "golpe": "nucleo"
+    },
+    "geodo": {
+      "familia": "nucleo",
+      "basico": "nucleo_geodo",
+      "golpe": "nucleo"
+    },
+    "relicario": {
+      "familia": "nucleo",
+      "basico": "nucleo_relicario",
+      "golpe": "nucleo"
+    },
+    "fulguria": {
+      "familia": "nucleo",
+      "basico": "nucleo_fulguria",
+      "golpe": "nucleo"
     }
   },
   "golpes": {}

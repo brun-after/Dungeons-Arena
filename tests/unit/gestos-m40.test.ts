@@ -13,11 +13,11 @@ describe('os gestos (D-173)', () => {
   it('as 30 ressonâncias', () => {
     expect(Object.keys(GESTOS_DAS_RESSONANCIAS).sort()).toEqual([...CONTEUDO.ressonancias.keys()].sort());
   });
-  it('os 20 combos de papel e os 120 assinados têm gestos próprios', () => {
+  it('os 20 combos de papel e os 140 assinados têm gestos próprios', () => {
     const ids = [...CONTEUDO.combosDePapel.combos.keys(), ...CONTEUDO.combosAssinados.keys()];
     expect(CONTEUDO.combosDePapel.combos.size).toBe(20);
-    expect(CONTEUDO.combosAssinados.size).toBe(120);
-    expect(new Set(ids).size).toBe(140);
+    expect(CONTEUDO.combosAssinados.size).toBe(140);
+    expect(new Set(ids).size).toBe(160);
     for (const id of ['resgate', 'retirada_coberta', 'passo_de_flanco']) {
       expect(CONTEUDO.combosDePapel.combos.has(id)).toBe(true);
       expect(GESTOS_DOS_COMBOS[id]).toBeTypeOf('function');

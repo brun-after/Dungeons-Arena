@@ -18,6 +18,9 @@ import type { AparenciaDoVivo, LugarDoVivo, PalcoDosVivos, QuadroVivo } from '..
 import { peloGolpe } from '../quadros-personagem';
 import { COS_ELEVACAO } from './escala';
 import { FumacaIra } from './fumaca-ira';
+import { Tecnomagia3d, type LugarDaTecnomagia } from './artifice/tecnomagia3d';
+import type { Entidade } from '../../entities/entidade';
+import type { EstadoJogo } from '../../core/estado';
 import { RastrosDaLamina } from './rastro-da-lamina';
 import { viajante } from './viajante';
 import { amostraDeMalhas, Estreias, Passada, ProgramasDoAtor, type Compilar } from './programas-fora';
@@ -26,7 +29,7 @@ import { Transformacao3d, type DesenhoDaTransformacao } from './transformacao3d'
 
 /** Quadros sem pedido até o ator ser solto (volta a ser montado quando reaparece). */
 const ESQUECER_APOS = 45;
-/** 24/12/2026 (D-240): quanto quem chega espera, sem corpo, pelos programas da roupa; depois aparece com o que já tem. */
+/** 24/12/2026 (D-240): quanto quem chega espera pelos programas da roupa; depois aparece com o que já tem. */
 const ESPERA_DE_QUEM_CHEGA_MS = 700;
 
 interface NoMundo {
@@ -48,6 +51,8 @@ interface NoMundo {
   programas: ProgramasDoAtor;
   desdeMs: number;
   mostrado: boolean;
+  /** O viajante de capuz no lugar da pessoa enquanto ela espera a roupa. */
+  provisorio?: THREE.Mesh | undefined;
 }
 
 export class Vivos3d implements PalcoDosVivos {
@@ -55,10 +60,11 @@ export class Vivos3d implements PalcoDosVivos {
   /** 23/12/2026 (D-231): os grãos de quem se desconecta, também das criaturas que são placas. */
   readonly desfazer: Passagens3d['desfazer'] = (v, escala) => { this.passagens.desfazer(v, escala); };
   private readonly astrais: AnimaisAstrais;
+  /** Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice, nas mãos dele e de quem os veste. */
+  readonly artifice: Tecnomagia3d;
   private readonly elenco: ElencoVivo;
   private readonly atores = new Map<string, NoMundo>();
-  /** O corpo provisório. Já fica na cena (sem aparecer) para o carregamento preparar o programa dele. */
-  private readonly reserva = viajante();
+  private reserva?: ReturnType<typeof viajante>;
   private readonly origem = new THREE.Vector3();
   private readonly pontoDasAsas = new THREE.Vector3();
   /** O material da silhueta: o jogador atrás de parede, telhado ou árvore aparece em contorno (desenhado por último). */
@@ -84,8 +90,6 @@ export class Vivos3d implements PalcoDosVivos {
   /** A placa ainda faz o primeiro desenho de uma peça: a seguinte espera. */
   private estreando = false;
   private amostra?: THREE.Group;
-  /** Quem joga nesta tela (na party, um por painel): o corpo aparece sempre, mesmo com uma peça a caminho. */
-  private readonly locais = new Set<string>();
   private escuro = 0;
 
   /** `altura(x, y)`: o chão em unidades no ponto (células, o centro da célula é o inteiro + 0,5). */
@@ -96,10 +100,9 @@ export class Vivos3d implements PalcoDosVivos {
     private readonly altura: (x: number, y: number) => number,
     private readonly sombras: boolean,
   ) {
-    this.reserva.modelo.visible = false;
-    cena.add(this.reserva.modelo);
     this.astrais = new AnimaisAstrais(cena);
     this.passagens = new Passagens3d(cena, altura);
+    this.artifice = new Tecnomagia3d(cena, camera, altura);
     this.elenco = new ElencoVivo(renderer, cena, camera);
     this.fumaca = new FumacaIra(cena);
     this.rastros = new RastrosDaLamina(cena);
@@ -156,7 +159,6 @@ export class Vivos3d implements PalcoDosVivos {
     const primeira = poses[0];
     if (!primeira || !this.elenco.base(primeira.modelo)) return;
     const lugar = { x: 0, y: 0, escala: 1, alturaPx: 0 };
-    this.locais.add(primeira.id);
     this.pedir(primeira, lugar);
     const a = this.atores.get(primeira.id);
     if (!a) return;
@@ -165,6 +167,7 @@ export class Vivos3d implements PalcoDosVivos {
       for (const pose of poses) {
         if (pose !== primeira) this.pedir(pose, lugar);
         a.ator.raiz.position.set(0.5, 0, 0.5);
+        a.ator.raiz.visible = true;
         this.soEle(a.ator.raiz, camera);
       }
       // Desenhado, tudo o que ele veste está pronto: o primeiro quadro da partida já o mostra inteiro.
@@ -210,10 +213,12 @@ export class Vivos3d implements PalcoDosVivos {
     let base = pronto;
     if (!base) {
       if (!lugar.jogador || !this.elenco.carregando(chave)) return null;
-      base = a && a.semPedido <= 1 ? a.ator.base : this.reserva;
+      base = a && a.semPedido <= 1 ? a.ator.base : (this.reserva ??= viajante());
     }
-    const jaVisto = a?.mostrado ?? false;
+    // Quem trocou de corpo à vista (a forma do Druida) não some; quem era só o viajante continua sendo até a roupa ficar pronta.
+    const jaVisto = !!a?.mostrado && a.ator.base !== this.reserva;
     if (a && a.ator.base !== base) {
+      a.provisorio?.removeFromParent();
       a.alvorada?.destruir();
       for (const m of a.translucidos?.values() ?? []) m.dispose();
       this.elenco.soltar(a.ator);
@@ -239,6 +244,7 @@ export class Vivos3d implements PalcoDosVivos {
     if (lugar.impulso) this.astrais.mostrar(lugar.impulso, this.origem, p.angulo, lugar.escala, p.tempoMs / 1000, (lugar.impulsoMs ?? 0) / 460);
     if (lugar.astral && this.astrais.mostrar(lugar.astral, this.origem, p.angulo, lugar.escala, p.tempoMs / 1000)) {
       a.ator.raiz.visible = false;
+      if (a.provisorio) a.provisorio.visible = false;
       return { textura: Texture.EMPTY, ancoraX: 0.5, ancoraY: 1, escala: 1, topo: 1.22 * CELULA_PX };
     }
     const v = lugar.travessia;
@@ -263,7 +269,8 @@ export class Vivos3d implements PalcoDosVivos {
     }
     a.alvorada?.atualizar(this.origem, p.tempoMs, this.escuro);
     if (!p.golem) a.ator.raiz.scale.copy(a.escalaBase).multiplyScalar(lugar.escala);
-    a.ator.raiz.visible = this.podeAparecer(a, p.id, base === this.reserva);
+    a.ator.raiz.visible = this.podeAparecer(a, base === this.reserva);
+    this.porProvisorio(a, !!lugar.jogador && !a.mostrado, lugar.escala);
     if (v) this.passagens.desenhar(v, a.ator.raiz, lugar.escala, this.astrais, p.angulo);
     a.brilho = lugar.brilho ?? 0;
     if (lugar.ira) this.fumaca.corpo(a.ator.raiz, performance.now(), lugar.escala, lugar.ira.reduzido);
@@ -288,16 +295,40 @@ export class Vivos3d implements PalcoDosVivos {
    * 24/12/2026 (D-240): quem acabou de chegar só aparece com os programas da roupa prontos (ou com o que já tem, se
    * demorar). Quem já está à vista não some: a peça nova que ainda compila é que espera (`antesDoQuadro`).
    */
-  private podeAparecer(a: NoMundo, id: string, provisorio: boolean): boolean {
+  private podeAparecer(a: NoMundo, provisorio: boolean): boolean {
     // O corpo provisório é uma malha só, preparada no carregamento: aparece na hora.
     if (provisorio) a.programas.listar(a.ator.raiz, a.ator.roupa);
     else this.conferir(a);
-    a.mostrado ||= !a.programas.incompleto || this.locais.has(id) || performance.now() - a.desdeMs > ESPERA_DE_QUEM_CHEGA_MS;
+    a.mostrado ||= !a.programas.incompleto || performance.now() - a.desdeMs > ESPERA_DE_QUEM_CHEGA_MS;
     return a.mostrado;
+  }
+
+  /** Enquanto a pessoa espera a roupa, o viajante fica no lugar dela (os mortos e as criaturas só surgem depois). */
+  private porProvisorio(a: NoMundo, esperando: boolean, escala: number): void {
+    if (!esperando) {
+      a.provisorio?.removeFromParent();
+      a.provisorio = undefined;
+      return;
+    }
+    if (!a.provisorio) {
+      a.provisorio = (this.reserva ??= viajante()).modelo.clone();
+      this.cena.add(a.provisorio);
+    }
+    a.provisorio.visible = true;
+    a.provisorio.scale.setScalar(escala);
+    a.provisorio.position.copy(a.ator.raiz.position);
+    a.provisorio.rotation.y = a.ator.raiz.rotation.y;
   }
 
   private conferir(a: NoMundo): void {
     a.programas.conferir(a.ator.raiz, a.ator.roupa, a.ator.sinaisRetorta ? 1 : 0);
+  }
+
+  conjurando(obra: string): void { this.artifice.conhecer([], obra); }
+  /** Marco 63 (D-239): vem depois de `pedir`, com o ator já na pose do quadro. */
+  tecnomagia(e: Entidade, l: LugarDaTecnomagia): number | null {
+    const a = this.atores.get(e.id);
+    return this.artifice.pedir(e, l, a && a.semPedido === 0 && a.ator.raiz.visible ? a.ator : undefined);
   }
 
   aparencia(id: string, ap: AparenciaDoVivo): void {
@@ -355,10 +386,9 @@ export class Vivos3d implements PalcoDosVivos {
 
   /**
    * 12/12/2026: antes do desenho principal: refaz os rastros e tira dele quem está meio transparente (o furtivo, o
-   * que some no escuro), que é desenhado depois, sobre a cena pronta. `local` é quem joga neste painel; `escuro`, a noite.
+   * que some no escuro), que é desenhado depois, sobre a cena pronta. `escuro`: 0 de dia, 1 com a noite fechada.
    */
-  antesDoQuadro(local: string | null = null, escuro = 0): void {
-    if (local) this.locais.add(local);
+  antesDoQuadro(escuro = 0): void {
     this.escuro = escuro;
     // O relógio das amostras (performance.now, o mesmo de `pedir`).
     this.rastros.quadro(performance.now());
@@ -478,18 +508,21 @@ export class Vivos3d implements PalcoDosVivos {
   }
 
   /** Esconde quem não foi pedido neste quadro e solta quem sumiu há tempo. */
-  desenhar(): void {
+  desenhar(estado: EstadoJogo | null = null): void {
+    this.artifice.quadro(estado);
     this.astrais.finalizarPedidos();
     this.passagens.finalizarPedidos();
     for (const [id, a] of this.atores) {
       a.semPedido++;
       if (a.semPedido > 1) {
         a.ator.raiz.visible = false;
+        if (a.provisorio) a.provisorio.visible = false;
         if (a.alvorada) a.alvorada.visible = false;
       }
       if (a.semPedido > ESQUECER_APOS) {
         for (const m of a.translucidos?.values() ?? []) m.dispose();
         this.elenco.soltar(a.ator);
+        a.provisorio?.removeFromParent();
         a.alvorada?.destruir();
         this.atores.delete(id);
       }
@@ -499,7 +532,7 @@ export class Vivos3d implements PalcoDosVivos {
   /** Quantos atores estão na cena agora. */
   contagem(): number {
     let n = 0;
-    for (const a of this.atores.values()) if (a.ator.raiz.visible) n++;
+    for (const a of this.atores.values()) if (a.ator.raiz.visible || a.provisorio?.visible === true) n++;
     return n;
   }
 
@@ -521,15 +554,15 @@ export class Vivos3d implements PalcoDosVivos {
       this.elenco.soltar(a.ator);
     }
     this.astrais.destruir();
+    this.artifice.destruir();
     this.passagens.destruir();
     this.fumaca.destruir();
     this.rastros.destruir();
     for (const p of [this.tingir, this.piscar, this.transformar, this.silhueta]) p.destruir();
     for (const m of (this.amostra?.children ?? []) as THREE.Mesh[]) m.geometry.dispose();
     this.atores.clear();
-    this.reserva.modelo.removeFromParent();
-    this.reserva.modelo.geometry.dispose();
-    this.reserva.modelo.material.dispose();
+    this.reserva?.modelo.geometry.dispose();
+    this.reserva?.modelo.material.dispose();
     this.elenco.destruir();
   }
 }

@@ -12,13 +12,13 @@ import { atravessavelPorTiro } from '../world/fase';
 import { ehBasico } from './basico';
 import { celulaOcupada } from './geometria';
 import type { Habilidade } from './habilidades';
-import { muralhaEm } from './tatica';
+import { muralhaPara } from './artifice/parede';
 
 /** O mesmo sub-passo do projétil (projeteis.ts): nenhuma célula do caminho fica sem teste. */
 const SUBPASSO = 0.25;
 
 /** A reta de `de` até `ate` passa sem parede nem muralha (as pontas não contam)? */
-export function tiroLivre(estado: EstadoJogo, ctx: ContextoSimulacao, de: Celula, ate: Celula): boolean {
+export function tiroLivre(estado: EstadoJogo, ctx: ContextoSimulacao, de: Celula, ate: Celula, quem?: Entidade): boolean {
   const dx = ate.x - de.x;
   const dy = ate.y - de.y;
   const passos = Math.ceil(Math.hypot(dx, dy) / SUBPASSO);
@@ -30,7 +30,7 @@ export function tiroLivre(estado: EstadoJogo, ctx: ContextoSimulacao, de: Celula
     if (!tiroPassaEntre(ctx.fase, antes, { x: cx, y: cy })) return false;
     antes = { x: cx, y: cy };
     if ((cx === de.x && cy === de.y) || (cx === ate.x && cy === ate.y)) continue;
-    if (!atravessavelPorTiro(ctx.fase, cx, cy) || muralhaEm(estado, cx, cy)) return false;
+    if (!atravessavelPorTiro(ctx.fase, cx, cy) || muralhaPara(estado, ctx, cx, cy, quem)) return false;
   }
   return true;
 }
@@ -44,5 +44,5 @@ export function exigeLinha(ctx: ContextoSimulacao, ator: Entidade, hab: Habilida
 
 /** O básico de `ator` contra `alvo` bateria na parede (precisa de linha e ela está fechada)? */
 export function semLinha(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, alvo: Entidade, origem: Celula = celulaOcupada(ator)): boolean {
-  return exigeLinha(ctx, ator, hab) && !tiroLivre(estado, ctx, origem, celulaOcupada(alvo));
+  return exigeLinha(ctx, ator, hab) && !tiroLivre(estado, ctx, origem, celulaOcupada(alvo), ator);
 }

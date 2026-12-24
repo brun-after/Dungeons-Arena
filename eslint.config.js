@@ -16,7 +16,7 @@ const camadasDeApresentacao = [
 ];
 
 export default tseslint.config(
-  { ignores: ['.brutos', '.claude', 'dist', 'dist-e2e', 'dist-server', 'node_modules', 'playwright-report', 'test-results', 'android'] },
+  { ignores: ['.brutos', '.claude', 'dist', 'dist-e2e', 'dist-server', 'node_modules', 'playwright-report', 'test-results', 'android', 'docs/prototipo-artifice'] },
   js.configs.recommended,
   {
     files: ['**/*.ts'],

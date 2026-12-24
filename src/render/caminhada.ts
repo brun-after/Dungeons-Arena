@@ -24,6 +24,8 @@ export const DURACAO_GOLPE: Readonly<Record<Golpe, number>> = {
   leitura: 420,
   // Marco 61 (D-223): o rasgo das garras, rápido.
   garra: 330,
+  // Marco 63 (D-239): o empurrão de mão que manda o Núcleo.
+  nucleo: 360,
 };
 
 export function duracaoDoGolpe(golpe: Golpe | null | undefined): number {

@@ -1,9 +1,14 @@
 import { readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { ambiente3d, prepararAmbiente } from '../../src/render/cena3d/ambiente3d';
 import { FRAGMENTO_DO_CHAO, VERTICE_DO_CHAO } from '../../src/render/cena3d/chao-elemental3d-shaders';
 import { esperarGpu, prepararProgramas3d } from '../../src/render/cena3d/programas3d';
+
+// O quadro das runas da tecnomagia (marco 63) é desenhado num canvas, que o Node não tem.
+beforeEach(() => {
+  vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => null }) });
+});
 
 afterEach(() => {
   vi.useRealTimers();

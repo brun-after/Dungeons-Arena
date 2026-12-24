@@ -22,6 +22,91 @@
   "necromancia": { "caster": { "danoPct": 10, "bonusPorIntPct": 1, "bonusMaxPct": 50, "bonusCombinadoMaxPct": 100, "alvosMax": 3, "recargaMinMs": 1500 }, "ataquesPorInvocacao": 12, "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": 75, "servosExtras": 8, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
   "versao": 40,
   "ajustesClasses": {
+    "tecnoartifice": {
+      "_doc": "Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice (combat/artifice/). Guia em docs/ARTIFICE.md.",
+      "integridadePct": 25,
+      "absorveVestidaPct": 15,
+      "bloqueioPct": 100,
+      "desgastePctPorS": 4,
+      "consertoPct": 3,
+      "consertoRaio": 6,
+      "plantarAlcance": 5,
+      "pisarRaio": 0.6,
+      "aliadoRaio": 1.6,
+      "encaixeRaio": 1,
+      "destrocos": {
+        "desmonte": 5,
+        "destruido": 5,
+        "prazo": 3,
+        "encaixe": 10,
+        "duracaoMs": 20000,
+        "estadoPct": 50
+      },
+      "danoConstrutoPct": 112,
+      "danoPlantadoPct": 62,
+      "desmontePct": 100,
+      "recargaAoQuebrarMs": 8000,
+      "maquina": {
+        "duracaoMs": 12000,
+        "pilotoRecebePct": 10,
+        "vidaPct": {
+          "leve": 50,
+          "média": 70,
+          "pesada": 100
+        },
+        "vaziaPct": 70,
+        "danoPct": 100,
+        "golpeMs": 4000,
+        "consertoPct": 1.5,
+        "chamadoAvisoMs": 500,
+        "pedidoMs": 5000,
+        "pedidoRaio": 2.2,
+        "destrocos": 10,
+        "danoDaQuedaPct": 100,
+        "arremessoCarga": 8,
+        "arremessoPecas": 5,
+        "velocidadeVazia": 4.6,
+        "buscaMs": 300,
+        "raioBusca": 9,
+        "raioSeguir": 12,
+        "estilos": {
+          "danoPct": 20,
+          "ignoraResistenciaPct": 25,
+          "vidaPct": 50,
+          "duracaoMs": 3000,
+          "vaziaPct": 85,
+          "curaGrupo": 3,
+          "curaGrupoRaio": 4
+        },
+        "ranks": {
+          "alcance": 1,
+          "danoPct": 15,
+          "saltoMult": 0.5
+        }
+      },
+      "saltos": {
+        "frente": {
+          "celulas": 5,
+          "recargaMs": 4000,
+          "ms": 420
+        },
+        "tras": {
+          "celulas": 4,
+          "recargaMs": 4000,
+          "ms": 380
+        },
+        "parado": {
+          "raio": 2,
+          "empurra": 3,
+          "recargaMs": 6000,
+          "ms": 460
+        }
+      },
+      "emprestimo": {
+        "chancePct": 35,
+        "pecas": 3
+      }
+    },
     "alquimista": {
       "bebida": {
         "duracaoMs": 6000, "fermentacaoMs": 8400, "maxDoses": 2,
@@ -770,7 +855,7 @@
     "secundariaACada": 3,
     "tiroPorCimaDe": ["cajado"],
     "carregadoAlcanceMult": 3,
-    "semFamiliaridade": { "curaPct": -50, "alcance": -2, "velocidadePct": -50, "elementalPct": -30, "servosPct": -35, "circulosPct": -40, "garrasPct": -50 },
+    "semFamiliaridade": { "curaPct": -50, "alcance": -2, "velocidadePct": -50, "elementalPct": -30, "servosPct": -35, "circulosPct": -40, "garrasPct": -50, "consertoPct": -40 },
     "emprestimo": {
       "curaAoAbaterChancePct": 35,
       "curaAoAbaterPct": 6,
@@ -788,7 +873,7 @@
     "degrauPct": 5,
     "skillsPorDegrauPct": 0.75,
     "semFamiliaridadePct": 50,
-    "tetos": { "furia": 60, "passagemPct": 15, "fragmentos": 2, "curaPerdidaPct": 3, "veuMs": 3000, "veuAliados": 1, "aliadosNoCirculoPct": 50, "liberarPct": 40, "escudoLiberarPct": 100, "posCirculoMs": 1500, "solveAlimenta": 1, "aura": 50, "servos": 100, "retornoServo": 100, "carga": 100, "alcanceCarregado": 100, "encarnacao": 100, "elemental": 100, "feras": 100, "garrasCuraPct": 50, "recargaFormaPct": 25, "quimeraDefesaPct": 15, "pergaminho": 100, "auraRaio": 2, "auraElementalPct": 30, "estandartePct": 60, "servosDaPassiva": 3, "retornoServoPct": 45, "legiao": 1, "cadeiaPct": 100, "ancoraMs": 5000, "explosaoPct": 70, "tempestadePct": 40, "miraSkill": 60, "miraRetidaPct": 50, "rastroMs": 2400, "ressonanciaPct": 90, "orbes": 2, "arquimagoDuracaoMult": 2.2, "pergaminhosExtras": 2, "matilhaPct": 12, "faroChancePct": 10, "primordialChancePct": 30, "auraVisivel": 1 },
+    "tetos": { "construtoDanoPct": 30, "integridadePct": 40, "vestidoAbsorvePct": 15, "plantadoDuraPct": 60, "plantadoAlcance": 2, "consertoPct": 80, "consertoAliadosPct": 40, "destrocosExtras": 2, "arremessoPct": 30, "furia": 60, "passagemPct": 15, "fragmentos": 2, "curaPerdidaPct": 3, "veuMs": 3000, "veuAliados": 1, "aliadosNoCirculoPct": 50, "liberarPct": 40, "escudoLiberarPct": 100, "posCirculoMs": 1500, "solveAlimenta": 1, "aura": 50, "servos": 100, "retornoServo": 100, "carga": 100, "alcanceCarregado": 100, "encarnacao": 100, "elemental": 100, "feras": 100, "garrasCuraPct": 50, "recargaFormaPct": 25, "quimeraDefesaPct": 15, "pergaminho": 100, "auraRaio": 2, "auraElementalPct": 30, "estandartePct": 60, "servosDaPassiva": 3, "retornoServoPct": 45, "legiao": 1, "cadeiaPct": 100, "ancoraMs": 5000, "explosaoPct": 70, "tempestadePct": 40, "miraSkill": 60, "miraRetidaPct": 50, "rastroMs": 2400, "ressonanciaPct": 90, "orbes": 2, "arquimagoDuracaoMult": 2.2, "pergaminhosExtras": 2, "matilhaPct": 12, "faroChancePct": 10, "primordialChancePct": 30, "auraVisivel": 1 },
     "efeitos": {
       "rastroIntervaloMs": 250, "rastroPct": 20,
       "ressonanciaRaio": 2,
