@@ -147,10 +147,10 @@ export function prenderNucleo(raiz: THREE.Object3D, modelo: THREE.Object3D, lado
 }
 /** Quanto o Núcleo fica fora: o tempo do Pulso ir e voltar. */
 const FORA_MS = 620;
-export function flutuarNucleos(raiz: THREE.Object3D, extras: readonly THREE.Object3D[], p: PedidoVivo): void {
+export function flutuarNucleos(raiz: THREE.Object3D, extras: readonly THREE.Object3D[], p: PedidoVivo, t = performance.now() / 1000): void {
   for (const g of extras) {
     if (!g.name.startsWith('nucleo-flutuante-')) continue;
-    const s = g.name.endsWith('r'), t = performance.now() / 1000, a = t * 1.1 + (s ? 0 : Math.PI) + raiz.rotation.y, golpe = p.golpe;
+    const s = g.name.endsWith('r'), a = t * 1.1 + (s ? 0 : Math.PI) + raiz.rotation.y, golpe = p.golpe;
     const meu = !!golpe && !!golpe.esquerda !== s && ehNucleo(armaPorBasico.get(golpe.habilidade ?? '')?.id ?? ''), preparo = meu && golpe.desdeMs === null ? Math.min(1, golpe.preparo ?? 0) : 0;
     g.visible = p.estado !== 'morte' && !(meu && golpe.desdeMs !== null && golpe.desdeMs < FORA_MS);
     // No preparo do golpe, ele vem para a frente do peito e gira mais depressa.

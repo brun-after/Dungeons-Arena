@@ -140,8 +140,11 @@ void main() {
     vec4 t = texture2D(quadro, vec2((casa + clamp(vUv2.x, 0.01, 0.99)) / 8.0, vUv2.y));
     float viva = 1.0 - smoothstep(vida - 0.03, vida + 0.03, vUv2.y);
     cor = mix(mix(corA, corB, direita), vec3(1.0, 0.95, 1.0), smoothstep(0.4, 0.9, t.g));
-    alfa = t.r * vTec.y * mix(0.2, 1.0, viva) * min(1.0, 0.35 + forca);
-    cobre = 0.75;
+    // O traço aceso com o contorno escuro em volta: de dia, sobre o chão claro, só a luz não se lia.
+    float traco = smoothstep(0.5, 0.82, t.r), contorno = smoothstep(0.02, 0.4, t.r);
+    cor *= mix(0.1, 1.0, traco) * mix(0.45, 1.0, viva);
+    alfa = contorno * vTec.y * mix(0.45, 1.0, viva) * min(1.0, 0.35 + forca);
+    cobre = 1.0;
   } else {
     float corre = ruido(vec2(vUv2.x * 14.0, vUv2.y * 5.0 - tempo * 7.0)) * 0.6 + ruido(vec2(vUv2.x * 31.0, vUv2.y * 11.0 - tempo * 13.0)) * 0.4;
     float ponta = smoothstep(0.0, 0.03, vUv2.y) * (1.0 - smoothstep(0.45, 1.0, vUv2.y));

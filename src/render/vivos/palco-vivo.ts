@@ -17,6 +17,8 @@ import { peloGolpe } from '../quadros-personagem';
 import { ventoParado } from './skin-pano';
 import { CLASSES, type PedidoVivo } from './classes-vivas';
 import { ElencoVivo, type Ator } from './elenco-vivo';
+import { ehNucleo } from '../equipamento-3d';
+import { flutuarNucleos } from './nucleos-do-artifice';
 
 export { chaveDaSkin, chaveDoChefe, type PedidoVivo } from './classes-vivas';
 
@@ -274,6 +276,8 @@ export class PalcoVivo implements PalcoDosVivos {
     this.cena.add(a.raiz);
     a.raiz.position.set(0, CLASSES[p.modelo]?.elevacao ?? 0, 0);
     a.raiz.rotation.y = giro;
+    // Marco 63 (D-237): na foto, o Núcleo fica parado ao lado do ombro e gira junto com o Artífice.
+    if (p.arma && ehNucleo(p.arma.modelo)) flutuarNucleos(a.raiz, a.extras, p, (0.6 - giro) / 1.1);
     if (a.bainha) a.bainha.arma.quaternion.copy(a.bainha.pega);
     if (a.emPe.length || a.bainha) this.elenco.endireitar(a,p);
     const alto = ((CLASSES[p.modelo]?.altura ?? 1.14) + (CLASSES[p.modelo]?.elevacao ?? 0)) * (p.modelo.startsWith('skin:') ? 1.22 : 1);

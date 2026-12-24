@@ -2,6 +2,7 @@
 //   ?bench=mundo&classe=tecnoartifice&par=canhao,braco     o jogador faz o ciclo inteiro sozinho (`&manual=1`: só com as teclas)
 //   ?bench=mundo&artifices=6                               seis Artífices em volta, cada um com um par, fora de compasso
 //   `&quem=mago` troca a classe dos outros (as duas primeiras skills e a ultimate dela): a régua de comparação.
+//   `&grupo=1` põe todos no grupo do jogador (o aliado pode vestir a peça plantada e entrar na máquina vazia com E).
 //   `&juntos=1` põe todos no mesmo compasso; `&de=` e `&ate=` (ms) começam adiante no ciclo (negativo: espera) e param nele.
 // O ciclo: veste as duas peças, planta, desloca-se, desmonta, conjura a máquina, usa os golpes dela, desce (ela luta
 // sozinha), volta e a deixa desabar. As recargas e a vida se refazem a cada volta: a medida é do desenho.
@@ -63,12 +64,14 @@ export function ensaioDoArtifice(estado: EstadoJogo, ctx: ContextoSimulacao, con
     preparar(jogador, skills(conteudo, par));
     if (params.get('manual') !== '1') atores.push({ e: jogador, teclas: skills(conteudo, par), atraso: 0 });
   }
+  const grupo = params.get('grupo') === '1';
   for (let i = 0, t = 0; i < n && t < 400; t++) {
-    const a = t * 2.39996, r = 2.5 + Math.sqrt(t) * 0.75, x = Math.round(jogador.x + Math.cos(a) * r), y = Math.round(jogador.y + Math.sin(a) * r);
+    const a = t * 2.39996, r = (grupo ? 1.4 : 2.5) + Math.sqrt(t) * 0.75, x = Math.round(jogador.x + Math.cos(a) * r), y = Math.round(jogador.y + Math.sin(a) * r);
     if (!livre(x, y)) continue;
     const e = criarJogador(outra, `artifice-${String(i)}`, x, y, ctx.balance), [k0 = '', k1 = ''] = e.habilidades;
     const teclas: readonly [string, string] = outra === classe ? skills(conteudo, PARES[(i * 8 + 3) % PARES.length] ?? par) : [k0, k1];
     e.controlador = 'remoto';
+    if (grupo) e.grupo = jogador.grupo = 'ensaio';
     preparar(e, teclas);
     estado.entidades.push(e);
     atores.push({ e, teclas, atraso: ((i + 1) * CICLO_MS) / (n + 1) });
@@ -96,7 +99,7 @@ export function ensaioDoArtifice(estado: EstadoJogo, ctx: ContextoSimulacao, con
       e.mana = e.manaMax;
       if (t === 0) for (const k of Object.keys(estado.recargas)) if (k.startsWith(`${e.id}_`)) delete estado.recargas[k];
       e.cargaUltimate = 100;
-      for (const [ms, cmd] of ROTEIRO) if (t === ticksDe(ms)) saida.push({ tick: estado.tick, entidadeId: e.id, cmd: cmd(a, b, { x: e.x + 2, y: e.y + 1 }) });
+      for (const [ms, cmd] of ROTEIRO) if (t === ticksDe(ms)) saida.push({ tick: estado.tick, entidadeId: e.id, cmd: cmd(a, b, grupo ? { x: jogador.x - 1, y: jogador.y } : { x: e.x + 2, y: e.y + 1 }) });
     }
     return saida;
   };

@@ -38,6 +38,7 @@ export class Forno {
   encomendar(ids: Iterable<string>): void {
     for (const id of ids) if (!this.prontos.has(id) && this.naBoca?.id !== id && !this.fila.includes(id)) this.fila.push(id);
   }
+  temPronto(id: string): boolean { return !!this.prontos.get(id); }
   get ocupado(): boolean { return this.naBoca !== null || this.fila.length > 0; }
   /** Trabalha por até `ms`. */
   trabalhar(ms: number): void {

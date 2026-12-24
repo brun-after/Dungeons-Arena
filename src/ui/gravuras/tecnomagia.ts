@@ -58,7 +58,8 @@ const DO_NUCLEO: Readonly<Record<string, Motivo>> = {
 };
 const DO_MOVIMENTO: Readonly<Record<string, Motivo>> = {
   deslize_de_engate: ['ancora', 'dardo', 'feixe'], monorroda: ['chakram', 'reacao', 'fenda'], remanejar: ['mao', 'reacao', 'ancora'],
-  salto_da_maquina: ['bota', 'reacao', 'fenda'],
+  // Os três saltos de quem está na máquina: para a frente, de volta e no lugar.
+  salto_a_frente: ['salto', 'dardo', 'feixe'], salto_para_tras: ['perna', 'reacao', 'vortex'], salto_da_maquina: ['bota', 'reacao', 'fenda'],
 };
 const DA_RUNA: Readonly<Record<string, Peca>> = {
   disparo: 'canhao', guarda: 'barreira', ruido: 'bobina', sopro: 'fole', impacto: 'braco', corte: 'serra', foco: 'lente',

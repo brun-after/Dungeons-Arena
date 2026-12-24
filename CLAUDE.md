@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.36 · **Data:** 23/12/2026
+**Versão:** 0.37 · **Data:** 23/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -139,6 +139,14 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   quem cai sai do mundo em `balance.mundo.corpoAusenteS` (`mundo/sala-de-saidas.ts`), com a sessão ainda reservada, e
   toda entrada encerra antes a sessão caída e só então lê a ficha. Os outros veem pelos eventos `desconectou` e
   `reconectou` (`render/movimento/desconexao.ts`). Ouro que entra na mochila respeita o teto por `guardarExcedente`.
+- **Tecnomagia do Artífice** (marco 63, D-237): a classe é `tecnoartifice` (o id `artifice` é o estilo Provedor do
+  Alquimista). O que cada construto, encaixe e máquina faz vem de `artifice.json` (`node tools/artifice/main.mjs .`, nunca
+  à mão), nunca `if` por peça; os números, de `balance.ajustesClasses.tecnoartifice`. A peça e a máquina têm dono e
+  portador (`combat/artifice/estado.ts`): dano e destroços leem o dono, mira e teclas o portador, e quem pode vestir é
+  `relacao()` mais o grupo. Encaixe se deduz da posição, não se guarda. Zere `tecno` com null, nunca apagando a chave. Na
+  tela, modelo novo passa pelo forno em passos (`render/cena3d/artifice/forno.ts`), nunca montado no quadro em que
+  aparece, e a runa vem de `render/runas-tecnomagia.ts`. Guia em docs/ARTIFICE.md; conferir em `?bench=artifice` e
+  `?bench=mundo&classe=tecnoartifice&par=canhao,braco` (`&artifices=N` põe outros lutando em volta).
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.

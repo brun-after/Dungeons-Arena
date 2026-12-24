@@ -32,6 +32,8 @@ export interface EstadoBotao {
   maximo?: boolean;
   /** Marco 22 (D-090): ícone de outro modo da habilidade (o Dízimo vital que ergue um morto); ausente, o próprio. */
   icone?: string;
+  /** Marco 63 (D-237): a tecla faz outra habilidade agora (o golpe da máquina): a gravura é a dela. */
+  outra?: Habilidade;
   /** O que a habilidade faz nesse outro modo (dica e leitor de tela). */
   dica?: string;
   guia?: string;
@@ -239,7 +241,7 @@ export function criarBarraHabilidades(
           item.duracao = duracao;
         }
         // 05/12/2026 (D-215): a dica entra na chave (a do círculo no chão muda com a carga, sem trocar o ícone).
-        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}/${s.ligada === true}/${s.guia ?? ''}/${s.legenda ?? ''}/${s.tempo ?? ''}/${s.mana ?? 0}/${s.economia ?? 0}/${s.maximo === true}`;
+        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.outra?.id ?? s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}/${s.ligada === true}/${s.guia ?? ''}/${s.legenda ?? ''}/${s.tempo ?? ''}/${s.mana ?? 0}/${s.economia ?? 0}/${s.maximo === true}`;
         if (chave === item.ultimo) continue;
         const [, , iconeAntes = ''] = item.ultimo.split('/');
         item.ultimo = chave;
@@ -258,8 +260,8 @@ export function criarBarraHabilidades(
             item.b.querySelector('.icone')?.replaceChildren(desenhoDaRetorta({a:f},s.legenda));
           }
           item.b.dataset.tempo = s.tempo ?? '';
-        } else if ((s.icone ?? '') !== iconeAntes) {
-          item.b.querySelector('.icone')?.replaceChildren(s.icone ? gravura({ id: s.icone.replace(/^hab_/, ''), icone: s.icone }) : gravura(item.h));
+        } else if ((s.outra?.id ?? s.icone ?? '') !== iconeAntes) {
+          item.b.querySelector('.icone')?.replaceChildren(s.outra ? gravura(s.outra) : s.icone ? gravura({ id: s.icone.replace(/^hab_/, ''), icone: s.icone }) : gravura(item.h));
           item.b.dataset.modo = s.icone ?? '';
         }
         const mana = item.b.querySelector<HTMLElement>('.mana-skill');

@@ -20,11 +20,11 @@ export const ALTURA_PX = CELULA_PX * COS_ELEVACAO;
 
 /** Marco 63 (23/12/2026, D-237): a sucata dos construtos é latão, tingido pelo elemento que ela guarda. */
 const LATAO: Partial<Record<NonNullable<OrigemDeDestrocos['reacao']>, number>> = {
-  fogo: 0xd98a4c, gelo: 0x9fc4cf, raio: 0xdcc873, terra: 0xb79a62, veneno: 0xa3b557, trevas: 0x9a7f9d, sagrado: 0xe6cf8c, psiquico: 0xcf9dc6, vento: 0xb4c5a6,
+  fogo: 0xbf6d39, gelo: 0x7b9fa6, raio: 0xbda251, terra: 0x9a7f4c, veneno: 0x8b9947, trevas: 0x7c627f, sagrado: 0xc9ab63, psiquico: 0xa5708a, vento: 0x909f7b,
 };
 
 export function materialDaPeca(forma: string, reacao: OrigemDeDestrocos['reacao']) {
-  if (forma === 'engrenagem') return { modelo: 'engrenagem' as const, cor: (reacao && LATAO[reacao]) ?? 0xc89a55 };
+  if (forma === 'engrenagem') return { modelo: 'engrenagem' as const, cor: (reacao && LATAO[reacao]) ?? 0xae8547 };
   const vegetal = forma === 'arbusto' || forma === 'cogumelo';
   const modelo: Peca['modelo'] = forma === 'cristal' || reacao === 'gelo' ? 'prisma'
     : forma === 'vaso' || vegetal ? 'caco' : forma === 'minerio' || forma === 'pedra' ? 'bloco' : 'tala';

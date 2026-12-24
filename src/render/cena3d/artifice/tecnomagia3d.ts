@@ -59,6 +59,9 @@ export class Tecnomagia3d {
   private agoraMs = 0;
   private vistos = new Set<string>();
   private readonly topos = new Map<EntidadeId, number>();
+  private readonly conhecidos = new Set<string>();
+  private aquecer: string[] = [];
+  private quente: Copia | null = null;
   private readonly v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as const;
   private readonly q = new THREE.Quaternion();
   private readonly m4 = new THREE.Matrix4();
@@ -85,7 +88,32 @@ export class Tecnomagia3d {
   }
 
   /** O que um Artífice pode mostrar a qualquer momento, assado quando houver folga. */
-  conhecer(pecas: readonly Peca[], obra?: string): void { forno.encomendar(modelosDe(pecas, obra)); }
+  conhecer(pecas: readonly Peca[], obra?: string): void {
+    const ids = modelosDe(pecas, obra).filter((id) => !this.conhecidos.has(id));
+    if (!ids.length) return;
+    for (const id of ids) this.conhecidos.add(id);
+    this.aquecer.push(...ids);
+    forno.encomendar(ids);
+  }
+  /**
+   * Um modelo assado por vez vai à placa de vídeo antes de ser preciso: uma cópia com os ossos em zero, que não pinta nada,
+   * passa um quadro na cena. Sem isso, a malha inteira subia no quadro em que a máquina aparecia para quem está perto.
+   */
+  private aquecerUma(): void {
+    if (this.quente) {
+      this.guardar('quente', this.quente);
+      this.quente = null;
+    }
+    const i = this.aquecer.findIndex((id) => forno.temPronto(id));
+    if (i < 0) return;
+    const [id = ''] = this.aquecer.splice(i, 1);
+    if (this.livres.get(id)?.length || [...this.copias.values()].some((c) => c.id === id)) return;
+    const c = this.copia('quente', id);
+    if (!c) return;
+    this.copias.delete('quente');
+    c.raiz.visible = true;
+    this.quente = c;
+  }
 
   private copia(chave: string, id: string): Copia | null {
     const c = this.copias.get(chave);
@@ -111,6 +139,7 @@ export class Tecnomagia3d {
     this.n++;
     this.agoraMs = this.pedidos[0]?.l.agoraMs ?? performance.now();
     if (forno.ocupado) forno.trabalhar(FORNO_MS);
+    if (this.quente || this.aquecer.length) this.aquecerUma();
     this.fios.count = 0;
     this.vistos.clear();
     this.topos.clear();
@@ -209,6 +238,12 @@ export class Tecnomagia3d {
     if (!p0 || (modo === 'vestido' && !ator)) return;
     const vida = pecas.reduce((s, p) => s + p.integridade, 0) / Math.max(1, pecas.reduce((s, p) => s + p.max, 0)), viva = modo === 'plantado' ? e.hp / Math.max(1, e.hpMax) : vida;
     const [a, b] = p1 ? emOrdem(p0.peca, p1.peca) : [p0.peca, p0.peca], runaDe = (q: Peca) => pecas.find((p) => p.peca === q)?.runa ?? p0.runa;
+    // Quem está perto já vê as peças: a máquina delas fica pronta antes de ser conjurada.
+    const par = p1 ? `ult_ob_${a}_${b}` : a;
+    if (!l.local && !this.conhecidos.has(par)) {
+      this.conhecer(p1 ? [a, b] : [a], p1 && par);
+      this.conhecidos.add(par);
+    }
     const fundida = p1 ? idDaFundida(a, b, modo) : null, lista = fundida ? [{ id: fundida, nome: `${a}+${b}`, desde: Math.max(p0.desdeTick, p1?.desdeTick ?? 0) }] : pecas.map((p) => ({ id: idDaPeca(p.peca, modo), nome: p.peca, desde: p.desdeTick }));
     const selos: { v: THREE.Vector3; cor: number }[] = [];
     lista.forEach((q, i) => {
@@ -297,6 +332,8 @@ export class Tecnomagia3d {
   }
   contagem(): number { return this.copias.size; }
   destruir(): void {
+    this.quente?.destruir();
+    this.quente = null;
     for (const c of this.copias.values()) c.destruir();
     for (const l of this.livres.values()) for (const c of l) c.destruir();
     this.copias.clear();

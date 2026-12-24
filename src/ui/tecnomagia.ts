@@ -37,7 +37,7 @@ export function botaoDaTecnomagia(estado: EstadoJogo, ctx: ContextoSimulacao, j:
   if (m && golpe) {
     const g = resolverHabilidade(ctx, golpe.golpe), falta = m.prontos[golpe.indice] - estado.tick;
     return { recarga: Math.max(0, falta) / Math.max(1, ticksDe(regrasDe(ctx).maquina.golpeMs)), semMana: false, mana: 0, economia: 0, maximo: false, ligada: falta <= 0,
-      guia: t('tecno.guia.golpe'), dica: `${g?.nome ?? h.nome}. ${ctx.conteudo.artifice.obras.get(m.obra)?.textos[golpe.indice] ?? ''}`, ...(g?.icone && { icone: g.icone }) };
+      guia: t('tecno.guia.golpe'), dica: `${g?.nome ?? h.nome}. ${ctx.conteudo.artifice.obras.get(m.obra)?.textos[golpe.indice] ?? ''}`, ...(g && { outra: g }) };
   }
   const peca = pecaDaSkill(ctx, h.id);
   if (!peca) return undefined;
@@ -70,7 +70,7 @@ export function textoDaTecnomagia(ctx: ContextoSimulacao, e: Entidade, tick: num
 }
 
 const SALTOS = [
-  { qual: 'frente', id: 'salto_de_guerra', icone: 'hab_salto_de_guerra' }, { qual: 'tras', id: 'salto_atras', icone: 'hab_salto_atras' }, { qual: 'parado', id: 'salto_da_maquina', icone: 'tec_impacto' },
+  { qual: 'frente', id: 'salto_a_frente', icone: 'hab_salto_de_guerra' }, { qual: 'tras', id: 'salto_para_tras', icone: 'hab_salto_de_guerra' }, { qual: 'parado', id: 'salto_da_maquina', icone: 'tec_impacto' },
 ] as const;
 /** Shift, V e X de quem está numa máquina: os três saltos dela no lugar dos movimentos da classe. */
 export function saltoDaMaquina(e: Entidade | undefined, i: number, tick: number): { fonte: Fonte; nome: string; falta: number } | null {

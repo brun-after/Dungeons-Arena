@@ -1,8 +1,10 @@
 # O Artífice
 
-**Versão:** 0.5 (proposta, nada implementado) · **Data:** 23/12/2026
+**Versão:** 1.0 (marco 63, D-237) · **Data:** 23/12/2026
 
 > **Histórico**
+> - **1.0 (23/12/2026)**: a classe está no jogo. O documento deixa de ser proposta e vira o guia: onde mora cada regra, como
+>   ver a classe sem servidor e o que o simulador mudou. As runas entraram na versão A.
 > - **0.5 (23/12/2026)**: quem entra na máquina e quem tem preferência. O Artífice usa R e sempre retoma; o aliado do
 >   grupo usa E. A máquina passa a se montar sempre com o Artífice dentro.
 > - **0.4 (23/12/2026)**: sai o Trilho e entra o **Braço de Colosso**, com runa e seis encaixes novos. As 21 ultimates
@@ -12,7 +14,7 @@
 >   estilo mudam. Todas animadas no protótipo. O Fole + Serra e o Trilho + Lente mudaram em relação aos exemplos da 0.1.
 > - **0.2 (23/12/2026)**: runas próprias da tecnomagia, uma por construto, com meia runa de cada peça no encaixe; a cor
 >   vem do elemento da skill. Movimentos refeitos: entra a Monorroda e sai o Salto de Sucata.
-> - **0.1 (23/12/2026)**: desenho da classe para revisão. Marco 63, decisão D-233 quando for aprovado.
+> - **0.1 (23/12/2026)**: desenho da classe para revisão. Marco 63.
 >   O visual dos construtos e as skills em movimento estão no protótipo: https://claude.ai/artifact/TUaFfXtr2omboJBQxnT2BU
 >   (código em `docs/prototipo-artifice/`).
 
@@ -39,7 +41,8 @@ de cada um vira munição.
 | Máquina vazia | A IA assume: segue o Artífice e ataca |
 | Quem entra na máquina vazia | Qualquer um do grupo, sem convite. O Artífice tem preferência e a retoma quando quiser |
 
-O resto deste documento é proposta. Os números são ponto de partida para o simulador.
+Os números vivem em `src/data/balance.json` (`ajustesClasses.tecnoartifice`), `src/data/artifice.json` e `skills.json`; se um
+deles mudar, vale o do arquivo.
 
 ## Como se joga
 
@@ -80,6 +83,8 @@ cair, caem as duas. Cada tecla continua comandando a sua peça, então dá para 
 - Cada peça tem integridade igual a 25% da vida máxima do Artífice.
 - **Vestida**, recebe 15% do dano no lugar de quem veste, seja ele ou um aliado. Não tem prazo. A divisão de 10% e 90%
   vale só para as máquinas das ultimates.
+- **O tiro que a peça bloqueia sai todo da integridade dela** (`bloqueioPct`). A Barreira segura os primeiros tiros, não
+  todos: na primeira medida, o duelo entre dois Artífices não acabava.
 - **Plantada**, pode ser atacada e perde 4% por segundo. Sozinha, dura 25 s.
 - **O básico conserta.** Cada acerto do Núcleo devolve 3% às peças vestidas e às plantadas a até 6 células. Quem luta
   mantém os construtos; quem se esconde os perde.
@@ -101,8 +106,8 @@ cair, caem as duas. Cada tecla continua comandando a sua peça, então dá para 
   desmontado é um arremesso cheio.
 - As outras nove skills de telecinese também funcionam com esses destroços: lança, cerco, chuva, prensa e as demais.
 - Os destroços de construto duram 20 s, contra 60 s dos naturais, para não encher o chão nem a rede.
-- Eles guardam o elemento do construto. A pilha já aceita um elemento e muda de cor em cinco deles, mas não no psíquico. Falta
-  criar essa cor, a peça de engrenagem e o estado do elemento aplicado no acerto do arremesso.
+- Eles guardam o elemento do construto: a pilha brilha na cor dele, e o arremesso aplica o estado dele por metade do tempo
+  (`destrocos.estadoPct`).
 
 ## Os sete construtos
 
@@ -125,7 +130,7 @@ construto de contato e dá à classe um jeito de lutar de perto.
 
 Cada construto tem a sua runa. O Núcleo a escreve no ar, e as peças vêm até ela. Sem a runa, são só peças soltas.
 
-| Construto | Runa | O que o desenho mostra (A / B) |
+| Construto | Runa | O que o desenho mostra (no jogo / a outra versão) |
 |---|---|---|
 | Canhão | **Disparo** | O canhão visto de cima / o clarão na boca do cano |
 | Barreira | **Guarda** | Um escudo / as placas do muro |
@@ -142,7 +147,8 @@ Cada construto tem a sua runa. O Núcleo a escreve no ar, e as peças vêm até 
 - **A runa mostra a integridade.** Ela apaga de cima para baixo. Quando se parte, as peças caem e viram destroços.
 - A runa fica gravada nas placas e acesa no ar, sobre o construto. Na Lente, ela fica dentro do vidro.
 
-As duas versões de cada uma estão no protótipo, para escolha antes do código.
+O jogo usa a primeira versão de cada uma (A). As duas continuam no protótipo; trocar é mudar os traços em
+`src/render/runas-tecnomagia.ts` e rodar `npm run fonte`.
 
 ## Os 21 encaixes
 
@@ -313,7 +319,7 @@ Vale para as 21. Cada obra tem ainda uma mudança escrita só para o estilo que 
 | **Mecânico** | Os dois golpes também curam ou protegem o grupo |
 | **Sucateiro** | A queda fere em volta, e os destroços ricocheteiam |
 
-Os números abaixo são de rank 1 e ainda passam pelo simulador de balanceamento.
+Os números abaixo são de rank 1.
 
 ### Fortaleza Andante (Canhão + Barreira)
 
@@ -568,33 +574,46 @@ o lugar. Depois ele passa para a frente e queima com a luz colorida.
 - **Vida leve:** 50% da vida máxima do Artífice.
 - **No Engenheiro de Campo:** Os cacos param no ar por 1 s antes de voltar e ferem quem anda entre eles.
 
-## O que muda em volta
+## O que mudou em volta
 
-- **O nome já existe.** "Artífice" é hoje um estilo do Alquimista. A proposta é o estilo passar a se chamar **Provedor**,
-  com o mesmo id e os mesmos números. A "Manopla do Artífice" vira "Manopla do Provedor". O id técnico da classe nova é
-  `tecnoartifice`, para não se confundir com o do estilo.
-- **A runa da classe** segue a regra das outras: um losango, em duas versões, para escolha antes do código. As sete da
-  tecnomagia são dos construtos, não da classe.
-- **Vestir o que é de outro.** O jogo ainda não tem equipamento de um jogador no corpo de outro. A máquina e o construto
-  passam a ter dono (o Artífice, de quem vêm os números e os destroços) e portador (quem veste, de quem vêm a mira e as
-  teclas). O servidor decide quem entrou, para dois aliados não vestirem a mesma peça.
-- **Quem pode vestir** se decide por `relacao()` e, no Mundo, também pelo campo `grupo` da entidade. Nunca pelo tipo dela.
-  Quem sai do grupo sai da máquina.
+- **O estilo do Alquimista.** O estilo que se chamava "Artífice" agora é o **Provedor**, com o mesmo id e os mesmos
+  números; a "Manopla do Artífice" é a "Manopla do Provedor". O id técnico da classe nova é `tecnoartifice`.
+- **A runa da classe** é a engrenagem aberta em duas, presa por um eixo, com o losango no meio. As sete da tecnomagia são
+  dos construtos, não da classe.
+- **Vestir o que é de outro.** A peça e a máquina têm dono (o Artífice, de quem vêm os números e os destroços) e portador
+  (quem veste, de quem vêm a mira e as teclas). O servidor decide quem entrou.
+- **Quem pode vestir** se decide por `relacao()` e, no Mundo, também pelo `grupo` da entidade. Nunca pelo tipo dela.
+- **No celular e sem placa de vídeo**, a classe usa o atlas do Alquimista: os modelos dela só existem no 3D em tempo real.
 - **Fora desta versão:** fabricar itens para a mochila.
 
-## Ordem de trabalho
+## Onde mora cada regra
 
-Um marco e um PR, com push a cada etapa:
+| O quê | Onde |
+|---|---|
+| Peças, encaixes, obras e golpes | `src/data/artifice.json`, gerado por `node tools/artifice/main.mjs .` |
+| Números da classe | `src/data/balance.json`, em `ajustesClasses.tecnoartifice` |
+| As 21 ultimates | `src/data/ultimates.json`, gerado por `node tools/ultimates/main.mjs .` |
+| O ciclo da tecla | `src/combat/artifice/teclas.ts` e `construtos.ts` |
+| Encaixe, dono e portador | `src/combat/artifice/estado.ts` |
+| O dano que a peça e a máquina seguram | `src/combat/artifice/defesa.ts` |
+| Golpes, ruído, cura e feixe | `src/combat/artifice/golpes.ts` e `tick.ts` |
+| Máquina: entrar, sair, preferência, saltos | `src/combat/artifice/maquina.ts` |
+| Máquina vazia | `src/combat/artifice/ia.ts` |
+| Destroços e arremesso | `src/combat/artifice/sucata.ts` |
+| Movimentos | `src/combat/movimento-artifice.ts` |
+| Técnicas dos estilos | `src/combat/artifice/tecnicas.ts` |
+| Modelos 3D | `src/render/cena3d/artifice/` |
+| Runas | `src/render/runas-tecnomagia.ts` |
+| Barra, avisos e botão da máquina | `src/ui/tecnomagia.ts` |
 
-1. Os dados da classe, o ciclo vestir, plantar e desmontar, os destroços e o par inicial.
-2. Os outros cinco construtos e os 21 encaixes.
-3. Movimentos, estilos, técnicas de subclasse, sintonia e os 20 combos.
-4. A máquina: vestir, sair, aliado dentro, a preferência do Artífice, vida própria, os três saltos e a IA de quando está
-   vazia.
-5. As 21 Obras-primas.
-6. O modelo 3D, os Núcleos, os construtos, a armadura e as miniaturas.
-7. Lojas, livros, tutorial, textos, simulador de balanceamento e testes.
+Construto novo entra em `tools/artifice/`, ganha a runa em `runas-tecnomagia.ts` e o modelo em `cena3d/artifice/`. Nada de
+`if` por peça no combate: o que ela faz são os golpes e a passiva do dado.
 
-Pontos do código que servem de base: `combat/destrocos-soltos.ts` e `combat/telecinese.ts` (os destroços),
-`entities/ia-invocacao.ts` (o comportamento `torre`), `combat/druida/formas.ts` (a recarga que começa quando a forma sai)
-e `tools/ultimates/` (o gerador das ultimates).
+## Como ver a classe sem servidor
+
+- `?bench=artifice`: a bancada dos modelos, com as sete peças, os encaixes, as 21 máquinas e os Núcleos.
+- `?bench=mundo&regiao=vila_do_centro&classe=tecnoartifice&par=canhao,braco`: o ciclo inteiro na cena do jogo, sozinho.
+  `&manual=1` deixa as teclas com você.
+- `&artifices=6` põe outros seis lutando em volta, cada um com um par; `&quem=mago` troca a classe deles, para comparar.
+- `npx tsx tools/balanceamento/recorte.ts tecnoartifice`: as metas do simulador só para a classe.
+- `node tools/sprites/gerar-miniaturas-nucleos.mjs`: refaz as miniaturas dos Núcleos.
