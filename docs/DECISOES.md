@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.06 · **Data:** 23/12/2026
+**Versão:** 2.07 · **Data:** 23/12/2026
 
 > **Histórico**
+> - **2.07 (23/12/2026)** — D-237. O robô do simulador joga o estilo de cada classe, com os três movimentos e a ultimate, e a medida de hordas do Mundo.
 > - **2.06 (23/12/2026)** — D-236. A flecha do arco longo com a Mira cheia ou o Tiro carregado pousa no alvo, em vez de passar por cima dele.
 > - **2.05 (23/12/2026)** — D-235. O XP numa linha só do nível 1 ao 100, sem o corte do 20, o ritmo próprio de cada modo, o bônus por inimigo acima para toda criatura e o nível certo do monstro no Mundo.
 > - **2.04 (23/12/2026)** — D-234. Quem o selo do acampamento barra não entra mais saltando, puxado, trocado de lugar nem renascendo lá dentro.
@@ -6998,6 +6999,62 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-237 — O robô do simulador joga o estilo de cada classe (23/12/2026)
+
+**Problema.** O simulador media todas as classes com o mesmo robô (`BotDeDuelo`), em duelos. No Mundo, quase todo o XP
+vem de hordas de 5 ou mais, e cada classe é jogada de um jeito. O robô de duelo não usava nenhum movimento de classe
+(só o botão de detonar do Alquimista) nem a ultimate, e as classes de longe morriam no meio da horda.
+
+**Decisão.** Um robô novo, `BotDeEstilo` (`src/bench/bot-estilo.ts`), com um estilo por classe em `src/bench/estilos/`.
+Os estilos são os que o usuário descreveu; o do Necromante e os detalhes do Guerreiro são proposta desta entrega:
+
+- **Guerreiro**: vai para cima. Corre com a Marcha de Guerra, cai no meio do grupo com o Salto de Guerra, pula de um
+  para o outro com a Arremetida e gira com dois ou mais em volta.
+- **Mago**: joga por turnos. Finca o totem, avança e solta tudo; sem skills, volta ao totem ou voa, e recua batendo de
+  longe até dois terços da barra voltarem.
+- **Arqueiro**: kiting o tempo todo. Para só para puxar a corda, porque a flecha vai para onde o alvo estava na mira, e
+  correndo de lado ela erra metade das vezes. Encostaram: salto para trás, corda e, por último, camuflagem.
+- **Necromante**: atrás dos servos, com a mana guardada para a Seta de almas. Deixa um servo no Posto dos Mortos para
+  trocar de lugar, troca de corpo com o mais longe e usa a névoa para sair do cerco e chegar à horda seguinte.
+- **Alquimista**: circunda a horda e intercala cada poção com um movimento. Prepara, mistura diante de um grupo,
+  arremessa, atrai ou repele os frascos, detona e bebe com menos de 60% da vida.
+- **Druida**: joga por turnos com as formas. Entra com o golpe, monta a quimera, solta cada animal logo depois para a
+  recarga correr e bate em volta do alvo sem parar. Guarda a Forma Primordial para quando a cura dela serve.
+
+As outras ultimates saem quando pegam três inimigos, ou todos os que restam. O robô decide 15 vezes por segundo.
+
+`npm run balancear:hordas` mede a luta (`tools/balanceamento/hordas.ts`): hordas seguidas a céu aberto, espalhadas como
+o gerador do Mundo faz, com a mana e as recargas passando de uma para a outra.
+
+**O que não mudou.** As metas de `npm run balancear` e o ritmo de XP seguem com o robô de duelo. Nenhum número de
+balanceamento mudou.
+
+**Medido** (Normal, equipamento raro, comuns do mesmo nível, média dos níveis 10, 30, 50 e 70, 48 hordas por coluna de
+hordas; as horas são só de combate, do nível 1 ao 100, com o ritmo do Mundo):
+
+| Classe | Duelo | Horda de 5: robô antigo | com estilo | Horda de 7: robô antigo | com estilo | Mortes em 96 hordas | Do 1 ao 100 |
+|---|---|---|---|---|---|---|---|
+| Guerreiro | 22,6 | 15,5 | 18,3 | 19,2 | 23,7 | 1, agora 0 | 20 a 25 h |
+| Alquimista | 17,4 | 13,4 | 17,6 | 15,8 | 20,4 | 9, agora 0 | 23 a 27 h |
+| Mago | 24,1 | 19,6 | 17,8 | 20,0 | 19,8 | 0 e 0 | 25 a 27 h |
+| Arqueiro | 10,5 | 12,5 | 11,4 | 11,4 | 12,0 | 22, agora 2 | 37 a 39 h |
+| Necromante | 12,9 | 9,0 | 9,4 | 8,8 | 9,2 | 9, agora 1 | 53 a 58 h |
+| Druida | 17,7 | 6,3 | 8,4 | 5,4 | 8,4 | 34, agora 0 | 63 a 64 h |
+
+As colunas de duelo e de horda são abates por minuto. O que se lê:
+
+- **O ritmo do Mundo se sustenta.** A mediana das classes dá 30 a 32 h contra hordas, as mesmas 32 h do D-235.
+- **A distância entre as classes é real**, não do robô: a mais lenta leva cerca de três vezes o tempo da mais rápida. O
+  Druida acerta um inimigo por golpe, e o Necromante gasta a mana da Seta de almas mais depressa do que ela volta.
+- **O estilo troca pressa por segurança** no Mago e no Arqueiro: matam no mesmo ritmo e quase não apanham.
+
+Limites: a barra típica do simulador (três skills), sem elites nem chefes, sem a caminhada entre as hordas. Com 12 hordas
+por nível, diferença menor que uns 2 abates por minuto num nível só é ruído.
+
+**Fora.** Aproximar o Druida, o Necromante e o Arqueiro das outras é decisão de balanceamento. A medida também achou um
+defeito do jogo, que fica para um PR próprio: com 4 armadilhas no chão (o Salto para trás deixa uma a cada uso, a partir
+do nível 30), o Arqueiro não ataca até uma sumir.
 
 ## D-236 — O tiro carregado do arco longo pousa no alvo (23/12/2026)
 
