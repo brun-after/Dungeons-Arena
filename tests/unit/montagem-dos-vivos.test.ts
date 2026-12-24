@@ -48,7 +48,7 @@ it('a medida do modelo é a do three: a mesma caixa e a mesma esfera', () => {
   const { raiz, corpo } = pessoa();
   const doThree = new THREE.Box3().setFromObject(raiz, true);
   corpo.computeBoundingSphere();
-  const esfera = corpo.boundingSphere?.clone() ?? new THREE.Sphere();
+  const esfera = corpo.boundingSphere.clone();
   corpo.boundingSphere = new THREE.Sphere();
   const caixa = medirModelo(raiz);
   expect(caixa.min.distanceTo(doThree.min)).toBeLessThan(1e-6);

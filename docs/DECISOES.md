@@ -7021,7 +7021,7 @@ com os servos, ler o modelo, medir, tecer o pano e fundir as peças caíam em po
   fatia é uma só na página: dois modelos novos não trabalham no mesmo intervalo. Veste nova e cara deve ser gerador; a que
   é barata continua função comum.
 - **Um arquivo, uma leitura** (`modelos-glb.ts`). Quem pede recebe uma cópia da cena com o próprio esqueleto. Geometria,
-  materiais e clipes são divididos, então ninguém os muda no lugar: a tinta de um modelo é sempre uma cópia do material.
+  materiais e clipes são compartilhados, então ninguém os muda no lugar: a tinta de um modelo é sempre uma cópia do material.
 - **A medida com uma matriz por osso** (`medida-da-pele.ts`): a mesma conta do three, na mesma passada em que se guarda a
   esfera de cada malha.
 - **A fusão mantém os índices.** A veste do Servo cai de 172.800 para 31.752 vértices, a do Ceifador de 222.948 para 44.075
@@ -7030,12 +7030,21 @@ com os servos, ler o modelo, medir, tecer o pano e fundir as peças caíam em po
 - **O corpo de quem joga não se divide** (`base(modelo, true)`): atrás da tela de carregamento não há quadro para poupar.
 
 **O visual não muda.** Dezesseis corpos foram retratados antes e depois, fora do jogo, com a mesma pose e a mesma luz: as
-malhas e as telas são idênticas em todos, e a imagem também, ponto por ponto, em 14, entre eles o Servo e o Ceifador. No
-Alquimista e no banqueiro um ou dois pontos variam, e variam também entre duas rodadas do mesmo código. Dois cuidados saíram dessa
+malhas e as telas são idênticas em todos, e a imagem também, ponto por ponto, em 15, entre eles o Servo e o Ceifador. No
+Alquimista um ou dois pontos variam, e variam também entre duas rodadas do mesmo código. Dois cuidados saíram dessa
 comparação: a esfera da malha fundida segue a ordem dos triângulos, como a do three, porque o centro dela decide qual
 camada de fumaça se desenha antes; e `solto` é chamado sempre as quatro vezes, porque o da Sombra Rubra sorteia.
 
-@@RESTA@@
+**O resultado.** O quadro em que mais se montava o Necromante e os servos foi de 348 para 45 ms na vila com ele desde o
+começo, e de 224 para 33 ms quando ele chega depois. O carregamento não ficou mais longo. As medidas estão em
+docs/BENCHMARKS.md, em tempo de CPU da página: no relógio entra também o que os outros programas do computador gastam.
+
+**O que resta, e não é montagem.** Enquanto o Necromante chega, ainda há quadros de 150 a 290 ms. No traço com a máquina
+livre, eles têm até 24 ms de montagem, e na maioria a placa está compilando os programas dele em várias threads: até 2,4 s de
+CPU num quadro de 279 ms. Pedir todos de uma vez (D-240) não para o desenho, mas deixa a página sem processador. Na vila
+isso aparece mais do que antes: a tela de entrada abre cerca de 1 s mais cedo, contado do primeiro quadro da cena, e já não
+esconde esse trecho. Pedir poucos programas por vez é o próximo passo. A coleta de lixo grande (60 ms, uma vez) já existia e
+não mudou.
 
 ## D-240 — A magia dos outros não trava o quadro (24/12/2026)
 
