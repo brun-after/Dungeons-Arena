@@ -193,13 +193,15 @@ function* casaco(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): Etapas<void
   const pesos = pesosDoManto(c, e);
   // o vento da arte: a barra se abre mais para o lado esquerdo dele (+x)
   const ruga = (i: number, a: number) => 1 + Math.sin(a * 9 + i * 0.05) * 0.03 * suave(4, N - 1, i) + Math.max(0, Math.cos(a)) * 0.16 * suave(N / 3, N - 1, i);
+  const tunica = m.tunica; // pinta as telas dela: uma etapa, e tecer o pano, outra
+  yield;
   extras.push(superficie({
     aneis: aneis(0.86), colunas: COL,
     ruga: (i, _j, a) => ruga(i, a) * 0.98,
     descer: (i, j) => (i >= N - 2 ? (cortes[(j * 7) % COL] ?? 0) * 0.6 : 0),
     solto: (i) => Math.pow(suave(N / 3, N - 1, i), 1.15) * 0.9,
     pesos,
-  }, m.tunica));
+  }, tunica));
   yield;
   const pano = m.casaco;
   yield;
