@@ -125,7 +125,9 @@ export class ElencoVivo {
       if (animal) definirDetalhe(this.detalhe);
       try {
         const { grupo, animacoes } = classe.proc();
-        this.bases.set(modelo, this.aquecer(this.montarBase(modelo, classe, grupo, animacoes)));
+        const { base, etapas } = this.montarBase(modelo, classe, grupo, animacoes);
+        for (const etapa of etapas) etapa();
+        this.bases.set(modelo, this.aquecer(base));
       } finally {
         if (animal) definirDetalhe(1);
       }
@@ -139,11 +141,19 @@ export class ElencoVivo {
     this.bases.set(modelo, 'carregando');
     void url()
       .then((u) => Promise.all([new GLTFLoader().loadAsync(u), golpesExtras()]))
-      .then(([g, extras]) => {
+      .then(async ([g, extras]) => {
         // 12/12/2026: mais a volta dos golpes e as reações (golpes-extras.ts), no mesmo esqueleto.
         const nomes = new Set(g.animations.map((c) => c.name));
         const todos = noEsqueletoDaBiblioteca(g.scene) ? [...g.animations, ...extras.filter((c) => !nomes.has(c.name))] : g.animations;
-        if (!this.destruido) this.bases.set(modelo, this.aquecer(this.montarBase(modelo, classe, g.scene, todos)));
+        if (this.destruido) return;
+        const { base, etapas } = this.montarBase(modelo, classe, g.scene, todos);
+        // 24/12/2026 (D-240): a veste do servo do Necromante levava 0,4 s numa tarefa só; um quadro cabe entre as etapas.
+        for (const etapa of etapas) {
+          await new Promise<void>(resolve => { setTimeout(resolve, 16); });
+          if (this.encerrado()) return;
+          etapa();
+        }
+        this.bases.set(modelo, this.aquecer(base));
       })
       .catch(() => {
         this.bases.set(modelo, 'falhou');
@@ -162,7 +172,11 @@ export class ElencoVivo {
     return base;
   }
 
-  private montarBase(nome: string, classe: Classe, modelo: THREE.Object3D, brutas: THREE.AnimationClip[]): Base {
+  /** Lido de novo depois de cada espera: a cena pode ter acabado no meio dela. */
+  private encerrado(): boolean { return this.destruido; }
+
+  /** A base do modelo e as etapas da veste da classe (esculpir e fundir), que faltam para ela ficar pronta. */
+  private montarBase(nome: string, classe: Classe, modelo: THREE.Object3D, brutas: THREE.AnimationClip[]): { base: Base; etapas: (() => void)[] } {
     // Marco 61 (D-223): a postura da quimera do Druida vai nos clipes antes de tudo (as peças assentam nela).
     const postura = classe.postura;
     const animacoes = postura ? brutas.map((c) => ajustarClipe(c, postura)) : brutas;
@@ -245,12 +259,20 @@ export class ElencoVivo {
       prepararDruidaHumano(ossos, modelo, encaixe);
     });
     const veste = classe.veste;
-    if (veste) pecas.set('veste', emRepouso((inverso) => fundida(veste(ossos), inverso)));
-    return {
+    const etapas: (() => void)[] = [];
+    if (veste) {
+      let esculpida: PecaSombria | undefined;
+      etapas.push(() => { esculpida = emRepouso(() => veste(ossos)); }, () => {
+        const pronta = esculpida;
+        if (pronta) pecas.set('veste', emRepouso((inverso) => fundida(pronta, inverso)));
+      });
+    }
+    const base: Base = {
       nome, modelo, escala, largura: classe.largura, clipes, nomesDosOssos, pecas, montarPeca,
       pernas: new Map(animacoes.map((c) => [c.name, recortar(c, true)])),
       tronco: new Map(animacoes.map((c) => [c.name, recortar(c, false)])),
     };
+    return { base, etapas };
   }
 
   novoAtor(base: Base): Ator {
