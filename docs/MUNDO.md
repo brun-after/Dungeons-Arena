@@ -1,8 +1,9 @@
 # O Mundo: guia do modo
 
-**Versão:** 1.17 · **Data:** 23/12/2026
+**Versão:** 1.18 · **Data:** 24/12/2026
 
 > **Histórico**
+> - **1.18 (24/12/2026)** — Cada nível do Mundo exige 50% mais XP. Criaturas mais fracas rendem 8% a menos por nível de diferença, com mínimo de 0,5 XP. Os contratos e os abates de inimigos do mesmo nível ou acima mantêm as recompensas anteriores.
 > - **1.17 (23/12/2026)** — D-235: o XP do monstro pelo nível dele, com bônus para os que estão acima do seu, e o ritmo de subida próprio do Mundo.
 > - **1.16 (23/12/2026)** — D-231: a saída ao fechar a página, a queda de 10 s, a animação de desconexão, o teto de ouro e o limite do mercado.
 > - **1.15 (17/12/2026)** — Amigos, guildas, convites pela lista e canal de guilda.
@@ -74,9 +75,15 @@ D-129 ([DECISOES.md](DECISOES.md)); aqui fica como jogar, como rodar e onde mexe
     A janela **Party** também tem o atalho **Chamar amigos**. O grupo comporta até 10 pessoas.
     A XP de quem abate é dividida com quem está perto, os do grupo
     aparecem em azul no minimapa, nunca se ferem (nem no PvP) e entram juntos nas masmorras.
-    O XP depende do nível do monstro: acima do seu, rende 8% a mais por nível, até 80%; abaixo, cai pela metade a cada
-    10 níveis. Depois do 70, o nível dos monstros mais fortes do mundo aberto, você conta como 70 e não perde XP por ter subido.
-    Subir no Mundo é mais longo que na Campanha: cerca de 32 horas de combate até o 100, contra umas 20;
+    Um monstro acima do seu nível rende 8% a mais por nível, até 80% de bônus. Cada nível abaixo desconta 8% do XP
+    base, até o mínimo de 0,5 XP. Os abates não recebem mais multiplicadores aleatórios de 3× ou 5×.
+    Com 12 níveis de diferença você recebe 4% ou o mínimo, o que for maior.
+    A partir de 13 níveis abaixo, duas coletas somam 1 XP.
+    Depois do 70, o nível dos monstros mais fortes do mundo aberto, você conta como 70 para esse desconto.
+    Para subir de nível, o Mundo multiplica o custo anterior de cada nível por 1,5 e arredonda para o inteiro mais próximo.
+    Do 28 ao 29, por exemplo, o custo passou de 13.311 para 19.967 XP. O personagem mantém o nível e o XP já acumulado.
+    Com o mesmo ganho de XP por minuto, a projeção para chegar ao 100 no Mundo passa das 27,9 horas de combate
+    do [simulador anterior](BALANCEAMENTO.md) para cerca de 42 horas. Caçar criaturas mais fracas pode aumentar esse tempo.
   - **troca** com quem está a até 4 células: cada um põe itens e ouro, os dois confirmam e o servidor troca tudo de
     uma vez. Desde o D-205 a janela mostra os dois lados como inventários; em vez de dar ouro, um lado pode **cobrar**
     um valor (o outro paga, faz uma contraproposta ou recusa), e a troca tem um chat próprio que cada um pode
