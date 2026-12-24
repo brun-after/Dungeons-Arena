@@ -1,5 +1,4 @@
-// 16/11/2026 (D-184): a luz de XP — o abate não dá XP direto; a luz é só do dono (vê e pega de perto), e o inimigo
-// abaixo do nível do dono às vezes rende 3× ou 5×.
+// 16/11/2026 (D-184): a luz de XP — o abate não dá XP direto; a luz é só do dono (vê e pega de perto).
 import { describe, expect, it } from 'vitest';
 import { recortarPorInteresse } from '../../src/arena/interesse';
 import { estadoPublico } from '../../src/arena/estado-publico';
@@ -9,7 +8,7 @@ import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import type { Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { processarMortes } from '../../src/progression/morte';
-import { brilhoDoOrbeXp, largarOrbeXp, sorteDoXp } from '../../src/progression/orbe-xp';
+import { brilhoDoOrbeXp, largarOrbeXp } from '../../src/progression/orbe-xp';
 import { coletarObjetos, expirarDrops } from '../../src/world/objetos';
 import { ticksDe } from '../../src/core/tempo';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
@@ -41,7 +40,7 @@ describe('luz de XP (D-184)', () => {
     const c = cena('mundo');
     const j = c.ent('j');
     for (const total of [0.5, 1]) {
-      largarOrbeXp(c.estado, j, 0.5, 1, j.x, j.y, c.eventos);
+      largarOrbeXp(c.estado, j, 0.5, j.x, j.y, c.eventos);
       coletarObjetos(c.estado, c.ctx, c.eventos);
       expect(j.xp).toBe(Math.floor(total));
       expect(j.bolsa?.xpFracao).toBe(total % 1);
@@ -110,9 +109,9 @@ describe('luz de XP (D-184)', () => {
     const c = cena();
     const x = 6, y = 5;
     c.estado.tick = 0;
-    largarOrbeXp(c.estado, null, 10, 1, x, y, []);
+    largarOrbeXp(c.estado, null, 10, x, y, []);
     c.estado.tick = 60 * 179;
-    largarOrbeXp(c.estado, null, 20, 1, x, y, []);
+    largarOrbeXp(c.estado, null, 20, x, y, []);
     c.estado.tick = 60 * 180;
     expirarDrops(c.estado, c.ctx);
     expect(c.estado.objetos.filter(o => o.tipo === 'orbe_xp').map(o => o.valor)).toEqual([20]);
@@ -130,30 +129,15 @@ describe('luz de XP (D-184)', () => {
     expect(donos).toEqual(['j', 'k']);
   });
 
-  it('a sorte só vale contra quem está abaixo do nível, e dá 3× ou 5× perto de 5% e 1%', () => {
-    const c = cena();
-    const j = c.ent('j');
-    j.nivel = 10;
-    c.goblin.nivel = 10;
-    let semSorte = true;
-    for (let t = 0; t < 500; t++) {
-      c.estado.tick = t;
-      if (sorteDoXp(c.estado, c.ctx, j, c.goblin) !== 1) semSorte = false;
+  it.each([[2, 9.2], [11, 2], [14, 0.5]])('no Mundo, jogador nível %i recebe sempre o mesmo XP pelo goblin de nível 1', (nivel, esperado) => {
+    for (let tick = 0; tick < 100; tick++) {
+      const c = cena('mundo');
+      c.estado.tick = tick;
+      c.ent('j').nivel = nivel;
+      c.matar(['j']);
+      const luz = obter(c.estado.objetos.find(o => o.tipo === 'orbe_xp'), 'luz');
+      expect(luz.valor).toBeCloseTo(esperado);
     }
-    expect(semSorte).toBe(true);
-    c.goblin.nivel = 5;
-    const contagem = new Map<number, number>();
-    const n = 20000;
-    for (let t = 0; t < n; t++) {
-      c.estado.tick = t;
-      const m = sorteDoXp(c.estado, c.ctx, j, c.goblin);
-      contagem.set(m, (contagem.get(m) ?? 0) + 1);
-    }
-    expect([...contagem.keys()].sort()).toEqual([1, 3, 5]);
-    expect((contagem.get(3) ?? 0) / n).toBeGreaterThan(0.04);
-    expect((contagem.get(3) ?? 0) / n).toBeLessThan(0.06);
-    expect((contagem.get(5) ?? 0) / n).toBeGreaterThan(0.006);
-    expect((contagem.get(5) ?? 0) / n).toBeLessThan(0.014);
   });
 
   it('brilha mais quanto mais XP leva, até o teto', () => {

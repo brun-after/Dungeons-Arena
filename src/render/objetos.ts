@@ -494,7 +494,7 @@ export class CamadaObjetos {
         const p = iso && this.emPe ? proj.projetar(cx, cy) : { x: cx, y: cy, z: cy };
         const flutua = this.tMs === 0 ? 0 : Math.sin(this.tMs / 420 + o.x * 1.7 + o.y) * 3;
         const camada = iso && this.emPe ? this.emPe.camada : this.camadaHalo;
-        this.luzesXp.mostrar(o.objetoId, camada, p.x, p.y - (iso ? 18 : 0) + flutua, p.z, brilhoDoOrbeXp(o, this.nivelLocal, BALANCE_PADRAO.xp, this.curvaXp), o.xpSorte ?? 1, this.tMs, o.x * 1.3 + o.y * 0.7);
+        this.luzesXp.mostrar(o.objetoId, camada, p.x, p.y - (iso ? 18 : 0) + flutua, p.z, brilhoDoOrbeXp(o, this.nivelLocal, BALANCE_PADRAO.xp, this.curvaXp), this.tMs, o.x * 1.3 + o.y * 0.7);
         continue;
       }
       if (o.tipo === 'quebravel') {

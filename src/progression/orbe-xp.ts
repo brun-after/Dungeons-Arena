@@ -1,12 +1,11 @@
 // 16/11/2026 (D-184): a luz de XP. O XP do abate não entra mais sozinho: cada um que tem parte nele (quem abateu e os
 // aliados da partilha) ganha a sua luz onde o inimigo caiu. Só o dono a vê (o render e a área de interesse a escondem
 // dos outros) e só ele a pega, bastando chegar perto (`raioColeta`), sem pisar em cima como nos itens. A luz brilha
-// mais quanto mais XP leva, pela fração do nível do dono. Com sorte, o inimigo abaixo do nível do dono rende 3× ou 5×.
+// mais quanto mais XP leva, pela fração do nível do dono.
 
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
-import { aleatorio, criarRng, hashTexto } from '../core/rng';
 import { vivo, type Entidade } from '../entities/entidade';
 import { novoObjeto } from '../world/objeto-novo';
 import type { CurvaXp, RegrasDoXp } from '../core/regras-xp';
@@ -17,34 +16,17 @@ export function xpVaiAoChao(ctx: ContextoSimulacao, morto: Entidade): boolean {
   return !!ctx.modo.xpNoChao && ctx.modo.objetosDeFase && morto.controlador === 'ia';
 }
 
-/**
- * O multiplicador da sorte para `dono` no abate de `morto`: só contra inimigo abaixo do nível do dono, com um RNG
- * próprio da morte (não desloca o do combate nem o do loot). 1 sem sorte.
- */
-export function sorteDoXp(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, morto: Entidade): number {
-  if (morto.nivel >= dono.nivel) return 1;
-  const rng = criarRng(hashTexto(`${estado.faseId}/${morto.id}/${String(morto.geracao)}/${dono.id}/${String(estado.tick)}/xp`));
-  const sorteio = aleatorio(rng) * 100;
-  let acumulado = 0;
-  for (const s of ctx.balance.xp.orbe.sorte) {
-    acumulado += s.chancePct;
-    if (sorteio < acumulado) return s.multiplicador;
-  }
-  return 1;
-}
-
 /** Deixa a luz de `xp` para `dono` em (x, y); junta com a dele que já estiver na mesma célula. */
-export function largarOrbeXp(estado: EstadoJogo, dono: Entidade | null, xp: number, sorte: number, x: number, y: number, saida: EventoSimulacao[]): void {
+export function largarOrbeXp(estado: EstadoJogo, dono: Entidade | null, xp: number, x: number, y: number, saida: EventoSimulacao[]): void {
   if (xp <= 0) return;
   const junto = estado.objetos.find((o) => o.tipo === 'orbe_xp' && o.ref === (dono?.id ?? null) && o.x === x && o.y === y && (dono !== null || o.largadoTick === estado.tick));
   if (junto) {
     junto.valor += xp;
     junto.largadoTick = estado.tick;
-    if (sorte > (junto.xpSorte ?? 1)) junto.xpSorte = sorte;
     return;
   }
   const objetoId = `d:${estado.proximoId++}`;
-  estado.objetos.push(novoObjeto(objetoId, 'orbe_xp', x, y, { valor: xp, ref: dono?.id ?? null, largadoTick: estado.tick, ...(sorte > 1 ? { xpSorte: sorte } : {}) }));
+  estado.objetos.push(novoObjeto(objetoId, 'orbe_xp', x, y, { valor: xp, ref: dono?.id ?? null, largadoTick: estado.tick }));
   saida.push({ t: 'objetoSurgiu', tick: estado.tick, objetoId, tipo: 'orbe_xp', x, y });
 }
 

@@ -310,8 +310,7 @@
     "orbe": {
       "raioColeta": 1,
       "prazoMs": 180000,
-      "brilhoRefPct": 20,
-      "sorte": [{ "chancePct": 1, "multiplicador": 5 }, { "chancePct": 5, "multiplicador": 3 }]
+      "brilhoRefPct": 20
     }
   },
   "efeitos": {

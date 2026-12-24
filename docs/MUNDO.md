@@ -76,8 +76,9 @@ D-129 ([DECISOES.md](DECISOES.md)); aqui fica como jogar, como rodar e onde mexe
     A XP de quem abate é dividida com quem está perto, os do grupo
     aparecem em azul no minimapa, nunca se ferem (nem no PvP) e entram juntos nas masmorras.
     Um monstro acima do seu nível rende 8% a mais por nível, até 80% de bônus. Cada nível abaixo desconta 8% do XP
-    base, até o mínimo de 0,5 XP antes da sorte. Com 12 níveis de diferença você recebe 4% ou o mínimo, o que for maior.
-    A partir de 13 níveis abaixo, duas coletas sem sorte somam 1 XP.
+    base, até o mínimo de 0,5 XP. Os abates não recebem mais multiplicadores aleatórios de 3× ou 5×.
+    Com 12 níveis de diferença você recebe 4% ou o mínimo, o que for maior.
+    A partir de 13 níveis abaixo, duas coletas somam 1 XP.
     Depois do 70, o nível dos monstros mais fortes do mundo aberto, você conta como 70 para esse desconto.
     Para subir de nível, o Mundo multiplica o custo anterior de cada nível por 1,5 e arredonda para o inteiro mais próximo.
     Do 28 ao 29, por exemplo, o custo passou de 13.311 para 19.967 XP. O personagem mantém o nível e o XP já acumulado.
