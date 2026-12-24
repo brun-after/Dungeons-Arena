@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.36 · **Data:** 23/12/2026
+**Versão:** 0.37 · **Data:** 23/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -23,6 +23,9 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   com contas `local:`)
 - `npm run fonte`: regera a fonte do jogo (`src/assets/fontes/runas-de-filo.otf`) a partir de `tools/fonte` (D-205)
 - `npm run balancear`: simulador de balanceamento contra `balance.metas` (`-- --registrar` grava docs/BALANCEAMENTO.md)
+- `npm run balancear:hordas -- --classes mago --niveis 30 --tamanhos 5,7 --robo estilo|duelo`: a luta contra hordas do Mundo
+  com o robô que joga o estilo de cada classe (`src/bench/bot-estilo.ts` e `src/bench/estilos/`, D-237); fora das metas.
+  Movimento, ultimate ou skill de classe nova entra no estilo da classe
 - `npm run bench`: benchmarks do cliente no Chromium sem tela (`-- --registrar` grava docs/BENCHMARKS.md)
 - `npm run bench:cena3d`: o jogo com a cena 2D contra o jogo com o mundo em 3D, na GPU do aparelho (`-- --capturas`
   grava as imagens em docs/capturas/cena-3d, D-221)

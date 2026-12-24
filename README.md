@@ -1,6 +1,6 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.81 · **Data:** 23/12/2026
+**Versão do documento:** 3.82 · **Data:** 23/12/2026
 **Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
@@ -146,6 +146,7 @@ Divergências em relação a ela são registradas em [`docs/DECISOES.md`](docs/D
 | **Conta e nuvem** | Tela de slots → **Entrar com Google**. Em cada slot, use **Enviar para a nuvem** e **Baixar da nuvem**. Com a conta conectada, o jogo envia o progresso ao salvar pelo menu e ao sair do grupo. | Marco 17 |
 | **Diagnóstico de balanceamento** | `npm run balancear:diagnostico -- --registrar` (cinco classes, fontes, custos, desgaste e experimentos; executado também na CI); [guia e opções](docs/DIAGNOSTICO-BALANCEAMENTO.md) | D-082 |
 | **Balanceamento** | `npm run balancear` (tabela das metas do ritmo); `-- --registrar` grava [`docs/BALANCEAMENTO.md`](docs/BALANCEAMENTO.md) | Marco 15 |
+| **Hordas** | `npm run balancear:hordas` (abates por minuto, mortes, movimentos e ultimates de cada classe contra hordas do Mundo; `-- --classes mago --niveis 30 --tamanhos 5,7 --robo estilo\|duelo`) | D-237 |
 | **Benchmarks do cliente** | `?bench=carga` ou `?bench=padrao` no navegador (o resultado aparece na tela; `&qualidade=baixo` e `&segundos=60` opcionais); `npm run bench` roda tudo e grava em `docs/BENCHMARKS.md` | Marco 16 |
 | **Teste com pessoas** | Link <https://brun-after.github.io/Dungeons-Arena/?pesquisa=1>; roteiro e resumo em [`docs/TESTES-HUMANOS.md`](docs/TESTES-HUMANOS.md) | Marco 7 |
 | **Aventuras já salvas no aparelho** | **Campanha** → slot vazio → **Dificuldade e fase** → escolha a aventura | Marcos 6 e 11A |
