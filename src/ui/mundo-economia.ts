@@ -247,7 +247,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
     ultimoNivel = nivel;
     if (!anterior) return;
     const marco = nivel - nivel % INTERVALO_KIT;
-    if (marco > anterior) avisar(`Kit de nível ${marco} disponível em Jornada → Missões.`, 6000);
+    if (marco > anterior) avisar(`Kit de nível ${marco} disponível! Abra Missões no menu Jornada para resgatar.`, 6000);
     if (diario.aberto() || pQuadro.aberto()) o.enviar({ a: 'missao', op: 'listar' });
   };
   const missoesRecebidas = (a: Aviso<'missoes'>) => {
