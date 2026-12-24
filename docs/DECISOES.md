@@ -7021,6 +7021,8 @@ balanceamento mudou.
 | Antes | 7,4 | 7,7 | 11,7 | 6,8 | 6,4 | 7,6 | 7,5 | 10,8 | 11,4 |
 | Agora | 11,7 | 12,3 | 15,8 | 10,1 | 9,4 | 10,3 | 10,9 | 12,3 | 13,3 |
 
+As 303 metas de balanceamento seguem aprovadas (docs/BALANCEAMENTO.md).
+
 **Fora.** O Arqueiro e o Necromante seguem abaixo do Guerreiro e do Mago. Isso é dano da classe, não defeito, e fica para
 uma decisão de balanceamento.
 
