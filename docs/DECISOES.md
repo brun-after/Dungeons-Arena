@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.09 · **Data:** 24/12/2026
+**Versão:** 2.10 · **Data:** 24/12/2026
 
 > **Histórico**
+> - **2.10 (24/12/2026)** — D-241. A montagem dos corpos na página em fatias: o Necromante com a horda chega sem que ler, medir e vestir os modelos caiam no mesmo quadro.
 > - **2.09 (24/12/2026)** — D-240. A magia e a roupa de quem chega compilam fora do quadro: o Mago tomado pelo elemento, o Necromante com a horda e o emissário da alvorada não travam mais quem está perto.
 > - **2.08 (23/12/2026)** — D-239. O Artífice, a sétima classe: construtos que se vestem ou se plantam, runas da tecnomagia e 21 máquinas que lutam sozinhas.
 > - **2.07 (23/12/2026)** — D-238. O limite de armadilhas e de invocações só barra a ação que põe mais delas, e a armadilha do Salto para Trás respeita o limite.
@@ -7001,6 +7002,40 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-241 — A montagem de quem chega cabe entre os quadros (24/12/2026)
+
+**O problema.** A D-240 tirou a compilação do quadro, e sobrou a montagem dos corpos na página. Quando o Necromante chega
+com os servos, ler o modelo, medir, tecer o pano e fundir as peças caíam em poucos quadros. O traço mostrou de onde vinha:
+
+- O Servo do ossuário e o Necromante são o mesmo arquivo, e cada um lia o seu: 7 MB e 3.700 faixas de animação, duas vezes.
+- O three mede cada malha com pele vértice a vértice, por objetos. Fazia isso na altura do modelo e outra vez no primeiro
+  desenho de cada ator, para a ordem dos transparentes, mesmo com o `frustumCulled` desligado.
+- A fusão desfazia os índices e repetia cada vértice em até seis triângulos: a veste do Servo tinha 172.800 vértices.
+- O Servo pintava as telas de todos os materiais do Ceifador, e veste metade deles.
+
+**As decisões.**
+
+- **Etapas, e uma fatia para todos** (`render/vivos/montagem-em-fatias.ts`). Esculpir a veste, fundir e ler as animações
+  são geradores que param em cada `yield`. Entre as paradas, `respirar` cede a vez quando a fatia de 10 ms acaba, e a
+  fatia é uma só na página: dois modelos novos não trabalham no mesmo intervalo. Veste nova e cara deve ser gerador; a que
+  é barata continua função comum.
+- **Um arquivo, uma leitura** (`modelos-glb.ts`). Quem pede recebe uma cópia da cena com o próprio esqueleto. Geometria,
+  materiais e clipes são divididos, então ninguém os muda no lugar: a tinta de um modelo é sempre uma cópia do material.
+- **A medida com uma matriz por osso** (`medida-da-pele.ts`): a mesma conta do three, na mesma passada em que se guarda a
+  esfera de cada malha.
+- **A fusão mantém os índices.** A veste do Servo cai de 172.800 para 31.752 vértices, a do Ceifador de 222.948 para 44.075
+  e a da Sombra Rubra de 756.036 para 144.831, com os mesmos triângulos na mesma ordem.
+- **Os materiais do Ceifador nascem quando uma peça os pede.**
+- **O corpo de quem joga não se divide** (`base(modelo, true)`): atrás da tela de carregamento não há quadro para poupar.
+
+**O visual não muda.** Dezesseis corpos foram retratados antes e depois, fora do jogo, com a mesma pose e a mesma luz: as
+malhas e as telas são idênticas em todos, e a imagem também, ponto por ponto, em 14, entre eles o Servo e o Ceifador. No
+Alquimista e no banqueiro um ou dois pontos variam, e variam também entre duas rodadas do mesmo código. Dois cuidados saíram dessa
+comparação: a esfera da malha fundida segue a ordem dos triângulos, como a do three, porque o centro dela decide qual
+camada de fumaça se desenha antes; e `solto` é chamado sempre as quatro vezes, porque o da Sombra Rubra sorteia.
+
+@@RESTA@@
 
 ## D-240 — A magia dos outros não trava o quadro (24/12/2026)
 

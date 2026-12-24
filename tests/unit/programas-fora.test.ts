@@ -167,7 +167,7 @@ it('a fusão do pano leva cada vértice aos ossos da tabela dele', () => {
   osso.add(pano);
   const [fundida] = fundirPecas([pano], ['a', 'b', 'c'], new THREE.Matrix4());
   const [si, sw] = ['skinIndex', 'skinWeight'].map((n) => fundida?.geometria.getAttribute(n));
-  // O plano indexado vira dois triângulos: vértices 0 2 1 e 2 3 1.
-  const ossos = [0, 1, 2, 3, 4, 5].map((k) => [si?.getX(k), si?.getY(k), sw?.getX(k)]);
-  expect(ossos).toEqual([[1, 2, 1], [0, 1, 0.5], [2, 0, 0.25], [0, 1, 0.5], [2, 2, 0.75], [2, 0, 0.25]]);
+  // D-241: os quatro vértices do plano seguem quatro, na mesma ordem.
+  const ossos = [0, 1, 2, 3].map((k) => [si?.getX(k), si?.getY(k), sw?.getX(k)]);
+  expect(ossos).toEqual([[1, 2, 1], [2, 0, 0.25], [0, 1, 0.5], [2, 2, 0.75]]);
 });
