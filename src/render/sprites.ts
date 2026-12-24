@@ -45,14 +45,14 @@ import { existeArma3d, existeAtlas, type AtlasDePersonagens } from './personagen
 import { Figura3d } from './figura-3d';
 import { chaveDaSkin, chaveDoChefe, type PalcoDosVivos } from './vivos/palco-vivo';
 import { pedidoVivo } from './vivos/pedido-vivo';
-import { ArmasEmVoo, type DonoDoProjetil } from './armas-em-voo';
+import { ArmasEmVoo } from './armas-em-voo';
 import { textoIndicador, forcaDoIndicador, faseDe } from './indicador-entidade';
 export { forcaDoIndicador } from './indicador-entidade';
 import { faseDoSaque } from './vivos/saque-secundario';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
 import { semAVolta, direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe } from './quadros-personagem';
 import { anelDeVida, arcoNaElipse } from './anel-invocacao';
-import { coresDasRunas, desenharRuna, type Runa } from './runas';
+import { coresDasRunas, desenharRuna } from './runas';
 import { atualizarTochaPortada } from './tocha-portada';
 import { atualizarMarcaDoChefe } from './marca-de-chefe';
 import { temLuzPropria } from '../combat/luz-propria';

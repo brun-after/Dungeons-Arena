@@ -113,7 +113,7 @@ export function denteDeColosso(): ModeloDeMaquina {
     { D: [[0, D0], [0.4, [-1, 0.9, 0]], [1, D0]], E: [[0, E1], [0.36, [0.95, 1.7, -0.1], 'solta'], [0.5, [0.4, 0.9, 0.95], 'bate'], [0.66, [0.35, 0.8, 0.95]], [1, E1]], T: [[0, T0], [0.36, [0.4, -0.05, 0.02], 'solta'], [0.5, [-0.4, 0.2, 0.1], 'bate'], [0.66, [-0.4, 0.2, 0.1]], [1, T0]] },
     { D: [[0, D0], [0.36, [-0.9, 1.05, -0.1]], [0.5, [-0.3, 0.6, 1.25], 'bate'], [0.58, [-0.42, 1.6, 1.15]], [0.76, [-0.42, 1.75, 1.15]], [0.82, [-0.95, 2.1, -0.4]], [0.88, [-0.15, 1.5, 1.4], 'bate'], [1, D0]], E: [[0, E1], [0.5, [0.95, 1, 0.25]], [0.6, [0.52, 1.5, 0.45], 'bate'], [0.76, [0.36, 1.42, 0.55]], [0.84, [0.95, 1.35, 0.2]], [1, E1]], T: [[0, T0], [0.36, [-0.45, 0.05, 0.06]], [0.5, [0.45, 0.42, 0.22], 'bate'], [0.6, [-0.12, 0, 0.02]], [0.76, [-0.2, 0, 0.02]], [0.82, [-0.6, -0.1, 0]], [0.88, [0.55, 0.2, 0.06], 'bate'], [1, T0]], dD: [[0, [0.9]], [0.3, [0.05]], [0.5, [0.1]], [0.56, [0.72]], [0.87, [0.72]], [0.89, [0]], [1, [0.85]]] },
     { D: [[0, D0], [0.5, [-1, 0.95, 0.1]], [1, D0]], E: [[0, E1], [0.4, [0.85, 1.05, 0.75]], [0.5, [0.45, 0.95, 1.05]], [0.8, [0.6, 0.95, 0.9]], [1, E1]], T: [[0, T0], [0.36, [1.25, 0.22, 0.12]], [0.42, [1.3, 0.24, 0.14]], [0.56, [-1.05, 0.26, 0.14], 'solta'], [0.8, [-1.05, 0.2, 0.1]], [1, T0]] },
-  ], (p) => { const s = p.t * 2.4 + (p.k < 1 ? p.k * 9 : 0); dentes.forEach((q, i) => corre((i / N) * total + s, q)); const g = golpe(p, 1); return { rolaE: Q * 0.4 * monte(g < 1 ? g : 0, 0.42, 0.56, 0.78, 0.9) }; });
+  ], (p) => { const s = p.t * 2.4 + (p.k < 1 ? p.k * 9 : 0); dentes.forEach((q, i) => { corre((i / N) * total + s, q); }); const g = golpe(p, 1); return { rolaE: Q * 0.4 * monte(g < 1 ? g : 0, 0.42, 0.56, 0.78, 0.9) }; });
 }
 
 /** Miragem de Ferro: três corpos, um soco. */
@@ -128,7 +128,7 @@ export function miragemDeFerro(): ModeloDeMaquina {
   const grande = fazerBraco(2.6, -1), G = E.brilho(new THREE.Group());
   for (const [q, z] of [[grande.ante, -grande.L2], [grande.mao, 0]] as const) { q.position.z = z; G.add(q); }
   grande.dedos(1);
-  const fora: THREE.Mesh[] = [];
+  const fora: THREE.Object3D[] = [];
   G.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; if (o.material === gravada) fora.push(o); else o.material = solida; });
   for (const o of fora) o.removeFromParent();
   const clarao = E.brilho(malha(() => new THREE.RingGeometry(0.4, 0.5, 24), fio));

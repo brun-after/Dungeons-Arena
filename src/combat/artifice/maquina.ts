@@ -24,7 +24,7 @@ import { runaDoAtor } from '../runas';
 import { parDaUltimate } from '../ultimate-do-par';
 import type { DefinicaoObra, Peca } from './dados';
 import { avisar, devolverAoChao, doGrupo, novoCorpo, podeVestirPlantado, recolherCorpo, skillDaPeca, soltarSucata, tirarPecas, vestirPlantado } from './construtos';
-import { daqui, ehMaquinaVazia, ehPlantado, enxugarTecno, obraDe, pecaDaSkill, pecasDoDono, pesoDoEstilo, portadorDaMaquina, regrasDe, tecnoDe, venceu, type EstadoMaquina } from './estado';
+import { daqui, ehMaquinaVazia, ehPlantado, enxugarTecno, obraDe, pecaDaSkill, pecasDoDono, pesoDoEstilo, portadorDaMaquina, regrasDe, tecnoDe, venceu, type EstadoMaquina, type EstadoTecno } from './estado';
 import { alvosPerto, rankDaMaquina } from './golpes';
 
 /** A máquina nasce em volta de quem conjurou a ultimate. Devolve false se a habilidade não é uma obra. */
@@ -94,10 +94,14 @@ export function entrar(estado: EstadoJogo, ctx: ContextoSimulacao, quem: Entidad
   const m = corpo.tecno?.maquina;
   if (!m) return;
   if (quem.tecno?.pecas) devolverAoChao(estado, ctx, quem, saida);
-  const { cargas, zonas: _zonas, maquina: _maquina, pecas: _pecas, pulsos: _pulsos, ...resto } = corpo.tecno ?? {};
+  // As zonas, as peças e os pulsos são do corpo vazio: ficam para trás.
+  const resto: EstadoTecno = { ...corpo.tecno };
+  delete resto.zonas;
+  delete resto.pecas;
+  delete resto.pulsos;
   m.vida = Math.max(1, Math.min(m.vidaMax, corpo.hp));
   limparPedidos(m);
-  Object.assign(tecnoDe(quem), resto, { maquina: m, ...(cargas && { cargas }) });
+  Object.assign(tecnoDe(quem), resto, { maquina: m });
   recolherCorpo(estado, corpo);
   avisar(estado, saida, 'entrou', quem, m.donoId, { obra: m.obra });
 }
@@ -297,7 +301,7 @@ function derramar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade | u
   const cada = regrasDe(ctx).maquina.destrocos / 2;
   for (const p of obra.pecas) soltarSucata(estado, ctx, lugar, { runa: (dono && runaDoAtor(ctx, dono, skillDaPeca(ctx, p), estado.tick)?.runa) ?? m.runa }, cada, undefined);
   if (!dono) return;
-  for (const p of obra.pecas) delete estado.recargas[`${dono.id}_${skillDaPeca(ctx, p)}`];
+  for (const p of obra.pecas) estado.recargas[`${dono.id}_${skillDaPeca(ctx, p)}`] = estado.tick;
   if (vivo(dono) && pesoDoEstilo(m, 'sucateiro') >= 0.3) {
     const centro = { x: Math.round(lugar.x), y: Math.round(lugar.y) };
     obra.pecas.forEach((p, i) => { agendarFase(estado, dono, chaveDoAtor(ctx, dono, skillDaPeca(ctx, p), estado.tick), centro, i * 260); });

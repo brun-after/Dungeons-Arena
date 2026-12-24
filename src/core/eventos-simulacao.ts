@@ -294,7 +294,7 @@ export type EventoSimulacao =
   /** Marco 8A-2: invocação, dominação e armadilhas. */
   | { t: 'invocou'; tick: number; donoId: EntidadeId; id: EntidadeId; habilidadeId?: string; x?: number; y?: number }
   /** Marco 63 (D-239): `id` é o corpo, `donoId` o Artífice; `n` é o salto (0, 1, 2) ou a quantidade. */
-  | { t: 'tecnomagia'; tick: number; id: EntidadeId; donoId: EntidadeId; fase: FaseDaTecnomagia; x: number; y: number; pecas?: readonly import('../combat/artifice/dados').Peca[]; obra?: string; paraX?: number; paraY?: number; alvoId?: EntidadeId; n?: number }
+  | { t: 'tecnomagia'; tick: number; id: EntidadeId; donoId: EntidadeId; fase: FaseDaTecnomagia; x: number; y: number; pecas?: readonly import('../combat/artifice/dados').Peca[]; obra?: string; paraX?: number; paraY?: number; alvoId?: EntidadeId; n?: number; /** A mana cobrada ao montar a peça. */ custoMana?: number }
   | { t: 'dominou'; tick: number; donoId: EntidadeId; id: EntidadeId }
   /** Marco 10A-3: cura do curador, explosão da isca e dispensa. */
   | { t: 'invocacaoCurou'; tick: number; id: EntidadeId; donoId: EntidadeId; cura: number }

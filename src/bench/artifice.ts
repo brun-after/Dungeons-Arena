@@ -4,7 +4,7 @@
 // câmera e a luz do jogo, e quantos ossos e triângulos tem. Só leitura: nada de simulação.
 
 import * as THREE from 'three';
-import { PECAS } from '../combat/artifice/dados';
+import { PECAS, type Peca } from '../combat/artifice/dados';
 import { conteudoOficial } from '../core/conteudo';
 import { Copia } from '../render/cena3d/artifice/copia';
 import { forno, idDaFundida, idDaPeca } from '../render/cena3d/artifice/forno';
@@ -56,10 +56,11 @@ export async function iniciarBenchArtifice(raiz: HTMLElement, params: URLSearchP
     c.pose.longe = num('longe', 3);
     c.raiz.visible = true;
     const cor = corDoElemento(params.get('runa') ?? 'psiquico'), par = id.startsWith('ult_') ? parDaObra(id) : id.split(':')[0]?.split('+') ?? [];
+    const [a, b = a] = par as readonly [Peca, Peca?];
     c.u.corA.value.setHex(cor);
     c.u.corB.value.setHex(params.has('runa2') ? corDoElemento(params.get('runa2') ?? '') : cor);
     c.u.vida.value = num('vida', 1);
-    c.u.runas.value.set(casaDaRuna((par[0] ?? 'canhao') as never), casaDaRuna((par[1] ?? par[0] ?? 'canhao') as never));
+    c.u.runas.value.set(casaDaRuna(a), casaDaRuna(b));
     c.posar(num('t', 1.3) * 1000, camera);
     c.escrever(params.has('monta') ? num('monta', 1) : undefined, 0);
     renderer.render(cena, camera);

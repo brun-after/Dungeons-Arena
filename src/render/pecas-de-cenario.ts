@@ -77,7 +77,10 @@ export function pecaNoPixi(lote: LoteDestrocos, p: Peca, proj: Projetar): void {
   const base = proj(p.x, p.y);
   const frente = proj(p.x + Math.cos(p.rumo), p.y + Math.sin(p.rumo));
   const a = Math.atan2(frente.y - base.y, frente.x - base.x);
-  if (p.modelo === 'engrenagem') return void engrenagemNoPixi(lote, p, base, a);
+  if (p.modelo === 'engrenagem') {
+    engrenagemNoPixi(lote, p, base, a);
+    return;
+  }
   const s = p.tamanho;
   lote.usar('sombra-peca', base.x, base.y, sombra, 0, s / (1 + p.altura * 0.4));
   lote.usar(p.modelo + String(p.cor), base.x, base.y - ALTURA_PX * p.altura, g => {

@@ -83,7 +83,7 @@ function golpear(estado: EstadoJogo, ctx: ContextoSimulacao, corpo: Entidade, m:
   const { ia } = obra;
   const ferido = (): boolean => vizinhosDe(estado, corpo.x, corpo.y, 4).some((e) => vivo(e) && !e.invocacao?.tecno && podeAjudar(corpo, e, ctx.modo) && e.hp * 100 < e.hpMax * 75);
   const cheio = !ia.primeiroCheio || (corpo.tecno?.cargas?.[ia.primeiroCheio] ?? 0) >= 6 || ferido();
-  const podeSegundo = ia.segundoFerido ? ferido() : !!alvo && (ia.segundoCom === undefined || emVolta(alvos, corpo, 3) >= ia.segundoCom || (!!alvo && emVolta(alvos, alvo, 2) >= ia.segundoCom));
+  const podeSegundo = ia.segundoFerido ? ferido() : !!alvo && (ia.segundoCom === undefined || emVolta(alvos, corpo, 3) >= ia.segundoCom || emVolta(alvos, alvo, 2) >= ia.segundoCom);
   if (estado.tick >= m.prontos[1] && podeSegundo && tentar(estado, ctx, corpo, obra.golpes[1], alvo, saida)) return;
   if (estado.tick >= m.prontos[0] && alvo && cheio && tentar(estado, ctx, corpo, obra.golpes[0], alvo, saida)) return;
   const basico = obra.basico[0];

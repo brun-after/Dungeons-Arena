@@ -126,7 +126,7 @@ export class Copia {
   }
   /** Grava os ossos deste quadro. Vem sempre logo depois de `posar`: o molde é o mesmo para todas as cópias. */
   escrever(montaS: number | undefined, agoraMs: number): void {
-    escreverOssos(this.assado.molde as never, this.esq.boneMatrices as Float32Array, { ...(montaS !== undefined && { monta: montaS }), ...(this.caiMs !== null && { cai: (agoraMs - this.caiMs) / 1000 }) });
+    escreverOssos(this.assado.molde, this.esq.boneMatrices as Float32Array, { ...(montaS !== undefined && { monta: montaS }), ...(this.caiMs !== null && { cai: (agoraMs - this.caiMs) / 1000 }) });
     if (this.esq.boneTexture) this.esq.boneTexture.needsUpdate = true;
     this.u.tempo.value = this.pose.t % 1000;
   }

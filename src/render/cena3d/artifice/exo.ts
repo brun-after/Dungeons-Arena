@@ -87,7 +87,7 @@ export class Exo extends Maquina {
     return { l, coxa, joelho, canela, pe };
   }
   /** `gestos`: o básico, a primeira tecla e a segunda. `depois` mexe no que só esta máquina tem. */
-  lutar(boca: THREE.Vector3, gestos: readonly [Gesto, Gesto, Gesto], depois?: (p: Pose) => { fora?: number; rolaE?: number } | void): ModeloDeMaquina {
+  lutar(boca: THREE.Vector3, gestos: readonly [Gesto, Gesto, Gesto], depois?: (p: Pose) => { fora?: number; rolaE?: number } | undefined): ModeloDeMaquina {
     const { x: m, T } = this;
     return this.fim(boca, (p) => {
       const q = gestos[p.golpe], k = p.k, ar = Math.min(1, p.ar / 0.35), fase = p.anda / PASSO, [torce = 0, inclina = 0, baixa = 0] = chave(k, q.T);

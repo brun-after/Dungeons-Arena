@@ -177,7 +177,7 @@ function lerPassiva(l: Leitor, v: unknown, golpes: ReadonlySet<string>, onde: st
     const a = l.objeto(p.aura, `${onde}.aura`);
     p.aura = { ...a, efeitos: normalizarEfeitos(l.lista(a, 'efeitos'), l) };
   }
-  return p as Passiva;
+  return p;
 }
 
 function lerMontagem(l: Leitor, v: unknown, golpes: ReadonlySet<string>, onde: string): Montagem {
@@ -243,7 +243,7 @@ export function lerArtifice(json: unknown): TecnomagiaLida {
       const g = o[k] === undefined ? undefined : l.objeto(o[k], `${id}.${k}`).golpe;
       if (g !== undefined && (typeof g !== 'string' || !golpes.has(g))) l.erro(`tec.${id}.${k}: golpe desconhecido`);
     }
-    operacoes.set(id, o as Operacoes);
+    operacoes.set(id, o);
   }
   for (const id of golpes) if (id.startsWith('ob_')) deMaquina.add(id);
   if (encaixes.size !== 21) l.erro(`encaixes: são 21, vieram ${String(encaixes.size)}`);

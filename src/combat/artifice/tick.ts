@@ -18,7 +18,7 @@ import { chaveDoAtor, habilidadeDoAtor } from '../perfil';
 import { construirEfeito } from '../registro-efeitos';
 import type { Montagem, Passiva } from './dados';
 import { desgastar, doGrupo, quebrarPecas, skillDaPeca, tirarPecas } from './construtos';
-import { artificeDe, consertar, daqui, ehMaquinaVazia, ehPlantado, enxugarTecno, integridadeDe, montagemDe, obraDe, passivaDe, regrasDe, tecnoDe, type EstadoTecno } from './estado';
+import { artificeDe, consertar, daqui, ehMaquinaVazia, ehPlantado, enxugarTecno, integridadeDe, montagemDe, obraDe, passivaDe, tecnoDe, type EstadoTecno } from './estado';
 import { alvosPerto, atrasarAtaque, consertarPerto, doEstilo, golpesDeApoio } from './golpes';
 import { comandarMaquina } from './ia';
 import { cuidarDoPiloto, desabar, pousarDoSalto, receberPiloto } from './maquina';

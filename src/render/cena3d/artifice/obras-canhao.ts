@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { chave, type Quadro } from './braco';
 import { arreios, batendo, casa, faixa, golpe, haste, Maquina, monte, Patas, prato, Voa, type ModeloDeMaquina } from './maquina';
-import { aro, aroDaLente, caixa, cil, claro, coneDeLuz, coracao, cupula, curvo, disco, em, engrenagem, esticar, facho, facho2, forquilha, junto, luz, luz2, M, malha, parede, placa, pedra, Q, raioDeLuz, runaNa, sanfona, segunda, TAU, tubo, V, cone, fio, fio2, onda } from './materiais';
+import { aro, aroDaLente, caixa, cil, claro, coneDeLuz, coracao, cupula, curvo, disco, em, engrenagem, esticar, facho, facho2, forquilha, junto, luz, luz2, M, malha, parede, placa, pedra, Q, raioDeLuz, runaNa, sanfona, segunda, TAU, tubo, V, cone, fio2, onda } from './materiais';
 
 /** Fortaleza Andante: oito muralhas armadas em volta de quem veste. */
 export function fortalezaAndante(): ModeloDeMaquina {

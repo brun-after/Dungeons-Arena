@@ -54,6 +54,11 @@ export function juntarSucata(estado: EstadoJogo, onde: Celula, raio: number, dur
   return n;
 }
 
+/** Uma peça só, puxada do chão ao pé de `onde` (o Ímã de Sucata onde não há nenhuma solta). */
+export function arrancarSucata(estado: EstadoJogo, onde: Celula, duracaoMs: number): void {
+  soltarDestrocos(estado, onde, { x: onde.x, y: onde.y, quantidade: 1, forma: 'engrenagem', abertoTick: Math.max(1, estado.tick), expiraEm: estado.tick + ticksDe(duracaoMs) }, true);
+}
+
 /** Há destroços perto? (a máquina que os procura) */
 export function sucataMaisPerto(estado: EstadoJogo, centro: Pick<Entidade, 'px' | 'py'>, raio: number): Celula | null {
   let melhor: Celula | null = null;

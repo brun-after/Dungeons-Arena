@@ -234,7 +234,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
           b.id = s.fonte.id + '/maquina';
           b.botao.hidden = false;
           b.botao.removeAttribute('aria-disabled');
-          for (const k of ['posto', 'legenda', 'retorta'] as const) delete b.botao.dataset[k];
+          for (const k of ['posto', 'legenda', 'retorta']) b.botao.removeAttribute(`data-${k}`);
           b.resta = Object.assign(document.createElement('span'), { className: 'resta' });
           b.tecla = o.teclas ? Object.assign(document.createElement('span'), { className: 'tecla', textContent: teclaDaAcao(ACOES[i] ?? null) }) : null;
           b.botao.replaceChildren(gravura(s.fonte), b.resta, ...(b.tecla ? [b.tecla] : []));

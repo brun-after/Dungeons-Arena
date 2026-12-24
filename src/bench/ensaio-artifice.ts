@@ -1,6 +1,7 @@
 // O ensaio do Artífice no Mundo local (marco 63, 23/12/2026, D-239), para ver a classe na cena do jogo e medir os quadros:
 //   ?bench=mundo&classe=tecnoartifice&par=canhao,braco     o jogador faz o ciclo inteiro sozinho (`&manual=1`: só com as teclas)
 //   ?bench=mundo&artifices=6                               seis Artífices em volta, cada um com um par, fora de compasso
+//   `&usa=1` faz o jogador de outra classe usar as duas primeiras skills e a ultimate dela no mesmo compasso.
 //   `&quem=mago` troca a classe dos outros (as duas primeiras skills e a ultimate dela): a régua de comparação.
 //   `&grupo=1` põe todos no grupo do jogador (o aliado pode vestir a peça plantada e entrar na máquina vazia com E).
 //   `&juntos=1` põe todos no mesmo compasso; `&de=` e `&ate=` (ms) começam adiante no ciclo (negativo: espera) e param nele.
@@ -55,14 +56,15 @@ function preparar(e: Entidade, ids: readonly [string, string]): void {
 
 /** Null se a página não pediu o ensaio. O que volta dá os comandos de cada tick. */
 export function ensaioDoArtifice(estado: EstadoJogo, ctx: ContextoSimulacao, conteudo: Conteudo, jogador: Entidade, params: URLSearchParams): (() => ComandoDoTick[]) | null {
-  const n = Math.min(20, Math.max(0, Number(params.get('artifices') ?? 0))), local = jogador.classeId === 'tecnoartifice', classe = conteudo.classes.get('tecnoartifice');
+  const n = Math.min(20, Math.max(0, Number(params.get('artifices') ?? 0))), artifice = jogador.classeId === 'tecnoartifice', local = artifice || params.get('usa') === '1', classe = conteudo.classes.get('tecnoartifice');
   if ((!n && !local) || !classe) return null;
   const outra = conteudo.classes.get(params.get('quem') ?? '') ?? classe;
   const pedido = (params.get('par') ?? 'canhao,barreira').split(','), par: readonly [Peca, Peca] = [ehPeca(pedido[0]) ? pedido[0] : 'canhao', ehPeca(pedido[1]) ? pedido[1] : 'barreira'];
   const atores: Ator[] = [], livre = (x: number, y: number) => passavel(ctx.fase, x, y) && !estado.entidades.some((e) => e.x === x && e.y === y);
   if (local) {
-    preparar(jogador, skills(conteudo, par));
-    if (params.get('manual') !== '1') atores.push({ e: jogador, teclas: skills(conteudo, par), atraso: 0 });
+    const [k0 = '', k1 = ''] = jogador.habilidades, teclas = artifice ? skills(conteudo, par) : [k0, k1] as [string, string];
+    preparar(jogador, teclas);
+    if (params.get('manual') !== '1') atores.push({ e: jogador, teclas, atraso: 0 });
   }
   const grupo = params.get('grupo') === '1';
   for (let i = 0, t = 0; i < n && t < 400; t++) {
@@ -97,7 +99,7 @@ export function ensaioDoArtifice(estado: EstadoJogo, ctx: ContextoSimulacao, con
       const t = corrido % ciclo;
       e.hp = e.hpMax;
       e.mana = e.manaMax;
-      if (t === 0) for (const k of Object.keys(estado.recargas)) if (k.startsWith(`${e.id}_`)) delete estado.recargas[k];
+      if (t === 0) for (const k of Object.keys(estado.recargas)) if (k.startsWith(`${e.id}_`)) estado.recargas[k] = 0;
       e.cargaUltimate = 100;
       for (const [ms, cmd] of ROTEIRO) if (t === ticksDe(ms)) saida.push({ tick: estado.tick, entidadeId: e.id, cmd: cmd(a, b, grupo ? { x: jogador.x - 1, y: jogador.y } : { x: e.x + 2, y: e.y + 1 }) });
     }

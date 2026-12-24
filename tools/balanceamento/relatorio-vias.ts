@@ -19,7 +19,19 @@ const nomeNaReferencia: Readonly<Record<string,string>> = {
   Exalação: 'Espelho de Prata', 'Ampola Bipartida': 'Engenheiro de Cerco',
   'Turbina de Escolta': 'Mecânico Nômade', 'Destilação a Vapor': 'Névoa Metálica',
 };
+// O Artífice (marco 63, D-239) nasceu depois da referência: entra na dispersão e na faixa, sem a coluna do antes.
+const SEM_REFERENCIA: ReadonlySet<string> = new Set(['tecnoartifice']);
 const titulo = ['Chefe', 'Grupo', 'Duelo'];
+
+/** Os índices de uma classe só, com as mesmas lutas do relatório, para ajustar os números dela. */
+export function recorteDaClasse(amostras: Amostra[]): void {
+  const nomes = [...new Set(amostras.map(a => a.p.nome))];
+  const linhas = nomes.map(nome => {
+    const am = amostras.filter(a => a.p.nome === nome), rs = am.flatMap(a => a.dados);
+    return { nome, via: am[0]?.p.outra ? 'dupla' : am[0]?.p.via, indice: fmt(nota(rs)), chefe: fmt(nota(rs.filter((_, j) => j % 3 === 0))), grupo: fmt(nota(rs.filter((_, j) => j % 3 === 1))), duelo: fmt(nota(rs.filter((_, j) => j % 3 === 2))), curtas: curtos(rs), falhas: rs.filter((r, j) => !r.usou || (!!am[Math.floor(j / 3)]?.p.outra && !r.dupla)).length };
+  });
+  console.table(linhas);
+}
 
 export function relatorio(amostras: Amostra[], registrar: boolean) {
   const registros = new Map<string, Amostra[]>();
@@ -29,7 +41,7 @@ export function relatorio(amostras: Amostra[], registrar: boolean) {
     '',
     'Comparação com o combate anterior aos ajustes (c528cba9), usando as mesmas fichas, ações e sementes. Para o Alquimista, cada via ou dupla é comparada com a que ocupava a mesma posição antes da mudança de classe. Rode `npm run balancear:vias -- --registrar` para atualizar.',
     '',
-    'São 30 estilos e 60 pares. Cada estilo joga 24 encontros. Cada híbrido joga 48, com cada uma das vias na liderança em metade deles. A simulação usa o equipamento inicial, ranks pelo nível e a primeira escolha de evolução. As variantes ficam ligadas nas habilidades da barra. O bot aciona a técnica, libera cargas, grava páginas e usa a dupla quando disponível.',
+    'São 35 estilos e 70 pares. Cada estilo joga 24 encontros. Cada híbrido joga 48, com cada uma das vias na liderança em metade deles. A simulação usa o equipamento inicial, ranks pelo nível e a primeira escolha de evolução. As variantes ficam ligadas nas habilidades da barra. O bot aciona a técnica, libera cargas, grava páginas e usa a dupla quando disponível.',
     '',
     'São quatro sementes por nível (80 e 100), em sala aberta. A luta termina na queda do jogador, na derrota dos oponentes ou em 14 s. O teste mede a abertura e a primeira ativação híbrida, cuja recarga é de 20 s. Não mede a partida inteira nem o desempenho de jogadores humanos.',
     '',
@@ -41,7 +53,7 @@ export function relatorio(amostras: Amostra[], registrar: boolean) {
     '',
     '## Verificações',
     '',
-    'A faixa de 60 a 95 detecta tanto desvantagem recorrente contra a referência quanto domínio quase imediato. O desvio entre os 90 índices deve ficar abaixo de 8,5 pontos. Em chefe e duelo, no máximo 5% das lutas podem terminar antes de um segundo. Esses critérios complementam as metas gerais.',
+    'A faixa de 60 a 95 detecta tanto desvantagem recorrente contra a referência quanto domínio quase imediato. O desvio entre os 105 índices deve ficar abaixo de 8,5 pontos. Em chefe e duelo, no máximo 5% das lutas podem terminar antes de um segundo. Esses critérios complementam as metas gerais.',
     '',
   ];
   for (const a of amostras) {
@@ -53,7 +65,7 @@ export function relatorio(amostras: Amostra[], registrar: boolean) {
       falhas.push(nome + ' sem ativação ou resultado válido');
     }
   }
-  if (registros.size !== 90 || amostras.length !== 1200) throw Error('Amostra incompleta');
+  if (registros.size !== 105 || amostras.length !== 1400) throw Error('Amostra incompleta');
   const notas = [...registros.values()].map(as => nota(as.flatMap(a => a.dados)));
   const centro = media(notas);
   const desvio = Math.sqrt(media(notas.map(n => (n - centro) ** 2)));
@@ -79,18 +91,18 @@ export function relatorio(amostras: Amostra[], registrar: boolean) {
       if (!p || p.classe !== classe) continue;
       const perfil = p.outra ? AJUSTES_DUPLAS[nome] : AJUSTES_VIAS[p.via];
       const antes = anterior[nomeNaReferencia[nome] ?? nome];
-      if (!perfil || antes === undefined) throw Error(nome);
+      if (!perfil || (antes === undefined && !SEM_REFERENCIA.has(classe))) throw Error(nome);
       const rs = am.flatMap(a => a.dados);
       if (rs.length !== (p.outra ? 48 : 24) || new Set(am.map(a => a.p.via)).size !== (p.outra ? 2 : 1)) throw Error('Cobertura de ' + nome);
       const pontos = nota(rs);
       if (pontos < 60 || pontos > 95) falhas.push(nome + ' com ' + fmt(pontos));
       const cenarios = titulo.map((_, i) => fmt(nota(rs.filter((_, j) => j % 3 === i))));
       const recarga = 'recargaMs' in perfil ? perfil.recargaMs : 20000;
-      linhas.push('| ' + [nome, fmt(antes), fmt(pontos), ...cenarios, String(perfil.dano) + '%', String(perfil.protecao) + '%', fmt(recarga / 1000) + ' s'].join(' | ') + ' |');
+      linhas.push('| ' + [nome, antes === undefined ? 'novo' : fmt(antes), fmt(pontos), ...cenarios, String(perfil.dano) + '%', String(perfil.protecao) + '%', fmt(recarga / 1000) + ' s'].join(' | ') + ' |');
     }
     linhas.push('');
   }
   if (registrar) writeFileSync('docs/BALANCEAMENTO-VIAS.md', linhas.join('\n'));
-  console.log('90 perfis, 3600 encontros. Desvio ' + fmt(desvio) + '.');
+  console.log('105 perfis, 4200 encontros. Desvio ' + fmt(desvio) + '.');
   if (falhas.length) throw Error([...new Set(falhas)].join(', '));
 }

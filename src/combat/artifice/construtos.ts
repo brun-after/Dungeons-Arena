@@ -20,6 +20,7 @@ import { soltarDestrocos } from '../destrocos-soltos';
 import { acaoBloqueada, aplicarEfeito, REGISTRO_EFEITOS } from '../efeitos';
 import { tornarInvocacao } from '../efeitos-fluxo';
 import { celulaOcupada, chebyshev } from '../geometria';
+import { custoDaHabilidade, registrarMana } from '../mana';
 import { habilidadeDoAtor, perfilPara } from '../perfil';
 import { construirEfeito } from '../registro-efeitos';
 import { runaDoAtor } from '../runas';
@@ -35,7 +36,7 @@ const MAX_NO_CORPO = 2;
 
 export function avisar(
   estado: EstadoJogo, saida: EventoSimulacao[], fase: FaseDaTecnomagia, e: Entidade, donoId: EntidadeId,
-  extra: { pecas?: readonly Peca[]; obra?: string; paraX?: number; paraY?: number; alvoId?: EntidadeId; n?: number } = {},
+  extra: { pecas?: readonly Peca[]; obra?: string; paraX?: number; paraY?: number; alvoId?: EntidadeId; n?: number; custoMana?: number } = {},
 ): void {
   saida.push({ t: 'tecnomagia', tick: estado.tick, id: e.id, donoId, fase, x: e.px, y: e.py, ...extra });
 }
@@ -58,12 +59,12 @@ function novaPeca(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, pe
 }
 
 /** Põe as peças no corpo. A que já estava ali fica; passando de duas, a mais antiga cai. */
-export function vestir(estado: EstadoJogo, ctx: ContextoSimulacao, quem: Entidade, pecas: readonly PecaMontada[], saida: EventoSimulacao[]): void {
+export function vestir(estado: EstadoJogo, ctx: ContextoSimulacao, quem: Entidade, pecas: readonly PecaMontada[], saida: EventoSimulacao[], custoMana?: number): void {
   const t = tecnoDe(quem);
   const lista = [...(t.pecas ?? []).filter((p) => !pecas.some((n) => n.peca === p.peca && n.donoId === p.donoId)), ...pecas.map((p) => ({ ...p, desdeTick: estado.tick }))];
   t.pecas = lista;
   const donoId = pecas[0]?.donoId ?? quem.id;
-  avisar(estado, saida, 'vestiu', quem, donoId, { pecas: pecas.map((p) => p.peca) });
+  avisar(estado, saida, 'vestiu', quem, donoId, { pecas: pecas.map((p) => p.peca), ...(custoMana !== undefined && { custoMana }) });
   if (encaixeDe(ctx, lista)) avisar(estado, saida, 'encaixou', quem, donoId, { pecas: lista.map((p) => p.peca) });
   const escudo = somaDeSintonia(ctx, buscarEntidade(estado, donoId) ?? quem, 'vestirEscudo', 'pct', estado.tick);
   if (escudo > 0) aplicarEfeito(estado, ctx, quem, construirEfeito('escudo', { valor: Math.max(1, Math.round((quem.hpMax * escudo) / 100)), duracaoMs: 6000 }), quem, null, saida);
@@ -285,10 +286,13 @@ export function usarConstruto(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
     return true;
   }
   if (recargaRestante > 0) return recusar('recarga');
-  const custo = Math.round(hab.custoRecurso * (1 + perfilPara(ctx, ator, hab).custoPct / 100));
-  if (ator.mana < custo) return recusar('recurso');
-  ator.mana -= custo;
-  vestir(estado, ctx, ator, [novaPeca(estado, ctx, ator, peca)], saida);
+  // A mesma conta das outras skills (combat/mana.ts), que é a que o botão mostra.
+  const custo = custoDaHabilidade(ctx, ator, hab);
+  if (ator.mana < custo.custoMana) return recusar('recurso');
+  ator.mana -= custo.custoMana;
+  registrarMana(estado, ator, [custo]);
+  if (custo.semMana) delete ator.classeSemMana;
+  vestir(estado, ctx, ator, [novaPeca(estado, ctx, ator, peca)], saida, custo.custoMana);
   return true;
 }
 

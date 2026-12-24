@@ -43,7 +43,7 @@ function barreira(modo: Modo): Modelo {
       lista.push([p, p.position.y]);
     }
     m.brilho(malha(() => new THREE.CylinderGeometry(0.58, 0.58, 0.5, 14, 1, true, -0.85, 1.7), veu), 0, 0.56, 0);
-    return m.fim('corpo', V(0, 0.6, 0.6), m.selo(0, 1.34, 0.4, 0.32), ({ t, tranco: a }) => lista.forEach(([p, y], i) => { p.position.y = y + Math.sin(t * 1.8 + i) * 0.018; p.scale.setScalar(1 + a * 0.07); }));
+    return m.fim('corpo', V(0, 0.6, 0.6), m.selo(0, 1.34, 0.4, 0.32), ({ t, tranco: a }) => { lista.forEach(([p, y], i) => { p.position.y = y + Math.sin(t * 1.8 + i) * 0.018; p.scale.setScalar(1 + a * 0.07); }); });
   }
   for (let i = -2; i <= 2; i++) {
     const alto = 1.16 - Math.abs(i) * 0.1, p = m.peca(i * 0.58, alto * 0.47, i % 2 ? 0.07 : 0, placa(0.52, alto, 0.07));
@@ -51,7 +51,7 @@ function barreira(modo: Modo): Modelo {
     lista.push([p, p.position.y]);
   }
   m.brilho(malha(() => new THREE.PlaneGeometry(2.9, 0.82), veu), 0, 0.5, 0.03);
-  return m.fim('chao', V(0, 0.6, 0.1), m.selo(0, 1.5, 0, 0.58), ({ t, tranco: a }) => lista.forEach(([p, y], i) => { p.position.y = y + Math.sin(t * 1.4 + i * 0.9) * 0.012; p.position.z = (i % 2 ? 0.07 : 0) - a * 0.05; }));
+  return m.fim('chao', V(0, 0.6, 0.1), m.selo(0, 1.5, 0, 0.58), ({ t, tranco: a }) => { lista.forEach(([p, y], i) => { p.position.y = y + Math.sin(t * 1.4 + i * 0.9) * 0.012; p.position.z = (i % 2 ? 0.07 : 0) - a * 0.05; }); });
 }
 
 // ---------- a bobina ----------
@@ -73,7 +73,7 @@ function bobina(modo: Modo): Modelo {
   const m = new Montador();
   if (modo === 'plantado') {
     const mover = corpoDaBobina(m);
-    return m.fim('chao', V(0, 1.17, 0), m.selo(0, 1.56, 0, 0.58), ({ t, tranco }) => mover(t, tranco));
+    return m.fim('chao', V(0, 1.17, 0), m.selo(0, 1.56, 0, 0.58), ({ t, tranco }) => { mover(t, tranco); });
   }
   m.peca(0, 0, -0.02, caixa(0.2, 0.2, 0.07, M.escuro), caixa(0.12, 0.016, 0.075, luz, 0, 0.04, 0), caixa(0.12, 0.016, 0.075, luz, 0, -0.03, 0));
   const lados = [1, -1].map((l) => {
@@ -103,10 +103,10 @@ function fole(modo: Modo): Modelo {
   };
   if (v) {
     for (const l of [1, -1]) m.peca(0, 0, 0, curvo([[l * 0.12, -0.12, -0.02], [l * 0.17, 0.06, 0.02], [l * 0.13, 0.12, 0.16], [l * 0.075, 0, 0.27], [l * 0.07, -0.1, 0.285]], 0.017, M.cobre, 14), pedra(0.032, luz, l * 0.07, -0.11, 0.287));
-    return m.fim('costas', V(0, 0.2, 0), m.selo(0, 0.5, -0.12, 0.36), ({ t, tranco }) => bomba(t, tranco));
+    return m.fim('costas', V(0, 0.2, 0), m.selo(0, 0.5, -0.12, 0.36), ({ t, tranco }) => { bomba(t, tranco); });
   }
   for (let i = 0; i < 4; i++) m.peca(0, 0, 0, garra(0.4, 0.22, M.escuro, 0.04)).rotation.y = (i * TAU) / 4 + TAU / 8;
-  return m.fim('chao', V(0, 0.95, 0), m.selo(0, 1.42, 0, 0.58), ({ t, tranco }) => bomba(t, tranco));
+  return m.fim('chao', V(0, 0.95, 0), m.selo(0, 1.42, 0, 0.58), ({ t, tranco }) => { bomba(t, tranco); });
 }
 
 // ---------- a serra ----------
@@ -115,13 +115,13 @@ function serraOrbital(modo: Modo): Modelo {
   if (modo === 'vestido') {
     const l = [0, 1, 2].map(() => m.peca(0, 0.52, 0, disco(0.24, 12)));
     m.brilho(deitar(aro(0.72, 0.009, fio)), 0, 0.52, 0);
-    return m.fim('corpo', V(0, 0.52, 0.72), m.selo(0, 1.42, 0, 0.4), ({ t, tranco: a }) => l.forEach((p, i) => {
+    return m.fim('corpo', V(0, 0.52, 0.72), m.selo(0, 1.42, 0, 0.4), ({ t, tranco: a }) => { l.forEach((p, i) => {
       const g = t * 3 + (i * TAU) / 3, r = 0.72 + a * 0.12;
       p.position.set(Math.cos(g) * r, 0.52 + Math.sin(g * 2) * 0.04, Math.sin(g) * r);
       p.rotation.set(0, -g, 0);
       p.rotateX(0.95);
       p.rotateZ(t * 16);
-    }));
+    }); });
   }
   const nuc = coracao(0.09);
   m.peca(0, 0.09, 0, cil(0.22, 0.16, 0.14, M.escuro), deitar(engrenagem(0.25, 14, 0.05, M.latao, 0.7)));
@@ -200,7 +200,7 @@ function bastiao(modo: Modo): Modelo {
     return p;
   });
   const tiro = (t: number, a: number) => { c.roda.rotation.z = t * 1.2 + a * 6; c.boca.position.z = z0 + (0.45 - a * 0.14) * s; for (const p of petalas) p.position.z = z0 + (v ? 0.2 : 0.34) - a * (v ? 0.05 : 0.08); };
-  if (v) return m.fim('braco', V(0, 0, 0.66), m.selo(0, 0.62, 0, 0.4), ({ t, tranco }) => tiro(t, tranco));
+  if (v) return m.fim('braco', V(0, 0, 0.66), m.selo(0, 0.62, 0, 0.4), ({ t, tranco }) => { tiro(t, tranco); });
   const nuc = coracao(0.12);
   m.peca(0, 0.28, -0.05, nuc.g);
   m.peca(0, 0.42, 0, cil(0.2, 0.24, 0.08, M.escuro), caixa(0.6, 0.06, 0.12, M.latao, 0, 0.04, 0));
@@ -217,7 +217,7 @@ function domo(modo: Modo): Modelo {
     return p;
   });
   m.brilho(malha(() => new THREE.SphereGeometry(R * 0.985, 28, 14, 0, TAU, 0, v ? Math.PI * 0.62 : Q), cupula), 0, cy, 0);
-  const abrir = (t: number, a: number) => pet.forEach((p, i) => { p.scale.setScalar(1 + a * 0.08 + Math.sin(t * 2 + i) * 0.01); });
+  const abrir = (t: number, a: number) => { pet.forEach((p, i) => { p.scale.setScalar(1 + a * 0.08 + Math.sin(t * 2 + i) * 0.01); }); };
   if (v) {
     const f = m.peca(0, 1.2, 0, segunda(junto(forquilha(0.62), deitar(aro(0.085, 0.016, M.cobre)), em(aro(0.11, 0.016, M.latao), 0, 0.04, 0, Q))));
     return m.fim('corpo', V(0, 1.4, 0), m.selo(0, 1.72, 0, 0.44), ({ t, tranco }) => { f.rotation.y = t; abrir(t, tranco); });
@@ -239,14 +239,14 @@ function caleidoscopio(modo: Modo): Modelo {
     m.peca(0, 0.12, 0, cil(0.2, 0.08, 0.24, M.escuro));
     for (let i = 0; i < 3; i++) m.peca(0, 0, 0, garra(0.46, 0.2, M.escuro, 0.05)).rotation.y = (i * TAU) / 3 + Q;
   }
-  return m.fim(v ? 'corpo' : 'chao', V(0, cy, 0), v ? m.selo(0, 1.52, 0, 0.44) : m.selo(0, 0.92, 0.05, 0.46), ({ t, tranco: a }) => discos.forEach((d, i) => {
+  return m.fim(v ? 'corpo' : 'chao', V(0, cy, 0), v ? m.selo(0, 1.52, 0, 0.44) : m.selo(0, 0.92, 0.05, 0.46), ({ t, tranco: a }) => { discos.forEach((d, i) => {
     const q = giros[i] as THREE.Quaternion, g = t * 2.4 * (i === 1 ? -1 : 1) + i * 2 + a * 0.4;
     d.position.set(Math.cos(g) * R, 0, Math.sin(g) * R).applyQuaternion(q);
     d.position.y += cy;
     d.quaternion.copy(q);
     d.rotateX(Q);
     d.rotateZ(t * 16);
-  }));
+  }); });
 }
 /** Canhão e Braço: o cano dentro do antebraço dispara o próprio punho. */
 function bateEstaca(modo: Modo): Modelo {

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { recargaRestante } from '../../src/combat/acao';
 import { integridadeDe, montagemDe, portadorDaMaquina } from '../../src/combat/artifice/estado';
 import { opcaoDeInteragir } from '../../src/combat/artifice/maquina';
+import { tecnicaDoArtifice } from '../../src/combat/artifice/tecnicas';
 import { lerComando } from '../../src/arena/protocolo';
 import { clonarEstado, criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
@@ -26,8 +27,8 @@ function cena(barra: string[] = ['construto_canhao', 'construto_barreira'], inim
   const ctx = contexto(faseDeTexto(SALA));
   const estado = criarEstado({ semente: 7, faseId: 'teste' });
   const classe = obter(CONTEUDO.classes.get('tecnoartifice'));
-  const j = comKit(criarJogador(classe, 'j', 5, 6, ctx.balance), barra) as Entidade;
-  const amigo = comKit(criarJogador(obter(CONTEUDO.classes.get('guerreiro')), 'amigo', 5, 8, ctx.balance), ['golpe_atordoante', 'explosao']) as Entidade;
+  const j = comKit<Entidade>(criarJogador(classe, 'j', 5, 6, ctx.balance), barra);
+  const amigo = comKit<Entidade>(criarJogador(obter(CONTEUDO.classes.get('guerreiro')), 'amigo', 5, 8, ctx.balance), ['golpe_atordoante', 'explosao']);
   for (const e of [j, amigo]) { e.nivel = nivel; e.hpMax = 400; e.hp = 400; e.mana = 400; e.manaMax = 400; e.autoAtaque = false; }
   estado.entidades.push(j, amigo);
   inimigos.forEach(([x, y], i) => {
@@ -121,7 +122,7 @@ describe('o ciclo do construto (D-239)', () => {
     const atirador = criarInimigo(obter(CONTEUDO.presets.get('boneco')), 'tiro', 11, 6, c.ctx.balance);
     c.estado.entidades.push(atirador);
     const antes = c.j.hp;
-    c.estado.projeteis.push({ id: 999, acaoId: 1, donoId: 'tiro', equipeDono: atirador.equipe, habilidadeId: 'seta_arcana', chave: 'seta_arcana', x: 10, y: 6, dirX: -1, dirY: 0, velocidade: 12, restante: 12, atravessa: false, atingidos: [], bonusAtributo: 5, carisma: 0, multRolagem: 1, potencia: 1, multDano: 3, multCura: 1 } as never);
+    c.estado.projeteis.push({ id: 999, acaoId: 1, donoId: 'tiro', equipeDono: atirador.equipe, habilidadeId: 'seta_arcana', chave: 'seta_arcana', x: 10, y: 6, dirX: -1, dirY: 0, velocidade: 12, restante: 12, atravessa: false, atingidos: [], bonusAtributo: 5, carisma: 0, multRolagem: 1, potencia: 1, multDano: 3, multCura: 1 });
     c.esperar(1200);
     expect(c.j.hp).toBe(antes);
     expect(c.fases()).toContain('bloqueou');
@@ -313,5 +314,25 @@ describe('os movimentos do Artífice (D-239)', () => {
     expect(c.plantados()).toHaveLength(1);
     expect([c.plantados()[0]?.x, c.plantados()[0]?.y]).toEqual([10, 5]);
     expect(integridadeDe(c.plantados()[0]?.tecno?.pecas)).toBeGreaterThan(0);
+  });
+});
+
+describe('as técnicas de estilo que mexem nas peças e na sucata', () => {
+  const uso = (c: ReturnType<typeof cena>) => ({ estado: c.estado, ctx: c.ctx, e: c.j, acaoId: 1, saida: [] });
+  it('o Canteiro só tem o que fazer com uma peça, e recupera a que está no corpo', () => {
+    const c = cena(undefined, []);
+    expect(tecnicaDoArtifice(uso(c), 'engenheiro_de_campo')).toBe(false);
+    c.tecla('construto_canhao');
+    const p = obter(c.j.tecno?.pecas?.[0]);
+    p.integridade = Math.round(p.max / 2);
+    const antes = p.integridade;
+    expect(tecnicaDoArtifice(uso(c), 'engenheiro_de_campo')).toBe(true);
+    expect(p.integridade).toBe(antes + Math.round(p.max * 0.15));
+  });
+  it('o Ímã de Sucata arranca uma peça quando não há nenhuma solta', () => {
+    const c = cena(undefined, []);
+    expect(c.estado.objetos.some((o) => (o.destrocos ?? 0) > 0)).toBe(false);
+    expect(tecnicaDoArtifice(uso(c), 'sucateiro')).toBe(true);
+    expect(c.estado.objetos.reduce((s, o) => s + (o.destrocos ?? 0), 0)).toBe(1);
   });
 });

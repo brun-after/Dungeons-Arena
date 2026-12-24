@@ -2,8 +2,8 @@
 // em k = 0,5.
 
 import * as THREE from 'three';
-import { arreios, batendo, faixa, golpe, haste, Maquina, monte, Patas, prato, type ModeloDeMaquina } from './maquina';
-import { aro, aroDaLente, bola, caixa, cil, claro, cone, coneDeLuz, coracao, curvo, disco, em, engrenagem, esticar, facho, facho2, fio, fio2, forquilha, junto, lerp, luz, luz2, M, malha, onda, pedra, Q, raioDeLuz, runaNa, sanfona, segunda, serra, solida, suave, TAU, tubo, V, vidro, vidro2 } from './materiais';
+import { arreios, batendo, faixa, golpe, haste, Maquina, monte, prato, type ModeloDeMaquina } from './maquina';
+import { aro, aroDaLente, bola, caixa, cil, claro, cone, coneDeLuz, coracao, curvo, em, engrenagem, esticar, facho, facho2, fio, fio2, forquilha, junto, lerp, luz, luz2, M, malha, onda, pedra, Q, raioDeLuz, runaNa, sanfona, segunda, serra, solida, suave, TAU, tubo, V, vidro, vidro2 } from './materiais';
 import { chave, type Quadro } from './braco';
 
 /** Grande Órgão: um órgão de tubos nas costas, sobre dois pés de fole. */
@@ -116,7 +116,7 @@ export function lanternaMagica(): ModeloDeMaquina {
     mao.position.set(solta * Math.sin(p.t * 1.3) * 0.25 + sacode * Math.cos(p.t * 53) * 0.06, y + solta * Math.sin(p.t * 1.7) * 0.08, d - 0.35 + sacode * Math.sin(p.t * 46) * 0.07);
     mao.rotation.set(inc, 0, sacode * Math.sin(p.t * 31) * 0.12);
     for (const j of juntas) j.o.rotation.x = j.q * fecha;
-    raios.forEach((r, i) => esticar(r, F, mao.position.clone().add(V(0, 0, -0.2)), (i ? 0.2 : 0.34) * (1 + 0.05 * Math.sin(p.t * 37 + i))));
+    raios.forEach((r, i) => { esticar(r, F, mao.position.clone().add(V(0, 0, -0.2)), (i ? 0.2 : 0.34) * (1 + 0.05 * Math.sin(p.t * 37 + i))); });
   });
 }
 
@@ -135,7 +135,7 @@ export function desmanche(): ModeloDeMaquina {
   });
   const fol = [1, -1].map((s) => { const saco = sanfona(0.2, 0.5, 5), topo = cil(0.22, 0.22, 0.05, M.latao, 12); m.parte(s * 0.36, 0.12, -1.28, 1.6, T, saco, topo); return { saco, topo }; });
   // a sucata que gira no funil: entra na primeira tecla, sai pela segunda
-  const cacos = Array.from({ length: 12 }, (_, i) => m.grupo(0, 0, 0)).map((g, i) => { const r = 0.09 + (i % 4) * 0.03; g.add(i % 4 === 1 ? caixa(r * 2.2, 0.03, r * 1.5, M.chapa) : i % 4 === 2 ? cil(0.03, 0.03, r * 2.4, M.aco, 6) : engrenagem(r, 9, 0.04, i % 8 ? M.latao : M.cobre, 0.5)); return { g, i, a: i * 2.399 }; });
+  const cacos = Array.from({ length: 12 }, () => m.grupo(0, 0, 0)).map((g, i) => { const r = 0.09 + (i % 4) * 0.03; g.add(i % 4 === 1 ? caixa(r * 2.2, 0.03, r * 1.5, M.chapa) : i % 4 === 2 ? cil(0.03, 0.03, r * 2.4, M.aco, 6) : engrenagem(r, 9, 0.04, i % 8 ? M.latao : M.cobre, 0.5)); return { g, i, a: i * 2.399 }; });
   return m.fim(V(0, 1.4, 0.3), (p) => {
     const a = golpe(p, 1), b = golpe(p, 2), puxa = a < 1 ? monte(a, 0.2, 0.45, 0.85, 1) : 0;
     m.baixa = -Math.abs(Math.sin(p.t * 37)) * (puxa > 0.1 || p.k < 1 ? 0.02 : 0.006);

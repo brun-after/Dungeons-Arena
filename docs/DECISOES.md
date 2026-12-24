@@ -7001,24 +7001,6 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
-## D-238 — O limite de armadilhas não trava mais o ataque (23/12/2026)
-
-**Problema.** A partir do nível 30, cada Salto para Trás do Arqueiro deixa uma armadilha de 20 s, sem olhar o limite do
-modo (3 por jogador). Com 4 no chão, `excedeLimite` recusava toda ação, até o tiro básico, porque contava o que já
-estava posto mesmo quando a ação não punha armadilha nenhuma. Quem saltava muito ficava sem atacar até uma sumir. Os
-tetos de invocações e de avatares tinham a mesma conta.
-
-**Decisão.**
-
-- Cada teto do modo (armadilhas, invocações, pergaminhos, avatares) só barra a ação que põe mais daquilo.
-- A armadilha do salto conta no limite. Com ele cheio, sai a mais antiga do próprio salto (`Armadilha.doRecuo`) e a nova
-  entra. O salto nunca é recusado por isso.
-- A armadilha de skill custou mana e recarga, então o salto não a tira. Com o limite todo tomado por elas, o Arqueiro
-  salta e não deixa outra.
-- A skill de armadilha segue recusada no limite, e as do salto contam nele, como antes.
-
-Nenhum número de balanceamento mudou.
-
 ## D-239 — O Artífice e a tecnomagia (marco 63, 23/12/2026)
 
 **Pedido.** Uma classe que usa tecnomagia para criar equipamentos. O guia, com as regras inteiras e onde mora cada uma, é
@@ -7052,6 +7034,24 @@ por parte móvel e guarda o resultado; quem conjura depois recebe uma cópia. A 
 
 **Fora.** Fabricar itens para a mochila, e os modelos da classe no atlas 2D: no celular e sem placa de vídeo, o Artífice
 aparece com o corpo do Alquimista.
+
+## D-238 — O limite de armadilhas não trava mais o ataque (23/12/2026)
+
+**Problema.** A partir do nível 30, cada Salto para Trás do Arqueiro deixa uma armadilha de 20 s, sem olhar o limite do
+modo (3 por jogador). Com 4 no chão, `excedeLimite` recusava toda ação, até o tiro básico, porque contava o que já
+estava posto mesmo quando a ação não punha armadilha nenhuma. Quem saltava muito ficava sem atacar até uma sumir. Os
+tetos de invocações e de avatares tinham a mesma conta.
+
+**Decisão.**
+
+- Cada teto do modo (armadilhas, invocações, pergaminhos, avatares) só barra a ação que põe mais daquilo.
+- A armadilha do salto conta no limite. Com ele cheio, sai a mais antiga do próprio salto (`Armadilha.doRecuo`) e a nova
+  entra. O salto nunca é recusado por isso.
+- A armadilha de skill custou mana e recarga, então o salto não a tira. Com o limite todo tomado por elas, o Arqueiro
+  salta e não deixa outra.
+- A skill de armadilha segue recusada no limite, e as do salto contam nele, como antes.
+
+Nenhum número de balanceamento mudou.
 
 ## D-236 — O tiro carregado do arco longo pousa no alvo (23/12/2026)
 
