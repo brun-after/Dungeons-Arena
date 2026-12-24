@@ -58,7 +58,7 @@ export function coletarOrbesXp(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     const dono = estado.entidades.find(e => (!o.ref || e.id === o.ref) && e.controlador !== 'ia' && vivo(e) && Math.max(Math.abs(e.x - o.x), Math.abs(e.y - o.y)) <= raio);
     if (!dono || dono.controlador === 'ia' || !vivo(dono) || Math.max(Math.abs(dono.x - o.x), Math.abs(dono.y - o.y)) > raio) continue;
     pegos.add(o.objetoId);
-    saida.push({ t: 'coletou', tick: estado.tick, id: dono.id, objetoId: o.objetoId, tipo: 'orbe_xp', ganho: Math.max(1, Math.round(o.valor)), itemId: null });
+    saida.push({ t: 'coletou', tick: estado.tick, id: dono.id, objetoId: o.objetoId, tipo: 'orbe_xp', ganho: o.valor, itemId: null });
     concederXpDeProgressao(dono, ctx, o.valor, estado.tick, saida);
   }
   if (pegos.size > 0) estado.objetos = estado.objetos.filter((o) => !pegos.has(o.objetoId));

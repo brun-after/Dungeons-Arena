@@ -37,6 +37,18 @@ function cena(modoId = 'campanha') {
 }
 
 describe('luz de XP (D-184)', () => {
+  it('no Mundo, duas coletas de 0,5 XP completam 1 XP', () => {
+    const c = cena('mundo');
+    const j = c.ent('j');
+    for (const total of [0.5, 1]) {
+      largarOrbeXp(c.estado, j, 0.5, 1, j.x, j.y, c.eventos);
+      coletarObjetos(c.estado, c.ctx, c.eventos);
+      expect(j.xp).toBe(Math.floor(total));
+      expect(j.bolsa?.xpFracao).toBe(total % 1);
+    }
+    expect(c.eventos.filter(e => e.t === 'coletou' && e.tipo === 'orbe_xp' && e.ganho === 0.5)).toHaveLength(2);
+  });
+
   it('o abate deixa a luz do dono e não dá XP na hora', () => {
     const c = cena();
     c.matar(['j']);

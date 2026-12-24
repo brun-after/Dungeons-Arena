@@ -17,7 +17,8 @@ export interface RegrasDoXp {
   /** A curva da Campanha. O modo pode ter o próprio `abatesPorNivel` (o Mundo): leia sempre por `curvaDeXp(ctx)`. */
   curva: CurvaXp;
   decaimentoAntifarm: number;
-  criaturasInferiores: { niveisPorMeiaVida: number; xpMinimo: number };
+  /** O Mundo desconta a mesma taxa por nível do bônus e tem piso próprio. Com fadiga vale a meia-vida. */
+  criaturasInferiores: { niveisPorMeiaVida: number; xpMinimo: number; xpMinimoMundo: number };
   /** D-235: cada nível que a criatura está acima do jogador rende `bonusPorNivelPct`% a mais, até `bonusMaxPct`%. */
   criaturasSuperiores: { bonusPorNivelPct: number; bonusMaxPct: number };
   /** D-235: um abate rende no máximo esta % do custo base do nível de quem o recebe. */

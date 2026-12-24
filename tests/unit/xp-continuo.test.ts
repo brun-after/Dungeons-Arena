@@ -111,9 +111,18 @@ describe('a diferença de nível (D-235)', () => {
   it('no Mundo conta o nível do monstro que caiu, não o menor do mapa', () => {
     expect(ganho('mundo', 20, 32)).toBeCloseTo(87.5 * 1.8);
     expect(ganho('mundo', 20, 20)).toBeCloseTo(57.5);
-    expect(ganho('mundo', 20, 10)).toBeCloseTo(32.5 / 2);
+    expect(ganho('mundo', 20, 10)).toBeCloseTo(6.5);
     // Na campanha, a fase inteira segue medida pelo monstro mais fraco dela.
     expect(ganho('campanha', 20, 20)).toBeLessThan(57.5);
+  });
+  it('desconta 8 pontos percentuais por nível abaixo no Mundo, até 0,5 XP', () => {
+    for (let d = 0; d <= 12; d++) {
+      const bruto = 10 * crescimentoDoXp(28 - d, xp.curva);
+      expect(ganho('mundo', 28, 28 - d)).toBeCloseTo(bruto * (1 - 0.08 * d));
+    }
+    expect(ganho('mundo', 28, 15)).toBe(0.5);
+    expect(ganho('mundo', 28, 1)).toBe(0.5);
+    expect(ganho('mundo', 28, 15, 1000)).toBe(0.5);
   });
   it('passar do nível do monstro mais forte do Mundo não tira XP dele', () => {
     const teto = contexto(faseDeTexto(SALA_ABERTA, 'fase-02'), BALANCE_PADRAO, 'mundo').modo.tetoDeNivelXp;
