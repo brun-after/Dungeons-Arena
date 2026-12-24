@@ -45,7 +45,7 @@ import { PORTAL_TEMPORARIO } from './mundo/objetos-mundo';
 import type { ContextoSimulacao } from './core/contexto';
 import { proximaEtapa, type DestinoNoMapa } from './mundo/orientacao';
 import { etapaNoAtlas } from './mundo/orientacao-atlas';
-import { marcarLocalDeMissao, carregarTerrenoDoMapa, mundoContinuoNaTela, type MundoContinuoNaTela } from './ui/mundo-continuo-tela';
+import { carregarTerrenoDoMapa, mundoContinuoNaTela, type MundoContinuoNaTela } from './ui/mundo-continuo-tela';
 import { descidaDaTroca, mostrarDescida } from './ui/escada-tela';
 import type { CenaDoMundo } from './ui/cena-mundo';
 import { ENDERECO_DO_MENU } from './ui/menu';
@@ -440,7 +440,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     eu: () => (eu.previsto ? (buscarEntidade(eu.previsto, idDoJogador()) ?? null) : null),
     enviar: enviarAcao,
     marcarMissao: (lugar, nome) => {
-      marcarLocalDeMissao(orientacao, nome, lugar, lugarAgora(), euAgora(), noAtlas);
+      orientacao.definir({ nome, lugar });
       verMapa();
     },
     fogoLocal: () => {
@@ -776,6 +776,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       if (eu.previsto) anuncioChefe.atualizar(eu.previsto, agoraMs());
       const id = eu.entidadeId ?? idLocal;
       const euNoQuadro = eu.previsto ? buscarEntidade(eu.previsto, id) : undefined;
+      if (euNoQuadro) economia.atualizarNivel(euNoQuadro.nivel, avisar);
       condutor.atualizar(eu.previsto, euNoQuadro, agoraMs());
       aplicarCalendario(ctx.modo, horaDaSala(), reino, ctx.balance);
       renascer.atualizar(!extras.party.privado() && !!euNoQuadro?.morto);

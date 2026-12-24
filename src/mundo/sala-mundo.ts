@@ -653,7 +653,7 @@ export class SalaMundo extends SalaDeSaidas {
       case 'missao':
         if (b && atenderMissao(b, acao)) {
           const ator = b.encontro?.protegido;
-          this.escoltas.garantir(this.estado, this.ctx, e, p.ficha, missoesPorId(this.reino), ator && acao.op !== 'listar' ? { missao: acao.id, ator } : undefined);
+          this.escoltas.garantir(this.estado, this.ctx, e, p.ficha, missoesPorId(this.reino), ator && acao.op === 'aceitar' ? { missao: acao.id, ator } : undefined);
         }
         if (acao.op === 'abandonar') this.escoltas.dispensar(this.estado, e.id, acao.id);
         break;

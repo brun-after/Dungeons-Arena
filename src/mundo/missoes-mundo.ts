@@ -15,6 +15,7 @@ import type { Leitor, Objeto } from '../core/validar';
 import type { Entidade, ItemNaMochila } from '../entities/entidade';
 import type { MotivoDoMundo } from './avisos';
 import type { FichaDoMundo, MissaoAtiva } from './ficha-mundo';
+import type { Reino } from './reino';
 
 export type AlvoDeMissao =
   | { tipo: 'cacar'; preset: string; regiao: string | null; qtd: number; somenteChefe?: boolean }
@@ -32,6 +33,8 @@ export interface MissaoDoMundo {
   /** As vilas (ids das regiões) cujo quadro oferece a missão. */
   vilas: readonly string[];
   alvo: AlvoDeMissao;
+  /** Local indicado no contrato, mesmo quando o objetivo pode ser cumprido em outro lugar. */
+  destinoSugerido?: string;
   recompensa: { ouro: number; xp: number; itens: readonly string[] };
   /** Marco 44 (15/11/2026, D-178): a missão que só aparece no quadro à noite (a taverna cheia). */
   hora?: 'noite';
@@ -53,6 +56,42 @@ export const diaDe = (agoraMs: number): number => Math.floor(agoraMs / DIA_MS);
 
 export function metaDa(m: MissaoDoMundo): number {
   return m.alvo.tipo === 'cacar' || m.alvo.tipo === 'entregar' || m.alvo.tipo === 'dimensao' ? m.alvo.qtd : 1;
+}
+
+// Antes de gravar destinoSugerido, estes contratos só guardavam o local na frase da oferta.
+// Só recupera referências explícitas e inequívocas, sem escolher um chefe ou uma região ao acaso.
+function sugestaoDoContrato(reino: Reino, m: MissaoDoMundo): string | null {
+  if (m.destinoSugerido) return m.destinoSugerido;
+  if (!m.id.startsWith('contrato_')) return null;
+  const destinos = [
+    ...reino.regioes.filter(r => m.texto.startsWith(`Siga os rastros em ${r.nome} e derrote `)).map(r => 'regiao:' + r.id),
+    ...reino.covis.filter(d => citado(d.nome)).map(d => 'covil:' + d.id),
+    ...reino.masmorras.filter(d => citado(d.nome)).map(d => 'masmorra:' + d.id),
+  ];
+  return destinos.length === 1 ? destinos[0] ?? null : null;
+
+  function citado(nome: string) {
+    return m.texto.includes(`visto em ${nome}. Derrote `) || m.texto.includes(`A entrada de ${nome} é um bom lugar`);
+  }
+}
+
+export function destinoDaMissao(reino: Reino, m: MissaoDoMundo): string | null {
+  const a = m.alvo;
+  switch (a.tipo) {
+    case 'masmorra': return 'masmorra:' + a.masmorra;
+    case 'covil': return 'covil:' + a.covil;
+    case 'cacar': return a.regiao ? 'regiao:' + a.regiao : sugestaoDoContrato(reino, m);
+    case 'dimensao': return sugestaoDoContrato(reino, m);
+    case 'escoltar': {
+      const porta = reino.regioes.flatMap(r => r.estruturas).find(e => e.id === a.estrutura);
+      return porta ? porta.destino.tipo + ':' + porta.destino.id : null;
+    }
+    case 'entregar': {
+      if (!a.comprador) return null;
+      const regiao = reino.regioes.find(r => r.id === a.comprador || r.andarilhos?.some(n => 'npc:' + n.id === a.comprador));
+      return regiao ? 'regiao:' + regiao.id : null;
+    }
+  }
 }
 
 export function lerMissaoDoMundo(l: Leitor, v: unknown): MissaoDoMundo {
@@ -80,6 +119,7 @@ export function lerMissaoDoMundo(l: Leitor, v: unknown): MissaoDoMundo {
     texto: l.texto(o, 'texto'),
     vilas: l.listaDeTextos(o, 'vilas'),
     alvo,
+    ...(typeof o.destinoSugerido === 'string' && { destinoSugerido: o.destinoSugerido }),
     ...(amostra && { amostra: { itemId: l.texto(amostra, 'itemId'), qtd: l.numero(amostra, 'qtd', { min: 1, max: 99, inteiro: true }) } }),
     ...(o.experiencia !== undefined && { experiencia: l.opcao(o, 'experiencia', ['fixa', 'nivel', 'desempenho'] as const) }),
     ...(o.hora !== undefined && { hora: l.opcao(o, 'hora', ['noite'] as const) }),

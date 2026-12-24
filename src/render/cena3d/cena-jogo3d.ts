@@ -137,6 +137,8 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   // que estará ativo ao entrar, incluindo a luz frontal e as tochas da noite.
   luz.atualizar(0, 0, 0, 0, 0, [], o.escuroInicial);
   const programas = prepararProgramas3d(palco.renderer, palco.cena, palco.camera);
+  // 24/12/2026 (D-240): a transformação do Mago e o resto do que se desenha por cima dos corpos, já sem segurar a entrada.
+  void programas.pronto.then(() => vivos.aquecerPassadas());
   const fontes: FonteDeLuz[] = [];
   const moveis: FonteDeLuz[] = [];
   let fundoAtual = -1;
@@ -196,7 +198,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       chaos.quadro(areas, q.agoraMs, q.escuro.nivel);
       destrocos.finalizar();
       retorta.quadro(q.estado, q.agoraMs, vista, q.jogador, q.miraAlquimica, o.reduzido?.() ?? false);
-      vivos.antesDoQuadro();
+      vivos.antesDoQuadro(q.escuro.nivel);
       placas.antesDoQuadro();
       acampamentos.quadro(q.estado, a, q.agoraMs);
       arvores.quadro(q.estado, vista, q.agoraMs, q.alcance);
