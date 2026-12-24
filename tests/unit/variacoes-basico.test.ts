@@ -13,6 +13,11 @@ import { idItemBase } from '../../src/progression/gerar-item-base';
 import { usarItem } from '../../src/progression/inventario';
 import { contarInvocacoes, contarPergaminhos } from '../../src/combat/efeitos-fluxo';
 import { fracaoDoArco } from '../../src/combat/projeteis-variacoes';
+import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
+import { CELULA_PX } from '../../src/render/camera-calculo';
+import type { CenaVfx, P } from '../../src/render/vfx/cena';
+import { Continuos } from '../../src/render/vfx/grimorio/continuos';
+import type { Pincel } from '../../src/render/vfx/pincel';
 import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
@@ -143,6 +148,31 @@ describe('variações do básico', () => {
     for (const [andou, fracao] of [[0, 0], [1.5, 0.5], [3, 1], [3.4, 1]] as const) {
       expect(fracaoDoArco({ ...p, restante: total - andou + (3 - Math.hypot(5 - p.x, 5 - p.y)) })).toBeCloseTo(fracao, 5);
     }
+  });
+
+  it('na tela, a flecha da Mira cheia sobe, desce no alvo e segue sem subir de novo', () => {
+    const c = cena('arqueiro', 'arco', [[7, 5]]);
+    c.j.mira = { desdeTick: -100_000 };
+    c.tick([['j', { t: 'ataqueBasico', alvo: 'b0' }]]);
+    while (c.estado.projeteis.length === 0) c.tick();
+    const alturas: { x: number; alto: number }[] = [];
+    while (c.estado.projeteis.length > 0) {
+      const p = obter(c.estado.projeteis[0]);
+      let alto = 0;
+      const chao = p.y * CELULA_PX;
+      const pincel = { desenhar: () => undefined, esticar: (_: string, _de: P, ate: P) => { alto = Math.max(alto, chao - ate.y); } };
+      const tela = (em: P): P => ({ x: em.x * CELULA_PX, y: em.y * CELULA_PX });
+      // Um desenho novo por tick: sem a cauda dos quadros anteriores, o ponto mais alto é a cabeça da flecha.
+      new Continuos().quadro({ particulas: { limite: 0 }, agora: 0, reduzido: false, iso: true, tela, chao: tela, ondeEsta: () => null } as unknown as CenaVfx,
+        pincel as unknown as Pincel, c.estado, (chave) => resolverHabilidade(ctx, chave));
+      alturas.push({ x: p.x, alto });
+      c.tick();
+    }
+    const noMeio = alturas.filter((a) => a.x > 4 && a.x < 5.2), depois = alturas.filter((a) => a.x > 7);
+    expect(noMeio.length).toBeGreaterThan(0);
+    expect(depois.length).toBeGreaterThan(0);
+    expect(Math.min(...noMeio.map((a) => a.alto))).toBeGreaterThan(40);
+    expect(Math.max(...depois.map((a) => a.alto))).toBeLessThan(12);
   });
 
   it('o solo amaldiçoado pulsa sob o alvo, e o do cajado de ossos cresce', () => {

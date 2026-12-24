@@ -7005,8 +7005,8 @@ cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do serv
 nas últimas 0,75 células do voo. O tiro da Mira cheia (D-089) e o Tiro carregado (`flecha_perfurante`) esticam o voo até
 o alcance máximo. Juntos, a flecha só descia lá no fim e passava por cima do próprio alvo. Com o alvo parado, o tiro da
 Mira cheia errava em toda distância, e o Tiro carregado só acertava no limite do alcance. A Mira cheia errava desde o
-marco 27, e o Tiro carregado, desde que passou a sair no básico (20/12/2026). O arco longo é o arco que o jogo gera (`gi_arco` e `ib_arco`),
-o mesmo que o simulador equipa, então a medida do Arqueiro nos níveis altos também saía baixa.
+marco 27, e o Tiro carregado, desde que passou a sair no básico (20/12/2026). O arco longo é o arco que o jogo gera
+(`gi_arco` e `ib_arco`), o mesmo que o simulador equipa, então a medida do Arqueiro nos níveis altos também saía baixa.
 
 **Decisão.** O arco vai da mão à célula mirada, e o que passa dela fica guardado em `EstadoVariacao.alemDaMira`. A flecha
 pousa na mira, acerta dali em diante e segue rente ao chão, atravessando quem está atrás. Quem está na frente do alvo
