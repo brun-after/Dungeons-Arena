@@ -82,7 +82,7 @@ export const idDoSigilo = (nucleo: string, elemento: string | null | undefined):
 // Marco 59 (06/12/2026, D-214): a ultimate é por par, então o sigilo dela é o glifo, o anel na cor da classe e as
 // contas da ordem (a 1ª, 2ª... ultimate da classe com aquele glifo): `sig_ult_<glifo>__<classe>_<n>`.
 const CLASSES: Readonly<Record<string, string>> = {
-  guerreiro: '#e0604a', mago: '#6fa8ff', arqueiro: '#9ccc65', necromante: '#9b7be0', aventureiro: '#e8c06a', alquimista: '#4fd1c5',
+  guerreiro: '#e0604a', mago: '#6fa8ff', arqueiro: '#9ccc65', necromante: '#9b7be0', aventureiro: '#e8c06a', alquimista: '#4fd1c5', tecnoartifice: '#d86fb8',
 };
 const MAX_ORDEM = 6;
 export const idDoSigiloDaUltimate = (glifo: string, classe: string, ordem: number): string =>

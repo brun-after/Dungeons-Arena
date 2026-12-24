@@ -2295,7 +2295,7 @@
           "genero": "f"
         },
         "epica": {
-          "nome": "Manopla do Artífice",
+          "nome": "Manopla do Provedor",
           "genero": "f"
         },
         "lendaria": {
@@ -3273,6 +3273,684 @@
                   "valor": 4
                 },
                 "em": "portador"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "nucleo",
+      "slot": "arma_principal",
+      "icone": "nucleo",
+      "arma": "nucleo",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "constituicao"
+        ]
+      ],
+      "elementos": [
+        "psiquico"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Núcleo de Cobre",
+          "genero": "m"
+        },
+        "epica": {
+          "nome": "Núcleo do Relojoeiro",
+          "genero": "m"
+        },
+        "lendaria": {
+          "nome": "Núcleo das Mil Voltas",
+          "genero": "m",
+          "texto": "O pulso tem 25% de chance de silenciar por 0,5 s.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_cobre",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "silenciar",
+                  "duracaoMs": 500
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Primeira Engrenagem",
+          "genero": "f",
+          "texto": "O pulso tem 35% de chance de silenciar por 0,5 s; o crítico devolve 20 de mana.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_cobre",
+                "chancePct": 35
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "silenciar",
+                  "duracaoMs": 500
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "mana": 20
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "nucleoferro",
+      "slot": "arma_principal",
+      "icone": "nucleo",
+      "arma": "nucleoferro",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "constituicao"
+        ]
+      ],
+      "elementos": [
+        "terra"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Núcleo de Ferro-velho",
+          "genero": "m"
+        },
+        "epica": {
+          "nome": "Núcleo do Desmanche",
+          "genero": "m"
+        },
+        "lendaria": {
+          "nome": "Coração da Sucata",
+          "genero": "m",
+          "texto": "O pulso tem 25% de chance de deixar o alvo 25% mais lento.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_ferro_velho",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "atolado",
+                  "pct": 25,
+                  "duracaoMs": 1500
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "O que Sobrou da Guerra",
+          "genero": "m",
+          "texto": "O pulso tem 40% de chance de deixar o alvo 25% mais lento; abater cura 6.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_ferro_velho",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "atolado",
+                  "pct": 25,
+                  "duracaoMs": 1500
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoMatar",
+              "efeito": {
+                "curarPct": 6
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "giroscopio",
+      "slot": "arma_principal",
+      "icone": "nucleo",
+      "arma": "giroscopio",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "sabedoria"
+        ]
+      ],
+      "elementos": [
+        "sagrado"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Núcleo Giroscópico",
+          "genero": "m"
+        },
+        "epica": {
+          "nome": "Giroscópio do Navegante",
+          "genero": "m"
+        },
+        "lendaria": {
+          "nome": "Três Anéis de Ouro",
+          "genero": "m",
+          "texto": "O pulso tem 25% de chance de expor em 10%.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_giroscopio",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "exposto",
+                  "pct": 10,
+                  "duracaoMs": 2500
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Eixo do Mundo",
+          "genero": "m",
+          "texto": "O pulso tem 40% de chance de expor em 10%; o crítico devolve 20 de mana.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_giroscopio",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "exposto",
+                  "pct": 10,
+                  "duracaoMs": 2500
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "mana": 20
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "astrolabio",
+      "slot": "arma_principal",
+      "icone": "nucleo",
+      "arma": "astrolabio",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "sabedoria"
+        ]
+      ],
+      "elementos": [
+        "sagrado"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Núcleo Astrolábio",
+          "genero": "m"
+        },
+        "epica": {
+          "nome": "Astrolábio do Vigia",
+          "genero": "m"
+        },
+        "lendaria": {
+          "nome": "Mapa das Estrelas Mortas",
+          "genero": "m",
+          "texto": "O pulso tem 25% de chance de marcar o alvo em 10%.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_astrolabio",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "exposto",
+                  "pct": 10,
+                  "duracaoMs": 3000
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Céu Portátil",
+          "genero": "m",
+          "texto": "O pulso tem 40% de chance de marcar o alvo em 10%; o crítico devolve 20 de mana.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_astrolabio",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "exposto",
+                  "pct": 10,
+                  "duracaoMs": 3000
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "mana": 20
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "bobinado",
+      "slot": "arma_principal",
+      "icone": "nucleo",
+      "arma": "bobinado",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "destreza"
+        ]
+      ],
+      "elementos": [
+        "raio"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Núcleo Bobinado",
+          "genero": "m"
+        },
+        "epica": {
+          "nome": "Bobina do Afinador",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Zumbido Sem Fim",
+          "genero": "m",
+          "texto": "O pulso tem 25% de chance de eletrizar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_bobinado",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "eletrizado",
+                  "duracaoMs": 2500
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "A Nota que Racha",
+          "genero": "f",
+          "texto": "O pulso tem 40% de chance de eletrizar; o crítico devolve 20 de mana.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_bobinado",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "eletrizado",
+                  "duracaoMs": 2500
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "mana": 20
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "quartzo",
+      "slot": "arma_principal",
+      "icone": "nucleo",
+      "arma": "quartzo",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "destreza"
+        ]
+      ],
+      "elementos": [
+        "gelo"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Núcleo de Quartzo",
+          "genero": "m"
+        },
+        "epica": {
+          "nome": "Quartzo do Vidraceiro",
+          "genero": "m"
+        },
+        "lendaria": {
+          "nome": "Prisma de Geada",
+          "genero": "m",
+          "texto": "O pulso tem 25% de chance de resfriar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_quartzo",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "resfriado",
+                  "pct": 25,
+                  "duracaoMs": 2000
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Luz Presa no Vidro",
+          "genero": "f",
+          "texto": "O pulso tem 40% de chance de resfriar; o crítico devolve 20 de mana.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_quartzo",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "resfriado",
+                  "pct": 25,
+                  "duracaoMs": 2000
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "mana": 20
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "geodo",
+      "slot": "arma_principal",
+      "icone": "nucleo",
+      "arma": "geodo",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "constituicao"
+        ]
+      ],
+      "elementos": [
+        "terra"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Núcleo Geodo",
+          "genero": "m"
+        },
+        "epica": {
+          "nome": "Geodo do Mineiro",
+          "genero": "m"
+        },
+        "lendaria": {
+          "nome": "Ventre de Ametista",
+          "genero": "m",
+          "texto": "O pulso tem 25% de chance de expor em 10%.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_geodo",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "exposto",
+                  "pct": 10,
+                  "duracaoMs": 2500
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Semente da Montanha",
+          "genero": "f",
+          "texto": "O pulso tem 40% de chance de expor em 10%; o crítico devolve 20 de mana.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_geodo",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "exposto",
+                  "pct": 10,
+                  "duracaoMs": 2500
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "mana": 20
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "relicario",
+      "slot": "arma_principal",
+      "icone": "nucleo",
+      "arma": "relicario",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "sabedoria"
+        ]
+      ],
+      "elementos": [
+        "trevas"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Núcleo Relicário",
+          "genero": "m"
+        },
+        "epica": {
+          "nome": "Relicário do Sineiro",
+          "genero": "m"
+        },
+        "lendaria": {
+          "nome": "Osso e Latão",
+          "genero": "m",
+          "texto": "O pulso tem 25% de chance de definhar o alvo.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_relicario",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "definhando",
+                  "pct": 20,
+                  "duracaoMs": 2500
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "O Santo das Engrenagens",
+          "genero": "m",
+          "texto": "O pulso tem 40% de chance de definhar o alvo; o crítico devolve 20 de mana.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_relicario",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "definhando",
+                  "pct": 20,
+                  "duracaoMs": 2500
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "mana": 20
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "fulguria",
+      "slot": "arma_principal",
+      "icone": "nucleo",
+      "arma": "fulguria",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "destreza"
+        ]
+      ],
+      "elementos": [
+        "raio"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Núcleo de Fulgúria",
+          "genero": "m"
+        },
+        "epica": {
+          "nome": "Núcleo da Tempestade",
+          "genero": "m"
+        },
+        "lendaria": {
+          "nome": "Relâmpago Engaiolado",
+          "genero": "m",
+          "texto": "O pulso tem 25% de chance de eletrizar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_fulguria",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "eletrizado",
+                  "duracaoMs": 2500
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "O Primeiro Trovão",
+          "genero": "m",
+          "texto": "O pulso tem 40% de chance de eletrizar; o crítico devolve 20 de mana.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "nucleo_fulguria",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "eletrizado",
+                  "duracaoMs": 2500
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "mana": 20
               }
             }
           ]

@@ -60,9 +60,9 @@ describe('preparo por Inteligência', () => {
 });
 
 describe('vias do pentagrama', () => {
-  it('cobre as seis classes e os 30 estilos com descargas distintas', () => {
+  it('cobre as sete classes e os 35 estilos com descargas distintas', () => {
     const perfis = new Set<string>();
-    expect(CONTEUDO.estilos.size).toBe(6);
+    expect(CONTEUDO.estilos.size).toBe(7);
     for (const [classe, estilos] of CONTEUDO.estilos) {
       for (const [i, estilo] of estilos.entries()) {
         const { bolsa, j, estado, h } = arena(classe);
@@ -90,7 +90,7 @@ describe('vias do pentagrama', () => {
         expect(j.recursoEstilo.cargas).toBe(0);
       }
     }
-    expect(perfis.size).toBe(30);
+    expect(perfis.size).toBe(35);
   });
 
   it('acumula uma única vez por ação, guarda no clone e leva a queimadura até o impacto', () => {
@@ -198,7 +198,7 @@ describe('vias do pentagrama', () => {
 });
 
 describe('técnicas de subclasse', () => {
-  it('todas as 30 vias permitem personalizar uma skill conhecida e desfazer a escolha', () => {
+  it('todas as 35 vias permitem personalizar uma skill conhecida e desfazer a escolha', () => {
     const nomes = new Set<string>();
     for (const [classe, estilos] of CONTEUDO.estilos) {
       for (const estilo of estilos) {
@@ -220,10 +220,10 @@ describe('técnicas de subclasse', () => {
         expect(copia.tecnica).not.toBe(j.tecnica);
       }
     }
-    expect(nomes.size).toBe(30);
+    expect(nomes.size).toBe(35);
   });
 
-  it('os 60 pares têm identidade única e independem da ordem', () => {
+  it('os 70 pares têm identidade única e independem da ordem', () => {
     const nomes = new Set<string>();
     for (const [classe, estilos] of CONTEUDO.estilos) {
       const { bolsa, j } = arena(classe);
@@ -235,10 +235,10 @@ describe('técnicas de subclasse', () => {
         nomes.add(par(i).nome);
       }
     }
-    expect(nomes.size).toBe(60);
+    expect(nomes.size).toBe(70);
   });
 
-  it('alcança e ativa os 60 híbridos com 144 pontos distribuídos entre os dois atributos principais', () => {
+  it('alcança e ativa os 70 híbridos com 144 pontos distribuídos entre os dois atributos principais', () => {
     const vistas = new Set<string>();
     for (const [classe, estilos] of CONTEUDO.estilos) {
       for (const [i, a] of estilos.entries()) for (const b of estilos.slice(i + 1)) {
@@ -260,7 +260,7 @@ describe('técnicas de subclasse', () => {
         defenderTecnica(u, alvo, 3, 2, true);
       }
     }
-    expect(vistas.size).toBe(60);
+    expect(vistas.size).toBe(70);
   });
 
   it('executa o básico da arma em paralelo sem substituir a conjuração', () => {

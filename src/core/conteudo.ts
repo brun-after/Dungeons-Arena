@@ -23,6 +23,8 @@ import ressonanciasJson from '../data/ressonancias.json';
 import { lerRessonancias, type Ressonancia } from '../combat/ressonancias-dados';
 import movimentosJson from '../data/movimentos.json';
 import druidaJson from '../data/druida.json';
+import artificeJson from '../data/artifice.json';
+import { conferirArtifice, lerArtifice, type DadosArtifice } from '../combat/artifice/dados';
 import { conferirDruida, lerDruida, type DadosDruida } from '../combat/druida/dados';
 import pecasJson from '../data/pecas.json';
 import sorteioJson from '../data/equipamento-sorteio.json';
@@ -127,6 +129,8 @@ export interface Conteudo {
   movimentos: ReadonlyMap<string, readonly MovimentoDaClasse[]>;
   /** Marco 61 (12/12/2026, D-223): as formas do Druida (data/druida.json). */
   druida: DadosDruida;
+  /** Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice (data/artifice.json). */
+  artifice: DadosArtifice;
   /** Marco 46 (16/11/2026, D-189): propósitos, estilos e efeitos das peças de armadura (data/pecas.json). */
   pecas: RegrasDePecas;
   /** Marco 47 (20/11/2026, D-190): o sorteio das peças de armadura, para a vitrine e o loot (data/equipamento-sorteio.json). */
@@ -230,6 +234,12 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
     if (h.definicoes.has(id)) ul.erros.push(`ultimates.json: "${id}" já existe em skills.json`);
     h.definicoes.set(id, def);
   }
+  // Marco 63 (D-239): os golpes dos construtos e das máquinas do Artífice.
+  const af63 = lerArtifice(artificeJson);
+  for (const [id, def] of af63.definicoes) {
+    if (h.definicoes.has(id)) af63.erros.push(`artifice.json: "${id}" já existe`);
+    h.definicoes.set(id, def);
+  }
   const p = lerPresets(fontes.inimigos);
   const c = lerClasses(fontes.classes);
   const it = lerItens(fontes.itens);
@@ -268,7 +278,7 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
     for (const x of m.cai.presets) if (!p.presets.has(x)) md.erros.push(`forja ${m.id}: preset desconhecido "${x}"`);
     for (const x of m.cai.dimensoes) if (!dm.dimensoes.has(x)) md.erros.push(`forja ${m.id}: dimensão desconhecida "${x}"`);
   }
-  const erros = [...aq.erros, ...nt.erros, ...dm.erros, ...conferirDimensoes(dm.dimensoes, p.presets), ...nu.erros, ...ul.erros, ...tm.erros, ...af.erros, ...ar.erros, ...h.erros, ...p.erros, ...c.erros, ...it.erros, ...ib.erros, ...el.erros, ...ia.erros, ...cm.erros, ...fo.erros, ...cj.erros, ...es.erros, ...pa.erros, ...cb.erros, ...cp.erros, ...ca.erros, ...mv.erros, ...dr.erros, ...conferirDruida(dr.druida, (id) => h.definicoes.has(id)), ...pc.erros, ...lj.erros, ...rs.erros, ...rb.erros, ...mi.erros, ...og.erros, ...fj.erros, ...md.erros];
+  const erros = [...aq.erros, ...nt.erros, ...dm.erros, ...conferirDimensoes(dm.dimensoes, p.presets), ...nu.erros, ...ul.erros, ...tm.erros, ...af.erros, ...ar.erros, ...h.erros, ...p.erros, ...c.erros, ...it.erros, ...ib.erros, ...el.erros, ...ia.erros, ...cm.erros, ...fo.erros, ...cj.erros, ...es.erros, ...pa.erros, ...cb.erros, ...cp.erros, ...ca.erros, ...mv.erros, ...dr.erros, ...conferirDruida(dr.druida, (id) => h.definicoes.has(id)), ...af63.erros, ...(ul.ultimates.size > 0 ? conferirArtifice(af63.artifice, h.definicoes, ul.ultimates) : []), ...pc.erros, ...lj.erros, ...rs.erros, ...rb.erros, ...mi.erros, ...og.erros, ...fj.erros, ...md.erros];
   // Marco 46 (D-189): o propósito e o estilo escolhidos nos itens fixos existem em pecas.json.
   for (const item of it.itens.values()) {
     if (item.proposito !== undefined && !pc.pecas.propositos.has(item.proposito)) erros.push(`item ${item.id}: propósito desconhecido "${item.proposito}"`);
@@ -409,6 +419,7 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
       ressonancias: rs.ressonancias,
       movimentos: mv.movimentos,
       druida: dr.druida,
+      artifice: af63.artifice,
       pecas: pc.pecas,
       sorteio: lj.sorteio,
       regrasDeBuff: rb.regras,

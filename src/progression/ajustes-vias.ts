@@ -35,6 +35,12 @@ export const AJUSTES_VIAS: Readonly<Record<string, ReturnType<typeof via>>> = {
   artifice: via(8, 8, 11000),
   condensador: via(4, 3, 12000),
   andarilho_de_prata: via(8, 9, 10500),
+  // Marco 63 (23/12/2026, D-239): o Artífice.
+  canhoneiro: via(6, 4, 11500),
+  blindado: via(4, 6, 12000),
+  engenheiro_de_campo: via(5, 5, 11000),
+  mecanico: via(5, 6, 11500),
+  sucateiro: via(8, 4, 10000),
 };
 
 // A dupla substitui os bônus da postura enquanto durar. Não se somam dois
@@ -44,6 +50,17 @@ function dupla(dano: number, protecao: number, intervaloMs: number) {
 }
 
 export const AJUSTES_DUPLAS: Readonly<Record<string, ReturnType<typeof dupla>>> = {
+  // Marco 63 (D-239): o Artífice.
+  'Casamata': dupla(8, 8, 2200),
+  'Linha de Tiro': dupla(7, 5, 2300),
+  'Pólvora Fresca': dupla(6, 6, 2300),
+  'Metralha': dupla(9, 5, 2200),
+  'Praça-forte': dupla(5, 7, 2400),
+  'Oficina Blindada': dupla(5, 7, 2400),
+  'Couraça de Refugo': dupla(8, 7, 2200),
+  'Mestre de Obras': dupla(6, 6, 2400),
+  'Reaproveitar': dupla(7, 5, 2300),
+  'Gambiarra': dupla(7, 6, 2300),
   'Arauto do Caos': dupla(4, 7, 2400),
   'Maestro das Chamas': dupla(3, 5, 2400),
   'Bastião Solar': dupla(12, 11, 1850),

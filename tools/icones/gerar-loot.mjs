@@ -52,6 +52,8 @@ laco_das_tres_luas trompa_da_alvorada ombreira_couro bumerangue_madeira aljava_p
 retorta_compressao retorta_destilacao retorta_contencao retorta_fermentacao retorta_multiplicacao anel_vampiro
 runa_de_transmutacao essencia_vento
 `.trim().split(/\s+/);
+// Marco 63 (23/12/2026, D-239): capas feitas depois da folha original.
+const soltas = { capa_tecnoartifice: 'tools/icones/capa-artifice.webp' };
 
 const imagem = caminho => 'data:image/webp;base64,' + readFileSync(caminho, 'base64');
 const { itens, habilidades } = conteudoOficial();
@@ -95,7 +97,7 @@ const browser = await chromium.launch(existsSync(chrome) ? { executablePath: chr
 try {
   const page = await browser.newPage();
   await page.addScriptTag({ content: pintura.outputFiles[0].text });
-  const webp = await page.evaluate(async ({ origens, originais, matrizes, ficha, colunas, lado }) => {
+  const webp = await page.evaluate(async ({ origens, originais, matrizes, ficha, soltas, colunas, lado }) => {
     async function ler(url) {
       const img = new globalThis.Image();
       img.src = url;
@@ -110,6 +112,10 @@ try {
       const img = await ler(i.arte);
       quadros.set(i.id, [img, 0, 0, img.width, img.height]);
     }));
+    for (const [id, url] of soltas) {
+      const img = await ler(url);
+      quadros.set(id, [img, 0, 0, img.width, img.height]);
+    }
     const tela = globalThis.document.createElement('canvas');
     tela.width = colunas * lado;
     tela.height = Math.ceil(ficha.length / colunas) * lado;
@@ -143,7 +149,7 @@ try {
     }
     return tela.toDataURL('image/webp', .76).split(',')[1];
   }, {
-    origens, ficha, colunas, lado, originais: imagem('tools/icones/originais-loot.webp'),
+    origens, ficha, soltas: Object.entries(soltas).map(([id, arte]) => [id, imagem(arte)]), colunas, lado, originais: imagem('tools/icones/originais-loot.webp'),
     matrizes: imagem('src/assets/gravuras/matrizes-64.webp'),
   });
   mkdirSync(destino, { recursive: true });

@@ -13,6 +13,8 @@ export interface Nota {
 // Lista editorial pública. Cada mudança tem identidade própria, mesmo na mesma versão.
 // Não incluir segredos nem notas técnicas no cliente. Ver docs/TUTORIAIS.md.
 export const notas: readonly Nota[] = [
+  { id:'artifice-chegou', data:'23/12/2026', tema:'tecnoartifice', licao:'canhao',
+    texto:'Chegou o Artífice, a classe da tecnomagia. Vista ou plante os construtos, encaixe duas peças, empreste-as ao grupo e monte máquinas que qualquer aliado pode pilotar.' },
   { id:'retorta-trampolim', data:'21/12/2026', tema:'alquimista', licao:'dose',
     texto:'Salto explosivo deixa um trampolim por 6 s. Você e aliados podem quicar no lugar ou saltar em uma direção. Inimigos saltam para os lados.' },
   { id:'retorta-inimigos-grudados', data:'21/12/2026', tema:'alquimista', licao:'resina',

@@ -7,6 +7,7 @@ import './arqueiro.mjs';
 import './necromante.mjs';
 import './aventureiro.mjs';
 import './alquimista.mjs';
+import './tecnoartifice.mjs';
 
 const raiz = process.argv[2];
 const json = {

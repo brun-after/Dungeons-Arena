@@ -32,7 +32,8 @@ import { golpesExtras, noEsqueletoDaBiblioteca, REACOES } from './golpes-extras'
 import { fundirPecas, malhasDe } from './fundir-pecas';
 import { BATIDA_DO_VOO_MS, FRACAO_PLANAR, fracaoDaVolta, peloGolpe, SEM_PASSO, PERFIL_PADRAO, PERFIS_DE_GOLPE, progressoDoGolpe, semAVolta, voltaDoGolpe, type PerfilDoGolpe } from '../quadros-personagem';
 const saida = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 2;
-import { PECAS_DE_ARMADURA } from '../equipamento-3d';
+import { ehNucleo, PECAS_DE_ARMADURA } from '../equipamento-3d';
+import { flutuarNucleos } from './nucleos-do-artifice';
 import { definirDetalhe, type PecaSombria } from './armaduras-sombrias';
 import { encaixeDaCabeca, grauDaChave, montarVesteViva, realcar } from './vestes-vivas';
 import { aplicarVento, avancarVento, novoEstadoDeVento, novosUniformes, type EstadoDoVento, type UniformesDeVento } from './skin-pano';
@@ -550,6 +551,7 @@ export class ElencoVivo {
     if (p.estado === 'voar') a.raiz.position.y += this.acimaDoChao(a);
     posarNaSela(a.raiz, p.estado === 'montar', this.camera); // D-188, adendo: as pernas abraçam o lobo e o urso.
     if (a.emPe.length > 0 || a.bainha) this.endireitar(a,p);
+    if (p.arma && ehNucleo(p.arma.modelo)) flutuarNucleos(a.raiz, a.extras, p); // Marco 63 (D-239)
     if (!a.sinaisRetorta && retortaAtiva(p.retorta, p.instanteRetorta)) {
       a.sinaisRetorta = new SinaisDaRetorta(this.acervoRetorta ??= new AcervoDaRetorta(), a.raiz, a.esqueleto, a.base.escala, a.base.largura);
     }

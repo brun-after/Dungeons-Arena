@@ -1,8 +1,9 @@
+import { atravessarCampos, camposDeTiro, freioDoTiro } from './artifice/defesa';
 import { impactoDaPonta } from './flechas';
 import { moldarTerra } from './relevo-temporario';
 import { interagirComBomba } from './alquimista/bombas';
 import { conduzirPavio, guiarPeloEnxofre, prepararTiroAlquimico } from './alquimista/oficio-comum';
-import { muralhaEm } from './tatica';
+import { muralhaPara } from './artifice/parede';
 import { marcarTrajeto } from '../entities/criaturas/trilhas';
 // Projéteis (§2.7, etapa 4): ação pendente da simulação. Seguem em linha reta a partir do
 // lançamento; colidem durante a viagem com o primeiro hostil (pela relação do lançador),
@@ -145,11 +146,21 @@ function conduzirAgulha(estado: EstadoJogo, p: Projetil, dtMs: number): void {
   p.dirY = Math.sin(a);
 }
 
+/** Marco 63 (23/12/2026, D-239): o tiro inimigo que para na parede plantada fere o construto. */
+function ferirParede(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, hab: Habilidade, corpoId: string, saida: EventoSimulacao[]): void {
+  const corpo = buscarEntidade(estado, corpoId);
+  if (!corpo || !vivo(corpo) || p.atingidos.includes(corpo.id)) return;
+  p.atingidos.push(corpo.id);
+  const fonte: FonteDeDano = { id: p.donoId, equipe: p.equipeDono, bonusAtributo: p.bonusAtributo, carisma: p.carisma, multRolagem: p.multRolagem, potencia: p.potencia, multDano: p.multDano, multCura: p.multCura };
+  aplicarImpacto(estado, ctx, corpo, { acaoId: p.acaoId, fonte, hab, projetil: p, indice: p.atingidos.length - 1 }, saida);
+}
+
 export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number): void {
   const restantes: Projetil[] = [];
+  const campos = camposDeTiro(estado, ctx); // Marco 63 (D-239): o ruído, os domos e as lentes do Artífice.
   // Os criados no meio do passo (ricochetes, o irmão do divisor, os estilhaços) entram no fim e andam no mesmo tick.
   for (const p of estado.projeteis) {
-    let distancia = (p.velocidade * dtMs) / 1000;
+    let distancia = (p.velocidade * dtMs * (campos ? freioDoTiro(estado, ctx, campos, p) : 1)) / 1000;
     let interceptacao: { interceptadoPor: string; defesa?: string } | undefined;
     let fim: 'acertou' | 'parede' | 'expirou' | null = null;
     const original = resolverHabilidade(ctx, p.chave);
@@ -191,12 +202,19 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         fim = 'parede';
         break;
       }
-      if (p.var?.fase !== 'volta' && !passaPorCima(p) && (!atravessavelPorTiro(ctx.fase, cx, cy) || muralhaEm(estado, cx, cy) || subiuDemais)) {
+      if (campos && atravessarCampos(estado, ctx, campos, p, saida)) {
+        fim = 'parede';
+        break;
+      }
+      const muralha = muralhaPara(estado, ctx, cx, cy, buscarEntidade(estado, p.donoId));
+      if (p.var?.fase !== 'volta' && !passaPorCima(p) && (!atravessavelPorTiro(ctx.fase, cx, cy) || muralha || subiuDemais)) {
+        // D-239: a parede do construto sente o tiro.
+        if (muralha?.construto && hab) ferirParede(estado, ctx, p, hab, muralha.construto, saida);
         if (variacao && naParede(estado, ctx, p, variacao, ultimoPasso, saida)) {
           ultimoPasso = 0;
           continue;
         }
-        if (!subiuDemais && !muralhaEm(estado, cx, cy)) quebrouNoCaminho(estado, ctx, p, cx, cy, saida);
+        if (!subiuDemais && !muralha) quebrouNoCaminho(estado, ctx, p, cx, cy, saida);
         fim = 'parede';
         break;
       }

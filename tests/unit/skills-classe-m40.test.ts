@@ -18,7 +18,8 @@ describe('as skills de classe (D-159)', () => {
     for (const c of CONTEUDO.classes.values()) {
       // Marco 40 (D-165): o Aventureiro tem 7; marco 61 (D-223): as 7 formas do Druida.
       // Marco 60 (D-215): o Alquimista tem os 7 círculos e nenhuma saída.
-      expect(c.exclusivas, c.id).toHaveLength(c.id === 'aventureiro' || c.id === 'alquimista' ? 7 : 6);
+      // Marco 63 (D-239): o Artífice tem os 7 construtos e nenhuma saída.
+      expect(c.exclusivas, c.id).toHaveLength(['aventureiro', 'alquimista', 'tecnoartifice'].includes(c.id) ? 7 : 6);
       const estilos = obter(CONTEUDO.estilos.get(c.id)).map((e) => e.id);
       for (const id of c.exclusivas) {
         const def = obter(CONTEUDO.definicoes.get(id));
@@ -35,7 +36,7 @@ describe('as skills de classe (D-159)', () => {
   it('as que saíram ficam da classe, fora do kit e sem livro', () => {
     for (const c of CONTEUDO.classes.values()) {
       // D-188: no Aventureiro, a Troca de companheiro também saiu (virou o Shift; marco 61, a forma é a própria skill).
-      expect(c.saidas, c.id).toHaveLength(c.id === 'alquimista' ? 0 : 2);
+      expect(c.saidas, c.id).toHaveLength(['alquimista', 'tecnoartifice'].includes(c.id) ? 0 : 2);
       for (const id of c.saidas) {
         expect(c.exclusivas).not.toContain(id);
         expect([...CONTEUDO.itens.values()].some((i) => i.ensina === id)).toBe(false);

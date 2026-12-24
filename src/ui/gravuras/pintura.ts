@@ -1,6 +1,7 @@
 import { MATRIZES, MATERIAIS, type Matriz } from './matrizes';
 import type { Plano } from './plano';
 import { pintarSigilo } from './sigilos';
+import { pintarRunaDaTecnomagia } from './tecnomagia';
 
 const cores: Record<string, string> = {
   gelo: '#84cbff', raio: '#ffd438', fogo: '#fc4d19', veneno: '#92d63c', trevas: '#ac75ec',
@@ -172,6 +173,9 @@ export function pintarGravura(atlas: HTMLImageElement, p: Plano, circular: boole
       tingir(p.tinta);
       break;
   }
+
+  // Sem elemento, o vidro da tecnomagia é o violeta da classe.
+  if (p.runa) pintarRunaDaTecnomagia(c, p.runa, cores[p.tinta] ?? '#e7b4ff');
 
   // O terceiro ingrediente modifica o contorno, o rastro ou o centro livre.
   if (!p.sigilo) switch (p.eco) {

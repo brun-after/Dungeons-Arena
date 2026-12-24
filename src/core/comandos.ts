@@ -7,7 +7,9 @@ import type { Elemento } from '../combat/elementos';
 import type { Slot } from '../modos/modo';
 
 export type EntidadeId = string;
-export type InteracaoMontaria = { t: 'interagir'; montaria: 'pedir' | 'aceitar' | 'sair'; alvo: EntidadeId; objetoId?: never };
+export type InteracaoMontaria = { t: 'interagir'; montaria: 'pedir' | 'aceitar' | 'sair'; alvo: EntidadeId; objetoId?: never; tecno?: never };
+/** Marco 63 (23/12/2026, D-239): a tecla de interagir sobre um construto ou uma máquina do Artífice (`alvo`: o corpo, o piloto ou quem pediu). */
+export type InteracaoTecnomagia = { t: 'interagir'; tecno: 'vestir' | 'devolver' | 'entrar' | 'sair' | 'pedir' | 'aceitar'; alvo: EntidadeId; objetoId?: never; montaria?: never };
 
 export interface Celula {
   x: number;
@@ -38,8 +40,9 @@ export type Comando =
   | { t: 'desequipar'; slot: Slot }
   | { t: 'distribuirPontos'; pontos: Partial<Atributos> }
   | { t: 'distribuirPonto'; atributo: keyof Atributos }
-  | { t: 'interagir'; objetoId?: string; montaria?: never }
+  | { t: 'interagir'; objetoId?: string; montaria?: never; tecno?: never }
   | InteracaoMontaria
+  | InteracaoTecnomagia
   /** Ajuste de 16/10/2026 (D-067): abriu a mochila (gasta a carga de refúgio, se houver). */
   | { t: 'abrirMenu' }
   /** Marco 53 (D-203): a mochila fechou; o que o jogador soltou nela fica recolhível em 5 s. */

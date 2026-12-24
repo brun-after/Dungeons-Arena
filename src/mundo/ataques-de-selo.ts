@@ -4,6 +4,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { inteiro } from '../core/rng';
 import { ticksDe } from '../core/tempo';
 import { aplicarEfeito, imuneADano, sofrerDano } from '../combat/efeitos';
+import { repartirDano } from '../combat/artifice/defesa';
 import { resistenciaPct } from '../combat/elementos';
 import { vivo, type Entidade } from '../entities/entidade';
 import { aliadoDoEscudo, protege, type ElementoDeSelo } from './selos';
@@ -18,7 +19,7 @@ function acertar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, elemen
   origemId: string, saida: EventoSimulacao[], aplicarEstado: boolean): void {
   if (imuneADano(e, estado.tick)) return;
   const fator = Math.max(0, 1 - resistenciaPct(ctx, e, elemento, estado.tick) / 100);
-  sofrerDano(e, e.controlador === 'ia' ? 12 : 24, estado.tick, fator);
+  sofrerDano(e, repartirDano(ctx, e, e.controlador === 'ia' ? 12 : 24), estado.tick, fator);
   const efeito = ctx.conteudo.elementos.get(elemento)?.estado;
   if (e.hp <= 0) {
     if (invasor(e)) e.abatidoPorSelo = origemId.slice(5);

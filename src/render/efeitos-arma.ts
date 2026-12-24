@@ -28,9 +28,9 @@ const INTERVALO_GIRO_MS = 40;
 const GIRO_MS = DURACAO_GOLPE.giro;
 
 /** Marco 27 (D-126): os golpes de longe (disparo, arremesso, leitura) não deixam rastro de arma no alvo. */
-const deLonge = (g: Golpe): g is 'disparo' | 'arremesso' | 'leitura' => g === 'disparo' || g === 'arremesso' || g === 'leitura';
+const deLonge = (g: Golpe): g is 'disparo' | 'arremesso' | 'leitura' | 'nucleo' => g === 'disparo' || g === 'arremesso' || g === 'leitura' || g === 'nucleo';
 
-const RASTRO: Readonly<Record<Exclude<Golpe, 'disparo' | 'giro' | 'arremesso' | 'leitura'>, NomePreset>> = {
+const RASTRO: Readonly<Record<Exclude<Golpe, 'disparo' | 'giro' | 'arremesso' | 'leitura' | 'nucleo'>, NomePreset>> = {
   corte: 'golpe_corte',
   corte_pesado: 'golpe_machado',
   contundente: 'golpe_esmagar',

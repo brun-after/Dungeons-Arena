@@ -13,22 +13,23 @@ import type { Entidade } from '../entities/entidade';
 import { baseDaArma } from './buffs';
 
 // Marco 61 (12/12/2026, D-223): as garras do Druida; o arremesso fica sem classe dona (só o empréstimo).
-export const FAMILIAS_DE_ARMA = ['lamina', 'arco', 'tomo', 'cajado', 'arremesso', 'ombreira', 'garras'] as const;
+// Marco 63 (23/12/2026, D-239): o Núcleo flutuante do Artífice.
+export const FAMILIAS_DE_ARMA = ['lamina', 'arco', 'tomo', 'cajado', 'arremesso', 'ombreira', 'garras', 'nucleo'] as const;
 export type FamiliaDeArma = (typeof FAMILIAS_DE_ARMA)[number];
 
 /** A passiva de classe que a família alimenta (e que se perde em parte sem ela). */
-export const PASSIVAS_DE_FAMILIA = ['cura', 'alcance', 'elemental', 'servos', 'pergaminhos', 'circulos', 'garras'] as const;
+export const PASSIVAS_DE_FAMILIA = ['cura', 'alcance', 'elemental', 'servos', 'pergaminhos', 'circulos', 'garras', 'conserto'] as const;
 export type PassivaDeFamilia = (typeof PASSIVAS_DE_FAMILIA)[number];
 
 /** A fração da passiva que a arma dá a quem é de outra classe. */
-export const EMPRESTIMOS = ['curaAoAbater', 'recargaLenta', 'basicoElemental', 'reanimar', 'invocacaoDuracao', 'curaAoBater', 'reacaoEmCadeia'] as const;
+export const EMPRESTIMOS = ['curaAoAbater', 'recargaLenta', 'basicoElemental', 'reanimar', 'invocacaoDuracao', 'curaAoBater', 'reacaoEmCadeia', 'destrocosAoAbater'] as const;
 export type Emprestimo = (typeof EMPRESTIMOS)[number];
 
 /**
  * Marco 24 (25/10/2026, D-098): a natureza do golpe de cada arma, para a animação e o rastro (só apresentação). Marco 27:
  * o arremesso (bumerangue) e a leitura (o tomo aberto na mão).
  */
-export const GOLPES_DE_ARMA = ['corte', 'corte_pesado', 'contundente', 'contundente_leve', 'estocada', 'estocada_rapida', 'disparo', 'arremesso', 'leitura', 'garra'] as const;
+export const GOLPES_DE_ARMA = ['corte', 'corte_pesado', 'contundente', 'contundente_leve', 'estocada', 'estocada_rapida', 'disparo', 'arremesso', 'leitura', 'garra', 'nucleo'] as const;
 export type GolpeDeArma = (typeof GOLPES_DE_ARMA)[number];
 
 export interface DefinicaoFamilia {

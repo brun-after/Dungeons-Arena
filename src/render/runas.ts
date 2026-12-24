@@ -75,6 +75,22 @@ export const RUNAS: Readonly<Record<string, Runa>> = {
       ...espelhar(arco(50, 46, 40, 82, 0, [1, 6.5, 0.5]), losango(90, 36, 4, 5)),
     ],
   },
+  // O Artífice (marco 63, 23/12/2026, D-239): a engrenagem aberta em duas, presa por um eixo, com a alma no meio dela.
+  tecnoartifice: {
+    cor: 0xd86fb8,
+    tracos: [
+      losango(50, 50, 8, 12),
+      forma([50, 3], [57, 16], [50, 27], [43, 16]),
+      forma([50, 97], [57, 84], [50, 73], [43, 84]),
+      ...espelhar(
+        arco(50, 50, 29, -66, 66, [1, 9, 1]),
+        talho([8, 5], [76, 50], [97, 50]),
+        talho([7, 4.5], [70, 30], [86, 14]),
+        talho([7, 4.5], [70, 70], [86, 86]),
+        talho([0.5, 4, 0.5], [58, 38], [66, 50], [58, 62]),
+      ),
+    ],
+  },
   // O Druida (marco 61): a galhada, o tronco e a raiz em garras, com a alma entre os galhos.
   aventureiro: {
     cor: 0x3f9d8f,

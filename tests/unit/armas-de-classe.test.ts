@@ -31,13 +31,13 @@ function personagem(classe: string, principal: string | null, secundaria: string
 }
 
 describe('as armas de classe', () => {
-  it('cada classe tem 8 armas, cada uma com o seu básico e uma variação própria', () => {
+  it('cada classe tem 8 armas (o Artífice, 9 Núcleos), cada uma com o seu básico e uma variação própria', () => {
     const armas = [...CONTEUDO.itensComFormas.bases.values()].filter((b) => b.arma && CONTEUDO.armas.armas.has(b.arma));
-    for (const f of FAMILIAS_DE_ARMA) expect(armas.filter((b) => CONTEUDO.armas.armas.get(b.arma ?? '')?.familia === f)).toHaveLength(8);
+    for (const f of FAMILIAS_DE_ARMA) expect(armas.filter((b) => CONTEUDO.armas.armas.get(b.arma ?? '')?.familia === f)).toHaveLength(f === 'nucleo' ? 9 : 8);
     const basicos = armas.map((b) => obter(CONTEUDO.armas.armas.get(b.arma ?? '')).basico);
     // Marco 60 (D-215): mais as 8 do Alquimista (ombreiras e porta-frascos). Marco 61 (D-223): mais as 8 garras do
-    // Druida; os arremessáveis ficam no jogo, sem classe.
-    expect(new Set(basicos).size).toBe(56);
+    // Druida; os arremessáveis ficam no jogo, sem classe. Marco 63 (D-239): mais os 9 Núcleos.
+    expect(new Set(basicos).size).toBe(65);
     for (const id of basicos) {
       const h = obter(CONTEUDO.habilidades.get(id));
       expect(h.escalaRolagem?.length, id).toBeGreaterThan(0);

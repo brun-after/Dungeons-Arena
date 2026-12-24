@@ -326,6 +326,55 @@
       ],
       "geralInicial": "chuva_veneno",
       "saidas": []
+    },
+    {
+      "id": "tecnoartifice",
+      "runaPadrao": "psiquico",
+      "poderPct": 96,
+      "nome": "Artífice",
+      "hpBase": 66,
+      "defesa": 1,
+      "classe": "conjurador",
+      "atributos": {
+        "vontade": 8,
+        "destreza": 11,
+        "constituicao": 12,
+        "inteligencia": 13,
+        "sabedoria": 11,
+        "carisma": 9
+      },
+      "ataqueBasico": "nucleo_cobre",
+      "afinidades": [
+        {
+          "tag": "magico",
+          "danoPct": 20,
+          "custoPct": -10
+        }
+      ],
+      "modelo": "tecnoartifice",
+      "descricao": "classe.tecnoartifice.descricao",
+      "itensIniciais": [
+        {
+          "id": "pocao_vida",
+          "qtd": 2
+        }
+      ],
+      "armaInicial": "nucleo_de_cobre",
+      "exclusivas": [
+        "construto_canhao",
+        "construto_barreira",
+        "construto_bobina",
+        "construto_fole",
+        "construto_braco",
+        "construto_serra",
+        "construto_lente"
+      ],
+      "iniciais": [
+        "construto_canhao",
+        "construto_barreira"
+      ],
+      "geralInicial": "telecinese_arremesso",
+      "saidas": []
     }
   ]
 }

@@ -58,9 +58,14 @@ Consulte os [parâmetros e resultados por estilo e dupla](BALANCEAMENTO-VIAS.md)
 | Druida | Pergaminhista | Códice | Releitura |
 | Alquimista | Demolidor | Pavio de Demolição | Estilhaço Dorsal |
 | Alquimista | Mutagênico | Metabolismo Duplo | Muda de Pele |
-| Alquimista | Artífice | Distribuidor | Escolta |
+| Alquimista | Provedor | Distribuidor | Escolta |
 | Alquimista | Destilador | Decantação | Solvente |
 | Alquimista | Volátil | Bocal Reversível | Escape Lateral |
+| Artífice | Canhoneiro | Fogo Casado | Tiro de Cerco |
+| Artífice | Blindado | Couraça Fechada | Placa Extra |
+| Artífice | Engenheiro de Campo | Canteiro | Estaca |
+| Artífice | Mecânico | Revisão Geral | Óleo Santo |
+| Artífice | Sucateiro | Ímã de Sucata | Lasca Viva |
 
 ## Combinações híbridas
 
@@ -117,12 +122,22 @@ Consulte os [parâmetros e resultados por estilo e dupla](BALANCEAMENTO-VIAS.md)
 | Druida | Implacável + Pergaminhista | Lâmina de Papel |
 | Druida | Sobrevivente + Pergaminhista | Ermitão |
 | Alquimista | Demolidor + Mutagênico | Carne de Cerco |
-| Alquimista | Demolidor + Artífice | Sapador |
+| Alquimista | Demolidor + Provedor | Sapador |
 | Alquimista | Demolidor + Destilador | Fratura Dirigida |
 | Alquimista | Demolidor + Volátil | Salto de Mina |
-| Alquimista | Mutagênico + Artífice | Simbiose |
+| Alquimista | Mutagênico + Provedor | Simbiose |
 | Alquimista | Mutagênico + Destilador | Antídoto Reverso |
 | Alquimista | Mutagênico + Volátil | Exalação |
-| Alquimista | Artífice + Destilador | Ampola Bipartida |
-| Alquimista | Artífice + Volátil | Turbina de Escolta |
+| Alquimista | Provedor + Destilador | Ampola Bipartida |
+| Alquimista | Provedor + Volátil | Turbina de Escolta |
 | Alquimista | Destilador + Volátil | Destilação a Vapor |
+| Artífice | Blindado + Canhoneiro | Casamata |
+| Artífice | Canhoneiro + Engenheiro de Campo | Linha de Tiro |
+| Artífice | Canhoneiro + Mecânico | Pólvora Fresca |
+| Artífice | Canhoneiro + Sucateiro | Metralha |
+| Artífice | Blindado + Engenheiro de Campo | Praça-forte |
+| Artífice | Blindado + Mecânico | Oficina Blindada |
+| Artífice | Blindado + Sucateiro | Couraça de Refugo |
+| Artífice | Engenheiro de Campo + Mecânico | Mestre de Obras |
+| Artífice | Engenheiro de Campo + Sucateiro | Reaproveitar |
+| Artífice | Mecânico + Sucateiro | Gambiarra |

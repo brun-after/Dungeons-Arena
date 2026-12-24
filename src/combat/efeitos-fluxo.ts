@@ -1,3 +1,4 @@
+import { desviarDano } from './artifice/defesa';
 import { limiteDaHorda, prepararReservas, retirarVida } from './reserva-necromante';
 import { prepararPoderDoMorto } from './magias-horda';
 import { chaoAVista } from '../world/geografia';
@@ -290,7 +291,7 @@ export function tornarInvocacao(e: Entidade, dono: Entidade, tick: number, expir
  * dominados não dominam. Devolve se dominou.
  */
 export function tentarDominar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): boolean {
-  if (e.controlador !== 'ia' || e.invocacao?.dominado || e.invocacao?.golem) return false;
+  if (e.controlador !== 'ia' || e.invocacao?.dominado || e.invocacao?.golem || e.invocacao?.tecno) return false;
   const marca = e.efeitos.find((f) => REGISTRO_EFEITOS[f.tipo].domina && f.ateTick > estado.tick);
   const dono = marca ? buscarEntidade(estado, marca.origemId) : undefined;
   const nivelDono = dono?.invocacao?.nivelDominacao ?? 0;
@@ -337,7 +338,7 @@ export function processarFluxo(estado: EstadoJogo, ctx: ContextoSimulacao, aplic
     const inv = e.invocacao;
     if (!inv || !vivo(e)) continue;
     const dono = buscarEntidade(estado, inv.donoId);
-    const semDono = !inv.dominado && (!dono || !vivo(dono));
+    const semDono = !inv.dominado && !inv.tecno && (!dono || !vivo(dono)); // D-239: a tecnomagia cuida das dela
     if (tick >= inv.expiraTick || semDono || inv.ataquesRestantes === 0 || inv.resistenciaRestante === 0) e.hp = 0;
   }
   if (estado.rastros.length > 0) estado.rastros = estado.rastros.filter((r) => r.ateTick > tick);
@@ -538,7 +539,7 @@ export function causarDano(
   const imune = alvo.efeitos.some((f) => f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].imuneDano);
   const quem = buscarEntidade(estado, origemId);
   const fator = (quem ? extraGuerreiro(ctx, quem, alvo) : 1) * protecaoInicial(estado, ctx, alvo, quem);
-  const dano = retirarVida(alvo, imune ? 0 : Math.max(0, Math.round(valor * fator)));
+  const dano = retirarVida(alvo, desviarDano(estado, ctx, alvo, imune ? 0 : Math.max(0, Math.round(valor * fator)), undefined, quem, saida).dano);
   if (quem) pulsarAura(estado, ctx, quem, alvo, dano, saida);
   if (dano > 0) registrarParticipacao(alvo, origemId, estado.tick, ctx);
   saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: alvo.id, origemId, tipo, dano, cura: 0, mana: 0 });
