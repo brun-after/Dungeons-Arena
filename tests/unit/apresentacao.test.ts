@@ -180,7 +180,9 @@ describe('efeitos visuais como dado (D-055)', () => {
     expect([...CONTEUDO.habilidades.values()].filter(h => h.tags.includes('telecinese'))).toHaveLength(10);
     // As seis antigas do Mago continuam no catálogo como magias comuns.
     // 20/12/2026. A cabeçada de tronco e a revoada de folhas das árvores vivas.
-    expect(CONTEUDO.habilidades.size).toBe(631);
+    // Marco 63 (23/12/2026, D-236): o Artífice: 7 construtos, 9 básicos dos Núcleos, 107 golpes das peças e das máquinas
+    // e as 21 Obras-primas (42 com as etapas).
+    expect(CONTEUDO.habilidades.size).toBe(796);
     for (const h of CONTEUDO.habilidades.values()) {
       if (h.passiva) continue;
       expect(h.visual).not.toBeNull();

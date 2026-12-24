@@ -5,6 +5,7 @@ import { lancaDoMago } from '../../combat/mago';
 import { celulaOcupada, chebyshev } from '../../combat/geometria';
 import { formulaDe, idFormula } from '../../combat/alquimista/tipos';
 import { recargaRestante } from '../../combat/acao';
+import { ehPlantado, pecasDoDono } from '../../combat/artifice/estado';
 import { ticksDe } from '../../core/tempo';
 import { praticas, type Pratica } from './iniciais';
 
@@ -29,6 +30,7 @@ export function criarPratica(id: Pratica, local: string) {
   let entrou = false;
   let viuBomba = false;
   let viuNucleo = false;
+  let plantou = false;
   let terminou = '';
 
   function observar(e: EventoSimulacao) {
@@ -166,6 +168,21 @@ export function criarPratica(id: Pratica, local: string) {
         if (p && (p.a !== f || p.b)) return passo(0,'cancelar','Use Cancelar para descartar o preparo anterior e recomeçar.');
         if (p) return passo(1,idFormula(p.a));
         return passo(0,id,aguarde);
+      }
+      // Marco 63 (D-236): a volta do construto, de guardado a vestido, plantado e desmontado.
+      case 'construto_canhao':
+      case 'construto_barreira': {
+        const posta = pecasDoDono(s,local).find(p => 'construto_' + p.peca.peca === id);
+        if (posta && ehPlantado(posta.portador)) {
+          plantou = true;
+          return passo(2);
+        }
+        if (posta?.portador === j) {
+          if (plantou && id === 'construto_barreira') return concluir('Você vestiu a Barreira de volta, sem gastar recarga. Desmonte só quando ela estiver gasta ou quando o golpe em volta valer mais.');
+          return passo(1);
+        }
+        if (posta) return passo(1,id,'A peça está com um aliado. Toque para trazê-la de volta.');
+        return plantou ? concluir() : passo(0,id,aguarde);
       }
     }
   }

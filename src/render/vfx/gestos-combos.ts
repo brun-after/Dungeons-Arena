@@ -9,6 +9,7 @@ import { acima, cercar, chover, CORES as K, emVolta, estourar, fechar, lancar, s
 import { GESTOS_DOS_OFICIOS } from './gestos-oficios';
 import { GESTOS_DA_ALQUIMIA } from './gestos-alquimia';
 import { GESTOS_DO_DRUIDA } from './gestos-druida';
+import { GESTOS_DO_ARTIFICE } from './gestos-artifice';
 import { elastica, sai } from './pincel';
 
 export const GESTOS_DOS_COMBOS: Readonly<Record<string, Gesto>> = {
@@ -116,5 +117,6 @@ export const GESTOS_DOS_COMBOS: Readonly<Record<string, Gesto>> = {
   ...GESTOS_DA_ALQUIMIA,
   // Marco 61 (12/12/2026, D-223): os 20 do Druida.
   ...GESTOS_DO_DRUIDA,
+  ...GESTOS_DO_ARTIFICE,
 };
 

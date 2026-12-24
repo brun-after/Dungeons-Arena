@@ -92,6 +92,25 @@ export const cursos = {
       { id:'apoio', titulo:'Avançar em dupla', alvo:'barra', treino:['circulo_petrificacao','aliado'], texto:'Selecione um aliado antes de confirmar o frasco. Ele ganha ataques imbuídos e leva a bomba por até seis segundos. Detone quando ele alcançar o grupo. Se o tempo acabar, a bomba cai e aguarda o comando.' },
     ], estilos:['prismatico','hermetico'],
   },
+  // Marco 63 (23/12/2026, D-236): o Artífice.
+  tecnoartifice: {
+    mecanicas: [
+      iniciais.construto_canhao, iniciais.construto_barreira,
+      { id:'sucata', titulo:'Arremesse a sucata', alvo:'barra', treino:['construto_canhao','construto_canhao','construto_canhao','telecinese_arremesso'],
+        texto:'Vista, plante e desmonte o Canhão perto do inimigo. Ele deixa cinco destroços no chão por 20 segundos. Use Arremesso em Massa para lançar todos no alvo. Os destroços levam a runa da peça.' },
+      { id:'encaixe', titulo:'Encaixe duas peças', alvo:'barra', treino:['construto_canhao','construto_barreira'],
+        texto:'Com as duas peças no corpo, elas se encaixam e viram um equipamento novo. O mesmo acontece se você plantar as duas a até uma célula de distância. Separadas, cada uma trabalha por conta própria.' },
+      { id:'aliado', titulo:'Empreste uma peça', alvo:'barra',
+        texto:'Plante um construto perto de alguém do grupo. O aliado encosta nele e usa a tecla de interagir para vestir. Para trazer a peça de volta, toque no botão dela, de qualquer distância.' },
+      { id:'obra', titulo:'Monte a Obra-prima', alvo:'barra',
+        texto:'A ultimate une as suas duas peças numa máquina por 12 segundos, com você dentro. Quem está nela leva só 10% do dano, e as teclas das peças viram os golpes dela. Toque na ultimate de novo para sair. Vazia, a máquina luta sozinha, e qualquer aliado do grupo pode entrar.' },
+    ],
+    planos: [
+      { id:'ninho', titulo:'Segurar uma passagem', alvo:'barra', treino:['construto_canhao','construto_canhao'], texto:'Plante as duas peças juntas na entrada e fique atrás delas. Os seus ataques básicos consertam o que está perto. Desmonte quando o grupo inimigo chegar.' },
+      { id:'avanco', titulo:'Avançar vestido', alvo:'movimento', texto:'Plante uma peça à frente e use Deslize de Engate para passar por ela. Você a veste sem parar e já chega com o encaixe pronto.' },
+      { id:'oficina', titulo:'Equipar o grupo', alvo:'barra', texto:'Plante a Barreira ao lado de quem segura a linha de frente e deixe que ele a vista. Fique com o Canhão e conserte os dois de longe.' },
+    ], estilos:['canhoneiro','engenheiro_de_campo'],
+  },
   arqueiro: {
     mecanicas: [
       iniciais.flecha_perfurante, iniciais.chuva_de_flechas,

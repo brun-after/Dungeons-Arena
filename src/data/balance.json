@@ -26,6 +26,7 @@
       "_doc": "Marco 63 (23/12/2026, D-236): os construtos e as máquinas do Artífice (combat/artifice/). Guia em docs/ARTIFICE.md.",
       "integridadePct": 25,
       "absorveVestidaPct": 15,
+      "bloqueioPct": 100,
       "desgastePctPorS": 4,
       "consertoPct": 3,
       "consertoRaio": 6,
@@ -41,7 +42,7 @@
         "duracaoMs": 20000,
         "estadoPct": 50
       },
-      "danoConstrutoPct": 100,
+      "danoConstrutoPct": 112,
       "danoPlantadoPct": 62,
       "desmontePct": 100,
       "recargaAoQuebrarMs": 8000,

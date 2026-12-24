@@ -3,7 +3,7 @@
 export const textosArtifice = {
   'classe.tecnoartifice.descricao': 'Engenheiro de tecnomagia: tira peças de latão da manga, veste-as ou as planta no chão, e delas monta máquinas de guerra. Um Núcleo flutuante bate por ele e mantém tudo aceso.',
   'classe.tecnoartifice.estilo': 'Estilo: decide a cada luta o que vai no corpo e o que fica no chão. Duas peças se encaixam e viram uma terceira. O que quebra vira sucata, e a sucata ele arremessa.',
-  'classe.tecnoartifice.dom': 'Sete construtos, dois na barra. Apertar veste a peça; apertar de novo a planta na mira; apertar mais uma vez a desmonta num golpe em volta, que deixa destroços para o Arremesso em Massa. Pise na peça plantada para vestir de novo. Aliados do grupo também vestem as peças e as máquinas.',
+  'classe.tecnoartifice.dom': '7 construtos, 2 na barra. Apertar veste a peça; apertar de novo a planta na mira; apertar mais uma vez a desmonta num golpe em volta, que deixa destroços para o Arremesso em Massa. Pise na peça plantada para vestir de novo. Aliados do grupo também vestem as peças e as máquinas.',
   'visualExtra.classe.tecnoartifice': 'Na sua mão, ela é do Artífice: uma engrenagem acesa trava no alvo e solta limalha.',
 
   // As peças e a máquina na tela.
@@ -61,6 +61,32 @@ export const textosArtifice = {
   'marco.consertoAliadosPct': '{valor}% do que o Núcleo conserta também cura os aliados perto',
   'marco.destrocosExtras': 'cada peça que cai deixa mais {valor} destroço(s)',
   'marco.arremessoPct': 'o Arremesso em Massa com sucata bate {valor}% mais',
+
+  // Os movimentos.
+  'movimento.deslize_de_engate': 'Deslize de Engate',
+  'movimento.deslize_de_engate.texto': 'O Núcleo vira uma prancha e você desliza na direção da mira. Se passar por um construto plantado, veste sem parar. Se passar por dois, sai com o encaixe.',
+  'movimento.monorroda': 'Monorroda',
+  'movimento.monorroda.texto': 'O Núcleo abre numa roda e você viaja sentado dentro dela. Os construtos plantados a até 5 células vão junto e descem na chegada. Atacar ou ser atingido tira a velocidade.',
+  'movimento.remanejar': 'Remanejar',
+  'movimento.remanejar.texto': 'Seus construtos plantados voam até a mira. Se chegam juntos, encaixam.',
+
+  // As narrativas das peças e dos Núcleos.
+  'narrativa.skill.construto_canhao': 'O cano sai da manga em cinco anéis e só então ganha peso. A runa do Disparo acende por último, e aí é tarde para quem está na frente.',
+  'narrativa.skill.construto_barreira': 'As placas seguem o braço de quem as fez. No chão, fecham o caminho e deixam passar só o tiro dos amigos.',
+  'narrativa.skill.construto_bobina': 'O fio canta baixo o tempo todo. Quem mexe com magia perto dela ouve a própria voz falhar.',
+  'narrativa.skill.construto_fole': 'O pulmão de couro respira pelo dono. No chão, respira pelo grupo inteiro.',
+  'narrativa.skill.construto_braco': 'Grande demais para o corpo e feito assim de propósito: o ombro reclama, o alvo reclama mais.',
+  'narrativa.skill.construto_serra': 'O disco gira nas costas e só aparece quando alguém chega perto. Ninguém chega perto duas vezes.',
+  'narrativa.skill.construto_lente': 'A luz entra fraca por um lado e sai com raiva pelo outro. Serve para o tiro também.',
+  'narrativa.skill.nucleo_cobre': 'O primeiro Núcleo que todo Artífice monta. Sai girando, bate e volta para o lado dele com um fio de luz.',
+  'narrativa.skill.nucleo_ferro_velho': 'Feito do que os outros jogaram fora. Pesa como sucata e larga engrenagem por onde passa.',
+  'narrativa.skill.nucleo_giroscopio': 'Os aros nunca param. Quanto mais gente na frente, mais ele demora a voltar.',
+  'narrativa.skill.nucleo_astrolabio': 'Aprendeu a achar estrela e depois a achar gente. Não erra nenhuma das duas.',
+  'narrativa.skill.nucleo_bobinado': 'O fio guarda o som do golpe e o solta no vizinho.',
+  'narrativa.skill.nucleo_quartzo': 'Racha um pouco a cada batida, e cada lasca vai atrás de alguém.',
+  'narrativa.skill.nucleo_geodo': 'Parece uma pedra até abrir. As pedras de dentro ficam rodando em volta de quem o segura.',
+  'narrativa.skill.nucleo_relicario': 'Leva uma vela acesa dentro. Ela conserta as peças e aquece quem está perto.',
+  'narrativa.skill.nucleo_fulguria': 'Um relâmpago que alguém convenceu a morar numa gaiola. Parte em dois quando sai.',
 
   // As descrições visuais.
   'visual.tec_disparo': 'Runa do Disparo: ela acende na boca do cano, a bala sai com fumaça e a limalha salta de quem ela acerta.',

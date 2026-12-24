@@ -24,8 +24,8 @@ import { concederXpDeProgressao, pontosAteONivel, tetoDoAtributo } from '../../s
 import type { Atributos } from '../../src/entities/entidade';
 
 // Marco 22 (23/10/2026, D-090): o Necromante entra nas metas (antes só no diagnóstico).
-// 06/12/2026 (D-215): o Alquimista também.
-export const CLASSES = ['aventureiro', 'guerreiro', 'mago', 'arqueiro', 'necromante', 'alquimista'] as const;
+// 06/12/2026 (D-215): o Alquimista também. 23/12/2026 (D-236): e o Artífice.
+export const CLASSES = ['aventureiro', 'guerreiro', 'mago', 'arqueiro', 'necromante', 'alquimista', 'tecnoartifice'] as const;
 const LIMITE_S = 120;
 /** O estado público vai a 20 Hz: o evento do golpe chega, em média, meio período depois (e até um inteiro). */
 const PERIODO_ESTADO_MS = 50;
@@ -336,13 +336,13 @@ export function dispersar(e: Entidade, ctx: ContextoSimulacao): void {
 }
 
 // Marco 24 (24/10/2026): o Necromante luta de cajado (o naturalDaClasse de armas.json); com a espada, o básico era o emprestado.
-const ITEM_GERADO_DA_CLASSE: Readonly<Record<string, string>> = { guerreiro: 'espada', aventureiro: 'escudo', mago: 'cajado', arqueiro: 'arco', necromante: 'cajado', alquimista: 'tomo' };
+const ITEM_GERADO_DA_CLASSE: Readonly<Record<string, string>> = { guerreiro: 'espada', aventureiro: 'escudo', mago: 'cajado', arqueiro: 'arco', necromante: 'cajado', alquimista: 'tomo', tecnoartifice: 'tomo' };
 /**
  * A arma de classe que só existe nos itens com formas (garras e manopla, com a chave preservada "ombreira"). Ela vai na mão
  * principal, no nível do personagem (preserva o básico e a passiva da classe), e o escudo ou tomo gerado vai na secundária:
  * o dano por nível das duas somadas fica perto do da arma gerada na principal (1 × 100% + 1,9 × 50% contra 1,9 × 100%).
  */
-const ARMA_COM_FORMA: Readonly<Record<string, string>> = { aventureiro: 'serrilha', alquimista: 'ombreira' };
+const ARMA_COM_FORMA: Readonly<Record<string, string>> = { aventureiro: 'serrilha', alquimista: 'ombreira', tecnoartifice: 'nucleo' };
 
 /** Equipa arma, peitoral e elmo gerados do nível do personagem, na raridade pedida. */
 export function equipar(raridade: Raridade): (e: Entidade, ctx: ContextoSimulacao) => void {

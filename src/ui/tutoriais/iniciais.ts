@@ -130,6 +130,26 @@ export const iniciais = {
     ],
     resultado:'A implosão terminou. Compare o efeito de antecipá-la com o de esperar o grupo se reunir.',
   },
+  construto_canhao: {
+    id:'canhao', titulo:'Canhão de Pulso', alvo:'barra', treino:['construto_canhao','construto_canhao','construto_canhao'],
+    texto:'A mesma tecla faz três coisas: veste o Canhão, planta no chão e desmonta. Pratique a volta inteira.',
+    passos:[
+      'Toque em Canhão de Pulso para vestir. Ele fica no seu ombro e atira junto com os seus ataques básicos.',
+      'O botão agora mostra Plantar. Mire perto do inimigo e toque de novo. O Canhão fica no chão e atira sozinho.',
+      'O botão mostra Desmontar. Espere um inimigo encostar no Canhão e toque mais uma vez. O golpe sai em volta dele e deixa cinco destroços.',
+    ],
+    resultado:'Você desmontou o Canhão e a recarga começou só agora. Use Arremesso em Massa para jogar os destroços no alvo.',
+  },
+  construto_barreira: {
+    id:'barreira', titulo:'Barreira de Placas', alvo:'barra', treino:['construto_barreira','construto_barreira','construto_barreira'],
+    texto:'No corpo, as placas seguram parte do dano. No chão, viram uma parede que só os tiros do seu grupo atravessam.',
+    passos:[
+      'Toque em Barreira de Placas para vestir. As placas seguem o seu braço e recebem parte do dano no seu lugar.',
+      'Mire entre você e o inimigo e toque de novo para plantar. Ninguém passa por ela, e os tiros inimigos param ali.',
+      'Atire por trás da parede. Quando ela estiver gasta, toque em Desmontar para bater em volta. Se ainda estiver inteira, pise nela para vestir de novo sem recarga.',
+    ],
+    resultado:'Você desmontou a Barreira. Da próxima vez, experimente pisar nela para vestir de novo.',
+  },
 } as const satisfies Record<string, AulaInicial>;
 
 export const praticas = {

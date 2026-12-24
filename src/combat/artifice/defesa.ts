@@ -19,9 +19,6 @@ import { avisar } from './construtos';
 import { artificeDe, daqui, ehPlantado, gastarIntegridade, integridadeDe, montagemDe, passivaDe, regrasDe, somarCargaTecno, tecnoDe } from './estado';
 import { doEstilo, zonasDe } from './golpes';
 
-/** Quanto do dano do tiro bloqueado a peça ou a máquina sente. */
-const PCT_DO_BLOQUEIO = 40;
-
 const RUMOS: Record<NonNullable<Entidade['olhando']>, number> = { E: 0, SE: Math.PI / 4, S: Math.PI / 2, SO: (3 * Math.PI) / 4, O: Math.PI, NO: (-3 * Math.PI) / 4, N: -Math.PI / 2, NE: -Math.PI / 4 };
 const rumoDe = (e: Entidade): number => (ehPlantado(e) ? (e.tecno?.rumo ?? 0) : RUMOS[e.olhando ?? 'S']);
 
@@ -47,7 +44,7 @@ function cobertura(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade): 
 function aoBloquear(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dano: number, atacante: Entidade | undefined, saida: EventoSimulacao[]): void {
   const t = tecnoDe(e);
   t.barrouTick = estado.tick;
-  gastar(estado, ctx, e, (dano * PCT_DO_BLOQUEIO) / 100);
+  gastar(estado, ctx, e, (dano * regrasDe(ctx).bloqueioPct) / 100);
   const passiva = passivaDe(ctx, e);
   if (passiva?.carrega) somarCargaTecno(e, passiva.carrega.carga, 1, passiva.carrega.max);
   if (passiva?.devolve && atacante && vivo(atacante)) agendarFase(estado, e, chaveDoAtor(ctx, e, passiva.devolve.golpe, estado.tick), atacante, 60);

@@ -8,6 +8,7 @@ import { rumoDaTela } from '../../src/input/direcao';
 import { Camera } from '../../src/render/camera';
 import { CELULA_PX } from '../../src/render/camera-calculo';
 import { MODELO_JOGADOR } from '../../src/render/classes-jogaveis';
+import { existeAtlas } from '../../src/render/personagens-3d';
 import catalogoDosPersonagens from '../../src/assets/personagens/catalogo.json';
 import catalogoDoCenario from '../../src/assets/cenario/catalogo.json';
 import { ESPESSURA_PAREDE, paredesDaSala, paredeDeBorda, placasDaParede } from '../../src/render/paredes-iso';
@@ -225,7 +226,8 @@ describe('atlas 3D dos modelos', () => {
       expect(Object.hasOwn(catalogo, p.modelo), p.id).toBe(true);
     }
     const usados = new Set([...[...CONTEUDO.classes.values()].map((c) => c.modelo), MODELO_JOGADOR]);
-    for (const nome of usados) if (nome) expect(Object.hasOwn(catalogoDosPersonagens, nome), nome).toBe(true);
+    // Marco 63 (D-236): o Artífice só existe no 3D em tempo real; sem GPU, usa o atlas do Alquimista (existeAtlas).
+    for (const nome of usados) if (nome) expect(existeAtlas(nome), nome).toBe(true);
   });
 });
 

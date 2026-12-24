@@ -72,7 +72,7 @@ describe('decisões por skill', () => {
       expect(linhas.join(' ')).toContain('Quando doa');
     }
     const exclusivas = [...ctx.conteudo.classes.values()].flatMap(c => c.exclusivas);
-    expect(exclusivas).toHaveLength(38);
+    expect(exclusivas).toHaveLength(45);
     for (const id of exclusivas) expect(TATICAS.has(id)).toBe(false);
   });
 

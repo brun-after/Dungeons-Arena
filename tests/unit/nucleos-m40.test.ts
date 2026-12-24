@@ -38,7 +38,11 @@ describe('as skills comuns de núcleo', () => {
   });
 
   it('a geral inicial de toda classe é uma skill de núcleo', () => {
-    for (const c of CONTEUDO.classes.values()) expect(CONTEUDO.definicoes.get(c.geralInicial ?? '')?.nucleo, c.id).toBeDefined();
+    // Marco 63 (D-236): a do Artífice é o Arremesso em Massa, que usa os destroços dos construtos dele.
+    for (const c of CONTEUDO.classes.values()) {
+      if (c.id === 'tecnoartifice') expect(c.geralInicial).toBe('telecinese_arremesso');
+      else expect(CONTEUDO.definicoes.get(c.geralInicial ?? '')?.nucleo, c.id).toBeDefined();
+    }
   });
 
   it('o legado leva cada uma das 54 gerais antigas a uma skill de núcleo', () => {
