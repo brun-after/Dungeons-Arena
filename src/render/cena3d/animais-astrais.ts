@@ -91,6 +91,8 @@ const TONS: Record<Animal, number> = {
 export class AnimaisAstrais {
   private modelos?: Map<Animal, Modelo>;
   private iniciado = false;
+  /** 24/12/2026 (D-240): o pacote e o programa ainda não chegaram (até lá, quem está em forma astral é o próprio corpo). */
+  preparando = false;
   private destruido = false;
   private readonly livres: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] = [];
   private usados = 0;
@@ -99,7 +101,7 @@ export class AnimaisAstrais {
 
   preparar(renderer: THREE.WebGLRenderer, camera: THREE.Camera): Promise<void> | undefined {
     if (this.iniciado || this.destruido) return;
-    this.iniciado = true;
+    this.iniciado = this.preparando = true;
     return this.carregar(renderer, camera);
   }
 
@@ -109,12 +111,17 @@ export class AnimaisAstrais {
       if (!resposta.ok) throw Error('Pacote astral indisponível');
       const dados = await resposta.arrayBuffer();
       if (this.destruido) return;
-      this.modelos = ler(dados);
-      const lobo = this.modelos.get('lobo');
+      const modelos = ler(dados);
+      const lobo = modelos.get('lobo');
       if (lobo) await renderer.compileAsync(this.criar(lobo.geo), camera, this.cena);
+      // Só agora: com os modelos à mão antes do programa, o primeiro desenho parava a página até ele compilar.
+      if (this.destruido) for (const m of modelos.values()) m.geo.dispose();
+      else this.modelos = modelos;
     } catch {
       // Sem o pacote, conserva o modelo de jogo.
       // Falha persistente não deve provocar uma requisição por quadro.
+    } finally {
+      this.preparando = false;
     }
   }
 

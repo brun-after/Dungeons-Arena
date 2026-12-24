@@ -14,6 +14,7 @@ import { catalogoDeGeracao } from '../world/gerador';
 import { lerLugar, montarLugar } from '../mundo/lugares';
 import { reinoDoConteudo } from '../mundo/reino';
 import { passavel } from '../world/fase';
+import { ensaioDaChegada } from './ensaio-chegada';
 
 export interface MundoLocal {
   regiao: string;
@@ -81,6 +82,7 @@ export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
     i++;
   }
   const saidas = params.get('desconexao') === '1' ? ensaioDaDesconexao(estado, ctx, conteudo, x, y) : null;
+  const chegadas = ensaioDaChegada(estado, ctx, conteudo, jogador, params); // D-240: `&chega=mago,necromante`
   const fila: Comando[] = [];
   const passeio = params.get('passeio') === '1';
   const centro = { x: Math.min(ctx.fase.largura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, x)), y: Math.min(ctx.fase.altura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, y)) };
@@ -95,6 +97,7 @@ export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
     fila,
     passo: (dtMs, aoEvento) => {
       eventos.length = 0;
+      chegadas?.();
       const comandos: ComandoDoTick[] = fila.splice(0).map((cmd) => ({ tick: estado.tick, entidadeId: jogador.id, cmd }));
       simular(estado, ctx, comandos, eventos, dtMs);
       saidas?.(eventos);

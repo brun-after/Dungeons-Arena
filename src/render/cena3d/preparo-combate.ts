@@ -53,7 +53,7 @@ export function prepararCombate(palco: Palco3d, vivos: Vivos3d, retorta: Retorta
       vivos.preparar(vivo, classe);
       // Não bloquear a entrada indefinidamente se o pacote da aparência demorar.
       const fim = performance.now() + 1200;
-      while (vivos.carregando(vivo) && performance.now() < fim && !gl.isContextLost()) {
+      while ((vivos.carregando(vivo) || vivos.preparando(classe)) && performance.now() < fim && !gl.isContextLost()) {
         await new Promise<void>(resolve => setTimeout(resolve, 16));
       }
       if (gl.isContextLost()) return;

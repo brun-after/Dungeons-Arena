@@ -20,10 +20,14 @@ import { COS_ELEVACAO } from './escala';
 import { FumacaIra } from './fumaca-ira';
 import { RastrosDaLamina } from './rastro-da-lamina';
 import { viajante } from './viajante';
+import { amostraDeMalhas, Estreias, Passada, ProgramasDoAtor, type Compilar } from './programas-fora';
+import { esperarGpu } from './programas3d';
 import { Transformacao3d, type DesenhoDaTransformacao } from './transformacao3d';
 
 /** Quadros sem pedido até o ator ser solto (volta a ser montado quando reaparece). */
 const ESQUECER_APOS = 45;
+/** 24/12/2026 (D-240): quanto quem chega espera, sem corpo, pelos programas da roupa; depois aparece com o que já tem. */
+const ESPERA_DE_QUEM_CHEGA_MS = 700;
 
 interface NoMundo {
   ator: Ator;
@@ -40,14 +44,10 @@ interface NoMundo {
   altura: number;
   /** Os materiais transparentes do ator (clonados na primeira vez que ele fica meio transparente). */
   translucidos: Map<THREE.Material, THREE.Material> | null;
-}
-
-/** Os materiais do ator (as malhas da base e as peças vestidas), um por posição. */
-function trocarMateriais(raiz: THREE.Object3D, trocar: (m: THREE.Material) => THREE.Material): void {
-  raiz.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
-    o.material = Array.isArray(o.material) ? o.material.map(trocar) : trocar(o.material as THREE.Material);
-  });
+  /** 24/12/2026 (D-240): os programas da roupa, compilados fora do quadro, e desde quando o ator espera por eles. */
+  programas: ProgramasDoAtor;
+  desdeMs: number;
+  mostrado: boolean;
 }
 
 export class Vivos3d implements PalcoDosVivos {
@@ -57,24 +57,36 @@ export class Vivos3d implements PalcoDosVivos {
   private readonly astrais: AnimaisAstrais;
   private readonly elenco: ElencoVivo;
   private readonly atores = new Map<string, NoMundo>();
-  private reserva?: ReturnType<typeof viajante>;
+  /** O corpo provisório. Já fica na cena (sem aparecer) para o carregamento preparar o programa dele. */
+  private readonly reserva = viajante();
   private readonly origem = new THREE.Vector3();
   private readonly pontoDasAsas = new THREE.Vector3();
   /** O material da silhueta: o jogador atrás de parede, telhado ou árvore aparece em contorno (desenhado por último). */
   // O deslocamento de profundidade puxa o contorno para a câmera: na própria pele (a mesma profundidade do quadro) o
   // teste "mais longe" falha; só passa onde outra coisa ficou na frente.
-  private readonly silhueta = new THREE.MeshBasicMaterial({ color: 0x9fc8ff, transparent: true, opacity: 0.38, depthWrite: false, depthFunc: THREE.GreaterDepth, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -40 });
+  private readonly silhueta: Passada;
   private destruido = false;
   /** 12/12/2026: o rastro da lâmina nos golpes de perto (rastro-da-lamina.ts). */
   private readonly fumaca: FumacaIra;
   private readonly rastros: RastrosDaLamina;
   /** As passadas por cima do ator: a tinta (multiplica) e o piscar de quem apanhou (soma). */
-  private readonly tingir = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.MultiplyBlending, premultipliedAlpha: true, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
-  private readonly piscar = new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+  private readonly tingir: Passada<THREE.MeshBasicMaterial>;
+  private readonly piscar: Passada<THREE.MeshBasicMaterial>;
   /** Marco 62 (13/12/2026, D-225): a passada da transformação elemental do Mago. */
   private readonly transformacao = new Transformacao3d();
+  private readonly transformar: Passada;
   /** Os meio transparentes, tirados do desenho principal e desenhados depois. */
   private readonly adiados: NoMundo[] = [];
+  /** 24/12/2026 (D-240): as peças de fora deste quadro porque o programa delas ainda compila (programas-fora.ts). */
+  private readonly escondidas: THREE.Mesh[] = [];
+  private readonly compilar: Compilar;
+  private readonly estreias: Estreias;
+  /** A placa ainda faz o primeiro desenho de uma peça: a seguinte espera. */
+  private estreando = false;
+  private amostra?: THREE.Group;
+  /** Quem joga nesta tela (na party, um por painel): o corpo aparece sempre, mesmo com uma peça a caminho. */
+  private readonly locais = new Set<string>();
+  private escuro = 0;
 
   /** `altura(x, y)`: o chão em unidades no ponto (células, o centro da célula é o inteiro + 0,5). */
   constructor(
@@ -84,11 +96,21 @@ export class Vivos3d implements PalcoDosVivos {
     private readonly altura: (x: number, y: number) => number,
     private readonly sombras: boolean,
   ) {
+    this.reserva.modelo.visible = false;
+    cena.add(this.reserva.modelo);
     this.astrais = new AnimaisAstrais(cena);
     this.passagens = new Passagens3d(cena, altura);
     this.elenco = new ElencoVivo(renderer, cena, camera);
     this.fumaca = new FumacaIra(cena);
     this.rastros = new RastrosDaLamina(cena);
+    this.estreias = new Estreias(renderer);
+    this.compilar = (raiz) => { renderer.compile(raiz, camera, cena); };
+    const porCima = { transparent: true, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 } as const;
+    const passada = <M extends THREE.Material>(m: M) => new Passada<M>(this.estreias, this.compilar, m);
+    this.tingir = passada(new THREE.MeshBasicMaterial({ ...porCima, color: 0xffffff, blending: THREE.MultiplyBlending, premultipliedAlpha: true }));
+    this.piscar = passada(new THREE.MeshBasicMaterial({ ...porCima, color: 0xff5a4a, blending: THREE.AdditiveBlending }));
+    this.silhueta = passada<THREE.Material>(new THREE.MeshBasicMaterial({ ...porCima, color: 0x9fc8ff, opacity: 0.38, depthFunc: THREE.GreaterDepth, polygonOffsetFactor: -2, polygonOffsetUnits: -40 }));
+    this.transformar = passada<THREE.Material>(this.transformacao.material);
   }
 
   /** O modelo vivo da chave (as classes, as skins, os chefes), ou null. */
@@ -102,7 +124,28 @@ export class Vivos3d implements PalcoDosVivos {
 
   preparar(modelo: string, classe = modelo): void {
     if (classe === 'aventureiro') void this.astrais.preparar(this.renderer, this.camera);
+    if (classe === 'mago') this.aquecerPassadas();
     if (this.suporta(modelo)) this.elenco.base(modelo);
+  }
+
+  /**
+   * 24/12/2026 (D-240): pede os programas do que se desenha por cima do corpo sem esperar por eles: a transformação do
+   * Mago é vista por quem está perto, qualquer que seja a classe de quem joga. Devolve se já estão todos prontos.
+   */
+  aquecerPassadas(): boolean {
+    if (this.destruido) return true;
+    const amostra = (this.amostra ??= amostraDeMalhas());
+    const malhas = amostra.children as THREE.Mesh[];
+    let prontas = true;
+    for (const p of [this.transformar, this.tingir, this.piscar, this.silhueta]) {
+      if (!p.compilada(amostra, malhas)) prontas = false;
+    }
+    return prontas;
+  }
+
+  /** O que a classe do jogador mostra no primeiro instante ainda está compilando? */
+  preparando(classe: string): boolean {
+    return classe === 'mago' ? !this.aquecerPassadas() : classe === 'aventureiro' && this.astrais.preparando;
   }
 
   /** Veste e posa o mesmo ator que o primeiro quadro usará. Não pede rastros, áudio nem golpes reais. */
@@ -113,21 +156,26 @@ export class Vivos3d implements PalcoDosVivos {
     const primeira = poses[0];
     if (!primeira || !this.elenco.base(primeira.modelo)) return;
     const lugar = { x: 0, y: 0, escala: 1, alturaPx: 0 };
+    this.locais.add(primeira.id);
     this.pedir(primeira, lugar);
     const a = this.atores.get(primeira.id);
     if (!a) return;
+    this.estreias.imediatas = true;
     try {
       for (const pose of poses) {
         if (pose !== primeira) this.pedir(pose, lugar);
         a.ator.raiz.position.set(0.5, 0, 0.5);
-        this.soEle(a.ator.raiz, null, camera);
+        this.soEle(a.ator.raiz, camera);
       }
+      // Desenhado, tudo o que ele veste está pronto: o primeiro quadro da partida já o mostra inteiro.
+      this.conferir(a);
       if (classe === 'mago') {
         this.transformacao.preparar(a.ator.raiz, { a: 0, b: 1, forca: 1, cheia: true }, a.altura, 0);
-        this.soEle(a.ator.raiz, this.transformacao.material, camera);
+        this.porCima(a, this.transformar, camera);
       }
-      this.soEle(a.ator.raiz, this.piscar, camera);
+      this.porCima(a, this.piscar, camera);
     } finally {
+      this.estreias.imediatas = false;
       a.ator.raiz.visible = false;
     }
   }
@@ -162,8 +210,9 @@ export class Vivos3d implements PalcoDosVivos {
     let base = pronto;
     if (!base) {
       if (!lugar.jogador || !this.elenco.carregando(chave)) return null;
-      base = a && a.semPedido <= 1 ? a.ator.base : (this.reserva ??= viajante());
+      base = a && a.semPedido <= 1 ? a.ator.base : this.reserva;
     }
+    const jaVisto = a?.mostrado ?? false;
     if (a && a.ator.base !== base) {
       a.alvorada?.destruir();
       for (const m of a.translucidos?.values() ?? []) m.dispose();
@@ -172,9 +221,10 @@ export class Vivos3d implements PalcoDosVivos {
     }
     if (!a) {
       const ator = this.elenco.novoAtor(base);
-      a = { ator, escalaBase: ator.raiz.scale.clone(), semPedido: 0, sombraPosta: false, tinta: 0xffffff, alfa: 1, brilho: 0, transformacao: null, altura: 1, translucidos: null };
+      a = { ator, escalaBase: ator.raiz.scale.clone(), semPedido: 0, sombraPosta: false, tinta: 0xffffff, alfa: 1, brilho: 0, transformacao: null, altura: 1, translucidos: null,
+        programas: new ProgramasDoAtor(this.estreias, this.compilar), desdeMs: performance.now(), mostrado: jaVisto };
       if (chave === 'npc:alvorada') {
-        a.alvorada = new LuzAlvorada();
+        a.alvorada = new LuzAlvorada(this.estreias, this.compilar);
         this.cena.add(a.alvorada);
       }
       this.atores.set(p.id, a);
@@ -211,12 +261,9 @@ export class Vivos3d implements PalcoDosVivos {
       corpo.position.z += curva*.44;
       corpo.position.y += curva*(.22+.014*Math.sin(lugar.deitarMs/630));
     }
-    if (a.alvorada) {
-      a.alvorada.visible = true;
-      a.alvorada.atualizar(this.origem, p.tempoMs);
-    }
+    a.alvorada?.atualizar(this.origem, p.tempoMs, this.escuro);
     if (!p.golem) a.ator.raiz.scale.copy(a.escalaBase).multiplyScalar(lugar.escala);
-    a.ator.raiz.visible = true;
+    a.ator.raiz.visible = this.podeAparecer(a, p.id, base === this.reserva);
     if (v) this.passagens.desenhar(v, a.ator.raiz, lugar.escala, this.astrais, p.angulo);
     a.brilho = lugar.brilho ?? 0;
     if (lugar.ira) this.fumaca.corpo(a.ator.raiz, performance.now(), lugar.escala, lugar.ira.reduzido);
@@ -237,6 +284,22 @@ export class Vivos3d implements PalcoDosVivos {
     return { textura: Texture.EMPTY, ancoraX: 0.5, ancoraY: 1, escala: 1, topo: ((classe?.altura ?? 1.14) + (classe?.elevacao ?? 0) * 1.15) * CELULA_PX };
   }
 
+  /**
+   * 24/12/2026 (D-240): quem acabou de chegar só aparece com os programas da roupa prontos (ou com o que já tem, se
+   * demorar). Quem já está à vista não some: a peça nova que ainda compila é que espera (`antesDoQuadro`).
+   */
+  private podeAparecer(a: NoMundo, id: string, provisorio: boolean): boolean {
+    // O corpo provisório é uma malha só, preparada no carregamento: aparece na hora.
+    if (provisorio) a.programas.listar(a.ator.raiz, a.ator.roupa);
+    else this.conferir(a);
+    a.mostrado ||= !a.programas.incompleto || this.locais.has(id) || performance.now() - a.desdeMs > ESPERA_DE_QUEM_CHEGA_MS;
+    return a.mostrado;
+  }
+
+  private conferir(a: NoMundo): void {
+    a.programas.conferir(a.ator.raiz, a.ator.roupa, a.ator.sinaisRetorta ? 1 : 0);
+  }
+
   aparencia(id: string, ap: AparenciaDoVivo): void {
     const a = this.atores.get(id);
     if (!a) return;
@@ -245,22 +308,72 @@ export class Vivos3d implements PalcoDosVivos {
     a.transformacao = ap.transformacao ?? null;
   }
 
+  /** As cópias transparentes dos materiais do ator, no lugar deles enquanto `fazer` roda. */
+  private comTranslucidos(a: NoMundo, fazer: () => void): void {
+    const t = (a.translucidos ??= new Map<THREE.Material, THREE.Material>());
+    const copia = (m: THREE.Material): THREE.Material => {
+      let c = t.get(m);
+      if (!c) {
+        c = m.clone();
+        c.transparent = true;
+        c.depthWrite = false;
+        t.set(m, c);
+      }
+      c.opacity = a.alfa * m.opacity;
+      return c;
+    };
+    const originais = a.programas.malhas.map((malha) => [malha, malha.material as THREE.Material | THREE.Material[]] as const);
+    for (const [malha, m] of originais) malha.material = Array.isArray(m) ? m.map(copia) : copia(m);
+    try {
+      fazer();
+    } finally {
+      for (const [malha, m] of originais) malha.material = m;
+    }
+  }
+
+  /** Pede os programas das cópias transparentes que o ator ainda não tem. */
+  private pedirTranslucidos(a: NoMundo): void {
+    const falta = (m: THREE.Material) => !a.translucidos?.has(m);
+    if (a.programas.malhas.some(({ material: m }) => (Array.isArray(m) ? m.some(falta) : falta(m as THREE.Material)))) {
+      this.comTranslucidos(a, () => { this.compilar(a.ator.raiz); });
+    }
+  }
+
+  /** Tira do desenho as peças cujo programa ainda compila (`mostrarEscondidas` as devolve). */
+  private esconder(malhas: readonly THREE.Mesh[]): void {
+    for (const m of malhas) {
+      if (!m.visible) continue;
+      m.visible = false;
+      this.escondidas.push(m);
+    }
+  }
+
+  private mostrarEscondidas(): void {
+    for (const m of this.escondidas) m.visible = true;
+    this.escondidas.length = 0;
+  }
+
   /**
    * 12/12/2026: antes do desenho principal: refaz os rastros e tira dele quem está meio transparente (o furtivo, o
-   * que some no escuro), que é desenhado depois, sobre a cena pronta.
+   * que some no escuro), que é desenhado depois, sobre a cena pronta. `local` é quem joga neste painel; `escuro`, a noite.
    */
-  antesDoQuadro(): void {
+  antesDoQuadro(local: string | null = null, escuro = 0): void {
+    if (local) this.locais.add(local);
+    this.escuro = escuro;
     // O relógio das amostras (performance.now, o mesmo de `pedir`).
     this.rastros.quadro(performance.now());
     this.fumaca.quadro(performance.now());
     this.adiados.length = 0;
     for (const a of this.atores.values()) {
+      const translucido = a.alfa > 0.02 && a.alfa < 0.98;
+      // Quem ainda espera a roupa já pede também a versão transparente, para não esperar duas vezes.
+      if (translucido && a.semPedido <= 1) this.pedirTranslucidos(a);
       if (!a.ator.raiz.visible) continue;
       if (a.alfa <= 0.02) a.ator.raiz.visible = false;
-      else if (a.alfa < 0.98) {
+      else if (translucido) {
         a.ator.raiz.visible = false;
         this.adiados.push(a);
-      }
+      } else this.esconder(a.programas.faltam);
     }
   }
 
@@ -268,46 +381,86 @@ export class Vivos3d implements PalcoDosVivos {
   depoisDoQuadro(): void {
     for (const a of this.adiados) {
       a.ator.raiz.visible = true;
-      const t: Map<THREE.Material, THREE.Material> = (a.translucidos ??= new Map<THREE.Material, THREE.Material>());
-      const originais = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
-      a.ator.raiz.traverse((o) => { if (o instanceof THREE.Mesh) originais.set(o as THREE.Mesh, o.material as THREE.Material | THREE.Material[]); });
-      trocarMateriais(a.ator.raiz, (m: THREE.Material): THREE.Material => {
-        let c: THREE.Material | undefined = t.get(m);
-        if (!c) {
-          c = m.clone();
-          c.transparent = true;
-          c.depthWrite = false;
-          t.set(m, c);
-        }
-        c.opacity = a.alfa * m.opacity;
-        return c;
+      this.comTranslucidos(a, () => {
+        this.esconder(a.programas.malhas.filter((m) => !this.estreias.pronta(a.ator.raiz, m)));
+        this.soEle(a.ator.raiz);
       });
-      this.soEle(a.ator.raiz, null);
-      for (const [malha, m] of originais) malha.material = m;
     }
     for (const a of this.atores.values()) {
       if (!a.ator.raiz.visible || a.alfa < 0.98) continue;
+      if (a.alvorada) this.porCima(a, a.alvorada.banho);
       if (a.tinta !== 0xffffff) {
-        this.tingir.color.setHex(a.tinta);
-        this.soEle(a.ator.raiz, this.tingir);
+        this.tingir.material.color.setHex(a.tinta);
+        this.porCima(a, this.tingir);
       }
       // D-225: o corpo tomado pelo elemento, por cima da tinta e antes do piscar.
       if (a.transformacao) {
         this.transformacao.preparar(a.ator.raiz, a.transformacao, a.altura, performance.now() / 1000);
-        this.soEle(a.ator.raiz, this.transformacao.material);
+        this.porCima(a, this.transformar);
       }
       if (a.brilho > 0.01) {
-        this.piscar.opacity = 0.6 * a.brilho;
-        this.soEle(a.ator.raiz, this.piscar);
+        this.piscar.material.opacity = 0.6 * a.brilho;
+        this.porCima(a, this.piscar);
       }
+    }
+    this.mostrarEscondidas();
+    this.estrear();
+  }
+
+  /** O primeiro desenho da próxima peça da fila, sozinha e num pixel do canto; a seguinte, só quando a placa acabar. */
+  private estrear(): void {
+    const e = this.estreando ? null : this.estreias.proxima();
+    if (!e) return;
+    const { renderer } = this;
+    const { raiz, malha } = e;
+    const material = malha.material as THREE.Material | THREE.Material[];
+    const camadas: (readonly [THREE.Object3D, number])[] = [];
+    raiz.traverse((o) => {
+      if (o === malha || !(o instanceof THREE.Mesh)) return;
+      camadas.push([o, o.layers.mask]);
+      o.layers.mask = 0;
+    });
+    const ocultos: THREE.Object3D[] = [];
+    for (let o: THREE.Object3D | null = malha; o && o !== this.cena; o = o.parent) {
+      if (o.visible) continue;
+      o.visible = true;
+      ocultos.push(o);
+    }
+    const recorte = renderer.getScissor(new THREE.Vector4());
+    const recortando = renderer.getScissorTest();
+    malha.material = e.material;
+    this.estreando = true;
+    try {
+      renderer.setScissorTest(true);
+      renderer.setScissor(0, 0, 1, 1);
+      this.soEle(raiz);
+    } finally {
+      malha.material = material;
+      for (const [o, mascara] of camadas) o.layers.mask = mascara;
+      for (const o of ocultos) o.visible = false;
+      renderer.setScissor(recorte);
+      renderer.setScissorTest(recortando);
+      const gl = renderer.getContext();
+      const fim = () => { this.estreando = false; };
+      if ('fenceSync' in gl) void esperarGpu(gl).then(fim);
+      else fim();
     }
   }
 
-  /** Desenha só `raiz` por cima do quadro (com `material` no lugar dos dela, quando dado). */
-  private soEle(raiz: THREE.Object3D, material: THREE.Material | null, camera = this.camera): void {
-    const antes = { auto: this.renderer.autoClear, sobre: this.cena.overrideMaterial };
+  /** Desenha o ator de novo com o material da passada (nada, enquanto o programa dela compila). */
+  private porCima(a: NoMundo, p: Passada, camera = this.camera): void {
+    if (!p.vestir(a.ator.raiz, a.programas.malhas)) return;
+    try {
+      this.soEle(a.ator.raiz, camera);
+    } finally {
+      p.despir();
+    }
+  }
+
+  /** Desenha só `raiz` por cima do quadro. */
+  private soEle(raiz: THREE.Object3D, camera = this.camera): void {
+    const auto = this.renderer.autoClear;
     this.renderer.autoClear = false;
-    this.cena.overrideMaterial = material;
     const visiveis: THREE.Object3D[] = [];
     for (const filho of this.cena.children) {
       // As luzes ficam (o ator meio transparente continua iluminado); o resto sai deste desenho.
@@ -320,8 +473,7 @@ export class Vivos3d implements PalcoDosVivos {
       this.renderer.render(this.cena, camera);
     } finally {
       for (const filho of visiveis) filho.visible = true;
-      this.renderer.autoClear = antes.auto;
-      this.cena.overrideMaterial = antes.sobre;
+      this.renderer.autoClear = auto;
     }
   }
 
@@ -358,7 +510,7 @@ export class Vivos3d implements PalcoDosVivos {
   contornar(id: string): void {
     const a = this.atores.get(id);
     if (!a || !a.ator.raiz.visible) return;
-    this.soEle(a.ator.raiz, this.silhueta);
+    this.porCima(a, this.silhueta);
   }
 
   destruir(): void {
@@ -372,13 +524,12 @@ export class Vivos3d implements PalcoDosVivos {
     this.passagens.destruir();
     this.fumaca.destruir();
     this.rastros.destruir();
-    this.tingir.dispose();
-    this.piscar.dispose();
-    this.transformacao.destruir();
+    for (const p of [this.tingir, this.piscar, this.transformar, this.silhueta]) p.destruir();
+    for (const m of (this.amostra?.children ?? []) as THREE.Mesh[]) m.geometry.dispose();
     this.atores.clear();
-    this.reserva?.modelo.geometry.dispose();
-    this.reserva?.modelo.material.dispose();
-    this.silhueta.dispose();
+    this.reserva.modelo.removeFromParent();
+    this.reserva.modelo.geometry.dispose();
+    this.reserva.modelo.material.dispose();
     this.elenco.destruir();
   }
 }
