@@ -40,7 +40,7 @@ const DIRECOES: Record<string, Dir8> = { '0,-1': 'N', '1,-1': 'NE', '1,0': 'E', 
  * A célula do bot está na área de uma conjuração hostil em curso? Devolve para onde sair (a direção que afasta do
  * centro da mira), como uma pessoa faz ao ver a telegrafia.
  */
-function fugaDaArea(estado: EstadoJogo, ctx: ContextoSimulacao, eu: Entidade): Dir8 | null {
+export function fugaDaArea(estado: EstadoJogo, ctx: ContextoSimulacao, eu: Entidade): Dir8 | null {
   const minha = celulaOcupada(eu);
   for (const outro of estado.entidades) {
     const acao = outro.acao;
@@ -135,7 +135,7 @@ export class BotDeDuelo {
           break;
         }
         // O Comando exige mortos perto. O Dízimo ergue um morto ou drena para curar.
-        const ritual = this.ritual(estado, ctx, eu, h.efeitos.map((ef) => ef.tipo), distancia);
+        const ritual = ritualDoNecromante(estado, ctx, eu, h.efeitos.map((ef) => ef.tipo), distancia);
         if (ritual !== null) {
           if (!ritual) continue;
           cmds.push({ t: 'usarHabilidade', id: h.id, alvo: eu.id });
@@ -236,18 +236,18 @@ export class BotDeDuelo {
     const drena = (id: string) => !!habilidadeDoAtor(ctx, eu, id)?.efeitos.some((ef) => ef.tipo === 'drenar_invocacao') && !dizimoErgue(estado, ctx, eu);
     return [...barra.filter(drena), ...barra.filter((id) => !drena(id))];
   }
+}
 
-  /** null: não é ritual; true/false: usar agora ou não. */
-  private ritual(estado: EstadoJogo, ctx: ContextoSimulacao, eu: Entidade, tipos: readonly string[], distanciaDoAlvo: number): boolean | null {
-    const alcance = ctx.balance.necromancia.alcanceRitual;
-    if (tipos.includes('comandar_mortos')) {
-      const perto = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === eu.id && chebyshev(celulaOcupada(eu), celulaOcupada(e)) <= alcance);
-      return perto.length > 0 && distanciaDoAlvo <= alcance + 2;
-    }
-    if (tipos.includes('drenar_invocacao')) {
-      if (dizimoErgue(estado, ctx, eu)) return podeErguerNoDizimo(estado, ctx, eu);
-      return eu.hp <= eu.hpMax / 2 && !!invocacaoParaDrenar(estado, ctx, eu);
-    }
-    return null;
+/** null: não é ritual; true/false: usar agora ou não. */
+export function ritualDoNecromante(estado: EstadoJogo, ctx: ContextoSimulacao, eu: Entidade, tipos: readonly string[], distanciaDoAlvo: number): boolean | null {
+  const alcance = ctx.balance.necromancia.alcanceRitual;
+  if (tipos.includes('comandar_mortos')) {
+    const perto = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === eu.id && chebyshev(celulaOcupada(eu), celulaOcupada(e)) <= alcance);
+    return perto.length > 0 && distanciaDoAlvo <= alcance + 2;
   }
+  if (tipos.includes('drenar_invocacao')) {
+    if (dizimoErgue(estado, ctx, eu)) return podeErguerNoDizimo(estado, ctx, eu);
+    return eu.hp <= eu.hpMax / 2 && !!invocacaoParaDrenar(estado, ctx, eu);
+  }
+  return null;
 }

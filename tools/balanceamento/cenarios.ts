@@ -18,6 +18,7 @@ import { caminhosDoRank, nivelParaRank } from '../../src/progression/habilidades
 import { ehDaClasse, rankDeClassePeloNivel } from '../../src/progression/habilidades-classe';
 import { carregarFase } from '../../src/world/fase';
 import { BotDeDuelo } from '../../src/bench/bot-duelo';
+import type { Robo } from '../../src/bench/bot-estilo';
 import { pontosAteONivel, tetoDoAtributo } from '../../src/progression/nivel';
 
 export { BotDeDuelo };
@@ -138,7 +139,7 @@ export interface Mundo {
   rodar: (ticks: number, parar?: () => boolean) => void;
   /** Um comando avulso para o próximo tick (além dos bots). */
   comandar: (entidadeId: string, cmd: Comando) => void;
-  bots: BotDeDuelo[];
+  bots: Robo[];
 }
 
 export function mundo(ctx: ContextoSimulacao, semente: number, entidades: Entidade[], dificuldade: Dificuldade = 'normal'): Mundo {
@@ -146,7 +147,7 @@ export function mundo(ctx: ContextoSimulacao, semente: number, entidades: Entida
   estado.dificuldade = dificuldade;
   estado.entidades.push(...entidades);
   const eventos: EventoSimulacao[] = [];
-  const bots: BotDeDuelo[] = [];
+  const bots: Robo[] = [];
   let avulsos: ComandoDoTick[] = [];
   const rodar = (ticks: number, parar?: () => boolean) => {
     for (let i = 0; i < ticks; i++) {
