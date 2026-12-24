@@ -48,7 +48,6 @@ export interface OpcoesCenaJogo3d {
   escalaSolo: number;
   resolucao?: () => number;
   reduzido?: () => boolean;
-  escuroInicial: { ambiente: number; nivel: number };
   sombras: boolean;
   quebraveis: ReadonlySet<string>;
   /** 14/12/2026 (D-226): a matéria do chão que a entrega deixa (a chuva ácida, a brasa), pela skill do solo. */
@@ -133,9 +132,8 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   // metal ficavam escuros. Fraca, para o chão quase não mudar; mais forte à noite (quem joga se vê).
   const frente = new THREE.DirectionalLight(0xffe2c4, 0.5);
   palco.cena.add(frente, frente.target);
-  // O número de luzes é parte da chave de compilação. Preparar o mesmo céu
-  // que estará ativo ao entrar, incluindo a luz frontal e as tochas da noite.
-  luz.atualizar(0, 0, 0, 0, 0, [], o.escuroInicial);
+  // O número de luzes é parte da chave de compilação: todas já estão na cena aqui (o sol, a luz frontal e as tochas), e
+  // nenhuma sai dela depois, em hora nenhuma (24/12/2026, D-242).
   const programas = prepararProgramas3d(palco.renderer, palco.cena, palco.camera);
   // 24/12/2026 (D-240): a transformação do Mago e o resto do que se desenha por cima dos corpos, já sem segurar a entrada.
   void programas.pronto.then(() => vivos.aquecerPassadas());
@@ -188,7 +186,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       frente.position.set(foco.x + 0.5 + dir.x * 20, h + dir.y * 20, foco.y + 0.5 + dir.z * 20);
       frente.intensity = 0.45 + 0.35 * q.escuro.nivel;
       // O vazio fora do mapa escurece com o lugar (a cena 2D o cobria com o escuro).
-      const fundo = Math.round(q.escuro.nivel * 20) / 20;
+      const fundo = Math.round(q.escuro.nivel * 200) / 200;
       if (fundo !== fundoAtual) {
         fundoAtual = fundo;
         palco.renderer.setClearColor(corDoFundo.setHex(0x14121a).lerp(PRETO, fundo * 0.75), 1);
