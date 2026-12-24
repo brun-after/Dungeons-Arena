@@ -1,5 +1,6 @@
 import { ONDA_MS, PAVIO_MS } from '../combat/flechas-impacto';
 import type { Ponta } from '../combat/flechas';
+import { fracaoDoArco } from '../combat/projeteis-variacoes';
 import { celulaOcupada } from '../combat/geometria';
 import { tracarArco } from './arco';
 import { corpoDeVidro, desenharArmadilhaEspecial } from './bestiario-chao';
@@ -301,9 +302,11 @@ export class CamadaTelegrafia {
       }
       if (flecha && !hab?.elementosFusao?.length) {
         const arco = p.var?.distanciaDoArco;
-        const t = arco ? Math.max(0,Math.min(1,1 - (p.restante - .5 - avanco)/arco)) : 0;
+        const t = fracaoDoArco(p, avanco) ?? 0;
+        // 23/12/2026 (D-236): depois de pousar, a flecha que segue vai rente ao chão, sem apontar para baixo.
+        const rente = t >= 1 && (p.var?.alemDaMira ?? 0) > 0;
         const alto = arco ? Math.min(48,11*arco) : 0;
-        const declive = arco ? .6 * Math.PI * alto * Math.cos(t*Math.PI)/arco : 0;
+        const declive = arco && !rente ? .6 * Math.PI * alto * Math.cos(t*Math.PI)/arco : 0;
         if (arco) voo.ellipse(x,yChao,3.5,1.6).fill({color:0x323329,alpha:.55});
         const pontaY = y - alto * Math.sin(t * Math.PI);
         const angulo = Math.atan2(yChao - atras.y - declive, x - atras.x);

@@ -224,7 +224,7 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | aventureiro | Mestre de Feras 28,1% · Batedor 76,6% · Implacável 26,6% · Sobrevivente 98,4% · Pergaminhista 15,6% | Mestre de Feras 50% · Batedor 57,8% · Implacável 10,9% · Sobrevivente 59,4% · Pergaminhista 75% | Mestre de Feras 20,3% · Batedor 45,3% · Implacável 4,7% · Sobrevivente 56,3% · Pergaminhista 65,6% | 100% |
 | guerreiro | Carniceiro 25% · Duelista 26,6% · Rúnico 15,6% · Comandante 60,9% · Baluarte 45,3% | Carniceiro 48,4% · Duelista 26,6% · Rúnico 79,7% · Comandante 100% · Baluarte 64,1% | Carniceiro 6,3% · Duelista 0% · Rúnico 79,7% · Comandante 50% · Baluarte 14,1% | 96,9% |
 | mago | Artilheiro arcano 1,6% · Ocultista 26,6% · Encantador 31,3% · Guardião arcano 96,9% · Lâmina rúnica 12,5% | Artilheiro arcano 9,4% · Ocultista 6,3% · Encantador 3,1% · Guardião arcano 87,5% · Lâmina rúnica 1,6% | Artilheiro arcano 1,6% · Ocultista 0% · Encantador 0% · Guardião arcano 92,2% · Lâmina rúnica 0% | 100% |
-| arqueiro | Atirador 49,2% · Mira firme 42,2% · Inabalável 68,8% · Caçador 42,2% · Flecheiro arcano 46,9% | Atirador 56,3% · Mira firme 27,3% · Inabalável 87,5% · Caçador 5,5% · Flecheiro arcano 36,7% | Atirador 37,5% · Mira firme 4,7% · Inabalável 84,4% · Caçador 0% · Flecheiro arcano 22,7% | 87,5% |
+| arqueiro | Atirador 49,2% · Mira firme 42,2% · Inabalável 68,8% · Caçador 42,2% · Flecheiro arcano 46,9% | Atirador 56,3% · Mira firme 27,3% · Inabalável 87,5% · Caçador 5,5% · Flecheiro arcano 36,7% | Atirador 37,5% · Mira firme 4,7% · Inabalável 84,4% · Caçador 0% · Flecheiro arcano 22,7% | 100% |
 | necromante | Senhor da Horda 82,8% · Mestre de Elite 88,3% · Pestilento 81,3% · Pacto de Sangue 62,5% · Ceifador 53,1% | Senhor da Horda 40,6% · Mestre de Elite 64,1% · Pestilento 17,2% · Pacto de Sangue 14,1% · Ceifador 0% | Senhor da Horda 89,1% · Mestre de Elite 81,3% · Pestilento 50% · Pacto de Sangue 12,5% · Ceifador 0% | 100% |
 | alquimista | Demolidor 35,9% · Mutagênico 46,9% · Artífice 75% · Destilador 31,3% · Volátil 39,1% | Demolidor 76,6% · Mutagênico 53,1% · Artífice 20,3% · Destilador 20,3% · Volátil 31,3% | Demolidor 65,6% · Mutagênico 31,3% · Artífice 28,1% · Destilador 60,9% · Volátil 39,1% | 85,9% |
 
@@ -262,12 +262,12 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | mago | 25 | dispersa | 3,2 | 12/12 |
 | mago | 30 | focada | 3,5 | 12/12 |
 | mago | 30 | dispersa | 2,6 | 12/12 |
-| arqueiro | 20 | focada | 5,8 | 12/12 |
-| arqueiro | 20 | dispersa | 4,8 | 12/12 |
-| arqueiro | 25 | focada | 7,7 | 12/12 |
-| arqueiro | 25 | dispersa | 4,4 | 12/12 |
-| arqueiro | 30 | focada | 7,6 | 12/12 |
-| arqueiro | 30 | dispersa | 4,7 | 12/12 |
+| arqueiro | 20 | focada | 4,6 | 12/12 |
+| arqueiro | 20 | dispersa | 3,5 | 12/12 |
+| arqueiro | 25 | focada | 4,1 | 12/12 |
+| arqueiro | 25 | dispersa | 2,8 | 12/12 |
+| arqueiro | 30 | focada | 4,6 | 12/12 |
+| arqueiro | 30 | dispersa | 2,2 | 12/12 |
 | necromante | 20 | focada | 5,6 | 12/12 |
 | necromante | 20 | dispersa | 5,7 | 12/12 |
 | necromante | 25 | focada | 5,2 | 12/12 |
@@ -294,9 +294,9 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | mago | 20 | 866,3 | 1091,1 | 1140,6 | 881,9 |
 | mago | 25 | 1142,8 | 1313,6 | 1339,4 | 1592,3 |
 | mago | 30 | 1321,8 | 1551,6 | 1683,1 | 1359,2 |
-| arqueiro | 20 | 721,3 | 734 | 466,7 | 366,9 |
-| arqueiro | 25 | 396,5 | 429,5 | 301,3 | 337,3 |
-| arqueiro | 30 | 479,6 | 489,2 | 382,6 | 401,6 |
+| arqueiro | 20 | 856,2 | 865 | 783,7 | 915,7 |
+| arqueiro | 25 | 801,6 | 748,4 | 793,4 | 706,1 |
+| arqueiro | 30 | 904,9 | 734,5 | 968,2 | 787,8 |
 | necromante | 20 | 614,6 | 586,9 | 595,5 | 418,1 |
 | necromante | 25 | 635,3 | 677,3 | 642,5 | 497,8 |
 | necromante | 30 | 863,8 | 876,8 | 764,6 | 798,9 |
@@ -317,9 +317,9 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | mago | 50 | 100% | 2,1 |
 | mago | 75 | 100% | 2,3 |
 | mago | 100 | 100% | 3,8 |
-| arqueiro | 50 | 100% | 6,6 |
-| arqueiro | 75 | 100% | 5,6 |
-| arqueiro | 100 | 100% | 5,9 |
+| arqueiro | 50 | 100% | 3 |
+| arqueiro | 75 | 100% | 4,1 |
+| arqueiro | 100 | 100% | 3,6 |
 | necromante | 50 | 100% | 4,2 |
 | necromante | 75 | 100% | 6,5 |
 | necromante | 100 | 100% | 6,5 |
@@ -342,25 +342,25 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | campos_do_oeste | 4 | 100% | 12249 | 1,9 |
 | encosta_do_leste | 7 | 97,2% | 8783 | 6,9 |
 | floresta_antiga | 7 | 100% | 15783 | 3,9 |
-| ruinas_do_norte | 23 | 95,4% | 48019 | 11,4 |
-| pico_gelado | 13 | 100% | 18251 | 10,3 |
+| ruinas_do_norte | 23 | 98,1% | 48019 | 11,4 |
+| pico_gelado | 13 | 100% | 30028 | 6,2 |
 | pantano_sombrio | 15 | 100% | 41418 | 5,9 |
 | bosque_do_sul | 8 | 100% | 21073 | 3,7 |
-| colinas_do_sudeste | 11 | 97,9% | 18520 | 7,4 |
+| colinas_do_sudeste | 11 | 97,9% | 18633 | 7,4 |
 | serra_das_vigilias | 21 | 88,5% | 30790 | 15 |
 | mata_dos_enforcados | 25 | 100% | 47946 | 13,4 |
-| escarpa_do_corvo | 25 | 88,9% | 30096 | 21,4 |
+| escarpa_do_corvo | 25 | 93,1% | 35846 | 17,9 |
 | fortes_da_cinza | 21 | 98,1% | 44778 | 10,3 |
-| passo_da_geada | 25 | 96,7% | 41606 | 15,4 |
+| passo_da_geada | 25 | 100% | 47656 | 13,5 |
 | vale_dos_sinos | 25 | 100% | 42067 | 15,3 |
 | salgueiros_de_cobre | 21 | 100% | 42226 | 10,9 |
-| brejo_das_lanternas | 26 | 96,9% | 50667 | 13,7 |
+| brejo_das_lanternas | 26 | 99% | 50667 | 13,7 |
 | terracos_do_poente | 25 | 87,5% | 39240 | 16,4 |
-| vau_do_sal | 21 | 93,1% | 26989 | 17,1 |
-| penhascos_da_bruma | 25 | 96,7% | 41606 | 15,4 |
+| vau_do_sal | 21 | 94,4% | 34970 | 13,2 |
+| penhascos_da_bruma | 25 | 100% | 47656 | 13,5 |
 | charneca_dos_tordos | 26 | 100% | 63656 | 10,9 |
 | pedralva | 21 | 88,5% | 30790 | 15 |
-| pantano_das_mascaras | 25 | 100% | 55216 | 11,6 |
+| pantano_das_mascaras | 25 | 99% | 55216 | 11,6 |
 | campinas_do_ambar | 26 | 100% | 48700 | 14,2 |
 | bosque_de_vidro | 21 | 100% | 39189 | 11,8 |
 
@@ -385,9 +385,9 @@ e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum 
 | mago | 20 | 458,2 | 626,3 | 686,9 | 526 | 16 | 19 |
 | mago | 25 | 715,8 | 754,5 | 742 | 976,3 | 13,3 | 10,2 |
 | mago | 30 | 677,3 | 871,3 | 824,9 | 765,9 | 11,5 | 13,1 |
-| arqueiro | 20 | 458,4 | 439,3 | 278,5 | 222,9 | 22,8 | 44,9 |
-| arqueiro | 25 | 230,9 | 210,4 | 190,3 | 181,6 | 47,5 | 55,1 |
-| arqueiro | 30 | 299,4 | 290,4 | 201,2 | 309,6 | 34,4 | 32,3 |
+| arqueiro | 20 | 521,4 | 520,8 | 403 | 479,2 | 19,2 | 20,9 |
+| arqueiro | 25 | 443,4 | 466,9 | 447 | 414,9 | 21,4 | 24,1 |
+| arqueiro | 30 | 460,9 | 432,4 | 601,3 | 402,4 | 23,1 | 24,8 |
 | necromante | 20 | 303,2 | 388,5 | 284,2 | 293,9 | 25,7 | 34 |
 | necromante | 25 | 370 | 456,2 | 322,7 | 302,5 | 21,9 | 33,1 |
 | necromante | 30 | 421,2 | 520,5 | 465,7 | 536,7 | 19,2 | 18,6 |

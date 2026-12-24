@@ -12,7 +12,13 @@ import { recalcularFicha } from '../../src/progression/derivados';
 import { idItemBase } from '../../src/progression/gerar-item-base';
 import { usarItem } from '../../src/progression/inventario';
 import { contarInvocacoes, contarPergaminhos } from '../../src/combat/efeitos-fluxo';
-import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
+import { fracaoDoArco } from '../../src/combat/projeteis-variacoes';
+import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
+import { CELULA_PX } from '../../src/render/camera-calculo';
+import type { CenaVfx, P } from '../../src/render/vfx/cena';
+import { Continuos } from '../../src/render/vfx/grimorio/continuos';
+import type { Pincel } from '../../src/render/vfx/pincel';
+import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
 function obter<T>(v: T | null | undefined): T {
@@ -100,6 +106,73 @@ describe('variações do básico', () => {
     c.basico('b1');
     const alvos = c.de('impacto').filter((e) => e.habilidadeId === 'basico_arco').map((e) => e.alvoId);
     expect(alvos).toEqual(['b1']);
+  });
+
+  // 23/12/2026 (D-236): o voo esticado até o alcance máximo levava a flecha por cima do próprio alvo.
+  it.each([1, 2, 3, 4, 5, 6])('com a Mira cheia, o arco longo pousa no alvo a %i células e segue em frente', (d) => {
+    const c = cena('arqueiro', 'arco', [[2 + d, 5], [3 + d, 5]]);
+    c.j.mira = { desdeTick: -100_000 };
+    c.basico('b0');
+    expect(c.de('tiroCarregado')).toHaveLength(1);
+    expect(c.de('impacto').filter((e) => e.habilidadeId === 'basico_arco').map((e) => e.alvoId)).toEqual(['b0', 'b1']);
+  });
+
+  it('com a Mira cheia, o arco longo ainda passa por cima de quem está na frente', () => {
+    const c = cena('arqueiro', 'arco', [[4, 5], [6, 5]]);
+    c.j.mira = { desdeTick: -100_000 };
+    c.basico('b1');
+    expect(c.de('impacto').filter((e) => e.habilidadeId === 'basico_arco').map((e) => e.alvoId)).toEqual(['b1']);
+  });
+
+  it.each([1, 3, 5])('o Tiro carregado armado no arco longo acerta o alvo a %i células', (d) => {
+    const c = cena('arqueiro', 'arco', [[2 + d, 5]]);
+    comKit(c.j, ['flecha_perfurante']);
+    c.j.mana = c.j.manaMax;
+    c.tick([['j', { t: 'usarHabilidade', id: 'flecha_perfurante', alvo: 'b0' }]]);
+    c.basico('b0');
+    const golpes = c.de('impacto').filter((e) => e.alvoId === 'b0').map((e) => e.habilidadeId);
+    expect(golpes).toContain('basico_arco');
+    expect(golpes).toContain('flecha_perfurante');
+  });
+
+  it('o arco vai da mão à célula mirada, e o resto do voo é rente ao chão', () => {
+    const c = cena('arqueiro', 'arco', [[5, 5]]);
+    c.j.mira = { desdeTick: -100_000 };
+    c.tick([['j', { t: 'ataqueBasico', alvo: 'b0' }]]);
+    while (c.estado.projeteis.length === 0) c.tick();
+    const p = obter(c.estado.projeteis[0]);
+    const total = p.restante;
+    expect(p.var?.distanciaDoArco).toBe(3);
+    expect(total).toBeGreaterThan(3.5);
+    // Na mão, no meio do caminho até o alvo, no alvo e depois dele.
+    for (const [andou, fracao] of [[0, 0], [1.5, 0.5], [3, 1], [3.4, 1]] as const) {
+      expect(fracaoDoArco({ ...p, restante: total - andou + (3 - Math.hypot(5 - p.x, 5 - p.y)) })).toBeCloseTo(fracao, 5);
+    }
+  });
+
+  it('na tela, a flecha da Mira cheia sobe, desce no alvo e segue sem subir de novo', () => {
+    const c = cena('arqueiro', 'arco', [[7, 5]]);
+    c.j.mira = { desdeTick: -100_000 };
+    c.tick([['j', { t: 'ataqueBasico', alvo: 'b0' }]]);
+    while (c.estado.projeteis.length === 0) c.tick();
+    const alturas: { x: number; alto: number }[] = [];
+    while (c.estado.projeteis.length > 0) {
+      const p = obter(c.estado.projeteis[0]);
+      let alto = 0;
+      const chao = p.y * CELULA_PX;
+      const pincel = { desenhar: () => undefined, esticar: (_: string, _de: P, ate: P) => { alto = Math.max(alto, chao - ate.y); } };
+      const tela = (em: P): P => ({ x: em.x * CELULA_PX, y: em.y * CELULA_PX });
+      // Um desenho novo por tick: sem a cauda dos quadros anteriores, o ponto mais alto é a cabeça da flecha.
+      new Continuos().quadro({ particulas: { limite: 0 }, agora: 0, reduzido: false, iso: true, tela, chao: tela, ondeEsta: () => null } as unknown as CenaVfx,
+        pincel as unknown as Pincel, c.estado, (chave) => resolverHabilidade(ctx, chave));
+      alturas.push({ x: p.x, alto });
+      c.tick();
+    }
+    const noMeio = alturas.filter((a) => a.x > 4 && a.x < 5.2), depois = alturas.filter((a) => a.x > 7);
+    expect(noMeio.length).toBeGreaterThan(0);
+    expect(depois.length).toBeGreaterThan(0);
+    expect(Math.min(...noMeio.map((a) => a.alto))).toBeGreaterThan(40);
+    expect(Math.max(...depois.map((a) => a.alto))).toBeLessThan(12);
   });
 
   it('o solo amaldiçoado pulsa sob o alvo, e o do cajado de ossos cresce', () => {

@@ -17,7 +17,7 @@ import { resolverHabilidade } from './compilar-habilidade';
 import { invocar } from './efeitos-fluxo';
 import { celulaOcupada, chebyshev } from './geometria';
 import { aplicarImpacto } from './golpe';
-import { fonteDoProjetil } from './projeteis-variacoes';
+import { FOLGA, fonteDoProjetil, variacaoDoSalto } from './projeteis-variacoes';
 import { construirEfeito } from './registro-efeitos';
 
 /** O alcance do tiro carregado com a Tempestade de aço (o dobro, cruzando a tela). */
@@ -39,7 +39,7 @@ export function cacadaEmCadeia(estado: EstadoJogo, ctx: ContextoSimulacao, p: Pr
   const dx = destino.x - origem.x;
   const dy = destino.y - origem.y;
   const d = Math.max(1e-6, Math.hypot(dx, dy));
-  const novo: Projetil = { ...p, id: novoId(estado), x: origem.x, y: origem.y, dirX: dx / d, dirY: dy / d, restante: d + 0.5, atingidos: [...p.atingidos], multDano: (p.multDano * pct) / 100 };
+  const novo: Projetil = { ...p, id: novoId(estado), x: origem.x, y: origem.y, dirX: dx / d, dirY: dy / d, restante: d + FOLGA, atingidos: [...p.atingidos], multDano: (p.multDano * pct) / 100, ...variacaoDoSalto(p, d) };
   delete novo.curados;
   estado.projeteis.push(novo);
   saida.push({ t: 'projetilLancado', tick: estado.tick, projetilId: novo.id, acaoId: p.acaoId, donoId: p.donoId, habilidadeId: p.habilidadeId, chave: p.chave });

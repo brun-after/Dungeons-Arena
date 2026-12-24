@@ -58,6 +58,7 @@ import { rampaDeInvocacao } from './invocacoes';
 import { habilidadeDisponivel, poderDaHorda } from './magias-horda';
 import { chaveDoAtor, habilidadeDoAtor, perfilPara } from './perfil';
 import { lancarProjetil } from './projeteis';
+import { esticarVoo, FOLGA } from './projeteis-variacoes';
 import { aoUsarSkill, basicoComVariacao, basicoDaVez, chaveDoBasico, consumirRiposta, contarBasico, ehBasico, fatorDaVelocidade, multiplosDaVez, preparaGiro, recargaDoBasicoPct } from './basico';
 import { lancarSolo } from './solos';
 import { animalDaSkill, aplicarForma, formaNada, transicaoDe } from './druida/formas';
@@ -715,7 +716,7 @@ function lancar(
         principal.pontaArqueiro = ponta;
         if (ponta.pontas.some(p => p.id === 'flecha_perfurante')) {
           principal.atravessa = true;
-          principal.restante = Math.max(principal.restante, alcance + 0.5);
+          esticarVoo(principal, alcance + FOLGA);
         }
       }
       if (ator.preset === 'bobinadora' && ator.criatura?.plantada && hab.id === 'raio_em_cadeia') {
