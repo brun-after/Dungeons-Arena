@@ -1,5 +1,5 @@
 import { fonteDaTecnomagia } from './artifice/golpes';
-import { alcanceCarregado, alcanceDe } from './alcance';
+import { alcanceCarregado, alcanceDe, emMovimento } from './alcance';
 export { alcanceDe, emMovimento } from './alcance';
 import { aoIniciarGolpeDaMaquina, descerAntesDaUltimate, teclaDaUltimate } from './artifice/maquina';
 import { basicoDeAgora, golpeNaZona, lancarTecnomagia, teclaDaTecnomagia } from './artifice/teclas';

@@ -7,6 +7,7 @@ import { materialDaAgua } from './agua3d';
 import { malhaDoChao } from './chao-elemental3d';
 import { materialExtraordinario } from './malha-extraordinaria';
 import { materialDosPenhascos } from './penhascos3d';
+import { materialDaLuz, materialDoCorpo, novosUniformesTecno } from './artifice/tinta';
 
 // O ANGLE também pode finalizar o código nativo somente no primeiro desenho.
 // A cerca sinaliza a conclusão sem bloquear o JS com gl.finish ou leitura de pixels.
@@ -106,6 +107,17 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
       parte.bind(corpo.skeleton);
       grupo.add(parte);
     }
+  }
+  // Marco 63 (23/12/2026, D-236): os dois programas da tecnomagia. Qualquer pessoa pode encontrar um Artífice, então todos
+  // os preparam: sem isto, o primeiro construto visto parava o quadro.
+  const tecno = pele.clone(), uniformes = novosUniformesTecno();
+  tecno.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(12).fill(1), 3));
+  tecno.setAttribute('tecMat', new THREE.Float32BufferAttribute(new Float32Array(16).fill(0.5), 4));
+  for (const m of [materialDoCorpo(uniformes), materialDaLuz(uniformes)]) {
+    materiais.push(m);
+    const parte = new THREE.SkinnedMesh(tecno, m);
+    parte.bind(corpo.skeleton);
+    grupo.add(parte);
   }
   const local = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 4);
   local.position.z = 2;

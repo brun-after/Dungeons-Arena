@@ -77,7 +77,7 @@ export class Materia3d {
       this.rochas.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(necessarias * 16), 16).setUsage(THREE.DynamicDrawUsage);
     }
     for (const c of campos) {
-      if (c.tipo !== 'muralha' || c.elemento !== 'terra' || c.ateTick <= tick) continue;
+      if (c.tipo !== 'muralha' || c.elemento !== 'terra' || (!!c.construto && !c.habilidadeId) || c.ateTick <= tick) continue;
       if (c.x < (vista[0] ?? -Infinity) - 2 || c.x > (vista[2] ?? Infinity) + 2 ||
           c.y < (vista[1] ?? -Infinity) - 2 || c.y > (vista[3] ?? Infinity) + 2) continue;
       const base = this.altura(c.x, c.y);

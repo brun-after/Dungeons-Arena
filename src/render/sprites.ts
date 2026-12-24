@@ -60,7 +60,7 @@ import type { PedidoDaPlaca } from './cena3d/placas3d';
 import { investidaDoGolpe, recuoDoGolpeado } from './reacao-ao-golpe';
 import type { Marcador } from './marcador';
 export type { Marcador } from './marcador';
-import { naMaquina, TecnomagiaDosCorpos } from './tecnomagia-dos-corpos';
+import { naMaquina, poseNaMaquina, TecnomagiaDosCorpos } from './tecnomagia-dos-corpos';
 
 // Marco 31 (31/10/2026, D-130): a marca de equipe no chão fica discreta, em tons sóbrios (dourado para o próprio,
 // cinza-azulado para o aliado, vermelho escuro para o hostil) em vez do anel saturado.
@@ -471,7 +471,7 @@ export class CamadaEntidades {
     const ataqueMs = q.agoraMs - m.ataqueDesdeMs;
     const comPreparo = m.conjuraMs >= 150;
     const preparando = (m.preparoAcao !== null && m.preparoAcao < 1) || !!m.lancada?.viva; // D-194: a magia viva conjura
-    const estadoBase = estadoDoPersonagem({ morto: e.morto, golpeando: false, conjurando: preparando && !q.instanteRetorta?.ultimate?.arremesso, andando: q.andando, golpe: m.golpe, fisico: m.fisico, movimento: q.ajuste?.estado });
+    const estadoBase = estadoDoPersonagem({ morto: e.morto, golpeando: false, conjurando: preparando && !q.instanteRetorta?.ultimate?.arremesso, andando: q.andando, golpe: m.golpe, fisico: m.fisico, movimento: q.ajuste?.estado ?? poseNaMaquina(e) });
     const modeloVivo = modeloVivoDe(e, escolha.modelo, q.tick);
     const emVivo = !!this.o.vivos?.suporta(modeloVivo);
     // 12/12/2026: o corpo vivo tem a volta do autor depois do golpe; o atlas só o clipe do golpe (volta mais curta).
@@ -480,7 +480,7 @@ export class CamadaEntidades {
     // No arremesso de Éter o corpo já completou o gesto antes de o vidro quebrar.
     const golpeando = !preparando && ataqueMs < duracaoVisualDoGolpe(perfil, comPreparo)
       && !(m.habilidadeGolpe && buracoNegro(m.habilidadeGolpe));
-    const estado = golpeando ? estadoDoPersonagem({ morto: e.morto, golpeando: true, conjurando: false, andando: q.andando, golpe: m.golpe, movimento: q.ajuste?.estado }) : estadoBase;
+    const estado = golpeando ? estadoDoPersonagem({ morto: e.morto, golpeando: true, conjurando: false, andando: q.andando, golpe: m.golpe, movimento: q.ajuste?.estado ?? poseNaMaquina(e) }) : estadoBase;
     const ciclo = q.reduzido && estado !== 'morte' && !peloGolpe(estado) ? 0 : q.agoraMs + faseDe(e.id) * 1000;
     const tempo = estado === 'morte' ? q.agoraMs - m.morteDesdeMs : estado === 'voar' ? (q.ajuste?.desdeMs ?? 0) : ciclo;
     const fracao = peloGolpe(estado)

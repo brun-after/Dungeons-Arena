@@ -233,7 +233,7 @@ function erguer(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, dono
   for (let k = -meio; k <= meio; k++) {
     const x = cx + (deitada ? k : 0), y = cy + (deitada ? 0 : k);
     if (!passavel(ctx.fase, x, y)) continue;
-    (estado.camposTaticos ??= []).push({ id: novoId(estado), tipo: 'muralha', habilidadeId: 'muralha_de_pedra', donoId: dono.id, equipe: dono.equipe, x, y, raio: 0, ateTick: daqui(estado, ms), proximoPulso: estado.tick, intervaloTicks: ticksDe(ms), efeito: null, construto: ator.id });
+    (estado.camposTaticos ??= []).push({ id: novoId(estado), tipo: 'muralha', habilidadeId: 'muralha_de_pedra', elemento: 'terra', donoId: dono.id, equipe: dono.equipe, x, y, raio: 0, ateTick: daqui(estado, ms), proximoPulso: estado.tick, intervaloTicks: ticksDe(ms), efeito: null, construto: ator.id });
   }
 }
 

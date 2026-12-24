@@ -126,7 +126,8 @@ float grao(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
 float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(grao(i), grao(i + vec2(1.0, 0.0)), f.x), mix(grao(i + vec2(0.0, 1.0)), grao(i + vec2(1.0, 1.0)), f.x), f.y); }
 void main() {
   vec3 cor = vTec.w < 1.5 ? corA : vTec.w < 2.5 ? corB : vec3(1.0);
-  float alfa = vTec.y, cobre = 0.0;
+  // Tudo cobre um pouco do que está atrás: só somando, a luz virava branco sobre o chão claro do dia.
+  float alfa = vTec.y, cobre = 0.6;
   float frente = abs(dot(normalize(vN), normalize(vO)));
   if (vTec.x < 0.5) {
     alfa *= forca;
@@ -140,13 +141,14 @@ void main() {
     float viva = 1.0 - smoothstep(vida - 0.03, vida + 0.03, vUv2.y);
     cor = mix(mix(corA, corB, direita), vec3(1.0, 0.95, 1.0), smoothstep(0.4, 0.9, t.g));
     alfa = t.r * vTec.y * mix(0.2, 1.0, viva) * min(1.0, 0.35 + forca);
-    cobre = 0.45;
+    cobre = 0.75;
   } else {
     float corre = ruido(vec2(vUv2.x * 14.0, vUv2.y * 5.0 - tempo * 7.0)) * 0.6 + ruido(vec2(vUv2.x * 31.0, vUv2.y * 11.0 - tempo * 13.0)) * 0.4;
     float ponta = smoothstep(0.0, 0.03, vUv2.y) * (1.0 - smoothstep(0.45, 1.0, vUv2.y));
     cor = mix(cor, vec3(1.0), 0.6 * smoothstep(0.8, 1.0, frente));
     alfa = pow(frente, 1.8) * vTec.y * ponta * mix(1.0, 0.3 + 1.3 * corre, vTec.z) * forca;
   }
+  alfa = min(alfa, 1.0);
   if (alfa < 0.004) discard;
   gl_FragColor = vec4(cor * alfa, alfa * cobre);
   #include <colorspace_fragment>

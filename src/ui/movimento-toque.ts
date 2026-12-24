@@ -27,6 +27,7 @@ import { comandoDoMovimento, PARADO, rumoMudou, type Rumo } from '../input/direc
 import { gravura } from './gravuras/icone';
 import { teclaDaAcao } from './nome-tecla';
 import { nomeDoMovimento, textoDoMovimento } from './movimentos-grimorio';
+import { saltoDaMaquina } from './tecnomagia';
 
 export interface OpcoesMovimentoToque {
   ctx: ContextoSimulacao;
@@ -75,6 +76,13 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
   const usar = (i: number, alvo?: Celula, direcao = rumo) => {
     const base = comandoDoMovimento(direcao);
     if (base.t === 'movimentoClasse') o.emitir({ ...base, botao: i, ...(alvo && { alvo }) });
+  };
+  /** Marco 63 (23/12/2026, D-236): numa máquina, os três botões são os saltos dela: saem na hora, sem mira. */
+  const saltou = (i: number, direcao = rumo): boolean => {
+    if (!o.jogador()?.tecno?.maquina) return false;
+    armar(null);
+    usar(i, undefined, direcao.dir === 'parado' ? o.rumoDoMouse() : direcao);
+    return true;
   };
   const posto = (m: MovimentoDaClasse, eu: Entidade) => m.tipo === 'posto'
     ? acaoDoPosto(o.estado(), eu, parametros(m, eu.nivel).postos) : undefined;
@@ -147,6 +155,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       ev.preventDefault();
       botao.classList.add('pressionado');
       const eu = o.jogador();
+      if (saltou(i)) { imediato = true; return; }
       if (doBotao(i)?.id === 'chegada') {
         if (corda) return;
         botao.setPointerCapture(ev.pointerId);
@@ -185,7 +194,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     botao.addEventListener('click', ev => {
       if (ev.detail) return;
       const m = doBotao(i);
-      if (m && !resolverPosto(m, i)) usar(i);
+      if (m && !saltou(i) && !resolverPosto(m, i)) usar(i);
     });
     const soltar = (ev: PointerEvent) => {
       if (corda?.ponteiro === ev.pointerId) soltarCorda();
@@ -219,6 +228,27 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       if (!m || !miraNoMapa(m) || (eu && comandoDeMovimento(o.estado(), eu, mirando))) armar(null);
     }
     botoes.forEach((b, i) => {
+      const s = saltoDaMaquina(eu, i, tick);
+      if (s) {
+        if (b.id !== s.fonte.id + '/maquina') {
+          b.id = s.fonte.id + '/maquina';
+          b.botao.hidden = false;
+          b.botao.removeAttribute('aria-disabled');
+          for (const k of ['posto', 'legenda', 'retorta'] as const) delete b.botao.dataset[k];
+          b.resta = Object.assign(document.createElement('span'), { className: 'resta' });
+          b.tecla = o.teclas ? Object.assign(document.createElement('span'), { className: 'tecla', textContent: teclaDaAcao(ACOES[i] ?? null) }) : null;
+          b.botao.replaceChildren(gravura(s.fonte), b.resta, ...(b.tecla ? [b.tecla] : []));
+          b.botao.style.setProperty('--cor-movimento', '#e8c47a');
+          b.botao.title = s.nome;
+          b.botao.setAttribute('aria-label', s.nome);
+          b.botao.setAttribute('aria-description', s.nome);
+          b.botao.setAttribute('aria-pressed', 'false');
+        }
+        b.botao.dataset.recarga = String(s.falta > 0);
+        const falta = s.falta > 0 ? String(s.falta) : '';
+        if (b.resta && b.resta.textContent !== falta) b.resta.textContent = falta;
+        return;
+      }
       const m = lista[i];
       b.botao.hidden = !m;
       if (!m || !eu) return;
@@ -290,6 +320,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     botoes: caixa, atualizar, soltarCorda,
     doTeclado: (r, i) => {
       rumo = r;
+      if (saltou(i, r)) return;
       const m = doBotao(i);
       if (!m || resolverPosto(m, i)) return;
       armar(null);

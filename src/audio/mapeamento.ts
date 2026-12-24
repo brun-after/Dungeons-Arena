@@ -43,6 +43,9 @@ export const SONS = [
   // Marco 60 (05/12/2026, D-215): o Alquimista (tools/audio/alquimia.py): o frasco que quebra, o giz do círculo e o
   // acorde que se resolve ao liberar.
   'alq_vidro', 'alq_giz', 'alq_acorde',
+  // Marco 63 (23/12/2026, D-236): o Artífice (tools/audio/tecnomagia.py): a catraca que trava a peça, o vapor da máquina
+  // e a sucata que se espalha.
+  'tec_encaixe', 'tec_vapor', 'tec_sucata',
 ] as const;
 export type SomId = (typeof SONS)[number];
 
@@ -215,6 +218,15 @@ export function sonsDoEvento(
       if (ev.fase === 'alimentado' && (ev.peso ?? 0) >= 1) return [{ som: 'alq_vidro', origemId: ev.donoId }];
       if (ev.fase === 'liberado') return [{ som: (ev.peso ?? 0) > 0 ? 'alq_acorde' : 'alq_vidro', origemId: ev.donoId }];
       return [];
+    // D-236: a catraca ao vestir, plantar e entrar; o vapor quando a máquina se monta, abre ou salta; a sucata no fim. A
+    // peça ou a máquina pode já ter saído do mundo: o fim soa no dono.
+    case 'tecnomagia':
+      switch (ev.fase) {
+        case 'vestiu': case 'plantou': case 'encaixou': case 'entrou': case 'chamou': return [{ som: 'tec_encaixe', origemId: ev.id }];
+        case 'montou': case 'saltou': case 'saiu': return [{ som: 'tec_vapor', origemId: ev.id }];
+        case 'desmontou': case 'quebrou': case 'desabou': return [{ som: 'tec_sucata', origemId: ev.donoId }];
+        default: return [];
+      }
     default:
       return [];
   }

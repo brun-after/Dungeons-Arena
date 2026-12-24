@@ -48,7 +48,11 @@ interface EntradaArma {
 const CAT = CATALOGO as Readonly<Record<string, Entrada>>;
 const CAT_ARMAS = CATALOGO_ARMAS as Readonly<Record<string, EntradaArma>>;
 
-function entrada(nome: string): Entrada | null {
+/** Marco 63 (23/12/2026, D-236): o Artífice usa o corpo do Alquimista, então o atlas (só sem GPU) é o dele também. */
+const doAtlas = (nome: string): string => nome.replace(/^tecnoartifice/, 'alquimista').replace('~engrenagem', '~retorta');
+
+function entrada(pedido: string): Entrada | null {
+  const nome = doAtlas(pedido);
   return Object.hasOwn(CAT, nome) ? (CAT[nome] ?? null) : null;
 }
 
@@ -64,7 +68,7 @@ function urlEm(urls: Record<string, () => Promise<string>>, nome: string): Promi
 
 /** O endereço do atlas (carregado sob demanda), ou null se o modelo não tiver um. */
 export function urlDoAtlas(nome: string): Promise<string> | null {
-  return urlEm(URLS, nome);
+  return urlEm(URLS, doAtlas(nome));
 }
 
 /** O endereço do atlas da arma e as medidas dela (null se o desenho não tiver modelo). */
@@ -75,7 +79,7 @@ export function armaDe(modelo: string): { url: Promise<string>; medidas: Entrada
 }
 
 /** Marco 46 (D-189): há atlas para a camada (`<corpo>~<propósito>.<peça>-<grau>`)? */
-export const existeAtlas = (nome: string): boolean => Object.hasOwn(CAT, nome);
+export const existeAtlas = (nome: string): boolean => Object.hasOwn(CAT, doAtlas(nome));
 
 /** Há modelo 3D para a arma? */
 // Marco 61 (D-223): o apetrecho de garras só existe em tempo real (o atlas não o tem).

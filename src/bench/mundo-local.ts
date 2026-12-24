@@ -56,6 +56,7 @@ export async function iniciarMundoLocal(raiz: HTMLElement, params: URLSearchPara
   // sem o medidor, o quadro inteiro da cena.
   let faseDoQuadro = 0;
   const m = cena.desempenho?.medidor;
+  (globalThis as { medidorDoBench?: typeof m }).medidorDoBench = m; // Marco 63: as fases e as travadas, para a ferramenta
   if (m) {
     const fase = m.fase.bind(m);
     m.fase = (f, ms) => {

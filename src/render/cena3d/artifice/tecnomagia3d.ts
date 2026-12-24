@@ -188,6 +188,8 @@ export class Tecnomagia3d {
   /** Quem veste a máquina vai para o assento dela. */
   private sentar(c: Copia, ator: Ator, a: Assento, chao: number): void {
     const [p] = this.v, corpo = ator.raiz;
+    // O Núcleo de quem veste está ligado no coração da máquina: não flutua do lado de fora.
+    for (const g of ator.extras) if (g.name.startsWith('nucleo-flutuante-')) g.visible = false;
     if (a.aPe) { corpo.position.y = chao; return; }
     c.raiz.updateMatrixWorld();
     a.no.matrixWorld.decompose(p, this.q, this.v[1]);
@@ -219,9 +221,9 @@ export class Tecnomagia3d {
       c.u.runas.value.set(casaDaRuna(a), casaDaRuna(b));
       this.cores(c, l, fundida ? runaDe(a) : runaDe(so), fundida ? runaDe(b) : runaDe(so), viva);
       c.raiz.visible = l.visivel;
-      const alto = c.assado.modelo.alto;
-      this.topos.set(e.id, Math.max(this.topos.get(e.id) ?? 0, modo === 'plantado' ? alto : 0));
-      if (modo === 'vestido') this.topos.delete(e.id);
+      // A runa fica abaixo do nome e das barras: vestida, a altura conta a partir do ponto do corpo onde a peça está.
+      const alto = c.assado.modelo.alto + (modo === 'vestido' ? c.raiz.position.y - (ator?.raiz.position.y ?? 0) : 0);
+      this.topos.set(e.id, Math.max(this.topos.get(e.id) ?? 0, alto));
       if (!l.visivel) return;
       const monta = msDe(l.tick - q.desde) / 1000;
       if (this.vez(c, l, cheias) || monta < 1) {

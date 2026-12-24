@@ -243,6 +243,7 @@ export class Vivos3d implements PalcoDosVivos {
     return { textura: Texture.EMPTY, ancoraX: 0.5, ancoraY: 1, escala: 1, topo: ((classe?.altura ?? 1.14) + (classe?.elevacao ?? 0) * 1.15) * CELULA_PX };
   }
 
+  conjurando(obra: string): void { this.artifice.conhecer([], obra); }
   /** Marco 63 (D-236): vem depois de `pedir`, com o ator já na pose do quadro. */
   tecnomagia(e: Entidade, l: LugarDaTecnomagia): number | null {
     const a = this.atores.get(e.id);
