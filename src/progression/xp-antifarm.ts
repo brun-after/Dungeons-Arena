@@ -3,7 +3,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Bolsa, Entidade } from '../entities/entidade';
 import { ehObjeto } from '../core/validar';
-import { curvaDeXp, xpParaProximo } from './curva-xp';
+import { curvaDeXp, xpBaseDoNivel, xpParaProximo } from './curva-xp';
 import { nivelParaXp, temFadigaDeXp } from '../modos/regras';
 
 /** Confere fichas cooperativas e migra o rascunho anterior sem apagar os valores registrados. */
@@ -54,7 +54,7 @@ export function xpDoChefeDaDungeon(ctx: ContextoSimulacao, jogador: Entidade, mo
 /** O XP de um abate, pela diferença de nível e pela fadiga da fase, até o teto por abate (D-235). */
 export function xpDeCriatura(estado: EstadoJogo, ctx: ContextoSimulacao, jogador: Entidade, morto: Entidade, bruto: number): number {
   if (!aplicaAntifarmDeFase(ctx, jogador, morto) || !jogador.bolsa || bruto <= 0) return bruto;
-  const teto = (xpParaProximo(jogador.nivel, curvaDeXp(ctx)) * ctx.balance.xp.tetoPorAbatePct) / 100;
+  const teto = (xpBaseDoNivel(jogador.nivel, curvaDeXp(ctx)) * ctx.balance.xp.tetoPorAbatePct) / 100;
   return Math.min(teto, pelaDiferencaDeNivel(estado, ctx, jogador.nivel, jogador.bolsa, morto, bruto));
 }
 

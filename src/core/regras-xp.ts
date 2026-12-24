@@ -2,10 +2,16 @@
 
 /**
  * 23/12/2026 (D-235): a curva do 1 ao 100 (progression/curva-xp.ts), em abates de um comum do nível do jogador. O comum
- * vale `xpDoComum` no nível 1 e `crescimentoPct`% a mais por nível (o mesmo de toda criatura); sair do nível n custa
+ * vale `xpDoComum` no nível 1 e `crescimentoPct`% a mais por nível (o mesmo de toda criatura). O custo base do nível n é
  * `abatesIniciais + abatesPorNivel × (n − 1)` desses abates.
  */
-export interface CurvaXp { xpDoComum: number; crescimentoPct: number; abatesIniciais: number; abatesPorNivel: number }
+export interface CurvaXp {
+  xpDoComum: number;
+  crescimentoPct: number;
+  abatesIniciais: number;
+  abatesPorNivel: number;
+  multiplicadorCustoXp?: number;
+}
 
 export interface RegrasDoXp {
   /** A curva da Campanha. O modo pode ter o próprio `abatesPorNivel` (o Mundo): leia sempre por `curvaDeXp(ctx)`. */
@@ -14,9 +20,9 @@ export interface RegrasDoXp {
   criaturasInferiores: { niveisPorMeiaVida: number; xpMinimo: number };
   /** D-235: cada nível que a criatura está acima do jogador rende `bonusPorNivelPct`% a mais, até `bonusMaxPct`%. */
   criaturasSuperiores: { bonusPorNivelPct: number; bonusMaxPct: number };
-  /** D-235: um abate rende no máximo esta % do XP do nível de quem o recebe (o chefe muito acima não pula níveis). */
+  /** D-235: um abate rende no máximo esta % do custo base do nível de quem o recebe. */
   tetoPorAbatePct: number;
-  /** D-235: o contrato do Mundo soma esta % do XP do nível da região, para valer a pena também no nível alto. */
+  /** D-235: o contrato do Mundo soma esta % do custo base do nível da região. */
   contratoPctDoNivel: number;
   nivelMax: number;
   pontosPorNivel: number;

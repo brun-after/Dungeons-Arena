@@ -6,8 +6,8 @@ import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { criarEstado } from '../../src/core/estado';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { fichaNova, lerFichaDoMundo } from '../../src/mundo/ficha-mundo';
-import { abatesParaProximo, crescimentoDoXp, curvaDeXp, xpParaProximo } from '../../src/progression/curva-xp';
-import { aplicarSubidas } from '../../src/progression/nivel';
+import { abatesParaProximo, crescimentoDoXp, curvaDeXp, xpBaseDoNivel, xpParaProximo } from '../../src/progression/curva-xp';
+import { aplicarSubidas, concederXpDeProgressao } from '../../src/progression/nivel';
 import { xpDeCriatura } from '../../src/progression/xp-antifarm';
 import { MIGRACOES } from '../../src/save/esquema';
 import { converterXp, xpParaProximoAntigo } from '../../src/save/migracao-xp';
@@ -40,7 +40,7 @@ function ganho(modo: 'campanha' | 'mundo', jogador: number, morto: number, base 
 describe.each(CURVAS)('a curva de XP: %s (D-235)', (_modo, curva) => {
   it('cada nível custa o mesmo tanto de abates a mais que o anterior, do 1 ao 99', () => {
     for (const n of NIVEIS) {
-      const abates = xpParaProximo(n, curva) / (curva.xpDoComum * crescimentoDoXp(n, curva));
+      const abates = xpBaseDoNivel(n, curva) / (curva.xpDoComum * crescimentoDoXp(n, curva));
       expect(Math.abs(abates - (curva.abatesIniciais + curva.abatesPorNivel * (n - 1)))).toBeLessThan(0.05);
     }
   });
@@ -58,7 +58,31 @@ describe('o ritmo de cada modo (D-235)', () => {
     expect(curvaDeXp(doModo('campanha'))).toEqual(xp.curva);
     expect(curvaDeXp(doModo('cooperativo'))).toEqual(xp.curva);
     expect(MUNDO.abatesPorNivel).toBeGreaterThan(xp.curva.abatesPorNivel);
-    expect({ ...MUNDO, abatesPorNivel: xp.curva.abatesPorNivel }).toEqual(xp.curva);
+    expect(MUNDO).toEqual({ ...xp.curva, abatesPorNivel: 6.25, multiplicadorCustoXp: 1.5 });
+  });
+  it('multiplica por 1,5 o custo inteiro de cada nível só no Mundo', () => {
+    for (const n of NIVEIS) {
+      const comum = 10 * (1 + 0.25 * (n - 1));
+      const anterior = Math.round(comum * (3 + 6.25 * (n - 1)));
+      expect(xpBaseDoNivel(n, MUNDO)).toBe(anterior);
+      expect(xpParaProximo(n, MUNDO)).toBe(Math.round(anterior * 1.5));
+      expect(xpParaProximo(n, xp.curva)).toBe(Math.round(comum * (3 + 4 * (n - 1))));
+    }
+  });
+  it('do 28 ao 29 exige 19.967 XP, ou 172 abates comuns do nível 32 sem bônus extras', () => {
+    const ctx = doModo('mundo');
+    const j = criarJogador(guerreiro, 'j', 3, 3, BALANCE_PADRAO);
+    j.nivel = 28;
+    const i = criarInimigo(goblin, 'i', 4, 3, BALANCE_PADRAO, { nivel: 32 });
+    const estado = criarEstado({ semente: 1, faseId: 'fase-02' });
+    const valor = xpDeCriatura(estado, ctx, j, i, i.xpBase);
+    expect(valor).toBeCloseTo(116.16);
+    expect(xpParaProximo(28, MUNDO)).toBe(19967);
+    for (let n = 0; n < 171; n++) concederXpDeProgressao(j, ctx, valor, n, []);
+    expect(j.nivel).toBe(28);
+    concederXpDeProgressao(j, ctx, valor, 171, []);
+    expect(j.nivel).toBe(29);
+    expect(j.xp).toBe(12);
   });
   it('o XP que sobe de nível na Campanha não basta no Mundo', () => {
     const subir = (modo: 'campanha' | 'mundo', valor: number) => {
@@ -97,8 +121,8 @@ describe('a diferença de nível (D-235)', () => {
     expect(ganho('mundo', 100, 70)).toBeCloseTo(ganho('mundo', 70, 70));
     expect(ganho('mundo', 100, 60)).toBeCloseTo(ganho('mundo', 70, 60));
   });
-  it('um abate rende no máximo um nível de quem o recebe', () => {
-    expect(ganho('mundo', 5, 60, 900)).toBe(xpParaProximo(5, MUNDO));
+  it('o teto por abate continua no custo base do nível de quem o recebe', () => {
+    expect(ganho('mundo', 5, 60, 900)).toBe(560);
     expect(ganho('campanha', 5, 60, 900)).toBe(xpParaProximo(5, xp.curva));
     expect(ganho('mundo', 60, 60, 900)).toBeCloseTo(900 * crescimentoDoXp(60, xp.curva));
   });
