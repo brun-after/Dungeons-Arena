@@ -272,6 +272,8 @@ export interface Armadilha {
   aoAliado?: EfeitoCanonico;
   /** 22/11/2026: o lado do quadrado que ela ocupa, a partir de (x, y) para +x e +y (sem ele, 1 célula). */
   lado?: number;
+  /** D-238 (23/12/2026): veio do Salto para Trás; no limite do modo, a mais antiga dá lugar à nova. */
+  doRecuo?: true;
 }
 
 /** A armadilha cobre a célula? (O quadrado de `lado` células a partir de x, y.) */

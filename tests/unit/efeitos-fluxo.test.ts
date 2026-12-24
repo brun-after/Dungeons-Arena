@@ -3,6 +3,7 @@ import { estadoPublico } from '../../src/arena/estado-publico';
 import { aplicarPatch, GeradorDePatches } from '../../src/arena/patches';
 import { iniciarAcao } from '../../src/combat/acao';
 import { aplicarEfeito } from '../../src/combat/efeitos';
+import { excedeLimite } from '../../src/combat/efeitos-fluxo';
 import { normalizarEfeito } from '../../src/combat/normalizar-efeito';
 import { construirEfeito, REGISTRO_EFEITOS, TIPOS_EFEITO, type EfeitoCanonico, type TipoEfeito } from '../../src/combat/registro-efeitos';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
@@ -154,9 +155,49 @@ describe('armadilha (§2.11)', () => {
     expect(j.mana).toBe(mana);
     expect(c.estado.recargas).toEqual({});
   });
+
+  // 23/12/2026 (D-238): cada teto só barra a ação que põe mais daquilo.
+  it('já acima do limite, o básico e as outras skills saem; a skill de armadilha segue recusada', () => {
+    const c = cenario();
+    const j = c.ent('j');
+    j.habilidades.push('armar_teia', 'seta_arcana');
+    const limite = c.ctx.modo.limites.armadilhasPorJogador;
+    for (let i = 0; i < limite; i++) c.aplicar('j', c.ef('armadilha'), 'j', { x: 2 + i, y: 8 });
+    const [uma] = c.estado.armadilhas;
+    for (let i = 0; i < 2; i++) c.estado.armadilhas.push({ ...obter(uma, 'armadilha'), id: c.estado.proximoId++, x: 7 + i });
+    expect(c.estado.armadilhas).toHaveLength(limite + 2);
+    c.por(c.ent('b'), 4, 5);
+    expect(iniciarAcao(c.estado, c.ctx, j, 'armar_teia', { x: 5, y: 5 }, c.eventos)).toBe(false);
+    expect(c.eventos.at(-1)).toMatchObject({ t: 'acaoRecusada', motivo: 'limite' });
+    expect(iniciarAcao(c.estado, c.ctx, j, j.ataqueBasico, 'b', c.eventos)).toBe(true);
+    j.acao = null;
+    expect(iniciarAcao(c.estado, c.ctx, j, 'seta_arcana', 'b', c.eventos)).toBe(true);
+  });
 });
 
 describe('invocar (§2.9)', () => {
+  // 23/12/2026 (D-238): o mesmo vale para as invocações e os avatares.
+  it('já acima do teto, só recusa o que invoca mais do mesmo tipo', () => {
+    const c = cenario();
+    const lim = c.ctx.modo.limites;
+    const j = c.ent('j');
+    c.aplicar('j', c.ef('invocar', { valor: lim.invocacoesPorJogador, duracaoMs: 60_000, ref: 'goblin' }));
+    const lacaio = obter(c.estado.entidades.find((e) => e.invocacao), 'lacaio');
+    const copia = (avatar: boolean) => {
+      const e = { ...lacaio, id: `x${String(c.estado.proximoId++)}`, invocacao: { ...obter(lacaio.invocacao, 'invocação'), avatar } };
+      c.estado.entidades.push(e);
+    };
+    copia(false);
+    for (let i = 0; i <= lim.avataresPorJogador; i++) copia(true);
+    const invocar = c.ef('invocar', { valor: 1, duracaoMs: 1000, ref: 'goblin' });
+    expect(excedeLimite(c.estado, c.ctx, j, [])).toBe(false);
+    expect(excedeLimite(c.estado, c.ctx, j, [c.ef('atordoar')])).toBe(false);
+    expect(excedeLimite(c.estado, c.ctx, j, [c.ef('armadilha')])).toBe(false);
+    expect(excedeLimite(c.estado, c.ctx, j, [invocar])).toBe(true);
+    // O pergaminho tem o teto próprio, ainda vazio.
+    expect(excedeLimite(c.estado, c.ctx, j, [invocar], true)).toBe(false);
+  });
+
   it('cria aliados da equipe do dono, até o limite, sem XP e sem respawn; somem no prazo', () => {
     const c = cenario();
     c.aplicar('j', c.ef('invocar', { valor: 5, duracaoMs: 1000, ref: 'goblin' }));
