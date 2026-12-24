@@ -1,8 +1,9 @@
 # O Mundo: guia do modo
 
-**Versão:** 1.17 · **Data:** 23/12/2026
+**Versão:** 1.18 · **Data:** 24/12/2026
 
 > **Histórico**
+> - **1.18 (24/12/2026)** — D-242: o entardecer e o amanhecer em 4 minutos e numa curva suave, com a visão dos inimigos encolhendo junto.
 > - **1.17 (23/12/2026)** — D-235: o XP do monstro pelo nível dele, com bônus para os que estão acima do seu, e o ritmo de subida próprio do Mundo.
 > - **1.16 (23/12/2026)** — D-231: a saída ao fechar a página, a queda de 10 s, a animação de desconexão, o teto de ouro e o limite do mercado.
 > - **1.15 (17/12/2026)** — Amigos, guildas, convites pela lista e canal de guilda.
@@ -369,7 +370,7 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
 
 ## Dia, noite, tocha e relevo (marco 42, 15/11/2026)
 
-- **Hora.** O ciclo dura 40 minutos (24 de dia, 12 de noite e as duas transições) e sai do relógio, igual no cliente
+- **Hora.** O ciclo dura 40 minutos (22 de dia, 10 de noite e 4 em cada transição) e sai do relógio, igual no cliente
   e no servidor (`mundo/ciclo.ts`, `balance.mundo.ciclo`). Para testar: `?hora=32` no cliente (minutos à frente) e
   `MUNDO_HORA_MIN=32` no servidor.
 - **Escuro.** O escuro de um ponto é o maior entre a noite, o `escuroBase` da região e as `matas` (círculos de mata
@@ -404,7 +405,8 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
 
 ## A noite (marco 44, 15/11/2026)
 
-- **Ver no escuro.** Sem luz, você vê os inimigos a até 3 células; com a tocha ou perto do fogo, a até 10. No escuro,
+- **Ver no escuro.** Na noite fechada, sem luz, você vê os inimigos a até 3 células; com a tocha ou perto do fogo, a até
+  10. No entardecer a visão encolhe aos poucos até aí, e no amanhecer ela volta (D-242). No escuro,
   os monstros também enxergam pela metade, mas quem leva a tocha é visto de longe.
 - **A tocha.** Atrai os monstros de nível maior que o seu e afasta metade dos de nível menor a uma distância de 5
   células. Os demais podem avançar com cautela. Atacar uma criatura pode provocá-la. Os do seu nível decidem na sorte. Quando o tempo acaba, ela queima a sua mana

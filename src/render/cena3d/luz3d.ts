@@ -2,11 +2,13 @@
 // somadas e multiplicada por cima da tela, render/escuridao.ts), luz de verdade: o céu (hemisférica) e o sol ou a lua
 // (direcional, com sombra que acompanha a vista) seguem a hora do Mundo (`luzDaHora`, mundo/ciclo.ts), e as tochas (a
 // do jogador, os postes e as fogueiras do cenário) acendem um conjunto fixo de luzes pontuais, as mais perto da vista:
-// sem sombra e sempre as mesmas N, para o shader não recompilar quando uma tocha entra ou sai.
+// sem sombra e sempre as mesmas N, para o shader não recompilar quando uma tocha entra ou sai. 24/12/2026 (D-242): nem
+// quando anoitece. Elas nunca saem da cena: a que não ilumina tem intensidade zero, e o shader a pula (luzes-puladas.ts).
 
 import * as THREE from 'three';
 import type { RegrasDoCiclo } from '../../mundo/ciclo';
 import { horaDoMundo, luzDaHora } from '../../mundo/ciclo';
+import { pularLuzesApagadas } from './luzes-puladas';
 
 /** Quantas luzes pontuais ficam acesas (as mais perto do centro da vista). */
 export const LUZES_PONTUAIS = 8;
@@ -61,8 +63,16 @@ const COR_SOL = new THREE.Color(0xffe2b8);
 const PASSO_DA_SOMBRA = 4;
 const RENOVA_SOMBRA = 30;
 const COR_LUA = new THREE.Color(0x7d93c8);
+/** As tochas: apagadas até o primeiro escuro (o do dia claro), com a força toda da hora a partir do segundo. */
+const TOCHA_ACENDE = [0.06, 0.15] as const;
+
+/** Quanto as tochas iluminam neste escuro: zero de dia, e mais quanto mais escuro. Sobe aos poucos, sem estalo. */
+export function forcaDasTochas(escuro: number): number {
+  return THREE.MathUtils.smoothstep(escuro, TOCHA_ACENDE[0], TOCHA_ACENDE[1]) * (0.6 + 3.4 * escuro);
+}
 
 export function criarLuz3d(cena: THREE.Scene, ciclo: RegrasDoCiclo | null, sombras: boolean): Luz3d {
+  pularLuzesApagadas();
   const ceu = new THREE.HemisphereLight(0x9aa8c4, 0x2a2218, 1);
   cena.add(ceu);
   const sol = new THREE.DirectionalLight(0xffe2b8, 2.6);
@@ -81,7 +91,6 @@ export function criarLuz3d(cena: THREE.Scene, ciclo: RegrasDoCiclo | null, sombr
     return l;
   });
   let escuro = 0;
-  let acesas = true;
   // D-221: o sol tem direção fixa; o mapa de sombra só muda quando a vista anda (o centro vai em passos de 4 células)
   // ou, de vez em quando, pelo chão e o cenário que acabaram de montar. Redesenhar a cena inteira na sombra a cada quadro
   // dobrava o custo do desenho na CPU.
@@ -130,14 +139,10 @@ export function criarLuz3d(cena: THREE.Scene, ciclo: RegrasDoCiclo | null, sombr
         c.far = 60;
         c.updateProjectionMatrix();
       }
-      // As tochas: mais fortes à noite (de dia mal se vê a chama no chão). D-221: no claro, apagadas de vez (8 luzes
-      // pontuais por fragmento na tela inteira pesam na GPU integrada); a troca entre os dois jeitos usa os programas
-      // que o three guarda (cada um compila uma vez), com folga para não piscar no amanhecer.
-      if (acesas ? escuro < 0.15 : escuro > 0.22) {
-        acesas = !acesas;
-        for (const l of pontuais) l.visible = acesas;
-      }
-      if (acesas) selecionarLuzes(fontes, cx, cy, LUZES_PONTUAIS, escolhidas, distancias);
+      // As tochas: mais fortes à noite (de dia mal se vê a chama no chão). D-242: no claro ficam com intensidade zero, e
+      // não invisíveis: tirar uma luz da cena muda o programa de todos os materiais iluminados.
+      const tochas = forcaDasTochas(escuro);
+      if (tochas > 0) selecionarLuzes(fontes, cx, cy, LUZES_PONTUAIS, escolhidas, distancias);
       else escolhidas.length = 0;
       for (let i = 0; i < pontuais.length; i++) {
         const l = pontuais[i];
@@ -150,7 +155,7 @@ export function criarLuz3d(cena: THREE.Scene, ciclo: RegrasDoCiclo | null, sombr
         l.position.set(f.x, f.z, f.y);
         l.color.setHex(f.cor);
         l.distance = f.raio;
-        l.intensity = f.forca * (0.6 + 3.4 * escuro) * (0.92 + 0.08 * Math.sin(agoraMs / 190 + i));
+        l.intensity = f.forca * tochas * (0.92 + 0.08 * Math.sin(agoraMs / 190 + i));
       }
     },
     destruir: () => {
