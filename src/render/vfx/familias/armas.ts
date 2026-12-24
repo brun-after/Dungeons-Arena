@@ -9,7 +9,7 @@ import type { Emissao } from '../../presets-particula';
 import { arcoDeGolpe, circuloNoChao, clarao, feixe, ondaDeChoque, orbitar, tween } from '../blocos';
 import type { Acerto, CenaVfx, DefAssinatura, FamiliaVfx } from '../cena';
 import { brasas, cintilar, em, faiscasMetal, fumacaEscura, poeira } from '../emissoes';
-import { sai } from '../pincel';
+import { sai, type NomeTextura } from '../pincel';
 import type { TexturaRica } from '../texturas';
 import { RASTROS_DO_ARSENAL } from './rastros-do-arsenal';
 
@@ -147,7 +147,23 @@ const tomo = (cor: number, sil: Silhueta, extra: readonly Emissao[], corpo = tru
 const solo = (cor: number, extra: readonly Emissao[], marca: TexturaRica = 'poca_veneno'): Spec => ({ familia: 'trevas', cor, silhueta: 'solo', impacto: [fumacaEscura(3, { cor }), ...extra], marca });
 const bumerangue = (cor: number, textura: 'lamina' | 'estilhaco' | 'arco_golpe', extra: readonly Emissao[] = []): Spec => ({ familia: 'vento', cor, silhueta: 'giro', corpo: giratorio(textura, cor), rastro: esteira(cor), impacto: [laminas(3), ...extra], marca: 'rachadura' });
 
+/** Marco 63 (23/12/2026, D-236): o Núcleo do Artífice em voo, girando, com o fio de luz que o puxa de volta. */
+const nucleo = (cor: number, textura: NomeTextura, extra: readonly Emissao[] = [], sil: Silhueta = 'giro'): Spec => ({ familia: 'arcano', cor, silhueta: sil,
+  corpo: [em({ textura: 'engrenagem', quantidade: 1, vidaMs: [40, 60], escala: [0.5, 0.46], alpha: [1, 0.8], raio: 0, cor, giro: [-14, 14] })],
+  rastro: [em({ textura, quantidade: 1, vidaMs: [150, 240], velocidade: [2, 10], escala: [0.24, 0.08], alpha: [0.8, 0], aditivo: true, raio: 2, cor })],
+  impacto: [faiscasMetal(3), ...extra], marca: 'hexagono' });
+
 const SPECS: Readonly<Record<string, Spec>> = {
+  // Artífice (marco 63, D-236): cada Núcleo solta a matéria dele.
+  arma_nucleo_cobre: nucleo(0xd98a5a, 'cintilar'),
+  arma_nucleo_ferro_velho: nucleo(0xa08a78, 'faisca', [em({ textura: 'engrenagem', quantidade: 2, vidaMs: [320, 520], velocidade: [70, 150], direcao: 'cima', gravidade: 560, escala: [0.22, 0.16], alpha: [1, 0.5], raio: 4, cor: 0xb0a090, giro: [-9, 9] })], 'impacto'),
+  arma_nucleo_giroscopio: nucleo(0xe0c070, 'elo', [cintilar(2)]),
+  arma_nucleo_astrolabio: nucleo(0xd8b860, 'estrela', [estrelas(3, 0xf4e0a0)], 'runa'),
+  arma_nucleo_bobinado: nucleo(0xc98cff, 'onda_som', [em({ textura: 'faisca', quantidade: 4, vidaMs: [120, 220], velocidade: [140, 260], escala: [0.4, 0.12], alpha: [1, 0], aditivo: true, raio: 3, cor: 0xe0c0ff, esticar: 1.2 })], 'onda'),
+  arma_nucleo_quartzo: nucleo(0xe6d8ff, 'estilhaco', [em({ textura: 'caco', quantidade: 4, vidaMs: [280, 460], velocidade: [90, 180], gravidade: 420, escala: [0.26, 0.12], alpha: [1, 0.2], raio: 4, cor: 0xf0e8ff, giro: [-8, 8] })], 'impacto'),
+  arma_nucleo_geodo: nucleo(0x9a6cd8, 'rocha', [em({ textura: 'rocha', quantidade: 3, vidaMs: [320, 520], velocidade: [70, 150], direcao: 'cima', gravidade: 560, escala: [0.2, 0.14], alpha: [1, 0.6], raio: 4, cor: 0x8a78a8, giro: [-7, 7] })], 'tremor'),
+  arma_nucleo_relicario: nucleo(0xf0d890, 'alma', [cintilar(3)], 'runa'),
+  arma_nucleo_fulguria: nucleo(0x8fd8ff, 'faisca', [em({ textura: 'faisca', quantidade: 5, vidaMs: [120, 240], velocidade: [160, 300], escala: [0.45, 0.12], alpha: [1, 0], aditivo: true, raio: 3, cor: 0xbfe8ff, esticar: 1.4 })], 'impacto'),
   // Guerreiro.
   arma_machado: lamina(0xc0392b, 'pesado', [lascas(4, 0x8a6d3b)]),
   arma_lanca: lamina(0xd5dbe3, 'estocada'),

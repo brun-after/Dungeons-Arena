@@ -36,6 +36,7 @@ import { chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import { construirEfeito } from './registro-efeitos';
 import { comecarDeslize, largarSeguirNoRecuo } from './deslize';
+import { TIPOS_DO_ARTIFICE, usarMovimentoDoArtifice } from './movimento-artifice';
 import { sairDoVeu, TIPOS_ALQUIMICOS, usarMovimentoAlquimico } from './movimento-alquimista';
 import { corpoCabe } from '../world/corpo';
 import { passavel } from '../world/fase';
@@ -187,8 +188,8 @@ export function trocarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: E
 }
 
 /** Para onde a mecânica vai: o ponto mirado, o rumo pedido, o de quem anda ou para onde olha. */
-function rumoDe(e: Entidade, dx?: number, dy?: number, alvo?: Celula): { dx: number; dy: number } {
-  if (alvo && (alvo.x !== e.x || alvo.y !== e.y)) return rumoDe(e, alvo.x - e.px, alvo.y - e.py);
+export function rumoDoMovimento(e: Entidade, dx?: number, dy?: number, alvo?: Celula): { dx: number; dy: number } {
+  if (alvo && (alvo.x !== e.x || alvo.y !== e.y)) return rumoDoMovimento(e, alvo.x - e.px, alvo.y - e.py);
   const [ux, uy] = dx !== undefined && dy !== undefined && (dx !== 0 || dy !== 0) ? [dx, dy] : e.direcao !== 'parado' && (e.rumoX !== 0 || e.rumoY !== 0) ? [e.rumoX, e.rumoY] : RUMOS[e.olhando ?? 'S'];
   const n = Math.hypot(ux, uy) || 1;
   return { dx: ux / n, dy: uy / n };
@@ -276,7 +277,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   const acaoPosto = m.tipo === 'posto' ? acaoDoPosto(estado, e, p.postos) : null;
   if (m.tipo === 'posto' && !acaoPosto) { recusar('sem_servo_posto'); return; }
   if (m.forma === 'salto' || m.forma === 'esquiva') {
-    iniciarSaltoDruida(estado, ctx, e, m, rumoDe(e, dx, dy, alvo), alcance, () => gastarCarga(estado, ctx, e, m, p), recusar, saida);
+    iniciarSaltoDruida(estado, ctx, e, m, rumoDoMovimento(e, dx, dy, alvo), alcance, () => gastarCarga(estado, ctx, e, m, p), recusar, saida);
     return;
   }
   if (atual?.tipo === 'tirolesa' && atual.id === 'chegada' && m.id === atual.id) {
@@ -307,10 +308,13 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
     mc.modo = { tipo, id: m.id, desdeTick: tick, ...(ponta && { ponta }), ...extra };
     saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio', ...(ponta && { ponta }) });
   };
-  const r = rumoDe(e, dx, dy, alvo);
+  const r = rumoDoMovimento(e, dx, dy, alvo);
   const b = ctx.balance.movimentoClasse;
   // Marco 60 (05/12/2026, D-215): os movimentos do Alquimista (combat/movimento-alquimista.ts).
-  if (TIPOS_ALQUIMICOS.includes(m.tipo)) { usarMovimentoAlquimico(estado, ctx, e, m, p, alcance, { gastar: () => gastarCarga(estado, ctx, e, m, p), recusar, iniciar, destino: noAlcance(e, alvo ?? aFrente(e, r, alcance), alcance), mira: alvo ?? null, rumo: r }, saida); return; }
+  const ferramentas = { gastar: () => gastarCarga(estado, ctx, e, m, p), recusar, iniciar, destino: noAlcance(e, alvo ?? aFrente(e, r, alcance), alcance), mira: alvo ?? null, rumo: r };
+  if (TIPOS_ALQUIMICOS.includes(m.tipo)) { usarMovimentoAlquimico(estado, ctx, e, m, p, alcance, ferramentas, saida); return; }
+  // Marco 63 (23/12/2026, D-236): os do Artífice (combat/movimento-artifice.ts).
+  if (TIPOS_DO_ARTIFICE.includes(m.tipo)) { usarMovimentoDoArtifice(estado, ctx, e, m, p, alcance, duracaoDaViagem(estado, ctx, e, alcance), ferramentas, saida); return; }
   switch (m.tipo) {
     case 'voo':
     case 'marcha':

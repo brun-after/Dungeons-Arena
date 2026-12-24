@@ -92,6 +92,8 @@ export interface EstadoTecno {
   posturaAteTick?: number;
   /** Já saiu de cima do construto que plantou (pode vestir de novo pisando nele). */
   solto?: boolean;
+  /** Dobrado na Monorroda do dono, à esquerda (-1) ou à direita (1). */
+  carona?: -1 | 1;
   /** Para onde a parede ou a máquina olha (radianos). */
   rumo?: number;
 }

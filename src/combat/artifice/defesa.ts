@@ -96,12 +96,24 @@ export function desviarDano(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: En
     if (est?.estilo.devolvePct && atacante && atacante !== alvo && hostil) retirarVida(atacante, Math.min(atacante.hp - 1, Math.round((dano * est.estilo.devolvePct * est.peso) / 100)));
     return { dano: piloto, bloqueado: false };
   }
-  if (!t.pecas || integridadeDe(t.pecas) <= 0) return { dano, bloqueado: false };
-  const dono = artificeDe(estado, alvo);
-  const pct = Math.min(60, r.absorveVestidaPct + (dono ? marcoDe(ctx, dono, 'vestidoAbsorvePct') : 0));
-  const daPeca = Math.min(integridadeDe(t.pecas), Math.round((dano * pct) / 100));
+  const dono = t.pecas && artificeDe(estado, alvo);
+  return { dano: repartirDano(ctx, alvo, dano, dono ? marcoDe(ctx, dono, 'vestidoAbsorvePct') : 0), bloqueado: false };
+}
+
+/** O dano que não vem de um golpe (o tique e o dano direto) também se divide com a máquina ou com a peça vestida. */
+export function repartirDano(ctx: ContextoSimulacao, e: Entidade, dano: number, extraPct = 0): number {
+  const t = e.tecno;
+  if (!t || dano <= 0 || e.invocacao?.tecno) return dano;
+  const r = regrasDe(ctx);
+  if (t.maquina) {
+    const piloto = Math.max(1, Math.round((dano * r.maquina.pilotoRecebePct) / 100));
+    t.maquina.vida = Math.max(0, t.maquina.vida - (dano - piloto));
+    return piloto;
+  }
+  if (!t.pecas || integridadeDe(t.pecas) <= 0) return dano;
+  const daPeca = Math.min(integridadeDe(t.pecas), Math.round((dano * Math.min(60, r.absorveVestidaPct + extraPct)) / 100));
   gastarIntegridade(t.pecas, daPeca);
-  return { dano: dano - daPeca, bloqueado: false };
+  return dano - daPeca;
 }
 
 interface Campo { x: number; y: number; raio: number; dono: Entidade; corpo?: Entidade }

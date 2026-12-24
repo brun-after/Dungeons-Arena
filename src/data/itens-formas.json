@@ -2295,7 +2295,7 @@
           "genero": "f"
         },
         "epica": {
-          "nome": "Manopla do Artífice",
+          "nome": "Manopla do Provedor",
           "genero": "f"
         },
         "lendaria": {
@@ -3422,7 +3422,7 @@
             {
               "quando": "aoMatar",
               "efeito": {
-                "cura": 6
+                "curarPct": 6
               }
             }
           ]

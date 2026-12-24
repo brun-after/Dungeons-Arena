@@ -19,6 +19,7 @@ import { textosPortal } from './pt-BR-portal';
 import { textosUltimates } from './pt-BR-ultimates';
 import { textosLoot } from './pt-BR-loot';
 import { textosDesempenho } from './pt-BR-desempenho';
+import { textosArtifice } from './pt-BR-artifice';
 
 export const ptBR = {
   'progressao.selecionarHabilidade': 'Escolha uma habilidade compatível e o caminho de evolução, quando necessário.',
@@ -786,6 +787,7 @@ export const ptBR = {
   ...textosTeclas,
   ...textosGestao,
   ...textosEstilos,
+  ...textosArtifice,
   ...textosPecas,
   ...textosAlquimia, ...textosPortal, ...textosUltimates, ...textosLoot,
 } as const;

@@ -4,7 +4,7 @@
 // desenho no Pixi são a mesma figura.
 
 export const ELEMENTOS_DA_FONTE = ['fogo', 'gelo', 'vento', 'raio', 'veneno', 'psiquico', 'terra', 'trevas', 'sagrado', 'arcano'] as const;
-export const CLASSES_DA_FONTE = ['guerreiro', 'mago', 'arqueiro', 'necromante', 'aventureiro', 'alquimista'] as const;
+export const CLASSES_DA_FONTE = ['guerreiro', 'mago', 'arqueiro', 'necromante', 'aventureiro', 'alquimista', 'tecnoartifice'] as const;
 /** Os ids das dimensões (data/dimensoes.json), na ordem dos códigos da fonte. */
 export const DIMENSOES_DA_FONTE = ['ignarea', 'hiemalia', 'fulguria', 'putrevia', 'umbralia', 'oniria', 'litia', 'halonia', 'zefiria'] as const;
 export const PRIMEIRA_RUNA = 0xe000;

@@ -131,6 +131,12 @@ export const CAMINHOS: Readonly<Record<string, ReturnType<typeof caminho>>> = {
   artifice: caminho('Engrenagens', 'assistencia', 'designar', 'protetor', 'guarda', 'abrigo', 'contraAtaque'),
   condensador: caminho('Gotas', 'residuo', 'gota', 'concentrar', 'recuperar', 'separar', 'evaporar'),
   andarilho_de_prata: caminho('Vapor', 'impulso', 'esteira', 'corredor', 'desviar', 'retirada', 'sopro'),
+  // Marco 63 (23/12/2026, D-236): o Artífice. Os construtos plantados e a máquina vazia contam como servos.
+  canhoneiro: caminho('Pólvora', 'longe', 'pressa', 'rajada', 'expor', 'perfurar', 'multi'),
+  blindado: caminho('Placas', 'defesa', 'sede', 'escudo', 'firme', 'barreira', 'legiao'),
+  engenheiro_de_campo: caminho('Projetos', 'servo', 'mana', 'horda', 'reforco', 'area', 'legiao'),
+  mecanico: caminho('Óleo', 'apoio', 'sede', 'curar', 'inspirar', 'vinculo', 'marcha'),
+  sucateiro: caminho('Sucata', 'emboscada', 'pressa', 'corte', 'furor', 'repulsao', 'critico'),
   pergaminhista: caminho('Páginas', 'estudo', 'mana', 'eco', 'area', 'inspirar', 'escudo'),
 };
 
@@ -144,11 +150,11 @@ export const DESCARGAS = {
 };
 export function disparo(id: string): keyof typeof DESCARGAS {
   switch (id) {
-    case 'atirador': case 'mira_firme': case 'cacador': case 'duelista': case 'batedor': case 'ceifador': return 'basico';
+    case 'atirador': case 'mira_firme': case 'cacador': case 'duelista': case 'batedor': case 'ceifador': case 'canhoneiro': return 'basico';
     case 'artilheiro': case 'pergaminhista': return 'magia';
     case 'encantador': return 'apoio';
     case 'ocultista': case 'flecheiro_arcano': case 'pestilento': case 'pacto_de_sangue':
-    case 'implacavel': case 'baluarte': case 'carniceiro': return 'ofensiva';
+    case 'implacavel': case 'baluarte': case 'carniceiro': case 'sucateiro': return 'ofensiva';
     default: return 'skill';
   }
 }

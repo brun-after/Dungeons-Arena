@@ -107,8 +107,11 @@ describe('combos assinados das classes (D-163)', () => {
       const daClasse = [...c.exclusivas, ...c.saidas];
       const conta = porClasse.get(k.classe) ?? { assinados: 0, oficio: 0, ida: 0, kit: 0, usos: new Map<string, number>() };
       porClasse.set(k.classe, conta);
-      const comum = [k.antes, k.depois].find((x) => x.startsWith('@'));
+      // Marco 63 (D-236): a skill comum que o Artífice já traz (o Arremesso em Massa) não tem núcleo: vale por ela mesma.
+      const semNucleo = c.geralInicial && !CONTEUDO.definicoes.get(c.geralInicial)?.nucleo ? c.geralInicial : undefined;
+      const comum = [k.antes, k.depois].find((x) => x.startsWith('@') || x === semNucleo);
       for (const id of [k.antes, k.depois]) {
+        if (id === semNucleo) continue;
         if (id === comum) expect(nucleos, k.id).toContain(id.slice(1));
         else expect(daClasse, k.id).toContain(id);
       }
@@ -116,14 +119,14 @@ describe('combos assinados das classes (D-163)', () => {
       if (comum) {
         conta.oficio++;
         if (k.antes === comum) conta.ida++;
-        if (comum === `@${geral ?? ''}` && [k.antes, k.depois].some((x) => c.iniciais.includes(x))) conta.kit++;
+        if ((comum === semNucleo || comum === `@${geral ?? ''}`) && [k.antes, k.depois].some((x) => c.iniciais.includes(x))) conta.kit++;
       } else {
         conta.assinados++;
         for (const id of [k.antes, k.depois]) conta.usos.set(id, (conta.usos.get(id) ?? 0) + 1);
         if (c.iniciais.includes(k.antes) && c.iniciais.includes(k.depois)) conta.kit++;
       }
     }
-    expect(porClasse.size).toBe(6); // marco 60 (D-215): o Alquimista
+    expect(porClasse.size).toBe(7); // marco 63 (D-236): o Artífice
     for (const [classe, conta] of porClasse) {
       expect({ classe, assinados: conta.assinados, oficio: conta.oficio, ida: conta.ida, kit: conta.kit }).toEqual({ classe, assinados: 10, oficio: 10, ida: 5, kit: 3 });
       const c = obter(CONTEUDO.classes.get(classe));

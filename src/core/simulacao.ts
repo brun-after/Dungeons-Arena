@@ -27,7 +27,7 @@ import { processarCampos } from '../combat/tatica';
 
 import { atualizarAparencias, processarBuffsArmados, usarRefugio } from '../progression/buffs';
 import { sustentarFrenesi } from '../combat/frenesi';
-import { processarMovimentoClasse, trocarMovimento, usarMovimento } from '../combat/movimento-classe';
+import { processarMovimentoClasse, rumoDoMovimento, trocarMovimento, usarMovimento } from '../combat/movimento-classe';
 import { desembarcar, saiDaNuvem, viajarNasTrevas } from '../combat/viagem-nevoa';
 import { controlarCorda } from '../combat/balanco';
 import { guiarDeslize } from '../combat/deslize-prata';
@@ -50,8 +50,9 @@ import { processarRiosDePrata } from '../combat/movimento-alquimista';
 import { processarCanais } from '../combat/entrega/canal';
 import { montadoNoDruida, renovarSeguimento, vivo } from '../entities/entidade';
 import { ehBasico } from '../combat/basico';
+import { levarCarona } from '../combat/movimento-artifice';
 import { pisarNosConstrutos } from '../combat/artifice/construtos';
-import { interagirTecnomagia } from '../combat/artifice/maquina';
+import { interagirTecnomagia, saltoDoPiloto } from '../combat/artifice/maquina';
 import { processarTecnomagia } from '../combat/artifice/tick';
 import { acompanharDruida, desmontar, interagirMontaria } from '../combat/druida/montaria';
 import { skinValida } from '../entities/skins';
@@ -176,6 +177,7 @@ export function simular(
   moverEntidades(estado, ctx, saida, dtMs);
   acompanharDruida(estado, ctx);
   // Marco 63 (23/12/2026, D-236): pisar no construto plantado veste de novo.
+  levarCarona(estado, ctx, saida);
   pisarNosConstrutos(estado, ctx, saida);
   if (estado.pactosDeSangue || estado.coroasDoInverno) atualizarVinculosExtraordinarios(estado, ctx, saida);
   if (estado.rituaisAtivos) resolverRituais(estado, ctx, saida);
@@ -285,7 +287,9 @@ function aplicarComandos(
         break;
       // Marco 40 (13/11/2026, D-164): o movimento da classe.
       case 'movimentoClasse':
-        if (!movimentoRetorta(estado, ctx, ator, cmd.botao, saida)) usarMovimento(estado, ctx, ator, saida, cmd.dx, cmd.dy, cmd.alvo, cmd.botao);
+        // D-236: quem está na máquina do Artífice usa os três saltos dela.
+        if (ator.tecno?.maquina) saltoDoPiloto(estado, ctx, ator, cmd.botao, rumoDoMovimento(ator, cmd.dx, cmd.dy, cmd.alvo), saida);
+        else if (!movimentoRetorta(estado, ctx, ator, cmd.botao, saida)) usarMovimento(estado, ctx, ator, saida, cmd.dx, cmd.dy, cmd.alvo, cmd.botao);
         break;
       case 'controlarCorda':
         controlarCorda(ator, estado.tick, cmd);

@@ -153,3 +153,6 @@ export const daqui = (estado: Pick<EstadoJogo, 'tick'>, ms: number): number => e
 
 /** A máquina que anda mais rápido (o Cerco Dentado). */
 export const ritmoDaTecnomagia = (ctx: Ctx, e: Entidade): number => (e.tecno?.maquina ? 1 + (obraDe(ctx, e.tecno.maquina)?.passiva.velocidadePct ?? 0) / 100 : 1);
+
+/** A máquina que passa por cima dos corpos (o Desmanche), a que está no meio de um salto e o construto de carona. */
+export const passaPorCimaDosCorpos = (ctx: Ctx, e: Entidade): boolean => !!e.tecno?.carona || !!e.tecno?.maquina?.salto || !!obraDe(ctx, e.tecno?.maquina)?.passiva.atravessa;

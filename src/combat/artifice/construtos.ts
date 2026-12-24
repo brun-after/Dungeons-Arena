@@ -315,7 +315,7 @@ export function devolverAoChao(estado: EstadoJogo, ctx: ContextoSimulacao, quem:
 export function pisarNosConstrutos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   const r = regrasDe(ctx);
   for (const corpo of [...estado.entidades]) {
-    if (!ehPlantado(corpo) || !vivo(corpo)) continue;
+    if (!ehPlantado(corpo) || !vivo(corpo) || corpo.tecno?.carona) continue;
     const dono = buscarEntidade(estado, corpo.invocacao?.donoId ?? '');
     if (!dono || !vivo(dono) || dono.tecno?.maquina) continue;
     const d = Math.hypot(corpo.px - dono.px, corpo.py - dono.py);

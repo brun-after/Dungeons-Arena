@@ -430,7 +430,7 @@ export function aplicarImpacto(
   if (conjurador) pulsarAura(estado, ctx, conjurador, alvo, Math.min(hpAntes, dano), saida, entregaRemota(hab));
   // Marco 24 (D-094): o primeiro alvo de cada ação enche o medidor da ultimate (a própria ultimate não enche).
   // Marco 24 (D-095): a sintonia do Aventureiro (o falcão golpeia junto, aplica estados, cura em volta).
-  if (conjurador) aoAcertarTecnomagia(estado, ctx, conjurador, alvo, hab, { indice: impacto.indice, dano, basico: ehBasico(conjurador, hab.id), semArma: false }, saida); // D-236
+  if (conjurador) aoAcertarTecnomagia(estado, ctx, conjurador, alvo, hab, { indice: impacto.indice, dano, basico: ehBasico(conjurador, hab.id) }, saida); // D-236
   if (conjurador) aoAcertarDoDruida(estado, ctx, conjurador, alvo, hab, Math.min(hpAntes, dano), saida);
   // Marco 24 (D-096): a sinergia de sequência no primeiro atingido (Avalanche humana).
   if (conjurador && impacto.indice === 0 && dano > 0 && conjurador.habilidadeAnterior) aoFecharSequencia(estado, ctx, conjurador, alvo, hab, conjurador.habilidadeAnterior.id, conjurador.habilidadeAnterior.tick, saida);

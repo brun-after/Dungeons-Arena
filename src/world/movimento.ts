@@ -10,7 +10,7 @@ import { celulaOcupada } from '../combat/geometria';
 import { REGISTRO_EFEITOS } from '../combat/registro-efeitos';
 import { podeFerir } from '../modos/relacao';
 import { dispararGanchosDe } from '../progression/ganchos-do-portador';
-import { ritmoDaTecnomagia } from '../combat/artifice/estado';
+import { passaPorCimaDosCorpos, ritmoDaTecnomagia } from '../combat/artifice/estado';
 import { muralhaPara } from '../combat/artifice/parede';
 import { direcaoDe } from '../combat/orientacao';
 import { formaVoa, velocidadeDaForma } from '../combat/druida/formas';
@@ -728,7 +728,7 @@ function cabe(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: Contex
 function bloqueadoPorEntidade(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: ContextoSimulacao, grade?: GradeDeCorpos): boolean {
   const minimo = 2 * ctx.balance.movimento.raioCorpo;
   // Marco 40 (D-164): a tirolesa, a névoa e o voo passam pelos corpos.
-  if (atravessaCorpos(e) || noAr(e)) return false;
+  if (atravessaCorpos(e) || noAr(e) || (e.tecno && passaPorCimaDosCorpos(ctx, e))) return false; // D-236: o Desmanche e a Monorroda
   for (const o of grade ? grade.perto(x, y, minimo) : estado.entidades) {
     if (o === e || o.morto || !bloqueia(e, o, ctx.balance.colisao)) continue;
     const nx = o.px - x;

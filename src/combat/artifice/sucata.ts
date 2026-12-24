@@ -10,9 +10,14 @@ import type { Entidade } from '../../entities/entidade';
 import { marcoDe } from '../../progression/dominio';
 import { inicioDaVolta } from '../../world/reconstrucao';
 import { somarCarga } from '../carga-ultimate';
+import { ticksDe } from '../../core/tempo';
+import { soltarDestrocos } from '../destrocos-soltos';
 import { aplicarEfeito } from '../efeitos';
 import type { Telecinese } from '../telecinese';
 import { ehArtifice, ehPlantado, montagemDe, regrasDe } from './estado';
+
+/** O que um arremesso em massa carrega: o monte que a técnica junta. */
+const MONTE = 5;
 
 /** Tira até `max` destroços das pilhas a até `raio` células (as mais perto primeiro). Diz quantos saíram. */
 export function tirarDestrocos(estado: EstadoJogo, centro: Pick<Entidade, 'px' | 'py'>, raio: number, max: number): number {
@@ -26,6 +31,26 @@ export function tirarDestrocos(estado: EstadoJogo, centro: Pick<Entidade, 'px' |
     o.destrocos = (o.destrocos ?? 0) - tira;
     n += tira;
   }
+  return n;
+}
+
+/** Junta num monte só, ao pé de `onde`, a sucata de construto solta a até `raio` células (até cinco peças). Diz quantas. */
+export function juntarSucata(estado: EstadoJogo, onde: Celula, raio: number, duracaoMs: number): number {
+  let n = 0;
+  let maior: EstadoJogo['objetos'][number] | undefined;
+  for (const o of estado.objetos) {
+    if (o.ref !== 'engrenagem' || !((o.destrocos ?? 0) > 0) || !o.abertoTick || estado.tick >= inicioDaVolta(o) || Math.hypot(o.x - onde.x, o.y - onde.y) > raio + 0.5) continue;
+    if (!maior || (o.destrocos ?? 0) > (maior.destrocos ?? 0)) maior = o;
+  }
+  if (!maior) return 0;
+  const { reacao, x, y } = maior;
+  for (const o of estado.objetos) {
+    if (n >= MONTE || o.ref !== 'engrenagem' || !((o.destrocos ?? 0) > 0) || !o.abertoTick || estado.tick >= inicioDaVolta(o) || Math.hypot(o.x - onde.x, o.y - onde.y) > raio + 0.5) continue;
+    const tira = Math.min(MONTE - n, o.destrocos ?? 0);
+    o.destrocos = (o.destrocos ?? 0) - tira;
+    n += tira;
+  }
+  soltarDestrocos(estado, onde, { x, y, quantidade: n, forma: 'engrenagem', abertoTick: Math.max(1, estado.tick), expiraEm: estado.tick + ticksDe(duracaoMs), ...(reacao && { reacao }) }, true);
   return n;
 }
 

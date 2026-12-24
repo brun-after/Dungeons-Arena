@@ -3,7 +3,9 @@ import { estampar } from './grimorio/atlas';
 // gradiente, sombreado e ruído. Tudo em tons de cinza (a cor vem do tingimento). Separado da lista para caber no limite
 // de linhas por arquivo.
 
-import { RUNAS, TRACO_RUNA } from '../runas';
+import { ehPeca } from '../../combat/artifice/dados';
+import { runaTecno } from '../runas-tecnomagia';
+import { RUNAS, TRACO_RUNA, type Runa } from '../runas';
 import type { TexturaRica } from './texturas';
 import { caco, circuloAlquimico, fatiaDoAro, frasco } from './pintura-alquimia';
 import { branco, C, cinza, LADO_RICO, radial, sorteador, type C2D } from './pintura-base';
@@ -167,8 +169,7 @@ function algema(g: C2D): void {
   g.restore();
 }
 
-function runaDaClasse(g: C2D, classe: string): void {
-  const runa = RUNAS[classe];
+function pintarRuna(g: C2D, runa: Runa | undefined): void {
   if (!runa) return;
   g.save();
   g.translate(4, 4);
@@ -207,9 +208,37 @@ function runaDaClasse(g: C2D, classe: string): void {
   g.restore();
 }
 
+/** A engrenagem de latão: oito dentes, o aro com brilho de cima, os raios vazados e a porca no meio. */
+function engrenagem(g: C2D): void {
+  g.save();
+  g.translate(C, C);
+  g.fillStyle = radial(g, -7, -8, 34, [[0, branco(1)], [0.55, branco(0.82)], [1, branco(0.45)]]);
+  g.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    for (const [d, r] of [[-0.27, 20], [-0.15, 27], [0.15, 27], [0.27, 20]] as const) g.lineTo(Math.cos(a + d) * r, Math.sin(a + d) * r);
+  }
+  g.closePath();
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2 + Math.PI / 4;
+    g.moveTo(Math.cos(a) * 11 + 4.6, Math.sin(a) * 11);
+    g.arc(Math.cos(a) * 11, Math.sin(a) * 11, 4.6, 0, Math.PI * 2, true);
+  }
+  g.fill();
+  g.strokeStyle = branco(0.9);
+  g.lineWidth = 1.2;
+  g.beginPath();
+  g.arc(0, 0, 17.5, Math.PI * 0.95, Math.PI * 1.75);
+  g.stroke();
+  g.restore();
+}
+
 export function desenharTextura(g: C2D, nome: TexturaRica): void {
   if (nome.startsWith('chama')) { chama(g, Number(nome.slice(5))); return; }
-  if (nome.startsWith('runa_')) { runaDaClasse(g, nome.slice(5)); return; }
+  if (nome.startsWith('runa_')) { pintarRuna(g, RUNAS[nome.slice(5)]); return; }
+  // Marco 63 (23/12/2026, D-236): as runas da tecnomagia e a engrenagem.
+  if (nome.startsWith('tec_')) { const peca = nome.slice(4); if (ehPeca(peca)) pintarRuna(g, runaTecno(0xffffff, peca)); return; }
+  if (nome === 'engrenagem') { engrenagem(g); return; }
   if (nome.startsWith('runa')) { runa(g, Number(nome.slice(4))); return; }
   switch (nome) {
     case 'brasa':

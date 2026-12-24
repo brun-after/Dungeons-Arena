@@ -76,6 +76,7 @@ export const textosMovimento = {
   'movimento.recusa.bloqueado': 'Sem espaço para se mover',
   'movimento.recusa.pouso': 'Não dá para pousar aqui',
   'movimento.recusa.sem_servo': 'Nenhum servo perto',
+  'movimento.recusa.sem_construto': 'Nenhum construto plantado para trazer.',
   'movimento.recusa.sem_servo_posto': 'O Posto dos Mortos precisa de um Servo do ossuário livre.',
   'movimento.posto.semServo': 'Sem servo',
   'movimento.posto.trocar': 'Trocar',

@@ -10,6 +10,7 @@ import { ticksDe } from '../../core/tempo';
 import { vivo, type Entidade } from '../../entities/entidade';
 import { vizinhosDe } from '../../entities/vizinhanca';
 import { podeAjudar, podeFerir } from '../../modos/relacao';
+import { passivaSemArma } from '../../progression/armas';
 import { fatorDeDominio, marcoDe } from '../../progression/dominio';
 import { efeitosDeSintonia, somaDeSintonia } from '../../progression/sintonia';
 import { passavel } from '../../world/fase';
@@ -344,7 +345,7 @@ export function forcaNoAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
 }
 
 /** O golpe acertou: as marcas, a interrupção, as cargas, o conserto e o que o estilo deixa em quem cai. */
-export function aoAcertarTecnomagia(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, hab: Habilidade, impacto: { indice: number; dano: number; basico: boolean; semArma: boolean }, saida: EventoSimulacao[]): void {
+export function aoAcertarTecnomagia(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, hab: Habilidade, impacto: { indice: number; dano: number; basico: boolean }, saida: EventoSimulacao[]): void {
   const tecno = ehGolpeTecno(ctx, hab.id);
   const daPeca = !!pecaDaSkill(ctx, hab.id);
   if (!tecno && !daPeca && !(impacto.basico && (ator.tecno || ehArtifice(ator)))) return;
@@ -376,7 +377,8 @@ export function aoAcertarTecnomagia(estado: EstadoJogo, ctx: ContextoSimulacao, 
   }
   if (hostil && est?.estilo.destrocosAoMatar && !vivo(alvo) && m) soltarSucata(estado, ctx, { x: alvo.px, y: alvo.py }, { runa: m.runa }, Math.max(1, Math.round(est.estilo.destrocosAoMatar * est.peso)));
   if (hostil && est?.estilo.aoSair && op?.zona) for (const ef of est.estilo.aoSair) aplicarEfeito(estado, ctx, alvo, ef, origemDe(dono, hab.id), null, saida);
-  if (!impacto.basico || impacto.indice > 0 || !hostil) return;
+  const basico = impacto.basico || !!obraDe(ctx, m)?.basico.includes(hab.id);
+  if (!basico || impacto.indice > 0 || !hostil) return;
   if (m) {
     curarMaquina(ator, (m.vidaMax * regrasDe(ctx).maquina.consertoPct) / 100);
     return;
@@ -391,7 +393,7 @@ export function aoAcertarTecnomagia(estado: EstadoJogo, ctx: ContextoSimulacao, 
       aplicarEfeito(estado, ctx, alvo, construirEfeito('silenciar', { duracaoMs: 500 }), origemDe(dono, 'construto_bobina'), null, saida);
     }
   }
-  if (ehArtifice(ator)) consertoDoBasico(estado, ctx, ator, saida, impacto.semArma);
+  if (ehArtifice(ator)) consertoDoBasico(estado, ctx, ator, saida, passivaSemArma(ctx, ator, 'conserto'));
 }
 
 /** O alvo que o golpe solto (o pulso, a serra, a torre) procura: o inimigo mais perto no alcance. */

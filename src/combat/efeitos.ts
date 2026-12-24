@@ -43,6 +43,7 @@ import { sustentarLuzComMana } from './luz-propria';
 import { comecarDeslize } from './deslize';
 import { aplicarInstantaneoNovo } from './efeitos-novos';
 import { agendarFase } from './fases';
+import { repartirDano } from './artifice/defesa';
 import { fatorDoTique } from './estado-do-golpe';
 import { dispararRessonancias } from './ressonancias';
 import { aleatorio } from '../core/rng';
@@ -185,8 +186,10 @@ export function absorverEscudo(e: Entidade, dano: number, tick: number): number 
  */
 export function sofrerDano(e: Entidade, valor: number, tick: number, fator = 1, ctx?: ContextoSimulacao, fonte?: Entidade): number {
   const bruto = Math.max(0, Math.round(valor * multiplicadorDanoRecebido(e, tick) * fator));
-  const dano = Math.min(e.hp, absorverEscudo(e, ctx ? ajustarGolpe(ctx, fonte, e, tick, bruto) : bruto, tick));
-  return retirarVida(e, dano);
+  let dano = absorverEscudo(e, ctx ? ajustarGolpe(ctx, fonte, e, tick, bruto) : bruto, tick);
+  // Marco 63 (23/12/2026, D-236): quem veste a peça ou a máquina do Artífice divide o dano com ela.
+  if (ctx && e.tecno) dano = repartirDano(ctx, e, dano);
+  return retirarVida(e, Math.min(e.hp, dano));
 }
 
 function resultado(
