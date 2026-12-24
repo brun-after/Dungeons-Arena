@@ -1,4 +1,4 @@
-import { ABERTURA, AUXILIARES, FORJA, JORNADA, PORTAO, VOLTA, type Marco, type PedidoSino, type VisaoSino } from '../mundo/ultimo-sino';
+import { NIVEL_SINO, REQUISITO_SINO, ABERTURA, AUXILIARES, FORJA, JORNADA, PORTAO, VOLTA, type Marco, type PedidoSino, type VisaoSino } from '../mundo/ultimo-sino';
 import './campanha-reino.css';
 
 export function painelSino(raiz:HTMLElement, enviar:(a:PedidoSino)=>void, guiar:(m:Marco)=>void, regiao:(id:string)=>string,
@@ -10,6 +10,7 @@ export function painelSino(raiz:HTMLElement, enviar:(a:PedidoSino)=>void, guiar:
   convite.className='convite-reino';
   convite.hidden=true;
   let atual:VisaoSino|undefined;
+  let naTaverna=false;
   function botao(rotulo:string,acao:()=>void) {
     const b=document.createElement('button'); b.type='button';b.textContent=rotulo;b.onclick=acao;return b;
   }
@@ -47,7 +48,9 @@ export function painelSino(raiz:HTMLElement, enviar:(a:PedidoSino)=>void, guiar:
     if(!a.ativo && m){
       texto(painel,'p','Sete pessoas sumiram de Pedravale. Ninguém se lembra delas. Mas alguém continua pondo oito pratos na mesa.');
       texto(painel,'p','Sua expedição tem progresso próprio. Ao entrar você convoca a party e a guilda no Reino Central. O progresso fica salvo. Há duas preparações de '+String(regras.preparoH)+' h. Cada missão principal tem prazo de '+String(regras.prazoH)+' h após abrir. A exclusão ocorre após '+String(regras.ausencias)+' marcos seguidos sem contribuição. Cada luta usa o nível médio dos participantes ativos + 5.');
-      painel.append(botao('Entrar e convocar aliados',()=> { enviar({a:'sino',op:'entrar'}); }));
+      if((a.nivelJogador??0)<NIVEL_SINO)texto(painel,'p',REQUISITO_SINO);
+      else if(naTaverna)painel.append(botao('Entrar e convocar aliados',()=> { enviar({a:'sino',op:'entrar'}); }));
+      if(!naTaverna)texto(painel,'strong','Procure a taverneira de qualquer vila do Reino Central ou aceite um convite de um aliado.');
       return;
     }
     function objetivo(pai:HTMLElement,o:Marco,acao:()=>void){
@@ -118,7 +121,8 @@ export function painelSino(raiz:HTMLElement, enviar:(a:PedidoSino)=>void, guiar:
     }));
     painel.scrollTop=rolagem;
   }
-  function abrir(){
+  function abrir(taverna=false){
+    naTaverna=taverna;
     if(!painel.isConnected)raiz.append(painel);
     desenhar();if(!painel.open)painel.showModal();
   }
@@ -141,9 +145,10 @@ export function painelSino(raiz:HTMLElement, enviar:(a:PedidoSino)=>void, guiar:
       if(m)avisar('Concluído · '+m.titulo);
     }
     else if(atual?.ativo && a.ativo && a.etapa>atual.etapa)avisar(JORNADA[a.etapa]?.titulo??'Vitória · O primeiro amanhecer');
+    if(a.ativo||a.mensagem)naTaverna=false;
     atual=a;
     if(a.ativo)convite.hidden=true;
     if(painel.open)desenhar();
   }
-  return {abrir,receber};
+  return {abrir:()=>{abrir();},abrirNaTaverna:()=>{abrir(true);},receber};
 }

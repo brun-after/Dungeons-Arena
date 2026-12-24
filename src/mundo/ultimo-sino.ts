@@ -8,6 +8,8 @@ export const VESPERA: RegiaoDoMundo = {
   matas: [{x:79,y:199,raio:42},{x:277,y:225,raio:35},{x:191,y:294,raio:24}],
   coleta: [{itemId:'fragmento_portal',quantidade:12}],
 };
+export const NIVEL_SINO = 10;
+export const REQUISITO_SINO = 'O Último Sino exige nível ' + String(NIVEL_SINO) + ' para iniciar ou participar.';
 export const ID_VESPERA = 'regiao:vespera';
 export const REF_SINO = 'ultimo_sino';
 export const VALE = 'vale_dos_sinos';
@@ -61,7 +63,7 @@ export type PedidoSino = {a:'sino';op:OrdemSino; indice?:number; convite?:string
 export interface RegistroSino { expedicao?:string; etapa:number; extras:number[]; ativo:boolean; arma?:string; premio?:boolean }
 export interface VisaoSino {
   conselho?:{libera:number;prazo:number;preparando:boolean;votos:number;maioria:number;membros:number;votou:boolean;faltas:number;limite:number}|undefined;
-  tipo:'sino'; fora?:boolean; etapa:number; extras:number[]; ativo:boolean; total:number; nivel:number;
+  tipo:'sino'; nivelJogador?:number; fora?:boolean; etapa:number; extras:number[]; ativo:boolean; total:number; nivel:number;
   combate:string; mensagem:string; convite?:string; expedicao?:string; arma?:string; escoltando:boolean; emVespera:boolean;
 }
 export function lerSino(v: unknown): RegistroSino | undefined {

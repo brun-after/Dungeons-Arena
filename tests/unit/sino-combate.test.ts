@@ -127,6 +127,7 @@ function conselho(){
     const ficha=fichaNova(ctx,reino,'mago',id,id),classe=CONTEUDO.classes.get('mago');
     if(!ficha||!classe)throw Error('personagem');
     const e=criarJogador(classe,id,32,32,ctx.balance);
+    e.nivel=10;
     const j={p:{identidade:id,ficha,grupo:null,morreu:false},e,avisar:()=>undefined,central:()=>true};
     jogadores.push(j);estado.entidades.push(e);f.registrar(j);
     f.agir(cena,id,{a:'sino',op:'entrar'},()=>undefined,()=>undefined);

@@ -1,6 +1,6 @@
 # O Último Sino
 
-Primeira campanha do Reino Central. Em **Jornada → Missão do Reino**, abra a história e escolha **Entrar e convocar aliados**. A primeira pista está em Pedravale.
+Primeira campanha do Reino Central. A partir do **nível 10**, fale com a taverneira em qualquer vila do Reino Central. No quadro da taverna, escolha **Ouvir a história de Ada → Entrar e convocar aliados**. Em **Jornada → Missão do Reino** você acompanha a expedição. Somente personagens de nível 10 ou superior recebem e podem aceitar convites, mesmo à distância. A primeira pista está em Pedravale.
 
 Oito pratos estão postos na casa de Ada. Sete pessoas desapareceram e ninguém se lembra de ter morado com ela. A receita do pão, porém, ainda pede farinha para oito.
 

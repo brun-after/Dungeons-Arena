@@ -205,7 +205,7 @@ export class SalaMundo extends SalaDeSaidas {
       const j:Aventureiro={p,e,central:()=>{
         const r=this.regiaoAtual(e);
         return !!r && !s.partida && (this.idLugar===ID_VESPERA||this.zonasCentrais.has(r.id));
-      },avisar:a=> { this.avisar(s,a); }};
+      },naTaverna:()=>p.interlocutor==='missoes' && !!this.regiaoAtual(e)?.vila && this.pertoDoNpc(e,'missoes'),avisar:a=> { this.avisar(s,a); }};
       this.frente.registrar(j,this.cenaSino());
       this.aventureiros.set(s.entidadeId,j);
       if(j.central()) this.frente.informar(this.cenaSino(),j);

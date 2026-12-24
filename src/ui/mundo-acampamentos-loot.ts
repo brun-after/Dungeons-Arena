@@ -72,7 +72,7 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
     jornada: { missoes, party: party.botao, acampamentos: painel.botao, loot: config.botao },
     botoes: [menuSuspenso(t('menuMundo.botao'), t('menuMundo.dica'), [
       [missoes, 'Acompanhar objetivos e entregas'],
-      [campanha, 'O Último Sino · convocar aliados'],
+      [campanha, 'O Último Sino · acompanhar a campanha'],
       [party.botao, 'Formar um grupo e lançar desafios'],
       [painel.botao, 'Montar uma barraca ou viajar'],
       [config.botao, 'Escolher o que coletar automaticamente'],

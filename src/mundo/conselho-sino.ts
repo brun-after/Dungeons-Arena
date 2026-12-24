@@ -1,5 +1,5 @@
 import { BALANCE_PADRAO } from '../core/contexto';
-import { ABERTURA, JORNADA } from './ultimo-sino';
+import { ABERTURA, JORNADA, NIVEL_SINO, REQUISITO_SINO } from './ultimo-sino';
 import type { Aventureiro } from './expedicao-sino';
 
 interface Membro { faltas:number; voto:boolean; ajudou:boolean }
@@ -90,6 +90,11 @@ export class ConselhoSino {
       this.retirar(id,this.fim||'Você foi desligado por inatividade.');
       return;
     }
+    if(j.e.nivel<NIVEL_SINO){
+      this.retirar(id,REQUISITO_SINO);
+      if(this.prazo)this.salvar();
+      return;
+    }
     if(!this.prazo){
       this.etapa=r.etapa;
       for(const i of r.extras)this.extras.add(i);
@@ -102,7 +107,7 @@ export class ConselhoSino {
   sair(id:string,e:Aventureiro['e']|undefined) {
     if(this.presentes.get(id)?.e===e)this.presentes.delete(id);
   }
-  ativos(){return [...this.presentes.values()].filter(j=>j.p.ficha.sino?.ativo&&j.central()&&!j.e.morto);}
+  ativos(){return [...this.presentes.values()].filter(j=>j.p.ficha.sino?.ativo&&j.e.nivel>=NIVEL_SINO&&j.central()&&!j.e.morto);}
   concluir(creditos:Set<string>,extra?:number){
     if(extra!==undefined){
       this.extras.add(extra);

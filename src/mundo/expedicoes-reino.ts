@@ -1,6 +1,6 @@
 import { ExpedicaoSino, FrenteSino, type Aventureiro, type Cena } from './expedicao-sino';
 import type { LivroSino } from './conselho-sino';
-import { PORTAO, JORNADA, type PedidoSino } from './ultimo-sino';
+import { NIVEL_SINO, REQUISITO_SINO, PORTAO, JORNADA, type PedidoSino } from './ultimo-sino';
 import type { Entidade } from '../entities/entidade';
 
 /** Diretório entre salas. O cliente só escolhe entre convites entregues a esse personagem. */
@@ -68,10 +68,10 @@ export class ExpedicoesReino {
   }
   convidar(de:Aventureiro,ids:Iterable<string>){
     const g=this.atual(de);
-    if(!g||g.concluida||!de.central())return;
+    if(!g||g.concluida||de.e.nivel<NIVEL_SINO||!de.central())return;
     for(const id of new Set(ids)){
       const j=this.presentes.get(id);
-      if(!j||j===de||!j.central()||this.atual(j))continue;
+      if(!j||j===de||j.e.nivel<NIVEL_SINO||!j.central()||this.atual(j))continue;
       const cartas=this.convites.get(id)??new Set<string>();
       if(cartas.has(g.id))continue;
       if(cartas.size>=20)cartas.delete([...cartas][0]??'');
@@ -115,6 +115,15 @@ export class SinosDaSala {
     if(!j || !j.central())return;
     if(c.vespera&&!this.rede.atual(j)){
       if(a.op==='portal')viajar('regiao:'+PORTAO.regiao,PORTAO);
+      return;
+    }
+    // A localização é conferida de novo no aceite, mesmo se o quadro ficou aberto.
+    if(j.e.nivel<NIVEL_SINO){
+      this.inicio.informar(c,j,REQUISITO_SINO);
+      return;
+    }
+    if(a.op==='entrar'&&!a.convite&&!this.rede.atual(j)&&!j.naTaverna?.()){
+      this.inicio.informar(c,j,'Fale com a taverneira de uma vila do Reino Central para iniciar O Último Sino.');
       return;
     }
     const g=this.rede.escolher(j,a);

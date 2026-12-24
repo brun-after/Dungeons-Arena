@@ -24,8 +24,10 @@ function sala(lugar: string): SalaMundo {
   return new SalaMundo(REINO, obter(lerLugar(REINO, lugar), lugar), CONTEUDO, { semente: 9, agora: () => relogio });
 }
 
-function ficha(): FichaDoMundo {
-  return obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'guerreiro', 'Tester', 'pers-0001-teste'), 'ficha');
+function ficha(nivel=10): FichaDoMundo {
+  const f=obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'guerreiro', 'Tester', 'pers-0001-teste'), 'ficha');
+  f.personagem.nivel=nivel;
+  return f;
 }
 
 function entrar(s: SalaMundo, identidade: string, f: FichaDoMundo = ficha(), chegada: { x: number; y: number } | null = null) {
@@ -51,10 +53,33 @@ const rodar = (s: SalaMundo, n = 1) => {
 import { ABERTURA, AUXILIARES, FORJA, ID_VESPERA, JORNADA, PORTAO, VOLTA } from '../../src/mundo/ultimo-sino';
 import { ExpedicoesReino } from '../../src/mundo/expedicoes-reino';
 
+function taverna(s:SalaMundo,c:ReturnType<typeof entrar>){
+  const npc=obter(s.estado.objetos.find(o=>o.tipo==='npc'&&o.ref==='missoes'),'taverneira');
+  posicionar(c.e(),npc.x,npc.y+1);
+  c.enviar({ t:'cmd', pacote:{ sessaoId:c.bem.sessaoId,seq:++c.seq.n,epocaSala:s.epoca,tickCliente:s.estado.tick,cmd:{t:'interagir'} } });
+  rodar(s,4);
+  expect(c.avisos().some(a=>a.tipo==='quadro'&&a.nivelSino===c.e().nivel)).toBe(true);
+}
+
 describe('O Último Sino no Mundo',()=>{
+  it('exige nível 10 e uma conversa com a taverneira ainda em alcance ao começar',()=>{
+    const s=sala('regiao:vila_do_centro');
+    const a=entrar(s,'lider',ficha(9));
+    const iniciar=()=>{a.enviar({t:'acaoMundo',acao:{a:'sino',op:'entrar'}});};
+    taverna(s,a);iniciar();
+    expect(a.e().expedicaoSino).toBeUndefined();
+    expect(a.avisos().some(m=>m.tipo==='sino'&&m.mensagem.includes('nível 10'))).toBe(true);
+    a.e().nivel=10;
+    const {x,y}=a.e();
+    posicionar(a.e(),x+20,y);iniciar();
+    expect(a.e().expedicaoSino).toBeUndefined();
+    taverna(s,a);iniciar();
+    expect(a.e().expedicaoSino).toBeTruthy();
+  },60000);
+
   it('bloqueia o atalho e transmite a ficha ao exterior exclusivo pelo portal nos dois sentidos',()=>{
     const vale=sala('regiao:vale_dos_sinos');
-    const a=entrar(vale,'p1',ficha(),PORTAO);
+    const a=entrar(vale,'p1',{...ficha(),sino:{etapa:0,ativo:true,extras:[]}},PORTAO);
     a.enviar({t:'acaoMundo',acao:{a:'sino',op:'entrar'}});
     a.enviar({t:'acaoMundo',acao:{a:'sino',op:'portal'}});
     expect(vale.retirarPendencias().some(p=>p.tipo==='trocar')).toBe(false);
@@ -116,14 +141,28 @@ describe('O Último Sino no Mundo',()=>{
   },60000);
   it('convoca só uma vez e só no mesmo reino, inclusive em outra sala',()=>{
     const sino=new ExpedicoesReino();
-    const nova=(id:string)=>new SalaMundo(REINO,obter(lerLugar(REINO,id),id),CONTEUDO,{semente:9,agora:()=>relogio,sino,convocarSino:j=> { sino.convidar(j,['a','b','b','c']); }});
-    const a=entrar(nova('regiao:vila_do_centro'),'a');
+    const nova=(id:string)=>new SalaMundo(REINO,obter(lerLugar(REINO,id),id),CONTEUDO,{semente:9,agora:()=>relogio,sino,convocarSino:j=> { sino.convidar(j,['a','b','b','c','d']); }});
+    const vila=nova('regiao:vila_do_centro');
+    const a=entrar(vila,'a');
     const b=entrar(nova('regiao:campos_do_oeste'),'b');
     const c=entrar(nova('regiao:pico_gelado'),'c');
+    const d=entrar(vila,'d',ficha(9));
     obter(sino.presentes.get('c'),'c').central=()=>false;
+    a.enviar({t:'acaoMundo',acao:{a:'sino',op:'entrar'}});
+    expect(a.e().expedicaoSino).toBeUndefined();
+    taverna(vila,a);
     a.enviar({t:'acaoMundo',acao:{a:'sino',op:'entrar'}});
     expect(b.avisos().filter(x=>x.tipo==='sino'&&x.convite)).toHaveLength(1);
     expect(c.avisos().filter(x=>x.tipo==='sino'&&x.convite)).toHaveLength(0);
+    expect(d.avisos().filter(x=>x.tipo==='sino'&&x.convite)).toHaveLength(0);
+    const convite=obter(a.e().expedicaoSino,'expedição');
+    const aceitar={t:'acaoMundo',acao:{a:'sino',op:'entrar',convite}};
+    d.enviar(aceitar);
+    expect(d.e().expedicaoSino).toBeUndefined();
+    b.e().nivel=9;b.enviar(aceitar);
+    expect(b.e().expedicaoSino).toBeUndefined();
+    b.e().nivel=10;b.enviar(aceitar);
+    expect(b.e().expedicaoSino).toBe(convite);
   },60000);
 });
 
@@ -133,13 +172,13 @@ it('duas expedições ocupam a mesma clareira sem compartilhar nível, alvo, cr�
   const s=new SalaMundo(REINO,obter(lerLugar(REINO,id),id),CONTEUDO,{semente:1,agora:()=>relogio,sino,
     convocarSino:j=>{if(j.p.identidade==='a')sino.convidar(j,['c']);}});
   const ponto=obter(JORNADA[2],'Orvel');
-  const a=entrar(s,'a',{...ficha(),sino:{etapa:2,expedicao:'alfa',ativo:false,extras:[]}},ponto);
-  const b=entrar(s,'b',{...ficha(),sino:{etapa:2,expedicao:'beta',ativo:false,extras:[]}},ponto);
+  const a=entrar(s,'a',{...ficha(),sino:{etapa:2,expedicao:'alfa',ativo:true,extras:[]}},ponto);
+  const b=entrar(s,'b',{...ficha(),sino:{etapa:2,expedicao:'beta',ativo:true,extras:[]}},ponto);
   const c=entrar(s,'c',ficha(),ponto);
   const acao=(j:ReturnType<typeof entrar>,op:string,convite?:string)=>{
     j.enviar({t:'acaoMundo',acao:{a:'sino',op,convite}});
   };
-  acao(a,'entrar');acao(b,'entrar');
+  acao(a,'convocar');
   acao(c,'entrar','beta');
   expect(c.e().expedicaoSino).toBeUndefined();
   acao(c,'entrar','alfa');
@@ -147,7 +186,7 @@ it('duas expedições ocupam a mesma clareira sem compartilhar nível, alvo, cr�
   c.e().nivel=21;
   acao(a,'avancar');acao(b,'avancar');
   const chefes=s.estado.entidades.filter(e=>e.preset==='sino_escrivao');
-  expect(chefes.map(e=>[e.expedicaoSino,e.nivel])).toEqual([['alfa',16],['beta',6]]);
+  expect(chefes.map(e=>[e.expedicaoSino,e.nivel])).toEqual([['alfa',21],['beta',15]]);
   const visao=obter(s.visaoParty('a'),'visão');
   expect(visao.estado.entidades.filter(e=>e.preset==='sino_escrivao').map(e=>e.expedicaoSino)).toEqual(['alfa']);
   for(const e of s.estado.entidades)if(e.id.startsWith('sino-')&&e.expedicaoSino==='alfa')e.hp=0;

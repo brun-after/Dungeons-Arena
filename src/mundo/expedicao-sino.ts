@@ -8,12 +8,12 @@ import { recalcularFicha } from '../progression/derivados';
 import { novoObjeto } from '../world/objeto-novo';
 import { passavel } from '../world/fase';
 import type { Presenca } from './sala-mundo';
-import { ABERTURA, BADALADAS, AUXILIARES, COMUNS, FORJA, ID_VESPERA, JORNADA, PORTAO, REF_SINO, VOLTA, type Marco, type PedidoSino, type VisaoSino } from './ultimo-sino';
+import { NIVEL_SINO, REQUISITO_SINO, ABERTURA, BADALADAS, AUXILIARES, COMUNS, FORJA, ID_VESPERA, JORNADA, PORTAO, REF_SINO, VOLTA, type Marco, type PedidoSino, type VisaoSino } from './ultimo-sino';
 
 type Ponto = {x:number;y:number};
 type Local = Ponto & {regiao:string};
 export interface Aventureiro {
-  e:Entidade; p:Presenca; central:()=>boolean; avisar:(a:VisaoSino)=>void;
+  e:Entidade; p:Presenca; naTaverna?:()=>boolean; central:()=>boolean; avisar:(a:VisaoSino)=>void;
 }
 const distancia = (a:Ponto,b:Ponto)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 export function nivelDaCampanha(niveis:number[], bonus:number):number {
@@ -55,7 +55,7 @@ export class FrenteSino {
     const {e,p}=j,r=p.ficha.sino, ex=this.expedicao;
     const b=this.batalha;
     const ativo=!!r?.ativo;
-    const a:VisaoSino={tipo:'sino',conselho:ex.painel(p.identidade),ativo,etapa:ex.etapa,extras:[...ex.extras],total:grupo.length,
+    const a:VisaoSino={tipo:'sino',nivelJogador:e.nivel,conselho:ex.painel(p.identidade),ativo,etapa:ex.etapa,extras:[...ex.extras],total:grupo.length,
       nivel:b?.nivel??nivelDaCampanha(grupo.length?grupo.map(j=>j.e.nivel):[e.nivel],c.ctx.balance.mundo.sino.nivel),
       combate:b ? b.marco.titulo+' · '+(b.chefe?'Chefe em combate':'Onda '+String(b.onda))+' · '+String(b.guardas.size)+' em campo' : '',
       mensagem,escoltando:!!this.lia,emVespera:c.vespera,
@@ -76,6 +76,7 @@ export class FrenteSino {
       viajar('regiao:'+PORTAO.regiao,PORTAO);
       return;
     }
+    if(e.nivel<NIVEL_SINO){dizer(REQUISITO_SINO);return;}
     if(!ex.verificar())return;
     if(op==='entrar'){
       if(ex.concluida){dizer('Esta expedição já concluiu a história.');return;}
@@ -187,7 +188,7 @@ export class FrenteSino {
     const dono=autor?.invocacao?.donoId??fonte;
     const equipe=[...this.expedicao.presentes.values()];
     const j=equipe.find(j=>j.e.id===dono&&estado.entidades.includes(j.e));
-    if(!j||!j.p.ficha.sino?.ativo||distancia(j.e,b.local)>36)return;
+    if(!j||j.e.nivel<NIVEL_SINO||!j.p.ficha.sino?.ativo||distancia(j.e,b.local)>36)return;
     if((dano>0&&b.guardas.has(alvo))||(cura>0&&alvo!==dono&&equipe.some(a=>a.e.id===alvo&&estado.entidades.includes(a.e)&&distancia(a.e,b.local)<=36)))
       b.creditos.add(j.p.identidade);
   }
@@ -220,7 +221,7 @@ export class FrenteSino {
       c.estado.entidades=c.estado.entidades.filter(e=>!e.id.startsWith('sino-')||e.expedicaoSino!==ex.id);
       this.batalha=null;this.lia=null;return;
     }
-    const vivos=jogadores.filter(j=>j.p.ficha.sino?.ativo && !j.e.morto);
+    const vivos=jogadores.filter(j=>j.p.ficha.sino?.ativo && j.e.nivel>=NIVEL_SINO && !j.e.morto);
     this.conferirLia(c);
     const b=this.batalha;
     if(b){

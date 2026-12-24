@@ -435,6 +435,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     seguindo: () => { const c = condutor.atual(); return c?.tipo === 'seguir' ? c.nome : null; },
   });
   const economia = criarPaineisDaEconomia({
+    abrirCampanha: () => { sino.abrirNaTaverna(); },
     ctx,
     reino,
     eu: () => (eu.previsto ? (buscarEntidade(eu.previsto, idDoJogador()) ?? null) : null),
