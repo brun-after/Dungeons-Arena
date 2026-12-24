@@ -17,6 +17,7 @@ import { ehIdFundido, gerarItemFundido, type RegrasDeFusao } from './fusao-eleme
 import { perfilDaPeca, type RegrasDePecas } from './pecas';
 import type { CatalogoAlquimia } from '../combat/fusao/catalogo';
 import { ehIdEngastado, gerarItemEngastado, type RegrasDeEngaste } from './engaste';
+import { gerarItemDeKit } from './kits-de-classe';
 
 export interface BaseDeItem {
   base: string;
@@ -206,9 +207,15 @@ export class CatalogoDeItens extends Map<string, Item> {
     const comForma = ehIdItemBase(id);
     const fundido = this.fusao !== null && ehIdFundido(id);
     const engaste = ehIdEngastado(id) ? this.engaste : null;
-    if (!comForma && !fundido && !engaste && !id.startsWith(PREFIXO)) return undefined;
+    const kit = id.startsWith('kit_') ? this.pecas : null;
+    if (!comForma && !fundido && !engaste && !kit && !id.startsWith(PREFIXO)) return undefined;
     const pronto = this.gerados.get(id);
     if (pronto) return pronto;
+    if (kit) {
+      const item = gerarItemDeKit(id, b => this.get(b), kit);
+      if (item) this.gerados.set(id, item);
+      return item ?? undefined;
+    }
     if (engaste) {
       const { alquimia, regras } = engaste;
       const item = gerarItemEngastado(id, (b) => this.get(b), alquimia, this.elementos, (m) => this.get(m)?.valorBase ?? 0, regras);

@@ -14,12 +14,13 @@ import type { AvisoDoMundo } from '../mundo/avisos';
 import { liquidoDaVenda, taxaDeAnuncio } from '../mundo/mercado';
 import { metaDa, type MissaoDoMundo } from '../mundo/missoes-mundo';
 import type { Reino } from '../mundo/reino';
+import { INTERVALO_KIT } from '../progression/kits-de-classe';
 import { botao, campoNumero, comChave, linhaDeAcoes, linhaDeItem, lista, painel, paragrafo, subtitulo } from './mundo-dialogos';
 import { desenharTotem, novoEstadoDoTotem } from './totem-acampamento';
 import { desenharCofre, novoEstadoDoCofre } from './janela-cofre';
 import { nomeDaEntrada, rotuloDaOferta } from './nome-do-item';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
-import { criarDiarioDeMissoes } from './diario-missoes';
+import { botaoDeDestino, criarDiarioDeMissoes, mostrarMarcos } from './diario-missoes';
 
 type Aviso<T extends AvisoDoMundo['tipo']> = Extract<AvisoDoMundo, { tipo: T }>;
 
@@ -29,7 +30,7 @@ export interface OpcoesDaEconomia {
   eu: () => Entidade | null;
   enviar: (acao: AcaoDoMundo) => void;
   agoraMs: () => number;
-  marcarMissao?: (lugar: string | null, nome: string) => void;
+  marcarMissao: (lugar: string, nome: string) => void;
   fogoLocal?: () => { restante: number; usado: boolean } | undefined;
 }
 
@@ -43,6 +44,7 @@ export interface PaineisDaEconomia {
   /** 04/12/2026: o diário das missões em andamento (abre de qualquer lugar). */
   missoes(a: Aviso<'missoes'>): void;
   abrirDiario(): void;
+  atualizarNivel(nivel: number, avisar: (texto: string, ms: number) => void): void;
   /** 06/12/2026 (D-217): o convite de um membro da party para mesclar os acampamentos. */
   mescla(a: Aviso<'mesclaAcampamento'>): void;
 }
@@ -82,6 +84,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
       // Marco 38 (D-142): o andarilho fala antes das missões dele.
       if (a.encontro) corpo.append(paragrafo(`Vagas disponíveis: ${a.encontro.vagas} · até ${new Date(a.encontro.ate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`));
       if (a.falante) corpo.append(paragrafo(t('mundo.quadro.falante', { nome: a.falante.nome, fala: a.falante.fala })));
+      mostrarMarcos(corpo, o, a.marcos);
       corpo.append(paragrafo(t('mundo.quadro.texto', { ativas: a.ativas.length, max: regras.ativasMax })));
       corpo.append(subtitulo(t('mundo.quadro.aceitas')));
       const ul = lista('lista-itens quadro-missoes');
@@ -96,23 +99,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
         ul.append(
           linhaDeItem(
             t('mundo.quadro.ativa', { nome: m.nome, progresso: Math.min(progresso, meta), meta }) + (ativa.contrato ? ` · ${m.texto} (${textoDaRecompensa(m)})` : ''),
-            botao('Marcar no mapa', () => {
-              const alvo = m.alvo;
-              let lugar: string | null = null;
-              if (alvo.tipo === 'masmorra') lugar = 'masmorra:' + alvo.masmorra;
-              if (alvo.tipo === 'covil') lugar = 'covil:' + alvo.covil;
-              if (alvo.tipo === 'cacar' && alvo.regiao) lugar = 'regiao:' + alvo.regiao;
-              if (alvo.tipo === 'escoltar') {
-                const porta = o.reino.regioes.flatMap(r => r.estruturas).find(e => e.id === alvo.estrutura);
-                if (porta) lugar = porta.destino.tipo + ':' + porta.destino.id;
-              }
-              if (alvo.tipo === 'entregar') {
-                const regiao = o.reino.regioes.find(r => r.id === alvo.comprador || r.andarilhos?.some(n => 'npc:' + n.id === alvo.comprador));
-                if (regiao) lugar = 'regiao:' + regiao.id;
-              }
-              pQuadro.fechar();
-              o.marcarMissao?.(lugar, m.nome);
-            }),
+            ...botaoDeDestino(o, m, () => { pQuadro.fechar(); }),
             comChave(botao(m.alvo.tipo === 'entregar' && m.alvo.comprador ? 'Fechar venda' : t('mundo.quadro.entregar'), () => { o.enviar({ a: 'missao', op: 'entregar', id: m.id }); }, !completa), `entregar-${m.id}`),
             comChave(botao(t('mundo.quadro.abandonar'), () => { o.enviar({ a: 'missao', op: 'abandonar', id: m.id }); }), `abandonar-${m.id}`),
           ),
@@ -251,7 +238,22 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
     });
   };
 
-  const diario = criarDiarioDeMissoes({ ctx: o.ctx, reino: o.reino, enviar: o.enviar, mochila });
+  const diario = criarDiarioDeMissoes({ ...o, mochila });
+  // A XP entregue por um contrato também muda o nível, sem emitir o evento de combate.
+  let ultimoNivel = 0;
+  const atualizarNivel: PaineisDaEconomia['atualizarNivel'] = (nivel, avisar) => {
+    if (nivel === ultimoNivel) return;
+    const anterior = ultimoNivel;
+    ultimoNivel = nivel;
+    if (!anterior) return;
+    const marco = nivel - nivel % INTERVALO_KIT;
+    if (marco > anterior) avisar(`Kit de nível ${marco} disponível em Jornada → Missões.`, 6000);
+    if (diario.aberto() || pQuadro.aberto()) o.enviar({ a: 'missao', op: 'listar' });
+  };
+  const missoesRecebidas = (a: Aviso<'missoes'>) => {
+    diario.missoes(a);
+    if (ultimoQuadro && pQuadro.aberto()) quadro({ ...ultimoQuadro, marcos: a.marcos, ativas: a.ativas });
+  };
   const missao = (a: Aviso<'missao'>): string => {
     diario.progresso(a);
     const m = missoes.get(a.id);
@@ -273,5 +275,5 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
     });
   };
 
-  return { fecharCaixa: () => { pCaixa.fechar(); }, quadro, banco, mercado, missao, missoes: (a) => { diario.missoes(a); }, abrirDiario: () => { diario.abrir(); }, mescla };
+  return { fecharCaixa: () => { pCaixa.fechar(); }, quadro, banco, mercado, missao, missoes: missoesRecebidas, atualizarNivel, abrirDiario: () => { diario.abrir(); }, mescla };
 }

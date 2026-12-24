@@ -49,7 +49,8 @@ export type AcaoDoMundo =
   | { a: 'entregador'; invIds: string[] }
   | { a: 'remessa'; itens: ItemDaRemessa[]; ouroBau?: number; ouroMochila?: number }
   | { a: 'missao'; op: 'aceitar' | 'entregar' | 'abandonar'; id: string }
-  /** 04/12/2026: as missões em andamento, de qualquer lugar (só leitura). */
+  /** O diário e o resgate dos marcos de classe funcionam de qualquer lugar. */
+  | { a: 'missao'; op: 'resgatarKit'; nivel: number }
   | { a: 'missao'; op: 'listar' }
   | { a: 'banco'; op: 'guardar' | 'tirar'; invId: string; qtd: number; caixa?: true }
   | { a: 'bancoOuro'; caixa?: true; op: 'guardar' | 'tirar'; valor: number }
@@ -158,6 +159,7 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
       if (v.op === 'remover') return { a: 'fila', op: 'remover', i: v.i, tipo: v.tipo };
       return v.op === 'mover' && inteiro(v.para, 0, 999) ? { a: 'fila', op: 'mover', i: v.i, para: v.para, tipo: v.tipo } : null;
     case 'missao':
+      if (v.op === 'resgatarKit' && inteiro(v.nivel, 1, 999)) return { a: 'missao', op: 'resgatarKit', nivel: v.nivel };
       if (v.op === 'listar') return { a: 'missao', op: 'listar' };
       return umDe(OPS_MISSAO, v.op) && id(v.id) ? { a: 'missao', op: v.op, id: v.id } : null;
     case 'banco':
