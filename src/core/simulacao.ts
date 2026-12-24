@@ -50,6 +50,9 @@ import { processarRiosDePrata } from '../combat/movimento-alquimista';
 import { processarCanais } from '../combat/entrega/canal';
 import { montadoNoDruida, renovarSeguimento, vivo } from '../entities/entidade';
 import { ehBasico } from '../combat/basico';
+import { pisarNosConstrutos } from '../combat/artifice/construtos';
+import { interagirTecnomagia } from '../combat/artifice/maquina';
+import { processarTecnomagia } from '../combat/artifice/tick';
 import { acompanharDruida, desmontar, interagirMontaria } from '../combat/druida/montaria';
 import { skinValida } from '../entities/skins';
 import { alertarNinhos, filtroDeAtivacao, processarIa } from '../entities/ia';
@@ -172,6 +175,8 @@ export function simular(
   avancarEstudos(estado, ctx, saida);
   moverEntidades(estado, ctx, saida, dtMs);
   acompanharDruida(estado, ctx);
+  // Marco 63 (23/12/2026, D-236): pisar no construto plantado veste de novo.
+  pisarNosConstrutos(estado, ctx, saida);
   if (estado.pactosDeSangue || estado.coroasDoInverno) atualizarVinculosExtraordinarios(estado, ctx, saida);
   if (estado.rituaisAtivos) resolverRituais(estado, ctx, saida);
   if (estado.raizesRituais) atualizarRaizesRituais(estado, ctx, saida);
@@ -199,6 +204,8 @@ export function simular(
   processarPecas(estado, ctx, saida);
   processarGatilhosDeEfeito(estado, ctx, saida);
   alertarNinhos(estado, ctx, saida, inicio);
+  // Marco 63 (D-236): os construtos e as máquinas; antes das mortes, porque o corpo sem vida quebra em vez de morrer.
+  processarTecnomagia(estado, ctx, saida);
   const abates = processarMortes(estado, ctx, saida);
   // Marco 18 (D-070): missões e o diário de descobertas.
   processarMissoes(estado, ctx, saida.slice(inicio), abates, saida);
@@ -374,6 +381,7 @@ function aplicarComandos(
         break;
       case 'interagir':
         if (cmd.montaria) interagirMontaria(estado, ctx, ator, cmd);
+        else if (cmd.tecno) interagirTecnomagia(estado, ctx, ator, cmd, saida); // Marco 63 (D-236)
         else interagir(estado, ctx, ator, saida, cmd.objetoId);
         break;
       case 'comprar':

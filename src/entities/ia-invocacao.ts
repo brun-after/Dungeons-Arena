@@ -136,7 +136,7 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
   const inv = e.invocacao;
   if (!inv) return;
   const dono = buscarEntidade(estado, inv.donoId);
-  if (inv.comportamento === 'isca') return;
+  if (inv.comportamento === 'isca' || inv.tecno) return; // D-236: a máquina do Artífice tem a IA dela
   // Marco 40 (13/11/2026, D-164): o servo do Posto dos Mortos espera parado. D-168: o servo na névoa vai com o
   // Necromante (o núcleo o leva, sem lutar).
   if (postoDormente(estado, ctx, e) || naNevoaDoDono(estado, e)) return;

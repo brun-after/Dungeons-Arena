@@ -25,6 +25,8 @@ export { criarEntidade, clonarEntidade, type Entidade } from '../entities/entida
 /** Projétil em voo (§2.7, etapa 4). Continua mesmo se o lançador morrer ou for atordoado. */
 export interface Projetil {
   supernovaAtivada?: boolean;
+  /** Marco 63 (23/12/2026, D-236): já passou pela Lente plantada do Artífice (não divide de novo). */
+  dividido?: boolean;
   pontaArqueiro?: import('../combat/flechas').PontaArqueiro;
   faroAlquimico?: string;
   pavioLiquido?: boolean;

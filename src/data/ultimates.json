@@ -696,7 +696,7 @@
         "levante_profano"
       ],
       "nome": "Portão dos Lamentos",
-      "texto": "O portão dispara setas de alma e libera dois espectros. Os que excedem o limite da horda lutam por até 10 s.",
+      "texto": "Um portão de pé se abre à frente: primeiro saem as almas, em setas; depois, espectros que ficam lutando ao seu lado.",
       "circulo": {
         "plano": "vertical",
         "onde": "frente"
@@ -724,7 +724,7 @@
         "mortalha_funebre"
       ],
       "nome": "Guarda de Ossos",
-      "texto": "Dois guardas de osso recebem golpes no seu lugar e empurram os inimigos. Os que excedem o limite da horda duram até 10 s.",
+      "texto": "O círculo ergue servos de osso em volta de você, que recebem os golpes no seu lugar; sob a ordem, eles empurram os inimigos para longe.",
       "circulo": {
         "plano": "chao",
         "onde": "conjurador"
@@ -752,7 +752,7 @@
         "levante_profano"
       ],
       "nome": "Legião Sepulcral",
-      "texto": "Quatro esqueletos se erguem em fila e já nascem sob sua ordem. Os que excedem o limite da horda lutam por até 12 s.",
+      "texto": "O maior círculo do Necromante se abre e os mortos sobem em fila: uma legião de esqueletos que já nasce sob a ordem dele.",
       "circulo": {
         "plano": "chao",
         "onde": "conjurador"
@@ -794,7 +794,7 @@
         "levante_profano"
       ],
       "nome": "Seara dos Mortos",
-      "texto": "A foice ceifa a área e três esqueletos brotam entre os inimigos. Os que excedem o limite da horda lutam por até 10 s.",
+      "texto": "A foice passa pela área e, onde as almas caem, o círculo as planta: esqueletos brotam do chão no meio dos inimigos.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -822,7 +822,7 @@
         "levante_profano"
       ],
       "nome": "Cripta",
-      "texto": "Dois espectros saem da cripta e o véu cobre você e seus aliados. Os espectros acima do limite da horda duram até 10 s.",
+      "texto": "O círculo vira uma cripta em volta de você: espectros saem dela para cuidar de você e dos aliados, e o véu cobre todos.",
       "circulo": {
         "plano": "chao",
         "onde": "conjurador"
@@ -836,7 +836,7 @@
         "levante_profano"
       ],
       "nome": "Cemitério Desperto",
-      "texto": "O cemitério explode sob os inimigos e dois esqueletos se erguem. Os que excedem o limite da horda lutam por até 10 s.",
+      "texto": "O círculo vira um cemitério sob os inimigos: os mortos sobem, os que não cabem estouram, e os que ficam lutam por você.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -1145,6 +1145,300 @@
       "circulo": {
         "plano": "chao",
         "onde": "mira"
+      }
+    },
+    {
+      "id": "ult_ob_canhao_barreira",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_canhao",
+        "construto_barreira"
+      ],
+      "nome": "Fortaleza Andante",
+      "texto": "Oito muralhas armadas que andam em volta de quem veste. Dura 12 s. As teclas 1 e 2 viram os golpes dela: As oito atiram em volta por 1,5 s. As oito voam 3 células para fora, empurram 2 células e voltam. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_canhao_bobina",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_canhao",
+        "construto_bobina"
+      ],
+      "nome": "Grande Silêncio",
+      "texto": "Um morteiro de três pernas, com quem veste preso embaixo. Dura 12 s. As teclas 1 e 2 viram os golpes dela: A cápsula abre um domo de raio 2 por 2 s. Lá dentro ninguém conjura e os tiros caem. Devolve o som num cone de 5 células e atordoa por 0,8 s. Com o domo aberto, causa muito mais dano. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_canhao_fole",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_canhao",
+        "construto_fole"
+      ],
+      "nome": "Fornalha-Mãe",
+      "texto": "Uma fornalha de quatro patas. Quem veste vai montado. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Sopra um cone de 5 células e empurra 1 célula. Puxa em 2 células quem está à frente e deixa a próxima soprada 50% mais forte. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_canhao_braco",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_canhao",
+        "construto_braco"
+      ],
+      "nome": "Punho de Cerco",
+      "texto": "Dois canhões nos ombros e um punho que sai voando. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Os dois canhões dão quatro tiros, com alcance de 7 células. O punho voa 6 células, arrasta quem pega e explode em raio 2. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_canhao_serra",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_canhao",
+        "construto_serra"
+      ],
+      "nome": "Cerco Dentado",
+      "texto": "Uma aranha de seis pernas que rolam sobre serras. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Lança as seis serras em volta da mira, a até 7 células. Elas rodam, fecham e se chocam. Gira por 1 s e corta tudo a até 2 células. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_canhao_lente",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_canhao",
+        "construto_lente"
+      ],
+      "nome": "Risco do Céu",
+      "texto": "Uma lupa enorme que flutua sobre a cabeça de quem veste. Dura 12 s. As teclas 1 e 2 viram os golpes dela: O feixe risca o chão por até 8 células e fere quem ele toca. A lupa desce e o risco inteiro explode. Sem risco, explode na mira. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_barreira_bobina",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_barreira",
+        "construto_bobina"
+      ],
+      "nome": "Cofre Selado",
+      "texto": "Um cofre de pernas curtas. As paredes são a armadura. Dura 12 s. As teclas 1 e 2 viram os golpes dela: As paredes voam até 6 células e prendem quem estiver em 3 por 3 células, por 2 s. O ruído bate no cofre fechado e atordoa por 1 s ao abrir. Sem cofre, bate em volta. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_barreira_fole",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_barreira",
+        "construto_fole"
+      ],
+      "nome": "Pulmão de Ferro",
+      "texto": "Uma caixa de costelas que anda e cabe o grupo dentro. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Fecha as costelas por 1,5 s: nada entra, nem golpe nem tiro. Três fôlegos: cada um cura quem está dentro e empurra 1 célula quem está fora. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_barreira_braco",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_barreira",
+        "construto_braco"
+      ],
+      "nome": "Muralha Viva",
+      "texto": "O exoesqueleto mais pesado: um escudo de torre numa mão e o punho na outra. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Avança 3 células com o escudo e empurra todos. O punho bate no chão e ergue uma muralha de 3 células por 4 s. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_barreira_serra",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_barreira",
+        "construto_serra"
+      ],
+      "nome": "Flor de Ferro",
+      "texto": "Uma saia de oito pétalas dentadas. Quem veste é o miolo. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Fecha em botão por 1,6 s: quem está dentro não leva dano, e a flor fere por onde passa. Abre de uma vez, corta tudo a até 2 células e empurra 2 células. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_barreira_lente",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_barreira",
+        "construto_lente"
+      ],
+      "nome": "Mil Reflexos",
+      "texto": "Asas feitas de oito espelhos. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Os oito espelhos cercam a mira, a até 7 células, por 3 s. Quem está dentro fica preso no começo. Um tiro que salta doze vezes dentro da roda. Sem a roda, salta três vezes. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_bobina_fole",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_bobina",
+        "construto_fole"
+      ],
+      "nome": "Grande Órgão",
+      "texto": "Um órgão de tubos sobre dois pés de fole. Dura 12 s. As teclas 1 e 2 viram os golpes dela: O acorde grave fere em 4 células e atordoa por 0,8 s. O acorde do meio cura os aliados a até 4 células. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_bobina_braco",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_bobina",
+        "construto_braco"
+      ],
+      "nome": "Mãos de Trovão",
+      "texto": "Duas mãos do mesmo tamanho e duas bobinas nas costas. Dura 12 s. As teclas 1 e 2 viram os golpes dela: A palma: um cone de 5 células que silencia por 1,5 s e empurra 2 células. As duas mãos no chão ferem todos a até 3 células e atordoam por 0,8 s. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_bobina_serra",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_bobina",
+        "construto_serra"
+      ],
+      "nome": "Meia-Noite",
+      "texto": "Um relógio que desliza pelo chão, com ponteiros de serra e um sino. Dura 12 s. As teclas 1 e 2 viram os golpes dela: O sino toca, fere em 3 células e atordoa por 1 s. O ponteiro dá a volta das doze horas em 1,7 s e corta quem ele encontra. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_bobina_lente",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_bobina",
+        "construto_lente"
+      ],
+      "nome": "Lanterna Mágica",
+      "texto": "Uma cabine de lanterna que flutua e projeta uma mão de luz. Dura 12 s. As teclas 1 e 2 viram os golpes dela: A mão agarra quem está perto da mira, ergue por 1,2 s e solta. A palma aberta esmaga raio 2 e deixa lento por 2 s. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_fole_braco",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_fole",
+        "construto_braco"
+      ],
+      "nome": "Coração de Caldeira",
+      "texto": "Uma caldeira com pernas, que esquenta quanto mais bate. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Abre a válvula: cura em 3 células e empurra 2. Com a caldeira cheia, cura o dobro. Oito socos seguidos, cada um mais rápido que o outro. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_fole_serra",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_fole",
+        "construto_serra"
+      ],
+      "nome": "Desmanche",
+      "texto": "Um rolo compressor com dois rolos dentados e um funil. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Aspira em 4 células: puxa 2 células e engole os destroços do chão. Cada um conserta 2% da máquina. Cospe a sucata em chuva, em raio 3. Cada destroço engolido soma 5% de dano, até 50%. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_fole_lente",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_fole",
+        "construto_lente"
+      ],
+      "nome": "Vidro Soprado",
+      "texto": "Uma bola de vidro que rola, com quem veste andando dentro. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Sopra uma bolha em cada aliado a até 5 células: um escudo por 5 s. A casca estilhaça e corta em 2 células. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_braco_serra",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_braco",
+        "construto_serra"
+      ],
+      "nome": "Dente de Colosso",
+      "texto": "Uma mão que agarra e uma motosserra no lugar da outra. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Agarra um inimigo, passa a serra e o arremessa em quem estiver perto. A serra varre meia-volta de 3 células e expõe 15% por 3 s. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_braco_lente",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_braco",
+        "construto_lente"
+      ],
+      "nome": "Miragem de Ferro",
+      "texto": "Um exoesqueleto alto e fino, com duas cópias feitas de luz. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Os três avançam 3 células juntos, batem de baixo para cima e erguem por 0,8 s. As cópias entram na lente, e o soco sai gigante numa linha de 5 células. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_ob_serra_lente",
+      "classe": "tecnoartifice",
+      "par": [
+        "construto_serra",
+        "construto_lente"
+      ],
+      "nome": "Rosácea",
+      "texto": "Um vitral com borda de serra, que flutua nas costas. Dura 12 s. As teclas 1 e 2 viram os golpes dela: Os cacos vão e voltam num cone de 5 células, ferindo nas duas vezes. O vitral vai para a frente, queima um cone e expõe 15%. Quem veste leva 10% do dano. Vazia, ela luta sozinha.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "conjurador"
       }
     }
   ],
@@ -19041,6 +19335,3618 @@
         "camera": "forte",
         "som": "golpe",
         "assinatura": "ult_alquimista"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_canhao_barreira_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_fortaleza__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_canhao_barreira",
+      "nome": "Fortaleza Andante",
+      "papel": "defesa",
+      "visual": {
+        "cor": "#8fb8ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_canhao_barreira_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você. Quem encosta por fora também fica coberto.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_canhao_barreira_1",
+      "icone": "sig_ult_fortaleza__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Fortaleza Andante (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#8fb8ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_canhao_bobina_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_carcere__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_canhao_bobina",
+      "nome": "Grande Silêncio",
+      "papel": "controle",
+      "visual": {
+        "cor": "#a48cff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_canhao_bobina_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam. Cada tiro que cai no domo vira um destroço, até 4.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_canhao_bobina_1",
+      "icone": "sig_ult_carcere__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Grande Silêncio (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#a48cff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_canhao_fole_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_cometa__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_canhao_fole",
+      "nome": "Fornalha-Mãe",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_canhao_fole_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células. O calor cura o dobro e também conserta construtos.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_canhao_fole_1",
+      "icone": "sig_ult_cometa__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Fornalha-Mãe (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_canhao_braco_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_avanco_blindado__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_canhao_braco",
+      "nome": "Punho de Cerco",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_canhao_braco_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência. O punho atravessa escudos e a explosão causa 20% a mais.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_canhao_braco_1",
+      "icone": "sig_ult_avanco_blindado__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Punho de Cerco (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_canhao_serra_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_execucao_presa__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_canhao_serra",
+      "nome": "Cerco Dentado",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_canhao_serra_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam. Quem morre no cerco deixa 3 destroços.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_canhao_serra_1",
+      "icone": "sig_ult_execucao_presa__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Cerco Dentado (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_canhao_lente_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_aniquilacao__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_canhao_lente",
+      "nome": "Risco do Céu",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_canhao_lente_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia. O risco fica mais 2 s no chão e queima quem pisar.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_canhao_lente_1",
+      "icone": "sig_ult_aniquilacao__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Risco do Céu (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_barreira_bobina_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_carcereiros__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_barreira_bobina",
+      "nome": "Cofre Selado",
+      "papel": "controle",
+      "visual": {
+        "cor": "#a48cff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_barreira_bobina_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você. O cofre fica fechado mais 0,5 s, e quem sai fica lento por 3 s.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_barreira_bobina_1",
+      "icone": "sig_ult_carcereiros__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Cofre Selado (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#a48cff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_barreira_fole_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_santuario__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_barreira_fole",
+      "nome": "Pulmão de Ferro",
+      "papel": "cura",
+      "visual": {
+        "cor": "#86e6c4",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_barreira_fole_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células. Cada fôlego também tira um estado ruim de um aliado.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_barreira_fole_1",
+      "icone": "sig_ult_santuario__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Pulmão de Ferro (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#86e6c4",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_barreira_braco_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_muralha_viva__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_barreira_braco",
+      "nome": "Muralha Viva",
+      "papel": "defesa",
+      "visual": {
+        "cor": "#8fb8ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_barreira_braco_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você. A muralha fica mais 2 s e devolve 20% do dano que recebe.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_barreira_braco_1",
+      "icone": "sig_ult_muralha_viva__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Muralha Viva (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#8fb8ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_barreira_serra_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_contragolpe__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_barreira_serra",
+      "nome": "Flor de Ferro",
+      "papel": "defesa",
+      "visual": {
+        "cor": "#8fb8ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_barreira_serra_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você. Parte do dano que bate no botão volta para quem bateu.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_barreira_serra_1",
+      "icone": "sig_ult_contragolpe__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Flor de Ferro (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#8fb8ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_barreira_lente_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_bastiao__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_barreira_lente",
+      "nome": "Mil Reflexos",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_barreira_lente_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam. Quem cai dentro da roda deixa 3 destroços.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_barreira_lente_1",
+      "icone": "sig_ult_bastiao__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Mil Reflexos (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_bobina_fole_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_exercito_em_furia__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_bobina_fole",
+      "nome": "Grande Órgão",
+      "papel": "cura",
+      "visual": {
+        "cor": "#86e6c4",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_bobina_fole_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células. O acorde do meio dá também um escudo a cada aliado.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_bobina_fole_1",
+      "icone": "sig_ult_exercito_em_furia__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Grande Órgão (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#86e6c4",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_bobina_braco_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_inabalavel__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_bobina_braco",
+      "nome": "Mãos de Trovão",
+      "papel": "controle",
+      "visual": {
+        "cor": "#a48cff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_bobina_braco_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia. Os passos alcançam 3 células.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_bobina_braco_1",
+      "icone": "sig_ult_inabalavel__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Mãos de Trovão (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#a48cff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_bobina_serra_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_armadilha_viva__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_bobina_serra",
+      "nome": "Meia-Noite",
+      "papel": "controle",
+      "visual": {
+        "cor": "#a48cff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_bobina_serra_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência. Tocar o sino logo depois da volta completa causa o dobro.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_bobina_serra_1",
+      "icone": "sig_ult_armadilha_viva__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Meia-Noite (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#a48cff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_bobina_lente_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_legiao__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_bobina_lente",
+      "nome": "Lanterna Mágica",
+      "papel": "controle",
+      "visual": {
+        "cor": "#a48cff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_bobina_lente_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência. A palma bate duas vezes; a segunda causa 40% do dano.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_bobina_lente_1",
+      "icone": "sig_ult_legiao__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Lanterna Mágica (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#a48cff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_fole_braco_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_renascer__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_fole_braco",
+      "nome": "Coração de Caldeira",
+      "papel": "cura",
+      "visual": {
+        "cor": "#86e6c4",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_fole_braco_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células. O vapor também tira um estado ruim de cada aliado.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_fole_braco_1",
+      "icone": "sig_ult_renascer__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Coração de Caldeira (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#86e6c4",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_fole_serra_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_sangria__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_fole_serra",
+      "nome": "Desmanche",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_fole_serra_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam. Quem tiver menos de 15% da vida nos rolos é executado e vira 3 destroços.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_fole_serra_1",
+      "icone": "sig_ult_sangria__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Desmanche (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_fole_lente_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_guardioes__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_fole_lente",
+      "nome": "Vidro Soprado",
+      "papel": "defesa",
+      "visual": {
+        "cor": "#8fb8ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_fole_lente_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células. A bolha também cura os aliados aos poucos.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_fole_lente_1",
+      "icone": "sig_ult_guardioes__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Vidro Soprado (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#8fb8ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_braco_serra_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_matilha__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_braco_serra",
+      "nome": "Dente de Colosso",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_braco_serra_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam. Quem morre na serra vira 3 destroços.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_braco_serra_1",
+      "icone": "sig_ult_matilha__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Dente de Colosso (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_braco_lente_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_peregrino__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_braco_lente",
+      "nome": "Miragem de Ferro",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_braco_lente_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia. As cópias batem com 60% da força.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_braco_lente_1",
+      "icone": "sig_ult_peregrino__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Miragem de Ferro (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ob_serra_lente_1",
+          "duracaoMs": 900,
+          "em": "conjurador"
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_tempestade_de_passos__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ob_serra_lente",
+      "nome": "Rosácea",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_tecnoartifice"
+      },
+      "marcos": {
+        "2": {
+          "texto": "A chegada cresce +1 de raio, e os golpes da máquina alcançam 1 célula a mais.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "A máquina causa, cura e aguenta 15% mais.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "A chegada cresce +1 de raio, e os saltos da máquina voltam na metade do tempo.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "A runa acende uma segunda vez, e a máquina repete o último golpe ao desabar.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ob_serra_lente_1",
+              "duracaoMs": 1600,
+              "em": "conjurador"
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "canhoneiro": {
+          "eixo": "perfuracao",
+          "texto": "Canhoneiro: os golpes da máquina causam até 20% a mais e atravessam parte da resistência.",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "blindado": {
+          "eixo": "sustento",
+          "texto": "Blindado: a máquina tem até 50% mais vida, e a chegada dela devolve vida a você.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 5,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "engenheiro_de_campo": {
+          "eixo": "area",
+          "texto": "Engenheiro de Campo: a máquina dura até 3 s a mais e luta com até 85% da força quando vazia. Os cacos param no ar por 1 s antes de voltar e ferem 30% mais na volta.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "mecanico": {
+          "eixo": "grupo",
+          "texto": "Mecânico: cada golpe da máquina também cura o grupo a até 4 células.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "sucateiro": {
+          "eixo": "eco",
+          "texto": "Sucateiro: a queda da máquina fere em volta, e os destroços ricocheteiam.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_ob_serra_lente_1",
+      "icone": "sig_ult_tempestade_de_passos__tecnoartifice_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Rosácea (a runa acende)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e0a2ff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_tecnoartifice"
       },
       "interna": true,
       "marcos": {

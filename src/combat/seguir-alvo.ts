@@ -19,6 +19,7 @@ import { vivo, type Entidade } from '../entities/entidade';
 import { dentroDoAcampamento } from '../mundo/selos';
 import { celulaDeParada, distanciaDeSeguimento, pararMovimento, planejarCaminho } from '../world/movimento';
 import { alcanceDe, alvoAtual, autoAlvo, custoDaHabilidade, podePagar, recargaRestante } from './acao';
+import { basicoDeAgora } from './artifice/teclas';
 import { celulaOcupada } from './geometria';
 import type { Habilidade } from './habilidades';
 import { habilidadeDoAtor } from './perfil';
@@ -28,7 +29,7 @@ const chebyshev = (a: { x: number; y: number }, b: { x: number; y: number }) => 
 
 /** O alcance do básico agora e se a arma é de ataque à distância (o básico sai em projétil: arco, cajado…). */
 function alcanceDoBasico(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): { alcance: number; distancia: boolean; hab: Habilidade } | null {
-  const hab = habilidadeDoAtor(ctx, e, e.ataqueBasico, estado.tick);
+  const hab = habilidadeDoAtor(ctx, e, basicoDeAgora(ctx, e), estado.tick);
   if (!hab) return null;
   return { alcance: alcanceDe(ctx, e, hab, estado.tick), distancia: hab.politicaImpacto === 'projetil', hab };
 }

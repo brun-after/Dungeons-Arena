@@ -51,6 +51,8 @@ export interface Telecinese extends Celula {
   suspensaDesde?: number;
   atingidos: string[];
   choques?: ChoqueDeDestroco[];
+  /** Marco 63 (23/12/2026, D-236): o arremesso cheio num alvo só já deu a carga da ultimate do Artífice. */
+  cheio?: boolean;
 }
 
 /** O servidor escolhe as pilhas e reserva todas de uma vez, antes de cobrar mana. */

@@ -4,6 +4,7 @@
 // - O perfil: as afinidades da classe e as passivas conhecidas, por etiqueta, viram bônus de dano, cura,
 //   alcance, custo e recarga. São números de tempo de execução (não entram na chave).
 
+import { ehGolpeTecno, runaDaTecnomagia } from './artifice/estado';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Bolsa, Entidade } from '../entities/entidade';
 import { preparoDoInimigo } from '../entities/ia-cadencia';
@@ -63,6 +64,9 @@ export function chaveDoAtor(ctx: ContextoPerfil, ator: Entidade, id: string, tic
   if (ator.invocacao?.necromancia && ator.invocacao.modo === 'caster' && id !== ator.ataqueBasico) {
     return formatarChave({ id, rank: 1, caminhos: [], mods: [], variantes: ['horda'] });
   }
+  // Marco 63 (23/12/2026, D-236): o golpe da peça ou da máquina leva a runa dela, e não a ficha de quem está dentro.
+  const daPeca = ator.tecno ? runaDaTecnomagia(ctx, ator, id) : undefined;
+  if (daPeca && ehGolpeTecno(ctx, id)) return formatarChave({ id, rank: 1, caminhos: [], mods: [], runa: daPeca });
   const bolsa = ator.bolsa;
   const def = definicaoDe(ctx, id);
   const tags = def?.base.tags ?? [];

@@ -44,6 +44,9 @@ export type MensagemCliente =
   | { t: 'acaoMundo'; acao: AcaoDoMundo };
 
 /** A prévia da remessa mede a mensagem inteira, incluindo os campos que envolvem a ação. */
+/** Marco 63 (23/12/2026, D-236): o que a tecla de interagir faz com a tecnomagia do Artífice. */
+const ACOES_DA_TECNOMAGIA = ['vestir', 'devolver', 'entrar', 'sair', 'pedir', 'aceitar'] as const;
+
 export function mensagemDaAcaoDoMundo(acao: AcaoDoMundo): string {
   return JSON.stringify({ t: 'acaoMundo', acao } satisfies MensagemCliente);
 }
@@ -198,6 +201,11 @@ export function lerComando(v: unknown): Comando | null {
       if (v.montaria !== undefined) {
         if (v.objetoId !== undefined || !id(v.alvo) || (v.montaria !== 'pedir' && v.montaria !== 'aceitar' && v.montaria !== 'sair')) return null;
         return { t: 'interagir', montaria: v.montaria, alvo: v.alvo };
+      }
+      // Marco 63 (23/12/2026, D-236): os construtos e a máquina do Artífice.
+      if (v.tecno !== undefined) {
+        const tecno = ACOES_DA_TECNOMAGIA.find((a) => a === v.tecno);
+        return tecno && v.objetoId === undefined && id(v.alvo) ? { t: 'interagir', tecno, alvo: v.alvo } : null;
       }
       return v.objetoId === undefined ? { t: 'interagir' } : typeof v.objetoId === 'string' && v.objetoId.length <= 250 ? { t: 'interagir', objetoId: v.objetoId } : null;
     case 'abrirMenu':

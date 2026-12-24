@@ -1,0 +1,5759 @@
+{
+  "versao": 1,
+  "_doc": "Gerado por tools/artifice/main.mjs (marco 63, D-236). Não edite à mão.",
+  "pecas": {
+    "canhao": {
+      "skill": "construto_canhao",
+      "nome": "Canhão de Pulso",
+      "runa": "disparo",
+      "vestido": {
+        "texto": "O básico vira um tiro pesado, com alcance de 7 células.",
+        "golpes": [
+          "tec_canhao"
+        ],
+        "passiva": {}
+      },
+      "plantado": {
+        "texto": "Atira sozinho no inimigo mais perto, a até 7 células.",
+        "golpes": [
+          "tec_canhao"
+        ],
+        "passiva": {}
+      }
+    },
+    "barreira": {
+      "skill": "construto_barreira",
+      "nome": "Barreira Dobrável",
+      "runa": "guarda",
+      "vestido": {
+        "texto": "Bloqueia os projéteis que chegam pela frente.",
+        "golpes": [],
+        "passiva": {
+          "bloqueia": "frente"
+        }
+      },
+      "plantado": {
+        "texto": "Uma parede de 3 células. Os tiros dos aliados passam.",
+        "golpes": [],
+        "passiva": {
+          "muralha": 3
+        }
+      }
+    },
+    "bobina": {
+      "skill": "construto_bobina",
+      "nome": "Bobina de Ruído",
+      "runa": "ruido",
+      "vestido": {
+        "texto": "Cada quarto básico interrompe a conjuração do alvo.",
+        "golpes": [],
+        "passiva": {
+          "interrompeACada": 4
+        }
+      },
+      "plantado": {
+        "texto": "Em 3 células, os inimigos atacam 20% mais devagar e os tiros deles perdem metade da velocidade.",
+        "golpes": [],
+        "passiva": {
+          "ruido": {
+            "raio": 3,
+            "ataquePct": 20,
+            "tiroPct": 50
+          }
+        }
+      }
+    },
+    "fole": {
+      "skill": "construto_fole",
+      "nome": "Fole Vital",
+      "runa": "sopro",
+      "vestido": {
+        "texto": "Consertar os construtos também cura você.",
+        "golpes": [],
+        "passiva": {
+          "curaAoConsertarPct": 100
+        }
+      },
+      "plantado": {
+        "texto": "Cura os aliados e conserta os construtos a até 3 células.",
+        "golpes": [
+          "tec_fole"
+        ],
+        "passiva": {}
+      }
+    },
+    "braco": {
+      "skill": "construto_braco",
+      "nome": "Braço de Colosso",
+      "runa": "impacto",
+      "vestido": {
+        "texto": "O básico vira um soco lento e forte, de 2 células. O terceiro bate no chão e fere em volta.",
+        "golpes": [
+          "tec_braco",
+          "tec_braco",
+          "tec_braco_chao"
+        ],
+        "passiva": {}
+      },
+      "plantado": {
+        "texto": "Cravado pelo ombro, esmaga quem chega a até 2 células.",
+        "golpes": [
+          "tec_braco",
+          "tec_braco",
+          "tec_braco_chao"
+        ],
+        "passiva": {}
+      }
+    },
+    "serra": {
+      "skill": "construto_serra",
+      "nome": "Serra Orbital",
+      "runa": "corte",
+      "vestido": {
+        "texto": "As lâminas giram em volta e ferem quem encosta.",
+        "golpes": [],
+        "passiva": {
+          "pulso": {
+            "golpes": [
+              "tec_serra"
+            ]
+          }
+        }
+      },
+      "plantado": {
+        "texto": "A serra vai e volta entre o ponto plantado e você.",
+        "golpes": [],
+        "passiva": {
+          "vaiEVolta": {
+            "golpe": "tec_serra_ida"
+          }
+        }
+      }
+    },
+    "lente": {
+      "skill": "construto_lente",
+      "nome": "Lente de Foco",
+      "runa": "foco",
+      "vestido": {
+        "texto": "Mais 2 células de alcance. O alvo do básico fica marcado e recebe 12% a mais dos construtos.",
+        "golpes": [],
+        "passiva": {
+          "alcance": 2,
+          "marcaPct": 12
+        }
+      },
+      "plantado": {
+        "texto": "Os tiros e os destroços que a atravessam se dividem em três, com 40% da força cada.",
+        "golpes": [],
+        "passiva": {
+          "divide": {
+            "partes": 3,
+            "pct": 40,
+            "raio": 1
+          }
+        }
+      }
+    }
+  },
+  "encaixes": [
+    {
+      "id": "bastiao_de_cerco",
+      "pecas": [
+        "canhao",
+        "barreira"
+      ],
+      "nome": "Bastião de Cerco",
+      "texto": "Cada tiro bloqueado carrega o próximo disparo, até +60%.",
+      "vestido": {
+        "golpes": [
+          "tec_bastiao"
+        ],
+        "passiva": {
+          "carrega": {
+            "carga": "bloqueio",
+            "max": 3
+          },
+          "bloqueia": "frente"
+        }
+      },
+      "plantado": {
+        "golpes": [
+          "tec_bastiao"
+        ],
+        "passiva": {
+          "carrega": {
+            "carga": "bloqueio",
+            "max": 3
+          },
+          "muralha": 3
+        }
+      }
+    },
+    {
+      "id": "canhao_de_ruido",
+      "pecas": [
+        "canhao",
+        "bobina"
+      ],
+      "nome": "Canhão de Ruído",
+      "texto": "O tiro interrompe e deixa 2 s de ruído no chão.",
+      "vestido": {
+        "golpes": [
+          "tec_canhao_ruido"
+        ],
+        "passiva": {}
+      },
+      "plantado": {
+        "golpes": [
+          "tec_canhao_ruido"
+        ],
+        "passiva": {
+          "ruido": {
+            "raio": 3,
+            "ataquePct": 20,
+            "tiroPct": 50
+          }
+        }
+      }
+    },
+    {
+      "id": "canhao_de_solda",
+      "pecas": [
+        "canhao",
+        "fole"
+      ],
+      "nome": "Canhão de Solda",
+      "texto": "Fere os inimigos. Em aliados e construtos, cura e conserta.",
+      "vestido": {
+        "golpes": [
+          "tec_solda"
+        ],
+        "passiva": {
+          "curaAoConsertarPct": 100
+        }
+      },
+      "plantado": {
+        "golpes": [
+          "tec_solda"
+        ],
+        "passiva": {
+          "curaAoConsertarPct": 0
+        }
+      }
+    },
+    {
+      "id": "bate_estaca",
+      "pecas": [
+        "canhao",
+        "braco"
+      ],
+      "nome": "Bate-Estaca",
+      "texto": "O cano dispara o próprio punho no contato, e o golpe atravessa mais 3 células atrás do alvo.",
+      "vestido": {
+        "golpes": [
+          "tec_bate_estaca"
+        ],
+        "passiva": {}
+      },
+      "plantado": {
+        "golpes": [
+          "tec_bate_estaca"
+        ],
+        "passiva": {}
+      }
+    },
+    {
+      "id": "lanca_serras",
+      "pecas": [
+        "canhao",
+        "serra"
+      ],
+      "nome": "Lança-Serras",
+      "texto": "A serra ricocheteia entre três inimigos.",
+      "vestido": {
+        "golpes": [
+          "tec_lanca_serras"
+        ],
+        "passiva": {}
+      },
+      "plantado": {
+        "golpes": [
+          "tec_lanca_serras"
+        ],
+        "passiva": {}
+      }
+    },
+    {
+      "id": "canhao_de_feixe",
+      "pecas": [
+        "canhao",
+        "lente"
+      ],
+      "nome": "Canhão de Feixe",
+      "texto": "Um feixe contínuo, que cresce enquanto fica no mesmo alvo.",
+      "vestido": {
+        "golpes": [
+          "tec_feixe"
+        ],
+        "passiva": {
+          "alcance": 1,
+          "marcaPct": 12
+        }
+      },
+      "plantado": {
+        "golpes": [
+          "tec_feixe"
+        ],
+        "passiva": {
+          "divide": {
+            "partes": 3,
+            "pct": 40,
+            "raio": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "domo_de_ruido",
+      "pecas": [
+        "barreira",
+        "bobina"
+      ],
+      "nome": "Domo de Ruído",
+      "texto": "O tiro inimigo que entra para no ar e cai como destroço, até 6.",
+      "vestido": {
+        "golpes": [
+          "tec_domo"
+        ],
+        "passiva": {
+          "domo": {
+            "raio": 2,
+            "max": 6,
+            "renovaMs": 9000
+          }
+        }
+      },
+      "plantado": {
+        "golpes": [
+          "tec_domo"
+        ],
+        "passiva": {
+          "domo": {
+            "raio": 2,
+            "max": 6,
+            "renovaMs": 9000
+          }
+        }
+      }
+    },
+    {
+      "id": "abrigo",
+      "pecas": [
+        "barreira",
+        "fole"
+      ],
+      "nome": "Abrigo",
+      "texto": "Os aliados dentro ganham um escudo que se refaz.",
+      "vestido": {
+        "golpes": [
+          "tec_abrigo"
+        ],
+        "passiva": {
+          "bloqueia": "frente"
+        }
+      },
+      "plantado": {
+        "golpes": [
+          "tec_abrigo"
+        ],
+        "passiva": {}
+      }
+    },
+    {
+      "id": "ariete",
+      "pecas": [
+        "barreira",
+        "braco"
+      ],
+      "nome": "Aríete",
+      "texto": "O punho leva a barreira na frente, corre e empurra 3 células.",
+      "vestido": {
+        "golpes": [
+          "tec_ariete"
+        ],
+        "passiva": {
+          "bloqueia": "frente"
+        }
+      },
+      "plantado": {
+        "golpes": [
+          "tec_ariete"
+        ],
+        "passiva": {
+          "muralha": 3
+        }
+      }
+    },
+    {
+      "id": "muro_dentado",
+      "pecas": [
+        "barreira",
+        "serra"
+      ],
+      "nome": "Muro Dentado",
+      "texto": "Quem encosta sangra e é repelido.",
+      "vestido": {
+        "golpes": [],
+        "passiva": {
+          "pulso": {
+            "golpes": [
+              "tec_muro"
+            ]
+          },
+          "bloqueia": "frente"
+        }
+      },
+      "plantado": {
+        "golpes": [],
+        "passiva": {
+          "pulso": {
+            "golpes": [
+              "tec_muro"
+            ]
+          },
+          "muralha": 3
+        }
+      }
+    },
+    {
+      "id": "espelho_tatico",
+      "pecas": [
+        "barreira",
+        "lente"
+      ],
+      "nome": "Espelho Tático",
+      "texto": "Devolve o tiro bloqueado dividido em três.",
+      "vestido": {
+        "golpes": [],
+        "passiva": {
+          "devolve": {
+            "golpe": "tec_espelho"
+          },
+          "bloqueia": "frente",
+          "alcance": 2
+        }
+      },
+      "plantado": {
+        "golpes": [],
+        "passiva": {
+          "devolve": {
+            "golpe": "tec_espelho"
+          },
+          "muralha": 3
+        }
+      }
+    },
+    {
+      "id": "estabilizador",
+      "pecas": [
+        "bobina",
+        "fole"
+      ],
+      "nome": "Estabilizador",
+      "texto": "Tira um estado ruim dos aliados a cada 3 s.",
+      "vestido": {
+        "golpes": [
+          "tec_estabilizador"
+        ],
+        "passiva": {
+          "curaAoConsertarPct": 100
+        }
+      },
+      "plantado": {
+        "golpes": [
+          "tec_estabilizador"
+        ],
+        "passiva": {
+          "ruido": {
+            "raio": 3,
+            "ataquePct": 20,
+            "tiroPct": 50
+          }
+        }
+      }
+    },
+    {
+      "id": "martelo_de_ruido",
+      "pecas": [
+        "bobina",
+        "braco"
+      ],
+      "nome": "Martelo de Ruído",
+      "texto": "A pancada no chão interrompe quem está em volta.",
+      "vestido": {
+        "golpes": [
+          "tec_martelo"
+        ],
+        "passiva": {}
+      },
+      "plantado": {
+        "golpes": [
+          "tec_martelo"
+        ],
+        "passiva": {}
+      }
+    },
+    {
+      "id": "serra_estatica",
+      "pecas": [
+        "bobina",
+        "serra"
+      ],
+      "nome": "Serra Estática",
+      "texto": "Cada corte atrasa o próximo ataque da vítima.",
+      "vestido": {
+        "golpes": [],
+        "passiva": {
+          "pulso": {
+            "golpes": [
+              "tec_serra_estatica"
+            ]
+          },
+          "interrompeACada": 4
+        }
+      },
+      "plantado": {
+        "golpes": [],
+        "passiva": {
+          "pulso": {
+            "golpes": [
+              "tec_serra_estatica"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "farol_de_ruido",
+      "pecas": [
+        "bobina",
+        "lente"
+      ],
+      "nome": "Farol de Ruído",
+      "texto": "Um cone que gira e confunde o primeiro que toca em cada volta.",
+      "vestido": {
+        "golpes": [
+          "tec_farol"
+        ],
+        "passiva": {
+          "alcance": 1
+        }
+      },
+      "plantado": {
+        "golpes": [
+          "tec_farol"
+        ],
+        "passiva": {}
+      }
+    },
+    {
+      "id": "punho_a_vapor",
+      "pecas": [
+        "fole",
+        "braco"
+      ],
+      "nome": "Punho a Vapor",
+      "texto": "Cada soco enche o fole. O terceiro solta vapor que cura.",
+      "vestido": {
+        "golpes": [
+          "tec_vapor",
+          "tec_vapor",
+          "tec_vapor_cheio"
+        ],
+        "passiva": {}
+      },
+      "plantado": {
+        "golpes": [
+          "tec_vapor",
+          "tec_vapor",
+          "tec_vapor_cheio"
+        ],
+        "passiva": {}
+      }
+    },
+    {
+      "id": "reciclador",
+      "pecas": [
+        "fole",
+        "serra"
+      ],
+      "nome": "Reciclador",
+      "texto": "Tritura os destroços próximos em cura e conserto.",
+      "vestido": {
+        "golpes": [],
+        "passiva": {
+          "tritura": {
+            "raio": 3,
+            "cadaMs": 700,
+            "curaPct": 1.5,
+            "reparoPct": 4
+          },
+          "pulso": {
+            "golpes": [
+              "tec_serra"
+            ]
+          }
+        }
+      },
+      "plantado": {
+        "golpes": [],
+        "passiva": {
+          "tritura": {
+            "raio": 3,
+            "cadaMs": 700,
+            "curaPct": 1.5,
+            "reparoPct": 4
+          },
+          "pulso": {
+            "golpes": [
+              "tec_serra"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "lente_vital",
+      "pecas": [
+        "fole",
+        "lente"
+      ],
+      "nome": "Lente Vital",
+      "texto": "Cura um aliado só, em dobro abaixo de 30% de vida.",
+      "vestido": {
+        "golpes": [
+          "tec_lente_vital"
+        ],
+        "passiva": {
+          "alcance": 2
+        }
+      },
+      "plantado": {
+        "golpes": [
+          "tec_lente_vital"
+        ],
+        "passiva": {}
+      }
+    },
+    {
+      "id": "garra_dentada",
+      "pecas": [
+        "braco",
+        "serra"
+      ],
+      "nome": "Garra Dentada",
+      "texto": "Agarra um inimigo e o segura contra a serra.",
+      "vestido": {
+        "golpes": [
+          "tec_garra"
+        ],
+        "passiva": {}
+      },
+      "plantado": {
+        "golpes": [
+          "tec_garra"
+        ],
+        "passiva": {}
+      }
+    },
+    {
+      "id": "punho_longo",
+      "pecas": [
+        "braco",
+        "lente"
+      ],
+      "nome": "Punho Longo",
+      "texto": "O soco sai do outro lado da lente, maior e mais longe.",
+      "vestido": {
+        "golpes": [
+          "tec_punho_longo"
+        ],
+        "passiva": {
+          "marcaPct": 12
+        }
+      },
+      "plantado": {
+        "golpes": [
+          "tec_punho_longo"
+        ],
+        "passiva": {}
+      }
+    },
+    {
+      "id": "caleidoscopio",
+      "pecas": [
+        "serra",
+        "lente"
+      ],
+      "nome": "Caleidoscópio",
+      "texto": "Três serras menores, em anéis diferentes.",
+      "vestido": {
+        "golpes": [],
+        "passiva": {
+          "pulso": {
+            "golpes": [
+              "tec_caleido_1",
+              "tec_caleido_2",
+              "tec_caleido_3"
+            ]
+          },
+          "alcance": 1
+        }
+      },
+      "plantado": {
+        "golpes": [],
+        "passiva": {
+          "pulso": {
+            "golpes": [
+              "tec_caleido_1",
+              "tec_caleido_2",
+              "tec_caleido_3"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "obras": [
+    {
+      "id": "ult_ob_canhao_barreira",
+      "pecas": [
+        "canhao",
+        "barreira"
+      ],
+      "nome": "Fortaleza Andante",
+      "papel": "defesa",
+      "vida": "pesada",
+      "corpo": "anda",
+      "golpes": [
+        "ob_canhao_barreira_a",
+        "ob_canhao_barreira_b"
+      ],
+      "basico": [
+        "ob_canhao_barreira_basico"
+      ],
+      "passiva": {
+        "bloqueia": "volta"
+      },
+      "ia": {
+        "distancia": 2,
+        "guarda": true
+      },
+      "sobre": "Oito muralhas armadas que andam em volta de quem veste.",
+      "cena": "As muralhas sobem em roda, cada uma com um canhão. Quem está no meio anda a pé, e elas vão junto.",
+      "textos": [
+        "As oito atiram em volta por 1,5 s.",
+        "As oito voam 3 células para fora, empurram 2 células e voltam.",
+        "A muralha virada para a mira atira. Os tiros inimigos param nas placas."
+      ],
+      "sozinha": "Fecha a roda em torre, com o Núcleo no meio, e fica entre o Artífice e os inimigos.",
+      "estilo": {
+        "id": "blindado",
+        "texto": "Quem encosta por fora também fica coberto.",
+        "cobre": 1
+      }
+    },
+    {
+      "id": "ult_ob_canhao_bobina",
+      "pecas": [
+        "canhao",
+        "bobina"
+      ],
+      "nome": "Grande Silêncio",
+      "papel": "controle",
+      "vida": "média",
+      "corpo": "anda",
+      "golpes": [
+        "ob_canhao_bobina_a",
+        "ob_canhao_bobina_b"
+      ],
+      "basico": [
+        "ob_canhao_bobina_basico"
+      ],
+      "passiva": {},
+      "ia": {
+        "distancia": 5,
+        "alvo": "conjurando"
+      },
+      "sobre": "Um morteiro de três pernas, com quem veste preso embaixo.",
+      "cena": "Ele dispara uma cápsula que cala a área. Os tiros param no ar e caem. Depois ele devolve todo o som de uma vez.",
+      "textos": [
+        "A cápsula abre um domo de raio 2 por 2 s. Lá dentro ninguém conjura e os tiros caem.",
+        "Devolve o som num cone de 5 células e atordoa por 0,8 s. Com o domo aberto, causa muito mais dano.",
+        "Um tiro em arco, que passa por cima de obstáculos."
+      ],
+      "sozinha": "Mira o domo em quem está conjurando.",
+      "estilo": {
+        "id": "sucateiro",
+        "texto": "Cada tiro que cai no domo vira um destroço, até 4.",
+        "destrocosNoDomo": 4
+      }
+    },
+    {
+      "id": "ult_ob_canhao_fole",
+      "pecas": [
+        "canhao",
+        "fole"
+      ],
+      "nome": "Fornalha-Mãe",
+      "papel": "dano",
+      "vida": "pesada",
+      "corpo": "anda",
+      "golpes": [
+        "ob_canhao_fole_a",
+        "ob_canhao_fole_b"
+      ],
+      "basico": [
+        "ob_canhao_fole_basico"
+      ],
+      "passiva": {
+        "aura": {
+          "raio": 2,
+          "alvo": "aliados",
+          "cadaMs": 1000,
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 3
+            }
+          ]
+        }
+      },
+      "ia": {
+        "distancia": 3,
+        "segundoCom": 3
+      },
+      "sobre": "Uma fornalha de quatro patas. Quem veste vai montado.",
+      "cena": "Ela puxa todos para perto da boca e sopra o fogo num cone. Quem anda atrás dela se aquece e se cura.",
+      "textos": [
+        "Sopra um cone de 5 células e empurra 1 célula.",
+        "Puxa em 2 células quem está à frente e deixa a próxima soprada 50% mais forte.",
+        "Cospe uma brasa. Os aliados a até 2 células recuperam vida a cada segundo."
+      ],
+      "sozinha": "Puxa quando há três inimigos à frente e sopra logo em seguida.",
+      "estilo": {
+        "id": "mecanico",
+        "texto": "O calor cura o dobro e também conserta construtos.",
+        "auraMult": 2,
+        "auraConsertaPct": 3
+      }
+    },
+    {
+      "id": "ult_ob_canhao_braco",
+      "pecas": [
+        "canhao",
+        "braco"
+      ],
+      "nome": "Punho de Cerco",
+      "papel": "dano",
+      "vida": "média",
+      "exo": true,
+      "corpo": "anda",
+      "golpes": [
+        "ob_canhao_braco_a",
+        "ob_canhao_braco_b"
+      ],
+      "basico": [
+        "ob_canhao_braco_basico"
+      ],
+      "passiva": {},
+      "ia": {
+        "distancia": 5,
+        "aproximaNoFoco": true
+      },
+      "sobre": "Dois canhões nos ombros e um punho que sai voando.",
+      "cena": "Os canhões dos ombros abrem caminho enquanto ele anda. O punho é disparado, leva quem estiver na frente, explode e volta para o pulso.",
+      "textos": [
+        "Os dois canhões dão quatro tiros, com alcance de 7 células.",
+        "O punho voa 6 células, arrasta quem pega e explode em raio 2.",
+        "Um soco que alcança 2 células."
+      ],
+      "sozinha": "Atira de longe e entra no soco quando o Artífice ataca o mesmo alvo.",
+      "estilo": {
+        "id": "canhoneiro",
+        "texto": "O punho atravessa escudos e a explosão causa 20% a mais.",
+        "golpeB": 20
+      }
+    },
+    {
+      "id": "ult_ob_canhao_serra",
+      "pecas": [
+        "canhao",
+        "serra"
+      ],
+      "nome": "Cerco Dentado",
+      "papel": "dano",
+      "vida": "média",
+      "corpo": "anda",
+      "golpes": [
+        "ob_canhao_serra_a",
+        "ob_canhao_serra_b"
+      ],
+      "basico": [
+        "ob_canhao_serra_basico"
+      ],
+      "passiva": {
+        "velocidadePct": 20
+      },
+      "ia": {
+        "distancia": 1.5,
+        "alvo": "grupo",
+        "segundoCom": 2
+      },
+      "sobre": "Uma aranha de seis pernas que rolam sobre serras.",
+      "cena": "As seis serras saltam das pernas, cravam em volta do alvo e fecham o cerco. Depois voltam, e a aranha gira no meio dos inimigos.",
+      "textos": [
+        "Lança as seis serras em volta da mira, a até 7 células. Elas rodam, fecham e se chocam.",
+        "Gira por 1 s e corta tudo a até 2 células.",
+        "Atropela quem está na frente. Ela anda 20% mais rápido."
+      ],
+      "sozinha": "Cerca o maior grupo e gira quando fica rodeada.",
+      "estilo": {
+        "id": "sucateiro",
+        "texto": "Quem morre no cerco deixa 3 destroços.",
+        "destrocosAoMatar": 3
+      }
+    },
+    {
+      "id": "ult_ob_canhao_lente",
+      "pecas": [
+        "canhao",
+        "lente"
+      ],
+      "nome": "Risco do Céu",
+      "papel": "dano",
+      "vida": "leve",
+      "corpo": "flutua",
+      "golpes": [
+        "ob_canhao_lente_a",
+        "ob_canhao_lente_b"
+      ],
+      "basico": [
+        "ob_canhao_lente_basico"
+      ],
+      "passiva": {},
+      "ia": {
+        "distancia": 6,
+        "alvo": "grupo"
+      },
+      "sobre": "Uma lupa enorme que flutua sobre a cabeça de quem veste.",
+      "cena": "O canhão das costas atira na lupa, e ela vira um feixe que segue a mira e risca o chão. Depois a lupa desce para a frente e o risco explode.",
+      "textos": [
+        "O feixe risca o chão por até 8 células e fere quem ele toca.",
+        "A lupa desce e o risco inteiro explode. Sem risco, explode na mira.",
+        "Um raio fino, com alcance de 8 células."
+      ],
+      "sozinha": "Risca o chão por baixo do maior grupo e explode em seguida.",
+      "estilo": {
+        "id": "engenheiro_de_campo",
+        "texto": "O risco fica mais 2 s no chão e queima quem pisar.",
+        "zonaMs": 2000,
+        "zonaQueima": 3
+      }
+    },
+    {
+      "id": "ult_ob_barreira_bobina",
+      "pecas": [
+        "barreira",
+        "bobina"
+      ],
+      "nome": "Cofre Selado",
+      "papel": "controle",
+      "vida": "pesada",
+      "corpo": "anda",
+      "golpes": [
+        "ob_barreira_bobina_a",
+        "ob_barreira_bobina_b"
+      ],
+      "basico": [
+        "ob_barreira_bobina_basico"
+      ],
+      "passiva": {
+        "bloqueia": "costas"
+      },
+      "ia": {
+        "distancia": 1.5,
+        "alvo": "perto_do_dono"
+      },
+      "sobre": "Um cofre de pernas curtas. As paredes são a armadura.",
+      "cena": "As quatro paredes voam até os inimigos e se fecham em volta deles. O cofre treme com o ruído lá dentro, abre, e as paredes voltam.",
+      "textos": [
+        "As paredes voam até 6 células e prendem quem estiver em 3 por 3 células, por 2 s.",
+        "O ruído bate no cofre fechado e atordoa por 1 s ao abrir. Sem cofre, bate em volta.",
+        "Uma placa bate à frente. Os tiros de trás e do lado param nas paredes."
+      ],
+      "sozinha": "Prende o inimigo que está mais perto do Artífice.",
+      "estilo": {
+        "id": "blindado",
+        "texto": "O cofre fica fechado mais 0,5 s, e quem sai fica lento por 3 s.",
+        "zonaMs": 500,
+        "aoSair": {
+          "tipo": "resfriado",
+          "pct": 35,
+          "duracaoMs": 3000
+        }
+      }
+    },
+    {
+      "id": "ult_ob_barreira_fole",
+      "pecas": [
+        "barreira",
+        "fole"
+      ],
+      "nome": "Pulmão de Ferro",
+      "papel": "cura",
+      "vida": "pesada",
+      "corpo": "anda",
+      "golpes": [
+        "ob_barreira_fole_a",
+        "ob_barreira_fole_b"
+      ],
+      "basico": [
+        "ob_barreira_fole_basico"
+      ],
+      "passiva": {
+        "bloqueia": "volta"
+      },
+      "ia": {
+        "distancia": 1,
+        "guarda": true,
+        "segundoFerido": true
+      },
+      "sobre": "Uma caixa de costelas que anda e cabe o grupo dentro.",
+      "cena": "As costelas andam na ponta dos pés, com uma pele de luz entre elas. A cada fôlego, quem está dentro se cura e quem está fora é empurrado.",
+      "textos": [
+        "Fecha as costelas por 1,5 s: nada entra, nem golpe nem tiro.",
+        "Três fôlegos: cada um cura quem está dentro e empurra 1 célula quem está fora.",
+        "Um sopro à frente. Os tiros param na pele de luz."
+      ],
+      "sozinha": "Anda por cima do Artífice e respira quando alguém perde vida.",
+      "estilo": {
+        "id": "mecanico",
+        "texto": "Cada fôlego também tira um estado ruim de um aliado.",
+        "purifica": 2
+      }
+    },
+    {
+      "id": "ult_ob_barreira_braco",
+      "pecas": [
+        "barreira",
+        "braco"
+      ],
+      "nome": "Muralha Viva",
+      "papel": "defesa",
+      "vida": "pesada",
+      "exo": true,
+      "corpo": "anda",
+      "golpes": [
+        "ob_barreira_braco_a",
+        "ob_barreira_braco_b"
+      ],
+      "basico": [
+        "ob_barreira_braco_basico"
+      ],
+      "passiva": {
+        "bloqueia": "frente"
+      },
+      "ia": {
+        "distancia": 1.5,
+        "guarda": true
+      },
+      "sobre": "O exoesqueleto mais pesado: um escudo de torre numa mão e o punho na outra.",
+      "cena": "Ele avança com o escudo na frente e nenhum tiro passa. Bate com o escudo e abre espaço. Então soca o chão, e uma muralha sobe diante do grupo.",
+      "textos": [
+        "Avança 3 células com o escudo e empurra todos.",
+        "O punho bate no chão e ergue uma muralha de 3 células por 4 s.",
+        "Um soco que empurra 1 célula. Os tiros pela frente não passam."
+      ],
+      "sozinha": "Fica entre o Artífice e o inimigo mais perto.",
+      "estilo": {
+        "id": "blindado",
+        "texto": "A muralha fica mais 2 s e devolve 20% do dano que recebe.",
+        "muralhaMs": 2000,
+        "devolvePct": 20
+      }
+    },
+    {
+      "id": "ult_ob_barreira_serra",
+      "pecas": [
+        "barreira",
+        "serra"
+      ],
+      "nome": "Flor de Ferro",
+      "papel": "defesa",
+      "vida": "média",
+      "corpo": "anda",
+      "golpes": [
+        "ob_barreira_serra_a",
+        "ob_barreira_serra_b"
+      ],
+      "basico": [
+        "ob_barreira_serra_basico"
+      ],
+      "passiva": {},
+      "ia": {
+        "distancia": 1.5,
+        "alvo": "grupo"
+      },
+      "sobre": "Uma saia de oito pétalas dentadas. Quem veste é o miolo.",
+      "cena": "As pétalas fecham em botão e giram por entre os inimigos. Quando abrem, viram uma serra larga que joga todos longe. No salto, são uma hélice.",
+      "textos": [
+        "Fecha em botão por 1,6 s: quem está dentro não leva dano, e a flor fere por onde passa.",
+        "Abre de uma vez, corta tudo a até 2 células e empurra 2 células.",
+        "Uma pétala bate à frente."
+      ],
+      "sozinha": "Fecha em botão e roda de um inimigo a outro, como um pião.",
+      "estilo": {
+        "id": "blindado",
+        "texto": "Parte do dano que bate no botão volta para quem bateu.",
+        "devolvePct": 30
+      }
+    },
+    {
+      "id": "ult_ob_barreira_lente",
+      "pecas": [
+        "barreira",
+        "lente"
+      ],
+      "nome": "Mil Reflexos",
+      "papel": "dano",
+      "vida": "leve",
+      "corpo": "flutua",
+      "golpes": [
+        "ob_barreira_lente_a",
+        "ob_barreira_lente_b"
+      ],
+      "basico": [
+        "ob_barreira_lente_basico"
+      ],
+      "passiva": {},
+      "ia": {
+        "distancia": 5,
+        "alvo": "do_dono"
+      },
+      "sobre": "Asas feitas de oito espelhos.",
+      "cena": "As asas se soltam e cercam os inimigos. Um tiro só entra na roda e salta de espelho em espelho, cada vez mais rápido. Depois os espelhos voltam para as costas.",
+      "textos": [
+        "Os oito espelhos cercam a mira, a até 7 células, por 3 s. Quem está dentro fica preso no começo.",
+        "Um tiro que salta doze vezes dentro da roda. Sem a roda, salta três vezes.",
+        "Um tiro que salta para mais um inimigo."
+      ],
+      "sozinha": "Plana atrás do Artífice e cerca quem ele ataca.",
+      "estilo": {
+        "id": "sucateiro",
+        "texto": "Quem cai dentro da roda deixa 3 destroços.",
+        "destrocosAoMatar": 3
+      }
+    },
+    {
+      "id": "ult_ob_bobina_fole",
+      "pecas": [
+        "bobina",
+        "fole"
+      ],
+      "nome": "Grande Órgão",
+      "papel": "cura",
+      "vida": "média",
+      "corpo": "anda",
+      "golpes": [
+        "ob_bobina_fole_a",
+        "ob_bobina_fole_b"
+      ],
+      "basico": [
+        "ob_bobina_fole_basico"
+      ],
+      "passiva": {},
+      "ia": {
+        "distancia": 4,
+        "segundoFerido": true
+      },
+      "sobre": "Um órgão de tubos sobre dois pés de fole.",
+      "cena": "Cada passo enche os foles, e cada golpe é um som. A nota aguda fere, o acorde grave paralisa e o do meio cura o grupo.",
+      "textos": [
+        "O acorde grave fere em 4 células e atordoa por 0,8 s.",
+        "O acorde do meio cura os aliados a até 4 células.",
+        "Uma nota aguda, que deixa o alvo exposto em 10%."
+      ],
+      "sozinha": "Cura quando alguém perde vida; no resto do tempo, toca notas agudas.",
+      "estilo": {
+        "id": "mecanico",
+        "texto": "O acorde do meio dá também um escudo a cada aliado.",
+        "escudoB": 8
+      }
+    },
+    {
+      "id": "ult_ob_bobina_braco",
+      "pecas": [
+        "bobina",
+        "braco"
+      ],
+      "nome": "Mãos de Trovão",
+      "papel": "controle",
+      "vida": "média",
+      "exo": true,
+      "corpo": "anda",
+      "golpes": [
+        "ob_bobina_braco_a",
+        "ob_bobina_braco_b"
+      ],
+      "basico": [
+        "ob_bobina_braco_basico"
+      ],
+      "passiva": {
+        "aura": {
+          "raio": 2,
+          "alvo": "hostil",
+          "cadaMs": 900,
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 20,
+              "duracaoMs": 1100
+            }
+          ]
+        }
+      },
+      "ia": {
+        "distancia": 2,
+        "alvo": "conjurando"
+      },
+      "sobre": "Duas mãos do mesmo tamanho e duas bobinas nas costas.",
+      "cena": "Cada passo dele faz o chão tremer. Ele bate palma, e o estrondo cala e joga longe quem está na frente. Depois salta e cai com as duas mãos no chão.",
+      "textos": [
+        "A palma: um cone de 5 células que silencia por 1,5 s e empurra 2 células.",
+        "As duas mãos no chão ferem todos a até 3 células e atordoam por 0,8 s.",
+        "Um soco. Cada passo deixa os inimigos a até 2 células 20% mais lentos."
+      ],
+      "sozinha": "Bate palma para quem está conjurando.",
+      "estilo": {
+        "id": "engenheiro_de_campo",
+        "texto": "Os passos alcançam 3 células.",
+        "auraRaio": 1
+      }
+    },
+    {
+      "id": "ult_ob_bobina_serra",
+      "pecas": [
+        "bobina",
+        "serra"
+      ],
+      "nome": "Meia-Noite",
+      "papel": "controle",
+      "vida": "média",
+      "corpo": "desliza",
+      "golpes": [
+        "ob_bobina_serra_a",
+        "ob_bobina_serra_b"
+      ],
+      "basico": [
+        "ob_bobina_serra_basico"
+      ],
+      "passiva": {
+        "aura": {
+          "raio": 2,
+          "alvo": "hostil",
+          "cadaMs": 900,
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 35,
+              "duracaoMs": 1100
+            }
+          ]
+        }
+      },
+      "ia": {
+        "distancia": 0.8,
+        "alvo": "grupo"
+      },
+      "sobre": "Um relógio que desliza pelo chão, com ponteiros de serra e um sino.",
+      "cena": "O mostrador entra por baixo dos inimigos e o tempo deles pesa. O ponteiro corta de hora em hora. Às doze, o sino toca e tudo para.",
+      "textos": [
+        "O sino toca, fere em 3 células e atordoa por 1 s.",
+        "O ponteiro dá a volta das doze horas em 1,7 s e corta quem ele encontra.",
+        "Os dois ponteiros giram soltos. Quem está no mostrador fica 35% mais lento."
+      ],
+      "sozinha": "Desliza para baixo do maior grupo e fica lá.",
+      "estilo": {
+        "id": "canhoneiro",
+        "texto": "Tocar o sino logo depois da volta completa causa o dobro.",
+        "cargaPct": 100
+      }
+    },
+    {
+      "id": "ult_ob_bobina_lente",
+      "pecas": [
+        "bobina",
+        "lente"
+      ],
+      "nome": "Lanterna Mágica",
+      "papel": "controle",
+      "vida": "leve",
+      "corpo": "flutua",
+      "golpes": [
+        "ob_bobina_lente_a",
+        "ob_bobina_lente_b"
+      ],
+      "basico": [
+        "ob_bobina_lente_basico"
+      ],
+      "passiva": {},
+      "ia": {
+        "distancia": 4,
+        "alvo": "perto_do_dono"
+      },
+      "sobre": "Uma cabine de lanterna que flutua e projeta uma mão de luz.",
+      "cena": "A mão agarra os inimigos, ergue todos e sacode. Depois abre a palma e bate no chão. No salto, é ela que empurra a cabine para cima.",
+      "textos": [
+        "A mão agarra quem está perto da mira, ergue por 1,2 s e solta.",
+        "A palma aberta esmaga raio 2 e deixa lento por 2 s.",
+        "Um peteleco, com alcance de 5 células."
+      ],
+      "sozinha": "Agarra quem ataca o Artífice e joga para longe.",
+      "estilo": {
+        "id": "canhoneiro",
+        "texto": "A palma bate duas vezes; a segunda causa 40% do dano.",
+        "repeteB": 40
+      }
+    },
+    {
+      "id": "ult_ob_fole_braco",
+      "pecas": [
+        "fole",
+        "braco"
+      ],
+      "nome": "Coração de Caldeira",
+      "papel": "cura",
+      "vida": "média",
+      "exo": true,
+      "corpo": "anda",
+      "golpes": [
+        "ob_fole_braco_a",
+        "ob_fole_braco_b"
+      ],
+      "basico": [
+        "ob_fole_braco_basico"
+      ],
+      "passiva": {},
+      "ia": {
+        "distancia": 1.5,
+        "primeiroCheio": "vapor"
+      },
+      "sobre": "Uma caldeira com pernas, que esquenta quanto mais bate.",
+      "cena": "Cada soco que acerta solta um calor que cura o grupo. Quando a caldeira fica cheia, ele abre a válvula: o vapor cura todos e afasta os inimigos.",
+      "textos": [
+        "Abre a válvula: cura em 3 células e empurra 2. Com a caldeira cheia, cura o dobro.",
+        "Oito socos seguidos, cada um mais rápido que o outro.",
+        "Um soco. Cada acerto cura os aliados a até 3 células e enche a caldeira."
+      ],
+      "sozinha": "Bate até encher a caldeira e solta o vapor perto do Artífice.",
+      "estilo": {
+        "id": "mecanico",
+        "texto": "O vapor também tira um estado ruim de cada aliado.",
+        "purifica": 3
+      }
+    },
+    {
+      "id": "ult_ob_fole_serra",
+      "pecas": [
+        "fole",
+        "serra"
+      ],
+      "nome": "Desmanche",
+      "papel": "dano",
+      "vida": "pesada",
+      "corpo": "anda",
+      "golpes": [
+        "ob_fole_serra_a",
+        "ob_fole_serra_b"
+      ],
+      "basico": [
+        "ob_fole_serra_basico"
+      ],
+      "passiva": {
+        "atravessa": true
+      },
+      "ia": {
+        "distancia": 0.8,
+        "buscaDestrocos": true
+      },
+      "sobre": "Um rolo compressor com dois rolos dentados e um funil.",
+      "cena": "O funil aspira a sucata do chão e puxa os inimigos. Os rolos trituram, e tudo sai num jato que cai como chuva. No fim, ele passa por cima.",
+      "textos": [
+        "Aspira em 4 células: puxa 2 células e engole os destroços do chão. Cada um conserta 2% da máquina.",
+        "Cospe a sucata em chuva, em raio 3. Cada destroço engolido soma 5% de dano, até 50%.",
+        "Os rolos moem quem está na frente. Ele não para quando encosta em alguém."
+      ],
+      "sozinha": "Procura destroços no chão e passa por cima de quem estiver no caminho.",
+      "estilo": {
+        "id": "sucateiro",
+        "texto": "Quem tiver menos de 15% da vida nos rolos é executado e vira 3 destroços.",
+        "executaPct": 15,
+        "destrocosAoMatar": 3
+      }
+    },
+    {
+      "id": "ult_ob_fole_lente",
+      "pecas": [
+        "fole",
+        "lente"
+      ],
+      "nome": "Vidro Soprado",
+      "papel": "defesa",
+      "vida": "leve",
+      "corpo": "anda",
+      "golpes": [
+        "ob_fole_lente_a",
+        "ob_fole_lente_b"
+      ],
+      "basico": [
+        "ob_fole_lente_basico"
+      ],
+      "passiva": {
+        "bloqueia": "um_por_segundo"
+      },
+      "ia": {
+        "distancia": 1.5,
+        "guarda": true,
+        "segundoCom": 2
+      },
+      "sobre": "Uma bola de vidro que rola, com quem veste andando dentro.",
+      "cena": "Os tiros param no vidro. Ele sopra bolhas que protegem os aliados. A casca estilhaça, corta quem está perto e se refaz.",
+      "textos": [
+        "Sopra uma bolha em cada aliado a até 5 células: um escudo por 5 s.",
+        "A casca estilhaça e corta em 2 células.",
+        "Rola por cima de quem está na frente. O primeiro tiro a cada segundo não passa do vidro."
+      ],
+      "sozinha": "Rola em volta do Artífice e estilhaça quando fica rodeada.",
+      "estilo": {
+        "id": "mecanico",
+        "texto": "A bolha também cura os aliados aos poucos.",
+        "curaA": 2
+      }
+    },
+    {
+      "id": "ult_ob_braco_serra",
+      "pecas": [
+        "braco",
+        "serra"
+      ],
+      "nome": "Dente de Colosso",
+      "papel": "dano",
+      "vida": "média",
+      "exo": true,
+      "corpo": "anda",
+      "golpes": [
+        "ob_braco_serra_a",
+        "ob_braco_serra_b"
+      ],
+      "basico": [
+        "ob_braco_serra_basico"
+      ],
+      "passiva": {},
+      "ia": {
+        "distancia": 1.5,
+        "alvo": "menor_vida"
+      },
+      "sobre": "Uma mão que agarra e uma motosserra no lugar da outra.",
+      "cena": "Ele salta e já cai agarrando o inimigo mais perto. A serra passa por ele, e o que sobra é jogado nos outros. Depois a serra corta tudo em frente.",
+      "textos": [
+        "Agarra um inimigo, passa a serra e o arremessa em quem estiver perto.",
+        "A serra varre meia-volta de 3 células e expõe 15% por 3 s.",
+        "Um corte que faz sangrar."
+      ],
+      "sozinha": "Agarra o inimigo com menos vida.",
+      "estilo": {
+        "id": "sucateiro",
+        "texto": "Quem morre na serra vira 3 destroços.",
+        "destrocosAoMatar": 3
+      }
+    },
+    {
+      "id": "ult_ob_braco_lente",
+      "pecas": [
+        "braco",
+        "lente"
+      ],
+      "nome": "Miragem de Ferro",
+      "papel": "dano",
+      "vida": "leve",
+      "exo": true,
+      "corpo": "anda",
+      "golpes": [
+        "ob_braco_lente_a",
+        "ob_braco_lente_b"
+      ],
+      "basico": [
+        "ob_braco_lente_basico"
+      ],
+      "passiva": {},
+      "ia": {
+        "distancia": 1.5
+      },
+      "sobre": "Um exoesqueleto alto e fino, com duas cópias feitas de luz.",
+      "cena": "As cópias andam ao lado dele e repetem cada soco. Os três saltam juntos. No fim as cópias entram na lente, e o último soco sai do outro lado muito maior.",
+      "textos": [
+        "Os três avançam 3 células juntos, batem de baixo para cima e erguem por 0,8 s.",
+        "As cópias entram na lente, e o soco sai gigante numa linha de 5 células.",
+        "Um soco, e cada cópia repete com 40% da força."
+      ],
+      "sozinha": "Cada cópia escolhe um alvo diferente.",
+      "estilo": {
+        "id": "engenheiro_de_campo",
+        "texto": "As cópias batem com 60% da força.",
+        "serieMult": 1.5
+      }
+    },
+    {
+      "id": "ult_ob_serra_lente",
+      "pecas": [
+        "serra",
+        "lente"
+      ],
+      "nome": "Rosácea",
+      "papel": "dano",
+      "vida": "leve",
+      "corpo": "flutua",
+      "golpes": [
+        "ob_serra_lente_a",
+        "ob_serra_lente_b"
+      ],
+      "basico": [
+        "ob_serra_lente_basico"
+      ],
+      "passiva": {},
+      "ia": {
+        "distancia": 4,
+        "alvo": "grupo"
+      },
+      "sobre": "Um vitral com borda de serra, que flutua nas costas.",
+      "cena": "O vitral se desfaz, os cacos cortam o cone à frente e voltam para o lugar. Depois ele passa para a frente e queima com a luz colorida.",
+      "textos": [
+        "Os cacos vão e voltam num cone de 5 células, ferindo nas duas vezes.",
+        "O vitral vai para a frente, queima um cone e expõe 15%.",
+        "Um caco que volta para o vitral."
+      ],
+      "sozinha": "Plana à frente do Artífice, com o vitral virado para o maior grupo.",
+      "estilo": {
+        "id": "engenheiro_de_campo",
+        "texto": "Os cacos param no ar por 1 s antes de voltar e ferem 30% mais na volta.",
+        "serieMult": 1.3,
+        "serieAtrasoMs": 1000
+      }
+    }
+  ],
+  "tec": {
+    "tec_fole": {
+      "conserta": {
+        "raio": 3,
+        "pct": 3
+      }
+    },
+    "tec_bastiao": {
+      "usa": {
+        "carga": "bloqueio",
+        "pct": 20
+      }
+    },
+    "tec_canhao_ruido": {
+      "zona": {
+        "tipo": "ruido",
+        "raio": 1,
+        "ms": 2000
+      }
+    },
+    "tec_solda": {
+      "solda": {
+        "golpe": "tec_solda_cura",
+        "abaixoPct": 75,
+        "consertaPct": 6
+      }
+    },
+    "tec_bate_estaca": {
+      "serie": {
+        "golpe": "tec_bate_estaca_onda",
+        "vezes": 1,
+        "intervaloMs": 80,
+        "naMira": true
+      }
+    },
+    "tec_feixe": {
+      "cresce": {
+        "pct": 12,
+        "max": 5
+      }
+    },
+    "tec_ariete": {
+      "avanca": {
+        "celulas": 2
+      }
+    },
+    "tec_estabilizador": {
+      "purifica": {
+        "raio": 3
+      },
+      "conserta": {
+        "raio": 3,
+        "pct": 3
+      }
+    },
+    "tec_serra_estatica": {
+      "atrasaMs": 350
+    },
+    "tec_farol": {
+      "noPrimeiro": {
+        "tipo": "confuso",
+        "duracaoMs": 1200
+      }
+    },
+    "tec_vapor_cheio": {
+      "serie": {
+        "golpe": "tec_vapor_cura",
+        "vezes": 1,
+        "intervaloMs": 60
+      }
+    },
+    "tec_lente_vital": {
+      "dobraAbaixoPct": 30
+    },
+    "ob_canhao_barreira_a": {
+      "serie": {
+        "golpe": "ob_canhao_barreira_salva",
+        "vezes": 2,
+        "intervaloMs": 600
+      }
+    },
+    "ob_canhao_bobina_a": {
+      "zona": {
+        "tipo": "domo",
+        "raio": 2,
+        "ms": 2000
+      }
+    },
+    "ob_canhao_bobina_b": {
+      "comZona": {
+        "tipo": "domo",
+        "danoPct": 167
+      }
+    },
+    "ob_canhao_fole_a": {
+      "usa": {
+        "carga": "brasa",
+        "pct": 50
+      }
+    },
+    "ob_canhao_fole_b": {
+      "da": {
+        "carga": "brasa",
+        "max": 1
+      }
+    },
+    "ob_canhao_braco_a": {
+      "serie": {
+        "golpe": "ob_canhao_braco_tiro",
+        "vezes": 3,
+        "intervaloMs": 170,
+        "noAlvo": true
+      }
+    },
+    "ob_canhao_serra_b": {
+      "serie": {
+        "golpe": "ob_canhao_serra_giro",
+        "vezes": 2,
+        "intervaloMs": 350
+      }
+    },
+    "ob_canhao_lente_a": {
+      "zona": {
+        "tipo": "risco",
+        "raio": 0,
+        "ms": 4500,
+        "linha": 8
+      }
+    },
+    "ob_canhao_lente_b": {
+      "naZona": {
+        "tipo": "risco"
+      }
+    },
+    "ob_barreira_bobina_a": {
+      "zona": {
+        "tipo": "cofre",
+        "raio": 1,
+        "ms": 2100
+      }
+    },
+    "ob_barreira_bobina_b": {
+      "naZona": {
+        "tipo": "cofre",
+        "golpe": "ob_barreira_bobina_cofre"
+      }
+    },
+    "ob_barreira_fole_a": {
+      "postura": {
+        "ms": 1500,
+        "raio": 1
+      }
+    },
+    "ob_barreira_fole_b": {
+      "serie": {
+        "golpe": "ob_barreira_fole_folego",
+        "vezes": 2,
+        "intervaloMs": 700
+      },
+      "empurra": {
+        "raio": 2,
+        "celulas": 1
+      }
+    },
+    "ob_barreira_fole_folego": {
+      "empurra": {
+        "raio": 2,
+        "celulas": 1
+      }
+    },
+    "ob_barreira_braco_a": {
+      "avanca": {
+        "celulas": 3
+      }
+    },
+    "ob_barreira_braco_b": {
+      "muralha": {
+        "largura": 3,
+        "ms": 4000
+      }
+    },
+    "ob_barreira_serra_a": {
+      "postura": {
+        "ms": 1600,
+        "raio": 0
+      },
+      "serie": {
+        "golpe": "ob_barreira_serra_giro",
+        "vezes": 2,
+        "intervaloMs": 500
+      }
+    },
+    "ob_barreira_lente_a": {
+      "zona": {
+        "tipo": "roda",
+        "raio": 2,
+        "ms": 3000
+      }
+    },
+    "ob_barreira_lente_b": {
+      "naZona": {
+        "tipo": "roda",
+        "golpe": "ob_barreira_lente_roda"
+      }
+    },
+    "ob_bobina_serra_a": {
+      "usa": {
+        "carga": "volta",
+        "pct": 0
+      }
+    },
+    "ob_bobina_serra_b": {
+      "serie": {
+        "golpe": "ob_bobina_serra_volta",
+        "vezes": 2,
+        "intervaloMs": 800
+      },
+      "da": {
+        "carga": "volta",
+        "max": 1
+      }
+    },
+    "ob_fole_braco_soco": {
+      "da": {
+        "carga": "vapor",
+        "max": 8
+      }
+    },
+    "ob_fole_braco_a": {
+      "empurra": {
+        "raio": 3,
+        "celulas": 2
+      },
+      "usa": {
+        "carga": "vapor",
+        "pct": 100,
+        "cheia": 8
+      }
+    },
+    "ob_fole_braco_b": {
+      "serie": {
+        "golpe": "ob_fole_braco_soco",
+        "vezes": 7,
+        "intervaloMs": 190,
+        "acelera": 0.88,
+        "noAlvo": true
+      },
+      "da": {
+        "carga": "vapor",
+        "max": 8
+      }
+    },
+    "ob_fole_braco_basico": {
+      "da": {
+        "carga": "vapor",
+        "max": 8
+      },
+      "curaAoAcertar": {
+        "raio": 3,
+        "valor": 2
+      }
+    },
+    "ob_fole_serra_a": {
+      "engole": {
+        "raio": 4,
+        "reparoPct": 2,
+        "max": 10
+      }
+    },
+    "ob_fole_serra_b": {
+      "usa": {
+        "carga": "sucata",
+        "pct": 5,
+        "max": 10
+      }
+    },
+    "ob_braco_serra_a": {
+      "serie": {
+        "golpe": "ob_braco_serra_arremesso",
+        "vezes": 1,
+        "intervaloMs": 700,
+        "naMira": true
+      }
+    },
+    "ob_braco_lente_copia": {
+      "danoPct": 40
+    },
+    "ob_braco_lente_a": {
+      "avanca": {
+        "celulas": 3
+      }
+    },
+    "ob_braco_lente_basico": {
+      "serie": {
+        "golpe": "ob_braco_lente_copia",
+        "vezes": 2,
+        "intervaloMs": 140,
+        "noAlvo": true
+      }
+    },
+    "ob_serra_lente_a": {
+      "serie": {
+        "golpe": "ob_serra_lente_volta",
+        "vezes": 1,
+        "intervaloMs": 650,
+        "naMira": true
+      }
+    }
+  },
+  "golpes": [
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 15,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": "1d12",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_canhao",
+      "nome": "Tiro de Pulso",
+      "icone": "hab_tec_disparo",
+      "recargaMs": 1700,
+      "conjuracaoMs": 480,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#d7a1ff",
+        "impacto": "farpas",
+        "som": "projetil",
+        "assinatura": "tec_disparo"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "aliados",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 3,
+      "alcanceCelulas": 0,
+      "formulaDano": null,
+      "formulaCura": "1d4",
+      "efeitos": [],
+      "id": "tec_fole",
+      "nome": "Sopro Vital",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 2000,
+      "conjuracaoMs": 0,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "cura",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "2d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_braco",
+      "nome": "Soco de Colosso",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 2100,
+      "conjuracaoMs": 520,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "resfriado",
+          "pct": 30,
+          "duracaoMs": 1200
+        }
+      ],
+      "id": "tec_braco_chao",
+      "nome": "Pancada no Chão",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 2100,
+      "conjuracaoMs": 600,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 1,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_serra",
+      "nome": "Lâminas em Órbita",
+      "icone": "hab_tec_corte",
+      "recargaMs": 1200,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 8,
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_serra_ida",
+      "nome": "Serra de Ida e Volta",
+      "icone": "hab_tec_corte",
+      "recargaMs": 1900,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 15,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": "1d12",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_bastiao",
+      "nome": "Disparo Carregado",
+      "icone": "hab_tec_disparo",
+      "recargaMs": 1700,
+      "conjuracaoMs": 480,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#d7a1ff",
+        "impacto": "farpas",
+        "som": "projetil",
+        "assinatura": "tec_disparo"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 13,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "silenciar",
+          "duracaoMs": 500
+        }
+      ],
+      "id": "tec_canhao_ruido",
+      "nome": "Tiro de Ruído",
+      "icone": "hab_tec_ruido",
+      "recargaMs": 1900,
+      "conjuracaoMs": 480,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#b38cff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_ruido"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "aliado",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": null,
+      "formulaCura": "1d10",
+      "efeitos": [],
+      "id": "tec_solda_cura",
+      "nome": "Solda Amiga",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 1700,
+      "conjuracaoMs": 0,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "cura",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 14,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_solda",
+      "nome": "Jato de Solda",
+      "icone": "hab_tec_disparo",
+      "recargaMs": 1700,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#d7a1ff",
+        "impacto": "farpas",
+        "som": "projetil",
+        "assinatura": "tec_disparo"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 5,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_bate_estaca_onda",
+      "nome": "Estaca que Atravessa",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "2d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "id": "tec_bate_estaca",
+      "nome": "Punho Disparado",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 2000,
+      "conjuracaoMs": 500,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 13,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "efeitos": [],
+      "variacao": {
+        "ricochetes": 2,
+        "ricochetePct": 80
+      },
+      "id": "tec_lanca_serras",
+      "nome": "Serra Lançada",
+      "icone": "hab_tec_corte",
+      "recargaMs": 1700,
+      "conjuracaoMs": 460,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 8,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_feixe",
+      "nome": "Feixe de Pulso",
+      "icone": "hab_tec_foco",
+      "recargaMs": 800,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "silenciar",
+          "duracaoMs": 400
+        }
+      ],
+      "id": "tec_domo",
+      "nome": "Pulso do Domo",
+      "icone": "hab_tec_ruido",
+      "recargaMs": 2400,
+      "conjuracaoMs": 350,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#b38cff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_ruido"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "aliados",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": null,
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "escudo",
+          "valor": 8,
+          "duracaoMs": 4500
+        }
+      ],
+      "id": "tec_abrigo",
+      "nome": "Fôlego do Abrigo",
+      "icone": "hab_tec_guarda",
+      "recargaMs": 4000,
+      "conjuracaoMs": 0,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "defesa",
+      "visual": {
+        "cor": "#9fc4ff",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_guarda"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 3,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 3
+        }
+      ],
+      "id": "tec_ariete",
+      "nome": "Investida do Aríete",
+      "icone": "hab_tec_guarda",
+      "recargaMs": 2300,
+      "conjuracaoMs": 480,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#9fc4ff",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_guarda"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 1,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "sangrando",
+          "valor": 2,
+          "duracaoMs": 3000
+        },
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "id": "tec_muro",
+      "nome": "Dentes do Muro",
+      "icone": "hab_tec_corte",
+      "recargaMs": 1500,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 14,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "variacao": {
+        "multiplos": {
+          "quantidade": 3,
+          "aberturaGraus": 40,
+          "recuo": 0,
+          "pctExtras": 60
+        }
+      },
+      "id": "tec_espelho",
+      "nome": "Tiro Devolvido",
+      "icone": "hab_tec_foco",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "aliados",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 3,
+      "alcanceCelulas": 0,
+      "formulaDano": null,
+      "formulaCura": "1d4",
+      "efeitos": [],
+      "id": "tec_estabilizador",
+      "nome": "Nota Limpa",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 3000,
+      "conjuracaoMs": 0,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "cura",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d12",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "silenciar",
+          "duracaoMs": 700
+        }
+      ],
+      "id": "tec_martelo",
+      "nome": "Martelada",
+      "icone": "hab_tec_ruido",
+      "recargaMs": 2100,
+      "conjuracaoMs": 560,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#b38cff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_ruido"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 1,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_serra_estatica",
+      "nome": "Corte Estático",
+      "icone": "hab_tec_corte",
+      "recargaMs": 1100,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 4,
+      "alcanceCelulas": 4,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_farol",
+      "nome": "Varredura do Farol",
+      "icone": "hab_tec_ruido",
+      "recargaMs": 2400,
+      "conjuracaoMs": 400,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#b38cff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_ruido"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d12",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_vapor",
+      "nome": "Soco a Vapor",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 1800,
+      "conjuracaoMs": 480,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "aliados",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": null,
+      "formulaCura": "1d8",
+      "efeitos": [],
+      "id": "tec_vapor_cura",
+      "nome": "Vapor Quente",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 0,
+      "conjuracaoMs": 0,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "cura",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d12",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "id": "tec_vapor_cheio",
+      "nome": "Soco com Vapor",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 1800,
+      "conjuracaoMs": 480,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "aliado",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 6,
+      "formulaDano": null,
+      "formulaCura": "1d10",
+      "efeitos": [],
+      "id": "tec_lente_vital",
+      "nome": "Luz Focada",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 1700,
+      "conjuracaoMs": 300,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "cura",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 3,
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "puxao",
+          "valor": 2
+        },
+        {
+          "tipo": "sem_movimento",
+          "duracaoMs": 900
+        },
+        {
+          "tipo": "sangrando",
+          "valor": 3,
+          "duracaoMs": 3000
+        }
+      ],
+      "id": "tec_garra",
+      "nome": "Agarrão Dentado",
+      "icone": "hab_tec_corte",
+      "recargaMs": 2200,
+      "conjuracaoMs": 480,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 1,
+      "alcanceCelulas": 5,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_punho_longo",
+      "nome": "Soco pela Lente",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 2000,
+      "conjuracaoMs": 520,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 1,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_caleido_1",
+      "nome": "Anel de Dentro",
+      "icone": "hab_tec_corte",
+      "recargaMs": 700,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_caleido_2",
+      "nome": "Anel do Meio",
+      "icone": "hab_tec_corte",
+      "recargaMs": 700,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 3,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d4",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "tec_caleido_3",
+      "nome": "Anel de Fora",
+      "icone": "hab_tec_corte",
+      "recargaMs": 700,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 4,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_barreira_salva",
+      "nome": "Salva das Oito Muralhas",
+      "icone": "hab_tec_disparo",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#d7a1ff",
+        "impacto": "farpas",
+        "som": "projetil",
+        "assinatura": "tec_disparo"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 4,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_barreira_a",
+      "nome": "Salva das Oito Muralhas",
+      "icone": "hab_tec_disparo",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#d7a1ff",
+        "impacto": "farpas",
+        "som": "projetil",
+        "assinatura": "tec_disparo"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 3,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 2
+        }
+      ],
+      "id": "ob_canhao_barreira_b",
+      "nome": "Muralhas para Fora",
+      "icone": "hab_tec_guarda",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#9fc4ff",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_guarda"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 13,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 6,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_barreira_basico",
+      "nome": "Tiro da Muralha",
+      "icone": "hab_tec_disparo",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#d7a1ff",
+        "impacto": "farpas",
+        "som": "projetil",
+        "assinatura": "tec_disparo"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "alcanceCelulas": 7,
+      "formulaDano": null,
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "silenciar",
+          "duracaoMs": 2000
+        }
+      ],
+      "id": "ob_canhao_bobina_a",
+      "nome": "Cápsula do Silêncio",
+      "icone": "hab_tec_ruido",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "controle",
+      "visual": {
+        "cor": "#b38cff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_ruido"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 5,
+      "alcanceCelulas": 5,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 800
+        }
+      ],
+      "id": "ob_canhao_bobina_b",
+      "nome": "Todo o Som de Volta",
+      "icone": "hab_tec_ruido",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#b38cff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_ruido"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 10,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "variacao": {
+        "porCima": true
+      },
+      "id": "ob_canhao_bobina_basico",
+      "nome": "Tiro de Morteiro",
+      "icone": "hab_tec_disparo",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#d7a1ff",
+        "impacto": "farpas",
+        "som": "projetil",
+        "assinatura": "tec_disparo"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 5,
+      "alcanceCelulas": 5,
+      "formulaDano": "4d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "id": "ob_canhao_fole_a",
+      "nome": "Sopro da Fornalha",
+      "icone": "hab_tec_disparo",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#d7a1ff",
+        "impacto": "farpas",
+        "som": "projetil",
+        "assinatura": "tec_disparo"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 4,
+      "alcanceCelulas": 4,
+      "formulaDano": "1d4",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "puxao",
+          "valor": 2
+        }
+      ],
+      "id": "ob_canhao_fole_b",
+      "nome": "Tragada",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 13,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 5,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_fole_basico",
+      "nome": "Cusparada de Brasa",
+      "icone": "hab_tec_disparo",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#d7a1ff",
+        "impacto": "farpas",
+        "som": "projetil",
+        "assinatura": "tec_disparo"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 16,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_braco_tiro",
+      "nome": "Canhões dos Ombros",
+      "icone": "hab_tec_disparo",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#d7a1ff",
+        "impacto": "farpas",
+        "som": "projetil",
+        "assinatura": "tec_disparo"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 16,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_braco_a",
+      "nome": "Canhões dos Ombros",
+      "icone": "hab_tec_disparo",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#d7a1ff",
+        "impacto": "farpas",
+        "som": "projetil",
+        "assinatura": "tec_disparo"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "alcanceCelulas": 6,
+      "formulaDano": "4d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "puxao",
+          "valor": 1
+        }
+      ],
+      "id": "ob_canhao_braco_b",
+      "nome": "Punho Voador",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 4000,
+      "conjuracaoMs": 700,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_braco_basico",
+      "nome": "Soco de Cerco",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_serra_giro",
+      "nome": "Giro da Aranha",
+      "icone": "hab_tec_corte",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "alcanceCelulas": 7,
+      "formulaDano": "4d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "puxao",
+          "valor": 1
+        },
+        {
+          "tipo": "sem_movimento",
+          "duracaoMs": 500
+        }
+      ],
+      "id": "ob_canhao_serra_a",
+      "nome": "Cerco das Seis Serras",
+      "icone": "hab_tec_corte",
+      "recargaMs": 4000,
+      "conjuracaoMs": 650,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_serra_b",
+      "nome": "Giro da Aranha",
+      "icone": "hab_tec_corte",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_serra_basico",
+      "nome": "Atropelo",
+      "icone": "hab_tec_corte",
+      "recargaMs": 1200,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 8,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_lente_a",
+      "nome": "Risco no Chão",
+      "icone": "hab_tec_foco",
+      "recargaMs": 4000,
+      "conjuracaoMs": 600,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 1,
+      "alcanceCelulas": 8,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_lente_b",
+      "nome": "O Risco Explode",
+      "icone": "hab_tec_foco",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 8,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_canhao_lente_basico",
+      "nome": "Raio Fino",
+      "icone": "hab_tec_foco",
+      "recargaMs": 1200,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 1,
+      "alcanceCelulas": 12,
+      "formulaDano": "4d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 1000
+        }
+      ],
+      "id": "ob_barreira_bobina_cofre",
+      "nome": "Ruído no Cofre",
+      "icone": "hab_tec_ruido",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#b38cff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_ruido"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 1,
+      "alcanceCelulas": 6,
+      "formulaDano": null,
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "sem_movimento",
+          "duracaoMs": 2000
+        }
+      ],
+      "id": "ob_barreira_bobina_a",
+      "nome": "Quatro Paredes",
+      "icone": "hab_tec_guarda",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "controle",
+      "visual": {
+        "cor": "#9fc4ff",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_guarda"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_barreira_bobina_b",
+      "nome": "Ruído no Cofre",
+      "icone": "hab_tec_ruido",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#b38cff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_ruido"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_barreira_bobina_basico",
+      "nome": "Batida de Placa",
+      "icone": "hab_tec_guarda",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#9fc4ff",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_guarda"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "proprio",
+      "politicaImpacto": "proprio",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 0,
+      "formulaDano": null,
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_barreira_fole_a",
+      "nome": "Costelas Fechadas",
+      "icone": "hab_tec_guarda",
+      "recargaMs": 4000,
+      "conjuracaoMs": 0,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "defesa",
+      "visual": {
+        "cor": "#9fc4ff",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_guarda"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "aliados",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": null,
+      "formulaCura": "2d4",
+      "efeitos": [],
+      "id": "ob_barreira_fole_b",
+      "nome": "Três Fôlegos",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "cura",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 2,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_barreira_fole_basico",
+      "nome": "Sopro à Frente",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "aliados",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": null,
+      "formulaCura": "2d4",
+      "efeitos": [],
+      "id": "ob_barreira_fole_folego",
+      "nome": "Fôlego",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 0,
+      "conjuracaoMs": 0,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "cura",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 3,
+      "alcanceCelulas": 3,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 2
+        }
+      ],
+      "id": "ob_barreira_braco_a",
+      "nome": "Investida de Torre",
+      "icone": "hab_tec_guarda",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#9fc4ff",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_guarda"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_barreira_braco_b",
+      "nome": "Punho que Ergue a Muralha",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "id": "ob_barreira_braco_basico",
+      "nome": "Soco do Escudeiro",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 1,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_barreira_serra_giro",
+      "nome": "Botão que Gira",
+      "icone": "hab_tec_corte",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 1,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_barreira_serra_a",
+      "nome": "Botão que Gira",
+      "icone": "hab_tec_guarda",
+      "recargaMs": 4000,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#9fc4ff",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_guarda"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 2
+        }
+      ],
+      "id": "ob_barreira_serra_b",
+      "nome": "Flor Aberta",
+      "icone": "hab_tec_corte",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_barreira_serra_basico",
+      "nome": "Pétala Dentada",
+      "icone": "hab_tec_corte",
+      "recargaMs": 1300,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "alcanceCelulas": 12,
+      "formulaDano": "5d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_barreira_lente_roda",
+      "nome": "Doze Saltos",
+      "icone": "hab_tec_foco",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "alcanceCelulas": 7,
+      "formulaDano": null,
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "sem_movimento",
+          "duracaoMs": 1500
+        }
+      ],
+      "id": "ob_barreira_lente_a",
+      "nome": "Roda de Espelhos",
+      "icone": "hab_tec_guarda",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "controle",
+      "visual": {
+        "cor": "#9fc4ff",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_guarda"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 13,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "variacao": {
+        "ricochetes": 2,
+        "ricochetePct": 100
+      },
+      "id": "ob_barreira_lente_b",
+      "nome": "Tiro sem Fim",
+      "icone": "hab_tec_foco",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 13,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "variacao": {
+        "ricochetes": 1,
+        "ricochetePct": 100
+      },
+      "id": "ob_barreira_lente_basico",
+      "nome": "Tiro Refletido",
+      "icone": "hab_tec_foco",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 4,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 800
+        }
+      ],
+      "id": "ob_bobina_fole_a",
+      "nome": "Acorde Grave",
+      "icone": "hab_tec_ruido",
+      "recargaMs": 4000,
+      "conjuracaoMs": 600,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#b38cff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_ruido"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "aliados",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 4,
+      "alcanceCelulas": 0,
+      "formulaDano": null,
+      "formulaCura": "2d8",
+      "efeitos": [],
+      "id": "ob_bobina_fole_b",
+      "nome": "Acorde do Meio",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "cura",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 13,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 6,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "exposto",
+          "pct": 10,
+          "duracaoMs": 3000
+        }
+      ],
+      "id": "ob_bobina_fole_basico",
+      "nome": "Nota Aguda",
+      "icone": "hab_tec_ruido",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#b38cff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_ruido"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 5,
+      "alcanceCelulas": 5,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "silenciar",
+          "duracaoMs": 1500
+        },
+        {
+          "tipo": "empurrao",
+          "valor": 2
+        }
+      ],
+      "id": "ob_bobina_braco_a",
+      "nome": "A Palma",
+      "icone": "hab_tec_ruido",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#b38cff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_ruido"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 3,
+      "alcanceCelulas": 0,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 800
+        }
+      ],
+      "id": "ob_bobina_braco_b",
+      "nome": "Duas Mãos no Chão",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 4000,
+      "conjuracaoMs": 650,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_bobina_braco_basico",
+      "nome": "Soco Trovejante",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 3,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_bobina_serra_volta",
+      "nome": "Volta Completa",
+      "icone": "hab_tec_corte",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 3,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 1000
+        }
+      ],
+      "id": "ob_bobina_serra_a",
+      "nome": "O Sino das Doze",
+      "icone": "hab_tec_ruido",
+      "recargaMs": 4000,
+      "conjuracaoMs": 600,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#b38cff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_ruido"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 3,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_bobina_serra_b",
+      "nome": "Volta Completa",
+      "icone": "hab_tec_corte",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 1,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_bobina_serra_basico",
+      "nome": "Ponteiros Soltos",
+      "icone": "hab_tec_corte",
+      "recargaMs": 1200,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 1,
+      "alcanceCelulas": 6,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "puxao",
+          "valor": 1
+        },
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 1200
+        }
+      ],
+      "id": "ob_bobina_lente_a",
+      "nome": "Mão que Agarra",
+      "icone": "hab_tec_foco",
+      "recargaMs": 4000,
+      "conjuracaoMs": 550,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "alcanceCelulas": 6,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "resfriado",
+          "pct": 35,
+          "duracaoMs": 2000
+        }
+      ],
+      "id": "ob_bobina_lente_b",
+      "nome": "Palma Aberta",
+      "icone": "hab_tec_foco",
+      "recargaMs": 4000,
+      "conjuracaoMs": 550,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 5,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_bobina_lente_basico",
+      "nome": "Peteleco de Luz",
+      "icone": "hab_tec_foco",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 3,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_fole_braco_soco",
+      "nome": "Oito Socos",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "aliados",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 3,
+      "alcanceCelulas": 0,
+      "formulaDano": null,
+      "formulaCura": "2d6",
+      "efeitos": [],
+      "id": "ob_fole_braco_a",
+      "nome": "Válvula Aberta",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "cura",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_fole_braco_b",
+      "nome": "Oito Socos",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_fole_braco_basico",
+      "nome": "Soco Quente",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 1200,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 4,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d4",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "puxao",
+          "valor": 2
+        }
+      ],
+      "id": "ob_fole_serra_a",
+      "nome": "Funil Aberto",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 6,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_fole_serra_b",
+      "nome": "Chuva de Sucata",
+      "icone": "hab_tec_corte",
+      "recargaMs": 4000,
+      "conjuracaoMs": 650,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 1,
+      "alcanceCelulas": 1,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_fole_serra_basico",
+      "nome": "Rolos Dentados",
+      "icone": "hab_tec_corte",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "aliados",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 5,
+      "alcanceCelulas": 0,
+      "formulaDano": null,
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "escudo",
+          "valor": 12,
+          "duracaoMs": 5000
+        }
+      ],
+      "id": "ob_fole_lente_a",
+      "nome": "Bolhas de Vidro",
+      "icone": "hab_tec_sopro",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "defesa",
+      "visual": {
+        "cor": "#8fe3c4",
+        "impacto": "vento",
+        "som": "magia",
+        "assinatura": "tec_sopro"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_fole_lente_b",
+      "nome": "Casca Estilhaçada",
+      "icone": "hab_tec_foco",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_fole_lente_basico",
+      "nome": "Rolada",
+      "icone": "hab_tec_foco",
+      "recargaMs": 1300,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 1,
+      "alcanceCelulas": 6,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "id": "ob_braco_serra_arremesso",
+      "nome": "Corpo Arremessado",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 3,
+      "formulaDano": "4d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "puxao",
+          "valor": 2
+        },
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 700
+        }
+      ],
+      "id": "ob_braco_serra_a",
+      "nome": "Agarra, Serra e Arremessa",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 4000,
+      "conjuracaoMs": 550,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 3,
+      "alcanceCelulas": 3,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "exposto",
+          "pct": 15,
+          "duracaoMs": 3000
+        }
+      ],
+      "id": "ob_braco_serra_b",
+      "nome": "Meia-volta da Serra",
+      "icone": "hab_tec_corte",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "sangrando",
+          "valor": 3,
+          "duracaoMs": 4000
+        }
+      ],
+      "id": "ob_braco_serra_basico",
+      "nome": "Corte da Motosserra",
+      "icone": "hab_tec_corte",
+      "recargaMs": 1600,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 3,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_braco_lente_copia",
+      "nome": "Soco da Cópia",
+      "icone": "hab_tec_foco",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 3,
+      "alcanceCelulas": 3,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 800
+        }
+      ],
+      "id": "ob_braco_lente_a",
+      "nome": "Três de uma Vez",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 1,
+      "alcanceCelulas": 5,
+      "formulaDano": "4d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_braco_lente_b",
+      "nome": "Soco Gigante",
+      "icone": "hab_tec_foco",
+      "recargaMs": 4000,
+      "conjuracaoMs": 650,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_braco_lente_basico",
+      "nome": "Soco com Cópias",
+      "icone": "hab_tec_impacto",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffb27a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "tec_impacto"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 5,
+      "alcanceCelulas": 5,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_serra_lente_volta",
+      "nome": "Cacos na Volta",
+      "icone": "hab_tec_corte",
+      "recargaMs": 0,
+      "conjuracaoMs": 200,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 5,
+      "alcanceCelulas": 5,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ob_serra_lente_a",
+      "nome": "Cacos que Vão e Voltam",
+      "icone": "hab_tec_corte",
+      "recargaMs": 4000,
+      "conjuracaoMs": 450,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 0,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 4,
+      "alcanceCelulas": 4,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "exposto",
+          "pct": 15,
+          "duracaoMs": 3000
+        }
+      ],
+      "id": "ob_serra_lente_b",
+      "nome": "Luz do Vitral",
+      "icone": "hab_tec_foco",
+      "recargaMs": 4000,
+      "conjuracaoMs": 600,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b6ff",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "tec_foco"
+      }
+    },
+    {
+      "grau": "B",
+      "familiaEvolucao": "arcana",
+      "custoRecurso": 0,
+      "velocidadeProjetil": 13,
+      "escalaCom": "inteligencia",
+      "mobilidade": "livre",
+      "interrupcao": "interrompivel",
+      "tipoAtaque": "magico",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 6,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "variacao": {
+        "retorna": true,
+        "voltaPct": 45
+      },
+      "id": "ob_serra_lente_basico",
+      "nome": "Caco de Vidro",
+      "icone": "hab_tec_corte",
+      "recargaMs": 1500,
+      "conjuracaoMs": 380,
+      "interna": true,
+      "tags": [
+        "tecnomagia"
+      ],
+      "papel": "dano",
+      "visual": {
+        "cor": "#e7d2ff",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "tec_corte"
+      }
+    }
+  ]
+}

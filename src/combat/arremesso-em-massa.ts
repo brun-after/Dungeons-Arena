@@ -11,7 +11,8 @@ import { alvosDaForma } from './formas';
 import { aplicarImpacto } from './golpe';
 import type { Habilidade } from './habilidades';
 import { tiroLivre } from './linha-de-tiro';
-import { muralhaEm } from './tatica';
+import { muralhaPara } from './artifice/parede';
+import { aoAcertarComSucata, forcaDaSucata } from './artifice/sucata';
 import type { Telecinese, Voo } from './telecinese';
 import { REUNIR_MS } from './telecinese-catalogo';
 
@@ -116,12 +117,12 @@ export function processarArremesso(estado: EstadoJogo, ctx: ContextoSimulacao, a
     const passo = Math.min(DT_MS, ms - p.partida) * p.velocidade;
     const de = { x: Math.round(p.x - passo * dx), y: Math.round(p.y - passo * dy) };
     const onde = { x: Math.round(p.x), y: Math.round(p.y) };
-    const bloqueada = !atravessavelPorTiro(ctx.fase, onde.x, onde.y) || muralhaEm(estado, onde.x, onde.y)
+    const bloqueada = !atravessavelPorTiro(ctx.fase, onde.x, onde.y) || muralhaPara(estado, ctx, onde.x, onde.y, ator)
       || !tiroPassaEntre(ctx.fase, de, onde) || (ctx.modo.acampamento && barreiraBarraTiro(estado, ator, p.x, p.y));
     const choque = t.choques?.find(c => c.indice === p.indice);
     const alvo = bloqueada ? undefined : alvos.find(a => a.id !== choque?.alvoId
-      && Math.hypot(a.x - p.x, a.y - p.y) <= RAIO && !muralhaEm(estado, a.x, a.y)
-      && tiroPassaEntre(ctx.fase, onde, a) && (choque || tiroLivre(estado, ctx, t, a)));
+      && Math.hypot(a.x - p.x, a.y - p.y) <= RAIO && !muralhaPara(estado, ctx, a.x, a.y, ator)
+      && tiroPassaEntre(ctx.fase, onde, a) && (choque || tiroLivre(estado, ctx, t, a, ator)));
     if (!bloqueada && !alvo) continue;
     if (alvo && !antes.has(alvo)) antes.set(alvo, forcaNoAlvo(t, regra, alvo.id));
     if (choque) {
@@ -138,13 +139,15 @@ export function processarArremesso(estado: EstadoJogo, ctx: ContextoSimulacao, a
     }
     (t.choques ??= []).push(c);
   }
+  const daSucata = antes.size > 0 ? forcaDaSucata(estado, ctx, ator, t) : 1; // Marco 63 (D-236)
   for (const [alvo, anterior] of antes) {
-    const parcela = forcaNoAlvo(t, regra, alvo.id) - anterior;
+    const parcela = (forcaNoAlvo(t, regra, alvo.id) - anterior) * daSucata;
     if (parcela <= 0) continue;
     const fonte = { ...t.fonte, multDano: t.fonte.multDano * parcela };
     const indice = t.atingidos.length;
     t.atingidos.push(alvo.id);
     aplicarImpacto(estado, ctx, alvo, { fonte, hab, acaoId: t.acaoId, indice, mira: t.mira }, saida);
+    aoAcertarComSucata(estado, ctx, ator, alvo, t, !t.atingidos.slice(0, indice).includes(alvo.id), saida);
   }
   return true;
 }
