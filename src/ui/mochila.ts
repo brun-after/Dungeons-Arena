@@ -33,7 +33,7 @@ import { criarDicaAtributo, linhasDaDica, nomeDoAtributo, type DicaAtributo } fr
 import { habilidadeDoAtor } from '../combat/perfil';
 import { cabeNoSlot, NOMES_ATRIBUTOS, type Item, type NomeAtributo } from '../progression/itens';
 import { consumiveisComAtalho } from '../progression/inventario';
-import { tetoDoAtributo, xpParaProximo } from '../progression/nivel';
+import { curvaDeXp, tetoDoAtributo, xpParaProximo } from '../progression/nivel';
 import { DistribuicaoAtributos } from './distribuicao-atributos';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { atualizarFeridas, desenharHabilidades, type EstadoAbaHabilidades } from './mochila-habilidades';
@@ -487,7 +487,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   const desenharFicha = (j: Entidade, corpo: HTMLElement) => {
     const bolsa = j.bolsa;
     if (!bolsa) return;
-    const proximo = xpParaProximo(j.nivel, ctx.balance.xp);
+    const proximo = xpParaProximo(j.nivel, curvaDeXp(ctx));
     if (bolsa.xpLegado) corpo.append(el('p', 'detalhe-item', t('progressao.xpLegado', { n: bolsa.xpLegado })));
     const nivelMax = j.nivel >= ctx.balance.xp.nivelMax;
     corpo.append(

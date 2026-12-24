@@ -57,6 +57,12 @@ export interface MovimentoDaClasse {
 
 const CAMPOS: readonly (keyof ParametrosMovimento)[] = ['alcance', 'crescimento', 'velocidade', 'recargaMs', 'cargas', 'duracaoMs', 'lentidaoPct', 'postos', 'curaPctPorS', 'escudo', 'reuniao', 'raio', 'velocidadePct', 'eco', 'armadilha', 'elemental', 'reparoPct'];
 
+export function parametros(m: MovimentoDaClasse, nivel: number): ParametrosMovimento {
+  const p = { ...m.base };
+  for (const [n, extra] of [...m.marcos].sort((a, b) => a[0] - b[0])) if (nivel >= n) Object.assign(p, extra);
+  return p;
+}
+
 export function lerMovimentos(json: unknown): { movimentos: Map<string, MovimentoDaClasse[]>; erros: string[] } {
   const l = new Leitor('movimentos.json');
   const saida = new Map<string, MovimentoDaClasse[]>();

@@ -189,7 +189,8 @@ describe('aura em ação', () => {
 });
 
 describe('prêmio do chefe da masmorra repetida (D-138)', () => {
-  it('metade a cada vez, até 1 XP, e pela diferença de nível', async () => {
+  // 23/12/2026 (D-235): a diferença de nível saiu daqui e vale para toda criatura (tests/unit/xp-continuo.test.ts).
+  it('metade a cada vez, até 1 XP', async () => {
     const { xpDoChefeDaDungeon } = await import('../../src/progression/xp-antifarm');
     const j = criarJogador(obter(CONTEUDO.classes.get('guerreiro')), 'j', 1, 1, ctx.balance);
     const chefe = criatura('rei_goblin');
@@ -205,9 +206,7 @@ describe('prêmio do chefe da masmorra repetida (D-138)', () => {
     expect(xpDoChefeDaDungeon(ctx, j, chefe, 400)).toBe(1);
     bolsa.dungeonChefe.vezes = 0;
     chefe.nivel = 15;
-    expect(xpDoChefeDaDungeon(ctx, j, chefe, 400)).toBeGreaterThan(400);
-    chefe.nivel = 2;
-    expect(xpDoChefeDaDungeon(ctx, j, chefe, 400)).toBe(100);
+    expect(xpDoChefeDaDungeon(ctx, j, chefe, 400)).toBe(400);
     // Outro monstro da masmorra não muda.
     expect(xpDoChefeDaDungeon(ctx, j, criatura('goblin'), 40)).toBe(40);
   });

@@ -22,8 +22,8 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
-import { lerMovimentos, TIPOS_MOVIMENTO, type MovimentoDaClasse, type ParametrosMovimento, type TipoMovimento } from './movimentos-dados';
-export { lerMovimentos, TIPOS_MOVIMENTO, type MovimentoDaClasse, type ParametrosMovimento, type TipoMovimento };
+import { lerMovimentos, parametros, TIPOS_MOVIMENTO, type MovimentoDaClasse, type ParametrosMovimento, type TipoMovimento } from './movimentos-dados';
+export { lerMovimentos, parametros, TIPOS_MOVIMENTO, type MovimentoDaClasse, type ParametrosMovimento, type TipoMovimento };
 import { buscarEntidade } from '../core/estado';
 import { escolher } from '../core/rng';
 import { posicionar, renovarSeguimento, vivo, type Entidade, type ModoDeMovimento } from '../entities/entidade';
@@ -51,12 +51,6 @@ const classeDe = (e: Entidade) => e.bolsa?.classeId ?? e.classeId ?? '';
 /** As mecânicas que a entidade já tem (pelo nível). */
 export function movimentosLiberados(ctx: ContextoSimulacao, e: Entidade): MovimentoDaClasse[] {
   return (ctx.conteudo.movimentos.get(classeDe(e)) ?? []).filter((m) => m.nivel <= e.nivel);
-}
-
-export function parametros(m: MovimentoDaClasse, nivel: number): ParametrosMovimento {
-  const p = { ...m.base };
-  for (const [n, extra] of [...m.marcos].sort((a, b) => a[0] - b[0])) if (nivel >= n) Object.assign(p, extra);
-  return p;
 }
 
 /** O alcance no nível: o do nível 1 mais `crescimento` a cada 10 níveis (10 a 20 nas de longa distância). */

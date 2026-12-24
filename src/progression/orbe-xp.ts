@@ -3,12 +3,13 @@
 // dos outros) e só ele a pega, bastando chegar perto (`raioColeta`), sem pisar em cima como nos itens. A luz brilha
 // mais quanto mais XP leva, pela fração do nível do dono. Com sorte, o inimigo abaixo do nível do dono rende 3× ou 5×.
 
-import type { Balance, ContextoSimulacao } from '../core/contexto';
+import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { aleatorio, criarRng, hashTexto } from '../core/rng';
 import { vivo, type Entidade } from '../entities/entidade';
 import { novoObjeto } from '../world/objeto-novo';
+import type { CurvaXp, RegrasDoXp } from '../core/regras-xp';
 import { concederXpDeProgressao, xpParaProximo } from './nivel';
 
 /** O XP deste abate cai no chão? Onde o modo quer (com objetos de fase) e só de criatura; derrubar jogador paga direto. */
@@ -67,7 +68,7 @@ export function coletarOrbesXp(estado: EstadoJogo, ctx: ContextoSimulacao, saida
  * O brilho da luz (0,15 a 1): cresce com o XP em escala de raiz, até `brilhoRefPct`% do XP que falta ao nível do dono
  * acender por inteiro. Puro: o render usa com o nível do jogador local (só ele a vê).
  */
-export function brilhoDoOrbeXp(o: Pick<ObjetoNoMundo, 'valor'>, nivelDono: number, balance: Balance): number {
-  const ref = Math.max(1, (xpParaProximo(nivelDono, balance.xp) * balance.xp.orbe.brilhoRefPct) / 100);
+export function brilhoDoOrbeXp(o: Pick<ObjetoNoMundo, 'valor'>, nivelDono: number, xp: Pick<RegrasDoXp, 'orbe'>, curva: CurvaXp): number {
+  const ref = Math.max(1, (xpParaProximo(nivelDono, curva) * xp.orbe.brilhoRefPct) / 100);
   return Math.min(1, 0.15 + 0.85 * Math.sqrt(Math.max(0, o.valor) / ref));
 }

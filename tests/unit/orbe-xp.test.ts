@@ -145,7 +145,7 @@ describe('luz de XP (D-184)', () => {
   });
 
   it('brilha mais quanto mais XP leva, até o teto', () => {
-    const b = (valor: number) => brilhoDoOrbeXp({ valor }, 5, BALANCE_PADRAO);
+    const b = (valor: number) => brilhoDoOrbeXp({ valor }, 5, BALANCE_PADRAO.xp, BALANCE_PADRAO.xp.curva);
     expect(b(1)).toBeLessThan(b(10));
     expect(b(10)).toBeLessThan(b(40));
     expect(b(1e6)).toBe(1);

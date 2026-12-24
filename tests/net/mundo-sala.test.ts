@@ -19,7 +19,7 @@ import { centroDoPasso } from '../../src/world/escadaria';
 import { criarInimigo } from '../../src/entities/fabrica';
 import { atacarPeloSelo } from '../../src/mundo/ataques-de-selo';
 import { guardarItem } from '../../src/progression/inventario';
-import { concederXpDeProgressao, xpParaProximo } from '../../src/progression/nivel';
+import { concederXpDeProgressao, curvaDeXp, xpParaProximo } from '../../src/progression/nivel';
 import { PROFUNDIDADE_PASSAGEM } from '../../src/world/passagens-exterior';
 import { ORIGEM_DE_FORA } from '../../src/mundo/bagagem';
 import { CONTEUDO } from '../apoio/fases';
@@ -161,7 +161,7 @@ describe('sala do Mundo', () => {
     const nova = fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, classe, 'Tester', 'pers-0001-teste');
     const c = entrar(s, 'u1', obter(nova, 'ficha'));
     const j = c.e();
-    concederXpDeProgressao(j, s.ctx, xpParaProximo(j.nivel, s.ctx.balance.xp), s.estado.tick, []);
+    concederXpDeProgressao(j, s.ctx, xpParaProximo(j.nivel, curvaDeXp(s.ctx)), s.estado.tick, []);
     const bolsa = obter(j.bolsa, 'bolsa');
     const livres = bolsa.pontosAtributo;
     const base = { ...bolsa.atributosBase };
@@ -191,7 +191,7 @@ describe('sala do Mundo', () => {
     const s = sala(lugar);
     const c = entrar(s, 'u1');
     const j = c.e();
-    concederXpDeProgressao(j, s.ctx, xpParaProximo(j.nivel, s.ctx.balance.xp), s.estado.tick, []);
+    concederXpDeProgressao(j, s.ctx, xpParaProximo(j.nivel, curvaDeXp(s.ctx)), s.estado.tick, []);
     const bolsa = obter(j.bolsa, 'bolsa');
     const livres = bolsa.pontosAtributo;
     const base = { ...bolsa.atributosBase };

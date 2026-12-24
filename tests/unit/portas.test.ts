@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { Comando } from '../../src/core/comandos';
+import { usarMovimento } from '../../src/combat/movimento-classe';
 import { BALANCE_PADRAO, type ContextoSimulacao } from '../../src/core/contexto';
 import { buscarEntidade, clonarEstado, criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
@@ -193,10 +194,10 @@ describe('porta de saída (§2.1)', () => {
 });
 
 describe('troca de fase (avancarFase)', () => {
-  function registro(): { r: RegistroProgresso; ctx: ContextoSimulacao } {
+  function registro(classeId = 'aventureiro'): { r: RegistroProgresso; ctx: ContextoSimulacao } {
     const ctx = contexto(faseOficial01());
     const estado = criarEstado({ semente: 1, faseId: 'fase-01' });
-    const classe = obter(CONTEUDO.classes.get('aventureiro'), 'classe');
+    const classe = obter(CONTEUDO.classes.get(classeId), 'classe');
     const j = criarJogador(classe, 'j1', 5, 5, ctx.balance);
     const bolsa = obter(j.bolsa, 'bolsa');
     bolsa.ouro = 77;
@@ -223,6 +224,60 @@ describe('troca de fase (avancarFase)', () => {
     nome: id,
     spawn,
     novoEstado: () => criarEstado({ semente: 9, faseId: id }),
+  });
+
+  it('Guerreiro 48 leva apenas o tempo restante de cada carga na ida e na volta', () => {
+    const { r } = registro('guerreiro');
+    const j = obter(buscarEntidade(r.estado, 'j1'), 'guerreiro');
+    j.nivel = 48;
+    const t = ticksDe(70_000_000);
+    r.estado.tick = t;
+    j.movimentoClasse = {
+      ativo: 'marcha_de_guerra',
+      cargas: { arremetida: [t - 1, t + 60], marcha_de_guerra: [t], salto_de_guerra: [t + 300] },
+      modo: { tipo: 'marcha', id: 'marcha_de_guerra', desdeTick: t - 10, ateTick: t + 50 },
+    };
+    const ida = avancarFase(r, destino('fase-02'), 3);
+    const novo = obter(buscarEntidade(ida.estado, j.id), 'guerreiro');
+    expect(novo.movimentoClasse).toEqual({
+      ativo: 'marcha_de_guerra', cargas: { arremetida: [60], salto_de_guerra: [300] },
+    });
+    expect(j.movimentoClasse.cargas.arremetida).toEqual([t - 1, t + 60]);
+    ida.estado.tick = 90;
+    const volta = avancarFase(ida, destino('fase-01'), 4);
+    expect(buscarEntidade(volta.estado, j.id)?.movimentoClasse?.cargas).toEqual({ salto_de_guerra: [t + 210] });
+  });
+
+  it('ao abrir o save do Guerreiro 48, libera V e X com prazos impossíveis e respeita recargas de combate', () => {
+    const { r } = registro('guerreiro');
+    const j = obter(buscarEntidade(r.estado, 'j1'), 'guerreiro');
+    j.nivel = 48;
+    const t = 150;
+    r.estado.tick = t;
+    const absurdo = t + ticksDe(70_000_000);
+    j.movimentoClasse = {
+      ativo: 'marcha_de_guerra',
+      cargas: { arremetida: [t + 30, absurdo], marcha_de_guerra: [absurdo], salto_de_guerra: [absurdo] },
+      modo: { tipo: 'marcha', id: 'marcha_de_guerra', desdeTick: absurdo - 120, ateTick: absurdo },
+    };
+    const lido = lerRegistro(r);
+    if (!lido.ok) throw new Error(lido.erro);
+    const estado = lido.registro.estado;
+    const g = obter(buscarEntidade(estado, j.id), 'guerreiro');
+    expect(g.movimentoClasse?.cargas).toEqual({ arremetida: [t + 30] });
+    expect(g.movimentoClasse?.modo).toBeUndefined();
+    expect(j.movimentoClasse.cargas.salto_de_guerra).toEqual([absurdo]);
+    const aberto = cenario().ctx;
+    estado.entidades = [g];
+    g.participacao.push({ id: 'inimigo', tick: t });
+    usarMovimento(estado, aberto, g, [], 1, 0, undefined, 1);
+    usarMovimento(estado, aberto, g, [], 1, 0, undefined, 2);
+    const validas = { arremetida: [t + 30], marcha_de_guerra: [t + ticksDe(6000)], salto_de_guerra: [t + ticksDe(12000)] };
+    expect(g.movimentoClasse?.cargas).toEqual(validas);
+    const relido = lerRegistro(lido.registro);
+    if (!relido.ok) throw new Error(relido.erro);
+    expect(buscarEntidade(relido.registro.estado, g.id)?.movimentoClasse?.cargas).toEqual(validas);
+    expect(buscarEntidade(relido.registro.estado, g.id)?.movimentoClasse?.modo?.tipo).toBe('salto');
   });
 
   it('o personagem leva ficha, mochila e ouro, com vida cheia; a fase deixada fica guardada sem ele', () => {

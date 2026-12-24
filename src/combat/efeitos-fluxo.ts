@@ -2,6 +2,7 @@ import { desviarDano } from './artifice/defesa';
 import { limiteDaHorda, prepararReservas, retirarVida } from './reserva-necromante';
 import { prepararPoderDoMorto } from './magias-horda';
 import { chaoAVista } from '../world/geografia';
+import { seloImpedePasso } from '../mundo/selos';
 import { noAr } from './movimento-classe';
 import { classeDe, extraGuerreiro, protecaoInicial, pulsarAura } from './ajustes-classes';
 // Efeitos de fluxo próprio (§2.8, §2.9, §2.11). Marco 8A-2 (14/10/2026), D-049.
@@ -176,8 +177,11 @@ export function armarArmadilha(
   saida.push({ t: 'armadilhaArmada', tick: estado.tick, donoId: dono.id, armadilhaId: id, ...(habilidadeId && { habilidadeId }), x: c.x, y: c.y });
 }
 
-/** Células livres ao redor do dono, das mais próximas às mais distantes (até 2), em ordem fixa. */
-export function vizinhasLivres(estado: EstadoJogo, ctx: ContextoSimulacao, quem: Entidade, centro: Celula): Celula[] {
+/**
+ * Células livres ao redor do dono, das mais próximas às mais distantes (até 2), em ordem fixa. 23/12/2026 (D-234): fora
+ * do acampamento cuja barreira barra `passa` (quem chega ali; na invocação ainda sem dono, o dono).
+ */
+export function vizinhasLivres(estado: EstadoJogo, ctx: ContextoSimulacao, quem: Entidade, centro: Celula, passa = quem): Celula[] {
   const livres: Celula[] = [];
   for (let r = 1; r <= 2; r++) {
     for (let dy = -r; dy <= r; dy++) {
@@ -185,7 +189,8 @@ export function vizinhasLivres(estado: EstadoJogo, ctx: ContextoSimulacao, quem:
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
         const x = centro.x + dx;
         const y = centro.y + dy;
-        if (passavel(ctx.fase, x, y) && celulaLivrePara(quem, x, y, estado.entidades, ctx.balance.colisao)) livres.push({ x, y });
+        if (passavel(ctx.fase, x, y) && celulaLivrePara(quem, x, y, estado.entidades, ctx.balance.colisao)
+          && !(ctx.modo.acampamento && seloImpedePasso(estado, passa, x, y, false))) livres.push({ x, y });
       }
     }
   }
@@ -208,8 +213,9 @@ export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
     if (p?.avatar) e.tipo = 'avatar';
     // Marco 28 (30/10/2026, D-127): aliado não bloqueia invocação, então a 1ª vizinha "livre" era a mesma para todas e as
     // criaturas iguais nasciam empilhadas. Prefere a célula que ninguém vivo ocupa.
-    const livres = vizinhasLivres(estado, ctx, e, destino ?? celulaOcupada(dono));
-    if (destino && passavel(ctx.fase, destino.x, destino.y) && celulaLivrePara(e, destino.x, destino.y, estado.entidades, ctx.balance.colisao)) livres.unshift(destino);
+    const livres = vizinhasLivres(estado, ctx, e, destino ?? celulaOcupada(dono), dono);
+    if (destino && passavel(ctx.fase, destino.x, destino.y) && celulaLivrePara(e, destino.x, destino.y, estado.entidades, ctx.balance.colisao)
+      && !(ctx.modo.acampamento && seloImpedePasso(estado, dono, destino.x, destino.y, false))) livres.unshift(destino);
     const lugar = livres.find((c) => !estado.entidades.some((o) => vivo(o) && reservaCelula(o, c.x, c.y))) ?? livres[0];
     if (!lugar) return;
     const duracaoMs = ef.duracaoMs;

@@ -159,35 +159,34 @@ describe('consumíveis de progressão', () => {
   });
 });
 
-describe('nível 30 e faixa avançada', () => {
+// 23/12/2026 (D-235): a faixa avançada (D-075), que cortava o XP a partir do 20, saiu.
+describe('nível 30 e o fim da faixa avançada', () => {
   function abate(nivel: number, dificuldade: Dificuldade, xp = 100, abates = 0) {
     const c = cena();
     c.j.nivel = nivel;
     c.estado.dificuldade = dificuldade;
     const i = criarInimigo(obter(CONTEUDO.presets.get('goblin')), 'i', 5, 5, c.ctx.balance);
-    i.nivel = nivel; // Isola a faixa avançada: criaturas inferiores têm antifarm próprio.
+    i.nivel = nivel; // Isola a dificuldade: criaturas inferiores têm antifarm próprio.
     i.hp = 0; i.xpBase = xp; i.abates = abates;
     i.participacao = [{ id: c.j.id, tick: 0 }];
     c.estado.entidades.push(i);
     processarMortes(c.estado, c.ctx, c.eventos); recolherXp(c.estado, c.ctx);
     return c;
   }
-  it.each([['facil', 5], ['normal', 10], ['dificil', 35], ['pesadelo', 170]] as const)('%s concede %i XP na faixa avançada', (d, xp) => {
-    expect(abate(20, d).j.xp).toBe(xp);
+  it.each([['facil', 80], ['normal', 100], ['dificil', 125], ['pesadelo', 160]] as const)('%s concede %i XP no 19, no 20 e no 60', (d, xp) => {
+    for (const nivel of [19, 20, 60]) expect(abate(nivel, d).j.xp).toBe(xp);
   });
-  it('antes do 20 preserva recompensas e mantém ouro fora da penalidade', () => {
-    expect(abate(19, 'normal').j.xp).toBe(100);
-    expect(abate(19, 'pesadelo').j.xp).toBe(160);
+  it('o ouro também não muda do 19 para o 20', () => {
     const a = abate(19, 'normal'), b = abate(20, 'normal');
     expect(b.estado.objetos.filter((o) => o.tipo === 'ouro')).toEqual(a.estado.objetos.filter((o) => o.tipo === 'ouro'));
   });
   it('recompensa fracionária preserva a cota sem a antiga penalidade de respawn', () => {
-    const c = abate(20, 'normal', 1, 10);
+    const c = abate(20, 'normal', 0.1, 10);
     expect(c.j.xp).toBe(0);
     expect(c.b.xpFracao).toBeGreaterThan(0);
     expect(c.b.xpFracao).toBeCloseTo(0.1);
   });
-  it('um grupo misto aplica a faixa a cada um: quem abate leva tudo e o aliado perto, 75%', () => {
+  it('um grupo misto: quem abate leva tudo e o aliado perto, 75%, cada um pelo nível dele', () => {
     const c = cena();
     c.j.nivel = 20;
     const baixo = criarJogador(obter(CONTEUDO.classes.get('mago')), 'baixo', 4, 3, c.ctx.balance);
@@ -198,9 +197,10 @@ describe('nível 30 e faixa avançada', () => {
     i.participacao = [{ id: c.j.id, tick: 0 }, { id: baixo.id, tick: 0 }];
     c.estado.entidades.push(baixo, i);
     processarMortes(c.estado, c.ctx, c.eventos); recolherXp(c.estado, c.ctx);
-    // Marco 24 (D-097): o último a bater (baixo) abate e leva tudo; o aliado perto leva 75%, cada um na sua faixa.
-    expect(baixo.xp).toBe(110);
-    expect(c.j.xp + (c.b.xpFracao ?? 0)).toBeCloseTo(8.25);
+    // Marco 24 (D-097): o último a bater (baixo) abate e leva tudo; o aliado perto leva 75%.
+    // D-235: o 19 ganha 8% a mais pelo inimigo um nível acima dele.
+    expect(baixo.xp + (baixo.bolsa?.xpFracao ?? 0)).toBeCloseTo(110 * 1.08);
+    expect(c.j.xp + (c.b.xpFracao ?? 0)).toBeCloseTo(82.5);
   });
   it('geração de equipamento aceita o novo nível máximo', () => {
     const c = cena();
@@ -209,12 +209,12 @@ describe('nível 30 e faixa avançada', () => {
   // Marco 28 (D-127): o teto passou a 100. Marco 39 (D-147): depois do 30 o nível dá 2 pontos (balance.xp.pontosPorFaixa).
   it('100 é o teto e os pontos por nível caem para 2 depois do 30', () => {
     const c = cena(); c.j.nivel = 29;
-    c.j.xp = xpParaProximo(29, c.ctx.balance.xp);
+    c.j.xp = xpParaProximo(29, c.ctx.balance.xp.curva);
     aplicarSubidas(c.j, c.ctx, 0, c.eventos);
     expect(c.j.nivel).toBe(30);
     expect(c.b.pontosAtributo).toBe(3);
     expect(c.b.pontosHabilidade).toBe(1);
-    c.j.xp = xpParaProximo(30, c.ctx.balance.xp);
+    c.j.xp = xpParaProximo(30, c.ctx.balance.xp.curva);
     aplicarSubidas(c.j, c.ctx, 0, c.eventos);
     expect(c.j.nivel).toBe(31);
     expect(c.b.pontosAtributo).toBe(5);

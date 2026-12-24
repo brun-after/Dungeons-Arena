@@ -6,6 +6,7 @@ import { contextoDaArena } from '../../src/arena/contexto-arena';
 import { pedidoDoPersonagem, type PedidoDePersonagem } from '../../src/coop/personagem';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { criarJogador } from '../../src/entities/fabrica';
+import { xpParaProximo } from '../../src/progression/curva-xp';
 import { avaliarCrescimento, lerCertificado, minutosEntre, xpTotal } from '../../src/integridade/certificado';
 import { MIGRACOES } from '../../src/save/esquema';
 import { Certificador } from '../../server/certificacao';
@@ -92,7 +93,7 @@ describe('crescimento plausível', () => {
   it('o tempo entre certificados tem teto; o XP total soma os níveis', () => {
     const b = BALANCE_PADRAO;
     expect(minutosEntre(0, 10 * 24 * 60 * MIN, b)).toBe(b.integridade.minutosMaxPorCertificado);
-    expect(xpTotal(3, 5, b.xp)).toBe((b.xp.tabela[0] ?? 0) + (b.xp.tabela[1] ?? 0) + 5);
+    expect(xpTotal(3, 5, b.xp)).toBe(xpParaProximo(1, b.xp.curva) + xpParaProximo(2, b.xp.curva) + 5);
   });
 });
 

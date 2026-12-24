@@ -40,10 +40,10 @@ export function lerCertificado(v: unknown): Certificado | null {
   return { retrato: v.retrato as unknown as PedidoDePersonagem, emitidoEm: v.emitidoEm, assinatura: v.assinatura };
 }
 
-/** XP acumulado desde o nível 1 (para comparar personagens em níveis diferentes). */
+/** XP acumulado desde o nível 1 (para comparar personagens em níveis diferentes). O certificado é do personagem da campanha. */
 export function xpTotal(nivel: number, xp: number, regras: Balance['xp']): number {
   let total = xp;
-  for (let n = 1; n < nivel; n++) total += xpParaProximo(n, regras);
+  for (let n = 1; n < nivel; n++) total += xpParaProximo(n, regras.curva);
   return total;
 }
 

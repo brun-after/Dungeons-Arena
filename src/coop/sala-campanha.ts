@@ -211,7 +211,7 @@ export class SalaCampanha extends SalaArena {
     for (const s of this.sessoes.values()) {
       const e = buscarEntidade(this.estado, s.entidadeId);
       if (!e) continue;
-      const novo = personagemNoInicio(e, spawn);
+      const novo = personagemNoInicio(e, spawn, e.id, { origem: this.estado.tick, destino: estado.tick });
       // Revisitar não vira fonte de cura instantânea ao alternar duas portas.
       if ((retorno || anterior) && !e.morto && e.hp > 0) { novo.hp = Math.min(novo.hpMax, e.hp); novo.mana = Math.min(novo.manaMax, e.mana); }
       colocarEm(novo, celulaDeEntrada(estado, r.ctx, novo, spawn));

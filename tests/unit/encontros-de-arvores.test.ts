@@ -12,6 +12,7 @@ import { ticksDe } from '../../src/core/tempo';
 import CENARIO from '../../src/data/mundo/cenario.json';
 import { criarEntidade, type Entidade } from '../../src/entities/entidade';
 import { criarInimigo } from '../../src/entities/fabrica';
+import { crescimentoDoXp } from '../../src/progression/curva-xp';
 import { conferirArvores, type FloraDoLugar } from '../../src/mundo/encontros-de-arvores';
 import { Hibernacao } from '../../src/mundo/hibernacao';
 import { BIOMAS } from '../../src/mundo/reino';
@@ -185,7 +186,8 @@ describe('Árvores nos caminhos do Mundo', () => {
     expect(e.preset).toBe('arvore_viva');
     expect(especieInspecionavel(ctx, e)).toBe(true);
     expect(e.hpMax).toBeGreaterThan(3600);
-    expect(e.xpBase).toBe(regras.xpBase);
+    // 23/12/2026 (D-235): a árvore rende pelo nível dela, como toda criatura.
+    expect(e.xpBase).toBe(Math.round(regras.xpBase * crescimentoDoXp(e.nivel, ctx.balance.xp.curva)));
     estado.entidades = [e];
     const h = new Hibernacao(ctx.balance.mundo.hibernacao);
     h.conferir(estado, true);

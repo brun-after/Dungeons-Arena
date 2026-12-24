@@ -26,6 +26,7 @@ import { construirEfeito } from '../../combat/registro-efeitos';
 import { passavel } from '../../world/fase';
 import { pararMovimento, planejarCaminho } from '../../world/movimento';
 import { alturaEm } from '../../world/relevo';
+import { barreiraBarraTiro, seloImpedePasso } from '../../mundo/selos';
 import { podeFerir } from '../../modos/relacao';
 import { emPasso, posicionar, vivo, type Entidade, type EstadoIa } from '../entidade';
 import type { PresetInimigo } from '../presets';
@@ -98,6 +99,12 @@ const rolante: Caca = (estado, ctx, e, _ia, alvo, saida) => {
   if (estado.tick % ticksDe(250) === 0) {
     c.rolouCelulas = (c.rolouCelulas ?? 0) + 1;
     aplicarEfeito(estado, ctx, e, construirEfeito('acelerado', { pct: Math.min(150, 20 + c.rolouCelulas * 8), duracaoMs: 400 }), { id: e.id, x: e.x, y: e.y }, null, saida, false);
+  }
+  // 23/12/2026 (D-234): a bola bate na barreira do acampamento, não em quem está do lado de dentro.
+  if (d <= 1 && ctx.modo.acampamento && barreiraBarraTiro(estado, e, alvo.px, alvo.py)) {
+    c.rolando = false;
+    c.proximoFoleTick = estado.tick + ticksDe(4000);
+    return true;
   }
   if (d <= 1) {
     const forca = Math.min(24, 3 + (c.rolouCelulas ?? 0) * 2);
@@ -183,7 +190,7 @@ const circular: Caca = (estado, ctx, e, ia, alvo, saida) => {
 };
 
 /** A célula alta (3 ou mais acima do alvo) a até 5 dele, de onde o Velejador atira. */
-function poleiro(ctx: ContextoSimulacao, e: Entidade, alvo: Entidade): Celula | null {
+function poleiro(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, alvo: Entidade): Celula | null {
   if (!ctx.fase.alturas) return null;
   const a = celulaOcupada(alvo);
   const base = alturaEm(ctx.fase, a.x, a.y);
@@ -191,6 +198,7 @@ function poleiro(ctx: ContextoSimulacao, e: Entidade, alvo: Entidade): Celula | 
   for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) {
     const c = { x: a.x + dx, y: a.y + dy };
     if (chebyshev(c, a) < 3 || !passavel(ctx.fase, c.x, c.y) || alturaEm(ctx.fase, c.x, c.y) < base + 3) continue;
+    if (ctx.modo.acampamento && seloImpedePasso(estado, e, c.x, c.y, false)) continue;
     if (!melhor || chebyshev(c, celulaOcupada(e)) < chebyshev(melhor, celulaOcupada(e))) melhor = c;
   }
   return melhor;
@@ -201,7 +209,7 @@ const pousar: Caca = (estado, ctx, e, ia, alvo, saida) => {
   if (e.hp * 2 < e.hpMax || temMarca(estado, ctx, e, 'naoPousa')) { c.plantada = false; return false; }
   if (!c.plantada && estado.tick >= (c.proximoFoleTick ?? 0)) {
     c.proximoFoleTick = estado.tick + ticksDe(8000);
-    const p = poleiro(ctx, e, alvo);
+    const p = poleiro(estado, ctx, e, alvo);
     if (p) {
       const de = { x: e.x, y: e.y };
       posicionar(e, p.x, p.y);

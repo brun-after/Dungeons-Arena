@@ -3,6 +3,7 @@
 
 import balanceJson from '../data/balance.json';
 import type { RegrasHabilidades } from '../combat/compilar-habilidade';
+import type { RegrasDoXp } from './regras-xp';
 import type { FaixaCritico } from '../combat/critico';
 import type { RegrasElementosFerem } from '../combat/regras-elementos-ferem';
 import type { RegrasEntrega } from '../combat/entrega/regras';
@@ -191,31 +192,8 @@ export interface Balance {
     ouroMin: number;
     ouroMax: number;
   };
-  /** Progressão (§2.12). XP para passar do nível N: `tabela[N-1]` ou `N × fallbackPorNivel`. */
-  xp: {
-    decaimentoAntifarm: number;
-    criaturasInferiores: { niveisPorMeiaVida: number; xpMinimo: number };
-    tabela: number[];
-    fallbackPorNivel: number;
-    nivelMax: number;
-    pontosPorNivel: number;
-    /** Marco 28 (D-127): a partir de cada nível, quantos pontos de atributo cada nível dá (substitui `pontosPorNivel`). */
-    pontosPorFaixa: { aPartirDe: number; pontos: number }[];
-    /** Marco 28 (D-127): acima de `aPartirDe`, cada nível custa mais `crescimentoPct`% por nível (curva longa). */
-    curvaLonga: { aPartirDe: number; crescimentoPct: number };
-    /** Marco 28 (D-127): o nível em que as curvas de classe (aura, falcão, extra) chegam ao máximo. */
-    nivelPlenoDasClasses: number;
-    /** Aumento automático de HP base por nível acima do 1º. */
-    hpPorNivel: number;
-    faixaAvancada: { nivelInicio: number; percentuais: Record<Dificuldade, number> };
-    /**
-     * 16/11/2026 (D-184): o XP do abate fica no chão como uma luz só do dono (progression/orbe-xp.ts). `raioColeta`:
-     * a distância (Chebyshev, células) em que ele a pega; `prazoMs`: quanto ela fica; `brilhoRefPct`: a % do XP do
-     * nível do dono que acende a luz por inteiro; `sorte`: as chances (da menor para a maior) de o inimigo abaixo do
-     * nível de quem pega render o multiplicador.
-     */
-    orbe: { raioColeta: number; prazoMs: number; brilhoRefPct: number; sorte: { chancePct: number; multiplicador: number }[] };
-  };
+  /** Progressão (§2.12): core/regras-xp.ts. */
+  xp: RegrasDoXp;
   /** Efeitos (§2.8): dano, cura e recurso periódicos aplicam a cada intervalo. */
   /**
    * Marco 40 (13/11/2026, D-164): o movimento da classe. `viagemPct` é a velocidade a mais fora de combate (voo, montaria,
@@ -465,13 +443,12 @@ export interface Balance {
     populacaoMax: number; resgate: { mortesDesconto: number; mortesGratis: number };
     hibernacao: { raioDormir: number; raioAcordar: number; bloco: number; aCadaTicks: number }; andares: RegrasDosAndares; // Marcos 54, 56 e 57 (D-207, D-209, D-210): mundo/hibernacao.ts, mundo/andares.ts.
     /**
-     * 08/11/2026 (D-138): o XP do chefe da masmorra para quem repete: × `fatorPorVez` a cada vez já feita (até 1 XP); o
-     * chefe acima do jogador dá `bonusPorNivelPct` por nível (até `bonusMaxPct`); abaixo, cai pela metade a cada
-     * `niveisPorMetade` níveis.
+     * 08/11/2026 (D-138): o XP do chefe da masmorra para quem repete: × `fatorPorVez` a cada vez já feita (até 1 XP). A
+     * diferença de nível passou a valer igual para toda criatura (D-235, `xp.criaturasSuperiores`).
      */
     /** 08/11/2026 (D-138): quanto tempo depois do último golpe entre os dois o refúgio ainda não protege. */
     refugio: { combateS: number };
-    repeticaoDungeon: { fatorPorVez: number; bonusPorNivelPct: number; bonusMaxPct: number; niveisPorMetade: number };
+    repeticaoDungeon: { fatorPorVez: number };
     exercitoNecromante: { /** D-179. */ noNivelBase: number; nivelBase: number; maximo: number; niveisPorVaga: number; recargaMs: number; duracaoMs: number; presets: string[] };
     atencaoBatalha: { raio: number; bonus: number; memoriaMs: number };
     /**
@@ -670,7 +647,7 @@ export interface Balance {
   grupo: RegrasGrupo;
   /**
    * Marco 15 (§2.5, D-061): o inimigo cresce com o nível — cada atributo ganha `porNivel` a cada nível a partir de
-   * `aPartirDoNivel` (vida pela Constituição, dano pelo atributo da classe); o XP cresce `xpPorNivelPct` por nível.
+   * `aPartirDoNivel` (vida pela Constituição, dano pelo atributo da classe); o XP cresce pela `xp.curva` (D-235).
    */
   /**
    * Marco 17 (D-063): tetos de crescimento entre dois certificados do personagem (por minuto de jogo, com folga) e
@@ -691,7 +668,6 @@ export interface Balance {
   };
   inimigos: {
     crescimento: { atributo: keyof Atributos; porNivel: number; aPartirDoNivel: number; ateNivel?: number }[];
-    xpPorNivelPct: number;
     /** A vida de todo inimigo, em % da fórmula (§2.5): o ajuste fino do ritmo sem mexer em cada preset. */
     vidaPct: number;
   };

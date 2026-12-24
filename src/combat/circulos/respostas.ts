@@ -21,6 +21,7 @@ import { circuloDe, eventoDoCirculo, marcoDaMelhoria as marcoDe, melhoria, regra
 import { corpoNoCirculo, distanciaAoCentro, proporcoes, type AlimentacaoPendente, type CirculoAlquimico } from './tipos';
 import { liberarUltimate } from './ultimate';
 import { amaldicoarChao } from './chao';
+import { seloImpedePasso } from '../../mundo/selos';
 
 /** Os hostis (ao dono) dentro do círculo, mais `alem` células, do mais perto do centro ao mais longe. */
 function hostisEm(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, alem = 0): Entidade[] {
@@ -281,8 +282,12 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
       if (!par) break;
       const daqui = [...hostisEm(estado, ctx, c), ...aliadosEm(estado, ctx, c)];
       const dali = [...hostisEm(estado, ctx, par), ...aliadosEm(estado, ctx, par)];
-      for (const e of daqui) Object.assign(e, { x: e.x - c.x + par.x, y: e.y - c.y + par.y, caminho: [] });
-      for (const e of dali) Object.assign(e, { x: e.x - par.x + c.x, y: e.y - par.y + c.y, caminho: [] });
+      // 23/12/2026 (D-234): quem a barreira de um acampamento barra não é trocado para dentro dele.
+      const levar = (e: Entidade, x: number, y: number) => {
+        if (!(ctx.modo.acampamento && seloImpedePasso(estado, e, x, y, false))) Object.assign(e, { x, y, caminho: [] });
+      };
+      for (const e of daqui) levar(e, e.x - c.x + par.x, e.y - c.y + par.y);
+      for (const e of dali) levar(e, e.x - par.x + c.x, e.y - par.y + c.y);
       eventoDoCirculo(estado, c, 'trocou', saida, { deX: par.x, deY: par.y, alvos: [...daqui, ...dali].map((e) => e.id) });
       const hostis = [...hostisEm(estado, ctx, c), ...hostisEm(estado, ctx, par)];
       ferir(hostis, (alimentado ? Math.max(pct, def.respostaPct) : pct));

@@ -137,6 +137,8 @@ describe('Autoria do Alquimista na sala do Mundo', () => {
     expect(b.transportada).toBe(true);
     const alvo = goblin('vitima', 21);
     alvo.hp = 1;
+    // 23/12/2026 (D-235): o XP de um comum, abaixo do teto de um nível por abate; a partilha aparece inteira.
+    alvo.xpBase = 10;
     detonar();
     expect(a.eventos()).toContainEqual(expect.objectContaining({ t: 'impacto', fonteId: a.e.id, alvoId: alvo.id }));
     expect(a.eventos()).toContainEqual(expect.objectContaining({ t: 'morreu', id: alvo.id, porId: aliado.id, creditado: aliado.id }));
