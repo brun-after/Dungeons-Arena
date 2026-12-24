@@ -48,13 +48,13 @@ it('a medida do modelo é a do three: a mesma caixa e a mesma esfera', () => {
   const { raiz, corpo } = pessoa();
   const doThree = new THREE.Box3().setFromObject(raiz, true);
   corpo.computeBoundingSphere();
-  const esfera = corpo.boundingSphere?.clone();
-  corpo.boundingSphere = null;
+  const esfera = corpo.boundingSphere?.clone() ?? new THREE.Sphere();
+  corpo.boundingSphere = new THREE.Sphere();
   const caixa = medirModelo(raiz);
-  for (const [a, b] of [[caixa.min, doThree.min], [caixa.max, doThree.max], [corpo.boundingSphere, esfera].map((e) => (e as unknown as THREE.Sphere | undefined)?.center)]) {
-    expect(a?.distanceTo(b as THREE.Vector3)).toBeLessThan(1e-6);
-  }
-  expect((corpo.boundingSphere as unknown as THREE.Sphere).radius).toBeCloseTo(esfera?.radius ?? 0, 6);
+  expect(caixa.min.distanceTo(doThree.min)).toBeLessThan(1e-6);
+  expect(caixa.max.distanceTo(doThree.max)).toBeLessThan(1e-6);
+  expect(corpo.boundingSphere.center.distanceTo(esfera.center)).toBeLessThan(1e-6);
+  expect(corpo.boundingSphere.radius).toBeCloseTo(esfera.radius, 6);
 });
 
 describe('a fusão com índices', () => {
