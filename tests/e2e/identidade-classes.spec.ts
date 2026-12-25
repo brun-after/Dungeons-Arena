@@ -35,6 +35,9 @@ test('o Mago inicia com o Ciclone e pode equipar e guiar a Lança aprendida', as
   await page.goto('/?jogo=campanha&slot=2&diag=1');
   const seta = page.getByRole('button', { name:'Abrir a ficha para distribuir pontos de atributo' });
   await expect(seta).toBeVisible({ timeout:30000 });
+  await expect(page.locator('.preparando-cena')).toHaveCount(0, { timeout:30000 });
+  await expect(seta).toBeInViewport();
+  await expect(page.locator('.botao-atributos + .botao-mochila')).toBeVisible();
   if (isMobile) await seta.tap();
   else await seta.click();
   const ficha = page.locator('dialog.mochila[open]');
