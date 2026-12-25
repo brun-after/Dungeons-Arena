@@ -52,9 +52,9 @@ export const PROCS_FILO: Readonly<Record<string, ProcDeFilo>> = {
   dragao_fermentado: p(dragaoFermentado, 2.6, DRAGAO),
   dragao_das_ruinas: p(dragaoDasRuinas, 2.6, DRAGAO),
   // O Último Sino (24/12/2026, D-243): os guardiões que não têm corpo de gente
-  sino_voraz: p(devoradorDeEcos, 1.35, { largura: 4, altura: 3.4, baixo: 1.2 }),
+  sino_voraz: p(devoradorDeEcos, 1.35, { largura: 4.2, altura: 3.6, baixo: 1.5 }),
   sino_astrolabio: p(ceuCativo, 1.75, { largura: 3.6, altura: 3.4, baixo: 0.8 }),
-  sino_cerva: p(cervaDosLutos, 2.15, { largura: 4, altura: 3.8, baixo: 1.1 }),
+  sino_cerva: p(cervaDosLutos, 2.15, { largura: 4.4, altura: 4.2, baixo: 1.5 }),
 };
 
 /** As criaturas de geometria como as feras do 3D em tempo real (palco-vivo.ts) e do atlas (criaturas3d.ts). */
