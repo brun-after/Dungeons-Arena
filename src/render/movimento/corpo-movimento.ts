@@ -169,7 +169,7 @@ export class CorpoEmMovimento {
         const ajuste = this.ajuste(druida, agoraMs, estado);
         const rumo = rumoDe(druida.olhando ?? 'E');
         // O próprio jogador é previsto e o aliado é interpolado. Ambos usam o mesmo ponto na tela.
-        a.sela = { posicao: this.o.posicao(druida), angulo: Math.atan2(rumo.dy, rumo.dx) };
+        a.sela = { posicao: ajuste?.travessia ?? this.o.posicao(druida), angulo: Math.atan2(rumo.dy, rumo.dx) };
         a.estado = 'montar';
         a.alturaPx = (SELA_PX[druida.formaCorpo] ?? 0) * escalaDoNivel(druida) + (ajuste?.alturaPx ?? 0);
         a.zMais = (ajuste?.zMais ?? 0) + 1;

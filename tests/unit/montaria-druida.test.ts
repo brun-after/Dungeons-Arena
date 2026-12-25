@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { lerComando } from '../../src/arena/protocolo';
 import { estadoPublico } from '../../src/arena/estado-publico';
-import { GeradorDePatches } from '../../src/arena/patches';
+import { aplicarPatch, GeradorDePatches } from '../../src/arena/patches';
 import { aplicarForma } from '../../src/combat/druida/formas';
 import type { Comando } from '../../src/core/comandos';
 import { criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
 import { simular } from '../../src/core/simulacao';
 import { montadoNoDruida, posicionar, type Entidade } from '../../src/entities/entidade';
-import { criarJogador } from '../../src/entities/fabrica';
+import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { Camera } from '../../src/render/camera';
 import { CorpoEmMovimento } from '../../src/render/movimento/corpo-movimento';
 import { criarProjecao } from '../../src/render/projecao';
@@ -17,8 +17,11 @@ import { tocarViagem } from '../../src/ui/viagem-necro';
 import { novoObjeto } from '../../src/world/objeto-novo';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
-function cena(mapa = SALA_ABERTA) {
-  const ctx = contexto(faseDeTexto(mapa), undefined, 'cooperativo');
+function cena(mapa = SALA_ABERTA, desnivel?: 'subir' | 'descer') {
+  const fase = faseDeTexto(mapa);
+  const alturas = desnivel && new Uint8Array(fase.largura * fase.altura).map((_, i) =>
+    (i % fase.largura >= 6) === (desnivel === 'subir') ? 4 : 0);
+  const ctx = contexto(alturas ? { ...fase, alturas } : fase, undefined, 'cooperativo');
   const estado = criarEstado({ faseId: ctx.fase.id, semente: 2 });
   function jogador(classe: string, x: number, y: number) {
     const ficha = CONTEUDO.classes.get(classe);
@@ -68,6 +71,75 @@ describe('Montaria em Druida aliado', () => {
     expect(aliado.montariaDruida).toBeNull();
     expect(druida.montariaDruida).toBeNull();
     expect(aliado.px).toBeLessThan(druida.px);
+  });
+
+  it.each(['subir', 'descer'] as const)('mantém o passageiro ao %s um desnível na Corrida astral', tipo => {
+    const { estado, druida, aliado, passo, interagir } = cena(SALA_ABERTA, tipo);
+    const corpo = new CorpoEmMovimento({ tipoDe: () => null, posicao: e => ({ x: e.px, y: e.py }), chaoPx: () => 0 });
+    interagir(aliado);
+    interagir(druida);
+    passo(druida, { t: 'movimentoClasse', botao: 0 });
+    expect(druida.movimentoClasse?.modo?.astral).toBe('lobo');
+    passo(druida, { t: 'mover', dir: 'E' });
+    let atravessou = false;
+    for (let i = 0; i < 120 && druida.px < 6; i++) {
+      if (druida.escalada?.tipo === tipo) {
+        atravessou = true;
+        const ms = estado.tick * DT_MS;
+        const borda = corpo.ajuste(druida, ms, estado)?.travessia;
+        expect(borda).toBeDefined();
+        expect(corpo.ajuste(aliado, ms, estado)?.sela?.posicao.x).toBe(borda?.x);
+      }
+      expect(montadoNoDruida(aliado)).toBe(true);
+      expect(aliado.px).toBe(druida.px);
+      passo();
+    }
+    expect(atravessou).toBe(true);
+    expect(druida.px).toBeGreaterThanOrEqual(6);
+    expect(montadoNoDruida(aliado)).toBe(true);
+  });
+
+  it('impede um novo embarque enquanto o Druida escala', () => {
+    const { estado, ctx, druida, aliado, passo, pedir } = cena(SALA_ABERTA, 'subir');
+    passo(druida, { t: 'mover', dir: 'E' });
+    for (let i = 0; i < 30 && !druida.escalada; i++) passo();
+    expect(druida.escalada?.tipo).toBe('subir');
+    expect(acaoMontaria(estado, ctx, aliado)).toBeNull();
+    passo(aliado, pedir);
+    expect(aliado.montariaDruida).toBeUndefined();
+  });
+
+  it.each([['Salto duplo', 1], ['Travessia selvagem', 2]] as const)('%s leva o passageiro até o pouso', (_, botao) => {
+    const { estado, ctx, druida, aliado, passo, interagir } = cena();
+    const patches = new GeradorDePatches();
+    let cliente = estadoPublico(estado);
+    patches.gerar(cliente);
+    interagir(aliado);
+    interagir(druida);
+    if (botao === 2) {
+      const orc = CONTEUDO.presets.get('orc');
+      if (!orc) throw Error('Orc ausente');
+      estado.entidades.push(criarInimigo(orc, 'apoio', 7, 5, ctx.balance));
+    }
+    passo(druida, { t: 'movimentoClasse', botao, dx: 1, dy: 0 });
+    if (botao === 1) {
+      passo(druida, { t: 'movimentoClasse', botao, dx: 0, dy: 1 });
+      expect(druida.movimentoClasse?.modo?.saltosV).toBe(2);
+    } else expect(druida.movimentoClasse?.modo?.apoioId).toBe('apoio');
+    for (let i = 0; i < 100; i++) {
+      cliente = aplicarPatch(cliente, patches.gerar(estadoPublico(estado)));
+      const passageiro = cliente.entidades.find(e => e.id === aliado.id);
+      const montaria = cliente.entidades.find(e => e.id === druida.id);
+      expect(passageiro?.montariaDruida).toMatchObject({ outroId: druida.id, pedidoAteTick: null });
+      expect(passageiro?.px).toBe(montaria?.px);
+      expect(passageiro?.py).toBe(montaria?.py);
+      if (!druida.movimentoClasse?.modo) break;
+      passo();
+    }
+    expect(druida.movimentoClasse?.modo).toBeFalsy();
+    expect(montadoNoDruida(aliado)).toBe(true);
+    expect(aliado.px).toBe(druida.px);
+    expect(aliado.py).toBe(druida.py);
   });
 
   it('o toque direto envia o mesmo pedido e o protocolo recusa intenções ambíguas', () => {
