@@ -2,7 +2,7 @@ import { expect, test, type Locator } from '@playwright/test';
 
 test.skip(({ isMobile }) => !isMobile, 'Rolagem no celular');
 
-async function rolarAteOFim(lista: Locator) {
+async function deslizar(lista: Locator) {
   await expect(lista).toBeVisible();
   const area = await lista.boundingBox();
   if (!area) throw Error('Área de rolagem ausente');
@@ -16,7 +16,9 @@ async function rolarAteOFim(lista: Locator) {
   } finally {
     await sessao.detach();
   }
-  // A distância do impulso varia com o dispositivo. Confere também o limite inferior.
+}
+
+async function rolarAteOFim(lista: Locator) {
   const deslocamento = await lista.evaluate(el => {
     el.scrollTop = el.scrollHeight;
     return el.scrollTop;
@@ -35,6 +37,9 @@ for (const tela of [{ width: 568, height: 320 }, { width: 360, height: 740 }]) {
     await expect(escolha.locator('strong')).toBeInViewport();
     await save.tap();
     await expect(page.locator('#app')).toHaveAttribute('data-destino', 'save');
+    // Testar o gesto sem misturar o impulso do dedo com o toque no destino.
+    await escolha.locator('.acoes-slot').evaluate(el => { el.scrollTop = 0; });
+    await deslizar(escolha.locator('.acoes-slot'));
 
     await page.goto('./?teste-rolagem=loot');
     const lista = page.locator('.loot-proximo');
@@ -44,12 +49,13 @@ for (const tela of [{ width: 568, height: 320 }, { width: 360, height: 740 }]) {
     await expect(itens.first()).toBeInViewport({ ratio: 0.95 });
     await itens.first().tap();
     await expect(itens).toHaveCount(10);
-    await rolarAteOFim(lista);
-    await expect(lista.getByText(/Pegar todos/)).toBeInViewport({ ratio: 0.99 });
     for (const [nome, id] of [['Baú', 'base_caixa'], ['Totem', 'base_totem']] as const) {
       await page.getByRole('button', { name: nome, exact: true }).tap();
       await expect(page.locator('#app')).toHaveAttribute('data-objeto', id);
     }
+    await deslizar(lista);
+    await rolarAteOFim(lista);
+    await expect(lista.getByText(/Pegar todos/)).toBeInViewport({ ratio: 0.99 });
   });
 }
 
@@ -61,6 +67,7 @@ test('a navegação da mochila rola com as habilidades e deixa o botão de fecha
   await mochila.getByRole('button', { name: 'Habilidades', exact: true }).tap();
   const corpo = mochila.locator('.modal-corpo');
   await expect(corpo).toHaveJSProperty('scrollTop', 0);
+  await deslizar(corpo);
   await rolarAteOFim(corpo);
   await expect(mochila.locator('.navegacao-mochila')).not.toBeInViewport();
   await expect(mochila.locator('.modal-fechar')).toBeInViewport();
