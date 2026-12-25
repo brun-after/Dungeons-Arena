@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { FilaDeProgramas, PACOTE, type Pacote, type Quem, type Renderizador } from '../../src/render/cena3d/fila-de-programas';
 import { ESPERA_MAXIMA_MS, RitmoDoQuadro } from '../../src/render/cena3d/ritmo-do-quadro';
 
-// 24/12/2026 (D-243): a fila única do preparo. Cada material é um programa, que termina quando o teste manda.
+// 24/12/2026 (D-244): a fila única do preparo. Cada material é um programa, que termina quando o teste manda.
 function mesa() {
   const prontos = new Set<string>();
   const programas = new Map<THREE.Material, Map<string, { id: number; isReady: () => boolean }>>();

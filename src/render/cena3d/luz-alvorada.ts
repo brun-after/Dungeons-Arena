@@ -81,7 +81,7 @@ export class LuzAlvorada extends THREE.Group {
   }));
   private readonly matriz = new THREE.Matrix4();
 
-  /** Quem espera na fila dos programas (D-243). */
+  /** Quem espera na fila dos programas (D-244). */
   readonly quem: Presente = { raiz: this, distancia: 0 };
 
   constructor(estreias: Estreias) {

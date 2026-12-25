@@ -7,7 +7,7 @@ import { LuzAlvorada } from '../../src/render/cena3d/luz-alvorada';
 import { AnimaisAstrais } from '../../src/render/cena3d/animais-astrais';
 import { fundirPecas } from '../../src/render/vivos/fundir-pecas';
 
-// 24/12/2026 (D-240 e D-243): o caminho "ainda não está pronto". A placa de mentira compila só quando o teste manda.
+// 24/12/2026 (D-240 e D-244): o caminho "ainda não está pronto". A placa de mentira compila só quando o teste manda.
 function placa(simultaneos = 99) {
   const programas = new Map<THREE.Material, Map<string, { id: number; isReady: () => boolean }>>();
   let prontos = false;

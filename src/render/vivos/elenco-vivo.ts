@@ -81,7 +81,7 @@ export interface Ator {
   folios: THREE.Group[];
   emPe: { g: THREE.Object3D; giro: THREE.Quaternion }[];
   originais: Map<THREE.Mesh, THREE.Material | THREE.Material[]>;
-  /** 24/12/2026 (D-243): o corpo que a roupa esconde, com as peças que o cobrem, e as peças que são o próprio corpo. */
+  /** 24/12/2026 (D-244): o corpo que a roupa esconde, com as peças que o cobrem, e as peças que são o próprio corpo. */
   cobertas: Map<THREE.Mesh, readonly THREE.Mesh[]>;
   doCorpo: Set<THREE.Mesh>;
   /** O vento do pano da skin: os uniformes do ator, o estado da mola; `panos` são os materiais clonados com ele. */
@@ -107,7 +107,7 @@ export class ElencoVivo {
   private readonly aquecendo = new Set<string>();
   private destruido = false;
 
-  /** 24/12/2026 (D-243): na cena 3D, `preparo` põe os shaders do modelo na fila de todos e segura a montagem nas travadas. */
+  /** 24/12/2026 (D-244): na cena 3D, `preparo` põe os shaders do modelo na fila de todos e segura a montagem nas travadas. */
   constructor(private readonly renderer: THREE.WebGLRenderer, private readonly cena: THREE.Scene, private readonly camera: THREE.Camera, private readonly detalhe = DETALHE, private readonly preparo?: PreparoDoElenco) {
     this.estampas = new EstampasDeCapa(Math.min(4, this.renderer.capabilities.getMaxAnisotropy()));
   }
@@ -395,7 +395,7 @@ export class ElencoVivo {
         a.extras.push(s);
         postas.push(s);
       }
-      // 24/12/2026 (D-243): a veste do chefe, do NPC e do servo é o corpo deles; a armadura é a roupa por cima do corpo.
+      // 24/12/2026 (D-244): a veste do chefe, do NPC e do servo é o corpo deles; a armadura é a roupa por cima do corpo.
       const ehOCorpo = chave === 'veste' && a.base.nome.includes(':');
       if (ehOCorpo) for (const s of postas) a.doCorpo.add(s);
       for (const m of a.originais.keys()) {

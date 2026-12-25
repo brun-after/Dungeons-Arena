@@ -135,7 +135,7 @@ export class Tecnomagia3d {
   }
 
   /**
-   * Antes de desenhar: os atores já estão na pose deste quadro. `calmo`: o jogo está fluindo (D-243); no meio de um
+   * Antes de desenhar: os atores já estão na pose deste quadro. `calmo`: o jogo está fluindo (D-244); no meio de um
    * travamento, nenhum modelo novo sobe para a placa.
    */
   quadro(estado: EstadoJogo | null, calmo = true): void {

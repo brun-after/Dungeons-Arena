@@ -3,7 +3,7 @@
 **Versão:** 2.12 · **Data:** 24/12/2026
 
 > **Histórico**
-> - **2.12 (24/12/2026)** — D-243. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
+> - **2.12 (24/12/2026)** — D-244. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
 > - **2.11 (24/12/2026)** — D-242. O entardecer não trava mais o jogo, a luz do dia muda numa curva só, e a visão dos inimigos encolhe junto com ela.
 > - **2.10 (24/12/2026)** — D-241. A montagem dos corpos na página em fatias: o Necromante com a horda chega sem que ler, medir e vestir os modelos caiam no mesmo quadro.
 > - **2.09 (24/12/2026)** — D-240. A magia e a roupa de quem chega compilam fora do quadro: o Mago tomado pelo elemento, o Necromante com a horda e o emissário da alvorada não travam mais quem está perto.
@@ -7005,7 +7005,7 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
-## D-243 — Primeiro a alma, depois o corpo: a fila única do preparo (24/12/2026)
+## D-244 — Primeiro a alma, depois o corpo: a fila única do preparo (24/12/2026)
 
 **Pedido.** Que as invocações do Necromante surjam numa versão simples e recebam o resto depois ("primeiro vemos suas
 almas"); que o preparo venha em três pacotes, cada um só depois do anterior; que isso valha para todos os personagens; e que

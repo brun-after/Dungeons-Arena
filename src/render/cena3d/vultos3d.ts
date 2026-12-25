@@ -1,4 +1,4 @@
-// Quem chega antes do corpo (24/12/2026, D-243). Enquanto o corpo, a roupa e os detalhes de alguém esperam a vez na fila
+// Quem chega antes do corpo (24/12/2026, D-244). Enquanto o corpo, a roupa e os detalhes de alguém esperam a vez na fila
 // (fila-de-programas.ts), um vulto fica no lugar dele, para ninguém ser atacado por um vazio:
 //   - viajante: o vulto de capuz dos jogadores e das pessoas das vilas;
 //   - alma: a dos mortos que o Necromante ergue. Ela vem antes do corpo também quando ele já está pronto (primeiro

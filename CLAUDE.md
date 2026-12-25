@@ -126,7 +126,7 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - **Montagem em fatias** (D-241): o corpo que chega se monta entre os quadros (`render/vivos/montagem-em-fatias.ts`). Veste
   nova e cara é gerador (`Etapas`), com um `yield` entre pintar uma tela e tecer cada superfície; o GLB vem de
   `modelos-glb.ts`, compartilhado, então material se troca por cópia, nunca no lugar.
-- **Fila do preparo** (D-243): programa de vídeo de personagem se pede só a `cena3d/fila-de-programas.ts` (`pedir`,
+- **Fila do preparo** (D-244): programa de vídeo de personagem se pede só a `cena3d/fila-de-programas.ts` (`pedir`,
   `aquecer`), nunca a `compile`/`compileAsync` direto com o jogo andando. Poucos por vez, em três pacotes (corpo, roupa,
   detalhes), o mais perto primeiro, e nada anda no meio de um travamento (`ritmo-do-quadro.ts`). Quem não tem corpo é um
   vulto (`vultos3d.ts`: viajante, alma do servo, sombra do chefe), só na tela: regra e alvo não mudam. Fora da vista,

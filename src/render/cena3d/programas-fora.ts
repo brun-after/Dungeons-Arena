@@ -1,7 +1,7 @@
 // Os programas de vídeo compilados fora do quadro (24/12/2026, D-240). No Windows (ANGLE com o D3D11), desenhar com um
 // programa que ainda compila para a página até ele acabar: quem estava perto travava segundos na primeira vez em que um
 // Mago era tomado pelo elemento, ou em que alguém chegava com roupas e mortos nunca vistos. Aqui a compilação só é
-// pedida (a fila de todos, fila-de-programas.ts, D-243) e, a cada quadro, se pergunta quem já terminou; quem não terminou
+// pedida (a fila de todos, fila-de-programas.ts, D-244) e, a cada quadro, se pergunta quem já terminou; quem não terminou
 // não é desenhado. Sem a extensão que responde a pergunta, o three diz que tudo está pronto e a compilação volta ao desenho.
 //   - Estreias: o que já pode ser desenhado, e a fila do primeiro desenho de cada programa;
 //   - ProgramasDoAtor: os programas da roupa de um ator, em pacotes, pedidos quando ela muda;
@@ -97,7 +97,7 @@ export class ProgramasDoAtor {
   constructor(
     private readonly estreias: Estreias,
     private readonly quem: Presente,
-    /** Em que pacote (D-243) entra cada malha. */
+    /** Em que pacote (D-244) entra cada malha. */
     readonly pacoteDe: (m: THREE.Mesh) => Pacote = () => PACOTE.corpo,
   ) {}
 

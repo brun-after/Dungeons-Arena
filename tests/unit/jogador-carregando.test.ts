@@ -4,7 +4,7 @@ import { ALMA_MS, Vivos3d } from '../../src/render/cena3d/vivos3d';
 import { vultoDe } from '../../src/render/cena3d/vultos3d';
 import type { PedidoVivo } from '../../src/render/vivos/classes-vivas';
 
-// 24/12/2026 (D-243): quem chega sem corpo é um vulto, nunca um vazio, e o corpo entra no lugar dele.
+// 24/12/2026 (D-244): quem chega sem corpo é um vulto, nunca um vazio, e o corpo entra no lugar dele.
 let compilou = false;
 let agora = 0;
 beforeEach(() => {

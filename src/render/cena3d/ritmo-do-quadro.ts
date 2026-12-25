@@ -1,4 +1,4 @@
-// O ritmo do jogo neste aparelho (24/12/2026, D-243): a máquina está pronta para mais trabalho? O preparo de quem chega
+// O ritmo do jogo neste aparelho (24/12/2026, D-244): a máquina está pronta para mais trabalho? O preparo de quem chega
 // (fila-de-programas.ts, a montagem dos corpos, a estreia de cada peça) pergunta aqui antes de cada passo, e nada avança
 // no meio de um travamento. "Fluindo" é relativo: um aparelho que sempre joga a 30 quadros por segundo flui a 30.
 

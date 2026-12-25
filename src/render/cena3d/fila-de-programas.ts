@@ -1,4 +1,4 @@
-// A fila única dos programas de vídeo (24/12/2026, D-243). A D-240 tirou a compilação do quadro, mas pedia de uma vez tudo
+// A fila única dos programas de vídeo (24/12/2026, D-244). A D-240 tirou a compilação do quadro, mas pedia de uma vez tudo
 // o que a pessoa vestia: o driver compilava em todas as threads, e a página ficava sem processador para desenhar. Aqui
 // poucos programas compilam ao mesmo tempo, e o seguinte só é pedido quando um deles acaba. Todos dividem a mesma fila:
 // três pessoas que chegam juntas não são três filas. A ordem é a dos pacotes (primeiro o corpo de todos, depois a roupa,

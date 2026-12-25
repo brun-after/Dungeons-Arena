@@ -30,7 +30,7 @@ import { vultoDe, Vultos3d } from './vultos3d';
 
 /** Quadros sem pedido até o ator ser solto (volta a ser montado quando reaparece). */
 const ESQUECER_APOS = 45;
-/** 24/12/2026 (D-243): com o corpo pronto, quanto se espera pela roupa que já vem chegando, para ninguém piscar sem ela. */
+/** 24/12/2026 (D-244): com o corpo pronto, quanto se espera pela roupa que já vem chegando, para ninguém piscar sem ela. */
 const ESPERA_DA_ROUPA_MS = 300;
 /** Quanto a alma do morto que o Necromante ergue fica sozinha, mesmo com o corpo pronto. */
 export const ALMA_MS = 500;
@@ -58,7 +58,7 @@ interface NoMundo {
   /** Quando o corpo ficou pronto (a roupa ainda pode faltar), e se ele já apareceu. */
   corpoMs: number | null;
   mostrado: boolean;
-  /** 24/12/2026 (D-243): o corpo novo de quem trocou de forma à vista, preparado fora dela; até lá fica este. */
+  /** 24/12/2026 (D-244): o corpo novo de quem trocou de forma à vista, preparado fora dela; até lá fica este. */
   proximo?: NoMundo | undefined;
 }
 
@@ -78,7 +78,7 @@ export class Vivos3d implements PalcoDosVivos {
   readonly artifice: Tecnomagia3d;
   private readonly elenco: ElencoVivo;
   private readonly atores = new Map<string, NoMundo>();
-  /** 24/12/2026 (D-243): a fila única do preparo e quem fica no lugar de quem ainda não tem corpo. */
+  /** 24/12/2026 (D-244): a fila única do preparo e quem fica no lugar de quem ainda não tem corpo. */
   private readonly fila: FilaDeProgramas;
   private readonly vultos: Vultos3d;
   /** Os modelos que alguém espera, com a distância de quem está mais perto do jogador. */
@@ -176,7 +176,7 @@ export class Vivos3d implements PalcoDosVivos {
   }
 
   /**
-   * 24/12/2026 (D-243): alguém deste modelo está por perto, ainda fora da vista: o modelo dele já entra na fila, atrás de
+   * 24/12/2026 (D-244): alguém deste modelo está por perto, ainda fora da vista: o modelo dele já entra na fila, atrás de
    * quem está na tela. Devolve se o corpo pode ser pedido.
    */
   conhecer(modelo: string, x: number, y: number): boolean {
@@ -402,7 +402,7 @@ export class Vivos3d implements PalcoDosVivos {
   }
 
   /**
-   * 24/12/2026 (D-243): o corpo já pode aparecer? O primeiro pacote precisa estar pronto; a roupa que já vem chegando
+   * 24/12/2026 (D-244): o corpo já pode aparecer? O primeiro pacote precisa estar pronto; a roupa que já vem chegando
    * ainda ganha `esperaMs`, e o resto entra com a pessoa à vista (`antesDoQuadro` esconde a peça que falta).
    */
   private pronto(a: NoMundo, esperaMs: number): boolean {
@@ -631,7 +631,7 @@ export class Vivos3d implements PalcoDosVivos {
   desenhar(estado: EstadoJogo | null = null): void {
     const agora = performance.now();
     this.vultos.quadro(agora);
-    // 24/12/2026 (D-243): a fila anda aqui, e não no desenho, que acontece mais de uma vez por quadro com a party à vista.
+    // 24/12/2026 (D-244): a fila anda aqui, e não no desenho, que acontece mais de uma vez por quadro com a party à vista.
     this.fila.quadro(agora);
     for (const q of this.esperas.values()) q.distancia = Infinity;
     this.artifice.quadro(estado, this.fila.ritmo.fluindo);
