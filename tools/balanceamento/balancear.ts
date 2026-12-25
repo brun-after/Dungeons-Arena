@@ -211,14 +211,15 @@ tabela('XP por minuto nos níveis 20 a 30 (build focada, equipamento raro)', ['C
 const alto = metas.nivelAlto;
 const corpoAlto: string[][] = [];
 for (const classe of CLASSES) for (const nivel of alto.niveis) {
-  const r = SEMENTES.slice(0, 2).flatMap((s) => sequencia(classe, nivel, metas.comuns, s, 'normal', equipar('raro')));
+  // 25/12/2026 (D-246): com 2 sementes, a mediana do Mago no 100 ia de 1,8 a 3 s por poucos pontos de bônus (3,3 com as 8).
+  const r = SEMENTES.flatMap((s) => sequencia(classe, nivel, metas.comuns, s, 'normal', equipar('raro')));
   const vitorias = (100 * r.filter((x) => x.venceu).length) / r.length;
   const tempo = mediana(r.map((x) => x.tempoS));
   conferir(`nível ${String(nivel)}: ${classe} vence os comuns`, vitorias, alto.vitoriasMinPct, 100, '%');
   conferir(`nível ${String(nivel)}: ${classe}, tempo no comum`, tempo, alto.tempoMinS, alto.tempoMaxS, ' s');
   corpoAlto.push([classe, String(nivel), `${br(vitorias)}%`, br(tempo)]);
 }
-tabela('Níveis altos (equipamento raro do nível, Normal, duas sementes)', ['Classe', 'Nível', 'Vitórias', 'Tempo no comum (s)'], corpoAlto);
+tabela('Níveis altos (equipamento raro do nível, Normal)', ['Classe', 'Nível', 'Vitórias', 'Tempo no comum (s)'], corpoAlto);
 const taxas = alto.ritmoNiveis.map((n) => mediana(CLASSES.map((c) => SEMENTES.reduce((s, x) => s + economiaPorMinuto(c, n, x, metas.comuns, 'normal', equipar('raro')).xp, 0) / SEMENTES.length)));
 const taxaEm = (n: number): number => {
   const i = Math.max(0, alto.ritmoNiveis.findLastIndex((x) => x <= n));
@@ -276,7 +277,7 @@ if (args.includes('--registrar')) {
     '',
     '> Gerado por `npm run balancear -- --registrar` (tools/balanceamento, D-061). As metas ficam em',
     '> `src/data/balance.json → metas`; o teste `tests/sim/ritmo.test.ts` protege as principais. Os números que mudaram',
-    '> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215, D-223, D-235 e D-239).',
+    '> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215, D-223, D-235, D-239 e D-246).',
     '',
     `Sementes: ${SEMENTES.length} por cenário (${SEMENTES.join(', ')}). Balance versão ${BALANCE_PADRAO.versao}.`,
     '',

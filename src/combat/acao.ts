@@ -106,7 +106,7 @@ export function recargaRestante(estado: EstadoJogo, entidadeId: EntidadeId, habi
 export function fonteDe(e: Entidade, ctx: ContextoSimulacao, tick: number, hab: Habilidade): FonteDeDano {
   // inimigos, invocações e mortos seguem a fórmula de atributos (D-068), com o estilo de invocação do dono.
   const estilos = estilosNaFonte(ctx, e, hab);
-  const poder = e.bolsa ? poderBase(e.nivel, ctx.balance, ctx.conteudo.classes.get(e.bolsa.classeId)?.poderPct) : null;
+  const poder = e.bolsa ? poderBase(e.nivel, ctx, e.bolsa.classeId) : null;
   return {
     id: e.id,
     equipe: e.equipe,

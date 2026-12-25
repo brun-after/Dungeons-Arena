@@ -74,7 +74,7 @@ export interface Balance {
      */
     necromante: { protecaoMs: number; doisPct: number; grupoPct: number; danoProprioPct: number; vinculoCausadoPct: number; vinculoLevadoPct: number; /** D-179. */ curaBasico: { pct: number; perdaPorServoPct: number }; lanca: { alcanceAlvo: number; perfuradoPct: number } };
   };
-  necromancia: { caster: { danoPct: number; bonusPorIntPct: number; bonusMaxPct: number; bonusCombinadoMaxPct: number; alvosMax: number; recargaMinMs: number }; ataquesPorInvocacao: number; resistenciaPorSabPct: number; resistenciaSabMaxPct: number; danoPct: number; servosExtras: number; retornoServoMs: number; duracaoMortoMs: number; raioColheita: number; ecoRecargaMs: number; vidaBase: number; vidaPorNivel: number; vidaServoPct: number; alcanceRitual: number; /** Marco 22 (D-090). */ distanciaRetorno: number; atributoPorInt: number; perdaPorQuantidade: number };
+  necromancia: { caster: { danoPct: number; bonusPorIntPct: number; bonusMaxPct: number; bonusCombinadoMaxPct: number; alvosMax: number; recargaMinMs: number }; ataquesPorInvocacao: number; resistenciaPorSabPct: number; resistenciaSabMaxPct: number; danoPct: number; servosExtras: number; retornoServoMs: number; duracaoMortoMs: number; raioColheita: number; ecoRecargaMs: number; vidaBase: number; vidaPorNivel: number; vidaServoPct: number; alcanceRitual: number; /** Marco 22 (D-090). */ distanciaRetorno: number; /** D-246: a força inicial do morto e quanto ele ganha da reta do dono. */ poderInicial: number; poderDaRetaPct: number; atributoPorInt: number; perdaPorQuantidade: number };
   tatica: { respostaPct: number; respostaMs: number; aparoJanelaMaxMs: number; veuJanelaMaxMs: number; muralhaMaxMs: number; campoMaxMs: number; janelaEtapaMs: number; janelaTotalMs: number; tetoCampos: number; escudoMaxHpPct: number; fluxoIntervaloMs: number; fluxoDuracaoMs: number; fluxoTeto: number; consumoTeto: number; consumoPct: number; colisaoDano: number; colisaoAtordoarMs: number; tenacidadeMaxPct: number; removiveis: string[] };
   progressaoItens: { tomoPrecoBase: number; aceleracaoIncomumChancePct: number; aceleracaoRaraChancePct: number; essenciaChancePct: number; runaTransmutacaoBossChancePct: number };
   versao: number;
@@ -673,7 +673,8 @@ export interface Balance {
     minutosMaxPorCertificado: number;
   };
   inimigos: {
-    crescimento: { atributo: keyof Atributos; porNivel: number; aPartirDoNivel: number; ateNivel?: number }[];
+    /** `reto` (25/12/2026, D-246): conta todo nível até o 100, sem o `rendimentoAcima` dos atributos (a vida). */
+    crescimento: { atributo: keyof Atributos; porNivel: number; aPartirDoNivel: number; ateNivel?: number; reto?: boolean }[];
     /** A vida de todo inimigo, em % da fórmula (§2.5): o ajuste fino do ritmo sem mexer em cada preset. */
     vidaPct: number;
   };

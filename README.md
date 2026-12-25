@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.84 · **Data:** 24/12/2026
+**Versão do documento:** 3.85 · **Data:** 25/12/2026
 **Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
+> - **3.85 (25/12/2026)** — O bônus de dano do nível cresce em linha reta até o 100, com um ritmo próprio por classe. Os mortos do Necromante crescem com ele, e a vida das criaturas não freia mais depois do nível 30 (D-246).
 > - **3.84 (24/12/2026)** — Quem chega por perto não trava mais o jogo de quem já está lá. Os mortos do Necromante surgem primeiro como almas, os chefes como uma sombra que sobe da fenda, e o corpo toma o lugar quando está pronto (D-244).
 > - **3.83 (24/12/2026)** — O jogo não trava mais no entardecer nem no amanhecer. A luz muda aos poucos, e os inimigos ao longe somem junto com ela, não todos de uma vez (D-242).
 > - **3.82 (23/12/2026)** — Marco 63: o Artífice, a sétima classe, com sete construtos de vestir ou plantar, runas próprias e 21 máquinas que lutam sozinhas ou levam um aliado dentro (D-239).

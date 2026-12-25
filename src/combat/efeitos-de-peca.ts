@@ -157,8 +157,8 @@ export function processarPecas(estado: EstadoJogo, ctx: ContextoSimulacao, saida
 }
 
 /** O dano da chegada pelo poder base de quem veste (D-148: o dano de quem tem ficha vem do poder base). */
-export function danoDoPoder(ctx: Pick<ContextoSimulacao, 'balance'>, e: Pick<Entidade, 'nivel'>, pctDoPoder: number): number {
-  const p = poderBase(e.nivel, ctx.balance);
+export function danoDoPoder(ctx: Pick<ContextoSimulacao, 'balance' | 'conteudo'>, e: Pick<Entidade, 'nivel' | 'bolsa'>, pctDoPoder: number): number {
+  const p = poderBase(e.nivel, ctx, e.bolsa?.classeId ?? '');
   return Math.max(1, Math.round((p.bonus * p.multRolagem * pctDoPoder) / 100));
 }
 

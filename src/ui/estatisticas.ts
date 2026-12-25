@@ -32,7 +32,7 @@ export function danoDoBasico(ctx: ContextoSimulacao, j: Entidade, bolsa: Bolsa, 
   const basico = habilidadeDoAtor(ctx, j, j.ataqueBasico);
   if (!basico?.formulaDano) return null;
   const faixa = faixaDaFormula(basico.formulaDano);
-  const poder = poderBase(j.nivel, ctx.balance, ctx.conteudo.classes.get(bolsa.classeId)?.poderPct);
+  const poder = poderBase(j.nivel, ctx, bolsa.classeId);
   const extra = (1 + efetiva.danoPct / 100) * multiplicadorDosEstilos(radarDe(ctx, bolsa, efetiva.atributos, j.nivel)?.efeitos ?? EFEITOS_NEUTROS, basico);
   const bonus = Math.round(poder.bonus * extra);
   return { min: Math.round(faixa.min * poder.multRolagem * extra) + bonus, max: Math.round(faixa.max * poder.multRolagem * extra) + bonus };
