@@ -81,10 +81,20 @@ export interface Ator {
   folios: THREE.Group[];
   emPe: { g: THREE.Object3D; giro: THREE.Quaternion }[];
   originais: Map<THREE.Mesh, THREE.Material | THREE.Material[]>;
+  /** 24/12/2026 (D-243): o corpo que a roupa esconde, com as peças que o cobrem, e as peças que são o próprio corpo. */
+  cobertas: Map<THREE.Mesh, readonly THREE.Mesh[]>;
+  doCorpo: Set<THREE.Mesh>;
   /** O vento do pano da skin: os uniformes do ator, o estado da mola; `panos` são os materiais clonados com ele. */
   vento: { u: UniformesDeVento; estado: EstadoDoVento } | null;
   panos: THREE.Material[];
   vagas: number;
+}
+
+/** Como a cena 3D prepara os modelos (render/cena3d/fila-de-programas.ts). O atlas dos retratos não tem fila. */
+export interface PreparoDoElenco {
+  aquecer: (base: Base) => Promise<void>;
+  /** Resolve quando o jogo não estiver travando. */
+  calma: () => Promise<void>;
 }
 
 export class ElencoVivo {
@@ -97,7 +107,8 @@ export class ElencoVivo {
   private readonly aquecendo = new Set<string>();
   private destruido = false;
 
-  constructor(private readonly renderer: THREE.WebGLRenderer, private readonly cena: THREE.Scene, private readonly camera: THREE.Camera, private readonly detalhe = DETALHE) {
+  /** 24/12/2026 (D-243): na cena 3D, `preparo` põe os shaders do modelo na fila de todos e segura a montagem nas travadas. */
+  constructor(private readonly renderer: THREE.WebGLRenderer, private readonly cena: THREE.Scene, private readonly camera: THREE.Camera, private readonly detalhe = DETALHE, private readonly preparo?: PreparoDoElenco) {
     this.estampas = new EstampasDeCapa(Math.min(4, this.renderer.capabilities.getMaxAnisotropy()));
   }
 
@@ -151,7 +162,10 @@ export class ElencoVivo {
         // 24/12/2026 (D-240 e D-241): a veste do servo do Necromante levava 0,4 s numa tarefa só; um quadro cabe entre as etapas.
         const montagem = this.montarBase(modelo, classe, g.cena, todos);
         for (;;) {
-          if (!deUmaVez) await respirar();
+          if (!deUmaVez) {
+            await respirar();
+            await this.preparo?.calma();
+          }
           if (this.encerrado()) return;
           const etapa = montagem.next();
           if (!etapa.done) continue;
@@ -172,7 +186,7 @@ export class ElencoVivo {
   private aquecer(base: Base): Base {
     this.aquecendo.add(base.nome);
     const fim = () => { this.aquecendo.delete(base.nome); };
-    this.renderer.compileAsync(base.modelo, this.camera, this.cena).then(fim, fim);
+    (this.preparo?.aquecer(base) ?? this.renderer.compileAsync(base.modelo, this.camera, this.cena)).then(fim, fim);
     return base;
   }
 
@@ -305,7 +319,7 @@ export class ElencoVivo {
     this.cena.add(raiz);
     const originais = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
     for (const m of malhasDe(raiz)) originais.set(m, m.material);
-    return { base, raiz, mixer, ossos, esqueleto, roupa: '', bainha: null, extras: [], folios: [], emPe: [], originais, vento: null, panos: [], vagas: 0 };
+    return { base, raiz, mixer, ossos, esqueleto, roupa: '', bainha: null, extras: [], folios: [], emPe: [], originais, cobertas: new Map(), doCorpo: new Set(), vento: null, panos: [], vagas: 0 };
   }
 
   /** Veste as peças e as armas do pedido (só quando mudam). */
@@ -319,6 +333,8 @@ export class ElencoVivo {
     a.roupa = roupa;
     for (const x of a.extras) x.removeFromParent();
     a.extras = [];
+    a.cobertas.clear();
+    a.doCorpo.clear();
     a.emPe = [];
     a.bainha = null;
     a.folios = [];
@@ -349,6 +365,7 @@ export class ElencoVivo {
     for (const [chave, doCorpo] of vestidas) {
       const f = a.base.montarPeca(chave);
       if (!f) continue;
+      const postas: THREE.Mesh[] = [];
       for (const { geometria, material } of f.malhas) {
         // o pano da skin leva o vento do ator (um clone do material, com os uniformes dele); D-189: o realce do grau e do elemento
         let mat = realcar(material, grauDaChave(chave), p.realce, a.panos);
@@ -376,10 +393,17 @@ export class ElencoVivo {
         s.updateMatrixWorld(true);
         s.bind(a.esqueleto, s.matrixWorld);
         a.extras.push(s);
+        postas.push(s);
       }
+      // 24/12/2026 (D-243): a veste do chefe, do NPC e do servo é o corpo deles; a armadura é a roupa por cima do corpo.
+      const ehOCorpo = chave === 'veste' && a.base.nome.includes(':');
+      if (ehOCorpo) for (const s of postas) a.doCorpo.add(s);
       for (const m of a.originais.keys()) {
         const mats = Array.isArray(m.material) ? m.material : [m.material];
-        if (f.esconder && (f.esconder.test(m.name) || mats.some((x) => f.esconder?.test(x.name)))) m.visible = false;
+        if (f.esconder && (f.esconder.test(m.name) || mats.some((x) => f.esconder?.test(x.name)))) {
+          m.visible = false;
+          if (!ehOCorpo && postas.length > 0) a.cobertas.set(m, [...(a.cobertas.get(m) ?? []), ...postas]);
+        }
         else if (f.tecido && doCorpo && /_Body|_Arms|Bracer/.test(m.name) && mats.some((x) => x.name.includes('Ranger') || x.name.includes('Peasant'))) m.material = f.tecido;
       }
     }

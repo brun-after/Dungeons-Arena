@@ -135,11 +135,12 @@ export class Tecnomagia3d {
   }
 
   /** Antes de desenhar: os atores já estão na pose deste quadro. */
-  quadro(estado: EstadoJogo | null): void {
+  /** `calmo`: o jogo está fluindo (D-243). No meio de um travamento, nenhum modelo novo sobe para a placa. */
+  quadro(estado: EstadoJogo | null, calmo = true): void {
     this.n++;
     this.agoraMs = this.pedidos[0]?.l.agoraMs ?? performance.now();
     if (forno.ocupado) forno.trabalhar(FORNO_MS);
-    if (this.quente || this.aquecer.length) this.aquecerUma();
+    if (this.quente || (calmo && this.aquecer.length)) this.aquecerUma();
     this.fios.count = 0;
     this.vistos.clear();
     this.topos.clear();

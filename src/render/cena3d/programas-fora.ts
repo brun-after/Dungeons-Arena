@@ -1,29 +1,23 @@
 // Os programas de vídeo compilados fora do quadro (24/12/2026, D-240). No Windows (ANGLE com o D3D11), desenhar com um
 // programa que ainda compila para a página até ele acabar: quem estava perto travava segundos na primeira vez em que um
 // Mago era tomado pelo elemento, ou em que alguém chegava com roupas e mortos nunca vistos. Aqui a compilação só é
-// pedida (o driver compila em paralelo) e, a cada quadro, se pergunta quem já terminou; quem não terminou não é
-// desenhado. Sem a extensão que responde a pergunta, o three diz que tudo está pronto e a compilação volta ao desenho.
+// pedida (a fila de todos, fila-de-programas.ts, D-243) e, a cada quadro, se pergunta quem já terminou; quem não terminou
+// não é desenhado. Sem a extensão que responde a pergunta, o three diz que tudo está pronto e a compilação volta ao desenho.
 //   - Estreias: o que já pode ser desenhado, e a fila do primeiro desenho de cada programa;
-//   - ProgramasDoAtor: os programas da roupa de um ator, pedidos quando ela muda;
+//   - ProgramasDoAtor: os programas da roupa de um ator, em pacotes, pedidos quando ela muda;
 //   - Passada: um material desenhado por cima do ator (a tinta, o piscar, o contorno, a transformação do Mago).
 
 import * as THREE from 'three';
+import { daMalha, PACOTE, variante, versaoDe, type FilaDeProgramas, type Pacote, type Quem } from './fila-de-programas';
 
-export type Renderizador = Pick<THREE.WebGLRenderer, 'compile' | 'properties'>;
-/** Pede os programas de tudo o que está em `raiz`, com as luzes da cena (não espera). */
-export type Compilar = (raiz: THREE.Object3D) => void;
-
-interface Programa {
-  id: number;
-  isReady: () => boolean;
-}
-
-const daMalha = (m: THREE.Mesh): readonly THREE.Material[] => (Array.isArray(m.material) ? m.material : [m.material]);
+/** Quem está na cena (só ele é desenhado, e só ele estreia). */
+export interface Presente extends Quem { readonly raiz: THREE.Object3D }
 
 export interface Estreia {
-  raiz: THREE.Object3D;
+  quem: Presente;
   malha: THREE.Mesh;
   material: THREE.Material;
+  pacote: Pacote;
 }
 
 /**
@@ -38,28 +32,27 @@ export class Estreias {
   /** No carregamento, sem jogo para travar, o primeiro desenho é na hora. */
   imediatas = false;
 
-  constructor(private readonly renderer: Renderizador) {}
+  constructor(readonly programas: FilaDeProgramas) {}
 
-  /** O material já tem programa, e todas as versões dele (com esqueleto, sem, cada lado) terminaram de compilar? */
-  compilado(m: THREE.Material): boolean {
-    const programas = this.programasDe(m);
-    if (!programas?.size) return false;
-    for (const p of programas.values()) if (!p.isReady()) return false;
-    return true;
-  }
-
-  /** A malha pode ser desenhada agora sem parar a página? Se só falta a estreia, entra na fila. */
-  pronta(raiz: THREE.Object3D, malha: THREE.Mesh): boolean {
+  /** A malha pode ser desenhada agora sem parar a página? O que falta (o programa ou a estreia) entra na fila. */
+  pronta(quem: Presente, malha: THREE.Mesh, pacote: Pacote): boolean {
     let pronta = true;
     for (const material of daMalha(malha)) {
-      if (!this.compilado(material)) return false;
+      if (!this.programas.pronto(malha, material)) {
+        this.programas.pedir(quem, malha, material, pacote);
+        // No carregamento o pedido é atendido na hora, e o que já compilou serve no mesmo instante.
+        if (!this.programas.imediata || !this.programas.pronto(malha, material)) {
+          pronta = false;
+          continue;
+        }
+      }
       const chave = this.chave(malha, material);
       if (this.feitas.has(chave)) continue;
       if (this.imediatas) this.feitas.add(chave);
       else {
         pronta = false;
         // Quem a roupa esconde não vai ser desenhado: não toma a vez de ninguém.
-        if (malha.visible && !this.fila.has(chave)) this.fila.set(chave, { raiz, malha, material });
+        if (malha.visible && !this.fila.has(chave)) this.fila.set(chave, { quem, malha, material, pacote });
       }
     }
     return pronta;
@@ -67,17 +60,15 @@ export class Estreias {
 
   /** A próxima da fila (já dada como feita), ou null. Quem saiu da cena perde a vez, e outro ator pede de novo. */
   proxima(): Estreia | null {
+    let melhor: Estreia | null = null, daVez = '';
     for (const [chave, e] of this.fila) {
-      this.fila.delete(chave);
-      if (!e.raiz.parent) continue;
-      this.feitas.add(chave);
-      return e;
+      if (!e.quem.raiz.parent) this.fila.delete(chave);
+      else if (!melhor || e.pacote < melhor.pacote || (e.pacote === melhor.pacote && e.quem.distancia < melhor.quem.distancia)) [melhor, daVez] = [e, chave];
     }
-    return null;
-  }
-
-  private programasDe(m: THREE.Material): Map<string, Programa> | undefined {
-    return (this.renderer.properties.get(m) as { programs?: Map<string, Programa> }).programs;
+    if (!melhor) return null;
+    this.fila.delete(daVez);
+    this.feitas.add(daVez);
+    return melhor;
   }
 
   private chave(malha: THREE.Mesh, m: THREE.Material): string {
@@ -87,16 +78,10 @@ export class Estreias {
         .map(([nome, a]) => `${nome}${a.array.constructor.name}${String(a.itemSize)}${a.normalized ? 'n' : ''}`).sort().join(' ');
       this.formatos.set(malha.geometry, chave);
     }
-    for (const p of this.programasDe(m)?.values() ?? []) chave += `|${String(p.id)}`;
+    for (const p of this.programas.programasDe(m)?.values() ?? []) chave += `|${String(p.id)}`;
     return chave;
   }
 }
-
-/**
- * A versão do material, que muda quando ele precisa de outro programa (a estampa da capa que chegou). O three soma na
- * versão a cada desenho dos transparentes de dois lados: a desses não diz nada.
- */
-const versaoDe = (m: THREE.Material): number => (m.transparent && m.side === THREE.DoubleSide && !m.forceSinglePass ? -1 : m.version);
 
 /** O que falta preparar na roupa de um ator. */
 export class ProgramasDoAtor {
@@ -109,31 +94,55 @@ export class ProgramasDoAtor {
   /** O material e a versão dele, em sequência, de cada malha. */
   private readonly vistos: (string | number)[] = [];
 
-  constructor(private readonly estreias: Estreias, private readonly compilar: Compilar) {}
+  constructor(
+    private readonly estreias: Estreias,
+    private readonly quem: Presente,
+    /** Em que pacote (D-243) entra cada malha. */
+    readonly pacoteDe: (m: THREE.Mesh) => Pacote = () => PACOTE.corpo,
+  ) {}
 
   /** Alguma peça que apareceria neste quadro ainda não pode? */
   get incompleto(): boolean {
     return this.faltam.some((m) => m.visible);
   }
 
+  /** Falta alguma peça à vista do primeiro pacote? Sem ele não há corpo, e quem chega espera como vulto (vultos3d.ts). */
+  get semCorpo(): boolean {
+    if (!this.incompleto) return false;
+    const primeiro = Math.min(...this.malhas.filter((m) => m.visible).map(this.pacoteDe));
+    return this.faltam.some((m) => m.visible && this.pacoteDe(m) === primeiro);
+  }
+
   /** Refaz a lista das malhas quando a roupa (`partes`) ou o que ela não conta (`extras`) muda. */
-  listar(raiz: THREE.Object3D, partes: string, extras = 0): void {
+  private listar(partes: string, extras: number): void {
     if (this.partes === partes && this.extras === extras) return;
     this.partes = partes;
     this.extras = extras;
     const malhas: THREE.Mesh[] = [];
-    raiz.traverse((o) => { if (o instanceof THREE.Mesh) malhas.push(o as THREE.Mesh); });
+    this.quem.raiz.traverse((o) => { if (o instanceof THREE.Mesh) malhas.push(o as THREE.Mesh); });
     this.malhas = malhas;
   }
 
-  /** Uma vez por quadro, com o ator já vestido: pede os programas novos e atualiza `faltam`. */
-  conferir(raiz: THREE.Object3D, partes: string, extras = 0): void {
-    this.listar(raiz, partes, extras);
-    if (this.mudou()) {
-      this.compilar(raiz);
-      this.faltam = this.malhas;
-    }
-    if (this.faltam.length > 0) this.faltam = this.faltam.filter((m) => !this.estreias.pronta(raiz, m));
+  /**
+   * Uma vez por quadro, com o ator já vestido: pede os programas novos e atualiza `faltam`. `cobertas`: o corpo que cada
+   * peça da roupa esconde. Enquanto a peça não chega, ele continua à vista (ninguém fica com um buraco no peito).
+   */
+  conferir(partes: string, extras = 0, cobertas?: ReadonlyMap<THREE.Mesh, readonly THREE.Mesh[]>): void {
+    this.listar(partes, extras);
+    if (this.mudou()) this.faltam = this.malhas;
+    this.revelar(cobertas);
+    if (this.faltam.length === 0) return;
+    this.faltam = this.faltam.filter((m) => {
+      const pacote = this.pacoteDe(m);
+      // O corpo que a roupa cobre não vai ser desenhado: não pede nada.
+      return (!m.visible && pacote === PACOTE.corpo) || !this.estreias.pronta(this.quem, m, m.visible ? pacote : PACOTE.detalhe);
+    });
+    this.revelar(cobertas);
+  }
+
+  private revelar(cobertas?: ReadonlyMap<THREE.Mesh, readonly THREE.Mesh[]>): void {
+    if (!cobertas) return;
+    for (const [corpo, pecas] of cobertas) corpo.visible = pecas.some((p) => this.faltam.includes(p));
   }
 
   private mudou(): boolean {
@@ -158,14 +167,6 @@ export class ProgramasDoAtor {
   }
 }
 
-/** O que, na malha, muda o programa de um material simples. */
-function variante(m: THREE.Mesh): number {
-  const lote = m instanceof THREE.InstancedMesh ? m : null;
-  const { attributes, morphAttributes } = m.geometry;
-  return (m instanceof THREE.SkinnedMesh ? 1 : 0) + (lote ? 2 : 0) + (lote?.instanceColor ? 4 : 0) + (attributes.normal ? 8 : 0)
-    + (morphAttributes.position ? 16 : 0) + (morphAttributes.normal ? 32 : 0) + (morphAttributes.color ? 64 : 0);
-}
-
 /**
  * Um material desenhado por cima do ator, no lugar dos dele. O `overrideMaterial` da cena usava um material só para as
  * malhas com esqueleto e as rígidas, e o three trocava o programa dele a cada malha; aqui cada tipo de malha leva a sua
@@ -175,35 +176,31 @@ export class Passada<M extends THREE.Material = THREE.Material> {
   private readonly copias = new Map<number, M>();
   private readonly originais: (readonly [THREE.Mesh, THREE.Material | THREE.Material[]])[] = [];
 
-  constructor(private readonly estreias: Estreias, private readonly compilar: Compilar, readonly material: M) {}
+  constructor(private readonly estreias: Estreias, readonly material: M) {}
 
   /** Os programas da passada para estas malhas já compilaram? Os que faltam são pedidos, sem esperar. */
-  compilada(raiz: THREE.Object3D, malhas: readonly THREE.Mesh[]): boolean {
-    let nova = false;
+  compilada(quem: Quem, malhas: readonly THREE.Mesh[]): boolean {
+    let prontas = true;
     for (const malha of malhas) {
       const chave = variante(malha);
-      if (this.copias.has(chave)) continue;
-      this.copias.set(chave, this.copiar());
-      nova = true;
+      let copia = this.copias.get(chave);
+      if (!copia) this.copias.set(chave, copia = this.copiar());
+      if (this.estreias.programas.pronto(malha, copia)) continue;
+      this.estreias.programas.pedir(quem, malha, copia, PACOTE.detalhe);
+      prontas = false;
     }
-    if (nova) {
-      this.trocar(malhas);
-      this.compilar(raiz);
-      this.despir();
-    }
-    for (const c of this.copias.values()) if (!this.estreias.compilado(c)) return false;
-    return true;
+    return prontas;
   }
 
   /**
-   * Põe a passada nas malhas de `raiz`. Devolve false (e deixa tudo como estava) enquanto alguma delas não puder ser
+   * Põe a passada nas malhas de `quem`. Devolve false (e deixa tudo como estava) enquanto alguma delas não puder ser
    * desenhada sem parar a página: o desenho por cima espera, o corpo continua aparecendo. Depois do desenho, `despir`.
    */
-  vestir(raiz: THREE.Object3D, malhas: readonly THREE.Mesh[]): boolean {
-    if (!this.compilada(raiz, malhas)) return false;
+  vestir(quem: Presente, malhas: readonly THREE.Mesh[]): boolean {
+    if (!this.compilada(quem, malhas)) return false;
     this.trocar(malhas);
     let pronta = true;
-    for (const m of malhas) if (m.visible && !this.estreias.pronta(raiz, m)) pronta = false;
+    for (const m of malhas) if (m.visible && !this.estreias.pronta(quem, m, PACOTE.detalhe)) pronta = false;
     if (!pronta) this.despir();
     return pronta;
   }

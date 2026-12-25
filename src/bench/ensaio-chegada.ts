@@ -3,7 +3,7 @@
 //   ?bench=mundo&classe=guerreiro&chega=mago               o Mago tomado pelo elemento (`&dupla=1`: dois elementos)
 //   ?bench=mundo&chega=necromante                          o Necromante com a horda inteira
 //   `golem` (o golem sagrado da Forja), `guerreiro` (no Frenesi), `aventureiro` (na Disparada astral), `alquimista`
-//   (com frascos no chão) e `alvorada` (o emissário) completam a lista; vários separados por vírgula chegam em fila.
+//   (com frascos no chão), `alvorada` (o emissário) e `chefe` completam a lista; vários separados por vírgula chegam em fila.
 // `&em=` diz quando chega o primeiro e `&cada=` quanto dura cada um (ms). O pior quadro de cada chegada fica em
 // `window.__chegadas`.
 
@@ -20,7 +20,7 @@ import { criarInimigo, criarJogador } from '../entities/fabrica';
 import { catalogoDeGeracao } from '../world/gerador';
 import { passavel } from '../world/fase';
 
-export const CHEGADAS = ['mago', 'golem', 'necromante', 'guerreiro', 'aventureiro', 'alquimista', 'alvorada'] as const;
+export const CHEGADAS = ['mago', 'golem', 'necromante', 'guerreiro', 'aventureiro', 'alquimista', 'alvorada', 'chefe'] as const;
 export type Chegada = (typeof CHEGADAS)[number];
 export const ehChegada = (v: string): v is Chegada => (CHEGADAS as readonly string[]).includes(v);
 
@@ -85,6 +85,13 @@ export function trazer(quem: Chegada, estado: EstadoJogo, ctx: ContextoSimulacao
   if (quem === 'alvorada') {
     estado.objetos.push({ objetoId: 'encontro_emissario_ensaio', tipo: 'npc', ref: 'andarilho:ensaio', x, y, valor: 0, modo: 'abs', geracao: 0, itemId: 'gente', efeito: null } as unknown as EstadoJogo['objetos'][number]);
     return null;
+  }
+  if (quem === 'chefe') {
+    const preset = conteudo.presets.get('monarca_de_geodo');
+    if (!preset) return null;
+    const chefe = criarInimigo(preset, 'chegada-chefe', x, y, ctx.balance, { nivel: 40 });
+    estado.entidades.push(chefe);
+    return chefe;
   }
   const classe = conteudo.classes.get(quem === 'golem' ? 'mago' : quem);
   if (!classe) return null;
