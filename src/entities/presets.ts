@@ -4,6 +4,7 @@
 
 import { ehObjeto, Leitor, type Objeto } from '../core/validar';
 import { formulaValida } from '../combat/dados';
+import type { RetaDoNivel } from '../combat/poder-base';
 import { ehElemento, type Elemento } from '../combat/elementos';
 import { MAGIAS_DA_ESPECIE, type TipoDeMagia } from '../combat/segredos-especie';
 import { lerPassiva, type Passiva } from '../combat/habilidades';
@@ -129,8 +130,8 @@ export interface ClasseJogador {
   descricao: string;
   /** Marco 18 (D-068): o quanto a Destreza rende na recarga do básico (o arqueiro rende mais); null = o padrão. */
   destreza: PerfilDestreza | null;
-  /** Marco 39 (D-148): o poder base da classe em % (o dano das skills de cada classe parte de bases diferentes). */
-  poderPct: number;
+  /** 25/12/2026 (D-246): o bônus de dano do nível, uma reta por classe com a razão de cada trecho. */
+  bonusDoNivel: RetaDoNivel;
   /** Marco 39 (12/11/2026, D-151): a runa que já vem nos encaixes das skills de classe e das ultimates. */
   runaPadrao: 'fisico' | Elemento;
   /** Marco 24 (D-094): as 8 skills exclusivas (teclas 1–2), as 2 que a classe já sabe e a geral inicial. */
@@ -266,6 +267,28 @@ function lerRenomeadas(l: Leitor, v: unknown): Record<string, string> {
   return Object.fromEntries(Object.keys(o).map((antiga) => [antiga, l.texto(o, antiga)]));
 }
 
+/**
+ * 25/12/2026 (D-246): a reta do bônus de dano. Os trechos `[desde, razao]` começam no nível 1 e sobem de nível, e a
+ * razão nunca é negativa (subir de nível não pode tirar dano).
+ */
+function lerBonusDoNivel(l: Leitor, v: unknown): RetaDoNivel {
+  const o = l.objeto(v, 'bonusDoNivel');
+  const inicio = l.numero(o, 'inicio', { min: 0, max: 100 });
+  const porNivel: [number, number][] = [];
+  for (const par of l.lista(o, 'porNivel')) {
+    const [desde, razao] = Array.isArray(par) ? (par as unknown[]) : [];
+    if (typeof desde !== 'number' || !Number.isInteger(desde) || typeof razao !== 'number' || !(razao >= 0 && razao <= 20)) {
+      l.erro('bonusDoNivel.porNivel precisa ser uma lista de [nível, razão de 0 a 20]');
+      continue;
+    }
+    const anterior = porNivel[porNivel.length - 1]?.[0];
+    if (anterior === undefined ? desde !== 1 : desde <= anterior) l.erro('bonusDoNivel.porNivel precisa começar no nível 1 e subir de nível');
+    porNivel.push([desde, razao]);
+  }
+  if (porNivel.length === 0) l.erro('bonusDoNivel.porNivel precisa de ao menos um trecho');
+  return { inicio, porNivel };
+}
+
 function lerPerfilDestreza(l: Leitor, v: unknown): PerfilDestreza {
   const o = l.objeto(v, 'destreza');
   return {
@@ -300,7 +323,7 @@ export function lerClasses(json: unknown): { classes: Map<string, ClasseJogador>
       modelo: o.modelo === undefined ? 'aventureiro' : l.texto(o, 'modelo'),
       descricao: o.descricao === undefined ? '' : l.texto(o, 'descricao'),
       destreza: o.destreza === undefined ? null : lerPerfilDestreza(l, o.destreza),
-      poderPct: o.poderPct === undefined ? 100 : l.numero(o, 'poderPct', { min: 10, max: 300 }),
+      bonusDoNivel: lerBonusDoNivel(l, o.bonusDoNivel),
       runaPadrao: lerRunaPadrao(l, o.runaPadrao),
       exclusivas: o.exclusivas === undefined ? [] : l.listaDeTextos(o, 'exclusivas'),
       iniciais: o.iniciais === undefined ? [] : l.listaDeTextos(o, 'iniciais'),

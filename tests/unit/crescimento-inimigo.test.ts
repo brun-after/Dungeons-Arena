@@ -17,8 +17,8 @@ describe('crescimento do inimigo por nível', () => {
   it('antecipa cinco pontos de Constituição até o nível 10 e reencontra a curva anterior no 15', () => {
     const b = BALANCE_PADRAO;
     const anterior = { ...b, inimigos: { ...b.inimigos, crescimento: [
-      { atributo: 'constituicao' as const, porNivel: 4, aPartirDoNivel: 2 },
-      { atributo: 'constituicao' as const, porNivel: 2, aPartirDoNivel: 6 },
+      { atributo: 'constituicao' as const, porNivel: 4, aPartirDoNivel: 2, reto: true },
+      { atributo: 'constituicao' as const, porNivel: 2, aPartirDoNivel: 6, reto: true },
     ] } };
     for (let n = 1; n <= 100; n++) {
       const antes = atributosDoInimigo(n, anterior).constituicao;

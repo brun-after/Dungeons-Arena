@@ -1,8 +1,9 @@
 # O Mundo: guia do modo
 
-**Versão:** 1.19 · **Data:** 24/12/2026
+**Versão:** 1.20 · **Data:** 25/12/2026
 
 > **Histórico**
+> - **1.20 (25/12/2026)** — D-246: a vida das criaturas cresce o mesmo tanto por nível até o 100, junto do bônus de dano das classes.
 > - **1.19 (24/12/2026)** — D-242: o entardecer e o amanhecer em 4 minutos e numa curva suave, com a visão dos inimigos encolhendo junto.
 > - **1.18 (24/12/2026)** — Cada nível do Mundo exige 50% mais XP. Criaturas mais fracas rendem 8% a menos por nível de diferença, com mínimo de 0,5 XP. Os contratos e os abates de inimigos do mesmo nível ou acima mantêm as recompensas anteriores.
 > - **1.17 (23/12/2026)** — D-235: o XP do monstro pelo nível dele, com bônus para os que estão acima do seu, e o ritmo de subida próprio do Mundo.
@@ -482,7 +483,8 @@ desbloqueio, os guardiões das masmorras e as opções de resposta a cada encont
 - **A faixa de nível.** A fenda pode trocar uma criatura comum fora da faixa por outra da sua dimensão.
   O chefe mantém a espécie escolhida e assume o nível do encontro.
 - **Constituição.** Entre os níveis 6 e 10, os inimigos ganham sete pontos por nível. Entre 11 e 15,
-  ganham cinco. Do nível 16 em diante, voltam a ganhar seis antes do ajuste de rendimento dos níveis altos.
+  ganham cinco. Do nível 16 ao 100, voltam a ganhar seis em
+  todo nível (D-246); só o ataque segue com o rendimento menor dos níveis altos.
 - **Habilidades.** As 36 espécies comuns têm uma técnica de classe própria além do ataque básico.
   As habilidades comuns são fixas por espécie e liberadas por nível. O Monstruário revela a sequência após o abate,
   junto da resposta tática. As fichas de espécies com general mostram seus atributos e as masmorras que ele guarda.

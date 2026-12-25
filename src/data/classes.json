@@ -1,10 +1,10 @@
 {
-  "versao": 6,
+  "versao": 7,
   "classes": [
     {
       "id": "aventureiro",
       "runaPadrao": "terra",
-      "poderPct": 60,
+      "bonusDoNivel": { "inicio": 8, "porNivel": [[1, 2], [10, 3], [20, 1.4]] },
       "nome": "Druida",
       "hpBase": 47,
       "defesa": 3,
@@ -64,7 +64,7 @@
     {
       "id": "guerreiro",
       "runaPadrao": "fisico",
-      "poderPct": 100,
+      "bonusDoNivel": { "inicio": 14, "porNivel": [[1, 3], [10, 1.1], [50, 0.9]] },
       "nome": "Guerreiro",
       "hpBase": 45,
       "defesa": 3,
@@ -118,6 +118,7 @@
     {
       "id": "mago",
       "runaPadrao": "fogo",
+      "bonusDoNivel": { "inicio": 14, "porNivel": [[1, 2.8], [10, 0.9], [40, 1.2]] },
       "nome": "Mago",
       "hpBase": 55,
       "defesa": 1,
@@ -172,7 +173,7 @@
     {
       "id": "arqueiro",
       "runaPadrao": "raio",
-      "poderPct": 88,
+      "bonusDoNivel": { "inicio": 14, "porNivel": [[1, 3.6], [10, 1.5], [40, 1.1]] },
       "nome": "Arqueiro",
       "hpBase": 55,
       "defesa": 2,
@@ -227,6 +228,7 @@
     {
       "id": "necromante",
       "runaPadrao": "trevas",
+      "bonusDoNivel": { "inicio": 14, "porNivel": [[1, 3.4], [10, 2]] },
       "nome": "Necromante",
       "hpBase": 62,
       "defesa": 1,
@@ -281,7 +283,7 @@
     {
       "id": "alquimista",
       "runaPadrao": "veneno",
-      "poderPct": 96,
+      "bonusDoNivel": { "inicio": 13, "porNivel": [[1, 3], [10, 1.1]] },
       "nome": "Alquimista",
       "hpBase": 68,
       "defesa": 1,
@@ -330,7 +332,7 @@
     {
       "id": "tecnoartifice",
       "runaPadrao": "psiquico",
-      "poderPct": 96,
+      "bonusDoNivel": { "inicio": 13, "porNivel": [[1, 3], [10, 1]] },
       "nome": "Artífice",
       "hpBase": 66,
       "defesa": 1,

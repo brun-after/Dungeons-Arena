@@ -1,8 +1,9 @@
 // Poder base (marco 39, 12/11/2026, D-148). No modelo novo, o dano do personagem não vem mais dos atributos: vem do
-// nível (esta curva), da arma (o dado e a cadência do básico de cada arma), dos itens (o % de dano pelo nível e pela
-// raridade) e do domínio (o atributo de classe nas skills de classe). Os atributos enchem o pentagrama de estilos, e
-// os estilos multiplicam (dano, área, cadência, invocações, vida, recuperação, reforço aos aliados).
-// Os inimigos, as invocações e os mortos continuam na fórmula de atributos de antes (o equilíbrio deles está medido).
+// nível (a reta de cada classe, D-246), da arma (o dado e a cadência do básico de cada arma), dos itens (o % de dano
+// pelo nível e pela raridade) e do domínio (a classe nos estilos). Os atributos enchem o pentagrama de estilos, e os
+// estilos multiplicam (dano, área, cadência, invocações, vida, recuperação, reforço aos aliados).
+// Os inimigos e as invocações continuam na fórmula de atributos de antes; os mortos do Necromante ganham os atributos
+// pela reta do dono (magias-horda.ts, D-246).
 // Puro.
 
 import type { Balance, ContextoSimulacao } from '../core/contexto';
@@ -11,11 +12,6 @@ import { efeitosDeEstiloDe, type EfeitosDeEstilo } from '../progression/estilos'
 import type { Habilidade } from './habilidades';
 
 export interface RegrasPoderBase {
-  /**
-   * O bônus fixo do golpe pelo nível: pontos `[nível, bônus]`, ligados em linha reta (cresce rápido no começo, como a
-   * build focada de antes, e devagar depois do 30, onde entram os itens e o domínio).
-   */
-  curvaBonus: readonly (readonly [number, number])[];
   /** O multiplicador da rolagem cresce tanto % por nível útil acima do 1. */
   rolagemPorNivelPct: number;
   /** A potência dos efeitos (duração e valor de estados, escudos, curas periódicas) por nível útil, com teto. */
@@ -28,7 +24,27 @@ export interface RegrasPoderBase {
   suporteNaPotenciaPct: number;
 }
 
-/** O nível que conta para o poder: inteiro até `nivelPleno`, com rendimento menor acima. */
+/**
+ * 25/12/2026 (D-246): o bônus fixo do golpe é uma reta por classe, nível a nível até o 100 (`classes.json →
+ * bonusDoNivel`). `inicio` é o bônus no nível 1, e cada par `[desde, razao]` diz quanto a classe ganha por nível a
+ * partir dali, até a próxima virada. É a razão que acelera ou freia o crescimento de cada classe.
+ */
+export interface RetaDoNivel {
+  inicio: number;
+  porNivel: readonly (readonly [number, number])[];
+}
+
+/** O bônus exato da reta (sem arredondar): a soma do que cada trecho já percorrido rendeu. */
+export function bonusDaReta(reta: RetaDoNivel, nivel: number): number {
+  let bonus = reta.inicio;
+  for (const [i, [desde, razao]] of reta.porNivel.entries()) {
+    const ate = Math.min(nivel, reta.porNivel[i + 1]?.[0] ?? nivel);
+    bonus += razao * Math.max(0, ate - desde);
+  }
+  return bonus;
+}
+
+/** O nível que conta para a rolagem e a potência: inteiro até `nivelPleno`, com rendimento menor acima. */
 export function nivelUtil(nivel: number, r: RegrasPoderBase): number {
   return nivel <= r.nivelPleno ? nivel : r.nivelPleno + ((nivel - r.nivelPleno) * r.acimaPct) / 100;
 }
@@ -39,28 +55,20 @@ export interface PoderDoGolpe {
   potencia: number;
 }
 
-/** A curva em linha reta entre os pontos (antes do primeiro e depois do último, o valor da ponta). */
-export function naCurva(curva: readonly (readonly [number, number])[], x: number): number {
-  const primeiro = curva[0];
-  if (!primeiro) return 0;
-  if (x <= primeiro[0]) return primeiro[1];
-  for (let i = 1; i < curva.length; i++) {
-    const a = curva[i - 1];
-    const b = curva[i];
-    if (a && b && x <= b[0]) return a[1] + ((b[1] - a[1]) * (x - a[0])) / Math.max(1e-9, b[0] - a[0]);
-  }
-  return curva[curva.length - 1]?.[1] ?? 0;
-}
-
-/** O poder base de quem tem ficha, pelo nível (e o `poderPct` da classe no bônus fixo). */
-export function poderBase(nivel: number, b: Balance, poderPct = 100): PoderDoGolpe {
+/** A rolagem e a potência que o nível dá, iguais para todas as classes. */
+export function rolagemDoNivel(nivel: number, b: Balance): Omit<PoderDoGolpe, 'bonus'> {
   const r = b.poderBase;
   const n = Math.max(0, nivelUtil(nivel, r) - 1);
   return {
-    bonus: Math.floor((naCurva(r.curvaBonus, nivel) * poderPct) / 100),
     multRolagem: 1 + (r.rolagemPorNivelPct * n) / 100,
     potencia: Math.min(r.potenciaMax, 1 + (r.potenciaPorNivelPct * n) / 100),
   };
+}
+
+/** O poder base de quem tem ficha, pelo nível e pela reta da classe. */
+export function poderBase(nivel: number, ctx: Pick<ContextoSimulacao, 'balance' | 'conteudo'>, classeId: string): PoderDoGolpe {
+  const reta = ctx.conteudo.classes.get(classeId)?.bonusDoNivel;
+  return { bonus: reta ? Math.round(bonusDaReta(reta, nivel)) : 0, ...rolagemDoNivel(nivel, ctx.balance) };
 }
 
 /** A habilidade conta como de área para o estilo (dano em área)? */

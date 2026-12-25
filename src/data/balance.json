@@ -19,8 +19,8 @@
   },
   "arremesso": { "limite": 21, "primeiraPct": 60, "adicionalPct": 15, "tetoPct": 120, "ricochetePct": 50 },
   "dragoes": { "alturaAtlas": 3.3, "larguraAtlas": 8, "alturaMin": 1.1, "alturaMax": 2.2, "nivelMax": 100, "folgaCorredor": 1, "salaMin": 12, "salaPorCorredor": 3, "salaExtra": 4, "areaPorSala": 2 },
-  "necromancia": { "caster": { "danoPct": 10, "bonusPorIntPct": 1, "bonusMaxPct": 50, "bonusCombinadoMaxPct": 100, "alvosMax": 3, "recargaMinMs": 1500 }, "ataquesPorInvocacao": 12, "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": 75, "servosExtras": 8, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
-  "versao": 40,
+  "necromancia": { "caster": { "danoPct": 10, "bonusPorIntPct": 1, "bonusMaxPct": 50, "bonusCombinadoMaxPct": 100, "alvosMax": 3, "recargaMinMs": 1500 }, "ataquesPorInvocacao": 12, "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": 75, "servosExtras": 8, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "poderInicial": 8, "poderDaRetaPct": 40, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
+  "versao": 41,
   "ajustesClasses": {
     "tecnoartifice": {
       "_doc": "Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice (combat/artifice/). Guia em docs/ARTIFICE.md.",
@@ -507,7 +507,7 @@
     "rampaMaxPct": 50,
     "cascataDominacao": 1
   },
-  "poderBase": { "curvaBonus": [[1, 14], [5, 28], [10, 42], [20, 54], [30, 65], [100, 86]], "rolagemPorNivelPct": 3, "potenciaPorNivelPct": 2, "potenciaMax": 1.6, "nivelPleno": 30, "acimaPct": 0, "suporteNaPotenciaPct": 50 },
+  "poderBase": { "rolagemPorNivelPct": 3, "potenciaPorNivelPct": 2, "potenciaMax": 1.6, "nivelPleno": 30, "acimaPct": 0, "suporteNaPotenciaPct": 50 },
   "vinculo": { "barraPct": 50, "usoPct": 30, "itensPct": 20, "usoSaturacao": 12, "usoMeiaVidaS": 240, "fraquezaPct": 10, "resistenciaMaxPct": 30, "resistenciaMaxFisicoPct": 0, "expoente": 0.6, "penetracaoPct": 60 },
   "estilos": { "pontosMax": 90, "itemTetoPct": 20, "itemEscalaMinPct": 30, "despertarPct": 25, "formaInicioPct": 10, "formaPlenaPct": 100, "inclinacaoPct": 15, "focoMarcaPct": 200, "focoGanchoPct": 100 },
   "atributos": {
@@ -675,10 +675,10 @@
   },
   "inimigos": {
     "crescimento": [
-      { "atributo": "constituicao", "porNivel": 4, "aPartirDoNivel": 2 },
+      { "atributo": "constituicao", "porNivel": 4, "aPartirDoNivel": 2, "reto": true },
       { "atributo": "constituicao", "porNivel": 3, "aPartirDoNivel": 6, "ateNivel": 10 },
       { "atributo": "constituicao", "porNivel": 1, "aPartirDoNivel": 11, "ateNivel": 15 },
-      { "atributo": "constituicao", "porNivel": 2, "aPartirDoNivel": 16 },
+      { "atributo": "constituicao", "porNivel": 2, "aPartirDoNivel": 16, "reto": true },
       { "atributo": "vontade", "porNivel": 1, "aPartirDoNivel": 2 },
       { "atributo": "inteligencia", "porNivel": 1, "aPartirDoNivel": 3 },
       { "atributo": "destreza", "porNivel": 1, "aPartirDoNivel": 7 },

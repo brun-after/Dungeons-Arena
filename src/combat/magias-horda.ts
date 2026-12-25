@@ -9,6 +9,7 @@ import { ehBasico, fatorDosServos } from './basico';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { ataqueDoMorto } from './sintonia-necromante';
 import { limiteDaHorda } from './reserva-necromante';
+import { bonusDaReta } from './poder-base';
 
 export const DISPARO_DA_HORDA = 'toque_funesto';
 
@@ -71,8 +72,15 @@ export function magiasDaHorda(ctx: ContextoSimulacao, morto: Entidade, dono: Ent
 const inteligenciaExtra = (ctx: ContextoSimulacao, dono: Entidade) =>
   Math.max(0, pontosUteis(dono.atributos.inteligencia, ctx.balance) - 10);
 
+/**
+ * 25/12/2026 (D-246): os mortos crescem pela mesma reta do dono. Começam em `poderInicial` e ganham
+ * `poderDaRetaPct`% do que o bônus dele ganhou desde o nível 1 (antes, meio ponto por nível, fora da reta).
+ */
 function poderBaseDoMorto(ctx: ContextoSimulacao, dono: Entidade): number {
-  return 8 + Math.floor(dono.nivel / 2) + Math.floor(inteligenciaExtra(ctx, dono) * ctx.balance.necromancia.atributoPorInt);
+  const r = ctx.balance.necromancia;
+  const reta = ctx.conteudo.classes.get(dono.classeId ?? dono.bolsa?.classeId ?? '')?.bonusDoNivel;
+  const ganho = reta ? bonusDaReta(reta, dono.nivel) - reta.inicio : 0;
+  return r.poderInicial + Math.round((ganho * r.poderDaRetaPct) / 100) + Math.floor(inteligenciaExtra(ctx, dono) * r.atributoPorInt);
 }
 
 /** Tanto os reanimados como os mortos das habilidades usam a força do dono no ataque básico. */
