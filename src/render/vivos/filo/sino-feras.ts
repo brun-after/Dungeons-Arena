@@ -302,7 +302,6 @@ function ceuPreso(luz: number): THREE.MeshStandardMaterial {
  * ouro velho gravados, as garras que seguram o globo, os ponteiros de lâmina e as estrelas menores em gaiolas. */
 export function ceuCativo(): Fera {
   const { grupo, raiz } = raizDe();
-  const s = metaisDoSino();
   const LUZ = 0x8b86ff;
   const ouro = metal('#b5862a', 832, 0.95, 0.42), escuro = metal('#141f5c', 833, 0.8, 0.4), aco = metal('#8b98c4', 834, 0.92, 0.36);
   const nomes = gravado(metal('#122686', 838, 0.7, 0.36), 0xf2c04a, 0.8, 835, 4, [6, 1]), estrela = aceso(0xa9a4ff, 1);

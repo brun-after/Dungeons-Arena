@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.11 · **Data:** 24/12/2026
+**Versão:** 2.12 · **Data:** 24/12/2026
 
 > **Histórico**
+> - **2.12 (24/12/2026)** — D-243. Os dez guardiões de O Último Sino refeitos no estilo dos outros chefes, cada um com uma cor forte e própria, e as criaturas da campanha com os pés no chão no mundo em 3D.
 > - **2.11 (24/12/2026)** — D-242. O entardecer não trava mais o jogo, a luz do dia muda numa curva só, e a visão dos inimigos encolhe junto com ela.
 > - **2.09 (24/12/2026)** — D-240. A magia e a roupa de quem chega compilam fora do quadro: o Mago tomado pelo elemento, o Necromante com a horda e o emissário da alvorada não travam mais quem está perto.
 > - **2.08 (23/12/2026)** — D-239. O Artífice, a sétima classe: construtos que se vestem ou se plantam, runas da tecnomagia e 21 máquinas que lutam sozinhas.
@@ -7002,6 +7003,35 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-243 — Os guardiões de O Último Sino no estilo do jogo (24/12/2026)
+
+**O problema.** Os dez chefes da campanha (PR 360) nasceram de esferas e tubos de cor chapada, com cabeça grande e olhos
+redondos: pareciam bonecos de massinha ao lado dos governantes das dimensões, que têm proporção de gente, pano pesado e
+metal gasto. No mundo em 3D havia ainda um defeito: a origem do modelo era o meio do corpo, e os dezesseis inimigos da
+campanha apareciam enterrados até a cintura.
+
+**As decisões.**
+
+- **Sete são gente, três são feras.** Orvel, Haldora, Malco, Ulmar, a Oitava Bandeira, Neris e Vael'Thor vestem o mesmo
+  esqueleto dos outros chefes (`filo/sino-a.ts` e `sino-b.ts`, com as peças em `sino-pecas.ts`) e usam os clipes da
+  biblioteca. O Devorador de Ecos, Téssaro e a Cerva são geometria própria (`filo/sino-feras.ts`), com as peças de cada
+  pivô fundidas por material. A silhueta de cada um vem da história dele no Monstruário.
+- **Uma cor forte por chefe**, a pedido: nada de marrom nem de tom apagado. Orvel é roxo com a pena de marfim; Haldora,
+  azul-gelo; Malco, esmeralda; o Devorador, violeta quase negro com veios magenta; Ulmar, brasa e cinábrio; a Bandeira,
+  prata e escarlate; Neris, turquesa com o barco coral; Téssaro, ouro e lápis-lazúli; a Cerva, azul-noite rachada em
+  ouro, com a galhada branca; Vael'Thor, preto, ouro e rubro. O acabamento continua sombrio: tons de joia, metal gasto e
+  uma luz só por chefe. As calças do traje, que saíam marrons, ganharam o campo `calca` em `PecaSombria`.
+- **Tamanho dos outros chefes.** De 1,35 a 2,15 células de altura (eram de 1,95 a 3,3). O raio, a vida e o alcance não mudaram.
+- **A arma grande descansa na mão** (`jeito: 'pesada'`): parado em pé, com o golpe de espada da biblioteca.
+- **As seis criaturas comuns** seguem com o desenho delas, agora com a origem no chão (`filo/vespera.ts`).
+- **Os atlas** dos dez saem do gerador geral (`tools/sprites/render.ts --so ...`), que passou a dar pele ao pano de dois
+  ossos por vértice; `tools/atlas-vespera.mjs` fica só com as comuns.
+- **De passagem, um defeito antigo**: os chefes de espada em corpo de mago ou de necromante (o Rei das Fagulhas, o
+  Apagador, o Monarca de Geodo, o Almirante dos Ventos e o Rei das Máscaras) pediam o clipe `Sword_Idle`, que esses
+  modelos não têm, e ficavam parados de braços abertos. O clipe entrou no `golpes-extras.glb`.
+- **Conferência**: `?bench=chefes` (`&so=`, `&poses=`, `&giros=`) mostra cada chefe no palco vivo, e
+  `?bench=mundo&chefes=<id>,<id>` põe até doze deles em volta do jogador, na luz e na escala da partida.
 
 ## D-242 — O entardecer sem travada, em curva, com a visão junto (24/12/2026)
 
