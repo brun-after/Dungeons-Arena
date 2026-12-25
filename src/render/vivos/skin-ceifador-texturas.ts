@@ -125,6 +125,19 @@ export function desfazer(semente: number, desde: number, borda: boolean, mapa: T
   return recorte;
 }
 
+/**
+ * 24/12/2026 (D-241): cada material só nasce, com as telas dele, quando uma peça o usa. O Servo veste metade dos do
+ * Ceifador, e pintar todos de uma vez levava 60 ms no quadro em que ele chegava.
+ */
+function sobDemanda<T extends Record<string, () => THREE.Material>>(fabricas: T): { readonly [K in keyof T]: ReturnType<T[K]> } {
+  const saida = {};
+  for (const [nome, criar] of Object.entries(fabricas)) {
+    let pronto: THREE.Material | undefined;
+    Object.defineProperty(saida, nome, { enumerable: true, get: () => (pronto ??= criar()) });
+  }
+  return saida as { readonly [K in keyof T]: ReturnType<T[K]> };
+}
+
 /** Os materiais do Ceifador; `faixas` são as alturas (v da tela) das faixas de bordado do casaco. */
 export function materiaisDoCeifador(faixas: readonly (readonly [number, number])[]) {
   const pano = (escuro: string, claro: string, semente: number, rasgo?: number, dobras = 9) =>
@@ -136,29 +149,29 @@ export function materiaisDoCeifador(faixas: readonly (readonly [number, number])
   const emTrevas = (map: THREE.CanvasTexture, semente: number, desde: number, borda = false) => ventoso(new THREE.MeshStandardMaterial({
     map, roughness: 0.92, side: DUPLO, alphaMap: desfazer(semente, desde, borda, map), alphaTest: 0.5,
   }));
-  return {
-    casaco: emTrevas(texturaDoCasaco(faixas), 418, 0.7),
-    tunica: pano('#100c11', '#2c252c', 421, 0.92, 12),
-    sobressaia: emTrevas(tecido('#151117', '#3e353e', 423, 6), 424, 0.55, true),
-    capeleta: emTrevas(tecido('#18141a', '#4a4049', 427, 10), 428, 0.62, true),
-    capa: emTrevas(tecido('#141016', '#3a3139', 425, 8), 426, 0.45, true),
-    manga: pano('#19151b', '#463c45', 431, 0.8, 7),
-    mangaDentro: pano('#100d12', '#2a242a', 433, undefined, 10),
-    capuz: pano('#18141a', '#433a43', 441, undefined, 8),
-    gola: pano('#1d181e', '#504650', 451, 0.93, 10),
-    fita: pano('#1c171d', '#463d46', 471, 0.65, 5),
-    acabamento: ventoso(new THREE.MeshStandardMaterial({ map: texturaDoAcabamento(), roughness: 0.7, metalness: 0.15, side: DUPLO })),
-    tabardo: ventoso(new THREE.MeshStandardMaterial({ map: filigrana('#110c10', '#7a6c78', 461, { densidade: 1.5 }), roughness: 0.88, side: DUPLO, alphaMap: rasgos(468, 0.9, 7), alphaTest: 0.5 })),
+  return sobDemanda({
+    casaco: () => emTrevas(texturaDoCasaco(faixas), 418, 0.7),
+    tunica: () => pano('#100c11', '#2c252c', 421, 0.92, 12),
+    sobressaia: () => emTrevas(tecido('#151117', '#3e353e', 423, 6), 424, 0.55, true),
+    capeleta: () => emTrevas(tecido('#18141a', '#4a4049', 427, 10), 428, 0.62, true),
+    capa: () => emTrevas(tecido('#141016', '#3a3139', 425, 8), 426, 0.45, true),
+    manga: () => pano('#19151b', '#463c45', 431, 0.8, 7),
+    mangaDentro: () => pano('#100d12', '#2a242a', 433, undefined, 10),
+    capuz: () => pano('#18141a', '#433a43', 441, undefined, 8),
+    gola: () => pano('#1d181e', '#504650', 451, 0.93, 10),
+    fita: () => pano('#1c171d', '#463d46', 471, 0.65, 5),
+    acabamento: () => ventoso(new THREE.MeshStandardMaterial({ map: texturaDoAcabamento(), roughness: 0.7, metalness: 0.15, side: DUPLO })),
+    tabardo: () => ventoso(new THREE.MeshStandardMaterial({ map: filigrana('#110c10', '#7a6c78', 461, { densidade: 1.5 }), roughness: 0.88, side: DUPLO, alphaMap: rasgos(468, 0.9, 7), alphaTest: 0.5 })),
     // a fumaça preta que o traje solta (era um fantasma claro; 06/11/2026: tudo vira trevas)
-    fumaca: ventoso(new THREE.MeshBasicMaterial({ color: 0x08060b, transparent: true, opacity: 0.35, depthWrite: false, side: DUPLO })),
-    couro: new THREE.MeshStandardMaterial({ color: 0x2a1d1c, roughness: 0.62, metalness: 0.05, side: DUPLO }),
-    cordao: new THREE.MeshStandardMaterial({ color: 0x4e3e3c, roughness: 0.9 }),
-    latao: metal('#7d6f68', 619, 0.9, 0.36),
-    ferro: metal('#2c282d', 631, 0.85, 0.5),
-    placa: new THREE.MeshStandardMaterial({ map: filigrana('#2e282d', '#958592', 401, { densidade: 1.1, manchas: 40 }), metalness: 0.85, roughness: 0.4, side: DUPLO }),
-    osso: new THREE.MeshStandardMaterial({ color: 0xd8cdd0, roughness: 0.55 }),
+    fumaca: () => ventoso(new THREE.MeshBasicMaterial({ color: 0x08060b, transparent: true, opacity: 0.35, depthWrite: false, side: DUPLO })),
+    couro: () => new THREE.MeshStandardMaterial({ color: 0x2a1d1c, roughness: 0.62, metalness: 0.05, side: DUPLO }),
+    cordao: () => new THREE.MeshStandardMaterial({ color: 0x4e3e3c, roughness: 0.9 }),
+    latao: () => metal('#7d6f68', 619, 0.9, 0.36),
+    ferro: () => metal('#2c282d', 631, 0.85, 0.5),
+    placa: () => new THREE.MeshStandardMaterial({ map: filigrana('#2e282d', '#958592', 401, { densidade: 1.1, manchas: 40 }), metalness: 0.85, roughness: 0.4, side: DUPLO }),
+    osso: () => new THREE.MeshStandardMaterial({ color: 0xd8cdd0, roughness: 0.55 }),
     // o rosto é só escuridão (06/11/2026: sem olhos nem dentes)
-    vazio: new THREE.MeshBasicMaterial({ color: 0x030204, side: DUPLO }),
-  };
+    vazio: () => new THREE.MeshBasicMaterial({ color: 0x030204, side: DUPLO }),
+  });
 }
 export type MateriaisDoCeifador = ReturnType<typeof materiaisDoCeifador>;

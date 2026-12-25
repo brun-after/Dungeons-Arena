@@ -196,7 +196,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       chaos.quadro(areas, q.agoraMs, q.escuro.nivel);
       destrocos.finalizar();
       retorta.quadro(q.estado, q.agoraMs, vista, q.jogador, q.miraAlquimica, o.reduzido?.() ?? false);
-      vivos.antesDoQuadro(q.escuro.nivel);
+      vivos.antesDoQuadro(q.escuro.nivel, foco);
       placas.antesDoQuadro();
       acampamentos.quadro(q.estado, a, q.agoraMs);
       arvores.quadro(q.estado, vista, q.agoraMs, q.alcance);
@@ -211,7 +211,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
     contagem: () => {
       const info = palco.renderer.info;
       const r = regioes.contagem();
-      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), tecnomagia: vivos.artifice.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
+      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), ...vivos.preparo(), tecnomagia: vivos.artifice.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
     },
     destruir: () => {
       encantos.destruir();

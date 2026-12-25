@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PACOTE, type FilaDeProgramas } from './fila-de-programas';
 import pacote from '../../assets/animais-astrais.bin?url';
 import { ANIMAIS, type Animal } from '../../combat/druida/dados';
 
@@ -99,16 +100,16 @@ export class AnimaisAstrais {
 
   constructor(private readonly cena: THREE.Scene) {}
 
-  preparar(renderer: THREE.WebGLRenderer, camera: THREE.Camera): Promise<void> | undefined {
+  preparar(fila: Pick<FilaDeProgramas, 'aquecer'>): Promise<void> | undefined {
     if (this.iniciado || this.destruido) return;
     this.iniciado = this.preparando = true;
-    return this.carregar(renderer, camera);
+    return this.carregar(fila);
   }
 
   /** Lido de novo depois de cada espera: a cena pode ter acabado no meio dela. */
   private encerrado(): boolean { return this.destruido; }
 
-  private async carregar(renderer: THREE.WebGLRenderer, camera: THREE.Camera) {
+  private async carregar(fila: Pick<FilaDeProgramas, 'aquecer'>) {
     try {
       const resposta = await fetch(pacote);
       if (!resposta.ok) throw Error('Pacote astral indisponível');
@@ -116,7 +117,7 @@ export class AnimaisAstrais {
       if (this.destruido) return;
       const modelos = ler(dados);
       const lobo = modelos.get('lobo');
-      if (lobo) await renderer.compileAsync(this.criar(lobo.geo), camera, this.cena);
+      if (lobo) await fila.aquecer({ raiz: null, distancia: 0 }, [this.criar(lobo.geo)], PACOTE.detalhe);
       // Só agora: com os modelos à mão antes do programa, o primeiro desenho parava a página até ele compilar.
       if (this.encerrado()) for (const m of modelos.values()) m.geo.dispose();
       else this.modelos = modelos;

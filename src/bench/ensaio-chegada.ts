@@ -3,7 +3,9 @@
 //   ?bench=mundo&classe=guerreiro&chega=mago               o Mago tomado pelo elemento (`&dupla=1`: dois elementos)
 //   ?bench=mundo&chega=necromante                          o Necromante com a horda inteira
 //   `golem` (o golem sagrado da Forja), `guerreiro` (no Frenesi), `aventureiro` (na Disparada astral), `alquimista`
-//   (com frascos no chão) e `alvorada` (o emissário) completam a lista; vários separados por vírgula chegam em fila.
+//   (com frascos no chão), `alvorada` (o emissário) e `chefe` completam a lista; vários separados por vírgula chegam em fila.
+//   25/12/2026: o id de qualquer inimigo também serve (`&chega=sino_vaelthor,sino_raspa`), e `&antes=3000` o põe por
+//   perto, fora da vista, esse tempo antes de chegar (o corpo deve vir pronto, D-244).
 // `&em=` diz quando chega o primeiro e `&cada=` quanto dura cada um (ms). O pior quadro de cada chegada fica em
 // `window.__chegadas`.
 
@@ -15,17 +17,17 @@ import type { Conteudo } from '../core/conteudo';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
-import type { Entidade } from '../entities/entidade';
+import { posicionar, type Entidade } from '../entities/entidade';
 import { criarInimigo, criarJogador } from '../entities/fabrica';
 import { catalogoDeGeracao } from '../world/gerador';
 import { passavel } from '../world/fase';
 
-export const CHEGADAS = ['mago', 'golem', 'necromante', 'guerreiro', 'aventureiro', 'alquimista', 'alvorada'] as const;
+export const CHEGADAS = ['mago', 'golem', 'necromante', 'guerreiro', 'aventureiro', 'alquimista', 'alvorada', 'chefe'] as const;
 export type Chegada = (typeof CHEGADAS)[number];
 export const ehChegada = (v: string): v is Chegada => (CHEGADAS as readonly string[]).includes(v);
 
 export interface MedidaDaChegada {
-  quem: Chegada;
+  quem: string;
   /** Quando chegou, no relógio da página (performance.now). */
   desdeMs: number;
   /** O maior intervalo entre dois quadros da página durante a visita. */
@@ -41,7 +43,7 @@ const PARA_SEMPRE = 10_000_000;
 const HORDA = 12;
 
 /** O estado da classe que pesa no primeiro desenho. Chamado a cada tick: a medida é do desenho, não do combate. */
-export function manter(quem: Chegada, e: Entidade, estado: EstadoJogo, dupla: string | null): void {
+export function manter(quem: string, e: Entidade, estado: EstadoJogo, dupla: string | null): void {
   e.hp = e.hpMax;
   if (quem === 'mago') {
     e.encarnacao = 'fogo';
@@ -81,10 +83,17 @@ function frasco(dono: Entidade, estado: EstadoJogo, i: number): Bomba {
 }
 
 /** Põe quem chega (e o que vem com ele) no mundo. Devolve a pessoa, ou null para o emissário (que é um objeto). */
-export function trazer(quem: Chegada, estado: EstadoJogo, ctx: ContextoSimulacao, conteudo: Conteudo, x: number, y: number): Entidade | null {
+export function trazer(quem: string, estado: EstadoJogo, ctx: ContextoSimulacao, conteudo: Conteudo, x: number, y: number): Entidade | null {
   if (quem === 'alvorada') {
     estado.objetos.push({ objetoId: 'encontro_emissario_ensaio', tipo: 'npc', ref: 'andarilho:ensaio', x, y, valor: 0, modo: 'abs', geracao: 0, itemId: 'gente', efeito: null } as unknown as EstadoJogo['objetos'][number]);
     return null;
+  }
+  // O golem e o mago daqui são os das classes, mesmo que um inimigo tenha o mesmo id.
+  const preset = quem === 'chefe' ? conteudo.presets.get('monarca_de_geodo') : ehChegada(quem) ? undefined : conteudo.presets.get(quem);
+  if (preset) {
+    const chefe = criarInimigo(preset, `chegada-${quem}`, x, y, ctx.balance, { nivel: 40 });
+    estado.entidades.push(chefe);
+    return chefe;
   }
   const classe = conteudo.classes.get(quem === 'golem' ? 'mago' : quem);
   if (!classe) return null;
@@ -109,9 +118,9 @@ export function trazer(quem: Chegada, estado: EstadoJogo, ctx: ContextoSimulacao
 
 /** Null se a página não pediu o ensaio. O que volta roda uma vez por tick, antes da simulação. */
 export function ensaioDaChegada(estado: EstadoJogo, ctx: ContextoSimulacao, conteudo: Conteudo, jogador: Entidade, params: URLSearchParams): (() => void) | null {
-  const fila = (params.get('chega') ?? '').split(',').filter(ehChegada);
+  const fila = (params.get('chega') ?? '').split(',').filter((v) => ehChegada(v) || conteudo.presets.has(v));
   if (fila.length === 0) return null;
-  const em = Number(params.get('em') ?? 5000), cada = Number(params.get('cada') ?? 8000);
+  const em = Number(params.get('em') ?? 5000), cada = Number(params.get('cada') ?? 8000), antes = Number(params.get('antes') ?? 0);
   const dupla = params.get('dupla') === '1' ? conteudo.sintonia.encarnacoesDuplas.find((d) => d.elementos.includes('fogo'))?.id ?? null : null;
   const lugar = [[2, 0], [0, 2], [2, 2], [-2, 0], [0, -2], [3, 1]].map(([dx = 0, dy = 0]) => ({ x: jogador.x + dx, y: jogador.y + dy })).find((c) => passavel(ctx.fase, c.x, c.y)) ?? jogador;
   const medidas: MedidaDaChegada[] = [];
@@ -137,14 +146,21 @@ export function ensaioDaChegada(estado: EstadoJogo, ctx: ContextoSimulacao, cont
     estado.objetos = estado.objetos.filter((o) => o.objetoId !== 'encontro_emissario_ensaio');
     presente = null;
   };
+  /** Quem já está por perto, fora da vista (17 células para o lado na tela, menos que o alcance de antecipar-corpo.ts). */
+  let espera: { quem: string; e: Entidade | null } | null = null;
   return () => {
-    const vez = Math.floor((estado.tick - inicio - ticksDe(em)) / ticksDe(cada));
+    const passou = estado.tick - inicio - ticksDe(em);
+    const vez = Math.floor(passou / ticksDe(cada));
     const quem = fila[vez];
+    const proximo = antes > 0 ? fila[Math.floor((passou + ticksDe(antes)) / ticksDe(cada))] : undefined;
+    if (proximo && proximo !== quem && espera?.quem !== proximo) espera = { quem: proximo, e: trazer(proximo, estado, ctx, conteudo, jogador.x + 17, jogador.y - 17) };
+    if (espera?.e && espera.quem !== quem) posicionar(espera.e, jogador.x + 17, jogador.y - 17);
     if (vez !== i && vez >= 0) {
       if (i >= 0) sair();
       i = vez;
       if (quem) {
-        presente = trazer(quem, estado, ctx, conteudo, lugar.x, lugar.y);
+        presente = espera?.quem === quem ? espera.e : trazer(quem, estado, ctx, conteudo, lugar.x, lugar.y);
+        if (presente && presente === espera?.e) posicionar(presente, lugar.x, lugar.y);
         desdeMs = ultimoMs = performance.now();
         medidas.push({ quem, desdeMs: Math.round(desdeMs), piorQuadroMs: 0, aosMs: 0, longosMs: [] });
       }

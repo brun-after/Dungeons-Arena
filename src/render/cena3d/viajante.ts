@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { Base } from '../vivos/elenco-vivo';
 
-/** Viajante de capuz para a primeira aparição do jogador em conexão lenta.
+/** Viajante de capuz no lugar da pessoa que ainda não tem corpo (vultos3d.ts, o lote deles).
  * Uma só malha compartilhada por cena, sem textura, esqueleto ou pedido de rede. */
-export function viajante() {
+export function viajante(): THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> {
   const partes: THREE.BufferGeometry[] = [];
   function parte(cor: number, x: number, y: number, z: number, rx: number, ry: number, rz: number, topo?: number) {
     const g = topo === undefined ? new THREE.SphereGeometry(1, 8, 6) : new THREE.CylinderGeometry(topo, 1, 2, 8);
@@ -32,9 +31,5 @@ export function viajante() {
   parte(0x4b6b8c, 0, .966, 0, .155, .173, .16); // capuz
   parte(0x161522, 0, .949, .106, .111, .127, .077);
   for (const lado of [-1, 1]) parte(ouro, lado * .038, .964, .178, .019, .011, .009);
-  const modelo = new THREE.Mesh(mergeGeometries(partes), new THREE.MeshStandardMaterial({ vertexColors: true }));
-  return {
-    nome: 'viajante', modelo, escala: 1, largura: 1, nomesDosOssos: [],
-    clipes: new Map(), pernas: new Map(), tronco: new Map(), pecas: new Map(), montarPeca: () => null,
-  } satisfies Base;
+  return new THREE.Mesh(mergeGeometries(partes), new THREE.MeshStandardMaterial({ vertexColors: true }));
 }

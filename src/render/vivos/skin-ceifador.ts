@@ -21,6 +21,7 @@ import { aoLongo, Corpo, esfera, sorteio, V } from './sombrio-base';
 import { fita, superficie, type Anel } from './skin-pano';
 import { materiaisDoCeifador, type MateriaisDoCeifador as M } from './skin-ceifador-texturas';
 import { fiapos, materiaisDasTrevas, type Pedaco } from './skin-trevas';
+import type { Etapas } from './montagem-em-fatias';
 
 type Obj = THREE.Object3D;
 
@@ -175,7 +176,7 @@ function meiaLargura(R: Regua): (y: number) => number {
  * O casaco longo até o chão, aberto na frente entre as duas faixas de bordado (x = 275 e x = 450 na arte), com a barra
  * rasgada e soprada para o lado esquerdo dele (a arte). Por dentro, a túnica fechada, mais estreita.
  */
-function casaco(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
+function* casaco(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): Etapas<void> {
   const larg = meiaLargura(R);
   const N = 28, COL = 60;
   const barra = R.m(tam(265));
@@ -192,13 +193,18 @@ function casaco(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
   const pesos = pesosDoManto(c, e);
   // o vento da arte: a barra se abre mais para o lado esquerdo dele (+x)
   const ruga = (i: number, a: number) => 1 + Math.sin(a * 9 + i * 0.05) * 0.03 * suave(4, N - 1, i) + Math.max(0, Math.cos(a)) * 0.16 * suave(N / 3, N - 1, i);
+  const tunica = m.tunica; // pinta as telas dela: uma etapa, e tecer o pano, outra
+  yield;
   extras.push(superficie({
     aneis: aneis(0.86), colunas: COL,
     ruga: (i, _j, a) => ruga(i, a) * 0.98,
     descer: (i, j) => (i >= N - 2 ? (cortes[(j * 7) % COL] ?? 0) * 0.6 : 0),
     solto: (i) => Math.pow(suave(N / 3, N - 1, i), 1.15) * 0.9,
     pesos,
-  }, m.tunica));
+  }, tunica));
+  yield;
+  const pano = m.casaco;
+  yield;
   const soltoDoCasaco = (i: number) => Math.pow(suave(N / 4, N - 1, i), 1.1) * 1.1;
   const fora = aneis(1);
   extras.push(superficie({
@@ -207,7 +213,8 @@ function casaco(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
     descer: (i, j) => (i >= N - 3 ? cortes[j] ?? 0 : 0),
     solto: soltoDoCasaco,
     pesos,
-  }, m.casaco));
+  }, pano));
+  yield;
   // o acabamento em relevo (06/11/2026): a faixa bordada e grossa que corre pelas duas bordas da abertura, por cima
   // do pano, como a barra pesada das vestes da arte
   for (const a of [a0, a1]) {
@@ -231,11 +238,12 @@ function naFrenteDoTronco(e: Eixos, x: number, y: number, fora: number): THREE.V
  * A capeleta (06/11/2026): duas camadas curtas de pano rasgado sobre os ombros, abertas na frente, a de baixo mais
  * longa. Dão o volume em camadas do alto da veste (o casaco, a capeleta, a gola e o capuz uns sobre os outros).
  */
-function capeleta(c: Corpo, e: Eixos, m: M, extras: Obj[]): void {
+function* capeleta(c: Corpo, e: Eixos, m: M, extras: Obj[]): Etapas<void> {
   const u = c.u;
   const ombro = Math.abs(c.p('upperarm_l').x);
   const arco = [Math.PI / 2 + 0.55, Math.PI * 2 - 1.1] as const;
   for (const [k, comprido] of [[0, 0.3], [1, 0.19]] as const) {
+    yield;
     const N = 9, COL = 44;
     const cortes = dentes(COL, 301 + k, 0.06 * u);
     const aneis: Anel[] = Array.from({ length: N }, (_, i) => {
@@ -283,7 +291,7 @@ function fivela(c: Corpo, centro: THREE.Vector3, lado: number, m: M, osso: strin
  * A sobressaia (06/11/2026): quatro painéis rasgados que pendem do cinto por cima do casaco, dois de cada lado da
  * abertura e dois atrás, com o cinto largo de couro e a fivela.
  */
-function sobressaia(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
+function* sobressaia(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): Etapas<void> {
   const u = c.u;
   const larg = meiaLargura(R);
   const yCinto = e.bacia + 0.05 * u, yFim = mix(c.p('calf_l').y, 0, 0.35);
@@ -305,6 +313,7 @@ function sobressaia(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
       solto: (i) => Math.pow(i / (N - 1), 1.2) * 1.2,
       pesos,
     }, m.sobressaia));
+    yield;
   }
   // o cinto: a faixa de couro por cima de tudo, com a fivela de latão do lado esquerdo dele
   const cinto: Anel[] = [yCinto + 0.022 * u, yCinto - 0.022 * u].map((y) => {
@@ -359,8 +368,10 @@ function tabardo(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
 }
 
 /** A capa rasgada atrás (mais larga que o casaco) e as fitas da arte (FITAS), que voam para os dois lados. */
-function capa(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
+function* capa(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): Etapas<void> {
   const larg = meiaLargura(R);
+  const pano = m.capa;
+  yield;
   const N = 22, COL = 40;
   const cortes = dentes(COL, 131, R.m(tam(140)));
   const aneis: Anel[] = Array.from({ length: N }, (_, i) => {
@@ -374,7 +385,8 @@ function capa(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
     descer: (i, j) => (i >= N - 4 ? (cortes[j] ?? 0) * suave(N - 4, N - 1, i) : 0),
     solto: (i) => Math.pow(suave(1, N - 1, i), 1.1) * 1.3,
     pesos: pesosDoManto(c, e),
-  }, m.capa));
+  }, pano));
+  yield;
   // o rastro de trevas (06/11/2026): não são tiras ao vento nem uma aura, é o próprio traje se desfazendo atrás de quem
   // anda. Os fiapos nascem nas costas do pano (dentro da silhueta, mais na barra, onde o traje mais se desfaz) e vão reto
   // para trás, quase sem abrir para os lados: visto de frente ou de costas é uma esteira estreita, não um halo. O
@@ -393,6 +405,7 @@ function capa(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
     (rr() < 0.65 ? densos : leves).push({ centro, rumo, largura: R.m(tam((95 + rr() * 50) * mix(1.15, 0.75, t))), fase: rr(), osso: y > e.bacia + 0.1 * c.u ? 'spine_03' : 'pelvis' });
   }
   extras.push(fiapos(densos, trevas.densa), fiapos(leves, trevas.fumo));
+  yield;
   // a fumaça: fitas translúcidas e escuras, compridas e bem mais soltas
   const r = sorteio(77);
   for (let i = 0; i < 7; i++) {
@@ -409,7 +422,7 @@ function capa(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
 
 // ---------- as mangas e os antebraços de osso ----------
 /** A manga em sino: a boca tem a largura medida (140 px na arte) e a barra rasgada pende mais. */
-function manga(c: Corpo, R: Regua, lado: 'l' | 'r', m: M, extras: Obj[]): void {
+function* manga(c: Corpo, R: Regua, lado: 'l' | 'r', m: M, extras: Obj[]): Etapas<void> {
   const u = c.u;
   const ombro = c.p(`upperarm_${lado}`), cot = c.p(`lowerarm_${lado}`), pulso = c.p(`hand_${lado}`);
   const fim = cot.clone().lerp(pulso, 0.78);
@@ -432,6 +445,7 @@ function manga(c: Corpo, R: Regua, lado: 'l' | 'r', m: M, extras: Obj[]): void {
       return t < 0.5 ? [`upperarm_${lado}`, `lowerarm_${lado}`, 1 - suave(0.32, 0.5, t) * 0.5] : [`lowerarm_${lado}`, `hand_${lado}`, 1 - suave(0.8, 1, t) * 0.45];
     },
   }, m.manga));
+  yield;
   // a manga de dentro (06/11/2026): justa, sai da boca do sino até perto do pulso, e o punho bordado na boca de fora
   const justa: Anel[] = Array.from({ length: 6 }, (_, i) => {
     const t = i / 5;
@@ -463,7 +477,7 @@ function manga(c: Corpo, R: Regua, lado: 'l' | 'r', m: M, extras: Obj[]): void {
  * aberta na frente da testa até os ombros, onde se abre sobre eles. Dentro, só a escuridão do rosto, virada para a
  * direita dele.
  */
-function cabeca(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
+function* cabeca(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): Etapas<void> {
   const u = c.u;
   const cab = c.p('Head');
   const capuz = caixa(PECAS.capuz);
@@ -485,6 +499,7 @@ function cabeca(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
     solto: (i) => Math.max(0, 0.6 - i * 0.2),
     pesos: () => ['Head', 'Head', 1],
   }, m.capuz));
+  yield;
   const aberto: Anel[] = [
     { c: V(x0, yTesta, zc), rx: raio * 0.9, rz: raio },
     { c: V(x0, mix(yTesta, yQueixo, 0.5), zc), rx: raio * 0.9, rz: raio * 1.02 },
@@ -653,29 +668,40 @@ function espartilho(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
   corrente(c, lado, ponto(R, 505, 880, frente(yc) + 0.02 * u), 0.03, m, 'pelvis', extras, 1.4);
 }
 
-/** A veste inteira da skin; o palco esconde o corpo do rig (`esconder`) e põe a gadanha na mão direita. */
-export function vesteDoCeifador(ossos: Ossos): PecaSombria {
+/**
+ * A veste inteira da skin; o palco esconde o corpo do rig (`esconder`) e põe a gadanha na mão direita. 24/12/2026 (D-241):
+ * esculpida em etapas, uma ou duas superfícies por vez, para um quadro caber entre elas.
+ */
+export function* vesteDoCeifador(ossos: Ossos): Etapas<PecaSombria> {
   const c = new Corpo(ossos);
   const e = eixosDoCorpo(c);
   const R = regua(c, e);
   const m = materiais(e.topo, R);
   const extras: Obj[] = [];
-  casaco(c, e, R, m, extras);
+  yield* casaco(c, e, R, m, extras);
+  yield;
   tabardo(c, e, R, m, extras);
-  capa(c, e, R, m, extras);
+  yield;
+  yield* capa(c, e, R, m, extras);
+  yield;
   espartilho(c, e, R, m, extras);
-  sobressaia(c, e, R, m, extras);
+  yield;
+  yield* sobressaia(c, e, R, m, extras);
   correias(c, e, R, m, extras);
   // as mãos: um pouco maiores que as do rig, mas não as da arte medida (lá a mão é desenhada em exagero; no 3D ela
   // roubava o destaque da roupa e da gadanha; 06/11/2026)
   for (const lado of ['l', 'r'] as const) {
-    manga(c, R, lado, m, extras);
+    yield;
+    yield* manga(c, R, lado, m, extras);
     mao(c, lado, m, extras, 1.1, 1.22);
   }
-  capeleta(c, e, m, extras);
+  yield* capeleta(c, e, m, extras);
+  yield;
   gola(c, e, R, m, extras);
+  yield;
   ombreira(c, e, R, m, extras);
-  cabeca(c, e, R, m, extras);
+  yield;
+  yield* cabeca(c, e, R, m, extras);
   return { extras, esconder: '.' };
 }
 
@@ -684,18 +710,24 @@ export function vesteDoCeifador(ossos: Ossos): PecaSombria {
  * capa rasgada, a capeleta nos ombros, as mangas e o capuz com o rosto de escuridão; sem espartilho, tabardo, cintos,
  * gola, ombreira nem mãos.
  */
-export function vesteDoServoBase(ossos: Ossos): PecaSombria & { corpo: Corpo } {
+export function* vesteDoServoBase(ossos: Ossos): Etapas<PecaSombria & { corpo: Corpo }> {
   const c = new Corpo(ossos);
   const e = eixosDoCorpo(c);
   const R = regua(c, e);
   // liso como na arte: sem as gavinhas do casaco, o acabamento bordado vira pano escuro e os punhos de osso somem no breu
   const base = materiaisDoCeifador([]);
-  const m: M = { ...base, acabamento: base.tunica, osso: base.mangaDentro };
+  // por cima dos materiais do Ceifador, sem os copiar: a cópia criaria também os que o Servo não veste
+  const m = Object.create(base, { acabamento: { get: () => base.tunica }, osso: { get: () => base.mangaDentro } }) as M;
   const extras: Obj[] = [];
-  casaco(c, e, R, m, extras);
-  capa(c, e, R, m, extras);
-  for (const lado of ['l', 'r'] as const) manga(c, R, lado, m, extras);
-  capeleta(c, e, m, extras);
-  cabeca(c, e, R, m, extras);
+  yield* casaco(c, e, R, m, extras);
+  yield;
+  yield* capa(c, e, R, m, extras);
+  for (const lado of ['l', 'r'] as const) {
+    yield;
+    yield* manga(c, R, lado, m, extras);
+  }
+  yield* capeleta(c, e, m, extras);
+  yield;
+  yield* cabeca(c, e, R, m, extras);
   return { extras, esconder: '.', corpo: c };
 }
