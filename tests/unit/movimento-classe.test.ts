@@ -196,7 +196,8 @@ describe('movimento da classe (D-164)', () => {
     c.passo([{ t: 'controlarCorda', manter: false }]);
     expect(c.j.px).toBe(antes);
     expect(modo(c.j)).toBeUndefined();
-    expect(fracaoMira(pista, c.j, c.estado.tick)).toBeCloseTo(mira + 0.3, 2);
+    // O tick que solta a corda também enche a Mira, meio ponto percentual (D-247: ela enche em 4 s).
+    expect(Math.abs(obter(fracaoMira(pista, c.j, c.estado.tick)) - mira - 0.3)).toBeLessThan(0.01);
     expect(c.j.movimentoClasse?.cargas.chegada).toHaveLength(1);
   });
 

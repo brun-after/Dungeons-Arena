@@ -8933,9 +8933,10 @@
       "variacao": {
         "solo": {
           "pulsos": 3,
-          "raio": 0,
+          "raio": 2,
           "pctPulso": 40,
-          "cresce": true
+          "cresce": true,
+          "persegueMs": 1500
         }
       },
       "basico": true,

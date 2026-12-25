@@ -70,17 +70,17 @@ export const iniciais = {
   },
   flecha_perfurante: {
     id:'tiro', titulo:'Tiro carregado', alvo:'barra', treino:['flecha_perfurante'],
-    texto:'Esta habilidade prepara o próximo ataque básico. A ponta atinge a força total a partir da quarta célula.',
+    texto:'Esta habilidade golpeia na hora e prepara o próximo ataque básico. A ponta atinge a força total a partir da quarta célula.',
     passos:[
       'Escolha um alvo distante e alinhe outro inimigo atrás dele para aproveitar a colisão.',
-      'Toque em Tiro carregado uma vez. O botão aceso indica que a flecha está pronta para o próximo básico.',
+      'Toque em Tiro carregado uma vez. O golpe sai, e o botão aceso indica que o próximo básico também está preparado.',
       'Mantenha o ataque básico ligado e o alvo ao alcance. Observe a carga sumir quando a flecha sair.',
     ],
     resultado:'O básico consumiu o preparo. A explosão arremessa a vítima e pode ferir quem estiver atrás. Com Mira cheia, o empurrão vai mais longe.',
   },
   chuva_de_flechas: {
     id:'chuva', titulo:'Chuva de flechas', alvo:'barra', treino:['chuva_de_flechas','chuva_de_flechas'],
-    texto:'Posicione a área da salva antes de disparar. Você controla a distância pelo tempo que segura o botão.',
+    texto:'Posicione a área da salva antes de disparar. Você controla a distância pelo tempo que segura o botão. Um toque rápido derruba as flechas em volta de você.',
     passos:[
       'Toque num inimigo no centro do grupo. Sem inimigos ao alcance, segure o botão para mirar à frente.',
       'Mantenha Chuva de flechas pressionada. A marca no chão avança enquanto você segura.',

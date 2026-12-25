@@ -18,6 +18,7 @@ import { caminhosDoRank, nivelParaRank } from '../../src/progression/habilidades
 import { ehDaClasse, rankDeClassePeloNivel } from '../../src/progression/habilidades-classe';
 import { carregarFase } from '../../src/world/fase';
 import { BotDeDuelo } from '../../src/bench/bot-duelo';
+import type { Robo } from '../../src/bench/bot-estilo';
 import { pontosAteONivel, tetoDoAtributo } from '../../src/progression/nivel';
 
 export { BotDeDuelo };
@@ -62,8 +63,9 @@ export const ATRIBUTOS_TIPICOS: Readonly<Record<string, readonly (keyof Atributo
 /**
  * A ficha típica do nível: os pontos de atributo vão 2 no principal e 1 na constituição por nível; os de habilidade
  * sobem, em ordem, as habilidades da barra (o primeiro caminho nas evoluções); o equipamento inicial vai no corpo.
+ * Com `comuns`, entra com a barra cheia: as skills de classe iniciais e essas (25/12/2026, D-237).
  */
-export function jogadorTipico(ctx: ContextoSimulacao, classeId: string, nivel: number, id = 'j1', x = 4, y = 9): Entidade {
+export function jogadorTipico(ctx: ContextoSimulacao, classeId: string, nivel: number, id = 'j1', x = 4, y = 9, comuns?: readonly string[]): Entidade {
   const classe = CONTEUDO.classes.get(classeId);
   if (!classe) throw new Error(`classe ${classeId}`);
   const e = criarJogador(classe, id, x, y, ctx.balance);
@@ -92,6 +94,13 @@ export function jogadorTipico(ctx: ContextoSimulacao, classeId: string, nivel: n
     excedentes -= dar;
   }
 
+  if (comuns) {
+    const barra = [...classe.iniciais, ...comuns];
+    for (const s of barra) if (!ctx.conteudo.habilidades.has(s)) throw new Error(`skill ${s}`);
+    // A comum inicial já vem aprendida; as outras custam o primeiro ponto.
+    bolsa.conhecidas = barra.map((s) => ({ id: s, rank: classe.iniciais.includes(s) || s === classe.geralInicial ? 1 : 0, caminhos: [] }));
+    bolsa.barra = Array.from({ length: bolsa.barra.length }, (_, i) => barra[i] ?? null);
+  }
   // Marco 24 (D-094): as skills de classe sobem com o nível (o típico escolhe o primeiro caminho); os pontos vão às gerais.
   for (const c of bolsa.conhecidas) {
     if (!ehDaClasse(ctx, bolsa, c.id)) continue;
@@ -139,7 +148,7 @@ export interface Mundo {
   rodar: (ticks: number, parar?: () => boolean) => void;
   /** Um comando avulso para o próximo tick (além dos bots). */
   comandar: (entidadeId: string, cmd: Comando) => void;
-  bots: BotDeDuelo[];
+  bots: Robo[];
 }
 
 export function mundo(ctx: ContextoSimulacao, semente: number, entidades: Entidade[], dificuldade: Dificuldade = 'normal'): Mundo {
@@ -147,7 +156,7 @@ export function mundo(ctx: ContextoSimulacao, semente: number, entidades: Entida
   estado.dificuldade = dificuldade;
   estado.entidades.push(...entidades);
   const eventos: EventoSimulacao[] = [];
-  const bots: BotDeDuelo[] = [];
+  const bots: Robo[] = [];
   let avulsos: ComandoDoTick[] = [];
   const rodar = (ticks: number, parar?: () => boolean) => {
     for (let i = 0; i < ticks; i++) {

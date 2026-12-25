@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.85 · **Data:** 25/12/2026
+**Versão do documento:** 3.86 · **Data:** 25/12/2026
 **Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
+> - **3.86 (25/12/2026)** — Necromante, Arqueiro e Druida mais fortes contra grupos. A horda tem seis mortos, que ficam mais fortes até o nível 20. As skills do Arqueiro golpeiam na hora, e um toque derruba a Chuva de flechas em volta dele. O Druida que veste as duas quimeras da dupla em sequência anda e bate mais rápido (D-247).
 > - **3.85 (25/12/2026)** — O bônus de dano do nível cresce em linha reta até o 100, com um ritmo próprio por classe. Os mortos do Necromante crescem com ele, e a vida das criaturas não freia mais depois do nível 30 (D-246).
 > - **3.84 (24/12/2026)** — Quem chega por perto não trava mais o jogo de quem já está lá. Os mortos do Necromante surgem primeiro como almas, os chefes como uma sombra que sobe da fenda, e o corpo toma o lugar quando está pronto (D-244).
 > - **3.83 (24/12/2026)** — O jogo não trava mais no entardecer nem no amanhecer. A luz muda aos poucos, e os inimigos ao longe somem junto com ela, não todos de uma vez (D-242).
@@ -150,6 +151,7 @@ Divergências em relação a ela são registradas em [`docs/DECISOES.md`](docs/D
 | **Conta e nuvem** | Tela de slots → **Entrar com Google**. Em cada slot, use **Enviar para a nuvem** e **Baixar da nuvem**. Com a conta conectada, o jogo envia o progresso ao salvar pelo menu e ao sair do grupo. | Marco 17 |
 | **Diagnóstico de balanceamento** | `npm run balancear:diagnostico -- --registrar` (cinco classes, fontes, custos, desgaste e experimentos; executado também na CI); [guia e opções](docs/DIAGNOSTICO-BALANCEAMENTO.md) | D-082 |
 | **Balanceamento** | `npm run balancear` (tabela das metas do ritmo); `-- --registrar` grava [`docs/BALANCEAMENTO.md`](docs/BALANCEAMENTO.md) | Marco 15 |
+| **Hordas** | `npm run balancear:hordas` (abates por minuto e mortes de cada classe contra hordas do Mundo, com o robô no estilo dela; `-- --classes mago --niveis 30 --tamanhos 5,7`) | D-247 |
 | **Benchmarks do cliente** | `?bench=carga` ou `?bench=padrao` no navegador (o resultado aparece na tela; `&qualidade=baixo` e `&segundos=60` opcionais); `npm run bench` roda tudo e grava em `docs/BENCHMARKS.md` | Marco 16 |
 | **Teste com pessoas** | Link <https://brun-after.github.io/Dungeons-Arena/?pesquisa=1>; roteiro e resumo em [`docs/TESTES-HUMANOS.md`](docs/TESTES-HUMANOS.md) | Marco 7 |
 | **Aventuras já salvas no aparelho** | **Campanha** → slot vazio → **Dificuldade e fase** → escolha a aventura | Marcos 6 e 11A |

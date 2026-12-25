@@ -1,8 +1,9 @@
 # O Druida
 
-**Versão:** 1.0 · **Data:** 12/12/2026
+**Versão:** 1.1 · **Data:** 25/12/2026
 
 > **Histórico**
+> - **1.1 (25/12/2026)**: o dano das formas, o básico da quimera em área, a rotação cheia e a cura em toda troca (D-247).
 > - **1.0 (12/12/2026)**: primeira versão, marco 61 (D-223). O Aventureiro vira o Druida.
 
 O Druida é a classe que antes se chamava Aventureiro. Ele não manda em feras: ele **vira** a fera. O id técnico
@@ -28,6 +29,12 @@ livros da classe.
   arma. O segundo **doa** uma peça e o golpe dela, a `doadorPct` (60%) do efeito. É a mesma filosofia da fusão e das
   ultimates (D-214): um conduz, o outro doa, nunca a soma. São 42 quimeras.
 - **Quimera chama atenção.** Ela recebe `danoRecebidoPct` (15%) a mais de dano; o estilo Sobrevivente tira parte disso.
+- **Vestir a fera aumenta o dano** (D-247). A forma de um animal dá `formaDanoPct` (15%) em todo golpe, e a quimera,
+  `quimera.danoPct` (30%). O básico dela ganha `quimera.basicoDanoPct` (mais 30%) e pega também quem está encostado no
+  primeiro alvo, com `respingo.quimeraPct` (50%) do dano que ele levou (`druida/respingo.ts`).
+- **A rotação cheia** (D-247). Vestir as duas quimeras da dupla (A+B e B+A) sem voltar a humano fecha a rotação. Até a
+  próxima vez em humano, o Druida anda e bate 30% mais rápido, e o respingo sobe 100 pontos. A HUD mostra "Rotação cheia" ao
+  lado da forma. O estado é `quimerasSeguidas` (`druida/rotacao.ts`), que viaja entre regiões e zera na fase nova.
 - **Tudo vale em forma.** As skills gerais (teclas 3 a 6), os itens e os consumíveis funcionam em qualquer forma. No
   animal puro, a armadura e a arma somem da tela, mas os atributos e os efeitos continuam.
 
@@ -56,7 +63,8 @@ em `src/combat/druida/`: `formas.ts` (a tabela acima e a recarga), `entrada.ts`,
 ## A arma: o apetrecho de garras
 
 A família `garras` tem cura própria. O Druida se cura ao bater (`curaAoBaterPct`, 6%) e ao trocar de forma
-(`curaAoTrocarPct`, 4%). O estilo Sobrevivente aumenta essa cura. Quem pega as garras emprestado de outra classe cura
+(`curaAoTrocarPct`, 30% da vida perdida). Desde a D-247, toda troca cura: entrar, montar a quimera, tirar uma parte e
+voltar a humano. O estilo Sobrevivente aumenta essa cura. Quem pega as garras emprestado de outra classe cura
 menos.
 
 Há nove desenhos: ferro, serrilha, ossada, espinheiro, gêmeas, raizame, presa, rochedo e vendaval. O modelo 3D de cada
@@ -83,6 +91,7 @@ e o instante sem dano de toda ultimate. Depois, a forma atual fica **humanoide e
 
 - **Em quimera:** o efeito do corpo inteiro, e o do doador mais espaçado (`doadorIntervaloMult`).
 - **Em humano:** a última forma usada; sem nenhuma, a da tecla 1.
+- **O básico do gigante** pega quem está encostado no alvo com o mesmo dano (`respingo.primordialPct`, 100%).
 - **O visual:** o roteiro está em `render/vfx/ultimates/roteiros-aventureiro.ts`. A matéria do animal sobe, a coroa de
   espinhos se fecha e a fera desperta com o gesto dela.
 

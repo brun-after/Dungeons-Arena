@@ -129,6 +129,9 @@ describe('variações do básico', () => {
     comKit(c.j, ['flecha_perfurante']);
     c.j.mana = c.j.manaMax;
     c.tick([['j', { t: 'usarHabilidade', id: 'flecha_perfurante', alvo: 'b0' }]]);
+    // D-247: a skill golpeia primeiro; o básico seguinte leva a ponta dela.
+    while (c.j.acao || c.estado.projeteis.length > 0) c.tick();
+    expect(c.j.flechasProntas?.map((f) => f.id)).toEqual(['flecha_perfurante']);
     c.basico('b0');
     const golpes = c.de('impacto').filter((e) => e.alvoId === 'b0').map((e) => e.habilidadeId);
     expect(golpes).toContain('basico_arco');
@@ -184,7 +187,7 @@ describe('variações do básico', () => {
     expect(c.de('impacto').some((e) => e.alvoId === 'b1')).toBe(true);
     const ossos = cena('necromante', 'cajado', [[6, 5], [8, 7]]);
     ossos.basico('b0');
-    expect(ossos.de('soloPulsou').map((e) => e.raio)).toEqual([0, 1, 2]);
+    expect(ossos.de('soloPulsou').map((e) => e.raio)).toEqual([2, 3, 4]); // D-247: eram 0, 1 e 2
     expect(ossos.de('impacto').some((e) => e.alvoId === 'b1')).toBe(true);
   });
 

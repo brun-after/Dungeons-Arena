@@ -488,6 +488,7 @@ export interface Entidade {
   montariaDruida?: Readonly<{ outroId: EntidadeId; papel: 'druida' | 'passageiro'; pedidoAteTick: number | null }> | null;
   /** D-223: a última forma usada (a ultimate em humano volta a ela) e o tick da última troca (o visual). */
   formaUltima?: Animal | null;
+  quimerasSeguidas?: readonly string[] | null; // D-247 (druida/rotacao.ts)
   formaDesdeTick?: number;
   /** D-223: prazo da forma (null em humano). A quimera renova o prazo ao começar e ao expirar, quando fica
    * só o segundo animal. Tirar uma parte manualmente muda formaDesdeTick, mas mantém o prazo da barra. */

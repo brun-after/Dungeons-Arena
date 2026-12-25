@@ -272,12 +272,14 @@ describe('Montaria em Druida aliado', () => {
     const lobo = resolverHabilidade(ctx, 'forma_lobo');
     if (!lobo || !druida.formaAteTick) throw Error('Forma ausente');
     const fim = druida.formaAteTick;
+    druida.quimerasSeguidas = ['lobo+urso', 'urso+lobo'];
     estado.tick = Math.floor(fim / 2) - 1;
     interagir(aliado);
     expect(druida.formaPausaTick).toBeUndefined();
     interagir(druida);
     const texto = textoDaForma(druida, estado.tick);
     expect(texto).toContain('pausa');
+    expect(texto).toContain('Rotação cheia');
     const barra = formaDaSkill(ctx, druida, lobo, estado.tick);
     expect(barra.duracao).toBe(0.5);
     estado.tick = fim + 60;
@@ -292,6 +294,7 @@ describe('Montaria em Druida aliado', () => {
     const destino = cena();
     aplicarBagagem(destino.estado, ctx, destino.druida, recolherBagagem(estado, druida), 120);
     destino.passo();
+    expect(destino.druida.quimerasSeguidas).toEqual(druida.quimerasSeguidas);
     expect(textoDaForma(destino.druida, destino.estado.tick)).toBe(texto);
     expect(formaDaSkill(ctx, destino.druida, lobo, destino.estado.tick)).toEqual(barra);
   });

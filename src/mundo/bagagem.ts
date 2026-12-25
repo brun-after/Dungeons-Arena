@@ -31,7 +31,10 @@ export interface EstadoQueViaja {
   /** A mecânica de movimento escolhida e as cargas gastas (ticks relativos); o modo em curso termina na troca. */
   movimento: { ativo: string; cargas: Record<string, number[]> } | null;
   /** Marco 61 (D-223): a forma do Druida (o corpo, o doador, a última usada) e a Forma Primordial (relativa à saída). */
-  forma?: { corpo: Entidade['formaCorpo']; doador: Entidade['formaDoador']; ultima: Entidade['formaUltima']; gigante: number | null; desde?: number; ate?: number | null; pausa?: number };
+  forma?: {
+    corpo: Entidade['formaCorpo']; doador: Entidade['formaDoador']; ultima: Entidade['formaUltima'];
+    quimeras?: Entidade['quimerasSeguidas']; gigante: number | null; desde?: number; ate?: number | null; pausa?: number;
+  };
   furia?: Entidade['furia'];
   cargaUltimate?: number;
   /** D-205 (25/11/2026): o básico automático desligado segue desligado na troca de região. */
@@ -105,6 +108,7 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
     movimento: mc ? { ativo: mc.ativo, cargas } : null,
     ...((e.formaCorpo || e.formaUltima) && { forma: {
       corpo: e.formaCorpo ?? null, doador: e.formaDoador ?? null, ultima: e.formaUltima ?? null,
+      ...(e.quimerasSeguidas && { quimeras: e.quimerasSeguidas }),
       gigante: e.giganteAteTick ? relativo(e.giganteAteTick, base) : null,
       ...(e.formaPrazoDesdeTick != null && { desde: relativo(e.formaPrazoDesdeTick, base) }),
       ...(e.formaPausaTick !== undefined && { pausa: relativo(e.formaPausaTick, base) }),
@@ -153,6 +157,7 @@ export function aplicarBagagem(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 
     e.formaCorpo = b.forma.corpo ?? null;
     e.formaDoador = b.forma.doador ?? null;
     e.formaUltima = b.forma.ultima ?? null;
+    e.quimerasSeguidas = b.forma.quimeras ?? null;
     e.formaDesdeTick = base;
     e.formaPrazoDesdeTick = e.formaCorpo ? absoluto(b.forma.desde ?? 0, base) : null;
     if (b.forma.pausa !== undefined) e.formaPausaTick = absoluto(b.forma.pausa, base);

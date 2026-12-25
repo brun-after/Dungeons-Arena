@@ -113,15 +113,27 @@ describe('ajustes das classes (18/10/2026)', () => {
     expect(multiplicadorDireto(c.ctx, c.j, basico, false, c.alvo)).toBeCloseTo(mult);
     expect(multiplicadorDireto(c.ctx, c.j, basico, false, rival)).toBeCloseTo(1 + (mult - 1) * 0.15);
     const feras = fatorDeDominio(c.ctx, c.j, 'feras');
-    expect(multiplicadorDireto(c.ctx, c.j, c.hab('forma_lobo'), false, c.alvo)).toBeCloseTo(0.95 * feras);
+    expect(multiplicadorDireto(c.ctx, c.j, c.hab('forma_lobo'), false, c.alvo)).toBeCloseTo(feras);
     expect(multiplicadorDireto(c.ctx, c.j, c.hab('fera_lobo_1'), false, c.alvo)).toBeCloseTo(mult * feras);
   });
-  it('corte do Druida vale só a partir do 20 e só para dano direto próprio', () => {
-    const c = cena('aventureiro', 19); const hab = c.hab('explosao');
-    expect(multiplicadorDireto(c.ctx, c.j, hab, false)).toBeCloseTo(1.1);
-    c.j.nivel = 20;
-    expect(multiplicadorDireto(c.ctx, c.j, hab, false)).toBeCloseTo(1.1 * c.ctx.balance.ajustesClasses.aventureiro.danoMult);
-    expect(multiplicadorDireto(c.ctx, c.j, c.hab('ataque_basico'), false)).toBeCloseTo(1.1);
+  it('vestir a fera aumenta o dano do Druida: a quimera mais que um animal, e o básico dela mais ainda (D-247)', () => {
+    const c = cena('aventureiro', 20);
+    const d = c.ctx.balance.ajustesClasses.aventureiro.druida;
+    const skill = () => multiplicadorDireto(c.ctx, c.j, c.hab('explosao'), false) / 1.1;
+    const basico = () => multiplicadorDireto(c.ctx, c.j, c.hab(c.j.ataqueBasico), false) / 1.1;
+    expect([skill(), basico()]).toEqual([1, 1]);
+    c.j.formaCorpo = 'lobo';
+    const um = 1 + d.formaDanoPct / 100;
+    expect(skill()).toBeCloseTo(um);
+    expect(basico()).toBeCloseTo(um);
+    c.j.formaDoador = 'urso';
+    const quimera = 1 + d.quimera.danoPct / 100;
+    expect(skill()).toBeCloseTo(quimera);
+    expect(basico()).toBeCloseTo(quimera * (1 + d.quimera.basicoDanoPct / 100));
+    c.j.giganteAteTick = 9999; // na Forma Primordial fica só o da quimera
+    expect(basico()).toBeCloseTo(quimera);
+    c.j.formaDoador = null;
+    expect(basico()).toBeCloseTo(1);
   });
   it('Arqueiro escolhe principal pela distância à mira e ID, preservando ordem', () => {
     const c = cena('arqueiro'); c.alvo.x = 6;

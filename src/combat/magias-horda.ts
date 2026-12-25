@@ -8,7 +8,6 @@ import { fatorDeDominio } from '../progression/dominio';
 import { ehBasico, fatorDosServos } from './basico';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { ataqueDoMorto } from './sintonia-necromante';
-import { limiteDaHorda } from './reserva-necromante';
 import { bonusDaReta } from './poder-base';
 
 export const DISPARO_DA_HORDA = 'toque_funesto';
@@ -101,9 +100,9 @@ export function poderDaHorda(ctx: ContextoSimulacao, morto: Entidade, dono: Enti
   const combinado = (1 + bonus / 100) * estilo * fatorDeDominio(ctx, dono, 'servos');
   const fator = Math.min(combinado, 1 + regra.bonusCombinadoMaxPct / 100) * fatorDosServos(ctx, dono);
   // Em grupos pequenos o poder do dono se divide entre menos mortos. O adicional vem
-  // apenas do Necromante. A parcela original do monstro continua em 10%, mesmo num chefe.
+  // apenas do Necromante. A parcela original do monstro é a de `caster.danoPct`, mesmo num chefe.
   const n = Math.max(1, morto.invocacao?.exercito ?? 1);
-  const divisao = Math.pow(Math.max(1, limiteDaHorda(ctx) / n), ctx.balance.necromancia.perdaPorQuantidade);
+  const divisao = Math.pow(Math.max(1, ctx.balance.necromancia.hordaCheia / n), ctx.balance.necromancia.perdaPorQuantidade);
   const adicional = poderBaseDoMorto(ctx, dono) * (divisao - 1);
   return { atributos: atributosDoInimigo(nivel, ctx.balance), fator, adicional };
 }

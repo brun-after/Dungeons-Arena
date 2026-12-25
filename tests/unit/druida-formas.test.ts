@@ -150,8 +150,8 @@ describe('formas do Druida (D-223)', () => {
     expect(q.velocidadePct).toBeGreaterThan(so.velocidadePct);
   });
 
-  // 13/12/2026: se transformar cura 20% da vida perdida; sair não cura.
-  it('se transformar cura uma fração da vida perdida; sair não cura', () => {
+  // 25/12/2026 (D-247): toda troca de forma cura, também sair (antes, só se transformar).
+  it('cada troca de forma cura uma fração da vida perdida, também a saída', () => {
     const { ctx, j, tick, esperar } = cena();
     j.hp = 20;
     const perdida = j.hpMax - j.hp;
@@ -161,7 +161,7 @@ describe('formas do Druida (D-223)', () => {
     const antes = j.hp;
     tick({ t: 'usarHabilidade', id: 'forma_urso' });
     expect(j.formaCorpo).toBeNull();
-    expect(j.hp).toBe(antes);
+    expect(j.hp - antes).toBe(Math.round(((j.hpMax - antes) * ctx.balance.armas.garras.curaAoTrocarPct) / 100));
   });
 
   // 13/12/2026: sem ninguém em volta (o Mundo calmo) ela também desperta; antes só saía se acertasse alguém.

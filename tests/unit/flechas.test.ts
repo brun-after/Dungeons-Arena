@@ -1,7 +1,7 @@
 import { processarMortes } from '../../src/progression/morte';
 import { corposEmCena } from '../../src/render/vfx/deslizes';
 import { processarFlechasCravadas, PAVIO_MS } from '../../src/combat/flechas-impacto';
-import { CARGAS_FLECHA } from '../../src/combat/flechas';
+import { CARGAS_FLECHA, prepararFlecha } from '../../src/combat/flechas';
 import { posicionar } from '../../src/entities/entidade';
 import { aplicarPatch, GeradorDePatches } from '../../src/arena/patches';
 import { describe, expect, it } from 'vitest';
@@ -9,7 +9,8 @@ import { iniciarAcao, processarAcoes, processarAutoAtaque, recargaRestante } fro
 import { moverProjeteis } from '../../src/combat/projeteis';
 import { usarMovimento } from '../../src/combat/movimento-classe';
 import { processarTirosDoBalanco } from '../../src/combat/movimento-tiros';
-import { fracaoMira } from '../../src/combat/mira';
+import { fracaoMira, zerarMira } from '../../src/combat/mira';
+import { habilidadeDoAtor } from '../../src/combat/perfil';
 import { criarEstado, clonarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { ticksDe } from '../../src/core/tempo';
@@ -30,6 +31,12 @@ function cena() {
   estado.entidades.push(j, a, b);
   const eventos: EventoSimulacao[] = [];
   const usar = (id: string, alvo?: string) => iniciarAcao(estado, ctx, j, id, alvo, eventos);
+  /** A ponta direto na corda, sem o golpe da skill. */
+  const preparar = (id: string) => {
+    const h = habilidadeDoAtor(ctx, j, id);
+    if (!h) throw Error('Sem a skill ' + id);
+    prepararFlecha(estado, j, h);
+  };
   const soltar = () => {
     if (!j.acao) throw Error('Faltou puxar o arco');
     estado.tick = j.acao.lancamentoTick;
@@ -37,50 +44,71 @@ function cena() {
     return estado.projeteis[0];
   };
   const acertar = () => { moverProjeteis(estado, ctx, eventos, 1000); };
-  return { j, a, b, estado, usar, eventos, soltar, acertar };
+  return { j, a, b, estado, usar, preparar, eventos, soltar, acertar };
 }
 
 describe('Flechas preparadas do Arqueiro', () => {
-  it.each(pontas)('%s arma sem alvo, não substitui o básico e só cobra uma vez', id => {
-    const { j, estado, usar, soltar, eventos } = cena();
-    expect(usar(id)).toBe(true);
-    expect(j.acao).toBeNull();
-    expect(estado.projeteis).toHaveLength(0);
-    expect(eventos.some(e => e.t === 'impacto')).toBe(false);
-    expect(j.efeitos).toHaveLength(0);
+  it.each(pontas)('%s golpeia na hora e deixa a ponta para os próximos básicos (D-247)', id => {
+    const { j, a, estado, usar, soltar, acertar, eventos } = cena();
+    expect(usar(id, a.id)).toBe(true);
     const mana = j.mana;
     expect(mana).toBeLessThan(j.manaMax);
-    expect(usar(id)).toBe(false);
-    expect(j.flechasProntas?.[0]?.id).toBe(id);
-    expect(recargaRestante(estado, j.id, j.ataqueBasico)).toBe(0);
+    expect(j.flechasProntas).toBeUndefined();
+    soltar();
+    expect(j.flechasProntas).toMatchObject([{ id, restantes: CARGAS_FLECHA.get(id) }]);
+    acertar();
+    if (id !== 'olho_de_aguia') expect(eventos.some(e => e.t === 'impacto' && e.habilidadeId === id)).toBe(true);
+    estado.projeteis.length = 0;
+    estado.tick = ticksDe(3000); // o automático só confere a cada 250 ms cheios
     j.alvoSelecionado = 'a';
     j.autoAtaque = true;
     processarAutoAtaque(estado, ctx, eventos);
     expect(soltar()?.habilidadeId).toBe(j.ataqueBasico);
     expect(j.flechasProntas?.[0]?.restantes ?? 0).toBe((CARGAS_FLECHA.get(id) ?? 1) - 1);
-    expect(j.armas?.golpes).toBe(1);
     expect(j.mana).toBe(mana);
     expect(recargaRestante(estado, j.id, id)).toBeGreaterThan(0);
-    expect(recargaRestante(estado, j.id, j.ataqueBasico)).toBeGreaterThan(0);
   });
 
-  it('o Olho dá crítico apenas se encaixado na puxada, sem reiniciar a ação', () => {
-    for (const durante of [false, true]) {
-      const { j, usar, soltar } = cena();
-      if (!durante) usar('olho_de_aguia');
-      usar(j.ataqueBasico, 'a');
-      const puxada = j.acao;
-      if (durante) expect(usar('olho_de_aguia')).toBe(true);
-      expect(j.acao).toBe(puxada);
-      expect(soltar()?.d20Minimo === 20).toBe(durante);
-      expect(j.efeitos.some(f => f.tipo === 'ab_recarga')).toBe(true);
-      expect(j.efeitos.some(f => f.tipo === 'critico_garantido')).toBe(false);
+  it('o golpe da skill não gasta a Mira cheia, e usar de novo repõe as cargas da mesma ponta', () => {
+    const { estado, j, a, usar, preparar, soltar, eventos } = cena();
+    estado.tick = ticksDe(9000);
+    usar('marca_do_cacador', a.id);
+    soltar();
+    expect(fracaoMira(ctx, j, estado.tick)).toBe(1);
+    expect(eventos.some(e => e.t === 'tiroCarregado')).toBe(false);
+    preparar('olho_de_aguia');
+    const marca = j.flechasProntas?.find(f => f.id === 'marca_do_cacador');
+    if (!marca) throw Error('Sem a marca na corda');
+    marca.restantes = 1;
+    preparar('marca_do_cacador');
+    expect(j.flechasProntas?.map(f => [f.id, f.restantes])).toEqual([['olho_de_aguia', 2], ['marca_do_cacador', 3]]);
+  });
+
+  it('o tiro cheio persegue o alvo que saiu da linha; o comum segue reto', () => {
+    for (const cheia of [true, false]) {
+      const { estado, j, a, b, usar, soltar, eventos } = cena();
+      posicionar(b, 11, 11);
+      posicionar(a, 6, 5);
+      if (cheia) estado.tick = ticksDe(9000);
+      else zerarMira(j, estado.tick);
+      usar(j.ataqueBasico, a.id);
+      expect(soltar()?.guiadoPara).toBe(cheia ? a.id : undefined);
+      posicionar(a, 6, 7);
+      for (let i = 0; i < 60; i++) moverProjeteis(estado, ctx, eventos, 1000 / 60);
+      expect(a.hp < a.hpMax, String(cheia)).toBe(cheia);
     }
   });
 
+  it('cada básico enche o mesmo tanto da Mira', () => {
+    const { estado, j, a, usar } = cena();
+    zerarMira(j, estado.tick);
+    usar(j.ataqueBasico, a.id);
+    expect(fracaoMira(ctx, j, estado.tick)).toBeCloseTo(ctx.balance.ajustesClasses.arqueiro.mira.porBasicoPct / 100);
+  });
+
   it('o carregado atravessa até a segunda vítima com uma única flecha', () => {
-    const { j, a, b, usar, soltar, acertar, estado } = cena();
-    usar('flecha_perfurante');
+    const { j, a, b, usar, preparar, soltar, acertar, estado } = cena();
+    preparar('flecha_perfurante');
     usar(j.ataqueBasico, 'a');
     expect(soltar()?.atravessa).toBe(true);
     expect(estado.projeteis).toHaveLength(1);
@@ -92,10 +120,10 @@ describe('Flechas preparadas do Arqueiro', () => {
 
   it('uma presa na frente intercepta a marca da presa travada e não recebe a duração extra', () => {
     const duracoes = [false, true].map(intercepta => {
-      const { j, a, usar, soltar, acertar } = cena();
+      const { j, a, usar, preparar, soltar, acertar } = cena();
       j.alvoTravado = true;
       j.alvoSelecionado = intercepta ? 'b' : 'a';
-      usar('marca_do_cacador');
+      preparar('marca_do_cacador');
       usar(j.ataqueBasico, j.alvoSelecionado);
       soltar();
       expect(a.efeitos).toHaveLength(0);
@@ -108,8 +136,8 @@ describe('Flechas preparadas do Arqueiro', () => {
 
   it('a supressão gruda no primeiro contato e ganha área contra quem conjura', () => {
     for (const conjura of [false, true]) {
-      const { j, a, usar, eventos, soltar, acertar, estado } = cena();
-      usar('flecha_explosiva');
+      const { j, a, usar, preparar, eventos, soltar, acertar, estado } = cena();
+      preparar('flecha_explosiva');
       usar(j.ataqueBasico, 'b');
       if (conjura && j.acao) a.acao = { ...j.acao, alvoId: j.id, lancamentoTick: j.acao.lancamentoTick + ticksDe(1200) };
       soltar();
@@ -130,13 +158,13 @@ describe('Flechas preparadas do Arqueiro', () => {
   });
 
   it('o combo Olho no alvo viaja na flecha e só aplica as marcas ao acertar', () => {
-    const { estado, j, a, usar, soltar, acertar } = cena();
-    usar('olho_de_aguia');
+    const { estado, j, a, usar, preparar, soltar, acertar } = cena();
+    preparar('olho_de_aguia');
     usar(j.ataqueBasico, a.id);
     soltar();
     acertar();
     estado.tick += recargaRestante(estado, j.id, j.ataqueBasico);
-    usar('marca_do_cacador');
+    preparar('marca_do_cacador');
     usar(j.ataqueBasico, a.id);
     const tiro = soltar();
     expect(tiro?.pontaArqueiro?.pontas.find(p => p.id === 'marca_do_cacador')?.efeitos).toContainEqual(expect.objectContaining({ tipo: 'marca_estilo', valor: 3 }));
@@ -146,8 +174,8 @@ describe('Flechas preparadas do Arqueiro', () => {
   });
 
   it('a Chuva mantém a própria mira e não consome nem apaga as cargas preparadas', () => {
-    const { estado, j, usar, eventos } = cena();
-    usar('tiro_em_leque');
+    const { estado, j, usar, preparar, eventos } = cena();
+    preparar('tiro_em_leque');
     expect(iniciarAcao(estado, ctx, j, 'chuva_de_flechas', undefined, eventos, false, 'iniciar')).toBe(true);
     expect(j.miraChuva).toBeTruthy();
     expect(j.flechasProntas).toHaveLength(1);
@@ -158,9 +186,10 @@ describe('Flechas preparadas do Arqueiro', () => {
   });
 
   it('três básicos misturam grilhões e adesivos, o quarto fica livre, sem custo repetido', () => {
-    const { estado, j, a, usar, soltar, acertar } = cena();
-    usar('marca_do_cacador');
-    usar('flecha_explosiva');
+    const { estado, j, a, b, usar, preparar, soltar, acertar } = cena();
+    posicionar(b, 4, 9); // fora da linha: os básicos também enchem a Mira, e o tiro cheio atravessa
+    preparar('marca_do_cacador');
+    preparar('flecha_explosiva');
     const mana = j.mana;
     for (let i = 0; i < 4; i++) {
       expect(usar(j.ataqueBasico, a.id)).toBe(true);
@@ -176,11 +205,11 @@ describe('Flechas preparadas do Arqueiro', () => {
   });
 
   it('o pavio segue a vítima e usa a posição do arqueiro na detonação, inclusive após restaurar o estado', () => {
-    const { estado, j, a, usar, soltar, acertar, eventos } = cena();
+    const { estado, j, a, usar, preparar, soltar, acertar, eventos } = cena();
     const rede = new GeradorDePatches();
     const antes = clonarEstado(estado);
     rede.gerar(antes);
-    usar('flecha_explosiva');
+    preparar('flecha_explosiva');
     usar(j.ataqueBasico, a.id);
     soltar();
     acertar();
@@ -199,10 +228,10 @@ describe('Flechas preparadas do Arqueiro', () => {
   });
 
   it.each([1, 10000])('arremessa com %i de vida, acerta o vizinho uma vez e leva o pavio ao destino', hp => {
-    const { estado, j, a, b, usar, soltar, acertar, eventos } = cena();
+    const { estado, j, a, b, usar, preparar, soltar, acertar, eventos } = cena();
     a.hp = hp;
-    usar('flecha_explosiva');
-    usar('flecha_perfurante');
+    preparar('flecha_explosiva');
+    preparar('flecha_perfurante');
     usar(j.ataqueBasico, a.id);
     const tiro = soltar();
     if (tiro) tiro.d20Minimo = 20;
@@ -221,11 +250,11 @@ describe('Flechas preparadas do Arqueiro', () => {
     expect(new Set(exclusivas)).toEqual(new Set(CARGAS_FLECHA.keys()));
     for (const primeira of pontas) for (const segunda of pontas) {
       if (primeira === segunda) continue;
-      const { estado, j, a, b, usar, soltar, acertar, eventos } = cena();
+      const { estado, j, a, b, usar, preparar, soltar, acertar, eventos } = cena();
       posicionar(b, 4, 6);
       estado.tick = ticksDe(9000);
       const dupla = [primeira, segunda];
-      for (const id of dupla) expect(usar(id)).toBe(true);
+      for (const id of dupla) preparar(id);
       usar(j.ataqueBasico, a.id);
       soltar();
       acertar();
@@ -241,11 +270,11 @@ describe('Flechas preparadas do Arqueiro', () => {
   });
 
   it('o arremesso para quando a fila encosta na parede, sem sobrepor os corpos', () => {
-    const { j, a, b, usar, soltar, acertar } = cena();
+    const { j, a, b, usar, preparar, soltar, acertar } = cena();
     posicionar(j, 6, 5);
     posicionar(a, 8, 5);
     posicionar(b, 9, 5);
-    usar('flecha_perfurante');
+    preparar('flecha_perfurante');
     usar(j.ataqueBasico, a.id);
     soltar();
     acertar();
@@ -254,10 +283,10 @@ describe('Flechas preparadas do Arqueiro', () => {
   });
 
   it('a morte sai da simulação uma só vez e o modelo acompanha o voo até desaparecer', () => {
-    const { estado, j, a, usar, soltar, acertar, eventos } = cena();
+    const { estado, j, a, usar, preparar, soltar, acertar, eventos } = cena();
     const marcadores = new Map([[a.id, { anterior: { ...a } }]]);
     a.hp = 1;
-    usar('flecha_perfurante');
+    preparar('flecha_perfurante');
     usar(j.ataqueBasico, a.id);
     const tiro = soltar();
     if (tiro) tiro.d20Minimo = 20;
@@ -273,10 +302,10 @@ describe('Flechas preparadas do Arqueiro', () => {
   });
 
   it('a Mira cheia reforça os efeitos em cada alvo da linha e só gasta uma carga de cada', () => {
-    const { estado, j, a, b, usar, soltar, acertar } = cena();
+    const { estado, j, a, b, usar, preparar, soltar, acertar } = cena();
     estado.tick = ticksDe(9000);
-    usar('marca_do_cacador');
-    usar('olho_de_aguia');
+    preparar('marca_do_cacador');
+    preparar('olho_de_aguia');
     usar(j.ataqueBasico, a.id);
     const tiro = soltar();
     expect(tiro?.pontaArqueiro?.cheia).toBe(true);
@@ -291,9 +320,9 @@ describe('Flechas preparadas do Arqueiro', () => {
   });
 
   it('a onda fere e aplica o elemento da flecha em um inimigo fora da trajetória', () => {
-    const { estado, j, a, b, usar, soltar, acertar } = cena();
+    const { estado, j, a, b, usar, preparar, soltar, acertar } = cena();
     posicionar(b, 4, 7);
-    usar('olho_de_aguia');
+    preparar('olho_de_aguia');
     usar(j.ataqueBasico, a.id);
     const tiro = soltar();
     const ponta = tiro?.pontaArqueiro?.pontas[0];
@@ -307,10 +336,10 @@ describe('Flechas preparadas do Arqueiro', () => {
   });
 
   it('o leque espalha as cargas para alvos laterais sem cobrar novamente', () => {
-    const { j, a, b, usar, soltar, acertar, estado } = cena();
+    const { j, a, b, usar, preparar, soltar, acertar, estado } = cena();
     posicionar(b, 4, 6);
-    usar('tiro_em_leque');
-    usar('flecha_explosiva');
+    preparar('tiro_em_leque');
+    preparar('flecha_explosiva');
     usar(j.ataqueBasico, a.id);
     soltar();
     acertar();
@@ -330,7 +359,8 @@ describe('Flechas preparadas do Arqueiro', () => {
     m.restante = (m.restante ?? 0) - 2.5;
     usarMovimento(estado, ctx, j, eventos);
     expect(j.movimentoClasse?.modo).toBeUndefined();
-    expect(fracaoMira(ctx, j, estado.tick)).toBeCloseTo(0.3, 2);
+    // A corda dourada dá 30%, e o tiro do balanço enche o tanto de todo básico (D-247).
+    expect(fracaoMira(ctx, j, estado.tick)).toBeCloseTo(0.3 + ctx.balance.ajustesClasses.arqueiro.mira.porBasicoPct / 100, 2);
     usarMovimento(estado, ctx, j, eventos);
     expect(j.movimentoClasse?.modo).toBeUndefined();
   });

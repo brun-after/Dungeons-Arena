@@ -2,17 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { lerComando } from '../../src/arena/protocolo';
 import { fonteDaHabilidade, iniciarAcao, processarAcoes } from '../../src/combat/acao';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
-import { invocar } from '../../src/combat/efeitos-fluxo';
+import { noNivelDoNecromante } from '../../src/combat/crescimento-necromante';
+import { invocar, limiteDeInvocacoes } from '../../src/combat/efeitos-fluxo';
 import { rampaDeInvocacao } from '../../src/combat/invocacoes';
 import { magiasDaHorda, nivelDaHorda, poderDaHorda } from '../../src/combat/magias-horda';
 import { erguer, processarServosNecromantes } from '../../src/combat/necromancia';
-import { habilidadeDoAtor } from '../../src/combat/perfil';
+import { afinidadesNoNivel, habilidadeDoAtor } from '../../src/combat/perfil';
 import { moverProjeteis } from '../../src/combat/projeteis';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
+import { retirarVida, trocarFuncaoDoMorto } from '../../src/combat/reserva-necromante';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { DT_MS } from '../../src/core/loop';
-import { aleatorio, clonarRng } from '../../src/core/rng';
+import { clonarRng } from '../../src/core/rng';
 import { simular } from '../../src/core/simulacao';
 import { posicionar } from '../../src/entities/entidade';
 import { atributosDoInimigo, criarInimigo, criarJogador } from '../../src/entities/fabrica';
@@ -53,7 +55,7 @@ function cena(preset = 'goblin', nivel = 15) {
 }
 
 describe('Comando da horda', () => {
-  it('sorteia pelo PRNG uma vez por entrada, inclusive no servo e nos reforços extras', () => {
+  it('divide a horda entre Front e Caster sem sorteio, inclusive no servo e nos reforços extras (D-247)', () => {
     const { ctx, estado, eventos, j } = cena();
     const rng = clonarRng(estado.rng);
     processarServosNecromantes(estado, ctx, eventos);
@@ -61,11 +63,54 @@ describe('Comando da horda', () => {
     const novos = estado.entidades.slice(2);
     expect(novos).toHaveLength(11);
     expect(novos.at(-1)?.invocacao?.extra).toBe(true);
-    const sorteados = novos.map(() => aleatorio(rng) < 0.5 ? 'front' : 'caster');
-    expect(new Set(sorteados).size).toBe(2);
+    // O primeiro morto da cena já é Front: quem chega preenche a função que tem menos.
+    const alternados = novos.map((_, i) => i % 2 === 0 ? 'caster' : 'front');
     processarServosNecromantes(estado, ctx, eventos);
-    expect(novos.map(e => e.invocacao?.modo)).toEqual(sorteados);
+    expect(novos.map(e => e.invocacao?.modo)).toEqual(alternados);
     expect(estado.rng).toEqual(rng);
+    obter(novos.find(e => e.invocacao?.modo === 'front')).hp = 0;
+    invocar(estado, ctx, j, construirEfeito('invocar_temporario', { ref: 'esqueleto_profano', valor: 1, duracaoMs: 12000 }), eventos);
+    expect(estado.entidades.at(-1)?.invocacao?.modo).toBe('front');
+  });
+
+  it('o limite da horda são seis mortos, e os números deles crescem com o nível até o 20 (D-247)', () => {
+    const { ctx, j } = cena();
+    expect(limiteDeInvocacoes(ctx, j)).toBe(6);
+    const r = ctx.balance.necromancia;
+    const no = (par: [number, number], nivel: number) => noNivelDoNecromante(ctx.balance, par, nivel);
+    expect([1, 20, 100].map(n => no(r.danoPct, n))).toEqual([75, 150, 150]);
+    expect(no(r.danoPct, 10)).toBeGreaterThan(100);
+    const vida = (nivel: number, modo: 'front' | 'caster') => {
+      const c = cena('goblin', nivel);
+      processarServosNecromantes(c.estado, c.ctx, c.eventos);
+      return obter(c.estado.entidades.find(e => e.invocacao?.modo === modo)?.invocacao);
+    };
+    expect(vida(1, 'front').ataquesTotal).toBe(12);
+    expect(vida(20, 'front').ataquesTotal).toBe(36);
+    expect(vida(20, 'caster').ataquesTotal).toBe(36);
+  });
+
+  it('trocar a função leva a vida dela na mesma proporção, sem curar (D-247)', () => {
+    const { ctx, morto, inv } = cena('goblin', 20);
+    expect(inv.modo).toBe('front');
+    const cheia = morto.hpMax;
+    retirarVida(morto, Math.round(cheia / 4));
+    const fracao = morto.hp / morto.hpMax;
+    trocarFuncaoDoMorto(ctx, morto, 'caster');
+    expect(morto.hpMax).toBe(Math.round(cheia / 2));
+    expect(morto.hp / morto.hpMax).toBeCloseTo(fracao, 1);
+    expect(inv.resistenciaRestante).toBe(morto.hp);
+    trocarFuncaoDoMorto(ctx, morto, 'front');
+    expect(Math.abs(morto.hpMax - cheia)).toBeLessThanOrEqual(1);
+    expect(morto.hp / morto.hpMax).toBeCloseTo(fracao, 1);
+  });
+
+  it('o corte no dano direto do Necromante some até o nível 20 (D-247)', () => {
+    const { ctx } = cena();
+    const corte = (nivel: number) => obter(afinidadesNoNivel(ctx, 'necromante', nivel).find(p => p.tag === null)).danoPct;
+    expect(corte(1)).toBe(-75);
+    expect(corte(10)).toBeGreaterThan(-75);
+    expect([corte(20), corte(100)].map(n => Math.abs(n))).toEqual([0, 0]);
   });
 
   it('a rede aceita só as duas funções, e só o dono altera o morto indicado sem renovar reservas', () => {
@@ -87,7 +132,8 @@ describe('Comando da horda', () => {
     expect(inv.modo).toBe('front');
     const antes = { ...inv };
     aplicar(j.id);
-    expect(inv).toEqual({ ...antes, modo: 'caster' });
+    expect(inv).toMatchObject({ modo: 'caster', ataquesRestantes: antes.ataquesRestantes, ataquesTotal: antes.ataquesTotal });
+    expect(obter(inv.resistenciaRestante) / obter(inv.resistenciaTotal)).toBeCloseTo(obter(antes.resistenciaRestante) / obter(antes.resistenciaTotal), 1);
     const comitiva = recolherComitiva(estado, j.id);
     const chegada = criarEstado({ faseId: 'chegada', semente: 888 });
     chegada.entidades.push(j);
@@ -99,10 +145,10 @@ describe('Comando da horda', () => {
 });
 
 describe('Magias e poder dos mortos', () => {
-  it('quatro reforços usam o poder do dono sem reduzir o dano dos dez regulares', () => {
+  it('quatro reforços usam o poder do dono sem reduzir o dano dos seis regulares', () => {
     const { ctx, estado, j, morto, fonte, eventos } = cena();
     processarServosNecromantes(estado, ctx, eventos);
-    for (let i = 0; i < 8; i++) expect(erguer(estado, ctx, j, 'reanimado', fonte, eventos)).toBe(true);
+    for (let i = 0; i < 4; i++) expect(erguer(estado, ctx, j, 'reanimado', fonte, eventos)).toBe(true);
     const dano = (caster: boolean) => rampaDeInvocacao(morto, estado.tick, ctx, caster);
     const antes = [dano(false), dano(true)];
     invocar(estado, ctx, j, construirEfeito('invocar_temporario', { ref: 'esqueleto_profano', valor: 4, duracaoMs: 12000 }), eventos);
@@ -114,8 +160,10 @@ describe('Magias e poder dos mortos', () => {
       expect(extra.nivel).toBe(j.nivel);
       expect(extra.atributos.vontade).toBe(morto.atributos.vontade);
       expect(extra.atributos.inteligencia).toBe(morto.atributos.inteligencia);
-      expect(extra.invocacao?.exercito).toBe(14);
-      for (const caster of [false, true]) expect(rampaDeInvocacao(extra, estado.tick, ctx, caster)).toBeLessThan(dano(caster));
+      expect(extra.invocacao?.exercito).toBe(10);
+      expect(rampaDeInvocacao(extra, estado.tick, ctx)).toBeLessThan(dano(false));
+      expect(rampaDeInvocacao(extra, estado.tick, ctx, true)).toBeCloseTo(dano(true));
+      expect(poderDaHorda(ctx, extra, j).adicional).toBeLessThan(poderDaHorda(ctx, morto, j).adicional);
     }
   });
 
@@ -134,13 +182,15 @@ describe('Magias e poder dos mortos', () => {
     expect(nivelDaHorda(ctx, raro.morto, raro.j)).toBe(25);
   });
 
-  it('aplica 10% uma vez, com bônus limitado de INT, e reduz o excesso sem mudar a rampa Front', () => {
+  it('aplica a parcela do nível uma vez, com bônus limitado de INT, e reduz o excesso sem mudar a rampa Front', () => {
     const { ctx, morto, j, inv } = cena();
     inv.exercito = 10;
-    expect(rampaDeInvocacao(morto, 0, ctx, true)).toBeCloseTo(0.10);
-    expect(rampaDeInvocacao(morto, 0, ctx)).toBeCloseTo(0.75 * 10 ** -0.8);
+    const parcela = noNivelDoNecromante(ctx.balance, ctx.balance.necromancia.caster.danoPct, 15) / 100;
+    expect(parcela).toBeCloseTo(0.10 + 0.10 * 14 / 19);
+    expect(rampaDeInvocacao(morto, 0, ctx, true)).toBeCloseTo(parcela);
+    expect(rampaDeInvocacao(morto, 0, ctx)).toBeCloseTo((0.75 + 0.75 * 14 / 19) * 10 ** -0.8);
     inv.exercito = 14;
-    expect(rampaDeInvocacao(morto, 0, ctx, true)).toBeLessThan(0.10);
+    expect(rampaDeInvocacao(morto, 0, ctx, true)).toBeLessThan(parcela);
     j.atributos.inteligencia = 10;
     const base = () => fatorDeDominio(ctx, j, 'servos') * fatorDosServos(ctx, j) * (1 + (inv.estiloPct ?? 0) / 100);
     expect(poderDaHorda(ctx, morto, j).fator).toBeCloseTo(base());

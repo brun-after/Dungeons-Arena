@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.15 · **Data:** 25/12/2026
+**Versão:** 2.16 · **Data:** 25/12/2026
 
 > **Histórico**
+> - **2.16 (25/12/2026)** — D-247. O Necromante, o Arqueiro e o Druida acompanham as outras classes contra hordas, com regras próprias de cada um; o robô com o estilo de cada classe mede isso.
 > - **2.15 (25/12/2026)** — D-246. O bônus de dano do nível vira uma reta por classe até o 100, com a razão mudando em certos níveis; os mortos do Necromante e a vida das criaturas acompanham.
 > - **2.14 (25/12/2026)** — D-244. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
 > - **2.13 (25/12/2026)** — D-245. As seis criaturas comuns de O Último Sino refeitas no estilo dos guardiões, cada uma com a sua cor.
@@ -7007,6 +7008,68 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-247 — Necromante, Arqueiro e Druida contra hordas (25/12/2026)
+
+**Problema.** No Mundo, quase todo o XP vem de hordas de 5 ou mais. Já com a reta de dano de cada classe (D-246), as outras
+quatro matavam de 19 a 30 inimigos por minuto nessas lutas, e estas três, de 9 a 17. Mais bônus de dano não resolvia: o
+que as segurava era outra coisa em cada uma.
+
+**Medido** (`npm run balancear:hordas`, Normal, equipamento raro, comuns do mesmo nível, barra cheia, média dos níveis 10,
+30, 50 e 70, 96 hordas de 5 e 96 de 7 por classe). Abates por minuto:
+
+| Classe | Só com a D-246 | Horda de 5 | Horda de 7 | Média | Primeiro chefe |
+|---|---|---|---|---|---|
+| Necromante | 9,3 | 17,8 | 19,1 | 18,4 | 26,1 s |
+| Arqueiro | 12,4 | 21,1 | 20,5 | 20,8 | 17,7 s |
+| Druida | 16,9 | 20,3 | 22,7 | 21,5 | 20,6 s |
+
+A referência é o Alquimista, com 19,0. Nenhuma das três morreu nas 192 hordas. Diferença menor que 1,2 na média é ruído.
+Guerreiro (29,7), Artífice (27,0), Mago (23,8) e Alquimista não mudaram.
+
+**Necromante: menos mortos, que valem mais.**
+
+- O limite da horda cai de 10 para 6. Quem chega entra na função que tem menos mortos, metade Front e metade Caster, sem
+  sorteio. Trocar a função no painel leva junto a vida dela, na mesma proporção.
+- Do nível 1 ao 20, em linha reta: 12 → 36 ataques por morto, 75% → 150% no ataque do Front, 10% → 20% na magia do Caster,
+  vida até 6 vezes maior no Front e 3 vezes no Caster. O corte de 75% no dano direto do Necromante some no mesmo caminho.
+  Cada número é um par `[no começo, no fim]` em `balance.necromancia`, lido por `combat/crescimento-necromante.ts`. O
+  exército do necromante inimigo fica nos valores do nível 1.
+- O básico do cajado de ossos começa com 2 células de raio (era 0) e segue o alvo por 1,5 s. Ele anda 20% mais rápido, é
+  freado 10% menos ao atacar e recupera o dobro da mana base.
+
+**Arqueiro: a skill de classe golpeia na hora.**
+
+- As cinco skills que só preparavam o próximo básico agora dão o golpe delas e ainda deixam a ponta na corda. O golpe da
+  skill não gasta a Mira cheia. Com isso sai o crítico do Olho da tempestade encaixado no meio da puxada.
+- A Mira firme enche em 4 s (eram 6), e cada ataque básico enche 15%. O tiro cheio corrige o rumo até acertar o alvo
+  (`Projetil.guiadoPara`); depois segue reto e atravessa a fila.
+- Um toque na Chuva de flechas (até 0,2 s) a derruba na hora, em volta do Arqueiro. Segurar mira longe, como antes, e o
+  alcance máximo chega no mesmo tempo. A mana base volta em dobro.
+
+**Druida: a rotação das formas vale a pena.**
+
+- Vestir a fera aumenta todo o dano dele: 15% na forma de um animal, 30% na quimera, e mais 30% no básico dela. O golpe de
+  entrada e as skills comuns perdem o corte de 5%.
+- O básico da quimera fere quem está encostado no primeiro alvo com 50% do dano que ele levou (100% na Forma Primordial).
+- Vestir as duas quimeras da dupla (A+B e B+A) sem voltar a humano fecha a rotação: até voltar, ele anda e bate 30% mais
+  rápido, e o golpe em volta sobe 100 pontos. A HUD avisa.
+- Toda troca de forma cura 30% da vida perdida (era 20%, só ao se transformar).
+
+**O robô de cada classe** (D-237). A medida usa `BotDeEstilo` (`src/bench/bot-estilo.ts` e `src/bench/estilos/`), que joga
+o estilo de cada classe com os movimentos, a ultimate e a barra de seis skills (`tools/balanceamento/barras.ts`). O robô de
+duelo media as sete do mesmo jeito, e as de longe morriam no meio da horda. Nesta entrega, o do Arqueiro aprende a abrir
+com a Chuva onde a horda vai estar e a dar o toque quando cercado, e o do Druida, a perseguir a rotação cheia. As metas do
+`npm run balancear` seguem com o robô de duelo.
+
+**As metas.** O primeiro chefe continua pedindo de 25 a 40 s, mas o piso desce para as duas classes que agora o derrubam mais
+depressa: 15 s para o Arqueiro (mede 17,7) e 18 s para o Druida (mede 20,6), em `metas.chefe.tempoMinSPorClasse`. A pedido do
+usuário, a conferência completa das metas ficou pausada nesta entrega: `npm run balancear` não foi rodado até o fim com estes
+números, o docs/BALANCEAMENTO.md ainda é o da D-246, e outras metas destas três classes podem acusar conflito quando a
+conferência voltar. A suíte completa de testes e o lint também ficaram para o CI.
+
+**Limites da medida.** Sem elites, sem árvores nem pedras no caminho e sem outra horda por perto. O dano destas três também
+sobe em duelo e contra chefe, que a medida de hordas não vê; quem cuida disso são as metas.
 
 ## D-246 — O bônus de dano do nível em linha reta, por classe (25/12/2026)
 

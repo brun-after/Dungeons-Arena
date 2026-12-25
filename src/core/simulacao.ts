@@ -39,6 +39,7 @@ import { processarMiras } from '../combat/sintonia-arqueiro';
 import { processarSinergiasPassivas } from '../combat/sinergias-passivas';
 import { dispararGanchosDosEventos } from '../progression/ganchos-do-portador';
 import { dispensarInvocacoes } from '../combat/invocacoes';
+import { trocarFuncaoDoMorto } from '../combat/reserva-necromante';
 import { moverProjeteis } from '../combat/projeteis';
 import { processarSupernovas } from '../combat/fusao/supernova';
 import { resolverRituais } from '../combat/fusao/ritual-combate';
@@ -412,7 +413,7 @@ function aplicarComandos(
         const morto = buscarEntidade(estado, cmd.alvo);
         const inv = morto?.invocacao;
         if (morto && vivo(morto) && inv?.necromancia && inv.donoId === ator.id && !inv.dominado && !inv.avatar) {
-          inv.modo = cmd.modo;
+          trocarFuncaoDoMorto(ctx, morto, cmd.modo);
         }
         break;
       }
