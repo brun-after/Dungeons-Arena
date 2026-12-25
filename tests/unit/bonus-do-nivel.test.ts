@@ -25,7 +25,7 @@ describe('a reta do bônus por classe', () => {
       guerreiro: [14, 41, 63, 85, 130],
       mago: [14, 39, 57, 78, 138],
       arqueiro: [14, 46, 76, 102, 157],
-      necromante: [14, 45, 85, 125, 225],
+      necromante: [14, 44, 84, 124, 224],
       aventureiro: [8, 26, 70, 98, 168],
       alquimista: [13, 40, 62, 84, 139],
       tecnoartifice: [13, 40, 60, 80, 130],

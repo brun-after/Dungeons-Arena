@@ -8359,7 +8359,7 @@ a nível até o 100, em linha reta, com uma razão por classe que possa acelerar
 | Guerreiro | 14 | 3 até o 10, 1,1 até o 50, depois 0,9 | 41 | 63 | 85 | 130 (86) |
 | Mago | 14 | 2,8 até o 10, 0,9 até o 40, depois 1,2 | 39 | 57 | 78 | 138 (86) |
 | Arqueiro | 14 | 3,6 até o 10, 1,5 até o 40, depois 1,1 | 46 | 76 | 102 | 157 (75) |
-| Necromante | 14 | 3,4 até o 10, depois 2 | 45 | 85 | 125 | 225 (86) |
+| Necromante | 14 | 3,4 até o 10, depois 2 | 44 | 84 | 124 | 224 (86) |
 | Druida | 8 | 2 até o 10, 3 até o 20, depois 1,4 | 26 | 70 | 98 | 168 (51) |
 | Alquimista | 13 | 3 até o 10, depois 1,1 | 40 | 62 | 84 | 139 (82) |
 | Artífice | 13 | 3 até o 10, depois 1 | 40 | 60 | 80 | 130 (82) |

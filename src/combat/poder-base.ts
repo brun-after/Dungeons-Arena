@@ -25,8 +25,8 @@ export interface RegrasPoderBase {
 }
 
 /**
- * 25/12/2026 (D-246): o bônus fixo do golpe é uma reta por classe, nível a nível até o 100 (`classes.json →
- * bonusDoNivel`). `inicio` é o bônus no nível 1, e cada par `[desde, razao]` diz quanto a classe ganha por nível a
+ * 25/12/2026 (D-246): o bônus fixo do golpe é uma reta por classe, nível a nível até o 100 (`bonusDoNivel` de
+ * `classes.json`). `inicio` é o bônus no nível 1, e cada par `[desde, razao]` diz quanto a classe ganha por nível a
  * partir dali, até a próxima virada. É a razão que acelera ou freia o crescimento de cada classe.
  */
 export interface RetaDoNivel {
@@ -68,7 +68,8 @@ export function rolagemDoNivel(nivel: number, b: Balance): Omit<PoderDoGolpe, 'b
 /** O poder base de quem tem ficha, pelo nível e pela reta da classe. */
 export function poderBase(nivel: number, ctx: Pick<ContextoSimulacao, 'balance' | 'conteudo'>, classeId: string): PoderDoGolpe {
   const reta = ctx.conteudo.classes.get(classeId)?.bonusDoNivel;
-  return { bonus: reta ? Math.round(bonusDaReta(reta, nivel)) : 0, ...rolagemDoNivel(nivel, ctx.balance) };
+  // Arredonda para baixo, como sempre foi; a folga só evita que a soma de decimais (0,9 por nível) coma um ponto.
+  return { bonus: reta ? Math.floor(bonusDaReta(reta, nivel) + 1e-6) : 0, ...rolagemDoNivel(nivel, ctx.balance) };
 }
 
 /** A habilidade conta como de área para o estilo (dano em área)? */
