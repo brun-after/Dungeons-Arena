@@ -19,6 +19,7 @@ export function criarEscolhaDeRenascer(raiz: HTMLElement, enviar: (a: AcaoDoMund
   titulo.textContent = t('renascer.titulo');
   const escolhido = document.createElement('span');
   escolhido.className = 'detalhe-item';
+  escolhido.setAttribute('role', 'status');
   const botoes = document.createElement('div');
   botoes.className = 'acoes-slot';
   const criarBotao = (onde: LugarDeRenascer, nome: string) => {
@@ -48,6 +49,7 @@ export function criarEscolhaDeRenascer(raiz: HTMLElement, enviar: (a: AcaoDoMund
       if (n.dungeon) criarBotao('dungeon', t('renascer.dungeon', { nome: n.dungeon }));
       for (const a of n.acampamentos) criarBotao(a.id as LugarDeRenascer, `Acampamento · ${a.nome}`);
       criarBotao('save', t('renascer.save', { nome: n.save }));
+      botoes.scrollTop = 0;
     };
   return { abrir,
     atualizar: (morto) => {

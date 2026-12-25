@@ -1,0 +1,60 @@
+/* A seleção de personagem abre antes de a cena definir body.toque. */
+@media (pointer: coarse), (max-width: 610px), (max-height: 540px) {
+  .tela-menu, .modal-corpo, .lista-suspensa {
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #608179 #151e22;
+  }
+  .tela-menu > *, .lista-suspensa > *, dialog.modal > .modal-corpo > * {
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  /* O zoom da interface também amplia os limites em vw/vh. Descontá-lo antes de centralizar. */
+  body > dialog.modal[open] {
+    --largura-util: calc((100vw - var(--seguro-esq) - var(--seguro-dir) - 12px) / var(--escala-ui, 1));
+    --altura-util: calc((100dvh - var(--seguro-topo) - var(--seguro-base) - 12px) / var(--escala-ui, 1));
+    box-sizing: border-box;
+    max-width: var(--largura-util);
+    max-height: var(--altura-util);
+    inset: var(--seguro-topo) var(--seguro-dir) var(--seguro-base) var(--seguro-esq);
+  }
+  body > dialog.modal[open] > .modal-topo {
+    flex: none;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  body > dialog.modal[open] > .modal-topo h2 {
+    font-size: 1.05em;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  dialog.modal > .modal-corpo { min-width: 0; overflow-wrap: anywhere; }
+  /* Abas, filtros e resumos saem com o conteúdo. Só o topo do diálogo fica fixo. */
+  dialog.modal.mochila > .modal-corpo {
+    display: block;
+    overflow: auto;
+  }
+  dialog.modal.mochila .modal-corpo .conteudo-modal,
+  dialog.modal.mochila[data-pagina] .modal-corpo :is(.bolsa-rolavel, .equipamento-fixo),
+  dialog.modal.central-guias .guia-lista,
+  dialog.modal.comparar-habilidades .cartoes-comparar {
+    overflow: visible;
+    max-height: none;
+  }
+  dialog.modal.mochila[data-pagina] .modal-corpo .inventario-paineis { grid-template-rows: auto; }
+  dialog.modal.mochila[data-pagina] .inventario-paineis .retrato-personagem { height: 200px; }
+  dialog.modal .modal-corpo :is(.escolha-alquimia, .resumo-pontos, .topo-selos),
+  dialog.modal.painel-loot .acoes-slot { position: static; }
+  dialog.modal.central-guias > .modal-corpo,
+  dialog.modal.previa-golpe > .modal-corpo {
+    overflow-y: auto;
+    max-height: none;
+  }
+  dialog.modal .gestao-acampamento .paginas-totem { flex-wrap: wrap; }
+  dialog.modal .gestao-acampamento .paginas-totem button { flex: 1 1 8rem; }
+  dialog.modal .casa-cofre.item-mochila-troca { touch-action: pan-y; }
+  .tela-menu .mundo-acampamentos .lista-acampamentos { max-height: none; overflow: visible; }
+  dialog.modal .grupo-loot { min-inline-size: 0; }
+  dialog.modal .faixa-loot { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+  .painel-loot .textos-marcar .dica-loot { white-space: normal; }
+}

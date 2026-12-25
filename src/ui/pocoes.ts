@@ -129,7 +129,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
       barra.append(el('h3','', 'O que você quer criar?'));
       for (const [id, titulo, simbolo, descricao] of objetivos) {
         if (id === 'Portais' && ctx.modo.id !== 'mundo') continue;
-        const b = botao('', () => { aba = id; pai.scrollTop = 0; atualizar(); });
+        const b = botao('', () => { aba = id; voltarAoTopo(); atualizar(); });
         b.setAttribute('aria-label',titulo);
         b.dataset.chave = 'criar-' + id;
         b.append(icone(simbolo), el('strong','',titulo), el('span','',descricao));
@@ -137,7 +137,11 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
       }
       return null;
     }
-    const objetivo = botao(aba === 'Magias' ? 'Habilidade' : aba, () => { escolher(); pai.scrollTop = 0; atualizar(); });
+    function voltarAoTopo() {
+      pai.scrollTop = 0;
+      pai.closest('.modal-corpo')?.scrollTo(0, 0);
+    }
+    const objetivo = botao(aba === 'Magias' ? 'Habilidade' : aba, () => { escolher(); voltarAoTopo(); atualizar(); });
     objetivo.dataset.chave = 'criar-' + aba;
     objetivo.setAttribute('aria-pressed','true');
     objetivo.title = 'Trocar objetivo';

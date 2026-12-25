@@ -664,7 +664,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     // A dica dos atributos é da aba Ficha: sai a cada redesenho (a ficha cria outra).
     dica?.destruir();
     dica = null;
-    rolagens.set(abaDesenhada, [...corpo.querySelectorAll<HTMLElement>('.conteudo-modal, .bolsa-rolavel, .equipamento-fixo')].map(e => e.scrollTop));
+    // No celular o corpo inteiro rola, inclusive a navegação. No desktop cada coluna mantém sua posição.
+    const paineis = () => [corpo, ...corpo.querySelectorAll<HTMLElement>('.conteudo-modal, .bolsa-rolavel, .equipamento-fixo')];
+    rolagens.set(abaDesenhada, paineis().map(e => e.scrollTop));
     corpo.textContent = '';
     modal.dialogo.dataset.texto = String(leitura.tamanho);
     modal.dialogo.dataset.pagina = aba;
@@ -726,7 +728,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     corpo.append(conteudo);
     const voltarAoTopo = aba === 'habilidades' && (abaDesenhada !== aba || !estadoHabilidades.aberta && !focoAntes);
     const posicoes = voltarAoTopo || abaDesenhada !== aba ? [] : rolagens.get(aba) ?? [];
-    corpo.querySelectorAll<HTMLElement>('.conteudo-modal, .bolsa-rolavel, .equipamento-fixo').forEach((e, i) => { e.scrollTop = posicoes[i] ?? 0; });
+    paineis().forEach((e, i) => { e.scrollTop = posicoes[i] ?? 0; });
     abaDesenhada = aba;
     if (focoAntes) corpo.querySelector<HTMLElement>(`[data-chave="${CSS.escape(focoAntes)}"]`)?.focus({ preventScroll: true });
   };

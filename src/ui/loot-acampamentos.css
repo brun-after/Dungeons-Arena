@@ -82,7 +82,7 @@ body.toque .painel-loot .acoes-slot button { min-height: 44px; }
 .linha-loot:hover span, .linha-loot:focus-visible span { white-space: normal; overflow-wrap: anywhere; }
 .linha-loot small { opacity: .7; font-size: .68rem; white-space: nowrap; }
 
-.dica-loot {
+.camada-ui > .dica-loot {
   position: fixed;
   padding: 3px 8px;
   border: 1px solid var(--borda);
@@ -95,8 +95,32 @@ body.toque .painel-loot .acoes-slot button { min-height: 44px; }
   white-space: nowrap;
 }
 .dica-loot[hidden] { display: none; }
-/* No toque, os botões de skill ocupam o canto de baixo: a lista sobe para baixo do relógio. */
-body.toque .loot-proximo { bottom: auto; top: calc(96px + var(--seguro-topo, 0px)); max-height: 40vh; overflow-y: auto; }
+.atalhos-acampamento { display: flex; gap: 4px; max-width: 100%; }
+.atalhos-acampamento button {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  min-width: 0; min-height: 40px; padding: 4px 9px;
+  background: #15262af5; border-color: #68948b; color: #fff2d4; font-size: 13px;
+}
+.atalhos-acampamento .icone { width: 18px; height: 18px; color: var(--menta); }
+.centro-topo .loot-proximo {
+  box-sizing: border-box; position: static; width: 100%; max-width: 21rem;
+  max-height: clamp(62px, 21dvh, 108px); padding: 3px;
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  scrollbar-width: thin; scrollbar-color: #9bdec6 #142324; background: #101b20ef;
+}
+.centro-topo .loot-proximo h3 { display: none; }
+.centro-topo .loot-proximo > button {
+  flex: none; min-height: 44px; padding: 4px; font-size: 13px;
+  background: #203136; color: #fff5de; border-radius: 6px;
+}
+.centro-topo .linha-loot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1px 6px; }
+.centro-topo .linha-loot > :first-child { grid-row: 1 / 3; align-self: center; }
+.centro-topo .linha-loot > span:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+.centro-topo .linha-loot small { grid-column: 2 / -1; color: #efcf8f; opacity: 1; }
+@media (max-width: 640px) {
+  .atalhos-acampamento button { padding-inline: 5px; }
+  .atalhos-acampamento .icone { display: none; }
+}
 
 /* 07/12/2026: o menu suspenso do cabeçalho do Mundo (Missões, Acampamentos e Loot). */
 /* 08/12/2026: a camada da interface não recebe o mouse (pointer-events: none) e só os botões recebem; sem isto, o

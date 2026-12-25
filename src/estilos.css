@@ -4441,9 +4441,16 @@ body.movimento-reduzido .borda-controle {
 /* Marco 53 (22/11/2026, D-203): a escolha de onde renascer, abaixo do aviso da morte. */
 .escolha-renascer {
   position: absolute;
-  left: 50%;
-  top: 58%;
-  transform: translateX(-50%);
+  inset: calc(10px + var(--seguro-topo)) calc(10px + var(--seguro-dir)) calc(10px + var(--seguro-base)) calc(10px + var(--seguro-esq));
+  margin: auto;
+  box-sizing: border-box;
+  width: min(30rem, 100% - 20px - var(--seguro-esq) - var(--seguro-dir));
+  height: fit-content;
+  max-height: calc(100% - 20px - var(--seguro-topo) - var(--seguro-base));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4452,9 +4459,21 @@ body.movimento-reduzido .borda-controle {
   border-radius: 10px;
   background: rgba(12, 8, 10, 0.9);
   border: 1px solid var(--borda);
-  z-index: 7;
+  z-index: 20;
   pointer-events: auto;
 }
+.escolha-renascer .acoes-slot {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: 3px;
+  scrollbar-color: var(--menta) #142324;
+}
+.escolha-renascer .botao-menu { min-height: 46px; padding: 8px; white-space: normal; }
+.escolha-renascer .detalhe-item { flex: none; white-space: normal; }
 .escolha-renascer .botao-menu[aria-pressed='true'] {
   outline: 2px solid var(--destaque);
 }

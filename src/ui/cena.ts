@@ -151,6 +151,7 @@ export interface Cena {
   desmontar: () => void; // Marco 15: tira a cena da página (troca de fase no cooperativo, sem recarregar a conexão).
   anotarSalvamento: (ms: number) => void; // Marco 26 (D-122): quanto durou o último salvamento (medidor e qualidade automática).
   mundo: CenaDoMundo; // Marco 41 (D-169): a troca de região (a vista, as teclas, o chão pronto) e a região vizinha além da borda.
+  tocarObjeto: (id: string) => void;
   celulaDoCursor: () => Celula | null; // D-218: a célula sob o cursor (o nome do loot ao passar por cima)
   desempenho: PainelDesempenho | null; // 07/12/2026 (D-219): `?perf=1` mede o laço (a simulação) junto com a cena
 }
@@ -773,7 +774,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     pausado: ap.pausado, quadroPermitido: ap.quadroPermitido,
     anotarSalvamento: (ms: number) => { ap.anotarSalvamento(ms); perf?.anotar(`salvamento ${Math.round(ms)} ms`); },
     desempenho: perf,
-    mundo, celulaDoCursor: () => ponteiro.celulaDoCursor(),
+    mundo, tocarObjeto: cliques.tocarObjeto, celulaDoCursor: () => ponteiro.celulaDoCursor(),
     desmontar: () => {
       preparo.destruir();
       ponteiro.desligar();
