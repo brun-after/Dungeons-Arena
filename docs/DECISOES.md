@@ -7074,16 +7074,20 @@ tinta, o emissário da alvorada, os animais astrais e as cópias transparentes.
 - Cada tipo de vulto é um lote só, sem textura, compilado e desenhado uma vez na tela de carregamento.
 
 **Antes da vista** (`render/antecipar-corpo.ts`). A até 26 células do jogador, quem está fora da tela já entra no fim da fila.
-Dos chefes se prepara o corpo inteiro, para ninguém lutar contra uma sombra; dos outros, só o modelo da classe.
+Dos chefes se prepara o corpo inteiro, para ninguém lutar contra uma sombra; dos outros, só o modelo da classe. Um guardião
+de O Último Sino que esperou 8 s por perto chegou inteiro desde o primeiro quadro.
 
 **O resultado.** Com o computador livre, a chegada do Necromante com os servos passou de 5 para 2 quadros acima de 100 ms, e o
 pior foi de 180 para 139 ms. A do Mago não mudou. As almas dão lugar aos corpos entre 0,6 e 1,2 s, o chefe sai da sombra em
 cerca de 1,5 s e o Mago, em cerca de 1 s.
 
 **O que resta.** Preparar aos poucos demora mais: no cliente de desenvolvimento, um dos servos ficou como alma por mais de 3 s.
-O quadro longo que sobra é o driver refazendo os vértices no primeiro desenho de uma peça, e ele não se divide.
+O quadro longo que sobra é o driver refazendo os vértices no primeiro desenho de uma peça, e ele não se divide. Com o
+computador tomado por outros programas, um guardião que surge de repente, sem ter estado por perto, fica como sombra por mais
+de 5 s: são 10 programas novos, e cada um leva mais de meio segundo para compilar.
 
-**Conferir.** `?bench=mundo&chega=necromante,chefe,mago&em=5000&cada=6000`. Medidas em docs/BENCHMARKS.md.
+**Conferir.** `?bench=mundo&chega=necromante,chefe,mago&em=5000&cada=6000`; o id de qualquer inimigo também serve, e
+`&antes=8000` o deixa esse tempo por perto, fora da vista, antes de chegar. Medidas em docs/BENCHMARKS.md.
 
 ## D-243 — Os guardiões de O Último Sino no estilo do jogo (24/12/2026)
 
