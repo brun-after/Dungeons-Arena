@@ -5,6 +5,7 @@ import { curvaDeXp, xpParaProximo } from '../progression/nivel';
 import { caminhosDoRank, motivoParaNaoSubir } from '../progression/habilidades-personagem';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { icone } from './icones';
+import { t } from '../i18n';
 import { retratoPersonagem } from './retrato-personagem';
 import { atalhosDaClasse, nomeCurtoDaTecla } from '../input/atalhos';
 import { lerPreferencias } from '../plataforma/preferencias';
@@ -54,6 +55,35 @@ export function acao(texto: string, id: string, executar: () => void, marcado?: 
   b.onclick = executar;
   if (marcado !== undefined) b.setAttribute('aria-pressed', String(marcado));
   return b;
+}
+
+export function botoesDaMochila(abrir: () => void, ficha: () => void) {
+  const botao = acao('', 'abrir-mochila', abrir);
+  botao.classList.add('botao-mochila');
+  const botaoAtributos = acao('', 'atributos-livres', ficha);
+  botaoAtributos.classList.add('botao-atributos');
+  botaoAtributos.hidden = true;
+  botaoAtributos.title = t('mochila.distribuirAtributos');
+  botaoAtributos.setAttribute('aria-label', botaoAtributos.title);
+  let anterior = '';
+  function atualizar(j: Entidade | undefined | null) {
+    if (!j?.bolsa) {
+      botao.hidden = botaoAtributos.hidden = true;
+      return;
+    }
+    botao.hidden = false;
+    botaoAtributos.hidden = j.bolsa.pontosAtributo <= 0;
+    const pontos = j.bolsa.pontosAtributo > 0 || j.bolsa.pontosHabilidade > 0;
+    const chave = [j.nivel, j.bolsa.ouro, pontos].join('/');
+    if (chave === anterior) return;
+    anterior = chave;
+    const nivel = elemento('span', '', t('mochila.nivelCurto', { nivel: j.nivel }) + ' · ');
+    const ouro = elemento('span', '', t('mochila.ouro', { ouro: j.bolsa.ouro }) + (pontos ? ' •' : ''));
+    botao.replaceChildren(icone('mochila'), nivel, icone('ouro', 'icone icone-ouro'), ouro);
+    botao.setAttribute('aria-label', pontos ? t('mochila.abrirComPontos') : t('mochila.abrir'));
+    botao.classList.toggle('com-pontos', pontos);
+  }
+  return { botao, botaoAtributos, atualizar };
 }
 
 export const destinos = [

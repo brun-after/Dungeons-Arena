@@ -174,7 +174,7 @@ describe('Flechas preparadas do Arqueiro', () => {
   });
 
   it('a Chuva mantém a própria mira e não consome nem apaga as cargas preparadas', () => {
-    const { estado, j, usar, preparar, eventos } = cena();
+    const { estado, j, preparar, eventos } = cena();
     preparar('tiro_em_leque');
     expect(iniciarAcao(estado, ctx, j, 'chuva_de_flechas', undefined, eventos, false, 'iniciar')).toBe(true);
     expect(j.miraChuva).toBeTruthy();

@@ -14,7 +14,28 @@ export const SUCESSORAS = new Map([
 type Contexto = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
 
 export function prepararBolsaMago(b: Objeto, ctx: Contexto, nivel: number): Objeto {
-  if (b.classeId !== 'mago' || !Array.isArray(b.conhecidas)) return b;
+  if (b.classeId !== 'mago' || b.kitCiclone === true) return b;
+  const atual = migrarMagiasAntigas(b, ctx, nivel);
+  if (!Array.isArray(atual.conhecidas) || !Array.isArray(atual.barra)) return atual;
+  const conhecidas: unknown[] = atual.conhecidas;
+  const barra: unknown[] = atual.barra;
+  const sabe = (id: string) => conhecidas.some(c => ehObjeto(c) && c.id === id);
+  const nova = { ...atual, kitCiclone: true };
+  if (!sabe('lanca_errante')) return nova;
+  // Preserva a Lança, seus caminhos e runa. Só troca a tecla do par inicial, mesmo se invertido.
+  const id = 'olho_do_ciclone';
+  const par = barra.slice(0, SLOTS_CLASSE);
+  const trocar = par.includes('forja_de_auras') && par.includes('lanca_errante')
+    && !(ehObjeto(atual.feridas) && atual.feridas[id]);
+  return {
+    ...nova,
+    conhecidas: sabe(id) ? conhecidas : [...conhecidas, { id, rank: Math.max(1, rankDeClassePeloNivel(ctx, id, nivel, [])), caminhos: [] }],
+    barra: trocar ? barra.map(h => h === 'lanca_errante' ? id : h) : barra,
+  };
+}
+
+function migrarMagiasAntigas(b: Objeto, ctx: Contexto, nivel: number): Objeto {
+  if (!Array.isArray(b.conhecidas)) return b;
   const kit = ctx.conteudo.classes.get('mago')?.exclusivas ?? [];
   const antigas = b.conhecidas.filter(ehObjeto);
   if (antigas.some(c => typeof c.id === 'string' && kit.includes(c.id))) return b;

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { criarEstado } from '../../src/core/estado';
+import { posicionar } from '../../src/entities/entidade';
+import { simular } from '../../src/core/simulacao';
+import { DT_MS } from '../../src/core/loop';
+import { atenderMissao, avisoDoQuadro, interlocutorDoBalcao } from '../../src/mundo/balcao';
 import { hashTexto } from '../../src/core/rng';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { gerarContratos } from '../../src/mundo/gerar-missoes';
@@ -128,6 +132,49 @@ describe('contratos procedurais', () => {
       return;
     }
     throw Error('nenhum emissário');
+  });
+
+  it.each(['viajante','refugiado'])('%s interrompe a rota, mantém o quadro ao alcance e permite aceitar após a leitura', papel => {
+    const eu = jogador(), r = { ...regiao, vila: null };
+    for (let janela = 0; janela < 40; janela++) {
+      const estado = criarEstado({ semente: 1, faseId: 'campo' });
+      const perigo = criarInimigo(obter(CONTEUDO.presets.get(obter(r.inimigos[0]))), 'perigo', eu.x + 7, eu.y, ctx.balance);
+      estado.entidades.push(eu, perigo);
+      const eventos = new EncontrosDeMissao();
+      const agora = () => janela * 900_000 + estado.tick * DT_MS;
+      const atualizar = () => { eventos.atualizar(estado, ctx, { tipo: 'regiao', regiao: r }, 'campo', agora(), [eu], () => r); };
+      atualizar();
+      const o = estado.objetos.find(o => o.objetoId.startsWith('encontro_' + papel));
+      if (!o) continue;
+      const ator = obter(estado.entidades.find(e => e.id.startsWith('encontro-')));
+      const ficha = obter(fichaNova(ctx, reino, 'mago', 'Iara', 'teste'));
+      const balcao = () => ({
+        ctx, reino, e: eu, bolsa: obter(eu.bolsa), ficha, agora: agora(),
+        ...interlocutorDoBalcao(estado, eu, ctx.balance.economia.alcanceInteracao, r, r, eventos, 'eu', agora(), obter(o.ref)),
+        perto: () => false, avisar: () => {}, dar: () => {}, darXp: () => {},
+      });
+      posicionar(eu, o.x - 1, o.y);
+      ator.caminho = [{ x: o.x + 1, y: o.y }];
+      atualizar();
+      expect(ator.caminho).toEqual([]);
+      const quadro = avisoDoQuadro(balcao());
+      if (quadro.tipo !== 'quadro') throw Error('sem quadro');
+      const id = obter(quadro.ofertas[0]);
+      estado.entidades = estado.entidades.filter(e => e !== perigo);
+      for (let i = 0; i < 360; i++) {
+        simular(estado,ctx,[],[],DT_MS);
+        if (estado.tick % 15 === 0) atualizar();
+      }
+      expect(balcao().fonte).toBe(quadro.fonte);
+      expect(atenderMissao(balcao(), { a:'missao', op:'aceitar', id })).toBe(true);
+      expect(ficha.missoes.ativas[0]?.id).toBe(id);
+      posicionar(eu, 5, 5);
+      atualizar();
+      expect(balcao().fonte).toBeNull();
+      if (papel === 'viajante') expect(ator.emDialogo).toBe(false);
+      return;
+    }
+    throw Error('encontro ausente');
   });
 
   it('o resgate transfere o sobrevivente ferido para a escolta do jogador', () => {

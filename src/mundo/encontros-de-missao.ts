@@ -55,7 +55,13 @@ export class EncontrosDeMissao {
       }
       if (!e.ator) continue;
       e.objeto.x = e.ator.x; e.objeto.y = e.ator.y;
-      if (e.papel === 'refugiado' && !jogadores.some(j => distancia(j, e.objeto) <= 3)) {
+      // O objeto que abre o quadro acompanha o ator a cada 15 ticks. Pare a rota antes
+      // de entrar no alcance de conversa, inclusive se outro jogador já estiver lendo.
+      const perto = jogadores.some(j => distancia(j, e.objeto) <= Math.max(3, ctx.balance.economia.alcanceInteracao));
+      if (e.papel === 'viajante') e.ator.emDialogo = perto;
+      if (perto && (e.papel === 'viajante' || e.papel === 'refugiado')) {
+        pararMovimento(e.ator);
+      } else if (e.papel === 'refugiado') {
         const perigo = estado.entidades.find(m => m.equipe === 'inimigos' && vivo(m) && distancia(m, e.objeto) <= 8);
         if (perigo) {
           const dx = Math.sign(e.ator.x - perigo.x), dy = Math.sign(e.ator.y - perigo.y);

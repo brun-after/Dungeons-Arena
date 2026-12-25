@@ -105,6 +105,7 @@ describe('Cobertura dos tutoriais e dos updates públicos', () => {
         expect(pratica.orientar(g.estado,g.autor),aula.id).toMatchObject({ concluida:true, controle:null });
       }
       const esperado: Record<string,string> = { seta:'definhando', colheita:'puxao', emboscada:'puxao', forja:'golem-fogo', lanca:'lanca-fogo', quimera:'quimera', dose:'dose', mistura:'mistura', apoio:'apoio', encaixe:'encaixe' };
+      if (aula.id === 'ciclone') expect(efeitos).toContain('tornado-vento');
       if (esperado[aula.id]) expect(efeitos).toContain(esperado[aula.id]);
       else expect(g.alvo.hp,aula.id).toBeLessThan(g.alvo.hpMax);
       expect(jogador).toEqual(original);

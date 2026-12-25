@@ -1,7 +1,7 @@
 import { compararHabilidades } from './comparar-habilidades';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
 import { buscaItens } from './busca-itens';
-import { acao, elemento as el, inicioMochila, lerLeitura, navegacao, preferenciasMenu, salvarLeitura, type Aba } from './menu-acessivel';
+import { acao, botoesDaMochila, elemento as el, inicioMochila, lerLeitura, navegacao, preferenciasMenu, salvarLeitura, type Aba } from './menu-acessivel';
 import { desenharMonstruario, type Inspecao } from './mochila-monstruario';
 import { atalhosJornada } from './atalhos-jornada';
 import { janelaDeTreino } from './treino/janela';
@@ -75,6 +75,7 @@ export interface Mochila {
   menus: ReturnType<typeof atalhosJornada>['menus'];
   destruir: () => void;
   botao: HTMLButtonElement;
+  botaoAtributos: HTMLButtonElement;
   alternar: () => void;
   abrirPocoes: () => void;
   invocacoes: () => void;
@@ -186,7 +187,6 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     estadoHabilidades.niveis?.clear();
     estadoHabilidades.secoesAbertas?.clear();
   }
-  let rotuloBotao = '';
   let abaDesenhada: Aba = aba;
   const rolagens = new Map<Aba, number[]>();
 
@@ -252,9 +252,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     if (conteudo) conteudo.scrollTop = 0;
   }
 
-  const botaoAbrir = el('button', 'botao-cabecalho botao-mochila');
-  botaoAbrir.type = 'button';
-  botaoAbrir.addEventListener('click', () => { if (o.jogador()?.bolsa) modal.abrir(); });
+  const botoes = botoesDaMochila(() => { if (o.jogador()?.bolsa) modal.abrir(); }, () => { alternarAba('ficha'); });
 
   // D-076 (17/10/2026): trocar equipamentos não fecha a mochila, permitindo organizar vários slots.
   const agir = (cmd: Comando) => {
@@ -737,24 +735,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     telaAtualizacao.atualizar();
     escolhaDruida();
     const j = o.jogador();
-    if (!j?.bolsa) {
-      atalhos.nav.hidden = botaoAbrir.hidden = true;
-      return;
-    }
-    atalhos.nav.hidden = botaoAbrir.hidden = false;
-    const pontos = j.bolsa.pontosAtributo > 0 || j.bolsa.pontosHabilidade > 0;
-    const rotulo = `${t('mochila.nivelCurto', { nivel: j.nivel })} · ${t('mochila.ouro', { ouro: j.bolsa.ouro })}${pontos ? ' •' : ''}`;
-    if (rotulo !== rotuloBotao) {
-      rotuloBotao = rotulo;
-      // Ajuste de 16/10/2026 (D-067): ícones da mochila e do ouro no lugar dos emojis.
-      const texto = document.createElement('span');
-      texto.textContent = `${t('mochila.nivelCurto', { nivel: j.nivel })} · `;
-      const ouro = document.createElement('span');
-      ouro.textContent = `${t('mochila.ouro', { ouro: j.bolsa.ouro })}${pontos ? ' •' : ''}`;
-      botaoAbrir.replaceChildren(icone('mochila'), texto, icone('ouro', 'icone icone-ouro'), ouro);
-      botaoAbrir.setAttribute('aria-label', pontos ? t('mochila.abrirComPontos') : t('mochila.abrir'));
-      botaoAbrir.classList.toggle('com-pontos', pontos);
-    }
+    botoes.atualizar(j);
+    atalhos.nav.hidden = !j?.bolsa;
+    if (!j?.bolsa) return;
     const mudou = distribuicao.aguardando && distribuicao.atualizar(j.bolsa, o.estado?.().tick ?? 0, o.retornoDosPontos?.());
     if (modal.aberto() && (mudou || assinaturaDe(j) !== assinatura)) desenhar();
     if (modal.aberto() && atualizarHorda) atualizarHorda(o.estado?.());
@@ -786,7 +769,8 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     equipar: (slot,id) => { emitir({t:'equiparHabilidade',slot,id}); },
     menus: atalhos.menus,
     destruir: () => { atalhos.destruir(); comparacao.destruir(); treino.destruir(); document.removeEventListener('keydown', atalhos.teclaNaMochila, true); dica?.destruir(); },
-    botao: botaoAbrir,
+    botao: botoes.botao,
+    botaoAtributos: botoes.botaoAtributos,
     abrirPocoes,
     invocacoes: () => { if (classe() === 'necromante') alternarAba('horda'); else emitir({ t: 'dispensar' }); },
     alternar: () => {
