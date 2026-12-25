@@ -526,12 +526,6 @@ export class CamadaEntidades {
     // Não iniciar a transferência de uma folha inteira enquanto o GLB chega.
     // O jogador já tem corpo provisório na cena 3D. Um GLB que falhou ainda pode usar o atlas.
     if (emVivo && this.o.vivos?.carregando?.(modeloVivo)) return esconder();
-    // 24/12/2026 (D-243): os reanimados e os ecos também mostram primeiro a alma, como o servo.
-    if (e.invocacao?.necromancia && !e.morto && m.raiz.visible && this.o.vivos?.alma?.(e.id, q.x, q.y, orientacao, m.escalaAtlas, msDe(q.tick - e.invocacao.criadoTick))) {
-      esconder();
-      m.topo = -1.1 * CELULA_PX * m.escalaAtlas;
-      return true;
-    }
     if (!atlas || !atlas.existe(escolha.modelo)) return esconder();
     const gesto = !q.ajuste?.estado && q.instanteRetorta?.controle;
     const pose = gesto ? (q.andando ? 'andarConjurar' : 'conjurar') : estado;
@@ -572,6 +566,12 @@ export class CamadaEntidades {
         runa: m.runaGolpe,
         agoraMs: q.agoraMs,
       });
+    // 24/12/2026 (D-243): os reanimados e os ecos também mostram primeiro a alma, como o servo, até a folha deles chegar.
+    if (e.invocacao?.necromancia && !e.morto && m.raiz.visible && this.o.vivos?.alma?.(e.id, q.x, q.y, orientacao, m.escalaAtlas, msDe(q.tick - e.invocacao.criadoTick), pronto)) {
+      esconder();
+      m.topo = -1.1 * CELULA_PX * m.escalaAtlas;
+      return true;
+    }
     if (!pronto) return esconder();
     // 06/11/2026: o giro em volta do meio da figura (não dos pés).
     const gira = q.ajuste?.gira ?? 0;

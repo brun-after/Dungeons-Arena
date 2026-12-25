@@ -147,11 +147,11 @@ describe('a alma dos mortos do Necromante', () => {
     vivos.destruir();
   });
 
-  it('a dos que são placas dura o mesmo, e quem já estava de pé não a mostra', () => {
+  it('a dos que são placas dura o mesmo, espera a imagem do corpo, e quem já estava de pé não a mostra', () => {
     const { vivos, lotes } = mundo();
-    const alma = (id: string, ms: number) => {
+    const alma = (id: string, ms: number, pronto = true) => {
       agora += 16;
-      const sem = vivos.alma(id, 1, 1, 0, 1, ms);
+      const sem = vivos.alma(id, 1, 1, 0, 1, ms, pronto);
       vivos.desenhar();
       return [sem, lotes.reduce((n, l) => n + l.count, 0)];
     };
@@ -161,6 +161,7 @@ describe('a alma dos mortos do Necromante', () => {
     agora += 1000;
     expect(alma('novo', ALMA_MS + 1000)).toEqual([false, 0]);
     expect(alma('antigo', 60_000)).toEqual([false, 0]);
+    expect(alma('de longe', 60_000, false)).toEqual([true, 1]);
     vivos.destruir();
   });
 });

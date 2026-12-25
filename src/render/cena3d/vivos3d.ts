@@ -419,16 +419,17 @@ export class Vivos3d implements PalcoDosVivos {
   }
 
   /**
-   * A entrada dos mortos que são placas (os reanimados e os ecos), igual à do servo: primeiro a alma. Devolve se o
-   * corpo ainda não apareceu.
+   * A entrada dos mortos que são placas (os reanimados e os ecos), igual à do servo: primeiro a alma, e ela fica até a
+   * imagem do corpo chegar. Devolve se o corpo ainda não aparece.
    */
-  alma(id: string, x: number, y: number, angulo: number, escala: number, desdeMs: number): boolean {
-    const chegou = desdeMs >= ALMA_MS;
-    if (this.destruido || (chegou && !this.vultos.esperando(id) && desdeMs >= ALMA_MS * 2)) return false;
+  alma(id: string, x: number, y: number, angulo: number, escala: number, desdeMs: number, corpoPronto: boolean): boolean {
+    if (this.destruido) return false;
+    const espera = desdeMs < ALMA_MS || !corpoPronto;
+    if (!espera && !this.vultos.tem(id)) return false;
     this.origem.set(x + 0.5, this.altura(x, y), y + 0.5);
-    if (chegou) this.vultos.sair(id, this.origem, angulo, escala, performance.now());
-    else this.vultos.mostrar(id, 'alma', this.origem, angulo, escala, performance.now());
-    return !chegou;
+    if (espera) this.vultos.mostrar(id, 'alma', this.origem, angulo, escala, performance.now());
+    else this.vultos.sair(id, this.origem, angulo, escala, performance.now());
+    return espera;
   }
 
   private conferir(a: NoMundo): void {

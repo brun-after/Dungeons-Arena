@@ -91,7 +91,7 @@ export interface PalcoDosVivos {
   carregando?: (modelo: string) => boolean;
   /** 24/12/2026 (D-243): alguém deste modelo está por perto (o preparo dele começa); a alma dos mortos que são placas. */
   conhecer?: (modelo: string, x: number, y: number) => boolean;
-  alma?: (id: string, x: number, y: number, angulo: number, escala: number, desdeMs: number) => boolean;
+  alma?: (id: string, x: number, y: number, angulo: number, escala: number, desdeMs: number, corpoPronto: boolean) => boolean;
   pedir: (p: PedidoVivo, lugar?: LugarDoVivo) => QuadroVivo | null;
   desenhar: (estado?: import('../../core/estado').EstadoJogo) => void;
 }

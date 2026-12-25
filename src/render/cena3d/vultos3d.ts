@@ -37,7 +37,7 @@ export function vultoDe(chave: string): TipoDeVulto {
   return chave.startsWith('chefe:') || chave.startsWith('filo:') ? 'sombra' : 'viajante';
 }
 
-/** Uma peça do vulto: a esfera ou o cone de 9 lados, com o que ela é (0 corpo, 1 olho, 2 fenda no chão). */
+/** Uma peça do vulto: a esfera ou o cone de 9 lados, com o que ela é (0 corpo, 1 olho, 2 fenda no chão, 3 o escuro do capuz). */
 function peca(papel: number, g: THREE.BufferGeometry): THREE.BufferGeometry {
   g.deleteAttribute('uv');
   g.setAttribute('papel', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count).fill(papel), 1));
@@ -58,16 +58,16 @@ function juntar(partes: THREE.BufferGeometry[]): THREE.BufferGeometry {
   return g;
 }
 
-/** O encapuzado sem pernas: o manto afina num rastro, os braços caem e os olhos ficam no fundo do capuz. */
+/** O encapuzado sem pernas: um manto só, do rastro à ponta do capuz, com o rosto no escuro e as mangas largas. */
 function formaDaAlma(): THREE.BufferGeometry {
   const partes = [
-    manto([[0.004, 0.02], [0.05, 0.16], [0.1, 0.32], [0.135, 0.5], [0.15, 0.62], [0.205, 0.74], [0.13, 0.82], [0.07, 0.86]], 0.72),
-    bola(0, 0, 0.94, 0, 0.135, 0.16, 0.145),
-    peca(0, new THREE.ConeGeometry(0.075, 0.16, 9).rotateX(-0.5).translate(0, 1.09, -0.05)),
+    manto([[0.004, 0], [0.04, 0.1], [0.085, 0.26], [0.12, 0.44], [0.145, 0.58], [0.185, 0.7], [0.178, 0.76], [0.12, 0.81], [0.118, 0.85],
+      [0.142, 0.92], [0.14, 0.99], [0.108, 1.06], [0.058, 1.12], [0.004, 1.17]], 0.86),
+    bola(3, 0, 0.935, 0.075, 0.086, 0.108, 0.062),
   ];
   for (const lado of [-1, 1]) {
-    partes.push(peca(0, new THREE.ConeGeometry(0.055, 0.42, 8).rotateX(Math.PI).rotateZ(lado * 0.32).translate(lado * 0.23, 0.58, 0.05)));
-    partes.push(bola(1, lado * 0.045, 0.945, 0.128, 0.021, 0.012, 0.012));
+    partes.push(peca(0, new THREE.ConeGeometry(0.075, 0.4, 12, 1, true).rotateX(-0.5).rotateZ(lado * 0.42).translate(lado * 0.225, 0.56, 0.1)));
+    partes.push(bola(1, lado * 0.036, 0.95, 0.136, 0.019, 0.011, 0.01));
   }
   return juntar(partes);
 }
@@ -89,8 +89,8 @@ function formaDaSombra(): THREE.BufferGeometry {
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2 + 0.35 * Math.sin(i * 7.3);
     const longe = 0.3 + 0.2 * Math.abs(Math.sin(i * 3.7));
-    partes.push(peca(2, new THREE.ConeGeometry(0.06, longe, 4).scale(1, 1, 0.04).rotateX(-Math.PI / 2).rotateY(-a + Math.PI / 2)
-      .translate(Math.cos(a) * longe * 0.75, 0.015, Math.sin(a) * longe * 0.55)));
+    partes.push(peca(2, new THREE.ConeGeometry(0.055, longe, 4).scale(1, 1, 0.04).rotateX(Math.PI / 2).rotateY(-a + Math.PI / 2)
+      .translate(Math.cos(a) * longe * 0.6, 0.015, Math.sin(a) * longe * 0.6)));
   }
   return juntar(partes);
 }
@@ -109,11 +109,11 @@ function material(corpo: number, borda: number, olhos: number, denso: number): T
       varying float vBorda;
       void main() {
         vec3 p = position;
-        float solto = pow(clamp(1. - p.y / .95, 0., 1.), 1.5) * (1. - step(1.5, papel));
+        float solto = pow(clamp(1. - p.y / .95, 0., 1.), 1.5) * (1. - step(.5, papel));
         float t = uTempo + dado.z;
         p.x += solto * .11 * sin(t * 2.6 + p.y * 7.);
         p.z += solto * .08 * cos(t * 2.1 + p.y * 6.) - solto * .06;
-        if (papel < 1.5) p.y = (p.y + .03 * sin(t * 1.9)) * dado.y + (1. - dado.x) * .22;
+        if (abs(papel - 2.) > .5) p.y = (p.y + .03 * sin(t * 1.9)) * dado.y + (1. - dado.x) * .22;
         else p.xz *= dado.y;
         vec4 vista = modelViewMatrix * instanceMatrix * vec4(p, 1.);
         vec3 n = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * normal);
@@ -138,6 +138,9 @@ function material(corpo: number, borda: number, olhos: number, denso: number): T
           float halo = smoothstep(.3, 1., vBorda);
           cor = mix(uCorpo, uBorda, clamp(halo + .22 * veio * veio, 0., 1.));
           a = mix(uDenso, 1., halo) * smoothstep(-.02, .3, vLocal.y + .08 * veio);
+        } else if (vDado.w > 2.5) {
+          cor = uCorpo * .12;
+          a = .82;
         } else if (vDado.w > 1.5) {
           cor = mix(uBorda, uOlhos, .5 + .5 * sin(t * 6. + vLocal.x * 9.));
           a = .85;
@@ -198,8 +201,8 @@ export class Vultos3d {
 
   esquecer(id: string): void { this.vultos.delete(id); }
 
-  /** Há um vulto inteiro no lugar de `id`? */
-  esperando(id: string): boolean { return this.vultos.get(id)?.saindoMs === null; }
+  /** Há um vulto no lugar de `id`, mesmo que já esteja sumindo? */
+  tem(id: string): boolean { return this.vultos.has(id); }
 
   private mover(v: Vulto, onde: THREE.Vector3, angulo: number, escala: number): void {
     v.onde.copy(onde);
