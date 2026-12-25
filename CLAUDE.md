@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.39 · **Data:** 24/12/2026
+**Versão:** 0.40 · **Data:** 24/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -126,6 +126,11 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - **Montagem em fatias** (D-241): o corpo que chega se monta entre os quadros (`render/vivos/montagem-em-fatias.ts`). Veste
   nova e cara é gerador (`Etapas`), com um `yield` entre pintar uma tela e tecer cada superfície; o GLB vem de
   `modelos-glb.ts`, compartilhado, então material se troca por cópia, nunca no lugar.
+- **Fila do preparo** (D-243): programa de vídeo de personagem se pede só a `cena3d/fila-de-programas.ts` (`pedir`,
+  `aquecer`), nunca a `compile`/`compileAsync` direto com o jogo andando. Poucos por vez, em três pacotes (corpo, roupa,
+  detalhes), o mais perto primeiro, e nada anda no meio de um travamento (`ritmo-do-quadro.ts`). Quem não tem corpo é um
+  vulto (`vultos3d.ts`: viajante, alma do servo, sombra do chefe), só na tela: regra e alvo não mudam. Fora da vista,
+  `render/antecipar-corpo.ts`. Conferir em `?bench=mundo&chega=necromante,chefe,mago`.
 - **Golpe de perto** (D-222): o tempo é de `render/quadros-personagem.ts` (`GOLPE_MIN_MS`, a pausa do acerto, a volta
   `volta` do perfil); a volta e a reação de quem apanha são clipes da biblioteca CC0 no `golpes-extras.glb`
   (`node tools/sprites/golpes-extras.mjs`, nunca regravar os modelos com eles); o rastro da lâmina é

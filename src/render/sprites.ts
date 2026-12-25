@@ -345,7 +345,7 @@ export class CamadaEntidades {
 
       const andando = agoraMs < m.andandoAteMs && !e.morto && !ajuste?.deslize && !ajuste?.sela && !naMaquina(e);
       const escolha = this.fonteDe(e, ctx, ajuste?.modelo);
-      if (!m.raiz.visible && escolha && this.o.vivos) anteciparCorpo(this.o.vivos, e, modeloVivoDe(e, escolha.modelo, estado.tick), local, m.escalaAtlas); // D-243
+      if (!m.raiz.visible && escolha && this.o.vivos) anteciparCorpo(this.o.vivos, e, () => modeloVivoDe(e, escolha.modelo, estado.tick), local, m.escalaAtlas); // D-243
       // Marco 24 (D-098): o golpe da arma (ou o giro) da ação em curso, e quanto da conjuração já passou.
       if (e.acao) m.maoSecundaria = e.acao.maoSecundaria ?? (!!e.aparencia?.secundaria && e.aparencia.secundaria !== e.aparencia.arma && armaPorBasico.get(e.acao.habilidadeId)?.id === e.aparencia.secundaria);
       if (e.acao && escolha && m.chaveGolpe !== e.acao.chave) {

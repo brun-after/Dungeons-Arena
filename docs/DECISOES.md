@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.11 · **Data:** 24/12/2026
+**Versão:** 2.12 · **Data:** 24/12/2026
 
 > **Histórico**
+> - **2.12 (24/12/2026)** — D-243. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
 > - **2.11 (24/12/2026)** — D-242. O entardecer não trava mais o jogo, a luz do dia muda numa curva só, e a visão dos inimigos encolhe junto com ela.
 > - **2.10 (24/12/2026)** — D-241. A montagem dos corpos na página em fatias: o Necromante com a horda chega sem que ler, medir e vestir os modelos caiam no mesmo quadro.
 > - **2.09 (24/12/2026)** — D-240. A magia e a roupa de quem chega compilam fora do quadro: o Mago tomado pelo elemento, o Necromante com a horda e o emissário da alvorada não travam mais quem está perto.
@@ -7003,6 +7004,52 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-243 — Primeiro a alma, depois o corpo: a fila única do preparo (24/12/2026)
+
+**Pedido.** Que as invocações do Necromante surjam numa versão simples e recebam o resto depois ("primeiro vemos suas
+almas"); que o preparo venha em três pacotes, cada um só depois do anterior; que isso valha para todos os personagens; e que
+a fila espere o aparelho estar pronto, sem avançar no meio de um travamento.
+
+**O problema.** A D-240 tirou a compilação do quadro, mas pedia de uma vez todos os programas de vídeo do que a pessoa veste.
+O driver os compilava em todas as threads, e a página ficava sem processador para desenhar. Cada personagem fazia o seu
+pedido, e três que chegassem juntos faziam três.
+
+**A fila** (`render/cena3d/fila-de-programas.ts`). Uma só para o jogo inteiro: o elenco, a roupa, a transformação do Mago, a
+tinta, o emissário da alvorada, os animais astrais e as cópias transparentes.
+
+- **No máximo dois programas compilam ao mesmo tempo.** O seguinte só é pedido quando um acaba.
+- **Três pacotes**: o corpo, a roupa opaca com as armas, e por fim o que brilha ou deixa ver através. Um pacote só começa com
+  o anterior pronto, e o corpo de todos vem antes da roupa de alguém. Dentro do pacote, o mais perto do jogador primeiro.
+- **Nada anda no meio de um travamento** (`ritmo-do-quadro.ts`). A fila mede os quadros e só puxa o próximo depois de dois
+  seguidos no ritmo do aparelho. O ritmo é relativo: quem sempre joga a 30 quadros flui a 30. A montagem dos corpos (D-241),
+  a estreia de cada peça e os modelos do Artífice que sobem para a placa esperam pelo mesmo sinal. Sem ritmo nenhum, um passo
+  ainda sai a cada meio segundo: num aparelho que só trava, ninguém fica vulto para sempre.
+- **Quem sai da cena perde a vez**, e um programa que já existe não ocupa lugar nem é apagado quando o dono sai: quem volta à
+  vista não compila de novo.
+- **No carregamento não há fila**: sem jogo para travar, tudo é pedido na hora.
+
+**O que aparece enquanto isso** (`vultos3d.ts`). Só na tela: vida, ataque e alvo são os de sempre.
+
+| Quem | Primeiro | Depois |
+|---|---|---|
+| Jogadores e pessoas das vilas | o viajante de capuz | o corpo, a roupa, os detalhes |
+| Mortos do Necromante | a alma, sempre por meio segundo | o corpo em volta dela, que some por dentro |
+| Chefes | a sombra que sobe da fenda | o corpo |
+| Druida que muda de forma | a forma anterior | a nova, pronta |
+| Mago tomado pelo elemento | o corpo dele | o elemento por cima |
+
+- Os reanimados e os ecos, que são placas, têm a mesma entrada do servo, e a alma fica até a imagem deles chegar.
+- **A roupa não abre buracos.** O corpo que uma peça esconde continua à vista até a peça poder ser desenhada. A veste dos
+  chefes, dos NPCs, das skins e do servo é o corpo deles, e vai no primeiro pacote: o humano de baixo nunca aparece.
+- **Quem está meio transparente** fica opaco até a versão transparente compilar, e quem se esconde não ganha vulto.
+- Os NPCs em 3D ficavam invisíveis enquanto o modelo chegava. O golem segue com o corpo de reserva dele.
+- Cada tipo de vulto é um lote só, sem textura, compilado e desenhado uma vez na tela de carregamento.
+
+**Antes da vista** (`render/antecipar-corpo.ts`). A até 26 células do jogador, quem está fora da tela já entra no fim da fila.
+Dos chefes se prepara o corpo inteiro, para ninguém lutar contra uma sombra; dos outros, só o modelo da classe.
+
+**Conferir.** `?bench=mundo&chega=necromante,chefe,mago&em=5000&cada=6000`. Medidas em docs/BENCHMARKS.md.
 
 ## D-242 — O entardecer sem travada, em curva, com a visão junto (24/12/2026)
 

@@ -10,9 +10,10 @@ import { pedidoVivo } from './vivos/pedido-vivo';
 /** A que distância do jogador (células) o preparo começa: umas três telas, alguns segundos andando. */
 const PERTO = 26;
 
-export function anteciparCorpo(vivos: PalcoDosVivos, e: Entidade, modelo: string, local: { px: number; py: number } | undefined, escala: number): void {
-  if (!vivos.conhecer || e.morto || !local || !vivos.suporta(modelo)) return;
-  if (Math.hypot(e.px - local.px, e.py - local.py) > PERTO) return;
-  if (!vivos.conhecer(modelo, e.px, e.py) || e.arquetipo !== 'boss') return;
+/** `modeloDe`: a chave do modelo vivo, só perguntada de quem está perto (é chamada para cada um fora da vista, a cada quadro). */
+export function anteciparCorpo(vivos: PalcoDosVivos, e: Entidade, modeloDe: () => string, local: { px: number; py: number } | undefined, escala: number): void {
+  if (!vivos.conhecer || e.morto || !local || Math.hypot(e.px - local.px, e.py - local.py) > PERTO) return;
+  const modelo = modeloDe();
+  if (!vivos.suporta(modelo) || !vivos.conhecer(modelo, e.px, e.py) || e.arquetipo !== 'boss') return;
   vivos.pedir(pedidoVivo(e.id, modelo, e.aparencia, null, 'parado', 0, 0, 0), { x: e.px, y: e.py, escala, alturaPx: 0, foraDaVista: true });
 }
