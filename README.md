@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.82 · **Data:** 23/12/2026
+**Versão do documento:** 3.83 · **Data:** 24/12/2026
 **Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
+> - **3.83 (24/12/2026)** — O jogo não trava mais no entardecer nem no amanhecer. A luz muda aos poucos, e os inimigos ao longe somem junto com ela, não todos de uma vez (D-242).
 > - **3.82 (23/12/2026)** — Marco 63: o Artífice, a sétima classe, com sete construtos de vestir ou plantar, runas próprias e 21 máquinas que lutam sozinhas ou levam um aliado dentro (D-239).
 > - **3.81 (23/12/2026)** — Com o arco longo, o tiro da Mira firme cheia e o Tiro carregado do Arqueiro agora acertam o alvo, em vez de passar por cima dele (D-236).
 > - **3.80 (23/12/2026)** — O XP cresce numa linha só do nível 1 ao 100, sem travar no 20, e todo inimigo acima do seu nível rende mais. A subida no Mundo é mais longa que na Campanha (D-235).

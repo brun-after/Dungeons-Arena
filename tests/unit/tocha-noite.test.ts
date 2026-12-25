@@ -13,7 +13,7 @@ import { lerLugar, montarLugar } from '../../src/mundo/lugares';
 import { MODO_MUNDO } from '../../src/mundo/sala-mundo';
 import { morteSemTumulo, recompensaDaNoite } from '../../src/mundo/noite';
 import { criarTumulo } from '../../src/mundo/objetos-mundo';
-import { alfaNoEscuro } from '../../src/ui/visao-no-escuro';
+import { alfaNoEscuro, visaoNoEscuro } from '../../src/ui/visao-no-escuro';
 import { CONTEUDO } from '../apoio/fases';
 
 function cena(escuro: number) {
@@ -105,6 +105,28 @@ describe('a tocha à noite (D-178)', () => {
     acender();
     expect(alfaNoEscuro(ctx, estado, eu, meio, 1)).toBe(1);
     expect(alfaNoEscuro(ctx, estado, eu, monstro('longe', 10, 14), 1)).toBe(0);
+  });
+
+  it('a visão encolhe com o escuro, sem ninguém sumir de repente (D-242)', () => {
+    const { ctx: comArvores, estado, eu, monstro } = cena(1);
+    const ctx = { ...comArvores, fase: { ...comArvores.fase, obstaculos: new Uint8Array(comArvores.fase.largura * comArvores.fase.altura) } };
+    const r = ctx.balance.mundo.tocha;
+    // Os extremos: quem está na área de interesse inteira aparece quando o escuro começa, e a noite é a de sempre.
+    expect(visaoNoEscuro(r, 0, false).raio).toBeGreaterThanOrEqual((ctx.modo.areaDeInteresse?.raio ?? 24) * Math.SQRT2);
+    expect(visaoNoEscuro(r, 1, false)).toEqual({ raio: expect.closeTo(r.visaoSemTocha, 9) as number, borda: 1 });
+    expect(visaoNoEscuro(r, 1, true).raio).toBeCloseTo(r.visaoComTocha, 9);
+    for (const distancia of [5, 8, 12, 16]) {
+      const m = monstro(`a${String(distancia)}`, eu.x, eu.y);
+      m.px = eu.px + distancia;
+      let antes = 1;
+      for (let escuro = 0; escuro <= 1.0001; escuro += 0.01) {
+        const v = alfaNoEscuro(ctx, estado, eu, m, escuro);
+        expect(v).toBeLessThanOrEqual(antes);
+        expect(antes - v).toBeLessThan(0.15);
+        antes = v;
+      }
+      expect(antes).toBe(0);
+    }
   });
 
   it('acabado o tempo, a tocha queima a mana e apaga quando ela acaba', () => {
