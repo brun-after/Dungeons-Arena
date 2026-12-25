@@ -10,7 +10,7 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 
 - `npm run dev` abre o portal em `http://localhost:5173` (`?jogar=1` menu, `?jogo=campanha` slots, `&slot=N` joga no slot (`&slot=0&skills=a,b` põe essas skills na barra, marco 49),
   `?jogo=grupo&slot=N&criar=1|&codigo=X` campanha em grupo, `?jogo=mundo` o Mundo (marco 29, guia em docs/MUNDO.md),
-  `?bench=carga|padrao|trocas` benchmarks, `?bench=mundo&regiao=<id>&x=&y=&tocha=1` o Mundo local sem servidor (marco 43; `&troca=<id>[,<id>]` mede a troca de região, D-202; `&lugar=masmorra:<id>[:<n>]` abre um interior, D-209; `&rota=<id>,<id>` anda pelo Mundo contínuo cruzando as costuras, D-208; `&cena=2d|3d` força a cena 2D ou o mundo em 3D, `&monstros=N` enche a vista, `&desconexao=1` ensaia a desconexão, D-231); em qualquer tela de jogo, `?cena=2d|3d` força a cena (D-221); no Mundo, `?hora=N` adianta o relógio do dia N minutos e
+  `?bench=carga|padrao|trocas` benchmarks, `?bench=mundo&regiao=<id>&x=&y=&tocha=1` o Mundo local sem servidor (marco 43; `&troca=<id>[,<id>]` mede a troca de região, D-202; `&lugar=masmorra:<id>[:<n>]` abre um interior, D-209; `&rota=<id>,<id>` anda pelo Mundo contínuo cruzando as costuras, D-208; `&cena=2d|3d` força a cena 2D ou o mundo em 3D, `&monstros=N` enche a vista, `&desconexao=1` ensaia a desconexão, D-231; `&chefes=<id>,<id>` põe chefes parados em volta, D-243), `?bench=chefes[&so=<id>&poses=golpe:0.5&giros=0]` mostra os modelos dos chefes; em qualquer tela de jogo, `?cena=2d|3d` força a cena (D-221); no Mundo, `?hora=N` adianta o relógio do dia N minutos e
   `MUNDO_HORA_MIN` faz o mesmo no servidor, marco 42)
 - O Playwright usa um cliente separado (`--mode e2e` em `dist-e2e`) para as telas de teste da Arena e do editor (D-230).
 - `npm run dev:server` inicia o servidor do jogo (Colyseus) em `ws://localhost:2567`. `npm run carga` mede a carga.
@@ -66,7 +66,8 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - **Criaturas de Filo** (marco 45, D-182): traço, jeito de caçar e mecânica de chefe vêm de `inimigos.json`
   (`tracos`, `comportamento`, `chefe`) e rodam em `entities/criaturas/`; reação a terreno é `naFenda`, nunca `if` por
   criatura. Modelo novo de inimigo leva receita em `tools/sprites` (o atlas 3D); não há mais desenho 2D (D-216):
-  quem não tem atlas vira a silhueta do arquétipo.
+  quem não tem atlas vira a silhueta do arquétipo. Chefe novo segue o estilo de `render/vivos/filo/` (D-243): uma cor forte e
+  própria, sem marrom nem tom apagado, e a origem do modelo no chão.
 - **Elementos que ferem** (marco 48, D-193): a natureza da criatura (fraqueza, imunidade, reação) vem de
   `naturezas.json`, e o que cada elemento faz no golpe, de `combat/elementos-ferem.ts` com os números em
   `balance.elementosFerem`. Estado novo de dano por tempo passa por `escalarEstado` e pelo `fatorDoTique`.

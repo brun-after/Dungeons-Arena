@@ -60,6 +60,7 @@ export interface Base {
 export interface PecaFundida {
   malhas: { geometria: THREE.BufferGeometry; material: THREE.Material }[];
   tecido: THREE.Material | null;
+  calca: THREE.Material | null;
   esconder: RegExp | null;
 }
 export interface Ator {
@@ -121,15 +122,16 @@ export class ElencoVivo {
     if (b) return null;
     const classe = Object.hasOwn(CLASSES, modelo) ? CLASSES[modelo] : undefined;
     if (classe?.proc) {
-      const animal = modelo.startsWith('forma:') || modelo.startsWith('forma_');
-      if (animal) definirDetalhe(this.detalhe);
+      // 25/12/2026 (D-245): as comuns de O Último Sino chegam em bando e também saem com menos segmentos que no atlas.
+      const leve = /^(forma[:_]|sino_)/.test(modelo);
+      if (leve) definirDetalhe(this.detalhe);
       try {
         const { grupo, animacoes } = classe.proc();
         const { base, etapas } = this.montarBase(modelo, classe, grupo, animacoes);
         for (const etapa of etapas) etapa();
         this.bases.set(modelo, this.aquecer(base));
       } finally {
-        if (animal) definirDetalhe(1);
+        if (leve) definirDetalhe(1);
       }
       return null;
     }
@@ -234,6 +236,7 @@ export class ElencoVivo {
     const fundida = (r: PecaSombria, inverso: THREE.Matrix4): PecaFundida => ({
       malhas: fundirPecas(r.extras, nomesDosOssos, inverso),
       tecido: r.tecido ?? null,
+      calca: r.calca ?? null,
       esconder: r.esconder ? new RegExp(r.esconder) : null,
     });
     const pecas = new Map<string, PecaFundida | null>();
@@ -366,6 +369,7 @@ export class ElencoVivo {
         const mats = Array.isArray(m.material) ? m.material : [m.material];
         if (f.esconder && (f.esconder.test(m.name) || mats.some((x) => f.esconder?.test(x.name)))) m.visible = false;
         else if (f.tecido && doCorpo && /_Body|_Arms|Bracer/.test(m.name) && mats.some((x) => x.name.includes('Ranger') || x.name.includes('Peasant'))) m.material = f.tecido;
+        else if (f.calca && doCorpo && /_Legs|_Feet/.test(m.name)) m.material = f.calca;
       }
     }
     armarAtor(this.acervo,a,p,CLASSES[p.modelo]?.arma ?? null,!!aljava);

@@ -15,6 +15,8 @@ export interface PecaSombria {
   extras: THREE.Object3D[];
   /** O tecido do traje nessa camada (no lugar do pano tingido pela raridade). */
   tecido?: THREE.Material | undefined;
+  /** 24/12/2026 (D-243): o pano das pernas e dos pés do traje (sem ele, fica o do traje, tingido). */
+  calca?: THREE.Material | undefined;
   /** Malhas do traje escondidas nessa camada (regex no nome). */
   esconder?: string | undefined;
 }
