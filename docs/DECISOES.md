@@ -7049,6 +7049,13 @@ tinta, o emissário da alvorada, os animais astrais e as cópias transparentes.
 **Antes da vista** (`render/antecipar-corpo.ts`). A até 26 células do jogador, quem está fora da tela já entra no fim da fila.
 Dos chefes se prepara o corpo inteiro, para ninguém lutar contra uma sombra; dos outros, só o modelo da classe.
 
+**O resultado.** Com o computador livre, a chegada do Necromante com os servos passou de 5 para 2 quadros acima de 100 ms, e o
+pior foi de 180 para 139 ms. A do Mago não mudou. As almas dão lugar aos corpos entre 0,6 e 1,2 s, o chefe sai da sombra em
+cerca de 1,5 s e o Mago, em cerca de 1 s.
+
+**O que resta.** Preparar aos poucos demora mais: no cliente de desenvolvimento, um dos servos ficou como alma por mais de 3 s.
+O quadro longo que sobra é o driver refazendo os vértices no primeiro desenho de uma peça, e ele não se divide.
+
 **Conferir.** `?bench=mundo&chega=necromante,chefe,mago&em=5000&cada=6000`. Medidas em docs/BENCHMARKS.md.
 
 ## D-242 — O entardecer sem travada, em curva, com a visão junto (24/12/2026)
