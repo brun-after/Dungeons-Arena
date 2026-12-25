@@ -13,6 +13,7 @@
 //   entrada: a própria skill, lançada pelo fluxo normal (combat/acao.ts); sair e tirar uma parte são na hora, sem golpe.
 // - A ordem importa: o 1º animal é o corpo (cabeça, estrutura, pegada das garras, os golpes), o 2º doa uma peça (o 3º
 //   golpe do básico da quimera) e uma fração dos ajustes dele (`balance.ajustesClasses.aventureiro.druida.quimera`).
+// - Quem veste as duas quimeras da dupla sem voltar a humano fecha a rotação (druida/rotacao.ts, D-247).
 // - Em qualquer forma valem as skills gerais e os itens; só o básico e o corpo mudam.
 // Nada aqui olha a classe: quem tem a skill de forma na barra se transforma. Puro.
 
@@ -25,6 +26,7 @@ import { registrarRecarga } from '../cargas';
 import { habilidadeDoAtor, perfilPara } from '../perfil';
 import type { AjustesDaForma, Animal, DefinicaoAnimal } from './dados';
 import { curarAoTrocar } from './garras';
+import { anotarQuimera, passoDaRotacao } from './rotacao';
 import { ticksDe } from '../../core/tempo';
 import { vivo } from '../../entities/entidade';
 
@@ -71,7 +73,7 @@ function prazo(estado: EstadoJogo, ctx: ContextoSimulacao, quimera: boolean): nu
 }
 
 /** `ate`: o novo prazo (undefined mantém o que restava). */
-function mudar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, corpo: Animal | null, doador: Animal | null, saida: EventoSimulacao[], ate?: number, cura = false): void {
+function mudar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, corpo: Animal | null, doador: Animal | null, saida: EventoSimulacao[], ate?: number): void {
   const antes = corpoDe(e);
   e.formaCorpo = corpo;
   e.formaDoador = corpo ? doador : null;
@@ -80,9 +82,10 @@ function mudar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, corpo: A
   if (!corpo || ate !== undefined) e.formaPrazoDesdeTick = corpo ? estado.tick : null;
   if (corpo) e.formaUltima = corpo;
   e.formaDesdeTick = estado.tick;
+  anotarQuimera(e);
   saida.push({ t: 'formaMudou', tick: estado.tick, id: e.id, corpo, doador: e.formaDoador, antes });
-  // 13/12/2026: só se transformar cura (entrar e montar a quimera); sair e o fim do prazo não.
-  if (cura) curarAoTrocar(estado, ctx, e, saida);
+  // 25/12/2026 (D-247): toda troca de forma cura, também sair, tirar uma parte e o fim do prazo.
+  curarAoTrocar(estado, ctx, e, saida);
 }
 
 /**
@@ -93,8 +96,8 @@ export function aplicarForma(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
   const t = transicaoDe(e, a);
   const corpo = corpoDe(e);
   const doador = doadorDe(e);
-  if (t === 'entrar') mudar(estado, ctx, e, a, null, saida, prazo(estado, ctx, false), true);
-  else if (t === 'quimera') mudar(estado, ctx, e, corpo, a, saida, prazo(estado, ctx, true), true);
+  if (t === 'entrar') mudar(estado, ctx, e, a, null, saida, prazo(estado, ctx, false));
+  else if (t === 'quimera') mudar(estado, ctx, e, corpo, a, saida, prazo(estado, ctx, true));
   else if (t === 'sair') {
     mudar(estado, ctx, e, null, null, saida);
     recarregar(estado, ctx, e, a);
@@ -129,6 +132,7 @@ export function voltarAHumano(e: Entidade): void {
   if (e.formaCorpo === undefined && e.formaDoador === undefined) return;
   e.formaCorpo = null;
   e.formaDoador = null;
+  anotarQuimera(e);
   e.formaAteTick = null;
   e.formaPrazoDesdeTick = null;
   e.giganteAteTick = null;
@@ -154,8 +158,8 @@ export function ajustesDaForma(ctx: ContextoSimulacao, e: Entidade): AjustesDaFo
   };
 }
 
-/** O multiplicador de velocidade da forma (1 em humano). */
-export const velocidadeDaForma = (ctx: ContextoSimulacao, e: Entidade): number => 1 + ajustesDaForma(ctx, e).velocidadePct / 100;
+/** O multiplicador de velocidade da forma (1 em humano), com a rotação cheia (D-247). */
+export const velocidadeDaForma = (ctx: ContextoSimulacao, e: Entidade): number => (1 + ajustesDaForma(ctx, e).velocidadePct / 100) * passoDaRotacao(ctx, e);
 
 /** O multiplicador da defesa da ficha na forma (1 em humano): o urso e o tatu encouraçados, o falcão leve. */
 export const defesaDaForma = (ctx: ContextoSimulacao, e: Entidade): number => (e.formaCorpo ? Math.max(0, 1 + ajustesDaForma(ctx, e).defesaPct / 100) : 1);

@@ -616,7 +616,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       // Marco 39 (D-148): a rolagem e o bônus fixo do poder base (nível e classe), com os estilos e os itens por cima.
       const dano = danoDoBasico(ctx, j, bolsa, efetiva) ?? { min: 0, max: 0 };
       const recarga = (basico.recargaMs * (1 - reducaoRecargaBasicoPct(efetiva.atributos, ctx.balance, perfilDestreza(ctx, j)) / 100)) / 1000;
-      const manaPorSegundo = mediaManaPorSegundo(efetiva.atributos, ctx.balance);
+      const manaPorSegundo = mediaManaPorSegundo(efetiva.atributos, ctx.balance, bolsa.classeId);
       const derivados = el(
         'p',
         'derivados-ficha',

@@ -73,11 +73,11 @@ describe('ritmo médio (balance.metas)', () => {
     }
   });
 
-  it('o chefe da fase 1, sozinho, dura de 25 a 40 s; em grupo de 4, menos, mas não menos de 40% do solo', () => {
+  it('o chefe da fase 1, sozinho, dura o que a meta da classe pede; em grupo de 4, menos, mas não menos de 40% do solo', () => {
     const solo = SEMENTES.map((s) => chefe('arqueiro', metas.chefe.nivelJogador, s, 1, 'normal', metas.chefe.nivelChefe)).filter((r) => r.venceu);
     expect(solo.length).toBeGreaterThanOrEqual(2);
     const tSolo = mediana(solo.map((r) => r.tempoS));
-    expect(tSolo).toBeGreaterThanOrEqual(metas.chefe.tempoMinS);
+    expect(tSolo).toBeGreaterThanOrEqual(metas.chefe.tempoMinSPorClasse?.arqueiro ?? metas.chefe.tempoMinS);
     expect(tSolo).toBeLessThanOrEqual(metas.chefe.tempoMaxS);
     const tGrupo = mediana(SEMENTES.map((s) => chefe('arqueiro', metas.chefe.nivelJogador, s, 4, 'normal', metas.chefe.nivelChefe).tempoS));
     expect(tGrupo).toBeLessThan(tSolo);

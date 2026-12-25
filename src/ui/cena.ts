@@ -658,7 +658,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
           ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }),
           ...(retorta.botao(estado,j,h) ?? modoDoCirculo(estado, j, h)),
           ...formaDaSkill(ctx, j, h, estado.tick),
-          ...botaoDaFlecha(j, h, estado.tick, recargaRestante(estado, j.id, h.id) === 0),
+          ...botaoDaFlecha(j, h),
           ...botaoDoMago(estado, j, h), ...botaoDaTecnomagia(estado, ctx, j, h),
         };
       });

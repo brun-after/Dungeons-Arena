@@ -63,7 +63,10 @@ export class BotDeEstilo implements Robo {
     if (!eu || !vivo(eu)) return [];
     this.estilo ??= criarEstilo(eu.bolsa?.classeId ?? eu.classeId ?? '');
     const v = new Visao(estado, ctx, eu);
-    if (v.hostis.length === 0) return [];
+    if (v.hostis.length === 0) {
+      const segura = this.estilo.segurar?.(v);
+      return segura ? [segura] : [];
+    }
     const plano = this.estilo.decidir(v);
     const cmds: Comando[] = [];
     const pocao = v.vida() < VIDA_PARA_POCAO ? eu.bolsa?.mochila.find((i) => i.itemId === 'pocao_vida') : undefined;

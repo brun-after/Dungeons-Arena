@@ -18,6 +18,7 @@ import { formasDosEstilos } from '../progression/estilos';
 import { runaDoAtor, ultimoTickDeUso } from './runas';
 import { rankDaUltimate } from './ultimates';
 import { formaDoEixo, type FormaId } from './eixos';
+import { noNivelDoNecromante } from './crescimento-necromante';
 import { vinculoDe } from '../progression/vinculo';
 
 export type ContextoPerfil = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
@@ -169,23 +170,29 @@ function escalarPassiva(p: Passiva, rank: number, ctx: ContextoPerfil): Passiva 
   };
 }
 
-/** Afinidades da classe e passivas conhecidas que valem para esta habilidade (pela etiqueta). */
-export function perfilPara(ctx: ContextoPerfil, ator: Entidade, hab: Habilidade): PerfilHabilidade {
-  const bolsa = ator.bolsa;
-  if (!bolsa) return PERFIL_NEUTRO;
+/** As afinidades da classe no nível: as do Guerreiro, do Mago e do Necromante (25/12/2026, D-247) mudam com ele. */
+export function afinidadesNoNivel(ctx: ContextoPerfil, classeId: string, nivelDaFicha: number): Passiva[] {
   const regras = ctx.balance.ajustesClasses;
-  const nivel = Math.min(ctx.balance.xp.nivelMax, Math.max(1, ator.nivel));
-  const afinidades = (ctx.conteudo.classes.get(bolsa.classeId)?.afinidades ?? []).map((f) => {
-    if (bolsa.classeId === 'guerreiro' && f.tag === 'contato') return { ...f, danoPct: regras.guerreiro.contatoMaxPct * Math.min(1, (nivel - 1) / (regras.guerreiro.contatoNivel - 1)) ** regras.guerreiro.contatoExpoente };
-    if (bolsa.classeId === 'mago' && f.tag === 'magico') {
+  const nivel = Math.min(ctx.balance.xp.nivelMax, Math.max(1, nivelDaFicha));
+  return (ctx.conteudo.classes.get(classeId)?.afinidades ?? []).map((f) => {
+    if (classeId === 'guerreiro' && f.tag === 'contato') return { ...f, danoPct: regras.guerreiro.contatoMaxPct * Math.min(1, (nivel - 1) / (regras.guerreiro.contatoNivel - 1)) ** regras.guerreiro.contatoExpoente };
+    if (classeId === 'mago' && f.tag === 'magico') {
       const m = regras.mago;
       const danoPct = nivel < m.nivelIntermediario ? m.inicialPct + (m.intermediarioPct - m.inicialPct) * (nivel - 1) / (m.nivelIntermediario - 1)
         : nivel <= m.fimIntermediario ? m.intermediarioPct : m.intermediarioPct + (m.inicialPct - m.intermediarioPct) * Math.min(1, (nivel - m.fimIntermediario) / (m.nivelFinal - m.fimIntermediario));
       return { ...f, danoPct };
     }
+    // O corte no dano direto do Necromante some enquanto a horda cresce.
+    if (classeId === 'necromante' && f.tag === null) return { ...f, danoPct: noNivelDoNecromante(ctx.balance, [f.danoPct, 0], nivel) };
     return f;
   });
-  const fontes = [...afinidades, ...passivasDaBolsa(ctx, bolsa)];
+}
+
+/** Afinidades da classe e passivas conhecidas que valem para esta habilidade (pela etiqueta). */
+export function perfilPara(ctx: ContextoPerfil, ator: Entidade, hab: Habilidade): PerfilHabilidade {
+  const bolsa = ator.bolsa;
+  if (!bolsa) return PERFIL_NEUTRO;
+  const fontes = [...afinidadesNoNivel(ctx, bolsa.classeId, ator.nivel), ...passivasDaBolsa(ctx, bolsa)];
   const p = { ...PERFIL_NEUTRO };
   for (const f of fontes) {
     if (f.tag !== null && !hab.tags.includes(f.tag)) continue;

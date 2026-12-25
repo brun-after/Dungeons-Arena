@@ -5,6 +5,7 @@ import type { EstadoBotao } from './habilidades';
 import { duracaoNaBarra } from './duracao-skill';
 import { DT_MS } from '../core/loop';
 import type { Animal } from '../combat/druida/dados';
+import { rotacaoCheia } from '../combat/druida/rotacao';
 import type { Habilidade } from '../combat/habilidades';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
@@ -31,7 +32,7 @@ export function textoDaForma(e: Entidade, tick: number): string | null {
   const nome = nomeDaForma(e, tick);
   if (!nome || !e.formaAteTick) return nome;
   const s = Math.max(0, Math.ceil(((e.formaAteTick - tick) * DT_MS) / 1000));
-  return t('druida.formaResta', { nome, s });
+  return t(rotacaoCheia(e) ? 'druida.formaRestaCheia' : 'druida.formaResta', { nome, s });
 }
 
 /** A skill de forma do Druida está acesa na barra quando o animal dela é o corpo ou o doador da forma atual. */

@@ -7,7 +7,7 @@ import { pontoDaChuva } from '../../src/combat/mira-da-chuva';
 import { moverProjeteis } from '../../src/combat/projeteis';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
-import { msDe } from '../../src/core/tempo';
+import { msDe, ticksDe } from '../../src/core/tempo';
 import { criarEntidade } from '../../src/entities/entidade';
 import { criarJogador } from '../../src/entities/fabrica';
 import { CONTEUDO, contexto, faseDeTexto } from '../apoio/fases';
@@ -80,6 +80,25 @@ describe('Chuva de flechas por pressão', () => {
     expect(c.estado.projeteis.every(p => p.rota?.dx === 30 + alcanceReal && p.rota.dy === 30)).toBe(true);
     expect(c.ator.mana).toBeLessThan(mana);
     expect(recargaRestante(c.estado, c.ator.id, chuva)).toBeGreaterThan(0);
+  });
+
+  it('um toque derruba a salva na hora, em volta de quem lança (D-247)', () => {
+    const c = cena(), perto = c.inimigo('perto', 31, 30);
+    c.ator.alvoSelecionado = perto.id;
+    const { toqueMs, quedaNoToqueMs } = c.ctx.balance.ajustesClasses.arqueiro.chuva;
+    c.mirar();
+    c.estado.tick += ticksDe(toqueMs) - 1;
+    expect(c.ponto()).toEqual({ x: 30, y: 30 });
+    expect(c.pressionar('soltar')).toBe(true);
+    processarAcoes(c.estado, c.ctx, c.eventos);
+    expect(c.estado.projeteis.every(p => p.rota?.dx === 30 && p.rota.dy === 30)).toBe(true);
+    expect(perto.hp).toBe(perto.hpMax);
+    const queda = ticksDe(quedaNoToqueMs) + 2;
+    for (let i = 0; i < queda; i++) {
+      c.estado.tick++;
+      moverProjeteis(c.estado, c.ctx, c.eventos, msDe(1));
+    }
+    expect(perto.hp).toBeLessThan(perto.hpMax);
   });
 
   it('prioriza o selecionado, acompanha o alvo e troca pelo inimigo válido mais próximo', () => {

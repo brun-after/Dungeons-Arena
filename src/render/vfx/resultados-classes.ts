@@ -1,3 +1,4 @@
+import { RESPINGO_DA_FERA } from '../../combat/druida/respingo';
 import type { BuscaHabilidade } from '../../combat/habilidades';
 import type { EstadoJogo } from '../../core/estado';
 import type { Barramento } from '../../core/events';
@@ -125,6 +126,8 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
   });
   bus.on('efeitoResultado', ev => {
     const p = pos(ev.alvoId);
+    // 25/12/2026 (D-247): a garra da quimera segue do primeiro alvo para quem está encostado nele.
+    if (p && ev.habilidadeId === RESPINGO_DA_FERA) arcoDeGolpe(diretor.cena(), ev.de ?? pos(ev.origemId), p, 0xc9d9a8, 0.7, 1, 160);
     if (!p || (!ev.executou && ev.habilidadeId !== 'basico_sanguineo')) return;
     const c = diretor.cena();
     if (ev.executou) {

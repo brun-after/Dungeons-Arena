@@ -108,7 +108,7 @@ for (const classe of CLASSES) {
     const t = mediana(tempos);
     if (n === 1) {
       solo[classe] = t;
-      conferir(`chefe: ${classe} sozinho, tempo (vitórias)`, t, metas.chefe.tempoMinS, metas.chefe.tempoMaxS, ' s');
+      conferir(`chefe: ${classe} sozinho, tempo (vitórias)`, t, metas.chefe.tempoMinSPorClasse?.[classe] ?? metas.chefe.tempoMinS, metas.chefe.tempoMaxS, ' s');
       conferir(`chefe: ${classe} sozinho, % de vitórias`, (100 * (rodadas.length - derrotas)) / rodadas.length, 50, 100, '%');
     } else {
       const pct = solo[classe] ? (100 * t) / (solo[classe] ?? t) : 0;
@@ -273,11 +273,11 @@ if (args.includes('--registrar')) {
   const doc = [
     '# Balanceamento',
     '',
-    `**Versão:** 1.7 · **Data:** ${data}`,
+    `**Versão:** 1.8 · **Data:** ${data}`,
     '',
     '> Gerado por `npm run balancear -- --registrar` (tools/balanceamento, D-061). As metas ficam em',
     '> `src/data/balance.json → metas`; o teste `tests/sim/ritmo.test.ts` protege as principais. Os números que mudaram',
-    '> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215, D-223, D-235, D-239 e D-246).',
+    '> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215, D-223, D-235, D-239, D-246 e D-247).',
     '',
     `Sementes: ${SEMENTES.length} por cenário (${SEMENTES.join(', ')}). Balance versão ${BALANCE_PADRAO.versao}.`,
     '',

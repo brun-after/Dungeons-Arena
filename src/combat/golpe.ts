@@ -14,6 +14,7 @@ import { danoDoGigante, fatoresDoPrimordial, golpeDoGigante } from './druida/gig
 import { arvoreNatural, limiteDaArvore } from '../entities/arvore';
 import { agradecerCuidado } from '../progression/presente-arvore';
 import { curarAoBater } from './druida/garras';
+import { respingarDaFera } from './druida/respingo';
 import { dispararRessonancias } from './ressonancias';
 import { retirarVida } from './reserva-necromante';
 import { alimentarPacto } from './fusao/vinculos-extraordinarios';
@@ -341,6 +342,8 @@ export function aplicarImpacto(
       if (!repetida && atacante?.bolsa && atacante !== alvo && !impacto.secundario) dispararRessonancias(estado, ctx, atacante, alvo, hab, saida);
       // Marco 61 (D-223): as garras curam o Druida pelo golpe de perto.
       if (atacante && atacante !== alvo && hab.politicaImpacto === 'contato') curarAoBater(estado, ctx, atacante, Math.min(hpAntes, dano), saida);
+      // D-247: o básico da quimera pega quem está em volta do primeiro alvo.
+      if (atacante && atacante !== alvo && impacto.indice === 0 && !impacto.secundario && ehBasico(atacante, hab.id)) respingarDaFera(estado, ctx, atacante, alvo, dano, saida);
       // D-223: o golpe do básico da fera primordial leva o efeito do corpo (o urso arremessa, o lobo faz sangrar).
       if (atacante?.giganteAteTick && ehBasico(atacante, hab.id)) golpeDoGigante(estado, ctx, atacante, alvo, saida);
     }

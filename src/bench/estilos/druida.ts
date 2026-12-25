@@ -1,7 +1,12 @@
 // O Druida joga por turnos, com as formas (23/12/2026, D-237): entra transformado (o golpe de entrada), monta a quimera,
 // bate sem parar de se mexer e fica em cada forma até ela acabar (25/12/2026). Sem forma pronta e
-// ferido, sai de perto. A ultimate fica para quando ele precisa da cura dela.
+// ferido, sai de perto. A ultimate fica para quando ele precisa da cura dela. 25/12/2026 (D-247): persegue a rotação cheia:
+// numa forma só, guarda a mana da próxima quimera, encosta para montá-la e não deixa a forma acabar sem ela.
 
+import { custoDaHabilidade, recargaRestante } from '../../combat/acao';
+import { habilidadeDoAtor } from '../../combat/perfil';
+import type { Comando } from '../../core/comandos';
+import { ticksDe } from '../../core/tempo';
 import type { Entidade } from '../../entities/entidade';
 import { escolherAlvo, irAte, melhorSkill, suporte, type Estilo, type Plano } from './estilo';
 import { andar, rumoAte, type Rumo } from './rumos';
@@ -18,6 +23,21 @@ const VIDA_PARA_ESQUIVAR = 0.7;
 const VIDA_PARA_RECUAR = 0.5;
 const LONGE = 6;
 const ENCOSTADO = 2;
+/** Com a forma acabando em menos que isto, monta a quimera mesmo sem pegar ninguém no golpe de entrada. */
+const FORMA_ACABANDO_MS = 3000;
+/** Com a próxima forma voltando em menos que isto, a mana dela fica guardada. */
+const GUARDA_MANA_MS = 5000;
+/** Numa forma só, a ultimate acaba em humano: acima desta vida, espera a quimera. */
+const VIDA_PARA_ESPERAR = 0.45;
+
+/** Numa forma só, a skill que monta a próxima quimera. */
+interface ProximaQuimera {
+  id: string;
+  pronta: boolean;
+  acabando: boolean;
+  /** A mana que as outras skills não podem gastar. */
+  mana: number;
+}
 
 export class EstiloDruida implements Estilo {
   private sentido: 1 | -1 = 1;
@@ -29,8 +49,32 @@ export class EstiloDruida implements Estilo {
     const formas = this.formas(v);
     const entrada = this.entrada(v, formas);
     const recuando = !entrada && v.vida() < VIDA_PARA_RECUAR && !this.primordial(v);
-    const passo = recuando && v.perto < LONGE - 1 ? andar(v.fuga()) : v.celulas(alvo) > alcance ? irAte(alvo) : andar(this.aoRedor(v, alvo));
+    const buscar = !entrada && !!this.proxima(v)?.pronta;
+    const passo = buscar && v.perto > 1 ? irAte(alvo) : recuando && v.perto < LONGE - 1 ? andar(v.fuga()) : v.celulas(alvo) > alcance ? irAte(alvo) : andar(this.aoRedor(v, alvo));
     return { alvo, acao: this.agir(v, entrada), movimento: this.movimento(v, alvo, recuando), passo };
+  }
+
+  private proxima(v: Visao): ProximaQuimera | null {
+    const { formaCorpo: corpo, formaDoador: doador, formaAteTick: fim } = v.eu;
+    const id = this.formas(v).find((f) => v.ctx.conteudo.druida.porSkill.get(f) !== corpo);
+    const h = id && habilidadeDoAtor(v.ctx, v.eu, id, v.tick);
+    if (!corpo || doador || !id || !h) return null;
+    const volta = recargaRestante(v.estado, v.eu.id, h.id);
+    const { custoMana } = custoDaHabilidade(v.ctx, v.eu, h);
+    return {
+      id,
+      pronta: volta <= 0 && v.eu.mana >= custoMana,
+      acabando: (fim ?? v.tick) - v.tick < ticksDe(FORMA_ACABANDO_MS),
+      mana: volta < ticksDe(GUARDA_MANA_MS) ? custoMana : 0,
+    };
+  }
+
+  /** Sem ninguém para bater, ainda monta a quimera antes de a forma acabar: voltar a humano zera a rotação. */
+  segurar(v: Visao): Comando | null {
+    const q = this.proxima(v);
+    if (!q?.pronta || !q.acabando || !v.maoLivre || this.primordial(v)) return null;
+    const s = v.pronta(q.id);
+    return s ? { t: 'usarHabilidade', id: q.id, alvo: s.mira?.alvo ?? v.eu.id } : null;
   }
 
   private primordial(v: Visao): boolean {
@@ -54,15 +98,18 @@ export class EstiloDruida implements Estilo {
   private agir(v: Visao, entrada: SkillPronta | undefined) {
     if (!v.maoLivre) return null;
     const u = v.ultimate();
-    if (u && v.vida() < (v.luta.length >= LUTA_GRANDE ? VIDA_NA_LUTA_GRANDE : VIDA_PARA_PRIMORDIAL) && v.perto <= ENCOSTADO + 1) return { t: 'usarUltimate' as const, alvo: u.mira?.alvo ?? v.eu.id };
+    const espera = !!v.eu.formaCorpo && !v.eu.formaDoador && v.vida() > VIDA_PARA_ESPERAR;
+    if (u && !espera && v.vida() < (v.luta.length >= LUTA_GRANDE ? VIDA_NA_LUTA_GRANDE : VIDA_PARA_PRIMORDIAL) && v.perto <= ENCOSTADO + 1) return { t: 'usarUltimate' as const, alvo: u.mira?.alvo ?? v.eu.id };
     if (this.primordial(v)) {
-      const s = melhorSkill(v.ofensivas());
+      const s = melhorSkill(v.ofensivas(0, (id) => v.ctx.conteudo.druida.porSkill.has(id)));
       return s ? v.usar(s) : suporte(v);
     }
+    const urgente = this.segurar(v);
+    if (urgente) return urgente;
     const cura = suporte(v);
     if (cura) return cura;
     if (entrada) return v.usar(entrada);
-    const comum = melhorSkill(v.ofensivas(0, (id) => v.ctx.conteudo.druida.porSkill.has(id)));
+    const comum = melhorSkill(v.ofensivas(this.proxima(v)?.mana ?? 0, (id) => v.ctx.conteudo.druida.porSkill.has(id)));
     return comum ? v.usar(comum) : null;
   }
 

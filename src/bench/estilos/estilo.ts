@@ -21,6 +21,8 @@ export interface Plano {
 
 export interface Estilo {
   decidir(v: Visao): Plano;
+  /** O que ele ainda faz sem ninguém por perto (o Druida segura a forma). */
+  segurar?(v: Visao): Comando | null;
 }
 
 /** Abaixo desta fração da vida, a skill de suporte da barra vale a vez. */

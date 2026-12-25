@@ -37,7 +37,7 @@ export function curarAoBater(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
 }
 
 /**
- * A cura ao se transformar (entrar numa forma ou montar a quimera): `curaAoTrocarPct` da vida PERDIDA (13/12/2026).
+ * A cura a cada troca de forma: `curaAoTrocarPct` da vida PERDIDA (13/12/2026). D-247: também ao sair dela.
  */
 export function curarAoTrocar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
   if (!e.bolsa || !vivo(e)) return;

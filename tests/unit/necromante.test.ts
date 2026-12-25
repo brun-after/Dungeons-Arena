@@ -90,12 +90,12 @@ describe('Necromante: passiva e colheita', () => {
     expect(c.meus()).toHaveLength(3); expect(c.j.xp).toBeGreaterThan(xp);
     c.matar(a, c.j); expect(c.meus()).toHaveLength(2);
   });
-  it('máximo de dez mortos (marco 22), com espaço reservado ao servo; sem abates distantes ou de outros', () => {
+  it('máximo de seis mortos (D-247; eram dez), com espaço reservado ao servo; sem abates distantes ou de outros', () => {
     const c = cena(); c.passiva();
     for (let i = 0; i < 14; i++) c.matar(c.npc(String(i)), c.j);
-    expect(c.meus()).toHaveLength(10);
-    c.matar(c.servo()); c.matar(c.npc('extra'), c.j); expect(c.meus()).toHaveLength(9);
-    c.estado.tick += ticksDe(8000); c.passiva(); expect(c.meus()).toHaveLength(10);
+    expect(c.meus()).toHaveLength(6);
+    c.matar(c.servo()); c.matar(c.npc('extra'), c.j); expect(c.meus()).toHaveLength(5);
+    c.estado.tick += ticksDe(8000); c.passiva(); expect(c.meus()).toHaveLength(6);
     const d = cena(); const longe = d.npc(); longe.x = 30; d.matar(longe, d.j);
     expect(d.meus()).toHaveLength(0);
     d.matar(d.npc('outro')); expect(d.meus()).toHaveLength(0);
@@ -282,7 +282,7 @@ describe('Reservas dos mortos (01/11/2026)', () => {
 
 
 describe('reforços temporários do Necromante', () => {
-  function horda(n = 10) {
+  function horda(n = 6) {
     const c = cena();
     c.passiva();
     for (let i = 1; i < n; i++) c.matar(c.npc(`alvo${i}`), c.j);
@@ -290,7 +290,7 @@ describe('reforços temporários do Necromante', () => {
     return c;
   }
 
-  it.each([9, 10])('Erguer mortos com %i vivos preenche as vagas e só o excedente expira', (n) => {
+  it.each([5, 6])('Erguer mortos com %i vivos preenche as vagas e só o excedente expira', (n) => {
     const c = horda(n);
     const anteriores = c.meus();
     comKit(c.j, ['levante_profano']);
@@ -299,8 +299,8 @@ describe('reforços temporários do Necromante', () => {
     for (let i = 0; i < ticksDe(3000); i++) simular(c.estado, c.ctx, [], c.eventos, DT_MS);
     const extras = c.meus().filter(e => e.invocacao?.extra);
     expect(c.meus()).toHaveLength(n + 2);
-    expect(contarInvocacoes(c.estado, c.j.id)).toBe(10);
-    expect(extras).toHaveLength(n + 2 - 10);
+    expect(contarInvocacoes(c.estado, c.j.id)).toBe(6);
+    expect(extras).toHaveLength(n + 2 - 6);
     expect(verificarInvariantes(c.estado, c.ctx)).toEqual([]);
     for (const e of extras) {
       const inv = obter(e.invocacao);
@@ -310,7 +310,7 @@ describe('reforços temporários do Necromante', () => {
     }
     c.estado.tick = obter(extras[0]?.invocacao).expiraTick;
     processarFluxo(c.estado, c.ctx, () => {});
-    expect(c.meus()).toHaveLength(10);
+    expect(c.meus()).toHaveLength(6);
     expect(c.meus()).toEqual(expect.arrayContaining(anteriores));
     expect(c.meus().every(e => e.invocacao?.expiraTick === Number.MAX_SAFE_INTEGER)).toBe(true);
   });
@@ -331,7 +331,7 @@ describe('reforços temporários do Necromante', () => {
     c.estado.tick += ticksDe(duracaoMs) - 1;
     processarFluxo(c.estado, c.ctx, () => {});
     expect(c.meus().filter(e => e.invocacao?.extra)).toHaveLength(quantidade);
-    expect(contarInvocacoes(c.estado, c.j.id)).toBe(10);
+    expect(contarInvocacoes(c.estado, c.j.id)).toBe(6);
     c.estado.tick++;
     processarFluxo(c.estado, c.ctx, () => {});
     expect(c.meus()).toEqual(anteriores);
@@ -342,14 +342,14 @@ describe('reforços temporários do Necromante', () => {
     c.matar(c.servo());
     const efeito = construirEfeito('invocar_temporario', { ref: 'esqueleto_profano', valor: 2, duracaoMs: 12000 });
     invocar(c.estado, c.ctx, c.j, efeito, c.eventos);
-    expect(contarInvocacoes(c.estado, c.j.id)).toBe(9);
+    expect(contarInvocacoes(c.estado, c.j.id)).toBe(5);
     c.estado.tick += ticksDe(8000);
     c.passiva();
-    expect(c.meus()).toHaveLength(12);
+    expect(c.meus()).toHaveLength(8);
     expect(c.servo().invocacao?.expiraTick).toBe(Number.MAX_SAFE_INTEGER);
     c.estado.tick += ticksDe(4000);
     processarFluxo(c.estado, c.ctx, () => {});
-    expect(c.meus()).toHaveLength(10);
+    expect(c.meus()).toHaveLength(6);
   });
 
   it('o próximo abate repõe a vaga normal, sem renovar o prazo de reforços de lançamentos diferentes', () => {
@@ -360,9 +360,9 @@ describe('reforços temporários do Necromante', () => {
     invocar(c.estado, c.ctx, c.j, efeito, c.eventos);
     c.matar(obter(c.meus().find(e => e.invocacao?.necromancia === 'reanimado' && !e.invocacao.extra)));
     c.matar(c.npc('novo'), c.j);
-    expect(c.meus()).toHaveLength(12);
-    expect(contarInvocacoes(c.estado, c.j.id)).toBe(10);
-    for (const [ms, n] of [[4000, 11], [2000, 10]] as const) {
+    expect(c.meus()).toHaveLength(8);
+    expect(contarInvocacoes(c.estado, c.j.id)).toBe(6);
+    for (const [ms, n] of [[4000, 7], [2000, 6]] as const) {
       c.estado.tick += ticksDe(ms);
       processarFluxo(c.estado, c.ctx, () => {});
       expect(c.meus()).toHaveLength(n);
@@ -371,12 +371,12 @@ describe('reforços temporários do Necromante', () => {
 
   it('respeita o teto de NPCs da sala antes de gastar mana', () => {
     const c = horda();
-    const ctx = { ...c.ctx, modo: { ...c.ctx.modo, limites: { ...c.ctx.modo.limites, npcs: 11 } } };
+    const ctx = { ...c.ctx, modo: { ...c.ctx.modo, limites: { ...c.ctx.modo.limites, npcs: 7 } } };
     comKit(c.j, ['levante_profano']);
     const mana = c.j.mana;
     expect(iniciarAcao(c.estado, ctx, c.j, 'levante_profano', undefined, c.eventos)).toBe(false);
     expect(c.j.mana).toBe(mana);
-    expect(c.meus()).toHaveLength(10);
+    expect(c.meus()).toHaveLength(6);
   });
 });
 

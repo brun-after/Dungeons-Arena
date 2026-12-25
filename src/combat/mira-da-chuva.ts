@@ -1,11 +1,13 @@
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
+import { ticksDe } from '../core/tempo';
 import type { Entidade } from '../entities/entidade';
 import { vizinhosDe } from '../entities/vizinhanca';
 import { relacao } from '../modos/relacao';
 import { VETOR_DIR } from '../world/movimento';
 import { celulaOcupada, chebyshev } from './geometria';
+import type { Habilidade } from './habilidades';
 import { olharDe } from './orientacao';
 import { alvoOfensivoValido } from './selecao-de-alvos';
 
@@ -18,7 +20,9 @@ export interface MiraDaChuva {
 
 export function pontoDaChuva(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, mira: MiraDaChuva): Celula {
   const origem = celulaOcupada(ator);
-  const passo = Math.min(1, Math.max(0, (estado.tick - mira.desdeTick) / mira.ticksAteMaximo));
+  // 25/12/2026 (D-247): a marca só sai do lugar depois do tempo de um toque; o alcance máximo chega na mesma hora de antes.
+  const toque = Math.min(ticksDe(ctx.balance.ajustesClasses.arqueiro.chuva.toqueMs), mira.ticksAteMaximo - 1);
+  const passo = Math.min(1, Math.max(0, (estado.tick - mira.desdeTick - toque) / (mira.ticksAteMaximo - toque)));
   const percorrido = Math.round(passo * mira.alcance);
   if (percorrido === 0) return origem;
   let alvo = ator.alvoSelecionado ? buscarEntidade(estado, ator.alvoSelecionado) : null;
@@ -43,6 +47,16 @@ export function pontoDaChuva(estado: EstadoJogo, ctx: ContextoSimulacao, ator: E
   const limiteY = dy > 0 ? ctx.fase.altura - 1 - origem.y : dy < 0 ? origem.y : Infinity;
   const n = Math.min(percorrido, limiteX, limiteY);
   return { x: origem.x + dx * n, y: origem.y + dy * n };
+}
+
+/** 25/12/2026 (D-247): um toque (a mira na célula de quem lança) derruba a Chuva na hora, em volta dele. */
+export function ehToqueDaChuva(e: Entidade, id: string, mira: Celula): boolean {
+  const origem = celulaOcupada(e);
+  return id === 'chuva_de_flechas' && mira.x === origem.x && mira.y === origem.y;
+}
+
+export function chuvaNoToque(ctx: ContextoSimulacao, h: Habilidade): Habilidade {
+  return h.entrega ? { ...h, entrega: { ...h.entrega, quedaMs: ctx.balance.ajustesClasses.arqueiro.chuva.quedaNoToqueMs } } : h;
 }
 
 /** A distância modifica apenas o dano direto das flechas. */

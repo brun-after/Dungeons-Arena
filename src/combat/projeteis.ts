@@ -155,6 +155,17 @@ function ferirParede(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, ha
   aplicarImpacto(estado, ctx, corpo, { acaoId: p.acaoId, fonte, hab, projetil: p, indice: p.atingidos.length - 1 }, saida);
 }
 
+/** 25/12/2026 (D-247): o tiro cheio da Mira vira para onde o alvo está agora, até alcançá-lo. */
+function corrigirRumo(p: Projetil, alvo: Entidade): void {
+  if (!vivo(alvo) || p.atingidos.includes(alvo.id)) return;
+  const dx = alvo.px - p.x, dy = alvo.py - p.y;
+  const d = Math.hypot(dx, dy);
+  if (d <= 0.3) return;
+  p.dirX = dx / d;
+  p.dirY = dy / d;
+  p.restante = Math.max(p.restante, d);
+}
+
 export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number): void {
   const restantes: Projetil[] = [];
   const campos = camposDeTiro(estado, ctx); // Marco 63 (D-239): o ruído, os domos e as lentes do Artífice.
@@ -187,6 +198,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     else if (p.perseguirId) conduzirAgulha(estado, p, dtMs);
     if (p.perm) fim = 'expirou';
     if (p.var?.fase === 'orbita' && orbitar(estado, ctx, p, hab, saida) === 'fim') fim = 'expirou';
+    const guia = p.guiadoPara ? buscarEntidade(estado, p.guiadoPara) : undefined;
     let ultimoPasso = 0;
     // Marco 42 (15/11/2026, D-176): a parede do relevo que sobe além do muro baixo para o tiro.
     let antes = { x: Math.round(p.x), y: Math.round(p.y) };
@@ -312,6 +324,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         andarNaRota(p, passo);
         trilhar(estado, ctx, p, hab);
       } else {
+        if (guia) corrigirRumo(p, guia);
         p.x += p.dirX * passo;
         p.y += p.dirY * passo;
         p.restante -= passo;

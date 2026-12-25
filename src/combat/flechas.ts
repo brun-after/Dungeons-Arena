@@ -24,16 +24,15 @@ export interface PreparoFlecha {
   chave: string;
   acaoId: number;
   restantes: number;
-  puxada?: number;
 }
 
-export function armarFlecha(estado: EstadoJogo, e: Entidade, h: Habilidade, custoMana: number, custoVida: number, saida: EventoSimulacao[]) {
-  const tick = estado.tick, acaoId = novoId(estado);
-  (e.flechasProntas ??= []).push({ id: h.id, chave: h.chave, acaoId, restantes: CARGAS_FLECHA.get(h.id) ?? 1,
-    ...(e.acao && { puxada: e.acao.acaoId }) });
-  saida.push({ t: 'acaoIniciada', tick, atorId: e.id, acaoId, habilidadeId: h.id, chave: h.chave,
-    custoMana, custoVida, inicioTick: tick, lancamentoTick: tick, impactoPrevistoTick: tick, alvoId: e.id, alvoX: e.x, alvoY: e.y });
-  return true;
+/**
+ * 25/12/2026 (D-247): a skill de classe dá o golpe dela na hora e deixa a ponta na corda para os próximos básicos
+ * (antes, ela só preparava). Usar de novo repõe as cargas da mesma ponta.
+ */
+export function prepararFlecha(estado: EstadoJogo, e: Entidade, h: Pick<Habilidade, 'id' | 'chave'>): void {
+  e.flechasProntas = [...(e.flechasProntas ?? []).filter(f => f.id !== h.id),
+    { id: h.id, chave: h.chave, acaoId: novoId(estado), restantes: CARGAS_FLECHA.get(h.id) ?? 1 }];
 }
 
 export function limparPreparo(e: Entidade) {
@@ -76,8 +75,8 @@ export function elementoDaFlecha(ctx: ContextoSimulacao, e: Entidade, h: Habilid
 
 type UsoFlecha = { hab: Habilidade; fonte: FonteDeDano };
 
-export function prepararPonta(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, prontas: PreparoFlecha[], basicoId: number,
-  disparo: FonteDeDano, alvo: Entidade | null, mira: Celula, saida: EventoSimulacao[], andando: boolean,
+export function prepararPonta(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, prontas: PreparoFlecha[],
+  alvo: Entidade | null, mira: Celula, saida: EventoSimulacao[], andando: boolean,
   preparar: (h: Habilidade, id: number, primeira: boolean) => UsoFlecha | undefined) {
   const origem = celulaOcupada(e);
   const ponto = alvo ? celulaOcupada(alvo) : mira;
@@ -97,7 +96,6 @@ export function prepararPonta(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
     const { hab, fonte } = uso;
     if (cheia) fonte.d20Minimo = Math.max(fonte.d20Minimo ?? 0, ctx.balance.ajustesClasses.arqueiro.mira.d20Minimo);
     if (hab.id === 'olho_de_aguia' && primeira) {
-      if (f.puxada === basicoId) disparo.d20Minimo = 20;
       const propria = { ...hab, efeitos: hab.efeitos.filter(ef => ef.tipo !== 'critico_garantido') };
       aplicarImpacto(estado, ctx, e, { acaoId, fonte, hab: propria, indice: 0 }, saida);
     }

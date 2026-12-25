@@ -181,7 +181,7 @@ export function velocidadeDaEntrega(hab: Habilidade, r: RegrasEntrega): number {
   const e = hab.entrega;
   const base = hab.velocidadeProjetil > 0 ? hab.velocidadeProjetil : 12;
   if (!e) return base;
-  if (e.origem === 'ceu') return 1000 / Math.max(50, r.ceu.quedaMs);
+  if (e.origem === 'ceu') return 1000 / Math.max(50, e.quedaMs ?? r.ceu.quedaMs);
   if (e.origem === 'sob_alvo') return 1000 / Math.max(50, r.sobAlvo.avisoMs);
   let v = base;
   if (e.trajetoria === 'espiral') v *= r.espiral.velocidadePct / 100;
