@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.10 · **Data:** 24/12/2026
+**Versão:** 2.11 · **Data:** 24/12/2026
 
 > **Histórico**
+> - **2.11 (24/12/2026)** — D-242. O entardecer não trava mais o jogo, a luz do dia muda numa curva só, e a visão dos inimigos encolhe junto com ela.
 > - **2.10 (24/12/2026)** — D-241. A montagem dos corpos na página em fatias: o Necromante com a horda chega sem que ler, medir e vestir os modelos caiam no mesmo quadro.
 > - **2.09 (24/12/2026)** — D-240. A magia e a roupa de quem chega compilam fora do quadro: o Mago tomado pelo elemento, o Necromante com a horda e o emissário da alvorada não travam mais quem está perto.
 > - **2.08 (23/12/2026)** — D-239. O Artífice, a sétima classe: construtos que se vestem ou se plantam, runas da tecnomagia e 21 máquinas que lutam sozinhas.
@@ -7002,6 +7003,38 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-242 — O entardecer sem travada, em curva, com a visão junto (24/12/2026)
+
+**Pedido.** O jogo travava no entardecer e em outras mudanças de luz. Além disso, a passagem do dia para a noite era seca,
+e os inimigos ao longe sumiam todos no mesmo instante.
+
+**A travada.** De dia, as oito luzes pontuais (as tochas) saíam da cena, porque pesavam na GPU integrada (D-221). O número
+de luzes faz parte da chave de cada programa de vídeo: quando elas voltavam, no entardecer, todos os materiais do mundo
+compilavam no mesmo quadro. O preparo do carregamento (D-240) só cobria a luz da hora em que a pessoa entrou. Quem entrava
+de dia parava de 3 a 8 s no primeiro entardecer; quem entrava de noite, 2,5 s no primeiro amanhecer.
+
+- **O número de luzes da cena não muda mais, em hora nenhuma.** A tocha que não ilumina fica na cena com intensidade zero.
+- **O shader pula a luz apagada e a que não alcança o ponto** (`render/cena3d/luzes-puladas.ts`, uma troca no trecho das
+  luzes do three). De dia, as tochas seguem sem custo. A conta é um laço só: o three repetia o cálculo inteiro oito vezes, e
+  com o desvio dentro de cada cópia a cena demorava mais para abrir.
+- **As tochas acendem aos poucos**, de zero no dia claro. Antes estalavam acesas no meio do entardecer.
+
+**A curva.** `hora.noite` sai devagar, corre no meio e chega devagar (era uma reta). A cor e o escuro da tela saem dela, por
+uma parábola que passa pelos quadros do dia, do entardecer (ou do amanhecer) e da noite; dois trechos retos mudavam de
+velocidade no meio. O entardecer e o amanhecer passam de 2 para 4 minutos, com um minuto a menos em cada ponta do dia e da
+noite. O ciclo segue em 40, e a metade escura dele (`noite` a partir de 0,5) dura os mesmos 14 minutos: o horário das lojas,
+do calendário das cidades e do túmulo não muda de tamanho. O que pede a noite fechada (o chefe da noite e as missões da
+noite) tem 10 minutos, e não mais 12; o sono dos monstros do covil, 22, e não mais 24.
+
+**A visão.** `visaoDesdeEscuro` saiu: era um corte, e em 0,45 a visão caía de tudo para 3 células. Agora `visaoNoEscuro` dá o
+raio e a borda para cada escuro. O raio parte de 34 células (a diagonal da área de interesse, para ninguém sumir de uma vez)
+e encolhe na mesma proporção a cada passo, até as 3 da noite, ou 10 com luz. A borda em que o inimigo se apaga vai de 6
+células a 1. No meio do entardecer veem-se 10 células sem luz e 18 com ela. A noite fechada e a sombra das árvores ficam como
+eram. A distância é a do corpo (`px`/`py`), não a da célula. O faro dos monstros já seguia `escuro` e acompanha a curva.
+
+**Conferir.** `node tools/bench/viradas-de-luz.mjs` passa um dia inteiro com o relógio acelerado e anota o pior quadro de cada
+trecho. Medidas em docs/BENCHMARKS.md.
 
 ## D-241 — A montagem de quem chega cabe entre os quadros (24/12/2026)
 

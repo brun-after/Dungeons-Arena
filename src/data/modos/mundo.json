@@ -33,6 +33,7 @@
   "fadigaDeXpPorFase": false,
   "tetoDeNivelXp": 70,
   "abatesPorNivelXp": 6.25,
+  "multiplicadorCustoXp": 1.5,
   "sobrevivencia": {
     "regenPorCelula": true,
     "revelarArmadilhas": true,

@@ -19,7 +19,11 @@ export interface ResumoDoMundo {
   vilaSalva: string;
 }
 
+import type { LivroSino } from '../src/mundo/conselho-sino';
+
 export interface PersistenciaMundo {
+  lerSino?(id:string):Promise<LivroSino|null>;
+  gravarSino?(id:string,livro:LivroSino):Promise<void>;
   contasDosPersonagens?(): Promise<Map<string, string>>;
   lerVinculos(): Promise<Vinculo[]>;
   gravarVinculos(mudancas: Mudancas): Promise<void>;
@@ -48,6 +52,9 @@ export function resumoDaFicha(slot: number, f: FichaDoMundo): ResumoDoMundo {
 }
 
 export class PersistenciaEmMemoria implements PersistenciaMundo {
+  private readonly livros=new Map<string,LivroSino>();
+  lerSino(id:string){return Promise.resolve(structuredClone(this.livros.get(id)??null));}
+  gravarSino(id:string,livro:LivroSino){this.livros.set(id,structuredClone(livro));return Promise.resolve();}
   private readonly vinculos = new Map<string, Vinculo>();
 
   lerVinculos(): Promise<Vinculo[]> {
@@ -105,6 +112,15 @@ export class PersistenciaEmMemoria implements PersistenciaMundo {
 }
 
 export class PersistenciaSupabase implements PersistenciaMundo {
+  async lerSino(id:string):Promise<LivroSino|null>{
+    const {data,error}=await this.cliente.from('expedicoes_mundo').select('livro').eq('id',id).maybeSingle<{livro:LivroSino}>();
+    if(error)throw new Error(error.message);
+    return data?.livro??null;
+  }
+  async gravarSino(id:string,livro:LivroSino){
+    const {error}=await this.cliente.from('expedicoes_mundo').upsert({id,livro});
+    if(error)throw new Error(error.message);
+  }
   private readonly cliente;
 
   async contasDosPersonagens() {

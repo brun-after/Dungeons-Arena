@@ -440,6 +440,7 @@ export interface Balance {
   };
   /** Marco 29 (30/10/2026, D-128): o modo Mundo (túmulo, portais, coleta, covis e o checkpoint). */
   mundo: {
+    sino: { prazoH:number; preparoH:number; ausencias:number; soloPct:number; bonus: number; reforcoPct: number; ouro: number; raio: number; nivel: number; horda: number; ondas: number };
     populacaoMax: number; resgate: { mortesDesconto: number; mortesGratis: number };
     hibernacao: { raioDormir: number; raioAcordar: number; bloco: number; aCadaTicks: number }; andares: RegrasDosAndares; // Marcos 54, 56 e 57 (D-207, D-209, D-210): mundo/hibernacao.ts, mundo/andares.ts.
     /**
@@ -461,8 +462,13 @@ export interface Balance {
       atraiMult: number; afastaRaio: number; iguaisAvancamPct: number; janelaIguaisMs: number; raioDoFogo: number;
       /** 16/11/2026: o mais fraco ataca quem leva a tocha com esta chance, e então percebe a esta % do alcance do dia. */
       fracosAvancamPct: number; fracosAlcancePct: number;
-      /** A visão do jogador no escuro (células): sem luz, com luz, e a partir de que escuro ela vale. */
-      visaoSemTocha: number; visaoComTocha: number; visaoDesdeEscuro: number;
+      /** A visão do jogador na noite fechada (células): sem luz e com luz. */
+      visaoSemTocha: number; visaoComTocha: number;
+      /**
+       * 24/12/2026 (D-242): a visão quando o escuro começa (células: a diagonal da área de interesse, para ninguém sumir
+       * de uma vez) e a borda em que o inimigo se apaga. As duas encolhem com o escuro até as da noite (borda de 1).
+       */
+      visaoDeDia: number; bordaDeDia: number;
       /** Marco 44 (D-178): acabado o tempo, a tocha queima `manaPct`% da mana máxima (no mínimo `manaMin`) por segundo. */
       manaPct: number; manaMin: number;
     };

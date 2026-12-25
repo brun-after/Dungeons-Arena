@@ -231,9 +231,10 @@ describe('XP de criaturas inferiores', () => {
     const ctx = contexto(faseDeTexto(SALA_ABERTA, 'fase-02'), BALANCE_PADRAO, 'mundo');
     expect(ctx.modo.fadigaDeXpPorFase).toBe(false);
     const h = xpParaProximo(10, curvaDeXp(ctx));
-    for (let i = 0; i < 10; i++) expect(xpDeCriatura(c.estado, ctx, c.j, c.alvo, h)).toBe(h * .5);
+    for (let i = 0; i < 10; i++) expect(xpDeCriatura(c.estado, ctx, c.j, c.alvo, h)).toBeCloseTo(h * .2);
     expect(c.j.bolsa?.xpPorFase).toBeUndefined();
-    expect(xpDeCriatura(c.estado, ctx, c.j, c.alvo, .1)).toBe(1);
+    expect(xpDeCriatura(c.estado, ctx, c.j, c.alvo, .1)).toBe(0.5);
+    expect(xpDeCriatura(c.estado, ctx, c.j, c.alvo, 0)).toBe(0);
   });
   it('avançar, ganhar XP sem diferença e voltar preserva cada fase independentemente', () => {
     const c = cena('aventureiro', 20); c.alvo.nivel = 10;

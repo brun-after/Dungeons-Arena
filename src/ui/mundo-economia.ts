@@ -13,6 +13,7 @@ import type { AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import { liquidoDaVenda, taxaDeAnuncio } from '../mundo/mercado';
 import { metaDa, type MissaoDoMundo } from '../mundo/missoes-mundo';
+import { NIVEL_SINO, REQUISITO_SINO } from '../mundo/ultimo-sino';
 import type { Reino } from '../mundo/reino';
 import { INTERVALO_KIT } from '../progression/kits-de-classe';
 import { botao, campoNumero, comChave, linhaDeAcoes, linhaDeItem, lista, painel, paragrafo, subtitulo } from './mundo-dialogos';
@@ -30,6 +31,7 @@ export interface OpcoesDaEconomia {
   eu: () => Entidade | null;
   enviar: (acao: AcaoDoMundo) => void;
   agoraMs: () => number;
+  abrirCampanha?: () => void;
   marcarMissao: (lugar: string, nome: string) => void;
   fogoLocal?: () => { restante: number; usado: boolean } | undefined;
 }
@@ -79,11 +81,21 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
     for (const m of a.contratos ?? []) missoes.set(m.id, m);
     for (const ativa of a.ativas) if (ativa.contrato) missoes.set(ativa.id, ativa.contrato);
     ultimoQuadro = a;
-    pQuadro.mostrar((corpo) => {
+    pQuadro.mostrar((corpo, fechar) => {
       const regras = o.ctx.balance.mundo.missoes;
       // Marco 38 (D-142): o andarilho fala antes das missões dele.
       if (a.encontro) corpo.append(paragrafo(`Vagas disponíveis: ${a.encontro.vagas} · até ${new Date(a.encontro.ate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`));
       if (a.falante) corpo.append(paragrafo(t('mundo.quadro.falante', { nome: a.falante.nome, fala: a.falante.fala })));
+      const abrir = o.abrirCampanha;
+      if (abrir && a.nivelSino !== undefined) {
+        const bloqueada = a.nivelSino < NIVEL_SINO;
+        corpo.append(
+          subtitulo('Missão do Reino · O Último Sino'),
+          paragrafo('“Ada continua pedindo pão para oito. Já faz sete noites que só ela aparece para jantar.”'),
+          paragrafo(bloqueada ? REQUISITO_SINO : 'Campanha de vários dias · Solo ou em grupo · Nível ' + String(NIVEL_SINO) + '+'),
+          botao('Ouvir a história de Ada', () => { fechar(); abrir(); }, bloqueada),
+        );
+      }
       mostrarMarcos(corpo, o, a.marcos);
       corpo.append(paragrafo(t('mundo.quadro.texto', { ativas: a.ativas.length, max: regras.ativasMax })));
       corpo.append(subtitulo(t('mundo.quadro.aceitas')));

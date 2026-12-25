@@ -27,6 +27,7 @@ import { luzesDoExterior } from './luzes-exterior';
 import { gerarRelevo } from './relevo-exterior';
 import { gerarGeografia, OBSTACULO } from './geografia';
 import { abrirEstrada, type TerrenoDaEstrada } from './estradas-exterior';
+import { distritosDeVespera, ornamentarVespera } from './vespera';
 import { comporCenario, type PecaDoCenario } from './composicao-cenario';
 import { emPassagem } from './passagem';
 import { posicionarNinhos, type NinhoDaFase } from './ninhos';
@@ -428,6 +429,17 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   const terreno: TerrenoDaEstrada = { n, em: (x, y) => g.em(x, y), por: (x, y, ch) => { g.por(x, y, ch); }, alturas: geo.alturas, obstaculos: geo.obstaculos, protegidas };
   const ligar = (de: Celula, para: Celula) => { if (!abrirEstrada(terreno, de, para)) estrada(g, rng, de, para, protegidas); };
   for (const alvo of entradas) ligar(saidaDaVila(alvo), alvo);
+  const distritos=regiao.id==='vespera'?distritosDeVespera:[];
+  for(const d of distritos){
+    ligar(centro,d);
+    for(let x=-d.raio;x<=d.raio;x++)for(let y=-d.raio;y<=d.raio;y++){
+      const k=(d.y+y)*n+d.x+x;
+      if(Math.hypot(x,y)>d.raio)continue;
+      g.por(d.x+x,d.y+y,Math.abs(x)===Math.abs(y)||Math.hypot(x,y)>d.raio-1?'=':perfil.chao);
+      geo.obstaculos[k]=0;
+      protegidas.add(k);
+    }
+  }
   // Só desobstrui o acesso natural à entrada, sem pavimentar ramais no mapa.
   const acessoNatural = alcancaveis(g, centro);
   for (const p of pontos) if (p.tipo === 'estrutura' && !acessoNatural[p.frente.y * n + p.frente.x]) {
@@ -449,7 +461,7 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   for (const s of spawns) if (!ANDA.has(g.em(s.x, s.y))) g.por(s.x, s.y, regiao.vila ? '.' : '=');
   const regras = reino.perigos[regiao.perigo];
   const longeDaVila = (c: Celula) => (!regiao.vila || Math.hypot(c.x - regiao.vila.x, c.y - regiao.vila.y - regiao.vila.raio - 1) > 8) && (!regiao.vila || Math.hypot(c.x - regiao.vila.x, c.y - regiao.vila.y) > regiao.vila.raio + FOLGA_INIMIGOS) && (!abrigo || chebyshev(c, abrigo) > abrigo.raio + FOLGA_INIMIGOS);
-  const abandonadas = casasAbandonadas(g, criarRng(regiao.semente + SEMENTE_CASAS), regiao.inimigos.length > 0 ? regras.casas : 0, perfil.chao, (c) => longeDaVila(c) && spawns.every((s) => chebyshev(s, c) >= FOLGA_INIMIGOS), protegidas,
+  const abandonadas = casasAbandonadas(g, criarRng(regiao.semente + SEMENTE_CASAS), distritos.length ? 23 : regiao.inimigos.length > 0 ? regras.casas : 0, perfil.chao, (c) => distritos.every(d=>chebyshev(c,d)>d.raio+7) && longeDaVila(c) && spawns.every((s) => chebyshev(s, c) >= FOLGA_INIMIGOS), protegidas,
     (x, y) => g.em(x, y) === '#' && (geo.obstaculos[y * n + x] === OBSTACULO.arvore || geo.obstaculos[y * n + x] === OBSTACULO.rochedo) && !protegidas.has(y * n + x));
   telhados.push(...abandonadas.telhados);
 
@@ -457,11 +469,11 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   const doCenario = new Set<number>();
   const pecas = comporCenario({
     n, semente: regiao.semente, bioma: regiao.bioma, em: (x, y) => g.em(x, y), telhados, entradas,
-    bloqueada: (c) => emPassagem({ passagens: areas.map((f) => f.area) }, c.x, c.y),
+    bloqueada: (c) => distritos.some(d=>Math.hypot(d.x-c.x,d.y-c.y)<=d.raio) || emPassagem({ passagens: areas.map((f) => f.area) }, c.x, c.y),
     ocupar: (x, y) => { g.por(x, y, '#'); doCenario.add(y * n + x); },
     vila: regiao.vila ? { x: regiao.vila.x, y: regiao.vila.y, raio: regiao.vila.raio } : null,
     estruturas: pontos.flatMap((p) => (p.tipo === 'estrutura' ? [{ tipo: regiao.estruturas.find((s) => s.id === p.estruturaId)?.tipo ?? '', frente: p.frente, escondida: p.escondida }] : [])),
-    reservadas: [...spawns, ...entradas, ...pontos.flatMap((p) => (p.tipo === 'estrutura' ? [p.frente, p.porta] : p.tipo === 'npc' ? [p] : [])),
+    reservadas: [...distritos,...spawns, ...entradas, ...pontos.flatMap((p) => (p.tipo === 'estrutura' ? [p.frente, p.porta] : p.tipo === 'npc' ? [p] : [])),
       // Marco 57 (D-210): nada em pé na escadaria de entrada nem rente a ela.
       ...regiao.estruturas.flatMap((e) => { const esc = escadariaDaEntrada(e, 0); return esc ? celulasDaEscadaria(comBorda(esc)) : []; })],
   });
@@ -471,7 +483,7 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   const naPassagemDaRegiao = (c: Celula) => emPassagem({ passagens: areas.map((f) => f.area) }, c.x, c.y);
   const alturas = gerarRelevo({
     n, base: geo.alturas, em: (x, y) => g.em(x, y),
-    planas: [...(regiao.vila ? [{ x: regiao.vila.x, y: regiao.vila.y, raio: regiao.vila.raio + 6 }] : []), ...(abrigo ? [{ x: abrigo.x, y: abrigo.y, raio: abrigo.raio + 4 }] : []), ...spawns.map((s) => ({ x: s.x, y: s.y, raio: 2 })), ...(continuo ? continuo.cruzamentos.map((c) => ({ x: c.x, y: c.y, raio: BOCA_DA_PASSAGEM, nivel: c.nivel })) : entradas.map((c) => ({ x: c.x, y: c.y, raio: BOCA_DA_PASSAGEM, nivel: 0 }))),
+    planas: [...distritos,...(regiao.vila ? [{ x: regiao.vila.x, y: regiao.vila.y, raio: regiao.vila.raio + 6 }] : []), ...(abrigo ? [{ x: abrigo.x, y: abrigo.y, raio: abrigo.raio + 4 }] : []), ...spawns.map((s) => ({ x: s.x, y: s.y, raio: 2 })), ...(continuo ? continuo.cruzamentos.map((c) => ({ x: c.x, y: c.y, raio: BOCA_DA_PASSAGEM, nivel: c.nivel })) : entradas.map((c) => ({ x: c.x, y: c.y, raio: BOCA_DA_PASSAGEM, nivel: 0 }))),
       // Por último (29/11/2026): o platô da entrada vence a chegada (spawn) e o abrigo que caem em cima dele; sem ele a
       // descida ficava rasa e sem peça de arte (eclipse_almas, eclipse_escamas e eclipse_cinza).
       ...platosDasEntradas(regiao, geo.alturas, n)],
@@ -628,6 +640,7 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
     const y = Math.floor(k / n);
     if (obstaculos[k] === OBSTACULO.rochedo && !construida(x, y) && !rochaDoPenhasco(obstaculoEm, alturaAqui, x, y)) g.por(x, y, perfil.chao);
   }
+  if(distritos.length) ornamentarVespera(pecas,pontos);
   const fase: FaseJson = {
     id: `mundo_${reino.id}_${regiao.id}`,
     nome: regiao.nome,

@@ -20,6 +20,7 @@ export interface RegrasColisao {
  * com esses sistemas. A comparação de célula (item 4) é feita por quem chama.
  */
 export function bloqueia(a: Entidade, b: Entidade, regras: RegrasColisao): boolean {
+  if ((a.id.startsWith('sino-') || b.id.startsWith('sino-')) && a.expedicaoSino!==b.expedicaoSino) return false;
   if (a.id === b.id) return false; // 1
   if (semColisao(a) || semColisao(b)) return false; // `fantasma` (§2.8, marco 8A)
   if ((a.tipo === 'jogador' && a.hp <= 0) || (b.tipo === 'jogador' && b.hp <= 0)) return false; // 3

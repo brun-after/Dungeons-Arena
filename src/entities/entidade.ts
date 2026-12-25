@@ -348,6 +348,8 @@ export interface Entidade {
   defesa: number;
   /** Marco 28 (D-127): o % de dano dos itens equipados (derivado em recalcularFicha). */
   danoItensPct?: number;
+  temperaSino?: string;
+  expedicaoSino?: string;
   bonecoAte?: number;
   quedaPortal?: { x:number; y:number; fim:number };
   sono?: { objetoId: string; inicio: number };

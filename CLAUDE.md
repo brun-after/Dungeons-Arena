@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.38 · **Data:** 24/12/2026
+**Versão:** 0.39 · **Data:** 24/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -56,6 +56,9 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   projeção, nunca o `y` erguido (marco 43, D-177).
 - **Hora em dados** (marco 44, D-178): o que muda com a noite lê `modo.escuro` e `modo.noite` (postos pela sala do
   Mundo); o cliente usa `horaDoMundo(agoraDoMundo())`. Fora do Mundo os dois ficam ausentes e nada muda.
+  D-242: a passagem é uma curva só (`hora.noite`); a tela, a visão (`visaoNoEscuro`) e as tochas leem o escuro em graus,
+  nunca por um corte. A cena 3D não ganha nem perde luz do three depois de montada (nem por `visible`): isso recompila
+  todos os materiais. Luz que apaga fica com intensidade zero (`render/cena3d/luzes-puladas.ts`).
 - **Criaturas de Filo** (marco 45, D-182): traço, jeito de caçar e mecânica de chefe vêm de `inimigos.json`
   (`tracos`, `comportamento`, `chefe`) e rodam em `entities/criaturas/`; reação a terreno é `naFenda`, nunca `if` por
   criatura. Modelo novo de inimigo leva receita em `tools/sprites` (o atlas 3D); não há mais desenho 2D (D-216):

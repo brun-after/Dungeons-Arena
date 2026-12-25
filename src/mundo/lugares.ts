@@ -5,6 +5,7 @@
 // - a masmorra não deixa túmulo (morrer nela não perde itens); o covil conta como fora de dungeon.
 // Puro.
 
+import { VESPERA, ID_VESPERA } from './ultimo-sino';
 import type { Conteudo } from '../core/conteudo';
 import { BALANCE_PADRAO, type ContextoSimulacao } from '../core/contexto';
 import { hashTexto } from '../core/rng';
@@ -51,6 +52,7 @@ export function idBaseDoLugar(l: Lugar): string {
 
 export function lerLugar(reino: Reino, texto: unknown): Lugar | null {
   if (typeof texto !== 'string') return null;
+  if (texto === ID_VESPERA && reino.regioes.some(r=>r.id==='vale_dos_sinos')) return {tipo:'regiao',regiao:VESPERA};
   if (texto === ID_LUGAR_MUNDO) return { tipo: 'mundo' };
   const [tipo, id, andar] = texto.split(':');
   if (tipo === 'regiao') {

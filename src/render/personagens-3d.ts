@@ -6,6 +6,7 @@
 // 6 graus de raridade lado a lado (equipamento-3d.ts).
 
 import { Assets, Rectangle, Texture } from 'pixi.js';
+import VESPERA from '../assets/personagens/vespera.json';
 import CATALOGO from '../assets/personagens/catalogo.json';
 import CATALOGO_ARMAS from '../assets/personagens/armas/catalogo.json';
 import { DESENHOS_DE_GARRAS, ehNucleo, TOMOS, tomoFechado } from './equipamento-3d';
@@ -45,7 +46,7 @@ interface EntradaArma {
   pegaY: number;
 }
 
-const CAT = CATALOGO as Readonly<Record<string, Entrada>>;
+const CAT = { ...CATALOGO, ...VESPERA } as Readonly<Record<string, Entrada>>;
 const CAT_ARMAS = CATALOGO_ARMAS as Readonly<Record<string, EntradaArma>>;
 
 /** Marco 63 (23/12/2026, D-239): o Artífice usa o corpo do Alquimista, então o atlas (só sem GPU) é o dele também. */

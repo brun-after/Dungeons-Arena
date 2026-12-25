@@ -271,6 +271,7 @@ export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
 export function tornarInvocacao(e: Entidade, dono: Entidade, tick: number, expiraTick: number, nivelDominacao: number, tipo: 'invocacao' | 'avatar' = 'invocacao'): void {
   e.tipo = tipo;
   e.equipe = dono.equipe;
+  if (dono.expedicaoSino) e.expedicaoSino = dono.expedicaoSino;
   e.xpBase = 0;
   e.invocacao = {
     donoId: dono.id,

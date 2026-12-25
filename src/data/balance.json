@@ -297,7 +297,7 @@
   "xp": {
     "_docCurva": "D-235 (23/12/2026): uma linha só do 1 ao 100, medida em abates de um comum do nível do jogador (xp `xpDoComum` no nível 1, +`crescimentoPct`% por nível): sair do nível n custa abatesIniciais + abatesPorNivel × (n − 1) abates. `abatesPorNivel` é o botão do ritmo da Campanha; o do Mundo é `abatesPorNivelXp` em modos/mundo.json. `criaturasSuperiores`: o bônus por nível que a criatura está acima; `tetoPorAbatePct`: o máximo que um abate rende, em % do nível de quem o recebe; `contratoPctDoNivel`: o que o contrato do Mundo soma, em % do nível da região.",
     "curva": { "xpDoComum": 10, "crescimentoPct": 25, "abatesIniciais": 3, "abatesPorNivel": 4 },
-    "criaturasInferiores": { "niveisPorMeiaVida": 10, "xpMinimo": 1 },
+    "criaturasInferiores": { "niveisPorMeiaVida": 10, "xpMinimo": 1, "xpMinimoMundo": 0.5 },
     "criaturasSuperiores": { "bonusPorNivelPct": 8, "bonusMaxPct": 80 },
     "tetoPorAbatePct": 100,
     "contratoPctDoNivel": 10,
@@ -310,8 +310,7 @@
     "orbe": {
       "raioColeta": 1,
       "prazoMs": 180000,
-      "brilhoRefPct": 20,
-      "sorte": [{ "chancePct": 1, "multiplicador": 5 }, { "chancePct": 5, "multiplicador": 3 }]
+      "brilhoRefPct": 20
     }
   },
   "efeitos": {
@@ -885,6 +884,7 @@
     }
   },
   "mundo": {
+    "sino": { "prazoH": 72, "preparoH": 24, "ausencias": 5, "soloPct": 25, "bonus": 12, "reforcoPct": 55, "ouro": 2400, "raio": 10, "nivel": 5, "horda": 8, "ondas": 4 },
     "populacaoMax": 300,
     "resgate": {"mortesDesconto": 5, "mortesGratis": 10},
     "_docHibernacao": "Marco 54 (D-207): no Mundo contínuo, o que está longe de todo jogador dorme por bloco e acorda antes de entrar na área de interesse (24). Dorme além de 40 (a detecção mais longa, 12 com a batalha e a tocha, chega a 35) e acorda o bloco de 16 a 30; 26/11/2026: de 60/46/32 para 40/30/16, o tique com 40 jogadores caiu pela metade.",
@@ -899,7 +899,7 @@
     "repeticaoDungeon": { "fatorPorVez": 0.5 },
     "exercitoNecromante": {"noNivelBase": 4, "nivelBase": 8, "maximo": 10, "niveisPorVaga": 7, "recargaMs": 6000, "duracaoMs": 90000, "presets": ["cavaleiro_profano", "piromante_profano", "arcanista_glacial", "espectro_tempestade"]},
     "atencaoBatalha": {"raio": 16, "bonus": 10, "memoriaMs": 8000},
-    "tocha": { "atraiMult": 1.6, "afastaRaio": 5, "iguaisAvancamPct": 50, "fracosAvancamPct": 50, "fracosAlcancePct": 50, "janelaIguaisMs": 20000, "raioDoFogo": 4, "visaoSemTocha": 3, "visaoComTocha": 10, "visaoDesdeEscuro": 0.45, "manaPct": 2, "manaMin": 10 },
+    "tocha": { "atraiMult": 1.6, "afastaRaio": 5, "iguaisAvancamPct": 50, "fracosAvancamPct": 50, "fracosAlcancePct": 50, "janelaIguaisMs": 20000, "raioDoFogo": 4, "visaoSemTocha": 3, "visaoComTocha": 10, "visaoDeDia": 34, "bordaDeDia": 6, "manaPct": 2, "manaMin": 10 },
     "elementosPelaHora": { "noite": ["trevas", "gelo"], "dia": ["sagrado", "fogo"], "pct": 15 },
     "vilaNoite": { "fechaDesde": 0.5, "fecham": ["ferreiro", "alquimista", "mercado"], "_docSobretaxa": "Marco 53 (D-203): à noite, o vendedor da noite e o comerciante andarilho cobram mais que a loja da vila.", "sobretaxa": { "lojas": ["noturno", "errante"], "pct": 50 }, "estoque": ["tocha", "lenha", "po_revelador", "pocao_vida", "pocao_mana", "pergaminho_retorno"] },
     "acampamento": { "lenhaPorNoite": 3, "duraMin": 120, "raioFogo": 1.5, "raioDescanso": 2, "noiteDesde": 0.5, "curaPctPorS": 2, "descansoMinS": 60, "marcaMin": 10, "bonusDanoPct": 10, "bonusMin": 10, "atraiChancePorMinPct": 40, "atraiDistancia": [9, 14],
@@ -947,7 +947,7 @@
       "calma": { "raioVila": 48, "raioEntrada": 36, "nivelBaixoAte": 2, "fortePct": 15 }
     },
     "ciclo": {
-      "minutos": { "amanhecer": 2, "dia": 24, "entardecer": 2, "noite": 12 },
+      "_docMinutos": "24/12/2026 (D-242): o amanhecer e o entardecer duram o dobro, tirando um minuto de cada ponta do dia e da noite (o ciclo segue em 40, e o meio-termo entre dia e noite dura o mesmo).", "minutos": { "amanhecer": 4, "dia": 22, "entardecer": 4, "noite": 10 },
       "quadros": {
         "amanhecer": { "ambiente": "#3a2a40", "nivel": 0.35 },
         "dia": { "ambiente": "#3a3426", "nivel": 0.06 },

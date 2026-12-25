@@ -182,7 +182,9 @@ describe('efeitos visuais como dado (D-055)', () => {
     // 20/12/2026. A cabeçada de tronco e a revoada de folhas das árvores vivas.
     // Marco 63 (23/12/2026, D-239): o Artífice: 7 construtos, 9 básicos dos Núcleos, 107 golpes das peças e das máquinas
     // e as 21 Obras-primas (42 com as etapas).
-    expect(CONTEUDO.habilidades.size).toBe(796);
+    // Cada uma das 16 espécies de O Último Sino tem uma magia de assinatura.
+    expect([...CONTEUDO.habilidades.keys()].filter(id => id.startsWith('sino_'))).toHaveLength(16);
+    expect(CONTEUDO.habilidades.size).toBe(796 + 16);
     for (const h of CONTEUDO.habilidades.values()) {
       if (h.passiva) continue;
       expect(h.visual).not.toBeNull();

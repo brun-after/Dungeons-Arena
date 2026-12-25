@@ -18,7 +18,7 @@ import { kitDeClasse } from '../progression/kits-de-classe';
 import { guardarNoBanco, moverOuro, slotsDoBanco, tirarDoBanco } from './banco';
 import type { FichaDoMundo } from './ficha-mundo';
 import { abandonarMissao, aceitarMissao, diaDe, entregarMissao, feitasNoDia, ofertasDoQuadro, type MissaoDoMundo } from './missoes-mundo';
-import type { PapelNpc, Reino } from './reino';
+import { territorioDoLugar, type PapelNpc, type Reino } from './reino';
 
 export interface Balcao {
   ctx: ContextoSimulacao;
@@ -108,6 +108,7 @@ export function avisoDoQuadro(b: Balcao): AvisoDoMundo {
   const falante = b.falante && encomenda ? { ...b.falante, fala: 'Veio pela encomenda? Ponha a mercadoria aqui para eu conferir e pagar.' } : b.falante;
   return {
     tipo: 'quadro',
+    ...(b.vila && b.fonte === b.vila && territorioDoLugar(b.reino, b.vila).id === 'reino_central' && { nivelSino: b.e.nivel }),
     marcos: marcosDeClasse(b),
     ...(b.fonte && { fonte: b.fonte }),
     contratos: geradas,
