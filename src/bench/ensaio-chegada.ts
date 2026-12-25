@@ -4,6 +4,7 @@
 //   ?bench=mundo&chega=necromante                          o Necromante com a horda inteira
 //   `golem` (o golem sagrado da Forja), `guerreiro` (no Frenesi), `aventureiro` (na Disparada astral), `alquimista`
 //   (com frascos no chão), `alvorada` (o emissário) e `chefe` completam a lista; vários separados por vírgula chegam em fila.
+//   25/12/2026: o id de qualquer inimigo também serve (`&chega=sino_vaelthor,sino_raspa`).
 // `&em=` diz quando chega o primeiro e `&cada=` quanto dura cada um (ms). O pior quadro de cada chegada fica em
 // `window.__chegadas`.
 
@@ -25,7 +26,7 @@ export type Chegada = (typeof CHEGADAS)[number];
 export const ehChegada = (v: string): v is Chegada => (CHEGADAS as readonly string[]).includes(v);
 
 export interface MedidaDaChegada {
-  quem: Chegada;
+  quem: string;
   /** Quando chegou, no relógio da página (performance.now). */
   desdeMs: number;
   /** O maior intervalo entre dois quadros da página durante a visita. */
@@ -41,7 +42,7 @@ const PARA_SEMPRE = 10_000_000;
 const HORDA = 12;
 
 /** O estado da classe que pesa no primeiro desenho. Chamado a cada tick: a medida é do desenho, não do combate. */
-export function manter(quem: Chegada, e: Entidade, estado: EstadoJogo, dupla: string | null): void {
+export function manter(quem: string, e: Entidade, estado: EstadoJogo, dupla: string | null): void {
   e.hp = e.hpMax;
   if (quem === 'mago') {
     e.encarnacao = 'fogo';
@@ -81,15 +82,15 @@ function frasco(dono: Entidade, estado: EstadoJogo, i: number): Bomba {
 }
 
 /** Põe quem chega (e o que vem com ele) no mundo. Devolve a pessoa, ou null para o emissário (que é um objeto). */
-export function trazer(quem: Chegada, estado: EstadoJogo, ctx: ContextoSimulacao, conteudo: Conteudo, x: number, y: number): Entidade | null {
+export function trazer(quem: string, estado: EstadoJogo, ctx: ContextoSimulacao, conteudo: Conteudo, x: number, y: number): Entidade | null {
   if (quem === 'alvorada') {
     estado.objetos.push({ objetoId: 'encontro_emissario_ensaio', tipo: 'npc', ref: 'andarilho:ensaio', x, y, valor: 0, modo: 'abs', geracao: 0, itemId: 'gente', efeito: null } as unknown as EstadoJogo['objetos'][number]);
     return null;
   }
-  if (quem === 'chefe') {
-    const preset = conteudo.presets.get('monarca_de_geodo');
-    if (!preset) return null;
-    const chefe = criarInimigo(preset, 'chegada-chefe', x, y, ctx.balance, { nivel: 40 });
+  // O golem e o mago daqui são os das classes, mesmo que um inimigo tenha o mesmo id.
+  const preset = quem === 'chefe' ? conteudo.presets.get('monarca_de_geodo') : ehChegada(quem) ? undefined : conteudo.presets.get(quem);
+  if (preset) {
+    const chefe = criarInimigo(preset, `chegada-${quem}`, x, y, ctx.balance, { nivel: 40 });
     estado.entidades.push(chefe);
     return chefe;
   }
@@ -116,7 +117,7 @@ export function trazer(quem: Chegada, estado: EstadoJogo, ctx: ContextoSimulacao
 
 /** Null se a página não pediu o ensaio. O que volta roda uma vez por tick, antes da simulação. */
 export function ensaioDaChegada(estado: EstadoJogo, ctx: ContextoSimulacao, conteudo: Conteudo, jogador: Entidade, params: URLSearchParams): (() => void) | null {
-  const fila = (params.get('chega') ?? '').split(',').filter(ehChegada);
+  const fila = (params.get('chega') ?? '').split(',').filter((v) => ehChegada(v) || conteudo.presets.has(v));
   if (fila.length === 0) return null;
   const em = Number(params.get('em') ?? 5000), cada = Number(params.get('cada') ?? 8000);
   const dupla = params.get('dupla') === '1' ? conteudo.sintonia.encarnacoesDuplas.find((d) => d.elementos.includes('fogo'))?.id ?? null : null;

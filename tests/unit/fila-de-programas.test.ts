@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { FilaDeProgramas, PACOTE, type Pacote, type Quem, type Renderizador } from '../../src/render/cena3d/fila-de-programas';
-import { ESPERA_MAXIMA_MS, RitmoDoQuadro } from '../../src/render/cena3d/ritmo-do-quadro';
+import { ESPERA_MAXIMA_MS, PASSO_LENTO_MS, RitmoDoQuadro } from '../../src/render/cena3d/ritmo-do-quadro';
 
 // 24/12/2026 (D-244): a fila única do preparo. Cada material é um programa, que termina quando o teste manda.
 function mesa() {
@@ -86,10 +86,12 @@ describe('a fila única do preparo', () => {
     const quem = alguem(1);
     for (const n of ['a', 'b', 'c']) pedir(quem, n, PACOTE.corpo);
     const travado = (ms: number) => { for (let t = 0; t < ms; t += 250) { quadros(1, 200); quadros(1, 50); } };
-    travado(ESPERA_MAXIMA_MS + 250);
+    travado(ESPERA_MAXIMA_MS - 250);
+    expect(pedidos).toEqual([]);
+    travado(500);
     expect(pedidos).toEqual(['a']);
     acabar('a', 'b', 'c');
-    travado(ESPERA_MAXIMA_MS * 2 + 500);
+    travado(500);
     expect(pedidos).toEqual(['a', 'b', 'c']);
   });
 
@@ -130,7 +132,7 @@ describe('o ritmo do quadro', () => {
   function aparelho() {
     const ritmo = new RitmoDoQuadro();
     let t = 0;
-    return { ritmo, quadros: (n: number, ms: number) => { for (let i = 0; i < n; i++) ritmo.quadro(t += ms); } };
+    return { ritmo, agora: () => t, quadros: (n: number, ms: number) => { for (let i = 0; i < n; i++) ritmo.quadro(t += ms); } };
   }
 
   it('flui a 30 quadros num aparelho de 30, e não num de 60 que caiu para 20', () => {
@@ -143,6 +145,23 @@ describe('o ritmo do quadro', () => {
     expect(rapido.ritmo.fluindo).toBe(false);
     rapido.quadros(2, 16.7);
     expect(rapido.ritmo.fluindo).toBe(true);
+  });
+
+  it('espera um travamento passar, e não o aparelho que nunca flui', () => {
+    const { ritmo, quadros, agora } = aparelho();
+    quadros(60, 16.7);
+    quadros(1, 300);
+    const travou = agora();
+    expect(ritmo.pronto(agora(), 0)).toBe(false);
+    while (agora() - travou < ESPERA_MAXIMA_MS) quadros(1, 125);
+    expect(ritmo.pronto(agora(), 0)).toBe(true);
+    // Daí em diante, um passo por vez, sem esperar tudo de novo.
+    expect(ritmo.pronto(agora(), agora() - PASSO_LENTO_MS / 2)).toBe(false);
+    expect(ritmo.pronto(agora(), agora() - PASSO_LENTO_MS)).toBe(true);
+    // O jogo fluiu e travou outra vez: a espera recomeça.
+    quadros(3, 16.7);
+    quadros(1, 300);
+    expect(ritmo.pronto(agora(), 0)).toBe(false);
   });
 
   it('a aba escondida não vira o ritmo normal', () => {

@@ -7049,8 +7049,9 @@ tinta, o emissário da alvorada, os animais astrais e as cópias transparentes.
   o anterior pronto, e o corpo de todos vem antes da roupa de alguém. Dentro do pacote, o mais perto do jogador primeiro.
 - **Nada anda no meio de um travamento** (`ritmo-do-quadro.ts`). A fila mede os quadros e só puxa o próximo depois de dois
   seguidos no ritmo do aparelho. O ritmo é relativo: quem sempre joga a 30 quadros flui a 30. A montagem dos corpos (D-241),
-  a estreia de cada peça e os modelos do Artífice que sobem para a placa esperam pelo mesmo sinal. Sem ritmo nenhum, um passo
-  ainda sai a cada meio segundo: num aparelho que só trava, ninguém fica vulto para sempre.
+  a estreia de cada peça e os modelos do Artífice que sobem para a placa esperam pelo mesmo sinal. Um travamento passa logo:
+  se em meio segundo o jogo não voltou a fluir, é o aparelho que está assim, e a fila anda, um passo a cada décimo de segundo.
+  O corpo de um guardião pede uns 40 passos, e ninguém pode ficar vulto por 20 s num computador ocupado.
 - **Quem sai da cena perde a vez**, e um programa que já existe não ocupa lugar nem é apagado quando o dono sai: quem volta à
   vista não compila de novo.
 - **No carregamento não há fila**: sem jogo para travar, tudo é pedido na hora.
