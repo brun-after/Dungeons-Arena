@@ -36,8 +36,8 @@ async function clicarCelula(page: Page, diag: Locator, x: number, y: number): Pr
   await page.mouse.click(p.x, p.y);
 }
 
-/** Espera o jogador e a câmera pararem (célula e posição na tela iguais em duas leituras). */
-async function esperarParado(page: Page, diag: Locator) {
+/** Espera o jogador e a câmera pararem (célula e posição na tela iguais em duas leituras), ou `ou` acontecer. */
+async function esperarParado(page: Page, diag: Locator, ou: () => Promise<boolean> = () => Promise.resolve(false)) {
   // O diagnóstico já tem coordenadas enquanto a entrada ainda pode interceptar o clique no mapa.
   await expect(page.locator('.preparando-cena')).toHaveCount(0, { timeout: 30_000 });
   await expect
@@ -46,7 +46,7 @@ async function esperarParado(page: Page, diag: Locator) {
         const antes = `${await diag.getAttribute('data-celula')}|${await diag.getAttribute('data-tela')}`;
         await page.waitForTimeout(400);
         const depois = `${await diag.getAttribute('data-celula')}|${await diag.getAttribute('data-tela')}`;
-        return antes === depois;
+        return antes === depois || (await ou());
       },
       { timeout: 15_000 },
     )
@@ -103,25 +103,28 @@ test.describe('desktop', () => {
 
   test('inimigos da sala B notam o jogador, perseguem e atacam', async ({ page }) => {
     const { diag, erros } = await abrir(page);
-    // Vai até (16,3) e depois (19,3), perto dos goblins.
+    // 25/12/2026: o registro mostra só as últimas seis linhas, e com os quadros lentos do CI uma frase some entre duas
+    // leituras. Aqui ele se guarda inteiro. O sinal é a frase, não o nome: o goblin desta fase se chama Fagulheiro.
+    const log = page.locator('.log-combate');
+    await log.evaluate((el) => {
+      new MutationObserver((mudancas) => {
+        for (const m of mudancas) for (const linha of m.addedNodes) el.dataset.historico = `${el.dataset.historico ?? ''}\n${linha.textContent ?? ''}`;
+      }).observe(el, { childList: true });
+    });
+    const consta = async (frase: RegExp) => frase.test((await log.getAttribute('data-historico')) ?? '');
+    const notou = () => consta(/notou você/);
+    // Vai até (16,3) e depois (19,3), perto dos goblins. Eles andam pela sala: conforme o instante do clique, um deles já
+    // está no caminho, e o herói o segue até (17,3) depois de menos de 1 s em (16,3), ou sem nem pisar lá.
     await esperarParado(page, diag);
     await clicarCelula(page, diag, 16, 3);
-    await expect.poll(async () => ler(diag, 'celula'), { timeout: 20_000 }).toEqual([16, 3]);
-    // O registro guarda as últimas linhas: "notou você" pode já ter saído quando a luta começa.
-    // Marco 26 (29/10/2026): o orbe de efeito e a armadilha no caminho mudam a luta conforme o ritmo dos quadros (no CI,
-    // a Fúria e a armadilha encheram o registro e o "Goblin" não apareceu em 20 s). Vale qualquer sinal de que os
-    // goblins chegaram: o nome no registro ou a vida caindo.
-    const log = page.locator('.log-combate');
-    const chegaram = async () => (await log.textContent())?.includes('Goblin') || Number(await diag.getAttribute('data-hp')) < 100;
-    // Marco 32 (31/10/2026): o clique em (19,3) seleciona o goblin se ele já estiver lá (com os quadros mais lentos do
-    // CI, ele chega antes): vale chegar à célula ou os goblins chegarem ao jogador.
-    await esperarParado(page, diag);
-    await clicarCelula(page, diag, 19, 3);
     await expect
-      .poll(async () => (await ler(diag, 'celula')).join(',') === '19,3' || (await chegaram()), { timeout: 20_000 })
+      .poll(async () => (await ler(diag, 'celula')).join(',') === '16,3' || (await notou()), { timeout: 20_000, intervals: [50] })
       .toBe(true);
-    await expect.poll(chegaram, { timeout: 40_000 }).toBe(true);
-    await expect.poll(async () => Number(await diag.getAttribute('data-hp')), { timeout: 40_000 }).toBeLessThan(100);
+    // Em luta a tela não para, e o clique em (19,3) já não é preciso.
+    await esperarParado(page, diag, notou);
+    if (!(await notou())) await clicarCelula(page, diag, 19, 3);
+    await expect.poll(notou, { timeout: 40_000 }).toBe(true);
+    await expect.poll(() => consta(/(acerta|contra) Você/), { timeout: 40_000 }).toBe(true);
     expect(erros).toEqual([]);
   });
 
