@@ -497,7 +497,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const cabecalho = criarCabecalho({
     nomeFase: fase.nome,
     status: hud.status,
-    acoesExtras: [mochila.botao, hud.botaoLog, ap.botaoPausa, ...(o.acoesExtras ?? [])],
+    acoesExtras: [mochila.botaoAtributos, mochila.botao, hud.botaoLog, ap.botaoPausa, ...(o.acoesExtras ?? [])],
   });
   ui.append(cabecalho);
   const desmontarTopo = toque ? organizarTopoNoToque(ui, cabecalho, consumiveis.elemento, dado.elemento) : null;

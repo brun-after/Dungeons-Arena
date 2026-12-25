@@ -141,6 +141,16 @@ export function criarPratica(id: Pratica, local: string) {
         const fogo = j.habilidades.find(h => h === 'projetil_fogo' || h === 'bola_de_fogo');
         return passo(3,fogo ?? 'projetil_fogo');
       }
+      case 'olho_do_ciclone': {
+        const meus = s.encantos?.filter(c => c.donoId === local && c.ateTick > s.tick && c.chave.startsWith(id));
+        if (meus?.some(c => c.tipo === 'tornado')) return concluir();
+        const olho = meus?.find(c => c.tipo === 'olho');
+        if (!olho) return passo(mira,id,aguarde);
+        if (Math.hypot(j.x-olho.x,j.y-olho.y) > olho.raio) return passo(2,null);
+        const primeira = olho.marcas[0];
+        if (!primeira) return passo(3,'forja_de_auras');
+        return primeira.elemento === 'fogo' ? passo(3,'forja_de_auras') : passo(4,'projetil_fogo');
+      }
       case 'lanca_errante': {
         const lanca = lancaDoMago(s,j);
         if (lanca?.manual && (lanca.fila.length || lanca.visitados.length)) return concluir();

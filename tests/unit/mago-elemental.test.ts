@@ -23,6 +23,7 @@ import { ticksDe } from '../../src/core/tempo';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { ehDeAlgumaClasse, teclaRecusa } from '../../src/progression/habilidades-classe';
 import { prepararMagos, SUCESSORAS } from '../../src/save/migracao-mago';
+import { conferirPersonagem } from '../../src/coop/personagem';
 import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 function obter<T>(v: T | null | undefined): T {
@@ -61,6 +62,31 @@ function cena(ids: readonly string[] = classe.iniciais) {
 }
 
 describe('Encantamentos do Mago', () => {
+  it('o Mago de nível 1 cria um tornado e um golem com a barra e a mana iniciais', () => {
+    const estado = criarEstado({ semente: 13, faseId: 'teste' });
+    const j = criarJogador(classe, 'j', 3, 5, ctx.balance);
+    j.autoAtaque = false;
+    const alvo = criarInimigo(obter(CONTEUDO.presets.get('boneco')), 'b', 5, 5, ctx.balance);
+    alvo.hp = alvo.hpMax = 2000;
+    estado.entidades.push(j, alvo);
+    const eventos: EventoSimulacao[] = [];
+    for (const id of ['olho_do_ciclone','forja_de_auras','projetil_fogo']) {
+      expect(iniciarAcao(estado,ctx,j,id,alvo.id,eventos),id).toBe(true);
+      for (let i=0; i<ticksDe(1600); i++) simular(estado,ctx,[],eventos,DT_MS);
+    }
+    expect(estado.encantos?.map(c => c.tipo)).toEqual(expect.arrayContaining(['tornado','golem']));
+  });
+
+  it('a Forja de fora do Olho não marca o terreno, mesmo acertando o alvo', () => {
+    const c = cena();
+    c.hit('olho_do_ciclone');
+    posicionar(c.j,10,5);
+    c.soltar('forja_de_auras');
+    c.hit('forja_de_auras');
+    c.hit('projetil_fogo');
+    expect(c.estado.encantos?.some(e => e.tipo === 'tornado')).toBe(false);
+  });
+
   it('o kit e a mana iniciais bastam para manter dois golens com uma Forja e duas Bolas de fogo', () => {
     const estado = criarEstado({ semente: 1, faseId: 'teste' });
     const j = criarJogador(classe, 'j', 3, 5, ctx.balance);
@@ -617,7 +643,7 @@ describe('Encantamentos do Mago', () => {
 
   it.each([[1,5],[12,6],[59,9],[60,10],[90,10]])('nível %i, lança com %i alvos distintos', (nivel, limite) => {
     expect(limiteDaLanca(r,nivel)).toBe(limite);
-    const c = cena();
+    const c = cena(['lanca_errante']);
     c.j.nivel = nivel;
     for (let i=0;i<8;i++) c.boneco(i+2,6);
     c.soltar('lanca_errante');
@@ -630,7 +656,7 @@ describe('Encantamentos do Mago', () => {
   });
 
   it('o segundo toque não gasta mana, respeita a fila manual e a réplica da rede', () => {
-    const c = cena();
+    const c = cena(['lanca_errante']);
     const usar = (alvo?: string) => iniciarAcao(c.estado,ctx,c.j,'lanca_errante',alvo,c.eventos);
     expect(usar()).toBe(true);
     c.sim(45);
@@ -671,6 +697,30 @@ describe('Encantamentos do Mago', () => {
     }
   });
 
+  it.each([true, false])('migra a barra inicial salva e online, inclusive invertida, uma só vez (já conhece o Olho: %s)', conhece => {
+    const c = cena(['lanca_errante','forja_de_auras']);
+    const b = obter(c.j.bolsa);
+    delete b.kitCiclone;
+    if (!conhece) b.conhecidas = b.conhecidas.filter(h => h.id !== 'olho_do_ciclone');
+    b.runas = { lanca_errante: 'fogo' };
+    const antigo = structuredClone(b);
+    for (const j of [obter(prepararMagos(c.estado,ctx).entidades[0]), obter(conferirPersonagem(c.j,ctx,'j','j')).entidade]) {
+      const nova = obter(j.bolsa);
+      expect(nova.barra.slice(0,3)).toEqual(['olho_do_ciclone','forja_de_auras','projetil_fogo']);
+      expect(j.habilidades.slice(0,3)).toEqual(nova.barra.slice(0,3));
+      expect(nova.conhecidas.filter(h => h.id === 'olho_do_ciclone')).toHaveLength(1);
+      expect(nova.conhecidas.some(h => h.id === 'lanca_errante')).toBe(true);
+      nova.barra[0] = 'lanca_errante';
+      expect(obter(conferirPersonagem(j,ctx,'j','j')).entidade.bolsa?.barra[0]).toBe('lanca_errante');
+    }
+    expect(b).toEqual(antigo);
+    b.barra[1] = 'elo_dos_astros';
+    b.conhecidas.push({id:'elo_dos_astros',rank:1,caminhos:[]});
+    const outra = obter(prepararMagos(c.estado,ctx).entidades[0]?.bolsa);
+    expect(outra.barra).toEqual(b.barra);
+    expect(outra.runas).toEqual(b.runas);
+  });
+
   it('preserva livros e caminhos como comuns, transfere o par e as runas uma única vez', () => {
     for (const id of SUCESSORAS.keys()) {
       expect(ehDeAlgumaClasse(ctx,id)).toBe(false);
@@ -678,6 +728,7 @@ describe('Encantamentos do Mago', () => {
       expect(obter(CONTEUDO.itens.get('livro_'+id)).classe).toBeUndefined();
     }
     const c = cena(), b = obter(c.j.bolsa);
+    delete b.kitCiclone;
     b.conhecidas = ['nova_glacial','orbe_instavel','projetil_fogo'].map(id => ({id,rank:3,caminhos:['amplo']}));
     b.barra = ['nova_glacial','orbe_instavel','projetil_fogo',null,null,null];
     b.runas = { nova_glacial:'fogo' };

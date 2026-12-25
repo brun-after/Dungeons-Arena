@@ -70,7 +70,7 @@ interface Curso {
 export const cursos = {
   mago: {
     mecanicas: [
-      iniciais.forja_de_auras, iniciais.lanca_errante,
+      iniciais.forja_de_auras, iniciais.olho_do_ciclone, praticas.lanca_errante,
     ],
     planos: [
       { id:'recuar', titulo:'Recuar pelo alto', alvo:'movimento', texto:'Contorne o centro do seu círculo de Acelerar para ganhar a curva. Decole de dentro dele ou atravesse-o com Voo Arcano para dobrar o tempo restante uma vez por voo. No ar, mire a Âncora Rúnica no chão com o mouse ou toque no mapa. Use de novo dentro do alcance para voltar.' },

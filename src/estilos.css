@@ -2184,6 +2184,28 @@ body.toque .botao-habilidade .tecla {
   color: var(--destaque);
 }
 
+.acoes-cabecalho .botao-atributos:not([hidden]) {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  padding: 4px;
+  border-color: #edab50;
+}
+.botao-atributos::before {
+  content: "";
+  width: 18px;
+  height: 19px;
+  background: linear-gradient(#fff5bc, #ffac37);
+  clip-path: polygon(50% 0, 100% 55%, 68% 55%, 68% 100%, 32% 100%, 32% 55%, 0 55%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.movimento-reduzido) .botao-atributos::before { animation: subir-atributos .65s ease-in-out infinite alternate; }
+  @keyframes subir-atributos {
+    from { transform: translateY(3px) scale(.9); opacity: .8; }
+    to { transform: translateY(-3px) scale(1.06); }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .joystick-botao,
   .dpad-botao,

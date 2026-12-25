@@ -99,15 +99,17 @@ export const iniciais = {
     ],
     resultado:'O golem de fogo persegue inimigos e queima quem fica perto. Sem alvos, ele acompanha você. Lance outra magia no círculo para criar mais um.',
   },
-  lanca_errante: {
-    id:'lanca', titulo:'Lança Errante', alvo:'barra', treino:['lanca_errante','projetil_fogo','lanca_errante','lanca_errante'],
-    texto:'A Lança pode buscar alvos sozinha ou seguir sua ordem. Durante o preparo, uma magia comum de outro elemento também pode imbuí-la.',
+  olho_do_ciclone: {
+    id:'ciclone', titulo:'Olho do Ciclone', alvo:'barra', treino:['olho_do_ciclone','forja_de_auras','projetil_fogo'],
+    texto:'Acertar o Olho abre um círculo por 18 s. Dentro dele, combine a Forja de gelo e a Bola de fogo para criar um tornado.',
     passos:[
-      'Ative Lança Errante perto de inimigos. Procure a indicação Guiar no botão.',
-      'Toque na Lança de novo antes do disparo para assumir a mira. Se preferir o modo automático, basta esperar.',
-      'Toque nos inimigos no mapa na ordem de ataque. Escolha alvos diferentes enquanto a mira estiver ativa.',
+      'Escolha um inimigo próximo e espere a Forja e a Bola de fogo recarregarem.',
+      'Use Olho do Ciclone. Ao acertar, você abre um círculo no chão.',
+      'Entre no círculo do Olho antes que ele desapareça.',
+      'Lance Forja de Auras de dentro do Olho para marcar o gelo.',
+      'Ainda dentro do Olho, lance Bola de fogo. Se os dois círculos se sobrepõem, você também cria um golem.',
     ],
-    resultado:'Você indicou a rota da Lança. Experimente lançar Bola de fogo durante o preparo para mudar o elemento.',
+    resultado:'O tornado persegue quem tem menos vida. Você também pode criá-lo com duas magias comuns de elementos diferentes.',
   },
   circulo_petrificacao: {
     id:'resina', titulo:'Resina Viva', alvo:'barra', treino:['circulo_petrificacao','circulo_petrificacao'],
@@ -154,6 +156,16 @@ export const iniciais = {
 
 export const praticas = {
   ...iniciais,
+  lanca_errante: {
+    id:'lanca', titulo:'Lança Errante', alvo:'barra', treino:['lanca_errante','projetil_fogo','lanca_errante','lanca_errante'],
+    texto:'A Lança pode buscar alvos sozinha ou seguir sua ordem. Durante o preparo, uma magia comum de outro elemento também pode imbuí-la.',
+    passos:[
+      'Ative Lança Errante perto de inimigos. Procure a indicação Guiar no botão.',
+      'Toque na Lança de novo antes do disparo para assumir a mira. Se preferir o modo automático, basta esperar.',
+      'Toque nos inimigos no mapa na ordem de ataque. Escolha alvos diferentes enquanto a mira estiver ativa.',
+    ],
+    resultado:'Você indicou a rota da Lança. Experimente lançar Bola de fogo durante o preparo para mudar o elemento.',
+  },
   emboscada: {
     id:'emboscada', titulo:'Traga a presa para os servos', alvo:'barra', treino:['dardo_funesto','ceifa_de_almas'],
     texto:'Combine as duas habilidades para puxar um inimigo enfraquecido até a sua linha de servos.',

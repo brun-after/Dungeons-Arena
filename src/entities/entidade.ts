@@ -249,6 +249,7 @@ export interface Bolsa {
   formasProvisorias?: readonly string[];
   /** Distingue uma barra esvaziada de propósito do save antigo sem as duas teclas. */
   formasDefinidas?: true;
+  kitCiclone?: true; // Depois da migração o Mago pode voltar a equipar a Lança.
   /** Marco 39 (D-150): o uso de cada elemento para o vínculo (valor no `tick`; esfria na leitura). */
   vinculoUso?: Partial<Record<'fisico' | Elemento, { valor: number; tick: number }>>;
   /** Marco 39 (D-151): a runa escolhida em cada encaixe (id da skill de classe ou da ultimate); ausente = a padrão. */
