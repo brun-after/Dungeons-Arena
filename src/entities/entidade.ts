@@ -494,6 +494,8 @@ export interface Entidade {
    * só o segundo animal. Tirar uma parte manualmente muda formaDesdeTick, mas mantém o prazo da barra. */
   formaPrazoDesdeTick?: number | null;
   formaAteTick?: number | null;
+  /** Instante do primeiro embarque nesta forma. Desmontar não retoma o prazo. */
+  formaPausaTick?: number;
   /** D-223: até quando a Forma Primordial (a ultimate) deixa a forma gigante. */
   giganteAteTick?: number | null;
   /** Marco 24 (25/10/2026, D-099): desde quando o jogador está parado na porta de fase (a saída leva 3 s). */

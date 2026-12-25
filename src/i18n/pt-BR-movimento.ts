@@ -59,6 +59,8 @@ export const textosMovimento = {
   'druida.primordial': '{nome} primordial',
   'hud.forma': 'Forma: {nome}',
   'druida.formaResta': '{nome} · {s} s',
+  'druida.formaPausada': '{nome} · {s} s (pausa)',
+  'druida.formaPausadaCheia': '{nome} · {s} s (pausa) · Rotação cheia',
   'druida.formaRestaCheia': '{nome} · {s} s · Rotação cheia',
   // 12/12/2026 (D-223): as melhorias do Druida nos estilos (marcos).
   'marco.recargaFormaPct': 'Recarga das formas: -{valor}%',

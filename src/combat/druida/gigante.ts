@@ -94,7 +94,7 @@ export function despertarPrimordial(estado: EstadoJogo, ctx: ContextoSimulacao, 
   e.giganteAteTick = estado.tick + ticksDe(duracaoMs);
   curarAoDespertar(estado, ctx, e, saida);
   // 12/12/2026: a forma dura pelo menos o tanto do gigante (o prazo dela espera a ultimate).
-  if (e.giganteAteTick > (e.formaAteTick ?? 0)) e.formaAteTick = e.giganteAteTick;
+  if (e.formaPausaTick === undefined && e.giganteAteTick > (e.formaAteTick ?? 0)) e.formaAteTick = e.giganteAteTick;
   saida.push({ t: 'giganteMudou', tick: estado.tick, id: e.id, gigante: true });
 }
 

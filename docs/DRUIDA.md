@@ -101,6 +101,8 @@ Em forma de lobo, urso, cervo, tatu ou sapo, o Druida pode levar um aliado por v
 
 O Druida conduz o movimento. Qualquer um dos dois pode usar **E** para desmontar. O passageiro também desce ao indicar outro destino no mapa ou usar sua habilidade de movimento. A montaria termina se o Druida perder a forma quadrúpede ou se o vínculo de aliança acabar. Quimera, Forma Primordial e disfarces de poção ficam de fora.
 
+Ao aceitar o passageiro, o Druida pausa o tempo restante da forma. A pausa continua depois de desmontar e ao usar Shift, V, X, ataques básicos ou habilidades gerais. A próxima habilidade de classe encerra a pausa. Repetir a forma atual desfaz a transformação e escolher outro animal inicia a quimera com o prazo normal dela.
+
 ## O movimento
 
 - **Shift · Corrida astral** — O druida assume a aparência astral do animal da tecla 1 ou da forma atual.

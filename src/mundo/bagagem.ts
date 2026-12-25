@@ -31,7 +31,10 @@ export interface EstadoQueViaja {
   /** A mecânica de movimento escolhida e as cargas gastas (ticks relativos); o modo em curso termina na troca. */
   movimento: { ativo: string; cargas: Record<string, number[]> } | null;
   /** Marco 61 (D-223): a forma do Druida (o corpo, o doador, a última usada) e a Forma Primordial (relativa à saída). */
-  forma?: { corpo: Entidade['formaCorpo']; doador: Entidade['formaDoador']; ultima: Entidade['formaUltima']; /** D-247. */ quimeras?: Entidade['quimerasSeguidas']; gigante: number | null; desde?: number; ate?: number | null };
+  forma?: {
+    corpo: Entidade['formaCorpo']; doador: Entidade['formaDoador']; ultima: Entidade['formaUltima'];
+    quimeras?: Entidade['quimerasSeguidas']; gigante: number | null; desde?: number; ate?: number | null; pausa?: number;
+  };
   furia?: Entidade['furia'];
   cargaUltimate?: number;
   /** D-205 (25/11/2026): o básico automático desligado segue desligado na troca de região. */
@@ -108,7 +111,8 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
       ...(e.quimerasSeguidas && { quimeras: e.quimerasSeguidas }),
       gigante: e.giganteAteTick ? relativo(e.giganteAteTick, base) : null,
       ...(e.formaPrazoDesdeTick != null && { desde: relativo(e.formaPrazoDesdeTick, base) }),
-      ate: e.formaAteTick ? relativo(e.formaAteTick, base) : null,
+      ...(e.formaPausaTick !== undefined && { pausa: relativo(e.formaPausaTick, base) }),
+      ate: e.formaAteTick != null ? relativo(e.formaAteTick, base) : null,
     } }),
     ...(e.furia && { furia: deslocarFuria(e.furia, base, true) }),
     ...(e.cargaUltimate !== undefined && { cargaUltimate: e.cargaUltimate }),
@@ -156,6 +160,8 @@ export function aplicarBagagem(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 
     e.quimerasSeguidas = b.forma.quimeras ?? null;
     e.formaDesdeTick = base;
     e.formaPrazoDesdeTick = e.formaCorpo ? absoluto(b.forma.desde ?? 0, base) : null;
+    if (b.forma.pausa !== undefined) e.formaPausaTick = absoluto(b.forma.pausa, base);
+    else delete e.formaPausaTick;
     e.giganteAteTick = b.forma.gigante === null ? null : absoluto(b.forma.gigante, base);
     e.formaAteTick = b.forma.ate === undefined || b.forma.ate === null ? null : absoluto(b.forma.ate, base);
   }

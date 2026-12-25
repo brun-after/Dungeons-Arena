@@ -278,6 +278,13 @@ export function iniciarAcao(
   // Marco 24 (D-097): quem ataca olha para o alvo (decide o "pelas costas" de quem bate nele).
   if (mira.x !== origem.x || mira.y !== origem.y) virarPara(ator, mira);
   // Conjuração (§2.7, etapa 3): custo e recarga descontados aqui, com recarga monotônica.
+  // Na Forma Primordial a skill de classe golpeia sem trocar o corpo. Só aqui o uso foi confirmado.
+  if (ator.formaPausaTick !== undefined && emPrimordial(ator) && animalDaSkill(ctx, hab.id)) {
+    const pausa = estado.tick - ator.formaPausaTick;
+    if (ator.formaPrazoDesdeTick != null) ator.formaPrazoDesdeTick += pausa;
+    if (ator.formaAteTick != null) ator.formaAteTick = Math.max(ator.formaAteTick + pausa, ator.giganteAteTick ?? 0);
+    delete ator.formaPausaTick;
+  }
   ator.mana -= custoMana;
   if (!ultimate && ator.bolsa?.barra.includes(hab.id) && !ehBasico(ator, hab.id)) {
     registrarMana(estado, ator, adicional ? [principal, adicional] : [principal], voluntario);

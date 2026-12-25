@@ -75,6 +75,7 @@ function prazo(estado: EstadoJogo, ctx: ContextoSimulacao, quimera: boolean): nu
 /** `ate`: o novo prazo (undefined mantém o que restava). */
 function mudar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, corpo: Animal | null, doador: Animal | null, saida: EventoSimulacao[], ate?: number): void {
   const antes = corpoDe(e);
+  delete e.formaPausaTick;
   e.formaCorpo = corpo;
   e.formaDoador = corpo ? doador : null;
   if (!corpo) e.formaAteTick = null;
@@ -116,7 +117,7 @@ export function aplicarForma(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
 export function processarFormas(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   const tick = estado.tick;
   for (const e of estado.entidades) {
-    if (!e.formaCorpo || e.formaAteTick === undefined || e.formaAteTick === null || tick < e.formaAteTick) continue;
+    if (!e.formaCorpo || e.formaAteTick == null || e.formaPausaTick !== undefined || tick < e.formaAteTick) continue;
     // A ultimate segura a forma: durante a conjuração dela e enquanto o gigante dura.
     if (!vivo(e) || (e.giganteAteTick ?? 0) > tick || (e.acao && ctx.conteudo.ultimates.has(e.acao.habilidadeId))) continue;
     const corpo = e.formaCorpo;
@@ -135,6 +136,7 @@ export function voltarAHumano(e: Entidade): void {
   anotarQuimera(e);
   e.formaAteTick = null;
   e.formaPrazoDesdeTick = null;
+  delete e.formaPausaTick;
   e.giganteAteTick = null;
 }
 
