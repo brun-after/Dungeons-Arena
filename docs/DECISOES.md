@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.13 · **Data:** 25/12/2026
+**Versão:** 2.14 · **Data:** 25/12/2026
 
 > **Histórico**
+> - **2.14 (25/12/2026)** — D-244. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
 > - **2.13 (25/12/2026)** — D-245. As seis criaturas comuns de O Último Sino refeitas no estilo dos guardiões, cada uma com a sua cor.
 > - **2.12 (24/12/2026)** — D-243. Os dez guardiões de O Último Sino refeitos no estilo dos outros chefes, cada um com uma cor forte e própria, e as criaturas da campanha com os pés no chão no mundo em 3D.
 > - **2.11 (24/12/2026)** — D-242. O entardecer não trava mais o jogo, a luz do dia muda numa curva só, e a visão dos inimigos encolhe junto com ela.
@@ -7029,6 +7030,64 @@ antigo: bolas e tubos de cor chapada, com cara de brinquedo, lutando ao lado de 
   (tinham de 3,7 a 12,9 mil). As chamadas de desenho subiram, de 4 a 22 por criatura para 13 a 37.
 - **Um caminho só para os atlas.** As seis passaram para `catalogo.json`, geradas por `tools/sprites/render.ts`. O
   `vespera.json`, o `filo/vespera.ts` e o `tools/atlas-vespera.mjs` saíram.
+
+## D-244 — Primeiro a alma, depois o corpo: a fila única do preparo (24/12/2026)
+
+**Pedido.** Que as invocações do Necromante surjam numa versão simples e recebam o resto depois ("primeiro vemos suas
+almas"); que o preparo venha em três pacotes, cada um só depois do anterior; que isso valha para todos os personagens; e que
+a fila espere o aparelho estar pronto, sem avançar no meio de um travamento.
+
+**O problema.** A D-240 tirou a compilação do quadro, mas pedia de uma vez todos os programas de vídeo do que a pessoa veste.
+O driver os compilava em todas as threads, e a página ficava sem processador para desenhar. Cada personagem fazia o seu
+pedido, e três que chegassem juntos faziam três.
+
+**A fila** (`render/cena3d/fila-de-programas.ts`). Uma só para o jogo inteiro: o elenco, a roupa, a transformação do Mago, a
+tinta, o emissário da alvorada, os animais astrais e as cópias transparentes.
+
+- **No máximo dois programas compilam ao mesmo tempo.** O seguinte só é pedido quando um acaba.
+- **Três pacotes**: o corpo, a roupa opaca com as armas, e por fim o que brilha ou deixa ver através. Um pacote só começa com
+  o anterior pronto, e o corpo de todos vem antes da roupa de alguém. Dentro do pacote, o mais perto do jogador primeiro.
+- **Nada anda no meio de um travamento** (`ritmo-do-quadro.ts`). A fila mede os quadros e só puxa o próximo depois de dois
+  seguidos no ritmo do aparelho. O ritmo é relativo: quem sempre joga a 30 quadros flui a 30. A montagem dos corpos (D-241),
+  a estreia de cada peça e os modelos do Artífice que sobem para a placa esperam pelo mesmo sinal. Um travamento passa logo:
+  se em meio segundo o jogo não voltou a fluir, é o aparelho que está assim, e a fila anda, um passo a cada décimo de segundo.
+  O corpo de um guardião pede uns 40 passos, e ninguém pode ficar vulto por 20 s num computador ocupado.
+- **Quem sai da cena perde a vez**, e um programa que já existe não ocupa lugar nem é apagado quando o dono sai: quem volta à
+  vista não compila de novo.
+- **No carregamento não há fila**: sem jogo para travar, tudo é pedido na hora.
+
+**O que aparece enquanto isso** (`vultos3d.ts`). Só na tela: vida, ataque e alvo são os de sempre.
+
+| Quem | Primeiro | Depois |
+|---|---|---|
+| Jogadores e pessoas das vilas | o viajante de capuz | o corpo, a roupa, os detalhes |
+| Mortos do Necromante | a alma, sempre por meio segundo | o corpo em volta dela, que some por dentro |
+| Chefes, e as criaturas que não são placas (D-245) | a sombra que sobe da fenda | o corpo |
+| Druida que muda de forma | a forma anterior | a nova, pronta |
+| Mago tomado pelo elemento | o corpo dele | o elemento por cima |
+
+- Os reanimados e os ecos, que são placas, têm a mesma entrada do servo, e a alma fica até a imagem deles chegar.
+- **A roupa não abre buracos.** O corpo que uma peça esconde continua à vista até a peça poder ser desenhada. A veste dos
+  chefes, dos NPCs, das skins e do servo é o corpo deles, e vai no primeiro pacote: o humano de baixo nunca aparece.
+- **Quem está meio transparente** fica opaco até a versão transparente compilar, e quem se esconde não ganha vulto.
+- Os NPCs em 3D ficavam invisíveis enquanto o modelo chegava. O golem segue com o corpo de reserva dele.
+- Cada tipo de vulto é um lote só, sem textura, compilado e desenhado uma vez na tela de carregamento.
+
+**Antes da vista** (`render/antecipar-corpo.ts`). A até 26 células do jogador, quem está fora da tela já entra no fim da fila.
+Dos chefes se prepara o corpo inteiro, para ninguém lutar contra uma sombra; dos outros, só o modelo da classe. Um guardião
+de O Último Sino que esperou 8 s por perto chegou inteiro desde o primeiro quadro.
+
+**O resultado.** Com o computador livre, a chegada do Necromante com os servos passou de 5 para 2 quadros acima de 100 ms, e o
+pior foi de 180 para 139 ms. A do Mago não mudou. As almas dão lugar aos corpos entre 0,6 e 1,2 s, o chefe sai da sombra em
+cerca de 1,5 s e o Mago, em cerca de 1 s.
+
+**O que resta.** Preparar aos poucos demora mais: no cliente de desenvolvimento, um dos servos ficou como alma por mais de 3 s.
+O quadro longo que sobra é o driver refazendo os vértices no primeiro desenho de uma peça, e ele não se divide. Com o
+computador tomado por outros programas, um guardião que surge de repente, sem ter estado por perto, fica como sombra por mais
+de 5 s: são 10 programas novos, e cada um leva mais de meio segundo para compilar.
+
+**Conferir.** `?bench=mundo&chega=necromante,chefe,mago&em=5000&cada=6000`; o id de qualquer inimigo também serve, e
+`&antes=8000` o deixa esse tempo por perto, fora da vista, antes de chegar. Medidas em docs/BENCHMARKS.md.
 
 ## D-243 — Os guardiões de O Último Sino no estilo do jogo (24/12/2026)
 

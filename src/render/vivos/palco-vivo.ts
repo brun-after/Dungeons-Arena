@@ -54,6 +54,10 @@ export interface LugarDoVivo {
   astral?: import('../../combat/druida/dados').Animal | undefined;
   impulso?: import('../../combat/druida/dados').Animal | undefined;
   deitarMs?: number;
+  /** 24/12/2026 (D-244): há quanto tempo o Necromante ergueu este morto (a alma vem antes do corpo). */
+  almaMs?: number;
+  /** Quem ainda não está à vista: o corpo é preparado, sem aparecer (antecipar-corpo.ts). */
+  foraDaVista?: boolean;
   impulsoMs?: number;
   x: number;
   y: number;
@@ -85,6 +89,9 @@ export interface PalcoDosVivos {
   conjurando?: (obra: string) => void;
   suporta: (modelo: string) => boolean;
   carregando?: (modelo: string) => boolean;
+  /** 24/12/2026 (D-244): alguém deste modelo está por perto (o preparo dele começa); a alma dos mortos que são placas. */
+  conhecer?: (modelo: string, x: number, y: number) => boolean;
+  alma?: (id: string, x: number, y: number, angulo: number, escala: number, desdeMs: number, corpoPronto: boolean) => boolean;
   pedir: (p: PedidoVivo, lugar?: LugarDoVivo) => QuadroVivo | null;
   desenhar: (estado?: import('../../core/estado').EstadoJogo) => void;
 }

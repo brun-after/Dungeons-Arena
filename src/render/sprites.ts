@@ -44,6 +44,7 @@ import { equipamento3d } from './adornos';
 import { existeArma3d, existeAtlas, type AtlasDePersonagens } from './personagens-3d';
 import { Figura3d } from './figura-3d';
 import { chaveDaSkin, chaveDoChefe, type PalcoDosVivos } from './vivos/palco-vivo';
+import { anteciparCorpo } from './antecipar-corpo';
 import { pedidoVivo } from './vivos/pedido-vivo';
 import { ArmasEmVoo } from './armas-em-voo';
 import { textoIndicador, forcaDoIndicador, faseDe } from './indicador-entidade';
@@ -344,6 +345,7 @@ export class CamadaEntidades {
 
       const andando = agoraMs < m.andandoAteMs && !e.morto && !ajuste?.deslize && !ajuste?.sela && !naMaquina(e);
       const escolha = this.fonteDe(e, ctx, ajuste?.modelo);
+      if (!m.raiz.visible && escolha && this.o.vivos) anteciparCorpo(this.o.vivos, e, () => modeloVivoDe(e, escolha.modelo, estado.tick), local, m.escalaAtlas); // D-244
       // Marco 24 (D-098): o golpe da arma (ou o giro) da ação em curso, e quanto da conjuração já passou.
       if (e.acao) m.maoSecundaria = e.acao.maoSecundaria ?? (!!e.aparencia?.secundaria && e.aparencia.secundaria !== e.aparencia.arma && armaPorBasico.get(e.acao.habilidadeId)?.id === e.aparencia.secundaria);
       if (e.acao && escolha && m.chaveGolpe !== e.acao.chave) {
@@ -498,7 +500,7 @@ export class CamadaEntidades {
         instanteRetorta: q.instanteRetorta, deslize: q.ajuste?.deslize, quique: q.ajuste?.quique,
       }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: e.quedaPortal ? -80*Math.max(0,1-(e.quedaPortal.fim-q.tick)/180) : q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
         travessia: q.ajuste?.travessia, jogador: e.arquetipo === 'jogador', druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
-        ...(e.sono && { deitarMs: msDe(q.tick-e.sono.inicio) }),
+        ...(e.sono && { deitarMs: msDe(q.tick-e.sono.inicio) }), ...(e.invocacao?.necromancia && { almaMs: msDe(q.tick - e.invocacao.criadoTick) }),
         astral: movimento?.astral, impulso: movimento?.impulso, impulsoMs: q.ajuste?.desdeMs ?? 0,
         ira: ira ? { basico: !!habilidade && ehBasico(e, habilidade), reduzido: q.reduzido } : undefined,
         rastro: m.golpe && RASTRO_DE_PERTO.has(m.golpe) ? (ira ? COR_FRENESI : m.corRastro) : null }) // D-221: a cena 3D põe no lugar
@@ -564,6 +566,12 @@ export class CamadaEntidades {
         runa: m.runaGolpe,
         agoraMs: q.agoraMs,
       });
+    // 24/12/2026 (D-244): os reanimados e os ecos também mostram primeiro a alma, como o servo, até a folha deles chegar.
+    if (e.invocacao?.necromancia && !e.morto && m.raiz.visible && this.o.vivos?.alma?.(e.id, q.x, q.y, orientacao, m.escalaAtlas, msDe(q.tick - e.invocacao.criadoTick), pronto)) {
+      esconder();
+      m.topo = -1.1 * CELULA_PX * m.escalaAtlas;
+      return true;
+    }
     if (!pronto) return esconder();
     // 06/11/2026: o giro em volta do meio da figura (não dos pés).
     const gira = q.ajuste?.gira ?? 0;
