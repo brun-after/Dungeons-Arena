@@ -80,7 +80,7 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
     receber: painel.receber,
     ligar: (c, estado, idLocal) => {
       lista?.destruir();
-      lista = criarLootProximo({ ctx: o.ctx, estado, idLocal, emitir: o.emitir, celulaDoCursor: c.celulaDoCursor, raiz: ui(), config });
+      lista = criarLootProximo({ ctx: o.ctx, estado, idLocal, emitir: o.emitir, tocarObjeto: c.tocarObjeto, celulaDoCursor: c.celulaDoCursor, raiz: ui(), config });
     },
     destruir: () => {
       party.destruir();

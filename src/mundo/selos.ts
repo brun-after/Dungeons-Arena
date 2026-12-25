@@ -328,9 +328,12 @@ function barreirasDoTick(estado: EstadoJogo): ObjetoNoMundo[] {
 }
 
 /** A fogueira delimita o acampamento mesmo com a defesa esgotada. */
+export function noRaioDaFogueira(o: ObjetoNoMundo, e: Entidade): boolean {
+  return o.tipo === 'fogueira' && !!o.protecao && Math.hypot(e.px - o.x, e.py - o.y) < (o.protecao.raio ?? 3);
+}
+
 export function dentroDoAcampamento(estado: EstadoJogo, e: Entidade): boolean {
-  return e.controlador !== 'ia' && barreirasDoTick(estado).some(o =>
-    o.tipo === 'fogueira' && Math.hypot(e.px - o.x, e.py - o.y) < (o.protecao?.raio ?? 3));
+  return e.controlador !== 'ia' && barreirasDoTick(estado).some(o => noRaioDaFogueira(o, e));
 }
 
 /** A defesa de pé deste acampamento barra `e`: o círculo barra todos; os selos, os jogadores e os monstros até o nível deles. */

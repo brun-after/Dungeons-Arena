@@ -19,6 +19,7 @@ import { rotearTeste } from './rotas-e2e';
 import './ui/portal.css';
 import './ui/tema-mundo.css';
 import './ui/hud-toque.css';
+import './ui/rolagem-movel.css';
 import { ehAppNativo, ligarAppNativo } from './plataforma/nativo';
 import { lerPreferencias, prepararPreferencias } from './plataforma/preferencias';
 import { mostrarMenu } from './ui/menu';

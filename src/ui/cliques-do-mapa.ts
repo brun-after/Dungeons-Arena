@@ -169,5 +169,9 @@ export function criarCliquesDoMapa(o: Opcoes) {
     selecionar(hostil.id);
     return false;
   }
-  return { tocar, atualizar, cancelar, abrirCriatura, temFicha };
+  function tocarObjeto(id: string) {
+    cancelar();
+    if (!o.bloqueado()) objeto.tocar(id, performance.now());
+  }
+  return { tocar, tocarObjeto, atualizar, cancelar, abrirCriatura, temFicha };
 }

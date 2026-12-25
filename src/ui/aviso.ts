@@ -22,6 +22,9 @@ export function organizarTopoNoToque(ui: HTMLElement, cabecalho: HTMLElement, co
   const janela = document.createElement('div');
   janela.className = 'janela-avisos';
   janela.append(mensagens);
+  const centro = document.createElement('div');
+  centro.className = 'centro-topo';
+  centro.append(janela);
   const esquerda = cabecalho.querySelector('.titulo-cabecalho');
   const mapa = ui.querySelector('.minimapa');
   const jornada = ui.querySelector('.atalhos-jornada');
@@ -32,7 +35,7 @@ export function organizarTopoNoToque(ui: HTMLElement, cabecalho: HTMLElement, co
   const acoes = cabecalho.querySelector('.acoes-cabecalho');
   if (acoes) direita.append(acoes);
   direita.append(dado, consumiveis);
-  cabecalho.append(janela, direita);
+  cabecalho.append(centro, direita);
   const tamanho = new ResizeObserver(() => {
     janela.classList.toggle('rolavel', mensagens.offsetHeight > janela.clientHeight);
   });
