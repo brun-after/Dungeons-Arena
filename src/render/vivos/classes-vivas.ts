@@ -16,9 +16,8 @@ import type { EstadoPersonagem } from '../quadros-personagem';
 import type { PecaDeArmadura } from '../equipamento-3d';
 import type { PecaSombria } from './armaduras-sombrias';
 import type { Realce } from './vestes-vivas';
-import { CHEFES, CHEFES_DE_GEOMETRIA } from './chefes-vivos';
-import { VESPERA_MODELOS, esculpirVespera } from './filo/vespera';
-import { PROCS_FILO } from './filo';
+import { CHEFES, CHEFES_DE_GEOMETRIA, COMUNS_VIVOS } from './chefes-vivos';
+import { COMUNS_DO_SINO, PROCS_FILO } from './filo';
 import { SKINS_VIVAS } from './skins-vivas';
 import { skinPorId } from '../../entities/skins';
 import { montarRetorta } from './retorta-viva';
@@ -92,14 +91,15 @@ export const CLASSES: Record<string, Classe> = {
   } satisfies Classe]))),
   // Marco 45 (16/11/2026, D-182): os chefes de geometria de Filo (os dragões e a Mãe-Colmeia).
   ...Object.fromEntries(Object.entries(CHEFES_DE_GEOMETRIA).flatMap(([preset, modelo]) => { const c = PROCS_FILO[modelo]; return c ? [[`chefe:${preset}`, deFera(c.altura, c.criar)]] : []; })),
-  // Os chefes humanoides (chefes-vivos.ts), pela chave `chefe:<preset>`.
-  ...Object.fromEntries(Object.entries(CHEFES).map(([preset, c]) => [`chefe:${preset}`, {
+  // Os chefes humanoides (chefes-vivos.ts), pela chave `chefe:<preset>`; os comuns de corpo de gente, pelo modelo (D-245).
+  ...Object.fromEntries([...Object.entries(CHEFES).map(([preset, c]) => [`chefe:${preset}`, c] as const), ...Object.entries(COMUNS_VIVOS)].map(([chave, c]) => [chave, {
     glb: c.glb, altura: c.altura, largura: c.largura ?? 1, clipes: { ...HUMANO, parado: c.parado, golpe: c.golpe }, veste: c.veste, arma: c.arma, tingir: c.tingir,
   } satisfies Classe])),
 };
 // As skins (skins-vivas.ts). 22/11/2026: quem voa (`voo`) fica com as pernas paradas no andar, no ritmo da pose parada.
 // 09/12/2026 (D-220): as criaturas de Filo pela chave `filo:<modelo>` (a cena 3D do protótipo; o jogo não pede).
-for (const [id, cor, altura] of VESPERA_MODELOS) CLASSES[id] = deFera(altura, () => esculpirVespera(id, cor));
+// 25/12/2026 (D-245): as comuns de O Último Sino, pela chave do modelo (o jogo pede, em 3D ao vivo).
+for (const id of COMUNS_DO_SINO) { const c = PROCS_FILO[id]; if (c) CLASSES[id] = deFera(c.altura, c.criar); }
 for (const [modelo, c] of Object.entries(PROCS_FILO)) CLASSES[`filo:${modelo}`] ??= deFera(c.altura, c.criar);
 for (const [id, k] of Object.entries(SKINS_VIVAS)) {
   const base = CLASSES[k.classe];

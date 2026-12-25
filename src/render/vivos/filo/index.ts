@@ -6,6 +6,7 @@ import { breuzinho, candelinha, floquinho, gosminho, sonequinha, ticaozinho } fr
 import { bobinadora, enxamePutrido, maeColmeia, tecelaDoVazio, zunzum } from './insetos';
 import { faminto, galgoDoVendaval, pedrico, pluminha } from './feras';
 import { braseiro, caboVoltaico, casulo, cogumeloPulmao, colunaAntiga, estatuaDeGelo, obeliscoVigia, pedregulho, pilarDeCristal, torreEngrenada } from './construtos';
+import { agulhaoDeVidro, estaladorDeBronze, mariposaDoVelorio, raspaTinta, relicarioErrante } from './sino-comuns';
 import { cervaDosLutos, ceuCativo, devoradorDeEcos } from './sino-feras';
 import { dragaoDaFornalha, dragaoDasRuinas, dragaoDoSilencio, dragaoEngrenado, dragaoFermentado } from './dragoes';
 
@@ -55,7 +56,15 @@ export const PROCS_FILO: Readonly<Record<string, ProcDeFilo>> = {
   sino_voraz: p(devoradorDeEcos, 1.35, { largura: 4.2, altura: 3.6, baixo: 1.5 }),
   sino_astrolabio: p(ceuCativo, 1.75, { largura: 3.6, altura: 3.4, baixo: 0.8 }),
   sino_cerva: p(cervaDosLutos, 2.15, { largura: 4.4, altura: 4.2, baixo: 1.5 }),
+  // e as comuns da campanha (25/12/2026, D-245)
+  sino_raspa: p(raspaTinta, 1.05, { largura: 2.4, altura: 2, baixo: 0.6 }),
+  sino_estalo: p(estaladorDeBronze, 1.1, { largura: 2.9, altura: 2.1, baixo: 0.65 }),
+  sino_mariposa: p(mariposaDoVelorio, 1.45, { largura: 2.9, altura: 3.2, baixo: 1 }),
+  sino_relicario: p(relicarioErrante, 1.32, { largura: 2.2, altura: 2.2, baixo: 0.6 }),
+  sino_agulhao: p(agulhaoDeVidro, 1.02, { largura: 3.1, altura: 2.5, baixo: 0.85 }),
 };
 
 /** As criaturas de geometria como as feras do 3D em tempo real (palco-vivo.ts) e do atlas (criaturas3d.ts). */
 export const CRIATURAS_FILO: Readonly<Record<string, () => Fera>> = Object.fromEntries(Object.entries(PROCS_FILO).map(([k, v]) => [k, v.criar]));
+/** 25/12/2026 (D-245): as comuns de O Último Sino, que o mundo em 3D mostra ao vivo (as outras comuns de Filo são placas). */
+export const COMUNS_DO_SINO = ['sino_raspa', 'sino_estalo', 'sino_mariposa', 'sino_relicario', 'sino_agulhao'] as const;
