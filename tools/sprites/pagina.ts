@@ -21,6 +21,7 @@ import { KITS_POR_PROPOSITO, type PecaSombria } from '../../src/render/vivos/arm
 import { VESTES_DO_ATLAS } from '../../src/render/vivos/chefes-vivos';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { criatura } from './criaturas3d';
+import { darPeleAoPano } from './pano-com-pele';
 import type { PecaDeArmadura } from '../../src/render/equipamento-3d';
 
 /** Pixels por célula no atlas (o jogo desenha a 48: 1,5× para ficar nítido sem pesar). */
@@ -188,7 +189,9 @@ function vestir(mt: Montado, v: PecaSombria | null): void {
     const mats = materiais(m);
     if (esconder && (esconder.test(m.name) || mats.some((x) => esconder.test(x.name)))) { m.visible = false; continue; }
     if (v.tecido && /_Body|_Arms|Bracer/.test(m.name) && mats.some((x) => x.name.includes('Ranger') || x.name.includes('Peasant'))) m.material = v.tecido;
+    else if (v.calca && /_Legs|_Feet/.test(m.name)) m.material = v.calca;
   }
+  darPeleAoPano(v.extras, mt.ossos, mt.grupo);
 }
 
 async function montar(r: Receita, urls: Urls): Promise<Montado> {

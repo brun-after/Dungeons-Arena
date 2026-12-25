@@ -1,5 +1,5 @@
 // 12/12/2026: os clipes da Universal Animation Library (Quaternius, CC0) que o 3D em tempo real usa além dos de cada
-// modelo: a volta de cada golpe feita pelo autor (`_Rec`) e as reações de quem apanha. Todos os personagens vivos são
+// modelo: a volta de cada golpe feita pelo autor (`_Rec`), as reações de quem apanha e a guarda de espada. Todos os personagens vivos são
 // montados no mesmo esqueleto da biblioteca, então um arquivo só serve a todos (src/render/vivos/golpes-extras.ts),
 // sem regravar cada modelo. Uso: `node tools/sprites/golpes-extras.mjs` (os pacotes ficam em .brutos/, fora do git).
 
@@ -12,7 +12,9 @@ const FONTES = {
   ual1: join(B, 'q-anim', 'x', 'Universal Animation Library[Standard]', 'Unreal-Godot', 'UAL1_Standard.glb'),
   ual2: join(B, 'q-anim2', 'x', 'Universal Animation Library 2 [Standard]', 'Unreal-Godot', 'UAL2_Standard.glb'),
 };
-export const CLIPES = ['ual2:Sword_Regular_A_Rec', 'ual2:Sword_Regular_B_Rec', 'ual2:Melee_Hook_Rec', 'ual1:Hit_Chest', 'ual1:Hit_Head', 'ual2:Hit_Knockback'];
+// 24/12/2026 (D-243): e a guarda (`Sword_Idle`), que só os rigs do guerreiro, do goblin e do demônio traziam. Os chefes de
+// espada nos rigs do mago e do necromante (o Rei das Fagulhas, o Apagador...) ficavam em T, com as peças fora do corpo.
+export const CLIPES = ['ual2:Sword_Regular_A_Rec', 'ual2:Sword_Regular_B_Rec', 'ual2:Melee_Hook_Rec', 'ual1:Hit_Chest', 'ual1:Hit_Head', 'ual2:Hit_Knockback', 'ual1:Sword_Idle'];
 const DESTINO = join(RAIZ, 'src', 'assets', 'animacoes', 'golpes-extras.glb');
 
 function lerGlb(arquivo) {

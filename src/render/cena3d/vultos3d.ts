@@ -3,12 +3,13 @@
 //   - viajante: o vulto de capuz dos jogadores e das pessoas das vilas;
 //   - alma: a dos mortos que o Necromante ergue. Ela vem antes do corpo também quando ele já está pronto (primeiro
 //     vemos a alma, depois o corpo em volta dela);
-//   - sombra: a dos chefes, que sobe da fenda.
+//   - sombra: a dos chefes e das criaturas que não são placas, que sobe da fenda.
 // Cada tipo é uma malha só, em lote e sem textura, preparada na tela de carregamento: dez vultos são um desenho.
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TOM_DOS_MORTOS } from '../cores-necromancia';
+import { ehCriaturaViva } from '../vivos/chefes-vivos';
 import { viajante } from './viajante';
 
 export type TipoDeVulto = 'viajante' | 'alma' | 'sombra';
@@ -34,7 +35,7 @@ interface Vulto {
 /** Que vulto espera no lugar deste modelo (a chave de vivos/classes-vivas.ts). */
 export function vultoDe(chave: string): TipoDeVulto {
   if (chave === 'chefe:servo_ossuario') return 'alma';
-  return chave.startsWith('chefe:') || chave.startsWith('filo:') ? 'sombra' : 'viajante';
+  return chave.startsWith('chefe:') || chave.startsWith('filo:') || ehCriaturaViva(chave) ? 'sombra' : 'viajante';
 }
 
 /** Uma peça do vulto: a esfera ou o cone de 9 lados, com o que ela é (0 corpo, 1 olho, 2 fenda no chão, 3 o escuro do capuz). */

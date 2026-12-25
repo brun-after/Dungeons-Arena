@@ -40,6 +40,7 @@ import { definirDetalhe, type PecaSombria } from './armaduras-sombrias';
 import { encaixeDaCabeca, grauDaChave, montarVesteViva, realcar } from './vestes-vivas';
 import { aplicarVento, avancarVento, novoEstadoDeVento, novosUniformes, type EstadoDoVento, type UniformesDeVento } from './skin-pano';
 import { CLASSES, noLugar, recortar, URLS_DOS_MODELOS as URLS, type Classe, type PedidoVivo } from './classes-vivas';
+import { ehCriaturaViva } from './chefes-vivos';
 
 /** O detalhe das peças torneadas: a 48 px × dpr, um terço dos segmentos do atlas basta. */
 const DETALHE = 0.4;
@@ -62,9 +63,10 @@ export interface Base {
 export interface PecaFundida {
   malhas: MalhaFundida[];
   tecido: THREE.Material | null;
+  calca: THREE.Material | null;
   esconder: RegExp | null;
 }
-const semMalhas = (r: PecaSombria): Omit<PecaFundida, 'malhas'> => ({ tecido: r.tecido ?? null, esconder: r.esconder ? new RegExp(r.esconder) : null });
+const semMalhas = (r: PecaSombria): Omit<PecaFundida, 'malhas'> => ({ tecido: r.tecido ?? null, calca: r.calca ?? null, esconder: r.esconder ? new RegExp(r.esconder) : null });
 export interface Ator {
   forja?: import('../cena3d/transformacao3d').Transformacao3d;
   sinaisRetorta?: SinaisDaRetorta;
@@ -137,13 +139,14 @@ export class ElencoVivo {
     if (b) return null;
     const classe = Object.hasOwn(CLASSES, modelo) ? CLASSES[modelo] : undefined;
     if (classe?.proc) {
-      const animal = modelo.startsWith('forma:') || modelo.startsWith('forma_');
-      if (animal) definirDetalhe(this.detalhe);
+      // 25/12/2026 (D-245): as comuns de O Último Sino chegam em bando e também saem com menos segmentos que no atlas.
+      const leve = /^(forma[:_]|sino_)/.test(modelo);
+      if (leve) definirDetalhe(this.detalhe);
       try {
         const { grupo, animacoes } = classe.proc();
         this.bases.set(modelo, this.aquecer(concluir(this.montarBase(modelo, classe, grupo, animacoes))));
       } finally {
-        if (animal) definirDetalhe(1);
+        if (leve) definirDetalhe(1);
       }
       return null;
     }
@@ -395,8 +398,8 @@ export class ElencoVivo {
         a.extras.push(s);
         postas.push(s);
       }
-      // 24/12/2026 (D-244): a veste do chefe, do NPC e do servo é o corpo deles; a armadura é a roupa por cima do corpo.
-      const ehOCorpo = chave === 'veste' && a.base.nome.includes(':');
+      // 24/12/2026 (D-244): a veste do chefe, da criatura, do NPC e do servo é o corpo deles; a armadura é a roupa por cima do corpo.
+      const ehOCorpo = chave === 'veste' && (a.base.nome.includes(':') || ehCriaturaViva(a.base.nome));
       if (ehOCorpo) for (const s of postas) a.doCorpo.add(s);
       for (const m of a.originais.keys()) {
         const mats = Array.isArray(m.material) ? m.material : [m.material];
@@ -405,6 +408,7 @@ export class ElencoVivo {
           if (!ehOCorpo && postas.length > 0) a.cobertas.set(m, [...(a.cobertas.get(m) ?? []), ...postas]);
         }
         else if (f.tecido && doCorpo && /_Body|_Arms|Bracer/.test(m.name) && mats.some((x) => x.name.includes('Ranger') || x.name.includes('Peasant'))) m.material = f.tecido;
+        else if (f.calca && doCorpo && /_Legs|_Feet/.test(m.name)) m.material = f.calca;
       }
     }
     armarAtor(this.acervo,a,p,CLASSES[p.modelo]?.arma ?? null,!!aljava);

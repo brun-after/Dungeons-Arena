@@ -10,7 +10,7 @@ import { coroa } from './pecas-sombrias';
 import { KITS_DAS_CLASSES } from './kits-classes';
 import { PECAS_DE_ARMADURA } from '../equipamento-3d';
 import { vesteDoServo } from './servo-vivo';
-import { CLIPE_DO_JEITO, HUMANOS_FILO, type Traje } from './filo';
+import { CLIPE_DO_JEITO, COMUNS_DO_SINO, HUMANOS_FILO, type Traje } from './filo';
 
 export interface Chefe {
   /** O GLB do rig (src/assets/modelos/<glb>.glb) e a altura em células (antes do aumento de chefe do jogo). */
@@ -29,7 +29,7 @@ export interface Chefe {
 /** Junta várias peças numa só (as extras somadas; o primeiro tecido e os escondidos de todas). */
 function juntar(pecas: PecaSombria[]): PecaSombria {
   const esconder = pecas.map((p) => p.esconder).filter(Boolean).join('|');
-  return { extras: pecas.flatMap((p) => p.extras), tecido: pecas.find((p) => p.tecido)?.tecido, esconder: esconder || undefined };
+  return { extras: pecas.flatMap((p) => p.extras), tecido: pecas.find((p) => p.tecido)?.tecido, calca: pecas.find((p) => p.calca)?.calca, esconder: esconder || undefined };
 }
 
 function necromanteAncestral(ossos: Ossos): PecaSombria {
@@ -73,12 +73,23 @@ export const CHEFES: Readonly<Record<string, Chefe>> = {
   hierofante: deFilo('hierofante'),
   almirante_dos_ventos: deFilo('almirante_dos_ventos'),
   harpia_soberana: deFilo('harpia_soberana'),
+  // 24/12/2026 (D-243): os guardiões humanoides de O Último Sino (filo/sino-a.ts e sino-b.ts).
+  ...Object.fromEntries(Object.entries(HUMANOS_FILO).filter(([m, h]) => m.startsWith('sino_') && !h.comum).map(([m]) => [m, deFilo(m)])),
 };
+
+/** 25/12/2026 (D-245): os comuns de corpo de gente que aparecem em 3D ao vivo, pelo modelo (o Ceifa-luz). */
+export const COMUNS_VIVOS: Readonly<Record<string, Chefe>> = Object.fromEntries(Object.entries(HUMANOS_FILO).filter(([, h]) => h.comum).map(([m]) => [m, deFilo(m)]));
+
+/** 25/12/2026 (D-244): a criatura comum que aparece em 3D ao vivo, pela chave do modelo dela (sem `chefe:`), e não a gente. */
+export const ehCriaturaViva = (modelo: string): boolean =>
+  Object.hasOwn(COMUNS_VIVOS, modelo) || (COMUNS_DO_SINO as readonly string[]).includes(modelo) || modelo.startsWith('forma_');
 
 /** Marco 45 (D-182): os chefes de geometria (os dragões e a Mãe-Colmeia), pelo preset: o modelo em filo/index.ts. */
 export const CHEFES_DE_GEOMETRIA: Readonly<Record<string, string>> = {
   dragao_fogo: 'dragao_da_fornalha', dragao_gelo: 'dragao_do_silencio', dragao_raio: 'dragao_engrenado',
   dragao_veneno: 'dragao_fermentado', dragao_das_ruinas: 'dragao_das_ruinas', mae_colmeia: 'mae_colmeia',
+  // 24/12/2026 (D-243): os de O Último Sino (filo/sino-feras.ts).
+  sino_voraz: 'sino_voraz', sino_astrolabio: 'sino_astrolabio', sino_cerva: 'sino_cerva',
 };
 
 /** As vestes pelo modelo, para o atlas (tools/sprites/pagina.ts): as de Filo e a do Necromante Ancestral. */

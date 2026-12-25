@@ -94,13 +94,14 @@ describe('quem chega sem corpo', () => {
     }
   });
 
-  it('também vale para quem não é jogador, e a sombra é a dos chefes', async () => {
+  it('também vale para quem não é jogador, e a sombra é a dos chefes e das criaturas', async () => {
     const { vivos, quadro } = mundo();
     const q = await quadro(forma('forma:sapo'), { x: 1, y: 1, escala: 1, alturaPx: 0 });
     expect(q.r).not.toBeNull();
     expect(q.vultos).toBe(1);
     vivos.destruir();
     expect(['chefe:servo_ossuario', 'chefe:boss', 'npc:banqueiro', 'mago', 'skin:ceifador'].map(vultoDe)).toEqual(['alma', 'sombra', 'viajante', 'viajante', 'viajante']);
+    expect(['sino_raspa', 'sino_ceifaluz', 'chefe:sino_vaelthor', 'forma_urso'].map(vultoDe)).toEqual(['sombra', 'sombra', 'sombra', 'sombra']);
   });
 
   it('o corpo fora da vista se prepara sem aparecer, e chega inteiro', async () => {

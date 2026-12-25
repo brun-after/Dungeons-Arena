@@ -1,9 +1,11 @@
 # Decisões de projeto
 
-**Versão:** 2.12 · **Data:** 24/12/2026
+**Versão:** 2.14 · **Data:** 25/12/2026
 
 > **Histórico**
-> - **2.12 (24/12/2026)** — D-244. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
+> - **2.14 (25/12/2026)** — D-244. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
+> - **2.13 (25/12/2026)** — D-245. As seis criaturas comuns de O Último Sino refeitas no estilo dos guardiões, cada uma com a sua cor.
+> - **2.12 (24/12/2026)** — D-243. Os dez guardiões de O Último Sino refeitos no estilo dos outros chefes, cada um com uma cor forte e própria, e as criaturas da campanha com os pés no chão no mundo em 3D.
 > - **2.11 (24/12/2026)** — D-242. O entardecer não trava mais o jogo, a luz do dia muda numa curva só, e a visão dos inimigos encolhe junto com ela.
 > - **2.10 (24/12/2026)** — D-241. A montagem dos corpos na página em fatias: o Necromante com a horda chega sem que ler, medir e vestir os modelos caiam no mesmo quadro.
 > - **2.09 (24/12/2026)** — D-240. A magia e a roupa de quem chega compilam fora do quadro: o Mago tomado pelo elemento, o Necromante com a horda e o emissário da alvorada não travam mais quem está perto.
@@ -7005,6 +7007,30 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
+## D-245 — As criaturas comuns de O Último Sino no estilo dos guardiões (25/12/2026)
+
+**O problema.** Com os dez guardiões refeitos (D-243), as seis criaturas comuns da campanha ficaram sozinhas no desenho
+antigo: bolas e tubos de cor chapada, com cara de brinquedo, lutando ao lado de chefes de metal gasto e pano pesado.
+
+**As decisões.**
+
+- **A silhueta sai da história de cada uma no Monstruário.** O Raspa-tinta tem o focinho e os pés em bico de pena, páginas
+  arrancadas entre as placas e os nomes que ele comeu acesos no casco. O Estalador é um javali com as ferragens do portão:
+  a aldrava na testa, a argola no focinho, os espetos da grade na espinha e as dobradiças nas pernas. A Mariposa usa a máscara
+  de quem morreu, arrasta a mortalha e segura o papel com as últimas palavras. O Relicário é uma urna com sete nichos e um
+  soldado em cada um, sobre pernas de osso com coturnos de ferro. O Agulhão tem o mostrador nas costas e ponteiros de
+  relógio por pernas e ferrão. O Ceifa-luz carrega a lanterna roubada na ponta de um cajado que nasce das costas.
+- **Uma cor forte por criatura**, a mesma regra dos chefes: azul de tinta, vermelhão, magenta, esmeralda, cobalto e carmesim.
+- **Cinco são geometria, um é gente.** As cinco ficam em `filo/sino-comuns.ts`, com as peças miúdas em `sino-miudezas.ts`; o
+  que as feras repetem (a fusão por pivô, a perna, o couro) saiu de `sino-feras.ts` para `sino-feras-base.ts`. O Ceifa-luz
+  (`filo/sino-ceifaluz.ts`) veste o esqueleto dos outros humanoides e golpeia com os clipes da biblioteca. O campo `comum` de
+  `HumanoDeFilo` diz que ele aparece em 3D ao vivo pelo modelo, sem a chave de chefe.
+- **Continuam em 3D ao vivo**, como antes, e não em placas do atlas como as outras comuns de Filo. Elas chegam em bando, então
+  saem com os segmentos reduzidos que as formas do Druida já usavam: as cinco de geometria têm de 3,8 a 10 mil triângulos cada
+  (tinham de 3,7 a 12,9 mil). As chamadas de desenho subiram, de 4 a 22 por criatura para 13 a 37.
+- **Um caminho só para os atlas.** As seis passaram para `catalogo.json`, geradas por `tools/sprites/render.ts`. O
+  `vespera.json`, o `filo/vespera.ts` e o `tools/atlas-vespera.mjs` saíram.
+
 ## D-244 — Primeiro a alma, depois o corpo: a fila única do preparo (24/12/2026)
 
 **Pedido.** Que as invocações do Necromante surjam numa versão simples e recebam o resto depois ("primeiro vemos suas
@@ -7035,7 +7061,7 @@ tinta, o emissário da alvorada, os animais astrais e as cópias transparentes.
 |---|---|---|
 | Jogadores e pessoas das vilas | o viajante de capuz | o corpo, a roupa, os detalhes |
 | Mortos do Necromante | a alma, sempre por meio segundo | o corpo em volta dela, que some por dentro |
-| Chefes | a sombra que sobe da fenda | o corpo |
+| Chefes, e as criaturas que não são placas (D-245) | a sombra que sobe da fenda | o corpo |
 | Druida que muda de forma | a forma anterior | a nova, pronta |
 | Mago tomado pelo elemento | o corpo dele | o elemento por cima |
 
@@ -7057,6 +7083,35 @@ cerca de 1,5 s e o Mago, em cerca de 1 s.
 O quadro longo que sobra é o driver refazendo os vértices no primeiro desenho de uma peça, e ele não se divide.
 
 **Conferir.** `?bench=mundo&chega=necromante,chefe,mago&em=5000&cada=6000`. Medidas em docs/BENCHMARKS.md.
+
+## D-243 — Os guardiões de O Último Sino no estilo do jogo (24/12/2026)
+
+**O problema.** Os dez chefes da campanha (PR 360) nasceram de esferas e tubos de cor chapada, com cabeça grande e olhos
+redondos: pareciam bonecos de massinha ao lado dos governantes das dimensões, que têm proporção de gente, pano pesado e
+metal gasto. No mundo em 3D havia ainda um defeito: a origem do modelo era o meio do corpo, e os dezesseis inimigos da
+campanha apareciam enterrados até a cintura.
+
+**As decisões.**
+
+- **Sete são gente, três são feras.** Orvel, Haldora, Malco, Ulmar, a Oitava Bandeira, Neris e Vael'Thor vestem o mesmo
+  esqueleto dos outros chefes (`filo/sino-a.ts` e `sino-b.ts`, com as peças em `sino-pecas.ts`) e usam os clipes da
+  biblioteca. O Devorador de Ecos, Téssaro e a Cerva são geometria própria (`filo/sino-feras.ts`), com as peças de cada
+  pivô fundidas por material. A silhueta de cada um vem da história dele no Monstruário.
+- **Uma cor forte por chefe**, a pedido: nada de marrom nem de tom apagado. Orvel é roxo com a pena de marfim; Haldora,
+  azul-gelo; Malco, esmeralda; o Devorador, violeta quase negro com veios magenta; Ulmar, brasa e cinábrio; a Bandeira,
+  prata e escarlate; Neris, turquesa com o barco coral; Téssaro, ouro e lápis-lazúli; a Cerva, azul-noite rachada em
+  ouro, com a galhada branca; Vael'Thor, preto, ouro e rubro. O acabamento continua sombrio: tons de joia, metal gasto e
+  uma luz só por chefe. As calças do traje, que saíam marrons, ganharam o campo `calca` em `PecaSombria`.
+- **Tamanho dos outros chefes.** De 1,35 a 2,15 células de altura (eram de 1,95 a 3,3). O raio, a vida e o alcance não mudaram.
+- **A arma grande descansa na mão** (`jeito: 'pesada'`): parado em pé, com o golpe de espada da biblioteca.
+- **As seis criaturas comuns** seguem com o desenho delas, agora com a origem no chão (`filo/vespera.ts`).
+- **Os atlas** dos dez saem do gerador geral (`tools/sprites/render.ts --so ...`), que passou a dar pele ao pano de dois
+  ossos por vértice; `tools/atlas-vespera.mjs` fica só com as comuns.
+- **De passagem, um defeito antigo**: os chefes de espada em corpo de mago ou de necromante (o Rei das Fagulhas, o
+  Apagador, o Monarca de Geodo, o Almirante dos Ventos e o Rei das Máscaras) pediam o clipe `Sword_Idle`, que esses
+  modelos não têm, e ficavam parados de braços abertos. O clipe entrou no `golpes-extras.glb`.
+- **Conferência**: `?bench=chefes` (`&so=`, `&poses=`, `&giros=`) mostra cada chefe no palco vivo, e
+  `?bench=mundo&chefes=<id>,<id>` põe até doze deles em volta do jogador, na luz e na escala da partida.
 
 ## D-242 — O entardecer sem travada, em curva, com a visão junto (24/12/2026)
 
