@@ -188,6 +188,31 @@ function vestir(mt: Montado, v: PecaSombria | null): void {
     const mats = materiais(m);
     if (esconder && (esconder.test(m.name) || mats.some((x) => esconder.test(x.name)))) { m.visible = false; continue; }
     if (v.tecido && /_Body|_Arms|Bracer/.test(m.name) && mats.some((x) => x.name.includes('Ranger') || x.name.includes('Peasant'))) m.material = v.tecido;
+    else if (v.calca && /_Legs|_Feet/.test(m.name)) m.material = v.calca;
+  }
+  // 24/12/2026 (D-243): o pano de dois ossos por vértice (`sa`, `sb`, `sw`) entra com pele, como no palco vivo
+  // (fundir-pecas.ts); sem isso a veste longa ficaria parada no lugar enquanto o corpo anda.
+  for (const x of v.extras) {
+    const tabela = x.userData.tabela as string[] | undefined;
+    if (!(x instanceof THREE.Mesh) || x.parent || !tabela) continue;
+    const m = x as THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
+    const g = m.geometry, sa = g.getAttribute('sa'), sb = g.getAttribute('sb'), sw = g.getAttribute('sw');
+    const n = g.getAttribute('position').count, si = new Uint16Array(n * 4), pesos = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      si[i * 4] = Math.round(sa.getX(i));
+      si[i * 4 + 1] = Math.round(sb.getX(i));
+      pesos[i * 4] = sw.getX(i);
+      pesos[i * 4 + 1] = 1 - sw.getX(i);
+    }
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(pesos, 4));
+    const ossos = tabela.map((nome) => mt.ossos.get(nome)).filter((o): o is THREE.Bone => o !== undefined);
+    if (ossos.length !== tabela.length) throw new Error(`osso que falta no pano: ${tabela.join(', ')}`);
+    const pele = new THREE.SkinnedMesh(g, m.material);
+    pele.frustumCulled = false;
+    mt.grupo.attach(pele);
+    pele.updateMatrixWorld(true);
+    pele.bind(new THREE.Skeleton(ossos), pele.matrixWorld);
   }
 }
 

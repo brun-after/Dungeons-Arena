@@ -60,6 +60,7 @@ export interface Base {
 export interface PecaFundida {
   malhas: { geometria: THREE.BufferGeometry; material: THREE.Material }[];
   tecido: THREE.Material | null;
+  calca: THREE.Material | null;
   esconder: RegExp | null;
 }
 export interface Ator {
@@ -234,6 +235,7 @@ export class ElencoVivo {
     const fundida = (r: PecaSombria, inverso: THREE.Matrix4): PecaFundida => ({
       malhas: fundirPecas(r.extras, nomesDosOssos, inverso),
       tecido: r.tecido ?? null,
+      calca: r.calca ?? null,
       esconder: r.esconder ? new RegExp(r.esconder) : null,
     });
     const pecas = new Map<string, PecaFundida | null>();
@@ -366,6 +368,7 @@ export class ElencoVivo {
         const mats = Array.isArray(m.material) ? m.material : [m.material];
         if (f.esconder && (f.esconder.test(m.name) || mats.some((x) => f.esconder?.test(x.name)))) m.visible = false;
         else if (f.tecido && doCorpo && /_Body|_Arms|Bracer/.test(m.name) && mats.some((x) => x.name.includes('Ranger') || x.name.includes('Peasant'))) m.material = f.tecido;
+        else if (f.calca && doCorpo && /_Legs|_Feet/.test(m.name)) m.material = f.calca;
       }
     }
     armarAtor(this.acervo,a,p,CLASSES[p.modelo]?.arma ?? null,!!aljava);

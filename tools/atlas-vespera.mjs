@@ -1,5 +1,6 @@
 /* global window */
-// Regera somente os atlas da campanha e a prancha de conferência.
+// Regera somente os atlas das criaturas comuns da campanha e a prancha de conferência. 24/12/2026 (D-243): os dez
+// guardiões saem do gerador geral (`npx tsx tools/sprites/render.ts --so sino_escrivao,...`).
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -12,8 +13,8 @@ const scene=new T.Scene();
 const luz=new T.DirectionalLight(0xffecd0,2.4);luz.position.set(-3,5,4);
 const lua=new T.DirectionalLight(0x83beff,2.7);lua.position.set(2,4,-4);
 scene.add(new T.HemisphereLight(0xfff6e5,0x9d8da7,1.85),luz,lua);
-const amostra=document.createElement('canvas');amostra.width=1000;amostra.height=880;
-const ctx=amostra.getContext('2d');ctx.fillStyle='#14192a';ctx.fillRect(0,0,1000,880);
+const amostra=document.createElement('canvas');amostra.width=1000;amostra.height=440;
+const ctx=amostra.getContext('2d');ctx.fillStyle='#14192a';ctx.fillRect(0,0,1000,440);
 window.grade=()=>amostra.toDataURL();
 window.lista=VESPERA_MODELOS.map(a=>a[0]);
 window.gerar=i=>{
@@ -22,7 +23,7 @@ window.gerar=i=>{
  const box=new T.Box3().setFromObject(g);
  const escala=altura/(box.max.y-box.min.y);
  g.scale.setScalar(escala);g.position.y=-box.min.y*escala;
- const pxCelula=56, w=i<6?192:i===15?304:272,h=w,ancoraY=h*.69;
+ const pxCelula=56, w=192,h=w,ancoraY=h*.69;
  const camera=new T.OrthographicCamera(-w/112,w/112,ancoraY/56,(ancoraY-h)/56,.1,60);
  camera.position.set(0,7,12);camera.lookAt(0,0,0);
  const canvas=document.createElement('canvas');

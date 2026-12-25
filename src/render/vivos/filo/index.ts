@@ -6,6 +6,7 @@ import { breuzinho, candelinha, floquinho, gosminho, sonequinha, ticaozinho } fr
 import { bobinadora, enxamePutrido, maeColmeia, tecelaDoVazio, zunzum } from './insetos';
 import { faminto, galgoDoVendaval, pedrico, pluminha } from './feras';
 import { braseiro, caboVoltaico, casulo, cogumeloPulmao, colunaAntiga, estatuaDeGelo, obeliscoVigia, pedregulho, pilarDeCristal, torreEngrenada } from './construtos';
+import { cervaDosLutos, ceuCativo, devoradorDeEcos } from './sino-feras';
 import { dragaoDaFornalha, dragaoDasRuinas, dragaoDoSilencio, dragaoEngrenado, dragaoFermentado } from './dragoes';
 
 export { HUMANOS_FILO, CLIPE_DO_JEITO, type HumanoDeFilo, type Jeito, type Traje } from './humanos';
@@ -50,6 +51,10 @@ export const PROCS_FILO: Readonly<Record<string, ProcDeFilo>> = {
   dragao_engrenado: p(dragaoEngrenado, 2.6, DRAGAO),
   dragao_fermentado: p(dragaoFermentado, 2.6, DRAGAO),
   dragao_das_ruinas: p(dragaoDasRuinas, 2.6, DRAGAO),
+  // O Último Sino (24/12/2026, D-243): os guardiões que não têm corpo de gente
+  sino_voraz: p(devoradorDeEcos, 1.35, { largura: 4, altura: 3.4, baixo: 1.2 }),
+  sino_astrolabio: p(ceuCativo, 1.75, { largura: 3.6, altura: 3.4, baixo: 0.8 }),
+  sino_cerva: p(cervaDosLutos, 2.15, { largura: 4, altura: 3.8, baixo: 1.1 }),
 };
 
 /** As criaturas de geometria como as feras do 3D em tempo real (palco-vivo.ts) e do atlas (criaturas3d.ts). */

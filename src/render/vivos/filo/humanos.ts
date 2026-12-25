@@ -7,10 +7,13 @@ import type { Ossos, PecaSombria } from './humanos-base';
 import * as A from './humanos-a';
 import * as B from './humanos-b';
 import * as C from './humanos-c';
+import * as S from './sino-a';
+import * as T from './sino-b';
 
 export type Traje = 'ranger_m' | 'ranger_f' | 'campones_m' | 'campones_f' | 'nu_m';
-/** O jeito de golpear: a espada, a magia, o zumbi (garra), o soco, o arco e o arremesso. */
-export type Jeito = 'espada' | 'magia' | 'zumbi' | 'soco' | 'arco' | 'arremesso';
+/** O jeito de golpear: a espada, a magia, o zumbi (garra), o soco, o arco e o arremesso. 24/12/2026 (D-243): e a arma
+ * pesada, que pende da mão ao lado do corpo e vai no prolongamento do braço quando golpeia. */
+export type Jeito = 'espada' | 'magia' | 'zumbi' | 'soco' | 'arco' | 'arremesso' | 'pesada';
 
 export interface HumanoDeFilo {
   traje: Traje;
@@ -31,6 +34,8 @@ const ALTO = { largura: 2.2, altura: 2.5, baixo: 0.5 };
 /** 16/11/2026: os de cajado ou lâmina compridos, que saíam pelas bordas do quadro nos golpes. */
 const LARGO = { largura: 2.6, altura: 2.5, baixo: 0.5 };
 const ENORME = { largura: 2.9, altura: 2.9, baixo: 0.6 };
+const IMENSO = { largura: 3.6, altura: 3.5, baixo: 0.8 };
+const COLOSSAL = { largura: 4.6, altura: 4.3, baixo: 1 };
 
 export const HUMANOS_FILO: Readonly<Record<string, HumanoDeFilo>> = {
   // Ignárea
@@ -76,6 +81,14 @@ export const HUMANOS_FILO: Readonly<Record<string, HumanoDeFilo>> = {
   ciclonista: { traje: 'campones_m', altura: 1.05, pele: 0xc8b8a8, roupa: 0xd8e6f0, jeito: 'magia', veste: C.ciclonista },
   almirante_dos_ventos: { traje: 'ranger_m', altura: 1.2, pele: 0xc8a890, roupa: 0x2a3a50, jeito: 'espada', veste: C.almiranteDosVentos, quadro: LARGO },
   harpia_soberana: { traje: 'ranger_f', altura: 1.2, pele: 0xb8a8a0, roupa: 0x5a6a78, jeito: 'magia', veste: C.harpiaSoberana, quadro: ALTO },
+  // O Último Sino (24/12/2026, D-243): os guardiões da campanha
+  sino_escrivao: { traje: 'ranger_m', altura: 1.4, pele: 0x14101c, roupa: 0x2c1a66, jeito: 'magia', veste: S.orvel, quadro: ENORME },
+  sino_haldora: { traje: 'ranger_f', altura: 1.45, pele: 0x7fb4dc, roupa: 0x1c4a7c, jeito: 'magia', veste: S.haldora, quadro: ENORME },
+  sino_carcereiro: { traje: 'campones_m', altura: 1.55, largura: 1.3, pele: 0x20222e, roupa: 0x0f5a52, jeito: 'pesada', veste: S.malco, quadro: IMENSO },
+  sino_fundidor: { traje: 'campones_m', altura: 1.6, largura: 1.35, pele: 0x2b1016, roupa: 0x7c1420, jeito: 'pesada', veste: S.ulmar, quadro: IMENSO },
+  sino_estandarte: { traje: 'ranger_m', altura: 1.55, largura: 1.1, pele: 0x0c0b0e, roupa: 0x0c0b0e, jeito: 'pesada', veste: T.oitavaBandeira, quadro: IMENSO },
+  sino_barqueira: { traje: 'ranger_f', altura: 1.5, pele: 0x2a7a88, roupa: 0x0c5a64, jeito: 'pesada', veste: T.neris, quadro: IMENSO },
+  sino_vaelthor: { traje: 'ranger_m', altura: 1.95, largura: 1.15, pele: 0x0e0c14, roupa: 0x28224e, jeito: 'pesada', veste: T.vaelThor, quadro: COLOSSAL },
 };
 
 /** Os clipes da UAL do golpe de cada jeito (o resto é o do humano). */
@@ -86,4 +99,5 @@ export const CLIPE_DO_JEITO: Readonly<Record<Jeito, { parado: string; golpe: str
   soco: { parado: 'Sword_Idle', golpe: 'Punch_Cross' },
   arco: { parado: 'Idle_Loop', golpe: 'Pistol_Shoot' },
   arremesso: { parado: 'Idle_Loop', golpe: 'OverhandThrow' },
+  pesada: { parado: 'Idle_Loop', golpe: 'Sword_Attack' },
 };
