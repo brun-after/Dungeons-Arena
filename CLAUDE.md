@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.41 · **Data:** 25/12/2026
+**Versão:** 0.42 · **Data:** 25/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -23,6 +23,8 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   com contas `local:`)
 - `npm run fonte`: regera a fonte do jogo (`src/assets/fontes/runas-de-filo.otf`) a partir de `tools/fonte` (D-205)
 - `npm run balancear`: simulador de balanceamento contra `balance.metas` (`-- --registrar` grava docs/BALANCEAMENTO.md)
+- `npm run balancear:hordas -- --classes mago --niveis 30 --tamanhos 5,7 --barra cheia`: a luta contra hordas do Mundo com o robô
+  que joga o estilo de cada classe (`src/bench/bot-estilo.ts` e `src/bench/estilos/`, D-237); fora das metas
 - `npm run bench`: benchmarks do cliente no Chromium sem tela (`-- --registrar` grava docs/BENCHMARKS.md)
 - `npm run bench:cena3d`: o jogo com a cena 2D contra o jogo com o mundo em 3D, na GPU do aparelho (`-- --capturas`
   grava as imagens em docs/capturas/cena-3d, D-221)
@@ -49,6 +51,11 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   `[desde, razao]`), lido por `poderBase(nivel, ctx, classeId)`; nada de curva única nem `poderPct`. Os mortos do Necromante
   ganham `necromancia.poderDaRetaPct`% dessa reta, e a vida das criaturas acompanha pelas faixas `reto` de
   `inimigos.crescimento`. Mudou uma reta, rode `npm run balancear` e meça os níveis altos.
+- **Três classes contra hordas** (D-247): os números do Necromante que crescem com o nível são pares `[no começo, no fim]` em
+  `balance.necromancia`, lidos só por `noNivelDoNecromante` (`combat/crescimento-necromante.ts`); a função do morto muda por
+  `trocarFuncaoDoMorto`. A skill de classe do Arqueiro golpeia e depois `prepararFlecha` deixa a ponta na corda; o toque da
+  Chuva é `ehToqueDaChuva`. A rotação do Druida é `quimerasSeguidas` (`druida/rotacao.ts`), lista trocada por inteiro e zerada
+  com null. Mudou uma delas, meça com `npm run balancear:hordas`, não só em duelo.
 - **Sem atributo de classe** (D-155): a classe cresce nos estilos (`estilos.json → melhorias`, `progression/dominio.ts`);
   não volte a pôr `dominio` em `Atributos`.
 - **XP numa linha só** (D-235): o custo do nível e o XP da criatura saem de `progression/curva-xp.ts` e `balance.xp.curva`

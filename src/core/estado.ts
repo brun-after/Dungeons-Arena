@@ -73,6 +73,8 @@ export interface Projetil {
   atingidos: EntidadeId[];
   /** Marco 24 (D-095): o tiro cheio do Arqueiro e o que a sintonia pôs nele (mágico, ricochetes, invisível). */
   carregado?: boolean;
+  /** 25/12/2026 (D-247): o tiro cheio corrige o rumo até acertar este alvo; depois segue reto. */
+  guiadoPara?: EntidadeId;
   magico?: boolean;
   ricochetes?: number;
   ricochetePct?: number;

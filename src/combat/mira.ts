@@ -1,9 +1,10 @@
-// Mira firme do Arqueiro (marco 22, 23/10/2026, D-089). Uma barra enche enquanto o Arqueiro não leva dano (6 s; a
+// Mira firme do Arqueiro (marco 22, 23/10/2026, D-089). Uma barra enche enquanto o Arqueiro não leva dano (4 s; a
 // Destreza acima de 10 encurta até 25%). Cheia, o próximo disparo de projétil é um tiro carregado: crítico garantido
 // (d20 mínimo 16: x1,5, ou x2 no 20), atravessa todos na linha e vai até o alcance máximo. Levar dano ou disparar o tiro carregado zera a barra.
 // Calculada na leitura a partir de `mira.desdeTick` (sem sistema por tick). Números em balance.ajustesClasses.arqueiro.
 // 14/11/2026 (D-171): sem a barra cheia, o alcance ofensivo cai (`alcanceSemMiraPct`); cada skill fora da classe enche
 // `porSkillPct` da barra (o Flecheiro arcano, mais); no Inabalável, o dano tira só parte do que já encheu.
+// 25/12/2026 (D-247): cada ataque básico também enche (`porBasicoPct`), e a barra leva 4 s em vez de 6.
 
 import type { ContextoSimulacao } from '../core/contexto';
 import { ticksDe } from '../core/tempo';
@@ -56,12 +57,16 @@ export function soltarComImpulso(ctx: ContextoSimulacao, e: Entidade, tick: numb
   if (mira !== null) porNaBarra(ctx, e, tick, mira + 0.30);
 }
 
-/** D-171: a skill que não é de classe (nem o básico) adianta a barra; o Flecheiro arcano (`miraSkill`) enche mais. */
+/**
+ * D-171: a skill que não é de classe adianta a barra; o Flecheiro arcano (`miraSkill`) enche mais. D-247: o básico
+ * também adianta, sempre o mesmo tanto.
+ */
 export function adiantarMiraPorSkill(ctx: ContextoSimulacao, e: Entidade, habId: string, basico: boolean, tick: number): void {
-  if (basico || !temMira(e) || ehSkillDeClasse(ctx, e, habId)) return;
+  if (!temMira(e) || (!basico && ehSkillDeClasse(ctx, e, habId))) return;
   const atual = fracaoMira(ctx, e, tick) ?? 0;
   if (atual >= 1) return;
-  porNaBarra(ctx, e, tick, atual + (ctx.balance.ajustesClasses.arqueiro.mira.porSkillPct / 100) * fatorDeDominio(ctx, e, 'miraSkill'));
+  if (basico) porNaBarra(ctx, e, tick, atual + ctx.balance.ajustesClasses.arqueiro.mira.porBasicoPct / 100);
+  else porNaBarra(ctx, e, tick, atual + (ctx.balance.ajustesClasses.arqueiro.mira.porSkillPct / 100) * fatorDeDominio(ctx, e, 'miraSkill'));
 }
 
 /** Levou dano: a barra recomeça; no Inabalável (`miraRetidaPct`), fica parte do que já tinha. */

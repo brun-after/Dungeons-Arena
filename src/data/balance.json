@@ -19,8 +19,8 @@
   },
   "arremesso": { "limite": 21, "primeiraPct": 60, "adicionalPct": 15, "tetoPct": 120, "ricochetePct": 50 },
   "dragoes": { "alturaAtlas": 3.3, "larguraAtlas": 8, "alturaMin": 1.1, "alturaMax": 2.2, "nivelMax": 100, "folgaCorredor": 1, "salaMin": 12, "salaPorCorredor": 3, "salaExtra": 4, "areaPorSala": 2 },
-  "necromancia": { "caster": { "danoPct": 10, "bonusPorIntPct": 1, "bonusMaxPct": 50, "bonusCombinadoMaxPct": 100, "alvosMax": 3, "recargaMinMs": 1500 }, "ataquesPorInvocacao": 12, "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": 75, "servosExtras": 8, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "poderInicial": 8, "poderDaRetaPct": 40, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
-  "versao": 41,
+  "necromancia": { "crescimento": { "de": 1, "ate": 20 }, "caster": { "danoPct": [10, 20], "bonusPorIntPct": 1, "bonusMaxPct": 50, "bonusCombinadoMaxPct": 100, "alvosMax": 3, "recargaMinMs": 1500 }, "ataquesPorInvocacao": [12, 36], "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": [75, 150], "vidaFrontPct": [100, 600], "vidaCasterPct": [100, 300], "servosExtras": 4, "hordaCheia": 10, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "poderInicial": 8, "poderDaRetaPct": 40, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
+  "versao": 42,
   "ajustesClasses": {
     "tecnoartifice": {
       "_doc": "Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice (combat/artifice/). Guia em docs/ARTIFICE.md.",
@@ -161,15 +161,15 @@
         "sobrecarga": { "ganhoMagiaPct": 25, "ganhoTrocaPct": 10, "estagiosPct": [34, 67, 100], "instavelMs": 6000, "fogoDanoPctPorEstagio": 5, "geloReducaoPctPorEstagio": 5, "raioVelocidadePctPorEstagio": 5, "lentidaoMenosPctPorEstagio": 5, "manaDescargaPct": 100, "toqueIntervaloMs": 1000, "toqueRaio": 1, "toqueBase": 2, "toquePctNivel": 25, "toquePctPorEstagio": 50, "toqueCuraPct": 50, "descargaCuraPct": 20, "toqueEstadoMs": 4000, "toqueEstagioMin": 1, "ganhoBasicoPct": 5, "basicoMult": 0.5, "ondaRaioBase": 1, "ondaNiveisPorCelula": 10, "ondaRaioMax": 5, "ondaMult": 0.5, "descargaPvpPct": 40 } }
     },
     "aventureiro": {
-      "nivelCorte": 20,
-      "danoMult": 0.95,
       "gritoDeFera": { "baseMs": 500, "porNivelMs": 100, "maxMs": 4000 },
       "druida": { "duracao": { "formaMs": 12000, "quimeraMs": 10000 }, "montaria": { "raio": 2, "pedidoMs": 5000 },
-        "danoProprioPct": 100, "danoProprioAltoPct": 10, "nivelPleno": 10, "nivelAlto": 18, "danoProprioPvpPct": 15, "danoEntradaPct": 95, "quimera": { "doadorPct": 60, "danoRecebidoPct": 15 }, "primordial": { "curaPct": 35, "escudoMs": 10000, "danoComunsPct": 30, "recargaComunsPct": 50 } }
+        "danoProprioPct": 100, "danoProprioAltoPct": 10, "nivelPleno": 10, "nivelAlto": 18, "danoProprioPvpPct": 15, "danoEntradaPct": 100, "formaDanoPct": 15, "quimera": { "doadorPct": 60, "danoRecebidoPct": 15, "danoPct": 30, "basicoDanoPct": 30 },
+        "respingo": { "raio": 1, "quimeraPct": 50, "primordialPct": 100 }, "rotacao": { "velocidadePct": 30, "ataquePct": 30, "areaPct": 100 }, "primordial": { "curaPct": 35, "escudoMs": 10000, "danoComunsPct": 30, "recargaComunsPct": 50 } }
     },
     "arqueiro": {
       "secundariosMult": 1.15, "alcanceAndandoPct": 90, "alcanceSemMiraPct": 70, "conjuracaoMult": 0.9,
-      "mira": { "cargaMs": 6000, "reducaoPorDestrezaPct": 2, "reducaoMaxPct": 25, "d20Minimo": 16, "porSkillPct": 20 }
+      "mira": { "cargaMs": 4000, "reducaoPorDestrezaPct": 2, "reducaoMaxPct": 25, "d20Minimo": 16, "porSkillPct": 20, "porBasicoPct": 15 },
+      "chuva": { "toqueMs": 200, "quedaNoToqueMs": 50 }
     },
     "necromante": {
       "protecaoMs": 5000,
@@ -179,6 +179,7 @@
       "vinculoCausadoPct": 8,
       "vinculoLevadoPct": 6,
       "curaBasico": { "pct": 9, "perdaPorServoPct": 1 },
+      "passo": { "velocidadePct": 20, "freioPct": 10 },
       "lanca": { "alcanceAlvo": 6, "perfuradoPct": 50 }
     }
   },
@@ -256,6 +257,7 @@
     "regenBossPorSegundoPct": 5,
     "regenBossEsperaMs": 5000,
     "regenManaPorSegundo": 5,
+    "regenManaPorClasse": { "arqueiro": 10, "necromante": 10 },
     "regenHpPorCelula": 1,
     "regenManaPorCelula": 5
   },
@@ -625,7 +627,7 @@
     "comuns": ["goblin", "esqueleto", "lobo", "cultista", "slime", "aranha"],
     "comum": { "golpesMin": 3, "golpesMax": 5, "tempoMinS": 3.5, "tempoMaxS": 7 },
     "aguenta": { "golpesMin": 6, "golpesMax": 8 },
-    "chefe": { "tempoMinS": 25, "tempoMaxS": 40, "nivelJogador": 2, "nivelChefe": 1 },
+    "chefe": { "tempoMinS": 25, "tempoMaxS": 40, "nivelJogador": 2, "nivelChefe": 1, "tempoMinSPorClasse": { "arqueiro": 15, "aventureiro": 18 } },
     "pvpLivre": { "tempoMinS": 6, "tempoMaxS": 10, "nivel": 10, "tempoMinSPorClasse": { "mago": 5.5 } },
     "avisoUtilMinMs": 250,
     "grupo": { "tempoMinPctDoSolo": 40, "tempoMaxPctDoSolo": 110 },
@@ -865,7 +867,7 @@
       "invocacaoDuracaoPct": 25,
       "arcoRecargaPct": 40, "curaAoBaterPct": 2
     },
-    "garras": { "curaAoBaterPct": 6, "curaAoTrocarPct": 20 },
+    "garras": { "curaAoBaterPct": 6, "curaAoTrocarPct": 30 },
     "aventureiro": { "descontoPergaminhoPct": 25, "sortePergaminhoPct": 50, "duracaoInvocacaoPct": 30, "danoBasicoPct": 10 }
   },
   "dominio": {

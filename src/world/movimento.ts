@@ -230,7 +230,8 @@ export function velocidadeAgora(e: Entidade, estado: EstadoJogo, ctx: ContextoSi
   const r = ctx.balance.ajustesClasses.guerreiro;
   // Marco 22 (D-089): o Mago encarnado em raio anda mais rápido.
   // Marco 61 (D-223): a forma do Druida anda no passo do animal (o falcão rápido, o urso pesado).
-  const classe = (classeDe(e) === 'guerreiro' && !inv ? 1 + (r.movimentoMult - 1) * progressoReforcosGuerreiro(ctx, e.nivel) : 1) * velocidadeEncarnacao(ctx, e) * velocidadeDaForma(ctx, e) * ritmoDaTecnomagia(ctx, e);
+  const classe = (classeDe(e) === 'guerreiro' && !inv ? 1 + (r.movimentoMult - 1) * progressoReforcosGuerreiro(ctx, e.nivel) : 1) * velocidadeEncarnacao(ctx, e) * velocidadeDaForma(ctx, e) * ritmoDaTecnomagia(ctx, e)
+    * (ehNecromante(e) ? 1 + ctx.balance.ajustesClasses.necromante.passo.velocidadePct / 100 : 1); // D-247
   const bonus = e.efeitos.reduce((pct, f) => f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].velocidade ? Math.max(pct, f.pct) : pct, 0);
   // 04/11/2026 (D-132): a aceleração dos personagens, o recuo de quem atacou de longe e o fôlego de caça.
   const arranque = fatorDoImpulso(e, ctx);
@@ -265,11 +266,15 @@ export function recuoDaDistanciaPct(ctx: ContextoSimulacao, distancia: number): 
   return Math.min(r.maxPct, Math.max(0, distancia - r.aPartirDeCelulas) * r.porCelulaPct);
 }
 
+/** 25/12/2026 (D-247): o Necromante foge andando enquanto a horda luta: sai mais rápido e é menos freado ao atacar. */
+const ehNecromante = (e: Entidade): boolean => !e.invocacao && classeDe(e) === 'necromante';
+const freioDoNecromante = (e: Entidade, ctx: ContextoSimulacao): number => (ehNecromante(e) ? 1 - ctx.balance.ajustesClasses.necromante.passo.freioPct / 100 : 1);
+
 /** 04/11/2026 (D-132): quem lança um ataque de longe fica lento por um instante (o mais forte dos que valem). */
 export function aplicarRecuoDeDistancia(e: Entidade, mira: Celula, tick: number, ctx: ContextoSimulacao): void {
   if (!temArranque(e)) return;
   const origem = celulaOcupada(e);
-  const pct = recuoDaDistanciaPct(ctx, Math.max(Math.abs(mira.x - origem.x), Math.abs(mira.y - origem.y)));
+  const pct = recuoDaDistanciaPct(ctx, Math.max(Math.abs(mira.x - origem.x), Math.abs(mira.y - origem.y))) * freioDoNecromante(e, ctx);
   if (pct <= 0) return;
   const atual = recuoAgoraPct(e, tick);
   e.recuoPct = Math.max(pct, atual);
@@ -776,7 +781,7 @@ function freioDaConjuracao(e: Entidade, ctx: ContextoSimulacao): number {
   // Marco 49 (21/11/2026, D-194): quem canaliza o feixe anda devagar.
   if (e.canal && !e.acao) return 1 - andarNoCanal(ctx, e);
   if (mobilidadeDaAcao(e, ctx) !== 'lenta') return 0;
-  const freio = 1 - ctx.balance.habilidades.velocidadeConjurandoLenta;
+  const freio = (1 - ctx.balance.habilidades.velocidadeConjurandoLenta) * freioDoNecromante(e, ctx);
   return guerreiroConjuraAndando(e, ctx) ? freio * ctx.balance.ajustesClasses.guerreiro.lentidaoConjuracaoMult : freio;
 }
 

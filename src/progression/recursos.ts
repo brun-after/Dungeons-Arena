@@ -16,7 +16,7 @@ export function regenerarRecursos(estado: EstadoJogo, ctx: ContextoSimulacao): v
   for (const e of estado.entidades) {
     if (e.descanso && e.descanso.fim <= estado.tick) delete e.descanso;
     if (vivo(e) && e.mana < e.manaMax) {
-      let ganho = manaPorSegundo(e.atributos, segundo, ctx.balance);
+      let ganho = manaPorSegundo(e.atributos, segundo, ctx.balance, e.invocacao ? '' : (e.bolsa?.classeId ?? e.classeId));
       if (e.descanso && !e.sono) {
         const bonus = e.descanso.fracaoMana + ganho * (beneficio(e, estado.tick)?.mana ?? 0) / 100;
         ganho += Math.floor(bonus);

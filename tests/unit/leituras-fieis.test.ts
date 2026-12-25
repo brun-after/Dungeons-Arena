@@ -37,15 +37,13 @@ describe('leituras fiéis à mecânica (D-161)', () => {
     expect(habilidadeDoAtor(ctx, arqueira, 'tiro_em_leque')?.tipoArea).toBe(forma);
     const eventos: EventoSimulacao[] = [];
     expect(iniciarAcao(estado, ctx, arqueira, 'tiro_em_leque', '5', eventos)).toBe(true);
-    expect(arqueira.acao).toBeNull();
-    expect(iniciarAcao(estado, ctx, arqueira, arqueira.ataqueBasico, '5', eventos)).toBe(true);
     if (!arqueira.acao) throw Error('Disparo ausente.');
     estado.tick = arqueira.acao.lancamentoTick;
     processarAcoes(estado, ctx, eventos);
     const fase = eventos.find(e => e.t === 'faseLancada');
     expect(fase?.celulas).toContainEqual({x:5, y:5});
     expect(fase?.celulas.some(p => p.x === 5 && p.y === 6)).toBe(forma === 'cone');
-    expect(estado.projeteis).toHaveLength(1);
+    expect(estado.projeteis).toHaveLength(0); // D-247: o leque sai da própria skill, sem esperar o básico
     expect(eventos.filter(e => e.t === 'impacto')).toHaveLength(atingidos);
   });
 

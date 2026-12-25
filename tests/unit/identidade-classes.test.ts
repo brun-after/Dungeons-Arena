@@ -159,13 +159,13 @@ describe('encarnação elemental do Mago', () => {
 });
 
 describe('Mira firme do Arqueiro', () => {
-  it('enche em 6 s (a Destreza encurta até 25%) e zera ao levar dano', () => {
+  it('enche em 4 s (D-247, eram 6; a Destreza encurta até 25%) e zera ao levar dano', () => {
     const a = arena('arqueiro');
     a.j.atributos.destreza = 10;
-    expect(ticksParaCarregar(ctx, a.j)).toBe(Math.round(6000 / DT_MS));
+    expect(ticksParaCarregar(ctx, a.j)).toBe(Math.round(4000 / DT_MS));
     a.j.atributos.destreza = 40;
     // Marco 39 (D-155): a Destreza efetiva também enche os estilos, e a classe no estilo carrega mais rápido.
-    expect(ticksParaCarregar(ctx, a.j)).toBe(Math.max(1, ticksDe(4500 / fatorDeDominio(ctx, a.j, 'carga'))));
+    expect(ticksParaCarregar(ctx, a.j)).toBe(Math.max(1, ticksDe(3000 / fatorDeDominio(ctx, a.j, 'carga'))));
     a.j.mira = { desdeTick: 0 };
     expect(fracaoMira(ctx, a.j, ticksParaCarregar(ctx, a.j))).toBe(1);
     registrarParticipacao(a.j, 'b', 50, ctx);

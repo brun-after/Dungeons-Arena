@@ -1,4 +1,5 @@
 import { resolverHabilidade } from '../combat/compilar-habilidade';
+import { noNivelDoNecromante } from '../combat/crescimento-necromante';
 import { contarInvocacoes, limiteDeInvocacoes } from '../combat/efeitos-fluxo';
 import { DISPARO_DA_HORDA, magiasDaHorda, nivelDaHorda } from '../combat/magias-horda';
 import type { Comando } from '../core/comandos';
@@ -37,7 +38,7 @@ export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimula
   const limite = el('span', 'limite-horda', `${vagas} / ${limiteDeInvocacoes(ctx, j)}${extras ? ' +' + String(extras) : ''}`);
   topo.append(titulo, limite, el('span', '', `${mortos.length - casters} Front · ${casters} Caster`));
   const disparo = resolverHabilidade(ctx, DISPARO_DA_HORDA)?.nome ?? 'Toque funesto';
-  pai.append(topo, el('p', 'dica-horda', `Front usa ataques básicos. Caster lança magias com ${ctx.balance.necromancia.caster.danoPct}% do dano base e bônus de Inteligência. Entre recargas, usa ${disparo}. Cada morto tem 50% de chance de começar em cada função.`));
+  pai.append(topo, el('p', 'dica-horda', `Front usa ataques básicos. Caster lança magias com ${Math.round(noNivelDoNecromante(ctx.balance, ctx.balance.necromancia.caster.danoPct, j.nivel))}% do dano base e bônus de Inteligência. Entre recargas, usa ${disparo}. Quem chega entra na função que tem menos mortos.`));
 
   const lista = el('ol', 'lista-horda');
   const valores = new Map<string, HTMLElement>();

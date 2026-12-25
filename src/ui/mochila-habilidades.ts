@@ -16,7 +16,7 @@ import { catalogoCombos } from './combos';
 
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import type { Habilidade } from '../combat/habilidades';
-import { chaveDoAtor } from '../combat/perfil';
+import { afinidadesNoNivel, chaveDoAtor } from '../combat/perfil';
 import type { Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { MotivoHabilidade } from '../core/eventos-simulacao';
@@ -216,7 +216,7 @@ export function desenharHabilidades(
   if (classe) {
     const dom = el('details', 'dom-classe');
     dom.append(el('summary', undefined, t('classe.domTitulo')), el('p', 'detalhe-item', t(`classe.${classe.id}.dom` as ChaveTexto)));
-    const afinidades = classe.afinidades.flatMap((a) => descreverBonus(a));
+    const afinidades = afinidadesNoNivel(ctx, classe.id, j.nivel).flatMap((a) => descreverBonus(a));
     if (afinidades.length > 0) dom.append(el('p', 'detalhe-item', t('escolhaClasse.afinidades', { lista: afinidades.join('; ') })));
     avancado.append(dom);
   }
