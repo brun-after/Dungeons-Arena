@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { Passada, ProgramasDoAtor, type Compilar, type Estreias } from './programas-fora';
+import { PACOTE } from './fila-de-programas';
+import { Passada, ProgramasDoAtor, type Estreias, type Presente } from './programas-fora';
 
 // 24/12/2026 (D-240): a luz do sol era um SpotLight, e uma luz a mais muda o programa de todos os materiais iluminados
 // da cena: a vila inteira recompilava no quadro em que o emissário aparecia (5,6 s). A mesma conta (o cone, a queda com
@@ -80,10 +81,13 @@ export class LuzAlvorada extends THREE.Group {
   }));
   private readonly matriz = new THREE.Matrix4();
 
-  constructor(estreias: Estreias, compilar: Compilar) {
+  /** Quem espera na fila dos programas (D-244). */
+  readonly quem: Presente = { raiz: this, distancia: 0 };
+
+  constructor(estreias: Estreias) {
     super();
-    this.banho = new Passada(estreias, compilar, materialDoBanho());
-    this.programas = new ProgramasDoAtor(estreias, compilar);
+    this.banho = new Passada(estreias, materialDoBanho());
+    this.programas = new ProgramasDoAtor(estreias, this.quem, () => PACOTE.detalhe);
     this.poca = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8).rotateX(-Math.PI / 2), this.banho.material);
     this.poca.position.y = 0.015;
     this.add(this.poca, this.sol, this.raios, this.brilho);
@@ -94,7 +98,7 @@ export class LuzAlvorada extends THREE.Group {
   /** `escuro`: 0 de dia, 1 com a noite fechada (a mesma luz do sol aparece mais onde há menos luz). */
   atualizar(origem: THREE.Vector3, ms: number, escuro: number): void {
     this.position.copy(origem);
-    this.programas.conferir(this, 'sol');
+    this.programas.conferir('sol');
     this.visible = !this.programas.incompleto;
     const t = ms / 1000;
     const u = this.banho.material.uniforms;

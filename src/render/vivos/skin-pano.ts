@@ -286,12 +286,12 @@ export function superficie(o: OpcoesDaSuperficie, m: THREE.Material): THREE.Mesh
     return { c: centros.getPoint(u), t, rx: A.rx + (B.rx - A.rx) * f, rz: A.rz + (B.rz - A.rz) * f };
   };
   /** O valor bilinear de um retorno numérico nos anéis e colunas desenhados em volta de (fi, fj). */
-  const entre = (fi: number, fj: number, f: (i: number, j: number) => number): number => {
+  const entre = (fi: number, fj: number, f: (i: number, j: number) => number, pulaPesoZero = true): number => {
     const i0 = Math.min(n0 - 1, Math.floor(fi)), i1 = Math.min(n0 - 1, i0 + 1), ti = fi - i0;
     const j0 = Math.min(o.colunas, Math.floor(fj)), j1 = Math.min(o.colunas, j0 + 1), tj = fj - j0;
-    const a = f(i0, j0) * (1 - tj) + f(i0, j1) * tj;
-    const b = f(i1, j0) * (1 - tj) + f(i1, j1) * tj;
-    return a * (1 - ti) + b * ti;
+    // 24/12/2026 (D-241): em cima de um anel ou coluna desenhados, o vizinho tem peso zero e não se calcula.
+    const noAnel = (i: number) => (pulaPesoZero && tj === 0 ? f(i, j0) : f(i, j0) * (1 - tj) + f(i, j1) * tj);
+    return pulaPesoZero && ti === 0 ? noAnel(i0) : noAnel(i0) * (1 - ti) + noAnel(i1) * ti;
   };
   const p = V();
   for (let i = 0; i < n; i++) {
@@ -308,20 +308,23 @@ export function superficie(o: OpcoesDaSuperficie, m: THREE.Material): THREE.Mesh
       p.copy(anel.c).addScaledVector(lado, Math.cos(a) * anel.rx * f).addScaledVector(fre, Math.sin(a) * anel.rz * f);
       if (o.descer) p.addScaledVector(t, -entre(fi, fj, (ii, jj) => o.descer?.(ii, jj, a0 + (jj / o.colunas) * aL) ?? 0));
       const q = i * cols + j;
-      pos.set([p.x, p.y, p.z], q * 3);
-      uv.set([(j / colunas) * (o.repete?.[0] ?? 1), (1 - i / (n - 1)) * (o.repete?.[1] ?? 1)], q * 2);
+      p.toArray(pos, q * 3);
+      uv[q * 2] = (j / colunas) * (o.repete?.[0] ?? 1);
+      uv[q * 2 + 1] = (1 - i / (n - 1)) * (o.repete?.[1] ?? 1);
       const [A, B, w] = o.pesos(Math.round(fi), Math.round(fj), a, p);
       sa[q] = indice(A);
       sb[q] = indice(B);
       sw[q] = w;
-      solto[q] = o.solto ? entre(fi, fj, (ii, jj) => o.solto?.(ii, jj) ?? 0) : 0;
+      // O `solto` da Sombra Rubra sorteia a cada chamada: pular uma mudaria todas as mechas seguintes.
+      solto[q] = o.solto ? entre(fi, fj, (ii, jj) => o.solto?.(ii, jj) ?? 0, false) : 0;
     }
   }
-  const indices: number[] = [];
+  const indices = new Uint32Array((n - 1) * colunas * 6);
+  let escrito = 0;
   for (let i = 0; i < n - 1; i++)
     for (let j = 0; j < colunas; j++) {
       const a = i * cols + j, b = a + 1, c = a + cols, d = c + 1;
-      indices.push(a, c, b, b, c, d);
+      for (const v of [a, c, b, b, c, d]) indices[escrito++] = v;
     }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -330,7 +333,7 @@ export function superficie(o: OpcoesDaSuperficie, m: THREE.Material): THREE.Mesh
   g.setAttribute('sb', new THREE.BufferAttribute(sb, 1));
   g.setAttribute('sw', new THREE.BufferAttribute(sw, 1));
   g.setAttribute('solto', new THREE.BufferAttribute(solto, 1));
-  g.setIndex(indices);
+  g.setIndex(new THREE.BufferAttribute(indices, 1));
   g.computeVertexNormals();
   const malha = new THREE.Mesh(g, m);
   malha.userData.tabela = tabela;

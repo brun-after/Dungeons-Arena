@@ -128,6 +128,14 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   `mundo3d`; modelo 3D novo de cenário vai para `render/procedural/`. D-222: os monstros comuns entram como placas
   (`placas3d.ts`), a tinta e a transparência dos vivos por `Vivos3d.aparencia`, a água em `agua3d.ts`; a visão da party
   desenha o 3D por painel; no celular o 3D é a preferência `cena3dCelular` (desligada, com guarda de quadro).
+- **Montagem em fatias** (D-241): o corpo que chega se monta entre os quadros (`render/vivos/montagem-em-fatias.ts`). Veste
+  nova e cara é gerador (`Etapas`), com um `yield` entre pintar uma tela e tecer cada superfície; o GLB vem de
+  `modelos-glb.ts`, compartilhado, então material se troca por cópia, nunca no lugar.
+- **Fila do preparo** (D-244): programa de vídeo de personagem se pede só a `cena3d/fila-de-programas.ts` (`pedir`,
+  `aquecer`), nunca a `compile`/`compileAsync` direto com o jogo andando. Poucos por vez, em três pacotes (corpo, roupa,
+  detalhes), o mais perto primeiro, e nada anda no meio de um travamento (`ritmo-do-quadro.ts`). Quem não tem corpo é um
+  vulto (`vultos3d.ts`: viajante, alma do servo, sombra do chefe e da criatura), só na tela: regra e alvo não mudam. Fora da vista,
+  `render/antecipar-corpo.ts`. Conferir em `?bench=mundo&chega=necromante,chefe,mago`.
 - **Golpe de perto** (D-222): o tempo é de `render/quadros-personagem.ts` (`GOLPE_MIN_MS`, a pausa do acerto, a volta
   `volta` do perfil); a volta e a reação de quem apanha são clipes da biblioteca CC0 no `golpes-extras.glb`
   (`node tools/sprites/golpes-extras.mjs`, nunca regravar os modelos com eles); o rastro da lâmina é

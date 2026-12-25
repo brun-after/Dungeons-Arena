@@ -1,12 +1,14 @@
 # Decisões de projeto
 
-**Versão:** 2.14 · **Data:** 25/12/2026
+**Versão:** 2.15 · **Data:** 25/12/2026
 
 > **Histórico**
-> - **2.14 (25/12/2026)** — D-246. O bônus de dano do nível vira uma reta por classe até o 100, com a razão mudando em certos níveis; os mortos do Necromante e a vida das criaturas acompanham.
+> - **2.15 (25/12/2026)** — D-246. O bônus de dano do nível vira uma reta por classe até o 100, com a razão mudando em certos níveis; os mortos do Necromante e a vida das criaturas acompanham.
+> - **2.14 (25/12/2026)** — D-244. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
 > - **2.13 (25/12/2026)** — D-245. As seis criaturas comuns de O Último Sino refeitas no estilo dos guardiões, cada uma com a sua cor.
 > - **2.12 (24/12/2026)** — D-243. Os dez guardiões de O Último Sino refeitos no estilo dos outros chefes, cada um com uma cor forte e própria, e as criaturas da campanha com os pés no chão no mundo em 3D.
 > - **2.11 (24/12/2026)** — D-242. O entardecer não trava mais o jogo, a luz do dia muda numa curva só, e a visão dos inimigos encolhe junto com ela.
+> - **2.10 (24/12/2026)** — D-241. A montagem dos corpos na página em fatias: o Necromante com a horda chega sem que ler, medir e vestir os modelos caiam no mesmo quadro.
 > - **2.09 (24/12/2026)** — D-240. A magia e a roupa de quem chega compilam fora do quadro: o Mago tomado pelo elemento, o Necromante com a horda e o emissário da alvorada não travam mais quem está perto.
 > - **2.08 (23/12/2026)** — D-239. O Artífice, a sétima classe: construtos que se vestem ou se plantam, runas da tecnomagia e 21 máquinas que lutam sozinhas.
 > - **2.07 (23/12/2026)** — D-238. O limite de armadilhas e de invocações só barra a ação que põe mais delas, e a armadilha do Salto para Trás respeita o limite.
@@ -7072,6 +7074,64 @@ antigo: bolas e tubos de cor chapada, com cara de brinquedo, lutando ao lado de 
 - **Um caminho só para os atlas.** As seis passaram para `catalogo.json`, geradas por `tools/sprites/render.ts`. O
   `vespera.json`, o `filo/vespera.ts` e o `tools/atlas-vespera.mjs` saíram.
 
+## D-244 — Primeiro a alma, depois o corpo: a fila única do preparo (24/12/2026)
+
+**Pedido.** Que as invocações do Necromante surjam numa versão simples e recebam o resto depois ("primeiro vemos suas
+almas"); que o preparo venha em três pacotes, cada um só depois do anterior; que isso valha para todos os personagens; e que
+a fila espere o aparelho estar pronto, sem avançar no meio de um travamento.
+
+**O problema.** A D-240 tirou a compilação do quadro, mas pedia de uma vez todos os programas de vídeo do que a pessoa veste.
+O driver os compilava em todas as threads, e a página ficava sem processador para desenhar. Cada personagem fazia o seu
+pedido, e três que chegassem juntos faziam três.
+
+**A fila** (`render/cena3d/fila-de-programas.ts`). Uma só para o jogo inteiro: o elenco, a roupa, a transformação do Mago, a
+tinta, o emissário da alvorada, os animais astrais e as cópias transparentes.
+
+- **No máximo dois programas compilam ao mesmo tempo.** O seguinte só é pedido quando um acaba.
+- **Três pacotes**: o corpo, a roupa opaca com as armas, e por fim o que brilha ou deixa ver através. Um pacote só começa com
+  o anterior pronto, e o corpo de todos vem antes da roupa de alguém. Dentro do pacote, o mais perto do jogador primeiro.
+- **Nada anda no meio de um travamento** (`ritmo-do-quadro.ts`). A fila mede os quadros e só puxa o próximo depois de dois
+  seguidos no ritmo do aparelho. O ritmo é relativo: quem sempre joga a 30 quadros flui a 30. A montagem dos corpos (D-241),
+  a estreia de cada peça e os modelos do Artífice que sobem para a placa esperam pelo mesmo sinal. Um travamento passa logo:
+  se em meio segundo o jogo não voltou a fluir, é o aparelho que está assim, e a fila anda, um passo a cada décimo de segundo.
+  O corpo de um guardião pede uns 40 passos, e ninguém pode ficar vulto por 20 s num computador ocupado.
+- **Quem sai da cena perde a vez**, e um programa que já existe não ocupa lugar nem é apagado quando o dono sai: quem volta à
+  vista não compila de novo.
+- **No carregamento não há fila**: sem jogo para travar, tudo é pedido na hora.
+
+**O que aparece enquanto isso** (`vultos3d.ts`). Só na tela: vida, ataque e alvo são os de sempre.
+
+| Quem | Primeiro | Depois |
+|---|---|---|
+| Jogadores e pessoas das vilas | o viajante de capuz | o corpo, a roupa, os detalhes |
+| Mortos do Necromante | a alma, sempre por meio segundo | o corpo em volta dela, que some por dentro |
+| Chefes, e as criaturas que não são placas (D-245) | a sombra que sobe da fenda | o corpo |
+| Druida que muda de forma | a forma anterior | a nova, pronta |
+| Mago tomado pelo elemento | o corpo dele | o elemento por cima |
+
+- Os reanimados e os ecos, que são placas, têm a mesma entrada do servo, e a alma fica até a imagem deles chegar.
+- **A roupa não abre buracos.** O corpo que uma peça esconde continua à vista até a peça poder ser desenhada. A veste dos
+  chefes, dos NPCs, das skins e do servo é o corpo deles, e vai no primeiro pacote: o humano de baixo nunca aparece.
+- **Quem está meio transparente** fica opaco até a versão transparente compilar, e quem se esconde não ganha vulto.
+- Os NPCs em 3D ficavam invisíveis enquanto o modelo chegava. O golem segue com o corpo de reserva dele.
+- Cada tipo de vulto é um lote só, sem textura, compilado e desenhado uma vez na tela de carregamento.
+
+**Antes da vista** (`render/antecipar-corpo.ts`). A até 26 células do jogador, quem está fora da tela já entra no fim da fila.
+Dos chefes se prepara o corpo inteiro, para ninguém lutar contra uma sombra; dos outros, só o modelo da classe. Um guardião
+de O Último Sino que esperou 8 s por perto chegou inteiro desde o primeiro quadro.
+
+**O resultado.** Com o computador livre, a chegada do Necromante com os servos passou de 5 para 2 quadros acima de 100 ms, e o
+pior foi de 180 para 139 ms. A do Mago não mudou. As almas dão lugar aos corpos entre 0,6 e 1,2 s, o chefe sai da sombra em
+cerca de 1,5 s e o Mago, em cerca de 1 s.
+
+**O que resta.** Preparar aos poucos demora mais: no cliente de desenvolvimento, um dos servos ficou como alma por mais de 3 s.
+O quadro longo que sobra é o driver refazendo os vértices no primeiro desenho de uma peça, e ele não se divide. Com o
+computador tomado por outros programas, um guardião que surge de repente, sem ter estado por perto, fica como sombra por mais
+de 5 s: são 10 programas novos, e cada um leva mais de meio segundo para compilar.
+
+**Conferir.** `?bench=mundo&chega=necromante,chefe,mago&em=5000&cada=6000`; o id de qualquer inimigo também serve, e
+`&antes=8000` o deixa esse tempo por perto, fora da vista, antes de chegar. Medidas em docs/BENCHMARKS.md.
+
 ## D-243 — Os guardiões de O Último Sino no estilo do jogo (24/12/2026)
 
 **O problema.** Os dez chefes da campanha (PR 360) nasceram de esferas e tubos de cor chapada, com cabeça grande e olhos
@@ -7132,6 +7192,49 @@ eram. A distância é a do corpo (`px`/`py`), não a da célula. O faro dos mons
 
 **Conferir.** `node tools/bench/viradas-de-luz.mjs` passa um dia inteiro com o relógio acelerado e anota o pior quadro de cada
 trecho. Medidas em docs/BENCHMARKS.md.
+
+## D-241 — A montagem de quem chega cabe entre os quadros (24/12/2026)
+
+**O problema.** A D-240 tirou a compilação do quadro, e sobrou a montagem dos corpos na página. Quando o Necromante chega
+com os servos, ler o modelo, medir, tecer o pano e fundir as peças caíam em poucos quadros. O traço mostrou de onde vinha:
+
+- O Servo do ossuário e o Necromante são o mesmo arquivo, e cada um lia o seu: 7 MB e 3.700 faixas de animação, duas vezes.
+- O three mede cada malha com pele vértice a vértice, por objetos. Fazia isso na altura do modelo e outra vez no primeiro
+  desenho de cada ator, para a ordem dos transparentes, mesmo com o `frustumCulled` desligado.
+- A fusão desfazia os índices e repetia cada vértice em até seis triângulos: a veste do Servo tinha 172.800 vértices.
+- O Servo pintava as telas de todos os materiais do Ceifador, e veste metade deles.
+
+**As decisões.**
+
+- **Etapas, e uma fatia para todos** (`render/vivos/montagem-em-fatias.ts`). Esculpir a veste, fundir e ler as animações
+  são geradores que param em cada `yield`. Entre as paradas, `respirar` cede a vez quando a fatia de 10 ms acaba, e a
+  fatia é uma só na página: dois modelos novos não trabalham no mesmo intervalo. Veste nova e cara deve ser gerador; a que
+  é barata continua função comum.
+- **Um arquivo, uma leitura** (`modelos-glb.ts`). Quem pede recebe uma cópia da cena com o próprio esqueleto. Geometria,
+  materiais e clipes são compartilhados, então ninguém os muda no lugar: a tinta de um modelo é sempre uma cópia do material.
+- **A medida com uma matriz por osso** (`medida-da-pele.ts`): a mesma conta do three, na mesma passada em que se guarda a
+  esfera de cada malha.
+- **A fusão mantém os índices.** A veste do Servo cai de 172.800 para 31.752 vértices, a do Ceifador de 222.948 para 44.075
+  e a da Sombra Rubra de 756.036 para 144.831, com os mesmos triângulos na mesma ordem.
+- **Os materiais do Ceifador nascem quando uma peça os pede.**
+- **O corpo de quem joga não se divide** (`base(modelo, true)`): atrás da tela de carregamento não há quadro para poupar.
+
+**O visual não muda.** Dezesseis corpos foram retratados antes e depois, fora do jogo, com a mesma pose e a mesma luz: as
+malhas e as telas são idênticas em todos, e a imagem também, ponto por ponto, em 15, entre eles o Servo e o Ceifador. No
+Alquimista um ou dois pontos variam, e variam também entre duas rodadas do mesmo código. Dois cuidados saíram dessa
+comparação: a esfera da malha fundida segue a ordem dos triângulos, como a do three, porque o centro dela decide qual
+camada de fumaça se desenha antes; e `solto` é chamado sempre as quatro vezes, porque o da Sombra Rubra sorteia.
+
+**O resultado.** O quadro em que mais se montava o Necromante e os servos foi de 348 para 45 ms na vila com ele desde o
+começo, e de 224 para 33 ms quando ele chega depois. O carregamento não ficou mais longo. As medidas estão em
+docs/BENCHMARKS.md, em tempo de CPU da página: no relógio entra também o que os outros programas do computador gastam.
+
+**O que resta, e não é montagem.** Enquanto o Necromante chega, ainda há quadros de 150 a 290 ms. No traço com a máquina
+livre, eles têm até 24 ms de montagem, e na maioria a placa está compilando os programas dele em várias threads: até 2,4 s de
+CPU num quadro de 279 ms. Pedir todos de uma vez (D-240) não para o desenho, mas deixa a página sem processador. Na vila
+isso aparece mais do que antes: a tela de entrada abre cerca de 1 s mais cedo, contado do primeiro quadro da cena, e já não
+esconde esse trecho. Pedir poucos programas por vez é o próximo passo. A coleta de lixo grande (60 ms, uma vez) já existia e
+não mudou.
 
 ## D-240 — A magia dos outros não trava o quadro (24/12/2026)
 
