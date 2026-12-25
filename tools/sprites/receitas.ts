@@ -389,6 +389,7 @@ const TRAJES: Readonly<Record<Traje, { corpo: string; cabeca?: string }>> = {
 };
 const DO_JEITO: Readonly<Record<Jeito, Record<EstadoBase, string>>> = {
   espada: ESPADA,
+  pesada: HUMANO, // 24/12/2026 (D-243): em pé, com a arma grande descansando na mão
   magia: MAGIA,
   zumbi: ZUMBI,
   soco: { ...ESPADA, golpe: 'ual1:Punch_Cross' },

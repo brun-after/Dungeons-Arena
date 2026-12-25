@@ -1,5 +1,7 @@
 # O Último Sino
 
+**Versão:** 1.1 · **Data:** 24/12/2026 (os guardiões refeitos, D-243)
+
 Primeira campanha do Reino Central. A partir do **nível 10**, fale com a taverneira em qualquer vila do Reino Central. No quadro da taverna, escolha **Ouvir a história de Ada → Entrar e convocar aliados**. Em **Jornada → Missão do Reino** você acompanha a expedição. Somente personagens de nível 10 ou superior recebem e podem aceitar convites, mesmo à distância. A primeira pista está em Pedravale.
 
 Oito pratos estão postos na casa de Ada. Sete pessoas desapareceram e ninguém se lembra de ter morado com ela. A receita do pão, porém, ainda pede farinha para oito.
@@ -50,6 +52,8 @@ Antes de publicar com Supabase, aplique a migração `20261224140000_expedicoes_
 
 ## Monstruário
 
-As seis espécies comuns, os nove chefes intermediários e Vael’Thor têm uma seção própria no Monstruário. Os mesmos modelos dão origem aos retratos e aos quadros animados em oito direções. Para regenerar os atlas locais, use `node tools/atlas-vespera.mjs` com o Chromium do Playwright.
+As seis espécies comuns, os nove chefes intermediários e Vael’Thor têm uma seção própria no Monstruário. Os mesmos modelos dão origem aos retratos e aos quadros animados em oito direções.
 
-![Os 16 inimigos de O Último Sino](imagens/ultimo-sino.png)
+Os dez guardiões seguem o estilo dos outros chefes, cada um com uma cor própria (D-243). Os modelos ficam em `src/render/vivos/filo/` (`sino-a.ts`, `sino-b.ts` e `sino-feras.ts`) e se conferem em `?bench=chefes`; os atlas saem de `npx tsx tools/sprites/render.ts --so-corpo --so sino_escrivao,sino_haldora` (e assim por diante). Para regenerar os atlas das seis criaturas comuns, use `node tools/atlas-vespera.mjs` com o Chromium do Playwright.
+
+![Os dez guardiões de O Último Sino](imagens/ultimo-sino.png)
