@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.12 · **Data:** 24/12/2026
+**Versão:** 2.13 · **Data:** 25/12/2026
 
 > **Histórico**
+> - **2.13 (25/12/2026)** — D-245. As seis criaturas comuns de O Último Sino refeitas no estilo dos guardiões, cada uma com a sua cor.
 > - **2.12 (24/12/2026)** — D-243. Os dez guardiões de O Último Sino refeitos no estilo dos outros chefes, cada um com uma cor forte e própria, e as criaturas da campanha com os pés no chão no mundo em 3D.
 > - **2.11 (24/12/2026)** — D-242. O entardecer não trava mais o jogo, a luz do dia muda numa curva só, e a visão dos inimigos encolhe junto com ela.
 > - **2.09 (24/12/2026)** — D-240. A magia e a roupa de quem chega compilam fora do quadro: o Mago tomado pelo elemento, o Necromante com a horda e o emissário da alvorada não travam mais quem está perto.
@@ -7003,6 +7004,30 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-245 — As criaturas comuns de O Último Sino no estilo dos guardiões (25/12/2026)
+
+**O problema.** Com os dez guardiões refeitos (D-243), as seis criaturas comuns da campanha ficaram sozinhas no desenho
+antigo: bolas e tubos de cor chapada, com cara de brinquedo, lutando ao lado de chefes de metal gasto e pano pesado.
+
+**As decisões.**
+
+- **A silhueta sai da história de cada uma no Monstruário.** O Raspa-tinta tem o focinho e os pés em bico de pena, páginas
+  arrancadas entre as placas e os nomes que ele comeu acesos no casco. O Estalador é um javali com as ferragens do portão:
+  a aldrava na testa, a argola no focinho, os espetos da grade na espinha e as dobradiças nas pernas. A Mariposa usa a máscara
+  de quem morreu, arrasta a mortalha e segura o papel com as últimas palavras. O Relicário é uma urna com sete nichos e um
+  soldado em cada um, sobre pernas de osso com coturnos de ferro. O Agulhão tem o mostrador nas costas e ponteiros de
+  relógio por pernas e ferrão. O Ceifa-luz carrega a lanterna roubada na ponta de um cajado que nasce das costas.
+- **Uma cor forte por criatura**, a mesma regra dos chefes: azul de tinta, vermelhão, magenta, esmeralda, cobalto e carmesim.
+- **Cinco são geometria, um é gente.** As cinco ficam em `filo/sino-comuns.ts`, com as peças miúdas em `sino-miudezas.ts`; o
+  que as feras repetem (a fusão por pivô, a perna, o couro) saiu de `sino-feras.ts` para `sino-feras-base.ts`. O Ceifa-luz
+  (`filo/sino-ceifaluz.ts`) veste o esqueleto dos outros humanoides e golpeia com os clipes da biblioteca. O campo `comum` de
+  `HumanoDeFilo` diz que ele aparece em 3D ao vivo pelo modelo, sem a chave de chefe.
+- **Continuam em 3D ao vivo**, como antes, e não em placas do atlas como as outras comuns de Filo. Elas chegam em bando, então
+  saem com os segmentos reduzidos que as formas do Druida já usavam: as cinco de geometria têm de 3,8 a 10 mil triângulos cada
+  (tinham de 3,7 a 12,9 mil). As chamadas de desenho subiram, de 4 a 22 por criatura para 13 a 37.
+- **Um caminho só para os atlas.** As seis passaram para `catalogo.json`, geradas por `tools/sprites/render.ts`. O
+  `vespera.json`, o `filo/vespera.ts` e o `tools/atlas-vespera.mjs` saíram.
 
 ## D-243 — Os guardiões de O Último Sino no estilo do jogo (24/12/2026)
 

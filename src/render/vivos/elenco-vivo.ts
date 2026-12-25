@@ -122,15 +122,16 @@ export class ElencoVivo {
     if (b) return null;
     const classe = Object.hasOwn(CLASSES, modelo) ? CLASSES[modelo] : undefined;
     if (classe?.proc) {
-      const animal = modelo.startsWith('forma:') || modelo.startsWith('forma_');
-      if (animal) definirDetalhe(this.detalhe);
+      // 25/12/2026 (D-245): as comuns de O Último Sino chegam em bando e também saem com menos segmentos que no atlas.
+      const leve = /^(forma[:_]|sino_)/.test(modelo);
+      if (leve) definirDetalhe(this.detalhe);
       try {
         const { grupo, animacoes } = classe.proc();
         const { base, etapas } = this.montarBase(modelo, classe, grupo, animacoes);
         for (const etapa of etapas) etapa();
         this.bases.set(modelo, this.aquecer(base));
       } finally {
-        if (animal) definirDetalhe(1);
+        if (leve) definirDetalhe(1);
       }
       return null;
     }

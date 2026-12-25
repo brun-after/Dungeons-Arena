@@ -74,8 +74,11 @@ export const CHEFES: Readonly<Record<string, Chefe>> = {
   almirante_dos_ventos: deFilo('almirante_dos_ventos'),
   harpia_soberana: deFilo('harpia_soberana'),
   // 24/12/2026 (D-243): os guardiões humanoides de O Último Sino (filo/sino-a.ts e sino-b.ts).
-  ...Object.fromEntries(Object.keys(HUMANOS_FILO).filter((m) => m.startsWith('sino_')).map((m) => [m, deFilo(m)])),
+  ...Object.fromEntries(Object.entries(HUMANOS_FILO).filter(([m, h]) => m.startsWith('sino_') && !h.comum).map(([m]) => [m, deFilo(m)])),
 };
+
+/** 25/12/2026 (D-245): os comuns de corpo de gente que aparecem em 3D ao vivo, pelo modelo (o Ceifa-luz). */
+export const COMUNS_VIVOS: Readonly<Record<string, Chefe>> = Object.fromEntries(Object.entries(HUMANOS_FILO).filter(([, h]) => h.comum).map(([m]) => [m, deFilo(m)]));
 
 /** Marco 45 (D-182): os chefes de geometria (os dragões e a Mãe-Colmeia), pelo preset: o modelo em filo/index.ts. */
 export const CHEFES_DE_GEOMETRIA: Readonly<Record<string, string>> = {

@@ -9,6 +9,7 @@ import * as B from './humanos-b';
 import * as C from './humanos-c';
 import * as S from './sino-a';
 import * as T from './sino-b';
+import { ceifaLuz } from './sino-ceifaluz';
 
 export type Traje = 'ranger_m' | 'ranger_f' | 'campones_m' | 'campones_f' | 'nu_m';
 /** O jeito de golpear: a espada, a magia, o zumbi (garra), o soco, o arco e o arremesso. 24/12/2026 (D-243): e a arma
@@ -25,6 +26,8 @@ export interface HumanoDeFilo {
   emissao?: number;
   jeito: Jeito;
   veste: (ossos: Ossos) => PecaSombria;
+  /** 25/12/2026 (D-245): a criatura comum que também aparece em 3D ao vivo (as de Filo comuns são placas do atlas). */
+  comum?: boolean;
   /** O quadro do atlas maior que o padrão (os grandes). */
   quadro?: { largura: number; altura: number; baixo: number };
 }
@@ -89,6 +92,7 @@ export const HUMANOS_FILO: Readonly<Record<string, HumanoDeFilo>> = {
   sino_estandarte: { traje: 'ranger_m', altura: 1.55, largura: 1.1, pele: 0x0c0b0e, roupa: 0x0c0b0e, jeito: 'pesada', veste: T.oitavaBandeira, quadro: IMENSO },
   sino_barqueira: { traje: 'ranger_f', altura: 1.5, pele: 0x2a7a88, roupa: 0x0c5a64, jeito: 'pesada', veste: T.neris, quadro: IMENSO },
   sino_vaelthor: { traje: 'ranger_m', altura: 1.95, largura: 1.15, pele: 0x0e0c14, roupa: 0x28224e, jeito: 'pesada', veste: T.vaelThor, quadro: COLOSSAL },
+  sino_ceifaluz: { traje: 'ranger_m', altura: 1.22, pele: 0x070308, roupa: 0x3a0a1c, jeito: 'pesada', comum: true, veste: ceifaLuz, quadro: { largura: 3.4, altura: 3.2, baixo: 0.9 } },
 };
 
 /** Os clipes da UAL do golpe de cada jeito (o resto é o do humano). */
