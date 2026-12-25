@@ -211,14 +211,15 @@ tabela('XP por minuto nos níveis 20 a 30 (build focada, equipamento raro)', ['C
 const alto = metas.nivelAlto;
 const corpoAlto: string[][] = [];
 for (const classe of CLASSES) for (const nivel of alto.niveis) {
-  const r = SEMENTES.slice(0, 2).flatMap((s) => sequencia(classe, nivel, metas.comuns, s, 'normal', equipar('raro')));
+  // 25/12/2026 (D-246): com 2 sementes, a mediana do Mago no 100 ia de 1,8 a 3 s por poucos pontos de bônus (3,3 com as 8).
+  const r = SEMENTES.flatMap((s) => sequencia(classe, nivel, metas.comuns, s, 'normal', equipar('raro')));
   const vitorias = (100 * r.filter((x) => x.venceu).length) / r.length;
   const tempo = mediana(r.map((x) => x.tempoS));
   conferir(`nível ${String(nivel)}: ${classe} vence os comuns`, vitorias, alto.vitoriasMinPct, 100, '%');
   conferir(`nível ${String(nivel)}: ${classe}, tempo no comum`, tempo, alto.tempoMinS, alto.tempoMaxS, ' s');
   corpoAlto.push([classe, String(nivel), `${br(vitorias)}%`, br(tempo)]);
 }
-tabela('Níveis altos (equipamento raro do nível, Normal, duas sementes)', ['Classe', 'Nível', 'Vitórias', 'Tempo no comum (s)'], corpoAlto);
+tabela('Níveis altos (equipamento raro do nível, Normal)', ['Classe', 'Nível', 'Vitórias', 'Tempo no comum (s)'], corpoAlto);
 const taxas = alto.ritmoNiveis.map((n) => mediana(CLASSES.map((c) => SEMENTES.reduce((s, x) => s + economiaPorMinuto(c, n, x, metas.comuns, 'normal', equipar('raro')).xp, 0) / SEMENTES.length)));
 const taxaEm = (n: number): number => {
   const i = Math.max(0, alto.ritmoNiveis.findLastIndex((x) => x <= n));

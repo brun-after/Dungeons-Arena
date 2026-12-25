@@ -7006,6 +7006,48 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
+## D-246 — O bônus de dano do nível em linha reta, por classe (25/12/2026)
+
+**Pedido.** O bônus fixo do golpe crescia por uma curva única (`balance.poderBase.curvaBonus`), rápida até o 10 e quase
+parada depois do 30 (0,3 por nível), e cada classe só a reduzia por uma porcentagem (`poderPct`). O pedido foi crescer nível
+a nível até o 100, em linha reta, com uma razão por classe que possa acelerar ou frear a partir de certo nível.
+
+**A reta de cada classe** (`classes.json → bonusDoNivel`): `inicio` é o bônus no nível 1, e cada par `[desde, razao]` de
+`porNivel` diz quanto a classe ganha por nível a partir dali. A conta é de `combat/poder-base.ts → bonusDaReta`. A curva
+única e o `poderPct` saíram.
+
+| Classe | Nível 1 | Ganho por nível | 10 | 30 | 50 | 100 (antes) |
+|---|---|---|---|---|---|---|
+| Guerreiro | 14 | 3 até o 10, 1,1 até o 50, depois 0,9 | 41 | 63 | 85 | 130 (86) |
+| Mago | 14 | 2,9 até o 10, 0,9 até o 40, depois 1,2 | 40 | 58 | 79 | 139 (86) |
+| Arqueiro | 14 | 3,6 até o 10, 1,5 até o 40, depois 1,1 | 46 | 76 | 102 | 157 (75) |
+| Necromante | 14 | 3,4 até o 10, depois 2 | 44 | 84 | 124 | 224 (86) |
+| Druida | 8 | 2 até o 10, 3 até o 20, depois 1,4 | 26 | 70 | 98 | 168 (51) |
+| Alquimista | 13 | 3 até o 10, depois 1,1 | 40 | 62 | 84 | 139 (82) |
+| Artífice | 13 | 3 até o 10, depois 0,95 | 40 | 59 | 78 | 125 (82) |
+
+O primeiro trecho é íngreme em todas porque a vida das criaturas mais que triplica do 1 ao 10: uma reta única desde o nível 1
+deixaria os níveis 10 a 30 mais fracos do que eram. A razão nunca é negativa (o leitor das classes recusa).
+
+**Os mortos do Necromante** não usavam o bônus: a força deles era 8 mais meio ponto por nível. Agora começam em
+`balance.necromancia.poderInicial` (8) e ganham `poderDaRetaPct`% (40) do que a reta do dono ganhou desde o nível 1:
+20 no nível 10 (eram 13), 36 no 30 (eram 23) e 92 no 100 (eram 58), mais a Inteligência, como antes. Vale para o ataque
+básico deles e para o adicional das magias em hordas pequenas; a parcela de 10% da magia original do monstro não muda.
+
+**A vida das criaturas** crescia pela metade depois do 30 (`rendimentoAcima`, D-127). Só com o bônus maior, o inimigo comum
+do nível 100 cairia em 1,3 s nas mãos do Guerreiro. As faixas de Constituição sem fim ganham `reto` em
+`balance.inimigos.crescimento` e contam todo nível: o goblin vai de 1.279 para 1.591 no 50 e de 2.059 para 3.151 no 100.
+Até o 30 nada muda, e o ataque das criaturas segue com o rendimento de antes. As árvores do Mundo, que usam a mesma vida, e
+os chefes acompanham.
+
+**O que não muda.** A rolagem e a potência pelo nível são as mesmas para todas as classes. O personagem sem ficha do PvP do
+Livre não usa este bônus; ali, só os mortos do Necromante mudam de força.
+
+**A medida.** Os tempos de luta das simulações saltam com poucos pontos de bônus, e duas medidas usavam poucas sementes: o
+inimigo comum em `tests/sim/ritmo.test.ts` (3) e os níveis altos do `npm run balancear` (2). As duas passam para as 8 do
+relatório, com as mesmas metas. O ponto de partida pedido para o Mago (2,8 até o 10) e o Artífice (1 depois do 10) deixava
+duas metas fora por pouco, o comum do nível 10 e o duelo de estilos do 60; por isso eles saem com 2,9 e 0,95.
+
 ## D-245 — As criaturas comuns de O Último Sino no estilo dos guardiões (25/12/2026)
 
 **O problema.** Com os dez guardiões refeitos (D-243), as seis criaturas comuns da campanha ficaram sozinhas no desenho
@@ -8398,40 +8440,3 @@ tenham andares ligados por escadas.
 
 **Fora.** A fachada da estrutura no exterior continua a porta de antes (a escada aparece já dentro, ao lado da
 chegada). O caminho por região do servidor (D-208) segue sem uso, até o contínuo rodar na VM.
-
-## D-246 — O bônus de dano do nível em linha reta, por classe (25/12/2026)
-
-**Pedido.** O bônus fixo do golpe crescia por uma curva única (`balance.poderBase.curvaBonus`), rápida até o 10 e quase
-parada depois do 30 (0,3 por nível), e cada classe só a reduzia por uma porcentagem (`poderPct`). O pedido foi crescer nível
-a nível até o 100, em linha reta, com uma razão por classe que possa acelerar ou frear a partir de certo nível.
-
-**A reta de cada classe** (`classes.json → bonusDoNivel`): `inicio` é o bônus no nível 1, e cada par `[desde, razao]` de
-`porNivel` diz quanto a classe ganha por nível a partir dali. A conta é de `combat/poder-base.ts → bonusDaReta`. A curva
-única e o `poderPct` saíram.
-
-| Classe | Nível 1 | Ganho por nível | 10 | 30 | 50 | 100 (antes) |
-|---|---|---|---|---|---|---|
-| Guerreiro | 14 | 3 até o 10, 1,1 até o 50, depois 0,9 | 41 | 63 | 85 | 130 (86) |
-| Mago | 14 | 2,8 até o 10, 0,9 até o 40, depois 1,2 | 39 | 57 | 78 | 138 (86) |
-| Arqueiro | 14 | 3,6 até o 10, 1,5 até o 40, depois 1,1 | 46 | 76 | 102 | 157 (75) |
-| Necromante | 14 | 3,4 até o 10, depois 2 | 44 | 84 | 124 | 224 (86) |
-| Druida | 8 | 2 até o 10, 3 até o 20, depois 1,4 | 26 | 70 | 98 | 168 (51) |
-| Alquimista | 13 | 3 até o 10, depois 1,1 | 40 | 62 | 84 | 139 (82) |
-| Artífice | 13 | 3 até o 10, depois 1 | 40 | 60 | 80 | 130 (82) |
-
-O primeiro trecho é íngreme em todas porque a vida das criaturas mais que triplica do 1 ao 10: uma reta única desde o nível 1
-deixaria os níveis 10 a 30 mais fracos do que eram. A razão nunca é negativa (o leitor das classes recusa).
-
-**Os mortos do Necromante** não usavam o bônus: a força deles era 8 mais meio ponto por nível. Agora começam em
-`balance.necromancia.poderInicial` (8) e ganham `poderDaRetaPct`% (40) do que a reta do dono ganhou desde o nível 1:
-20 no nível 10 (eram 13), 36 no 30 (eram 23) e 92 no 100 (eram 58), mais a Inteligência, como antes. Vale para o ataque
-básico deles e para o adicional das magias em hordas pequenas; a parcela de 10% da magia original do monstro não muda.
-
-**A vida das criaturas** crescia pela metade depois do 30 (`rendimentoAcima`, D-127). Só com o bônus maior, o inimigo comum
-do nível 100 cairia em 1,3 s nas mãos do Guerreiro. As faixas de Constituição sem fim ganham `reto` em
-`balance.inimigos.crescimento` e contam todo nível: o goblin vai de 1.279 para 1.591 no 50 e de 2.059 para 3.151 no 100.
-Até o 30 nada muda, e o ataque das criaturas segue com o rendimento de antes. As árvores do Mundo, que usam a mesma vida, e
-os chefes acompanham.
-
-**O que não muda.** A rolagem e a potência pelo nível são as mesmas para todas as classes. O personagem sem ficha do PvP do
-Livre não usa este bônus; ali, só os mortos do Necromante mudam de força.

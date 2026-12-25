@@ -23,12 +23,12 @@ describe('a reta do bônus por classe', () => {
     const tabela = Object.fromEntries(classes.map((c) => [c.id, [1, 10, 30, 50, 100].map((n) => bonus(c.id, n))]));
     expect(tabela).toEqual({
       guerreiro: [14, 41, 63, 85, 130],
-      mago: [14, 39, 57, 78, 138],
+      mago: [14, 40, 58, 79, 139],
       arqueiro: [14, 46, 76, 102, 157],
       necromante: [14, 44, 84, 124, 224],
       aventureiro: [8, 26, 70, 98, 168],
       alquimista: [13, 40, 62, 84, 139],
-      tecnoartifice: [13, 40, 60, 80, 130],
+      tecnoartifice: [13, 40, 59, 78, 125],
     });
   });
 
