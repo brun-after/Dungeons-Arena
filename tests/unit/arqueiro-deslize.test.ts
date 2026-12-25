@@ -42,15 +42,16 @@ describe('alcance do Arqueiro pela Mira firme (D-171)', () => {
 });
 
 describe('a Mira firme pelas skills de fora da classe (D-171)', () => {
-  it('a skill de fora enche um pedaço; a de classe e o básico, não', () => {
+  it('o básico e a skill de fora somam suas cargas de Mira, a de classe não (D-247)', () => {
     const j = arqueiro();
     j.mira = { desdeTick: 50 };
     const classe = obter(ctx.conteudo.classes.get('arqueiro'), 'classe').exclusivas[0];
     adiantarMiraPorSkill(ctx, j, obter(classe, 'exclusiva'), false, 50);
-    adiantarMiraPorSkill(ctx, j, j.ataqueBasico, true, 50);
     expect(fracaoMira(ctx, j, 50)).toBe(0);
+    adiantarMiraPorSkill(ctx, j, j.ataqueBasico, true, 50);
+    expect(fracaoMira(ctx, j, 50)).toBeCloseTo(arq.mira.porBasicoPct / 100, 2);
     adiantarMiraPorSkill(ctx, j, 'seta_arcana', false, 50);
-    expect(fracaoMira(ctx, j, 50)).toBeCloseTo(arq.mira.porSkillPct / 100, 1);
+    expect(fracaoMira(ctx, j, 50)).toBeCloseTo((arq.mira.porBasicoPct + arq.mira.porSkillPct) / 100, 2);
   });
 
   it('levar dano zera a barra sem o Inabalável', () => {
