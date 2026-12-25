@@ -66,6 +66,7 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?:
   delete p.formaDoador;
   delete p.formaDesdeTick;
   delete p.formaPrazoDesdeTick;
+  delete p.formaPausaTick;
   delete p.formaAteTick;
   delete p.giganteAteTick;
   delete p.mira;

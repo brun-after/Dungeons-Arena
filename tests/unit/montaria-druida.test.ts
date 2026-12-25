@@ -3,6 +3,10 @@ import { lerComando } from '../../src/arena/protocolo';
 import { estadoPublico } from '../../src/arena/estado-publico';
 import { aplicarPatch, GeradorDePatches } from '../../src/arena/patches';
 import { aplicarForma } from '../../src/combat/druida/formas';
+import { despertarPrimordial } from '../../src/combat/druida/gigante';
+import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
+import { aplicarBagagem, recolherBagagem } from '../../src/mundo/bagagem';
+import { formaDaSkill, textoDaForma } from '../../src/ui/nome-da-forma';
 import type { Comando } from '../../src/core/comandos';
 import { criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
@@ -15,7 +19,7 @@ import { criarProjecao } from '../../src/render/projecao';
 import { acaoMontaria, textoMontaria } from '../../src/ui/montaria-druida';
 import { tocarViagem } from '../../src/ui/viagem-necro';
 import { novoObjeto } from '../../src/world/objeto-novo';
-import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
+import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 function cena(mapa = SALA_ABERTA, desnivel?: 'subir' | 'descer') {
   const fase = faseDeTexto(mapa);
@@ -263,16 +267,113 @@ describe('Montaria em Druida aliado', () => {
     expect(patches.gerar(estadoPublico(estado)).entidades.alteradas.find(e => e.id === aliado.id)?.campos).toMatchObject({ montariaDruida: null });
   });
 
+  it('só o aceite pausa a forma e a barra, inclusive depois de descer, remontar e viajar', () => {
+    const { estado, ctx, druida, aliado, passo, interagir } = cena();
+    const lobo = resolverHabilidade(ctx, 'forma_lobo');
+    if (!lobo || !druida.formaAteTick) throw Error('Forma ausente');
+    const fim = druida.formaAteTick;
+    estado.tick = Math.floor(fim / 2) - 1;
+    interagir(aliado);
+    expect(druida.formaPausaTick).toBeUndefined();
+    interagir(druida);
+    const texto = textoDaForma(druida, estado.tick);
+    expect(texto).toContain('pausa');
+    const barra = formaDaSkill(ctx, druida, lobo, estado.tick);
+    expect(barra.duracao).toBe(0.5);
+    estado.tick = fim + 60;
+    passo(druida, { t: 'movimentoClasse', botao: 0 });
+    expect(montadoNoDruida(aliado)).toBe(true);
+    interagir(aliado);
+    passo();
+    expect(textoDaForma(druida, estado.tick)).toBe(texto);
+    interagir(aliado);
+    interagir(druida);
+    expect(formaDaSkill(ctx, druida, lobo, estado.tick)).toEqual(barra);
+    const destino = cena();
+    aplicarBagagem(destino.estado, ctx, destino.druida, recolherBagagem(estado, druida), 120);
+    destino.passo();
+    expect(textoDaForma(destino.druida, destino.estado.tick)).toBe(texto);
+    expect(formaDaSkill(ctx, destino.druida, lobo, destino.estado.tick)).toEqual(barra);
+  });
+
+  it('a cura comum mantém a pausa no cliente e desfazer a forma limpa a pausa', () => {
+    const { estado, druida, aliado, passo, interagir } = cena();
+    comKit(druida, ['forma_lobo', 'forma_urso', 'curar']);
+    druida.hp = Math.floor(druida.hpMax / 2);
+    const patches = new GeradorDePatches();
+    let cliente = estadoPublico(estado);
+    patches.gerar(cliente);
+    interagir(aliado);
+    interagir(druida);
+    const mana = druida.mana;
+    passo(druida, { t: 'usarHabilidade', id: 'curar' });
+    expect(druida.mana).toBeLessThan(mana);
+    cliente = aplicarPatch(cliente, patches.gerar(estadoPublico(estado)));
+    expect(cliente.entidades.find(e => e.id === druida.id)?.formaPausaTick).toBeDefined();
+    expect(montadoNoDruida(aliado)).toBe(true);
+    passo(druida, { t: 'usarHabilidade', id: 'forma_lobo' });
+    cliente = aplicarPatch(cliente, patches.gerar(estadoPublico(estado)));
+    const humano = cliente.entidades.find(e => e.id === druida.id);
+    expect(humano?.formaCorpo).toBeNull();
+    expect(humano?.formaPausaTick).toBeUndefined();
+  });
+
+  it('uma tentativa recusada mantém a pausa e a outra skill de classe inicia o prazo da quimera', () => {
+    const { estado, druida, aliado, passo, interagir } = cena();
+    interagir(aliado);
+    interagir(druida);
+    passo(druida, { t: 'movimentoClasse', botao: 1, dx: 1, dy: 0 });
+    passo(druida, { t: 'usarHabilidade', id: 'forma_urso' });
+    expect(druida.formaPausaTick).toBeDefined();
+    expect(montadoNoDruida(aliado)).toBe(true);
+    for (let i = 0; i < 100 && druida.movimentoClasse?.modo; i++) passo();
+    passo(druida, { t: 'usarHabilidade', id: 'forma_urso' });
+    expect(druida.formaDoador).toBe('urso');
+    expect(druida.formaPausaTick).toBeUndefined();
+    expect(montadoNoDruida(aliado)).toBe(false);
+    if (!druida.formaAteTick) throw Error('Quimera sem prazo');
+    estado.tick = druida.formaAteTick;
+    passo();
+    expect(druida.formaCorpo).toBe('urso');
+    expect(druida.formaDoador).toBeNull();
+  });
+
+  it('na Forma Primordial o golpe de classe retoma o saldo sem trocar o corpo', () => {
+    const { estado, ctx, druida, aliado, passo, interagir } = cena();
+    interagir(aliado);
+    const saldo = (druida.formaAteTick ?? 0) - estado.tick;
+    interagir(druida);
+    estado.tick += saldo + 100;
+    despertarPrimordial(estado, ctx, druida, 2000, []);
+    passo();
+    expect(druida.formaPausaTick).toBeDefined();
+    const agora = estado.tick;
+    passo(druida, { t: 'usarHabilidade', id: 'forma_urso', alvo: { x: 6, y: 5 } });
+    expect(druida.formaPausaTick).toBeUndefined();
+    expect(druida.formaAteTick).toBe(agora + saldo);
+    expect(druida.formaCorpo).toBe('lobo');
+  });
+
+  it('um aceite no instante da expiração não recupera a forma', () => {
+    const { estado, druida, aliado, passo, interagir, aceitar } = cena();
+    interagir(aliado);
+    druida.formaAteTick = estado.tick;
+    passo(druida, aceitar);
+    expect(druida.formaCorpo).toBeNull();
+    expect(aliado.montariaDruida).toBeNull();
+  });
+
   it.each(['fim', 'morte', 'desconexao', 'saida', 'equipe'])('desmonta na mudança de estado do Druida ou passageiro (%s)', causa => {
     const { estado, druida, aliado, passo, interagir } = cena();
     interagir(aliado);
     interagir(druida);
-    if (causa === 'fim') druida.formaAteTick = estado.tick;
+    if (causa === 'fim') passo(druida, { t: 'usarHabilidade', id: 'forma_lobo' });
     if (causa === 'morte') druida.hp = 0;
     if (causa === 'desconexao') aliado.desconectada = true;
     if (causa === 'saida') estado.entidades = estado.entidades.filter(e => e !== druida);
     if (causa === 'equipe') aliado.equipe = 'outra';
     passo();
+    if (causa === 'fim' || causa === 'morte') expect(druida.formaPausaTick).toBeUndefined();
     expect(aliado.montariaDruida).toBeNull();
     if (causa !== 'saida') expect(druida.montariaDruida).toBeNull();
   });

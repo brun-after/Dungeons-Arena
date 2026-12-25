@@ -83,6 +83,8 @@ export function interagirMontaria(estado: EstadoJogo, ctx: ContextoSimulacao, at
   if (vinculo.papel !== 'druida' || vinculo.pedidoAteTick === null || estado.tick >= vinculo.pedidoAteTick
     || !parceiros(estado, ctx, outro, ator) || !aoAlcance(estado, ctx, outro, ator)) return;
   vincular(outro, ator, null);
+  // Um novo embarque não consome a pausa anterior nem salva uma forma já vencida.
+  if (ator.formaAteTick != null && estado.tick < ator.formaAteTick) ator.formaPausaTick ??= estado.tick;
   pararMovimento(outro);
   delete outro.seguindo;
   posicionar(outro, ator.px, ator.py);
