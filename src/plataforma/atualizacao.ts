@@ -1,7 +1,7 @@
 // Aviso de versão nova do app Android (marco 21, 23/10/2026, D-088). O APK leva o número da execução do workflow
 // (VITE_VERSAO_APP); a Release mais recente do GitHub se chama `android-vN` e traz o APK. Ao abrir o menu, o app
 // consulta a API pública do GitHub (sem conta, sem dado do jogador) e, se houver versão maior, mostra o
-// aviso. Só o plugin nativo baixa o APK e abre a confirmação do Android.
+// aviso. O plugin nativo baixa e valida o APK. O jogador também pode abrir o link oficial no navegador.
 
 import type { PluginListenerHandle } from '@capacitor/core';
 import { ehAppNativo } from './nativo';
@@ -12,6 +12,7 @@ const RELEASES = 'https://github.com/brun-after/Dungeons-Arena/releases/';
 export interface VersaoPublicada {
   versao: number;
   urlApk: string;
+  bytes?: number;
 }
 
 /** A versão deste APK (0 fora do app ou num build local sem número). */
@@ -36,8 +37,11 @@ export function lerRelease(json: unknown): VersaoPublicada | null {
   if (!publicada || !Array.isArray(r.assets)) return null;
   for (const a of r.assets as unknown[]) {
     if (typeof a !== 'object' || a === null) continue;
-    const { name, browser_download_url: url } = a as { name?: unknown; browser_download_url?: unknown };
-    if (name === 'dungeons-arena.apk' && url === publicada.urlApk) return publicada;
+    const { name, browser_download_url: url, size } = a as { name?: unknown; browser_download_url?: unknown; size?: unknown };
+    if (name === 'dungeons-arena.apk' && url === publicada.urlApk) {
+      if (typeof size === 'number' && Number.isSafeInteger(size) && size > 0) publicada.bytes = size;
+      return publicada;
+    }
   }
   return null;
 }
@@ -53,7 +57,10 @@ async function consultarPublicacao(): Promise<VersaoPublicada | null> {
     const resposta = await fetch(API_ULTIMA, {
       cache: 'no-store', signal: AbortSignal.timeout(5000), headers: { Accept: 'application/vnd.github+json' },
     });
-    if (resposta.ok) return lerRelease(await resposta.json());
+    if (resposta.ok) {
+      const publicada = lerRelease(await resposta.json());
+      if (publicada) return publicada;
+    }
   } catch { /* Tenta o endereço público pelo Android. */ }
   const { CapacitorHttp } = await import('@capacitor/core');
   const { status, headers } = await CapacitorHttp.get({
@@ -73,23 +80,34 @@ export async function procurarAtualizacao(): Promise<VersaoPublicada | null | un
   return atualizacaoDisponivel(versaoDoApp(), publicada);
 }
 
+/** Mesmo link estável do QR. Nunca usa uma URL recebida da API como destino do navegador. */
+export async function abrirApkOficial(): Promise<void> {
+  if (!ehAppNativo() || !versaoDoApp()) throw new Error('App indisponível');
+  const { Browser } = await import('@capacitor/browser');
+  await Browser.open({ url: RELEASES + 'latest/download/dungeons-arena.apk' });
+}
+
 interface AtualizacaoApp {
-  atualizar(opcoes: { versao: number }): Promise<void>;
-  addListener(evento: 'progresso', aoProgredir: (dados: { percentual: number }) => void): Promise<PluginListenerHandle>;
+  atualizar(opcoes: { versao: number; completo?: boolean }): Promise<void>;
+  addListener(evento: 'progresso', aoProgredir: (dados: { percentual?: number; bytesRede?: number }) => void): Promise<PluginListenerHandle>;
 }
 
 let plugin: AtualizacaoApp | undefined;
 
 /** A ponte recebe só a versão. O destino e a validação do pacote ficam no Android. */
-export async function baixarAtualizacao(versao: number, aoProgredir: (percentual: number) => void): Promise<void> {
+export async function baixarAtualizacao(versao: number, aoProgredir: (percentual: number) => void,
+  aoDimensionar?: (bytes: number) => void, completo = false): Promise<void> {
   if (!ehAppNativo() || !Number.isInteger(versao) || versao <= versaoDoApp() || versaoDoApp() === 0) {
     throw new Error('Versão indisponível');
   }
   const { registerPlugin } = await import('@capacitor/core');
   plugin ??= registerPlugin<AtualizacaoApp>('AtualizacaoApp');
-  const evento = await plugin.addListener('progresso', ({ percentual }) => { aoProgredir(percentual); });
+  const evento = await plugin.addListener('progresso', ({ percentual, bytesRede }) => {
+    if (bytesRede !== undefined) aoDimensionar?.(bytesRede);
+    if (percentual !== undefined) aoProgredir(percentual);
+  });
   try {
-    await plugin.atualizar({ versao });
+    await plugin.atualizar(completo ? { versao, completo } : { versao });
   } finally {
     await evento.remove().catch(() => undefined);
   }
