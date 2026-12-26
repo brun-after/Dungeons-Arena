@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.44 · **Data:** 26/12/2026
+**Versão:** 0.45 · **Data:** 26/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -142,6 +142,9 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - **Montagem em fatias** (D-241): o corpo que chega se monta entre os quadros (`render/vivos/montagem-em-fatias.ts`). Veste
   nova e cara é gerador (`Etapas`), com um `yield` entre pintar uma tela e tecer cada superfície; o GLB vem de
   `modelos-glb.ts`, compartilhado, então material se troca por cópia, nunca no lugar.
+- **Skin leve no jogo** (D-250): o detalhe do jogo é `paraOJogo()` (o retrato dos menus é o cheio). A veste de skin se monta dentro de
+  `naDensidadeDoJogo` (`skin-pano.ts`), e o cabelo do jogo é folha contínua com os fios pintados (`render/vivos/cabeleira.ts`), nunca um tubo
+  por mecha; rosto é uma superfície só, com os olhos e a boca pintados. `tests/unit/skins-no-jogo.test.ts` segura o peso.
 - **Fila do preparo** (D-244): programa de vídeo de personagem se pede só a `cena3d/fila-de-programas.ts` (`pedir`,
   `aquecer`), nunca a `compile`/`compileAsync` direto com o jogo andando. Poucos por vez, em três pacotes (corpo, roupa,
   detalhes), o mais perto primeiro, e nada anda no meio de um travamento (`ritmo-do-quadro.ts`). Quem não tem corpo é um
