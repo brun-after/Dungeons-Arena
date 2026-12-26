@@ -114,7 +114,8 @@ export function lancarMarcial(
     case 'redemoinho': {
       const c = campo(e, e, s.tick, 'giro', 1100, g.aura, h.raioArea, dano);
       c.golpe = g;
-      c.proximo = s.tick + ticksDe(200);
+      // Separa o primeiro pulso ofensivo do impacto inicial. O último com Frenesi ainda cabe nos 1.100 ms.
+      c.proximo = s.tick + ticksDe(p === 0 ? 250 : 200);
       if (p === 0) f.multDano *= 0.55;
       break;
     }

@@ -158,9 +158,7 @@ export interface Cena {
 }
 
 function div(classe: string): HTMLDivElement {
-  const el = document.createElement('div');
-  el.className = classe;
-  return el;
+  return Object.assign(document.createElement('div'), { className: classe });
 }
 
 // Entre Pixi, interface, WebGL e ícones o navegador precisa de uma nova tarefa para mostrar o progresso.

@@ -49,14 +49,10 @@ import { alcancavelMaisPerto, caminho, caminhoComCusto } from './navegacao';
 import { andarNoCanal } from '../combat/entrega/canal';
 
 export const VETOR_DIR: Readonly<Record<Dir8, readonly [number, number]>> = {
-  N: [0, -1],
-  NE: [1, -1],
-  E: [1, 0],
-  SE: [1, 1],
-  S: [0, 1],
-  SO: [-1, 1],
-  O: [-1, 0],
-  NO: [-1, -1],
+  N: [0, -1], NE: [1, -1],
+  E: [1, 0], SE: [1, 1],
+  S: [0, 1], SO: [-1, 1],
+  O: [-1, 0], NO: [-1, -1],
 };
 
 /** A escala da direção quantizada (o comando `mover` leva inteiros em ±ESCALA_RUMO). */
