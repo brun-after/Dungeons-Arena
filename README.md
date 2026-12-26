@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.88 · **Data:** 26/12/2026
+**Versão do documento:** 3.89 · **Data:** 26/12/2026
 **Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
+> - **3.89 (26/12/2026)** — A Sombra Rubra e a Muse Elf deixaram de pesar no jogo: têm menos polígonos que as outras classes, e o cabelo e o pano seguem ao vento. A Muse Elf tem um rosto de elfa, com nariz, lábios e olhos azuis (D-250).
 > - **3.88 (26/12/2026)** — Perto de casas, toldos e árvores, o seu personagem não fica mais azulado quando está à vista. O contorno aparece só na parte coberta, com a mesma força em todo o corpo (D-249).
 > - **3.87 (26/12/2026)** — Orango, a nova skin do Druida: um orangotango xamã que imita cada animal e ataca com a aura dele. Na Revoada, vira um bando de miniorangos; como Homem-corvo, vira fumaça ao andar. Em pé, o cajado ataca conforme a arma equipada (D-248).
 > - **3.86 (25/12/2026)** — Necromante, Arqueiro e Druida mais fortes contra grupos. A horda tem seis mortos, que ficam mais fortes até o nível 20. As skills do Arqueiro golpeiam na hora, e um toque derruba a Chuva de flechas em volta dele. O Druida que veste as duas quimeras da dupla em sequência anda e bate mais rápido (D-247).

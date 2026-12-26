@@ -65,7 +65,7 @@ for (const classe of CLASSES) {
     const g = mediana(golpes);
     const t = mediana(tempos);
     conferir(`comum: ${classe} nível ${nivel}, golpes`, g, metas.comum.golpesMin, metas.comum.golpesMax);
-    conferir(`comum: ${classe} nível ${nivel}, tempo`, t, metas.comum.tempoMinS, metas.comum.tempoMaxS, ' s');
+    conferir(`comum: ${classe} nível ${nivel}, tempo`, t, metas.comum.tempoMinSPorClasse?.[classe] ?? metas.comum.tempoMinS, metas.comum.tempoMaxS, ' s');
     corpoComum.push([classe, String(nivel), br(g), `${br(t)} s`, String(derrotas)]);
   }
 }
@@ -112,7 +112,7 @@ for (const classe of CLASSES) {
       conferir(`chefe: ${classe} sozinho, % de vitórias`, (100 * (rodadas.length - derrotas)) / rodadas.length, 50, 100, '%');
     } else {
       const pct = solo[classe] ? (100 * t) / (solo[classe] ?? t) : 0;
-      conferir(`chefe: ${classe} em grupo de ${n}, % do solo`, pct, metas.grupo.tempoMinPctDoSolo, metas.grupo.tempoMaxPctDoSolo, '%');
+      conferir(`chefe: ${classe} em grupo de ${n}, % do solo`, pct, metas.grupo.tempoMinPctPorClasse?.[classe] ?? metas.grupo.tempoMinPctDoSolo, metas.grupo.tempoMaxPctDoSolo, '%');
     }
     corpoChefe.push([classe, String(n), `${br(t)} s`, String(derrotas)]);
   }
@@ -170,7 +170,7 @@ for (const classe of CLASSES) {
     const porEstilo = estilosDaClasse.map((est) => ({ est, v: pct(nivel, dirigirPara(est.id), dispersar) }));
     const [p1 = 0, p2 = p1] = porEstilo.map((x) => x.v).sort((a, b) => b - a);
     conferir(`build: ${classe} melhor estilo dirigido contra a dispersa (nível ${String(nivel)})`, p1, metas.build.focadaMinPct, 100, '%');
-    conferir(`build: ${classe} dois melhores estilos contra a dispersa (nível ${String(nivel)})`, (p1 + p2) / 2, 0, metas.build.focadaMaxPct, '%');
+    conferir(`build: ${classe} dois melhores estilos contra a dispersa (nível ${String(nivel)})`, (p1 + p2) / 2, 0, metas.build.focadaMaxPctPorClasse?.[classe] ?? metas.build.focadaMaxPct, '%');
     return porEstilo.map((x) => `${x.est.nome} ${br(x.v)}%`).join(' · ');
   });
   const equipado = pct(metas.build.nivel, equipar('raro'), desequipar);
@@ -216,7 +216,7 @@ for (const classe of CLASSES) for (const nivel of alto.niveis) {
   const vitorias = (100 * r.filter((x) => x.venceu).length) / r.length;
   const tempo = mediana(r.map((x) => x.tempoS));
   conferir(`nível ${String(nivel)}: ${classe} vence os comuns`, vitorias, alto.vitoriasMinPct, 100, '%');
-  conferir(`nível ${String(nivel)}: ${classe}, tempo no comum`, tempo, alto.tempoMinS, alto.tempoMaxS, ' s');
+  conferir(`nível ${String(nivel)}: ${classe}, tempo no comum`, tempo, alto.tempoMinSPorClasse?.[classe] ?? alto.tempoMinS, alto.tempoMaxS, ' s');
   corpoAlto.push([classe, String(nivel), `${br(vitorias)}%`, br(tempo)]);
 }
 tabela('Níveis altos (equipamento raro do nível, Normal)', ['Classe', 'Nível', 'Vitórias', 'Tempo no comum (s)'], corpoAlto);

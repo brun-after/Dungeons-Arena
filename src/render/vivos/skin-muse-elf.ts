@@ -2,8 +2,8 @@
 // (skin-muse-elf-medidas.ts), no mesmo processo da Sombra Rubra: as alturas passam da arte ao rig por marcos (chão,
 // joelho, virilha, ombro e queixo) e os tamanhos e o lado usam a altura do rig. O desenho vai espelhado no lado: na
 // arte o arco está na mão esquerda, aqui na direita, que é a dos golpes. As peças:
-// - o rosto claro com os olhos azuis, o cabelo louro comprido que desce às costas e voa para o lado livre, e a franja
-//   repartida;
+// - o rosto claro com os olhos azuis (skin-muse-elf-rosto.ts), o cabelo louro comprido que desce às costas e voa para o
+//   lado livre, e a franja repartida (skin-muse-elf-cabelo.ts);
 // - o elmo: o diadema de ouro com a pedra rubra na testa, as asinhas de penas brancas e douradas nas têmporas e a crista;
 // - o peitoral de prata com as gavinhas de ouro, as taças azul-aço de borda dourada e os chevrons dourados da barriga;
 // - as ombreiras em camadas com os espinhos, as braçadeiras com a ponta no cotovelo e as luvas de ouro;
@@ -15,17 +15,19 @@
 // escondido.
 
 import * as THREE from 'three';
-import { altura as alturaNaArte, ASAS, CABELO, CAPA, lado as ladoNaArte, MARCOS, PECAS, RAIZ_DAS_ASAS, tam } from './skin-muse-elf-medidas';
+import { cabelo, type Cabeca } from './skin-muse-elf-cabelo';
+import { altura as alturaNaArte, ASAS, CAPA, lado as ladoNaArte, MARCOS, PECAS, RAIZ_DAS_ASAS, tam } from './skin-muse-elf-medidas';
+import { rostoDaMuseElf } from './skin-muse-elf-rosto';
 import { materiaisDaMuseElf, type MateriaisDaMuseElf as M } from './skin-muse-elf-texturas';
 import type { Ossos, PecaSombria } from './sombrio-base';
-import { aoLongo, Corpo, sorteio, V } from './sombrio-base';
+import { aoLongo, Corpo, seg, V } from './sombrio-base';
 import { eixosDoCorpo, mao, mix, pesosDoManto, suave, type Eixos } from './skin-ceifador';
-import { lamina, mecha, superficie, type Anel } from './skin-pano';
+import { lamina, naDensidadeDoJogo, superficie, type Anel } from './skin-pano';
 
 type Obj = THREE.Object3D;
 
 // ---------- a régua: da arte para o rig ----------
-interface Regua {
+export interface Regua {
   /** A altura do rig de uma altura da arte (y em px), por marcos. */
   y: (yArte: number) => number;
   /** Um tamanho em px da arte no rig. */
@@ -366,109 +368,20 @@ function asas(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
 }
 
 // ---------- a cabeça, o cabelo e o elmo ----------
-interface Cabeca { centro: THREE.Vector3; raio: number }
-/** A cabeça: o crânio de cabelo, o rosto claro na frente com os olhos azuis e a boca. */
+/** A cabeça: o crânio de cabelo, recuado, e na frente o rosto numa superfície só (skin-muse-elf-rosto.ts, D-250). */
 function cabeca(c: Corpo, R: Regua, m: M, extras: Obj[]): Cabeca {
   const cab = c.p('Head');
   const raio = R.t(PECAS.cabeca[2] - PECAS.cabeca[0]) * 0.5;
   const centro = V(cab.x, (R.y(MARCOS.queixo) + R.y(PECAS.cabeca[1])) / 2 - 0.03 * c.u, cab.z + 0.012 * c.u);
   const g = new THREE.Group();
   g.position.copy(centro);
-  const cranio = new THREE.Mesh(new THREE.SphereGeometry(raio, 28, 18), m.cranio);
-  cranio.scale.set(0.9, 1.08, 1);
-  g.add(cranio);
-  // o rosto: a frente da esfera, um pouco maior, do alto da testa ao queixo
-  const rosto = new THREE.Mesh(new THREE.SphereGeometry(raio * 1.01, 28, 16, Math.PI / 2 - 0.95, 1.9, Math.PI / 2 - 0.55, Math.PI / 2 + 0.55), m.pele);
-  rosto.scale.copy(cranio.scale);
-  g.add(rosto);
-  const naFrente = (lado: number, el: number, d = 1.02) => V(Math.sin(lado) * Math.cos(el) * 0.9, Math.sin(el) * 1.08, Math.cos(lado) * Math.cos(el)).multiplyScalar(raio * d);
-  const elOlho = Math.asin((R.y(MARCOS.olhos) - centro.y) / (raio * 1.08));
-  for (const s of [1, -1]) {
-    const olho = new THREE.Mesh(new THREE.SphereGeometry(raio * 0.1, 10, 8), m.olho);
-    olho.scale.set(1.3, 0.75, 0.3);
-    olho.position.copy(naFrente(s * 0.36, elOlho));
-    olho.lookAt(olho.position.clone().multiplyScalar(2));
-    g.add(olho);
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(raio * 0.06, 8, 6), m.iris);
-    iris.scale.set(1, 1, 0.3);
-    iris.position.copy(naFrente(s * 0.36, elOlho, 1.045));
-    g.add(iris);
-  }
-  const boca = new THREE.Mesh(new THREE.BoxGeometry(raio * 0.22, raio * 0.04, raio * 0.04), m.boca);
-  boca.position.copy(naFrente(0, elOlho - 0.62, 1.0));
-  g.add(boca);
+  const cranio = new THREE.Mesh(new THREE.SphereGeometry(raio, seg(28, 16), seg(18, 10)), m.cranio);
+  // acaba na altura da boca: mais embaixo ele aparecia dos lados do queixo
+  cranio.scale.set(0.82, 0.8, 0.84);
+  cranio.position.set(0, raio * 0.26, -raio * 0.2);
+  g.add(cranio, rostoDaMuseElf(raio));
   c.prender('Head', g, extras);
   return { centro, raio };
-}
-
-/** Um caminho de mecha: da raiz à ponta, ondulando, com a ponta caindo (`queda`). */
-function caminho(raiz: THREE.Vector3, ponta: THREE.Vector3, onda: number, fase: number, queda: number): THREE.Vector3[] {
-  return Array.from({ length: 9 }, (_, k) => {
-    const t = k / 8;
-    return raiz.clone().lerp(ponta, t).add(V(Math.sin(t * Math.PI * 1.4 + fase) * onda * t, -queda * t * t, Math.cos(t * Math.PI * 1.2 + fase) * onda * 0.5 * t));
-  });
-}
-
-/**
- * O cabelo louro: a franja repartida que emoldura o rosto, as mechas que caem nos ombros pela frente, a cascata das
- * costas até o meio do corpo e as que voam para o lado livre (+x), como na arte.
- */
-function cabelo(c: Corpo, e: Eixos, R: Regua, m: M, h: Cabeca, extras: Obj[]): void {
-  const r = sorteio(1501);
-  const { centro, raio } = h;
-  const naEsfera = (az: number, el: number, d = 1) => centro.clone().add(V(Math.sin(az) * Math.cos(el) * 0.9, Math.sin(el) * 1.08, Math.cos(az) * Math.cos(el)).multiplyScalar(raio * d));
-  // a franja: da risca no alto, para os dois lados, cobrindo a testa e descendo pelas têmporas
-  for (let i = 0; i < 70; i++) {
-    const s = i % 2 === 0 ? 1 : -1;
-    const az0 = s * (0.05 + r() * 0.12), el0 = 1.0 + r() * 0.2;
-    const ate = r();
-    const az1 = s * mix(0.35, 1.25, ate), el1 = mix(0.42, -0.35, Math.pow(ate, 1.3)) + (r() - 0.5) * 0.1;
-    const pts = Array.from({ length: 9 }, (_, k) => {
-      const t = k / 8;
-      return naEsfera(mix(az0, az1, Math.pow(t, 0.75)), mix(el0, el1, Math.pow(t, 1.5)), 1.03 + 0.06 * t);
-    });
-    extras.push(mecha(pts, R.t(22 + r() * 10), R.t(5), 'Head', m.cabelo, 0.3, pts[4]?.clone().sub(centro).normalize() ?? V(0, 1, 0)));
-  }
-  // a franja da testa: da risca, em arco, até um pouco acima dos olhos, mais curta no meio
-  const elOlhos = Math.asin(Math.max(-1, Math.min(1, (R.y(MARCOS.olhos) - centro.y) / (raio * 1.08))));
-  for (let i = 0; i < 36; i++) {
-    const s = i % 2 === 0 ? 1 : -1, t0 = r();
-    const az0 = s * (0.04 + r() * 0.08), az1 = s * mix(0.08, 0.75, t0);
-    const el1 = elOlhos + mix(0.32, 0.12, t0) + (r() - 0.5) * 0.06;
-    const pts = Array.from({ length: 8 }, (_, k) => {
-      const t = k / 7;
-      return naEsfera(mix(az0, az1, Math.pow(t, 0.9)), mix(1.15, el1, Math.pow(t, 0.8)), 1.04 + 0.04 * Math.sin(t * Math.PI));
-    });
-    extras.push(mecha(pts, R.t(18 + r() * 8), R.t(4), 'Head', m.cabelo, 0.2, pts[4]?.clone().sub(centro).normalize() ?? V(0, 1, 0)));
-  }
-  // a capa de mechas sobre o crânio, penteada da risca para trás
-  for (let i = 0; i < 120; i++) {
-    const az = (r() - 0.5) * Math.PI * 1.7 + Math.PI, el = 0.1 + r() * 1.35;
-    const de = naEsfera(az * 0.2 * (r() < 0.5 ? 1 : -1), 1.25, 1.0);
-    const para = naEsfera(az, el - 0.5, 1.06);
-    extras.push(mecha(caminho(de, para, 0.004 * c.u, r() * 6, 0.004 * c.u), R.t(26), R.t(6), 'Head', m.cabelo, 0.25, para.clone().sub(centro).normalize()));
-  }
-  // as mechas da frente: das têmporas pelos ombros até o peito
-  const yPeito = R.y(MARCOS.peito);
-  for (let i = 0; i < 16; i++) {
-    const s = i % 2 === 0 ? 1 : -1;
-    const raiz = naEsfera(s * (1.2 + r() * 0.3), 0.1 + r() * 0.3, 1.02);
-    const ponta = V(s * (e.rx(yPeito) * (0.55 + r() * 0.3)), yPeito - r() * 0.06 * c.u, e.zDe(yPeito) + e.rz(yPeito) * 0.7);
-    extras.push(mecha(caminho(raiz, ponta, 0.012 * c.u, r() * 6, 0.01 * c.u), R.t(30), R.t(8), 'Head', m.cabelo, 0.9, V(s, 0, 0.6).normalize()));
-  }
-  // a cascata das costas e as que voam para o lado livre (+x)
-  const yCostas = R.y(CABELO.costas);
-  for (let i = 0; i < 90; i++) {
-    const az = Math.PI + (r() - 0.5) * 2.4, el = -0.2 + r() * 0.9;
-    const raiz = naEsfera(az, el, 0.98);
-    const livre = r() < 0.4;
-    const ponta = livre
-      ? V(R.x(mix(CABELO.pontas.x0, CABELO.pontas.x1, r())) * 0.9, R.y(mix(CABELO.pontas.y0, CABELO.pontas.y1, r())), centro.z - raio * (0.6 + r() * 0.8))
-      : V(Math.sin(az) * raio * (0.8 + r() * 1.4), mix(yCostas, R.y(MARCOS.ombro), r() * 0.45), centro.z - raio * (1.2 + r() * 0.6));
-    const grossa = r() < 0.55;
-    extras.push(mecha(caminho(raiz, ponta, (0.015 + r() * 0.025) * c.u, r() * 6, (0.02 + r() * 0.04) * c.u),
-      R.t(grossa ? 34 : 20), R.t(grossa ? 9 : 5), 'Head', m.cabelo, 0.8 + r() * 0.4, V(0, 0, -1)));
-  }
 }
 
 /** O elmo: o diadema de ouro na testa com a pedra rubra, a ponta do meio, a crista e as asinhas de penas das têmporas. */
@@ -525,16 +438,18 @@ export function vesteDaMuseElf(ossos: Ossos): PecaSombria {
   const R = regua(c, e);
   const m = materiaisDaMuseElf();
   const extras: Obj[] = [];
-  tronco(c, e, R, m, extras);
-  peitoral(c, e, R, m, extras);
-  tassetes(c, e, R, m, extras);
-  bracos(c, R, m, extras);
-  ombreiras(c, R, m, extras);
-  pernas(c, R, m, extras);
-  capa(c, e, R, m, extras);
-  asas(c, e, R, m, extras);
-  const h = cabeca(c, R, m, extras);
-  cabelo(c, e, R, m, h, extras);
-  elmo(c, R, m, h, extras);
+  naDensidadeDoJogo(() => {
+    tronco(c, e, R, m, extras);
+    peitoral(c, e, R, m, extras);
+    tassetes(c, e, R, m, extras);
+    bracos(c, R, m, extras);
+    ombreiras(c, R, m, extras);
+    pernas(c, R, m, extras);
+    capa(c, e, R, m, extras);
+    asas(c, e, R, m, extras);
+    const h = cabeca(c, R, m, extras);
+    cabelo(c, e, R, m, h, extras);
+    elmo(c, R, m, h, extras);
+  });
   return { extras, esconder: '.' };
 }
