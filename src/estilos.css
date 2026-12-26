@@ -173,6 +173,8 @@ body.toque .so-toque {
 
 /* Faixa de controles de toque (§4.8) */
 .faixa-controles {
+  container-type: inline-size;
+  --espaco-movimentos: 56px;
   position: absolute;
   left: 0;
   right: 0;
@@ -210,25 +212,65 @@ body.toque .faixa-controles {
    Marco 24 (25/10/2026): mais 60 px, para as skills de classe à esquerda da 3 e da 4. */
 .coluna.centro {
   position: absolute;
-  right: calc(251.5px + var(--seguro-dir));
+  right: calc(251.5px + var(--espaco-movimentos) + var(--seguro-dir));
   bottom: calc(18px + var(--seguro-base));
-  height: 56px;
-  flex-direction: row;
+  /* Reserva espaço para o direcional e a roda antes de quebrar a fileira. */
+  width: clamp(56px, 100cqw - 532px, 168px);
+  height: auto;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
   gap: 8px;
-}
-
-@media (max-width: 480px) and (orientation: portrait) {
-  .coluna.centro {
-    right: calc(23.5px + var(--seguro-dir));
-    bottom: calc(190px + var(--seguro-base));
-  }
 }
 
 /* A coluna direita ancora o ataque e a roda de habilidades em volta dele (§4.6). */
 .coluna.direita {
   grid-column: 3;
   position: relative;
+  right: var(--espaco-movimentos);
   display: block;
+}
+
+/* O principal fica embaixo, ao alcance do polegar sem soltar o direcional. */
+.coluna.direita .movimentos-classe {
+  position: absolute;
+  right: calc(12px - var(--espaco-movimentos));
+  bottom: 18px;
+  flex-direction: column-reverse;
+  margin: 0;
+}
+
+/* Em telas estreitas a fileira fica acima da roda, com o principal à direita. */
+@container (max-width: 565px) {
+  .coluna.centro {
+    left: calc(12px + var(--seguro-esq));
+    right: auto;
+    bottom: calc(166px + var(--seguro-base));
+    width: auto;
+  }
+  .coluna.direita { right: 0; }
+  .coluna.direita .movimentos-classe {
+    right: 12px;
+    bottom: 210px;
+    flex-direction: row-reverse;
+  }
+  .coluna.esquerda .centralizar {
+    position: absolute;
+    left: var(--seguro-esq);
+    bottom: calc(230px + var(--seguro-base));
+  }
+}
+
+/* Preserva os 48 px dos movimentos mesmo com pouco espaço entre a roda e o direcional. */
+@container (max-width: 410px) {
+  .coluna.esquerda { padding-left: 8px; }
+  .coluna.esquerda .joystick,
+  .coluna.esquerda .dpad { zoom: 0.8; }
+  .coluna.direita { --escala-roda: 0.9; }
+}
+
+@container (max-width: 348px) {
+  .coluna.centro { bottom: calc(150px + var(--seguro-base)); }
+  .coluna.direita { --escala-roda: 0.8; }
 }
 
 .coluna.direita .botao-acao.ataque {
@@ -3113,23 +3155,6 @@ body.toque .botao-habilidade.de-classe {
   display: flex;
   gap: 6px;
   margin-left: 10px;
-  /* 14/11/2026: centrados com o direcional (como o botão único era); no topo da coluna cobriam a célula ao lado do
-     jogador no celular em pé e o toque no mapa caía no botão (e2e fases-vivas). */
-}
-
-@media (max-width: 600px) and (orientation: portrait) {
-  .faixa-controles .movimentos-classe {
-    position: absolute;
-    left: calc(8px + var(--seguro-esq));
-    bottom: calc(157px + var(--seguro-base));
-    margin-left: 0;
-  }
-}
-
-@media (max-width: 360px) and (orientation: portrait) {
-  .faixa-controles .movimentos-classe {
-    bottom: calc(250px + var(--seguro-base));
-  }
 }
 
 .botao-acao.movimento-classe {
@@ -3412,6 +3437,7 @@ body.toque .botao-habilidade.de-classe {
 
 /* No toque, a ultimate ocupa o botão grande do canto (o centro da roda). */
 .coluna.direita .botao-ultimate {
+  zoom: var(--escala-roda, 1);
   position: absolute;
   right: 16px;
   bottom: 18px;

@@ -15,6 +15,41 @@ async function abrir(page: Page) {
 test.describe('celular: girar e área segura', () => {
   test.skip(({ isMobile }) => !isMobile, 'só celular');
 
+  test('o polegar direito usa o Salto para Trás sem soltar o joystick', async ({ page }) => {
+    await page.goto('./?jogo=campanha&slot=1&diag=1&classe=arqueiro');
+    const joystick = page.getByTestId('joystick');
+    const salto = page.getByTestId('movimento-classe-0');
+    const movimentos = page.locator('.movimentos-classe button:visible');
+    await expect(movimentos).toHaveCount(3);
+    for (const [width, height] of [[360, 740], [667, 375], [915, 412]] as const) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(() => movimentos.evaluateAll((botoes) => botoes.every((botao) => {
+        const r = botao.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        return x > innerWidth / 2 && r.right <= innerWidth && botao.contains(document.elementFromPoint(x, y));
+      }))).toBe(true);
+    }
+
+    const j = await joystick.boundingBox();
+    const s = await salto.boundingBox();
+    if (!j || !s) throw new Error('Controles de toque ausentes');
+    const esquerdo = { x: j.x + j.width / 2 + 45, y: j.y + j.height / 2, id: 1 };
+    const direito = { x: s.x + s.width / 2, y: s.y + s.height / 2, id: 2 };
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [esquerdo] });
+    const manopla = joystick.locator('.joystick-botao');
+    const rumo = await manopla.getAttribute('style');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [esquerdo, direito] });
+    // No CDP, touchEnd identifica o dedo que saiu da tela.
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [direito] });
+    await expect(salto).toHaveAttribute('data-recarga', 'true');
+    await expect(joystick).toHaveClass(/ativo/);
+    expect(await manopla.getAttribute('style')).toBe(rumo);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(joystick).not.toHaveClass(/ativo/);
+  });
+
   test('o corpo acompanha as dimensões úteis do aparelho e as interações ficam no topo', async ({ page }) => {
     test.setTimeout(150000);
     await page.setViewportSize({ width: 844, height: 390 });
@@ -97,7 +132,7 @@ test.describe('celular: girar e área segura', () => {
     });
     await page.waitForTimeout(500);
     const caixas = await page.evaluate(() =>
-      ['.cabecalho button', '.cabecalho a', '.minimapa', '[data-testid="joystick"]', '.barra-habilidades button'].flatMap((sel) =>
+      ['.cabecalho button', '.cabecalho a', '.minimapa', '[data-testid="joystick"]', '.barra-habilidades button', '.movimento-classe'].flatMap((sel) =>
         [...document.querySelectorAll<HTMLElement>(sel)]
           .filter((el) => el.offsetParent !== null)
           .map((el) => {

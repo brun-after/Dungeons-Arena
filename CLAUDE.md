@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.43 · **Data:** 25/12/2026
+**Versão:** 0.44 · **Data:** 26/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -136,6 +136,9 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   `mundo3d`; modelo 3D novo de cenário vai para `render/procedural/`. D-222: os monstros comuns entram como placas
   (`placas3d.ts`), a tinta e a transparência dos vivos por `Vivos3d.aparencia`, a água em `agua3d.ts`; a visão da party
   desenha o 3D por painel; no celular o 3D é a preferência `cena3dCelular` (desligada, com guarda de quadro).
+- **Contorno do jogador coberto** (D-249): `cena3d/contorno3d.ts` marca no estêncil, com os materiais do próprio corpo, o que
+  está à vista e pinta uma vez só o que algo cobre. Peça do corpo escreve profundidade; brilho e fumaça, não. O que o
+  jogador veste em outro objeto da cena entra por `vestidas` (`artifice/tecnomagia3d.ts`), senão "cobre" o dono.
 - **Montagem em fatias** (D-241): o corpo que chega se monta entre os quadros (`render/vivos/montagem-em-fatias.ts`). Veste
   nova e cara é gerador (`Etapas`), com um `yield` entre pintar uma tela e tecer cada superfície; o GLB vem de
   `modelos-glb.ts`, compartilhado, então material se troca por cópia, nunca no lugar.

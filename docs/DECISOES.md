@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.17 · **Data:** 26/12/2026
+**Versão:** 2.18 · **Data:** 26/12/2026
 
 > **Histórico**
+> - **2.18 (26/12/2026)** — D-249. O contorno do jogador atrás de parede, telhado ou árvore só aparece onde algo o cobre, com uma opacidade só. Perto de uma casa, o personagem à vista não fica mais azulado.
 > - **2.17 (26/12/2026)** — D-237. Entra o registro do robô que joga o estilo de cada classe, já com as sete classes, a barra cheia e a medida de hordas do Mundo. As dez metas que a D-247 estourou ganham limites novos.
 > - **2.16 (25/12/2026)** — D-247. O Necromante, o Arqueiro e o Druida acompanham as outras classes contra hordas, com regras próprias de cada um; o robô com o estilo de cada classe mede isso.
 > - **2.15 (25/12/2026)** — D-246. O bônus de dano do nível vira uma reta por classe até o 100, com a razão mudando em certos níveis; os mortos do Necromante e a vida das criaturas acompanham.
@@ -7009,6 +7010,42 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-249 — O contorno do jogador só onde algo o cobre (26/12/2026)
+
+**Problema.** Perto de uma casa, de um toldo ou de uma árvore, o jogador ficava com uma camada azul-clara mesmo à vista, e o
+urso do Druida, quase branco. O contorno (D-221) desenhava o corpo de novo com um material azul e o teste de profundidade
+invertido, contra o mesmo buffer em que o corpo já estava. As costas e as camadas de dentro ficam atrás da pele da frente:
+passavam no teste e somavam 0,38 de tinta cada uma.
+
+**Decisão** (`render/cena3d/contorno3d.ts`). Quem decide é o pixel, não a camada:
+
+- O corpo é desenhado mais uma vez sem pintar, e marca no estêncil se alguma camada dele está à vista ou se todas têm outra
+  coisa na frente. No mesmo desenho, um retângulo do tamanho da tela pinta só os pixels cobertos, uma vez cada um.
+- A marca usa os materiais do próprio corpo, só com o estado de desenho trocado (a cor desligada, o estêncil ligado). O
+  programa é o mesmo do quadro: nada compila com o jogo andando, e a capa e as asas, que o vento move no shader, caem no
+  mesmo lugar. Um material liso no lugar deles deixaria azul onde a capa voou. O único programa novo é o do retângulo, pedido à
+  fila (D-244) antes do jogo.
+- Brilho, vidro e fumaça, que não escrevem profundidade, não são corpo: não entram no contorno.
+- O corpo se adianta 0,15 célula para a câmera na marca. Sem isso, a sola que afunda no chão ganhava pontos azuis.
+- O que o Artífice veste, as peças e a máquina, é outro objeto na cena, mas conta como corpo dele. Antes, o canhão no braço
+  manchava o próprio dono.
+- A opacidade passa a 0,48, a média do que as camadas do corpo humano somavam. Com 0,38 o contorno ficava fraco no muro claro de dia.
+
+O contexto do three pede o buffer de estêncil. Sem ele, o contorno não é desenhado.
+
+**Medido** (Vila do Centro, 1280×720, na GPU do aparelho; os pixels lidos logo antes e logo depois do contorno).
+
+| Personagem | Lugar | Pixels mudados antes | Depois |
+|---|---|---|---|
+| Druida em urso | à vista, com o rabo atrás de uma coluna | 2.224 | 46 (o rabo) |
+| Mago Sombra Rubra, andando | à vista, ao lado do muro | 804 | 0 |
+
+Coberto, a opacidade ia de 0,38 a quase 1 no mesmo corpo; agora é uma só. O custo é o mesmo: 72 desenhos antes e 73 depois
+com o Mago Sombra Rubra, em 5,2 ms nos dois casos, com a espera pela GPU que a medida impõe.
+
+**Fica de fora.** Outro personagem ou um efeito que escreve profundidade na frente do jogador ainda conta como cobertura, como
+antes, e só quando há algo alto por perto. É o caso do animal astral que passa pelo Druida no impulso, por menos de meio segundo.
 
 ## D-247 — Necromante, Arqueiro e Druida contra hordas (25/12/2026)
 
