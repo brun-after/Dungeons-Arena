@@ -197,9 +197,9 @@ export function feixe(tr: Traco, v: Voo, materia: Materia, resto: number): void 
   const { m, t, simples } = tr, { escura, cor, luz } = TINTAS[materia];
   const d = Math.hypot(v.no.x - v.origem.x, v.no.y - v.origem.y), p = eixoDe(v.no, v.ang), vivo = resto >= 1;
   const largura = resto * (1 + 0.14 * Math.sin(t * 40));
-  m.fio(v.origem, v.no, 0.3 * largura, escura, 0.3 * resto);
-  m.fio(v.origem, v.no, 0.17 * largura, cor, 0.75 * resto);
-  m.fio(v.origem, v.no, 0.066 * largura, luz, resto);
+  m.fio(v.origem, v.no, 0.42 * largura, escura, 0.34 * resto);
+  m.fio(v.origem, v.no, 0.24 * largura, cor, 0.75 * resto);
+  m.fio(v.origem, v.no, 0.09 * largura, luz, resto);
   m.halo(v.origem, 0.36 * resto, cor, 0.7 * resto);
   const n = Math.min(26, Math.floor(d / (simples ? 0.9 : 0.36)));
   for (let i = 0; i < n; i++) {

@@ -113,8 +113,10 @@ export class QuadroDoArqueiro {
       if (!s) {
         const dono = estado.entidades.find((e) => e.id === pr.donoId), mao = dono && v.onde(dono);
         // O par da Linha do Espelho e o tiro visto já no meio do caminho nascem onde estão.
-        const de = mao && pr.espelhado === undefined && Math.hypot(mao.x - pr.x, mao.y - pr.y) < 2.5 ? mao : em;
-        const eFeixe = !!h.estouro && !h.arremesso && !pr.pontaArqueiro?.tiro;
+        const eFeixe = !!h.estouro && !h.arremesso && !pr.pontaArqueiro?.tiro, longe = mao ? Math.hypot(em.x - mao.x, em.y - mao.y) : Infinity;
+        // O feixe é uma linha só: mesmo visto tarde (quadros lentos), ele se liga à mão se vem dela.
+        const daMao = mao && longe > 0 && ((em.x - mao.x) * Math.cos(ang) + (em.y - mao.y) * Math.sin(ang)) / longe > 0.97;
+        const de = mao && pr.espelhado === undefined && longe < (eFeixe && daMao ? 12 : 2.5) ? mao : em;
         s = { x: de.x, y: de.y, feixe: eFeixe ? { materia: (elementoDaHabilidade(h) ?? 'gelo') as Materia, raio: h.raioArea } : null, ultimo: em, ang };
         this.saidas.set(pr.id, s);
       }

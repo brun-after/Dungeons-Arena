@@ -3,6 +3,7 @@
 //   `&segura=1` puxa a corda até o fim antes de soltar; `&segura=2` nunca solta (a linha de mira parada)
 //   `&espelho=1` deixa a Linha do Espelho de pé entre ele e os bonecos
 //   `&armas=espada,lanca,cajado,tomo`   um Arqueiro com cada arma, atirando num boneco
+//   uma ultimate em `tiro` sai pela tecla dela, com o círculo
 //   `&congela=N` para a simulação N tiques depois de cada começo de ciclo (o desenho segue vivo)
 
 import { estenderEspelho } from '../combat/linha-do-espelho';
@@ -15,7 +16,7 @@ import { criarInimigo, criarJogador } from '../entities/fabrica';
 import { passavel } from '../world/fase';
 
 /** O tamanho do ciclo de cada skill e quanto a corda fica puxada, em tiques. */
-const CICLO = 150, PUXADA = 62, LONGE = 5;
+const CICLO = 150, CICLO_ULTIMATE = 420, PUXADA = 62, LONGE = 4;
 
 export interface EnsaioDoArqueiro {
   comandos: () => ComandoDoTick[];
@@ -43,6 +44,7 @@ export function ensaioDoArqueiro(estado: EstadoJogo, ctx: ContextoSimulacao, con
   const passo = 4;
   const alvos = [[passo, -passo], [passo + 1, -passo], [passo, -passo - 1]].map(([dx = 0, dy = 0], i) => alvoEm(`alvo-${i}`, jogador.x + dx, jogador.y + dy));
   for (const id of tiros) if (!jogador.habilidades.includes(id)) jogador.habilidades.push(id);
+  const ciclo = tiros.some((id) => conteudo.ultimates.has(id)) ? CICLO_ULTIMATE : CICLO;
   const atiradores: [Entidade, Entidade][] = [];
   for (const [i, arma] of armas.entries()) {
     const basico = conteudo.armas.armas.get(arma)?.basico;
@@ -64,16 +66,25 @@ export function ensaioDoArqueiro(estado: EstadoJogo, ctx: ContextoSimulacao, con
     jogador.mana = jogador.manaMax;
     if (!espelho) return;
     const linha = estenderEspelho(ctx, jogador, { dx: Math.SQRT1_2, dy: -Math.SQRT1_2 }, 2.6, estado.tick, 5000);
-    jogador.movimentoClasse = { ...(jogador.movimentoClasse ?? { ancora: null, ancoraAteTick: 0 }), linha: { ...linha, desdeTick: jogador.movimentoClasse?.linha?.desdeTick ?? estado.tick } } as NonNullable<Entidade['movimentoClasse']>;
+    const antes = jogador.movimentoClasse ?? { ativo: 'linha_do_espelho', cargas: {} };
+    jogador.movimentoClasse = { ...antes, linha: { ...linha, desdeTick: antes.linha?.desdeTick ?? estado.tick } };
   };
   return {
     parado: () => congela > 0 && estado.tick - inicio >= congela,
     comandos: () => {
       manter();
-      const t = estado.tick - inicio, k = t % CICLO, id = tiros[Math.floor(t / CICLO) % tiros.length], alvo = alvos[0];
+      const t = estado.tick - inicio, k = t % ciclo, id = tiros[Math.floor(t / ciclo) % tiros.length], alvo = alvos[0], par = id ? conteudo.ultimates.get(id)?.par : null;
       const saida: ComandoDoTick[] = [];
       const manda = (cmd: ComandoDoTick['cmd'], quem = jogador) => saida.push({ tick: estado.tick, entidadeId: quem.id, cmd });
-      if (id && alvo) {
+      if (par && alvo) {
+        // A ultimate sai pela tecla dela, com o par na barra e o medidor cheio: é o que abre o círculo.
+        if (k === 1 && jogador.bolsa) {
+          estado.recargas = {};
+          jogador.bolsa.barra.splice(0, 2, ...par);
+          jogador.cargaUltimate = ctx.balance.ultimate.max;
+          manda({ t: 'usarUltimate', alvo: alvo.id });
+        }
+      } else if (id && alvo) {
         if (k === 1) {
           estado.recargas = {};
           manda({ t: 'selecionarAlvo', alvo: alvo.id });

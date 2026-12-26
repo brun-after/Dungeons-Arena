@@ -97,8 +97,8 @@ export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
   const saidas = params.get('desconexao') === '1' ? ensaioDaDesconexao(estado, ctx, conteudo, x, y) : null;
   const chegadas = ensaioDaChegada(estado, ctx, conteudo, jogador, params); // D-240: `&chega=mago,necromante`
   const artifice = ensaioDoArtifice(estado, ctx, conteudo, jogador, params); // Marco 63 (D-239)
-  const druida = ensaioDoDruida(estado, ctx, conteudo, jogador, params); // 26/12/2026 (D-248)
   const arqueiro = ensaioDoArqueiro(estado, ctx, conteudo, jogador, params); // 26/12/2026 (D-251)
+  const druida = arqueiro ? null : ensaioDoDruida(estado, ctx, conteudo, jogador, params); // 26/12/2026 (D-248): os dois leem `armas`
   const fila: Comando[] = [];
   const passeio = params.get('passeio') === '1';
   const centro = { x: Math.min(ctx.fase.largura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, x)), y: Math.min(ctx.fase.altura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, y)) };

@@ -41,12 +41,15 @@ export const elementoDaHabilidade = (h: Pick<Habilidade, 'runa' | 'elemento'> | 
 export type Eixo = (frente: number, lado?: number, alto?: number) => V;
 export const eixoDe = (no: V, ang: number): Eixo => (frente, lado = 0, alto = 0) => local(no, ang, frente, lado, alto);
 
-/** Um anel em volta do eixo do voo, na posição `frente`. */
+/**
+ * A onda de proa: uma meia-lua que corre com o voo, na posição `frente`, com as pontas para trás. Fica deitada: um anel em
+ * volta do eixo, visto de lado (quem atira de lado na tela), vira um risco em pé.
+ */
 export function anelDoEixo(m: PincelDoArqueiro, p: Eixo, frente: number, r: number, largura: number, cor: number, alpha: number, n = 12): void {
-  let a = p(frente, r, 0);
+  let a = p(frente - r * 1.1, -r * 1.3, 0);
   for (let i = 1; i <= n; i++) {
-    const g = (i / n) * TAU, b = p(frente, r * Math.cos(g), r * Math.sin(g));
-    m.fio(a, b, largura, cor, alpha);
+    const u = -1 + (2 * i) / n, b = p(frente - r * 1.1 * u * u, r * 1.3 * u, 0), meio = Math.abs(u - 1 / n);
+    m.fio(a, b, largura * (1.25 - 0.8 * meio), cor, alpha * (1 - 0.6 * meio * meio));
     a = b;
   }
 }
