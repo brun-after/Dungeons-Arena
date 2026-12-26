@@ -47,14 +47,19 @@ export function ensaioDoDruida(estado: EstadoJogo, ctx: ContextoSimulacao, conte
       druidas.push(e);
     }
   }
-  const alvos = new Map<string, string>();
+  const alvos = new Map<string, Entidade>();
   if (boneco && params.get('golpes') === '1') for (const e of druidas) {
     if (!passavel(ctx.fase, e.x + 1, e.y)) continue;
     const m = criarInimigo(boneco, `alvo-${e.id}`, e.x + 1, e.y, ctx.balance, { nivel: 3 });
     m.controlador = 'remoto';
     m.hpMax = m.hp = 1_000_000;
     estado.entidades.push(m);
-    alvos.set(e.id, m.id);
+    alvos.set(e.id, m);
   }
-  return () => (estado.tick % 6 === 5 ? [...alvos].map(([id, alvo]) => ({ tick: estado.tick, entidadeId: id, cmd: { t: 'ataqueBasico', alvo } })) : []);
+  const lugares = [...alvos.values()].map((m) => ({ m, x: m.x, y: m.y }));
+  return () => {
+    // O golpe do urso empurra: o boneco volta ao lugar dele.
+    for (const { m, x, y } of lugares) Object.assign(m, { x, y, px: x, py: y });
+    return estado.tick % 6 === 5 ? [...alvos].map(([id, alvo]) => ({ tick: estado.tick, entidadeId: id, cmd: { t: 'ataqueBasico', alvo: alvo.id } })) : [];
+  };
 }

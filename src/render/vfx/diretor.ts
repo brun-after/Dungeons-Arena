@@ -106,9 +106,11 @@ export class DiretorVfx {
     this.o.particulas.emitirLista(this.troca ? emissoesTrocadas(lista, this.troca) : lista, x, y, cor, ate, dir);
   }
 
-  cena(): CenaVfx {
+  /** A cena na troca em curso. Com a assinatura e o autor (26/12/2026, D-248), na cor que ele impõe a ela, se impõe. */
+  cena(nome?: AssinaturaVisual, autorId?: string): CenaVfx {
     const crua = this.cenaCrua();
-    return this.troca ? cenaTrocada(crua, this.troca) : crua;
+    const troca = (nome && autorId ? this.o.trocaDoAutor?.(nome, autorId) : null) ?? this.troca;
+    return troca ? cenaTrocada(crua, troca) : crua;
   }
 
   /**

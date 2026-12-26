@@ -3,7 +3,9 @@
 // Assim a mão que apoia o corpo de quatro fica de fato no chão, e o golpe se desenha pela mão, não pelo ombro.
 
 import * as THREE from 'three';
-import { ancaDoOrango, bracoDoOrango, antebracoDoOrango, cabecaDoOrango, canelaDoOrango, coxaDoOrango, folhaDaCapa, MEDIDAS, maoDoOrango, mantoDoOrango, peDoOrango, tabardoDoOrango, troncoDoOrango } from './corpo';
+import { ancaDoOrango, bracoDoOrango, antebracoDoOrango, cabecaDoOrango, canelaDoOrango, coxaDoOrango, folhaDaCapa, maoDoOrango, peDoOrango, troncoDoOrango } from './corpo';
+import { MEDIDAS } from './medidas';
+import { mantoDoOrango, tabardoDoOrango } from './roupas';
 import { pivo } from '../../feras-vivas';
 
 export type V3 = readonly [number, number, number];
@@ -70,9 +72,9 @@ export class Esqueleto {
     };
     const perna = (i: 0 | 1): Membro => {
       const lado = i ? 1 : -1;
-      const m = this.membro(`perna${E[i]}`, this.bacia, lado * 0.115, -0.02, MEDIDAS.coxa, MEDIDAS.canela);
-      coxaDoOrango(m.alto);
-      canelaDoOrango(m.baixo);
+      const m = this.membro(`perna${E[i]}`, this.bacia, lado * 0.128, -0.02, MEDIDAS.coxa, MEDIDAS.canela);
+      coxaDoOrango(m.alto, lado);
+      canelaDoOrango(m.baixo, lado);
       peDoOrango(m.ponta, lado);
       return m;
     };

@@ -10,7 +10,10 @@ import { Escultura, superficie } from '../escultura';
 import { CORES_DA_AURA } from './aura';
 
 /** Os tons do pelo, laranja queimado. */
-export const PELO = [0x9c3a15, 0x74270d, 0xbe5520] as const;
+// Mais claro e mais amarelo do que parece certo aqui: a luz do Mundo é fraca, e o laranja escuro nela vira vermelho.
+export const PELO = [0xb65824, 0x8a3d15, 0xd4743a] as const;
+/** O pelo na sombra, entre as pernas. */
+export const PELO_FUNDO = 0x4a2110;
 export const pelo = (i: number): number => PELO[i % 5 === 0 ? 2 : i % 3 === 0 ? 1 : 0];
 const EH_PELO: ReadonlySet<number> = new Set<number>(PELO);
 

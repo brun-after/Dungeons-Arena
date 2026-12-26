@@ -7,15 +7,19 @@ import { Corpo, V, type Ossos, type PecaSombria } from '../../sombrio-base';
 import { superficie, ventoso, type Anel } from '../../skin-pano';
 import type { Postura } from '../ossos';
 import { grupoNaFrente } from '../frente';
-import { ancaDoOrango, antebracoDoOrango, bracoDoOrango, cabecaDoOrango, canelaDoOrango, coxaDoOrango, maoDoOrango, mantoDoOrango, panoDaArvore, peDoOrango, tabardoDoOrango, troncoDoOrango, MEDIDAS } from './corpo';
+import { ancaDoOrango, antebracoDoOrango, bracoDoOrango, cabecaDoOrango, canelaDoOrango, coxaDoOrango, maoDoOrango, panoDaArvore, peDoOrango, troncoDoOrango } from './corpo';
+import { MEDIDAS } from './medidas';
 import { vestirPele } from './pelagem';
+import { mantoDoOrango, tabardoDoOrango } from './roupas';
 
-const PERNA = 0.56, OMBROS = 1.2;
+const PERNA = 0.56, OMBROS = 1.2, ABRE = 0.16;
 export const POSTURA_DO_ORANGO: Postura = {
   ossos: {
     spine_01: { giro: [0.16, 0, 0] }, spine_02: { giro: [0.1, 0, 0] }, spine_03: { escala: OMBROS }, neck_01: { giro: [-0.24, 0, 0], escala: 1 / OMBROS },
     upperarm_l: { giro: [0, 0, 0], escala: 1.02 }, upperarm_r: { giro: [0, 0, 0], escala: 1.02 },
-    thigh_l: { escala: PERNA }, thigh_r: { escala: PERNA },
+    // As pernas abertas, com os joelhos para fora: o vão entre elas aparece mesmo com o pelo.
+    thigh_l: { giro: [0, 0, -ABRE], escala: PERNA }, thigh_r: { giro: [0, 0, ABRE], escala: PERNA },
+    foot_l: { giro: [0, 0, ABRE * 0.6] }, foot_r: { giro: [0, 0, -ABRE * 0.6] },
   },
   desce: 0.4,
 };
@@ -67,8 +71,8 @@ export function vesteDoOrango(ossos: Ossos): PecaSombria {
     const polegar = osso('index_01').sub(osso('pinky_01'));
     const x = polegar.multiplyScalar(-lado).addScaledVector(y, polegar.dot(y) * lado).normalize();
     preso(`hand_${s}`, aoLongoDoOsso(c, osso('hand'), osso('middle_01'), x.clone().cross(y)), (g) => { maoDoOrango(g, lado, 0.75); });
-    preso(`thigh_${s}`, aoLongoDoOsso(c, osso('thigh'), osso('calf'), frente), (g) => { coxaDoOrango(g, trecho('thigh', 'calf')); });
-    preso(`calf_${s}`, aoLongoDoOsso(c, osso('calf'), osso('foot'), frente), (g) => { canelaDoOrango(g, trecho('calf', 'foot')); });
+    preso(`thigh_${s}`, aoLongoDoOsso(c, osso('thigh'), osso('calf'), frente), (g) => { coxaDoOrango(g, lado, trecho('thigh', 'calf')); });
+    preso(`calf_${s}`, aoLongoDoOsso(c, osso('calf'), osso('foot'), frente), (g) => { canelaDoOrango(g, lado, trecho('calf', 'foot')); });
     preso(`foot_${s}`, grupoNaFrente(c, osso('foot')), (g) => { peDoOrango(g, lado); });
   }
   extras.push(capa(c, frente));

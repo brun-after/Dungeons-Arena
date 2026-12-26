@@ -44,7 +44,7 @@ const FRAGMENTO = /* glsl */ `
     float veio = .5 + .5 * sin(vLocal.y * 21. + sin(vLocal.x * 17. + tempo * 1.3) * 2. - tempo * 2.4 + vLocal.z * 9.);
     float a = pow(smoothstep(.04, .8, frente), 1.35) * vVida * (.72 + .28 * veio) * opacidade;
     // A fumaça é quase preta; a beira rala deixa ver um roxo frio.
-    vec3 tom = mix(vec3(.16, .1, .27), vec3(.012, .008, .022), smoothstep(.15, .75, frente) * (.7 + .3 * veio));
+    vec3 tom = mix(vec3(.062, .05, .085), vec3(.006, .005, .01), smoothstep(.15, .75, frente) * (.7 + .3 * veio));
     gl_FragColor = vec4(tom, min(1., a));
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

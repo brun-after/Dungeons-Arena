@@ -7,35 +7,21 @@
 import * as THREE from 'three';
 import { mat } from '../../feras-vivas';
 import type { Escultura } from '../escultura';
-import { Pelagem, PELO, pelo } from './pelagem';
+import { MEDIDAS } from './medidas';
+import { Pelagem, PELO, pelo, PELO_FUNDO } from './pelagem';
+import { frenteDoOrango, volta } from './roupas';
 
 const LADOS = [-1, 1] as const;
 const PELE = 0x5b5350, PELE_CLARA = 0x756b66, MAOS = 0x67605e, PES = 0x82776f, BREU = 0x15100f, TINTA = 0xdcd6c8;
-const MUSGO = [0x4a5329, 0x363d20, 0x5f6733] as const;
-const COURO = 0x3a2a1e, CORDA = 0x7a5c3c, MARFIM = 0xe6d9b8, FAIXA = 0x978a77, BRONZE = 0x96693a;
-const COGUMELO = 0xe06a12, FOLHA = 0xc8651c;
+const COURO = 0x3a2a1e, MARFIM = 0xe6d9b8, FAIXA = 0xa39680, FAIXA_ESCURA = 0x85765f;
 
-/** O tamanho de cada osso (o corpo largo, os braços que quase chegam ao chão e as pernas curtas). */
-export const MEDIDAS = { tronco: 0.45, ombro: 0.25, braco: 0.33, antebraco: 0.31, coxa: 0.2, canela: 0.19, sola: 0.055 } as const;
-
-const musgo = (i: number): number => MUSGO[i % 4 === 0 ? 2 : i % 3 === 0 ? 1 : 0];
-
-/** Uma volta de corda, faixa ou pano em torno do eixo y (elipse), com a inclinação de um lado para o outro. */
-function volta(a: Escultura, cor: number, y: number, rx: number, rz: number, grosso: number, alto = grosso, torto = 0, z = 0): void {
-  const N = 6;
-  const ponto = (k: number, f = 1): [number, number, number] => {
-    const t = k * Math.PI * 2 / N;
-    return [Math.sin(t) * rx * f, y + Math.sin(t + 0.6) * torto, z + Math.cos(t) * rz * f];
-  };
-  for (let i = 0; i < N; i++) a.arco(cor, ponto(i), ponto(i + 0.5, 1.16), ponto(i + 1), alto, grosso, 1, 1);
-}
-
-/** Mechas de pelo em volta de um membro, que caem para a mão ou o pé. */
-function mechas(a: Escultura, n: number, y0: number, y1: number, r0: number, r1: number, compr: number, largo: number, rz = 1): void {
+/** Mechas de pelo em volta de um membro, que caem para a mão ou o pé. `dentro`: o lado (em x) da outra perna, de pelo curto e escuro. */
+function mechas(a: Escultura, n: number, y0: number, y1: number, r0: number, r1: number, compr: number, largo: number, rz = 1, dentro = 0): void {
   for (let i = 0; i < n; i++) {
-    const t = i / n, g = i * 2.39996, r = r0 + (r1 - r0) * t, y = y0 + (y1 - y0) * t;
-    const s = Math.sin(g), c = Math.cos(g) * rz, solta = compr * (0.85 + 0.35 * Math.sin(i * 7.3)), pende = 0.02 * Math.sin(i * 3.1);
-    a.arco(pelo(i), [s * r * 0.8, y + 0.04, c * r * 0.8], [s * r * 1.12 + pende * c, y - solta * 0.3, c * r * 1.12 - pende * s], [s * r * 1.1 + pende * 2 * c, y - solta, c * r * 1.1 - pende * 2 * s], largo, largo * 0.4);
+    const t = i / n, g = i * 2.39996, s = Math.sin(g), interno = s * dentro > 0.3;
+    const r = (r0 + (r1 - r0) * t) * (interno ? 0.76 : 1), y = y0 + (y1 - y0) * t;
+    const c = Math.cos(g) * rz, solta = compr * (interno ? 0.7 : 0.85 + 0.35 * Math.sin(i * 7.3)), pende = 0.02 * Math.sin(i * 3.1);
+    a.arco(interno ? PELO_FUNDO : pelo(i), [s * r * 0.8, y + 0.04, c * r * 0.8], [s * r * 1.12 + pende * c, y - solta * 0.3, c * r * 1.12 - pende * s], [s * r * 1.1 + pende * 2 * c, y - solta, c * r * 1.1 - pende * 2 * s], largo, largo * 0.4);
   }
 }
 
@@ -86,7 +72,7 @@ export function cabecaDoOrango(g: THREE.Object3D, queixo?: THREE.Object3D): void
   olhos.montar(g, mat(0x6b3f1e, { roughness: 0.75 }));
 }
 
-/** O tronco da bacia aos ombros: a túnica escura, o peito de pelo, o colar, o medalhão e o cinto de corda. */
+/** O tronco da bacia aos ombros: o couro escuro e o pelo das costas; por cima, as roupas da frente (roupas.ts). */
 export function troncoDoOrango(g: THREE.Object3D): void {
   const a = new Pelagem(), h = MEDIDAS.tronco;
   a.arco(COURO, [0, -0.09, 0], [0, h * 0.4, -0.02], [0, h + 0.08, 0], 0.215, 0.165, 0.62, 0.86);
@@ -97,64 +83,8 @@ export function troncoDoOrango(g: THREE.Object3D): void {
     const atras = -Math.sqrt(1 - s * s * 0.8);
     a.arco(pelo(i), [s * 0.2, y, atras * 0.13], [s * 0.255, y - 0.05, atras * 0.195], [s * 0.25, y - 0.19, atras * 0.19], 0.034, 0.015);
   }
-  // O peito que aparece na gola.
-  for (let i = -4; i <= 4; i++) a.arco(pelo(i + 4), [i * 0.03, h + 0.02, 0.12], [i * 0.036, h - 0.05, 0.185], [i * 0.024, h - 0.15, 0.178], 0.03, 0.014);
-  // O colar de presas e o medalhão de bronze com a árvore.
-  for (const s of LADOS) a.arco(CORDA, [s * 0.13, h + 0.05, 0.08], [s * 0.13, h - 0.06, 0.21], [0, h - 0.13, 0.2], 0.01, 0.01, 1, 1);
-  for (let i = -3; i <= 3; i++) if (i) a.arco(MARFIM, [i * 0.032, h - 0.112 + Math.abs(i) * 0.024, 0.202], [i * 0.036, h - 0.15 + Math.abs(i) * 0.02, 0.218], [i * 0.03, h - 0.2 + Math.abs(i) * 0.026, 0.205], 0.013, 0.012, 0, 1);
-  const y = h - 0.225, z = 0.2;
-  a.arco(BRONZE, [0, y, z - 0.008], [0, y, z], [0, y, z + 0.016], 0.05, 0.05, 0.92, 1);
-  a.arco(MARFIM, [0, y - 0.034, z + 0.018], [0, y - 0.01, z + 0.02], [0, y + 0.012, z + 0.018], 0.005, 0.004, 0.8, 1);
-  for (const s of LADOS) for (const k of [0, 1]) {
-    a.arco(MARFIM, [0, y - 0.004 + k * 0.012, z + 0.018], [s * 0.014, y + 0.008 + k * 0.012, z + 0.02], [s * (0.03 - k * 0.012), y + 0.018 + k * 0.012, z + 0.017], 0.004);
-    if (k) a.arco(MARFIM, [0, y - 0.03, z + 0.018], [s * 0.012, y - 0.034, z + 0.02], [s * 0.024, y - 0.032, z + 0.017], 0.004);
-  }
-  volta(a, CORDA, 0.0, 0.205, 0.175, 0.02, 0.026, 0.012, 0.01);
-  volta(a, COURO, -0.035, 0.21, 0.18, 0.022, 0.03, -0.014, 0.01);
   a.montar(g);
-}
-
-/** As tiras de pano, os amuletos e as borlas que pendem do cinto (na frente), da origem na cintura para baixo. */
-export function tabardoDoOrango(g: THREE.Object3D): void {
-  const a = new Pelagem();
-  for (let i = -3; i <= 3; i++) {
-    const x = i * 0.05, fim = -0.3 + Math.abs(i) * 0.035 + 0.03 * Math.sin(i * 4);
-    a.arco(i % 2 ? COURO : musgo(i + 3), [x, 0.03, -0.012 * Math.abs(i)], [x * 1.12, -0.12, 0.03 - 0.012 * Math.abs(i)], [x * 1.2, fim, 0.012 - 0.012 * Math.abs(i)], 0.036, 0.008, 0.42, 1);
-  }
-  for (const s of LADOS) {
-    a.arco(CORDA, [s * 0.11, 0.02, 0.02], [s * 0.12, -0.08, 0.05], [s * 0.115, -0.15, 0.04], 0.006, 0.006, 1, 1);
-    a.arco(MARFIM, [s * 0.115, -0.15, 0.04], [s * 0.118, -0.19, 0.045], [s * 0.112, -0.235, 0.04], 0.015, 0.012, 0.7, 0.4);
-  }
-  a.montar(g);
-}
-
-/** Um cogumelo laranja: o chapéu de cúpula e o pé claro. */
-function cogumelo(a: Escultura, x: number, y: number, z: number, r: number, pende: number): void {
-  a.arco(0xcdb488, [x - pende * 2, y - r * 1.5, z], [x - pende * 0.4, y - r * 0.8, z], [x, y, z], r * 0.17, r * 0.17, 0.95, 1.1);
-  a.arco(0xb8742a, [x, y - r * 0.16, z], [x, y - r * 0.08, z], [x, y + r * 0.02, z], r * 0.72, r * 0.72, 1.35, 0.35);
-  a.arco(COGUMELO, [x, y, z], [x, y + r * 0.2, z], [x, y + r * 0.5, z], r * 0.8, r * 0.8, 0.06, 1.28);
-}
-
-/** O manto nos ombros: as pontas de musgo que se sobrepõem, a gola de capuz caído, as folhas e os cogumelos. */
-export function mantoDoOrango(g: THREE.Object3D): void {
-  const a = new Pelagem(), h = MEDIDAS.tronco;
-  for (let k = 0; k < 2; k++) for (let i = 0; i < 22; i++) {
-    const t = i / 22 * Math.PI * 2 + k * 0.14, s = Math.sin(t), c = Math.cos(t);
-    // Aberto na frente: o colar e o medalhão ficam à mostra.
-    if (c > 0.82) continue;
-    const fora = 1 - k * 0.16, cai = 0.19 + 0.05 * Math.sin(i * 5.1) - k * 0.05;
-    a.arco(musgo(i + k), [s * 0.09, h + 0.085, c * 0.07 - 0.02], [s * 0.31 * fora, h + 0.075, c * 0.21 * fora - 0.02], [s * 0.37 * fora, h + 0.06 - cai, c * 0.25 * fora - 0.02], 0.068, 0.014, 0.1, 0.8);
-  }
-  volta(a, MUSGO[0], h + 0.085, 0.125, 0.115, 0.036, 0.04, -0.012, -0.035);
-  volta(a, MUSGO[1], h + 0.05, 0.155, 0.14, 0.03, 0.036, 0.016, -0.03);
-  for (const s of LADOS) {
-    for (const [x, y, z, r] of [[0.21, 0.165, 0.0, 0.058], [0.285, 0.12, -0.05, 0.048], [0.15, 0.15, -0.09, 0.042], [0.3, 0.09, 0.045, 0.036], [0.225, 0.11, 0.085, 0.028]] as const) cogumelo(a, s * x, h + y, z, r, s * 0.012);
-    for (let i = 0; i < 5; i++) {
-      const x = s * (0.14 + i * 0.045);
-      a.arco(i % 2 ? FOLHA : 0x8a8030, [x, h + 0.075 - i * 0.012, 0.13 - i * 0.02], [x + s * 0.02, h + 0.07 - i * 0.018, 0.17 - i * 0.02], [x + s * 0.035, h + 0.03 - i * 0.02, 0.18 - i * 0.022], 0.02, 0.005);
-    }
-  }
-  a.montar(g);
+  frenteDoOrango(g);
 }
 
 /** O braço até o cotovelo, com a runa espiral branca pintada do lado de fora. */
@@ -175,7 +105,8 @@ export function antebracoDoOrango(g: THREE.Object3D, compr: number = MEDIDAS.ant
   const a = new Pelagem();
   a.arco(PELO[0], [0, 0.04, 0], [0, -compr * 0.45, 0.012], [0, -compr - 0.01, 0], 0.088, 0.09, 0.62, 0.92);
   mechas(a, 52, 0.03, -compr * 0.84, 0.108, 0.086, 0.16, 0.026);
-  for (const [k, torto] of [[0.42, 0.02], [0.54, -0.014], [0.63, 0.016], [0.86, -0.012], [0.95, 0.01]] as const) volta(a, k === 0.54 ? 0x7d705f : FAIXA, -compr * k, 0.138 - 0.034 * k, 0.138 - 0.034 * k, 0.012, 0.022, torto);
+  // As faixas de pano, largas e cruzadas: perto do cotovelo e até o punho.
+  for (const [k, torto, cor] of [[0.3, 0.026, FAIXA], [0.42, -0.024, FAIXA_ESCURA], [0.62, 0.03, FAIXA], [0.74, -0.02, FAIXA], [0.88, 0.018, FAIXA_ESCURA], [0.97, -0.012, FAIXA]] as const) volta(a, cor, -compr * k, 0.14 - 0.034 * k, 0.14 - 0.034 * k, 0.009, 0.026, torto);
   a.montar(g);
 }
 
@@ -205,17 +136,18 @@ export function ancaDoOrango(g: THREE.Object3D): void {
   a.montar(g);
 }
 
-export function coxaDoOrango(g: THREE.Object3D, compr: number = MEDIDAS.coxa): void {
+/** A coxa. `lado` diz qual das pernas: a face de dentro é rente e escura, para o vão entre as duas aparecer. */
+export function coxaDoOrango(g: THREE.Object3D, lado: number, compr: number = MEDIDAS.coxa): void {
   const a = new Pelagem();
   a.arco(PELO[1], [0, 0.07, 0], [0, -compr * 0.45, 0.012], [0, -compr - 0.03, 0], 0.108, 0.112, 0.75, 0.9);
-  mechas(a, 44, 0.05, -compr, 0.128, 0.112, 0.16, 0.03);
+  mechas(a, 46, 0.05, -compr, 0.128, 0.108, 0.15, 0.03, 1, -lado);
   a.montar(g);
 }
 
-export function canelaDoOrango(g: THREE.Object3D, compr: number = MEDIDAS.canela): void {
+export function canelaDoOrango(g: THREE.Object3D, lado: number, compr: number = MEDIDAS.canela): void {
   const a = new Pelagem();
   a.arco(PELO[0], [0, 0.03, 0], [0, -compr * 0.5, -0.012], [0, -compr - 0.01, 0], 0.084, 0.088, 0.85, 0.95);
-  mechas(a, 40, 0.02, -compr * 0.74, 0.102, 0.1, 0.13, 0.027);
+  mechas(a, 42, 0.02, -compr * 0.74, 0.1, 0.102, 0.12, 0.027, 1, -lado);
   a.montar(g);
 }
 

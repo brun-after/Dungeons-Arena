@@ -8,7 +8,7 @@ import type { Animal } from '../../../../combat/druida/dados';
 import { pivo, type Fera } from '../../feras-vivas';
 import { asaDeAura, cabecaDeAura, cascoDeAura, caudaDeAura, cintasDeAura, galhadaDeAura, garrasDoPe, haloDe, linguaDeAura, olhosDeSapo, orelhasDeAura, papoDeAura, pataDeAura } from './aura-pecas';
 import { Bando } from './bando';
-import { MEDIDAS } from './corpo';
+import { MEDIDAS } from './medidas';
 import { Esqueleto } from './esqueleto';
 import { fumacaDoCorvo } from './fumaca';
 import { vestirPele } from './pelagem';
