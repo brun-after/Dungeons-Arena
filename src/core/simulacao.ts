@@ -292,7 +292,8 @@ function aplicarComandos(
       // Marco 40 (13/11/2026, D-164): o movimento da classe.
       case 'movimentoClasse':
         if (cmd.postura !== undefined) {
-          if (cmd.botao === 0) trocarPostura(ator,cmd.postura,estado.tick);
+          if (cmd.botao === 0 && trocarPostura(ator, cmd.postura, estado.tick))
+            saida.push({ t: 'movimentoClasse', tick: estado.tick, id: ator.id, mov: 'posturas', fase: 'inicio' });
           break;
         }
         // D-239: quem está na máquina do Artífice usa os três saltos dela.

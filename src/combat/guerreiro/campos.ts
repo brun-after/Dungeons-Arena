@@ -8,7 +8,7 @@ import { podeAjudar, podeFerir } from '../../modos/relacao';
 import { VETOR_DIR } from '../../world/movimento';
 import { chebyshev } from '../geometria';
 import { puxar } from '../efeitos-instantaneos';
-import { arremesso, danoExtra, efeito, elemento, porte, sentido, type UsoMarcial } from './impacto';
+import { arremesso, danoDePostura, efeito, elemento, porte, sentido, type UsoMarcial } from './impacto';
 import { campo, emSalto, trilha, type CampoMarcial } from './estado';
 
 function novoAlvo(c: CampoMarcial, a: Entidade) {
@@ -71,11 +71,11 @@ function pulsar(u: UsoMarcial, c: CampoMarcial) {
     switch (c.tipo) {
       case 'giro':
         if (p === 0 && d <= c.raio + (forte ? Math.min(n, 2) : 0) && n < (forte ? 4 : 2)) {
-          danoExtra(u, a, c.dano * (forte ? 0.24 : 0.2));
+          danoDePostura(u, a, c.dano * (forte ? 0.24 : 0.2));
           if (novoAlvo(c, a)) elemento(u, a, c.aura);
         }
         if (p === 0 && forte && n === 4 && d > c.raio && d <= c.raio + 3) {
-          danoExtra(u, a, c.dano * 0.4);
+          danoDePostura(u, a, c.dano * 0.4);
           elemento(u, a, c.aura);
         }
         if (p === 2 && d <= c.raio + 2 && porte(u, a) > 0) {
@@ -93,7 +93,7 @@ function pulsar(u: UsoMarcial, c: CampoMarcial) {
       case 'onda':
         if (n >= (p === 2 && forte ? 3 : 1) || d > c.raio + n) break;
         if (novoAlvo(c, a)) {
-          danoExtra(u, a, c.dano * 0.3);
+          danoDePostura(u, a, c.dano * 0.3);
           if (p === 2 && n > 0) {
             efeito(u, a, 'silenciar', 900);
             elemento(u, a, c.aura);
@@ -104,7 +104,7 @@ function pulsar(u: UsoMarcial, c: CampoMarcial) {
       case 'abalo':
         if (n === 1 && forte && d <= c.raio + 1) {
           arremesso(u, a, g, sentido(c, a), 3, c.dano, colisoes);
-          danoExtra(u, a, c.dano * 0.4);
+          danoDePostura(u, a, c.dano * 0.4);
         }
         break;
       case 'fenda':
@@ -113,7 +113,7 @@ function pulsar(u: UsoMarcial, c: CampoMarcial) {
           (a.x === c.x || a.y === c.y || Math.abs(c.x - a.x) === Math.abs(c.y - a.y)) &&
           novoAlvo(c, a)
         ) {
-          danoExtra(u, a, c.dano * (forte ? 0.65 : 0.3));
+          danoDePostura(u, a, c.dano * (forte ? 0.65 : 0.3));
           if (forte) elemento(u, a, c.aura);
           campo(e, a, s.tick, 'impacto', 300, c.aura, 1);
         }
@@ -178,7 +178,7 @@ export function interceptarMarcial(
           const retorno = campo(e, { x, y }, s.tick, 'reflexo', 300, c.aura);
           retorno.dx = dono.x - x;
           retorno.dy = dono.y - y;
-          danoExtra({ s, ctx, e, out }, dono, Math.max(1, proj.bonusAtributo + 4));
+          danoDePostura({ s, ctx, e, out }, dono, Math.max(1, proj.bonusAtributo + 4));
         }
         const valor = Math.max(1, Math.round(e.hpMax * 0.02));
         for (const a of s.entidades)

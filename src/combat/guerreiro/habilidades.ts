@@ -13,7 +13,7 @@ import type { Habilidade } from '../habilidades';
 import { terrenoParaDeslocamento, puxar } from '../efeitos-instantaneos';
 import { aplicarEfeito } from '../efeitos';
 import { construirEfeito } from '../registro-efeitos';
-import { interceptarAvanco, arremesso, danoExtra, efeito, elemento, moverPorGolpe, sentido, porte, type UsoMarcial } from './impacto';
+import { interceptarAvanco, arremesso, danoDePostura, danoExtra, efeito, elemento, moverPorGolpe, sentido, porte, type UsoMarcial } from './impacto';
 import { bonusImpulso, campo, faixa, marcial, type GolpeMarcial } from './estado';
 
 export function adaptarGolpe(h: Habilidade, g: GolpeMarcial): Habilidade {
@@ -67,7 +67,7 @@ export function investida(u: UsoMarcial, g: GolpeMarcial, mira: Celula, fonte: F
     const resto = Math.max(0, passos - distancia);
     if (g.postura === 2) arremesso(u, a, g, dir, resto + (g.frenesi ? 3 : 0), dano, atingidos);
     else arremesso(u, a, g, dir, g.postura === 1 ? 2 : 1, dano, atingidos);
-    if (g.postura === 0) danoExtra(u, a, dano * 0.06 * distancia);
+    if (g.postura === 0) danoDePostura(u, a, dano * 0.06 * distancia);
   }
   if (g.postura === 1) {
     const escudo = campo(e, destino, s.tick, 'corte', 600, g.aura, 2, dano);
@@ -83,7 +83,7 @@ export function investida(u: UsoMarcial, g: GolpeMarcial, mira: Celula, fonte: F
     for (const a of s.entidades)
       if (vivo(a) && podeFerir(e, a, ctx.modo) && chebyshev(a, destino) <= 2) {
         elemento(u, a, g.aura);
-        danoExtra(u, a, dano * 0.45);
+        danoDePostura(u, a, dano * 0.45);
       }
   }
   if (g.postura === 1) {

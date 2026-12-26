@@ -1,3 +1,4 @@
+import { fatorDeClasseEntrePersonagens } from '../../modos/regras';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
@@ -46,6 +47,12 @@ export function elemento(u: UsoMarcial, a: Entidade, aura: PontaElemental, piso 
   }
   aplicarEfeito(u.s, u.ctx, a, ef, { id: u.e.id, x: u.e.x, y: u.e.y }, null, u.out);
 }
+/** Os campos e o avanço partem do dano bruto da classe. Bônus derivados do dano já recebido não passam de novo pela redução de PvP. */
+export function danoDePostura(u: UsoMarcial, a: Entidade, valor: number) {
+  const fator = u.e.bolsa && a.bolsa ? fatorDeClasseEntrePersonagens(u.ctx.modo) : 1;
+  danoExtra(u, a, valor * fator);
+}
+
 export function danoExtra(u: UsoMarcial, a: Entidade, valor: number, causa?: string) {
   if (vivo(a) && valor > 0 && !imuneADano(a, u.s.tick) && podeFerir(u.e, a, u.ctx.modo))
     efeito(u, a, 'dano_direto', 0, Math.max(1, Math.round(valor)), 0, causa);

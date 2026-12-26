@@ -26,7 +26,7 @@ function resumoDaPostura(j: Entidade, tick: number) {
   const nome = (a = 'fisico') => a === 'fisico' ? 'Físico' : a === 'psiquico' ? 'Psíquico' : a.charAt(0).toUpperCase() + a.slice(1);
   const g = j.guerreiro;
   const carga = impulso(j,tick);
-  const partes = [POSTURAS[g?.postura ?? 0], nome(g?.aura) + ' → ' + nome(g?.proxima)];
+  const partes = [POSTURAS[g?.postura ?? 0], nome(g?.aura), 'Próxima ' + nome(g?.proxima)];
   if (emMarcha(j)) partes.push('Marcha');
   if (carga > 0) partes.push('Impulso ' + String(Math.ceil(carga)) + '/8');
   return partes.join(' · ');

@@ -7,7 +7,7 @@ import { andar, PARAR, rumoAte } from './rumos';
 import type { Visao } from './visao';
 
 /** Daqui para mais, vale correr. */
-const LONGE = 7;
+const LONGE = 5;
 /** Quantos em volta fazem valer a skill que pega ao redor. */
 const CERCADO = 2;
 
@@ -17,18 +17,24 @@ export class EstiloGuerreiro implements Estilo {
     const alvo = escolherAlvo(v, Math.max(2, alcance));
     if (!alvo) return {};
     const distancia = v.celulas(alvo);
-    return { alvo, movimento: this.entrar(v), acao: this.bater(v), passo: distancia > alcance ? irAte(alvo) : this.paraOMeio(v) };
+    const movimento = this.entrar(v);
+    // Uma ação ofensiva no mesmo tick cancelaria a Marcha antes do primeiro passo.
+    const iniciandoMarcha = movimento?.t === 'movimentoClasse' && movimento.botao === v.botao('marcha_de_guerra');
+    return { alvo, movimento, acao: iniciandoMarcha ? null : this.bater(v), passo: distancia > alcance ? irAte(alvo) : this.paraOMeio(v) };
   }
 
   private entrar(v: Visao) {
     const bolo = v.bolo();
     if (!bolo || !v.maoLivre) return null;
     const d = v.celulas(bolo);
+    if (v.perto >= LONGE) {
+      const marcha = v.mover('marcha_de_guerra', { rumo: rumoAte(v.eu, bolo) });
+      if (marcha) return marcha;
+    }
     const atual = v.eu.guerreiro?.postura ?? 0;
     const postura = v.eu.hp < v.eu.hpMax * .5 ? 1 : v.perto >= LONGE ? 2 : 0;
     if (postura !== atual && (v.eu.movimentoClasse?.cargas[chavePostura(postura)]?.[0] ?? 0) <= v.tick)
       return { t: 'movimentoClasse', botao: 0, postura } as const;
-    if (v.perto >= LONGE) return v.mover('marcha_de_guerra', { rumo: rumoAte(v.eu, bolo) });
     // O salto cai em cima do bolo; correndo, vai mais longe.
     if (d >= 2 && d <= v.alcanceDoMovimento('salto_de_guerra') + 1) {
       const salto = v.mover('salto_de_guerra', { alvo: bolo });

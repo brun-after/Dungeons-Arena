@@ -10,7 +10,7 @@ import { usarMovimento } from '../../src/combat/movimento-classe';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
 import { interceptarMarcial, processarMarciais } from '../../src/combat/guerreiro/campos';
 import { acertouMarcial } from '../../src/combat/guerreiro/habilidades';
-import { arremesso, interceptarAvanco } from '../../src/combat/guerreiro/impacto';
+import { arremesso, danoDePostura, danoExtra, interceptarAvanco } from '../../src/combat/guerreiro/impacto';
 import {
   campo,
   custoIra,
@@ -54,6 +54,23 @@ function cena() {
 }
 
 describe('Guerreiro — comandos, recursos e colisões', () => {
+  it('reduz uma vez o dano bruto da postura no PvP e preserva o dano contra criaturas', () => {
+    const u = cena();
+    u.ctx = contexto(faseDeTexto(SALA_ABERTA), u.ctx.balance, 'mundo');
+    const oponente = criarJogador(obter(CONTEUDO.classes.get('mago')), 'oponente', 4, 4, u.ctx.balance);
+    u.e.equipe = 'equipe-a';
+    oponente.equipe = 'equipe-b';
+    u.s.entidades.push(oponente);
+    const perda = (alvo: typeof u.e, viaPostura: boolean, valor: number) => {
+      alvo.hp = alvo.hpMax = 1000;
+      (viaPostura ? danoDePostura : danoExtra)(u, alvo, valor);
+      return 1000 - alvo.hp;
+    };
+    const pvp = perda(oponente, true, 100);
+    expect(pvp).toBeGreaterThan(0);
+    expect(pvp).toBe(perda(oponente, false, 60));
+    expect(perda(u.a, true, 100)).toBe(perda(u.a, false, 100));
+  });
   it('a rede recusa combinações de botão e postura inexistentes', () => {
     const cmd = { t: 'movimentoClasse', botao: 0, postura: 1 };
     expect(lerComando(cmd)).toEqual(cmd);
