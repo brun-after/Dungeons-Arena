@@ -7079,7 +7079,11 @@ alvo ao alcance e atira por ela, sem precisar recuar. Abates por minuto do Arque
 
 A média geral é 25,4. Só com a linha nova ela era 26,3: fazer a recarga esperar custou 3,2%. Os 29,5 da D-251 são
 de antes dos 55% de dano por impacto que entraram na mesma entrega. Nenhuma morte. As metas do `npm run balancear` seguem
-pausadas a pedido do usuário.
+pausadas a pedido do usuário no aparelho dele, e rodam no CI.
+
+O robô de duelo (`bench/bot-duelo.ts`) não usava a skill comum com ponta na corda, porque as de classe voltavam logo. Com a
+recarga à espera, ele ficava só nos básicos, e o duelo de Arqueiros no Livre ia de 9 para 11,4 s (meta: 6 a 10). Agora ele
+usa a comum quando todas as de classe estão à espera, e o duelo volta a 9 s sem mudar dano nem meta.
 
 ## D-251 — A mira de precisão e tudo vira flecha (26/12/2026)
 
