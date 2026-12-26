@@ -35,9 +35,13 @@ const COMPRIMENTO = (1.05 * 0.896) / 1.14;
 
 export function cajadoRetorcido(k: Kit): void {
   const r = sorteio(2024);
+  // 26/12/2026 (D-252): a madeira arde no golpe; parada, a luz dela mal existe (o cajado escuro sumia na frente da capa)
   const casca = k.mat(0x241b28, { roughness: 0.9 });
+  casca.emissive.set(0xc01428);
+  casca.emissiveIntensity = 0.02;
+  casca.userData.acende = 40;
   const brasa = k.mat(0xe0162e, { emissive: 0xe0162e, emissiveIntensity: 1.2, roughness: 0.4 });
-  brasa.userData.acende = 2.4; // as rachaduras ardem no golpe (manejo/golpe-com-a-arma.ts)
+  brasa.userData.acende = 4; // as rachaduras, mais ainda (manejo/golpe-com-a-arma.ts)
   const L = COMPRIMENTO;
   // `ao` (fração do comprimento a partir da base) e `de` (desvio lateral) da arte, em células com a mão na origem
   const em = (ao: number, de = 0, z = 0) => V3(-de * L, (ao - CAJADO.mao) * L, z);

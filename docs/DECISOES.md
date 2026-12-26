@@ -7034,8 +7034,9 @@ Arqueiro, de outra entrega.)
   ar (os pés não firmam), que a arma sai da mão e flutua, e que a mão esquerda puxa a corda do arco, com a flecha ou sem ela.
 - **O Mágico anda de mãos livres**, e continua assim. A bengala, a varinha ou o leque de cartas (`skin-bengala.ts`) surgem só
   durante o golpe. É uma escolha desta entrega: ele não tinha arma nenhuma na arte.
-- **A arma acende no golpe** pelo material com `userData.acende`: o gume da gadanha, as brasas do cajado, as pontas de gelo do
-  arco. O rastro da gadanha sai da lâmina, e não do cabo (`userData.rastro`).
+- **A arma acende no golpe** pelo material com `userData.acende`: o gume da gadanha, as pontas de gelo do arco e o cajado inteiro
+  da Sombra Rubra, que é fino e escuro e sumia na frente da capa. Parada, cada uma fica como na arte. O rastro da gadanha sai
+  da lâmina, e não do cabo (`userData.rastro`).
 
 **Achados no caminho.** As bordas de latão da ombreira do Ceifador ficavam soltas embaixo do chão, porque a conta usava a
 placa já presa ao osso. E a manga do Mágico era um tubo de corte reto, que aparecia no ombro quando o braço cruzava o peito;
