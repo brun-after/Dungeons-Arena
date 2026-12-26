@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.18 · **Data:** 26/12/2026
+**Versão:** 2.19 · **Data:** 26/12/2026
 
 > **Histórico**
+> - **2.19 (26/12/2026)** — D-250. As skins Sombra Rubra e Muse Elf caem de 259 e 181 mil para 32 e 28 mil triângulos no jogo, com o cabelo em folhas contínuas e pintadas. A Muse Elf ganha um rosto de elfa, no jogo e no retrato.
 > - **2.18 (26/12/2026)** — D-249. O contorno do jogador atrás de parede, telhado ou árvore só aparece onde algo o cobre, com uma opacidade só. Perto de uma casa, o personagem à vista não fica mais azulado.
 > - **2.17 (26/12/2026)** — D-248. A skin Orango do Druida: o orangotango xamã que imita cada animal, com os golpes feitos da aura dele. Em humano, o cajado ataca conforme a arma equipada. A postura das pernas passa a valer também fora da sela.
 > - **2.16 (25/12/2026)** — D-247. O Necromante, o Arqueiro e o Druida acompanham as outras classes contra hordas, com regras próprias de cada um; o robô com o estilo de cada classe mede isso.
@@ -7010,6 +7011,43 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-250 — As skins Sombra Rubra e Muse Elf com o peso das outras classes no jogo (26/12/2026)
+
+**Problema.** No jogo, a Sombra Rubra tinha 259 mil triângulos e a Muse Elf, 181 mil, contra 34 a 51 mil das sete classes
+com armadura rara. O detalhe do jogo (0,4) quase não as aliviava: o pano das skins (`skin-pano.ts`) tem uma densidade
+própria, que não olhava o detalhe. Só o cabelo somava 190 mil numa e 126 mil na outra: cada mecha era um tubo de 384
+triângulos. E o rosto da Muse Elf era uma esfera com olhos e boca colados.
+
+**Decisão.** Como no Orango (D-248): peças únicas e contínuas, com o detalhe pintado.
+
+- **O cabelo do jogo são poucas folhas** (`cabeleira.ts`): `fiosPintados` pinta as mechas e recorta a ponta de cada uma no
+  mesmo lugar, e `folhaDeCabelo` tece a folha da raiz à ponta. As folhas saem das mesmas medidas da arte e levam o mesmo
+  `solto`, então o vento e a flutuação seguem os de antes. O mago fica com touca, franja, as que voam para o lado livre e a
+  juba (`skin-mago-cabelo.ts`); a elfa, com touca, franja, cascata das costas e as que caem nos ombros
+  (`skin-muse-elf-cabelo.ts`).
+- **O pano na densidade simples no jogo**: a veste das duas se monta dentro de `naDensidadeDoJogo`. As faíscas do mago
+  ficam fora dela, porque o `solto` delas é sorteado por vértice e outra malha as mudaria de lugar.
+- **O rosto da Muse Elf** (`skin-muse-elf-rosto.ts`) é uma superfície só, com testa, nariz, maçãs do rosto, lábios e queixo
+  de elfa; os olhos, os cílios, as sobrancelhas e a boca são pintados nela. A pedido do usuário, vale também no retrato.
+- **O retrato dos menus** (detalhe 1) continua com as mechas uma a uma. `paraOJogo()` diz qual dos dois se monta.
+
+**Medido** (`PalcoVivo`, pose `parado`, triângulos):
+
+| Skin | Jogo, antes | Jogo, agora | Retrato, antes | Retrato, agora |
+|---|---|---|---|---|
+| Sombra Rubra | 259.496 | 31.820 | 260.816 | 260.816 |
+| Muse Elf | 180.692 | 27.664 | 182.012 | 174.128 |
+
+**Conferido.** Na bancada do Mundo, com o código antigo e o novo no mesmo ângulo, parado (três lados) e andando, no zoom
+normal e em 3,2: [Sombra Rubra](capturas/skins-no-jogo/sombra-rubra.png) e [Muse Elf](capturas/skins-no-jogo/muse-elf.png),
+a de antes em cima, no zoom 3,2. No retrato, a Sombra Rubra saiu igual pixel a pixel nas quatro vistas, e a Muse Elf só mudou na cabeça.
+`tests/unit/skins-no-jogo.test.ts` segura as duas abaixo de 40 mil no jogo.
+
+**O que muda de perto.** Em 3,2 de zoom, os fios mais finos e soltos do cabelo do mago (os que saíam da silhueta, da largura
+de um pixel) viraram pontas pintadas um pouco mais cheias. No zoom normal não se nota.
+
+**Fora.** O Ceifador também não olha o detalhe do jogo e tem 85 mil triângulos nele; o Mágico, 21 mil.
 
 ## D-249 — O contorno do jogador só onde algo o cobre (26/12/2026)
 

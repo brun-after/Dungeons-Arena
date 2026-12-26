@@ -220,9 +220,6 @@ export function materiaisDaMuseElf() {
     ouroEscuro: new THREE.MeshStandardMaterial({ color: 0x8f6524, metalness: 0.85, roughness: 0.42, side: DUPLO }),
     penas: new THREE.MeshStandardMaterial({ color: 0xeef2f8, metalness: 0.35, roughness: 0.4, side: DUPLO }),
     pedra: new THREE.MeshStandardMaterial({ color: 0xc0182c, emissive: 0xa0101e, emissiveIntensity: 0.8, roughness: 0.15, metalness: 0.2 }),
-    olho: new THREE.MeshBasicMaterial({ color: 0x1a2030 }),
-    iris: new THREE.MeshBasicMaterial({ color: 0x7fb6e8 }),
-    boca: new THREE.MeshBasicMaterial({ color: 0xc0606a }),
     // as asas: translúcidas e acesas por dentro, flutuando devagar mesmo paradas
     asa: batente(flutuante(ventoso(new THREE.MeshStandardMaterial({
       map: asa, emissiveMap: asa, emissive: 0xffffff, emissiveIntensity: 0.38, roughness: 0.2, metalness: 0.1,

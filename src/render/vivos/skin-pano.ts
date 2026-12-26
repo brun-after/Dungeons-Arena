@@ -9,7 +9,7 @@
 // - `filigrana`: a textura dos bordados e das gravuras em espiral (pano e metal).
 
 import * as THREE from 'three';
-import { sorteio, seg, V } from './sombrio-base';
+import { paraOJogo, sorteio, seg, V } from './sombrio-base';
 
 // ---------- vento ----------
 export interface UniformesDeVento {
@@ -249,6 +249,19 @@ const emToque = (): boolean => typeof matchMedia === 'function' && matchMedia('(
 let densidade = emToque() ? 1 : 2;
 export function definirDensidadeDaSkin(k: number): void {
   densidade = Math.max(1, Math.min(6, Math.round(k)));
+}
+/**
+ * 26/12/2026 (D-250): no jogo, as skins que chamam isto saem na malha desenhada, sem subdividir; o retrato dos menus e o
+ * atlas, no detalhe cheio, seguem na densidade do aparelho. A 48 px por célula a subdivisão não chega a um pixel.
+ */
+export function naDensidadeDoJogo<T>(fazer: () => T): T {
+  const antes = densidade;
+  if (paraOJogo()) densidade = 1;
+  try {
+    return fazer();
+  } finally {
+    densidade = antes;
+  }
 }
 
 /**
