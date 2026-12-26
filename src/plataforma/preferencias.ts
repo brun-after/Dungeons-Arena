@@ -65,7 +65,7 @@ export interface Preferencias {
   runaDaClasse: boolean;
   /** Atalho do Monstruário sobre cada inimigo no mapa. */
   iconeMonstruario: boolean;
-  /** 06/11/2026: as skins liberadas por código neste aparelho (ids de entities/skins.ts). */
+  /** 06/11/2026: as skins liberadas por código na conta ou no perfil local sem login (ids de entities/skins.ts). */
   skinsLiberadas: string[];
   /** Marco 53 (22/11/2026, D-203): a sensibilidade do zoom (roda, pinça do touchpad e dos dedos), de 0,25 a 2. */
   sensibilidadeZoom: number;

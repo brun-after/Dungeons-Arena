@@ -2,6 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { atualizacaoDisponivel, baixarAtualizacao, lerRelease, procurarAtualizacao, versaoDoApp } from '../../src/plataforma/atualizacao';
 
+const get = vi.hoisted(() => vi.fn());
+vi.mock('@capacitor/core', () => ({ CapacitorHttp: { get } }));
+
 const URL_APK = 'https://github.com/brun-after/Dungeons-Arena/releases/download/android-v42/dungeons-arena.apk';
 const release = (tag: string, url = URL_APK) => ({ tag_name: tag, assets: [{ name: 'notas.txt', browser_download_url: 'x' }, { name: 'dungeons-arena.apk', browser_download_url: url }] });
 
@@ -64,15 +67,29 @@ describe('Release do app', () => {
     expect(buscar).not.toHaveBeenCalled();
   });
 
-  it('no app, consulta uma vez por sessão e avisa da versão maior', async () => {
+  it('no app, consulta novamente na mesma sessão e avisa da versão maior', async () => {
     const guardado = new Map<string, string>();
     vi.stubGlobal('sessionStorage', { getItem: (k: string) => guardado.get(k) ?? null, setItem: (k: string, v: string) => guardado.set(k, v) });
     vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
     vi.stubEnv('VITE_VERSAO_APP', '41');
     const buscar = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(release('android-v42')) }));
     vi.stubGlobal('fetch', buscar);
+    vi.stubEnv('VITE_VERSAO_APP', '42');
+    expect(await procurarAtualizacao()).toBeNull();
+    const url43 = URL_APK.replace('v42', 'v43');
+    buscar.mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(release('android-v43', url43)) });
+    expect(await procurarAtualizacao()).toEqual({ versao: 43, urlApk: url43 });
+    expect(buscar).toHaveBeenCalledTimes(2);
+  });
+
+  it('usa o redirecionamento oficial quando a API limita a rede e rejeita outro domínio', async () => {
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
+    vi.stubEnv('VITE_VERSAO_APP', '41');
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: false, status: 403 })));
+    const resposta = { status: 302, data: '', url: '', headers: { Location: URL_APK.replace('download', 'tag').replace('/dungeons-arena.apk', '') } };
+    get.mockResolvedValueOnce(resposta);
     expect(await procurarAtualizacao()).toEqual({ versao: 42, urlApk: URL_APK });
-    expect(await procurarAtualizacao()).toEqual({ versao: 42, urlApk: URL_APK });
-    expect(buscar).toHaveBeenCalledTimes(1);
+    get.mockResolvedValueOnce({ ...resposta, headers: { location: 'https://outro/tag/android-v42' } });
+    expect(await procurarAtualizacao()).toBeUndefined();
   });
 });

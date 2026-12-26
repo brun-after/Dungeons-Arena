@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.44 · **Data:** 26/12/2026
+**Versão:** 0.45 · **Data:** 26/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -24,7 +24,8 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - `npm run fonte`: regera a fonte do jogo (`src/assets/fontes/runas-de-filo.otf`) a partir de `tools/fonte` (D-205)
 - `npm run balancear`: simulador de balanceamento contra `balance.metas` (`-- --registrar` grava docs/BALANCEAMENTO.md)
 - `npm run balancear:hordas -- --classes mago --niveis 30 --tamanhos 5,7 --barra cheia`: a luta contra hordas do Mundo com o robô
-  que joga o estilo de cada classe (`src/bench/bot-estilo.ts` e `src/bench/estilos/`, D-237); fora das metas
+  que joga o estilo de cada classe (`src/bench/bot-estilo.ts` e `src/bench/estilos/`, D-237); fora das metas. Movimento,
+  ultimate ou skill de classe nova entra no estilo da classe, e a barra da medida é `tools/balanceamento/barras.ts`
 - `npm run bench`: benchmarks do cliente no Chromium sem tela (`-- --registrar` grava docs/BENCHMARKS.md)
 - `npm run bench:cena3d`: o jogo com a cena 2D contra o jogo com o mundo em 3D, na GPU do aparelho (`-- --capturas`
   grava as imagens em docs/capturas/cena-3d, D-221)
@@ -141,6 +142,9 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - **Montagem em fatias** (D-241): o corpo que chega se monta entre os quadros (`render/vivos/montagem-em-fatias.ts`). Veste
   nova e cara é gerador (`Etapas`), com um `yield` entre pintar uma tela e tecer cada superfície; o GLB vem de
   `modelos-glb.ts`, compartilhado, então material se troca por cópia, nunca no lugar.
+- **Skin leve no jogo** (D-250): o detalhe do jogo é `paraOJogo()` (o retrato dos menus é o cheio). A veste de skin se monta dentro de
+  `naDensidadeDoJogo` (`skin-pano.ts`), e o cabelo do jogo é folha contínua com os fios pintados (`render/vivos/cabeleira.ts`), nunca um tubo
+  por mecha; rosto é uma superfície só, com os olhos e a boca pintados. `tests/unit/skins-no-jogo.test.ts` segura o peso.
 - **Fila do preparo** (D-244): programa de vídeo de personagem se pede só a `cena3d/fila-de-programas.ts` (`pedir`,
   `aquecer`), nunca a `compile`/`compileAsync` direto com o jogo andando. Poucos por vez, em três pacotes (corpo, roupa,
   detalhes), o mais perto primeiro, e nada anda no meio de um travamento (`ritmo-do-quadro.ts`). Quem não tem corpo é um

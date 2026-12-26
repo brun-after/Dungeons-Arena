@@ -2,6 +2,7 @@
 // Mundo), no lugar da seção do menu de pausa. A escolha continua por classe e neste aparelho (plataforma/preferencias.ts);
 // o código libera a skin aqui mesmo. Quem mostra o retrato redesenha ao mudar (`aoMudar`).
 
+import { perfilConectado } from '../plataforma/perfil-da-conta';
 import { skinDoCodigo, skinsDaClasse } from '../entities/skins';
 import { t } from '../i18n';
 import { gravarPreferencias, lerPreferencias, type Preferencias } from '../plataforma/preferencias';
@@ -36,6 +37,7 @@ export function seletorDeSkin(classe: string, aoMudar: () => void): HTMLElement 
     const liberadas = skinsDaClasse(classe).filter((s) => p.skinsLiberadas.includes(s.id));
     const vestida = p.skinsEscolhidas[classe] ?? null;
     bloco.append(el('h4', undefined, t('skins.titulo')));
+    bloco.append(el('p', 'dica-skin', t(perfilConectado() ? 'skins.conta' : 'skins.local')));
     const opcoes = el('div', 'opcoes-skin');
     opcoes.setAttribute('role', 'radiogroup');
     opcoes.setAttribute('aria-label', t('skins.titulo'));

@@ -4,6 +4,11 @@ export const textosPortal = {
   // Marco 21 (D-088): versão do app e o aviso de atualização.
   'app.versao': 'Versão {versao}',
   'atualizacao.disponivel': 'Versão {versao} disponível',
+  'atualizacao.verificar': 'Buscar por atualizações',
+  'atualizacao.consultarGuias': 'Falha ao verificar a versão. Tente em Tutoriais e updates.',
+  'atualizacao.consultando': 'Consultando versão…',
+  'atualizacao.semResposta': 'Não foi possível verificar. Tente novamente.',
+  'atualizacao.emDia': 'Jogo atualizado.',
   'atualizacao.baixar': 'Atualizar',
   'atualizacao.dica': 'O jogo baixa a atualização e o Android pede sua confirmação. Seus dados ficam no aparelho.',
   'atualizacao.preparando': 'Preparando…',

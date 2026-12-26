@@ -49,7 +49,27 @@ it('migra skins, reenvia a alteração offline e mantém os perfis separados no 
   const segundo = await entrar(b, 'bruxa', { 'config:skinsLiberadas': '["gelo"]' });
   expect(JSON.parse(segundo.lerOpcao('config:skinsLiberadas') ?? '[]')).toEqual(['noite', 'gelo']);
   expect(segundo.lerOpcao('config:mudo')).toBe('true');
+  // O jogador sai antes dos 250 ms de agrupamento. O outro aparelho deve receber também a escolha.
+  segundo.salvarOpcao('config:skinsLiberadas', '["noite","gelo","aventureiro-orango"]');
+  segundo.salvarOpcao('config:skinsEscolhidas', '{"aventureiro":"aventureiro-orango"}');
+  await segundo.enviarAntesDeSair();
+  const volta = await entrar(a, 'bruxa');
+  expect(volta.lerOpcao('config:skinsEscolhidas')).toBe('{"aventureiro":"aventureiro-orango"}');
+  expect(JSON.parse(volta.lerOpcao('config:skinsLiberadas') ?? '[]')).toContain('aventureiro-orango');
+  offline = true;
+  volta.salvarOpcao('config:skinsLiberadas', '["noite","gelo","aventureiro-orango","mago-sombra-rubra"]');
+  await volta.enviarAntesDeSair();
+  offline = false;
+  const online = await entrar(b, 'bruxa');
+  online.salvarOpcao('config:skinsLiberadas', '["noite","gelo","aventureiro-orango","necromante-ceifador"]');
+  await online.enviarAntesDeSair();
+  await entrar(a, 'bruxa');
+  const terceiro = await entrar(aparelho(), 'bruxa');
+  expect(JSON.parse(terceiro.lerOpcao('config:skinsLiberadas') ?? '[]')).toEqual(expect.arrayContaining([
+    'aventureiro-orango', 'necromante-ceifador', 'mago-sombra-rubra',
+  ]));
   const outra = await entrar(b, 'outra');
+  expect(outra.lerOpcao('config:skinsEscolhidas')).toBeNull();
   expect(outra.lerOpcao('config:mudo')).toBeNull();
   expect(outra.lerOpcao('config:skinsLiberadas')).toBeNull();
 });

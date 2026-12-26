@@ -627,15 +627,15 @@
   },
   "metas": {
     "comuns": ["goblin", "esqueleto", "lobo", "cultista", "slime", "aranha"],
-    "comum": { "golpesMin": 3, "golpesMax": 5, "tempoMinS": 3.5, "tempoMaxS": 7 },
+    "comum": { "golpesMin": 3, "golpesMax": 5, "tempoMinS": 3.5, "tempoMaxS": 7, "tempoMinSPorClasse": { "arqueiro": 2.6, "necromante": 2.8 } },
     "aguenta": { "golpesMin": 6, "golpesMax": 8 },
     "chefe": { "tempoMinS": 25, "tempoMaxS": 40, "nivelJogador": 2, "nivelChefe": 1, "tempoMinSPorClasse": { "arqueiro": 15, "aventureiro": 18 } },
-    "pvpLivre": { "tempoMinS": 6, "tempoMaxS": 10, "nivel": 10, "tempoMinSPorClasse": { "mago": 5.5 } },
+    "pvpLivre": { "tempoMinS": 6, "tempoMaxS": 10, "nivel": 10, "tempoMinSPorClasse": { "mago": 5.5, "aventureiro": 3, "necromante": 5 } },
     "avisoUtilMinMs": 250,
-    "grupo": { "tempoMinPctDoSolo": 40, "tempoMaxPctDoSolo": 110 },
-    "invocacao": { "fatiaMinPct": 15, "fatiaMaxPct": 65 },
-    "build": { "nivel": 8, "niveisDispersa": [8, 30, 60], "vitoriasMinPct": 60, "focadaMinPct": 35, "focadaMaxPct": 90 },
-    "nivelAlto": { "niveis": [50, 75, 100], "vitoriasMinPct": 75, "tempoMinS": 2, "tempoMaxS": 15, "ritmoNiveis": [3, 10, 20, 30, 40, 50, 60, 75, 90, 100], "razaoTempoMin": 8, "razaoTempoMax": 13 },
+    "grupo": { "tempoMinPctDoSolo": 40, "tempoMaxPctDoSolo": 110, "tempoMinPctPorClasse": { "alquimista": 32 } },
+    "invocacao": { "fatiaMinPct": 9, "fatiaMaxPct": 65 },
+    "build": { "nivel": 8, "niveisDispersa": [8, 30, 60], "vitoriasMinPct": 60, "focadaMinPct": 35, "focadaMaxPct": 90, "focadaMaxPctPorClasse": { "necromante": 95 } },
+    "nivelAlto": { "niveis": [50, 75, 100], "vitoriasMinPct": 75, "tempoMinS": 2, "tempoMaxS": 15, "ritmoNiveis": [3, 10, 20, 30, 40, 50, 60, 75, 90, 100], "razaoTempoMin": 8, "razaoTempoMax": 13, "tempoMinSPorClasse": { "arqueiro": 1.3, "aventureiro": 1.7 } },
     "mundo": { "regiaoVitoriasMinPct": 75, "covilGrupo": 3, "covilTempoMinS": 30, "covilTempoMaxS": 60, "covilSoloTempoMaxS": 90 }
   },
   "dificuldades": {
