@@ -54,6 +54,19 @@ function laminaDe(arma: THREE.Object3D): Lamina | null {
   if (pronta !== undefined) return pronta;
   arma.updateMatrixWorld(true);
   const inverso = arma.matrixWorld.clone().invert();
+  // 26/12/2026: a arma que não corta ao longo do cabo (a gadanha) diz onde a lâmina dela começa e acaba.
+  const ditas: Lamina[] = [];
+  arma.traverse((o) => {
+    const r = o.userData.rastro as readonly (readonly [number, number, number])[] | undefined;
+    if (!r?.[0] || !r[1]) return;
+    const paraArma = inverso.clone().multiply(o.matrixWorld);
+    ditas.push({ base: new THREE.Vector3(...r[0]).applyMatrix4(paraArma), ponta: new THREE.Vector3(...r[1]).applyMatrix4(paraArma) });
+  });
+  const dita = ditas[0];
+  if (dita) {
+    laminas.set(arma, dita);
+    return dita;
+  }
   const caixa = new THREE.Box3();
   const parte = new THREE.Box3();
   const m = new THREE.Matrix4();
