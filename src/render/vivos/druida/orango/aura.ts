@@ -171,5 +171,5 @@ export function vidroDeFada(): MaterialDeAura {
   return m;
 }
 
-/** É uma malha de aura? As passadas por cima do ator (o contorno, a tinta, o piscar) não a redesenham. */
+/** É uma malha de aura? As passadas por cima do ator (a tinta, o piscar) não a redesenham. */
 export const ehAura = (m: THREE.Mesh): boolean => !Array.isArray(m.material) && m.material.userData.aura === true;

@@ -95,19 +95,19 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
     materiais.push(placa);
     grupo.add(new THREE.Sprite(placa));
   }
-  // O elenco já prepara o esqueleto. A arma, o metal e as duas versões da silhueta
-  // só apareciam depois, quando o personagem equipava algo ou passava atrás de uma árvore.
+  // O elenco já prepara o esqueleto. A arma, o metal e as duas versões do que se desenha por cima do corpo
+  // só apareciam depois, quando o personagem equipava algo ou apanhava.
   incluir(new THREE.MeshStandardMaterial());
   incluir(new THREE.MeshStandardMaterial({ vertexColors: true }));
   incluir(new THREE.MeshStandardMaterial({ map, roughnessMap: map }));
   incluir(new THREE.MeshBasicMaterial({ transparent: true }));
-  const contorno = new THREE.MeshBasicMaterial({ transparent: true });
-  materiais.push(contorno);
+  const porCima = new THREE.MeshBasicMaterial({ transparent: true });
+  materiais.push(porCima);
   const pele = geometria.clone();
   pele.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(16), 4));
   pele.setAttribute('skinWeight', new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
   pele.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(16).fill(1), 4));
-  const corpo = new THREE.SkinnedMesh(pele, contorno);
+  const corpo = new THREE.SkinnedMesh(pele, porCima);
   const osso = new THREE.Bone();
   corpo.add(osso);
   corpo.bind(new THREE.Skeleton([osso]));

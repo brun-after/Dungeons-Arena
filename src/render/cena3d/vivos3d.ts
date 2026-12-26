@@ -17,7 +17,7 @@ import { ElencoVivo, type Ator, type Base } from '../vivos/elenco-vivo';
 import type { AparenciaDoVivo, LugarDoVivo, PalcoDosVivos, QuadroVivo } from '../vivos/palco-vivo';
 import { peloGolpe } from '../quadros-personagem';
 import { ehAura, tomAstral } from '../vivos/druida/orango/aura';
-import { ehDaSkinOrango } from '../vivos/druida/orango/skin';
+import { Contorno3d } from './contorno3d';
 import { COS_ELEVACAO } from './escala';
 import { FumacaIra } from './fumaca-ira';
 import { Tecnomagia3d, type LugarDaTecnomagia } from './artifice/tecnomagia3d';
@@ -89,10 +89,8 @@ export class Vivos3d implements PalcoDosVivos {
   private estreouMs = 0;
   private readonly origem = new THREE.Vector3();
   private readonly pontoDasAsas = new THREE.Vector3();
-  /** O material da silhueta: o jogador atrás de parede, telhado ou árvore aparece em contorno (desenhado por último). */
-  // O deslocamento de profundidade puxa o contorno para a câmera: na própria pele (a mesma profundidade do quadro) o
-  // teste "mais longe" falha; só passa onde outra coisa ficou na frente.
-  private readonly silhueta: Passada;
+  /** 26/12/2026 (D-249): o jogador atrás de parede, telhado ou árvore aparece em contorno (desenhado por último). */
+  private readonly contorno: Contorno3d;
   private destruido = false;
   /** 12/12/2026: o rastro da lâmina nos golpes de perto (rastro-da-lamina.ts). */
   private readonly fumaca: FumacaIra;
@@ -147,7 +145,7 @@ export class Vivos3d implements PalcoDosVivos {
     const passada = <M extends THREE.Material>(m: M) => new Passada<M>(this.estreias, m);
     this.tingir = passada(new THREE.MeshBasicMaterial({ ...porCima, color: 0xffffff, blending: THREE.MultiplyBlending, premultipliedAlpha: true }));
     this.piscar = passada(new THREE.MeshBasicMaterial({ ...porCima, color: 0xff5a4a, blending: THREE.AdditiveBlending }));
-    this.silhueta = passada<THREE.Material>(new THREE.MeshBasicMaterial({ ...porCima, color: 0x9fc8ff, opacity: 0.38, depthFunc: THREE.GreaterDepth, polygonOffsetFactor: -2, polygonOffsetUnits: -40 }));
+    this.contorno = new Contorno3d(this.estreias, cena, renderer.getContextAttributes().stencil === true);
     this.transformar = passada<THREE.Material>(this.transformacao.material);
   }
 
@@ -197,8 +195,8 @@ export class Vivos3d implements PalcoDosVivos {
     if (this.destruido) return true;
     const amostra = (this.amostra ??= amostraDeMalhas());
     const malhas = amostra.children as THREE.Mesh[];
-    let prontas = true;
-    for (const p of [this.transformar, this.tingir, this.piscar, this.silhueta]) {
+    let prontas = this.contorno.compilado();
+    for (const p of [this.transformar, this.tingir, this.piscar]) {
       if (!p.compilada({ raiz: null, distancia: 0 }, malhas)) prontas = false;
     }
     return prontas;
@@ -601,7 +599,7 @@ export class Vivos3d implements PalcoDosVivos {
 
   /** Desenha o ator de novo com o material da passada (nada, enquanto o programa dela compila). */
   private porCima(a: NoMundo, p: Passada, camera = this.camera): void {
-    // 26/12/2026 (D-248): a aura é luz, não corpo: a tinta, o piscar e o contorno passam por baixo dela.
+    // 26/12/2026 (D-248): a aura é luz, não corpo: a tinta e o piscar passam por baixo dela.
     const luzes = a.programas.malhas.filter((m) => m.visible && ehAura(m));
     const corpo = luzes.length ? a.programas.malhas.filter((m) => !ehAura(m)) : a.programas.malhas;
     if (!p.vestir(a.quem, corpo)) return;
@@ -614,14 +612,14 @@ export class Vivos3d implements PalcoDosVivos {
     }
   }
 
-  /** Desenha só `raiz` por cima do quadro. */
-  private soEle(raiz: THREE.Object3D, camera = this.camera): void {
+  /** Desenha só `raiz` (e `junto`) por cima do quadro. */
+  private soEle(raiz: THREE.Object3D, camera = this.camera, junto: readonly THREE.Object3D[] = []): void {
     const auto = this.renderer.autoClear;
     this.renderer.autoClear = false;
     const visiveis: THREE.Object3D[] = [];
     for (const filho of this.cena.children) {
       // As luzes ficam (o ator meio transparente continua iluminado); o resto sai deste desenho.
-      if (filho !== raiz && filho.visible && !(filho instanceof THREE.Light)) {
+      if (filho !== raiz && filho.visible && !(filho instanceof THREE.Light) && !junto.includes(filho)) {
         filho.visible = false;
         visiveis.push(filho);
       }
@@ -670,15 +668,22 @@ export class Vivos3d implements PalcoDosVivos {
   }
 
   /**
-   * Depois do quadro: o contorno de `id` onde algo da cena o cobre (o teste de profundidade invertido, sem escrever
-   * nela). Na cena 2D a parede da frente e a árvore esmaeciam; aqui o personagem aparece através delas.
+   * Depois do quadro: o contorno de `id` onde algo da cena o cobre (contorno3d.ts). Na cena 2D a parede da frente e a
+   * árvore esmaeciam; aqui o personagem aparece através delas.
    */
   contornar(id: string): void {
     const a = this.atores.get(id);
-    if (!a || !a.ator.raiz.visible) return;
-    // 26/12/2026 (D-248): as mechas do Orango se sobrepõem, e o contorno somaria em cada uma até virar um bloco.
-    this.silhueta.material.opacity = ehDaSkinOrango(a.ator.base.nome) ? 0.09 : 0.38;
-    this.porCima(a, this.silhueta);
+    if (!a?.ator.raiz.visible || !this.contorno.pronto()) return;
+    // O que o Artífice veste é outro objeto na cena, mas é ele: não o cobre.
+    const vestes = this.artifice.vestidas(id);
+    const malhas = vestes.length ? [...a.programas.malhas, ...vestes.flatMap((v) => v.children as THREE.Mesh[])] : a.programas.malhas;
+    // A peça que ainda compila ficou fora do quadro, e fica fora daqui também.
+    this.esconder(a.programas.faltam);
+    try {
+      this.contorno.comMarca(malhas, this.camera, () => { this.soEle(a.ator.raiz, this.camera, [this.contorno.tela, ...vestes]); });
+    } finally {
+      this.mostrarEscondidas();
+    }
   }
 
   destruir(): void {
@@ -691,7 +696,8 @@ export class Vivos3d implements PalcoDosVivos {
     this.passagens.destruir();
     this.fumaca.destruir();
     this.rastros.destruir();
-    for (const p of [this.tingir, this.piscar, this.transformar, this.silhueta]) p.destruir();
+    this.contorno.destruir();
+    for (const p of [this.tingir, this.piscar, this.transformar]) p.destruir();
     for (const m of (this.amostra?.children ?? []) as THREE.Mesh[]) m.geometry.dispose();
     this.atores.clear();
     this.elenco.destruir();
