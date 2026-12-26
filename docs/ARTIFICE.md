@@ -52,7 +52,7 @@ Cada tecla de classe comanda um construto. A mesma tecla faz três coisas, confo
 | Onde está a peça | A tecla faz |
 |---|---|
 | Nova | Monta no corpo |
-| Guardada após esgotar um modo | Retoma no outro modo, sem novo custo de montagem |
+| Inativa por até 2 s após esgotar um modo | Retoma no outro modo, sem novo custo de montagem |
 | No corpo | Planta na célula mirada, a até 5 células |
 | Plantada | Desmonta com um golpe em volta e deixa 5 destroços |
 
@@ -60,9 +60,11 @@ Cada peça tem **25 s no corpo e mais 25 s no chão** antes dos bônus. Só pass
 Por exemplo, depois de 10 s vestida e 5 s plantada, a peça ainda tem 15 s no corpo e 20 s no chão.
 Pisar nela enquanto ainda há tempo de corpo volta a vesti-la. Cada peça de um encaixe mantém seus próprios tempos.
 
-Quando um dos tempos acaba, a peça fica guardada até o próximo toque. Se acabou o tempo no corpo, mire para plantar.
-Se acabou o tempo no chão, toque para vestir e, se quiser, toque de novo para desmontar no corpo. Esgotar os dois
-tempos quebra a peça. A recarga começa na quebra ou quando o golpe de desmontagem sai.
+Quando o primeiro tempo acaba, a peça para de atacar e proteger. Você tem **2 s para trocar de modo**.
+Se acabou o tempo no corpo, mire para plantar. Se acabou o tempo no chão, toque para vestir.
+Sem troca nesse intervalo, a peça vira sucata e a recarga começa. O botão mostra a ação e a contagem regressiva.
+Quando os dois tempos acabam ou a peça quebra por dano, a recarga começa imediatamente. Na desmontagem,
+a recarga começa quando o golpe sai.
 
 Um aliado do grupo também pode vestir uma peça plantada: encosta e aperta a tecla de interagir (E). O efeito é o de
 "vestido", com os golpes dele. A mesma tecla devolve a peça ao chão. O Artífice tem preferência: a tecla da peça a
@@ -105,7 +107,7 @@ cair, caem as duas. Cada tecla continua comandando a sua peça, então dá para 
 |---|---:|
 | Desmontado pela tecla | 5 |
 | Destruído por inimigos | 5 |
-| Fim dos dois prazos | 3 |
+| Fim dos dois prazos ou da janela de troca | 3 |
 | Encaixe destruído | 10 |
 
 - A skill comum inicial, na tecla 3, é o **Arremesso em Massa** (`telecinese_arremesso`), que já existe. Ela recolhe

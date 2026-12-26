@@ -28,6 +28,7 @@
       "absorveVestidaPct": 15,
       "bloqueioPct": 100,
       "duracaoPecaMs": 25000,
+      "janelaTrocaPecaMs": 2000,
       "consertoPct": 3,
       "consertoRaio": 6,
       "plantarAlcance": 5,

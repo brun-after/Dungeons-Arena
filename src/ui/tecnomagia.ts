@@ -2,7 +2,7 @@
 // desmontar, buscar com um aliado), os golpes, os saltos e o tempo de quem está na máquina, a tecla de interagir de quem
 // está perto dela e os avisos. Só lê o estado; a regra é a de combat/artifice/, a mesma do servidor.
 
-import { ehMaquinaVazia, encaixeDe, pecaDaSkill, pecasDoDono, portadorDaMaquina, regrasDe, tempoDaPeca } from '../combat/artifice/estado';
+import { ehMaquinaVazia, encaixeDe, fimDaTroca, pecaDaSkill, pecasDoDono, portadorDaMaquina, regrasDe, tempoDaPeca } from '../combat/artifice/estado';
 import { golpeDaTecla, opcaoDeInteragir } from '../combat/artifice/maquina';
 import type { PecaMontada } from '../combat/artifice/tipos';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
@@ -43,18 +43,22 @@ export function botaoDaTecnomagia(estado: EstadoJogo, ctx: ContextoSimulacao, j:
   if (!peca) return undefined;
   if (maquinaDele(estado, j.id)) return { semMana: true, dica: t('tecno.naMaquina', { nome: h.nome }) };
   const posta = pecasDoDono(estado, j.id).find((p) => p.peca.peca === peca);
-  const p = posta?.peca ?? j.tecno?.guardadas?.find((q) => q.peca === peca);
+  const p = posta?.peca ?? j.tecno?.guardadas?.find((g) => g.item.peca === peca)?.item;
   if (!p) return { dica: `${h.nome}. ${t('tecno.tecla.vestir')}` };
   const portador = posta?.portador, plantada = portador?.invocacao?.tecno === 'peca';
   const corpo = portador && !plantada ? tempoDaPeca(p, false, estado.tick) : p.corpoTicks;
   const chao = plantada ? tempoDaPeca(p, true, estado.tick) : p.chaoTicks;
   const acao = !portador ? (corpo ? 'vestir' : 'plantar') : plantada ? 'desmontar' : portador !== j ? 'buscar' : p.chaoTicks ? 'plantar' : 'desmontar';
-  const onde = !portador ? t('tecno.guardada') : plantada ? t('tecno.plantada') : portador === j ? t('tecno.vestida') : t('tecno.comAliado', { quem: portador.nome });
+  const troca = portador ? 0 : fimDaTroca(ctx, p) - estado.tick;
+  if (!portador && troca <= 0) return { recarga: 1, dica: h.nome };
+  const s = segundos(troca, 0);
+  const onde = !portador ? t('tecno.guardada', { s }) : plantada ? t('tecno.plantada') : portador === j ? t('tecno.vestida') : t('tecno.comAliado', { quem: portador.nome });
   const inteira = plantada ? pct(portador.hp, portador.hpMax) : pct(p.integridade, p.max);
   const tempos = t('tecno.tempos', { corpo: segundos(corpo, 0), chao: segundos(chao, 0) });
-  return { ligada: !!portador, recarga: 0, semMana: false, guia: t(`tecno.guia.${acao}`),
+  const guia = t(`tecno.guia.${acao}`);
+  return { ligada: !!portador, recarga: 0, semMana: false, guia: portador ? guia : `${guia} ${s}s`,
     ...(acao !== 'desmontar' && { mana: 0, economia: 0, maximo: false }),
-    duracao: !portador ? 0 : plantada ? chao / p.maxChaoTicks : corpo / p.maxCorpoTicks,
+    duracao: !portador ? troca / ticksDe(regrasDe(ctx).janelaTrocaPecaMs) : plantada ? chao / p.maxChaoTicks : corpo / p.maxCorpoTicks,
     dica: `${t('tecno.peca', { nome: h.nome, pct: inteira })}, ${onde}. ${tempos} ${t(`tecno.tecla.${acao}`, { quem: portador?.nome ?? '' })}` };
 }
 

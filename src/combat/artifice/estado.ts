@@ -51,6 +51,10 @@ export function tempoDaPeca(p: PecaMontada, plantada: boolean, tick: number): nu
   return Math.max(0, (plantada ? p.chaoTicks : p.corpoTicks) - (tick - p.desdeTick));
 }
 
+/** Ao sair do modo ativo, desdeTick passa a marcar o instante em que a peça parou. */
+export const fimDaTroca = (ctx: Pick<ContextoSimulacao, 'balance'>, p: PecaMontada): number =>
+  p.desdeTick + ticksDe(regrasDe(ctx).janelaTrocaPecaMs);
+
 export const ehMaquinaVazia = (e: Entidade): boolean => e.invocacao?.tecno === 'maquina';
 
 export const ehArtifice = (e: Entidade): boolean => (e.bolsa?.classeId ?? e.classeId) === 'tecnoartifice';

@@ -119,7 +119,7 @@ describe('o ciclo do construto (D-239)', () => {
     c.esperar(25000);
     expect(c.plantados()).toHaveLength(0);
     expect(c.estado.camposTaticos?.some((x) => x.construto)).toBeFalsy();
-    expect(c.j.tecno?.guardadas?.[0]).toMatchObject({ chaoTicks: 0, corpoTicks: ticksDe(20000) - 1 });
+    expect(c.j.tecno?.guardadas?.[0]?.item).toMatchObject({ chaoTicks: 0, corpoTicks: ticksDe(20000) - 1 });
     expect(recargaRestante(c.estado, 'j', id)).toBe(0);
     c.tecla(id);
     expect(c.j.tecno?.pecas?.[0]?.chaoTicks).toBe(0);
@@ -142,10 +142,12 @@ describe('o ciclo do construto (D-239)', () => {
     c.esperar(15000);
     expect(c.j.tecno?.pecas).toBeUndefined();
     expect(montagemDe(c.ctx, c.j)).toBeUndefined();
-    expect(c.j.tecno?.guardadas?.[0]).toMatchObject({ corpoTicks: 0, chaoTicks: ticksDe(25000) });
-    expect(botao()).toMatchObject({ guia: 'Plantar', mana: 0, duracao: 0 });
+    expect(c.j.tecno?.guardadas?.[0]?.item).toMatchObject({ corpoTicks: 0, chaoTicks: ticksDe(25000) });
+    expect(botao()).toMatchObject({ guia: 'Plantar 2s', mana: 0, recarga: 0 });
     expect(c.estado.objetos.some((o) => o.tipo === 'destrocos')).toBe(false);
-    c.esperar(3000);
+    // O último tick antes de completar os 2 s ainda aceita a troca.
+    for (let i = 0; i < ticksDe(2000) - 2; i++) c.tick();
+    expect(botao()?.guia).toBe('Plantar 1s');
     c.j.mana = 0;
     c.tecla(id, { x: 5, y: 9 });
     const corpo = obter(c.plantados()[0]);
@@ -161,6 +163,37 @@ describe('o ciclo do construto (D-239)', () => {
     expect(c.fases()).toContain('venceu');
     expect(c.estado.objetos.some((o) => o.tipo === 'destrocos')).toBe(true);
     expect(recargaRestante(c.estado, 'j', id)).toBeGreaterThan(0);
+  });
+
+  it.each(['corpo', 'chão'])('após esgotar o tempo no %s, fica inativa por 2 s e começa a recarga cheia', (modo) => {
+    const c = cena(undefined, []), id = 'construto_barreira';
+    const botao = () => botaoDaTecnomagia(c.estado, c.ctx, c.j, obter(resolverHabilidade(c.ctx, id)));
+    c.tecla(id);
+    if (modo === 'chão') c.tecla(id, { x: 8, y: 9 });
+    c.esperar(25000);
+    const parou = obter(c.eventos.find((e) => e.t === 'tecnomagia' && e.fase === 'guardou'));
+    expect(botao()?.guia).toBe(modo === 'chão' ? 'Vestir 2s' : 'Plantar 2s');
+    ir(c.j, 2, 2);
+    while (c.estado.tick < parou.tick + ticksDe(2000)) c.tick();
+    expect(c.j.tecno?.pecas).toBeUndefined();
+    expect(c.plantados()).toHaveLength(0);
+    expect(c.estado.camposTaticos?.some((x) => x.construto)).toBeFalsy();
+    expect(c.fases()).not.toContain('venceu');
+    expect(recargaRestante(c.estado, 'j', id)).toBe(0);
+    expect(botao()?.recarga).toBe(1);
+    // No tick exato em que termina a janela, um comando não pode resgatar a peça.
+    c.tecla(id, { x: 8, y: 9 });
+    const fim = parou.tick + ticksDe(2000);
+    expect(c.eventos).toContainEqual(expect.objectContaining({ t: 'acaoRecusada', motivo: 'recarga', tick: fim }));
+    expect(c.eventos).toContainEqual(expect.objectContaining({ t: 'tecnomagia', fase: 'venceu', tick: fim }));
+    expect(c.estado.recargas['j_construto_barreira']).toBe(fim + ticksDe(8000));
+    expect(c.j.tecno?.guardadas).toBeUndefined();
+    expect(c.estado.objetos).toContainEqual(expect.objectContaining({ tipo: 'destrocos', destrocos: 3, x: modo === 'chão' ? 8 : 5, y: modo === 'chão' ? 9 : 6 }));
+    c.tecla(id);
+    expect(c.j.tecno?.pecas).toBeUndefined();
+    c.esperar(8000);
+    c.tecla(id);
+    expect(c.j.tecno?.pecas?.[0]).toMatchObject({ corpoTicks: ticksDe(25000), chaoTicks: ticksDe(25000) });
   });
 
   it('termina o desmonte se o tempo no chão acabar durante o golpe e só então inicia a recarga', () => {
@@ -207,7 +240,7 @@ describe('o ciclo do construto (D-239)', () => {
     c.esperar(5000);
     c.tecla('construto_barreira');
     c.esperar(20000);
-    expect(c.j.tecno?.guardadas?.map((p) => p.peca)).toEqual(['canhao']);
+    expect(c.j.tecno?.guardadas?.map((g) => g.item.peca)).toEqual(['canhao']);
     const p = obter(c.j.tecno?.pecas?.[0]);
     expect(p.peca).toBe('barreira');
     expect(tempoDaPeca(p, false, c.estado.tick)).toBe(ticksDe(5000) - 1);

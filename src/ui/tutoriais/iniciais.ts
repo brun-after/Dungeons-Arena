@@ -134,7 +134,7 @@ export const iniciais = {
   },
   construto_canhao: {
     id:'canhao', titulo:'Canhão de Pulso', alvo:'barra', treino:['construto_canhao','construto_canhao','construto_canhao'],
-    texto:'A mesma tecla veste, planta e desmonta o Canhão. Você tem 25 s no corpo e mais 25 s no chão. Ao trocar, o outro tempo pausa. Se um acabar, toque de novo para usar o que sobrou.',
+    texto:'A mesma tecla veste, planta e desmonta o Canhão. Você tem 25 s no corpo e mais 25 s no chão. Só o tempo em uso corre. Quando ele acabar, troque de modo em até 2 s ou a peça entra em recarga.',
     passos:[
       'Toque em Canhão de Pulso para vestir. Ele fica no seu ombro e atira junto com os seus ataques básicos.',
       'O botão agora mostra Plantar. Mire perto do inimigo e toque de novo. O Canhão fica no chão e atira sozinho.',

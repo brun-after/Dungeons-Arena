@@ -81,8 +81,8 @@ export interface ZonaTecno {
 /** Contadores que mudam o golpe seguinte. */
 export interface EstadoTecno {
   pecas?: PecaMontada[];
-  /** No dono, sem efeitos ativos, à espera de usar o modo que ainda tem tempo. */
-  guardadas?: PecaMontada[];
+  /** Inativas durante a janela de troca. A sucata cai onde a peça parou. */
+  guardadas?: { item: PecaMontada; x: number; y: number }[];
   maquina?: EstadoMaquina;
   zonas?: ZonaTecno[];
   /** Tiros bloqueados, brasa, vapor, sucata e a volta completa da máquina ou do encaixe. */
@@ -113,7 +113,7 @@ export function clonarTecno(t: EstadoTecno): EstadoTecno {
   return {
     ...t,
     ...(t.pecas && { pecas: t.pecas.map((p) => ({ ...p })) }),
-    ...(t.guardadas && { guardadas: t.guardadas.map((p) => ({ ...p })) }),
+    ...(t.guardadas && { guardadas: t.guardadas.map((g) => ({ ...g, item: { ...g.item } })) }),
     ...(t.maquina && { maquina: { ...t.maquina, estilos: { ...t.maquina.estilos }, saltos: [...t.maquina.saltos], prontos: [...t.maquina.prontos], ...(t.maquina.salto && { salto: { ...t.maquina.salto } }) } }),
     ...(t.zonas && { zonas: t.zonas.map((z) => ({ ...z })) }),
     ...(t.cargas && { cargas: { ...t.cargas } }),

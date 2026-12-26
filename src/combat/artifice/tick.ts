@@ -17,7 +17,7 @@ import { celulaOcupada, chebyshev } from '../geometria';
 import { chaveDoAtor, habilidadeDoAtor } from '../perfil';
 import { construirEfeito } from '../registro-efeitos';
 import type { Montagem, Passiva } from './dados';
-import { avisar, doGrupo, quebrarPecas, skillDaPeca, tirarPecas } from './construtos';
+import { avisar, doGrupo, guardarParaTroca, processarGuardadas, quebrarPecas, skillDaPeca, tirarPecas } from './construtos';
 import { artificeDe, consertar, daqui, ehMaquinaVazia, ehPlantado, enxugarTecno, integridadeDe, montagemDe, obraDe, passivaDe, tecnoDe, tempoDaPeca, type EstadoTecno } from './estado';
 import { alvosPerto, atrasarAtaque, consertarPerto, doEstilo, golpesDeApoio } from './golpes';
 import { comandarMaquina } from './ia';
@@ -138,8 +138,8 @@ function cuidarDasPecas(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   for (const p of e.tecno.pecas) {
     if (tempoDaPeca(p, plantado, estado.tick) > 0) continue;
     if ((plantado ? p.corpoTicks : p.chaoTicks) > 0) {
-      const saem = tirarPecas(estado, ctx, e, (q) => q === p);
-      (tecnoDe(dono).guardadas ??= []).push(...saem);
+      tirarPecas(estado, ctx, e, (q) => q === p);
+      guardarParaTroca(dono, e, p);
       avisar(estado, saida, 'guardou', e, dono.id, { pecas: [p.peca] });
     } else {
       quebrarPecas(estado, ctx, e, 'venceu', saida, (q) => q === p);
@@ -190,10 +190,7 @@ export function processarTecnomagia(estado: EstadoJogo, ctx: ContextoSimulacao, 
   for (const e of [...estado.entidades]) {
     const t = e.tecno;
     if (!t) continue;
-    if (t.guardadas && (!vivo(e) || t.guardadas.some((p) => !e.habilidades.includes(skillDaPeca(ctx, p.peca))))) {
-      t.guardadas = t.guardadas.filter((p) => vivo(e) && e.habilidades.includes(skillDaPeca(ctx, p.peca)));
-      enxugarTecno(e);
-    }
+    if (t.guardadas) processarGuardadas(estado, ctx, e, saida);
     if (t.zonas) cuidarDasZonas(estado, ctx, e, t, saida);
     if (t.pecas) cuidarDasPecas(estado, ctx, e, t, saida);
     const m = t.maquina;

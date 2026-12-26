@@ -27,7 +27,7 @@ import { runaDoAtor } from '../runas';
 import { muralhaEm } from '../tatica';
 import type { Peca } from './dados';
 import {
-  daqui, ehPlantado, encaixeDe, enxugarTecno, gastarIntegridade, integridadeDe, montagemDe, pecaDaSkill, pecasDoDono, regrasDe, tecnoDe, tempoDaPeca, type PecaMontada,
+  daqui, ehPlantado, encaixeDe, enxugarTecno, fimDaTroca, gastarIntegridade, integridadeDe, montagemDe, pecaDaSkill, pecasDoDono, regrasDe, tecnoDe, tempoDaPeca, type PecaMontada,
 } from './estado';
 
 const SEM_PRAZO_MS = 600000;
@@ -241,8 +241,11 @@ export function recarregar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Ent
 
 /** A peça quebrou ou esgotou os dois prazos. */
 export function quebrarPecas(estado: EstadoJogo, ctx: ContextoSimulacao, portador: Entidade, causa: 'quebrou' | 'venceu', saida: EventoSimulacao[], quais: (p: PecaMontada) => boolean = () => true): void {
-  const lugar = { x: portador.px, y: portador.py };
   const saem = tirarPecas(estado, ctx, portador, quais);
+  finalizarPecas(estado, ctx, portador, { x: portador.px, y: portador.py }, saem, causa, saida);
+}
+
+function finalizarPecas(estado: EstadoJogo, ctx: ContextoSimulacao, portador: Entidade, lugar: Celula, saem: PecaMontada[], causa: 'quebrou' | 'venceu', saida: EventoSimulacao[]): void {
   if (saem.length === 0) return;
   const d = regrasDe(ctx).destrocos;
   const dono = buscarEntidade(estado, saem[0]?.donoId ?? '');
@@ -254,10 +257,28 @@ export function quebrarPecas(estado: EstadoJogo, ctx: ContextoSimulacao, portado
   saida.push({ t: 'tecnomagia', tick: estado.tick, id: portador.id, donoId: saem[0]?.donoId ?? portador.id, fase: causa, x: lugar.x, y: lugar.y, pecas: saem.map((p) => p.peca) });
 }
 
-function retirarGuardada(dono: Entidade, p: PecaMontada): void {
+export function guardarParaTroca(dono: Entidade, portador: Entidade, p: PecaMontada): void {
+  (tecnoDe(dono).guardadas ??= []).push({ item: p, x: portador.px, y: portador.py });
+}
+
+export function processarGuardadas(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, saida: EventoSimulacao[]): void {
   const lista = dono.tecno?.guardadas;
-  if (!lista || !lista.includes(p)) return;
-  lista.splice(lista.indexOf(p), 1);
+  if (!lista) return;
+  for (let i = lista.length - 1; i >= 0; i--) {
+    const guardada = lista[i];
+    if (!guardada) continue;
+    const p = guardada.item;
+    if (vivo(dono) && dono.habilidades.includes(skillDaPeca(ctx, p.peca)) && estado.tick < fimDaTroca(ctx, p)) continue;
+    lista.splice(i, 1);
+    finalizarPecas(estado, ctx, dono, guardada, [p], 'venceu', saida);
+  }
+  if (!lista.length) enxugarTecno(dono);
+}
+
+function retirarGuardada(dono: Entidade, p: PecaMontada): void {
+  const t = dono.tecno;
+  if (!t?.guardadas) return;
+  t.guardadas = t.guardadas.filter((g) => g.item !== p);
   enxugarTecno(dono);
 }
 
@@ -265,7 +286,7 @@ function retirarGuardada(dono: Entidade, p: PecaMontada): void {
 export function aoDesmontar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, peca: Peca, mira: Celula, saida: EventoSimulacao[]): boolean {
   const onde = pecasDoDono(estado, dono.id).find((p) => p.peca.peca === peca);
   // Se o primeiro prazo acabou durante a conjuração, o desmonte ainda sai na célula marcada.
-  const p = onde?.peca ?? dono.tecno?.guardadas?.find((q) => q.peca === peca);
+  const p = onde?.peca ?? dono.tecno?.guardadas?.find((g) => g.item.peca === peca)?.item;
   if (!p) return false;
   if (onde) tirarPecas(estado, ctx, onde.portador, (q) => q === p);
   else retirarGuardada(dono, p);
@@ -306,8 +327,10 @@ export function usarConstruto(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
     return true;
   }
   if (recargaRestante > 0) return recusar('recarga');
-  const guardada = ator.tecno?.guardadas?.find((p) => p.peca === peca);
+  const guardada = ator.tecno?.guardadas?.find((g) => g.item.peca === peca)?.item;
   if (guardada) {
+    // Os comandos chegam antes do processamento dos prazos no mesmo tick.
+    if (estado.tick >= fimDaTroca(ctx, guardada)) return recusar('recarga');
     if (guardada.corpoTicks > 0) vestir(estado, ctx, ator, [guardada], saida);
     else {
       const lugar = pouso(estado, ctx, ator, miraDe(estado, ator, alvo));
@@ -351,7 +374,7 @@ export function devolverAoChao(estado: EstadoJogo, ctx: ContextoSimulacao, quem:
   if (pecas.length) plantar(estado, ctx, dono, quem, pecas, lugar, saida);
   // Ao entrar numa máquina, uma peça que só funciona no corpo fica à espera do piloto.
   const restantes = tirarPecas(estado, ctx, quem, () => true);
-  if (restantes.length) (tecnoDe(dono).guardadas ??= []).push(...restantes);
+  for (const p of restantes) guardarParaTroca(dono, quem, p);
 }
 
 /** Depois de todos andarem: o Artífice que pisa no construto plantado o veste de novo. */
