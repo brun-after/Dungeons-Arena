@@ -16,6 +16,8 @@ import { agradecerCuidado } from '../progression/presente-arvore';
 import { curarAoBater } from './druida/garras';
 import { respingarDaFera } from './druida/respingo';
 import { dispararRessonancias } from './ressonancias';
+import { parcelaAbsorvida } from './guerreiro/estado';
+import { acertouMarcial } from './guerreiro/habilidades';
 import { retirarVida } from './reserva-necromante';
 import { alimentarPacto } from './fusao/vinculos-extraordinarios';
 import { dispararSinapse } from './fusao/raiz-ritual';
@@ -306,6 +308,13 @@ export function aplicarImpacto(
     const desvio = desviarDano(estado, ctx, alvo, dano, impacto.projetil, atacante, saida);
     if (desvio.bloqueado) return { interceptadoPor: alvo.id, defesa: 'tecnomagia' };
     ({ dano } = desvio);
+    const conversao = atacante && podeFerir(atacante,alvo,ctx.modo) ? parcelaAbsorvida(alvo,hab,dano,tick) : 0;
+    if (conversao > 0) {
+      dano -= conversao;
+      const ganho = Math.min(alvo.hpMax - alvo.hp + dano,conversao);
+      alvo.hp += ganho;
+      saida.push({ t:'efeitoResultado', tick, alvoId:alvo.id, origemId:alvo.id, tipo:'cura', dano:0, cura:ganho, mana:0 });
+    }
     const efetivo = retirarVida(alvo, dano);
     if (hab.extraordinaria === 'supernova' && impacto.projetil && atacante) {
       armarSupernova(estado, ctx, atacante, impacto.projetil, efetivo, saida);
@@ -429,6 +438,9 @@ export function aplicarImpacto(
     // Marco 27 (D-126): sem a lâmina, o Guerreiro perde parte da cura.
     const valor = Math.min(hpAntes, dano) * curaBasicoPct / 100 * multiplicadorFuria(ctx, conjurador, estado.tick) * fatorDeCura(ctx, conjurador);
     aplicarEfeito(estado, ctx, conjurador, construirEfeito('cura', { valor }), origem, null, saida);
+  }
+  if (conjurador && dano > 0 && podeFerir(conjurador,alvo,ctx.modo)) {
+    acertouMarcial(estado,ctx,conjurador,alvo,hab,impacto.fonte.marcial ?? impacto.projetil?.marcial,basicoQueFere,dano,impacto.indice,saida);
   }
   if (conjurador) pulsarAura(estado, ctx, conjurador, alvo, Math.min(hpAntes, dano), saida, entregaRemota(hab));
   // Marco 24 (D-094): o primeiro alvo de cada ação enche o medidor da ultimate (a própria ultimate não enche).

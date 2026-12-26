@@ -66,6 +66,7 @@ export interface LugarDoVivo {
   /** 12/12/2026: o piscar de quem apanhou (0 a 1) e a cor do rastro da lâmina no golpe de perto (null: sem rastro). */
   brilho?: number;
   rastro?: number | null;
+  marcial?: { postura: number; carga: number } | undefined;
   ira?: { basico: boolean; reduzido: boolean } | undefined;
 }
 

@@ -159,6 +159,11 @@ export function sonsDoEvento(
       if (!basico(h.id) && somDoNecromante(h)) return [{ som: 'necro_sombra', origemId: ev.donoId }];
       return [{ som: basico(h.id) ? 'zunido' : 'lancamento_magico', origemId: ev.donoId }];
     }
+    case 'efeitoResultado':
+      if (ev.tipo !== 'dano_direto' || ev.dano <= 0) return [];
+      if (ev.habilidadeId === 'colisao_terreno') return [{ som:'quebra', origemId:ev.alvoId }];
+      if (ev.habilidadeId === 'colisao_corpo') return [{ som:'contundente', origemId:ev.alvoId }];
+      return [];
     case 'impacto': {
       if (ev.cura > 0 && ev.dano === 0) return [{ som: 'cura', origemId: ev.alvoId }];
       if (ev.d20 === 0) return [];

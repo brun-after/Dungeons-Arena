@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ajustarGolpe } from '../../src/combat/equilibrio-vias';
+import { ativar } from '../../src/combat/subclasses';
 import { usarTecnica } from '../../src/combat/tecnicas';
 import { ticksDe } from '../../src/core/tempo';
 import { AJUSTES_DUPLAS, AJUSTES_VIAS } from '../../src/progression/ajustes-vias';
@@ -21,6 +22,23 @@ describe('calibração individual', () => {
       expect(dupla.intervaloMs).toBeGreaterThanOrEqual(1500);
       expect(dupla.protecao).toBeLessThan(20);
       expect(dupla.dano).toBeLessThanOrEqual(25);
+    }
+  });
+
+  it('aplica a inspiração de 10% do Porta-selo sem reduzir a das outras duplas', () => {
+    for (const [chave, pct] of [['comandante+runico', 10], ['carniceiro+comandante', 15]] as const) {
+      const ctx = contextoDoCenario();
+      const e = jogadorTipico(ctx, 'guerreiro', 80);
+      const aliado = jogadorTipico(ctx, 'mago', 80, 'aliado', 8);
+      const longe = jogadorTipico(ctx, 'mago', 80, 'longe', 9);
+      const { estado } = mundo(ctx, 5, [e, aliado, longe]);
+      const poder = HIBRIDOS[chave]?.poderes[0];
+      if (!poder) throw Error(chave);
+      ativar({ estado, ctx, e, acaoId: 1, saida: [] }, poder, []);
+      for (const alvo of [e, aliado]) {
+        expect(alvo.efeitos.find(f => f.tipo === 'bonus_dano')?.pct).toBe(pct);
+      }
+      expect(longe.efeitos.some(f => f.tipo === 'bonus_dano')).toBe(false);
     }
   });
 

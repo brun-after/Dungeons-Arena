@@ -69,6 +69,13 @@ export class EfeitosDeClasse {
       if (!onde) return;
       this.o.impacto.pedir('ultimate', agora());
     });
+    bus.on('efeitoResultado', ev => {
+      if (ev.tipo !== 'dano_direto' || !ev.habilidadeId?.startsWith('colisao_') || ev.dano <= 0) return;
+      const ponto = pos(ev.alvoId);
+      if (!ponto) return;
+      p.emitir('rachadura',ponto.x,ponto.y,0xf8bf7c);
+      this.o.impacto.pedir('golpe',agora());
+    });
     bus.on('impacto', (ev) => {
       if (ev.dano <= 0 || ev.indice > 0) return;
       const fonte = entidade(ev.fonteId);
@@ -77,7 +84,8 @@ export class EfeitosDeClasse {
       const fracao = this.o.fracaoFuria(fonte, ev.tick);
       if (fracao === null) return;
       const alvo = pos(ev.alvoId);
-      const frenesi = (fonte.furia?.frenesiAteTick ?? 0) > ev.tick;
+      const v = fonte.guerreiro?.visual;
+      const frenesi = (fonte.furia?.frenesiAteTick ?? 0) > ev.tick || (!!v?.frenesi && v.id === h.id && v.ate > ev.tick);
       // O rastro da lâmina (na cor da fúria) é do golpe de arma (efeitos-arma.ts); aqui, o que é só do Guerreiro.
       if (alvo && frenesi) p.emitir('brasas', alvo.x, alvo.y, corDaFuria(1, true));
       if (h.id === SALTO && alvo) p.emitir('rachadura', alvo.x, alvo.y, corDaFuria(fracao, frenesi));

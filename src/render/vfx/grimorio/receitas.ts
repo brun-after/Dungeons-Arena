@@ -644,7 +644,7 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   chegada: receita('mao', 'parabola', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'pena', arte('linha', 'arco', 'vento', 'salto')),
   salto_atras: receita('mao', 'parabola', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'pena', arte('linha', 'arco', 'vento', 'salto')),
   salto_de_guerra: receita('mao', 'parabola', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'lamina', arte('onda', 'fisico', 'terra', 'salto')),
-  arremetida: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'lamina', arte('linha', 'fisico', 'fogo', 'salto')),
+  posturas: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'lamina', arte('linha', 'fisico', 'fogo', 'salto')),
   marcha_de_guerra: receita('mao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'brasa', arte('casca', 'fogo', 'fisico')),
   forma_de_nevoa: receita('mao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'fumaca2', arte('casca', 'trevas', 'osso'), true),
   troca_de_corpo: receita('mao', 'convergente', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'alma', arte('duo', 'trevas', 'osso', 'troca')),

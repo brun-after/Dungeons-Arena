@@ -1,3 +1,4 @@
+import { interceptarAvanco } from './guerreiro/impacto';
 import { ajustarGolpe } from './equilibrio-vias';
 import { parcelaRunica } from './circulo-runico';
 import { agradecerCuidado } from '../progression/presente-arvore';
@@ -26,7 +27,7 @@ import { magoInamovivel } from './encarnacao-efeitos';
 
 /** Marco 24 (D-095): a sintonia deixa inamovível o Guerreiro no Frenesi (terra), os mortos (terra) e o Mago em terra. */
 export function inamovivelPelaSintoniaAgora(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade): boolean {
-  return inamovivelPelaSintonia(ctx, alvo, estado.tick) || mortoInamovivel(estado, ctx, alvo) || magoInamovivel(ctx, alvo, estado.tick);
+  return (alvo.bastiaoAte ?? 0)>estado.tick || inamovivelPelaSintonia(ctx, alvo, estado.tick) || mortoInamovivel(estado, ctx, alvo) || magoInamovivel(ctx, alvo, estado.tick);
 }
 import type { CausaDeslocamento, EventoSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
@@ -157,7 +158,7 @@ export function multiplicadorDanoRecebido(e: Entidade, tick: number): number {
   for (const [f, d] of comDefinicao(e, tick)) if (d.danoRecebido !== 0) mais += d.danoRecebido * f.pct;
   // Marco 40 (D-157): cada marca da forma do estilo soma o seu `pct`.
   for (const [f, d] of comDefinicao(e, tick)) if (d.marcas) mais += f.valor * f.pct;
-  return Math.max(0.1, 1 + mais / 100) * (1 - (e.invocacao?.reducaoDanoPct ?? 0) / 100);
+  return ((e.bastiaoAte ?? 0)>tick ? .8 : 1) * Math.max(0.1, 1 + mais / 100) * (1 - (e.invocacao?.reducaoDanoPct ?? 0) / 100);
 }
 
 /** Marco 14: o escudo absorve dano antes da vida e se gasta; devolve o dano que sobra. */
@@ -301,6 +302,7 @@ export function aplicarEfeito(
       }
       case 'avanco': {
         const { x, y } = alvo;
+        if (interceptarAvanco(estado,ctx,saida,alvo,mira,ef.valor)) break;
         if (avancar(estado, ctx, alvo, mira, ef.valor)) {
           fato(alvo, 'deslocou', undefined, origem.acaoId);
           anotarDeslocamento(saida, tick, alvo, x, y, origem, 'avanco', ctx);
@@ -313,7 +315,8 @@ export function aplicarEfeito(
         if (!passivosDe(ctx, alvo).inamovivel && !inamovivelPelaSintoniaAgora(estado, ctx, alvo)) {
           const dx = Math.sign(alvo.x - origem.x), dy = Math.sign(alvo.y - origem.y);
           const { x, y } = alvo;
-          if (empurrar(estado, ctx, alvo, origem, ef.valor)) anotarDeslocamento(saida, tick, alvo, x, y, origem, 'empurrao');
+          const forca = Math.max(0,ef.valor-(alvo.guerreiro?.postura===1?1:0));
+          if (forca && empurrar(estado, ctx, alvo, origem, forca)) anotarDeslocamento(saida, tick, alvo, x, y, origem, 'empurrao');
           if ((dx || dy) && muralhaEm(estado, alvo.x + dx, alvo.y + dy)) {
             const ator = buscarEntidade(estado, origem.id);
             if (ator) fato(ator, 'colidiu', alvo.id, origem.acaoId);
@@ -345,7 +348,7 @@ export function aplicarEfeito(
         if (imuneADano(alvo, tick)) break;
         const quem = buscarEntidade(estado, origem.id);
         const dano = sofrerDano(alvo, ef.valor, tick, (quem ? fatorDoGolpe(estado, ctx, quem, alvo) * fatorDoNpcAliado(estado, ctx, quem, alvo) * extraGuerreiro(ctx, quem, alvo) : 1) * protecaoInicial(estado, ctx, alvo, quem), ctx, quem);
-        if (quem) pulsarAura(estado, ctx, quem, alvo, dano, saida);
+        if (quem && !origem.habilidadeId?.startsWith('colisao_')) pulsarAura(estado, ctx, quem, alvo, dano, saida);
         if (dano > 0) registrarParticipacao(alvo, origem.id, tick, ctx);
         resultado(saida, tick, alvo, origem.id, ef, { dano }, origem.habilidadeId);
         break;

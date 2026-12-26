@@ -135,7 +135,7 @@
       "auraCuraMinPct": 20,
       "auraCuraMaxPct": 50,
       "auraDefesaPct": 50,
-      "curaAoAbaterPct": 50,
+      "curaAoAbaterPct": 25,
       "furia": { "max": 100, "porBasico": 12, "carenciaMs": 3000, "perdaPorS": 20, "curaMult": 2, "frenesi": { "duracaoMs": 6000, "foraDeCombateMs": 1500, "danoPct": 20, "velocidadeAtaquePct": 15 } },
       "reforcosInicioNivel": 16,
       "reforcosPlenosNivel": 20,
@@ -254,7 +254,7 @@
     "fallback": 100
   },
   "recursos": {
-    "curaBasicoPorClassePct": { "guerreiro": 10 },
+    "curaBasicoPorClassePct": { "guerreiro": 5 },
     "curaNpcAoAbaterPct": 50,
     "regenBossPorSegundoPct": 5,
     "regenBossEsperaMs": 5000,

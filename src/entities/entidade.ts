@@ -1,3 +1,4 @@
+import { clonarBolsa } from './clonar-bolsa';
 import { clonarRetorta, type Retorta } from "../combat/alquimista/tipos";
 import type { EloDeForma } from '../combat/elos-forma';
 import { clonarVia } from '../combat/alquimista/vias-estado';
@@ -502,6 +503,12 @@ export interface Entidade {
    * orbes na apresentação). Quem tem a bolsa recalcula pelo radar.
    */
   trilhaClasse?: TrilhaDeClasse;
+  guerreiro?: import('../combat/guerreiro/estado').EstadoGuerreiro;
+  protecaoMarcial?: { ate: number; elemento: import('../progression/vinculo').PontaElemental };
+  ordemMarcial?: { ate: number; elemento: import('../progression/vinculo').PontaElemental };
+  travaMarcial?: number;
+  vulneravelMarcial?: {ate:number;origem:string};
+  bastiaoAte?: number;
   furia?: { valor: number; ultimoTick: number; frenesiAteTick?: number; frenesiExtraTicks?: number };
   /** Marco 24 (D-095): a sintonia da sombra do Guerreiro deixou o próximo golpe como pelas costas. */
   costasGarantidas?: boolean;
@@ -671,38 +678,6 @@ export function congelada(e: Entidade): boolean {
   return e.interacao !== null;
 }
 const copiarCelulas = (lista: readonly Celula[]): Celula[] => lista.map((c) => ({ x: c.x, y: c.y }));
-const copiarItem = (i: ItemNaMochila | null): ItemNaMochila | null => (i ? { ...i } : null);
-function clonarBolsa(b: Bolsa): Bolsa {
-  return {
-    ...b,
-    atributosBase: { ...b.atributosBase },
-    ...(b.xpPorFase ? { xpPorFase: Object.fromEntries(Object.entries(b.xpPorFase).map(([id, r]) => [id, { ...r }])) } : {}),
-    equipamento: Object.fromEntries(Object.entries(b.equipamento).map(([slot, i]) => [slot, copiarItem(i)])) as Bolsa['equipamento'],
-    mochila: b.mochila.map((i) => ({ ...i })),
-    conhecidas: b.conhecidas.map((c) => ({
-      ...c, caminhos: [...c.caminhos], ...(c.essencias && { essencias: c.essencias.map(e => ({ ...e })) }),
-    })),
-    barra: [...b.barra],
-    estudo: b.estudo ? { ...b.estudo } : null,
-    missoes: { ...b.missoes },
-    missoesConcluidas: [...b.missoesConcluidas],
-    diario: [...b.diario],
-    ...(b.encontros ? { encontros: Object.fromEntries(Object.entries(b.encontros).map(([id, r]) => [id, { ...r }])) } : {}),
-    ...(b.vitorias ? { vitorias: { ...b.vitorias } } : {}),
-    ...(b.azarDePeca ? { azarDePeca: { ...b.azarDePeca } } : {}),
-    ...(b.variantes && { variantes: { ...b.variantes } }),
-    ...(b.paginas && { paginas: [...b.paginas] }),
-    ...(b.runas ? { runas: { ...b.runas } } : {}),
-    ...(b.vinculoUso ? { vinculoUso: Object.fromEntries(Object.entries(b.vinculoUso).map(([k, r]) => [k, { ...r }])) } : {}),
-    ...(b.compreensao ? { compreensao: { ...b.compreensao } } : {}),
-    ...(b.compreensaoAcelerada ? { compreensaoAcelerada: [...b.compreensaoAcelerada] } : {}),
-    ...(b.feridas && { feridas: { ...b.feridas } }),
-    ...(b.creditoMana && { creditoMana: { ...b.creditoMana } }),
-    ...(b.consumidas ? { consumidas: { ...b.consumidas } } : {}),
-    ...(b.receitasPocao && { receitasPocao: [...b.receitasPocao] }),
-    ...(b.tentativasFusao ? { tentativasFusao: { ...b.tentativasFusao } } : {}),
-  };
-}
 // Clone explícito, campo a campo (§5.3 regra 4).
 export function clonarEntidade(e: Entidade): Entidade {
   return {
@@ -717,6 +692,16 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.concentracaoArcana ? { concentracaoArcana: { ...e.concentracaoArcana } } : {}),
     ...(e.auraFracoes ? { auraFracoes: { ...e.auraFracoes } } : {}),
     ...(e.variedade && { variedade: Object.fromEntries(Object.entries(e.variedade).map(([id, v]) => [id, { ...v, outras: { ...v.outras } }])) }),
+    ...(e.guerreiro && { guerreiro: {
+      ...e.guerreiro,
+      ...(e.guerreiro.campos && { campos: e.guerreiro.campos.map(c => ({ ...c,
+        ...(c.colisoes && { colisoes: [...c.colisoes] }),
+        ...(c.atingidos && { atingidos: [...c.atingidos] }),
+        ...(c.golpe && { golpe: { ...c.golpe } }),
+      })) }),
+      ...(e.guerreiro.fila && { fila: { ...e.guerreiro.fila, ...(typeof e.guerreiro.fila.alvo === 'object' && { alvo: { ...e.guerreiro.fila.alvo } }) } }),
+      ...(e.guerreiro.visual && { visual: { ...e.guerreiro.visual } }),
+    } }),
     ...(e.furia ? { furia: { ...e.furia } } : {}),
     ...(e.parcelasRecebidas && { parcelasRecebidas: [...e.parcelasRecebidas] }),
     ...(e.reacoesAte ? { reacoesAte: { ...e.reacoesAte } } : {}),

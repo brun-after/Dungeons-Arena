@@ -30,19 +30,19 @@ function cena(classe = 'guerreiro') {
 }
 
 describe('recuperação do guerreiro no ataque básico', () => {
-  it('cura 10% do HP retirado depois da defesa e do escudo', () => {
+  it('cura 5% do HP retirado depois da defesa e do escudo', () => {
     const c = cena(); c.a.defesa = 10; c.efeito('escudo', 20);
     c.bater();
     expect(c.a.hp).toBe(930);
-    expect(c.j.hp).toBe(107);
-    expect(c.eventos.some((e) => e.t === 'efeitoResultado' && e.tipo === 'cura' && e.cura === 7)).toBe(true);
+    expect(c.j.hp).toBe(104);
+    expect(c.eventos.some((e) => e.t === 'efeitoResultado' && e.tipo === 'cura' && e.cura === 4)).toBe(true);
   });
   it('não conta excesso letal e respeita o máximo de vida', () => {
     const c = cena(); c.a.hp = 10; c.bater(); expect(c.j.hp).toBe(101);
     const cheio = cena(); cheio.j.hp = 999; cheio.bater(); expect(cheio.j.hp).toBe(1000);
   });
   it('recebe a redução de cura do veneno', () => {
-    const c = cena(); c.efeito('envenenado', 0, 50, c.j); c.bater(); expect(c.j.hp).toBe(105);
+    const c = cena(); c.efeito('envenenado', 0, 50, c.j); c.bater(); expect(c.j.hp).toBe(103);
   });
   it('não cura com skill, outra classe, falha, imunidade ou escudo que absorve tudo', () => {
     const skill = cena(); skill.bater('investida'); expect(skill.j.hp).toBe(100);

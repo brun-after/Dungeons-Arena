@@ -17,6 +17,7 @@ export interface TiroMirado {
 }
 
 export interface AcaoEmCurso {
+  marcial?: import('../combat/guerreiro/estado').GolpeMarcial;
   uso?: Uso;
   tiro?: TiroMirado;
   destrocos?: readonly import('../combat/telecinese').OrigemDeDestrocos[];

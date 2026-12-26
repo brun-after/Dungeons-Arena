@@ -9,6 +9,8 @@ import { processarAmbientes } from '../world/ambientes';
 import { resolverOrbesDeSelo, descarregarNosAtaques } from '../mundo/ataques-de-selo';
 import { processarAcampamentos } from '../mundo/acampamento';
 import { processarPassagens } from '../world/passagem';
+import { trocarPostura } from '../combat/guerreiro/estado';
+import { processarMarciais } from '../combat/guerreiro/campos';
 import { processarTerrenosVivos } from '../world/terrenos-vivos';
 import { processarEnxame } from '../world/enxame';
 import { processarPantanos } from '../combat/sequencias';
@@ -177,6 +179,7 @@ export function simular(
   revelarArmadilhas(estado, ctx, saida);
   avancarEstudos(estado, ctx, saida);
   moverEntidades(estado, ctx, saida, dtMs);
+  processarMarciais(estado,ctx,saida,(e,id,alvo) => iniciarAcao(estado,ctx,e,id,alvo,saida));
   acompanharDruida(estado, ctx);
   // Marco 63 (23/12/2026, D-239): pisar no construto plantado veste de novo.
   levarCarona(estado, ctx, saida);
@@ -242,7 +245,7 @@ function aplicarComandos(
     if (montadoNoDruida(ator)) {
       // O cliente renova o direcional mantido. Só a escolha de outro destino ou viagem desmonta.
       if (cmd.t === 'mover') continue;
-      if (cmd.t === 'irPara' || cmd.t === 'movimentoClasse' || cmd.t === 'viajarNasTrevas') desmontar(estado, ator);
+      if (cmd.t === 'irPara' || (cmd.t === 'movimentoClasse' && cmd.postura === undefined) || cmd.t === 'viajarNasTrevas') desmontar(estado, ator);
     }
     switch (cmd.t) {
       case 'viajarNasTrevas':
@@ -292,6 +295,11 @@ function aplicarComandos(
         break;
       // Marco 40 (13/11/2026, D-164): o movimento da classe.
       case 'movimentoClasse':
+        if (cmd.postura !== undefined) {
+          if (cmd.botao === 0 && trocarPostura(ator, cmd.postura, estado.tick))
+            saida.push({ t: 'movimentoClasse', tick: estado.tick, id: ator.id, mov: 'posturas', fase: 'inicio' });
+          break;
+        }
         // D-239: quem está na máquina do Artífice usa os três saltos dela.
         if (ator.tecno?.maquina) saltoDoPiloto(estado, ctx, ator, cmd.botao, rumoDoMovimento(ator, cmd.dx, cmd.dy, cmd.alvo), saida);
         else if (!movimentoRetorta(estado, ctx, ator, cmd.botao, saida)) usarMovimento(estado, ctx, ator, saida, cmd.dx, cmd.dy, cmd.alvo, cmd.botao);

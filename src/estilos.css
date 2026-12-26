@@ -3157,6 +3157,15 @@ body.toque .botao-habilidade.de-classe {
   margin-left: 10px;
 }
 
+.botao-habilidade[data-marcial="0"] { --tom-marcial:#ef854d; }
+.botao-habilidade[data-marcial="1"] { --tom-marcial:#72c5ff; }
+.botao-habilidade[data-marcial="2"] { --tom-marcial:#8ae7af; }
+.botao-habilidade[data-marcial] .icone { filter:drop-shadow(0 0 3px var(--tom-marcial)); }
+.botao-habilidade .custo-ira {
+  position:absolute; z-index:5; top:1px; left:50%; transform:translateX(-50%);
+  white-space:nowrap; background:#35110df2; border:1px solid #ffaf68; border-radius:6px;
+  padding:1px 3px; color:#ffe2b7; font:bold 10px/1.2 system-ui; pointer-events:none;
+}
 .botao-acao.movimento-classe {
   width: 48px;
   height: 48px;
@@ -3168,6 +3177,40 @@ body.toque .botao-habilidade.de-classe {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
 
+.botao-acao.movimento-classe[data-postura] {
+  position: relative;
+  overflow: visible;
+}
+.movimento-classe[data-postura] .tecla { bottom:auto; top:-4px; right:-3px; }
+.movimento-classe[data-postura]::before {
+  content: attr(data-elemento);
+  position: absolute;
+  bottom: 6px;
+  border-radius: 4px;
+  background: #141120ed;
+  color: var(--cor-movimento);
+  font: bold 9px/1 system-ui, sans-serif;
+  text-transform: capitalize;
+  padding: 1px 3px;
+  z-index: 2;
+  pointer-events: none;
+}
+.movimento-classe[data-postura] .gravura { transform:translateY(-4px) scale(.76); }
+.movimento-classe[data-postura] .resta { top:30%; }
+.movimento-classe[data-postura]::after {
+  content: attr(data-postura);
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  transform: translateX(-50%);
+  background: #151222;
+  border-radius: 4px;
+  color: #ffe7ba;
+  padding: 2px;
+  font: 700 9px/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+.movimento-classe[data-postura][aria-pressed='true'] { outline: 2px solid #ffdf91; }
 .botao-acao.movimento-classe[data-recarga='true'] {
   opacity: 0.7;
 }

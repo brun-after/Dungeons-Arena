@@ -147,6 +147,7 @@ export const chaveDoChefe = (preset: string): string | null => (Object.hasOwn(CH
 export const OSSOS_DAS_PERNAS = /^(root|pelvis|thigh|calf|foot|ball)/i;
 
 export interface PedidoVivo {
+  posturaGuerreiro?: number;
   /** Altura em células do duplo sagrado da Forja. */
   golem?: number;
   quique?: number | undefined;

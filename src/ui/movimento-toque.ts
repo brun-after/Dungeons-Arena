@@ -1,3 +1,5 @@
+import { chavePostura, POSTURAS } from '../combat/guerreiro/estado';
+import { temFuria } from '../combat/furia';
 import { balancoDaCorda } from '../combat/balanco';
 import { comandoDeMovimento, cargasDaRetorta, nucleosAtivos } from '../combat/alquimista/controles';
 import { alquimista } from '../combat/alquimista/tipos';
@@ -6,7 +8,7 @@ import { descricaoCuraAoBeber, receita } from './formulas-alquimicas';
 // Marco 40 (14/11/2026, D-168): o movimento da classe pela interface.
 // D-172 (14/11/2026): um botão por movimento, em vez de um só que o G trocava.
 // - Teclado: o Shift usa o movimento principal da classe (o mais usado); o V e o X (D-186; antes, o T e o G), os outros dois, da recarga menor
-//   para a maior. Os que miram (o Acelerar, a Arremetida, o Posto dos Mortos) vão para o ponteiro; os outros, no rumo
+//   para a maior. Os que miram (o Acelerar, o Posto dos Mortos) vão para o ponteiro; os outros, no rumo
 //   das teclas (ou no de agora).
 // - Celular: os botões junto da roda de habilidades, o principal primeiro. Tocar usa o movimento no rumo do joystick;
 //   nos que miram, o toque arma a mira e o próximo toque no mapa escolhe o ponto (tocar de novo no botão cancela).
@@ -59,6 +61,31 @@ export interface MovimentoToque {
 
 
 const MAX_BOTOES = 3;
+
+// Lâmina, escudo e pegadas continuam distinguíveis quando a cor da aura é a mesma.
+function iconeDaPostura(i: number) {
+  const caixa = document.createElement('span');
+  caixa.className = 'gravura';
+  caixa.setAttribute('aria-hidden','true');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.classList.add('icone');
+  svg.setAttribute('viewBox','0 0 32 32');
+  const caminho = document.createElementNS(svg.namespaceURI,'path');
+  const formas = [
+    'M8 20L21 5L28 4L27 11L12 24Z M5 16L16 27 M4 28L10 22 M14 18L24 8',
+    'M16 3L27 7V15Q27 23 16 29Q5 23 5 15V7Z M16 7V24 M9 12H23',
+    'M6 16C3 9 6 4 10 5Q15 6 13 16Z M7 19L13 19V23H8Z M19 21C16 11 21 8 24 10Q29 12 26 21Z M19 24H25V28H19Z',
+  ];
+  caminho.setAttribute('d',formas[i] ?? '');
+  caminho.setAttribute('stroke','currentColor');
+  caminho.setAttribute('stroke-width','2.1');
+  caminho.setAttribute('stroke-linejoin','round');
+  caminho.setAttribute('fill','currentColor');
+  caminho.setAttribute('fill-opacity','.2');
+  svg.append(caminho);
+  caixa.append(svg);
+  return caixa;
+}
 /** D-187: as ações de cada botão; a tecla vem das Configurações. */
 const ACOES = ['movimento1', 'movimento2', 'movimento3'] as const;
 
@@ -73,6 +100,24 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     const eu = o.jogador();
     return eu ? (movimentosDosBotoes(o.ctx, eu)[i] ?? null) : null;
   };
+  let seletorAte = 0;
+  function escolher(i:number) {
+    const e=o.jogador();
+    if (!e || !temFuria(e)) return false;
+    const tick=o.estado().tick;
+    if (tick>=seletorAte) {
+      if (i!==0) return false;
+      seletorAte=tick+Math.ceil(3000/DT_MS);
+      armar(null);
+    } else {
+      if ((e.movimentoClasse?.cargas[chavePostura(i)]?.[0]??0)>tick) return true;
+      o.emitir({t:'movimentoClasse',botao:0,postura:i});
+      seletorAte=0;
+    }
+    ultimoTick=-1;
+    atualizar();
+    return true;
+  }
   const usar = (i: number, alvo?: Celula, direcao = rumo) => {
     const base = comandoDoMovimento(direcao);
     if (base.t === 'movimentoClasse') o.emitir({ ...base, botao: i, ...(alvo && { alvo }) });
@@ -155,6 +200,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       ev.preventDefault();
       botao.classList.add('pressionado');
       const eu = o.jogador();
+      if (escolher(i)) { imediato=true; return; }
       if (saltou(i)) { imediato = true; return; }
       if (doBotao(i)?.id === 'chegada') {
         if (corda) return;
@@ -192,7 +238,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       }
     });
     botao.addEventListener('click', ev => {
-      if (ev.detail) return;
+      if (ev.detail || escolher(i)) return;
       const m = doBotao(i);
       if (m && !saltou(i) && !resolverPosto(m, i)) usar(i);
     });
@@ -228,6 +274,30 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       if (!m || !miraNoMapa(m) || (eu && comandoDeMovimento(o.estado(), eu, mirando))) armar(null);
     }
     botoes.forEach((b, i) => {
+      if (eu && temFuria(eu) && seletorAte>tick) {
+        const aura=eu.guerreiro?.proxima ?? 'fisico';
+        const nome=POSTURAS[i] ?? '';
+        const falta=Math.max(0,Math.ceil(((eu.movimentoClasse?.cargas[chavePostura(i)]?.[0]??0)-tick)*DT_MS/1000));
+        const id='postura-'+String(i)+'-'+aura;
+        if (b.id!==id) {
+          b.id=id;
+          b.botao.hidden=false;
+          b.botao.dataset.postura=nome;
+          b.botao.setAttribute('aria-description',nome+' · '+aura);
+          b.resta=Object.assign(document.createElement('span'),{className:'resta'});
+          b.tecla=o.teclas ? Object.assign(document.createElement('span'),{className:'tecla',textContent:teclaDaAcao(ACOES[i]??null)}) : null;
+          b.botao.replaceChildren(iconeDaPostura(i),b.resta,...(b.tecla?[b.tecla]:[]));
+          b.botao.title=nome+' · '+aura;
+          b.botao.dataset.elemento=aura==='fisico'?'Físico':aura==='psiquico'?'Psíquico':aura;
+          b.botao.style.setProperty('--cor-movimento',aura==='fisico'?'#d0ad84':o.ctx.conteudo.elementos.get(aura)?.cor??'#e59866');
+        }
+        b.botao.setAttribute('aria-pressed',String((eu.guerreiro?.postura??0)===i));
+        b.botao.setAttribute('aria-disabled',String(!!falta));
+        b.botao.setAttribute('aria-label',nome+' · '+aura+(falta?' · '+String(falta)+' s':''));
+        b.botao.dataset.recarga=String(!!falta);
+        if(b.resta) b.resta.textContent=falta?String(falta):'';
+        return;
+      }
       const s = saltoDaMaquina(eu, i, tick);
       if (s) {
         if (b.id !== s.fonte.id + '/maquina') {
@@ -263,6 +333,10 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       const chave = dose?.nome || alternativo || (m.tipo === 'posto' ? `${m.id}-${acao ?? 'sem-servo'}` : m.id);
       if (b.id !== chave) {
         b.id = chave;
+        delete b.botao.dataset.postura;
+        delete b.botao.dataset.elemento;
+        b.botao.removeAttribute('aria-pressed');
+        b.botao.style.removeProperty('--cor-movimento');
         if (semServo) b.botao.setAttribute('aria-disabled', 'true');
         else b.botao.removeAttribute('aria-disabled');
         if (trocar) b.botao.dataset.posto = 'trocar';
@@ -320,7 +394,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     botoes: caixa, atualizar, soltarCorda,
     doTeclado: (r, i) => {
       rumo = r;
-      if (saltou(i, r)) return;
+      if (escolher(i) || saltou(i, r)) return;
       const m = doBotao(i);
       if (!m || resolverPosto(m, i)) return;
       armar(null);
@@ -340,6 +414,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     },
     rumo: (r) => { rumo = r; },
     tocar: (c) => {
+      if (seletorAte>o.estado().tick) { seletorAte=0; ultimoTick=-1; atualizar(); return true; }
       if (mirando === null) return false;
       const i = mirando;
       armar(null);

@@ -82,7 +82,10 @@ export function executarTatica(estado: EstadoJogo, ctx: ContextoSimulacao, alvo:
     const horizontal = Math.abs(m.x - ator.x) < Math.abs(m.y - ator.y);
     // O vão central da Muralha fica na mira, inclusive em corredores.
     const offsets = origem.habilidadeId === 'muro_terra' ? [-1, 1, -2, 2] : [-1, 0, 1];
-    const candidatos = offsets.map((d) => ({ x: m.x + (horizontal ? d : 0), y: m.y + (horizontal ? 0 : d) }));
+    const raio = Math.max(1,ef.valor);
+    const candidatos = origem.habilidadeId === 'salto_esmagador'
+      ? [{x:m.x-raio,y:m.y},{x:m.x+raio,y:m.y},{x:m.x,y:m.y-raio},{x:m.x,y:m.y+raio}]
+      : offsets.map((d) => ({ x: m.x + (horizontal ? d : 0), y: m.y + (horizontal ? 0 : d) }));
     const livres = candidatos.filter((p) => passavel(ctx.fase, p.x, p.y) && !muralhaEm(estado, p.x, p.y)
       && !estado.entidades.some((e) => vivo(e) && reservaCelula(e, p.x, p.y))
       && !estado.objetos.some((o) => o.x === p.x && o.y === p.y)

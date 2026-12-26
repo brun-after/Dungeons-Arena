@@ -1,5 +1,6 @@
 // O básico automático e a ultimate do par. Saiu de acao.ts em 26/12/2026 (D-251), pelo teto de linhas.
 
+import { emMarcha } from './guerreiro/estado';
 import { dentroDoAcampamento } from '../mundo/selos';
 import type { Celula, EntidadeId } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -32,7 +33,7 @@ import { simultaneo } from './tecnicas';
 export function processarAutoAtaque(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   if (estado.tick % Math.max(1, ticksDe(ctx.balance.combate.autoAtaqueMs)) !== 0) return;
   for (const ator of ordemRotativa(estado.entidades, estado.tick)) {
-    if (ator.bonecoAte || ator.quedaPortal || ator.sono || emViagem(ator, estado.tick) || ator.movimentoClasse?.modo?.astral || !ator.autoAtaque || !vivo(ator) || ator.paralelo || (ator.acao && !simultaneo(ator, estado.tick)) || ator.canal || ator.miraChuva || ator.miraPrecisao || nadando(ctx, ator)) continue;
+    if (emMarcha(ator) || ator.bonecoAte || ator.quedaPortal || ator.sono || emViagem(ator, estado.tick) || ator.movimentoClasse?.modo?.astral || !ator.autoAtaque || !vivo(ator) || ator.paralelo || (ator.acao && !simultaneo(ator, estado.tick)) || ator.canal || ator.miraChuva || ator.miraPrecisao || nadando(ctx, ator)) continue;
     if (ctx.modo.acampamento && dentroDoAcampamento(estado, ator)) continue;
     const hab = habilidadeDoAtor(ctx, ator, basicoDeAgora(ctx, ator));
     if (!hab || motivoDoMovimento(ator) || recargaRestante(estado, ator.id, ator.ataqueBasico) > 0 || acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) {

@@ -129,9 +129,9 @@ describe('cura do Guerreiro ao abater', () => {
     return c.j.hpMax - c.j.hp;
   }
 
-  it('recupera metade da vida que falta; com a fúria cheia, toda', () => {
-    expect(abate(0)).toBe(20);
-    expect(abate(100)).toBe(0);
+  it('recupera um quarto da vida que falta e metade com a fúria cheia', () => {
+    expect(abate(0)).toBe(30);
+    expect(abate(100)).toBe(20);
   });
 
   it('derrubar uma invocação não cura', () => {

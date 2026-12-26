@@ -35,7 +35,7 @@ const ids = (classe: string) => movimentosDosBotoes(ctx, cena(classe).j).map((m)
 describe('os botões do movimento (D-172)', () => {
   it('o principal no primeiro botão e os outros da recarga menor para a maior', () => {
     expect(ids('mago')).toEqual(['voo_arcano', 'ancora_runica', 'acelerar']);
-    expect(ids('guerreiro')).toEqual(['arremetida', 'marcha_de_guerra', 'salto_de_guerra']);
+    expect(ids('guerreiro')).toEqual(['posturas', 'marcha_de_guerra', 'salto_de_guerra']);
     expect(ids('necromante')).toEqual(['troca_de_corpo', 'posto_dos_mortos', 'forma_de_nevoa']);
     expect(ids('arqueiro')).toEqual(['salto_atras', 'chegada', 'linha_do_espelho']);
     // Marco 61 (D-223): o Druida: a Disparada no Shift, o Salto no V e a Esquiva no X, iguais em qualquer forma.

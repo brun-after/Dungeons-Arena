@@ -244,7 +244,7 @@ describe('movimento da classe (D-164)', () => {
     expect(longe.efeitos.some((f) => f.tipo === 'atordoar')).toBe(false);
   });
 
-  it('o Salto de Guerra ganha de 1 a 5 células com a Marcha (metade da corrida dá tudo) e 5 no fim da Arremetida', () => {
+  it('o Salto de Guerra ganha de 1 a 5 células com a Marcha (metade da corrida dá tudo) e não recebe extensão do seletor', () => {
     const alcanca = (antes: (c: ReturnType<typeof cena>) => void) => {
       const c = cena('guerreiro');
       antes(c);
@@ -261,7 +261,7 @@ describe('movimento da classe (D-164)', () => {
     expect(alcanca(() => undefined)).toBe(7);
     expect(alcanca((c) => { marcha(c, DT_MS); })).toBe(8);
     expect(alcanca((c) => { marcha(c, 3000); })).toBe(10);
-    expect(alcanca((c) => { c.passo([{ t: 'movimentoClasse', dx: 1000, dy: 0, botao: 0 }]); })).toBe(10);
+    expect(alcanca((c) => { c.passo([{ t: 'movimentoClasse', dx: 1000, dy: 0, botao: 0 }]); })).toBe(7);
   });
 
   it('o voo do Salto de Guerra acompanha a corrida: parado é mais lento que ela, depois de correr é um pouco mais rápido', () => {

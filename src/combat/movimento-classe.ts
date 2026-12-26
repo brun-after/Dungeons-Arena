@@ -1,3 +1,4 @@
+import { impulso as impulsoAtual } from './guerreiro/estado';
 import { balancoDaCorda } from './balanco';
 import { desembarcar, NEVOA_PULSO_MS, protegerPassageiro } from './viagem-nevoa';
 import { soltarComImpulso } from './mira';
@@ -253,8 +254,7 @@ function noAlcance(e: Entidade, c: Celula, alcance: number): Celula {
  */
 function extensaoDoSalto(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, atual: ModoDeMovimento | undefined): number {
   const s = ctx.balance.movimentoClasse.salto;
-  const fimDoDash = e.movimentoClasse?.avancoAteTick;
-  if (fimDoDash !== undefined && estado.tick <= fimDoDash + ticksDe(s.dashGracaMs)) return s.extensao;
+
   if (atual?.tipo !== 'marcha' || atual.semBuff || atual.ateTick === undefined) return 0;
   const total = Math.max(1, atual.ateTick - atual.desdeTick);
   const fracao = Math.min(1, (estado.tick - atual.desdeTick) / total / Math.max(0.01, s.corridaMetadePct / 100));
@@ -265,7 +265,7 @@ function extensaoDoSalto(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
 export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[], dx?: number, dy?: number, alvo?: Celula, botao?: number): void {
   // D-172: cada movimento tem o próprio botão; usar um o torna o ativo (o que estava em curso acaba).
   const m = botao === undefined ? movimentoAtivo(ctx, e) : (movimentosDosBotoes(ctx, e)[botao] ?? null);
-  if (!m || !vivo(e)) return;
+  if (!m || !vivo(e) || m.id === 'posturas') return;
   const p = parametros(m, e.nivel);
   const alcance = alcanceNoNivel(p, e.nivel);
   const tick = estado.tick;
@@ -358,6 +358,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
       e.waypoints = [];
       e.caminho = [];
+      if (m.id === 'salto_de_guerra' && e.guerreiro) e.guerreiro.impulso = impulsoAtual(e, tick);
       iniciar('salto', destino);
       return;
     }

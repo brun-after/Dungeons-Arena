@@ -368,6 +368,12 @@ export class Vivos3d implements PalcoDosVivos {
       raiz.position.copy(this.origem);
       raiz.rotation.y = Math.atan2(Math.cos(p.angulo), Math.sin(p.angulo));
     }
+    if (lugar.marcial && lugar.deitarMs === undefined && !v) {
+      const { postura, carga } = lugar.marcial;
+      raiz.rotateX(carga * .18 + (postura === 0 ? .075 : postura === 1 ? -.04 : .02));
+      if (postura === 1) raiz.position.y -= .045;
+      if (postura === 2) raiz.rotateY(.16);
+    }
     if (lugar.deitarMs !== undefined) {
       const t = Math.min(1, Math.max(0, lugar.deitarMs / 850));
       const curva = t * t * (3 - 2 * t);
