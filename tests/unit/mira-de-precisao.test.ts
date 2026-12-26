@@ -236,6 +236,7 @@ describe('Feixe polar', () => {
     c.correr(900);
     const [a, b, longe] = c.alvos.map(o => o.efeitos.map(f => f.tipo));
     expect(a).toEqual(expect.arrayContaining(['congelado', 'resfriado']));
+    expect(c.eventos.filter(e => e.t === 'impacto' && e.alvoId === 'a' && e.habilidadeId === 'explosao_gelo' && e.dano > 0)).toHaveLength(1);
     expect(b).toContain('resfriado');
     expect(b).not.toContain('congelado');
     expect(longe).toEqual([]);

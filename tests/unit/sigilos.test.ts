@@ -7,7 +7,7 @@ import movimentos from '../../src/data/movimentos.json';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 describe('os sigilos (D-175)', () => {
-  it('as 105 skills comuns (marco 58, D-212) têm, cada uma, o sigilo do seu núcleo e do seu elemento', () => {
+  it('as 106 skills comuns (D-251) têm, cada uma, o sigilo do seu núcleo e do seu elemento', () => {
     const vistos = new Set<string>();
     const desenhos = new Set<string>();
     for (const def of CONTEUDO.definicoes.values()) {
@@ -18,13 +18,13 @@ describe('os sigilos (D-175)', () => {
       vistos.add(icone);
       desenhos.add(mioloDoSigilo(icone));
     }
-    expect(vistos.size).toBe(105);
-    expect(desenhos.size).toBe(105);
+    expect(vistos.size).toBe(106);
+    expect(desenhos.size).toBe(106);
   });
 
   // Marco 59 (06/12/2026, D-214): cada uma das ultimates por par tem o seu (glifo, cor da classe e ordem). Marco 61
   // (D-223): o Druida tem uma só, a Forma Primordial, no lugar das 21 por par: 81 + 1.
-  it('as 103 ultimates têm, cada uma, o seu', () => {
+  it('as 109 ultimates têm, cada uma, o seu', () => {
     const desenhos = new Set<string>();
     for (const u of CONTEUDO.ultimates.values()) {
       const h = CONTEUDO.habilidades.get(u.id);
@@ -32,7 +32,7 @@ describe('os sigilos (D-175)', () => {
       expect(h?.icone.includes(`__${u.classe}_`), u.id).toBe(true);
       desenhos.add(mioloDoSigilo(h?.icone ?? ''));
     }
-    expect(desenhos.size).toBe(103);
+    expect(desenhos.size).toBe(109);
   });
 
   it('todo sigilo possível desenha algo, e o id inválido não é sigilo', () => {
@@ -54,6 +54,12 @@ describe('ícones das habilidades', () => {
   it('cada skill do catálogo e movimento de classe tem um desenho exclusivo e válido', () => {
     // As etapas internas (das ultimates) não aparecem na barra: levam o sigilo da ultimate delas.
     const porId = new Map([...CONTEUDO.definicoes].filter(([, def]) => !def.interna).map(([id, def]) => [id, def.base.icone]));
+    // O arremesso é o mesmo ataque básico da arma na mão do Arqueiro.
+    for (const [id, icone] of porId) {
+      if (!id.startsWith('arremesso_')) continue;
+      expect(icone, id).toBe(porId.get(id.slice('arremesso_'.length)));
+      porId.delete(id);
+    }
     for (const mov of Object.values(movimentos.classes).flat()) {
       if (porId.has(mov.id)) expect(mov.icone).toBe(porId.get(mov.id));
       porId.set(mov.id, mov.icone);

@@ -113,7 +113,14 @@ export function multiplicadorDireto(ctx: ContextoSimulacao, ator: Entidade, hab:
     if (hab.tags.includes('forma')) return forma * (d.danoEntradaPct / 100) * fatorDeDominio(ctx, ator, 'feras');
     return forma * proprio * (ehGolpeDeForma(ctx, hab.id) ? fatorDeDominio(ctx, ator, 'feras') : 1);
   }
-  if (classe === 'arqueiro' && secundario && ['chuva_de_flechas', 'tiro_em_leque'].includes(hab.id)) return ctx.balance.ajustesClasses.arqueiro.secundariosMult;
+  if (classe === 'arqueiro' && !ator.invocacao) {
+    const a = ctx.balance.ajustesClasses.arqueiro;
+    // D-251: a perfurante e a herdeira causam dano tanto no tiro quanto na ponta do básico seguinte.
+    const forma = hab.precisao?.forma;
+    const tiro = forma === 'arremesso' || forma === 'heranca' ? a.precisao.danoPorImpactoPct / 100 : 1;
+    const area = secundario && ['chuva_de_flechas', 'tiro_em_leque'].includes(hab.id) ? a.secundariosMult : 1;
+    return tiro * area * (alvo?.arquetipo === 'boss' ? a.precisao.danoChefePct / 100 : 1);
+  }
   // 06/11/2026 (D-135): o Necromante bate mais com as próprias mãos (os mortos dele não entram aqui).
   if (classe === 'necromante' && !ator.invocacao) return 1 + ctx.balance.ajustesClasses.necromante.danoProprioPct / 100;
   return 1;

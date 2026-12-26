@@ -171,13 +171,13 @@
       "secundariosMult": 1.15, "alcanceAndandoPct": 90, "alcanceSemMiraPct": 70, "conjuracaoMult": 0.9,
       "mira": { "cargaMs": 4000, "reducaoPorDestrezaPct": 2, "reducaoMaxPct": 25, "d20Minimo": 16, "porSkillPct": 20, "porBasicoPct": 15 },
       "chuva": { "toqueMs": 200, "quedaNoToqueMs": 50 },
-      "precisao": { "toqueMs": 200, "cargaMs": 900, "soltarMs": 120, "lentidaoPct": 20, "giroGrausPorS": 220, "seguirGrausPorS": 900, "toleranciaGraus": 25, "grudeGraus": 14, "largura": 0.62, "absorvidoPct": 60, "herancaMs": 8000, "correnteRaio": 3, "ondaACada": 2, "ondaPct": 50, "alcanceDaCarga": 1 }
+      "precisao": { "danoPorImpactoPct": 45, "danoChefePct": 65, "toqueMs": 200, "cargaMs": 900, "soltarMs": 120, "lentidaoPct": 20, "giroGrausPorS": 220, "seguirGrausPorS": 900, "toleranciaGraus": 25, "grudeGraus": 14, "largura": 0.62, "absorvidoPct": 60, "herancaMs": 8000, "correnteRaio": 3, "ondaACada": 2, "ondaPct": 50, "alcanceDaCarga": 1 }
     },
     "necromante": {
       "protecaoMs": 5000,
       "doisPct": 10,
       "grupoPct": 20,
-      "danoProprioPct": 15,
+      "danoProprioPct": 14,
       "vinculoCausadoPct": 8,
       "vinculoLevadoPct": 6,
       "curaBasico": { "pct": 9, "perdaPorServoPct": 1 },

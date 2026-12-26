@@ -28,7 +28,7 @@ export function lerEstouro(l: Leitor, v: unknown): Estouro | undefined {
   const formulaDano = l.texto(o, 'formulaDano');
   if (!formulaValida(formulaDano)) l.erro(`estouro: fórmula inválida: ${formulaDano}`);
   for (const k of Object.keys(o)) if (k !== 'formulaDano' && k !== 'efeitos') l.erro(`estouro: campo desconhecido "${k}"`);
-  return { formulaDano, efeitos: normalizarEfeitos(l.lista(o, 'efeitos'), l) };
+  return { formulaDano, poupaOPrimeiro: true, efeitos: normalizarEfeitos(l.lista(o, 'efeitos'), l) };
 }
 
 export function estourarNoFim(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, hab: Habilidade, fonte: FonteDeDano, saida: EventoSimulacao[]): void {
