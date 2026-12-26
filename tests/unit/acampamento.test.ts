@@ -758,7 +758,7 @@ it('só a taverna aceita o resgate, mantém 12h reais e solta só o baú pessoal
   expect(aceitarResgate(ficha.resgates, r.id, b.agora + 1)).toBe(false);
   const salva = lerFichaDoMundo(JSON.parse(JSON.stringify(ficha)), reino);
   if (!salva?.resgates) throw new Error('resgate');
-  const soltar = (lista: Resgate[], t: number, destino = r.destino) => soltarResgates(lista, t, destino, r.chefe, estado, fogo.x, fogo.y, saida);
+  const soltar = (lista: Resgate[], t: number, destino = r.destino) => { soltarResgates(lista, t, destino, r.chefe, estado, fogo.x, fogo.y, saida); };
   const antes = estado.objetos.length;
   soltar(ficha.resgates, prazo);
   soltar(salva.resgates, prazo - 1, 'outra');
