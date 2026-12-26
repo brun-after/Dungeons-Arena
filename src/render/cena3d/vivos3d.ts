@@ -17,6 +17,7 @@ import { ElencoVivo, type Ator, type Base } from '../vivos/elenco-vivo';
 import type { AparenciaDoVivo, LugarDoVivo, PalcoDosVivos, QuadroVivo } from '../vivos/palco-vivo';
 import { peloGolpe } from '../quadros-personagem';
 import { ehAura, tomAstral } from '../vivos/druida/orango/aura';
+import { ehDaSkinOrango } from '../vivos/druida/orango/skin';
 import { COS_ELEVACAO } from './escala';
 import { FumacaIra } from './fumaca-ira';
 import { Tecnomagia3d, type LugarDaTecnomagia } from './artifice/tecnomagia3d';
@@ -675,6 +676,8 @@ export class Vivos3d implements PalcoDosVivos {
   contornar(id: string): void {
     const a = this.atores.get(id);
     if (!a || !a.ator.raiz.visible) return;
+    // 26/12/2026 (D-248): as mechas do Orango se sobrepõem, e o contorno somaria em cada uma até virar um bloco.
+    this.silhueta.material.opacity = ehDaSkinOrango(a.ator.base.nome) ? 0.09 : 0.38;
     this.porCima(a, this.silhueta);
   }
 

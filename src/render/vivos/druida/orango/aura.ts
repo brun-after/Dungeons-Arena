@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import type { Animal } from '../../../../combat/druida/dados';
-import { ehDoOrango, SKIN_ORANGO } from './skin';
+import { ehDaSkinOrango } from './skin';
 
 export interface CorDaAura {
   /** O miolo, a borda acesa e o quanto a aura cobre o que está atrás (0 só soma luz, 1 tapa). */
@@ -31,7 +31,7 @@ export const CORES_DA_AURA: Readonly<Record<Animal, CorDaAura>> = {
 
 /** O tom do animal astral (a corrida e o salto) de quem está neste modelo: o do Orango é o da aura dele. */
 export function tomAstral(modelo: string, animal: Animal): number | undefined {
-  if (modelo !== `skin:${SKIN_ORANGO}` && !ehDoOrango(modelo)) return undefined;
+  if (!ehDaSkinOrango(modelo)) return undefined;
   const c = CORES_DA_AURA[animal];
   return animal === 'revoada' ? c.luz : c.rampa[2];
 }
