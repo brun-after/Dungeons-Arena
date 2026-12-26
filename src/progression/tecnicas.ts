@@ -95,7 +95,7 @@ export const HIBRIDOS: Readonly<Record<string, ReturnType<typeof par>>> = {
   'duelista+runico': par('Esgrimista Arcano', 'aparo', 'raio', 'Aparar dispara magia contra o agressor.'),
   'comandante+duelista': par('Capitão da Guarda', 'aparo', 'inspirar', ['defesa', 'marcha']),
   'baluarte+duelista': par('Defensor Real', 'aparo', 'interceptar', ['defesa', 'critico']),
-  'comandante+runico': par('Porta-selo', 'inspirar', 'raio', ['magia', 'barreira']),
+  'comandante+runico': par('Porta-selo', 'inspirar_selo', 'raio', ['magia', 'barreira']),
   'baluarte+runico': par('Fortaleza Rúnica', 'barreira', 'raiz', ['defesa', 'silencio']),
   'baluarte+comandante': par('Marechal', 'barreira', 'marcha', ['ferido', 'barreira']),
   'mestre_de_elite+senhor_da_horda': par('General dos Ossos', 'horda', 'elite', ['servo', 'reforco']),

@@ -73,7 +73,7 @@ export function ativar(u: Uso, p: Poder, impactos: Poder[]) {
     case 'mira': aplicar(u, e, 'ab_alcance', 5000, 0, 2); return;
     case 'perfurar': aplicar(u, e, 'atravessar', 4000); return;
     case 'furor': aplicar(u, e, 'bonus_dano', 4000, 20); return;
-    case 'vinculo': case 'barreira': case 'inspirar': case 'marcha': case 'curar': case 'limpar': {
+    case 'vinculo': case 'barreira': case 'inspirar': case 'inspirar_selo': case 'marcha': case 'curar': case 'limpar': {
       const grupo = estado.entidades.filter(a => vivo(a) && distancia(e, a) <= (p === 'vinculo' ? 6 : 4)
         && podeAjudar(e, a, ctx.modo) && !podeFerir(e, a, ctx.modo));
       if (p === 'vinculo') {
@@ -82,7 +82,7 @@ export function ativar(u: Uso, p: Poder, impactos: Poder[]) {
       }
       for (const a of grupo) {
         if (p === 'barreira') escudo(u, a, 10, 5000);
-        if (p === 'inspirar') aplicar(u, a, 'bonus_dano', 4000, 15);
+        if (p === 'inspirar' || p === 'inspirar_selo') aplicar(u, a, 'bonus_dano', 4000, p === 'inspirar_selo' ? 10 : 15);
         if (p === 'marcha') aplicar(u, a, 'acelerado', 4000, 25);
         if (p === 'curar') aplicar(u, a, 'cura', 0, 6);
         if (p === 'limpar') aplicar(u, a, 'purificar', 0);

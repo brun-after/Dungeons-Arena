@@ -67,6 +67,7 @@ export const PODERES = {
   escudo: 'Ganha escudo de 8% da vida máxima por 4 s.',
   barreira: 'Protege o grupo em 4 células com escudo de 10% por 5 s.',
   inspirar: 'Concede +15% de dano ao grupo em 4 células por 4 s.',
+  inspirar_selo: 'Concede +10% de dano ao grupo em 4 células por 4 s.',
   marcha: 'Acelera o grupo em 4 células em 25% por 4 s.',
   curar: 'Cura 6% da vida do grupo em 4 células.',
   limpar: 'Purifica o grupo em 4 células.',
