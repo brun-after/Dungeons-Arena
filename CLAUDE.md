@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.42 · **Data:** 25/12/2026
+**Versão:** 0.43 · **Data:** 26/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -153,7 +153,8 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   ajustes, o movimento por forma e o gigante vêm de `druida.json` (`conteudo.druida`), nunca `if` por animal. A ordem
   importa: o corpo conduz e o doador doa (`balance.ajustesClasses.aventureiro.druida`). Na tela, a chave do modelo é de
   `render/vivos/druida/modelo-da-forma.ts`, e a quimera se monta em `render/vivos/druida/` (conferir em `?bench=druida`).
-  Guia em docs/DRUIDA.md.
+  Guia em docs/DRUIDA.md. A skin Orango (D-248) é só tela: modelos `:orango` em `render/vivos/druida/orango/` e a cor dos
+  golpes em `render/vfx/aura-do-orango.ts`; conferir em `?bench=druida&orango` e `?bench=mundo&classe=aventureiro&formas=1`.
 - **Sobrecarga do Mago** (marco 62, D-225): enche, toca e descarrega em `combat/sobrecarga.ts`, com os números em
   `balance.ajustesClasses.mago.encarnacao.sobrecarga`; a descarga é a skill interna `descarga_<elemento>`. O corpo
   tomado pelo elemento é o shader de `render/cena3d/transformacao3d.ts` (um padrão por elemento, a dupla divide o

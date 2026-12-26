@@ -1,5 +1,6 @@
 // A skin Orango do Druida (26/12/2026, D-248): o modelo de cada forma, o corvo que vira fumaça e a cor dos golpes.
 
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { ANIMAIS } from '../../src/combat/druida/dados';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
@@ -11,13 +12,14 @@ import { CORES_DA_AURA, tomAstral } from '../../src/render/vivos/druida/orango/a
 import { emFumaca } from '../../src/render/vivos/druida/orango/fumaca';
 import { SKIN_ORANGO } from '../../src/render/vivos/druida/orango/skin';
 import { modeloDaForma } from '../../src/render/vivos/druida/modelo-da-forma';
+import { posarNaSela } from '../../src/render/vivos/sela';
 import { CONTEUDO } from '../apoio/fases';
 
 function druida(skin?: string): Entidade {
   const classe = CONTEUDO.classes.get('aventureiro');
   if (!classe) throw new Error('aventureiro ausente');
   const e = criarJogador(classe, 'd', 1, 1, BALANCE_PADRAO);
-  if (skin) e.aparencia = { ...e.aparencia, skin };
+  if (skin) e.aparencia = { arma: null, secundaria: null, ...e.aparencia, skin } as NonNullable<Entidade['aparencia']>;
   return e;
 }
 
@@ -74,5 +76,17 @@ describe('skin Orango', () => {
     expect(trocaDaAura('fera_urso_1', undefined)).toBeNull();
     expect(tomAstral('forma:lobo', 'lobo')).toBeUndefined();
     expect(tomAstral('forma:lobo:orango', 'lobo')).toBe(CORES_DA_AURA.lobo.rampa[2]);
+  });
+
+  it('fora da sela, a perna guarda o tamanho da postura e só a que a sela escondeu volta', () => {
+    const raiz = new THREE.Group(), curta = new THREE.Bone(), escondida = new THREE.Bone();
+    curta.name = 'thigh_l';
+    curta.scale.setScalar(0.56);
+    escondida.name = 'thigh_r';
+    escondida.scale.setScalar(0.001);
+    raiz.add(curta, escondida);
+    posarNaSela(raiz, false, new THREE.OrthographicCamera());
+    expect(curta.scale.x).toBe(0.56);
+    expect(escondida.scale.x).toBe(1);
   });
 });

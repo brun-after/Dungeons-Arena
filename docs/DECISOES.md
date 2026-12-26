@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.16 · **Data:** 25/12/2026
+**Versão:** 2.17 · **Data:** 26/12/2026
 
 > **Histórico**
+> - **2.17 (26/12/2026)** — D-248. A skin Orango do Druida: o orangotango xamã que imita cada animal, com os golpes feitos da aura dele. A postura das pernas passa a valer também fora da sela.
 > - **2.16 (25/12/2026)** — D-247. O Necromante, o Arqueiro e o Druida acompanham as outras classes contra hordas, com regras próprias de cada um; o robô com o estilo de cada classe mede isso.
 > - **2.15 (25/12/2026)** — D-246. O bônus de dano do nível vira uma reta por classe até o 100, com a razão mudando em certos níveis; os mortos do Necromante e a vida das criaturas acompanham.
 > - **2.14 (25/12/2026)** — D-244. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
@@ -7008,6 +7009,39 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-248 — Orango, a skin do Druida (26/12/2026)
+
+**Pedido.** Uma skin em que o Druida não vira o animal: ele é um orangotango xamã que imita cada um, e os ataques saem da
+aura do bicho. Só aparência: nenhuma regra, número ou alcance muda.
+
+| Forma | Aura | O que se vê |
+|---|---|---|
+| Humano | nenhuma | o Orango em pé, com o cajado de raiz, o manto de musgo e a árvore nas costas |
+| Urso | laranja | anda de quatro; cada golpe de mão traz a garra do urso em volta dela |
+| Lobo | prata azulado | de quatro; a mordida traz a cabeça do lobo |
+| Falcão | vermelha | as asas de aura |
+| Cervo | verde | a galhada e os cascos |
+| Sapo | turquesa | os olhos, o papo e a língua |
+| Tatu | dourada | as cintas da couraça e as garras |
+| Revoada | nenhuma | só o bando: onze miniorangos com asas de fada, sem o corpo grande |
+| Homem-corvo | negra | parado, atacando ou atingido, é o Orango; andando, é fumaça escura |
+
+- **Escolhas desta entrega.** O pedido não falava do sapo e do tatu: o turquesa e o dourado são propostas. "Corvo" e
+  "revoada" são a mesma forma nos dados: a Revoada pura é o bando, e a quimera com corpo de Revoada e a Forma Primordial
+  dela são o Homem-corvo. Sem a skin, a Revoada como corpo continua sendo sempre o bando.
+- **O corpo** é esculpido em peças que servem a dois esqueletos: o das formas (`orango/esqueleto.ts`, de pivôs com as mãos e
+  os pés resolvidos por cinemática inversa) e o rig de gente (`orango/veste.ts`), que empunha o cajado e segue com todos os
+  gestos da classe. As roupas são folhas de tecido (`orango/tecido.ts` e `orango/roupas.ts`).
+- **A aura** é um material próprio (`orango/aura.ts`), com as cores em `CORES_DA_AURA`. O pelo reflete de leve a mistura da cor
+  dele com a da aura (`orango/pelagem.ts`). A tinta, o piscar e o contorno do personagem passam por baixo dela.
+- **Os efeitos dos golpes** (`forma_`, `fera_` e `peca_`) caem na rampa da aura pela mesma troca de cor das ligas
+  (`vfx/aura-do-orango.ts`, chamada pelo diretor com o autor do golpe). A corrida e o salto astrais também.
+- **A chave do modelo** ganha o sufixo `:orango`; o disfarce das poções segue com o animal comum.
+
+**Achado no caminho.** `posarNaSela` devolvia a escala das coxas a 1 em todo quadro, mesmo sem ninguém montado, e desfazia a
+postura das pernas. No Orango, a perna saía comprida e entrava no chão. Agora a sela só devolve a perna que ela escondeu.
+Isso também conserta a quimera de corpo de cervo, cujas coxas mais longas nunca tinham aparecido no jogo.
 
 ## D-247 — Necromante, Arqueiro e Druida contra hordas (25/12/2026)
 
