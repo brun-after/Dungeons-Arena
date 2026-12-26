@@ -12,7 +12,7 @@ import { ARMAS_3D, ESCALA_DO_GRAU, Kit } from './armas3d';
 import type { PedidoVivo } from './palco-vivo';
 import { imagemDoArremesso, texturaDoArremesso } from '../texturas-arremessadas';
 /** As armas longas que ficam em pé (o cajado, a lança, o arco): seguem o corpo, não o eixo da mão. */
-const EM_PE = new Set(['cajado', 'praga', 'cova', 'cetro', 'sanguineo', 'espectro', 'gadanha', 'gadanha_ceifador', 'cajado_retorcido', 'cajado_orango', 'lanca', 'foice',
+const EM_PE = new Set(['cajado', 'praga', 'cova', 'cetro', 'sanguineo', 'espectro', 'gadanha', 'gadanha_ceifador', 'cajado_retorcido', 'cajado_orango', 'palco_do_magico', 'lanca', 'foice',
   'arco', 'arco_longo', 'composto', 'arcocurto', 'elfico', 'chifre', 'arcoguerra', 'arcocaca', 'arco_glacial']);
 const ARCOS = /^arco|composto|elfico|chifre/;
 interface Portador {

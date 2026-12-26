@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.19 · **Data:** 26/12/2026
+**Versão:** 2.20 · **Data:** 26/12/2026
 
 > **Histórico**
+> - **2.20 (26/12/2026)** — D-252. Todas as skins atacam conforme a arma equipada, cada uma do jeito dela. O Mágico ganha bengala, varinha e cartas, que só aparecem no golpe.
 > - **2.19 (26/12/2026)** — D-250. As skins Sombra Rubra e Muse Elf caem de 259 e 181 mil para 32 e 28 mil triângulos no jogo, com o cabelo em folhas contínuas e pintadas. A Muse Elf ganha um rosto de elfa, no jogo e no retrato.
 > - **2.18 (26/12/2026)** — D-249. O contorno do jogador atrás de parede, telhado ou árvore só aparece onde algo o cobre, com uma opacidade só. Perto de uma casa, o personagem à vista não fica mais azulado.
 > - **2.17 (26/12/2026)** — D-248. A skin Orango do Druida: o orangotango xamã que imita cada animal, com os golpes feitos da aura dele. Em humano, o cajado ataca conforme a arma equipada. A postura das pernas passa a valer também fora da sela. D-237. Entra o registro do robô que joga o estilo de cada classe, já com as sete classes, a barra cheia e a medida de hordas do Mundo. As dez metas que a D-247 estourou ganham limites novos.
@@ -7012,6 +7013,38 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
+## D-252 — Cada skin ataca do jeito dela, conforme a arma equipada (26/12/2026)
+
+**Pedido.** O que o Orango já fazia (D-248), em todas as skins: a skin esconde a arma equipada, então é o gesto que conta
+qual ela é, e cada skin tem o seu. Só aparência: dano, alcance e tempo não mudam. (A D-251 é a mira de precisão do
+Arqueiro, de outra entrega.)
+
+| Arma equipada | Ceifador | Sombra Rubra | Mágico | Muse Elf | Orango |
+|---|---|---|---|---|---|
+| Lâminas e garras | ceifa com a lâmina na frente, executa de cima, fisga e puxa | gira o cajado com uma mão só, sobe e mergulha | esgrime com a bengala, a outra mão nas costas | o arco vira lâmina | varre, malha e estoca com o cajado |
+| Arcos, arremesso, ombreiras | um corte de baixo para cima atira o projétil | mira o cajado como uma besta, com o coice | atira uma carta do leque | arma o arco de verdade e solta a corda | o gancho lança como uma alavanca |
+| Tomos e núcleos | finca a gadanha ao lado e aponta a mão de osso | o cajado flutua ao lado, e as duas mãos moldam a magia | a varinha desenha no ar e aponta | tange a corda do arco como harpa | junta a magia no cristal e o abaixa |
+| Cajados | bate o cabo no chão, e a mão livre ergue as almas | mergulha até a base bater no chão | bate a bengala no chão e abre o braço | atira a flecha para o céu | ergue e finca o cajado |
+
+- **Um motor, cinco estilos** (`render/vivos/manejo/`). `manejo.ts` escolhe o gesto pela família da arma e pelo tipo do
+  golpe, e tem o tempo e as contas das poses. `golpe-com-a-arma.ts` dobra o corpo até a arma. Cada skin é só dados, num
+  arquivo próprio (`do-ceifador.ts`, `da-sombra-rubra.ts`, `do-magico.ts`, `da-muse-elf.ts`, `do-orango.ts`), ligado a ela por
+  `SKINS_VIVAS.<skin>.manejo`. Os dois arquivos do cajado do Orango viraram esses, e as poses dele não mudaram.
+- **O que o estilo pode dizer a mais.** Para onde vai o gume (a lâmina da gadanha vai na frente do corte), que a skin anda no
+  ar (os pés não firmam), que a arma sai da mão e flutua, e que a mão esquerda puxa a corda do arco, com a flecha ou sem ela.
+- **O Mágico anda de mãos livres**, e continua assim. A bengala, a varinha ou o leque de cartas (`skin-bengala.ts`) surgem só
+  durante o golpe. É uma escolha desta entrega: ele não tinha arma nenhuma na arte.
+- **A arma acende no golpe** pelo material com `userData.acende`: o gume da gadanha, as pontas de gelo do arco e o cajado inteiro
+  da Sombra Rubra, que é fino e escuro e sumia na frente da capa. Parada, cada uma fica como na arte. O rastro da gadanha sai
+  da lâmina, e não do cabo (`userData.rastro`).
+
+**Achados no caminho.** As bordas de latão da ombreira do Ceifador ficavam soltas embaixo do chão, porque a conta usava a
+placa já presa ao osso. E a manga do Mágico era um tubo de corte reto, que aparecia no ombro quando o braço cruzava o peito;
+agora tem a cabeça arredondada.
+
+**Conferir.** `?bench=mundo&classe=<classe>&skin=<skin>&armas=espada,arco,tomo,cajado` põe um da classe com cada arma,
+atacando. `tests/unit/manejo-das-skins.test.ts` segura as cinco: poses contínuas, mãos na arma, pés no chão de quem pisa.
+
 ## D-250 — As skins Sombra Rubra e Muse Elf com o peso das outras classes no jogo (26/12/2026)
 
 **Problema.** No jogo, a Sombra Rubra tinha 259 mil triângulos e a Muse Elf, 181 mil, contra 34 a 51 mil das sete classes
@@ -7121,7 +7154,7 @@ aura do bicho. Só aparência: nenhuma regra, número ou alcance muda.
 - **Os efeitos dos golpes** (`forma_`, `fera_` e `peca_`) caem na rampa da aura pela mesma troca de cor das ligas
   (`vfx/aura-do-orango.ts`, chamada pelo diretor com o autor do golpe). A corrida e o salto astrais também.
 - **A chave do modelo** ganha o sufixo `:orango`; o disfarce das poções segue com o animal comum.
-- **O cajado ataca conforme a arma** (`orango/manejo.ts` e `orango/golpe-do-cajado.ts`). Em humano, a skin esconde a arma
+- **O cajado ataca conforme a arma** (desde a D-252, em `render/vivos/manejo/`). Em humano, a skin esconde a arma
   equipada, e o cajado ficava em pé na mão em qualquer golpe. Agora o gesto conta qual arma é:
 
   | Arma equipada | O gesto |

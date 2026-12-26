@@ -609,11 +609,13 @@ function ombreira(c: Corpo, e: Eixos, R: Regua, m: M, extras: Obj[]): void {
     const r = largura * (0.36 + k * 0.08);
     const placa = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.06, largura * (0.62 - k * 0.08), 28, 1, true, -Math.PI * 0.62, Math.PI * 0.95), m.placa);
     placa.rotation.x = Math.PI / 2;
-    placa.position.copy(centro).add(V(k * 0.012 * u, alto * 0.18 - k * alto * 0.24 - r * 0.6, 0));
+    const onde = centro.clone().add(V(k * 0.012 * u, alto * 0.18 - k * alto * 0.24 - r * 0.6, 0));
+    placa.position.copy(onde);
     c.prender('upperarm_l', placa, extras);
     const borda = new THREE.Mesh(new THREE.TorusGeometry(r * 1.03, r * 0.035, 5, 28, Math.PI * 0.95), m.latao);
     borda.rotation.set(0, 0, Math.PI / 2 - Math.PI * 0.62 + Math.PI);
-    borda.position.copy(placa.position).add(V(0, 0, largura * (0.31 - k * 0.04)));
+    // 26/12/2026: pelo ponto do corpo. Presa, a placa já está no espaço do osso, e a borda ia parar embaixo do chão.
+    borda.position.copy(onde).add(V(0, 0, largura * (0.31 - k * 0.04)));
     c.prender('upperarm_l', borda, extras);
   }
   const md = caixa(PECAS.medalhao);

@@ -174,6 +174,11 @@ function bracos(c: Corpo, m: M, extras: Obj[]): void {
     tubo([ombro.clone().add(V(0, 0.03 * u, 0)), ombro.clone().lerp(cot, 0.5), cot, cot.clone().lerp(pulso, 0.5), pulso.clone().lerp(cot, 0.06)],
       [0.062 * u, 0.055 * u, 0.05 * u, 0.047 * u, 0.05 * u],
       [`upperarm_${lado}`, `upperarm_${lado}`, `lowerarm_${lado}`, `lowerarm_${lado}`, `hand_${lado}`], m.terno, extras);
+    // 26/12/2026: a cabeça da manga, arredondada; sem ela, o braço que desce ou cruza o peito mostrava o corte reto do tubo
+    const cabeca = new THREE.Mesh(new THREE.SphereGeometry(0.0625 * u, 16, 10), m.terno);
+    cabeca.scale.x = 0.62;
+    cabeca.position.copy(ombro).add(V(0, 0.03 * u, 0));
+    c.prender(`upperarm_${lado}`, cabeca, extras);
     // o punho branco da camisa aparecendo e a luva branca
     tubo([pulso.clone().lerp(cot, 0.08), pulso.clone().lerp(cot, 0.01)], [0.042 * u, 0.04 * u], [`lowerarm_${lado}`, `hand_${lado}`], m.camisa, extras);
     mao(c, lado, { osso: m.luva }, extras, 2.2);

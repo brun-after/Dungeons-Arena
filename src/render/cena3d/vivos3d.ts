@@ -388,7 +388,8 @@ export class Vivos3d implements PalcoDosVivos {
     // O rastro: a lâmina da mão que golpeia, já na pose deste quadro.
     if (lugar.rastro != null && p.golpe && peloGolpe(p.estado)) {
       raiz.updateMatrixWorld(true);
-      const arma = a.ator.extras.find((x) => x.name === (p.golpe?.esquerda ? 'arma-equipada-l' : 'arma-equipada-r'));
+      // A skin bate sempre com a arma dela, na direita (26/12/2026).
+      const arma = a.ator.extras.find((x) => x.name === (p.golpe?.esquerda && !p.manejo ? 'arma-equipada-l' : 'arma-equipada-r'));
       if (arma) this.rastros.amostrar(p.id, arma, lugar.rastro, performance.now(), lugar.ira?.basico ? { fumaca: this.fumaca, escala: lugar.escala, reduzido: lugar.ira.reduzido } : undefined);
     }
     if (!a.sombraPosta) {

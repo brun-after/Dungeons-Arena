@@ -54,6 +54,7 @@ export function gadanhaDoCeifador(k: Kit): void {
   const veio = k.mat(0x3a2619, { roughness: 0.9 });
   const ferro = k.mat(0xb4b6be, { metalness: 0.95, roughness: 0.24, emissive: 0x1c1d22 });
   const aco = k.mat(0xf2f3f7, { metalness: 1, roughness: 0.1, emissive: 0x30323a });
+  aco.userData.acende = 7; // o gume brilha no golpe (manejo/golpe-com-a-arma.ts)
   const gravura = new THREE.MeshStandardMaterial({ map: filigrana('#a9abb4', '#eef0f6', 331, { densidade: 0.9, manchas: 20 }), metalness: 0.95, roughness: 0.22, emissive: 0x202126, side: THREE.DoubleSide });
   const raio = (GADANHA.espessura / 2) * PX;
 
@@ -105,6 +106,8 @@ export function gadanhaDoCeifador(k: Kit): void {
     dentro.push(p.clone().addScaledVector(n, w));
     gume.push(p.clone().addScaledVector(n, w * 0.62));
   }
+  const ponto = (p: THREE.Vector2 | undefined) => [p?.x ?? 0, p?.y ?? 0, 0];
+  k.g.userData.rastro = [ponto(dentro[4]), ponto(fora[N])]; // o corte risca o ar com a lâmina, não com o cabo (cena3d/rastro-da-lamina.ts)
   const corpo = new THREE.Shape([...fora, ...dentro.slice().reverse()]);
   const geo = new THREE.ExtrudeGeometry(corpo, { depth: raio * 0.5, bevelEnabled: true, bevelThickness: raio * 0.2, bevelSize: raio * 0.15, bevelSegments: 2, curveSegments: 4 });
   geo.translate(0, 0, -raio * 0.25);
