@@ -34,7 +34,7 @@ function vestir(ctx: ContextoSimulacao, b: Botao, i: number, aura: PontaElementa
 /** Um dos três botões da escolha: a postura `i`, com o elemento que ela vai vestir e a recarga dela. */
 export function botaoDaEscolha(ctx: ContextoSimulacao, e: Entidade, b: Botao, i: number, tick: number, tecla: string | null): void {
   const aura = e.guerreiro?.proxima ?? 'fisico', nome = POSTURAS[i] ?? '';
-  const id = `escolha-${String(i)}-${aura}`;
+  const id = `escolha-${String(i)}-${aura}-${tecla ?? ''}`;
   if (b.id !== id) {
     b.id = id;
     vestir(ctx, b, i, aura, tecla);
@@ -56,7 +56,7 @@ export function botaoDaEscolha(ctx: ContextoSimulacao, e: Entidade, b: Botao, i:
 export function botaoDaPosturaAcesa(ctx: ContextoSimulacao, e: Entidade, b: Botao, tick: number, tecla: string | null): boolean {
   const i = posturaAcesa(e, tick), g = e.guerreiro;
   if (i === null || !g) return false;
-  const id = `acesa-${String(i)}-${g.aura}`;
+  const id = `acesa-${String(i)}-${g.aura}-${tecla ?? ''}`;
   if (b.id !== id) {
     b.id = id;
     vestir(ctx, b, i, g.aura, tecla);

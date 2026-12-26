@@ -22,7 +22,7 @@ export class Lote {
     this.bloco.setUsage(THREE.DynamicDrawUsage);
     const g = new THREE.InstancedBufferGeometry();
     g.setIndex(base.index);
-    for (const [chave, a] of Object.entries(base.attributes)) g.setAttribute(chave, a as THREE.BufferAttribute);
+    for (const [chave, a] of Object.entries(base.attributes)) g.setAttribute(chave, a);
     let inicio = 0;
     for (const [chave, tamanho] of Object.entries(campos)) {
       g.setAttribute(chave, new THREE.InterleavedBufferAttribute(this.bloco, tamanho, inicio));

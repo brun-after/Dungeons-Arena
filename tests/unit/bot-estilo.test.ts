@@ -1,4 +1,5 @@
 // O robô com estilo (23/12/2026, D-237): cada classe joga do jeito dela, usa os três movimentos e a ultimate.
+import { trocarPostura } from '../../src/combat/guerreiro/estado';
 import { describe, expect, it } from 'vitest';
 import { BotDeEstilo, CLASSES_COM_ESTILO } from '../../src/bench/bot-estilo';
 import { Visao } from '../../src/bench/estilos/visao';
@@ -45,7 +46,11 @@ const afasta = (cmds: readonly Comando[], j: Entidade, de: { x: number; y: numbe
 
 describe('o estilo de cada classe', () => {
   it('Guerreiro: salta para o meio do bolo', () => {
-    const c = cena('guerreiro', [[14, 9], [15, 10], [15, 8]]);
+    const bolo: [number, number][] = [[14, 9], [15, 10], [15, 8]];
+    // D-254: o efeito da postura tem fim, então ele a acende primeiro e só depois salta.
+    expect(movimento(cena('guerreiro', bolo).agir())).toMatchObject({ botao: 0, postura: 0 });
+    const c = cena('guerreiro', bolo);
+    trocarPostura(c.ctx, c.j, 0, c.m.estado.tick);
     expect(movimento(c.agir())).toMatchObject({ botao: botaoDe(c, 'salto_de_guerra') });
   });
 

@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.22 · **Data:** 26/12/2026
+**Versão:** 2.23 · **Data:** 26/12/2026
 
 > **Histórico**
+> - **2.23 (26/12/2026)** — D-254. O efeito das posturas do Guerreiro dura 20 s e cada postura recarrega em 60 s. Os efeitos das posturas, das skills de classe, do Impulso e das marcas foram refeitos em 3D, o rastro da Técnica sai do corpo e fica no ar, e os botões das posturas seguem o desenho das outras skills.
 > - **2.22 (26/12/2026)** — D-253. A Linha do Espelho nasce junto do Arqueiro, entre ele e o alvo ou para onde o mouse aponta, com visual novo, sem células. A mira das skills de classe segue o mouse e não para em objetos do campo. A recarga delas só começa depois dos básicos modificados.
 > - **2.21 (26/12/2026)** — D-251. O Arqueiro mira com o botão preso e solta para atirar; cada skill de classe tem um tiro próprio, que absorve o que está na corda. O kit inicial ganha a Flecha herdeira e o Feixe polar; o X dobra os projéteis; e qualquer arma na mão dele ataca de longe.
 > - **2.20 (26/12/2026)** — D-252. Todas as skins atacam conforme a arma equipada, cada uma do jeito dela. O Mágico ganha bengala, varinha e cartas, que só aparecem no golpe.
@@ -7036,6 +7037,39 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-254 — As posturas do Guerreiro com duração e com o visual do jogo (26/12/2026)
+
+**Pedido.** Os efeitos das posturas e das skills do Guerreiro destoavam da direção de arte: linhas, anéis e polígonos
+desenhados pelo Pixi por cima da cena. O rastro da Técnica parecia pintado no chão. O efeito da postura não acabava nunca, e
+a troca custava só 6 s.
+
+**Duração e recarga** (`balance.ajustesClasses.guerreiro.posturas`).
+
+- O efeito da postura dura 20 s (`duracaoMs`): o elemento nos básicos da Ofensiva, a absorção da Defensiva e o rastro da
+  Técnica. Os 20 s são uma escolha nossa, já que o pedido não trouxe número.
+- A versão que a postura dá às skills de classe continua até a próxima escolha. Só o efeito extra acaba.
+- A recarga de cada postura é dez vezes a de antes: 60, 50, 40 e 30 s nos níveis 1, 30, 60 e 90.
+- Quem quer saber se o efeito vale pergunta a `posturaAcesa`, nunca a `guerreiro.postura`. O fim (`efeitoAte`) viaja no
+  save e na bagagem, então trocar de região não o apaga nem o renova.
+
+**Visual** (`render/cena3d/guerreiro3d.ts` e a pasta `guerreiro/`).
+
+- Tudo é da mesma matéria (`materia.ts`): cada elemento tem jeito próprio de queimar, trincar, correr ou escorrer, e a ira do
+  Frenesi é uma matéria a mais, vermelha. Com ela se fazem fitas, sopros, arcos, escudos, lâminas e rachaduras.
+- Ofensiva: o elemento toma a lâmina da arma na mão. Defensiva: escudos de ferro batido giram em volta dele e acendem quando
+  absorvem. Técnica: braços, ombros e tronco soltam fitas que ficam no ar por 4 s, na altura em que o corpo passou. Parado,
+  só o gesto dos braços risca, e some logo.
+- As seis skills de classe têm uma cena própria em cada postura, com uma camada de ira quando gastam o Frenesi. A
+  marca do Decreto é uma espada suspensa sobre o alvo, que cai.
+- Na cena 3D, o Diretor de efeitos não desenha de novo essas skills (`jaNo3d`). Sem 3D, uma versão em
+  partículas fica de reserva (`render/guerreiro-visual.ts`).
+
+**Botões** (`ui/botao-postura.ts`). A gravura da postura na tinta do elemento, a runa dele no canto e o nome na fonte do
+jogo. Com o efeito valendo, o botão principal veste a postura acesa, com os segundos e um aro que se fecha.
+
+**Conferir.** `?bench=mundo&classe=guerreiro&postura=0|1|2&aura=<elemento>` (`&anda=1`, `&impulso=8`, `&ira=1`,
+`&golpe=<skill>,<skill>`, `&alvo=goblin&vida=30`).
 
 ## D-253 — A Linha do Espelho perto do Arqueiro, a mira no mouse e a recarga que espera (26/12/2026)
 

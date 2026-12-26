@@ -60,17 +60,17 @@ export class Golpes3d {
       materia: c.aura, forte: !!c.golpe?.frenesi };
     const p = c.golpe?.postura ?? 0;
     switch (c.tipo) {
-      case 'giro': return p === 1 ? this.fortaleza(l) : p === 2 ? this.vortice(l, e) : this.tormenta(l);
-      case 'corte': return p === 1 ? this.contencao(l, !segue) : p === 2 ? this.reversao(l) : this.devastador(l);
-      case 'onda': return p === 1 ? this.guardiao(l) : p === 2 ? this.ruptura(l) : this.grito(l);
-      case 'fenda': return this.fratura(l);
-      case 'bastiao': return this.bastiao(l);
-      case 'abalo': return this.abalo(l);
-      case 'parede': case 'pilar': return this.placa(l);
-      case 'decreto': return this.decreto(l, estado);
-      case 'impacto': return this.impacto(l);
-      case 'reflexo': return this.reflexo(l);
-      case 'trilha': return this.trilha(l);
+      case 'giro': if (p === 1) this.fortaleza(l); else if (p === 2) this.vortice(l, e); else this.tormenta(l); break;
+      case 'corte': if (p === 1) this.contencao(l, !segue); else if (p === 2) this.reversao(l); else this.devastador(l); break;
+      case 'onda': if (p === 1) this.guardiao(l); else if (p === 2) this.ruptura(l); else this.grito(l); break;
+      case 'fenda': this.fratura(l); break;
+      case 'bastiao': this.bastiao(l); break;
+      case 'abalo': this.abalo(l); break;
+      case 'parede': case 'pilar': this.placa(l); break;
+      case 'decreto': this.decreto(l, estado); break;
+      case 'impacto': this.impacto(l); break;
+      case 'reflexo': this.reflexo(l); break;
+      case 'trilha': this.trilha(l); break;
     }
   }
 

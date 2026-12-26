@@ -263,7 +263,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         botaoDaEscolha(o.ctx, eu, b, i, tick, o.teclas ? teclaDaAcao(ACOES[i] ?? null) : null);
         return;
       }
-      if (eu && i === 0 && temFuria(eu) && botaoDaPosturaAcesa(o.ctx, eu, b, tick, o.teclas ? teclaDaAcao(ACOES[i] ?? null) : null)) return;
+      if (eu && i === 0 && temFuria(eu) && botaoDaPosturaAcesa(o.ctx, eu, b, tick, o.teclas ? teclaDaAcao(ACOES[0]) : null)) return;
       const s = saltoDaMaquina(eu, i, tick);
       if (s) {
         if (b.id !== s.fonte.id + '/maquina') {

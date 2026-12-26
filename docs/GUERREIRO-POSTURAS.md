@@ -1,5 +1,10 @@
 # Guerreiro · Posturas e balanceamento
 
+**Versão:** 1.1 · **Data:** 26/12/2026
+
+> **Histórico**
+> - **1.1 (26/12/2026)** — O efeito das posturas dura 20 s e a recarga delas é dez vezes maior (D-254).
+
 ## Controles
 
 Abra Posturas com o primeiro botão de movimento. Durante três segundos, os mesmos três botões passam a escolher uma postura. No teclado, os atalhos respeitam o remapeamento.
@@ -10,11 +15,11 @@ Abra Posturas com o primeiro botão de movimento. Durante três segundos, os mes
 | V | Marcha de Guerra | Defensiva |
 | X | Salto de Guerra | Técnica |
 
-Cada confirmação inicia só a recarga daquela postura. São 6, 5, 4 e 3 segundos a partir dos níveis 1, 30, 60 e 90. A confirmação registra o elemento da última habilidade comum lançada. A próxima habilidade comum prepara uma troca futura. A postura inicial é Ofensiva física.
+Cada confirmação inicia só a recarga daquela postura. São 60, 50, 40 e 30 segundos a partir dos níveis 1, 30, 60 e 90. O efeito descrito abaixo dura 20 segundos. Depois dele, as habilidades de classe continuam na versão da postura até a próxima escolha. A confirmação registra o elemento da última habilidade comum lançada. A próxima habilidade comum prepara uma troca futura. A postura inicial é Ofensiva física.
 
 * **Ofensiva** — básicos de lâminas e garras aplicam o estado elemental. Físico causa sangramento por 3 segundos. Vale a mão que realizou o golpe.
 * **Defensiva** — do dano correspondente que passou pela proteção, 25% do físico ou 75% do elemental viram cura. Um golpe de 100 pontos físicos retira 75 e cura 25. Um golpe de 100 do elemento protegido retira 25 e cura até 75. O custo de Frenesi fica fora dessa conta.
-* **Técnica** — caminhar deixa uma trilha por 4 segundos. Físico racha o terreno e reduz o movimento em 20% por 2 segundos.
+* **Técnica** — caminhar deixa no ar um rastro que dura 4 segundos e atinge quem passa por ele. Físico racha o terreno e reduz o movimento em 20% por 2 segundos.
 
 Somente a distância percorrida com o bônus da Marcha gera Impulso, até oito pontos em quatro células. O Salto conserva a carga e permite preparar o último golpe escolhido para a queda. Brado lê a carga e a conserva. Parar dissipa a carga em 1,5 segundo.
 
@@ -48,6 +53,8 @@ O diagnóstico usa o mesmo personagem típico, os mesmos encontros e as sementes
 O robô de duelo mantém a postura inicial física. Não alterna para explorar fraquezas. A Defensiva termina o Pesadelo no nível 30 com média de 82% de vida, frente a 40% da Ofensiva e 55% da Técnica. A diferença merece atenção em lutas longas contra inimigos físicos. No Normal, o teto de vitórias esconde a queda na reserva de vida da Ofensiva no nível 30, de 95% na referência para 82% agora.
 
 Três sementes por cenário dão uma comparação exploratória. O teste não mede PvP, latência, composição de grupo nem uma rotação otimizada com troca de elementos. Nenhum percentual de absorção foi ajustado a partir dessa amostra.
+
+A tabela é anterior à duração do efeito (D-254) e não foi medida de novo. Com o efeito valendo 20 de cada 60 segundos no nível 1, a vantagem da Defensiva tende a ser menor do que a mostrada.
 
 ### Reprodução
 
