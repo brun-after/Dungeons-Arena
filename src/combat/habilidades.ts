@@ -10,6 +10,9 @@ import type { Fenomeno } from './fusao/fenomenos';
 
 import { lerEntrega, type Entrega } from './entrega/tipos';
 import { lerCirculo, type DefinicaoCirculo } from './circulos/tipos';
+import { lerPrecisao, type Precisao } from './precisao';
+import type { Arremesso } from './arremesso';
+import { lerEstouro, type Estouro } from './estouro';
 import { lerVariacao, type VariacaoBasico } from './variacoes';
 import { ehObjeto, Leitor, type Objeto } from '../core/validar';
 import { formulaValida } from './dados';
@@ -217,6 +220,12 @@ export interface Habilidade {
   entrega?: Entrega;
   /** Marco 60 (05/12/2026, D-215): o círculo de transmutação que a skill inscreve (combat/circulos/). */
   circulo?: DefinicaoCirculo;
+  /** 26/12/2026 (D-251): o tiro mirado do Arqueiro e a ponta que ele deixa na corda (combat/precisao.ts). */
+  precisao?: Precisao;
+  /** 26/12/2026 (D-251): o projétil estoura em área onde para (combat/estouro.ts). */
+  estouro?: Estouro;
+  /** D-251: o golpe de uma arma arremessada pelo Arqueiro (combat/arremesso.ts). */
+  arremesso?: Arremesso;
   /** A reação autoral de um par ou trio alquímico. */
   fenomeno?: Fenomeno;
   /** Marco 52 (21/11/2026, D-198): o 2º ou o 1º nível de raridade da fusão (ausente = o 3º, o comum), para o visual. */
@@ -601,6 +610,10 @@ export function lerDefinicao(item: unknown, l: Leitor): DefinicaoHabilidade {
   if (entrega) base.entrega = entrega;
   const circulo = lerCirculo(l, o.circulo);
   if (circulo) base.circulo = circulo;
+  const precisao = lerPrecisao(l, o.precisao);
+  if (precisao) base.precisao = precisao;
+  const estouro = lerEstouro(l, o.estouro);
+  if (estouro) base.estouro = estouro;
   // Marco 58 (29/11/2026, D-212): o portador leva pela forma o efeito do contato e o que a skill de "próprio" deixa
   // numa célula (o campo, a invocação); a de "próprio" que age só em quem lança continua sem forma.
   if (entrega && base.politicaImpacto === 'proprio' && base.politicaAlvo === 'proprio' && !base.efeitos.some((ef) => ef.tipo === 'invocar' || ef.tipo === 'invocar_temporario')) l.erro('entrega: a skill de "próprio" sem célula nem invocação não tem forma');
@@ -618,6 +631,8 @@ export function lerDefinicao(item: unknown, l: Leitor): DefinicaoHabilidade {
   if (h.formulaDano !== null && !formulaValida(h.formulaDano)) l.erro(`fórmula de dano inválida: ${h.formulaDano}`);
   if (h.formulaCura !== null && !formulaValida(h.formulaCura)) l.erro(`fórmula de cura inválida: ${h.formulaCura}`);
   if (h.politicaImpacto === 'projetil' && h.velocidadeProjetil <= 0) l.erro('projétil precisa de velocidade');
+  if (h.precisao && (h.politicaImpacto !== 'projetil' || h.politicaAlvo !== 'hostil' || h.formulaDano === null)) l.erro('precisao: o tiro mirado é um projétil contra hostil, com dano');
+  if (h.estouro && (h.politicaImpacto !== 'projetil' || h.raioArea < 1)) l.erro('estouro: só num projétil com raioArea');
   if (h.politicaImpacto === 'area' && h.tipoArea === 'nenhuma') l.erro('impacto em área precisa de tipoArea');
   if (h.politicaImpacto !== 'area' && h.tipoArea !== 'nenhuma') l.erro(`tipoArea "${h.tipoArea}" só vale com impacto em área`);
   if ((h.politicaAlvo === 'proprio') !== (h.politicaImpacto === 'proprio') && !(h.politicaImpacto === 'proprio' && h.politicaAlvo === 'celula' && h.efeitos.some((e) => DA_CELULA.includes(e.tipo)) && h.efeitos.every((e) => DA_CELULA.includes(e.tipo) || e.em === 'conjurador')) && !(h.politicaImpacto === 'area' && h.tipoArea === 'ao_redor' && h.politicaAlvo === 'proprio')) {
@@ -678,6 +693,8 @@ const CAMPOS_DEFINICAO = [
   'entrega',
   // Marco 58 (D-212), marco 60 (D-215)
   'consome', 'circulo',
+  // 26/12/2026 (D-251)
+  'precisao', 'estouro',
 ];
 
 /** Marco 18 (D-068): sem `escalaCom`, o físico escala com Força e o mágico com Inteligência. */

@@ -70,7 +70,16 @@ export interface Balance {
       /** Marco 22 (D-089): Mira firme. D-171: `porSkillPct`, quanto da barra cada skill fora da classe enche; D-247: o básico. */
       mira: { cargaMs: number; reducaoPorDestrezaPct: number; reducaoMaxPct: number; d20Minimo: number; porSkillPct: number; porBasicoPct: number };
       /** D-247: até quando soltar a Chuva de flechas conta como um toque, e a queda dela nesse caso. */
-      chuva: { toqueMs: number; quedaNoToqueMs: number } };
+      chuva: { toqueMs: number; quedaNoToqueMs: number };
+      /**
+       * 26/12/2026 (D-251): a mira de precisão. `toqueMs` separa o toque do segurar; em `cargaMs` a linha chega ao alcance
+       * inteiro (o tiro pleno); `soltarMs` é a preparação de quem já segurou e `lentidaoPct`, o freio dela. A linha gira a
+       * `giroGrausPorS` na mão e segue o alvo a `seguirGrausPorS`; o direcional só a assume `toleranciaGraus` fora do rumo de
+       * antes, e solto ela gruda no inimigo a até `grudeGraus`. `largura` (células) é o corpo do tiro, `absorvidoPct` o que
+       * sobra da ponta absorvida em quem não é o alvo, `herancaMs` a memória do último elemento, `correnteRaio` o da corrente.
+       * O olho solta uma onda a cada `ondaACada` células, com `ondaPct` do dano; a corda cheia dá `alcanceDaCarga` células.
+       */
+      precisao: typeof balanceJson.ajustesClasses.arqueiro.precisao };
     /**
      * 06/11/2026 (D-135): o Necromante bate mais com as próprias mãos e se cura com uma parte do dano que os mortos
      * dele causam e levam.
@@ -226,8 +235,8 @@ export interface Balance {
     nevoa: { servosRaio: number; anel: number; velocidadeMin: number; raioEmbarque: number };
     /** Marco 40 (14/11/2026, D-168): o eco do Piscar (vida, duração, quem provoca) e a invisibilidade do Mago. */
     eco: { hpPct: number; duracaoMs: number; provocarRaio: number; invisivelMs: number };
-    /** D-168: os tiros elementais depois da camuflagem. */
-    tiroElementalMs: number;
+    /** D-251: a Linha do Espelho: a distância e o tamanho em células, a força (%) de cada um do par, o fundo da faixa e o afastamento. */
+    espelho: { distancia: number; celulas: number; forcaPct: number; fundo: number; afastar: number };
     armadilhaRecuo: { valorPorNivel: number; duracaoMs: number };
     /** D-170: o círculo vai à frente do Mago (o centro a raio + `distanciaMin` células) e se forma em `formarMs`. */
     acelerar: { pulsoMs: number; elementoMs: number; curaPorNivel: number; distanciaMin: number; distanciaMax: number; aproximaPorNiveis: number; formarMs: number };
@@ -400,10 +409,6 @@ export interface Balance {
   armas: {
     /** O n-ésimo básico sai pela arma da mão secundária. */
     secundariaACada: number;
-    /** 06/11/2026 (D-135): as famílias cujo básico de projétil não precisa de linha livre (cai sob o alvo). */
-    tiroPorCimaDe: readonly string[];
-    /** O tiro carregado do Arqueiro por uma arma corpo a corpo vira uma linha com este multiplicador do alcance. */
-    carregadoAlcanceMult: number;
     /** O que a classe perde sem a arma natural. */
     semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number; circulosPct: number; /** D-223. */ garrasPct: number; /** D-239. */ consertoPct: number };
     /** A fração da passiva de outra classe que a arma dela dá. */

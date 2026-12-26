@@ -9,7 +9,7 @@
     "arqueiro": [
       { "id": "chegada", "nivel": 1, "tipo": "tirolesa", "alcance": 10, "crescimento": 1, "velocidade": 12, "recargaMs": 3000, "icone": "hab_chegada", "cor": "#a3e4d7", "marcos": { "30": { "elemental": 1 } } },
       { "id": "salto_atras", "principal": true, "nivel": 1, "tipo": "recuo", "alcance": 3, "crescimento": 0.5, "recargaMs": 3500, "cargas": 1, "icone": "hab_salto_atras", "cor": "#d5f5e3", "marcos": { "30": { "cargas": 2, "armadilha": 1 }, "90": { "cargas": 3 } } },
-      { "id": "camuflagem", "nivel": 1, "tipo": "camuflagem", "duracaoMs": 6000, "lentidaoPct": 50, "recargaMs": 12000, "icone": "hab_camuflagem", "cor": "#7dcea0", "marcos": { "30": { "lentidaoPct": 30, "elemental": 1 } } }
+      { "id": "linha_do_espelho", "nivel": 1, "tipo": "espelho", "duracaoMs": 8000, "recargaMs": 9000, "icone": "hab_linha_do_espelho", "cor": "#8fe3d4", "marcos": { "30": { "duracaoMs": 10000 } } }
     ],
     "guerreiro": [
       { "id": "salto_de_guerra", "nivel": 1, "tipo": "salto", "alcance": 5, "crescimento": 1, "recargaMs": 6000, "icone": "hab_salto_de_guerra", "cor": "#dc7633", "marcos": { "30": { "elemental": 1 } } },

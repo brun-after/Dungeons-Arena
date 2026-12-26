@@ -1,5 +1,9 @@
 import { atravessarCampos, camposDeTiro, freioDoTiro } from './artifice/defesa';
 import { impactoDaPonta } from './flechas';
+import { habDoArremesso, plantarSolo } from './arremesso';
+import { estourarNoFim } from './estouro';
+import { dobrarNoEspelho, espelhosNoAr, seguirOEmpurrado } from './linha-do-espelho';
+import { alvoNaLinha, aoAcertarTiro, aoFimDoTiro, habDoTiro, noVooDoTiro, seguePelaLinha } from './tiros-de-precisao';
 import { moldarTerra } from './relevo-temporario';
 import { interagirComBomba } from './alquimista/bombas';
 import { conduzirPavio, guiarPeloEnxofre, prepararTiroAlquimico } from './alquimista/oficio-comum';
@@ -32,7 +36,7 @@ import type { Habilidade } from './habilidades';
 import { quantidadeDeSaltos, saltar } from './saltos';
 import { aoAcertarTiroCheio, aoFimDoTiroCheio, noCaminhoDoTiroCheio } from './sintonia-arqueiro';
 import { elementoDoCenario, quebrar, quebraQuem, quebravelEm, restaurarEm } from './quebraveis';
-import { aindaNoAr, aoAcertarVariacao, aoChegarNaMao, FOLGA, guiar, iniciarVolta, naParede, orbitar, prepararVariacao } from './projeteis-variacoes';
+import { aindaNoAr, aoAcertarVariacao, aoChegarNaMao, FOLGA, fonteDoProjetil, guiar, iniciarVolta, naParede, orbitar, prepararVariacao } from './projeteis-variacoes';
 import { aoPararOTiroCarregado, cacadaEmCadeia } from './marcos-arqueiro';
 import { alvoDoPortador } from './entrega/portador';
 import { alvoPerto, andarNaRota, antesDoAcerto, chegar, depoisDoAcerto, noArDaEntrega, passaPorCima, permanecer, toqueDaEntrega, trilhar } from './entrega/no-alvo';
@@ -169,6 +173,7 @@ function corrigirRumo(p: Projetil, alvo: Entidade): void {
 export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number): void {
   const restantes: Projetil[] = [];
   const campos = camposDeTiro(estado, ctx); // Marco 63 (D-239): o ruído, os domos e as lentes do Artífice.
+  const espelhos = espelhosNoAr(estado); // D-251: a Linha do Espelho do Arqueiro.
   // Os criados no meio do passo (ricochetes, o irmão do divisor, os estilhaços) entram no fim e andam no mesmo tick.
   for (const p of estado.projeteis) {
     let distancia = (p.velocidade * dtMs * (campos ? freioDoTiro(estado, ctx, campos, p) : 1)) / 1000;
@@ -179,7 +184,8 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     const base = resolvida && p.magico ? { ...resolvida, tipoAtaque: 'magico' as const } : resolvida;
     const comSaltos = base && p.saltosExtrasCombo ? { ...base, saltos: { quantidade: (base.saltos?.quantidade ?? 0) + p.saltosExtrasCombo, raio: base.saltos?.raio ?? 3, pct: base.saltos?.pct ?? 60 } } : base;
     // 29/11/2026: o tiro de uma emissão da fusão anda e impacta pela forma dela, não pela principal da skill.
-    const hab = comSaltos && p.entrega ? { ...comSaltos, entrega: p.entrega } : comSaltos;
+    // D-251: o toque do pavio e o giro da arma arremessada.
+    const hab = habDoArremesso(habDoTiro(comSaltos && p.entrega ? { ...comSaltos, entrega: p.entrega } : comSaltos, p), p);
     // Marco 27 (D-126): a variação vale só para quem nasceu com ela (o estilhaço é um projétil simples).
     const elemento = hab && elementoDoCenario(ctx, hab);
     if (elemento && elemento !== 'fisico') p.elementoCenario ??= elemento;
@@ -199,6 +205,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     if (p.perm) fim = 'expirou';
     if (p.var?.fase === 'orbita' && orbitar(estado, ctx, p, hab, saida) === 'fim') fim = 'expirou';
     const guia = p.guiadoPara ? buscarEntidade(estado, p.guiadoPara) : undefined;
+    if (espelhos && !fim && p.var?.fase !== 'orbita') dobrarNoEspelho(estado, ctx, espelhos, p, Math.min(distancia, p.restante), saida);
     let ultimoPasso = 0;
     // Marco 42 (15/11/2026, D-176): a parede do relevo que sobe além do muro baixo para o tiro.
     let antes = { x: Math.round(p.x), y: Math.round(p.y) };
@@ -245,7 +252,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       // D-194: a espiral e o corpo grande tocam quem está perto da linha.
       const toque = p.rota ? toqueDaEntrega(ctx, hab) : 0;
       // Marco 58 (D-212): o portador do contato só acerta o alvo dele.
-      const alvo = noAr ? null : p.portaAlvoId ? alvoDoPortador(estado, p, toque) : toque > 0.5 ? alvoPerto(estado, ctx, p, toque) : alvoNaCelula(estado, ctx, p, cx, cy);
+      const alvo = noAr ? null : p.portaAlvoId ? alvoDoPortador(estado, p, toque) : p.pontaArqueiro?.tiro ? alvoNaLinha(estado, ctx, p) : toque > 0.5 ? alvoPerto(estado, ctx, p, toque) : alvoNaCelula(estado, ctx, p, cx, cy);
       // Marco 24 (D-094): quem intercepta (Vigia, Investida de escudo) gasta uma carga e o projétil para nele.
       const escudo = alvo?.efeitos.find((f) => f.ateTick > estado.tick && f.valor > 0 && REGISTRO_EFEITOS[f.tipo].intercepta);
       if (alvo && escudo) {
@@ -275,7 +282,10 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         const saltos = p.atingidos.length === 0 && !volta ? quantidadeDeSaltos(hab, alvo, estado.tick, dono, ctx) : 0;
         // O próprio dano do básico pode interromper a ação que deu o bônus da supressão.
         const emAcao = !!(alvo.acao || alvo.canal);
-        const bloqueio = aplicarImpacto(estado, ctx, alvo, { acaoId: p.acaoId, fonte, hab, projetil: p, indice: p.atingidos.length, ...(volta && { secundario: true }) }, saida);
+        const onde = { x: alvo.px, y: alvo.py };
+        // D-251: o cajado arremessado se crava no primeiro, e quem fere é o solo; o que atravessa também fere no caminho.
+        const soCrava = p.planta && !p.atravessa;
+        const bloqueio = soCrava ? null : aplicarImpacto(estado, ctx, alvo, { acaoId: p.acaoId, fonte, hab, projetil: p, indice: p.atingidos.length, ...(volta && { secundario: true }) }, saida);
         if (bloqueio) {
           interceptacao = bloqueio;
           fim = 'parede';
@@ -283,9 +293,11 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         }
         if (p.pontaArqueiro && dono && !volta) {
           impactoDaPonta(estado, ctx, dono, alvo, p.pontaArqueiro, p.atingidos.length, saida, emAcao);
-          if (!p.pontaArqueiro.cheia) delete p.pontaArqueiro;
+          aoAcertarTiro(estado, ctx, dono, alvo, p.pontaArqueiro, p.atingidos.length, saida);
+          if (!p.pontaArqueiro.cheia && !p.pontaArqueiro.tiro && !seguePelaLinha(p.pontaArqueiro)) delete p.pontaArqueiro;
         }
         p.atingidos.push(alvo.id);
+        if (p.espelhado !== undefined) seguirOEmpurrado(estado, p, alvo, onde);
         if (p.carregado) aoAcertarTiroCheio(estado, ctx, p, alvo, saida);
         // Marco 28 (D-127): o Instinto do Arqueiro faz o tiro carregado que abate saltar (Caçada em cadeia).
         if (p.carregado) cacadaEmCadeia(estado, ctx, p, alvo, saida);
@@ -328,6 +340,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         p.x += p.dirX * passo;
         p.y += p.dirY * passo;
         p.restante -= passo;
+        if (p.pontaArqueiro?.tiro) noVooDoTiro(estado, ctx, p, saida);
       }
       distancia -= passo;
       ultimoPasso = passo;
@@ -336,6 +349,9 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       const dono = buscarEntidade(estado, p.donoId);
       if (dono) moldarTerra(estado, ctx, dono, p.habilidadeId, p.acaoId, { x: Math.round(p.x), y: Math.round(p.y) });
     }
+    if (fim && p.pontaArqueiro?.tiro && !interceptacao) aoFimDoTiro(estado, ctx, p, saida);
+    if (fim && p.planta && hab && !interceptacao) plantarSolo(estado, p, hab, saida);
+    if (fim && hab?.estouro && !p.traz && !interceptacao) estourarNoFim(estado, ctx, p, hab, fonteDoProjetil(estado, p), saida);
     if (fim) saida.push({ t: 'projetilFim', tick: estado.tick, projetilId: p.id, motivo: fim, ...interceptacao });
     else restantes.push(p);
     if (fim && p.carregado) aoFimDoTiroCheio(estado, ctx, p, saida);

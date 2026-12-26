@@ -70,23 +70,24 @@ export const iniciais = {
   },
   flecha_perfurante: {
     id:'tiro', titulo:'Tiro carregado', alvo:'barra', treino:['flecha_perfurante'],
-    texto:'Esta habilidade golpeia na hora e prepara o próximo ataque básico. A ponta atinge a força total a partir da quarta célula.',
+    texto:'Segure o botão para mirar: uma linha sai do arco e segue o alvo enquanto você continua andando. Solte para atirar. Um toque rápido atira na hora.',
     passos:[
       'Escolha um alvo distante e alinhe outro inimigo atrás dele para aproveitar a colisão.',
-      'Toque em Tiro carregado uma vez. O golpe sai, e o botão aceso indica que o próximo básico também está preparado.',
+      'Mantenha Tiro carregado pressionado. A linha cresce até acender inteira; o direcional passa a movê-la.',
+      'Solte o botão. A flecha sai pela linha, e o botão aceso indica que o próximo básico também está preparado.',
       'Mantenha o ataque básico ligado e o alvo ao alcance. Observe a carga sumir quando a flecha sair.',
     ],
     resultado:'O básico consumiu o preparo. A explosão arremessa a vítima e pode ferir quem estiver atrás. Com Mira cheia, o empurrão vai mais longe.',
   },
-  chuva_de_flechas: {
-    id:'chuva', titulo:'Chuva de flechas', alvo:'barra', treino:['chuva_de_flechas','chuva_de_flechas'],
-    texto:'Posicione a área da salva antes de disparar. Você controla a distância pelo tempo que segura o botão. Um toque rápido derruba as flechas em volta de você.',
+  flecha_herdeira: {
+    id:'herdeira', titulo:'Flecha herdeira', alvo:'barra', treino:['explosao_gelo','flecha_herdeira'],
+    texto:'Ela copia o elemento da sua última skill e atravessa todos na linha. Depois, os próximos básicos também atravessam e aplicam esse elemento.',
     passos:[
-      'Toque num inimigo no centro do grupo. Sem inimigos ao alcance, segure o botão para mirar à frente.',
-      'Mantenha Chuva de flechas pressionada. A marca no chão avança enquanto você segura.',
-      'Solte o botão quando a área cobrir o grupo. Mire onde os inimigos estarão quando as flechas caírem.',
+      'Use o Feixe polar num inimigo do grupo. A flecha vai herdar o gelo dele por 8 segundos.',
+      'Segure Flecha herdeira e alinhe o maior número de inimigos. Solte para atirar.',
+      'Mantenha o ataque básico ligado: enquanto o botão estiver aceso, cada flecha atravessa a fila.',
     ],
-    resultado:'A salva acertou a área. Experimente soltar mais cedo contra inimigos que correm na sua direção.',
+    resultado:'O gelo passou por todos na linha. Sem uma skill elemental há pouco tempo, vale a runa da própria flecha: raio sobre alvos com gelo causa Supercondução.',
   },
   forja_de_auras: {
     id:'forja', titulo:'Forja de Auras', alvo:'barra', treino:['forja_de_auras','projetil_fogo'],
@@ -176,13 +177,23 @@ export const praticas = {
     ],
     resultado:'Você acertou a Colheita enquanto a presa estava Definhando. Recue e deixe os servos segurarem a linha.',
   },
+  // 26/12/2026 (D-251): saiu do kit inicial, mas segue com a aula dela.
+  chuva_de_flechas: {
+    id:'chuva', titulo:'Chuva de flechas', alvo:'barra', treino:['chuva_de_flechas','chuva_de_flechas'],
+    texto:'Posicione a área da salva antes de disparar. Você controla a distância pelo tempo que segura o botão. Um toque rápido derruba as flechas em volta de você.',
+    passos:[
+      'Toque num inimigo no centro do grupo. Sem inimigos ao alcance, segure o botão para mirar à frente.',
+      'Mantenha Chuva de flechas pressionada. A marca no chão avança enquanto você segura.',
+      'Solte o botão quando a área cobrir o grupo. Mire onde os inimigos estarão quando as flechas caírem.',
+    ],
+    resultado:'A salva acertou a área. Experimente soltar mais cedo contra inimigos que correm na sua direção.',
+  },
 } as const satisfies Record<string, AulaInicial>;
 
 export type Pratica = keyof typeof praticas;
 
 export function praticaDe(aula: Licao) {
-  const id = aula.id === 'emboscada' ? aula.id : aula.treino?.[0];
-  if (!id || !Object.hasOwn(praticas,id)) return undefined;
-  const chave = id as Pratica;
-  return praticas[chave].id === aula.id ? chave : undefined;
+  // D-251 (26/12/2026): a habilidade ensinada pode vir depois na sequência (o Feixe polar abre a da Flecha herdeira).
+  const passos: readonly string[] = [aula.id, ...(aula.treino ?? [])];
+  return (Object.keys(praticas) as Pratica[]).find(id => praticas[id].id === aula.id && passos.includes(id));
 }

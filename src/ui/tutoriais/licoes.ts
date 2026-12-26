@@ -113,13 +113,16 @@ export const cursos = {
   },
   arqueiro: {
     mecanicas: [
-      iniciais.flecha_perfurante, iniciais.chuva_de_flechas,
+      iniciais.flecha_perfurante, iniciais.flecha_herdeira,
       { id:'flechas', titulo:'Combine dois preparos', alvo:'barra', treino:['flecha_perfurante','olho_de_aguia'],
-        texto:'Tiro carregado golpeia na hora e prepara o próximo básico. Quando aprender Olho da tempestade, use os dois antes de disparar o básico. Ele consome uma carga de cada. Com Mira firme cheia, a mistura atravessa a fileira.' },
+        texto:'O tiro de uma skill de classe absorve os preparos que já estão na corda. Use o Tiro carregado e, antes de disparar os básicos, o Olho da tempestade: a onda dele também arremessa. Os básicos fazem o mesmo e gastam uma carga de cada preparo.' },
+      { id:'espelho', titulo:'Dobrar os tiros', alvo:'movimento', texto:'Use a Linha do Espelho com um alvo escolhido: ela se abre do lado oposto a ele. Recue para trás dela e atire de volta. Cada projétil seu ou de um aliado que cruza a linha vira dois, com 60% da força cada um.' },
+      praticas.chuva_de_flechas,
+      { id:'arsenal', titulo:'Tudo vira flecha', alvo:'barra', texto:'Na sua mão, qualquer arma ataca de longe. Espada, lança, machado e cajado disparam a aura deles, de ponta para o alvo, com os mesmos efeitos. O tomo dispara o projétil dele em forma de flecha.' },
     ],
     planos: [
       { id:'recuar', titulo:'Manter distância', alvo:'movimento', texto:'Use Salto para Trás quando o inimigo encostar. Evite dano para recuperar a Mira firme e atire de longe.' },
-      { id:'linha', titulo:'Alinhar a fileira', alvo:'barra', treino:['flecha_perfurante'], texto:'Mude de lado até alinhar dois inimigos. Use o Tiro carregado no primeiro. O golpe sai na hora, e o básico seguinte o arremessa contra o segundo.' },
+      { id:'linha', titulo:'Alinhar a fileira', alvo:'barra', treino:['flecha_perfurante'], texto:'Mude de lado até alinhar dois inimigos. Use o Tiro carregado no primeiro. O tiro o arremessa contra o segundo, e o básico seguinte repete o arremesso.' },
       { id:'flanco', titulo:'Atirar em movimento', alvo:'arpéu', texto:'Segure Chegada para prolongar o balanço pelo flanco. Guie a curva com o direcional ou o mouse e solte quando a corda ficar dourada para recuperar Mira. Se deu só um toque, toque de novo para descer.' },
     ], estilos:['mira_firme','cacador'],
   },

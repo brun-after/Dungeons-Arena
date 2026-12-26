@@ -84,6 +84,8 @@ function gerada(h: Fonte, simbolo: string, tinta: string): Motivo | undefined {
 
 function figura(id: string, simbolo: string): Motivo | undefined {
   if (id.startsWith('ult_')) return ULTIMAS[id.slice(4).replace(/_\d+$/, '')];
+  // 26/12/2026 (D-251): o golpe da arma na mão do Arqueiro leva a gravura da própria arma.
+  if (id.startsWith('arremesso_')) return figura(id.slice(10), simbolo);
   if (id.startsWith('basico_')) return ARMAS[id.slice(7)];
   if (id.startsWith('forma_') || id.startsWith('peca_')) {
     if (TECNICAS[id]) return TECNICAS[id];

@@ -50,6 +50,8 @@ function narrativaDe(ctx: ContextoSimulacao, id: string, h: Habilidade): string 
   if (ctx.conteudo.ultimates.has(id)) return tOu(`narrativa.ultimate.${id}`, t('narrativa.padrao'));
   const propria = TELECINESE.get(id)?.descricao ?? historiasComuns[id] ?? tOu(`narrativa.skill.${id}`, '');
   if (propria) return propria;
+  // D-251 (26/12/2026): o golpe do Arqueiro conta a história da arma de onde ele veio.
+  if (h.arremesso) return t('narrativa.arremesso');
   const def = definicaoDe(ctx, id);
   if (def?.nucleo) {
     const el = def.base.elemento ?? 'fisico';

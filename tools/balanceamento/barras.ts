@@ -5,7 +5,7 @@
 export const COMUNS_DA_BARRA: Readonly<Record<string, readonly string[]>> = {
   guerreiro: ['investida_fisico', 'nova_fisico', 'grito_fisico', 'cura_fisico'],
   mago: ['projetil_fogo', 'chuva_raio', 'detonar_fogo', 'cadeia_raio'],
-  arqueiro: ['armadilha_fisico', 'chuva_fisico', 'projetil_fisico', 'fragmentos_fisico'],
+  arqueiro: ['explosao_gelo', 'chuva_fisico', 'projetil_fisico', 'fragmentos_fisico'],
   necromante: ['detonar_trevas', 'cadeia_trevas', 'campo_trevas', 'maldicao_trevas'],
   aventureiro: ['cura_sagrado', 'nova_terra', 'explosao_raio', 'chuva_raio'],
   alquimista: ['chuva_veneno', 'explosao', 'detonar_fogo', 'fragmentos_veneno'],

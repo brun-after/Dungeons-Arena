@@ -117,7 +117,7 @@ function armaDoBasico(armas: RegrasDeArmas, habilidadeId: string): string | null
  */
 export function timbreDoGolpe(
   armas: RegrasDeArmas,
-  h: Pick<Habilidade, 'id' | 'tipoAtaque' | 'politicaImpacto' | 'alcanceCelulas'> & Partial<Pick<Habilidade, 'tags'>>,
+  h: Pick<Habilidade, 'id' | 'tipoAtaque' | 'politicaImpacto' | 'alcanceCelulas'> & Partial<Pick<Habilidade, 'tags' | 'arremesso'>>,
   a: AtacanteSonoro,
   basico: boolean,
 ): { som: SomId; basico: boolean } | null {
@@ -125,7 +125,8 @@ export function timbreDoGolpe(
   const ehBasico = basico || h.id === a.ataqueBasico;
   if (a.mortoDoNecromante) return golpeCorpoACorpo(h) ? { som: 'golpe_baque', basico: ehBasico } : null;
   // O básico de arma soa pela própria arma (o da secundária também), inclusive a onda curta da espada.
-  const doBasico = ehBasico ? armaDoBasico(armas, h.id) : null;
+  // D-251 (26/12/2026): a arma que o Arqueiro arremessa soa como ela mesma ao acertar.
+  const doBasico = ehBasico ? armaDoBasico(armas, h.arremesso?.de ?? h.id) : null;
   if (doBasico) {
     const natureza = armas.golpes.get(doBasico);
     // 08/11/2026: a flecha do arco crava com o baque surdo, um pouco mais agudo que o dos mortos.

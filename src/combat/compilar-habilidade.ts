@@ -152,7 +152,7 @@ export function modificadorCabe(h: Habilidade, mod: Modificador): boolean {
     case 'encadear':
       return ofensiva && (h.politicaImpacto === 'contato' || h.politicaImpacto === 'projetil');
     case 'maior_e_mais_lenta':
-      return h.politicaImpacto === 'area';
+      return h.politicaImpacto === 'area' || (!!(h.precisao ?? h.estouro) && h.raioArea > 0);
     case 'ecoar':
       return ofensiva;
   }
@@ -188,6 +188,8 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
   let duracao = 1;
   let alcance = b.alcanceCelulas;
   let raio = b.raioArea;
+  // 26/12/2026 (D-251): o tiro de precisão é um projétil, mas o leque, a onda e a explosão dele têm raio.
+  const temRaio = b.politicaImpacto === 'area' || (!!(b.precisao ?? b.estouro) && b.raioArea > 0);
   let elemento = b.elemento;
   const extras: EfeitoCanonico[] = [];
   const mods = new Set<Modificador>([...def.mods, ...op.mods]);
@@ -211,7 +213,7 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
     recarga *= 1 + m.recargaPct / 100;
     duracao *= 1 + m.duracaoPct / 100;
     alcance += m.alcance;
-    if (b.politicaImpacto === 'area') raio += m.raio;
+    if (temRaio) raio += m.raio;
     extras.push(...m.efeitos);
     for (const x of m.mods) mods.add(x);
     somar(m);
@@ -227,7 +229,7 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
     recarga *= 1 + c.recargaPct / 100;
     duracao *= 1 + c.duracaoPct / 100;
     alcance += c.alcance;
-    if (b.politicaImpacto === 'area') raio += c.raio;
+    if (temRaio) raio += c.raio;
     if (c.elemento) elemento = c.elemento;
     extras.push(...c.efeitos);
     for (const m of c.mods) mods.add(m);
@@ -253,7 +255,7 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
     duracao *= 1 + m.duracaoPct / 100;
     conjuracao *= 1 + m.conjuracaoPct / 100;
     alcance += m.alcance;
-    if (b.politicaImpacto === 'area') raio += m.raio;
+    if (temRaio) raio += m.raio;
     if (m.elemento) elemento = m.elemento;
     extras.push(...m.efeitos);
     trocados = [...trocados.filter((t) => !m.trocar.some((x) => x.tipo === t.tipo)), ...m.trocar];

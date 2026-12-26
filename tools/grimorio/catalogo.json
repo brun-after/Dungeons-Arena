@@ -447,9 +447,9 @@
       ],
       "iniciais": [
         "flecha_perfurante",
-        "chuva_de_flechas"
+        "flecha_herdeira"
       ],
-      "geralInicial": "armadilha_fisico",
+      "geralInicial": "explosao_gelo",
       "ultimates": [
         {
           "par": [

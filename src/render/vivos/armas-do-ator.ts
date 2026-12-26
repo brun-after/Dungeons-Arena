@@ -91,6 +91,7 @@ export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, da
     if (ehNucleo(arma.modelo)) { a.extras.push(prenderNucleo(a.raiz, k.g, lado)); continue; } // Marco 63 (D-239): flutua
     const g = new THREE.Group();
     g.name='arma-equipada-'+lado;
+    g.userData.desenho=[id ?? arma.modelo,selecao,arma.grau].join('~');
     g.userData.corda=modelo?.getObjectByName('corda-armada');
     g.add(k.g);
     k.g.scale.setScalar(ESCALA_DO_GRAU[arma.grau] ?? 1);

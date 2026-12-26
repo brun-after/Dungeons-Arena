@@ -66,7 +66,7 @@ export async function criarSala(host: HTMLElement, origem: ContextoSimulacao, op
     prepararEfeitos(palco.app, particulas, diretor);
     const habilidades = (chave: string) => resolverHabilidade(ctx, chave);
     const entrega = new EntregaNaTela({ vooNoGrimorio: true, chao: palco.marcas, ar: palco.efeitos, particulas, habilidades, reduzido, projecao, no3d: () => true });
-    const avisos = new CamadaTelegrafia(palco.marcas, palco.voo, projecao, () => true, particulas, true);
+    const avisos = new CamadaTelegrafia(palco.marcas, palco.voo, projecao, () => true, particulas, true, true);
     const fluxo = new CamadaFluxo(palco.chao, () => particulas.limite > 0, undefined, undefined,
       { camada: palco.entidades, projecao }, habilidades);
     soltar.push(() => { fluxo.destruir(); });

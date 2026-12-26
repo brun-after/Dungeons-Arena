@@ -62,6 +62,8 @@ export interface Marcador extends RelogioDaRetorta {
   conjuraMs: number;
   fisico: boolean;
   preparoAcao: number | null;
+  /** D-251 (26/12/2026): quanto da corda o Arqueiro puxou segurando a mira (0: não está mirando). */
+  puxada: number;
   /** 12/12/2026: o piscar de quem apanhou (0 a 1) e a cor do rastro da lâmina (o elemento da ação, ou o aço). */
   brilho: number;
   corRastro: number;

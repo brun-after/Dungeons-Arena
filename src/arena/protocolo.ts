@@ -138,7 +138,8 @@ export function lerComando(v: unknown): Comando | null {
     case 'usarHabilidade': {
       if (!idDeSkill(v.id)) return null;
       if (v.pressao !== undefined) {
-        if (v.id !== 'chuva_de_flechas' || (v.pressao !== 'iniciar' && v.pressao !== 'soltar' && v.pressao !== 'cancelar')) return null;
+        // 26/12/2026 (D-251): as skills com a mira de precisão também se seguram; o núcleo recusa a pressão das outras.
+        if (v.pressao !== 'iniciar' && v.pressao !== 'soltar' && v.pressao !== 'cancelar') return null;
         return { t: 'usarHabilidade', id: v.id, pressao: v.pressao };
       }
       if (v.alvo === undefined) return { t: 'usarHabilidade', id: v.id };

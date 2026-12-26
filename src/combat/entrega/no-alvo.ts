@@ -17,6 +17,7 @@ import { celulaOcupada, chebyshev } from '../geometria';
 import { aplicarImpacto } from '../golpe';
 import type { Habilidade } from '../habilidades';
 import { impactoEmArea } from '../impacto-area';
+import { misturaNaArea } from '../flechas-impacto';
 import { fonteDoProjetil } from '../projeteis-variacoes';
 import { construirEfeito } from '../registro-efeitos';
 import { criarSolo, soloDaEntrega } from '../solos';
@@ -248,7 +249,9 @@ export function chegar(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, 
     const extra = p.rota.tipo === 'queda' && !graos ? r.ceu.raioExtra : 0;
     const raio = (hab.politicaImpacto === 'area' && hab.tipoArea === 'quadrado' && !graos ? hab.raioArea : 0) + extra;
     const area: Habilidade = { ...hab, politicaImpacto: 'area', tipoArea: 'quadrado', raioArea: raio };
-    impactoEmArea(estado, ctx, dono, area, { acaoId: p.acaoId, fonte: fonteDoProjetil(estado, p), hab: area, mira: destino }, destino, destino, saida);
+    const naArea = impactoEmArea(estado, ctx, dono, area, { acaoId: p.acaoId, fonte: fonteDoProjetil(estado, p), hab: area, mira: destino }, destino, destino, saida);
+    // 26/12/2026 (D-251): a Chuva de flechas entrega a mistura que absorveu: inteira no mais perto do centro.
+    if (p.pontaArqueiro) misturaNaArea(estado, ctx, dono, naArea, destino, p.pontaArqueiro, saida);
   }
   deixarNoChao(estado, ctx, hab, destino, { id: p.donoId, equipe: p.equipeDono }, p.acaoId, fonteDoProjetil(estado, p), saida);
 }

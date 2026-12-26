@@ -552,6 +552,7 @@
     {"id": "livro_projetil_raio", "nome": "Livro: Dardo voltaico", "tipo": "livro", "descricao": "Ensina Dardo voltaico (rank 1). Qualquer classe pode ler.", "icone": "livro", "raridade": "incomum", "valorBase": 70, "slotPadrao": null, "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "dropavel": true, "ensina": "projetil_raio"},
     {"id": "livro_projetil_trevas", "nome": "Livro: Seta sombria", "tipo": "livro", "descricao": "Ensina Seta sombria (rank 1). Qualquer classe pode ler.", "icone": "livro", "raridade": "incomum", "valorBase": 70, "slotPadrao": null, "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "dropavel": true, "ensina": "projetil_trevas"},
     {"id": "livro_projetil_fisico", "nome": "Livro: Lâmina arremessada", "tipo": "livro", "descricao": "Ensina Lâmina arremessada (rank 1). Qualquer classe pode ler.", "icone": "livro", "raridade": "incomum", "valorBase": 70, "slotPadrao": null, "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "dropavel": true, "ensina": "projetil_fisico"},
+    {"id": "livro_explosao_gelo", "nome": "Livro: Feixe polar", "tipo": "livro", "descricao": "Ensina Feixe polar (rank 1). Qualquer classe pode ler.", "icone": "livro", "raridade": "raro", "valorBase": 110, "slotPadrao": null, "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "dropavel": true, "ensina": "explosao_gelo"},
     {"id": "livro_explosao_raio", "nome": "Livro: Trovão", "tipo": "livro", "descricao": "Ensina Trovão (rank 1). Qualquer classe pode ler.", "icone": "livro", "raridade": "raro", "valorBase": 110, "slotPadrao": null, "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "dropavel": true, "ensina": "explosao_raio"},
     {"id": "livro_explosao_psiquico", "nome": "Livro: Onda mental", "tipo": "livro", "descricao": "Ensina Onda mental (rank 1). Qualquer classe pode ler.", "icone": "livro", "raridade": "raro", "valorBase": 110, "slotPadrao": null, "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "dropavel": true, "ensina": "explosao_psiquico"},
     {"id": "livro_explosao_sagrado", "nome": "Livro: Clarão", "tipo": "livro", "descricao": "Ensina Clarão (rank 1). Qualquer classe pode ler.", "icone": "livro", "raridade": "raro", "valorBase": 110, "slotPadrao": null, "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "dropavel": true, "ensina": "explosao_sagrado"},
@@ -886,6 +887,22 @@
       "bonusDefesa": 0,
       "dropavel": true,
       "ensina": "flecha_perfurante",
+      "classe": "arqueiro"
+    },
+    {
+      "id": "livro_flecha_herdeira",
+      "nome": "Livro: Flecha herdeira",
+      "tipo": "livro",
+      "descricao": "Ensina Flecha herdeira (rank 1). Só Arqueiro pode ler.",
+      "icone": "livro",
+      "raridade": "raro",
+      "valorBase": 120,
+      "slotPadrao": null,
+      "nivelMinimo": 1,
+      "bonusAtributos": {},
+      "bonusDefesa": 0,
+      "dropavel": true,
+      "ensina": "flecha_herdeira",
       "classe": "arqueiro"
     },
     {

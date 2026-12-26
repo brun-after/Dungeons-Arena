@@ -18,15 +18,15 @@ import { elementoDoCenario, quebrarEm, quebraQuem, restaurarEm } from './quebrav
 import { saltar } from './saltos';
 import { muralhaEm } from './tatica';
 
-/** Fere (ou cura) os alvos da forma da skill a partir de `partida`, mirada em `mira`; devolve os atingidos. */
-export function impactoEmArea(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, base: Omit<Impacto, 'indice'>, partida: Celula, mira: Celula, saida: EventoSimulacao[]): Entidade[] {
+/** Fere (ou cura) os alvos da forma da skill a partir de `partida`, mirada em `mira`; devolve os atingidos. `fora` já levou o golpe direto. */
+export function impactoEmArea(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, base: Omit<Impacto, 'indice'>, partida: Celula, mira: Celula, saida: EventoSimulacao[], fora?: Entidade): Entidade[] {
   // Marco 24 (D-095): o Mago encarnado em terra alcança +1 de raio nas magias de área.
   // D-125: a investida acerta a trajetória toda, a partir de onde saiu, passando pelas paredes como o dash.
   const atravessa = ctx.balance.movimento.dashAtravessaParedes && deslocaQuemConjura(hab);
   const barreira = atravessa ? (c: Celula) => c.x < 0 || c.y < 0 || c.x >= ctx.fase.largura || c.y >= ctx.fase.altura || !!muralhaEm(estado, c.x, c.y) : undefined;
   const area = raioAreaDaEncarnacao(ctx, ator, hab, estado.tick);
   const celulas = celulasDaForma(area, partida, mira, ctx.fase, barreira);
-  const disparoDeArea = hab.id === 'flecha_explosiva' || hab.id === 'tiro_em_leque';
+  const disparoDeArea = !!(hab.estouro ?? hab.precisao);
   // A posição no início da ação não é a origem do disparo. Preserve as
   // células exatas mesmo se o cliente receber vários ticks no mesmo quadro.
   const centradaNoAtor = hab.tipoArea === 'linha' || hab.tipoArea === 'cone' || hab.tipoArea === 'ao_redor';
@@ -44,7 +44,7 @@ export function impactoEmArea(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
       ...(hab.tags.includes('ultimate') && deslocaQuemConjura(hab) && { destinoConjurador: celulaOcupada(ator) }),
     });
   }
-  let atingidos = alvosDaForma(estado, ctx, ator, hab, celulas);
+  let atingidos = alvosDaForma(estado, ctx, ator, hab, celulas).filter(e => e !== fora);
   if (hab.daHorda) {
     atingidos = atingidos.sort((a, b) => chebyshev(celulaOcupada(a), mira) - chebyshev(celulaOcupada(b), mira))
       .slice(0, ctx.balance.necromancia.caster.alvosMax);

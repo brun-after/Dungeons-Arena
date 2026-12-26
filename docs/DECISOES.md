@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.20 · **Data:** 26/12/2026
+**Versão:** 2.21 · **Data:** 26/12/2026
 
 > **Histórico**
+> - **2.21 (26/12/2026)** — D-251. O Arqueiro mira com o botão preso e solta para atirar; cada skill de classe tem um tiro próprio, que absorve o que está na corda. O kit inicial ganha a Flecha herdeira e o Feixe polar; o X dobra os projéteis; e qualquer arma na mão dele ataca de longe.
 > - **2.20 (26/12/2026)** — D-252. Todas as skins atacam conforme a arma equipada, cada uma do jeito dela. O Mágico ganha bengala, varinha e cartas, que só aparecem no golpe.
 > - **2.19 (26/12/2026)** — D-250. As skins Sombra Rubra e Muse Elf caem de 259 e 181 mil para 32 e 28 mil triângulos no jogo, com o cabelo em folhas contínuas e pintadas. A Muse Elf ganha um rosto de elfa, no jogo e no retrato.
 > - **2.18 (26/12/2026)** — D-249. O contorno do jogador atrás de parede, telhado ou árvore só aparece onde algo o cobre, com uma opacidade só. Perto de uma casa, o personagem à vista não fica mais azulado.
@@ -7013,6 +7014,97 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
+## D-251 — A mira de precisão e tudo vira flecha (26/12/2026)
+
+**Problema.** As skills de classe do Arqueiro golpeavam na hora e preparavam o básico (D-247), mas o golpe era quase o mesmo
+nas cinco, sem mira nem leitura na tela. A Chuva de flechas e a Armadilha, as outras duas do começo, não conversavam com o
+raio das skills de classe. A Camuflagem escondia o Arqueiro e o tirava da luta. E a arma de outra classe virava, na mão
+dele, um golpe de perto que a classe não sabe usar.
+
+**A mira de precisão** (`combat/mira-de-precisao.ts`, `skills.json → precisao`, números em
+`balance.ajustesClasses.arqueiro.precisao`).
+
+- Segurar o botão cria uma linha até o alvo, que o segue sozinha. O Arqueiro continua andando no rumo em que ia, sem
+  lentidão. O direcional passa a mover a linha quando sai 25° do rumo de antes; solto, a linha gruda no inimigo mais
+  próximo dela.
+- Soltar atira: 0,12 s de preparo com 20% de lentidão, e só então a ponta entra na corda dos próximos básicos. Em 0,9 s a
+  corda está toda puxada: +1 célula de alcance e a versão forte do tiro.
+- Um toque (até 0,2 s) faz tudo em seguida, como uma skill comum que viaja. O comando sem `pressao` vale como toque, então
+  robôs, atalhos e clientes antigos continuam funcionando.
+- Começar a mirar confere mana e recarga, e só o tiro cobra. Cancelar não custa nada.
+- Só quem mira vê a linha inteira. Os outros veem o arco se encher e um pedaço curto dela.
+
+**Um tiro para cada skill** (`combat/tiros-de-precisao.ts`). O tiro faz, na hora, o que a skill faz com os básicos:
+
+| Skill | O tiro | Corda toda puxada | Os próximos básicos |
+|---|---|---|---|
+| Tiro carregado | Joga o corpo 4 células para trás e derruba quem ele encontrar | 6 células | 1, arremessa |
+| Flecha herdeira | Atravessa todos na linha com o elemento da última skill | mais alcance | 3, atravessam com o elemento |
+| Saraivada | Abre um leque a partir do primeiro atingido | leque mais longo | 1, abre o leque |
+| Olho da tempestade | Voa devagar, solta uma onda a cada 2 células e estoura onde para | mais alcance | 2, soltam uma onda |
+| Tiro de supressão | Gruda, queima o pavio por 1,6 s e empurra todos | mais alcance | 3, grudam e explodem |
+| Flecha marcadora | Marca, prende e puxa a corrente até 2 vizinhos | 3 vizinhos | 3, marcam e prendem |
+
+A Chuva de flechas fica como era (D-247).
+
+O Tiro carregado e a Flecha herdeira dividem o dano entre o tiro e as pontas, com 55% por impacto.
+Contra chefes, o Arqueiro causa 65% do dano direto. O Feixe polar congela e resfria o primeiro alvo
+com um único golpe. A geada acerta os vizinhos sem repetir o dano em quem recebeu o feixe.
+
+**Absorver.** Uma skill de classe usada com pontas na corda leva todas no próprio tiro. No alvo elas valem inteiras; em
+quem está em volta, 60%. A ponta absorvida é gasta.
+
+**Flecha herdeira**, a segunda skill inicial no lugar da Chuva. Copia o elemento da última skill com elemento próprio usada
+há até 8 s. Sem nenhuma, vale a runa dela, como nas outras skills de classe (D-151). Ela mesma não conta como "última".
+
+**Feixe polar** (`explosao_gelo`), a skill comum inicial no lugar da Armadilha: um feixe que congela o primeiro atingido e
+espalha gelo em volta. Com o raio das skills de classe, fecha a Supercondução desde o nível 1. "Estourar no primeiro
+atingido" é um dado da skill (`estouro`), e qualquer outra pode usá-lo.
+
+**Linha do Espelho** (`combat/linha-do-espelho.ts`), o X no lugar da Camuflagem.
+
+- Encanta 4 células em fila, atravessadas, a 4 células do Arqueiro: do lado oposto ao alvo, no mesmo sentido do Salto para
+  Trás; sem alvo, à frente. Dura 8 s (10 s a partir do nível 30), e cada Arqueiro tem uma.
+- O projétil dele ou de um aliado que passa por ela vira dois, cada um com 60% da força. A aparência e o rumo não mudam, e
+  cada projétil se dobra uma vez só, mesmo com duas linhas no caminho.
+- A poção de camuflagem continua igual.
+
+**Tudo vira flecha** (`combat/arremesso.ts`, `armas.json → arremesso`). Nas mãos do Arqueiro, a arma de perto e o cajado
+disparam a aura deles, a pelo menos 6 células. A arma fica na mão, e a aura tem a forma dela e voa de ponta para o alvo, sem
+girar. O tomo dispara o projétil dele em forma de flecha. O que já atacava de longe (arcos, armas de arremesso, frascos e
+núcleos) segue com o golpe normal.
+
+- O golpe derivado (`arremesso_<golpe>`) guarda o dano, o atributo, o elemento, os efeitos e a variação da arma. O golpe em
+  linha atravessa, e o golpe em leque ou em volta vira um estouro em volta do atingido.
+- Quem escolhe entre os dois é `golpeNasMaosDe`, pela classe. As outras classes não mudam.
+
+**Quem já tinha um Arqueiro** (`save/migracao-arqueiro.ts`, save 38, ficha do Mundo 5). Aprende a Flecha herdeira no rank do
+nível e o Feixe polar no rank 1. Na barra, as duas entram nas teclas da Chuva e da Armadilha, que continuam aprendidas com o
+rank e os caminhos. Quem já tinha tirado uma das antigas da barra só recebe a nova numa tecla vazia.
+
+**Na tela** (`render/arqueiro/`). Mira, tiros, pontas, marcas e a Linha do Espelho têm um desenho só, feito com um pincel
+que a cena 3D (`cena3d/arqueiro3d.ts`) e a 2D de reserva usam. A aura da arma é a malha da arma que está na mão
+(`cena3d/aura-da-arma3d.ts`). A cor e a matéria vêm do elemento. Conferir em `?bench=mundo&classe=arqueiro&tiro=<skill>`,
+com `&segura=1|2`, `&espelho=1` e `&armas=espada,lanca,cajado,tomo`.
+
+**Ultimates.** A Flecha herdeira traz seis pares novos (D-214): Última Vontade, Dilúvio Herdado, Árvore Genealógica, Olhar
+Ancestral, Estopim e Corrente de Família.
+
+**Medido** (`npm run balancear:hordas`, nas condições da D-247: Normal, equipamento raro, barra cheia, 96 hordas de 5 e 96 de
+7). O robô aprendeu a abrir a Linha do Espelho e a atirar de trás dela, e troca a Armadilha pelo Feixe polar. Abates por
+minuto do Arqueiro:
+
+| Nível | Horda de 5 | Horda de 7 |
+|---|---|---|
+| 10 | 22,6 | 23,5 |
+| 30 | 31,0 | 33,3 |
+| 50 | 30,5 | 30,3 |
+| 70 | 31,9 | 33,1 |
+| **Média** | **29,0** | **30,1** |
+
+Na D-247 a média era 20,8. Agora é 29,5, ao lado do Guerreiro (29,7), o mais alto das sete. Nenhuma morte. O robô solta as
+skills no toque, então a corda toda puxada não entra na conta. As metas do `npm run balancear` seguem pausadas a pedido do
+usuário e não foram rodadas.
 ## D-252 — Cada skin ataca do jeito dela, conforme a arma equipada (26/12/2026)
 
 **Pedido.** O que o Orango já fazia (D-248), em todas as skins: a skin esconde a arma equipada, então é o gesto que conta

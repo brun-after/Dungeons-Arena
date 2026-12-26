@@ -184,7 +184,7 @@ describe('efeitos visuais como dado (D-055)', () => {
     // e as 21 Obras-primas (42 com as etapas).
     // Cada uma das 16 espécies de O Último Sino tem uma magia de assinatura.
     expect([...CONTEUDO.habilidades.keys()].filter(id => id.startsWith('sino_'))).toHaveLength(16);
-    expect(CONTEUDO.habilidades.size).toBe(796 + 16);
+    expect(CONTEUDO.habilidades.size).toBe(812 + 56);
     for (const h of CONTEUDO.habilidades.values()) {
       if (h.passiva) continue;
       expect(h.visual).not.toBeNull();

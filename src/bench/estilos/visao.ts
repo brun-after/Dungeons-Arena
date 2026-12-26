@@ -136,7 +136,7 @@ export class Visao {
   ofensivas(reserva = 0, exceto: (id: string) => boolean = () => false): SkillPronta[] {
     return this.eu.habilidades.flatMap((id) => {
       if (exceto(id)) return [];
-      if (this.eu.flechasProntas && (this.eu.flechasProntas.some((f) => f.id === id) || (this.eu.acao && !modificadorDoArqueiro(this.eu, id)))) return [];
+      if (this.eu.flechasProntas && (this.eu.flechasProntas.some((f) => f.id === id) || (this.eu.acao && !modificadorDoArqueiro(this.ctx, this.eu, id)))) return [];
       const s = this.pronta(id, reserva);
       return s && this.ofensiva(s.h) ? [s] : [];
     });

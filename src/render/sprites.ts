@@ -29,6 +29,7 @@ import { relacao } from '../modos/relacao';
 import type { Golpe } from './caminhada';
 import { acaoDePerto, acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
 import { ehBasico } from '../combat/basico';
+import { cargaDaMira } from '../combat/mira-de-precisao';
 import { emFrenesi } from '../combat/furia';
 import { anguloDoControle, instanteDaRetorta, tickDoGesto, type InstanteDaRetorta } from './vivos/instante-retorta';
 import { buracoNegro } from '../combat/alquimista/ultimates-tipos';
@@ -232,7 +233,7 @@ export class CamadaEntidades {
     return {
       raiz, corpo, formaEspectral: new FormaEspectral(corpo), posturas: new PosturasElementais(corpo, raiz), sobre, chao, silhueta, seta, figura3d: null, acomp3d: null, vivo: null, dono3d: null, morteDesdeMs: -1, barras, aneis, indicador, runa, runaDesenhada: '', cor,
       angulo: 0, sentido: 1, ultimoX: e.px, ultimoY: e.py, visualX: Number.NaN, visualY: Number.NaN,
-      andandoAteMs: 0, acaoId: null, ataqueDesdeMs: -Infinity, lancada: null, anguloAcao: 0, golpe: null, chaveGolpe: '', golpes: 0, conjuraMs: 0, fisico: false, preparoAcao: null, brilho: 0, corRastro: COR_ACO, dePerto: false, arco: null, runaGolpe: null, escala, escalaAtlas: escala, topo: -RAIO * escala, achatamento: 1, chaoDesenhado: '',
+      andandoAteMs: 0, acaoId: null, ataqueDesdeMs: -Infinity, lancada: null, anguloAcao: 0, golpe: null, chaveGolpe: '', golpes: 0, conjuraMs: 0, fisico: false, preparoAcao: null, puxada: 0, brilho: 0, corRastro: COR_ACO, dePerto: false, arco: null, runaGolpe: null, escala, escalaAtlas: escala, topo: -RAIO * escala, achatamento: 1, chaoDesenhado: '',
     };
   }
 
@@ -299,6 +300,9 @@ export class CamadaEntidades {
       if (e.acao && (e.acao.alvoX !== e.px || e.acao.alvoY !== e.py)) {
         m.anguloAcao = m.angulo = Math.atan2(e.acao.alvoY - e.py, e.acao.alvoX - e.px);
       }
+      // 26/12/2026 (D-251): segurando a mira, o Arqueiro olha pela linha e puxa a corda, mesmo andando para outro lado.
+      const mira = e.acao || e.morto ? null : e.miraPrecisao ?? null;
+      if (mira) m.anguloAcao = m.angulo = Math.atan2(mira.rumoY, mira.rumoX);
       m.ultimoX = e.px;
       m.ultimoY = e.py;
 
@@ -348,22 +352,28 @@ export class CamadaEntidades {
       if (!m.raiz.visible && escolha && this.o.vivos) anteciparCorpo(this.o.vivos, e, () => modeloVivoDe(e, escolha.modelo, estado.tick), local, m.escalaAtlas); // D-244
       // Marco 24 (D-098): o golpe da arma (ou o giro) da ação em curso, e quanto da conjuração já passou.
       if (e.acao) m.maoSecundaria = e.acao.maoSecundaria ?? (!!e.aparencia?.secundaria && e.aparencia.secundaria !== e.aparencia.arma && armaPorBasico.get(e.acao.habilidadeId)?.id === e.aparencia.secundaria);
-      if (e.acao && escolha && m.chaveGolpe !== e.acao.chave) {
-        m.habilidadeGolpe = e.acao.habilidadeId;
-        m.golpe = golpeDaAcao(ctx, e, e.acao.chave, escolha.modelo);
-        m.chaveGolpe = e.acao.chave;
-        m.fisico = acaoFisica(ctx, e.acao.chave);
-        const el = elementoDaAcao(ctx, e, e.acao.chave);
+      const chave = e.acao?.chave ?? mira?.habilidadeId;
+      if (chave && escolha && m.chaveGolpe !== chave) {
+        m.habilidadeGolpe = e.acao?.habilidadeId ?? chave;
+        m.golpe = golpeDaAcao(ctx, e, chave, escolha.modelo);
+        m.chaveGolpe = chave;
+        m.fisico = acaoFisica(ctx, chave);
+        const el = elementoDaAcao(ctx, e, chave);
         m.runaGolpe = runaDoElemento(el, el && this.o.corElemento ? this.o.corElemento(el) : null);
         // Guarda a cor natural. O Frenesi pode começar ou acabar entre dois golpes de mesma chave.
         m.corRastro = el && this.o.corElemento ? this.o.corElemento(el) : COR_ACO;
-        m.dePerto = acaoDePerto(ctx, e.acao.chave);
+        m.dePerto = acaoDePerto(ctx, chave);
       }
       const conjura = e.acao ? e.acao.lancamentoTick - e.acao.inicioTick : 0;
-      const preparoAcao = e.acao ? (conjura > 0 ? Math.min(1, Math.max(0, (tickVisual - e.acao.inicioTick) / conjura)) : 1) : null;
+      // A corda fica puxada enquanto ele mira, e o tiro parte de onde ela estava.
+      if (mira) m.puxada = 0.3 + 0.65 * cargaDaMira(mira, tickVisual);
+      else if (!e.acao?.tiro) m.puxada = 0;
+      const daAcao = e.acao ? (conjura > 0 ? Math.min(1, Math.max(0, (tickVisual - e.acao.inicioTick) / conjura)) : 1) : null;
+      const preparoAcao = mira ? m.puxada : daAcao === null ? null : m.puxada + (1 - m.puxada) * daAcao;
       const preparo = m.golpe ? preparoAcao : null;
       m.preparoAcao = preparoAcao;
-      if (e.acao) m.conjuraMs = msDe(conjura);
+      if (mira) m.conjuraMs = msDe(mira.cargaTicks);
+      else if (e.acao && !m.puxada) m.conjuraMs = msDe(conjura);
       const corpoVisivel = m.raiz.visible && this.desenharCorpo(m, e, escolha, { // D-202: escondido (longe ou dentro de casa), sem corpo
         iso, reduzido, agoraMs, andando, preparo, ajuste, tick: estado.tick,
         instanteRetorta: this.o.vivos?.aparencia || (e.retorta?.gesto && !e.acao)
@@ -421,7 +431,7 @@ export class CamadaEntidades {
     this.o.arvores?.removerAusentes(arvores, aoRemover);
     this.golens.desenhar(estado,this.camada,proj,reduzido,this.o.vivos,this.o.personagens,this.o.oculto);
     this.o.vivos?.desenhar(estado);
-    this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null);
+    this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null, !!this.o.vivos);
   }
 
   private desenharCorpo(

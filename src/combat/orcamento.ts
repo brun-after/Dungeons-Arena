@@ -57,7 +57,7 @@ const media = (formula: string | null) => {
 /** Quanto a forma multiplica o dano (quantos alvos ela tende a pegar). */
 export function fatorDaForma(h: Habilidade, r: RegrasOrcamento): number {
   const f = r.fatorForma;
-  if (h.politicaImpacto === 'projetil') return h.perfura ? f.perfura : f.projetil;
+  if (h.politicaImpacto === 'projetil') return (h.perfura ? f.perfura : f.projetil) + (h.estouro ? (f.quadradoPorRaio * h.raioArea) / 2 : 0);
   if (h.politicaImpacto !== 'area') return f.contato;
   switch (h.tipoArea) {
     case 'quadrado':

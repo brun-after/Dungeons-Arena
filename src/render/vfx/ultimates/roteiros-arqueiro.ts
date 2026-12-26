@@ -1,4 +1,4 @@
-// Os roteiros das 15 ultimates do Arqueiro (marco 59, 05/12/2026, D-214). O círculo já traz a mira e as flechas
+// Os roteiros das 21 ultimates do Arqueiro (marco 59, 05/12/2026, D-214; os seis da Flecha herdeira, D-251). O círculo já traz a mira e as flechas
 // apontadas para dentro (circulo.ts); aqui ficam o arco que se retesa, as flechas que atravessam o círculo de pé, as
 // chuvas do céu, os olhos e as miras que travam.
 
@@ -151,5 +151,70 @@ export const ROTEIROS_ARQUEIRO: Readonly<Record<string, Roteiro>> = {
     borda.forEach((q, i) => { chuva(p, L - 200 + i * 40, q, 0.1, 1, 60, { textura: 'flecha', inclinacao: 0, estouro: false }); });
     cadaEtapa(p, 1, (ms) => { borda.forEach((q, i) => { explosao(p, ms + i * 30, q, 0.7, 'leve'); }); correntes(p, ms, p.mira, borda, 500); });
     cadaEtapa(p, 2, (ms) => { explosao(p, ms, p.mira, 1.4); toqueDoEstilo(p, p.mira, 1.4, ms); });
+  },
+  // 26/12/2026 (D-251): as seis da Flecha herdeira. Todas nascem da mesma linha no chão; o que muda é o que ela vira.
+  ult_ultima_vontade: (p) => {
+    retesar(p);
+    const L = p.conjuraMs, fim = () => pontaDaLinha(p, 9), mao = () => aFrente(p, 1);
+    flecha(p, L, mao, fim, 1.4);
+    feixeLargo(p, L, mao, fim, 0.5, 500);
+    orbe(p, L + 200, fim, 480, 1.1, 0.4);
+    cadaEtapa(p, 1, (ms) => {
+      flecha(p, ms - 60, fim, mao, 2.2);
+      feixeLargo(p, ms, fim, mao, 1.7, 700);
+      for (let i = 1; i <= 9; i += 2) ondas(p, ms + (9 - i) * 22, () => aFrente(p, i), 0.9, 1);
+      explosao(p, ms + 180, aFrente(p, 1.2), 0.9, 'leve');
+      toqueDoEstilo(p, aFrente(p, 5), 2, ms);
+    });
+  },
+  ult_diluvio_herdado: (p) => {
+    const L = p.conjuraMs;
+    flecha(p, L - 120, () => aFrente(p, 1), () => pontaDaLinha(p, 8), 1.2);
+    for (let i = 1; i <= 8; i++) chuva(p, L - 160 + i * 45, aFrente(p, i), 0.45, 2, 120, { textura: 'flecha', tamanho: 0.9, inclinacao: 0.35, estouro: false });
+    cadaEtapa(p, 1, (ms) => { salva(p, ms, p.mira, 3, 11); explosao(p, ms, p.mira, 2, 'leve'); });
+    cadaEtapa(p, 2, (ms) => { salva(p, ms, p.mira, 3.4, 14); ondas(p, ms, () => p.mira, 3.6, 3); toqueDoEstilo(p, p.mira, 3, ms); });
+  },
+  ult_arvore_genealogica: (p) => {
+    retesar(p);
+    const L = p.conjuraMs;
+    flecha(p, L, () => aFrente(p, 1), () => aFrente(p, 6), 1.6);
+    feixeLargo(p, L, () => aFrente(p, 1), () => aFrente(p, 6), 0.9, 1100);
+    cadaEtapa(p, 1, (ms) => { leque(p, ms, () => aFrente(p, 1.6), 4, 0.8, 'feixe', 4); leque(p, ms + 60, () => aFrente(p, 1.6), 4, 0.8, 'flecha', 4); });
+    cadaEtapa(p, 2, (ms) => {
+      leque(p, ms, () => aFrente(p, 1.6), 5, 1.4, 'feixe', 8);
+      for (const q of pontosEm(aFrente(p, 4.2), 2.4, quantas(p, 6, 10))) explosao(p, ms + 90, q, 0.5, 'leve');
+      toqueDoEstilo(p, aFrente(p, 4), 2.5, ms);
+    });
+  },
+  ult_olhar_ancestral: (p) => {
+    const L = p.conjuraMs, passos = [2, 4, 6, 8];
+    olho(p, 0, aFrente(p, -0.4), L + 1300, 2, 1.7);
+    flecha(p, L, () => aFrente(p, 1), () => pontaDaLinha(p, 8), 1.3);
+    passos.forEach((d, i) => { olho(p, L + i * 60, aFrente(p, d), 1200, 0.9, 0.8); });
+    cadaEtapa(p, 2, (ms) => { passos.forEach((d, i) => { ondas(p, ms + i * 40, () => aFrente(p, d), 1.7, 2, 'onda_som'); }); });
+    cadaEtapa(p, 3, (ms) => { passos.forEach((d, i) => { explosao(p, ms + (3 - i) * 40, aFrente(p, d), 1.2, i ? 'leve' : 'forte'); }); toqueDoEstilo(p, aFrente(p, 5), 2, ms); });
+  },
+  ult_estopim: (p) => {
+    retesar(p);
+    const L = p.conjuraMs;
+    flecha(p, L, () => aFrente(p, 1), () => pontaDaLinha(p, 8), 1.4);
+    for (let i = 1; i <= 8; i++) ondas(p, L + i * 20, () => aFrente(p, i), 0.4, 1, 'fumaca');
+    // A faísca volta pelo pavio até o Arqueiro e corre outra vez até a carga.
+    cadaEtapa(p, 1, (ms) => { for (let i = 0; i <= 8; i++) explosao(p, ms + i * 24, aFrente(p, 8 - i), 0.35, 'leve'); });
+    cadaEtapa(p, 2, (ms) => {
+      for (let i = 1; i <= 7; i++) explosao(p, ms - 200 + i * 26, aFrente(p, i), 0.4, 'leve');
+      explosao(p, ms, p.mira, 2.2);
+      ondas(p, ms, () => p.mira, 2.8, 3, 'fumaca');
+      toqueDoEstilo(p, p.mira, 2, ms);
+    });
+  },
+  ult_corrente_de_familia: (p) => {
+    retesar(p);
+    const L = p.conjuraMs, elos = [2, 4, 6, 8.5].map((d) => aFrente(p, d));
+    flecha(p, L, () => aFrente(p, 1), () => pontaDaLinha(p, 9), 1.3);
+    correntes(p, L + 60, aFrente(p, 1), [pontaDaLinha(p, 9)], 1100);
+    elos.forEach((q, i) => { coroa(p, L + 80 + i * 50, q, 0.1, 'mira_alvo', 1, 1300); });
+    cadaEtapa(p, 1, (ms) => { elos.forEach((q, i) => { correntes(p, ms + i * 30, q, anel(q, 0.9, 3, i), 420); }); });
+    cadaEtapa(p, 2, (ms) => { feixeLargo(p, ms, () => aFrente(p, 1), () => pontaDaLinha(p, 9), 0.7, 420); for (const q of elos) explosao(p, ms, q, 0.7, 'leve'); toqueDoEstilo(p, aFrente(p, 5), 2, ms); });
   },
 };

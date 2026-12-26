@@ -14,8 +14,8 @@ const comuns = [...CONTEUDO.definicoes.values()].filter((d) => d.nucleo !== unde
 const legado = CONTEUDO.legadoDeSkills;
 
 describe('as skills comuns de núcleo', () => {
-  it('são 105 em 27 núcleos (marco 58, D-212), com id núcleo_elemento, papel e eixos', () => {
-    expect(comuns).toHaveLength(105);
+  it('são 106 em 27 núcleos (marco 58, D-212; o Feixe polar, D-251), com id núcleo_elemento, papel e eixos', () => {
+    expect(comuns).toHaveLength(106);
     expect(new Set(comuns.map((d) => d.nucleo)).size).toBe(27);
     for (const d of comuns) {
       const ponta = d.base.elemento ?? 'fisico';
@@ -102,7 +102,7 @@ describe('as gerais antigas saem do jogador (save 30 › 31 e fichas)', () => {
   });
 
   it('a migração do save passa por todos os jogadores, na fase atual e nas visitadas', () => {
-    expect(VERSAO_SCHEMA).toBe(37);
+    expect(VERSAO_SCHEMA).toBe(38);
     const jogador = { id: 'j', tipo: 'jogador', habilidades: ['bola_de_fogo'], bolsa };
     const r = migrarSkillsDeNucleo({ estado: { entidades: [jogador] }, fasesVisitadas: { f1: { entidades: [jogador] } } }, legado);
     const ent = (v: unknown) => (v as { entidades: { habilidades: string[]; bolsa: { conhecidas: { id: string }[] } }[] }).entidades[0];

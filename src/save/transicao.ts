@@ -72,6 +72,8 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?:
   delete p.giganteAteTick;
   delete p.mira;
   delete p.miraChuva;
+  delete p.miraPrecisao;
+  delete p.ultimoElemento;
   delete p.flechasProntas;
   if (p.tatica) p.tatica = novaMemoria();
   p.ultimaHabilidade = null;

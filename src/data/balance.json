@@ -170,13 +170,14 @@
     "arqueiro": {
       "secundariosMult": 1.15, "alcanceAndandoPct": 90, "alcanceSemMiraPct": 70, "conjuracaoMult": 0.9,
       "mira": { "cargaMs": 4000, "reducaoPorDestrezaPct": 2, "reducaoMaxPct": 25, "d20Minimo": 16, "porSkillPct": 20, "porBasicoPct": 15 },
-      "chuva": { "toqueMs": 200, "quedaNoToqueMs": 50 }
+      "chuva": { "toqueMs": 200, "quedaNoToqueMs": 50 },
+      "precisao": { "danoPorImpactoPct": 55, "danoChefePct": 65, "toqueMs": 200, "cargaMs": 900, "soltarMs": 120, "lentidaoPct": 20, "giroGrausPorS": 220, "seguirGrausPorS": 900, "toleranciaGraus": 25, "grudeGraus": 14, "largura": 0.62, "absorvidoPct": 60, "herancaMs": 8000, "correnteRaio": 3, "ondaACada": 2, "ondaPct": 50, "alcanceDaCarga": 1 }
     },
     "necromante": {
       "protecaoMs": 5000,
       "doisPct": 10,
       "grupoPct": 20,
-      "danoProprioPct": 15,
+      "danoProprioPct": 11,
       "vinculoCausadoPct": 8,
       "vinculoLevadoPct": 6,
       "curaBasico": { "pct": 9, "perdaPorServoPct": 1 },
@@ -205,7 +206,7 @@
     "salto": { "velocidadeParadoPct": 90, "velocidadeMaxPct": 125, "raio": 2, "atordoarMs": 1000, "danoPorNivel": 1.5, "extensao": 5, "corridaMetadePct": 50, "dashGracaMs": 500 },
     "nevoa": { "servosRaio": 5, "anel": 1.6, "velocidadeMin": 10, "raioEmbarque": 4 },
     "eco": { "hpPct": 30, "duracaoMs": 3000, "provocarRaio": 6, "invisivelMs": 1000 },
-    "tiroElementalMs": 3000,
+    "espelho": { "distancia": 4, "celulas": 4, "forcaPct": 60, "fundo": 1, "afastar": 0.2 },
     "armadilhaRecuo": { "valorPorNivel": 1, "duracaoMs": 20000 },
     "acelerar": { "pulsoMs": 250, "elementoMs": 1000, "curaPorNivel": 0.5, "distanciaMin": 5, "distanciaMax": 7, "aproximaPorNiveis": 20, "formarMs": 500 },
     "posto": { "limite": 30 }
@@ -855,9 +856,7 @@
   },
   "armas": {
     "secundariaACada": 3,
-    "tiroPorCimaDe": ["cajado"],
-    "carregadoAlcanceMult": 3,
-    "semFamiliaridade": { "curaPct": -50, "alcance": -2, "velocidadePct": -50, "elementalPct": -30, "servosPct": -35, "circulosPct": -40, "garrasPct": -50, "consertoPct": -40 },
+    "semFamiliaridade": { "curaPct": -50, "alcance": -1, "velocidadePct": -50, "elementalPct": -30, "servosPct": -35, "circulosPct": -40, "garrasPct": -50, "consertoPct": -40 },
     "emprestimo": {
       "curaAoAbaterChancePct": 35,
       "curaAoAbaterPct": 6,
