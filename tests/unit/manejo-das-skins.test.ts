@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AparenciaEquipada } from '../../src/entities/aparencia-equipada';
 import type { PedidoVivo } from '../../src/render/vivos/classes-vivas';
+import { animarEmpunhadura } from '../../src/render/vivos/gesto-da-arma';
 import { golpearComArma, repousarArma, type ArmaEmPe } from '../../src/render/vivos/manejo/golpe-com-a-arma';
 import { instanteDoGolpe, manejoDaArma, pesoDoGolpe, poseNoInstante, type EstiloDeManejo, type Manejo } from '../../src/render/vivos/manejo/manejo';
 import { pedidoVivo } from '../../src/render/vivos/pedido-vivo';
@@ -141,6 +142,29 @@ describe('o corpo no golpe', () => {
     if (p.apoio > 0.99 && !estilo.corda?.[m]) expect(onde(a, 'hand_l').distanceTo(mao.clone().addScaledVector(eixo, p.naVara * u)) / u).toBeLessThan(0.16);
     expect(new THREE.Vector3(0, 1, 0).applyQuaternion(a.emPe[0]?.golpe ?? new THREE.Quaternion()).angleTo(eixo)).toBeLessThan(0.02);
     if (!estilo.noAr) for (const s of ['r', 'l']) expect(Math.abs(onde(a, `foot_${s}`).y - chao) / u).toBeLessThan(0.05);
+  });
+
+  it('o Mágico só tem o acessório na mão durante o golpe, e um de cada vez', () => {
+    const id = 'aventureiro-magico', estilo = SKINS_VIVAS[id]?.manejo, a = boneco('gente'), arma = a.emPe[0]?.g;
+    if (!estilo?.pecas || !arma) throw new Error('o Mágico tem peças de palco');
+    const modelo = new THREE.Group();
+    arma.name = 'arma-equipada-r';
+    for (const nome of new Set(Object.values(estilo.pecas))) modelo.add(Object.assign(new THREE.Group(), { name: nome }));
+    arma.add(modelo);
+    const aVista = () => (arma.visible && modelo.visible ? modelo.children.filter((x) => x.visible).map((x) => x.name) : []);
+    /** Como em elenco-vivo.ts: parado, a empunhadura do jogo roda depois do repouso e religa a arma. */
+    const parar = () => { repousarArma(a, estilo); animarEmpunhadura([arma], { ...pedido(id, 'varrer', 0), estado: 'parado' }, false); };
+    parar();
+    expect(aVista()).toEqual([]);
+    for (const m of MANEJOS) {
+      golpearComArma(a, pedido(id, m, 1.5), estilo, 'aventureiro', false);
+      expect(aVista(), m).toEqual([estilo.pecas[m]]);
+      parar();
+      expect(aVista(), m).toEqual([]);
+    }
+    // A carta sai da mão no lançamento.
+    golpearComArma(a, pedido(id, 'lancar', 2.1), estilo, 'aventureiro', false);
+    expect(aVista()).toEqual([]);
   });
 
   it.each(ESTILOS)('%s: na guarda, nada se mexe; depois do golpe, a arma volta à mão', (id, estilo) => {

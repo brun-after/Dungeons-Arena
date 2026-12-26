@@ -44,10 +44,13 @@ function acender(g: THREE.Object3D, brilho: number): void {
   for (const { o, escala, cresce } of l.pecas) o.scale.copy(escala).multiplyScalar(1 + cresce * brilho);
 }
 
+/** O modelo dentro da arma: é ele que some na skin de mãos livres, porque gesto-da-arma.ts religa a arma a cada quadro. */
+const modeloDe = (g: THREE.Object3D) => g.children[0] ?? g;
+
 /** Fora do golpe, a arma volta à mão em pé (ou some, na skin de mãos livres). */
 export function repousarArma(a: Pick<Ator, 'emPe'>, estilo: EstiloDeManejo | null | undefined): void {
   for (const x of a.emPe) {
-    if (estilo?.pecas) x.g.visible = false;
+    if (estilo?.pecas) modeloDe(x.g).visible = false;
     if (!x.golpe) continue;
     x.golpe = null;
     x.g.position.set(0, 0, 0);
@@ -145,7 +148,7 @@ export function golpearComArma(a: Ator, p: PedidoVivo, estilo: EstiloDeManejo, c
   const eixo = direcao(...alvo.eixo), palma = ponto(alvo.mao), aponta = giroDaArma(alvo.eixo, alvo.fio, estilo.rolagem);
   // De onde a palma pega até a origem do modelo: a pega ao longo da arma e o punho fora do cabo.
   const daPegaAOrigem = direcao(...alvo.eixo).multiplyScalar(-alvo.pega * escala);
-  const tamanhoDaArma = (arma.g.children[0] ?? arma.g).getWorldScale(new THREE.Vector3()).y;
+  const tamanhoDaArma = modeloDe(arma.g).getWorldScale(new THREE.Vector3()).y;
   if (estilo.punho) daPegaAOrigem.addScaledVector(new THREE.Vector3(...estilo.punho).applyQuaternion(aponta).applyQuaternion(corpo), -tamanhoDaArma);
   const naEsquerda = ponto(alvo.livre).lerp(palma.clone().addScaledVector(eixo, alvo.naVara * escala), alvo.apoio);
   // A corda do arco: a esquerda a segura até o impacto e a solta; a corda volta tremendo sozinha.
@@ -187,8 +190,9 @@ export function golpearComArma(a: Ator, p: PedidoVivo, estilo: EstiloDeManejo, c
   arma.g.position.copy(naMao).multiplyScalar(peso);
   acender(arma.g, brilhoDoGolpe(k));
   if (estilo.pecas) {
-    arma.g.visible = peso > 0.02;
-    for (const x of arma.g.children[0]?.children ?? []) {
+    const modelo = modeloDe(arma.g);
+    modelo.visible = peso > 0.02;
+    for (const x of modelo.children) {
       // O que se lança sai da mão no impacto.
       x.visible = x.name === estilo.pecas[p.manejo] && !(p.manejo === 'lancar' && k >= 2);
       // A peça cresce na mão enquanto o golpe se arma e some do mesmo jeito.
