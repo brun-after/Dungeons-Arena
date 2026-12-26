@@ -24,16 +24,16 @@ const LADOS = [['r', -1], ['l', 1]] as const;
 interface Luzes { materiais: { m: THREE.MeshStandardMaterial; luz: number; vezes: number }[]; pecas: { o: THREE.Object3D; escala: THREE.Vector3; cresce: number }[] }
 const luzes = new WeakMap<THREE.Object3D, Luzes>();
 function luzesDe(g: THREE.Object3D): Luzes {
-  let l = luzes.get(g);
-  if (l) return l;
-  l = { materiais: [], pecas: [] };
+  const guardadas = luzes.get(g);
+  if (guardadas) return guardadas;
+  const l: Luzes = { materiais: [], pecas: [] };
   const vistos = new Set<THREE.Material>();
   g.traverse((o) => {
-    if (typeof o.userData.cresce === 'number') l?.pecas.push({ o, escala: o.scale.clone(), cresce: o.userData.cresce });
+    if (typeof o.userData.cresce === 'number') l.pecas.push({ o, escala: o.scale.clone(), cresce: o.userData.cresce });
     const m: unknown = o instanceof THREE.Mesh ? o.material : null;
     if (!(m instanceof THREE.MeshStandardMaterial) || typeof m.userData.acende !== 'number' || vistos.has(m)) return;
     vistos.add(m);
-    l?.materiais.push({ m, luz: m.emissiveIntensity, vezes: m.userData.acende });
+    l.materiais.push({ m, luz: m.emissiveIntensity, vezes: m.userData.acende });
   });
   luzes.set(g, l);
   return l;
