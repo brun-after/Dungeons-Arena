@@ -1,3 +1,4 @@
+import { posturaAcesa } from './guerreiro/estado';
 import { interceptarAvanco } from './guerreiro/impacto';
 import { ajustarGolpe } from './equilibrio-vias';
 import { parcelaRunica } from './circulo-runico';
@@ -315,7 +316,7 @@ export function aplicarEfeito(
         if (!passivosDe(ctx, alvo).inamovivel && !inamovivelPelaSintoniaAgora(estado, ctx, alvo)) {
           const dx = Math.sign(alvo.x - origem.x), dy = Math.sign(alvo.y - origem.y);
           const { x, y } = alvo;
-          const forca = Math.max(0,ef.valor-(alvo.guerreiro?.postura===1?1:0));
+          const forca = Math.max(0,ef.valor-(posturaAcesa(alvo, tick) === 1 ? 1 : 0));
           if (forca && empurrar(estado, ctx, alvo, origem, forca)) anotarDeslocamento(saida, tick, alvo, x, y, origem, 'empurrao');
           if ((dx || dy) && muralhaEm(estado, alvo.x + dx, alvo.y + dy)) {
             const ator = buscarEntidade(estado, origem.id);

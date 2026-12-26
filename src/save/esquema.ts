@@ -1,5 +1,6 @@
 import { lerHistoricoXp } from '../progression/xp-antifarm';
 import { conteudoOficial, type Conteudo } from '../core/conteudo';
+import { recargaDaPosturaMs } from '../combat/guerreiro/estado';
 import { parametros } from '../combat/movimentos-dados';
 import { ticksDe } from '../core/tempo';
 import { BALANCE_PADRAO } from '../core/contexto';
@@ -608,7 +609,7 @@ function corrigirRecargasDeMovimento(estado: EstadoJogo, conteudo: Conteudo): Es
       for(let i=0;i<3;i++){
         const chave='postura_guerreiro_'+String(i);
         const prazo=cargas.get(chave)?.[0];
-        if (!prazo || prazo<=tick || prazo>tick+ticksDe(6000)) cargas.delete(chave);
+        if (!prazo || prazo<=tick || prazo>tick+ticksDe(recargaDaPosturaMs({ balance: BALANCE_PADRAO }, e.nivel))) cargas.delete(chave);
       }
     }
     for (const m of conteudo.movimentos.get(e.bolsa.classeId) ?? []) {
@@ -624,7 +625,10 @@ function corrigirRecargasDeMovimento(estado: EstadoJogo, conteudo: Conteudo): Es
     const movimentoClasse = { ...mc, cargas: Object.fromEntries(cargas) };
     if (movimentoClasse.ativo==='arremetida') movimentoClasse.ativo='posturas';
     if (mc.modo && mc.modo.desdeTick > tick) delete movimentoClasse.modo;
-    return { ...e, movimentoClasse };
+    // D-254: um prazo maior que o efeito inteiro vem dos ticks de outra fase.
+    const guerreiro = e.guerreiro && { ...e.guerreiro };
+    if (guerreiro && (guerreiro.efeitoAte ?? 0) > tick + ticksDe(BALANCE_PADRAO.ajustesClasses.guerreiro.posturas.duracaoMs)) delete guerreiro.efeitoAte;
+    return { ...e, movimentoClasse, ...(guerreiro && { guerreiro }) };
   });
   return { ...estado, entidades };
 }

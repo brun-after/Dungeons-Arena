@@ -14,7 +14,7 @@ import { terrenoParaDeslocamento, puxar } from '../efeitos-instantaneos';
 import { aplicarEfeito } from '../efeitos';
 import { construirEfeito } from '../registro-efeitos';
 import { interceptarAvanco, arremesso, danoDePostura, danoExtra, efeito, elemento, moverPorGolpe, sentido, porte, type UsoMarcial } from './impacto';
-import { bonusImpulso, campo, faixa, marcial, type GolpeMarcial } from './estado';
+import { bonusImpulso, campo, faixa, marcial, posturaAcesa, type GolpeMarcial } from './estado';
 
 export function adaptarGolpe(h: Habilidade, g: GolpeMarcial): Habilidade {
   const bonus = faixa(g.impulso);
@@ -87,7 +87,8 @@ export function investida(u: UsoMarcial, g: GolpeMarcial, mira: Celula, fonte: F
       }
   }
   if (g.postura === 1) {
-    for (let k = -1; k <= 1; k++) campo(e, { x: e.x + k * dir.y, y: e.y - k * dir.x }, s.tick, 'parede', 4000, g.aura);
+    // A frente de cada placa olha para onde ele avançou.
+    for (let k = -1; k <= 1; k++) Object.assign(campo(e, { x: e.x + k * dir.y, y: e.y - k * dir.x }, s.tick, 'parede', 4000, g.aura), { dx: dir.x, dy: dir.y });
   }
 }
 
@@ -234,13 +235,14 @@ export function acertouMarcial(
   const u = { s, ctx, e, out };
   if (basico) {
     const ordem = e.ordemMarcial;
-    if (g?.melee && g.postura === 0) elemento(u, a, g.aura);
+    const ofensiva = posturaAcesa(e, s.tick) === 0;
+    if (g?.melee && ofensiva) elemento(u, a, g.aura);
     if (g?.melee && a.vulneravelMarcial?.origem === e.id && a.vulneravelMarcial.ate > s.tick) danoExtra(u, a, dano * 0.15);
     if (
       ordem &&
       ordem.ate > s.tick &&
       (g
-        ? g.melee && (g.postura !== 0 || ordem.elemento !== g.aura)
+        ? g.melee && (!ofensiva || ordem.elemento !== g.aura)
         : ['lamina', 'garras'].includes(ctx.conteudo.armas.familiaDoBasico.get(h.id) ?? ''))
     )
       elemento(u, a, ordem.elemento);

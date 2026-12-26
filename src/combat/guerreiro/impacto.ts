@@ -12,7 +12,7 @@ import { aplicarEfeito, anotarDeslocamento, inamovivelPelaSintoniaAgora, imuneAD
 import { linhaAte, terrenoParaDeslocamento, reposicionar } from '../efeitos-instantaneos';
 import { construirEfeito, type TipoEfeito } from '../registro-efeitos';
 import { quebrarEm, quebravelEm } from '../quebraveis';
-import { impulso, campo, trilha, faixa, type GolpeMarcial } from './estado';
+import { impulso, campo, trilha, faixa, posturaAcesa, type GolpeMarcial } from './estado';
 
 export interface UsoMarcial {
   s: EstadoJogo;
@@ -81,11 +81,11 @@ export function interceptarAvanco(
   casas: number,
   impulsoDaCarga = impulso(agressor, s.tick),
 ) {
-  if (!mira || !s.entidades.some((a) => a.guerreiro?.postura === 1)) return false;
+  if (!mira || !s.entidades.some((a) => posturaAcesa(a, s.tick) === 1)) return false;
   for (const p of linhaAte(agressor, mira).slice(0, casas)) {
     if (!terrenoParaDeslocamento(s, ctx, agressor, p.x, p.y)) break;
     const e = s.entidades.find(
-      (a) => a.x === p.x && a.y === p.y && a.guerreiro?.postura === 1 && vivo(a) && podeFerir(a, agressor, ctx.modo),
+      (a) => a.x === p.x && a.y === p.y && posturaAcesa(a, s.tick) === 1 && vivo(a) && podeFerir(a, agressor, ctx.modo),
     );
     if (!e?.guerreiro) continue;
     const u = { s, ctx, out, e };
@@ -149,7 +149,7 @@ export function arremesso(
     if (vistos.has(a.id)) break;
     vistos.add(a.id);
     const fator = porte(u, a);
-    if (a.guerreiro?.postura === 1) forca = Math.max(0, forca - 1);
+    if (posturaAcesa(a, s.tick) === 1) forca = Math.max(0, forca - 1);
     if (forca < 1) break;
     if (!fator) {
       bater(a, forca * 0.5);

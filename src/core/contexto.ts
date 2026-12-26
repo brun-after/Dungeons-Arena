@@ -47,6 +47,8 @@ export interface Balance {
       auraDefesaPct: number;
       /** Marco 21 (D-088): parte da vida que falta recuperada ao derrubar um hostil (não invocação). */
       curaAoAbaterPct: number;
+      /** D-254: quanto dura o efeito da postura confirmada e a recarga dela, um valor a cada `niveisPorDegrau` níveis. */
+      posturas: { duracaoMs: number; recargaMs: number[]; niveisPorDegrau: number };
       furia: { max: number; porBasico: number; carenciaMs: number; perdaPorS: number; curaMult: number; /** Marco 24 (D-094): a fúria cheia liga o Frenesi. */ frenesi: { duracaoMs: number; /** D-224: o Frenesi segue em combate e acaba tanto depois de sair dele. */ foraDeCombateMs: number; danoPct: number; velocidadeAtaquePct: number } }; reforcosInicioNivel: number; reforcosPlenosNivel: number; movimentoMult: number;
       /** 08/11/2026 (D-141): o guerreiro conjura andando (o `trava` vira `lenta`) e sofre só esta fração da lentidão. */
       conjuraAndando: boolean; lentidaoConjuracaoMult: number;
