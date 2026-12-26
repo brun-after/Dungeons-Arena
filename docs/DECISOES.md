@@ -7047,6 +7047,10 @@ dele, um golpe de perto que a classe não sabe usar.
 
 A Chuva de flechas fica como era (D-247).
 
+O Tiro carregado e a Flecha herdeira dividem o dano entre o tiro e as pontas, com 55% por impacto.
+Contra chefes, o Arqueiro causa 65% do dano direto. O Feixe polar congela e resfria o primeiro alvo
+com um único golpe. A geada acerta os vizinhos sem repetir o dano em quem recebeu o feixe.
+
 **Absorver.** Uma skill de classe usada com pontas na corda leva todas no próprio tiro. No alvo elas valem inteiras; em
 quem está em volta, 60%. A ponta absorvida é gasta.
 

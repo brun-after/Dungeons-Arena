@@ -18,7 +18,7 @@ import type { EfeitoCanonico } from './registro-efeitos';
 export interface Estouro {
   formulaDano: string;
   efeitos: EfeitoCanonico[];
-  /** Quem levou o golpe direto fica fora do estouro (a arma arremessada, combat/arremesso.ts). */
+  /** Quem levou o golpe direto fica fora do estouro (Feixe polar e armas arremessadas). */
   poupaOPrimeiro?: boolean;
 }
 
@@ -27,8 +27,8 @@ export function lerEstouro(l: Leitor, v: unknown): Estouro | undefined {
   const o: Objeto = l.objeto(v, 'estouro');
   const formulaDano = l.texto(o, 'formulaDano');
   if (!formulaValida(formulaDano)) l.erro(`estouro: fórmula inválida: ${formulaDano}`);
-  for (const k of Object.keys(o)) if (k !== 'formulaDano' && k !== 'efeitos') l.erro(`estouro: campo desconhecido "${k}"`);
-  return { formulaDano, poupaOPrimeiro: true, efeitos: normalizarEfeitos(l.lista(o, 'efeitos'), l) };
+  for (const k of Object.keys(o)) if (k !== 'formulaDano' && k !== 'efeitos' && k !== 'poupaOPrimeiro') l.erro(`estouro: campo desconhecido "${k}"`);
+  return { formulaDano, poupaOPrimeiro: o.poupaOPrimeiro === undefined ? false : l.booleano(o, 'poupaOPrimeiro'), efeitos: normalizarEfeitos(l.lista(o, 'efeitos'), l) };
 }
 
 export function estourarNoFim(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, hab: Habilidade, fonte: FonteDeDano, saida: EventoSimulacao[]): void {

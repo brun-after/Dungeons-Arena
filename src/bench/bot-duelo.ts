@@ -132,8 +132,12 @@ export class BotDeDuelo {
       if (comando) cmds.push(comando);
       for (const id of comando ? [] : this.ordemDaBarra(estado, ctx, eu, alvo)) {
         if (retorta && formulaDe(id)) continue;
-        // D-251: o tiro já saiu. Deixe o automático gastar a ponta antes de armar outra.
-        if (eu.flechasProntas?.length && distancia <= alcanceBasico) break;
+        // D-251: contra monstros, puxe a corda inteira e aproveite os básicos. Contra jogadores,
+        // use o toque e absorva a ponta antes que o alvo saia da linha, sem cancelar um básico em curso.
+        if (eu.flechasProntas?.length && distancia <= alcanceBasico) {
+          if (alvo.arquetipo !== 'jogador' || eu.acao) break;
+          if (!precisaoDe(ctx, eu, id) || eu.flechasProntas.some(f => f.id === id)) continue;
+        }
         const h = habilidadeDoAtor(ctx, eu, id);
         if (!h || h.passiva || recargaRestante(estado, eu.id, h.id) > 0 || eu.mana < custoDaHabilidade(ctx, eu, h).custoMana) continue;
         // As formas do Druida: a vestida só sai depois de um tempo nela (apertar de novo tira o animal).
@@ -175,7 +179,7 @@ export class BotDeDuelo {
         if (ofensiva && distancia > Math.max(1, h.tipoArea === 'ao_redor' ? h.raioArea : alcance)) continue;
         // Suporte (cura, escudo) só com a vida pela metade.
         if (!ofensiva && eu.hp > eu.hpMax / 2) continue;
-        if (precisaoDe(ctx, eu, id)) return [...cmds, { t: 'usarHabilidade', id, pressao: 'iniciar', alvo: alvo.id }];
+        if (!eu.flechasProntas?.length && precisaoDe(ctx, eu, id)) return [...cmds, { t: 'usarHabilidade', id, pressao: 'iniciar', alvo: alvo.id }];
         cmds.push(h.politicaAlvo === 'celula' ? { t: 'usarHabilidade', id: h.id, alvo: celulaOcupada(alvo) } : { t: 'usarHabilidade', id: h.id, alvo: ofensiva ? alvo.id : eu.id });
         break;
       }

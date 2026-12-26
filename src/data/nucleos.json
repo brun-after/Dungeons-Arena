@@ -240,7 +240,7 @@
        { "tipo": "congelado", "duracaoMs": 900 },
        { "tipo": "resfriado", "pct": 30, "duracaoMs": 2500 }
       ],
-      "estouro": { "formulaDano": "1d6", "efeitos": [{ "tipo": "resfriado", "pct": 30, "duracaoMs": 2500 }] }
+      "estouro": { "poupaOPrimeiro": true, "formulaDano": "1d6", "efeitos": [{ "tipo": "resfriado", "pct": 30, "duracaoMs": 2500 }] }
      }
     },
     {
