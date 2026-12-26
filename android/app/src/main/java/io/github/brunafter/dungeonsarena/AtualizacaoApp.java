@@ -3,12 +3,14 @@ package io.github.brunafter.dungeonsarena;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
-import androidx.core.content.FileProvider;
 import androidx.core.content.pm.PackageInfoCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -26,11 +28,20 @@ import java.util.function.IntConsumer;
 @CapacitorPlugin(name = "AtualizacaoApp")
 public class AtualizacaoApp extends Plugin {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Handler principal = new Handler(Looper.getMainLooper());
     // Só a thread da interface altera a chamada e o estado das telas.
     private PluginCall pendente;
     private boolean emPrimeiroPlano;
     private boolean esperandoPermissao;
-    private File pronto;
+    private int sessao = -1;
+    private boolean enviada;
+    private Intent confirmacao;
+    private final Runnable semRetorno = () -> {
+        if (!emPrimeiroPlano) return;
+        if (esperandoPermissao) concluir().reject("Instalação não autorizada.", "PERMISSAO");
+        // Um retorno demorado não prova que a instalação já autorizada parou.
+        else if (sessao >= 0) concluir().reject("O Android não informou o resultado da instalação.", "INSTALADOR");
+    };
 
     @Override
     public void load() {
@@ -66,6 +77,7 @@ public class AtualizacaoApp extends Plugin {
                 esperandoPermissao = true;
                 Uri pacote = Uri.fromParts("package", getContext().getPackageName(), null);
                 getActivity().startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, pacote));
+                principal.postDelayed(semRetorno, 120_000);
             } catch (RuntimeException e) {
                 concluir().reject("Não foi possível abrir as permissões do Android.", "PERMISSAO");
             }
@@ -84,29 +96,35 @@ public class AtualizacaoApp extends Plugin {
     protected void handleOnResume() {
         emPrimeiroPlano = true;
         if (esperandoPermissao) {
+            principal.removeCallbacks(semRetorno);
             esperandoPermissao = false;
             if (podeInstalar()) iniciarDownload();
             else concluir().reject("Instalação não autorizada.", "PERMISSAO");
-        } else if (pronto != null) abrirInstalador();
+        } else abrirInstalador();
     }
 
     @Override
     protected void handleOnPause() {
         emPrimeiroPlano = false;
+        principal.removeCallbacks(semRetorno);
     }
 
     @Override
     protected void handleOnDestroy() {
         emPrimeiroPlano = false;
+        if (!enviada || confirmacao != null) InstalacaoApk.abandonar(getContext(), sessao);
         concluir();
         executor.shutdownNow();
     }
 
     private PluginCall concluir() {
+        principal.removeCallbacks(semRetorno);
         PluginCall anterior = pendente;
         pendente = null;
         esperandoPermissao = false;
-        pronto = null;
+        sessao = -1;
+        enviada = false;
+        confirmacao = null;
         return anterior;
     }
 
@@ -114,37 +132,55 @@ public class AtualizacaoApp extends Plugin {
         PluginCall call = pendente;
         Context app = getContext().getApplicationContext();
         executor.execute(() -> {
+            boolean verificado = false;
             try {
-                File apk = preparar(app, call.getInt("versao", 0), percentual -> getActivity().runOnUiThread(() -> {
-                    if (pendente == call) notifyListeners("progresso", new JSObject().put("percentual", percentual));
-                }));
-                getActivity().runOnUiThread(() -> {
-                    if (pendente != call) return;
-                    pronto = apk;
-                    if (emPrimeiroPlano) abrirInstalador();
+                File apk = preparar(app, call.getInt("versao", 0), call.getBoolean("completo", false),
+                    percentual -> notificar(call, "percentual", Math.min(percentual, 99)),
+                    bytes -> notificar(call, "bytesRede", bytes));
+                if (Thread.currentThread().isInterrupted()) return;
+                verificado = true;
+                int id = InstalacaoApk.preparar(app, apk);
+                principal.post(() -> {
+                    if (pendente != call) {
+                        InstalacaoApk.abandonar(app, id);
+                        return;
+                    }
+                    sessao = id;
+                    notifyListeners("progresso", new JSObject().put("percentual", 100));
+                    abrirInstalador();
                 });
+            } catch (DownloadApk.RequerCompleto e) {
+                rejeitar(call, "É preciso baixar o APK completo.", "COMPLETO");
             } catch (DownloadApk.SemEspaco e) {
-                getActivity().runOnUiThread(() -> {
-                    if (pendente == call) concluir().reject("Espaço insuficiente para baixar o APK.", "ESPACO");
-                });
+                rejeitar(call, "Espaço insuficiente para a atualização.", "ESPACO");
             } catch (AssinaturaDiferente e) {
-                getActivity().runOnUiThread(() -> {
-                    if (pendente == call) concluir().reject("A assinatura do app instalado é diferente.", "ASSINATURA");
-                });
+                rejeitar(call, "A assinatura do app instalado é diferente.", "ASSINATURA");
             } catch (IOException e) {
-                getActivity().runOnUiThread(() -> {
-                    if (pendente == call) concluir().reject("Falha ao baixar o APK.", "DOWNLOAD");
-                });
+                if (verificado) rejeitar(call, "Falha ao preparar a instalação.", "INSTALADOR");
+                else rejeitar(call, "Falha ao baixar o APK.", "DOWNLOAD");
             } catch (PackageManager.NameNotFoundException | RuntimeException e) {
-                getActivity().runOnUiThread(() -> {
-                    if (pendente == call) concluir().reject("Pacote, versão ou assinatura incompatível.", "INVALIDO");
-                });
+                if (verificado) rejeitar(call, "Falha ao preparar a instalação.",
+                    e instanceof SecurityException ? "BLOQUEADO" : "INSTALADOR");
+                else rejeitar(call, "Pacote, versão ou assinatura incompatível.", "INVALIDO");
             }
         });
     }
 
+    private void rejeitar(PluginCall call, String mensagem, String codigo) {
+        principal.post(() -> {
+            if (pendente == call) concluir().reject(mensagem, codigo);
+        });
+    }
+
+    private void notificar(PluginCall call, String campo, int valor) {
+        principal.post(() -> {
+            if (pendente == call) notifyListeners("progresso", new JSObject().put(campo, valor));
+        });
+    }
+
     @SuppressWarnings("deprecation")
-    private static synchronized File preparar(Context app, int versao, IntConsumer progresso) throws IOException, PackageManager.NameNotFoundException {
+    private static synchronized File preparar(Context app, int versao, boolean completo, IntConsumer progresso, IntConsumer tamanhoRede)
+        throws IOException, PackageManager.NameNotFoundException {
         PackageManager pm = app.getPackageManager();
         int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
         PackageInfo instalado = pm.getPackageInfo(app.getPackageName(), flags);
@@ -163,7 +199,9 @@ public class AtualizacaoApp extends Plugin {
         File parcial = new File(pasta, "android-v" + versao + ".parcial.apk");
         // Uma falha de rede preserva o trecho recebido. Depois da transferência, qualquer
         // falha de validação descarta o arquivo antes da próxima tentativa.
-        DownloadApk.baixar(versao, parcial, progresso);
+        String origem = instalado.applicationInfo == null ? null : instalado.applicationInfo.sourceDir;
+        DownloadApk.baixar(versao, parcial, progresso, origem == null ? null : new File(origem),
+            (int) PackageInfoCompat.getLongVersionCode(instalado), tamanhoRede, completo);
         try {
             PackageInfo novo = pm.getPackageArchiveInfo(parcial.getPath(), flags);
             if (!pacoteCorreto(instalado, novo, versao)) throw new SecurityException();
@@ -193,26 +231,58 @@ public class AtualizacaoApp extends Plugin {
         return pacote.signingInfo == null ? null : pacote.signingInfo.getApkContentsSigners();
     }
 
+    private void falharInstalacao(String codigo) {
+        InstalacaoApk.abandonar(getContext(), sessao);
+        concluir().reject("Não foi possível concluir a instalação.", codigo);
+    }
+
+    // O Android pode pedir a confirmação depois que o jogador minimizou o jogo.
+    // Não iniciar Activity em segundo plano, nem reenviar a sessão ao voltar da confirmação.
     private void abrirInstalador() {
-        if (!pronto.isFile()) {
-            concluir().reject("O APK foi removido do cache.", "DOWNLOAD");
-            return;
-        }
-        if (!podeInstalar()) {
-            concluir().reject("Instalação não autorizada.", "PERMISSAO");
-            return;
-        }
+        if (sessao < 0 || !emPrimeiroPlano) return;
         try {
-            Context app = getContext();
-            Uri uri = FileProvider.getUriForFile(app, app.getPackageName() + ".fileprovider", pronto);
-            Intent instalar = new Intent(Intent.ACTION_VIEW)
-                .setDataAndType(uri, "application/vnd.android.package-archive")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            getActivity().startActivity(instalar);
-        } catch (RuntimeException e) {
-            concluir().reject("Não foi possível abrir o instalador.", "INSTALADOR");
-            return;
+            if (!enviada) {
+                if (!podeInstalar()) {
+                    falharInstalacao("PERMISSAO");
+                    return;
+                }
+                InstalacaoApk.enviar(getContext(), sessao, this);
+                enviada = true;
+            }
+            if (confirmacao != null) {
+                getActivity().startActivity(confirmacao);
+                confirmacao = null;
+            }
+            // A substituição costuma encerrar o processo. Se o instalador sumir sem
+            // informar o resultado, destravar o botão apenas com o jogo em primeiro plano.
+            principal.removeCallbacks(semRetorno);
+            principal.postDelayed(semRetorno, 120_000);
+        } catch (IOException | RuntimeException e) {
+            falharInstalacao(e instanceof SecurityException ? "BLOQUEADO" : "INSTALADOR");
         }
-        concluir().resolve();
+    }
+
+    @SuppressWarnings("deprecation")
+    boolean receberInstalacao(int id, int status, Intent retorno) {
+        if (id != sessao || !enviada || pendente == null) return false;
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            confirmacao = Build.VERSION.SDK_INT >= 33
+                ? retorno.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class)
+                : retorno.getParcelableExtra(Intent.EXTRA_INTENT);
+            if (confirmacao == null) falharInstalacao("INSTALADOR");
+            else abrirInstalador();
+        } else if (status == PackageInstaller.STATUS_SUCCESS) {
+            concluir().resolve();
+        } else {
+            if (status == PackageInstaller.STATUS_FAILURE_INVALID) {
+                // Uma recusa do pacote pelo sistema não pode prender o jogador no mesmo arquivo.
+                int versao = pendente.getInt("versao", 0);
+                new File(getContext().getCacheDir(), "atualizacao/android-v" + versao + ".apk").delete();
+            }
+            // O extra foi introduzido no SDK 36.1. O jogo também compila com o SDK 36.0.
+            boolean bloqueio = retorno.hasExtra("android.content.pm.extra.DEVELOPER_VERIFICATION_FAILURE_REASON");
+            concluir().reject("O Android não concluiu a atualização.", InstalacaoApk.codigoDeFalha(status, bloqueio));
+        }
+        return true;
     }
 }

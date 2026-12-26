@@ -6,7 +6,7 @@ vi.mock('../../src/ui/icones', () => ({ icone: vi.fn() }));
 vi.mock('../../src/ui/servidor-menu', () => ({ criarCampoServidor: vi.fn() }));
 const plugin = vi.hoisted(() => ({
   atualizar: vi.fn<(opcoes: { versao: number }) => Promise<void>>(),
-  addListener: vi.fn<(evento: string, ouvir: (dados: { percentual: number }) => void) => Promise<{ remove: () => Promise<void> }>>(),
+  addListener: vi.fn<(evento: string, ouvir: (dados: { percentual?: number; bytesRede?: number }) => void) => Promise<{ remove: () => Promise<void> }>>(),
 }));
 vi.mock('@capacitor/core', () => ({ registerPlugin: (nome: string) => nome === 'AtualizacaoApp' ? plugin : undefined }));
 const abrir = vi.hoisted(() => vi.fn<() => Promise<void>>());
@@ -75,6 +75,8 @@ it('o menu baixa pelo Android, mantém o progresso ao voltar e reconsulta a vers
   await vi.waitFor(() => { expect(plugin.atualizar).toHaveBeenCalledWith({ versao: 987 }); });
   expect(botao.disabled).toBe(true);
   const ouvir = plugin.addListener.mock.calls.find(([evento]) => evento === 'progresso')?.[1];
+  ouvir?.({ bytesRede: 3921540 });
+  expect(textos.some(t => t.textContent.includes('4 MB do APK'))).toBe(true);
   ouvir?.({ percentual: 37 });
   pagina.dispatchEvent(new Event('visibilitychange'));
   expect(fetch).toHaveBeenCalledTimes(3);
@@ -91,7 +93,8 @@ it('o menu baixa pelo Android, mantém o progresso ao voltar e reconsulta a vers
   expect(remove).toHaveBeenCalledTimes(1);
   buscar.mockResolvedValueOnce(publicacao(1068));
   botao.dispatchEvent(new Event('click'));
-  await vi.waitFor(() => { expect(botao.textContent).toBe('Abrir instalador'); });
+  await vi.waitFor(() => { expect(botao.hidden).toBe(true); });
+  expect(textos.some(t => t.textContent === 'Jogo atualizado.')).toBe(true);
   expect(remove).toHaveBeenCalledTimes(2);
   expect(plugin.atualizar).toHaveBeenCalledTimes(2);
   expect(plugin.atualizar).toHaveBeenLastCalledWith({ versao: 1068 });
@@ -100,12 +103,13 @@ it('o menu baixa pelo Android, mantém o progresso ao voltar e reconsulta a vers
 it('preserva a versão conhecida ao reabrir o instalador mesmo sem conexão', async () => {
   const { botoes, buscar } = prepararMenu();
   buscar.mockRejectedValue(new Error('offline'));
-  plugin.atualizar.mockResolvedValue(undefined);
+  plugin.atualizar.mockRejectedValueOnce(Object.assign(new Error(), { code: 'CANCELADO' })).mockResolvedValueOnce(undefined);
   criarAvisoDeAtualizacao({ versao: 1068, urlApk: '' });
   const botao = await vi.waitUntil(() => botoes.find(e => e.textContent === 'Atualizar'));
   for (let i = 0; i < 2; i++) {
     botao.dispatchEvent(new Event('click'));
     await vi.waitFor(() => { expect(botao.disabled).toBe(false); });
+    if (i === 0) expect(botao.textContent).toBe('Abrir instalador');
     expect(plugin.atualizar).toHaveBeenLastCalledWith({ versao: 1068 });
   }
   expect(plugin.atualizar).toHaveBeenCalledTimes(2);
@@ -124,7 +128,21 @@ it('oferece o APK oficial se a consulta manual falha, sem disparar download sozi
   expect(abrir).not.toHaveBeenCalled();
 });
 
-it.each([['ESPACO', 'Libere espaço'], ['ASSINATURA', 'assinatura']])('explica %s sem induzir um segundo download', async (code, mensagem) => {
+it('só baixa o APK completo após um segundo toque, específico para aquela versão', async () => {
+  const { botoes } = prepararMenu();
+  plugin.atualizar.mockRejectedValueOnce(Object.assign(new Error(), { code: 'COMPLETO' })).mockResolvedValueOnce(undefined);
+  criarAvisoDeAtualizacao({ versao: 1068, urlApk: '' });
+  const botao = await vi.waitUntil(() => botoes.find(e => e.textContent === 'Atualizar'));
+  botao.dispatchEvent(new Event('click'));
+  await vi.waitFor(() => { expect(botao.textContent).toBe('Baixar APK completo'); });
+  expect(plugin.atualizar).toHaveBeenCalledTimes(1);
+  expect(plugin.atualizar).toHaveBeenCalledWith({ versao: 1068 });
+  botao.dispatchEvent(new Event('click'));
+  await vi.waitFor(() => { expect(plugin.atualizar).toHaveBeenLastCalledWith({ versao: 1068, completo: true }); });
+});
+
+it.each([['ESPACO', 'Libere espaço'], ['ASSINATURA', 'assinatura'], ['INCOMPATIVEL', 'incompatível'],
+  ['BLOQUEADO', 'bloqueou'], ['CONFLITO', 'conflito']])('explica %s sem induzir um segundo download', async (code, mensagem) => {
   const { botoes, textos } = prepararMenu();
   plugin.atualizar.mockRejectedValueOnce(Object.assign(new Error(), { code }));
   criarAvisoDeAtualizacao({ versao: 1068, urlApk: '', bytes: 496204486 });

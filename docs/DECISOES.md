@@ -2382,15 +2382,27 @@ O botão **Atualizar** no menu inicia o download no cache privado. O plugin Andr
 e abre o instalador do sistema. O jogador confirma a atualização. A primeira troca de um APK de teste pelo oficial
 continua exigindo a migração acima. A chave é permanente e o script de criação não deve ser repetido.
 
-**Revisão de 26/12/2026.** A atualização usa o APK completo e aceita saltar versões oficiais. O menu volta a
+**Revisão de 26/12/2026.** A atualização aceita saltar versões oficiais. O menu volta a
 consultar ao retomar, a cada cinco minutos e antes de baixar. A busca manual também fica em Tutoriais e updates.
 Se a consulta manual ou o download falhar, o navegador pode abrir o mesmo link oficial do QR. O instalador do
 Android continua responsável pela confirmação. Não remova uma instalação oficial para atualizar.
 
-O plugin guarda o download parcial por versão no cache privado. Para retomar, pede o restante com `Range` e
+O workflow gera `dungeons-arena.indice.gz` a partir dos bytes do APK já assinado. O formato DDA1 inclui os
+cabeçalhos ZIP, o rodapé com assinatura, o tamanho e o SHA-256 dos dados comprimidos de cada entrada e do APK
+inteiro. O plugin consulta os índices da versão instalada e da desejada. Reutiliza trechos locais que têm o
+mesmo hash, baixa intervalos de mudanças próximas juntos e verifica o SHA-256 do resultado. O primeiro salto
+a partir de um app que ainda não conhece esse formato usa o APK completo. Se faltar um índice, se a reconstrução
+falhar ou se a economia for pequena, o jogador pode escolher baixar o APK inteiro. O aparelho ainda precisa de
+espaço para reconstruir o APK e para o instalador.
+
+O plugin guarda o download parcial por versão no cache privado. Para retomar o APK inteiro, pede o restante com `Range` e
 `If-Range`, confere o ETag forte e os limites da resposta e recomeça se o arquivo mudou. O tempo limite é por
 inatividade da conexão. A validação de pacote, versão e certificado vale também para o APK recuperado do cache.
 Ao iniciar, o jogo libera os APKs de versões já instaladas. O cache pode ser removido pelo próprio Android.
+
+O app copia o APK verificado para uma sessão de `PackageInstaller` antes de pedir a confirmação. O receptor
+privado distingue cancelamento, bloqueio, conflito, arquivo inválido, incompatibilidade e falta de espaço.
+O jogo só sinaliza sucesso quando o Android o confirma. Se o processo for substituído, vale a versão do app reaberto.
 
 ## D-089 — Identidade do Aventureiro, do Mago e do Arqueiro (marco 22, 23/10/2026)
 

@@ -1583,6 +1583,8 @@ body.toque .botao-habilidade .tecla {
   margin: 0;
 }
 
+.aviso-atualizacao button[hidden] { display: none; }
+
 .apk-oficial {
   min-height: 44px;
   border: 0;

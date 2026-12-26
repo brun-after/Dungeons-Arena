@@ -88,22 +88,26 @@ export async function abrirApkOficial(): Promise<void> {
 }
 
 interface AtualizacaoApp {
-  atualizar(opcoes: { versao: number }): Promise<void>;
-  addListener(evento: 'progresso', aoProgredir: (dados: { percentual: number }) => void): Promise<PluginListenerHandle>;
+  atualizar(opcoes: { versao: number; completo?: boolean }): Promise<void>;
+  addListener(evento: 'progresso', aoProgredir: (dados: { percentual?: number; bytesRede?: number }) => void): Promise<PluginListenerHandle>;
 }
 
 let plugin: AtualizacaoApp | undefined;
 
 /** A ponte recebe só a versão. O destino e a validação do pacote ficam no Android. */
-export async function baixarAtualizacao(versao: number, aoProgredir: (percentual: number) => void): Promise<void> {
+export async function baixarAtualizacao(versao: number, aoProgredir: (percentual: number) => void,
+  aoDimensionar?: (bytes: number) => void, completo = false): Promise<void> {
   if (!ehAppNativo() || !Number.isInteger(versao) || versao <= versaoDoApp() || versaoDoApp() === 0) {
     throw new Error('Versão indisponível');
   }
   const { registerPlugin } = await import('@capacitor/core');
   plugin ??= registerPlugin<AtualizacaoApp>('AtualizacaoApp');
-  const evento = await plugin.addListener('progresso', ({ percentual }) => { aoProgredir(percentual); });
+  const evento = await plugin.addListener('progresso', ({ percentual, bytesRede }) => {
+    if (bytesRede !== undefined) aoDimensionar?.(bytesRede);
+    if (percentual !== undefined) aoProgredir(percentual);
+  });
   try {
-    await plugin.atualizar({ versao });
+    await plugin.atualizar(completo ? { versao, completo } : { versao });
   } finally {
     await evento.remove().catch(() => undefined);
   }

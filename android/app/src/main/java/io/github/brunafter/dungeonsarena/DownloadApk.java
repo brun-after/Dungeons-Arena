@@ -18,12 +18,13 @@ import javax.net.ssl.HttpsURLConnection;
 
 /** O JavaScript só escolhe a versão. Nem a origem nem o caminho vêm da WebView. */
 final class DownloadApk {
-    private static final long LIMITE = 768L * 1024 * 1024;
+    static final long LIMITE = 768L * 1024 * 1024;
     private static final Pattern INTERVALO = Pattern.compile("bytes ([0-9]{1,10})-([0-9]{1,10})/([0-9]{1,10})");
     private static final Pattern ARQUIVO = Pattern.compile("android-v([0-9]{1,10})(?:\\.parcial)?\\.apk(?:\\.etag)?");
     private static final String RELEASES = "https://github.com/brun-after/Dungeons-Arena/releases/download/";
 
     static final class SemEspaco extends IOException {}
+    static final class RequerCompleto extends IOException {}
 
     /** Ao iniciar libera APKs já instalados. Só ao pedir outro download descarta parciais de outras versões. */
     static void limparCache(File pasta, long instalada, int alvo) {
@@ -43,6 +44,10 @@ final class DownloadApk {
     static URL endereco(int versao) throws IOException {
         if (versao <= 0) throw new IOException();
         return new URL(RELEASES + "android-v" + versao + "/dungeons-arena.apk");
+    }
+
+    static URL enderecoIndice(int versao) throws IOException {
+        return new URL(endereco(versao), "dungeons-arena.indice.gz");
     }
 
     static URL destino(String local) throws IOException {
@@ -77,6 +82,65 @@ final class DownloadApk {
         return etag != null && etag.matches("\"[!#-~]{1,200}\"");
     }
 
+    static void baixar(int versao, File arquivo, IntConsumer progresso, File instalado,
+                       int versaoInstalada, IntConsumer tamanhoRede, boolean completo) throws IOException {
+        if (!completo) {
+            if (instalado == null || !instalado.isFile()) throw new RequerCompleto();
+            IndiceApk novo = indice(versao);
+            IndiceApk base = novo == null ? null : indice(versaoInstalada);
+            if (base != null) {
+                try {
+                    if (novo.montar(base, instalado, arquivo, new Faixas(versao, novo.tamanho), progresso, tamanhoRede)) return;
+                } catch (SemIntervalos e) { throw new RequerCompleto(); }
+            }
+            throw new RequerCompleto();
+        }
+        tamanhoRede.accept(-1);
+        baixar(versao, arquivo, progresso);
+    }
+
+    private static IndiceApk indice(int versao) throws IOException {
+        HttpsURLConnection conexao = abrir(enderecoIndice(versao), null, null);
+        try {
+            if (conexao.getResponseCode() == 404) return null;
+            if (conexao.getResponseCode() != 200 || conexao.getContentLengthLong() > 12 * 1024 * 1024) throw new IOException();
+            return IndiceApk.ler(conexao.getInputStream(), versao);
+        } finally {
+            conexao.disconnect();
+        }
+    }
+
+    private static final class SemIntervalos extends IOException {}
+
+    private static final class Faixas implements IndiceApk.Fonte {
+        private URL url;
+        private final int total;
+
+        Faixas(int versao, int total) throws IOException {
+            url = endereco(versao);
+            this.total = total;
+        }
+
+        @Override
+        public InputStream abrir(int inicio, int fim) throws IOException {
+            String limites = inicio + "-" + (fim - 1);
+            HttpsURLConnection conexao = DownloadApk.abrir(url, "bytes=" + limites, null);
+            try {
+                int status = conexao.getResponseCode();
+                if (status == 200) throw new SemIntervalos();
+                if (status != 206 || !("bytes " + limites + "/" + total).equals(conexao.getHeaderField("Content-Range"))
+                    || (conexao.getContentLengthLong() >= 0 && conexao.getContentLengthLong() != fim - inicio)) {
+                    throw new IOException();
+                }
+                url = conexao.getURL(); // CDN já validado, só nesta tentativa.
+                return conexao.getInputStream(); // o chamador fecha após ler a faixa
+            } catch (IOException e) {
+                conexao.disconnect();
+                throw e;
+            }
+        }
+    }
+
     static void baixar(int versao, File arquivo, IntConsumer progresso) throws IOException {
         long antes = arquivo.length();
         String etag = identificador(arquivo);
@@ -94,7 +158,16 @@ final class DownloadApk {
     }
 
     private static void transferir(int versao, File arquivo, String etag, IntConsumer progresso) throws IOException {
-        URL url = endereco(versao);
+        String faixa = etag != null ? "bytes=" + arquivo.length() + "-" : null;
+        HttpsURLConnection conexao = abrir(endereco(versao), faixa, etag);
+        try {
+            receber(conexao, arquivo, etag, progresso);
+        } finally {
+            conexao.disconnect();
+        }
+    }
+
+    private static HttpsURLConnection abrir(URL url, String faixa, String etag) throws IOException {
         for (int salto = 0; salto <= 1; salto++) {
             HttpsURLConnection conexao = (HttpsURLConnection) url.openConnection();
             try {
@@ -103,21 +176,21 @@ final class DownloadApk {
                 conexao.setReadTimeout(30_000);
                 conexao.setUseCaches(false);
                 conexao.setRequestProperty("Accept-Encoding", "identity");
-                if (etag != null) {
-                    conexao.setRequestProperty("Range", "bytes=" + arquivo.length() + "-");
-                    conexao.setRequestProperty("If-Range", etag);
-                }
+                if (faixa != null) conexao.setRequestProperty("Range", faixa);
+                if (etag != null) conexao.setRequestProperty("If-Range", etag);
                 int status = conexao.getResponseCode();
                 if (salto == 0 && (status == 301 || status == 302 || status == 303 || status == 307 || status == 308)) {
                     url = destino(conexao.getHeaderField("Location"));
+                    conexao.disconnect();
                     continue;
                 }
-                receber(conexao, arquivo, etag, progresso);
-                return;
-            } finally {
+                return conexao;
+            } catch (IOException | RuntimeException e) {
                 conexao.disconnect();
+                throw e;
             }
         }
+        throw new IOException();
     }
 
     static void receber(HttpURLConnection conexao, File arquivo, String etag, IntConsumer progresso) throws IOException {

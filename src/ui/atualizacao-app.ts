@@ -1,6 +1,14 @@
-import { t } from '../i18n';
+import { t, type ChaveTexto } from '../i18n';
 import { abrirApkOficial, baixarAtualizacao, procurarAtualizacao, versaoDoApp, type VersaoPublicada } from '../plataforma/atualizacao';
 import { ehAppNativo } from '../plataforma/nativo';
+
+const falhas = new Map<string, ChaveTexto>([
+  ['PERMISSAO', 'atualizacao.permissao'], ['ASSINATURA', 'atualizacao.assinatura'],
+  ['ESPACO', 'atualizacao.espaco'], ['INVALIDO', 'atualizacao.invalida'],
+  ['INSTALADOR', 'atualizacao.instalador'], ['CONFLITO', 'atualizacao.conflito'],
+  ['INCOMPATIVEL', 'atualizacao.incompativel'], ['BLOQUEADO', 'atualizacao.bloqueada'],
+  ['CANCELADO', 'atualizacao.cancelada'], ['COMPLETO', 'atualizacao.semDiferencial'],
+]);
 
 function alternativa(estado: HTMLElement): HTMLButtonElement {
   const botao = document.createElement('button');
@@ -21,10 +29,12 @@ export function criarAvisoDeAtualizacao(nova: VersaoPublicada) {
   aviso.className = 'aviso-atualizacao';
   aviso.setAttribute('role', 'status');
   const texto = document.createElement('p');
+  let solicitarCompleto = false;
   function exibir(alvo: VersaoPublicada) {
+    solicitarCompleto = false;
     nova = alvo;
     texto.textContent = t('atualizacao.disponivel', { versao: `1.0.${nova.versao}` })
-      + (nova.bytes ? ` · ${Math.ceil(nova.bytes / 1_000_000)} MB` : '');
+      + (nova.bytes ? ` · APK ${Math.ceil(nova.bytes / 1_000_000)} MB` : '');
   }
   exibir(nova);
   const botao = document.createElement('button');
@@ -38,6 +48,7 @@ export function criarAvisoDeAtualizacao(nova: VersaoPublicada) {
   function oferecer(alvo: VersaoPublicada) {
     if (botao.disabled || alvo.versao <= nova.versao) return;
     exibir(alvo);
+    botao.hidden = false;
     botao.textContent = t('atualizacao.baixar');
     dica.textContent = t('atualizacao.dica');
     navegador.hidden = true;
@@ -55,22 +66,22 @@ export function criarAvisoDeAtualizacao(nova: VersaoPublicada) {
       botao.textContent = t('atualizacao.preparando');
       dica.textContent = t('atualizacao.autorizacao');
       await baixarAtualizacao(nova.versao, (percentual) => {
-        botao.textContent = t('atualizacao.progresso', { percentual });
-        dica.textContent = t('atualizacao.aguarde');
-      });
-      botao.textContent = t('atualizacao.reabrir');
-      dica.textContent = t('atualizacao.confirmacao');
-      navegador.hidden = false;
+        botao.textContent = percentual === 100 ? t('atualizacao.instalando') : t('atualizacao.progresso', { percentual });
+        if (percentual === 100) dica.textContent = t('atualizacao.confirmacao');
+      }, bytes => {
+        dica.textContent = bytes < 0 ? t('atualizacao.completa') : bytes === 0 ? t('atualizacao.local')
+          : t('atualizacao.diferencial', { mb: Math.ceil(bytes / 1_000_000) });
+      }, solicitarCompleto);
+      botao.hidden = true;
+      texto.textContent = t('atualizacao.emDia');
+      dica.textContent = t('atualizacao.concluida');
     } catch (erro) {
-      const codigo = (erro as { code?: string } | null)?.code;
-      navegador.hidden = codigo === 'ASSINATURA' || codigo === 'ESPACO';
-      botao.textContent = t('atualizacao.repetir');
-      dica.textContent = t(codigo === 'PERMISSAO' ? 'atualizacao.permissao'
-        : codigo === 'ASSINATURA' ? 'atualizacao.assinatura'
-        : codigo === 'ESPACO' ? 'atualizacao.espaco'
-        : codigo === 'INVALIDO' ? 'atualizacao.invalida'
-        : codigo === 'INSTALADOR' ? 'atualizacao.instalador'
-        : 'atualizacao.erro');
+      const codigo = (erro as { code?: string } | null)?.code ?? '';
+      solicitarCompleto = codigo === 'COMPLETO' || (solicitarCompleto && codigo === 'DOWNLOAD');
+      navegador.hidden = ['ASSINATURA', 'ESPACO', 'BLOQUEADO', 'INCOMPATIVEL', 'CONFLITO'].includes(codigo);
+      botao.textContent = t(solicitarCompleto ? 'atualizacao.baixarCompleto'
+        : codigo === 'CANCELADO' ? 'atualizacao.reabrir' : 'atualizacao.repetir');
+      dica.textContent = t(falhas.get(codigo) ?? 'atualizacao.erro');
     } finally {
       botao.disabled = false;
     }

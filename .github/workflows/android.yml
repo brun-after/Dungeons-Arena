@@ -151,6 +151,43 @@ jobs:
           "$ferramentas/aapt" dump badging dungeons-arena.apk > pacote.txt
           grep -F "package: name='io.github.brunafter.dungeonsarena' versionCode='${VERSAO_APP}' versionName='1.0.${VERSAO_APP}'" pacote.txt
 
+      - name: Gerar índice para atualização diferencial do APK assinado
+        shell: bash
+        run: |
+          python3 -I - <<'PY'
+          import gzip, hashlib, mmap, os, struct, zipfile
+
+          versao = int(os.environ["VERSAO_APP"])
+          with open("dungeons-arena.apk", "rb") as arquivo, mmap.mmap(arquivo.fileno(), 0, access=mmap.ACCESS_READ) as apk:
+              tamanho = len(apk)
+              if not 0 < versao <= 2147483647 or not 0 < tamanho <= 768 * 1024**2:
+                  raise ValueError("Versão ou tamanho do APK inválido")
+              with zipfile.ZipFile(arquivo) as pacote:
+                  entradas = sorted((e for e in pacote.infolist() if e.compress_size > 0), key=lambda e: e.header_offset)
+              literais = tamanho - sum(e.compress_size for e in entradas)
+              if not 0 < len(entradas) <= 30000 or not 0 <= literais <= 8 * 1024**2:
+                  raise ValueError("APK fora dos limites do índice diferencial")
+
+              # DDA1: cabeçalho de 48 bytes + 40 bytes por entrada + lacunas e rodapé (até 12 MiB).
+              with gzip.open("dungeons-arena.indice.gz", "wb") as indice:
+                  indice.write(struct.pack(">4sii32si", b"DDA1", versao, tamanho, hashlib.sha256(apk).digest(), len(entradas)))
+                  anterior = 0
+                  for entrada in entradas:
+                      # Os tamanhos do nome e dos extras locais podem diferir dos do diretório central.
+                      pos = entrada.header_offset
+                      marca, nome, extras = struct.unpack_from("<4s22xHH", apk, pos)
+                      inicio = pos + 30 + nome + extras
+                      fim = inicio + entrada.compress_size
+                      if marca != b"PK\x03\x04" or pos < anterior or fim > tamanho:
+                          raise ValueError("Entrada ZIP inválida ou sobreposta")
+                      indice.write(struct.pack(">i", inicio - anterior))
+                      indice.write(apk[anterior:inicio])
+                      digest = hashlib.sha256(memoryview(apk)[inicio:fim]).digest()
+                      indice.write(struct.pack(">i32s", entrada.compress_size, digest))
+                      anterior = fim
+                  indice.write(apk[anterior:])  # Inclui assinatura e diretório central, sem prefixo.
+          PY
+
       - uses: actions/upload-artifact@v4
         with:
           name: dungeons-arena-apk
@@ -161,7 +198,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "android-v${VERSAO_APP}" dungeons-arena.apk \
+          gh release create "android-v${VERSAO_APP}" dungeons-arena.apk dungeons-arena.indice.gz \
             --repo "$GITHUB_REPOSITORY" --target "${GITHUB_SHA}" --latest \
             --title "Dungeons Dimensions · Android 1.0.${VERSAO_APP}" \
             --notes "Toque em Atualizar no menu e confirme no Android. Se o jogo antigo não oferecer a atualização, abra dungeons-arena.apk e escolha Atualizar. Você pode pular versões oficiais sem desinstalar. Se usa um APK de teste com assinatura diferente, confira primeiro o backup de cada personagem da Campanha na nuvem antes de remover a versão de teste."
