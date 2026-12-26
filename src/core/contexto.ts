@@ -635,14 +635,14 @@ export interface Balance {
   metas: {
     /** Os presets que contam como "inimigo comum". */
     comuns: string[];
-    comum: { golpesMin: number; golpesMax: number; tempoMinS: number; tempoMaxS: number };
+    comum: { golpesMin: number; golpesMax: number; tempoMinS: number; tempoMaxS: number; tempoMinSPorClasse?: Readonly<Record<string, number>> };
     aguenta: { golpesMin: number; golpesMax: number };
-    /** 25/12/2026 (D-247): `tempoMinSPorClasse` é o piso de quem derruba o primeiro chefe mais depressa. */
+    /** 25/12/2026 (D-247): os campos `...PorClasse` trocam o limite geral só para a classe citada (aqui, quem derruba o chefe mais depressa). */
     chefe: { tempoMinS: number; tempoMaxS: number; nivelJogador: number; nivelChefe: number; tempoMinSPorClasse?: Readonly<Record<string, number>> };
     /** D-188, adendo (20/11/2026): `tempoMinSPorClasse` baixa o piso de uma classe (nenhuma desde o Druida, D-223; o Mago desde a D-225, a Descarga). */
     pvpLivre: { tempoMinS: number; tempoMaxS: number; nivel: number; tempoMinSPorClasse?: Readonly<Record<string, number>> };
     avisoUtilMinMs: number;
-    grupo: { tempoMinPctDoSolo: number; tempoMaxPctDoSolo: number };
+    grupo: { tempoMinPctDoSolo: number; tempoMaxPctDoSolo: number; tempoMinPctPorClasse?: Readonly<Record<string, number>> };
     invocacao: { fatiaMinPct: number; fatiaMaxPct: number };
     /** Marco 17: na arena com a ficha inteira, a build focada e o equipado vencem a maioria dos duelos. */
     /**
@@ -650,9 +650,9 @@ export interface Balance {
      * patamar (nenhuma vence sempre: `focadaMinPct` a `focadaMaxPct`), porque os estilos premiam os dois caminhos.
      */
     /** Marco 39 (D-153): `niveisDispersa`, os níveis em que a focada enfrenta a dispersa (o generalista não fica para trás). */
-    build: { nivel: number; niveisDispersa: number[]; vitoriasMinPct: number; focadaMinPct: number; focadaMaxPct: number };
+    build: { nivel: number; niveisDispersa: number[]; vitoriasMinPct: number; focadaMinPct: number; focadaMaxPct: number; focadaMaxPctPorClasse?: Readonly<Record<string, number>> };
     /** Marco 28 (D-127): a luta nos níveis altos e o tempo do 30 ao 100 (em vezes o do 1 ao 30). */
-    nivelAlto: { niveis: number[]; vitoriasMinPct: number; tempoMinS: number; tempoMaxS: number; ritmoNiveis: number[]; razaoTempoMin: number; razaoTempoMax: number };
+    nivelAlto: { niveis: number[]; vitoriasMinPct: number; tempoMinS: number; tempoMaxS: number; ritmoNiveis: number[]; razaoTempoMin: number; razaoTempoMax: number; tempoMinSPorClasse?: Readonly<Record<string, number>> };
     /** Marco 30 (D-129): o ritmo das regiões do Mundo e o tempo dos covis de boss (tools/balanceamento/mundo.ts). */
     mundo: { regiaoVitoriasMinPct: number; covilGrupo: number; covilTempoMinS: number; covilTempoMaxS: number; covilSoloTempoMaxS: number };
   };

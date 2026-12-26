@@ -1,9 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.17 · **Data:** 25/12/2026
+**Versão:** 2.17 · **Data:** 26/12/2026
 
 > **Histórico**
-> - **2.17 (25/12/2026)** — D-237. Entra o registro do robô que joga o estilo de cada classe, já com as sete classes, a barra cheia e a medida de hordas do Mundo.
+> - **2.17 (26/12/2026)** — D-237. Entra o registro do robô que joga o estilo de cada classe, já com as sete classes, a barra cheia e a medida de hordas do Mundo. As dez metas que a D-247 estourou ganham limites novos.
 > - **2.16 (25/12/2026)** — D-247. O Necromante, o Arqueiro e o Druida acompanham as outras classes contra hordas, com regras próprias de cada um; o robô com o estilo de cada classe mede isso.
 > - **2.15 (25/12/2026)** — D-246. O bônus de dano do nível vira uma reta por classe até o 100, com a razão mudando em certos níveis; os mortos do Necromante e a vida das criaturas acompanham.
 > - **2.14 (25/12/2026)** — D-244. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
@@ -7064,10 +7064,26 @@ com a Chuva onde a horda vai estar e a dar o toque quando cercado, e o do Druida
 `npm run balancear` seguem com o robô de duelo.
 
 **As metas.** O primeiro chefe continua pedindo de 25 a 40 s, mas o piso desce para as duas classes que agora o derrubam mais
-depressa: 15 s para o Arqueiro (mede 17,7) e 18 s para o Druida (mede 20,6), em `metas.chefe.tempoMinSPorClasse`. A pedido do
-usuário, a conferência completa das metas ficou pausada nesta entrega: `npm run balancear` não foi rodado até o fim com estes
-números, o docs/BALANCEAMENTO.md ainda é o da D-246, e outras metas destas três classes podem acusar conflito quando a
-conferência voltar. A suíte completa de testes e o lint também ficaram para o CI.
+depressa: 15 s para o Arqueiro (mede 17,7) e 18 s para o Druida (mede 20,6), em `metas.chefe.tempoMinSPorClasse`.
+
+Adendo de 26/12/2026: a conferência do CI acusou mais dez metas, e o usuário pediu para ajustá-las aos números novos. O limite
+geral fica como estava; muda só o da classe citada, nos campos `...PorClasse`, com cerca de 10% de folga sobre o que ela mede
+(a do Necromante focado vai a 95%). A fatia do lobo não tem classe: é uma meta só.
+
+| Meta | Mede | Limite antigo | Limite novo |
+|---|---|---|---|
+| Comum do mesmo nível, Arqueiro (níveis 5 e 10) | 3 e 2,9 s | mínimo 3,5 s | mínimo 2,6 s |
+| Comum do mesmo nível, Necromante (nível 10) | 3,1 s | mínimo 3,5 s | mínimo 2,8 s |
+| Comum nos níveis altos, Arqueiro (nível 100) | 1,5 s | mínimo 2 s | mínimo 1,3 s |
+| Comum nos níveis altos, Druida (nível 100) | 1,9 s | mínimo 2 s | mínimo 1,7 s |
+| PvP Livre, Druida contra Druida | 3,5 s | mínimo 6 s | mínimo 3 s |
+| PvP Livre, Necromante contra Necromante | 5,7 s | mínimo 6 s | mínimo 5 s |
+| Primeiro chefe em dupla, Alquimista | 36% do tempo solo | mínimo 40% | mínimo 32% |
+| Necromante focado contra o disperso (nível 8) | 90,2% de vitórias | máximo 90% | máximo 95% |
+| Fatia do dano que vem do lobo (nível 5) | 10,2% | mínimo 15% | mínimo 9% |
+
+A meta do PvP do Druida só deixou de acusar: dois Druidas ainda se derrubam em cerca de metade do tempo que o modo pede para as
+outras classes. Se isso incomodar no jogo, o caminho é reduzir o dano dele no PvP.
 
 **Limites da medida.** Sem elites, sem árvores nem pedras no caminho e sem outra horda por perto. O dano destas três também
 sobe em duelo e contra chefe, que a medida de hordas não vê; quem cuida disso são as metas.
