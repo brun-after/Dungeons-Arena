@@ -85,6 +85,7 @@ import { criarLoja } from './loja';
 import { mirarPocao } from './pocoes';
 import { criarMochila } from './mochila';
 import { DadoD20 } from './dado';
+import { criarGuiaDaMira } from './guia-da-mira';
 import { botaoDoRetorno, controlesDeSkill, criarBarraHabilidades, seSegura } from './habilidades';
 import { teclaRecusa } from '../progression/habilidades-classe';
 import { criarSeletorBarra } from './seletor-barra';
@@ -344,7 +345,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const suporte = criarAlvoDeSuporte({ ctx, toque, estado: o.estado, jogador, cursor: sobreMapa => ponteiro.celulaDoCursor(sobreMapa), aoEscolher: (nome) => { hud.registrar(nome ? t('log.aliadoEscolhido', { nome }) : t('log.aliadoEsquecido')); } });
   const retorta = criarPainelRetorta(ui,ctx,suporte);
   const segura = (id: string) => seSegura(ctx, jogador(), id);
-  const controleSkill = controlesDeSkill(emitir, (id) => suporte.alvoPara(id) ?? golpeQuebravel.escudoSelecionado(), segura);
+  const guiaDaMira = criarGuiaDaMira({ ctx, estado: o.estado, jogador, emitir, rumoDoMouse: ev => ponteiro.rumoDoMouse(ev) }); /* D-253 */ const controleSkill = controlesDeSkill(emitir, (id) => suporte.alvoPara(id) ?? golpeQuebravel.escudoSelecionado(), segura, guiaDaMira.fechar);
   const movToque = criarMovimentoToque({ ctx, estado: o.estado, jogador, emitir, teclas: !toque, cursor: sobreMapa => ponteiro.celulaDoCursor(sobreMapa), rumoDoMouse: ev => ponteiro.rumoDoMouse(ev), avisar: (texto) => { mostrarAviso(ui, texto, 1500); } });
   // Toque ou clique num hostil seleciona e trava o alvo (no travado, destrava: D-065); no chão, mira o frasco em preparo ou anda.
   const golpeQuebravel = criarGolpeNoQuebravel({ ctx, estado: o.estado, jogador, emitir });
@@ -665,7 +666,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
         };
       });
     }
-    ponteiro.atualizar(q.agoraMs); cliques.atualizar(performance.now());
+    ponteiro.atualizar(q.agoraMs); cliques.atualizar(performance.now()); guiaDaMira.atualizar();
     golpeQuebravel.atualizar(performance.now());
     centralizar.marcar(camera.estaSolta);
     atualizarTecnicas(j, estado.tick);
@@ -778,7 +779,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     mundo, tocarObjeto: cliques.tocarObjeto, celulaDoCursor: () => ponteiro.celulaDoCursor(),
     desmontar: () => {
       preparo.destruir();
-      ponteiro.desligar();
+      ponteiro.desligar(); guiaDaMira.desligar();
       paineisParty.limpar(); perf?.desligar();
       mochila.destruir(); teclado.desligar(); barra.soltar(); suporte.destruir(); movToque.desligar();
       encerrarSessaoDeTela();

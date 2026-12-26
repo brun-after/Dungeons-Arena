@@ -130,13 +130,16 @@ export class BotDeDuelo {
       const retorta = alquimista(eu);
       const comando = retorta ? this.formula(estado,ctx,eu,alvo,distancia) : null;
       if (comando) cmds.push(comando);
-      for (const id of comando ? [] : this.ordemDaBarra(estado, ctx, eu, alvo)) {
+      const ordem = comando ? [] : this.ordemDaBarra(estado, ctx, eu, alvo);
+      // D-253: com todas as skills de classe à espera dos básicos (ou da recarga), a comum entra entre um e outro.
+      const soComuns = ordem.every((id) => !precisaoDe(ctx, eu, id) || recargaRestante(estado, eu.id, id) > 0);
+      for (const id of ordem) {
         if (retorta && formulaDe(id)) continue;
         // D-251: contra monstros, puxe a corda inteira e aproveite os básicos. Contra jogadores,
         // use o toque e absorva a ponta antes que o alvo saia da linha, sem cancelar um básico em curso.
         if (eu.flechasProntas?.length && distancia <= alcanceBasico) {
           if (alvo.arquetipo !== 'jogador' || eu.acao) break;
-          if (!precisaoDe(ctx, eu, id) || eu.flechasProntas.some(f => f.id === id)) continue;
+          if (!precisaoDe(ctx, eu, id) ? !soComuns : eu.flechasProntas.some(f => f.id === id)) continue;
         }
         const h = habilidadeDoAtor(ctx, eu, id);
         if (!h || h.passiva || recargaRestante(estado, eu.id, h.id) > 0 || eu.mana < custoDaHabilidade(ctx, eu, h).custoMana) continue;

@@ -102,6 +102,41 @@ describe('Mira de precisão', () => {
     expect(j.direcao).toBe('parado');
   });
 
+  it('D-253: o mouse conduz a linha na hora, e ela fica onde ele aponta', () => {
+    const { j, tick, correr, pressao } = cena([['a', 25, 20], ['b', 20, 15]]);
+    tick(pressao('flecha_perfurante', 'iniciar'));
+    correr(300);
+    tick({ t: 'guiarMira', dx: 100, dy: -995 });
+    expect(j.miraPrecisao).toMatchObject({ guia: 'mouse', alvoId: null, rumoX: 100, rumoY: -995 });
+    // Perto do inimigo ela não gruda: quem mira é o jogador.
+    correr(400);
+    expect(j.miraPrecisao).toMatchObject({ guia: 'mouse', rumoX: 100, rumoY: -995 });
+    tick(pressao('flecha_perfurante', 'soltar'));
+    expect(j.acao?.tiro).toMatchObject({ rumoX: 100, rumoY: -995, alvoId: null });
+  });
+
+  it('D-253: o direcional em uso ganha do mouse; preso desde antes, só faz andar e não atrapalha', () => {
+    const { j, tick, correr, pressao } = cena();
+    const norte: Comando = { t: 'mover', dir: 'N' };
+    tick(norte);
+    correr(100);
+    tick(pressao('flecha_perfurante', 'iniciar'));
+    tick({ t: 'guiarMira', dx: 0, dy: 1000 }, norte);
+    expect(j.miraPrecisao).toMatchObject({ guia: 'mouse', rumoX: 0, rumoY: 1000 });
+    tick({ t: 'mover', dir: 'O' });
+    tick({ t: 'guiarMira', dx: 1000, dy: 0 });
+    expect(j.miraPrecisao?.guia).toBe('mao');
+    correr(1000);
+    expect(j.miraPrecisao).toMatchObject({ rumoX: -1000, rumoY: 0 });
+    tick({ t: 'mover', dir: 'parado' });
+    tick({ t: 'guiarMira', dx: 1000, dy: 0 });
+    expect(j.miraPrecisao).toMatchObject({ guia: 'mouse', rumoX: 1000, rumoY: 0 });
+    // Sem mira, o rumo do mouse não faz nada.
+    tick(pressao('flecha_perfurante', 'cancelar'));
+    tick({ t: 'guiarMira', dx: 0, dy: 1000 });
+    expect(j.miraPrecisao).toBeNull();
+  });
+
   it('a linha solta gruda em quem está perto dela', () => {
     const { j, tick, correr, pressao } = cena([['a', 25, 20], ['b', 20, 15]]);
     j.alvoSelecionado = 'a';

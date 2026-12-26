@@ -1,4 +1,5 @@
 import { novaMemoria } from '../combat/estado-tatico';
+import { largarPontas } from '../combat/flechas';
 // Troca de fase da campanha (§2.1 "Transições", §3.5). Marco 10A-1 (14/10/2026), D-052.
 // Pura: recebe o registro atual e devolve o da fase nova. A fase que fica para trás é guardada sem
 // o jogador (e sem as invocações dele) em `fasesVisitadas`; a de destino volta de lá, se já foi
@@ -106,6 +107,9 @@ export function avancarFase(r: RegistroProgresso, destino: DestinoDaTransicao, a
   const jogador = jogadorDoSave(r.estado);
   if (!jogador) throw new Error('save sem jogador');
   const deixada = clonarEstado(r.estado);
+  // D-253: as pontas da corda não voltam; na fase guardada fica só a recarga normal das skills delas.
+  const antes = jogadorDoSave(deixada);
+  if (antes) largarPontas(deixada, antes);
   deixada.entidades = deixada.entidades.filter((e) => e.id !== jogador.id && e.invocacao?.donoId !== jogador.id);
   deixada.projeteis = [];
   if (deixada.encantos) deixada.encantos = deixada.encantos.filter(c => c.donoId !== jogador.id);

@@ -13,6 +13,12 @@ export interface Nota {
 // Lista editorial pública. Cada mudança tem identidade própria, mesmo na mesma versão.
 // Não incluir segredos nem notas técnicas no cliente. Ver docs/TUTORIAIS.md.
 export const notas: readonly Nota[] = [
+  { id:'arqueiro-recarga-espera', data:'26/12/2026', tema:'arqueiro', licao:'flechas',
+    texto:'A recarga das habilidades de classe só começa depois que você usa os ataques básicos que elas modificaram. Se não usar, o efeito some no dobro do tempo da recarga e a habilidade volta pronta. E as flechas da mira não param mais em barris, ervas e outras coisas do campo.' },
+  { id:'arqueiro-mira-no-mouse', data:'26/12/2026', tema:'arqueiro', licao:'tiro',
+    texto:'A mira das habilidades de classe agora também segue o mouse. Se você usar o direcional, é ele que move a linha.' },
+  { id:'arqueiro-veu-do-espelho', data:'26/12/2026', tema:'arqueiro', licao:'espelho',
+    texto:'A Linha do Espelho ganhou um visual novo e nasce bem perto de você: entre você e o alvo em combate, ou para onde o mouse aponta fora dele.' },
   { id:'arqueiro-mira-de-precisao', data:'26/12/2026', tema:'arqueiro', licao:'tiro',
     texto:'Segure uma habilidade de classe para mirar e solte para atirar. A linha segue o alvo, o direcional a move, e cada habilidade agora tem um tiro próprio.' },
   { id:'arqueiro-flecha-herdeira', data:'26/12/2026', tema:'arqueiro', licao:'herdeira',

@@ -76,7 +76,8 @@ const TOQUE_LONGO_MS = 550;
 export const seSegura = (ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, e: Entidade | undefined, id: string): boolean =>
   id === 'chuva_de_flechas' || (!!e && !!precisaoDe(ctx, e, id));
 
-export function controlesDeSkill(emitir: (cmd: Comando) => void, alvoPara: (id: string) => string | Celula | null | undefined, segura: (id: string) => boolean) {
+/** `antesDeSoltar`: o último rumo do mouse sai junto com o tiro (guia-da-mira.ts, D-253). */
+export function controlesDeSkill(emitir: (cmd: Comando) => void, alvoPara: (id: string) => string | Celula | null | undefined, segura: (id: string) => boolean, antesDeSoltar?: () => void) {
   type Soltar = (cancelar?: boolean) => void;
   let ativa: Soltar | undefined;
   function usar(id: string): Soltar | undefined {
@@ -90,6 +91,7 @@ export function controlesDeSkill(emitir: (cmd: Comando) => void, alvoPara: (id: 
     const soltar: Soltar = (cancelar) => {
       if (ativa !== soltar) return;
       ativa = undefined;
+      if (!cancelar) antesDeSoltar?.();
       emitir({ t: 'usarHabilidade', id, pressao: cancelar ? 'cancelar' : 'soltar' });
     };
     ativa = soltar;

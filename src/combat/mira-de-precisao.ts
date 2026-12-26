@@ -3,7 +3,8 @@
 // linha. Solto, o tiro sai pela linha (a ação leva o `tiro`), com uma lentidão leve; o toque rápido sai na hora, no alvo.
 // - segurar estica o alcance até `cargaMs`; daí em diante o tiro é `pleno` (a versão forte da forma da skill);
 // - iniciar confere os recursos sem cobrar, soltar cobra e cancelar não custa nada;
-// - o direcional que já estava preso não toma a linha: só quando muda de rumo ou é apertado de novo.
+// - o direcional que já estava preso não toma a linha: só quando muda de rumo ou é apertado de novo;
+// - D-253: o mouse, quando se mexe, também a conduz (na hora, sem giro), e o direcional em uso ganha dele.
 // Roda igual no servidor e na predição do cliente (o giro por tick sai de `integrarEntidade`). Puro.
 
 import type { Celula, Dir8, EntidadeId } from '../core/comandos';
@@ -39,8 +40,8 @@ export interface MiraDePrecisao {
   de: number;
   ate: number;
   cargaTicks: number;
-  /** Quem conduz a linha: o alvo, o direcional ou ninguém (solta, à procura de um inimigo perto dela). */
-  guia: 'alvo' | 'mao' | 'solta';
+  /** Quem conduz a linha: o alvo, o direcional, o mouse ou ninguém (solta, à procura de um inimigo perto dela). */
+  guia: 'alvo' | 'mao' | 'mouse' | 'solta';
   alvoId: EntidadeId | null;
   /** O direcional preso desde antes da mira (0, 0 = nenhum): enquanto não mudar, ele só faz andar. */
   refX: number;
@@ -141,6 +142,13 @@ export function moverNaMira(ctx: Pick<ContextoSimulacao, 'balance'>, e: Entidade
   return true;
 }
 
+/** D-253 (26/12/2026): o mouse mexeu: a linha vai na hora para onde ele aponta e fica lá. O direcional em uso ganha dele. */
+export function guiarMira(e: Entidade, dx: number, dy: number): void {
+  const m = e.miraPrecisao, rumo = unitario(dx, dy);
+  if (!m || !rumo || m.guia === 'mao') return;
+  e.miraPrecisao = { ...m, rumoX: rumo.x, rumoY: rumo.y, guia: 'mouse', alvoId: null };
+}
+
 /** O toque no chão (`irPara`) durante a mira aponta a linha para lá e não muda o caminho de ninguém. */
 export function apontarNaMira(e: Entidade, ponto: Celula): boolean {
   const m = e.miraPrecisao;
@@ -174,7 +182,7 @@ function girado(x: number, y: number, destino: { x: number; y: number }, graus: 
   return { x: Math.round(Math.cos(a) * MIL), y: Math.round(Math.sin(a) * MIL) };
 }
 
-/** Um tick da linha: segue o alvo, obedece ao direcional ou, solta, procura quem está perto dela. */
+/** Um tick da linha: segue o alvo, obedece ao direcional, fica onde o mouse a pôs ou, solta, procura quem está perto. */
 export function girarMira(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dtMs: number): void {
   const m = e.miraPrecisao;
   if (!m) return;
@@ -182,7 +190,7 @@ export function girarMira(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidad
   let { guia } = m;
   let alvo = guia === 'alvo' && m.alvoId ? (buscarEntidade(estado, m.alvoId) ?? null) : null;
   if (alvo && !alvoOfensivoValido(estado, ctx, e, alvo)) alvo = null;
-  if (guia !== 'mao' && !alvo) {
+  if (guia !== 'mao' && guia !== 'mouse' && !alvo) {
     alvo = pertoDaLinha(estado, ctx, e, m);
     guia = alvo ? 'alvo' : 'solta';
   }

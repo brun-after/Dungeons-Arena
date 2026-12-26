@@ -115,8 +115,8 @@ export const cursos = {
     mecanicas: [
       iniciais.flecha_perfurante, iniciais.flecha_herdeira,
       { id:'flechas', titulo:'Combine dois preparos', alvo:'barra', treino:['flecha_perfurante','olho_de_aguia'],
-        texto:'O tiro de uma skill de classe absorve os preparos que já estão na corda. Use o Tiro carregado e, antes de disparar os básicos, o Olho da tempestade: a onda dele também arremessa. Os básicos fazem o mesmo e gastam uma carga de cada preparo.' },
-      { id:'espelho', titulo:'Dobrar os tiros', alvo:'movimento', texto:'Use a Linha do Espelho com um alvo escolhido: ela se abre do lado oposto a ele. Recue para trás dela e atire de volta. Cada projétil seu ou de um aliado que cruza a linha vira dois, com 60% da força cada um.' },
+        texto:'O tiro de uma skill de classe absorve os preparos que já estão na corda. Use o Tiro carregado e, antes de disparar os básicos, o Olho da tempestade: a onda dele também arremessa. Os básicos fazem o mesmo e gastam uma carga de cada preparo. A recarga de cada skill só começa quando o preparo dela acaba, então não deixe os básicos para depois.' },
+      { id:'espelho', titulo:'Dobrar os tiros', alvo:'movimento', texto:'Use a Linha do Espelho. Em combate, o véu nasce bem perto, entre você e o alvo: é só continuar atirando por ele. Fora de combate, ele se abre para onde o mouse aponta. Cada projétil seu ou de um aliado que cruza o véu vira dois, com 60% da força cada um.' },
       praticas.chuva_de_flechas,
       { id:'arsenal', titulo:'Tudo vira flecha', alvo:'barra', texto:'Na sua mão, qualquer arma ataca de longe. Espada, lança, machado e cajado disparam a aura deles, de ponta para o alvo, com os mesmos efeitos. O tomo dispara o projétil dele em forma de flecha.' },
     ],
