@@ -1,6 +1,7 @@
 import type { ContextoSimulacao } from '../../core/contexto';
 import { criarJogador } from '../../entities/fabrica';
 import { elemento as el } from '../menu-acessivel';
+import { buscaDeAtualizacao } from '../atualizacao-app';
 import { criarModal } from '../modal';
 import { janelaDeTreino } from '../treino/janela';
 import type { OpcoesSala } from '../treino/sala';
@@ -89,8 +90,10 @@ export function criarCentral(ctx: ContextoSimulacao, op: OpcoesSala, aoFechar: (
     lista.scrollTop = 0;
     if (tema === 'updates') {
       opcoes.append(seletor(true));
+      const busca = buscaDeAtualizacao();
+      if (busca) lista.append(busca);
       for (const n of notas) if (filtro === 'todos' || n.tema === filtro) lista.append(cartaoNota(n));
-      if (!lista.childElementCount) lista.append(el('p','','Nenhum update publicado para este personagem.'));
+      if (lista.childElementCount === (busca ? 1 : 0)) lista.append(el('p','','Nenhum update publicado para este personagem.'));
       return;
     }
     if (tema !== 'jogo') opcoes.append(seletor(false));

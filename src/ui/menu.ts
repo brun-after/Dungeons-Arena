@@ -4,49 +4,9 @@ import capa from '../assets/dungeons-portal.webp';
 import { t, type ChaveTexto } from '../i18n';
 import { icone } from './icones';
 import { criarCampoServidor } from './servidor-menu';
-import { baixarAtualizacao, procurarAtualizacao, versaoDoApp, type VersaoPublicada } from '../plataforma/atualizacao';
+import { procurarAtualizacao, versaoDoApp } from '../plataforma/atualizacao';
 import { ehAppNativo } from '../plataforma/nativo';
-
-/** Faixa no topo do menu: versão nova disponível, com o botão que baixa o APK. */
-function criarAvisoDeAtualizacao(nova: VersaoPublicada): HTMLElement {
-  const aviso = document.createElement('div');
-  aviso.className = 'aviso-atualizacao';
-  aviso.setAttribute('role', 'status');
-  const texto = document.createElement('p');
-  texto.textContent = t('atualizacao.disponivel', { versao: `1.0.${nova.versao}` });
-  const botao = document.createElement('button');
-  botao.type = 'button';
-  botao.className = 'botao-menu';
-  botao.textContent = t('atualizacao.baixar');
-  const dica = document.createElement('p');
-  dica.className = 'dica-atualizacao';
-  dica.textContent = t('atualizacao.dica');
-  async function atualizar(): Promise<void> {
-    botao.disabled = true;
-    botao.textContent = t('atualizacao.preparando');
-    dica.textContent = t('atualizacao.autorizacao');
-    try {
-      await baixarAtualizacao(nova.versao, (percentual) => {
-        botao.textContent = t('atualizacao.progresso', { percentual });
-        dica.textContent = t('atualizacao.aguarde');
-      });
-      botao.textContent = t('atualizacao.reabrir');
-      dica.textContent = t('atualizacao.confirmacao');
-    } catch (erro) {
-      const codigo = (erro as { code?: string } | null)?.code;
-      botao.textContent = t('atualizacao.repetir');
-      dica.textContent = t(codigo === 'PERMISSAO' ? 'atualizacao.permissao'
-        : codigo === 'INVALIDO' ? 'atualizacao.invalida'
-        : codigo === 'INSTALADOR' ? 'atualizacao.instalador'
-        : 'atualizacao.erro');
-    } finally {
-      botao.disabled = false;
-    }
-  }
-  botao.addEventListener('click', () => { void atualizar(); });
-  aviso.append(texto, botao, dica);
-  return aviso;
-}
+import { criarAvisoDeAtualizacao } from './atualizacao-app';
 
 /** Onde fica o menu (a raiz da web é a landing, D-205); os "Voltar ao menu" levam aqui. */
 export const ENDERECO_DO_MENU = './?jogar=1';
@@ -108,9 +68,26 @@ export function mostrarMenu(raiz: HTMLElement): void {
     rotulo.className = 'versao-app';
     rotulo.textContent = t('app.versao', { versao: `1.0.${versao}` });
     tela.append(rotulo);
+    let consultando = false;
+    function retomar(): void {
+      if (consultando || document.hidden) return;
+      consultando = true;
+      void procurarAtualizacao().then(nova => {
+        consultando = false;
+        if (nova) {
+          tela.prepend(criarAvisoDeAtualizacao(nova));
+          document.removeEventListener('visibilitychange', retomar);
+          clearInterval(intervalo);
+        } else if (nova === undefined) {
+          rotulo.textContent = t('atualizacao.consultarGuias');
+        } else {
+          rotulo.textContent = t('app.versao', { versao: `1.0.${versao}` });
+        }
+      });
+    }
+    document.addEventListener('visibilitychange', retomar);
+    const intervalo = setInterval(retomar, 5 * 60_000);
+    retomar();
   }
-  void procurarAtualizacao().then((nova) => {
-    if (nova) tela.prepend(criarAvisoDeAtualizacao(nova));
-  });
   raiz.append(tela);
 }

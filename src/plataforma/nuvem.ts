@@ -136,6 +136,8 @@ export function criarNuvemSupabase(url: string, chaveAnonima: string): Nuvem {
       await (await cliente).auth.signInWithOAuth({ provider: 'google', options: { redirectTo: volta } });
     },
     sair: async () => {
+      const { enviarAntesDeSair } = await import('./perfil-da-conta');
+      await enviarAntesDeSair().catch(() => undefined);
       guardarLista(null);
       await (await cliente).auth.signOut();
     },
