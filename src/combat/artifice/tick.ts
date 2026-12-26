@@ -1,5 +1,5 @@
 // Marco 63 (23/12/2026, D-239): o que a tecnomagia faz sozinha a cada tick, antes das mortes: as peças que quebram, o
-// desgaste das plantadas, as torres que batem, as auras, o ruído, as zonas, as máquinas e as trocas de piloto. Só passa
+// prazo de cada modo, as torres que batem, as auras, o ruído, as zonas, as máquinas e as trocas de piloto. Só passa
 // por quem tem `tecno`. Puro.
 
 import type { ContextoSimulacao } from '../../core/contexto';
@@ -17,15 +17,12 @@ import { celulaOcupada, chebyshev } from '../geometria';
 import { chaveDoAtor, habilidadeDoAtor } from '../perfil';
 import { construirEfeito } from '../registro-efeitos';
 import type { Montagem, Passiva } from './dados';
-import { desgastar, doGrupo, quebrarPecas, skillDaPeca, tirarPecas } from './construtos';
-import { artificeDe, consertar, daqui, ehMaquinaVazia, ehPlantado, enxugarTecno, integridadeDe, montagemDe, obraDe, passivaDe, tecnoDe, type EstadoTecno } from './estado';
+import { avisar, doGrupo, guardarParaTroca, processarGuardadas, quebrarPecas, skillDaPeca, tirarPecas } from './construtos';
+import { artificeDe, consertar, daqui, ehMaquinaVazia, ehPlantado, enxugarTecno, integridadeDe, montagemDe, obraDe, passivaDe, tecnoDe, tempoDaPeca, type EstadoTecno } from './estado';
 import { alvosPerto, atrasarAtaque, consertarPerto, doEstilo, golpesDeApoio } from './golpes';
 import { comandarMaquina } from './ia';
 import { cuidarDoPiloto, desabar, pousarDoSalto, receberPiloto } from './maquina';
 import { tirarDestrocos } from './sucata';
-
-/** O desgaste anda de meio em meio segundo, para não mandar um patch por tick. */
-const PASSO_DO_DESGASTE_MS = 500;
 
 /** Está na hora deste pulso? Guarda o próximo. */
 function pulsou(estado: EstadoJogo, t: EstadoTecno, nome: string, ms: number): boolean {
@@ -137,14 +134,18 @@ function cuidarDasPecas(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   const fora = pecas.filter((p) => !dono.habilidades.includes(skillDaPeca(ctx, p.peca)));
   if (fora.length > 0) quebrarPecas(estado, ctx, e, 'venceu', saida, (p) => fora.some((f) => f.peca === p.peca));
   if (!e.tecno?.pecas) return;
-  if (plantado) {
-    const passo = ticksDe(PASSO_DO_DESGASTE_MS);
-    if ((estado.tick - (pecas[0]?.desdeTick ?? 0)) % passo === 0) desgastar(estado, ctx, e, dono, passo);
-    if (e.hp <= 0) {
-      quebrarPecas(estado, ctx, e, 'venceu', saida);
-      return;
+  // Um encaixe pode perder só uma das peças. A outra mantém o prazo original.
+  for (const p of e.tecno.pecas) {
+    if (tempoDaPeca(p, plantado, estado.tick) > 0) continue;
+    if ((plantado ? p.corpoTicks : p.chaoTicks) > 0) {
+      tirarPecas(estado, ctx, e, (q) => q === p);
+      guardarParaTroca(dono, e, p);
+      avisar(estado, saida, 'guardou', e, dono.id, { pecas: [p.peca] });
+    } else {
+      quebrarPecas(estado, ctx, e, 'venceu', saida, (q) => q === p);
     }
   }
+  if (!t.pecas) return;
   passar(estado, ctx, e, t, saida);
   const m: Montagem | undefined = montagemDe(ctx, e);
   if (!m) return;
@@ -189,6 +190,7 @@ export function processarTecnomagia(estado: EstadoJogo, ctx: ContextoSimulacao, 
   for (const e of [...estado.entidades]) {
     const t = e.tecno;
     if (!t) continue;
+    if (t.guardadas) processarGuardadas(estado, ctx, e, saida);
     if (t.zonas) cuidarDasZonas(estado, ctx, e, t, saida);
     if (t.pecas) cuidarDasPecas(estado, ctx, e, t, saida);
     const m = t.maquina;

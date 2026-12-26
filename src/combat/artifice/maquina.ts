@@ -46,6 +46,7 @@ export function montarMaquina(estado: EstadoJogo, ctx: ContextoSimulacao, dono: 
   m.vida = m.vidaMax;
   m.fimTick = daqui(estado, r.duracaoMs + r.estilos.duracaoMs * pesoDoEstilo(m, 'engenheiro_de_campo'));
   const t = tecnoDe(dono);
+  delete t.guardadas;
   t.maquina = m;
   delete t.cargas;
   avisar(estado, saida, 'montou', dono, dono.id, { obra: obra.id, pecas: obra.pecas });
