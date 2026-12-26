@@ -214,7 +214,7 @@ export class EfeitosDeHabilidade {
       celulasDaForma(a.raio ? { ...h, raioArea: a.raio } : h, a.origem, a.mira, this.o.fase);
     if (h.politicaImpacto !== 'proprio' && !celulas.length) return;
     const centro = proprio || celulas.some(no => no.x === em.x && no.y === em.y) ? em : celulas.at(-1) ?? em;
-    resolver(this.o.diretor.cena(), ficha(h, a.preset), de, centro, corDe(h), a.raio ?? h.raioArea, celulas, 0, viajou, a.atorId);
+    resolver(this.o.diretor.cena(assinaturaDe(h), a.atorId), ficha(h, a.preset), de, centro, corDe(h), a.raio ?? h.raioArea, celulas, 0, viajou, a.atorId);
   }
 
   quadro(estado: EstadoJogo, agoraMs: number, posicao: (e: Entidade) => PontoVisual): void {

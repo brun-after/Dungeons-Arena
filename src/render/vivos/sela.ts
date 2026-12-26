@@ -11,6 +11,7 @@ import * as THREE from 'three';
 const LADOS = [['l', 1], ['r', -1]] as const;
 /** De quanto de lado a câmera vê o corpo para a perna de lá sumir (o produto do eixo lateral com a vista). */
 const DE_LADO = 0.3;
+const ESCONDIDA = 0.001;
 /** A coxa: para baixo, para fora (o flanco) e um pouco à frente; a canela, quase reta para baixo, um pouco atrás. */
 const COXA = { baixo: 0.3, fora: 0.6, frente: 0.65 };
 const CANELA = { baixo: 0.9, fora: 0.25, frente: -0.15 };
@@ -33,11 +34,19 @@ function apontar(osso: THREE.Object3D, filho: THREE.Object3D, alvo: THREE.Vector
   osso.updateMatrixWorld(true);
 }
 
+/**
+ * A perna que a sela escondeu volta ao tamanho dela. 26/12/2026 (D-248): só essa; a escala que a postura dá às pernas (a
+ * quimera do cervo, o Orango) vem do clipe e fica. Antes, todo quadro devolvia 1 e a perna saía comprida, com o pelo largo.
+ */
+function devolver(coxa: THREE.Object3D): void {
+  if (coxa.scale.x <= ESCONDIDA) coxa.scale.setScalar(1);
+}
+
 /** Posa as pernas na sela (ou as devolve ao normal, `montado` falso). `raiz`, o modelo já virado para onde vai. */
 export function posarNaSela(raiz: THREE.Object3D, montado: boolean, camera: THREE.Camera): void {
   const coxas = LADOS.map(([l]) => raiz.getObjectByName(`thigh_${l}`));
   if (!montado) {
-    for (const c of coxas) if (c && c.scale.x !== 1) c.scale.setScalar(1);
+    for (const c of coxas) if (c) devolver(c);
     return;
   }
   raiz.updateMatrixWorld(true);
@@ -52,7 +61,7 @@ export function posarNaSela(raiz: THREE.Object3D, montado: boolean, camera: THRE
     const canela = raiz.getObjectByName(`calf_${l}`);
     const pe = raiz.getObjectByName(`foot_${l}`);
     if (!coxa || !canela || !pe) return;
-    coxa.scale.setScalar(1);
+    devolver(coxa);
     // O lado de cada perna pela posição dela (sem confiar no nome do osso).
     const daqui = Math.sign(coxa.getWorldPosition(v()).sub(raiz.getWorldPosition(v())).dot(lado)) || sinal;
     const fora = lado.clone().multiplyScalar(daqui);
@@ -60,7 +69,7 @@ export function posarNaSela(raiz: THREE.Object3D, montado: boolean, camera: THRE
     apontar(canela, pe, v().addScaledVector(cima, -CANELA.baixo).addScaledVector(fora, CANELA.fora).addScaledVector(frente, CANELA.frente).normalize());
     // A perna está longe quando a vista vai na mesma direção do lado dela.
     const longe = daqui * deLado > DE_LADO;
-    if (longe) coxa.scale.setScalar(0.001);
+    if (longe) coxa.scale.setScalar(ESCONDIDA);
   });
   raiz.updateMatrixWorld(true);
 }

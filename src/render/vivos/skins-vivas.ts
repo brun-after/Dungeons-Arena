@@ -8,6 +8,9 @@ import { ALTURA_DO_CEIFADOR } from './skin-ceifador-medidas';
 import { vesteDaSombraRubra } from './skin-mago';
 import { vesteDoMagico } from './skin-magico';
 import { vesteDaMuseElf } from './skin-muse-elf';
+import { SKIN_ORANGO } from './druida/orango/skin';
+import { POSTURA_DO_ORANGO, vesteDoOrango } from './druida/orango/veste';
+import type { Postura } from './druida/ossos';
 
 export interface SkinViva {
   /** A classe dona (o rig e os clipes dela). */
@@ -24,6 +27,8 @@ export interface SkinViva {
    */
   voo?: boolean;
   veste: Veste;
+  /** 26/12/2026 (D-248): a postura e as proporções próprias, aplicadas aos clipes do rig (druida/ossos.ts). */
+  postura?: Postura;
   arma: { modelo: string; grau: number } | null;
 }
 
@@ -34,4 +39,6 @@ export const SKINS_VIVAS: Readonly<Record<string, SkinViva>> = {
   'aventureiro-magico': { classe: 'aventureiro', altura: 1.12, veste: vesteDoMagico, arma: null }, // de mãos livres: a magia é a cartola
   // 22/11/2026: a elfa miúda (15% mais baixa que o arqueiro e mais estreita) que voa nas asas de gelo
   'arqueiro-muse-elf': { classe: 'arqueiro', altura: 1.08 * 0.85, largura: 0.86, elevacao: 0.2, voo: true, veste: vesteDaMuseElf, arma: { modelo: 'arco_glacial', grau: 4 } },
+  // 26/12/2026 (D-248): o orangotango xamã do Druida; as formas dele são feitas de aura (druida/orango/)
+  [SKIN_ORANGO]: { classe: 'aventureiro', altura: 1.2, passada: 0.8, veste: vesteDoOrango, postura: POSTURA_DO_ORANGO, arma: { modelo: 'cajado_orango', grau: 4 } },
 };

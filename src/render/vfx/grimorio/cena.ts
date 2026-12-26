@@ -13,6 +13,7 @@ import { DT_MS } from '../../../core/loop';
 import { visualDe } from '../../visual-habilidade';
 import type { CenaVfx, P } from '../cena';
 import type { DiretorVfx } from '../diretor';
+import { assinaturaDe } from '../resolver';
 import { COR_DA_RUNA } from '../manifestacao-runa';
 import { comMateria, formaDe, type Forma } from './formas';
 import { pintar } from './pintar';
@@ -146,7 +147,7 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     const fonte = pos(ev.atorId);
     if (!fonte) return;
     const ms = (ev.lancamentoTick - ev.tick) * DT_MS;
-    const c = diretor.cena();
+    const c = diretor.cena(assinaturaDe(h), ev.atorId);
     const mira = { x: ev.alvoX, y: ev.alvoY };
     preparos.set(ev.acaoId, Math.max(ev.tick + 10, ev.lancamentoTick + 1));
     prepararForma(c, h, ms, () => preparos.has(ev.acaoId) ? c.ondeEsta(ev.atorId) : null,
@@ -162,11 +163,11 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
       }, () => { preparos.delete(ev.acaoId); },
       h.tags.includes('ultimate') ? ator?.estilo(ev.atorId) : undefined, fonte.preset);
   });
-  function noEvento(id: string | undefined, de: P | null, em: P | null, raio = 0.7): void {
+  function noEvento(id: string | undefined, de: P | null, em: P | null, raio = 0.7, autorId?: string): void {
     if (!id || !em) return;
     const h = buscar(id);
     if (!h || h.fenomeno) return;
-    resolver(diretor.cena(), ficha(h), de ?? em, em, corDe(h), raio);
+    resolver(diretor.cena(assinaturaDe(h), autorId), ficha(h), de ?? em, em, corDe(h), raio);
   }
   bus.on('invocou', ev => {
     noEvento(ev.habilidadeId, pos(ev.donoId), pos(ev.id));
@@ -199,8 +200,8 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
   });
   bus.on('formaMudou', ev => {
     const em = pos(ev.id);
-    if (ev.corpo) noEvento('forma_' + ev.corpo, em, em);
-    if (ev.doador) noEvento('peca_' + ev.doador, em, em);
+    if (ev.corpo) noEvento('forma_' + ev.corpo, em, em, undefined, ev.id);
+    if (ev.doador) noEvento('peca_' + ev.doador, em, em, undefined, ev.id);
   });
   const posturas = new Map<string, number>();
   bus.on('efeitoAplicado', ev => {
@@ -237,7 +238,7 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     // A etapa tem ficha própria e precede a reconstrução local da área.
     const centro = h.tipoArea === 'ao_redor' ? ev.origem : h.tipoArea === 'cone' ? ev.mira :
       ev.celulas.find(v => v.x === ev.mira.x && v.y === ev.mira.y) ?? ev.celulas.at(-1);
-    if (centro) resolver(diretor.cena(), ficha(h, fonte.preset), ev.origemVisual ?? ev.origem, centro, corDe(h), h.raioArea, ev.celulas, 0, false, ev.fonteId);
+    if (centro) resolver(diretor.cena(assinaturaDe(h), ev.fonteId), ficha(h, fonte.preset), ev.origemVisual ?? ev.origem, centro, corDe(h), h.raioArea, ev.celulas, 0, false, ev.fonteId);
   });
   bus.on('impacto', ev => {
     if (ev.falha || ev.imune || ev.absorveu || ev.giroDaArma) return;
@@ -254,7 +255,7 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     if (h.circulo || (ev.indice > 0 && !ev.saltoDeId)) return;
     const base = ficha(h);
     const f = ev.saltoDeId && base.visual ? { ...base, visual: { ...base.visual, figura: 'rede' as const } } : base;
-    resolver(diretor.cena(), f, de ?? em, em, corDe(h), 0.7, [], h.id.startsWith('basico_') ? ator?.tier(ev.fonteId) : 0,
+    resolver(diretor.cena(assinaturaDe(h), ev.fonteId), f, de ?? em, em, corDe(h), 0.7, [], h.id.startsWith('basico_') ? ator?.tier(ev.fonteId) : 0,
       !ev.saltoDeId && (h.politicaImpacto === 'projetil' || h.entrega?.cadencia === 'feixe'));
   });
   bus.on('movimentoClasse', ev => {

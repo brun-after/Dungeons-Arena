@@ -23,6 +23,7 @@ import { chaveDaOmbreira, ehOmbreira, montarOmbreira } from './ombreira-no-braco
 import { Liquidos, VIDRO_ALQUIMICO } from './retorta-viva';
 import { AcervoDaRetorta } from './materia-retorta';
 import { retortaAtiva, SinaisDaRetorta } from './sinais-retorta';
+import { golpearComCajado, repousarCajado, type CajadoEmPe } from './druida/orango/golpe-do-cajado';
 import { posarBracoDeApoio, animarEmpunhadura, faseDoGesto, gestoDoPedido, posarGesto } from './gesto-da-arma';
 import { abrirFolio } from './folio-equipado';
 import { clone as clonarComEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
@@ -81,7 +82,7 @@ export interface Ator {
   extras: THREE.Object3D[];
   /** As armas em pé e o giro delas no corpo (refeito a cada quadro, depois da pose). */
   folios: THREE.Group[];
-  emPe: { g: THREE.Object3D; giro: THREE.Quaternion }[];
+  emPe: CajadoEmPe[];
   originais: Map<THREE.Mesh, THREE.Material | THREE.Material[]>;
   /** 24/12/2026 (D-244): o corpo que a roupa esconde, com as peças que o cobrem, e as peças que são o próprio corpo. */
   cobertas: Map<THREE.Mesh, readonly THREE.Mesh[]>;
@@ -212,7 +213,7 @@ export class ElencoVivo {
     // As formas voadoras incluem a distância do chão. A envergadura também limita o tamanho.
     const forma = nome.startsWith('forma:') || nome.startsWith('forma_');
     const medida = forma ? Math.max(caixa.max.y, (caixa.max.x-caixa.min.x)*0.72, (caixa.max.z-caixa.min.z)*0.87) : caixa.max.y - caixa.min.y;
-    const escala = classe.altura / (medida || 1);
+    const escala = classe.escala ?? classe.altura / (medida || 1);
     for (const m of malhasDe(modelo)) {
       m.frustumCulled = false;
       // O chefe recolore o rig do monstro de origem (a cópia do material vale para todos os atores).
@@ -472,12 +473,25 @@ export class ElencoVivo {
       acao.setEffectiveWeight(peso);
       tocadas.push(acao);
     };
+    // 26/12/2026 (D-248): o Orango golpeia com o cajado por cima da pose parada (ou do passo, andando).
+    repousarCajado(a);
+    if (p.manejo) {
+      const andar = p.estado.startsWith('andar') ? a.base.pernas.get(classe.clipes.andar) : undefined;
+      const quieto = (andar ? a.base.tronco : a.base.clipes).get(classe.clipes.parado);
+      if (andar) tocar(andar, ((p.tempoMs % (760 * passo)) / (760 * passo)) * andar.duration);
+      if (quieto) tocar(quieto, ((p.tempoMs % 880) / 880) * quieto.duration);
+      a.mixer.update(0);
+      golpearComCajado(a, p, !!andar);
+      return;
+    }
     // A guarda: o golpe sai da pose parada no começo da carga e volta a ela no fim da volta (sem o estalo de trocar
     // de clipe; as espadadas da UAL começam e terminam com a espada em lugares diferentes).
     let guarda = 0;
     // O pé volta à pose apoiada antes de cada novo impulso do trampolim.
     if (p.estado === 'saltar' && p.quique !== undefined) guarda = 1 - p.quique;
-    if ((deGolpe || preparaMagia) && g) {
+    // 26/12/2026 (D-248): a forma que conjura em ciclo sai da pose parada no começo do preparo.
+    if (base === 'conjurar' && !preparaMagia && classe.conjuraEmCiclo && g?.preparo != null) guarda = 1 - saida(Math.min(1, g.preparo / 0.3));
+    else if ((deGolpe || preparaMagia) && g) {
       if (g.desdeMs === null) guarda = 1 - saida((g.preparo ?? 0) / 0.3);
       // A volta do autor já termina na guarda: só o fim dela se mistura com a pose parada (os pés e a empunhadura).
       else if (perfil.volta) guarda = fVolta === null ? 0 : Math.max(0, (fVolta - 0.72) / 0.28);
@@ -587,9 +601,9 @@ export class ElencoVivo {
     a.raiz.updateMatrixWorld(true);
     const corpo = a.raiz.getWorldQuaternion(new THREE.Quaternion());
     const osso = new THREE.Quaternion();
-    for (const { g, giro } of a.emPe) {
+    for (const { g, giro, golpe } of a.emPe) {
       g.parent?.getWorldQuaternion(osso);
-      g.quaternion.copy(osso.invert().multiply(corpo).multiply(giro));
+      g.quaternion.copy(osso.invert().multiply(corpo).multiply(golpe ?? giro));
       const gesto = peloGolpe(p.estado) || p.estado.endsWith('onjurar') ? gestoDoPedido(p) : undefined;
       if (gesto && g.parent?.name === (p.golpe?.esquerda?'hand_l':'hand_r')) {
         const {carga,solta}=faseDoGesto(p);
@@ -606,6 +620,7 @@ export class ElencoVivo {
   atualizar(a: Ator, p: PedidoVivo, origem: THREE.Vector3): void {
     this.vestir(a, p);
     this.posar(a, p);
+    CLASSES[p.modelo]?.aoPosar?.(a.raiz, p, performance.now());
     if (a.vento) avancarVento(a.vento.estado, a.vento.u, p.estado.startsWith('andar') || p.estado === 'correr' || p.estado === 'voar', p.angulo, performance.now());
     const giro = p.estado === 'golpeGiro' ? 2 * Math.PI * p.fracao : 0;
     a.raiz.rotation.y = Math.atan2(Math.cos(p.angulo), Math.sin(p.angulo)) + giro;
