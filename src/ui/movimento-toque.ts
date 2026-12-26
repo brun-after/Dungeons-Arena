@@ -8,7 +8,7 @@ import { descricaoCuraAoBeber, receita } from './formulas-alquimicas';
 // - Teclado: o Shift usa o movimento principal da classe (o mais usado); o V e o X (D-186; antes, o T e o G), os outros dois, da recarga menor
 //   para a maior. Os que miram (o Acelerar, a Arremetida, o Posto dos Mortos) vão para o ponteiro; os outros, no rumo
 //   das teclas (ou no de agora).
-// - Celular: os botões lado a lado junto do direcional, o principal primeiro. Tocar usa o movimento no rumo do joystick;
+// - Celular: os botões junto da roda de habilidades, o principal primeiro. Tocar usa o movimento no rumo do joystick;
 //   nos que miram, o toque arma a mira e o próximo toque no mapa escolhe o ponto (tocar de novo no botão cancela).
 // - Marco 61 (D-223): o Druida tem os três de sempre (Disparada, Salto e Esquiva) em qualquer forma.
 // Cada botão mostra o ícone e a cor do seu movimento e escurece enquanto ele recarrega.
@@ -44,7 +44,7 @@ export interface OpcoesMovimentoToque {
 }
 
 export interface MovimentoToque {
-  /** Os botões do celular, lado a lado (vão junto do direcional). */
+  /** Botões de movimento da classe em ordem de prioridade. */
   botoes: HTMLElement;
   /** Os botões 0, 1 e 2 (Shift, V e X por padrão; D-187: as teclas das Configurações). */
   doTeclado: (rumo: Rumo, botao: number) => undefined | (() => void);

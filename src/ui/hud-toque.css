@@ -65,7 +65,7 @@ body.toque .cabecalho .painel-social[data-fechado='1'] > button {
   padding: 3px;
 }
 body.toque .cabecalho .minimapa-mundo { width: 104px; height: 104px; }
-body.toque .faixa-controles .barra-habilidades { zoom: 1; } /* A faixa já aplica a escala do usuário. */
+body.toque .faixa-controles .barra-habilidades { zoom: var(--escala-roda, 1); } /* A faixa já aplica a escala do usuário. */
 
 .atalhos-topo {
   display: flex;
@@ -225,11 +225,6 @@ body.toque .party-placar .subtitulo-modal { font-size: inherit; }
   body.toque .mensagens-topo .quadro-alvo { flex-wrap: wrap; justify-content: center; border-radius: 8px; }
   body.toque .cabecalho .minimapa { width: 76px; height: 70px; }
   body.toque .cabecalho .minimapa-mundo { width: 82px; height: 82px; }
-}
-/* Nas telas curtas, a mão e o alvo ficam abaixo da fileira de movimentos. */
-@media (max-width: 740px) and (orientation: landscape) {
-  body.toque .coluna.centro { bottom: calc(5px + var(--seguro-base)); height: 48px; }
-  body.toque .coluna.centro .botao-acao { width: 48px; height: 48px; }
 }
 @media (orientation: portrait) {
   body.toque .cabecalho { grid-template-columns: max-content minmax(0, 1fr); }
