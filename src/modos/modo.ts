@@ -136,6 +136,8 @@ export interface ModoDeJogo {
   tetoDeNivelXp?: number;
   /** 23/12/2026 (D-235): o ritmo do modo, no lugar de `balance.xp.curva.abatesPorNivel` (progression/curva-xp.ts). */
   abatesPorNivelXp?: number;
+  /** Multiplica apenas o custo de subir de nível, depois de arredondar o XP base. Padrão 1. */
+  multiplicadorCustoXp?: number;
   /** Marco 10A-2 (§2.12): regeneração por célula e penalidade de morte (null = sem). O descanso saiu (D-067). */
   sobrevivencia: {
     regenPorCelula: boolean;
@@ -366,6 +368,7 @@ export function lerModo(json: unknown, arquivo: string): { modo: ModoDeJogo; err
     ...(o.fadigaDeXpPorFase === undefined ? {} : { fadigaDeXpPorFase: l.booleano(o, 'fadigaDeXpPorFase') }),
     ...(o.tetoDeNivelXp === undefined ? {} : { tetoDeNivelXp: l.numero(o, 'tetoDeNivelXp', { min: 1, max: 100, inteiro: true }) }),
     ...(o.abatesPorNivelXp === undefined ? {} : { abatesPorNivelXp: l.numero(o, 'abatesPorNivelXp', { min: 0.5, max: 50 }) }),
+    ...(o.multiplicadorCustoXp === undefined ? {} : { multiplicadorCustoXp: l.numero(o, 'multiplicadorCustoXp', { min: 1 }) }),
     ...(o.xpNoChao === undefined ? {} : { xpNoChao: l.booleano(o, 'xpNoChao') }),
     ...(o.registroNaTela === undefined ? {} : { registroNaTela: l.booleano(o, 'registroNaTela') }),
   };

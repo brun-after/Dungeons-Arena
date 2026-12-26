@@ -73,6 +73,16 @@ export class VinculosMundo {
 
   // A leitura e a decisão ficam na fila junto com a gravação. Dois aceites
   // simultâneos não ocupam a última vaga duas vezes. Erro de rede força releitura.
+  async aliados(id:string, receber:(ids:string[])=>void) {
+    await this.executar(rede=>{
+      const pessoa=this.pessoas.get(id);
+      if(!pessoa)return Promise.resolve();
+      const membros=rede.guilda(pessoa.id)?.membros??[];
+      receber(membros.flatMap(m=>this.online.get(m.id)??[]));
+      return Promise.resolve();
+    }).catch(()=>{ /* O convite da party já foi entregue. */ });
+  }
+
   private executar(acao: (rede: RedeSocial) => Promise<void>): Promise<void> {
     const trabalho = this.fila.then(async () => {
       if (!this.rede) {

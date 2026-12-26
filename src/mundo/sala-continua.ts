@@ -69,6 +69,10 @@ export class SalaMundoContinuo extends SalaMundo {
     this.ctx = { ...this.ctx, modo: { ...this.ctx.modo, fogoAmigo: false, zonas } };
   }
 
+  protected override pontoSino(p:{regiao:string;x:number;y:number}):Celula|null {
+    const area=this.mundo.atlas.areas.get(p.regiao);
+    return area?paraOAtlas(area,p.x,p.y):null;
+  }
   protected override regiaoDe(p: { x: number; y: number }): RegiaoDoMundo | null {
     const id = zonaEm(this.mundo.zonas, p.x, p.y);
     return id ? (this.mundo.regioesNoAtlas.get(id) ?? null) : null;

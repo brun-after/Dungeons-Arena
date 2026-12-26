@@ -1,10 +1,11 @@
 // O robô com estilo (23/12/2026, D-237): cada classe joga do jeito dela, usa os três movimentos e a ultimate.
 import { describe, expect, it } from 'vitest';
-import { BotDeEstilo } from '../../src/bench/bot-estilo';
+import { BotDeEstilo, CLASSES_COM_ESTILO } from '../../src/bench/bot-estilo';
 import { Visao } from '../../src/bench/estilos/visao';
 import type { Comando } from '../../src/core/comandos';
 import type { Entidade } from '../../src/entities/entidade';
 import { movimentosDosBotoes } from '../../src/combat/movimento-classe';
+import { comunsDaBarra } from '../../tools/balanceamento/barras';
 import { contextoDoCenario, inimigo, jogadorTipico, mundo } from '../../tools/balanceamento/cenarios';
 import { medirHordas } from '../../tools/balanceamento/hordas';
 
@@ -116,10 +117,39 @@ describe('o estilo de cada classe', () => {
   });
 });
 
-describe('contra hordas, toda classe usa os três movimentos e a ultimate', () => {
-  it.each(['guerreiro', 'mago', 'arqueiro', 'necromante', 'alquimista', 'aventureiro'])('%s', (classe) => {
+describe('Artífice', () => {
+  it('veste uma peça assim que a luta começa e escorrega para longe quando cercado', () => {
+    const c = cena('tecnoartifice', [[13, 9], [14, 10]]);
+    expect(skills(c.agir())[0]).toMatch(/^construto_/);
+    const cercado = cena('tecnoartifice', [[11, 9], [11, 10]]);
+    expect(movimento(cercado.agir())).toMatchObject({ botao: botaoDe(cercado, 'deslize_de_engate') });
+  });
+});
+
+describe('barra cheia', () => {
+  it('toda classe com estilo tem a dela, com seis skills aprendidas', () => {
+    for (const classe of CLASSES_COM_ESTILO) {
+      const j = jogadorTipico(contextoDoCenario('mundo'), classe, NIVEL, 'j1', 10, 9, comunsDaBarra(classe));
+      expect(j.habilidades.length).toBeGreaterThanOrEqual(6);
+      expect(j.bolsa?.conhecidas.every((s) => s.rank > 0)).toBe(true);
+    }
+  });
+});
+
+describe('classe sem estilo', () => {
+  it('o robô recusa, em vez de jogar com o estilo de outra', () => {
+    const c = cena('mago', [[13, 9]], (j) => { if (j.bolsa) j.bolsa.classeId = 'classe_nova'; });
+    expect(() => c.agir()).toThrow(/classe_nova/);
+  });
+});
+
+// O robô do Artífice ainda quase nunca acha ocasião para o Remanejar (a carga dele raramente fica sem ninguém em volta).
+const SEM_USO: Readonly<Record<string, readonly string[]>> = { tecnoartifice: ['remanejar'] };
+
+describe('contra hordas, toda classe usa os movimentos dela e a ultimate', () => {
+  it.each(CLASSES_COM_ESTILO)('%s', (classe) => {
     const m = medirHordas({ classe, nivel: NIVEL, tamanho: 7, sementes: 1, seguidas: 3, robo: 'estilo' });
-    expect(Object.keys(m.movimentos)).toHaveLength(3);
+    expect(Object.keys(m.movimentos).filter((id) => !SEM_USO[classe]?.includes(id))).toHaveLength(3 - (SEM_USO[classe]?.length ?? 0));
     expect(m.ultimates).toBeGreaterThan(0);
     expect(m.abatesPorMin).toBeGreaterThan(5);
     // O campo tem espaço para recuar: ninguém luta encurralado na parede.

@@ -59,6 +59,9 @@ export const textosMovimento = {
   'druida.primordial': '{nome} primordial',
   'hud.forma': 'Forma: {nome}',
   'druida.formaResta': '{nome} · {s} s',
+  'druida.formaPausada': '{nome} · {s} s (pausa)',
+  'druida.formaPausadaCheia': '{nome} · {s} s (pausa) · Rotação cheia',
+  'druida.formaRestaCheia': '{nome} · {s} s · Rotação cheia',
   // 12/12/2026 (D-223): as melhorias do Druida nos estilos (marcos).
   'marco.recargaFormaPct': 'Recarga das formas: -{valor}%',
   'marco.garrasCuraPct': 'Cura das garras: +{valor}%',
@@ -76,6 +79,7 @@ export const textosMovimento = {
   'movimento.recusa.bloqueado': 'Sem espaço para se mover',
   'movimento.recusa.pouso': 'Não dá para pousar aqui',
   'movimento.recusa.sem_servo': 'Nenhum servo perto',
+  'movimento.recusa.sem_construto': 'Nenhum construto plantado para trazer.',
   'movimento.recusa.sem_servo_posto': 'O Posto dos Mortos precisa de um Servo do ossuário livre.',
   'movimento.posto.semServo': 'Sem servo',
   'movimento.posto.trocar': 'Trocar',

@@ -37,6 +37,8 @@ export interface PedidoDeHordas {
   /** Hordas seguidas por semente. */
   seguidas: number;
   robo: TipoDeRobo;
+  /** As skills comuns da barra (`barras.ts`); sem elas, entra a barra do jogador típico, com uma comum só. */
+  comuns?: readonly string[];
   /** O tamanho do campo (padrão: `CAMPO_PADRAO`). */
   campo?: { largura: number; altura: number };
   /** Para diagnóstico: recebe cada evento da luta. */
@@ -99,7 +101,7 @@ export function medirHordas(p: PedidoDeHordas): MedidaDeHordas {
     for (let h = 0; h < p.seguidas; h++) {
       if (!cena || cena.j.hp <= 0) {
         const ctx: ContextoSimulacao = { ...contextoDoCenario('mundo'), fase: campo };
-        const j = jogadorTipico(ctx, p.classe, p.nivel, 'j1', Math.round(largura / 2), Math.round(altura / 2));
+        const j = jogadorTipico(ctx, p.classe, p.nivel, 'j1', Math.round(largura / 2), Math.round(altura / 2), p.comuns);
         equipar('raro')(j, ctx);
         j.mana = j.manaMax;
         cena = { ctx, j, m: mundo(ctx, 1000 + s * 7919 + h, [j]) };

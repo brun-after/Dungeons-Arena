@@ -10,8 +10,8 @@ describe('calibração individual', () => {
   it('não deixa técnicas sem parâmetros nem duplas com nomes repetidos', () => {
     expect(Object.keys(AJUSTES_VIAS).sort()).toEqual(Object.keys(TECNICAS).sort());
     expect(Object.keys(AJUSTES_DUPLAS).sort()).toEqual(Object.values(HIBRIDOS).map(h => h.nome).sort());
-    expect(Object.keys(AJUSTES_VIAS)).toHaveLength(30);
-    expect(Object.keys(AJUSTES_DUPLAS)).toHaveLength(60);
+    expect(Object.keys(AJUSTES_VIAS)).toHaveLength(35);
+    expect(Object.keys(AJUSTES_DUPLAS)).toHaveLength(70);
     for (const via of Object.values(AJUSTES_VIAS)) {
       expect(via.recargaMs).toBeGreaterThanOrEqual(1000);
       expect(via.protecao).toBeLessThan(20);

@@ -2,6 +2,8 @@
 // barra, os movimentos da classe com carga e a ultimate. Cada estilo (guerreiro.ts, mago.ts...) decide a partir daqui.
 // Puro: só lê o estado; quem age são os comandos que o robô devolve.
 
+import { basicoDeAgora } from '../../combat/artifice/teclas';
+import { ehBasico } from '../../combat/basico';
 import { acaoBloqueada } from '../../combat/efeitos';
 import { excedeLimite } from '../../combat/efeitos-fluxo';
 import { alcanceDe, custoDaHabilidade, recargaRestante } from '../../combat/acao';
@@ -109,7 +111,7 @@ export class Visao {
 
   /** Pode começar uma skill agora? O básico em conjuração dá a vez a ela. */
   get maoLivre(): boolean {
-    return !this.eu.acao || this.eu.acao.habilidadeId === this.eu.ataqueBasico || this.ctx.conteudo.druida.golpes.has(this.eu.acao.habilidadeId);
+    return !this.eu.acao || ehBasico(this.eu, this.eu.acao.habilidadeId) || this.ctx.conteudo.artifice.golpes.has(this.eu.acao.habilidadeId) && this.eu.acao.habilidadeId === basicoDeAgora(this.ctx, this.eu) || this.ctx.conteudo.druida.golpes.has(this.eu.acao.habilidadeId);
   }
 
   get modo() {
@@ -117,7 +119,7 @@ export class Visao {
   }
 
   alcanceDoBasico(): number {
-    const h = habilidadeDoAtor(this.ctx, this.eu, this.eu.ataqueBasico, this.tick);
+    const h = habilidadeDoAtor(this.ctx, this.eu, basicoDeAgora(this.ctx, this.eu), this.tick);
     return h ? alcanceDe(this.ctx, this.eu, h, this.tick) : 1;
   }
 

@@ -4,7 +4,9 @@ import { iniciarJogo } from './jogo';
 
 export function rotearTeste(raiz: HTMLElement, params: URLSearchParams): boolean {
   const arena = params.get('arena');
-  if (arena === 'loopback') {
+  if (params.has('teste-rolagem')) {
+    void import('../tests/apoio/rolagem').then(m => { m.montar(raiz, params.get('teste-rolagem') === 'morte'); });
+  } else if (arena === 'loopback') {
     void import('./arena-tela').then((m) => m.iniciarArenaLoopback(raiz));
   } else if (arena === 'online') {
     void import('./arena-tela').then((m) => { m.iniciarArenaOnline(raiz); });

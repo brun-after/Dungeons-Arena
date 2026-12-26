@@ -68,7 +68,9 @@ export const ESTILOS = {
   arqueiro: { atirador: ['alvos', 'Tiro rápido'], mira_firme: ['perfuracao', 'Mira firme'], inabalavel: ['controle', 'Inabalável'], cacador: ['marca', 'Caça'], flecheiro_arcano: ['area', 'Flecha arcana'] },
   necromante: { senhor_da_horda: ['invocacao', 'Horda'], mestre_de_elite: ['marca', 'Elite'], pestilento: ['area', 'Pestilência'], pacto_de_sangue: ['sustento', 'Pacto de sangue'], ceifador: ['eco', 'Ceifa'] },
   aventureiro: { mestre_de_feras: ['invocacao', 'Feras'], batedor: ['perfuracao', 'Batedor'], implacavel: ['eco', 'Implacável'], sobrevivente: ['sustento', 'Sobrevivência'], pergaminhista: ['area', 'Xamã'] },
-  alquimista: { prismatico: ['area', 'Prisma'], hermetico: ['controle', 'Hermetismo'], artifice: ['grupo', 'Artifício'], condensador: ['eco', 'Condensação'], andarilho_de_prata: ['alvos', 'Caminho de Prata'] },
+  alquimista: { prismatico: ['area', 'Prisma'], hermetico: ['controle', 'Hermetismo'], artifice: ['grupo', 'Provisão'], condensador: ['eco', 'Condensação'], andarilho_de_prata: ['alvos', 'Caminho de Prata'] },
+  // Marco 63 (23/12/2026, D-239): o Artífice (as leituras de cada Obra-prima vêm de tecnoartifice.mjs).
+  tecnoartifice: { canhoneiro: ['perfuracao', 'Canhoneiro'], blindado: ['sustento', 'Blindado'], engenheiro_de_campo: ['area', 'Engenheiro de Campo'], mecanico: ['grupo', 'Mecânico'], sucateiro: ['eco', 'Sucateiro'] },
 };
 
 /** A invocação que o estilo de invocação traz quando a ultimate não tem servo próprio. */

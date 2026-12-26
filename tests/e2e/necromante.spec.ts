@@ -92,7 +92,7 @@ test('Horda abre no L e no toque, troca a função individual e exige dispensa e
   await expect(page.locator('body')).toHaveAttribute('data-semeado', 'sim');
   await page.goto('/?jogo=campanha&slot=1&diag=1');
   const contador = page.getByRole('button', { name: /Abrir a horda/ });
-  await expect(contador).toContainText('3/10', { timeout: 30_000 });
+  await expect(contador).toContainText('3/6', { timeout: 30_000 });
   await page.keyboard.press('KeyL');
   const painel = page.locator('dialog.mochila[data-pagina=horda][open]');
   const grupos = painel.getByRole('group');
@@ -116,7 +116,7 @@ test('Horda abre no L e no toque, troca a função individual e exige dispensa e
   await expect(page.locator('dialog.mochila[open]')).toHaveAttribute('data-pagina', 'diario');
   await page.keyboard.press('KeyL');
   await painel.getByRole('button', { name: 'Dispensar todas as invocações' }).click();
-  await expect(contador).toContainText('0/10');
+  await expect(contador).toContainText('0/6');
   const posto = page.getByTestId('movimento-classe-1');
   await expect(posto).toBeDisabled();
   await expect(posto).toContainText('Sem servo');
@@ -131,7 +131,7 @@ test('Posto dos Mortos permite a troca imediata pelo botão sem pedir uma nova m
   await page.addScriptTag({ content: semear });
   await expect(page.locator('body')).toHaveAttribute('data-semeado', 'sim');
   await page.goto('/?jogo=campanha&slot=1&diag=1');
-  await expect(page.getByRole('button', { name: /Abrir a horda/ })).toContainText('3/10', { timeout: 30_000 });
+  await expect(page.getByRole('button', { name: /Abrir a horda/ })).toContainText('3/6', { timeout: 30_000 });
   const posto = page.getByTestId('movimento-classe-1');
   await expect(posto).toBeEnabled();
   await page.keyboard.press('KeyV');

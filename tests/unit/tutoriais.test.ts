@@ -92,6 +92,7 @@ describe('Cobertura dos tutoriais e dos updates públicos', () => {
         if (pratica) etapas.add(pratica.orientar(g.estado,g.autor).indice);
         for (const e of g.estado.encantos ?? []) efeitos.add(e.tipo + '-' + e.elemento);
         if (g.autor.formaDoador === 'urso') efeitos.add('quimera');
+        if (g.autor.tecno?.pecas?.length === 2) efeitos.add('encaixe');
         if (g.autor.retorta?.curas?.length) efeitos.add('dose');
         for (const b of g.estado.bombas ?? []) {
           if (b.a === 'resina' && b.b === 'eter') efeitos.add('mistura');
@@ -103,7 +104,8 @@ describe('Cobertura dos tutoriais e dos updates públicos', () => {
         expect([...etapas],aula.id).toContain(pratica.aula.passos.length - 1);
         expect(pratica.orientar(g.estado,g.autor),aula.id).toMatchObject({ concluida:true, controle:null });
       }
-      const esperado: Record<string,string> = { seta:'definhando', colheita:'puxao', emboscada:'puxao', forja:'golem-fogo', lanca:'lanca-fogo', quimera:'quimera', dose:'dose', mistura:'mistura', apoio:'apoio' };
+      const esperado: Record<string,string> = { seta:'definhando', colheita:'puxao', emboscada:'puxao', forja:'golem-fogo', lanca:'lanca-fogo', quimera:'quimera', dose:'dose', mistura:'mistura', apoio:'apoio', encaixe:'encaixe' };
+      if (aula.id === 'ciclone') expect(efeitos).toContain('tornado-vento');
       if (esperado[aula.id]) expect(efeitos).toContain(esperado[aula.id]);
       else expect(g.alvo.hp,aula.id).toBeLessThan(g.alvo.hpMax);
       expect(jogador).toEqual(original);

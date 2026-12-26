@@ -15,7 +15,7 @@ import { celulaOcupada, chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import { multiplicadorEncarnacao, protecaoEncarnacao } from './encarnacao';
 import { emFrenesi, multiplicadorFuria } from './furia';
-import { fatorDeCura } from './basico';
+import { ehBasico, fatorDeCura } from './basico';
 import { registrarParticipacao } from './participacao';
 import { curarAliadosDaAura, efeitosDoPulso, pesoDoHostil, prolongarFrenesi, raioExtraDaAura } from './sintonia-guerreiro';
 
@@ -78,6 +78,19 @@ export function entregaRemota(hab: Habilidade): boolean {
   return hab.politicaImpacto === 'projetil' || (hab.politicaImpacto === 'area' && hab.tipoArea === 'quadrado');
 }
 
+/**
+ * 25/12/2026 (D-247): vestir a fera aumenta todo o dano do Druida. A quimera ganha mais que a forma de um animal só, e
+ * o básico dela, mais ainda. Na Forma Primordial fica só o da quimera (o gigante já tem o dele).
+ */
+function danoDaForma(ctx: ContextoSimulacao, e: Entidade, hab: Habilidade): number {
+  if (!e.formaCorpo) return 1;
+  const d = ctx.balance.ajustesClasses.aventureiro.druida;
+  const primordial = !!e.giganteAteTick;
+  if (!e.formaDoador) return primordial ? 1 : 1 + d.formaDanoPct / 100;
+  const doBasico = !primordial && (ehBasico(e, hab.id) || ehGolpeDeForma(ctx, hab.id));
+  return (1 + d.quimera.danoPct / 100) * (doBasico ? 1 + d.quimera.basicoDanoPct / 100 : 1);
+}
+
 export function multiplicadorDireto(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, secundario: boolean, alvo?: Entidade): number {
   const classe = classeDe(ator);
   // Marco 22 (D-089): o Mago encarnado em fogo.
@@ -88,18 +101,17 @@ export function multiplicadorDireto(ctx: ContextoSimulacao, ator: Entidade, hab:
   if (classe === 'aventureiro' && !ator.invocacao) {
     // Marco 61 (D-223): o Druida bate com o próprio corpo (sem feras); as entradas e os golpes de fera ainda crescem
     // com os estilos (a chave `feras`).
-    const a = ctx.balance.ajustesClasses.aventureiro;
+    const d = ctx.balance.ajustesClasses.aventureiro.druida;
     // O bônus próprio é inteiro até `nivelPleno` e cai até `danoProprioAltoPct` em `nivelAlto` (o equipamento do nível
     // passa a fazer a parte dele).
-    const d = a.druida;
     const queda = Math.min(1, Math.max(0, (ator.nivel - d.nivelPleno) / Math.max(1, d.nivelAlto - d.nivelPleno)));
     const pct = d.danoProprioPct + (d.danoProprioAltoPct - d.danoProprioPct) * queda;
     const proprio = 1 + (pct / 100) * (alvo?.arquetipo === 'jogador' ? d.danoProprioPvpPct / 100 : 1);
-    if (ator.nivel >= a.nivelCorte && ['seta_arcana', 'explosao'].includes(hab.id)) return proprio * a.danoMult;
     // O golpe de entrada (a skill de forma) sai com `danoEntradaPct` do dano dele, sem o bônus próprio: a entrada abre a
     // luta com o controle e o avanço; o dano do Druida vem dos golpes que ele sustenta na forma.
-    if (hab.tags.includes('forma')) return (a.druida.danoEntradaPct / 100) * fatorDeDominio(ctx, ator, 'feras');
-    return ehGolpeDeForma(ctx, hab.id) ? proprio * fatorDeDominio(ctx, ator, 'feras') : proprio;
+    const forma = danoDaForma(ctx, ator, hab);
+    if (hab.tags.includes('forma')) return forma * (d.danoEntradaPct / 100) * fatorDeDominio(ctx, ator, 'feras');
+    return forma * proprio * (ehGolpeDeForma(ctx, hab.id) ? fatorDeDominio(ctx, ator, 'feras') : 1);
   }
   if (classe === 'arqueiro' && secundario && ['chuva_de_flechas', 'tiro_em_leque'].includes(hab.id)) return ctx.balance.ajustesClasses.arqueiro.secundariosMult;
   // 06/11/2026 (D-135): o Necromante bate mais com as próprias mãos (os mortos dele não entram aqui).

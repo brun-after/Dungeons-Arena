@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { criarEstado } from '../../src/core/estado';
+import { posicionar } from '../../src/entities/entidade';
+import { simular } from '../../src/core/simulacao';
+import { DT_MS } from '../../src/core/loop';
+import { atenderMissao, avisoDoQuadro, interlocutorDoBalcao } from '../../src/mundo/balcao';
 import { hashTexto } from '../../src/core/rng';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { gerarContratos } from '../../src/mundo/gerar-missoes';
 import { EscoltasDaRegiao } from '../../src/mundo/escoltas';
 import { EncontrosDeMissao } from '../../src/mundo/encontros-de-missao';
-import { aceitarMissao, entregarMissao, progredirMissoes } from '../../src/mundo/missoes-mundo';
+import { aceitarMissao, destinoDaMissao, entregarMissao, progredirMissoes } from '../../src/mundo/missoes-mundo';
 import { fichaNova, lerFichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { reinoDoConteudo } from '../../src/mundo/reino';
 import { idDoInimigo } from '../../src/world/populacao';
@@ -23,6 +27,36 @@ const jogador = () => criarJogador(obter(CONTEUDO.classes.get('mago')), 'p', 24,
 const base = { reino, regiao, conteudo: CONTEUDO, fonte: regiao.id, nivel: 10, janela: 1 };
 
 describe('contratos procedurais', () => {
+  it('mantém a parcela de 10% sobre os 13.311 XP base da região de nível 28', () => {
+    const ofertas = gerarContratos({ ...base, regiao: { ...regiao, nivel: [28, 28] } }, 12);
+    expect(ofertas.length).toBeGreaterThan(0);
+    for (const m of ofertas) {
+      const extra = m.experiencia === 'nivel' ? base.nivel * 16 : 0;
+      expect(m.recompensa.xp).toBe(40 + 28 * 12 + extra + 1331);
+    }
+  });
+
+  it('mantém os destinos após reabrir a ficha e omite a marcação sem local definido', () => {
+    const ficha = obter(fichaNova(ctx, reino, 'mago', 'Iara', 'teste'));
+    const contratos = gerarContratos(base, 12);
+    ficha.missoes.ativas = contratos.map(contrato => ({ id: contrato.id, contrato, dia: 1, progresso: 0 }));
+    const salva = obter(lerFichaDoMundo(JSON.parse(JSON.stringify(ficha)), reino));
+    expect(salva.missoes.ativas).toHaveLength(contratos.length);
+    for (const ativa of salva.missoes.ativas) {
+      const m = obter(ativa.contrato);
+      const lugar = destinoDaMissao(reino, m);
+      if (m.alvo.tipo === 'entregar' && !m.alvo.comprador) expect(lugar).toBeNull();
+      else expect(lugar, m.nome).toMatch(/^(regiao|masmorra|covil):.+/);
+      if (m.alvo.tipo === 'cacar' && m.alvo.regiao) expect(lugar).toBe('regiao:' + regiao.id);
+      if (m.destinoSugerido) {
+        const antigo = { ...m };
+        delete antigo.destinoSugerido;
+        expect(destinoDaMissao(reino, antigo)).toBe(lugar);
+      }
+      expect(lugar).toBe(destinoDaMissao(reino, obter(contratos.find(x => x.id === ativa.id))));
+    }
+  });
+
   it('compõe objetivos reais em uma região nova e mantém a oferta para todos na janela', () => {
     const c = { ...base, regiao: { ...regiao, id: 'uma_regiao_futura', nome: 'Ilha Nova' } };
     const ofertas = gerarContratos(c, 12);
@@ -98,6 +132,49 @@ describe('contratos procedurais', () => {
       return;
     }
     throw Error('nenhum emissário');
+  });
+
+  it.each(['viajante','refugiado'])('%s interrompe a rota, mantém o quadro ao alcance e permite aceitar após a leitura', papel => {
+    const eu = jogador(), r = { ...regiao, vila: null };
+    for (let janela = 0; janela < 40; janela++) {
+      const estado = criarEstado({ semente: 1, faseId: 'campo' });
+      const perigo = criarInimigo(obter(CONTEUDO.presets.get(obter(r.inimigos[0]))), 'perigo', eu.x + 7, eu.y, ctx.balance);
+      estado.entidades.push(eu, perigo);
+      const eventos = new EncontrosDeMissao();
+      const agora = () => janela * 900_000 + estado.tick * DT_MS;
+      const atualizar = () => { eventos.atualizar(estado, ctx, { tipo: 'regiao', regiao: r }, 'campo', agora(), [eu], () => r); };
+      atualizar();
+      const o = estado.objetos.find(o => o.objetoId.startsWith('encontro_' + papel));
+      if (!o) continue;
+      const ator = obter(estado.entidades.find(e => e.id.startsWith('encontro-')));
+      const ficha = obter(fichaNova(ctx, reino, 'mago', 'Iara', 'teste'));
+      const balcao = () => ({
+        ctx, reino, e: eu, bolsa: obter(eu.bolsa), ficha, agora: agora(),
+        ...interlocutorDoBalcao(estado, eu, ctx.balance.economia.alcanceInteracao, r, r, eventos, 'eu', agora(), obter(o.ref)),
+        perto: () => false, avisar: () => {}, dar: () => {}, darXp: () => {},
+      });
+      posicionar(eu, o.x - 1, o.y);
+      ator.caminho = [{ x: o.x + 1, y: o.y }];
+      atualizar();
+      expect(ator.caminho).toEqual([]);
+      const quadro = avisoDoQuadro(balcao());
+      if (quadro.tipo !== 'quadro') throw Error('sem quadro');
+      const id = obter(quadro.ofertas[0]);
+      estado.entidades = estado.entidades.filter(e => e !== perigo);
+      for (let i = 0; i < 360; i++) {
+        simular(estado,ctx,[],[],DT_MS);
+        if (estado.tick % 15 === 0) atualizar();
+      }
+      expect(balcao().fonte).toBe(quadro.fonte);
+      expect(atenderMissao(balcao(), { a:'missao', op:'aceitar', id })).toBe(true);
+      expect(ficha.missoes.ativas[0]?.id).toBe(id);
+      posicionar(eu, 5, 5);
+      atualizar();
+      expect(balcao().fonte).toBeNull();
+      if (papel === 'viajante') expect(ator.emDialogo).toBe(false);
+      return;
+    }
+    throw Error('encontro ausente');
   });
 
   it('o resgate transfere o sobrevivente ferido para a escolta do jogador', () => {

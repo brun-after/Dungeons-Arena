@@ -43,7 +43,7 @@ jobs:
         run: npm run build:server
 
   vias:
-    name: Balanceamento individual (30 estilos e 60 híbridos)
+    name: Balanceamento individual (35 estilos e 70 híbridos)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -95,15 +95,18 @@ jobs:
           retention-days: 7
 
   # Marco 32 (31/10/2026): o smoke passou de 20 min num runner só (WebGL por software, 1 worker) e estourava os
-  # 30 min do job (no main também, depois do marco 31). Em 3 fatias paralelas, cada uma no seu runner.
+  # 30 min do job (no main também, depois do marco 31). Em fatias paralelas, cada uma no seu runner.
+  # 24/12/2026: com 3 fatias, a 2/3 ia de 17 a 30 min conforme o runner e estourava o limite na main. O Playwright não
+  # parte um arquivo ao meio e o jogo.spec.ts sozinho tem 33 testes por projeto: com 4 ou 5 a maior fatia não diminui,
+  # com 6 cada uma fica com 32 a 40 testes, em vez de até 73.
   smoke:
-    name: Smoke de ponta a ponta (${{ matrix.fatia }}/3)
+    name: Smoke de ponta a ponta (${{ matrix.fatia }}/6)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        fatia: [1, 2, 3]
+        fatia: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v5
 
@@ -127,7 +130,7 @@ jobs:
           exit 1
 
       - name: Smoke de ponta a ponta
-        run: npx playwright test --shard=${{ matrix.fatia }}/3
+        run: npx playwright test --shard=${{ matrix.fatia }}/6
 
       - name: Galeria visual dos combos
         if: always()

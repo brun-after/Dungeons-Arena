@@ -27,7 +27,7 @@ import { processarCampos } from '../combat/tatica';
 
 import { atualizarAparencias, processarBuffsArmados, usarRefugio } from '../progression/buffs';
 import { sustentarFrenesi } from '../combat/frenesi';
-import { processarMovimentoClasse, trocarMovimento, usarMovimento } from '../combat/movimento-classe';
+import { processarMovimentoClasse, rumoDoMovimento, trocarMovimento, usarMovimento } from '../combat/movimento-classe';
 import { desembarcar, saiDaNuvem, viajarNasTrevas } from '../combat/viagem-nevoa';
 import { controlarCorda } from '../combat/balanco';
 import { guiarDeslize } from '../combat/deslize-prata';
@@ -39,6 +39,7 @@ import { processarMiras } from '../combat/sintonia-arqueiro';
 import { processarSinergiasPassivas } from '../combat/sinergias-passivas';
 import { dispararGanchosDosEventos } from '../progression/ganchos-do-portador';
 import { dispensarInvocacoes } from '../combat/invocacoes';
+import { trocarFuncaoDoMorto } from '../combat/reserva-necromante';
 import { moverProjeteis } from '../combat/projeteis';
 import { processarSupernovas } from '../combat/fusao/supernova';
 import { resolverRituais } from '../combat/fusao/ritual-combate';
@@ -50,6 +51,10 @@ import { processarRiosDePrata } from '../combat/movimento-alquimista';
 import { processarCanais } from '../combat/entrega/canal';
 import { montadoNoDruida, renovarSeguimento, vivo } from '../entities/entidade';
 import { ehBasico } from '../combat/basico';
+import { levarCarona } from '../combat/movimento-artifice';
+import { pisarNosConstrutos } from '../combat/artifice/construtos';
+import { interagirTecnomagia, saltoDoPiloto } from '../combat/artifice/maquina';
+import { processarTecnomagia } from '../combat/artifice/tick';
 import { acompanharDruida, desmontar, interagirMontaria } from '../combat/druida/montaria';
 import { skinValida } from '../entities/skins';
 import { alertarNinhos, filtroDeAtivacao, processarIa } from '../entities/ia';
@@ -172,6 +177,9 @@ export function simular(
   avancarEstudos(estado, ctx, saida);
   moverEntidades(estado, ctx, saida, dtMs);
   acompanharDruida(estado, ctx);
+  // Marco 63 (23/12/2026, D-239): pisar no construto plantado veste de novo.
+  levarCarona(estado, ctx, saida);
+  pisarNosConstrutos(estado, ctx, saida);
   if (estado.pactosDeSangue || estado.coroasDoInverno) atualizarVinculosExtraordinarios(estado, ctx, saida);
   if (estado.rituaisAtivos) resolverRituais(estado, ctx, saida);
   if (estado.raizesRituais) atualizarRaizesRituais(estado, ctx, saida);
@@ -199,6 +207,8 @@ export function simular(
   processarPecas(estado, ctx, saida);
   processarGatilhosDeEfeito(estado, ctx, saida);
   alertarNinhos(estado, ctx, saida, inicio);
+  // Marco 63 (D-239): os construtos e as máquinas; antes das mortes, porque o corpo sem vida quebra em vez de morrer.
+  processarTecnomagia(estado, ctx, saida);
   const abates = processarMortes(estado, ctx, saida);
   // Marco 18 (D-070): missões e o diário de descobertas.
   processarMissoes(estado, ctx, saida.slice(inicio), abates, saida);
@@ -278,7 +288,9 @@ function aplicarComandos(
         break;
       // Marco 40 (13/11/2026, D-164): o movimento da classe.
       case 'movimentoClasse':
-        if (!movimentoRetorta(estado, ctx, ator, cmd.botao, saida)) usarMovimento(estado, ctx, ator, saida, cmd.dx, cmd.dy, cmd.alvo, cmd.botao);
+        // D-239: quem está na máquina do Artífice usa os três saltos dela.
+        if (ator.tecno?.maquina) saltoDoPiloto(estado, ctx, ator, cmd.botao, rumoDoMovimento(ator, cmd.dx, cmd.dy, cmd.alvo), saida);
+        else if (!movimentoRetorta(estado, ctx, ator, cmd.botao, saida)) usarMovimento(estado, ctx, ator, saida, cmd.dx, cmd.dy, cmd.alvo, cmd.botao);
         break;
       case 'controlarCorda':
         controlarCorda(ator, estado.tick, cmd);
@@ -374,6 +386,7 @@ function aplicarComandos(
         break;
       case 'interagir':
         if (cmd.montaria) interagirMontaria(estado, ctx, ator, cmd);
+        else if (cmd.tecno) interagirTecnomagia(estado, ctx, ator, cmd, saida); // Marco 63 (D-239)
         else interagir(estado, ctx, ator, saida, cmd.objetoId);
         break;
       case 'comprar':
@@ -400,7 +413,7 @@ function aplicarComandos(
         const morto = buscarEntidade(estado, cmd.alvo);
         const inv = morto?.invocacao;
         if (morto && vivo(morto) && inv?.necromancia && inv.donoId === ator.id && !inv.dominado && !inv.avatar) {
-          inv.modo = cmd.modo;
+          trocarFuncaoDoMorto(ctx, morto, cmd.modo);
         }
         break;
       }

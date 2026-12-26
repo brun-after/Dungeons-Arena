@@ -5,7 +5,7 @@
 // Puro.
 
 import type { Habilidade } from '../combat/habilidades';
-import { multiplicadorDosEstilos, poderBase } from '../combat/poder-base';
+import { multiplicadorDosEstilos, rolagemDoNivel } from '../combat/poder-base';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import { ehSkillDeClasse, fatorDeSkillDeClasse } from './dominio';
@@ -26,10 +26,9 @@ export interface EscalaDaHabilidade {
 export function escalaDaHabilidade(ctx: Ctx, e: Entidade, hab: Pick<Habilidade, 'id' | 'politicaImpacto' | 'raioArea'>): EscalaDaHabilidade {
   const classe = fatorDeSkillDeClasse(ctx, e, hab.id);
   const pct = (f: number) => Math.round((f - 1) * 100);
-  const poder = poderBase(e.nivel, ctx.balance, e.bolsa ? ctx.conteudo.classes.get(e.bolsa.classeId)?.poderPct : undefined);
   return {
     deClasse: ehSkillDeClasse(ctx, e, hab.id),
-    rolagemPct: pct(poder.multRolagem),
+    rolagemPct: pct(rolagemDoNivel(e.nivel, ctx.balance).multRolagem),
     estilosPct: pct(multiplicadorDosEstilos(efeitosDeEstiloDe(ctx, e), hab)),
     classePct: pct(classe),
     itensPct: Math.round(e.danoItensPct ?? 0),

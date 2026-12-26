@@ -108,7 +108,15 @@ body.toque .atalhos-topo .barra-consumiveis {
 body.toque .atalhos-topo .botao-consumivel { font-size: 11px; gap: 2px; padding: 2px; }
 body.toque .atalhos-topo .dado-d20 { position: relative; inset: auto; width: 42px; height: 42px; }
 
+.centro-topo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
 .janela-avisos {
+  width: 100%;
   min-width: 0;
   max-height: min(32dvh, 150px);
   overflow: auto;
@@ -184,7 +192,7 @@ body.toque .mensagens-topo .alerta-controle {
 }
 body.toque .alerta-controle :is(span, strong) { font-size: inherit; }
 body.toque .alerta-controle-icone .icone { width: 22px; height: 22px; }
-body.toque .mensagens-topo :is(.guia-mundo, .convite-hud, .mira-pocao, .party-placar, .loot-proximo) {
+body.toque .mensagens-topo :is(.guia-mundo, .convite-hud, .mira-pocao, .party-placar) {
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
@@ -207,9 +215,8 @@ body.toque .guia-mundo .guia-seta .icone { width: 18px; height: 18px; }
 body.toque .guia-mundo button { min-width: 36px; min-height: 36px; }
 body.toque .mensagens-topo .party-placar { flex-wrap: wrap; justify-content: center; max-height: none; }
 body.toque .party-placar .subtitulo-modal { font-size: inherit; }
-body.toque .mensagens-topo .loot-proximo { overflow-x: auto; overscroll-behavior-x: contain; }
-body.toque .loot-proximo > * { flex: none; margin: 0; }
-body.toque .loot-proximo > button { max-width: 95%; min-height: 36px; font-size: 11px; }
+/* As ações locais não rolam para fora junto dos avisos de combate. */
+.centro-topo:has(> :not(.janela-avisos, [hidden])) .janela-avisos { max-height: max(40px, 12dvh); }
 
 @media (max-width: 700px) {
   body.toque .atalhos-topo .botao-mochila { gap: 2px; }
@@ -226,5 +233,6 @@ body.toque .loot-proximo > button { max-width: 95%; min-height: 36px; font-size:
 }
 @media (orientation: portrait) {
   body.toque .cabecalho { grid-template-columns: max-content minmax(0, 1fr); }
-  body.toque .janela-avisos { grid-row: 2; grid-column: 1 / -1; max-height: 18dvh; }
+  body.toque .centro-topo { grid-row: 2; grid-column: 1 / -1; }
+  body.toque .janela-avisos { max-height: 18dvh; }
 }

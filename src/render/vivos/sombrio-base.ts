@@ -5,6 +5,7 @@
 // Medidas em metros do esqueleto da Quaternius (tronco do pescoço à bacia = 0,571 m), convertidas pela escala do corpo.
 
 import * as THREE from 'three';
+import type { Etapas } from './montagem-em-fatias';
 
 export interface Ossos {
   get(nome: string): THREE.Bone | undefined;
@@ -15,9 +16,14 @@ export interface PecaSombria {
   extras: THREE.Object3D[];
   /** O tecido do traje nessa camada (no lugar do pano tingido pela raridade). */
   tecido?: THREE.Material | undefined;
+  /** 24/12/2026 (D-243): o pano das pernas e dos pés do traje (sem ele, fica o do traje, tingido). */
+  calca?: THREE.Material | undefined;
   /** Malhas do traje escondidas nessa camada (regex no nome). */
   esconder?: string | undefined;
 }
+
+/** O que esculpe a veste fixa de uma classe, de um chefe ou de uma skin: de uma vez ou em etapas (D-241). */
+export type Veste = (ossos: Ossos) => PecaSombria | Etapas<PecaSombria>;
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** O nível de detalhe das peças (1 = o atlas; menos no 3D em tempo real, onde o personagem tem 48 px × dpr). */

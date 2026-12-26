@@ -37,24 +37,22 @@ describe('leituras fiéis à mecânica (D-161)', () => {
     expect(habilidadeDoAtor(ctx, arqueira, 'tiro_em_leque')?.tipoArea).toBe(forma);
     const eventos: EventoSimulacao[] = [];
     expect(iniciarAcao(estado, ctx, arqueira, 'tiro_em_leque', '5', eventos)).toBe(true);
-    expect(arqueira.acao).toBeNull();
-    expect(iniciarAcao(estado, ctx, arqueira, arqueira.ataqueBasico, '5', eventos)).toBe(true);
     if (!arqueira.acao) throw Error('Disparo ausente.');
     estado.tick = arqueira.acao.lancamentoTick;
     processarAcoes(estado, ctx, eventos);
     const fase = eventos.find(e => e.t === 'faseLancada');
     expect(fase?.celulas).toContainEqual({x:5, y:5});
     expect(fase?.celulas.some(p => p.x === 5 && p.y === 6)).toBe(forma === 'cone');
-    expect(estado.projeteis).toHaveLength(1);
+    expect(estado.projeteis).toHaveLength(0); // D-247: o leque sai da própria skill, sem esperar o básico
     expect(eventos.filter(e => e.t === 'impacto')).toHaveLength(atingidos);
   });
 
   // Marco 60 (D-215): mais as 35 dos 7 círculos do Alquimista.
   // Marco 59 (D-214): e as 5 de cada uma das ultimates por par. Marco 61 (D-223): o Druida tem 7 formas no lugar das 8
   // skills do Aventureiro e uma ultimate só (a Forma Primordial) no lugar das 21 por par.
-  it('preserva as leituras das seis antigas do Mago, além das 38 de classe e 82 ultimates', () => {
-    expect(casos.filter(([id]) => !id.startsWith('ult_'))).toHaveLength((38 + 6) * 5);
-    expect(casos.filter(([id]) => id.startsWith('ult_'))).toHaveLength(82 * 5);
+  it('preserva as leituras das seis antigas do Mago, além das 45 de classe e 103 ultimates', () => {
+    expect(casos.filter(([id]) => !id.startsWith('ult_'))).toHaveLength((45 + 6) * 5);
+    expect(casos.filter(([id]) => id.startsWith('ult_'))).toHaveLength(103 * 5);
   });
 
   it.each(casos)('%s / %s muda a skill', (id, estilo) => {

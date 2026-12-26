@@ -58,8 +58,10 @@ export function atributosDoInimigo(nivel: number, balance: Balance): Atributos {
   const r = balance.atributos.rendimentoAcima;
   const util = nivel <= r.aPartirDe ? nivel : r.aPartirDe + ((nivel - r.aPartirDe) * r.pct) / 100;
   for (const c of balance.inimigos.crescimento) {
+    // 25/12/2026 (D-246): a faixa `reto` (a vida) segue nível a nível até o 100, junto do bônus de dano das classes.
+    const conta = c.reto ? nivel : util;
     // Uma faixa encerrada conserva os pontos já ganhos quando a próxima começa.
-    const ultimo = Math.min(util, c.ateNivel ?? util);
+    const ultimo = Math.min(conta, c.ateNivel ?? conta);
     a[c.atributo] += Math.round(c.porNivel * Math.max(0, ultimo - c.aPartirDoNivel + 1));
   }
   return a;

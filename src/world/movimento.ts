@@ -10,7 +10,8 @@ import { celulaOcupada } from '../combat/geometria';
 import { REGISTRO_EFEITOS } from '../combat/registro-efeitos';
 import { podeFerir } from '../modos/relacao';
 import { dispararGanchosDe } from '../progression/ganchos-do-portador';
-import { muralhaEm } from '../combat/tatica';
+import { passaPorCimaDosCorpos, ritmoDaTecnomagia } from '../combat/artifice/estado';
+import { muralhaPara } from '../combat/artifice/parede';
 import { direcaoDe } from '../combat/orientacao';
 import { formaVoa, velocidadeDaForma } from '../combat/druida/formas';
 import { fatorNaAgua } from '../combat/druida/movimento-forma';
@@ -188,7 +189,7 @@ export function pararMovimento(e: Entidade): void {
 
 /** A entidade pode entrar na célula agora (terreno, muralha e a célula de outra entidade que a bloqueia)? */
 export function celulaLivre(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: ContextoSimulacao): boolean {
-  return !muralhaEm(estado, x, y) && (ehDragao(e.preset)?corpoCabe(ctx.fase,x,y,raioNoTerreno(e,ctx)):passavel(ctx.fase,x,y)) && celulaLivrePara(e, x, y, estado.entidades, ctx.balance.colisao);
+  return !muralhaPara(estado, ctx, x, y, e) && (ehDragao(e.preset)?corpoCabe(ctx.fase,x,y,raioNoTerreno(e,ctx)):passavel(ctx.fase,x,y)) && celulaLivrePara(e, x, y, estado.entidades, ctx.balance.colisao);
 }
 
 /**
@@ -222,14 +223,15 @@ export function velocidadeAgora(e: Entidade, estado: EstadoJogo, ctx: ContextoSi
   const inv = e.invocacao;
   const vel =
     inv && !inv.dominado
-      ? inv.golem ? (inv.golem === 'raio' ? ctx.balance.mago.forja.velocidadeRaio : ctx.balance.mago.forja.velocidade) : 1000 / ctx.balance.invocacoes.passoMs
+      ? inv.golem ? (inv.golem === 'raio' ? ctx.balance.mago.forja.velocidadeRaio : ctx.balance.mago.forja.velocidade) : inv.tecno ? (inv.tecno === 'maquina' ? ctx.balance.ajustesClasses.tecnoartifice.maquina.velocidadeVazia : 0) : 1000 / ctx.balance.invocacoes.passoMs
       : velocidade(e.atributos.destreza, ctx.balance.movimento.velocidadeBaseMs, inv?.dominado ?? false, ctx.balance.movimento.velocidadeMaxMult);
   // Marco 14: o frio (resfriado) deixa mais lento. Ajuste de 15/10/2026: conjurar uma habilidade `lenta` também.
   const conjurando = 1 - freioDaConjuracao(e, ctx);
   const r = ctx.balance.ajustesClasses.guerreiro;
   // Marco 22 (D-089): o Mago encarnado em raio anda mais rápido.
   // Marco 61 (D-223): a forma do Druida anda no passo do animal (o falcão rápido, o urso pesado).
-  const classe = (classeDe(e) === 'guerreiro' && !inv ? 1 + (r.movimentoMult - 1) * progressoReforcosGuerreiro(ctx, e.nivel) : 1) * velocidadeEncarnacao(ctx, e) * velocidadeDaForma(ctx, e);
+  const classe = (classeDe(e) === 'guerreiro' && !inv ? 1 + (r.movimentoMult - 1) * progressoReforcosGuerreiro(ctx, e.nivel) : 1) * velocidadeEncarnacao(ctx, e) * velocidadeDaForma(ctx, e) * ritmoDaTecnomagia(ctx, e)
+    * (ehNecromante(e) ? 1 + ctx.balance.ajustesClasses.necromante.passo.velocidadePct / 100 : 1); // D-247
   const bonus = e.efeitos.reduce((pct, f) => f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].velocidade ? Math.max(pct, f.pct) : pct, 0);
   // 04/11/2026 (D-132): a aceleração dos personagens, o recuo de quem atacou de longe e o fôlego de caça.
   const arranque = fatorDoImpulso(e, ctx);
@@ -264,11 +266,15 @@ export function recuoDaDistanciaPct(ctx: ContextoSimulacao, distancia: number): 
   return Math.min(r.maxPct, Math.max(0, distancia - r.aPartirDeCelulas) * r.porCelulaPct);
 }
 
+/** 25/12/2026 (D-247): o Necromante foge andando enquanto a horda luta: sai mais rápido e é menos freado ao atacar. */
+const ehNecromante = (e: Entidade): boolean => !e.invocacao && classeDe(e) === 'necromante';
+const freioDoNecromante = (e: Entidade, ctx: ContextoSimulacao): number => (ehNecromante(e) ? 1 - ctx.balance.ajustesClasses.necromante.passo.freioPct / 100 : 1);
+
 /** 04/11/2026 (D-132): quem lança um ataque de longe fica lento por um instante (o mais forte dos que valem). */
 export function aplicarRecuoDeDistancia(e: Entidade, mira: Celula, tick: number, ctx: ContextoSimulacao): void {
   if (!temArranque(e)) return;
   const origem = celulaOcupada(e);
-  const pct = recuoDaDistanciaPct(ctx, Math.max(Math.abs(mira.x - origem.x), Math.abs(mira.y - origem.y)));
+  const pct = recuoDaDistanciaPct(ctx, Math.max(Math.abs(mira.x - origem.x), Math.abs(mira.y - origem.y))) * freioDoNecromante(e, ctx);
   if (pct <= 0) return;
   const atual = recuoAgoraPct(e, tick);
   e.recuoPct = Math.max(pct, atual);
@@ -714,7 +720,7 @@ function cabe(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: Contex
   // Marco 42 (15/11/2026, D-176): o relevo barra pelo desnível desde onde o corpo está (a pé ou voando); D-191: ou da
   // altura de chegada da escalada (`h0`).
   const relevo = barraPorAltura(ctx.fase, ctx.balance.relevo, h0 ?? alturaEm(ctx.fase, e.px, e.py), noAr(e) ? 'voar' : naTirolesa(e) ? 'saltar' : 'andar');
-  if (!corpoCabe(ctx.fase, x, y, r, (i, j) => muralhaEm(estado, i, j) !== undefined || (relevo?.(i, j) ?? false), noAr(e) ? (i, j) => sobTelhado(ctx, i, j) : null, { x: e.px, y: e.py })) return false;
+  if (!corpoCabe(ctx.fase, x, y, r, (i, j) => muralhaPara(estado, ctx, i, j, e) !== undefined || (relevo?.(i, j) ?? false), noAr(e) ? (i, j) => sobTelhado(ctx, i, j) : null, { x: e.px, y: e.py })) return false;
   // Marco 44 (15/11/2026, D-178): só o tronco fino da árvore barra (quem voa passa por cima).
   if (!noAr(e) && !semTronco && troncoBarra(ctx.fase, e.px, e.py, x, y, r, ctx.balance.movimento.raioTronco)) return false;
   // Marco 30 (30/10/2026, D-129): o monstro não entra no refúgio (os muros da vila do Mundo). D-138: salvo atrás de quem
@@ -727,7 +733,7 @@ function cabe(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: Contex
 function bloqueadoPorEntidade(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: ContextoSimulacao, grade?: GradeDeCorpos): boolean {
   const minimo = 2 * ctx.balance.movimento.raioCorpo;
   // Marco 40 (D-164): a tirolesa, a névoa e o voo passam pelos corpos.
-  if (atravessaCorpos(e) || noAr(e)) return false;
+  if (atravessaCorpos(e) || noAr(e) || (e.tecno && passaPorCimaDosCorpos(ctx, e))) return false; // D-239: o Desmanche e a Monorroda
   for (const o of grade ? grade.perto(x, y, minimo) : estado.entidades) {
     if (o === e || o.morto || !bloqueia(e, o, ctx.balance.colisao)) continue;
     const nx = o.px - x;
@@ -775,7 +781,7 @@ function freioDaConjuracao(e: Entidade, ctx: ContextoSimulacao): number {
   // Marco 49 (21/11/2026, D-194): quem canaliza o feixe anda devagar.
   if (e.canal && !e.acao) return 1 - andarNoCanal(ctx, e);
   if (mobilidadeDaAcao(e, ctx) !== 'lenta') return 0;
-  const freio = 1 - ctx.balance.habilidades.velocidadeConjurandoLenta;
+  const freio = (1 - ctx.balance.habilidades.velocidadeConjurandoLenta) * freioDoNecromante(e, ctx);
   return guerreiroConjuraAndando(e, ctx) ? freio * ctx.balance.ajustesClasses.guerreiro.lentidaoConjuracaoMult : freio;
 }
 

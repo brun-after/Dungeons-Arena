@@ -184,6 +184,24 @@ export class Passagens3d {
     }
   }
 
+  /** Marco 63 (D-239): a engrenagem aberta gira sob os pés do Artífice e solta faíscas enquanto o Núcleo o ergue. */
+  private sustentar(v: TravessiaVisual, corpo: T.Vector3, escala: number) {
+    const { t, reduzido } = v;
+    const k = rampa(.02, .16, t) * (1 - rampa(.84, .99, t));
+    if (k <= 0) return;
+    const dentes = reduzido ? 8 : 16, giro = reduzido ? 0 : t * 7, y = corpo.y - .05 * escala;
+    for (let i = 0; i < dentes; i++) {
+      // As duas metades da engrenagem deixam um vão de cada lado.
+      if (i % (dentes / 2) === 0) continue;
+      const f = giro + (i * TAU) / dentes, r = (i % 2 ? .36 : .3) * escala * k;
+      this.grao(corpo.x + r * Math.cos(f), y, corpo.z + r * Math.sin(f), .05 * escala, i % 2 ? 0xd86fb8 : 0xffd9f2);
+    }
+    for (let i = 0; i < (reduzido ? 0 : 10); i++) {
+      const p = (t * 3.2 + semente(i)) % 1, f = i * 2.4;
+      this.grao(corpo.x + .16 * Math.cos(f), y - p * .5 * escala, corpo.z + .16 * Math.sin(f), .035 * (1 - p) * k, i % 3 ? 0xd86fb8 : 0xfff0fa);
+    }
+  }
+
   desenhar(v: TravessiaVisual, corpo: T.Object3D, escala: number, astrais: AnimaisAstrais, angulo: number) {
     const { percurso: s, t, reduzido } = v;
     this.de.set(s.deX + .5, this.altura(s.deX, s.deY), s.deY + .5);
@@ -193,6 +211,7 @@ export class Passagens3d {
       case 'arqueiro': this.arpeu(v, corpo, escala); break;
       case 'necromante':
       case 'alquimista': this.dispersar(v, escala); break;
+      case 'tecnoartifice': this.sustentar(v, corpo.position, escala); break;
       case 'aventureiro': {
         const sobe = s.tipo === 'subir';
         const p = sobe ? (t - .24) / .61 : (t - .31) / .66;

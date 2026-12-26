@@ -10,6 +10,7 @@ import { vivo, type Entidade } from '../entities/entidade';
 import { fugaDaArea } from './bot-duelo';
 import { EstiloAlquimista } from './estilos/alquimista';
 import { EstiloArqueiro } from './estilos/arqueiro';
+import { EstiloArtifice } from './estilos/artifice';
 import { EstiloDruida } from './estilos/druida';
 import type { Estilo } from './estilos/estilo';
 import { EstiloGuerreiro } from './estilos/guerreiro';
@@ -24,7 +25,18 @@ const ESTILOS: Record<string, () => Estilo> = {
   necromante: () => new EstiloNecromante(),
   alquimista: () => new EstiloAlquimista(),
   aventureiro: () => new EstiloDruida(),
+  tecnoartifice: () => new EstiloArtifice(),
 };
+
+/** As classes que o robô sabe jogar. */
+export const CLASSES_COM_ESTILO: readonly string[] = Object.keys(ESTILOS);
+
+function criarEstilo(classe: string): Estilo {
+  const criar = ESTILOS[classe];
+  // Jogar uma classe com o estilo de outra daria uma medida errada com cara de certa.
+  if (!criar) throw new Error(`O robô ainda não tem o estilo da classe "${classe}" (src/bench/estilos).`);
+  return criar();
+}
 
 /** O que o simulador e as cenas pedem de um robô. */
 export interface Robo {
@@ -49,9 +61,12 @@ export class BotDeEstilo implements Robo {
     if (estado.tick % DECIDE_A_CADA_TICKS !== 0) return [];
     const eu = buscarEntidade(estado, this.id);
     if (!eu || !vivo(eu)) return [];
-    this.estilo ??= (ESTILOS[eu.bolsa?.classeId ?? eu.classeId ?? ''] ?? ESTILOS.guerreiro)?.() ?? null;
+    this.estilo ??= criarEstilo(eu.bolsa?.classeId ?? eu.classeId ?? '');
     const v = new Visao(estado, ctx, eu);
-    if (!this.estilo || v.hostis.length === 0) return [];
+    if (v.hostis.length === 0) {
+      const segura = this.estilo.segurar?.(v);
+      return segura ? [segura] : [];
+    }
     const plano = this.estilo.decidir(v);
     const cmds: Comando[] = [];
     const pocao = v.vida() < VIDA_PARA_POCAO ? eu.bolsa?.mochila.find((i) => i.itemId === 'pocao_vida') : undefined;

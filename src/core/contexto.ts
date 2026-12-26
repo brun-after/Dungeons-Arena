@@ -39,6 +39,8 @@ export interface Balance {
   dragoes: { alturaAtlas: number; larguraAtlas: number; alturaMin: number; alturaMax: number; nivelMax: number; folgaCorredor: number; salaMin: number; salaPorCorredor: number; salaExtra: number; areaPorSala: number };
   /** Ajustes de classes (18/10/2026): curvas e passivas de produção. */
   ajustesClasses: {
+    /** Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice (combat/artifice/). */
+    tecnoartifice: typeof balanceJson.ajustesClasses.tecnoartifice;
     alquimista: typeof balanceJson.ajustesClasses.alquimista;
     guerreiro: { contatoMaxPct: number; contatoNivel: number; contatoExpoente: number; grupoReducaoMaxPct: number; grupoNivelPleno: number; grupoRaio: number; extraInicioNivel: number; extraMaxPct: number; auraMinPct: number; auraMaxPct: number; auraRaio: number; auraCuraMinPct: number; auraCuraMaxPct: number;
       /** Marco 21 (D-088): fração da defesa do alvo descontada do pulso da aura (100 = inteira). */
@@ -53,26 +55,30 @@ export interface Balance {
       /** 13/12/2026: a preparação das skills do Guerreiro fora da classe fica quase nada (a fusão herdava a mais longa das partes). */
       conjuracaoMaxMs: number };
     mago: typeof balanceJson.ajustesClasses.mago;
-    aventureiro: { nivelCorte: number; danoMult: number;
+    aventureiro: {
       /** D-165: o Rosnar e o Rugido (base, por nível de diferença e teto, em ms). */
       gritoDeFera: { baseMs: number; porNivelMs: number; maxMs: number };
       /** D-223. A quimera recebe doadorPct do segundo animal e leva mais dano.
        * O bônus de dano próprio cai entre nivelPleno e nivelAlto e só parte vale no PvP.
-       * O golpe de entrada não recebe o bônus. A Forma Primordial converte cura excedente em escudo
+       * O golpe de entrada não recebe o bônus. D-247: `formaDanoPct` na forma de um animal, `quimera.danoPct` em tudo e
+       * `basicoDanoPct` a mais no básico dela, `respingo` em volta do alvo e `rotacao` cheia. A Forma Primordial converte cura excedente em escudo
        * e permite skills comuns instantâneas e sem mana. A montaria só vale em quadrúpedes puros. */
       druida: typeof balanceJson.ajustesClasses.aventureiro.druida };
     arqueiro: { secundariosMult: number; /** 05/11/2026 (D-132): o alcance que sobra andando, em %. */ alcanceAndandoPct: number;
       /** 14/11/2026 (D-171): o alcance ofensivo sem a Mira cheia (%) e o multiplicador da conjuração das skills. */
       alcanceSemMiraPct: number; conjuracaoMult: number;
-      /** Marco 22 (D-089): Mira firme. D-171: `porSkillPct`, quanto da barra cada skill fora da classe enche. */
-      mira: { cargaMs: number; reducaoPorDestrezaPct: number; reducaoMaxPct: number; d20Minimo: number; porSkillPct: number } };
+      /** Marco 22 (D-089): Mira firme. D-171: `porSkillPct`, quanto da barra cada skill fora da classe enche; D-247: o básico. */
+      mira: { cargaMs: number; reducaoPorDestrezaPct: number; reducaoMaxPct: number; d20Minimo: number; porSkillPct: number; porBasicoPct: number };
+      /** D-247: até quando soltar a Chuva de flechas conta como um toque, e a queda dela nesse caso. */
+      chuva: { toqueMs: number; quedaNoToqueMs: number } };
     /**
      * 06/11/2026 (D-135): o Necromante bate mais com as próprias mãos e se cura com uma parte do dano que os mortos
      * dele causam e levam.
      */
-    necromante: { protecaoMs: number; doisPct: number; grupoPct: number; danoProprioPct: number; vinculoCausadoPct: number; vinculoLevadoPct: number; /** D-179. */ curaBasico: { pct: number; perdaPorServoPct: number }; lanca: { alcanceAlvo: number; perfuradoPct: number } };
+    necromante: { protecaoMs: number; doisPct: number; grupoPct: number; danoProprioPct: number; vinculoCausadoPct: number; vinculoLevadoPct: number; /** D-179. */ curaBasico: { pct: number; perdaPorServoPct: number }; /** D-247: anda mais rápido e é menos freado ao atacar. */ passo: { velocidadePct: number; freioPct: number }; lanca: { alcanceAlvo: number; perfuradoPct: number } };
   };
-  necromancia: { caster: { danoPct: number; bonusPorIntPct: number; bonusMaxPct: number; bonusCombinadoMaxPct: number; alvosMax: number; recargaMinMs: number }; ataquesPorInvocacao: number; resistenciaPorSabPct: number; resistenciaSabMaxPct: number; danoPct: number; servosExtras: number; retornoServoMs: number; duracaoMortoMs: number; raioColheita: number; ecoRecargaMs: number; vidaBase: number; vidaPorNivel: number; vidaServoPct: number; alcanceRitual: number; /** Marco 22 (D-090). */ distanciaRetorno: number; atributoPorInt: number; perdaPorQuantidade: number };
+  /** D-247: os pares [no nível `de`, no nível `ate`] crescem em linha reta (combat/crescimento-necromante.ts). */
+  necromancia: { crescimento: { de: number; ate: number }; caster: { danoPct: [number, number]; bonusPorIntPct: number; bonusMaxPct: number; bonusCombinadoMaxPct: number; alvosMax: number; recargaMinMs: number }; ataquesPorInvocacao: [number, number]; resistenciaPorSabPct: number; resistenciaSabMaxPct: number; danoPct: [number, number]; vidaFrontPct: [number, number]; vidaCasterPct: [number, number]; servosExtras: number; /** O tamanho de horda a que se refere o poder do Caster. */ hordaCheia: number; retornoServoMs: number; duracaoMortoMs: number; raioColheita: number; ecoRecargaMs: number; vidaBase: number; vidaPorNivel: number; vidaServoPct: number; alcanceRitual: number; /** Marco 22 (D-090). */ distanciaRetorno: number; /** D-246: a força inicial do morto e quanto ele ganha da reta do dono. */ poderInicial: number; poderDaRetaPct: number; atributoPorInt: number; perdaPorQuantidade: number };
   tatica: { respostaPct: number; respostaMs: number; aparoJanelaMaxMs: number; veuJanelaMaxMs: number; muralhaMaxMs: number; campoMaxMs: number; janelaEtapaMs: number; janelaTotalMs: number; tetoCampos: number; escudoMaxHpPct: number; fluxoIntervaloMs: number; fluxoDuracaoMs: number; fluxoTeto: number; consumoTeto: number; consumoPct: number; colisaoDano: number; colisaoAtordoarMs: number; tenacidadeMaxPct: number; removiveis: string[] };
   progressaoItens: { tomoPrecoBase: number; aceleracaoIncomumChancePct: number; aceleracaoRaraChancePct: number; essenciaChancePct: number; runaTransmutacaoBossChancePct: number };
   versao: number;
@@ -139,6 +145,8 @@ export interface Balance {
     regenBossPorSegundoPct: number;
     regenBossEsperaMs: number;
     regenManaPorSegundo: number;
+    /** D-247: a base das classes que regeneram mais que as outras. */
+    regenManaPorClasse: Record<string, number>;
     /** Marco 10A-2: por célula caminhada (§2.12), onde o modo liga. */
     regenHpPorCelula: number;
     regenManaPorCelula: number;
@@ -397,7 +405,7 @@ export interface Balance {
     /** O tiro carregado do Arqueiro por uma arma corpo a corpo vira uma linha com este multiplicador do alcance. */
     carregadoAlcanceMult: number;
     /** O que a classe perde sem a arma natural. */
-    semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number; circulosPct: number; /** D-223. */ garrasPct: number };
+    semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number; circulosPct: number; /** D-223. */ garrasPct: number; /** D-239. */ consertoPct: number };
     /** A fração da passiva de outra classe que a arma dela dá. */
     emprestimo: {
       curaAoAbaterChancePct: number;
@@ -438,6 +446,7 @@ export interface Balance {
   };
   /** Marco 29 (30/10/2026, D-128): o modo Mundo (túmulo, portais, coleta, covis e o checkpoint). */
   mundo: {
+    sino: { prazoH:number; preparoH:number; ausencias:number; soloPct:number; bonus: number; reforcoPct: number; ouro: number; raio: number; nivel: number; horda: number; ondas: number };
     populacaoMax: number; resgate: { mortesDesconto: number; mortesGratis: number };
     hibernacao: { raioDormir: number; raioAcordar: number; bloco: number; aCadaTicks: number }; andares: RegrasDosAndares; // Marcos 54, 56 e 57 (D-207, D-209, D-210): mundo/hibernacao.ts, mundo/andares.ts.
     /**
@@ -459,8 +468,13 @@ export interface Balance {
       atraiMult: number; afastaRaio: number; iguaisAvancamPct: number; janelaIguaisMs: number; raioDoFogo: number;
       /** 16/11/2026: o mais fraco ataca quem leva a tocha com esta chance, e então percebe a esta % do alcance do dia. */
       fracosAvancamPct: number; fracosAlcancePct: number;
-      /** A visão do jogador no escuro (células): sem luz, com luz, e a partir de que escuro ela vale. */
-      visaoSemTocha: number; visaoComTocha: number; visaoDesdeEscuro: number;
+      /** A visão do jogador na noite fechada (células): sem luz e com luz. */
+      visaoSemTocha: number; visaoComTocha: number;
+      /**
+       * 24/12/2026 (D-242): a visão quando o escuro começa (células: a diagonal da área de interesse, para ninguém sumir
+       * de uma vez) e a borda em que o inimigo se apaga. As duas encolhem com o escuro até as da noite (borda de 1).
+       */
+      visaoDeDia: number; bordaDeDia: number;
       /** Marco 44 (D-178): acabado o tempo, a tocha queima `manaPct`% da mana máxima (no mínimo `manaMin`) por segundo. */
       manaPct: number; manaMin: number;
     };
@@ -623,7 +637,8 @@ export interface Balance {
     comuns: string[];
     comum: { golpesMin: number; golpesMax: number; tempoMinS: number; tempoMaxS: number };
     aguenta: { golpesMin: number; golpesMax: number };
-    chefe: { tempoMinS: number; tempoMaxS: number; nivelJogador: number; nivelChefe: number };
+    /** 25/12/2026 (D-247): `tempoMinSPorClasse` é o piso de quem derruba o primeiro chefe mais depressa. */
+    chefe: { tempoMinS: number; tempoMaxS: number; nivelJogador: number; nivelChefe: number; tempoMinSPorClasse?: Readonly<Record<string, number>> };
     /** D-188, adendo (20/11/2026): `tempoMinSPorClasse` baixa o piso de uma classe (nenhuma desde o Druida, D-223; o Mago desde a D-225, a Descarga). */
     pvpLivre: { tempoMinS: number; tempoMaxS: number; nivel: number; tempoMinSPorClasse?: Readonly<Record<string, number>> };
     avisoUtilMinMs: number;
@@ -665,7 +680,8 @@ export interface Balance {
     minutosMaxPorCertificado: number;
   };
   inimigos: {
-    crescimento: { atributo: keyof Atributos; porNivel: number; aPartirDoNivel: number; ateNivel?: number }[];
+    /** `reto` (25/12/2026, D-246): conta todo nível até o 100, sem o `rendimentoAcima` dos atributos (a vida). */
+    crescimento: { atributo: keyof Atributos; porNivel: number; aPartirDoNivel: number; ateNivel?: number; reto?: boolean }[];
     /** A vida de todo inimigo, em % da fórmula (§2.5): o ajuste fino do ritmo sem mexer em cada preset. */
     vidaPct: number;
   };

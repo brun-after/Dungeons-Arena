@@ -70,17 +70,17 @@ export const iniciais = {
   },
   flecha_perfurante: {
     id:'tiro', titulo:'Tiro carregado', alvo:'barra', treino:['flecha_perfurante'],
-    texto:'Esta habilidade prepara o próximo ataque básico. A ponta atinge a força total a partir da quarta célula.',
+    texto:'Esta habilidade golpeia na hora e prepara o próximo ataque básico. A ponta atinge a força total a partir da quarta célula.',
     passos:[
       'Escolha um alvo distante e alinhe outro inimigo atrás dele para aproveitar a colisão.',
-      'Toque em Tiro carregado uma vez. O botão aceso indica que a flecha está pronta para o próximo básico.',
+      'Toque em Tiro carregado uma vez. O golpe sai, e o botão aceso indica que o próximo básico também está preparado.',
       'Mantenha o ataque básico ligado e o alvo ao alcance. Observe a carga sumir quando a flecha sair.',
     ],
     resultado:'O básico consumiu o preparo. A explosão arremessa a vítima e pode ferir quem estiver atrás. Com Mira cheia, o empurrão vai mais longe.',
   },
   chuva_de_flechas: {
     id:'chuva', titulo:'Chuva de flechas', alvo:'barra', treino:['chuva_de_flechas','chuva_de_flechas'],
-    texto:'Posicione a área da salva antes de disparar. Você controla a distância pelo tempo que segura o botão.',
+    texto:'Posicione a área da salva antes de disparar. Você controla a distância pelo tempo que segura o botão. Um toque rápido derruba as flechas em volta de você.',
     passos:[
       'Toque num inimigo no centro do grupo. Sem inimigos ao alcance, segure o botão para mirar à frente.',
       'Mantenha Chuva de flechas pressionada. A marca no chão avança enquanto você segura.',
@@ -99,15 +99,17 @@ export const iniciais = {
     ],
     resultado:'O golem de fogo persegue inimigos e queima quem fica perto. Sem alvos, ele acompanha você. Lance outra magia no círculo para criar mais um.',
   },
-  lanca_errante: {
-    id:'lanca', titulo:'Lança Errante', alvo:'barra', treino:['lanca_errante','projetil_fogo','lanca_errante','lanca_errante'],
-    texto:'A Lança pode buscar alvos sozinha ou seguir sua ordem. Durante o preparo, uma magia comum de outro elemento também pode imbuí-la.',
+  olho_do_ciclone: {
+    id:'ciclone', titulo:'Olho do Ciclone', alvo:'barra', treino:['olho_do_ciclone','forja_de_auras','projetil_fogo'],
+    texto:'Acertar o Olho abre um círculo por 18 s. Dentro dele, combine a Forja de gelo e a Bola de fogo para criar um tornado.',
     passos:[
-      'Ative Lança Errante perto de inimigos. Procure a indicação Guiar no botão.',
-      'Toque na Lança de novo antes do disparo para assumir a mira. Se preferir o modo automático, basta esperar.',
-      'Toque nos inimigos no mapa na ordem de ataque. Escolha alvos diferentes enquanto a mira estiver ativa.',
+      'Escolha um inimigo próximo e espere a Forja e a Bola de fogo recarregarem.',
+      'Use Olho do Ciclone. Ao acertar, você abre um círculo no chão.',
+      'Entre no círculo do Olho antes que ele desapareça.',
+      'Lance Forja de Auras de dentro do Olho para marcar o gelo.',
+      'Ainda dentro do Olho, lance Bola de fogo. Se os dois círculos se sobrepõem, você também cria um golem.',
     ],
-    resultado:'Você indicou a rota da Lança. Experimente lançar Bola de fogo durante o preparo para mudar o elemento.',
+    resultado:'O tornado persegue quem tem menos vida. Você também pode criá-lo com duas magias comuns de elementos diferentes.',
   },
   circulo_petrificacao: {
     id:'resina', titulo:'Resina Viva', alvo:'barra', treino:['circulo_petrificacao','circulo_petrificacao'],
@@ -130,10 +132,40 @@ export const iniciais = {
     ],
     resultado:'A implosão terminou. Compare o efeito de antecipá-la com o de esperar o grupo se reunir.',
   },
+  construto_canhao: {
+    id:'canhao', titulo:'Canhão de Pulso', alvo:'barra', treino:['construto_canhao','construto_canhao','construto_canhao'],
+    texto:'A mesma tecla faz três coisas: veste o Canhão, planta no chão e desmonta. Pratique a volta inteira.',
+    passos:[
+      'Toque em Canhão de Pulso para vestir. Ele fica no seu ombro e atira junto com os seus ataques básicos.',
+      'O botão agora mostra Plantar. Mire perto do inimigo e toque de novo. O Canhão fica no chão e atira sozinho.',
+      'O botão mostra Desmontar. Espere um inimigo encostar no Canhão e toque mais uma vez. O golpe sai em volta dele e deixa cinco destroços.',
+    ],
+    resultado:'Você desmontou o Canhão e a recarga começou só agora. Use Arremesso em Massa para jogar os destroços no alvo.',
+  },
+  construto_barreira: {
+    id:'barreira', titulo:'Barreira de Placas', alvo:'barra', treino:['construto_barreira','construto_barreira','construto_barreira'],
+    texto:'No corpo, as placas seguram parte do dano. No chão, viram uma parede que só os tiros do seu grupo atravessam.',
+    passos:[
+      'Toque em Barreira de Placas para vestir. As placas seguem o seu braço e recebem parte do dano no seu lugar.',
+      'Mire entre você e o inimigo e toque de novo para plantar. Ninguém passa por ela, e os tiros inimigos param ali.',
+      'Atire por trás da parede. Quando ela estiver gasta, toque em Desmontar para bater em volta. Se ainda estiver inteira, pise nela para vestir de novo sem recarga.',
+    ],
+    resultado:'Você desmontou a Barreira. Da próxima vez, experimente pisar nela para vestir de novo.',
+  },
 } as const satisfies Record<string, AulaInicial>;
 
 export const praticas = {
   ...iniciais,
+  lanca_errante: {
+    id:'lanca', titulo:'Lança Errante', alvo:'barra', treino:['lanca_errante','projetil_fogo','lanca_errante','lanca_errante'],
+    texto:'A Lança pode buscar alvos sozinha ou seguir sua ordem. Durante o preparo, uma magia comum de outro elemento também pode imbuí-la.',
+    passos:[
+      'Ative Lança Errante perto de inimigos. Procure a indicação Guiar no botão.',
+      'Toque na Lança de novo antes do disparo para assumir a mira. Se preferir o modo automático, basta esperar.',
+      'Toque nos inimigos no mapa na ordem de ataque. Escolha alvos diferentes enquanto a mira estiver ativa.',
+    ],
+    resultado:'Você indicou a rota da Lança. Experimente lançar Bola de fogo durante o preparo para mudar o elemento.',
+  },
   emboscada: {
     id:'emboscada', titulo:'Traga a presa para os servos', alvo:'barra', treino:['dardo_funesto','ceifa_de_almas'],
     texto:'Combine as duas habilidades para puxar um inimigo enfraquecido até a sua linha de servos.',

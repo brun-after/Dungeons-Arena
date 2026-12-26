@@ -11,7 +11,7 @@ import { msDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { podeFerir } from '../modos/relacao';
 import { causarDano } from './efeitos-fluxo';
-import { limiteDaHorda } from './reserva-necromante';
+import { noNivelDoNecromante } from './crescimento-necromante';
 import { celulaOcupada, chebyshev } from './geometria';
 
 /** Multiplicador de dano da rampa: `1 + min(máx, porMinuto × minutos + porAbate × abates)`. */
@@ -25,12 +25,14 @@ export function rampaDeInvocacao(e: Entidade, tick: number, ctx: ContextoSimulac
   if (!inv.necromancia) return base;
   // Marco 22 (D-090): quanto maior o exército, menos cada morto bate (`quantidade ^ -perdaPorQuantidade`).
   const n = ctx.balance.necromancia;
-  // Os 10% já são a parcela de uma horda cheia. Só o excesso temporário sofre nova redução.
+  // 25/12/2026 (D-247): o dano cresce com o nível do Necromante. O exército do necromante inimigo (sem reservas) fica no
+  // valor de partida.
+  const nivel = inv.ataquesRestantes === undefined ? n.crescimento.de : e.nivel;
+  // A parcela do Caster já é a de uma horda cheia (`hordaCheia`). Só o excesso temporário sofre nova redução.
   if (magiaDaHorda) {
-    const limite = limiteDaHorda(ctx);
-    return base * (n.caster.danoPct / 100) * Math.pow(Math.max(1, (inv.exercito ?? 1) / limite), -n.perdaPorQuantidade);
+    return base * (noNivelDoNecromante(ctx.balance, n.caster.danoPct, nivel) / 100) * Math.pow(Math.max(1, (inv.exercito ?? 1) / n.hordaCheia), -n.perdaPorQuantidade);
   }
-  return base * (n.danoPct / 100) * Math.pow(Math.max(1, inv.exercito ?? 1), -n.perdaPorQuantidade);
+  return base * (noNivelDoNecromante(ctx.balance, n.danoPct, nivel) / 100) * Math.pow(Math.max(1, inv.exercito ?? 1), -n.perdaPorQuantidade);
 }
 
 /** Chamado por todo dano maior que zero (participacao.ts): o avatar perde um golpe. */

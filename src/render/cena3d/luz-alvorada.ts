@@ -1,8 +1,60 @@
 import * as THREE from 'three';
+import { PACOTE } from './fila-de-programas';
+import { Passada, ProgramasDoAtor, type Estreias, type Presente } from './programas-fora';
+
+// 24/12/2026 (D-240): a luz do sol era um SpotLight, e uma luz a mais muda o programa de todos os materiais iluminados
+// da cena: a vila inteira recompilava no quadro em que o emissário aparecia (5,6 s). A mesma conta (o cone, a queda com
+// a distância e o ângulo da superfície) agora é um material que clareia o que já está desenhado: o banho, por cima do
+// traje, e a poça no chão. O resultado é o desenho vezes (1 + a luz do sol sobre a luz do lugar).
+const LUZ = new THREE.Vector3(0.24, 2.05, 0.28);
+/** Quanto a luz do lugar pesa na conta, de dia e com a noite fechada (a de luz3d.ts, em média). */
+const LUZ_DO_DIA = 0.9, LUZ_DA_NOITE = 0.16;
+
+function materialDoBanho(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+    blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor,
+    blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    uniforms: { uOrigem: { value: new THREE.Vector3() }, uLuz: { value: LUZ }, uCor: { value: new THREE.Color(0xffdf95) }, uForca: { value: 0 } },
+    vertexShader: `
+      #include <common>
+      #include <skinning_pars_vertex>
+      varying vec3 vPonto;
+      varying vec3 vFace;
+      void main() {
+        #include <beginnormal_vertex>
+        #include <skinbase_vertex>
+        #include <skinnormal_vertex>
+        #include <defaultnormal_vertex>
+        #include <begin_vertex>
+        #include <skinning_vertex>
+        #include <project_vertex>
+        vPonto = (modelMatrix * vec4(transformed, 1.)).xyz;
+        vFace = inverseTransformDirection(transformedNormal, viewMatrix);
+      }`,
+    fragmentShader: `
+      uniform vec3 uOrigem, uLuz, uCor;
+      uniform float uForca;
+      varying vec3 vPonto;
+      varying vec3 vFace;
+      void main() {
+        vec3 d = uOrigem + uLuz - vPonto;
+        float r = length(d);
+        d /= r;
+        float cone = smoothstep(cos(.49), cos(.49 * .15), dot(d, normalize(uLuz)));
+        float corte = clamp(1. - pow(r / 3.2, 4.), 0., 1.);
+        float luz = uForca * cone * pow(r, -1.5) * corte * corte * max(dot(normalize(vFace), d), 0.);
+        gl_FragColor = vec4(pow(1. + luz * uCor, vec3(1. / 2.2)) - 1., 0.);
+      }`,
+  });
+}
 
 /** Sol suspenso sobre a coroa. A luz atinge o traje e o chão sem cobrir o corpo. */
 export class LuzAlvorada extends THREE.Group {
-  private readonly luz = new THREE.SpotLight(0xffdf95, 4, 3.2, 0.49, 0.85, 1.5);
+  /** A luz do sol no traje: a passada desenhada por cima do emissário (vivos3d.ts). */
+  readonly banho: Passada<THREE.ShaderMaterial>;
+  private readonly poca: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+  private readonly programas: ProgramasDoAtor;
   private readonly sol = new THREE.Mesh(new THREE.OctahedronGeometry(0.095), new THREE.MeshBasicMaterial({ color: 0xfffbee }));
   private readonly raios = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1), new THREE.MeshBasicMaterial({
     color: 0xffdb73, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
@@ -29,17 +81,29 @@ export class LuzAlvorada extends THREE.Group {
   }));
   private readonly matriz = new THREE.Matrix4();
 
-  constructor() {
+  /** Quem espera na fila dos programas (D-244). */
+  readonly quem: Presente = { raiz: this, distancia: 0 };
+
+  constructor(estreias: Estreias) {
     super();
-    this.luz.position.set(0.24, 2.05, 0.28);
-    this.add(this.luz, this.luz.target, this.sol, this.raios, this.brilho);
+    this.banho = new Passada(estreias, materialDoBanho());
+    this.programas = new ProgramasDoAtor(estreias, this.quem, () => PACOTE.detalhe);
+    this.poca = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8).rotateX(-Math.PI / 2), this.banho.material);
+    this.poca.position.y = 0.015;
+    this.add(this.poca, this.sol, this.raios, this.brilho);
     this.raios.frustumCulled = false;
+    this.visible = false;
   }
 
-  atualizar(origem: THREE.Vector3, ms: number): void {
+  /** `escuro`: 0 de dia, 1 com a noite fechada (a mesma luz do sol aparece mais onde há menos luz). */
+  atualizar(origem: THREE.Vector3, ms: number, escuro: number): void {
     this.position.copy(origem);
+    this.programas.conferir('sol');
+    this.visible = !this.programas.incompleto;
     const t = ms / 1000;
-    this.luz.intensity = 4 + 0.45 * Math.sin(t * 3);
+    const u = this.banho.material.uniforms;
+    (u.uOrigem?.value as THREE.Vector3).copy(origem);
+    if (u.uForca) u.uForca.value = (4 + 0.45 * Math.sin(t * 3)) / Math.PI / (LUZ_DO_DIA + (LUZ_DA_NOITE - LUZ_DO_DIA) * escuro);
     this.sol.position.y = 1.68 + 0.035 * Math.sin(t * 2);
     this.brilho.position.copy(this.sol.position);
     this.sol.rotation.y = t;
@@ -58,7 +122,8 @@ export class LuzAlvorada extends THREE.Group {
 
   destruir(): void {
     this.removeFromParent();
-    this.luz.dispose();
+    this.banho.destruir();
+    this.poca.geometry.dispose();
     this.raios.dispose();
     for (const m of [this.sol, this.raios, this.brilho]) {
       m.geometry.dispose();

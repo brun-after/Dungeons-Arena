@@ -25,18 +25,20 @@ export function quadrupede(druida: Entidade, tick: number): boolean {
 
 function disponivel(e: Entidade, tick: number): boolean {
   return e.arquetipo === 'jogador' && e.controlador !== 'ia' && !e.desconectada && vivo(e)
-    && !e.sono && !e.quedaPortal && !e.bonecoAte && !e.interacao && !e.emDialogo && !e.escalada
+    && !e.sono && !e.quedaPortal && !e.bonecoAte && !e.interacao && !e.emDialogo
     && (e.formaPocao?.ateTick ?? 0) <= tick && !e.movimentoClasse?.passageiroDe
     && (e.movimentoClasse?.travessiaAteTick ?? -1) < tick;
 }
 
 function parceiros(estado: EstadoJogo, ctx: ContextoSimulacao, aliado: Entidade, druida: Entidade): boolean {
-  return quadrupede(druida, estado.tick) && !aliado.formaCorpo && !aliado.movimentoClasse?.modo
+  return quadrupede(druida, estado.tick) && !aliado.formaCorpo && !aliado.movimentoClasse?.modo && !aliado.escalada
     && disponivel(aliado, estado.tick) && disponivel(druida, estado.tick)
     && relacao(aliado, druida, ctx.modo) === 'aliado' && !podeFerir(aliado, druida, ctx.modo);
 }
 
 function aoAlcance(estado: EstadoJogo, ctx: ContextoSimulacao, aliado: Entidade, druida: Entidade): boolean {
+  // O desnível impede o embarque, mas quem já está na sela cruza a borda junto com o Druida.
+  if (druida.escalada) return false;
   if (Math.hypot(aliado.px - druida.px, aliado.py - druida.py) > ctx.balance.ajustesClasses.aventureiro.druida.montaria.raio
     || semVisao(aliado, estado.tick) || semVisao(druida, estado.tick) || movimentoBloqueado(aliado, estado.tick)) return false;
   const relevo = barraPorAltura(ctx.fase, ctx.balance.relevo, alturaEm(ctx.fase, aliado.px, aliado.py), 'andar');
@@ -81,6 +83,8 @@ export function interagirMontaria(estado: EstadoJogo, ctx: ContextoSimulacao, at
   if (vinculo.papel !== 'druida' || vinculo.pedidoAteTick === null || estado.tick >= vinculo.pedidoAteTick
     || !parceiros(estado, ctx, outro, ator) || !aoAlcance(estado, ctx, outro, ator)) return;
   vincular(outro, ator, null);
+  // Um novo embarque não consome a pausa anterior nem salva uma forma já vencida.
+  if (ator.formaAteTick != null && estado.tick < ator.formaAteTick) ator.formaPausaTick ??= estado.tick;
   pararMovimento(outro);
   delete outro.seguindo;
   posicionar(outro, ator.px, ator.py);

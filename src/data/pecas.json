@@ -6,7 +6,8 @@
     "arcano": { "classe": "mago", "peso": 1 },
     "espreita": { "classe": "arqueiro", "peso": 1 },
     "ossuario": { "classe": "necromante", "peso": 1 },
-    "retorta": { "classe": "alquimista", "peso": 1 }
+    "retorta": { "classe": "alquimista", "peso": 1 },
+    "engrenagem": { "classe": "tecnoartifice", "peso": 1 }
   },
   "estilos": {
     "simples": { "peso": 3 },

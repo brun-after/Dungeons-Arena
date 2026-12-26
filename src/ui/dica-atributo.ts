@@ -72,7 +72,7 @@ function linhasProprias(nome: NomeAtributo, a: Atributos, ctx: ContextoSimulacao
         ...(j.bolsa?.classeId === 'necromante' ? [t('dica.inteligencia.mortos')] : []),
       ];
     case 'sabedoria': {
-      const regen = mediaManaPorSegundo(a, b);
+      const regen = mediaManaPorSegundo(a, b, j.bolsa?.classeId ?? j.classeId);
       return [
         t('dica.sabedoria.1', { mana: manaMax, regen: fmt(regen) }),
         t('dica.sabedoria.2', { raio: raioDeRevelar(a, b), revelar: fmt(chanceDeRevelarPct(a, b), 0), desarmar: fmt(chanceDeDesarmarPct(a, b), 0) }),

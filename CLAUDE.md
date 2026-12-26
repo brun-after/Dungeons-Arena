@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.37 · **Data:** 23/12/2026
+**Versão:** 0.43 · **Data:** 25/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -10,7 +10,7 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 
 - `npm run dev` abre o portal em `http://localhost:5173` (`?jogar=1` menu, `?jogo=campanha` slots, `&slot=N` joga no slot (`&slot=0&skills=a,b` põe essas skills na barra, marco 49),
   `?jogo=grupo&slot=N&criar=1|&codigo=X` campanha em grupo, `?jogo=mundo` o Mundo (marco 29, guia em docs/MUNDO.md),
-  `?bench=carga|padrao|trocas` benchmarks, `?bench=mundo&regiao=<id>&x=&y=&tocha=1` o Mundo local sem servidor (marco 43; `&troca=<id>[,<id>]` mede a troca de região, D-202; `&lugar=masmorra:<id>[:<n>]` abre um interior, D-209; `&rota=<id>,<id>` anda pelo Mundo contínuo cruzando as costuras, D-208; `&cena=2d|3d` força a cena 2D ou o mundo em 3D, `&monstros=N` enche a vista, `&desconexao=1` ensaia a desconexão, D-231); em qualquer tela de jogo, `?cena=2d|3d` força a cena (D-221); no Mundo, `?hora=N` adianta o relógio do dia N minutos e
+  `?bench=carga|padrao|trocas` benchmarks, `?bench=mundo&regiao=<id>&x=&y=&tocha=1` o Mundo local sem servidor (marco 43; `&troca=<id>[,<id>]` mede a troca de região, D-202; `&lugar=masmorra:<id>[:<n>]` abre um interior, D-209; `&rota=<id>,<id>` anda pelo Mundo contínuo cruzando as costuras, D-208; `&cena=2d|3d` força a cena 2D ou o mundo em 3D, `&monstros=N` enche a vista, `&desconexao=1` ensaia a desconexão, D-231; `&chefes=<id>,<id>` põe chefes parados em volta, D-243), `?bench=chefes[&so=<id>&poses=golpe:0.5&giros=0]` mostra os modelos dos chefes; em qualquer tela de jogo, `?cena=2d|3d` força a cena (D-221); no Mundo, `?hora=N` adianta o relógio do dia N minutos e
   `MUNDO_HORA_MIN` faz o mesmo no servidor, marco 42)
 - O Playwright usa um cliente separado (`--mode e2e` em `dist-e2e`) para as telas de teste da Arena e do editor (D-230).
 - `npm run dev:server` inicia o servidor do jogo (Colyseus) em `ws://localhost:2567`. `npm run carga` mede a carga.
@@ -23,9 +23,9 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   com contas `local:`)
 - `npm run fonte`: regera a fonte do jogo (`src/assets/fontes/runas-de-filo.otf`) a partir de `tools/fonte` (D-205)
 - `npm run balancear`: simulador de balanceamento contra `balance.metas` (`-- --registrar` grava docs/BALANCEAMENTO.md)
-- `npm run balancear:hordas -- --classes mago --niveis 30 --tamanhos 5,7 --robo estilo|duelo`: a luta contra hordas do Mundo
-  com o robô que joga o estilo de cada classe (`src/bench/bot-estilo.ts` e `src/bench/estilos/`, D-237); fora das metas.
-  Movimento, ultimate ou skill de classe nova entra no estilo da classe
+- `npm run balancear:hordas -- --classes mago --niveis 30 --tamanhos 5,7 --barra cheia`: a luta contra hordas do Mundo com o robô
+  que joga o estilo de cada classe (`src/bench/bot-estilo.ts` e `src/bench/estilos/`, D-237); fora das metas. Movimento,
+  ultimate ou skill de classe nova entra no estilo da classe, e a barra da medida é `tools/balanceamento/barras.ts`
 - `npm run bench`: benchmarks do cliente no Chromium sem tela (`-- --registrar` grava docs/BENCHMARKS.md)
 - `npm run bench:cena3d`: o jogo com a cena 2D contra o jogo com o mundo em 3D, na GPU do aparelho (`-- --capturas`
   grava as imagens em docs/capturas/cena-3d, D-221)
@@ -48,6 +48,15 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - **Números em `src/data/balance.json`**, não chutados no código.
 - **Dano de quem tem ficha pelo poder base e pelos estilos** (marco 39, D-148): atributo não vira bônus fixo de dano;
   elemento de skill de classe vem da runa (`combat/runas.ts`, D-151).
+- **Bônus do nível numa reta por classe** (D-246): o bônus fixo do golpe é `classes.json → bonusDoNivel` (`inicio` e os trechos
+  `[desde, razao]`), lido por `poderBase(nivel, ctx, classeId)`; nada de curva única nem `poderPct`. Os mortos do Necromante
+  ganham `necromancia.poderDaRetaPct`% dessa reta, e a vida das criaturas acompanha pelas faixas `reto` de
+  `inimigos.crescimento`. Mudou uma reta, rode `npm run balancear` e meça os níveis altos.
+- **Três classes contra hordas** (D-247): os números do Necromante que crescem com o nível são pares `[no começo, no fim]` em
+  `balance.necromancia`, lidos só por `noNivelDoNecromante` (`combat/crescimento-necromante.ts`); a função do morto muda por
+  `trocarFuncaoDoMorto`. A skill de classe do Arqueiro golpeia e depois `prepararFlecha` deixa a ponta na corda; o toque da
+  Chuva é `ehToqueDaChuva`. A rotação do Druida é `quimerasSeguidas` (`druida/rotacao.ts`), lista trocada por inteiro e zerada
+  com null. Mudou uma delas, meça com `npm run balancear:hordas`, não só em duelo.
 - **Sem atributo de classe** (D-155): a classe cresce nos estilos (`estilos.json → melhorias`, `progression/dominio.ts`);
   não volte a pôr `dominio` em `Atributos`.
 - **XP numa linha só** (D-235): o custo do nível e o XP da criatura saem de `progression/curva-xp.ts` e `balance.xp.curva`
@@ -59,10 +68,14 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   projeção, nunca o `y` erguido (marco 43, D-177).
 - **Hora em dados** (marco 44, D-178): o que muda com a noite lê `modo.escuro` e `modo.noite` (postos pela sala do
   Mundo); o cliente usa `horaDoMundo(agoraDoMundo())`. Fora do Mundo os dois ficam ausentes e nada muda.
+  D-242: a passagem é uma curva só (`hora.noite`); a tela, a visão (`visaoNoEscuro`) e as tochas leem o escuro em graus,
+  nunca por um corte. A cena 3D não ganha nem perde luz do three depois de montada (nem por `visible`): isso recompila
+  todos os materiais. Luz que apaga fica com intensidade zero (`render/cena3d/luzes-puladas.ts`).
 - **Criaturas de Filo** (marco 45, D-182): traço, jeito de caçar e mecânica de chefe vêm de `inimigos.json`
   (`tracos`, `comportamento`, `chefe`) e rodam em `entities/criaturas/`; reação a terreno é `naFenda`, nunca `if` por
   criatura. Modelo novo de inimigo leva receita em `tools/sprites` (o atlas 3D); não há mais desenho 2D (D-216):
-  quem não tem atlas vira a silhueta do arquétipo.
+  quem não tem atlas vira a silhueta do arquétipo. Chefe novo segue o estilo de `render/vivos/filo/` (D-243): uma cor forte e
+  própria, sem marrom nem tom apagado, e a origem do modelo no chão.
 - **Elementos que ferem** (marco 48, D-193): a natureza da criatura (fraqueza, imunidade, reação) vem de
   `naturezas.json`, e o que cada elemento faz no golpe, de `combat/elementos-ferem.ts` com os números em
   `balance.elementosFerem`. Estado novo de dano por tempo passa por `escalarEstado` e pelo `fatorDoTique`.
@@ -123,6 +136,14 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   `mundo3d`; modelo 3D novo de cenário vai para `render/procedural/`. D-222: os monstros comuns entram como placas
   (`placas3d.ts`), a tinta e a transparência dos vivos por `Vivos3d.aparencia`, a água em `agua3d.ts`; a visão da party
   desenha o 3D por painel; no celular o 3D é a preferência `cena3dCelular` (desligada, com guarda de quadro).
+- **Montagem em fatias** (D-241): o corpo que chega se monta entre os quadros (`render/vivos/montagem-em-fatias.ts`). Veste
+  nova e cara é gerador (`Etapas`), com um `yield` entre pintar uma tela e tecer cada superfície; o GLB vem de
+  `modelos-glb.ts`, compartilhado, então material se troca por cópia, nunca no lugar.
+- **Fila do preparo** (D-244): programa de vídeo de personagem se pede só a `cena3d/fila-de-programas.ts` (`pedir`,
+  `aquecer`), nunca a `compile`/`compileAsync` direto com o jogo andando. Poucos por vez, em três pacotes (corpo, roupa,
+  detalhes), o mais perto primeiro, e nada anda no meio de um travamento (`ritmo-do-quadro.ts`). Quem não tem corpo é um
+  vulto (`vultos3d.ts`: viajante, alma do servo, sombra do chefe e da criatura), só na tela: regra e alvo não mudam. Fora da vista,
+  `render/antecipar-corpo.ts`. Conferir em `?bench=mundo&chega=necromante,chefe,mago`.
 - **Golpe de perto** (D-222): o tempo é de `render/quadros-personagem.ts` (`GOLPE_MIN_MS`, a pausa do acerto, a volta
   `volta` do perfil); a volta e a reação de quem apanha são clipes da biblioteca CC0 no `golpes-extras.glb`
   (`node tools/sprites/golpes-extras.mjs`, nunca regravar os modelos com eles); o rastro da lâmina é
@@ -142,6 +163,14 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   quem cai sai do mundo em `balance.mundo.corpoAusenteS` (`mundo/sala-de-saidas.ts`), com a sessão ainda reservada, e
   toda entrada encerra antes a sessão caída e só então lê a ficha. Os outros veem pelos eventos `desconectou` e
   `reconectou` (`render/movimento/desconexao.ts`). Ouro que entra na mochila respeita o teto por `guardarExcedente`.
+- **Tecnomagia do Artífice** (marco 63, D-239): a classe é `tecnoartifice` (o id `artifice` é o estilo Provedor do
+  Alquimista). O que cada construto, encaixe e máquina faz vem de `artifice.json` (`node tools/artifice/main.mjs .`, nunca
+  à mão), nunca `if` por peça; os números, de `balance.ajustesClasses.tecnoartifice`. A peça e a máquina têm dono e
+  portador (`combat/artifice/estado.ts`): dano e destroços leem o dono, mira e teclas o portador, e quem pode vestir é
+  `relacao()` mais o grupo. Encaixe se deduz da posição, não se guarda. Zere `tecno` com null, nunca apagando a chave. Na
+  tela, modelo novo passa pelo forno em passos (`render/cena3d/artifice/forno.ts`), nunca montado no quadro em que
+  aparece, e a runa vem de `render/runas-tecnomagia.ts`. Guia em docs/ARTIFICE.md; conferir em `?bench=artifice` e
+  `?bench=mundo&classe=tecnoartifice&par=canhao,braco` (`&artifices=N` põe outros lutando em volta).
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.

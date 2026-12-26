@@ -201,14 +201,16 @@ export function desenharMonstruario(corpo: HTMLElement, j: Entidade, ctx: Contex
   const g = ctx.conteudo.sorteio.loot.garantia;
   const azar = bolsa.azarDePeca ?? { semPeca: 0, semRara: 0 };
   corpo.append(el('p', 'linha-diario garantia-loot', t('monstro.garantia', { semPeca: Math.floor(azar.semPeca), tetoPeca: g.abatesSemPeca, semRara: Math.floor(azar.semRara), tetoRara: g.abatesSemRara })));
-  for (const d of [...ctx.conteudo.dimensoes.values(), null]) {
-    const lista = [...ctx.conteudo.presets.values()].filter(p => especieDoMonstruario(p) && p.dimensao === (d?.id ?? null)).sort((a, b) => Number(a.arquetipo === 'boss') - Number(b.arquetipo === 'boss') || a.nivelMin - b.nivelMin);
+  for (const secao of [...ctx.conteudo.dimensoes.values(), null, 'sino' as const]) {
+    const campanha=secao==='sino';
+    const d=campanha?null:secao;
+    const lista = [...ctx.conteudo.presets.values()].filter(p => especieDoMonstruario(p) && p.id.startsWith('sino_')===campanha && p.dimensao === (d?.id ?? null)).sort((a, b) => Number(a.arquetipo === 'boss') - Number(b.arquetipo === 'boss') || a.nivelMin - b.nivelMin);
     if (lista.length === 0) continue;
     const grupo = el('details', 'grupo-diario grupo-monstruario');
-    grupo.dataset.dimensao = d?.id ?? 'especiais';
+    grupo.dataset.dimensao = campanha?'sino':d?.id ?? 'especiais';
     if (d) grupo.style.setProperty('--cor-fenda', d.fenda.cor);
     const n = lista.filter((p) => vistas.has(`criatura:${p.id}`)).length;
-    const dimensao = d ? t(`dimensao.${d.id}.nome` as ChaveTexto) : 'Encontros especiais';
+    const dimensao = campanha?'O Último Sino':d ? t(`dimensao.${d.id}.nome` as ChaveTexto) : 'Encontros especiais';
     grupo.append(el('summary', undefined, t('monstro.grupo', { dimensao, n, total: lista.length })));
     if (d) grupo.append(el('p', 'sotaque-dimensao', t(`dimensao.${d.id}.sotaque` as ChaveTexto)));
     const ul = el('ul', 'paginas-monstro');

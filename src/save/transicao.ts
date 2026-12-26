@@ -50,6 +50,8 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?:
     }
     p.movimentoClasse = { ativo: p.movimentoClasse.ativo, cargas };
   }
+  // Marco 63 (23/12/2026, D-239): os construtos e a máquina ficam para trás; na fase nova, voltam prontos à barra.
+  delete p.tecno;
   delete p.imuneTeiaAteTick;
   delete p.concentracaoArcana;
   delete p.auraFracoes;
@@ -62,8 +64,10 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?:
   // Marco 61 (D-223): o Druida começa a fase em humano (a última forma fica lembrada para a ultimate).
   delete p.formaCorpo;
   delete p.formaDoador;
+  delete p.quimerasSeguidas; // D-247
   delete p.formaDesdeTick;
   delete p.formaPrazoDesdeTick;
+  delete p.formaPausaTick;
   delete p.formaAteTick;
   delete p.giganteAteTick;
   delete p.mira;

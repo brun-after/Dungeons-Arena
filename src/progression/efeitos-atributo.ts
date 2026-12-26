@@ -46,16 +46,19 @@ export function bonusDeEspecializacao(atributos: Atributos, atributo: keyof Atri
   return Math.min(e.especializacaoMax, Math.floor(pontos * e.especializacaoPorPonto));
 }
 
-/** Média para a ficha e a simulação. A Sabedoria acima de 30 tem rendimento reduzido. */
-export function mediaManaPorSegundo(atributos: Atributos, b: Balance): number {
-  const base = b.recursos.regenManaPorSegundo;
+/**
+ * Média para a ficha e a simulação. A Sabedoria acima de 30 tem rendimento reduzido. 25/12/2026 (D-247): a base pode ser
+ * da classe (`recursos.regenManaPorClasse`).
+ */
+export function mediaManaPorSegundo(atributos: Atributos, b: Balance, classeId = ''): number {
+  const base = b.recursos.regenManaPorClasse[classeId] ?? b.recursos.regenManaPorSegundo;
   const pontos = acimaDe10(pontosUteis(atributos.sabedoria, b));
   return base + base * pontos * b.atributos.efeitos.regenManaPorSabedoriaPct / 100;
 }
 
 /** Distribui a parte fracionária sem gravar frações no saldo. */
-export function manaPorSegundo(atributos: Atributos, segundo: number, b: Balance): number {
-  const total = mediaManaPorSegundo(atributos, b);
+export function manaPorSegundo(atributos: Atributos, segundo: number, b: Balance, classeId = ''): number {
+  const total = mediaManaPorSegundo(atributos, b, classeId);
   return Math.floor(segundo * total) - Math.floor((segundo - 1) * total);
 }
 

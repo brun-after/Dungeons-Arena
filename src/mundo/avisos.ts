@@ -9,6 +9,13 @@ import type { ItemNaMochila } from '../entities/entidade';
 import type { MissaoAtiva } from './ficha-mundo';
 import type { Perigo } from './reino';
 
+export interface MarcosDeClasse {
+  classe: string;
+  nivel: number;
+  recebidos: number[];
+  livres: number;
+}
+
 export interface DestinoDePortal {
   aceitaPedra?: boolean;
   preferida?: boolean;
@@ -125,6 +132,7 @@ export interface PartyNoTotem {
 }
 
 export type AvisoDoMundo =
+  | import('./ultimo-sino').VisaoSino
   | { tipo: 'remessaConcluida' }
   | { tipo: 'desafio'; placar: import('./desafio').PlacarDesafio }
   | { tipo: 'erroDesafio'; motivo: import('./desafio').ErroDesafio }
@@ -144,9 +152,9 @@ export type AvisoDoMundo =
   | { tipo: 'trocarSala'; lugar: string; bilhete: string; instancia: string | null }
   | { tipo: 'recompensa'; nome: string; itens: string[]; ouro?: number; xp?: number }
   /** Marco 30: o quadro da vila: as ofertas do dia, as aceitas (com o progresso) e as já entregues hoje. */
-  | { tipo: 'quadro'; fonte?: string; contratos?: import('./missoes-mundo').MissaoDoMundo[]; encontro?: { ate: number; vagas: number }; ofertas: string[]; ativas: MissaoAtiva[]; feitasHoje: string[]; falante?: { nome: string; fala: string } }
+  | { tipo: 'quadro'; nivelSino?: number; marcos: MarcosDeClasse; fonte?: string; contratos?: import('./missoes-mundo').MissaoDoMundo[]; encontro?: { ate: number; vagas: number }; ofertas: string[]; ativas: MissaoAtiva[]; feitasHoje: string[]; falante?: { nome: string; fala: string } }
   /** 04/12/2026: o diário das missões em andamento (pedido de qualquer lugar, sem o quadro por perto). */
-  | { tipo: 'missoes'; ativas: MissaoAtiva[]; ativasMax: number }
+  | { tipo: 'missoes'; marcos: MarcosDeClasse; ativas: MissaoAtiva[]; ativasMax: number }
   /** D-217: um membro da party convida a mesclar os acampamentos (o convidado aceita ou recusa). */
   | { tipo: 'mesclaAcampamento'; de: string; expiraEm: number }
   /** Marco 30: uma missão aceita andou (o cliente atualiza o painel e avisa quando completa). */

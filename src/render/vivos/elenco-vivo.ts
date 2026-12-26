@@ -25,18 +25,22 @@ import { AcervoDaRetorta } from './materia-retorta';
 import { retortaAtiva, SinaisDaRetorta } from './sinais-retorta';
 import { posarBracoDeApoio, animarEmpunhadura, faseDoGesto, gestoDoPedido, posarGesto } from './gesto-da-arma';
 import { abrirFolio } from './folio-equipado';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as clonarComEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 import { posarNaSela } from './sela';
 import { golpesExtras, noEsqueletoDaBiblioteca, REACOES } from './golpes-extras';
-import { fundirPecas, malhasDe } from './fundir-pecas';
+import { fundirEmEtapas, malhasDe, type MalhaFundida } from './fundir-pecas';
+import { medirModelo } from './medida-da-pele';
+import { ModelosGlb } from './modelos-glb';
+import { concluir, respirar, type Etapas } from './montagem-em-fatias';
 import { BATIDA_DO_VOO_MS, FRACAO_PLANAR, fracaoDaVolta, peloGolpe, SEM_PASSO, PERFIL_PADRAO, PERFIS_DE_GOLPE, progressoDoGolpe, semAVolta, voltaDoGolpe, type PerfilDoGolpe } from '../quadros-personagem';
 const saida = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 2;
-import { PECAS_DE_ARMADURA } from '../equipamento-3d';
+import { ehNucleo, PECAS_DE_ARMADURA } from '../equipamento-3d';
+import { flutuarNucleos } from './nucleos-do-artifice';
 import { definirDetalhe, type PecaSombria } from './armaduras-sombrias';
 import { encaixeDaCabeca, grauDaChave, montarVesteViva, realcar } from './vestes-vivas';
 import { aplicarVento, avancarVento, novoEstadoDeVento, novosUniformes, type EstadoDoVento, type UniformesDeVento } from './skin-pano';
 import { CLASSES, noLugar, recortar, URLS_DOS_MODELOS as URLS, type Classe, type PedidoVivo } from './classes-vivas';
+import { ehCriaturaViva } from './chefes-vivos';
 
 /** O detalhe das peças torneadas: a 48 px × dpr, um terço dos segmentos do atlas basta. */
 const DETALHE = 0.4;
@@ -57,10 +61,12 @@ export interface Base {
   montarPeca: (chave: string) => PecaFundida | null;
 }
 export interface PecaFundida {
-  malhas: { geometria: THREE.BufferGeometry; material: THREE.Material }[];
+  malhas: MalhaFundida[];
   tecido: THREE.Material | null;
+  calca: THREE.Material | null;
   esconder: RegExp | null;
 }
+const semMalhas = (r: PecaSombria): Omit<PecaFundida, 'malhas'> => ({ tecido: r.tecido ?? null, calca: r.calca ?? null, esconder: r.esconder ? new RegExp(r.esconder) : null });
 export interface Ator {
   forja?: import('../cena3d/transformacao3d').Transformacao3d;
   sinaisRetorta?: SinaisDaRetorta;
@@ -77,10 +83,20 @@ export interface Ator {
   folios: THREE.Group[];
   emPe: { g: THREE.Object3D; giro: THREE.Quaternion }[];
   originais: Map<THREE.Mesh, THREE.Material | THREE.Material[]>;
+  /** 24/12/2026 (D-244): o corpo que a roupa esconde, com as peças que o cobrem, e as peças que são o próprio corpo. */
+  cobertas: Map<THREE.Mesh, readonly THREE.Mesh[]>;
+  doCorpo: Set<THREE.Mesh>;
   /** O vento do pano da skin: os uniformes do ator, o estado da mola; `panos` são os materiais clonados com ele. */
   vento: { u: UniformesDeVento; estado: EstadoDoVento } | null;
   panos: THREE.Material[];
   vagas: number;
+}
+
+/** Como a cena 3D prepara os modelos (render/cena3d/fila-de-programas.ts). O atlas dos retratos não tem fila. */
+export interface PreparoDoElenco {
+  aquecer: (base: Base) => Promise<void>;
+  /** Resolve quando o jogo não estiver travando. */
+  calma: () => Promise<void>;
 }
 
 export class ElencoVivo {
@@ -88,11 +104,13 @@ export class ElencoVivo {
   readonly estampas: EstampasDeCapa;
   private readonly acervo = new AcervoEquipado(id => this.estampas.ilustracao(id)?.textura);
   private readonly bases = new Map<string, Base | 'carregando' | 'falhou'>();
+  private readonly modelos = new ModelosGlb();
   /** D-202: os modelos prontos com os shaders ainda compilando em paralelo (até lá, o atlas desenha). */
   private readonly aquecendo = new Set<string>();
   private destruido = false;
 
-  constructor(private readonly renderer: THREE.WebGLRenderer, private readonly cena: THREE.Scene, private readonly camera: THREE.Camera, private readonly detalhe = DETALHE) {
+  /** 24/12/2026 (D-244): na cena 3D, `preparo` põe os shaders do modelo na fila de todos e segura a montagem nas travadas. */
+  constructor(private readonly renderer: THREE.WebGLRenderer, private readonly cena: THREE.Scene, private readonly camera: THREE.Camera, private readonly detalhe = DETALHE, private readonly preparo?: PreparoDoElenco) {
     this.estampas = new EstampasDeCapa(Math.min(4, this.renderer.capabilities.getMaxAnisotropy()));
   }
 
@@ -114,19 +132,21 @@ export class ElencoVivo {
     return !!c && (!!c.proc || Object.keys(URLS).some((u) => u.endsWith(`/${c.glb}.glb`)));
   }
 
-  base(modelo: string): Base | null {
+  /** `deUmaVez`: monta sem ceder a vez aos quadros (o corpo de quem joga, atrás da tela de carregamento). */
+  base(modelo: string, deUmaVez = false): Base | null {
     const b = this.bases.get(modelo);
     if (b && b !== 'carregando' && b !== 'falhou') return this.aquecendo.has(modelo) ? null : b;
     if (b) return null;
     const classe = Object.hasOwn(CLASSES, modelo) ? CLASSES[modelo] : undefined;
     if (classe?.proc) {
-      const animal = modelo.startsWith('forma:') || modelo.startsWith('forma_');
-      if (animal) definirDetalhe(this.detalhe);
+      // 25/12/2026 (D-245): as comuns de O Último Sino chegam em bando e também saem com menos segmentos que no atlas.
+      const leve = /^(forma[:_]|sino_)/.test(modelo);
+      if (leve) definirDetalhe(this.detalhe);
       try {
         const { grupo, animacoes } = classe.proc();
-        this.bases.set(modelo, this.aquecer(this.montarBase(modelo, classe, grupo, animacoes)));
+        this.bases.set(modelo, this.aquecer(concluir(this.montarBase(modelo, classe, grupo, animacoes))));
       } finally {
-        if (animal) definirDetalhe(1);
+        if (leve) definirDetalhe(1);
       }
       return null;
     }
@@ -137,12 +157,24 @@ export class ElencoVivo {
     }
     this.bases.set(modelo, 'carregando');
     void url()
-      .then((u) => Promise.all([new GLTFLoader().loadAsync(u), golpesExtras()]))
-      .then(([g, extras]) => {
+      .then((u) => Promise.all([this.modelos.ler(u, deUmaVez), golpesExtras()]))
+      .then(async ([g, extras]) => {
         // 12/12/2026: mais a volta dos golpes e as reações (golpes-extras.ts), no mesmo esqueleto.
-        const nomes = new Set(g.animations.map((c) => c.name));
-        const todos = noEsqueletoDaBiblioteca(g.scene) ? [...g.animations, ...extras.filter((c) => !nomes.has(c.name))] : g.animations;
-        if (!this.destruido) this.bases.set(modelo, this.aquecer(this.montarBase(modelo, classe, g.scene, todos)));
+        const nomes = new Set(g.animacoes.map((c) => c.name));
+        const todos = noEsqueletoDaBiblioteca(g.cena) ? [...g.animacoes, ...extras.filter((c) => !nomes.has(c.name))] : g.animacoes;
+        // 24/12/2026 (D-240 e D-241): a veste do servo do Necromante levava 0,4 s numa tarefa só; um quadro cabe entre as etapas.
+        const montagem = this.montarBase(modelo, classe, g.cena, todos);
+        for (;;) {
+          if (!deUmaVez) {
+            await respirar();
+            await this.preparo?.calma();
+          }
+          if (this.encerrado()) return;
+          const etapa = montagem.next();
+          if (!etapa.done) continue;
+          this.bases.set(modelo, this.aquecer(etapa.value));
+          return;
+        }
       })
       .catch(() => {
         this.bases.set(modelo, 'falhou');
@@ -157,11 +189,15 @@ export class ElencoVivo {
   private aquecer(base: Base): Base {
     this.aquecendo.add(base.nome);
     const fim = () => { this.aquecendo.delete(base.nome); };
-    this.renderer.compileAsync(base.modelo, this.camera, this.cena).then(fim, fim);
+    (this.preparo?.aquecer(base) ?? this.renderer.compileAsync(base.modelo, this.camera, this.cena)).then(fim, fim);
     return base;
   }
 
-  private montarBase(nome: string, classe: Classe, modelo: THREE.Object3D, brutas: THREE.AnimationClip[]): Base {
+  /** Lido de novo depois de cada espera: a cena pode ter acabado no meio dela. */
+  private encerrado(): boolean { return this.destruido; }
+
+  /** A base do modelo, com a veste da classe esculpida e fundida, em etapas. */
+  private *montarBase(nome: string, classe: Classe, modelo: THREE.Object3D, brutas: THREE.AnimationClip[]): Etapas<Base> {
     // Marco 61 (D-223): a postura da quimera do Druida vai nos clipes antes de tudo (as peças assentam nela).
     const postura = classe.postura;
     const animacoes = postura ? brutas.map((c) => ajustarClipe(c, postura)) : brutas;
@@ -172,8 +208,7 @@ export class ElencoVivo {
       mixer.clipAction(parado).play();
       mixer.setTime(0);
     }
-    modelo.updateMatrixWorld(true);
-    const caixa = new THREE.Box3().setFromObject(modelo, true);
+    const caixa = medirModelo(modelo);
     // As formas voadoras incluem a distância do chão. A envergadura também limita o tamanho.
     const forma = nome.startsWith('forma:') || nome.startsWith('forma_');
     const medida = forma ? Math.max(caixa.max.y, (caixa.max.x-caixa.min.x)*0.72, (caixa.max.z-caixa.min.z)*0.87) : caixa.max.y - caixa.min.y;
@@ -217,10 +252,18 @@ export class ElencoVivo {
       }
     };
     const fundida = (r: PecaSombria, inverso: THREE.Matrix4): PecaFundida => ({
-      malhas: fundirPecas(r.extras, nomesDosOssos, inverso),
-      tecido: r.tecido ?? null,
-      esconder: r.esconder ? new RegExp(r.esconder) : null,
+      malhas: concluir(fundirEmEtapas(r.extras, nomesDosOssos, inverso)),
+      ...semMalhas(r),
     });
+    /** Cada etapa acha os ossos no repouso, e entre elas o modelo volta à pose dele. */
+    const emEtapas = function* <T>(comecar: (inverso: THREE.Matrix4) => Etapas<T>): Etapas<T> {
+      let etapas: Etapas<T> | undefined;
+      for (;;) {
+        const r = emRepouso((inverso) => (etapas ??= comecar(inverso)).next());
+        if (r.done) return r.value;
+        yield;
+      }
+    };
     const pecas = new Map<string, PecaFundida | null>();
     let encaixe: THREE.Matrix4 | null | undefined, gola: THREE.Matrix4 | null | undefined;
     const montarPeca = (chave: string): PecaFundida | null => {
@@ -244,7 +287,17 @@ export class ElencoVivo {
       prepararDruidaHumano(ossos, modelo, encaixe);
     });
     const veste = classe.veste;
-    if (veste) pecas.set('veste', emRepouso((inverso) => fundida(veste(ossos), inverso)));
+    if (veste) {
+      yield;
+      const esculpida = yield* emEtapas(function* () {
+        const r = veste(ossos);
+        return 'next' in r ? yield* r : r;
+      });
+      yield;
+      const malhas = yield* emEtapas((inverso) => fundirEmEtapas(esculpida.extras, nomesDosOssos, inverso));
+      pecas.set('veste', { malhas, ...semMalhas(esculpida) });
+      yield;
+    }
     return {
       nome, modelo, escala, largura: classe.largura, clipes, nomesDosOssos, pecas, montarPeca,
       pernas: new Map(animacoes.map((c) => [c.name, recortar(c, true)])),
@@ -269,7 +322,7 @@ export class ElencoVivo {
     this.cena.add(raiz);
     const originais = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
     for (const m of malhasDe(raiz)) originais.set(m, m.material);
-    return { base, raiz, mixer, ossos, esqueleto, roupa: '', bainha: null, extras: [], folios: [], emPe: [], originais, vento: null, panos: [], vagas: 0 };
+    return { base, raiz, mixer, ossos, esqueleto, roupa: '', bainha: null, extras: [], folios: [], emPe: [], originais, cobertas: new Map(), doCorpo: new Set(), vento: null, panos: [], vagas: 0 };
   }
 
   /** Veste as peças e as armas do pedido (só quando mudam). */
@@ -283,6 +336,8 @@ export class ElencoVivo {
     a.roupa = roupa;
     for (const x of a.extras) x.removeFromParent();
     a.extras = [];
+    a.cobertas.clear();
+    a.doCorpo.clear();
     a.emPe = [];
     a.bainha = null;
     a.folios = [];
@@ -313,6 +368,7 @@ export class ElencoVivo {
     for (const [chave, doCorpo] of vestidas) {
       const f = a.base.montarPeca(chave);
       if (!f) continue;
+      const postas: THREE.Mesh[] = [];
       for (const { geometria, material } of f.malhas) {
         // o pano da skin leva o vento do ator (um clone do material, com os uniformes dele); D-189: o realce do grau e do elemento
         let mat = realcar(material, grauDaChave(chave), p.realce, a.panos);
@@ -334,15 +390,25 @@ export class ElencoVivo {
         }
         const s = new THREE.SkinnedMesh(geometria, mat);
         s.frustumCulled = false;
+        // 24/12/2026 (D-241): sem ela, o three a mede vértice a vértice no primeiro desenho de cada ator.
+        if (geometria.boundingSphere) s.boundingSphere = geometria.boundingSphere.clone();
         a.raiz.add(s);
         s.updateMatrixWorld(true);
         s.bind(a.esqueleto, s.matrixWorld);
         a.extras.push(s);
+        postas.push(s);
       }
+      // 24/12/2026 (D-244): a veste do chefe, da criatura, do NPC e do servo é o corpo deles; a armadura é a roupa por cima do corpo.
+      const ehOCorpo = chave === 'veste' && (a.base.nome.includes(':') || ehCriaturaViva(a.base.nome));
+      if (ehOCorpo) for (const s of postas) a.doCorpo.add(s);
       for (const m of a.originais.keys()) {
         const mats = Array.isArray(m.material) ? m.material : [m.material];
-        if (f.esconder && (f.esconder.test(m.name) || mats.some((x) => f.esconder?.test(x.name)))) m.visible = false;
+        if (f.esconder && (f.esconder.test(m.name) || mats.some((x) => f.esconder?.test(x.name)))) {
+          m.visible = false;
+          if (!ehOCorpo && postas.length > 0) a.cobertas.set(m, [...(a.cobertas.get(m) ?? []), ...postas]);
+        }
         else if (f.tecido && doCorpo && /_Body|_Arms|Bracer/.test(m.name) && mats.some((x) => x.name.includes('Ranger') || x.name.includes('Peasant'))) m.material = f.tecido;
+        else if (f.calca && doCorpo && /_Legs|_Feet/.test(m.name)) m.material = f.calca;
       }
     }
     armarAtor(this.acervo,a,p,CLASSES[p.modelo]?.arma ?? null,!!aljava);
@@ -550,6 +616,7 @@ export class ElencoVivo {
     if (p.estado === 'voar') a.raiz.position.y += this.acimaDoChao(a);
     posarNaSela(a.raiz, p.estado === 'montar', this.camera); // D-188, adendo: as pernas abraçam o lobo e o urso.
     if (a.emPe.length > 0 || a.bainha) this.endireitar(a,p);
+    if (p.arma && ehNucleo(p.arma.modelo)) flutuarNucleos(a.raiz, a.extras, p); // Marco 63 (D-239)
     if (!a.sinaisRetorta && retortaAtiva(p.retorta, p.instanteRetorta)) {
       a.sinaisRetorta = new SinaisDaRetorta(this.acervoRetorta ??= new AcervoDaRetorta(), a.raiz, a.esqueleto, a.base.escala, a.base.largura);
     }
@@ -571,5 +638,6 @@ export class ElencoVivo {
     this.estampas.destruir();
     this.acervoRetorta?.destruir();
     this.acervo.destruir();
+    this.modelos.esquecer();
   }
 }

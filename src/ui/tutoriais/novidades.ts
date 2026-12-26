@@ -13,6 +13,16 @@ export interface Nota {
 // Lista editorial pública. Cada mudança tem identidade própria, mesmo na mesma versão.
 // Não incluir segredos nem notas técnicas no cliente. Ver docs/TUTORIAIS.md.
 export const notas: readonly Nota[] = [
+  { id:'arqueiro-golpe-na-hora', data:'25/12/2026', tema:'arqueiro', licao:'flechas',
+    texto:'As habilidades de classe agora golpeiam na hora e ainda preparam os próximos básicos. A Mira firme enche em 4 s e também com ataques básicos.' },
+  { id:'arqueiro-chuva-no-toque', data:'25/12/2026', tema:'arqueiro', licao:'chuva',
+    texto:'Dê um toque rápido em Chuva de flechas para derrubá-la na hora em volta de você. Segure para mirar longe, como antes.' },
+  { id:'druida-rotacao', data:'25/12/2026', tema:'aventureiro', licao:'quimera',
+    texto:'Vista as duas quimeras da dupla sem voltar a humano para fechar a rotação. Você anda e bate mais rápido, e o básico pega quem está em volta do alvo.' },
+  { id:'horda-menor-e-forte', data:'25/12/2026', tema:'necromante', licao:'horda',
+    texto:'A horda tem 6 mortos, metade Front e metade Caster. Eles ganham vida, dano e ataques até o nível 20, e você anda mais rápido.' },
+  { id:'artifice-chegou', data:'23/12/2026', tema:'tecnoartifice', licao:'canhao',
+    texto:'Chegou o Artífice, a classe da tecnomagia. Vista ou plante os construtos, encaixe duas peças, empreste-as ao grupo e monte máquinas que qualquer aliado pode pilotar.' },
   { id:'retorta-trampolim', data:'21/12/2026', tema:'alquimista', licao:'dose',
     texto:'Salto explosivo deixa um trampolim por 6 s. Você e aliados podem quicar no lugar ou saltar em uma direção. Inimigos saltam para os lados.' },
   { id:'retorta-inimigos-grudados', data:'21/12/2026', tema:'alquimista', licao:'resina',
@@ -24,7 +34,7 @@ export const notas: readonly Nota[] = [
   { id:'horda-funcoes', data:'21/12/2026', tema:'necromante', licao:'horda',
     texto:'Aperte L ou toque na caveira para alternar cada morto entre Front e Caster.' },
   { id:'horda-reforcos', data:'21/12/2026', tema:'necromante', licao:'reforcos',
-    texto:'Erguer mortos e as ultimates de invocação podem ultrapassar o limite de 10 mortos por tempo limitado.' },
+    texto:'Erguer mortos e as ultimates de invocação podem ultrapassar o limite da horda por tempo limitado.' },
   { id:'deslize-guiado', data:'21/12/2026', tema:'alquimista', licao:'dose',
     texto:'Guie o Deslizamento com o mouse ou o direcional do celular para fazer curvas de até 90°.' },
   { id:'ancora-em-voo', data:'21/12/2026', tema:'mago', licao:'recuar',

@@ -18,6 +18,10 @@ import type { PontaElemental } from '../progression/vinculo';
 // Marco 40 (13/11/2026): o recuo (o Salto para trás) desliza com o pulo, não como o avanço.
 export type CausaDeslocamento = 'puxao' | 'empurrao' | 'arremesso' | 'avanco' | 'teleporte' | 'troca' | 'recuo';
 
+/** Marco 63 (23/12/2026, D-239): o que aconteceu com um construto ou com a máquina do Artífice. */
+export type FaseDaTecnomagia =
+  | 'vestiu' | 'plantou' | 'encaixou' | 'desmontou' | 'quebrou' | 'venceu' | 'consertou' | 'bloqueou' | 'segurou' | 'triturou'
+  | 'montou' | 'entrou' | 'saiu' | 'chamou' | 'pediu' | 'saltou' | 'desabou';
 export type MotivoRecusa =
   | 'nadando'
   /** D-188: o Aventureiro com as três feras cansadas não usa skill de classe. */
@@ -289,6 +293,8 @@ export type EventoSimulacao =
   | { t: 'efeitoAplicado'; tick: number; saltoDeId?: EntidadeId; alvoId: EntidadeId; origemId: EntidadeId; habilidadeId?: string; tipo: TipoEfeito; ateTick: number }
   /** Marco 8A-2: invocação, dominação e armadilhas. */
   | { t: 'invocou'; tick: number; donoId: EntidadeId; id: EntidadeId; habilidadeId?: string; x?: number; y?: number }
+  /** Marco 63 (D-239): `id` é o corpo, `donoId` o Artífice; `n` é o salto (0, 1, 2) ou a quantidade. */
+  | { t: 'tecnomagia'; tick: number; id: EntidadeId; donoId: EntidadeId; fase: FaseDaTecnomagia; x: number; y: number; pecas?: readonly import('../combat/artifice/dados').Peca[]; obra?: string; paraX?: number; paraY?: number; alvoId?: EntidadeId; n?: number; /** A mana cobrada ao montar a peça. */ custoMana?: number }
   | { t: 'dominou'; tick: number; donoId: EntidadeId; id: EntidadeId }
   /** Marco 10A-3: cura do curador, explosão da isca e dispensa. */
   | { t: 'invocacaoCurou'; tick: number; id: EntidadeId; donoId: EntidadeId; cura: number }

@@ -12,6 +12,11 @@ import { CLASSES, aguenta, avisos, chefe, equipar, fatiaDaInvocacao, mediana, pv
 const metas = BALANCE_PADRAO.metas;
 const SEMENTES = [1000, 8919, 16838];
 /**
+ * 25/12/2026 (D-246): o comum do mesmo nível usa as 8 sementes do relatório. Com 3, a mediana do Druida no nível 10 ia de
+ * 6,6 a 8,9 s por 1 ponto de bônus, enquanto a média das 8 melhorava.
+ */
+const SEMENTES_COMUM = Array.from({ length: 8 }, (_, i) => 1000 + i * 7919);
+/**
  * 05/11/2026 (D-132): o PvP espelhado depende de quem abre o duelo; com 3 lutas, a mediana era o resultado de uma só
  * (a arrancada mudava o tick em que os bots chegavam ao alcance e a abertura). 9 lutas, no padrão do simulador.
  */
@@ -47,7 +52,7 @@ describe('ritmo médio (balance.metas)', () => {
   for (const classe of CLASSES) {
     it(`${classe}: o comum do mesmo nível cai em ${metas.comum.golpesMin}–${metas.comum.golpesMax} golpes, nos níveis 1, 5 e 10`, () => {
       for (const nivel of [1, 5, 10]) {
-        const lutas = SEMENTES.flatMap((s) => sequencia(classe, nivel, metas.comuns, s));
+        const lutas = SEMENTES_COMUM.flatMap((s) => sequencia(classe, nivel, metas.comuns, s));
         expect(lutas.every((l) => l.venceu), `${classe} ${nivel}`).toBe(true);
         const golpes = mediana(lutas.map((l) => l.golpes));
         const tempo = mediana(lutas.map((l) => l.tempoS));
@@ -57,7 +62,7 @@ describe('ritmo médio (balance.metas)', () => {
         expect(tempo, `${classe} ${nivel} tempo`).toBeGreaterThanOrEqual(metas.comum.tempoMinS - 1);
         expect(tempo, `${classe} ${nivel} tempo`).toBeLessThanOrEqual(metas.comum.tempoMaxS + 1);
       }
-    });
+    }, 120_000);
   }
 
   it('o jogador aguenta de 6 a 8 golpes de um comum do mesmo nível', () => {
@@ -68,11 +73,11 @@ describe('ritmo médio (balance.metas)', () => {
     }
   });
 
-  it('o chefe da fase 1, sozinho, dura de 25 a 40 s; em grupo de 4, menos, mas não menos de 40% do solo', () => {
+  it('o chefe da fase 1, sozinho, dura o que a meta da classe pede; em grupo de 4, menos, mas não menos de 40% do solo', () => {
     const solo = SEMENTES.map((s) => chefe('arqueiro', metas.chefe.nivelJogador, s, 1, 'normal', metas.chefe.nivelChefe)).filter((r) => r.venceu);
     expect(solo.length).toBeGreaterThanOrEqual(2);
     const tSolo = mediana(solo.map((r) => r.tempoS));
-    expect(tSolo).toBeGreaterThanOrEqual(metas.chefe.tempoMinS);
+    expect(tSolo).toBeGreaterThanOrEqual(metas.chefe.tempoMinSPorClasse?.arqueiro ?? metas.chefe.tempoMinS);
     expect(tSolo).toBeLessThanOrEqual(metas.chefe.tempoMaxS);
     const tGrupo = mediana(SEMENTES.map((s) => chefe('arqueiro', metas.chefe.nivelJogador, s, 4, 'normal', metas.chefe.nivelChefe).tempoS));
     expect(tGrupo).toBeLessThan(tSolo);

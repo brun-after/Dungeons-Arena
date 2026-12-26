@@ -49,7 +49,7 @@ export async function criarSala(host: HTMLElement, origem: ContextoSimulacao, op
     const escuro = { ambiente: 1, nivel: 0 };
     const tres = montarCena3dNoJogo({
       host, palco, camera, ctx, atlas: null, escalaSolo: qualidade().soloEscala,
-      resolucao: () => 1, escuroInicial: escuro, sombras: qualidade().luz,
+      resolucao: () => 1, sombras: qualidade().luz,
     });
     soltar.push(tres.destruir);
     const personagens = new AtlasDePersonagens();

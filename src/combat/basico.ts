@@ -4,6 +4,7 @@
 // variações que agem no lançamento (o giro do Montante, os dardos do Tomo orbital, a riposta da Rapieira) e as frações
 // de passiva que mexem no básico (o elemento do tomo, o arco lento). Puro.
 
+import { golpeDaTecnomagia } from './artifice/golpes';
 import type { Celula, EntidadeId } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
@@ -41,7 +42,9 @@ export function basicoDaVez(
 ): string {
   // Marco 61 (D-223): em forma, o básico é o golpe da forma da vez (os três do animal, ou garras, corpo e peça na quimera).
   if (habilidadeId === ator.ataqueBasico || habilidadeId === ator.armas?.daForma) {
-    const daForma = golpeDaForma(ctx, ator, ator.ataqueBasico, ator.armas?.golpes ?? 0);
+    // Marco 63 (D-239): a peça vestida e a máquina do Artífice trocam o básico antes da forma.
+    const golpes = ator.armas?.golpes ?? 0;
+    const daForma = golpeDaTecnomagia(ctx, ator, golpes) ?? golpeDaForma(ctx, ator, ator.ataqueBasico, golpes);
     if (daForma) {
       (ator.armas ??= { contador: 0, golpes: 0 }).daForma = daForma;
       return daForma;

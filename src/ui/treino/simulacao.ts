@@ -35,7 +35,8 @@ export function contextoTreino({ balance, conteudo }: Pick<ContextoSimulacao, 'b
 
 /** Um combate descartável. Não usa o estado, o relógio, os comandos nem o barramento da partida. */
 export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, selo, sequencia }: Demonstracao) {
-  const estado = criarEstado({ semente: 8, faseId: ctx.fase.id });
+  // 25/12/2026: a semente em que nenhum golpe das aulas falha (tests/unit/tutoriais.test.ts confere uma por uma).
+  const estado = criarEstado({ semente: 13, faseId: ctx.fase.id });
   // O Grimório também demonstra fórmulas que a ficha aberta não tem como equipar.
   const formula = !criatura && !selo && formulaDe(id);
   const classe = ctx.conteudo.classes.get(formula ? 'alquimista' : jogador.classeId ?? jogador.bolsa?.classeId ?? '');
@@ -119,6 +120,7 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
   const passos = [id, ...(sequencia ?? [])];
   let proximo = ticksDe(400);
   let indice = 0;
+  let basicoSaiu = false;
   let legenda = '';
   function executar(chave: string) {
     if (chave === 'detonar') {
@@ -134,6 +136,7 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
     legenda = chave === 'aliado' ? 'Imbuir aliado' : acao.nome;
     if (sequencia && id === chave) {
       if (formula) legenda = (indice === 0 ? 'Preparar · ' : 'Lançar · ') + acao.nome;
+      if (id.startsWith('construto_')) legenda = `${['Vestir', 'Plantar'][indice] ?? 'Desmontar'} · ${acao.nome}`;
       if (id === 'dardo_funesto') legenda = indice === 0 ? 'Primeira carga' : 'Segunda carga';
       if (id === 'forma_lobo' || id === 'forma_urso') legenda = indice === 0 ? acao.nome : 'Voltar à forma humana';
     }
@@ -163,9 +166,11 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
         // A Lança aceita o segundo toque só durante o preparo, antes de completar três segundos.
         const intervalo = passo === 'dardo_funesto' ? 3000 : id === 'lanca_errante' ? 850 : formula ? 800 : 1600;
         proximo = estado.tick + ticksDe(intervalo);
-        if (indice === passos.length && autor.flechasProntas) {
-          recusada ||= !iniciarAcao(estado, ctx, autor, autor.ataqueBasico, alvo.id, eventos);
-        }
+      }
+      // 25/12/2026 (D-247): a skill do Arqueiro golpeia primeiro; o básico preparado por ela sai logo depois.
+      if (!basicoSaiu && indice === passos.length && autor.flechasProntas && !autor.acao && !recusada) {
+        basicoSaiu = true;
+        recusada = !iniciarAcao(estado, ctx, autor, autor.ataqueBasico, alvo.id, eventos);
       }
       simular(estado, ctx, [], eventos, DT_MS, true);
       for (const e of eventos) {
@@ -175,7 +180,7 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
       eventos.length = 0;
     }
     // O veneno e a queimadura podem sobreviver à poça. Acompanhar ambos até acabarem.
-    const campos = estado.camposTaticos ?? [];
+    const campos = (estado.camposTaticos ?? []).filter(c => !c.construto); // Marco 63 (D-239): a parede é o próprio construto
     const circulos = estado.circulos ?? [];
     const solos = estado.solos ?? [];
     const frascos = estado.bombas ?? [];

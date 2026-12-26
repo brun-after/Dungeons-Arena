@@ -2,7 +2,8 @@
 // `visaoSemTocha` células sem luz, a `visaoComTocha` com a tocha acesa ou perto de um poste ou fogueira. Escondido é quem
 // está no escuro da noite ou na sombra de uma árvore (a zona de fácil camuflagem, world/camuflagem.ts): conta o lugar do
 // inimigo, não o do jogador. O inimigo parado na luz de um fogo aparece. Some no desenho, no minimapa e no mapa do
-// lugar (os aliados e os do grupo continuam à vista).
+// lugar (os aliados e os do grupo continuam à vista). 24/12/2026 (D-242): a visão encolhe junto com a luz do entardecer
+// e volta com a do amanhecer (antes caía inteira de uma vez no meio dele, e todo inimigo ao longe sumia no mesmo quadro).
 
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -19,18 +20,39 @@ export function escuroAqui(ctx: ContextoSimulacao): number {
   return escuroDoLugar(horaDoMundo(agoraDoMundo(), ctx.balance.mundo.ciclo), 0, false);
 }
 
+type RegrasDaVisao = ContextoSimulacao['balance']['mundo']['tocha'];
+
+/**
+ * D-242: até onde se vê o inimigo exposto a este escuro (0 a 1) e em quantas células ele se apaga dali para fora. O
+ * raio encolhe na mesma proporção a cada passo do escuro (de 34 para 17 leva o mesmo que de 6 para 3), sem despencar no
+ * fim da tarde.
+ */
+export function visaoNoEscuro(r: RegrasDaVisao, escuro: number, comLuz: boolean): { raio: number; borda: number } {
+  const n = Math.max(0, Math.min(1, escuro));
+  const naNoite = comLuz ? r.visaoComTocha : r.visaoSemTocha;
+  return { raio: r.visaoDeDia * (naNoite / r.visaoDeDia) ** n, borda: r.bordaDeDia ** (1 - n) };
+}
+
 /**
  * Quanto do inimigo se vê (0 a 1): 1 fora do Mundo, para o próprio e para quem não é hostil, e para quem não está
- * escondido; o escondido some além do raio de visão, com uma célula de borda macia.
+ * escondido; o escondido some além do raio de visão, com uma borda macia. Na sombra de uma árvore, vale o escuro da noite.
  */
 export function alfaNoEscuro(ctx: ContextoSimulacao, estado: EstadoJogo, eu: Entidade | undefined, e: Entidade, escuro?: number): number {
   if (!eu || e.id === eu.id || !ctx.fase.exterior) return 1;
   if (relacao(eu, e, ctx.modo) !== 'hostil') return 1;
-  const t = ctx.balance.mundo.tocha;
-  const noite = (escuro ?? escuroAqui(ctx)) >= t.visaoDesdeEscuro;
-  if (!noite && !naSombra(ctx.fase, e.x, e.y, ctx.balance.mundo.noite.camuflagem)) return 1;
-  if (iluminado(estado, ctx, e)) return 1;
-  const raio = iluminado(estado, ctx, eu) ? t.visaoComTocha : t.visaoSemTocha;
-  const d = Math.hypot(e.x - eu.x, e.y - eu.y);
-  return Math.max(0, Math.min(1, raio + 1 - d));
+  const r = ctx.balance.mundo.tocha;
+  // Pela posição do corpo, não pela célula: quem anda aparece e some aos poucos.
+  const d = Math.hypot(e.px - eu.px, e.py - eu.py);
+  if (d <= r.visaoSemTocha) return 1;
+  const daHora = escuro ?? escuroAqui(ctx);
+  const n = daHora < 1 && naSombra(ctx.fase, e.x, e.y, ctx.balance.mundo.noite.camuflagem) ? 1 : daHora;
+  if (n <= 0) return 1;
+  const visto = (comLuz: boolean) => {
+    const { raio, borda } = visaoNoEscuro(r, n, comLuz);
+    return Math.max(0, Math.min(1, (raio + borda - d) / borda));
+  };
+  // As luzes por perto custam uma volta nos objetos: só se pergunta por elas a quem o escuro esconderia.
+  const semLuz = visto(false);
+  if (semLuz >= 1 || iluminado(estado, ctx, e)) return 1;
+  return iluminado(estado, ctx, eu) ? visto(true) : semLuz;
 }

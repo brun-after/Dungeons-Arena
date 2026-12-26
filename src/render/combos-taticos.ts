@@ -59,7 +59,7 @@ export class CamadaCombosTaticos {
     const campos = estado.camposTaticos ?? [];
     // 14/12/2026 (D-226): com a cena 3D, o chão dos campos é desenhado no mundo (render/cena3d/chao-elemental3d.ts).
     this.pisos.desenhar(this.chaoNo3d() ? [] : campos, estado.tick, agora, this.projecao(), this.reduzido(), this.simples(), cena3d ? undefined : estado, this.emCamera);
-    const paredes = campos.filter(c => c.tipo === 'muralha' && c.ateTick > estado.tick);
+    const paredes = campos.filter(c => c.tipo === 'muralha' && !(c.construto && !c.habilidadeId) && c.ateTick > estado.tick);
     paredes.sort((a,b) => projetar(a.x,a.y).y - projetar(b.x,b.y).y);
     for (const c of paredes) {
       if (c.elemento === 'terra' && this.chaoNo3d()) continue;

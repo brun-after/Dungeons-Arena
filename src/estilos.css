@@ -2184,6 +2184,28 @@ body.toque .botao-habilidade .tecla {
   color: var(--destaque);
 }
 
+.acoes-cabecalho .botao-atributos:not([hidden]) {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  padding: 4px;
+  border-color: #edab50;
+}
+.botao-atributos::before {
+  content: "";
+  width: 18px;
+  height: 19px;
+  background: linear-gradient(#fff5bc, #ffac37);
+  clip-path: polygon(50% 0, 100% 55%, 68% 55%, 68% 100%, 32% 100%, 32% 55%, 0 55%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.movimento-reduzido) .botao-atributos::before { animation: subir-atributos .65s ease-in-out infinite alternate; }
+  @keyframes subir-atributos {
+    from { transform: translateY(3px) scale(.9); opacity: .8; }
+    to { transform: translateY(-3px) scale(1.06); }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .joystick-botao,
   .dpad-botao,
@@ -3365,6 +3387,29 @@ body.toque .botao-habilidade.de-classe {
   opacity: 0.45;
 }
 
+/* Marco 63 (23/12/2026, D-239): a máquina do Artífice em campo: o anel e os segundos são do tempo dela. */
+.botao-ultimate.em-campo {
+  border-color: #e8c47a;
+  box-shadow: 0 0 10px rgba(216, 111, 184, 0.55);
+}
+
+.botao-ultimate.em-campo .anel-carga {
+  background: conic-gradient(#e8c47a calc(var(--carga, 0) * 360deg), transparent 0);
+}
+
+.botao-ultimate .resta-obra {
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  font: 700 0.8rem var(--fonte-titulo);
+  color: #fff1cf;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+}
+
+.botao-ultimate .resta-obra[hidden] {
+  display: none;
+}
+
 /* No toque, a ultimate ocupa o botão grande do canto (o centro da roda). */
 .coluna.direita .botao-ultimate {
   position: absolute;
@@ -4418,9 +4463,16 @@ body.movimento-reduzido .borda-controle {
 /* Marco 53 (22/11/2026, D-203): a escolha de onde renascer, abaixo do aviso da morte. */
 .escolha-renascer {
   position: absolute;
-  left: 50%;
-  top: 58%;
-  transform: translateX(-50%);
+  inset: calc(10px + var(--seguro-topo)) calc(10px + var(--seguro-dir)) calc(10px + var(--seguro-base)) calc(10px + var(--seguro-esq));
+  margin: auto;
+  box-sizing: border-box;
+  width: min(30rem, 100% - 20px - var(--seguro-esq) - var(--seguro-dir));
+  height: fit-content;
+  max-height: calc(100% - 20px - var(--seguro-topo) - var(--seguro-base));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4429,9 +4481,21 @@ body.movimento-reduzido .borda-controle {
   border-radius: 10px;
   background: rgba(12, 8, 10, 0.9);
   border: 1px solid var(--borda);
-  z-index: 7;
+  z-index: 20;
   pointer-events: auto;
 }
+.escolha-renascer .acoes-slot {
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: 3px;
+  scrollbar-color: var(--menta) #142324;
+}
+.escolha-renascer .botao-menu { min-height: 46px; padding: 8px; white-space: normal; }
+.escolha-renascer .detalhe-item { flex: none; white-space: normal; }
 .escolha-renascer .botao-menu[aria-pressed='true'] {
   outline: 2px solid var(--destaque);
 }

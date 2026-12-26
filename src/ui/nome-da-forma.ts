@@ -5,6 +5,7 @@ import type { EstadoBotao } from './habilidades';
 import { duracaoNaBarra } from './duracao-skill';
 import { DT_MS } from '../core/loop';
 import type { Animal } from '../combat/druida/dados';
+import { rotacaoCheia } from '../combat/druida/rotacao';
 import type { Habilidade } from '../combat/habilidades';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
@@ -29,9 +30,10 @@ export function nomeDaForma(e: Entidade, tick: number): string | null {
 /** 12/12/2026 (D-223): o nome da forma com os segundos que restam dela (o chip da HUD). */
 export function textoDaForma(e: Entidade, tick: number): string | null {
   const nome = nomeDaForma(e, tick);
-  if (!nome || !e.formaAteTick) return nome;
-  const s = Math.max(0, Math.ceil(((e.formaAteTick - tick) * DT_MS) / 1000));
-  return t('druida.formaResta', { nome, s });
+  if (!nome || e.formaAteTick == null) return nome;
+  const s = Math.max(0, Math.ceil(((e.formaAteTick - (e.formaPausaTick ?? tick)) * DT_MS) / 1000));
+  if (e.formaPausaTick !== undefined) return t(rotacaoCheia(e) ? 'druida.formaPausadaCheia' : 'druida.formaPausada', { nome, s });
+  return t(rotacaoCheia(e) ? 'druida.formaRestaCheia' : 'druida.formaResta', { nome, s });
 }
 
 /** A skill de forma do Druida está acesa na barra quando o animal dela é o corpo ou o doador da forma atual. */
@@ -40,5 +42,5 @@ export function formaDaSkill(ctx: ContextoSimulacao, j: Entidade, h: Habilidade,
   if (!a || (j.formaCorpo !== a && j.formaDoador !== a)) return {};
   const desde = j.formaPrazoDesdeTick ?? j.formaDesdeTick;
   if (desde === undefined || j.formaAteTick == null) return { ligada: true };
-  return { ligada: true, ...duracaoNaBarra(desde, j.formaAteTick, tick, h.nome) };
+  return { ligada: true, ...duracaoNaBarra(desde, j.formaAteTick, j.formaPausaTick ?? tick, h.nome) };
 }

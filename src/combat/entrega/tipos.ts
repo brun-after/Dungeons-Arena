@@ -36,6 +36,8 @@ export interface Entrega {
   permanencia: Permanencia;
   sentido: Sentido;
   corpo: Corpo;
+  /** Só em jogo (não vem dos dados da skill): a queda deste lançamento, quando não é a de `entrega.ceu.quedaMs` (D-247). */
+  quedaMs?: number;
 }
 
 export const ENTREGA_PADRAO: Entrega = {

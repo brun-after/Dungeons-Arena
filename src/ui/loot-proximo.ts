@@ -1,5 +1,5 @@
 import { indicadorDeEquipamento } from './comparacao-equipamento';
-import { faixaDeJogo } from './aviso';
+import { faixaSuperior } from './aviso';
 // O loot do chão na tela do Mundo (06/12/2026, D-218):
 // - a lista de loots próximos: os itens a até `coletaLoot.raioLista` células, com o ícone do chão, o nome e a marca
 //   do que está fora do filtro; tocar num deles pede à sala (`pegarLoot`), que confere a distância e a mochila;
@@ -12,10 +12,12 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 import { t } from '../i18n';
+import { aliadoDoEscudo, noRaioDaFogueira } from '../mundo/selos';
+import { ehDeAcampamento } from '../world/fogo-aceso';
 import { entraNoFiltro } from '../progression/filtro-loot';
 import { COR_RARIDADE } from '../render/objetos';
 import type { ConfiguracaoDeLoot } from './configurar-loot';
-import { iconeDoItem } from './icones';
+import { icone, iconeDoItem } from './icones';
 
 const PASSO_MS = 250;
 const MAX_NA_LISTA = 8;
@@ -25,6 +27,7 @@ export interface OpcoesDoLootProximo {
   estado: () => EstadoJogo;
   idLocal: string;
   emitir: (c: Comando) => void;
+  tocarObjeto: (id: string) => void;
   celulaDoCursor: () => Celula | null;
   raiz: HTMLElement;
   config: ConfiguracaoDeLoot;
@@ -32,6 +35,35 @@ export interface OpcoesDoLootProximo {
 
 const chebyshev = (a: Celula, b: Celula): number => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const corCss = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
+
+/** A referência do dono se repete entre regiões. Os IDs da caixa e do totem derivam do fogo local. */
+function atalhosDoAcampamento(tocar: OpcoesDoLootProximo['tocarObjeto']) {
+  const el = document.createElement('div');
+  el.className = 'atalhos-acampamento';
+  el.hidden = true;
+  const atalhos = (['caixa', 'totem'] as const).map(tipo => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'botao-cabecalho';
+    b.append(icone(tipo === 'caixa' ? 'bau' : 'runa'), tipo === 'caixa' ? 'Baú' : 'Totem');
+    b.onclick = () => { if (b.dataset.objeto) tocar(b.dataset.objeto); };
+    el.append(b);
+    return { b, tipo };
+  });
+  function atualizar(estado: EstadoJogo, eu?: Entidade) {
+    const fogo = eu && !eu.morto && estado.objetos.find(x =>
+      noRaioDaFogueira(x, eu) && ehDeAcampamento(x) && aliadoDoEscudo(estado, x, eu));
+    if (el.hidden !== !fogo) el.hidden = !fogo;
+    if (!fogo) return;
+    for (const { b, tipo } of atalhos) {
+      const id = fogo.objetoId + '_' + tipo;
+      if (b.dataset.objeto !== id) b.dataset.objeto = id;
+      const ausente = !estado.objetos.some(x => x.objetoId === id && x.tipo === tipo + '_acampamento');
+      if (b.disabled !== ausente) b.disabled = ausente;
+    }
+  }
+  return { el, atualizar };
+}
 
 export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void } {
   const { ctx } = o;
@@ -42,7 +74,13 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
   const dica = document.createElement('div');
   dica.className = 'dica-loot';
   dica.hidden = true;
-  faixaDeJogo(o.raiz).append(painel);
+  const centro = o.raiz.querySelector<HTMLElement>('.centro-topo');
+  const atalhos = atalhosDoAcampamento(o.tocarObjeto);
+  if (centro) centro.prepend(atalhos.el, painel);
+  else {
+    faixaSuperior(o.raiz).append(atalhos.el);
+    o.raiz.append(painel);
+  }
   o.raiz.append(dica);
   let mouse: { x: number; y: number } | null = null;
   const aoMover = (ev: PointerEvent) => { mouse = ev.pointerType === 'touch' ? null : { x: ev.clientX, y: ev.clientY }; };
@@ -60,11 +98,14 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
     return !!item && entraNoFiltro(ctx, j, item, obj.ref);
   };
 
-  const desenharLista = (j: Entidade, perto: readonly ObjetoNoMundo[]) => {
-    const chave = (perto.length ? JSON.stringify([j.bolsa?.equipamento, j.bolsa?.atributosBase, j.nivel]) : '') + perto.map((x) => `${x.objetoId}:${String(x.valor)}:${String(pega(j, x))}`).join('|');
+  const desenharLista = (j: Entidade, perto: ObjetoNoMundo[]) => {
+    // Uma só avaliação do filtro por item, inclusive quando há muitos drops no mesmo ponto.
+    const foraDoFiltro = new Set(perto.filter(obj => !pega(j, obj)));
+    if (centro) perto.sort((a, b) => Number(foraDoFiltro.has(b)) - Number(foraDoFiltro.has(a)));
+    const chave = (perto.length ? JSON.stringify([j.bolsa?.equipamento, j.bolsa?.atributosBase, j.nivel]) : '') + perto.map((x) => `${x.objetoId}:${String(x.valor)}:${String(foraDoFiltro.has(x))}`).join('|');
+    if (painel.hidden !== (perto.length === 0)) painel.hidden = perto.length === 0;
     if (chave === chaveDaLista) return;
     chaveDaLista = chave;
-    painel.hidden = perto.length === 0;
     const titulo = document.createElement('h3');
     titulo.textContent = t('loot.proximos');
     const linhas = perto.map((obj) => {
@@ -84,7 +125,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
         b.setAttribute('aria-label', t('loot.pegar', { nome: b.title }));
         b.append(indicador);
       }
-      if (!pega(j, obj)) {
+      if (foraDoFiltro.has(obj)) {
         const fora = document.createElement('small');
         fora.textContent = t('loot.foraDoFiltro');
         b.append(fora);
@@ -92,15 +133,15 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
       b.addEventListener('click', () => { o.emitir({ t: 'pegarLoot', objetoId: obj.objetoId }); });
       return b;
     });
-    painel.replaceChildren(titulo);
+    painel.replaceChildren(titulo, ...linhas);
     if (perto.length > 1) {
       const todos = document.createElement('button');
       todos.type = 'button';
       todos.textContent = 'Pegar todos (' + String(perto.length) + ')';
       todos.onclick = () => { for (const obj of perto) o.emitir({ t: 'pegarLoot', objetoId: obj.objetoId }); };
-      painel.append(todos);
+      if (centro) painel.append(todos);
+      else titulo.after(todos);
     }
-    painel.append(...linhas);
   };
 
   const desenharDica = (j: Entidade, estado: EstadoJogo) => {
@@ -117,14 +158,14 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
     const estado = o.estado();
     const eu = estado.entidades.find((e) => e.id === o.idLocal);
     o.config.sincronizar(eu);
-    if (!eu) { painel.hidden = true; dica.hidden = true; return; }
+    atalhos.atualizar(estado, eu);
+    if (!eu || eu.morto) { painel.hidden = true; dica.hidden = true; return; }
     const j = comFiltro(eu);
     const raio = ctx.balance.coletaLoot.raioLista;
     const perto = estado.objetos
       .filter((x) => x.tipo === 'item' && x.itemId && chebyshev(x, eu) <= raio)
-      .sort((a, b) => chebyshev(a, eu) - chebyshev(b, eu) || a.objetoId.localeCompare(b.objetoId))
-      .slice(0, MAX_NA_LISTA);
-    desenharLista(j, perto);
+      .sort((a, b) => chebyshev(a, eu) - chebyshev(b, eu) || a.objetoId.localeCompare(b.objetoId));
+    desenharLista(j, centro ? perto : perto.slice(0, MAX_NA_LISTA));
     desenharDica(j, estado);
   };
   const relogio = setInterval(passo, PASSO_MS);
@@ -133,6 +174,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
       clearInterval(relogio);
       window.removeEventListener('pointermove', aoMover);
       painel.remove();
+      atalhos.el.remove();
       dica.remove();
     },
   };

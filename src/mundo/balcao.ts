@@ -12,11 +12,13 @@ import { horaDoMundo } from './ciclo';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Bolsa, Entidade } from '../entities/entidade';
 import type { AcaoDoMundo } from './acoes';
-import type { AvisoDoMundo, MotivoDoMundo } from './avisos';
+import type { AvisoDoMundo, MarcosDeClasse, MotivoDoMundo } from './avisos';
+import { guardarItem } from '../progression/inventario';
+import { kitDeClasse } from '../progression/kits-de-classe';
 import { guardarNoBanco, moverOuro, slotsDoBanco, tirarDoBanco } from './banco';
 import type { FichaDoMundo } from './ficha-mundo';
 import { abandonarMissao, aceitarMissao, diaDe, entregarMissao, feitasNoDia, ofertasDoQuadro, type MissaoDoMundo } from './missoes-mundo';
-import type { PapelNpc, Reino } from './reino';
+import { territorioDoLugar, type PapelNpc, type Reino } from './reino';
 
 export interface Balcao {
   ctx: ContextoSimulacao;
@@ -72,6 +74,33 @@ function ofertas(b: Balcao, geradas: readonly MissaoDoMundo[]): string[] {
   return [...geradas.map(x => x.id), ...antigas];
 }
 
+function marcosDeClasse(b: Balcao): MarcosDeClasse {
+  return {
+    classe: b.bolsa.classeId, nivel: b.e.nivel, recebidos: [...(b.ficha.missoes.kitsRecebidos ?? [])],
+    livres: Math.max(0, b.ctx.balance.inventario.capacidade - b.bolsa.mochila.length),
+  };
+}
+
+function resgatarKit(b: Balcao, nivel: number): MotivoDoMundo | null {
+  const kit = kitDeClasse(b.bolsa.classeId, nivel);
+  const missoes = b.ficha.missoes;
+  if (!kit || nivel > b.ctx.balance.xp.nivelMax || missoes.kitsRecebidos?.includes(nivel)) return 'missao_invalida';
+  if (nivel > b.e.nivel) return 'missao_incompleta';
+
+  // Só transfere as entradas e avança o contador depois que o kit inteiro couber.
+  const bolsa = { ...b.bolsa, mochila: [...b.bolsa.mochila] };
+  for (const id of kit.itens) {
+    const item = b.ctx.conteudo.itens.get(id);
+    if (item?.tipo !== 'equipamento') return 'sem_item';
+    if (!guardarItem(bolsa, item, 1, b.ctx.balance.inventario)) return 'mochila_cheia';
+  }
+  b.bolsa.mochila = bolsa.mochila;
+  b.bolsa.proximoInv = bolsa.proximoInv;
+  (missoes.kitsRecebidos ??= []).push(nivel);
+  b.avisar({ tipo: 'recompensa', nome: kit.nome, itens: kit.itens, ouro: 0, xp: 0 });
+  return null;
+}
+
 /** O quadro da vila (ou do andarilho): as ofertas do dia, as aceitas e as já entregues hoje. */
 export function avisoDoQuadro(b: Balcao): AvisoDoMundo {
   const geradas = contratos(b);
@@ -79,6 +108,8 @@ export function avisoDoQuadro(b: Balcao): AvisoDoMundo {
   const falante = b.falante && encomenda ? { ...b.falante, fala: 'Veio pela encomenda? Ponha a mercadoria aqui para eu conferir e pagar.' } : b.falante;
   return {
     tipo: 'quadro',
+    ...(b.vila && b.fonte === b.vila && territorioDoLugar(b.reino, b.vila).id === 'reino_central' && { nivelSino: b.e.nivel }),
+    marcos: marcosDeClasse(b),
     ...(b.fonte && { fonte: b.fonte }),
     contratos: geradas,
     ...(b.encontro && { encontro: { ate: b.encontro.ate, vagas: b.encontro.vagas } }),
@@ -94,9 +125,12 @@ export function avisoDoBanco(b: Balcao): AvisoDoMundo {
 }
 
 export function atenderMissao(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'missao' }>): boolean {
-  // 04/12/2026: o diário lê as aceitas de qualquer lugar; aceitar, entregar e abandonar seguem pedindo o quadro.
-  if (acao.op === 'listar') {
-    b.avisar({ tipo: 'missoes', ativas: b.ficha.missoes.ativas.map((a) => ({ ...a })), ativasMax: b.ctx.balance.mundo.missoes.ativasMax });
+  if (acao.op === 'listar' || acao.op === 'resgatarKit') {
+    if (acao.op === 'resgatarKit') {
+      const motivo = resgatarKit(b, acao.nivel);
+      if (motivo) recusar(b, motivo);
+    }
+    b.avisar({ tipo: 'missoes', marcos: marcosDeClasse(b), ativas: b.ficha.missoes.ativas.map((a) => ({ ...a })), ativasMax: b.ctx.balance.mundo.missoes.ativasMax });
     return false;
   }
   if (!b.fonte) {

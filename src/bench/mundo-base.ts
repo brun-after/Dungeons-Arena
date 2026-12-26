@@ -14,6 +14,8 @@ import { catalogoDeGeracao } from '../world/gerador';
 import { lerLugar, montarLugar } from '../mundo/lugares';
 import { reinoDoConteudo } from '../mundo/reino';
 import { passavel } from '../world/fase';
+import { ensaioDaChegada } from './ensaio-chegada';
+import { ensaioDoArtifice } from './ensaio-artifice';
 
 export interface MundoLocal {
   regiao: string;
@@ -80,7 +82,19 @@ export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
     estado.entidades.push(m);
     i++;
   }
+  // 24/12/2026 (D-243): `&chefes=sino_haldora,sino_vaelthor` põe essas criaturas, paradas, em filas de cinco (de lado na
+  // tela) em volta do jogador, para conferir o modelo na luz e na escala do jogo.
+  for (const [i, idChefe] of (params.get('chefes') ?? '').split(',').filter(Boolean).slice(0, 12).entries()) {
+    const preset = conteudo.presets.get(idChefe);
+    if (!preset) continue;
+    const fundo = Math.floor(i / 5) * 4 - 3;
+    const m = criarInimigo(preset, `bench-chefe-${i}`, Math.round(x) + (i % 5 - 2) * 2 + fundo, Math.round(y) - (i % 5 - 2) * 2 + fundo, ctx.balance, { nivel: 3 });
+    m.controlador = 'remoto';
+    estado.entidades.push(m);
+  }
   const saidas = params.get('desconexao') === '1' ? ensaioDaDesconexao(estado, ctx, conteudo, x, y) : null;
+  const chegadas = ensaioDaChegada(estado, ctx, conteudo, jogador, params); // D-240: `&chega=mago,necromante`
+  const artifice = ensaioDoArtifice(estado, ctx, conteudo, jogador, params); // Marco 63 (D-239)
   const fila: Comando[] = [];
   const passeio = params.get('passeio') === '1';
   const centro = { x: Math.min(ctx.fase.largura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, x)), y: Math.min(ctx.fase.altura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, y)) };
@@ -95,7 +109,9 @@ export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
     fila,
     passo: (dtMs, aoEvento) => {
       eventos.length = 0;
+      chegadas?.();
       const comandos: ComandoDoTick[] = fila.splice(0).map((cmd) => ({ tick: estado.tick, entidadeId: jogador.id, cmd }));
+      if (artifice) comandos.push(...artifice());
       simular(estado, ctx, comandos, eventos, dtMs);
       saidas?.(eventos);
       if (passeio) {

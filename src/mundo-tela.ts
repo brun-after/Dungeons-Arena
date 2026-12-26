@@ -5,6 +5,7 @@ import { aplicarCalendario } from './mundo/calendario-vilas';
 import { painelPersonagem, retratoPersonagem } from './ui/retrato-personagem';
 import { formularioDeCriacao } from './ui/mundo-criar-personagem';
 import capaSelecao from './assets/dungeons-portal.webp';
+import { painelSino } from './ui/campanha-reino';
 import { normalizarCodigo } from './input/atalhos';
 import { lerPreferencias } from './plataforma/preferencias';
 import { ConsultaParty } from './plataforma/consulta-party';
@@ -44,7 +45,7 @@ import { PORTAL_TEMPORARIO } from './mundo/objetos-mundo';
 import type { ContextoSimulacao } from './core/contexto';
 import { proximaEtapa, type DestinoNoMapa } from './mundo/orientacao';
 import { etapaNoAtlas } from './mundo/orientacao-atlas';
-import { marcarLocalDeMissao, carregarTerrenoDoMapa, mundoContinuoNaTela, type MundoContinuoNaTela } from './ui/mundo-continuo-tela';
+import { carregarTerrenoDoMapa, mundoContinuoNaTela, type MundoContinuoNaTela } from './ui/mundo-continuo-tela';
 import { descidaDaTroca, mostrarDescida } from './ui/escada-tela';
 import type { CenaDoMundo } from './ui/cena-mundo';
 import { ENDERECO_DO_MENU } from './ui/menu';
@@ -334,7 +335,6 @@ async function conectarComTentativas(servidor: string, token: string, pedido: Pe
   }
   throw ultimoErro instanceof Error ? ultimoErro : new Error('falha');
 }
-
 /**
  * Entra num lugar e joga; a troca de sala chama de novo, com o bilhete. 09/11/2026 (D-144): o token é renovado a
  * cada entrada (o da nuvem vence em 1 h) e, se a viagem pelo bilhete falhar de vez, o personagem volta pela vila
@@ -409,7 +409,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     falhar(t('mundo.falha'));
     return;
   }
-
   const vazio = criarEstado({ semente: 0, faseId: ctx.fase.id });
   const monitor = new MonitorDeConexao();
   const faixa = criarFaixaDoLugar();
@@ -436,12 +435,13 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     seguindo: () => { const c = condutor.atual(); return c?.tipo === 'seguir' ? c.nome : null; },
   });
   const economia = criarPaineisDaEconomia({
+    abrirCampanha: () => { sino.abrirNaTaverna(); },
     ctx,
     reino,
     eu: () => (eu.previsto ? (buscarEntidade(eu.previsto, idDoJogador()) ?? null) : null),
     enviar: enviarAcao,
     marcarMissao: (lugar, nome) => {
-      marcarLocalDeMissao(orientacao, nome, lugar, lugarAgora(), euAgora(), noAtlas);
+      orientacao.definir({ nome, lugar });
       verMapa();
     },
     fogoLocal: () => {
@@ -463,7 +463,11 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     } });
   const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala, { reino, calendario: ctx.balance.mundo.calendarioVilas, ir:()=>{ viagem.abrir(); } });
   // 06/12/2026 (D-218): os botões Acampamentos e Loot (engrenagem) e, com a cena, a lista de loots próximos.
-  const extras = criarAcampamentosELoot({ ctx, reino,
+  const sino=painelSino(camada,enviarAcao,m=>{
+    const lugar='regiao:'+m.regiao, area=noAtlas?.areaDe(lugar);
+    orientacao.definir({lugar,nome:m.titulo,ponto:{x:m.x+(area?.dx??0),y:m.y+(area?.dy??0)}});
+  },id=>id==='vespera'?'Véspera':reino.regioes.find(r=>r.id===id)?.nome??id,ctx.balance.mundo.sino,avisar);
+  const extras = criarAcampamentosELoot({ ctx, reino,abrirCampanha:sino.abrir,
     marcar: r => {
       const lugar = 'regiao:' + r.regiao;
       const area = noAtlas?.areaDe(lugar);
@@ -516,7 +520,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     else return;
     ev.preventDefault();
   };
-
   const tratarAviso = (a: AvisoDoMundo) => {
     viagem.receber(a);
     if (a.tipo === 'desafio' || a.tipo === 'erroDesafio') {
@@ -524,6 +527,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       extras.party.receber(a);
       return;
     }
+    if(a.tipo==='sino'){sino.receber(a);return;}
     if (a.tipo === 'calendario') { diferencaRelogioMs = a.agora - Date.now(); return; }
     if (a.tipo === 'acampamentos') { pontosAcampados = a.resumo?.map(r => ({
       ...r, abrir: () => { if (r.destino) extras.detalhe(r.destino); },
@@ -600,7 +604,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       if (texto) avisar(texto, 4000);
     }
   };
-
   const sair = document.createElement('button');
   sair.type = 'button';
   sair.className = 'botao-cabecalho';
@@ -639,7 +642,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     });
   }
   function usarRetorno(): void { enviarAcao({ a: 'destinosRetorno' }); }
-
   const idLocal = eu.entidadeId ?? 'p1';
   cena = await montarCena({
     raiz: camada, entrada, ctx, idLocal,
@@ -716,7 +718,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       if (ev.t === 'morreu' && meu) renascer.abrir();
       if (ev.t === 'tumuloCriado' && meu) {
         // Marco 53 (22/11/2026, D-203): a escolha de onde renascer.
-
         // Marco 44 (15/11/2026, D-178): na noite fechada não fica túmulo (objetoId vazio).
         if (!ev.objetoId) avisar(t('mundo.semTumulo'), 6000);
         else {
@@ -776,6 +777,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       if (eu.previsto) anuncioChefe.atualizar(eu.previsto, agoraMs());
       const id = eu.entidadeId ?? idLocal;
       const euNoQuadro = eu.previsto ? buscarEntidade(eu.previsto, id) : undefined;
+      if (euNoQuadro) economia.atualizarNivel(euNoQuadro.nivel, avisar);
       condutor.atualizar(eu.previsto, euNoQuadro, agoraMs());
       aplicarCalendario(ctx.modo, horaDaSala(), reino, ctx.balance);
       renascer.atualizar(!extras.party.privado() && !!euNoQuadro?.morto);

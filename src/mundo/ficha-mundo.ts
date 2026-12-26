@@ -12,6 +12,7 @@ import { curvaDoMundo } from './curva-do-mundo';
 import { lerTipoDeSelo } from './selos';
 import { ehMagiaDaFogueira } from './magias-fogueira';
 import { atualizarItensDaBolsa, itemAtual } from '../progression/itens-retirados';
+import { INTERVALO_KIT } from '../progression/kits-de-classe';
 import { lerPersonalizacao } from './barracas';
 import type { AcampamentoDaFicha } from './acampamento-sala';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -32,7 +33,9 @@ export function limiteDeSlotsMundo(valor: unknown): number {
 }
 const MAX_NOME = 24;
 
+import { lerSino, type RegistroSino } from './ultimo-sino';
 export interface FichaDoMundo {
+  sino?: RegistroSino | undefined;
   mortesDungeon?: Record<string, number>;
   /** 08/11/2026 (D-138): quantas vezes o personagem derrubou o chefe de cada masmorra (o XP dele cai pela metade). */
   chefesDungeon?: Record<string, number>;
@@ -49,7 +52,7 @@ export interface FichaDoMundo {
   /** Marco 30: o baú do banco (os mesmos itens da mochila, com o próprio invId) e o ouro guardado. */
   banco: { itens: ItemNaMochila[]; ouro: number };
   /** Marco 30: as missões aceitas (o progresso e o dia em que foram aceitas) e o dia em que cada uma foi entregue. */
-  missoes: { ativas: MissaoAtiva[]; feitas: Record<string, number> };
+  missoes: { ativas: MissaoAtiva[]; feitas: Record<string, number>; kitsRecebidos?: number[] };
   /** Marco 44 (15/11/2026, D-178): a fogueira acesa onde renasce e a caixa dela (mundo/acampamento-sala.ts). */
   acampamento?: AcampamentoDaFicha;
   acampamentos?: AcampamentoDaFicha[];
@@ -101,7 +104,12 @@ function lerMissoes(v: unknown): FichaDoMundo['missoes'] {
   }
   const feitas: Record<string, number> = {};
   if (ehObjeto(o.feitas)) for (const [k, x] of Object.entries(o.feitas).slice(-500)) feitas[k] = inteiroNaoNegativo(x);
-  return { ativas, feitas };
+  // Os marcos são permanentes e independem da rotação diária e do limite de contratos.
+  const kits = new Set<number>();
+  if (Array.isArray(o.kitsRecebidos)) for (const n of o.kitsRecebidos) {
+    if (typeof n === 'number' && n > 0 && n <= 999 && n % INTERVALO_KIT === 0) kits.add(n);
+  }
+  return { ativas, feitas, ...(kits.size && { kitsRecebidos: [...kits] }) };
 }
 
 const numero = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
@@ -200,6 +208,7 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
     portalLivreEm: typeof v.portalLivreEm === 'number' && Number.isFinite(v.portalLivreEm) ? v.portalLivreEm : 0,
     banco: { itens: lerItens(ehObjeto(v.banco) ? v.banco.itens : null), ouro: inteiroNaoNegativo(ehObjeto(v.banco) ? v.banco.ouro : 0) },
     missoes: lerMissoes(v.missoes),
+    ...(v.sino!==undefined && {sino:lerSino(v.sino)}),
     ...lerAcampamento(v.acampamento, reino),
     acampamentos: (Array.isArray(v.acampamentos) ? v.acampamentos : []).flatMap(x => lerAcampamento(x, reino).acampamento ?? []),
     ...(typeof v.ultimaAbertura === 'number' && { ultimaAbertura: v.ultimaAbertura }),

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PACOTE, type FilaDeProgramas } from './fila-de-programas';
 import pacote from '../../assets/animais-astrais.bin?url';
 import { ANIMAIS, type Animal } from '../../combat/druida/dados';
 
@@ -91,30 +92,40 @@ const TONS: Record<Animal, number> = {
 export class AnimaisAstrais {
   private modelos?: Map<Animal, Modelo>;
   private iniciado = false;
+  /** 24/12/2026 (D-240): o pacote e o programa ainda não chegaram (até lá, quem está em forma astral é o próprio corpo). */
+  preparando = false;
   private destruido = false;
   private readonly livres: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] = [];
   private usados = 0;
 
   constructor(private readonly cena: THREE.Scene) {}
 
-  preparar(renderer: THREE.WebGLRenderer, camera: THREE.Camera): Promise<void> | undefined {
+  preparar(fila: Pick<FilaDeProgramas, 'aquecer'>): Promise<void> | undefined {
     if (this.iniciado || this.destruido) return;
-    this.iniciado = true;
-    return this.carregar(renderer, camera);
+    this.iniciado = this.preparando = true;
+    return this.carregar(fila);
   }
 
-  private async carregar(renderer: THREE.WebGLRenderer, camera: THREE.Camera) {
+  /** Lido de novo depois de cada espera: a cena pode ter acabado no meio dela. */
+  private encerrado(): boolean { return this.destruido; }
+
+  private async carregar(fila: Pick<FilaDeProgramas, 'aquecer'>) {
     try {
       const resposta = await fetch(pacote);
       if (!resposta.ok) throw Error('Pacote astral indisponível');
       const dados = await resposta.arrayBuffer();
       if (this.destruido) return;
-      this.modelos = ler(dados);
-      const lobo = this.modelos.get('lobo');
-      if (lobo) await renderer.compileAsync(this.criar(lobo.geo), camera, this.cena);
+      const modelos = ler(dados);
+      const lobo = modelos.get('lobo');
+      if (lobo) await fila.aquecer({ raiz: null, distancia: 0 }, [this.criar(lobo.geo)], PACOTE.detalhe);
+      // Só agora: com os modelos à mão antes do programa, o primeiro desenho parava a página até ele compilar.
+      if (this.encerrado()) for (const m of modelos.values()) m.geo.dispose();
+      else this.modelos = modelos;
     } catch {
       // Sem o pacote, conserva o modelo de jogo.
       // Falha persistente não deve provocar uma requisição por quadro.
+    } finally {
+      this.preparando = false;
     }
   }
 

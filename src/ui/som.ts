@@ -116,6 +116,7 @@ export function ligarSom(o: OpcoesSom): { quadro: (ouvinte: PontoVisual | null, 
     'dominou',
     'explodiu',
     'invocacaoCurou',
+    'tecnomagia',
   ] as const) {
     o.bus.on(t, aoEvento);
   }

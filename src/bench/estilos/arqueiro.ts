@@ -1,14 +1,18 @@
 // O Arqueiro abusa do kiting (23/12/2026, D-237): fica no alcance do arco e anda para longe entre um tiro e outro (parado
 // só enquanto puxa a corda: a flecha vai para onde o alvo estava quando ele mirou, e correndo de lado ela erra). Quem encosta
 // leva o salto para trás, a corda leva para longe (soltando na parte dourada do balanço, que enche a Mira) e, sem saída,
-// ele some e espera a Mira encher. Com a Mira cheia, escolhe a linha que atravessa mais gente.
+// ele some e espera a Mira encher. Com a Mira cheia, escolhe a linha que atravessa mais gente. 25/12/2026 (D-247): abre
+// com a Chuva onde a horda vai estar e, cercado, dá um toque nela.
 
+import { alcanceDe } from '../../combat/acao';
 import { balancoDaCorda } from '../../combat/balanco';
+import { celulaOcupada, chebyshev } from '../../combat/geometria';
 import { fracaoMira } from '../../combat/mira';
+import { tempoDePreparo } from '../../combat/preparo';
 import type { Entidade } from '../../entities/entidade';
 import { escolherAlvo, irAte, melhorSkill, suporte, type Estilo, type Plano } from './estilo';
 import { andar, PARAR, rumoAte } from './rumos';
-import type { SkillPronta, Visao } from './visao';
+import type { Mira, SkillPronta, Visao } from './visao';
 
 /** Encostaram: hora de saltar. */
 const ENCOSTADO = 2;
@@ -23,6 +27,9 @@ const VIDA_PARA_SUMIR = 0.6;
 const CORDA_MIN = 5;
 /** Quantas células por segundo um monstro anda, para saber se dá tempo de armar o tiro. */
 const PASSO_DO_MONSTRO = 2.5;
+const CHUVA = 'chuva_de_flechas';
+/** Com alguém mais perto que isto, não dá tempo de mirar a Chuva longe. */
+const CHUVA_DE_LONGE = 3;
 
 export class EstiloArqueiro implements Estilo {
   decidir(v: Visao): Plano {
@@ -72,8 +79,43 @@ export class EstiloArqueiro implements Estilo {
   private lancar(v: Visao) {
     if (!v.maoLivre) return null;
     const daTempo = (s: SkillPronta) => s.h.mobilidade !== 'trava' || (v.perto - 1) / PASSO_DO_MONSTRO >= s.h.conjuracaoMs / 1000;
-    const s = melhorSkill(v.ofensivas().filter(daTempo));
-    return v.ultimateNaHorda() ?? suporte(v) ?? (s ? v.usar(s) : null);
+    const s = melhorSkill(v.ofensivas(0, (id) => id === CHUVA).filter(daTempo));
+    return v.ultimateNaHorda() ?? suporte(v) ?? this.chuva(v) ?? (s ? v.usar(s) : null);
+  }
+
+  /** Cercado, um toque derruba a Chuva em volta dele; de longe, ela vai onde a horda vai estar. */
+  private chuva(v: Visao) {
+    const s = v.eu.habilidades.includes(CHUVA) ? v.pronta(CHUVA) : null;
+    if (!s) return null;
+    const emVolta = v.quantos(this.raioDaChuva(v, s));
+    if (emVolta > 0 && emVolta >= Math.min(2, v.luta.length)) return v.usar(s, celulaOcupada(v.eu));
+    if ((v.eu.flechasProntas && v.eu.acao) || v.perto < CHUVA_DE_LONGE) return null;
+    const mira = this.adiante(v, s);
+    return mira ? v.usar(s, mira.celula) : null;
+  }
+
+  private raioDaChuva(v: Visao, s: SkillPronta): number {
+    return s.h.raioArea + v.ctx.balance.entrega.ceu.raioExtra;
+  }
+
+  /** Onde a Chuva pega mais gente quando cair: quem caça anda na direção do Arqueiro enquanto ela é conjurada. */
+  private adiante(v: Visao, s: SkillPronta): Pick<Mira, 'celula' | 'acertos'> | null {
+    const segundos = (tempoDePreparo(v.ctx, v.eu, s.h, 1, false, v.tick) + v.ctx.balance.entrega.ceu.quedaMs) / 1000;
+    const raio = this.raioDaChuva(v, s);
+    const alcance = alcanceDe(v.ctx, v.eu, s.h, v.tick);
+    const la = v.luta.map((e) => {
+      const [dx, dy] = [v.eu.px - e.px, v.eu.py - e.py];
+      const d = Math.hypot(dx, dy);
+      const anda = v.cacadores.includes(e) && d > 1 ? Math.min(d - 1, PASSO_DO_MONSTRO * segundos) / d : 0;
+      return { x: Math.round(e.px + dx * anda), y: Math.round(e.py + dy * anda) };
+    });
+    let melhor: Pick<Mira, 'celula' | 'acertos'> | null = null;
+    for (const celula of la) {
+      if (chebyshev(celula, v.eu) > alcance) continue;
+      const acertos = la.filter((o) => chebyshev(o, celula) <= raio).length;
+      if (acertos > (melhor?.acertos ?? 0)) melhor = { celula, acertos };
+    }
+    return melhor;
   }
 
   private passo(v: Visao, alvo: Entidade, alcance: number) {

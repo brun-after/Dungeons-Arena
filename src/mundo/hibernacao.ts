@@ -94,7 +94,7 @@ export class Hibernacao {
     const ficam: Entidade[] = [];
     for (const e of estado.entidades) {
       const objetivo = this.prefixoAtivo && e.id.startsWith(this.prefixoAtivo);
-      const temporario = e.quedaPortal || e.bonecoAte || e.arvore || e.id.startsWith(PREFIXO_FOCO) || e.id.startsWith(ID_CHEFE_NOTURNO) || e.id.startsWith('encontro-');
+      const temporario = e.id.startsWith('sino-') || e.quedaPortal || e.bonecoAte || e.arvore || e.id.startsWith(PREFIXO_FOCO) || e.id.startsWith(ID_CHEFE_NOTURNO) || e.id.startsWith('encontro-');
       const dorme = !objetivo && !temporario && e.controlador === 'ia' && !e.invocacao && !e.bolsa && !e.ia?.alvoId && !e.acao && longe(e);
       if (dorme) this.bloco(e.x, e.y).entidades.push(e);
       else ficam.push(e);
@@ -103,7 +103,7 @@ export class Hibernacao {
     const objetos: ObjetoNoMundo[] = [];
     for (const o of estado.objetos) {
       const objetivo = this.prefixoAtivo && o.objetoId.startsWith(this.prefixoAtivo);
-      const temporario = o.ref?.startsWith('acampamento:') || o.ref === 'errante' || o.objetoId.startsWith('encontro_') || o.objetoId.startsWith('evento-mercador:') || o.ref === SAIDA_MERCADOR || o.ref === REF_NOTURNO;
+      const temporario = o.ref === 'ultimo_sino' || o.ref?.startsWith('acampamento:') || o.ref === 'errante' || o.objetoId.startsWith('encontro_') || o.objetoId.startsWith('evento-mercador:') || o.ref === SAIDA_MERCADOR || o.ref === REF_NOTURNO;
       const saqueDaMorte = o.tipo === 'item' && o.objetoId.startsWith(PREFIXO_SAQUE_NOTURNO);
       if (!objetivo && !temporario && !saqueDaMorte && !SEMPRE_ACORDADOS.has(o.tipo) && longe(o)) this.bloco(o.x, o.y).objetos.push(o);
       else objetos.push(o);

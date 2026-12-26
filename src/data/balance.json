@@ -19,9 +19,94 @@
   },
   "arremesso": { "limite": 21, "primeiraPct": 60, "adicionalPct": 15, "tetoPct": 120, "ricochetePct": 50 },
   "dragoes": { "alturaAtlas": 3.3, "larguraAtlas": 8, "alturaMin": 1.1, "alturaMax": 2.2, "nivelMax": 100, "folgaCorredor": 1, "salaMin": 12, "salaPorCorredor": 3, "salaExtra": 4, "areaPorSala": 2 },
-  "necromancia": { "caster": { "danoPct": 10, "bonusPorIntPct": 1, "bonusMaxPct": 50, "bonusCombinadoMaxPct": 100, "alvosMax": 3, "recargaMinMs": 1500 }, "ataquesPorInvocacao": 12, "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": 75, "servosExtras": 8, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
-  "versao": 40,
+  "necromancia": { "crescimento": { "de": 1, "ate": 20 }, "caster": { "danoPct": [10, 20], "bonusPorIntPct": 1, "bonusMaxPct": 50, "bonusCombinadoMaxPct": 100, "alvosMax": 3, "recargaMinMs": 1500 }, "ataquesPorInvocacao": [12, 36], "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": [75, 150], "vidaFrontPct": [100, 600], "vidaCasterPct": [100, 300], "servosExtras": 4, "hordaCheia": 10, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "poderInicial": 8, "poderDaRetaPct": 40, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
+  "versao": 42,
   "ajustesClasses": {
+    "tecnoartifice": {
+      "_doc": "Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice (combat/artifice/). Guia em docs/ARTIFICE.md.",
+      "integridadePct": 25,
+      "absorveVestidaPct": 15,
+      "bloqueioPct": 100,
+      "desgastePctPorS": 4,
+      "consertoPct": 3,
+      "consertoRaio": 6,
+      "plantarAlcance": 5,
+      "pisarRaio": 0.6,
+      "aliadoRaio": 1.6,
+      "encaixeRaio": 1,
+      "destrocos": {
+        "desmonte": 5,
+        "destruido": 5,
+        "prazo": 3,
+        "encaixe": 10,
+        "duracaoMs": 20000,
+        "estadoPct": 50
+      },
+      "danoConstrutoPct": 112,
+      "danoPlantadoPct": 62,
+      "desmontePct": 100,
+      "recargaAoQuebrarMs": 8000,
+      "maquina": {
+        "duracaoMs": 12000,
+        "pilotoRecebePct": 10,
+        "vidaPct": {
+          "leve": 50,
+          "média": 70,
+          "pesada": 100
+        },
+        "vaziaPct": 70,
+        "danoPct": 100,
+        "golpeMs": 4000,
+        "consertoPct": 1.5,
+        "chamadoAvisoMs": 500,
+        "pedidoMs": 5000,
+        "pedidoRaio": 2.2,
+        "destrocos": 10,
+        "danoDaQuedaPct": 100,
+        "arremessoCarga": 8,
+        "arremessoPecas": 5,
+        "velocidadeVazia": 4.6,
+        "buscaMs": 300,
+        "raioBusca": 9,
+        "raioSeguir": 12,
+        "estilos": {
+          "danoPct": 20,
+          "ignoraResistenciaPct": 25,
+          "vidaPct": 50,
+          "duracaoMs": 3000,
+          "vaziaPct": 85,
+          "curaGrupo": 3,
+          "curaGrupoRaio": 4
+        },
+        "ranks": {
+          "alcance": 1,
+          "danoPct": 15,
+          "saltoMult": 0.5
+        }
+      },
+      "saltos": {
+        "frente": {
+          "celulas": 5,
+          "recargaMs": 4000,
+          "ms": 420
+        },
+        "tras": {
+          "celulas": 4,
+          "recargaMs": 4000,
+          "ms": 380
+        },
+        "parado": {
+          "raio": 2,
+          "empurra": 3,
+          "recargaMs": 6000,
+          "ms": 460
+        }
+      },
+      "emprestimo": {
+        "chancePct": 35,
+        "pecas": 3
+      }
+    },
     "alquimista": {
       "bebida": {
         "duracaoMs": 6000, "fermentacaoMs": 8400, "maxDoses": 2,
@@ -76,15 +161,15 @@
         "sobrecarga": { "ganhoMagiaPct": 25, "ganhoTrocaPct": 10, "estagiosPct": [34, 67, 100], "instavelMs": 6000, "fogoDanoPctPorEstagio": 5, "geloReducaoPctPorEstagio": 5, "raioVelocidadePctPorEstagio": 5, "lentidaoMenosPctPorEstagio": 5, "manaDescargaPct": 100, "toqueIntervaloMs": 1000, "toqueRaio": 1, "toqueBase": 2, "toquePctNivel": 25, "toquePctPorEstagio": 50, "toqueCuraPct": 50, "descargaCuraPct": 20, "toqueEstadoMs": 4000, "toqueEstagioMin": 1, "ganhoBasicoPct": 5, "basicoMult": 0.5, "ondaRaioBase": 1, "ondaNiveisPorCelula": 10, "ondaRaioMax": 5, "ondaMult": 0.5, "descargaPvpPct": 40 } }
     },
     "aventureiro": {
-      "nivelCorte": 20,
-      "danoMult": 0.95,
       "gritoDeFera": { "baseMs": 500, "porNivelMs": 100, "maxMs": 4000 },
       "druida": { "duracao": { "formaMs": 12000, "quimeraMs": 10000 }, "montaria": { "raio": 2, "pedidoMs": 5000 },
-        "danoProprioPct": 100, "danoProprioAltoPct": 10, "nivelPleno": 10, "nivelAlto": 18, "danoProprioPvpPct": 15, "danoEntradaPct": 95, "quimera": { "doadorPct": 60, "danoRecebidoPct": 15 }, "primordial": { "curaPct": 35, "escudoMs": 10000, "danoComunsPct": 30, "recargaComunsPct": 50 } }
+        "danoProprioPct": 100, "danoProprioAltoPct": 10, "nivelPleno": 10, "nivelAlto": 18, "danoProprioPvpPct": 15, "danoEntradaPct": 100, "formaDanoPct": 15, "quimera": { "doadorPct": 60, "danoRecebidoPct": 15, "danoPct": 30, "basicoDanoPct": 30 },
+        "respingo": { "raio": 1, "quimeraPct": 50, "primordialPct": 100 }, "rotacao": { "velocidadePct": 30, "ataquePct": 30, "areaPct": 100 }, "primordial": { "curaPct": 35, "escudoMs": 10000, "danoComunsPct": 30, "recargaComunsPct": 50 } }
     },
     "arqueiro": {
       "secundariosMult": 1.15, "alcanceAndandoPct": 90, "alcanceSemMiraPct": 70, "conjuracaoMult": 0.9,
-      "mira": { "cargaMs": 6000, "reducaoPorDestrezaPct": 2, "reducaoMaxPct": 25, "d20Minimo": 16, "porSkillPct": 20 }
+      "mira": { "cargaMs": 4000, "reducaoPorDestrezaPct": 2, "reducaoMaxPct": 25, "d20Minimo": 16, "porSkillPct": 20, "porBasicoPct": 15 },
+      "chuva": { "toqueMs": 200, "quedaNoToqueMs": 50 }
     },
     "necromante": {
       "protecaoMs": 5000,
@@ -94,6 +179,7 @@
       "vinculoCausadoPct": 8,
       "vinculoLevadoPct": 6,
       "curaBasico": { "pct": 9, "perdaPorServoPct": 1 },
+      "passo": { "velocidadePct": 20, "freioPct": 10 },
       "lanca": { "alcanceAlvo": 6, "perfuradoPct": 50 }
     }
   },
@@ -171,6 +257,7 @@
     "regenBossPorSegundoPct": 5,
     "regenBossEsperaMs": 5000,
     "regenManaPorSegundo": 5,
+    "regenManaPorClasse": { "arqueiro": 10, "necromante": 10 },
     "regenHpPorCelula": 1,
     "regenManaPorCelula": 5
   },
@@ -212,7 +299,7 @@
   "xp": {
     "_docCurva": "D-235 (23/12/2026): uma linha só do 1 ao 100, medida em abates de um comum do nível do jogador (xp `xpDoComum` no nível 1, +`crescimentoPct`% por nível): sair do nível n custa abatesIniciais + abatesPorNivel × (n − 1) abates. `abatesPorNivel` é o botão do ritmo da Campanha; o do Mundo é `abatesPorNivelXp` em modos/mundo.json. `criaturasSuperiores`: o bônus por nível que a criatura está acima; `tetoPorAbatePct`: o máximo que um abate rende, em % do nível de quem o recebe; `contratoPctDoNivel`: o que o contrato do Mundo soma, em % do nível da região.",
     "curva": { "xpDoComum": 10, "crescimentoPct": 25, "abatesIniciais": 3, "abatesPorNivel": 4 },
-    "criaturasInferiores": { "niveisPorMeiaVida": 10, "xpMinimo": 1 },
+    "criaturasInferiores": { "niveisPorMeiaVida": 10, "xpMinimo": 1, "xpMinimoMundo": 0.5 },
     "criaturasSuperiores": { "bonusPorNivelPct": 8, "bonusMaxPct": 80 },
     "tetoPorAbatePct": 100,
     "contratoPctDoNivel": 10,
@@ -225,8 +312,7 @@
     "orbe": {
       "raioColeta": 1,
       "prazoMs": 180000,
-      "brilhoRefPct": 20,
-      "sorte": [{ "chancePct": 1, "multiplicador": 5 }, { "chancePct": 5, "multiplicador": 3 }]
+      "brilhoRefPct": 20
     }
   },
   "efeitos": {
@@ -423,7 +509,7 @@
     "rampaMaxPct": 50,
     "cascataDominacao": 1
   },
-  "poderBase": { "curvaBonus": [[1, 14], [5, 28], [10, 42], [20, 54], [30, 65], [100, 86]], "rolagemPorNivelPct": 3, "potenciaPorNivelPct": 2, "potenciaMax": 1.6, "nivelPleno": 30, "acimaPct": 0, "suporteNaPotenciaPct": 50 },
+  "poderBase": { "rolagemPorNivelPct": 3, "potenciaPorNivelPct": 2, "potenciaMax": 1.6, "nivelPleno": 30, "acimaPct": 0, "suporteNaPotenciaPct": 50 },
   "vinculo": { "barraPct": 50, "usoPct": 30, "itensPct": 20, "usoSaturacao": 12, "usoMeiaVidaS": 240, "fraquezaPct": 10, "resistenciaMaxPct": 30, "resistenciaMaxFisicoPct": 0, "expoente": 0.6, "penetracaoPct": 60 },
   "estilos": { "pontosMax": 90, "itemTetoPct": 20, "itemEscalaMinPct": 30, "despertarPct": 25, "formaInicioPct": 10, "formaPlenaPct": 100, "inclinacaoPct": 15, "focoMarcaPct": 200, "focoGanchoPct": 100 },
   "atributos": {
@@ -541,7 +627,7 @@
     "comuns": ["goblin", "esqueleto", "lobo", "cultista", "slime", "aranha"],
     "comum": { "golpesMin": 3, "golpesMax": 5, "tempoMinS": 3.5, "tempoMaxS": 7 },
     "aguenta": { "golpesMin": 6, "golpesMax": 8 },
-    "chefe": { "tempoMinS": 25, "tempoMaxS": 40, "nivelJogador": 2, "nivelChefe": 1 },
+    "chefe": { "tempoMinS": 25, "tempoMaxS": 40, "nivelJogador": 2, "nivelChefe": 1, "tempoMinSPorClasse": { "arqueiro": 15, "aventureiro": 18 } },
     "pvpLivre": { "tempoMinS": 6, "tempoMaxS": 10, "nivel": 10, "tempoMinSPorClasse": { "mago": 5.5 } },
     "avisoUtilMinMs": 250,
     "grupo": { "tempoMinPctDoSolo": 40, "tempoMaxPctDoSolo": 110 },
@@ -591,10 +677,10 @@
   },
   "inimigos": {
     "crescimento": [
-      { "atributo": "constituicao", "porNivel": 4, "aPartirDoNivel": 2 },
+      { "atributo": "constituicao", "porNivel": 4, "aPartirDoNivel": 2, "reto": true },
       { "atributo": "constituicao", "porNivel": 3, "aPartirDoNivel": 6, "ateNivel": 10 },
       { "atributo": "constituicao", "porNivel": 1, "aPartirDoNivel": 11, "ateNivel": 15 },
-      { "atributo": "constituicao", "porNivel": 2, "aPartirDoNivel": 16 },
+      { "atributo": "constituicao", "porNivel": 2, "aPartirDoNivel": 16, "reto": true },
       { "atributo": "vontade", "porNivel": 1, "aPartirDoNivel": 2 },
       { "atributo": "inteligencia", "porNivel": 1, "aPartirDoNivel": 3 },
       { "atributo": "destreza", "porNivel": 1, "aPartirDoNivel": 7 },
@@ -770,7 +856,7 @@
     "secundariaACada": 3,
     "tiroPorCimaDe": ["cajado"],
     "carregadoAlcanceMult": 3,
-    "semFamiliaridade": { "curaPct": -50, "alcance": -2, "velocidadePct": -50, "elementalPct": -30, "servosPct": -35, "circulosPct": -40, "garrasPct": -50 },
+    "semFamiliaridade": { "curaPct": -50, "alcance": -2, "velocidadePct": -50, "elementalPct": -30, "servosPct": -35, "circulosPct": -40, "garrasPct": -50, "consertoPct": -40 },
     "emprestimo": {
       "curaAoAbaterChancePct": 35,
       "curaAoAbaterPct": 6,
@@ -781,14 +867,14 @@
       "invocacaoDuracaoPct": 25,
       "arcoRecargaPct": 40, "curaAoBaterPct": 2
     },
-    "garras": { "curaAoBaterPct": 6, "curaAoTrocarPct": 20 },
+    "garras": { "curaAoBaterPct": 6, "curaAoTrocarPct": 30 },
     "aventureiro": { "descontoPergaminhoPct": 25, "sortePergaminhoPct": 50, "duracaoInvocacaoPct": 30, "danoBasicoPct": 10 }
   },
   "dominio": {
     "degrauPct": 5,
     "skillsPorDegrauPct": 0.75,
     "semFamiliaridadePct": 50,
-    "tetos": { "furia": 60, "passagemPct": 15, "fragmentos": 2, "curaPerdidaPct": 3, "veuMs": 3000, "veuAliados": 1, "aliadosNoCirculoPct": 50, "liberarPct": 40, "escudoLiberarPct": 100, "posCirculoMs": 1500, "solveAlimenta": 1, "aura": 50, "servos": 100, "retornoServo": 100, "carga": 100, "alcanceCarregado": 100, "encarnacao": 100, "elemental": 100, "feras": 100, "garrasCuraPct": 50, "recargaFormaPct": 25, "quimeraDefesaPct": 15, "pergaminho": 100, "auraRaio": 2, "auraElementalPct": 30, "estandartePct": 60, "servosDaPassiva": 3, "retornoServoPct": 45, "legiao": 1, "cadeiaPct": 100, "ancoraMs": 5000, "explosaoPct": 70, "tempestadePct": 40, "miraSkill": 60, "miraRetidaPct": 50, "rastroMs": 2400, "ressonanciaPct": 90, "orbes": 2, "arquimagoDuracaoMult": 2.2, "pergaminhosExtras": 2, "matilhaPct": 12, "faroChancePct": 10, "primordialChancePct": 30, "auraVisivel": 1 },
+    "tetos": { "construtoDanoPct": 30, "integridadePct": 40, "vestidoAbsorvePct": 15, "plantadoDuraPct": 60, "plantadoAlcance": 2, "consertoPct": 80, "consertoAliadosPct": 40, "destrocosExtras": 2, "arremessoPct": 30, "furia": 60, "passagemPct": 15, "fragmentos": 2, "curaPerdidaPct": 3, "veuMs": 3000, "veuAliados": 1, "aliadosNoCirculoPct": 50, "liberarPct": 40, "escudoLiberarPct": 100, "posCirculoMs": 1500, "solveAlimenta": 1, "aura": 50, "servos": 100, "retornoServo": 100, "carga": 100, "alcanceCarregado": 100, "encarnacao": 100, "elemental": 100, "feras": 100, "garrasCuraPct": 50, "recargaFormaPct": 25, "quimeraDefesaPct": 15, "pergaminho": 100, "auraRaio": 2, "auraElementalPct": 30, "estandartePct": 60, "servosDaPassiva": 3, "retornoServoPct": 45, "legiao": 1, "cadeiaPct": 100, "ancoraMs": 5000, "explosaoPct": 70, "tempestadePct": 40, "miraSkill": 60, "miraRetidaPct": 50, "rastroMs": 2400, "ressonanciaPct": 90, "orbes": 2, "arquimagoDuracaoMult": 2.2, "pergaminhosExtras": 2, "matilhaPct": 12, "faroChancePct": 10, "primordialChancePct": 30, "auraVisivel": 1 },
     "efeitos": {
       "rastroIntervaloMs": 250, "rastroPct": 20,
       "ressonanciaRaio": 2,
@@ -800,6 +886,7 @@
     }
   },
   "mundo": {
+    "sino": { "prazoH": 72, "preparoH": 24, "ausencias": 5, "soloPct": 25, "bonus": 12, "reforcoPct": 55, "ouro": 2400, "raio": 10, "nivel": 5, "horda": 8, "ondas": 4 },
     "populacaoMax": 300,
     "resgate": {"mortesDesconto": 5, "mortesGratis": 10},
     "_docHibernacao": "Marco 54 (D-207): no Mundo contínuo, o que está longe de todo jogador dorme por bloco e acorda antes de entrar na área de interesse (24). Dorme além de 40 (a detecção mais longa, 12 com a batalha e a tocha, chega a 35) e acorda o bloco de 16 a 30; 26/11/2026: de 60/46/32 para 40/30/16, o tique com 40 jogadores caiu pela metade.",
@@ -814,7 +901,7 @@
     "repeticaoDungeon": { "fatorPorVez": 0.5 },
     "exercitoNecromante": {"noNivelBase": 4, "nivelBase": 8, "maximo": 10, "niveisPorVaga": 7, "recargaMs": 6000, "duracaoMs": 90000, "presets": ["cavaleiro_profano", "piromante_profano", "arcanista_glacial", "espectro_tempestade"]},
     "atencaoBatalha": {"raio": 16, "bonus": 10, "memoriaMs": 8000},
-    "tocha": { "atraiMult": 1.6, "afastaRaio": 5, "iguaisAvancamPct": 50, "fracosAvancamPct": 50, "fracosAlcancePct": 50, "janelaIguaisMs": 20000, "raioDoFogo": 4, "visaoSemTocha": 3, "visaoComTocha": 10, "visaoDesdeEscuro": 0.45, "manaPct": 2, "manaMin": 10 },
+    "tocha": { "atraiMult": 1.6, "afastaRaio": 5, "iguaisAvancamPct": 50, "fracosAvancamPct": 50, "fracosAlcancePct": 50, "janelaIguaisMs": 20000, "raioDoFogo": 4, "visaoSemTocha": 3, "visaoComTocha": 10, "visaoDeDia": 34, "bordaDeDia": 6, "manaPct": 2, "manaMin": 10 },
     "elementosPelaHora": { "noite": ["trevas", "gelo"], "dia": ["sagrado", "fogo"], "pct": 15 },
     "vilaNoite": { "fechaDesde": 0.5, "fecham": ["ferreiro", "alquimista", "mercado"], "_docSobretaxa": "Marco 53 (D-203): à noite, o vendedor da noite e o comerciante andarilho cobram mais que a loja da vila.", "sobretaxa": { "lojas": ["noturno", "errante"], "pct": 50 }, "estoque": ["tocha", "lenha", "po_revelador", "pocao_vida", "pocao_mana", "pergaminho_retorno"] },
     "acampamento": { "lenhaPorNoite": 3, "duraMin": 120, "raioFogo": 1.5, "raioDescanso": 2, "noiteDesde": 0.5, "curaPctPorS": 2, "descansoMinS": 60, "marcaMin": 10, "bonusDanoPct": 10, "bonusMin": 10, "atraiChancePorMinPct": 40, "atraiDistancia": [9, 14],
@@ -862,7 +949,7 @@
       "calma": { "raioVila": 48, "raioEntrada": 36, "nivelBaixoAte": 2, "fortePct": 15 }
     },
     "ciclo": {
-      "minutos": { "amanhecer": 2, "dia": 24, "entardecer": 2, "noite": 12 },
+      "_docMinutos": "24/12/2026 (D-242): o amanhecer e o entardecer duram o dobro, tirando um minuto de cada ponta do dia e da noite (o ciclo segue em 40, e o meio-termo entre dia e noite dura o mesmo).", "minutos": { "amanhecer": 4, "dia": 22, "entardecer": 4, "noite": 10 },
       "quadros": {
         "amanhecer": { "ambiente": "#3a2a40", "nivel": 0.35 },
         "dia": { "ambiente": "#3a3426", "nivel": 0.06 },

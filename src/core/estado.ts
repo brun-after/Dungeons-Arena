@@ -25,6 +25,8 @@ export { criarEntidade, clonarEntidade, type Entidade } from '../entities/entida
 /** Projétil em voo (§2.7, etapa 4). Continua mesmo se o lançador morrer ou for atordoado. */
 export interface Projetil {
   supernovaAtivada?: boolean;
+  /** Marco 63 (23/12/2026, D-239): já passou pela Lente plantada do Artífice (não divide de novo). */
+  dividido?: boolean;
   pontaArqueiro?: import('../combat/flechas').PontaArqueiro;
   faroAlquimico?: string;
   pavioLiquido?: boolean;
@@ -71,6 +73,8 @@ export interface Projetil {
   atingidos: EntidadeId[];
   /** Marco 24 (D-095): o tiro cheio do Arqueiro e o que a sintonia pôs nele (mágico, ricochetes, invisível). */
   carregado?: boolean;
+  /** 25/12/2026 (D-247): o tiro cheio corrige o rumo até acertar este alvo; depois segue reto. */
+  guiadoPara?: EntidadeId;
   magico?: boolean;
   ricochetes?: number;
   ricochetePct?: number;
@@ -204,8 +208,6 @@ export interface ObjetoNoMundo {
   soPara?: { dono: string; grupo: string | null };
   /** Marco 30 (30/10/2026, D-129): o render não desenha (a porta da estrutura escondida do Mundo; o prompt mostra). */
   escondido?: boolean;
-  /** 16/11/2026 (D-184): o multiplicador da sorte na luz de XP (3 ou 5); ausente sem sorte. */
-  xpSorte?: number;
   /**
    * Marco 47 (20/11/2026, D-190): a vitrine de armadura da loja (progression/vitrine.ts), posta pela sala do Mundo: o
    * perfil (data/lojas.json), a rodada (o dia do ciclo na vila, a semana na dungeon) e o nível do lugar.

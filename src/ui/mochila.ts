@@ -1,7 +1,7 @@
 import { compararHabilidades } from './comparar-habilidades';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
 import { buscaItens } from './busca-itens';
-import { acao, elemento as el, inicioMochila, lerLeitura, navegacao, preferenciasMenu, salvarLeitura, type Aba } from './menu-acessivel';
+import { acao, botoesDaMochila, elemento as el, inicioMochila, lerLeitura, navegacao, preferenciasMenu, salvarLeitura, type Aba } from './menu-acessivel';
 import { desenharMonstruario, type Inspecao } from './mochila-monstruario';
 import { atalhosJornada } from './atalhos-jornada';
 import { janelaDeTreino } from './treino/janela';
@@ -75,6 +75,7 @@ export interface Mochila {
   menus: ReturnType<typeof atalhosJornada>['menus'];
   destruir: () => void;
   botao: HTMLButtonElement;
+  botaoAtributos: HTMLButtonElement;
   alternar: () => void;
   abrirPocoes: () => void;
   invocacoes: () => void;
@@ -186,7 +187,6 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     estadoHabilidades.niveis?.clear();
     estadoHabilidades.secoesAbertas?.clear();
   }
-  let rotuloBotao = '';
   let abaDesenhada: Aba = aba;
   const rolagens = new Map<Aba, number[]>();
 
@@ -252,9 +252,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     if (conteudo) conteudo.scrollTop = 0;
   }
 
-  const botaoAbrir = el('button', 'botao-cabecalho botao-mochila');
-  botaoAbrir.type = 'button';
-  botaoAbrir.addEventListener('click', () => { if (o.jogador()?.bolsa) modal.abrir(); });
+  const botoes = botoesDaMochila(() => { if (o.jogador()?.bolsa) modal.abrir(); }, () => { alternarAba('ficha'); });
 
   // D-076 (17/10/2026): trocar equipamentos não fecha a mochila, permitindo organizar vários slots.
   const agir = (cmd: Comando) => {
@@ -616,7 +614,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       // Marco 39 (D-148): a rolagem e o bônus fixo do poder base (nível e classe), com os estilos e os itens por cima.
       const dano = danoDoBasico(ctx, j, bolsa, efetiva) ?? { min: 0, max: 0 };
       const recarga = (basico.recargaMs * (1 - reducaoRecargaBasicoPct(efetiva.atributos, ctx.balance, perfilDestreza(ctx, j)) / 100)) / 1000;
-      const manaPorSegundo = mediaManaPorSegundo(efetiva.atributos, ctx.balance);
+      const manaPorSegundo = mediaManaPorSegundo(efetiva.atributos, ctx.balance, bolsa.classeId);
       const derivados = el(
         'p',
         'derivados-ficha',
@@ -664,7 +662,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     // A dica dos atributos é da aba Ficha: sai a cada redesenho (a ficha cria outra).
     dica?.destruir();
     dica = null;
-    rolagens.set(abaDesenhada, [...corpo.querySelectorAll<HTMLElement>('.conteudo-modal, .bolsa-rolavel, .equipamento-fixo')].map(e => e.scrollTop));
+    // No celular o corpo inteiro rola, inclusive a navegação. No desktop cada coluna mantém sua posição.
+    const paineis = () => [corpo, ...corpo.querySelectorAll<HTMLElement>('.conteudo-modal, .bolsa-rolavel, .equipamento-fixo')];
+    rolagens.set(abaDesenhada, paineis().map(e => e.scrollTop));
     corpo.textContent = '';
     modal.dialogo.dataset.texto = String(leitura.tamanho);
     modal.dialogo.dataset.pagina = aba;
@@ -726,7 +726,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     corpo.append(conteudo);
     const voltarAoTopo = aba === 'habilidades' && (abaDesenhada !== aba || !estadoHabilidades.aberta && !focoAntes);
     const posicoes = voltarAoTopo || abaDesenhada !== aba ? [] : rolagens.get(aba) ?? [];
-    corpo.querySelectorAll<HTMLElement>('.conteudo-modal, .bolsa-rolavel, .equipamento-fixo').forEach((e, i) => { e.scrollTop = posicoes[i] ?? 0; });
+    paineis().forEach((e, i) => { e.scrollTop = posicoes[i] ?? 0; });
     abaDesenhada = aba;
     if (focoAntes) corpo.querySelector<HTMLElement>(`[data-chave="${CSS.escape(focoAntes)}"]`)?.focus({ preventScroll: true });
   };
@@ -735,24 +735,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     telaAtualizacao.atualizar();
     escolhaDruida();
     const j = o.jogador();
-    if (!j?.bolsa) {
-      atalhos.nav.hidden = botaoAbrir.hidden = true;
-      return;
-    }
-    atalhos.nav.hidden = botaoAbrir.hidden = false;
-    const pontos = j.bolsa.pontosAtributo > 0 || j.bolsa.pontosHabilidade > 0;
-    const rotulo = `${t('mochila.nivelCurto', { nivel: j.nivel })} · ${t('mochila.ouro', { ouro: j.bolsa.ouro })}${pontos ? ' •' : ''}`;
-    if (rotulo !== rotuloBotao) {
-      rotuloBotao = rotulo;
-      // Ajuste de 16/10/2026 (D-067): ícones da mochila e do ouro no lugar dos emojis.
-      const texto = document.createElement('span');
-      texto.textContent = `${t('mochila.nivelCurto', { nivel: j.nivel })} · `;
-      const ouro = document.createElement('span');
-      ouro.textContent = `${t('mochila.ouro', { ouro: j.bolsa.ouro })}${pontos ? ' •' : ''}`;
-      botaoAbrir.replaceChildren(icone('mochila'), texto, icone('ouro', 'icone icone-ouro'), ouro);
-      botaoAbrir.setAttribute('aria-label', pontos ? t('mochila.abrirComPontos') : t('mochila.abrir'));
-      botaoAbrir.classList.toggle('com-pontos', pontos);
-    }
+    botoes.atualizar(j);
+    atalhos.nav.hidden = !j?.bolsa;
+    if (!j?.bolsa) return;
     const mudou = distribuicao.aguardando && distribuicao.atualizar(j.bolsa, o.estado?.().tick ?? 0, o.retornoDosPontos?.());
     if (modal.aberto() && (mudou || assinaturaDe(j) !== assinatura)) desenhar();
     if (modal.aberto() && atualizarHorda) atualizarHorda(o.estado?.());
@@ -784,7 +769,8 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     equipar: (slot,id) => { emitir({t:'equiparHabilidade',slot,id}); },
     menus: atalhos.menus,
     destruir: () => { atalhos.destruir(); comparacao.destruir(); treino.destruir(); document.removeEventListener('keydown', atalhos.teclaNaMochila, true); dica?.destruir(); },
-    botao: botaoAbrir,
+    botao: botoes.botao,
+    botaoAtributos: botoes.botaoAtributos,
     abrirPocoes,
     invocacoes: () => { if (classe() === 'necromante') alternarAba('horda'); else emitir({ t: 'dispensar' }); },
     alternar: () => {

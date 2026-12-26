@@ -17,6 +17,8 @@ import { peloGolpe } from '../quadros-personagem';
 import { ventoParado } from './skin-pano';
 import { CLASSES, type PedidoVivo } from './classes-vivas';
 import { ElencoVivo, type Ator } from './elenco-vivo';
+import { ehNucleo } from '../equipamento-3d';
+import { flutuarNucleos } from './nucleos-do-artifice';
 
 export { chaveDaSkin, chaveDoChefe, type PedidoVivo } from './classes-vivas';
 
@@ -52,6 +54,10 @@ export interface LugarDoVivo {
   astral?: import('../../combat/druida/dados').Animal | undefined;
   impulso?: import('../../combat/druida/dados').Animal | undefined;
   deitarMs?: number;
+  /** 24/12/2026 (D-244): há quanto tempo o Necromante ergueu este morto (a alma vem antes do corpo). */
+  almaMs?: number;
+  /** Quem ainda não está à vista: o corpo é preparado, sem aparecer (antecipar-corpo.ts). */
+  foraDaVista?: boolean;
   impulsoMs?: number;
   x: number;
   y: number;
@@ -77,10 +83,17 @@ export interface PalcoDosVivos {
   aparencia?: (id: string, a: AparenciaDoVivo) => void;
   /** 23/12/2026 (D-231): os grãos do corpo que se desfaz (só a cena 3D; na 2D são de rastros-movimento.ts). */
   desfazer?: (v: import('../movimento/travessia-visual').TravessiaVisual, escala: number) => void;
+  /** Marco 63 (23/12/2026, D-239): os construtos e a máquina deste corpo (só a cena 3D); devolve a altura do topo em px. */
+  tecnomagia?: (e: import('../../entities/entidade').Entidade, l: import('../cena3d/artifice/tecnomagia3d').LugarDaTecnomagia) => number | null;
+  /** Marco 63: alguém conjura esta obra-prima (o modelo dela entra no forno). */
+  conjurando?: (obra: string) => void;
   suporta: (modelo: string) => boolean;
   carregando?: (modelo: string) => boolean;
+  /** 24/12/2026 (D-244): alguém deste modelo está por perto (o preparo dele começa); a alma dos mortos que são placas. */
+  conhecer?: (modelo: string, x: number, y: number) => boolean;
+  alma?: (id: string, x: number, y: number, angulo: number, escala: number, desdeMs: number, corpoPronto: boolean) => boolean;
   pedir: (p: PedidoVivo, lugar?: LugarDoVivo) => QuadroVivo | null;
-  desenhar: () => void;
+  desenhar: (estado?: import('../../core/estado').EstadoJogo) => void;
 }
 
 /** O ator no atlas: a vaga dele, o recorte e o último pedido. */
@@ -270,6 +283,8 @@ export class PalcoVivo implements PalcoDosVivos {
     this.cena.add(a.raiz);
     a.raiz.position.set(0, CLASSES[p.modelo]?.elevacao ?? 0, 0);
     a.raiz.rotation.y = giro;
+    // Marco 63 (D-239): na foto, o Núcleo fica parado ao lado do ombro e gira junto com o Artífice.
+    if (p.arma && ehNucleo(p.arma.modelo)) flutuarNucleos(a.raiz, a.extras, p, (0.6 - giro) / 1.1);
     if (a.bainha) a.bainha.arma.quaternion.copy(a.bainha.pega);
     if (a.emPe.length || a.bainha) this.elenco.endireitar(a,p);
     const alto = ((CLASSES[p.modelo]?.altura ?? 1.14) + (CLASSES[p.modelo]?.elevacao ?? 0)) * (p.modelo.startsWith('skin:') ? 1.22 : 1);

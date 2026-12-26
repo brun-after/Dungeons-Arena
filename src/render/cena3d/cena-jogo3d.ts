@@ -48,7 +48,6 @@ export interface OpcoesCenaJogo3d {
   escalaSolo: number;
   resolucao?: () => number;
   reduzido?: () => boolean;
-  escuroInicial: { ambiente: number; nivel: number };
   sombras: boolean;
   quebraveis: ReadonlySet<string>;
   /** 14/12/2026 (D-226): a matéria do chão que a entrega deixa (a chuva ácida, a brasa), pela skill do solo. */
@@ -117,6 +116,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const acampamentos = new Acampamentos3d(palco.cena, altura);
   const materia = new Materia3d(palco.cena, altura);
   const lente = new Lente3d();
+  lente.preparar(palco.renderer);
   const portais = new Portais3d(palco.cena, altura);
   const vivos = new Vivos3d(palco.renderer, palco.cena, palco.camera, altura, o.sombras);
   const retorta = new Retorta3d(palco.cena, altura, e => vivos.pes(e.id));
@@ -132,10 +132,11 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   // metal ficavam escuros. Fraca, para o chão quase não mudar; mais forte à noite (quem joga se vê).
   const frente = new THREE.DirectionalLight(0xffe2c4, 0.5);
   palco.cena.add(frente, frente.target);
-  // O número de luzes é parte da chave de compilação. Preparar o mesmo céu
-  // que estará ativo ao entrar, incluindo a luz frontal e as tochas da noite.
-  luz.atualizar(0, 0, 0, 0, 0, [], o.escuroInicial);
+  // O número de luzes é parte da chave de compilação: todas já estão na cena aqui (o sol, a luz frontal e as tochas), e
+  // nenhuma sai dela depois, em hora nenhuma (24/12/2026, D-242).
   const programas = prepararProgramas3d(palco.renderer, palco.cena, palco.camera);
+  // 24/12/2026 (D-240): a transformação do Mago e o resto do que se desenha por cima dos corpos, já sem segurar a entrada.
+  void programas.pronto.then(() => vivos.aquecerPassadas());
   const fontes: FonteDeLuz[] = [];
   const moveis: FonteDeLuz[] = [];
   let fundoAtual = -1;
@@ -185,7 +186,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       frente.position.set(foco.x + 0.5 + dir.x * 20, h + dir.y * 20, foco.y + 0.5 + dir.z * 20);
       frente.intensity = 0.45 + 0.35 * q.escuro.nivel;
       // O vazio fora do mapa escurece com o lugar (a cena 2D o cobria com o escuro).
-      const fundo = Math.round(q.escuro.nivel * 20) / 20;
+      const fundo = Math.round(q.escuro.nivel * 200) / 200;
       if (fundo !== fundoAtual) {
         fundoAtual = fundo;
         palco.renderer.setClearColor(corDoFundo.setHex(0x14121a).lerp(PRETO, fundo * 0.75), 1);
@@ -195,7 +196,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       chaos.quadro(areas, q.agoraMs, q.escuro.nivel);
       destrocos.finalizar();
       retorta.quadro(q.estado, q.agoraMs, vista, q.jogador, q.miraAlquimica, o.reduzido?.() ?? false);
-      vivos.antesDoQuadro();
+      vivos.antesDoQuadro(q.escuro.nivel, foco);
       placas.antesDoQuadro();
       acampamentos.quadro(q.estado, a, q.agoraMs);
       arvores.quadro(q.estado, vista, q.agoraMs, q.alcance);
@@ -210,7 +211,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
     contagem: () => {
       const info = palco.renderer.info;
       const r = regioes.contagem();
-      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
+      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), ...vivos.preparo(), tecnomagia: vivos.artifice.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
     },
     destruir: () => {
       encantos.destruir();

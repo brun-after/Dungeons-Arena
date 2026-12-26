@@ -1,5 +1,6 @@
 import { criarCliquesDoMapa } from './cliques-do-mapa';
-import { acaoMontaria } from './montaria-druida';
+import { acaoMontaria } from './montaria-druida'; import { teclaDaAcao as nomeDaTecla } from './nome-tecla';
+import { acaoTecnomagia, botaoDaObra, botaoDaTecnomagia, ligarAvisosDaTecnomagia } from './tecnomagia';
 import { botaoDoMago } from './mago';
 import { botaoDaFlecha } from './flechas';
 import { criarPainelRetorta } from './painel-retorta';
@@ -150,6 +151,7 @@ export interface Cena {
   desmontar: () => void; // Marco 15: tira a cena da página (troca de fase no cooperativo, sem recarregar a conexão).
   anotarSalvamento: (ms: number) => void; // Marco 26 (D-122): quanto durou o último salvamento (medidor e qualidade automática).
   mundo: CenaDoMundo; // Marco 41 (D-169): a troca de região (a vista, as teclas, o chão pronto) e a região vizinha além da borda.
+  tocarObjeto: (id: string) => void;
   celulaDoCursor: () => Celula | null; // D-218: a célula sob o cursor (o nome do loot ao passar por cima)
   desempenho: PainelDesempenho | null; // 07/12/2026 (D-219): `?perf=1` mede o laço (a simulação) junto com a cena
 }
@@ -212,7 +214,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const interagir = () => {
     cliques.cancelar();
     const eu = jogador();
-    emitir((eu && acaoMontaria(o.estado(), ctx, eu)) ?? { t: 'interagir' });
+    emitir((eu && (acaoMontaria(o.estado(), ctx, eu) ?? acaoTecnomagia(o.estado(), ctx, eu))) ?? { t: 'interagir' });
   };
   const ap = montarApresentacao({
     destinoMapa: o.destinoMapa,
@@ -257,7 +259,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const personagens = o.tileset ? null : new AtlasDePersonagens();
   if (com3d) await proximaEtapa();
   const fontesOcultas = new FontesOcultas();
-  const c3d = com3d ? montarCena3dNoJogo({ fontesOcultas, host, palco, camera, ctx, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, reduzido: ap.movimentoReduzido, escuroInicial: ap.escuro(), sombras: ap.qualidade().luz }) : null;
+  const c3d = com3d ? montarCena3dNoJogo({ fontesOcultas, host, palco, camera, ctx, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, reduzido: ap.movimentoReduzido, sombras: ap.qualidade().luz }) : null;
   const faseDoChao = o.atlas?.faseVazia ?? fase;
   const solo: SoloDoTerreno | null = c3d || o.tileset ? null : soloDaFase(faseDoChao, temaDaFase(ctx), ctx.balance.visual, ap.qualidade().soloEscala, pintor);
   if (solo) await solo.texturas;
@@ -495,7 +497,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const cabecalho = criarCabecalho({
     nomeFase: fase.nome,
     status: hud.status,
-    acoesExtras: [mochila.botao, hud.botaoLog, ap.botaoPausa, ...(o.acoesExtras ?? [])],
+    acoesExtras: [mochila.botaoAtributos, mochila.botao, hud.botaoLog, ap.botaoPausa, ...(o.acoesExtras ?? [])],
   });
   ui.append(cabecalho);
   const desmontarTopo = toque ? organizarTopoNoToque(ui, cabecalho, consumiveis.elemento, dado.elemento) : null;
@@ -608,6 +610,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   }
   // Marco 18 (D-068 a D-070): combos, ressonâncias, missões, origens raras, forja e descobertas.
   ligarCinematicaUltimate(ui, bus, idLocal, (chave) => resolverHabilidade(ctx, chave));
+  ligarAvisosDaTecnomagia({ bus, ctx, estado: o.estado, idLocal, registrar: (x) => { hud.registrar(x); }, aviso: (x) => { mostrarAviso(ui, x); }, tecla: () => (toque ? t('prompt.toque') : nomeDaTecla('interagir')) });
   ligarFeedbackGrimorio({
     bus,
     ctx,
@@ -656,8 +659,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
           ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }),
           ...(retorta.botao(estado,j,h) ?? modoDoCirculo(estado, j, h)),
           ...formaDaSkill(ctx, j, h, estado.tick),
-          ...botaoDaFlecha(j, h, estado.tick, recargaRestante(estado, j.id, h.id) === 0),
-          ...botaoDoMago(estado, j, h),
+          ...botaoDaFlecha(j, h),
+          ...botaoDoMago(estado, j, h), ...botaoDaTecnomagia(estado, ctx, j, h),
         };
       });
     }
@@ -675,7 +678,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     if (j) {
       const u = ultimateDe(ctx, j);
       const habilidade = u ? ctx.conteudo.definicoes.get(u.id)?.base : undefined;
-      botaoUltimate.atualizar(cargaDe(j) / ctx.balance.ultimate.max, habilidade?.nome ?? u?.id ?? null, habilidade);
+      botaoUltimate.atualizar(cargaDe(j) / ctx.balance.ultimate.max, habilidade?.nome ?? u?.id ?? null, habilidade, botaoDaObra(estado, ctx, j));
     }
     dado.atualizar(q.agoraMs);
     mochila.atualizar();
@@ -771,7 +774,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     pausado: ap.pausado, quadroPermitido: ap.quadroPermitido,
     anotarSalvamento: (ms: number) => { ap.anotarSalvamento(ms); perf?.anotar(`salvamento ${Math.round(ms)} ms`); },
     desempenho: perf,
-    mundo, celulaDoCursor: () => ponteiro.celulaDoCursor(),
+    mundo, tocarObjeto: cliques.tocarObjeto, celulaDoCursor: () => ponteiro.celulaDoCursor(),
     desmontar: () => {
       preparo.destruir();
       ponteiro.desligar();

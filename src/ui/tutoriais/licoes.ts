@@ -70,7 +70,7 @@ interface Curso {
 export const cursos = {
   mago: {
     mecanicas: [
-      iniciais.forja_de_auras, iniciais.lanca_errante,
+      iniciais.forja_de_auras, iniciais.olho_do_ciclone, praticas.lanca_errante,
     ],
     planos: [
       { id:'recuar', titulo:'Recuar pelo alto', alvo:'movimento', texto:'Contorne o centro do seu círculo de Acelerar para ganhar a curva. Decole de dentro dele ou atravesse-o com Voo Arcano para dobrar o tempo restante uma vez por voo. No ar, mire a Âncora Rúnica no chão com o mouse ou toque no mapa. Use de novo dentro do alcance para voltar.' },
@@ -92,15 +92,34 @@ export const cursos = {
       { id:'apoio', titulo:'Avançar em dupla', alvo:'barra', treino:['circulo_petrificacao','aliado'], texto:'Selecione um aliado antes de confirmar o frasco. Ele ganha ataques imbuídos e leva a bomba por até seis segundos. Detone quando ele alcançar o grupo. Se o tempo acabar, a bomba cai e aguarda o comando.' },
     ], estilos:['prismatico','hermetico'],
   },
+  // Marco 63 (23/12/2026, D-239): o Artífice.
+  tecnoartifice: {
+    mecanicas: [
+      iniciais.construto_canhao, iniciais.construto_barreira,
+      { id:'sucata', titulo:'Arremesse a sucata', alvo:'barra', treino:['construto_canhao','construto_canhao','construto_canhao','telecinese_arremesso'],
+        texto:'Vista, plante e desmonte o Canhão perto do inimigo. Ele deixa cinco destroços no chão por 20 segundos. Use Arremesso em Massa para lançar todos no alvo. Os destroços levam a runa da peça.' },
+      { id:'encaixe', titulo:'Encaixe duas peças', alvo:'barra', treino:['construto_canhao','construto_barreira'],
+        texto:'Com as duas peças no corpo, elas se encaixam e viram um equipamento novo. O mesmo acontece se você plantar as duas a até uma célula de distância. Separadas, cada uma trabalha por conta própria.' },
+      { id:'aliado', titulo:'Empreste uma peça', alvo:'barra',
+        texto:'Plante um construto perto de alguém do grupo. O aliado encosta nele e usa a tecla de interagir para vestir. Para trazer a peça de volta, toque no botão dela, de qualquer distância.' },
+      { id:'obra', titulo:'Monte a Obra-prima', alvo:'barra',
+        texto:'A ultimate une as suas duas peças numa máquina por 12 segundos, com você dentro. Quem está nela leva só 10% do dano, e as teclas das peças viram os golpes dela. Toque na ultimate de novo para sair. Vazia, a máquina luta sozinha, e qualquer aliado do grupo pode entrar.' },
+    ],
+    planos: [
+      { id:'ninho', titulo:'Segurar uma passagem', alvo:'barra', treino:['construto_canhao','construto_canhao'], texto:'Plante as duas peças juntas na entrada e fique atrás delas. Os seus ataques básicos consertam o que está perto. Desmonte quando o grupo inimigo chegar.' },
+      { id:'avanco', titulo:'Avançar vestido', alvo:'movimento', texto:'Plante uma peça à frente e use Deslize de Engate para passar por ela. Você a veste sem parar e já chega com o encaixe pronto.' },
+      { id:'oficina', titulo:'Equipar o grupo', alvo:'barra', texto:'Plante a Barreira ao lado de quem segura a linha de frente e deixe que ele a vista. Fique com o Canhão e conserte os dois de longe.' },
+    ], estilos:['canhoneiro','engenheiro_de_campo'],
+  },
   arqueiro: {
     mecanicas: [
       iniciais.flecha_perfurante, iniciais.chuva_de_flechas,
       { id:'flechas', titulo:'Combine dois preparos', alvo:'barra', treino:['flecha_perfurante','olho_de_aguia'],
-        texto:'Ative Tiro carregado antes do básico. Quando aprender Olho da tempestade, prepare os dois antes de disparar. O básico consome uma carga de cada. Com Mira firme cheia, a mistura atravessa a fileira.' },
+        texto:'Tiro carregado golpeia na hora e prepara o próximo básico. Quando aprender Olho da tempestade, use os dois antes de disparar o básico. Ele consome uma carga de cada. Com Mira firme cheia, a mistura atravessa a fileira.' },
     ],
     planos: [
       { id:'recuar', titulo:'Manter distância', alvo:'movimento', texto:'Use Salto para Trás quando o inimigo encostar. Evite dano para recuperar a Mira firme e atire de longe.' },
-      { id:'linha', titulo:'Alinhar a fileira', alvo:'barra', treino:['flecha_perfurante'], texto:'Mude de lado até alinhar dois inimigos. Prepare o Tiro carregado contra o primeiro para arremessá-lo contra o segundo.' },
+      { id:'linha', titulo:'Alinhar a fileira', alvo:'barra', treino:['flecha_perfurante'], texto:'Mude de lado até alinhar dois inimigos. Use o Tiro carregado no primeiro. O golpe sai na hora, e o básico seguinte o arremessa contra o segundo.' },
       { id:'flanco', titulo:'Atirar em movimento', alvo:'arpéu', texto:'Segure Chegada para prolongar o balanço pelo flanco. Guie a curva com o direcional ou o mouse e solte quando a corda ficar dourada para recuperar Mira. Se deu só um toque, toque de novo para descer.' },
     ], estilos:['mira_firme','cacador'],
   },
@@ -108,12 +127,12 @@ export const cursos = {
     mecanicas: [
       iniciais.forma_lobo, iniciais.forma_urso,
       { id:'quimera', titulo:'Monte uma quimera', alvo:'barra', treino:['forma_lobo','forma_urso'],
-        texto:'Ative o lobo e, ainda transformado, use o urso. A primeira forma dá o corpo e a segunda acrescenta uma parte. Você recebe mais dano na quimera. Toque em uma forma para removê-la e na outra para voltar ao normal.' },
+        texto:'Ative o lobo e, ainda transformado, use o urso. A primeira forma dá o corpo e a segunda acrescenta uma parte. A quimera causa mais dano, mas também recebe mais. Toque no lobo para ficar só com o urso e, quando o lobo recarregar, use-o de novo: são as duas quimeras da dupla. Sem voltar a humano no meio, a rotação fica cheia e você anda e bate mais rápido.' },
     ],
     planos: [
       { id:'flanco', titulo:'Entrar pelo flanco', alvo:'movimento', texto:'Use Corrida astral para atravessar a linha de frente sem ser visto. Ataque só quando chegar ao alvo, pois o golpe quebra o sigilo.' },
       { id:'frente', titulo:'Segurar a passagem', alvo:'barra', treino:['forma_urso'], texto:'Entre de urso perto do grupo e use as garras para recuperar vida. Fique em uma forma só para evitar o dano extra da quimera.' },
-      { id:'troca', titulo:'Entrar e sair', alvo:'barra', treino:['forma_lobo'], texto:'Aproxime-se de lobo, golpeie e volte a humano. Alterne os animais para aproveitar a cura da transformação enquanto o outro recarrega.' },
+      { id:'troca', titulo:'Entrar e sair', alvo:'barra', treino:['forma_lobo'], texto:'Aproxime-se de lobo, golpeie e volte a humano. Alterne os animais para aproveitar a cura, que vale para entrar e para sair de cada forma.' },
     ], estilos:['mestre_de_feras','sobrevivente'],
   },
   guerreiro: {
@@ -135,9 +154,9 @@ export const cursos = {
       { id:'servos', titulo:'Ataque pelos servos', alvo:'barra', treino:['dizimo_vital'],
         texto:'Seu servo retorna sozinho e abates reanimam inimigos. Quando aprender Lanças da escuridão, observe a posição dos mortos antes de lançar. Os disparos partem deles.' },
       { id:'horda', titulo:'Escolha a função de cada morto', alvo:'ficha',
-        texto:'Na Ficha, escolha Gerenciar horda. Você também pode apertar L ou tocar na caveira. Cada morto tem 50% de chance de entrar em cada função. Front usa ataques básicos. Caster usa magias da criatura no nível mais próximo do seu, com 10% do dano base e bônus de Inteligência.' },
+        texto:'Na Ficha, escolha Gerenciar horda. Você também pode apertar L ou tocar na caveira. Quem chega entra na função que tem menos mortos. Front usa ataques básicos e aguenta mais. Caster usa magias da criatura no nível mais próximo do seu, com bônus de Inteligência.' },
       { id:'reforcos', titulo:'Reforce a horda cheia', alvo:'ficha',
-        texto:'Com 10 mortos, use Erguer mortos ou uma ultimate que invoque aliados. Os reforços duram pelo tempo da habilidade. Em Gerenciar horda, veja quanto tempo resta para cada um.' },
+        texto:'Com a horda completa, use Erguer mortos ou uma ultimate que invoque aliados. Os reforços duram pelo tempo da habilidade. Em Gerenciar horda, veja quanto tempo resta para cada um.' },
     ],
     planos: [
       { id:'distancia', titulo:'Atacar de longe', alvo:'barra', treino:['dardo_funesto'], texto:'Deixe um servo na frente. Use Seta de almas e recue antes que o inimigo alcance você.' },

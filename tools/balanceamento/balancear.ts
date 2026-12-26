@@ -108,7 +108,7 @@ for (const classe of CLASSES) {
     const t = mediana(tempos);
     if (n === 1) {
       solo[classe] = t;
-      conferir(`chefe: ${classe} sozinho, tempo (vitórias)`, t, metas.chefe.tempoMinS, metas.chefe.tempoMaxS, ' s');
+      conferir(`chefe: ${classe} sozinho, tempo (vitórias)`, t, metas.chefe.tempoMinSPorClasse?.[classe] ?? metas.chefe.tempoMinS, metas.chefe.tempoMaxS, ' s');
       conferir(`chefe: ${classe} sozinho, % de vitórias`, (100 * (rodadas.length - derrotas)) / rodadas.length, 50, 100, '%');
     } else {
       const pct = solo[classe] ? (100 * t) / (solo[classe] ?? t) : 0;
@@ -211,14 +211,15 @@ tabela('XP por minuto nos níveis 20 a 30 (build focada, equipamento raro)', ['C
 const alto = metas.nivelAlto;
 const corpoAlto: string[][] = [];
 for (const classe of CLASSES) for (const nivel of alto.niveis) {
-  const r = SEMENTES.slice(0, 2).flatMap((s) => sequencia(classe, nivel, metas.comuns, s, 'normal', equipar('raro')));
+  // 25/12/2026 (D-246): com 2 sementes, a mediana do Mago no 100 ia de 1,8 a 3 s por poucos pontos de bônus (3,3 com as 8).
+  const r = SEMENTES.flatMap((s) => sequencia(classe, nivel, metas.comuns, s, 'normal', equipar('raro')));
   const vitorias = (100 * r.filter((x) => x.venceu).length) / r.length;
   const tempo = mediana(r.map((x) => x.tempoS));
   conferir(`nível ${String(nivel)}: ${classe} vence os comuns`, vitorias, alto.vitoriasMinPct, 100, '%');
   conferir(`nível ${String(nivel)}: ${classe}, tempo no comum`, tempo, alto.tempoMinS, alto.tempoMaxS, ' s');
   corpoAlto.push([classe, String(nivel), `${br(vitorias)}%`, br(tempo)]);
 }
-tabela('Níveis altos (equipamento raro do nível, Normal, duas sementes)', ['Classe', 'Nível', 'Vitórias', 'Tempo no comum (s)'], corpoAlto);
+tabela('Níveis altos (equipamento raro do nível, Normal)', ['Classe', 'Nível', 'Vitórias', 'Tempo no comum (s)'], corpoAlto);
 const taxas = alto.ritmoNiveis.map((n) => mediana(CLASSES.map((c) => SEMENTES.reduce((s, x) => s + economiaPorMinuto(c, n, x, metas.comuns, 'normal', equipar('raro')).xp, 0) / SEMENTES.length)));
 const taxaEm = (n: number): number => {
   const i = Math.max(0, alto.ritmoNiveis.findLastIndex((x) => x <= n));
@@ -272,11 +273,11 @@ if (args.includes('--registrar')) {
   const doc = [
     '# Balanceamento',
     '',
-    `**Versão:** 1.6 · **Data:** ${data}`,
+    `**Versão:** 1.8 · **Data:** ${data}`,
     '',
     '> Gerado por `npm run balancear -- --registrar` (tools/balanceamento, D-061). As metas ficam em',
     '> `src/data/balance.json → metas`; o teste `tests/sim/ritmo.test.ts` protege as principais. Os números que mudaram',
-    '> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215, D-223 e D-235).',
+    '> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215, D-223, D-235, D-239, D-246 e D-247).',
     '',
     `Sementes: ${SEMENTES.length} por cenário (${SEMENTES.join(', ')}). Balance versão ${BALANCE_PADRAO.versao}.`,
     '',
@@ -285,7 +286,7 @@ if (args.includes('--registrar')) {
     ...criterios.filter((c) => !c.ok).map((c) => `- ✗ ${c.nome}: ${c.valor} (meta ${c.meta})`),
     '',
     'O identificador `aventureiro` corresponde ao Druida. Nos cenários com equipamento, ele usa garras e escudo,',
-    'e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum no nível do personagem.',
+    'e o Alquimista usa ombreira e tomo. O Artífice (`tecnoartifice`) usa o Núcleo e luta com os construtos vestidos. As duas armas de classe são da forma comum no nível do personagem.',
     '',
     '## Tabelas',
     '',

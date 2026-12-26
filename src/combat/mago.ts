@@ -211,6 +211,13 @@ export function lancamentoDoMago(estado: EstadoJogo, ctx: ContextoSimulacao, j: 
   if (!ehMago(j)) return;
   const r = ctx.balance.mago;
   const par = ctx.conteudo.ultimates.get(h.id)?.par;
+  // No kit inicial a Forja fornece o segundo elemento se lançada de dentro do Olho.
+  // Continua sendo de classe para os demais encantamentos e para os acertos de fora.
+  if (h.id === 'forja_de_auras' && h.elemento) {
+    for (const c of estado.encantos ?? []) {
+      if (c.tipo === 'olho') combinarNoTerreno(estado, ctx, j, c, h, [h.elemento], acaoId, mira, saida);
+    }
+  }
   const elementos = estado.encantos && !par ? comum(ctx, j, h) : [];
   // O tornado recém-criado não absorve automaticamente o elemento que fechou o par.
   if (elementos.length) for (const c of estado.encantos?.slice() ?? []) {

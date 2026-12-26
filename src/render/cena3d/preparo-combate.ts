@@ -13,6 +13,8 @@ import { pedidoVivo } from '../vivos/pedido-vivo';
 import type { Encantos3d } from './encantos3d';
 import type { Materia3d } from './materia3d';
 import type { Palco3d } from './palco3d';
+import { modelosDe } from './artifice/tecnomagia3d';
+import { ultimateDe } from '../../combat/carga-ultimate';
 import { esperarGpu } from './programas3d';
 import type { Vivos3d } from './vivos3d';
 
@@ -53,13 +55,14 @@ export function prepararCombate(palco: Palco3d, vivos: Vivos3d, retorta: Retorta
       vivos.preparar(vivo, classe);
       // Não bloquear a entrada indefinidamente se o pacote da aparência demorar.
       const fim = performance.now() + 1200;
-      while (vivos.carregando(vivo) && performance.now() < fim && !gl.isContextLost()) {
+      while ((vivos.carregando(vivo) || vivos.preparando(classe)) && performance.now() < fim && !gl.isContextLost()) {
         await new Promise<void>(resolve => setTimeout(resolve, 16));
       }
       if (gl.isContextLost()) return;
       const camera = new THREE.OrthographicCamera(-2, 2, 2, -2, 0.1, 20);
       camera.position.set(0.5, 2, 5);
       camera.lookAt(0.5, 0.65, 0.5);
+      const pecas = r.habilidades.flatMap((h) => ctx.conteudo.artifice.porSkill.get(h.id) ?? []), obras = classe === 'tecnoartifice' ? modelosDe(pecas, ultimateDe(ctx, e)?.id) : [];
       const recorte = renderer.getScissor(new THREE.Vector4());
       const ativo = renderer.getScissorTest();
       const tamanho = renderer.getSize(new THREE.Vector2());
@@ -69,6 +72,8 @@ export function prepararCombate(palco: Palco3d, vivos: Vivos3d, retorta: Retorta
         const frente = { x: 0, y: 0, t: 0.4, raio: 1, giro: false, muralha: false, tumulo: false, fincado: false };
         materia.quadro([{ ...frente, tinta: 'gelo' }, { ...frente, tinta: 'veneno' }], []);
         const desenhar = () => { renderer.render(cena, camera); };
+        // Marco 63 (D-239): as peças da barra e a máquina delas já assadas e na placa antes do primeiro quadro.
+        if (obras.length) await vivos.artifice.amostrar(obras, desenhar);
         if (classe === 'alquimista') retorta.amostrar(desenhar);
         else if (classe === 'mago') encantos.amostrar(desenhar);
         else desenhar();

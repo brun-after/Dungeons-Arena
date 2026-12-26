@@ -6,12 +6,15 @@
 import { hashTexto } from '../core/rng';
 import { ICONES_DE_ESSENCIA } from './icones-essencias';
 import { ICONES_DE_MADEIRA } from './icones-madeiras';
+import { ICONES_DA_TECNOMAGIA } from './icones-tecnomagia';
 import { ehSigilo, mioloDoSigilo, svgDoSigilo } from './sigilos';
 
 /** O miolo de cada ícone (dentro de `<svg viewBox="0 0 24 24">`). `F` marca as partes preenchidas. */
 const SIMBOLOS = {
   // Marco 60 (05/12/2026, D-215): o Alquimista: a ombreira, o porta-frascos, o frasco, o círculo de transmutação e o mercúrio.
   ombreira: '<path d="M4 10c1-4 5-6 9-6s6 2 7 5l-2 2-3-1-4 1-4-1Z"/><path d="M6 11v6l3 3h4"/><circle cx="13" cy="8" r="1.6" class="F"/>',
+  // Marco 63 (23/12/2026, D-239): o Núcleo flutuante do Artífice, a porca sextavada dentro do aro partido.
+  nucleo: '<path d="m12 7.2 4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6Z"/><circle cx="12" cy="12" r="1.4" class="F"/><path d="M4.2 7.5A9 9 0 0 1 10 3.2M19.8 7.5A9 9 0 0 0 14 3.2M4.2 16.5A9 9 0 0 0 10 20.8M19.8 16.5a9 9 0 0 1-5.8 4.3"/>',
   frascos: '<path d="M3 9h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M7 9V5h2v4M11 9V4h2v5M15 9V5h2v4"/>',
   // 06/12/2026 (D-218): a engrenagem do « Loot » (o filtro de loot, no cabeçalho do Mundo).
   engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>',
@@ -172,6 +175,7 @@ export const ICONES = {
   ...SIMBOLOS,
   ...ICONES_DE_ESSENCIA,
   ...ICONES_DE_MADEIRA,
+  ...ICONES_DA_TECNOMAGIA,
   efeito_descansado: '<path d="M12 2a10 10 0 1 0 10 11 9 9 0 0 1-10-11Z"/><path d="M18 3v6m-3-3h6"/>',
   efeito_adormecido: '<path d="M3 10h9L3 20h9m2-17h7l-7 8h7"/>',
   efeito_definhando: emblema('caveira', 'seta_baixo'),
@@ -242,6 +246,22 @@ export const ICONES = {
   efeito_dispersar_tiros: emblema('leque', 'flecha'),
 
   // Telecinese
+  hab_sino_raspa_magia: emblema('pergaminho', 'veneno'),
+  hab_sino_estalo_magia: emblema('martelo', 'eco'),
+  hab_sino_mariposa_magia: emblema('asa', 'ampulheta'),
+  hab_sino_relicario_magia: emblema('amuleto', 'fantasma'),
+  hab_sino_agulhao_magia: emblema('lanca', 'relogio'),
+  hab_sino_ceifaluz_magia: emblema('foice', 'estrela'),
+  hab_sino_escrivao_magia: emblema('tomo', 'corvo'),
+  hab_sino_haldora_magia: emblema('capuz', 'gelo'),
+  hab_sino_carcereiro_magia: emblema('corrente', 'martelo'),
+  hab_sino_voraz_magia: emblema('silencio', 'redemoinho'),
+  hab_sino_fundidor_magia: emblema('martelo', 'gota'),
+  hab_sino_estandarte_magia: emblema('capa', 'empurrar'),
+  hab_sino_barqueira_magia: emblema('fantasma', 'eco'),
+  hab_sino_astrolabio_magia: emblema('olho', 'ciclo'),
+  hab_sino_cerva_magia: emblema('cervo', 'estrela'),
+  hab_sino_vaelthor_magia: emblema('coroa', 'som'),
   hab_telecinese_redemoinho: emblema('redemoinho', 'mao'),
   hab_telecinese_arremesso: emblema('empurrar', 'mao'),
   hab_telecinese_lanca: emblema('lanca', 'mao'),
@@ -253,6 +273,33 @@ export const ICONES = {
   hab_telecinese_leque: emblema('leque', 'mao'),
   hab_telecinese_prensa: emblema('centralizar', 'mao'),
   hab_golpe: emblema('ataque', 'espada'),
+  // Marco 63 (D-239): o Artífice: a runa de cada construto, os Núcleos e os movimentos.
+  hab_construto_canhao: ICONES_DA_TECNOMAGIA.tec_disparo,
+  hab_construto_barreira: ICONES_DA_TECNOMAGIA.tec_guarda,
+  hab_construto_bobina: ICONES_DA_TECNOMAGIA.tec_ruido,
+  hab_construto_fole: ICONES_DA_TECNOMAGIA.tec_sopro,
+  hab_construto_braco: ICONES_DA_TECNOMAGIA.tec_impacto,
+  hab_construto_serra: ICONES_DA_TECNOMAGIA.tec_corte,
+  hab_construto_lente: ICONES_DA_TECNOMAGIA.tec_foco,
+  hab_tec_disparo: ICONES_DA_TECNOMAGIA.tec_disparo,
+  hab_tec_guarda: ICONES_DA_TECNOMAGIA.tec_guarda,
+  hab_tec_ruido: ICONES_DA_TECNOMAGIA.tec_ruido,
+  hab_tec_sopro: ICONES_DA_TECNOMAGIA.tec_sopro,
+  hab_tec_impacto: ICONES_DA_TECNOMAGIA.tec_impacto,
+  hab_tec_corte: ICONES_DA_TECNOMAGIA.tec_corte,
+  hab_tec_foco: ICONES_DA_TECNOMAGIA.tec_foco,
+  hab_nucleo_cobre: emblema('nucleo', 'voltar'),
+  hab_nucleo_ferro_velho: emblema('nucleo', 'engrenagem'),
+  hab_nucleo_giroscopio: emblema('nucleo', 'ciclo'),
+  hab_nucleo_astrolabio: emblema('nucleo', 'estrela'),
+  hab_nucleo_bobinado: emblema('nucleo', 'raio'),
+  hab_nucleo_quartzo: emblema('nucleo', 'multi'),
+  hab_nucleo_geodo: emblema('nucleo', 'pedra'),
+  hab_nucleo_relicario: emblema('nucleo', 'runa'),
+  hab_nucleo_fulguria: emblema('nucleo', 'explosao'),
+  hab_deslize_de_engate: emblema('botas', 'engrenagem'),
+  hab_monorroda: emblema('ciclo', 'engrenagem'),
+  hab_remanejar: emblema('centralizar', 'nucleo'),
   // Marco 60 (05/12/2026, D-215): o Alquimista.
   hab_circulo_refracao: emblema('transmutacao', 'leque'),
   hab_circulo_condensacao: emblema('transmutacao', 'gota'),

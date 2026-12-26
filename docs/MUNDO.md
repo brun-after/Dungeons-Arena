@@ -1,8 +1,11 @@
 # O Mundo: guia do modo
 
-**Versão:** 1.17 · **Data:** 23/12/2026
+**Versão:** 1.20 · **Data:** 25/12/2026
 
 > **Histórico**
+> - **1.20 (25/12/2026)** — D-246: a vida das criaturas cresce o mesmo tanto por nível até o 100, junto do bônus de dano das classes.
+> - **1.19 (24/12/2026)** — D-242: o entardecer e o amanhecer em 4 minutos e numa curva suave, com a visão dos inimigos encolhendo junto.
+> - **1.18 (24/12/2026)** — Cada nível do Mundo exige 50% mais XP. Criaturas mais fracas rendem 8% a menos por nível de diferença, com mínimo de 0,5 XP. Os contratos e os abates de inimigos do mesmo nível ou acima mantêm as recompensas anteriores.
 > - **1.17 (23/12/2026)** — D-235: o XP do monstro pelo nível dele, com bônus para os que estão acima do seu, e o ritmo de subida próprio do Mundo.
 > - **1.16 (23/12/2026)** — D-231: a saída ao fechar a página, a queda de 10 s, a animação de desconexão, o teto de ouro e o limite do mercado.
 > - **1.15 (17/12/2026)** — Amigos, guildas, convites pela lista e canal de guilda.
@@ -74,9 +77,15 @@ D-129 ([DECISOES.md](DECISOES.md)); aqui fica como jogar, como rodar e onde mexe
     A janela **Party** também tem o atalho **Chamar amigos**. O grupo comporta até 10 pessoas.
     A XP de quem abate é dividida com quem está perto, os do grupo
     aparecem em azul no minimapa, nunca se ferem (nem no PvP) e entram juntos nas masmorras.
-    O XP depende do nível do monstro: acima do seu, rende 8% a mais por nível, até 80%; abaixo, cai pela metade a cada
-    10 níveis. Depois do 70, o nível dos monstros mais fortes do mundo aberto, você conta como 70 e não perde XP por ter subido.
-    Subir no Mundo é mais longo que na Campanha: cerca de 32 horas de combate até o 100, contra umas 20;
+    Um monstro acima do seu nível rende 8% a mais por nível, até 80% de bônus. Cada nível abaixo desconta 8% do XP
+    base, até o mínimo de 0,5 XP. Os abates não recebem mais multiplicadores aleatórios de 3× ou 5×.
+    Com 12 níveis de diferença você recebe 4% ou o mínimo, o que for maior.
+    A partir de 13 níveis abaixo, duas coletas somam 1 XP.
+    Depois do 70, o nível dos monstros mais fortes do mundo aberto, você conta como 70 para esse desconto.
+    Para subir de nível, o Mundo multiplica o custo anterior de cada nível por 1,5 e arredonda para o inteiro mais próximo.
+    Do 28 ao 29, por exemplo, o custo passou de 13.311 para 19.967 XP. O personagem mantém o nível e o XP já acumulado.
+    Com o mesmo ganho de XP por minuto, a projeção para chegar ao 100 no Mundo passa das 27,9 horas de combate
+    do [simulador anterior](BALANCEAMENTO.md) para cerca de 42 horas. Caçar criaturas mais fracas pode aumentar esse tempo.
   - **troca** com quem está a até 4 células: cada um põe itens e ouro, os dois confirmam e o servidor troca tudo de
     uma vez. Desde o D-205 a janela mostra os dois lados como inventários; em vez de dar ouro, um lado pode **cobrar**
     um valor (o outro paga, faz uma contraproposta ou recusa), e a troca tem um chat próprio que cada um pode
@@ -282,6 +291,19 @@ limita a frequência e não envia bolsas/inventários privados. Áudio dos obser
 Na mesma sala, as câmeras usam a atualização normal do jogo e um único renderer. A visão normal continua
 como padrão; múltiplas câmeras aumentam o trabalho gráfico no aparelho que as ativa.
 
+## Missões e kits de classe
+
+Em **Jornada → Missões** ou no quadro da vila, **Evolução de classe** acompanha o personagem desde o nível 1.
+É uma missão fixa, sem opção de abandono e sem ocupar vaga. A cada dez níveis, do 10 ao 100, o personagem
+pode resgatar uma vez o kit daquele nível. Quem já passou por vários marcos pode escolher o mais recente
+e voltar aos anteriores quando quiser.
+
+Cada kit contém uma arma da família natural da classe e seis peças de armadura para cabeça, corpo, mãos,
+pernas, pés e capa. A linha é sempre a mesma, de raridade comum. Cada entrega segue o nível do marco.
+O resgate exige sete espaços livres na mochila e mantém o equipamento que o personagem já está usando.
+
+Use **Marcar no mapa** no diário ou no quadro para voltar a seguir qualquer missão aceita com destino conhecido.
+
 ## Vilas, viagem e forja (marco 38, 08/11/2026)
 
 - **Vilas.** Toda vila tem mercado, ferreiro e alquimista, cada um no seu prédio, com o atendente no balcão: a
@@ -356,7 +378,7 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
 
 ## Dia, noite, tocha e relevo (marco 42, 15/11/2026)
 
-- **Hora.** O ciclo dura 40 minutos (24 de dia, 12 de noite e as duas transições) e sai do relógio, igual no cliente
+- **Hora.** O ciclo dura 40 minutos (22 de dia, 10 de noite e 4 em cada transição) e sai do relógio, igual no cliente
   e no servidor (`mundo/ciclo.ts`, `balance.mundo.ciclo`). Para testar: `?hora=32` no cliente (minutos à frente) e
   `MUNDO_HORA_MIN=32` no servidor.
 - **Escuro.** O escuro de um ponto é o maior entre a noite, o `escuroBase` da região e as `matas` (círculos de mata
@@ -391,7 +413,8 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
 
 ## A noite (marco 44, 15/11/2026)
 
-- **Ver no escuro.** Sem luz, você vê os inimigos a até 3 células; com a tocha ou perto do fogo, a até 10. No escuro,
+- **Ver no escuro.** Na noite fechada, sem luz, você vê os inimigos a até 3 células; com a tocha ou perto do fogo, a até
+  10. No entardecer a visão encolhe aos poucos até aí, e no amanhecer ela volta (D-242). No escuro,
   os monstros também enxergam pela metade, mas quem leva a tocha é visto de longe.
 - **A tocha.** Atrai os monstros de nível maior que o seu e afasta metade dos de nível menor a uma distância de 5
   células. Os demais podem avançar com cautela. Atacar uma criatura pode provocá-la. Os do seu nível decidem na sorte. Quando o tempo acaba, ela queima a sua mana
@@ -460,7 +483,8 @@ desbloqueio, os guardiões das masmorras e as opções de resposta a cada encont
 - **A faixa de nível.** A fenda pode trocar uma criatura comum fora da faixa por outra da sua dimensão.
   O chefe mantém a espécie escolhida e assume o nível do encontro.
 - **Constituição.** Entre os níveis 6 e 10, os inimigos ganham sete pontos por nível. Entre 11 e 15,
-  ganham cinco. Do nível 16 em diante, voltam a ganhar seis antes do ajuste de rendimento dos níveis altos.
+  ganham cinco. Do nível 16 ao 100, voltam a ganhar seis em
+  todo nível (D-246); só o ataque segue com o rendimento menor dos níveis altos.
 - **Habilidades.** As 36 espécies comuns têm uma técnica de classe própria além do ataque básico.
   As habilidades comuns são fixas por espécie e liberadas por nível. O Monstruário revela a sequência após o abate,
   junto da resposta tática. As fichas de espécies com general mostram seus atributos e as masmorras que ele guarda.

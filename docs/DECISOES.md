@@ -1,9 +1,18 @@
 # Decisões de projeto
 
-**Versão:** 2.08 · **Data:** 23/12/2026
+**Versão:** 2.17 · **Data:** 25/12/2026
 
 > **Histórico**
-> - **2.08 (23/12/2026)** — D-237. O robô do simulador joga o estilo de cada classe, com os três movimentos e a ultimate, e a medida de hordas do Mundo.
+> - **2.17 (25/12/2026)** — D-237. Entra o registro do robô que joga o estilo de cada classe, já com as sete classes, a barra cheia e a medida de hordas do Mundo.
+> - **2.16 (25/12/2026)** — D-247. O Necromante, o Arqueiro e o Druida acompanham as outras classes contra hordas, com regras próprias de cada um; o robô com o estilo de cada classe mede isso.
+> - **2.15 (25/12/2026)** — D-246. O bônus de dano do nível vira uma reta por classe até o 100, com a razão mudando em certos níveis; os mortos do Necromante e a vida das criaturas acompanham.
+> - **2.14 (25/12/2026)** — D-244. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
+> - **2.13 (25/12/2026)** — D-245. As seis criaturas comuns de O Último Sino refeitas no estilo dos guardiões, cada uma com a sua cor.
+> - **2.12 (24/12/2026)** — D-243. Os dez guardiões de O Último Sino refeitos no estilo dos outros chefes, cada um com uma cor forte e própria, e as criaturas da campanha com os pés no chão no mundo em 3D.
+> - **2.11 (24/12/2026)** — D-242. O entardecer não trava mais o jogo, a luz do dia muda numa curva só, e a visão dos inimigos encolhe junto com ela.
+> - **2.10 (24/12/2026)** — D-241. A montagem dos corpos na página em fatias: o Necromante com a horda chega sem que ler, medir e vestir os modelos caiam no mesmo quadro.
+> - **2.09 (24/12/2026)** — D-240. A magia e a roupa de quem chega compilam fora do quadro: o Mago tomado pelo elemento, o Necromante com a horda e o emissário da alvorada não travam mais quem está perto.
+> - **2.08 (23/12/2026)** — D-239. O Artífice, a sétima classe: construtos que se vestem ou se plantam, runas da tecnomagia e 21 máquinas que lutam sozinhas.
 > - **2.07 (23/12/2026)** — D-238. O limite de armadilhas e de invocações só barra a ação que põe mais delas, e a armadilha do Salto para Trás respeita o limite.
 > - **2.06 (23/12/2026)** — D-236. A flecha do arco longo com a Mira cheia ou o Tiro carregado pousa no alvo, em vez de passar por cima dele.
 > - **2.05 (23/12/2026)** — D-235. O XP numa linha só do nível 1 ao 100, sem o corte do 20, o ritmo próprio de cada modo, o bônus por inimigo acima para toda criatura e o nível certo do monstro no Mundo.
@@ -7001,6 +7010,372 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
+## D-247 — Necromante, Arqueiro e Druida contra hordas (25/12/2026)
+
+**Problema.** No Mundo, quase todo o XP vem de hordas de 5 ou mais. Já com a reta de dano de cada classe (D-246), as outras
+quatro matavam de 19 a 30 inimigos por minuto nessas lutas, e estas três, de 9 a 17. Mais bônus de dano não resolvia: o
+que as segurava era outra coisa em cada uma.
+
+**Medido** (`npm run balancear:hordas`, Normal, equipamento raro, comuns do mesmo nível, barra cheia, média dos níveis 10,
+30, 50 e 70, 96 hordas de 5 e 96 de 7 por classe). Abates por minuto:
+
+| Classe | Só com a D-246 | Horda de 5 | Horda de 7 | Média | Primeiro chefe |
+|---|---|---|---|---|---|
+| Necromante | 9,3 | 17,8 | 19,1 | 18,4 | 26,1 s |
+| Arqueiro | 12,4 | 21,1 | 20,5 | 20,8 | 17,7 s |
+| Druida | 16,9 | 20,3 | 22,7 | 21,5 | 20,6 s |
+
+A referência é o Alquimista, com 19,0. Nenhuma das três morreu nas 192 hordas. Diferença menor que 1,2 na média é ruído.
+Guerreiro (29,7), Artífice (27,0), Mago (23,8) e Alquimista não mudaram.
+
+**Necromante: menos mortos, que valem mais.**
+
+- O limite da horda cai de 10 para 6. Quem chega entra na função que tem menos mortos, metade Front e metade Caster, sem
+  sorteio. Trocar a função no painel leva junto a vida dela, na mesma proporção.
+- Do nível 1 ao 20, em linha reta: 12 → 36 ataques por morto, 75% → 150% no ataque do Front, 10% → 20% na magia do Caster,
+  vida até 6 vezes maior no Front e 3 vezes no Caster. O corte de 75% no dano direto do Necromante some no mesmo caminho.
+  Cada número é um par `[no começo, no fim]` em `balance.necromancia`, lido por `combat/crescimento-necromante.ts`. O
+  exército do necromante inimigo fica nos valores do nível 1.
+- O básico do cajado de ossos começa com 2 células de raio (era 0) e segue o alvo por 1,5 s. Ele anda 20% mais rápido, é
+  freado 10% menos ao atacar e recupera o dobro da mana base.
+
+**Arqueiro: a skill de classe golpeia na hora.**
+
+- As cinco skills que só preparavam o próximo básico agora dão o golpe delas e ainda deixam a ponta na corda. O golpe da
+  skill não gasta a Mira cheia. Com isso sai o crítico do Olho da tempestade encaixado no meio da puxada.
+- A Mira firme enche em 4 s (eram 6), e cada ataque básico enche 15%. O tiro cheio corrige o rumo até acertar o alvo
+  (`Projetil.guiadoPara`); depois segue reto e atravessa a fila.
+- Um toque na Chuva de flechas (até 0,2 s) a derruba na hora, em volta do Arqueiro. Segurar mira longe, como antes, e o
+  alcance máximo chega no mesmo tempo. A mana base volta em dobro.
+
+**Druida: a rotação das formas vale a pena.**
+
+- Vestir a fera aumenta todo o dano dele: 15% na forma de um animal, 30% na quimera, e mais 30% no básico dela. O golpe de
+  entrada e as skills comuns perdem o corte de 5%.
+- O básico da quimera fere quem está encostado no primeiro alvo com 50% do dano que ele levou (100% na Forma Primordial).
+- Vestir as duas quimeras da dupla (A+B e B+A) sem voltar a humano fecha a rotação: até voltar, ele anda e bate 30% mais
+  rápido, e o golpe em volta sobe 100 pontos. A HUD avisa.
+- Toda troca de forma cura 30% da vida perdida (era 20%, só ao se transformar).
+
+**O robô de cada classe** (D-237). A medida usa `BotDeEstilo` (`src/bench/bot-estilo.ts` e `src/bench/estilos/`), que joga
+o estilo de cada classe com os movimentos, a ultimate e a barra de seis skills (`tools/balanceamento/barras.ts`). O robô de
+duelo media as sete do mesmo jeito, e as de longe morriam no meio da horda. Nesta entrega, o do Arqueiro aprende a abrir
+com a Chuva onde a horda vai estar e a dar o toque quando cercado, e o do Druida, a perseguir a rotação cheia. As metas do
+`npm run balancear` seguem com o robô de duelo.
+
+**As metas.** O primeiro chefe continua pedindo de 25 a 40 s, mas o piso desce para as duas classes que agora o derrubam mais
+depressa: 15 s para o Arqueiro (mede 17,7) e 18 s para o Druida (mede 20,6), em `metas.chefe.tempoMinSPorClasse`. A pedido do
+usuário, a conferência completa das metas ficou pausada nesta entrega: `npm run balancear` não foi rodado até o fim com estes
+números, o docs/BALANCEAMENTO.md ainda é o da D-246, e outras metas destas três classes podem acusar conflito quando a
+conferência voltar. A suíte completa de testes e o lint também ficaram para o CI.
+
+**Limites da medida.** Sem elites, sem árvores nem pedras no caminho e sem outra horda por perto. O dano destas três também
+sobe em duelo e contra chefe, que a medida de hordas não vê; quem cuida disso são as metas.
+
+## D-246 — O bônus de dano do nível em linha reta, por classe (25/12/2026)
+
+**Pedido.** O bônus fixo do golpe crescia por uma curva única (`balance.poderBase.curvaBonus`), rápida até o 10 e quase
+parada depois do 30 (0,3 por nível), e cada classe só a reduzia por uma porcentagem (`poderPct`). O pedido foi crescer nível
+a nível até o 100, em linha reta, com uma razão por classe que possa acelerar ou frear a partir de certo nível.
+
+**A reta de cada classe** (`classes.json → bonusDoNivel`): `inicio` é o bônus no nível 1, e cada par `[desde, razao]` de
+`porNivel` diz quanto a classe ganha por nível a partir dali. A conta é de `combat/poder-base.ts → bonusDaReta`. A curva
+única e o `poderPct` saíram.
+
+| Classe | Nível 1 | Ganho por nível | 10 | 30 | 50 | 100 (antes) |
+|---|---|---|---|---|---|---|
+| Guerreiro | 14 | 3 até o 10, 1,1 até o 50, depois 0,9 | 41 | 63 | 85 | 130 (86) |
+| Mago | 14 | 2,9 até o 10, 0,9 até o 40, depois 1,2 | 40 | 58 | 79 | 139 (86) |
+| Arqueiro | 14 | 3,6 até o 10, 1,5 até o 40, depois 1,1 | 46 | 76 | 102 | 157 (75) |
+| Necromante | 14 | 3,4 até o 10, depois 2 | 44 | 84 | 124 | 224 (86) |
+| Druida | 8 | 2 até o 10, 3 até o 20, depois 1,4 | 26 | 70 | 98 | 168 (51) |
+| Alquimista | 13 | 3 até o 10, depois 1,1 | 40 | 62 | 84 | 139 (82) |
+| Artífice | 13 | 3 até o 10, depois 0,95 | 40 | 59 | 78 | 125 (82) |
+
+O primeiro trecho é íngreme em todas porque a vida das criaturas mais que triplica do 1 ao 10: uma reta única desde o nível 1
+deixaria os níveis 10 a 30 mais fracos do que eram. A razão nunca é negativa (o leitor das classes recusa).
+
+**Os mortos do Necromante** não usavam o bônus: a força deles era 8 mais meio ponto por nível. Agora começam em
+`balance.necromancia.poderInicial` (8) e ganham `poderDaRetaPct`% (40) do que a reta do dono ganhou desde o nível 1:
+20 no nível 10 (eram 13), 36 no 30 (eram 23) e 92 no 100 (eram 58), mais a Inteligência, como antes. Vale para o ataque
+básico deles e para o adicional das magias em hordas pequenas; a parcela de 10% da magia original do monstro não muda.
+
+**A vida das criaturas** crescia pela metade depois do 30 (`rendimentoAcima`, D-127). Só com o bônus maior, o inimigo comum
+do nível 100 cairia em 1,3 s nas mãos do Guerreiro. As faixas de Constituição sem fim ganham `reto` em
+`balance.inimigos.crescimento` e contam todo nível: o goblin vai de 1.279 para 1.591 no 50 e de 2.059 para 3.151 no 100.
+Até o 30 nada muda, e o ataque das criaturas segue com o rendimento de antes. As árvores do Mundo, que usam a mesma vida, e
+os chefes acompanham.
+
+**O que não muda.** A rolagem e a potência pelo nível são as mesmas para todas as classes. O personagem sem ficha do PvP do
+Livre não usa este bônus; ali, só os mortos do Necromante mudam de força.
+
+**A medida.** Os tempos de luta das simulações saltam com poucos pontos de bônus, e duas medidas usavam poucas sementes: o
+inimigo comum em `tests/sim/ritmo.test.ts` (3) e os níveis altos do `npm run balancear` (2). As duas passam para as 8 do
+relatório, com as mesmas metas. O ponto de partida pedido para o Mago (2,8 até o 10) e o Artífice (1 depois do 10) deixava
+duas metas fora por pouco, o comum do nível 10 e o duelo de estilos do 60; por isso eles saem com 2,9 e 0,95.
+
+## D-245 — As criaturas comuns de O Último Sino no estilo dos guardiões (25/12/2026)
+
+**O problema.** Com os dez guardiões refeitos (D-243), as seis criaturas comuns da campanha ficaram sozinhas no desenho
+antigo: bolas e tubos de cor chapada, com cara de brinquedo, lutando ao lado de chefes de metal gasto e pano pesado.
+
+**As decisões.**
+
+- **A silhueta sai da história de cada uma no Monstruário.** O Raspa-tinta tem o focinho e os pés em bico de pena, páginas
+  arrancadas entre as placas e os nomes que ele comeu acesos no casco. O Estalador é um javali com as ferragens do portão:
+  a aldrava na testa, a argola no focinho, os espetos da grade na espinha e as dobradiças nas pernas. A Mariposa usa a máscara
+  de quem morreu, arrasta a mortalha e segura o papel com as últimas palavras. O Relicário é uma urna com sete nichos e um
+  soldado em cada um, sobre pernas de osso com coturnos de ferro. O Agulhão tem o mostrador nas costas e ponteiros de
+  relógio por pernas e ferrão. O Ceifa-luz carrega a lanterna roubada na ponta de um cajado que nasce das costas.
+- **Uma cor forte por criatura**, a mesma regra dos chefes: azul de tinta, vermelhão, magenta, esmeralda, cobalto e carmesim.
+- **Cinco são geometria, um é gente.** As cinco ficam em `filo/sino-comuns.ts`, com as peças miúdas em `sino-miudezas.ts`; o
+  que as feras repetem (a fusão por pivô, a perna, o couro) saiu de `sino-feras.ts` para `sino-feras-base.ts`. O Ceifa-luz
+  (`filo/sino-ceifaluz.ts`) veste o esqueleto dos outros humanoides e golpeia com os clipes da biblioteca. O campo `comum` de
+  `HumanoDeFilo` diz que ele aparece em 3D ao vivo pelo modelo, sem a chave de chefe.
+- **Continuam em 3D ao vivo**, como antes, e não em placas do atlas como as outras comuns de Filo. Elas chegam em bando, então
+  saem com os segmentos reduzidos que as formas do Druida já usavam: as cinco de geometria têm de 3,8 a 10 mil triângulos cada
+  (tinham de 3,7 a 12,9 mil). As chamadas de desenho subiram, de 4 a 22 por criatura para 13 a 37.
+- **Um caminho só para os atlas.** As seis passaram para `catalogo.json`, geradas por `tools/sprites/render.ts`. O
+  `vespera.json`, o `filo/vespera.ts` e o `tools/atlas-vespera.mjs` saíram.
+
+## D-244 — Primeiro a alma, depois o corpo: a fila única do preparo (24/12/2026)
+
+**Pedido.** Que as invocações do Necromante surjam numa versão simples e recebam o resto depois ("primeiro vemos suas
+almas"); que o preparo venha em três pacotes, cada um só depois do anterior; que isso valha para todos os personagens; e que
+a fila espere o aparelho estar pronto, sem avançar no meio de um travamento.
+
+**O problema.** A D-240 tirou a compilação do quadro, mas pedia de uma vez todos os programas de vídeo do que a pessoa veste.
+O driver os compilava em todas as threads, e a página ficava sem processador para desenhar. Cada personagem fazia o seu
+pedido, e três que chegassem juntos faziam três.
+
+**A fila** (`render/cena3d/fila-de-programas.ts`). Uma só para o jogo inteiro: o elenco, a roupa, a transformação do Mago, a
+tinta, o emissário da alvorada, os animais astrais e as cópias transparentes.
+
+- **No máximo dois programas compilam ao mesmo tempo.** O seguinte só é pedido quando um acaba.
+- **Três pacotes**: o corpo, a roupa opaca com as armas, e por fim o que brilha ou deixa ver através. Um pacote só começa com
+  o anterior pronto, e o corpo de todos vem antes da roupa de alguém. Dentro do pacote, o mais perto do jogador primeiro.
+- **Nada anda no meio de um travamento** (`ritmo-do-quadro.ts`). A fila mede os quadros e só puxa o próximo depois de dois
+  seguidos no ritmo do aparelho. O ritmo é relativo: quem sempre joga a 30 quadros flui a 30. A montagem dos corpos (D-241),
+  a estreia de cada peça e os modelos do Artífice que sobem para a placa esperam pelo mesmo sinal. Um travamento passa logo:
+  se em meio segundo o jogo não voltou a fluir, é o aparelho que está assim, e a fila anda, um passo a cada décimo de segundo.
+  O corpo de um guardião pede uns 40 passos, e ninguém pode ficar vulto por 20 s num computador ocupado.
+- **Quem sai da cena perde a vez**, e um programa que já existe não ocupa lugar nem é apagado quando o dono sai: quem volta à
+  vista não compila de novo.
+- **No carregamento não há fila**: sem jogo para travar, tudo é pedido na hora.
+
+**O que aparece enquanto isso** (`vultos3d.ts`). Só na tela: vida, ataque e alvo são os de sempre.
+
+| Quem | Primeiro | Depois |
+|---|---|---|
+| Jogadores e pessoas das vilas | o viajante de capuz | o corpo, a roupa, os detalhes |
+| Mortos do Necromante | a alma, sempre por meio segundo | o corpo em volta dela, que some por dentro |
+| Chefes, e as criaturas que não são placas (D-245) | a sombra que sobe da fenda | o corpo |
+| Druida que muda de forma | a forma anterior | a nova, pronta |
+| Mago tomado pelo elemento | o corpo dele | o elemento por cima |
+
+- Os reanimados e os ecos, que são placas, têm a mesma entrada do servo, e a alma fica até a imagem deles chegar.
+- **A roupa não abre buracos.** O corpo que uma peça esconde continua à vista até a peça poder ser desenhada. A veste dos
+  chefes, dos NPCs, das skins e do servo é o corpo deles, e vai no primeiro pacote: o humano de baixo nunca aparece.
+- **Quem está meio transparente** fica opaco até a versão transparente compilar, e quem se esconde não ganha vulto.
+- Os NPCs em 3D ficavam invisíveis enquanto o modelo chegava. O golem segue com o corpo de reserva dele.
+- Cada tipo de vulto é um lote só, sem textura, compilado e desenhado uma vez na tela de carregamento.
+
+**Antes da vista** (`render/antecipar-corpo.ts`). A até 26 células do jogador, quem está fora da tela já entra no fim da fila.
+Dos chefes se prepara o corpo inteiro, para ninguém lutar contra uma sombra; dos outros, só o modelo da classe. Um guardião
+de O Último Sino que esperou 8 s por perto chegou inteiro desde o primeiro quadro.
+
+**O resultado.** Com o computador livre, a chegada do Necromante com os servos passou de 5 para 2 quadros acima de 100 ms, e o
+pior foi de 180 para 139 ms. A do Mago não mudou. As almas dão lugar aos corpos entre 0,6 e 1,2 s, o chefe sai da sombra em
+cerca de 1,5 s e o Mago, em cerca de 1 s.
+
+**O que resta.** Preparar aos poucos demora mais: no cliente de desenvolvimento, um dos servos ficou como alma por mais de 3 s.
+O quadro longo que sobra é o driver refazendo os vértices no primeiro desenho de uma peça, e ele não se divide. Com o
+computador tomado por outros programas, um guardião que surge de repente, sem ter estado por perto, fica como sombra por mais
+de 5 s: são 10 programas novos, e cada um leva mais de meio segundo para compilar.
+
+**Conferir.** `?bench=mundo&chega=necromante,chefe,mago&em=5000&cada=6000`; o id de qualquer inimigo também serve, e
+`&antes=8000` o deixa esse tempo por perto, fora da vista, antes de chegar. Medidas em docs/BENCHMARKS.md.
+
+## D-243 — Os guardiões de O Último Sino no estilo do jogo (24/12/2026)
+
+**O problema.** Os dez chefes da campanha (PR 360) nasceram de esferas e tubos de cor chapada, com cabeça grande e olhos
+redondos: pareciam bonecos de massinha ao lado dos governantes das dimensões, que têm proporção de gente, pano pesado e
+metal gasto. No mundo em 3D havia ainda um defeito: a origem do modelo era o meio do corpo, e os dezesseis inimigos da
+campanha apareciam enterrados até a cintura.
+
+**As decisões.**
+
+- **Sete são gente, três são feras.** Orvel, Haldora, Malco, Ulmar, a Oitava Bandeira, Neris e Vael'Thor vestem o mesmo
+  esqueleto dos outros chefes (`filo/sino-a.ts` e `sino-b.ts`, com as peças em `sino-pecas.ts`) e usam os clipes da
+  biblioteca. O Devorador de Ecos, Téssaro e a Cerva são geometria própria (`filo/sino-feras.ts`), com as peças de cada
+  pivô fundidas por material. A silhueta de cada um vem da história dele no Monstruário.
+- **Uma cor forte por chefe**, a pedido: nada de marrom nem de tom apagado. Orvel é roxo com a pena de marfim; Haldora,
+  azul-gelo; Malco, esmeralda; o Devorador, violeta quase negro com veios magenta; Ulmar, brasa e cinábrio; a Bandeira,
+  prata e escarlate; Neris, turquesa com o barco coral; Téssaro, ouro e lápis-lazúli; a Cerva, azul-noite rachada em
+  ouro, com a galhada branca; Vael'Thor, preto, ouro e rubro. O acabamento continua sombrio: tons de joia, metal gasto e
+  uma luz só por chefe. As calças do traje, que saíam marrons, ganharam o campo `calca` em `PecaSombria`.
+- **Tamanho dos outros chefes.** De 1,35 a 2,15 células de altura (eram de 1,95 a 3,3). O raio, a vida e o alcance não mudaram.
+- **A arma grande descansa na mão** (`jeito: 'pesada'`): parado em pé, com o golpe de espada da biblioteca.
+- **As seis criaturas comuns** seguem com o desenho delas, agora com a origem no chão (`filo/vespera.ts`).
+- **Os atlas** dos dez saem do gerador geral (`tools/sprites/render.ts --so ...`), que passou a dar pele ao pano de dois
+  ossos por vértice; `tools/atlas-vespera.mjs` fica só com as comuns.
+- **De passagem, um defeito antigo**: os chefes de espada em corpo de mago ou de necromante (o Rei das Fagulhas, o
+  Apagador, o Monarca de Geodo, o Almirante dos Ventos e o Rei das Máscaras) pediam o clipe `Sword_Idle`, que esses
+  modelos não têm, e ficavam parados de braços abertos. O clipe entrou no `golpes-extras.glb`.
+- **Conferência**: `?bench=chefes` (`&so=`, `&poses=`, `&giros=`) mostra cada chefe no palco vivo, e
+  `?bench=mundo&chefes=<id>,<id>` põe até doze deles em volta do jogador, na luz e na escala da partida.
+
+## D-242 — O entardecer sem travada, em curva, com a visão junto (24/12/2026)
+
+**Pedido.** O jogo travava no entardecer e em outras mudanças de luz. Além disso, a passagem do dia para a noite era seca,
+e os inimigos ao longe sumiam todos no mesmo instante.
+
+**A travada.** De dia, as oito luzes pontuais (as tochas) saíam da cena, porque pesavam na GPU integrada (D-221). O número
+de luzes faz parte da chave de cada programa de vídeo: quando elas voltavam, no entardecer, todos os materiais do mundo
+compilavam no mesmo quadro. O preparo do carregamento (D-240) só cobria a luz da hora em que a pessoa entrou. Quem entrava
+de dia parava de 3 a 8 s no primeiro entardecer; quem entrava de noite, 2,5 s no primeiro amanhecer.
+
+- **O número de luzes da cena não muda mais, em hora nenhuma.** A tocha que não ilumina fica na cena com intensidade zero.
+- **O shader pula a luz apagada e a que não alcança o ponto** (`render/cena3d/luzes-puladas.ts`, uma troca no trecho das
+  luzes do three). De dia, as tochas seguem sem custo. A conta é um laço só: o three repetia o cálculo inteiro oito vezes, e
+  com o desvio dentro de cada cópia a cena demorava mais para abrir.
+- **As tochas acendem aos poucos**, de zero no dia claro. Antes estalavam acesas no meio do entardecer.
+
+**A curva.** `hora.noite` sai devagar, corre no meio e chega devagar (era uma reta). A cor e o escuro da tela saem dela, por
+uma parábola que passa pelos quadros do dia, do entardecer (ou do amanhecer) e da noite; dois trechos retos mudavam de
+velocidade no meio. O entardecer e o amanhecer passam de 2 para 4 minutos, com um minuto a menos em cada ponta do dia e da
+noite. O ciclo segue em 40, e a metade escura dele (`noite` a partir de 0,5) dura os mesmos 14 minutos: o horário das lojas,
+do calendário das cidades e do túmulo não muda de tamanho. O que pede a noite fechada (o chefe da noite e as missões da
+noite) tem 10 minutos, e não mais 12; o sono dos monstros do covil, 22, e não mais 24.
+
+**A visão.** `visaoDesdeEscuro` saiu: era um corte, e em 0,45 a visão caía de tudo para 3 células. Agora `visaoNoEscuro` dá o
+raio e a borda para cada escuro. O raio parte de 34 células (a diagonal da área de interesse, para ninguém sumir de uma vez)
+e encolhe na mesma proporção a cada passo, até as 3 da noite, ou 10 com luz. A borda em que o inimigo se apaga vai de 6
+células a 1. No meio do entardecer veem-se 10 células sem luz e 18 com ela. A noite fechada e a sombra das árvores ficam como
+eram. A distância é a do corpo (`px`/`py`), não a da célula. O faro dos monstros já seguia `escuro` e acompanha a curva.
+
+**Conferir.** `node tools/bench/viradas-de-luz.mjs` passa um dia inteiro com o relógio acelerado e anota o pior quadro de cada
+trecho. Medidas em docs/BENCHMARKS.md.
+
+## D-241 — A montagem de quem chega cabe entre os quadros (24/12/2026)
+
+**O problema.** A D-240 tirou a compilação do quadro, e sobrou a montagem dos corpos na página. Quando o Necromante chega
+com os servos, ler o modelo, medir, tecer o pano e fundir as peças caíam em poucos quadros. O traço mostrou de onde vinha:
+
+- O Servo do ossuário e o Necromante são o mesmo arquivo, e cada um lia o seu: 7 MB e 3.700 faixas de animação, duas vezes.
+- O three mede cada malha com pele vértice a vértice, por objetos. Fazia isso na altura do modelo e outra vez no primeiro
+  desenho de cada ator, para a ordem dos transparentes, mesmo com o `frustumCulled` desligado.
+- A fusão desfazia os índices e repetia cada vértice em até seis triângulos: a veste do Servo tinha 172.800 vértices.
+- O Servo pintava as telas de todos os materiais do Ceifador, e veste metade deles.
+
+**As decisões.**
+
+- **Etapas, e uma fatia para todos** (`render/vivos/montagem-em-fatias.ts`). Esculpir a veste, fundir e ler as animações
+  são geradores que param em cada `yield`. Entre as paradas, `respirar` cede a vez quando a fatia de 10 ms acaba, e a
+  fatia é uma só na página: dois modelos novos não trabalham no mesmo intervalo. Veste nova e cara deve ser gerador; a que
+  é barata continua função comum.
+- **Um arquivo, uma leitura** (`modelos-glb.ts`). Quem pede recebe uma cópia da cena com o próprio esqueleto. Geometria,
+  materiais e clipes são compartilhados, então ninguém os muda no lugar: a tinta de um modelo é sempre uma cópia do material.
+- **A medida com uma matriz por osso** (`medida-da-pele.ts`): a mesma conta do three, na mesma passada em que se guarda a
+  esfera de cada malha.
+- **A fusão mantém os índices.** A veste do Servo cai de 172.800 para 31.752 vértices, a do Ceifador de 222.948 para 44.075
+  e a da Sombra Rubra de 756.036 para 144.831, com os mesmos triângulos na mesma ordem.
+- **Os materiais do Ceifador nascem quando uma peça os pede.**
+- **O corpo de quem joga não se divide** (`base(modelo, true)`): atrás da tela de carregamento não há quadro para poupar.
+
+**O visual não muda.** Dezesseis corpos foram retratados antes e depois, fora do jogo, com a mesma pose e a mesma luz: as
+malhas e as telas são idênticas em todos, e a imagem também, ponto por ponto, em 15, entre eles o Servo e o Ceifador. No
+Alquimista um ou dois pontos variam, e variam também entre duas rodadas do mesmo código. Dois cuidados saíram dessa
+comparação: a esfera da malha fundida segue a ordem dos triângulos, como a do three, porque o centro dela decide qual
+camada de fumaça se desenha antes; e `solto` é chamado sempre as quatro vezes, porque o da Sombra Rubra sorteia.
+
+**O resultado.** O quadro em que mais se montava o Necromante e os servos foi de 348 para 45 ms na vila com ele desde o
+começo, e de 224 para 33 ms quando ele chega depois. O carregamento não ficou mais longo. As medidas estão em
+docs/BENCHMARKS.md, em tempo de CPU da página: no relógio entra também o que os outros programas do computador gastam.
+
+**O que resta, e não é montagem.** Enquanto o Necromante chega, ainda há quadros de 150 a 290 ms. No traço com a máquina
+livre, eles têm até 24 ms de montagem, e na maioria a placa está compilando os programas dele em várias threads: até 2,4 s de
+CPU num quadro de 279 ms. Pedir todos de uma vez (D-240) não para o desenho, mas deixa a página sem processador. Na vila
+isso aparece mais do que antes: a tela de entrada abre cerca de 1 s mais cedo, contado do primeiro quadro da cena, e já não
+esconde esse trecho. Pedir poucos programas por vez é o próximo passo. A coleta de lixo grande (60 ms, uma vez) já existia e
+não mudou.
+
+## D-240 — A magia dos outros não trava o quadro (24/12/2026)
+
+**O problema.** No mundo em 3D, quem não é Mago travava de 5 a 10 s na primeira vez em que um Mago por perto era tomado
+pelo elemento (D-225). O programa de vídeo da transformação só era preparado para o jogador Mago; para os outros,
+nascia dentro do quadro, e desenhar com um programa que ainda compila para a página até ele acabar. A conferência achou o
+mesmo defeito em mais quatro chegadas: o emissário da alvorada (a luz dele mudava o número de luzes da cena, e todo
+material compilava de novo), o Necromante com a horda (as roupas, os mortos translúcidos, a tinta e o piscar), o
+Alquimista com a retorta e o rastro da lâmina no primeiro golpe de alguém.
+
+**As decisões.**
+
+- **Nada compila no desenho** (`render/cena3d/programas-fora.ts`). A compilação é só pedida (`renderer.compile`, que o
+  driver faz em paralelo), e a cada quadro se pergunta ao programa se terminou. Quem não terminou não é desenhado.
+  `ProgramasDoAtor` cuida da roupa; `Passada`, do que se desenha por cima do corpo (a tinta, o piscar, o contorno e a
+  transformação do Mago). A passada substitui o `overrideMaterial`, com uma cópia do material por tipo de malha e os
+  mesmos uniformes: enquanto o programa não chega, o corpo aparece sem o efeito.
+- **A estreia, uma por quadro.** Mesmo pronto, o primeiro desenho de um programa com cada formato de geometria custa de 70
+  a 100 ms no ANGLE (D3D11). As estreias entram numa fila e saem uma por quadro, num recorte de um pixel, a seguinte só
+  quando a placa acaba a anterior.
+- **Quem chega nunca é um vazio.** Enquanto a roupa nova compila, a pessoa aparece como o viajante de capuz que já servia
+  de corpo provisório, por no máximo 0,7 s; depois aparece com o que já está pronto. Os servos, as criaturas e os NPCs de
+  objeto não têm esse corpo e só surgem quando prontos, no mesmo limite. Quem já está à vista não some: só a peça nova espera.
+- **O shader da transformação ficou mais barato de compilar**: um padrão só, chamado num laço de um ou dois lados
+  (`uLados`), no lugar das cópias que o compilador abria. De 3,9 a 7,2 s para 0,3 s, com o mesmo custo de desenho e
+  diferença de no máximo 1/255 por ponto em 57 casos.
+- **A alvorada sem luz de cena.** A `SpotLight` saiu; o banho de luz no traje e a poça no chão são um material próprio, que
+  multiplica o que já está desenhado. O número de luzes da cena não muda mais com a chegada dele.
+- **O que faltava preparar no carregamento.** Os animais astrais só se mostram depois do `compileAsync` (até lá o Druida
+  continua no próprio corpo), e o rastro da lâmina tem uma malha vazia na cena desde o começo.
+- **A veste do servo em etapas.** Esculpir e fundir a veste levava 0,4 s numa tarefa só; agora há um quadro entre as
+  etapas, e a fusão procura cada osso uma vez, e não a cada vértice.
+
+**Sem o defeito.** A fumaça da Ira e a retorta já eram compiladas no carregamento; o que travava junto delas era a roupa.
+
+**O que resta.** Quando o Necromante chega com a horda, a montagem dos corpos na página (ler o modelo, medir, tecer o pano)
+ainda faz quadros de 150 a 300 ms por uns 3 s neste computador. Não é compilação. Sem a extensão
+`KHR_parallel_shader_compile`, o three diz que tudo está pronto, e a compilação volta ao desenho, como antes.
+
+**Conferir.** `?bench=mundo&chega=mago|necromante|golem|alvorada|aventureiro|alquimista|guerreiro[,…]&em=ms&cada=ms`
+(`src/bench/ensaio-chegada.ts`) põe alguém ao lado do jogador na hora marcada e mede os quadros em `window.__chegadas`;
+`&dupla=1` deixa o Mago com os dois elementos. Medidas em docs/BENCHMARKS.md.
+
+## D-239 — O Artífice e a tecnomagia (marco 63, 23/12/2026)
+
+**Pedido.** Uma classe que usa tecnomagia para criar equipamentos. O guia, com as regras inteiras e onde mora cada uma, é
+[ARTIFICE.md](ARTIFICE.md); aqui ficam as escolhas e o motivo delas.
+
+- **A peça é um corpo, não um campo da skill.** Plantada, a peça é uma entidade com `invocacao.tecno` (dono, peças,
+  integridade); vestida, ela mora em `tecno.pecas` de quem a veste. O mesmo estado serve ao Artífice e ao aliado, porque
+  tem dono e portador separados. Duas peças no mesmo portador, ou plantadas a até 1 célula, são um encaixe: ninguém aperta
+  um botão para isso, e não há estado de "encaixado" para sair de compasso.
+- **O que cada peça faz é dado** (`artifice.json`, gerado por `tools/artifice/`): os golpes são skills internas, e a
+  passiva é uma lista curta que o combate lê. Nada de `if` por peça.
+- **A ultimate é um equipamento** (exceção à invocação só de Necromante e Druida, decidida pelo usuário). A máquina é um
+  corpo que anda sozinho ou um que alguém veste, e passar de um para o outro não muda a vida nem o tempo dela. Quem veste
+  leva 10% do dano. Dura 12 s nas 21; o que separa uma da outra é a vida (50%, 70% ou 100% da do Artífice).
+- **Preferência do Artífice.** O R dele sempre vence; o aliado usa E. Enquanto a máquina volta, a vaga fica reservada.
+- **Runas próprias.** Cada peça tem a sua, com a porca sextavada no centro, e o encaixe junta meia runa de cada uma. A cor
+  é a do elemento da skill.
+- **O arremesso é o de telecinese que já existia** (`telecinese_arremesso`): a peça que acaba vira a pilha de destroços
+  de `destrocos-soltos.ts`, com prazo e elemento. A classe não ganhou arremesso próprio.
+- **Nome.** O estilo "Artífice" do Alquimista virou "Provedor". O id `artifice` continua sendo o dele; a classe é
+  `tecnoartifice`.
+
+**Balanceamento.** O dano dos construtos subiu para 112% (`danoConstrutoPct`), porque a classe vencia, mas devagar. O tiro
+bloqueado passou a sair inteiro da integridade da Barreira (`bloqueioPct`): com 40%, dois Artífices se bloqueavam por mais
+de 13 s, contra a meta de 6 a 10.
+
+**Desempenho.** Os modelos são feitos por código, e montar uma máquina custava centenas de milissegundos no quadro em que
+ela nascia. Agora o forno (`cena3d/artifice/forno.ts`) monta as peças em passos curtos, junta cada máquina numa malha só
+por parte móvel e guarda o resultado; quem conjura depois recebe uma cópia. A medida está em
+[BENCHMARKS.md](BENCHMARKS.md).
+
+**Fora.** Fabricar itens para a mochila, e os modelos da classe no atlas 2D: no celular e sem placa de vídeo, o Artífice
+aparece com o corpo do Alquimista.
+
 ## D-238 — O limite de armadilhas não trava mais o ataque (23/12/2026)
 
 **Problema.** A partir do nível 30, cada Salto para Trás do Arqueiro deixa uma armadilha de 20 s, sem olhar o limite do
@@ -7026,63 +7401,56 @@ vem de hordas de 5 ou mais, e cada classe é jogada de um jeito. O robô de duel
 (só o botão de detonar do Alquimista) nem a ultimate, e as classes de longe morriam no meio da horda.
 
 **Decisão.** Um robô novo, `BotDeEstilo` (`src/bench/bot-estilo.ts`), com um estilo por classe em `src/bench/estilos/`.
-Os estilos são os que o usuário descreveu; o do Necromante e os detalhes do Guerreiro são proposta desta entrega:
+A maior parte dos estilos é a que o usuário descreveu; o do Necromante, o do Artífice e os detalhes do Guerreiro são
+proposta desta entrega:
 
 - **Guerreiro**: vai para cima. Corre com a Marcha de Guerra, cai no meio do grupo com o Salto de Guerra, pula de um
   para o outro com a Arremetida e gira com dois ou mais em volta.
 - **Mago**: joga por turnos. Finca o totem, avança e solta tudo; sem skills, volta ao totem ou voa, e recua batendo de
   longe até dois terços da barra voltarem.
-- **Arqueiro**: kiting o tempo todo, em curva, a até 8 células do centro da horda. Em linha reta ele a espalhava, os
-  monstros desistiam e um quarto a um terço da luta ia embora voltando até eles. Para só para puxar a corda, porque a
-  flecha vai para onde o alvo estava na mira, e correndo de lado ela erra cerca de metade das vezes. Encostaram: salto
-  para trás, corda e, por último, camuflagem.
+- **Arqueiro**: kiting o tempo todo, em curva, para a horda não se espalhar nem desistir. Para só para puxar a corda.
+  Encostaram: salto para trás, corda e, por último, camuflagem. Abre com a Chuva de flechas onde a horda vai estar e,
+  cercado, dá um toque nela para derrubá-la em volta dele (D-247).
 - **Necromante**: atrás dos servos, com a mana guardada para a Seta de almas. Deixa um servo no Posto dos Mortos para
   trocar de lugar, troca de corpo com o mais longe e usa a névoa para sair do cerco e chegar à horda seguinte.
 - **Alquimista**: circunda a horda e intercala cada poção com um movimento, um deslize a cada dois Solves. Prepara,
   mistura diante de um grupo, arremessa, atrai ou repele os frascos, detona e bebe com menos de 60% da vida.
-- **Druida**: joga por turnos com as formas. Entra com o golpe, monta a quimera, solta cada animal logo depois para a
-  recarga correr e bate em volta do alvo sem parar. Guarda a Forma Primordial para quando a cura dela serve.
+- **Druida**: joga por turnos com as formas. Entra com o golpe, monta a quimera e fica em cada forma até ela acabar.
+  Persegue a rotação cheia: numa forma só, guarda a mana da próxima quimera e não deixa a forma acabar sem montá-la
+  (D-247). Guarda a Forma Primordial para quando a cura dela serve.
+- **Artífice**: fica a meia distância com o Canhão vestido e bate andando em volta da horda. Leva as outras peças para o
+  meio do bolo, desmonta em cima dele e devolve a sucata no Arremesso em Massa. Na máquina, entra no meio, alterna os dois
+  golpes e salta para quem está longe.
 
 As outras ultimates saem quando pegam três inimigos, ou todos os que restam. O robô decide 15 vezes por segundo.
 
-`npm run balancear:hordas` mede a luta (`tools/balanceamento/hordas.ts`): hordas seguidas a céu aberto, espalhadas como
-o gerador do Mundo faz, com a mana e as recargas passando de uma para a outra. O campo tem 256 × 256 células, como as
-menores regiões abertas do Mundo: o Arqueiro usa de 50 a 90 numa luta, e num campo de 44 × 30, o da primeira medida,
-passava mais de 40% dela encostado na parede.
+`npm run balancear:hordas` mede a luta (`tools/balanceamento/hordas.ts`): hordas seguidas a céu aberto, espalhadas como o
+gerador do Mundo faz, com a mana e as recargas passando de uma para a outra. O campo tem 256 × 256 células, como as
+menores regiões abertas do Mundo: num campo de 44 × 30, o Arqueiro passava mais de 40% da luta encostado na parede. Cada
+classe entra com a barra cheia (`tools/balanceamento/barras.ts`): as duas skills de classe iniciais e quatro comuns que
+combinam com ela. `--barra tipica` põe a barra das metas, com uma comum só, e `--chefe 64` mede também o primeiro chefe.
 
-**O que não mudou.** As metas de `npm run balancear` e o ritmo de XP seguem com o robô de duelo. Nenhum número de
-balanceamento mudou.
+**O que não mudou.** As metas de `npm run balancear` e o ritmo de XP seguem com o robô de duelo.
 
-**Medido** (Normal, equipamento raro, comuns do mesmo nível, média dos níveis 10, 30, 50 e 70, 48 hordas por tamanho, já
-com a correção das armadilhas do D-238; as horas são só de combate, do nível 1 ao 100, com o ritmo do Mundo):
+**Medido em 25/12/2026** (Normal, equipamento raro, comuns do mesmo nível, barra cheia, média dos níveis 10, 30, 50 e 70,
+96 hordas de cada tamanho por classe). Abates por minuto:
 
-| Classe | Duelo (robô antigo) | Horda de 5 | Horda de 7 | Mortes em 96 hordas | Do 1 ao 100 |
-|---|---|---|---|---|---|
-| Guerreiro | 22,6 | 17,0 | 23,4 | 1 | 21 a 29 h |
-| Alquimista | 17,4 | 15,8 | 18,5 | 0 | 27 a 34 h |
-| Mago | 24,1 | 17,2 | 17,6 | 0 | 27 a 29 h |
-| Arqueiro | 10,5 | 11,1 | 11,2 | 2 | 40 a 43 h |
-| Necromante | 12,9 | 8,3 | 8,2 | 0 | 60 a 62 h |
-| Druida | 17,7 | 8,6 | 7,8 | 0 | 66 a 71 h |
+| Classe | Horda de 5 | Horda de 7 | Média | Mortes em 192 hordas |
+|---|---|---|---|---|
+| Guerreiro | 27,8 | 31,6 | 29,7 | 0 |
+| Artífice | 24,7 | 29,4 | 27,0 | 0 |
+| Mago | 22,9 | 24,8 | 23,8 | 0 |
+| Druida | 20,3 | 22,7 | 21,5 | 0 |
+| Arqueiro | 21,1 | 20,5 | 20,8 | 0 |
+| Alquimista | 18,8 | 19,2 | 19,0 | 0 |
+| Necromante | 17,8 | 19,1 | 18,4 | 0 |
 
-As colunas de duelo e de horda são abates por minuto. O que se lê:
+Os números já contam a reta de dano por classe (D-246) e os ajustes da D-247. O do Mago é de antes de ele passar a começar
+com o Olho do ciclone no lugar da Lança errante, que entra na barra da medida: meça de novo antes de comparar.
 
-- **O ritmo do Mundo fica um pouco mais lento que o planejado.** A mediana das classes dá 34 a 39 h contra hordas; o
-  D-235 mira 32 h.
-- **A distância entre as classes continua** mesmo com cada uma jogando o seu estilo: a mais lenta leva cerca de três
-  vezes o tempo da mais rápida. O Druida acerta um inimigo por golpe, e o Necromante gasta a mana da Seta de almas mais
-  depressa do que ela volta.
-- **O Arqueiro não estava lento por falta de espaço.** O mesmo robô, no campo de 44 × 30, mata praticamente igual (11,6 e
-  11,8 por minuto); a diferença é que com espaço ele apanha mais de um terço a menos.
-- **O estilo salva as classes de longe.** No campo de 44 × 30, o robô antigo morria em 75 de 576 hordas, e o novo, em 3.
-
-Limites: a barra típica do simulador (três skills), sem elites nem chefes, sem a caminhada entre as hordas. O campo não
-tem árvores nem pedras, nem outra horda por perto, que no Mundo atrapalham quem recua. Com 12 hordas por nível, diferença
-menor que uns 2 abates por minuto num nível só é ruído.
-
-**Fora.** Aproximar o Druida, o Necromante e o Arqueiro das outras é decisão de balanceamento. A medida também achou um
-defeito do jogo, corrigido à parte no D-238: com 4 armadilhas no chão (o Salto para trás deixa uma a cada uso, a partir
-do nível 30), o Arqueiro não ataca até uma sumir.
+**Limites.** Sem elites nem chefes na horda, sem a caminhada entre uma e outra, sem árvores nem pedras no caminho. Entre
+duas rodadas com sementes diferentes, a média da classe varia até 1,2, e um ponto isolado (um nível e um tamanho), até 7,6:
+não julgue um ajuste por um nível só.
 
 ## D-236 — O tiro carregado do arco longo pousa no alvo (23/12/2026)
 
