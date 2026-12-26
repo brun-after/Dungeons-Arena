@@ -263,7 +263,7 @@ export function criarBarraHabilidades(
         if (s.custoIra !== undefined) {
           const etiqueta = ira ?? item.b.appendChild(document.createElement('span'));
           etiqueta.className = 'custo-ira';
-          etiqueta.textContent = '−' + String(s.custoIra) + ' PV';
+          etiqueta.textContent = String(s.custoIra);
         } else ira?.remove();
         const f = s.legenda && formulaDe(item.h.id);
         if (f && s.legenda) {

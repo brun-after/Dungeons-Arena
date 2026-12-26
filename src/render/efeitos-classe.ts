@@ -14,6 +14,7 @@ import type { EstadoJogo } from '../core/estado';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import type { Entidade, PontoVisual } from '../entities/entidade';
+import { GuerreiroEmParticulas } from './guerreiro-visual';
 import type { ControladorImpacto } from './impacto';
 import { corDaFuria, corDaVertente, presetDeImpacto } from './materiais';
 import type { SistemaParticulas } from './particulas';
@@ -48,8 +49,11 @@ export class EfeitosDeClasse {
   private readonly ultimo = new Map<string, number>();
   private readonly posicoes = new Map<string, PontoVisual>();
   private alternar = 0;
+  private readonly guerreiro: GuerreiroEmParticulas | null;
 
-  constructor(private readonly o: OpcoesEfeitosClasse) {}
+  constructor(private readonly o: OpcoesEfeitosClasse) {
+    this.guerreiro = o.mundo3d ? null : new GuerreiroEmParticulas(o.particulas, o.corElemento);
+  }
 
   private vez(chave: string, agoraMs: number, intervaloMs: number): boolean {
     if (agoraMs - (this.ultimo.get(chave) ?? -Infinity) < intervaloMs) return false;
@@ -73,7 +77,7 @@ export class EfeitosDeClasse {
       if (ev.tipo !== 'dano_direto' || !ev.habilidadeId?.startsWith('colisao_') || ev.dano <= 0) return;
       const ponto = pos(ev.alvoId);
       if (!ponto) return;
-      p.emitir('rachadura',ponto.x,ponto.y,0xf8bf7c);
+      if (!this.o.mundo3d) p.emitir('rachadura', ponto.x, ponto.y, 0xf8bf7c); // 26/12/2026 (D-254): na cena 3D, guerreiro3d.ts
       this.o.impacto.pedir('golpe',agora());
     });
     bus.on('impacto', (ev) => {
@@ -88,7 +92,7 @@ export class EfeitosDeClasse {
       const frenesi = (fonte.furia?.frenesiAteTick ?? 0) > ev.tick || (!!v?.frenesi && v.id === h.id && v.ate > ev.tick);
       // O rastro da lâmina (na cor da fúria) é do golpe de arma (efeitos-arma.ts); aqui, o que é só do Guerreiro.
       if (alvo && frenesi) p.emitir('brasas', alvo.x, alvo.y, corDaFuria(1, true));
-      if (h.id === SALTO && alvo) p.emitir('rachadura', alvo.x, alvo.y, corDaFuria(fracao, frenesi));
+      if (h.id === SALTO && alvo && !this.o.mundo3d) p.emitir('rachadura', alvo.x, alvo.y, corDaFuria(fracao, frenesi));
       // O tremor nos golpes fortes: as skills de classe (nem o básico nem as gerais) e os críticos.
       if (this.o.deClasse(fonte, h.id) || ev.critico) this.o.impacto.pedir('golpe', agora());
     });
@@ -127,6 +131,7 @@ export class EfeitosDeClasse {
       for (const [chave, ms] of this.ultimo) if (agoraMs - ms > 10_000) this.ultimo.delete(chave);
     }
     this.posicoes.clear();
+    this.guerreiro?.quadro(estado, agoraMs, posicao);
     for (const e of estado.entidades) {
       if (e.morto) continue;
       const onde = posicao(e);

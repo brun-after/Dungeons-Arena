@@ -3,6 +3,7 @@
 //   `&anda=1` ele dá voltas (o rastro da técnica); `&para=N` para de andar depois de N tiques
 //   `&auras=fisico,fogo,gelo`   um Guerreiro com cada elemento, na mesma postura
 //   `&golpe=redemoinho,brado`   as habilidades de classe em sequência, com bonecos em volta; `&golpe=basico` só os básicos
+//   `&alvo=goblin` troca os bonecos por esse inimigo parado, e `&vida=30` deixa os alvos com essa parte da vida (o Decreto)
 //   `&apaga=1` o efeito da postura acaba em dois segundos; `&ira=1` com o Frenesi; `&impulso=8` com a carga da Marcha; `&congela=N` para a simulação N tiques depois do começo
 
 import { marcarFrenesi } from '../combat/furia';
@@ -27,13 +28,13 @@ export interface EnsaioDoGuerreiro {
 
 export function ensaioDoGuerreiro(estado: EstadoJogo, ctx: ContextoSimulacao, conteudo: Conteudo, jogador: Entidade, params: URLSearchParams): EnsaioDoGuerreiro | null {
   const lista = (nome: string) => (params.get(nome) ?? '').split(',').filter(Boolean);
-  const classe = conteudo.classes.get('guerreiro'), boneco = conteudo.presets.get('boneco');
+  const classe = conteudo.classes.get('guerreiro'), boneco = conteudo.presets.get(params.get('alvo') ?? 'boneco');
   const golpes = lista('golpe'), n = Number(params.get('postura') ?? 0);
   if (!classe || !boneco || jogador.classeId !== 'guerreiro' || (!params.has('postura') && !golpes.length)) return null;
   const postura: Postura = n === 1 || n === 2 ? n : 0;
   const elemento = (id: string | null): PontaElemental => (id && conteudo.elementos.has(id as never) ? (id as PontaElemental) : 'fisico');
   const anda = params.get('anda') === '1', para = Number(params.get('para') ?? 0), congela = Number(params.get('congela') ?? 0);
-  const impulso = Number(params.get('impulso') ?? 0), ira = params.get('ira') === '1', apaga = params.get('apaga') === '1', inicio = estado.tick;
+  const impulso = Number(params.get('impulso') ?? 0), ira = params.get('ira') === '1', apaga = params.get('apaga') === '1', inicio = estado.tick, vida = Number(params.get('vida') ?? 100) / 100;
   const gente: { e: Entidade; aura: PontaElemental }[] = [{ e: jogador, aura: elemento(params.get('aura')) }];
   // Uma fila de lado na tela (a câmera olha a diagonal).
   for (const [i, id] of lista('auras').entries()) {
@@ -58,7 +59,7 @@ export function ensaioDoGuerreiro(estado: EstadoJogo, ctx: ContextoSimulacao, co
   for (const id of golpes) if (id !== 'basico') for (const { e } of gente) if (!e.habilidades.includes(id)) e.habilidades.push(id);
   const casa = gente.map(({ e }) => ({ x: e.x, y: e.y }));
   const manter = (t: number) => {
-    for (const { m, x, y } of lugares) Object.assign(m, { x, y, px: x, py: y, hp: m.hpMax, efeitos: [] });
+    for (const { m, x, y } of lugares) Object.assign(m, { x, y, px: x, py: y, hp: m.hpMax * vida, efeitos: [] });
     for (const { e, aura } of gente) {
       // O efeito fica aceso o ensaio inteiro (`&apaga=1` deixa acabar depois de dois segundos).
       Object.assign(marcial(e), { postura, aura, proxima: aura, efeitoDesde: inicio, efeitoAte: apaga ? inicio + 120 : estado.tick + 600 });

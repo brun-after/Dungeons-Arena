@@ -99,9 +99,10 @@ export class EfeitosDeHabilidade {
 
   // O frasco e a ultimate têm preparo, percurso e impacto na cena 3D. A
   // câmera de impacto, o áudio e os golpes comuns ainda usam a ficha real.
-  private readonly formaNaTela: BuscaHabilidade = chave => {
+  private readonly formaNaTela = (chave: string, autorId?: string) => {
     const h = this.o.habilidades(chave);
     if (h && this.o.retorta3d?.() && (formulaDe(h.id) || fenomenoDe(h.id))) return;
+    if (h && this.o.diretor.jaNo3d(h.id, autorId)) return; // 26/12/2026 (D-254)
     return h;
   };
 
@@ -119,7 +120,7 @@ export class EfeitosDeHabilidade {
     ligarGestos(bus, diretor, pos);
     ligarExtraordinarias(bus, diretor, estado, this.o.retorta3d);
     bus.on('acaoIniciada', ev => {
-      const h = this.formaNaTela(ev.chave);
+      const h = this.formaNaTela(ev.chave, ev.atorId);
       if (!h || !pos(ev.atorId) || h.circulo || h.passiva || h.fenomeno || h.tags.includes('ultimate')) return;
       // A própria reserva desenha a coleta e o disparo. Evita antecipar uma segunda área genérica.
       if (TELECINESE.has(h.id)) return;
@@ -205,7 +206,7 @@ export class EfeitosDeHabilidade {
   }
 
   private area(a: Area, viajou = false): void {
-    const h = this.formaNaTela(a.chave);
+    const h = this.formaNaTela(a.chave, a.atorId);
     if (!h) return;
     const proprio = h.politicaImpacto === 'proprio' || h.tipoArea === 'ao_redor';
     const de = viajou ? a.origem : this.posicoes.get(a.atorId) ?? a.origem;

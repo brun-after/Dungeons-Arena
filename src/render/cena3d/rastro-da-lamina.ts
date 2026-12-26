@@ -49,7 +49,7 @@ interface Lamina {
 
 const laminas = new WeakMap<THREE.Object3D, Lamina | null>();
 
-function laminaDe(arma: THREE.Object3D): Lamina | null {
+export function laminaDe(arma: THREE.Object3D): Lamina | null {
   const pronta = laminas.get(arma);
   if (pronta !== undefined) return pronta;
   arma.updateMatrixWorld(true);
