@@ -5,7 +5,7 @@
 // não é desenhado. Sem a extensão que responde a pergunta, o three diz que tudo está pronto e a compilação volta ao desenho.
 //   - Estreias: o que já pode ser desenhado, e a fila do primeiro desenho de cada programa;
 //   - ProgramasDoAtor: os programas da roupa de um ator, em pacotes, pedidos quando ela muda;
-//   - Passada: um material desenhado por cima do ator (a tinta, o piscar, o contorno, a transformação do Mago).
+//   - Passada: um material desenhado por cima do ator (a tinta, o piscar, a transformação do Mago).
 
 import * as THREE from 'three';
 import { daMalha, PACOTE, variante, versaoDe, type FilaDeProgramas, type Pacote, type Quem } from './fila-de-programas';
