@@ -7,6 +7,7 @@ import { CELULA_PX } from '../camera-calculo';
 import type { CenaVfx, P } from './cena';
 import type { QuadroExtraordinario } from './extraordinarias';
 import { entre, polar, TAU } from './formas-extraordinarias';
+import { desenharGesto, materiaDoRitual } from './gestos-rituais';
 import type { NomeTextura, Pincel } from './pincel';
 import { entalhe, esmaltes, ritmo } from './rito';
 
@@ -25,6 +26,7 @@ export function pintarRitual(c: CenaVfx, p: Pincel, q: QuadroExtraordinario, r: 
   const ang = Math.atan2(base.y - de.y, base.x - de.x);
   const raio = (q.raio || .62) * CELULA_PX;
   const plano = c.iso ? .5 : 1;
+  const projetar = (v: P & { h: number }) => acima(c.chao(v), v.h * CELULA_PX * (c.iso ? Math.sqrt(.75) : 1));
   const linha = (a: P, b: P, esp: number, cor: number, luz = true) => {
     p.esticar('feixe', a, b, esp, { cor, alpha, aditivo: luz });
   };
@@ -174,44 +176,46 @@ export function pintarRitual(c: CenaVfx, p: Pincel, q: QuadroExtraordinario, r: 
       break;
     }
     case 'onda':
-    case 'selo':
+    case 'selo': {
+      desenharGesto(q, r, f, {
+        fio(a, b, esp, cor) { linha(projetar(a), projetar(b), esp * 104, cor); },
+        lamina(a, b, esp) {
+          const u = projetar(a), v = projetar(b);
+          estampa('vertice', entre(u, v, .5), esp * 2.3, e.ouro,
+            Math.atan2(v.y - u.y, v.x - u.x) + Math.PI / 2, Math.hypot(v.x - u.x, v.y - u.y) / 27);
+        },
+        brilho(a, tam) { estampa('estrela', projetar(a), tam * 3, e.luz); },
+      });
+      adorno(acima(base, 13));
+      break;
+    }
     case 'terreno': {
       const n = simples ? 4 : f.cortes;
       for (let i = 0; i < n; i++) {
         const a = i * TAU / n + giro * .38;
         const v = c.chao(polar(q.ate, a, (q.raio || .62) * .83));
-        if (r.familia === 'onda') {
-          const ponta = acima(v, abertura * 24);
-          for (const s of [-1, 1]) curva(base, acima(entre(base, ponta, .48, 15 * s), 14), ponta, 6, s > 0 ? e.ouro : e.luz);
-        } else if (r.familia === 'selo') {
-          const k = polar(q.ate, a + TAU * 2 / n, (q.raio || .62) * .83);
-          linha(v, c.chao(k), 4, e.ouro);
-          estampa('vertice', v, .44, e.luz, a, .61);
-        } else {
-          const outro = c.chao(polar(q.ate, a + TAU / n, (q.raio || .62) * .83));
-          const topo = acima(entre(v, outro, .5), 44 * abertura);
-          const coluna = acima(v, 17 * abertura);
-          if (r.runa === 'veneno') {
-            estampa('cipo', coluna, 1.13, e.ouro, 0, 1.23 * abertura);
-            estampa('gota_viva', acima(coluna, 11 + pulso * 4), .67, e.luz, 0, .89);
-          } else if (r.runa === 'gelo') {
-            for (const s of [-1, 0, 1]) estampa('gelo', acima(coluna, 0, s * 7), 1.06, e.luz, s * .44, abertura * (1.72 - .49 * Math.abs(s)));
-          } else if (r.runa === 'fogo') {
-            estampa('basalto', coluna, .94, e.corpo, 0, 1.21 * abertura);
-            estampa('labareda', acima(coluna, 17), .78, e.luz, 0, 1.19 + .31 * Math.sin(i + tempo * 17));
-          } else if (r.runa === 'raio') {
-            for (const s of [-1, 1]) estampa('vertice', acima(coluna, 0, s * 4), .37, e.ouro, s * .22, 1.29 * abertura);
-            estampa('estrela', acima(coluna, 15), .44, e.luz);
-          } else estampa('dente', coluna, .76, e.ouro, 0, 1.45 * abertura);
-          for (const ponta of [v, outro]) {
-            if (r.runa === 'raio') p.esticar('fenda', acima(ponta, 28 * abertura), topo, 27, { aditivo: true, cor: e.ouro, alpha });
-            else if (r.runa === 'gelo') linha(acima(ponta, 17 * abertura), topo, 5, e.ouro);
-            else curva(ponta, acima(ponta, 41 * abertura), topo, 5, e.ouro);
-          }
+        const outro = c.chao(polar(q.ate, a + TAU / n, (q.raio || .62) * .83));
+        const topo = acima(entre(v, outro, .5), 44 * abertura);
+        const coluna = acima(v, 17 * abertura);
+        if (r.runa === 'veneno') {
+          estampa('cipo', coluna, 1.13, e.ouro, 0, 1.23 * abertura);
+          estampa('gota_viva', acima(coluna, 11 + pulso * 4), .67, e.luz, 0, .89);
+        } else if (r.runa === 'gelo') {
+          for (const s of [-1, 0, 1]) estampa('gelo', acima(coluna, 0, s * 7), 1.06, e.luz, s * .44, abertura * (1.72 - .49 * Math.abs(s)));
+        } else if (r.runa === 'fogo') {
+          estampa('basalto', coluna, .94, e.corpo, 0, 1.21 * abertura);
+          estampa('labareda', acima(coluna, 17), .78, e.luz, 0, 1.19 + .31 * Math.sin(i + tempo * 17));
+        } else if (r.runa === 'raio') {
+          for (const s of [-1, 1]) estampa('vertice', acima(coluna, 0, s * 4), .37, e.ouro, s * .22, 1.29 * abertura);
+          estampa('estrela', acima(coluna, 15), .44, e.luz);
+        } else estampa('dente', coluna, .76, e.ouro, 0, 1.45 * abertura);
+        for (const ponta of [v, outro]) {
+          if (r.runa === 'raio') p.esticar('fenda', acima(ponta, 28 * abertura), topo, 27, { aditivo: true, cor: e.ouro, alpha });
+          else if (r.runa === 'gelo') linha(acima(ponta, 17 * abertura), topo, 5, e.ouro);
+          else curva(ponta, acima(ponta, 41 * abertura), topo, 5, e.ouro);
         }
       }
-      if (r.familia === 'selo') p.desenhar('glifo', base.x, base.y, { sx: raio / 22, plano, rot: -giro, cor: e.luz, aditivo: true, alpha });
-      adorno(r.familia === 'selo' ? base : centro);
+      adorno(centro);
       break;
     }
     case 'fio': {
@@ -251,8 +255,8 @@ export function pintarRitual(c: CenaVfx, p: Pincel, q: QuadroExtraordinario, r: 
   }
   const n = simples ? 2 : f.cortes;
   for (let i = 0; i < n; i++) {
-    const v = linear ? entre(de, base, (i + .5) / n) : c.chao(polar(q.ate, giro + i * TAU / n, (q.raio || .62) * .77));
-    motivo(v, i, .71 + .31 * entalhe(r.semente, i), i % 3 === 1 ? r.secundaria : r.runa);
+    const ponto = materiaDoRitual(q, r, f, i, n);
+    motivo(projetar(ponto), i, .71 + .31 * entalhe(r.semente, i), i % 3 === 1 ? r.secundaria : r.runa);
   }
   if (impacto) estampa('clarao', base, 2.7, e.luz, 0, 1.61, true, .6);
 }

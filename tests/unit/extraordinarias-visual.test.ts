@@ -40,7 +40,7 @@ function preparar(tresD: boolean, reduzido = !tresD) {
     diretor.quadro(ms);
     return espacoDo(mundo).extraordinarias;
   };
-  return { diretor, emitir, quadro, pedidos, alvo };
+  return { diretor, emitir, quadro, pedidos, alvo, mundo };
 }
 
 const tipos = ['floresta', 'supernova', 'retorno', 'pacto', 'fortaleza', 'coroa'] as const;
@@ -134,6 +134,35 @@ function gravura(ritual: RitualVisual, t = .41, simples = false, fase: EventoExt
 }
 
 describe('rituais de fusão', () => {
+  it.each([true, false])('muda a silhueta mesmo com a mesma runa, doação e semente (reduzido %s)', simples => {
+    const gestos = ['chuva', 'nova', 'leque', 'detonar', 'explosao', 'marca', 'prisao', 'amarra', 'maldicao'] as const;
+    for (const fase of ['inicio', 'impacto'] as const) {
+      const formas3d = new Set<number>(), formas2d = new Set<string>();
+      for (const gesto of gestos) {
+        const familia = ['marca', 'prisao', 'amarra', 'maldicao'].includes(gesto) ? 'selo' : 'onda';
+        const ritual: RitualVisual = { ...receita, familia, gesto };
+        formas3d.add(gravura(ritual, .45, simples, fase));
+        const pixi = preparar(false, simples);
+        pixi.emitir('procedural', fase, { ritual, duracaoMs: 1000 });
+        pixi.quadro(450);
+        const tracos = pixi.mundo.children.flatMap(c => c.children.flatMap(camada =>
+          camada.children.map(s => [s.x, s.y, s.rotation, s.scale.x, s.scale.y])));
+        expect(tracos.length).toBeGreaterThan(3);
+        expect(tracos.flat().every(Number.isFinite)).toBe(true);
+        formas2d.add(JSON.stringify(tracos));
+        pixi.diretor.destruir();
+      }
+      expect(formas3d.size).toBe(gestos.length);
+      expect(formas2d.size).toBe(gestos.length);
+    }
+  });
+
+  it('mostra a doação dentro da mesma família e distingue amparo de drenagem no impacto', () => {
+    const r: RitualVisual = { ...receita, familia: 'onda', gesto: 'nova', doacao: 'onda', runa: 'trevas' };
+    expect(gravura({ ...r, gestoDoado: 'chuva' })).not.toBe(gravura({ ...r, gestoDoado: 'nova' }));
+    expect(gravura({ ...r, aliados: true }, .44, true, 'impacto')).not.toBe(gravura(r, .44, true, 'impacto'));
+  });
+
   it('preserva todas as faces com oito impactos densos e 48 sinais reduzidos e limpa o quadro seguinte', () => {
     const cena = new Scene();
     const fx = new Extraordinarias3d(cena, () => 0);
