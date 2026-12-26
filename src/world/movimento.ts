@@ -1,3 +1,4 @@
+import { emSalto, emMarcha, depoisDoPasso } from '../combat/guerreiro/estado';
 import { balancoDaCorda, curvarCorda, LIMITE_DA_CORDA } from '../combat/balanco';
 import { curvarDeslize, prolongarRio } from '../combat/deslize-prata';
 import { ehDragao, porteDoDragao } from './porte-dragoes';
@@ -28,7 +29,6 @@ import { andarNaTravessia, iniciarTravessia } from './escalar';
 // - a célula ocupada (`x`, `y`) é o arredondamento da posição, e as regras por célula seguem iguais: ao mudar de
 //   célula saem o evento `moveu`, a regeneração por célula andada e o cruzar com inimigo.
 // Só soma, produto, divisão e raiz: o cliente (predição) e o servidor chegam ao mesmo lugar.
-
 import type { Celula, Dir8 } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -212,7 +212,9 @@ export function moverEntidades(
   const grade = new GradeDeCorpos(estado.entidades);
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
     if (e.bonecoAte || e.quedaPortal || e.sono) { desembarcar(e); pararMovimento(e); continue; }
+    const x0=e.px, y0=e.py, salto=emSalto(e);
     integrarEntidade(e, estado, ctx, saida, dtMs, grade);
+    if (salto || e.guerreiro || emMarcha(e)) depoisDoPasso(e,estado.tick,x0,y0,salto);
     grade.atualizar(e);
   }
 }

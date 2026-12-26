@@ -39,6 +39,7 @@ import { runaDoElemento } from './runas-elementos';
 import { CELULA_PX } from './camera-calculo';
 import type { PontoVisual } from './interpolacao';
 import { MODELO_JOGADOR } from './classes-jogaveis';
+import { desenharGuerreiro, poseGuerreiro, iraVisivel } from './guerreiro-visual';
 import { centroDaCelula, type Projecao } from './projecao';
 import { equipamento3d } from './adornos';
 import { existeArma3d, existeAtlas, type AtlasDePersonagens } from './personagens-3d';
@@ -372,6 +373,7 @@ export class CamadaEntidades {
       });
       this.tecnomagia.desenhar(m, e, ctx, { x: p.x + ox, y: p.y + oy }, ajuste?.alturaPx ?? 0, tickVisual, agoraMs);
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
+      desenharGuerreiro(m, e, proj, pt, tickVisual, agoraMs, reduzido, this.o.corElemento);
       m.posturas.atualizar(e.morto ? [] : e.efeitos, tickVisual, m.topo, andando, reduzido, agoraMs);
       if (ajuste?.travessia?.classe === CLASSE_DESCONEXAO && m.raiz.visible) this.o.vivos?.desfazer?.(ajuste.travessia, m.escalaAtlas);
       desenharCorpoElemental(m, voo, ctx, proj, c, pt);
@@ -492,16 +494,18 @@ export class CamadaEntidades {
     const esquerda = !!m.maoSecundaria;
     const golpe = { preparo: golpeando ? null : m.preparoAcao, desdeMs: golpeando ? ataqueMs : null, comPreparo, variacao: m.golpes, habilidade, esquerda, conjuraMs: m.conjuraMs };
     const golpeado = q.ajuste?.golpeado ? { desdeMs: q.agoraMs - q.ajuste.golpeado.desdeMs, forte: q.ajuste.golpeado.forte, variacao: q.ajuste.golpeado.variacao } : undefined;
-    const ira = !e.morto && m.raiz.visible && emFrenesi(e, q.tick);
+    const ira = !e.morto && m.raiz.visible && (emFrenesi(e, q.tick) || iraVisivel(e,q.tick));
     const movimento = e.morto ? undefined : e.movimentoClasse?.modo;
     const orientacao = anguloDoControle(m.angulo,q.instanteRetorta);
     const vivo = emVivo && this.o.vivos
       ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, orientacao, golpe), golpeado, retorta: e.retorta,
+        ...(poseGuerreiro(e,q.tick) && { posturaGuerreiro: e.guerreiro?.postura ?? 0 }),
         instanteRetorta: q.instanteRetorta, deslize: q.ajuste?.deslize, quique: q.ajuste?.quique,
       }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: e.quedaPortal ? -80*Math.max(0,1-(e.quedaPortal.fim-q.tick)/180) : q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
         travessia: q.ajuste?.travessia, jogador: e.arquetipo === 'jogador', druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
         ...(e.sono && { deitarMs: msDe(q.tick-e.sono.inicio) }), ...(e.invocacao?.necromancia && { almaMs: msDe(q.tick - e.invocacao.criadoTick) }),
         astral: movimento?.astral, impulso: movimento?.impulso, impulsoMs: q.ajuste?.desdeMs ?? 0,
+        marcial: poseGuerreiro(e, q.tick),
         ira: ira ? { basico: !!habilidade && ehBasico(e, habilidade), reduzido: q.reduzido } : undefined,
         rastro: m.golpe && RASTRO_DE_PERTO.has(m.golpe) ? (ira ? COR_FRENESI : m.corRastro) : null }) // D-221: a cena 3D põe no lugar
       : null;

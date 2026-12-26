@@ -4,7 +4,8 @@
 import { encarnacaoDe, restanteEncarnacaoMs, type ElementoEncarnado } from '../combat/encarnacao';
 import { sobrecargaDe } from '../combat/sobrecarga';
 import { cargasAtivas, DESCARGAS, disparo, GATILHOS, subclasseDe } from '../progression/subclasses';
-import { fracaoFuria } from '../combat/furia';
+import { POSTURAS, impulso, emMarcha } from '../combat/guerreiro/estado';
+import { temFuria, fracaoFuria } from '../combat/furia';
 import { fracaoMira } from '../combat/mira';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
@@ -19,6 +20,16 @@ export interface BarraClasse {
   fracao: number;
   /** Marco 62 (D-225): o elemento que pinta a barra da sobrecarga. */
   elemento?: ElementoEncarnado;
+}
+
+function resumoDaPostura(j: Entidade, tick: number) {
+  const nome = (a = 'fisico') => a === 'fisico' ? 'Físico' : a === 'psiquico' ? 'Psíquico' : a.charAt(0).toUpperCase() + a.slice(1);
+  const g = j.guerreiro;
+  const carga = impulso(j,tick);
+  const partes = [POSTURAS[g?.postura ?? 0], nome(g?.aura) + ' → ' + nome(g?.proxima)];
+  if (emMarcha(j)) partes.push('Marcha');
+  if (carga > 0) partes.push('Impulso ' + String(Math.ceil(carga)) + '/8');
+  return partes.join(' · ');
 }
 
 export interface IdentidadeClasse {
@@ -53,7 +64,7 @@ export function identidadeDaClasse(ctx: ContextoSimulacao, j: Entidade | undefin
   const n = s && vivo(j) ? cargasAtivas(j, s, tick) : 0;
   const estilo = s && s.grau >= 45 ? s.caminho.recurso + ' ' + String(n) + '/' + String(s.max) : '';
   return { barra, ...(estilo && s && { estilo: { texto: estilo, cheio: n === s.max,
-    dica: s.estilo.nome + ' · ' + GATILHOS[s.caminho.gatilho] + ' · Descarga em ' + DESCARGAS[disparo(s.estilo.id)] } }), encarnacao: encarnacaoDe(j), encarnacaoS: Math.ceil(restanteEncarnacaoMs(j, tick) / 1000), forma: textoDaTecnomagia(ctx, j, tick) ?? textoDaForma(j, tick) };
+    dica: s.estilo.nome + ' · ' + GATILHOS[s.caminho.gatilho] + ' · Descarga em ' + DESCARGAS[disparo(s.estilo.id)] } }), encarnacao: encarnacaoDe(j), encarnacaoS: Math.ceil(restanteEncarnacaoMs(j, tick) / 1000), forma: temFuria(j) ? resumoDaPostura(j, tick) : textoDaTecnomagia(ctx, j, tick) ?? textoDaForma(j, tick) };
 }
 
 /** 09/11/2026 (D-143): a contagem de invocações do Necromante, ao lado da vida (null nas outras classes). */

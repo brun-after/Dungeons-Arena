@@ -27,6 +27,8 @@ export interface EstadoBotao {
   /** Fração restante da forma ou do círculo ativo, independente da recarga. */
   duracao?: number;
   semMana: boolean;
+  postura?: number;
+  custoIra?: number;
   mana?: number;
   economia?: number;
   maximo?: boolean;
@@ -241,7 +243,7 @@ export function criarBarraHabilidades(
           item.duracao = duracao;
         }
         // 05/12/2026 (D-215): a dica entra na chave (a do círculo no chão muda com a carga, sem trocar o ícone).
-        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.outra?.id ?? s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}/${s.ligada === true}/${s.guia ?? ''}/${s.legenda ?? ''}/${s.tempo ?? ''}/${s.mana ?? 0}/${s.economia ?? 0}/${s.maximo === true}`;
+        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.outra?.id ?? s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}/${s.ligada === true}/${s.guia ?? ''}/${s.legenda ?? ''}/${s.tempo ?? ''}/${s.mana ?? 0}/${s.economia ?? 0}/${s.maximo === true}/${s.custoIra ?? ''}/${s.postura ?? ''}`;
         if (chave === item.ultimo) continue;
         const [, , iconeAntes = ''] = item.ultimo.split('/');
         item.ultimo = chave;
@@ -249,6 +251,14 @@ export function criarBarraHabilidades(
           if (s.guia) item.b.dataset.guia = s.guia;
           else delete item.b.dataset.guia;
         }
+        if (s.postura!==undefined) item.b.dataset.marcial=String(s.postura);
+        else delete item.b.dataset.marcial;
+        const ira = item.b.querySelector('.custo-ira');
+        if (s.custoIra !== undefined) {
+          const etiqueta = ira ?? item.b.appendChild(document.createElement('span'));
+          etiqueta.className = 'custo-ira';
+          etiqueta.textContent = '−' + String(s.custoIra) + ' PV';
+        } else ira?.remove();
         const f = s.legenda && formulaDe(item.h.id);
         if (f && s.legenda) {
           if (item.b.dataset.legenda !== s.legenda) {
@@ -271,7 +281,7 @@ export function criarBarraHabilidades(
           mana.classList.toggle('com-desconto', !!s.economia);
           mana.classList.toggle('desconto-maximo', !!s.maximo);
         }
-        const dica = [s.dica, s.mana && String(s.mana) + ' de mana', s.economia && 'Variedade · economia de ' + String(s.economia)].filter(Boolean).join(' · ');
+        const dica = [s.dica, s.custoIra!==undefined && (String(s.custoIra)+' de vida · consome o Frenesi'), s.mana && String(s.mana) + ' de mana', s.economia && 'Variedade · economia de ' + String(s.economia)].filter(Boolean).join(' · ');
         if (item.b.title !== dica) {
           item.b.title = dica;
           if (dica) item.b.setAttribute('aria-description', dica);

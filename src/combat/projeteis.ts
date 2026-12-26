@@ -1,3 +1,4 @@
+import { interceptarMarcial } from './guerreiro/campos';
 import { atravessarCampos, camposDeTiro, freioDoTiro } from './artifice/defesa';
 import { impactoDaPonta } from './flechas';
 import { moldarTerra } from './relevo-temporario';
@@ -86,6 +87,7 @@ export function lancarProjetil(
       restante: Math.max(distancia, carregado?.alcance ?? 0) + FOLGA,
       velocidade: hab.velocidadeProjetil,
       ...(fonte.varianteEstilo && { varianteEstilo: fonte.varianteEstilo }), ...(fonte.poderesEstilo && { poderesEstilo: fonte.poderesEstilo }),
+      ...(fonte.marcial && { marcial: fonte.marcial }),
       bonusAtributo: fonte.bonusAtributo,
       carisma: fonte.carisma,
       multRolagem: fonte.multRolagem,
@@ -170,6 +172,8 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
   const restantes: Projetil[] = [];
   const campos = camposDeTiro(estado, ctx); // Marco 63 (D-239): o ruído, os domos e as lentes do Artífice.
   // Os criados no meio do passo (ricochetes, o irmão do divisor, os estilhaços) entram no fim e andam no mesmo tick.
+  const barreiras = estado.projeteis.length && estado.entidades.filter(e => e.guerreiro?.campos?.some(c =>
+    c.tipo === 'parede' || ((c.tipo === 'giro' || c.tipo === 'corte') && c.golpe?.postura === 1)));
   for (const p of estado.projeteis) {
     let distancia = (p.velocidade * dtMs * (campos ? freioDoTiro(estado, ctx, campos, p) : 1)) / 1000;
     let interceptacao: { interceptadoPor: string; defesa?: string } | undefined;
@@ -233,6 +237,13 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       // Marco 24 (D-095): o tiro cheio do Arqueiro deixa fogo e cura aliados no caminho, conforme a sintonia.
       if (p.carregado) noCaminhoDoTiroCheio(estado, ctx, p, cx, cy, saida);
       const noAr = (!!variacao && aindaNoAr(p, variacao)) || noArDaEntrega(ctx, p, hab);
+      const barreiraMarcial = !noAr && barreiras && barreiras.length && interceptarMarcial(estado,ctx,saida,p,cx,cy,barreiras);
+      if (barreiraMarcial) {
+        interceptacao={interceptadoPor:barreiraMarcial.id};
+        fim='parede';
+        break;
+      }
+
       // Marco 26 (D-113): o tiro do lado do jogador quebra o quebrável no caminho e para nele (o que atravessa segue).
       if (!noAr && quebrouNoCaminho(estado, ctx, p, cx, cy, saida) && !p.atravessa && !variacao?.retorna) {
         fim = 'acertou';

@@ -1,3 +1,5 @@
+import { custoIra, NOMES } from '../combat/guerreiro/estado';
+import { emFrenesi, temFuria } from '../combat/furia';
 import { criarCliquesDoMapa } from './cliques-do-mapa';
 import { acaoMontaria } from './montaria-druida'; import { teclaDaAcao as nomeDaTecla } from './nome-tecla';
 import { acaoTecnomagia, botaoDaObra, botaoDaTecnomagia, ligarAvisosDaTecnomagia } from './tecnomagia';
@@ -97,7 +99,6 @@ import { prepararAmbiente } from '../render/cena3d/ambiente3d';
 import { criarGolpeNoQuebravel } from './golpe-quebravel';
 import { criarBotaoCentralizar } from './botao-centralizar';
 import { criarEntradaDaCena, type EntradaDaCena } from './entrada-da-cena';
-
 export interface OpcoesCena {
   raiz: HTMLElement;
   entrada?: EntradaDaCena | null;
@@ -660,6 +661,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
           ...(retorta.botao(estado,j,h) ?? modoDoCirculo(estado, j, h)),
           ...formaDaSkill(ctx, j, h, estado.tick),
           ...botaoDaFlecha(j, h),
+          ...(temFuria(j) && NOMES[h.id] && { dica: (NOMES[h.id]?.[j.guerreiro?.postura??0]??h.nome)+' · '+h.nome, postura:j.guerreiro?.postura??0, ...(emFrenesi(j,estado.tick) && { custoIra:custoIra(j.hp) }) }),
           ...botaoDoMago(estado, j, h), ...botaoDaTecnomagia(estado, ctx, j, h),
         };
       });

@@ -600,6 +600,14 @@ function corrigirRecargasDeMovimento(estado: EstadoJogo, conteudo: Conteudo): Es
     if (!ehObjeto(e) || !e.bolsa || !e.movimentoClasse) return e;
     const mc = e.movimentoClasse;
     const cargas = new Map(Object.entries(mc.cargas));
+    if (e.bolsa.classeId==='guerreiro') {
+      cargas.delete('arremetida');
+      for(let i=0;i<3;i++){
+        const chave='postura_guerreiro_'+String(i);
+        const prazo=cargas.get(chave)?.[0];
+        if (!prazo || prazo<=tick || prazo>tick+ticksDe(6000)) cargas.delete(chave);
+      }
+    }
     for (const m of conteudo.movimentos.get(e.bolsa.classeId) ?? []) {
       const fins = cargas.get(m.id);
       if (!Array.isArray(fins) || !fins.length) continue;
@@ -611,6 +619,7 @@ function corrigirRecargasDeMovimento(estado: EstadoJogo, conteudo: Conteudo): Es
       else cargas.delete(m.id);
     }
     const movimentoClasse = { ...mc, cargas: Object.fromEntries(cargas) };
+    if (movimentoClasse.ativo==='arremetida') movimentoClasse.ativo='posturas';
     if (mc.modo && mc.modo.desdeTick > tick) delete movimentoClasse.modo;
     return { ...e, movimentoClasse };
   });

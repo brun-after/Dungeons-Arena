@@ -98,7 +98,7 @@ export type Comando =
   /** Marco 40 (13/11/2026, D-164): usa o movimento da classe (Shift), no rumo pedido (±1000) ou no de agora. */
   // D-172: `botao` escolhe o movimento (0 o principal, no Shift; 1 e 2 os outros, no V e no X (D-186), do de menor recarga ao
   // de maior); sem ele, o movimento ativo.
-  | { t: 'movimentoClasse'; dx?: number; dy?: number; alvo?: Celula; botao?: number }
+  | { t: 'movimentoClasse'; dx?: number; dy?: number; alvo?: Celula; botao?: number; postura?: number }
   /** A Chegada já lançada. O vetor do mouse é opcional e não muda a caminhada depois da corda. */
   | { t: 'controlarCorda'; manter: boolean; dx?: number; dy?: number }
   /** Corrige somente o rumo do Deslizamento já em curso. */

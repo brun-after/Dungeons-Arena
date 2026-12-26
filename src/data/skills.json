@@ -828,7 +828,7 @@
       },
       "variantes": {
         "frenesi": {
-          "texto": "+1 de raio, e puxa 1 célula para dentro",
+          "texto": "+1 de raio. A postura amplia os cortes, reflete projéteis ou arremessa o grupo",
           "raio": 1,
           "alcance": 1,
           "efeitos": [
@@ -5249,7 +5249,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "Em Frenesi, a provocação dura 30% mais",
+          "texto": "A duração do decreto e do enfraquecimento aumenta 30%",
           "duracaoPct": 30
         },
         "4": {
@@ -5275,7 +5275,7 @@
       },
       "variantes": {
         "frenesi": {
-          "texto": "Alcance de 5 células, e o bônus sobe para +25%",
+          "texto": "Alcance de 5 células. A postura encadeia execuções, protege o grupo ou marca inimigos próximos",
           "raio": 2,
           "alcance": 2,
           "trocar": [

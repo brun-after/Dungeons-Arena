@@ -1,6 +1,7 @@
 // O Guerreiro vai para cima (23/12/2026, D-237): corre com a Marcha, entra no meio do bolo com o Salto de Guerra (que
-// atordoa em volta da queda) e pula de um inimigo para o outro com a Arremetida. Cercado, gira. Não recua.
+// atordoa em volta da queda) e guarda a posição. Cercado, gira. Não recua.
 
+import { chavePostura } from '../../combat/guerreiro/estado';
 import { escolherAlvo, irAte, melhorSkill, suporte, type Estilo, type Plano } from './estilo';
 import { andar, PARAR, rumoAte } from './rumos';
 import type { Visao } from './visao';
@@ -23,13 +24,17 @@ export class EstiloGuerreiro implements Estilo {
     const bolo = v.bolo();
     if (!bolo || !v.maoLivre) return null;
     const d = v.celulas(bolo);
+    const atual = v.eu.guerreiro?.postura ?? 0;
+    const postura = v.eu.hp < v.eu.hpMax * .5 ? 1 : v.perto >= LONGE ? 2 : 0;
+    if (postura !== atual && (v.eu.movimentoClasse?.cargas[chavePostura(postura)]?.[0] ?? 0) <= v.tick)
+      return { t: 'movimentoClasse', botao: 0, postura } as const;
     if (v.perto >= LONGE) return v.mover('marcha_de_guerra', { rumo: rumoAte(v.eu, bolo) });
     // O salto cai em cima do bolo; correndo, vai mais longe.
     if (d >= 2 && d <= v.alcanceDoMovimento('salto_de_guerra') + 1) {
       const salto = v.mover('salto_de_guerra', { alvo: bolo });
       if (salto) return salto;
     }
-    return v.perto >= 2 ? v.mover('arremetida', { alvo: bolo }) : null;
+    return null;
   }
 
   private bater(v: Visao) {

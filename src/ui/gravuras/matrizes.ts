@@ -173,7 +173,7 @@ export const TECNICAS: Catalogo = {
   circulo_espelho: ['orbes','par','espelho','fisico'], circulo_natureza: ['alvo','dardo','chama','fogo'],
   liberar_circulo: 'explosao', solve_et_coagula: 'frasco', caminho_de_prata: 'mare', vestir_filo: ['salto','queda','explosao','fogo'],
   voo_arcano: 'asas', acelerar: 'perna', ancora_runica: 'ancora', chegada: 'portal', salto_atras: 'salto',
-  camuflagem: 'manto', salto_de_guerra: 'salto', arremetida: 'punho', marcha_de_guerra: 'bota',
+  camuflagem: 'manto', salto_de_guerra: 'salto', posturas: 'punho', marcha_de_guerra: 'bota',
   forma_de_nevoa: 'nevoa', troca_de_corpo: 'mascara', posto_dos_mortos: 'tumulo', disparada: 'perna',
   salto_druida: 'salto', esquiva: 'bota',
   forma_revoada: 'corvo', peca_revoada: ['corvo','reacao','manto'],

@@ -527,6 +527,25 @@ export class ElencoVivo {
     if (g?.esquerda && (deGolpe || base === 'conjurar')) espelharBracos(a.esqueleto);
     if (gesto) posarGesto(a.ossos,p,gesto);
     posarBracoDeApoio(a.ossos,p,deGolpe || base === 'conjurar');
+    // Sobre a pose amostrada neste quadro. Deixe o clipe controlar as mãos ao atacar.
+    if (p.posturaGuerreiro !== undefined && (p.estado === 'parado' || p.estado === 'andar' || p.estado === 'correr')) {
+      const postura = p.posturaGuerreiro;
+      const direito = a.esqueleto.getBoneByName('upperarm_r');
+      const esquerdo = a.esqueleto.getBoneByName('upperarm_l');
+      const tronco = a.esqueleto.getBoneByName('spine_02');
+      if (postura === 0) {
+        direito?.rotateZ(-.27);
+        tronco?.rotateY(-.11);
+      } else if (postura === 1) {
+        esquerdo?.rotateX(.35);
+        a.esqueleto.getBoneByName('lowerarm_l')?.rotateZ(.42);
+        direito?.rotateZ(-.12);
+      } else {
+        tronco?.rotateY(.19);
+        direito?.rotateX(-.23);
+        esquerdo?.rotateX(.19);
+      }
+    }
     if(a.folios.length) {
       const abertura=g?.desdeMs!=null ? Math.max(0,1-g.desdeMs/410) : Math.min(1,(g?.preparo ?? p.fracao)*1.8);
       const amplitude=0.80+0.15*Math.abs(gesto?.[4] ?? 0);

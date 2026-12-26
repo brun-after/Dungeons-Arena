@@ -56,6 +56,16 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?:
   delete p.concentracaoArcana;
   delete p.auraFracoes;
   delete p.auraCuraFracao;
+  delete p.bastiaoAte;
+  delete p.travaMarcial;
+  delete p.ordemMarcial;
+  delete p.protecaoMarcial;
+  delete p.vulneravelMarcial;
+  if (p.guerreiro) p.guerreiro = { postura: p.guerreiro.postura, aura: p.guerreiro.aura, proxima: p.guerreiro.proxima };
+  delete p.protecaoMarcial;
+  delete p.ordemMarcial;
+  delete p.travaMarcial;
+  delete p.bastiaoAte;
   delete p.furia;
   delete p.encarnacao;
   delete p.encarnacaoAteTick;

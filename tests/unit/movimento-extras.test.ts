@@ -257,13 +257,14 @@ describe('movimento da classe: o que cada mecânica faz (D-168)', () => {
     expect(b.estado.entidades.some((e) => e.invocacao?.comportamento === 'isca')).toBe(false);
   });
 
-  it('a Arremetida vai para o ponto mirado, não para onde o Guerreiro olha', () => {
+  it('o Guerreiro troca a postura sem deslocar o personagem', () => {
     const c = cena('guerreiro');
-    c.ativar('arremetida');
+    c.ativar('posturas');
     c.j.olhando = 'E';
-    c.passo([{ t: 'movimentoClasse', alvo: { x: 2, y: 1 } }], 400);
-    expect(c.j.x).toBe(2);
-    expect(c.j.y).toBeLessThan(5);
+    const {x,y}=c.j;
+    c.passo([{ t: 'movimentoClasse', botao: 0, postura: 2 }], 400);
+    expect(c.j.guerreiro?.postura).toBe(2);
+    expect({ x:c.j.x,y:c.j.y }).toEqual({x,y});
   });
 
   it('no nível 30, a queda do Salto de Guerra leva o Físico (dano bruto) e o Salto para Trás deixa a armadilha', () => {

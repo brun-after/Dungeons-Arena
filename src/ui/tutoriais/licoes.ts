@@ -138,13 +138,13 @@ export const cursos = {
   guerreiro: {
     mecanicas: [
       iniciais.redemoinho, iniciais.investida_de_escudo,
-      { id:'furia', titulo:'Lute dentro da aura', alvo:'barra', treino:['investida_de_escudo','redemoinho'],
-        texto:'Alcance a linha de frente com Investida brutal e use Redemoinho de perto. Entre as habilidades, mantenha os básicos para recuperar vida e encher a fúria. Com a barra cheia, suas curas dobram.' },
+      { id:'furia', titulo:'Prepare sua aura', alvo:'barra', treino:['investida_de_escudo','redemoinho'],
+        texto:'Use uma habilidade comum para preparar o elemento. Abra Posturas e escolha Ofensiva, Defensiva ou Técnica. Só básicos com arma corpo a corpo aplicam a aura ofensiva. Com Frenesi, a próxima habilidade de classe gasta a barra e 20% da vida atual.' },
     ],
     planos: [
       { id:'frente', titulo:'Enfrentar o grupo', alvo:'barra', treino:['redemoinho'], texto:'Espere os inimigos se aproximarem antes de usar Redemoinho. Quanto mais alvos a aura atingir, mais vida você recupera.' },
-      { id:'duelo', titulo:'Perseguir um alvo', alvo:'movimento', texto:'Mire a Arremetida na rota de fuga do adversário. Fique ao lado dele e intercale habilidades com básicos para manter a fúria.' },
-      { id:'guarda', titulo:'Proteger a retaguarda', alvo:'barra', treino:['investida_de_escudo'], texto:'Espere perto de um aliado. Use Investida brutal contra quem passar pela linha de frente e volte para perto da equipe.' },
+      { id:'duelo', titulo:'Perseguir um alvo', alvo:'movimento', texto:'Use Marcha de Guerra e percorra quatro células para chegar a oito de Impulso. O Salto preserva a carga. Caminhar sem Marcha não gera Impulso.' },
+      { id:'guarda', titulo:'Proteger a retaguarda', alvo:'barra', treino:['investida_de_escudo'], texto:'Escolha Defensiva e intercepte avanços. Do dano do elemento escolhido, 75% vira cura. Para dano físico, 25% vira cura. Use Técnica para deixar um rastro que afeta perseguidores.' },
     ], estilos:['carniceiro','baluarte'],
   },
   necromante: {

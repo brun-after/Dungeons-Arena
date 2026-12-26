@@ -267,7 +267,8 @@ export function lerComando(v: unknown): Comando | null {
       if (v.alvo !== undefined && !alvo) return null;
       // D-172: o botão (0 a 2) é opcional.
       if (v.botao !== undefined && !(inteiro(v.botao) && v.botao >= 0 && v.botao <= 2)) return null;
-      const comAlvo = { ...(alvo ? { alvo } : {}), ...(typeof v.botao === 'number' ? { botao: v.botao } : {}) };
+      if (v.postura !== undefined && (v.botao !== 0 || !inteiro(v.postura) || v.postura < 0 || v.postura > 2)) return null;
+      const comAlvo = { ...(typeof v.postura === 'number' && { postura: v.postura }), ...(alvo ? { alvo } : {}), ...(typeof v.botao === 'number' ? { botao: v.botao } : {}) };
       if (v.dx === undefined && v.dy === undefined) return { t: 'movimentoClasse', ...comAlvo };
       return inteiro(v.dx) && inteiro(v.dy) && Math.abs(v.dx) <= 1000 && Math.abs(v.dy) <= 1000 ? { t: 'movimentoClasse', dx: v.dx, dy: v.dy, ...comAlvo } : null;
     }

@@ -1,4 +1,5 @@
 // Experimentos de balanceamento (18/10/2026): cenários pareados e intervenções locais, sem mudar os dados do jogo.
+import { trocarPostura, type Postura } from '../../src/combat/guerreiro/estado';
 import type { ContextoSimulacao } from '../../src/core/contexto';
 import { vivo } from '../../src/entities/entidade';
 import type { Dificuldade } from '../../src/modos/dificuldade';
@@ -13,6 +14,7 @@ export type Intervencao = typeof INTERVENCOES[number];
 export interface ConfiguracaoDiagnostico {
   classe: string; nivel: number; dificuldade: Dificuldade; cenario: Cenario; semente: number;
   intervencao?: Intervencao; limiteS?: number;
+  posturaInicial?: Postura;
 }
 export interface AmostraCombate {
   configuracao: ConfiguracaoDiagnostico;
@@ -54,6 +56,8 @@ export function simularDiagnostico(configuracao: ConfiguracaoDiagnostico): Amost
   if (intervencao === 'sem_defesa') j.defesa = 0;
   const hpInicial = j.hp, hpMax = j.hpMax, defesa = j.defesa, manaInicial = j.mana;
   const m = mundo(ctx, semente, [j], dificuldade);
+  if (configuracao.posturaInicial !== undefined && !trocarPostura(j,configuracao.posturaInicial,m.estado.tick))
+    throw new Error('Postura inicial inválida para o personagem');
   m.bots.push(new BotDeDuelo(j.id, intervencao !== 'sem_barra'));
   const ids = new Set<string>();
   const medidor = new MedidorCombate(j.id, ids);

@@ -257,14 +257,14 @@ describe('troca de fase (avancarFase)', () => {
     const absurdo = t + ticksDe(70_000_000);
     j.movimentoClasse = {
       ativo: 'marcha_de_guerra',
-      cargas: { arremetida: [t + 30, absurdo], marcha_de_guerra: [absurdo], salto_de_guerra: [absurdo] },
+      cargas: { postura_guerreiro_1: [t + 30], arremetida: [t + 30, absurdo], marcha_de_guerra: [absurdo], salto_de_guerra: [absurdo] },
       modo: { tipo: 'marcha', id: 'marcha_de_guerra', desdeTick: absurdo - 120, ateTick: absurdo },
     };
     const lido = lerRegistro(r);
     if (!lido.ok) throw new Error(lido.erro);
     const estado = lido.registro.estado;
     const g = obter(buscarEntidade(estado, j.id), 'guerreiro');
-    expect(g.movimentoClasse?.cargas).toEqual({ arremetida: [t + 30] });
+    expect(g.movimentoClasse?.cargas).toEqual({ postura_guerreiro_1: [t + 30] });
     expect(g.movimentoClasse?.modo).toBeUndefined();
     expect(j.movimentoClasse.cargas.salto_de_guerra).toEqual([absurdo]);
     const aberto = cenario().ctx;
@@ -272,7 +272,7 @@ describe('troca de fase (avancarFase)', () => {
     g.participacao.push({ id: 'inimigo', tick: t });
     usarMovimento(estado, aberto, g, [], 1, 0, undefined, 1);
     usarMovimento(estado, aberto, g, [], 1, 0, undefined, 2);
-    const validas = { arremetida: [t + 30], marcha_de_guerra: [t + ticksDe(6000)], salto_de_guerra: [t + ticksDe(12000)] };
+    const validas = { postura_guerreiro_1: [t + 30], marcha_de_guerra: [t + ticksDe(6000)], salto_de_guerra: [t + ticksDe(12000)] };
     expect(g.movimentoClasse?.cargas).toEqual(validas);
     const relido = lerRegistro(lido.registro);
     if (!relido.ok) throw new Error(relido.erro);

@@ -26,8 +26,10 @@ import { tipoEm } from '../world/fase';
 import { consumirAtaque } from './reserva-necromante';
 import { lancarEstilo } from './subclasses';
 import { tempoDePreparo } from './preparo';
-import { classeDe } from './ajustes-classes';
+export { encadeioDoGuerreiro } from './guerreiro/estado';
 import { andarCabeNoDeslize } from './deslize';
+import { encadeioDoGuerreiro, prepararMarcial, consumirMarcial, custoIra, emMarcha, emSalto, marcial, NOMES, registrarComum, type GolpeMarcial } from './guerreiro/estado';
+import { adaptarGolpe, investida, lancarMarcial } from './guerreiro/habilidades';
 import { velocidadeFrenesiPct } from './furia';
 import { prepararSequencia, participaDeCombo } from './sequencias';
 // §2.7. O início da conjuração reserva custo e recarga. O impacto verifica novamente a geometria.
@@ -194,6 +196,10 @@ export function iniciarAcao(
   if (ator.acao && !substituiBasico) return recusar('ocupado');
   if (acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) return recusar('bloqueado');
   // Marco 40 (D-164): no meio do salto e esperando a âncora não se ataca.
+  if (emSalto(ator) && voluntario && !ultimate && (NOMES[hab.id] || ehBasico(ator,hab.id))) {
+    marcial(ator).fila = { id: habilidadeId, ...(alvoPedido && { alvo:alvoPedido }) };
+    return true;
+  }
   if (motivoDoMovimento(ator)) return recusar('movimento');
   if (hab.extraordinaria === 'retorno' && retornoDisponivel(ator, hab.id, estado.tick)) {
     if (!voltarAoEco(estado, ctx, ator, saida)) return recusar('bloqueado');
@@ -204,7 +210,9 @@ export function iniciarAcao(
   const circ = ultimate ? undefined : pedidoDeCirculo(estado, ctx, ator, hab, alvoPedido, saida); if (circ === true) return true; if (circ) alvoPedido = circ; // D-215: liberar, ou o golpe no círculo
   const perfil = perfilPara(ctx, ator, hab);
   const principal = custoDaHabilidade(ctx, ator, hab);
-  const { custoVida, semMana } = principal;
+  const golpeMarcial = ultimate ? undefined : prepararMarcial(ctx,ator,hab,estado.tick);
+  const { semMana } = principal;
+  const custoVida = golpeMarcial?.frenesi ? custoIra(ator.hp) : principal.custoVida;
   const segunda = uso?.b && habilidadeDoAtor(ctx, ator, idFormula(uso.b), estado.tick);
   const adicional = segunda && custoDaHabilidade(ctx, ator, segunda);
   const custoMana = principal.custoMana + (adicional?.custoMana ?? 0);
@@ -290,6 +298,7 @@ export function iniciarAcao(
     registrarMana(estado, ator, adicional ? [principal, adicional] : [principal], voluntario);
   }
   ator.hp -= custoVida;
+  if (golpeMarcial) consumirMarcial(ator,hab,golpeMarcial,estado.tick);
   if (semMana) delete ator.classeSemMana;
   // D-223: a recarga da skill de forma começa quando o animal sai (combat/druida/formas.ts).
   if (hab.recargaMs > 0 && !animal && !tecla?.desmonte) {
@@ -330,6 +339,7 @@ export function iniciarAcao(
   const fixa = hab.id === 'fragmentos_fogo' || (hab.politicaImpacto === 'area' && !(canal && hab.politicaAlvo === 'hostil'));
   const alvoId = fixa ? null : (alvo?.id ?? null);
   ator.acao = {
+    ...(golpeMarcial && { marcial: golpeMarcial }),
     ...(uso && { uso }),
     ...(destrocos && { destrocos }),
     ...(preparaGiro(ator, hab) && { preparaGiro: true }),
@@ -352,15 +362,6 @@ export function iniciarAcao(
   if (ator.tecno?.maquina) aoIniciarGolpeDaMaquina(estado, ctx, ator, hab.id);
   saida.push({ t: 'acaoIniciada', tick: estado.tick, atorId: ator.id, ...ator.acao, custoMana, custoVida, ...(hab.variacao?.multiplosACada && multiplosDaVez(ator, hab)?.quantidade === 3 && { preparaOrbital: true }) });
   return true;
-}
-/**
- * 08/11/2026 (D-141): quanto mais rápido a skill do guerreiro sai (1 = normal): a que começa até `encadeioMs` depois do
- * início do básico tem a preparação e o golpe `encadeioVelocidade` vezes mais rápidos.
- */
-export function encadeioDoGuerreiro(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): number {
-  const r = ctx.balance.ajustesClasses.guerreiro;
-  if (ator.invocacao || classeDe(ator) !== 'guerreiro' || ehBasico(ator, hab.id) || ator.ultimoBasicoTick === undefined) return 1;
-  return estado.tick - ator.ultimoBasicoTick <= ticksDe(r.encadeioMs) ? Math.max(1, r.encadeioVelocidade) : 1;
 }
 function escolherAlvo(
   estado: EstadoJogo,
@@ -467,7 +468,7 @@ function processarUma(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade
     (estado.fases ??= []).push({ atorId: ator.id, chave: a.chave, alvoId: a.alvoId, x: a.alvoX, y: a.alvoY, tick: a.impactoPrevistoTick, acaoId: a.acaoId });
     return;
   }
-  lancar(estado, ctx, ator, hab, a.acaoId, { x: a.alvoX, y: a.alvoY }, alvo ?? null, saida, false, false, undefined, a.destrocos, a.uso);
+  lancar(estado, ctx, ator, hab, a.acaoId, { x: a.alvoX, y: a.alvoY }, alvo ?? null, saida, false, false, undefined, a.destrocos, a.uso, a.marcial);
 }
 /** 14/11/2026 (D-164): nada quem está na água e não está no ar (voo, salto) nem na tirolesa. D-223: o Druida-sapo luta nadando. */
 const nadando = (ctx: ContextoSimulacao, e: Entidade): boolean => tipoEm(ctx.fase, e.x, e.y) === 'agua' && !noAr(e) && !naTirolesa(e) && !formaNada(ctx, e);
@@ -579,6 +580,7 @@ function lancar(
   origemFixa?: Celula,
   destrocos?: readonly OrigemDeDestrocos[],
   uso?: Uso,
+  golpeMarcial?: GolpeMarcial,
 ): void {
   // D-136. O disparo adiado guarda a origem e o alcance da conjuração.
   if (!daFase && !falcaoChegou && (habilidadeBase.disparoMs ?? 0) > 0 && habilidadeBase.politicaImpacto === 'projetil') {
@@ -589,9 +591,12 @@ function lancar(
   }
   const naZona = daFase ? null : golpeNaZona(estado, ctx, ator, habilidadeBase); // D-239
   if (naZona) { ({ hab: habilidadeBase, mira } = naZona); alvo = null; }
+  if (golpeMarcial) habilidadeBase = adaptarGolpe(habilidadeBase,golpeMarcial);
   const usoAtual = prepararLancamento(estado, ctx, ator, habilidadeBase, acaoId, mira, alvo, saida, daFase, falcaoChegou, uso);
   if (!usoAtual) return;
   const { hab, fonte, tecnica, combo, multiplos } = usoAtual;
+  if (!daFase) registrarComum(ator,hab);
+  if (golpeMarcial) fonte.marcial = golpeMarcial;
   const daCorda = modificadorDoArqueiro(ator, hab.id); // D-247: o golpe da skill sai agora; a ponta fica para os básicos
   if (daCorda && !daFase) prepararFlecha(estado, ator, hab);
   if (!daFase) lancamentoDoMago(estado, ctx, ator, hab, acaoId, fonte, mira, saida);
@@ -617,6 +622,7 @@ function lancar(
   const base = { acaoId, fonte, hab, mira, ...(basico && basico.dano > 0 && { danoExtra: basico.dano }) };
   // Marco 26 (29/10/2026, D-125): a célula de onde a habilidade sai, antes de quem conjura avançar.
   const partida = origemFixa ?? celulaOcupada(ator);
+  if (golpeMarcial) lancarMarcial(estado,ctx,ator,hab,fonte,mira,golpeMarcial,saida);
   if (tecnica?.eco) aplicarImpacto(estado, ctx, tecnica.eco, { ...base, acaoId: novoId(estado), indice: 0, secundario: true,
     hab: { ...hab, efeitos: [] }, fonte: { ...fonte, multDano: fonte.multDano * 0.25 }, mira: celulaOcupada(tecnica.eco) }, saida);
   if (hab.politicaImpacto !== 'area' && (ctx.conteudo.definicoes.get(hab.id)?.interna || hab.tags.includes('ultimate'))) {
@@ -706,6 +712,7 @@ function lancar(
       impactoEmArea(estado, ctx, ator, hab, base, partida, mira, saida).forEach((o, i) => {
         if (ponta) impactoDaPonta(estado, ctx, ator, o, ponta, i, saida);
       });
+      if (golpeMarcial && hab.id === 'investida_de_escudo') investida({s:estado,ctx,e:ator,out:saida},golpeMarcial,mira,fonte);
       break;
     case 'projetil': {
       // Mira na célula do alvo no lançamento; daí em diante segue em linha reta e pode ser esquivado.
@@ -749,7 +756,7 @@ function lancar(
 export function processarAutoAtaque(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   if (estado.tick % Math.max(1, ticksDe(ctx.balance.combate.autoAtaqueMs)) !== 0) return;
   for (const ator of ordemRotativa(estado.entidades, estado.tick)) {
-    if (ator.bonecoAte || ator.quedaPortal || ator.sono || emViagem(ator, estado.tick) || ator.movimentoClasse?.modo?.astral || !ator.autoAtaque || !vivo(ator) || ator.paralelo || (ator.acao && !simultaneo(ator, estado.tick)) || ator.canal || ator.miraChuva || nadando(ctx, ator)) continue;
+    if (emMarcha(ator) || ator.bonecoAte || ator.quedaPortal || ator.sono || emViagem(ator, estado.tick) || ator.movimentoClasse?.modo?.astral || !ator.autoAtaque || !vivo(ator) || ator.paralelo || (ator.acao && !simultaneo(ator, estado.tick)) || ator.canal || ator.miraChuva || nadando(ctx, ator)) continue;
     if (ctx.modo.acampamento && dentroDoAcampamento(estado, ator)) continue;
     const hab = habilidadeDoAtor(ctx, ator, basicoDeAgora(ctx, ator));
     if (!hab || motivoDoMovimento(ator) || recargaRestante(estado, ator.id, ator.ataqueBasico) > 0 || acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) {
