@@ -21,11 +21,16 @@ import { esteiraDaAura, flechaDoTomo } from './arsenal';
 import { ALTURA_DO_VOO, eixoDe, elementoDaHabilidade, materiaDe, tintaDe, type Traco } from './base';
 import { desenharMarca, desenharPavio, type Marca } from './marcas';
 import type { Materia } from './materia';
-import { desenharDobra, desenharEspelho, desenharEstalo, desenharMira } from './mira';
+import { desenharDobra, desenharEspelho, noArco, type VeuDoEspelho } from './espelho';
+import { desenharEstalo, desenharMira } from './mira';
 import type { PincelDoArqueiro } from './pincel';
 import { adorno, desenharTiro, feixe, flor, type Voo } from './tiros';
 
-const DOBRA_MS = 420, RESTO_DO_FEIXE_MS = 260, FLOR_MS = 900;
+/** A batida no espelho e a onda que ela deixa no véu. */
+const DOBRA_MS = 420, ONDA_NO_VEU_MS = 1000;
+const RESTO_DO_FEIXE_MS = 260, FLOR_MS = 900;
+/** O rumo do mouse chega 20 vezes por segundo: a linha desenhada desliza até ele neste tempo. */
+const DESLIZE_DA_MIRA_MS = 40;
 
 export interface VistaDoArqueiro {
   estado: EstadoJogo;
@@ -38,6 +43,8 @@ export interface VistaDoArqueiro {
   reduzido: boolean;
   /** Só o que está na vista é desenhado. */
   naVista: (p: P, folga: number) => boolean;
+  /** A cena 3D desenha o véu do espelho com o shader dela (cena3d/veu-do-espelho3d.ts). */
+  veu3d?: boolean;
 }
 
 interface Saida { x: number; y: number; feixe: { materia: Materia; raio: number } | null; ultimo: P; ang: number }
@@ -51,7 +58,10 @@ export class QuadroDoArqueiro {
   private readonly saidas = new Map<number, Saida>();
   private sumindo: Sumindo[] = [];
   private readonly dobrados = new Set<number>();
-  private dobras: { em: P; ang: number; desdeMs: number }[] = [];
+  private dobras: { em: P; ang: number; desdeMs: number; veu: string | null; x: number }[] = [];
+  private readonly rumos = new Map<string, { ang: number; em: number }>();
+  /** Os véus de pé neste quadro, para a cena 3D. */
+  veus: VeuDoEspelho[] = [];
 
   desenhar(m: PincelDoArqueiro, v: VistaDoArqueiro): void {
     const tr: Traco = { m, t: v.reduzido ? 0 : v.tempoMs / 1000, simples: v.simples || v.reduzido };
@@ -63,12 +73,16 @@ export class QuadroDoArqueiro {
 
   /** As miras, o estalo da corda e os espelhos de pé. */
   private linhas(tr: Traco, v: VistaDoArqueiro): void {
+    this.veus = [];
     const { estado, ctx } = v, { tick } = estado, regras = ctx.balance.ajustesClasses.arqueiro.precisao;
     for (const e of estado.entidades) {
       const linha = e.movimentoClasse?.linha;
       if (linha && linha.ateTick > tick && v.naVista(linha, linha.celulas)) {
-        desenharEspelho(tr, { meio: linha, dirX: linha.dirX, dirY: linha.dirY, celulas: linha.celulas,
-          idade: ((tick - linha.desdeTick) * DT_MS) / 1000, falta: ((linha.ateTick - tick) * DT_MS) / 1000 });
+        const chave = `${e.id}:${linha.desdeTick}`, ondas = this.dobras.filter((d) => d.veu === chave).map((d) => ({ x: d.x, h: ALTURA_DO_VOO, u: (v.tempoMs - d.desdeMs) / ONDA_NO_VEU_MS }));
+        const veu: VeuDoEspelho = { chave, meio: linha, dirX: linha.dirX, dirY: linha.dirY, celulas: linha.celulas, ondas,
+          idade: ((tick - linha.desdeTick) * DT_MS) / 1000, falta: ((linha.ateTick - tick) * DT_MS) / 1000 };
+        desenharEspelho(tr, veu, !v.veu3d);
+        this.veus.push(veu);
       }
       const mira = e.miraPrecisao, tiro = e.acao?.tiro;
       if ((!mira && !tiro) || e.morto) continue;
@@ -78,7 +92,7 @@ export class QuadroDoArqueiro {
       if (mira) {
         const alvo = mira.guia === 'alvo' ? estado.entidades.find((o) => o.id === mira.alvoId) : undefined, para = alvo && v.onde(alvo);
         desenharMira(tr, {
-          em, ang: para ? Math.atan2(para.y - em.y, para.x - em.x) : Math.atan2(mira.rumoY, mira.rumoX), tinta, inteira: e.id === v.idLocal,
+          em, ang: para ? Math.atan2(para.y - em.y, para.x - em.x) : this.rumoDaLinha(e.id, Math.atan2(mira.rumoY, mira.rumoX), mira.guia === 'mouse' && !v.reduzido, v.tempoMs), tinta, inteira: e.id === v.idLocal,
           alcance: alcanceDaMira(mira, tick), ate: mira.ate, carga: cargaDaMira(mira, tick), largura: regras.largura, alvo: para ?? null,
           contas: (e.flechasProntas ?? []).filter((f) => f.id !== id).map((f) => this.tintaDaPronta(v, f.chave)),
         });
@@ -87,6 +101,16 @@ export class QuadroDoArqueiro {
         desenharEstalo(tr, em, Math.atan2(tiro.rumoY, tiro.rumoX), tiro.alcance, regras.largura, tinta, Math.min(1, Math.max(0, (tick - e.acao.inicioTick) / dura)));
       }
     }
+  }
+
+  /** D-253: com o mouse, a linha desliza entre um rumo e o seguinte em vez de pular. */
+  private rumoDaLinha(id: string, alvo: number, desliza: boolean, agoraMs: number): number {
+    const antes = this.rumos.get(id), dt = antes ? agoraMs - antes.em : Infinity;
+    const falta = antes ? Math.atan2(Math.sin(alvo - antes.ang), Math.cos(alvo - antes.ang)) : 0;
+    const ang = antes && desliza && dt < 200 ? antes.ang + falta * (1 - Math.exp(-dt / DESLIZE_DA_MIRA_MS)) : alvo;
+    if (this.rumos.size > 60) this.rumos.clear();
+    this.rumos.set(id, { ang, em: agoraMs });
+    return ang;
   }
 
   private tintaDaPronta(v: VistaDoArqueiro, chave: string) {
@@ -104,7 +128,7 @@ export class QuadroDoArqueiro {
       if (pr.invisivel || pr.perm || (pr.saiEm ?? 0) > estado.tick || (pr.var?.esperaAte ?? 0) > estado.tick) continue;
       const h = resolverHabilidade(ctx, pr.chave);
       if (!h) continue;
-      if (pr.espelhado !== undefined && !this.dobrados.has(pr.id)) this.dobrou(pr, v.tempoMs);
+      if (pr.espelhado !== undefined && !this.dobrados.has(pr.id)) this.dobrou(pr, v);
       const daqui = vooDoArqueiro(pr, h);
       if (!daqui && !pr.pontaArqueiro) continue;
       vistos.add(pr.id);
@@ -143,19 +167,31 @@ export class QuadroDoArqueiro {
     if (this.dobrados.size > 400) this.dobrados.clear();
   }
 
-  /** Um clarão por par, no meio dos dois. */
-  private dobrou(pr: Projetil, agoraMs: number): void {
+  /** Uma batida por par, no ponto do véu por onde o tiro passou. */
+  private dobrou(pr: Projetil, v: VistaDoArqueiro): void {
     const par = pr.espelhado ?? pr.id;
     this.dobrados.add(pr.id);
     if (this.dobrados.has(par)) return;
     this.dobrados.add(par);
-    this.dobras.push({ em: { x: pr.x, y: pr.y }, ang: Math.atan2(pr.dirY, pr.dirX), desdeMs: agoraMs });
+    const ang = Math.atan2(pr.dirY, pr.dirX);
+    for (const e of v.estado.entidades) {
+      const l = e.movimentoClasse?.linha;
+      if (!l) continue;
+      const dx = pr.x - l.x, dy = pr.y - l.y, frente = dx * l.dirX + dy * l.dirY;
+      // O tiro visto um pouco depois (quadros lentos) volta pelo próprio rumo até a linha.
+      const corre = pr.dirX * l.dirX + pr.dirY * l.dirY, volta = Math.abs(corre) > 0.2 ? frente / corre : 0;
+      const x = (dy - pr.dirY * volta) * l.dirX - (dx - pr.dirX * volta) * l.dirY;
+      if (Math.abs(frente) > 2.5 || Math.abs(x) > l.celulas / 2 + 0.3) continue;
+      this.dobras.push({ em: noArco({ meio: l, dirX: l.dirX, dirY: l.dirY, celulas: l.celulas }, x), ang, desdeMs: v.tempoMs, veu: `${e.id}:${l.desdeTick}`, x });
+      return;
+    }
+    this.dobras.push({ em: { x: pr.x, y: pr.y }, ang, desdeMs: v.tempoMs, veu: null, x: 0 });
   }
 
   private restos(tr: Traco, v: VistaDoArqueiro): void {
     const { m } = tr, agora = v.tempoMs;
-    this.dobras = this.dobras.filter((d) => agora - d.desdeMs < DOBRA_MS);
-    for (const d of this.dobras) if (v.naVista(d.em, 2)) desenharDobra(tr, m.no(d.em, ALTURA_DO_VOO), d.ang, (agora - d.desdeMs) / DOBRA_MS);
+    this.dobras = this.dobras.filter((d) => agora - d.desdeMs < ONDA_NO_VEU_MS);
+    for (const d of this.dobras) if (agora - d.desdeMs < DOBRA_MS && v.naVista(d.em, 2)) desenharDobra(tr, m.no(d.em, ALTURA_DO_VOO), d.ang, (agora - d.desdeMs) / DOBRA_MS);
     this.sumindo = this.sumindo.filter((s) => agora - s.desdeMs < FLOR_MS);
     for (const s of this.sumindo) {
       if (!v.naVista(s.ate, 12)) continue;

@@ -122,6 +122,14 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     const base = comandoDoMovimento(direcao);
     if (base.t === 'movimentoClasse') o.emitir({ ...base, botao: i, ...(alvo && { alvo }) });
   };
+  /**
+   * O Deslizamento e a Linha do Espelho vão para onde o mouse aponta (em combate, a linha fica entre ele e o alvo: quem
+   * decide é a simulação). D-253: sem mouse no mapa, a linha prefere o alvo escolhido ao direcional.
+   */
+  const peloMouse = (m: MovimentoDaClasse, direcao = rumo): Rumo => {
+    const mouse = m.tipo === 'prata' || m.tipo === 'espelho' ? o.rumoDoMouse() : PARADO;
+    return mouse.dir !== 'parado' ? mouse : m.tipo === 'espelho' && o.jogador()?.alvoSelecionado ? PARADO : direcao;
+  };
   /** Marco 63 (23/12/2026, D-239): numa máquina, os três botões são os saltos dela: saem na hora, sem mira. */
   const saltou = (i: number, direcao = rumo): boolean => {
     if (!o.jogador()?.tecno?.maquina) return false;
@@ -234,13 +242,13 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         o.avisar(t('movimento.mirar'));
       } else {
         armar(null);
-        usar(i);
+        usar(i, undefined, m.tipo === 'espelho' ? peloMouse(m) : rumo);
       }
     });
     botao.addEventListener('click', ev => {
       if (ev.detail || escolher(i)) return;
       const m = doBotao(i);
-      if (m && !saltou(i) && !resolverPosto(m, i)) usar(i);
+      if (m && !saltou(i) && !resolverPosto(m, i)) usar(i, undefined, m.tipo === 'espelho' ? peloMouse(m) : rumo);
     });
     const soltar = (ev: PointerEvent) => {
       if (corda?.ponteiro === ev.pointerId) soltarCorda();
@@ -403,9 +411,8 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         segurarCorda(i, null);
         return soltarCorda;
       }
-      if (m.tipo === 'prata') {
-        const mira = o.rumoDoMouse();
-        usar(i, undefined, mira.dir === 'parado' ? r : mira);
+      if (m.tipo === 'prata' || m.tipo === 'espelho') {
+        usar(i, undefined, peloMouse(m, r));
         return;
       }
       const c = mirarAncora(m) ? o.cursor(true) : m.mira ? o.cursor() : null;

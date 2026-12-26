@@ -2,8 +2,8 @@
 // só enquanto puxa a corda: a flecha vai para onde o alvo estava quando ele mirou, e correndo de lado ela erra). Quem encosta
 // leva o salto para trás, e a corda leva para longe (soltando na parte dourada do balanço, que enche a Mira). Com a Mira
 // cheia, escolhe a linha que atravessa mais gente. 25/12/2026 (D-247): abre com a Chuva, quando a tem, onde a horda vai
-// estar e, cercado, dá um toque nela. 26/12/2026 (D-251): abre a Linha do Espelho do lado oposto ao alvo, recua para trás
-// dela e atira de volta; copia o elemento do Feixe polar com a Flecha herdeira.
+// estar e, cercado, dá um toque nela. 26/12/2026 (D-251): abre a Linha do Espelho, que nasce entre ele e o alvo (D-253), e
+// atira por ela; copia o elemento do Feixe polar com a Flecha herdeira.
 
 import { alcanceDe } from '../../combat/acao';
 import { balancoDaCorda } from '../../combat/balanco';
@@ -22,8 +22,6 @@ const FOLGA_DO_ALCANCE = 0.8;
 const FOLGA_MAX = 5;
 /** Até onde ele se afasta do centro da horda: recua em curva, com ela sempre atrás dele. */
 const LACO = 8;
-/** Só abre a Linha do Espelho com alguém ao alcance e longe o bastante para dar tempo de chegar atrás dela. */
-const ESPELHO_DE = 3;
 /** Quantas células a corda leva antes de ele procurar a parte dourada. */
 const CORDA_MIN = 5;
 /** Quantas células por segundo um monstro anda, para saber se dá tempo de armar o tiro. */
@@ -59,17 +57,9 @@ export class EstiloArqueiro implements Estilo {
     return melhor;
   }
 
-  /** A Linha do Espelho, com o alvo à vista: ela se abre atrás dele, no caminho por onde ele já ia recuar. */
+  /** A Linha do Espelho, com o alvo ao alcance: ela se ergue entre os dois, e quem recua continua atirando por ela. */
   private espelhar(v: Visao, alvo: Entidade, alcance: number) {
-    const longe = v.celulas(alvo);
-    return v.perto >= ESPELHO_DE && longe <= alcance && !v.modo ? v.mover('linha_do_espelho') : null;
-  }
-
-  /** Falta quanto para ele estar do outro lado da linha dele (0: já está, ou não há linha)? */
-  private atrasDoEspelho(v: Visao): number {
-    const l = v.eu.movimentoClasse?.linha;
-    if (!l || l.ateTick <= v.tick) return 0;
-    return Math.max(0, 0.8 - ((v.eu.px - l.x) * l.dirX + (v.eu.py - l.y) * l.dirY));
+    return v.celulas(alvo) <= alcance && !v.modo ? v.mover('linha_do_espelho') : null;
   }
 
   private escapar(v: Visao) {
@@ -129,8 +119,6 @@ export class EstiloArqueiro implements Estilo {
 
   private passo(v: Visao, alvo: Entidade, alcance: number) {
     if (v.eu.acao?.habilidadeId === v.eu.ataqueBasico && v.perto >= ENCOSTADO) return PARAR;
-    const l = v.eu.movimentoClasse?.linha;
-    if (l && this.atrasDoEspelho(v) > 0 && v.celulas(alvo) < alcance) return andar(v.desviando({ dx: l.dirX, dy: l.dirY }));
     if (v.perto < Math.min(FOLGA_MAX, alcance * FOLGA_DO_ALCANCE)) return andar(v.recuo(LACO));
     return v.celulas(alvo) > alcance ? irAte(alvo) : PARAR;
   }

@@ -8,6 +8,7 @@ import { materialDaAura } from './aura-da-arma3d';
 import { malhaDoChao } from './chao-elemental3d';
 import { materialExtraordinario } from './malha-extraordinaria';
 import { materialDosPenhascos } from './penhascos3d';
+import { materialDoVeu } from './veu-do-espelho3d';
 import { materialDaLuz, materialDoCorpo, novosUniformesTecno } from './artifice/tinta';
 
 // O ANGLE também pode finalizar o código nativo somente no primeiro desenho.
@@ -75,6 +76,7 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   incluir(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), 'flora');
   // 26/12/2026 (D-251): a aura das armas do Arqueiro. Qualquer pessoa pode encontrar um.
   incluir(materialDaAura(), 'flora');
+  incluir(materialDoVeu()); // D-253: o véu da Linha do Espelho.
   // As técnicas extraordinárias compartilham uma malha com transparência por vértice.
   const magia = geometria.clone();
   magia.setAttribute('color', new THREE.Uint8BufferAttribute(new Uint8Array(16).fill(255), 4, true));

@@ -38,7 +38,7 @@ import type { Habilidade } from './habilidades';
 import { construirEfeito } from './registro-efeitos';
 import { comecarDeslize, largarSeguirNoRecuo } from './deslize';
 import { TIPOS_DO_ARTIFICE, usarMovimentoDoArtifice } from './movimento-artifice';
-import { estenderEspelho, rumoDoEspelho } from './linha-do-espelho';
+import { estenderEspelho, lugarDoEspelho } from './linha-do-espelho';
 import { sairDoVeu, TIPOS_ALQUIMICOS, usarMovimentoAlquimico } from './movimento-alquimista';
 import { corpoCabe } from '../world/corpo';
 import { passavel } from '../world/fase';
@@ -369,12 +369,11 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       iniciar('tirolesa', { comprimentoCorda: alcance, rumoX: r.dx, rumoY: r.dy, restante: alcance, velocidade: p.velocidade });
       return;
     case 'espelho': {
-      // D-251 (26/12/2026): a faixa que dobra os projéteis (combat/linha-do-espelho.ts). Perto de uma parede, recua.
-      const rumo = rumoDoEspelho(estado, ctx, e, rumoDeFuga(estado, ctx, e), r);
-      let distancia = b.espelho.distancia;
-      while (distancia > 1 && !passavel(ctx.fase, Math.round(e.px + rumo.dx * distancia), Math.round(e.py + rumo.dy * distancia))) distancia--;
+      // D-251 (26/12/2026): a faixa que dobra os projéteis (combat/linha-do-espelho.ts). Encostado numa parede, ela recua.
+      const lugar = lugarDoEspelho(estado, ctx, e, { lutando: emCombate(estado, ctx, e), pedido: dx || dy ? r : null, fuga: rumoDeFuga(estado, ctx, e), frente: r });
+      const livre = passavel(ctx.fase, Math.round(e.px + lugar.rumo.dx * lugar.distancia), Math.round(e.py + lugar.rumo.dy * lugar.distancia));
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
-      mc.linha = estenderEspelho(ctx, e, rumo, distancia, tick, p.duracaoMs);
+      mc.linha = estenderEspelho(ctx, e, lugar.rumo, livre ? lugar.distancia : lugar.distancia / 2, tick, p.duracaoMs);
       saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio' });
       return;
     }

@@ -22,7 +22,7 @@ import { DT_MS } from '../core/loop';
 import { ticksDe } from '../core/tempo';
 import { posicaoNoPasso, type PontoVisual } from '../entities/entidade';
 import { desembarcar, saiDaNuvem } from '../combat/viagem-nevoa';
-import { apontarNaMira, moverNaMira, preverMira, rumoDoComando } from '../combat/mira-de-precisao';
+import { apontarNaMira, guiarMira, moverNaMira, preverMira, rumoDoComando } from '../combat/mira-de-precisao';
 import { definirDirecao, integrarEntidade, planejarIrPara } from '../world/movimento';
 import { BufferRemoto } from './interpolacao-remota';
 import type { Transporte } from './transporte';
@@ -367,6 +367,7 @@ export class ClienteArena {
         else if (p.cmd.t === 'mover') definirDirecao(e, p.cmd.dir, p.cmd.dx, p.cmd.dy);
         else if (p.cmd.t === 'controlarCorda') controlarCorda(e, k, p.cmd);
         else if (p.cmd.t === 'guiarDeslize') guiarDeslize(e, p.cmd.dx, p.cmd.dy);
+        else if (p.cmd.t === 'guiarMira') guiarMira(e, p.cmd.dx, p.cmd.dy);
         else if (p.cmd.t === 'irPara') planejarIrPara(e, { x: p.cmd.x, y: p.cmd.y }, this.ctx, k, this.descarte);
       }
       this.descarte.length = 0;

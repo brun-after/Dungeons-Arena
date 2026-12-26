@@ -61,8 +61,8 @@ export interface ModoDeMovimento {
 }
 
 /**
- * D-251 (26/12/2026): as células encantadas do Arqueiro, em fila e atravessadas em relação a ele. (x, y) é o meio da
- * fila, em células contínuas, e (dirX, dirY), o rumo que saía do Arqueiro: a fila corre na perpendicular.
+ * D-251 (26/12/2026): a Linha do Espelho do Arqueiro, atravessada em relação a ele. (x, y) é o meio dela, em células
+ * contínuas; (dirX, dirY), o rumo que saía do Arqueiro (ela corre na perpendicular), e `celulas`, o comprimento.
  */
 export interface LinhaEncantada {
   x: number;
