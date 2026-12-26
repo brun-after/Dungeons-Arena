@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import type { Kit } from './armas3d';
-import { CORDA_EM_REPOUSO } from './corda-do-arco';
+import { CORDA_EM_REPOUSO, montarCorda } from './corda-do-arco';
 import { ARCO, COMPRIMENTO_DO_ARCO } from './skin-muse-elf-medidas';
 import { sorteio } from './sombrio-base';
 
@@ -17,8 +17,8 @@ const V3 = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
  * no mundo (skins-vivas.ts) e a arma do grau 4 cresce 1,14 vez.
  */
 const METADE = ((COMPRIMENTO_DO_ARCO / 858) * 1.08 * 0.85) / 1.14 / 2;
-/** A barriga e a grossura, na proporção da arte. */
-const CURVA = (ARCO.curva / COMPRIMENTO_DO_ARCO) * METADE * 2;
+/** A barriga (o punho fica nela) e a grossura, na proporção da arte. */
+export const CURVA = (ARCO.curva / COMPRIMENTO_DO_ARCO) * METADE * 2;
 const RAIO = (ARCO.espessura / COMPRIMENTO_DO_ARCO) * METADE * 1.4;
 
 /** Um tubo pelos pontos, afinando até `ponta` (fração do raio) no fim. */
@@ -51,6 +51,7 @@ export function arcoGlacial(k: Kit): void {
   const ouro = new THREE.MeshStandardMaterial({ color: 0xd8aa48, metalness: 0.92, roughness: 0.3 });
   const ouroEscuro = new THREE.MeshStandardMaterial({ color: 0x9a6c26, metalness: 0.85, roughness: 0.4 });
   const gelo = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, emissive: 0x5fbaff, emissiveIntensity: 0.65, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.88 });
+  gelo.userData.acende = 2.6; // os cristais acendem no golpe (manejo/golpe-com-a-arma.ts)
   const corda = new THREE.MeshBasicMaterial({ color: 0xdff6ff });
   const A = METADE;
 
@@ -96,4 +97,6 @@ export function arcoGlacial(k: Kit): void {
 
   // a corda de gelo, de ponta a ponta, acesa
   k.add(new THREE.Mesh(new THREE.CylinderGeometry(RAIO * 0.16, RAIO * 0.16, A * 2.04, 5), corda), CURVA * 0.02, 0).name = CORDA_EM_REPOUSO;
+  // 26/12/2026 (D-252): a corda que ela puxa no tiro, com a flecha de gelo do tamanho do braço dela.
+  montarCorda(k.g, false, 0.36, { haste: gelo, ponta: gelo, pena: gelo, fibra: corda });
 }

@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { assar, CLIPES_DA_FERA, loboDruida, ursoDruida, type Fera } from './feras-vivas';
 import { cervoDruida, falcaoDruida, revoadaDruida, sapoDruida, tatuDruida } from './druida/animais';
 import type { Postura } from './druida/ossos';
+import type { EstiloDeManejo } from './manejo/manejo';
 import { comCartola, SUFIXO_MAGICO } from './druida/cartola';
 import { orangoFera, orangoQuimera } from './druida/orango/fera';
 import { desfazerEmFumaca } from './druida/orango/fumaca';
@@ -54,6 +55,8 @@ export interface Classe {
   /** 26/12/2026 (D-248): o clipe de conjurar é um ciclo; a pose parada passa a ele no começo do preparo.
    *  `aoPosar`: o que a tela muda no ator depois da pose do quadro (o corvo do Orango, que vira fumaça ao se mover). */
   conjuraEmCiclo?: boolean | undefined;
+  /** 26/12/2026 (D-252): como a skin usa a arma dela conforme a arma equipada (manejo/). */
+  manejo?: EstiloDeManejo | undefined;
   /** A escala fixa do modelo (o Orango); sem ela, sai da altura da classe sobre a medida do modelo. */
   escala?: number | undefined;
   aoPosar?: ((raiz: THREE.Object3D, p: PedidoVivo, agoraMs: number | null) => void) | undefined;
@@ -129,7 +132,7 @@ for (const [modelo, c] of Object.entries(PROCS_FILO)) CLASSES[`filo:${modelo}`] 
 for (const [id, k] of Object.entries(SKINS_VIVAS)) {
   const base = CLASSES[k.classe];
   const clipes = base && k.voo ? { ...base.clipes, andar: base.clipes.parado } : base?.clipes;
-  if (base && clipes) CLASSES[`skin:${id}`] = { ...base, clipes, altura: k.altura, largura: k.largura ?? base.largura, elevacao: k.elevacao, passada: k.voo ? 880 / 760 : k.passada, voo: k.voo, veste: k.veste, postura: k.postura, arma: k.arma };
+  if (base && clipes) CLASSES[`skin:${id}`] = { ...base, clipes, altura: k.altura, largura: k.largura ?? base.largura, elevacao: k.elevacao, passada: k.voo ? 880 / 760 : k.passada, voo: k.voo, veste: k.veste, postura: k.postura, arma: k.arma, manejo: k.manejo };
 }
 /** A chave do palco da skin (só se existir o modelo e a skin for da classe), ou null. */
 export function chaveDaSkin(skin: string | null | undefined, classe: string): string | null {
@@ -171,8 +174,8 @@ export interface PedidoVivo {
   golpe?: { preparo: number | null; desdeMs: number | null; comPreparo: boolean; variacao: number; habilidade?: string | undefined; esquerda?: boolean; conjuraMs?: number } | undefined;
   /** 12/12/2026: levou um golpe há `desdeMs` (a reação do autor da biblioteca: no peito, na cabeça, o tranco). */
   golpeado?: { desdeMs: number; forte: boolean; variacao: number } | undefined;
-  /** 26/12/2026 (D-248): como o Orango usa o cajado neste golpe, pela arma equipada que a skin esconde (null fora do golpe). */
-  manejo?: import('./druida/orango/manejo').Manejo | null | undefined;
+  /** 26/12/2026 (D-248, D-252): como a skin usa a arma dela neste golpe, pela arma equipada que ela esconde (null fora do golpe). */
+  manejo?: import('./manejo/manejo').Manejo | null | undefined;
 }
 
 /** O clipe só com as faixas dos ossos que passam no teste (o passo nas pernas, o golpe no resto). */

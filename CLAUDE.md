@@ -168,7 +168,11 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   importa: o corpo conduz e o doador doa (`balance.ajustesClasses.aventureiro.druida`). Na tela, a chave do modelo é de
   `render/vivos/druida/modelo-da-forma.ts`, e a quimera se monta em `render/vivos/druida/` (conferir em `?bench=druida`).
   Guia em docs/DRUIDA.md. A skin Orango (D-248) é só tela: modelos `:orango` em `render/vivos/druida/orango/` e a cor dos
-  golpes em `render/vfx/aura-do-orango.ts`. Em humano, o golpe do cajado sai da arma equipada (`orango/manejo.ts`, `PedidoVivo.manejo`); conferir em `?bench=druida&orango` e `?bench=mundo&classe=aventureiro&formas=1`.
+  golpes em `render/vfx/aura-do-orango.ts`. Conferir em `?bench=druida&orango` e `?bench=mundo&classe=aventureiro&formas=1`.
+- **Manejo das skins** (D-252): a skin esconde a arma equipada, e o gesto do golpe conta qual ela é. A escolha é de
+  `render/vivos/manejo/manejo.ts` (`PedidoVivo.manejo`, pela família da arma), quem dobra o corpo é `golpe-com-a-arma.ts`, e
+  cada skin é só dados num arquivo dela, em `SKINS_VIVAS.<skin>.manejo`, nunca `if` por skin. Skin nova traz os oito manejos.
+  Conferir em `?bench=mundo&classe=<classe>&skin=<skin>&armas=espada,arco,tomo,cajado`.
 - **Sobrecarga do Mago** (marco 62, D-225): enche, toca e descarrega em `combat/sobrecarga.ts`, com os números em
   `balance.ajustesClasses.mago.encarnacao.sobrecarga`; a descarga é a skill interna `descarga_<elemento>`. O corpo
   tomado pelo elemento é o shader de `render/cena3d/transformacao3d.ts` (um padrão por elemento, a dupla divide o
