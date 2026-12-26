@@ -12,7 +12,7 @@ import { Pelagem, PELO, pelo, PELO_FUNDO } from './pelagem';
 import { frenteDoOrango, volta } from './roupas';
 
 const LADOS = [-1, 1] as const;
-const PELE = 0x5b5350, PELE_CLARA = 0x756b66, MAOS = 0x67605e, PES = 0x82776f, BREU = 0x15100f, TINTA = 0xdcd6c8;
+const PELE = 0x5b5350, PELE_FUNDA = 0x2f2927, SULCO = 0x453d39, PELE_CLARA = 0x756b66, MAOS = 0x67605e, PES = 0x82776f, BREU = 0x15100f, TINTA = 0xdcd6c8;
 const COURO = 0x3a2a1e, MARFIM = 0xe6d9b8, FAIXA = 0xa39680, FAIXA_ESCURA = 0x85765f;
 
 /** Mechas de pelo em volta de um membro, que caem para a mão ou o pé. `dentro`: o lado (em x) da outra perna, de pelo curto e escuro. */
@@ -30,46 +30,65 @@ export function cabecaDoOrango(g: THREE.Object3D, queixo?: THREE.Object3D): void
   const a = new Pelagem(), b = queixo ? new Pelagem() : a;
   a.perfil(PELO[0], [[-0.165, 0.13, 0, 0], [-0.1, 0.145, 0.125, 0.13], [0, 0.155, 0.142, 0.142], [0.075, 0.145, 0.115, 0.112], [0.125, 0.14, 0, 0]]);
   a.arco(PELO[1], [0, -0.09, -0.05], [0, 0.02, -0.04], [0, 0.12, -0.02], 0.125, 0.115, 0.9, 1);
-  // O rosto: a máscara cinza, a testa que pesa sobre os olhos e o focinho largo.
+  // O rosto: a máscara cinza, com a arcada em V que pesa sobre os olhos fundos, o nariz largo e os sulcos até a boca.
   a.volume(PELE, 0, 0.125, 0.088, 0.106, 0.098, 0.058);
-  a.arco(PELE, [-0.1, 0.158, 0.1], [0, 0.198, 0.178], [0.1, 0.158, 0.1], 0.03, 0.028, 0.6, 0.6);
-  a.volume(PELE_CLARA, 0, 0.072, 0.145, 0.078, 0.05, 0.062);
-  a.arco(PELE, [0, 0.165, 0.142], [0, 0.128, 0.178], [0, 0.098, 0.192], 0.02, 0.02, 0.9, 0.5);
+  a.volume(PELE_FUNDA, 0, 0.14, 0.104, 0.088, 0.04, 0.052);
+  a.volume(PELE_CLARA, 0, 0.066, 0.14, 0.084, 0.05, 0.064);
+  a.arco(PELE, [0, 0.158, 0.156], [0, 0.124, 0.184], [0, 0.1, 0.2], 0.019, 0.018, 1.15, 0.75);
   for (const s of LADOS) {
-    a.volume(PELE, s * 0.092, 0.1, 0.082, 0.043, 0.07, 0.043);
-    a.volume(BREU, s * 0.045, 0.142, 0.14, 0.03, 0.02, 0.018);
-    a.volume(BREU, s * 0.02, 0.1, 0.2, 0.012, 0.009, 0.012);
+    // A arcada: baixa no meio, alta nas pontas. É ela que franze o olhar.
+    a.arco(PELE, [s * 0.002, 0.153, 0.174], [s * 0.056, 0.181, 0.192], [s * 0.124, 0.168, 0.07], 0.023, 0.026, 0.55, 0.3);
+    a.arco(PELE_FUNDA, [s * 0.011, 0.208, 0.158], [s * 0.014, 0.184, 0.196], [s * 0.008, 0.156, 0.2], 0.0055, 0.005, 0.3, 0.4);
+    a.arco(PELE_FUNDA, [s * 0.082, 0.218, 0.118], [s * 0.04, 0.206, 0.17], [s * 0.016, 0.196, 0.172], 0.0045, 0.004, 0.3, 0.3);
+    // A bolsa do olho, que o estreita por baixo, e a maçã do rosto.
+    a.arco(PELE, [s * 0.016, 0.124, 0.168], [s * 0.05, 0.108, 0.178], [s * 0.088, 0.128, 0.132], 0.012, 0.011, 0.5, 0.6);
+    a.volume(PELE, s * 0.092, 0.1, 0.08, 0.045, 0.066, 0.045);
+    a.volume(PELE_CLARA, s * 0.027, 0.095, 0.194, 0.021, 0.0155, 0.017);
+    a.volume(BREU, s * 0.021, 0.089, 0.207, 0.011, 0.008, 0.01);
+    a.arco(SULCO, [s * 0.046, 0.102, 0.184], [s * 0.074, 0.08, 0.186], [s * 0.084, 0.04, 0.146], 0.0045, 0.0045, 0.3, 0.4);
     a.volume(PELE, s * 0.148, 0.125, 0.005, 0.02, 0.034, 0.026);
     // A pintura de guerra: dois riscos na maçã do rosto.
-    for (const k of [0, 1]) a.arco(TINTA, [s * (0.075 + k * 0.026), 0.118 - k * 0.006, 0.135 - k * 0.016], [s * (0.083 + k * 0.028), 0.092, 0.139 - k * 0.018], [s * (0.08 + k * 0.026), 0.062, 0.134 - k * 0.018], 0.009, 0.007);
+    for (const k of [0, 1]) a.arco(TINTA, [s * (0.075 + k * 0.026), 0.112 - k * 0.006, 0.142 - k * 0.016], [s * (0.083 + k * 0.028), 0.088, 0.145 - k * 0.018], [s * (0.08 + k * 0.026), 0.058, 0.138 - k * 0.018], 0.009, 0.007);
   }
-  a.arco(TINTA, [0, 0.262, 0.098], [0, 0.236, 0.15], [0, 0.196, 0.178], 0.015, 0.009, 0.3, 0.3);
-  for (const s of LADOS) a.arco(TINTA, [s * 0.034, 0.25, 0.108], [s * 0.038, 0.226, 0.147], [s * 0.034, 0.2, 0.164], 0.008, 0.006);
-  // O pelo do alto e dos lados, penteado para trás.
-  for (let i = 0; i < 78; i++) {
-    const g2 = i * 2.39996, alto = 1 - i / 78, r = Math.sqrt(1 - alto * alto * 0.92);
-    const x = Math.sin(g2) * r, z = Math.cos(g2) * r;
-    if (z > 0.5 && alto < 0.72) continue;
-    const y = 0.15 + alto * 0.135;
-    a.arco(pelo(i), [x * 0.1, y, z * 0.1], [x * 0.158, y + 0.036, z * 0.13 - 0.035], [x * 0.182, y - 0.09 - 0.07 * r, z * 0.14 - 0.095], 0.022, 0.012);
+  a.arco(TINTA, [0, 0.262, 0.1], [0, 0.24, 0.154], [0, 0.2, 0.184], 0.015, 0.009, 0.3, 0.3);
+  for (const s of LADOS) a.arco(TINTA, [s * 0.034, 0.252, 0.108], [s * 0.038, 0.232, 0.15], [s * 0.034, 0.208, 0.17], 0.008, 0.006);
+  // A juba: nasce no crânio e corre para trás e para baixo, mais comprida dos lados, onde emoldura o rosto.
+  for (let i = 0; i < 124; i++) {
+    const g2 = i * 2.39996, alto = 1 - 1.2 * i / 124, r = Math.sqrt(Math.max(0, 1 - alto * alto)), x = Math.sin(g2) * r, z = Math.cos(g2) * r;
+    if (z > 0.4 && alto < 0.66) continue;
+    const torto = Math.sin(i * 5.7) * 0.22, f = new THREE.Vector3(x * 0.4 + torto, -0.6 * (1 - alto * 0.85) + 0.1 * Math.sin(i * 3.3), -0.72);
+    const n = new THREE.Vector3(x, alto, z), l = 0.1 + 0.1 * (1 - alto) * (0.8 + 0.3 * Math.sin(i * 2.1));
+    f.addScaledVector(n, -f.dot(n)).normalize();
+    const px = x * 0.138, py = 0.15 + alto * 0.138, pz = z * 0.146, ergue = 0.03 + 0.012 * Math.sin(i * 4.4);
+    a.arco(pelo(i), [px * 0.95, py, pz * 0.95], [px + n.x * ergue + f.x * l * 0.45, py + n.y * ergue + f.y * l * 0.45, pz + n.z * ergue + f.z * l * 0.45], [px + n.x * 0.026 + f.x * l, py + n.y * 0.02 + f.y * l - 0.03 * (1 - alto), pz + n.z * 0.026 + f.z * l], 0.027, 0.012);
+  }
+  // O topete revolto na linha da testa.
+  for (let i = -5; i <= 5; i++) {
+    const x = i * 0.021, m = 1 - Math.abs(i) / 7;
+    a.arco(pelo(i + 6), [x, 0.238 + m * 0.022, 0.118 - Math.abs(x) * 0.35], [x * 1.12 + 0.006 * Math.sin(i * 3), 0.29 + m * 0.026, 0.1 - Math.abs(x) * 0.3], [x * 1.35 + 0.014 * Math.sin(i * 5), 0.305 + m * 0.014, 0.018], 0.021, 0.01);
   }
   // A boca e a barba.
-  b.volume(PELE_CLARA, 0, 0.036, 0.138, 0.07, 0.03, 0.058);
-  b.arco(BREU, [-0.062, 0.05, 0.155], [0, 0.047, 0.232], [0.062, 0.05, 0.155], 0.007, 0.007, 0.5, 0.5);
+  b.volume(PELE_CLARA, 0, 0.03, 0.142, 0.07, 0.03, 0.062);
+  // A boca fechada, com os cantos puxados para baixo, e o queixo que avança.
+  b.arco(BREU, [-0.08, 0.014, 0.138], [0, 0.074, 0.268], [0.08, 0.014, 0.138], 0.0075, 0.0075, 0.5, 0.5);
+  b.volume(PELE_CLARA, 0, 0.018, 0.152, 0.048, 0.02, 0.056);
   if (queixo) for (const s of LADOS) {
-    b.arco(MARFIM, [s * 0.036, 0.04, 0.178], [s * 0.038, 0.062, 0.186], [s * 0.036, 0.082, 0.18], 0.01);
-    a.arco(MARFIM, [s * 0.044, 0.07, 0.172], [s * 0.046, 0.046, 0.18], [s * 0.043, 0.02, 0.174], 0.011);
+    // Os caninos ficam atrás dos lábios: só aparecem com a boca aberta.
+    b.arco(MARFIM, [s * 0.034, 0.022, 0.15], [s * 0.036, 0.044, 0.158], [s * 0.034, 0.064, 0.154], 0.01);
+    a.arco(MARFIM, [s * 0.044, 0.07, 0.146], [s * 0.046, 0.046, 0.154], [s * 0.043, 0.026, 0.15], 0.011);
   }
-  for (let k = 0; k < 3; k++) for (let i = -8; i <= 8; i++) {
-    const x = i / 8, meio = 1 - x * x;
-    b.arco(pelo(i + 8 + k * 3), [x * 0.108, 0.035 + 0.03 * Math.abs(x) - k * 0.014, 0.07 + meio * 0.085 - k * 0.026], [x * 0.128, -0.04, 0.085 + meio * 0.1 - k * 0.03], [x * 0.085, -0.13 - meio * 0.085 + k * 0.03 + 0.018 * Math.sin(i * 5), 0.06 + meio * 0.065 - k * 0.03], 0.022, 0.014);
+  // Em camadas, das costeletas ao peito, com o meio mais comprido.
+  for (let k = 0; k < 4; k++) for (let i = -8; i <= 8; i++) {
+    const x = (i + (k % 2) * 0.5) / 8, giro = x * 1.25, meio = Math.max(0, 1 - x * x), s2 = Math.sin(giro), c = Math.cos(giro);
+    const y0 = 0.03 + 0.075 * Math.abs(x) ** 1.6 - k * 0.016, l = 0.085 + 0.125 * meio + 0.022 * Math.sin(i * 5 + k * 2) - (3 - k) * 0.016;
+    b.arco(pelo(i + 8 + k * 3), [s2 * 0.112, y0, 0.03 + c * 0.128 - k * 0.014], [s2 * 0.14, y0 - l * 0.45, 0.036 + c * 0.168 - k * 0.012], [s2 * (0.118 - 0.04 * meio), y0 - l, 0.03 + c * 0.142 - k * 0.012], 0.023, 0.014);
   }
   if (queixo) b.montar(queixo).position.copy(queixo.position).negate();
   a.montar(g);
   const olhos = new Pelagem();
   // Pequenos, castanhos e foscos: quem acende é a aura, não o olhar.
-  for (const s of LADOS) olhos.volume(0xffffff, s * 0.045, 0.14, 0.1565, 0.0065, 0.0055, 0.004);
-  olhos.montar(g, mat(0x6b3f1e, { roughness: 0.75 }));
+  for (const s of LADOS) olhos.volume(0xffffff, s * 0.045, 0.1345, 0.161, 0.0065, 0.0055, 0.004);
+  olhos.montar(g, mat(0x4a2a14, { roughness: 0.85 }));
 }
 
 /** O tronco da bacia aos ombros: o couro escuro e o pelo das costas; por cima, as roupas da frente (roupas.ts). */

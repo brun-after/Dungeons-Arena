@@ -34,10 +34,10 @@ const y = new THREE.Vector3(0, 1, 0);
 
 /** Uma superfície contínua por anéis. A cor acompanha o relevo e as raízes ficam sombreadas. */
 export class Escultura {
-  private readonly posicoes: number[] = [];
+  protected readonly posicoes: number[] = [];
   protected readonly uv: number[] = [];
-  private readonly cores: number[] = [];
-  private readonly indices: number[] = [];
+  protected readonly cores: number[] = [];
+  protected readonly indices: number[] = [];
 
   private anel(centro: THREE.Vector3, u: THREE.Vector3, v: THREE.Vector3, cor: THREE.Color, lados: number, t: number, luz: number) {
     const inicio = this.posicoes.length / 3;

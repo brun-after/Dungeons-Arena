@@ -56,7 +56,7 @@ export async function iniciarBenchDruida(raiz: HTMLElement, params: URLSearchPar
     const [est = 'parado', f = '0.5'] = p.split(':');
     return (giros.length ? giros : [giro]).map((g) => [est as EstadoPersonagem, Number(f), g] as const);
   });
-  const lado = Math.min(400, Math.max(80, Number(params.get('lado')) || 180));
+  const lado = Math.min(1000, Math.max(80, Number(params.get('lado')) || 180));
   const grau = Math.min(5, Math.max(0, Number(params.get('vestir') ?? 2)));
   const raridade = GRAUS[grau] ?? 'raro';
   const aparencia: AparenciaEquipada = {

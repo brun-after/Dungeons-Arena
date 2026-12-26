@@ -7033,8 +7033,13 @@ aura do bicho. Só aparência: nenhuma regra, número ou alcance muda.
 - **O corpo** é esculpido em peças que servem a dois esqueletos: o das formas (`orango/esqueleto.ts`, de pivôs com as mãos e
   os pés resolvidos por cinemática inversa) e o rig de gente (`orango/veste.ts`), que empunha o cajado e segue com todos os
   gestos da classe. As roupas são folhas de tecido (`orango/tecido.ts` e `orango/roupas.ts`).
+- **O pelo é pintado** (`orango/fios.ts` e `orango/pelagem.ts`): uma textura de fios finos dá a cor e o relevo, e cada mecha é
+  uma lâmina de poucos triângulos com a ponta desfiada no shader. A primeira versão, de mechas esculpidas, parecia grossa e
+  pesava mais: as peças do corpo caíram de cerca de 230 mil para 80 mil triângulos no detalhe cheio. De longe, os fios se
+  juntam em pontas mais largas, para o pelo não virar placas lisas.
+- **O rosto** é severo: a arcada em V pesa sobre olhos pequenos, castanhos e foscos, e os cantos da boca descem.
 - **A aura** é um material próprio (`orango/aura.ts`), com as cores em `CORES_DA_AURA`. O pelo reflete de leve a mistura da cor
-  dele com a da aura (`orango/pelagem.ts`). A tinta, o piscar e o contorno do personagem passam por baixo dela.
+  dele com a da aura. A tinta, o piscar e o contorno do personagem passam por baixo dela.
 - **Os efeitos dos golpes** (`forma_`, `fera_` e `peca_`) caem na rampa da aura pela mesma troca de cor das ligas
   (`vfx/aura-do-orango.ts`, chamada pelo diretor com o autor do golpe). A corrida e o salto astrais também.
 - **A chave do modelo** ganha o sufixo `:orango`; o disfarce das poções segue com o animal comum.

@@ -11,11 +11,13 @@ import { aura } from './aura';
 
 const LADOS = [-1, 1] as const;
 type Ponto = readonly [number, number, number];
+/** A almofada da pata fica na cor da aura, quase transparente; as unhas, mais claras, acendem (o traço de aura.ts). */
+const ALMOFADA = 0x808080, UNHA = 0xc4c4c4;
 
 /** Troca a pele de tudo o que há no grupo pela aura do animal, com o molde que deixa ver só a camada da frente. */
 function deLuz(g: THREE.Object3D, animal: Animal): void {
   const malhas: THREE.Mesh[] = [];
-  g.traverse((o) => { if (o instanceof THREE.Mesh) malhas.push(o); });
+  g.traverse((o) => { if (o instanceof THREE.Mesh) malhas.push(o as THREE.Mesh); });
   for (const m of malhas) {
     m.material = aura(animal, 'cabeca');
     m.renderOrder = 3;
@@ -32,14 +34,16 @@ function deLuz(g: THREE.Object3D, animal: Animal): void {
 export function pataDeAura(g: THREE.Object3D, animal: Animal, tamanho = 1): void {
   const a = new Escultura(), n = animal === 'urso' ? 5 : animal === 'tatu' ? 3 : 4;
   const largo = animal === 'urso' ? 0.115 : 0.09, garra = animal === 'lobo' ? 0.2 : 0.25;
-  a.volume(0xffffff, 0, -0.07, 0, largo, 0.115, 0.075);
-  a.arco(0xffffff, [0, 0.11, 0], [0, 0.03, 0], [0, -0.06, 0], largo * 0.82, 0.07, 0.95, 0.5);
+  a.volume(ALMOFADA, 0, -0.07, 0, largo, 0.115, 0.075);
+  a.arco(ALMOFADA, [0, 0.11, 0], [0, 0.03, 0], [0, -0.06, 0], largo * 0.82, 0.07, 0.95, 0.5);
   for (let i = 0; i < n; i++) {
     const x = (i - (n - 1) / 2) / ((n - 1) / 2) * largo * 0.88, l = 0.15 - Math.abs(x) * 0.35;
-    a.volume(0xffffff, x, -l, 0.012, 0.036, 0.05, 0.042);
-    a.arco(0xffffff, [x, -l - 0.02, 0.03], [x * 1.25, -l - garra * 0.72, 0.075], [x * 1.4, -l - garra, -0.055], 0.028, 0.026, 0, 1);
+    a.volume(ALMOFADA, x, -l, 0.012, 0.036, 0.05, 0.042);
+    a.arco(UNHA, [x, -l - 0.02, 0.03], [x * 1.25, -l - garra * 0.72, 0.075], [x * 1.4, -l - garra, -0.055], 0.028, 0.026, 0, 1);
   }
-  a.montar(g, aura(animal)).scale.setScalar(tamanho);
+  const pata = a.montar(g, aura(animal));
+  pata.scale.setScalar(tamanho);
+  deLuz(pata, animal);
 }
 
 /** A cabeça do animal, de luz, em volta da do Orango. Com `queixo`, a boca abre e fecha. */
@@ -69,10 +73,10 @@ export function asaDeAura(ombro: THREE.Object3D, ponta: THREE.Object3D, lado: nu
 /** As garras do falcão em volta dos pés: três para a frente e o esporão. */
 export function garrasDoPe(g: THREE.Object3D): void {
   const a = new Escultura();
-  a.volume(0xffffff, 0, -0.02, 0.05, 0.075, 0.06, 0.1);
-  for (const i of [-1, 0, 1]) a.arco(0xffffff, [i * 0.045, -0.01, 0.12], [i * 0.085, 0.02, 0.27], [i * 0.1, -0.14, 0.31], 0.028, 0.026, 0, 1);
-  a.arco(0xffffff, [0, -0.01, -0.03], [0, 0.0, -0.13], [0, -0.11, -0.14], 0.026, 0.024, 0, 1);
-  a.montar(g, aura('falcao'));
+  a.volume(ALMOFADA, 0, -0.02, 0.05, 0.075, 0.06, 0.1);
+  for (const i of [-1, 0, 1]) a.arco(UNHA, [i * 0.045, -0.01, 0.12], [i * 0.085, 0.02, 0.27], [i * 0.1, -0.14, 0.31], 0.028, 0.026, 0, 1);
+  a.arco(UNHA, [0, -0.01, -0.03], [0, 0.0, -0.13], [0, -0.11, -0.14], 0.026, 0.024, 0, 1);
+  deLuz(a.montar(g, aura('falcao')), 'falcao');
 }
 
 /** A galhada do cervo: dois ramos largos com as pontas para o alto. */

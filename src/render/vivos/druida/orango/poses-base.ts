@@ -65,7 +65,7 @@ export function andar(f: number, base: Pose, fases: readonly [number, number, nu
 
 export const SOLA = 0.055;
 export const EM_PE: Pose = {
-  bacia: [0, 0.435, 0], giro: NADA, tronco: [0.14, 0, 0], cabeca: [-0.1, 0, 0], boca: 0,
+  bacia: [0, 0.435, 0], giro: NADA, tronco: [0.12, 0, 0], cabeca: [-0.2, 0, 0], boca: 0,
   maos: dois(0.37, 0.27, 0.12), punhos: [[0, -PI / 2, 0], [0, PI / 2, 0]], pes: dois(0.18, SOLA, 0.02), solas: [[0, -0.35, 0], [0, 0.35, 0]],
   capa: 0, aura: {}, giros: {},
 };

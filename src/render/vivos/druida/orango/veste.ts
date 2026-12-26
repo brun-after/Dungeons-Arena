@@ -15,7 +15,7 @@ import { mantoDoOrango, tabardoDoOrango } from './roupas';
 const PERNA = 0.56, OMBROS = 1.2, ABRE = 0.16;
 export const POSTURA_DO_ORANGO: Postura = {
   ossos: {
-    spine_01: { giro: [0.16, 0, 0] }, spine_02: { giro: [0.1, 0, 0] }, spine_03: { escala: OMBROS }, neck_01: { giro: [-0.24, 0, 0], escala: 1 / OMBROS },
+    spine_01: { giro: [0.12, 0, 0] }, spine_02: { giro: [0.06, 0, 0] }, spine_03: { escala: OMBROS }, neck_01: { giro: [-0.3, 0, 0], escala: 1 / OMBROS },
     upperarm_l: { giro: [0, 0, 0], escala: 1.02 }, upperarm_r: { giro: [0, 0, 0], escala: 1.02 },
     // As pernas abertas, com os joelhos para fora: o vão entre elas aparece mesmo com o pelo.
     thigh_l: { giro: [0, 0, -ABRE], escala: PERNA }, thigh_r: { giro: [0, 0, ABRE], escala: PERNA },
