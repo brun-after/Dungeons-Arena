@@ -44,7 +44,8 @@ export function criarPalco3d(host: HTMLElement, zoom = 1, embaixo = false): Palc
   canvas.style.height = '100%';
   if (embaixo) host.prepend(canvas);
   else host.append(canvas);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  // O estêncil é do contorno do jogador (26/12/2026, D-249; contorno3d.ts).
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(TETO_DPR, Math.max(1, globalThis.devicePixelRatio || 1)));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   // 1,2 no palco vivo, que tem a luz dele; aqui o sol e o céu já somam (o chão lavava).

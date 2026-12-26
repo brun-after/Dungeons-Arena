@@ -20,7 +20,7 @@ function mundo() {
     compile: () => undefined,
     // A estreia de cada peça, num recorte de um pixel.
     getScissor: (v: THREE.Vector4) => v, getScissorTest: () => false, setScissor: () => undefined, setScissorTest: () => undefined,
-    getContext: () => ({}), render: () => undefined, clearDepth: () => undefined, autoClear: false,
+    getContext: () => ({}), getContextAttributes: () => ({ stencil: true }), render: () => undefined, clearDepth: () => undefined, autoClear: false,
     properties: { get: () => ({ programs: new Map([['p', { id: 1, isReady: () => compilou }]]) }) },
   } as unknown as THREE.WebGLRenderer;
   const cena = new THREE.Scene();

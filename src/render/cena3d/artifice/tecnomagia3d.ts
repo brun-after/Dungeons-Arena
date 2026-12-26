@@ -59,6 +59,8 @@ export class Tecnomagia3d {
   private agoraMs = 0;
   private vistos = new Set<string>();
   private readonly topos = new Map<EntidadeId, number>();
+  /** 26/12/2026 (D-249): o que cada corpo veste neste quadro (as peças ou a máquina), para o contorno tomar por corpo. */
+  private readonly vestes = new Map<EntidadeId, THREE.Object3D[]>();
   private readonly conhecidos = new Set<string>();
   private aquecer: string[] = [];
   private quente: Copia | null = null;
@@ -85,6 +87,14 @@ export class Tecnomagia3d {
     this.pedidos.push({ e, l, ator });
     const alto = this.topos.get(e.id);
     return alto === undefined ? null : alto * COS_ELEVACAO * CELULA_PX;
+  }
+
+  /** As peças e a máquina que `id` veste, à vista neste quadro. */
+  vestidas(id: EntidadeId): readonly THREE.Object3D[] { return this.vestes.get(id) ?? []; }
+  private vestiu(id: EntidadeId, c: Copia): void {
+    const v = this.vestes.get(id);
+    if (v) v.push(c.raiz);
+    else this.vestes.set(id, [c.raiz]);
   }
 
   /** O que um Artífice pode mostrar a qualquer momento, assado quando houver folga. */
@@ -146,6 +156,7 @@ export class Tecnomagia3d {
     this.fios.count = 0;
     this.vistos.clear();
     this.topos.clear();
+    this.vestes.clear();
     const cheias = this.copias.size <= POSE_CHEIA;
     for (const p of this.pedidos) {
       const t = p.e.tecno;
@@ -215,7 +226,9 @@ export class Tecnomagia3d {
       c.posar(l.agoraMs, this.camera);
       c.escrever(monta < 1.4 ? monta * 1.35 : undefined, l.agoraMs);
     }
-    if (ator) this.sentar(c, ator, (c.assado.modelo as ModeloDeMaquina).assento, chao + ar);
+    if (!ator) return;
+    this.vestiu(e.id, c);
+    this.sentar(c, ator, (c.assado.modelo as ModeloDeMaquina).assento, chao + ar);
   }
   /** Quem veste a máquina vai para o assento dela. */
   private sentar(c: Copia, ator: Ator, a: Assento, chao: number): void {
@@ -263,6 +276,7 @@ export class Tecnomagia3d {
       const alto = c.assado.modelo.alto + (modo === 'vestido' ? c.raiz.position.y - (ator?.raiz.position.y ?? 0) : 0);
       this.topos.set(e.id, Math.max(this.topos.get(e.id) ?? 0, alto));
       if (!l.visivel) return;
+      if (modo === 'vestido') this.vestiu(e.id, c);
       const monta = msDe(l.tick - q.desde) / 1000;
       if (this.vez(c, l, cheias) || monta < 1) {
         c.posar(l.agoraMs, this.camera);
