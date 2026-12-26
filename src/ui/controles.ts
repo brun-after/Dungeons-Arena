@@ -26,7 +26,7 @@ export interface OpcoesControles {
   direcional?: boolean;
   /** Marco 26 (28/10/2026, D-117): o botão de centralizar a câmera, ao lado do direcional. */
   aoLadoDoDirecional?: HTMLElement;
-  /** Marco 40 (14/11/2026, D-168): o botão do movimento da classe (ui/movimento-toque.ts), ao lado do direcional. */
+  /** Movimentos da classe, acessíveis pelo polegar direito enquanto o esquerdo mantém o rumo. */
   movimento?: HTMLElement;
 }
 
@@ -121,6 +121,7 @@ export function criarControles(opcoes: OpcoesControles): Controles {
   const parar = botaoAcao('controles.pararAtaque', 'pausa', 'parar-ataque', opcoes.aoPararAtaque);
   centro.append(botaoAcao('controles.interagir', 'interagir', 'interagir', opcoes.aoInteragir), parar, alvo);
   direita.append(opcoes.principal);
+  if (opcoes.movimento) direita.append(opcoes.movimento);
   faixa.append(esquerda, centro, direita);
 
   let desligarDirecional: (() => void) | null = null;
@@ -136,8 +137,6 @@ export function criarControles(opcoes: OpcoesControles): Controles {
   };
   trocarTipo(opcoes.tipo);
   if (opcoes.aoLadoDoDirecional) esquerda.append(opcoes.aoLadoDoDirecional);
-  // D-168: o movimento da classe fica junto do direcional (a fileira de interagir e alvo encosta nas skills).
-  if (opcoes.movimento) esquerda.append(opcoes.movimento);
 
   return {
     elemento: faixa,
