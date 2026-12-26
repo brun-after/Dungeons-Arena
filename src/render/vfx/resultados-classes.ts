@@ -5,39 +5,13 @@ import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
 import { arcoDeGolpe, brotar, ondaDeChoque, tween } from './blocos';
-import type { CenaVfx, P } from './cena';
+import type { P } from './cena';
 import type { DiretorVfx } from './diretor';
 import { assinaturaDe } from './resolver';
 
 const ESTADOS_DAS_CLASSES = new Set(['comando_sepulcral', 'mortalha_funebre', 'desafio', 'flecha_explosiva', 'marca_do_cacador']);
 const FASES_DE_CLASSE = new Set(['brado_onda', 'brado_onda_frenesi', 'contragolpe_arco', 'contragolpe_giro', 'piscar_eco', 'anel_de_chamas_pulso']);
 export const chegadaDeClasse = (id: string) => id === 'sobrecarga_arcana' || id === 'chuva_de_flechas';
-
-export const areaArqueira = (id: string) => id === 'flecha_explosiva' || id === 'tiro_em_leque';
-export const impactoDeArqueiro = (id: string) => areaArqueira(id) || id === 'chuva_de_flechas' || id === 'flecha_perfurante' || id === 'flecha_herdeira' || id === 'olho_de_aguia';
-
-function flechasDaArea(c: CenaVfx, origem: P, mira: P, celulas: readonly P[], leque: boolean): void {
-  let destinos = [mira];
-  if (leque) {
-    const borda = new Map<number, P>();
-    for (const p of celulas) {
-      const dx = p.x - origem.x, dy = p.y - origem.y;
-      if (!dx && !dy) continue;
-      const angulo = Math.round(Math.atan2(dy, dx) * 10);
-      const anterior = borda.get(angulo);
-      if (!anterior || Math.hypot(dx, dy) > Math.hypot(anterior.x - origem.x, anterior.y - origem.y)) borda.set(angulo, p);
-    }
-    destinos = [...borda.values()];
-  }
-  c.tocar({ ms: 230, desenhar(t, _ms, pincel) {
-    const de = c.tela(origem);
-    for (const p of destinos) {
-      const ate = c.tela(p), dx = ate.x - de.x, dy = ate.y - de.y;
-      const k = Math.min(1, t * 1.6);
-      pincel.desenhar('flecha', de.x + dx * k, de.y + dy * k, { rot: Math.atan2(dy, dx) + Math.PI / 2, sx: .88, cor: leque ? 0xe9d29f : 0xd6e1e4, alpha: Math.min(1, (1 - t) * 4) });
-    }
-  } });
-}
 
 export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, estado: () => EstadoJogo, diretor: DiretorVfx, habilidades: BuscaHabilidade, pos: (id: string) => P | null): void {
   const entidade = (id: string) => estado().entidades.find(e => e.id === id);
@@ -100,12 +74,6 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
     } });
   });
   bus.on('faseLancada', ev => {
-    if (areaArqueira(ev.habilidadeId)) {
-      const c = diretor.cena();
-      flechasDaArea(c, ev.origem, ev.mira, ev.celulas, ev.habilidadeId === 'tiro_em_leque');
-      if (ev.habilidadeId === 'flecha_explosiva') ondaDeChoque(c, ev.mira, 0x9fb8bf, .82, 260, 'onda_som');
-      return;
-    }
     if (!chegadaDeClasse(ev.habilidadeId) && !FASES_DE_CLASSE.has(ev.habilidadeId)) return;
     const h = habilidades(ev.chave);
     if (!h || !ev.celulas.length) return;

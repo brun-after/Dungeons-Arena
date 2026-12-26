@@ -108,7 +108,9 @@ const cache = new WeakMap<Habilidade, Forma>();
 export function formaDe(h: Habilidade): Forma {
   const anterior = cache.get(h);
   if (anterior) return anterior;
-  const autoral = Object.hasOwn(RECEITAS, h.id) ? RECEITAS[h.id] : undefined;
+  // D-251 (26/12/2026): o golpe da arma na mão do Arqueiro segue a receita do golpe de onde veio.
+  const id = h.arremesso?.de ?? h.id;
+  const autoral = Object.hasOwn(RECEITAS, id) ? RECEITAS[id] : undefined;
   const receita = h.fenomeno ? misturar(h) : autoral ?? deduzir(h);
   const e: Entrega | undefined = h.entrega;
   let forma = receita;

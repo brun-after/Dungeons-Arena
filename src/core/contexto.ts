@@ -77,6 +77,7 @@ export interface Balance {
        * `giroGrausPorS` na mão e segue o alvo a `seguirGrausPorS`; o direcional só a assume `toleranciaGraus` fora do rumo de
        * antes, e solto ela gruda no inimigo a até `grudeGraus`. `largura` (células) é o corpo do tiro, `absorvidoPct` o que
        * sobra da ponta absorvida em quem não é o alvo, `herancaMs` a memória do último elemento, `correnteRaio` o da corrente.
+       * O olho solta uma onda a cada `ondaACada` células, com `ondaPct` do dano; a corda cheia dá `alcanceDaCarga` células.
        */
       precisao: typeof balanceJson.ajustesClasses.arqueiro.precisao };
     /**

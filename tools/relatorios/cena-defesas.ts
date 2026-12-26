@@ -1,6 +1,8 @@
 import { iniciarAcao, processarAcoes, usarUltimate } from '../../src/combat/acao';
 import { simular } from '../../src/core/simulacao';
 import { DT_MS } from '../../src/core/loop';
+import { ticksDe } from '../../src/core/tempo';
+import { ativarForma, receitasPocoes } from '../../src/progression/pocoes';
 import type { Comando } from '../../src/core/comandos';
 import { alfaDoCorpo, sumidoPara } from '../../src/render/movimento-visual';
 import { processarCampos } from '../../src/combat/tatica';
@@ -80,7 +82,10 @@ export async function prepararCamuflagem(lado: 'dono' | 'hostil') {
   const dados = () => ({ x: arqueiro.x, y: arqueiro.y, oculto: sumidoPara(arqueiro, local, estado.tick, ctx.modo), alfa: alfaDoCorpo(arqueiro, estado.tick) });
   quadro();
   return { quadro, dados, andar: async () => {
-    passo([{ t: 'movimentoClasse', botao: 2 }, { t: 'mover', dir: 'N' }]);
+    // D-251 (26/12/2026): a camuflagem agora é só a da poção.
+    ativarForma(arqueiro, exigir(receitasPocoes.get('pocao_camuflagem'), 'poção de camuflagem'), estado.tick);
+    arqueiro.invisivelAteTick = estado.tick + ticksDe(20_000);
+    passo([{ t: 'mover', dir: 'N' }]);
     for (let i = 0; i < 32; i++) {
       await new Promise(requestAnimationFrame);
       passo();

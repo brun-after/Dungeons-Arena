@@ -19,7 +19,8 @@ describe('as skills de classe (D-159)', () => {
       // Marco 40 (D-165): o Aventureiro tem 7; marco 61 (D-223): as 7 formas do Druida.
       // Marco 60 (D-215): o Alquimista tem os 7 círculos e nenhuma saída.
       // Marco 63 (D-239): o Artífice tem os 7 construtos e nenhuma saída.
-      expect(c.exclusivas, c.id).toHaveLength(['aventureiro', 'alquimista', 'tecnoartifice'].includes(c.id) ? 7 : 6);
+      // D-251 (26/12/2026): o Arqueiro ganhou a Flecha herdeira.
+      expect(c.exclusivas, c.id).toHaveLength(['aventureiro', 'alquimista', 'tecnoartifice', 'arqueiro'].includes(c.id) ? 7 : 6);
       const estilos = obter(CONTEUDO.estilos.get(c.id)).map((e) => e.id);
       for (const id of c.exclusivas) {
         const def = obter(CONTEUDO.definicoes.get(id));

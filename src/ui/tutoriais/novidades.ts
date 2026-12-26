@@ -13,6 +13,14 @@ export interface Nota {
 // Lista editorial pública. Cada mudança tem identidade própria, mesmo na mesma versão.
 // Não incluir segredos nem notas técnicas no cliente. Ver docs/TUTORIAIS.md.
 export const notas: readonly Nota[] = [
+  { id:'arqueiro-mira-de-precisao', data:'26/12/2026', tema:'arqueiro', licao:'tiro',
+    texto:'Segure uma habilidade de classe para mirar e solte para atirar. A linha segue o alvo, o direcional a move, e cada habilidade agora tem um tiro próprio.' },
+  { id:'arqueiro-flecha-herdeira', data:'26/12/2026', tema:'arqueiro', licao:'herdeira',
+    texto:'Chegaram a Flecha herdeira, que copia o elemento da sua última habilidade, e o Feixe polar, que congela. Os Arqueiros que já existiam também receberam as duas.' },
+  { id:'arqueiro-linha-do-espelho', data:'26/12/2026', tema:'arqueiro', licao:'espelho',
+    texto:'No lugar da Camuflagem, o terceiro movimento abre a Linha do Espelho. Cada projétil seu ou de um aliado que passa por ela vira dois, com 60% da força cada um.' },
+  { id:'arqueiro-tudo-vira-flecha', data:'26/12/2026', tema:'arqueiro', licao:'arsenal',
+    texto:'Qualquer arma na mão do Arqueiro ataca de longe. Armas de perto e cajados disparam a aura deles, e o tomo dispara em forma de flecha.' },
   { id:'arqueiro-golpe-na-hora', data:'25/12/2026', tema:'arqueiro', licao:'flechas',
     texto:'As habilidades de classe agora golpeiam na hora e ainda preparam os próximos básicos. A Mira firme enche em 4 s e também com ataques básicos.' },
   { id:'arqueiro-chuva-no-toque', data:'25/12/2026', tema:'arqueiro', licao:'chuva',

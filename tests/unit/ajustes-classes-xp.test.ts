@@ -137,6 +137,7 @@ describe('ajustes das classes (18/10/2026)', () => {
   });
   it('Arqueiro escolhe principal pela distância à mira e ID, preservando ordem', () => {
     const c = cena('arqueiro'); c.alvo.x = 6;
+    c.j.habilidades.push('chuva_de_flechas'); // D-251: saiu do kit inicial
     const principal = criarEntidade({ id: 'z', tipo: 'inimigo', x: 7, y: 3, hpMax: 1000 });
     c.estado.entidades.push(principal);
     // Ordem da enumeração: a vem antes de z, mas z ocupa a mira.

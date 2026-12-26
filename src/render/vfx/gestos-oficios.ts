@@ -70,18 +70,18 @@ export const GESTOS_DOS_OFICIOS: Readonly<Record<string, Gesto>> = {
   turbilhao: (c, g) => { fechar(c, g.em, 'arco_golpe', 0xe8f4ff, 8, 2.2, 460, 0.7, () => { ondaDeChoque(c, g.em, 0xffffff, 2.2, 300); }); },
 
   // ===================== Arqueiro.
-  /** Alvo da chuva: o tiro deixa um anel de flechas cravadas em volta do alvo. */
-  alvo_da_chuva: (c, g) => { cercar(c, g.em, 'espinho', 0xd8c8a8, 8, 1.4, 0.6, 1200); },
+  /** Fila indiana: três flechas saem uma atrás da outra pela mesma linha, a última mais longe. */
+  alvo_da_chuva: (c, g) => { const de = g.de ?? g.em; for (let k = 0; k < 3; k++) { const f = 1 + k * 0.25; tween(c, { textura: 'pena', de, para: { x: de.x + (g.em.x - de.x) * f, y: de.y + (g.em.y - de.y) * f }, s: [0.5, 0.8], a: [1, 0], cor: 0xe8d8a8, aditivo: true, ms: 260, atrasoMs: k * 90 }); } },
   /** Silêncio marcado: o selo da marca fecha a boca do alvo, num risco que cruza. */
   silencio_marcado: (c, g) => { for (const rot of [0.8, -0.8]) tween(c, { textura: 'feixe', de: acima(g.em, 0.8), s: [0.9, 0.9], sy: [0.15, 0.15], a: [1, 0], rot: [rot, rot], cor: 0xff6050, aditivo: true, ms: 600 }); },
-  /** A geada fecha em volta do alvo atingido pela saraivada. */
+  /** Fila fria: a geada fecha em volta de quem a linha atravessou. */
   rede_de_aco: (c, g) => { fechar(c, g.em, 'gelo', 0xa4cede, 4, .5, 340, .35); },
   /** Calmaria: o vento para — penas pousam devagar em volta do arqueiro. */
   calmaria: (c, g) => { const quem = g.de ?? g.em; chover(c, quem, 'pena', 0xe8f4ff, 4, 0.8, 0.5); },
-  /** Presa no laço: a mira fecha sobre quem a armadilha prendeu. */
-  presa_no_laco: (c, g) => { tween(c, { textura: 'mira_alvo', de: acima(g.em, 0.4), s: [1.6, 0.7], a: [0.6, 1], cor: 0xffd060, aditivo: true, ms: 320 }); fechar(c, g.em, 'elo', 0xa08060, 5, 1, 300, 0.4); },
-  /** Campo minado: os dentes da armadilha brotam de novo na área da chuva. */
-  campo_minado_de_flechas: (c, g) => { emVolta(g.em, 1.1, 3, 0.5).forEach((p, k) => { brotar(c, p, 'espinho', 0xb0a080, 0.7, 600, false, k * 90); }); },
+  /** Tiro no clarão: a mira fecha no meio do clarão que a explosão deixou. */
+  presa_no_laco: (c, g) => { clarao(c, acima(g.em, 0.3), 0xfff0c8, 0.9); tween(c, { textura: 'mira_alvo', de: acima(g.em, 0.4), s: [1.6, 0.7], a: [0.6, 1], cor: 0xffd060, aditivo: true, ms: 320 }); },
+  /** Estilhaço herdado: a flecha se parte na explosão, e as lascas dela alargam o anel. */
+  campo_minado_de_flechas: (c, g) => { estourar(c, g.em, 'espinho', 0xd8c8a8, 7, 1.7, 320, 0.6); ondaDeChoque(c, g.em, 0xe8dcc0, 1.9, 340); },
   /** Sinal: a flecha marcadora deixa um olho sobre o amaldiçoado. */
   sinal: (c, g) => { tween(c, { textura: 'olho', de: acima(g.em, 1.3), s: [0.3, 0.9], sy: [0.05, 0.8], a: [1, 0], cor: 0xffa040, aditivo: true, ms: 800, curva: elastica }); },
   /** Tiro de recuo: o rastro do recuo vira o arco esticado do tiro. */

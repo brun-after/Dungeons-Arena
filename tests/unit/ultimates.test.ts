@@ -48,7 +48,7 @@ describe('ultimate do par (D-094)', () => {
     }
   });
 
-  it('cada classe tem uma ultimate por par das suas skills de classe, ou a única (o Druida): 103 ao todo (marco 63: as 21 Obras-primas)', () => {
+  it('cada classe tem uma ultimate por par das suas skills de classe, ou a única (o Druida): 109 ao todo (marco 63: as 21 Obras-primas; D-251: as 6 da Flecha herdeira)', () => {
     let total = 0;
     for (const c of CONTEUDO.classes.values()) {
       const n = c.exclusivas.length;
@@ -62,7 +62,7 @@ describe('ultimate do par (D-094)', () => {
       expect(new Set(minhas.map((u) => chaveDoPar(u.par?.[0] ?? '', u.par?.[1] ?? ''))).size, c.id).toBe(minhas.length);
       for (const u of minhas) for (const s of u.par ?? []) expect(c.exclusivas, u.id).toContain(s);
     }
-    expect(total).toBe(103);
+    expect(total).toBe(109);
   });
 
   it('o espetáculo dura no mínimo 2 s e as etapas são internas', () => {

@@ -47,16 +47,21 @@ function cena(inimigos: [string, number, number][] = [['a', 25, 20]]) {
   return { estado, j, alvos, eventos, tick, correr, pressao, preparar, feridos };
 }
 
+const obter = <T,>(v: T | undefined | null): T => {
+  if (v === undefined || v === null) throw new Error('faltou no teste');
+  return v;
+};
+
 describe('Mira de precisão', () => {
   it('segurar estica a linha até o alvo e a mantém nele, sem gastar nada', () => {
     const { j, alvos: [a], tick, correr, pressao, estado } = cena();
     tick(pressao('flecha_perfurante', 'iniciar'));
     expect(j.miraPrecisao).toMatchObject({ guia: 'alvo', alvoId: 'a', rumoX: 1000, rumoY: 0 });
-    const antes = alcanceDaMira(j.miraPrecisao!, estado.tick);
+    const antes = alcanceDaMira(obter(j.miraPrecisao), estado.tick);
     if (a) posicionar(a, 20, 25);
     correr(700);
     expect(j.miraPrecisao).toMatchObject({ guia: 'alvo', rumoX: 0, rumoY: 1000 });
-    expect(alcanceDaMira(j.miraPrecisao!, estado.tick)).toBeGreaterThan(antes);
+    expect(alcanceDaMira(obter(j.miraPrecisao), estado.tick)).toBeGreaterThan(antes);
     expect(j.mana).toBe(j.manaMax);
     expect(recargaRestante(estado, 'j', 'flecha_perfurante')).toBe(0);
     tick(pressao('flecha_perfurante', 'cancelar'));

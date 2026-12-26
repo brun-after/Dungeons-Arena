@@ -31,9 +31,10 @@ function cena() {
 }
 
 describe('as promessas das leituras (D-161)', () => {
-  it('a leitura muda a própria skill: saltos, área em linha, ininterrupta e efeitos ao abater', () => {
+  it('a leitura muda a própria skill: saltos, perfuração, ininterrupta e efeitos ao abater', () => {
     expect(hab('flecha_explosiva^encadear10&atirador10').saltos?.quantidade).toBe(2);
-    expect(hab('flecha_explosiva^atravessar10&mira_firme10').tipoArea).toBe('linha');
+    // D-251 (26/12/2026): o tiro é um projétil; a leitura faz ele atravessar a fila.
+    expect(hab('flecha_explosiva^atravessar10&mira_firme10').perfura).toBe(true);
     expect(hab('flecha_explosiva^sustento10&inabalavel10').interrupcao).toBe('ininterrupta');
     expect(hab('desafio^grupo10&comandante10').aoAbater?.some((e) => e.tipo === 'cura' && e.em === 'aliados')).toBe(true);
     expect(hab('levante_profano^invocacao10&senhor_da_horda10').efeitos.find((e) => e.tipo === 'invocar_temporario')?.valor).toBe(3);

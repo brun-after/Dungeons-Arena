@@ -3,8 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
-import { iniciarAcao, processarAcoes } from '../../src/combat/acao';
-import { habilidadeDoAtor } from '../../src/combat/perfil';
+import { iniciarAcao } from '../../src/combat/acao';
+import { DT_MS } from '../../src/core/loop';
+import { simular } from '../../src/core/simulacao';
 import { ATRIBUTOS_NEUTROS } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
@@ -23,7 +24,8 @@ describe('leituras fiéis à mecânica (D-161)', () => {
   const casos: [string, string][] = [];
   for (const def of CONTEUDO.definicoes.values()) for (const estilo of Object.keys(def.leituras ?? {})) casos.push([def.base.id, estilo]);
 
-  it.each([['cone', 10, 3], ['linha', 90, 1]] as const)('dispara em %s pela ficha da arqueira e publica as células para a animação', (forma, vontade, atingidos) => {
+  // D-251 (26/12/2026): o leque da Saraivada sai do primeiro atingido, em qualquer estilo de ficha.
+  it.each([10, 90])('com Vontade %i, a Saraivada abre o leque a partir de quem levou o tiro', (vontade) => {
     const classe = CONTEUDO.classes.get('arqueiro'), boneco = CONTEUDO.presets.get('boneco');
     if (!classe || !boneco) throw Error('Faltam a arqueira ou o boneco.');
     const estado = criarEstado({ semente: 9, faseId: 't' });
@@ -32,27 +34,22 @@ describe('leituras fiéis à mecânica (D-161)', () => {
     arqueira.nivel = 30;
     arqueira.bolsa.atributosBase = { ...ATRIBUTOS_NEUTROS, vontade };
     arqueira.atributos = { ...arqueira.bolsa.atributosBase };
-    const alvos = [4,5,6].map(y => criarInimigo(boneco, String(y), 5, y, ctx.balance));
-    estado.entidades.push(arqueira, ...alvos);
-    expect(habilidadeDoAtor(ctx, arqueira, 'tiro_em_leque')?.tipoArea).toBe(forma);
+    const lugares = [['alvo', 5, 5], ['atras', 7, 5], ['ao_lado', 7, 6], ['nas_costas', 2, 5]] as const;
+    estado.entidades.push(arqueira, ...lugares.map(([id, x, y]) => criarInimigo(boneco, id, x, y, ctx.balance)));
     const eventos: EventoSimulacao[] = [];
-    expect(iniciarAcao(estado, ctx, arqueira, 'tiro_em_leque', '5', eventos)).toBe(true);
-    if (!arqueira.acao) throw Error('Disparo ausente.');
-    estado.tick = arqueira.acao.lancamentoTick;
-    processarAcoes(estado, ctx, eventos);
-    const fase = eventos.find(e => e.t === 'faseLancada');
-    expect(fase?.celulas).toContainEqual({x:5, y:5});
-    expect(fase?.celulas.some(p => p.x === 5 && p.y === 6)).toBe(forma === 'cone');
-    expect(estado.projeteis).toHaveLength(0); // D-247: o leque sai da própria skill, sem esperar o básico
-    expect(eventos.filter(e => e.t === 'impacto')).toHaveLength(atingidos);
+    expect(iniciarAcao(estado, ctx, arqueira, 'tiro_em_leque', 'alvo', eventos)).toBe(true);
+    for (let i = 0; i < 60; i++) simular(estado, ctx, [], eventos, DT_MS);
+    const feridos = new Set(eventos.flatMap(e => (e.t === 'impacto' && e.habilidadeId === 'tiro_em_leque' ? [e.alvoId] : [])));
+    expect([...feridos].sort()).toEqual(['alvo', 'ao_lado', 'atras']);
   });
 
   // Marco 60 (D-215): mais as 35 dos 7 círculos do Alquimista.
   // Marco 59 (D-214): e as 5 de cada uma das ultimates por par. Marco 61 (D-223): o Druida tem 7 formas no lugar das 8
-  // skills do Aventureiro e uma ultimate só (a Forma Primordial) no lugar das 21 por par.
-  it('preserva as leituras das seis antigas do Mago, além das 45 de classe e 103 ultimates', () => {
-    expect(casos.filter(([id]) => !id.startsWith('ult_'))).toHaveLength((45 + 6) * 5);
-    expect(casos.filter(([id]) => id.startsWith('ult_'))).toHaveLength(103 * 5);
+  // skills do Aventureiro e uma ultimate só (a Forma Primordial) no lugar das 21 por par. D-251 (26/12/2026): mais a Flecha
+  // herdeira do Arqueiro e as seis ultimates dos pares dela.
+  it('preserva as leituras das seis antigas do Mago, além das 46 de classe e 109 ultimates', () => {
+    expect(casos.filter(([id]) => !id.startsWith('ult_'))).toHaveLength((46 + 6) * 5);
+    expect(casos.filter(([id]) => id.startsWith('ult_'))).toHaveLength(109 * 5);
   });
 
   it.each(casos)('%s / %s muda a skill', (id, estilo) => {

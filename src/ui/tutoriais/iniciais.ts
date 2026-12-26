@@ -89,16 +89,6 @@ export const iniciais = {
     ],
     resultado:'O gelo passou por todos na linha. Sem uma skill elemental há pouco tempo, vale a runa da própria flecha: raio sobre alvos com gelo causa Supercondução.',
   },
-  chuva_de_flechas: {
-    id:'chuva', titulo:'Chuva de flechas', alvo:'barra', treino:['chuva_de_flechas','chuva_de_flechas'],
-    texto:'Posicione a área da salva antes de disparar. Você controla a distância pelo tempo que segura o botão. Um toque rápido derruba as flechas em volta de você.',
-    passos:[
-      'Toque num inimigo no centro do grupo. Sem inimigos ao alcance, segure o botão para mirar à frente.',
-      'Mantenha Chuva de flechas pressionada. A marca no chão avança enquanto você segura.',
-      'Solte o botão quando a área cobrir o grupo. Mire onde os inimigos estarão quando as flechas caírem.',
-    ],
-    resultado:'A salva acertou a área. Experimente soltar mais cedo contra inimigos que correm na sua direção.',
-  },
   forja_de_auras: {
     id:'forja', titulo:'Forja de Auras', alvo:'barra', treino:['forja_de_auras','projetil_fogo'],
     texto:'O primeiro acerto grava um círculo no chão. Lance uma magia comum de dentro dele para criar um golem do mesmo elemento da magia.',
@@ -187,13 +177,23 @@ export const praticas = {
     ],
     resultado:'Você acertou a Colheita enquanto a presa estava Definhando. Recue e deixe os servos segurarem a linha.',
   },
+  // 26/12/2026 (D-251): saiu do kit inicial, mas segue com a aula dela.
+  chuva_de_flechas: {
+    id:'chuva', titulo:'Chuva de flechas', alvo:'barra', treino:['chuva_de_flechas','chuva_de_flechas'],
+    texto:'Posicione a área da salva antes de disparar. Você controla a distância pelo tempo que segura o botão. Um toque rápido derruba as flechas em volta de você.',
+    passos:[
+      'Toque num inimigo no centro do grupo. Sem inimigos ao alcance, segure o botão para mirar à frente.',
+      'Mantenha Chuva de flechas pressionada. A marca no chão avança enquanto você segura.',
+      'Solte o botão quando a área cobrir o grupo. Mire onde os inimigos estarão quando as flechas caírem.',
+    ],
+    resultado:'A salva acertou a área. Experimente soltar mais cedo contra inimigos que correm na sua direção.',
+  },
 } as const satisfies Record<string, AulaInicial>;
 
 export type Pratica = keyof typeof praticas;
 
 export function praticaDe(aula: Licao) {
-  const id = aula.id === 'emboscada' ? aula.id : aula.treino?.[0];
-  if (!id || !Object.hasOwn(praticas,id)) return undefined;
-  const chave = id as Pratica;
-  return praticas[chave].id === aula.id ? chave : undefined;
+  // D-251 (26/12/2026): a habilidade ensinada pode vir depois na sequência (o Feixe polar abre a da Flecha herdeira).
+  const passos: readonly string[] = [aula.id, ...(aula.treino ?? [])];
+  return (Object.keys(praticas) as Pratica[]).find(id => praticas[id].id === aula.id && passos.includes(id));
 }

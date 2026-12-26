@@ -174,7 +174,6 @@ describe('área orgânica (o desenho não é a hitbox)', () => {
     ['explosao', { x: 9, y: 9 }],
     ['bola_de_fogo@3/amplo', { x: 9, y: 9 }],
     ['lanca_de_gelo', { x: 13, y: 7 }],
-    ['tiro_em_leque', { x: 12, y: 11 }],
     ['redemoinho', { x: 9, y: 9 }],
     ['nova_glacial', { x: 9, y: 9 }],
     ['brado', { x: 9, y: 9 }],

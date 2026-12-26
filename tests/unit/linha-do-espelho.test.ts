@@ -31,9 +31,9 @@ function cena(alvo: [number, number] | null = null) {
   };
   if (alvo) { por('a', ...alvo); j.alvoSelecionado = 'a'; }
   const eventos: EventoSimulacao[] = [];
-  const tick = (...cmds: Comando[]) => simular(estado, ctx, cmds.map((cmd) => ({ tick: estado.tick, entidadeId: 'j', cmd })), eventos, DT_MS);
+  const tick = (...cmds: Comando[]) => { simular(estado, ctx, cmds.map((cmd) => ({ tick: estado.tick, entidadeId: 'j', cmd })), eventos, DT_MS); };
   const correr = (ms: number) => { for (let i = 0; i < ticksDe(ms); i++) tick(); };
-  const espelhar = (dx?: number, dy?: number) => tick({ t: 'movimentoClasse', botao: 2, ...(dx !== undefined && { dx }), ...(dy !== undefined && { dy }) });
+  const espelhar = (dx?: number, dy?: number) => { tick({ t: 'movimentoClasse', botao: 2, ...(dx !== undefined && { dx }), ...(dy !== undefined && { dy }) }); };
   /** Uma flecha de mentira, só com o que o voo precisa. */
   const tiro = (de: Entidade, x: number, y: number, dirX: number, dirY: number): Projetil => {
     const p: Projetil = {
@@ -121,7 +121,7 @@ describe('Linha do Espelho', () => {
     expect(a.pontaArqueiro).not.toBe(b.pontaArqueiro);
     expect(a.pontaArqueiro.tiro.fonte.multDano).toBeCloseTo(b.pontaArqueiro.tiro.fonte.multDano);
     // A prova é da dobra, não da sorte: os dois acertam.
-    for (const p of [a, b]) p.d20Minimo = obter(p.pontaArqueiro).tiro!.fonte.d20Minimo = 15;
+    for (const p of [a, b]) p.d20Minimo = obter(obter(p.pontaArqueiro).tiro).fonte.d20Minimo = 15;
     c.correr(1500);
     // O Tiro carregado arremessa o alvo: o segundo segue até onde ele caiu.
     expect(c.eventos.filter((e) => e.t === 'impacto' && e.habilidadeId === 'flecha_perfurante' && e.alvoId === 'a').length).toBeGreaterThanOrEqual(2);

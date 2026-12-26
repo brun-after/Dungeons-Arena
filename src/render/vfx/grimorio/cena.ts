@@ -255,7 +255,7 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     if (h.circulo || (ev.indice > 0 && !ev.saltoDeId)) return;
     const base = ficha(h);
     const f = ev.saltoDeId && base.visual ? { ...base, visual: { ...base.visual, figura: 'rede' as const } } : base;
-    resolver(diretor.cena(assinaturaDe(h), ev.fonteId), f, de ?? em, em, corDe(h), 0.7, [], h.id.startsWith('basico_') ? ator?.tier(ev.fonteId) : 0,
+    resolver(diretor.cena(assinaturaDe(h), ev.fonteId), f, de ?? em, em, corDe(h), 0.7, [], (h.arremesso?.de ?? h.id).startsWith('basico_') ? ator?.tier(ev.fonteId) : 0,
       !ev.saltoDeId && (h.politicaImpacto === 'projetil' || h.entrega?.cadencia === 'feixe'));
   });
   bus.on('movimentoClasse', ev => {

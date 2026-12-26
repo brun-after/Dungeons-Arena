@@ -28,6 +28,8 @@ export function criarPratica(id: Pratica, local: string) {
   let aviso = '';
   let ate = -1;
   let entrou = false;
+  /** Quantas pontas a Flecha herdeira deixou na corda. */
+  let cargas = 0;
   let viuBomba = false;
   let viuNucleo = false;
   let plantou = false;
@@ -131,8 +133,10 @@ export function criarPratica(id: Pratica, local: string) {
         return passo(mira,id,aguarde);
       case 'flecha_herdeira':
         // 26/12/2026 (D-251): primeiro a skill que dá o elemento, depois a flecha que o copia.
-        if (j.flechasProntas?.some(f => f.id === id)) {
+        const pronta = j.flechasProntas?.find(f => f.id === id);
+        if (pronta && (!entrou || pronta.restantes >= cargas)) {
           entrou = true;
+          cargas = pronta.restantes;
           return passo(2, j.autoAtaque ? null : 'basico', j.autoAtaque ? '' : 'Ligue o ataque básico no botão destacado.');
         }
         if (entrou) return concluir();
