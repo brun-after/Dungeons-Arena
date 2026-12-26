@@ -146,7 +146,7 @@ e `npx tsx tools/sprites/render.ts --so forma_revoada --so-corpo` para atualizar
   `:orango`, em `render/vivos/druida/orango/`):
   - `corpo.ts`, `roupas.ts`, `pelagem.ts` e `fios.ts` (o pelo pintado) são as peças, e `rosto.ts` e
     `rosto-pintura.ts`, o rosto (de perto em `?bench=druida&orango&so=rosto`); `esqueleto.ts` e `poses*.ts`, as formas; `veste.ts` e
-    `cajado.ts`, o humano; `aura.ts` e `aura-pecas.ts`, a luz e as silhuetas dos golpes;
+    `cajado.ts`, o humano; `manejo.ts` e `golpe-do-cajado.ts`, o ataque do cajado pela arma equipada; `aura.ts` e `aura-pecas.ts`, a luz e as silhuetas dos golpes;
   - a Revoada pura é só o bando de miniorangos (`bando.ts`); a quimera com corpo de Revoada e a Forma Primordial dela
     são o Homem-corvo, que vira fumaça ao andar (`fumaca.ts`);
   - a cor dos efeitos dos golpes sai de `render/vfx/aura-do-orango.ts`.
@@ -157,6 +157,7 @@ Para conferir tudo de uma vez, abra a página de conferência:
 ?bench=druida[&corpo=<animal>][&estado=golpe][&giro=-0.42][&lado=180][&vestir=0..5][&magico]
 ?bench=druida&orango[&so=humano|forma|gigante|quimera][&poses=parado:0.3,golpe:0.45][&giros=0,0.7]
 ?bench=mundo&classe=aventureiro[&forma=urso[,lobo]][&gigante=1][&formas=1][&golpes=1]
+?bench=mundo&classe=aventureiro&skin=aventureiro-orango&armas=espada,arco,tomo,cajado   (um humano com cada arma, atacando)
 ```
 
 A última é o jogo de verdade, com o Druida já na forma ou um em cada forma (`src/bench/ensaio-druida.ts`).

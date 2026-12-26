@@ -39,6 +39,7 @@ export function cajadoDoOrango(k: Kit): void {
   k.add(raiz([V(-0.075, ALTO + 0.1), V(-0.14, ALTO + 0.15), V(-0.15, ALTO + 0.22)], 0.014, 0.15, clara));
   const cristal = k.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), k.mat(0xff8a1e, { emissive: 0xff6a08, emissiveIntensity: 1.3, roughness: 0.2 })), 0.005, ALTO + 0.15, 0);
   cristal.scale.set(0.8, 1.45, 0.8);
+  cristal.name = 'cristal-do-orango'; // acende no golpe (golpe-do-cajado.ts)
   // As tiras de pano amarradas no pescoço do cajado e as folhas que pendem do gancho.
   k.add(new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.011, 6, 14), pano), 0, ALTO - 0.09, 0).rotation.x = Math.PI / 2;
   for (const [x, z, l, g] of [[0.035, 0.01, 0.26, 0.16], [-0.03, 0.02, 0.2, -0.12], [0.01, -0.035, 0.23, 0.05]] as const) {

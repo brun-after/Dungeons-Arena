@@ -171,6 +171,8 @@ export interface PedidoVivo {
   golpe?: { preparo: number | null; desdeMs: number | null; comPreparo: boolean; variacao: number; habilidade?: string | undefined; esquerda?: boolean; conjuraMs?: number } | undefined;
   /** 12/12/2026: levou um golpe há `desdeMs` (a reação do autor da biblioteca: no peito, na cabeça, o tranco). */
   golpeado?: { desdeMs: number; forte: boolean; variacao: number } | undefined;
+  /** 26/12/2026 (D-248): como o Orango usa o cajado neste golpe, pela arma equipada que a skin esconde (null fora do golpe). */
+  manejo?: import('./druida/orango/manejo').Manejo | null | undefined;
 }
 
 /** O clipe só com as faixas dos ossos que passam no teste (o passo nas pernas, o golpe no resto). */

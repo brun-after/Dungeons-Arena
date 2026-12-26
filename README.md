@@ -5,7 +5,7 @@
 
 > **Histórico**
 > - **3.88 (26/12/2026)** — Perto de casas, toldos e árvores, o seu personagem não fica mais azulado quando está à vista. O contorno aparece só na parte coberta, com a mesma força em todo o corpo (D-249).
-> - **3.87 (26/12/2026)** — Orango, a nova skin do Druida: um orangotango xamã que imita cada animal e ataca com a aura dele. Na Revoada, vira um bando de miniorangos; como Homem-corvo, vira fumaça ao andar (D-248).
+> - **3.87 (26/12/2026)** — Orango, a nova skin do Druida: um orangotango xamã que imita cada animal e ataca com a aura dele. Na Revoada, vira um bando de miniorangos; como Homem-corvo, vira fumaça ao andar. Em pé, o cajado ataca conforme a arma equipada (D-248).
 > - **3.86 (25/12/2026)** — Necromante, Arqueiro e Druida mais fortes contra grupos. A horda tem seis mortos, que ficam mais fortes até o nível 20. As skills do Arqueiro golpeiam na hora, e um toque derruba a Chuva de flechas em volta dele. O Druida que veste as duas quimeras da dupla em sequência anda e bate mais rápido (D-247).
 > - **3.85 (25/12/2026)** — O bônus de dano do nível cresce em linha reta até o 100, com um ritmo próprio por classe. Os mortos do Necromante crescem com ele, e a vida das criaturas não freia mais depois do nível 30 (D-246).
 > - **3.84 (24/12/2026)** — Quem chega por perto não trava mais o jogo de quem já está lá. Os mortos do Necromante surgem primeiro como almas, os chefes como uma sombra que sobe da fenda, e o corpo toma o lugar quando está pronto (D-244).

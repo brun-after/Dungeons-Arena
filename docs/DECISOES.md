@@ -4,7 +4,7 @@
 
 > **Histórico**
 > - **2.18 (26/12/2026)** — D-249. O contorno do jogador atrás de parede, telhado ou árvore só aparece onde algo o cobre, com uma opacidade só. Perto de uma casa, o personagem à vista não fica mais azulado.
-> - **2.17 (26/12/2026)** — D-248. A skin Orango do Druida: o orangotango xamã que imita cada animal, com os golpes feitos da aura dele. A postura das pernas passa a valer também fora da sela.
+> - **2.17 (26/12/2026)** — D-248. A skin Orango do Druida: o orangotango xamã que imita cada animal, com os golpes feitos da aura dele. Em humano, o cajado ataca conforme a arma equipada. A postura das pernas passa a valer também fora da sela.
 > - **2.16 (25/12/2026)** — D-247. O Necromante, o Arqueiro e o Druida acompanham as outras classes contra hordas, com regras próprias de cada um; o robô com o estilo de cada classe mede isso.
 > - **2.15 (25/12/2026)** — D-246. O bônus de dano do nível vira uma reta por classe até o 100, com a razão mudando em certos níveis; os mortos do Necromante e a vida das criaturas acompanham.
 > - **2.14 (25/12/2026)** — D-244. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
@@ -7083,6 +7083,20 @@ aura do bicho. Só aparência: nenhuma regra, número ou alcance muda.
 - **Os efeitos dos golpes** (`forma_`, `fera_` e `peca_`) caem na rampa da aura pela mesma troca de cor das ligas
   (`vfx/aura-do-orango.ts`, chamada pelo diretor com o autor do golpe). A corrida e o salto astrais também.
 - **A chave do modelo** ganha o sufixo `:orango`; o disfarce das poções segue com o animal comum.
+- **O cajado ataca conforme a arma** (`orango/manejo.ts` e `orango/golpe-do-cajado.ts`). Em humano, a skin esconde a arma
+  equipada, e o cajado ficava em pé na mão em qualquer golpe. Agora o gesto conta qual arma é:
+
+  | Arma equipada | O gesto |
+  |---|---|
+  | Lâminas e garras | de perto, com as duas mãos: varre de um lado e do outro, malha de cima para baixo ou estoca, pelo tipo do golpe |
+  | Arcos, arremesso e ombreiras | o cajado vai para trás do ombro, a esquerda mira, e o gancho lança o projétil como uma alavanca |
+  | Tomos e núcleos | junta a magia no cristal e o abaixa para o alvo; segura enquanto a magia vive |
+  | Cajados | ergue com as duas mãos e finca no chão, abrindo o outro braço |
+
+  O básico segue a família da arma dele, também a da outra mão. A skill segue o tipo do golpe, e a de magia só muda com um
+  cajado equipado. As poses são dados (onde a mão segura, para onde o cristal aponta, o tronco e os pés), e os braços se
+  dobram até o cajado por cinemática inversa sobre a pose parada. O impacto cai no lançamento, como em todo golpe: dano,
+  alcance e tempo não mudam.
 
 **Achado no caminho.** `posarNaSela` devolvia a escala das coxas a 1 em todo quadro, mesmo sem ninguém montado, e desfazia a
 postura das pernas. No Orango, a perna saía comprida e entrava no chão. Agora a sela só devolve a perna que ela escondeu.

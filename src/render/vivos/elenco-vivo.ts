@@ -23,6 +23,7 @@ import { chaveDaOmbreira, ehOmbreira, montarOmbreira } from './ombreira-no-braco
 import { Liquidos, VIDRO_ALQUIMICO } from './retorta-viva';
 import { AcervoDaRetorta } from './materia-retorta';
 import { retortaAtiva, SinaisDaRetorta } from './sinais-retorta';
+import { golpearComCajado, repousarCajado, type CajadoEmPe } from './druida/orango/golpe-do-cajado';
 import { posarBracoDeApoio, animarEmpunhadura, faseDoGesto, gestoDoPedido, posarGesto } from './gesto-da-arma';
 import { abrirFolio } from './folio-equipado';
 import { clone as clonarComEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
@@ -81,7 +82,7 @@ export interface Ator {
   extras: THREE.Object3D[];
   /** As armas em pé e o giro delas no corpo (refeito a cada quadro, depois da pose). */
   folios: THREE.Group[];
-  emPe: { g: THREE.Object3D; giro: THREE.Quaternion }[];
+  emPe: CajadoEmPe[];
   originais: Map<THREE.Mesh, THREE.Material | THREE.Material[]>;
   /** 24/12/2026 (D-244): o corpo que a roupa esconde, com as peças que o cobrem, e as peças que são o próprio corpo. */
   cobertas: Map<THREE.Mesh, readonly THREE.Mesh[]>;
@@ -472,6 +473,17 @@ export class ElencoVivo {
       acao.setEffectiveWeight(peso);
       tocadas.push(acao);
     };
+    // 26/12/2026 (D-248): o Orango golpeia com o cajado por cima da pose parada (ou do passo, andando).
+    repousarCajado(a);
+    if (p.manejo) {
+      const andar = p.estado.startsWith('andar') ? a.base.pernas.get(classe.clipes.andar) : undefined;
+      const quieto = (andar ? a.base.tronco : a.base.clipes).get(classe.clipes.parado);
+      if (andar) tocar(andar, ((p.tempoMs % (760 * passo)) / (760 * passo)) * andar.duration);
+      if (quieto) tocar(quieto, ((p.tempoMs % 880) / 880) * quieto.duration);
+      a.mixer.update(0);
+      golpearComCajado(a, p, !!andar);
+      return;
+    }
     // A guarda: o golpe sai da pose parada no começo da carga e volta a ela no fim da volta (sem o estalo de trocar
     // de clipe; as espadadas da UAL começam e terminam com a espada em lugares diferentes).
     let guarda = 0;
@@ -589,9 +601,9 @@ export class ElencoVivo {
     a.raiz.updateMatrixWorld(true);
     const corpo = a.raiz.getWorldQuaternion(new THREE.Quaternion());
     const osso = new THREE.Quaternion();
-    for (const { g, giro } of a.emPe) {
+    for (const { g, giro, golpe } of a.emPe) {
       g.parent?.getWorldQuaternion(osso);
-      g.quaternion.copy(osso.invert().multiply(corpo).multiply(giro));
+      g.quaternion.copy(osso.invert().multiply(corpo).multiply(golpe ?? giro));
       const gesto = peloGolpe(p.estado) || p.estado.endsWith('onjurar') ? gestoDoPedido(p) : undefined;
       if (gesto && g.parent?.name === (p.golpe?.esquerda?'hand_l':'hand_r')) {
         const {carga,solta}=faseDoGesto(p);
