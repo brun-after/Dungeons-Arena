@@ -1,13 +1,14 @@
 // Cada linha declara origem, trajetória, cadência, marca, permanência, sentido, corpo, textura e acabamento do palco.
 import { arte } from './arte';
 import { FORMAS_SINO } from './ultimo-sino';
+import { FORMAS_ARQUEIRO } from './arqueiro';
 import { FORMAS_MAGO } from './mago';
 import { FORMAS_TELECINESE } from './telecinese';
 import { COMBOS_ARTIFICE, FORMAS_ARTIFICE } from './artifice';
 import type { Forma } from './formas';
 import { receita } from './receita';
 export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
-  ...FORMAS_TELECINESE, ...FORMAS_MAGO, ...FORMAS_ARTIFICE, ...FORMAS_SINO,
+  ...FORMAS_TELECINESE, ...FORMAS_MAGO, ...FORMAS_ARQUEIRO, ...FORMAS_ARTIFICE, ...FORMAS_SINO,
   // Primária de classe
   forma_lobo: receita('mao', 'parabola', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'garra', arte('bicho', 'sangue', 'verde', 'salto')),
   forma_urso: receita('chao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'rocha', arte('onda', 'terra', 'verde')),
@@ -642,7 +643,6 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   ancora_runica: receita('selo', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'runa2', arte('duo', 'lua', 'sagrado')),
   chegada: receita('mao', 'parabola', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'pena', arte('linha', 'arco', 'vento', 'salto')),
   salto_atras: receita('mao', 'parabola', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'pena', arte('linha', 'arco', 'vento', 'salto')),
-  camuflagem: receita('mao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'grande', 'folha', arte('casca', 'verde', 'arco'), true),
   salto_de_guerra: receita('mao', 'parabola', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'lamina', arte('onda', 'fisico', 'terra', 'salto')),
   posturas: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'lamina', arte('linha', 'fisico', 'fogo', 'salto')),
   marcha_de_guerra: receita('mao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'brasa', arte('casca', 'fogo', 'fisico')),
@@ -715,12 +715,12 @@ export const COMBOS: Readonly<Partial<Record<string, Forma>>> = { ...COMBOS_ARTI
   ferida_aberta: receita('sob_alvo', 'reta', 'golpe', 'nenhuma', 'pulsa', 'ida', 'graos', 'elo', arte('mira', 'trevas', 'fogo', 'corte', 'elo', 'cura')),
   ceu_que_cai: receita('ceu', 'reta', 'golpe', 'chao', 'nenhuma', 'ida', 'grande', 'brasa', arte('area', 'fogo', 'terra', 'fissura')),
   turbilhao: receita('mao', 'radial', 'golpe', 'chao', 'nenhuma', 'ida', 'graos', 'gelo', arte('anel', 'gelo', 'fisico', 'espiral')),
-  alvo_da_chuva: receita('ceu', 'radial', 'salva', 'nenhuma', 'nenhuma', 'ida', 'graos', 'pena', arte('area', 'arco', 'vento', 'onda')),
+  alvo_da_chuva: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'pena', arte('linha', 'arco', 'vento', 'sinal')),
   silencio_marcado: receita('mao', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'elo', arte('area', 'arco', 'sangue', 'olho', 'elo', 'sinal'), true),
   rede_de_aco: receita('mao', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'pena', arte('area', 'arco', 'vento', 'elo', 'sinal'), true),
   calmaria: receita('mao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'mira_alvo', arte('mira', 'arco', 'psiquico', 'asas'), true),
-  presa_no_laco: receita('mao', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'elo', arte('linha', 'arco', 'fisico', 'olho', 'elo', 'sinal'), true),
-  campo_minado_de_flechas: receita('mao', 'parabola', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'lamina', arte('arm', 'fisico', 'arco', 'vigia')),
+  presa_no_laco: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'brasa', arte('linha', 'arco', 'fogo', 'olho', 'sinal')),
+  campo_minado_de_flechas: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'caco', arte('area', 'arco', 'vento', 'onda')),
   sinal: receita('mao', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'mira_alvo', arte('mira', 'arco', 'trevas', 'olho'), true),
   tiro_de_recuo: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'pena', arte('linha', 'arco', 'gelo', 'raio')),
   ricochete: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'pena', arte('cone', 'arco', 'terra')),

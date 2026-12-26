@@ -30,6 +30,9 @@ import { registrarGolpeNoAcampamento } from './painel-acampamentos';
 import { pvpEm } from '../modos/regras-por-zona';
 import { ALCANCE_DA_FOGUEIRA, chanceDeAfastar, recuaDaFogueira } from './repulsao-fogueira';
 
+import { atualizarEspalhados } from './saque-compartilhado';
+import { saquear, type Resgate, type RedeSaque } from './resgate-saque';
+
 type RegrasDoSaque = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
 
 function atualizarCirculo(a: AcampamentoDaFicha, agora: number, ctx: RegrasDoSaque): void {
@@ -58,23 +61,16 @@ export function atingirDefesa(a: AcampamentoDaFicha, selo: SeloAtivo | undefined
   return true;
 }
 
-function saquear(a: AcampamentoDaFicha, agora: number, ctx: RegrasDoSaque): void {
-  const itens = a.caixa.itens.length ? a.caixa.itens : a.compartilhado?.bau.itens;
-  const pilha = itens?.[0];
-  if (!pilha) return;
-  if (--pilha.qtd <= 0) itens.shift();
-  a.ateMs = agora + ctx.balance.mundo.acampamento.duraMin * 60000;
-}
-
 // Cada janela pertence ao relógio do mundo. Restaurar a mesma ficha não sorteia outra incursão.
-export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: string, regiao: RegiaoDoMundo, ctx: ContextoSimulacao | (RegrasDoSaque & { contextoDosDrops: () => ContextoSimulacao }), ponto = { x: a.x, y: a.y }): void {
+export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: string, regiao: RegiaoDoMundo, ctx: ContextoSimulacao | (RegrasDoSaque & { contextoDosDrops: () => ContextoSimulacao }), ponto = { x: a.x, y: a.y }, resgates: Resgate[] = [], rede?: RedeSaque): void {
+  if (a.mesclado) { a.simuladoAteMs = Math.max(agora, a.simuladoAteMs ?? 0); return; }
   const inicio = a.simuladoAteMs ?? agora;
   if (inicio > agora) return;
   seloAtual(a, inicio);
   const intervalo = 5 * 60000;
   const candidatos = regiao.inimigos.length ? regiao.inimigos : ctx.balance.mundo.noite.presetsDaMata;
   for (let t = (Math.floor(inicio / intervalo) + 1) * intervalo; t <= agora && candidatos.length; t += intervalo) {
-    if (a.ateMs <= t && !a.caixa.itens.length && !a.compartilhado?.bau.itens.length && !a.caixa.ouro) break;
+    if (a.ateMs <= t && !a.caixa.itens.length && !a.compartilhado?.bau.itens.length && !a.caixa.ouro && !a.compartilhado?.bau.ouro && !a.compartilhado?.mesclados?.length) break;
     const rng = criarRng(hashTexto(`${dono}/${a.regiao}/${a.x}/${a.y}/${t}`));
     const magia = a.acesoAteMs > t ? a.magiaFogueira : undefined;
     const chance = magia === 'atrair' ? 100 : a.acesoAteMs > t ? 80 : 35;
@@ -112,13 +108,14 @@ export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: stri
       const reducao = magia === 'enfraquecer' && a.acesoAteMs > t ? ctx.balance.mundo.acampamento.magias.fraquezaPct : 0;
       if (!atingirDefesa(a, selo, nivel, false, undefined, reducao)) {
         if (a.acesoAteMs > t) { a.acesoAteMs = t; continue; }
-        saquear(a, t, ctx);
+        if (saquear(a, t, ctx.conteudo, preset.id, nivel, resgates, rede)) a.ateMs = Math.max(a.ateMs, t + ctx.balance.mundo.acampamento.duraMin * 60000);
         break;
       }
       if (selo?.vida === 0) atual = seloAtual(a, t);
     }
   }
   limparDropsAusentes(a, agora);
+  if (a.espalhados) a.espalhados = a.espalhados.filter(d => d.ate > agora && d.qtd > 0);
   if (a.xpAusente && a.xpAusente.instante + ctx.balance.xp.orbe.prazoMs <= agora) delete a.xpAusente;
   atualizarCirculo(a, agora, ctx);
   seloAtual(a, agora);
@@ -159,7 +156,7 @@ function porParaFora(estado: EstadoJogo, ctx: ContextoSimulacao, fogo: ObjetoNoM
 }
 
 /** D-218: `aliados` são as chaves dos outros personagens da conta do dono (aliados sem precisar de party). */
-export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, fogo: ObjetoNoMundo, a: AcampamentoDaFicha, agora: number, saida: EventoSimulacao[] = [], grupoDoDono?: string | null, aliados: readonly string[] = []): void {
+export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, fogo: ObjetoNoMundo, a: AcampamentoDaFicha, agora: number, saida: EventoSimulacao[] = [], grupoDoDono?: string | null, aliados: readonly string[] = [], resgates: Resgate[] = [], rede?: RedeSaque): void {
   atualizarCirculo(a, agora, ctx);
   let atual = seloAtual(a, agora);
   a.simuladoAteMs = Math.max(a.simuladoAteMs ?? agora, agora);
@@ -250,8 +247,11 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
       registrarGolpeNoAcampamento(a, agora, 0); // D-218: o fogo apagado também é ataque
       continue;
     }
-    const temSaque = a.caixa.itens.length || a.compartilhado?.bau.itens.length;
-    if (d <= 2 && temSaque) { saquear(a, agora, ctx); registrarGolpeNoAcampamento(a, agora, 0); }
+    const temSaque = a.caixa.itens.length || a.caixa.ouro || a.compartilhado?.bau.itens.length || a.compartilhado?.bau.ouro || a.compartilhado?.mesclados?.length;
+    if (d <= 2 && temSaque && saquear(a, agora, ctx.conteudo, e.preset, e.nivel, resgates, rede)) {
+      a.ateMs = Math.max(a.ateMs, agora + ctx.balance.mundo.acampamento.duraMin * 60000);
+      registrarGolpeNoAcampamento(a, agora, 0);
+    }
     else if (d > 2 && !e.ia?.alvoId && (temSaque || aceso || selo || a.circulo)) {
       // O canto redireciona até patrulhas em curso, sem refazer a rota de quem já vem ao fogo.
       const destino = e.caminho.at(-1) ?? e.waypoints.at(-1);
@@ -260,5 +260,6 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
 
   }
   fogo.protecao = { grupo: grupoDoDono === undefined ? estado.entidades.find(e => e.bolsa?.personagemId === donoDoAcampamento(fogo))?.grupo ?? null : grupoDoDono, circulo: (a.circulo ?? 0) > 0, selos: atual && atual.vida > 0 ? [atual.tipo] : [], raio: limite, ...(aliados.length && { aliados: [...aliados] }) };
+  atualizarEspalhados(estado, ctx, fogo, a, agora, saida);
   porParaFora(estado, ctx, fogo, limite, saida);
 }

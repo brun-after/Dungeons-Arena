@@ -24,8 +24,7 @@ export function alcanceDe(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidad
   if (hab.id === 'chuva_de_flechas' && temMira(ator)) {
     const basico = habilidadeDoAtor(ctx, ator, ator.ataqueBasico, tick);
     if (basico) {
-      const cheio = alcanceCarregado(ctx, ator, alcanceInteiro(ctx, ator, basico, tick));
-      return basico.politicaImpacto === 'projetil' ? cheio : Math.round(cheio * ctx.balance.armas.carregadoAlcanceMult);
+      return alcanceCarregado(ctx, ator, alcanceInteiro(ctx, ator, basico, tick));
     }
   }
   const normal = alcanceInteiro(ctx, ator, hab, tick);
@@ -35,6 +34,10 @@ export function alcanceDe(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidad
   if (deSuporte(hab) || !temMira(ator) || miraCheia(ctx, ator, tick)) return alcance;
   const a = ctx.balance.ajustesClasses.arqueiro;
   return (alcance * a.alcanceSemMiraPct * (emMovimento(ator) ? a.alcanceAndandoPct : 100)) / 10000;
+}
+/** 26/12/2026 (D-251): até onde a linha da mira de precisão vai com a corda toda puxada: o alcance inteiro e mais um pouco. */
+export function alcanceDaCorda(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, tick: number): number {
+  return alcanceInteiro(ctx, ator, hab, tick) + ctx.balance.ajustesClasses.arqueiro.precisao.alcanceDaCarga;
 }
 /** 05/11/2026 (D-132): anda agora (direção mantida ou um caminho a seguir). */
 export function emMovimento(e: Entidade): boolean {

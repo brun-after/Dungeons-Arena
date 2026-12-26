@@ -261,6 +261,12 @@ export class Vivos3d implements PalcoDosVivos {
     return { x: p.x - .5, y: p.z - .5 };
   }
 
+  /** 26/12/2026 (D-251): a peça que está na mão agora (a aura dela é o que o Arqueiro dispara). */
+  armaNaMao(id: string, esquerda: boolean): { chave: string; objeto: THREE.Object3D } | null {
+    const mao = this.atores.get(id)?.ator.extras.find((x) => x.name === (esquerda ? 'arma-equipada-l' : 'arma-equipada-r')), objeto = mao?.children[0];
+    return objeto ? { chave: String(mao.userData.desenho ?? ''), objeto } : null;
+  }
+
   private novoNoMundo(base: Base, chave: string): NoMundo {
     const ator = this.elenco.novoAtor(base);
     const quem = { raiz: ator.raiz, distancia: 0 };
@@ -394,7 +400,8 @@ export class Vivos3d implements PalcoDosVivos {
     // O rastro: a lâmina da mão que golpeia, já na pose deste quadro.
     if (lugar.rastro != null && p.golpe && peloGolpe(p.estado)) {
       raiz.updateMatrixWorld(true);
-      const arma = a.ator.extras.find((x) => x.name === (p.golpe?.esquerda ? 'arma-equipada-l' : 'arma-equipada-r'));
+      // A skin bate sempre com a arma dela, na direita (26/12/2026).
+      const arma = a.ator.extras.find((x) => x.name === (p.golpe?.esquerda && !p.manejo ? 'arma-equipada-l' : 'arma-equipada-r'));
       if (arma) this.rastros.amostrar(p.id, arma, lugar.rastro, performance.now(), lugar.ira?.basico ? { fumaca: this.fumaca, escala: lugar.escala, reduzido: lugar.ira.reduzido } : undefined);
     }
     if (!a.sombraPosta) {

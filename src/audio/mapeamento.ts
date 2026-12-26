@@ -142,7 +142,7 @@ export function sonsDoEvento(
       const h = habilidade(ev.chave);
       if (!h) return [];
       // O básico da arma secundária também pode ser mágico (ex.: Guerreiro com tomo).
-      if (h.id === 'ataque_basico' || h.id.startsWith('basico_')) return [];
+      if (h.arremesso || h.id === 'ataque_basico' || h.id.startsWith('basico_')) return [];
       // 07/11/2026 (D-136): toda skill do Necromante começa com o zumbido grave (o surgimento dos mortos segue a risada).
       if (!basico(h.id) && somDoNecromante(h)) return [{ som: 'necro_conjura', origemId: ev.atorId }];
       if (h.tipoAtaque === 'magico' && h.conjuracaoMs < 600) return [];
@@ -153,6 +153,8 @@ export function sonsDoEvento(
     }
     case 'projetilLancado': {
       const h = habilidade(ev.chave);
+      // D-251: a arma arremessada corta o ar; a corda do arco não soa.
+      if (h?.arremesso) return [{ som: 'zunido', origemId: ev.donoId }];
       if (h?.tipoAtaque !== 'magico') return [{ som: 'arco', origemId: ev.donoId }];
       if (!basico(h.id) && somDoNecromante(h)) return [{ som: 'necro_sombra', origemId: ev.donoId }];
       return [{ som: basico(h.id) ? 'zunido' : 'lancamento_magico', origemId: ev.donoId }];

@@ -182,6 +182,8 @@ export type EventoSimulacao =
   | { t: 'acaoCancelada'; tick: number; acaoId: number; atorId: EntidadeId; motivo: MotivoCancelamento }
   | { t: 'projetilLancado'; tick: number; projetilId: number; acaoId: number; donoId: EntidadeId; habilidadeId: string; chave: string }
   | { t: 'projetilFim'; interceptadoPor?: EntidadeId; defesa?: string; tick: number; projetilId: number; motivo: 'acertou' | 'parede' | 'expirou' }
+  /** D-251 (26/12/2026): o projétil passou pela Linha do Espelho e virou dois. */
+  | { t: 'projetilDobrado'; tick: number; projetilId: number; parId: number; donoId: EntidadeId; x: number; y: number }
   // Marco 27 (29/10/2026, D-126): o solo amaldiçoado e a runa (combat/solos.ts).
   | { t: 'soloCriado'; tick: number; soloId: number; acaoId: number; donoId: EntidadeId; habilidadeId: string; chave: string; x: number; y: number; raio: number; forma: 'quadrado' | 'cone'; dirX?: number; dirY?: number; atrasoMs: number }
   | { t: 'soloPulsou'; habilidadeId?: string; tick: number; soloId: number; x: number; y: number; raio: number; atingidos: number }

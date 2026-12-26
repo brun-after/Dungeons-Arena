@@ -1,7 +1,7 @@
 // Linha de tiro do ataque básico (06/11/2026, D-135). O básico que é projétil não sai contra quem está atrás de uma
 // parede: conta como fora do alcance (o jogador troca para outro visível ou espera; a IA dá a volta). O projétil que já
-// saiu antes de o alvo se esconder bate na parede, como sempre. As famílias de arma em `armas.tiroPorCimaDe` (o cajado
-// do Necromante) ficam de fora: o básico delas cai sob o alvo. A reta é a mesma integração do projétil. Puro.
+// saiu antes de o alvo se esconder bate na parede, como sempre. O solo do cajado do Necromante não é projétil: cai sob o
+// alvo; o cajado que o Arqueiro arremessa (26/12/2026, D-251) voa como os outros tiros. A reta é a mesma integração do projétil. Puro.
 
 import { tiroPassaEntre } from '../world/relevo';
 import type { Celula } from '../core/comandos';
@@ -37,9 +37,7 @@ export function tiroLivre(estado: EstadoJogo, ctx: ContextoSimulacao, de: Celula
 
 /** Esta habilidade é o básico de projétil que precisa de linha livre? */
 export function exigeLinha(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): boolean {
-  if (hab.politicaImpacto !== 'projetil' || !ehBasico(ator, hab.id)) return false;
-  const familia = ctx.conteudo.armas.familiaDoBasico.get(hab.id);
-  return !familia || !ctx.balance.armas.tiroPorCimaDe.includes(familia);
+  return hab.politicaImpacto === 'projetil' && ehBasico(ator, hab.id);
 }
 
 /** O básico de `ator` contra `alvo` bateria na parede (precisa de linha e ela está fechada)? */

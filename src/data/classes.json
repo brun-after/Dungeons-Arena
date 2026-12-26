@@ -209,6 +209,7 @@
       "armaInicial": "arco_simples",
       "exclusivas": [
         "flecha_perfurante",
+        "flecha_herdeira",
         "chuva_de_flechas",
         "tiro_em_leque",
         "olho_de_aguia",
@@ -217,9 +218,9 @@
       ],
       "iniciais": [
         "flecha_perfurante",
-        "chuva_de_flechas"
+        "flecha_herdeira"
       ],
-      "geralInicial": "armadilha_fisico",
+      "geralInicial": "explosao_gelo",
       "saidas": [
         "armadilha_de_caca",
         "rolamento"

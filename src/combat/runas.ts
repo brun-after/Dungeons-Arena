@@ -13,6 +13,7 @@
 // 0 a 10, para a memória das skills compiladas continuar valendo. Puro.
 
 import type { ContextoSimulacao } from '../core/contexto';
+import { ticksDe } from '../core/tempo';
 import type { Bolsa, Entidade } from '../entities/entidade';
 import { PONTAS_ELEMENTAIS, vinculoDe, type PontaElemental } from '../progression/vinculo';
 import type { DefinicaoElemento, Elemento } from './elementos';
@@ -73,6 +74,25 @@ export function runaDoAtor(ctx: Ctx, e: Pick<Entidade, 'bolsa'>, id: string, tic
   const escolhida = bolsa.runas?.[idDoEncaixe(ctx, id)];
   const runa = escolhida && vale(ctx, v[escolhida]) ? escolhida : runaPadraoDaSkill(ctx, bolsa, id);
   return { runa, faixa: Math.max(0, Math.min(FAIXAS_DE_VINCULO, Math.round(v[runa] * FAIXAS_DE_VINCULO))) };
+}
+
+/**
+ * 26/12/2026 (D-251): o elemento que a skill usada mostra como próprio, para a Flecha herdeira copiar: o das skills comuns
+ * e das fusões, e o da runa que o jogador escolheu numa skill de classe. A runa padrão da classe não é escolha: não conta.
+ */
+export function elementoProprio(ctx: Ctx, e: Pick<Entidade, 'bolsa'>, h: Habilidade, tick: number): Elemento | null {
+  if (levaRuna(ctx, h.id)) {
+    const escolhida = e.bolsa?.runas?.[idDoEncaixe(ctx, h.id)];
+    return escolhida && escolhida !== 'fisico' && vale(ctx, vinculoDe(ctx, e, tick)[escolhida]) ? escolhida : null;
+  }
+  return h.elemento && ehPonta(h.elemento) ? h.elemento : null;
+}
+
+/** D-251: o elemento copiado, com a faixa do vínculo dele; sem nada recente, null (vale o elemento base da skill). */
+export function runaHerdada(ctx: Ctx, e: Pick<Entidade, 'bolsa' | 'ultimoElemento'>, tick: number): { runa: PontaElemental; faixa: number } | null {
+  const u = e.ultimoElemento;
+  if (!e.bolsa || !u || !ehPonta(u.elemento) || tick - u.tick > ticksDe(ctx.balance.ajustesClasses.arqueiro.precisao.herancaMs)) return null;
+  return { runa: u.elemento, faixa: Math.max(0, Math.min(FAIXAS_DE_VINCULO, Math.round(vinculoDe(ctx, e, tick)[u.elemento] * FAIXAS_DE_VINCULO))) };
 }
 
 /** A fração elemental (0 a 1) na faixa do vínculo. */

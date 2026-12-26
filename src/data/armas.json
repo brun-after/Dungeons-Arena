@@ -1,5 +1,5 @@
 {
-  "versao": 3,
+  "versao": 4,
   "familias": {
     "lamina": {
       "basico": "ataque_basico",
@@ -420,6 +420,51 @@
       "familia": "nucleo",
       "basico": "nucleo_fulguria",
       "golpe": "nucleo"
+    }
+  },
+  "_docArremesso": "D-251 (26/12/2026): nas mãos da `classe`, toda arma ataca de longe. O golpe arremessado nasce do golpe da arma (combat/arremesso.ts); aqui ficam o alcance, a velocidade, o jeito de voar e o nome.",
+  "arremesso": {
+    "classe": "arqueiro",
+    "alcance": 6,
+    "velocidade": 16,
+    "familias": { "lamina": { "voo": "aura" }, "garras": { "voo": "aura" }, "cajado": { "voo": "aura", "velocidade": 13 }, "tomo": { "voo": "flecha" } },
+    "armas": {
+      "espada_curta": { "nome": "Aura da espada curta" },
+      "machado": { "nome": "Aura do machado", "velocidade": 13 },
+      "lanca": { "nome": "Aura da lança", "velocidade": 20 },
+      "montante": { "nome": "Aura do montante", "velocidade": 12 },
+      "espada": { "nome": "Aura da espada", "velocidade": 15 },
+      "clava": { "nome": "Aura da maça", "velocidade": 12 },
+      "sabre": { "nome": "Aura do sabre", "velocidade": 16 },
+      "mangual": { "nome": "Aura do mangual", "velocidade": 12 },
+      "rapieira": { "nome": "Aura da rapieira", "velocidade": 22 },
+      "garras": { "nome": "Aura das garras" },
+      "serrilha": { "nome": "Aura das garras serrilhadas" },
+      "ossada": { "nome": "Aura das garras de osso" },
+      "espinheiro": { "nome": "Aura das garras de espinho" },
+      "gemeas": { "nome": "Aura das garras gêmeas", "velocidade": 18 },
+      "raizame": { "nome": "Aura das garras de raiz" },
+      "presa": { "nome": "Aura das garras de presa" },
+      "rochedo": { "nome": "Aura das garras de pedra", "velocidade": 13 },
+      "vendaval": { "nome": "Aura das garras de vento", "velocidade": 20 },
+      "cajado_aprendiz": { "nome": "Aura do cajado" },
+      "cajado": { "nome": "Aura do cajado que cresce" },
+      "praga": { "nome": "Aura do cajado da praga" },
+      "foice": { "nome": "Aura da foice", "velocidade": 14 },
+      "cova": { "nome": "Aura do cajado da cova" },
+      "lamento": { "nome": "Aura do cajado do lamento" },
+      "sanguineo": { "nome": "Aura do cajado sanguíneo" },
+      "espectro": { "nome": "Aura do cajado do espectro" },
+      "colheita": { "nome": "Aura da foice da colheita", "velocidade": 14 },
+      "tomo_aprendiz": { "nome": "Dardo em flecha" },
+      "tomo": { "nome": "Flecha encadeada" },
+      "codice": { "nome": "Flecha rúnica" },
+      "mares": { "nome": "Flecha das marés" },
+      "estelar": { "nome": "Flecha estelar" },
+      "prisma": { "nome": "Flecha de feixe", "velocidade": 22 },
+      "espelhos": { "nome": "Flecha e imagem" },
+      "orbital": { "nome": "Flechas orbitais" },
+      "vazio": { "nome": "Flecha do vazio" }
     }
   },
   "golpes": {}

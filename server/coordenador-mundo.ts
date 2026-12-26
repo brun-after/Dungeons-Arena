@@ -139,6 +139,8 @@ export class CoordenadorDoMundo {
 
   readonly horaDoMundo = () => Date.now() + (Number(process.env.MUNDO_HORA_MIN ?? 0) || 0) * 60_000;
 
+  private readonly mescladosAlterados = new Set<import('../src/mundo/sala-mundo').RegistroDeAcampamentos>();
+
   reconciliarAusencia(dono: string, r: import('../src/mundo/sala-mundo').RegistroDeAcampamentos, agora: number): boolean {
     let mudou = false;
     for (const a of [...(r.ficha.acampamento ? [r.ficha.acampamento] : []), ...(r.ficha.acampamentos ?? [])]) {
@@ -147,7 +149,8 @@ export class CoordenadorDoMundo {
       if (!regiao) continue;
       a.nivelFogueira ??= r.ficha.personagem.nivel;
       simularAusencia(a, agora, dono, regiao, { conteudo: this.conteudo, balance: BALANCE_PADRAO,
-        contextoDosDrops: () => this.moldeDe({ tipo: 'regiao', regiao }).ctx });
+        contextoDosDrops: () => this.moldeDe({ tipo: 'regiao', regiao }).ctx }, undefined, r.ficha.resgates ??= [],
+        { dono, registros: this.acampados, salvar: registro => { this.mescladosAlterados.add(registro); } });
       a.nivelFogueira = this.nivelDoAcampamento(r.identidade) ?? a.nivelFogueira;
       mudou = true;
     }
@@ -161,6 +164,10 @@ export class CoordenadorDoMundo {
     for (const [dono, registro] of this.acampados) {
       if (this.reconciliarAusencia(dono, registro, this.horaDoMundo())) await this.gravarAcampamentosAusentes(registro);
     }
+    for (const registro of this.mescladosAlterados) {
+      this.mescladosAlterados.delete(registro);
+      await this.gravarAcampamentosAusentes(registro);
+    }
   }
 
   /** A seleção e a entrada consultam os mesmos acampamentos, inclusive antes do próximo checkpoint. */
@@ -173,6 +180,7 @@ export class CoordenadorDoMundo {
     const ativos = acampamentosValidos({ ...registro.ficha }, agora);
     delete ficha.acampamento;
     ficha.acampamentos = ativos;
+    ficha.resgates = registro.ficha.resgates ??= [];
   }
 
   hostDaBarraca(ficha: FichaDoMundo, conta: string, slot: number) {
@@ -198,6 +206,7 @@ export class CoordenadorDoMundo {
       delete ficha.acampamento;
       if (registro.ficha.acampamento) ficha.acampamento = registro.ficha.acampamento;
       ficha.acampamentos = registro.ficha.acampamentos ?? [];
+      ficha.resgates = registro.ficha.resgates ?? [];
       this.gravar(conta, slot, ficha);
     });
   }

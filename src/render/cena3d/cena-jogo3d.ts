@@ -1,3 +1,4 @@
+import { Arqueiro3d } from './arqueiro3d';
 import { Encantos3d } from './encantos3d';
 import { Extraordinarias3d } from './extraordinarias3d';
 import { Destrocos3d } from './destrocos3d';
@@ -13,7 +14,7 @@ import { Materia3d } from './materia3d';
 // O protótipo (cena3d.ts, D-220) mediu o ganho; esta é a mesma montagem servindo ao jogo.
 
 import type { Container } from 'pixi.js';
-import type { Balance } from '../../core/contexto';
+import type { Balance, ContextoSimulacao } from '../../core/contexto';
 import type { EstadoJogo } from '../../core/estado';
 import { CELULA_PX } from '../camera-calculo';
 import type { PontoDeLuz } from '../luz';
@@ -40,6 +41,7 @@ const PRETO = new THREE.Color(0x030305);
 export interface OpcoesCenaJogo3d {
   fontesOcultas?: import('../fontes-ocultas').FontesOcultas | undefined;
   host: HTMLElement;
+  ctx: ContextoSimulacao;
   balance: Balance;
   /** As fases a desenhar (uma, ou as regiões do Mundo contínuo). */
   regioes: () => Iterable<FonteDaRegiao>;
@@ -120,6 +122,8 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const portais = new Portais3d(palco.cena, altura);
   const vivos = new Vivos3d(palco.renderer, palco.cena, palco.camera, altura, o.sombras);
   const retorta = new Retorta3d(palco.cena, altura, e => vivos.pes(e.id));
+  // 26/12/2026 (D-251): a mira, os tiros e a aura das armas do Arqueiro.
+  const arqueiro = new Arqueiro3d(palco.cena, altura, o.ctx, id => vivos.pes(id), (id, esquerda) => vivos.armaNaMao(id, esquerda));
   const placas = new Placas3d(palco.cena, palco.camera, altura);
   // 14/12/2026 (D-226): o chão tomado pelos elementos (campos táticos e o chão amaldiçoado) no mundo, não no Pixi.
   const chaos = new ChaosElementais3d(palco.cena, altura);
@@ -196,6 +200,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       chaos.quadro(areas, q.agoraMs, q.escuro.nivel);
       destrocos.finalizar();
       retorta.quadro(q.estado, q.agoraMs, vista, q.jogador, q.miraAlquimica, o.reduzido?.() ?? false);
+      arqueiro.quadro(q.estado, q.agoraMs, vista, q.jogador?.id ?? null, o.reduzido?.() ?? false);
       vivos.antesDoQuadro(q.escuro.nivel, foco);
       placas.antesDoQuadro();
       acampamentos.quadro(q.estado, a, q.agoraMs);
@@ -217,6 +222,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       encantos.destruir();
       extraordinarias.destruir();
       destrocos.destruir();
+      arqueiro.destruir();
       retorta.destruir();
       acampamentos.destruir();
       arvores.destruir();

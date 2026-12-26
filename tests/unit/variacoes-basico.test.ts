@@ -132,6 +132,10 @@ describe('variações do básico', () => {
     // D-247: a skill golpeia primeiro; o básico seguinte leva a ponta dela.
     while (c.j.acao || c.estado.projeteis.length > 0) c.tick();
     expect(c.j.flechasProntas?.map((f) => f.id)).toEqual(['flecha_perfurante']);
+    // D-251: a skill arremessa o alvo; ele volta ao lugar para o básico o alcançar.
+    const b = c.ent('b0');
+    b.x = b.px = 2 + d;
+    b.y = b.py = 5;
     c.basico('b0');
     const golpes = c.de('impacto').filter((e) => e.alvoId === 'b0').map((e) => e.habilidadeId);
     expect(golpes).toContain('basico_arco');
@@ -227,14 +231,14 @@ describe('variações do básico', () => {
     expect(c.de('variacaoDeArma').map(e => e.variacao)).toEqual(['riposta']);
   });
 
-  it('o 3º básico sai pela mão secundária (o Arqueiro de espada golpeia de perto)', () => {
+  it('o 3º básico sai pela mão secundária (o Arqueiro arremessa a espada, D-251)', () => {
     const c = cena('arqueiro', 'arco', [[3, 5]], 'espada');
     for (let i = 0; i < 3; i++) {
       c.tick([['j', { t: 'ataqueBasico', alvo: 'b0' }]]);
       c.ticks(ticksDe(2500));
     }
     const usados = c.de('acaoIniciada').map((e) => e.habilidadeId);
-    expect(usados).toEqual(['basico_arco', 'basico_arco', 'basico_espada']);
+    expect(usados).toEqual(['basico_arco', 'basico_arco', 'arremesso_basico_espada']);
   });
 
   it('os pergaminhos de invocação acumulam no teto próprio', () => {

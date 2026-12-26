@@ -43,8 +43,9 @@ function pontasDaCorda(arco: THREE.Group, eixo: 0 | 1): [THREE.Vector3, THREE.Ve
   return menor && maior ? [menor, maior] : null;
 }
 
-/** Os dois segmentos e a flecha têm geometria constante. Cada instância ajusta só as transformações. */
-export function montarCorda(arco: THREE.Group, besta: boolean): void {
+/** Os dois segmentos e a flecha têm geometria constante. Cada instância ajusta só as transformações. `daFlecha` é o tamanho dela e
+ *  `feitaDe`, o material de cada parte (sem ele, madeira, aço e pena). */
+export function montarCorda(arco: THREE.Group, besta: boolean, daFlecha?: number, feitaDe?: Record<'haste' | 'ponta' | 'pena' | 'fibra', THREE.Material>): void {
   arco.updateMatrixWorld(true);
   const caixa = new THREE.Box3().setFromObject(arco);
   const centro = caixa.getCenter(new THREE.Vector3()), tamanho = caixa.getSize(new THREE.Vector3());
@@ -54,12 +55,12 @@ export function montarCorda(arco: THREE.Group, besta: boolean): void {
     : [new THREE.Vector3(0, centro.y - tamanho.y * 0.465, 0), new THREE.Vector3(0, centro.y + tamanho.y * 0.465, 0)]);
   const [a, b] = pontas;
   const meio = a.clone().add(b).multiplyScalar(0.5);
-  const comprimento = besta ? 0.29 : Math.min(0.53, a.distanceTo(b) * 0.73);
+  const comprimento = daFlecha ?? (besta ? 0.29 : Math.min(0.53, a.distanceTo(b) * 0.73));
   const corda = new THREE.Group();
   corda.name = 'corda-armada';
-  const madeira = new THREE.MeshStandardMaterial({ color: 0xb99065, roughness: 0.81 });
-  const metal = new THREE.MeshStandardMaterial({ color: 0xcacbd0, metalness: 0.25, roughness: 0.4 });
-  const pena = new THREE.MeshStandardMaterial({ color: 0xcbb193, roughness: 0.9, side: THREE.DoubleSide });
+  const madeira = feitaDe?.haste ?? new THREE.MeshStandardMaterial({ color: 0xb99065, roughness: 0.81 });
+  const metal = feitaDe?.ponta ?? new THREE.MeshStandardMaterial({ color: 0xcacbd0, metalness: 0.25, roughness: 0.4 });
+  const pena = feitaDe?.pena ?? new THREE.MeshStandardMaterial({ color: 0xcbb193, roughness: 0.9, side: THREE.DoubleSide });
   // A flecha deitada em +x, com o encaixe (o fim da haste) na origem.
   const flecha = new THREE.Group();
   flecha.name = 'flecha-na-corda';
@@ -80,7 +81,7 @@ export function montarCorda(arco: THREE.Group, besta: boolean): void {
     flecha.add(giro);
   }
   corda.add(flecha);
-  const fibra = new THREE.MeshStandardMaterial({ color: 0xcbbb9e, roughness: 0.92 });
+  const fibra = feitaDe?.fibra ?? new THREE.MeshStandardMaterial({ color: 0xcbbb9e, roughness: 0.92 });
   const segmento = new THREE.CylinderGeometry(0.0035, 0.0035, 1, 5);
   for (let i = 0; i < 2; i++) corda.add(new THREE.Mesh(segmento, fibra));
   const dados: DadosDaCorda = {
@@ -114,6 +115,12 @@ function esticar(fio: THREE.Object3D | undefined, de: THREE.Vector3, ate: THREE.
   fio.position.copy(de).addScaledVector(trecho, 0.5);
   fio.scale.y = Math.max(0.001, trecho.length());
   fio.quaternion.setFromUnitVectors(eixoY, trecho.normalize());
+}
+
+/** Onde a mão segura a corda com a `puxada` (0 a 1), no espaço do arco (26/12/2026, D-252: o golpe da Muse Elf). */
+export function pontoDaCorda(corda: THREE.Object3D, puxada: number): THREE.Vector3 {
+  const dados = corda.userData.arco as DadosDaCorda | undefined;
+  return dados ? new THREE.Vector3(...dados.meio).addScaledVector(new THREE.Vector3(...dados.frente), -dados.recuo * puxada) : new THREE.Vector3();
 }
 
 /** Posa a corda armada e a flecha na fase do tiro; `null` (ou o tremor acabado) volta à corda reta do modelo. */

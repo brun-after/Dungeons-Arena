@@ -2,6 +2,7 @@
 // borda, o portal, a porta da estrutura, a saída da masmorra com a recompensa, o renascer na vila salva e a gravação
 // ao sair.
 
+import { idDoInimigo } from '../../src/world/populacao';
 import { describe, expect, it } from 'vitest';
 import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
@@ -380,16 +381,26 @@ describe('sala do Mundo', () => {
     // A recompensa sai pelo fim do último andar (a toca tem 3).
     const dentro = sala('masmorra:toca_dos_goblins:3');
     expect(dentro.ctx.modo.tumuloNaMorte).toBe(false);
-    const d = entrar(dentro, 'u1', obter(ida, 'ida').ficha);
+    const ficha = obter(ida, 'ida').ficha;
+    ficha.resgates = [{ id: 'saque-1', origem: 'campos_do_oeste', destino: 'toca_dos_goblins', chefe: 'goblin',
+      invasor: 'goblin', ate: relogio + 43200000, aceita: true, carga: [{ origem: 'campos_do_oeste', invasor: 'goblin', ate: relogio + 86400000, ouro: 0, itens: [{ itemId: 'lenha', invId: 'l', qtd: 57, ref: 'resgate' }] }] }];
+    const d = entrar(dentro, 'u1', ficha);
     const saida = obter(dentro.ctx.fase.escadarias?.find((e) => e.papel === 'saida'), 'escadaria de saída');
     const fimDaSaida = centroDoPasso(saida, saida.comprimento - 1);
     // Com o chefe vivo, a saída não abre.
     posicionar(d.e(), fimDaSaida.x, fimDaSaida.y);
     rodar(dentro, 2);
     expect(dentro.retirarPendencias().some((x) => x.tipo === 'trocar')).toBe(false);
-    for (const e of dentro.estado.entidades) if (e.controlador === 'ia') e.hp = 0;
+    const indice = obter(dentro.ctx.fase.portaSaida?.bossIndice, 'índice');
+    const chefe = obter(dentro.estado.entidades.find(e => e.id === idDoInimigo(indice)), 'chefe');
+    for (const e of dentro.estado.entidades) if (e.controlador === 'ia' && e !== chefe) e.hp = 0;
+    rodar(dentro, 1);
+    expect(dentro.estado.objetos.some(o => o.ref === 'resgate')).toBe(false);
+    chefe.hp = 0;
     rodar(dentro, 4);
+    expect(dentro.estado.objetos.filter(o => o.ref === 'resgate')).toMatchObject([{ itemId: 'lenha', valor: 57, x: chefe.x, y: chefe.y }]);
     const volta = dentro.retirarPendencias().find((x) => x.tipo === 'trocar');
+    expect(volta?.ficha.resgates).toEqual([]);
     const estrutura = obter(REINO.regioes.find((r) => r.id === 'campos_do_oeste')?.estruturas.find((e) => e.id === 'porta_toca_goblins'), 'estrutura');
     expect(volta).toMatchObject({ destino: 'regiao:campos_do_oeste', chegada: chegadaNaEntrada(estrutura) });
     expect(d.avisos()).toContainEqual(expect.objectContaining({ tipo: 'recompensa', nome: 'Toca dos Goblins' }));

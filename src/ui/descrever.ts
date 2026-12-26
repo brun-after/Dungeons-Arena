@@ -85,6 +85,10 @@ export function linhaDaForma(h: Habilidade, nivel?:number): string {
   if (h.politicaAlvo === 'aliados') return t('desc.forma.aliados', { raio: h.raioArea });
   if (h.politicaAlvo === 'celula' && h.politicaImpacto === 'proprio') return t('desc.forma.celula', { alcance: h.alcanceCelulas });
   if (h.politicaImpacto === 'proprio') return t('desc.forma.proprio');
+  // 26/12/2026 (D-251): a mira do Arqueiro, o feixe que estoura e a arma que ele dispara.
+  if (h.precisao) return t('desc.forma.precisao', { alcance: h.alcanceCelulas });
+  if (h.arremesso) return t(`desc.forma.${h.arremesso.voo}`, { alcance: h.alcanceCelulas });
+  if (h.estouro && h.raioArea > 0) return t('desc.forma.estouro', { alcance: h.alcanceCelulas, lado: 2 * h.raioArea + 1 });
   if (h.politicaImpacto === 'area' && h.tipoArea !== 'nenhuma') {
     return t(`desc.forma.${h.tipoArea}` as ChaveTexto, { alcance: h.alcanceCelulas, raio: h.raioArea, lado: 2 * h.raioArea + 1 });
   }

@@ -7,6 +7,7 @@
 // - Qualquer arma pode ir para a mão secundária: o 3º básico sai por ela (combat/basico.ts), sem penalidade.
 // Regras em dados, lidas por funções pequenas; nenhum `if` de classe.
 
+import { golpeNasMaosDe, lerArremesso, type RegrasDeArremesso } from '../combat/arremesso';
 import type { ContextoSimulacao } from '../core/contexto';
 import { Leitor } from '../core/validar';
 import type { Entidade } from '../entities/entidade';
@@ -61,9 +62,11 @@ export interface RegrasDeArmas {
   naturalDaClasse: ReadonlyMap<string, FamiliaDeArma>;
   basicoDaFamilia: Readonly<Record<FamiliaDeArma, string>>;
   /** O básico de cada arma -> família (a fração do arco deixa lento o básico que vem de um arco). */
-  familiaDoBasico: ReadonlyMap<string, FamiliaDeArma>;
+  familiaDoBasico: Map<string, FamiliaDeArma>;
   /** Desenho -> natureza do golpe (as armas e os desenhos só de monstro, como a foice do esqueleto). */
   golpes: ReadonlyMap<string, GolpeDeArma>;
+  /** D-251 (26/12/2026): as armas que viram flecha nas mãos do Arqueiro (combat/arremesso.ts). */
+  arremesso: RegrasDeArremesso;
 }
 
 export function lerArmas(json: unknown): { armas: RegrasDeArmas; erros: string[] } {
@@ -114,6 +117,7 @@ export function lerArmas(json: unknown): { armas: RegrasDeArmas; erros: string[]
       familiaDoBasico: new Map([...FAMILIAS_DE_ARMA.map((f) => [porFamilia[f].basico, f] as const), ...[...armas.values()].map((a) => [a.basico, a.familia] as const)]),
       basicoDaFamilia: Object.fromEntries(FAMILIAS_DE_ARMA.map((f) => [f, porFamilia[f].basico])) as Record<FamiliaDeArma, string>,
       golpes,
+      arremesso: lerArremesso(l, raiz.arremesso),
     },
     erros: l.erros,
   };
@@ -182,13 +186,14 @@ export function emprestimosDe(ctx: Ctx, e: Entidade): Emprestimo[] {
 
 export const temEmprestimo = (ctx: Ctx, e: Entidade, emp: Emprestimo): boolean => emprestimosDe(ctx, e).includes(emp);
 
-/** O ataque básico do personagem: o da arma principal; sem arma, o da classe. */
+/** O ataque básico do personagem: o da arma principal (arremessada, nas mãos do Arqueiro); sem arma, o da classe. */
 export function basicoDoPersonagem(ctx: Ctx, e: Entidade): string {
   const daClasse = (e.bolsa ? ctx.conteudo.classes.get(e.bolsa.classeId)?.ataqueBasico : undefined) ?? e.ataqueBasico;
-  return armaNaMao(ctx, e, 'arma_principal')?.basico ?? daClasse;
+  return golpeNasMaosDe(ctx.conteudo.armas.arremesso, e.bolsa?.classeId, armaNaMao(ctx, e, 'arma_principal')?.basico ?? daClasse);
 }
 
 /** O básico da arma da mão secundária (o 3º golpe sai por ele), ou null sem arma lá. */
 export function basicoSecundario(ctx: Ctx, e: Entidade): string | null {
-  return armaNaMao(ctx, e, 'arma_secundaria')?.basico ?? null;
+  const golpe = armaNaMao(ctx, e, 'arma_secundaria')?.basico;
+  return golpe ? golpeNasMaosDe(ctx.conteudo.armas.arremesso, e.bolsa?.classeId, golpe) : null;
 }

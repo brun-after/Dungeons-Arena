@@ -633,6 +633,90 @@
       }
     },
     {
+      "id": "ult_ultima_vontade",
+      "classe": "arqueiro",
+      "par": [
+        "flecha_perfurante",
+        "flecha_herdeira"
+      ],
+      "nome": "Última Vontade",
+      "texto": "A flecha cruza a fileira inteira, bate no fim do caminho e volta por ele, mais pesada do que foi.",
+      "circulo": {
+        "plano": "vertical",
+        "onde": "frente"
+      }
+    },
+    {
+      "id": "ult_diluvio_herdado",
+      "classe": "arqueiro",
+      "par": [
+        "flecha_herdeira",
+        "chuva_de_flechas"
+      ],
+      "nome": "Dilúvio Herdado",
+      "texto": "A flecha abre um risco no chão até a mira, e o céu despeja por ele: primeiro na linha, depois na área inteira, duas vezes.",
+      "circulo": {
+        "plano": "chao",
+        "onde": "alto"
+      }
+    },
+    {
+      "id": "ult_arvore_genealogica",
+      "classe": "arqueiro",
+      "par": [
+        "flecha_herdeira",
+        "tiro_em_leque"
+      ],
+      "nome": "Árvore Genealógica",
+      "texto": "Uma flecha vira tronco, o tronco vira galhos e os galhos viram folhas: cada leva sai mais aberta do que a anterior.",
+      "circulo": {
+        "plano": "vertical",
+        "onde": "frente"
+      }
+    },
+    {
+      "id": "ult_olhar_ancestral",
+      "classe": "arqueiro",
+      "par": [
+        "flecha_herdeira",
+        "olho_de_aguia"
+      ],
+      "nome": "Olhar Ancestral",
+      "texto": "A flecha planta olhos pelo caminho. Eles se abrem juntos e soltam a tempestade em duas ondas sobre a faixa inteira.",
+      "circulo": {
+        "plano": "vertical",
+        "onde": "conjurador"
+      }
+    },
+    {
+      "id": "ult_estopim",
+      "classe": "arqueiro",
+      "par": [
+        "flecha_herdeira",
+        "flecha_explosiva"
+      ],
+      "nome": "Estopim",
+      "texto": "A flecha deixa um pavio aceso no chão. O fogo corre por ele, cala quem estiver em cima e chega à carga cravada no fim.",
+      "circulo": {
+        "plano": "vertical",
+        "onde": "frente"
+      }
+    },
+    {
+      "id": "ult_corrente_de_familia",
+      "classe": "arqueiro",
+      "par": [
+        "flecha_herdeira",
+        "marca_do_cacador"
+      ],
+      "nome": "Corrente de Família",
+      "texto": "A flecha costura todos numa corrente só. Um puxão os prende no lugar, e o golpe seguinte dói em cada elo.",
+      "circulo": {
+        "plano": "vertical",
+        "onde": "frente"
+      }
+    },
+    {
       "id": "ult_revoada_de_almas",
       "classe": "necromante",
       "par": [
@@ -11783,6 +11867,1300 @@
           "raio": 1
         }
       }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 9,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "exposto",
+          "pct": 15,
+          "duracaoMs": 4000
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_ultima_vontade_1",
+          "duracaoMs": 700
+        }
+      ],
+      "conjuracaoMs": 1300,
+      "icone": "sig_ult_cometa__arqueiro_2",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_ultima_vontade",
+      "nome": "Última Vontade",
+      "papel": "dano",
+      "visual": {
+        "cor": "#f7dc6f",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_arqueiro"
+      },
+      "marcos": {
+        "2": {
+          "texto": "O círculo cresce: +1 de raio.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "Mais funda: +15% de dano e cura.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_ultima_vontade_1",
+              "duracaoMs": 1400
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "atirador": {
+          "eixo": "alvos",
+          "texto": "Tiro rápido: a Última Vontade salta para mais dois inimigos fora do alcance.",
+          "efeitos": [],
+          "ajustes": {
+            "saltos": 2,
+            "saltoPct": 40,
+            "desde": 3
+          }
+        },
+        "mira_firme": {
+          "eixo": "perfuracao",
+          "texto": "Mira firme: a Última Vontade fura defesas e sai mais forte (+20% de dano).",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "inabalavel": {
+          "eixo": "controle",
+          "texto": "Inabalável: a Última Vontade pesa sobre quem atinge (lentos e, no auge, presos).",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 40,
+              "duracaoMs": 3000
+            },
+            {
+              "tipo": "enraizado",
+              "duracaoMs": 1000,
+              "desde": 7
+            }
+          ]
+        },
+        "cacador": {
+          "eixo": "marca",
+          "texto": "Caça: quem a Última Vontade atinge fica marcado e leva mais dano de você.",
+          "efeitos": [
+            {
+              "tipo": "marca_cacador",
+              "pct": 15,
+              "duracaoMs": 6000
+            }
+          ]
+        },
+        "flecheiro_arcano": {
+          "eixo": "area",
+          "texto": "Flecha arcana: a Última Vontade se espalha (+1 de raio) e deixa os atingidos definhando.",
+          "efeitos": [
+            {
+              "tipo": "definhando",
+              "pct": 20,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 9,
+      "formulaDano": "4d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "resfriado",
+          "pct": 30,
+          "duracaoMs": 2000
+        }
+      ],
+      "id": "ult_ultima_vontade_1",
+      "icone": "sig_ult_cometa__arqueiro_2",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Última Vontade (volta)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#f7dc6f",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_arqueiro"
+      },
+      "interna": true
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 8,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "resfriado",
+          "pct": 30,
+          "duracaoMs": 2500
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_diluvio_herdado_1",
+          "duracaoMs": 550
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_diluvio_herdado_2",
+          "duracaoMs": 1000
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_tempestade_de_passos__arqueiro_2",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_diluvio_herdado",
+      "nome": "Dilúvio Herdado",
+      "papel": "dano",
+      "visual": {
+        "cor": "#d5dbdb",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_arqueiro"
+      },
+      "marcos": {
+        "2": {
+          "texto": "O círculo cresce: +1 de raio.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "Mais funda: +15% de dano e cura.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_diluvio_herdado_2",
+              "duracaoMs": 1700
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "atirador": {
+          "eixo": "alvos",
+          "texto": "Tiro rápido: o Dilúvio salta para mais dois inimigos fora do alcance.",
+          "efeitos": [],
+          "ajustes": {
+            "saltos": 2,
+            "saltoPct": 40,
+            "desde": 3
+          }
+        },
+        "mira_firme": {
+          "eixo": "perfuracao",
+          "texto": "Mira firme: o Dilúvio fura defesas e sai mais forte (+20% de dano).",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "inabalavel": {
+          "eixo": "controle",
+          "texto": "Inabalável: o Dilúvio pesa sobre quem atinge (lentos e, no auge, presos).",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 40,
+              "duracaoMs": 3000
+            },
+            {
+              "tipo": "enraizado",
+              "duracaoMs": 1000,
+              "desde": 7
+            }
+          ]
+        },
+        "cacador": {
+          "eixo": "marca",
+          "texto": "Caça: quem o Dilúvio atinge fica marcado e leva mais dano de você.",
+          "efeitos": [
+            {
+              "tipo": "marca_cacador",
+              "pct": 15,
+              "duracaoMs": 6000
+            }
+          ]
+        },
+        "flecheiro_arcano": {
+          "eixo": "area",
+          "texto": "Flecha arcana: o Dilúvio se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 8,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_diluvio_herdado_1",
+      "icone": "sig_ult_tempestade_de_passos__arqueiro_2",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Dilúvio Herdado (cheia)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#d5dbdb",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_arqueiro"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 8,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "exposto",
+          "pct": 10,
+          "duracaoMs": 3000
+        }
+      ],
+      "id": "ult_diluvio_herdado_2",
+      "icone": "sig_ult_tempestade_de_passos__arqueiro_2",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Dilúvio Herdado (transbordo)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#d5dbdb",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_arqueiro"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 6,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "exposto",
+          "pct": 10,
+          "duracaoMs": 3000
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_arvore_genealogica_1",
+          "duracaoMs": 450
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_arvore_genealogica_2",
+          "duracaoMs": 900
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_legiao__arqueiro_2",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_arvore_genealogica",
+      "nome": "Árvore Genealógica",
+      "papel": "dano",
+      "visual": {
+        "cor": "#f9e79f",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_arqueiro"
+      },
+      "marcos": {
+        "2": {
+          "texto": "O círculo cresce: +1 de raio.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "Mais funda: +15% de dano e cura.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_arvore_genealogica_2",
+              "duracaoMs": 1600
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "atirador": {
+          "eixo": "alvos",
+          "texto": "Tiro rápido: a Árvore salta para mais dois inimigos fora do alcance.",
+          "efeitos": [],
+          "ajustes": {
+            "saltos": 2,
+            "saltoPct": 40,
+            "desde": 3
+          }
+        },
+        "mira_firme": {
+          "eixo": "perfuracao",
+          "texto": "Mira firme: a Árvore fura defesas e sai mais forte (+20% de dano).",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "inabalavel": {
+          "eixo": "controle",
+          "texto": "Inabalável: a Árvore pesa sobre quem atinge (lentos e, no auge, presos).",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 40,
+              "duracaoMs": 3000
+            },
+            {
+              "tipo": "enraizado",
+              "duracaoMs": 1000,
+              "desde": 7
+            }
+          ]
+        },
+        "cacador": {
+          "eixo": "marca",
+          "texto": "Caça: quem a Árvore atinge fica marcado e leva mais dano de você.",
+          "efeitos": [
+            {
+              "tipo": "marca_cacador",
+              "pct": 15,
+              "duracaoMs": 6000
+            }
+          ]
+        },
+        "flecheiro_arcano": {
+          "eixo": "area",
+          "texto": "Flecha arcana: a Árvore se espalha (+1 de raio) e deixa os atingidos definhando.",
+          "efeitos": [
+            {
+              "tipo": "definhando",
+              "pct": 20,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 4,
+      "alcanceCelulas": 4,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_arvore_genealogica_1",
+      "icone": "sig_ult_legiao__arqueiro_2",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Árvore Genealógica (galhos)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#f9e79f",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_arqueiro"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 5,
+      "alcanceCelulas": 5,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "resfriado",
+          "pct": 25,
+          "duracaoMs": 2000
+        }
+      ],
+      "id": "ult_arvore_genealogica_2",
+      "icone": "sig_ult_legiao__arqueiro_2",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Árvore Genealógica (copa)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#f9e79f",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_arqueiro"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 1,
+      "alcanceCelulas": 8,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "exposto",
+          "pct": 10,
+          "duracaoMs": 4000
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_olhar_ancestral_1",
+          "duracaoMs": 0,
+          "em": "conjurador"
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_olhar_ancestral_2",
+          "duracaoMs": 500
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_olhar_ancestral_3",
+          "duracaoMs": 1000
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_inabalavel__arqueiro_3",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_olhar_ancestral",
+      "nome": "Olhar Ancestral",
+      "papel": "dano",
+      "visual": {
+        "cor": "#f4d03f",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_arqueiro"
+      },
+      "marcos": {
+        "2": {
+          "texto": "O círculo cresce: +1 de raio.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "Mais funda: +15% de dano e cura.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_olhar_ancestral_3",
+              "duracaoMs": 1700
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "atirador": {
+          "eixo": "alvos",
+          "texto": "Tiro rápido: o Olhar salta para mais dois inimigos fora do alcance.",
+          "efeitos": [],
+          "ajustes": {
+            "saltos": 2,
+            "saltoPct": 40,
+            "desde": 3
+          }
+        },
+        "mira_firme": {
+          "eixo": "perfuracao",
+          "texto": "Mira firme: o Olhar fura defesas e sai mais forte (+20% de dano).",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "inabalavel": {
+          "eixo": "controle",
+          "texto": "Inabalável: o Olhar pesa sobre quem atinge (lentos e, no auge, presos).",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 40,
+              "duracaoMs": 3000
+            },
+            {
+              "tipo": "enraizado",
+              "duracaoMs": 1000,
+              "desde": 7
+            }
+          ]
+        },
+        "cacador": {
+          "eixo": "marca",
+          "texto": "Caça: quem o Olhar atinge fica marcado e leva mais dano de você.",
+          "efeitos": [
+            {
+              "tipo": "marca_cacador",
+              "pct": 15,
+              "duracaoMs": 6000
+            }
+          ]
+        },
+        "flecheiro_arcano": {
+          "eixo": "area",
+          "texto": "Flecha arcana: o Olhar se espalha (+1 de raio) e deixa os atingidos definhando.",
+          "efeitos": [
+            {
+              "tipo": "definhando",
+              "pct": 20,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 0,
+      "papel": "defesa",
+      "politicaAlvo": "proprio",
+      "politicaImpacto": "proprio",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 0,
+      "formulaDano": null,
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "critico_garantido",
+          "duracaoMs": 2500
+        },
+        {
+          "tipo": "ab_recarga",
+          "pct": 30,
+          "duracaoMs": 5000
+        }
+      ],
+      "id": "ult_olhar_ancestral_1",
+      "icone": "sig_ult_inabalavel__arqueiro_3",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Olhar Ancestral (foco)",
+      "visual": {
+        "cor": "#f4d03f",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_arqueiro"
+      },
+      "interna": true
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 1,
+      "alcanceCelulas": 8,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "resfriado",
+          "pct": 30,
+          "duracaoMs": 2000
+        }
+      ],
+      "id": "ult_olhar_ancestral_2",
+      "icone": "sig_ult_inabalavel__arqueiro_3",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Olhar Ancestral (primeira onda)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#f4d03f",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_arqueiro"
+      },
+      "interna": true
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 1,
+      "alcanceCelulas": 8,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_olhar_ancestral_3",
+      "icone": "sig_ult_inabalavel__arqueiro_3",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Olhar Ancestral (segunda onda)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#f4d03f",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_arqueiro"
+      },
+      "interna": true
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 8,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "resfriado",
+          "pct": 35,
+          "duracaoMs": 3000
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_estopim_1",
+          "duracaoMs": 500
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_estopim_2",
+          "duracaoMs": 1000
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_aniquilacao__arqueiro_2",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_estopim",
+      "nome": "Estopim",
+      "papel": "controle",
+      "visual": {
+        "cor": "#f0b27a",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_arqueiro"
+      },
+      "marcos": {
+        "2": {
+          "texto": "O círculo cresce: +1 de raio.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "Mais funda: +15% de dano e cura.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_estopim_2",
+              "duracaoMs": 1700
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "atirador": {
+          "eixo": "alvos",
+          "texto": "Tiro rápido: o Estopim salta para mais dois inimigos fora do alcance.",
+          "efeitos": [],
+          "ajustes": {
+            "saltos": 2,
+            "saltoPct": 40,
+            "desde": 3
+          }
+        },
+        "mira_firme": {
+          "eixo": "perfuracao",
+          "texto": "Mira firme: o Estopim fura defesas e sai mais forte (+20% de dano).",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "inabalavel": {
+          "eixo": "controle",
+          "texto": "Inabalável: o Estopim pesa sobre quem atinge (lentos e, no auge, presos).",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 40,
+              "duracaoMs": 3000
+            },
+            {
+              "tipo": "enraizado",
+              "duracaoMs": 1000,
+              "desde": 7
+            }
+          ]
+        },
+        "cacador": {
+          "eixo": "marca",
+          "texto": "Caça: quem o Estopim atinge fica marcado e leva mais dano de você.",
+          "efeitos": [
+            {
+              "tipo": "marca_cacador",
+              "pct": 15,
+              "duracaoMs": 6000
+            }
+          ]
+        },
+        "flecheiro_arcano": {
+          "eixo": "area",
+          "texto": "Flecha arcana: o Estopim se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 8,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "silenciar",
+          "duracaoMs": 1500
+        }
+      ],
+      "id": "ult_estopim_1",
+      "icone": "sig_ult_aniquilacao__arqueiro_2",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Estopim (faísca)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b27a",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_arqueiro"
+      },
+      "interna": true
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "alcanceCelulas": 8,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 2
+        }
+      ],
+      "id": "ult_estopim_2",
+      "icone": "sig_ult_aniquilacao__arqueiro_2",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Estopim (carga)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#f0b27a",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_arqueiro"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 9,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "marca_cacador",
+          "pct": 20,
+          "duracaoMs": 6000
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_corrente_de_familia_1",
+          "duracaoMs": 500
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_corrente_de_familia_2",
+          "duracaoMs": 1000
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_matilha__arqueiro_3",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_corrente_de_familia",
+      "nome": "Corrente de Família",
+      "papel": "controle",
+      "visual": {
+        "cor": "#d4ac0d",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_arqueiro"
+      },
+      "marcos": {
+        "2": {
+          "texto": "O círculo cresce: +1 de raio.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "Mais funda: +15% de dano e cura.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_corrente_de_familia_2",
+              "duracaoMs": 1700
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "atirador": {
+          "eixo": "alvos",
+          "texto": "Tiro rápido: a Corrente salta para mais dois inimigos fora do alcance.",
+          "efeitos": [],
+          "ajustes": {
+            "saltos": 2,
+            "saltoPct": 40,
+            "desde": 3
+          }
+        },
+        "mira_firme": {
+          "eixo": "perfuracao",
+          "texto": "Mira firme: a Corrente fura defesas e sai mais forte (+20% de dano).",
+          "efeitos": [],
+          "ajustes": {
+            "danoPct": 120,
+            "desde": 3
+          }
+        },
+        "inabalavel": {
+          "eixo": "controle",
+          "texto": "Inabalável: a Corrente pesa sobre quem atinge (lentos e, no auge, presos).",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 40,
+              "duracaoMs": 3000
+            },
+            {
+              "tipo": "enraizado",
+              "duracaoMs": 1000,
+              "desde": 7
+            }
+          ]
+        },
+        "cacador": {
+          "eixo": "marca",
+          "texto": "Caça: quem a Corrente atinge fica exposto e leva mais dano de todos.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 15,
+              "duracaoMs": 6000
+            }
+          ]
+        },
+        "flecheiro_arcano": {
+          "eixo": "area",
+          "texto": "Flecha arcana: a Corrente se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 9,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "enraizado",
+          "duracaoMs": 1200
+        }
+      ],
+      "id": "ult_corrente_de_familia_1",
+      "icone": "sig_ult_matilha__arqueiro_3",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Corrente de Família (tranco)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#d4ac0d",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_arqueiro"
+      },
+      "interna": true
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 200,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 9,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "exposto",
+          "pct": 15,
+          "duracaoMs": 3000
+        }
+      ],
+      "id": "ult_corrente_de_familia_2",
+      "icone": "sig_ult_matilha__arqueiro_3",
+      "tipoAtaque": "fisico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Corrente de Família (último elo)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#d4ac0d",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_arqueiro"
+      },
+      "interna": true
     },
     {
       "custoRecurso": 0,

@@ -23,7 +23,7 @@ import { chaveDaOmbreira, ehOmbreira, montarOmbreira } from './ombreira-no-braco
 import { Liquidos, VIDRO_ALQUIMICO } from './retorta-viva';
 import { AcervoDaRetorta } from './materia-retorta';
 import { retortaAtiva, SinaisDaRetorta } from './sinais-retorta';
-import { golpearComCajado, repousarCajado, type CajadoEmPe } from './druida/orango/golpe-do-cajado';
+import { golpearComArma, repousarArma, type ArmaEmPe } from './manejo/golpe-com-a-arma';
 import { posarBracoDeApoio, animarEmpunhadura, faseDoGesto, gestoDoPedido, posarGesto } from './gesto-da-arma';
 import { abrirFolio } from './folio-equipado';
 import { clone as clonarComEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
@@ -82,7 +82,7 @@ export interface Ator {
   extras: THREE.Object3D[];
   /** As armas em pé e o giro delas no corpo (refeito a cada quadro, depois da pose). */
   folios: THREE.Group[];
-  emPe: CajadoEmPe[];
+  emPe: ArmaEmPe[];
   originais: Map<THREE.Mesh, THREE.Material | THREE.Material[]>;
   /** 24/12/2026 (D-244): o corpo que a roupa esconde, com as peças que o cobrem, e as peças que são o próprio corpo. */
   cobertas: Map<THREE.Mesh, readonly THREE.Mesh[]>;
@@ -473,15 +473,15 @@ export class ElencoVivo {
       acao.setEffectiveWeight(peso);
       tocadas.push(acao);
     };
-    // 26/12/2026 (D-248): o Orango golpeia com o cajado por cima da pose parada (ou do passo, andando).
-    repousarCajado(a);
-    if (p.manejo) {
+    // 26/12/2026 (D-252): a skin golpeia com a arma dela por cima da pose parada (ou do passo, andando).
+    repousarArma(a, classe.manejo);
+    if (p.manejo && classe.manejo) {
       const andar = p.estado.startsWith('andar') ? a.base.pernas.get(classe.clipes.andar) : undefined;
       const quieto = (andar ? a.base.tronco : a.base.clipes).get(classe.clipes.parado);
       if (andar) tocar(andar, ((p.tempoMs % (760 * passo)) / (760 * passo)) * andar.duration);
       if (quieto) tocar(quieto, ((p.tempoMs % 880) / 880) * quieto.duration);
       a.mixer.update(0);
-      golpearComCajado(a, p, !!andar);
+      golpearComArma(a, p, classe.manejo, classe.glb, !!andar);
       return;
     }
     // A guarda: o golpe sai da pose parada no começo da carga e volta a ela no fim da volta (sem o estalo de trocar

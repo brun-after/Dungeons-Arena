@@ -19,6 +19,7 @@ import type { AcaoDoMundo } from './acoes';
 import type { FichaDoMundo } from './ficha-mundo';
 
 export interface AcampamentoDaFicha {
+  espalhados?: import('./saque-compartilhado').Espalhado[];
   dropsNoChao?: import('./loot-de-selo').DropNoChao[];
   nivelFogueira?: number;
   magiaFogueira?: MagiaDaFogueira;

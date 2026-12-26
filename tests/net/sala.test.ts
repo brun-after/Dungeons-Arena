@@ -47,6 +47,7 @@ describe('entrada na sala', () => {
 describe('validação de comandos (§3.6)', () => {
   it('sincroniza a mira da Chuva e cancela a pressão ativa ou enfileirada ao desconectar', () => {
     const sala = novaSala(), j = entrar(sala, { classeId: 'arqueiro' });
+    j.entidade()?.habilidades.push('chuva_de_flechas'); // D-251: a Chuva não é mais inicial.
     const chuva = (pressao: 'iniciar' | 'soltar', atraso = 0) => j.cmd(
       { t: 'usarHabilidade', id: 'chuva_de_flechas', pressao }, { tickCliente: sala.estado.tick + atraso },
     );
@@ -74,6 +75,31 @@ describe('validação de comandos (§3.6)', () => {
     j.conexao.fechar();
     avancar(2);
     expect(j.entidade()?.miraChuva).toBeFalsy();
+  });
+
+  it('a mira de precisão chega aos outros, atira ao soltar e some se a pessoa cair', () => {
+    const sala = novaSala(), j = entrar(sala, { classeId: 'arqueiro' });
+    const mira = (pressao: 'iniciar' | 'soltar') => j.cmd({ t: 'usarHabilidade', id: 'flecha_perfurante', pressao }, { tickCliente: sala.estado.tick });
+    const avancar = (ticks: number) => { for (let i = 0; i < ticks; i++) sala.tick(DT_MS); };
+    mira('iniciar');
+    avancar(20);
+    j.enviar({ t: 'ressincronizar' });
+    avancar(3);
+    const publico = j.de('estado').at(-1)?.estado.entidades.find(e => e.id === j.bem.entidadeId);
+    expect(publico?.miraPrecisao?.habilidadeId).toBe('flecha_perfurante');
+    const tiros = () => sala.estado.projeteis.filter(p => p.habilidadeId === 'flecha_perfurante');
+    expect(tiros()).toHaveLength(0);
+    mira('soltar');
+    avancar(ticksDe(200));
+    expect(j.entidade()?.miraPrecisao).toBeFalsy();
+    expect(tiros()).toHaveLength(1);
+    avancar(ticksDe(12000));
+    mira('iniciar');
+    avancar(2);
+    expect(j.entidade()?.miraPrecisao).toBeTruthy();
+    j.conexao.fechar();
+    avancar(2);
+    expect(j.entidade()?.miraPrecisao).toBeFalsy();
   });
 
   it('estado completo e patch só confirmam comandos depois da execução', () => {

@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.45 · **Data:** 26/12/2026
+**Versão:** 0.46 · **Data:** 26/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -54,9 +54,16 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   `inimigos.crescimento`. Mudou uma reta, rode `npm run balancear` e meça os níveis altos.
 - **Três classes contra hordas** (D-247): os números do Necromante que crescem com o nível são pares `[no começo, no fim]` em
   `balance.necromancia`, lidos só por `noNivelDoNecromante` (`combat/crescimento-necromante.ts`); a função do morto muda por
-  `trocarFuncaoDoMorto`. A skill de classe do Arqueiro golpeia e depois `prepararFlecha` deixa a ponta na corda; o toque da
-  Chuva é `ehToqueDaChuva`. A rotação do Druida é `quimerasSeguidas` (`druida/rotacao.ts`), lista trocada por inteiro e zerada
+  `trocarFuncaoDoMorto`. O tiro da skill de classe do Arqueiro sai e depois `prepararFlecha` deixa a ponta na corda; o
+  toque da Chuva é `ehToqueDaChuva`. A rotação do Druida é `quimerasSeguidas` (`druida/rotacao.ts`), lista trocada por inteiro e zerada
   com null. Mudou uma delas, meça com `npm run balancear:hordas`, não só em duelo.
+- **Mira de precisão do Arqueiro** (D-251): segurar, mover a linha e soltar é `combat/mira-de-precisao.ts`; o que o tiro faz sai
+  de `skills.json → precisao.forma` (`combat/tiros-de-precisao.ts`), nunca do id. Zere `miraPrecisao` com null. "Estoura no
+  primeiro atingido" é o campo `estouro`. O X é `combat/linha-do-espelho.ts`: cada projétil se dobra uma vez só.
+- **Tudo vira flecha** (D-251): o golpe da arma na mão do Arqueiro é o derivado `arremesso_<golpe>`, criado de
+  `armas.json → arremesso`; pergunte por `golpeNasMaosDe`, nunca pela classe. Só armas de perto, cajados (aura, de ponta para o
+  alvo, com a arma na mão) e tomos (flecha) mudam. Desenho em `render/arqueiro/`, um só para o 3D e o 2D; conferir em
+  `?bench=mundo&classe=arqueiro&tiro=<skill>` (`&segura=1|2`, `&espelho=1`, `&armas=espada,cajado`).
 - **Sem atributo de classe** (D-155): a classe cresce nos estilos (`estilos.json → melhorias`, `progression/dominio.ts`);
   não volte a pôr `dominio` em `Atributos`.
 - **XP numa linha só** (D-235): o custo do nível e o XP da criatura saem de `progression/curva-xp.ts` e `balance.xp.curva`
@@ -161,7 +168,11 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   importa: o corpo conduz e o doador doa (`balance.ajustesClasses.aventureiro.druida`). Na tela, a chave do modelo é de
   `render/vivos/druida/modelo-da-forma.ts`, e a quimera se monta em `render/vivos/druida/` (conferir em `?bench=druida`).
   Guia em docs/DRUIDA.md. A skin Orango (D-248) é só tela: modelos `:orango` em `render/vivos/druida/orango/` e a cor dos
-  golpes em `render/vfx/aura-do-orango.ts`. Em humano, o golpe do cajado sai da arma equipada (`orango/manejo.ts`, `PedidoVivo.manejo`); conferir em `?bench=druida&orango` e `?bench=mundo&classe=aventureiro&formas=1`.
+  golpes em `render/vfx/aura-do-orango.ts`. Conferir em `?bench=druida&orango` e `?bench=mundo&classe=aventureiro&formas=1`.
+- **Manejo das skins** (D-252): a skin esconde a arma equipada, e o gesto do golpe conta qual ela é. A escolha é de
+  `render/vivos/manejo/manejo.ts` (`PedidoVivo.manejo`, pela família da arma), quem dobra o corpo é `golpe-com-a-arma.ts`, e
+  cada skin é só dados num arquivo dela, em `SKINS_VIVAS.<skin>.manejo`, nunca `if` por skin. Skin nova traz os oito manejos.
+  Conferir em `?bench=mundo&classe=<classe>&skin=<skin>&armas=espada,arco,tomo,cajado`.
 - **Sobrecarga do Mago** (marco 62, D-225): enche, toca e descarrega em `combat/sobrecarga.ts`, com os números em
   `balance.ajustesClasses.mago.encarnacao.sobrecarga`; a descarga é a skill interna `descarga_<elemento>`. O corpo
   tomado pelo elemento é o shader de `render/cena3d/transformacao3d.ts` (um padrão por elemento, a dupla divide o

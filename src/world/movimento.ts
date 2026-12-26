@@ -14,6 +14,7 @@ import { dispararGanchosDe } from '../progression/ganchos-do-portador';
 import { passaPorCimaDosCorpos, ritmoDaTecnomagia } from '../combat/artifice/estado';
 import { muralhaPara } from '../combat/artifice/parede';
 import { direcaoDe } from '../combat/orientacao';
+import { girarMira } from '../combat/mira-de-precisao';
 import { formaVoa, velocidadeDaForma } from '../combat/druida/formas';
 import { fatorNaAgua } from '../combat/druida/movimento-forma';
 import { estenderVoo, orbitarNoCirculo } from '../combat/movimento-extras';
@@ -21,8 +22,7 @@ import { atravessaCorpos, fatorDeVelocidade, fimDaTirolesa, fimDoSalto, naTirole
 import { andarCabeNoDeslize } from '../combat/deslize';
 import { desembarcar, passoNaNevoa } from '../combat/viagem-nevoa';
 import { andarNaTravessia, iniciarTravessia } from './escalar';
-// Movimento livre (§2.2, §2.3). Marco 26 (25/10/2026, D-104): antes célula a célula, em passos cardinais (a diagonal
-// virava escadinha); agora a posição é contínua e anda em qualquer ângulo.
+// Movimento livre (§2.2, §2.3). Marco 26 (25/10/2026, D-104): a posição é contínua e anda em qualquer ângulo.
 // - a direção mantida (`mover`) é um vetor quantizado em ±1000 (o teclado e a IA mandam um dos 8 octantes);
 // - o `irPara` vira pontos em linha reta (o caminho de células suavizado, world/corpo.ts);
 // - o corpo é um círculo: desliza nas paredes e em volta de quem bloqueia (as regras de `bloqueia`, world/colisao.ts);
@@ -259,7 +259,7 @@ export function fatorDoImpulso(e: Entidade, ctx: ContextoSimulacao): number {
 
 /** 04/11/2026 (D-132): a lentidão de quem atacou de longe, enquanto vale. */
 export function recuoAgoraPct(e: Entidade, tick: number): number {
-  return (e.recuoAteTick ?? 0) > tick ? (e.recuoPct ?? 0) : 0;
+  return !e.miraPrecisao && (e.recuoAteTick ?? 0) > tick ? (e.recuoPct ?? 0) : 0;
 }
 
 /** 04/11/2026 (D-132): a lentidão do ataque de longe pela distância (em células, Chebyshev) até o alvo. */
@@ -319,6 +319,7 @@ function ajustarImpulso(e: Entidade, andou: boolean, freio: number, dtMs: number
 /** Integra o movimento de uma única entidade por um tick (usado também pela predição do cliente). */
 export function integrarEntidade(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number, grade?: GradeDeCorpos) {
   if (montadoNoDruida(e)) return;
+  if (e.miraPrecisao) girarMira(estado, ctx, e, dtMs); // D-251
   // O servo que embarcou ou assumiu um posto não volta ao destino do salto anterior.
   if (e.movimentoClasse?.modo?.trampolim !== undefined && (e.invocacao?.posto || (e.invocacao?.nevoaAteTick ?? 0) > estado.tick)) {
     delete e.movimentoClasse.modo;
@@ -537,7 +538,7 @@ function andarNoTick(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, sa
       }
     }
     // Quem anda olha para onde vai (Marco 24, D-097), salvo se está golpeando alguém.
-    const olhar = e.acao ? null : direcaoDe(ux, uy);
+    const olhar = e.acao || e.miraPrecisao ? null : direcaoDe(ux, uy);
     if (olhar) e.olhando = olhar;
     // Marco 42 (15/11/2026, D-176): subir a encosta custa velocidade (a montaria sente menos).
     const subida = noAr(e) ? 1 : fatorDeSubida(ctx.fase, ctx.balance.relevo, { x: e.px, y: e.py }, { x: e.px + ux, y: e.py + uy }, false);
@@ -782,6 +783,7 @@ const guerreiroConjuraAndando = (e: Entidade, ctx: ContextoSimulacao): boolean =
 function freioDaConjuracao(e: Entidade, ctx: ContextoSimulacao): number {
   // Marco 49 (21/11/2026, D-194): quem canaliza o feixe anda devagar.
   if (e.canal && !e.acao) return 1 - andarNoCanal(ctx, e);
+  if (e.acao?.tiro) return ctx.balance.ajustesClasses.arqueiro.precisao.lentidaoPct / 100;
   if (mobilidadeDaAcao(e, ctx) !== 'lenta') return 0;
   const freio = (1 - ctx.balance.habilidades.velocidadeConjurandoLenta) * freioDoNecromante(e, ctx);
   return guerreiroConjuraAndando(e, ctx) ? freio * ctx.balance.ajustesClasses.guerreiro.lentidaoConjuracaoMult : freio;

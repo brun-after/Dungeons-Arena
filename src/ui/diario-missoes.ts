@@ -50,6 +50,15 @@ export function botaoDeDestino(o: Pick<OpcoesDoDiario, 'reino' | 'marcarMissao'>
 }
 
 /** A missão fixa é separada das aceitas. Quem já passou por vários marcos pode escolher o kit. */
+export function mostrarResgates(corpo: HTMLElement, pistas: readonly import('../mundo/resgate-saque').Pista[] = [], aceitar?: (id: string) => void): void {
+  for (const r of pistas) {
+    const prazo = new Date(r.ate).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    corpo.append(el('h3', '', 'Recuperar o saque do acampamento'), paragrafo(r.texto),
+      paragrafo(r.aceita ? 'Derrote o chefe até ' + prazo : 'Para recuperar tudo, aceite até ' + prazo + '. Depois, você terá 12 horas reais.'));
+    if (!r.aceita && aceitar) corpo.append(botao('Aceitar resgate', () => { aceitar(r.id); }));
+  }
+}
+
 export function mostrarMarcos(corpo: HTMLElement, o: Pick<OpcoesDoDiario, 'ctx' | 'enviar'>, a: MarcosDeClasse | undefined): void {
   if (!a) return;
   const classe = o.ctx.conteudo.classes.get(a.classe)?.nome ?? a.classe;
@@ -149,10 +158,11 @@ export function criarDiarioDeMissoes(o: OpcoesDoDiario): DiarioDeMissoes {
         corpo.append(paragrafo(t('diarioMissoes.carregando')));
         return;
       }
+      mostrarResgates(corpo, a.resgates);
       mostrarMarcos(corpo, o, a.marcos);
       corpo.append(paragrafo(t('diarioMissoes.texto', { n: a.ativas.length, max: a.ativasMax })));
       if (a.ativas.length === 0) {
-        corpo.append(paragrafo(t('diarioMissoes.nenhuma')));
+        if (!a.resgates?.length) corpo.append(paragrafo(t('diarioMissoes.nenhuma')));
         return;
       }
       const lista = el('ul', 'diario-missoes lista-itens');

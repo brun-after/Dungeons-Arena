@@ -1,7 +1,7 @@
 // O ensaio das formas do Druida no Mundo local (26/12/2026, D-248), para ver cada uma na luz, na escala e nos golpes do jogo:
 //   ?bench=mundo&classe=aventureiro&forma=urso[,lobo][&gigante=1]   o jogador já na forma (ou quimera), sem prazo
 //   ?bench=mundo&formas=1                                           um Druida em cada forma, o Homem-corvo e uma quimera
-//   ?bench=mundo&classe=aventureiro&armas=espada,arco,tomo,cajado   um Druida humano com cada arma, atacando (D-248)
+//   ?bench=mundo&classe=aventureiro&armas=espada,arco,tomo,cajado   um da classe com cada arma, atacando (D-248; qualquer classe)
 //   `&golpes=1` dá a cada um um boneco para bater. `&skin=<id>` (só no servidor de desenvolvimento) veste a skin em todos.
 
 import { ANIMAIS, type Animal } from '../combat/druida/dados';
@@ -25,7 +25,7 @@ function naForma(e: Entidade, corpo: Animal | null, doador: Animal | null, gigan
 
 /** Null se a página não pediu o ensaio. O que volta dá os comandos de cada tick (o ataque básico de cada um). */
 export function ensaioDoDruida(estado: EstadoJogo, ctx: ContextoSimulacao, conteudo: Conteudo, jogador: Entidade, params: URLSearchParams): (() => ComandoDoTick[]) | null {
-  const classe = conteudo.classes.get('aventureiro'), boneco = conteudo.presets.get('boneco');
+  const classe = conteudo.classes.get('aventureiro'), daClasse = conteudo.classes.get(jogador.classeId ?? 'aventureiro'), boneco = conteudo.presets.get('boneco');
   const [corpo, doador] = (params.get('forma') ?? '').split(',').map(animal);
   const todas = params.get('formas') === '1', armas = (params.get('armas') ?? '').split(',').filter(Boolean);
   if (!classe || (!corpo && !todas && !armas.length)) return null;
@@ -48,12 +48,12 @@ export function ensaioDoDruida(estado: EstadoJogo, ctx: ContextoSimulacao, conte
       druidas.push(e);
     }
   }
-  // Humanos dos dois lados do jogador, cada um com a arma dele na mão e o básico que ela dá.
+  // Gente da classe do jogador dos dois lados dele, cada um com a arma na mão e o básico que ela dá.
   for (const [i, arma] of armas.entries()) {
     const basico = conteudo.armas.armas.get(arma)?.basico;
     const passo = (i % 2 ? 1 : -1) * (2 + 3 * Math.floor(i / 2)), x = jogador.x + passo, y = jogador.y - passo;
-    if (!basico || !passavel(ctx.fase, x, y)) continue;
-    const e = criarJogador(classe, `ensaio-arma-${arma}`, x, y, ctx.balance);
+    if (!basico || !daClasse || !passavel(ctx.fase, x, y)) continue;
+    const e = criarJogador(daClasse, `ensaio-arma-${arma}`, x, y, ctx.balance);
     e.controlador = 'remoto';
     e.grupo = jogador.grupo = 'ensaio';
     // Sem bolsa, a aparência e o básico ficam os daqui.

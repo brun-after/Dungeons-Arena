@@ -1,8 +1,9 @@
 // O Arqueiro abusa do kiting (23/12/2026, D-237): fica no alcance do arco e anda para longe entre um tiro e outro (parado
 // só enquanto puxa a corda: a flecha vai para onde o alvo estava quando ele mirou, e correndo de lado ela erra). Quem encosta
-// leva o salto para trás, a corda leva para longe (soltando na parte dourada do balanço, que enche a Mira) e, sem saída,
-// ele some e espera a Mira encher. Com a Mira cheia, escolhe a linha que atravessa mais gente. 25/12/2026 (D-247): abre
-// com a Chuva onde a horda vai estar e, cercado, dá um toque nela.
+// leva o salto para trás, e a corda leva para longe (soltando na parte dourada do balanço, que enche a Mira). Com a Mira
+// cheia, escolhe a linha que atravessa mais gente. 25/12/2026 (D-247): abre com a Chuva, quando a tem, onde a horda vai
+// estar e, cercado, dá um toque nela. 26/12/2026 (D-251): abre a Linha do Espelho do lado oposto ao alvo, recua para trás
+// dela e atira de volta; copia o elemento do Feixe polar com a Flecha herdeira.
 
 import { alcanceDe } from '../../combat/acao';
 import { balancoDaCorda } from '../../combat/balanco';
@@ -21,8 +22,8 @@ const FOLGA_DO_ALCANCE = 0.8;
 const FOLGA_MAX = 5;
 /** Até onde ele se afasta do centro da horda: recua em curva, com ela sempre atrás dele. */
 const LACO = 8;
-/** Ferido assim, ou com dois em cima, some. */
-const VIDA_PARA_SUMIR = 0.6;
+/** Só abre a Linha do Espelho com alguém ao alcance e longe o bastante para dar tempo de chegar atrás dela. */
+const ESPELHO_DE = 3;
 /** Quantas células a corda leva antes de ele procurar a parte dourada. */
 const CORDA_MIN = 5;
 /** Quantas células por segundo um monstro anda, para saber se dá tempo de armar o tiro. */
@@ -38,10 +39,7 @@ export class EstiloArqueiro implements Estilo {
     const carregado = mira === 1 || !!v.eu.flechasProntas?.length;
     const alvo = (carregado ? this.melhorLinha(v, alcance) : undefined) ?? escolherAlvo(v, alcance);
     if (!alvo) return {};
-    const escondido = v.modo?.tipo === 'camuflado';
-    // Escondido, espera a Mira (atacar revela).
-    if (escondido && mira < 1) return { alvo, basico: false, passo: andar(v.fuga()) };
-    return { alvo, basico: true, movimento: this.escapar(v, mira), acao: this.lancar(v), passo: this.passo(v, alvo, alcance) };
+    return { alvo, basico: true, movimento: this.escapar(v) ?? this.espelhar(v, alvo, alcance), acao: this.lancar(v), passo: this.passo(v, alvo, alcance) };
   }
 
   /** O alvo cuja linha atravessa mais gente. */
@@ -61,7 +59,20 @@ export class EstiloArqueiro implements Estilo {
     return melhor;
   }
 
-  private escapar(v: Visao, mira: number) {
+  /** A Linha do Espelho, com o alvo à vista: ela se abre atrás dele, no caminho por onde ele já ia recuar. */
+  private espelhar(v: Visao, alvo: Entidade, alcance: number) {
+    const longe = v.celulas(alvo);
+    return v.perto >= ESPELHO_DE && longe <= alcance && !v.modo ? v.mover('linha_do_espelho') : null;
+  }
+
+  /** Falta quanto para ele estar do outro lado da linha dele (0: já está, ou não há linha)? */
+  private atrasDoEspelho(v: Visao): number {
+    const l = v.eu.movimentoClasse?.linha;
+    if (!l || l.ateTick <= v.tick) return 0;
+    return Math.max(0, 0.8 - ((v.eu.px - l.x) * l.dirX + (v.eu.py - l.y) * l.dirY));
+  }
+
+  private escapar(v: Visao) {
     const m = v.modo;
     if (m?.id === 'chegada') {
       const b = balancoDaCorda(m, v.alcanceDoMovimento('chegada'));
@@ -70,9 +81,7 @@ export class EstiloArqueiro implements Estilo {
     if (v.perto > ENCOSTADO || v.cacadores.length === 0) return null;
     const salto = v.mover('salto_atras', { rumo: v.recuo(LACO) });
     if (salto) return salto;
-    const corda = v.mover('chegada', { rumo: v.recuo(LACO, v.luta, 4) });
-    if (corda) return corda;
-    return mira < 1 && (v.vida() < VIDA_PARA_SUMIR || v.quantos(ENCOSTADO) >= 2) ? v.mover('camuflagem') : null;
+    return v.mover('chegada', { rumo: v.recuo(LACO, v.luta, 4) });
   }
 
   /** Armar o tiro trava os pés: só quando ele sai antes de alguém chegar. */
@@ -120,6 +129,8 @@ export class EstiloArqueiro implements Estilo {
 
   private passo(v: Visao, alvo: Entidade, alcance: number) {
     if (v.eu.acao?.habilidadeId === v.eu.ataqueBasico && v.perto >= ENCOSTADO) return PARAR;
+    const l = v.eu.movimentoClasse?.linha;
+    if (l && this.atrasDoEspelho(v) > 0 && v.celulas(alvo) < alcance) return andar(v.desviando({ dx: l.dirX, dy: l.dirY }));
     if (v.perto < Math.min(FOLGA_MAX, alcance * FOLGA_DO_ALCANCE)) return andar(v.recuo(LACO));
     return v.celulas(alvo) > alcance ? irAte(alvo) : PARAR;
   }

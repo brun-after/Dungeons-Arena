@@ -115,7 +115,7 @@ export function processarSeguirAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, 
   for (const e of estado.entidades) {
     if (e.origemSeguimento && !vivo(e)) delete e.origemSeguimento;
     const modo = e.movimentoClasse?.modo;
-    if (emViagem(e, estado.tick) || modo?.astral || modo?.saltosV !== undefined || modo?.trampolim !== undefined || !e.seguirAlvo || !vivo(e)) continue;
+    if (emViagem(e, estado.tick) || modo?.astral || modo?.saltosV !== undefined || modo?.trampolim !== undefined || e.miraPrecisao || !e.seguirAlvo || !vivo(e)) continue;
     if (ctx.modo.acampamento && dentroDoAcampamento(estado, e)) {
       if (e.seguindo?.andando) pararMovimento(e);
       delete e.seguindo;

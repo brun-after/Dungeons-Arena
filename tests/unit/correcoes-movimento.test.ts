@@ -65,15 +65,16 @@ describe('correções do movimento (D-170)', () => {
     expect(Math.max(Math.abs(servo.x - 9), Math.abs(servo.y - 9))).toBeLessThanOrEqual(2);
   });
 
-  it('o inimigo que já perseguia o Arqueiro camuflado segue atrás, mas não ataca', () => {
+  // D-251 (26/12/2026): a camuflagem saiu do Arqueiro; quem ainda a dá é a poção.
+  it('o inimigo que já perseguia o camuflado segue atrás, mas não ataca', () => {
     const c = cena('arqueiro', 1);
     // Sem o básico sozinho (atacar tira a camuflagem).
     c.j.autoAtaque = false;
     const orc = c.orc(6, 5);
     c.passo([], 1500);
     expect(orc.ia?.modo).toBe('perseguindo');
-    c.ativar('camuflagem');
-    c.passo([{ t: 'movimentoClasse' }]);
+    c.j.movimentoClasse = { ativo: '', cargas: {}, modo: { tipo: 'camuflado', id: 'pocao_camuflagem', desdeTick: c.estado.tick, ateTick: c.estado.tick + 600, lentidaoPct: 20 } };
+    c.j.invisivelAteTick = c.estado.tick + 600;
     const vida = c.j.hp;
     c.passo([], 3000);
     expect(orc.ia?.modo).toBe('perseguindo');

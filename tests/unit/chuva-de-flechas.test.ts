@@ -10,7 +10,7 @@ import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { msDe, ticksDe } from '../../src/core/tempo';
 import { criarEntidade } from '../../src/entities/entidade';
 import { criarJogador } from '../../src/entities/fabrica';
-import { CONTEUDO, contexto, faseDeTexto } from '../apoio/fases';
+import { comKit, CONTEUDO, contexto, faseDeTexto } from '../apoio/fases';
 
 const chuva = 'chuva_de_flechas';
 function obter<T>(v: T | undefined | null): T {
@@ -20,7 +20,8 @@ function obter<T>(v: T | undefined | null): T {
 function cena(cacador = false) {
   const ctx = contexto(faseDeTexto(Array<string>(65).fill('.'.repeat(65))));
   const estado = criarEstado({ semente: 42, faseId: ctx.fase.id });
-  const ator = criarJogador(obter(CONTEUDO.classes.get('arqueiro')), 'arqueiro', 30, 30, ctx.balance);
+  // 26/12/2026 (D-251): a Chuva saiu do kit inicial; aqui ela está aprendida e na barra.
+  const ator = comKit(criarJogador(obter(CONTEUDO.classes.get('arqueiro')), 'arqueiro', 30, 30, ctx.balance), ['flecha_perfurante', chuva, 'armadilha_fisico']);
   const eventos: EventoSimulacao[] = [];
   if (cacador) {
     const bolsa = obter(ator.bolsa);
@@ -170,10 +171,9 @@ describe('Chuva de flechas por pressão', () => {
     expect([meio.armadilha, longe.armadilha]).toEqual([perto.armadilha, perto.armadilha]);
   });
 
-  it('na rede a pressão é exclusiva da Chuva e o servidor resolve a posição', () => {
+  it('na rede o servidor resolve a posição da pressão e recusa a que não existe', () => {
     const cmd = { t: 'usarHabilidade', id: chuva, pressao: 'soltar' };
     expect(lerComando({ ...cmd, alvo: { x: 99, y: 99 } })).toEqual(cmd);
-    expect(lerComando({ ...cmd, id: 'flecha' })).toBeNull();
     expect(lerComando({ ...cmd, pressao: 'qualquer' })).toBeNull();
   });
 });

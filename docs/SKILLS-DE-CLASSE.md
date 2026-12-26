@@ -1,7 +1,10 @@
 # Skills de classe, ultimates, sintonia e combos
 
-**Versão:** 1.4 · **Data:** 12/12/2026
+**Versão:** 1.5 · **Data:** 26/12/2026
 
+> 1.5 (26/12/2026, D-251): a seção do Arqueiro vira histórico. A mira de precisão, os tiros, a Flecha herdeira, o Feixe polar e
+> a Linha do Espelho estão na D-251 de DECISOES.md.
+>
 > 1.4 (12/12/2026, D-223): a seção do Aventureiro vira histórico; o Druida está em DRUIDA.md.
 >
 > 1.3 (07/11/2026, D-135, D-136): o Necromante ficou sem cura e escudo próprios. O Dízimo vital virou a Lanças da escuridão, a

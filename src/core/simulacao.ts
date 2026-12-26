@@ -75,6 +75,7 @@ import { definirFiltroDeLoot, pegarLoot } from '../progression/filtro-loot';
 import { processarMortes } from '../progression/morte';
 import { regenerarRecursos } from '../progression/recursos';
 import { definirDirecao, moverEntidades, pararMovimento, planejarIrPara, rumoDe } from '../world/movimento';
+import { apontarNaMira, moverNaMira, rumoDoComando } from '../combat/mira-de-precisao';
 import { aoMovimentoManual, processarSeguirAlvo } from '../combat/seguir-alvo';
 import { aoMoverAMaoNoCirculo, processarRumoAoCirculo } from '../combat/circulos/rumo';
 import { processarElixires } from '../progression/usar-elixir';
@@ -251,12 +252,15 @@ function aplicarComandos(
         viajarNasTrevas(estado, ctx, ator, cmd.alvo, saida);
         break;
       case 'mover':
+        // 26/12/2026 (D-251): com a linha esticada, o direcional move a linha e o corpo segue como estava.
+        if (ator.miraPrecisao && moverNaMira(ctx, ator, ...rumoDoComando(cmd))) break;
         // Marco 26 (D-121): o direcional diante do seguir alvo (contrário cancela, o resto pausa).
         if (cmd.dir !== 'parado') aoMoverAMaoNoCirculo(ator);
         if (cmd.dir !== 'parado') aoMovimentoManual(estado, ator, cmd.dx !== undefined && cmd.dy !== undefined ? { dx: cmd.dx, dy: cmd.dy } : rumoDe(cmd.dir), ctx.balance.seguirAlvo.anguloCancelaGraus);
         definirDirecao(ator, cmd.dir, cmd.dx, cmd.dy);
         break;
       case 'irPara':
+        if (apontarNaMira(ator, cmd)) break;
         aoMovimentoManual(estado, ator, null, ctx.balance.seguirAlvo.anguloCancelaGraus);
         aoMoverAMaoNoCirculo(ator);
         planejarIrPara(ator, { x: cmd.x, y: cmd.y }, ctx, estado.tick, saida);

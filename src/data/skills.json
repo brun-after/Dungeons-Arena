@@ -2317,11 +2317,11 @@
       "raioArea": 0,
       "custoRecurso": 30,
       "recargaMs": 5000,
-      "conjuracaoMs": 600,
+      "conjuracaoMs": 220,
       "politicaAlvo": "hostil",
       "politicaImpacto": "projetil",
       "interrupcao": "interrompivel",
-      "velocidadeProjetil": 16,
+      "velocidadeProjetil": 19,
       "efeitos": [],
       "tags": [
         "flechas"
@@ -2333,9 +2333,6 @@
         "som": "projetil",
         "assinatura": "flecha_perfurante"
       },
-      "mods": [
-        "atravessar"
-      ],
       "marcos": {
         "2": {
           "texto": "+1 de alcance",
@@ -2400,6 +2397,103 @@
             }
           ]
         }
+      },
+      "precisao": {
+        "forma": "arremesso",
+        "cargas": 1
+      }
+    },
+    {
+      "id": "flecha_herdeira",
+      "familiaEvolucao": "tecnica",
+      "grau": "A",
+      "nome": "Flecha herdeira",
+      "icone": "hab_flecha_herdeira",
+      "tipoAtaque": "fisico",
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 30,
+      "recargaMs": 6000,
+      "conjuracaoMs": 220,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 20,
+      "efeitos": [],
+      "tags": [
+        "flechas"
+      ],
+      "visual": {
+        "cor": "#d4ac0d",
+        "viagem": "esteira",
+        "impacto": "farpas",
+        "som": "projetil",
+        "assinatura": "flecha_herdeira"
+      },
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "Recarga 15% menor",
+          "recargaPct": -15
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "longo_alcance",
+          "eco"
+        ]
+      },
+      "mobilidade": "lenta",
+      "papel": "dano",
+      "leituras": {
+        "atirador": {
+          "eixo": "eco",
+          "texto": "A linha ecoa num segundo golpe, mais fraco."
+        },
+        "mira_firme": {
+          "eixo": "perfuracao",
+          "texto": "A linha vai mais longe.",
+          "ajustes": {
+            "alcance": 2
+          }
+        },
+        "inabalavel": {
+          "eixo": "sustento",
+          "texto": "O tiro não é interrompido e dá escudo.",
+          "ajustes": {
+            "ininterrupta": true
+          }
+        },
+        "cacador": {
+          "eixo": "marca",
+          "texto": "Marca todos os que a flecha atravessa."
+        },
+        "flecheiro_arcano": {
+          "eixo": "area",
+          "texto": "Estoura em área no fim da linha.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "leitura_estouro",
+              "duracaoMs": 0,
+              "desde": 4
+            }
+          ]
+        }
+      },
+      "precisao": {
+        "forma": "heranca",
+        "cargas": 3
       }
     },
     {
@@ -2597,16 +2691,16 @@
       "tipoAtaque": "fisico",
       "formulaDano": "1d8",
       "formulaCura": null,
-      "alcanceCelulas": 3,
-      "tipoArea": "cone",
+      "alcanceCelulas": 6,
+      "tipoArea": "nenhuma",
       "raioArea": 3,
       "custoRecurso": 40,
       "recargaMs": 6000,
-      "conjuracaoMs": 500,
+      "conjuracaoMs": 220,
       "politicaAlvo": "hostil",
-      "politicaImpacto": "area",
+      "politicaImpacto": "projetil",
       "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
+      "velocidadeProjetil": 18,
       "efeitos": [],
       "tags": [
         "flechas"
@@ -2654,9 +2748,8 @@
         },
         "mira_firme": {
           "eixo": "perfuracao",
-          "texto": "O leque se fecha num feixe único que perfura.",
+          "texto": "O tiro segue em frente depois de abrir o leque.",
           "ajustes": {
-            "tipoArea": "linha",
             "perfura": true
           }
         },
@@ -2687,6 +2780,11 @@
             }
           ]
         }
+      },
+      "mobilidade": "lenta",
+      "precisao": {
+        "forma": "leque",
+        "cargas": 1
       }
     },
     {
@@ -2753,22 +2851,24 @@
       "familiaGeral": "sombra"
     },
     {
-      "formulaDano": null,
+      "formulaDano": "1d8",
       "formulaCura": null,
       "custoRecurso": 30,
       "recargaMs": 18000,
-      "conjuracaoMs": 200,
+      "conjuracaoMs": 220,
       "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
+      "velocidadeProjetil": 10,
       "efeitos": [
         {
           "tipo": "ab_recarga",
           "pct": 30,
-          "duracaoMs": 6000
+          "duracaoMs": 6000,
+          "em": "conjurador"
         },
         {
           "tipo": "critico_garantido",
-          "duracaoMs": 6000
+          "duracaoMs": 6000,
+          "em": "conjurador"
         }
       ],
       "id": "olho_de_aguia",
@@ -2778,11 +2878,11 @@
       "familiaEvolucao": "suporte",
       "icone": "asa",
       "tipoAtaque": "fisico",
-      "politicaAlvo": "proprio",
-      "politicaImpacto": "proprio",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
       "tipoArea": "nenhuma",
-      "raioArea": 0,
-      "alcanceCelulas": 0,
+      "raioArea": 2,
+      "alcanceCelulas": 6,
       "visual": {
         "cor": "#d4ac0d",
         "impacto": "estrelas",
@@ -2890,6 +2990,14 @@
             }
           ]
         }
+      },
+      "mobilidade": "lenta",
+      "tags": [
+        "flechas"
+      ],
+      "precisao": {
+        "forma": "olho",
+        "cargas": 2
       }
     },
     {
@@ -6025,9 +6133,9 @@
       "formulaCura": null,
       "custoRecurso": 40,
       "recargaMs": 7000,
-      "conjuracaoMs": 600,
+      "conjuracaoMs": 220,
       "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
+      "velocidadeProjetil": 17,
       "efeitos": [
         {
           "tipo": "resfriado",
@@ -6047,11 +6155,11 @@
       "familiaEvolucao": "fogo",
       "icone": "hab_flecha_explosiva",
       "tipoAtaque": "fisico",
-      "politicaAlvo": "celula",
-      "politicaImpacto": "area",
-      "tipoArea": "quadrado",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
       "raioArea": 1,
-      "alcanceCelulas": 7,
+      "alcanceCelulas": 6,
       "tags": [
         "flechas"
       ],
@@ -6101,10 +6209,9 @@
         },
         "mira_firme": {
           "eixo": "perfuracao",
-          "texto": "Atravessa a fila inteira.",
+          "texto": "O tiro atravessa a fila inteira.",
           "ajustes": {
-            "tipoArea": "linha",
-            "raio": 1
+            "perfura": true
           }
         },
         "inabalavel": {
@@ -6132,6 +6239,12 @@
             "raio": 1
           }
         }
+      },
+      "mobilidade": "lenta",
+      "precisao": {
+        "forma": "pavio",
+        "cargas": 3,
+        "toque": "1d6"
       }
     },
     {
@@ -6204,13 +6317,13 @@
       }
     },
     {
-      "formulaDano": null,
+      "formulaDano": "1d6",
       "formulaCura": null,
       "custoRecurso": 20,
       "recargaMs": 9000,
-      "conjuracaoMs": 200,
+      "conjuracaoMs": 220,
       "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
+      "velocidadeProjetil": 21,
       "efeitos": [
         {
           "tipo": "marca_cacador",
@@ -6226,10 +6339,10 @@
       "icone": "hab_marca_do_cacador",
       "tipoAtaque": "fisico",
       "politicaAlvo": "hostil",
-      "politicaImpacto": "contato",
+      "politicaImpacto": "projetil",
       "tipoArea": "nenhuma",
       "raioArea": 0,
-      "alcanceCelulas": 9,
+      "alcanceCelulas": 7,
       "visual": {
         "cor": "#d4ac0d",
         "impacto": "brilho",
@@ -6333,6 +6446,14 @@
             }
           ]
         }
+      },
+      "mobilidade": "lenta",
+      "tags": [
+        "flechas"
+      ],
+      "precisao": {
+        "forma": "corrente",
+        "cargas": 3
       }
     },
     {

@@ -11,6 +11,7 @@ import { corDaFormula, desenhoDaRetorta } from './vidraria';
 
 import type { Habilidade } from '../combat/habilidades';
 import { retornoDisponivel } from '../combat/fusao/retorno';
+import { precisaoDe } from '../combat/mira-de-precisao';
 import type { ContextoSimulacao } from '../core/contexto';
 import { ticksDe } from '../core/tempo';
 import type { Entidade } from '../entities/entidade';
@@ -71,11 +72,15 @@ export interface BarraHabilidades {
 /** Tempo do toque longo que abre o seletor (o iOS não dispara `contextmenu`). */
 const TOQUE_LONGO_MS = 550;
 
-export function controlesDeSkill(emitir: (cmd: Comando) => void, alvoPara: (id: string) => string | Celula | null | undefined) {
+/** As skills que se seguram para mirar: a Chuva (a marca corre o chão) e as da mira de precisão do Arqueiro (D-251). */
+export const seSegura = (ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, e: Entidade | undefined, id: string): boolean =>
+  id === 'chuva_de_flechas' || (!!e && !!precisaoDe(ctx, e, id));
+
+export function controlesDeSkill(emitir: (cmd: Comando) => void, alvoPara: (id: string) => string | Celula | null | undefined, segura: (id: string) => boolean) {
   type Soltar = (cancelar?: boolean) => void;
   let ativa: Soltar | undefined;
   function usar(id: string): Soltar | undefined {
-    if (id !== 'chuva_de_flechas') {
+    if (!segura(id)) {
       const alvo = alvoPara(id);
       emitir({ t: 'usarHabilidade', id, ...(alvo && { alvo }) });
       return undefined;
@@ -98,6 +103,7 @@ export function criarBarraHabilidades(
   corDo: (h: Habilidade) => string | null = () => null,
   /** D-067: pede o seletor para a tecla do botão (o índice da tecla, inclusive no "+"). */
   aoTrocar?: (slot: number, ancora: HTMLElement) => void,
+  segura: (id: string) => boolean = (id) => id === 'chuva_de_flechas',
 ): BarraHabilidades {
   const barra = document.createElement('div');
   barra.className = 'barra-habilidades';
@@ -192,12 +198,12 @@ export function criarBarraHabilidades(
         }
       };
       b.addEventListener('pointerdown', (ev) => {
-        if (ev.button !== 0 || soltarMantida && h.id === 'chuva_de_flechas') return;
+        if (ev.button !== 0 || soltarMantida && segura(h.id)) return;
         ev.preventDefault();
         iniciarPressao(ev);
       });
       b.addEventListener('keydown', (ev) => {
-        if (h.id !== 'chuva_de_flechas' || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+        if (!segura(h.id) || (ev.key !== 'Enter' && ev.key !== ' ')) return;
         ev.preventDefault();
         ev.stopPropagation();
         if (!ev.repeat && !soltarMantida) iniciarPressao(ev);
@@ -205,7 +211,7 @@ export function criarBarraHabilidades(
       b.addEventListener('click', (ev) => {
         if (ev.detail === 0) aoUsar(h.id)?.();
       });
-      pedirTroca(b, i, h.id === 'chuva_de_flechas');
+      pedirTroca(b, i, segura(h.id));
       barra.append(b);
       botoes.push({ h, b, ultimo: '', duracao: 0 });
     });

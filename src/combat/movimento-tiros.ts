@@ -11,7 +11,7 @@ import { habilidadeDoAtor } from './perfil';
 
 export function processarTirosDoBalanco(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   for (const e of estado.entidades) {
-    if (e.movimentoClasse?.modo?.id !== 'chegada' || !vivo(e) || e.acao || e.miraChuva || e.canal ||
+    if (e.movimentoClasse?.modo?.id !== 'chegada' || !vivo(e) || e.acao || e.miraChuva || e.miraPrecisao || e.canal ||
         !e.ataqueBasico || recargaRestante(estado, e.id, e.ataqueBasico) > 0) continue;
     const hab = habilidadeDoAtor(ctx, e, e.ataqueBasico, estado.tick);
     if (!hab || acaoBloqueada(e, estado.tick, hab.tipoAtaque)) continue;

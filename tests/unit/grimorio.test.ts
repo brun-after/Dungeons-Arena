@@ -68,7 +68,7 @@ describe('Grimório da Alquimia', () => {
   it('cobre as fichas oficiais e respeita cada entrega sem editar a simulação', () => {
     const combinacoes = new Set<string>();
     for (const h of CONTEUDO.habilidades.values()) {
-      expect(Object.hasOwn(RECEITAS, h.id), h.id).toBe(true);
+      expect(Object.hasOwn(RECEITAS, h.arremesso?.de ?? h.id), h.id).toBe(true);
       const antes = JSON.stringify(h);
       const f = formaDe(h);
       if (h.entrega) {

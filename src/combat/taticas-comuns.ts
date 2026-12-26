@@ -7,6 +7,7 @@ export const TATICAS = new Map<string, { dom: TipoDom; uso: string }>([
   ['projetil_raio', { dom: 'salto', uso: 'Procure um par próximo do primeiro alvo. As dobras do dardo complicam a interceptação.' }],
   ['projetil_trevas', { dom: 'dreno', uso: 'A seta nasce na presa. A vida drenada e a cura extra da afinidade chegam juntas na volta, se o impacto tirar vida.' }],
   ['projetil_fisico', { dom: 'linha', uso: 'Use a volta inicial para apanhar quem encosta em você e alinhe o fim do voo para atravessar a fileira.' }],
+  ['explosao_gelo', { dom: 'trava', uso: 'Mire em quem vem na frente: o feixe para nele e o congela, e a geada resfria quem estiver em volta. O raio das suas próximas flechas fere mais os resfriados.' }],
   ['explosao_raio', { dom: 'silencio', uso: 'Antecipe a conjuração inimiga e corte a magia com o trovão quando ele cair.' }],
   ['explosao_psiquico', { dom: 'pulso', uso: 'Provoque erupções na rota de fuga. Sair da zona evita os pulsos seguintes.' }],
   ['explosao_sagrado', { dom: 'ofuscar', uso: 'Preveja onde os atacantes vão se agrupar. O clarão reduz a precisão deles.' }],

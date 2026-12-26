@@ -82,7 +82,15 @@ export function gestoDoPedido(p: PedidoVivo) {
   const desenho = p.desenhos?.[p.golpe?.esquerda ? 'arma_secundaria' : 'arma_principal'];
   const id = desenho?.split('~')[0]?.replace(/^arma-/, '');
   const proprio = desenho ? gestosFixos[desenho] ?? gestosPorForma.get(desenho) : undefined;
-  return proprio ?? gestos[basico?.id ?? id ?? ''];
+  const gesto = proprio ?? gestos[basico?.id ?? id ?? ''];
+  return gesto && basico?.voo === 'aura' && basico.familia === 'lamina' ? estocando(gesto) : gesto;
+}
+// D-251 (26/12/2026): com a lâmina, o Arqueiro estoca na direção do alvo (a aura sai da ponta), com o peito do golpe dela.
+const estocados = new Map<Gesto, Gesto>();
+function estocando(g: Gesto): Gesto {
+  let novo = estocados.get(g);
+  if (!novo) estocados.set(g, novo = g[0].startsWith('Punch') ? g : ['Punch_Jab', g[1], 0.12, -0.38, 0.13, g[5], g[6]]);
+  return novo;
 }
 export function faseDoGesto(p: PedidoVivo) {
   const g=p.golpe;

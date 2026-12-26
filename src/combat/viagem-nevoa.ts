@@ -20,7 +20,7 @@ function podeAcompanhar(estado: EstadoJogo, ctx: ContextoSimulacao, aliado: Enti
   return modo?.tipo === 'nevoa' && (modo.ateTick ?? 0) > estado.tick && aliadoDaViagem(ctx, aliado, dono)
     && !dono.quedaPortal && !dono.sono && !dono.bonecoAte && !aliado.movimentoClasse?.modo
     && !aliado.escalada && !aliado.quedaPortal && !aliado.sono && !aliado.bonecoAte
-    && !aliado.canal && !aliado.miraChuva && !aliado.paralelo && !aliado.acao
+    && !aliado.canal && !aliado.miraChuva && !aliado.miraPrecisao && !aliado.paralelo && !aliado.acao
     && !movimentoBloqueado(aliado, estado.tick);
 }
 

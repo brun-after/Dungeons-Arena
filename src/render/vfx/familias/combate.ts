@@ -198,6 +198,13 @@ export const COMBATE = {
     rastro: [em({ textura: 'pena', quantidade: 1, vidaMs: [65, 100], velocidade: [-14, -5], direcao: 'orientada', escala: [.16, .06], alpha: [.55, 0], cor: 0xcab590 })],
     impacto: [LASCAS(8), SANGUE(3)],
   },
+  /** Flecha herdeira (26/12/2026, D-251): a haste clara que cruza a fileira; o corpo de cada um guarda a cor herdada. */
+  flecha_herdeira: {
+    familia: 'arqueiro',
+    corpo: [em({ textura: 'flecha', quantidade: 1, vidaMs: [40, 50], direcao: 'orientada', escala: [0.95, 0.95], alpha: [1, 0.85], cor: 0xf6eccf }), em({ textura: 'feixe', quantidade: 1, vidaMs: [90, 130], direcao: 'orientada', escala: [0.6, 0.4], alpha: [0.75, 0], aditivo: true, cor: null })],
+    rastro: [em({ textura: 'cintilar', quantidade: 1, vidaMs: [160, 260], velocidade: [6, 22], escala: [0.18, 0.05], alpha: [0.8, 0], raio: 3, aditivo: true, cor: null })],
+    impacto: [LASCAS(4), em({ textura: 'cintilar', quantidade: 5, vidaMs: [240, 420], velocidade: [50, 120], escala: [0.3, 0.05], alpha: [1, 0], raio: 5, aditivo: true, cor: null })],
+  },
   /** Chuva de flechas: a salva sobe e cai inclinada na área, com pó onde crava. */
   chuva_de_flechas: {
     familia: 'arqueiro',

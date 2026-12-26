@@ -1,3 +1,7 @@
+import { registrarColetaDoSaque } from '../../src/mundo/saque-compartilhado';
+import { aceitarResgate, saquear, soltarResgates, type Resgate } from '../../src/mundo/resgate-saque';
+import { atenderMissao, avisoDoQuadro, type Balcao } from '../../src/mundo/balcao';
+import { reinoDoConteudo, estruturaDoDestino } from '../../src/mundo/reino';
 import { destinarDropDoSelo, largarDropDoSelo } from '../../src/mundo/loot-de-selo';
 import { expirarDrops } from '../../src/world/objetos';
 import { ID_LIVRO_RARO } from '../../src/progression/itens';
@@ -344,10 +348,10 @@ it('só saqueia depois da ruptura e renova o círculo no próximo dia', () => {
   expect(a.circulo).toBe(0);
   expect(a.caixa.itens[0]?.qtd).toBe(2);
   defenderAcampamento(estado, ctx, fogo, a, 2);
-  expect(a.caixa.itens[0]?.qtd).toBe(1);
+  expect(a.caixa.itens).toHaveLength(0);
   defenderAcampamento(estado, ctx, fogo, a, duracaoDoCiclo(ctx.balance.mundo.ciclo));
   expect(a.circulo).toBeGreaterThan(0);
-  expect(a.caixa.itens[0]?.qtd).toBe(1);
+  expect(a.caixa.itens).toHaveLength(0);
 });
 
 it('restaura dois acampamentos e escolhe o destino regional sem misturar os baús', () => {
@@ -662,7 +666,7 @@ it('o monstro rompe o círculo, apaga a fogueira e só depois saqueia', () => {
   expect(fogoAceso(fogo, estado.tick)).toBe(false);
   expect(pilha.qtd).toBe(2);
   defenderAcampamento(estado, ctx, fogo, a, 60);
-  expect(pilha.qtd).toBe(1);
+  expect(a.caixa.itens).toHaveLength(0);
 });
 
 it('golpear a mesma árvore em área reserva uma única colheita', () => {
@@ -710,4 +714,86 @@ it('a sentinela da vila reage ao portão no muro e deixa livre a aproximação e
   expect(podePisarNoRefugio(estado, mundo, eu, eu.px, y)).toBe(false);
   expect(eu.impactoVila?.tick).toBe(estado.tick);
   expect(podePisarNoRefugio(estado, { ...mundo, modo: { ...mundo.modo, vilasFechadas: [] } }, eu, eu.px, y)).toBe(true);
+});
+
+it('rastreia o saque de todas as dimensões até uma caverna com chefe compatível', () => {
+  const reino = reinoDoConteudo(CONTEUDO);
+  for (const invasor of new Set(reino.regioes.flatMap(r => r.inimigos))) {
+    const lista: Resgate[] = [];
+    const a = { regiao: 'campos_do_oeste', x: 1, y: 1, ateMs: 0, acesoAteMs: 0, caixa: { ouro: 5, itens: [] } };
+    expect(saquear(a, 1000, CONTEUDO, invasor, 10, lista), invasor).toBe(true);
+    const r = lista[0];
+    if (!r) throw new Error(invasor);
+    expect(estruturaDoDestino(reino, r.destino)?.estrutura.tipo).toBe('caverna');
+    expect(CONTEUDO.presets.get(r.chefe)?.dimensao).toBe(CONTEUDO.presets.get(invasor)?.dimensao);
+    expect(aceitarResgate(lista, r.id, 1000 + 86400000)).toBe(false);
+  }
+});
+
+it('só a taverna aceita o resgate, mantém 12h reais e solta só o baú pessoal uma única vez', () => {
+  const { ctx, estado, eu, fogo, saida } = montar();
+  const reino = reinoDoConteudo(CONTEUDO);
+  const ficha = fichaNova(ctx, reino, 'mago', 'Teste', 'pers1');
+  if (!ficha || !eu.bolsa) throw new Error('ficha');
+  const a: AcampamentoDaFicha = { regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y, ateMs: 100, acesoAteMs: 0,
+    caixa: { ouro: 8, itens: [{ invId: 'a', itemId: 'lenha', qtd: 4, ref: null }] },
+    compartilhado: { grupo: 'g', usuarios: [], bau: { ouro: 7, itens: [{ invId: 'b', itemId: ID_LIVRO_RARO, qtd: 1, ref: 'teste' }] } } };
+  ficha.resgates = [];
+  expect(saquear(a, 0, CONTEUDO, 'goblin', 1, ficha.resgates)).toBe(true);
+  expect(a.caixa).toEqual({ ouro: 0, itens: [] });
+  expect(a.compartilhado?.bau).toEqual(a.caixa);
+  const r = ficha.resgates[0];
+  if (!r) throw new Error('saque');
+  const b: Balcao = { ctx, reino, e: eu, bolsa: eu.bolsa, ficha, agora: 86400000 - 1,
+    fonte: 'npc:x', vila: 'vila_do_centro', perto: () => false, avisar: () => {}, dar: () => {}, darXp: () => {} };
+  const pedido = { a: 'missao', op: 'aceitar', id: r.id } as const;
+  atenderMissao(b, pedido);
+  expect(r.aceita).toBe(false);
+  b.fonte = b.vila;
+  const aviso = avisoDoQuadro(b);
+  expect(aviso.tipo === 'quadro' && aviso.resgates?.[0]?.texto).toContain(CONTEUDO.presets.get(r.chefe)?.nome);
+  atenderMissao(b, pedido);
+  const prazo = b.agora + 43200000;
+  expect(r.ate).toBe(prazo);
+  expect(aceitarResgate(ficha.resgates, r.id, b.agora + 1)).toBe(false);
+  const salva = lerFichaDoMundo(JSON.parse(JSON.stringify(ficha)), reino);
+  if (!salva?.resgates) throw new Error('resgate');
+  const soltar = (lista: Resgate[], t: number, destino = r.destino) => { soltarResgates(lista, t, destino, r.chefe, estado, fogo.x, fogo.y, saida); };
+  const antes = estado.objetos.length;
+  soltar(ficha.resgates, prazo);
+  soltar(salva.resgates, prazo - 1, 'outra');
+  expect(estado.objetos).toHaveLength(antes);
+  soltar(salva.resgates, prazo - 1);
+  soltar(salva.resgates, prazo - 1);
+  expect(estado.objetos.slice(antes)).toMatchObject([{ itemId: 'lenha', valor: 4 }, { tipo: 'ouro', valor: 8 }]);
+  expect(a.espalhados).toMatchObject([{ itemId: ID_LIVRO_RARO, qtd: 1, ref: 'teste' }, { itemId: null, qtd: 7 }]);
+});
+
+it('espalha o baú da party sem missão, desconta coleta e preserva o vencimento real ao recarregar', () => {
+  const { ctx, estado, fogo, saida, reino } = montar();
+  const ficha = fichaNova(ctx, reino, 'mago', 'Teste', 'pers1');
+  if (!ficha) throw new Error('ficha');
+  const a: AcampamentoDaFicha = { regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y, ateMs: 100, acesoAteMs: 0,
+    caixa: { ouro: 0, itens: [] }, compartilhado: { grupo: 'g', usuarios: [], cotas: { p: { lenha: 9 } },
+      bau: { ouro: 7, itens: [{ invId: 'b', itemId: 'lenha', qtd: 9, ref: null }] } } };
+  ficha.acampamento = a;
+  const lista: Resgate[] = [];
+  expect(saquear(a, 1000, CONTEUDO, 'goblin', 1, lista)).toBe(true);
+  expect(lista).toEqual([]);
+  expect(a.compartilhado?.cotas).toBeUndefined();
+  defenderAcampamento(estado, ctx, fogo, a, 2000, saida);
+  const pilhas = estado.objetos.filter(o => o.objetoId.startsWith('saque-party-'));
+  expect(pilhas).toMatchObject([{ valor: 9, prazoMs: 7199000 }, { valor: 7, prazoMs: 7199000 }]);
+  expect(new Set(pilhas.map(o => [o.x, o.y].join(','))).size).toBe(2);
+  registrarColetaDoSaque(estado, [{ t: 'coletou', tick: 1, id: 'p', objetoId: pilhas[0]?.objetoId ?? '', tipo: 'item', ganho: 9, itemId: 'lenha' }]);
+  estado.objetos = estado.objetos.filter(o => o !== pilhas[0]);
+  defenderAcampamento(estado, ctx, fogo, a, 3000, saida);
+  const salva = lerFichaDoMundo(JSON.parse(JSON.stringify(ficha)), reino)?.acampamento;
+  if (!salva) throw new Error('save');
+  const outra = montar();
+  defenderAcampamento(outra.estado, outra.ctx, outra.fogo, salva, 7200999);
+  const drops = () => outra.estado.objetos.filter(o => o.objetoId.startsWith('saque-party-'));
+  expect(drops()).toMatchObject([{ tipo: 'ouro', valor: 7, prazoMs: 1 }]);
+  defenderAcampamento(outra.estado, outra.ctx, outra.fogo, salva, 7201000);
+  expect(drops()).toEqual([]);
 });

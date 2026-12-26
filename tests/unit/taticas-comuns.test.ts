@@ -62,7 +62,7 @@ describe('decisões por skill', () => {
   it('cada comum tem uso, livro, doação e descrição antes de aprender', () => {
     const comuns = [...ctx.conteudo.definicoes.values()].filter(d => d.nucleo && !d.interna);
     expect([...TATICAS.keys()].sort()).toEqual(comuns.map(d => d.base.id).sort());
-    expect(new Set([...TATICAS.values()].map(t => t.uso)).size).toBe(105);
+    expect(new Set([...TATICAS.values()].map(t => t.uso)).size).toBe(106);
     const livros = new Set([...ctx.conteudo.itens.values()].filter(i => i.tipo === 'livro' && i.dropavel).map(i => i.ensina));
     for (const d of comuns) {
       const id = d.base.id;
@@ -72,7 +72,7 @@ describe('decisões por skill', () => {
       expect(linhas.join(' ')).toContain('Quando doa');
     }
     const exclusivas = [...ctx.conteudo.classes.values()].flatMap(c => c.exclusivas);
-    expect(exclusivas).toHaveLength(45);
+    expect(exclusivas).toHaveLength(46);
     for (const id of exclusivas) expect(TATICAS.has(id)).toBe(false);
   });
 
@@ -243,7 +243,7 @@ describe('decisões por skill', () => {
 });
 
 describe('doações e sequências', () => {
-  it('cada uma das 105 comuns transmite seu dom ao ocupar a terceira posição de uma reação comum', () => {
+  it('cada uma das 106 comuns transmite seu dom ao ocupar a terceira posição de uma reação comum', () => {
     for (const [id, tatica] of TATICAS) {
       const partes = ['feixe_raio', 'fragmentos_gelo', 'projetil_fogo'].filter(p => p !== id).slice(0, 2);
       const h = skill('f__' + [...partes, id].join('__'));

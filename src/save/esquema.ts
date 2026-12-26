@@ -22,12 +22,13 @@ import { prepararMagos } from './migracao-mago';
 import { migrarSemFeras, prepararDruidas } from './migracao-61';
 import { migrarMana } from './migracao-mana';
 import { migrarCurvaDeXp } from './migracao-xp';
+import { migrarKitDoArqueiro } from './migracao-arqueiro';
 import { migrarMagiasUnificadas } from './magias-unificadas';
 import { atualizarItensDaBolsa, itemAtual } from '../progression/itens-retirados';
 import { MAX_REGRAS, RE_REGRA_ESTILO } from '../world/estilo';
 import type { ParametrosGeracao } from '../world/gerador';
 
-export const VERSAO_SCHEMA = 37;
+export const VERSAO_SCHEMA = 38;
 // Marco 23 (24/10/2026, D-092): dez slots de personagem por jogador (eram três).
 export const MAX_SLOTS = 10;
 export const SLOTS: readonly number[] = Array.from({ length: MAX_SLOTS }, (_, i) => i + 1);
@@ -449,6 +450,8 @@ export const MIGRACOES: Readonly<Record<number, Migracao>> = {
   },
   // 23/12/2026 (D-235): a curva de XP mudou; o XP guardado mantém a mesma parte da barra.
   36: migrarCurvaDeXp,
+  // 26/12/2026 (D-251): o kit novo do Arqueiro.
+  37: (r) => migrarKitDoArqueiro(r, { conteudo: conteudoOficial(), balance: BALANCE_PADRAO }),
 };
 
 /** D-127: toda entidade ganha `dominio: 10` nos atributos (e na base da ficha, quem tem bolsa). */

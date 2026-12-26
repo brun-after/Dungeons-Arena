@@ -5,7 +5,7 @@
 // (tools/balanceamento) e pelas cenas de benchmark (?bench=). Puro: devolve comandos.
 
 import { passavel } from '../world/fase';
-import { modificadorDoArqueiro } from '../combat/flechas';
+import { miraPlena, precisaoDe } from '../combat/mira-de-precisao';
 import { resistenciaPct } from '../combat/elementos';
 import { alcanceDe, custoDaHabilidade, recargaRestante } from '../combat/acao';
 import { celulasDaForma } from '../combat/formas';
@@ -88,6 +88,11 @@ export class BotDeDuelo {
     const alvo = estado.entidades
       .filter((e) => vivo(e) && podeFerir(eu, e, ctx.modo))
       .sort((a, b) => invocada(a) - invocada(b) || chebyshev(celulaOcupada(eu), celulaOcupada(a)) - chebyshev(celulaOcupada(eu), celulaOcupada(b)) || (a.id < b.id ? -1 : 1))[0];
+    if (eu.miraPrecisao) {
+      const id = eu.miraPrecisao.habilidadeId;
+      if (!alvo) return [{ t: 'usarHabilidade', id, pressao: 'cancelar' }];
+      return miraPlena(eu.miraPrecisao, estado.tick) ? [{ t: 'usarHabilidade', id, pressao: 'soltar', alvo: alvo.id }] : [];
+    }
     if (!alvo) return [];
     const cmds: Comando[] = [];
     if (this.defendeSe) {
@@ -127,9 +132,12 @@ export class BotDeDuelo {
       if (comando) cmds.push(comando);
       for (const id of comando ? [] : this.ordemDaBarra(estado, ctx, eu, alvo)) {
         if (retorta && formulaDe(id)) continue;
-        // Durante a puxada, pode combinar pontas. Uma magia comum cancelaria o disparo já preparado.
-        if (eu.flechasProntas && (eu.flechasProntas.some(f => f.id === id) ||
-          (eu.acao && !modificadorDoArqueiro(eu, id)))) continue;
+        // D-251: contra monstros, puxe a corda inteira e aproveite os básicos. Contra jogadores,
+        // use o toque e absorva a ponta antes que o alvo saia da linha, sem cancelar um básico em curso.
+        if (eu.flechasProntas?.length && distancia <= alcanceBasico) {
+          if (alvo.arquetipo !== 'jogador' || eu.acao) break;
+          if (!precisaoDe(ctx, eu, id) || eu.flechasProntas.some(f => f.id === id)) continue;
+        }
         const h = habilidadeDoAtor(ctx, eu, id);
         if (!h || h.passiva || recargaRestante(estado, eu.id, h.id) > 0 || eu.mana < custoDaHabilidade(ctx, eu, h).custoMana) continue;
         // As formas do Druida: a vestida só sai depois de um tempo nela (apertar de novo tira o animal).
@@ -171,6 +179,7 @@ export class BotDeDuelo {
         if (ofensiva && distancia > Math.max(1, h.tipoArea === 'ao_redor' ? h.raioArea : alcance)) continue;
         // Suporte (cura, escudo) só com a vida pela metade.
         if (!ofensiva && eu.hp > eu.hpMax / 2) continue;
+        if (!eu.flechasProntas?.length && precisaoDe(ctx, eu, id)) return [...cmds, { t: 'usarHabilidade', id, pressao: 'iniciar', alvo: alvo.id }];
         cmds.push(h.politicaAlvo === 'celula' ? { t: 'usarHabilidade', id: h.id, alvo: celulaOcupada(alvo) } : { t: 'usarHabilidade', id: h.id, alvo: ofensiva ? alvo.id : eu.id });
         break;
       }

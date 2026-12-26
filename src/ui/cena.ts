@@ -85,7 +85,7 @@ import { criarLoja } from './loja';
 import { mirarPocao } from './pocoes';
 import { criarMochila } from './mochila';
 import { DadoD20 } from './dado';
-import { botaoDoRetorno, controlesDeSkill, criarBarraHabilidades } from './habilidades';
+import { botaoDoRetorno, controlesDeSkill, criarBarraHabilidades, seSegura } from './habilidades';
 import { teclaRecusa } from '../progression/habilidades-classe';
 import { criarSeletorBarra } from './seletor-barra';
 import { Hud } from './hud';
@@ -290,7 +290,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     armaBranca: (e, tick) => fracaoMira(ctx, e, tick) === 1,
   });
   // Marco 31 (D-130): a telegrafia acima do escuro (a área do golpe inimigo se lê mesmo fora da luz).
-  const telegrafia = new CamadaTelegrafia(palco.marcas, palco.voo, projecao, () => aparencia.areaExata, ap.particulas, true);
+  const telegrafia = new CamadaTelegrafia(palco.marcas, palco.voo, projecao, () => aparencia.areaExata, ap.particulas, true, !!c3d);
   if (com3d) await proximaEtapa();
   const [atlasLoot] = await Promise.all([
     carregarAtlasLoot(palco.app.renderer),
@@ -345,7 +345,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const isometrico = () => camera.projecaoAtual.visao === 'iso';
   const suporte = criarAlvoDeSuporte({ ctx, toque, estado: o.estado, jogador, cursor: sobreMapa => ponteiro.celulaDoCursor(sobreMapa), aoEscolher: (nome) => { hud.registrar(nome ? t('log.aliadoEscolhido', { nome }) : t('log.aliadoEsquecido')); } });
   const retorta = criarPainelRetorta(ui,ctx,suporte);
-  const controleSkill = controlesDeSkill(emitir, (id) => suporte.alvoPara(id) ?? golpeQuebravel.escudoSelecionado());
+  const segura = (id: string) => seSegura(ctx, jogador(), id);
+  const controleSkill = controlesDeSkill(emitir, (id) => suporte.alvoPara(id) ?? golpeQuebravel.escudoSelecionado(), segura);
   const movToque = criarMovimentoToque({ ctx, estado: o.estado, jogador, emitir, teclas: !toque, cursor: sobreMapa => ponteiro.celulaDoCursor(sobreMapa), rumoDoMouse: ev => ponteiro.rumoDoMouse(ev), avisar: (texto) => { mostrarAviso(ui, texto, 1500); } });
   // Toque ou clique num hostil seleciona e trava o alvo (no travado, destrava: D-065); no chão, mira o frasco em preparo ou anda.
   const golpeQuebravel = criarGolpeNoQuebravel({ ctx, estado: o.estado, jogador, emitir });
@@ -393,7 +394,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       .filter((h): h is Habilidade => !!h && !h.passiva);
     seletor.abrir(slot, j, opcoes, ancora);
   };
-  const barra = criarBarraHabilidades(controleSkill.usar, corDoElemento, ctx.modo.comandosDeRede.includes('equiparHabilidade') ? pedirTroca : undefined);
+  const barra = criarBarraHabilidades(controleSkill.usar, corDoElemento, ctx.modo.comandosDeRede.includes('equiparHabilidade') ? pedirTroca : undefined, segura);
   // Ajuste de 15/10/2026 (D-060): o d20 perto da barra (o chip do canto saiu).
   const dado = new DadoD20();
   ui.append(dado.elemento);

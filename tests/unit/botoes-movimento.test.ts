@@ -37,7 +37,7 @@ describe('os botões do movimento (D-172)', () => {
     expect(ids('mago')).toEqual(['voo_arcano', 'ancora_runica', 'acelerar']);
     expect(ids('guerreiro')).toEqual(['posturas', 'marcha_de_guerra', 'salto_de_guerra']);
     expect(ids('necromante')).toEqual(['troca_de_corpo', 'posto_dos_mortos', 'forma_de_nevoa']);
-    expect(ids('arqueiro')).toEqual(['salto_atras', 'chegada', 'camuflagem']);
+    expect(ids('arqueiro')).toEqual(['salto_atras', 'chegada', 'linha_do_espelho']);
     // Marco 61 (D-223): o Druida: a Disparada no Shift, o Salto no V e a Esquiva no X, iguais em qualquer forma.
     expect(ids('aventureiro')).toEqual(['disparada', 'salto_druida', 'esquiva']);
   });
@@ -56,13 +56,13 @@ describe('os botões do movimento (D-172)', () => {
   it('em combate, os que não são o principal recarregam mais devagar; o principal, não', () => {
     const fora = cena('arqueiro');
     fora.passo([{ t: 'movimentoClasse', botao: 2 }]);
-    const recargaFora = obter(fora.j.movimentoClasse?.cargas.camuflagem?.[0]) - fora.estado.tick;
+    const recargaFora = obter(fora.j.movimentoClasse?.cargas.linha_do_espelho?.[0]) - fora.estado.tick;
 
     const luta = cena('arqueiro');
     luta.estado.entidades.push(criarInimigo(obter(CONTEUDO.presets.get('orc')), 'o', 7, 5, ctx.balance));
     luta.passo([], 1500);
     luta.passo([{ t: 'movimentoClasse', botao: 2 }]);
-    const recargaLuta = obter(luta.j.movimentoClasse?.cargas.camuflagem?.[0]) - luta.estado.tick;
+    const recargaLuta = obter(luta.j.movimentoClasse?.cargas.linha_do_espelho?.[0]) - luta.estado.tick;
     expect(recargaLuta).toBeGreaterThan(recargaFora * 1.8);
 
     luta.passo([{ t: 'movimentoClasse', botao: 0, dx: 1000, dy: 0 }]);

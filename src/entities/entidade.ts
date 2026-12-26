@@ -1,5 +1,5 @@
 import { clonarBolsa } from './clonar-bolsa';
-import { clonarRetorta, type Retorta, type Uso } from "../combat/alquimista/tipos";
+import { clonarRetorta, type Retorta } from "../combat/alquimista/tipos";
 import type { EloDeForma } from '../combat/elos-forma';
 import { clonarVia } from '../combat/alquimista/vias-estado';
 import { clonarAlquimico } from '../combat/circulos/tipos';
@@ -20,6 +20,9 @@ import type { EstadoMovimento } from './movimento-estado';
 import type { Escalada } from '../world/escalada';
 import type { CanalAtivo } from '../combat/entrega/tipos';
 import type { MiraDaChuva } from '../combat/mira-da-chuva';
+import type { MiraDePrecisao, UltimoElemento } from '../combat/mira-de-precisao';
+import type { AcaoEmCurso } from './acao-em-curso';
+export type { AcaoEmCurso, TiroMirado } from './acao-em-curso';
 export type { EstadoMovimento, ModoDeMovimento } from './movimento-estado';
 import type { Slot } from '../modos/modo';
 import { clonarAparencia, type AparenciaEquipada } from './aparencia-equipada';
@@ -91,25 +94,6 @@ export interface EstadoArmas {
   elementoAteTick?: number;
   /** Rapieira: levar um golpe deixa o próximo básico crítico até o tick. */
   ripostaAteTick?: number;
-}
-export interface AcaoEmCurso {
-  marcial?: import('../combat/guerreiro/estado').GolpeMarcial;
-  uso?: Uso;
-  destrocos?: readonly import('../combat/telecinese').OrigemDeDestrocos[];
-  preparaGiro?: boolean;
-  maoSecundaria?: boolean;
-  raioCombo?: number;
-  acaoId: number;
-  habilidadeId: string;
-  /** Marco 14: a chave compilada (rank, caminhos e modificadores do momento da conjuração). */
-  chave: string;
-  alvoId: EntidadeId | null;
-  /** Célula mirada (área) ou célula do alvo no início. */
-  alvoX: number;
-  alvoY: number;
-  inicioTick: number;
-  lancamentoTick: number;
-  impactoPrevistoTick: number;
 }
 /**
  * Só o falcão do Aventureiro: `pousado` no ombro do dono (marco 24, D-098); `mergulho` voando ao alvo do golpe e
@@ -467,6 +451,10 @@ export interface Entidade {
   canal?: CanalAtivo;
   flechasProntas?: import('../combat/flechas').PreparoFlecha[];
   miraChuva?: MiraDaChuva | null;
+  /** 26/12/2026 (D-251): a linha da mira de precisão enquanto o botão está preso (null solta; trocada por inteiro). */
+  miraPrecisao?: MiraDePrecisao | null;
+  /** D-251: o elemento da última skill elemental que o Arqueiro usou (a Flecha herdeira copia). */
+  ultimoElemento?: UltimoElemento;
   auraFracoes?: Record<string, number>;
   auraCuraFracao?: number;
   /** Marco 23 (D-092): a afinidade elemental do inimigo (absorve o elemento, fraco ao oposto). */
@@ -725,6 +713,7 @@ export function clonarEntidade(e: Entidade): Entidade {
       ...(e.movimentoClasse.modo ? { modo: { ...e.movimentoClasse.modo, ...(e.movimentoClasse.modo.prolongar && { prolongar: { ...e.movimentoClasse.modo.prolongar } }), ...(e.movimentoClasse.modo.atingidos && { atingidos: [...e.movimentoClasse.modo.atingidos] }) } } : {}),
       ...(e.movimentoClasse.ancora ? { ancora: { ...e.movimentoClasse.ancora } } : {}),
       ...(e.movimentoClasse.circulo ? { circulo: { ...e.movimentoClasse.circulo } } : {}),
+      ...(e.movimentoClasse.linha ? { linha: { ...e.movimentoClasse.linha } } : {}),
       ...(e.movimentoClasse.tiroElemental ? { tiroElemental: { ...e.movimentoClasse.tiroElemental } } : {}),
       ...(e.movimentoClasse.recuoTick !== undefined ? { recuoTick: e.movimentoClasse.recuoTick } : {}),
       ...(e.movimentoClasse.avancoAteTick !== undefined ? { avancoAteTick: e.movimentoClasse.avancoAteTick } : {}),
@@ -734,6 +723,8 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.trilhaClasse ? { trilhaClasse: { chaves: { ...e.trilhaClasse.chaves }, degraus: e.trilhaClasse.degraus } } : {}),
     ...(e.flechasProntas && { flechasProntas: e.flechasProntas.map(f => ({ ...f })) }),
     ...(e.mira ? { mira: { ...e.mira } } : {}),
+    ...(e.miraPrecisao && { miraPrecisao: { ...e.miraPrecisao } }),
+    ...(e.ultimoElemento && { ultimoElemento: { ...e.ultimoElemento } }),
     ...(e.deslize ? { deslize: { ...e.deslize } } : {}),
     ...(e.afinidade ? { afinidade: { ...e.afinidade } } : {}),
     ...(e.cargaClasseTick ? { cargaClasseTick: { ...e.cargaClasseTick } } : {}),
@@ -753,7 +744,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.descanso && { descanso: { ...e.descanso } }),
     efeitos: e.efeitos.map((f) => ({ ...f, interno: f.interno ? { ...f.interno } : null })),
     ...(e.paralelo && { paralelo: { ...e.paralelo } }),
-    acao: e.acao ? { ...e.acao, ...(e.acao.uso && { uso: { ...e.acao.uso } }) } : null,
+    acao: e.acao ? { ...e.acao, ...(e.acao.uso && { uso: { ...e.acao.uso } }), ...(e.acao.tiro && { tiro: { ...e.acao.tiro } }) } : null,
     participacao: e.participacao.map((p) => ({ ...p })),
     ia: e.ia
       ? {

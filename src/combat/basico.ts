@@ -1,6 +1,6 @@
 // O ataque básico com as armas de classe (marco 27, 29/10/2026, D-126). O básico vem da arma principal; com uma arma
 // na mão secundária, o 3º básico sai por ela, sem penalidade, com o scaling e a variação dela. A passiva da classe
-// continua valendo nele (o tiro carregado do Arqueiro pela espada vira uma linha que atravessa). Aqui também ficam as
+// continua valendo nele (na mão do Arqueiro, toda arma é arremessada e leva o tiro carregado, D-251). Aqui também ficam as
 // variações que agem no lançamento (o giro do Montante, os dardos do Tomo orbital, a riposta da Rapieira) e as frações
 // de passiva que mexem no básico (o elemento do tomo, o arco lento). Puro.
 
@@ -12,6 +12,7 @@ import { aleatorio } from '../core/rng';
 import { ticksDe } from '../core/tempo';
 import type { Entidade } from '../entities/entidade';
 import { basicoEmprestado, passivaAtiva, passivaSemArma, temEmprestimo } from '../progression/armas';
+import { comGiroNoAlvo } from './arremesso';
 import { celulaOcupada, chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import type { Multiplos } from './variacoes';
@@ -75,6 +76,10 @@ export function contarBasico(ator: Entidade, habilidadeId: string): void {
  * outra classe deixou pronto e a riposta da Rapieira (o crítico garantido vem pela fonte, em acao.ts).
  */
 export function preparaGiro(ator: Entidade, hab: Habilidade): boolean {
+  return !hab.arremesso && vezDoGiro(ator, hab);
+}
+
+function vezDoGiro(ator: Entidade, hab: Habilidade): boolean {
   const intervalo = hab.variacao?.giroACada;
   return !!intervalo && ehBasico(ator, hab.id) && ((ator.armas?.golpes ?? 0) + 1) % intervalo === 0;
 }
@@ -82,6 +87,8 @@ export function preparaGiro(ator: Entidade, hab: Habilidade): boolean {
 export function basicoComVariacao(estado: EstadoJogo, ator: Entidade, hab: Habilidade): Habilidade {
   if (!ehBasico(ator, hab.id)) return hab;
   let h = hab;
+  // D-251: a arma arremessada gira em volta do alvo, e não de quem atacou.
+  if (hab.arremesso && vezDoGiro(ator, hab)) h = comGiroNoAlvo(h);
   if (preparaGiro(ator, hab)) h = { ...h, politicaImpacto: 'area', tipoArea: 'ao_redor', raioArea: Math.max(1, h.raioArea) };
   const a = ator.armas;
   if (a?.elemento && (a.elementoAteTick ?? 0) > estado.tick) {

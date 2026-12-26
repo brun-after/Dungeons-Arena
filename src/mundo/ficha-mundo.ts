@@ -7,6 +7,7 @@
 
 import { migrarCreditoMana } from '../save/migracao-mana';
 import { migrarXpDaFicha } from '../save/migracao-xp';
+import { reequiparArqueiro } from '../save/migracao-arqueiro';
 import { conteudoOficial } from '../core/conteudo';
 import { curvaDoMundo } from './curva-do-mundo';
 import { lerTipoDeSelo } from './selos';
@@ -15,7 +16,7 @@ import { atualizarItensDaBolsa, itemAtual } from '../progression/itens-retirados
 import { INTERVALO_KIT } from '../progression/kits-de-classe';
 import { lerPersonalizacao } from './barracas';
 import type { AcampamentoDaFicha } from './acampamento-sala';
-import type { ContextoSimulacao } from '../core/contexto';
+import { BALANCE_PADRAO, type ContextoSimulacao } from '../core/contexto';
 import { lerMissaoDoMundo, type MissaoDoMundo } from './missoes-mundo';
 import { ehObjeto, Leitor } from '../core/validar';
 import type { Entidade, ItemNaMochila } from '../entities/entidade';
@@ -23,7 +24,7 @@ import { criarJogador } from '../entities/fabrica';
 import { pedidoDoPersonagem, type PedidoDePersonagem } from '../coop/personagem';
 import type { Reino } from './reino';
 
-export const VERSAO_FICHA_MUNDO = 4;
+export const VERSAO_FICHA_MUNDO = 5;
 export const SLOTS_BASE_MUNDO = 5;
 export const MAX_SLOTS_MUNDO = 10;
 
@@ -55,6 +56,7 @@ export interface FichaDoMundo {
   missoes: { ativas: MissaoAtiva[]; feitas: Record<string, number>; kitsRecebidos?: number[] };
   /** Marco 44 (15/11/2026, D-178): a fogueira acesa onde renasce e a caixa dela (mundo/acampamento-sala.ts). */
   acampamento?: AcampamentoDaFicha;
+  resgates?: import('./resgate-saque').Resgate[];
   acampamentos?: AcampamentoDaFicha[];
   /** D-217: a barraca no acampamento de outro membro da party (onde renasce quem não tem acampamento próprio ativo). */
   barraca?: import('./acampamento-party').Mescla;
@@ -154,6 +156,11 @@ function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDa
   return { acampamento: {
     lonaDono: lerPersonalizacao(v.lonaDono),
     ...(ehMagiaDaFogueira(v.magiaFogueira) && { magiaFogueira: v.magiaFogueira }),
+    ...(Array.isArray(v.espalhados) && { espalhados: v.espalhados.flatMap(d => {
+      if (!ehObjeto(d) || (d.itemId !== null && typeof d.itemId !== 'string') || !inteiroNaoNegativo(d.qtd)) return [];
+      return [{ itemId: d.itemId, ref: typeof d.ref === 'string' ? d.ref : null, qtd: inteiroNaoNegativo(d.qtd),
+        ate: inteiroNaoNegativo(d.ate), x: Math.trunc(numero(d.x)), y: Math.trunc(numero(d.y)) }];
+    }) }),
     ...(dropsNoChao.length > 0 && { dropsNoChao }),
     ...(typeof v.nivelFogueira === 'number' && { nivelFogueira: Math.max(1, numero(v.nivelFogueira)) }),
     ...(typeof v.simuladoAteMs === 'number' && { simuladoAteMs: numero(v.simuladoAteMs) }),
@@ -196,7 +203,10 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
   const recargas: Record<string, number> = {};
   if (ehObjeto(v.recargas)) for (const [k, x] of Object.entries(v.recargas)) if (typeof x === 'number' && Number.isFinite(x)) recargas[k] = x;
   const versao = typeof v.versao === 'number' ? v.versao : 0;
-  const bolsa = versao >= 3 ? v.personagem.bolsa : migrarCreditoMana(v.personagem.bolsa);
+  const comMana = versao >= 3 ? v.personagem.bolsa : migrarCreditoMana(v.personagem.bolsa);
+  // 26/12/2026 (D-251): o Arqueiro de antes do kit novo recebe a Flecha herdeira e o Feixe polar.
+  const nivel = typeof v.personagem.nivel === 'number' ? v.personagem.nivel : 1;
+  const bolsa = versao >= 5 ? comMana : reequiparArqueiro(comMana, nivel, { conteudo: conteudoOficial(), balance: BALANCE_PADRAO });
   // 23/12/2026 (D-235): a ficha de antes da curva nova mantém a mesma parte da barra de XP.
   const personagem = versao >= 4 ? v.personagem : migrarXpDaFicha(v.personagem, curvaDoMundo(conteudoOficial()));
   return {
@@ -208,6 +218,16 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
     portalLivreEm: typeof v.portalLivreEm === 'number' && Number.isFinite(v.portalLivreEm) ? v.portalLivreEm : 0,
     banco: { itens: lerItens(ehObjeto(v.banco) ? v.banco.itens : null), ouro: inteiroNaoNegativo(ehObjeto(v.banco) ? v.banco.ouro : 0) },
     missoes: lerMissoes(v.missoes),
+    ...(Array.isArray(v.resgates) && { resgates: v.resgates.flatMap(r => {
+      if (!ehObjeto(r) || typeof r.id !== 'string' || !r.id.startsWith('saque-') || typeof r.origem !== 'string'
+        || typeof r.invasor !== 'string' || typeof r.destino !== 'string' || typeof r.chefe !== 'string'
+        || !Array.isArray(r.carga) || !reino.masmorras.some(m => m.id === r.destino && m.boss === r.chefe)) return [];
+      const carga = r.carga.flatMap(c => ehObjeto(c) ? [{
+        origem: typeof c.origem === 'string' ? c.origem : String(r.origem),
+        invasor: typeof c.invasor === 'string' ? c.invasor : String(r.invasor),
+        ate: inteiroNaoNegativo(c.ate ?? r.ate), itens: lerItens(c.itens), ouro: inteiroNaoNegativo(c.ouro) }] : []);
+      return [{ id: r.id, origem: r.origem, invasor: r.invasor, destino: r.destino, chefe: r.chefe, ate: inteiroNaoNegativo(r.ate), aceita: r.aceita === true, carga }];
+    }) }),
     ...(v.sino!==undefined && {sino:lerSino(v.sino)}),
     ...lerAcampamento(v.acampamento, reino),
     acampamentos: (Array.isArray(v.acampamentos) ? v.acampamentos : []).flatMap(x => lerAcampamento(x, reino).acampamento ?? []),
