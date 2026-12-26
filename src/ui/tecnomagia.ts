@@ -2,7 +2,7 @@
 // desmontar, buscar com um aliado), os golpes, os saltos e o tempo de quem está na máquina, a tecla de interagir de quem
 // está perto dela e os avisos. Só lê o estado; a regra é a de combat/artifice/, a mesma do servidor.
 
-import { ehMaquinaVazia, encaixeDe, pecaDaSkill, pecasDoDono, portadorDaMaquina, regrasDe } from '../combat/artifice/estado';
+import { ehMaquinaVazia, encaixeDe, pecaDaSkill, pecasDoDono, portadorDaMaquina, regrasDe, tempoDaPeca } from '../combat/artifice/estado';
 import { golpeDaTecla, opcaoDeInteragir } from '../combat/artifice/maquina';
 import type { PecaMontada } from '../combat/artifice/tipos';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
@@ -43,12 +43,19 @@ export function botaoDaTecnomagia(estado: EstadoJogo, ctx: ContextoSimulacao, j:
   if (!peca) return undefined;
   if (maquinaDele(estado, j.id)) return { semMana: true, dica: t('tecno.naMaquina', { nome: h.nome }) };
   const posta = pecasDoDono(estado, j.id).find((p) => p.peca.peca === peca);
-  if (!posta) return { dica: `${h.nome}. ${t('tecno.tecla.vestir')}` };
-  const { portador, peca: p } = posta, plantada = portador.invocacao?.tecno === 'peca';
-  const onde = portador === j ? 'plantar' : plantada ? 'desmontar' : 'buscar';
-  const inteira = pct(plantada ? portador.hp : p.integridade, plantada ? portador.hpMax : p.max);
-  return { ligada: true, recarga: 0, semMana: false, duracao: inteira / 100, guia: t(`tecno.guia.${onde}`),
-    dica: `${t('tecno.peca', { nome: h.nome, pct: inteira })}, ${portador === j ? t('tecno.vestida') : plantada ? t('tecno.plantada') : t('tecno.comAliado', { quem: portador.nome })}. ${t(`tecno.tecla.${onde}`, { quem: portador.nome })}` };
+  const p = posta?.peca ?? j.tecno?.guardadas?.find((q) => q.peca === peca);
+  if (!p) return { dica: `${h.nome}. ${t('tecno.tecla.vestir')}` };
+  const portador = posta?.portador, plantada = portador?.invocacao?.tecno === 'peca';
+  const corpo = portador && !plantada ? tempoDaPeca(p, false, estado.tick) : p.corpoTicks;
+  const chao = plantada ? tempoDaPeca(p, true, estado.tick) : p.chaoTicks;
+  const acao = !portador ? (corpo ? 'vestir' : 'plantar') : plantada ? 'desmontar' : portador !== j ? 'buscar' : p.chaoTicks ? 'plantar' : 'desmontar';
+  const onde = !portador ? t('tecno.guardada') : plantada ? t('tecno.plantada') : portador === j ? t('tecno.vestida') : t('tecno.comAliado', { quem: portador.nome });
+  const inteira = plantada ? pct(portador.hp, portador.hpMax) : pct(p.integridade, p.max);
+  const tempos = t('tecno.tempos', { corpo: segundos(corpo, 0), chao: segundos(chao, 0) });
+  return { ligada: !!portador, recarga: 0, semMana: false, guia: t(`tecno.guia.${acao}`),
+    ...(acao !== 'desmontar' && { mana: 0, economia: 0, maximo: false }),
+    duracao: !portador ? 0 : plantada ? chao / p.maxChaoTicks : corpo / p.maxCorpoTicks,
+    dica: `${t('tecno.peca', { nome: h.nome, pct: inteira })}, ${onde}. ${tempos} ${t(`tecno.tecla.${acao}`, { quem: portador?.nome ?? '' })}` };
 }
 
 /** O botão da ultimate com a máquina em campo: sair dela, chamá-la de volta, e o tempo que resta. */
@@ -66,7 +73,8 @@ export function textoDaTecnomagia(ctx: ContextoSimulacao, e: Entidade, tick: num
   const m = e.tecno?.maquina, pecas = e.tecno?.pecas;
   if (m) return t('tecno.maquina', { nome: nomeDe(ctx, m.obra), vida: pct(m.vida, m.vidaMax), s: segundos(m.fimTick, tick) });
   if (!pecas?.length) return null;
-  return t('tecno.peca', { nome: nomeDasPecas(ctx, pecas), pct: pct(pecas.reduce((s, p) => s + p.integridade, 0), pecas.reduce((s, p) => s + p.max, 0)) });
+  const tempos = pecas.map((p) => `${segundos(tempoDaPeca(p, false, tick), 0)}s`).join(' / ');
+  return `${t('tecno.peca', { nome: nomeDasPecas(ctx, pecas), pct: pct(pecas.reduce((s, p) => s + p.integridade, 0), pecas.reduce((s, p) => s + p.max, 0)) })} · ${tempos}`;
 }
 
 const SALTOS = [
@@ -119,7 +127,7 @@ export function ligarAvisosDaTecnomagia({ bus, ctx, estado, idLocal, registrar, 
         if (meu && unida) registrar(t('tecno.encaixou', { nome: unida }));
         return;
       }
-      case 'quebrou': case 'venceu': case 'desabou': if (meu || ev.id === idLocal) registrar(t(`tecno.${ev.fase}`, { nome })); return;
+      case 'guardou': case 'quebrou': case 'venceu': case 'desabou': if (meu || ev.id === idLocal) registrar(t(`tecno.${ev.fase}`, { nome })); return;
       case 'pediu':
         if (meu) aviso(t('tecno.pediu', { quem, nome, tecla: tecla() }));
         else if (ev.id === idLocal) registrar(t('tecno.pedido', { quem: buscarEntidade(estado(), ev.donoId)?.nome ?? '' }));

@@ -51,12 +51,18 @@ Cada tecla de classe comanda um construto. A mesma tecla faz três coisas, confo
 
 | Onde está a peça | A tecla faz |
 |---|---|
-| Guardada | Monta no corpo |
+| Nova | Monta no corpo |
+| Guardada após esgotar um modo | Retoma no outro modo, sem novo custo de montagem |
 | No corpo | Planta na célula mirada, a até 5 células |
 | Plantada | Desmonta com um golpe em volta e deixa 5 destroços |
 
-Pisar num construto plantado veste ele de novo, sem gastar recarga. A recarga só começa quando a peça quebra ou é
-desmontada.
+Cada peça tem **25 s no corpo e mais 25 s no chão** antes dos bônus. Só passa o tempo do modo em uso.
+Por exemplo, depois de 10 s vestida e 5 s plantada, a peça ainda tem 15 s no corpo e 20 s no chão.
+Pisar nela enquanto ainda há tempo de corpo volta a vesti-la. Cada peça de um encaixe mantém seus próprios tempos.
+
+Quando um dos tempos acaba, a peça fica guardada até o próximo toque. Se acabou o tempo no corpo, mire para plantar.
+Se acabou o tempo no chão, toque para vestir e, se quiser, toque de novo para desmontar no corpo. Esgotar os dois
+tempos quebra a peça. A recarga começa na quebra ou quando o golpe de desmontagem sai.
 
 Um aliado do grupo também pode vestir uma peça plantada: encosta e aperta a tecla de interagir (E). O efeito é o de
 "vestido", com os golpes dele. A mesma tecla devolve a peça ao chão. O Artífice tem preferência: a tecla da peça a
@@ -82,13 +88,14 @@ cair, caem as duas. Cada tecla continua comandando a sua peça, então dá para 
 ### Integridade
 
 - Cada peça tem integridade igual a 25% da vida máxima do Artífice.
-- **Vestida**, recebe 15% do dano no lugar de quem veste, seja ele ou um aliado. Não tem prazo. A divisão de 10% e 90%
+- **Vestida**, recebe 15% do dano no lugar de quem veste, seja ele ou um aliado. A divisão de 10% e 90%
   vale só para as máquinas das ultimates.
 - **O tiro que a peça bloqueia sai todo da integridade dela** (`bloqueioPct`). A Barreira segura os primeiros tiros, não
   todos: na primeira medida, o duelo entre dois Artífices não acabava.
-- **Plantada**, pode ser atacada e perde 4% por segundo. Sozinha, dura 25 s.
-- **O básico conserta.** Cada acerto do Núcleo devolve 3% às peças vestidas e às plantadas a até 6 células. Quem luta
-  mantém os construtos; quem se esconde os perde.
+- **Plantada**, pode ser atacada. O bônus do Engenheiro de Campo aumenta o tempo no chão. A sintonia de duração
+  aumenta os dois tempos. Os bônus são calculados na montagem.
+- **O básico conserta.** Cada acerto do Núcleo devolve 3% às peças vestidas e às plantadas a até 6 células.
+  A integridade acompanha a peça entre os modos. O conserto não repõe tempo.
 - São no máximo dois construtos por Artífice, um por tecla. Eles não andam nem perseguem. Só a
   máquina da ultimate faz isso, e só quando está vazia.
 
@@ -98,7 +105,7 @@ cair, caem as duas. Cada tecla continua comandando a sua peça, então dá para 
 |---|---:|
 | Desmontado pela tecla | 5 |
 | Destruído por inimigos | 5 |
-| Fim do prazo | 3 |
+| Fim dos dois prazos | 3 |
 | Encaixe destruído | 10 |
 
 - A skill comum inicial, na tecla 3, é o **Arremesso em Massa** (`telecinese_arremesso`), que já existe. Ela recolhe

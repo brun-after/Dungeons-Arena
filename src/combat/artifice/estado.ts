@@ -26,6 +26,7 @@ export function enxugarTecno(e: Entidade): void {
   const t = e.tecno;
   if (!t) return;
   if (t.pecas?.length === 0) delete t.pecas;
+  if (t.guardadas?.length === 0) delete t.guardadas;
   if (t.zonas?.length === 0) delete t.zonas;
   if (!t.pecas && !t.maquina) {
     delete t.cargas;
@@ -45,6 +46,11 @@ export function enxugarTecno(e: Entidade): void {
 /** O corpo de um construto plantado ou de uma máquina vazia (uma invocação que não segue a IA das invocações). */
 export const ehConstruto = (e: Entidade): boolean => !!e.invocacao?.tecno;
 export const ehPlantado = (e: Entidade): boolean => e.invocacao?.tecno === 'peca';
+/** Lê o relógio ativo sem alterar o estado replicado entre trocas. */
+export function tempoDaPeca(p: PecaMontada, plantada: boolean, tick: number): number {
+  return Math.max(0, (plantada ? p.chaoTicks : p.corpoTicks) - (tick - p.desdeTick));
+}
+
 export const ehMaquinaVazia = (e: Entidade): boolean => e.invocacao?.tecno === 'maquina';
 
 export const ehArtifice = (e: Entidade): boolean => (e.bolsa?.classeId ?? e.classeId) === 'tecnoartifice';
