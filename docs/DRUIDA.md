@@ -1,8 +1,9 @@
 # O Druida
 
-**Versão:** 1.1 · **Data:** 25/12/2026
+**Versão:** 1.2 · **Data:** 26/12/2026
 
 > **Histórico**
+> - **1.2 (26/12/2026)**: a skin Orango (D-248).
 > - **1.1 (25/12/2026)**: o dano das formas, o básico da quimera em área, a rotação cheia e a cura em toda troca (D-247).
 > - **1.0 (12/12/2026)**: primeira versão, marco 61 (D-223). O Aventureiro vira o Druida.
 
@@ -141,12 +142,25 @@ e `npx tsx tools/sprites/render.ts --so forma_revoada --so-corpo` para atualizar
   `quimera:<corpo>:` para o gigante.
 - **A skin Mágico:** o animal e a quimera ganham a cartola (sufixo `:magico`), e a troca de forma estoura em fumaça
   de palco com pombos (`render/troca-do-magico.ts`).
+- **A skin Orango** (D-248): todas as formas, quimeras e gigantes são o mesmo orangotango, na aura do animal (sufixo
+  `:orango`, em `render/vivos/druida/orango/`):
+  - `corpo.ts`, `roupas.ts`, `pelagem.ts` e `fios.ts` (o pelo pintado) são as peças, e `rosto.ts` e
+    `rosto-pintura.ts`, o rosto (de perto em `?bench=druida&orango&so=rosto`); `esqueleto.ts` e `poses*.ts`, as formas; `veste.ts` e
+    `cajado.ts`, o humano; `manejo.ts` e `golpe-do-cajado.ts`, o ataque do cajado pela arma equipada; `aura.ts` e `aura-pecas.ts`, a luz e as silhuetas dos golpes;
+  - a Revoada pura é só o bando de miniorangos (`bando.ts`); a quimera com corpo de Revoada e a Forma Primordial dela
+    são o Homem-corvo, que vira fumaça ao andar (`fumaca.ts`);
+  - a cor dos efeitos dos golpes sai de `render/vfx/aura-do-orango.ts`.
 
 Para conferir tudo de uma vez, abra a página de conferência:
 
 ```
 ?bench=druida[&corpo=<animal>][&estado=golpe][&giro=-0.42][&lado=180][&vestir=0..5][&magico]
+?bench=druida&orango[&so=humano|forma|gigante|quimera][&poses=parado:0.3,golpe:0.45][&giros=0,0.7]
+?bench=mundo&classe=aventureiro[&forma=urso[,lobo]][&gigante=1][&formas=1][&golpes=1]
+?bench=mundo&classe=aventureiro&skin=aventureiro-orango&armas=espada,arco,tomo,cajado   (um humano com cada arma, atacando)
 ```
+
+A última é o jogo de verdade, com o Druida já na forma ou um em cada forma (`src/bench/ensaio-druida.ts`).
 
 Ela mostra o humano, as sete formas, os sete gigantes e as 42 quimeras no retrato do palco vivo (o mesmo dos menus).
 

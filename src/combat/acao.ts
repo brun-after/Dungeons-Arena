@@ -213,7 +213,7 @@ export function iniciarAcao(
   if (excedeLimite(estado, ctx, ator, hab.efeitos)) return recusar('limite');
   if (animal) aplicarForma(estado, ctx, ator, animal, saida);
   const origem = celulaOcupada(ator);
-  const alcance = tecla?.longe ? Infinity : alcanceDe(ctx, ator, hab, estado.tick);
+  const alcance = tecla?.desmonte ? Infinity : alcanceDe(ctx, ator, hab, estado.tick);
   if (pressao === 'iniciar') {
     if (substituiBasico) cancelar(ator, estado, 'substituido', saida);
     ator.miraChuva = {
@@ -292,7 +292,7 @@ export function iniciarAcao(
   ator.hp -= custoVida;
   if (semMana) delete ator.classeSemMana;
   // D-223: a recarga da skill de forma começa quando o animal sai (combat/druida/formas.ts).
-  if (hab.recargaMs > 0 && !animal) {
+  if (hab.recargaMs > 0 && !animal && !tecla?.desmonte) {
     // Marco 27 (D-126): o básico das duas mãos divide a recarga do automático.
     const chave = chaveRecarga(ator.id, chaveDoBasico(ator, hab.id));
     // `ab_recarga` encurta a recarga do ataque básico (até 75%); o perfil, a de qualquer habilidade.

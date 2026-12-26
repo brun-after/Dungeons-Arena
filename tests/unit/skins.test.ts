@@ -64,6 +64,9 @@ describe('catálogo de skins', () => {
     expect(skinDoCodigo('ARQ-MUSE-ELF-5VZ8')?.id).toBe('arqueiro-muse-elf');
     expect(skinDoCodigo('arq muse elf 5vz8')?.classe).toBe('arqueiro');
     expect(JSON.stringify(SKINS).toUpperCase()).not.toContain('MUSEELF5VZ8');
+    expect(skinDoCodigo('DRUIDA-ORANGO-8WK3')?.id).toBe('aventureiro-orango');
+    expect(skinDoCodigo('druida orango 8wk3')?.classe).toBe('aventureiro');
+    expect(JSON.stringify(SKINS).toUpperCase()).not.toContain('ORANGO8WK3');
   });
 
   it('código errado, curto ou vazio não libera nada', () => {
@@ -77,6 +80,8 @@ describe('catálogo de skins', () => {
     expect(skinValida('necromante', 'mago-sombra-rubra')).toBe(false);
     expect(skinValida('aventureiro', 'aventureiro-magico')).toBe(true);
     expect(skinValida('mago', 'aventureiro-magico')).toBe(false);
+    expect(skinValida('aventureiro', 'aventureiro-orango')).toBe(true);
+    expect(skinValida('arqueiro', 'aventureiro-orango')).toBe(false);
     expect(skinValida('arqueiro', 'arqueiro-muse-elf')).toBe(true);
     expect(skinValida('mago', 'arqueiro-muse-elf')).toBe(false);
     expect(skinValida('necromante', 'nao-existe')).toBe(false);

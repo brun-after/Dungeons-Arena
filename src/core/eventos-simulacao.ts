@@ -20,7 +20,7 @@ export type CausaDeslocamento = 'puxao' | 'empurrao' | 'arremesso' | 'avanco' | 
 
 /** Marco 63 (23/12/2026, D-239): o que aconteceu com um construto ou com a máquina do Artífice. */
 export type FaseDaTecnomagia =
-  | 'vestiu' | 'plantou' | 'encaixou' | 'desmontou' | 'quebrou' | 'venceu' | 'consertou' | 'bloqueou' | 'segurou' | 'triturou'
+  | 'vestiu' | 'plantou' | 'encaixou' | 'desmontou' | 'quebrou' | 'venceu' | 'guardou' | 'consertou' | 'bloqueou' | 'segurou' | 'triturou'
   | 'montou' | 'entrou' | 'saiu' | 'chamou' | 'pediu' | 'saltou' | 'desabou';
 export type MotivoRecusa =
   | 'nadando'

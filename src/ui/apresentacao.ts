@@ -40,6 +40,7 @@ import { marcoAMostra } from '../progression/dominio';
 import { EfeitosDeArma } from '../render/efeitos-arma';
 import { ReacoesAoGolpe } from '../render/reacao-ao-golpe';
 import { ligarTrocaDoMagico } from '../render/troca-do-magico';
+import { trocaDaAura } from '../render/vfx/aura-do-orango';
 import type { AjusteVisual } from '../render/sprites';
 import type { CirculoAlquimico } from '../combat/circulos/tipos';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
@@ -208,7 +209,9 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   ligarTrocaDoMagico(o.bus, o.estado, particulas, (e) => posicaoDoQuadro(e));
   // Marco 61 (12/12/2026, D-223): o voo do falcão do Aventureiro saiu com ele (o Druida vira o próprio falcão).
   // Marco 26 (29/10/2026, D-124): as assinaturas das skills (silhuetas acima, marcas no chão, corpos que deslizam).
-  const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido });
+  // 26/12/2026 (D-248): os golpes das formas do Orango saem na aura do animal.
+  const trocaDoAutor = (nome: Parameters<typeof trocaDaAura>[0], id: string) => trocaDaAura(nome, o.estado().entidades.find((e) => e.id === id));
+  const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido, trocaDoAutor });
   // Marco 49 (21/11/2026, D-194): a entrega na tela (sombras, círculos, o feixe, o giro e o pulso no alvo, o corpo).
   const visivelParaLocal = (e: Entidade, estado: EstadoJogo, eu = estado.entidades.find(local => local.id === idLocal)) =>
     e.id === idLocal || (!sumidoPara(e, eu, estado.tick, ctx.modo) && alfaNoEscuro(ctx, estado, eu, e) > 0);

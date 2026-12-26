@@ -24,6 +24,7 @@ import { DT_MS } from '../../core/loop';
 import { montadoNoDruida, type Entidade, type PontoVisual } from '../../entities/entidade';
 import { rumoDe } from '../../world/movimento';
 import { escalaDoNivel } from '../porte-nivel';
+import { comSkinOrango } from '../vivos/druida/modelo-da-forma';
 import { QUEDA_FRASCO_TRAMPOLIM, type AjusteVisual } from '../movimento-visual';
 import { duracaoDoAvancoVisual } from '../vfx/deslizes';
 
@@ -58,6 +59,8 @@ export interface OpcoesCorpoMovimento {
 const ALTURA_VOO = 62;
 /** Deslocamento dos pés do passageiro para o quadril assentar no dorso de cada modelo. */
 const SELA_PX: Partial<Record<Animal, number>> = { lobo: 7, urso: 18, sapo: 6, tatu: 8, cervo: 10 };
+/** 26/12/2026 (D-248): as costas do Orango de quatro são mais altas que as dos bichos pequenos. */
+const SELA_DO_ORANGO_PX: typeof SELA_PX = { lobo: 16, urso: 21, sapo: 14, tatu: 12, cervo: 18 };
 /** O salto sobe com a distância (um pulo de 10 células passa de 90 px): um arco de verdade, não um pulinho. */
 const ALTURA_SALTO_POR_CELULA = 9;
 const ALTURA_SALTO_MINIMA = 40;
@@ -171,7 +174,7 @@ export class CorpoEmMovimento {
         // O próprio jogador é previsto e o aliado é interpolado. Ambos usam o mesmo ponto na tela.
         a.sela = { posicao: ajuste?.travessia ?? this.o.posicao(druida), angulo: Math.atan2(rumo.dy, rumo.dx) };
         a.estado = 'montar';
-        a.alturaPx = (SELA_PX[druida.formaCorpo] ?? 0) * escalaDoNivel(druida) + (ajuste?.alturaPx ?? 0);
+        a.alturaPx = ((comSkinOrango(druida) ? SELA_DO_ORANGO_PX : SELA_PX)[druida.formaCorpo] ?? 0) * escalaDoNivel(druida) + (ajuste?.alturaPx ?? 0);
         a.zMais = (ajuste?.zMais ?? 0) + 1;
         return a;
       }

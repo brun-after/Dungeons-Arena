@@ -137,7 +137,7 @@ export class AnimaisAstrais {
     return malha;
   }
 
-  mostrar(animal: Animal, origem: THREE.Vector3, angulo: number, escala: number, segundos: number, impulso?: number) {
+  mostrar(animal: Animal, origem: THREE.Vector3, angulo: number, escala: number, segundos: number, impulso?: number, tom = TONS[animal]) {
     const modelo = this.modelos?.get(animal);
     if (!modelo || (impulso !== undefined && impulso >= 1)) return false;
     const malha = this.livres[this.usados] ?? this.criar(modelo.geo);
@@ -156,7 +156,7 @@ export class AnimaisAstrais {
       matrizes[i] = x + ((modelo.poses[b + i] ?? x) - x) * f;
     }
     u.tempo.value = segundos;
-    u.tom.value.setHex(TONS[animal]);
+    u.tom.value.setHex(tom);
     u.intensidade.value = 1;
     let tamanho = escala * 1.22;
     if (impulso !== undefined) {

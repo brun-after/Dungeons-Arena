@@ -16,6 +16,7 @@ import { CLASSES, type PedidoVivo } from '../vivos/classes-vivas';
 import { ElencoVivo, type Ator, type Base } from '../vivos/elenco-vivo';
 import type { AparenciaDoVivo, LugarDoVivo, PalcoDosVivos, QuadroVivo } from '../vivos/palco-vivo';
 import { peloGolpe } from '../quadros-personagem';
+import { ehAura, tomAstral } from '../vivos/druida/orango/aura';
 import { Contorno3d } from './contorno3d';
 import { COS_ELEVACAO } from './escala';
 import { FumacaIra } from './fumaca-ira';
@@ -337,8 +338,8 @@ export class Vivos3d implements PalcoDosVivos {
       a.quem.distancia = this.longe(lugar.x, lugar.y);
     }
     if (lugar.druida || lugar.astral || lugar.impulso) void this.astrais.preparar(this.fila);
-    if (lugar.impulso) this.astrais.mostrar(lugar.impulso, this.origem, p.angulo, lugar.escala, p.tempoMs / 1000, (lugar.impulsoMs ?? 0) / 460);
-    if (lugar.astral && this.astrais.mostrar(lugar.astral, this.origem, p.angulo, lugar.escala, p.tempoMs / 1000)) {
+    if (lugar.impulso) this.astrais.mostrar(lugar.impulso, this.origem, p.angulo, lugar.escala, p.tempoMs / 1000, (lugar.impulsoMs ?? 0) / 460, tomAstral(p.modelo, lugar.impulso));
+    if (lugar.astral && this.astrais.mostrar(lugar.astral, this.origem, p.angulo, lugar.escala, p.tempoMs / 1000, undefined, tomAstral(p.modelo, lugar.astral))) {
       if (a) a.ator.raiz.visible = false;
       this.vultos.esquecer(p.id);
       return { textura: Texture.EMPTY, ancoraX: 0.5, ancoraY: 1, escala: 1, topo: 1.22 * CELULA_PX };
@@ -598,11 +599,16 @@ export class Vivos3d implements PalcoDosVivos {
 
   /** Desenha o ator de novo com o material da passada (nada, enquanto o programa dela compila). */
   private porCima(a: NoMundo, p: Passada, camera = this.camera): void {
-    if (!p.vestir(a.quem, a.programas.malhas)) return;
+    // 26/12/2026 (D-248): a aura é luz, não corpo: a tinta e o piscar passam por baixo dela.
+    const luzes = a.programas.malhas.filter((m) => m.visible && ehAura(m));
+    const corpo = luzes.length ? a.programas.malhas.filter((m) => !ehAura(m)) : a.programas.malhas;
+    if (!p.vestir(a.quem, corpo)) return;
+    for (const m of luzes) m.visible = false;
     try {
       this.soEle(a.ator.raiz, camera);
     } finally {
       p.despir();
+      for (const m of luzes) m.visible = true;
     }
   }
 

@@ -275,6 +275,7 @@ export class PalcoVivo implements PalcoDosVivos {
       const ator = this.novoNoAtlas(base);
       this.elenco.vestir(ator.ator,p);
       this.elenco.posar(ator.ator,p);
+      CLASSES[p.modelo]?.aoPosar?.(ator.ator.raiz, p, null);
       if (ator.ator.vento) ventoParado(ator.ator.vento.u);
       this.retratoEmCache = {chave, ator};
     }
