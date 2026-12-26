@@ -5,7 +5,7 @@
 > **Histórico**
 > - **2.19 (26/12/2026)** — D-250. As skins Sombra Rubra e Muse Elf caem de 259 e 181 mil para 32 e 28 mil triângulos no jogo, com o cabelo em folhas contínuas e pintadas. A Muse Elf ganha um rosto de elfa, no jogo e no retrato.
 > - **2.18 (26/12/2026)** — D-249. O contorno do jogador atrás de parede, telhado ou árvore só aparece onde algo o cobre, com uma opacidade só. Perto de uma casa, o personagem à vista não fica mais azulado.
-> - **2.17 (26/12/2026)** — D-248. A skin Orango do Druida: o orangotango xamã que imita cada animal, com os golpes feitos da aura dele. Em humano, o cajado ataca conforme a arma equipada. A postura das pernas passa a valer também fora da sela.
+> - **2.17 (26/12/2026)** — D-248. A skin Orango do Druida: o orangotango xamã que imita cada animal, com os golpes feitos da aura dele. Em humano, o cajado ataca conforme a arma equipada. A postura das pernas passa a valer também fora da sela. D-237. Entra o registro do robô que joga o estilo de cada classe, já com as sete classes, a barra cheia e a medida de hordas do Mundo. As dez metas que a D-247 estourou ganham limites novos.
 > - **2.16 (25/12/2026)** — D-247. O Necromante, o Arqueiro e o Druida acompanham as outras classes contra hordas, com regras próprias de cada um; o robô com o estilo de cada classe mede isso.
 > - **2.15 (25/12/2026)** — D-246. O bônus de dano do nível vira uma reta por classe até o 100, com a razão mudando em certos níveis; os mortos do Necromante e a vida das criaturas acompanham.
 > - **2.14 (25/12/2026)** — D-244. Quem chega se prepara numa fila única, em três pacotes, e aparece primeiro como um vulto: o viajante, a alma dos mortos do Necromante ou a sombra do chefe.
@@ -7194,10 +7194,26 @@ com a Chuva onde a horda vai estar e a dar o toque quando cercado, e o do Druida
 `npm run balancear` seguem com o robô de duelo.
 
 **As metas.** O primeiro chefe continua pedindo de 25 a 40 s, mas o piso desce para as duas classes que agora o derrubam mais
-depressa: 15 s para o Arqueiro (mede 17,7) e 18 s para o Druida (mede 20,6), em `metas.chefe.tempoMinSPorClasse`. A pedido do
-usuário, a conferência completa das metas ficou pausada nesta entrega: `npm run balancear` não foi rodado até o fim com estes
-números, o docs/BALANCEAMENTO.md ainda é o da D-246, e outras metas destas três classes podem acusar conflito quando a
-conferência voltar. A suíte completa de testes e o lint também ficaram para o CI.
+depressa: 15 s para o Arqueiro (mede 17,7) e 18 s para o Druida (mede 20,6), em `metas.chefe.tempoMinSPorClasse`.
+
+Adendo de 26/12/2026: a conferência do CI acusou mais dez metas, e o usuário pediu para ajustá-las aos números novos. O limite
+geral fica como estava; muda só o da classe citada, nos campos `...PorClasse`, com cerca de 10% de folga sobre o que ela mede
+(a do Necromante focado vai a 95%). A fatia do lobo não tem classe: é uma meta só.
+
+| Meta | Mede | Limite antigo | Limite novo |
+|---|---|---|---|
+| Comum do mesmo nível, Arqueiro (níveis 5 e 10) | 3 e 2,9 s | mínimo 3,5 s | mínimo 2,6 s |
+| Comum do mesmo nível, Necromante (nível 10) | 3,1 s | mínimo 3,5 s | mínimo 2,8 s |
+| Comum nos níveis altos, Arqueiro (nível 100) | 1,5 s | mínimo 2 s | mínimo 1,3 s |
+| Comum nos níveis altos, Druida (nível 100) | 1,9 s | mínimo 2 s | mínimo 1,7 s |
+| PvP Livre, Druida contra Druida | 3,5 s | mínimo 6 s | mínimo 3 s |
+| PvP Livre, Necromante contra Necromante | 5,7 s | mínimo 6 s | mínimo 5 s |
+| Primeiro chefe em dupla, Alquimista | 36% do tempo solo | mínimo 40% | mínimo 32% |
+| Necromante focado contra o disperso (nível 8) | 90,2% de vitórias | máximo 90% | máximo 95% |
+| Fatia do dano que vem do lobo (nível 5) | 10,2% | mínimo 15% | mínimo 9% |
+
+A meta do PvP do Druida só deixou de acusar: dois Druidas ainda se derrubam em cerca de metade do tempo que o modo pede para as
+outras classes. Se isso incomodar no jogo, o caminho é reduzir o dano dele no PvP.
 
 **Limites da medida.** Sem elites, sem árvores nem pedras no caminho e sem outra horda por perto. O dano destas três também
 sobe em duelo e contra chefe, que a medida de hordas não vê; quem cuida disso são as metas.
@@ -7523,6 +7539,64 @@ tetos de invocações e de avatares tinham a mesma conta.
 - A skill de armadilha segue recusada no limite, e as do salto contam nele, como antes.
 
 Nenhum número de balanceamento mudou.
+
+## D-237 — O robô do simulador joga o estilo de cada classe (23/12/2026)
+
+**Problema.** O simulador media todas as classes com o mesmo robô (`BotDeDuelo`), em duelos. No Mundo, quase todo o XP
+vem de hordas de 5 ou mais, e cada classe é jogada de um jeito. O robô de duelo não usava nenhum movimento de classe
+(só o botão de detonar do Alquimista) nem a ultimate, e as classes de longe morriam no meio da horda.
+
+**Decisão.** Um robô novo, `BotDeEstilo` (`src/bench/bot-estilo.ts`), com um estilo por classe em `src/bench/estilos/`.
+A maior parte dos estilos é a que o usuário descreveu; o do Necromante, o do Artífice e os detalhes do Guerreiro são
+proposta desta entrega:
+
+- **Guerreiro**: vai para cima. Corre com a Marcha de Guerra, cai no meio do grupo com o Salto de Guerra, pula de um
+  para o outro com a Arremetida e gira com dois ou mais em volta.
+- **Mago**: joga por turnos. Finca o totem, avança e solta tudo; sem skills, volta ao totem ou voa, e recua batendo de
+  longe até dois terços da barra voltarem.
+- **Arqueiro**: kiting o tempo todo, em curva, para a horda não se espalhar nem desistir. Para só para puxar a corda.
+  Encostaram: salto para trás, corda e, por último, camuflagem. Abre com a Chuva de flechas onde a horda vai estar e,
+  cercado, dá um toque nela para derrubá-la em volta dele (D-247).
+- **Necromante**: atrás dos servos, com a mana guardada para a Seta de almas. Deixa um servo no Posto dos Mortos para
+  trocar de lugar, troca de corpo com o mais longe e usa a névoa para sair do cerco e chegar à horda seguinte.
+- **Alquimista**: circunda a horda e intercala cada poção com um movimento, um deslize a cada dois Solves. Prepara,
+  mistura diante de um grupo, arremessa, atrai ou repele os frascos, detona e bebe com menos de 60% da vida.
+- **Druida**: joga por turnos com as formas. Entra com o golpe, monta a quimera e fica em cada forma até ela acabar.
+  Persegue a rotação cheia: numa forma só, guarda a mana da próxima quimera e não deixa a forma acabar sem montá-la
+  (D-247). Guarda a Forma Primordial para quando a cura dela serve.
+- **Artífice**: fica a meia distância com o Canhão vestido e bate andando em volta da horda. Leva as outras peças para o
+  meio do bolo, desmonta em cima dele e devolve a sucata no Arremesso em Massa. Na máquina, entra no meio, alterna os dois
+  golpes e salta para quem está longe.
+
+As outras ultimates saem quando pegam três inimigos, ou todos os que restam. O robô decide 15 vezes por segundo.
+
+`npm run balancear:hordas` mede a luta (`tools/balanceamento/hordas.ts`): hordas seguidas a céu aberto, espalhadas como o
+gerador do Mundo faz, com a mana e as recargas passando de uma para a outra. O campo tem 256 × 256 células, como as
+menores regiões abertas do Mundo: num campo de 44 × 30, o Arqueiro passava mais de 40% da luta encostado na parede. Cada
+classe entra com a barra cheia (`tools/balanceamento/barras.ts`): as duas skills de classe iniciais e quatro comuns que
+combinam com ela. `--barra tipica` põe a barra das metas, com uma comum só, e `--chefe 64` mede também o primeiro chefe.
+
+**O que não mudou.** As metas de `npm run balancear` e o ritmo de XP seguem com o robô de duelo.
+
+**Medido em 25/12/2026** (Normal, equipamento raro, comuns do mesmo nível, barra cheia, média dos níveis 10, 30, 50 e 70,
+96 hordas de cada tamanho por classe). Abates por minuto:
+
+| Classe | Horda de 5 | Horda de 7 | Média | Mortes em 192 hordas |
+|---|---|---|---|---|
+| Guerreiro | 27,8 | 31,6 | 29,7 | 0 |
+| Artífice | 24,7 | 29,4 | 27,0 | 0 |
+| Mago | 22,9 | 24,8 | 23,8 | 0 |
+| Druida | 20,3 | 22,7 | 21,5 | 0 |
+| Arqueiro | 21,1 | 20,5 | 20,8 | 0 |
+| Alquimista | 18,8 | 19,2 | 19,0 | 0 |
+| Necromante | 17,8 | 19,1 | 18,4 | 0 |
+
+Os números já contam a reta de dano por classe (D-246) e os ajustes da D-247. O do Mago é de antes de ele passar a começar
+com o Olho do ciclone no lugar da Lança errante, que entra na barra da medida: meça de novo antes de comparar.
+
+**Limites.** Sem elites nem chefes na horda, sem a caminhada entre uma e outra, sem árvores nem pedras no caminho. Entre
+duas rodadas com sementes diferentes, a média da classe varia até 1,2, e um ponto isolado (um nível e um tamanho), até 7,6:
+não julgue um ajuste por um nível só.
 
 ## D-236 — O tiro carregado do arco longo pousa no alvo (23/12/2026)
 

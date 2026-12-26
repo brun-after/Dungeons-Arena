@@ -24,7 +24,8 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - `npm run fonte`: regera a fonte do jogo (`src/assets/fontes/runas-de-filo.otf`) a partir de `tools/fonte` (D-205)
 - `npm run balancear`: simulador de balanceamento contra `balance.metas` (`-- --registrar` grava docs/BALANCEAMENTO.md)
 - `npm run balancear:hordas -- --classes mago --niveis 30 --tamanhos 5,7 --barra cheia`: a luta contra hordas do Mundo com o robô
-  que joga o estilo de cada classe (`src/bench/bot-estilo.ts` e `src/bench/estilos/`, D-237); fora das metas
+  que joga o estilo de cada classe (`src/bench/bot-estilo.ts` e `src/bench/estilos/`, D-237); fora das metas. Movimento,
+  ultimate ou skill de classe nova entra no estilo da classe, e a barra da medida é `tools/balanceamento/barras.ts`
 - `npm run bench`: benchmarks do cliente no Chromium sem tela (`-- --registrar` grava docs/BENCHMARKS.md)
 - `npm run bench:cena3d`: o jogo com a cena 2D contra o jogo com o mundo em 3D, na GPU do aparelho (`-- --capturas`
   grava as imagens em docs/capturas/cena-3d, D-221)
