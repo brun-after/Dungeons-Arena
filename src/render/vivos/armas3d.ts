@@ -15,6 +15,7 @@ import { TOMOS, tomoFechado } from '../equipamento-3d';
 import { metal } from './sombrio-base';
 import { gadanhaDoCeifador } from './skin-gadanha';
 import { cajadoRetorcido } from './skin-cajado';
+import { cajadoDoOrango } from './druida/orango/cajado';
 import { arcoGlacial } from './skin-arco';
 import { ARMAS_ALQUIMICAS } from './armas-alquimicas';
 import { ARMAS_GARRAS } from './armas-garras';
@@ -407,6 +408,7 @@ const CONSTRUTORES: Readonly<Record<string, Construtor>> = {
   // 06/11/2026: a gadanha da skin Ceifador do necromante (skin-gadanha.ts); só a skin a usa.
   gadanha_ceifador: gadanhaDoCeifador,
   cajado_retorcido: cajadoRetorcido,
+  cajado_orango: cajadoDoOrango,
   arco_glacial: arcoGlacial,
   // --- As antigas (bipede.ts)
   espada: espadaDeGuerra,

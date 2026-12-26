@@ -2,6 +2,7 @@
 
 import type { Animal } from '../../combat/druida/dados';
 import { ehAnimalPuro, ehQuimera } from './druida/modelo-da-forma';
+import { ehDoOrango } from './druida/orango/skin';
 import { quimeraEmpunha } from './druida/quimera';
 import type { AparenciaEquipada } from '../../entities/entidade';
 import type { Equipamento3d } from '../adornos';
@@ -24,7 +25,8 @@ export function pedidoVivo(
 ): PedidoVivo {
   // 06/11/2026: com skin (a chave `skin:<id>`), prevalece a skin: sem peças e sem armas do equipamento (a skin tem a dela).
   // Marco 61 (D-223): o Druida em forma animal também (o equipamento some; os efeitos ficam).
-  if (modelo.startsWith('skin:') || ehAnimalPuro(modelo)) return { id, modelo, pecas: {}, estado, tempoMs, fracao, angulo, golpe, arma: null, secundaria: null };
+  // 26/12/2026 (D-248): e a quimera do Orango, que é a skin dele na aura dos dois animais.
+  if (modelo.startsWith('skin:') || ehAnimalPuro(modelo) || ehDoOrango(modelo)) return { id, modelo, pecas: {}, estado, tempoMs, fracao, angulo, golpe, arma: null, secundaria: null };
   // Marco 46 (D-189): cada peça pelo propósito, estilo, marca e grau dela; o realce pelo grau, conjunto e elemento.
   const realce = realceDe(aparencia, modelo);
   const arma = equipamento?.arma.modelo ? equipamento.arma : null;

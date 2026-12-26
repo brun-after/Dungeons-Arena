@@ -32,6 +32,8 @@ export interface OpcoesDiretor {
   particulas: SistemaParticulas;
   impacto: ControladorImpacto;
   reduzido: () => boolean;
+  /** 26/12/2026 (D-248): a troca de cor que o autor impõe à assinatura (a aura dos animais do Orango). */
+  trocaDoAutor?: (nome: AssinaturaVisual, autorId: string) => Troca | null;
 }
 
 export class DiretorVfx {
@@ -81,6 +83,19 @@ export class DiretorVfx {
     this.troca = retrato ? trocaDaMistura(retrato, familia) : trocaDe(familia, runa);
     try {
       return fn(this.troca ? corDaTroca(this.troca) : cor);
+    } finally {
+      this.troca = antes;
+    }
+  }
+
+  /** 26/12/2026 (D-248): o que `fn` desenhar sai na cor que o autor impõe (se impõe), por cima da runa. */
+  private doAutor<A extends { cor: number }, T>(nome: AssinaturaVisual, autorId: string, a: A, fn: (a: A) => T): T {
+    const troca = this.o.trocaDoAutor?.(nome, autorId);
+    if (!troca) return fn(a);
+    const antes = this.troca;
+    this.troca = troca;
+    try {
+      return fn({ ...a, cor: corDaTroca(troca) });
     } finally {
       this.troca = antes;
     }
@@ -159,7 +174,10 @@ export class DiretorVfx {
 
   /** O acerto num alvo: as partículas do impacto, a silhueta, a marca, o toque da variante e a câmera. */
   acertar(nome: AssinaturaVisual, a: Acerto, variante: VarianteVisual | undefined, comParticulas: boolean): void {
-    if (!this.ativo) return;
+    if (this.ativo) this.doAutor(nome, a.fonteId, a, (x) => { this.acertarNaCor(nome, x, variante, comParticulas); });
+  }
+
+  private acertarNaCor(nome: AssinaturaVisual, a: Acerto, variante: VarianteVisual | undefined, comParticulas: boolean): void {
     const def = ASSINATURAS[nome];
     const c = this.cena();
     if (comParticulas && def.impacto?.length) this.emitir(def.impacto, a.ate.x, a.ate.y, a.cor);
@@ -242,8 +260,9 @@ export class DiretorVfx {
     if (!this.ativo) return true;
     const def = ASSINATURAS[nome];
     if (variante) this.o.particulas.emitirLista(VARIANTES[variante], a.centro.x, a.centro.y, a.cor);
-    if (!def.naArea) return false;
-    def.naArea(this.cena(), a);
+    const { naArea } = def;
+    if (!naArea) return false;
+    this.doAutor(nome, a.atorId, a, (x) => { naArea(this.cena(), x); });
     return true;
   }
 
@@ -252,7 +271,10 @@ export class DiretorVfx {
    * impacto da assinatura em células espalhadas (na linha, ao longo dela).
    */
   rajada(nome: AssinaturaVisual, a: AreaVfx): void {
-    if (!this.ativo) return;
+    if (this.ativo) this.doAutor(nome, a.atorId, a, (x) => { this.rajadaNaCor(nome, x); });
+  }
+
+  private rajadaNaCor(nome: AssinaturaVisual, a: AreaVfx): void {
     const lista = ASSINATURAS[nome].impacto ?? [];
     const c = this.cena();
     if (a.tipoArea === 'linha') {
@@ -268,8 +290,10 @@ export class DiretorVfx {
     if (!this.ativo) return;
     const def = ASSINATURAS[nome];
     if (variante) this.o.particulas.emitirLista(VARIANTES[variante], a.pos.x, a.pos.y, a.cor);
-    if (def.emSi) def.emSi(this.cena(), a);
-    else if (def.impacto?.length) this.emitir(def.impacto, a.pos.x, a.pos.y, a.cor);
+    this.doAutor(nome, a.id, a, (x) => {
+      if (def.emSi) def.emSi(this.cena(), x);
+      else if (def.impacto?.length) this.emitir(def.impacto, x.pos.x, x.pos.y, x.cor);
+    });
   }
 
   /** D-173 (14/11/2026): o gesto de uma reação, ressonância ou combo (vfx/gestos.ts). */

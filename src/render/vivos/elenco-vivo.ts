@@ -212,7 +212,7 @@ export class ElencoVivo {
     // As formas voadoras incluem a distância do chão. A envergadura também limita o tamanho.
     const forma = nome.startsWith('forma:') || nome.startsWith('forma_');
     const medida = forma ? Math.max(caixa.max.y, (caixa.max.x-caixa.min.x)*0.72, (caixa.max.z-caixa.min.z)*0.87) : caixa.max.y - caixa.min.y;
-    const escala = classe.altura / (medida || 1);
+    const escala = classe.escala ?? classe.altura / (medida || 1);
     for (const m of malhasDe(modelo)) {
       m.frustumCulled = false;
       // O chefe recolore o rig do monstro de origem (a cópia do material vale para todos os atores).
@@ -477,7 +477,9 @@ export class ElencoVivo {
     let guarda = 0;
     // O pé volta à pose apoiada antes de cada novo impulso do trampolim.
     if (p.estado === 'saltar' && p.quique !== undefined) guarda = 1 - p.quique;
-    if ((deGolpe || preparaMagia) && g) {
+    // 26/12/2026 (D-248): a forma que conjura em ciclo sai da pose parada no começo do preparo.
+    if (base === 'conjurar' && !preparaMagia && classe.conjuraEmCiclo && g?.preparo != null) guarda = 1 - saida(Math.min(1, g.preparo / 0.3));
+    else if ((deGolpe || preparaMagia) && g) {
       if (g.desdeMs === null) guarda = 1 - saida((g.preparo ?? 0) / 0.3);
       // A volta do autor já termina na guarda: só o fim dela se mistura com a pose parada (os pés e a empunhadura).
       else if (perfil.volta) guarda = fVolta === null ? 0 : Math.max(0, (fVolta - 0.72) / 0.28);
@@ -606,6 +608,7 @@ export class ElencoVivo {
   atualizar(a: Ator, p: PedidoVivo, origem: THREE.Vector3): void {
     this.vestir(a, p);
     this.posar(a, p);
+    CLASSES[p.modelo]?.aoPosar?.(a.raiz, p, performance.now());
     if (a.vento) avancarVento(a.vento.estado, a.vento.u, p.estado.startsWith('andar') || p.estado === 'correr' || p.estado === 'voar', p.angulo, performance.now());
     const giro = p.estado === 'golpeGiro' ? 2 * Math.PI * p.fracao : 0;
     a.raiz.rotation.y = Math.atan2(Math.cos(p.angulo), Math.sin(p.angulo)) + giro;

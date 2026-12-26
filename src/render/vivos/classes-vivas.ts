@@ -10,6 +10,10 @@ import { assar, CLIPES_DA_FERA, loboDruida, ursoDruida, type Fera } from './fera
 import { cervoDruida, falcaoDruida, revoadaDruida, sapoDruida, tatuDruida } from './druida/animais';
 import type { Postura } from './druida/ossos';
 import { comCartola, SUFIXO_MAGICO } from './druida/cartola';
+import { orangoFera, orangoQuimera } from './druida/orango/fera';
+import { desfazerEmFumaca } from './druida/orango/fumaca';
+import { SUFIXO_ORANGO } from './druida/orango/skin';
+import { ANIMAIS, type Animal } from '../../combat/druida/dados';
 import { chaveDaQuimera, COMBINACOES, porteDaQuimera, posturaDaQuimera, vesteDaQuimera } from './druida/quimera';
 import type { AparenciaEquipada } from '../../entities/entidade';
 import type { EstadoPersonagem } from '../quadros-personagem';
@@ -47,6 +51,12 @@ export interface Classe {
   proc?: (() => { grupo: THREE.Object3D; animacoes: THREE.AnimationClip[] }) | undefined;
   /** Marco 61 (D-223): a postura das quimeras do Druida, aplicada nos clipes do rig (druida/ossos.ts). */
   postura?: Postura | undefined;
+  /** 26/12/2026 (D-248): o clipe de conjurar é um ciclo; a pose parada passa a ele no começo do preparo.
+   *  `aoPosar`: o que a tela muda no ator depois da pose do quadro (o corvo do Orango, que vira fumaça ao se mover). */
+  conjuraEmCiclo?: boolean | undefined;
+  /** A escala fixa do modelo (o Orango); sem ela, sai da altura da classe sobre a medida do modelo. */
+  escala?: number | undefined;
+  aoPosar?: ((raiz: THREE.Object3D, p: PedidoVivo, agoraMs: number | null) => void) | undefined;
 }
 export const HUMANO: Classe['clipes'] = { parado: 'Idle_Loop', andar: 'Walk_Loop', golpe: 'Sword_Attack', conjurar: 'Spell_Simple_Shoot', morte: 'Death01' };
 const MAGIA: Classe['clipes'] = { ...HUMANO, golpe: 'Spell_Simple_Shoot' };
@@ -70,6 +80,20 @@ const FERAS: Record<string, Classe> = Object.fromEntries(Object.entries(FORMAS_A
   // A skin Mágico: o mesmo animal de cartola.
   [`forma:${a}${SUFIXO_MAGICO}`, deFera(altura, () => { const f = criar(); comCartola(f.grupo); return f; })],
 ]));
+/**
+ * 26/12/2026 (D-248): as formas da skin Orango: o orangotango que luta com a aura do bicho, com as animações dele. O
+ * corpo é um só, então a escala é fixa por forma (o halo, as asas e a galhada não o encolhem); a altura é a do rótulo.
+ */
+const PORTE_DO_ORANGO: Readonly<Record<Animal, readonly [altura: number, escala: number]>> = { lobo: [1.05, 1.02], urso: [1.2, 1.16], falcao: [1.5, 1], sapo: [0.95, 1.05], tatu: [0.95, 1.02], revoada: [1.1, 1], cervo: [1.3, 1.08] };
+for (const a of ANIMAIS) {
+  const [altura, escala] = PORTE_DO_ORANGO[a];
+  FERAS[`forma:${a}${SUFIXO_ORANGO}`] = { ...deFera(altura, () => orangoFera(a)), escala, conjuraEmCiclo: true };
+}
+// A quimera e a Forma Primordial dele: em pé, com a aura dos dois. O Homem-corvo vira fumaça ao se mover.
+for (const { corpo, doador } of COMBINACOES) {
+  const escala = PORTE_DO_ORANGO[corpo][1];
+  FERAS[chaveDaQuimera(corpo, doador) + SUFIXO_ORANGO] = { ...deFera(1.22 * escala, () => orangoQuimera(corpo, doador)), escala, conjuraEmCiclo: true, aoPosar: corpo === 'revoada' ? desfazerEmFumaca : undefined };
+}
 /** As alturas e os clipes como nas receitas do atlas (tools/sprites/receitas.ts). */
 const classe = (glb: string, altura: number, clipes: Classe['clipes']): Classe => ({ glb, altura, largura: 1, clipes, veste: null, arma: null });
 export const CLASSES: Record<string, Classe> = {
@@ -105,7 +129,7 @@ for (const [modelo, c] of Object.entries(PROCS_FILO)) CLASSES[`filo:${modelo}`] 
 for (const [id, k] of Object.entries(SKINS_VIVAS)) {
   const base = CLASSES[k.classe];
   const clipes = base && k.voo ? { ...base.clipes, andar: base.clipes.parado } : base?.clipes;
-  if (base && clipes) CLASSES[`skin:${id}`] = { ...base, clipes, altura: k.altura, largura: k.largura ?? base.largura, elevacao: k.elevacao, passada: k.voo ? 880 / 760 : k.passada, voo: k.voo, veste: k.veste, arma: k.arma };
+  if (base && clipes) CLASSES[`skin:${id}`] = { ...base, clipes, altura: k.altura, largura: k.largura ?? base.largura, elevacao: k.elevacao, passada: k.voo ? 880 / 760 : k.passada, voo: k.voo, veste: k.veste, postura: k.postura, arma: k.arma };
 }
 /** A chave do palco da skin (só se existir o modelo e a skin for da classe), ou null. */
 export function chaveDaSkin(skin: string | null | undefined, classe: string): string | null {

@@ -28,13 +28,14 @@ function fibras() {
 
 type Ponto = readonly [number, number, number];
 type Secao = readonly [z: number, y: number, largura: number, altura: number];
-const superficie = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, map: fibras() });
+/** A pele de fibras de todas as formas. */
+export const superficie = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, map: fibras() });
 const y = new THREE.Vector3(0, 1, 0);
 
 /** Uma superfície contínua por anéis. A cor acompanha o relevo e as raízes ficam sombreadas. */
 export class Escultura {
   private readonly posicoes: number[] = [];
-  private readonly uv: number[] = [];
+  protected readonly uv: number[] = [];
   private readonly cores: number[] = [];
   private readonly indices: number[] = [];
 
@@ -107,14 +108,15 @@ export class Escultura {
     this.arco(cor, [x, y, z - rz], [x, y, z], [x, y, z + rz], rx, ry, 0, 0);
   }
 
-  montar(pai: THREE.Object3D): THREE.Mesh {
+  /** 26/12/2026: `material` troca a pele de fibras (as auras do Orango usam a mesma escultura com luz própria). */
+  montar(pai: THREE.Object3D, material: THREE.Material = superficie): THREE.Mesh {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(this.posicoes, 3));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(this.cores, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     geo.setIndex(this.indices);
     geo.computeVertexNormals();
-    const malha = new THREE.Mesh(geo, superficie);
+    const malha = new THREE.Mesh(geo, material);
     pai.add(malha);
     return malha;
   }
