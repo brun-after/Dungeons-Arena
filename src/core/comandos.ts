@@ -103,6 +103,8 @@ export type Comando =
   | { t: 'controlarCorda'; manter: boolean; dx?: number; dy?: number }
   /** Corrige somente o rumo do Deslizamento já em curso. */
   | { t: 'guiarDeslize'; dx: number; dy: number }
+  /** D-253 (26/12/2026): o rumo do mouse durante a mira de precisão do Arqueiro (sem o direcional em uso). */
+  | { t: 'guiarMira'; dx: number; dy: number }
   /** D-164: troca a mecânica de movimento ativa (G). */
   | { t: 'trocarMovimento' };
 
@@ -155,6 +157,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'movimentoClasse',
   'controlarCorda',
   'guiarDeslize',
+  'guiarMira',
   'trocarMovimento',
 ];
 

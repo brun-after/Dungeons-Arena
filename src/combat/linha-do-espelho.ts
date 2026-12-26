@@ -1,7 +1,8 @@
-// D-251 (26/12/2026): a Linha do Espelho, o X do Arqueiro (no lugar da Camuflagem). Ele encanta quatro células em fila,
-// atravessadas, a quatro células dele: do lado oposto ao alvo (o mesmo sentido do Salto para Trás, para ele recuar por
-// dentro dela e atirar de volta) ou, sem alvo, à frente. O projétil dele ou de um aliado que passa pela faixa vira dois,
-// lado a lado, cada um com 60% da força. A aparência e o rumo não mudam, e cada projétil só se dobra uma vez. Puro.
+// D-251 (26/12/2026): a Linha do Espelho, o X do Arqueiro (no lugar da Camuflagem). Um véu de quatro células de largura se
+// ergue bem perto dele, atravessado no caminho do tiro: em combate, entre ele e o alvo; fora dele, para onde o mouse
+// aponta (até a D-253 nascia a quatro células, do lado oposto ao alvo). O projétil dele ou de um aliado que passa pela
+// faixa vira dois, lado a lado, cada um com 60% da força. A aparência e o rumo não mudam, e cada projétil só se dobra uma
+// vez. Puro.
 
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, copiarProjetil, novoId, type EstadoJogo, type Projetil } from '../core/estado';
@@ -14,20 +15,39 @@ import { pontoEm } from './entrega/rota';
 
 export interface EspelhoNoAr { dono: Entidade; linha: LinhaEncantada }
 
-/** Para que lado ela vai: longe do alvo do Arqueiro; sem alvo, longe de quem o persegue; sem ninguém, à frente. */
-export function rumoDoEspelho(
-  estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
-  fuga: { dx: number; dy: number } | null, frente: { dx: number; dy: number },
-): { dx: number; dy: number } {
-  const alvo = e.alvoSelecionado ? buscarEntidade(estado, e.alvoSelecionado) : undefined;
-  if (alvo && vivo(alvo) && podeFerir(e, alvo, ctx.modo)) {
-    const dx = e.px - alvo.px, dy = e.py - alvo.py;
-    const d = Math.hypot(dx, dy);
-    if (d > 1e-3) return { dx: dx / d, dy: dy / d };
-  }
-  const r = fuga ?? frente;
-  const d = Math.hypot(r.dx, r.dy) || 1;
-  return { dx: r.dx / d, dy: r.dy / d };
+type Vetor = { dx: number; dy: number };
+
+/** O que o X sabe na hora de escolher o lugar. */
+export interface PedidoDeEspelho {
+  /** Em combate, vale o alvo; fora dele, o rumo pedido. */
+  lutando: boolean;
+  /** Para onde o mouse aponta (null: sem mouse no mapa nem direcional). */
+  pedido: Vetor | null;
+  /** O rumo para longe de quem o persegue (null: ninguém). */
+  fuga: Vetor | null;
+  /** Para onde o corpo anda ou olha. */
+  frente: Vetor;
+}
+
+/**
+ * Onde ela nasce (D-253, 26/12/2026): em combate, entre ele e o alvo (sem alvo escolhido, quem o persegue mais de perto);
+ * fora dele, para onde o mouse aponta. Sem mouse, valem o alvo escolhido e, por fim, a frente do corpo. Com o alvo colado,
+ * ela encurta para continuar entre os dois.
+ */
+export function lugarDoEspelho(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: PedidoDeEspelho): { rumo: Vetor; distancia: number } {
+  const { distancia } = ctx.balance.movimentoClasse.espelho;
+  const escolhido = e.alvoSelecionado ? buscarEntidade(estado, e.alvoSelecionado) : undefined;
+  const alvo = escolhido && vivo(escolhido) && podeFerir(e, escolhido, ctx.modo) ? escolhido : null;
+  const ate = alvo && { dx: alvo.px - e.px, dy: alvo.py - e.py };
+  const longe = ate ? Math.hypot(ate.dx, ate.dy) : 0;
+  if (ate && longe > 1e-3 && (o.lutando || !o.pedido)) return { rumo: unitario(ate), distancia: Math.min(distancia, longe / 2) };
+  const contra = o.lutando && o.fuga ? { dx: -o.fuga.dx, dy: -o.fuga.dy } : null;
+  return { rumo: unitario(contra ?? o.pedido ?? o.frente), distancia };
+}
+
+function unitario(v: Vetor): Vetor {
+  const d = Math.hypot(v.dx, v.dy) || 1;
+  return { dx: v.dx / d, dy: v.dy / d };
 }
 
 /** A faixa a `distancia` células de `e` no rumo dado, atravessada: a fila corre na perpendicular dele. */
@@ -52,7 +72,7 @@ export function espelhosNoAr(estado: EstadoJogo): EspelhoNoAr[] | null {
   return lista;
 }
 
-/** O trecho de (ax, ay) a (bx, by) passa por dentro das células encantadas (a faixa tem uma célula de fundo)? */
+/** O trecho de (ax, ay) a (bx, by) passa por dentro da faixa (`meioFundo` para cada lado do véu)? */
 export function cruzaEspelho(l: LinhaEncantada, meioFundo: number, ax: number, ay: number, bx: number, by: number): boolean {
   // No referencial da faixa: `s` é o fundo (no rumo) e `u`, o comprimento (na fila de células).
   const s0 = (ax - l.x) * l.dirX + (ay - l.y) * l.dirY;

@@ -24,8 +24,11 @@ export const COMO_MIRAR = 'Segure para mirar: a linha segue o alvo, o direcional
 export function usoDaFlecha(j: Entidade, h: Habilidade) {
   if (!temMira(j) || !h.precisao) return;
   const { cargas: n, forma } = h.precisao, [tiro, basicos] = TEXTOS[forma];
-  return `${COMO_MIRAR} O tiro ${tiro} Depois dele, os próximos básicos (${String(n)}) ${basicos}`;
+  return `${COMO_MIRAR} O tiro ${tiro} Depois dele, os próximos básicos (${String(n)}) ${basicos} ${ESPERA}`;
 }
+
+/** D-253 (26/12/2026): quando a recarga começa. */
+export const ESPERA = 'A recarga só começa depois do último básico modificado. Se eles não forem usados no dobro do tempo dela, o efeito some e a skill volta pronta.';
 
 export const MISTURAR = 'Combine preparos antes de disparar. Cada básico gasta uma carga de cada habilidade, e outra skill de classe também as absorve no próprio tiro. Com Mira cheia, a mistura atravessa a fileira.';
 
@@ -33,8 +36,9 @@ export function botaoDaFlecha(j: Entidade, h: Habilidade) {
   const f = j.flechasProntas?.find(p => p.id === h.id);
   if (f) {
     const mistura = (j.flechasProntas?.length ?? 0) > 1 ? 'Mistura · ' : '';
-    return { ligada: true, cargas: f.restantes, duracao: f.restantes / (h.precisao?.cargas ?? 1),
-      dica: mistura + h.nome + ' · ' + String(f.restantes) + (f.restantes === 1 ? ' disparo restante · ' : ' disparos restantes · ') + MISTURAR };
+    // D-253: a recarga ainda não começou, então o botão mostra só os disparos que faltam.
+    return { ligada: true, recarga: 0, cargas: f.restantes, duracao: f.restantes / (h.precisao?.cargas ?? 1),
+      dica: mistura + h.nome + ' · ' + String(f.restantes) + (f.restantes === 1 ? ' disparo restante · ' : ' disparos restantes · ') + ESPERA + ' ' + MISTURAR };
   }
   const dica = usoDaFlecha(j, h);
   return dica ? { dica } : {};

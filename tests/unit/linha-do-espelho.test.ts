@@ -34,6 +34,8 @@ function cena(alvo: [number, number] | null = null) {
   const tick = (...cmds: Comando[]) => { simular(estado, ctx, cmds.map((cmd) => ({ tick: estado.tick, entidadeId: 'j', cmd })), eventos, DT_MS); };
   const correr = (ms: number) => { for (let i = 0; i < ticksDe(ms); i++) tick(); };
   const espelhar = (dx?: number, dy?: number) => { tick({ t: 'movimentoClasse', botao: 2, ...(dx !== undefined && { dx }), ...(dy !== undefined && { dy }) }); };
+  /** Um golpe agora há pouco: os dois estão em combate. */
+  const lutar = (quem: Entidade = obter(estado.entidades[1])) => { quem.participacao = [{ id: 'j', dano: 1, cura: 0, tick: estado.tick }] as unknown as Entidade['participacao']; };
   /** Uma flecha de mentira, só com o que o voo precisa. */
   const tiro = (de: Entidade, x: number, y: number, dirX: number, dirY: number): Projetil => {
     const p: Projetil = {
@@ -44,29 +46,61 @@ function cena(alvo: [number, number] | null = null) {
     return p;
   };
   const dobras = () => eventos.filter((e) => e.t === 'projetilDobrado').length;
-  return { estado, j, por, eventos, tick, correr, espelhar, tiro, dobras };
+  return { estado, j, por, lutar, eventos, tick, correr, espelhar, tiro, dobras };
 }
 
 describe('Linha do Espelho', () => {
-  it('sem alvo, nasce à frente, a quatro células e atravessada', () => {
+  it('fora de combate, nasce bem perto, atravessada, para onde o mouse aponta', () => {
     const c = cena();
     c.espelhar(1000, 0);
     const l = obter(c.j.movimentoClasse?.linha);
-    expect([l.x, l.y, l.celulas]).toEqual([24, 20, 4]);
-    // A fila corre na perpendicular do rumo: de y 18 a 22, na coluna 24.
-    const cruza = (y: number) => cruzaEspelho(l, regras.fundo / 2, 22, y, 26, y);
+    expect([l.x, l.y, l.celulas]).toEqual([20 + regras.distancia, 20, 4]);
+    expect(regras.distancia).toBeLessThan(2);
+    // Ela corre na perpendicular do rumo: de y 18 a 22.
+    const cruza = (y: number) => cruzaEspelho(l, regras.fundo / 2, 20, y, 24, y);
     expect([17.5, 18.5, 20, 21.5, 22.5].map(cruza)).toEqual([false, true, true, true, false]);
     // Quem corre rente a ela, por fora, não passa por dentro.
-    expect(cruzaEspelho(l, regras.fundo / 2, 23, 15, 23, 25)).toBe(false);
+    expect(cruzaEspelho(l, regras.fundo / 2, l.x + 1, 15, l.x + 1, 25)).toBe(false);
   });
 
-  it('com alvo, nasce do lado oposto a ele, em qualquer ângulo', () => {
+  it('fora de combate, o mouse ganha do alvo escolhido; sem mouse, ela vai para o alvo', () => {
+    const comMouse = cena([23, 24]), semMouse = cena([23, 24]);
+    comMouse.espelhar(-1000, 0);
+    expect(comMouse.j.movimentoClasse?.linha).toMatchObject({ x: 20 - regras.distancia, y: 20, dirX: -1, dirY: 0 });
+    semMouse.espelhar();
+    const l = obter(semMouse.j.movimentoClasse?.linha);
+    expect([l.dirX, l.dirY]).toEqual([expect.closeTo(0.6), expect.closeTo(0.8)]);
+  });
+
+  it('em combate, nasce entre ele e o alvo, em qualquer ângulo, aponte o mouse para onde for', () => {
     const c = cena([23, 24]);
+    c.lutar();
+    c.espelhar(-1000, 0);
+    const l = obter(c.j.movimentoClasse?.linha);
+    expect(l.x).toBeCloseTo(20 + regras.distancia * 0.6);
+    expect(l.y).toBeCloseTo(20 + regras.distancia * 0.8);
+  });
+
+  it('com o alvo colado, encurta e continua entre os dois', () => {
+    const c = cena([21, 20]);
+    c.lutar();
+    c.espelhar(0, 1000);
+    const l = obter(c.j.movimentoClasse?.linha);
+    expect([l.x, l.y]).toEqual([20.5, 20]);
+    // A flecha de verdade ainda passa por ela antes de chegar em quem está encostado.
+    c.tick({ t: 'ataqueBasico', alvo: 'a' });
+    c.correr(1200);
+    expect(c.dobras()).toBeGreaterThanOrEqual(1);
+  });
+
+  it('perseguido e sem alvo escolhido, ela barra quem vem', () => {
+    const c = cena();
+    const o = c.por('p', 20, 16);
+    o.ia = { ...(o.ia ?? {}), alvoId: 'j' } as NonNullable<Entidade['ia']>;
+    c.lutar(o);
     c.espelhar(1000, 0);
     const l = obter(c.j.movimentoClasse?.linha);
-    expect(l.x).toBeCloseTo(20 - 4 * 0.6);
-    expect(l.y).toBeCloseTo(20 - 4 * 0.8);
-    expect(l.dirX * (l.x - 20) + l.dirY * (l.y - 20)).toBeCloseTo(4);
+    expect([l.dirX, l.dirY]).toEqual([expect.closeTo(0), expect.closeTo(-1)]);
   });
 
   it('o projétil do Arqueiro vira dois, lado a lado, no mesmo rumo e com 60% da força cada um', () => {
@@ -84,7 +118,7 @@ describe('Linha do Espelho', () => {
     expect(a.x).toBeCloseTo(b.x);
     expect(Math.abs(a.y - b.y)).toBeCloseTo(2 * regras.afastar);
     // Só uma vez, mesmo voltando para dentro dela.
-    a.x = 22; b.x = 22;
+    a.x = 20; b.x = 20;
     c.correr(300);
     expect(c.estado.projeteis).toHaveLength(2);
   });
@@ -95,16 +129,16 @@ describe('Linha do Espelho', () => {
     amigo.equipe = c.j.equipe;
     const rival = c.por('r', 20, 35);
     c.espelhar(1000, 0);
-    c.tiro(rival, 21, 20, 1, 0);
-    c.tiro(c.j, 21, 26, 1, 0);
+    c.tiro(rival, 20, 20, 1, 0);
+    c.tiro(c.j, 20, 26, 1, 0);
     c.correr(400);
     expect(c.dobras()).toBe(0);
-    c.tiro(amigo, 21, 19, 1, 0);
+    c.tiro(amigo, 20, 19, 1, 0);
     c.correr(400);
     expect(c.dobras()).toBe(1);
     c.correr(8000);
     expect(c.j.movimentoClasse?.linha).toBeUndefined();
-    c.tiro(c.j, 21, 20, 1, 0);
+    c.tiro(c.j, 20, 20, 1, 0);
     c.correr(400);
     expect(c.dobras()).toBe(1);
   });
@@ -136,6 +170,6 @@ describe('Linha do Espelho', () => {
     l.x = 0;
     expect(c.j.movimentoClasse?.linha?.x).toBe(20);
     posicionar(c.j, 5, 5);
-    expect(c.j.movimentoClasse?.linha?.y).toBe(24);
+    expect(c.j.movimentoClasse?.linha?.y).toBe(20 + regras.distancia);
   });
 });

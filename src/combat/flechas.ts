@@ -1,11 +1,14 @@
 // A corda do Arqueiro: as pontas que as skills de classe deixam para os próximos básicos (D-247) e a mistura que uma
 // flecha leva. 26/12/2026 (D-251): as cargas e a forma vêm do campo `precisao` da skill, e a skill de classe usada com
 // pontas na corda absorve uma carga de cada, levando no próprio tiro o que elas fazem.
+// 26/12/2026 (D-253): a recarga da skill espera a ponta. Enquanto houver carga na corda, a skill fica presa e a recarga não
+// anda; gasta a última, ela começa. Sem uso por duas recargas (`prazoEmRecargas`), a ponta cai e a skill volta pronta.
 
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { novoId, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
+import { ticksDe } from '../core/tempo';
 import type { Entidade } from '../entities/entidade';
 import { definicaoDe, resolverHabilidade } from './compilar-habilidade';
 import type { FonteDeDano } from './dano';
@@ -15,6 +18,7 @@ import { aplicarImpacto } from './golpe';
 import type { Habilidade } from './habilidades';
 import { precisaoDe } from './mira-de-precisao';
 import { pontaDaAfinidade } from './movimento-extras';
+import { perfilPara } from './perfil';
 import { aplicarPontas } from './flechas-impacto';
 import type { FormaDePrecisao } from './precisao';
 
@@ -30,24 +34,52 @@ export interface PreparoFlecha {
   chave: string;
   acaoId: number;
   restantes: number;
+  /** D-253: a recarga que começa quando a última carga sair, em ticks. */
+  recarga: number;
+  /** D-253: quando a ponta cai da corda sem uso (e a skill volta pronta). */
+  ateTick: number;
+}
+
+const chaveDaRecarga = (e: Entidade, id: string): string => `${e.id}_${id}`;
+
+/** A ponta saiu da corda antes do prazo: a recarga começa agora (se outro efeito não a zerou no meio do caminho). */
+function comecarRecarga(estado: EstadoJogo, e: Entidade, f: PreparoFlecha): void {
+  const chave = chaveDaRecarga(e, f.id);
+  // O save de antes da D-253 não tem `recarga`: a que já corria continua.
+  if ((estado.recargas[chave] ?? 0) > estado.tick && f.recarga >= 0) estado.recargas[chave] = estado.tick + f.recarga;
 }
 
 /**
  * 25/12/2026 (D-247): a skill de classe dá o golpe dela na hora e deixa a ponta na corda para os próximos básicos
  * (antes, ela só preparava). Usar de novo repõe as cargas da mesma ponta.
  */
-export function prepararFlecha(estado: EstadoJogo, ctx: Ctx, e: Entidade, h: Pick<Habilidade, 'id' | 'chave'>): void {
+export function prepararFlecha(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, h: Habilidade): void {
+  const recarga = ticksDe(h.recargaMs * (1 + perfilPara(ctx, e, h).recargaPct / 100));
+  const ateTick = estado.tick + Math.round(recarga * ctx.balance.ajustesClasses.arqueiro.precisao.prazoEmRecargas);
   e.flechasProntas = [...(e.flechasProntas ?? []).filter(f => f.id !== h.id),
-    { id: h.id, chave: h.chave, acaoId: novoId(estado), restantes: cargasDaFlecha(ctx, h.id) }];
+    { id: h.id, chave: h.chave, acaoId: novoId(estado), restantes: cargasDaFlecha(ctx, h.id), recarga, ateTick }];
+  // Quem lê `recargas` (o lançamento, a barra, a predição, os robôs) vê a skill presa até o prazo.
+  estado.recargas[chaveDaRecarga(e, h.id)] = ateTick;
 }
 
-export function limparPreparo(e: Entidade) {
+/** Tira todas as pontas da corda (a morte, a viagem): a recarga de cada skill começa. */
+export function largarPontas(estado: EstadoJogo, e: Entidade): void {
+  for (const f of e.flechasProntas ?? []) comecarRecarga(estado, e, f);
+  delete e.flechasProntas;
+}
+
+/** A cada tick: a ponta sem uso cai no prazo, e a da skill esquecida sai na hora. */
+export function limparPreparo(estado: EstadoJogo, e: Entidade): void {
   if (!e.flechasProntas) return;
-  if (e.morto || e.hp <= 0) delete e.flechasProntas;
-  else if (e.flechasProntas.some(f => !e.habilidades.includes(f.id))) {
-    e.flechasProntas = e.flechasProntas.filter(f => e.habilidades.includes(f.id));
-    if (!e.flechasProntas.length) delete e.flechasProntas;
+  if (e.morto || e.hp <= 0) {
+    largarPontas(estado, e);
+    return;
   }
+  const sai = (f: PreparoFlecha) => !e.habilidades.includes(f.id) || f.ateTick <= estado.tick;
+  if (!e.flechasProntas.some(sai)) return;
+  for (const f of e.flechasProntas) if (sai(f)) comecarRecarga(estado, e, f);
+  e.flechasProntas = e.flechasProntas.filter(f => !sai(f));
+  if (!e.flechasProntas.length) delete e.flechasProntas;
 }
 
 export function alcanceDaFlecha(ctx: ContextoSimulacao, e: Entidade, basico: Habilidade, normal: number) {
@@ -74,6 +106,8 @@ export interface PontaArqueiro extends Celula {
   pontas: Ponta[];
   cheia: boolean;
   travado?: string;
+  /** D-253: em quem se mirou (a árvore quieta só recebe a flecha se foi ela). */
+  presa?: string;
   espalhou: string[];
   /** D-251: a flecha é o tiro de precisão desta skill. */
   tiro?: Ponta;
@@ -124,6 +158,7 @@ export function prepararPonta(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
     const uso = preparar(original, acaoId, primeira);
     if (!uso) continue;
     f.restantes--;
+    if (!f.restantes) comecarRecarga(estado, e, f);
     const { hab, fonte } = uso;
     if (precisao.forma === 'olho' && primeira) efeitosProprios(estado, ctx, e, hab, acaoId, fonte, saida, true);
     const ponta = pontaDe(ctx, e, hab, precisao.forma, acaoId, fonte, estado.tick);

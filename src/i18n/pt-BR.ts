@@ -601,6 +601,7 @@ export const ptBR = {
   'slot.amuleto': 'Amuleto',
   'slot.capa': 'Capa',
   'recusa.recarga': 'Ainda em recarga',
+  'recusa.na_corda': 'Use antes os ataques básicos que ela modificou',
   'recusa.recurso': 'Mana insuficiente',
   'recusa.sem_alvo': 'Nenhum alvo no alcance',
   'recusa.vida_cheia': 'Sua vida já está cheia',

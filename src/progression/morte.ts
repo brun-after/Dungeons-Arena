@@ -16,6 +16,7 @@ import { PREFIXO_FOCO } from '../mundo/focos';
 import { criarTumulo } from '../mundo/objetos-mundo';
 import { acampamentoBarra } from '../mundo/selos';
 import { novaMemoria } from '../combat/estado-tatico';
+import { largarPontas } from '../combat/flechas';
 import { colherMorto } from '../combat/necromancia';
 import { aoAbaterComEncarnacao } from '../combat/encarnacao-efeitos';
 import { multiplicadorFuria, temFuria } from '../combat/furia';
@@ -69,10 +70,10 @@ import { antesDeCair, aoCair } from '../entities/criaturas/morte';
 import { largarOrbeXp, xpVaiAoChao } from './orbe-xp';
 import { espalharAoMorrer } from '../combat/elementos-ferem';
 
-function zerarMovimento(e: Entidade): void {
+function zerarMovimento(estado: EstadoJogo, e: Entidade): void {
   e.acao = null;
   e.direcao = 'parado';
-  delete e.flechasProntas;
+  largarPontas(estado, e);
   if (e.miraChuva) e.miraChuva = null;
   if (e.miraPrecisao) e.miraPrecisao = null;
   e.caminho = [];
@@ -174,7 +175,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
     esquecerPerseguidores(estado, e);
     delete e.concentracaoArcana;
     if (e.tatica) e.tatica = novaMemoria();
-    zerarMovimento(e);
+    zerarMovimento(estado, e);
     // Baú ou loja abertos se fecham: libera o congelamento e arma a recarga da loja (§2.12).
     encerrarInteracao(estado, ctx, e, saida);
     // 16/12/2026. A criatura e a invocação que deu o último golpe podem sair da lista neste mesmo tick.
@@ -482,7 +483,7 @@ function reviverJogadores(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Eve
     e.participacao = [];
     e.x = local.x;
     e.y = local.y;
-    zerarMovimento(e);
+    zerarMovimento(estado, e);
     // Invisível para inimigos por alguns segundos, para se reposicionar (§2.12; duração do modo).
     e.invisivelAteTick = estado.tick + protecaoDeRespawnTicks(ctx.modo);
     // O patch de rede transmite o zero. Remover o campo deixaria o prazo anterior no cliente.

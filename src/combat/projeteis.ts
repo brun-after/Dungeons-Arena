@@ -4,7 +4,7 @@ import { impactoDaPonta } from './flechas';
 import { habDoArremesso, plantarSolo } from './arremesso';
 import { estourarNoFim } from './estouro';
 import { dobrarNoEspelho, espelhosNoAr, seguirOEmpurrado } from './linha-do-espelho';
-import { alvoNaLinha, aoAcertarTiro, aoFimDoTiro, habDoTiro, noVooDoTiro, seguePelaLinha } from './tiros-de-precisao';
+import { alvoNaLinha, aoAcertarTiro, aoFimDoTiro, habDoTiro, noVooDoTiro, seguePelaLinha, troncoNoCaminho } from './tiros-de-precisao';
 import { moldarTerra } from './relevo-temporario';
 import { interagirComBomba } from './alquimista/bombas';
 import { conduzirPavio, guiarPeloEnxofre, prepararTiroAlquimico } from './alquimista/oficio-comum';
@@ -117,7 +117,7 @@ function alvoNaCelula(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, c
   const dono = buscarEntidade(estado, p.donoId) ?? { id: p.donoId, equipe: p.equipeDono };
   let escolhido: Entidade | null = null;
   for (const e of estado.entidades) {
-    if (e.id === p.donoId || !vivo(e) || !podeAtingir(dono, e, ctx.modo) || p.atingidos.includes(e.id)) continue;
+    if (e.id === p.donoId || !vivo(e) || !podeAtingir(dono, e, ctx.modo) || p.atingidos.includes(e.id) || troncoNoCaminho(ctx, p, dono, e)) continue;
     const c = celulaOcupada(e);
     if (c.x !== cx || c.y !== cy) continue;
     if (!escolhido || e.id < escolhido.id) escolhido = e;
@@ -125,17 +125,21 @@ function alvoNaCelula(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, c
   return escolhido;
 }
 
-/** O quebrável na célula do projétil, fora da célula de quem atirou (quem atira de cima de um barril). */
+/**
+ * O quebrável na célula do projétil, fora da célula de quem atirou (quem atira de cima de um barril). Devolve se ele segura o
+ * tiro. D-253 (26/12/2026): a flecha com ponta de skill (o tiro da mira ou o básico modificado) quebra e colhe o que há no
+ * caminho e segue; só o escudo de um acampamento a segura.
+ */
 function quebrouNoCaminho(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, cx: number, cy: number, saida: EventoSimulacao[]): boolean {
   const dono = buscarEntidade(estado, p.donoId);
-  if (dono && p.elementoCenario === 'sagrado' && restaurarEm(estado, cx, cy)) return true;
+  if (dono && p.elementoCenario === 'sagrado' && restaurarEm(estado, cx, cy)) return !p.pontaArqueiro;
   const o = quebravelEm(estado, cx, cy, ctx, dono);
   if (!o) return false;
   if (!dono || !quebraQuem(estado, dono)) return false;
   const daqui = celulaOcupada(dono);
   if (daqui.x === cx && daqui.y === cy) return false;
   quebrar(estado, ctx, o, dono.id, saida, p.elementoCenario);
-  return true;
+  return !p.pontaArqueiro || o.tipo === 'fogueira';
 }
 
 /** Corrige até 150 graus/s na primeira metade, sem ganhar alcance nem trocar de presa. */

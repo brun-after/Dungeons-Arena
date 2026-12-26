@@ -101,7 +101,7 @@ export const textosMovimento = {
   'movimento.salto_atras': 'Salto para Trás',
   'movimento.salto_atras.texto': 'Pula algumas células para trás (mais longe com o nível). A partir do nível 30, deixa uma armadilha do seu elemento onde estava; no limite de armadilhas, a mais antiga do salto some.',
   'movimento.linha_do_espelho': 'Linha do Espelho',
-  'movimento.linha_do_espelho.texto': 'Encanta 4 células em fila, atravessadas a 4 células de você: do lado oposto ao alvo ou, sem alvo, à sua frente. Por 8 s, cada projétil seu ou de um aliado que passar por elas vira 2 e segue no mesmo rumo, cada um com 60% da força. A partir do nível 30, dura 10 s.',
+  'movimento.linha_do_espelho.texto': 'Risca um arco de 4 células bem perto de você, e dele se ergue um véu de prata. Em combate, ele nasce entre você e o alvo; fora de combate, para onde o mouse aponta. Por 8 s, cada projétil seu ou de um aliado que passar pelo véu vira 2 e segue no mesmo rumo, cada um com 60% da força. A partir do nível 30, dura 10 s.',
   'movimento.salto_de_guerra': 'Salto de Guerra',
   'movimento.salto_de_guerra.texto': 'Salta 5 células parado (mais 1 a cada 10 níveis) por cima do que houver no caminho e, ao cair, atordoa os inimigos em volta. Saltando durante a Marcha de Guerra, ganha de 1 a 5 células com o tempo correndo (a metade da corrida já dá as 5). A partir do nível 30, a queda aplica o seu elemento (no Físico, dano bruto).',
   'movimento.posturas': 'Posturas',

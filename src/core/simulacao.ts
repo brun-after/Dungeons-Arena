@@ -75,7 +75,7 @@ import { definirFiltroDeLoot, pegarLoot } from '../progression/filtro-loot';
 import { processarMortes } from '../progression/morte';
 import { regenerarRecursos } from '../progression/recursos';
 import { definirDirecao, moverEntidades, pararMovimento, planejarIrPara, rumoDe } from '../world/movimento';
-import { apontarNaMira, moverNaMira, rumoDoComando } from '../combat/mira-de-precisao';
+import { apontarNaMira, guiarMira, moverNaMira, rumoDoComando } from '../combat/mira-de-precisao';
 import { aoMovimentoManual, processarSeguirAlvo } from '../combat/seguir-alvo';
 import { aoMoverAMaoNoCirculo, processarRumoAoCirculo } from '../combat/circulos/rumo';
 import { processarElixires } from '../progression/usar-elixir';
@@ -309,6 +309,9 @@ function aplicarComandos(
         break;
       case 'guiarDeslize':
         guiarDeslize(ator, cmd.dx, cmd.dy);
+        break;
+      case 'guiarMira':
+        guiarMira(ator, cmd.dx, cmd.dy);
         break;
       case 'trocarMovimento':
         trocarMovimento(estado, ctx, ator, saida);

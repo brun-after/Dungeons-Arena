@@ -1,10 +1,10 @@
-// A mira de precisão e a Linha do Espelho na tela (26/12/2026, D-251). A mira é uma corda de luz esticada no chão: a faixa
+// A mira de precisão na tela (26/12/2026, D-251; a Linha do Espelho saiu para espelho.ts na D-253). A mira é uma corda de luz esticada no chão: a faixa
 // tem a largura real do tiro, a ponta anda até o alcance de agora, os pontos marcam até onde ela ainda vai e, com a corda
 // toda puxada, a linha inteira acende. As pontas que o tiro vai absorver ficam em contas junto do arco.
 
-import { elevar, type V } from '../cena3d/ponto3d';
+import { elevar } from '../cena3d/ponto3d';
 import type { P } from '../vfx/cena';
-import { saturar, TAU } from '../vfx/formas-extraordinarias';
+import { TAU } from '../vfx/formas-extraordinarias';
 import { ALTURA_DO_VOO, eixoDe, pontaDeFlecha, type Traco } from './base';
 import type { Tinta } from './materia';
 
@@ -97,69 +97,4 @@ export function desenharEstalo(tr: Traco, em: P, ang: number, alcance: number, l
   for (const s of [-1, 1]) m.fio(p(0.5, s * w * 0.5), p(alcance, s * w), 0.05, tinta.cor, 1 - u * 0.5);
   m.fio(p(0.5), p(alcance), 0.05 + 0.1 * u, tinta.luz, 0.5 + 0.5 * u, 0);
   m.brilho(eixoDe(m.no(em, ALTURA_DO_VOO + 0.12), ang)(0.45), 0.16 + 0.2 * u, tinta.luz, 1);
-}
-
-/** O verde de água do espelho: nenhuma forma nem elemento usa esta cor. */
-export const TINTA_DO_ESPELHO: Tinta = { escura: 0x1f6f66, cor: 0x7df0d2, luz: 0xf2fffb };
-
-export interface VeuDoEspelho {
-  meio: P;
-  dirX: number;
-  dirY: number;
-  celulas: number;
-  /** Segundos de pé e segundos que faltam. */
-  idade: number;
-  falta: number;
-}
-
-/** As células encantadas: um painel de vidro em pé para cada uma, atravessados no caminho do tiro. */
-export function desenharEspelho(tr: Traco, e: VeuDoEspelho): void {
-  const { m, t, simples } = tr, { cor, luz, escura } = TINTA_DO_ESPELHO, ang = Math.atan2(e.dirY, e.dirX);
-  const some = saturar(e.falta / 0.45);
-  for (let i = 0; i < e.celulas; i++) {
-    const lado = i - (e.celulas - 1) / 2;
-    // Os painéis se erguem do meio para as pontas, com um pequeno excesso.
-    const u = saturar((e.idade - Math.abs(lado) * 0.06) / 0.24), sobe = u >= 1 ? 1 : Math.sin(u * Math.PI * 0.62) / Math.sin(Math.PI * 0.62);
-    if (u <= 0) continue;
-    const alpha = some * (0.75 + 0.25 * u), alto = 1.35 * sobe;
-    const centro = m.no({ x: e.meio.x - e.dirY * lado, y: e.meio.y + e.dirX * lado }, 0.05), p = eixoDe(centro, ang), g = 0.45;
-    // O chão da célula: a borda e o fio de prata que liga uma à outra.
-    const q = [p(-0.47, -0.47), p(0.47, -0.47), p(0.47, 0.47), p(-0.47, 0.47)] as const;
-    m.quad(q[0], q[1], q[2], q[3], escura, 0.42 * alpha);
-    for (const [a, b] of [[q[0], q[1]], [q[1], q[2]], [q[2], q[3]], [q[3], q[0]]] as const) m.fio(a, b, 0.038, cor, 0.8 * alpha);
-    // O vidro: claro nas beiras e quase nada no meio, para o tiro e quem está atrás continuarem à vista.
-    const meio = p(0, 0, alto * 0.5), c = [p(0, -g), p(0, g), p(0, g, alto), p(0, -g, alto)] as const;
-    for (const [a, b] of [[c[0], c[1]], [c[1], c[2]], [c[2], c[3]], [c[3], c[0]]] as const) {
-      m.face(a, b, meio, cor, 0.42 * alpha, 0.42 * alpha, 0.05);
-      m.fio(a, b, 0.055, escura, alpha);
-      m.fio(a, b, 0.026, luz, alpha);
-    }
-    // O losango dobrado: o sinal de que um vira dois.
-    for (const s of [-1, 1]) {
-      const d = (y: number, h: number): V => p(0, s * 0.13 + y * 0.17, alto * 0.5 + h * 0.3);
-      for (const [a, b] of [[d(1, 0), d(0, 1)], [d(0, 1), d(-1, 0)], [d(-1, 0), d(0, -1)], [d(0, -1), d(1, 0)]] as const) m.fio(a, b, 0.032, luz, alpha);
-    }
-    if (!simples) {
-      // O reflexo que escorrega pelo vidro, defasado de um painel para o outro.
-      const r = ((t * 0.55 + i * 0.23) % 1.6) - 0.3;
-      if (r > 0 && r < 1) m.fio(p(0.01, -g + 2 * g * r * 0.75, 0.05), p(0.01, -g + 2 * g * (r * 0.75 + 0.22), alto), 0.11, luz, 0.5 * alpha * Math.sin(r * Math.PI));
-      const v = (t * 0.7 + i * 0.37) % 1;
-      m.brilho(p(0, g * Math.sin(i * 5 + t), alto * v), 0.06, luz, alpha * (1 - v));
-    }
-  }
-}
-
-/** Um tiro passou pelo vidro: a batida racha a luz em dois, um para cada lado. `u` de 0 a 1. */
-export function desenharDobra(tr: Traco, no: V, ang: number, u: number): void {
-  const { m, simples } = tr, { cor, luz } = TINTA_DO_ESPELHO, a = 1 - u, p = eixoDe(no, ang);
-  m.brilho(no, 0.34 * a, luz, a);
-  for (const s of [-1, 1]) {
-    const y = s * (0.1 + 0.42 * u), r = 0.13 + 0.26 * u;
-    const d = (k: number, h: number): V => p(0, y + k * r, h * r * 1.2);
-    for (const [q, w] of [[d(1, 0), d(0, 1)], [d(0, 1), d(-1, 0)], [d(-1, 0), d(0, -1)], [d(0, -1), d(1, 0)]] as const) m.fio(q, w, 0.05 * a + 0.01, u < 0.4 ? luz : cor, a);
-  }
-  for (let i = 0; i < (simples ? 0 : 8); i++) {
-    const g = (i / 8) * TAU, r = 0.15 + 0.6 * u;
-    m.lasca(p(0.05, r * Math.cos(g), r * Math.sin(g)), p(0, r * Math.cos(g + 0.16), r * Math.sin(g + 0.16)), p(0.16 * u, (r + 0.17) * Math.cos(g + 0.08), (r + 0.17) * Math.sin(g + 0.08) - 0.3 * u * u), p(0, r * Math.cos(g + 0.08), r * Math.sin(g + 0.08)), cor, luz, a);
-  }
 }

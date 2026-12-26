@@ -73,7 +73,7 @@ export const iniciais = {
     texto:'Segure o botão para mirar: uma linha sai do arco e segue o alvo enquanto você continua andando. Solte para atirar. Um toque rápido atira na hora.',
     passos:[
       'Escolha um alvo distante e alinhe outro inimigo atrás dele para aproveitar a colisão.',
-      'Mantenha Tiro carregado pressionado. A linha cresce até acender inteira; o direcional passa a movê-la.',
+      'Mantenha Tiro carregado pressionado. A linha cresce até acender inteira. Mexa o mouse ou use o direcional para movê-la.',
       'Solte o botão. A flecha sai pela linha, e o botão aceso indica que o próximo básico também está preparado.',
       'Mantenha o ataque básico ligado e o alvo ao alcance. Observe a carga sumir quando a flecha sair.',
     ],

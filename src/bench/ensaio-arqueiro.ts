@@ -1,7 +1,8 @@
 // O ensaio do Arqueiro no Mundo local (26/12/2026, D-251), para ver a mira, os tiros, o espelho e as armas na luz do jogo:
 //   ?bench=mundo&classe=arqueiro&tiro=olho_de_aguia[,flecha_explosiva]   solta as skills em sequência em três bonecos
 //   `&segura=1` puxa a corda até o fim antes de soltar; `&segura=2` nunca solta (a linha de mira parada)
-//   `&espelho=1` deixa a Linha do Espelho de pé entre ele e os bonecos
+//   `&espelho=1` deixa a Linha do Espelho de pé entre ele e os bonecos (`&giro=90` a vira, em graus; `&giro=todos` a
+//   ergue de novo em cada um dos oito rumos, com o boneco do lado certo)
 //   `&armas=espada,lanca,cajado,tomo`   um Arqueiro com cada arma, atirando num boneco
 //   uma ultimate em `tiro` sai pela tecla dela, com o círculo
 //   `&congela=N` para a simulação N tiques depois de cada começo de ciclo (o desenho segue vivo)
@@ -16,6 +17,8 @@ import { criarInimigo, criarJogador } from '../entities/fabrica';
 import { passavel } from '../world/fase';
 
 /** O tamanho do ciclo de cada skill e quanto a corda fica puxada, em tiques. */
+/** Quantos tiques a Linha do Espelho fica em cada rumo, no `giro=todos`. */
+const VOLTA = 180;
 const CICLO = 150, CICLO_ULTIMATE = 420, PUXADA = 62, LONGE = 4;
 
 export interface EnsaioDoArqueiro {
@@ -60,14 +63,18 @@ export function ensaioDoArqueiro(estado: EstadoJogo, ctx: ContextoSimulacao, con
     estado.entidades.push(e);
     if (alvo) atiradores.push([e, alvo]);
   }
+  const todos = params.get('giro') === 'todos', graus = todos ? 0 : Number(params.get('giro') ?? 0);
   const segura = Number(params.get('segura') ?? 0), congela = Number(params.get('congela') ?? 0), inicio = estado.tick;
   const manter = () => {
     for (const { m, x, y } of lugares) Object.assign(m, { x, y, px: x, py: y, hp: m.hpMax });
     jogador.mana = jogador.manaMax;
     if (!espelho) return;
-    const linha = estenderEspelho(ctx, jogador, { dx: Math.SQRT1_2, dy: -Math.SQRT1_2 }, 2.6, estado.tick, 5000);
+    const t = estado.tick - inicio, volta = Math.floor(t / VOLTA), giro = ((graus + (todos ? 45 * volta : 0) - 45) * Math.PI) / 180;
+    const linha = estenderEspelho(ctx, jogador, { dx: Math.cos(giro), dy: Math.sin(giro) }, ctx.balance.movimentoClasse.espelho.distancia, estado.tick, 5000);
     const antes = jogador.movimentoClasse ?? { ativo: 'linha_do_espelho', cargas: {} };
-    jogador.movimentoClasse = { ...antes, linha: { ...linha, desdeTick: antes.linha?.desdeTick ?? estado.tick } };
+    const desdeTick = todos ? inicio + volta * VOLTA : inicio;
+    jogador.movimentoClasse = { ...antes, linha: { ...linha, desdeTick, ateTick: todos ? desdeTick + VOLTA : linha.ateTick } };
+    if (todos && lugares[0]) Object.assign(lugares[0], { x: jogador.px + Math.cos(giro) * passo, y: jogador.py + Math.sin(giro) * passo });
   };
   return {
     parado: () => congela > 0 && estado.tick - inicio >= congela,

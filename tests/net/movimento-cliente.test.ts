@@ -137,3 +137,20 @@ it('a sala transmite a Âncora no alvo e o voo dobrado, e o cliente acompanha a 
   expect(previsto?.px).toBeCloseTo(e.px, 2);
   expect(previsto?.py).toBeCloseTo(e.py, 2);
 });
+
+it('D-253: o rumo do mouse durante a mira chega à sala e à predição, e o tiro sai por ele', () => {
+  const { cliente, e, passo } = entrar('arqueiro');
+  const previsto = () => cliente.previsto && buscarEntidade(cliente.previsto, e.id);
+  const id = 'flecha_perfurante';
+  if (!e.habilidades.includes(id)) e.habilidades.push(id);
+  cliente.enviarComando({ t: 'usarHabilidade', id, pressao: 'iniciar' });
+  for (let i = 0; i < 20; i++) passo();
+  expect(e.miraPrecisao?.habilidadeId).toBe(id);
+  cliente.enviarComando({ t: 'guiarMira', dx: 600, dy: -800 });
+  for (let i = 0; i < 14; i++) passo();
+  expect(cliente.rejeitados).toBe(0);
+  for (const quem of [e, previsto()]) expect(quem?.miraPrecisao).toMatchObject({ guia: 'mouse', rumoX: 600, rumoY: -800 });
+  cliente.enviarComando({ t: 'usarHabilidade', id, pressao: 'soltar' });
+  for (let i = 0; i < 10 && !e.acao?.tiro; i++) passo();
+  expect(e.acao?.tiro).toMatchObject({ rumoX: 600, rumoY: -800, alvoId: null });
+});

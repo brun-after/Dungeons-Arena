@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.91 · **Data:** 26/12/2026
+**Versão do documento:** 3.92 · **Data:** 26/12/2026
 **Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
+> - **3.92 (26/12/2026)** — A Linha do Espelho do Arqueiro ganhou outro visual: um arco de prata riscado no chão, de onde se ergue um véu de luar que ondula quando o tiro passa. Ela nasce bem perto dele, entre ele e o alvo em combate, ou para onde o mouse aponta fora dele. A mira das skills de classe segue o mouse quando o direcional não está em uso e não para mais em barris, ervas e outras coisas do campo. E a recarga delas só começa depois que os básicos modificados são usados (D-253).
 > - **3.91 (26/12/2026)** — O Arqueiro mira: segure a skill de classe para puxar a linha até o alvo e solte para atirar. Cada uma tem um tiro próprio e absorve o que já estava na corda. Ele começa com a Flecha herdeira, que copia o elemento da última skill, e com o Feixe polar, que congela. O X abre uma linha que dobra os projéteis dele e dos aliados. E qualquer arma na mão dele ataca de longe (D-251).
 > - **3.90 (26/12/2026)** — As skins atacam conforme a arma equipada, cada uma do jeito dela. O Ceifador ceifa com a lâmina na frente, a Sombra Rubra faz o cajado flutuar enquanto molda a magia, a Muse Elf arma o arco de verdade, e o Mágico tira do nada uma bengala, uma varinha ou um leque de cartas (D-252).
 > - **3.89 (26/12/2026)** — A Sombra Rubra e a Muse Elf deixaram de pesar no jogo: têm menos polígonos que as outras classes, e o cabelo e o pano seguem ao vento. A Muse Elf tem um rosto de elfa, com nariz, lábios e olhos azuis (D-250).
@@ -163,7 +164,7 @@ Divergências em relação a ela são registradas em [`docs/DECISOES.md`](docs/D
 | **Local: verificação completa** | `npm run verificar` (typecheck, lint, testes, build e balanceamento completo) | Etapa 1 |
 | **Testes** | `npm test` (unidade, simulação, rede e integração com o servidor), `npm run test:e2e` (Playwright) | Etapa 1 |
 | **Offline** | Depois da primeira visita, a campanha abre em modo avião (PWA) | Etapa 2 |
-| **App Android** | Na primeira instalação, abra o [APK oficial](https://github.com/brun-after/Dungeons-Arena/releases/latest/download/dungeons-arena.apk) no celular. Se já usa um APK de teste, confira antes a cópia de cada personagem da Campanha na nuvem e só depois remova o app de teste. Nas próximas versões, toque em **Atualizar** no menu, autorize o jogo se solicitado e confirme no Android. O progresso local fica no aparelho. A Campanha continua disponível offline. | Marcos 20 e 21 |
+| **App Android** | Abra o [APK oficial](https://github.com/brun-after/Dungeons-Arena/releases/latest/download/dungeons-arena.apk) no celular. Nas próximas versões, toque em **Atualizar** no menu ou em **Tutoriais e updates → Buscar por atualizações** e confirme no Android. O jogo reaproveita os arquivos instalados quando as duas versões têm índice de atualização. Mesmo depois de várias versões, você pode abrir o APK oficial mais recente por cima do oficial instalado. Mantenha o jogo instalado para preservar o progresso local. Se o Android indicar conflito de assinatura com uma versão de teste, confira a cópia de cada personagem da Campanha na nuvem antes de remover o app de teste. | Marcos 20 e 21 |
 | **Servidor da rede local** | Menu → **Servidor** → digite `ws://IP-DO-PC:2567` → **Usar este servidor** (fica salvo no aparelho; **Voltar ao oficial** limpa). Serve no app e no navegador | Marco 20 |
 | **Desempenho** | Pausa → **Configurações** → **Gráficos**: *Quadros por segundo* (30 economiza bateria), *Resolução* (baixa é mais leve) e o *medidor de desempenho* (fps, p95 e travadas) | Marco 20 |
 

@@ -1583,6 +1583,18 @@ body.toque .botao-habilidade .tecla {
   margin: 0;
 }
 
+.aviso-atualizacao button[hidden] { display: none; }
+
+.apk-oficial {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--destaque);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .dica-atualizacao {
   color: var(--texto-suave);
   font-size: 0.85rem;

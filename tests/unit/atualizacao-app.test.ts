@@ -18,6 +18,15 @@ describe('Release do app', () => {
     expect(lerRelease(release('android-v42'))).toEqual({ versao: 42, urlApk: URL_APK });
   });
 
+  it('aceita o salto da primeira release assinada para uma versão de quatro dígitos', async () => {
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
+    vi.stubEnv('VITE_VERSAO_APP', '770');
+    const urlApk = URL_APK.replace('v42', 'v1068');
+    const dados = { tag_name: 'android-v1068', assets: [{ name: 'dungeons-arena.apk', browser_download_url: urlApk, size: 496204486 }] };
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(Response.json(dados))));
+    expect(await procurarAtualizacao()).toEqual({ versao: 1068, urlApk, bytes: 496204486 });
+  });
+
   it('recusa tag de outro formato, APK de fora e resposta malformada', () => {
     expect(lerRelease(release('v42'))).toBeNull();
     expect(lerRelease(release('android-v42', 'https://exemplo.com/app.apk'))).toBeNull();
@@ -91,5 +100,13 @@ describe('Release do app', () => {
     expect(await procurarAtualizacao()).toEqual({ versao: 42, urlApk: URL_APK });
     get.mockResolvedValueOnce({ ...resposta, headers: { location: 'https://outro/tag/android-v42' } });
     expect(await procurarAtualizacao()).toBeUndefined();
+  });
+
+  it('consulta o endereço oficial se a resposta HTTP 200 ainda não inclui o APK', async () => {
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
+    vi.stubEnv('VITE_VERSAO_APP', '41');
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(Response.json({ tag_name: 'android-v42', assets: [] }))));
+    get.mockResolvedValueOnce({ status: 302, headers: { location: 'https://github.com/brun-after/Dungeons-Arena/releases/tag/android-v42' } });
+    expect(await procurarAtualizacao()).toEqual({ versao: 42, urlApk: URL_APK });
   });
 });
