@@ -25,9 +25,9 @@ it('o menu baixa pelo Android, mostra o progresso e permite tentar novamente apÃ
     if (tag === 'button') botoes.push(el as HTMLButtonElement);
     return el;
   };
-  vi.stubGlobal('document', { createElement: criar });
+  const pagina = Object.assign(new EventTarget(), { createElement: criar, hidden: true });
+  vi.stubGlobal('document', pagina);
   vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
-  vi.stubGlobal('sessionStorage', { getItem: () => null, setItem: vi.fn() });
   vi.stubEnv('VITE_VERSAO_APP', '41');
   vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(Response.json({
     tag_name: 'android-v42',
@@ -41,7 +41,12 @@ it('o menu baixa pelo Android, mostra o progresso e permite tentar novamente apÃ
   })).mockResolvedValueOnce(undefined);
 
   mostrarMenu(criar('main'));
+  expect(fetch).not.toHaveBeenCalled();
+  pagina.hidden = false;
+  pagina.dispatchEvent(new Event('visibilitychange'));
   const botao = await vi.waitUntil(() => botoes.find(e => e.textContent === 'Atualizar'));
+  pagina.dispatchEvent(new Event('visibilitychange'));
+  expect(fetch).toHaveBeenCalledTimes(1);
   expect(plugin.atualizar).not.toHaveBeenCalled();
   botao.dispatchEvent(new Event('click'));
   await vi.waitFor(() => { expect(plugin.atualizar).toHaveBeenCalledWith({ versao: 42 }); });
