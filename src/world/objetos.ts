@@ -229,7 +229,7 @@ export function prazoNoChaoMs(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance
     case 'orbe_efeito':
       return p.orbeMs;
     case 'ouro':
-      return p.ouroMs;
+      return o.prazoMs ?? p.ouroMs;
     case 'orbe_xp':
       return ctx.balance.xp.orbe.prazoMs;
     case 'item': {

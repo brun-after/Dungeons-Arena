@@ -103,7 +103,7 @@ export class Hibernacao {
     const objetos: ObjetoNoMundo[] = [];
     for (const o of estado.objetos) {
       const objetivo = this.prefixoAtivo && o.objetoId.startsWith(this.prefixoAtivo);
-      const temporario = o.ref === 'ultimo_sino' || o.ref?.startsWith('acampamento:') || o.ref === 'errante' || o.objetoId.startsWith('encontro_') || o.objetoId.startsWith('evento-mercador:') || o.ref === SAIDA_MERCADOR || o.ref === REF_NOTURNO;
+      const temporario = o.objetoId.startsWith('saque-party-') || o.ref === 'ultimo_sino' || o.ref?.startsWith('acampamento:') || o.ref === 'errante' || o.objetoId.startsWith('encontro_') || o.objetoId.startsWith('evento-mercador:') || o.ref === SAIDA_MERCADOR || o.ref === REF_NOTURNO;
       const saqueDaMorte = o.tipo === 'item' && o.objetoId.startsWith(PREFIXO_SAQUE_NOTURNO);
       if (!objetivo && !temporario && !saqueDaMorte && !SEMPRE_ACORDADOS.has(o.tipo) && longe(o)) this.bloco(o.x, o.y).objetos.push(o);
       else objetos.push(o);

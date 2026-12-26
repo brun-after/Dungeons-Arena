@@ -261,7 +261,10 @@ it('protege e depois saqueia o acampamento salvo sem abrir sala, inclusive após
   const reiniciado = new CoordenadorDoMundo(p, CONTEUDO);
   vi.spyOn(reiniciado, 'horaDoMundo').mockReturnValue(6 * hora);
   await reiniciado.atualizarAcampamentosAusentes();
-  const saqueado = (await reiniciado.carregar('local:vigia', 1))?.acampamento;
+  const salva = await reiniciado.carregar('local:vigia', 1);
+  expect(salva?.resgates).toHaveLength(1);
+  expect(salva?.resgates?.[0]?.carga[0]?.itens[0]?.qtd).toBe(99);
+  const saqueado = salva?.acampamento;
   if (!saqueado) throw new Error('acampamento');
   expect(saqueado.caixa.itens[0]?.qtd ?? 0).toBeLessThan(99);
   expect(saqueado.selos).toHaveLength(0);

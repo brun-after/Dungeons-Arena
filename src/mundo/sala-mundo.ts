@@ -1,3 +1,4 @@
+import { soltarResgates } from './resgate-saque';
 import { conferirBancas, andarMercadoresDeSaida, partirMercador } from './partida-mercador';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { donoDoAcampamento } from './acampamento';
@@ -163,7 +164,6 @@ export class SalaMundo extends SalaDeSaidas {
   override manterSalaVazia(): boolean {
     return this.estado.objetos.some(o => o.tipo === 'item' && o.objetoId.startsWith(PREFIXO_SAQUE_NOTURNO));
   }
-
   protected override criarPersonagem(_msg: Extract<MensagemCliente, { t: 'entrar' }>, jogadorId: string, entidadeId: EntidadeId, _n: number, identidade: string | null): EntradaDePersonagem {
     const reserva = identidade ? this.reservas.get(identidade) : undefined;
     if (!identidade || !reserva) return { ok: false, motivo: 'personagem_invalido' };
@@ -196,7 +196,6 @@ export class SalaMundo extends SalaDeSaidas {
     if (protecaoMs > 0) aplicarEfeito(this.estado, this.ctx, e, construirEfeito('imune_dano', { duracaoMs: protecaoMs }), { id: e.id, x: e.x, y: e.y }, null, this.eventosDoTick);
     return { ok: true, previa: previaDoPersonagem(e, r.alteracoes, this.ctx.modo.id, this.ctx.balance.versao) };
   }
-
   protected override aoEntrar(s: Sessao): void {
     const p = this.presencas.get(s.entidadeId);
     if (!p) return;
@@ -223,7 +222,6 @@ export class SalaMundo extends SalaDeSaidas {
     });
     if (this.evento) this.avisar(s, { tipo: 'evento', ...this.evento });
   }
-
   protected override aoRemoverSessao(s: Sessao): void {
     this.interromperDesafio(s.entidadeId);
     cancelarTrocaDe(this.social(), s.entidadeId, this.trocas);
@@ -238,7 +236,6 @@ export class SalaMundo extends SalaDeSaidas {
     // Saiu do jogo (sem troca): a progressão fica; a posição volta à vila salva na próxima entrada.
     this.pendencias.push({ tipo: 'gravar', identidade: p.identidade, ficha: p.ficha });
   }
-
   protected override depoisDoTick(): void {
     this.lerEventos();
     if(this.estado.tick%ticksDe(1000)===0) {
@@ -312,7 +309,6 @@ export class SalaMundo extends SalaDeSaidas {
     if (this.lugar.tipo === 'regiao') this.ctx = conferirFocosENoite(this.estado, this.ctx, this.lugar.regiao, this.opcoesMundo.agora());
     else if (this.lugar.tipo === 'covil') conferirSonoDoCovil(this.estado, this.ctx, this.opcoesMundo.agora()); // D-178
   }
-
   protected floraEm(p: Celula): FloraDoLugar | null { return this.regiaoDe(p); }
 
   /** Marco 38 (D-142): os errantes andam, as escoltas são conferidas e as conjurações da Pedra de retorno acabam. */
@@ -381,14 +377,12 @@ export class SalaMundo extends SalaDeSaidas {
     const r = this.lugar.tipo === 'regiao' ? this.lugar.regiao : this.regiaoDoAtlas;
     for (const d of r ? escondidasReveladas(r, e, p.ficha, this.ctx.balance) : []) this.avisar(s, { tipo: 'descoberta', ...d });
   }
-
   protected override aoViajar(s: Sessao, destino: string, pagamento: 'ouro' | 'pergaminho'): void {
     const eu = buscarEntidade(this.estado,s.entidadeId);
     if (s.partida || eu?.sono || eu?.quedaPortal || eu?.bonecoAte) return;
     const motivo = this.viajar(s, destino, pagamento);
     if (motivo) this.avisar(s, { tipo: 'recusa', motivo });
   }
-
   private viajar(s: Sessao, destino: string, pagamento: 'ouro' | 'pergaminho'): MotivoDoMundo | null {
     const e = buscarEntidade(this.estado, s.entidadeId);
     const p = this.presencas.get(s.entidadeId);
@@ -477,7 +471,7 @@ export class SalaMundo extends SalaDeSaidas {
       if (ev.t === 'impacto' && ev.dano > 0) this.encontros.interromperPacto(this.estado, ev.alvoId);
       this.frente.evento(this.estado,ev);
       if (ev.t === 'morreu' && ev.id.startsWith('sino-')) this.frente.morte(ev.id);
-      if (ev.t === 'morreu') this.aoMorrer(ev.id, ev.porId, ev.preset);
+      if (ev.t === 'morreu') this.aoMorrer(ev.id, ev.porId, ev.preset, ev.x, ev.y);
     }
     this.registrarAcampamentosDoTick(); // Marco 44 (15/11/2026, D-178): a fogueira acesa vai para a ficha do dono
   }
@@ -757,13 +751,13 @@ export class SalaMundo extends SalaDeSaidas {
     if (typeof reserva === 'string') this.avisar(s, { tipo: 'recusa', motivo: reserva });
     else this.pedirMercado(p, e, acao, reserva);
   }
-  private aoMorrer(id: EntidadeId, porId: EntidadeId | null, presetDoAbate?: string): void {
+  private aoMorrer(id: EntidadeId, porId: EntidadeId | null, presetDoAbate?: string, x?: number, y?: number): void {
     const p = this.presencas.get(id), e = buscarEntidade(this.estado,id);
     if (p && e?.bolsa && this.lugar.tipo === 'masmorra') {
       p.ficha = fichaAposMorteNaDungeon(p.ficha, e, this.lugar.masmorra.id);
       this.pendencias.push({tipo:'gravar',identidade:p.identidade,ficha:p.ficha});
     }
-    this.contarChefeDaDungeon(id);
+    this.contarChefeDaDungeon(id, x, y);
     if (p) for (const a of p.ficha.missoes.ativas) if (a.contrato && !a.concluidaEm) a.quedas = (a.quedas ?? 0) + 1;
     const abate = abateDeMissao(this.estado, this.ctx, id, porId, presetDoAbate, dono => this.regiaoAtual(dono)?.id ?? null);
     if (!abate) return;
@@ -778,7 +772,7 @@ export class SalaMundo extends SalaDeSaidas {
     }
   }
   /** 08/11/2026 (D-138): o chefe da masmorra caiu: conta mais uma vez para cada um na instância (o XP já foi dado). */
-  private contarChefeDaDungeon(id: EntidadeId): void {
+  private contarChefeDaDungeon(id: EntidadeId, x?: number, y?: number): void {
     if (this.lugar.tipo !== 'masmorra') return;
     const masmorra = this.lugar.masmorra;
     const indice = this.ctx.fase.portaSaida?.bossIndice;
@@ -787,6 +781,11 @@ export class SalaMundo extends SalaDeSaidas {
       const e = buscarEntidade(this.estado, s.entidadeId);
       const p = this.presencas.get(s.entidadeId);
       if (!e?.bolsa || !p) continue;
+      if (x !== undefined && y !== undefined && p.ficha.resgates?.length) {
+        const eventos: import('../core/eventos-simulacao').EventoSimulacao[] = [];
+        soltarResgates(p.ficha.resgates, this.opcoesMundo.agora(), masmorra.id, masmorra.boss, this.estado, x, y, eventos);
+        if (eventos.length) this.transmitirEventos(eventos);
+      }
       p.ficha = fichaAposChefeDaDungeon(p.ficha, e, masmorra.id, masmorra.boss);
       this.pendencias.push({ tipo: 'gravar', identidade: p.identidade, ficha: p.ficha });
     }

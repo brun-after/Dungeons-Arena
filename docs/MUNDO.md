@@ -452,6 +452,9 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
   Sem reforços, um selo neutro se rompe no 60º golpe de uma criatura do nível máximo protegido. Um elemental se rompe no 30º. Criaturas de nível menor podem causar menos desgaste. O círculo diário básico resiste a pelo menos quatro golpes.
   Qualquer magia aprendida permite inscrever selos neutros. Nas abas de ataque e aura, o totem só oferece os elementos das magias de quem inscreve, incluindo runas, fusões e a ultimate atual. Em cada categoria aparecem primeiro as opções com material disponível na mochila ou nos baús que o personagem pode usar.
   Criaturas rompem a proteção, apagam a chama e então saqueiam. Jogadores podem mirar o escudo com ataques básicos e magias. Contra eles o escudo perde metade da resistência por golpe equivalente e os ataques do selo causam o dobro do dano.
+  Depois do saque, os itens e o ouro do baú da party ficam espalhados ao redor do acampamento por duas horas reais. Qualquer jogador pode recolhê-los.
+  Cada dono de baú pessoal saqueado, inclusive em acampamentos mesclados, tem 24 horas reais para aceitar o resgate na taverna. O taverneiro identifica a caverna, o chefe e quantos acampamentos ele guarda. Saques da mesma dimensão se juntam por personagem. Cada lote ainda não aceito vence 24 horas após o respectivo saque.
+  Após o aceite, o diário mostra o prazo de 12 horas reais. Novos saques da mesma dimensão entram na missão em andamento sem renovar o prazo. O chefe do último andar solta os itens e o ouro no chão ao morrer.
   A aura alcança seis células. Fogo queima, gelo reduz a velocidade, veneno envenena, psíquico confunde a
   movimentação, terra enraíza e vento arrasta. Trevas aumenta em 25% o dano dos aliados. Com a aura de
   raio, cada acerto aliado tem 25% de chance de descarregar no alvo e saltar até duas vezes, a até três

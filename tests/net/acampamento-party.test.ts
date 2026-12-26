@@ -2,6 +2,8 @@
 // desfazer a party (cada um leva o que guardou, o acampamento mesclado volta ao lugar), mudar de lugar e levantar.
 
 import { describe, expect, it } from 'vitest';
+import { criarInimigo } from '../../src/entities/fabrica';
+import { diaDoCiclo } from '../../src/mundo/ciclo';
 import { aplicarPatch } from '../../src/arena/patches';
 import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
@@ -394,6 +396,34 @@ describe('acampamento da party', () => {
     membro.acao({ a: 'manter', recurso: 'acender' });
     expect(obter(doAcampamento('fogueira', 'pers-dona')[0], 'fogo').valor).not.toBe(0);
     expect(dono.f.acampamento?.compartilhado?.bau.itens).toEqual([]);
+  });
+
+  it('o saque na fogueira mesclada distribui os resgates e derruba o ouro público no local', () => {
+    const { s, entrar, acampar, doAcampamento, rodar } = montar();
+    const dona = entrar('u1', 'Dona', 'pers-dona'), visita = entrar('u2', 'Visita', 'pers-visita');
+    acampar(dona, 0);
+    acampar(visita, 1);
+    s.definirGrupo('u1', 'g');
+    s.definirGrupo('u2', 'g');
+    dona.interagir(obter(doAcampamento('totem_acampamento', 'pers-dona')[0], 'totem'));
+    dona.acao({ a: 'acampamento', op: 'mesclar', nome: 'Visita' });
+    visita.acao({ a: 'acampamento', op: 'aceitarMescla', nome: 'Dona' });
+    rodar(59 - s.estado.tick % 60);
+    const a = obter(dona.f.acampamento, 'host');
+    const fogo = obter(doAcampamento('fogueira', 'pers-dona')[0], 'fogo');
+    a.dia = diaDoCiclo(1000000, s.ctx.balance.mundo.ciclo);
+    a.circulo = 0;
+    a.acesoAteMs = 0;
+    fogo.valor = -1;
+    a.caixa.ouro = 11;
+    obter(visita.f.acampamento, 'visita').caixa.ouro = 22;
+    obter(a.compartilhado, 'party').bau.ouro = 33;
+    const invasor = criarInimigo(obter(CONTEUDO.presets.get('goblin'), 'goblin'), 'invasor', fogo.x + 1, fogo.y, s.ctx.balance);
+    s.estado.entidades.push(invasor);
+    rodar();
+    expect(dona.f.resgates?.[0]?.carga.map(l => l.ouro)).toEqual([11]);
+    expect(visita.f.resgates?.[0]?.carga.map(l => l.ouro)).toEqual([22]);
+    expect(s.estado.objetos.filter(o => o.objetoId.startsWith('saque-party-'))).toMatchObject([{ tipo: 'ouro', valor: 33, prazoMs: 7200000 }]);
   });
 
   it('a mescla pede o aceite; ao desfazer a party o acampamento volta com o que é dele, e o acesso fica até o dono revogar', () => {
