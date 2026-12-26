@@ -89,7 +89,7 @@ jobs:
           else
             ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease --no-daemon
             test -s app/build/outputs/apk/release/app-release-unsigned.apk
-            cp app/build/outputs/apk/debug/app-debug.apk ../dungeons-arena.apk
+            cp app/build/outputs/apk/debug/app-debug.apk ../dungeons-arena-teste.apk
           fi
 
       - name: Testar a conferência do APK sem acessar a chave oficial
@@ -98,17 +98,17 @@ jobs:
         run: |
           ferramentas="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
           ferramentas="$(dirname "$ferramentas")"
-          "$ferramentas/apksigner" verify --verbose --print-certs dungeons-arena.apk > certificado.txt
+          "$ferramentas/apksigner" verify --verbose --print-certs dungeons-arena-teste.apk > certificado.txt
           grep -Fx 'Number of signers: 1' certificado.txt
           digest="$(awk '/ certificate SHA-256 digest: / {print tolower($NF)}' certificado.txt | sort -u)"
           [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
-          "$ferramentas/aapt" dump badging dungeons-arena.apk > pacote.txt
+          "$ferramentas/aapt" dump badging dungeons-arena-teste.apk > pacote.txt
           grep -F "package: name='io.github.brunafter.dungeonsarena' versionCode='${VERSAO_APP}' versionName='1.0.${VERSAO_APP}'" pacote.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.PUBLICAR == 'true' && 'apk-para-assinar' || 'dungeons-arena-apk' }}
-          path: ${{ env.PUBLICAR == 'true' && 'sem-assinatura.apk' || 'dungeons-arena.apk' }}
+          name: ${{ env.PUBLICAR == 'true' && 'apk-para-assinar' || 'dungeons-arena-teste' }}
+          path: ${{ env.PUBLICAR == 'true' && 'sem-assinatura.apk' || 'dungeons-arena-teste.apk' }}
           if-no-files-found: error
           retention-days: ${{ env.PUBLICAR == 'true' && 1 || 30 }}
 
@@ -164,4 +164,4 @@ jobs:
           gh release create "android-v${VERSAO_APP}" dungeons-arena.apk \
             --repo "$GITHUB_REPOSITORY" --target "${GITHUB_SHA}" --latest \
             --title "Dungeons Dimensions · Android 1.0.${VERSAO_APP}" \
-            --notes "No celular, instale dungeons-arena.apk. Nas próximas versões, toque em Atualizar no menu do jogo e confirme no Android. Se você usa um APK de teste, primeiro envie cada personagem da Campanha para a nuvem e confira o progresso salvo. Só então remova a versão de teste e instale a oficial."
+            --notes "Toque em Atualizar no menu e confirme no Android. Se o jogo antigo não oferecer a atualização, abra dungeons-arena.apk e escolha Atualizar. Você pode pular versões oficiais sem desinstalar. Se usa um APK de teste com assinatura diferente, confira primeiro o backup de cada personagem da Campanha na nuvem antes de remover a versão de teste."

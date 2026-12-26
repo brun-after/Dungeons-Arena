@@ -2382,6 +2382,16 @@ O botão **Atualizar** no menu inicia o download no cache privado. O plugin Andr
 e abre o instalador do sistema. O jogador confirma a atualização. A primeira troca de um APK de teste pelo oficial
 continua exigindo a migração acima. A chave é permanente e o script de criação não deve ser repetido.
 
+**Revisão de 26/12/2026.** A atualização usa o APK completo e aceita saltar versões oficiais. O menu volta a
+consultar ao retomar, a cada cinco minutos e antes de baixar. A busca manual também fica em Tutoriais e updates.
+Se a consulta manual ou o download falhar, o navegador pode abrir o mesmo link oficial do QR. O instalador do
+Android continua responsável pela confirmação. Não remova uma instalação oficial para atualizar.
+
+O plugin guarda o download parcial por versão no cache privado. Para retomar, pede o restante com `Range` e
+`If-Range`, confere o ETag forte e os limites da resposta e recomeça se o arquivo mudou. O tempo limite é por
+inatividade da conexão. A validação de pacote, versão e certificado vale também para o APK recuperado do cache.
+Ao iniciar, o jogo libera os APKs de versões já instaladas. O cache pode ser removido pelo próprio Android.
+
 ## D-089 — Identidade do Aventureiro, do Mago e do Arqueiro (marco 22, 23/10/2026)
 
 **Contexto.** O Guerreiro (fúria, aura, cura ao abater) e o Necromante (servos) têm mecânicas marcantes. As outras três

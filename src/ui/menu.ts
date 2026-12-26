@@ -61,6 +61,7 @@ export function mostrarMenu(raiz: HTMLElement): void {
   tela.append(pesquisa);
   // Marco 20: servidor da rede local escolhido neste aparelho (o app Android não tem barra de endereço).
   tela.append(criarCampoServidor());
+  raiz.append(tela);
   // Marco 21 (D-088): no app, a versão instalada e o aviso quando há APK mais novo.
   const versao = versaoDoApp();
   if (ehAppNativo() && versao > 0) {
@@ -68,17 +69,26 @@ export function mostrarMenu(raiz: HTMLElement): void {
     rotulo.className = 'versao-app';
     rotulo.textContent = t('app.versao', { versao: `1.0.${versao}` });
     tela.append(rotulo);
+    let aviso: ReturnType<typeof criarAvisoDeAtualizacao> | undefined;
     let consultando = false;
     function retomar(): void {
-      if (consultando || document.hidden) return;
+      if (!tela.isConnected) {
+        document.removeEventListener('visibilitychange', retomar);
+        clearInterval(intervalo);
+        return;
+      }
+      if (consultando || document.hidden || aviso?.ocupado) return;
       consultando = true;
       void procurarAtualizacao().then(nova => {
         consultando = false;
         if (nova) {
-          tela.prepend(criarAvisoDeAtualizacao(nova));
-          document.removeEventListener('visibilitychange', retomar);
-          clearInterval(intervalo);
-        } else if (nova === undefined) {
+          if (aviso) aviso.oferecer(nova);
+          else {
+            aviso = criarAvisoDeAtualizacao(nova);
+            tela.prepend(aviso.elemento);
+          }
+        }
+        if (nova === undefined && !aviso) {
           rotulo.textContent = t('atualizacao.consultarGuias');
         } else {
           rotulo.textContent = t('app.versao', { versao: `1.0.${versao}` });
@@ -89,5 +99,4 @@ export function mostrarMenu(raiz: HTMLElement): void {
     const intervalo = setInterval(retomar, 5 * 60_000);
     retomar();
   }
-  raiz.append(tela);
 }

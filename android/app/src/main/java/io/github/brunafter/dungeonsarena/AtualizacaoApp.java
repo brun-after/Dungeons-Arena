@@ -32,6 +32,20 @@ public class AtualizacaoApp extends Plugin {
     private boolean esperandoPermissao;
     private File pronto;
 
+    @Override
+    public void load() {
+        Context app = getContext().getApplicationContext();
+        executor.execute(() -> {
+            try {
+                PackageInfo instalado = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
+                DownloadApk.limparCache(new File(app.getCacheDir(), "atualizacao"),
+                    PackageInfoCompat.getLongVersionCode(instalado), 0);
+            } catch (PackageManager.NameNotFoundException | SecurityException e) {
+                // A limpeza também ocorre antes de baixar.
+            }
+        });
+    }
+
     @PluginMethod
     public void atualizar(PluginCall call) {
         getActivity().runOnUiThread(() -> {
@@ -109,6 +123,14 @@ public class AtualizacaoApp extends Plugin {
                     pronto = apk;
                     if (emPrimeiroPlano) abrirInstalador();
                 });
+            } catch (DownloadApk.SemEspaco e) {
+                getActivity().runOnUiThread(() -> {
+                    if (pendente == call) concluir().reject("Espaço insuficiente para baixar o APK.", "ESPACO");
+                });
+            } catch (AssinaturaDiferente e) {
+                getActivity().runOnUiThread(() -> {
+                    if (pendente == call) concluir().reject("A assinatura do app instalado é diferente.", "ASSINATURA");
+                });
             } catch (IOException e) {
                 getActivity().runOnUiThread(() -> {
                     if (pendente == call) concluir().reject("Falha ao baixar o APK.", "DOWNLOAD");
@@ -122,7 +144,7 @@ public class AtualizacaoApp extends Plugin {
     }
 
     @SuppressWarnings("deprecation")
-    private static File preparar(Context app, int versao, IntConsumer progresso) throws IOException, PackageManager.NameNotFoundException {
+    private static synchronized File preparar(Context app, int versao, IntConsumer progresso) throws IOException, PackageManager.NameNotFoundException {
         PackageManager pm = app.getPackageManager();
         int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
         PackageInfo instalado = pm.getPackageInfo(app.getPackageName(), flags);
@@ -131,19 +153,21 @@ public class AtualizacaoApp extends Plugin {
         File pasta = new File(app.getCacheDir(), "atualizacao");
         if (!pasta.isDirectory() && !pasta.mkdirs()) throw new IOException();
         File apk = new File(pasta, "android-v" + versao + ".apk");
-        File[] anteriores = pasta.listFiles();
-        if (anteriores != null) {
-            for (File arquivo : anteriores) if (!arquivo.equals(apk)) arquivo.delete();
-        }
+        DownloadApk.limparCache(pasta, PackageInfoCompat.getLongVersionCode(instalado), versao);
         // Ao cancelar o instalador e tentar outra vez, reaproveita só um APK conferido de novo.
         if (apk.isFile()) {
-            if (confere(instalado, pm.getPackageArchiveInfo(apk.getPath(), flags), versao)) return apk;
+            PackageInfo cache = pm.getPackageArchiveInfo(apk.getPath(), flags);
+            if (pacoteCorreto(instalado, cache, versao) && mesmaAssinatura(instalado, cache)) return apk;
             if (!apk.delete()) throw new IOException();
         }
-        File parcial = File.createTempFile("baixando-", ".apk", pasta);
+        File parcial = new File(pasta, "android-v" + versao + ".parcial.apk");
+        // Uma falha de rede preserva o trecho recebido. Depois da transferência, qualquer
+        // falha de validação descarta o arquivo antes da próxima tentativa.
+        DownloadApk.baixar(versao, parcial, progresso);
         try {
-            DownloadApk.baixar(versao, parcial, progresso);
-            if (!confere(instalado, pm.getPackageArchiveInfo(parcial.getPath(), flags), versao)) throw new SecurityException();
+            PackageInfo novo = pm.getPackageArchiveInfo(parcial.getPath(), flags);
+            if (!pacoteCorreto(instalado, novo, versao)) throw new SecurityException();
+            if (!mesmaAssinatura(instalado, novo)) throw new AssinaturaDiferente();
             if (Thread.currentThread().isInterrupted() || !parcial.renameTo(apk)) throw new IOException();
             return apk;
         } finally {
@@ -151,9 +175,14 @@ public class AtualizacaoApp extends Plugin {
         }
     }
 
-    private static boolean confere(PackageInfo instalado, PackageInfo novo, int versao) {
-        if (novo == null || !instalado.packageName.equals(novo.packageName)
-            || PackageInfoCompat.getLongVersionCode(novo) != versao) return false;
+    private static final class AssinaturaDiferente extends SecurityException {}
+
+    private static boolean pacoteCorreto(PackageInfo instalado, PackageInfo novo, int versao) {
+        return novo != null && instalado.packageName.equals(novo.packageName)
+            && PackageInfoCompat.getLongVersionCode(novo) == versao;
+    }
+
+    private static boolean mesmaAssinatura(PackageInfo instalado, PackageInfo novo) {
         Signature[] atuais = assinantes(instalado);
         return atuais != null && atuais.length > 0 && Arrays.equals(atuais, assinantes(novo));
     }

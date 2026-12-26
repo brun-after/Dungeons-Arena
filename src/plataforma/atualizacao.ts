@@ -1,7 +1,7 @@
 // Aviso de versão nova do app Android (marco 21, 23/10/2026, D-088). O APK leva o número da execução do workflow
 // (VITE_VERSAO_APP); a Release mais recente do GitHub se chama `android-vN` e traz o APK. Ao abrir o menu, o app
 // consulta a API pública do GitHub (sem conta, sem dado do jogador) e, se houver versão maior, mostra o
-// aviso. Só o plugin nativo baixa o APK e abre a confirmação do Android.
+// aviso. O plugin nativo baixa e valida o APK. O jogador também pode abrir o link oficial no navegador.
 
 import type { PluginListenerHandle } from '@capacitor/core';
 import { ehAppNativo } from './nativo';
@@ -12,6 +12,7 @@ const RELEASES = 'https://github.com/brun-after/Dungeons-Arena/releases/';
 export interface VersaoPublicada {
   versao: number;
   urlApk: string;
+  bytes?: number;
 }
 
 /** A versão deste APK (0 fora do app ou num build local sem número). */
@@ -36,8 +37,11 @@ export function lerRelease(json: unknown): VersaoPublicada | null {
   if (!publicada || !Array.isArray(r.assets)) return null;
   for (const a of r.assets as unknown[]) {
     if (typeof a !== 'object' || a === null) continue;
-    const { name, browser_download_url: url } = a as { name?: unknown; browser_download_url?: unknown };
-    if (name === 'dungeons-arena.apk' && url === publicada.urlApk) return publicada;
+    const { name, browser_download_url: url, size } = a as { name?: unknown; browser_download_url?: unknown; size?: unknown };
+    if (name === 'dungeons-arena.apk' && url === publicada.urlApk) {
+      if (typeof size === 'number' && Number.isSafeInteger(size) && size > 0) publicada.bytes = size;
+      return publicada;
+    }
   }
   return null;
 }
@@ -53,7 +57,10 @@ async function consultarPublicacao(): Promise<VersaoPublicada | null> {
     const resposta = await fetch(API_ULTIMA, {
       cache: 'no-store', signal: AbortSignal.timeout(5000), headers: { Accept: 'application/vnd.github+json' },
     });
-    if (resposta.ok) return lerRelease(await resposta.json());
+    if (resposta.ok) {
+      const publicada = lerRelease(await resposta.json());
+      if (publicada) return publicada;
+    }
   } catch { /* Tenta o endereço público pelo Android. */ }
   const { CapacitorHttp } = await import('@capacitor/core');
   const { status, headers } = await CapacitorHttp.get({
@@ -71,6 +78,13 @@ export async function procurarAtualizacao(): Promise<VersaoPublicada | null | un
   const publicada = await consultarPublicacao().catch(() => null);
   if (!publicada) return undefined;
   return atualizacaoDisponivel(versaoDoApp(), publicada);
+}
+
+/** Mesmo link estável do QR. Nunca usa uma URL recebida da API como destino do navegador. */
+export async function abrirApkOficial(): Promise<void> {
+  if (!ehAppNativo() || !versaoDoApp()) throw new Error('App indisponível');
+  const { Browser } = await import('@capacitor/browser');
+  await Browser.open({ url: RELEASES + 'latest/download/dungeons-arena.apk' });
 }
 
 interface AtualizacaoApp {
