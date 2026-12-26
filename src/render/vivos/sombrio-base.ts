@@ -32,6 +32,8 @@ export function definirDetalhe(f: number): void {
   detalhe = Math.max(0.15, Math.min(1, f));
 }
 export const seg = (n: number, minimo = 6) => Math.max(minimo, Math.round(n * detalhe));
+/** 26/12/2026 (D-250): a peça é para o jogo (e não para o retrato dos menus nem para o atlas, no detalhe cheio)? */
+export const paraOJogo = (): boolean => detalhe < 1;
 export function esfera(r: number, ls: number, as: number, ...resto: number[]): THREE.SphereGeometry {
   return new THREE.SphereGeometry(r, seg(ls), seg(as, 4), ...resto);
 }
