@@ -216,7 +216,7 @@ export function iniciarAcao(
     if (substituiBasico) cancelar(ator, estado, 'substituido', saida);
     return true;
   }
-  if (recargaRestante(estado, ator.id, chaveDoBasico(ator, hab.id)) > 0) return recusar('recarga');
+  if (recargaRestante(estado, ator.id, chaveDoBasico(ator, hab.id)) > 0) return recusar(ator.flechasProntas?.some((f) => f.id === hab.id) ? 'na_corda' : 'recarga');
   const circ = ultimate ? undefined : pedidoDeCirculo(estado, ctx, ator, hab, alvoPedido, saida); if (circ === true) return true; if (circ) alvoPedido = circ; // D-215: liberar, ou o golpe no círculo
   const perfil = perfilPara(ctx, ator, hab);
   const principal = custoDaHabilidade(ctx, ator, hab);
@@ -451,7 +451,7 @@ export function processarAcoes(estado: EstadoJogo, ctx: ContextoSimulacao, saida
   for (const ator of ordemRotativa(estado.entidades, estado.tick)) {
     if (ator.retornoCelestial) expirarRetorno(ator, estado.tick, saida);
     if (ator.fortaleza) processarFortaleza(estado, ator, saida);
-    if (ator.flechasProntas) limparPreparo(ator);
+    if (ator.flechasProntas) limparPreparo(estado, ator);
     if (ator.miraPrecisao) conferirMira(estado, ator, habilidadeDoAtor(ctx, ator, ator.miraPrecisao.habilidadeId, estado.tick));
     if (ator.miraChuva) {
       const hab = habilidadeDoAtor(ctx, ator, 'chuva_de_flechas', estado.tick);
@@ -768,7 +768,8 @@ function lancar(
       const tiros = lancarProjetil(estado, ator, pronto.hab, acaoId, fonteTiro, tiro ? pontaDoTiro(ator, tiro) : alvo ? celulaOcupada(alvo) : mira, saida, tiro ? { x: ator.px, y: ator.py } : partida, carregado ? { alcance: alcanceCarregado(ctx, ator, alcance) } : null, multiplos);
       const principal = tiros[0];
       if (mistura && principal) {
-        principal.pontaArqueiro = mistura;
+        const presa = tiro ? tiro.alvoId : alvo?.id;
+        principal.pontaArqueiro = presa ? { ...mistura, presa } : mistura;
         if (seguePelaLinha(mistura)) {
           principal.atravessa = true;
           if (!tiro) esticarVoo(principal, alcance + FOLGA);

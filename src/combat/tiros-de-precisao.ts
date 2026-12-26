@@ -9,7 +9,7 @@ import { buscarEntidade, type EstadoJogo, type Projetil } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { vivo, type Entidade } from '../entities/entidade';
 import { vizinhosDe } from '../entities/vizinhanca';
-import { podeAtingir } from '../modos/relacao';
+import { podeAtingir, podeFerir, type Lado } from '../modos/relacao';
 import { atravessavelPorTiro } from '../world/fase';
 import type { FonteDeDano } from './dano';
 import { efeitosProprios, pontaDe, type Ponta, type PontaArqueiro } from './flechas';
@@ -54,6 +54,10 @@ export const seguePelaLinha = (p: PontaArqueiro): boolean => p.tiro?.forma === '
 export const habDoTiro = (h: Habilidade | undefined, p: Projetil): Habilidade | undefined =>
   h?.precisao?.toque && p.pontaArqueiro?.tiro ? { ...h, formulaDano: h.precisao.toque } : h;
 
+/** D-253 (26/12/2026): a árvore quieta em que ninguém mirou não segura a flecha com ponta de skill. */
+export const troncoNoCaminho = (ctx: ContextoSimulacao, p: Projetil, dono: Lado, e: Entidade): boolean =>
+  !!p.pontaArqueiro && !!e.arvore && p.pontaArqueiro.presa !== e.id && !podeFerir(dono, e, ctx.modo);
+
 /** O primeiro na largura da linha, pela posição do corpo (o que a tela mostra). */
 export function alvoNaLinha(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil): Entidade | null {
   const dono = buscarEntidade(estado, p.donoId) ?? { id: p.donoId, equipe: p.equipeDono };
@@ -63,7 +67,7 @@ export function alvoNaLinha(estado: EstadoJogo, ctx: ContextoSimulacao, p: Proje
   for (const e of vizinhosDe(estado, Math.round(p.x), Math.round(p.y), 2)) {
     if (e.id === p.donoId || !vivo(e) || p.atingidos.includes(e.id)) continue;
     const d = Math.hypot(e.px - p.x, e.py - p.y);
-    if (d > largura || d > menor || (d === menor && melhor && melhor.id <= e.id) || !podeAtingir(dono, e, ctx.modo)) continue;
+    if (d > largura || d > menor || (d === menor && melhor && melhor.id <= e.id) || !podeAtingir(dono, e, ctx.modo) || troncoNoCaminho(ctx, p, dono, e)) continue;
     melhor = e;
     menor = d;
   }

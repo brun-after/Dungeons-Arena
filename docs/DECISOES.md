@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.21 · **Data:** 26/12/2026
+**Versão:** 2.22 · **Data:** 26/12/2026
 
 > **Histórico**
+> - **2.22 (26/12/2026)** — D-253. A Linha do Espelho nasce junto do Arqueiro, entre ele e o alvo ou para onde o mouse aponta, com visual novo, sem células. A mira das skills de classe segue o mouse e não para em objetos do campo. A recarga delas só começa depois dos básicos modificados.
 > - **2.21 (26/12/2026)** — D-251. O Arqueiro mira com o botão preso e solta para atirar; cada skill de classe tem um tiro próprio, que absorve o que está na corda. O kit inicial ganha a Flecha herdeira e o Feixe polar; o X dobra os projéteis; e qualquer arma na mão dele ataca de longe.
 > - **2.20 (26/12/2026)** — D-252. Todas as skins atacam conforme a arma equipada, cada uma do jeito dela. O Mágico ganha bengala, varinha e cartas, que só aparecem no golpe.
 > - **2.19 (26/12/2026)** — D-250. As skins Sombra Rubra e Muse Elf caem de 259 e 181 mil para 32 e 28 mil triângulos no jogo, com o cabelo em folhas contínuas e pintadas. A Muse Elf ganha um rosto de elfa, no jogo e no retrato.
@@ -7014,6 +7015,72 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
+## D-253 — A Linha do Espelho perto do Arqueiro, a mira no mouse e a recarga que espera (26/12/2026)
+
+**Pedido.** O X tinha um visual pobre, com o desenho das células, que não combinava com o jogo. E nascia longe, do lado
+oposto ao alvo: para usá-lo, era preciso recuar até lá. A mira das skills de classe só obedecia ao direcional.
+
+**Onde a linha nasce** (`combat/linha-do-espelho.ts → lugarDoEspelho`).
+
+- A 1,2 célula do Arqueiro (antes, 4). Em combate, entre ele e o alvo; sem alvo escolhido, entre ele e quem o persegue mais
+  de perto. Com o alvo colado, encurta para a metade da distância e continua no meio dos dois.
+- Fora de combate, para onde o mouse aponta, mesmo com um alvo escolhido. Sem mouse no mapa (celular), vale o alvo
+  escolhido e, sem ele, o direcional ou a frente do corpo.
+- Quem decide é a simulação: o cliente só manda o rumo do mouse no comando `movimentoClasse`, que já existia.
+- A faixa que dobra os tiros tem 0,6 célula de fundo (antes, 1), para o par nascer junto do véu. O comprimento (4 células),
+  a duração, a recarga e os 60% de cada projétil não mudam.
+
+**A mira no mouse** (`combat/mira-de-precisao.ts → guiarMira`, `ui/guia-da-mira.ts`).
+
+- Com o botão preso, o mouse que se mexe leva a linha na hora para onde ele aponta, e ela fica lá sem grudar em ninguém.
+  Parado, ela continua seguindo o alvo.
+- O direcional em uso ganha do mouse. Solto, o mouse só volta a valer quando se mexer de novo. O direcional que já estava
+  preso ao começar continua só fazendo andar, então dá para correr para um lado e mirar com o mouse para outro.
+- O toque rápido segue atirando no alvo: o mouse só toma a linha depois de 0,2 s.
+- O comando novo é `guiarMira`, no máximo 20 por segundo e só quando o ângulo muda 1°. O último rumo sai junto com o tiro. A
+  linha desenhada desliza entre um rumo e o seguinte.
+
+**O visual** (`render/arqueiro/espelho.ts`, `cena3d/veu-do-espelho3d.ts`). O Arqueiro risca no chão um arco de prata, com a
+barriga para o alvo e a corda do lado dele. Dele se ergue um véu de luar líquido, alto no meio e baixo nas pontas, que se
+desfia em cima; um passo à frente vai o reflexo do véu, porque um vira dois. Cada tiro que passa abre uma onda, faz a corda
+vibrar e sai em par. No fim, o véu se desfaz em grãos acesos.
+
+- O arco tem uma razão além da forma: um painel reto, visto de lado, some na câmera do jogo.
+- Quando o véu fica entre a câmera e o Arqueiro, ele enfraquece para o corpo continuar à vista.
+- O véu é um shader só, preparado com a cena (`programas3d.ts`). A cena 2D de reserva desenha uma cortina com o pincel.
+- Conferir em `?bench=mundo&classe=arqueiro&espelho=1`, com `&giro=<graus>` ou `&giro=todos` (os oito rumos).
+
+**A recarga espera os básicos** (`combat/flechas.ts`, pedido do mesmo dia). A recarga corria enquanto as pontas ainda estavam na
+corda, e a skill voltava antes de o jogador gastá-las.
+
+- Enquanto houver ponta na corda, a skill fica presa. A recarga começa quando a última sai, num básico ou absorvida por
+  outra skill.
+- Sem uso pelo dobro da recarga (`precisao.prazoEmRecargas`), as pontas caem e a skill volta pronta, sem outra espera.
+- Quem morre, muda de lugar no Mundo ou esquece a skill perde as pontas e fica só com a recarga normal.
+- A trava usa o próprio `recargas`, com o prazo no lugar do fim: a barra, a predição, os robôs e a rede não precisam saber da
+  regra. Na barra, o botão mostra os disparos que faltam, e usar antes da hora explica o motivo (`na_corda`).
+- A Chuva de flechas não modifica os básicos, então a recarga dela segue como era. Nenhuma outra classe tem skills assim.
+
+**A flecha não para no que há no campo** (`combat/projeteis.ts`, `combat/tiros-de-precisao.ts`). O tiro da mira parava no primeiro
+barril, erva, minério ou arbusto, e em qualquer árvore perto da linha. Agora a flecha com ponta de skill (o tiro da mira e o
+básico modificado) quebra e colhe o que há no caminho e segue até o inimigo. A árvore quieta só a segura se foi ela a
+mirada. Paredes, rochedos, penhascos e o escudo de um acampamento continuam parando o tiro. O básico comum não mudou.
+
+**Medido** (`npm run balancear:hordas`, Normal, equipamento raro, barra cheia, 24 hordas por ponto). O robô abre a linha com o
+alvo ao alcance e atira por ela, sem precisar recuar. Abates por minuto do Arqueiro:
+
+| Nível | Horda de 5 | Horda de 7 |
+|---|---|---|
+| 10 | 19,5 | 19,6 |
+| 30 | 26,2 | 26,0 |
+| 50 | 26,6 | 27,9 |
+| 70 | 27,5 | 30,3 |
+| **Média** | **24,9** | **25,9** |
+
+A média geral é 25,4. Só com a linha nova ela era 26,3: fazer a recarga esperar custou 3,2%. Os 29,5 da D-251 são
+de antes dos 55% de dano por impacto que entraram na mesma entrega. Nenhuma morte. As metas do `npm run balancear` seguem
+pausadas a pedido do usuário.
+
 ## D-251 — A mira de precisão e tudo vira flecha (26/12/2026)
 
 **Problema.** As skills de classe do Arqueiro golpeavam na hora e preparavam o básico (D-247), mas o golpe era quase o mesmo
@@ -7063,8 +7130,8 @@ atingido" é um dado da skill (`estouro`), e qualquer outra pode usá-lo.
 
 **Linha do Espelho** (`combat/linha-do-espelho.ts`), o X no lugar da Camuflagem.
 
-- Encanta 4 células em fila, atravessadas, a 4 células do Arqueiro: do lado oposto ao alvo, no mesmo sentido do Salto para
-  Trás; sem alvo, à frente. Dura 8 s (10 s a partir do nível 30), e cada Arqueiro tem uma.
+- Encanta uma faixa de 4 células, atravessada. (A D-253 mudou o lugar e o desenho: aqui ela nascia a 4 células, do lado
+  oposto ao alvo.) Dura 8 s (10 s a partir do nível 30), e cada Arqueiro tem uma.
 - O projétil dele ou de um aliado que passa por ela vira dois, cada um com 60% da força. A aparência e o rumo não mudam, e
   cada projétil se dobra uma vez só, mesmo com duas linhas no caminho.
 - A poção de camuflagem continua igual.

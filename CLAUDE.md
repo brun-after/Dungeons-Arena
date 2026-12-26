@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.46 · **Data:** 26/12/2026
+**Versão:** 0.47 · **Data:** 26/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -60,6 +60,10 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - **Mira de precisão do Arqueiro** (D-251): segurar, mover a linha e soltar é `combat/mira-de-precisao.ts`; o que o tiro faz sai
   de `skills.json → precisao.forma` (`combat/tiros-de-precisao.ts`), nunca do id. Zere `miraPrecisao` com null. "Estoura no
   primeiro atingido" é o campo `estouro`. O X é `combat/linha-do-espelho.ts`: cada projétil se dobra uma vez só.
+  D-253: a linha é conduzida pelo alvo, pelo direcional ou pelo mouse (`guiarMira`, `ui/guia-da-mira.ts`), e o direcional em
+  uso ganha. O X nasce perto, entre ele e o alvo em combate ou no rumo do mouse fora dele (`lugarDoEspelho`); o véu é
+  `cena3d/veu-do-espelho3d.ts`, sobre o arco de `render/arqueiro/espelho.ts` (`&espelho=1&giro=todos`). A recarga espera as
+  pontas da corda (`combat/flechas.ts`): quem as tira passa por `largarPontas`, nunca apaga `flechasProntas` direto.
 - **Tudo vira flecha** (D-251): o golpe da arma na mão do Arqueiro é o derivado `arremesso_<golpe>`, criado de
   `armas.json → arremesso`; pergunte por `golpeNasMaosDe`, nunca pela classe. Só armas de perto, cajados (aura, de ponta para o
   alvo, com a arma na mão) e tomos (flecha) mudam. Desenho em `render/arqueiro/`, um só para o 3D e o 2D; conferir em

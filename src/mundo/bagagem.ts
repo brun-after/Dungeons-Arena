@@ -94,6 +94,8 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
   const prefixo = `${e.id}_`;
   const recargas: Record<string, number> = {};
   for (const [chave, fim] of Object.entries(estado.recargas)) if (chave.startsWith(prefixo) && fim > base) recargas[chave.slice(prefixo.length)] = fim - base;
+  // D-253: a ponta da corda não viaja; a recarga da skill, que esperava por ela, começa na saída.
+  for (const f of e.flechasProntas ?? []) if (recargas[f.id] !== undefined && f.recarga >= 0) recargas[f.id] = f.recarga;
   const origem = (id: EntidadeId) => (id === e.id ? e.id : daComitiva.has(id) ? id : ORIGEM_DE_FORA);
   const mc = e.movimentoClasse;
   const cargas: Record<string, number[]> = {};

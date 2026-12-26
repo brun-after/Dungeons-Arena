@@ -76,7 +76,7 @@ export interface Balance {
        * inteiro (o tiro pleno); `soltarMs` é a preparação de quem já segurou e `lentidaoPct`, o freio dela. A linha gira a
        * `giroGrausPorS` na mão e segue o alvo a `seguirGrausPorS`; o direcional só a assume `toleranciaGraus` fora do rumo de
        * antes, e solto ela gruda no inimigo a até `grudeGraus`. `largura` (células) é o corpo do tiro, `absorvidoPct` o que
-       * sobra da ponta absorvida em quem não é o alvo, `herancaMs` a memória do último elemento, `correnteRaio` o da corrente.
+       * sobra da ponta absorvida em quem não é o alvo, `herancaMs` a memória do último elemento, `prazoEmRecargas` quantas recargas a ponta espera na corda, `correnteRaio` o da corrente.
        * O olho solta uma onda a cada `ondaACada` células, com `ondaPct` do dano; a corda cheia dá `alcanceDaCarga` células.
        */
       precisao: typeof balanceJson.ajustesClasses.arqueiro.precisao };

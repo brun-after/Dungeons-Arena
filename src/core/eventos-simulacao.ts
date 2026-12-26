@@ -23,6 +23,8 @@ export type FaseDaTecnomagia =
   | 'vestiu' | 'plantou' | 'encaixou' | 'desmontou' | 'quebrou' | 'venceu' | 'guardou' | 'consertou' | 'bloqueou' | 'segurou' | 'triturou'
   | 'montou' | 'entrou' | 'saiu' | 'chamou' | 'pediu' | 'saltou' | 'desabou';
 export type MotivoRecusa =
+  /** D-253: a ponta da skill ainda está na corda do Arqueiro. */
+  | 'na_corda'
   | 'nadando'
   /** D-188: o Aventureiro com as três feras cansadas não usa skill de classe. */
   | 'sem_companheiro'
