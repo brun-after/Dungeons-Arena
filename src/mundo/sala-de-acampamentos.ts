@@ -27,6 +27,7 @@ import { aceitarMescla, convidarMescla, levantarAcampamento, mudarAcesso, partyN
 import type { MotivoDoMundo } from './avisos';
 import { largarItem, largarPerto } from '../world/objetos';
 import type { ItemNaMochila } from '../entities/entidade';
+import { expirarEspalhados, registrarColetaDoSaque } from './saque-compartilhado';
 import { atingirDefesa, defenderAcampamento, simularAusencia } from './saques';
 import { acenderAcampamento, montarAcampamento, donoDoAcampamento } from './acampamento';
 import { acampamentoValido, acampamentosValidos, type CaixaAberta, avisoDaCaixa, garantirAcampamento, registrarAcampamentos, sincronizarBarracas } from './acampamento-sala';
@@ -75,7 +76,9 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       const ativos = acampamentosValidos(anterior.ficha, this.opcoesMundo.agora());
       delete ficha.acampamento;
       ficha.acampamentos = ativos;
+      ficha.resgates = anterior.ficha.resgates ??= [];
     }
+    ficha.resgates ??= [];
     const registro = { identidade, ficha, salas: anterior?.salas ?? new Map<string, symbol>() };
     for (const a of acampamentosValidos(ficha, this.opcoesMundo.agora())) {
       if (this.lugar.tipo === 'mundo' || (this.lugar.tipo === 'regiao' && this.lugar.regiao.id === a.regiao)) registro.salas.set(a.regiao, this.chaveDaSala);
@@ -233,6 +236,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   protected registrarAcampamentosDoTick(): void { this.registrarMontagem(this.eventosDoTick); }
 
   protected override transmitirEventos(lista: EventoSimulacao[]): void {
+    registrarColetaDoSaque(this.estado, lista);
     if (!lista.some(ev => ev.t === 'itemDoSelo')) {
       super.transmitirEventos(lista);
       return;
@@ -739,6 +743,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       return { chave: j.chave, conta, social: conta && (this.opcoesMundo.contaSocial?.(conta) ?? conta) };
     });
     soltarLobos(this.estado);
+    expirarEspalhados(this.estado, this.opcoesMundo.agora());
     const pulsos: typeof this.eventosDoTick = [];
     const agora = this.opcoesMundo.agora();
     for (const fogo of this.estado.objetos.filter(o => o.tipo === 'fogueira' && o.ref?.startsWith('acampamento:'))) {
@@ -747,17 +752,18 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       const registro = this.acampados.get(donoDoAcampamento(fogo));
       const a = f && registro?.salas.get(r.id) === this.chaveDaSala && acampamentoValido(f, agora, r.id);
       if (a) {
+        const rede = { dono: donoDoAcampamento(fogo), registros: this.acampados, salvar: this.opcoesMundo.gravarAcampamentosAusentes };
         a.nivelFogueira ??= f.personagem.nivel;
-        if (a.simuladoAteMs !== undefined && agora - a.simuladoAteMs > 2000) simularAusencia(a, agora, donoDoAcampamento(fogo), r, this.ctx, fogo);
+        if (a.simuladoAteMs !== undefined && agora - a.simuladoAteMs > 2000) simularAusencia(a, agora, donoDoAcampamento(fogo), r, this.ctx, fogo, registro.ficha.resgates ??= [], rede);
         if (fogo.valor > this.estado.tick && a.acesoAteMs <= agora) fogo.valor = -1;
         a.nivelFogueira = this.nivelDoAcampamento(registro.identidade) ?? a.nivelFogueira;
         const conta = contaDe(registro.identidade);
         const c = a.compartilhado;
         const convites = new Set(Object.entries(c?.contas ?? {}).filter(([k]) => c?.acessos?.[k]).map(([, id]) => id));
         const aliados = presentes.filter(j => j.conta === conta || (j.social && convites.has(j.social))).map(j => j.chave);
-        defenderAcampamento(this.estado, this.ctx, fogo, a, agora, pulsos, this.opcoesMundo.grupoDoAcampado?.(registro.identidade), aliados);
+        defenderAcampamento(this.estado, this.ctx, fogo, a, agora, pulsos, this.opcoesMundo.grupoDoAcampado?.(registro.identidade), aliados, registro.ficha.resgates ??= [], rede);
         if (this.estado.tick >= this.proximoCheckpoint && !this.sessaoDaIdentidade(registro.identidade)) {
-          const versao = JSON.stringify([registro.ficha.acampamento, registro.ficha.acampamentos]);
+          const versao = JSON.stringify([registro.ficha.acampamento, registro.ficha.acampamentos, registro.ficha.resgates]);
           if (registro.ultimoCheckpoint !== versao) {
             registro.ultimoCheckpoint = versao;
             this.opcoesMundo.gravarAcampamentosAusentes?.(registro);

@@ -21,7 +21,7 @@ import { desenharTotem, novoEstadoDoTotem } from './totem-acampamento';
 import { desenharCofre, novoEstadoDoCofre } from './janela-cofre';
 import { nomeDaEntrada, rotuloDaOferta } from './nome-do-item';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
-import { botaoDeDestino, criarDiarioDeMissoes, mostrarMarcos } from './diario-missoes';
+import { botaoDeDestino, criarDiarioDeMissoes, mostrarResgates, mostrarMarcos } from './diario-missoes';
 
 type Aviso<T extends AvisoDoMundo['tipo']> = Extract<AvisoDoMundo, { tipo: T }>;
 
@@ -86,6 +86,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
       // Marco 38 (D-142): o andarilho fala antes das missões dele.
       if (a.encontro) corpo.append(paragrafo(`Vagas disponíveis: ${a.encontro.vagas} · até ${new Date(a.encontro.ate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`));
       if (a.falante) corpo.append(paragrafo(t('mundo.quadro.falante', { nome: a.falante.nome, fala: a.falante.fala })));
+      mostrarResgates(corpo, a.resgates, id => { o.enviar({ a: 'missao', op: 'aceitar', id }); });
       const abrir = o.abrirCampanha;
       if (abrir && a.nivelSino !== undefined) {
         const bloqueada = a.nivelSino < NIVEL_SINO;
@@ -100,7 +101,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
       corpo.append(paragrafo(t('mundo.quadro.texto', { ativas: a.ativas.length, max: regras.ativasMax })));
       corpo.append(subtitulo(t('mundo.quadro.aceitas')));
       const ul = lista('lista-itens quadro-missoes');
-      if (a.ativas.length === 0) corpo.append(paragrafo(t('mundo.quadro.nenhuma')));
+      if (!a.resgates?.some(r => r.aceita) && a.ativas.length === 0) corpo.append(paragrafo(t('mundo.quadro.nenhuma')));
       for (const ativa of a.ativas) {
         const m = missoes.get(ativa.id);
         if (!m) continue;

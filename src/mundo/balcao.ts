@@ -1,3 +1,4 @@
+import { pistas, aceitarResgate } from './resgate-saque';
 import type { EstadoJogo } from '../core/estado';
 import type { EncontrosDeMissao } from './encontros-de-missao';
 import { fonteDeMissoesPerto } from './sala-viagem';
@@ -108,6 +109,7 @@ export function avisoDoQuadro(b: Balcao): AvisoDoMundo {
   const falante = b.falante && encomenda ? { ...b.falante, fala: 'Veio pela encomenda? Ponha a mercadoria aqui para eu conferir e pagar.' } : b.falante;
   return {
     tipo: 'quadro',
+    ...(b.vila && b.fonte === b.vila && { resgates: pistas(b.ficha, b.reino, b.ctx.conteudo, b.agora) }),
     ...(b.vila && b.fonte === b.vila && territorioDoLugar(b.reino, b.vila).id === 'reino_central' && { nivelSino: b.e.nivel }),
     marcos: marcosDeClasse(b),
     ...(b.fonte && { fonte: b.fonte }),
@@ -130,11 +132,16 @@ export function atenderMissao(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'missao
       const motivo = resgatarKit(b, acao.nivel);
       if (motivo) recusar(b, motivo);
     }
-    b.avisar({ tipo: 'missoes', marcos: marcosDeClasse(b), ativas: b.ficha.missoes.ativas.map((a) => ({ ...a })), ativasMax: b.ctx.balance.mundo.missoes.ativasMax });
+    b.avisar({ tipo: 'missoes', resgates: pistas(b.ficha, b.reino, b.ctx.conteudo, b.agora).filter(r => r.aceita), marcos: marcosDeClasse(b), ativas: b.ficha.missoes.ativas.map((a) => ({ ...a })), ativasMax: b.ctx.balance.mundo.missoes.ativasMax });
     return false;
   }
   if (!b.fonte) {
     recusar(b, 'longe');
+    return false;
+  }
+  if (acao.op === 'aceitar' && acao.id.startsWith('saque-')) {
+    if (b.fonte !== b.vila || !aceitarResgate(b.ficha.resgates ?? [], acao.id, b.agora)) recusar(b, 'missao_invalida');
+    b.avisar(avisoDoQuadro(b));
     return false;
   }
   let aceitou = false;
