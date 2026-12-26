@@ -3,6 +3,7 @@
 import type { Familia } from '../../combat/fusao/fenomenos';
 import type { QuadroExtraordinario } from '../vfx/extraordinarias';
 import { entre, polar, TAU } from '../vfx/formas-extraordinarias';
+import { desenharGesto, materiaDoRitual } from '../vfx/gestos-rituais';
 import { arco, elevar, local, tela, type MalhaExtraordinaria, type V } from './malha-extraordinaria';
 import { juntar, Ourives, salto } from './ourives';
 import { raizVampira } from './raizes3d';
@@ -122,26 +123,6 @@ function dardo(o: Ourives, c: V) {
   adorno(o, o.r.doacao, base, .61);
 }
 
-function onda(o: Ourives, c: V, raio: number) {
-  const { m, f, e, alpha } = o;
-  const n = o.leve ? 5 : f.cortes + 2;
-  const r = raio * (f.impacto ? .38 + .56 * f.abertura : .53 + .23 * f.abertura);
-  for (let i = 0; i < n; i++) {
-    const ang = f.giro * .48 + i * TAU / n;
-    const topo = local(c, ang, r, 0, .29 + .31 * f.pulso);
-    const a = local(c, ang, r * .51, 0, .05);
-    for (const s of [-1, 1]) {
-      const meio = local(c, ang, r * .53, raio * .23 * s, .53 * f.abertura);
-      m.face(a, meio, topo, s < 0 ? e.corpo : e.ouro, 0, alpha * .62, alpha * .24);
-      o.curva(c, meio, topo, .063, s < 0 ? e.ouro : e.luz, .83, .018);
-    }
-    o.lamina(local(c, ang, r * .78, 0, .13), topo, .14, e, .87);
-  }
-  const sol = elevar(c, .61);
-  m.halo(sol, .43, e.ouro, .68 * alpha);
-  adorno(o, o.r.doacao, sol, .55);
-}
-
 function fio(o: Ourives, a: V, b: V) {
   const { m, q, f, e, alpha } = o;
   const n = Math.min(o.leve ? 4 : 10, Math.max(3, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * 1.63)));
@@ -158,31 +139,6 @@ function fio(o: Ourives, a: V, b: V) {
   }
   m.fio(p(0), p(n), .016, e.ouro, alpha);
   adorno(o, o.r.doacao, p(f.impacto ? n * f.abertura : n * .5), .49);
-}
-
-function selo(o: Ourives, c: V, raio: number) {
-  const { m, f, e, alpha } = o;
-  const n = o.leve ? 5 : f.cortes;
-  const r = raio * (.67 + .18 * f.abertura);
-  const centro = elevar(c, .039);
-  o.anel(centro, r, e.ouro, .021, true);
-  o.anel(centro, r * .44, e.luz, .028, true);
-  for (let i = 0; i < n; i++) {
-    const ang = f.giro * .44 + i * TAU / n;
-    const l = (a: number, d: number) => local(centro, ang + a, d * r, 0, .014);
-    const folha = l(0, .93);
-    const meio = l(0, .34);
-    for (const s of [-1, 1]) {
-      const petala = l(Math.PI * s / n, .67);
-      m.face(meio, petala, folha, s < 0 ? e.corpo : e.ouro, alpha * .18, alpha * .68, alpha * .13);
-      o.curva(l(s * Math.PI / n, .36), petala, folha, .033, e.ouro, .97, .014);
-      m.fio(l(s * Math.PI / n, .51), folha, .019, e.luz, alpha);
-    }
-    if (!o.leve) o.lamina(folha, elevar(folha, .31 + .27 * f.pulso), .115, o.d);
-  }
-  const nucleo = elevar(c, .47);
-  m.brilho(nucleo, .15, e.luz, alpha);
-  adorno(o, o.r.doacao, nucleo, .63);
 }
 
 function terreno(o: Ourives, centro: V, raio: number) {
@@ -313,9 +269,18 @@ export function procedural(m: MalhaExtraordinaria, q: QuadroExtraordinario) {
   switch (r.familia) {
     case 'passo': passo(o, a, c); break;
     case 'dardo': dardo(o, c); break;
-    case 'onda': onda(o, c, raio); break;
+    case 'onda':
+    case 'selo': {
+      const v = (p: V) => m.no(p, .071 + p.h);
+      desenharGesto(q, r, f, {
+        fio(a, b, largura, cor) { m.fio(v(a), v(b), largura, cor, alpha); },
+        lamina(a, b, largura) { o.lamina(v(a), v(b), largura); },
+        brilho(a, tam) { m.brilho(v(a), tam, e.luz, alpha); },
+      });
+      adorno(o, r.doacao, elevar(c, .31), .43);
+      break;
+    }
     case 'fio': fio(o, a, c); break;
-    case 'selo': selo(o, c, raio); break;
     case 'terreno': terreno(o, c, raio); break;
     case 'guarda': guarda(o, c); break;
     case 'espirito': espirito(o, c); break;
@@ -324,11 +289,9 @@ export function procedural(m: MalhaExtraordinaria, q: QuadroExtraordinario) {
   // nos discos surge dentro da margem do aviso.
   const n = o.leve ? 2 : f.cortes;
   for (let i = 0; i < n; i++) {
-    const ang = f.giro + i * TAU / n;
-    const u = (i + .5) / n;
-    const base = linear ? m.no(entre(a, c, u, .14 * Math.cos(ang)), .13) :
-      m.no(polar(c, ang, raio * (.78 + .07 * Math.sin(i * 2.4))));
-    o.motivo(base, linear ? q.angulo + Math.PI / 2 : ang, (.58 + o.variacao(i + 23) * .38) * (.43 + f.abertura * .57), i,
+    const ponto = materiaDoRitual(q, r, f, i, n);
+    const base = m.no(ponto, .065 + ponto.h);
+    o.motivo(base, ponto.ang, (.58 + o.variacao(i + 23) * .38) * (.43 + f.abertura * .57), i,
       i % 3 === 1 && r.secundaria ? r.secundaria : r.runa);
   }
   if (f.impacto) m.halo(elevar(c, .43), 1.13 * (1 - q.t * .51), e.luz, alpha * .48);

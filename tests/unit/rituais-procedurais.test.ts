@@ -29,6 +29,21 @@ const partes = ['projetil_fogo', 'chuva_gelo'];
 const id = (runa: Elemento) => idDaFusao({ partes, runas: [runa], material: null });
 
 describe('composição sem catálogo de receitas por ID', () => {
+  it.each([
+    ['chuva_gelo', 'chuva_fisico', 'chuva', 'chuva'],
+    ['nova_terra', 'nova_raio', 'nova', 'nova'],
+    ['explosao_raio', 'explosao_fisico', 'explosao', 'explosao'],
+    ['detonar_fogo', 'detonar_trevas', 'detonar', 'detonar'],
+    ['chuva_gelo', 'prisao_gelo', 'prisao', 'chuva'],
+    ['amarra_vento', 'nova_terra', 'amarra', 'nova'],
+    ['marca_fogo', 'maldicao_trevas', 'marca', 'maldicao'],
+    ['maldicao_trevas', 'marca_fogo', 'maldicao', 'marca'],
+    ['onda_de_repulsao', 'telecinese_chuva', 'leque', 'chuva'],
+  ])('%s e %s preservam os gestos de quem conduz e de quem doa', (a, b, gesto, gestoDoado) => {
+    const chave = idDaFusao({ partes: [a, b], runas: ['fogo'], material: null });
+    expect(resolverHabilidade(ctx, chave)?.ritual).toMatchObject({ gesto, gestoDoado });
+  });
+
   it('cobre os pares das oito famílias e os nove elementos, com e sem um terceiro ingrediente', () => {
     const todas = [...ctx.conteudo.definicoes.keys()].filter(k => fundivel(ctx, k));
     const familia = (k: string) => familiaDaParte(obter(definicaoDe(ctx, k)));
@@ -117,6 +132,10 @@ describe('o ritual respeita o aviso e a simulação', () => {
     resolverRituais(st, ctx, saida);
     expect(st.rituaisAtivos).toBeUndefined();
     expect(saida.filter(e => e.t === 'extraordinaria' && e.fase === 'impacto' && e.raio > 0)).toHaveLength(1);
+    for (const ev of saida) if (ev.t === 'extraordinaria' && ev.tipo === 'procedural') {
+      expect(ev.ritual?.gestoDoado).toBe('chuva');
+      expect(!!ev.ritual?.aliados).toBe(['terra', 'vento', 'sagrado'].includes(runa));
+    }
     expect(st.rng).toEqual(antes.rng);
     expect(st.recargas).toEqual(antes.recargas);
     expect(ator.mana).toBe(antes.entidades[0]?.mana);

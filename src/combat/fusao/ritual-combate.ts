@@ -42,7 +42,7 @@ export function iniciarRitual(st: EstadoJogo, ctx: ContextoSimulacao, ator: Enti
   if (!ritual || ritual.raiz || !vivo(ator)) return;
   const r = ctx.balance.alquimia.rituais;
   const amparo = ampara(h);
-  const { raio, avisoMs } = parametrosDoRitual(r, ritual, amparo);
+  const { raio, avisoMs, aliados } = parametrosDoRitual(r, ritual, amparo);
   const corpo = ritual.familia === 'passo' || ritual.familia === 'guarda' || h.politicaAlvo === 'proprio'
     || h.fenomeno?.ancora === 'travessia' || h.fenomeno?.eco === 'passo';
   const destino = corpo ? celulaOcupada(ator) : mira;
@@ -54,7 +54,7 @@ export function iniciarRitual(st: EstadoJogo, ctx: ContextoSimulacao, ator: Enti
   const p: RitualAtivo = { atorId: ator.id, geracao: ator.geracao, acaoId, origemX: de.x, origemY: de.y,
     x: destino.x, y: destino.y, tick: st.tick + ticksDe(avisoMs), potencia, amparo, ritual };
   (st.rituaisAtivos ??= []).push(p);
-  sinalRitual(saida, st.tick, ator, ritual, 'inicio', de, p, avisoMs, raio, acaoId);
+  sinalRitual(saida, st.tick, ator, ritual, 'inicio', de, p, avisoMs, raio, acaoId, aliados);
 }
 
 /** O alvo escolhe sair da figura durante o aviso. Um arco só parte de alguém atingido.
@@ -96,7 +96,7 @@ function manifestar(st: EstadoJogo, ctx: ContextoSimulacao, p: RitualAtivo, ator
   const { runa, doacao } = p.ritual;
   const { aliados, raio, arco } = parametrosDoRitual(r, p.ritual, p.amparo);
   const alvos = escolher(st, ctx, ator, p);
-  sinalRitual(saida, st.tick, ator, p.ritual, 'impacto', origem(p), p, r.impactoMs, raio, p.acaoId);
+  sinalRitual(saida, st.tick, ator, p.ritual, 'impacto', origem(p), p, r.impactoMs, raio, p.acaoId, aliados);
   if (!alvos.length) return;
   const teto = (e: Entidade) => Math.max(1, Math.floor(e.hpMax * (!aliados && e !== ator && entreJogadores(st, ator, e) ? r.maxPvPPct : r.maxVidaPct) / 100));
   const parcela = (e: Entidade, pct: number) => Math.min(teto(e), Math.max(1, Math.round(p.potencia * pct / 100)));
@@ -107,7 +107,7 @@ function manifestar(st: EstadoJogo, ctx: ContextoSimulacao, p: RitualAtivo, ator
   let drenado = 0;
   for (const [i, alvo] of alvos.entries()) {
     const anterior = alvos[i - 1];
-    if (arco && anterior) sinalRitual(saida, st.tick, ator, p.ritual, 'impacto', anterior, alvo, r.impactoMs, 0, p.acaoId);
+    if (arco && anterior) sinalRitual(saida, st.tick, ator, p.ritual, 'impacto', anterior, alvo, r.impactoMs, 0, p.acaoId, aliados);
     const tem = (tipo: TipoEfeito) => alvo.efeitos.some(f => f.tipo === tipo && f.ateTick > st.tick);
     const foco = doacao === 'dardo' && !i ? 1 + r.doacao.focoPct / 100 : 1;
     const tempo = (ms: number) => Math.round(ms * (doacao === 'selo' ? 1 + r.doacao.duracaoPct / 100 : 1));
