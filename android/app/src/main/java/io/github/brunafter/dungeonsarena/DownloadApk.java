@@ -87,12 +87,8 @@ final class DownloadApk {
         if (!completo) {
             if (instalado == null || !instalado.isFile()) throw new RequerCompleto();
             IndiceApk novo = indice(versao);
-            IndiceApk base = novo == null ? null : indice(versaoInstalada);
-            if (base != null) {
-                try {
-                    if (novo.montar(base, instalado, arquivo, new Faixas(versao, novo.tamanho), progresso, tamanhoRede)) return;
-                } catch (SemIntervalos e) { throw new RequerCompleto(); }
-            }
+            IndiceApk base = indice(versaoInstalada);
+            if (novo.montar(base, instalado, arquivo, new Faixas(versao, novo.tamanho), progresso, tamanhoRede)) return;
             throw new RequerCompleto();
         }
         tamanhoRede.accept(-1);
@@ -102,15 +98,36 @@ final class DownloadApk {
     private static IndiceApk indice(int versao) throws IOException {
         HttpsURLConnection conexao = abrir(enderecoIndice(versao), null, null);
         try {
-            if (conexao.getResponseCode() == 404) return null;
-            if (conexao.getResponseCode() != 200 || conexao.getContentLengthLong() > 12 * 1024 * 1024) throw new IOException();
-            return IndiceApk.ler(conexao.getInputStream(), versao);
+            return lerIndice(conexao, versao);
         } finally {
             conexao.disconnect();
         }
     }
 
-    private static final class SemIntervalos extends IOException {}
+    static IndiceApk lerIndice(HttpURLConnection conexao, int versao) throws IOException {
+        int status = conexao.getResponseCode();
+        if (status == 404 || status == 410 || conexao.getContentLengthLong() > 12 * 1024 * 1024) throw new RequerCompleto();
+        if (status != 200) throw new IOException();
+        InputStream entrada = conexao.getInputStream();
+        try {
+            return IndiceApk.ler(entrada, versao);
+        } catch (java.io.InterruptedIOException | java.net.SocketException e) {
+            throw e;
+        } catch (IOException e) {
+            throw new RequerCompleto();
+        }
+    }
+
+    static void conferirFaixa(HttpURLConnection conexao, int inicio, int fim, int total) throws IOException {
+        int status = conexao.getResponseCode();
+        if (status == 200 || status == 416 || status == 501) throw new RequerCompleto();
+        if (status != 206) throw new IOException();
+        String esperado = "bytes " + inicio + "-" + (fim - 1) + "/" + total;
+        if (!esperado.equals(conexao.getHeaderField("Content-Range"))
+            || (conexao.getContentLengthLong() >= 0 && conexao.getContentLengthLong() != fim - inicio)) {
+            throw new RequerCompleto();
+        }
+    }
 
     private static final class Faixas implements IndiceApk.Fonte {
         private URL url;
@@ -126,12 +143,7 @@ final class DownloadApk {
             String limites = inicio + "-" + (fim - 1);
             HttpsURLConnection conexao = DownloadApk.abrir(url, "bytes=" + limites, null);
             try {
-                int status = conexao.getResponseCode();
-                if (status == 200) throw new SemIntervalos();
-                if (status != 206 || !("bytes " + limites + "/" + total).equals(conexao.getHeaderField("Content-Range"))
-                    || (conexao.getContentLengthLong() >= 0 && conexao.getContentLengthLong() != fim - inicio)) {
-                    throw new IOException();
-                }
+                conferirFaixa(conexao, inicio, fim, total);
                 url = conexao.getURL(); // CDN já validado, só nesta tentativa.
                 return conexao.getInputStream(); // o chamador fecha após ler a faixa
             } catch (IOException e) {

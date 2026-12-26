@@ -52,10 +52,35 @@ public class DownloadApkTest {
 
     @Test
     public void enderecoSoDependeDaVersao() throws IOException {
+        assertEquals("https://github.com/brun-after/Dungeons-Arena/releases/download/android-v42/dungeons-arena.indice.gz",
+            DownloadApk.enderecoIndice(42).toString());
         assertEquals("https://github.com/brun-after/Dungeons-Arena/releases/download/android-v42/dungeons-arena.apk",
             DownloadApk.endereco(42).toString());
         assertThrows(IOException.class, () -> DownloadApk.endereco(0));
         assertThrows(IOException.class, () -> DownloadApk.endereco(-1));
+    }
+
+    @Test
+    public void indiceAusenteOuInvalidoExigeEscolhaDoJogadorAntesDoApkCompleto() {
+        for (int status : new int[]{ 200, 404, 410 }) {
+            assertThrows(DownloadApk.RequerCompleto.class,
+                () -> DownloadApk.lerIndice(resposta(status, null, null, 2, INICIO), 42));
+        }
+        assertThrows(DownloadApk.RequerCompleto.class,
+            () -> DownloadApk.lerIndice(resposta(200, null, null, Long.MAX_VALUE, INICIO), 42));
+    }
+
+    @Test
+    public void diferenciaRedeTransitoriaDeFaixaNaoSuportada() throws IOException {
+        for (int status : new int[]{ 200, 416, 501 }) {
+            assertThrows(DownloadApk.RequerCompleto.class,
+                () -> DownloadApk.conferirFaixa(resposta(status, ETAG, null, 2, FIM), 2, 4, 8));
+        }
+        assertThrows(DownloadApk.RequerCompleto.class,
+            () -> DownloadApk.conferirFaixa(resposta(206, ETAG, "bytes 1-2/8", 2, FIM), 2, 4, 8));
+        assertEquals(IOException.class, assertThrows(IOException.class,
+            () -> DownloadApk.conferirFaixa(resposta(503, null, null, -1, FIM), 2, 4, 8)).getClass());
+        DownloadApk.conferirFaixa(resposta(206, ETAG, "bytes 2-3/8", 2, FIM), 2, 4, 8);
     }
 
     @Test
