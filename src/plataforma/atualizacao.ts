@@ -1,13 +1,13 @@
 // Aviso de versão nova do app Android (marco 21, 23/10/2026, D-088). O APK leva o número da execução do workflow
 // (VITE_VERSAO_APP); a Release mais recente do GitHub se chama `android-vN` e traz o APK. Ao abrir o menu, o app
-// pergunta uma vez à API pública do GitHub (sem conta, sem dado do jogador) e, se houver versão maior, mostra o
+// consulta a API pública do GitHub (sem conta, sem dado do jogador) e, se houver versão maior, mostra o
 // aviso. Só o plugin nativo baixa o APK e abre a confirmação do Android.
 
 import type { PluginListenerHandle } from '@capacitor/core';
 import { ehAppNativo } from './nativo';
 
 const API_ULTIMA = 'https://api.github.com/repos/brun-after/Dungeons-Arena/releases/latest';
-const CHAVE_SESSAO = 'dungeons-arena:atualizacao';
+const RELEASES = 'https://github.com/brun-after/Dungeons-Arena/releases/';
 
 export interface VersaoPublicada {
   versao: number;
@@ -20,19 +20,24 @@ export function versaoDoApp(): number {
   return Number.isInteger(v) && v > 0 ? v : 0;
 }
 
+function lerTag(tag: unknown): VersaoPublicada | null {
+  const m = typeof tag === 'string' ? /^android-v([1-9]\d{0,9})$/.exec(tag) : null;
+  if (!m) return null;
+  const versao = Number(m[1]);
+  if (versao > 2147483647) return null;
+  return { versao, urlApk: `${RELEASES}download/android-v${versao}/dungeons-arena.apk` };
+}
+
 /** Lê a resposta da API (dado de fora: confere cada campo). Só aceita APK hospedado no próprio GitHub. */
 export function lerRelease(json: unknown): VersaoPublicada | null {
   if (typeof json !== 'object' || json === null) return null;
   const r = json as { tag_name?: unknown; assets?: unknown };
-  const m = typeof r.tag_name === 'string' ? /^android-v([1-9]\d{0,9})$/.exec(r.tag_name) : null;
-  if (!m || !Array.isArray(r.assets)) return null;
-  const versao = Number(m[1]);
-  if (versao > 2147483647) return null;
-  const urlApk = `https://github.com/brun-after/Dungeons-Arena/releases/download/android-v${versao}/dungeons-arena.apk`;
+  const publicada = lerTag(r.tag_name);
+  if (!publicada || !Array.isArray(r.assets)) return null;
   for (const a of r.assets as unknown[]) {
     if (typeof a !== 'object' || a === null) continue;
     const { name, browser_download_url: url } = a as { name?: unknown; browser_download_url?: unknown };
-    if (name === 'dungeons-arena.apk' && url === urlApk) return { versao, urlApk };
+    if (name === 'dungeons-arena.apk' && url === publicada.urlApk) return publicada;
   }
   return null;
 }
@@ -42,24 +47,29 @@ export function atualizacaoDisponivel(atual: number, publicada: VersaoPublicada 
   return atual > 0 && publicada && publicada.versao > atual ? publicada : null;
 }
 
-/** Pergunta ao GitHub uma vez por sessão do app. Falha de rede: sem aviso. */
-export async function procurarAtualizacao(): Promise<VersaoPublicada | null> {
-  if (!ehAppNativo() || versaoDoApp() === 0) return null;
-  let publicada: VersaoPublicada | null;
+// O redirecionamento público continua disponível quando a API anônima atinge a cota da rede.
+async function consultarPublicacao(): Promise<VersaoPublicada | null> {
   try {
-    const guardada = sessionStorage.getItem(CHAVE_SESSAO);
-    if (guardada !== null) publicada = lerRelease(JSON.parse(guardada));
-    else {
-      const resposta = await fetch(API_ULTIMA, { headers: { Accept: 'application/vnd.github+json' } });
-      if (!resposta.ok) return null;
-      publicada = lerRelease(await resposta.json());
-      // Guarda só o necessário, no mesmo formato da API (para ler de volta com a mesma conferência).
-      const minimo = publicada ? { tag_name: `android-v${publicada.versao}`, assets: [{ name: 'dungeons-arena.apk', browser_download_url: publicada.urlApk }] } : {};
-      sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(minimo));
-    }
-  } catch {
-    return null;
-  }
+    const resposta = await fetch(API_ULTIMA, {
+      cache: 'no-store', signal: AbortSignal.timeout(5000), headers: { Accept: 'application/vnd.github+json' },
+    });
+    if (resposta.ok) return lerRelease(await resposta.json());
+  } catch { /* Tenta o endereço público pelo Android. */ }
+  const { CapacitorHttp } = await import('@capacitor/core');
+  const { status, headers } = await CapacitorHttp.get({
+    url: RELEASES + 'latest', disableRedirects: true, connectTimeout: 5000, readTimeout: 5000,
+    headers: { 'Cache-Control': 'no-cache' },
+  });
+  const destino = Object.entries(headers).find(([nome]) => nome.toLowerCase() === 'location')?.[1];
+  if (status !== 302 || !destino?.startsWith(RELEASES + 'tag/')) return null;
+  const tag = destino.slice((RELEASES + 'tag/').length);
+  return lerTag(tag);
+}
+
+export async function procurarAtualizacao(): Promise<VersaoPublicada | null | undefined> {
+  if (!ehAppNativo() || versaoDoApp() === 0) return null;
+  const publicada = await consultarPublicacao().catch(() => null);
+  if (!publicada) return undefined;
   return atualizacaoDisponivel(versaoDoApp(), publicada);
 }
 

@@ -356,6 +356,8 @@ export const ptBR = {
   'movimento.sempre': 'Sempre',
   'movimento.nunca': 'Nunca',
   // 15/11/2026 (D-179): a escolha da skin nas telas de seleção de personagem.
+  'skins.conta': 'Suas skins ficam na conta. Após sincronizar, entre com a mesma conta em outro aparelho para usá-las.',
+  'skins.local': 'Entre na sua conta antes de liberar skins para usá-las em outros aparelhos.',
   'skins.titulo': 'Skin',
   'skins.padrao': 'Equipamento',
   'skins.nenhuma': 'Nenhuma skin liberada para esta classe. Com uma skin vestida, o equipamento não aparece: vale só a skin.',
