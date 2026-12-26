@@ -43,6 +43,7 @@ export function identidade(h: Habilidade): Identidade | undefined {
   if (h.id === 'flecha_de_vento') return { rastro: 'onda_som' };
   if (h.id === 'flecha_arcana') return { rastro: 'runa2' };
   if (h.id === 'flecha_perfurante') return { ponta: 'lamina' };
+  if (h.id === 'flecha_herdeira') return { ponta: 'lamina', rastro: 'pena' };
   if (h.id === 'basico_espada') return { ponta: 'lamina' };
   if (h.id === 'basico_besta') return { ponta: 'dardo', rastro: 'lamina' };
   if (h.id === 'dardo_arcano') return { ponta: 'prisma', rastro: 'runa2' };

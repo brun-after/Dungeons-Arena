@@ -37,6 +37,7 @@ import type { Habilidade } from './habilidades';
 import { construirEfeito } from './registro-efeitos';
 import { comecarDeslize, largarSeguirNoRecuo } from './deslize';
 import { TIPOS_DO_ARTIFICE, usarMovimentoDoArtifice } from './movimento-artifice';
+import { estenderEspelho, rumoDoEspelho } from './linha-do-espelho';
 import { sairDoVeu, TIPOS_ALQUIMICOS, usarMovimentoAlquimico } from './movimento-alquimista';
 import { corpoCabe } from '../world/corpo';
 import { passavel } from '../world/fase';
@@ -90,11 +91,8 @@ function terminar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida
   if (m.id === 'chegada' && m.ponta && e.acao?.habilidadeId === e.ataqueBasico) {
     mc.tiroElemental = { ponta: m.ponta, ateTick: e.acao.lancamentoTick + 1 };
   }
-  if (m.tipo === 'camuflado') {
-    e.invisivelAteTick = Math.min(e.invisivelAteTick, tick);
-    // D-168: no marco elemental, os tiros logo depois de sair da camuflagem levam a ponta.
-    if (m.ponta) mc.tiroElemental = { ponta: m.ponta, ateTick: tick + ticksDe(ctx.balance.movimentoClasse.tiroElementalMs) };
-  }
+  // D-251 (26/12/2026): a camuflagem agora é só a da poção (progression/pocoes.ts).
+  if (m.tipo === 'camuflado') e.invisivelAteTick = Math.min(e.invisivelAteTick, tick);
   if (m.tipo === 'nevoa') sairDaNevoa(estado, ctx, e);
   if (m.tipo === 'vestido') sairDoVeu(estado, ctx, e, m, saida); // Marco 60 (D-215): a emboscada pelo chão.
   // Só o uso pago ativa os efeitos das peças. Os quiques no chão não são novos usos da classe.
@@ -369,11 +367,16 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       e.caminho = [];
       iniciar('tirolesa', { comprimentoCorda: alcance, rumoX: r.dx, rumoY: r.dy, restante: alcance, velocidade: p.velocidade });
       return;
-    case 'camuflagem':
+    case 'espelho': {
+      // D-251 (26/12/2026): a faixa que dobra os projéteis (combat/linha-do-espelho.ts). Perto de uma parede, recua.
+      const rumo = rumoDoEspelho(estado, ctx, e, rumoDeFuga(estado, ctx, e), r);
+      let distancia = b.espelho.distancia;
+      while (distancia > 1 && !passavel(ctx.fase, Math.round(e.px + rumo.dx * distancia), Math.round(e.py + rumo.dy * distancia))) distancia--;
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
-      iniciar('camuflado', { ateTick: tick + ticksDe(p.duracaoMs), lentidaoPct: p.lentidaoPct });
-      e.invisivelAteTick = Math.max(e.invisivelAteTick, tick + ticksDe(p.duracaoMs));
+      mc.linha = estenderEspelho(ctx, e, rumo, distancia, tick, p.duracaoMs);
+      saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio' });
       return;
+    }
     case 'avanco':
     case 'recuo':
     case 'teleporte': {
@@ -610,7 +613,7 @@ function trocarComPosto(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   }
 }
 
-/** D-170: o Arqueiro na camuflagem (quem já o perseguia segue atrás, sem conseguir atacar). */
+/** D-170: quem está camuflado (quem já o perseguia segue atrás, sem conseguir atacar). */
 export const emCamuflagem = (e: Entidade): boolean => modo(e)?.tipo === 'camuflado';
 
 /** O servo está no posto: fica parado e não luta (a IA dele espera). */

@@ -1,4 +1,5 @@
-// As 15 ultimates do Arqueiro (marco 59, D-214). Skills: Tiro carregado (flecha_perfurante), Chuva de flechas,
+// As 21 ultimates do Arqueiro (marco 59, D-214; as seis da Flecha herdeira em 26/12/2026, D-251, no fim do arquivo).
+// Skills: Tiro carregado (flecha_perfurante), Flecha herdeira, Chuva de flechas,
 // Saraivada (tiro_em_leque), Olho da tempestade (olho_de_aguia), Tiro de supressão (flecha_explosiva), Flecha
 // marcadora (marca_do_cacador).
 import { ult, naMira, emVolta, linha, cone, contato, si, E } from './base.mjs';
@@ -159,4 +160,67 @@ ult(C, ['flecha_explosiva', 'marca_do_cacador'], {
   papel: 'controle',
   principal: naMira(3, '1d6', [E.marca(20, 6000), E.resfriado(35, 3000)], { alcance: 8 }),
   etapas: [{ nome: 'cerca', apos: 450, ...naMira(3, '2d6', [E.puxao(1), E.silenciar(1000)], { alcance: 8 }) }, { nome: 'aperto', apos: 950, ...naMira(1, '3d6', [E.enraizado(1200)], { alcance: 8 }) }],
+});
+
+// 26/12/2026 (D-251): as ultimates da Flecha herdeira, a que atravessa a fileira e entrega a todos o mesmo elemento.
+ult(C, ['flecha_perfurante', 'flecha_herdeira'], {
+  id: 'ultima_vontade', nome: 'Última Vontade', plano: 'vertical', onde: 'frente', glifo: 'cometa', cor: '#f7dc6f', img: 'a Última Vontade',
+  texto: 'A flecha cruza a fileira inteira, bate no fim do caminho e volta por ele, mais pesada do que foi.',
+  narrativa: 'Na ida, a flecha recolhe um nome de cada um. Na volta, ela lê o testamento.',
+  visual: 'A flecha sai do círculo de pé riscando o chão; no fim da linha ela para no ar, gira a ponta e volta num feixe largo até a mão do Arqueiro.',
+  doa: { flecha_herdeira: 'o caminho: a linha que passa por todos.', flecha_perfurante: 'o peso: a volta carregada.' },
+  principal: linha(9, '2d6', [E.exposto(15, 4000)]),
+  etapas: [{ nome: 'volta', apos: 700, ...linha(9, '4d6', [E.resfriado(30, 2000)]) }],
+});
+
+ult(C, ['flecha_herdeira', 'chuva_de_flechas'], {
+  id: 'diluvio_herdado', nome: 'Dilúvio Herdado', plano: 'chao', onde: 'alto', glifo: 'tempestade_de_passos', cor: '#d5dbdb', img: 'o Dilúvio',
+  texto: 'A flecha abre um risco no chão até a mira, e o céu despeja por ele: primeiro na linha, depois na área inteira, duas vezes.',
+  narrativa: 'A chuva precisava de um leito. A herdeira cavou um.',
+  visual: 'Um traço de luz corre pelo chão até a mira; as flechas caem em fila por cima dele, como uma cortina andando, e se abrem numa chuva larga no fim.',
+  doa: { flecha_herdeira: 'o leito: a linha por onde a chuva anda.', chuva_de_flechas: 'a água: as quedas sobre a área.' },
+  principal: linha(8, '2d6', [E.resfriado(30, 2500)]),
+  etapas: [{ nome: 'cheia', apos: 550, ...naMira(3, '2d6', [], { alcance: 8 }) }, { nome: 'transbordo', apos: 1000, ...naMira(3, '2d6', [E.exposto(10, 3000)], { alcance: 8 }) }],
+});
+
+ult(C, ['flecha_herdeira', 'tiro_em_leque'], {
+  id: 'arvore_genealogica', nome: 'Árvore Genealógica', plano: 'vertical', onde: 'frente', glifo: 'legiao', cor: '#f9e79f', img: 'a Árvore',
+  texto: 'Uma flecha vira tronco, o tronco vira galhos e os galhos viram folhas: cada leva sai mais aberta do que a anterior.',
+  narrativa: 'Toda flecha desta família tem duas filhas. Conte as gerações.',
+  visual: 'A primeira flecha risca um tronco de luz à frente; dele saem dois leques, um dentro do outro, até a copa cobrir tudo.',
+  doa: { flecha_herdeira: 'o tronco: a linha de onde tudo sai.', tiro_em_leque: 'os galhos: os leques que se abrem.' },
+  principal: linha(6, '2d6', [E.exposto(10, 3000)]),
+  etapas: [{ nome: 'galhos', apos: 450, ...cone(4, '2d6', []) }, { nome: 'copa', apos: 900, ...cone(5, '2d6', [E.resfriado(25, 2000)], { alcance: 5 }) }],
+});
+
+ult(C, ['flecha_herdeira', 'olho_de_aguia'], {
+  id: 'olhar_ancestral', nome: 'Olhar Ancestral', plano: 'vertical', onde: 'conjurador', glifo: 'inabalavel', cor: '#f4d03f', img: 'o Olhar',
+  texto: 'A flecha planta olhos pelo caminho. Eles se abrem juntos e soltam a tempestade em duas ondas sobre a faixa inteira.',
+  narrativa: 'Quem olha por você já olhou por muita gente.',
+  visual: 'Um halo com um olho se ergue atrás do Arqueiro; ao longo da linha da flecha abrem-se olhos menores, que piscam em sequência e soltam anéis.',
+  doa: { flecha_herdeira: 'a faixa: a linha onde os olhos se abrem.', olho_de_aguia: 'a tempestade: as ondas e o crítico.' },
+  principal: linha(8, '2d6', [E.exposto(10, 4000)], { largura: 1 }),
+  etapas: [{ nome: 'foco', apos: 0, emSi: true, papel: 'defesa', ...si([E.critico(2500), E.recarga(30, 5000)]) }, { nome: 'primeira onda', apos: 500, ...linha(8, '2d6', [E.resfriado(30, 2000)], { largura: 1 }) }, { nome: 'segunda onda', apos: 1000, ...linha(8, '2d6', [], { largura: 1 }) }],
+});
+
+ult(C, ['flecha_herdeira', 'flecha_explosiva'], {
+  id: 'estopim', nome: 'Estopim', plano: 'vertical', onde: 'frente', glifo: 'aniquilacao', cor: '#f0b27a', img: 'o Estopim',
+  texto: 'A flecha deixa um pavio aceso no chão. O fogo corre por ele, cala quem estiver em cima e chega à carga cravada no fim.',
+  narrativa: 'O caminho inteiro era o pavio.',
+  visual: 'A flecha crava no fim da linha e uma faísca corre de volta pelo risco no chão; ela gira, retorna depressa e tudo estoura na ponta.',
+  doa: { flecha_herdeira: 'o pavio: a linha no chão.', flecha_explosiva: 'a carga: o estouro que cala e empurra.' },
+  papel: 'controle',
+  principal: linha(8, '1d6', [E.resfriado(35, 3000)]),
+  etapas: [{ nome: 'faísca', apos: 500, ...linha(8, '2d6', [E.silenciar(1500)]) }, { nome: 'carga', apos: 1000, ...naMira(2, '3d6', [E.empurrao(2)], { alcance: 8 }) }],
+});
+
+ult(C, ['flecha_herdeira', 'marca_do_cacador'], {
+  id: 'corrente_de_familia', nome: 'Corrente de Família', plano: 'vertical', onde: 'frente', glifo: 'matilha', cor: '#d4ac0d', img: 'a Corrente',
+  texto: 'A flecha costura todos numa corrente só. Um puxão os prende no lugar, e o golpe seguinte dói em cada elo.',
+  narrativa: 'Família é isto: mexeu com um, a corrente inteira sente.',
+  visual: 'A flecha atravessa a fileira levando um elo de luz; a corrente estica, trava cada inimigo com uma mira dourada e se fecha com um tranco.',
+  doa: { marca_do_cacador: 'os elos: as marcas que prendem.', flecha_herdeira: 'a costura: a linha que junta todos.' },
+  papel: 'controle',
+  principal: linha(9, '2d6', [E.marca(20, 6000)]),
+  etapas: [{ nome: 'tranco', apos: 500, ...linha(9, '2d6', [E.enraizado(1200)]) }, { nome: 'último elo', apos: 1000, ...linha(9, '2d6', [E.exposto(15, 3000)]) }],
 });

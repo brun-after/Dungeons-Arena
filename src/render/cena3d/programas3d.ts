@@ -4,6 +4,7 @@
 // depois da preparação, em paralelo ao carregamento das texturas e personagens.
 import * as THREE from 'three';
 import { materialDaAgua } from './agua3d';
+import { materialDaAura } from './aura-da-arma3d';
 import { malhaDoChao } from './chao-elemental3d';
 import { materialExtraordinario } from './malha-extraordinaria';
 import { materialDosPenhascos } from './penhascos3d';
@@ -72,6 +73,8 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   incluir(new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true }), 'lote');
   incluir(new THREE.MeshLambertMaterial({ vertexColors: true }), 'flora');
   incluir(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), 'flora');
+  // 26/12/2026 (D-251): a aura das armas do Arqueiro. Qualquer pessoa pode encontrar um.
+  incluir(materialDaAura(), 'flora');
   // As técnicas extraordinárias compartilham uma malha com transparência por vértice.
   const magia = geometria.clone();
   magia.setAttribute('color', new THREE.Uint8BufferAttribute(new Uint8Array(16).fill(255), 4, true));

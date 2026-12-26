@@ -51,6 +51,7 @@ import reinoEclipseJson from '../data/mundo/reino-eclipse.json';
 import travessiaJson from '../data/mundo/travessia-das-areias.json';
 import { conferirReino, lerReino, type Reino } from '../mundo/reino';
 import { lerArmas, type RegrasDeArmas } from '../progression/armas';
+import { derivarArremessos } from '../combat/arremesso';
 import { lerUltimates, type RegraDaClasse, type Ultimate } from '../combat/ultimates';
 import { lerSintonia, type RegrasSintonia } from '../progression/sintonia';
 import { lerSinergias, type SinergiaPassiva } from '../progression/sinergias-passivas';
@@ -268,6 +269,7 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
   const tm = lerTemas(fontes.temas, new Set([...p.presets.values()].filter((x) => x.invocacao === null).map((x) => x.id)));
   const af = lerAfinidades(fontes.afinidades);
   const ar = lerArmas(fontes.armas);
+  ar.erros.push(...derivarArremessos(h.definicoes, ar.armas)); // D-251: tudo vira flecha na mão do Arqueiro.
   const dm = lerDimensoes(fontes.dimensoes ?? dimensoesJson);
   const nt = lerNaturezas(fontes.naturezas ?? naturezasJson, new Set(p.presets.keys()));
   const nucleos = new Set([...h.definicoes.values()].map((d) => d.nucleo).filter((n): n is string => !!n));

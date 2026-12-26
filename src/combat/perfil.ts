@@ -15,7 +15,7 @@ import { furiaAtual } from './furia';
 import { modificadoresDosConjuntos } from '../progression/ganchos-do-portador';
 import { sintoniaDe } from '../progression/sintonia';
 import { formasDosEstilos } from '../progression/estilos';
-import { runaDoAtor, ultimoTickDeUso } from './runas';
+import { runaDoAtor, runaHerdada, ultimoTickDeUso } from './runas';
 import { rankDaUltimate } from './ultimates';
 import { formaDoEixo, type FormaId } from './eixos';
 import { noNivelDoNecromante } from './crescimento-necromante';
@@ -111,7 +111,8 @@ export function chaveDoAtor(ctx: ContextoPerfil, ator: Entidade, id: string, tic
   }
   // Marco 39 (D-151): a runa do encaixe (sem tick, vale o último uso registrado, como na ficha).
   const quando = tick ?? ultimoTickDeUso(bolsa);
-  const runa = runaDoAtor(ctx, ator, id, quando);
+  // 26/12/2026 (D-251): a Flecha herdeira copia o elemento da última skill elemental, pelo mesmo caminho da runa.
+  const runa = (def?.base.precisao?.forma === 'heranca' && runaHerdada(ctx, ator, quando)) || runaDoAtor(ctx, ator, id, quando);
   // Marco 40 (D-157): a skill comum com papel leva a faixa da sintonia com o elemento dela.
   const afinidade = !runa && def?.base.papel ? vinculoDe(ctx, ator, quando)[def.base.elemento ?? 'fisico'] : undefined;
   const sintonia = afinidade === undefined ? undefined : Math.max(0, Math.min(10, Math.round(afinidade * 10)));

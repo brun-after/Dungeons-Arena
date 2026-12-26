@@ -1,24 +1,30 @@
+// A corda do Arqueiro: as pontas que as skills de classe deixam para os próximos básicos (D-247) e a mistura que uma
+// flecha leva. 26/12/2026 (D-251): as cargas e a forma vêm do campo `precisao` da skill, e a skill de classe usada com
+// pontas na corda absorve uma carga de cada, levando no próprio tiro o que elas fazem.
+
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { novoId, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import type { Entidade } from '../entities/entidade';
-import { resolverHabilidade } from './compilar-habilidade';
+import { definicaoDe, resolverHabilidade } from './compilar-habilidade';
 import type { FonteDeDano } from './dano';
 import type { Elemento } from './elementos';
 import { celulaOcupada } from './geometria';
 import { aplicarImpacto } from './golpe';
 import type { Habilidade } from './habilidades';
-import { impactoEmArea } from './impacto-area';
-import { miraCheia, temMira } from './mira';
+import { precisaoDe } from './mira-de-precisao';
 import { pontaDaAfinidade } from './movimento-extras';
 import { aplicarPontas } from './flechas-impacto';
+import type { FormaDePrecisao } from './precisao';
 
-export const CARGAS_FLECHA = new Map([
-  ['marca_do_cacador', 3], ['flecha_explosiva', 3], ['olho_de_aguia', 2],
-  ['flecha_perfurante', 1], ['tiro_em_leque', 1],
-]);
-export const modificadorDoArqueiro = (e: Entidade, id: string) => temMira(e) && CARGAS_FLECHA.has(id);
+type Ctx = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
+
+/** A skill deixa uma ponta na corda de quem a usa? */
+export const modificadorDoArqueiro = (ctx: Ctx, e: Entidade, id: string): boolean => !!precisaoDe(ctx, e, id);
+/** Quantos básicos levam a ponta da skill. */
+export const cargasDaFlecha = (ctx: Ctx, id: string): number => definicaoDe(ctx, id)?.base.precisao?.cargas ?? 1;
+
 export interface PreparoFlecha {
   id: string;
   chave: string;
@@ -30,9 +36,9 @@ export interface PreparoFlecha {
  * 25/12/2026 (D-247): a skill de classe dá o golpe dela na hora e deixa a ponta na corda para os próximos básicos
  * (antes, ela só preparava). Usar de novo repõe as cargas da mesma ponta.
  */
-export function prepararFlecha(estado: EstadoJogo, e: Entidade, h: Pick<Habilidade, 'id' | 'chave'>): void {
+export function prepararFlecha(estado: EstadoJogo, ctx: Ctx, e: Entidade, h: Pick<Habilidade, 'id' | 'chave'>): void {
   e.flechasProntas = [...(e.flechasProntas ?? []).filter(f => f.id !== h.id),
-    { id: h.id, chave: h.chave, acaoId: novoId(estado), restantes: CARGAS_FLECHA.get(h.id) ?? 1 }];
+    { id: h.id, chave: h.chave, acaoId: novoId(estado), restantes: cargasDaFlecha(ctx, h.id) }];
 }
 
 export function limparPreparo(e: Entidade) {
@@ -52,6 +58,8 @@ export function alcanceDaFlecha(ctx: ContextoSimulacao, e: Entidade, basico: Hab
 
 export interface Ponta {
   id: string;
+  /** D-251: o que a ponta faz no alvo; o código lê a forma, nunca o id. */
+  forma: FormaDePrecisao;
   chave: string;
   acaoId: number;
   fonte: FonteDeDano;
@@ -61,11 +69,18 @@ export interface Ponta {
   elemento?: Elemento;
 }
 
+/** O que uma flecha leva: as pontas que saíram da corda e, no tiro de uma skill, a forma dela (`tiro`). */
 export interface PontaArqueiro extends Celula {
   pontas: Ponta[];
   cheia: boolean;
   travado?: string;
   espalhou: string[];
+  /** D-251: a flecha é o tiro de precisão desta skill. */
+  tiro?: Ponta;
+  /** O leque já se abriu nesta flecha. */
+  aberta?: boolean;
+  /** Onde o olho solta a próxima onda (quanto falta do voo, em células). */
+  ondaEm?: number;
 }
 
 export function elementoDaFlecha(ctx: ContextoSimulacao, e: Entidade, h: Habilidade, tick: number): Elemento {
@@ -73,58 +88,59 @@ export function elementoDaFlecha(ctx: ContextoSimulacao, e: Entidade, h: Habilid
   return ponta === 'fisico' ? 'raio' : ponta;
 }
 
+/** A ponta pronta para o impacto, com a força de agora. */
+export function pontaDe(ctx: ContextoSimulacao, e: Entidade, hab: Habilidade, forma: FormaDePrecisao, acaoId: number, fonte: FonteDeDano, tick: number): Ponta {
+  return { id: hab.id, forma, chave: hab.chave, acaoId, fonte, raioArea: hab.raioArea, alcanceCelulas: hab.alcanceCelulas,
+    ...(hab.efeitosDoCombo && { efeitos: hab.efeitosDoCombo }),
+    ...(forma === 'olho' && { elemento: elementoDaFlecha(ctx, e, hab, tick) }) };
+}
+
+/** O que o Olho da tempestade dá a quem atira: sai uma vez, no lançamento, e não por alvo atingido. */
+export function efeitosProprios(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, hab: Habilidade, acaoId: number, fonte: FonteDeDano, saida: EventoSimulacao[], semCritico = false): void {
+  const efeitos = (hab.efeitosDoCombo ?? hab.efeitos).filter(ef => ef.em === 'conjurador' && !(semCritico && ef.tipo === 'critico_garantido'));
+  if (!efeitos.length) return;
+  const resto: Habilidade = { ...hab };
+  delete resto.precisao;
+  delete resto.efeitosDoCombo;
+  aplicarImpacto(estado, ctx, e, { acaoId, fonte, indice: 0,
+    hab: { ...resto, formulaDano: null, politicaAlvo: 'proprio', politicaImpacto: 'proprio', efeitos: efeitos.map(ef => ({ ...ef, em: 'alvo' as const })) } }, saida);
+}
+
 type UsoFlecha = { hab: Habilidade; fonte: FonteDeDano };
 
+/** Gasta uma carga de cada ponta pronta e devolve a mistura que a flecha leva. */
 export function prepararPonta(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, prontas: PreparoFlecha[],
-  alvo: Entidade | null, mira: Celula, saida: EventoSimulacao[], andando: boolean,
-  preparar: (h: Habilidade, id: number, primeira: boolean) => UsoFlecha | undefined) {
-  const origem = celulaOcupada(e);
-  const ponto = alvo ? celulaOcupada(alvo) : mira;
-  const cheia = miraCheia(ctx, e, estado.tick);
-  const mistura: PontaArqueiro = { ...origem, cheia, pontas: [], espalhou: [],
+  cheia: boolean, saida: EventoSimulacao[], andando: boolean,
+  preparar: (h: Habilidade, id: number, primeira: boolean) => UsoFlecha | undefined): PontaArqueiro | undefined {
+  const mistura: PontaArqueiro = { ...celulaOcupada(e), cheia, pontas: [], espalhou: [],
     ...(e.alvoTravado && e.alvoSelecionado ? { travado: e.alvoSelecionado } : {}) };
-  let leque: (UsoFlecha & { acaoId: number }) | undefined;
   // A ordem das teclas importa para os combos. A resolução física independe da ordem das teclas.
   for (const f of prontas) {
     const original = resolverHabilidade(ctx, f.chave);
-    if (!original || !e.habilidades.includes(f.id) || !modificadorDoArqueiro(e, f.id)) continue;
-    const primeira = f.restantes === CARGAS_FLECHA.get(f.id);
+    const precisao = precisaoDe(ctx, e, f.id);
+    if (!original || !precisao || !e.habilidades.includes(f.id)) continue;
+    const primeira = f.restantes === precisao.cargas;
     const acaoId = primeira ? f.acaoId : novoId(estado);
     const uso = preparar(original, acaoId, primeira);
     if (!uso) continue;
     f.restantes--;
     const { hab, fonte } = uso;
-    if (cheia) fonte.d20Minimo = Math.max(fonte.d20Minimo ?? 0, ctx.balance.ajustesClasses.arqueiro.mira.d20Minimo);
-    if (hab.id === 'olho_de_aguia' && primeira) {
-      const propria = { ...hab, efeitos: hab.efeitos.filter(ef => ef.tipo !== 'critico_garantido') };
-      aplicarImpacto(estado, ctx, e, { acaoId, fonte, hab: propria, indice: 0 }, saida);
-    }
-    if (hab.id === 'tiro_em_leque') {
-      const passo = Number(andando || e.movimentoClasse?.modo?.id === 'chegada') + Number(cheia);
-      leque = { acaoId, fonte, hab: { ...hab, raioArea: hab.raioArea + passo, alcanceCelulas: hab.alcanceCelulas + passo } };
-      continue;
-    }
-    mistura.pontas.push({ id: hab.id, chave: hab.chave, acaoId, fonte,
-      raioArea: hab.raioArea, alcanceCelulas: hab.alcanceCelulas,
-      ...(hab.efeitosDoCombo && { efeitos: hab.efeitosDoCombo }),
-      ...(hab.id === 'olho_de_aguia' && { elemento: elementoDaFlecha(ctx, e, hab, estado.tick) }) });
+    if (precisao.forma === 'olho' && primeira) efeitosProprios(estado, ctx, e, hab, acaoId, fonte, saida, true);
+    const ponta = pontaDe(ctx, e, hab, precisao.forma, acaoId, fonte, estado.tick);
+    // Andar (ou balançar na corda) e a corda cheia abrem mais o leque.
+    if (precisao.forma === 'leque') ponta.raioArea += Number(andando || e.movimentoClasse?.modo?.id === 'chegada') + Number(cheia);
+    mistura.pontas.push(ponta);
   }
   e.flechasProntas = prontas.filter(f => f.restantes > 0);
   if (!e.flechasProntas.length) delete e.flechasProntas;
-  if (leque) {
-    const atingidos = impactoEmArea(estado, ctx, e, leque.hab, { ...leque, mira: ponto }, origem, ponto, saida);
-    // A flecha central ainda viaja. Cada lateral leva a mistura inteira uma vez.
-    if (mistura.pontas.length) for (const o of atingidos) {
-      if (o === alvo && o.hp > 0) continue;
-      aplicarPontas(estado, ctx, e, o, mistura, saida);
-      mistura.espalhou.push(o.id);
-    }
-  }
   return mistura.pontas.length ? mistura : undefined;
 }
 
+/** A mistura cai em quem a flecha acertou, uma vez em cada um. Na linha, só o primeiro recebe a força inteira. */
 export function impactoDaPonta(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, alvo: Entidade,
   p: PontaArqueiro, indice: number, saida: EventoSimulacao[], emAcao = !!(alvo.acao || alvo.canal)) {
   if (p.espalhou.includes(alvo.id)) return;
-  aplicarPontas(estado, ctx, e, alvo, p, saida, indice, emAcao);
+  p.espalhou.push(alvo.id);
+  const inteira = indice === 0 || (p.cheia && !p.tiro);
+  aplicarPontas(estado, ctx, e, alvo, p, saida, indice, emAcao, inteira ? 1 : ctx.balance.ajustesClasses.arqueiro.precisao.absorvidoPct / 100);
 }

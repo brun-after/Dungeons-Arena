@@ -261,6 +261,12 @@ export class Vivos3d implements PalcoDosVivos {
     return { x: p.x - .5, y: p.z - .5 };
   }
 
+  /** 26/12/2026 (D-251): a peça que está na mão agora (a aura dela é o que o Arqueiro dispara). */
+  armaNaMao(id: string, esquerda: boolean): { chave: string; objeto: THREE.Object3D } | null {
+    const mao = this.atores.get(id)?.ator.extras.find((x) => x.name === (esquerda ? 'arma-equipada-l' : 'arma-equipada-r')), objeto = mao?.children[0];
+    return objeto ? { chave: String(mao.userData.desenho ?? ''), objeto } : null;
+  }
+
   private novoNoMundo(base: Base, chave: string): NoMundo {
     const ator = this.elenco.novoAtor(base);
     const quem = { raiz: ator.raiz, distancia: 0 };

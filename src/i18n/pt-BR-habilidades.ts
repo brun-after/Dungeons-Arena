@@ -121,6 +121,11 @@ export const textosHabilidades = {
   // Formas e alvos.
   'desc.forma.contato': 'Corpo a corpo · alcance {alcance}',
   'desc.forma.projetil': 'Projétil · alcance {alcance}',
+  // 26/12/2026 (D-251): o Arqueiro.
+  'desc.forma.precisao': 'Mira de precisão · alcance {alcance} (+1 segurando) · segure para mirar',
+  'desc.forma.aura': 'Aura da arma · alcance {alcance}',
+  'desc.forma.flecha': 'Flecha do tomo · alcance {alcance}',
+  'desc.forma.estouro': 'Feixe · alcance {alcance} · estoura em {lado}×{lado} no primeiro atingido',
   'desc.forma.quadrado': 'Área {lado}×{lado} · alcance {alcance}',
   'desc.forma.linha': 'Linha de {alcance} células',
   'desc.forma.cone': 'Cone de {raio} células à frente',

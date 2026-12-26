@@ -421,7 +421,7 @@ export class CamadaEntidades {
     this.o.arvores?.removerAusentes(arvores, aoRemover);
     this.golens.desenhar(estado,this.camada,proj,reduzido,this.o.vivos,this.o.personagens,this.o.oculto);
     this.o.vivos?.desenhar(estado);
-    this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null);
+    this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null, !!this.o.vivos);
   }
 
   private desenharCorpo(

@@ -19,7 +19,7 @@ export const ASSINATURAS_VISUAIS = [
   // Marco 42 (15/11/2026, D-176): o vento.
   'lamina_de_ar', 'lufada', 'corrente_de_ar', 'vendaval', 'tapa_de_ar', 'rajada', 'manto_de_vento',
   // Gelo.
-  'lanca_de_gelo', 'nova_glacial', 'chao_congelado', 'cometa_de_gelo', 'estilhaco_de_gelo', 'cone_de_gelo',
+  'lanca_de_gelo', 'nova_glacial', 'chao_congelado', 'cometa_de_gelo', 'estilhaco_de_gelo', 'cone_de_gelo', 'feixe_polar',
   'toque_de_gelo', 'tempestade_de_gelo',
   // Terra.
   'pedregulho', 'estaca_de_pedra', 'abalo_sismico', 'muralha_de_pedra', 'salto_esmagador', 'pele_de_pedra',
@@ -44,7 +44,7 @@ export const ASSINATURAS_VISUAIS = [
   'golpe', 'golpe_atordoante', 'investida', 'investida_de_escudo', 'redemoinho', 'brado', 'onda_de_brado', 'desafio',
   'contragolpe', 'contragolpe_arco', 'corte_dilacerante', 'postura_de_aparo', 'muralha_de_aco', 'chuva_de_laminas',
   // Arqueiro.
-  'flecha', 'flecha_perfurante', 'chuva_de_flechas', 'leque_de_flechas', 'armadilha_de_caca', 'marca_do_cacador',
+  'flecha', 'flecha_perfurante', 'flecha_herdeira', 'chuva_de_flechas', 'leque_de_flechas', 'armadilha_de_caca', 'marca_do_cacador',
   'rolamento', 'olho_de_aguia', 'teia', 'armar_teia', 'campo_minado', 'rede_de_caca', 'flecha_explosiva',
   // Falcão e vento (marco 61, D-223: as do falcão do Aventureiro saíram; as formas do Druida vêm de druida.json).
   'presa_dupla', 'furacao', 'revoada',

@@ -22,6 +22,7 @@ import { DT_MS } from '../core/loop';
 import { ticksDe } from '../core/tempo';
 import { posicaoNoPasso, type PontoVisual } from '../entities/entidade';
 import { desembarcar, saiDaNuvem } from '../combat/viagem-nevoa';
+import { apontarNaMira, moverNaMira, preverMira, rumoDoComando } from '../combat/mira-de-precisao';
 import { definirDirecao, integrarEntidade, planejarIrPara } from '../world/movimento';
 import { BufferRemoto } from './interpolacao-remota';
 import type { Transporte } from './transporte';
@@ -359,7 +360,11 @@ export class ClienteArena {
       for (const p of this.pendentes) {
         if (p.tickCliente !== k && !(k === this.baseTick && p.tickCliente < k)) continue;
         if (e.movimentoClasse?.passageiroDe && saiDaNuvem(p.cmd)) desembarcar(e);
-        if (p.cmd.t === 'mover') definirDirecao(e, p.cmd.dir, p.cmd.dx, p.cmd.dy);
+        // 26/12/2026 (D-251): com a linha da mira esticada, o direcional move a linha e o corpo segue como estava.
+        if (p.cmd.t === 'usarHabilidade' && p.cmd.pressao) preverMira(estado, this.ctx, e, p.cmd.id, p.cmd.pressao);
+        else if (p.cmd.t === 'mover' && e.miraPrecisao) moverNaMira(this.ctx, e, ...rumoDoComando(p.cmd));
+        else if (p.cmd.t === 'irPara' && apontarNaMira(e, p.cmd)) continue;
+        else if (p.cmd.t === 'mover') definirDirecao(e, p.cmd.dir, p.cmd.dx, p.cmd.dy);
         else if (p.cmd.t === 'controlarCorda') controlarCorda(e, k, p.cmd);
         else if (p.cmd.t === 'guiarDeslize') guiarDeslize(e, p.cmd.dx, p.cmd.dy);
         else if (p.cmd.t === 'irPara') planejarIrPara(e, { x: p.cmd.x, y: p.cmd.y }, this.ctx, k, this.descarte);

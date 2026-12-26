@@ -74,6 +74,7 @@ function zerarMovimento(e: Entidade): void {
   e.direcao = 'parado';
   delete e.flechasProntas;
   if (e.miraChuva) e.miraChuva = null;
+  if (e.miraPrecisao) e.miraPrecisao = null;
   e.caminho = [];
   e.waypoints = [];
   posicionar(e, e.x, e.y);

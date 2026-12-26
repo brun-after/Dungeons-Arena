@@ -7,6 +7,7 @@
 
 import { migrarCreditoMana } from '../save/migracao-mana';
 import { migrarXpDaFicha } from '../save/migracao-xp';
+import { reequiparArqueiro } from '../save/migracao-arqueiro';
 import { conteudoOficial } from '../core/conteudo';
 import { curvaDoMundo } from './curva-do-mundo';
 import { lerTipoDeSelo } from './selos';
@@ -15,7 +16,7 @@ import { atualizarItensDaBolsa, itemAtual } from '../progression/itens-retirados
 import { INTERVALO_KIT } from '../progression/kits-de-classe';
 import { lerPersonalizacao } from './barracas';
 import type { AcampamentoDaFicha } from './acampamento-sala';
-import type { ContextoSimulacao } from '../core/contexto';
+import { BALANCE_PADRAO, type ContextoSimulacao } from '../core/contexto';
 import { lerMissaoDoMundo, type MissaoDoMundo } from './missoes-mundo';
 import { ehObjeto, Leitor } from '../core/validar';
 import type { Entidade, ItemNaMochila } from '../entities/entidade';
@@ -23,7 +24,7 @@ import { criarJogador } from '../entities/fabrica';
 import { pedidoDoPersonagem, type PedidoDePersonagem } from '../coop/personagem';
 import type { Reino } from './reino';
 
-export const VERSAO_FICHA_MUNDO = 4;
+export const VERSAO_FICHA_MUNDO = 5;
 export const SLOTS_BASE_MUNDO = 5;
 export const MAX_SLOTS_MUNDO = 10;
 
@@ -196,7 +197,10 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
   const recargas: Record<string, number> = {};
   if (ehObjeto(v.recargas)) for (const [k, x] of Object.entries(v.recargas)) if (typeof x === 'number' && Number.isFinite(x)) recargas[k] = x;
   const versao = typeof v.versao === 'number' ? v.versao : 0;
-  const bolsa = versao >= 3 ? v.personagem.bolsa : migrarCreditoMana(v.personagem.bolsa);
+  const comMana = versao >= 3 ? v.personagem.bolsa : migrarCreditoMana(v.personagem.bolsa);
+  // 26/12/2026 (D-251): o Arqueiro de antes do kit novo recebe a Flecha herdeira e o Feixe polar.
+  const nivel = typeof v.personagem.nivel === 'number' ? v.personagem.nivel : 1;
+  const bolsa = versao >= 5 ? comMana : reequiparArqueiro(comMana, nivel, { conteudo: conteudoOficial(), balance: BALANCE_PADRAO });
   // 23/12/2026 (D-235): a ficha de antes da curva nova mantém a mesma parte da barra de XP.
   const personagem = versao >= 4 ? v.personagem : migrarXpDaFicha(v.personagem, curvaDoMundo(conteudoOficial()));
   return {

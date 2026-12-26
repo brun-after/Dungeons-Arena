@@ -15,6 +15,7 @@ import type { AtlasDePersonagens } from './personagens-3d';
 import { centroDaCelula, type Projecao } from './projecao';
 import { pontoEm } from '../combat/entrega/rota';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
+import { CORES_DO_ARSENAL, viradaDaAura } from './arqueiro/arsenal';
 import { imagemDoArremesso, texturaDoArremesso } from './texturas-arremessadas';
 
 /** As que voam de ponta (sem girar). */
@@ -36,7 +37,7 @@ export interface DonoDoProjetil {
 
 export class ArmasEmVoo {
   private readonly sprites = new Map<number, Sprite>();
-  private readonly lancamentos = new Map<number,{modelo:string;grau:number;imagem:string | undefined;ajusteDePonta:number}>();
+  private readonly lancamentos = new Map<number,{modelo:string;grau:number;imagem:string | undefined;ajusteDePonta:number;aura?:number}>();
 
   constructor(private readonly camada: Container) {}
 
@@ -48,6 +49,8 @@ export class ArmasEmVoo {
     proj: Projecao,
     atlas: AtlasDePersonagens | null,
     donoDe: (id: string) => DonoDoProjetil | null,
+    /** D-251: na cena 3D, a aura da arma do Arqueiro é da malha dela (cena3d/aura-da-arma3d.ts). */
+    auraNo3d = false,
   ): void {
     const vistos = new Set<number>();
     for (const p of estado.projeteis) {
@@ -57,15 +60,18 @@ export class ArmasEmVoo {
         const dono=estado.entidades.find(e=>e.id===p.donoId), d=donoDe(p.donoId);
         if(!dono||!d) continue;
         const basico=armaPorBasico.get(p.habilidadeId);
-        const desenho=basico?.familia==='arremesso'?basico.id:undefined;
+        const aura=basico?.voo==='aura';
+        if(basico?.voo && (!aura || auraNo3d)) continue;
+        const desenho=aura || basico?.familia==='arremesso'?basico.id:undefined;
         if(!desenho && golpeDaAcao(ctx,dono,p.chave,d.modelo)!=='arremesso') continue;
         const secundaria=d.acaoSecundaria === p.acaoId || (!!desenho && d.arma?.modelo!==desenho && d.secundaria?.modelo===desenho);
         const usada=secundaria?d.secundaria:d.arma;
         if(!usada) continue;
         const slot=secundaria?'arma_secundaria':'arma_principal';
         const peca = dono.aparencia?.desenhos?.[slot];
-        const imagem=imagemDoArremesso(peca,dono.aparencia?.acabamentos?.[slot]);
-        lancado={modelo:desenho??usada.modelo,grau:usada.grau,imagem,ajusteDePonta:peca === 'fixo-adaga' ? 137*Math.PI/180 : 0.35};
+        const imagem=aura?undefined:imagemDoArremesso(peca,dono.aparencia?.acabamentos?.[slot]);
+        lancado={modelo:desenho??usada.modelo,grau:usada.grau,imagem,ajusteDePonta:peca === 'fixo-adaga' ? 137*Math.PI/180 : 0.35, ...(aura && {aura:viradaDaAura(basico.id)}),
+          ...(aura && usada.modelo!==basico.id && !d.arma?.modelo.startsWith(basico.id) && {modelo:usada.modelo})};
         this.lancamentos.set(p.id,lancado);
       }
       vistos.add(p.id);
@@ -93,10 +99,11 @@ export class ArmasEmVoo {
       // Marco 61 (D-223): o falcoeiro volta ao dono (o falcão do Aventureiro saiu).
       s.zIndex = pt.z + 1;
       s.scale.set(propria ? ESCALA*Math.max(t.textura.width,t.textura.height)/propria.width : ESCALA);
-      if (DE_PONTA.has(modelo)) {
+      if (lancado.aura!==undefined) { s.tint=CORES_DO_ARSENAL[modelo] ?? 0xdfe6ea; s.blendMode='add'; s.alpha=0.85; }
+      if (DE_PONTA.has(modelo) || lancado.aura!==undefined) {
         const c2 = centroDaCelula(x + p.dirX, y + p.dirY);
         const frente = proj.projetar(c2.x, c2.y);
-        s.rotation = Math.atan2(frente.x - pt.x, -(frente.y - pt.y)) + (propria?lancado.ajusteDePonta:0);
+        s.rotation = Math.atan2(frente.x - pt.x, -(frente.y - pt.y)) + (lancado.aura ?? (propria?lancado.ajusteDePonta:0));
       } else s.rotation = ((agoraMs / 1000) * (VOLTAS_POR_S[modelo] ?? 3) * 2 * Math.PI) % (2 * Math.PI);
     }
     for (const [id, s] of this.sprites) {

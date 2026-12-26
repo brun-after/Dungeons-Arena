@@ -213,14 +213,15 @@ export class SalaArena {
         // Personagem desconectado fica parado e vulnerável (§2.13).
         this.agendar(sessao, { t: 'mover', dir: 'parado' }, this.estado.tick);
         // Uma pressão ainda na fila também pertence ao controle que acabou de desconectar.
-        const cancelarChuva = { t: 'usarHabilidade', id: 'chuva_de_flechas', pressao: 'cancelar' } as const;
+        const cancelar = (id: string) => ({ t: 'usarHabilidade', id, pressao: 'cancelar' }) as const;
         for (const item of this.agenda) {
           if (item.sessaoId === sessao.sessaoId && item.cmd.t === 'usarHabilidade' && item.cmd.pressao) {
-            item.cmd = cancelarChuva;
+            item.cmd = cancelar(item.cmd.id);
             item.tickAplicacao = this.estado.tick;
           }
         }
-        if (buscarEntidade(this.estado, sessao.entidadeId)?.miraChuva) this.agendar(sessao, cancelarChuva, this.estado.tick);
+        if (corpo?.miraChuva) this.agendar(sessao, cancelar('chuva_de_flechas'), this.estado.tick);
+        if (corpo?.miraPrecisao) this.agendar(sessao, cancelar(corpo.miraPrecisao.habilidadeId), this.estado.tick);
         sessao.direcao = 'parado';
         this.aoCair?.(sessao);
       },

@@ -227,6 +227,36 @@ export const textosUltimates = {
   'ultimate.visual.ult_cerco': 'Runas formam um anel em volta da mira; flechas com pavio cravam em volta, uma a uma, e estouram para o centro, empurrando todos para dentro.',
   'ultimate.doa.ult_cerco.marca_do_cacador': 'a caça: as marcas dentro do cerco.',
   'ultimate.doa.ult_cerco.flecha_explosiva': 'a cerca: os estouros que apertam.',
+  // Última Vontade (arqueiro: flecha_perfurante + flecha_herdeira)
+  'narrativa.ultimate.ult_ultima_vontade': 'Na ida, a flecha recolhe um nome de cada um. Na volta, ela lê o testamento.',
+  'ultimate.visual.ult_ultima_vontade': 'A flecha sai do círculo de pé riscando o chão; no fim da linha ela para no ar, gira a ponta e volta num feixe largo até a mão do Arqueiro.',
+  'ultimate.doa.ult_ultima_vontade.flecha_herdeira': 'o caminho: a linha que passa por todos.',
+  'ultimate.doa.ult_ultima_vontade.flecha_perfurante': 'o peso: a volta carregada.',
+  // Dilúvio Herdado (arqueiro: flecha_herdeira + chuva_de_flechas)
+  'narrativa.ultimate.ult_diluvio_herdado': 'A chuva precisava de um leito. A herdeira cavou um.',
+  'ultimate.visual.ult_diluvio_herdado': 'Um traço de luz corre pelo chão até a mira; as flechas caem em fila por cima dele, como uma cortina andando, e se abrem numa chuva larga no fim.',
+  'ultimate.doa.ult_diluvio_herdado.flecha_herdeira': 'o leito: a linha por onde a chuva anda.',
+  'ultimate.doa.ult_diluvio_herdado.chuva_de_flechas': 'a água: as quedas sobre a área.',
+  // Árvore Genealógica (arqueiro: flecha_herdeira + tiro_em_leque)
+  'narrativa.ultimate.ult_arvore_genealogica': 'Toda flecha desta família tem duas filhas. Conte as gerações.',
+  'ultimate.visual.ult_arvore_genealogica': 'A primeira flecha risca um tronco de luz à frente; dele saem dois leques, um dentro do outro, até a copa cobrir tudo.',
+  'ultimate.doa.ult_arvore_genealogica.flecha_herdeira': 'o tronco: a linha de onde tudo sai.',
+  'ultimate.doa.ult_arvore_genealogica.tiro_em_leque': 'os galhos: os leques que se abrem.',
+  // Olhar Ancestral (arqueiro: flecha_herdeira + olho_de_aguia)
+  'narrativa.ultimate.ult_olhar_ancestral': 'Quem olha por você já olhou por muita gente.',
+  'ultimate.visual.ult_olhar_ancestral': 'Um halo com um olho se ergue atrás do Arqueiro; ao longo da linha da flecha abrem-se olhos menores, que piscam em sequência e soltam anéis.',
+  'ultimate.doa.ult_olhar_ancestral.flecha_herdeira': 'a faixa: a linha onde os olhos se abrem.',
+  'ultimate.doa.ult_olhar_ancestral.olho_de_aguia': 'a tempestade: as ondas e o crítico.',
+  // Estopim (arqueiro: flecha_herdeira + flecha_explosiva)
+  'narrativa.ultimate.ult_estopim': 'O caminho inteiro era o pavio.',
+  'ultimate.visual.ult_estopim': 'A flecha crava no fim da linha e uma faísca corre de volta pelo risco no chão; ela gira, retorna depressa e tudo estoura na ponta.',
+  'ultimate.doa.ult_estopim.flecha_herdeira': 'o pavio: a linha no chão.',
+  'ultimate.doa.ult_estopim.flecha_explosiva': 'a carga: o estouro que cala e empurra.',
+  // Corrente de Família (arqueiro: flecha_herdeira + marca_do_cacador)
+  'narrativa.ultimate.ult_corrente_de_familia': 'Família é isto: mexeu com um, a corrente inteira sente.',
+  'ultimate.visual.ult_corrente_de_familia': 'A flecha atravessa a fileira levando um elo de luz; a corrente estica, trava cada inimigo com uma mira dourada e se fecha com um tranco.',
+  'ultimate.doa.ult_corrente_de_familia.marca_do_cacador': 'os elos: as marcas que prendem.',
+  'ultimate.doa.ult_corrente_de_familia.flecha_herdeira': 'a costura: a linha que junta todos.',
   // Revoada de Almas (necromante: dardo_funesto + comando_sepulcral)
   'narrativa.ultimate.ult_revoada_de_almas': 'O Necromante fala uma palavra, e tudo o que ele comanda, vivo ou não, sai para a caça.',
   'ultimate.visual.ult_revoada_de_almas': 'Um círculo vertical, escuro, com caveiras na borda, se abre à frente; dele saem dezenas de almas em curva que mergulham nos inimigos, e os olhos dos servos acendem.',

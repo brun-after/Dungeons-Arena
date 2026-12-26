@@ -399,7 +399,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   /** A barraca em que esta pessoa pode dormir: a do dono (e da conta dele) ou a da vaga dela. */
   private barracaPermitida(e: Entidade, objetoId: string) {
     const o = this.estado.objetos.find(o => o.objetoId === objetoId && o.tipo === 'barraca_acampamento');
-    if (!o || !o.inquilino || !vivo(e) || (!e.sono && (e.acao || e.canal || e.paralelo || e.miraChuva || emCombate(this.estado, this.ctx, e)))) return;
+    if (!o || !o.inquilino || !vivo(e) || (!e.sono && (e.acao || e.canal || e.paralelo || e.miraChuva || e.miraPrecisao || emCombate(this.estado, this.ctx, e)))) return;
     const dono = donoDoAcampamento(o);
     const f = this.fichaDoDono(dono), regiao = this.regiaoDe(o);
     const a = f && regiao && acampamentoValido(f, this.opcoesMundo.agora(), regiao.id);

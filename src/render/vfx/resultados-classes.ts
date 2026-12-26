@@ -14,7 +14,7 @@ const FASES_DE_CLASSE = new Set(['brado_onda', 'brado_onda_frenesi', 'contragolp
 export const chegadaDeClasse = (id: string) => id === 'sobrecarga_arcana' || id === 'chuva_de_flechas';
 
 export const areaArqueira = (id: string) => id === 'flecha_explosiva' || id === 'tiro_em_leque';
-export const impactoDeArqueiro = (id: string) => areaArqueira(id) || id === 'chuva_de_flechas' || id === 'flecha_perfurante' || id === 'olho_de_aguia';
+export const impactoDeArqueiro = (id: string) => areaArqueira(id) || id === 'chuva_de_flechas' || id === 'flecha_perfurante' || id === 'flecha_herdeira' || id === 'olho_de_aguia';
 
 function flechasDaArea(c: CenaVfx, origem: P, mira: P, celulas: readonly P[], leque: boolean): void {
   let destinos = [mira];

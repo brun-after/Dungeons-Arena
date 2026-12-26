@@ -3,7 +3,7 @@ import type { Graphics } from 'pixi.js';
 type Flecha = 'madeira' | 'curta' | 'vento' | 'arcana' | 'radiante' | 'perfurante' | 'venenosa';
 export function tipoDaFlecha(id: string): Flecha | null {
   if (id === 'basico_arcocurto') return 'curta';
-  if (id === 'flecha_perfurante') return 'perfurante';
+  if (id === 'flecha_perfurante' || id === 'flecha_herdeira') return 'perfurante';
   if (id === 'flecha_venenosa') return 'venenosa';
   if (id === 'seta_arcana') return 'arcana';
   if (id === 'lanca_radiante') return 'radiante';

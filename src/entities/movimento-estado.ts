@@ -60,6 +60,20 @@ export interface ModoDeMovimento {
   desvioPrata?: number;
 }
 
+/**
+ * D-251 (26/12/2026): as células encantadas do Arqueiro, em fila e atravessadas em relação a ele. (x, y) é o meio da
+ * fila, em células contínuas, e (dirX, dirY), o rumo que saía do Arqueiro: a fila corre na perpendicular.
+ */
+export interface LinhaEncantada {
+  x: number;
+  y: number;
+  dirX: number;
+  dirY: number;
+  celulas: number;
+  desdeTick: number;
+  ateTick: number;
+}
+
 export interface EstadoMovimento {
   ativo: string;
   /** Id do Necromante cuja nuvem o jogador escolheu acompanhar. */
@@ -77,6 +91,8 @@ export interface EstadoMovimento {
   recuoTick?: number;
   /** 15/11/2026: o tick em que a Arremetida (o dash) acaba; saltar logo depois dá o alcance máximo do salto. */
   avancoAteTick?: number;
-  /** D-168: os tiros do Arqueiro levam a ponta até o tick (depois de sair da camuflagem). */
+  /** D-251 (26/12/2026): a Linha do Espelho do Arqueiro (combat/linha-do-espelho.ts). */
+  linha?: LinhaEncantada;
+  /** D-168: o tiro solto no balanço da corda leva a ponta até sair, mesmo que o balanço acabe antes. */
   tiroElemental?: { ponta: PontaElemental; ateTick: number };
 }

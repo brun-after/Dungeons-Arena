@@ -1,3 +1,4 @@
+import { golpeNasMaosDe } from '../combat/arremesso';
 import { compararHabilidades } from './comparar-habilidades';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
 import { buscaItens } from './busca-itens';
@@ -105,10 +106,10 @@ export function molduraDoItem(item: Item | undefined): string {
 }
 
 /** "FOR +2 · CON +10% · DEF +1" */
-/** Marco 27 (D-126): a arma diz a família e o básico dela (o nome da variação). */
-export function armaDoItem(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, item: Item): { familia: string; basico: string } | undefined {
+/** Marco 27 (D-126): a arma diz a família e o básico dela (o nome da variação). D-251: nas mãos da classe de quem lê. */
+export function armaDoItem(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, item: Item, classeId?: string): { familia: string; basico: string } | undefined {
   const arma = item.arma ? ctx.conteudo.armas.armas.get(item.arma) : undefined;
-  const basico = arma ? resolverHabilidade(ctx, arma.basico)?.nome : undefined;
+  const basico = arma ? resolverHabilidade(ctx, golpeNasMaosDe(ctx.conteudo.armas.arremesso, classeId, arma.basico))?.nome : undefined;
   return arma && basico ? { familia: t(`familiaArma.${arma.familia}` as ChaveTexto), basico } : undefined;
 }
 
@@ -290,7 +291,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     textos.append(nome);
     // Marco 53 (22/11/2026, D-203): a receita da forja diz para quem serve, a raridade e onde cai.
     const molde = opcoes.item ? moldeDaReceita(ctx, opcoes.item.id) : null;
-    const resumo = molde ? linhasDaReceita(ctx, molde, o.jogador()?.bolsa?.classeId).join(' · ') : opcoes.item ? resumoDoItem(opcoes.item, armaDoItem(ctx, opcoes.item), o.jogador()?.bolsa?.classeId, ctx.balance) : '';
+    const resumo = molde ? linhasDaReceita(ctx, molde, o.jogador()?.bolsa?.classeId).join(' · ') : opcoes.item ? resumoDoItem(opcoes.item, armaDoItem(ctx, opcoes.item, o.jogador()?.bolsa?.classeId), o.jogador()?.bolsa?.classeId, ctx.balance) : '';
     const detalhe = opcoes.bloqueio ?? opcoes.ajuda ?? (opcoes.atalho ? [t('mochila.atalho', { tecla: opcoes.atalho }), resumo].filter(Boolean).join(' · ') : resumo);
     if (detalhe) textos.append(el('span', 'detalhe-item', detalhe));
     conteudo.append(iconeItem, textos);

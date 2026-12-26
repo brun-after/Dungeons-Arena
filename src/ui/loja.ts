@@ -115,7 +115,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
     if (indicador) nome.append(' ', indicador);
     textos.append(comRuna(nome, item ? classeDoItem(ctx.conteudo, item.id) : null));
     const molde = item ? moldeDaReceita(ctx, item.id) : null;
-    const detalhe = nota ?? (molde ? linhasDaReceita(ctx, molde, jogador?.bolsa?.classeId).join(' · ') : item ? resumoDoItem(item, armaDoItem(ctx, item), jogador?.bolsa?.classeId, ctx.balance) : '');
+    const detalhe = nota ?? (molde ? linhasDaReceita(ctx, molde, jogador?.bolsa?.classeId).join(' · ') : item ? resumoDoItem(item, armaDoItem(ctx, item, jogador?.bolsa?.classeId), jogador?.bolsa?.classeId, ctx.balance) : '');
     if (detalhe) textos.append(el('span', 'detalhe-item', detalhe));
     conteudo.append(iconeItem, textos);
     if (qtd > 1) conteudo.append(el('span', 'qtd-item', `×${qtd}`));

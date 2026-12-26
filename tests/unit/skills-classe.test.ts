@@ -14,7 +14,8 @@ describe('skills de classe e ultimates (Grimório v1.2)', () => {
       const classe = CONTEUDO.classes.get(c.id);
       // Marco 40 (D-165): a Troca de companheiro do Aventureiro fica fora do catálogo do Grimório v1.2.
       // Marco 61 (D-223): as do falcão viraram as formas do Druida (`renomeadas`), com o mesmo livro.
-      expect([...(classe?.exclusivas ?? []), ...(classe?.saidas ?? [])].filter((id) => id !== classe?.fixa && id !== 'troca_de_companheiro').sort(), c.id).toEqual(c.skills.map(novaDe).sort());
+      // 26/12/2026 (D-251): a Flecha herdeira do Arqueiro também é posterior a ele.
+      expect([...(classe?.exclusivas ?? []), ...(classe?.saidas ?? [])].filter((id) => id !== classe?.fixa && id !== 'troca_de_companheiro' && id !== 'flecha_herdeira').sort(), c.id).toEqual(c.skills.map(novaDe).sort());
       expect(classe?.geralInicial, c.id).toBe(c.geralInicial);
       expect(new Set(c.skills).size).toBe(8);
     }

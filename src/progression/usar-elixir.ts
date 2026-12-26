@@ -59,6 +59,7 @@ function suspender(e: Entidade) {
   delete e.seguindo;
   delete e.paralelo;
   delete e.miraChuva;
+  delete e.miraPrecisao;
   delete e.canal;
 }
 

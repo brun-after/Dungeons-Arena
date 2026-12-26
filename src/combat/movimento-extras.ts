@@ -74,7 +74,7 @@ export function golpeComPonta(ctx: ContextoSimulacao, hab: Habilidade, ponta: Po
   return def ? { ...hab, elemento: ponta, efeitos: [...hab.efeitos, { ...def.estado, em: 'alvo' }] } : hab;
 }
 
-/** O básico com a ponta da vez: o tiro do Arqueiro balançando na corda ou logo depois da camuflagem. */
+/** O básico com a ponta da vez: o tiro do Arqueiro balançando na corda. */
 export function basicoElemental(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, basico: boolean): Habilidade {
   if (!basico) return hab;
   const tick = estado.tick;
@@ -197,6 +197,8 @@ export function processarCirculos(estado: EstadoJogo, ctx: ContextoSimulacao, sa
   const elemento = tick % Math.max(1, ticksDe(b.elementoMs)) === 0;
   if (!pulso && !elemento) return;
   for (const dono of estado.entidades) {
+    const linha = dono.movimentoClasse?.linha;
+    if (linha && (linha.ateTick <= tick || !vivo(dono))) delete dono.movimentoClasse?.linha;
     const c = dono.movimentoClasse?.circulo;
     if (!c) continue;
     if (c.ateTick <= tick || !vivo(dono)) {

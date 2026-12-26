@@ -15,6 +15,7 @@ import { clonarEntidade, type Entidade } from '../../entities/entidade';
 import type { PresetInimigo } from '../../entities/presets';
 import { erguer } from '../../combat/necromancia';
 import { iniciarAcao } from '../../combat/acao';
+import { miraPlena, precisaoDe } from '../../combat/mira-de-precisao';
 import { habilidadeDoAtor } from '../../combat/perfil';
 import { carregarFase } from '../../world/fase';
 
@@ -114,7 +115,7 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
   if (h.lanca && !h.lanca.junto) erguer(estado, ctx, autor, 'servo', null, []);
   const emSi = !h.lanca && ['aliado', 'aliados', 'proprio'].includes(h.politicaAlvo);
   const eventos: EventoSimulacao[] = [];
-  let fim = Math.max(3400, h.conjuracaoMs + 2400 + (h.entrega?.duracaoMs ?? 0));
+  let fim = Math.max(precisaoDe(ctx, autor, id) ? 4400 : 3400, h.conjuracaoMs + 2400 + (h.entrega?.duracaoMs ?? 0));
   let recusada = false;
   let impacto = false;
   const passos = [id, ...(sequencia ?? [])];
@@ -149,6 +150,11 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
       legenda = indice === passos.length - 1 ? 'Marcar o espantalho' : 'Guiar a lança';
       return iniciarAcao(estado,ctx,autor,chave,alvo.id,eventos);
     }
+    // 26/12/2026 (D-251): a skill do Arqueiro é mostrada com o botão preso até a corda encher.
+    if (precisaoDe(ctx, autor, chave)) {
+      legenda = `Segurar para mirar · ${acao.nome}`;
+      return iniciarAcao(estado, ctx, autor, chave, alvo.id, eventos, false, 'iniciar');
+    }
     const destino = acao.politicaAlvo === 'celula' ? { x: alvo.x, y: alvo.y }
       : acao.lanca || ['aliado','aliados','proprio'].includes(acao.politicaAlvo) ? autor.id : alvo.id;
     if (formula && sequencia) return pedirFormula(estado, ctx, autor, acao.id, chave === 'aliado' ? 'aliado' : destino, eventos);
@@ -159,7 +165,11 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
     while (estado.tick < Math.round(ms / DT_MS)) {
       // A demonstração usa o mesmo comando do jogador, inclusive para os cacos do Cristal.
       const passo = passos[indice] ?? (formula && estado.bombas?.some(b => b.donoId === autor.id && !b.detonar) ? 'detonar' : undefined);
-      if (passo && estado.tick >= proximo && !autor.acao && !recusada) {
+      if (autor.miraPrecisao && miraPlena(autor.miraPrecisao, estado.tick)) {
+        legenda = 'Soltar para atirar';
+        recusada = !iniciarAcao(estado, ctx, autor, autor.miraPrecisao.habilidadeId, alvo.id, eventos, false, 'soltar');
+      }
+      if (passo && estado.tick >= proximo && !autor.acao && !autor.miraPrecisao && !recusada) {
         recusada = !executar(passo);
         indice++;
         // A Seta fica suspensa por dois segundos. Mostre o efeito antes de seguir com a próxima ação.
@@ -168,7 +178,7 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
         proximo = estado.tick + ticksDe(intervalo);
       }
       // 25/12/2026 (D-247): a skill do Arqueiro golpeia primeiro; o básico preparado por ela sai logo depois.
-      if (!basicoSaiu && indice === passos.length && autor.flechasProntas && !autor.acao && !recusada) {
+      if (!basicoSaiu && indice === passos.length && autor.flechasProntas && !autor.acao && !autor.miraPrecisao && !recusada) {
         basicoSaiu = true;
         recusada = !iniciarAcao(estado, ctx, autor, autor.ataqueBasico, alvo.id, eventos);
       }

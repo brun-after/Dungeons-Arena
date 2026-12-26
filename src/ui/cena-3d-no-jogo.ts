@@ -55,7 +55,7 @@ export function montarCena3dNoJogo(m: MeiosDaCena3d): Cena3dNoJogo {
   let soma: Vista4 | null = null;
   let somaAnterior: Vista4 | null = null;
   const juntar = (a: Vista4 | null, b: Vista4): Vista4 => (a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : b);
-  const cena = criarCenaJogo3d({ fontesOcultas: m.fontesOcultas, host: m.host, balance: m.ctx.balance, regioes, projecao: () => m.camera.projecaoAtual, escalaSolo: m.escalaSolo, resolucao: m.resolucao, reduzido: m.reduzido ?? (() => false), sombras, quebraveis: m.ctx.modo.objetosDeFase ? new Set(m.ctx.balance.quebraveis.tipos) : new Set<string>(),
+  const cena = criarCenaJogo3d({ fontesOcultas: m.fontesOcultas, host: m.host, ctx: m.ctx, balance: m.ctx.balance, regioes, projecao: () => m.camera.projecaoAtual, escalaSolo: m.escalaSolo, resolucao: m.resolucao, reduzido: m.reduzido ?? (() => false), sombras, quebraveis: m.ctx.modo.objetosDeFase ? new Set(m.ctx.balance.quebraveis.tipos) : new Set<string>(),
     // 14/12/2026 (D-226): o chão da entrega pelo elemento da skill (a runa vence); o físico vira terra.
     materiaDoSolo: (s) => { const h = resolverHabilidade(m.ctx, s.chave); const e = h ? h.runa ?? h.elemento : null; return !e || e === 'fisico' ? 'terra' : e; } });
   // No desenvolvimento e nos benchmarks: a cena à mão no console (diagnóstico, contagens da medida).

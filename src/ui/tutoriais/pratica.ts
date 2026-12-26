@@ -122,12 +122,21 @@ export function criarPratica(id: Pratica, local: string) {
         return passo(mira,id,j.formaCorpo ? 'Você está em outra forma. Ativar esta cria uma quimera.' : aguarde);
       }
       case 'flecha_perfurante':
+        if (j.miraPrecisao) return passo(2);
+        if (j.flechasProntas?.some(f => f.id === id)) {
+          entrou = true;
+          return passo(3, j.autoAtaque ? null : 'basico', j.autoAtaque ? '' : 'Ligue o ataque básico no botão destacado.');
+        }
+        if (entrou || acertos.size) return concluir();
+        return passo(mira,id,aguarde);
+      case 'flecha_herdeira':
+        // 26/12/2026 (D-251): primeiro a skill que dá o elemento, depois a flecha que o copia.
         if (j.flechasProntas?.some(f => f.id === id)) {
           entrou = true;
           return passo(2, j.autoAtaque ? null : 'basico', j.autoAtaque ? '' : 'Ligue o ataque básico no botão destacado.');
         }
-        if (entrou || acertos.size) return concluir();
-        return passo(mira,id,aguarde);
+        if (entrou) return concluir();
+        return acertos.size ? passo(1, id, j.miraPrecisao ? 'Solte para atirar.' : '') : passo(0, habilidade, aguarde);
       case 'chuva_de_flechas':
         if (acertos.size) return concluir();
         if (j.miraChuva) return passo(2);

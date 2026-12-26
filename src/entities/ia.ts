@@ -442,7 +442,7 @@ function perseguir(
 ): void {
   const regras = ctx.balance.ia;
   const alvo = ia.alvoId ? buscarEntidade(estado, ia.alvoId) : undefined;
-  // D-170: quem já perseguia o Arqueiro camuflado segue atrás dele, mas não consegue atacá-lo (a camuflagem só impede
+  // D-170: quem já perseguia o camuflado (D-251: hoje, só pela poção) segue atrás dele, mas não consegue atacá-lo (a camuflagem só impede
   // que novos inimigos o vejam).
   const escondido = !!alvo && vivo(alvo) && emCamuflagem(alvo) && podeFerir(e, alvo, ctx.modo);
   if (!alvo || (!escondido && !alvoDaIa(estado, ctx, e, alvo))) {

@@ -217,6 +217,32 @@
      }, "sobre": { "entrega": { "trajetoria": "parabola" } }
     },
     {
+     "elemento": "gelo",
+     "nome": "Feixe polar",
+     "icone": "sig_explosao_gelo",
+     "visual": {
+      "cor": "#74b9ff",
+      "conjuracao": "cristais",
+      "impacto": "cristais",
+      "som": "gelo",
+      "camera": "leve",
+      "viagem": "cristais",
+      "assinatura": "feixe_polar"
+     },
+     "sobre": {
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "tipoArea": "nenhuma",
+      "conjuracaoMs": 600,
+      "formulaDano": "1d10",
+      "velocidadeProjetil": 26,
+      "efeitos": [
+       { "tipo": "congelado", "duracaoMs": 900 }
+      ],
+      "estouro": { "formulaDano": "1d6", "efeitos": [{ "tipo": "resfriado", "pct": 30, "duracaoMs": 2500 }] }
+     }
+    },
+    {
      "elemento": "raio",
      "nome": "Trovão",
      "icone": "sig_explosao_raio",

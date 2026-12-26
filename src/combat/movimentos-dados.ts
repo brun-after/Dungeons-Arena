@@ -6,7 +6,7 @@ import { MOVIMENTOS_DRUIDA, type MovimentoDruida } from './druida/dados';
 
 // Marco 61 (12/12/2026, D-223): saem a montaria, a troca, o Chamado e os golpes das feras do Aventureiro; entra a esquiva
 // (o desvio curto do Druida, com um instante sem dano).
-export const TIPOS_MOVIMENTO = ['voo', 'tirolesa', 'salto', 'marcha', 'nevoa', 'posto', 'avanco', 'teleporte', 'recuo', 'ancora', 'acelerar', 'troca', 'camuflagem', 'esquiva', 'engate', 'monorroda', 'remanejar', 'coagula', 'prata', 'vestir'] as const;
+export const TIPOS_MOVIMENTO = ['voo', 'tirolesa', 'salto', 'marcha', 'nevoa', 'posto', 'avanco', 'teleporte', 'recuo', 'ancora', 'acelerar', 'troca', 'espelho', 'esquiva', 'engate', 'monorroda', 'remanejar', 'coagula', 'prata', 'vestir'] as const;
 export type TipoMovimento = (typeof TIPOS_MOVIMENTO)[number];
 
 /** Os números de uma mecânica (os marcos sobrescrevem a partir do nível deles). */

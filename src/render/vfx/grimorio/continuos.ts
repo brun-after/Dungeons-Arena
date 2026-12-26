@@ -5,6 +5,7 @@ import { esteira } from './identidade';
 import { ehArmadilhaDeLivro } from '../../armadilhas-visual';
 import { CELULA_PX } from '../../camera-calculo';
 import type { BuscaHabilidade } from '../../../combat/habilidades';
+import { vooDoArqueiro } from '../../arqueiro/quadro';
 import { pontoEm } from '../../../combat/entrega/rota';
 import { fracaoDoArco } from '../../../combat/projeteis-variacoes';
 import type { EstadoJogo, Projetil } from '../../../core/estado';
@@ -153,7 +154,8 @@ export class Continuos {
       }
       if (pr.invisivel || ehArmadilhaDeLivro(pr.habilidadeId) || (pr.saiEm ?? 0) > tick || (pr.var?.esperaAte ?? 0) > tick) continue;
       const h = buscar(pr.chave);
-      if (!h) continue;
+      // D-251 (26/12/2026): os tiros de precisão, a aura das armas e o Feixe polar têm desenho próprio (render/arqueiro/).
+      if (!h || vooDoArqueiro(pr, h)) continue;
       const f = ficha(h);
       const [cor, luz] = tons(f, 0xffffff);
       if (pr.perm) {

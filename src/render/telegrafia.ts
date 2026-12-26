@@ -1,8 +1,8 @@
-import { ONDA_MS, PAVIO_MS } from '../combat/flechas-impacto';
-import type { Ponta } from '../combat/flechas';
 import { fracaoDoArco } from '../combat/projeteis-variacoes';
 import { celulaOcupada } from '../combat/geometria';
 import { tracarArco } from './arco';
+import { PincelNoPixi } from './arqueiro/pincel';
+import { QuadroDoArqueiro } from './arqueiro/quadro';
 import { corpoDeVidro, desenharArmadilhaEspecial } from './bestiario-chao';
 import { desenharFlechaEmVoo, tipoDaFlecha } from './flecha-em-voo';
 import { desenharSerrilhado } from './serrilhado-em-voo';
@@ -61,11 +61,6 @@ const COR_PROPRIA = 0x5dade2;
 
 const corDe = (hex: string) => Number.parseInt(hex.slice(1), 16);
 
-function corDaPonta(p: Ponta) {
-  return p.elemento ? COR_DA_RUNA[p.elemento] : p.id === 'flecha_explosiva' ? 0xff7048 :
-    p.id === 'marca_do_cacador' ? 0x9bef8e : 0xffdf69;
-}
-
 export class CamadaTelegrafia {
   private readonly chao = new Graphics();
   private readonly voo = new Graphics();
@@ -77,6 +72,7 @@ export class CamadaTelegrafia {
   private readonly filo = new MarcasDeFilo();
   /** Marco 60 (05/12/2026, D-215): o caminho total de cada frasco em voo (a parábola sai da fração já feita). */
   private readonly voosDeFrasco = new Map<number, number>();
+  private readonly arqueiro: { quadro: QuadroDoArqueiro; pincel: PincelNoPixi } | null;
 
   constructor(
     camadaChao: Container,
@@ -87,9 +83,11 @@ export class CamadaTelegrafia {
     /** Marco 11A: com partículas (qualidade acima do mínimo), a forma do ataque é toda partícula. */
     private readonly particulas: SistemaParticulas | null = null,
     private readonly vooNoGrimorio = false,
+    mundo3d = false,
   ) {
     camadaChao.addChild(this.chao);
     camadaVoo.addChild(this.voo);
+    this.arqueiro = mundo3d ? null : { quadro: new QuadroDoArqueiro(), pincel: new PincelNoPixi(this.voo, projecao) };
   }
 
   desenhar(estado: EstadoJogo, ctx: ContextoSimulacao, idLocal: string, alpha: number): void {
@@ -112,40 +110,11 @@ export class CamadaTelegrafia {
       chao.circle(p.x, p.y, 7).stroke({ color: 0xffdf93, width: 2.6 });
     }
     const tickVisual = estado.tick + alpha;
-    if (estado.flechasCravadas?.length) {
-      const proj = this.projecao();
-      const achatamento = proj.visao === 'iso' ? 0.52 : 1;
-      const pavios = new Map<string, number>();
-      for (const f of estado.flechasCravadas) {
-        const c = centroNoChao(proj, f.x, f.y);
-        const cor = corDaPonta(f.ponta);
-        if (f.explodiu) {
-          const t = Math.min(1, Math.max(0, (tickVisual - f.tick) * DT_MS / ONDA_MS));
-          const raio = (f.raio + 0.5) * CELULA_PX * (1 - (1 - t) ** 2);
-          chao.ellipse(c.x, c.y, raio, raio * achatamento).fill({ color: cor, alpha: 0.14 * (1 - t) })
-            .stroke({ color: cor, width: 3, alpha: 1 - t });
-          chao.ellipse(c.x, c.y, raio * 0.8, raio * achatamento * 0.8).stroke({ color: 0xffffff, width: 1.5, alpha: 0.7 * (1 - t) });
-          continue;
-        }
-        const falta = Math.max(0, (f.tick - tickVisual) * DT_MS / PAVIO_MS);
-        const chave = f.alvoId ?? String(f.x) + ',' + String(f.y);
-        const i = pavios.get(chave) ?? 0;
-        pavios.set(chave, i + 1);
-        const cx = c.x + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 21;
-        const y = c.y - (f.alvoId ? CELULA_PX * 0.8 : 4);
-        voo.moveTo(cx, y).lineTo(cx + 12, y - 12).stroke({ color: 0xffd590, width: 2 });
-        voo.circle(cx, y, 5 + 1.5 * Math.sin(falta * 28)).fill({ color: cor, alpha: 0.95 });
-        voo.arc(cx, y, 9, -Math.PI / 2, Math.PI * (2 * falta - 0.5)).stroke({ color: 0xffecaa, width: 2.5 });
-        if (local && f.donoId === idLocal) {
-          const destino = centroNoChao(proj, f.x + Math.sign(f.x - local.x), f.y + Math.sign(f.y - local.y));
-          const ang = Math.atan2(destino.y - c.y, destino.x - c.x);
-          const dx = Math.cos(ang), dy = Math.sin(ang);
-          const x = c.x + 22 * dx, z = c.y + 22 * dy;
-          chao.moveTo(x - dx * 9 - dy * 6, z - dy * 9 + dx * 6).lineTo(x, z)
-            .lineTo(x - dx * 9 + dy * 6, z - dy * 9 - dx * 6).stroke({ color: cor, width: 3, alpha: 0.95 });
-        }
-      }
-    }
+    // 26/12/2026 (D-251): a mira, os tiros, o espelho e as marcas do Arqueiro. Na cena 3D quem desenha é cena3d/arqueiro3d.ts.
+    this.arqueiro?.quadro.desenhar(this.arqueiro.pincel, {
+      estado, ctx, idLocal, tempoMs: tickVisual * DT_MS, reduzido: false, simples: estado.projeteis.length > 15, naVista: () => true,
+      onde: (e) => ({ x: e.px, y: e.py }),
+    });
     for (const a of estado.armadilhas) {
       if (a.habilidadeId !== 'armar_teia') continue;
       if (armadilhaExposta(a, idLocal, local) || teiaNaLuz(estado, ctx, a)) desenharArmadilhaEspecial(chao, centroDaCelula(a.x, a.y), a.habilidadeId, a.inerteAteTick > estado.tick);
@@ -310,12 +279,6 @@ export class CamadaTelegrafia {
         if (arco) voo.ellipse(x,yChao,3.5,1.6).fill({color:0x323329,alpha:.55});
         const pontaY = y - alto * Math.sin(t * Math.PI);
         const angulo = Math.atan2(yChao - atras.y - declive, x - atras.x);
-        p.pontaArqueiro?.pontas.forEach((ponta, i) => {
-          const corPonta = corDaPonta(ponta);
-          const x0 = x - 9 * i * Math.cos(angulo), y0 = pontaY - 9 * i * Math.sin(angulo);
-          voo.moveTo(x0, y0).lineTo(x0 - 11 * Math.cos(angulo), y0 - 11 * Math.sin(angulo)).stroke({ color: corPonta, width: 3, alpha: 0.85 });
-          voo.circle(x0, y0, 4).fill({ color: corPonta, alpha: 0.6 });
-        });
         desenharFlechaEmVoo(voo, x, pontaY, angulo, flecha);
         continue;
       }

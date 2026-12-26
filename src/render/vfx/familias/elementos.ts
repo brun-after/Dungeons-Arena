@@ -227,6 +227,27 @@ export const ELEMENTOS_VFX = {
       cair(c, a.centro, 'brasa', 0xbfe6ff, { altura: 220, inclinacao: -0.6, ms: 380, tamanho: 2.2 * r, aditivo: true });
     },
   },
+  /** Feixe polar (26/12/2026, D-251): o raio branco que para no primeiro corpo e abre a flor de geada em volta dele. */
+  feixe_polar: {
+    familia: 'gelo',
+    conjuracao: [GEADA(3, { raio: 9 }), NEVOA_FRIA(1)],
+    corpo: [em({ textura: 'cristal', quantidade: 1, vidaMs: [40, 50], direcao: 'orientada', escala: [0.7, 0.7], alpha: [1, 0.9], cor: 0xf2fbff })],
+    impacto: [ESTILHACOS(6), GEADA(3)],
+    camera: 'leve',
+    naArea: (c, a) => {
+      const r = Math.max(1, a.raio);
+      feixe(c, a.origem, a.centro, 0xa8dcff, 1.1, 360);
+      feixe(c, a.origem, a.centro, 0xffffff, 0.45, 260);
+      ondaDeChoque(c, a.centro, 0xd8f0ff, r + 0.5, 420);
+      const n = c.reduzido ? 5 : 9;
+      for (let i = 0; i < n; i++) {
+        const ang = (i / n) * Math.PI * 2 + 0.2;
+        brotar(c, { x: a.centro.x + Math.cos(ang) * r * 0.85, y: a.centro.y + Math.sin(ang) * r * 0.85 }, 'gelo', 0xe8f6ff, 0.7, 900, false, 60 + i * 16);
+      }
+      c.particulas.emitirLista([ESTILHACOS(8), GEADA(12, { forma: 'anel', raio: r * PX * 0.5, direcao: 'fora', velocidade: [50, 120] }), NEVOA_FRIA(4)], a.centro.x, a.centro.y, a.cor);
+      c.marca('geada', a.centro.x, a.centro.y, 0xd8f0ff, r * 2.4, 3000, true);
+    },
+  },
   /** O cone de gelo: o sopro gelado em leque, cristais voando. */
   cone_de_gelo: {
     familia: 'gelo',

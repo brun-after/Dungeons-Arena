@@ -1,7 +1,7 @@
 import { processarMortes } from '../../src/progression/morte';
 import { corposEmCena } from '../../src/render/vfx/deslizes';
 import { processarFlechasCravadas, PAVIO_MS } from '../../src/combat/flechas-impacto';
-import { CARGAS_FLECHA, prepararFlecha } from '../../src/combat/flechas';
+import { cargasDaFlecha, prepararFlecha } from '../../src/combat/flechas';
 import { posicionar } from '../../src/entities/entidade';
 import { aplicarPatch, GeradorDePatches } from '../../src/arena/patches';
 import { describe, expect, it } from 'vitest';
@@ -18,7 +18,7 @@ import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA, comKit } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
-const pontas = ['flecha_perfurante', 'marca_do_cacador', 'olho_de_aguia', 'tiro_em_leque', 'flecha_explosiva'];
+const pontas = ['flecha_perfurante', 'flecha_herdeira', 'marca_do_cacador', 'olho_de_aguia', 'tiro_em_leque', 'flecha_explosiva'];
 
 function cena() {
   const classe = CONTEUDO.classes.get('arqueiro'), boneco = CONTEUDO.presets.get('boneco');
@@ -35,7 +35,7 @@ function cena() {
   const preparar = (id: string) => {
     const h = habilidadeDoAtor(ctx, j, id);
     if (!h) throw Error('Sem a skill ' + id);
-    prepararFlecha(estado, j, h);
+    prepararFlecha(estado, ctx, j, h);
   };
   const soltar = () => {
     if (!j.acao) throw Error('Faltou puxar o arco');
@@ -55,16 +55,17 @@ describe('Flechas preparadas do Arqueiro', () => {
     expect(mana).toBeLessThan(j.manaMax);
     expect(j.flechasProntas).toBeUndefined();
     soltar();
-    expect(j.flechasProntas).toMatchObject([{ id, restantes: CARGAS_FLECHA.get(id) }]);
+    expect(j.flechasProntas).toMatchObject([{ id, restantes: cargasDaFlecha(ctx, id) }]);
     acertar();
-    if (id !== 'olho_de_aguia') expect(eventos.some(e => e.t === 'impacto' && e.habilidadeId === id)).toBe(true);
+    expect(eventos.some(e => e.t === 'impacto' && e.habilidadeId === id)).toBe(true);
     estado.projeteis.length = 0;
+    posicionar(a, 4, 5); // o Tiro carregado (D-251) arremessa quem acerta
     estado.tick = ticksDe(3000); // o automático só confere a cada 250 ms cheios
     j.alvoSelecionado = 'a';
     j.autoAtaque = true;
     processarAutoAtaque(estado, ctx, eventos);
     expect(soltar()?.habilidadeId).toBe(j.ataqueBasico);
-    expect(j.flechasProntas?.[0]?.restantes ?? 0).toBe((CARGAS_FLECHA.get(id) ?? 1) - 1);
+    expect(j.flechasProntas?.[0]?.restantes ?? 0).toBe(cargasDaFlecha(ctx, id) - 1);
     expect(j.mana).toBe(mana);
     expect(recargaRestante(estado, j.id, id)).toBeGreaterThan(0);
   });
@@ -106,9 +107,9 @@ describe('Flechas preparadas do Arqueiro', () => {
     expect(fracaoMira(ctx, j, estado.tick)).toBeCloseTo(ctx.balance.ajustesClasses.arqueiro.mira.porBasicoPct / 100);
   });
 
-  it('o carregado atravessa até a segunda vítima com uma única flecha', () => {
+  it('a herdeira atravessa até a segunda vítima com uma única flecha', () => {
     const { j, a, b, usar, preparar, soltar, acertar, estado } = cena();
-    preparar('flecha_perfurante');
+    preparar('flecha_herdeira');
     usar(j.ataqueBasico, 'a');
     expect(soltar()?.atravessa).toBe(true);
     expect(estado.projeteis).toHaveLength(1);
@@ -247,7 +248,7 @@ describe('Flechas preparadas do Arqueiro', () => {
 
   it('toda exclusiva salvo Chuva tem preparo, em qualquer ordem de combinação', () => {
     const exclusivas = CONTEUDO.classes.get('arqueiro')?.exclusivas.filter(id => id !== 'chuva_de_flechas');
-    expect(new Set(exclusivas)).toEqual(new Set(CARGAS_FLECHA.keys()));
+    expect(new Set(exclusivas)).toEqual(new Set(pontas));
     for (const primeira of pontas) for (const segunda of pontas) {
       if (primeira === segunda) continue;
       const { estado, j, a, b, usar, preparar, soltar, acertar, eventos } = cena();
@@ -259,7 +260,7 @@ describe('Flechas preparadas do Arqueiro', () => {
       soltar();
       acertar();
       for (const id of dupla) {
-        expect(j.flechasProntas?.find(f => f.id === id)?.restantes ?? 0).toBe((CARGAS_FLECHA.get(id) ?? 0) - 1);
+        expect(j.flechasProntas?.find(f => f.id === id)?.restantes ?? 0).toBe(cargasDaFlecha(ctx, id) - 1);
         if (id === 'marca_do_cacador') expect(a.efeitos.some(f => f.tipo === 'enraizado')).toBe(true);
         if (id === 'flecha_explosiva') expect(estado.flechasCravadas?.filter(f => f.alvoId === a.id)).toHaveLength(1);
         if (id === 'flecha_perfurante') expect(a.x).toBe(10);
@@ -343,7 +344,8 @@ describe('Flechas preparadas do Arqueiro', () => {
     usar(j.ataqueBasico, a.id);
     soltar();
     acertar();
-    expect(estado.flechasCravadas?.map(f => f.alvoId).sort()).toEqual(['a', 'b']);
+    // As ondas sem alvo são só o desenho do leque.
+    expect(estado.flechasCravadas?.flatMap(f => f.alvoId ?? []).sort()).toEqual(['a', 'b']);
     expect(j.flechasProntas?.[0]?.restantes).toBe(2);
   });
 

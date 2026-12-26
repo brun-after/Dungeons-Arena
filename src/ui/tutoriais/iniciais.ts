@@ -70,13 +70,24 @@ export const iniciais = {
   },
   flecha_perfurante: {
     id:'tiro', titulo:'Tiro carregado', alvo:'barra', treino:['flecha_perfurante'],
-    texto:'Esta habilidade golpeia na hora e prepara o próximo ataque básico. A ponta atinge a força total a partir da quarta célula.',
+    texto:'Segure o botão para mirar: uma linha sai do arco e segue o alvo enquanto você continua andando. Solte para atirar. Um toque rápido atira na hora.',
     passos:[
       'Escolha um alvo distante e alinhe outro inimigo atrás dele para aproveitar a colisão.',
-      'Toque em Tiro carregado uma vez. O golpe sai, e o botão aceso indica que o próximo básico também está preparado.',
+      'Mantenha Tiro carregado pressionado. A linha cresce até acender inteira; o direcional passa a movê-la.',
+      'Solte o botão. A flecha sai pela linha, e o botão aceso indica que o próximo básico também está preparado.',
       'Mantenha o ataque básico ligado e o alvo ao alcance. Observe a carga sumir quando a flecha sair.',
     ],
     resultado:'O básico consumiu o preparo. A explosão arremessa a vítima e pode ferir quem estiver atrás. Com Mira cheia, o empurrão vai mais longe.',
+  },
+  flecha_herdeira: {
+    id:'herdeira', titulo:'Flecha herdeira', alvo:'barra', treino:['explosao_gelo','flecha_herdeira'],
+    texto:'Ela copia o elemento da sua última skill e atravessa todos na linha. Depois, os próximos básicos também atravessam e aplicam esse elemento.',
+    passos:[
+      'Use o Feixe polar num inimigo do grupo. A flecha vai herdar o gelo dele por 8 segundos.',
+      'Segure Flecha herdeira e alinhe o maior número de inimigos. Solte para atirar.',
+      'Mantenha o ataque básico ligado: enquanto o botão estiver aceso, cada flecha atravessa a fila.',
+    ],
+    resultado:'O gelo passou por todos na linha. Sem uma skill elemental há pouco tempo, vale a runa da própria flecha: raio sobre alvos com gelo causa Supercondução.',
   },
   chuva_de_flechas: {
     id:'chuva', titulo:'Chuva de flechas', alvo:'barra', treino:['chuva_de_flechas','chuva_de_flechas'],

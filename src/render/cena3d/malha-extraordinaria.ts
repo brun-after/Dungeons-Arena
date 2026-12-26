@@ -3,20 +3,12 @@
 import * as THREE from 'three';
 import type { P } from '../vfx/cena';
 import { TAU } from '../vfx/formas-extraordinarias';
-import { COS_ELEVACAO, direcaoDaCamera } from './escala';
+import { direcaoDaCamera } from './escala';
+import { arco, deslocar, tela, type V } from './ponto3d';
 
-export interface V extends P { h: number }
+export { arco, deslocar, elevar, local, tela, type V } from './ponto3d';
 const MAX_VERTICES = 32766;
 const camera = direcaoDaCamera();
-const diagonal = Math.SQRT1_2;
-
-export const deslocar = (v: V, x: number, y: number, h: number): V => ({ x: v.x + x, y: v.y + y, h: v.h + h });
-export const elevar = (v: V, h: number) => deslocar(v, 0, 0, h);
-export const local = (v: V, ang: number, frente: number, lado: number, h: number) =>
-  deslocar(v, frente * Math.cos(ang) - lado * Math.sin(ang), frente * Math.sin(ang) + lado * Math.cos(ang), h);
-export const tela = (v: V, x: number, y: number) =>
-  deslocar(v, (x - y * camera.y) * diagonal, (-x - y * camera.y) * diagonal, y * COS_ELEVACAO);
-export const arco = (v: V, a: number, r: number) => tela(v, r * Math.cos(a), r * Math.sin(a));
 
 export function materialExtraordinario() {
   return new THREE.MeshBasicMaterial({

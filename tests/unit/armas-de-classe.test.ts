@@ -104,17 +104,18 @@ describe('as armas de classe', () => {
     bolsa.mochila.push(item('espada', 'm1'));
     equipar(j, ctx, 'm1', 'arma_secundaria', 0, []);
     expect(bolsa.equipamento.arma_secundaria?.invId).toBe('m1');
-    expect(j.armas?.secundario).toBe('basico_espada');
+    // D-251 (26/12/2026): na mão do Arqueiro, a espada é arremessada.
+    expect(j.armas?.secundario).toBe('arremesso_basico_espada');
     const estado = criarEstado({ semente: 1, faseId: ctx.fase.id });
     const perto = { x: 3, y: 2 };
     const alcance = (id: string) => habilidadeDoAtor(ctx, j, id)?.alcanceCelulas ?? null;
     expect(basicoDaVez(estado, ctx, j, j.ataqueBasico, perto, alcance)).toBe(j.ataqueBasico);
     contarBasico(j, j.ataqueBasico);
     contarBasico(j, j.ataqueBasico);
-    expect(basicoDaVez(estado, ctx, j, j.ataqueBasico, perto, alcance)).toBe('basico_espada');
+    expect(basicoDaVez(estado, ctx, j, j.ataqueBasico, perto, alcance)).toBe('arremesso_basico_espada');
     // Fora do alcance da espada, o golpe fica pendente e sai pelo arco.
     expect(basicoDaVez(estado, ctx, j, j.ataqueBasico, { x: 9, y: 2 }, alcance)).toBe(j.ataqueBasico);
-    contarBasico(j, 'basico_espada');
+    contarBasico(j, 'arremesso_basico_espada');
     expect(j.armas?.contador).toBe(0);
   });
 

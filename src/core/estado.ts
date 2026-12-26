@@ -27,6 +27,11 @@ export interface Projetil {
   supernovaAtivada?: boolean;
   /** Marco 63 (23/12/2026, D-239): já passou pela Lente plantada do Artífice (não divide de novo). */
   dividido?: boolean;
+  /** D-251 (26/12/2026): já se dobrou na Linha do Espelho do Arqueiro (uma vez só, em qualquer faixa): o id do par. */
+  espelhado?: number;
+  /** D-251: a arma arremessada que se crava e abre o solo dela onde para, e a que gira em volta do alvo. */
+  planta?: boolean;
+  gira?: boolean;
   pontaArqueiro?: import('../combat/flechas').PontaArqueiro;
   faroAlquimico?: string;
   pavioLiquido?: boolean;
@@ -444,6 +449,17 @@ const copiarPonta = (p: import('../combat/flechas').Ponta) => ({
   ...p, fonte: { ...p.fonte }, ...(p.efeitos && { efeitos: p.efeitos.map(f => ({ ...f, interno: copiaEfeito(f.interno) })) }),
 });
 
+/** D-251: a mistura de uma flecha tem dono próprio (o irmão que se multiplica não divide a lista de atingidos). */
+export const copiarMistura = (m: import('../combat/flechas').PontaArqueiro): import('../combat/flechas').PontaArqueiro => ({
+  ...m, pontas: m.pontas.map(copiarPonta), espalhou: [...m.espalhou], ...(m.tiro && { tiro: copiarPonta(m.tiro) }),
+});
+
+/** Um projétil com listas próprias: o clone do estado e o par que nasce na Linha do Espelho (D-251). */
+export const copiarProjetil = (p: Projetil): Projetil => ({
+  ...p, ...(p.pontaArqueiro && { pontaArqueiro: copiarMistura(p.pontaArqueiro) }), ...(p.efeitosDoCombo && { efeitosDoCombo: p.efeitosDoCombo.map(f => ({ ...f, interno: copiaEfeito(f.interno) })) }),
+  atingidos: [...p.atingidos], ...(p.curados && { curados: [...p.curados] }), ...(p.var && { var: { ...p.var } }), ...(p.rota && { rota: { ...p.rota } }), ...(p.traz && { traz: { ...p.traz } }), ...(p.perm && { perm: { ...p.perm } }),
+});
+
 // Clone explícito, campo a campo (§5.3 regra 4): nada de ida e volta por JSON em estado vivo.
 export function clonarEstado(estado: EstadoJogo): EstadoJogo {
   return {
@@ -456,7 +472,7 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
       ...x.pulso, fonte: { ...x.pulso.fonte }, ...(x.pulso.sinapse && { sinapse: { ...x.pulso.sinapse } }),
     } }) })) } : {}),
     ...(estado.solos ? { solos: estado.solos.map((s) => ({ ...s })) } : {}),
-    ...(estado.flechasCravadas && { flechasCravadas: estado.flechasCravadas.map(f => ({ ...f, ponta: copiarPonta(f.ponta) })) }),
+    ...(estado.flechasCravadas && { flechasCravadas: estado.flechasCravadas.map(f => ({ ...f, ponta: copiarPonta(f.ponta), ...(f.mistura && { mistura: copiarMistura(f.mistura) }) })) }),
     ...(estado.bombas && { bombas: estado.bombas.map(b => ({ ...b, ...clonarCapturas(b), fonte: { ...b.fonte },
       ...(b.aderidos && { aderidos: b.aderidos.map(a=>({...a})) }),
       ...(b.alvos && { alvos: [...b.alvos] }), ...(b.impactosIrmaos && { impactosIrmaos: b.impactosIrmaos.slice() }), ...(b.oficio && { oficio: { ...b.oficio, atingidos: [...b.oficio.atingidos] } }) })) }),
@@ -492,9 +508,7 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
     rng: clonarRng(estado.rng),
     entidades: estado.entidades.map(clonarEntidade),
     recargas: { ...estado.recargas },
-    projeteis: estado.projeteis.map((p) => ({ ...p, ...(p.pontaArqueiro && { pontaArqueiro: {
-      ...p.pontaArqueiro, pontas: p.pontaArqueiro.pontas.map(copiarPonta), espalhou: [...p.pontaArqueiro.espalhou],
-    } }), ...(p.efeitosDoCombo && { efeitosDoCombo: p.efeitosDoCombo.map(f => ({ ...f, interno: copiaEfeito(f.interno) })) }), atingidos: [...p.atingidos], ...(p.curados && { curados: [...p.curados] }), ...(p.var && { var: { ...p.var } }), ...(p.rota && { rota: { ...p.rota } }), ...(p.traz && { traz: { ...p.traz } }), ...(p.perm && { perm: { ...p.perm } }) })),
+    projeteis: estado.projeteis.map(copiarProjetil),
     objetos: estado.objetos.map((o) => ({ ...o, efeito: copiaEfeito(o.efeito), itens: [...o.itens],
       ...(o.lote && { lote: { ...o.lote, vendidos:{ ...o.lote.vendidos } } }),
       ...(o.revendas && { revendas:o.revendas.map(v => ({ ...v })) }) })),

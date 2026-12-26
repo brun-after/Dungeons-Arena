@@ -129,7 +129,7 @@ export class BotDeDuelo {
         if (retorta && formulaDe(id)) continue;
         // Durante a puxada, pode combinar pontas. Uma magia comum cancelaria o disparo já preparado.
         if (eu.flechasProntas && (eu.flechasProntas.some(f => f.id === id) ||
-          (eu.acao && !modificadorDoArqueiro(eu, id)))) continue;
+          (eu.acao && !modificadorDoArqueiro(ctx, eu, id)))) continue;
         const h = habilidadeDoAtor(ctx, eu, id);
         if (!h || h.passiva || recargaRestante(estado, eu.id, h.id) > 0 || eu.mana < custoDaHabilidade(ctx, eu, h).custoMana) continue;
         // As formas do Druida: a vestida só sai depois de um tempo nela (apertar de novo tira o animal).

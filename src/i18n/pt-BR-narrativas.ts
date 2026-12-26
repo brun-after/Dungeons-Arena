@@ -97,12 +97,14 @@ export const textosNarrativas = {
   'narrativa.skill.orbe_instavel': 'Uma esfera de força se contrai na célula escolhida e explode, atingindo quem estiver ao redor.',
 
   // ----- Arqueiro.
-  'narrativa.skill.flecha_perfurante': 'O arco fica retesado um instante a mais. Essa flecha não foi feita para parar no primeiro.',
+  'narrativa.skill.flecha_perfurante': 'O arco fica retesado um instante a mais. Quem recebe essa flecha vira a próxima pedra atirada.',
+  'narrativa.arremesso': 'Tudo vira flecha na mão do Arqueiro: a arma fica com ele, e a força dela vai até o alvo.',
+  'narrativa.skill.flecha_herdeira': 'Ela não tem elemento seu: guarda o da última magia e o entrega a todos que encontra pelo caminho.',
   'narrativa.skill.chuva_de_flechas': 'Segure para avançar a mira até a presa ou, em campo aberto, para a frente. Solte para fazer chover flechas na área marcada. Um toque rápido derruba a chuva na hora, em volta de você. No alcance máximo do Tiro carregado, as flechas causam metade do dano. A armadilha do Caçador mantém a força total.',
-  'narrativa.skill.tiro_em_leque': 'Várias flechas numa puxada só, abertas como os dedos de uma mão.',
-  'narrativa.skill.olho_de_aguia': 'O mundo fica lento para quem olha direito. Por um tempo, cada flecha sabe aonde vai.',
-  'narrativa.skill.flecha_explosiva': 'Uma flecha que não quer matar: quer calar e atrasar quem está do outro lado.',
-  'narrativa.skill.marca_do_cacador': 'A flecha que escolhe a presa. Depois dela, as outras já sabem o caminho.',
+  'narrativa.skill.tiro_em_leque': 'Uma flecha só, até acertar. Então ela se abre como os dedos de uma mão.',
+  'narrativa.skill.olho_de_aguia': 'O olho vai devagar, sem pressa de chegar. A tempestade anda em volta dele e se fecha onde ele para.',
+  'narrativa.skill.flecha_explosiva': 'Uma flecha que não quer matar: gruda, deixa o pavio queimar e afasta todos de uma vez.',
+  'narrativa.skill.marca_do_cacador': 'A flecha que escolhe a presa. A corrente que vem atrás puxa também quem estava perto dela.',
 
   // ----- Necromante.
   'narrativa.skill.dardo_funesto': 'O Necromante abre um círculo no ar e dele sai a seta, levando um pouco de cada alma que atravessa.',
