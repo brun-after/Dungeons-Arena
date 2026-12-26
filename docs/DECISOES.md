@@ -7037,7 +7037,10 @@ aura do bicho. Só aparência: nenhuma regra, número ou alcance muda.
   uma lâmina de poucos triângulos com a ponta desfiada no shader. A primeira versão, de mechas esculpidas, parecia grossa e
   pesava mais: as peças do corpo caíram de cerca de 230 mil para 80 mil triângulos no detalhe cheio. De longe, os fios se
   juntam em pontas mais largas, para o pelo não virar placas lisas.
-- **O rosto** é severo: a arcada em V pesa sobre olhos pequenos, castanhos e foscos, e os cantos da boca descem.
+- **O rosto é uma superfície só** (`orango/rosto.ts`), da testa ao queixo: a altura de cada ponto sai de uma função, e a pele, as
+  rugas, os olhos e a pintura de guerra são de uma textura (`orango/rosto-pintura.ts`). A primeira versão somava umas 40
+  peças encaixadas, e a sobrancelha, um tubo grosso, chamava toda a atenção. Agora ela é uma dobra da pele, e quem pesa o
+  olhar é a sombra pintada em volta dos olhos, como na arte. O único corte é o da boca, por onde o queixo abre.
 - **A aura** é um material próprio (`orango/aura.ts`), com as cores em `CORES_DA_AURA`. O pelo reflete de leve a mistura da cor
   dele com a da aura. A tinta, o piscar e o contorno do personagem passam por baixo dela.
 - **Os efeitos dos golpes** (`forma_`, `fera_` e `peca_`) caem na rampa da aura pela mesma troca de cor das ligas

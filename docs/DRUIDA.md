@@ -144,7 +144,8 @@ e `npx tsx tools/sprites/render.ts --so forma_revoada --so-corpo` para atualizar
   de palco com pombos (`render/troca-do-magico.ts`).
 - **A skin Orango** (D-248): todas as formas, quimeras e gigantes são o mesmo orangotango, na aura do animal (sufixo
   `:orango`, em `render/vivos/druida/orango/`):
-  - `corpo.ts`, `roupas.ts`, `pelagem.ts` e `fios.ts` (o pelo pintado) são as peças; `esqueleto.ts` e `poses*.ts`, as formas; `veste.ts` e
+  - `corpo.ts`, `roupas.ts`, `pelagem.ts` e `fios.ts` (o pelo pintado) são as peças, e `rosto.ts` e
+    `rosto-pintura.ts`, o rosto (de perto em `?bench=druida&orango&so=rosto`); `esqueleto.ts` e `poses*.ts`, as formas; `veste.ts` e
     `cajado.ts`, o humano; `aura.ts` e `aura-pecas.ts`, a luz e as silhuetas dos golpes;
   - a Revoada pura é só o bando de miniorangos (`bando.ts`); a quimera com corpo de Revoada e a Forma Primordial dela
     são o Homem-corvo, que vira fumaça ao andar (`fumaca.ts`);

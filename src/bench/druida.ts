@@ -1,5 +1,5 @@
 // A página de conferência das formas do Druida (marco 61, 12/12/2026, D-223):
-//   ?bench=druida[&corpo=<animal>][&estado=parado|andar|golpe|conjurar|...][&fracao=0.5][&giro=-0.42][&lado=180][&vestir=N][&magico|&orango][&so=forma|gigante|quimera][&poses=golpe:0.3,golpe:0.45]
+//   ?bench=druida[&corpo=<animal>][&estado=parado|andar|golpe|conjurar|...][&fracao=0.5][&giro=-0.42][&lado=180][&vestir=N][&magico|&orango][&so=forma|gigante|quimera|rosto][&poses=golpe:0.3,golpe:0.45]
 // Mostra no palco vivo de verdade (o mesmo do jogo) o Druida humano com as garras, as sete formas animais, os sete
 // gigantes da Forma Primordial e as 42 quimeras (o corpo na linha, o doador na coluna). `corpo` mostra só as daquele
 // corpo; `estado` troca a animação; `poses` põe cada modelo em vários instantes, um ao lado do outro (com `giros`, também). Só leitura: nada de simulação.
@@ -16,6 +16,7 @@ import { pedidoVivo } from '../render/vivos/pedido-vivo';
 import { equipamento3d } from '../render/adornos';
 import { existeArma3d, existeAtlas } from '../render/personagens-3d';
 import { GRAUS } from '../progression/graus';
+import { mostrarRosto } from './rosto-orango';
 
 /** O pedido que põe o golpe na fração `f` do clipe (a conta do jogo, ao contrário, por busca). */
 function golpeEm(f: number, variacao: number): NonNullable<PedidoVivo['golpe']> {
@@ -64,6 +65,11 @@ export async function iniciarBenchDruida(raiz: HTMLElement, params: URLSearchPar
     corpo: raridade, cabeca: params.has('vestir') ? raridade : null, maos: raridade, pernas: raridade, pes: raridade, capa: null,
   };
   const equipamento = equipamento3d('aventureiro', aparencia, existeArma3d, existeAtlas);
+  if (params.get('so') === 'rosto') {
+    mostrarRosto(raiz, lado);
+    document.body.dataset.bench = 'pronto';
+    return;
+  }
   raiz.textContent = '';
   raiz.style.cssText = 'background:#2a2830;color:#ddd;font:11px monospace;padding:8px;overflow:auto;height:100vh;box-sizing:border-box';
   // O retrato do palco (o mesmo dos menus): uma imagem por modelo, em sequência (o palco tem um renderizador só).

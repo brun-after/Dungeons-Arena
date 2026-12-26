@@ -10,6 +10,7 @@ import { seg } from '../../sombrio-base';
 import { Escultura, superficie } from '../escultura';
 import { CORES_DA_AURA } from './aura';
 import { fiosPintados } from './fios';
+import { rostoPintado } from './rosto-pintura';
 import { acaso } from './tecido';
 
 /** Os tons do pelo, laranja queimado. */
@@ -20,8 +21,8 @@ export const PELO_FUNDO = 0x4a2110;
 export const pelo = (i: number): number => PELO[i % 5 === 0 ? 2 : i % 3 === 0 ? 1 : 0];
 const EH_PELO: ReadonlySet<number> = new Set<number>([...PELO, PELO_FUNDO]);
 
-/** Onde começa o u do pelo: o do corpo e o da mecha (a textura se repete; a parte inteira só diz o que é). */
-const DO_CORPO = 2, DA_MECHA = 10;
+/** Onde começa o u de cada parte: o pelo do corpo, a mecha e o rosto (a parte inteira só diz o que é). */
+const DO_CORPO = 2, DA_MECHA = 10, DO_ROSTO = 20;
 /** Quantos metros de pelo cabem numa volta da textura, e quantas pontas de fio há nela. */
 const VOLTA_M = 0.3, PONTAS = 46;
 /** Até esta largura, o traço de pelo é uma mecha; acima, é um volume do corpo. */
@@ -46,6 +47,20 @@ export class Pelagem extends Escultura {
   override perfil(...a: Parameters<Escultura['perfil']>): void {
     if (EH_PELO.has(a[0])) this.pintando(0.14, 0.32, () => { super.perfil(...a); });
     else super.perfil(...a);
+  }
+
+  /** Uma folha contínua com a textura do rosto (rosto.ts): `ponto` dá o lugar e a coordenada de cada nó da grade. */
+  folha(colunas: number, linhas: number, ponto: (i: number, j: number) => { p: Ponto; u: number; v: number }, paraCima: boolean): void {
+    const inicio = this.posicoes.length / 3, passo = colunas + 1;
+    for (let j = 0; j <= linhas; j++) for (let i = 0; i <= colunas; i++) {
+      const { p, u, v } = ponto(i, j);
+      this.posicoes.push(...p);
+      this.uv.push(DO_ROSTO + Math.min(0.998, Math.max(0.002, u)), v);
+      this.cores.push(1, 1, 1);
+      if (i === colunas || j === linhas) continue;
+      const q = inicio + j * passo + i, [b, c] = paraCima ? [q + 1, q + passo] : [q + passo, q + 1];
+      this.indices.push(q, b, c, b, q + passo + 1, c);
+    }
   }
 
   /** Um volume do corpo: quantas voltas da textura cabem em torno dele e ao longo dele. */
@@ -103,10 +118,11 @@ export function peleDoOrango(animal: Animal | null): THREE.MeshStandardMaterial 
   m.onBeforeCompile = (s) => {
     s.uniforms.reflexoDoPelo = { value: tom };
     s.uniforms.fiosDoPelo = { value: fiosPintados() };
+    s.uniforms.pinturaDoRosto = { value: rostoPintado() };
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 reflexoDoPelo;\nuniform sampler2D fiosDoPelo;')
+      .replace('#include <common>', '#include <common>\nuniform vec3 reflexoDoPelo;\nuniform sampler2D fiosDoPelo, pinturaDoRosto;')
       .replace('#include <map_fragment>', /* glsl */ `
-        bool ehPelo = vMapUv.x > 1.5, ehMecha = vMapUv.x > 9.;
+        bool ehRosto = vMapUv.x > 19., ehPelo = vMapUv.x > 1.5 && !ehRosto, ehMecha = ehPelo && vMapUv.x > 9.;
         vec3 fio = texture2D(fiosDoPelo, vec2(vMapUv.x, vMapUv.y * (ehMecha ? .55 : 1.)), -.8).rgb;
         // A ponta desfiada: cada fio da mecha acaba num comprimento. De longe, os fios se juntam em pontas mais largas, para
         // o pelo continuar desfiado onde um fio não chega a um pixel.
@@ -115,14 +131,15 @@ export function peleDoOrango(animal: Animal | null): THREE.MeshStandardMaterial 
         float afina = abs(fract(deFio) - .5) * 2.;
         float ate = mix(.5, 1., fract(sin(floor(deFio) * 91.73) * 4375.85)) - .42 * afina * afina;
         if (ehMecha && vMapUv.y > ate) discard;
-        diffuseColor.rgb *= ehPelo ? fio * 1.06 : texture2D(map, vMapUv).rgb;`)
+        vec3 pele = texture2D(pinturaDoRosto, vec2(vMapUv.x - 20., vMapUv.y)).rgb;
+        diffuseColor.rgb *= ehRosto ? pele : ehPelo ? fio * 1.06 : texture2D(map, vMapUv).rgb;`)
       .replace('#include <normal_fragment_maps>', /* glsl */ `#include <normal_fragment_maps>
-        // O relevo dos fios, pela claridade da pintura.
+        // O relevo dos fios e das rugas, pela claridade da pintura.
         vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition);
         vec3 r1 = cross(dy, normal), r2 = cross(normal, dx);
         float det = dot(dx, r1) * faceDirection;
-        vec2 dh = vec2(dFdx(fio.g), dFdy(fio.g)) * .0045;
-        if (ehPelo) normal = normalize(abs(det) * normal - sign(det) * (dh.x * r1 + dh.y * r2));`)
+        vec2 dh = ehRosto ? vec2(dFdx(pele.g), dFdy(pele.g)) * .0025 : vec2(dFdx(fio.g), dFdy(fio.g)) * .0045;
+        if (ehPelo || ehRosto) normal = normalize(abs(det) * normal - sign(det) * (dh.x * r1 + dh.y * r2));`)
       .replace('#include <opaque_fragment>', /* glsl */ `
         if (ehPelo) {
           float beira = pow(1. - saturate(dot(normal, geometryViewDir)), 1.8);
@@ -132,7 +149,7 @@ export function peleDoOrango(animal: Animal | null): THREE.MeshStandardMaterial 
         }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'pele-do-orango:fios2';
+  m.customProgramCacheKey = () => 'pele-do-orango:rosto';
   peles.set(chave, m);
   return m;
 }
