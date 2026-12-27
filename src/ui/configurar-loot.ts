@@ -111,7 +111,7 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
     o.emitir({ t: 'filtroLoot', filtro: { ...filtro() } });
   };
   const abrir = () => {
-    const d = dialogo(t('loot.titulo'));
+    const d = dialogo(t('loot.titulo'), undefined, 'loot');
     d.el.classList.add('painel-loot');
     const montar = (f: FiltroDeLoot) => {
       const equiparAuto = caixa('loot.equiparAuto', f.equiparAuto, 'loot.equiparAutoDica');

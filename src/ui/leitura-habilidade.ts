@@ -14,6 +14,7 @@ import { acao, elemento, LEITURAS } from './menu-acessivel';
 import { descreverEfeito, descreverHabilidade, linhaDaForma, linhasDeEscala, nomeDoElemento, segundos } from './descrever';
 import type { EstadoAbaHabilidades } from './mochila-habilidades';
 import { blocoDeBonus } from './bonus-habilidade';
+import { resumoHabilidade, type ResumoHabilidade } from './resumo-habilidade';
 
 /** A carta e a comparação mostram os mesmos custos e tempos para o personagem atual. */
 export function linhasAvancadas(ctx: ContextoSimulacao, j: Entidade, h: Habilidade) {
@@ -61,7 +62,7 @@ function usosDoFrasco(ctx: ContextoSimulacao, a: Formula, j: Entidade): string[]
   return linhas;
 }
 
-export function leituraHabilidade(pai: HTMLElement, h: Habilidade, j: Entidade, ctx: ContextoSimulacao, ui: EstadoAbaHabilidades, aberta: boolean, redesenhar: () => void) {
+export function leituraHabilidade(pai: HTMLElement, h: Habilidade, j: Entidade, ctx: ContextoSimulacao, ui: EstadoAbaHabilidades, aberta: boolean, redesenhar: () => void, dados: ResumoHabilidade) {
   const nivel = aberta ? ui.niveis?.get(h.id) ?? ui.padrao ?? 0 : 0;
   pai.dataset.nivel = String(nivel);
   const controles = elemento('div','niveis-leitura');
@@ -78,7 +79,7 @@ export function leituraHabilidade(pai: HTMLElement, h: Habilidade, j: Entidade, 
     const bonus = blocoDeBonus(ctx,h,j.bolsa);
     if (bonus) pai.append(bonus);
   }
-  conteudoDaLeitura(pai,h,j,ctx,nivel);
+  conteudoDaLeitura(pai,h,j,ctx,nivel,dados);
   if (!h.passiva && aberta && ui.ver) {
     const ver = acao('Ver em ação', 'simular-' + h.id, () => ui.ver?.({ id:h.id, jogador:j }));
     ver.classList.add('ver-golpe');
@@ -87,21 +88,29 @@ export function leituraHabilidade(pai: HTMLElement, h: Habilidade, j: Entidade, 
   }
 }
 
-export function conteudoDaLeitura(pai: HTMLElement, h: Habilidade, j: Entidade, ctx: ContextoSimulacao, nivel:number) {
+export function conteudoDaLeitura(pai: HTMLElement, h: Habilidade, j: Entidade, ctx: ContextoSimulacao, nivel:number, dados = resumoHabilidade(ctx, j, h, 0)) {
   if (h.passiva) {
     pai.append(elemento('p','frase-skill','Passiva · funciona sem ocupar uma tecla.'));
     return;
   }
   const custo = custoDaHabilidade(ctx,j,h);
   const recursos = [custo.custoMana ? String(custo.custoMana) + ' de mana' : '', custo.custoVida ? String(custo.custoVida) + ' de vida' : ''].filter(Boolean);
-  const rotulo = h.formulaCura ? 'Recupera vida' : h.formulaDano ? 'Causa dano' + (h.elemento ? ' de ' + nomeDoElemento(h.elemento).toLocaleLowerCase('pt-BR') : '') : '';
+  const rotulo = h.formulaCura ? 'Recupera vida' : h.elemento ? nomeDoElemento(h.elemento) : '';
   const flecha = usoDaFlecha(j, h);
-  const forma = flecha ?? linhaDaForma(h, j.nivel);
+  const forma = flecha ?? linhaDaForma(dados.previa, j.nivel);
   const f = formulaDe(h.id);
+  if (nivel <= 1) {
+    const resumo = elemento('div', 'resumo-habilidade');
+    const dano = elemento('strong', '', dados.dano);
+    dano.title = 'Estimativa sem crítico, defesa ou resistência do alvo.';
+    resumo.append(dano, elemento('span', '', dados.alvo), elemento('span', '', dados.distancia));
+    pai.append(resumo);
+  }
   if (nivel === 0) {
-    const efeito = h.efeitos.find(e => e.tipo !== 'efeito_atrasado');
-    const resumo = f ? receita({ a: f }).jogar : TATICAS.get(h.id)?.uso ?? ([rotulo, efeito ? descreverEfeito(efeito) : forma].filter(Boolean).join(' · '));
-    pai.append(elemento('p','frase-skill',h.id === CIRCULO_RUNICO ? USO_DO_CIRCULO : flecha ?? resumo));
+    const efeito = dados.previa.efeitos.find(e => e.tipo !== 'efeito_atrasado');
+    const resumo = f ? receita({ a: f }).jogar : TATICAS.get(h.id)?.uso ?? ([rotulo, efeito ? descreverEfeito(efeito) : ''].filter(Boolean).join(' · '));
+    const frase = h.id === CIRCULO_RUNICO ? USO_DO_CIRCULO : flecha ?? resumo;
+    if (frase) pai.append(elemento('p','frase-skill',frase));
   }
   if (nivel <= 1) pai.append(elemento('p','custo-skill', (recursos.join(' + ') || 'Sem custo') + ' · ' + (h.recargaMs ? segundos(h.recargaMs) + ' s de recarga' : 'Sem recarga')));
   if (nivel === 1) {
@@ -111,7 +120,7 @@ export function conteudoDaLeitura(pai: HTMLElement, h: Habilidade, j: Entidade, 
     linhas.append(elemento('strong','',forma), elemento('p','',flecha ? MISTURAR : preparo ? 'Lançamento em ' + segundos(preparo) + ' s' : 'Lançamento imediato'));
     if (f) for (const uso of usosDoFrasco(ctx, f, j)) linhas.append(elemento('p', '', uso));
     if (h.id === CIRCULO_RUNICO) linhas.append(elemento('p','',USO_DO_CIRCULO));
-    for (const e of h.efeitos) {
+    for (const e of dados.previa.efeitos) {
       if (flecha && e.tipo === 'critico_garantido') continue;
       if (h.id === CIRCULO_RUNICO && ecoRunico(e) > 0) continue;
       linhas.append(elemento('p','',descreverEfeito(e)));

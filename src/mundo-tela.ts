@@ -24,13 +24,15 @@ import { iniciarLaco, relogioDoNavegador } from './plataforma/laco-navegador';
 import { nuvemDoBuild } from './plataforma/nuvem';
 import { enderecoDoServidor } from './plataforma/servidor';
 import { sairDaTelaCheia } from './plataforma/sessao-tela';
-import { conectarMundo, personagensDoMundo, excluirPersonagemDoMundo, type PedidoDoMundo, type PersonagemDoMundo } from './plataforma/transporte-colyseus';
+import { conectarComTentativas, esperarEntrada, esperarRegiaoDoJogador, ESPERA_REGIAO_MS, motivoDoErro } from './ui/entrada-mundo';
+import { personagensDoMundo, excluirPersonagemDoMundo, type PedidoDoMundo, type PersonagemDoMundo } from './plataforma/transporte-colyseus';
 import { dialogo, paragrafo } from './ui/mundo-dialogos';
 import { acampamentosCurto, blocoDeAcampamentos, escolhaDeNascimento } from './ui/acampamentos-selecao';
 import { criarEntradaDaCena } from './ui/entrada-da-cena';
 import { faixaDeJogo, mostrarAviso } from './ui/aviso';
 import { criarAcampamentosELoot } from './ui/mundo-acampamentos-loot';
 import { montarCena, type Cena } from './ui/cena';
+import { painelCargueiro } from './ui/cargueiro';
 import { criarPaineisDaEconomia } from './ui/mundo-economia';
 import { abrirMapa, abrirPortal, abrirRetorno, criarFaixaDoLugar, textoDoAviso } from './ui/mundo-paineis';
 import { criarAnuncioDeChefe } from './ui/anuncio-chefe';
@@ -51,8 +53,6 @@ import type { CenaDoMundo } from './ui/cena-mundo';
 import { ENDERECO_DO_MENU } from './ui/menu';
 import { ligarDesempenhoNoMundo, medirTransporte, type MedidorDeDesempenho } from './ui/desempenho-mundo';
 
-// 09/11/2026 (D-144): 20 s (a sala nova pode estar nascendo: gerar a região leva tempo no servidor).
-const ESPERA_ENTRADA_MS = 20_000;
 /** Marco 41 (D-169): a cena nova aparece no máximo neste tempo, mesmo sem o personagem ou o chão prontos. */
 const REVELAR_EM_MS = 4000;
 const agoraMs = () => relogioDoNavegador.agoraMs();
@@ -65,8 +65,6 @@ const reino = reinoDoConteudo(conteudo);
  */
 const continuo = modo.continuo === true;
 const lugarDaVila = (vila: string) => (continuo ? ID_LUGAR_MUNDO : `regiao:${vila}`);
-/** Quanto a entrada espera a região de onde o personagem está chegar do trabalhador. */
-const ESPERA_REGIAO_MS = 30_000;
 /** 09/11/2026 (D-143): o terreno das outras regiões para o mapa do Portal temporário (gerado pela mesma semente). */
 const terrenos = new Map<string, ContextoSimulacao>();
 function terrenoDe(id: string): ContextoSimulacao | null {
@@ -79,7 +77,6 @@ function terrenoDe(id: string): ContextoSimulacao | null {
   terrenos.set(id, ctx);
   return ctx;
 }
-
 function botao(texto: string, fazer: () => void, classe = 'botao-menu'): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
@@ -88,7 +85,6 @@ function botao(texto: string, fazer: () => void, classe = 'botao-menu'): HTMLBut
   b.addEventListener('click', fazer);
   return b;
 }
-
 function voltarAoMenu(): HTMLAnchorElement {
   const a = document.createElement('a');
   a.className = 'link-menu';
@@ -96,7 +92,6 @@ function voltarAoMenu(): HTMLAnchorElement {
   a.textContent = t('mundo.voltar');
   return a;
 }
-
 function mostrarErro(raiz: HTMLElement, texto: string): void {
   const el = telaMundo(raiz, voltarAoMenu);
   const p = document.createElement('p');
@@ -104,7 +99,6 @@ function mostrarErro(raiz: HTMLElement, texto: string): void {
   p.textContent = texto;
   el.append(p);
 }
-
 /** A conta local do servidor sem nuvem (desenvolvimento): um id por aparelho. */
 function contaLocal(): string {
   try {
@@ -117,7 +111,6 @@ function contaLocal(): string {
     return 'aparelho';
   }
 }
-
 /** O token da conta: o da nuvem do build; sem nuvem, a conta local do servidor de desenvolvimento (null: sem login). */
 async function tokenDaConta(): Promise<string | null> {
   const nuvem = nuvemDoBuild();
@@ -277,64 +270,12 @@ interface TrocaDeCena {
   cena: CenaDoMundo | null;
   /** Marco 56 (D-209): veio por uma escada (a cena nova sai do escuro). */
   escada?: boolean;
+  liberar3d?: () => void;
   /** Marco 57 (D-211): entrando numa dungeon, a runa sorteada; a cena nova só aparece depois que ela pousa. */
   sorteio?: Promise<void>;
   desempenho?: MedidorDeDesempenho | null; // D-219: o relatório `?perf=1` segue de um lugar para o outro
 }
 
-/** Espera o bemVindo (ou a recusa) da sala. */
-async function esperarEntrada(eu: ClienteArena): Promise<boolean> {
-  const inicio = Date.now();
-  while (!eu.conectado && eu.erro === null && Date.now() - inicio < ESPERA_ENTRADA_MS) {
-    await new Promise((r) => setTimeout(r, 30));
-  }
-  return eu.conectado;
-}
-
-/** Marco 55 (D-208): espera o personagem aparecer no estado e a região de onde ele está chegar do trabalhador. */
-async function esperarRegiaoDoJogador(eu: ClienteArena, noAtlas: MundoContinuoNaTela): Promise<boolean> {
-  const inicio = Date.now();
-  const achar = () => (eu.previsto && eu.entidadeId ? buscarEntidade(eu.previsto, eu.entidadeId) : undefined);
-  let e = achar();
-  while (!e && Date.now() - inicio < ESPERA_ENTRADA_MS) {
-    await new Promise((r) => setTimeout(r, 30));
-    e = achar();
-  }
-  return e ? await noAtlas.esperarRegiao(e.x, e.y, ESPERA_REGIAO_MS) : false;
-}
-
-function motivoDoErro(e: unknown): string {
-  const texto = e instanceof Error ? e.message : '';
-  const conhecido = ['sem_conta', 'ja_jogando', 'sem_personagem', 'fora_da_vila_salva', 'bilhete_invalido'].find((m) => texto.includes(m));
-  return conhecido ? t(`mundo.erro.${conhecido}` as ChaveTexto) : t('mundo.falha');
-}
-
-/** 09/11/2026 (D-144): as recusas que não melhoram tentando de novo (o resto é rede, sala nascendo ou saindo). */
-const RECUSAS_DEFINITIVAS = ['sem_conta', 'sem_personagem', 'fora_da_vila_salva', 'bilhete_invalido'];
-const TENTATIVAS_DE_ENTRADA = 3;
-const ESPERA_AQUECER_MS = 60_000;
-
-/**
- * 09/11/2026 (D-144): conecta com novas tentativas. A troca de sala caía na tela de erro por uma falha passageira
- * (a sala antiga ainda soltando o personagem, a nova nascendo, a rede do celular piscando).
- */
-async function conectarComTentativas(servidor: string, token: string, pedido: PedidoDoMundo): Promise<Awaited<ReturnType<typeof conectarMundo>>> {
-  let ultimoErro: unknown = null;
-  const inicio = Date.now();
-  // Marco 55 (D-208): o servidor que acabou de subir monta o atlas (~20 s) e responde `mundo_aquecendo` até lá.
-  const aquecendo = () => ultimoErro instanceof Error && ultimoErro.message.includes('mundo_aquecendo') && Date.now() - inicio < ESPERA_AQUECER_MS;
-  for (let tentativa = 0; tentativa < TENTATIVAS_DE_ENTRADA || aquecendo(); tentativa++) {
-    if (tentativa > 0) await new Promise((r) => setTimeout(r, aquecendo() ? 1500 : 600 * tentativa));
-    try {
-      return await conectarMundo(servidor, token, pedido);
-    } catch (e) {
-      ultimoErro = e;
-      const texto = e instanceof Error ? e.message : '';
-      if (RECUSAS_DEFINITIVAS.some((m) => texto.includes(m))) break;
-    }
-  }
-  throw ultimoErro instanceof Error ? ultimoErro : new Error('falha');
-}
 /**
  * Entra num lugar e joga; a troca de sala chama de novo, com o bilhete. 09/11/2026 (D-144): o token é renovado a
  * cada entrada (o da nuvem vence em 1 h) e, se a viagem pelo bilhete falhar de vez, o personagem volta pela vila
@@ -345,10 +286,14 @@ async function conectarComTentativas(servidor: string, token: string, pedido: Pe
  * com o personagem no mesmo ponto da vista em que estava.
  */
 async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: string, pedido: PedidoDoMundo, orientacao: OrientacaoMundo = criarOrientacaoMundo(), vilaSalva: string | null = null, troca: TrocaDeCena | null = null): Promise<void> {
-  const anterior = troca?.tirar ?? null;
+  const tirarAnterior = () => {
+    const anterior = troca;
+    troca = null; // A cena atual não deve reter as cenas e os mapas de todas as salas anteriores.
+    anterior?.tirar();
+  };
   /** Tira a cena de antes (se ainda está na tela) e mostra o erro. */
   const falhar = (texto: string) => {
-    anterior?.();
+    tirarAnterior();
     mostrarErro(raiz, texto);
   };
   const lugar = lerLugar(reino, pedido.lugar);
@@ -356,14 +301,14 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     falhar(t('mundo.falha'));
     return;
   }
-  if (!anterior) raiz.textContent = '';
+  if (!troca) raiz.textContent = '';
   const nomeDoLugar = lugar.tipo === 'regiao' ? lugar.regiao.nome : lugar.tipo === 'masmorra' ? lugar.masmorra.nome : lugar.tipo === 'covil' ? lugar.covil.nome : reino.nome;
   // A camada desta cena: escondida até o personagem chegar, por cima da de antes.
   const camada = document.createElement('div');
   camada.className = 'camada-mundo';
-  if (anterior) camada.style.visibility = 'hidden';
+  if (troca) camada.style.visibility = 'hidden';
   raiz.append(camada);
-  const entrada = anterior ? null : criarEntradaDaCena(camada, pedido.bilhete ? t('mundo.trocando', { lugar: nomeDoLugar }) : t('mundo.conectando'));
+  const entrada = troca ? null : criarEntradaDaCena(camada, pedido.bilhete ? t('mundo.trocando', { lugar: nomeDoLugar }) : t('mundo.conectando'));
   const token = (await tokenDaConta().catch(() => null)) ?? tokenAntigo;
   // Sem a viagem, a volta pela vila salva (a ficha já foi gravada pela sala anterior).
   const voltarPelaVila = (): boolean => {
@@ -372,7 +317,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     void jogarNoMundo(raiz, servidor, token, { lugar: lugarDaVila(vilaSalva), slot: pedido.slot }, orientacao, null, troca && { tirar: troca.tirar, cena: null });
     return true;
   };
-  let conexao: Awaited<ReturnType<typeof conectarMundo>>;
+  let conexao: Awaited<ReturnType<typeof conectarComTentativas>>;
   try {
     conexao = await conectarComTentativas(servidor, token, pedido);
   } catch (e) {
@@ -434,6 +379,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     seguir: (nome) => { condutor.conduzir(nome ? { tipo: 'seguir', nome } : null); },
     seguindo: () => { const c = condutor.atual(); return c?.tipo === 'seguir' ? c.nome : null; },
   });
+  const cargueiro = painelCargueiro(ctx, enviarAcao);
   const economia = criarPaineisDaEconomia({
     abrirCampanha: () => { sino.abrirNaTaverna(); },
     ctx,
@@ -475,8 +421,9 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
         ponto: { x: r.x+(area?.dx ?? 0), y: r.y+(area?.dy ?? 0) } });
     }, enviar: enviarAcao, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada, abrirAmigos: social.abrirAmigos, abrirMissoes: () => { economia.abrirDiario(); } });
   const desmontar = () => {
+    tirarAnterior();
     clearInterval(pollingParty.timer);
-    viagem.fechar(); relogio.destruir();
+    cargueiro.fechar(); viagem.fechar(); relogio.destruir();
     pararLaco?.();
     cena?.desmontar(); extras.destruir();
     cena = null;
@@ -555,6 +502,11 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       if (a.tipo === 'quadro') economia.quadro(a); else if (a.tipo === 'missoes') economia.missoes(a); else economia.mescla(a); // D-217
     } else if (a.tipo === 'remessaConcluida') {
       economia.fecharCaixa();
+    } else if (a.tipo === 'cargueiro') {
+      cargueiro.mostrar(a);
+    } else if (a.tipo === 'cargueiroSaiu') {
+      cargueiro.fechar();
+      if (a.taxa) avisar(`O Cargueiro foi atingido e fugiu! Taxa de ${a.taxa} de ouro. Saldo de ${a.saldo}.`, 6500);
     } else if (a.tipo === 'banco') {
       economia.banco(a);
     } else if (a.tipo === 'mercado') {
@@ -588,6 +540,11 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       // D-169: o laço para (o último quadro fica na tela); a cena só sai quando a nova estiver pronta.
       pararLaco?.();
       pararLaco = null;
+      // Pode chegar outra troca enquanto a sala ainda está escondida.
+      if (troca) {
+        camada.style.visibility = '';
+        tirarAnterior();
+      }
       const tirar = () => {
         desmontar();
         camada.remove();
@@ -597,7 +554,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       const mostrada = escada ? mostrarDescida(camada, escada, [...ctx.conteudo.dimensoes.values()], matchMedia('(prefers-reduced-motion: reduce)').matches) : null;
       // A sala de antes já soltou o personagem: a nova conecta sem esperar o fechamento desta.
       void conexao.encerrar();
-      void jogarNoMundo(raiz, servidor, token, { lugar: a.lugar, bilhete: a.bilhete, instancia: a.instancia, ...(pedido.slot !== undefined && { slot: pedido.slot }) }, orientacao, ultimoLugar?.vilaSalva ?? vilaSalva, { tirar, cena: cena?.mundo ?? null, desempenho: cena?.desempenho?.medidor ?? null, escada: escada !== null, ...(mostrada && { sorteio: mostrada.pronto }) });
+      void jogarNoMundo(raiz, servidor, token, { lugar: a.lugar, bilhete: a.bilhete, instancia: a.instancia, ...(pedido.slot !== undefined && { slot: pedido.slot }) }, orientacao, ultimoLugar?.vilaSalva ?? vilaSalva, { tirar, cena: cena?.mundo ?? null, desempenho: cena?.desempenho?.medidor ?? null, escada: escada !== null, ...(mostrada && { sorteio: mostrada.pronto, liberar3d: () => cena?.liberar3d() }) });
     } else {
       const texto = textoDoAviso(a);
       if (texto && a.tipo === 'recusa') extras.party.recusa(texto);
@@ -643,8 +600,11 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   }
   function usarRetorno(): void { enviarAcao({ a: 'destinosRetorno' }); }
   const idLocal = eu.entidadeId ?? 'p1';
-  cena = await montarCena({
-    raiz: camada, entrada, ctx, idLocal,
+  // A escada já cobre a sala parada. Conservar o teclado e a animação, mas
+  // devolver os buffers da sala antiga antes de alocar os do próximo andar.
+  troca?.liberar3d?.();
+  const montarVista = (somente2d: boolean) => montarCena({
+    raiz: camada, entrada: somente2d ? criarEntradaDaCena(camada) : entrada, ctx, idLocal, somente2d,
     estado: () => eu.previsto ?? vazio,
     retornoDosPontos: () => eu.retornoDosPontos,
     emitir: (cmd) => {
@@ -661,48 +621,81 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     visoesExternas: () => visoesExternas,
     acoesDaPausa: [{ rotulo: t('mundo.sairRotulo'), fazer: () => { sair.click(); } }],
     // Marco 38 (D-142): o mercado é uma loja só; o botão fecha a loja e pede os anúncios do reino.
-    troca: troca?.cena ? { desvio: troca.cena.desvio(), teclas: troca.cena.teclas } : null,
+    troca: troca?.cena ? { desvio: troca.cena.desvio(), teclas: () => troca?.cena?.teclas() ?? [] } : null,
+    chamarCargueiro: () => { enviarAcao({ a: 'cargueiro', op: 'chamar' }); },
     abrirAnuncios: () => {
       eu.enviarComando({ t: 'fecharLoja' });
       enviarAcao({ a: 'mercado', op: 'listar', pagina: 0, busca: '' });
     },
   });
+  cena = await montarVista(false);
   if (!cena) {
-    anterior?.();
+    saindo = true;
+    desmontar();
+    void conexao.encerrar();
     camada.style.visibility = '';
     return;
   }
-  const c = cena;
-  ligarDesempenhoNoMundo({ painel: c.desempenho, herdado: troca?.desempenho, rede, regioes: noAtlas, lugar: lugarAgora, nomeDoLugar });
-  extras.ligar(c, () => eu.previsto ?? vazio, idLocal);
   const guia = criarGuiaMundo(orientacao, etapaDe, idLocal, () => ultimoLugar?.descobertas ?? []);
-  const ui = camada.querySelector<HTMLElement>('.camada-ui') ?? camada;
-  faixaDeJogo(ui).append(faixa.elemento, anuncioChefe.elemento, guia.elemento);
-  const atalhos = ui.querySelector('.atalhos-topo');
-  if (atalhos) {
-    atalhos.querySelector('.acoes-cabecalho')?.after(relogio.elemento);
-    ui.querySelector('.titulo-cabecalho')?.append(social.elemento);
-  } else {
-    (ui.querySelector('.cabecalho') ?? ui).append(relogio.elemento);
-    ui.append(social.elemento);
-  }
-  // Marco 53 (22/11/2026, D-203): morto fora de dungeon, a escolha de onde renascer.
-  const nomeDaRegiao = (id: string | undefined) => reino.regioes.find((r) => r.id === id)?.nome ?? id ?? '';
-  const renascer = criarEscolhaDeRenascer(camada.querySelector<HTMLElement>('.camada-ui') ?? camada, enviarAcao, () => ({
-    save: nomeDaRegiao(vilaSalvaAgora() ?? undefined), acampamentos: pontosAcampados.map(a => ({ id: a.destino ?? 'acampamento:' + a.regiao, nome: [a.nomeParty, a.criador, nomeDaRegiao(a.regiao)].filter(Boolean).join(' · ') })),
-    ...(ultimoLugar?.perigo === 'dungeon' && { dungeon: ultimoLugar.nome }),
-  }));
-  camada.querySelector('.cabecalho h1')?.remove();
-  const mini = camada.querySelector<HTMLElement>('.minimapa');
-  if (mini) {
-    mini.style.pointerEvents = 'auto';
-    mini.style.cursor = 'pointer';
-    mini.tabIndex = 0;
-    mini.setAttribute('role', 'button');
-    mini.setAttribute('aria-label', t('mundo.mapa.rotulo'));
-    mini.addEventListener('click', verMapa);
-    mini.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); verMapa(); } });
-  }
+  let renascer: ReturnType<typeof criarEscolhaDeRenascer>;
+  const ligarVista = (c: Cena, herdado?: MedidorDeDesempenho | null) => {
+    ligarDesempenhoNoMundo({ painel: c.desempenho, herdado, rede, regioes: noAtlas, lugar: lugarAgora, nomeDoLugar });
+    extras.ligar(c, () => eu.previsto ?? vazio, idLocal);
+    const ui = camada.querySelector<HTMLElement>('.camada-ui') ?? camada;
+    faixaDeJogo(ui).append(faixa.elemento, anuncioChefe.elemento, guia.elemento);
+    const atalhos = ui.querySelector('.atalhos-topo');
+    if (atalhos) {
+      atalhos.querySelector('.acoes-cabecalho')?.after(relogio.elemento);
+      ui.querySelector('.titulo-cabecalho')?.append(social.elemento);
+    } else {
+      (ui.querySelector('.cabecalho') ?? ui).append(relogio.elemento);
+      ui.append(social.elemento);
+    }
+    // Marco 53 (22/11/2026, D-203): morto fora de dungeon, a escolha de onde renascer.
+    const nomeDaRegiao = (id: string | undefined) => reino.regioes.find((r) => r.id === id)?.nome ?? id ?? '';
+    renascer = criarEscolhaDeRenascer(camada.querySelector<HTMLElement>('.camada-ui') ?? camada, enviarAcao, () => ({
+      save: nomeDaRegiao(vilaSalvaAgora() ?? undefined), acampamentos: pontosAcampados.map(a => ({ id: a.destino ?? 'acampamento:' + a.regiao, nome: [a.nomeParty, a.criador, nomeDaRegiao(a.regiao)].filter(Boolean).join(' · ') })),
+      ...(ultimoLugar?.perigo === 'dungeon' && { dungeon: ultimoLugar.nome }),
+    }));
+    camada.querySelector('.cabecalho h1')?.remove();
+    const mini = camada.querySelector<HTMLElement>('.minimapa');
+    if (mini) {
+      mini.style.pointerEvents = 'auto';
+      mini.style.cursor = 'pointer';
+      mini.tabIndex = 0;
+      mini.setAttribute('role', 'button');
+      mini.setAttribute('aria-label', t('mundo.mapa.rotulo'));
+      mini.addEventListener('click', verMapa);
+      mini.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); verMapa(); } });
+    }
+  };
+  ligarVista(cena, troca?.desempenho);
+  // Perder o contexto não encerra o transporte. Enquanto a reserva monta,
+  // o laço continua processando a rede sem desenhar na cena já descartada.
+  let tentouRecuperar = false;
+  const recuperarVista = async (perdida: Cena) => {
+    const medidor = perdida.desempenho?.medidor;
+    cena = null;
+    perdida.desmontar();
+    if (!tentouRecuperar) {
+      tentouRecuperar = true;
+      const reserva = await montarVista(true);
+      if (saindo) {
+        reserva?.desmontar();
+        return;
+      }
+      if (reserva && !reserva.contextoPerdido()) {
+        cena = reserva;
+        ligarVista(reserva, medidor);
+        return;
+      }
+      reserva?.desmontar();
+    }
+    saindo = true;
+    desmontar();
+    void conexao.encerrar();
+    falhar(t('erro.graficos'));
+  };
   pollingParty.timer = setInterval(() => {
     if (!lerPreferencias().visaoParty || membrosParty.length < 2 || document.hidden) {
       visoesExternas = [];
@@ -713,9 +706,9 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   addEventListener('keydown', teclaMapa);
   eu.aoEventos = (eventos) => {
     for (const ev of eventos) {
-      viagem.evento(ev); c.bus.emitir(ev.t, ev);
+      viagem.evento(ev); cena?.bus.emitir(ev.t, ev);
       const meu = 'id' in ev && ev.id === eu.entidadeId;
-      if (ev.t === 'morreu' && meu) renascer.abrir();
+      if (ev.t === 'morreu' && meu && cena) renascer.abrir();
       if (ev.t === 'tumuloCriado' && meu) {
         // Marco 53 (22/11/2026, D-203): a escolha de onde renascer.
         // Marco 44 (15/11/2026, D-178): na noite fechada não fica túmulo (objetoId vazio).
@@ -734,7 +727,10 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     }
   };
   eu.aoMundo = tratarAviso;
-  for (const a of avisosAntes.splice(0)) tratarAviso(a);
+  for (const a of avisosAntes.splice(0)) {
+    tratarAviso(a);
+    if (a.tipo === 'trocarSala') return; // Não iniciar o laço da sala que já ficou para trás.
+  }
   conexao.aoMudar((estado) => {
     if (saindo) return;
     avisar(t(`conexao.${estado}`));
@@ -753,26 +749,28 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   });
   // D-169: a cena de antes sai quando o personagem aparece aqui com o chão à vista pronto (ou em poucos segundos).
   // Na hora, o jogador volta ao ponto da vista em que estava na de antes (a câmera desliza dali até o centro).
-  let antes = anterior;
+  const limite = agoraMs() + REVELAR_EM_MS;
   let sorteado = !troca?.sorteio;
   void troca?.sorteio?.then(() => { sorteado = true; });
-  const revelar = () => {
-    if (!antes && camada.style.visibility !== 'hidden') return;
-    if (!sorteado) return;
+  const revelar = (c: Cena) => {
     const desvio = troca?.cena?.desvio();
     if (desvio) c.mundo.recentrar(desvio);
     if (troca?.escada) camada.classList.add('chegada-escada');
     camada.style.visibility = '';
-    antes?.();
-    antes = null;
+    tirarAnterior();
   };
-  if (antes) setTimeout(() => { sorteado = true; revelar(); }, REVELAR_EM_MS);
   pararLaco = iniciarLaco({
-    medidor: c.desempenho?.medidor, // D-219: `?perf=1`
+    medidor: cena.desempenho?.medidor, // D-219: `?perf=1`
     simular: () => {
       eu.passo();
     },
     renderizar: (alpha) => {
+      const c = cena;
+      if (!c || saindo) return;
+      if (c.contextoPerdido()) {
+        void recuperarVista(c);
+        return;
+      }
       guia.atualizar(eu.previsto, agoraMs());
       if (eu.previsto) anuncioChefe.atualizar(eu.previsto, agoraMs());
       const id = eu.entidadeId ?? idLocal;
@@ -782,17 +780,19 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       aplicarCalendario(ctx.modo, horaDaSala(), reino, ctx.balance);
       renascer.atualizar(!extras.party.privado() && !!euNoQuadro?.morto);
       if (noAtlas && euNoQuadro) noAtlas.seguir(euNoQuadro.x, euNoQuadro.y);
+      const controlado = eu.idControlado;
       const conectado = eu.conectado && !!(eu.previsto && buscarEntidade(eu.previsto, id));
       if (monitor.atualizar(agoraMs(), eu.rttMs, conectado)) avisar(t('rede.instavel'));
       c.quadro({
         alpha,
         agoraMs: agoraMs(),
-        posicao: (e) => (e.id === id ? eu.posicaoVisualPropria() : eu.posicaoRemota(e.id)) ?? { x: e.x, y: e.y },
+        posicao: (e) => (e.id === controlado ? eu.posicaoVisualPropria() : eu.posicaoRemota(e.id)) ?? { x: e.x, y: e.y },
         rede: { rttMs: eu.rttMs, latenciaSimuladaMs: 0, erroP95: 0, conectado,
           baseTick: eu.baseTick, tempoSemEstadoMs: eu.tempoSemEstadoMs, ressincronizacoes: eu.ressincronizacoes },
       });
-      if (conectado && antes && c.mundo.chaoPronto()) revelar();
+      // Mesmo no limite, só revelar depois de um quadro com os dois contextos válidos.
+      if (troca && !c.contextoPerdido() && ((conectado && sorteado && c.mundo.chaoPronto()) || agoraMs() >= limite)) revelar(c);
     },
-    quadroPermitido: c.quadroPermitido,
+    quadroPermitido: ms => cena?.quadroPermitido(ms) ?? true,
   });
 }

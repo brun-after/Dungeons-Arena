@@ -1,5 +1,6 @@
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
+import { rodadaDaLoja } from './lojas-mundo';
 import { fimDoTurno } from './ciclo';
 import { ticksDe } from '../core/tempo';
 import { passavel } from '../world/fase';
@@ -62,21 +63,24 @@ export function andarMercadoresDeSaida(estado: EstadoJogo): void {
 // Os vendedores de rota trocam de turno ao amanhecer e ao anoitecer.
 // O evento tem seu próprio prazo. Um portal de chegada fica aberto por dois segundos.
 export function conferirBancas(estado: EstadoJogo,ctx: ContextoSimulacao,agora: number,lote?: import('../progression/estoques').ObterLote) {
+  const rodada = rodadaDaLoja(agora, ctx.balance.mundo);
   const fim = fimDoTurno(agora,ctx.balance.mundo.ciclo);
   for (const o of [...estado.objetos]) {
     if (o.tipo !== 'loja' || o.ref !== 'errante') continue;
-    const rodada = o.fimVisita ?? fim;
-    if (o.lote?.rodada === rodada) {
-      if (o.revendas?.length) o.revendas = o.revendas.filter(v => v.ate > estado.tick && v.qtd > 0);
-      continue;
+    const turno = o.fimVisita ?? fim;
+    let banca = o;
+    if (o.fimTurno !== turno) {
+      if (o.fimTurno !== undefined) {
+        banca = novoObjeto(o.objetoId, 'loja', o.x, o.y, { ref: o.ref, itens: o.itens, ...(o.lote && { lote: o.lote }) });
+        partirMercador(estado, ctx, o.objetoId);
+        estado.objetos.push(banca);
+      }
+      banca.fimTurno = turno;
+      banca.chegadaTick = estado.tick;
     }
-    const id = o.objetoId;
-    const banca = o.lote ? novoObjeto(id,'loja',o.x,o.y,{ ref:o.ref,itens:o.itens }) : o;
-    if (o.lote) {
-      partirMercador(estado,ctx,id);
-      estado.objetos.push(banca);
+    if (banca.lote?.rodada !== rodada) {
+      banca.lote = lote?.(estado.faseId + '/' + banca.objetoId, rodada) ?? { ativos: 0, vendidos: {}, rodada };
     }
-    banca.lote = lote?.(estado.faseId+'/'+id,rodada) ?? { ativos:0, vendidos:{}, rodada };
-    banca.chegadaTick = estado.tick;
+    if (banca.revendas?.length) banca.revendas = banca.revendas.filter(v => v.ate > estado.tick && v.qtd > 0);
   }
 }

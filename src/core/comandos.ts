@@ -55,7 +55,8 @@ export type Comando =
   | { t: 'fecharLoja' }
   | { t: 'moverItem'; invId: string; posicao: number }
   /** Marco 10A-3: dispensa as próprias invocações (§2.9). */
-  | { t: 'dispensar' }
+  | { t: 'dispensar'; alvo?: EntidadeId }
+  | { t: 'possuir'; alvo: EntidadeId | null }
   | { t: 'modoInvocacao'; alvo: EntidadeId; modo: 'front' | 'caster' }
   /** O passageiro escolhe a nuvem ou o servo. A simulação resolve o destino. */
   | { t: 'viajarNasTrevas'; alvo: EntidadeId }
@@ -132,6 +133,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'fecharLoja',
   'moverItem',
   'dispensar',
+  'possuir',
   'modoInvocacao',
   'viajarNasTrevas',
   'subirRank',

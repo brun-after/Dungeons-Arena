@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { semanaDaLoja } from '../src/mundo/lojas-mundo';
+import { semanaDeAtividade } from '../src/mundo/lojas-mundo';
 import type { Lote, ObterLote } from '../src/progression/estoques';
 import type { Balance } from '../src/core/contexto';
 import { registrarLog } from './metricas';
@@ -38,7 +38,7 @@ export class Comercio {
   }
 
   registrar(conta: string) {
-    const semana = semanaDaLoja(this.agora(),this.regras);
+    const semana = semanaDeAtividade(this.agora(),this.regras);
     const ativas = this.contas.get(semana) ?? new Set<string>();
     ativas.add(conta);
     this.contas.set(semana,ativas);
@@ -48,7 +48,7 @@ export class Comercio {
   lote: ObterLote = (id,rodada) => {
     const atual = this.lojas.get(id);
     if (atual?.rodada === rodada) return atual;
-    const semana = semanaDaLoja(this.agora(),this.regras);
+    const semana = semanaDeAtividade(this.agora(),this.regras);
     const lote = { ativos:this.contas.get(semana-1)?.size ?? 0, vendidos:{}, rodada };
     this.lojas.set(id,lote);
     return lote;

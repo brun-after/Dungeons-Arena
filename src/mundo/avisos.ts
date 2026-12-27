@@ -131,7 +131,16 @@ export interface PartyNoTotem {
   membros: { nome: string; chave?: string; ausente?: boolean; acesso: import('./acampamento-party').NivelDeAcesso; temAcampamento: boolean; mesclado: boolean; convidado: boolean }[];
 }
 
+export interface BauDoCargueiro {
+  id: string;
+  nome: string;
+  slots: number;
+  itens: ItemNaMochila[];
+}
+
 export type AvisoDoMundo =
+  | { tipo: 'cargueiro'; visita: string; inicio: boolean; baus: BauDoCargueiro[]; mochila: ItemNaMochila[]; ouro: number; erro?: MotivoDoMundo }
+  | { tipo: 'cargueiroSaiu'; visita: string; taxa: number; saldo: number }
   | import('./ultimo-sino').VisaoSino
   | { tipo: 'remessaConcluida' }
   | { tipo: 'desafio'; placar: import('./desafio').PlacarDesafio }

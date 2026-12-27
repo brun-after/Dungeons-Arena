@@ -169,7 +169,7 @@ export interface CaixaAberta {
   participante?: string;
 }
 
-function slots(b: Balcao, acesso: CaixaAberta): number {
+export function slotsDaCaixa(b: Balcao, acesso: CaixaAberta): number {
   // D-217: o baú da party cresce uma mochila por barraca.
   const capacidade = b.ctx.balance.inventario.capacidade;
   return acesso.compartilhada ? slotsDoBauDaParty(acesso.a, capacidade) : capacidade * 2;
@@ -190,7 +190,7 @@ export function avisoDaCaixa(b: Balcao, acesso: CaixaAberta): AvisoDoMundo {
   if (acesso.totem) return { tipo: 'banco', caixa: true, itens: [], ouro: 0, slots: 0, titulo: 'Totem do acampamento',
     gestao: { ...(a.acesoAteMs > b.agora && a.magiaFogueira && { magiaFogueira: a.magiaFogueira }), nivelFogueira: a.nivelFogueira ?? 1, fogoMs: Math.max(0, a.acesoAteMs - b.agora), circulo: a.circulo ?? 12, grau: a.grau ?? 0, fila: itensDaFila(a, b.agora), saude: saudeDoAcampamento(a, b.agora, b.ctx.balance.mundo.ciclo) },
     opcoes: [...(a.acesoAteMs && a.acesoAteMs <= b.agora ? [{ chave: 'recolher', nome: 'Recolher as brasas' }] : []), ...opcoes.filter(op => op.chave !== 'party' && op.chave !== 'pessoal')] };
-  return { tipo: 'banco', itens: bau.itens.map(i => ({ ...i })), ouro: bau.ouro, slots: slots(b, acesso), caixa: true,
+  return { tipo: 'banco', itens: bau.itens.map(i => ({ ...i })), ouro: bau.ouro, slots: slotsDaCaixa(b, acesso), caixa: true,
     titulo: compartilhada ? 'Baú da party' : 'Meu baú pessoal', opcoes: opcoes.filter(op => op.chave === 'party' || op.chave === 'pessoal') };
 }
 
@@ -205,16 +205,23 @@ export function atenderCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' 
     b.avisar(avisoDaCaixa(b, acesso));
     return;
   }
+  const motivo = transferirNaCaixa(b, acao, acesso);
+  if (motivo) b.avisar({ tipo: 'recusa', motivo });
+  b.avisar(avisoDaCaixa(b, acesso));
+}
+
+export function transferirNaCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' }>, acesso: CaixaAberta): MotivoDoMundo | null {
+  const { a, compartilhada } = acesso;
+  const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
   const lista = acao.op === 'guardar' ? b.bolsa.mochila : bau.itens;
   const pilha = lista.find(i => i.invId === acao.invId);
   const refDaPilha = pilha?.ref ?? null;
   const item = b.ctx.conteudo.itens.get(pilha?.itemId ?? '');
   const regras = b.ctx.balance.inventario;
   const motivo: MotivoDoMundo | null = !item ? 'sem_item' : acao.op === 'guardar'
-    ? guardarNoBanco(bau, b.bolsa, item, acao.invId, acao.qtd, slots(b, acesso), regras.pilhaMax)
+    ? guardarNoBanco(bau, b.bolsa, item, acao.invId, acao.qtd, slotsDaCaixa(b, acesso), regras.pilhaMax)
     : tirarDoBanco(bau, b.bolsa, item, acao.invId, acao.qtd, regras);
-  if (motivo) b.avisar({ tipo: 'recusa', motivo });
-  else {
+  if (!motivo) {
     a.ateMs = b.agora + b.ctx.balance.mundo.acampamento.duraMin * 60000;
     // D-217: no baú da party, cada um tem a sua cota (o que guardou volta para ele quando a party acaba).
     if (compartilhada && a.compartilhado && item) {
@@ -223,5 +230,5 @@ export function atenderCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' 
       else registrarSaida(a.compartilhado, acesso.participante ?? chaveDoDono(b.e), registro, acao.qtd);
     }
   }
-  b.avisar(avisoDaCaixa(b, acesso));
+  return motivo;
 }

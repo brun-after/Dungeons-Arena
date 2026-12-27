@@ -59,6 +59,7 @@ import { celulaOcupada, chebyshev } from './geometria';
 import { aplicarImpacto } from './golpe';
 import { construirEfeito } from './registro-efeitos';
 import type { Habilidade } from './habilidades';
+import { registrarAtaqueDaPosse } from './posse';
 import { rampaDeInvocacao } from './invocacoes';
 import { habilidadeDisponivel, poderDaHorda } from './magias-horda';
 import { chaveDoAtor, habilidadeDoAtor, perfilPara } from './perfil';
@@ -146,6 +147,9 @@ export function iniciarAcao(
   voluntario = true,
 ): boolean {
   if (ator.bonecoAte || ator.quedaPortal || ator.sono || ator.bolsa?.feridas?.[habilidadeId]) return false;
+  if (ator.posseId && !ehBasico(ator, habilidadeId)) return false;
+  const manual = ator.invocacao && buscarEntidade(estado, ator.invocacao.donoId)?.posseId === ator.id ? ator.ia : null;
+  if (manual && estado.tick < manual.proximoAtaqueTick) return false;
   if (ehBasico(ator, habilidadeId) && ator.paralelo) return false;
   if (ator.acao && simultaneo(ator, estado.tick) && ehBasico(ator, habilidadeId)) {
     const magia = ator.acao;
@@ -389,6 +393,7 @@ export function iniciarAcao(
     if (previa.raioArea !== hab.raioArea) ator.acao.raioCombo = previa.raioArea;
   }
   // Diagnóstico (18/10/2026): registra o custo real, inclusive de ações canceladas depois da cobrança.
+  if (manual) registrarAtaqueDaPosse(estado, ctx, ator, manual);
   if (ator.tecno?.maquina) aoIniciarGolpeDaMaquina(estado, ctx, ator, hab.id);
   saida.push({ t: 'acaoIniciada', tick: estado.tick, atorId: ator.id, ...ator.acao, custoMana, custoVida, ...(hab.variacao?.multiplosACada && multiplosDaVez(ator, hab)?.quantidade === 3 && { preparaOrbital: true }) });
   return true;

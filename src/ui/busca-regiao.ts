@@ -6,13 +6,13 @@ import { botao, paragrafo } from './mundo-dialogos';
 const normalizar = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
 
 /** A lista do portal já existe. No mapa os resultados só aparecem durante a busca. */
-export function buscaRegiao(linhas: { nome: string; el: HTMLElement }[], resultados?: HTMLElement) {
+export function buscaRegiao(linhas: { nome: string; el: HTMLElement }[], resultados?: HTMLElement, semResultados = t('mundo.portal.semResultados')) {
   const campo = document.createElement('input');
   campo.className = 'busca-regiao';
   campo.type = 'search';
   campo.placeholder = t('mundo.mapa.buscar');
   campo.setAttribute('aria-label', campo.placeholder);
-  const vazio = paragrafo(t(resultados ? 'mundo.mapa.semResultados' : 'mundo.portal.semResultados'));
+  const vazio = paragrafo(semResultados);
   vazio.setAttribute('role', 'status');
   vazio.hidden = true;
   const indice = linhas.map(({ nome, el }) => ({ nome: normalizar(nome), el }));
@@ -49,6 +49,6 @@ export function buscaNoMapa(reino: Reino, descobertas: readonly string[], abrir:
       linhas.push({ nome, el });
     }
   }
-  const { campo, vazio } = buscaRegiao(linhas, resultados);
+  const { campo, vazio } = buscaRegiao(linhas, resultados, t('mundo.mapa.semResultados'));
   return { campo, vazio, resultados };
 }

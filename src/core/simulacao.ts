@@ -40,6 +40,7 @@ import { processarCarcereiros } from '../combat/sintonia-guerreiro';
 import { processarMiras } from '../combat/sintonia-arqueiro';
 import { processarSinergiasPassivas } from '../combat/sinergias-passivas';
 import { dispararGanchosDosEventos } from '../progression/ganchos-do-portador';
+import { acompanharPosse, atorDaPosse, basicoDaPosse, invocacaoPossuida, trocarPosse } from '../combat/posse';
 import { dispensarInvocacoes } from '../combat/invocacoes';
 import { trocarFuncaoDoMorto } from '../combat/reserva-necromante';
 import { moverProjeteis } from '../combat/projeteis';
@@ -59,7 +60,7 @@ import { interagirTecnomagia, saltoDoPiloto } from '../combat/artifice/maquina';
 import { processarTecnomagia } from '../combat/artifice/tick';
 import { acompanharDruida, desmontar, interagirMontaria } from '../combat/druida/montaria';
 import { skinValida } from '../entities/skins';
-import { alertarNinhos, filtroDeAtivacao, processarIa } from '../entities/ia';
+import { alertarNinhos, criarEstadoIa, filtroDeAtivacao, processarIa } from '../entities/ia';
 import { processarTracos } from '../entities/criaturas/tracos';
 import { processarChefes } from '../entities/criaturas/chefes';
 import { desequipar, distribuirPonto, distribuirPontos, equipar, moverItem, usarItem } from '../progression/inventario';
@@ -123,6 +124,7 @@ export function simular(
   // Marco 41 (14/11/2026, D-169): a trégua de quem está numa passagem entre as regiões do Mundo.
   processarPassagens(estado, ctx);
   aplicarComandos(estado, ctx, comandos, saida);
+  for (const e of estado.entidades) if (e.posseId) acompanharPosse(estado, ctx, e);
   // Na sala de demonstração só a ação solicitada pelo leitor deve disparar.
   if (!ensaio) {
     processarIa(estado, ctx, saida);
@@ -214,6 +216,7 @@ export function simular(
   // Marco 63 (D-239): os construtos e as máquinas; antes das mortes, porque o corpo sem vida quebra em vez de morrer.
   processarTecnomagia(estado, ctx, saida);
   const abates = processarMortes(estado, ctx, saida);
+  for (const e of estado.entidades) if (e.posseId && !invocacaoPossuida(estado, e)) trocarPosse(estado, e, null);
   // Marco 18 (D-070): missões e o diário de descobertas.
   processarMissoes(estado, ctx, saida.slice(inicio), abates, saida);
   registrarDescobertas(estado, ctx, saida.slice(inicio), saida);
@@ -234,7 +237,9 @@ function aplicarComandos(
   saida: EventoSimulacao[],
 ): void {
   for (const { entidadeId, cmd } of comandos) {
-    const ator = buscarEntidade(estado, entidadeId);
+    const dono = buscarEntidade(estado, entidadeId);
+    if (!dono || !vivo(dono)) continue;
+    const ator = atorDaPosse(estado, ctx, dono, cmd);
     if (!ator || !vivo(ator) || ator.bonecoAte || ator.quedaPortal) continue;
     if (ator.sono) {
       if (cmd.t === 'interagir' && !cmd.objetoId && !cmd.montaria) acordar(ator, estado.tick);
@@ -266,7 +271,7 @@ function aplicarComandos(
         planejarIrPara(ator, { x: cmd.x, y: cmd.y }, ctx, estado.tick, saida);
         break;
       case 'ataqueBasico':
-        iniciarAcao(estado, ctx, ator, ator.ataqueBasico, cmd.alvo, saida);
+        iniciarAcao(estado, ctx, ator, ator === dono ? ator.ataqueBasico : basicoDaPosse(estado, ctx, ator), cmd.alvo, saida);
         break;
       case 'usarHabilidade': {
         if (pedirFormula(estado, ctx, ator, cmd.id, cmd.alvo, saida)) break;
@@ -421,8 +426,14 @@ function aplicarComandos(
         break;
       // Marco 10A-3: dispensa das invocações (§2.9).
       case 'dispensar':
-        dispensarInvocacoes(estado, ator, saida);
+        dispensarInvocacoes(estado, ator, saida, cmd.alvo);
         break;
+      case 'possuir': {
+        trocarPosse(estado, ator, cmd.alvo);
+        const possuida = invocacaoPossuida(estado, ator);
+        if (possuida) possuida.ia ??= criarEstadoIa(estado, possuida, ctx.balance.ia);
+        break;
+      }
       case 'modoInvocacao': {
         if ((ator.classeId ?? ator.bolsa?.classeId) !== 'necromante') break;
         const morto = buscarEntidade(estado, cmd.alvo);

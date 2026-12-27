@@ -115,7 +115,7 @@ function regioesDe(reino: Reino): Map<string, string> {
 }
 
 export function criarDiarioDeMissoes(o: OpcoesDoDiario): DiarioDeMissoes {
-  const p = painel(t('diarioMissoes.titulo'));
+  const p = painel(t('diarioMissoes.titulo'), undefined, 'missoes');
   const base = new Map(o.reino.missoes.map((m) => [m.id, m]));
   const regioes = regioesDe(o.reino);
   const masmorras = new Map(o.reino.masmorras.map((x) => [x.id, x.nome]));

@@ -172,11 +172,11 @@ export function criarPainelDeAcampamentos(o: OpcoesDoPainelDeAcampamentos): Pain
   };
   const abrir = () => {
     if (aberto) return;
-    const d = dialogo(t('acampamentos.titulo'), parar);
+    const d = dialogo(t('acampamentos.titulo'), parar, 'acampamentos');
     d.el.classList.add('painel-acampamentos');
     aberto = d;
     // O diálogo fechado por outro caminho (a cena desmontou) também para a releitura.
-    d.el.addEventListener('close', parar);
+    d.el.addEventListener('close', () => { if (aberto === d) parar(); });
     desenhar();
     pedir();
     relogio = setInterval(() => { if (aberto?.el.isConnected) pedir(); else parar(); }, RELEITURA_MS);

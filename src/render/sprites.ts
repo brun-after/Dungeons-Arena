@@ -9,6 +9,7 @@ import { desenharAnelDaSobrecarga } from './anel-sobrecarga';
 import { giganteAgora, modeloDaForma } from './vivos/druida/modelo-da-forma';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
+import { cargaDoGoblin } from './npcs-mundo';
 import { pintarInvocacao } from './tom-dos-mortos';
 import { alfaDoCorpo, sumidoPara, topoDosRotulosEmVoo, type Acompanhante, type AjusteVisual } from './movimento-visual';
 export type { Acompanhante, AjusteVisual } from './movimento-visual';
@@ -123,6 +124,7 @@ export function desenharSilhueta(g: Graphics, arquetipo: Arquetipo, cor: number)
 
 /** A mesma escolha para a preparação e o desenho evita baixar a folha 2D do ator 3D. */
 export function modeloVivoDe(e: Entidade, modelo: string, tick: number): string {
+  if (e.invocacao?.cargueiro) return 'cargueiro';
   if (e.bonecoAte) return modelo;
   const chefe = e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null;
   return chefe ?? modeloDaForma(e, tick) ?? chaveDaSkin(e.aparencia?.skin, modelo) ?? modelo;
@@ -262,6 +264,7 @@ export class CamadaEntidades {
     aoRemover?: (id: string) => void,
   ): void {
     const local = estado.entidades.find((e) => e.id === this.o.idLocal);
+    const controle = local?.posseId ? estado.entidades.find(e => e.id === local.posseId) : local;
     const vistos = new Set<string>(), arvores = new Set<string>();
     const tickVisual = estado.tick + alpha;
     const travessias = estado.fases?.filter(f => f.pulso && f.pulso.chegada > tickVisual);
@@ -390,6 +393,7 @@ export class CamadaEntidades {
       atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido); // Marco 43 (D-177)
       // 15/11/2026 (D-179): os mortos do Necromante jogador ficam todos no mesmo vermelho (render/tom-dos-mortos.ts).
       const tintaInv = tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta);
+      if (e.invocacao?.cargueiro) cargaDoGoblin(m, iso, m.angulo, !!m.vivo?.visible);
       pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], tintaInv, e.preset === 'esqueleto_do_ossuario', ajuste?.pedra === true);
       // 12/12/2026: na cena 3D o sprite do vivo é vazio; a tinta (a dos mortos, a da pedra, a da afinidade) e a
       // transparência (o furtivo, o escuro) vão para o ator (cena3d/vivos3d.ts).
@@ -404,7 +408,7 @@ export class CamadaEntidades {
       m.indicador.alpha = forcaDoIndicador(e, estado.tick);
       m.indicador.position.set(0, m.topo - 16);
       const anelVida = anelDeVida(e, estado);
-      this.desenharAneis(m, e, estado, local?.alvoSelecionado === e.id ? (local.alvoTravado ? 'travado' : 'auto') : null, anelVida, transformacaoDe(ctx, e, tickVisual)); // D-225: o anel da sobrecarga
+      this.desenharAneis(m, e, estado, controle === e, controle?.alvoSelecionado === e.id ? (controle.alvoTravado ? 'travado' : 'auto') : null, anelVida, transformacaoDe(ctx, e, tickVisual)); // D-225: o anel da sobrecarga
       // 01/11/2026: ondulações identificam o nado; a sombra de chão desaparece.
       const nadando = !e.morto && !ajuste?.alturaPx && tipoEm(ctx.fase, e.x, e.y) === 'agua'; // no ar, sem ondas
       m.chao.visible = !nadando;
@@ -660,10 +664,10 @@ export class CamadaEntidades {
     g.ellipse(0, 0, r, r * k).fill({ color: m.cor, alpha: 0.08 }).stroke({ width: 1.5, color: m.cor, alpha: 0.6 });
   }
 
-  private desenharAneis(m: Marcador, e: Entidade, estado: EstadoJogo, selecao: 'auto' | 'travado' | null, anelVida: ReturnType<typeof anelDeVida>, t: TransformacaoVisual | null): void {
+  private desenharAneis(m: Marcador, e: Entidade, estado: EstadoJogo, proprio: boolean, selecao: 'auto' | 'travado' | null, anelVida: ReturnType<typeof anelDeVida>, t: TransformacaoVisual | null): void {
     const g = m.aneis.clear();
     const k = m.achatamento;
-    desenharPorteDoNivel(g, e, m.escala, k, m.topo, this.o.reduzido() ? 0 : performance.now()); if (e.id === this.o.idLocal && !e.morto) desenharDestaqueProprio(g, RAIO * 1.15 * m.escala, k, this.o.reduzido() ? 0 : performance.now()); // D-135 o grau do nível; D-203 a aura do jogador.
+    desenharPorteDoNivel(g, e, m.escala, k, m.topo, this.o.reduzido() ? 0 : performance.now()); if (proprio && !e.morto) desenharDestaqueProprio(g, RAIO * 1.15 * m.escala, k, this.o.reduzido() ? 0 : performance.now()); // D-135 o grau do nível; D-203 a aura do jogador.
     const anel = (r: number) => g.ellipse(0, 0, r, r * k);
     if (t && this.o.corElemento) desenharAnelDaSobrecarga(g, e, RAIO * 1.15 * m.escala + 11, k, { estagiosPct: t.estagiosPct, cor: this.o.corElemento, segundo: t.b, agoraMs: performance.now(), reduzido: this.o.reduzido() });
     // Ajuste de 15/10/2026 (D-065): automático, o anel amarelo fino; travado, laranja-avermelhado e grosso, com as

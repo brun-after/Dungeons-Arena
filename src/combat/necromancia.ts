@@ -81,7 +81,7 @@ function trazerDeVolta(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidad
   for (const morto of estado.entidades) {
     // Marco 40 (D-164): o servo do Posto dos Mortos fica onde foi deixado.
     if (!vivo(morto) || morto.invocacao?.donoId !== dono.id || !morto.invocacao.necromancia || morto.invocacao.posto) continue;
-    if (chebyshev(dono, morto) <= ctx.balance.necromancia.distanciaRetorno) continue;
+    if (morto.id === dono.posseId || chebyshev(dono, morto) <= ctx.balance.necromancia.distanciaRetorno) continue;
     const lugar = lugarPerto(estado, ctx, dono);
     if (!lugar) return;
     const de = { x: morto.x, y: morto.y };

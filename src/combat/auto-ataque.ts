@@ -20,6 +20,7 @@ import { celulaOcupada, chebyshev } from './geometria';
 import { semLinha } from './linha-de-tiro';
 import { motivoDoMovimento } from './movimento-classe';
 import { habilidadeDoAtor } from './perfil';
+import { basicoDaPosse } from './posse';
 import { emViagem } from './posto-dos-mortos';
 import { construirEfeito } from './registro-efeitos';
 import { alvoAtual, autoAlvo } from './selecao-de-alvos';
@@ -33,25 +34,31 @@ import { simultaneo } from './tecnicas';
 export function processarAutoAtaque(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   if (estado.tick % Math.max(1, ticksDe(ctx.balance.combate.autoAtaqueMs)) !== 0) return;
   for (const ator of ordemRotativa(estado.entidades, estado.tick)) {
-    if (emMarcha(ator) || ator.bonecoAte || ator.quedaPortal || ator.sono || emViagem(ator, estado.tick) || ator.movimentoClasse?.modo?.astral || !ator.autoAtaque || !vivo(ator) || ator.paralelo || (ator.acao && !simultaneo(ator, estado.tick)) || ator.canal || ator.miraChuva || ator.miraPrecisao || nadando(ctx, ator)) continue;
+    if (emMarcha(ator) || ator.bonecoAte || ator.quedaPortal || ator.sono || emViagem(ator, estado.tick) || ator.movimentoClasse?.modo?.astral || (!ator.autoAtaque && !ator.posseId) || !vivo(ator) || ator.paralelo || (ator.acao && !simultaneo(ator, estado.tick)) || ator.canal || ator.miraChuva || ator.miraPrecisao || nadando(ctx, ator)) continue;
     if (ctx.modo.acampamento && dentroDoAcampamento(estado, ator)) continue;
-    const hab = habilidadeDoAtor(ctx, ator, basicoDeAgora(ctx, ator));
-    if (!hab || motivoDoMovimento(ator) || recargaRestante(estado, ator.id, ator.ataqueBasico) > 0 || acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) {
+    const basico = ator.invocacao ? basicoDaPosse(estado, ctx, ator) : ator.ataqueBasico;
+    const hab = habilidadeDoAtor(ctx, ator, ator.invocacao ? basico : basicoDeAgora(ctx, ator));
+    if (!hab || motivoDoMovimento(ator) || recargaRestante(estado, ator.id, basico) > 0 || acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) {
       continue;
     }
     const alcance = alcanceDe(ctx, ator, hab, estado.tick);
-    const circulo = celulaDoCirculoMirado(estado, ctx, ator); if (circulo) { if (chebyshev(celulaOcupada(ator), circulo) <= alcance) iniciarAcao(estado, ctx, ator, ator.ataqueBasico, circulo, saida); continue; } // D-215
+    if (ator.posseId) {
+      const perto = autoAlvo(estado, ctx, ator, alcance, e => !semLinha(estado, ctx, ator, hab, e));
+      if (perto) iniciarAcao(estado, ctx, ator, basico, perto.id, saida);
+      continue;
+    }
+    const circulo = celulaDoCirculoMirado(estado, ctx, ator); if (circulo) { if (chebyshev(celulaOcupada(ator), circulo) <= alcance) iniciarAcao(estado, ctx, ator, basico, circulo, saida); continue; } // D-215
     const atual = alvoAtual(estado, ctx, ator);
     // 06/11/2026 (D-135): atrás da parede, o alvo do básico de projétil está fora do alcance.
     const noAlcance = !!atual && chebyshev(celulaOcupada(ator), celulaOcupada(atual)) <= alcance && !semLinha(estado, ctx, ator, hab, atual);
     if (ator.alvoTravado && ator.alvoSelecionado) {
-      if (atual && noAlcance) iniciarAcao(estado, ctx, ator, ator.ataqueBasico, atual.id, saida);
+      if (atual && noAlcance) iniciarAcao(estado, ctx, ator, basico, atual.id, saida);
       continue;
     }
     const alvo = atual && noAlcance ? atual : autoAlvo(estado, ctx, ator, alcance, (e) => e.ia?.modo === 'perseguindo' && e.ia.alvoId === ator.id && !semLinha(estado, ctx, ator, hab, e));
     if (!alvo) continue;
     ator.alvoSelecionado = alvo.id;
-    iniciarAcao(estado, ctx, ator, ator.ataqueBasico, alvo.id, saida);
+    iniciarAcao(estado, ctx, ator, basico, alvo.id, saida);
   }
 }
 /**

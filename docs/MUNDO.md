@@ -60,6 +60,11 @@ D-129 ([DECISOES.md](DECISOES.md)); aqui fica como jogar, como rodar e onde mexe
   derrubar o chefe de um covil (com a sua parte do dano). A recompensa sai ao entregar no quadro.
 - **Ferreiro e alquimista:** cada um forja as próprias receitas, com os materiais da coleta e dos monstros.
 - **Banco:** um baú de 40 espaços e o ouro guardado, o mesmo em qualquer vila. Não se perde na morte.
+- **Cargueiro** — Na loja ou em Mochila → Itens, chame o goblin rebelde por 5 orelhas de goblin e 10 de ouro.
+  Ao chegar, ele pergunta “É seguro aqui?”. Use **Retirar** para buscar nos baús dos acampamentos, no banco
+  e nos baús de grupo a que você tem acesso. Em **Guardar**, escolha o destino e a quantidade.
+  Feche a janela para dispensá-lo. Se ele sofrer dano, foge e cobra mais 500 de ouro uma vez por visita.
+  A dívida continua ao trocar de região ou reconectar. Procure um lugar seguro antes de chamar.
 - **Mercado:** anuncie um item com preço para todo o reino (taxa de 2% ao anunciar e de 8% na venda; vale 72 h). O
   ouro das vendas fica para receber no mercado de qualquer vila.
 - **Sair:** o botão Sair e fechar a página tiram o personagem do mundo na hora. Se a conexão cair, o corpo some em 10 s
@@ -309,6 +314,12 @@ Use **Marcar no mapa** no diário ou no quadro para voltar a seguir qualquer mis
 - **Vilas.** Toda vila tem mercado, ferreiro e alquimista, cada um no seu prédio, com o atendente no balcão: a
   taverna (missões), o banco de pedra, o mercado em pavilhão (o estoque do reino e os anúncios dos jogadores), a
   forja e a botica. A pedra de save fica no centro da praça e o portal num tablado ao lado.
+- **Lojas.** A cada três dias do jogo, ao amanhecer, renovam-se o estoque rotativo e as vitrines das vilas,
+  dungeons e bancas errantes. A janela da loja mostra quanto falta. A troca de vendedor mantém o saldo da banca.
+  O calendário de abertura das vilas e as ofertas temporárias seguem seus próprios horários.
+- **Livros de habilidade.** Cada loja que oferece livros sorteia três títulos distintos entre os livros de
+  habilidade que podem cair como loot. Os dez títulos de Telecinese participam do mesmo sorteio e podem cair
+  como loot raro.
 - **Fontes de missão.** Além do quadro da taverna, andarilhos perto das estradas (um slime que só quer conversar, um
   goblin, um esqueleto educado, gente perdida) dão as próprias missões. As de escolta põem um protegido que segue o
   jogador até a porta da estrutura; se ele morrer, a missão falha.

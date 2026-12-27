@@ -3,6 +3,8 @@
 // botões, campos de número e a linha de item. Texto sempre por `textContent` (nada de HTML montado à mão).
 
 import { t } from '../i18n';
+import type { AcaoTeclado } from '../input/atalhos';
+import { fecharComAtalho } from './atalho-dialogo';
 
 export interface Dialogo {
   el: HTMLDialogElement;
@@ -10,8 +12,8 @@ export interface Dialogo {
   fechar: () => void;
 }
 
-/** `aoFecharPeloJogador`: o jogador fechou pelo X ou pelo Esc (09/11/2026, D-144: a troca avisa o servidor). */
-export function dialogo(titulo: string, aoFecharPeloJogador?: () => void): Dialogo {
+/** O X, o Esc e o atalho do menu compartilham a rotina de fechamento pelo jogador. */
+export function dialogo(titulo: string, aoFecharPeloJogador?: () => void, atalho?: AcaoTeclado): Dialogo {
   const el = document.createElement('dialog');
   el.className = 'modal modal-mundo';
   el.setAttribute('aria-label', titulo);
@@ -37,6 +39,7 @@ export function dialogo(titulo: string, aoFecharPeloJogador?: () => void): Dialo
   };
   x.addEventListener('click', fecharPeloJogador);
   el.addEventListener('cancel', fecharPeloJogador);
+  if (atalho) fecharComAtalho(el, atalho, fecharPeloJogador);
   document.body.append(el);
   el.showModal();
   return { el, corpo, fechar };
@@ -149,7 +152,7 @@ export interface Painel {
  */
 const REDESENHO_MS = 250;
 
-export function painel(titulo: string, aoFecharPeloJogador?: () => void): Painel {
+export function painel(titulo: string, aoFecharPeloJogador?: () => void, atalho?: AcaoTeclado): Painel {
   let d: Dialogo | null = null;
   let ultimo: ((corpo: HTMLElement, fechar: () => void) => void) | null = null;
   const aberto = () => d?.el.isConnected === true;
@@ -169,7 +172,7 @@ export function painel(titulo: string, aoFecharPeloJogador?: () => void): Painel
     aberto,
     fechar,
     mostrar: (desenhar) => {
-      if (!aberto()) d = dialogo(titulo, aoFecharPeloJogador);
+      if (!aberto()) d = dialogo(titulo, aoFecharPeloJogador, atalho);
       ultimo = desenhar;
       desenharAgora(desenhar);
       setTimeout(() => {

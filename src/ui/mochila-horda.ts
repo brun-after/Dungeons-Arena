@@ -1,3 +1,4 @@
+import { podePossuir } from '../combat/posse';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { noNivelDoNecromante } from '../combat/crescimento-necromante';
 import { contarInvocacoes, limiteDeInvocacoes } from '../combat/efeitos-fluxo';
@@ -27,7 +28,7 @@ function reservas(inv: DadosInvocacao, tick: number) {
 
 export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimulacao, estado: EstadoJogo | undefined,
   emitir: (cmd: Comando) => void, fechar: () => void) {
-  const todas = invocacoesDoDono(estado, j);
+  const todas = invocacoesDoDono(estado, j).filter(e => e.invocacao?.comportamento !== 'escoltado');
   const mortos = todas.filter(e => e.invocacao?.necromancia && !e.invocacao.avatar);
   const casters = mortos.filter(e => e.invocacao?.modo === 'caster').length;
   const extras = mortos.filter(e => e.invocacao?.extra).length;
@@ -40,33 +41,47 @@ export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimula
   const disparo = resolverHabilidade(ctx, DISPARO_DA_HORDA)?.nome ?? 'Toque funesto';
   pai.append(topo, el('p', 'dica-horda', `Front usa ataques básicos. Caster lança magias com ${Math.round(noNivelDoNecromante(ctx.balance, ctx.balance.necromancia.caster.danoPct, j.nivel))}% do dano base e bônus de Inteligência. Entre recargas, usa ${disparo}. Quem chega entra na função que tem menos mortos.`));
 
+  if (todas.length) pai.append(el('p', 'dica-horda', 'Durante a posse, seu corpo segue a invocação e só usa ataques básicos. Abra a Horda para voltar ou trocar.'));
+
   const lista = el('ol', 'lista-horda');
   const valores = new Map<string, HTMLElement>();
-  mortos.forEach((morto, i) => {
+  todas.forEach((morto, i) => {
+    const daHorda = morto.invocacao?.necromancia && !morto.invocacao.avatar;
+    const possuida = j.posseId === morto.id;
     const ativo = morto.invocacao?.modo ?? 'front';
     const linha = el('li', 'membro-horda');
     const nome = el('strong', '', morto.nome);
     const reserva = el('span', 'reserva-horda');
     valores.set(morto.id, reserva);
     const info = el('div', 'info-horda');
-    const magias = magiasDaHorda(ctx, morto, j).map(id => resolverHabilidade(ctx, id)?.nome).filter(Boolean);
+    const magias = daHorda ? magiasDaHorda(ctx, morto, j).map(id => resolverHabilidade(ctx, id)?.nome).filter(Boolean) : [];
+    if (possuida) {
+      linha.classList.add('possuida');
+      nome.prepend('Em posse · ');
+    }
     info.append(nome, reserva);
     if (magias.length) info.append(el('span', 'magias-horda', `Magias · Base no nível ${nivelDaHorda(ctx, morto, j)} · ${magias.join(', ')}`));
     const funcoes = el('div', 'funcoes-horda');
     funcoes.setAttribute('role', 'group');
     funcoes.setAttribute('aria-label', `${i + 1} · ${morto.nome}`);
-    for (const [modo, texto] of [['front', 'Front'], ['caster', 'Caster']] as const) {
+    if (daHorda) for (const [modo, texto] of [['front', 'Front'], ['caster', 'Caster']] as const) {
       funcoes.append(acao(texto, `horda-${morto.id}-${modo}`, () => {
         if (ativo !== modo) emitir({ t: 'modoInvocacao', alvo: morto.id, modo });
       }, ativo === modo));
     }
+    if (possuida || (estado && podePossuir(estado, j, morto))) {
+      funcoes.append(acao(possuida ? 'Voltar ao corpo' : 'Possuir', 'posse-' + morto.id, () => {
+        emitir({ t: 'possuir', alvo: possuida ? null : morto.id });
+        fechar();
+      }));
+    } else if (morto.invocacao?.posto) info.append(el('span', '', 'Guardando o Posto dos Mortos'));
+    funcoes.append(acao('Dispensar', 'dispensar-' + morto.id, () => { emitir({ t: 'dispensar', alvo: morto.id }); }));
     linha.append(el('span', 'indice-horda', String(i + 1)), info, funcoes);
     lista.append(linha);
   });
-  pai.append(mortos.length ? lista : el('p', 'vazio-horda', 'Nenhum morto na horda. Derrote inimigos por perto para reanimá-los.'));
+  pai.append(todas.length ? lista : el('p', 'vazio-horda', 'Nenhum morto na horda. Derrote inimigos por perto para reanimá-los.'));
   if (todas.length) {
     const rodape = el('div', 'rodape-horda');
-    if (todas.length > mortos.length) rodape.append(el('span', '', 'A dispensa também afeta suas outras invocações.'));
     rodape.append(acao('Dispensar todas as invocações', 'dispensar-invocacoes', () => { emitir({ t: 'dispensar' }); fechar(); }));
     pai.append(rodape);
   }
@@ -77,7 +92,7 @@ export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimula
     for (const e of atual.entidades) {
       const campo = valores.get(e.id);
       if (!campo || !e.invocacao) continue;
-      const texto = reservas(e.invocacao, atual.tick);
+      const texto = reservas(e.invocacao, atual.tick) || `Vida ${e.hp}/${e.hpMax}`;
       if (campo.textContent !== texto) campo.textContent = texto;
     }
   };

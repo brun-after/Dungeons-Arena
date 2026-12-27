@@ -183,6 +183,9 @@ export interface ObjetoNoMundo {
   revendas?: import('../progression/estoques').Revenda[];
   chegadaTick?: number;
   fimVisita?: number;
+  /** A troca de vendedor na rota é independente da reposição do lote. */
+  fimTurno?: number;
+  /** Rodada do estoque da vila, inclusive nas lojas sem armaduras. */
   abertura?: number;
   baseLoja?: string[];
   itens: string[];
@@ -216,7 +219,7 @@ export interface ObjetoNoMundo {
   escondido?: boolean;
   /**
    * Marco 47 (20/11/2026, D-190): a vitrine de armadura da loja (progression/vitrine.ts), posta pela sala do Mundo: o
-   * perfil (data/lojas.json), a rodada (o dia do ciclo na vila, a semana na dungeon) e o nível do lugar.
+   * perfil (data/lojas.json), a rodada de estoque e o nível do lugar.
    */
   vitrine?: string;
   rodadaVitrine?: number;

@@ -1,8 +1,9 @@
-// 09/11/2026 (D-144): cada dungeon tem a própria loja, melhor que a da vila, e renova toda quarta-feira.
+// As lojas do Mundo renovam a cada três dias de jogo.
 
 import { describe, expect, it } from 'vitest';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
-import { estoqueSemanalDaDungeon, semanaDaLoja } from '../../src/mundo/lojas-mundo';
+import { duracaoDoCiclo } from '../../src/mundo/ciclo';
+import { fimDaRodada, sortearEstoqueDaDungeon, rodadaDaLoja } from '../../src/mundo/lojas-mundo';
 import { lerLugar } from '../../src/mundo/lugares';
 import { territorioDoLugar, type Reino } from '../../src/mundo/reino';
 import { SalaMundo } from '../../src/mundo/sala-mundo';
@@ -21,21 +22,23 @@ const masmorra = (id: string) => {
   if (l.tipo !== 'masmorra') throw new Error(id);
   return l.masmorra;
 };
-const estoque = (id: string, semana: number) => estoqueSemanalDaDungeon(CONTEUDO, territorioDoLugar(REINO, id), masmorra(id), semana, REGRAS);
-// Quarta-feira, 11/11/2026, 00:00 em Brasília (03:00 UTC).
-const QUARTA = Date.UTC(2026, 10, 11, 3, 0, 0);
+const estoque = (id: string, rodada: number) => sortearEstoqueDaDungeon(CONTEUDO, territorioDoLugar(REINO, id), masmorra(id), rodada, REGRAS);
+const MUNDO = BALANCE_PADRAO.mundo;
+const DIA = duracaoDoCiclo(MUNDO.ciclo);
+const VIRADA = 30 * DIA;
 
 describe('loja das dungeons (D-144)', () => {
-  it('a semana vira na quarta à meia-noite de Brasília', () => {
-    expect(semanaDaLoja(QUARTA, REGRAS)).toBe(semanaDaLoja(QUARTA - 1, REGRAS) + 1);
-    expect(semanaDaLoja(QUARTA + 7 * 86_400_000 - 1, REGRAS)).toBe(semanaDaLoja(QUARTA, REGRAS));
-    expect(semanaDaLoja(QUARTA + 7 * 86_400_000, REGRAS)).toBe(semanaDaLoja(QUARTA, REGRAS) + 1);
+  it('a rodada muda ao amanhecer a cada três dias do jogo', () => {
+    expect(fimDaRodada(rodadaDaLoja(VIRADA, MUNDO), MUNDO)).toBe(VIRADA + 3 * DIA);
+    expect(rodadaDaLoja(VIRADA, MUNDO)).toBe(rodadaDaLoja(VIRADA - 1, MUNDO) + 1);
+    expect(rodadaDaLoja(VIRADA + 3 * DIA - 1, MUNDO)).toBe(rodadaDaLoja(VIRADA, MUNDO));
+    expect(rodadaDaLoja(VIRADA + 3 * DIA, MUNDO)).toBe(rodadaDaLoja(VIRADA, MUNDO) + 1);
   });
 
-  it('cada dungeon tem o próprio estoque, igual na semana e diferente na seguinte', () => {
+  it('cada dungeon tem o próprio estoque, igual na rodada e diferente na seguinte', () => {
     expect(MASMORRAS.length).toBeGreaterThan(1);
     const [a, b] = MASMORRAS as [string, string];
-    const s = semanaDaLoja(QUARTA, REGRAS);
+    const s = rodadaDaLoja(VIRADA, MUNDO);
     expect(estoque(a, s)).toEqual(estoque(a, s));
     expect(estoque(a, s)).not.toEqual(estoque(b, s));
     expect(estoque(a, s)).not.toEqual(estoque(a, s + 1));
@@ -60,11 +63,11 @@ describe('loja das dungeons (D-144)', () => {
     expect(raridades.get('lendario') ?? 0).toBeGreaterThan(0);
   });
 
-  it('a sala da dungeon aplica o estoque da semana à loja', () => {
+  it('a sala da dungeon aplica o estoque da rodada à loja', () => {
     const id = obter(MASMORRAS[0], 'masmorra');
     const lugar = obter(lerLugar(REINO, `masmorra:${id}`), 'lugar');
-    const sala = new SalaMundo(REINO, lugar, CONTEUDO, { semente: 1, agora: () => QUARTA });
+    const sala = new SalaMundo(REINO, lugar, CONTEUDO, { semente: 1, agora: () => VIRADA });
     const lojas = sala.estado.objetos.filter((o) => o.tipo === 'loja');
-    for (const o of lojas) expect(o.itens).toEqual(estoque(id, semanaDaLoja(QUARTA, REGRAS)));
+    for (const o of lojas) expect(o.itens).toEqual(estoque(id, rodadaDaLoja(VIRADA, MUNDO)));
   });
 });

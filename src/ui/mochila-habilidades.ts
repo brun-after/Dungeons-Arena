@@ -2,6 +2,8 @@ import { subclasseDe } from '../progression/subclasses';
 import { TECNICAS } from '../progression/tecnicas';
 import { tempoDePreparo } from '../combat/preparo';
 import { leituraHabilidade, linhasAvancadas } from './leitura-habilidade';
+import { resumoHabilidade } from './resumo-habilidade';
+import { indexarHabilidade, montarFiltros, type CartasDoFiltro } from './filtros-habilidades';
 import type { VerGolpe } from './treino/janela';
 import { catalogoCombos } from './combos';
 // Aba "Habilidades" da mochila (D-057, D-059). Marco 14 (14/10/2026). Só lê o estado e emite comandos.
@@ -105,7 +107,7 @@ export function desenharHabilidades(
   const podeTrocar = ctx.modo.comandosDeRede.includes('equiparHabilidade');
   const podeEvoluir = ctx.modo.comandosDeRede.includes('subirRank');
   const rankMax = ctx.balance.habilidades.rankMax;
-  const compilada = (id: string): Habilidade | undefined => resolverHabilidade(ctx, chaveDoAtor(ctx, j, id));
+  const compilada = (id: string): Habilidade | undefined => resolverHabilidade(ctx, chaveDoAtor(ctx, j, id, tick));
   const pontos = el('p', 'linha-pontos', t('habilidades.pontos', { n: bolsa.pontosHabilidade }));
   pontos.dataset.pontosHabilidade = String(bolsa.pontosHabilidade);
   corpo.append(pontos);
@@ -224,6 +226,7 @@ export function desenharHabilidades(
   const personagem = bolsa.personagemId || j.nome || 'local';
   const org = carregarOrganizacao(personagem);
   const mudouOrg = () => { gravarOrganizacao(personagem, org); redesenhar(); };
+  const cartas: CartasDoFiltro = new Map();
   const cartao = (id: string, conhecida: { rank: number; caminhos: string[] } | null): HTMLLIElement | null => {
     const h = conhecida ? compilada(id) : resolverHabilidade(ctx, id);
     if (!h) return null;
@@ -265,8 +268,9 @@ export function desenharHabilidades(
       aviso.dataset.ferida = id;
       textos.append(aviso);
     }
-    leituraHabilidade(textos,h,j,ctx,ui,aberta,redesenhar);
-    li.dataset.nome = h.nome.toLocaleLowerCase('pt-BR');
+    const dados = resumoHabilidade(ctx, j, h, tick);
+    leituraHabilidade(textos,h,j,ctx,ui,aberta,redesenhar,dados);
+    if (!ui.essenciaInvId) cartas.set(li, indexarHabilidade(ctx, h, dados, conhecida?.rank));
     const posicao = bolsa.barra.indexOf(id);
     if (posicao >= 0) titulo.prepend(el('span', 'numero-em-uso', String(posicao + 1)));
     if (conhecida?.caminhos.length) {
@@ -419,7 +423,7 @@ export function desenharHabilidades(
     const estado = (ui.organizador ??= { busca: '', editando: null });
     const skills: SkillParaOrganizar[] = [];
     for (const c of conhecidasVisiveis) {
-      const h = resolverHabilidade(ctx, c.id);
+      const h = compilada(c.id);
       if (!h) continue;
       const classe = classeDaHabilidade(ctx.conteudo, c.id);
       skills.push({
@@ -429,14 +433,11 @@ export function desenharHabilidades(
       });
     }
     const bloco = el('div', 'grimorio-conhecidas');
-    const filtrar = (termo: string) => {
-      const busca = termo.trim().toLocaleLowerCase('pt-BR');
-      for (const li of corpo.querySelectorAll<HTMLElement>('.cartas-em-uso li[data-habilidade],.grimorio-conhecidas li[data-habilidade]')) li.hidden = !!busca && !(li.dataset.nome ?? '').includes(busca);
-      for (const g of bloco.querySelectorAll<HTMLElement>('.grupo-grimorio')) g.hidden = !g.querySelector('li[data-habilidade]:not([hidden])');
-    };
+    bloco.dataset.listaHabilidades = '';
     const porId = new Map(conhecidasVisiveis.map(c => [c.id, c]));
     const emUso = new Set(equipadas.filter((id): id is string => !!id && porId.has(id)));
     const usadas = el('ul', 'lista-itens cartas-em-uso');
+    usadas.dataset.listaHabilidades = '';
     for (const id of emUso) {
       const li = cartao(id, porId.get(id) ?? null);
       if (li) usadas.append(li);
@@ -444,16 +445,16 @@ export function desenharHabilidades(
     if (usadas.childElementCount) corpo.querySelector('.editar-barra')?.before(usadas);
     else if (podeTrocar) corpo.append(el('p', 'detalhe-item', 'Sua barra está vazia. Abra uma habilidade conhecida e escolha uma tecla.'));
     const ferramentas = el('details', 'apoio-menu ferramentas-grimorio');
-    ferramentas.open = !!ui.organizar || !!estado.busca || !!org.filtro;
+    ferramentas.open = !!ui.organizar || !!org.filtro;
     ferramentas.ontoggle = () => { if (ferramentas.isConnected) ui.organizar = ferramentas.open; };
-    ferramentas.append(el('summary', '', 'Buscar e organizar habilidades'), desenharOrganizador({
+    ferramentas.append(el('summary', '', 'Organizar habilidades e pastas'), desenharOrganizador({
       org, estado, total: skills.length, contagem: contagemPorPasta(skills, org), conhecidas: new Set(skills.map((x) => x.id)),
-      mudou: mudouOrg, redesenhar, filtrar,
+      mudou: mudouOrg, redesenhar,
     }));
     corpo.append(ferramentas);
     // As equipadas têm lugar fixo, mesmo com uma pasta selecionada. Sem duplicar os cartões.
     const reserva = skills.filter(s => !emUso.has(s.id));
-    if (!reserva.length) { if (estado.busca) filtrar(estado.busca); return; }
+    if (!reserva.length) return;
     corpo.append(el('h3', 'subtitulo-modal', 'Na reserva e passivas'));
     const grupos = organizar(reserva, org);
     const fechados = (ui.gruposFechados ??= new Set(['tipo:passiva']));
@@ -468,12 +469,16 @@ export function desenharHabilidades(
       const det = el('details', 'grimorio-secao grupo-grimorio');
       det.dataset.grupo = g.chave;
       det.open = !fechados.has(g.chave);
-      det.addEventListener('toggle', () => { if (det.open) fechados.delete(g.chave); else fechados.add(g.chave); });
-      det.append(el('summary', undefined, `${rotuloDoGrupo(g)} (${String(g.ids.length)})`), ul);
+      det.addEventListener('toggle', () => {
+        if (det.hasAttribute('data-filtrando')) return;
+        if (det.open) fechados.delete(g.chave); else fechados.add(g.chave);
+      });
+      const titulo = el('summary', undefined, rotuloDoGrupo(g));
+      titulo.append(el('span', 'total-grupo', ` (${g.ids.length})`));
+      det.append(titulo, ul);
       bloco.append(det);
     }
     corpo.append(bloco);
-    if (estado.busca) filtrar(estado.busca);
   }
   const secao = (titulo: string, itens: (HTMLLIElement | null)[], recolher = false) => {
     const presentes = itens.filter((x): x is HTMLLIElement => x !== null);
@@ -481,14 +486,20 @@ export function desenharHabilidades(
     const ul = el('ul', 'lista-itens');
     ul.append(...presentes);
     if (!recolher) {
+      ul.dataset.listaHabilidades = '';
       corpo.append(el('h3', 'subtitulo-modal', titulo), ul);
       return;
     }
     const grupos = (ui.secoesAbertas ??= new Set());
-    const bloco = el('details', 'grimorio-secao');
+    const bloco = el('details', 'grimorio-secao grupo-grimorio');
     bloco.open = grupos.has(titulo);
-    bloco.addEventListener('toggle', () => { if (bloco.open) grupos.add(titulo); else grupos.delete(titulo); });
-    bloco.append(el('summary', undefined, `${titulo} (${presentes.length})`), ul);
+    bloco.addEventListener('toggle', () => {
+      if (bloco.hasAttribute('data-filtrando')) return;
+      if (bloco.open) grupos.add(titulo); else grupos.delete(titulo);
+    });
+    const cabecalho = el('summary', undefined, titulo);
+    cabecalho.append(el('span', 'total-grupo', ` (${presentes.length})`));
+    bloco.append(cabecalho, ul);
     corpo.append(bloco);
   };
   if (ui.essenciaInvId) {
@@ -501,7 +512,10 @@ export function desenharHabilidades(
   // Marco 50 (D-196): a fusão em estudo aparece aqui; as novas se fazem na aba Alquimia.
   const estudo = bolsa.estudo;
   if (estudo && ehFusao(estudo.id) && !ui.essenciaInvId) secao(t('habilidades.fusoes'), [cartao(estudo.id, null)]);
-  if (!ui.essenciaInvId) corpo.append(avancado);
+  if (!ui.essenciaInvId && ui.organizador) {
+    corpo.querySelector('.titulo-habilidades')?.before(montarFiltros(corpo, ui.organizador, cartas, rankMax));
+    corpo.append(avancado);
+  }
 }
 
 /** Marco 50 (D-196): as partes de que a fusão nasceu, na ordem núcleo, forma e eco. */

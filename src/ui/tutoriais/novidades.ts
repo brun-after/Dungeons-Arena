@@ -33,6 +33,8 @@ export const notas: readonly Nota[] = [
     texto:'Dê um toque rápido em Chuva de flechas para derrubá-la na hora em volta de você. Segure para mirar longe, como antes.' },
   { id:'druida-rotacao', data:'25/12/2026', tema:'aventureiro', licao:'quimera',
     texto:'Vista as duas quimeras da dupla sem voltar a humano para fechar a rotação. Você anda e bate mais rápido, e o básico pega quem está em volta do alvo.' },
+  { id:'horda-posse', data:'27/12/2026', tema:'necromante', licao:'horda',
+    texto:'Aperte L ou toque na caveira para possuir ou dispensar uma invocação. Durante a posse, seu corpo segue você e só usa ataques básicos.' },
   { id:'horda-menor-e-forte', data:'25/12/2026', tema:'necromante', licao:'horda',
     texto:'A horda tem 6 mortos, metade Front e metade Caster. Eles ganham vida, dano e ataques até o nível 20, e você anda mais rápido.' },
   { id:'artifice-chegou', data:'23/12/2026', tema:'tecnoartifice', licao:'canhao',
