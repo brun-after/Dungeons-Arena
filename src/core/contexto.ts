@@ -36,7 +36,7 @@ export interface Balance {
   mago: typeof balanceJson.mago;
   arremesso: typeof balanceJson.arremesso;
   coletaLoot: import('./regras-loot').RegrasDaColetaDeLoot; npcAliado: import('./regras-loot').RegrasDoNpcAliado; // D-218
-  dragoes: { alturaAtlas: number; larguraAtlas: number; alturaMin: number; alturaMax: number; nivelMax: number; folgaCorredor: number; salaMin: number; salaPorCorredor: number; salaExtra: number; areaPorSala: number };
+  dragoes: { /** A altura que pede o anel de tamanho comum no chão. */ alturaDoAnel: number; alturaAtlas: number; larguraAtlas: number; alturaMin: number; alturaMax: number; nivelMax: number; folgaCorredor: number; salaMin: number; salaPorCorredor: number; salaExtra: number; areaPorSala: number };
   /** Ajustes de classes (18/10/2026): curvas e passivas de produção. */
   ajustesClasses: {
     /** Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice (combat/artifice/). */
