@@ -1,12 +1,12 @@
 // A vitrine de armadura na tela da loja (marco 47, 20/11/2026, D-190). Os filtros (peça, propósito, estilo e
 // elemento) só escolhem o que a tela mostra: não emitem comando. Os chips listam só os valores que a vitrine tem, e o
-// contador diz quando ela renova (o dia do Mundo no exterior, a semana na dungeon, os ticks fora do Mundo).
+// contador diz quando ela renova (a rodada do Mundo ou os ticks da campanha).
 
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
 import { DT_MS } from '../core/loop';
 import { tOu, t } from '../i18n';
-import { duracaoDoCiclo } from '../mundo/ciclo';
+import { fimDaRodada } from '../mundo/lojas-mundo';
 import type { Item } from '../progression/itens';
 import { ticksAteRenovar } from '../progression/vitrine';
 import { agoraDoMundo } from './hora-do-mundo';
@@ -35,12 +35,13 @@ export function filtrarVitrine(itens: readonly Item[], filtros: FiltrosDaVitrine
 
 /** O texto do contador: quanto falta para a vitrine renovar. */
 export function textoDaRenovacao(estado: EstadoJogo, ctx: ContextoSimulacao, loja: ObjetoNoMundo): string {
-  if (loja.vitrine === ctx.conteudo.sorteio.lojas.perfilDungeon) return t('loja.vitrineSemanal');
+  const rodada = loja.rodadaVitrine ?? loja.abertura ?? loja.lote?.rodada;
+  if (rodada !== undefined) {
+    const falta = fimDaRodada(rodada, ctx.balance.mundo) - agoraDoMundo();
+    return t('loja.vitrineRenova', { tempo: duracaoLegivel(falta) });
+  }
   const ticks = ticksAteRenovar(estado, ctx, loja);
-  if (ticks !== null) return t('loja.vitrineRenova', { tempo: duracaoLegivel(ticks * DT_MS) });
-  const ciclo = duracaoDoCiclo(ctx.balance.mundo.ciclo);
-  if (loja.abertura !== undefined) return 'Renova na próxima abertura da cidade.';
-  return ciclo > 0 ? t('loja.vitrineRenova', { tempo: duracaoLegivel(ciclo - (agoraDoMundo() % ciclo)) }) : '';
+  return ticks === null ? '' : t('loja.vitrineRenova', { tempo: duracaoLegivel(ticks * DT_MS) });
 }
 
 /** Os chips de um filtro: "Todos" e cada valor presente na vitrine. */

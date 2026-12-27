@@ -309,6 +309,12 @@ Use **Marcar no mapa** no diário ou no quadro para voltar a seguir qualquer mis
 - **Vilas.** Toda vila tem mercado, ferreiro e alquimista, cada um no seu prédio, com o atendente no balcão: a
   taverna (missões), o banco de pedra, o mercado em pavilhão (o estoque do reino e os anúncios dos jogadores), a
   forja e a botica. A pedra de save fica no centro da praça e o portal num tablado ao lado.
+- **Lojas.** A cada três dias do jogo, ao amanhecer, renovam-se o estoque rotativo e as vitrines das vilas,
+  dungeons e bancas errantes. A janela da loja mostra quanto falta. A troca de vendedor mantém o saldo da banca.
+  O calendário de abertura das vilas e as ofertas temporárias seguem seus próprios horários.
+- **Livros de habilidade.** Cada loja que oferece livros sorteia três títulos distintos entre os livros de
+  habilidade que podem cair como loot. Os dez títulos de Telecinese participam do mesmo sorteio e podem cair
+  como loot raro.
 - **Fontes de missão.** Além do quadro da taverna, andarilhos perto das estradas (um slime que só quer conversar, um
   goblin, um esqueleto educado, gente perdida) dão as próprias missões. As de escolta põem um protegido que segue o
   jogador até a porta da estrutura; se ele morrer, a missão falha.

@@ -53,7 +53,7 @@ import { TrocasDaSala } from './troca';
 import { descobrir, fichaAposMorteNaDungeon, fichaAposChefeDaDungeon, fichaAtualizada, type FichaDoMundo } from './ficha-mundo';
 import { idBaseDoLugar, montarLugar, type Lugar, type LugarMontado } from './lugares';
 import { chaveDoDono, REF_ERRANTE } from './objetos-mundo';
-import { aplicarEstoqueDaDungeon, semanaDaLoja } from './lojas-mundo';
+import { aplicarEstoqueDaDungeon, rodadaDaLoja } from './lojas-mundo';
 import { territorioDoLugar, estruturaDoDestino, type PapelNpc, type Reino, type RegiaoDoMundo } from './reino';
 import type { ExteriorGerado } from '../world/gerador-exterior';
 export const MODO_MUNDO = 'mundo';
@@ -131,7 +131,7 @@ export class SalaMundo extends SalaDeSaidas {
     });
   }
   private readonly escoltas: EscoltasDaRegiao;
-  private semanaDaLoja = Number.NaN; // D-144: a semana do estoque aplicado à loja da dungeon
+  private rodadaDaLoja = Number.NaN; // D-144: a rodada do estoque aplicado à loja da dungeon
   /** Marco 54 (26/11/2026, D-207): no Mundo contínuo, as estruturas de todas as regiões (em coordenadas do atlas). */
   protected readonly regiaoDoAtlas: RegiaoDoMundo | null;
   constructor(
@@ -361,15 +361,13 @@ export class SalaMundo extends SalaDeSaidas {
     }
   }
 
-  /** 09/11/2026 (D-144): a loja da dungeon com o estoque da semana dela (renova na quarta, mundo/lojas-mundo.ts). */
   private renovarLojaDaDungeon(): void {
     if (this.lugar.tipo === 'regiao' || this.lugar.tipo === 'mundo') return;
-    const r = this.ctx.balance.mundo.lojaDungeon;
-    const semana = semanaDaLoja(this.opcoesMundo.agora(), r);
-    if (semana === this.semanaDaLoja) return;
-    this.semanaDaLoja = semana;
+    const rodada = rodadaDaLoja(this.opcoesMundo.agora(), this.ctx.balance.mundo);
+    if (rodada === this.rodadaDaLoja) return;
+    this.rodadaDaLoja = rodada;
     const d = this.lugar.tipo === 'masmorra' ? this.lugar.masmorra : this.lugar.covil;
-    aplicarEstoqueDaDungeon(this.estado.objetos, this.ctx, territorioDoLugar(this.reino, d.id), d, semana, this.opcoesMundo.lote);
+    aplicarEstoqueDaDungeon(this.estado.objetos, this.ctx, territorioDoLugar(this.reino, d.id), d, rodada, this.opcoesMundo.lote);
   }
 
   /** Marco 30 (D-129): a estrutura escondida perto de quem passa entra no mapa (mundo/sala-viagem.ts). */

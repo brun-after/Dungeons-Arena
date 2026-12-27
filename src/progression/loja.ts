@@ -5,9 +5,9 @@
 import { aceitaVenda, exporRevenda, fatorDaOferta, saldoLoja } from './estoques';
 import { ofertasDoMundo } from '../mundo/lojas-mundo';
 import { fatorDaNoite } from '../mundo/vila-noite';
-import { vitrineDaLoja } from './vitrine';
+import { rodadaDaCampanha, vitrineDaLoja } from './vitrine';
 import { precoDoItem } from './itens-progressao';
-import { hashTexto } from '../core/rng';
+import { criarRng, hashTexto, inteiro } from '../core/rng';
 import { estudoAvanca } from '../modos/regras';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
@@ -25,18 +25,24 @@ export function lojaAberta(estado: EstadoJogo, e: Entidade): ObjetoNoMundo | nul
 
 /**
  * D-075: oferta estável inclusive em lojas de saves antigos; não consome o RNG do combate. Marco 47 (20/11/2026,
- * D-190): no fim, a vitrine de armadura gerada (progression/vitrine.ts), que renova a cada dia do Mundo.
+ * D-190): no fim, a vitrine de armadura gerada (progression/vitrine.ts), que acompanha a rodada dos livros.
  */
 export function catalogoDaLoja(estado: EstadoJogo, ctx: ContextoSimulacao, loja: ObjetoNoMundo): string[] {
   if (loja.ref === 'alquimista' || !estudoAvanca(ctx.modo)) return loja.itens;
-  const s = [estado.faseId,loja.objetoId,loja.lote?.rodada ?? loja.abertura ?? loja.x,loja.lote ? 0 : loja.y].join('/');
+  const rodada = loja.lote?.rodada ?? loja.abertura ?? loja.rodadaVitrine ?? (ctx.fase.exterior ? 0 : rodadaDaCampanha(estado, ctx, loja));
+  const s = [estado.faseId, loja.objetoId, rodada].join('/');
   const r = ctx.balance.progressaoItens;
   const extras = ['aceleracao_mente_comum', 'tomo_potencial'];
   if (hashTexto(`${s}/incomum`) % 100 < r.aceleracaoIncomumChancePct) extras.push('aceleracao_mente_incomum');
   if (hashTexto(`${s}/rara`) % 100 < r.aceleracaoRaraChancePct) extras.push('aceleracao_mente_rara');
-  const livros = [...ctx.conteudo.itens.values()].filter((i) => i.ensina && ctx.conteudo.habilidades.get(i.ensina)?.tags.some(t => t === 'expansao19' || t === 'telecinese'));
-  livros.sort((a, b) => hashTexto(`${s}/${a.id}`) - hashTexto(`${s}/${b.id}`));
-  extras.push(...livros.slice(0, 3).map((i) => i.id));
+  // Três vagas sem reposição, com a mesma chance para cada livro de habilidade do loot.
+  const rng = criarRng(hashTexto(s + '/livros'));
+  const livros = [...ctx.conteudo.itens.values()].filter(i =>
+    i.tipo === 'livro' && i.ensina && i.dropavel && i.valorBase > 0 && !loja.itens.includes(i.id));
+  for (let vaga = 0; vaga < 3 && livros.length; vaga++) {
+    const [livro] = livros.splice(inteiro(rng, 0, livros.length - 1), 1);
+    if (livro) extras.push(livro.id);
+  }
   return [...new Set([...loja.itens, ...extras, ...ofertasDoMundo(estado, ctx, loja), ...vitrineDaLoja(estado, ctx, loja)])];
 }
 
