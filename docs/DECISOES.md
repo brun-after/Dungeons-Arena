@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.23 · **Data:** 26/12/2026
+**Versão:** 2.25 · **Data:** 27/12/2026
 
 > **Histórico**
+> - **2.25 (27/12/2026)** — D-256. Os cinco dragões de Filo refeitos no nível dos outros chefes, com pele contínua, asas articuladas e uma silhueta para cada dimensão. O menor passa de 0,87 para 2,4 células de altura.
 > - **2.23 (26/12/2026)** — D-254. O efeito das posturas do Guerreiro dura 20 s e cada postura recarrega em 60 s. Os efeitos das posturas, das skills de classe, do Impulso e das marcas foram refeitos em 3D, o rastro da Técnica sai do corpo e fica no ar, e os botões das posturas seguem o desenho das outras skills.
 > - **2.22 (26/12/2026)** — D-253. A Linha do Espelho nasce junto do Arqueiro, entre ele e o alvo ou para onde o mouse aponta, com visual novo, sem células. A mira das skills de classe segue o mouse e não para em objetos do campo. A recarga delas só começa depois dos básicos modificados.
 > - **2.21 (26/12/2026)** — D-251. O Arqueiro mira com o botão preso e solta para atirar; cada skill de classe tem um tiro próprio, que absorve o que está na corda. O kit inicial ganha a Flecha herdeira e o Feixe polar; o X dobra os projéteis; e qualquer arma na mão dele ataca de longe.
@@ -7037,6 +7038,38 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-256 — Os dragões de Filo no nível dos outros chefes e maiores (27/12/2026)
+
+**Pedido.** Melhorar o visual dos dragões, feitos antes de a direção de arte se definir, e aumentar o tamanho mínimo deles.
+
+**Como estavam.** Esferas e cilindros soltos, um corpo só pintado de cinco cores. A altura do modelo na conta do porte
+(3,3) não era a dele (2,6): o dragão de nível 1 aparecia com 0,87 célula, menor que o jogador (1,14), e o de nível 100, com 1,73.
+
+**Modelo** (`render/vivos/filo/dragoes.ts` e a pasta `dragao/`).
+
+- Uma pele contínua por material, do focinho à cauda, sobre um esqueleto (`malha.ts`, `esqueleto.ts`). As patas são
+  resolvidas do chão para cima, e a asa tem braço, antebraço e quatro dedos com a membrana entre eles.
+- As escamas, as veias e a membrana são pintadas com relevo e luz própria (`couro.ts`), sem textura de fora.
+- Cada dimensão tem medidas, pele, cor e peças próprias (`vestes.ts`): a Fornalha é escória negra com brasa e lascas no
+  dorso; o Silêncio, esguio, com galhada e cristais de gelo; o Engrenado, índigo com engrenagens e bobinas; o Fermentado,
+  pesado, com cogumelos e papos de fermento; as Ruínas, de pedra violeta com colunas, ameias e geodos.
+- Os três golpes são mordida, patada e rabada, e cada um acerta no instante em que o jogo conta o dano. Ao conjurar ele
+  ergue o peito e as asas com a boca acesa, e o bote solta a magia; na morte ele cai de asa aberta (`poses.ts`).
+- No jogo o corpo usa o detalhe reduzido, com menos de 25 mil triângulos (`tests/unit/dragoes-de-filo.test.ts`).
+
+**Porte** (`balance.dragoes`).
+
+- `alturaAtlas` passa a ser a altura do modelo, então a altura pedida é a que se vê: 2,4 células no nível 1 e 3,5 no 100.
+- `larguraAtlas` é a do corpo, que é o que bate nas paredes; a ponta da asa passa por cima delas. Os corredores e as salas dos
+  covis saem dessa conta, como antes.
+- `alturaDoAnel` separa o tamanho do anel no chão da altura mínima, para o anel acompanhar o corpo desde o nível 1.
+- Vida, dano e alcance não mudam.
+
+**Atlas de reserva.** Os cinco foram refeitos, num quadro de 6,2 por 6 células que cobre a cauda e a queda.
+
+**Conferir.** `?bench=mundo&chefes=dragao_fogo,dragao_gelo,dragao_raio,dragao_veneno,dragao_das_ruinas&nivel=1&vao=3` (`nivel` muda o
+porte e `vao`, a distância entre eles) e `?bench=chefes&so=dragao_fogo&poses=golpe:0.45,conjurar:0.5,morte:1`.
 
 ## D-254 — As posturas do Guerreiro com duração e com o visual do jogo (26/12/2026)
 

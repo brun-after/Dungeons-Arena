@@ -1,6 +1,7 @@
 // 27/12/2026 (D-256): os movimentos dos dragões. O peso manda: o corpo recolhe antes do bote, a pata pisa e fica, a cauda
 // atrasa em relação ao tronco e as asas acompanham o esforço. Três golpes que se alternam: a mordida, a patada e a cauda.
 
+import { PERFIL_PADRAO } from '../../../quadros-personagem';
 import { V } from '../../sombrio-base';
 import { ciclo, suave, type EstadoFera } from '../kit';
 import { CAUDA, LADOS, NECK, nomeDoLado, type Esqueleto, type JeitoDaAsa } from './esqueleto';
@@ -101,15 +102,18 @@ function rabada(f: number): Pose {
   };
 }
 
-/** O sopro: ergue o peito, enche o fôlego com as asas no alto e despeja, de asas abertas, com a cabeça baixa. */
+/**
+ * O fôlego: peito erguido, asas no alto e a boca acesa, pulsando. O jogo repete este ciclo enquanto a magia carrega (e o
+ * começo sai da pose parada, `conjuraEmCiclo`); quem despeja é o bote do lançamento.
+ */
 function sopro(f: number): Pose {
-  const u = janela(f, 0, 0.36, 0.42, 0.58), s = janela(f, 0.42, 0.56, 0.9, 1.02), treme = s * 0.02 * Math.sin(f * 90);
+  const o = ciclo(f), k = 0.5 + 0.5 * o;
   return {
-    corpo: [0, 0.12 * u - 0.05 * s, -0.12 * u + 0.05 * s], giro: [-0.3 * u - 0.02 * s, 0, 0], peito: [-0.16 * u + 0.04 * s, 0, 0], folego: 0.14 * u - 0.04 * s,
-    pescoco: (i) => [0.9 * de(RECUO, i) * u + 0.55 * de(BOTE, i) * s + treme, 0.05 * s * Math.sin(f * 9), 0], cabeca: [0.35 * u - 0.08 * s, 0, 0],
-    boca: 0.07 + 0.12 * u + 0.72 * s, bafo: 0.5 * u + 1.25 * s + treme * 6,
-    frente: (l) => [0, (l > 0 ? 0.42 : 0.3) * u, (l > 0 ? 0.16 : 0.06) * u, 0.5 * u], tras: () => [0, 0, 0, 0],
-    cauda: (i) => [0.05 * u, 0.07 * Math.sin(f * 5 - i * 0.6), 0], asa: { dobrada: Math.max(0, 0.72 - u - s), erguida: 0.16 + u + 0.35 * s, aberta: 0.28 + 0.8 * s },
+    corpo: [0, 0.11 + 0.012 * o, -0.12], giro: [-0.29 - 0.012 * o, 0, 0], peito: [-0.15 - 0.02 * o, 0, 0], folego: 0.09 + 0.06 * k,
+    pescoco: (i) => [0.9 * de(RECUO, i) + 0.012 * ciclo(f, -i * 0.5), 0.012 * ciclo(f, -i * 0.7), 0], cabeca: [0.33 - 0.03 * o, 0, 0],
+    boca: 0.3 + 0.08 * k, bafo: 0.75 + 0.45 * k,
+    frente: (l) => [0, l > 0 ? 0.4 : 0.28, l > 0 ? 0.15 : 0.06, 0.5], tras: () => [0, 0, 0, 0],
+    cauda: (i) => [0.04, 0.05 * ciclo(f, -i * 0.6), 0], asa: { dobrada: 0, erguida: 1.08 + 0.05 * o, aberta: 0.3 + 0.05 * k },
   };
 }
 
@@ -125,14 +129,18 @@ function queda(f: number): Pose {
   };
 }
 
+/** Onde cada golpe acerta na pose e onde o jogo conta o acerto (`PERFIL_PADRAO.impacto`): o relógio da pose se ajusta. */
+const ACERTO = { golpe: 0.53, golpe2: 0.54, golpe3: 0.6 } as const, ACERTO_DO_JOGO = PERFIL_PADRAO.impacto;
+const noAcerto = (f: number, a: number): number => (f < ACERTO_DO_JOGO ? (f / ACERTO_DO_JOGO) * a : a + ((f - ACERTO_DO_JOGO) / (1 - ACERTO_DO_JOGO)) * (1 - a));
+
 export function animarDragao(e: Esqueleto, estado: EstadoFera, f: number): void {
   switch (estado) {
     case 'parado': aplicar(e, parada(f)); break;
     case 'andar': aplicar(e, andando(f, false)); break;
     case 'correr': aplicar(e, andando(f, true)); break;
-    case 'golpe': aplicar(e, mordida(f)); break;
-    case 'golpe2': aplicar(e, patada(f)); break;
-    case 'golpe3': aplicar(e, rabada(f)); break;
+    case 'golpe': aplicar(e, mordida(noAcerto(f, ACERTO.golpe))); break;
+    case 'golpe2': aplicar(e, patada(noAcerto(f, ACERTO.golpe2))); break;
+    case 'golpe3': aplicar(e, rabada(noAcerto(f, ACERTO.golpe3))); break;
     case 'conjurar': aplicar(e, sopro(f)); break;
     case 'morte': aplicar(e, queda(f)); break;
   }

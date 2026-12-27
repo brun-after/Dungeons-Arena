@@ -34,7 +34,13 @@ Lousberg (www.kaylousberg.com).
 | `armas/*` | geometria simples feita na ferramenta (`tools/sprites/armas3d.ts`), com as formas e cores dos desenhos do jogo |
 | `<classe>~cabeca-*`, `<classe>~corpo-*`, `<classe>~capa-*` | o capuz e o pano do traje (Quaternius) na cor da raridade; elmo, peitoral, ombreiras e capa feitos na ferramenta (`tools/sprites/armaduras3d.ts`) |
 
-## Dragões sombrios (02/11/2026, revisão 2)
+## Dragões de Filo (27/12/2026, D-256)
+
+Os atlas `dragao_da_fornalha`, `dragao_do_silencio`, `dragao_engrenado`, `dragao_fermentado` e `dragao_das_ruinas` são
+geometria e pintura feitas no próprio jogo (`src/render/vivos/filo/dragao/`), sem arquivo de fora. A seção abaixo
+documenta os atlas de 02/11/2026, que não estão mais no jogo.
+
+## Dragões sombrios (02/11/2026, revisão 2, fora do jogo desde o marco 45)
 
 Os atlas `dragao_fogo`, `dragao_gelo`, `dragao_raio` e `dragao_veneno` agora derivam de
 **Cethiel's Dragon 3D**, substituindo o modelo anterior de Quaternius. Autores: **Drummyfish**

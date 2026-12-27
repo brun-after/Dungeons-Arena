@@ -16,10 +16,14 @@ export interface ProcDeFilo {
   criar: () => Fera;
   altura: number;
   quadro?: { largura: number; altura: number; baixo: number };
+  /** A conjuração é uma pose que se repete: o jogo entra nela a partir do repouso (elenco-vivo.ts). */
+  conjuraEmCiclo?: boolean;
 }
 
-const DRAGAO = { largura: 5.2, altura: 4.8, baixo: 1.9 };
+// 27/12/2026 (D-256): o quadro cobre a cauda estendida e a asa caída da queda.
+const DRAGAO = { largura: 6.2, altura: 6, baixo: 1.9 };
 const p = (criar: () => Fera, altura: number, quadro?: ProcDeFilo['quadro']): ProcDeFilo => (quadro ? { criar, altura, quadro } : { criar, altura });
+const dragao = (criar: () => Fera): ProcDeFilo => ({ criar, altura: 2.6, quadro: DRAGAO, conjuraEmCiclo: true });
 
 export const PROCS_FILO: Readonly<Record<string, ProcDeFilo>> = {
   ticaozinho: p(ticaozinho, 0.6),
@@ -47,11 +51,11 @@ export const PROCS_FILO: Readonly<Record<string, ProcDeFilo>> = {
   coluna_antiga: p(colunaAntiga, 1.7, { largura: 1.6, altura: 2.3, baixo: 0.4 }),
   pilar_de_cristal: p(pilarDeCristal, 1.4, { largura: 1.6, altura: 2, baixo: 0.4 }),
   pedregulho: p(pedregulho, 0.55),
-  dragao_da_fornalha: p(dragaoDaFornalha, 2.6, DRAGAO),
-  dragao_do_silencio: p(dragaoDoSilencio, 2.6, DRAGAO),
-  dragao_engrenado: p(dragaoEngrenado, 2.6, DRAGAO),
-  dragao_fermentado: p(dragaoFermentado, 2.6, DRAGAO),
-  dragao_das_ruinas: p(dragaoDasRuinas, 2.6, DRAGAO),
+  dragao_da_fornalha: dragao(dragaoDaFornalha),
+  dragao_do_silencio: dragao(dragaoDoSilencio),
+  dragao_engrenado: dragao(dragaoEngrenado),
+  dragao_fermentado: dragao(dragaoFermentado),
+  dragao_das_ruinas: dragao(dragaoDasRuinas),
   // O Último Sino (24/12/2026, D-243): os guardiões que não têm corpo de gente
   sino_voraz: p(devoradorDeEcos, 1.35, { largura: 4.2, altura: 3.6, baixo: 1.5 }),
   sino_astrolabio: p(ceuCativo, 1.75, { largura: 3.6, altura: 3.4, baixo: 0.8 }),

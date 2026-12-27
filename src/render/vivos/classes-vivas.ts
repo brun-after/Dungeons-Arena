@@ -121,7 +121,7 @@ export const CLASSES: Record<string, Classe> = {
     veste: (ossos: Parameters<NonNullable<Classe['veste']>>[0]) => vesteDaQuimera(ossos, corpo, doador, magico),
   } satisfies Classe]))),
   // Marco 45 (16/11/2026, D-182): os chefes de geometria de Filo (os dragões e a Mãe-Colmeia).
-  ...Object.fromEntries(Object.entries(CHEFES_DE_GEOMETRIA).flatMap(([preset, modelo]) => { const c = PROCS_FILO[modelo]; return c ? [[`chefe:${preset}`, deFera(c.altura, c.criar)]] : []; })),
+  ...Object.fromEntries(Object.entries(CHEFES_DE_GEOMETRIA).flatMap(([preset, modelo]) => { const c = PROCS_FILO[modelo]; return c ? [[`chefe:${preset}`, { ...deFera(c.altura, c.criar), conjuraEmCiclo: c.conjuraEmCiclo }]] : []; })),
   // Os chefes humanoides (chefes-vivos.ts), pela chave `chefe:<preset>`; os comuns de corpo de gente, pelo modelo (D-245).
   ...Object.fromEntries([...Object.entries(CHEFES).map(([preset, c]) => [`chefe:${preset}`, c] as const), ...Object.entries(COMUNS_VIVOS)].map(([chave, c]) => [chave, {
     glb: c.glb, altura: c.altura, largura: c.largura ?? 1, clipes: { ...HUMANO, parado: c.parado, golpe: c.golpe }, veste: c.veste, arma: c.arma, tingir: c.tingir,

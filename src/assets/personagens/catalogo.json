@@ -69787,10 +69787,10 @@
   },
   "dragao_da_fornalha": {
     "quadroL": 192,
-    "quadroA": 178,
+    "quadroA": 186,
     "ancoraX": 96,
-    "ancoraY": 107.54166666666666,
-    "pxCelula": 37,
+    "ancoraY": 127.09999999999998,
+    "pxCelula": 31,
     "colunas": 42,
     "faixa": 21,
     "estados": {
@@ -69827,10 +69827,10 @@
   },
   "dragao_das_ruinas": {
     "quadroL": 192,
-    "quadroA": 178,
+    "quadroA": 186,
     "ancoraX": 96,
-    "ancoraY": 107.54166666666666,
-    "pxCelula": 37,
+    "ancoraY": 127.09999999999998,
+    "pxCelula": 31,
     "colunas": 42,
     "faixa": 21,
     "estados": {
@@ -69867,10 +69867,10 @@
   },
   "dragao_do_silencio": {
     "quadroL": 192,
-    "quadroA": 178,
+    "quadroA": 186,
     "ancoraX": 96,
-    "ancoraY": 107.54166666666666,
-    "pxCelula": 37,
+    "ancoraY": 127.09999999999998,
+    "pxCelula": 31,
     "colunas": 42,
     "faixa": 21,
     "estados": {
@@ -69907,10 +69907,10 @@
   },
   "dragao_engrenado": {
     "quadroL": 192,
-    "quadroA": 178,
+    "quadroA": 186,
     "ancoraX": 96,
-    "ancoraY": 107.54166666666666,
-    "pxCelula": 37,
+    "ancoraY": 127.09999999999998,
+    "pxCelula": 31,
     "colunas": 42,
     "faixa": 21,
     "estados": {
@@ -69947,10 +69947,10 @@
   },
   "dragao_fermentado": {
     "quadroL": 192,
-    "quadroA": 178,
+    "quadroA": 186,
     "ancoraX": 96,
-    "ancoraY": 107.54166666666666,
-    "pxCelula": 37,
+    "ancoraY": 127.09999999999998,
+    "pxCelula": 31,
     "colunas": 42,
     "faixa": 21,
     "estados": {

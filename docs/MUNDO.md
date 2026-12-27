@@ -1,8 +1,9 @@
 # O Mundo: guia do modo
 
-**Versão:** 1.20 · **Data:** 25/12/2026
+**Versão:** 1.21 · **Data:** 27/12/2026
 
 > **Histórico**
+> - **1.21 (27/12/2026)** — D-256: os dragões refeitos, com 2,4 células de altura no nível 1 e 3,5 no 100.
 > - **1.20 (25/12/2026)** — D-246: a vida das criaturas cresce o mesmo tanto por nível até o 100, junto do bônus de dano das classes.
 > - **1.19 (24/12/2026)** — D-242: o entardecer e o amanhecer em 4 minutos e numa curva suave, com a visão dos inimigos encolhendo junto.
 > - **1.18 (24/12/2026)** — Cada nível do Mundo exige 50% mais XP. Criaturas mais fracas rendem 8% a menos por nível de diferença, com mínimo de 0,5 XP. Os contratos e os abates de inimigos do mesmo nível ou acima mantêm as recompensas anteriores.
@@ -245,9 +246,8 @@ cinco tipos. No exterior, a região perigosa tem dois encontros; nas normais há
 um encontro e nas seguras 5%, sempre fora das vilas e longe das chegadas. O sorteio é estável pela
 semente da região, para manter cliente/servidor iguais. Respawn segue o sistema de inimigos do Mundo.
 
-O dragão é o modelo CC0 animado de Cethiel/Drummyfish, com textura negra, porte de 1,1 a 2,2 células
-conforme o nível e energia elemental sutil ao redor do corpo, pré-renderizado em quatro atlas de 3969×2416
-(abaixo de 4096 por dimensão); o necromante reutiliza o atlas CC0 existente. Fontes, hash do pacote,
+Os cinco dragões são modelos nossos, um por dimensão (D-256), com 2,4 células de altura no nível 1 e 3,5 no
+100 (`balance.dragoes`). O atlas de cada um serve de reserva onde não há cena 3D; o necromante reutiliza o atlas CC0 existente. Fontes, hash do pacote,
 licença e comando reprodutível em `src/assets/personagens/LICENCAS.md`.
 
 Revisão visual de 02/11/2026: servos do necromante jogador avermelhados e servos do boss negros,

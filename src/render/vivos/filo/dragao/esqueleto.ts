@@ -48,7 +48,7 @@ export function pontosDe(m: Medidas): Pontos {
     const ombro = V(l * 0.27 * lar, 1.44, 0.3), cotovelo = ombro.clone().add(dir(ASAS.aberta.braco, l, BRACO)), punho = cotovelo.clone().add(dir(ASAS.aberta.ante, l, ANTE));
     return { ombro, cotovelo, punho, dedos: ASAS.aberta.dedos.map((d, i) => punho.clone().add(dir(d, l, COMPR_DOS_DEDOS[i] ?? 1))) };
   };
-  const por = <T>(f: (l: Lado) => T): Record<Lado, T> => ({ [-1]: f(-1), 1: f(1) }) as Record<Lado, T>;
+  const por = <T>(f: (l: Lado) => T): Record<Lado, T> => ({ [-1]: f(-1), 1: f(1) });
   return {
     apoio, peito, pescoco: nk.slice(0, NECK), cabeca: nk[NECK] ?? base, cauda: c.map((p) => V(...p)),
     frente: por((l) => pata(l, [[0.42, 1.06, 0.42], [0.58, 0.68, 0.2], [0.55, 0.22, 0.44], [0.57, 0, 0.6]])),

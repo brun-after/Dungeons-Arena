@@ -156,7 +156,7 @@ function engrenado(): VesteDeDragao {
 }
 
 function fermentado(): VesteDeDragao {
-  const saco = new THREE.MeshStandardMaterial({ color: 0x9ccc22, roughness: 0.12, emissive: 0x5fae0c, emissiveIntensity: 0.42 }), roxo = metal('#8d1fa0', 991, 0.05, 0.34), pe = metal('#e6dcb8', 992, 0, 0.8);
+  const saco = new THREE.MeshStandardMaterial({ color: 0x8dbb1c, roughness: 0.2, emissive: 0x4f9408, emissiveIntensity: 0.34 }), roxo = metal('#8d1fa0', 991, 0.05, 0.34), pe = metal('#e6dcb8', 992, 0, 0.8);
   const pinta = aceso(0xe6ff8a, 0.9), musgo = metal('#2f7a14', 993, 0, 0.95), chifre = metal('#4b3a63', 994, 0.05, 0.5);
   return {
     medidas: { peito: 1.36, ventre: 1.56, pescoco: 0.78, grossura: 1.46, pernas: 1.44, cabeca: 1.44, asa: 1, cauda: 1.4 },
@@ -170,10 +170,10 @@ function fermentado(): VesteDeDragao {
       // os sacos da garganta, um colar que incha para baixo
       for (let i = 0; i < 5; i++) for (const l of LADOS) {
         const g = 0.2 - i * 0.017 + r() * 0.035;
-        pele.cravar(escalado(new THREE.Mesh(esfera(g, 16, 12), saco), 1, 1.12, 1), espinha.lugar(t.pescoco(i) + 0.006, l * (2.35 + (i % 2) * 0.35)), { afunda: g * 0.18 });
-        if (i % 2) pele.cravar(new THREE.Mesh(esfera(g * 0.6, 12, 9), saco), espinha.lugar(t.pescoco(i) + 0.03, l * 1.8), { afunda: g * 0.1 });
+        pele.cravar(escalado(new THREE.Mesh(esfera(g, 38, 24), saco), 1.05, 1.02, 1.12), espinha.lugar(t.pescoco(i) + 0.006, l * (2.35 + (i % 2) * 0.35)), { afunda: g * 0.46 });
+        if (i % 2) pele.cravar(new THREE.Mesh(esfera(g * 0.62, 30, 20), saco), espinha.lugar(t.pescoco(i) + 0.03, l * 1.8), { afunda: g * 0.26 });
       }
-      for (let i = 0; i < 9; i++) pele.cravar(new THREE.Mesh(esfera(0.05 + r() * 0.06, 12, 9), saco), espinha.lugar(t.quadril + r() * (t.ombros - t.quadril), (r() < 0.5 ? -1 : 1) * (1.2 + r() * 0.8)), { afunda: 0.02 });
+      for (let i = 0; i < 9; i++) pele.cravar(new THREE.Mesh(esfera(0.05 + r() * 0.06, 24, 16), saco), espinha.lugar(t.quadril + r() * (t.ombros - t.quadril), (r() < 0.5 ? -1 : 1) * (1.2 + r() * 0.8)), { afunda: 0.02 });
       // a mata do lombo: os chapéus grandes no meio, os miúdos em volta, tapetes de musgo
       for (let i = 0; i < 11; i++) {
         const k = i / 10, x = t.pescoco(1) - k * (t.pescoco(1) - t.cauda(3)), g = (0.13 + 0.2 * Math.sin(k * PI * 0.85 + 0.35)) * (i % 2 ? 0.7 : 1.1);
@@ -191,7 +191,7 @@ function fermentado(): VesteDeDragao {
       chifres(c, [0.08, 0.2, 0.05], [0.14, 0.34, 0.04], [0.12, 0.42, -0.1], 0.036, chifre);
       for (const l of LADOS) pele.peca(por(chapeu(0.07, roxo, pe, pinta, 1240 + l), ...c.naCabeca(l * 0.07, 0.2, -0.12).toArray(), -0.3, 0, -l * 0.3), CABECA);
       // a cauda termina num bulbo de esporos
-      pele.cravar(escalado(new THREE.Mesh(esfera(0.17, 16, 12), saco), 1, 1.25, 1), espinha.lugar(0.03), { deita: 1.5, afunda: -0.04 });
+      pele.cravar(escalado(new THREE.Mesh(esfera(0.17, 34, 22), saco), 1, 1.25, 1), espinha.lugar(0.03), { deita: 1.5, afunda: -0.04 });
       for (let i = 0; i < 5; i++) pele.cravar(espora(V(Math.cos(i * 1.26) * 0.1, 0, Math.sin(i * 1.26) * 0.1), V(Math.cos(i * 1.26) * 0.24, 0.12, Math.sin(i * 1.26) * 0.24), V(Math.cos(i * 1.26) * 0.12, 0.36, Math.sin(i * 1.26) * 0.12), 0.036, chifre), espinha.lugar(0.03), { deita: 1.5 });
     },
   };
