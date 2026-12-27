@@ -14,7 +14,7 @@ import { DT_MS } from '../../src/core/loop';
 import { ticksDe } from '../../src/core/tempo';
 import { criarEntidade, posicionar, type Entidade } from '../../src/entities/entidade';
 import type { AvisoDoMundo } from '../../src/mundo/avisos';
-import { fichaNova, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
+import { fichaNova, lerFichaDoMundo, progressoMasmorras, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { lerLugar } from '../../src/mundo/lugares';
 import { SalaMundo } from '../../src/mundo/sala-mundo';
 import { reinoDoConteudo, type Reino } from '../../src/mundo/reino';
@@ -179,6 +179,26 @@ describe('Cargueiro', () => {
 });
 
 describe('sala do Mundo', () => {
+  it('separa as descobertas de visitas e mantém o histórico por personagem ao recarregar', () => {
+    const descoberta = 'masmorra:caverna_de_gelo';
+    const antiga = { ...ficha(), masmorrasVisitadas: undefined, descobertas: [descoberta, 'masmorra:toca_dos_goblins'] };
+    const f = obter(lerFichaDoMundo(antiga, REINO), 'ficha antiga');
+    expect(progressoMasmorras(f)).toEqual({ toca_dos_goblins: 'visitada' });
+    const morte = obter(lerFichaDoMundo({ ...antiga, mortesDungeon: { caverna_de_gelo: 1 } }, REINO), 'ficha com morte');
+    expect(progressoMasmorras(morte).caverna_de_gelo).toBe('visitada');
+    const interior = sala(descoberta);
+    const jogador = entrar(interior, 'visitante', f);
+    expect(jogador.avisos()).toContainEqual({ tipo: 'progressoMasmorras', masmorras: { caverna_de_gelo: 'visitada', toca_dos_goblins: 'visitada' } });
+    jogador.conexao.encerrar();
+    const gravada = obter(interior.retirarPendencias().find(p => p.tipo === 'gravar'), 'gravação').ficha;
+    const retorno = obter(lerFichaDoMundo(gravada, REINO), 'ficha recarregada');
+    const fora = sala('regiao:vila_do_centro');
+    const a = entrar(fora, 'visitante', retorno);
+    const b = entrar(fora, 'outro');
+    expect(a.avisos().filter(x => x.tipo === 'progressoMasmorras')).toEqual([{ tipo: 'progressoMasmorras', masmorras: { caverna_de_gelo: 'visitada', toca_dos_goblins: 'visitada' } }]);
+    expect(b.avisos().filter(x => x.tipo === 'progressoMasmorras')).toEqual([{ tipo: 'progressoMasmorras', masmorras: {} }]);
+  });
+
   it('avisa da morte sem lápide e mantém a sala vazia só até o saque noturno vencer', () => {
     const s = sala('regiao:vila_do_centro');
     const c = entrar(s, 'noturno');
@@ -495,6 +515,7 @@ describe('sala do Mundo', () => {
     ficha.resgates = [{ id: 'saque-1', origem: 'campos_do_oeste', destino: 'toca_dos_goblins', chefe: 'goblin',
       invasor: 'goblin', ate: relogio + 43200000, aceita: true, carga: [{ origem: 'campos_do_oeste', invasor: 'goblin', ate: relogio + 86400000, ouro: 0, itens: [{ itemId: 'lenha', invId: 'l', qtd: 57, ref: 'resgate' }] }] }];
     const d = entrar(dentro, 'u1', ficha);
+    expect(d.avisos()).toContainEqual({ tipo: 'progressoMasmorras', masmorras: { toca_dos_goblins: 'visitada' } });
     const saida = obter(dentro.ctx.fase.escadarias?.find((e) => e.papel === 'saida'), 'escadaria de saída');
     const fimDaSaida = centroDoPasso(saida, saida.comprimento - 1);
     // Com o chefe vivo, a saída não abre.
@@ -516,6 +537,9 @@ describe('sala do Mundo', () => {
     expect(d.avisos()).toContainEqual(expect.objectContaining({ tipo: 'recompensa', nome: 'Toca dos Goblins' }));
     expect(volta?.ficha.personagem.bolsa.mochila.some((m) => m.itemId === 'pergaminho_retorno')).toBe(true);
     expect(volta?.ficha.recargas.toca_dos_goblins).toBeGreaterThan(relogio);
+    expect(d.avisos()).toContainEqual({ tipo: 'progressoMasmorras', masmorras: { toca_dos_goblins: 'vencida' } });
+    const recarregada = obter(lerFichaDoMundo({ ...volta?.ficha, recargas: {} }, REINO), 'ficha após recarga');
+    expect(progressoMasmorras(recarregada)).toEqual({ toca_dos_goblins: 'vencida' });
   });
 
   it('o covil é gerado com o chefe do reino e conta como fora de dungeon', () => {

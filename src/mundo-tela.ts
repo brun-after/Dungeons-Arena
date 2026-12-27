@@ -1,4 +1,4 @@
-import { lerSetas, type ReferenciasMapa } from './ui/referencias-mapa';
+import { atualizarHistorico, lerSetas, type ReferenciasMapa } from './ui/referencias-mapa';
 import { telaMundo } from './ui/tela-mundo';
 import { msDe } from './core/tempo';
 import { aplicarCalendario } from './mundo/calendario-vilas';
@@ -440,6 +440,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   };
   const etapaDe = (d: DestinoNoMapa) => (noAtlas ? etapaNoAtlas(reino, noAtlas.atlas.atlas, lugarAgora(), d) : proximaEtapa(reino, pedido.lugar, d, ctx.fase));
   const referenciasMapa: ReferenciasMapa = {
+    historico: { descobertas: [], masmorras: {} },
     atlas: noAtlas?.atlas ?? null, observarMapa: noAtlas?.observarMapa, lugar: lugarAgora, membros: () => membrosParty,
     acampamentos: () => pontosAcampados, setas: lerSetas(),
   };
@@ -448,7 +449,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     enviarAcao({ a: 'acampamentos', op: 'ver' });
     const lugarDoMapa = lugarAgora();
     const atlasDoMapa = continuo ? noAtlas ?? mundoContinuoNaTela(conteudo, reino, modo) : null;
-    abrirMapa(reino, lugarDoMapa, ultimoLugar.descobertas, ultimoLugar.vilaSalva, {
+    abrirMapa(reino, lugarDoMapa, referenciasMapa.historico, ultimoLugar.vilaSalva, {
       ctx, ctxDe: async id => atlasDoMapa ? carregarTerrenoDoMapa(atlasDoMapa, id, ESPERA_REGIAO_MS) : terrenoDe(id),
       referenciasMapa,
       estado: estadoAtual, idLocal: idDoJogador(), membros: membrosParty, orientacao,
@@ -482,6 +483,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       extras.receber(a);
       return; }
     if (a.tipo === 'salvo' && ultimoLugar) ultimoLugar.vilaSalva = a.vila;
+    atualizarHistorico(referenciasMapa.historico, a);
     if (a.tipo === 'lugar') {
       ultimoLugar = a;
       enviarAcao({ a: 'grupo', op: 'consultar' });
@@ -589,7 +591,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     const j = euAgora();
     const quantos = j?.bolsa?.mochila.filter((m) => m.itemId === PORTAL_TEMPORARIO).reduce((s, m) => s + m.qtd, 0) ?? 0;
     abrirPortalTemporario({
-      reino, ...(ctx.modo.vilasFechadas && { vilasFechadas: ctx.modo.vilasFechadas }), lugar: lugarAgora(), descobertas: ultimoLugar?.descobertas ?? [], orientacao, idLocal: idDoJogador(), quantos,
+      reino, ...(ctx.modo.vilasFechadas && { vilasFechadas: ctx.modo.vilasFechadas }), lugar: lugarAgora(), historico: referenciasMapa.historico, orientacao, idLocal: idDoJogador(), quantos,
       estado: noAtlas ? () => noAtlas.estadoNaRegiao(estadoAtual(), lugarAgora()) : estadoAtual,
       ctxDe: async id => noAtlas ? carregarTerrenoDoMapa(noAtlas, id, ESPERA_REGIAO_MS) : id === pedido.lugar ? ctx : terrenoDe(id),
       abrir: (lugar, x, y) => {

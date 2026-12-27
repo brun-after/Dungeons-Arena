@@ -13,6 +13,7 @@ import { ehDeAcampamento } from '../world/fogo-aceso';
 import { REF_NOTURNO } from '../mundo/vila-noite';
 import { t, type ChaveTexto } from '../i18n';
 import { FONTE_DO_JOGO } from './runa-texto';
+import type { EstadoMasmorra } from './entradas-mapa';
 
 export type TipoDeMarco = 'mercador' | 'portao' | 'casa' | TipoPredio | 'masmorra' | 'pedra_save' | 'pedra_portal' | 'fogueira' | 'acampamento' | 'noturno' | 'ninho' | 'chefe' | 'saida' | 'caca';
 
@@ -26,6 +27,7 @@ export interface MarcoDoMapa {
   y: number;
   /** O nome que o mapa grande escreve ao lado (os prédios e os portões). */
   rotulo?: string;
+  progresso?: EstadoMasmorra | undefined;
 }
 
 /** Os marcos fixos da fase (mudam só com a fase): calcule uma vez. */
@@ -81,7 +83,6 @@ export function marcosDoEstado(estado: EstadoJogo): MarcoDoMapa[] {
     else if (o.tipo === 'pedra_save' || o.tipo === 'pedra_portal' || o.tipo === 'fogueira') marcos.push({ tipo: o.tipo, x: o.x, y: o.y });
     else if (o.tipo === 'loja' && o.ref === 'errante') marcos.push({ tipo:'mercador', x:o.x,y:o.y,rotulo:'Mercador ambulante' });
     else if (o.tipo === 'loja' && o.ref === REF_NOTURNO) marcos.push({ tipo: 'noturno', x: o.x, y: o.y, rotulo: t('mapa.predio.noturno') });
-    else if (o.tipo === 'porta_estrutura') marcos.push({ tipo: 'masmorra', x: o.x, y: o.y });
   }
   return marcos;
 }
@@ -108,7 +109,7 @@ export function corDoMarco(tipo: TipoDeMarco): string {
 }
 
 /** Desenha o ícone com o centro em (x, y), cabendo num quadrado de lado `l` (px da tela). */
-export function desenharMarco(g: CanvasRenderingContext2D, tipo: TipoDeMarco, x: number, y: number, l: number, corCamp?: string): void {
+export function desenharMarco(g: CanvasRenderingContext2D, tipo: TipoDeMarco, x: number, y: number, l: number, corCamp?: string, progresso?: EstadoMasmorra): void {
   const h = l / 2;
   g.save();
   g.lineJoin = 'round';
@@ -159,6 +160,21 @@ export function desenharMarco(g: CanvasRenderingContext2D, tipo: TipoDeMarco, x:
     g.fillStyle = '#f8d49c'; g.stroke(montanha); g.fill(montanha);
     g.fillStyle = '#3c2a24';
     g.fill(new Path2D('M1 -7 L5 2 L1 0 Z'));
+    if (progresso) {
+      // Anel vazio, ponto cheio e visto continuam distintos mesmo sem cor.
+      g.fillStyle = '#121b22';
+      g.beginPath(); g.arc(9, -9, 7.5, 0, Math.PI * 2); g.fill();
+      g.lineWidth = 2.5;
+      if (progresso === 'vencida') {
+        g.strokeStyle = '#77ffc1';
+        g.lineCap = 'round';
+        g.stroke(new Path2D('M5 -9 L8 -6 L13 -12'));
+      } else {
+        g.beginPath(); g.arc(9, -9, progresso === 'visitada' ? 5 : 4, 0, Math.PI * 2);
+        if (progresso === 'visitada') { g.fillStyle = '#ffbe52'; g.fill(); }
+        else { g.strokeStyle = '#d4e0ee'; g.stroke(); }
+      }
+    }
   } else if (tipo === 'pedra_save' || tipo === 'pedra_portal') {
     // O cristal: azul no save, violeta no portal.
     g.fillStyle = tipo === 'pedra_save' ? '#5cc8ff' : '#b77cff';

@@ -216,6 +216,18 @@ dialog.modal.mapa-expandido .modal-corpo { gap: .5rem; }
 .indice-cartografia button::before { content: ''; display: inline-block; width: .45em; height: .45em; background: currentColor; transform: rotate(45deg); color: var(--ouro-claro); margin-right: .5rem; vertical-align: middle; }
 .indice-cartografia [data-marco='saida']::before { color: #a9d499; }
 .indice-cartografia [data-marco='chefe']::before { color: #f59078; }
+.mapa-expandido [data-masmorra] {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  margin-top: .15rem;
+  color: #d4e0ee;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.mapa-expandido [data-masmorra] canvas { width: 1.45rem; height: 1.45rem; flex: none; }
+.mapa-expandido [data-masmorra='visitada'] { color: #ffbe52; }
+.mapa-expandido [data-masmorra='vencida'] { color: #77ffc1; }
 .mapa-expandido .ajuda-mapa summary { padding: .55rem 0 .2rem; }
 body .minimapa.minimapa-mundo {
   background: transparent;

@@ -1,6 +1,7 @@
 import type { EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
-import type { MembroVisto } from '../mundo/avisos';
+import type { AvisoDoMundo, MembroVisto } from '../mundo/avisos';
+import type { HistoricoMapa } from './entradas-mapa';
 import { paraOAtlas } from '../mundo/atlas';
 import type { AtlasDoCliente } from '../mundo/atlas-cliente';
 import type { Reino } from '../mundo/reino';
@@ -16,12 +17,19 @@ export type Camada = Rumo | 'servicos' | 'entradas' | 'ninhos' | 'inimigos' | 'm
 export type Setas = Record<Rumo, boolean>;
 export type Camadas = Record<Camada, boolean>;
 export interface ReferenciasMapa {
+  historico: HistoricoMapa;
   atlas: AtlasDoCliente | null;
   lugar: () => string;
   observarMapa?: ((centro: Ponto | null) => void) | undefined;
   acampamentos: () => readonly PontoDeAcampamento[];
   membros: () => readonly MembroVisto[];
   setas: Setas;
+}
+
+export function atualizarHistorico(historico: HistoricoMapa, aviso: AvisoDoMundo): void {
+  if (aviso.tipo === 'progressoMasmorras') historico.masmorras = aviso.masmorras;
+  if (aviso.tipo === 'lugar') historico.descobertas = aviso.descobertas;
+  if (aviso.tipo === 'descoberta' && !historico.descobertas.includes(aviso.lugar)) historico.descobertas.push(aviso.lugar);
 }
 
 export interface Referencia extends Ponto {

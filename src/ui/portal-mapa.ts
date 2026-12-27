@@ -16,7 +16,7 @@ import { janelaComZoom } from './zoom-mapa';
 export interface OpcoesDoPortal {
   reino: Reino;
   lugar: string;
-  descobertas: readonly string[];
+  historico: import('./entradas-mapa').HistoricoMapa;
   orientacao: OrientacaoMundo;
   idLocal: string;
   estado: () => EstadoJogo | null;
@@ -43,7 +43,7 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
   const resumo = document.createElement('summary');
   resumo.textContent = t('mundo.portalT.resumo', { n: o.quantos });
   ajuda.append(resumo, paragrafo(t('mundo.portalT.instrucoes')));
-  const destinos = destinosDosPortais(o.reino, undefined, o.descobertas, o.vilasFechadas ?? [], () => 0);
+  const destinos = destinosDosPortais(o.reino, undefined, o.historico.descobertas, o.vilasFechadas ?? [], () => 0);
   const lapide = lapideAtiva(o.orientacao, Date.now());
   const rotulo = document.createElement('label');
   rotulo.className = 'campo-mundo';
@@ -105,7 +105,7 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
     if (!ctx) {
       area.append(paragrafo(t('mundo.portalT.semMapa')));
     } else {
-      const canvas = mapaDoLugar(ctx, lugar === o.lugar ? o.estado : () => null, o.idLocal, lugar, o.descobertas, o.orientacao, {
+      const canvas = mapaDoLugar(ctx, lugar === o.lugar ? o.estado : () => null, o.idLocal, lugar, o.historico, o.orientacao, {
         escolher: (c) => { ponto = c; atualizar(); },
         escolhido: () => ponto,
       });

@@ -17,6 +17,8 @@ test('expande pelo minimapa, marca lugares e pontos e apaga a faixa em cinco seg
   const mapa = page.locator('.mapa-expandido');
   await expect(mapa).toBeVisible();
   const terreno = mapa.locator('.mapa-terreno');
+  const orvalho = mapa.locator('.indice-cartografia button').filter({ hasText: 'Gruta do Orvalho' });
+  await expect(orvalho.locator('[data-masmorra]')).toHaveText('Não visitada');
   const tamanho = await mini.boundingBox();
   expect(tamanho?.height).toEqual(tamanho?.width);
   await mapa.getByText('Setas e filtros', { exact: true }).click();
@@ -66,7 +68,8 @@ test('expande pelo minimapa, marca lugares e pontos e apaga a faixa em cinco seg
   await mapa.getByRole('button', { name: 'Lugares e entradas', exact: true }).click();
   await expect(mapa.getByRole('button', { name: 'Reino Central', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(mapa.locator('.regiao-mapa')).toHaveCount(25);
-  const lugar = mapa.locator('.mapa-reino').getByRole('button', { name: /^Marcar: Gruta do Orvalho(?: · .+)?$/, includeHidden: true });
+  const lugar = mapa.locator('.mapa-reino').getByRole('button', { name: /^Marcar: Gruta do Orvalho\b/, includeHidden: true });
+  await expect(lugar.locator('[data-masmorra]')).toHaveText('Não visitada');
   await lugar.click();
   await expect(lugar).toHaveAttribute('aria-pressed', 'true');
   await mapa.getByRole('button', { name: 'Fechar', exact: true }).click();

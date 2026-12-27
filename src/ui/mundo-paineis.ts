@@ -4,6 +4,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { camadasIniciais, lerSetas, menuDoMapa, type ReferenciasMapa } from './referencias-mapa';
 import { mapaDoLugar, type OpcoesDoMapa } from './mapa-lugar';
+import { estadoDaEntrada, mostrarProgresso, type HistoricoMapa } from './entradas-mapa';
 import { atlasDoReino } from './mapa-reino';
 import type { OrientacaoMundo } from './orientacao-mundo';
 import { icone } from './icones';
@@ -140,7 +141,8 @@ export function criarFaixaDoLugar(): { elemento: HTMLElement; mostrar: (aviso: E
 }
 
 /** O mapa do reino: a grade das regiões, com névoa nas que o personagem ainda não viu. */
-export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly string[], vilaSalva: string, terreno?: { referenciasMapa?: ReferenciasMapa; acampamentos?: readonly import('./mundo-continuo-tela').PontoDeAcampamento[]; ctxDe?: (id: string) => Promise<ContextoSimulacao | null>; ctx: ContextoSimulacao; estado: () => EstadoJogo | null; idLocal: string; membros?: readonly import('../mundo/avisos').MembroVisto[]; orientacao?: OrientacaoMundo; andar?: (ponto: { x: number; y: number }) => void }): void {
+export function abrirMapa(reino: Reino, lugar: string, historico: HistoricoMapa, vilaSalva: string, terreno?: { referenciasMapa?: ReferenciasMapa; acampamentos?: readonly import('./mundo-continuo-tela').PontoDeAcampamento[]; ctxDe?: (id: string) => Promise<ContextoSimulacao | null>; ctx: ContextoSimulacao; estado: () => EstadoJogo | null; idLocal: string; membros?: readonly import('../mundo/avisos').MembroVisto[]; orientacao?: OrientacaoMundo; andar?: (ponto: { x: number; y: number }) => void }): void {
+  const { descobertas } = historico;
   if (document.querySelector('.mapa-expandido')) return;
   const camadas = camadasIniciais();
   const refs = terreno?.referenciasMapa;
@@ -266,6 +268,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
           b.className = 'marcar-lugar';
           const nome = nomeDaEntrada(mapa, e, terreno?.ctx.conteudo.dimensoes);
           b.textContent = t('mundo.mapa.marcar', { nome });
+          mostrarProgresso(b, estadoDaEntrada(e, historico));
           marcar(b, `${e.destino.tipo}:${e.destino.id}`, nome);
           celula.append(b);
         }
@@ -329,7 +332,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
     const continuo = !!refs?.atlas && id.startsWith('regiao:');
     const opcoes: OpcoesDoMapa = { atualizarLocais, referencias: continuo || id === lugar ? refs : undefined, camadas, distante: id !== lugar };
     const canvas = mapaDoLugar(continuo ? terreno.ctx : contexto, continuo || id === lugar ? terreno.estado : () => null,
-      terreno.idLocal, id, descobertas, terreno.orientacao, undefined, continuo || id === lugar ? terreno.andar : undefined, indice, opcoes);
+      terreno.idLocal, id, historico, terreno.orientacao, undefined, continuo || id === lugar ? terreno.andar : undefined, indice, opcoes);
     const { janela, zoom } = janelaComZoom(canvas, d.el, { reduzir: t('mundo.mapa.reduzir'), ampliar: t('mundo.mapa.ampliar') }, opcoes.ampliar);
     if (opcoes.centralizar) {
       canvas.classList.add('mapa-continuo');

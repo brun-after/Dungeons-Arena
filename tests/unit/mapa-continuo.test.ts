@@ -5,6 +5,7 @@ import { reinoDoConteudo } from '../../src/mundo/reino';
 import { janelaDoMapa } from '../../src/ui/terreno-mapa';
 import { indicadores } from '../../src/ui/indicadores-mapa';
 import { pontosDoMapa } from '../../src/ui/pontos-mapa';
+import { entradasDoMapa, type HistoricoMapa } from '../../src/ui/entradas-mapa';
 import { cidadesDoMapa, maisProximo, referenciasVivas, type Referencia, type ReferenciasMapa } from '../../src/ui/referencias-mapa';
 import { criarAtlasDoCliente } from '../../src/mundo/atlas-cliente';
 import { CONTEUDO } from '../apoio/fases';
@@ -19,6 +20,7 @@ const reino = reinoDoConteudo(CONTEUDO);
 const cliente = criarAtlasDoCliente(CONTEUDO, reino, modoPorId(CONTEUDO, 'mundo'));
 const atlas = cliente.atlas;
 const refs: ReferenciasMapa = {
+  historico: { descobertas: [], masmorras: {} },
   atlas: cliente,
   acampamentos: () => [{ regiao: 'encosta_do_leste', x: 21, y: 52, barraca: true, cor: '#bbffaa' }],
   lugar: () => 'regiao:vila_do_centro', membros: () => [],
@@ -26,6 +28,20 @@ const refs: ReferenciasMapa = {
 };
 
 describe('cartografia contínua', () => {
+  it('mostra o progresso só nas masmorras e preserva o segredo das entradas ocultas', () => {
+    const historico: HistoricoMapa = { descobertas: [], masmorras: { gruta_do_orvalho: 'vencida', gruta_das_nascentes: 'visitada' } };
+    const local = criarAtlasDoCliente(CONTEUDO, reino, modoPorId(CONTEUDO, 'mundo'));
+    for (const r of reino.regioes.filter(r => r.id === 'vila_do_centro' || r.estruturas.some(e => e.escondida))) {
+      local.receber(r.id, gerarRegiaoNoAtlas(reino, local.atlas, r));
+    }
+    const entradas = () => entradasDoMapa(local.ctx, reino, local, 'regiao:vila_do_centro', historico);
+    expect(entradas().find(e => e.rotulo?.startsWith('Gruta do Orvalho'))?.progresso).toBe('vencida');
+    expect(entradas().some(e => e.progresso === 'visitada')).toBe(true);
+    expect(entradas().some(e => e.rotulo?.startsWith('Caverna de Gelo'))).toBe(false);
+    historico.descobertas.push('masmorra:caverna_de_gelo');
+    expect(entradas().find(e => e.rotulo?.startsWith('Caverna de Gelo'))?.progresso).toBe('inexplorada');
+  });
+
   it('mantém um único referencial para as duas margens e para os cliques com zoom', () => {
     for (const c of atlas.costuras) {
       const t = Math.floor((c.inicio + c.fim) / 2);
