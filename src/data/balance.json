@@ -926,6 +926,7 @@
     "retorno": { "conjuracaoMs": 5000, "cancelaAteMs": 4000, "raioCirculo": 1.5 },
     "portalTemporario": { "duracaoS": 30, "fragmentosAcampamento": 3, "fragmentoChancePct": 5, "inteiroChancePct": 0.05, "lapideMin": 5 },
     "fusao": { "chanceArmaPct": [12, 20, 30], "resistenciaPct": [12, 20, 30], "valorPct": [25, 50, 90] },
+    "cargueiro": { "material": "orelha_de_goblin", "quantidade": 5, "ouro": 10, "taxa": 500 },
     "banco": { "mochilas": 10 },
     "entregador": { "duracaoMs": 4000 },
     "missoes": { "ativasMax": 5, "ofertasPorQuadro": 6, "ofertasDaNoite": 2 },

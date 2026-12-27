@@ -31,7 +31,10 @@ import { classeDoItem, comRuna } from './runa-dom';
 import { vitrineDaLoja } from '../progression/vitrine';
 import { chipsDoFiltro, filtrarVitrine, filtrosVazios, FILTROS_DA_VITRINE, textoDaRenovacao, type FiltrosDaVitrine } from './vitrine-loja';
 
+import { ofertaCargueiro } from './cargueiro';
+
 export interface OpcoesLoja {
+  chamarCargueiro?: () => void;
   ctx: ContextoSimulacao;
   estado: () => EstadoJogo;
   jogador: () => Entidade | undefined;
@@ -166,6 +169,10 @@ export function criarLoja(o: OpcoesLoja): Loja {
       listas.append(renovacao);
     }
     const estoque = el('ul', 'lista-itens estoque-loja');
+    if (o.chamarCargueiro) {
+      const chamar = o.chamarCargueiro;
+      estoque.append(ofertaCargueiro(ctx, bolsa, () => { modal.fechar(); chamar(); }, true));
+    }
     const vitrine = new Set(vitrineDaLoja(o.estado(), o.ctx, loja));
     const catalogo = new Set(catalogoDaLoja(o.estado(),o.ctx,loja));
     if (loja.ref === 'errante') listas.prepend(el('p','detalhe-item','O ambulante só compra materiais raros ou superiores. As vendas são finais e ficam na banca por até 3 minutos.'));

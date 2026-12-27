@@ -7,6 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { buscarEntidade } from '../../src/core/estado';
+import { contarInvocacoes } from '../../src/combat/efeitos-fluxo';
+import { aplicarEfeito } from '../../src/combat/efeitos';
+import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { DT_MS } from '../../src/core/loop';
 import { ticksDe } from '../../src/core/tempo';
 import { criarEntidade, posicionar, type Entidade } from '../../src/entities/entidade';
@@ -67,6 +70,113 @@ function interagirCom(s: SalaMundo, c: ReturnType<typeof entrar>, tipo: string) 
   c.enviar({ t: 'cmd', pacote: { sessaoId: c.bem.sessaoId, seq: ++c.seq.n, epocaSala: s.epoca, tickCliente: s.estado.tick, cmd: { t: 'interagir' } } });
   rodar(s, 4);
 }
+
+describe('Cargueiro', () => {
+  function preparar(f = ficha()) {
+    const s = sala('masmorra:toca_dos_goblins');
+    const c = entrar(s, 'u1', f);
+    s.estado.entidades = [c.e()];
+    const bolsa = obter(c.e().bolsa, 'bolsa');
+    bolsa.ouro = 20;
+    bolsa.mochila = [2, 3].map((qtd, n) => ({ invId: 'o' + String(n), itemId: 'orelha_de_goblin', ref: null, qtd }));
+    const pedir = (op: string, dados = {}) => { c.enviar({ t: 'acaoMundo', acao: { a: 'cargueiro', op, ...dados } }); };
+    const painel = () => {
+      const a = c.avisos().at(-1);
+      if (a?.tipo !== 'cargueiro') throw Error(JSON.stringify(a));
+      return a;
+    };
+    return { s, c, bolsa, pedir, painel };
+  }
+
+  it('só desconta se tiver os dois recursos e não cobra duas vezes na mesma visita', () => {
+    const { s, c, bolsa, pedir } = preparar();
+    bolsa.ouro = 9;
+    pedir('chamar');
+    expect(c.avisos().at(-1)).toMatchObject({ motivo: 'sem_ouro' });
+    expect(bolsa.mochila).toHaveLength(2);
+    bolsa.ouro = 10;
+    obter(bolsa.mochila[0], 'orelhas').qtd = 1;
+    pedir('chamar');
+    expect(c.avisos().at(-1)).toMatchObject({ motivo: 'sem_item' });
+    expect(bolsa.ouro).toBe(10);
+    obter(bolsa.mochila[0], 'orelhas').qtd = 10;
+    pedir('chamar');
+    pedir('chamar');
+    expect(bolsa.ouro).toBe(0);
+    expect(bolsa.mochila[0]?.qtd).toBe(5);
+    expect(s.estado.entidades.filter(e => e.invocacao?.cargueiro)).toHaveLength(1);
+  });
+
+  it('respeita o destino entre baús com o mesmo invId e encerra ao fechar', () => {
+    const f = ficha();
+    const caixa = (regiao: string) => ({ regiao, x: 2, y: 2, ateMs: relogio + 50000, acesoAteMs: 0,
+      caixa: { itens: [{ invId: 'b1', itemId: 'lenha', ref: null, qtd: 3 }], ouro: 0 } });
+    f.acampamento = caixa('campos_do_oeste');
+    f.acampamentos = [caixa('vila_do_centro')];
+    const { pedir, painel, bolsa, s } = preparar(f);
+    pedir('chamar');
+    const { visita, baus } = painel();
+    expect(baus).toHaveLength(3);
+    expect(bolsa.mochila).toEqual([]);
+    pedir('tirar', { visita, bau: obter(baus[1], 'segundo').id, invId: 'b1', qtd: 2 });
+    expect(painel().baus.map(b => b.itens[0]?.qtd)).toEqual([3, 1, undefined]);
+    const dados = { visita, bau: obter(baus[0], 'primeiro').id, invId: obter(bolsa.mochila[0], 'lenha').invId, qtd: 1 };
+    pedir('guardar', dados);
+    expect(painel().baus[0]?.itens[0]?.qtd).toBe(4);
+    pedir('fechar', { visita });
+    pedir('guardar', dados);
+    expect(bolsa.mochila[0]?.qtd).toBe(1);
+    expect(s.estado.entidades.some(e => e.invocacao?.cargueiro)).toBe(false);
+    expect(bolsa.ouro).toBe(10);
+  });
+
+  it('retira o acesso ao baú da party quando o jogador sai do grupo', () => {
+    const { s, pedir, painel, bolsa } = preparar();
+    const f = obter(fichaNova(s.ctx, REINO, 'mago', 'Vizinho', 'pers-vizinho'), 'ficha');
+    const itens = [{ itemId: 'lenha', invId: 'b1', qtd: 1, ref: null }];
+    f.acampamento = { regiao: 'campos_do_oeste', x: 2, y: 2, ateMs: relogio + 50000, acesoAteMs: 0,
+      caixa: { itens, ouro: 0 }, compartilhado: { grupo: 'grupo1', usuarios: ['pers-vizinho'], acessos: { 'pers-0001-teste': 'bau' }, bau: { itens: [...itens], ouro: 0 } } };
+    const outro = entrar(s, 'u2', f);
+    s.definirGrupo('u1', 'grupo1');
+    s.definirGrupo('u2', 'grupo1');
+    pedir('chamar');
+    const { visita, baus } = painel();
+    expect(baus.map(b => b.itens.length)).toEqual([0, 1]);
+    expect(outro.avisos().some(a => a.tipo === 'cargueiro')).toBe(false);
+    s.definirGrupo('u1', null);
+    pedir('tirar', { visita, bau: obter(baus[1], 'party').id, invId: 'b1', qtd: 1 });
+    expect(painel().erro).toBe('destino_invalido');
+    expect(painel().baus).toHaveLength(1);
+    expect(bolsa.mochila).toEqual([]);
+  });
+
+  it('uma criatura hostil consegue acertar o Cargueiro sem ocupar a vaga de invocação do jogador', () => {
+    const { s, c, bolsa, pedir } = preparar();
+    pedir('chamar');
+    expect(contarInvocacoes(s.estado, c.e().id)).toBe(0);
+    const g = obter(s.estado.entidades.find(e => e.invocacao?.cargueiro), 'goblin');
+    const inimigo = criarInimigo(obter(CONTEUDO.presets.get('goblin'), 'preset'), 'agressor', g.x, g.y + 1, s.ctx.balance);
+    s.estado.entidades.push(inimigo);
+    for (let i = 0; i < 12000 / DT_MS && buscarEntidade(s.estado, g.id); i++) rodar(s);
+    expect(bolsa.ouro).toBe(-490);
+    expect(c.avisos().filter(a => a.tipo === 'cargueiroSaiu')).toHaveLength(1);
+  });
+
+  it('dano periódico no goblin cobra uma vez e a dívida sobrevive à reconexão', () => {
+    const { s, c, bolsa, pedir } = preparar();
+    pedir('chamar');
+    const g = obter(s.estado.entidades.find(e => e.invocacao?.cargueiro), 'goblin');
+    aplicarEfeito(s.estado, s.ctx, g, construirEfeito('dano_periodico', { valor: 3, duracaoMs: 3000 }), c.e(), null, []);
+    rodar(s, Math.ceil(3100 / DT_MS));
+    expect(bolsa.ouro).toBe(-490);
+    expect(c.avisos().filter(a => a.tipo === 'cargueiroSaiu')).toMatchObject([{ taxa: 500, saldo: -490 }]);
+    expect(buscarEntidade(s.estado, g.id)).toBeUndefined();
+    c.conexao.encerrar();
+    const gravada = s.retirarPendencias().find(x => x.tipo === 'gravar');
+    const retorno = entrar(sala('regiao:vila_do_centro'), 'u1', obter(gravada?.ficha, 'gravação'));
+    expect(retorno.e().bolsa?.ouro).toBe(-490);
+  });
+});
 
 describe('sala do Mundo', () => {
   it('avisa da morte sem lápide e mantém a sala vazia só até o saque noturno vencer', () => {

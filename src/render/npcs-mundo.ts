@@ -6,9 +6,32 @@
 //   lanterna), deslizando entre as células em vez de pular.
 // Só desenho; o que muda no jogo fica em mundo/.
 
-import type { Graphics } from 'pixi.js';
+import { Graphics, type Container } from 'pixi.js';
 import type { ObjetoNoMundo } from '../core/estado';
 import { PREFIXO_ANDARILHO, REF_ERRANTE } from '../mundo/objetos-mundo';
+
+/** No token visto de cima e no atlas sem WebGL, a carga fica atrás do corpo. */
+export function cargaDoGoblin(m: { raiz: Container; carga?: Graphics; topo: number }, iso: boolean, angulo: number, vivo3d: boolean): void {
+  if (vivo3d) {
+    if (m.carga) m.carga.visible = false;
+    return;
+  }
+  if (!m.carga) {
+    m.carga = new Graphics();
+    desenharMochila(m.carga, 38);
+    m.raiz.addChildAt(m.carga, 1);
+  }
+  const g = m.carga;
+  g.visible = true;
+  g.scale.set(iso ? Math.max(.55, -m.topo / 44) : .52);
+  if (iso) {
+    g.rotation = 0;
+    g.position.set(-Math.cos(angulo) * 10, 0);
+  } else {
+    g.rotation = angulo - Math.PI / 2;
+    g.position.set(0, 0);
+  }
+}
 
 export interface FiguraDeNpc {
   /** O atlas (render/personagens-3d.ts). */
