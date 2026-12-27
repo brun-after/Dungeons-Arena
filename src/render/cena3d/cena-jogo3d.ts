@@ -1,4 +1,5 @@
 import { Arqueiro3d } from './arqueiro3d';
+import { Guerreiro3d } from './guerreiro3d';
 import { Encantos3d } from './encantos3d';
 import { Extraordinarias3d } from './extraordinarias3d';
 import { Destrocos3d } from './destrocos3d';
@@ -124,6 +125,8 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const retorta = new Retorta3d(palco.cena, altura, e => vivos.pes(e.id));
   // 26/12/2026 (D-251): a mira, os tiros e a aura das armas do Arqueiro.
   const arqueiro = new Arqueiro3d(palco.cena, altura, o.ctx, id => vivos.pes(id), (id, esquerda) => vivos.armaNaMao(id, esquerda));
+  // 26/12/2026 (D-254): as posturas, o rastro no ar e os golpes de classe do Guerreiro.
+  const guerreiro = new Guerreiro3d(palco.cena, altura, o.ctx, { pes: id => vivos.pes(id), osso: (id, nome, saida) => vivos.osso(id, nome, saida), armaNaMao: (id, esquerda) => vivos.armaNaMao(id, esquerda) }, destrocos);
   const placas = new Placas3d(palco.cena, palco.camera, altura);
   // 14/12/2026 (D-226): o chão tomado pelos elementos (campos táticos e o chão amaldiçoado) no mundo, não no Pixi.
   const chaos = new ChaosElementais3d(palco.cena, altura);
@@ -198,6 +201,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       const areas = areasDoChao(q.estado.camposTaticos ?? [], q.estado.tick, q.estado.solos ?? [], o.materiaDoSolo);
       encantos.quadro(q.estado, vista, o.reduzido?.() ?? false, areas);
       chaos.quadro(areas, q.agoraMs, q.escuro.nivel);
+      guerreiro.quadro(q.estado, q.agoraMs, vista, o.reduzido?.() ?? false, q.escuro.nivel);
       destrocos.finalizar();
       retorta.quadro(q.estado, q.agoraMs, vista, q.jogador, q.miraAlquimica, o.reduzido?.() ?? false);
       arqueiro.quadro(q.estado, q.agoraMs, vista, q.jogador?.id ?? null, o.reduzido?.() ?? false);
@@ -223,6 +227,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       extraordinarias.destruir();
       destrocos.destruir();
       arqueiro.destruir();
+      guerreiro.destruir();
       retorta.destruir();
       acampamentos.destruir();
       arvores.destruir();

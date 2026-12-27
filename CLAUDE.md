@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.47 · **Data:** 26/12/2026
+**Versão:** 0.48 · **Data:** 26/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -68,6 +68,11 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   `armas.json → arremesso`; pergunte por `golpeNasMaosDe`, nunca pela classe. Só armas de perto, cajados (aura, de ponta para o
   alvo, com a arma na mão) e tomos (flecha) mudam. Desenho em `render/arqueiro/`, um só para o 3D e o 2D; conferir em
   `?bench=mundo&classe=arqueiro&tiro=<skill>` (`&segura=1|2`, `&espelho=1`, `&armas=espada,cajado`).
+- **Posturas do Guerreiro** (D-254): o efeito da postura tem fim; pergunte por `posturaAcesa(e, tick)`, nunca por
+  `guerreiro.postura`, que só escolhe a versão da skill. Duração e recarga em `balance.ajustesClasses.guerreiro.posturas`. O
+  visual é todo da cena 3D (`cena3d/guerreiro3d.ts` e `cena3d/guerreiro/`), feito da matéria de `materia.ts`; skill de
+  classe nova ganha uma cena em `golpes3d.ts` e entra em `golpeDoGuerreiro`, para o Diretor não a desenhar de novo. Conferir em
+  `?bench=mundo&classe=guerreiro&postura=2&aura=fogo&anda=1` (`&ira=1`, `&impulso=8`, `&golpe=redemoinho`, `&alvo=goblin&vida=30`).
 - **Sem atributo de classe** (D-155): a classe cresce nos estilos (`estilos.json → melhorias`, `progression/dominio.ts`);
   não volte a pôr `dominio` em `Atributos`.
 - **XP numa linha só** (D-235): o custo do nível e o XP da criatura saem de `progression/curva-xp.ts` e `balance.xp.curva`

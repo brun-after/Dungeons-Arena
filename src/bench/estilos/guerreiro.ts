@@ -1,7 +1,7 @@
 // O Guerreiro vai para cima (23/12/2026, D-237): corre com a Marcha, entra no meio do bolo com o Salto de Guerra (que
 // atordoa em volta da queda) e guarda a posição. Cercado, gira. Não recua.
 
-import { chavePostura } from '../../combat/guerreiro/estado';
+import { chavePostura, posturaAcesa, type Postura } from '../../combat/guerreiro/estado';
 import { escolherAlvo, irAte, melhorSkill, suporte, type Estilo, type Plano } from './estilo';
 import { andar, PARAR, rumoAte } from './rumos';
 import type { Visao } from './visao';
@@ -31,16 +31,22 @@ export class EstiloGuerreiro implements Estilo {
       const marcha = v.mover('marcha_de_guerra', { rumo: rumoAte(v.eu, bolo) });
       if (marcha) return marcha;
     }
-    const atual = v.eu.guerreiro?.postura ?? 0;
-    const postura = v.eu.hp < v.eu.hpMax * .5 ? 1 : v.perto >= LONGE ? 2 : 0;
-    if (postura !== atual && (v.eu.movimentoClasse?.cargas[chavePostura(postura)]?.[0] ?? 0) <= v.tick)
-      return { t: 'movimentoClasse', botao: 0, postura } as const;
+    const postura = this.postura(v);
+    if (postura !== undefined) return { t: 'movimentoClasse', botao: 0, postura } as const;
     // O salto cai em cima do bolo; correndo, vai mais longe.
     if (d >= 2 && d <= v.alcanceDoMovimento('salto_de_guerra') + 1) {
       const salto = v.mover('salto_de_guerra', { alvo: bolo });
       if (salto) return salto;
     }
     return null;
+  }
+
+  /** D-254: a postura do momento e, quando o efeito acaba, a melhor das que já recarregaram. */
+  private postura(v: Visao): Postura | undefined {
+    const ordem: Postura[] = v.eu.hp < v.eu.hpMax * .5 ? [1, 0, 2] : v.perto >= LONGE ? [2, 0, 1] : [0, 1, 2];
+    const prontas = ordem.filter((p) => (v.eu.movimentoClasse?.cargas[chavePostura(p)]?.[0] ?? 0) <= v.tick);
+    const acesa = posturaAcesa(v.eu, v.tick);
+    return acesa === null ? prontas[0] : ordem[0] !== acesa && prontas[0] === ordem[0] ? prontas[0] : undefined;
   }
 
   private bater(v: Visao) {

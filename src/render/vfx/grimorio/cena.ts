@@ -5,7 +5,7 @@ import { CELULA_PX } from '../../camera-calculo';
 import { acabamento } from './acabamento';
 import { glifo, polar, TAU, tons } from './tracos';
 import { celulasDoFenomeno } from '../../../combat/fusao/figura';
-import type { BuscaHabilidade, Habilidade } from '../../../combat/habilidades';
+import type { Habilidade } from '../../../combat/habilidades';
 import type { EventosDaSimulacao } from '../../../core/eventos-simulacao';
 import type { Barramento } from '../../../core/events';
 import dados from '../../../data/combos-papel.json';
@@ -135,14 +135,14 @@ export function resolver(c: CenaVfx, f: Forma, de: P, em: P, cor: number, raio =
 }
 
 /** Só desenha fatos conhecidos. Um alvo invisível nunca vira âncora por meio da mira. */
-export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: DiretorVfx, pos: Posicao, buscar: BuscaHabilidade,
+export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: DiretorVfx, pos: Posicao, buscar: (chave: string, autorId?: string) => Habilidade | undefined,
   ator?: { estilo: (id: string) => string | undefined; tier: (id: string) => number }): void {
   const preparos = new Map<number, number>();
   bus.on('projetilLancado', ev => { preparos.delete(ev.acaoId); });
   bus.on('acaoCancelada', ev => { preparos.delete(ev.acaoId); });
   bus.on('acaoIniciada', ev => {
     for (const [id, fim] of preparos) if (fim <= ev.tick) preparos.delete(id);
-    const h = buscar(ev.chave);
+    const h = buscar(ev.chave, ev.atorId);
     if (!h || h.passiva) return;
     const fonte = pos(ev.atorId);
     if (!fonte) return;
@@ -233,7 +233,7 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     preparos.delete(ev.acaoId);
     const fonte = pos(ev.fonteId);
     if (!fonte || !ev.celulas.length) return;
-    const h = buscar(ev.chave);
+    const h = buscar(ev.chave, ev.fonteId);
     if (!h || h.fenomeno || h.circulo || h.politicaImpacto === 'projetil') return;
     // A etapa tem ficha própria e precede a reconstrução local da área.
     const centro = h.tipoArea === 'ao_redor' ? ev.origem : h.tipoArea === 'cone' ? ev.mira :
@@ -242,7 +242,7 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
   });
   bus.on('impacto', ev => {
     if (ev.falha || ev.imune || ev.absorveu || ev.giroDaArma) return;
-    const h = buscar(ev.chave);
+    const h = buscar(ev.chave, ev.fonteId);
     const em = pos(ev.alvoId);
     if (!h || !em) return;
     const de = pos(ev.saltoDeId ?? ev.fonteId);

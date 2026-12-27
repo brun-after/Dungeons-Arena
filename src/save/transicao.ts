@@ -62,7 +62,12 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?:
   delete p.ordemMarcial;
   delete p.protecaoMarcial;
   delete p.vulneravelMarcial;
-  if (p.guerreiro) p.guerreiro = { postura: p.guerreiro.postura, aura: p.guerreiro.aura, proxima: p.guerreiro.proxima };
+  if (p.guerreiro) {
+    const { postura, aura, proxima, efeitoAte = 0, efeitoDesde = 0 } = p.guerreiro;
+    // D-254: o que falta do efeito da postura viaja junto com a recarga dela.
+    const vai = relogios && efeitoAte > relogios.origem ? relogios.destino - relogios.origem : null;
+    p.guerreiro = { postura, aura, proxima, ...(vai !== null && { efeitoAte: efeitoAte + vai, efeitoDesde: efeitoDesde + vai }) };
+  }
   delete p.protecaoMarcial;
   delete p.ordemMarcial;
   delete p.travaMarcial;

@@ -4,9 +4,10 @@
 import { encarnacaoDe, restanteEncarnacaoMs, type ElementoEncarnado } from '../combat/encarnacao';
 import { sobrecargaDe } from '../combat/sobrecarga';
 import { cargasAtivas, DESCARGAS, disparo, GATILHOS, subclasseDe } from '../progression/subclasses';
-import { POSTURAS, impulso, emMarcha } from '../combat/guerreiro/estado';
+import { POSTURAS, impulso, emMarcha, posturaAcesa } from '../combat/guerreiro/estado';
 import { temFuria, fracaoFuria } from '../combat/furia';
 import { fracaoMira } from '../combat/mira';
+import { msDe } from '../core/tempo';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import type { EstadoJogo } from '../core/estado';
@@ -26,7 +27,9 @@ function resumoDaPostura(j: Entidade, tick: number) {
   const nome = (a = 'fisico') => a === 'fisico' ? 'Físico' : a === 'psiquico' ? 'Psíquico' : a.charAt(0).toUpperCase() + a.slice(1);
   const g = j.guerreiro;
   const carga = impulso(j,tick);
-  const partes = [POSTURAS[g?.postura ?? 0], nome(g?.aura), 'Próxima ' + nome(g?.proxima)];
+  // D-254: o elemento e os segundos aparecem enquanto o efeito da postura dura.
+  const aceso = posturaAcesa(j, tick) === null ? '' : ' ' + nome(g?.aura) + ' ' + String(Math.ceil(msDe((g?.efeitoAte ?? 0) - tick) / 1000)) + ' s';
+  const partes = [(POSTURAS[g?.postura ?? 0]) + aceso, 'Próxima ' + nome(g?.proxima)];
   if (emMarcha(j)) partes.push('Marcha');
   if (carga > 0) partes.push('Impulso ' + String(Math.ceil(carga)) + '/8');
   return partes.join(' · ');

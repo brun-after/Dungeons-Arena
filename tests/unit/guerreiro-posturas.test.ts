@@ -14,16 +14,20 @@ import { arremesso, danoDePostura, danoExtra, interceptarAvanco } from '../../sr
 import {
   campo,
   custoIra,
+  depoisDoPasso,
   impulso,
   marcial,
   NOMES,
   parcelaAbsorvida,
   passoDaMarcha,
+  posturaAcesa,
   prepararMarcial,
+  recargaDaPosturaMs,
   registrarComum,
   trilha,
   trocarPostura,
 } from '../../src/combat/guerreiro/estado';
+import { aplicarBagagem, recolherBagagem } from '../../src/mundo/bagagem';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { ticksDe } from '../../src/core/tempo';
@@ -79,7 +83,7 @@ describe('Guerreiro — comandos, recursos e colisões', () => {
   });
   it('o giro defensivo devolve só um projétil hostil e termina ao expirar', () => {
     const { s, e, ctx, out, a, h } = cena();
-    trocarPostura(e, 1, 0);
+    trocarPostura(ctx, e, 1, 0);
     marcarFrenesi(ctx, e, 0);
     const c = campo(e, e, 0, 'giro', 1000, 'fisico', 1);
     c.golpe = obter(prepararMarcial(ctx, e, h('redemoinho'), 0));
@@ -116,22 +120,70 @@ describe('Guerreiro — comandos, recursos e colisões', () => {
     expect(emFrenesi(e, s.tick)).toBe(false);
   });
   it('fixa o elemento só na confirmação e mantém três recargas independentes', () => {
-    const { e, h } = cena();
+    const { ctx, e, h } = cena();
     const barra = obter(e.bolsa).barra;
     barra[2] = 'comum_teste';
     registrarComum(e, { ...h(), id: 'comum_teste', elemento: 'fogo' });
-    expect(trocarPostura(e, 1, 0)).toBe(true);
+    expect(trocarPostura(ctx, e, 1, 0)).toBe(true);
     registrarComum(e, { ...h(), id: 'comum_teste', elemento: 'gelo' });
     expect(e.guerreiro).toMatchObject({ aura: 'fogo', proxima: 'gelo' });
-    expect(trocarPostura(e, 2, 1)).toBe(true);
-    expect(trocarPostura(e, 0, 2)).toBe(true);
-    expect(trocarPostura(e, 1, 3)).toBe(false);
-    expect(trocarPostura(e, 1, ticksDe(3000))).toBe(true);
+    expect(trocarPostura(ctx, e, 2, 1)).toBe(true);
+    expect(trocarPostura(ctx, e, 0, 2)).toBe(true);
+    expect(trocarPostura(ctx, e, 1, 3)).toBe(false);
+    // D-254: 60 s no começo e 30 s a partir do nível 90.
+    expect([1, 29, 30, 60, 90, 100].map((n) => recargaDaPosturaMs(ctx, n))).toEqual([60000, 60000, 50000, 40000, 30000, 30000]);
+    expect(trocarPostura(ctx, e, 1, ticksDe(30000) - 1)).toBe(false);
+    expect(trocarPostura(ctx, e, 1, ticksDe(30000))).toBe(true);
     expect(e.guerreiro?.aura).toBe('gelo');
   });
+  it('o efeito da postura dura 20 segundos e a versão das habilidades continua a dela', () => {
+    const { e, a, s, ctx, out, h } = cena();
+    const fim = ticksDe(ctx.balance.ajustesClasses.guerreiro.posturas.duracaoMs);
+    const fisico = { ...h(), elemento: null, tipoAtaque: 'fisico' as const };
+    expect(fim).toBe(ticksDe(20000));
+    expect(posturaAcesa(e, 0)).toBeNull();
+    // Defensiva: absorve só enquanto dura.
+    trocarPostura(ctx, e, 1, 0);
+    expect(parcelaAbsorvida(e, fisico, 100, fim - 1)).toBe(25);
+    expect(parcelaAbsorvida(e, fisico, 100, fim)).toBe(0);
+    s.tick = fim;
+    expect(interceptarAvanco(s, ctx, out, criarInimigo(obter(CONTEUDO.presets.get('orc')), 'o', 5, 5, ctx.balance), e, 2)).toBe(false);
+    // Técnica: cada passo deixa rastro no prazo e nenhum depois dele.
+    trocarPostura(ctx, e, 2, 0);
+    const passo = (tick: number) => {
+      const antes = e.px;
+      e.x += 1;
+      e.px += 1;
+      depoisDoPasso(e, tick, antes, e.py, false);
+      return e.guerreiro?.campos?.length ?? 0;
+    };
+    expect(passo(fim - 1)).toBe(1);
+    expect(passo(fim)).toBe(1);
+    expect(obter(prepararMarcial(ctx, e, h('redemoinho'), fim)).postura).toBe(2);
+    // Ofensiva: o sangramento dos básicos acaba com o efeito.
+    trocarPostura(ctx, e, 0, 0);
+    const basico = h();
+    const g = { ...obter(prepararMarcial(ctx, e, basico, fim)), melee: true };
+    acertouMarcial(s, ctx, e, a, basico, g, true, 50, 0, out);
+    expect(a.efeitos.some((f) => f.tipo === 'sangrando')).toBe(false);
+    s.tick = fim - 1;
+    acertouMarcial(s, ctx, e, a, basico, g, true, 50, 0, out);
+    expect(a.efeitos.some((f) => f.tipo === 'sangrando')).toBe(true);
+  });
+  it('a postura e o que falta do efeito seguem com o personagem na troca de sala', () => {
+    const { e, s, ctx } = cena();
+    trocarPostura(ctx, e, 2, 100);
+    campo(e, e, 100, 'trilha', 4000, 'fisico');
+    s.tick = 160;
+    const viagem = recolherBagagem(s, e);
+    const outra = cena();
+    outra.s.tick = 5000;
+    aplicarBagagem(outra.s, ctx, outra.e, viagem, 40);
+    expect(outra.e.guerreiro).toEqual({ postura: 2, aura: 'fisico', proxima: 'fisico', efeitoDesde: 5000 - 100, efeitoAte: 5000 - 100 + ticksDe(20000) });
+  });
   it('converte a parcela correta de ataques puros, mistos e de outro elemento', () => {
-    const { e, h } = cena();
-    trocarPostura(e, 1, 0);
+    const { ctx, e, h } = cena();
+    trocarPostura(ctx, e, 1, 0);
     const fisico = { ...h(), elemento: null, tipoAtaque: 'fisico' as const };
     expect(parcelaAbsorvida(e, fisico, 100, 0)).toBe(25);
     marcial(e).aura = 'gelo';
@@ -172,7 +224,7 @@ describe('Guerreiro — comandos, recursos e colisões', () => {
     arremesso(u, a, g, { x: 1, y: 0 }, 4, 100);
     expect(a.x).toBe(4);
     expect(a.hp).toBeLessThan(5000);
-    trocarPostura(e, 1, 0);
+    trocarPostura(ctx, e, 1, 0);
     expect(interceptarAvanco(s, ctx, out, a, e, 2)).toBe(false);
     const orc = criarInimigo(obter(CONTEUDO.presets.get('orc')), 'o', 5, 5, ctx.balance);
     s.entidades = [e, orc];
@@ -199,6 +251,7 @@ describe('Guerreiro — comandos, recursos e colisões', () => {
         eq.arma_principal = item(principal);
         eq.arma_secundaria = item(secundaria);
         recalcularFicha(e, ctx);
+        trocarPostura(ctx, e, 0, 0);
         for (const [alvo, arma, id] of [
           [a, principal, e.ataqueBasico],
           [b, secundaria, e.armas?.secundario],
@@ -217,7 +270,7 @@ describe('Guerreiro — comandos, recursos e colisões', () => {
           const { e, a, s, ctx, out } = cena();
           obter(e.bolsa).barra[0] = id;
           e.habilidades = [...e.habilidades, id];
-          trocarPostura(e, p, 0);
+          trocarPostura(ctx, e, p, 0);
           if (forte) marcarFrenesi(ctx, e, 0);
           const ok = iniciarAcao(s, ctx, e, id, a.id, out);
           expect(ok, JSON.stringify(out.slice(-1))).toBe(true);

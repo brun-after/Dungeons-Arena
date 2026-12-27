@@ -34,6 +34,8 @@ export interface OpcoesDiretor {
   reduzido: () => boolean;
   /** 26/12/2026 (D-248): a troca de cor que o autor impõe à assinatura (a aura dos animais do Orango). */
   trocaDoAutor?: (nome: AssinaturaVisual, autorId: string) => Troca | null;
+  /** 26/12/2026 (D-254): a skill deste autor já é desenhada na cena 3D (render/cena3d/guerreiro3d.ts). */
+  jaNo3d?: (habilidadeId: string, autorId: string) => boolean;
 }
 
 export class DiretorVfx {
@@ -63,6 +65,10 @@ export class DiretorVfx {
 
   definirPosicoes(f: (id: string) => PontoVisual | null): void {
     this.ondeEsta = f;
+  }
+
+  jaNo3d(habilidadeId: string, autorId: string | undefined): boolean {
+    return !!autorId && !!this.o.jaNo3d?.(habilidadeId, autorId);
   }
 
   /** Só controla os gestos acessórios. O Grimório continua legível sem partículas. */

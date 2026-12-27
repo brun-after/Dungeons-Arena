@@ -142,12 +142,12 @@ export const cursos = {
     mecanicas: [
       iniciais.redemoinho, iniciais.investida_de_escudo,
       { id:'furia', titulo:'Prepare sua aura', alvo:'barra', treino:['investida_de_escudo','redemoinho'],
-        texto:'Use uma habilidade comum para preparar o elemento. Abra Posturas e escolha Ofensiva, Defensiva ou Técnica. Só básicos com arma corpo a corpo aplicam a aura ofensiva. Com Frenesi, a próxima habilidade de classe gasta a barra e 20% da vida atual.' },
+        texto:'Use uma habilidade comum para preparar o elemento. Abra Posturas e escolha Ofensiva, Defensiva ou Técnica. Só básicos com arma corpo a corpo aplicam a aura ofensiva. O efeito dura 20 s, e o aro do botão mostra quanto falta. Com Frenesi, a próxima habilidade de classe gasta a barra e 20% da vida atual.' },
     ],
     planos: [
       { id:'frente', titulo:'Enfrentar o grupo', alvo:'barra', treino:['redemoinho'], texto:'Espere os inimigos se aproximarem antes de usar Redemoinho. Quanto mais alvos a aura atingir, mais vida você recupera.' },
       { id:'duelo', titulo:'Perseguir um alvo', alvo:'movimento', texto:'Use Marcha de Guerra e percorra quatro células para chegar a oito de Impulso. O Salto preserva a carga. Caminhar sem Marcha não gera Impulso.' },
-      { id:'guarda', titulo:'Proteger a retaguarda', alvo:'barra', treino:['investida_de_escudo'], texto:'Escolha Defensiva e intercepte avanços. Do dano do elemento escolhido, 75% vira cura. Para dano físico, 25% vira cura. Use Técnica para deixar um rastro que afeta perseguidores.' },
+      { id:'guarda', titulo:'Proteger a retaguarda', alvo:'barra', treino:['investida_de_escudo'], texto:'Escolha Defensiva e intercepte avanços. Do dano do elemento escolhido, 75% vira cura. Para dano físico, 25% vira cura. Use Técnica para deixar no ar um rastro que afeta perseguidores.' },
     ], estilos:['carniceiro','baluarte'],
   },
   necromante: {

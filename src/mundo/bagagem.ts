@@ -8,6 +8,8 @@
 // A origem de um efeito que não viaja (o monstro que envenenou) vira `ORIGEM_DE_FORA`: na sala nova ninguém tem esse
 // id, e nenhum outro personagem leva o crédito. Puro, com clone explícito (sem ida e volta por JSON).
 
+import { temFuria } from '../combat/furia';
+import type { EstadoGuerreiro } from '../combat/guerreiro/estado';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { BuffArmado, EfeitoAtivo, Entidade, EstadoArmas } from '../entities/entidade';
@@ -36,6 +38,8 @@ export interface EstadoQueViaja {
     quimeras?: Entidade['quimerasSeguidas']; gigante: number | null; desde?: number; ate?: number | null; pausa?: number;
   };
   furia?: Entidade['furia'];
+  /** 26/12/2026 (D-254): a postura do Guerreiro, a aura e o que falta do efeito dela. */
+  postura?: Pick<EstadoGuerreiro, 'postura' | 'aura' | 'proxima' | 'efeitoAte' | 'efeitoDesde'>;
   cargaUltimate?: number;
   /** D-205 (25/11/2026): o básico automático desligado segue desligado na troca de região. */
   autoAtaque?: false;
@@ -74,6 +78,12 @@ function deslocarEfeito(f: EfeitoAtivo, base: number, ida: boolean, origem: (id:
 function deslocarFuria(f: NonNullable<Entidade['furia']>, base: number, ida: boolean): NonNullable<Entidade['furia']> {
   const t = (x: number) => (ida ? relativo(x, base) : absoluto(x, base));
   return { ...f, ultimoTick: t(f.ultimoTick), ...(f.frenesiAteTick !== undefined && { frenesiAteTick: t(f.frenesiAteTick) }) };
+}
+
+/** Só a escolha e o prazo do efeito viajam; os campos e o Impulso ficam na sala de antes. */
+function deslocarPostura(g: NonNullable<EstadoQueViaja['postura']>, passo: number): NonNullable<EstadoQueViaja['postura']> {
+  const { postura, aura, proxima, efeitoAte, efeitoDesde } = g;
+  return { postura, aura, proxima, ...(efeitoAte !== undefined && { efeitoAte: efeitoAte + passo, efeitoDesde: (efeitoDesde ?? efeitoAte) + passo }) };
 }
 
 function deslocarArmas(a: EstadoArmas, base: number, ida: boolean): EstadoArmas {
@@ -117,6 +127,7 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
       ate: e.formaAteTick != null ? relativo(e.formaAteTick, base) : null,
     } }),
     ...(e.furia && { furia: deslocarFuria(e.furia, base, true) }),
+    ...(e.guerreiro && { postura: deslocarPostura(e.guerreiro, -base) }),
     ...(e.cargaUltimate !== undefined && { cargaUltimate: e.cargaUltimate }),
     ...(!e.autoAtaque && { autoAtaque: false as const }),
     ...(e.encarnacao !== undefined && { encarnacao: e.encarnacao }),
@@ -168,6 +179,7 @@ export function aplicarBagagem(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 
     e.formaAteTick = b.forma.ate === undefined || b.forma.ate === null ? null : absoluto(b.forma.ate, base);
   }
   if (b.furia) e.furia = deslocarFuria(b.furia, base, false);
+  if (b.postura && temFuria(e)) e.guerreiro = deslocarPostura(b.postura, base);
   if (b.cargaUltimate !== undefined) e.cargaUltimate = b.cargaUltimate;
   if (b.autoAtaque === false) e.autoAtaque = false;
   if (b.encarnacao !== undefined) e.encarnacao = b.encarnacao;

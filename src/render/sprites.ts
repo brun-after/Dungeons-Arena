@@ -40,7 +40,7 @@ import { runaDoElemento } from './runas-elementos';
 import { CELULA_PX } from './camera-calculo';
 import type { PontoVisual } from './interpolacao';
 import { MODELO_JOGADOR } from './classes-jogaveis';
-import { desenharGuerreiro, poseGuerreiro, iraVisivel } from './guerreiro-visual';
+import { corDaLaminaTomada, poseGuerreiro, iraVisivel } from './guerreiro-visual';
 import { centroDaCelula, type Projecao } from './projecao';
 import { equipamento3d } from './adornos';
 import { existeArma3d, existeAtlas, type AtlasDePersonagens } from './personagens-3d';
@@ -383,7 +383,6 @@ export class CamadaEntidades {
       });
       this.tecnomagia.desenhar(m, e, ctx, { x: p.x + ox, y: p.y + oy }, ajuste?.alturaPx ?? 0, tickVisual, agoraMs);
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
-      desenharGuerreiro(m, e, proj, pt, tickVisual, agoraMs, reduzido, this.o.corElemento);
       m.posturas.atualizar(e.morto ? [] : e.efeitos, tickVisual, m.topo, andando, reduzido, agoraMs);
       if (ajuste?.travessia?.classe === CLASSE_DESCONEXAO && m.raiz.visible) this.o.vivos?.desfazer?.(ajuste.travessia, m.escalaAtlas);
       desenharCorpoElemental(m, voo, ctx, proj, c, pt);
@@ -517,7 +516,7 @@ export class CamadaEntidades {
         astral: movimento?.astral, impulso: movimento?.impulso, impulsoMs: q.ajuste?.desdeMs ?? 0,
         marcial: poseGuerreiro(e, q.tick),
         ira: ira ? { basico: !!habilidade && ehBasico(e, habilidade), reduzido: q.reduzido } : undefined,
-        rastro: m.golpe && RASTRO_DE_PERTO.has(m.golpe) ? (ira ? COR_FRENESI : m.corRastro) : null }) // D-221: a cena 3D põe no lugar
+        rastro: m.golpe && RASTRO_DE_PERTO.has(m.golpe) ? (ira ? COR_FRENESI : corDaLaminaTomada(e, q.tick, this.o.corElemento) ?? m.corRastro) : null }) // D-221: a cena 3D põe no lugar
       : null;
     if (vivo) {
       if (!m.vivo) {

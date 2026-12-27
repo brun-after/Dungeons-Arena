@@ -59,8 +59,8 @@ export function materialDaAura(): THREE.ShaderMaterial {
   });
 }
 
-/** A peça da mão numa malha só, deitada no eixo do voo: a ponta na origem e o cabo para trás (-y), com um metro. */
-function formaDe(arma: THREE.Object3D, virada: number): THREE.BufferGeometry | null {
+/** A peça da mão numa malha só, no espaço dela (26/12/2026, D-254: a lâmina tomada do Guerreiro também sai daqui). */
+export function pecaInteira(arma: THREE.Object3D): THREE.BufferGeometry | null {
   arma.updateMatrixWorld(true);
   const inverso = arma.matrixWorld.clone().invert(), partes: THREE.BufferGeometry[] = [];
   arma.traverse((o) => {
@@ -77,6 +77,12 @@ function formaDe(arma: THREE.Object3D, virada: number): THREE.BufferGeometry | n
   });
   const g = partes.length ? (mergeGeometries(partes, false) as THREE.BufferGeometry | null) : null;
   for (const p of partes) p.dispose();
+  return g;
+}
+
+/** A mesma peça deitada no eixo do voo: a ponta na origem e o cabo para trás (-y), com um metro. */
+function formaDe(arma: THREE.Object3D, virada: number): THREE.BufferGeometry | null {
+  const g = pecaInteira(arma);
   if (!g) return null;
   g.rotateZ(virada);
   // A ponta é o ponto mais à frente: é ela que anda na linha do tiro.

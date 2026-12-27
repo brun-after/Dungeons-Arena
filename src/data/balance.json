@@ -136,6 +136,7 @@
       "auraCuraMaxPct": 50,
       "auraDefesaPct": 50,
       "curaAoAbaterPct": 25,
+      "posturas": { "duracaoMs": 20000, "recargaMs": [60000, 50000, 40000, 30000], "niveisPorDegrau": 30 },
       "furia": { "max": 100, "porBasico": 12, "carenciaMs": 3000, "perdaPorS": 20, "curaMult": 2, "frenesi": { "duracaoMs": 6000, "foraDeCombateMs": 1500, "danoPct": 20, "velocidadeAtaquePct": 15 } },
       "reforcosInicioNivel": 16,
       "reforcosPlenosNivel": 20,

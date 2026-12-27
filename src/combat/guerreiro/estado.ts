@@ -67,8 +67,12 @@ export interface CampoMarcial extends Celula {
   etapa?: number;
 }
 export interface EstadoGuerreiro {
+  /** A postura escolhe a versão das habilidades e fica até a próxima escolha. */
   postura: Postura;
   aura: PontaElemental;
+  /** 26/12/2026 (D-254): até quando vale o efeito da postura (o elemento nos básicos, a absorção e o rastro). */
+  efeitoAte?: number;
+  efeitoDesde?: number;
   proxima: PontaElemental;
   impulso?: number;
   desde?: number;
@@ -81,7 +85,18 @@ export interface EstadoGuerreiro {
 }
 export const marcial = (e: Entidade): EstadoGuerreiro => (e.guerreiro ??= { postura: 0, aura: 'fisico', proxima: 'fisico' });
 export const chavePostura = (i: number) => 'postura_guerreiro_' + String(i);
-export function trocarPostura(e: Entidade, i: number, tick: number) {
+/** 26/12/2026 (D-254): a postura cujo efeito está valendo; null depois que ele acaba, até a próxima escolha. */
+export function posturaAcesa(e: Entidade, tick: number): Postura | null {
+  const g = e.guerreiro;
+  return g && (g.efeitoAte ?? 0) > tick ? g.postura : null;
+}
+type ComBalance = Pick<ContextoSimulacao, 'balance'>;
+/** A recarga de cada postura no nível: um degrau a menos a cada 30 níveis. */
+export function recargaDaPosturaMs(ctx: ComBalance, nivel: number): number {
+  const { recargaMs, niveisPorDegrau } = ctx.balance.ajustesClasses.guerreiro.posturas;
+  return recargaMs[Math.min(recargaMs.length - 1, Math.max(0, Math.floor(nivel / niveisPorDegrau)))] ?? 0;
+}
+export function trocarPostura(ctx: ComBalance, e: Entidade, i: number, tick: number) {
   if (!temFuria(e) || e.hp <= 0 || (i !== 0 && i !== 1 && i !== 2)) return false;
   const mov = (e.movimentoClasse ??= { ativo: 'posturas', cargas: {} });
   const chave = chavePostura(i);
@@ -89,7 +104,9 @@ export function trocarPostura(e: Entidade, i: number, tick: number) {
   const g = marcial(e);
   g.postura = i;
   g.aura = g.proxima;
-  mov.cargas[chave] = [tick + ticksDe(1000 * (6 - Math.min(3, Math.floor(e.nivel / 30))))];
+  g.efeitoDesde = tick;
+  g.efeitoAte = tick + ticksDe(ctx.balance.ajustesClasses.guerreiro.posturas.duracaoMs);
+  mov.cargas[chave] = [tick + ticksDe(recargaDaPosturaMs(ctx, e.nivel))];
   return true;
 }
 export const emMarcha = (e: Entidade) => e.movimentoClasse?.modo?.id === 'marcha_de_guerra' && !e.movimentoClasse.modo.semBuff;
@@ -144,8 +161,7 @@ export function registrarComum(e: Entidade, h: Habilidade) {
   if (elemento) marcial(e).proxima = elemento;
 }
 export function parcelaAbsorvida(e: Entidade, h: Habilidade, dano: number, tick: number): number {
-  const g = e.guerreiro;
-  const propria = g?.postura === 1 ? g.aura : null;
+  const propria = posturaAcesa(e, tick) === 1 ? e.guerreiro?.aura : null;
   const grupo = e.protecaoMarcial && e.protecaoMarcial.ate > tick ? e.protecaoMarcial.elemento : null;
   if (!propria && !grupo) return 0;
   const elemento = h.elemento ?? (h.tipoAtaque === 'fisico' ? 'fisico' : null);
@@ -169,6 +185,6 @@ export function depoisDoPasso(e: Entidade, tick: number, x0: number, y0: number,
     const g = marcial(e);
     g.pousou = g.desde = tick;
   }
-  if (e.guerreiro?.postura === 2 && !emSalto(e) && (salto || Math.round(x0) !== e.x || Math.round(y0) !== e.y))
+  if (e.guerreiro && posturaAcesa(e, tick) === 2 && !emSalto(e) && (salto || Math.round(x0) !== e.x || Math.round(y0) !== e.y))
     trilha(e, e, tick, e.guerreiro.aura);
 }

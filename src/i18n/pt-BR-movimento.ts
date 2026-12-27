@@ -105,7 +105,7 @@ export const textosMovimento = {
   'movimento.salto_de_guerra': 'Salto de Guerra',
   'movimento.salto_de_guerra.texto': 'Salta 5 células parado (mais 1 a cada 10 níveis) por cima do que houver no caminho e, ao cair, atordoa os inimigos em volta. Saltando durante a Marcha de Guerra, ganha de 1 a 5 células com o tempo correndo (a metade da corrida já dá as 5). A partir do nível 30, a queda aplica o seu elemento (no Físico, dano bruto).',
   'movimento.posturas': 'Posturas',
-  'movimento.posturas.texto': 'Abra e escolha um dos três movimentos. Ofensiva aplica a afinidade nos básicos de armas corpo a corpo. Defensiva absorve 25% de Físico ou 75% do elemento correspondente. Técnica deixa uma trilha. Cada postura guarda o elemento da última habilidade comum e tem sua própria recarga.',
+  'movimento.posturas.texto': 'Abra e escolha uma das três. A postura muda as suas skills de classe até a próxima escolha, e o efeito dela dura 20 s no elemento da última habilidade comum: a Ofensiva leva esse elemento aos básicos de armas corpo a corpo, a Defensiva absorve 25% do Físico ou 75% do elemento, e a Técnica deixa um rastro no ar por onde você passa. Cada postura tem a própria recarga, de 60 s, e 10 s a menos a cada 30 níveis.',
   'movimento.marcha_de_guerra': 'Marcha de Guerra',
   'movimento.marcha_de_guerra.texto': 'Só marchando você ganha impulso. Marcha rápido pelo tempo de andar o alcance. Atacar ou ser atingido tira a velocidade.',
   'movimento.forma_de_nevoa': 'Forma de Névoa',

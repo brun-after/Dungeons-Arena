@@ -261,6 +261,12 @@ export class Vivos3d implements PalcoDosVivos {
     return { x: p.x - .5, y: p.z - .5 };
   }
 
+  /** 26/12/2026 (D-254): onde está um osso do corpo à vista, na pose deste quadro (o rastro do Guerreiro sai deles). */
+  osso(id: string, nome: string, saida: THREE.Vector3): THREE.Vector3 | null {
+    const a = this.atores.get(id);
+    return (a?.ator.raiz.visible && a.ator.esqueleto.getBoneByName(nome)?.getWorldPosition(saida)) || null;
+  }
+
   /** 26/12/2026 (D-251): a peça que está na mão agora (a aura dela é o que o Arqueiro dispara). */
   armaNaMao(id: string, esquerda: boolean): { chave: string; objeto: THREE.Object3D } | null {
     const mao = this.atores.get(id)?.ator.extras.find((x) => x.name === (esquerda ? 'arma-equipada-l' : 'arma-equipada-r')), objeto = mao?.children[0];

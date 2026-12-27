@@ -4,6 +4,8 @@
 // vida baixa e, atacando de longe, se afasta de quem só bate de perto. Usado pelo simulador de balanceamento
 // (tools/balanceamento) e pelas cenas de benchmark (?bench=). Puro: devolve comandos.
 
+import { chavePostura, posturaAcesa } from '../combat/guerreiro/estado';
+import { temFuria } from '../combat/furia';
 import { passavel } from '../world/fase';
 import { miraPlena, precisaoDe } from '../combat/mira-de-precisao';
 import { resistenciaPct } from '../combat/elementos';
@@ -37,6 +39,7 @@ const VIDA_PARA_POCAO = 0.35;
 const FORMA_FICA_MS = 8000;
 /** Marco 63 (D-239): abaixo desta fração, a peça vale mais no golpe de desmonte do que no corpo. */
 const PECA_GASTA = 0.4;
+/** Com o alvo a esta distância, vale preparar a luta (plantar um construto, acender a postura). */
 const PLANTAR_ATE = 5;
 
 const DIRECOES: Record<string, Dir8> = { '0,-1': 'N', '1,-1': 'NE', '1,0': 'E', '1,1': 'SE', '0,1': 'S', '-1,1': 'SO', '-1,0': 'O', '-1,-1': 'NO' };
@@ -107,6 +110,10 @@ export class BotDeDuelo {
     }
     if (eu.alvoSelecionado !== alvo.id) cmds.push({ t: 'selecionarAlvo', alvo: alvo.id });
     const distancia = chebyshev(celulaOcupada(eu), celulaOcupada(alvo));
+    // 26/12/2026 (D-254): o Guerreiro reacende a postura em que está assim que o efeito acaba e ela volta.
+    const postura = eu.guerreiro?.postura ?? 0;
+    if (temFuria(eu) && distancia <= PLANTAR_ATE && posturaAcesa(eu, estado.tick) === null && (eu.movimentoClasse?.cargas[chavePostura(postura)]?.[0] ?? 0) <= estado.tick)
+      cmds.push({ t: 'movimentoClasse', botao: 0, postura });
     const basico = habilidadeDoAtor(ctx, eu, eu.ataqueBasico);
     const alcanceBasico = basico ? alcanceDe(ctx, eu, basico, estado.tick) : 1;
     // Quem ataca de longe se afasta de quem só bate de perto (como faz uma pessoa com arco ou cajado).
