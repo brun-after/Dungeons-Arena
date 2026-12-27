@@ -101,7 +101,7 @@ export function criarMinimapa(ctx: ContextoSimulacao, idLocal: string, toque: bo
   return {
     elemento: canvas,
     atualizar: (estado, agoraMs) => {
-      if (!g || agoraMs - ultimo < intervalo) return;
+      if (!g || canvas.hidden || agoraMs - ultimo < intervalo) return;
       ultimo = agoraMs;
       g.clearRect(0, 0, lado, lado);
       const eu = estado.entidades.find(e => e.id === idLocal);
