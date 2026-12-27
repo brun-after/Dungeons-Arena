@@ -7,8 +7,9 @@ import type { EstadoJogo } from '../core/estado';
 import { t } from '../i18n';
 import type { Reino } from '../mundo/reino';
 import { destinosDosPortais } from '../mundo/destinos-portais';
+import { buscaRegiao } from './busca-regiao';
 import { mapaDoLugar } from './mapa-lugar';
-import { dialogo, paragrafo } from './mundo-dialogos';
+import { botao, dialogo, paragrafo } from './mundo-dialogos';
 import { lapideAtiva, type OrientacaoMundo } from './orientacao-mundo';
 import { janelaComZoom } from './zoom-mapa';
 
@@ -36,7 +37,7 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
     d.corpo.append(paragrafo(t(o.quantos <= 0 ? 'mundo.portalT.semItem' : 'mundo.recusa.portal_dungeon')));
     return;
   }
-  d.el.classList.add('mapa-expandido');
+  d.el.classList.add('mapa-expandido', 'portal-fragmentos');
   const ajuda = document.createElement('details');
   ajuda.className = 'ajuda-mapa';
   const resumo = document.createElement('summary');
@@ -48,12 +49,26 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
   rotulo.className = 'campo-mundo';
   rotulo.textContent = t('mundo.portalT.regiao');
   const escolha = document.createElement('select');
+  const resultados = document.createElement('div');
+  resultados.className = 'resultados-regiao';
+  resultados.hidden = true;
+  const linhas: { nome: string; el: HTMLButtonElement }[] = [];
   for (const destino of destinos) {
     const op = document.createElement('option');
     op.value = destino.regiao.includes(':') ? destino.regiao : 'regiao:' + destino.regiao;
     op.textContent = (destino.preferida ? 'Preferencial · ' : '') + destino.nome + (lapide?.lugar === op.value ? ' · ' + t('mundo.lapide.nome') : '');
     escolha.append(op);
+    const el = botao(op.textContent, () => {
+      campo.value = '';
+      campo.dispatchEvent(new Event('input'));
+      escolha.value = op.value;
+      escolha.focus({ preventScroll: true });
+      void montar();
+    }, false, 'botao-cabecalho');
+    resultados.append(el);
+    linhas.push({ nome: destino.nome, el });
   }
+  const { campo, vazio } = buscaRegiao(linhas, resultados);
   escolha.value = lapide && Array.from(escolha.options).some(op => op.value === lapide.lugar) ? lapide.lugar : o.lugar;
   rotulo.append(escolha);
   const status = paragrafo('', 'destino-mapa');
@@ -76,6 +91,7 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
     const lugar = escolha.value;
     ponto = lapide?.lugar === lugar ? { ...lapide.ponto } : null;
     confirmar.disabled = true;
+    status.textContent = '';
     area.replaceChildren();
     if (!lugar.startsWith('regiao:')) {
       ponto = { x: 0, y: 0 };
@@ -98,12 +114,23 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
     }
     atualizar();
   };
+  // A busca não altera o mapa nem gasta o portal. Só a escolha troca o destino.
+  campo.addEventListener('input', () => {
+    rotulo.hidden = status.hidden = area.hidden = confirmar.hidden = !!campo.value.trim();
+  });
+  campo.addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter' || ev.isComposing || resultados.hidden) return;
+    ev.preventDefault();
+    const opcoes = linhas.filter(linha => !linha.el.hidden);
+    if (opcoes.length === 1) opcoes[0]?.el.click();
+    else opcoes[0]?.el.focus();
+  });
   escolha.addEventListener('change', () => { void montar(); });
   confirmar.addEventListener('click', () => {
-    if (!ponto) return;
+    if (!ponto || campo.value.trim()) return;
     o.abrir(escolha.value, ponto.x, ponto.y);
     d.fechar();
   });
-  d.corpo.append(ajuda, rotulo, status, area, confirmar);
+  d.corpo.append(ajuda, campo, vazio, resultados, rotulo, status, area, confirmar);
   void montar();
 }
