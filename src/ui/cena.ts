@@ -130,6 +130,7 @@ export interface OpcoesCena {
   destinoMapa?: () => { x: number; y: number } | null;
   partyVisaoForcada?: boolean;
   visoesExternas?: () => readonly import('../mundo/avisos').VisaoExternaParty[];
+  chamarCargueiro?: () => void;
   abrirAnuncios?: () => void; // Marco 38 (08/11/2026, D-142): os anúncios dos jogadores no mercado do Mundo.
   troca?: { desvio: { x: number; y: number } | null; teclas: () => readonly string[] } | null; // D-169: a vista e as teclas da cena de antes
   atlas?: DesenhoDoAtlas | null; // Marco 55 (D-208): o Mundo contínuo (o chão e o que fica em pé são de cada região)
@@ -143,7 +144,6 @@ export interface QuadroCena {
   aoRemover?: (id: string) => void;
   rede?: DadosRede;
 }
-
 export interface Cena {
   bus: Barramento<EventosDaSimulacao>;
   hud: Hud;
@@ -157,14 +157,11 @@ export interface Cena {
   celulaDoCursor: () => Celula | null; // D-218: a célula sob o cursor (o nome do loot ao passar por cima)
   desempenho: PainelDesempenho | null; // 07/12/2026 (D-219): `?perf=1` mede o laço (a simulação) junto com a cena
 }
-
 function div(classe: string): HTMLDivElement {
   return Object.assign(document.createElement('div'), { className: classe });
 }
-
 // Entre Pixi, interface, WebGL e ícones o navegador precisa de uma nova tarefa para mostrar o progresso.
 const proximaEtapa = () => new Promise<void>(resolve => setTimeout(resolve, 0));
-
 /** Monta a cena. Retorna null se os gráficos não puderem iniciar (a mensagem já fica na tela). */
 export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const { ctx, ctx: { fase }, idLocal, emitir } = o;
@@ -419,7 +416,9 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   };
   let teclado: Teclado | null = null;
   const cancelarControles = () => { cliques.cancelar(); barra.soltar(); teclado?.soltarTudo(); movToque.soltarCorda(); };
+  const servico = o.chamarCargueiro ? { chamarCargueiro: o.chamarCargueiro } : {};
   const mochila = criarMochila({
+    ...servico,
     qualidade: ap.qualidade, reduzido: ap.movimentoReduzido, ...(o.jornada && { jornada: o.jornada }),
     ui, ctx, jogador, bus, emitir: miraPocao.emitir,
     ...(o.retornoDosPontos && { retornoDosPontos: o.retornoDosPontos }),
@@ -434,6 +433,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   hud.invocacoes.onclick = mochila.invocacoes;
   // Marco 9A: a loja abre sozinha com a janela da simulação; a mochila fecha para dar lugar a ela.
   const loja = criarLoja({
+    ...servico,
     ctx,
     estado: o.estado,
     jogador,

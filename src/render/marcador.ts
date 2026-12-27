@@ -28,6 +28,7 @@ export interface Marcador extends RelogioDaRetorta {
   /** 06/11/2026: a figura do acompanhante do ajuste (o pombo do Mágico). */
   acomp3d: Figura3d | null;
   /** Marco 37: o quadrinho do personagem 3D em tempo real (null: o atlas). */
+  carga?: Graphics;
   vivo: Sprite | null;
   /** Marco 32 (D-131): o modelo e a arma da figura 3D (o desenho do projétil das armas de arremesso). */
   dono3d: DonoDoProjetil | null;

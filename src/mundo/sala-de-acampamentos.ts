@@ -16,6 +16,7 @@ import { depositarNoBanco } from './banco';
 import { destinarDropDoSelo, largarDropDoSelo } from './loot-de-selo';
 import { bloqueada, CORES } from './barracas';
 import { calendarioDaVila, duracaoDoCiclo } from './ciclo';
+import { Cargueiros } from './cargueiro';
 import { enviarPeloEntregador, enviarRemessa, soltarLobos } from './entregador';
 import { aliadoDoEscudo, gastarDoAcampamento, manterDefesa, mexerNaFila, seloAtual } from './selos';
 import { ehMagiaDaFogueira, MAGIAS_DA_FOGUEIRA } from './magias-fogueira';
@@ -41,7 +42,6 @@ import type { FichaDoMundo } from './ficha-mundo';
 import type { AcampamentoDaFicha } from './acampamento-sala';
 import { locaisAcessiveis, acampamentosDaConta, gastarFragmentos, idaAoAcampamento, resumoDosAcampamentos } from './painel-acampamentos';
 import type { Presenca, OpcoesSalaMundo } from './sala-mundo';
-
 /** D-218: a conta de uma identidade (`conta#slot`; sem o slot, a identidade toda). */
 export const contaDe = (identidade: string): string => identidade.split('#')[0] ?? identidade;
 
@@ -55,6 +55,7 @@ export interface RegistroDeAcampamentos {
 export abstract class SalaDeAcampamentos extends SalaArena {
   protected proximoCheckpoint: number;
   private readonly chaveDaSala = Symbol();
+  protected readonly cargueiros: Cargueiros;
   private readonly acampados: Map<string, RegistroDeAcampamentos>;
   private readonly marcadoresEnviados = new WeakMap<Sessao, string>();
   protected readonly caixaSelecionada = new Map<string, { dono: string; objetoId: string; compartilhada: boolean }>();
@@ -68,6 +69,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     super(ctx, opcoes, estado);
     this.proximoCheckpoint = ticksDe(ctx.balance.mundo.checkpointS * 1000);
     this.acampados = opcoesMundo.acampados ?? new Map<string, RegistroDeAcampamentos>();
+    this.cargueiros = new Cargueiros(this.acampados, (e, a, dono) => this.permissaoDeCaixa(e, a, dono, false, false), opcoesMundo.gravarAcampamentosAusentes);
   }
 
   protected restaurarDoJogador(ficha: FichaDoMundo, e: Entidade, identidade: string): void {
@@ -467,19 +469,25 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     if (!a) return 'longe';
     const registro = this.acampados.get(sel.dono);
     if (registro?.salas.get(regiao.id) !== this.chaveDaSala) return 'longe';
+    const acesso = this.permissaoDeCaixa(e, a, sel.dono, sel.compartilhada, caixa.tipo === 'totem_acampamento');
+    if (!acesso) return 'sem_permissao';
+    sel.compartilhada = acesso.compartilhada;
+    if (acesso.compartilhada && a.compartilhado && !a.compartilhado.usuarios.includes(acesso.participante)) a.compartilhado.usuarios.push(acesso.participante);
+    return acesso;
+  }
+
+  private permissaoDeCaixa(e: Entidade, a: AcampamentoDaFicha, dono: string, compartilhada: boolean, totem: boolean) {
     const quem = chaveDoDono(e);
-    const propria = sel.dono === quem || this.mesmaConta(sel.dono, quem);
-    const totem = caixa.tipo === 'totem_acampamento';
+    const propria = dono === quem || this.mesmaConta(dono, quem);
     const vaga = this.vagaDaConta(a, e);
     if (!propria) {
-      const daParty = !!e.grupo && a.compartilhado?.grupo === e.grupo && this.salaDaParty().grupoAtual(sel.dono) === e.grupo;
-      if ((!vaga && !daParty) || !pode(a, vaga ?? quem, false, totem ? 'gestao' : 'bau')) return 'sem_permissao';
-      sel.compartilhada = true;
+      const daParty = !!e.grupo && a.compartilhado?.grupo === e.grupo && this.salaDaParty().grupoAtual(dono) === e.grupo;
+      if ((!vaga && !daParty) || !pode(a, vaga ?? quem, false, totem ? 'gestao' : 'bau')) return null;
+      compartilhada = true;
     }
-    if (sel.compartilhada && !a.compartilhado) return 'sem_permissao';
-    const participante = propria ? sel.dono : vaga ?? quem;
-    if (sel.compartilhada && a.compartilhado && !a.compartilhado.usuarios.includes(participante)) a.compartilhado.usuarios.push(participante);
-    return { a, propria, compartilhada: sel.compartilhada, totem, dono: sel.dono, participante, gere: pode(a, participante, propria, 'gestao') };
+    if (compartilhada && !a.compartilhado) return null;
+    const participante = propria ? dono : vaga ?? quem;
+    return { a, propria, compartilhada, totem, dono, participante, gere: pode(a, participante, propria, 'gestao') };
   }
 
   /** O aviso da caixa ou do totem (D-217: o totem leva a party). */

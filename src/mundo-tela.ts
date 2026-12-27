@@ -31,6 +31,7 @@ import { criarEntradaDaCena } from './ui/entrada-da-cena';
 import { faixaDeJogo, mostrarAviso } from './ui/aviso';
 import { criarAcampamentosELoot } from './ui/mundo-acampamentos-loot';
 import { montarCena, type Cena } from './ui/cena';
+import { painelCargueiro } from './ui/cargueiro';
 import { criarPaineisDaEconomia } from './ui/mundo-economia';
 import { abrirMapa, abrirPortal, abrirRetorno, criarFaixaDoLugar, textoDoAviso } from './ui/mundo-paineis';
 import { criarAnuncioDeChefe } from './ui/anuncio-chefe';
@@ -50,7 +51,6 @@ import { descidaDaTroca, mostrarDescida } from './ui/escada-tela';
 import type { CenaDoMundo } from './ui/cena-mundo';
 import { ENDERECO_DO_MENU } from './ui/menu';
 import { ligarDesempenhoNoMundo, medirTransporte, type MedidorDeDesempenho } from './ui/desempenho-mundo';
-
 // 09/11/2026 (D-144): 20 s (a sala nova pode estar nascendo: gerar a região leva tempo no servidor).
 const ESPERA_ENTRADA_MS = 20_000;
 /** Marco 41 (D-169): a cena nova aparece no máximo neste tempo, mesmo sem o personagem ou o chão prontos. */
@@ -79,7 +79,6 @@ function terrenoDe(id: string): ContextoSimulacao | null {
   terrenos.set(id, ctx);
   return ctx;
 }
-
 function botao(texto: string, fazer: () => void, classe = 'botao-menu'): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
@@ -88,7 +87,6 @@ function botao(texto: string, fazer: () => void, classe = 'botao-menu'): HTMLBut
   b.addEventListener('click', fazer);
   return b;
 }
-
 function voltarAoMenu(): HTMLAnchorElement {
   const a = document.createElement('a');
   a.className = 'link-menu';
@@ -96,7 +94,6 @@ function voltarAoMenu(): HTMLAnchorElement {
   a.textContent = t('mundo.voltar');
   return a;
 }
-
 function mostrarErro(raiz: HTMLElement, texto: string): void {
   const el = telaMundo(raiz, voltarAoMenu);
   const p = document.createElement('p');
@@ -104,7 +101,6 @@ function mostrarErro(raiz: HTMLElement, texto: string): void {
   p.textContent = texto;
   el.append(p);
 }
-
 /** A conta local do servidor sem nuvem (desenvolvimento): um id por aparelho. */
 function contaLocal(): string {
   try {
@@ -117,7 +113,6 @@ function contaLocal(): string {
     return 'aparelho';
   }
 }
-
 /** O token da conta: o da nuvem do build; sem nuvem, a conta local do servidor de desenvolvimento (null: sem login). */
 async function tokenDaConta(): Promise<string | null> {
   const nuvem = nuvemDoBuild();
@@ -434,6 +429,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     seguir: (nome) => { condutor.conduzir(nome ? { tipo: 'seguir', nome } : null); },
     seguindo: () => { const c = condutor.atual(); return c?.tipo === 'seguir' ? c.nome : null; },
   });
+  const cargueiro = painelCargueiro(ctx, enviarAcao);
   const economia = criarPaineisDaEconomia({
     abrirCampanha: () => { sino.abrirNaTaverna(); },
     ctx,
@@ -476,7 +472,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     }, enviar: enviarAcao, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada, abrirAmigos: social.abrirAmigos, abrirMissoes: () => { economia.abrirDiario(); } });
   const desmontar = () => {
     clearInterval(pollingParty.timer);
-    viagem.fechar(); relogio.destruir();
+    cargueiro.fechar(); viagem.fechar(); relogio.destruir();
     pararLaco?.();
     cena?.desmontar(); extras.destruir();
     cena = null;
@@ -555,6 +551,11 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       if (a.tipo === 'quadro') economia.quadro(a); else if (a.tipo === 'missoes') economia.missoes(a); else economia.mescla(a); // D-217
     } else if (a.tipo === 'remessaConcluida') {
       economia.fecharCaixa();
+    } else if (a.tipo === 'cargueiro') {
+      cargueiro.mostrar(a);
+    } else if (a.tipo === 'cargueiroSaiu') {
+      cargueiro.fechar();
+      if (a.taxa) avisar(`O Cargueiro foi atingido e fugiu! Taxa de ${a.taxa} de ouro. Saldo de ${a.saldo}.`, 6500);
     } else if (a.tipo === 'banco') {
       economia.banco(a);
     } else if (a.tipo === 'mercado') {
@@ -662,6 +663,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     acoesDaPausa: [{ rotulo: t('mundo.sairRotulo'), fazer: () => { sair.click(); } }],
     // Marco 38 (D-142): o mercado é uma loja só; o botão fecha a loja e pede os anúncios do reino.
     troca: troca?.cena ? { desvio: troca.cena.desvio(), teclas: troca.cena.teclas } : null,
+    chamarCargueiro: () => { enviarAcao({ a: 'cargueiro', op: 'chamar' }); },
     abrirAnuncios: () => {
       eu.enviarComando({ t: 'fecharLoja' });
       enviarAcao({ a: 'mercado', op: 'listar', pagina: 0, busca: '' });

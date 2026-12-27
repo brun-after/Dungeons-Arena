@@ -9,6 +9,7 @@ import { desenharAnelDaSobrecarga } from './anel-sobrecarga';
 import { giganteAgora, modeloDaForma } from './vivos/druida/modelo-da-forma';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
+import { cargaDoGoblin } from './npcs-mundo';
 import { pintarInvocacao } from './tom-dos-mortos';
 import { alfaDoCorpo, sumidoPara, topoDosRotulosEmVoo, type Acompanhante, type AjusteVisual } from './movimento-visual';
 export type { Acompanhante, AjusteVisual } from './movimento-visual';
@@ -123,6 +124,7 @@ export function desenharSilhueta(g: Graphics, arquetipo: Arquetipo, cor: number)
 
 /** A mesma escolha para a preparação e o desenho evita baixar a folha 2D do ator 3D. */
 export function modeloVivoDe(e: Entidade, modelo: string, tick: number): string {
+  if (e.invocacao?.cargueiro) return 'cargueiro';
   if (e.bonecoAte) return modelo;
   const chefe = e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null;
   return chefe ?? modeloDaForma(e, tick) ?? chaveDaSkin(e.aparencia?.skin, modelo) ?? modelo;
@@ -390,6 +392,7 @@ export class CamadaEntidades {
       atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido); // Marco 43 (D-177)
       // 15/11/2026 (D-179): os mortos do Necromante jogador ficam todos no mesmo vermelho (render/tom-dos-mortos.ts).
       const tintaInv = tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta);
+      if (e.invocacao?.cargueiro) cargaDoGoblin(m, iso, m.angulo, !!m.vivo?.visible);
       pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], tintaInv, e.preset === 'esqueleto_do_ossuario', ajuste?.pedra === true);
       // 12/12/2026: na cena 3D o sprite do vivo é vazio; a tinta (a dos mortos, a da pedra, a da afinidade) e a
       // transparência (o furtivo, o escuro) vão para o ator (cena3d/vivos3d.ts).

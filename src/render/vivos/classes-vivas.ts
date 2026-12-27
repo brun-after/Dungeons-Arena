@@ -3,6 +3,7 @@
 // (elenco-vivo.ts) servir ao atlas do palco vivo e à cena 3D do protótipo. Ali, as criaturas de Filo também entram
 // pela chave `filo:<modelo>` (só a cena 3D pede).
 
+import { vesteCargueiro } from './cargueiro';
 import { alvorada, ambulante, banqueiro, mensageiro } from './trajes-npcs';
 import { ALTURA_MAGO } from '../altura-golem';
 import * as THREE from 'three';
@@ -112,6 +113,8 @@ export const CLASSES: Record<string, Classe> = {
   alquimista: { ...classe('alquimista', 1.12, { ...HUMANO, golpe: 'OverhandThrow' }), veste: montarRetorta },
   // Marco 63 (23/12/2026, D-239): o Artífice, o mesmo corpo humano com o avental de oficina e as lentes na testa.
   tecnoartifice: { ...classe('alquimista', 1.12, MAGIA), veste: oficina, tingir: { Peasant: 0x8a6a78, Hair: 0x6a3a2a } },
+  cargueiro: { ...classe('mago', .88, HUMANO), largura: 1.14, veste: vesteCargueiro,
+    tingir: { Superhero: 0x94bb50, Regular: 0x94bb50, Peasant: 0x743621 } },
   ...FERAS,
   ...Object.fromEntries(COMBINACOES.flatMap(({ corpo, doador }) => [false, true].map((magico) => [chaveDaQuimera(corpo, doador) + (magico ? SUFIXO_MAGICO : ''), {
     glb: 'aventureiro', ...porteDaQuimera(corpo), clipes: HUMANO, arma: null, postura: posturaDaQuimera(corpo, doador),

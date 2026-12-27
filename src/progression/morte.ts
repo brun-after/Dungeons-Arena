@@ -330,7 +330,7 @@ function penalizar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, said
   const xpAntes = e.xp;
   const niveis = perderXp(e, ctx, p.xp, p.perdeNivel);
   const pct = inteiro(estado.rng, p.ouroPctMin, p.ouroPctMax);
-  const ouro = Math.floor((e.bolsa.ouro * pct) / 100);
+  const ouro = Math.floor((Math.max(0, e.bolsa.ouro) * pct) / 100);
   e.bolsa.ouro -= ouro;
   saida.push({ t: 'penalidadeMorte', tick: estado.tick, id: e.id, xp: niveis > 0 ? p.xp : xpAntes - e.xp, ouro, niveis });
 }
