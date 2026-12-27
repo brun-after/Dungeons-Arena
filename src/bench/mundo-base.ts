@@ -87,12 +87,14 @@ export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
     i++;
   }
   // 24/12/2026 (D-243): `&chefes=sino_haldora,sino_vaelthor` põe essas criaturas, paradas, em filas de cinco (de lado na
-  // tela) em volta do jogador, para conferir o modelo na luz e na escala do jogo.
+  // tela) em volta do jogador, para conferir o modelo na luz e na escala do jogo. `&nivel=N` dá o nível delas (o porte dos
+  // dragões muda com ele) e `&vao=N`, as células entre uma e outra (D-256).
+  const nivelDosChefes = Math.min(100, Math.max(1, Number(params.get('nivel')) || 3)), vao = Math.min(8, Math.max(2, Number(params.get('vao')) || 2));
   for (const [i, idChefe] of (params.get('chefes') ?? '').split(',').filter(Boolean).slice(0, 12).entries()) {
     const preset = conteudo.presets.get(idChefe);
     if (!preset) continue;
     const fundo = Math.floor(i / 5) * 4 - 3;
-    const m = criarInimigo(preset, `bench-chefe-${i}`, Math.round(x) + (i % 5 - 2) * 2 + fundo, Math.round(y) - (i % 5 - 2) * 2 + fundo, ctx.balance, { nivel: 3 });
+    const m = criarInimigo(preset, `bench-chefe-${i}`, Math.round(x) + (i % 5 - 2) * vao + fundo, Math.round(y) - (i % 5 - 2) * vao + fundo, ctx.balance, { nivel: nivelDosChefes });
     m.controlador = 'remoto';
     estado.entidades.push(m);
   }

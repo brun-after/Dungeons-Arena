@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.49 · **Data:** 27/12/2026
+**Versão:** 0.50 · **Data:** 27/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -64,6 +64,10 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   uso ganha. O X nasce perto, entre ele e o alvo em combate ou no rumo do mouse fora dele (`lugarDoEspelho`); o véu é
   `cena3d/veu-do-espelho3d.ts`, sobre o arco de `render/arqueiro/espelho.ts` (`&espelho=1&giro=todos`). A recarga espera as
   pontas da corda (`combat/flechas.ts`): quem as tira passa por `largarPontas`, nunca apaga `flechasProntas` direto.
+- **Dragões de Filo** (D-256): o corpo é uma pele só sobre um esqueleto (`render/vivos/filo/dragao/`); o que distingue cada um é
+  dado em `vestes.ts`, nunca `if` por dragão. A altura que se vê é a de `balance.dragoes`, por `porteDoDragao`; mudou o modelo,
+  acerte `alturaAtlas` e regere os atlas (`npx tsx tools/sprites/render.ts --so dragao_…`). Conferir em
+  `?bench=mundo&chefes=dragao_fogo,dragao_gelo&nivel=1&vao=3`.
 - **Tudo vira flecha** (D-251): o golpe da arma na mão do Arqueiro é o derivado `arremesso_<golpe>`, criado de
   `armas.json → arremesso`; pergunte por `golpeNasMaosDe`, nunca pela classe. Só armas de perto, cajados (aura, de ponta para o
   alvo, com a arma na mão) e tomos (flecha) mudam. Desenho em `render/arqueiro/`, um só para o 3D e o 2D; conferir em

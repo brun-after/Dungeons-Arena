@@ -14,10 +14,16 @@ const numeros = (v: string | null, padrao: number[]): number[] => {
   return lidos.length > 0 ? lidos : padrao;
 };
 
-function posesDe(v: string | null): { estado: EstadoPersonagem; fracao: number }[] {
+/** O segundo e o terceiro golpe são variações do golpe (as criaturas alternam os três a cada ataque). */
+const VARIANTES: Readonly<Record<string, number>> = { golpe2: 1, golpe3: 2 };
+
+/** A fração vira o relógio do golpe no jogo: até a metade, a carga; depois, a volta. */
+const relogioDoGolpe = (f: number, variacao: number) => ({ preparo: f < 0.5 ? f * 2 : null, desdeMs: f < 0.5 ? null : (f - 0.5) * 1200, comPreparo: true, variacao });
+
+function posesDe(v: string | null): { nome: string; estado: EstadoPersonagem; variacao: number; fracao: number }[] {
   return (v ?? 'parado:0').split(',').filter(Boolean).map((p) => {
-    const [estado = 'parado', fracao = '0'] = p.split(':');
-    return { estado: estado as EstadoPersonagem, fracao: Math.min(1, Math.max(0, Number(fracao) || 0)) };
+    const [nome = 'parado', fracao = '0'] = p.split(':'), variacao = VARIANTES[nome] ?? 0;
+    return { nome, estado: variacao ? 'golpe' : nome as EstadoPersonagem, variacao, fracao: Math.min(1, Math.max(0, Number(fracao) || 0)) };
   });
 }
 
@@ -35,12 +41,12 @@ export async function iniciarBenchChefes(raiz: HTMLElement, params: URLSearchPar
     const fila = document.createElement('div');
     fila.style.cssText = 'display:flex;gap:6px;margin-bottom:6px';
     raiz.append(fila);
-    for (const { estado, fracao } of poses) for (const giro of giros) {
+    for (const { nome, estado, variacao, fracao } of poses) for (const giro of giros) {
       const celula = document.createElement('figure');
       celula.style.cssText = 'margin:0;text-align:center';
       const rotulo = document.createElement('figcaption');
-      rotulo.textContent = `${id} ${estado} ${String(fracao)}`;
-      const pedido = pedidoVivo(`b:${id}`, chaveDoChefe(id) ?? id, null, null, estado, fracao * 1000, fracao, Math.PI / 2);
+      rotulo.textContent = `${id} ${nome} ${String(fracao)}`;
+      const pedido = pedidoVivo(`b:${id}`, chaveDoChefe(id) ?? id, null, null, estado, fracao * 1000, fracao, Math.PI / 2, variacao ? relogioDoGolpe(fracao, variacao) : undefined);
       const inicio = performance.now();
       const canvas = await palco.retrato(pedido, Math.round(lado * 1.15), lado, giro);
       rotulo.dataset.ms = String(Math.round(performance.now() - inicio));

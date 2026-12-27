@@ -295,7 +295,7 @@ export class CamadaEntidades {
       const porte=ehDragao(e.invocacao?.modeloOriginal ?? e.preset)?porteDoDragao(e.nivel,ctx.balance):null;
       const general = e.arquetipo === 'boss' && ctx.conteudo.presets.get(e.preset)?.general;
       const porteBase = general ? (e.preset === 'slime' ? 2.6 : 1.85) : e.arquetipo === 'boss' ? 1.35 : 1;
-      const escala = porte ? porte.altura / ctx.balance.dragoes.alturaMin : porteBase * escalaDoNivel(e);
+      const escala = porte ? porte.anel : porteBase * escalaDoNivel(e);
       m.escalaAtlas=(porte?.escala??escala)*(giganteAgora(e, estado.tick) ? escalaDoGigante(ctx, e) : 1); // 13/12/2026: pelo nível
       if(m.escala!==escala){m.escala=escala;m.chaoDesenhado='';m.silhueta.scale.set(escala);m.seta.scale.set(escala);}
       const dx = e.px - m.ultimoX;

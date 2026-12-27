@@ -141,7 +141,8 @@ export class ElencoVivo {
     const classe = Object.hasOwn(CLASSES, modelo) ? CLASSES[modelo] : undefined;
     if (classe?.proc) {
       // 25/12/2026 (D-245): as comuns de O Último Sino chegam em bando e também saem com menos segmentos que no atlas.
-      const leve = /^(forma[:_]|sino_)/.test(modelo);
+      // 27/12/2026 (D-256): e os dragões, que levam no jogo cerca de metade dos triângulos do retrato.
+      const leve = /^(forma[:_]|sino_|chefe:dragao_)/.test(modelo);
       if (leve) definirDetalhe(this.detalhe);
       try {
         const { grupo, animacoes } = classe.proc();
