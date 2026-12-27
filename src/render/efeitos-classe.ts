@@ -149,7 +149,8 @@ export class EfeitosDeClasse {
         if (f !== null && f >= 0.5) p.emitir('furia_meia', onde.x, onde.y, corDaFuria(f, false));
       }
       const t = e.encarnacao ? this.o.transformacao(e, estado.tick) : null;
-      if (t && this.vez(`trans:${e.id}`, agoraMs, INTERVALO_TRANSFORMACAO_MS[t.estagio] ?? 120)) {
+      // 27/12/2026 (D-255): na cena 3D, a matéria que escapa do corpo é de cena3d/voo/corpo-tomado3d.ts.
+      if (t && !this.o.mundo3d && this.vez(`trans:${e.id}`, agoraMs, INTERVALO_TRANSFORMACAO_MS[t.estagio] ?? 120)) {
         this.alternar = 1 - this.alternar;
         const el = t.b && this.alternar === 1 ? t.b : t.a;
         p.emitir(`trans_${el}`, onde.x, onde.y, this.o.corElemento(el));

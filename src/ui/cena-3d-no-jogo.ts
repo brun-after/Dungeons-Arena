@@ -7,6 +7,8 @@
 
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
+import type { Barramento } from '../core/events';
+import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { temaDaFase } from '../combat/clima';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import type { Camera } from '../render/camera';
@@ -31,6 +33,8 @@ export interface MeiosDaCena3d {
   palco: Palco;
   camera: Camera;
   ctx: ContextoSimulacao;
+  /** 27/12/2026 (D-255): os eventos que a cena 3D escuta (como acabou cada tiro). */
+  bus?: Barramento<EventosDaSimulacao>;
   atlas: DesenhoDoAtlas | null;
   escalaSolo: number;
   resolucao: () => number;
@@ -58,6 +62,7 @@ export function montarCena3dNoJogo(m: MeiosDaCena3d): Cena3dNoJogo {
   const cena = criarCenaJogo3d({ fontesOcultas: m.fontesOcultas, host: m.host, ctx: m.ctx, balance: m.ctx.balance, regioes, projecao: () => m.camera.projecaoAtual, escalaSolo: m.escalaSolo, resolucao: m.resolucao, reduzido: m.reduzido ?? (() => false), sombras, quebraveis: m.ctx.modo.objetosDeFase ? new Set(m.ctx.balance.quebraveis.tipos) : new Set<string>(),
     // 14/12/2026 (D-226): o chão da entrega pelo elemento da skill (a runa vence); o físico vira terra.
     materiaDoSolo: (s) => { const h = resolverHabilidade(m.ctx, s.chave); const e = h ? h.runa ?? h.elemento : null; return !e || e === 'fisico' ? 'terra' : e; } });
+  if (m.bus) cena.voos.ligar(m.bus);
   // No desenvolvimento e nos benchmarks: a cena à mão no console (diagnóstico, contagens da medida).
   let destruida = false;
   const diagnostico = globalThis as { cena3dJogo?: CenaJogo3d };

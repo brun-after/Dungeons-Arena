@@ -18,10 +18,15 @@ export interface CorpoNoMundo {
   armaNaMao: ArmaNaMao;
 }
 
-/** De onde as fitas saem e a meia largura de cada uma (células). */
+/**
+ * De onde as fitas saem e a meia largura de cada uma (células). 27/12/2026 (D-255): eram nove, largas e cheias, e juntas viravam
+ * um tubo que tapava o chão; agora são seis, finas, transparentes e com vãos, e dá para ver quem está atrás.
+ */
 const FIOS: readonly (readonly [string, number])[] = [
-  ['spine_03', 0.17], ['pelvis', 0.15], ['upperarm_l', 0.1], ['upperarm_r', 0.1], ['lowerarm_l', 0.07], ['lowerarm_r', 0.07], ['thigh_l', 0.09], ['calf_r', 0.08], ['calf_l', 0.07],
+  ['spine_03', 0.13], ['pelvis', 0.11], ['lowerarm_l', 0.055], ['lowerarm_r', 0.055], ['calf_r', 0.06], ['calf_l', 0.055],
 ];
+const ALFA_DO_RASTRO = 0.42;
+const RALO = 0.6;
 const OMBROS: readonly (readonly [string, number])[] = [['upperarm_l', 0.09], ['upperarm_r', 0.09], ['pelvis', 0.1]];
 /** Quanto a fita da Técnica fica no ar: o mesmo tempo em que o rastro ainda pega alguém. */
 const NO_AR_MS = 4000;
@@ -124,13 +129,13 @@ export class Posturas3d {
   private rastro(e: Entidade, materia: MateriaMarcial, forca: number, anda: number): void {
     const { f } = this, s = sorte(e.id);
     for (const [i, [osso, largura]] of FIOS.entries()) {
-      if ((f.reduzido && i > 3) || (anda < 0.05 && !osso.startsWith('lowerarm'))) continue;
+      if ((f.reduzido && i > 2) || (anda < 0.05 && !osso.startsWith('lowerarm'))) continue;
       const p = this.corpo.osso(e.id, osso, this.p);
-      if (p && forca > 0.05) f.fitas.puxar(`${e.id}/${osso}`, p, materia, largura * (0.45 + 0.55 * forca) * (0.55 + 0.45 * anda), 450 + (NO_AR_MS - 450) * anda, (s + i * 0.137) % 1);
+      if (p && forca > 0.05) f.fitas.puxar(`${e.id}/${osso}`, p, materia, largura * (0.45 + 0.55 * forca) * (0.55 + 0.45 * anda), 450 + (NO_AR_MS - 450) * anda, (s + i * 0.137) % 1, ALFA_DO_RASTRO, RALO);
     }
-    if (forca < 0.3 || !f.vez(`pele/${e.id}`, 95)) return;
+    if (forca < 0.3 || !f.vez(`pele/${e.id}`, 190)) return;
     const osso = FIOS[Math.floor(f.sopros.acaso() * 6)]?.[0] ?? 'spine_03', p = this.corpo.osso(e.id, osso, this.p);
-    if (p) f.sopros.soltar({ x: p.x + 0.14 * (f.sopros.acaso() - 0.5), y: p.y + 0.05, z: p.z + 0.14 * (f.sopros.acaso() - 0.5), materia, vidaMs: 850, de: 0.15, ate: 0.44, alfa: 0.62 * forca });
+    if (p) f.sopros.soltar({ x: p.x + 0.14 * (f.sopros.acaso() - 0.5), y: p.y + 0.05, z: p.z + 0.14 * (f.sopros.acaso() - 0.5), materia, vidaMs: 850, de: 0.12, ate: 0.36, alfa: 0.34 * forca });
   }
 
   /** O Impulso: o ar comprimido na frente, a poeira que fica e, sem a Técnica, as fitas curtas dos ombros. */

@@ -19,6 +19,7 @@ import { ensaioDaChegada } from './ensaio-chegada';
 import { ensaioDoArtifice } from './ensaio-artifice';
 import { ensaioDoDruida } from './ensaio-druida';
 import { ensaioDoGuerreiro } from './ensaio-guerreiro';
+import { ensaioDeSkills } from './ensaio-skills';
 
 export interface MundoLocal {
   regiao: string;
@@ -101,6 +102,7 @@ export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
   const arqueiro = ensaioDoArqueiro(estado, ctx, conteudo, jogador, params); // 26/12/2026 (D-251)
   const druida = arqueiro ? null : ensaioDoDruida(estado, ctx, conteudo, jogador, params); // 26/12/2026 (D-248): os dois leem `armas`
   const guerreiro = ensaioDoGuerreiro(estado, ctx, conteudo, jogador, params); // 26/12/2026 (D-254)
+  const skills = ensaioDeSkills(estado, ctx, conteudo, jogador, params); // 26/12/2026 (D-255): `&ensaia=lanca_errante`
   const fila: Comando[] = [];
   const passeio = params.get('passeio') === '1';
   const centro = { x: Math.min(ctx.fase.largura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, x)), y: Math.min(ctx.fase.altura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, y)) };
@@ -115,13 +117,14 @@ export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
     fila,
     passo: (dtMs, aoEvento) => {
       eventos.length = 0;
-      if (arqueiro?.parado() || guerreiro?.parado()) return;
+      if (arqueiro?.parado() || guerreiro?.parado() || skills?.parado()) return;
       chegadas?.();
       const comandos: ComandoDoTick[] = fila.splice(0).map((cmd) => ({ tick: estado.tick, entidadeId: jogador.id, cmd }));
       if (artifice) comandos.push(...artifice());
       if (druida) comandos.push(...druida());
       if (arqueiro) comandos.push(...arqueiro.comandos());
       if (guerreiro) comandos.push(...guerreiro.comandos());
+      if (skills) comandos.push(...skills.comandos());
       simular(estado, ctx, comandos, eventos, dtMs);
       saidas?.(eventos);
       if (passeio) {
