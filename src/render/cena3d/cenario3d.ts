@@ -14,6 +14,7 @@ import { ehFlora } from '../procedural/folhagem';
 import { modeloProcedural } from '../procedural/procedurais';
 import { RECEITAS_CENARIO } from '../procedural/receitas-cenario';
 import type { Receita } from '../procedural/receita';
+import { parar } from './parados';
 
 const URLS = import.meta.glob<string>('../../assets/cenario/*.webp', { eager: true, query: '?url', import: 'default' });
 const BLOCO = 16;
@@ -199,7 +200,7 @@ export function criarModelosDoCenario() {
 
 export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: number, y: number) => number, sombras: boolean, itens = itensDoCenario(fase, fase.cenario ?? []), compartilhados?: ReturnType<typeof criarModelosDoCenario>, ocultas?: import('../fontes-ocultas').FontesOcultas, dx = 0, dy = 0): Cenario3d | null {
   if (itens.length === 0) return null;
-  const grupo = new THREE.Group();
+  const grupo = parar(new THREE.Group());
   grupo.name = 'cenario-3d';
   cena.add(grupo);
   const biblioteca = compartilhados ?? criarModelosDoCenario();
@@ -249,7 +250,7 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
           s.center.set(m.centroX, m.centroY);
           s.scale.set(m.largura * it.escala, m.altura * it.escala, 1);
           s.position.set(it.x + 0.5, altura(it.x, it.y), it.y + 0.5);
-          grupo.add(s);
+          grupo.add(parar(s));
           objetos.push(s);
           if (it.natural) fontes.set(s, [it]);
         }
@@ -273,7 +274,7 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
         });
         im.instanceMatrix.needsUpdate = true;
         im.computeBoundingSphere();
-        grupo.add(im);
+        grupo.add(parar(im));
         objetos.push(im);
         if (lista.some(it => it.natural)) fontes.set(im, lista);
         instancias += lista.length;

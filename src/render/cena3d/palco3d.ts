@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { ambiente3d } from './ambiente3d';
 import { direcaoDaCamera, meiaVista } from './escala';
+import { parar } from './parados';
 import { TETO_DPR } from '../stage';
 import { CELULA_PX } from '../camera-calculo';
 
@@ -62,6 +63,8 @@ export function criarPalco3d(host: HTMLElement, zoom = 1, embaixo = false): Palc
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.setClearColor(0x05060a, 1);
   const cena = new THREE.Scene();
+  // 27/12/2026 (D-257): a raiz não anda. Refeita a cada desenho, ela obrigava a cena inteira a se refazer (parados.ts).
+  parar(cena);
   // O reflexo de ambiente do palco vivo (os metais e o couro das armaduras ficam pretos sem ele).
   const ambiente = ambiente3d(renderer);
   cena.environment = ambiente;

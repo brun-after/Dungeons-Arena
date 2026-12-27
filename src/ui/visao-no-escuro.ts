@@ -14,10 +14,16 @@ import { relacao } from '../modos/relacao';
 import { naSombra } from '../world/camuflagem';
 import { agoraDoMundo } from './hora-do-mundo';
 
+let ultimo: { instante: number; ciclo: unknown; escuro: number } = { instante: Number.NaN, ciclo: null, escuro: 0 };
+
 /** O escuro (0 a 1) da hora, pela hora deste aparelho (o mesmo na região inteira). */
 export function escuroAqui(ctx: ContextoSimulacao): number {
   if (!ctx.fase.exterior) return 0;
-  return escuroDoLugar(horaDoMundo(agoraDoMundo(), ctx.balance.mundo.ciclo), 0, false);
+  // 27/12/2026 (D-257): perguntado por inimigo, várias vezes por quadro. A resposta vale por 50 ms, um passo que não se vê
+  // num dia de muitos minutos.
+  const agora = agoraDoMundo(), instante = Math.floor(agora / 50), { ciclo } = ctx.balance.mundo;
+  if (instante !== ultimo.instante || ciclo !== ultimo.ciclo) ultimo = { instante, ciclo, escuro: escuroDoLugar(horaDoMundo(agora, ciclo), 0, false) };
+  return ultimo.escuro;
 }
 
 type RegrasDaVisao = ContextoSimulacao['balance']['mundo']['tocha'];
@@ -39,11 +45,10 @@ export function visaoNoEscuro(r: RegrasDaVisao, escuro: number, comLuz: boolean)
  */
 export function alfaNoEscuro(ctx: ContextoSimulacao, estado: EstadoJogo, eu: Entidade | undefined, e: Entidade, escuro?: number): number {
   if (!eu || e.id === eu.id || !ctx.fase.exterior) return 1;
-  if (relacao(eu, e, ctx.modo) !== 'hostil') return 1;
   const r = ctx.balance.mundo.tocha;
   // Pela posição do corpo, não pela célula: quem anda aparece e some aos poucos.
   const d = Math.hypot(e.px - eu.px, e.py - eu.py);
-  if (d <= r.visaoSemTocha) return 1;
+  if (d <= r.visaoSemTocha || relacao(eu, e, ctx.modo) !== 'hostil') return 1;
   const daHora = escuro ?? escuroAqui(ctx);
   const n = daHora < 1 && naSombra(ctx.fase, e.x, e.y, ctx.balance.mundo.noite.camuflagem) ? 1 : daHora;
   if (n <= 0) return 1;

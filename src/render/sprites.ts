@@ -15,7 +15,7 @@ import { alfaDoCorpo, sumidoPara, topoDosRotulosEmVoo, type Acompanhante, type A
 export type { Acompanhante, AjusteVisual } from './movimento-visual';
 import { FormaEspectral } from './forma-espectral';
 import { PosturasElementais } from './posturas-elementais';
-import { desenharDestaqueProprio } from './destaque-proprio'; import { desenharPorteDoNivel, escalaDoNivel, tintaDoNivel } from './porte-nivel';
+import { desenharDestaqueProprio } from './destaque-proprio'; import { desenharPorteDoNivel, escalaDoNivel, grauDoNivel, tintaDoNivel } from './porte-nivel';
 import { ehDragao, porteDoDragao } from '../world/porte-dragoes';
 import { tipoEm } from '../world/fase';
 import type { Elemento } from '../combat/elementos';
@@ -234,7 +234,7 @@ export class CamadaEntidades {
     if (runa) raiz.addChild(runa);
     this.camada.addChild(raiz);
     return {
-      raiz, corpo, formaEspectral: new FormaEspectral(corpo), posturas: new PosturasElementais(corpo, raiz), sobre, chao, silhueta, seta, figura3d: null, acomp3d: null, vivo: null, dono3d: null, morteDesdeMs: -1, barras, aneis, indicador, runa, runaDesenhada: '', cor,
+      raiz, corpo, formaEspectral: new FormaEspectral(corpo), posturas: new PosturasElementais(corpo, raiz), sobre, chao, silhueta, seta, figura3d: null, acomp3d: null, vivo: null, dono3d: null, morteDesdeMs: -1, barras, aneis, indicador, runa, runaDesenhada: '', barrasDesenhadas: '', aneisDesenhados: '', cor,
       angulo: 0, sentido: 1, ultimoX: e.px, ultimoY: e.py, visualX: Number.NaN, visualY: Number.NaN,
       andandoAteMs: 0, acaoId: null, ataqueDesdeMs: -Infinity, lancada: null, anguloAcao: 0, golpe: null, chaveGolpe: '', golpes: 0, conjuraMs: 0, fisico: false, preparoAcao: null, puxada: 0, brilho: 0, corRastro: COR_ACO, dePerto: false, arco: null, runaGolpe: null, escala, escalaAtlas: escala, topo: -RAIO * escala, achatamento: 1, chaoDesenhado: '',
     };
@@ -408,16 +408,19 @@ export class CamadaEntidades {
       m.indicador.alpha = forcaDoIndicador(e, estado.tick);
       m.indicador.position.set(0, m.topo - 16);
       const anelVida = anelDeVida(e, estado);
-      this.desenharAneis(m, e, estado, controle === e, controle?.alvoSelecionado === e.id ? (controle.alvoTravado ? 'travado' : 'auto') : null, anelVida, transformacaoDe(ctx, e, tickVisual)); // D-225: o anel da sobrecarga
+      // 27/12/2026 (D-257): quem não aparece (o escuro, dentro de casa) não refaz os anéis nem as barras.
+      const aVista = m.raiz.visible && m.raiz.alpha > 0;
+      if (aVista) this.desenharAneis(m, e, estado, controle === e, controle?.alvoSelecionado === e.id ? (controle.alvoTravado ? 'travado' : 'auto') : null, anelVida, transformacaoDe(ctx, e, tickVisual)); // D-225: o anel da sobrecarga
       // 01/11/2026: ondulações identificam o nado; a sombra de chão desaparece.
       const nadando = !e.morto && !ajuste?.alturaPx && tipoEm(ctx.fase, e.x, e.y) === 'agua'; // no ar, sem ondas
       m.chao.visible = !nadando;
-      if (nadando) {
+      if (nadando && aVista) {
+        m.aneisDesenhados = '';
         const pulso = reduzido ? 0.5 : (agoraMs % 1200) / 1200;
         const r = RAIO * m.escala * (1 + pulso);
         m.aneis.ellipse(0, 0, r, r * m.achatamento).stroke({ width: 2, color: 0xb7ebf4, alpha: 0.7 * (1 - pulso) });
       }
-      this.desenharBarras(m, e, tickVisual, e.id === this.o.idLocal, anelVida === null);
+      if (aVista) this.desenharBarras(m, e, tickVisual, e.id === this.o.idLocal, anelVida === null);
       if (corpoVisivel) this.inspecao.registrar(estado, ctx, local, m, e, larguraDaBarra(m), RAIO * m.escala);
       if (m.runa) this.desenharRunaDe(m, e, coresRunas?.get(e.id) ?? null); atualizarMarcaDoChefe(m.sobre, m.topo, m.achatamento, m.escala, e, ctx, agoraMs, reduzido); // D-211 o destaque do chefe
     }
@@ -665,8 +668,19 @@ export class CamadaEntidades {
   }
 
   private desenharAneis(m: Marcador, e: Entidade, estado: EstadoJogo, proprio: boolean, selecao: 'auto' | 'travado' | null, anelVida: ReturnType<typeof anelDeVida>, t: TransformacaoVisual | null): void {
-    const g = m.aneis.clear();
     const k = m.achatamento;
+    // Marco 8A: marcador do status mais importante (negativo antes de positivo), na cor do registro.
+    const status = e.morto ? [] : efeitosAtivos(e, estado.tick).filter((d) => d.ehStatus);
+    const principal = status.find((d) => !d.positivo) ?? status[0];
+    const golpes = e.invocacao?.avatar ? e.invocacao.golpesRestantes : 0;
+    // 27/12/2026 (D-257): só o que anima (as brasas e a coroa dos graus altos, a aura do jogador, a sobrecarga) se refaz a
+    // cada quadro. O arco da vida muda de fio em fio de cabelo: passos de 1/512 da volta.
+    const anima = !e.morto && (proprio || grauDoNivel(e) >= 3) || !!t;
+    const chave = anima ? '' : [k, m.escala, selecao, anelVida && `${Math.round(anelVida.fracao * 512)}:${anelVida.cor}:${anelVida.alpha.toFixed(2)}`,
+      e.invocacao ? (e.invocacao.dominado ? 2 : 1) : 0, golpes, e.morto ? 0 : grauDoNivel(e), principal ? `${principal.cor}:${m.topo}` : ''].join('|');
+    if (chave && chave === m.aneisDesenhados) return;
+    m.aneisDesenhados = chave;
+    const g = m.aneis.clear();
     desenharPorteDoNivel(g, e, m.escala, k, m.topo, this.o.reduzido() ? 0 : performance.now()); if (proprio && !e.morto) desenharDestaqueProprio(g, RAIO * 1.15 * m.escala, k, this.o.reduzido() ? 0 : performance.now()); // D-135 o grau do nível; D-203 a aura do jogador.
     const anel = (r: number) => g.ellipse(0, 0, r, r * k);
     if (t && this.o.corElemento) desenharAnelDaSobrecarga(g, e, RAIO * 1.15 * m.escala + 11, k, { estagiosPct: t.estagiosPct, cor: this.o.corElemento, segundo: t.b, agoraMs: performance.now(), reduzido: this.o.reduzido() });
@@ -691,11 +705,7 @@ export class CamadaEntidades {
     else if (e.invocacao?.dominado) anel(RAIO * 1.15 * m.escala + 3).stroke({ width: 2, color: 0x8e44ad, alpha: 0.95 });
     // Marco 10A-3: invocação com anel verde-azulado; avatar mostra os golpes que ainda aguenta.
     else if (e.invocacao) anel(RAIO * 1.15 * m.escala + 3).stroke({ width: 1.5, color: 0x1abc9c, alpha: 0.9 });
-    const golpes = e.invocacao?.avatar ? e.invocacao.golpesRestantes : 0;
     for (let i = 0; i < golpes; i++) g.rect(-golpes * 4 + i * 8 + 1, RAIO * k * m.escala + 6, 6, 6).fill(0xf1c40f).stroke({ width: 1, color: 0x000000 });
-    // Marco 8A: marcador do status mais importante (negativo antes de positivo), na cor do registro.
-    const status = e.morto ? [] : efeitosAtivos(e, estado.tick).filter((d) => d.ehStatus);
-    const principal = status.find((d) => !d.positivo) ?? status[0];
     if (principal) {
       const largura = larguraDaBarra(m);
       g.circle(largura / 2 + 7, m.topo - 6, 5).fill(Number.parseInt(principal.cor.slice(1), 16)).stroke({ width: 1, color: 0x000000 });
@@ -703,11 +713,18 @@ export class CamadaEntidades {
   }
 
   private desenharBarras(m: Marcador, e: Entidade, tickVisual: number, proprio: boolean, mostrarVida: boolean): void {
+    const largura = larguraDaBarra(m);
+    const fracaoHp = e.hp / Math.max(1, e.hpMax);
+    const fracaoMana = proprio ? e.mana / Math.max(1, e.manaMax) : 0;
+    // 27/12/2026 (D-257): a altura é do gráfico, não do traço, e o desenho só muda com os números (conjurando, todo quadro).
+    m.barras.y = m.topo - 8;
+    const chave = e.morto ? 'morto' : e.acao ? '' : `${largura}|${proprio ? 1 : 0}|${mostrarVida ? fracaoHp : '-'}|${fracaoMana}`;
+    if (chave && chave === m.barrasDesenhadas) return;
+    m.barrasDesenhadas = chave;
     const g = m.barras.clear();
     if (e.morto) return;
-    const largura = larguraDaBarra(m);
     const x = -largura / 2;
-    let y = m.topo - 8;
+    let y = 0;
 
     // Barra de conjuração: a telegrafia que dá ao oponente a chance de reagir (§1.3, §2.15).
     if (e.acao) {
@@ -719,13 +736,12 @@ export class CamadaEntidades {
 
     if (!mostrarVida) return;
     // Marco 31 (D-130): a moldura escura com borda de metal gasto e um brilho no alto da barra (volume).
-    const fracaoHp = e.hp / Math.max(1, e.hpMax);
     g.rect(x - 1, y - 1, largura + 2, proprio ? 9 : 6).fill({ color: 0x0b0a0d, alpha: 0.85 }).stroke(proprio ? { width: 1.5, color: 0xf5c542, alpha: 0.95 } : { width: 1, color: 0x5a5046, alpha: 0.7 }); // D-203: a sua, dourada
     g.rect(x, y, largura * fracaoHp, 4).fill(corDoHp(fracaoHp));
     g.rect(x, y, largura * fracaoHp, 1).fill({ color: 0xffffff, alpha: 0.25 });
     if (proprio) {
       y += 5;
-      g.rect(x, y, largura * (e.mana / Math.max(1, e.manaMax)), 2).fill(0x5dade2);
+      g.rect(x, y, largura * fracaoMana, 2).fill(0x5dade2);
     }
   }
 

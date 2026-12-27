@@ -731,8 +731,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       terreno?.prepararVistas([]);
       paineisParty.limpar();
       if (zoomAntesParty !== null) { camera.zoom = zoomAntesParty; zoomAntesParty = null; }
-      if (palco.largura() !== host.clientWidth || palco.altura() !== host.clientHeight) {
-        palco.app.renderer.resize(host.clientWidth,host.clientHeight);
+      if (palco.largura() !== palco.doHost.largura || palco.altura() !== palco.doHost.altura) {
+        palco.app.renderer.resize(palco.doHost.largura, palco.doHost.altura);
         palco.canvas.style.width = '100%'; palco.canvas.style.height = '100%';
         ajustarVista();
       }

@@ -46,6 +46,8 @@ const orientacoes = FACES.map(([i, j, k]) => {
 
 export const TAMANHO_DADO = 144;
 const MEIO = TAMANHO_DADO / 2;
+/** O número da face que olha para a câmera. */
+const LETRA = 39;
 const LUZ = normalizar([-1, 1.4, 2.3]);
 const OLHO = 7;
 
@@ -67,6 +69,9 @@ export function desenharIcosaedro(ctx: CanvasRenderingContext2D, valor: number, 
   ctx.lineJoin = 'round';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  // 27/12/2026 (D-257): trocar a fonte do canvas faz o navegador refazer os estilos da página. Uma vez por desenho; a face
+  // inclinada encolhe a mesma letra.
+  ctx.font = `700 ${LETRA}px "${FONTE_DO_JOGO}", Georgia, serif`;
   FACES.forEach(([i, j, k], indice) => {
     const a = em(pontos, i), b = em(pontos, j), c = em(pontos, k);
     const meio = centro(a, b, c);
@@ -90,12 +95,14 @@ export function desenharIcosaedro(ctx: CanvasRenderingContext2D, valor: number, 
     ctx.strokeStyle = `hsl(${tom + 7}, 49%, ${brilho + 18}%)`;
     ctx.stroke();
     const [tx, ty] = projetar(meio);
-    ctx.font = `700 ${Math.round(9 + 30 * normal[2] ** 2)}px "${FONTE_DO_JOGO}", Georgia, serif`;
-    ctx.lineWidth = 2.5;
+    const tamanho = Math.round(9 + 30 * normal[2] ** 2) / LETRA;
+    ctx.lineWidth = 2.5 / tamanho;
     ctx.strokeStyle = '#231812';
     ctx.fillStyle = '#fff2d2';
     const numero = String(numeros[indice]);
-    ctx.strokeText(numero, tx, ty);
-    ctx.fillText(numero, tx, ty);
+    ctx.setTransform(tamanho, 0, 0, tamanho, tx, ty);
+    ctx.strokeText(numero, 0, 0);
+    ctx.fillText(numero, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   });
 }
