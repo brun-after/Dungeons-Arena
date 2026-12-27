@@ -9,8 +9,7 @@
 // `criarPersonagem`, `motivoParaRecusar`, `depoisDoTick`, `aoRemoverSessao` e `trocarMundo`; os comandos aceitos
 // pela rede vêm do modo (`comandosDeRede`).
 
-import { teiaNaLuz } from '../combat/visibilidade-teia';
-import { posicionar } from '../entities/entidade';
+import { posicionar, type Bolsa, type Entidade } from '../entities/entidade';
 import type { Comando, ComandoDoTick, Dir8, EntidadeId } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, criarEstado, type EstadoJogo } from '../core/estado';
@@ -25,6 +24,7 @@ import { xpTotal, type Certificado } from '../integridade/certificado';
 import type { FaixaDeNivel } from '../modos/modo';
 import { comandoAceitoEmRede, equipeDeEntrada, localDeRespawn } from '../modos/regras';
 import { povoarFase } from '../world/populacao';
+import { armadilhasVisiveis, CanalPrivado } from './canal-privado';
 import { entrarNaArena } from './entrada';
 import { estadoPublico } from './estado-publico';
 import { GeradorDePatches, novoCacheDeCampos } from './patches';
@@ -137,8 +137,8 @@ export class SalaArena {
   private patches = new GeradorDePatches();
   /** Marco 29 (D-128): com área de interesse, um gerador por sessão (cada uma vê um recorte diferente). */
   private patchesPorSessao = new Map<string, GeradorDePatches>();
-  /** Último canal privado mandado a cada sessão (texto), para só mandar quando muda. */
-  private readonly privados = new Map<string, string>();
+  /** Último canal privado mandado a cada sessão, para só mandar quando muda. */
+  private readonly privados = new CanalPrivado();
   private bytesTotais = 0;
   private rejeicoesTotais = 0;
 
@@ -426,28 +426,33 @@ export class SalaArena {
 
   /** O canal privado volta a ser mandado inteiro (fase nova, reconexão). */
   protected esquecerPrivado(s: Sessao): void {
-    this.privados.delete(s.sessaoId);
+    this.privados.esquecer(s.sessaoId);
   }
 
-  /** Marco 15 (subiu para a base no 17): cada sessão com bolsa recebe só a própria, quando muda. */
+  /** Marco 15 (subiu para a base no 17): cada sessão com bolsa recebe só a própria, quando muda (arena/canal-privado.ts). */
   private mandarPrivados(): void {
+    const porEstado = new Map<EstadoJogo, { s: Sessao; e: Entidade; bolsa: Bolsa }[]>();
     for (const s of this.sessoes.values()) {
       if (!s.conectada) {
         // Na volta, a sessão recebe tudo de novo.
-        this.privados.delete(s.sessaoId);
+        this.privados.esquecer(s.sessaoId);
         continue;
       }
       const estado = s.partida ?? this.estado;
-      const bolsa = buscarEntidade(estado, s.entidadeId)?.bolsa ?? null;
-      if (!bolsa) continue;
-      // 17/10/2026: na campanha, só as descobertas ou aliadas; o público continua sem armadilhas.
-      const equipe = buscarEntidade(estado, s.entidadeId)?.equipe;
-      const armadilhas = this.ctx.modo.sobrevivencia.revelarArmadilhas
-        ? estado.armadilhas.filter((a) => a.runa || a.habilidadeId === 'runa_do_medroso' || (a.habilidadeId === 'armar_teia' && teiaNaLuz(estado, this.ctx, a)) || a.donoId === s.entidadeId || a.equipeDono === equipe || a.reveladaPara.includes(s.entidadeId)) : undefined;
-      const texto = JSON.stringify({ t: 'privado', bolsa, ...(armadilhas && { armadilhas }), ...(this.dadosDoAnfitriao?.(s) ?? { anfitriao: false, anfitriaoId: null }) });
-      if (this.privados.get(s.sessaoId) === texto) continue;
-      this.privados.set(s.sessaoId, texto);
-      s.enviar(texto);
+      const e = buscarEntidade(estado, s.entidadeId);
+      if (!e?.bolsa) continue;
+      const lista = porEstado.get(estado);
+      const item = { s, e, bolsa: e.bolsa };
+      if (lista) lista.push(item);
+      else porEstado.set(estado, [item]);
+    }
+    const mostra = this.ctx.modo.sobrevivencia.revelarArmadilhas;
+    for (const [estado, lista] of porEstado) {
+      const visiveis = mostra ? armadilhasVisiveis(estado, this.ctx, lista.map((x) => x.e)) : null;
+      for (const { s, e, bolsa } of lista) {
+        const texto = this.privados.mudou(s.sessaoId, bolsa, visiveis?.(e), this.dadosDoAnfitriao?.(s) ?? { anfitriao: false, anfitriaoId: null });
+        if (texto !== null) s.enviar(texto);
+      }
     }
   }
 
@@ -500,7 +505,7 @@ export class SalaArena {
   protected removerSessao(s: Sessao): void {
     this.patchesPorSessao.delete(s.sessaoId);
     this.sessoes.delete(s.sessaoId);
-    this.privados.delete(s.sessaoId);
+    this.privados.esquecer(s.sessaoId);
     this.estado.entidades = this.estado.entidades.filter((e) => e.id !== s.entidadeId);
     this.aoRemoverSessao?.(s);
   }

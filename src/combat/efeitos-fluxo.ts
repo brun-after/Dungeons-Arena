@@ -343,7 +343,8 @@ export function processarFluxo(estado: EstadoJogo, ctx: ContextoSimulacao, aplic
     if (tick >= inv.expiraTick || semDono || inv.ataquesRestantes === 0 || inv.resistenciaRestante === 0) e.hp = 0;
   }
   if (estado.rastros.length > 0) estado.rastros = estado.rastros.filter((r) => r.ateTick > tick);
-  if (estado.armadilhas.length > 0) estado.armadilhas = estado.armadilhas.filter((a) => a.permanente || a.ateTick > tick);
+  // 27/12/2026 (D-257): a lista só é refeita quando alguma venceu (o atlas tem milhares, quase todas permanentes).
+  if (estado.armadilhas.some((a) => !a.permanente && a.ateTick <= tick)) estado.armadilhas = estado.armadilhas.filter((a) => a.permanente || a.ateTick > tick);
 }
 
 /**
@@ -375,7 +376,7 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
     for (const e of ordem) {
       // Ajuste de 24/10/2026 (D-091): o falcão do Aventureiro voa por cima de rastros e armadilhas.
       // Marco 40 (13/11/2026, D-164): quem voa (o Voo Arcano) também.
-      if (!vivo(e) || noAr(e) || e.x !== r.x || e.y !== r.y || r.atingidos.includes(e.id) || !podeReceber(dono, e, ctx.modo)) continue;
+      if (e.x !== r.x || e.y !== r.y || !vivo(e) || noAr(e) || r.atingidos.includes(e.id) || !podeReceber(dono, e, ctx.modo)) continue;
       r.atingidos.push(e.id);
       const efeito = r.tipo === 'rastro_dano' ? null : r.interno;
       const origem = { id: r.donoId, x: r.x, y: r.y };
@@ -415,11 +416,15 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
         continue;
       }
     }
-    const dono = { id: a.donoId, equipe: a.equipeDono };
     // 22/11/2026: quem está em qualquer célula do quadrado dela (a de 1 célula olha só a dela)
     const l = a.lado ?? 1;
-    const naCelula: Entidade[] = [];
-    for (let dy = 0; dy < l; dy++) for (let dx = 0; dx < l; dx++) naCelula.push(...(porCelula.get((a.y + dy) * ctx.fase.largura + a.x + dx) ?? []));
+    let naCelula: Entidade[] | null = null;
+    for (let dy = 0; dy < l; dy++) for (let dx = 0; dx < l; dx++) {
+      const la = porCelula.get((a.y + dy) * ctx.fase.largura + a.x + dx);
+      if (la) naCelula = naCelula ? [...naCelula, ...la] : la;
+    }
+    if (!naCelula) continue; // 27/12/2026 (D-257): quase sempre não há ninguém em cima.
+    const dono = { id: a.donoId, equipe: a.equipeDono };
     const alvo = naCelula.find((e) => vivo(e) && armadilhaCobre(a, e.x, e.y) && podeFerir(dono, e, ctx.modo));
     // Marco 40 (D-161): o aliado que pisa ganha o presente dela, uma vez.
     if (!alvo && a.aoAliado) {

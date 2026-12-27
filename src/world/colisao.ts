@@ -60,19 +60,27 @@ export function celulaLivrePara(
 // Marco 54 (26/11/2026, D-207): o tique pede a ordem várias vezes (IA, ação, movimento, objetos, portas, efeitos), e
 // com centenas de entidades ordenar por id cada vez pesava. A última ordem fica guardada por lista; vale de novo se a
 // lista tem exatamente os mesmos objetos (a ordem por id só depende deles) e o tique é o mesmo.
+// 27/12/2026 (D-257): a conferência é posição por posição (a lista quase nunca muda no meio do tique), e a ordem sai sem
+// cópia: ninguém a altera.
 interface OrdemGuardada {
   tick: number;
-  membros: Set<object>;
+  membros: readonly object[];
   ordem: readonly object[];
 }
 const ORDENS = new WeakMap<readonly object[], OrdemGuardada>();
 
-export function ordemRotativa<T extends { id: string }>(itens: readonly T[], tick: number): T[] {
+export function ordemRotativa<T extends { id: string }>(itens: readonly T[], tick: number): readonly T[] {
   const g = ORDENS.get(itens);
-  if (g && g.tick === tick && g.membros.size === itens.length && itens.every((e) => g.membros.has(e))) return [...(g.ordem as readonly T[])];
+  if (g && g.tick === tick && mesmosMembros(g.membros, itens)) return g.ordem as readonly T[];
   const ordem = ordemRotativaSemGuardar(itens, tick);
-  if (itens.length >= 64) ORDENS.set(itens, { tick, membros: new Set(itens), ordem });
-  return [...ordem];
+  if (itens.length >= 64) ORDENS.set(itens, { tick, membros: [...itens], ordem });
+  return ordem;
+}
+
+function mesmosMembros(a: readonly object[], b: readonly object[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
 }
 
 function ordemRotativaSemGuardar<T extends { id: string }>(itens: readonly T[], tick: number): T[] {

@@ -4,6 +4,7 @@ import { buscarEntidade, type EstadoJogo, type Projetil } from '../../core/estad
 import { ticksDe } from '../../core/tempo';
 import { podeAjudar, podeFerir } from '../../modos/relacao';
 import { vivo, type Entidade } from '../entidade';
+import { candelinhasDe } from '../luzes-do-lugar';
 import { vizinhosDe } from '../vizinhanca';
 
 export function naTrilha(e: Entidade, ponto: Celula, tick: number): boolean {
@@ -11,7 +12,7 @@ export function naTrilha(e: Entidade, ponto: Celula, tick: number): boolean {
 }
 
 export function naTrilhaDeLuz(estado: EstadoJogo, ponto: Celula): boolean {
-  return estado.entidades.some(e => e.preset === 'candelinha' && vivo(e) && naTrilha(e, ponto, estado.tick));
+  return candelinhasDe(estado).some(e => vivo(e) && naTrilha(e, ponto, estado.tick));
 }
 
 /** Segue as células atravessadas pelo projétil, parando no impacto ou na parede. */

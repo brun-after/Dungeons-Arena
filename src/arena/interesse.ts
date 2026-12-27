@@ -42,7 +42,10 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
     const foco = publico.entidades.find(e => e.id === propria.posseId && e.invocacao?.donoId === propriaId);
     if (foco) focos.push(foco);
   }
-  const ve = (p: Posicionado) => focos.some(f => perto(p, f, raio));
+  const ve = (p: Posicionado) => {
+    for (const f of focos) if (perto(p, f, raio)) return true;
+    return false;
+  };
   const veRitual = (p: Posicionado & { atorId: string; origemX: number; origemY: number }) =>
     p.atorId === propriaId || ve(p) || ve({ x: p.origemX, y: p.origemY });
   // O Posto pode continuar válido além do recorte. O dono precisa do servo para ver a segunda ativação.

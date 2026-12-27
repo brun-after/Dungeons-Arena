@@ -30,13 +30,16 @@ function armadilhaTemida(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
   return (e.ia?.armadilhasVistas?.includes(a.donoId) ?? false) && a.inerteAteTick <= estado.tick && podeFerir({ id: a.donoId, equipe: a.equipeDono }, e, ctx.modo);
 }
 
+const temeArmadilhas = (e: Entidade): boolean => (e.ia?.armadilhasVistas?.length ?? 0) > 0;
+
 /** A célula é perigo para a entidade agora? */
 export function emPerigo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, x: number, y: number): boolean {
   // 08/11/2026 (D-138): com os terrenos vivos (a água congelada fere; a área apagada não).
   if (areasEfetivasEm(estado, ctx.fase.ambientes ?? [], x, y).some((a) => ambienteFere(e, a) && dentroDaArea(a, x, y))) return true;
   if (estado.rastros.some((r) => r.x === x && r.y === y && r.ateTick > estado.tick && podeFerir({ id: r.donoId, equipe: r.equipeDono }, e, ctx.modo))) return true;
   if (estado.camposTaticos?.some((c) => c.tipo === 'veneno' && c.ateTick > estado.tick && Math.max(Math.abs(c.x - x), Math.abs(c.y - y)) <= c.raio && podeFerir({ id: c.donoId, equipe: c.equipe }, e, ctx.modo))) return true;
-  return estado.armadilhas.some((a) => armadilhaCobre(a, x, y) && armadilhaTemida(estado, ctx, e, a));
+  // 27/12/2026 (D-257): só teme armadilha quem já viu uma disparar. O atlas tem milhares delas.
+  return temeArmadilhas(e) && estado.armadilhas.some((a) => armadilhaCobre(a, x, y) && armadilhaTemida(estado, ctx, e, a));
 }
 
 /**
@@ -61,7 +64,7 @@ export function mapaDePerigo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
     if (c.tipo !== 'veneno' || c.ateTick <= estado.tick || !podeFerir({ id: c.donoId, equipe: c.equipe }, e, ctx.modo)) continue;
     for (let y = c.y - c.raio; y <= c.y + c.raio; y++) for (let x = c.x - c.raio; x <= c.x + c.raio; x++) marcar(x, y);
   }
-  for (const a of estado.armadilhas) {
+  if (temeArmadilhas(e)) for (const a of estado.armadilhas) {
     if (!armadilhaTemida(estado, ctx, e, a)) continue;
     const l = a.lado ?? 1;
     for (let dy = 0; dy < l; dy++) for (let dx = 0; dx < l; dx++) marcar(a.x + dx, a.y + dy);

@@ -4,7 +4,7 @@
 
 import { clonarEstado, type EstadoJogo } from '../core/estado';
 import { digest } from '../core/digest';
-import type { EstadoIa } from '../entities/entidade';
+import { clonarSemPrivados, type EstadoIa } from '../entities/entidade';
 
 const RNG_NEUTRO = { a: 0, b: 0, c: 0, d: 0 } as const;
 
@@ -33,11 +33,11 @@ function iaPublica(ia: EstadoIa): EstadoIa {
 }
 
 export function estadoPublico(estado: EstadoJogo): EstadoJogo {
-  const publico = clonarEstado(estado);
+  // 27/12/2026 (D-257): o que é só do servidor nem se copia. O atlas tem milhares de armadilhas, e a ficha é o maior campo.
+  const publico = clonarEstado(estado.armadilhas.length > 0 ? { ...estado, armadilhas: [] } : estado, clonarSemPrivados);
   publico.rng = { ...RNG_NEUTRO };
   // Armadilhas são invisíveis para quem não as armou (§2.11); o estado público é igual para todos
-  // até o canal privado do 8B, então ficam de fora (D-049).
-  publico.armadilhas = [];
+  // até o canal privado do 8B, então ficam de fora (D-049): saem já na cópia, acima.
   delete publico.reservaEnxame;
   // Conteúdo de baú é só do servidor (§3.6, marco 9A): o que veio aparece no evento `bauAberto`.
   for (const o of publico.objetos) {
@@ -45,9 +45,9 @@ export function estadoPublico(estado: EstadoJogo): EstadoJogo {
     o.itens = [];
     o.ouro = 0;
   }
-  for (const e of publico.entidades) {
-    if (e.ia) e.ia = iaPublica(e.ia);
-    e.bolsa = null;
+  for (const [i, e] of publico.entidades.entries()) {
+    const ia = estado.entidades[i]?.ia;
+    if (ia) e.ia = iaPublica(ia);
     // Marco 26 (25/10/2026, D-104): a posição contínua muda a cada tick; com milésimos de célula, o patch fica curto.
     // O relógio de caminhada (que nada na tela lê) mudava a cada tick de quem anda: fica só no servidor.
     e.px = milesimoParaOCentro(e.px);
