@@ -5,6 +5,7 @@ import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 // por personagem neste aparelho (`localStorage`, opcional: sem ele, vale até fechar a página).
 
 import { t, type ChaveTexto } from '../i18n';
+import type { FiltrosHabilidades } from './filtros-habilidades';
 import {
   AGRUPAMENTOS, MAX_NOME_PASTA, ORDENS, SEM_PASTA, apagarPasta, criarPasta, lerOrganizacao, moverPasta, organizacaoPadrao,
   porNaPasta, renomearPasta, type GrupoDoGrimorio, type OrganizacaoDoGrimorio,
@@ -34,6 +35,8 @@ export function gravarOrganizacao(personagem: string, o: OrganizacaoDoGrimorio):
 /** O que a barra lembra entre os redesenhos (a busca e a pasta em edição). */
 export interface EstadoDoOrganizador {
   busca: string;
+  filtros?: FiltrosHabilidades;
+  mostrarFiltros?: boolean;
   /** 'nova': criando; o id de uma pasta: renomeando; null: nada. */
   editando: string | null;
 }
@@ -79,8 +82,6 @@ export interface OpcoesDoOrganizador {
   mudou: () => void;
   /** Só redesenha (a edição de pasta não se grava até confirmar). */
   redesenhar: () => void;
-  /** Esconde as cartas que não batem com a busca. */
-  filtrar: (termo: string) => void;
 }
 
 export function desenharOrganizador(o: OpcoesDoOrganizador): HTMLElement {
@@ -89,20 +90,7 @@ export function desenharOrganizador(o: OpcoesDoOrganizador): HTMLElement {
   caixa.setAttribute('aria-label', t('grimorio.organizar'));
 
   const linha = el('div', 'linha-organizar');
-  const busca = el('input');
-  busca.type = 'search';
-  busca.maxLength = 40;
-  busca.value = estado.busca;
-  busca.placeholder = t('grimorio.buscar');
-  busca.setAttribute('aria-label', t('grimorio.buscar'));
-  busca.dataset.chave = 'grimorio-busca';
-  // A busca filtra as cartas já desenhadas (redesenhar tiraria o foco do campo a cada letra).
-  busca.addEventListener('input', () => {
-    estado.busca = busca.value;
-    o.filtrar(busca.value);
-  });
   linha.append(
-    busca,
     seletor(t('grimorio.agrupar'), 'grimorio-agrupar', AGRUPAMENTOS, org.agrupar, (v) => t(`grimorio.agrupar.${v}` as ChaveTexto), (v) => { org.agrupar = v; o.mudou(); }),
     seletor(t('grimorio.ordenar'), 'grimorio-ordenar', ORDENS, org.ordem, (v) => t(`grimorio.ordem.${v}` as ChaveTexto), (v) => { org.ordem = v; o.mudou(); }),
   );

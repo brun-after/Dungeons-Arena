@@ -129,6 +129,10 @@ dialog.modal.mapa-expandido .modal-corpo { gap: .5rem; }
 .topo-cartografia .busca-regiao { flex: 1 1 13rem; max-width: 24rem; }
 .modal-mundo .busca-regiao::placeholder { color: var(--texto); opacity: .78; }
 .modal-mundo .busca-regiao:focus-visible { outline: 2px solid var(--destaque); }
+.portal-fragmentos input.busca-regiao { box-sizing: border-box; width: 100%; }
+.portal-fragmentos .modal-corpo > [hidden], .portal-fragmentos .resultados-regiao > [hidden] { display: none; }
+.portal-fragmentos .resultados-regiao { max-height: 52dvh; }
+.portal-fragmentos .resultados-regiao button { white-space: normal; overflow-wrap: anywhere; min-height: 44px; }
 .resultados-regiao {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .35rem;
   max-height: min(13rem, 35dvh); overflow-y: auto; overscroll-behavior: contain;
