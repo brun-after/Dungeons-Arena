@@ -236,7 +236,7 @@ export class EfeitosDeHabilidade {
     }
     for (const [id, tick] of this.acertos) if (estado.tick - tick > 90) this.acertos.delete(id);
     for (const [id, pr] of this.chegadas) if (estado.tick - pr.ate > 1800) this.chegadas.delete(id);
-    this.o.diretor.quadro(agoraMs, (c, pincel) => { this.continuos.quadro(c, pincel, estado, this.formaNaTela); });
+    this.o.diretor.quadro(agoraMs, (c, pincel) => { this.continuos.quadro(c, pincel, estado, this.formaNaTela, (h, fase) => this.o.diretor.no3d(h, fase)); });
     if (this.ultimaAura.size > 4 * estado.entidades.length + 64) {
       for (const [chave, ms] of this.ultimaAura) if (agoraMs - ms > LIMPEZA_MS) this.ultimaAura.delete(chave);
     }

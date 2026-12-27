@@ -155,42 +155,11 @@ export class Encantos3d {
     });
   }
 
-  private lanca(estado: EstadoJogo, c: Extract<Encanto,{ tipo: 'lanca' }>, x: number, y: number, z: number, t: number, cor: number) {
-    const alvo = c.fila.length ? estado.entidades.find(e => e.id === c.fila[0]) : undefined;
-    const voo = estado.tick >= c.disparo && alvo;
-    const g = voo ? Math.atan2(c.y-voo.y,voo.x-c.x) : Math.PI/4;
-    // Em espera, a lança fica inclinada junto ao ombro, fora da coluna da barra
-    // de vida e do emblema. Em voo o centro volta à posição simulada.
-    const h = y+(voo ? 1 : 1.52+.075*Math.sin(4*t));
-    const cos = Math.cos(g), sen = Math.sin(g);
-    const a = voo ? 0 : .88;
-    const haste = (l: THREE.InstancedMesh, tinta: number, d: number, r: number, largo: number, lado = 0, angulo = 0) => {
-      const u = (voo ? 0 : 1.31) + d*Math.cos(a) - lado*Math.sin(a);
-      const v = d*Math.sin(a) + lado*Math.cos(a);
-      this.por(l,tinta,x+u*cos,h+v,z-u*sen,r,largo,r,g,Math.PI/2+a+angulo);
-    };
-    haste(this.metal,0x493343,-.22,.054,1.64);
-    haste(this.cristal,cor,-.13,.079,1.01);
-    for (const d of [-.93,-.31,.42,.55]) haste(this.metal,ouro,d,.09,.099);
-    haste(this.cristal,cor,-1.07,.097,.25);
-    haste(this.cristal,cor,.844,.185,.479);
-    haste(this.cristal,luz,.958,.115,.39);
-    for (const s of [-1,1]) {
-      haste(this.cristal,ouro,.53,.083,.28,s*.13,s*.72);
-      haste(this.cristal,cor,-.74,.074,.36,s*.083,-s*.39);
-    }
-    if (voo) haste(this.cristal,cor,-1.26,.053,.72);
-    else for (let i=0; i<5; i++) {
-      const b = 4*t+i*volta/5;
-      const u = 1.31-.31*Math.sin(a)*Math.sin(b), v = .31*Math.cos(b);
-      this.por(this.cristal,c.manual ? ouro : cor,x+u*cos+v*sen,h+.31*Math.cos(a)*Math.sin(b),z-u*sen+v*cos,.052,.103,.052,g,Math.PI/2+a);
-    }
-  }
-
   quadro(estado: EstadoJogo, vista: number[], reduzido = false, areas: AreaNoChao3d[] = []) {
     this.elementos.iniciar();
     for (const l of this.lotes) l.count = 0;
     for (const c of estado.encantos ?? []) {
+      if (c.tipo === 'lanca') continue; // 27/12/2026 (D-255): voo/lanca-errante3d.ts
       if (c.tipo === 'golem' && corpoOculto(c,estado.tick)) continue;
       if (c.x < (vista[0] ?? 0)-4 || c.x > (vista[2] ?? 0)+4 || c.y < (vista[1] ?? 0)-4 || c.y > (vista[3] ?? 0)+4 || c.ateTick <= estado.tick) continue;
       const piso = pisoDoEncanto(c);
@@ -208,8 +177,6 @@ export class Encantos3d {
       } else if (c.tipo === 'golem') {
         const emerge = reduzido ? 0 : Math.max(0,1-t*2.8);
         this.golem(c,estado.tick,x,y-emerge*alturaDoGolem(c)*1.4,z,t,reduzido);
-      } else if (c.tipo === 'lanca') {
-        this.lanca(estado,c,x,y,z,t,cor);
       } else if (c.tipo === 'chuva') {
         const n = reduzido ? 9 : 24;
         for (let i=0;i<n;i++) {

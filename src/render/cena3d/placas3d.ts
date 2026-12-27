@@ -31,6 +31,8 @@ export interface PedidoDaPlaca {
 interface Placa {
   malha: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshLambertMaterial>;
   semPedido: number;
+  x: number;
+  y: number;
 }
 
 interface Recorte {
@@ -101,10 +103,10 @@ export class Placas3d {
       malha.castShadow = false;
       malha.receiveShadow = false;
       this.cena.add(malha);
-      placa = { malha, semPedido: 0 };
+      placa = { malha, semPedido: 0, x: p.x, y: p.y };
       this.placas.set(id, placa);
     }
-    placa.semPedido = 0;
+    Object.assign(placa, { semPedido: 0, x: p.x, y: p.y });
     const m = placa.malha.material;
     m.map = mapa;
     const { width: w, height: h } = p.textura.frame;
@@ -134,6 +136,12 @@ export class Placas3d {
       .addScaledVector(this.cima, (p.ancoraY - 0.5) * hUn)
       .addScaledVector(this.frente, PARA_A_CAMERA);
     return true;
+  }
+
+  /** 27/12/2026 (D-255): onde a criatura à vista está (células), no lugar já interpolado. */
+  pes(id: string): { x: number; y: number } | undefined {
+    const p = this.placas.get(id);
+    return p?.malha.visible && p.semPedido <= 1 ? { x: p.x, y: p.y } : undefined;
   }
 
   /** Antes do desenho: esconde as placas não pedidas neste quadro e solta as que sumiram há tempo. */

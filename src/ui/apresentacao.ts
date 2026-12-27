@@ -40,6 +40,7 @@ import { marcoAMostra } from '../progression/dominio';
 import { EfeitosDeArma } from '../render/efeitos-arma';
 import { ReacoesAoGolpe } from '../render/reacao-ao-golpe';
 import { golpeDoGuerreiro } from '../render/guerreiro-visual';
+import { desenhaNo3d } from '../render/voo-no-3d';
 import { ligarTrocaDoMagico } from '../render/troca-do-magico';
 import { trocaDaAura } from '../render/vfx/aura-do-orango';
 import type { AjusteVisual } from '../render/sprites';
@@ -213,7 +214,8 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   // 26/12/2026 (D-248): os golpes das formas do Orango saem na aura do animal.
   const trocaDoAutor = (nome: Parameters<typeof trocaDaAura>[0], id: string) => trocaDaAura(nome, o.estado().entidades.find((e) => e.id === id));
   const jaNo3d = (habilidadeId: string, autorId: string) => !!o.mundo3d && !palco.terreno.visible && golpeDoGuerreiro(habilidadeId, o.estado().entidades.find((e) => e.id === autorId));
-  const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido, trocaDoAutor, jaNo3d });
+  const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido, trocaDoAutor, jaNo3d,
+    no3d: (h, fase) => !!o.mundo3d && !palco.terreno.visible && desenhaNo3d(ctx, h, fase) });
   // Marco 49 (21/11/2026, D-194): a entrega na tela (sombras, círculos, o feixe, o giro e o pulso no alvo, o corpo).
   const visivelParaLocal = (e: Entidade, estado: EstadoJogo, eu = estado.entidades.find(local => local.id === idLocal)) =>
     e.id === idLocal || (!sumidoPara(e, eu, estado.tick, ctx.modo) && alfaNoEscuro(ctx, estado, eu, e) > 0);

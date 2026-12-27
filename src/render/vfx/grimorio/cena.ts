@@ -143,7 +143,7 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
   bus.on('acaoIniciada', ev => {
     for (const [id, fim] of preparos) if (fim <= ev.tick) preparos.delete(id);
     const h = buscar(ev.chave, ev.atorId);
-    if (!h || h.passiva) return;
+    if (!h || h.passiva || diretor.no3d(h, 'preparo')) return;
     const fonte = pos(ev.atorId);
     if (!fonte) return;
     const ms = (ev.lancamentoTick - ev.tick) * DT_MS;
@@ -253,6 +253,7 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     const porAlvo = /^(cura|escudo|marca|amarra|prisao|feixe|fio)_/.test(h.id);
     if (!porAlvo && (h.politicaImpacto === 'area' || h.politicaImpacto === 'proprio')) return;
     if (h.circulo || (ev.indice > 0 && !ev.saltoDeId)) return;
+    if (diretor.no3d(h, 'impacto')) return; // 27/12/2026 (D-255)
     const base = ficha(h);
     const f = ev.saltoDeId && base.visual ? { ...base, visual: { ...base.visual, figura: 'rede' as const } } : base;
     resolver(diretor.cena(assinaturaDe(h), ev.fonteId), f, de ?? em, em, corDe(h), 0.7, [], (h.arremesso?.de ?? h.id).startsWith('basico_') ? ator?.tier(ev.fonteId) : 0,
