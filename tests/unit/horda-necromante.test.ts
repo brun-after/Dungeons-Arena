@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { eventosPorInteresse, recortarPorInteresse } from '../../src/arena/interesse';
 import { lerComando } from '../../src/arena/protocolo';
 import { fonteDaHabilidade, iniciarAcao, processarAcoes } from '../../src/combat/acao';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
@@ -11,6 +12,7 @@ import { afinidadesNoNivel, habilidadeDoAtor } from '../../src/combat/perfil';
 import { moverProjeteis } from '../../src/combat/projeteis';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { retirarVida, trocarFuncaoDoMorto } from '../../src/combat/reserva-necromante';
+import type { Comando } from '../../src/core/comandos';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { DT_MS } from '../../src/core/loop';
@@ -55,6 +57,134 @@ function cena(preset = 'goblin', nivel = 15) {
 }
 
 describe('Comando da horda', () => {
+  function partida() {
+    const c = cena();
+    const { j, estado, ctx, eventos } = c;
+    processarServosNecromantes(estado, ctx, eventos);
+    const servo = obter(estado.entidades.find(e => e.invocacao?.necromancia === 'servo'));
+    const passo = (...comandos: Comando[]) => {
+      simular(estado, ctx, comandos.map(cmd => ({ cmd, entidadeId: j.id, tick: estado.tick })), eventos, DT_MS);
+    };
+    return { ...c, servo, passo };
+  }
+
+  it('dispensa só a escolhida, inclusive durante a posse, e nunca interpreta um alvo inválido como todas', () => {
+    const { j, morto, servo, passo, eventos } = partida();
+    for (const alvo of [null, '', 2]) expect(lerComando({ t: 'dispensar', alvo })).toBeNull();
+    expect(lerComando({ t: 'possuir' })).toBeNull();
+    expect(lerComando({ t: 'possuir', alvo: null })).toEqual({ t: 'possuir', alvo: null });
+    for (const t of ['possuir', 'dispensar']) {
+      expect(lerComando({ t, alvo: morto.id })).toEqual({ t, alvo: morto.id });
+      for (const modo of CONTEUDO.modos.values()) if (modo.comandosDeRede.includes('dispensar')) expect(modo.comandosDeRede).toContain(t);
+    }
+    passo({ t: 'possuir', alvo: morto.id }, { t: 'dispensar', alvo: 'ausente' });
+    expect(j.posseId).toBe(morto.id);
+    passo({ t: 'dispensar', alvo: morto.id });
+    expect(j.posseId).toBeUndefined();
+    expect(morto.hp).toBe(0);
+    expect(servo.hp).toBeGreaterThan(0);
+    expect(eventos).toContainEqual(expect.objectContaining({ t: 'dispensou', quantidade: 1 }));
+  });
+
+  it('a posse respeita o dono e a classe, não aceita dominados e termina se o corpo morre', () => {
+    const { j, estado, ctx, eventos, inv, morto, passo } = partida();
+    const outro = criarJogador(obter(CONTEUDO.classes.get('necromante')), 'outro', 8, 5, ctx.balance);
+    estado.entidades.push(outro);
+    for (const t of ['possuir', 'dispensar'] as const) {
+      simular(estado, ctx, [{ tick: estado.tick, entidadeId: outro.id, cmd: { t, alvo: morto.id } }], eventos, DT_MS);
+      expect(outro.posseId).toBeUndefined();
+      expect(morto.hp).toBeGreaterThan(0);
+    }
+    inv.dominado = true;
+    passo({ t: 'possuir', alvo: morto.id }, { t: 'dispensar', alvo: morto.id });
+    expect(j.posseId).toBeUndefined();
+    expect(morto.hp).toBeGreaterThan(0);
+    inv.dominado = false;
+    passo({ t: 'possuir', alvo: morto.id });
+    expect(j.posseId).toBe(morto.id);
+    j.hp = 0;
+    passo();
+    expect(j.posseId).toBeUndefined();
+  });
+
+  it('move a invocação, o corpo segue sem perseguir o inimigo e só inicia básicos mesmo com o automático desligado', () => {
+    const { j, morto, passo, inimigo, eventos } = partida();
+    const alvo = inimigo(3, 5);
+    j.seguirAlvo = true;
+    j.cargaUltimate = 100;
+    posicionar(morto, 8, 5);
+    passo({ t: 'possuir', alvo: morto.id }, { t: 'mover', dir: 'E' }, { t: 'usarUltimate' },
+      { t: 'usarHabilidade', id: 'dardo_funesto' }, { t: 'selecionarAlvo', alvo: alvo.id });
+    expect(morto.alvoSelecionado).toBe(alvo.id);
+    expect(morto.px).toBeGreaterThan(8);
+    expect(j.alvoSelecionado).toBeNull();
+    passo({ t: 'mover', dir: 'parado' }, { t: 'irPara', x: 9, y: 5 });
+    for (let i = 0; i < 180; i++) passo();
+    expect(morto.x).toBe(9);
+    expect(j.x).toBeGreaterThan(4);
+    const ataques = eventos.flatMap(ev => ev.t === 'acaoIniciada' && ev.atorId === j.id ? [ev.habilidadeId] : []);
+    expect(new Set(ataques)).toEqual(new Set([j.ataqueBasico]));
+    passo({ t: 'possuir', alvo: null }, { t: 'mover', dir: 'O' });
+    expect(j.direcao).toBe('O');
+    expect(j.autoAtaque).toBe(false);
+    expect(morto.direcao).toBe('parado');
+  });
+
+  it('Front e Caster usam os próprios golpes, consomem reservas e recuperam a IA ao trocar ou sair', () => {
+    const { j, morto, servo, passo, inimigo, eventos, inv } = partida();
+    const alvo = inimigo(5, 4);
+    posicionar(servo, 3, 4);
+    const antes = obter(inv.ataquesRestantes);
+    passo({ t: 'possuir', alvo: morto.id }, { t: 'ataqueBasico', alvo: alvo.id });
+    expect(eventos).toContainEqual(expect.objectContaining({ t: 'acaoIniciada', atorId: morto.id, habilidadeId: morto.ataqueBasico }));
+    for (let i = 0; i < 120; i++) passo();
+    expect(inv.ataquesRestantes).toBe(antes - 1);
+    passo({ t: 'possuir', alvo: servo.id });
+    expect(j.posseId).toBe(servo.id);
+    expect(morto.ia?.modo).toBe('perseguindo');
+    for (let i = 0; i < 180; i++) passo();
+    eventos.length = 0;
+    passo({ t: 'ataqueBasico', alvo: alvo.id });
+    expect(eventos).toContainEqual(expect.objectContaining({ t: 'acaoIniciada', atorId: servo.id, habilidadeId: 'toque_funesto' }));
+    servo.hp = 0;
+    passo();
+    expect(j.posseId).toBeUndefined();
+  });
+
+  it('mantém a visão da criatura distante até o fim da posse e devolve o controle se ela expirar', () => {
+    const { passo, estado, j, morto, inv, ctx, inimigo } = partida();
+    passo({ t: 'possuir', alvo: morto.id });
+    posicionar(morto, 9, 9);
+    const perto = inimigo(10, 9);
+    const longe = inimigo(1, 10);
+    const entidades = recortarPorInteresse(estado, j.id, 2).entidades;
+    expect(entidades).toContain(perto);
+    expect(entidades).not.toContain(longe);
+    const posicoes = new Map(estado.entidades.map(e => [e.id, e]));
+    expect(eventosPorInteresse([perto, longe], posicoes, j.id, 2)).toEqual([perto]);
+    const reduzido = { ...ctx, balance: { ...ctx.balance, necromancia: { ...ctx.balance.necromancia, distanciaRetorno: 2 } } };
+    processarServosNecromantes(estado, reduzido, []);
+    expect(morto.x).toBe(9);
+    inv.expiraTick = estado.tick;
+    passo();
+    expect(j.posseId).toBeUndefined();
+    expect(recortarPorInteresse(estado, j.id, 2).entidades).not.toContain(perto);
+  });
+
+  it('na posse, a magia do Caster parte do morto e respeita o intervalo entre ataques', () => {
+    const { passo, estado, j, morto, inv, inimigo, eventos, ctx } = partida();
+    const alvo = inimigo(5, 4);
+    inv.magiasDoEco = ['bola_de_fogo'];
+    trocarFuncaoDoMorto(ctx, morto, 'caster');
+    const id = obter(magiasDaHorda(ctx, morto, j)[0]);
+    expect(id).toBe('bola_de_fogo');
+    passo({ t: 'possuir', alvo: morto.id }, { t: 'usarHabilidade', id, alvo: alvo.id });
+    expect(eventos).toContainEqual(expect.objectContaining({ t: 'acaoIniciada', atorId: morto.id, habilidadeId: id }));
+    expect(morto.ia?.proximoAtaqueTick).toBeGreaterThan(estado.tick);
+    passo({ t: 'possuir', alvo: null }, { t: 'possuir', alvo: morto.id }, { t: 'ataqueBasico', alvo: alvo.id });
+    expect(eventos.filter(ev => ev.t === 'acaoIniciada' && ev.atorId === morto.id)).toHaveLength(1);
+  });
+
   it('divide a horda entre Front e Caster sem sorteio, inclusive no servo e nos reforços extras (D-247)', () => {
     const { ctx, estado, eventos, j } = cena();
     const rng = clonarRng(estado.rng);

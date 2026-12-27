@@ -1,3 +1,4 @@
+import { barraDaPosse, invocacaoPossuida } from '../combat/posse';
 import { custoIra, NOMES } from '../combat/guerreiro/estado';
 import { emFrenesi, temFuria } from '../combat/furia';
 import { criarCliquesDoMapa } from './cliques-do-mapa';
@@ -178,6 +179,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   let aparencia: Preferencias = prefs;
   let chaveDaBarra = '';
   const jogador = () => o.estado().entidades.find((e) => e.id === idLocal);
+  const controlada = (j = jogador()) => j?.posseId ? invocacaoPossuida(o.estado(), j) ?? j : j;
   const sincronizarSkin = (p: Preferencias) => { sincronizarSkinLocal(jogador(), p, emitir); }; // 06/11/2026
 
   const inicio = await prepararPalcoDaCena(o, com3d);
@@ -336,23 +338,23 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     ...(solo && { pedraParede: solo.texturas.then((t) => t.get(solo.tema.parede) ?? null) }), mundo3d: !!c3d,
   });
   const isometrico = () => camera.projecaoAtual.visao === 'iso';
-  const suporte = criarAlvoDeSuporte({ ctx, toque, estado: o.estado, jogador, cursor: sobreMapa => ponteiro.celulaDoCursor(sobreMapa), aoEscolher: (nome) => { hud.registrar(nome ? t('log.aliadoEscolhido', { nome }) : t('log.aliadoEsquecido')); } });
+  const suporte = criarAlvoDeSuporte({ ctx, toque, estado: o.estado, jogador: controlada, cursor: sobreMapa => ponteiro.celulaDoCursor(sobreMapa), aoEscolher: (nome) => { hud.registrar(nome ? t('log.aliadoEscolhido', { nome }) : t('log.aliadoEsquecido')); } });
   const retorta = criarPainelRetorta(ui,ctx,suporte);
-  const segura = (id: string) => seSegura(ctx, jogador(), id);
+  const segura = (id: string) => seSegura(ctx, controlada(), id);
   const guiaDaMira = criarGuiaDaMira({ ctx, estado: o.estado, jogador, emitir, rumoDoMouse: ev => ponteiro.rumoDoMouse(ev) }); /* D-253 */ const controleSkill = controlesDeSkill(emitir, (id) => suporte.alvoPara(id) ?? golpeQuebravel.escudoSelecionado(), segura, guiaDaMira.fechar);
   const movToque = criarMovimentoToque({ ctx, estado: o.estado, jogador, emitir, teclas: !toque, cursor: sobreMapa => ponteiro.celulaDoCursor(sobreMapa), rumoDoMouse: ev => ponteiro.rumoDoMouse(ev), avisar: (texto) => { mostrarAviso(ui, texto, 1500); } });
   // Toque ou clique num hostil seleciona e trava o alvo (no travado, destrava: D-065); no chão, mira o frasco em preparo ou anda.
-  const golpeQuebravel = criarGolpeNoQuebravel({ ctx, estado: o.estado, jogador, emitir });
+  const golpeQuebravel = criarGolpeNoQuebravel({ ctx, estado: o.estado, jogador: controlada, emitir });
   const miraPocao = mirarPocao(ui, jogador, emitir, ctx);
   const bloqueado = () => mochila.aberta() || loja.aberta() || ap.menuAberto() || seletor.aberto() || document.querySelector('dialog.modal[open]') !== null;
   const cliques = criarCliquesDoMapa({
-    ctx, estado: o.estado, jogador, emitir, camera, sprites, objetos, suporte, movToque, miraPocao, golpeQuebravel,
+    ctx, estado: o.estado, jogador: controlada, emitir, camera, sprites, objetos, suporte, movToque, miraPocao, golpeQuebravel,
     abrir: ficha => { mochila.inspecionar(ficha); }, bloqueado,
   });
   // Ajuste de 15/10/2026 (D-065): Q / botão de alvo trocam para o hostil seguinte (e travam); T / segurar o botão trava ou destrava.
   const trocarAlvo = (sentido: 1 | -1) => {
     cliques.cancelar();
-    const local = jogador();
+    const local = controlada();
     if (!local) return;
     suporte.esquecer();
     const proximo = trocarAlvoComCirculos(o.estado(), ctx, local, sentido, ctx.balance.combate.raioTrocaAlvo, emitir) ? null : proximoHostil(o.estado(), ctx, local, local.alvoSelecionado, sentido, ctx.balance.combate.raioTrocaAlvo);
@@ -361,14 +363,13 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const travarAlvo = () => {
     cliques.cancelar();
     suporte.esquecer();
-    const local = jogador();
+    const local = controlada();
     const atual = local?.alvoSelecionado ? o.estado().entidades.find((e) => e.id === local.alvoSelecionado && !e.morto) : undefined;
     if (local && atual) emitir({ t: 'selecionarAlvo', alvo: atual.id, travar: !local.alvoTravado });
     else trocarAlvo(1);
   };
 
   const dadosHabilidade = (id: string) => resolverHabilidade(ctx, id) ?? null;
-  // Marco 18: as cores dos elementos para o brilho da arma elemental.
   definirCoresDosElementos((el) => {
     const cor = ctx.conteudo.elementos.get(el as never)?.cor;
     return cor ? Number.parseInt(cor.slice(1), 16) : null;
@@ -380,7 +381,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const seletor = criarSeletorBarra(ui, ctx, (slot, id) => { mochila.equipar(slot,id); });
   const pedirTroca = (slot: number, ancora: HTMLElement) => {
     const j = jogador(); const bolsa = j?.bolsa;
-    if (!j || !bolsa || slot < 0) return;
+    if (!j || j.posseId || !bolsa || slot < 0) return;
     const opcoes = bolsa.conhecidas
       .filter((c) => teclaRecusa(ctx, bolsa, slot, c.id) === null)
       .map((c) => habilidadeDoAtor(ctx, j, c.id))
@@ -388,20 +389,18 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     seletor.abrir(slot, j, opcoes, ancora);
   };
   const barra = criarBarraHabilidades(controleSkill.usar, corDoElemento, ctx.modo.comandosDeRede.includes('equiparHabilidade') ? pedirTroca : undefined, segura);
-  // Ajuste de 15/10/2026 (D-060): o d20 perto da barra (o chip do canto saiu).
   const dado = new DadoD20();
   ui.append(dado.elemento);
   const quadroAlvo = new QuadroAlvo((alvo) => descreverAfinidade(ctx, alvo), cliques);
   faixaSuperior(ui).append(quadroAlvo.elemento);
-  // Marco 14: a barra é a do jogador (teclas 1–4), refeita quando muda (rank, caminho ou troca de tecla).
   let habilidadesDaBarra: (Habilidade | null)[] = [];
   const preparo = new PreparoJogador(palco.app.renderer, ap.particulas, ctx);
   const sincronizarBarra = (j: Entidade) => {
     const bolsa = j.bolsa;
     // Marco 24 (25/10/2026, D-094): com bolsa, a barra é posicional (a tecla é o espaço, mesmo com vazios antes).
-    const habs = bolsa
-      ? bolsa.barra.map((id) => (id && j.habilidades.includes(id) ? (habilidadeDoAtor(ctx, j, id) ?? null) : null))
-      : j.habilidades.map((id) => habilidadeDoAtor(ctx, j, id) ?? null);
+    const dono = j.invocacao && jogador();
+    const ids = dono ? barraDaPosse(o.estado(), ctx, j, dono).slice(0, SLOTS_BARRA) : bolsa?.barra ?? j.habilidades;
+    const habs = ids.map(id => id && (!bolsa || j.habilidades.includes(id)) ? habilidadeDoAtor(ctx, j, id) ?? null : null);
     const livre = bolsa?.barra.findIndex((id, slot) => id === null && bolsa.conhecidas.some((c) =>
       !bolsa.barra.includes(c.id) && teclaRecusa(ctx, bolsa, slot, c.id) === null)) ?? -1;
     const chave = `${habs.map((h) => h?.chave ?? '-').join('|')}/${livre}`;
@@ -447,7 +446,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   };
   const botaoUltimate = criarBotaoUltimate(usarUltimate);
   const alternarBasico = () => {
-    emitir({ t: 'autoAtaque', ligado: !(jogador()?.autoAtaque ?? true) });
+    emitir({ t: 'autoAtaque', ligado: !(controlada()?.autoAtaque ?? true) });
   };
   const botaoBasico = toque ? null : criarBotaoAutoAtaque(alternarBasico); // D-205: o botão também no computador
   const usarAtalhoDeConsumivel = (n: number) => {
@@ -507,7 +506,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   let retrato = innerHeight > innerWidth;
   if (toque && retrato) mostrarAviso(ui, t('aviso.girar'));
 
-  // Os controles ocupam os cantos. A câmera enquadra o jogador na altura inteira do palco, inclusive ao girar.
+  let ultimoControle = idLocal;
   const ajustarVista = () => {
     const vista = { largura: palco.largura(), altura: palco.altura() };
     if (!toque) { camera.definirVista(vista); return; }
@@ -519,7 +518,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   };
   const reenquadrar = () => {
     ajustarVista();
-    const j = jogador();
+    const j = controlada();
     camera.centralizar(j ? { x: j.x, y: j.y } : (fase.spawns[0] ?? { x: 1, y: 1 }));
   };
   reenquadrar();
@@ -554,7 +553,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     aoCancelar: () => {
       if (miraPocao.cancelar()) return;
       if (controleSkill.cancelar()) { barra.soltar(); return; }
-      if (jogador()?.alvoSelecionado) emitir({ t: 'selecionarAlvo', alvo: null });
+      if (controlada()?.alvoSelecionado) emitir({ t: 'selecionarAlvo', alvo: null });
       else ap.abrirPausa();
     },
     isometrico,
@@ -629,7 +628,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     const dtMs = q.agoraMs - ultimoQuadroMs;
     const dtS = Math.min(0.1, dtMs / 1000);
     ultimoQuadroMs = q.agoraMs;
-    const j = jogador();
+    const corpo = jogador(), j = controlada(corpo);
+    if (j && j.id !== ultimoControle) { ultimoControle = j.id; ui.classList.toggle('em-posse', j !== corpo); camera.recentralizar(); }
     retorta.atualizar(estado,j); movToque.atualizar();
     if (j) {
       // Na arena o jogador só existe depois do bemVindo: centraliza na primeira vez.
@@ -663,8 +663,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     ponteiro.atualizar(q.agoraMs); cliques.atualizar(performance.now()); guiaDaMira.atualizar();
     golpeQuebravel.atualizar(performance.now());
     centralizar.marcar(camera.estaSolta);
-    atualizarTecnicas(j, estado.tick);
-    hud.atualizar(j, estado.tick, { ...identidadeDaClasse(ctx, j, estado.tick), invocacoes: invocacoesDoNecromante(estado, ctx, j) });
+    atualizarTecnicas(corpo, estado.tick);
+    hud.atualizar(corpo, estado.tick, { ...identidadeDaClasse(ctx, corpo, estado.tick), invocacoes: invocacoesDoNecromante(estado, ctx, corpo) });
     feedback.conferirBasico();
     const alvo = j?.alvoSelecionado ? estado.entidades.find((e) => e.id === j.alvoSelecionado && e.arvore?.modo !== 'dormindo') : undefined;
     quadroAlvo.atualizar(j, alvo);
@@ -679,7 +679,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     dado.atualizar(q.agoraMs);
     mochila.atualizar();
     loja.atualizar();
-    consumiveis.atualizar(j);
+    consumiveis.atualizar(corpo);
     if (q.rede) hud.mostrarRede(q.rede);
     marca = perf?.ate('interface', marca) ?? marca;
     ap.quadro(estado, q.agoraMs, dtMs, q.posicao);
@@ -687,13 +687,13 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     portas.desenhar(estado, q.agoraMs, reduzido);
     const posicaoDosCorpos = ap.posicaoVisual(q.posicao);
     fluxo.desenhar(estado, idLocal, reduzido, posicaoDosCorpos);
-    telegrafia.desenhar(estado, ctx, idLocal, q.alpha);
+    telegrafia.desenhar(estado, ctx, j?.id ?? idLocal, q.alpha);
     numeros.atualizar(q.agoraMs);
     marca = perf?.ate('efeitos', marca) ?? marca;
-    const aliados = o.partyMundo && (o.partyVisaoForcada || aparencia.visaoParty) && j?.grupo
-      ? estado.entidades.filter(e => e.id === idLocal || e.grupo === j.grupo && e.arquetipo === 'jogador') : [];
+    const aliados = o.partyMundo && (o.partyVisaoForcada || aparencia.visaoParty) && corpo?.grupo && j
+      ? estado.entidades.filter(e => e.id === j.id || e.id !== idLocal && e.grupo === corpo.grupo && e.arquetipo === 'jogador') : [];
     o.atlas?.acompanharParty(aliados);
-    const grupos = agruparParty(aliados, idLocal);
+    const grupos = agruparParty(aliados, j?.id ?? idLocal);
     const desenharVista = (grupo?: Entidade[]) => {
       if (grupo) enquadrarGrupoParty(camera, grupo, palco.largura(), palco.altura(), zoomAntesParty ?? camera.zoom, q.posicao);
       ap.aplicarCamera(q.agoraMs);
@@ -737,7 +737,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       desenharVista();
     }
     if (entrada) {
-      const classe = j?.classeId ?? j?.bolsa?.classeId;
+      const classe = corpo?.classeId ?? corpo?.bolsa?.classeId;
       if (entrada.aposDesenho(classe, classe ? ctx.conteudo.classes.get(classe)?.nome : undefined, mundo.chaoPronto)) entrada = null;
     }
     perf?.fim(q.agoraMs, marca, () => ({ entidades: estado.entidades.length, jogadores: estado.entidades.filter((e) => e.arquetipo === 'jogador').length, lugar: `${fase.nome} @${Math.round((j?.x ?? 0) / 25) * 25},${Math.round((j?.y ?? 0) / 25) * 25}` }));

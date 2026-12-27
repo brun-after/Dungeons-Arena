@@ -112,6 +112,29 @@ test('Horda abre no L e no toque, troca a função individual e exige dispensa e
   await expect(painel.locator('.magias-horda')).toHaveCount(3);
   expect(await painel.locator('.conteudo-modal').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   await page.screenshot({ path: info.outputPath('horda.png') });
+  const possuir = grupos.first().getByRole('button', { name: 'Possuir' });
+  if (hasTouch) await possuir.tap(); else await possuir.click();
+  await expect(painel).toBeHidden();
+  await expect(contador).toContainText('Posse');
+  await expect(page.getByTestId('habilidade-toque_funesto')).toBeVisible();
+  await expect(page.getByTestId('habilidade-ceifa_de_almas')).toBeHidden();
+  const diag = page.locator('#diag');
+  await expect(diag).not.toHaveAttribute('data-celula', '5,5');
+  const inicio = await diag.getAttribute('data-celula');
+  await page.keyboard.down('KeyD');
+  try {
+    await expect.poll(() => diag.getAttribute('data-celula')).not.toBe(inicio);
+  } finally {
+    await page.keyboard.up('KeyD');
+  }
+  await page.screenshot({ path: info.outputPath('posse.png') });
+  if (hasTouch) await contador.tap(); else await page.keyboard.press('KeyL');
+  await grupos.first().getByRole('button', { name: 'Voltar ao corpo' }).click();
+  await expect(page.getByTestId('habilidade-ceifa_de_almas')).toBeVisible();
+  await page.keyboard.press('KeyL');
+  await grupos.last().getByRole('button', { name: 'Dispensar', exact: true }).click();
+  await expect(grupos).toHaveCount(2);
+  await expect(contador).toContainText('2/6');
   await painel.getByRole('button', { name: 'Diário' }).click();
   await expect(page.locator('dialog.mochila[open]')).toHaveAttribute('data-pagina', 'diario');
   await page.keyboard.press('KeyL');

@@ -46,6 +46,7 @@ import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { desenharAlquimia } from './alquimia/bancada';
 import { bancadaVazia } from './alquimia/bancada-estado';
 import { desenharDiario } from './mochila-diario';
+import { podePossuir } from '../combat/posse';
 import { desenharHorda, invocacoesDoDono } from './mochila-horda';
 import { duracaoLegivel } from './tempo';
 import { criarModal } from './modal';
@@ -645,8 +646,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   const assinaturaDe = (j: Entidade): string => {
     const b = j.bolsa;
     if (aba === 'horda') {
-      const invocacoes = invocacoesDoDono(o.estado?.(), j);
-      return JSON.stringify([j.nivel, b?.ouro, invocacoes.map(e => [e.id, e.invocacao?.modo])]);
+      const estado = o.estado?.();
+      const invocacoes = invocacoesDoDono(estado, j);
+      return JSON.stringify([j.nivel, b?.ouro, j.posseId, invocacoes.map(e => [e.id, e.invocacao?.modo, estado && podePossuir(estado, j, e)])]);
     }
     const estudo = b?.estudo ? { id: b.estudo.id, velocidade12: b.estudo.velocidade12 } : null;
     const feridas = b?.feridas && Object.keys(b.feridas);

@@ -111,6 +111,29 @@ describe('campanha cooperativa no servidor real', () => {
     b.conexao.transporte.fechar();
   });
 
+  it('só o dono passa a controlar o servo e a dispensa devolve o controle nos dois clientes', async () => {
+    const a = await membro({ criar: { faseRef: FASE_INICIAL, dificuldade: 'dificil' } }, 'necromante');
+    const b = await membro({ codigo: a.conexao.codigo }, 'mago');
+    const loop = setInterval(() => { a.cliente.passo(); b.cliente.passo(); }, DT_MS);
+    try {
+      const invocacao = () => b.cliente.previsto?.entidades.find(e => e.invocacao?.donoId === a.cliente.entidadeId && e.hp > 0);
+      await esperar(() => !!invocacao() && !!a.cliente.bolsaPropria);
+      const servo = invocacao();
+      if (!servo) throw new Error('Servo ausente');
+      const estadoDoDono = () => b.cliente.previsto?.entidades.find(e => e.id === a.cliente.entidadeId);
+      a.cliente.enviarComando({ t: 'possuir', alvo: servo.id });
+      await expect.poll(() => estadoDoDono()?.posseId, { timeout: 5000 }).toBe(servo.id);
+      await esperar(() => a.cliente.idControlado === servo.id);
+      expect(b.cliente.idControlado).toBe(b.cliente.entidadeId);
+      a.cliente.enviarComando({ t: 'dispensar', alvo: servo.id });
+      await esperar(() => a.cliente.idControlado === a.cliente.entidadeId && !estadoDoDono()?.posseId && !invocacao());
+    } finally {
+      clearInterval(loop);
+      a.conexao.transporte.fechar();
+      b.conexao.transporte.fechar();
+    }
+  }, 25000);
+
   it('o código de uma arena não serve para entrar num grupo', async () => {
     const arena = await conectarArena(url(), { criar: true });
     await expect(conectarCampanha(url(), { codigo: arena.codigo })).rejects.toThrow('nao_e_grupo');

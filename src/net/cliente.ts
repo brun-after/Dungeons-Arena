@@ -7,6 +7,7 @@
 // Marco 15 (15/10/2026): na campanha cooperativa, o canal privado traz a própria bolsa (posta na entidade prevista,
 // para a mochila, a loja e a barra funcionarem como no solo) e `novaFase` troca o mundo e o contexto.
 
+import { invocacaoPossuida } from '../combat/posse';
 import { aplicarPatch } from '../arena/patches';
 import { controlarCorda } from '../combat/balanco';
 import { guiarDeslize } from '../combat/deslize-prata';
@@ -305,12 +306,17 @@ export class ClienteArena {
       this.tickDoAckDosPontos ??= tick;
       if (tick > this.tickDoAckDosPontos) this.retornoDosPontos = 'processado';
     }
-    const antes = this.posicaoPropria();
+    const anterior = this.controlada(this.previsto);
+    const antes = anterior && posicaoNoPasso(anterior);
     this.adotarBase(tick, estado);
     this.pendentes = this.pendentes.filter((p) => p.seq > ackSeq);
 
-    const id = this.entidadeId;
-    const autoritativa = id ? buscarEntidade(estado, id) : undefined;
+    const autoritativa = this.controlada(estado);
+    const mudou = anterior?.id !== autoritativa?.id;
+    if (mudou) {
+      this.historico.clear();
+      this.deslocamento = { x: 0, y: 0 };
+    }
     const prevista = this.historico.get(tick);
     if (autoritativa && prevista) {
       const real = posicaoNoPasso(autoritativa);
@@ -325,7 +331,7 @@ export class ClienteArena {
     this.previsto = clonarEstado(estado);
     this.reaplicar();
     const depois = this.posicaoPropria();
-    if (antes && depois) {
+    if (!mudou && antes && depois) {
       // Correção lógica imediata; a apresentação converge (ou reposiciona se o salto é grande).
       const dx = this.deslocamento.x + antes.x - depois.x;
       const dy = this.deslocamento.y + antes.y - depois.y;
@@ -353,7 +359,7 @@ export class ClienteArena {
     const estado = this.previsto;
     const id = this.entidadeId;
     if (!estado || !id) return;
-    const e = buscarEntidade(estado, id);
+    const e = this.controlada(estado);
     if (e && !e.sono) {
       const k = estado.tick;
       // Pendentes atrasados (tick já passado na base) entram no primeiro tick reaplicado.
@@ -401,8 +407,17 @@ export class ClienteArena {
     this.deslocamento = { x: this.deslocamento.x * decaimento, y: this.deslocamento.y * decaimento };
   }
 
+  private controlada(estado: EstadoJogo | null) {
+    const dono = estado && this.entidadeId ? buscarEntidade(estado, this.entidadeId) : undefined;
+    return estado && dono ? invocacaoPossuida(estado, dono) ?? dono : undefined;
+  }
+
+  get idControlado() {
+    return this.controlada(this.previsto)?.id ?? this.entidadeId;
+  }
+
   posicaoPropria(): PontoVisual | null {
-    const e = this.previsto && this.entidadeId ? buscarEntidade(this.previsto, this.entidadeId) : undefined;
+    const e = this.controlada(this.previsto);
     return e ? posicaoNoPasso(e) : null;
   }
 
