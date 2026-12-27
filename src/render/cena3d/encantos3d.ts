@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Encanto, Golem } from '../../combat/mago';
+import type { Golem } from '../../combat/mago';
 import { corpoOculto, corpoVivo, montarGolem, raiosDoGolem } from '../golem';
 import { labareda, estalactite, veu } from './golem3d';
 import { CorposElementais3d } from './corpos-elementais3d';

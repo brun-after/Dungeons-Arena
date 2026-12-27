@@ -263,6 +263,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     estilo: id => perfilVisualDe(ctx, o.estado().entidades.find(e => e.id === id), o.estado().tick)?.estilos[0]?.id,
     clima: tema?.particulas ?? null,
     corElemento,
+    mundo3d: !!o.mundo3d,
   });
   efeitos.ligar(o.bus, o.estado, () => performance.now());
   // Marco 24 (25/10/2026): a ultimate, a fúria e o Frenesi do Guerreiro, a encarnação dupla e a vertente.

@@ -28,6 +28,7 @@ import { deixarRastro, perder, reunir, rumoEntre, vestir } from './voo/esteiras'
 import { feitioDoVoo, type FeitioDoVoo } from './voo/feitios';
 import { Haste, ligar, reta, soma, unidade, type P3 } from './voo/fisica';
 import { Guia } from './voo/guia';
+import { CorposTomados } from './voo/corpo-tomado3d';
 import { LancasErrantes } from './voo/lanca-errante3d';
 
 const MARGEM = 4;
@@ -86,6 +87,7 @@ export class Voos3d {
   private readonly corpos: Corpos;
   private readonly obra: Obra;
   private readonly lancas: LancasErrantes;
+  private readonly tomados: CorposTomados;
   private readonly formando = new Map<number, Formando>();
   private readonly voando = new Map<number, Voando>();
   private readonly fins = new Map<number, 'acertou' | 'parede' | 'expirou'>();
@@ -105,6 +107,7 @@ export class Voos3d {
     this.corpos = new Corpos(cena, this.f.relogio);
     this.obra = { f: this.f, corpos: this.corpos };
     this.lancas = new LancasErrantes(this.obra, corpo.pes);
+    this.tomados = new CorposTomados(this.obra, ctx, corpo.pes);
   }
 
   /** Como cada tiro acabou e para quem o golpe saltou: o estado só diz que ele sumiu. */
@@ -144,6 +147,7 @@ export class Voos3d {
     this.aQueimaRoupa();
     this.saltar();
     this.lancas.quadro(estado, aVista, dt);
+    this.tomados.quadro(estado, aVista, dt);
     f.terminar();
     this.corpos.quadro();
   }

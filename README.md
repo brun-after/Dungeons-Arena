@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.93 · **Data:** 26/12/2026
+**Versão do documento:** 3.94 · **Data:** 27/12/2026
 **Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
+> - **3.94 (27/12/2026)** — As skills que voam deixaram de parecer uma imagem deslizando. A seta, a lança, a pedra ou a chama se forma na mão, verga no ar, crava no alvo e se desfaz do jeito do elemento dela. Vale para as skills comuns, as dos livros, as fusões e a Lança Errante do Mago. O rastro da postura Técnica do Guerreiro ficou mais transparente e mais ralo (D-255).
 > - **3.93 (26/12/2026)** — As posturas do Guerreiro ganharam outro visual e um fim. Na Ofensiva, o elemento toma a lâmina; na Defensiva, escudos de ferro giram em volta dele; na Técnica, o corpo solta um rastro que fica no ar. O efeito dura 20 s, e cada postura leva 60 s para voltar no começo do jogo. As seis skills de classe, o Impulso da Marcha e os botões também foram redesenhados (D-254).
 > - **3.92 (26/12/2026)** — A Linha do Espelho do Arqueiro ganhou outro visual: um arco de prata riscado no chão, de onde se ergue um véu de luar que ondula quando o tiro passa. Ela nasce bem perto dele, entre ele e o alvo em combate, ou para onde o mouse aponta fora dele. A mira das skills de classe segue o mouse quando o direcional não está em uso e não para mais em barris, ervas e outras coisas do campo. E a recarga delas só começa depois que os básicos modificados são usados (D-253).
 > - **3.91 (26/12/2026)** — O Arqueiro mira: segure a skill de classe para puxar a linha até o alvo e solte para atirar. Cada uma tem um tiro próprio e absorve o que já estava na corda. Ele começa com a Flecha herdeira, que copia o elemento da última skill, e com o Feixe polar, que congela. O X abre uma linha que dobra os projéteis dele e dos aliados. E qualquer arma na mão dele ataca de longe (D-251).
