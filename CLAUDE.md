@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.50 · **Data:** 27/12/2026
+**Versão:** 0.51 · **Data:** 27/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -206,6 +206,10 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   tela, modelo novo passa pelo forno em passos (`render/cena3d/artifice/forno.ts`), nunca montado no quadro em que
   aparece, e a runa vem de `render/runas-tecnomagia.ts`. Guia em docs/ARTIFICE.md; conferir em `?bench=artifice` e
   `?bench=mundo&classe=tecnoartifice&par=canhao,braco` (`&artifices=N` põe outros lutando em volta).
+- **Memória do cálculo** (D-257): os fogos perto vêm de `haFogoPerto` (`entities/luzes-do-lugar.ts`), a escadaria sob alguém de
+  `escadariaSob`, e quem procura entidade por id usa `buscarEntidade`. Peça 3D que não anda entra por `parar`/`pararTudo`
+  (`cena3d/parados.ts`; mudou de lugar, chame de novo). Barra e anel novos entram na chave de `sprites.ts`, senão não se
+  redesenham. No meio do quadro, não leia `clientWidth` nem troque `ctx.font` à toa.
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.
