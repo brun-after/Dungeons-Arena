@@ -425,7 +425,6 @@ export const ptBR = {
   // Marco 47 (20/11/2026, D-190): a vitrine de armadura do ferreiro.
   'loja.vitrine': 'Vitrine de armaduras',
   'loja.vitrineRenova': 'Renova em {tempo}',
-  'loja.vitrineSemanal': 'Renova com o estoque da semana',
   'loja.vitrineVazia': 'Nenhuma peça com esses filtros.',
   'loja.filtroTodos': 'Todos',
   'loja.filtro.peca': 'Peça',

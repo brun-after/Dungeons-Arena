@@ -1,3 +1,4 @@
+import { diaDoCiclo, duracaoDoCiclo } from './ciclo';
 import { SEIVA_SAGRADA } from '../progression/elixires';
 // 02/11/2026: oferta temporária sem RNG de combate; dungeons têm estoque superior ao das vilas.
 import type { Conteudo } from '../core/conteudo';
@@ -31,24 +32,28 @@ export function ofertasDoMundo(estado: EstadoJogo, ctx: ContextoSimulacao, loja:
 type RegrasLojaDungeon = ContextoSimulacao['balance']['mundo']['lojaDungeon'];
 const DIA_MS = 86_400_000;
 
-/**
- * 09/11/2026 (D-144): a semana das lojas das dungeons (sobe a cada `diaRenovacao` à meia-noite no `fusoHoras`). O
- * relógio é o do servidor; a sala aplica o estoque e o cliente o recebe nos objetos.
- */
-export function semanaDaLoja(agoraMs: number, r: RegrasLojaDungeon): number {
+type RelogioDasLojas = Pick<ContextoSimulacao['balance']['mundo'], 'ciclo' | 'lojaDungeon'>;
+
+/** Vilas e dungeons compartilham a mesma virada ao amanhecer, inclusive entre salas e reinícios. */
+export function rodadaDaLoja(agoraMs: number, mundo: RelogioDasLojas): number {
+  return Math.floor(diaDoCiclo(agoraMs, mundo.ciclo) / mundo.lojaDungeon.periodoDias);
+}
+
+export function fimDaRodada(rodada: number, mundo: RelogioDasLojas): number {
+  return (rodada + 1) * mundo.lojaDungeon.periodoDias * duracaoDoCiclo(mundo.ciclo);
+}
+
+/** A população de referência do lote continua semanal para preservar o histórico de contas ativas. */
+export function semanaDeAtividade(agoraMs: number, r: RegrasLojaDungeon): number {
   const dia = Math.floor((agoraMs + r.fusoHoras * 3_600_000) / DIA_MS);
-  // 01/01/1970 foi uma quinta (dia da semana 4): o primeiro dia de renovação depois dele.
-  const primeiro = (((r.diaRenovacao - 4) % 7) + 7) % 7;
+  // 01/01/1970 foi uma quinta (dia da semana 4).
+  const primeiro = (r.inicioSemanaAtivos + 7 - 4) % 7;
   return Math.floor((dia - primeiro) / 7);
 }
 
-/**
- * 09/11/2026 (D-144): o estoque da semana de uma dungeon. Antes era o mesmo para todas as dungeons do reino (as lojas
- * da vila mais 8 raros fixos). Agora cada dungeon sorteia o seu (determinístico pela dungeon e pela semana): o básico
- * da vila da região, incomuns e raros garantidos e a chance de um raro a mais, um épico e um lendário.
- */
-export function estoqueSemanalDaDungeon(conteudo: Conteudo, territorio: Reino, dungeon: { id: string; nivel: number }, semana: number, r: RegrasLojaDungeon): string[] {
-  const s = `${dungeon.id}/${semana}`;
+/** Cada dungeon sorteia o próprio estoque a partir do id e da rodada. */
+export function sortearEstoqueDaDungeon(conteudo: Conteudo, territorio: Reino, dungeon: { id: string; nivel: number }, rodada: number, r: RegrasLojaDungeon): string[] {
+  const s = `${dungeon.id}/${rodada}`;
   const chance = (nome: string, pct: number) => hashTexto(`${s}/${nome}`) % 10_000 < pct * 100;
   const embaralhar = (lista: readonly string[], nome: string) => [...lista].sort((a, b) => hashTexto(`${s}/${nome}/${a}`) - hashTexto(`${s}/${nome}/${b}`) || a.localeCompare(b));
   const vendavel = (i: Item) => i.valorBase > 0 && !i.id.startsWith('elixir_') && i.tipo !== 'chave' && i.nivelMinimo <= dungeon.nivel + r.nivelFolga;
@@ -66,35 +71,30 @@ export function estoqueSemanalDaDungeon(conteudo: Conteudo, territorio: Reino, d
   ])].filter((id) => conteudo.itens.has(id));
 }
 
-/**
- * Marco 47 (20/11/2026, D-190): a loja da dungeon na semana: o estoque fixo sorteado e a vitrine de armadura com o
- * perfil das dungeons (raridade mínima incomum), renovada na mesma semana.
- */
-export function aplicarEstoqueDaDungeon(objetos: ObjetoNoMundo[], ctx: ContextoSimulacao, territorio: Reino, dungeon: { id: string; nivel: number }, semana: number, lote?: import('../progression/estoques').ObterLote): void {
-  const itens = estoqueSemanalDaDungeon(ctx.conteudo, territorio, dungeon, semana, ctx.balance.mundo.lojaDungeon);
+/** Estoque, saldo e vitrine de armaduras mudam juntos. */
+export function aplicarEstoqueDaDungeon(objetos: ObjetoNoMundo[], ctx: ContextoSimulacao, territorio: Reino, dungeon: { id: string; nivel: number }, rodada: number, lote?: import('../progression/estoques').ObterLote): void {
+  const itens = sortearEstoqueDaDungeon(ctx.conteudo, territorio, dungeon, rodada, ctx.balance.mundo.lojaDungeon);
   for (const o of objetos) {
     if (o.tipo !== 'loja') continue;
     o.itens = [...itens];
-    if (o.lote?.rodada !== semana) o.lote = lote?.(dungeon.id+'/'+o.objetoId,semana) ?? { ativos:0, vendidos:{},rodada:semana };
+    if (o.lote?.rodada !== rodada) o.lote = lote?.(dungeon.id+'/'+o.objetoId,rodada) ?? { ativos:0, vendidos:{},rodada };
     o.vitrine = ctx.conteudo.sorteio.lojas.perfilDungeon;
-    o.rodadaVitrine = semana;
+    o.rodadaVitrine = rodada;
     o.nivelVitrine = dungeon.nivel;
   }
 }
 
-/**
- * Marco 47 (D-190): a sala marca, a cada segundo, as lojas da vila com vitrine (o ferreiro) com o dia do ciclo e o nível
- * da região (o meio da faixa). A vitrine renova quando o dia vira; cliente e servidor leem o mesmo objeto.
- */
-export function marcarVitrinesDaVila(objetos: ObjetoNoMundo[], ctx: ContextoSimulacao, dia: number, nivel: readonly [number, number]): void {
+/** A sala publica a rodada para o cliente e só refaz o estoque na virada. */
+export function marcarVitrinesDaVila(objetos: ObjetoNoMundo[], ctx: ContextoSimulacao, rodada: number, nivel: readonly [number, number]): void {
   const r = ctx.conteudo.sorteio;
   const n = Math.max(1, Math.round((nivel[0] + nivel[1]) / 2));
   for (const o of objetos) {
     if (o.tipo !== 'loja' || o.ref === null) continue;
-    if (o.abertura !== dia && ['alquimista','ferreiro','mercado','mercador'].includes(o.ref)) {
-      o.abertura = dia;
+    if (o.ref === 'noturno') o.abertura = rodada;
+    if (o.abertura !== rodada && ['alquimista','ferreiro','mercado','mercador'].includes(o.ref)) {
+      o.abertura = rodada;
       const sortear = (ids: string[], n: number) => {
-        const peso = (id: string) => hashTexto([o.objetoId,dia,id].join('/'));
+        const peso = (id: string) => hashTexto([o.objetoId,rodada,id].join('/'));
         return ids.sort((a,b) => peso(a)-peso(b)).slice(0,n);
       };
       const itens = [...ctx.conteudo.itens.values()];
@@ -111,9 +111,9 @@ export function marcarVitrinesDaVila(objetos: ObjetoNoMundo[], ctx: ContextoSimu
       }
     }
     if (!oficioComVitrine(r, o)) continue;
-    if (o.vitrine === r.lojas.perfilVila && o.rodadaVitrine === dia && o.nivelVitrine === n) continue;
+    if (o.vitrine === r.lojas.perfilVila && o.rodadaVitrine === rodada && o.nivelVitrine === n) continue;
     o.vitrine = r.lojas.perfilVila;
-    o.rodadaVitrine = dia;
+    o.rodadaVitrine = rodada;
     o.nivelVitrine = n;
   }
 }
