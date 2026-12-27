@@ -12,7 +12,8 @@ test('portal de fragmentos busca região, vila e entrada antes da confirmação'
       ] },
     ] };
     abrirPortalTemporario({
-      reino, lugar:'regiao:centro', quantos:1, descobertas:['regiao:centro','regiao:sul'],
+      reino, lugar:'regiao:centro', quantos:1,
+      historico:{ descobertas:['regiao:centro','regiao:sul'], masmorras:{} },
       orientacao:criarOrientacaoMundo(), idLocal:'eu', estado:()=>null,
       ctxDe:async lugar => {document.body.dataset.mapa=lugar; return null;},
       abrir:(lugar,x,y)=>{document.body.dataset.viagem=[lugar,x,y].join(',');},
