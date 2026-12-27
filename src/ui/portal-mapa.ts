@@ -30,7 +30,7 @@ export interface OpcoesDoPortal {
 
 export function abrirPortalTemporario(o: OpcoesDoPortal): void {
   if (document.querySelector('.mapa-expandido, .aviso-pergaminho')) return;
-  const d = dialogo(t('mundo.portalT.titulo'));
+  const d = dialogo(t('mundo.portalT.titulo'), undefined, 'portal');
   // D-205 (25/11/2026): sem o item (ou fora de uma região), um aviso compacto em pergaminho, não o mapa inteiro.
   if (o.quantos <= 0 || !o.lugar.startsWith('regiao:')) {
     d.el.classList.add('aviso-pergaminho');

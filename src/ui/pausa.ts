@@ -11,6 +11,7 @@ import { tutoriaisNaPartida, type PartidaGuiada } from './tutoriais/partida';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { OpcoesSala } from './treino/sala';
 import { criarModal } from './modal';
+import { fecharComAtalho } from './atalho-dialogo';
 import { icone } from './icones';
 
 export interface AcaoDaPausa {
@@ -79,6 +80,8 @@ export function criarPausa(o: {
     },
     aoFechar: avisar,
   });
+
+  fecharComAtalho(modal.dialogo, 'pausar', modal.fechar);
 
   const botaoMenu = (rotulo: string, fazer: () => void, chave: string) => {
     const b = document.createElement('button');
