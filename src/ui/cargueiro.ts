@@ -23,15 +23,15 @@ function apresentacao(fala: string, detalhe: string) {
 
 export function ofertaCargueiro(ctx: ContextoSimulacao, bolsa: Bolsa, chamar: () => void, loja = false) {
   const r = ctx.balance.mundo.cargueiro;
-  const preco = `${r.quantidade} orelhas de goblin + ${r.ouro} de ouro`;
+  const preco = `${r.ouro} de ouro`;
   const abrir = () => {
     const d = dialogo('Cargueiro');
-    const n = bolsa.mochila.reduce((s, i) => s + (i.itemId === r.material ? i.qtd : 0), 0);
-    const pode = n >= r.quantidade && bolsa.ouro >= r.ouro;
+    const pode = bolsa.ouro >= r.ouro;
     d.corpo.append(
       apresentacao('Goblin rebelde', 'Guarde itens no acampamento que escolher ou retire de qualquer um dos seus baús.'),
       paragrafo(`Por visita · ${preco}`),
-      paragrafo(`Na mochila · ${n} orelhas e ${bolsa.ouro} de ouro`),
+      paragrafo(`Na mochila · ${bolsa.ouro} de ouro`),
+      paragrafo(t('mundo.recusa.cargueiro_recusa')),
       paragrafo(`Procure um lugar seguro. Se o Cargueiro sofrer dano, ele vai embora e cobra mais ${r.taxa} de ouro. Seu saldo pode ficar negativo.`, 'risco-cargueiro'),
       linhaDeAcoes(botao('Cancelar', d.fechar), botao('Chamar Cargueiro', () => { d.fechar(); chamar(); }, !pode)),
     );
@@ -104,12 +104,13 @@ export function painelCargueiro(ctx: ContextoSimulacao, enviar: Enviar) {
     function linha(i: ItemNaMochila, bau: string, origem?: string) {
       const nome = nomeDaEntrada(ctx, i);
       if (!normalizar(nome + ' ' + (origem ?? '')).includes(normalizar(busca))) return;
-      const q = i.qtd > 1 ? seletorDeQuantidade(i.qtd, `${bau}-${i.invId}`, nome) : null;
-      const b = botao(guardar ? 'Guardar' : 'Pegar', () => {
+      const recusado = i.itemId === r.itemRecusado;
+      const q = !recusado && i.qtd > 1 ? seletorDeQuantidade(i.qtd, `${bau}-${i.invId}`, nome) : null;
+      const b = botao(recusado ? 'Só no baú' : guardar ? 'Guardar' : 'Pegar', () => {
         b.disabled = true;
         enviar({ a: 'cargueiro', op: guardar ? 'guardar' : 'tirar', visita, bau, invId: i.invId, qtd: q?.valor() ?? 1 });
-      }, !a.baus.some(x => x.id === bau), 'botao-cabecalho');
-      const li = linhaDeItem(nome + (q ? ` ×${i.qtd}` : ''), ...(q ? [q.el, b] : [b]));
+      }, recusado || !a.baus.some(x => x.id === bau), 'botao-cabecalho');
+      const li = linhaDeItem(nome + (i.qtd > 1 ? ` ×${i.qtd}` : ''), ...(q ? [q.el, b] : [b]));
       const item = ctx.conteudo.itens.get(i.itemId);
       if (item) li.prepend(iconeDoItem(item));
       if (origem) li.querySelector('span')?.append(paragrafo(origem, 'detalhe-item'));

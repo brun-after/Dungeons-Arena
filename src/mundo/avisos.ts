@@ -50,6 +50,7 @@ export type MotivoDoMundo =
   /** D-217: o acampamento é de outro membro e o dono não liberou o baú (ou a gestão). */
   | 'sem_permissao'
   | 'sem_item'
+  | 'cargueiro_recusa'
   | 'banco_cheio'
   /** D-217: o entregador só leva ao banco com a cidade aberta. */
   | 'vila_fechada'

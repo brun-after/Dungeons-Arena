@@ -61,7 +61,8 @@ D-129 ([DECISOES.md](DECISOES.md)); aqui fica como jogar, como rodar e onde mexe
   derrubar o chefe de um covil (com a sua parte do dano). A recompensa sai ao entregar no quadro.
 - **Ferreiro e alquimista:** cada um forja as próprias receitas, com os materiais da coleta e dos monstros.
 - **Banco:** um baú de 40 espaços e o ouro guardado, o mesmo em qualquer vila. Não se perde na morte.
-- **Cargueiro** — Na loja ou em Mochila → Itens, chame o goblin rebelde por 5 orelhas de goblin e 10 de ouro.
+- **Cargueiro** — Na loja ou em Mochila → Itens, chame o goblin rebelde por 10 de ouro.
+  Ele não transporta orelhas de goblin. Para guardá-las ou retirá-las, vá até o baú.
   Ao chegar, ele pergunta “É seguro aqui?”. Use **Retirar** para buscar nos baús dos acampamentos, no banco
   e nos baús de grupo a que você tem acesso. Em **Guardar**, escolha o destino e a quantidade.
   Feche a janela para dispensá-lo. Se ele sofrer dano, foge e cobra mais 500 de ouro uma vez por visita.

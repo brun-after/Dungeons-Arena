@@ -78,7 +78,7 @@ describe('Cargueiro', () => {
     s.estado.entidades = [c.e()];
     const bolsa = obter(c.e().bolsa, 'bolsa');
     bolsa.ouro = 20;
-    bolsa.mochila = [2, 3].map((qtd, n) => ({ invId: 'o' + String(n), itemId: 'orelha_de_goblin', ref: null, qtd }));
+    bolsa.mochila = [];
     const pedir = (op: string, dados = {}) => { c.enviar({ t: 'acaoMundo', acao: { a: 'cargueiro', op, ...dados } }); };
     const painel = () => {
       const a = c.avisos().at(-1);
@@ -88,23 +88,40 @@ describe('Cargueiro', () => {
     return { s, c, bolsa, pedir, painel };
   }
 
-  it('só desconta se tiver os dois recursos e não cobra duas vezes na mesma visita', () => {
+  it('cobra só 10 de ouro por visita, mesmo sem orelhas', () => {
     const { s, c, bolsa, pedir } = preparar();
     bolsa.ouro = 9;
     pedir('chamar');
     expect(c.avisos().at(-1)).toMatchObject({ motivo: 'sem_ouro' });
-    expect(bolsa.mochila).toHaveLength(2);
+    expect(bolsa.ouro).toBe(9);
     bolsa.ouro = 10;
-    obter(bolsa.mochila[0], 'orelhas').qtd = 1;
-    pedir('chamar');
-    expect(c.avisos().at(-1)).toMatchObject({ motivo: 'sem_item' });
-    expect(bolsa.ouro).toBe(10);
-    obter(bolsa.mochila[0], 'orelhas').qtd = 10;
     pedir('chamar');
     pedir('chamar');
     expect(bolsa.ouro).toBe(0);
-    expect(bolsa.mochila[0]?.qtd).toBe(5);
     expect(s.estado.entidades.filter(e => e.invocacao?.cargueiro)).toHaveLength(1);
+  });
+
+  it('preserva as orelhas ao chamar e recusa guardá-las ou retirá-las de qualquer baú', () => {
+    const f = ficha();
+    const orelhas = { invId: 'b1', itemId: 'orelha_de_goblin', ref: null, qtd: 3 };
+    f.banco.itens = [{ ...orelhas }];
+    f.acampamento = { regiao: 'campos_do_oeste', x: 2, y: 2, ateMs: relogio + 50000, acesoAteMs: 0,
+      caixa: { itens: [{ ...orelhas }], ouro: 0 },
+      compartilhado: { grupo: 'grupo1', usuarios: [], bau: { itens: [{ ...orelhas }], ouro: 0 } } };
+    const { pedir, painel, bolsa } = preparar(f);
+    bolsa.mochila = [{ ...orelhas, invId: 'o1', qtd: 5 }];
+    pedir('chamar');
+    const { visita, baus } = painel();
+    expect(baus).toHaveLength(3);
+    for (const { id: bau } of baus) {
+      pedir('guardar', { visita, bau, invId: 'o1', qtd: 1 });
+      expect(painel().erro).toBe('cargueiro_recusa');
+      pedir('tirar', { visita, bau, invId: 'b1', qtd: 3 });
+      expect(painel().erro).toBe('cargueiro_recusa');
+    }
+    expect(bolsa.mochila).toEqual([{ ...orelhas, invId: 'o1', qtd: 5 }]);
+    expect(painel().baus.map(b => b.itens)).toEqual([[orelhas], [orelhas], [orelhas]]);
+    expect(bolsa.ouro).toBe(10);
   });
 
   it('respeita o destino entre baús com o mesmo invId e encerra ao fechar', () => {

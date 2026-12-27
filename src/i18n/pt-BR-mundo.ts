@@ -239,6 +239,7 @@ export const textosMundo = {
   'loja.grau': 'Grau {grau}',
   'loja.fundirSemPeca': 'nenhuma peça que aceite a fusão na mochila',
   'mundo.recusa.sem_item': 'Você não tem esse item.',
+  'mundo.recusa.cargueiro_recusa': 'O Cargueiro não transporta orelhas de goblin. Vá até o baú para guardá-las ou retirá-las.',
   'mundo.recusa.banco_cheio': 'O baú do banco está cheio.',
   'mundo.recusa.vila_fechada': 'Com os portões da cidade fechados, o entregador não chega ao banco.',
   'mundo.recusa.mochila_cheia': 'A mochila está cheia.',

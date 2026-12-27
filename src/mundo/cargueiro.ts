@@ -10,7 +10,6 @@ import type { Balcao } from './balcao';
 import { guardarNoBanco, slotsDoBanco, tirarDoBanco } from './banco';
 import { chaveDoDono } from './objetos-mundo';
 import type { RegistroDeAcampamentos } from './sala-mundo';
-import { gastarMaterial } from './selos';
 
 type Bau = AcampamentoDaFicha['caixa'];
 type Visita = { id: string; chaves: Map<Bau, string> };
@@ -50,10 +49,11 @@ function depositos(b: Balcao, visita: Visita, acampados: ReadonlyMap<string, Reg
 
 function transferir(b: Balcao, destino: Deposito, pedido: Extract<Pedido, { op: 'guardar' | 'tirar' }>): MotivoDoMundo | null {
   const { op, invId, qtd } = pedido;
-  if (destino.acesso) return transferirNaCaixa(b, { a: 'banco', op, invId, qtd }, destino.acesso);
   const origem = op === 'guardar' ? b.bolsa.mochila : destino.itens;
   const item = b.ctx.conteudo.itens.get(origem.find(i => i.invId === invId)?.itemId ?? '');
   if (!item) return 'sem_item';
+  if (item.id === b.ctx.balance.mundo.cargueiro.itemRecusado) return 'cargueiro_recusa';
+  if (destino.acesso) return transferirNaCaixa(b, { a: 'banco', op, invId, qtd }, destino.acesso);
   const regras = b.ctx.balance.inventario;
   return op === 'guardar' ? guardarNoBanco(destino.bau, b.bolsa, item, invId, qtd, destino.slots, regras.pilhaMax)
     : tirarDoBanco(destino.bau, b.bolsa, item, invId, qtd, regras);
@@ -77,7 +77,6 @@ export class Cargueiros {
       const preset = ctx.conteudo.presets.get('goblin');
       if (!preset) return;
       if (bolsa.ouro < regra.ouro) { b.avisar({ tipo: 'recusa', motivo: 'sem_ouro' }); return; }
-      if (!gastarMaterial(bolsa, regra.material, regra.quantidade)) { b.avisar({ tipo: 'recusa', motivo: 'sem_item' }); return; }
       bolsa.ouro -= regra.ouro;
       const g = criarInimigo(preset, `carg${estado.proximoId++}`, e.x, e.y, ctx.balance, { nivel: e.nivel });
       g.nome = 'Cargueiro';
