@@ -43,19 +43,41 @@ for (const tela of [{ width: 568, height: 320 }, { width: 360, height: 740 }]) {
 
     await page.goto('./?teste-rolagem=loot');
     const lista = page.locator('.loot-proximo');
+    const resumo = page.getByRole('button', { name: 'Ver loot (11)' });
+    await expect(resumo).toBeVisible();
+    await expect(lista).toBeHidden();
+    const topo = page.locator('.centro-topo');
+    expect(await topo.evaluate(el => el.clientHeight)).toBeLessThanOrEqual(tela.height * .3);
+    const interacao = page.locator('.prompt-interacao button');
+    await expect(interacao).toBeInViewport({ ratio: .95 });
+    await interacao.tap();
+    await expect(page.locator('#app')).toHaveAttribute('data-interacao', 'sim');
+    await resumo.tap();
     const itens = lista.locator('.linha-loot');
     await expect(itens).toHaveCount(11);
     await expect(itens.first()).toContainText('fora do filtro');
     await expect(itens.first()).toBeInViewport({ ratio: 0.95 });
     await itens.first().tap();
     await expect(itens).toHaveCount(10);
+    await page.getByRole('button', { name: 'Fechar (10)' }).tap();
+    await expect(lista).toBeHidden();
     for (const [nome, id] of [['Baú', 'base_caixa'], ['Totem', 'base_totem']] as const) {
       await page.getByRole('button', { name: nome, exact: true }).tap();
       await expect(page.locator('#app')).toHaveAttribute('data-objeto', id);
     }
-    await deslizar(lista);
+    await page.getByRole('button', { name: 'Ver loot (10)' }).tap();
     await rolarAteOFim(lista);
-    await expect(lista.getByText(/Pegar todos/)).toBeInViewport({ ratio: 0.99 });
+    const todos = lista.getByText(/Pegar todos/);
+    await expect(todos).toBeInViewport({ ratio: 0.99 });
+    await todos.tap();
+    await expect(lista).toBeHidden();
+    await expect(page.locator('.alternar-loot')).toBeHidden();
+    await expect(interacao).toBeInViewport({ ratio: .95 });
+
+    // Testa o gesto separadamente para que a inércia não consuma o toque em Pegar todos.
+    await page.reload();
+    await resumo.tap();
+    await deslizar(lista);
   });
 }
 

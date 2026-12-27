@@ -28,11 +28,29 @@ body.toque .status-jogador { flex-wrap: wrap; gap: 2px; flex-basis: 100%; }
 body.toque .status-jogador .barras { zoom: var(--escala-ui, 1); padding: 2px; gap: 1px; }
 body.toque .status-jogador > :not(.barras) { font-size: 10px; max-width: 100%; }
 body.toque .status-jogador :is(.chips-efeito, .buffs-pendentes) { flex-wrap: wrap; }
+.mapa-recolhivel {
+  display: flex;
+  order: 3;
+  flex-basis: 100%;
+  align-items: flex-start;
+  gap: 2px;
+}
+.mapa-recolhivel button.botao-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px;
+  font-size: 12px;
+}
+.mapa-recolhivel button .icone { width: 17px; height: 17px; }
 body.toque .cabecalho .minimapa {
   position: static;
-  order: 3;
   zoom: 1;
-  max-width: 100%;
+  max-width: calc(100% - 38px);
+  max-height: calc((var(--largura-barra-vida) + 6px) * var(--escala-ui, 1) - 38px);
   object-fit: contain;
 }
 body.toque .cabecalho .atalhos-jornada {
@@ -161,8 +179,8 @@ body.toque .mensagens-topo :is(.aviso, .aviso-zoom, .prompt-interacao, .faixa-lu
 body.toque .mensagens-topo :is(.faixa-lugar, .faixa-chefe) { flex-direction: row; align-items: center; }
 body.toque .mensagens-topo :is(.faixa-lugar, .faixa-chefe) strong { font-size: inherit; letter-spacing: normal; }
 body.toque .mensagens-topo :is(.faixa-lugar, .faixa-chefe) span { border-left: 1px solid currentColor; padding-left: 5px; }
-body.toque .mensagens-topo .aviso { order: -2; }
-body.toque .mensagens-topo .prompt-interacao { order: -1; font-family: inherit; padding-inline: 12px; }
+body.toque .mensagens-topo .aviso { order: -1; }
+body.toque .mensagens-topo .prompt-interacao { order: -2; font-family: inherit; padding-inline: 12px; white-space: normal; }
 body.toque .mensagens-topo .prompt-interacao:has(button) { padding: 0; }
 body.toque .prompt-interacao button {
   display: flex;
@@ -216,7 +234,7 @@ body.toque .guia-mundo button { min-width: 36px; min-height: 36px; }
 body.toque .mensagens-topo .party-placar { flex-wrap: wrap; justify-content: center; max-height: none; }
 body.toque .party-placar .subtitulo-modal { font-size: inherit; }
 /* As ações locais não rolam para fora junto dos avisos de combate. */
-.centro-topo:has(> :not(.janela-avisos, [hidden])) .janela-avisos { max-height: max(40px, 12dvh); }
+body.toque .centro-topo:has(.acoes-proximas > :not([hidden])) .janela-avisos { max-height: 42px; }
 
 @media (max-width: 700px) {
   body.toque .atalhos-topo .botao-mochila { gap: 2px; }

@@ -76,8 +76,34 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
   dica.hidden = true;
   const centro = o.raiz.querySelector<HTMLElement>('.centro-topo');
   const atalhos = atalhosDoAcampamento(o.tocarObjeto);
-  if (centro) centro.prepend(atalhos.el, painel);
-  else {
+  const acoes = document.createElement('div');
+  const alternar = document.createElement('button');
+  let expandido = false;
+  let quantidade = 0;
+  function atualizarResumo(total: number, abrir: boolean) {
+    if (total === quantidade && abrir === expandido) return;
+    quantidade = total;
+    expandido = abrir;
+    alternar.hidden = !total;
+    alternar.setAttribute('aria-expanded', String(abrir));
+    alternar.textContent = (abrir ? 'Fechar' : 'Ver loot') + ' (' + String(total) + ')';
+    painel.hidden = !abrir;
+  }
+  if (centro) {
+    acoes.className = 'acoes-proximas';
+    alternar.className = 'botao-cabecalho alternar-loot';
+    alternar.type = 'button';
+    alternar.hidden = true;
+    alternar.onclick = () => {
+      atualizarResumo(quantidade, !expandido);
+      if (expandido) {
+        passo();
+        painel.scrollTop = 0;
+      }
+    };
+    acoes.append(atalhos.el, alternar);
+    centro.prepend(acoes, painel);
+  } else {
     faixaSuperior(o.raiz).append(atalhos.el);
     o.raiz.append(painel);
   }
@@ -159,12 +185,21 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
     const eu = estado.entidades.find((e) => e.id === o.idLocal);
     o.config.sincronizar(eu);
     atalhos.atualizar(estado, eu);
-    if (!eu || eu.morto) { painel.hidden = true; dica.hidden = true; return; }
-    const j = comFiltro(eu);
+    if (!eu || eu.morto) {
+      if (centro) atualizarResumo(0, false);
+      painel.hidden = true;
+      dica.hidden = true;
+      return;
+    }
     const raio = ctx.balance.coletaLoot.raioLista;
-    const perto = estado.objetos
-      .filter((x) => x.tipo === 'item' && x.itemId && chebyshev(x, eu) <= raio)
-      .sort((a, b) => chebyshev(a, eu) - chebyshev(b, eu) || a.objetoId.localeCompare(b.objetoId));
+    const perto = estado.objetos.filter((x) => x.tipo === 'item' && x.itemId && chebyshev(x, eu) <= raio);
+    if (centro) {
+      atualizarResumo(perto.length, expandido && perto.length > 0);
+      // No combate basta a contagem. Comparações e miniaturas só entram ao abrir a lista.
+      if (!expandido) return;
+    }
+    const j = comFiltro(eu);
+    perto.sort((a, b) => chebyshev(a, eu) - chebyshev(b, eu) || a.objetoId.localeCompare(b.objetoId));
     desenharLista(j, centro ? perto : perto.slice(0, MAX_NA_LISTA));
     desenharDica(j, estado);
   };
@@ -174,6 +209,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
       clearInterval(relogio);
       window.removeEventListener('pointermove', aoMover);
       painel.remove();
+      acoes.remove();
       atalhos.el.remove();
       dica.remove();
     },

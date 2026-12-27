@@ -1,4 +1,6 @@
 // Aviso curto e não bloqueante (toast), anunciado a leitores de tela.
+import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
+import { icone } from './icones';
 
 /** Ajuste de 17/10/2026: avisos e alvo compartilham o fluxo para nunca se sobrepor. */
 export function faixaSuperior(raiz: HTMLElement): HTMLElement {
@@ -16,6 +18,32 @@ export function faixaDeJogo(ui: HTMLElement): HTMLElement {
   return document.body.classList.contains('toque') ? faixaSuperior(ui) : ui;
 }
 
+/** O próprio mapa continua livre para abrir o atlas, arrastar e ampliar. */
+function mapaRecolhivel(mapa: HTMLElement): HTMLElement {
+  const chave = 'mapa:oculto-toque';
+  const grupo = document.createElement('div');
+  grupo.className = 'mapa-recolhivel';
+  const botao = document.createElement('button');
+  botao.type = 'button';
+  botao.className = 'botao-cabecalho';
+  const mostrar = (visivel: boolean) => {
+    mapa.hidden = !visivel;
+    botao.setAttribute('aria-expanded', String(visivel));
+    botao.setAttribute('aria-label', visivel ? 'Ocultar minimapa' : 'Mostrar minimapa');
+    if (visivel) botao.replaceChildren(icone('seta_cima'));
+    else botao.replaceChildren(icone('mapa'), 'Mapa');
+  };
+  let oculto = false;
+  try { oculto = lerOpcao(chave) === '1'; } catch { /* Armazenamento indisponível. */ }
+  mostrar(!oculto);
+  botao.onclick = () => {
+    mostrar(mapa.hidden === true);
+    try { salvarOpcao(chave, mapa.hidden ? '1' : '0'); } catch { /* Vale nesta cena. */ }
+  };
+  grupo.append(mapa, botao);
+  return grupo;
+}
+
 /** Só captura gestos na área de avisos quando há mais conteúdo do que cabe na faixa. */
 export function organizarTopoNoToque(ui: HTMLElement, cabecalho: HTMLElement, consumiveis: HTMLElement, dado: HTMLElement): () => void {
   const mensagens = faixaSuperior(ui);
@@ -26,10 +54,10 @@ export function organizarTopoNoToque(ui: HTMLElement, cabecalho: HTMLElement, co
   centro.className = 'centro-topo';
   centro.append(janela);
   const esquerda = cabecalho.querySelector('.titulo-cabecalho');
-  const mapa = ui.querySelector('.minimapa');
+  const mapa = ui.querySelector<HTMLElement>('.minimapa');
   const jornada = ui.querySelector('.atalhos-jornada');
   if (jornada) esquerda?.append(jornada);
-  if (mapa) esquerda?.append(mapa);
+  if (mapa) esquerda?.append(mapaRecolhivel(mapa));
   const direita = document.createElement('div');
   direita.className = 'atalhos-topo';
   const acoes = cabecalho.querySelector('.acoes-cabecalho');
