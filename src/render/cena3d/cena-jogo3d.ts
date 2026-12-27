@@ -143,14 +143,27 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   // nenhuma sai dela depois, em hora nenhuma (24/12/2026, D-242).
   const programas = prepararProgramas3d(palco.renderer, palco.cena, palco.camera);
   // 24/12/2026 (D-240): a transformação do Mago e o resto do que se desenha por cima dos corpos, já sem segurar a entrada.
-  void programas.pronto.then(() => vivos.aquecerPassadas());
+  // Alguns drivers deixam a compilação pendente quando perdem o contexto.
+  // Liberar a montagem para que o Mundo possa entrar em 2D.
+  const programasProntos = new Promise<void>(resolve => {
+    const concluir = () => {
+      palco.canvas.removeEventListener('webglcontextlost', concluir);
+      resolve();
+    };
+    if (palco.gl.isContextLost()) concluir();
+    else {
+      palco.canvas.addEventListener('webglcontextlost', concluir);
+      void programas.pronto.then(concluir);
+    }
+  });
+  void programasProntos.then(() => { if (!palco.gl.isContextLost()) vivos.aquecerPassadas(); });
   const fontes: FonteDeLuz[] = [];
   const moveis: FonteDeLuz[] = [];
   let fundoAtual = -1;
   const corDoFundo = new THREE.Color();
   return {
     palco,
-    programasProntos: programas.pronto,
+    programasProntos,
     prepararCombate: prepararCombate(palco, vivos, retorta, materia, encantos),
     portais,
     vivos,
@@ -215,7 +228,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       if (q.jogador && (regioes.cobre(q.jogador.x, q.jogador.y) || arvores.cobre(q.jogador.x, q.jogador.y))) vivos.contornar(q.jogador.id);
       lente.desenhar(palco.renderer, q.mundo, espaco.lentes);
     },
-    pronto: regioes.pronto,
+    pronto: () => !palco.gl.isContextLost() && regioes.pronto(),
     oculto: regioes.oculto,
     contagem: () => {
       const info = palco.renderer.info;

@@ -51,7 +51,8 @@ import { CamadaPortas } from '../render/portas';
 import { PreparoJogador } from '../render/vfx/preparo-jogador';
 import { CamadaEntidades, prepararPersonagens } from '../render/sprites';
 import { ArvoresNaCena } from '../render/arvores-iso';
-import { criarPalco, type Palco } from '../render/stage';
+import { FalhaAoCriarWebGL3d } from '../render/cena3d/palco3d';
+import { contextoPerdido } from '../render/stage';
 import { CamadaTelegrafia } from '../render/telegrafia';
 import { descreverAfinidade, dicaDoClima } from './descrever-elemento';
 import { temaDaFase } from '../combat/clima';
@@ -96,11 +97,12 @@ import { montarVisao, type ControleVisao } from './visao';
 import { ObjetosPreRenderizados } from '../render/objetos-3d';
 import { AtlasDePersonagens } from '../render/personagens-3d';
 import { webglAcelerado } from '../render/vivos/acelerado';
-import { prepararAmbiente } from '../render/cena3d/ambiente3d';
+import { prepararPalcoDaCena } from './palco-da-cena';
 import { criarGolpeNoQuebravel } from './golpe-quebravel';
 import { criarBotaoCentralizar } from './botao-centralizar';
-import { criarEntradaDaCena, type EntradaDaCena } from './entrada-da-cena';
+import type { EntradaDaCena } from './entrada-da-cena';
 export interface OpcoesCena {
+  somente2d?: boolean; // Recuperação local desta sala. Não altera as preferências.
   raiz: HTMLElement;
   entrada?: EntradaDaCena | null;
   ctx: ContextoSimulacao;
@@ -150,16 +152,15 @@ export interface Cena {
   quadro: (q: QuadroCena) => void;
   pausado: () => boolean; // Marco 12: a simulação deve parar (campanha com a pausa aberta).
   quadroPermitido: (agoraMs: number) => boolean; // Marco 20: teto de fps escolhido nas Configurações (para o laço).
+  contextoPerdido: () => boolean;
+  /** Depois de parar o laço, sob o véu da escada. A entrada continua lendo as teclas. */
+  liberar3d: () => void;
   desmontar: () => void; // Marco 15: tira a cena da página (troca de fase no cooperativo, sem recarregar a conexão).
   anotarSalvamento: (ms: number) => void; // Marco 26 (D-122): quanto durou o último salvamento (medidor e qualidade automática).
   mundo: CenaDoMundo; // Marco 41 (D-169): a troca de região (a vista, as teclas, o chão pronto) e a região vizinha além da borda.
   tocarObjeto: (id: string) => void;
   celulaDoCursor: () => Celula | null; // D-218: a célula sob o cursor (o nome do loot ao passar por cima)
   desempenho: PainelDesempenho | null; // 07/12/2026 (D-219): `?perf=1` mede o laço (a simulação) junto com a cena
-}
-
-function div(classe: string): HTMLDivElement {
-  return Object.assign(document.createElement('div'), { className: classe });
 }
 
 // Entre Pixi, interface, WebGL e ícones o navegador precisa de uma nova tarefa para mostrar o progresso.
@@ -173,37 +174,16 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const direcional = mostrarDirecional(sinais);
   document.body.classList.toggle('toque', toque);
   const prefs: Preferencias = lerPreferencias();
-  const com3d = !o.tileset && webglAcelerado();
+  const com3d = !o.somente2d && !o.tileset && webglAcelerado();
   let aparencia: Preferencias = prefs;
   let chaveDaBarra = '';
   const jogador = () => o.estado().entidades.find((e) => e.id === idLocal);
   const sincronizarSkin = (p: Preferencias) => { sincronizarSkinLocal(jogador(), p, emitir); }; // 06/11/2026
 
-  if (!o.entrada) o.raiz.textContent = '';
-  // Marco 16: os modais vão para o <body> (modal.ts); ao desmontar, saem os que esta cena criou. Marco 41 (14/11/2026,
-  // D-169): cada modal leva a marca da cena (na troca de região, a de antes sai depois de a nova montar e levava junto
-  // a pausa e a mochila da nova). Só a cena ativa (com o laço rodando) marca os modais novos.
-  const modaisDeAntes = new Set(document.querySelectorAll('dialog.modal'));
-  const marcaCena = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-  const marcarModais = () => { for (const d of document.querySelectorAll<HTMLDialogElement>('dialog.modal:not([data-cena])')) if (!modaisDeAntes.has(d)) d.dataset.cena = marcaCena; };
-  const host = div('palco');
-  const ui = div('camada-ui');
-  o.raiz.prepend(host, ui);
-  let entrada = o.entrada === undefined && !o.partyVisaoForcada ? criarEntradaDaCena(o.raiz) : o.entrada;
-  entrada?.preparar(jogador()?.classeId);
-  const falha = (texto: string) => {
-    entrada?.remover();
-    const erro = div('erro');
-    erro.setAttribute('role', 'alert');
-    erro.textContent = texto; ui.append(erro);
-  };
-  let palco: Palco;
-  try {
-    [palco] = await Promise.all([criarPalco(host, com3d), com3d ? prepararAmbiente() : null]);
-  } catch {
-    falha(t('erro.graficos'));
-    return null;
-  }
+  const inicio = await prepararPalcoDaCena(o, com3d);
+  if (!inicio) return null;
+  const { host, ui, palco, falha, marcaCena, marcarModais } = inicio;
+  let entrada = inicio.entrada;
   if (com3d) await proximaEtapa();
   const encerrarSessaoDeTela = prepararSessaoDeTela(toque);
   // Marco 31 (31/10/2026, D-130): o jogo é só isométrico (a vista de cima fica para o editor e a galeria).
@@ -259,7 +239,21 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const personagens = o.tileset ? null : new AtlasDePersonagens();
   if (com3d) await proximaEtapa();
   const fontesOcultas = new FontesOcultas();
-  const c3d = com3d ? montarCena3dNoJogo({ fontesOcultas, host, palco, camera, ctx, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, reduzido: ap.movimentoReduzido, sombras: ap.qualidade().luz }) : null;
+  let c3d: ReturnType<typeof montarCena3dNoJogo> | null;
+  try {
+    c3d = com3d ? montarCena3dNoJogo({ fontesOcultas, host, palco, camera, ctx, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, reduzido: ap.movimentoReduzido, sombras: ap.qualidade().luz }) : null;
+  } catch (erro) {
+    if (!(erro instanceof FalhaAoCriarWebGL3d)) throw erro;
+    pintor.destruir();
+    modelos3d.destruir();
+    personagens?.destruir();
+    ap.encerrar();
+    encerrarSessaoDeTela();
+    palco.destruir();
+    host.remove();
+    ui.remove();
+    return montarCena({ ...o, entrada: entrada ?? null, somente2d: true });
+  }
   const faseDoChao = o.atlas?.faseVazia ?? fase;
   const solo: SoloDoTerreno | null = c3d || o.tileset ? null : soloDaFase(faseDoChao, temaDaFase(ctx), ctx.balance.visual, ap.qualidade().soloEscala, pintor);
   if (solo) await solo.texturas;
@@ -772,7 +766,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const mundo: CenaDoMundo = criarCenaDoMundo({ fontesOcultas, palco, camera, terreno, atlas: o.atlas ?? null, quebraveis, camuflagem: ctx.balance.mundo.noite.camuflagem, balance: ctx.balance, escalaSolo: () => ap.qualidade().soloEscala, pintor: o.tileset ? null : pintor, modelos3d: o.tileset ? null : modelos3d, jogador, teclas: () => teclado.mantidas(), mundo3d: !!c3d, avisoZoom: { ui, ctx, estado: o.estado, idLocal } });
   if (c3d) { const chao2d = mundo.chaoPronto; mundo.chaoPronto = () => chao2d() && c3d.cena.pronto(); } // D-221: a cena nova aparece com o chão 3D
   return {
-    bus, hud, quadro,
+    bus, hud, quadro, liberar3d: () => c3d?.destruir(),
+    contextoPerdido: () => contextoPerdido(palco.app) || !!c3d?.cena.palco.gl.isContextLost(),
     pausado: ap.pausado, quadroPermitido: ap.quadroPermitido,
     anotarSalvamento: (ms: number) => { ap.anotarSalvamento(ms); perf?.anotar(`salvamento ${Math.round(ms)} ms`); },
     desempenho: perf,
