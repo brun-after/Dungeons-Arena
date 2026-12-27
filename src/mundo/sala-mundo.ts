@@ -50,7 +50,7 @@ import { abateDeMissao, progredirMissoes, type FatoDeMissao } from './missoes-mu
 import type { AcaoSocial } from './pendencias';
 import { atenderChat, atenderTroca, cancelarTrocaDe, limparTrocas, type Participante, type SalaSocial } from './sala-social';
 import { TrocasDaSala } from './troca';
-import { descobrir, fichaAposMorteNaDungeon, fichaAposChefeDaDungeon, fichaAtualizada, type FichaDoMundo } from './ficha-mundo';
+import { descobrir, fichaAposMorteNaDungeon, fichaAposChefeDaDungeon, fichaAtualizada, progressoMasmorras, type FichaDoMundo } from './ficha-mundo';
 import { idBaseDoLugar, montarLugar, type Lugar, type LugarMontado } from './lugares';
 import { chaveDoDono, REF_ERRANTE } from './objetos-mundo';
 import { aplicarEstoqueDaDungeon, rodadaDaLoja } from './lojas-mundo';
@@ -214,14 +214,13 @@ export class SalaMundo extends SalaDeSaidas {
     this.avisar(s, { tipo: 'calendario', agora: this.opcoesMundo.agora() });
     this.avisarAcampamentos(s, p);
     const aqui = this.descreverLugar(buscarEntidade(this.estado, s.entidadeId));
+    if (this.lugar.tipo === 'masmorra' && !p.ficha.masmorrasVisitadas.includes(this.lugar.masmorra.id)) {
+      p.ficha.masmorrasVisitadas = [...p.ficha.masmorrasVisitadas, this.lugar.masmorra.id];
+    }
+    this.avisar(s, { tipo: 'progressoMasmorras', masmorras: progressoMasmorras(p.ficha) });
     if (descobrir(p.ficha, aqui.lugar)) this.avisar(s, { tipo: 'descoberta', lugar: aqui.lugar, nome: aqui.nome });
-    this.avisar(s, {
-      tipo: 'lugar',
-      ...aqui,
-      canal: this.canal,
-      vilaSalva: p.ficha.vilaSalva,
-      descobertas: [...p.ficha.descobertas],
-    });
+    this.avisar(s, { tipo: 'lugar', ...aqui, canal: this.canal,
+      vilaSalva: p.ficha.vilaSalva, descobertas: [...p.ficha.descobertas] });
     if (this.evento) this.avisar(s, { tipo: 'evento', ...this.evento });
   }
   protected override aoRemoverSessao(s: Sessao): void {
@@ -787,6 +786,7 @@ export class SalaMundo extends SalaDeSaidas {
         if (eventos.length) this.transmitirEventos(eventos);
       }
       p.ficha = fichaAposChefeDaDungeon(p.ficha, e, masmorra.id, masmorra.boss);
+      this.avisar(s, { tipo: 'progressoMasmorras', masmorras: progressoMasmorras(p.ficha) });
       this.pendencias.push({ tipo: 'gravar', identidade: p.identidade, ficha: p.ficha });
     }
   }

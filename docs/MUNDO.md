@@ -369,6 +369,10 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
 - **Mapa e guia**. O minimapa circular e a aba Terreno acompanham a posição no atlas, mesmo nas divisas.
   O desenho usa as alturas, os obstáculos, as estradas e a água da mesma grade que orienta o movimento.
   Arraste o mapa para explorar, use a roda ou a pinça para mudar a escala e **Centralizar** para voltar ao jogador.
+  Nas entradas de masmorra, o círculo vazio indica que o personagem ainda não entrou. O ponto dourado indica
+  visita sem vitória e o visto verde indica que ele já derrotou o chefe final. O minimapa usa os mesmos símbolos.
+  O índice do terreno e a aba **Lugares e entradas** também mostram o histórico por escrito. Revelar uma entrada
+  secreta não conta como visita. A recarga da recompensa não apaga a vitória.
   Ao marcar uma estrela, o jogo guarda o ponto na área da região correspondente. As estrelas antigas continuam válidas.
   O guia indica o próximo cruzamento da rota a pé (`mundo/orientacao-atlas.ts`).
 - Em **Setas e filtros**, a coluna **Setas no minimapa** salva as preferências do perfil. A coluna **Neste mapa**

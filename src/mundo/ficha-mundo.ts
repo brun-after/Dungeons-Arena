@@ -23,6 +23,7 @@ import type { Entidade, ItemNaMochila } from '../entities/entidade';
 import { criarJogador } from '../entities/fabrica';
 import { pedidoDoPersonagem, type PedidoDePersonagem } from '../coop/personagem';
 import type { Reino } from './reino';
+import type { ProgressoMasmorras } from './avisos';
 
 export const VERSAO_FICHA_MUNDO = 5;
 export const SLOTS_BASE_MUNDO = 5;
@@ -40,6 +41,8 @@ export interface FichaDoMundo {
   mortesDungeon?: Record<string, number>;
   /** 08/11/2026 (D-138): quantas vezes o personagem derrubou o chefe de cada masmorra (o XP dele cai pela metade). */
   chefesDungeon?: Record<string, number>;
+  /** Entrou na sala. Revelar uma entrada escondida só conta como descoberta. */
+  masmorrasVisitadas: string[];
   versao: number;
   personagem: PedidoDePersonagem;
   /** A região da vila onde salvou por último: é onde entra (e renasce) quem saiu sem salvar. */
@@ -187,6 +190,7 @@ export function fichaNova(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, 
     personagem,
     vilaSalva: reino.inicio,
     descobertas: [`regiao:${reino.inicio}`],
+    masmorrasVisitadas: [],
     recargas: {},
     portalLivreEm: 0,
     banco: { itens: [], ouro: 0 },
@@ -201,6 +205,12 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
   const vila = typeof v.vilaSalva === 'string' && reino.regioes.some((r) => r.id === v.vilaSalva && r.vila) ? v.vilaSalva : reino.inicio;
   const descobertas = Array.isArray(v.descobertas) ? v.descobertas.filter((x): x is string => typeof x === 'string').slice(0, 500) : [];
   const recargas: Record<string, number> = {};
+  // Fichas antigas só descobriam as entradas comuns na passagem. Nas secretas,
+  // a descoberta sozinha não comprova a visita, mas uma morte lá dentro comprova.
+  const visitas = Array.isArray(v.masmorrasVisitadas) ? new Set<unknown>(v.masmorrasVisitadas)
+    : new Set(reino.regioes.flatMap(r => r.estruturas.filter(e => !e.escondida && e.destino.tipo === 'masmorra'
+      && descobertas.includes('masmorra:' + e.destino.id)).map(e => e.destino.id)));
+  const mortes = ehObjeto(v.mortesDungeon) ? v.mortesDungeon : {};
   if (ehObjeto(v.recargas)) for (const [k, x] of Object.entries(v.recargas)) if (typeof x === 'number' && Number.isFinite(x)) recargas[k] = x;
   const versao = typeof v.versao === 'number' ? v.versao : 0;
   const comMana = versao >= 3 ? v.personagem.bolsa : migrarCreditoMana(v.personagem.bolsa);
@@ -214,6 +224,7 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
     personagem: { ...personagem, bolsa: atualizarItensDaBolsa(bolsa) } as unknown as PedidoDePersonagem,
     vilaSalva: vila,
     descobertas: [...new Set([`regiao:${reino.inicio}`, ...descobertas])],
+    masmorrasVisitadas: reino.masmorras.filter(m => visitas.has(m.id) || inteiroNaoNegativo(mortes[m.id]) > 0).map(m => m.id),
     recargas,
     portalLivreEm: typeof v.portalLivreEm === 'number' && Number.isFinite(v.portalLivreEm) ? v.portalLivreEm : 0,
     banco: { itens: lerItens(ehObjeto(v.banco) ? v.banco.itens : null), ouro: inteiroNaoNegativo(ehObjeto(v.banco) ? v.banco.ouro : 0) },
@@ -234,8 +245,16 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
     ...(typeof v.ultimaAbertura === 'number' && { ultimaAbertura: v.ultimaAbertura }),
     ...comMescla('barraca', lerMescla(v.barraca)),
     chefesDungeon: ehObjeto(v.chefesDungeon) ? Object.fromEntries(Object.entries(v.chefesDungeon).filter(([k]) => reino.masmorras.some((m) => m.id === k)).map(([k, n]) => [k, inteiroNaoNegativo(n)])) : {},
-    mortesDungeon: ehObjeto(v.mortesDungeon) ? Object.fromEntries(Object.entries(v.mortesDungeon).filter(([k])=>reino.masmorras.some(m=>m.id===k)).map(([k,n])=>[k,inteiroNaoNegativo(n)])) : {},
+    mortesDungeon: Object.fromEntries(reino.masmorras.filter(m => Object.hasOwn(mortes, m.id)).map(m => [m.id, inteiroNaoNegativo(mortes[m.id])])),
   };
+}
+
+/** Resumo privado do personagem, sem expor contagens nem recargas. */
+export function progressoMasmorras(ficha: FichaDoMundo): ProgressoMasmorras {
+  const progresso: ProgressoMasmorras = {};
+  for (const id of ficha.masmorrasVisitadas) progresso[id] = 'visitada';
+  for (const [id, vezes] of Object.entries(ficha.chefesDungeon ?? {})) if (vezes > 0) progresso[id] = 'vencida';
+  return progresso;
 }
 
 /** A ficha com a progressão atual da entidade (o checkpoint e a passagem de sala). */

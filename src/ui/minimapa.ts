@@ -11,6 +11,7 @@ import { alfaNoEscuro } from './visao-no-escuro';
 import { t } from '../i18n';
 import { tipoEm, type Fase } from '../world/fase';
 import { reinoDoConteudo } from '../mundo/reino';
+import { entradasDoMapa } from './entradas-mapa';
 import { ligarZoomMapa, ligarArrastoDoMapa } from './zoom-mapa';
 import { criarFundoDoMapa, janelaDoMapa } from './terreno-mapa';
 import { aliadoDaParty, cidadesDoMapa, referenciasVivas, type ReferenciasMapa } from './referencias-mapa';
@@ -73,13 +74,15 @@ export function criarMinimapa(ctx: ContextoSimulacao, idLocal: string, toque: bo
   const fase = ctx.fase;
   const fundo = mundo ? null : terrenoEmCanvas(fase);
   const terreno = criarFundoDoMapa(fase);
-  const cidades = refs ? cidadesDoMapa(reinoDoConteudo(ctx.conteudo), refs) : [];
+  const reino = refs ? reinoDoConteudo(ctx.conteudo) : null;
+  const cidades = refs && reino ? cidadesDoMapa(reino, refs) : [];
   const escala = Math.min(lado / fase.largura, lado / fase.altura);
   const ox = (lado - fase.largura * escala) / 2;
   const oy = (lado - fase.altura * escala) / 2;
   let ultimo = -Infinity, zoom = 1;
   const desvio = { x: 0, y: 0 };
   let pintadaCom: Fase['ambientes'] | null = null;
+  let descobertas = -1, progresso: ReferenciasMapa['historico']['masmorras'] | undefined;
   let marcosFixos: ReturnType<typeof marcosDaFase> = [];
   const andarTexto = fase.andar && fase.andar.total > 1 ? t('mundo.andarCurto', { numero: fase.andar.numero, total: fase.andar.total }) : '';
   if (mundo) {
@@ -121,14 +124,17 @@ export function criarMinimapa(ctx: ContextoSimulacao, idLocal: string, toque: bo
       if (mundo) {
         g.beginPath(); g.arc(meio, meio, meio - 1, 0, Math.PI * 2); g.clip();
         terreno(g, mapa, lado, lado);
-        if (pintadaCom !== fase.ambientes) {
+        if (pintadaCom !== fase.ambientes || descobertas !== (refs?.historico.descobertas.length ?? -1) || progresso !== refs?.historico.masmorras) {
           marcosFixos = marcosDaFase(fase);
+          if (refs && reino) marcosFixos.push(...entradasDoMapa(ctx, reino, refs.atlas, refs.lugar(), refs.historico));
+          descobertas = refs?.historico.descobertas.length ?? -1;
+          progresso = refs?.historico.masmorras;
           pintadaCom = fase.ambientes;
         }
         for (const m of [...marcosFixos, ...marcosDoEstado(estado)]) {
           if (m.tipo === 'acampamento' || m.tipo === 'casa' || m.tipo === 'noturno' || m.tipo === 'mercador') continue;
           const p = projetar(m.x, m.y);
-          if (dentro(p)) desenharMarco(g, m.tipo, p.x, p.y, m.tipo === 'ninho' ? 11 : 8);
+          if (dentro(p)) desenharMarco(g, m.tipo, p.x, p.y, m.progresso ? 14 : m.tipo === 'ninho' ? 11 : 8, undefined, m.progresso);
         }
       } else if (fundo) {
         g.imageSmoothingEnabled = false;

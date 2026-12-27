@@ -9,7 +9,8 @@ import { marcadorDaEntidade } from './minimapa';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { t } from '../i18n';
-import { nomeDaEntrada, portaDa, reinoDoConteudo } from '../mundo/reino';
+import { reinoDoConteudo } from '../mundo/reino';
+import { entradasDoMapa, mostrarProgresso, type HistoricoMapa } from './entradas-mapa';
 import { proximaEtapa } from '../mundo/orientacao';
 import { tipoEm } from '../world/fase';
 import { cartografia, rosaDosVentos } from './cartografia';
@@ -35,7 +36,7 @@ export interface OpcoesDoMapa {
 }
 
 /** O exterior usa o atlas de colisão da cena. Interiores e a seleção de portal conservam a fase local. */
-export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | null, idLocal: string, lugar: string, descobertas: readonly string[], orientacao?: OrientacaoMundo, escolha?: EscolhaNoMapa, andar?: (ponto: { x: number; y: number }) => void, indice?: HTMLElement, opcoes?: OpcoesDoMapa): HTMLCanvasElement {
+export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | null, idLocal: string, lugar: string, historico: HistoricoMapa, orientacao?: OrientacaoMundo, escolha?: EscolhaNoMapa, andar?: (ponto: { x: number; y: number }) => void, indice?: HTMLElement, opcoes?: OpcoesDoMapa): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.className = 'mapa-terreno'; c.width = 1000; c.height = 520; c.tabIndex = 0;
   c.setAttribute('aria-label', t('mundo.mapa.pontos'));
@@ -57,22 +58,14 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
   let sinais: ReturnType<typeof indicadores> = [];
   let destinos: MarcoDoMapa[] = [];
   let anterior: typeof fase.ambientes | null = null;
+  let descobertas = -1, progresso: HistoricoMapa['masmorras'] | null = null;
   const atualizarMarcos = () => {
-    if (anterior === fase.ambientes) return;
+    if (anterior === fase.ambientes && descobertas === historico.descobertas.length && progresso === historico.masmorras) return;
     anterior = fase.ambientes;
+    descobertas = historico.descobertas.length;
+    progresso = historico.masmorras;
     destinos = marcosDaFase(fase, nomeDoDestino);
-    for (const r of reino.regioes) {
-      const reg = atlas?.regioes.get(r.id);
-      if (atlas ? !reg : lugar !== 'regiao:' + r.id) continue;
-      const e0 = r.estruturas[0], f0 = fase.estruturas?.[0];
-      const dx = reg ? reg.area.x + reg.area.dx : e0 && f0 ? f0.x - e0.x : 0;
-      const dy = reg ? reg.area.y + reg.area.dy : e0 && f0 ? f0.y - e0.y : 0;
-      for (const e of r.estruturas) {
-        if (e.escondida && !descobertas.includes(e.destino.tipo + ':' + e.destino.id)) continue;
-        const p = portaDa(e).frente;
-        destinos.push({ tipo: 'masmorra', x: p.x + dx, y: p.y + dy, rotulo: nomeDaEntrada(reino, e, ctx.conteudo.dimensoes) });
-      }
-    }
+    destinos.push(...entradasDoMapa(ctx, reino, atlas, lugar, historico));
     if (indice) {
       const abertos = Array.from(indice.querySelectorAll('details[open] summary'), el => el.textContent);
       const novo = !indice.childElementCount;
@@ -83,7 +76,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
     }
   };
   const nomeDoDestino = (id: string) => {
-    if (!descobertas.includes(id)) {
+    if (!historico.descobertas.includes(id)) {
       const lado = fase.passagens?.find(p => p.destino === id)?.lado;
       return lado ? t('mundo.mapa.travessia', { lado: t(`mundo.mapa.${lado}`) }) : t('mundo.mapa.desconhecida');
     }
@@ -161,7 +154,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
       const p = mapa.ponto(m.x, m.y);
       return p.x >= 0 && p.x <= c.width && p.y >= 0 && p.y <= c.height && camadas[grupoDoMarco(m.tipo)];
     };
-    const vivos = atual ? marcosDoEstado(atual).filter(m => m.tipo !== 'masmorra' && m.tipo !== 'acampamento'
+    const vivos = atual ? marcosDoEstado(atual).filter(m => m.tipo !== 'acampamento'
       && m.tipo !== 'noturno' && m.tipo !== 'mercador') : [];
     const marcos = [...destinos, ...vivos].filter(visivel);
     const pontos = refs ? referenciasVivas(refs, atual, eu, cidades).filter(p => camadas[p.tipo]) : [];
@@ -178,7 +171,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
     for (const m of marcos) {
       if (m.tipo === 'casa') continue;
       const p = mapa.ponto(m.x, m.y);
-      desenharMarco(g, m.tipo, p.x, p.y, 18);
+      desenharMarco(g, m.tipo, p.x, p.y, 18, undefined, m.progresso);
     }
     // Só os lugares de passagem, de caça e os ninhos levam rótulo no papel; os serviços ficam no índice.
     for (const m of marcos) {
@@ -330,6 +323,7 @@ function preencherIndice(indice: HTMLElement, marcos: readonly MarcoDoMapa[], se
       b.type = 'button';
       b.dataset.marco = marco.tipo;
       b.textContent = marco.rotulo ?? '';
+      mostrarProgresso(b, marco.progresso);
       b.addEventListener('click', () => { seguir(marco); });
       secao.append(b);
     }

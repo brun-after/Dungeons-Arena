@@ -138,6 +138,8 @@ export interface BauDoCargueiro {
   itens: ItemNaMochila[];
 }
 
+export type ProgressoMasmorras = Record<string, 'visitada' | 'vencida'>;
+
 export type AvisoDoMundo =
   | { tipo: 'cargueiro'; visita: string; inicio: boolean; baus: BauDoCargueiro[]; mochila: ItemNaMochila[]; ouro: number; erro?: MotivoDoMundo }
   | { tipo: 'cargueiroSaiu'; visita: string; taxa: number; saldo: number }
@@ -157,6 +159,7 @@ export type AvisoDoMundo =
   | { tipo: 'destinosRetorno'; central: string; salva: string; acampamentos: { destino: string; regiao: string; party: boolean; nome?: string }[] }
   | { tipo: 'portais'; destinos: DestinoDePortal[]; livreEm: number; temPergaminho: boolean }
   | { tipo: 'descoberta'; lugar: string; nome: string }
+  | { tipo: 'progressoMasmorras'; masmorras: ProgressoMasmorras }
   /** A sessão vai para outra sala: o cliente entra no `lugar` com o bilhete (que o servidor confere). */
   | { tipo: 'trocarSala'; lugar: string; bilhete: string; instancia: string | null }
   | { tipo: 'recompensa'; nome: string; itens: string[]; ouro?: number; xp?: number }
