@@ -366,6 +366,8 @@ export interface Entidade {
   /** Ajuste de 15/10/2026 (D-065): travado, o alvo só muda por escolha do jogador. Ausente em saves antigos = false. */
   alvoTravado: boolean;
   autoAtaque: boolean;
+  /** O jogador continua dono da ficha. Movimento e combate vão para esta invocação. */
+  posseId?: EntidadeId;
   /** Marco 26 (28/10/2026, D-121): a opção seguir alvo do jogador (comando `seguirAlvo`); ausente = desligada. */
   seguirAlvo?: boolean;
   /** Centro do raio da perseguição automática, independente do inimigo selecionado. */

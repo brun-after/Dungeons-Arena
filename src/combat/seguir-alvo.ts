@@ -11,6 +11,7 @@
 // nenhuma da barra estiver pronta): o Guerreiro com o Redemoinho pronto chega a 1 célula sem assumir o controle. A folga
 // para seguir quem foge e a troca depois do abate continuam medidas pelo básico.
 
+import { basicoDaPosse } from './posse';
 import { emViagem } from './posto-dos-mortos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
@@ -29,7 +30,7 @@ const chebyshev = (a: { x: number; y: number }, b: { x: number; y: number }) => 
 
 /** O alcance do básico agora e se a arma é de ataque à distância (o básico sai em projétil: arco, cajado…). */
 function alcanceDoBasico(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): { alcance: number; distancia: boolean; hab: Habilidade } | null {
-  const hab = habilidadeDoAtor(ctx, e, basicoDeAgora(ctx, e), estado.tick);
+  const hab = habilidadeDoAtor(ctx, e, e.invocacao ? basicoDaPosse(estado, ctx, e) : basicoDeAgora(ctx, e), estado.tick);
   if (!hab) return null;
   return { alcance: alcanceDe(ctx, e, hab, estado.tick), distancia: hab.politicaImpacto === 'projetil', hab };
 }
@@ -115,7 +116,7 @@ export function processarSeguirAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, 
   for (const e of estado.entidades) {
     if (e.origemSeguimento && !vivo(e)) delete e.origemSeguimento;
     const modo = e.movimentoClasse?.modo;
-    if (emViagem(e, estado.tick) || modo?.astral || modo?.saltosV !== undefined || modo?.trampolim !== undefined || e.miraPrecisao || !e.seguirAlvo || !vivo(e)) continue;
+    if (e.posseId || emViagem(e, estado.tick) || modo?.astral || modo?.saltosV !== undefined || modo?.trampolim !== undefined || e.miraPrecisao || !e.seguirAlvo || !vivo(e)) continue;
     if (ctx.modo.acampamento && dentroDoAcampamento(estado, e)) {
       if (e.seguindo?.andando) pararMovimento(e);
       delete e.seguindo;

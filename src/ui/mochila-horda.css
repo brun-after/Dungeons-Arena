@@ -40,10 +40,16 @@
   font-weight: 600;
   border-radius: 50%;
 }
-.info-horda { display: grid; gap: 2px }
+.info-horda { display: grid; gap: 2px; overflow-wrap: anywhere }
+.membro-horda.possuida { border-color: var(--menta); background: #1c3439 }
+.membro-horda.possuida strong { color: var(--menta) }
+.funcoes-horda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+dialog.modal.mochila[data-pagina=horda] .funcoes-horda button[data-chave^="dispensar-"] { color: #ffc2ac }
+dialog.modal.mochila[data-pagina=horda] .funcoes-horda button[data-chave^="posse-"] { color: var(--menta) }
+.em-posse :is(.botao-ultimate, .movimentos-classe, .barra-consumiveis) { display: none !important }
 .reserva-horda, .magias-horda { font-size: .92em; color: #cbdcda }
 .reserva-horda { color: var(--ouro-claro); font-variant-numeric: tabular-nums }
-dialog.modal.mochila[data-pagina=horda] .funcoes-horda button { min-height: 44px; min-width: 5em; flex: 1 }
+dialog.modal.mochila[data-pagina=horda] .funcoes-horda button { min-height: 44px; min-width: 5.8em; white-space: normal }
 .rodape-horda { justify-content: space-between; flex-wrap: wrap; margin-top: 18px }
 dialog.modal.mochila[data-pagina=horda] .rodape-horda button { color: var(--ouro-claro); margin-left: auto; min-height: 44px }
 @media(max-width: 610px) {

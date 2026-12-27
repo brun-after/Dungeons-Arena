@@ -180,7 +180,7 @@ export class Hud {
     this.atualizarEstatisticas(jogador, tick);
     const { barra: bc, encarnacao, encarnacaoS = 0, invocacoes: inv = null, forma = null } = identidade;
     const pct = bc ? Math.round(bc.fracao * 100) : -1;
-    const textoInv = inv ? `${inv.vivas}/${inv.limite}${inv.extras > 0 ? ` +${inv.extras}` : ''}` : '';
+    const textoInv = inv?.posse ?? (inv ? `${inv.vivas}/${inv.limite}${inv.extras > 0 ? ` +${inv.extras}` : ''}` : '');
     const r = jogador.retorta;
     const mistura = r?.preparo ?? r?.mutacoes?.[0];
     const fase = r?.rupturaAte ? 'Ruptura' : mistura ? receita(mistura).nome : '';
@@ -238,7 +238,7 @@ export class Hud {
     this.invocacoes.hidden = !inv;
     if (inv) {
       this.invocacoes.replaceChildren(icone('caveira'), document.createTextNode(textoInv));
-      const dica = 'Abrir a horda · ' + t('hud.invocacoes', { vivas: inv.vivas, limite: inv.limite, extras: inv.extras });
+      const dica = 'Abrir a horda · ' + (inv.posse ?? t('hud.invocacoes', { vivas: inv.vivas, limite: inv.limite, extras: inv.extras }));
       this.invocacoes.title = dica;
       this.invocacoes.setAttribute('aria-label', dica);
       this.invocacoes.dataset.cheio = String(inv.vivas >= inv.limite);

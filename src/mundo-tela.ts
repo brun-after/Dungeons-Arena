@@ -782,12 +782,13 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       aplicarCalendario(ctx.modo, horaDaSala(), reino, ctx.balance);
       renascer.atualizar(!extras.party.privado() && !!euNoQuadro?.morto);
       if (noAtlas && euNoQuadro) noAtlas.seguir(euNoQuadro.x, euNoQuadro.y);
+      const controlado = eu.idControlado;
       const conectado = eu.conectado && !!(eu.previsto && buscarEntidade(eu.previsto, id));
       if (monitor.atualizar(agoraMs(), eu.rttMs, conectado)) avisar(t('rede.instavel'));
       c.quadro({
         alpha,
         agoraMs: agoraMs(),
-        posicao: (e) => (e.id === id ? eu.posicaoVisualPropria() : eu.posicaoRemota(e.id)) ?? { x: e.x, y: e.y },
+        posicao: (e) => (e.id === controlado ? eu.posicaoVisualPropria() : eu.posicaoRemota(e.id)) ?? { x: e.x, y: e.y },
         rede: { rttMs: eu.rttMs, latenciaSimuladaMs: 0, erroP95: 0, conectado,
           baseTick: eu.baseTick, tempoSemEstadoMs: eu.tempoSemEstadoMs, ressincronizacoes: eu.ressincronizacoes },
       });

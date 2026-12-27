@@ -122,7 +122,7 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
     }
   });
   bus.on('acaoRecusada', (ev) => {
-    if (ev.atorId !== idLocal) return;
+    if (ev.atorId !== idLocal && ev.atorId !== estado().entidades.find(e => e.id === idLocal)?.posseId) return;
     vibrar([50, 30, 50]);
     hud.registrar(t(`recusa.${ev.motivo}` as const), true);
   });

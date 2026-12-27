@@ -9,6 +9,7 @@ import type { Entidade } from '../entities/entidade';
 interface Posicionado {
   x: number;
   y: number;
+  posseId?: string;
 }
 
 function perto(a: Posicionado, b: Posicionado, raio: number): boolean {
@@ -37,6 +38,10 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
   const chave = personagemId || propria.bolsa?.personagemId || propriaId;
   // A party recebe as vizinhanças de todos os aliados na mesma sala para as câmeras e o mapa.
   const focos = propria.grupo ? publico.entidades.filter(e => e.id === propriaId || e.grupo === propria.grupo && e.arquetipo === 'jogador') : [propria];
+  if (propria.posseId) {
+    const foco = publico.entidades.find(e => e.id === propria.posseId && e.invocacao?.donoId === propriaId);
+    if (foco) focos.push(foco);
+  }
   const ve = (p: Posicionado) => focos.some(f => perto(p, f, raio));
   const veRitual = (p: Posicionado & { atorId: string; origemX: number; origemY: number }) =>
     p.atorId === propriaId || ve(p) || ve({ x: p.origemX, y: p.origemY });
@@ -82,12 +87,14 @@ type EventoComPosicao = { x?: number; y?: number; id?: string; fonteId?: string 
 export function eventosPorInteresse<E extends object>(eventos: readonly E[], posicoes: ReadonlyMap<string, Posicionado>, propriaId: string, raio: number): E[] {
   const eu = posicoes.get(propriaId);
   if (!eu) return [];
+  const posse = eu.posseId && posicoes.get(eu.posseId);
+  const visivel = (p: Posicionado) => perto(eu, p, raio) || (!!posse && perto(posse, p, raio));
   return eventos.filter((ev) => {
     const e = ev as EventoComPosicao;
     const ids = [e.id, e.fonteId, e.alvoId, e.porId].filter((x): x is string => typeof x === 'string' && x !== '');
     if (ids.includes(propriaId)) return true;
-    if (typeof e.x === 'number' && typeof e.y === 'number') return perto(eu, { x: e.x, y: e.y }, raio);
+    if (typeof e.x === 'number' && typeof e.y === 'number') return visivel({ x: e.x, y: e.y });
     const quem = ids.map((id) => posicoes.get(id)).filter((p): p is Posicionado => p !== undefined);
-    return quem.length === 0 ? ids.length === 0 : quem.some((p) => perto(eu, p, raio));
+    return quem.length === 0 ? ids.length === 0 : quem.some(visivel);
   });
 }
