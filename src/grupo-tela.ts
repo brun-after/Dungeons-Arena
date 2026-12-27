@@ -223,6 +223,7 @@ export async function iniciarGrupo(raiz: HTMLElement, o: OpcoesGrupo): Promise<v
       },
       renderizar: (alpha) => {
         const id = eu.entidadeId ?? idLocal;
+        const controlado = eu.idControlado;
         const conectado = eu.conectado && !!(eu.previsto && buscarEntidade(eu.previsto, id));
         if (monitor.atualizar(agoraMs(), eu.rttMs, conectado)) avisar(t('rede.instavel'));
         const estado = eu.previsto ?? vazio;
@@ -230,7 +231,7 @@ export async function iniciarGrupo(raiz: HTMLElement, o: OpcoesGrupo): Promise<v
         c.quadro({
           alpha,
           agoraMs: agoraMs(),
-          posicao: (e) => (e.id === id ? eu.posicaoVisualPropria() : eu.posicaoRemota(e.id)) ?? { x: e.x, y: e.y },
+          posicao: (e) => (e.id === controlado ? eu.posicaoVisualPropria() : eu.posicaoRemota(e.id)) ?? { x: e.x, y: e.y },
           rede: { rttMs: eu.rttMs, latenciaSimuladaMs: 0, erroP95: 0, conectado },
         });
       },

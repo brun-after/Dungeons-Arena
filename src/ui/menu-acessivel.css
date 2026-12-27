@@ -72,6 +72,25 @@ dialog.modal.mochila[data-pagina] .cartao-habilidade.aberta { border:1px solid #
 dialog.modal.mochila[data-pagina] .cartao-habilidade .textos-item { min-width:0; width:100%; overflow-wrap:anywhere }
 .niveis-leitura { justify-content:flex-start; padding:4px 0; margin:7px 0; background:none; border:0 }
 .frase-skill,.custo-skill,.forma-skill p { margin:5px 0 }
+.resumo-habilidade { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 12px; margin:7px 0; color:#d2e3e0; line-height:1.4 }
+.resumo-habilidade strong { color:#9ce6cc; font-variant-numeric:tabular-nums }
+.resumo-habilidade span { border-left:2px solid #45645f; padding-left:8px }
+.filtros-habilidades { margin:0 0 12px; color:#cbdcda }
+.busca-habilidades { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+.busca-habilidades input { flex:1 1 10em }
+.filtros-habilidades :is(input,select) { box-sizing:border-box; min-width:0; min-height:42px; border:1px solid #54726e; border-radius:8px; background:#122126; color:#f7f2e6; padding:6px 9px; font:inherit }
+.busca-habilidades input::placeholder { color:#afc7c1 }
+.criterios-habilidades:not([hidden]) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr)); gap:8px 12px; margin:8px 0 0 }
+.criterios-habilidades label { display:grid; gap:3px; min-width:0 }
+.criterios-habilidades select { width:100% }
+.resultado-habilidades:not([hidden]) { display:block; margin-top:6px; color:var(--menta) }
+dialog.modal.mochila[data-pagina] .filtros-habilidades[data-filtrando] ~ .lista-itens,
+dialog.modal.mochila[data-pagina] .filtros-habilidades[data-filtrando] ~ * .lista-itens:has(> .cartao-habilidade) {
+  grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));
+}
+dialog.modal.mochila[data-pagina] .filtros-habilidades :is(input,select) { min-height:42px }
+dialog.modal.mochila[data-pagina] :is(.filtros-habilidades [hidden],[data-lista-habilidades][hidden],.grupo-grimorio[hidden],.subtitulo-modal[hidden]) { display:none }
+.filtros-habilidades :is(button[aria-expanded=true],select:has(option:checked:not([value=""]))) { border-color:var(--menta); color:var(--menta) }
 .custo-skill,.mortes-especie { color:var(--ouro-claro) }
 .forma-skill { display:flex; align-items:center; gap:14px; margin:10px 0; flex-wrap:wrap }
 .forma-skill > div:last-child { flex:1 1 190px }

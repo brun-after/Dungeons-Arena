@@ -226,7 +226,10 @@ export function lerComando(v: unknown): Comando | null {
     case 'fecharLoja':
       return { t: 'fecharLoja' };
     case 'dispensar':
-      return { t: 'dispensar' };
+      if (v.alvo === undefined) return { t: 'dispensar' };
+      return id(v.alvo) ? { t: 'dispensar', alvo: v.alvo } : null;
+    case 'possuir':
+      return v.alvo === null || id(v.alvo) ? { t: 'possuir', alvo: v.alvo } : null;
     case 'viajarNasTrevas':
       return id(v.alvo) ? { t: 'viajarNasTrevas', alvo: v.alvo } : null;
     case 'modoInvocacao':

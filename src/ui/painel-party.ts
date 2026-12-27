@@ -273,7 +273,7 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
 
   const abrir = () => {
     if (janela) return;
-    janela = dialogo(t('party.titulo'), fechar);
+    janela = dialogo(t('party.titulo'), fechar, 'party');
     janela.el.classList.add('painel-party');
     aviso.textContent = '';
     montar();

@@ -31,7 +31,10 @@ import { classeDoItem, comRuna } from './runa-dom';
 import { vitrineDaLoja } from '../progression/vitrine';
 import { chipsDoFiltro, filtrarVitrine, filtrosVazios, FILTROS_DA_VITRINE, textoDaRenovacao, type FiltrosDaVitrine } from './vitrine-loja';
 
+import { ofertaCargueiro } from './cargueiro';
+
 export interface OpcoesLoja {
+  chamarCargueiro?: () => void;
   ctx: ContextoSimulacao;
   estado: () => EstadoJogo;
   jogador: () => Entidade | undefined;
@@ -160,7 +163,16 @@ export function criarLoja(o: OpcoesLoja): Loja {
     }
 
     listas.append(el('h3', 'subtitulo-modal', t('loja.estoque')));
+    const tempo = textoDaRenovacao(o.estado(), ctx, loja);
+    if (tempo) {
+      renovacao = el('p', 'tempo-loja', tempo);
+      listas.append(renovacao);
+    }
     const estoque = el('ul', 'lista-itens estoque-loja');
+    if (o.chamarCargueiro) {
+      const chamar = o.chamarCargueiro;
+      estoque.append(ofertaCargueiro(ctx, bolsa, () => { modal.fechar(); chamar(); }, true));
+    }
     const vitrine = new Set(vitrineDaLoja(o.estado(), o.ctx, loja));
     const catalogo = new Set(catalogoDaLoja(o.estado(),o.ctx,loja));
     if (loja.ref === 'errante') listas.prepend(el('p','detalhe-item','O ambulante só compra materiais raros ou superiores. As vendas são finais e ficam na banca por até 3 minutos.'));
@@ -179,7 +191,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
       estoque.append(linhaDeCompra(item, ofertas.includes(id) ? `${item.nome} · ${t('loja.ofertaTemporaria')}` : item.nome));
     }
     listas.append(estoque);
-    if (vitrine.size > 0) desenharVitrine([...vitrine].map((id) => itens.get(id)).filter((i): i is Item => !!i), loja, linhaDeCompra);
+    if (vitrine.size > 0) desenharVitrine([...vitrine].map((id) => itens.get(id)).filter((i): i is Item => !!i), linhaDeCompra);
 
     listas.append(el('h3', 'subtitulo-modal', t('loja.suaMochila')));
     if (bolsa.mochila.length === 0) listas.append(el('p', 'vazio-modal', t('loja.semItens')));
@@ -236,11 +248,9 @@ export function criarLoja(o: OpcoesLoja): Loja {
     if (focoAntes) modal.corpo.querySelector<HTMLElement>(`[data-chave="${CSS.escape(focoAntes)}"]`)?.focus();
   };
 
-  /** Marco 47 (D-190): a vitrine de armadura, com os filtros e o contador de renovação. */
-  const desenharVitrine = (pecas: Item[], loja: ObjetoNoMundo, linhaDeCompra: (item: Item, rotulo: string) => HTMLLIElement) => {
+  /** Marco 47 (D-190): a vitrine de armadura, com os filtros. */
+  const desenharVitrine = (pecas: Item[], linhaDeCompra: (item: Item, rotulo: string) => HTMLLIElement) => {
     listas.append(el('h3', 'subtitulo-modal', t('loja.vitrine')));
-    renovacao = el('p', 'tempo-loja', textoDaRenovacao(o.estado(), ctx, loja));
-    listas.append(renovacao);
     const escolher = (f: (typeof FILTROS_DA_VITRINE)[number], v: string | null) => {
       filtros = { ...filtros, [f]: v };
       assinatura = '';

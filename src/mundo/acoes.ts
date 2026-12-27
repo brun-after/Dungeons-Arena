@@ -25,6 +25,9 @@ export interface OfertaDeItem {
 }
 
 export type AcaoDoMundo =
+  | { a: 'cargueiro'; op: 'chamar' }
+  | { a: 'cargueiro'; op: 'fechar' | 'atualizar'; visita: string }
+  | { a: 'cargueiro'; op: 'guardar' | 'tirar'; visita: string; bau: string; invId: string; qtd: number }
   | import('./ultimo-sino').PedidoSino
   | AcaoVinculos
   | AcaoDesafio
@@ -129,6 +132,12 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
     case 'vinculos': return lerVinculos(v);
     case 'desafio': return lerDesafio(v);
     case 'destinosRetorno': return { a: 'destinosRetorno' };
+    case 'cargueiro':
+      if (v.op === 'chamar') return { a: 'cargueiro', op: v.op };
+      if (!id(v.visita)) return null;
+      if (v.op === 'fechar' || v.op === 'atualizar') return { a: 'cargueiro', op: v.op, visita: v.visita };
+      return umDe(OPS_GUARDAR, v.op) && id(v.bau) && id(v.invId) && inteiro(v.qtd, 1, MAX_QTD)
+        ? { a: 'cargueiro', op: v.op, visita: v.visita, bau: v.bau, invId: v.invId, qtd: v.qtd } : null;
     case 'acampar': return { a: 'acampar' };
     case 'acampamentos':
       if (v.op === 'editar') {

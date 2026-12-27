@@ -37,6 +37,7 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?:
     participacao: [],
     interacao: null,
   });
+  delete p.posseId;
   delete p.encontro;
   delete p.deslize;
   // 23/12/2026: modos, alvos e posições pertencem à fase anterior. Só a escolha e as cargas pendentes viajam.

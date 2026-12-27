@@ -3,22 +3,25 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Comercio } from '../../server/comercio';
 import { fatorDaOferta,quantidadeInicial } from '../../src/progression/estoques';
-import { vender } from '../../src/progression/loja';
+import { sortearItem } from '../../src/progression/sorteio';
+import { textoDaRenovacao } from '../../src/ui/vitrine-loja';
+import { duracaoDoCiclo } from '../../src/mundo/ciclo';
+import { conferirBancas } from '../../src/mundo/partida-mercador';
 import { ticksDe } from '../../src/core/tempo';
 // Marco 47 (20/11/2026, D-190): a vitrine de armadura gerada das lojas — determinística pela semente e pela rodada,
-// renovada a cada dia do Mundo, com todos os propósitos, preço pela raridade, pelo grau e pelos efeitos.
+// renovada a cada três dias do Mundo, com todos os propósitos, preço pela raridade, pelo grau e pelos efeitos.
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { criarJogador } from '../../src/entities/fabrica';
-import { aplicarEstoqueDaDungeon, marcarVitrinesDaVila } from '../../src/mundo/lojas-mundo';
+import { aplicarEstoqueDaDungeon, marcarVitrinesDaVila, rodadaDaLoja } from '../../src/mundo/lojas-mundo';
 import { territorioDoLugar } from '../../src/mundo/reino';
 import { RARIDADES } from '../../src/modos/modo';
 import { lerIdItemGerado } from '../../src/progression/gerar-item';
 import { ehPecaDeArmadura } from '../../src/progression/graus';
 import { precoDoItem } from '../../src/progression/itens-progressao';
-import { comprar, estoqueDaLoja } from '../../src/progression/loja';
+import { comprar, estoqueDaLoja, vender } from '../../src/progression/loja';
 import { periodoDaRodada, ticksAteRenovar, vitrineDaLoja } from '../../src/progression/vitrine';
 import { lerSorteioDePecas, precoDaPeca } from '../../src/progression/sorteio-pecas';
 import { novoObjeto } from '../../src/world/objetos';
@@ -45,6 +48,39 @@ function cena(ref: string | null = null) {
   return { ctx, estado, j, b: obter(j.bolsa), loja, eventos };
 }
 
+describe('livros de habilidade', () => {
+  const escombros = [...CONTEUDO.itens.values()].filter(i => i.ensina?.startsWith('telecinese_')).map(i => i.id);
+
+  it('os dez livros de escombros podem cair no sorteio normal de loot', () => {
+    const { estado, ctx } = cena();
+    expect(escombros).toHaveLength(10);
+    const faltam = new Set(escombros);
+    for (let i = 0; i < 30_000 && faltam.size; i++) {
+      const item = sortearItem(estado, ctx, true, 20);
+      if (item) faltam.delete(item.id);
+    }
+    expect([...faltam]).toEqual([]);
+  });
+
+  it('sorteia três livros distintos de todo o catálogo sem reservar vagas nem consumir o RNG de combate', () => {
+    const { estado, ctx, loja } = cena('mercado');
+    const rng = { ...estado.rng };
+    const vistos = new Set<string>();
+    let semEscombros = 0;
+    for (let rodada = 0; rodada < 160; rodada++) {
+      loja.abertura = rodada;
+      const livros = estoqueDaLoja(estado, ctx, loja).filter(id => CONTEUDO.itens.get(id)?.ensina);
+      expect(livros).toHaveLength(3);
+      if (!livros.some(id => escombros.includes(id))) semEscombros++;
+      for (const id of livros) vistos.add(id);
+    }
+    expect(semEscombros).toBeGreaterThan(0);
+    expect(semEscombros).toBeLessThan(160);
+    expect(vistos.size).toBeGreaterThan(100);
+    expect(estado.rng).toEqual(rng);
+  });
+});
+
 describe('vitrine de armadura (D-190)', () => {
   it('lê data/equipamento-sorteio.json sem erros e recusa perfil inexistente', () => {
     expect(CONTEUDO.sorteio.lojas.oficios).toContain('ferreiro');
@@ -57,6 +93,7 @@ describe('vitrine de armadura (D-190)', () => {
     expect(a).toHaveLength(VILA.quantidade);
     expect(vitrineDaLoja(c.estado, c.ctx, c.loja)).toEqual(a);
     const periodo = periodoDaRodada(c.ctx);
+    expect(periodo).toBe(ticksDe(3 * duracaoDoCiclo(c.ctx.balance.mundo.ciclo)));
     const faltam = obter(ticksAteRenovar(c.estado, c.ctx, c.loja), 'renovação');
     expect(faltam).toBeGreaterThan(0);
     expect(faltam).toBeLessThanOrEqual(periodo);
@@ -95,35 +132,35 @@ describe('vitrine de armadura (D-190)', () => {
     expect(vitrineDaLoja(a.estado, a.ctx, a.loja)).toEqual([]);
   });
 
-  it('no Mundo, a sala marca o ferreiro com o dia do ciclo e o nível da região', () => {
+  it('no Mundo, a sala marca o ferreiro com a rodada e o nível da região', () => {
     const c = cena('ferreiro');
     const mercado = novoObjeto('mercado', 'loja', 4, 4, { ref: 'mercado' });
     c.estado.objetos.push(mercado);
     marcarVitrinesDaVila(c.estado.objetos, c.ctx, 7, [10, 14]);
     expect(c.loja).toMatchObject({ vitrine: CONTEUDO.sorteio.lojas.perfilVila, rodadaVitrine: 7, nivelVitrine: 12 });
     expect(mercado.vitrine).toBeUndefined();
-    const dia7 = vitrineDaLoja(c.estado, c.ctx, c.loja);
-    for (const id of dia7) expect(obter(lerIdItemGerado(id), id).nivel).toBeGreaterThanOrEqual(12 + VILA.folgaNivel[0]);
-    // O tick não muda a vitrine marcada; o dia seguinte, sim.
+    const rodada7 = vitrineDaLoja(c.estado, c.ctx, c.loja);
+    for (const id of rodada7) expect(obter(lerIdItemGerado(id), id).nivel).toBeGreaterThanOrEqual(12 + VILA.folgaNivel[0]);
+    // O tick não muda a vitrine marcada; a rodada seguinte, sim.
     c.estado.tick += periodoDaRodada(c.ctx) * 3;
-    expect(vitrineDaLoja(c.estado, c.ctx, c.loja)).toEqual(dia7);
+    expect(vitrineDaLoja(c.estado, c.ctx, c.loja)).toEqual(rodada7);
     expect(ticksAteRenovar(c.estado, c.ctx, c.loja)).toBeNull();
     marcarVitrinesDaVila(c.estado.objetos, c.ctx, 8, [10, 14]);
-    expect(vitrineDaLoja(c.estado, c.ctx, c.loja)).not.toEqual(dia7);
+    expect(vitrineDaLoja(c.estado, c.ctx, c.loja)).not.toEqual(rodada7);
   });
 
-  it('a loja da dungeon traz peças a partir de incomum, renovadas com a semana', () => {
+  it('a loja da dungeon traz peças a partir de incomum, renovadas com o estoque', () => {
     const reino = obter(CONTEUDO.reinos.get('reino_central'), 'reino');
     const d = { id: 'teste_dungeon', nivel: 30 };
     const c = cena();
     aplicarEstoqueDaDungeon(c.estado.objetos, c.ctx, territorioDoLugar(reino, d.id), d, 100);
-    const semana = vitrineDaLoja(c.estado, c.ctx, c.loja);
+    const rodada = vitrineDaLoja(c.estado, c.ctx, c.loja);
     const perfil = obter(CONTEUDO.sorteio.perfis.get(CONTEUDO.sorteio.lojas.perfilDungeon), 'perfil da dungeon');
-    expect(semana).toHaveLength(perfil.quantidade);
-    for (const id of semana) expect(indiceDe(obter(CONTEUDO.itens.get(id), id).raridade)).toBeGreaterThanOrEqual(indiceDe('incomum'));
+    expect(rodada).toHaveLength(perfil.quantidade);
+    for (const id of rodada) expect(indiceDe(obter(CONTEUDO.itens.get(id), id).raridade)).toBeGreaterThanOrEqual(indiceDe('incomum'));
     expect(c.loja.itens).toContain('pergaminho_retorno');
     aplicarEstoqueDaDungeon(c.estado.objetos, c.ctx, territorioDoLugar(reino, d.id), d, 101);
-    expect(vitrineDaLoja(c.estado, c.ctx, c.loja)).not.toEqual(semana);
+    expect(vitrineDaLoja(c.estado, c.ctx, c.loja)).not.toEqual(rodada);
   });
 
   it('o preço sobe com a raridade, o grau e os efeitos', () => {
@@ -164,6 +201,43 @@ describe('vitrine de armadura (D-190)', () => {
 });
 
 describe('estoque do Mundo', () => {
+  it('o mercado mantém os livros durante três dias e o contador acompanha a virada', () => {
+    const { ctx, estado, loja } = cena('mercado');
+    const dia = duracaoDoCiclo(ctx.balance.mundo.ciclo);
+    const agora = vi.spyOn(Date, 'now');
+    const ver = (ms: number) => {
+      agora.mockReturnValue(ms);
+      marcarVitrinesDaVila([loja], ctx, rodadaDaLoja(ms, ctx.balance.mundo), [1, 10]);
+      return estoqueDaLoja(estado, ctx, loja).filter(id => CONTEUDO.itens.get(id)?.ensina);
+    };
+    try {
+      const antes = ver(0);
+      expect(ver(dia)).toEqual(antes);
+      expect(ver(3 * dia - 1000)).toEqual(antes);
+      expect(textoDaRenovacao(estado, ctx, loja)).toBe('Renova em 1 s');
+      expect(ver(3 * dia)).not.toEqual(antes);
+      expect(textoDaRenovacao(estado, ctx, loja)).toBe('Renova em 2 h');
+    } finally {
+      agora.mockRestore();
+    }
+  });
+
+  it('trocar o vendedor da rota preserva livros e saldo até o terceiro amanhecer', () => {
+    const { estado, ctx, loja } = cena('errante');
+    const dia = duracaoDoCiclo(ctx.balance.mundo.ciclo);
+    conferirBancas(estado, ctx, 0);
+    const antes = estoqueDaLoja(estado, ctx, loja);
+    obter(loja.lote).vendidos.pocao_vida = 1;
+    const banca = () => obter(estado.objetos.find(o => o.tipo === 'loja'));
+    conferirBancas(estado, ctx, dia);
+    expect(banca()).not.toBe(loja);
+    expect(estoqueDaLoja(estado, ctx, banca())).toEqual(antes);
+    expect(banca().lote?.vendidos.pocao_vida).toBe(1);
+    conferirBancas(estado, ctx, 3 * dia);
+    expect(banca().lote?.vendidos).toEqual({});
+    expect(estoqueDaLoja(estado, ctx, banca())).not.toEqual(antes);
+  });
+
   it('conta cada jogador uma vez na semana anterior e compartilha o saldo por loja', () => {
     let agora = 1_800_000_000_000;
     const {ctx} = cena();
@@ -233,7 +307,7 @@ describe('estoque do Mundo', () => {
     const fatores = Array.from({ length:3000 },(_,i) => fatorDaOferta(loja,String(i),1.5));
     expect([Math.min(...fatores),Math.max(...fatores)]).toEqual([.8,2]);
   });
-  it('apotecário só oferece frascos e receitas, com rotação por abertura', () => {
+  it('apotecário só oferece frascos e receitas, com rotação por rodada', () => {
     const {ctx,loja} = cena('alquimista');
     marcarVitrinesDaVila([loja],ctx,4,[1,10]);
     const antes = [...loja.itens];

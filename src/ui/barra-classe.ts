@@ -48,6 +48,7 @@ export interface IdentidadeClasse {
 }
 
 export interface ContagemInvocacoes {
+  posse?: string;
   vivas: number;
   limite: number;
   extras: number;
@@ -75,5 +76,7 @@ export function invocacoesDoNecromante(estado: EstadoJogo, ctx: ContextoSimulaca
   if (!j || j.invocacao || (j.bolsa?.classeId ?? j.classeId) !== 'necromante') return null;
   const vivas = contarInvocacoes(estado, j.id);
   const todas = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === j.id && !e.invocacao.avatar).length;
-  return { vivas, limite: limiteDeInvocacoes(ctx, j), extras: Math.max(0, todas - vivas) };
+  const e = j.posseId && estado.entidades.find(x => x.id === j.posseId);
+  return { vivas, limite: limiteDeInvocacoes(ctx, j), extras: Math.max(0, todas - vivas),
+    ...(e && { posse: `Posse · ${e.nome} · ${e.hp}/${e.hpMax} PV` }) };
 }

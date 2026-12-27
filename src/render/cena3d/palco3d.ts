@@ -36,16 +36,23 @@ export interface Palco3d {
 /** Distância da câmera ao alvo (unidades): longe o bastante para o relevo e as árvores não saírem do recorte. */
 const DISTANCIA = 60;
 
+export class FalhaAoCriarWebGL3d extends Error {}
+
 export function criarPalco3d(host: HTMLElement, zoom = 1, embaixo = false): Palco3d {
   const canvas = document.createElement('canvas');
   canvas.className = embaixo ? 'palco-3d palco-3d-jogo' : 'palco-3d';
   canvas.style.display = 'block';
   canvas.style.width = '100%';
   canvas.style.height = '100%';
+  // O estêncil é do contorno do jogador (26/12/2026, D-249; contorno3d.ts).
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: true, powerPreference: 'high-performance' });
+  } catch (cause) {
+    throw new FalhaAoCriarWebGL3d('WebGL 2 indisponível para o mundo', { cause });
+  }
   if (embaixo) host.prepend(canvas);
   else host.append(canvas);
-  // O estêncil é do contorno do jogador (26/12/2026, D-249; contorno3d.ts).
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(TETO_DPR, Math.max(1, globalThis.devicePixelRatio || 1)));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   // 1,2 no palco vivo, que tem a luz dele; aqui o sol e o céu já somam (o chão lavava).
@@ -102,6 +109,9 @@ export function criarPalco3d(host: HTMLElement, zoom = 1, embaixo = false): Palc
       observador.disconnect();
       ambiente.dispose();
       renderer.dispose();
+      // dispose solta os objetos do Three, mas o navegador pode manter o contexto
+      // e seus buffers até coletar o canvas. Cada sala tem seu próprio canvas.
+      if (!palco.gl.isContextLost()) renderer.forceContextLoss();
       canvas.remove();
     },
   };

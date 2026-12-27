@@ -58,9 +58,11 @@ export function explodirSeIsca(estado: EstadoJogo, ctx: ContextoSimulacao, e: En
 }
 
 /** Comando `dispensar`: as invocações não dominadas do dono caem agora. */
-export function dispensarInvocacoes(estado: EstadoJogo, dono: Entidade, saida: EventoSimulacao[]): void {
+export function dispensarInvocacoes(estado: EstadoJogo, dono: Entidade, saida: EventoSimulacao[], alvo?: string): void {
+  if (alvo !== undefined && (dono.classeId ?? dono.bolsa?.classeId) !== 'necromante') return;
   let n = 0;
   for (const e of estado.entidades) {
+    if (alvo !== undefined && (e.id !== alvo || e.invocacao?.comportamento === 'escoltado')) continue;
     // Marco 22: o falcão do Aventureiro não se dispensa (é a origem das habilidades dele).
     if (!vivo(e) || e.invocacao?.donoId !== dono.id || e.invocacao.dominado) continue;
     e.hp = 0;

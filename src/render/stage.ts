@@ -23,6 +23,10 @@ const DEBOUNCE_RESIZE_MS = 150;
 const GUARDADOS_MAX = 2;
 const guardados: { app: Application; transparente: boolean }[] = [];
 
+export function contextoPerdido(app: Application): boolean {
+  return 'gl' in app.renderer && app.renderer.gl.isContextLost();
+}
+
 /**
  * `transparente` (10/12/2026, D-221): o contexto WebGL nasce com alfa (o fundo do Pixi deixa ver a cena 3D embaixo);
  * o alfa do contexto só se escolhe ao criar, então a guarda separa os dois tipos.
@@ -30,8 +34,16 @@ const guardados: { app: Application; transparente: boolean }[] = [];
 async function obterApp(host: HTMLElement, resolucao: number, transparente: boolean): Promise<Application> {
   const largura = Math.max(1, host.clientWidth);
   const altura = Math.max(1, host.clientHeight);
-  const i = guardados.findIndex((g) => g.transparente === transparente);
-  const guardado = i >= 0 ? guardados.splice(i, 1)[0]?.app : undefined;
+  // Ao trocar entre o mundo 3D e a reserva 2D, o contexto de alfa diferente
+  // não serve. Liberá-lo antes de pedir outro, especialmente após uma perda.
+  for (let j = guardados.length - 1; j >= 0; j--) {
+    const g = guardados[j];
+    if (g && (g.transparente !== transparente || contextoPerdido(g.app))) {
+      guardados.splice(j, 1);
+      g.app.destroy({ removeView: true }, { children: true });
+    }
+  }
+  const guardado = guardados.pop()?.app;
   if (guardado) {
     guardado.renderer.resize(largura, altura, resolucao);
     return guardado;
@@ -56,7 +68,7 @@ async function obterApp(host: HTMLElement, resolucao: number, transparente: bool
 function devolverApp(app: Application, transparente: boolean): void {
   for (const filho of app.stage.removeChildren()) filho.destroy({ children: true });
   app.canvas.remove();
-  if (guardados.length < GUARDADOS_MAX) guardados.push({ app, transparente });
+  if (guardados.length < GUARDADOS_MAX && !contextoPerdido(app)) guardados.push({ app, transparente });
   else app.destroy({ removeView: true }, { children: true });
 }
 

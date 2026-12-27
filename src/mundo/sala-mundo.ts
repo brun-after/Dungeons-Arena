@@ -53,7 +53,7 @@ import { TrocasDaSala } from './troca';
 import { descobrir, fichaAposMorteNaDungeon, fichaAposChefeDaDungeon, fichaAtualizada, type FichaDoMundo } from './ficha-mundo';
 import { idBaseDoLugar, montarLugar, type Lugar, type LugarMontado } from './lugares';
 import { chaveDoDono, REF_ERRANTE } from './objetos-mundo';
-import { aplicarEstoqueDaDungeon, semanaDaLoja } from './lojas-mundo';
+import { aplicarEstoqueDaDungeon, rodadaDaLoja } from './lojas-mundo';
 import { territorioDoLugar, estruturaDoDestino, type PapelNpc, type Reino, type RegiaoDoMundo } from './reino';
 import type { ExteriorGerado } from '../world/gerador-exterior';
 export const MODO_MUNDO = 'mundo';
@@ -131,7 +131,7 @@ export class SalaMundo extends SalaDeSaidas {
     });
   }
   private readonly escoltas: EscoltasDaRegiao;
-  private semanaDaLoja = Number.NaN; // D-144: a semana do estoque aplicado à loja da dungeon
+  private rodadaDaLoja = Number.NaN; // D-144: a rodada do estoque aplicado à loja da dungeon
   /** Marco 54 (26/11/2026, D-207): no Mundo contínuo, as estruturas de todas as regiões (em coordenadas do atlas). */
   protected readonly regiaoDoAtlas: RegiaoDoMundo | null;
   constructor(
@@ -173,6 +173,8 @@ export class SalaMundo extends SalaDeSaidas {
     this.reservas.delete(identidade);
     const e = r.entidade;
     e.controlador = 'remoto';
+    const saldo = reserva.ficha.personagem.bolsa.ouro;
+    if (e.bolsa && Number.isSafeInteger(saldo) && saldo < 0) e.bolsa.ouro = saldo;
     if(e.bolsa) e.bolsa.mortesNaDungeon = this.lugar.tipo === 'masmorra' ? reserva.ficha.mortesDungeon?.[this.lugar.masmorra.id] ?? 0 : 0;
     // 08/11/2026 (D-138): o chefe desta masmorra e quantas vezes já caiu para o personagem (o XP dele cai pela metade).
     if (e.bolsa && this.lugar.tipo === 'masmorra') e.bolsa.dungeonChefe = { preset: this.lugar.masmorra.boss, vezes: reserva.ficha.chefesDungeon?.[this.lugar.masmorra.id] ?? 0 };
@@ -230,6 +232,7 @@ export class SalaMundo extends SalaDeSaidas {
     if (p) for (const l of [this.limiteDoChat, this.limiteDoMercado]) l.esquecer(p.identidade);
     if(p)this.frente.remover(p.identidade,this.aventureiros.get(s.entidadeId)?.e);
     this.aventureiros.delete(s.entidadeId);
+    this.cargueiros.dispensar(this.estado, s.entidadeId);
     this.caixaSelecionada.delete(s.entidadeId);
     this.presencas.delete(s.entidadeId);
     if (this.despedidos.delete(s.sessaoId) || !p) return;
@@ -237,6 +240,10 @@ export class SalaMundo extends SalaDeSaidas {
     this.pendencias.push({ tipo: 'gravar', identidade: p.identidade, ficha: p.ficha });
   }
   protected override depoisDoTick(): void {
+    this.cargueiros.conferir(this.estado, this.eventosDoTick, this.ctx.balance.mundo.cargueiro.taxa, (id, aviso) => {
+      const s = this.sessaoDaEntidade(id);
+      if (s) this.avisar(s, aviso);
+    });
     this.lerEventos();
     if(this.estado.tick%ticksDe(1000)===0) {
       this.frente.atualizar(this.cenaSino(),[...this.aventureiros.values()]);
@@ -275,7 +282,6 @@ export class SalaMundo extends SalaDeSaidas {
       for (const p of this.presencas.values()) this.pendencias.push({ tipo: 'gravar', identidade: p.identidade, ficha: p.ficha });
     }
   }
-
   /**
    * Marco 30 (30/10/2026, D-129): o evento da região (mundo/eventos-mundo.ts). A lua sangrenta multiplica o loot do
    * modo; o mercador errante é uma loja que aparece perto da entrada da região. Começo e fim vão a todos da sala.
@@ -300,7 +306,6 @@ export class SalaMundo extends SalaDeSaidas {
     }
     if (antes || this.evento) for (const s of this.sessoes.values()) this.avisar(s, { tipo: 'evento', ...(this.evento ?? { evento: null, fim: 0 }) });
   }
-
   /**
    * 08/11/2026 (D-138): os focos elementais acendem e apagam pela janela (mundo/focos.ts), sem aviso. Marco 42
    * (15/11/2026, D-176): e a noite (mundo/noite.ts): o escuro da região vai no modo, e os monstros da noite chegam.
@@ -310,7 +315,6 @@ export class SalaMundo extends SalaDeSaidas {
     else if (this.lugar.tipo === 'covil') conferirSonoDoCovil(this.estado, this.ctx, this.opcoesMundo.agora()); // D-178
   }
   protected floraEm(p: Celula): FloraDoLugar | null { return this.regiaoDe(p); }
-
   /** Marco 38 (D-142): os errantes andam, as escoltas são conferidas e as conjurações da Pedra de retorno acabam. */
   private servicosDoTick(): void {
     this.errantes.andar(this.estado, this.ctx);
@@ -361,17 +365,14 @@ export class SalaMundo extends SalaDeSaidas {
     }
   }
 
-  /** 09/11/2026 (D-144): a loja da dungeon com o estoque da semana dela (renova na quarta, mundo/lojas-mundo.ts). */
   private renovarLojaDaDungeon(): void {
     if (this.lugar.tipo === 'regiao' || this.lugar.tipo === 'mundo') return;
-    const r = this.ctx.balance.mundo.lojaDungeon;
-    const semana = semanaDaLoja(this.opcoesMundo.agora(), r);
-    if (semana === this.semanaDaLoja) return;
-    this.semanaDaLoja = semana;
+    const rodada = rodadaDaLoja(this.opcoesMundo.agora(), this.ctx.balance.mundo);
+    if (rodada === this.rodadaDaLoja) return;
+    this.rodadaDaLoja = rodada;
     const d = this.lugar.tipo === 'masmorra' ? this.lugar.masmorra : this.lugar.covil;
-    aplicarEstoqueDaDungeon(this.estado.objetos, this.ctx, territorioDoLugar(this.reino, d.id), d, semana, this.opcoesMundo.lote);
+    aplicarEstoqueDaDungeon(this.estado.objetos, this.ctx, territorioDoLugar(this.reino, d.id), d, rodada, this.opcoesMundo.lote);
   }
-
   /** Marco 30 (D-129): a estrutura escondida perto de quem passa entra no mapa (mundo/sala-viagem.ts). */
   private conferirEscondidas(s: Sessao, e: Entidade, p: Presenca): void {
     const r = this.lugar.tipo === 'regiao' ? this.lugar.regiao : this.regiaoDoAtlas;
@@ -420,11 +421,9 @@ export class SalaMundo extends SalaDeSaidas {
     this.chegarPeloPortal(s, p, destino);
     return null;
   }
-
   private nomeDoLugar(): string {
     return this.lugar.tipo === 'regiao' ? this.lugar.regiao.nome : this.lugar.tipo === 'masmorra' ? this.lugar.masmorra.nome : this.lugar.tipo === 'covil' ? this.lugar.covil.nome : this.reino.nome;
   }
-
   /** O lugar como o aviso o mostra (no Mundo contínuo, a zona onde a entidade está). */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   protected descreverLugar(_e: Entidade | undefined): { lugar: string; nome: string; perigo: RegiaoDoMundo['perigo'] | 'dungeon'; pvp: boolean; andar?: { numero: number; total: number; torre?: boolean } } {
@@ -639,6 +638,7 @@ export class SalaMundo extends SalaDeSaidas {
     const b = this.balcao(s, e, p);
     switch (acao.a) {
       case 'sino':this.acaoSino(s,p,acao);break;
+      case 'cargueiro': if (b) this.cargueiros.atender(this.estado, b, acao); break;
       case 'acampar':
       case 'manter':
       case 'fila': case 'acampamento': case 'remessa': case 'entregador': this.acaoDeAcampamento(s, e, p, b, acao); break;

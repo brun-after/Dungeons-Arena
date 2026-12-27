@@ -21,7 +21,7 @@ import { buscaNoMapa, buscaRegiao } from './busca-regiao';
 
 export function abrirRetorno(aviso: Extract<AvisoDoMundo, { tipo: 'destinosRetorno' }>, reino: Reino, viajar: (destino: string) => void): void {
   if (document.querySelector('dialog.escolher-retorno[open]')) return;
-  const d = dialogo(t('mundo.retorno.botao'));
+  const d = dialogo(t('mundo.retorno.botao'), undefined, 'retorno');
   d.el.classList.add('escolher-retorno');
   d.corpo.append(paragrafo('Escolha o destino. A viagem consome uma pedra de retorno.'));
   const opcao = (rotulo: string, destino: string) => {
@@ -144,7 +144,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
   if (document.querySelector('.mapa-expandido')) return;
   const camadas = camadasIniciais();
   const refs = terreno?.referenciasMapa;
-  const d = dialogo(t('mundo.mapa.titulo'));
+  const d = dialogo(t('mundo.mapa.titulo'), undefined, 'mapa');
   d.el.classList.add('mapa-expandido');
   const atual = [...reino.regioes, ...reino.masmorras, ...reino.covis].find(x => lugar.endsWith(`:${x.id}`));
   // 09/11/2026 (D-143): as instruções e a bússola recolhidas (no celular, tomavam meia tela antes do mapa).

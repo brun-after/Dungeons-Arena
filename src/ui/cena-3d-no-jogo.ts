@@ -64,7 +64,9 @@ export function montarCena3dNoJogo(m: MeiosDaCena3d): Cena3dNoJogo {
     materiaDoSolo: (s) => { const h = resolverHabilidade(m.ctx, s.chave); const e = h ? h.runa ?? h.elemento : null; return !e || e === 'fisico' ? 'terra' : e; } });
   if (m.bus) cena.voos.ligar(m.bus);
   // No desenvolvimento e nos benchmarks: a cena à mão no console (diagnóstico, contagens da medida).
-  if (import.meta.env.DEV || location.search.includes('bench=')) (globalThis as { cena3dJogo?: CenaJogo3d }).cena3dJogo = cena;
+  let destruida = false;
+  const diagnostico = globalThis as { cena3dJogo?: CenaJogo3d };
+  if (import.meta.env.DEV || location.search.includes('bench=')) diagnostico.cena3dJogo = cena;
   return {
     cena,
     quadro: (estado, agoraMs, vista, jogador, luzes, escuro, miraAlquimica) => {
@@ -78,6 +80,9 @@ export function montarCena3dNoJogo(m: MeiosDaCena3d): Cena3dNoJogo {
       cena.quadro({ estado, agoraMs, mundo: palco.mundo, largura: palco.largura(), altura: palco.altura(), vista, jogador, luzes, escuro, alcance, miraAlquimica });
     },
     destruir: () => {
+      if (destruida) return;
+      destruida = true;
+      if (diagnostico.cena3dJogo === cena) delete diagnostico.cena3dJogo;
       cena.destruir();
     },
   };
