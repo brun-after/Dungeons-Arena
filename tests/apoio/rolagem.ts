@@ -4,6 +4,7 @@ import { filtroPadrao, pegarLoot } from '../../src/progression/filtro-loot';
 import { faixaSuperior, organizarTopoNoToque } from '../../src/ui/aviso';
 import { criarEscolhaDeRenascer } from '../../src/ui/escolha-renascer';
 import { criarLootProximo } from '../../src/ui/loot-proximo';
+import { criarPrompt } from '../../src/ui/prompt';
 import '../../src/ui/loot-acampamentos.css';
 import { novoObjeto } from '../../src/world/objeto-novo';
 import { largarItem } from '../../src/world/objetos';
@@ -37,6 +38,11 @@ export function montar(raiz: HTMLElement, morte: boolean) {
   const ref = 'acampamento:' + (eu.bolsa?.personagemId || eu.id);
   estado.objetos.push(novoObjeto('base', 'fogueira', 2, 2, { ref, protecao: { circulo: false, selos: [] } }),
     novoObjeto('base_caixa', 'caixa_acampamento', 3, 2, { ref }), novoObjeto('base_totem', 'totem_acampamento', 2, 3, { ref }));
+  const prompt = criarPrompt(ctx, eu.id, true, () => '', {
+    estado: () => estado, interagir: () => { raiz.dataset.interacao = 'sim'; },
+  });
+  prompt.atualizar(estado, 0);
+  faixaSuperior(ui).append(prompt.elemento);
   for (let i = 0; i < 10; i++) largarItem(estado, 'pocao_vida', 1 + i % 5, 4 + Math.floor(i / 5), []);
   largarItem(estado, 'espada_curta', 6, 2, []);
   const filtro = { ...filtroPadrao(ctx.balance.coletaLoot), equipamentos: false, consumiveis: true };
