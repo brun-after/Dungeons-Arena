@@ -103,7 +103,7 @@ describe('Grimório da Alquimia', () => {
     let visivel = true;
     const pos = (id: string) => visivel || id === 'eu' ? ponto : null;
     const cena = { ondeEsta: pos, tela: (p: P) => p, chao: (p: P) => p, tocar: (a: Animacao) => fila.push(a) };
-    const diretor = { ativo: true, cena: () => cena } as unknown as DiretorVfx;
+    const diretor = { ativo: true, cena: () => cena, no3d: () => false } as unknown as DiretorVfx;
     ligarFormas(bus, diretor, pos, id => CONTEUDO.habilidades.get(id));
     const ev: EventosDaSimulacao['acaoIniciada'] = {
       t: 'acaoIniciada', tick: 1, inicioTick: 1, atorId: 'eu', alvoId: 'alvo', alvoX: 4, alvoY: 1,

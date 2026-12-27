@@ -77,6 +77,10 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   visual é todo da cena 3D (`cena3d/guerreiro3d.ts` e `cena3d/guerreiro/`), feito da matéria de `materia.ts`; skill de
   classe nova ganha uma cena em `golpes3d.ts` e entra em `golpeDoGuerreiro`, para o Diretor não a desenhar de novo. Conferir em
   `?bench=mundo&classe=guerreiro&postura=2&aura=fogo&anda=1` (`&ira=1`, `&impulso=8`, `&golpe=redemoinho`, `&alvo=goblin&vida=30`).
+- **O que voa tem corpo na cena 3D** (D-255): a skill que atira nasce na mão, verga e crava em `cena3d/voos3d.ts` (pasta `voo/`),
+  com a forma tirada do nome, a matéria do elemento e o tamanho da entrega (`voo/feitios.ts`), nunca do id. Quem desenha cada
+  fase é `desenhaNo3d` (`render/voo-no-3d.ts`), perguntado pelo Pixi e pelo 3D: estampa do atlas parada na mão ou deslizando não
+  volta. Conferir em `?bench=mundo&classe=mago&ensaia=<skill>[,<skill>]` (`&perto=`, `&runa=`, `&alvo=`, `&anda=1`, `&ciclo=`).
 - **Sem atributo de classe** (D-155): a classe cresce nos estilos (`estilos.json → melhorias`, `progression/dominio.ts`);
   não volte a pôr `dominio` em `Atributos`.
 - **XP numa linha só** (D-235): o custo do nível e o XP da criatura saem de `progression/curva-xp.ts` e `balance.xp.curva`

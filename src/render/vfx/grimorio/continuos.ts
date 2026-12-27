@@ -4,7 +4,8 @@ import { descarga, particula } from './materia';
 import { esteira } from './identidade';
 import { ehArmadilhaDeLivro } from '../../armadilhas-visual';
 import { CELULA_PX } from '../../camera-calculo';
-import type { BuscaHabilidade } from '../../../combat/habilidades';
+import type { BuscaHabilidade, Habilidade } from '../../../combat/habilidades';
+import type { FaseDoVoo } from '../../voo-no-3d';
 import { vooDoArqueiro } from '../../arqueiro/quadro';
 import { pontoEm } from '../../../combat/entrega/rota';
 import { fracaoDoArco } from '../../../combat/projeteis-variacoes';
@@ -139,7 +140,7 @@ export class Continuos {
   private readonly revestimentos = new WeakMap<object, Forma>();
   private readonly rastros = new Map<number, Amostra>();
 
-  quadro(c: CenaVfx, p: Pincel, estado: EstadoJogo, buscar: BuscaHabilidade): void {
+  quadro(c: CenaVfx, p: Pincel, estado: EstadoJogo, buscar: BuscaHabilidade, no3d: (h: Habilidade, fase: FaseDoVoo) => boolean = () => false): void {
     const tick = estado.tick;
     const minimo = c.particulas.limite === 0;
     const simples = minimo || c.reduzido || estado.projeteis.length > 15;
@@ -155,7 +156,7 @@ export class Continuos {
       if (pr.invisivel || ehArmadilhaDeLivro(pr.habilidadeId) || (pr.saiEm ?? 0) > tick || (pr.var?.esperaAte ?? 0) > tick) continue;
       const h = buscar(pr.chave);
       // D-251 (26/12/2026): os tiros de precisão, a aura das armas e o Feixe polar têm desenho próprio (render/arqueiro/).
-      if (!h || vooDoArqueiro(pr, h)) continue;
+      if (!h || vooDoArqueiro(pr, h) || no3d(h, 'voo')) continue;
       const f = ficha(h);
       const [cor, luz] = tons(f, 0xffffff);
       if (pr.perm) {

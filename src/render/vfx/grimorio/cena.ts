@@ -17,6 +17,7 @@ import { assinaturaDe } from '../resolver';
 import { COR_DA_RUNA } from '../manifestacao-runa';
 import { comMateria, formaDe, type Forma } from './formas';
 import { pintar } from './pintar';
+import { atira } from '../../voo-no-3d';
 import { COMBOS, RECEITAS } from './receitas';
 
 export function corDe(h: Habilidade): number {
@@ -138,12 +139,18 @@ export function resolver(c: CenaVfx, f: Forma, de: P, em: P, cor: number, raio =
 export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: DiretorVfx, pos: Posicao, buscar: (chave: string, autorId?: string) => Habilidade | undefined,
   ator?: { estilo: (id: string) => string | undefined; tier: (id: string) => number }): void {
   const preparos = new Map<number, number>();
+  // 27/12/2026 (D-255): o golpe que teve corpo no ar da cena 3D não ganha por cima a linha chapada da mão ao alvo.
+  const voou = (h: Habilidade | undefined): boolean => !!h && atira(h) && diretor.no3d(h, 'voo');
+  const ultimoGolpe = new Map<string, Habilidade>();
   bus.on('projetilLancado', ev => { preparos.delete(ev.acaoId); });
   bus.on('acaoCancelada', ev => { preparos.delete(ev.acaoId); });
   bus.on('acaoIniciada', ev => {
     for (const [id, fim] of preparos) if (fim <= ev.tick) preparos.delete(id);
     const h = buscar(ev.chave, ev.atorId);
     if (!h || h.passiva) return;
+    if (ultimoGolpe.size > 200) ultimoGolpe.clear();
+    ultimoGolpe.set(ev.atorId, h);
+    if (diretor.no3d(h, 'preparo')) return;
     const fonte = pos(ev.atorId);
     if (!fonte) return;
     const ms = (ev.lancamentoTick - ev.tick) * DT_MS;
@@ -238,7 +245,7 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     // A etapa tem ficha própria e precede a reconstrução local da área.
     const centro = h.tipoArea === 'ao_redor' ? ev.origem : h.tipoArea === 'cone' ? ev.mira :
       ev.celulas.find(v => v.x === ev.mira.x && v.y === ev.mira.y) ?? ev.celulas.at(-1);
-    if (centro) resolver(diretor.cena(assinaturaDe(h), ev.fonteId), ficha(h, fonte.preset), ev.origemVisual ?? ev.origem, centro, corDe(h), h.raioArea, ev.celulas, 0, false, ev.fonteId);
+    if (centro) resolver(diretor.cena(assinaturaDe(h), ev.fonteId), ficha(h, fonte.preset), ev.origemVisual ?? ev.origem, centro, corDe(h), h.raioArea, ev.celulas, 0, voou(h), ev.fonteId);
   });
   bus.on('impacto', ev => {
     if (ev.falha || ev.imune || ev.absorveu || ev.giroDaArma) return;
@@ -253,10 +260,11 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     const porAlvo = /^(cura|escudo|marca|amarra|prisao|feixe|fio)_/.test(h.id);
     if (!porAlvo && (h.politicaImpacto === 'area' || h.politicaImpacto === 'proprio')) return;
     if (h.circulo || (ev.indice > 0 && !ev.saltoDeId)) return;
+    if (diretor.no3d(h, 'impacto')) return; // 27/12/2026 (D-255)
     const base = ficha(h);
     const f = ev.saltoDeId && base.visual ? { ...base, visual: { ...base.visual, figura: 'rede' as const } } : base;
     resolver(diretor.cena(assinaturaDe(h), ev.fonteId), f, de ?? em, em, corDe(h), 0.7, [], (h.arremesso?.de ?? h.id).startsWith('basico_') ? ator?.tier(ev.fonteId) : 0,
-      !ev.saltoDeId && (h.politicaImpacto === 'projetil' || h.entrega?.cadencia === 'feixe'));
+      !ev.saltoDeId && (h.politicaImpacto === 'projetil' || h.entrega?.cadencia === 'feixe' || voou(h)));
   });
   bus.on('movimentoClasse', ev => {
     if (ev.fase === 'recusado' || ev.fase === 'perdeu') return;
@@ -273,6 +281,6 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     const origem = ev.origemX !== undefined && ev.origemY !== undefined ? { x: ev.origemX, y: ev.origemY } : de;
     const id = desfechos.get(ev.combo);
     const h = id ? buscar(id) : undefined;
-    if (f && origem && de && em) resolver(diretor.cena(), f, origem, em, h ? corDe(h) : 0xffca73);
+    if (f && origem && de && em) resolver(diretor.cena(), f, origem, em, h ? corDe(h) : 0xffca73, 0.7, [], 0, f.visual?.figura === 'linha' && voou(ultimoGolpe.get(ev.id)));
   });
 }

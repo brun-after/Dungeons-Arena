@@ -242,7 +242,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const fontesOcultas = new FontesOcultas();
   let c3d: ReturnType<typeof montarCena3dNoJogo> | null;
   try {
-    c3d = com3d ? montarCena3dNoJogo({ fontesOcultas, host, palco, camera, ctx, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, reduzido: ap.movimentoReduzido, sombras: ap.qualidade().luz }) : null;
+    c3d = com3d ? montarCena3dNoJogo({ fontesOcultas, host, palco, camera, ctx, bus, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, reduzido: ap.movimentoReduzido, sombras: ap.qualidade().luz }) : null;
   } catch (erro) {
     if (!(erro instanceof FalhaAoCriarWebGL3d)) throw erro;
     pintor.destruir();

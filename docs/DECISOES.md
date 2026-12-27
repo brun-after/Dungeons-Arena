@@ -4,6 +4,7 @@
 
 > **Histórico**
 > - **2.25 (27/12/2026)** — D-256. Os cinco dragões de Filo refeitos no nível dos outros chefes, com pele contínua, asas articuladas e uma silhueta para cada dimensão. O menor passa de 0,87 para 2,4 células de altura.
+> - **2.24 (27/12/2026)** — D-255. As skills que voam nascem na mão, vergam no ar e cravam no alvo, na cena 3D: as comuns, as de livro, as fusões e a Lança Errante do Mago. A matéria que escapa do Mago encarnado também passa para o 3D. O rastro da postura Técnica fica transparente e ralo.
 > - **2.23 (26/12/2026)** — D-254. O efeito das posturas do Guerreiro dura 20 s e cada postura recarrega em 60 s. Os efeitos das posturas, das skills de classe, do Impulso e das marcas foram refeitos em 3D, o rastro da Técnica sai do corpo e fica no ar, e os botões das posturas seguem o desenho das outras skills.
 > - **2.22 (26/12/2026)** — D-253. A Linha do Espelho nasce junto do Arqueiro, entre ele e o alvo ou para onde o mouse aponta, com visual novo, sem células. A mira das skills de classe segue o mouse e não para em objetos do campo. A recarga delas só começa depois dos básicos modificados.
 > - **2.21 (26/12/2026)** — D-251. O Arqueiro mira com o botão preso e solta para atirar; cada skill de classe tem um tiro próprio, que absorve o que está na corda. O kit inicial ganha a Flecha herdeira e o Feixe polar; o X dobra os projéteis; e qualquer arma na mão dele ataca de longe.
@@ -7070,6 +7071,46 @@ cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do serv
 
 **Conferir.** `?bench=mundo&chefes=dragao_fogo,dragao_gelo,dragao_raio,dragao_veneno,dragao_das_ruinas&nivel=1&vao=3` (`nivel` muda o
 porte e `vao`, a distância entre eles) e `?bench=chefes&so=dragao_fogo&poses=golpe:0.45,conjurar:0.5,morte:1`.
+
+## D-255 — As skills que voam têm corpo e física (27/12/2026)
+
+**Pedido.** A "Seta estrondosa de relâmpago" e a Lança Errante do Mago pareciam um PNG surgindo na tela: a imagem aparecia
+pronta, dura, e deslizava até o alvo. O pedido incluiu varrer as outras skills comuns e de transmutação com o mesmo defeito
+e, depois, aliviar o rastro da postura Técnica do Guerreiro.
+
+**A causa.** Não era uma skill, era o caminho de todas: o grimório do Pixi estampava uma peça do atlas na mão durante a
+conjuração, a mesma peça deslizava no voo e outra estampa marcava o acerto. A Lança Errante era uma haste rígida à parte.
+
+**O que voa** (`render/cena3d/voos3d.ts` e a pasta `voo/`).
+
+- **Nasce.** A matéria sobe do chão e se junta na mão que o gesto estende, até formar o corpo. As que caem do céu se formam no
+  alto e as que sobem do chão, embaixo do alvo; nas duas, a mão guarda a brasa de quem puxa.
+- **Voa.** O corpo é uma haste de quatro nós presos por molas (`voo/fisica.ts`): a ponta vai aonde a simulação manda e o
+  resto a persegue. Ela verga na soltura e na curva, sem mudar de comprimento. A guia (`voo/guia.ts`) alisa o caminho entre
+  um tique e outro.
+- **Acerta.** Crava, treme e se desfaz, cada matéria do jeito dela: o raio salta para o chão, o gelo cresce em cristais, a
+  pedra lasca. O que erra ou bate na parede cai e quebra, se for sólido, ou se apaga, se for luz.
+- **Volta.** O golpe que traz algo do alvo (o dreno) dá o bote com o corpo da mão, e a alma volta do ferido para ela.
+
+**Nada por skill.** A forma sai da primeira palavra do nome ("Seta", "Lança", "Bola"), a matéria sai do elemento ou da runa e
+o tamanho, da entrega (`voo/feitios.ts`). Livro gerado e skill nova caem no mesmo desenho. A fusão junta as duas matérias.
+
+**Quem desenha.** `render/voo-no-3d.ts → desenhaNo3d` responde por fase (preparo, voo, impacto), e as duas camadas perguntam a
+ele. Ficam no desenho que já tinham: o golpe da arma, os tiros de precisão, os frascos e círculos do Alquimista, a telecinese
+e as armadilhas de livro. A figura da fusão e das áreas continua no grimório. Quando o golpe teve corpo no ar, o combo e a
+etapa não riscam mais a linha da mão ao alvo. Sem 3D, tudo segue como era.
+
+**A Lança Errante** (`voo/lanca-errante3d.ts`). Forma-se ao lado do Mago, boia com peso, bebe o elemento que recebe, gira com
+inércia para o alvo, verga a cada batida e se parte no fim.
+
+**O Mago encarnado** (`voo/corpo-tomado3d.ts`). As gotas de chama, os flocos e os palitos do Pixi por cima do corpo viram
+matéria que escapa dele e fica para trás quando ele anda.
+
+**O rastro da Técnica** (`guerreiro/posturas3d.ts`). Eram nove fitas largas e cheias, que juntas tapavam o chão. Agora são
+seis, finas, com 42% da opacidade e com vãos no tecido. Os 4 s no ar não mudam: são o tempo em que o rastro ainda fere.
+
+**Conferir.** `?bench=mundo&classe=mago&ensaia=g_22_10,lanca_errante` (`&perto=`, `&alvo=goblin`, `&runa=fogo`, `&ciclo=`,
+`&anda=1`, `&congela=N`). Capturas em `docs/capturas/skills-que-voam/`.
 
 ## D-254 — As posturas do Guerreiro com duração e com o visual do jogo (26/12/2026)
 

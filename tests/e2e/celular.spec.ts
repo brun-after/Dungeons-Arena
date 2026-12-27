@@ -15,6 +15,20 @@ async function abrir(page: Page) {
 test.describe('celular: girar e área segura', () => {
   test.skip(({ isMobile }) => !isMobile, 'só celular');
 
+  test('recolhe o minimapa, lembra a escolha e permite restaurá-lo', async ({ page }) => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    await abrir(page);
+    await page.locator('.guia-partida').getByText('Não exibir mais tutoriais').tap();
+    const mapa = page.locator('.minimapa');
+    await page.getByRole('button', { name: 'Ocultar minimapa' }).tap();
+    await expect(mapa).toBeHidden();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Mostrar minimapa' })).toBeVisible();
+    await expect(mapa).toBeHidden();
+    await page.getByRole('button', { name: 'Mostrar minimapa' }).tap();
+    await expect(mapa).toBeVisible();
+  });
+
   test('o polegar direito usa o Salto para Trás sem soltar o joystick', async ({ page }) => {
     await page.goto('./?jogo=campanha&slot=1&diag=1&classe=arqueiro');
     const joystick = page.getByTestId('joystick');

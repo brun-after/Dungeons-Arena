@@ -19,6 +19,7 @@ import { EfeitosDeHabilidade } from '../../render/efeitos-habilidade';
 import { EntregaNaTela } from '../../render/entrega-tela';
 import type { PresetQualidade } from '../../render/qualidade';
 import { montarCena3dNoJogo } from '../cena-3d-no-jogo';
+import { desenhaNo3d } from '../../render/voo-no-3d';
 import { contextoTreino, prepararGolpe, type Demonstracao, type Golpe } from './simulacao';
 
 export interface OpcoesSala {
@@ -62,7 +63,7 @@ export async function criarSala(host: HTMLElement, origem: ContextoSimulacao, op
     };
     preferencias();
     const impacto = new ControladorImpacto(() => false);
-    const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido });
+    const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido, no3d: (h, fase) => desenhaNo3d(ctx, h, fase) });
     prepararEfeitos(palco.app, particulas, diretor);
     const habilidades = (chave: string) => resolverHabilidade(ctx, chave);
     const entrega = new EntregaNaTela({ vooNoGrimorio: true, chao: palco.marcas, ar: palco.efeitos, particulas, habilidades, reduzido, projecao, no3d: () => true });
@@ -110,6 +111,7 @@ export async function criarSala(host: HTMLElement, origem: ContextoSimulacao, op
       if (versao !== geracao) return;
       // Os IDs de ações e projéteis recomeçam em um. Cada execução recebe um barramento vazio.
       const bus = new Barramento<EventosDaSimulacao>();
+      tres.cena.voos.ligar(bus);
       const efeitos = new EfeitosDeHabilidade({ particulas, impacto, habilidades, idLocal, qualidade, fase: ctx.fase, diretor, visivel: () => true });
       efeitos.ligar(bus, () => golpe.estado, () => agora);
       const desenhar = (ms: number, dt: number) => quadro(golpe, ms, dt, bus, efeitos);

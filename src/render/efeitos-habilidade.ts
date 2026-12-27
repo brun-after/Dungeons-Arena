@@ -70,6 +70,8 @@ export interface OpcoesEfeitos {
   qualidade: () => PresetQualidade;
   clima?: ParticulaClima | null;
   corElemento?: (e: Elemento) => number;
+  /** 27/12/2026 (D-255): o mundo é a cena 3D; a matéria da encarnação do Mago sai de lá (cena3d/voo/corpo-tomado3d.ts). */
+  mundo3d?: boolean;
   diretor: DiretorVfx;
   estilo?: (id: string) => string | undefined;
 }
@@ -236,7 +238,7 @@ export class EfeitosDeHabilidade {
     }
     for (const [id, tick] of this.acertos) if (estado.tick - tick > 90) this.acertos.delete(id);
     for (const [id, pr] of this.chegadas) if (estado.tick - pr.ate > 1800) this.chegadas.delete(id);
-    this.o.diretor.quadro(agoraMs, (c, pincel) => { this.continuos.quadro(c, pincel, estado, this.formaNaTela); });
+    this.o.diretor.quadro(agoraMs, (c, pincel) => { this.continuos.quadro(c, pincel, estado, this.formaNaTela, (h, fase) => this.o.diretor.no3d(h, fase)); });
     if (this.ultimaAura.size > 4 * estado.entidades.length + 64) {
       for (const [chave, ms] of this.ultimaAura) if (agoraMs - ms > LIMPEZA_MS) this.ultimaAura.delete(chave);
     }
@@ -306,7 +308,7 @@ export class EfeitosDeHabilidade {
       const pos = this.posicoes.get(e.id);
       if (!pos) continue;
       const el = e.sobrecarga ? encarnacaoDe(e) : null;
-      if (el) {
+      if (el && !this.o.mundo3d) {
         this.encarnacaoVisual(e.id, pos, ENCARNACAO[el].cor, agoraMs);
         continue;
       }

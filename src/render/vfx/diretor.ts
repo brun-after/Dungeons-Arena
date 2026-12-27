@@ -4,10 +4,12 @@
 
 import type { Container } from 'pixi.js';
 import type { AssinaturaVisual, VarianteVisual } from '../../combat/assinaturas-visuais';
+import type { Habilidade } from '../../combat/habilidades';
 import type { CausaDeslocamento } from '../../core/eventos-simulacao';
 import type { PontoVisual } from '../../entities/entidade';
 import type { ControladorImpacto } from '../impacto';
 import type { SistemaParticulas } from '../particulas';
+import type { FaseDoVoo } from '../voo-no-3d';
 import { ASSINATURAS, VARIANTES } from './assinaturas';
 import { ondaDeChoque, sortear } from './blocos';
 import type { Acerto, AreaVfx, CenaVfx, DefAssinatura, EmSi, P } from './cena';
@@ -36,6 +38,8 @@ export interface OpcoesDiretor {
   trocaDoAutor?: (nome: AssinaturaVisual, autorId: string) => Troca | null;
   /** 26/12/2026 (D-254): a skill deste autor já é desenhada na cena 3D (render/cena3d/guerreiro3d.ts). */
   jaNo3d?: (habilidadeId: string, autorId: string) => boolean;
+  /** 27/12/2026 (D-255): esta fase da skill já é da cena 3D (render/voo-no-3d.ts). */
+  no3d?: (h: Habilidade, fase: FaseDoVoo) => boolean;
 }
 
 export class DiretorVfx {
@@ -69,6 +73,10 @@ export class DiretorVfx {
 
   jaNo3d(habilidadeId: string, autorId: string | undefined): boolean {
     return !!autorId && !!this.o.jaNo3d?.(habilidadeId, autorId);
+  }
+
+  no3d(h: Habilidade, fase: FaseDoVoo): boolean {
+    return !!this.o.no3d?.(h, fase);
   }
 
   /** Só controla os gestos acessórios. O Grimório continua legível sem partículas. */
