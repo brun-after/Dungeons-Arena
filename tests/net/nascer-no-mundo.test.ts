@@ -28,16 +28,22 @@ function ficha(agora: number): FichaDoMundo {
 
 describe('nascer no Mundo', () => {
   it('nasce onde a tela escolheu, e no padrão quando a escolha não vale', () => {
-    const agora = DIA + 1; // dia 1: a Vila do Centro (dia 0) está fechada
+    const agora = DIA + 1;
     const s = new SalaMundoContinuo(REINO, CONTEUDO, MUNDO, { semente: 3, agora: () => agora });
     const f = ficha(agora);
     const noAcampamento = s.chegadaNoAtlas('encosta_do_leste', { x: 30, y: 30 });
     expect(s.chegadaInicial(f, 'acampamento:encosta_do_leste')).toEqual(noAcampamento);
     const centro = s.chegadaInicial(f, 'centro');
     expect(centro && zonaEm(MUNDO.zonas, centro.x, centro.y)).toBe(REINO.inicio);
-    // A vila salva fechada hoje: sem escolha, o acampamento (como antes); escolhida, o portão sul dela.
-    expect(s.chegadaInicial(f)).toEqual(noAcampamento);
+    expect(s.chegadaInicial(f)).toEqual(centro);
     expect(s.chegadaInicial(f, 'vila')).toEqual(centro);
+    f.vilaSalva = 'encosta_do_leste';
+    expect(s.chegadaInicial(f)).toEqual(noAcampamento);
+    const portao = s.chegadaInicial(f, 'vila');
+    f.reputacao = { encosta_do_leste: 5 };
+    expect(s.chegadaInicial(f, 'vila')).not.toEqual(portao);
+    expect(s.chegadaInicial(f)).toEqual(s.chegadaInicial(f, 'vila'));
+    f.reputacao = {};
     expect(s.chegadaInicial(f, 'acampamento:nao_existe')).toEqual(noAcampamento);
   });
 

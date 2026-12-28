@@ -9,13 +9,14 @@ import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
 import { passavel } from '../world/fase';
-import { pontoDoPortao, portoesFechados, type Refugio } from '../world/refugio';
+import { pontoDoPortao } from '../world/refugio';
 import { guardarItem } from '../progression/inventario';
 import { chaveDoDono } from './objetos-mundo';
 import { depositarNoBanco } from './banco';
 import { destinarDropDoSelo, largarDropDoSelo } from './loot-de-selo';
 import { bloqueada, CORES } from './barracas';
-import { calendarioDaVila, duracaoDoCiclo } from './ciclo';
+import { rodadaDaPedra } from './calendario-vilas';
+import { duracaoDoCiclo } from './ciclo';
 import { Cargueiros } from './cargueiro';
 import { enviarPeloEntregador, enviarRemessa, soltarLobos } from './entregador';
 import { aliadoDoEscudo, gastarDoAcampamento, manterDefesa, mexerNaFila, seloAtual } from './selos';
@@ -33,7 +34,6 @@ import { atingirDefesa, defenderAcampamento, simularAusencia } from './saques';
 import { acenderAcampamento, montarAcampamento, donoDoAcampamento } from './acampamento';
 import { acampamentoValido, acampamentosValidos, type CaixaAberta, avisoDaCaixa, garantirAcampamento, registrarAcampamentos, sincronizarBarracas } from './acampamento-sala';
 import type { Reino, RegiaoDoMundo } from './reino';
-import { aplicarCalendario } from './calendario-vilas';
 import type { Balcao } from './balcao';
 import type { AcaoDoMundo } from './acoes';
 import type { AvisoDoMundo } from './avisos';
@@ -387,7 +387,6 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   }
 
   /** A troca de lugar da sessão (mundo/sala-mundo.ts). */
-  /** 14/12/2026 (D-229): o reino (as vilas e o calendário de cada uma). */
   abstract readonly reino: Reino;
   protected abstract trocar(s: Sessao, p: Presenca, destino: string, chegada: Celula | null, instancia: string | null): void;
 
@@ -665,35 +664,21 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     if (eventos.length) this.transmitirEventos(eventos);
   }
 
-  /** Quem chega dentro de uma vila de portões fechados vai para o portão sul dela (D-229: cada vila no seu dia). */
-  protected chegadaDaCidade(ponto: Celula | null): Celula | null {
-    if (!ponto) return ponto;
-    const v = this.ctx.fase.refugios?.find(r => r.vila && Math.hypot(r.x - ponto.x, r.y - ponto.y) <= r.raio);
-    return v && portoesFechados(this.ctx, v) ? pontoDoPortao(v) : ponto;
-  }
-
-  protected protegerChegada(e: Entidade, c: Celula): void {
-    delete e.nascimentoNoPortao;
-    if (this.ctx.fase.refugios?.some(r => r.vila && portoesFechados(this.ctx, r) && pontoDoPortao(r).x === c.x && pontoDoPortao(r).y === c.y)) e.nascimentoNoPortao = { ...c };
-  }
+  protected readonly portoesPorJogador = new Map<string, readonly string[]>();
 
   protected sincronizarCalendario(): void {
-    // D-229: cada vila tem o seu dia; quem está dentro da que acabou de fechar sai pelo portão.
-    const agora = this.opcoesMundo.agora(), antes = this.ctx.modo.vilasFechadas;
-    const modo = { ...this.ctx.modo };
-    const c = aplicarCalendario(modo, agora, this.reino, this.ctx.balance);
-    this.ctx = { ...this.ctx, modo: { ...modo, amanhecerTick: this.estado.tick + ticksDe(c.amanhecer - agora) } };
-    const fechouAgora = (v: Refugio) => v.regiao !== undefined && c.fechadas.includes(v.regiao) && !antes?.includes(v.regiao);
+    const agora = this.opcoesMundo.agora();
+    const dia = duracaoDoCiclo(this.ctx.balance.mundo.ciclo);
+    const modo = { ...this.ctx.modo, portoesPorJogador: this.portoesPorJogador };
+    modo.vilasFechadas ??= this.reino.regioes.filter(r => r.vila && r.id !== this.reino.inicio).map(r => r.id);
+    modo.vilasAbertas = [this.reino.inicio];
+    modo.amanhecerTick = this.estado.tick + ticksDe(dia > 0 ? dia - agora % dia : 0);
+    this.ctx = { ...this.ctx, modo };
     for (const v of this.ctx.fase.refugios ?? []) {
       if (!v.vila) continue;
-      const fechando = fechouAgora(v);
       const portao = pontoDoPortao(v);
       for (const e of this.estado.entidades) {
-        if (!vivo(e)) continue;
-        if (e.controlador !== 'ia' || e.invocacao) {
-          if (fechando && Math.hypot(v.x - e.x, v.y - e.y) <= v.raio) colocarEm(e, celulaDeEntrada(this.estado, this.ctx, e, portao));
-          continue;
-        }
+        if (!vivo(e) || e.controlador !== 'ia' || e.invocacao) continue;
         if (Math.abs(e.x - portao.x) > 8 || Math.hypot(e.px - portao.x, e.py - portao.y) > 8) continue;
         for (let i = 0; i < 32; i++) {
           const ang = i * Math.PI / 16;
@@ -707,16 +692,16 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   }
 
   protected pedraDaAbertura(e: Entidade, f: FichaDoMundo): void {
-    const c = calendarioDaVila(this.opcoesMundo.agora(), this.ctx.balance.mundo.ciclo);
-    if (f.ultimaAbertura === undefined && c.fechada) { f.ultimaAbertura = c.abertura; return; }
-    if (f.ultimaAbertura !== undefined && f.ultimaAbertura >= c.abertura) return;
+    const c = rodadaDaPedra(this.opcoesMundo.agora(), this.ctx.balance.mundo.ciclo);
+    if (f.ultimaAbertura === undefined && !c.distribuicao) { f.ultimaAbertura = c.rodada; return; }
+    if (f.ultimaAbertura !== undefined && f.ultimaAbertura >= c.rodada) return;
     const item = this.ctx.conteudo.itens.get('pergaminho_retorno');
     if (!item || !e.bolsa) return;
-    const quantidade = Math.max(1, c.abertura - (f.ultimaAbertura ?? c.abertura));
+    const quantidade = Math.max(1, c.rodada - (f.ultimaAbertura ?? c.rodada));
     if (!guardarItem(e.bolsa, item, quantidade, this.ctx.balance.inventario)) {
       depositarNoBanco(f.banco, [{ invId: '', itemId: item.id, qtd: quantidade, ref: null }], 0);
     }
-    f.ultimaAbertura = c.abertura;
+    f.ultimaAbertura = c.rodada;
   }
 
   protected golpearEscudo(objetoId: string, porId: string): void {

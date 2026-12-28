@@ -1,54 +1,66 @@
-// 14/12/2026 (D-229): o calendário de cada cidade (mundo/calendario-vilas.ts) e os portões por vila (world/refugio.ts).
-
 import { describe, expect, it } from 'vitest';
 import { BALANCE_PADRAO, type ContextoSimulacao } from '../../src/core/contexto';
 import { duracaoDoCiclo } from '../../src/mundo/ciclo';
-import { calendarioDasVilas, defasagensDasVilas, diasParaAbrir, proximasAberturas } from '../../src/mundo/calendario-vilas';
+import { fichaNova, lerFichaDoMundo } from '../../src/mundo/ficha-mundo';
+import { concederPasse, entradaVila, vilaResponsavel } from '../../src/mundo/reputacao';
 import { reinoDoConteudo } from '../../src/mundo/reino';
 import { portoesFechados, vilaFechada } from '../../src/world/refugio';
 import { CONTEUDO } from '../apoio/fases';
 
 const REINO = reinoDoConteudo(CONTEUDO);
 const CICLO = BALANCE_PADRAO.mundo.ciclo;
-const CAL = BALANCE_PADRAO.mundo.calendarioVilas;
 const DIA = duracaoDoCiclo(CICLO);
-const vilas = REINO.regioes.filter((r) => r.vila).map((r) => r.id);
+const leste = 'encosta_do_leste';
+function nova() {
+  const f = fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'guerreiro', 'Ada', 'teste');
+  if (!f) throw Error('ficha ausente');
+  return f;
+}
 
-describe('calendário das cidades', () => {
-  it('dá a cada vila um dia, sem repetir dentro do mesmo território', () => {
-    const def = defasagensDasVilas(REINO, CAL);
-    expect([...def.keys()].sort()).toEqual([...vilas].sort());
-    for (const territorio of REINO.territorios ?? [REINO]) {
-      const dias = territorio.regioes.filter((r) => r.vila).map((r) => def.get(r.id));
-      expect(new Set(dias).size).toBe(dias.length);
+describe('acesso às cidades', () => {
+  it('abre só a central em qualquer fase e desconta apenas as entregas locais', () => {
+    const f = nova();
+    const preco = (r: string, agora = 0) => entradaVila(REINO, r, f, agora, BALANCE_PADRAO.mundo).ouro;
+    for (let i = 0; i < 48; i++) expect(preco(REINO.inicio, DIA * i / 4)).toBe(0);
+    for (const [n, ouro] of [50, 40, 30, 20, 10, 0, 0].entries()) {
+      f.reputacao = { [leste]: n };
+      expect(preco(leste)).toBe(ouro);
+      expect(preco('eclipse_baluarte')).toBe(50);
     }
-    expect(def.get('vila_do_centro')).toBe(0);
-    expect(def.get('encosta_do_leste')).toBe(5);
   });
 
-  it('abre cada vila um dia por período, e em dias diferentes uma da outra', () => {
-    const abertasPorDia = Array.from({ length: CAL.periodoDias }, (_, d) => calendarioDasVilas(d * DIA + 1, REINO, CICLO, CAL).abertas);
-    for (const id of vilas) expect(abertasPorDia.filter((a) => a.includes(id))).toHaveLength(CAL.diasAbertos);
-    expect(abertasPorDia[0]).toContain('vila_do_centro');
-    expect(abertasPorDia[0]).not.toContain('encosta_do_leste');
-    expect(abertasPorDia[5]).toContain('encosta_do_leste');
-    // Mais dias com alguma cidade aberta do que o calendário único (1 em 11).
-    expect(abertasPorDia.filter((a) => a.length > 0).length).toBeGreaterThan(1);
-    const c = calendarioDasVilas(2 * DIA + 1, REINO, CICLO, CAL);
-    expect([...c.abertas, ...c.fechadas].sort()).toEqual([...vilas].sort());
-    expect(c.amanhecer).toBe(3 * DIA);
+  it('preserva o passe ao recarregar e vence após 365 ciclos completos, no reino certo', () => {
+    const f = nova(), inicio = 123456;
+    f.reputacao = { eclipse_baluarte: 3 };
+    concederPasse(f, 'reino_eclipse', inicio, CICLO);
+    const salva = lerFichaDoMundo(JSON.parse(JSON.stringify(f)), REINO);
+    if (!salva) throw Error('não recarregou');
+    const fim = inicio + 365 * DIA;
+    const preco = (r: string, agora: number) => entradaVila(REINO, r, salva, agora, BALANCE_PADRAO.mundo).ouro;
+    for (const r of REINO.regioes.filter(r => r.vila && r.id.startsWith('eclipse_'))) expect(preco(r.id, fim - 1)).toBe(0);
+    expect(preco(leste, inicio)).toBe(50);
+    expect(preco('eclipse_baluarte', fim)).toBe(20);
+    expect(preco('eclipse_geleiras', fim)).toBe(50);
   });
 
-  it('conta os dias até abrir e ordena as próximas aberturas', () => {
-    expect(diasParaAbrir(5, 0, CAL)).toBe(5);
-    expect(diasParaAbrir(5, 5, CAL)).toBe(0);
-    expect(diasParaAbrir(5, 6, CAL)).toBe(CAL.periodoDias - 1);
-    const lista = proximasAberturas(1, REINO, CICLO, CAL);
-    expect(lista[0]).toEqual({ regiao: 'vila_do_centro', emDias: 0 });
-    expect(lista.map((a) => a.emDias)).toEqual([...lista.map((a) => a.emDias)].sort((a, b) => a - b));
+  it('cada região de PvP livre afeta só uma vila do próprio território e respeita o passe', () => {
+    for (const r of REINO.regioes.filter(r => REINO.perigos[r.perigo].pvp)) {
+      const vila = vilaResponsavel(REINO, r.id);
+      expect(vila, r.id).toBeDefined();
+      if (!vila) throw Error(r.nome);
+      expect(vila.startsWith('eclipse_')).toBe(r.id.startsWith('eclipse_'));
+      const f = nova();
+      f.reputacao = { [vila]: 5 };
+      f.penalidadesNpc = { [r.id]: 1 };
+      const preco = (agora: number) => entradaVila(REINO, vila, f, agora, BALANCE_PADRAO.mundo).ouro;
+      expect(preco(0)).toBe(10);
+      concederPasse(f, r.id.startsWith('eclipse_') ? 'reino_eclipse' : 'reino_central', 0, CICLO);
+      expect(preco(1)).toBe(0);
+      expect(preco(365 * DIA)).toBe(10);
+    }
   });
 
-  it('fecha os portões só da vila do dia; fora do Mundo vale a noite', () => {
+  it('fecha os portões só da vila com taxa; fora do Mundo vale a noite', () => {
     const modo = { vilasFechadas: ['encosta_do_leste'] };
     const ctx = { balance: BALANCE_PADRAO, modo } as unknown as Pick<ContextoSimulacao, 'balance' | 'modo'>;
     expect(portoesFechados(ctx, { x: 0, y: 0, raio: 5, vila: true, regiao: 'encosta_do_leste' })).toBe(true);

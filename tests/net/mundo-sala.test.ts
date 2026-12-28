@@ -771,23 +771,3 @@ it('baú pessoal e baú compartilhado convivem e a permissão vale até o dono r
   expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
   expect(s.fichaDaIdentidade('u1')?.acampamento?.compartilhado?.bau.itens).toMatchObject([{ itemId: 'lenha', qtd: 2 }]);
 });
-
-it('nasce fora da vila fechada, perde a proteção ao sair e recebe uma pedra na abertura', () => {
-  const dia = 40 * 60000;
-  let agora = dia;
-  const s = new SalaMundo(REINO, obter(lerLugar(REINO, 'regiao:vila_do_centro'), 'vila'), CONTEUDO, { semente: 9, agora: () => agora });
-  const c = entrar(s, 'guardado'), v = obter(s.ctx.fase.refugios?.find(r => r.vila), 'refúgio');
-  expect(c.e().nascimentoNoPortao).toEqual({ x: v.x, y: v.y + Math.floor(v.raio) + 1 });
-  expect(Math.hypot(c.e().x - v.x, c.e().y - v.y)).toBeGreaterThan(v.raio);
-  const pedras = () => c.e().bolsa?.mochila.reduce((n, i) => n + (i.itemId === 'pergaminho_retorno' ? i.qtd : 0), 0) ?? 0;
-  rodar(s, 60);
-  const antes = pedras();
-  posicionar(c.e(), v.x, v.y + Math.floor(v.raio) + 12);
-  rodar(s);
-  expect(c.e().nascimentoNoPortao).toBeUndefined();
-  agora = dia * 11;
-  rodar(s, 120);
-  expect(pedras()).toBe(antes + 1);
-  const outro = entrar(s, 'recem-chegado');
-  expect(Math.hypot(outro.e().x-v.x, outro.e().y-v.y)).toBeLessThan(v.raio);
-});

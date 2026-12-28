@@ -134,12 +134,6 @@ export function luzDaHora(hora: HoraDoMundo, r: RegrasDoCiclo, escuroBase = 0): 
   return misturar(base, noite, (b - hora.noite) / Math.max(0.0001, 1 - hora.noite));
 }
 
-/** Dez ciclos fechados e um ciclo aberto, a partir do amanhecer. */
-export function calendarioDaVila(agora: number, regras: RegrasDoCiclo) {
-  const dia = diaDoCiclo(agora, regras);
-  return { dia, fechada: dia % 11 !== 0, abertura: Math.floor(dia / 11), amanhecer: (dia + 1) * duracaoDoCiclo(regras) };
-}
-
 export function fimDoTurno(agora: number, ciclo: RegrasDoCiclo) {
   const duracao = duracaoDoCiclo(ciclo);
   const inicio = diaDoCiclo(agora,ciclo)*duracao;

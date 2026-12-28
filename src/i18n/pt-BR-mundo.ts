@@ -19,16 +19,11 @@ export const textosMundo = {
   'mundo.acampamentos.bau': '{n} pilhas no baú',
   'mundo.acampamentos.vence': 'Expira em {tempo} se estiver vazio',
   // 14/12/2026 (D-229): o calendário de cada cidade no relógio do Mundo.
-  'mundo.portoes.abertas': 'Portões abertos hoje: {nomes}',
-  'mundo.portoes.proxima': 'Próxima cidade aberta: {nome}, em {dias} dia(s)',
-  'mundo.portoes.linhaAberta': '{nome}: aberta hoje',
-  'mundo.portoes.linha': '{nome}: abre em {dias} dia(s)',
   // 14/12/2026: onde nascer ao entrar no jogo.
   'mundo.nascer.rotulo': 'Nascer em',
   'mundo.nascer.centro': 'Cidade do centro ({nome})',
   'mundo.nascer.vila': 'Última vila salva ({nome})',
   'mundo.nascer.acampamento': 'Acampamento em {nome} ({estado})',
-  'mundo.nascer.fechada': 'portões fechados hoje, chega no portão sul',
   // 25/11/2026: onde renascer no Mundo (veio do pt-BR.ts, no limite de 800 linhas).
   'renascer.titulo': 'Onde você quer renascer?',
   'renascer.acampamento': 'No acampamento',
@@ -214,10 +209,9 @@ export const textosMundo = {
   'mundo.portal.pergaminho': 'Usar pedra de retorno',
   'mundo.portal.recarga': 'O portal recarrega em {s} s.',
   'mundo.portal.fechar': 'Fechar',
-  // 14/12/2026 (D-229): cada cidade abre no seu dia; o portal leva também às fechadas (até o portão sul).
-  'mundo.portal.aberta': 'aberta hoje',
-  'mundo.portal.fechada': 'fechada hoje',
-  'mundo.portal.fechadaDica': 'Os portões desta cidade estão fechados hoje: a viagem chega no portão sul, fora dos muros, sem loja nem banco.',
+  'mundo.portal.aberta': 'entrada livre',
+  'mundo.portal.fechada': 'entrada paga à parte',
+  'mundo.portal.fechadaDica': 'A viagem termina no portão sul. Confira a taxa em Cidades e pague se quiser entrar.',
 
   'mundo.recusa.sem_ouro': 'Ouro insuficiente.',
   'mundo.recusa.limite_ouro': 'O saque excede o limite de ouro da mochila. Reduza o valor ou deposite ouro primeiro.',

@@ -26,6 +26,49 @@ const ctx = contexto(faseDeTexto(Array.from({ length: 48 }, () => '.'.repeat(48)
 const jogador = () => criarJogador(obter(CONTEUDO.classes.get('mago')), 'p', 24, 24, ctx.balance);
 const base = { reino, regiao, conteudo: CONTEUDO, fonte: regiao.id, nivel: 10, janela: 1 };
 
+it('oferece patrulhas de todas as vilas no Centro e credita só a região da missão entregue', () => {
+  const e = jogador(), bolsa = obter(e.bolsa);
+  const ficha = obter(fichaNova(ctx, reino, 'mago', 'Iara', 'teste'));
+  const b = { ctx, reino, e, bolsa, ficha, agora: 1, vila: regiao.id, fonte: regiao.id, regiao,
+    perto: () => true, avisar: () => {}, dar: () => {}, darXp: () => {} };
+  const quadro = avisoDoQuadro(b);
+  if (quadro.tipo !== 'quadro') throw Error('sem quadro');
+  const patrulhas = quadro.contratos?.filter(m => m.nome.startsWith('Patrulha de ')) ?? [];
+  expect(patrulhas.map(m => m.alvo.tipo === 'cacar' && m.alvo.regiao)).toEqual(
+    reino.regioes.filter(r => r.vila && r.id !== reino.inicio).map(r => r.id));
+  const m = obter(patrulhas[0]);
+  const id = m.id, alvo = m.alvo;
+  if (alvo.tipo !== 'cacar' || !alvo.regiao) throw Error('caça sem região');
+  expect(atenderMissao(b, { a: 'missao', op: 'aceitar', id })).toBe(true);
+  const salva = obter(lerFichaDoMundo(JSON.parse(JSON.stringify(ficha)), reino));
+  const entregar = () => atenderMissao({ ...b, ficha: salva }, { a: 'missao', op: 'entregar', id });
+  expect(salva.missoes.ativas[0]?.regiao).toBe(alvo.regiao);
+  expect(progredirMissoes(salva, new Map(), { tipo: 'abate', preset: alvo.preset, regiao: reino.inicio })).toEqual([]);
+  entregar();
+  expect(salva.reputacao).toEqual({});
+  for (let i = 0; i < alvo.qtd; i++) progredirMissoes(salva, new Map(), { tipo: 'abate', preset: alvo.preset, regiao: alvo.regiao });
+  if (m.amostra) bolsa.mochila.push({ ...m.amostra, invId: 'amostra', ref: null });
+  entregar();
+  entregar();
+  expect(salva.reputacao).toEqual({ [alvo.regiao]: 1 });
+  expect(lerFichaDoMundo(salva, reino)?.reputacao).toEqual(salva.reputacao);
+});
+
+it('uma entrega no território hostil repara apenas uma morte local, sem crédito duplicado', () => {
+  const e = jogador(), ficha = obter(fichaNova(ctx, reino, 'mago', 'Iara', 'teste'));
+  const id = 'reparacao', origem = 'ruinas_do_norte';
+  ficha.penalidadesNpc = { [origem]: 1, bosque_de_vidro: 2 };
+  ficha.missoes.ativas.push({ id, regiao: origem, dia: 0, progresso: 1, contrato: {
+    id, vilas: [regiao.id], nome: 'Patrulha', texto: 'Patrulha', alvo: { tipo: 'cacar', preset: 'slime', regiao: origem, qtd: 1 },
+    recompensa: { ouro: 0, xp: 0, itens: [] },
+  } });
+  const b = { ctx, reino, e, bolsa: obter(e.bolsa), ficha, agora: 1, vila: regiao.id, fonte: regiao.id, regiao,
+    perto: () => true, avisar: () => {}, dar: () => {}, darXp: () => {} };
+  for (let i = 0; i < 2; i++) atenderMissao(b, { a: 'missao', op: 'entregar', id });
+  expect(lerFichaDoMundo(ficha, reino)?.penalidadesNpc).toEqual({ bosque_de_vidro: 2 });
+  expect(ficha.reputacao).toEqual({ [origem]: 1 });
+});
+
 describe('contratos procedurais', () => {
   it('mantém a parcela de 10% sobre os 13.311 XP base da região de nível 28', () => {
     const ofertas = gerarContratos({ ...base, regiao: { ...regiao, nivel: [28, 28] } }, 12);

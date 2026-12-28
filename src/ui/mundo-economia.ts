@@ -1,3 +1,4 @@
+import { nomeDaReputacao } from '../mundo/reputacao';
 // Os diálogos da economia do Mundo (marco 30, 30/10/2026, D-129), abertos pelos NPCs da vila e redesenhados a cada
 // resposta da sala:
 // - o quadro de missões: as ofertas do dia (aceitar), as aceitas com o progresso (entregar, abandonar) e as já
@@ -69,8 +70,10 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
   const pMercado = painel(t('mundo.mercado.titulo'));
   let ultimoQuadro: Aviso<'quadro'> | null = null;
 
-  const textoDaRecompensa = (m: MissaoDoMundo) => {
+  const textoDaRecompensa = (m: MissaoDoMundo, origem?: string) => {
     const partes = [t('mundo.quadro.ouro', { ouro: m.recompensa.ouro }), t('mundo.quadro.xp', { xp: m.recompensa.xp }), ...m.recompensa.itens.map(nomeDoItem)];
+    const reputacao = nomeDaReputacao(o.reino, m, origem);
+    if (reputacao) partes.push(reputacao);
     if (m.experiencia === 'nivel') partes.push('XP calculada pelo seu nível ao aceitar');
     if (m.experiencia === 'desempenho') partes.push('até o dobro de XP por rapidez e por voltar sem cair');
     return partes.join(' · ');
@@ -111,7 +114,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
         const completa = progresso >= meta && compradorPresente && (!m.amostra || quantidadeNaMochila(m.amostra.itemId) >= m.amostra.qtd);
         ul.append(
           linhaDeItem(
-            t('mundo.quadro.ativa', { nome: m.nome, progresso: Math.min(progresso, meta), meta }) + (ativa.contrato ? ` · ${m.texto} (${textoDaRecompensa(m)})` : ''),
+            t('mundo.quadro.ativa', { nome: m.nome, progresso: Math.min(progresso, meta), meta }) + (ativa.contrato ? ` · ${m.texto} (${textoDaRecompensa(m, ativa.regiao)})` : ' · ' + nomeDaReputacao(o.reino, m, ativa.regiao)),
             ...botaoDeDestino(o, m, () => { pQuadro.fechar(); }),
             comChave(botao(m.alvo.tipo === 'entregar' && m.alvo.comprador ? 'Fechar venda' : t('mundo.quadro.entregar'), () => { o.enviar({ a: 'missao', op: 'entregar', id: m.id }); }, !completa), `entregar-${m.id}`),
             comChave(botao(t('mundo.quadro.abandonar'), () => { o.enviar({ a: 'missao', op: 'abandonar', id: m.id }); }), `abandonar-${m.id}`),
@@ -127,7 +130,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
         const feita = a.feitasHoje.includes(id);
         const aceita = a.ativas.some((x) => x.id === id);
         const li = linhaDeItem(
-          `${m.nome}: ${m.texto} (${textoDaRecompensa(m)})`,
+          `${m.nome}: ${m.texto} (${textoDaRecompensa(m, a.fonte)})`,
           comChave(
             botao(feita ? t('mundo.quadro.feita') : aceita ? t('mundo.quadro.aceita') : t('mundo.quadro.aceitar'), () => { o.enviar({ a: 'missao', op: 'aceitar', id }); }, feita || aceita || a.ativas.length >= regras.ativasMax),
             `aceitar-${id}`,

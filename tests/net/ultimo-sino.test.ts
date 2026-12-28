@@ -1,3 +1,4 @@
+import { duracaoDoCiclo } from '../../src/mundo/ciclo';
 import { describe, expect, it } from 'vitest';
 import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
@@ -20,8 +21,15 @@ function obter<T>(v: T | undefined | null, nome: string): T {
 const REINO: Reino = obter(CONTEUDO.reinos.get('reino_central'), 'reino');
 const relogio = 1_000_000;
 
-function sala(lugar: string): SalaMundo {
-  return new SalaMundo(REINO, obter(lerLugar(REINO, lugar), lugar), CONTEUDO, { semente: 9, agora: () => relogio });
+class SalaDeTeste extends SalaMundo {
+  golpear(fonteId: string, alvoId: string) {
+    this.eventosDeFora.push({ t: 'impacto', fonteId, alvoId, tick: this.estado.tick, acaoId: 1, habilidadeId: 'ataque',
+      chave: 'ataque', dano: 1, cura: 0, d20: 10, mult: 1, falha: false, critico: false, imune: false, indice: 0, sinergias: [] });
+  }
+}
+
+function sala(lugar: string) {
+  return new SalaDeTeste(REINO, obter(lerLugar(REINO, lugar), lugar), CONTEUDO, { semente: 9, agora: () => relogio });
 }
 
 function ficha(nivel=10): FichaDoMundo {
@@ -115,11 +123,19 @@ describe('O Último Sino no Mundo',()=>{
         expect(chefe?.nivel,m.titulo).toBe(c.e().nivel+5);
         chefes.push(obter(chefe,'chefe').preset);
       }
+      if (chefe?.preset === 'sino_vaelthor') {
+        v.golpear(c.e().id, chefe.id);
+        rodar(v);
+      }
       for(let i=0;i<(m.combate?v.ctx.balance.mundo.sino.ondas:1);i++){
         for(const inimigo of v.estado.entidades.filter(e=>e.id.startsWith('sino-')))inimigo.hp=0;
         rodar(v,ticksDe(1000));
       }
     }
+    const acessos = c.avisos().filter(a => a.tipo === 'acessoVilas');
+    const vila = (i: number) => acessos.at(i)?.entradas.find(a => a.regiao === 'encosta_do_leste');
+    expect(vila(0)?.ouro).toBe(50);
+    expect(vila(-1)).toMatchObject({ ouro: 0, passeAte: relogio + 365 * duracaoDoCiclo(v.ctx.balance.mundo.ciclo) });
     expect(chefes).toEqual(['sino_barqueira','sino_astrolabio','sino_cerva','sino_vaelthor']);
     expect(v.estado.respawns.some(r=>r.id.startsWith('sino-'))).toBe(false);
     expect(c.avisos().some(x=>x.tipo==='sino'&&x.etapa===JORNADA.length)).toBe(true);

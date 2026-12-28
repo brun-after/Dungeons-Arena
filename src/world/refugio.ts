@@ -17,7 +17,7 @@ export interface Refugio {
   y: number;
   raio: number;
   vila?: boolean;
-  /** 14/12/2026 (D-229): a região da vila (o calendário de cada cidade fecha os portões dela). */
+  /** Região que identifica a vila no atlas. */
   regiao?: string;
 }
 
@@ -40,13 +40,13 @@ export function emRefugio(fase: Fase, x: number, y: number): boolean {
  * ninguém para dentro nem fere quem está lá, mesmo em combate (de dia, a regra de D-138 vale).
  */
 export const portoesFechados = (ctx: Pick<ContextoSimulacao, 'balance' | 'modo'>, r?: Refugio): boolean => {
-  // 14/12/2026 (D-229): com o calendário das cidades, cada vila fecha no seu dia (o refúgio sem vila segue a noite).
+  // Os refúgios fora do Mundo mantêm a regra da noite.
   const fechadas = ctx.modo.vilasFechadas;
   if (fechadas && r?.vila) return r.regiao !== undefined && fechadas.includes(r.regiao);
   return (ctx.modo.noite ?? 0) >= ctx.balance.mundo.vilaNoite.fechaDesde;
 };
 
-/** 14/12/2026 (D-229): a vila desta região está de portões fechados hoje? (fora do Mundo, nunca). */
+/** A vila que ainda exige pagamento na visão local. */
 export const vilaFechada = (ctx: Pick<ContextoSimulacao, 'modo'>, regiao: string | undefined): boolean => !!regiao && !!ctx.modo.vilasFechadas?.includes(regiao);
 
 /** O refúgio que cobre o ponto (o primeiro), se houver. */
@@ -82,6 +82,10 @@ export function refugioProtege(estado: Pick<EstadoJogo, 'tick'>, ctx: Pick<Conte
   return (monstroNaVila && portoesFechados(ctx, refugioEm(ctx.fase, alvo.x, alvo.y))) || ((monstroNaVila || daVilaNoMonstro) && !emCombateCom(estado, ctx, ator, alvo));
 }
 
+export function distanciaAoMuro(v: Refugio, x: number, y: number): number {
+  return Math.hypot(x - v.x, y - v.y) - raioDoMuro(v.raio - 0.5, x - v.x, y - v.y);
+}
+
 /** O monstro pode pisar em (x, y)? Fora do refúgio, sim; dentro, se já está lá dentro (sai livre) ou se persegue o alvo com quem luta. */
 export function podePisarNoRefugio(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 'balance' | 'fase' | 'modo'>, e: Entidade, x: number, y: number): boolean {
   // Marco 41 (D-169): o monstro nunca pisa na passagem (nem perseguindo); o que já estiver dentro sai livre.
@@ -90,13 +94,14 @@ export function podePisarNoRefugio(estado: EstadoJogo, ctx: Pick<ContextoSimulac
     if (Math.abs(r.x - x) > r.raio + 10 || Math.abs(r.y - y) > r.raio + 10) continue;
     const portao = pontoDoPortao(r);
     if (barradoNoRefugio(e) && Math.hypot(x - portao.x, y - portao.y) <= 8 && Math.hypot(x - portao.x, y - portao.y) <= Math.hypot(e.px - portao.x, e.py - portao.y)) return false;
-    if (ctx.modo.vilasFechadas && r.regiao !== undefined && ctx.modo.vilasFechadas.includes(r.regiao)) {
-      const distanciaAoMuro = (px: number, py: number) => Math.hypot(px - r.x, py - r.y) - raioDoMuro(r.raio - 0.5, px - r.x, py - r.y);
-      const de = distanciaAoMuro(e.px, e.py), para = distanciaAoMuro(x, y);
+    const fechadas = ctx.modo.portoesPorJogador?.get(e.invocacao?.donoId ?? e.id) ?? ctx.modo.vilasFechadas;
+    if (r.regiao !== undefined && fechadas?.includes(r.regiao)) {
+      const de = distanciaAoMuro(r, e.px, e.py), para = distanciaAoMuro(r, x, y);
+      if (de >= -1.5 && para < -1.5) return false;
       if (de >= -1.5 && para <= 1.5 && para < de) {
         const cx = Math.round(x), cy = Math.round(y);
         for (let j = cy - 1; j <= cy + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) {
-          const faixa = distanciaAoMuro(i, j);
+          const faixa = distanciaAoMuro(r, i, j);
           if (faixa <= -1 || faixa > 0.5) continue;
           const dx = Math.max(0, Math.abs(i - x) - 0.5), dy = Math.max(0, Math.abs(j - y) - 0.5);
           if (Math.hypot(dx, dy) > ctx.balance.movimento.raioCorpo) continue;

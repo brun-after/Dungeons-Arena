@@ -247,7 +247,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       this.coordenador.sair(`${conta}#${String(b.slot)}`);
       // D-169: as contagens seguem durante a viagem (o tempo entre o bilhete e a entrada, em ticks).
       const decorridoTicks = b.emitido ? Math.max(0, Math.round((Date.now() - b.emitido) / DT_MS)) : 0;
-      const chegada = this.mundo instanceof SalaMundoContinuo && b.regiao ? this.mundo.chegadaNoAtlas(b.regiao, b.chegada) : b.chegada;
+      const chegada = this.mundo instanceof SalaMundoContinuo && b.regiao ? this.mundo.chegadaNoAtlas(b.regiao, b.chegada, b.ficha) : b.chegada;
       return { slot: b.slot, ficha: b.ficha, chegada, comitiva: b.comitiva ?? [], viagem: b.viagem ?? null, decorridoTicks };
     }
     if (!slotValido(o.slot) || !await slotPermitido(this.coordenador.persistencia, conta, o.slot)) throw new ServerError(400, 'slot_invalido');

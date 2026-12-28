@@ -1,7 +1,6 @@
 import { atualizarHistorico, lerSetas, type ReferenciasMapa } from './ui/referencias-mapa';
 import { telaMundo } from './ui/tela-mundo';
 import { msDe } from './core/tempo';
-import { aplicarCalendario } from './mundo/calendario-vilas';
 import { painelPersonagem, retratoPersonagem } from './ui/retrato-personagem';
 import { formularioDeCriacao } from './ui/mundo-criar-personagem';
 import capaSelecao from './assets/dungeons-portal.webp';
@@ -401,13 +400,14 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     },
     agoraMs: () => Date.now(),
   });
-  const viagem = viagemCidade({ ctx, reino, agora:horaDaSala, lugar:()=>lugarAgora(), jogador:()=>euAgora(), enviar:enviarAcao,
+  const euAgora = () => (eu.previsto ? buscarEntidade(eu.previsto, idDoJogador()) : undefined);
+  const viagem = viagemCidade({ ctx, reino, agora:horaDaSala, lugar:()=>lugarAgora(), jogador:euAgora, enviar:enviarAcao,
     emitir:cmd=>{ eu.enviarComando(cmd); }, marcar:d=>{
       const a = noAtlas?.areaDe(d.lugar);
       if (a && d.ponto) d.ponto = { x:d.ponto.x+a.dx, y:d.ponto.y+a.dy };
       orientacao.definir(d); verMapa();
     } });
-  const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala, { reino, calendario: ctx.balance.mundo.calendarioVilas, ir:()=>{ viagem.abrir(); } });
+  const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala, viagem);
   // 06/12/2026 (D-218): os botões Acampamentos e Loot (engrenagem) e, com a cena, a lista de loots próximos.
   const sino=painelSino(camada,enviarAcao,m=>{
     const lugar='regiao:'+m.regiao, area=noAtlas?.areaDe(lugar);
@@ -432,7 +432,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     mapa?.close();
     mapa?.remove();
   };
-  const euAgora = () => (eu.previsto ? buscarEntidade(eu.previsto, idDoJogador()) : undefined);
   /** O lugar de onde se está: a zona da posição, no Mundo contínuo; o da sala, fora dele. */
   const lugarAgora = (): string => {
     const e = euAgora();
@@ -779,7 +778,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       const euNoQuadro = eu.previsto ? buscarEntidade(eu.previsto, id) : undefined;
       if (euNoQuadro) economia.atualizarNivel(euNoQuadro.nivel, avisar);
       condutor.atualizar(eu.previsto, euNoQuadro, agoraMs());
-      aplicarCalendario(ctx.modo, horaDaSala(), reino, ctx.balance);
       renascer.atualizar(!extras.party.privado() && !!euNoQuadro?.morto);
       if (noAtlas && euNoQuadro) noAtlas.seguir(euNoQuadro.x, euNoQuadro.y);
       const controlado = eu.idControlado;

@@ -74,7 +74,7 @@ export function painelSino(raiz:HTMLElement, enviar:(a:PedidoSino)=>void, guiar:
       texto(painel,'p',[3,4,6].every(i=>a.extras.includes(i))?
         'Lia chama o rei pelo nome de infância. “Eron, a guerra acabou.” Cada soldado deixa uma carta na soleira de casa. Em Pedravale, pela primeira vez, não sobra pão.':
         'A coroa se parte. Quando Ada acorda, reconhece sete rostos à mesa. Em Véspera, os soldados ainda esperam uma voz que os dispense.');
-      texto(painel,'p','Recompensa da batalha final · '+String(regras.ouro)+' de ouro por personagem vivo no campo que causou dano ou curou um aliado. Uma vez por personagem.');
+      texto(painel,'p','Recompensa da batalha final · '+String(regras.ouro)+' de ouro por personagem vivo no campo que causou dano ou curou um aliado. O ouro é pago uma vez por personagem. Cada vitória com participação dá passe livre em todas as cidades do Reino Central por 365 dias do jogo.');
     }
     if((a.ativo && a.etapa>=ABERTURA) || a.emVespera){
       const portal=viajar(a.emVespera);

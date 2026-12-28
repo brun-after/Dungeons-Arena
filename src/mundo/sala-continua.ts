@@ -19,7 +19,6 @@ import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
 import type { Entidade } from '../entities/entidade';
 import type { Sessao } from '../arena/sala';
 import { acampamentoValido, acampamentosValidos, garantirAcampamento, registrarAcampamentos } from './acampamento-sala';
-import { vilaFechada } from '../world/refugio';
 import { doAtlas, paraOAtlas } from './atlas';
 import { descobrir, type FichaDoMundo } from './ficha-mundo';
 import { eventoDaRegiao, type EventoAtivo } from './eventos-mundo';
@@ -131,8 +130,8 @@ export class SalaMundoContinuo extends SalaMundo {
       super.trocar(s, p, destino, chegada, instancia);
       return;
     }
-    const alvo = chegada ? paraOAtlas(area, chegada.x, chegada.y) : (this.chegadaDaCidade(this.pedraDe(id)) ?? { x: area.x + (area.largura >> 1), y: area.y + (area.altura >> 1) });
-    const chegadaPermitida = this.chegadaDaCidade(alvo) ?? alvo;
+    const alvo = chegada ? paraOAtlas(area, chegada.x, chegada.y) : (this.pedraDe(id) ?? { x: area.x + (area.largura >> 1), y: area.y + (area.altura >> 1) });
+    const chegadaPermitida = this.chegadaDaCidade(alvo, p.ficha, p.visita) ?? alvo;
     this.levar(e, chegadaPermitida);
     this.protegerChegada(e, chegadaPermitida);
   }
@@ -140,7 +139,7 @@ export class SalaMundoContinuo extends SalaMundo {
   /**
    * Onde nasce quem entra no jogo. 14/12/2026 (D-229): `nascer` é a escolha da tela (`centro`, `vila` ou
    * `acampamento:<região>`); a que não vale (o acampamento que sumiu) cai no padrão: a vila salva, ou o primeiro
-   * acampamento se ela está de portões fechados hoje. A vila fechada recebe no portão sul (`chegadaDaCidade`).
+   * acampamento se a vila cobra entrada. A vila paga recebe no portão sul (`chegadaDaCidade`).
    */
   chegadaInicial(ficha: FichaDoMundo, nascer?: unknown, host?: Hospedeiro): Celula | null {
     const agora = this.opcoesMundo.agora();
@@ -158,16 +157,16 @@ export class SalaMundoContinuo extends SalaMundo {
       if (escolhido) return this.chegadaNoAtlas(escolhido.regiao, escolhido);
     }
     if (nascer === 'centro') return this.chegadaNoAtlas(this.reino.inicio, null);
-    if (nascer === 'vila') return this.chegadaNoAtlas(ficha.vilaSalva, null);
-    const camp = vilaFechada(this.ctx, ficha.vilaSalva) ? acampamentoValido(ficha, agora) : null;
-    return camp ? this.chegadaNoAtlas(camp.regiao, camp) : this.chegadaNoAtlas(ficha.vilaSalva, null);
+    if (nascer === 'vila') return this.chegadaNoAtlas(ficha.vilaSalva, null, ficha);
+    const camp = this.cobraEntrada(ficha, ficha.vilaSalva) ? acampamentoValido(ficha, agora) : null;
+    return camp ? this.chegadaNoAtlas(camp.regiao, camp) : this.chegadaNoAtlas(ficha.vilaSalva, null, ficha);
   }
 
   /** Onde chega quem vem de fora da sala para a região (a chegada dela, ou a pedra de save), no atlas. */
-  chegadaNoAtlas(regiaoId: string, local: Celula | null): Celula | null {
+  chegadaNoAtlas(regiaoId: string, local: Celula | null, ficha?: FichaDoMundo): Celula | null {
     const area = this.mundo.atlas.areas.get(regiaoId);
     if (!area) return null;
-    return local ? paraOAtlas(area, local.x, local.y) : (this.chegadaDaCidade(this.pedraDe(regiaoId)) ?? { x: area.x + (area.largura >> 1), y: area.y + (area.altura >> 1) });
+    return local ? paraOAtlas(area, local.x, local.y) : (this.chegadaDaCidade(this.pedraDe(regiaoId), ficha) ?? { x: area.x + (area.largura >> 1), y: area.y + (area.altura >> 1) });
   }
 
   /** A célula ao lado da pedra de save da região (a vila, ou o abrigo do centro). */
@@ -179,12 +178,12 @@ export class SalaMundoContinuo extends SalaMundo {
   }
 
   /** O mapa envia o ponto local da região. As duas pontas ficam na mesma sala e usam coordenadas do atlas. */
-  protected override destinoDoPortal(destino: PontaDoPortal): PontaDoPortal | null {
+  protected override destinoDoPortal(destino: PontaDoPortal, p: Presenca): PontaDoPortal | null {
     const alvo = this.chegadaNoAtlas(destino.lugar.slice('regiao:'.length), destino);
     if (!alvo) return null;
     const livre = celulaDoPortal(this.ctx, alvo);
     // Com a vila fechada, a ponta de volta precisa ficar no portão, junto de quem chega.
-    const ponto = this.chegadaDaCidade(livre) ?? livre;
+    const ponto = this.chegadaDaCidade(livre, p.ficha, p.visita) ?? livre;
     return passavel(this.ctx.fase, ponto.x, ponto.y) ? { lugar: this.idLugar, ...ponto } : null;
   }
 

@@ -22,7 +22,7 @@ export interface DestinoDePortal {
   vila?: boolean;
   regiao: string;
   nome: string;
-  /** 14/12/2026 (D-229): a vila está de portões fechados hoje (a viagem chega no portão sul, fora dos muros). */
+  /** A viagem termina no portão sul quando a entrada ainda exige pagamento. */
   fechada?: boolean;
   /** Ouro da viagem (0 com o pergaminho de retorno na mochila não muda: quem tem o pergaminho escolhe gastá-lo). */
   custo: number;
@@ -151,6 +151,8 @@ export type AvisoDoMundo =
   | { tipo: 'visoesParty'; visoes: VisaoExternaParty[] }
   /** Onde a sessão está: o nome, o perigo, se há PvP e o canal (a mesma região pode ter mais de uma sala). */
   | { tipo: 'niveisCidades'; medias: import('./viagem-cidade').MediaRegional[] }
+  | { tipo: 'perdaReputacao'; regiao: string; vila?: string }
+  | { tipo: 'acessoVilas'; entradas: import('./reputacao').EntradaVila[] }
   | { tipo: 'calendario'; agora: number }
   // D-218: `resumo` é o painel Acampamentos (a saúde, o ataque e a projeção de cada um).
   | { tipo: 'acampamentos'; regioes: string[]; pontos?: { regiao: string; x: number; y: number }[]; resumo?: import('./painel-acampamentos').ResumoDeAcampamento[] }
@@ -163,7 +165,7 @@ export type AvisoDoMundo =
   | { tipo: 'progressoMasmorras'; masmorras: ProgressoMasmorras }
   /** A sessão vai para outra sala: o cliente entra no `lugar` com o bilhete (que o servidor confere). */
   | { tipo: 'trocarSala'; lugar: string; bilhete: string; instancia: string | null }
-  | { tipo: 'recompensa'; nome: string; itens: string[]; ouro?: number; xp?: number }
+  | { tipo: 'recompensa'; nome: string; reputacao?: string; itens: string[]; ouro?: number; xp?: number }
   /** Marco 30: o quadro da vila: as ofertas do dia, as aceitas (com o progresso) e as já entregues hoje. */
   | { tipo: 'quadro'; resgates?: import('./resgate-saque').Pista[]; nivelSino?: number; marcos: MarcosDeClasse; fonte?: string; contratos?: import('./missoes-mundo').MissaoDoMundo[]; encontro?: { ate: number; vagas: number }; ofertas: string[]; ativas: MissaoAtiva[]; feitasHoje: string[]; falante?: { nome: string; fala: string } }
   /** 04/12/2026: o diário das missões em andamento (pedido de qualquer lugar, sem o quadro por perto). */

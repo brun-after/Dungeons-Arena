@@ -94,7 +94,7 @@ test('cinco slots, confirmação de exclusão e recriação pelo menu do Mundo',
   await cartao.getByRole('button', { name: 'Jogar com Quinta' }).click();
   const destino = page.locator('[data-destino="centro"]');
   await expect(destino).toContainText('Cidade central');
-  await expect(destino).toContainText('Portões');
+  await expect(destino).toContainText('Portões sempre abertos · Entrada grátis');
   await page.screenshot({ path: testInfo.outputPath('destinos.png') });
   await page.keyboard.press('Escape');
   await expect(destino).toHaveCount(0);
