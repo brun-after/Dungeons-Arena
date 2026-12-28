@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { FilaDeProgramas, PACOTE, type Pacote, type Quem, type Renderizador } from '../../src/render/cena3d/fila-de-programas';
 import { ESPERA_MAXIMA_MS, PASSO_LENTO_MS, RitmoDoQuadro } from '../../src/render/cena3d/ritmo-do-quadro';
@@ -33,10 +33,47 @@ function mesa() {
     fila.pedir(quem, malha, m, pacote);
     return { malha, m, pronto: () => fila.pronto(malha, m) };
   };
-  return { fila, pedidos, quadros, alguem, pedir, acabar: (...nomes: string[]) => { for (const n of nomes) prontos.add(n); } };
+  return { fila, renderer, pedidos, quadros, alguem, pedir, acabar: (...nomes: string[]) => { for (const n of nomes) prontos.add(n); } };
 }
 
 describe('a fila única do preparo', () => {
+  it('reúne as variantes na abertura e conserva os materiais e os vínculos da malha', async () => {
+    const { fila, renderer, pedidos, acabar } = mesa();
+    const compilar = vi.spyOn(renderer, 'compile');
+    const quem = { raiz: null, distancia: 0 };
+    const couro = new THREE.MeshBasicMaterial({ name: 'couro' });
+    const pano = new THREE.MeshBasicMaterial({ name: 'pano' });
+    const materiais = [couro, pano];
+    const placa = new THREE.Mesh(new THREE.PlaneGeometry(), materiais);
+    const corpo = new THREE.SkinnedMesh(placa.geometry, couro);
+    const grupo = new THREE.Group().add(placa, corpo);
+    acabar('couro', 'pano');
+    await fila.aquecer(quem, [placa, placa, corpo]);
+    expect(compilar).toHaveBeenCalledTimes(1);
+    expect(pedidos).toEqual(['couro', 'pano', 'couro']);
+    expect(placa.material).toBe(materiais);
+    expect(placa.parent).toBe(grupo);
+    await fila.aquecer(quem, [placa, corpo]);
+    expect(compilar).toHaveBeenCalledTimes(1);
+    pano.needsUpdate = true;
+    await fila.aquecer(quem, [placa, corpo]);
+    expect(pedidos.slice(3)).toEqual(['pano']);
+  });
+
+  it('depois da abertura o modelo espera as vagas normais da fila', async () => {
+    const { fila, pedidos, quadros, acabar } = mesa();
+    quadros(1);
+    const malhas = ['a', 'b', 'c'].map(name => new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial({ name })));
+    const pronto = fila.aquecer({ raiz: null, distancia: 0 }, malhas);
+    expect(pedidos).toHaveLength(0);
+    quadros(3);
+    expect(pedidos).toHaveLength(2);
+    acabar('a', 'b', 'c');
+    quadros(3);
+    await pronto;
+    expect(pedidos).toHaveLength(3);
+  });
+
   it('compila dois por vez, o corpo de todos antes da roupa, e quem está perto primeiro', () => {
     const { fila, pedidos, quadros, alguem, pedir, acabar } = mesa();
     quadros(4);
