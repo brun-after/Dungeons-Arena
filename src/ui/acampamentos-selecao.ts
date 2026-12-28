@@ -105,7 +105,7 @@ export function escolhaDeNascimento(
   function cidade(id: string, central: boolean) {
     destino(central ? 'centro' : 'vila', central ? 'centro' : 'vila',
       central ? 'Cidade central' + (p.vilaSalva === id ? ' · Último save' : '') : 'Última vila salva',
-      nomeDaVila(id), central ? 'Sempre aberta · Entrada grátis' : 'Entrada por reputação',
+      nomeDaVila(id), central ? 'Portões sempre abertos · Entrada grátis' : 'Entrada por reputação',
       central ? 'Você chega perto da pedra de salvamento.' : 'Com acesso livre, você chega à praça. Caso contrário, chega ao portão sul sem cobrança automática.');
   }
   cidade(reino.inicio, true);
