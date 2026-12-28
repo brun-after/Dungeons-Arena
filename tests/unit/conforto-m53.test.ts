@@ -98,6 +98,23 @@ describe('marco 53: conforto (D-203)', () => {
 });
 
 describe('marco 53: o condutor, o clique, o renascer, a noite e a roda (D-203)', () => {
+  it('segue um aliado fora do recorte pelo marcador e espera se ele cair', () => {
+    const fase = faseDeTexto(Array.from({ length: 120 }, () => '.'.repeat(120)));
+    const cmds: Comando[] = [];
+    const c = criarCondutor(() => fase, cmd => cmds.push(cmd));
+    const classe = CONTEUDO.classes.get('guerreiro');
+    if (!classe) throw new Error('classe');
+    const estado = criarEstado({ semente: 1, faseId: fase.id });
+    const eu = criarJogador(classe, 'p1', 5, 5, BALANCE_PADRAO);
+    const aliado = {id:'p2', nome:'Ana', x:100, y:5, morto:true};
+    estado.aliadosMapa = [aliado];
+    c.conduzir({ tipo:'seguir', nome:aliado.nome });
+    c.atualizar(estado, eu, 0);
+    expect(cmds).toHaveLength(0);
+    aliado.morto = false;
+    c.atualizar(estado, eu, 300);
+    expect(cmds).toMatchObject([{ t:'irPara', y:5 }]);
+  });
   it('o condutor manda trechos de irPara até o ponto e desliga quando o jogador anda', () => {
     const fase = faseDeTexto(Array.from({ length: 120 }, () => '.'.repeat(120)));
     const cmds: Comando[] = [];

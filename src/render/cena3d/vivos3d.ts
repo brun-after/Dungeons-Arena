@@ -82,6 +82,8 @@ export class Vivos3d implements PalcoDosVivos {
   private readonly atores = new Map<string, NoMundo>();
   /** 24/12/2026 (D-244): a fila única do preparo e quem fica no lugar de quem ainda não tem corpo. */
   private readonly fila: FilaDeProgramas;
+  get perfilPreparo() { return this.fila.preparo; }
+  set perfilPreparo(perfil: FilaDeProgramas['preparo']) { this.fila.preparo = perfil; }
   private readonly vultos: Vultos3d;
   /** Os modelos que alguém espera, com a distância de quem está mais perto do jogador. */
   private readonly esperas = new Map<string, Quem>();
@@ -670,11 +672,11 @@ export class Vivos3d implements PalcoDosVivos {
   }
 
   /** Esconde quem não foi pedido neste quadro e solta quem sumiu há tempo. Uma vez por quadro, com os pedidos feitos. */
-  desenhar(estado: EstadoJogo | null = null): void {
+  desenhar(estado: EstadoJogo | null = null, quadroMs?: number): void {
     const agora = performance.now();
     this.vultos.quadro(agora);
     // 24/12/2026 (D-244): a fila anda aqui, e não no desenho, que acontece mais de uma vez por quadro com a party à vista.
-    this.fila.quadro(agora);
+    this.fila.quadro(agora, quadroMs);
     for (const q of this.esperas.values()) q.distancia = Infinity;
     this.artifice.quadro(estado, this.fila.ritmo.fluindo);
     this.astrais.finalizarPedidos();

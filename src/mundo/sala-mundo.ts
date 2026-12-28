@@ -369,7 +369,6 @@ export class SalaMundo extends SalaDeSaidas {
       }
     }
   }
-
   private renovarLojaDaDungeon(): void {
     if (this.lugar.tipo === 'regiao' || this.lugar.tipo === 'mundo') return;
     const rodada = rodadaDaLoja(this.opcoesMundo.agora(), this.ctx.balance.mundo);
@@ -625,6 +624,7 @@ export class SalaMundo extends SalaDeSaidas {
   }
   protected override ocupadoParaPartida(id: string): boolean { return !!this.trocas.de(id) || this.retornos.conjurando(id); }
   protected override aoAcaoDoMundo(s: Sessao, acao: AcaoDoMundo): void {
+    if (acao.a === 'camerasParty') { s.camerasParty = acao.ativas; return; }
     if (acao.a === 'niveisCidades') { this.informarNiveis(s); return; }
     const jogador = buscarEntidade(this.estado,s.entidadeId);
     if ((jogador?.sono || jogador?.bonecoAte || jogador?.quedaPortal) && !['chat', 'grupo', 'vinculos'].includes(acao.a)) return;
@@ -699,8 +699,8 @@ export class SalaMundo extends SalaDeSaidas {
   }
   visaoParty(identidade: string): import('./avisos').VisaoExternaParty | null {
     const s = this.sessaoDaIdentidade(identidade);
-    // Recorta antes de clonar: observar uma vila não deve copiar todos os monstros e inventários da região.
-    return s && !s.partida ? { lugar: this.idLugar, idLocal: s.entidadeId, estado: estadoPublico(this.visaoDe(s, this.estado)) } : null;
+    // Recorta antes de clonar. A câmera externa pertence ao observador, independente da preferência local.
+    return s && !s.partida ? { lugar: this.idLugar, idLocal: s.entidadeId, estado: estadoPublico(this.visaoDe({ ...s, camerasParty: true }, this.estado)) } : null;
   }
   private balcao(s: Sessao, e: Entidade, p: Presenca): Balcao | null {
     const bolsa = e.bolsa;

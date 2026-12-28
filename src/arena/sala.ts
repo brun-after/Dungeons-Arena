@@ -42,6 +42,7 @@ export const RESERVA_RECONEXAO_MS = 30_000;
 export const TICKS_POR_ESTADO = 3;
 
 export interface Sessao {
+  camerasParty?: boolean;
   /** 16/12/2026. Época individual na entrada e na saída de uma partida privada. */
   epocaIndividual?: number;
   partida?: EstadoJogo;
@@ -641,7 +642,7 @@ export class SalaArena {
   /** Marco 29 (30/10/2026, D-128): o que a sessão vê do estado público (tudo, sem área de interesse no modo). */
   protected visaoDe(s: Sessao, publico: EstadoJogo): EstadoJogo {
     const area = this.ctx.modo.areaDeInteresse;
-    return area ? recortarPorInteresse(publico, s.entidadeId, area.raio, s.personagemId) : publico;
+    return area ? recortarPorInteresse(publico, s.entidadeId, area.raio, s.personagemId, s.camerasParty) : publico;
   }
 
   /** Marco 29 (D-128): um recorte e um patch por sessão; o completo reinicia o gerador daquela sessão. */

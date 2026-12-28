@@ -87,7 +87,8 @@ export function criarCondutor(fase: () => Fase, emitir: (cmd: Comando) => void, 
       let perto: number;
       if (atual.tipo === 'seguir') {
         const nome = atual.nome;
-        const outro = estado.entidades.find((e) => e.controlador !== 'ia' && e.nome === nome && e.id !== eu.id && !e.morto);
+        const outro = estado.aliadosMapa?.find(e => e.nome === nome && !e.morto)
+          ?? estado.entidades.find((e) => e.controlador !== 'ia' && e.nome === nome && e.id !== eu.id && !e.morto);
         // Ele saiu da região (ou caiu): espera parado, sem desligar (volta a seguir se ele reaparecer aqui).
         if (!outro) return;
         alvo = { x: outro.x, y: outro.y };

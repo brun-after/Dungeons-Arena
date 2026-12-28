@@ -80,6 +80,7 @@ export interface AparenciaDoVivo {
 
 /** O que a camada das entidades pede a quem desenha os vivos: o atlas (este palco) ou a cena 3D. */
 export interface PalcoDosVivos {
+  readonly perfilPreparo?: import('../cena3d/preparo-adaptativo').PerfilPreparo;
   /** 12/12/2026: a cena 3D repete a tinta e a transparência que o Pixi daria ao sprite (a 2D as põe no sprite). */
   aparencia?: (id: string, a: AparenciaDoVivo) => void;
   /** 23/12/2026 (D-231): os grãos do corpo que se desfaz (só a cena 3D; na 2D são de rastros-movimento.ts). */
@@ -94,7 +95,7 @@ export interface PalcoDosVivos {
   conhecer?: (modelo: string, x: number, y: number) => boolean;
   alma?: (id: string, x: number, y: number, angulo: number, escala: number, desdeMs: number, corpoPronto: boolean) => boolean;
   pedir: (p: PedidoVivo, lugar?: LugarDoVivo) => QuadroVivo | null;
-  desenhar: (estado?: import('../../core/estado').EstadoJogo) => void;
+  desenhar: (estado?: import('../../core/estado').EstadoJogo, quadroMs?: number) => void;
 }
 
 /** O ator no atlas: a vaga dele, o recorte e o último pedido. */

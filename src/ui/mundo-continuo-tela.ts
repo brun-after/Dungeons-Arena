@@ -179,6 +179,7 @@ export function mundoContinuoNaTela(conteudo: Conteudo, reino: Reino, modo: Modo
       const para: EstadoJogo = {
         ...estado,
         entidades: estado.entidades.map((e) => mover(e, a.x, a.y)),
+        ...(estado.aliadosMapa && { aliadosMapa: estado.aliadosMapa.map(e => mover(e, a.x, a.y)) }),
         objetos: estado.objetos.map((o) => mover(o, a.x, a.y)),
       };
       ultimoEstado = { de: estado, lugar, para };

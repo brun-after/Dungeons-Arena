@@ -1,4 +1,5 @@
 import { criarEstado } from '../../src/core/estado';
+import { aplicarPatch, GeradorDePatches } from '../../src/arena/patches';
 import { recortarPorInteresse } from '../../src/arena/interesse';
 import { describe, expect, it } from 'vitest';
 import { criarEntidade } from '../../src/entities/entidade';
@@ -36,12 +37,32 @@ it('não agrupa por uma corrente que ultrapassa o diâmetro da câmera', () => {
 });
 
 
-it('a party vê aliados distantes e suas vizinhanças sem receber áreas alheias', () => {
+it('só amplia o recorte para as câmeras solicitadas e troca o marcador pelo aliado próximo', () => {
   const estado=criarEstado({semente:0,faseId:'teste'});
   const eu=criarEntidade({id:'eu',tipo:'jogador',x:0,y:0});eu.grupo='g';
   const aliado=criarEntidade({id:'aliado',tipo:'jogador',x:100,y:100});aliado.grupo='g';
   const monstro=criarEntidade({id:'monstro',tipo:'inimigo',x:101,y:100});
   const outro=criarEntidade({id:'outro',tipo:'jogador',x:200,y:200});outro.grupo='outro';
   estado.entidades.push(eu,aliado,monstro,outro);
-  expect(recortarPorInteresse(estado,'eu',12).entidades.map(e=>e.id)).toEqual(['eu','aliado','monstro']);
+  const mapa = recortarPorInteresse(estado,'eu',12);
+  expect(mapa.entidades.map(e=>e.id)).toEqual(['eu']);
+  expect(mapa.aliadosMapa).toEqual([{id:'aliado', nome:aliado.nome, x:100, y:100, morto:false}]);
+  const cameras = recortarPorInteresse(estado,'eu',12,undefined,true);
+  expect(cameras.entidades.map(e=>e.id)).toEqual(['eu','aliado','monstro']);
+  expect(cameras.aliadosMapa).toBeUndefined();
+  const patches = new GeradorDePatches();
+  patches.gerar(mapa);
+  expect(patches.gerar(mapa).aliadosMapa).toBeUndefined();
+  aliado.x = 99;
+  const atualizado = aplicarPatch(mapa, patches.gerar(recortarPorInteresse(estado,'eu',12)));
+  expect(atualizado.aliadosMapa?.[0]?.x).toBe(99);
+  aliado.x = 12; aliado.y = 0;
+  const perto = aplicarPatch(atualizado, patches.gerar(recortarPorInteresse(estado,'eu',12)));
+  expect(perto.entidades.map(e=>e.id)).toEqual(['eu','aliado']);
+  expect(perto.aliadosMapa).toBeUndefined();
+});
+
+it('aceita somente a preferência booleana e não permite indicar focos remotos', () => {
+  expect(lerAcaoDoMundo({a:'camerasParty',ativas:'true'})).toBeNull();
+  expect(lerAcaoDoMundo({a:'camerasParty',ativas:true,x:99,y:20})).toEqual({a:'camerasParty',ativas:true});
 });

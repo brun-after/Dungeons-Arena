@@ -349,6 +349,8 @@ export interface RespawnPendente {
 }
 
 export interface EstadoJogo {
+  /** Só no recorte de rede. Companheiros fora da cena não entram na simulação nem no render. */
+  aliadosMapa?: Pick<Entidade, 'id' | 'nome' | 'x' | 'y' | 'morto'>[];
   raizesRituais?: import('../combat/fusao/raiz-ritual').RastroDaRaiz[];
   rituaisAtivos?: import('../combat/fusao/ritual-combate').RitualAtivo[];
   pactosDeSangue?: import('../combat/fusao/vinculos-extraordinarios').PactoDeSangue[];
@@ -467,6 +469,7 @@ export const copiarProjetil = (p: Projetil): Projetil => ({
 // Clone explícito, campo a campo (§5.3 regra 4): nada de ida e volta por JSON em estado vivo.
 export function clonarEstado(estado: EstadoJogo, copiar: (e: Entidade) => Entidade = clonarEntidade): EstadoJogo {
   return {
+    ...(estado.aliadosMapa && { aliadosMapa: estado.aliadosMapa.map(a => ({ ...a })) }),
     ...(estado.raizesRituais && { raizesRituais: estado.raizesRituais.map(r => ({ ...r, ritual: { ...r.ritual }, atingidos: [...r.atingidos] })) }),
     ...(estado.rituaisAtivos && { rituaisAtivos: estado.rituaisAtivos.map(r => ({ ...r, ritual: { ...r.ritual } })) }),
     ...(estado.pactosDeSangue && { pactosDeSangue: estado.pactosDeSangue.map(p => ({ ...p })) }),
