@@ -301,10 +301,13 @@ export class Tecnomagia3d {
     else c.soltar(l.agoraMs);
     if (ac && !golpe.startsWith('tec_')) c.pose.k = 1; // o golpe é da skill dele, não da peça: ela só treme
     c.por(chao.x, chao.y, chao.z, ator.raiz.rotation.y, l.agoraMs);
-    c.raiz.rotation.y = c.giro = ator.raiz.rotation.y;
+    // O ajuste do antebraço pode deixar rotações em X e Z. Refaça os três eixos
+    // a cada quadro para a peça não inverter de lado quando o portador vira de costas.
+    c.giro = ator.raiz.rotation.y;
+    c.raiz.rotation.set(0, c.giro, 0);
     ator.raiz.updateMatrixWorld(true);
     const osso = (n: string, v: THREE.Vector3) => ator.esqueleto.getBoneByName(n)?.getWorldPosition(v) ?? v.copy(chao);
-    const [p, r, s] = this.v, giro = c.raiz.quaternion.setFromEuler(c.raiz.rotation);
+    const [p, r, s] = this.v, giro = c.raiz.quaternion;
     if (onde === 'braco') {
       const l2 = i > 0 ? 'l' : 'r';
       osso(`lowerarm_${l2}`, p);
