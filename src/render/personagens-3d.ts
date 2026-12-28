@@ -8,6 +8,7 @@
 import { Assets, Rectangle, Texture } from 'pixi.js';
 import CATALOGO from '../assets/personagens/catalogo.json';
 import CATALOGO_ARMAS from '../assets/personagens/armas/catalogo.json';
+import { AtlasParados } from './atlas-parados';
 import { DESENHOS_DE_GARRAS, ehNucleo, TOMOS, tomoFechado } from './equipamento-3d';
 import { CELULA_PX } from './camera-calculo';
 import { SEM_PASSO, type EstadoPersonagem } from './quadros-personagem';
@@ -101,61 +102,113 @@ export function maoNoQuadro(nome: string, lado: 'd' | 'e', direcao: number, colu
   return { x, y: v[i + 1] ?? 0, angulo: v[i + 2] ?? 0, encurta: v[i + 3] ?? 1, frente: v[i + 4] === 1 };
 }
 
+/** Quanto podem ocupar, somados, os atlas que nenhuma cena usa (MiB): de três a cinco espécies prontas para voltar. */
+const LIMITE_PARADOS_MB = 96;
+/** Quanto tempo de jogo na tela (ms) o atlas fica com a cena sem ninguém o pedir. */
+const LARGAR_APOS_MS = 60_000;
+const CONFERIR_A_CADA_MS = 5000;
+
+/** Um para a página toda: a cena seguinte (outro andar, outra sala) aproveita os da anterior. */
+const parados = new AtlasParados<Texture>({
+  carregar: (url) => Assets.load<Texture>(url),
+  fechar: async (url, t) => {
+    const imagem: unknown = t.source.resource;
+    await Assets.unload(url);
+    // Sem isto a imagem só sai da memória quando a coleta do lixo passar.
+    if (typeof ImageBitmap !== 'undefined' && imagem instanceof ImageBitmap) imagem.close();
+  },
+  mb: (t) => (t.source.pixelWidth * t.source.pixelHeight * 4) / 1_048_576,
+}, LIMITE_PARADOS_MB);
+
+interface Base {
+  textura: Texture;
+  url: string;
+  /** Os recortes já pedidos, por direção e coluna (ou pelo grau, na arma). */
+  quadros: Map<number, Texture>;
+  /** A última vez em que alguém o pediu, no relógio da cena. */
+  uso: number;
+}
+
 export class AtlasDePersonagens {
-  private readonly bases = new Map<string, Texture | 'carregando' | 'falhou'>();
+  private readonly bases = new Map<string, Base | 'carregando' | 'falhou'>();
+  /** O tempo de jogo na tela: parado enquanto a aba está escondida. */
+  private relogio = 0;
+  private agoraMs = 0;
+  private conferido = 0;
   carregando(nome: string): boolean { return this.bases.get(nome) === 'carregando'; }
 
   async preparar(modelos: string[], armas: string[] = []): Promise<void> {
     await Promise.all([
       ...[...new Set(modelos)].filter(n => this.existe(n)).map(async n => {
-        const url = await urlDoAtlas(n);
-        if (url) this.bases.set(n, await Assets.load<Texture>(url));
+        await this.abrir(n, urlDoAtlas(n));
       }),
       ...[...new Set(armas.flatMap(n => TOMOS.has(n) ? [n, tomoFechado(n)] : [n]))].map(async n => {
-        const a = armaDe(n);
-        if (a) this.bases.set(`arma:${n}`, await Assets.load<Texture>(await a.url));
+        await this.abrir(`arma:${n}`, armaDe(n)?.url ?? null);
       }),
     ]);
   }
 
-  private readonly quadros = new Map<string, Texture>();
   private destruido = false;
+
+  /**
+   * 28/12/2026 (D-258): uma vez por quadro da cena. O atlas do corpo que ninguém pediu por um minuto deixa a cena (as armas
+   * são pequenas e ficam). Quem está à vista é pedido a cada quadro, então o que sai não está em nenhuma figura visível.
+   */
+  passar(agoraMs: number): void {
+    // A aba que volta depois de meia hora não conta como meia hora sem uso.
+    this.relogio += Math.min(250, Math.max(0, agoraMs - this.agoraMs));
+    this.agoraMs = agoraMs;
+    if (this.relogio - this.conferido < CONFERIR_A_CADA_MS) return;
+    this.conferido = this.relogio;
+    for (const [nome, b] of this.bases) {
+      if (typeof b === 'string' || nome.startsWith('arma:') || this.relogio - b.uso < LARGAR_APOS_MS) continue;
+      this.bases.delete(nome);
+      this.largar(b);
+    }
+  }
+
+  private largar(b: Base): void {
+    for (const t of b.quadros.values()) t.destroy(false);
+    b.quadros.clear();
+    parados.largar(b.url, b.textura);
+  }
+
+  private async abrir(chave: string, endereco: Promise<string> | null): Promise<void> {
+    if (!endereco) return;
+    const url = await endereco;
+    const textura = await parados.pegar(url);
+    const nova: Base = { textura, url, quadros: new Map<number, Texture>(), uso: this.relogio };
+    // Chegou tarde (a cena acabou) ou por dois caminhos ao mesmo tempo: esta não é de ninguém.
+    if (this.destruido || typeof (this.bases.get(chave) ?? '') !== 'string') this.largar(nova);
+    else this.bases.set(chave, nova);
+  }
 
   /** Há atlas para o modelo (pronto ou não)? */
   existe(nome: string): boolean {
     return entrada(nome) !== null;
   }
 
-  private carregar(chave: string, url: Promise<string> | null): Texture | null {
+  /** O atlas pronto; na primeira vez, pede e devolve null. O endereço só é procurado quando falta. */
+  private base(chave: string, endereco: () => Promise<string> | null): Base | null {
     const b = this.bases.get(chave);
-    if (b instanceof Texture) return b;
-    if (b) return null;
-    if (!url) {
-      this.bases.set(chave, 'falhou');
-      return null;
+    if (b) {
+      if (typeof b === 'string') return null;
+      b.uso = this.relogio;
+      return b;
     }
-    this.bases.set(chave, 'carregando');
-    void url
-      .then((u) => Assets.load<Texture>(u))
-      .then((t) => {
-        if (!this.destruido) this.bases.set(chave, t);
-      })
-      .catch(() => {
-        this.bases.set(chave, 'falhou');
-      });
+    const url = endereco();
+    this.bases.set(chave, url ? 'carregando' : 'falhou');
+    this.abrir(chave, url).catch(() => {
+      this.bases.set(chave, 'falhou');
+    });
     return null;
   }
 
-  private base(nome: string): Texture | null {
-    const b = this.bases.get(nome);
-    return b instanceof Texture ? b : b ? null : this.carregar(nome, urlDoAtlas(nome));
-  }
-
-  private recorte(chave: string, base: Texture, x: number, y: number, l: number, a: number): Texture {
-    let t = this.quadros.get(chave);
+  private recorte(b: Base, chave: number, x: number, y: number, l: number, a: number): Texture {
+    let t = b.quadros.get(chave);
     if (!t) {
-      t = new Texture({ source: base.source, frame: new Rectangle(x, y, l, a) });
-      this.quadros.set(chave, t);
+      t = new Texture({ source: b.textura.source, frame: new Rectangle(x, y, l, a) });
+      b.quadros.set(chave, t);
     }
     return t;
   }
@@ -170,26 +223,23 @@ export class AtlasDePersonagens {
   /** A textura do quadro (null enquanto o atlas carrega). */
   quadro(nome: string, estado: EstadoPersonagem, direcao: number, indice: number): Texture | null {
     const e = entrada(nome);
-    const base = e ? this.base(nome) : null;
+    const base = e ? this.base(nome, () => urlDoAtlas(nome)) : null;
     if (!e || !base) return null;
     const coluna = this.coluna(nome, estado, indice);
     // Marco 32 (D-131): o atlas em faixas (a largura fica abaixo de 4096 px com os estados andando).
     const porFaixa = e.faixa ?? e.colunas;
     const x = (coluna % porFaixa) * e.quadroL;
     const y = (Math.floor(coluna / porFaixa) * 8 + direcao) * e.quadroA;
-    return this.recorte(`${nome}:${direcao}:${coluna}`, base, x, y, e.quadroL, e.quadroA);
+    return this.recorte(base, coluna * 8 + direcao, x, y, e.quadroL, e.quadroA);
   }
 
   /** A arma do grau (0 a 5) e o punho (fração do recorte), ou null enquanto carrega. */
   arma(modelo: string, grau: number): { textura: Texture; pegaX: number; pegaY: number } | null {
-    const a = armaDe(modelo);
-    const chave = `arma:${modelo}`;
-    const b = this.bases.get(chave);
-    const base = b instanceof Texture ? b : b ? null : this.carregar(chave, a?.url ?? null);
-    if (!a || !base) return null;
-    const m = a.medidas;
+    const m = Object.hasOwn(CAT_ARMAS, modelo) ? CAT_ARMAS[modelo] : undefined;
+    const base = this.base(`arma:${modelo}`, () => armaDe(modelo)?.url ?? null);
+    if (!m || !base) return null;
     const g = Math.max(0, Math.min(5, grau));
-    return { textura: this.recorte(`${chave}:${g}`, base, g * m.celL, 0, m.celL, m.celA), pegaX: m.pegaX / m.celL, pegaY: m.pegaY / m.celA };
+    return { textura: this.recorte(base, g, g * m.celL, 0, m.celL, m.celA), pegaX: m.pegaX / m.celL, pegaY: m.pegaY / m.celA };
   }
 
   /** Quantos quadros o estado tem. */
@@ -207,8 +257,7 @@ export class AtlasDePersonagens {
 
   destruir(): void {
     this.destruido = true;
-    for (const t of this.quadros.values()) t.destroy(false);
-    this.quadros.clear();
+    for (const b of this.bases.values()) if (typeof b !== 'string') this.largar(b);
     this.bases.clear();
   }
 }

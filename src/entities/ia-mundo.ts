@@ -1,5 +1,5 @@
 // 02/11/2026: exército próprio do boss e atenção atraída por combate recente no Mundo.
-import { fogosDe, haFogoPerto } from './luzes-do-lugar';
+import { fogueirasDe, haFogoPerto } from './luzes-do-lugar';
 import { vizinhosDe } from './vizinhanca';
 import { fogoAceso } from '../world/fogo-aceso';
 import { naLuzLunar } from '../mundo/magias-fogueira';
@@ -87,7 +87,7 @@ export function iluminado(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidad
   const r = ctx.balance.mundo.tocha.raioDoFogo;
   if (haFogoPerto(estado, e, r)) return true;
   // A magia da fogueira que revela alcança mais longe que a luz dela.
-  for (const o of fogosDe(estado)) if (o.magiaFogueira === 'revelar' && fogoAceso(o, estado.tick) && naLuzLunar(e, o, ctx)) return true;
+  for (const o of fogueirasDe(estado)) if (o.magiaFogueira === 'revelar' && fogoAceso(o, estado.tick) && naLuzLunar(e, o, ctx)) return true;
   return false;
 }
 

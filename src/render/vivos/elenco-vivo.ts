@@ -32,7 +32,8 @@ import { posarNaSela } from './sela';
 import { golpesExtras, noEsqueletoDaBiblioteca, REACOES } from './golpes-extras';
 import { fundirEmEtapas, malhasDe, type MalhaFundida } from './fundir-pecas';
 import { medirModelo } from './medida-da-pele';
-import { ModelosGlb } from './modelos-glb';
+import { clipesComuns } from './clipes-comuns';
+import { animacoesEmFatias, ModelosGlb } from './modelos-glb';
 import { concluir, respirar, type Etapas } from './montagem-em-fatias';
 import { BATIDA_DO_VOO_MS, FRACAO_PLANAR, fracaoDaVolta, peloGolpe, SEM_PASSO, PERFIL_PADRAO, PERFIS_DE_GOLPE, progressoDoGolpe, semAVolta, voltaDoGolpe, type PerfilDoGolpe } from '../quadros-personagem';
 const saida = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 2;
@@ -161,6 +162,8 @@ export class ElencoVivo {
       return null;
     }
     this.bases.set(modelo, 'carregando');
+    // Junto com o modelo, e não depois dele. Se falhar, quem avisa é a leitura do modelo.
+    clipesComuns(deUmaVez ? undefined : animacoesEmFatias).catch(() => undefined);
     void url()
       .then((u) => Promise.all([this.modelos.ler(u, deUmaVez), golpesExtras()]))
       .then(async ([g, extras]) => {

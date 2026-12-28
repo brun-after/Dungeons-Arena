@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.51 · **Data:** 27/12/2026
+**Versão:** 0.52 · **Data:** 28/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -210,6 +210,10 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   `escadariaSob`, e quem procura entidade por id usa `buscarEntidade`. Peça 3D que não anda entra por `parar`/`pararTudo`
   (`cena3d/parados.ts`; mudou de lugar, chame de novo). Barra e anel novos entram na chave de `sprites.ts`, senão não se
   redesenham. No meio do quadro, não leia `clientWidth` nem troque `ctx.font` à toa.
+- **Modelos e atlas divididos** (D-258): exportou um GLB de personagem, rode `node tools/sprites/clipes-comuns.mjs` (os clipes ficam em
+  `clipes-comuns.glb`, e clipe não se altera no lugar além de `noLugar`). O atlas que ninguém pede por 60 s é fechado: quem mostra um
+  corpo do atlas pede o quadro (`AtlasDePersonagens.quadro`) a cada desenho, nunca guarda a `Texture`. Material translúcido
+  de dois lados leva `forceSinglePass` ou vira dois materiais, senão o three confere o programa dele a cada quadro.
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.

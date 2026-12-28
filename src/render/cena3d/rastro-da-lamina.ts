@@ -111,7 +111,7 @@ function catmull(p0: THREE.Vector3, p1: THREE.Vector3, p2: THREE.Vector3, p3: TH
 
 export class RastrosDaLamina {
   private readonly rastros = new Map<string, Rastro>();
-  private readonly material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  private readonly material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, forceSinglePass: true });
   private readonly indices: THREE.BufferAttribute;
   private readonly v = new THREE.Vector3();
   /** 24/12/2026 (D-240): na cena desde o começo, sem aparecer, para o carregamento compilar o rastro antes do primeiro golpe. */

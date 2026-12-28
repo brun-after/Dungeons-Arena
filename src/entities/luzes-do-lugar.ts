@@ -16,6 +16,7 @@ interface Guardada<T> {
 }
 
 const FOGOS = new WeakMap<readonly ObjetoNoMundo[], Guardada<ObjetoNoMundo>>();
+const FOGUEIRAS = new WeakMap<readonly ObjetoNoMundo[], Guardada<ObjetoNoMundo>>();
 const CANDELINHAS = new WeakMap<readonly Entidade[], Guardada<Entidade>>();
 
 function guardar<T extends object>(memoria: WeakMap<readonly T[], Guardada<T>>, lista: readonly T[], tick: number, serve: (x: T) => boolean): readonly T[] {
@@ -29,6 +30,13 @@ function guardar<T extends object>(memoria: WeakMap<readonly T[], Guardada<T>>, 
 /** Os postes e as fogueiras, acesos ou não (quem chama confere com `fogoAceso`). */
 export const fogosDe = (estado: EstadoJogo): readonly ObjetoNoMundo[] =>
   guardar(FOGOS, estado.objetos, estado.tick, (o) => o.tipo === 'poste_tocha' || o.tipo === 'fogueira');
+
+/**
+ * 28/12/2026 (D-258): só as fogueiras, que são poucas entre centenas de postes (a magia é só delas). A magia muda no meio
+ * do tique, então quem pergunta a confere na hora.
+ */
+export const fogueirasDe = (estado: EstadoJogo): readonly ObjetoNoMundo[] =>
+  guardar(FOGUEIRAS, estado.objetos, estado.tick, (o) => o.tipo === 'fogueira');
 
 /** O lado (células) do quadrado do índice dos fogos. */
 const LADO = 16;
