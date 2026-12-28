@@ -5,7 +5,7 @@
 
 import type { Celula } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
-import type { EstadoJogo } from '../../core/estado';
+import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { msDe, ticksDe } from '../../core/tempo';
 import { anotarDeslocamento, aplicarEfeito } from '../../combat/efeitos';
@@ -37,10 +37,10 @@ function renovar(estado: EstadoJogo, ctx: ContextoSimulacao, de: Entidade, alvo:
 }
 
 export const hostis = (estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, raio: number): Entidade[] =>
-  estado.entidades.filter((o) => o !== e && vivo(o) && podeFerir(e, o, ctx.modo) && chebyshev(o, e) <= raio);
+  estado.entidades.filter((o) => o !== e && chebyshev(o, e) <= raio && vivo(o) && podeFerir(e, o, ctx.modo));
 
 export const aliados = (estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, raio: number): Entidade[] =>
-  estado.entidades.filter((o) => o !== e && vivo(o) && o.controlador === 'ia' && podeAjudar(e, o, ctx.modo) && !podeFerir(e, o, ctx.modo) && chebyshev(o, e) <= raio);
+  estado.entidades.filter((o) => o !== e && chebyshev(o, e) <= raio && vivo(o) && o.controlador === 'ia' && podeAjudar(e, o, ctx.modo) && !podeFerir(e, o, ctx.modo));
 
 /** Se passou o relógio do traço (e o arma de novo); `chave` separa os relógios de uma mesma criatura. */
 function vez(estado: EstadoJogo, e: Entidade, chave: string, ms: number): boolean {
@@ -154,7 +154,7 @@ const elo: Manipulador<'elo'> = (estado, ctx, e, t, saida) => {
 
 const furtivo: Manipulador<'furtivo'> = (estado, ctx, e, t, saida) => {
   if (!vez(estado, e, 'furtivo', PULSO_MS)) return;
-  const perto = estado.entidades.some((o) => o.controlador !== 'ia' && vivo(o) && podeFerir(e, o, ctx.modo) && chebyshev(o, e) <= t.distancia);
+  const perto = estado.entidades.some((o) => o.controlador !== 'ia' && chebyshev(o, e) <= t.distancia && vivo(o) && podeFerir(e, o, ctx.modo));
   if (!perto && !reacaoAgora(estado, ctx, e).marcas.includes('visivel')) renovar(estado, ctx, e, e, 'invisivel', 0, saida);
 };
 
@@ -172,7 +172,7 @@ const fios: Manipulador<'fios'> = (estado, ctx, e, t, saida) => {
   if (!vez(estado, e, 'fios', PULSO_MS)) return;
   const c = criaturaDe(e);
   const presos = (c.fios ?? []).flatMap((id) => {
-    const o = estado.entidades.find((x) => x.id === id);
+    const o = buscarEntidade(estado, id);
     if (!o || !vivo(o) || chebyshev(o, e) > t.raio) return [];
     // Quem passa pelo fio o corta.
     const linha = segmento(celulaOcupada(e), celulaOcupada(o));
@@ -202,7 +202,7 @@ const enrolar: Manipulador<'enrolar'> = (estado, ctx, e, t, saida) => {
   }
   // Na lama, abre atrás de quem caça (uma vez por ciclo).
   if (reacaoAgora(estado, ctx, e).marcas.includes('enterra') && vez(estado, e, 'enterra', t.fechadoMs + t.abertoMs)) {
-    const alvo = e.ia?.alvoId ? estado.entidades.find((x) => x.id === e.ia?.alvoId) : undefined;
+    const alvo = e.ia?.alvoId ? buscarEntidade(estado, e.ia.alvoId) : undefined;
     const atras = alvo ? vizinhasLivres(estado, ctx, e, celulaOcupada(alvo)).sort((a, b) => chebyshev(b, e) - chebyshev(a, e))[0] : undefined;
     if (atras) {
       const de = { x: e.x, y: e.y };
@@ -253,7 +253,7 @@ const penitencia: Manipulador<'penitencia'> = (estado, ctx, e, t, saida) => {
 
 const frontal: Manipulador<'frontal'> = (estado, ctx, e, t) => {
   const c = criaturaDe(e);
-  const alvo = e.ia?.alvoId ? estado.entidades.find((x) => x.id === e.ia?.alvoId) : undefined;
+  const alvo = e.ia?.alvoId ? buscarEntidade(estado, e.ia.alvoId) : undefined;
   if (!alvo) return;
   const quer = (Math.atan2(alvo.y - e.y, alvo.x - e.x) * 180) / Math.PI;
   const atual = c.olharGraus ?? quer;
@@ -297,7 +297,7 @@ export const flutuando = (estado: EstadoJogo, e: Entidade): boolean => estado.ti
 const correntes: Manipulador<'correntes'> = (estado, ctx, e, t, saida) => {
   const c = criaturaDe(e);
   c.faixas = (c.faixas ?? []).filter((f) => f.ateTick > estado.tick);
-  const alvo = e.ia?.modo === 'perseguindo' && e.ia.alvoId ? estado.entidades.find((x) => x.id === e.ia?.alvoId) : undefined;
+  const alvo = e.ia?.modo === 'perseguindo' && e.ia.alvoId ? buscarEntidade(estado, e.ia.alvoId) : undefined;
   if (alvo && c.faixas.length === 0) {
     const dx = Math.sign(Math.round(alvo.x) - Math.round(e.x));
     const dy = Math.sign(Math.round(alvo.y) - Math.round(e.y));
@@ -347,7 +347,7 @@ const remontar: Manipulador<'remontar'> = (estado, _ctx, e, t) => {
 // O Riscador fecha o anel: com `runas` runas dele em volta do alvo, o alvo fica preso (e as runas se gastam).
 const anelDeRunas: Manipulador<'anel'> = (estado, ctx, e, t, saida) => {
   if (!vez(estado, e, 'anel', PULSO_MS)) return;
-  const alvo = e.ia?.modo === 'perseguindo' && e.ia.alvoId ? estado.entidades.find((x) => x.id === e.ia?.alvoId) : undefined;
+  const alvo = e.ia?.modo === 'perseguindo' && e.ia.alvoId ? buscarEntidade(estado, e.ia.alvoId) : undefined;
   if (!alvo || !vivo(alvo)) return;
   // Sobre um terreno, as runas novas herdam o elemento dele.
   const herda = reacaoAgora(estado, ctx, e).marcas.includes('herdaElemento') ? estadoDoTerreno(estado, ctx, celulaOcupada(e)) : null;
@@ -365,7 +365,7 @@ const paraRaios: Manipulador<'paraRaios'> = (estado, ctx, e, t, saida) => {
   const c = criaturaDe(e);
   const pegos = estado.projeteis.filter((pr) => {
     if (Math.max(Math.abs(pr.x - e.x), Math.abs(pr.y - e.y)) > t.raio || ctx.conteudo.habilidades.get(pr.habilidadeId)?.elemento !== 'raio') return false;
-    const dono = estado.entidades.find((x) => x.id === pr.donoId);
+    const dono = buscarEntidade(estado, pr.donoId);
     return !!dono && dono !== e && podeFerir(e, dono, ctx.modo);
   });
   if (pegos.length === 0) return;
@@ -375,7 +375,7 @@ const paraRaios: Manipulador<'paraRaios'> = (estado, ctx, e, t, saida) => {
     saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: e.id, origemId: pr.donoId, tipo: 'imune_dano', dano: 0, cura: 0, mana: 0 });
     if (c.raios % t.devolverACada !== 0) continue;
     const poca = reacaoAgora(estado, ctx, e).marcas.includes('poca');
-    const dono = estado.entidades.find((x) => x.id === pr.donoId);
+    const dono = buscarEntidade(estado, pr.donoId);
     const alvos = poca ? hostis(estado, ctx, e, 3) : dono && vivo(dono) ? [dono] : [];
     for (const a of alvos) dar(estado, ctx, e, a, construirEfeito('dano_direto', { valor: Math.max(4, Math.round(e.hpMax / 8)) }), saida);
   }
@@ -385,7 +385,7 @@ const paraRaios: Manipulador<'paraRaios'> = (estado, ctx, e, t, saida) => {
 const denuncia: Manipulador<'denuncia'> = (estado, ctx, e, t, saida) => {
   if (!vez(estado, e, 'denuncia', PULSO_MS)) return;
   for (const o of estado.entidades) {
-    if (o === e || !vivo(o) || !podeFerir(e, o, ctx.modo) || chebyshev(o, e) > t.raio) continue;
+    if (o === e || chebyshev(o, e) > t.raio || !vivo(o) || !podeFerir(e, o, ctx.modo)) continue;
     if (o.invisivelAteTick <= estado.tick) continue;
     o.invisivelAteTick = estado.tick;
     dar(estado, ctx, e, o, construirEfeito('marcado', { duracaoMs: 3000 }), saida, true);

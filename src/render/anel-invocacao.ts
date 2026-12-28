@@ -2,7 +2,7 @@
 
 import type { Graphics } from 'pixi.js';
 import type { DadosInvocacao, Entidade } from '../entities/entidade';
-import type { EstadoJogo } from '../core/estado';
+import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { misturarCor } from './decoracao';
 
 export const COR_ANEL_NECROMANTE = 0x8e44ad;
@@ -19,7 +19,7 @@ export interface AnelDaInvocacao {
 export function anelDeVida(e: Entidade, estado: EstadoJogo): AnelDaInvocacao | null {
   const inv = e.invocacao;
   if (!inv) return null;
-  const dono = inv.necromancia ? undefined : estado.entidades.find(outro => outro.id === inv.donoId);
+  const dono = inv.necromancia ? undefined : buscarEntidade(estado, inv.donoId);
   const necromante = inv.necromancia || (dono?.bolsa?.classeId ?? dono?.classeId) === 'necromante';
   if (!necromante && !inv.pergaminho) return null;
   const vida = Math.max(0, Math.min(1, e.hp / Math.max(1, e.hpMax)));

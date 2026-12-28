@@ -465,7 +465,7 @@ export const copiarProjetil = (p: Projetil): Projetil => ({
 });
 
 // Clone explícito, campo a campo (§5.3 regra 4): nada de ida e volta por JSON em estado vivo.
-export function clonarEstado(estado: EstadoJogo): EstadoJogo {
+export function clonarEstado(estado: EstadoJogo, copiar: (e: Entidade) => Entidade = clonarEntidade): EstadoJogo {
   return {
     ...(estado.raizesRituais && { raizesRituais: estado.raizesRituais.map(r => ({ ...r, ritual: { ...r.ritual }, atingidos: [...r.atingidos] })) }),
     ...(estado.rituaisAtivos && { rituaisAtivos: estado.rituaisAtivos.map(r => ({ ...r, ritual: { ...r.ritual } })) }),
@@ -510,7 +510,7 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
     faseId: estado.faseId,
     tick: estado.tick,
     rng: clonarRng(estado.rng),
-    entidades: estado.entidades.map(clonarEntidade),
+    entidades: estado.entidades.map((e) => copiar(e)),
     recargas: { ...estado.recargas },
     projeteis: estado.projeteis.map(copiarProjetil),
     objetos: estado.objetos.map((o) => ({ ...o, efeito: copiaEfeito(o.efeito), itens: [...o.itens],

@@ -55,6 +55,8 @@ export class Placas3d {
   private readonly direita = new THREE.Vector3();
   private readonly cima = new THREE.Vector3();
   private readonly frente = new THREE.Vector3();
+  /** A orientação da câmera de que saíram os três eixos (27/12/2026, D-257: a mesma para todas as placas do quadro). */
+  private readonly giro = new THREE.Quaternion(0, 0, 0, 0);
 
   constructor(
     private readonly cena: THREE.Scene,
@@ -92,6 +94,13 @@ export class Placas3d {
     return mapa;
   }
 
+  private acertarEixos(): void {
+    this.giro.copy(this.camera.quaternion);
+    this.direita.set(1, 0, 0).applyQuaternion(this.camera.quaternion);
+    this.cima.set(0, 1, 0).applyQuaternion(this.camera.quaternion);
+    this.frente.set(0, 0, 1).applyQuaternion(this.camera.quaternion);
+  }
+
   /** Põe a criatura na cena 3D; false quando não dá (a imagem ainda não é legível): o Pixi continua desenhando. */
   pedir(id: string, p: PedidoDaPlaca): boolean {
     const mapa = this.mapaDoQuadro(p.textura);
@@ -124,9 +133,7 @@ export class Placas3d {
     const wUn = (w * p.escala) / CELULA_PX;
     const hUn = (h * p.escala) / CELULA_PX;
     // Os eixos da câmera pela orientação dela (fixa na vista iso; a matriz do mundo só é refeita no desenho).
-    this.direita.set(1, 0, 0).applyQuaternion(this.camera.quaternion);
-    this.cima.set(0, 1, 0).applyQuaternion(this.camera.quaternion);
-    this.frente.set(0, 0, 1).applyQuaternion(this.camera.quaternion);
+    if (!this.giro.equals(this.camera.quaternion)) this.acertarEixos();
     const malha = placa.malha;
     malha.quaternion.copy(this.camera.quaternion);
     malha.scale.set(wUn, hUn, 1);

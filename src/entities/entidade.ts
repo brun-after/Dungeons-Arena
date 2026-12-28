@@ -682,98 +682,106 @@ export function congelada(e: Entidade): boolean {
 const copiarCelulas = (lista: readonly Celula[]): Celula[] => lista.map((c) => ({ x: c.x, y: c.y }));
 // Clone explícito, campo a campo (§5.3 regra 4).
 export function clonarEntidade(e: Entidade): Entidade {
-  return {
-    ...e,
-    ...(e.tecno && { tecno: clonarTecno(e.tecno) }),
-    ...(e.fortaleza && { fortaleza: { ...e.fortaleza } }),
-    ...(e.retornoCelestial && { retornoCelestial: { ...e.retornoCelestial } }),
-    ...(e.arvore && { arvore: { ...e.arvore, visual: { ...e.arvore.visual } } }),
-    ...(e.encontro ? { encontro: { ...e.encontro } } : {}),
-    ...(e.canal ? { canal: { ...e.canal, ...(e.canal.efeitosDoCombo && { efeitosDoCombo: e.canal.efeitosDoCombo.map(f => ({ ...f, interno: f.interno && { ...f.interno } })) }), exposicao: { ...e.canal.exposicao } } } : {}),
-    ...(e.escalada ? { escalada: { ...e.escalada } } : {}),
-    ...(e.concentracaoArcana ? { concentracaoArcana: { ...e.concentracaoArcana } } : {}),
-    ...(e.auraFracoes ? { auraFracoes: { ...e.auraFracoes } } : {}),
-    ...(e.variedade && { variedade: Object.fromEntries(Object.entries(e.variedade).map(([id, v]) => [id, { ...v, outras: { ...v.outras } }])) }),
-    ...(e.guerreiro && { guerreiro: {
-      ...e.guerreiro,
-      ...(e.guerreiro.campos && { campos: e.guerreiro.campos.map(c => ({ ...c,
-        ...(c.colisoes && { colisoes: [...c.colisoes] }),
-        ...(c.atingidos && { atingidos: [...c.atingidos] }),
-        ...(c.golpe && { golpe: { ...c.golpe } }),
-      })) }),
-      ...(e.guerreiro.fila && { fila: { ...e.guerreiro.fila, ...(typeof e.guerreiro.fila.alvo === 'object' && { alvo: { ...e.guerreiro.fila.alvo } }) } }),
-      ...(e.guerreiro.visual && { visual: { ...e.guerreiro.visual } }),
-    } }),
-    ...(e.furia ? { furia: { ...e.furia } } : {}),
-    ...(e.parcelasRecebidas && { parcelasRecebidas: [...e.parcelasRecebidas] }),
-    ...(e.reacoesAte ? { reacoesAte: { ...e.reacoesAte } } : {}),
-    ...(e.movimentoClasse ? { movimentoClasse: {
-      ativo: e.movimentoClasse.ativo,
-      ...(e.movimentoClasse.passageiroDe && { passageiroDe: e.movimentoClasse.passageiroDe }),
-      ...(e.movimentoClasse.travessiaAteTick !== undefined && { travessiaAteTick: e.movimentoClasse.travessiaAteTick }),
-      cargas: Object.fromEntries(Object.entries(e.movimentoClasse.cargas).map(([k, v]) => [k, [...v]])),
-      ...(e.movimentoClasse.modo ? { modo: { ...e.movimentoClasse.modo, ...(e.movimentoClasse.modo.prolongar && { prolongar: { ...e.movimentoClasse.modo.prolongar } }), ...(e.movimentoClasse.modo.atingidos && { atingidos: [...e.movimentoClasse.modo.atingidos] }) } } : {}),
-      ...(e.movimentoClasse.ancora ? { ancora: { ...e.movimentoClasse.ancora } } : {}),
-      ...(e.movimentoClasse.circulo ? { circulo: { ...e.movimentoClasse.circulo } } : {}),
-      ...(e.movimentoClasse.linha ? { linha: { ...e.movimentoClasse.linha } } : {}),
-      ...(e.movimentoClasse.tiroElemental ? { tiroElemental: { ...e.movimentoClasse.tiroElemental } } : {}),
-      ...(e.movimentoClasse.recuoTick !== undefined ? { recuoTick: e.movimentoClasse.recuoTick } : {}),
-      ...(e.movimentoClasse.avancoAteTick !== undefined ? { avancoAteTick: e.movimentoClasse.avancoAteTick } : {}),
-    } } : {}),
-    ...(e.ultimaDePapel ? { ultimaDePapel: { ...e.ultimaDePapel, alvos: [...e.ultimaDePapel.alvos] } } : {}),
-    ...(e.elo ? { elo: { ...e.elo, sai: [...e.elo.sai] } } : {}),
-    ...(e.trilhaClasse ? { trilhaClasse: { chaves: { ...e.trilhaClasse.chaves }, degraus: e.trilhaClasse.degraus } } : {}),
-    ...(e.flechasProntas && { flechasProntas: e.flechasProntas.map(f => ({ ...f })) }),
-    ...(e.mira ? { mira: { ...e.mira } } : {}),
-    ...(e.miraPrecisao && { miraPrecisao: { ...e.miraPrecisao } }),
-    ...(e.ultimoElemento && { ultimoElemento: { ...e.ultimoElemento } }),
-    ...(e.deslize ? { deslize: { ...e.deslize } } : {}),
-    ...(e.afinidade ? { afinidade: { ...e.afinidade } } : {}),
-    ...(e.cargaClasseTick ? { cargaClasseTick: { ...e.cargaClasseTick } } : {}),
-    ...(e.sintoniaVistos ? { sintoniaVistos: { ...e.sintoniaVistos } } : {}),
-    ...(e.habilidadeAnterior ? { habilidadeAnterior: { ...e.habilidadeAnterior } } : {}),
-    ...(e.seguindo ? { seguindo: { ...e.seguindo } } : {}),
-    ...(e.origemSeguimento ? { origemSeguimento: { ...e.origemSeguimento } } : {}),
-    ...(e.armas ? { armas: { ...e.armas } } : {}),
-    ...(e.criatura ? { criatura: clonarCriatura(e.criatura) } : {}),
-    ...(e.tracao && { tracao:{ ...e.tracao } }),
-    ...(e.retorta && { retorta: clonarRetorta(e.retorta) }),
-    ...(e.alquimia ? { alquimia: clonarAlquimico(e.alquimia) } : {}),
-    waypoints: copiarCelulas(e.waypoints),
-    caminho: copiarCelulas(e.caminho),
-    atributos: { ...e.atributos },
-    habilidades: [...e.habilidades],
-    ...(e.descanso && { descanso: { ...e.descanso } }),
-    efeitos: e.efeitos.map((f) => ({ ...f, interno: f.interno ? { ...f.interno } : null })),
-    ...(e.paralelo && { paralelo: { ...e.paralelo } }),
-    acao: e.acao ? { ...e.acao, ...(e.acao.uso && { uso: { ...e.acao.uso } }), ...(e.acao.tiro && { tiro: { ...e.acao.tiro } }) } : null,
-    participacao: e.participacao.map((p) => ({ ...p })),
-    ia: e.ia
-      ? {
-          ...e.ia,
-          detectados: [...e.ia.detectados],
-          recentes: copiarCelulas(e.ia.recentes),
-          rng: clonarRng(e.ia.rng),
-          ...(e.ia.armadilhasVistas ? { armadilhasVistas: [...e.ia.armadilhasVistas] } : {}),
-        }
-      : null,
-    bolsa: e.bolsa ? clonarBolsa(e.bolsa) : null,
-    invocacao: e.invocacao ? {
-      ...e.invocacao,
-      ...(e.invocacao.posto && { posto: { ...e.invocacao.posto } }),
-      ...(e.invocacao.magiasDoEco && { magiasDoEco: [...e.invocacao.magiasDoEco] }),
-    } : null,
-    interacao: e.interacao ? { ...e.interacao, ...(e.interacao.vendas && { vendas: e.interacao.vendas.map((v) => ({ ...v })) }) } : null,
-    buffsArmados: e.buffsArmados.map((b) => ({ ateTick: b.ateTick, efeito: { ...b.efeito, interno: b.efeito.interno ? { ...b.efeito.interno } : null } })),
-    aparencia: clonarAparencia(e.aparencia),
-    estilos: [...e.estilos],
-    ...(e.marcasEstilo && { marcasEstilo: e.marcasEstilo.map(m => ({ ...m })) }),
-    ...(e.tecnica && { tecnica: { ...e.tecnica, ...(e.tecnica.zonas && { zonas: e.tecnica.zonas.map(z => ({ ...z })) }),
-      ...(e.tecnica.retorta && { retorta: clonarVia(e.tecnica.retorta) }),
-      ...(e.tecnica.fila && { fila: [...e.tecnica.fila] }) } }),
-    ...(e.recursoEstilo && { recursoEstilo: { ...e.recursoEstilo } }),
-    ultimoGolpe: e.ultimoGolpe ? { ...e.ultimoGolpe } : null,
-    ...(e.tatica ? { tatica: { ...e.tatica, aparou: e.tatica.aparou ? { ...e.tatica.aparou } : null, etapas: e.tatica.etapas.map((a) => ({ ...a, alvos: [...a.alvos], fatos: [...a.fatos], concluidos: [...a.concluidos] })) } } : {}),
-    ultimaHabilidade: e.ultimaHabilidade ? { ...e.ultimaHabilidade } : null,
+  return copiarEntidade(e, true);
+}
+/** 27/12/2026 (D-257): a cópia do estado público, sem a bolsa e sem a IA (quem chama põe o que é público). */
+export function clonarSemPrivados(e: Entidade): Entidade {
+  return copiarEntidade(e, false);
+}
+// 27/12/2026 (D-257): uma cópia só do corpo e as trocas por cima. Abrir um objeto novo por campo opcional custava mais que
+// copiar os campos, e a cópia roda dezenas de vezes por segundo com centenas de entidades.
+function copiarEntidade(e: Entidade, privados: boolean): Entidade {
+  const c: Entidade = { ...e };
+  if (e.tecno) c.tecno = clonarTecno(e.tecno);
+  if (e.fortaleza) c.fortaleza = { ...e.fortaleza };
+  if (e.retornoCelestial) c.retornoCelestial = { ...e.retornoCelestial };
+  if (e.arvore) c.arvore = { ...e.arvore, visual: { ...e.arvore.visual } };
+  if (e.encontro) c.encontro = { ...e.encontro };
+  if (e.canal) c.canal = { ...e.canal, ...(e.canal.efeitosDoCombo && { efeitosDoCombo: e.canal.efeitosDoCombo.map(f => ({ ...f, interno: f.interno && { ...f.interno } })) }), exposicao: { ...e.canal.exposicao } };
+  if (e.escalada) c.escalada = { ...e.escalada };
+  if (e.concentracaoArcana) c.concentracaoArcana = { ...e.concentracaoArcana };
+  if (e.auraFracoes) c.auraFracoes = { ...e.auraFracoes };
+  if (e.variedade) c.variedade = Object.fromEntries(Object.entries(e.variedade).map(([id, v]) => [id, { ...v, outras: { ...v.outras } }]));
+  if (e.guerreiro) c.guerreiro = {
+    ...e.guerreiro,
+    ...(e.guerreiro.campos && { campos: e.guerreiro.campos.map(c => ({ ...c,
+      ...(c.colisoes && { colisoes: [...c.colisoes] }),
+      ...(c.atingidos && { atingidos: [...c.atingidos] }),
+      ...(c.golpe && { golpe: { ...c.golpe } }),
+    })) }),
+    ...(e.guerreiro.fila && { fila: { ...e.guerreiro.fila, ...(typeof e.guerreiro.fila.alvo === 'object' && { alvo: { ...e.guerreiro.fila.alvo } }) } }),
+    ...(e.guerreiro.visual && { visual: { ...e.guerreiro.visual } }),
   };
+  if (e.furia) c.furia = { ...e.furia };
+  if (e.parcelasRecebidas) c.parcelasRecebidas = [...e.parcelasRecebidas];
+  if (e.reacoesAte) c.reacoesAte = { ...e.reacoesAte };
+  if (e.movimentoClasse) c.movimentoClasse = {
+    ativo: e.movimentoClasse.ativo,
+    ...(e.movimentoClasse.passageiroDe && { passageiroDe: e.movimentoClasse.passageiroDe }),
+    ...(e.movimentoClasse.travessiaAteTick !== undefined && { travessiaAteTick: e.movimentoClasse.travessiaAteTick }),
+    cargas: Object.fromEntries(Object.entries(e.movimentoClasse.cargas).map(([k, v]) => [k, [...v]])),
+    ...(e.movimentoClasse.modo ? { modo: { ...e.movimentoClasse.modo, ...(e.movimentoClasse.modo.prolongar && { prolongar: { ...e.movimentoClasse.modo.prolongar } }), ...(e.movimentoClasse.modo.atingidos && { atingidos: [...e.movimentoClasse.modo.atingidos] }) } } : {}),
+    ...(e.movimentoClasse.ancora ? { ancora: { ...e.movimentoClasse.ancora } } : {}),
+    ...(e.movimentoClasse.circulo ? { circulo: { ...e.movimentoClasse.circulo } } : {}),
+    ...(e.movimentoClasse.linha ? { linha: { ...e.movimentoClasse.linha } } : {}),
+    ...(e.movimentoClasse.tiroElemental ? { tiroElemental: { ...e.movimentoClasse.tiroElemental } } : {}),
+    ...(e.movimentoClasse.recuoTick !== undefined ? { recuoTick: e.movimentoClasse.recuoTick } : {}),
+    ...(e.movimentoClasse.avancoAteTick !== undefined ? { avancoAteTick: e.movimentoClasse.avancoAteTick } : {}),
+  };
+  if (e.ultimaDePapel) c.ultimaDePapel = { ...e.ultimaDePapel, alvos: [...e.ultimaDePapel.alvos] };
+  if (e.elo) c.elo = { ...e.elo, sai: [...e.elo.sai] };
+  if (e.trilhaClasse) c.trilhaClasse = { chaves: { ...e.trilhaClasse.chaves }, degraus: e.trilhaClasse.degraus };
+  if (e.flechasProntas) c.flechasProntas = e.flechasProntas.map(f => ({ ...f }));
+  if (e.mira) c.mira = { ...e.mira };
+  if (e.miraPrecisao) c.miraPrecisao = { ...e.miraPrecisao };
+  if (e.ultimoElemento) c.ultimoElemento = { ...e.ultimoElemento };
+  if (e.deslize) c.deslize = { ...e.deslize };
+  if (e.afinidade) c.afinidade = { ...e.afinidade };
+  if (e.cargaClasseTick) c.cargaClasseTick = { ...e.cargaClasseTick };
+  if (e.sintoniaVistos) c.sintoniaVistos = { ...e.sintoniaVistos };
+  if (e.habilidadeAnterior) c.habilidadeAnterior = { ...e.habilidadeAnterior };
+  if (e.seguindo) c.seguindo = { ...e.seguindo };
+  if (e.origemSeguimento) c.origemSeguimento = { ...e.origemSeguimento };
+  if (e.armas) c.armas = { ...e.armas };
+  if (e.criatura) c.criatura = clonarCriatura(e.criatura);
+  if (e.tracao) c.tracao = { ...e.tracao };
+  if (e.retorta) c.retorta = clonarRetorta(e.retorta);
+  if (e.alquimia) c.alquimia = clonarAlquimico(e.alquimia);
+  c.waypoints = copiarCelulas(e.waypoints);
+  c.caminho = copiarCelulas(e.caminho);
+  c.atributos = { ...e.atributos };
+  c.habilidades = [...e.habilidades];
+  if (e.descanso) c.descanso = { ...e.descanso };
+  c.efeitos = e.efeitos.map((f) => ({ ...f, interno: f.interno ? { ...f.interno } : null }));
+  if (e.paralelo) c.paralelo = { ...e.paralelo };
+  c.acao = e.acao ? { ...e.acao, ...(e.acao.uso && { uso: { ...e.acao.uso } }), ...(e.acao.tiro && { tiro: { ...e.acao.tiro } }) } : null;
+  c.participacao = e.participacao.map((p) => ({ ...p }));
+  c.ia = privados && e.ia
+    ? {
+        ...e.ia,
+        detectados: [...e.ia.detectados],
+        recentes: copiarCelulas(e.ia.recentes),
+        rng: clonarRng(e.ia.rng),
+        ...(e.ia.armadilhasVistas ? { armadilhasVistas: [...e.ia.armadilhasVistas] } : {}),
+      }
+    : null;
+  c.bolsa = privados && e.bolsa ? clonarBolsa(e.bolsa) : null;
+  c.invocacao = e.invocacao ? {
+    ...e.invocacao,
+    ...(e.invocacao.posto && { posto: { ...e.invocacao.posto } }),
+    ...(e.invocacao.magiasDoEco && { magiasDoEco: [...e.invocacao.magiasDoEco] }),
+  } : null;
+  c.interacao = e.interacao ? { ...e.interacao, ...(e.interacao.vendas && { vendas: e.interacao.vendas.map((v) => ({ ...v })) }) } : null;
+  c.buffsArmados = e.buffsArmados.map((b) => ({ ateTick: b.ateTick, efeito: { ...b.efeito, interno: b.efeito.interno ? { ...b.efeito.interno } : null } }));
+  c.aparencia = clonarAparencia(e.aparencia);
+  c.estilos = [...e.estilos];
+  if (e.marcasEstilo) c.marcasEstilo = e.marcasEstilo.map(m => ({ ...m }));
+  if (e.tecnica) c.tecnica = { ...e.tecnica, ...(e.tecnica.zonas && { zonas: e.tecnica.zonas.map(z => ({ ...z })) }),
+    ...(e.tecnica.retorta && { retorta: clonarVia(e.tecnica.retorta) }),
+    ...(e.tecnica.fila && { fila: [...e.tecnica.fila] }) };
+  if (e.recursoEstilo) c.recursoEstilo = { ...e.recursoEstilo };
+  c.ultimoGolpe = e.ultimoGolpe ? { ...e.ultimoGolpe } : null;
+  if (e.tatica) c.tatica = { ...e.tatica, aparou: e.tatica.aparou ? { ...e.tatica.aparou } : null, etapas: e.tatica.etapas.map((a) => ({ ...a, alvos: [...a.alvos], fatos: [...a.fatos], concluidos: [...a.concluidos] })) };
+  c.ultimaHabilidade = e.ultimaHabilidade ? { ...e.ultimaHabilidade } : null;
+  return c;
 }

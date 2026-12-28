@@ -13,6 +13,7 @@ import { placasDaParede } from '../paredes-iso';
 import { celulasCobertas } from '../descidas-iso';
 import { retangulosDeFachada } from '../estruturas-iso';
 import { alfaDoTelhado, dentroDoTelhado, LISTRA_DO_TOLDO } from '../telhados-iso';
+import { parar } from './parados';
 import { alturaDaParede, COS_ELEVACAO, unidadesPorNivel } from './escala';
 
 const BLOCO = 16;
@@ -143,7 +144,7 @@ export function criarConstrucoes3d(cena: THREE.Object3D, fase: Fase, pxPorNivel:
   const base = (x: number, y: number) => (relevo?.celulas[y * fase.largura + x] ?? 0) * u;
   const hParede = alturaDaParede(alturaParede);
   const cobertas = celulasCobertas(fase);
-  const grupo = new THREE.Group();
+  const grupo = parar(new THREE.Group());
   grupo.name = 'construcoes-3d';
   cena.add(grupo);
   const material = new THREE.MeshLambertMaterial({ color: 0x9a948a });
@@ -175,7 +176,7 @@ export function criarConstrucoes3d(cena: THREE.Object3D, fase: Fase, pxPorNivel:
     const m = new THREE.Mesh(g, material);
     m.castShadow = sombras;
     m.receiveShadow = sombras;
-    m.matrixAutoUpdate = false;
+    parar(m);
     grupo.add(m);
     return m;
   };
@@ -190,7 +191,7 @@ export function criarConstrucoes3d(cena: THREE.Object3D, fase: Fase, pxPorNivel:
     const mat = new THREE.MeshLambertMaterial({ color: t.estilo === 'toldo' ? 0xffffff : CORES_TELHADO[t.estilo], map: tex, side: THREE.DoubleSide, transparent: true });
     const m = new THREE.Mesh(telhado(t, b + hParede), mat);
     m.castShadow = sombras;
-    m.matrixAutoUpdate = false;
+    parar(m);
     grupo.add(m);
     return { t, m, mat };
   });

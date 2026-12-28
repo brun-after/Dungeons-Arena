@@ -13,6 +13,7 @@ import { criarChao3d, type Chao3d } from './chao3d';
 import { criarConstrucoes3d, type Construcoes3d } from './construcoes3d';
 import { criarAgua3d, type Agua3d } from './agua3d';
 import { criarDescidas3d, type Descidas3d } from './descidas3d';
+import { parar } from './parados';
 import { criarEnfeites3d, type Enfeites3d } from './enfeites3d';
 import type { FonteDeLuz } from './luz3d';
 import { tipoEm } from '../../world/fase';
@@ -105,6 +106,7 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
     const grupo = new THREE.Group();
     grupo.name = `regiao-3d-${f.id}`;
     grupo.position.set(f.x, 0, f.y);
+    parar(grupo);
     cena.add(grupo);
     const solo = soloDaFase(f.fase, f.tema, m.balance.visual, m.escalaSolo, null);
     const chao = criarChao3d(grupo, f.fase, solo, pxPorNivel, m.sombras);

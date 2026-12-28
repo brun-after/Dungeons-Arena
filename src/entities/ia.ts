@@ -196,7 +196,11 @@ export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: E
 export function filtroDeAtivacao(estado: EstadoJogo, raio: number | undefined): (e: Entidade) => boolean {
   if (raio === undefined) return () => true;
   const jogadores = estado.entidades.filter((j) => j.controlador !== 'ia' && vivo(j));
-  return (e) => jogadores.some((j) => chebyshev(j, e) <= raio);
+  // 27/12/2026 (D-257): um laço seco. É a conta mais repetida do tique (cada criatura acordada contra cada jogador, duas vezes).
+  return (e) => {
+    for (const j of jogadores) if (Math.abs(j.x - e.x) <= raio && Math.abs(j.y - e.y) <= raio) return true;
+    return false;
+  };
 }
 
 /**

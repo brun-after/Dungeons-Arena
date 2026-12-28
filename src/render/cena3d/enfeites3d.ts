@@ -8,6 +8,7 @@ import { ehDecoracaoDeParede } from '../../world/decoracao';
 import type { Tema } from '../../world/temas';
 import type { itensEmPe } from '../decoracao-iso';
 import { CATALOGO_OBJETOS, ehObjeto3d } from '../objetos-3d';
+import { parar } from './parados';
 
 const URLS = import.meta.glob<string>('../../assets/objetos/*.webp', { eager: true, query: '?url', import: 'default' });
 /** As imagens são renderizadas a 96 px por célula. */
@@ -28,7 +29,7 @@ export function criarEnfeites3d(pai: THREE.Object3D, itensPorDiagonal: ReturnTyp
     }
   }
   if (pontos.length === 0) return null;
-  const grupo = new THREE.Group();
+  const grupo = parar(new THREE.Group());
   grupo.name = 'enfeites-3d';
   pai.add(grupo);
   const carregador = new THREE.TextureLoader();
@@ -49,7 +50,7 @@ export function criarEnfeites3d(pai: THREE.Object3D, itensPorDiagonal: ReturnTyp
     s.center.set(c.ancoraX / c.largura, 1 - c.ancoraY / c.altura);
     s.scale.set(c.largura / PX_POR_UNIDADE, c.altura / PX_POR_UNIDADE, 1);
     s.position.set(p.x + 0.5, altura(p.x, p.y), p.y + 0.5);
-    grupo.add(s);
+    grupo.add(parar(s));
   }
   return {
     destruir: () => {

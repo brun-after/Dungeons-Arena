@@ -40,6 +40,9 @@ export interface Marcador extends RelogioDaRetorta {
   /** Marco 26 (D-116): a runa da classe (só jogadores) e a chave do último desenho (classe, cor, se é o local). */
   runa: Graphics | null;
   runaDesenhada: string;
+  /** 27/12/2026 (D-257): o que as barras e os anéis mostram agora; igual, não se redesenha. Vazio: redesenha. */
+  barrasDesenhadas: string;
+  aneisDesenhados: string;
   cor: number;
   angulo: number;
   sentido: number;

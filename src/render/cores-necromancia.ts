@@ -1,5 +1,5 @@
 // 02/11/2026: identidade das invocações, sem alterar relações de combate ou cores das barras.
-import type { EstadoJogo } from '../core/estado';
+import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 
 /**
@@ -12,7 +12,7 @@ export const TOM_DO_OSSUARIO = 0x37333d;
 export function tintaDaInvocacao(e: Entidade, estado: EstadoJogo, doPreset?: string): number | null {
   const inv = e.invocacao;
   if (!inv) return null;
-  const dono = estado.entidades.find(x => x.id === inv.donoId);
+  const dono = buscarEntidade(estado, inv.donoId);
   if (inv.exercitoBoss || dono?.preset === 'necromante_ancestral') return TOM_DO_OSSUARIO;
   if (inv.necromancia || (dono?.bolsa?.classeId ?? dono?.classeId) === 'necromante') return TOM_DOS_MORTOS;
   // Preset próprio preserva a identidade quando o dono saiu do recorte de rede.

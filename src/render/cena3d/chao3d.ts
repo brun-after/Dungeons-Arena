@@ -15,6 +15,7 @@ import { chaveDoAssado, guardarAssado, pegarAssado, soltarAssado, temAssado } fr
 import type { SoloDoTerreno } from '../terreno';
 import { CELULA_PX } from '../camera-calculo';
 import { unidadesPorNivel } from './escala';
+import { parar } from './parados';
 import { celulasCobertas } from '../descidas-iso';
 
 const BLOCO = 16;
@@ -51,7 +52,7 @@ export function criarChao3d(cena: THREE.Object3D, fase: Fase, solo: SoloDoTerren
   const relevo = relevoDaFase(fase);
   const cobertas = celulasCobertas(fase);
   const u = unidadesPorNivel(pxPorNivel);
-  const grupo = new THREE.Group();
+  const grupo = parar(new THREE.Group());
   grupo.name = 'chao-3d';
   cena.add(grupo);
   const matPenhasco = materialDosPenhascos();
@@ -125,13 +126,13 @@ export function criarChao3d(cena: THREE.Object3D, fase: Fase, solo: SoloDoTerren
     const { chao, vaos } = malhaDoBloco(b);
     b.malha = new THREE.Mesh(chao, matAntes);
     b.malha.receiveShadow = sombras;
-    b.malha.matrixAutoUpdate = false;
+    parar(b.malha);
     grupo.add(b.malha);
     if (vaos) {
       b.vaos = new THREE.Mesh(vaos, matPenhasco);
       b.vaos.receiveShadow = sombras;
       b.vaos.castShadow = sombras;
-      b.vaos.matrixAutoUpdate = false;
+      parar(b.vaos);
       grupo.add(b.vaos);
     }
     b.chave = chaveDoAssado(fase, b.bx, b.by, Math.min(fase.largura, b.bx + BLOCO), Math.min(fase.altura, b.by + BLOCO), temaDoSolo);

@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import type { RegrasDoCiclo } from '../../mundo/ciclo';
 import { horaDoMundo, luzDaHora } from '../../mundo/ciclo';
+import { assinaturaDaSombra } from './parados';
 import { pularLuzesApagadas } from './luzes-puladas';
 
 /** Quantas luzes pontuais ficam acesas (as mais perto do centro da vista). */
@@ -59,7 +60,7 @@ export interface Luz3d {
 }
 
 const COR_SOL = new THREE.Color(0xffe2b8);
-/** O passo do centro da sombra (células) e de quantos em quantos quadros ela se renova mesmo parada. */
+/** O passo do centro da sombra (células) e de quantos em quantos quadros, com a vista parada, se vê se ela mudou. */
 const PASSO_DA_SOMBRA = 4;
 const RENOVA_SOMBRA = 30;
 const COR_LUA = new THREE.Color(0x7d93c8);
@@ -96,6 +97,8 @@ export function criarLuz3d(cena: THREE.Scene, ciclo: RegrasDoCiclo | null, sombr
   // dobrava o custo do desenho na CPU.
   let chaveDaSombra = '';
   let quadrosDaSombra = 0;
+  // 27/12/2026 (D-257): com a vista parada, só se redesenha se algo que projeta sombra mudou desde a última vez.
+  let projetada: number | null = null;
   if (sombras) sol.shadow.autoUpdate = false;
   const cor = new THREE.Color();
   const corCeu = new THREE.Color(0x9aa8c4);
@@ -121,10 +124,16 @@ export function criarLuz3d(cena: THREE.Scene, ciclo: RegrasDoCiclo | null, sombr
       const sh = Math.round(h);
       const chave = `${sx}|${sy}|${sh}|${Math.round(meia)}`;
       quadrosDaSombra++;
-      if (sombras && (chave !== chaveDaSombra || quadrosDaSombra > RENOVA_SOMBRA)) {
+      if (sombras && chave !== chaveDaSombra) {
         chaveDaSombra = chave;
         quadrosDaSombra = 0;
+        projetada = null;
         sol.shadow.needsUpdate = true;
+      } else if (sombras && quadrosDaSombra > RENOVA_SOMBRA) {
+        quadrosDaSombra = 0;
+        const agora = assinaturaDaSombra(cena);
+        if (agora === null || agora !== projetada) sol.shadow.needsUpdate = true;
+        projetada = agora;
       }
       sol.position.set(sx - 8, sh + 18, sy + 6);
       sol.target.position.set(sx, sh, sy);

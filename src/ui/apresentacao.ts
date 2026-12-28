@@ -24,7 +24,7 @@ import { MotorAudio } from '../audio/motor';
 import type { BuscaHabilidade } from '../combat/habilidades';
 import { sumidoPara } from '../render/movimento-visual';
 import type { ContextoSimulacao } from '../core/contexto';
-import type { EstadoJogo } from '../core/estado';
+import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import type { Entidade, PontoVisual } from '../entities/entidade';
@@ -167,7 +167,11 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const { ctx, palco, camera, toque, idLocal } = o;
   let prefs = lerPreferencias();
   const sistema = matchMedia('(prefers-reduced-motion: reduce)');
-  const reduzido = () => (prefs.movimentoReduzido === 'sistema' ? sistema.matches : prefs.movimentoReduzido === 'sempre');
+  // 27/12/2026 (D-257): perguntado por entidade a cada quadro, e ler `matches` obriga o navegador a refazer a consulta.
+  let reduzidoNoSistema = sistema.matches;
+  const aoMudarOSistema = () => { reduzidoNoSistema = sistema.matches; };
+  sistema.addEventListener('change', aoMudarOSistema);
+  const reduzido = () => (prefs.movimentoReduzido === 'sistema' ? reduzidoNoSistema : prefs.movimentoReduzido === 'sempre');
   // D-199 (21/11/2026): no toque, a automática não desce do baixo; aperta a economia (resolução, partículas, 30 fps).
   const limites = limitesAutomaticos(toque);
   const monitor = new MonitorDeQualidade(prefs.qualidade === 'auto' ? qualidadePadrao(toque) : prefs.qualidade, limites.piso, limites.economiaMax);
@@ -217,7 +221,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido, trocaDoAutor, jaNo3d,
     no3d: (h, fase) => !!o.mundo3d && !palco.terreno.visible && desenhaNo3d(ctx, h, fase) });
   // Marco 49 (21/11/2026, D-194): a entrega na tela (sombras, círculos, o feixe, o giro e o pulso no alvo, o corpo).
-  const visivelParaLocal = (e: Entidade, estado: EstadoJogo, eu = estado.entidades.find(local => local.id === idLocal)) =>
+  const visivelParaLocal = (e: Entidade, estado: EstadoJogo, eu = buscarEntidade(estado, idLocal)) =>
     e.id === idLocal || (!sumidoPara(e, eu, estado.tick, ctx.modo) && alfaNoEscuro(ctx, estado, eu, e) > 0);
   const entregaTela = new EntregaNaTela({ vooNoGrimorio: true, chao: palco.marcas, ar: palco.efeitos, particulas, habilidades: o.habilidades, reduzido, projecao: () => camera.projecaoAtual, no3d: () => !palco.terreno.visible });
   // Marco 40 (13/11/2026, D-164): o movimento da classe no corpo (voo alto, salto, corrida, montaria, névoa) e o que ele
@@ -524,6 +528,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       rastrosMovimento.destruir();
       motor.destruir();
       sistema.removeEventListener('change', aplicarPreferencias);
+      sistema.removeEventListener('change', aoMudarOSistema);
     },
     anotarSalvamento: (ms) => {
       medidor.anotarSalvamento(ms);
@@ -544,7 +549,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       const estado = o.estado();
       const a = comPedra(corpoMovimento.ajuste(e, agoraMs, estado), pedraDe(estado, e, quantidadeDaPedra));
       // Marco 44 (D-178): no escuro, o inimigo além da visão some.
-      const v = alfaNoEscuro(ctx, estado, estado.entidades.find((x) => x.id === idLocal), e);
+      const v = alfaNoEscuro(ctx, estado, buscarEntidade(estado, idLocal), e);
       const golpeado = reacoes.de(e.id, agoraMs);
       if (v >= 1 && !golpeado) return a;
       const comAlfa = v >= 1 ? a : a ? { ...a, alfa: (a.alfa ?? 1) * v } : { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0, alfa: v };

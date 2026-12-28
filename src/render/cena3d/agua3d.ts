@@ -4,6 +4,7 @@
 // todas, sem escrever profundidade.
 
 import * as THREE from 'three';
+import { parar } from './parados';
 import type { Fase } from '../../world/fase';
 import { tipoEm } from '../../world/fase';
 import { relevoDaFase } from '../relevo-tela';
@@ -76,7 +77,7 @@ export function criarAgua3d(pai: THREE.Object3D, fase: Fase, pxPorNivel: number)
   malha.onBeforeRender = () => {
     tempo.value = (performance.now() / 1000) % 10000;
   };
-  pai.add(malha);
+  pai.add(parar(malha));
   return {
     destruir: () => {
       pai.remove(malha);

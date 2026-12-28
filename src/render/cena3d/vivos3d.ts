@@ -545,6 +545,24 @@ export class Vivos3d implements PalcoDosVivos {
 
   /** Depois do desenho principal: os meio transparentes, a tinta e o piscar, cada um só com o próprio ator. */
   depoisDoQuadro(): void {
+    this.semRefazerMatrizes(() => { this.porCimaDoQuadro(); });
+  }
+
+  /**
+   * 27/12/2026 (D-257): os desenhos a mais do mesmo quadro acham todos no lugar em que o desenho principal os deixou; sem
+   * isto, o three refazia as matrizes da cena inteira em cada um.
+   */
+  private semRefazerMatrizes(desenhar: () => void): void {
+    const antes = this.cena.matrixWorldAutoUpdate;
+    this.cena.matrixWorldAutoUpdate = false;
+    try {
+      desenhar();
+    } finally {
+      this.cena.matrixWorldAutoUpdate = antes;
+    }
+  }
+
+  private porCimaDoQuadro(): void {
     for (const a of this.adiados) {
       a.ator.raiz.visible = true;
       this.comTranslucidos(a, () => {
@@ -699,7 +717,7 @@ export class Vivos3d implements PalcoDosVivos {
     // A peça que ainda compila ficou fora do quadro, e fica fora daqui também.
     this.esconder(a.programas.faltam);
     try {
-      this.contorno.comMarca(malhas, this.camera, () => { this.soEle(a.ator.raiz, this.camera, [this.contorno.tela, ...vestes]); });
+      this.contorno.comMarca(malhas, this.camera, () => { this.semRefazerMatrizes(() => { this.soEle(a.ator.raiz, this.camera, [this.contorno.tela, ...vestes]); }); });
     } finally {
       this.mostrarEscondidas();
     }

@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.25 · **Data:** 27/12/2026
+**Versão:** 2.26 · **Data:** 27/12/2026
 
 > **Histórico**
+> - **2.26 (27/12/2026)** — D-257. O jogo fica mais leve sem mudar o que se vê: o quadro da tela e o tique do servidor param de refazer contas cujo resultado é o mesmo.
 > - **2.25 (27/12/2026)** — D-256. Os cinco dragões de Filo refeitos no nível dos outros chefes, com pele contínua, asas articuladas e uma silhueta para cada dimensão. O menor passa de 0,87 para 2,4 células de altura.
 > - **2.24 (27/12/2026)** — D-255. As skills que voam nascem na mão, vergam no ar e cravam no alvo, na cena 3D: as comuns, as de livro, as fusões e a Lança Errante do Mago. A matéria que escapa do Mago encarnado também passa para o 3D. O rastro da postura Técnica fica transparente e ralo.
 > - **2.23 (26/12/2026)** — D-254. O efeito das posturas do Guerreiro dura 20 s e cada postura recarrega em 60 s. Os efeitos das posturas, das skills de classe, do Impulso e das marcas foram refeitos em 3D, o rastro da Técnica sai do corpo e fica no ar, e os botões das posturas seguem o desenho das outras skills.
@@ -7039,6 +7040,54 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-257 — O jogo mais leve sem mudar o que se vê (27/12/2026)
+
+**Pedido.** Procurar gargalos em todo lugar e deixar o jogo mais leve, sem que se perceba mudança.
+
+**O critério.** Só entrou o que dá o mesmo resultado com menos conta: índice por lugar, memória de um cálculo repetido e
+redesenho só do que mudou. Regra, número de balanceamento, qualidade e resolução não mudaram.
+
+**No servidor.**
+
+- O canal privado compara a mochila com a última enviada, em vez de virar texto a cada envio, e filtra as armadilhas do atlas
+  uma vez por transmissão, não por sessão (`arena/canal-privado.ts`).
+- As escadarias são achadas por célula (`mundo/escadas.ts`), e os fogos, por quadrados de 16 células
+  (`entities/luzes-do-lugar.ts`).
+- O estado público não copia o que seria apagado em seguida: a mochila, a memória da IA e as armadilhas.
+- Várias buscas passaram a conferir a distância antes das contas caras (traços, perigos, armadilhas, colisão).
+
+**Na tela.**
+
+- As barras e os anéis dos personagens só se redesenham quando mudam. O que anima (a aura do jogador, as brasas dos graus altos,
+  a conjuração, o nado) continua a cada quadro.
+- As malhas do corpo com os mesmos ossos dividem um esqueleto (`vivos/esqueletos.ts`).
+- O chão, o cenário, as construções e a raiz da cena 3D guardam a matriz (`cena3d/parados.ts`), e os desenhos a mais do mesmo
+  quadro não a refazem. Com a vista parada, o mapa de sombra só se refaz se algo que projeta sombra mudou.
+- O tamanho da tela não é mais perguntado ao navegador a cada quadro, e o dado troca a fonte uma vez por desenho. As duas
+  coisas obrigavam a página inteira a refazer layout ou estilos.
+
+**Medidas.** Antes e depois na mesma máquina (8 GB, Intel UHD), com 40 bots no servidor e, na tela, duas passadas de cada
+versão, intercaladas.
+
+| Medida | Antes | Depois |
+|---|---|---|
+| Tique do servidor, bots espalhados (média) | 34 a 39 ms | 24 a 28 ms |
+| Tique do servidor, bots juntos na Vila (média) | 16,1 ms | 6 a 7 ms |
+| Quadro na Vila, de dia, 20 monstros (mediana) | 28,7 a 32,3 ms | 17,2 a 17,3 ms |
+| Quadro na Vila (p95) | 57 a 63 ms | 42 a 44 ms |
+| Quadro no Bosque, luta com 40 monstros (mediana) | 93 a 100 ms | 56 a 64 ms |
+| Envios de textura por quadro na cena 3D, na Vila | 70 | 14 |
+
+Na carga do servidor, com relógio e sorteio fixos, tudo o que saiu para os 40 bots foi idêntico byte a byte nas duas versões.
+
+**Ficou de fora.**
+
+- O download inicial (o precache de 106 MB) espera uma decisão à parte.
+- Os monstros em placa seguem com um desenho cada. Juntá-los pede um atlas montado em tempo real, com risco de borda
+  visível, para cerca de um décimo das chamadas.
+- O cliente continua copiando o estado inteiro 20 vezes por segundo (cerca de 1 ms, 10% menos que antes): a previsão mexe nas
+  entidades, e dividir objetos com o estado do servidor esconderia erros.
 
 ## D-256 — Os dragões de Filo no nível dos outros chefes e maiores (27/12/2026)
 

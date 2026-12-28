@@ -9,6 +9,7 @@ import type { Fase } from '../../world/fase';
 import { pegadaDaPeca } from '../../world/pecas-de-descida';
 import { temPeca } from '../descidas-iso';
 import { montarPeca } from '../procedural/descidas';
+import { parar, pararTudo } from './parados';
 import type { FonteDeLuz } from './luz3d';
 import { unidadesPorNivel } from './escala';
 
@@ -22,7 +23,7 @@ export function criarDescidas3d(pai: THREE.Object3D, fase: Pick<Fase, 'escadaria
   const escadarias = (fase.escadarias ?? []).filter(temPeca);
   if (escadarias.length === 0) return null;
   const u = unidadesPorNivel(pxPorNivel);
-  const grupo = new THREE.Group();
+  const grupo = parar(new THREE.Group());
   grupo.name = 'descidas-3d';
   pai.add(grupo);
   const pendentes = escadarias.map(e => ({ e, ...pegadaDaPeca(e) }));
@@ -58,6 +59,7 @@ export function criarDescidas3d(pai: THREE.Object3D, fase: Pick<Fase, 'escadaria
     });
     for (const o of apagar) o.removeFromParent();
     grupo.add(m.grupo);
+    pararTudo(m.grupo);
     return true;
   };
   return {

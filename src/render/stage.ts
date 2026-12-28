@@ -100,6 +100,8 @@ export interface Palco {
   canvas: HTMLCanvasElement;
   largura: () => number;
   altura: () => number;
+  /** O tamanho (px CSS) do elemento em que o palco está, sem perguntar ao navegador a cada quadro. */
+  doHost: Readonly<{ largura: number; altura: number }>;
   aoRedimensionar: (fn: (largura: number, altura: number) => void) => void;
   renderizar: () => void;
   /** Marco 20: escala da resolução sobre o DPR (1 = nítido; 0,5 = metade dos pixels por lado). */
@@ -147,7 +149,13 @@ export async function criarPalco(host: HTMLElement, transparente = false): Promi
       for (const fn of ouvintes) fn(l, a);
     }, DEBOUNCE_RESIZE_MS);
   };
-  const observador = new ResizeObserver(redimensionar);
+  // 27/12/2026 (D-257): lido no meio do quadro, o tamanho do host obriga o navegador a refazer o layout da página.
+  const doHost = { largura: host.clientWidth, altura: host.clientHeight };
+  const observador = new ResizeObserver(() => {
+    doHost.largura = host.clientWidth;
+    doHost.altura = host.clientHeight;
+    redimensionar();
+  });
   observador.observe(host);
   window.addEventListener('resize', redimensionar);
   window.addEventListener('orientationchange', redimensionar);
@@ -170,6 +178,7 @@ export async function criarPalco(host: HTMLElement, transparente = false): Promi
     // Em px CSS, independentes do DPR.
     largura: () => app.screen.width,
     altura: () => app.screen.height,
+    doHost,
     aoRedimensionar: (fn) => ouvintes.push(fn),
     renderizar: () => {
       // No palco transparente o cenário vem da câmera Three e a interface fica intacta.

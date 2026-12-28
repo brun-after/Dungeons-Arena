@@ -26,6 +26,7 @@ import { retortaAtiva, SinaisDaRetorta } from './sinais-retorta';
 import { golpearComArma, repousarArma, type ArmaEmPe } from './manejo/golpe-com-a-arma';
 import { posarBracoDeApoio, animarEmpunhadura, faseDoGesto, gestoDoPedido, posarGesto } from './gesto-da-arma';
 import { abrirFolio } from './folio-equipado';
+import { dividirEsqueletos } from './esqueletos';
 import { clone as clonarComEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 import { posarNaSela } from './sela';
 import { golpesExtras, noEsqueletoDaBiblioteca, REACOES } from './golpes-extras';
@@ -78,6 +79,8 @@ export interface Ator {
   mixer: THREE.AnimationMixer;
   ossos: THREE.Bone[];
   esqueleto: THREE.Skeleton;
+  /** 27/12/2026 (D-257): os do corpo do modelo, um por conjunto de ossos (o de cima é o das peças vestidas). */
+  doModelo: readonly THREE.Skeleton[];
   roupa: string;
   extras: THREE.Object3D[];
   /** As armas em pé e o giro delas no corpo (refeito a cada quadro, depois da pose). */
@@ -309,6 +312,7 @@ export class ElencoVivo {
 
   novoAtor(base: Base): Ator {
     const raiz = clonarComEsqueleto(base.modelo);
+    const doModelo = dividirEsqueletos(raiz);
     raiz.scale.set(base.escala * base.largura, base.escala, base.escala * base.largura);
     const ossos = base.nomesDosOssos.map((n) => raiz.getObjectByName(n) as THREE.Bone);
     const mixer = new THREE.AnimationMixer(raiz);
@@ -324,7 +328,7 @@ export class ElencoVivo {
     this.cena.add(raiz);
     const originais = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
     for (const m of malhasDe(raiz)) originais.set(m, m.material);
-    return { base, raiz, mixer, ossos, esqueleto, roupa: '', bainha: null, extras: [], folios: [], emPe: [], originais, cobertas: new Map(), doCorpo: new Set(), vento: null, panos: [], vagas: 0 };
+    return { base, raiz, mixer, ossos, esqueleto, doModelo, roupa: '', bainha: null, extras: [], folios: [], emPe: [], originais, cobertas: new Map(), doCorpo: new Set(), vento: null, panos: [], vagas: 0 };
   }
 
   /** Veste as peças e as armas do pedido (só quando mudam). */
@@ -666,6 +670,7 @@ export class ElencoVivo {
     a.raiz.removeFromParent();
     for (const material of a.panos) material.dispose();
     a.esqueleto.dispose();
+    for (const e of a.doModelo) e.dispose();
   }
 
   destruir(): void {
