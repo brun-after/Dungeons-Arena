@@ -38,21 +38,6 @@ function mesa() {
 }
 
 describe('a fila única do preparo', () => {
-  it('divide o orçamento entre as câmeras e adapta as vagas sem descartar pedidos', () => {
-    const { fila, pedidos, quadros, alguem, pedir, acabar } = mesa();
-    quadros(4);
-    fila.preparo = PERFIS_PREPARO.baixo;
-    for (const nome of ['a', 'b', 'c']) pedir(alguem(2), nome, PACOTE.corpo);
-    fila.quadro(80, 1);
-    expect(pedidos).toEqual(['a']);
-    acabar('a');
-    fila.quadro(82, 1);
-    expect(pedidos).toEqual(['a']);
-    fila.preparo = PERFIS_PREPARO.alto;
-    fila.quadro(96, 2);
-    fila.quadro(112, 3);
-    expect(pedidos).toEqual(['a', 'b', 'c']);
-  });
   it('compila dois por vez, o corpo de todos antes da roupa, e quem está perto primeiro', () => {
     const { fila, pedidos, quadros, alguem, pedir, acabar } = mesa();
     quadros(4);
@@ -81,6 +66,22 @@ describe('a fila única do preparo', () => {
     quadros(2);
     expect(pedidos.at(-1)).toBe('brilho de longe');
     expect(fila.contagem()).toBe(1);
+  });
+
+  it('divide o orçamento entre as câmeras e adapta as vagas sem descartar pedidos', () => {
+    const { fila, pedidos, quadros, alguem, pedir, acabar } = mesa();
+    quadros(4);
+    fila.preparo = PERFIS_PREPARO.baixo;
+    for (const nome of ['a', 'b', 'c']) pedir(alguem(2), nome, PACOTE.corpo);
+    fila.quadro(80, 1);
+    expect(pedidos).toEqual(['a']);
+    acabar('a');
+    fila.quadro(82, 1);
+    expect(pedidos).toEqual(['a']);
+    fila.preparo = PERFIS_PREPARO.alto;
+    fila.quadro(96, 2);
+    fila.quadro(112, 3);
+    expect(pedidos).toEqual(['a', 'b', 'c']);
   });
 
   it('não anda no meio de um travamento, e volta a andar quando o jogo flui', () => {
