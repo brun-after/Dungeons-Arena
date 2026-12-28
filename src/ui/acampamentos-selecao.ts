@@ -7,8 +7,6 @@ import { t, type ChaveTexto } from '../i18n';
 import type { ResumoDoAcampamento } from '../mundo/resumo-acampamentos';
 import { SELOS } from '../mundo/selos';
 import { duracaoLegivel } from './tempo';
-import { BALANCE_PADRAO } from '../core/contexto';
-import { calendarioDasVilas } from '../mundo/calendario-vilas';
 import type { Reino } from '../mundo/reino';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string): HTMLElementTagNameMap[K] {
@@ -83,12 +81,10 @@ export function escolhaDeNascimento(
   reino: Reino,
   nomeDaVila: (id: string) => string,
   escolher: (destino: string) => void,
-  agora = Date.now() + (p.diferencaRelogioMs ?? 0),
 ): void {
   const d = dialogo('Onde ' + p.nome + ' vai nascer?');
   d.el.classList.add('escolha-nascimento');
   const lista = el('div', 'destinos-nascimento');
-  const { fechadas } = calendarioDasVilas(agora, reino, BALANCE_PADRAO.mundo.ciclo, BALANCE_PADRAO.mundo.calendarioVilas);
   function destino(valor: string, tipo: string, titulo: string, nome: string, estado: string, detalhe: string, alerta = false) {
     const card = el('button', 'destino-nascimento ' + tipo);
     card.type = 'button';
@@ -107,11 +103,10 @@ export function escolhaDeNascimento(
     return card;
   }
   function cidade(id: string, central: boolean) {
-    const fechada = fechadas.includes(id);
     destino(central ? 'centro' : 'vila', central ? 'centro' : 'vila',
       central ? 'Cidade central' + (p.vilaSalva === id ? ' · Último save' : '') : 'Última vila salva',
-      nomeDaVila(id), fechada ? 'Portões fechados hoje' : 'Portões abertos',
-      fechada ? 'Você chega do lado de fora, junto ao portão sul.' : 'Você chega perto da pedra de salvamento, dentro da cidade.', fechada);
+      nomeDaVila(id), central ? 'Sempre aberta · Entrada grátis' : 'Entrada por reputação',
+      central ? 'Você chega perto da pedra de salvamento.' : 'Com acesso livre, você chega à praça. Caso contrário, chega ao portão sul sem cobrança automática.');
   }
   cidade(reino.inicio, true);
   if (p.vilaSalva !== reino.inicio) cidade(p.vilaSalva, false);

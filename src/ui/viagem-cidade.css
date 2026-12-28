@@ -40,6 +40,8 @@ body:not(.toque) .cabecalho:has(.menu-suspenso.aberto) > .relogio-mundo {
 .destino-cidade p { margin:5px 0; text-align:left }
 .regiao-cidade { color:#ccdad5; font-size:.9rem }
 .distancia-cidade { font-weight:600; color:#a9e3c8 }
+.entrada-cidade { font-weight:600; color:#f3d29c }
+.relogio-mundo .ir-cidade { white-space:nowrap; padding:0 9px }
 .nivel-cidade { color:#fff1d9 }
 .viagem-cidade .acoes-slot { flex-wrap:wrap; margin-top:12px; gap:7px }
 .viagem-cidade .acoes-slot button { flex:1 1 150px; white-space:normal; min-height:42px }

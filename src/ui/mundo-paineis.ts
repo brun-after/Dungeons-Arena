@@ -390,6 +390,7 @@ export function abrirMapa(reino: Reino, lugar: string, historico: HistoricoMapa,
 /** O texto do aviso curto (o que não abre diálogo); null quando o aviso não é para a faixa de avisos. */
 export function textoDoAviso(a: AvisoDoMundo): string | null {
   switch (a.tipo) {
+    case 'perdaReputacao': return 'NPC morto em ' + a.regiao + ' · −1 reputação' + (a.vila ? ' em ' + a.vila : '');
     case 'encontroMissao': return `${a.nome} pede ajuda em ${a.regiao}. Há ${a.vagas} vaga(s) até ${new Date(a.ate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`;
     case 'salvo':
       return t('mundo.salvo');
@@ -398,6 +399,7 @@ export function textoDoAviso(a: AvisoDoMundo): string | null {
     case 'recompensa': {
       // Marco 30 (D-129): a recompensa da missão diz o ouro e a XP.
       const extras = [a.ouro ? t('mundo.quadro.ouro', { ouro: a.ouro }) : '', a.xp ? t('mundo.quadro.xp', { xp: a.xp }) : ''].filter((x) => x !== '');
+      if (a.reputacao) extras.push('+1 reputação em ' + a.reputacao);
       return extras.length > 0 ? t('mundo.recompensaCom', { nome: a.nome, extras: extras.join(' · ') }) : t('mundo.recompensa', { nome: a.nome });
     }
     case 'recusa':

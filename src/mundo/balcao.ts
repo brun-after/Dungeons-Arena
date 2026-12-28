@@ -7,6 +7,7 @@ import { fonteDeMissoesPerto } from './sala-viagem';
 // avisos. Tudo precisa do NPC perto (o banco abre em qualquer vila; o quadro só oferece as missões da sua vila,
 // mas entrega as de qualquer uma). Puro.
 
+import { regiaoDaMissao } from './reputacao';
 import { gerarContratos, type PapelDeEncontro } from './gerar-missoes';
 import type { RegiaoDoMundo } from './reino';
 import { horaDoMundo } from './ciclo';
@@ -63,9 +64,20 @@ export function missoesPorId(reino: Reino): ReadonlyMap<string, MissaoDoMundo> {
 
 function contratos(b: Balcao): MissaoDoMundo[] {
   if (!b.regiao || !b.fonte || (b.encontro && (b.encontro.ate <= b.agora || b.encontro.vagas <= 0))) return [];
-  return gerarContratos({ reino: b.reino, conteudo: b.ctx.conteudo, regiao: b.regiao, fonte: b.fonte,
+  const locais = gerarContratos({ reino: b.reino, conteudo: b.ctx.conteudo, regiao: b.regiao, fonte: b.fonte,
     janela: b.encontro?.janela ?? Math.floor(b.agora / 21_600_000), nivel: b.e.nivel,
     ...(b.encontro && { papel: b.encontro.papel }), ...(b.encontro?.protegido && { protegido: b.encontro.protegido.preset }) }, b.encontro ? 1 : 3);
+  // É possível ganhar reputação antes de pagar pela primeira visita.
+  if (b.fonte === b.reino.inicio && !b.encontro) {
+    for (const regiao of b.reino.regioes) {
+      if (!regiao.vila || regiao.id === b.reino.inicio) continue;
+      const patrulha = gerarContratos({ reino: b.reino, regiao, conteudo: b.ctx.conteudo, fonte: b.fonte,
+        janela: Math.floor(b.agora / 21_600_000), nivel: b.e.nivel }, 10)
+        .find(m => m.alvo.tipo === 'cacar' && m.alvo.regiao === regiao.id);
+      if (patrulha) locais.push({ ...patrulha, nome: 'Patrulha de ' + regiao.vila.nome });
+    }
+  }
+  return locais;
 }
 
 function ofertas(b: Balcao, geradas: readonly MissaoDoMundo[]): string[] {
@@ -154,6 +166,9 @@ export function atenderMissao(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'missao
       aceitou = true;
       const contrato = geradas.find(m => m.id === acao.id);
       const ativa = b.ficha.missoes.ativas.at(-1);
+      const missao = contrato ?? missoesPorId(b.reino).get(acao.id);
+      const regiao = missao && regiaoDaMissao(b.reino, missao, b.regiao?.id);
+      if (ativa && regiao) ativa.regiao = regiao;
       if (contrato && ativa) {
         Object.assign(ativa, { contrato, inicio: b.agora, quedas: 0 });
         b.encontro?.aceitar();
@@ -164,14 +179,26 @@ export function atenderMissao(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'missao
     const motivo = abandonarMissao(b.ficha, acao.id);
     if (motivo) recusar(b, motivo);
   } else {
+    const origem = b.ficha.missoes.ativas.find(a => a.id === acao.id)?.regiao;
     const r = entregarMissao(b.ficha, missoesPorId(b.reino), b.bolsa.mochila, acao.id, dia, b.fonte, b.agora);
     if (typeof r === 'string') {
       recusar(b, r);
     } else {
+      const regiao = regiaoDaMissao(b.reino, r, origem);
+      if (regiao) {
+        const reputacao = b.ficha.reputacao ??= {};
+        reputacao[regiao] = (reputacao[regiao] ?? 0) + 1;
+        // Fora de uma vila, a missão local pode reparar uma morte sem conceder desconto em dobro.
+        const dividas = b.ficha.penalidadesNpc;
+        if (dividas?.[regiao] && !b.reino.regioes.find(r => r.id === regiao)?.vila) {
+          dividas[regiao]--;
+          if (!dividas[regiao]) delete dividas[regiao];
+        }
+      }
       b.bolsa.ouro += r.recompensa.ouro;
       if (r.recompensa.xp > 0) b.darXp(r.recompensa.xp);
       for (const itemId of r.recompensa.itens) b.dar(itemId);
-      b.avisar({ tipo: 'recompensa', nome: r.nome, itens: [...r.recompensa.itens], ouro: r.recompensa.ouro, xp: r.recompensa.xp });
+      b.avisar({ tipo: 'recompensa', nome: r.nome, ...(regiao && { reputacao: b.reino.regioes.find(x => x.id === regiao)?.nome ?? regiao }), itens: [...r.recompensa.itens], ouro: r.recompensa.ouro, xp: r.recompensa.xp });
     }
   }
   b.avisar(avisoDoQuadro(b));

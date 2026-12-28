@@ -27,7 +27,8 @@ import { modoPorId } from '../../src/core/conteudo';
 import type { ContextoSimulacao } from '../../src/core/contexto';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { ticksDe } from '../../src/core/tempo';
-import { calendarioDaVila, duracaoDoCiclo } from '../../src/mundo/ciclo';
+import { rodadaDaPedra } from '../../src/mundo/calendario-vilas';
+import { duracaoDoCiclo } from '../../src/mundo/ciclo';
 import { montarAcampamento } from '../../src/mundo/acampamento';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { apagadaDeAcampamento, conferirAcampamentos, processarAcampamentos } from '../../src/mundo/acampamento';
@@ -330,11 +331,11 @@ describe('a fogueira de acampamento (D-178)', () => {
   });
 });
 
-it('abre durante um ciclo a cada onze amanheceres', () => {
+it('distribui a pedra de retorno a cada onze amanheceres', () => {
   const { ctx } = cena(), regras = ctx.balance.mundo.ciclo, dia = duracaoDoCiclo(regras);
-  for (let i = 1; i <= 10; i++) expect(calendarioDaVila(dia * i, regras).fechada).toBe(true);
-  expect(calendarioDaVila(11 * dia, regras).fechada).toBe(false);
-  expect(calendarioDaVila(12 * dia, regras).fechada).toBe(true);
+  for (let i = 1; i <= 10; i++) expect(rodadaDaPedra(dia * i, regras).distribuicao).toBe(false);
+  expect(rodadaDaPedra(11 * dia, regras).distribuicao).toBe(true);
+  expect(rodadaDaPedra(12 * dia, regras).distribuicao).toBe(false);
 });
 
 it('só saqueia depois da ruptura e renova o círculo no próximo dia', () => {

@@ -1,3 +1,4 @@
+import { nomeDaReputacao } from '../mundo/reputacao';
 // O diário das missões em andamento (04/12/2026). Abre de qualquer lugar do Mundo (a tecla do diário, J por
 // padrão): pede à sala a lista das aceitas (`{ a: 'missao', op: 'listar' }`) e mostra cada uma com o tipo, o que
 // falta, a barra de progresso, onde entregar e a recompensa. O progresso que chega pelos avisos `missao` redesenha
@@ -200,6 +201,8 @@ export function criarDiarioDeMissoes(o: OpcoesDoDiario): DiarioDeMissoes {
           el('span', undefined, t('diarioMissoes.recompensa', { ouro: m.recompensa.ouro, xp: m.recompensa.xp }) + (m.recompensa.itens.length ? ` · ${m.recompensa.itens.map((i) => itens.get(i)?.nome ?? i).join(', ')}` : '')),
         );
         li.append(topo, el('p', undefined, objetivo(m)));
+        const reputacao = nomeDaReputacao(o.reino, m, ativa.regiao);
+        if (reputacao) detalhes.append(el('p', 'detalhe-item', reputacao));
         if (m.texto) detalhes.append(el('p', 'detalhe-item', m.texto));
         if (m.amostra && !amostraOk) li.append(el('p', 'detalhe-item', t('diarioMissoes.amostra', { qtd: m.amostra.qtd, item: itens.get(m.amostra.itemId)?.nome ?? m.amostra.itemId })));
         if (!completa) detalhes.append(el('p', 'detalhe-item', ondeEntregar(m)));

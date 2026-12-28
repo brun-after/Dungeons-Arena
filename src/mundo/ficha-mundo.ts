@@ -37,6 +37,10 @@ const MAX_NOME = 24;
 
 import { lerSino, type RegistroSino } from './ultimo-sino';
 export interface FichaDoMundo {
+  reputacao?: Record<string, number>;
+  /** Mortes de NPCs ainda não reparadas, por região da vítima. */
+  penalidadesNpc?: Record<string, number>;
+  passesReais?: Record<string, number>;
   sino?: RegistroSino | undefined;
   mortesDungeon?: Record<string, number>;
   /** 08/11/2026 (D-138): quantas vezes o personagem derrubou o chefe de cada masmorra (o XP dele cai pela metade). */
@@ -71,6 +75,7 @@ export interface MissaoAtiva {
   inicio?: number;
   concluidaEm?: number;
   quedas?: number;
+  regiao?: string;
   id: string;
   progresso: number;
   /** O dia (desde a época, no relógio do servidor) em que foi aceita. */
@@ -92,12 +97,21 @@ function lerItens(v: unknown): ItemNaMochila[] {
 
 const inteiroNaoNegativo = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
 
+function lerContagens(v: unknown, locais: readonly { id: string }[]): Record<string, number> {
+  if (!ehObjeto(v)) return {};
+  return Object.fromEntries(locais.flatMap(({ id }) => {
+    const n = v[id];
+    return typeof n === 'number' && Number.isSafeInteger(n) && n > 0 ? [[id, n]] : [];
+  }));
+}
+
 function lerMissoes(v: unknown): FichaDoMundo['missoes'] {
   const o = ehObjeto(v) ? v : {};
   const ativas: MissaoAtiva[] = [];
   for (const x of Array.isArray(o.ativas) ? o.ativas.slice(0, MAX_MISSOES) : []) {
     if (!ehObjeto(x) || typeof x.id !== 'string') continue;
     const ativa: MissaoAtiva = { id: x.id, progresso: inteiroNaoNegativo(x.progresso), dia: inteiroNaoNegativo(x.dia) };
+    if (typeof x.regiao === 'string') ativa.regiao = x.regiao;
     if (x.contrato) {
       const leitor = new Leitor('contrato');
       const contrato = lerMissaoDoMundo(leitor, x.contrato);
@@ -229,6 +243,9 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
     portalLivreEm: typeof v.portalLivreEm === 'number' && Number.isFinite(v.portalLivreEm) ? v.portalLivreEm : 0,
     banco: { itens: lerItens(ehObjeto(v.banco) ? v.banco.itens : null), ouro: inteiroNaoNegativo(ehObjeto(v.banco) ? v.banco.ouro : 0) },
     missoes: lerMissoes(v.missoes),
+    reputacao: lerContagens(v.reputacao, reino.regioes),
+    penalidadesNpc: lerContagens(v.penalidadesNpc, reino.regioes),
+    passesReais: lerContagens(v.passesReais, reino.territorios ?? [reino]),
     ...(Array.isArray(v.resgates) && { resgates: v.resgates.flatMap(r => {
       if (!ehObjeto(r) || typeof r.id !== 'string' || !r.id.startsWith('saque-') || typeof r.origem !== 'string'
         || typeof r.invasor !== 'string' || typeof r.destino !== 'string' || typeof r.chefe !== 'string'

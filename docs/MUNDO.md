@@ -480,12 +480,24 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
   Madeira antiga, minério de ferro e cristal arcano reforçam a resistência das defesas.
 - **Caça noturna.** Vampiros e esqueletos andam pela noite, e o quadro da taverna tem missões só da noite. De dia, os
   covis e os monstros da noite dormem: chegue de surpresa.
-- **As vilas e o renascimento.** Cada cidade abre os portões num dia de cada onze, e as cidades abrem em dias
-  diferentes (14/12/2026, D-229). O relógio do Mundo diz as abertas hoje e a próxima; o portal marca as fechadas, e a
-  viagem até uma delas chega no portão sul. Ao entrar no jogo, escolha nascer na cidade do centro, na vila salva ou
-  num acampamento. Cada personagem recebe uma Pedra de retorno por abertura, com crédito das aberturas
-  pendentes ao voltar ao jogo. Só as vilas têm pedras de salvamento. Ao morrer, escolha seu acampamento pela região
-  ou a última vila salva. Com portões abertos, a chegada à vila é na praça. Com portões fechados, é no portão sul.
+- **Entrada nas vilas.** A Vila do Centro fica sempre aberta e gratuita. Nas demais, cada visita custa
+  50 de ouro menos 10 por missão entregue para aquela região. Com saldo de cinco pontos de reputação, a entrada é gratuita.
+  O botão Cidades mostra a reputação e a taxa. Pague junto ao muro para liberar a visita até se afastar
+  mais de cinco células dele pelo lado de fora, morrer ou deixar a sala. Viagem e entrada têm custos separados.
+- **Reputação por personagem.** A taverna central oferece patrulhas de todas as outras cidades.
+  Caças regionais, escoltas, covis e masmorras contam para a região do objetivo. As demais missões
+  contam para a região de quem fez o pedido. O crédito acontece uma vez, na entrega.
+- **NPCs em PvP livre.** Matar um viajante, refugiado ou protegido de escolta em região de PvP livre
+  tira um ponto do responsável pelo golpe final, inclusive quando uma invocação ou criatura dele ataca.
+  A penalidade fica na região da vítima e aumenta em 10 de ouro a tarifa da vila paga mais próxima
+  por estrada no mesmo reino. Em empate, vale a primeira do catálogo. Uma missão nessa região sem vila
+  repara um ponto. Missões da vila continuam somando reputação. A central e o passe ativo mantêm a isenção.
+- **Passe do reino.** Quem participa da vitória final de O Último Sino com dano ou cura e termina vivo
+  no campo recebe entrada livre no Reino Central por 365 ciclos completos de dia e noite, a partir da vitória.
+  Nova vitória renova o prazo. A reputação continua contando e volta a determinar a taxa quando o passe acaba.
+- **Renascimento.** Escolha a Vila do Centro, a última vila salva ou um acampamento.
+  O acesso livre leva à praça. Quem precisa pagar chega ao portão sul sem desconto automático de ouro.
+  A distribuição de Pedras de retorno continua a cada onze dias do jogo, inclusive com crédito das rodadas pendentes.
   Monstros ficam a mais de oito células desse ponto. Quem nasce ali permanece protegido até atacar ou se afastar
   mais de dez células.
 - **Os elementos.** Sombra e gelo ficam mais fortes à noite; luz e fogo, de dia.

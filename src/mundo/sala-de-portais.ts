@@ -1,5 +1,8 @@
 // 17/12/2026. A sala valida o Portal temporário pela região do personagem. O registro e a
 // sincronização no chão usam a sala de cada ponta, que no Mundo contínuo é o atlas inteiro.
+import { distanciaAoMuro, pontoDoPortao, portoesFechados } from '../world/refugio';
+import { pvpEm } from '../modos/regras-por-zona';
+import { entradaVila, vilaResponsavel } from './reputacao';
 import { mediasRegionais, type MediaRegional } from './viagem-cidade';
 import type { Sessao } from '../arena/sala';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
@@ -7,7 +10,7 @@ import type { Celula } from '../core/comandos';
 import { vivo, type Entidade } from '../entities/entidade';
 import { RetornosDaSala } from './retorno';
 import { resumoDosAcampamentos } from './painel-acampamentos';
-import { descobrir, fichaAtualizada } from './ficha-mundo';
+import { descobrir, fichaAtualizada, type FichaDoMundo } from './ficha-mundo';
 import { estruturaDoDestino } from './reino';
 import { instanciaDaEntrada } from './escadas';
 import { idDoLugar } from './lugares';
@@ -21,6 +24,78 @@ export const PERGAMINHO_RETORNO = 'pergaminho_retorno';
 export abstract class SalaDePortais extends SalaDeDesafios {
   protected readonly retornos = new RetornosDaSala();
   private readonly portais = this.opcoesMundo.portais ?? new PortaisTemporarios();
+
+  protected cobraEntrada(ficha: FichaDoMundo, regiao: string): boolean {
+    return entradaVila(this.reino, regiao, ficha, this.opcoesMundo.agora(), this.ctx.balance.mundo).ouro > 0;
+  }
+
+  protected chegadaDaCidade(ponto: Celula | null, ficha?: FichaDoMundo, visita?: string): Celula | null {
+    if (!ponto) return ponto;
+    const v = this.ctx.fase.refugios?.find(r => r.vila && Math.hypot(r.x - ponto.x, r.y - ponto.y) <= r.raio);
+    if (!v?.regiao || v.regiao === visita) return ponto;
+    return (ficha ? this.cobraEntrada(ficha, v.regiao) : portoesFechados(this.ctx, v)) ? pontoDoPortao(v) : ponto;
+  }
+
+  protected protegerChegada(e: Entidade, c: Celula): void {
+    delete e.nascimentoNoPortao;
+    if (this.ctx.fase.refugios?.some(r => r.vila && portoesFechados(this.ctx, r) && pontoDoPortao(r).x === c.x && pontoDoPortao(r).y === c.y)) e.nascimentoNoPortao = { ...c };
+  }
+
+  protected registrarMorteNpc(npc: { autor: string; x: number; y: number }): void {
+    if (!pvpEm(this.ctx.modo, npc)) return;
+    const r = this.regiaoDe(npc);
+    const p = this.presencas.get(npc.autor);
+    if (!r || !p || !this.reino.perigos[r.perigo].pvp) return;
+    const dividas = p.ficha.penalidadesNpc ??= {};
+    dividas[r.id] = (dividas[r.id] ?? 0) + 1;
+    const s = this.sessaoDaEntidade(npc.autor);
+    if (!s) return;
+    const id = vilaResponsavel(this.reino, r.id);
+    const vila = this.reino.regioes.find(g => g.id === id)?.vila?.nome;
+    this.avisar(s, { tipo: 'perdaReputacao', regiao: r.nome, ...(vila && { vila }) });
+    this.informarVilas(s, p);
+  }
+
+  protected informarVilas(s: Sessao, p: Presenca): void {
+    const agora = this.opcoesMundo.agora();
+    const entradas = this.reino.regioes.filter(r => r.vila).map(r =>
+      entradaVila(this.reino, r.id, p.ficha, agora, this.ctx.balance.mundo, p.visita));
+    this.portoesPorJogador.set(s.entidadeId, entradas.filter(a => a.ouro > 0).map(a => a.regiao));
+    p.proximoVencimento = Math.min(...entradas.flatMap(a => a.passeAte ? [a.passeAte] : []));
+    p.passes = p.ficha.passesReais;
+    this.avisar(s, { tipo: 'acessoVilas', entradas });
+  }
+
+  protected pagarEntrada(s: Sessao, e: Entidade, p: Presenca, regiao: string, oferta: number): void {
+    const v = this.ctx.fase.refugios?.find(r => r.vila && r.regiao === regiao);
+    if (!vivo(e) || !e.bolsa || !v || Math.abs(distanciaAoMuro(v, e.px, e.py)) > 5) {
+      this.avisar(s, { tipo: 'recusa', motivo: 'longe' });
+      return;
+    }
+    const { ouro } = entradaVila(this.reino, regiao, p.ficha, this.opcoesMundo.agora(), this.ctx.balance.mundo, p.visita);
+    if (ouro !== oferta || !ouro) { this.informarVilas(s, p); return; }
+    if (e.bolsa.ouro < ouro) { this.avisar(s, { tipo: 'recusa', motivo: 'sem_ouro' }); return; }
+    e.bolsa.ouro -= ouro;
+    p.visita = regiao;
+    this.informarVilas(s, p);
+  }
+
+  protected conferirVilas(s: Sessao, e: Entidade, p: Presenca): void {
+    const visita = p.visita;
+    const venceu = p.proximoVencimento !== Infinity && (p.proximoVencimento ?? 0) <= this.opcoesMundo.agora();
+    const recebeu = p.passes !== p.ficha.passesReais;
+    if (recebeu) this.avisar(s, { tipo: 'recompensa', nome: 'Passe livre no reino por 365 dias do jogo', itens: [] });
+    for (const v of this.ctx.fase.refugios ?? []) {
+      if (!v.vila || !v.regiao) continue;
+      if (visita === v.regiao && (e.morto || distanciaAoMuro(v, e.px, e.py) > 5)) delete p.visita;
+      if (Math.abs(e.px - v.x) > v.raio || Math.abs(e.py - v.y) > v.raio || e.morto) continue;
+      if (distanciaAoMuro(v, e.px, e.py) >= -1.5) continue;
+      // Quem já entrou pode terminar a visita. Saltos e deslocamentos instantâneos também respeitam o muro.
+      if (venceu && !this.portoesPorJogador.get(e.id)?.includes(v.regiao) && this.cobraEntrada(p.ficha, v.regiao)) p.visita = v.regiao;
+      if (!recebeu && this.portoesPorJogador.get(e.id)?.includes(v.regiao)) this.levar(e, pontoDoPortao(v));
+    }
+    if (visita !== p.visita || venceu || recebeu) this.informarVilas(s, p);
+  }
 
   private ultimaConsulta: { ate: number; medias: MediaRegional[] } | undefined;
 
@@ -79,8 +154,9 @@ export abstract class SalaDePortais extends SalaDeDesafios {
   }
 
   /** A ponta fica nas coordenadas da sala que a recebe. No Mundo contínuo, essa sala é o atlas inteiro. */
-  protected destinoDoPortal(destino: PontaDoPortal): PontaDoPortal | null {
-    return destino;
+  protected destinoDoPortal(destino: PontaDoPortal, p: Presenca): PontaDoPortal | null {
+    if (destino.lugar !== this.idLugar) return destino;
+    return { ...destino, ...this.chegadaDaCidade(destino, p.ficha, p.visita) };
   }
 
   protected abrirPortal(s: Sessao, e: Entidade, p: Presenca, destino: PontaDoPortal): void {
@@ -91,7 +167,7 @@ export abstract class SalaDePortais extends SalaDeDesafios {
     const entrada = destino.lugar.startsWith('regiao:') ? null : estruturaDoDestino(this.reino, destino.lugar.split(':')[1] ?? '');
     if (!entrada && !destino.lugar.startsWith('regiao:')) { this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' }); return; }
     const instancia = entrada && instanciaDaEntrada(entrada.estrutura, p, this.estado.tick);
-    const ponta = entrada ? { ...destino, entrada: true, ...(instancia && { instancia }) } : this.destinoDoPortal(destino);
+    const ponta = entrada ? { ...destino, entrada: true, ...(instancia && { instancia }) } : this.destinoDoPortal(destino, p);
     if (!ponta) { this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' }); return; }
     gastarPortal(e);
     const fim = this.opcoesMundo.agora() + this.ctx.balance.mundo.portalTemporario.duracaoS * 1000;
@@ -110,7 +186,7 @@ export abstract class SalaDePortais extends SalaDeDesafios {
     if (typeof alvo === 'string') { this.avisar(s, { tipo: 'recusa', motivo: alvo }); return; }
     if (alvo.lugar === this.idLugar) {
       const ponto = celulaDoPortal(this.ctx, alvo);
-      const chegada = this.chegadaDaCidade(ponto) ?? ponto;
+      const chegada = this.chegadaDaCidade(ponto, p.ficha, p.visita) ?? ponto;
       this.levar(e, chegada);
       this.protegerChegada(e, chegada);
       return;

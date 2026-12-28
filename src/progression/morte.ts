@@ -40,7 +40,7 @@ import { ticksDe } from '../core/tempo';
 import { posicionar, vivo, type Entidade } from '../entities/entidade';
 import { criarInimigo } from '../entities/fabrica';
 import { aleatorio, inteiro, proximoU32, criarRng, hashTexto } from '../core/rng';
-import { abateDeNpc } from '../entities/npc-aliado';
+import { abateDeNpc, ehNpcAliado } from '../entities/npc-aliado';
 import { definicaoDe } from '../combat/compilar-habilidade';
 import type { Elemento } from '../combat/elementos';
 import { idGerada } from '../combat/chave-habilidade';
@@ -188,10 +188,15 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       const jogador = buscarEntidade(estado, autor);
       if (jogador?.bolsa) registrarEncontro(estado, ctx, jogador, e, saida);
     }
+    // Capture o NPC e o responsável antes de remover as entidades. A escolta pode sumir no mesmo tick.
+    const npc = ctx.modo.id === 'mundo' && !e.arvore && !e.abatidoPorSelo && autor &&
+      (ehNpcAliado(estado, e) || (e.invocacao?.comportamento === 'escoltado' && !e.invocacao.cargueiro)) &&
+      buscarEntidade(estado, autor)?.bolsa ? { autor, x: e.x, y: e.y } : undefined;
     // O diário também precisa da espécie depois da remoção na campanha e nos
     // encontros de árvores. As coordenadas continuam exclusivas dos desafios do Mundo.
     const registrar = abate || ((e.equipe === 'inimigos' || e.arvore) && especieInspecionavel(ctx, e));
     saida.push({ t: 'morreu', tick: estado.tick, id: e.id, porId: porId?.id ?? null,
+      ...(npc && { npc }),
       ...(registrar && { preset: e.preset, ...(e.arquetipo === 'boss' && { chefe: true }), ...(autor && { creditado: autor }) }),
       ...(abate && { x: e.x, y: e.y }) });
     // Marco 48 (20/11/2026, D-193): quem morre queimando passa o fogo aos vizinhos.

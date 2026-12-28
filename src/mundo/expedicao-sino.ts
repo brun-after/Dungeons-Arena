@@ -1,3 +1,4 @@
+import { concederPasse } from './reputacao';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { ContextoSimulacao } from '../core/contexto';
 import { ticksDe } from '../core/tempo';
@@ -242,9 +243,15 @@ export class FrenteSino {
             // Ativar o objetivo local conta para a presença, mas não concede ouro.
             ex.concluir(new Set([...b.creditos,b.convocante]),b.auxiliar);
             this.batalha=null;
-            if(b.marco.chefe==='sino_vaelthor'&&ex.concluida)for(const {e,p} of presentes)if(b.creditos.has(p.identidade)&&p.ficha.sino?.ativo && !p.ficha.sino.premio && e.bolsa){
-              e.bolsa.ouro+=c.ctx.balance.mundo.sino.ouro;
-              p.ficha.sino.premio=true;
+            if (b.marco.chefe === 'sino_vaelthor' && ex.concluida) {
+              for (const { e, p } of presentes) {
+                if (!b.creditos.has(p.identidade) || !p.ficha.sino?.ativo || !e.bolsa) continue;
+                concederPasse(p.ficha, 'reino_central', ex.agora(), c.ctx.balance.mundo.ciclo);
+                if (!p.ficha.sino.premio) {
+                  e.bolsa.ouro += c.ctx.balance.mundo.sino.ouro;
+                  p.ficha.sino.premio = true;
+                }
+              }
             }
           }
         }

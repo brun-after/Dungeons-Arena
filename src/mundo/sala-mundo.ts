@@ -90,6 +90,9 @@ export type { PendenciaDoMundo, ResultadoDoMercado } from './pendencias';
 const CONFERIR_EVENTO_TICKS = 60;
 const ID_MERCADOR_ERRANTE = 'evento-mercador';
 export interface Presenca {
+  visita?: string;
+  passes?: Record<string, number> | undefined;
+  proximoVencimento?: number;
   interlocutor?: string;
   identidade: string;
   ficha: FichaDoMundo;
@@ -180,7 +183,7 @@ export class SalaMundo extends SalaDeSaidas {
     if (e.bolsa && this.lugar.tipo === 'masmorra') e.bolsa.dungeonChefe = { preset: this.lugar.masmorra.boss, vezes: reserva.ficha.chefesDungeon?.[this.lugar.masmorra.id] ?? 0 };
     else if (e.bolsa) delete e.bolsa.dungeonChefe;
     e.equipe = equipeDeEntrada(this.ctx.modo, jogadorId, this.estado);
-    const origem = this.chegadaDaCidade(reserva.chegada ?? chegadaNaPedra(this.exterior)) ?? this.ctx.fase.spawns[0] ?? { x: 1, y: 1 };
+    const origem = this.chegadaDaCidade(reserva.chegada ?? chegadaNaPedra(this.exterior), reserva.ficha) ?? this.ctx.fase.spawns[0] ?? { x: 1, y: 1 };
     this.protegerChegada(e, origem);
     colocarEm(e, celulaDeEntrada(this.estado, this.ctx, e, origem));
     this.estado.entidades.push(e);
@@ -211,6 +214,7 @@ export class SalaMundo extends SalaDeSaidas {
       this.aventureiros.set(s.entidadeId,j);
       if(j.central()) this.frente.informar(this.cenaSino(),j);
     }
+    this.informarVilas(s, p);
     this.avisar(s, { tipo: 'calendario', agora: this.opcoesMundo.agora() });
     this.avisarAcampamentos(s, p);
     const aqui = this.descreverLugar(buscarEntidade(this.estado, s.entidadeId));
@@ -233,6 +237,7 @@ export class SalaMundo extends SalaDeSaidas {
     this.aventureiros.delete(s.entidadeId);
     this.cargueiros.dispensar(this.estado, s.entidadeId);
     this.caixaSelecionada.delete(s.entidadeId);
+    this.portoesPorJogador.delete(s.entidadeId);
     this.presencas.delete(s.entidadeId);
     if (this.despedidos.delete(s.sessaoId) || !p) return;
     // Saiu do jogo (sem troca): a progressão fica; a posição volta à vila salva na próxima entrada.
@@ -257,6 +262,7 @@ export class SalaMundo extends SalaDeSaidas {
       const e = buscarEntidade(this.estado, s.entidadeId);
       const p = this.presencas.get(s.entidadeId);
       if (!e || !p) continue;
+      this.conferirVilas(s, e, p);
       this.conferirSono(e);
       if (e.nascimentoNoPortao && (Math.hypot(e.px - e.nascimentoNoPortao.x, e.py - e.nascimentoNoPortao.y) > 10 || this.eventosDoTick.some(ev => (ev.t === 'impacto' && ev.fonteId === e.id && ev.alvoId !== e.id) || (ev.t === 'acaoIniciada' && ev.atorId === e.id && ev.alvoId !== null && ev.alvoId !== e.id && resolverHabilidade(this.ctx, ev.chave)?.politicaAlvo === 'hostil')))) delete e.nascimentoNoPortao;
       if (this.estado.tick % CONFERIR_EVENTO_TICKS === 0 && !e.morto) this.pedraDaAbertura(e, p.ficha);
@@ -434,7 +440,6 @@ export class SalaMundo extends SalaDeSaidas {
     if (this.despedidos.has(s.sessaoId) || this.pendencias.some((x) => x.tipo === 'trocar' && x.sessaoId === s.sessaoId)) return;
     this.pendencias.push(pendenciaDeTroca(this.estado, buscarEntidade(this.estado, s.entidadeId), { identidade: p.identidade, sessaoId: s.sessaoId, ficha: p.ficha, destino, chegada, instancia })); // D-169
   }
-
   private pertoDe(e: Entidade, tipo: string): boolean {
     const alcance = this.ctx.balance.economia.alcanceInteracao;
     return this.estado.objetos.some((o) => o.tipo === tipo && Math.max(Math.abs(o.x - e.x), Math.abs(o.y - e.y)) <= alcance);
@@ -453,7 +458,6 @@ export class SalaMundo extends SalaDeSaidas {
     const regras = this.ctx.balance.mundo.portal;
     return regras.ouroBase + regras.ouroPorRegiao * distancia;
   }
-
   protected sessaoDaEntidade(id: EntidadeId): Sessao | undefined {
     return [...this.sessoes.values()].find((s) => s.entidadeId === id);
   }
@@ -469,7 +473,8 @@ export class SalaMundo extends SalaDeSaidas {
       if (ev.t === 'impacto' && ev.dano > 0) this.encontros.interromperPacto(this.estado, ev.alvoId);
       this.frente.evento(this.estado,ev);
       if (ev.t === 'morreu' && ev.id.startsWith('sino-')) this.frente.morte(ev.id);
-      if (ev.t === 'morreu') this.aoMorrer(ev.id, ev.porId, ev.preset, ev.x, ev.y);
+      if (ev.t === 'morreu' && ev.npc) this.registrarMorteNpc(ev.npc);
+      else if (ev.t === 'morreu') this.aoMorrer(ev.id, ev.porId, ev.preset, ev.x, ev.y);
     }
     this.registrarAcampamentosDoTick(); // Marco 44 (15/11/2026, D-178): a fogueira acesa vai para a ficha do dono
   }
@@ -480,12 +485,12 @@ export class SalaMundo extends SalaDeSaidas {
     const e = buscarEntidade(this.estado, entidadeId);
     if (!s || !p || !e) return;
     const regiao = this.regiaoDe(e);
-    if (tipo === 'pedra_save' && regiao?.vila && !this.ctx.modo.vilasFechadas?.includes(regiao.id)) {
+    if (tipo === 'pedra_save' && regiao?.vila && !this.portoesPorJogador.get(e.id)?.includes(regiao.id)) {
       p.ficha.vilaSalva = regiao.id;
       this.pendencias.push({ tipo: 'gravar', identidade: p.identidade, ficha: p.ficha });
       this.avisar(s, { tipo: 'salvo', vila: regiao.id });
     } else if (tipo === 'pedra_portal') {
-      const destinos = destinosDosPortais(this.reino, regiao?.id, p.ficha.descobertas, this.ctx.modo.vilasFechadas ?? [], r => this.custoDoPortal(r, e));
+      const destinos = destinosDosPortais(this.reino, regiao?.id, p.ficha.descobertas, this.portoesPorJogador.get(e.id) ?? [], r => this.custoDoPortal(r, e));
       for (const d of destinos) if (this.cidadeDeRetorno(p, d.regiao)) d.aceitaPedra = true;
       const temPergaminho = e.bolsa?.mochila.some((m) => m.itemId === PERGAMINHO_RETORNO) ?? false;
       this.avisar(s, { tipo: 'portais', destinos, livreEm: p.ficha.portalLivreEm, temPergaminho });
@@ -537,12 +542,11 @@ export class SalaMundo extends SalaDeSaidas {
       ondeRenascer(p.ficha, p.renascerEm, this.opcoesMundo.agora(), this.hospedeiro(p.ficha));
     p.renascerEm = undefined;
     if (d.regiao === aqui) {
-      const alvo = d.chegada ?? this.chegadaDaCidade(chegadaNaPedra(this.exterior));
+      const alvo = this.chegadaDaCidade(d.chegada ?? chegadaNaPedra(this.exterior), p.ficha);
       if (alvo) { colocarEm(e, celulaDeEntrada(this.estado, this.ctx, e, alvo)); this.protegerChegada(e, alvo); }
     }
     return d.regiao === aqui ? false : (this.trocar(s, p, `regiao:${d.regiao}`, d.chegada, null), true);
   }
-
   /** D-169: no meio da passagem, vai à vizinha no mesmo ponto; ao entrar nela, pede a sala de lá pronta. */
   private conferirBorda(s: Sessao, e: Entidade, p: Presenca): boolean {
     if (!this.exterior || this.lugar.tipo !== 'regiao') return false;
@@ -553,7 +557,6 @@ export class SalaMundo extends SalaDeSaidas {
     if (t) this.trocar(s, p, `regiao:${t.destino.id}`, t.chegada, null);
     return t !== null;
   }
-
   /** Marco 57 (28/11/2026, D-210): as escadarias; quem pisa no fim troca de lugar e leva o grupo perto (mundo/escadas.ts). */
   private conferirEscadas(s: Sessao, e: Entidade, p: Presenca): void {
     if (this.despedidos.has(s.sessaoId)) return;
@@ -568,13 +571,11 @@ export class SalaMundo extends SalaDeSaidas {
       this.trocar(j.s, j.p, passo.destino, passo.chegada, instancia);
     }
   }
-
   private dar(e: Entidade, itemId: string): void {
     const item = this.ctx.conteudo.itens.get(itemId);
     if (!item || !e.bolsa) return;
     if (!guardarItem(e.bolsa, item, 1, this.ctx.balance.inventario)) largarPerto(this.ctx, e.x, e.y, (x, y) => largarItem(this.estado, itemId, x, y, []));
   }
-
   private recompensar(s: Sessao, e: Entidade, p: Presenca, nome: string, id: string, itens: readonly string[], recargaH: number): void {
     const agora = this.opcoesMundo.agora();
     this.progredir(s, p, { tipo: 'masmorra', masmorra: id });
@@ -586,14 +587,12 @@ export class SalaMundo extends SalaDeSaidas {
     p.ficha.recargas[id] = agora + recargaH * 3_600_000;
     this.avisar(s, { tipo: 'recompensa', nome, itens: [...itens] });
   }
-
   /** No tique do golpe fatal o chefe já saiu do estado. A saída identifica o
    * guardião mesmo nesse caso e o prazo de retorno independe de quem o matou. */
   private chefeDoCovil(id: EntidadeId): boolean {
     const indice = this.ctx.fase.portaSaida?.bossIndice;
     return this.lugar.tipo === 'covil' && indice !== undefined && id === idDoInimigo(indice);
   }
-
   private anotarDano(fonteId: EntidadeId, alvoId: EntidadeId, dano: number): void {
     if (dano <= 0 || !this.chefeDoCovil(alvoId)) return;
     // A invocação conta para o dono.
@@ -637,6 +636,7 @@ export class SalaMundo extends SalaDeSaidas {
     const b = this.balcao(s, e, p);
     switch (acao.a) {
       case 'sino':this.acaoSino(s,p,acao);break;
+      case 'entrarVila': this.pagarEntrada(s, e, p, acao.regiao, acao.ouro); break;
       case 'cargueiro': if (b) this.cargueiros.atender(this.estado, b, acao); break;
       case 'acampar':
       case 'manter':
@@ -648,6 +648,7 @@ export class SalaMundo extends SalaDeSaidas {
           const ator = b.encontro?.protegido;
           this.escoltas.garantir(this.estado, this.ctx, e, p.ficha, missoesPorId(this.reino), ator && acao.op === 'aceitar' ? { missao: acao.id, ator } : undefined);
         }
+        if (acao.op === 'entregar') this.informarVilas(s, p);
         if (acao.op === 'abandonar') this.escoltas.dispensar(this.estado, e.id, acao.id);
         break;
       case 'banco':
