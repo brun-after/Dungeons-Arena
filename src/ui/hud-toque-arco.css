@@ -188,6 +188,9 @@ body.toque-arco.toque .status-jogador {
   right: calc(var(--arco-lado) + var(--arco-borda) + 64px + var(--seguro-dir));
   bottom: calc(var(--arco-base) + var(--seguro-base));
   max-width: 330px;
+  box-sizing: border-box;
+  /* As poções pousam no fim da fileira dos efeitos: ela quebra antes delas, e as barras seguem até a ponta. */
+  padding-right: var(--pocoes, 0px);
   margin-left: auto;
   display: flex;
   flex-flow: row wrap;
@@ -198,10 +201,10 @@ body.toque-arco .status-jogador > :not(.barras) { order: -1; }
 body.toque-arco .status-jogador .numeros-vida { display: none; }
 body.toque-arco.toque .status-jogador .barras {
   zoom: 1;
-  flex: 1 0 100%;
+  flex: 0 0 calc(100% + var(--pocoes, 0px));
   box-sizing: border-box;
   gap: 3px;
-  margin: 0;
+  margin: 0 calc(-1 * var(--pocoes, 0px)) 0 0;
   padding: 0;
   border: 0;
   background: none;
@@ -259,6 +262,9 @@ body.toque-arco.toque .barras .barra.xp::after {
   text-shadow: var(--arco-sombra);
 }
 
+body.toque-arco:has(.barra-consumiveis > :nth-child(1)) { --pocoes: 54px; }
+body.toque-arco:has(.barra-consumiveis > :nth-child(2)) { --pocoes: 106px; }
+body.toque-arco:has(.barra-consumiveis > :nth-child(3)) { --pocoes: 160px; }
 /* As poções: medalhões ao lado do alvo, logo acima da vida; com muitas, a fila corre para o lado. */
 body.toque-arco.toque .cabecalho .atalhos-topo .barra-consumiveis {
   position: fixed;
@@ -277,6 +283,10 @@ body.toque-arco.toque .cabecalho .atalhos-topo .barra-consumiveis {
   touch-action: pan-x;
   background: none;
   opacity: 1;
+}
+@media (max-width: 700px) {
+  body.toque-arco.toque .cabecalho .atalhos-topo .barra-consumiveis { max-width: 106px; }
+  body.toque-arco:has(.barra-consumiveis > :nth-child(3)) { --pocoes: 106px; }
 }
 body.toque-arco.toque .atalhos-topo .botao-consumivel {
   width: 46px;
@@ -467,7 +477,9 @@ body.toque-arco.toque .log-combate { left: calc(190px + var(--seguro-esq)); }
     right: calc(12px + var(--seguro-dir));
     bottom: calc(var(--arco-lado) + 80px + var(--seguro-base));
     max-width: none;
+    padding-right: 0;
   }
+  body.toque-arco.toque .status-jogador .barras { flex-basis: 100%; margin-right: 0; }
   body.toque-arco.toque .coluna.esquerda { flex-direction: column-reverse; align-items: flex-start; }
   body.toque-arco.toque .botao-acao.centralizar { align-self: flex-start; margin: 0 0 4px; }
 }
