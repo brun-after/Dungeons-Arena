@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.53 · **Data:** 28/12/2026
+**Versão:** 0.54 · **Data:** 28/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -218,6 +218,9 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   por `aplicarInterfaceDeToque` (`ui/interface-toque.ts`). Os botões são os mesmos da clássica: nada se remonta, e nenhum seletor de lá
   pode alcançar a clássica. Botão novo do HUD no toque entra nas duas; menu no alto ganha a gravura por `medalhaoNoArco`. Conferir em
   `tests/e2e/celular.spec.ts`.
+- **Skin esculpida** (D-260): o Herdeiro Carmesim sai de `tools/skins/herdeiro` (`npm run herdeiro`, com `-- --so <peça>` e `--medidas
+  cheia|leve`); os `.bin` de `assets/modelos` nunca se editam à mão, e mudou uma peça, regere as duas medidas. O jogo só lê, veste e
+  pinta (`render/vivos/herdeiro/`). Skin que precisa de arquivo pede por `preparar` em `SKINS_VIVAS`, antes da montagem.
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.

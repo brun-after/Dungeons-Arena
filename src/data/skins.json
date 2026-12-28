@@ -17,6 +17,14 @@
       "codigo": "2a3ccb7tg9j"
     },
     {
+      "id": "mago-herdeiro-carmesim",
+      "classe": "mago",
+      "classeNome": "Mago",
+      "nome": "Herdeiro Carmesim",
+      "descricao": "Um jovem nobre de cabelo prateado e azul, túnica preta com a faixa carmesim, capa bordada a ouro de forro vermelho e joelheiras de aço. Ele anda de mãos livres: o selo azul da mão vira lâmina, lança, dardos ou círculo na hora do golpe.",
+      "codigo": "6e3dp53ytt"
+    },
+    {
       "id": "aventureiro-magico",
       "classe": "aventureiro",
       "classeNome": "Druida",

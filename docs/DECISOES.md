@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.28 · **Data:** 28/12/2026
+**Versão:** 2.29 · **Data:** 28/12/2026
 
 > **Histórico**
+> - **2.29 (28/12/2026)** — D-260. Herdeiro Carmesim, a nova skin do Mago: esculpida fora do jogo, com o rosto, o cabelo e cada roupa numa peça só, e armas de luz que só aparecem no golpe.
 > - **2.28 (28/12/2026)** — D-259. No celular, duas interfaces de toque: a clássica e uma em arco, trocadas nas Configurações no meio da partida.
 > - **2.27 (28/12/2026)** — D-258. Menos memória e menos download sem mudar o que se vê: os atlas dos monstros que ninguém mostra saem da memória, e os modelos 3D dividem as animações e as imagens repetidas.
 > - **2.26 (27/12/2026)** — D-257. O jogo fica mais leve sem mudar o que se vê: o quadro da tela e o tique do servidor param de refazer contas cujo resultado é o mesmo.
@@ -7042,6 +7043,27 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-260 — Herdeiro Carmesim: uma skin esculpida (28/12/2026)
+
+**Pedido.** Uma skin do Mago fiel à arte que a pessoa mandou: rosto bem desenhado e de uma peça só, cabelo e roupas também, com um
+salto de qualidade sobre as skins de antes. Nesta primeira versão, a fidelidade vem antes do desempenho e da contagem de polígonos.
+
+**Como é feita.** As outras skins montam o corpo na hora, com formas simples. Esta é esculpida antes, em `tools/skins/herdeiro`:
+cada peça é um volume contínuo (campo de distância), onde músculo, dobra de pano e mecha se fundem sem emenda, e dele sai a malha,
+já com a sombra dos cantos gravada nos vértices. O jogo só lê o resultado (`herdeiro/modelo.ts`), veste no esqueleto e aplica as tramas
+(sarja, couro, aço, galão, adamascado) e a pintura do rosto.
+
+**Duas medidas.** `herdeiro-cheia.bin` (17 MB, 1,96 milhão de triângulos) é a dos retratos; `herdeiro-leve.bin` (3 MB, 320 mil) é a do
+jogo andando. Cada uma só é baixada quando a skin aparece, antes da montagem (`Classe.preparar`), e nenhuma entra no precache.
+A leve ainda pesa umas oito vezes o limite das outras skins (40 mil, D-250). É de propósito, para julgar a aparência primeiro;
+baixar esse número é o próximo passo antes de ela ir para uma região cheia.
+
+**As armas.** Ele anda de mãos livres, como na arte. No golpe, a luz do selo da mão esquerda vira a arma (`herdeiro/arcano.ts`): lâmina
+de perto, lança nos golpes pesados e em área, dardos nos projéteis e o próprio selo aberto na magia. Os oito manejos são dele
+(`manejo/do-herdeiro.ts`).
+
+**Para refazer.** `npm run herdeiro` esculpe tudo; `npm run herdeiro -- --so cabelo,capa --medidas cheia` refaz só essas peças.
 
 ## D-259 — Duas interfaces de toque: a clássica e a em arco (28/12/2026)
 

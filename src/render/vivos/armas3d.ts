@@ -17,6 +17,7 @@ import { gadanhaDoCeifador } from './skin-gadanha';
 import { cajadoRetorcido } from './skin-cajado';
 import { cajadoDoOrango } from './druida/orango/cajado';
 import { arcoGlacial } from './skin-arco';
+import { arcanoDoHerdeiro } from './herdeiro/arcano';
 import { palcoDoMagico } from './skin-bengala';
 import { ARMAS_ALQUIMICAS } from './armas-alquimicas';
 import { ARMAS_GARRAS } from './armas-garras';
@@ -412,6 +413,7 @@ const CONSTRUTORES: Readonly<Record<string, Construtor>> = {
   cajado_orango: cajadoDoOrango,
   arco_glacial: arcoGlacial,
   palco_do_magico: palcoDoMagico,
+  arcano_do_herdeiro: arcanoDoHerdeiro,
   // --- As antigas (bipede.ts)
   espada: espadaDeGuerra,
   adaga: (k) => { espadaComum(k, 0.22, 0.05, 0.1); },

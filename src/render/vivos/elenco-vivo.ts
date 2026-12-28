@@ -165,7 +165,7 @@ export class ElencoVivo {
     // Junto com o modelo, e não depois dele. Se falhar, quem avisa é a leitura do modelo.
     clipesComuns(deUmaVez ? undefined : animacoesEmFatias).catch(() => undefined);
     void url()
-      .then((u) => Promise.all([this.modelos.ler(u, deUmaVez), golpesExtras()]))
+      .then((u) => Promise.all([this.modelos.ler(u, deUmaVez), golpesExtras(), classe.preparar?.(this.detalhe < 1)]))
       .then(async ([g, extras]) => {
         // 12/12/2026: mais a volta dos golpes e as reações (golpes-extras.ts), no mesmo esqueleto.
         const nomes = new Set(g.animacoes.map((c) => c.name));

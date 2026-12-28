@@ -8,12 +8,15 @@ import { ALTURA_DO_CEIFADOR } from './skin-ceifador-medidas';
 import { vesteDaSombraRubra } from './skin-mago';
 import { vesteDoMagico } from './skin-magico';
 import { vesteDaMuseElf } from './skin-muse-elf';
+import { carregarHerdeiro } from './herdeiro/modelo';
+import { vesteDoHerdeiro } from './herdeiro/veste';
 import { SKIN_ORANGO } from './druida/orango/skin';
 import { POSTURA_DO_ORANGO, vesteDoOrango } from './druida/orango/veste';
 import type { Postura } from './druida/ossos';
 import type { EstiloDeManejo } from './manejo/manejo';
 import { MANEJO_DO_CEIFADOR } from './manejo/do-ceifador';
 import { MANEJO_DA_SOMBRA_RUBRA } from './manejo/da-sombra-rubra';
+import { MANEJO_DO_HERDEIRO } from './manejo/do-herdeiro';
 import { MANEJO_DO_MAGICO } from './manejo/do-magico';
 import { MANEJO_DA_MUSE_ELF } from './manejo/da-muse-elf';
 import { MANEJO_DO_ORANGO } from './manejo/do-orango';
@@ -33,6 +36,8 @@ export interface SkinViva {
    */
   voo?: boolean;
   veste: Veste;
+  /** 28/12/2026 (D-260): o que a veste precisa trazer da rede antes de se montar (o modelo esculpido do Herdeiro). */
+  preparar?: (jogo: boolean) => Promise<void>;
   /** 26/12/2026 (D-248): a postura e as proporções próprias, aplicadas aos clipes do rig (druida/ossos.ts). */
   postura?: Postura;
   arma: { modelo: string; grau: number };
@@ -44,6 +49,8 @@ export const SKINS_VIVAS: Readonly<Record<string, SkinViva>> = {
   'necromante-ceifador': { classe: 'necromante', altura: ALTURA_DO_CEIFADOR, largura: 0.9, veste: vesteDoCeifador, arma: { modelo: 'gadanha_ceifador', grau: 4 }, manejo: MANEJO_DO_CEIFADOR }, // alto e esguio (06/11/2026)
   // o mago adolescente: 20% mais baixo e 15% mais magro, flutuando com a cabeça na altura de antes; o passo divino cobre 3x o chão
   'mago-sombra-rubra': { classe: 'mago', altura: 1.12 * 0.8, largura: 0.85, elevacao: 1.12 * 0.2, passada: 3, veste: vesteDaSombraRubra, arma: { modelo: 'cajado_retorcido', grau: 4 }, manejo: MANEJO_DA_SOMBRA_RUBRA },
+  // 28/12/2026 (D-260): o rosto, o cabelo e cada peça de roupa são esculturas de uma malha só (tools/skins/herdeiro)
+  'mago-herdeiro-carmesim': { classe: 'mago', altura: 1.12, largura: 0.85, veste: vesteDoHerdeiro, preparar: carregarHerdeiro, arma: { modelo: 'arcano_do_herdeiro', grau: 4 }, manejo: MANEJO_DO_HERDEIRO },
   'aventureiro-magico': { classe: 'aventureiro', altura: 1.12, veste: vesteDoMagico, arma: { modelo: 'palco_do_magico', grau: 4 }, manejo: MANEJO_DO_MAGICO }, // de mãos livres: o acessório só aparece no golpe
   // 22/11/2026: a elfa miúda (15% mais baixa que o arqueiro e mais estreita) que voa nas asas de gelo
   'arqueiro-muse-elf': { classe: 'arqueiro', altura: 1.08 * 0.85, largura: 0.86, elevacao: 0.2, voo: true, veste: vesteDaMuseElf, arma: { modelo: 'arco_glacial', grau: 4 }, manejo: MANEJO_DA_MUSE_ELF },

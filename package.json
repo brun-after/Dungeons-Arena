@@ -33,6 +33,7 @@
     "verificar": "npm run typecheck && npm run lint && npm test && npm run build && npm run balancear:completo",
     "build:server": "esbuild server/main.ts --bundle --platform=node --target=node24 --format=esm --packages=external --sourcemap --outfile=dist-server/main.mjs",
     "bench:fases": "tsx tools/bench/fases-vivas.ts",
+    "herdeiro": "esbuild tools/skins/herdeiro/gerar.ts --bundle --platform=node --format=esm --log-level=error --outfile=node_modules/.cache/herdeiro/gerar.mjs && node node_modules/.cache/herdeiro/gerar.mjs",
     "build:android": "vite build --mode android && cap sync android",
     "android:apk": "npm run build:android && cd android && gradlew assembleDebug"
   },

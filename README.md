@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.95 · **Data:** 28/12/2026
+**Versão do documento:** 3.96 · **Data:** 28/12/2026
 **Status:** Em construção. Na Campanha, jogue sozinho ou em grupo, avance pelas fases e salve seu progresso no aparelho ou na nuvem. No [Mundo](docs/MUNDO.md), explore o reino compartilhado, converse com outros jogadores, forme grupos, cumpra missões e negocie no mercado.
 
 > **Histórico**
+> - **3.96 (28/12/2026)** — Herdeiro Carmesim, a nova skin do Mago: um jovem nobre de cabelo prateado e azul, túnica preta com a faixa carmesim e capa bordada a ouro. Ele anda de mãos livres, e o selo azul da mão vira lâmina, lança, dardos ou círculo na hora do golpe (D-260).
 > - **3.95 (28/12/2026)** — No celular, dá para escolher os botões da tela: os clássicos ou os novos, em arco, com as skills em volta da ultimate, a vida e a mana no centro e os menus em medalhões. A troca fica em Configurações → Controles e vale na hora (D-259).
 > - **3.94 (27/12/2026)** — As skills que voam deixaram de parecer uma imagem deslizando. A seta, a lança, a pedra ou a chama se forma na mão, verga no ar, crava no alvo e se desfaz do jeito do elemento dela. Vale para as skills comuns, as dos livros, as fusões e a Lança Errante do Mago. O rastro da postura Técnica do Guerreiro ficou mais transparente e mais ralo (D-255).
 > - **3.93 (26/12/2026)** — As posturas do Guerreiro ganharam outro visual e um fim. Na Ofensiva, o elemento toma a lâmina; na Defensiva, escudos de ferro giram em volta dele; na Técnica, o corpo solta um rastro que fica no ar. O efeito dura 20 s, e cada postura leva 60 s para voltar no começo do jogo. As seis skills de classe, o Impulso da Marcha e os botões também foram redesenhados (D-254).
