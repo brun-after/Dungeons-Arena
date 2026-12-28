@@ -10,6 +10,7 @@ import type { RegrasDoCiclo } from '../../mundo/ciclo';
 import { horaDoMundo, luzDaHora } from '../../mundo/ciclo';
 import { assinaturaDaSombra } from './parados';
 import { pularLuzesApagadas } from './luzes-puladas';
+import { TOCHA_ACENDE } from '../fontes-visiveis';
 
 /** Quantas luzes pontuais ficam acesas (as mais perto do centro da vista). */
 export const LUZES_PONTUAIS = 8;
@@ -64,8 +65,6 @@ const COR_SOL = new THREE.Color(0xffe2b8);
 const PASSO_DA_SOMBRA = 4;
 const RENOVA_SOMBRA = 30;
 const COR_LUA = new THREE.Color(0x7d93c8);
-/** As tochas: apagadas até o primeiro escuro (o do dia claro), com a força toda da hora a partir do segundo. */
-const TOCHA_ACENDE = [0.06, 0.15] as const;
 
 /** Quanto as tochas iluminam neste escuro: zero de dia, e mais quanto mais escuro. Sobe aos poucos, sem estalo. */
 export function forcaDasTochas(escuro: number): number {

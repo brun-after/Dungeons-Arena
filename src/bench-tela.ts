@@ -180,11 +180,15 @@ export async function iniciarBench(raiz: HTMLElement, params: URLSearchParams): 
   const segundos = Math.min(600, Math.max(5, Number(params.get('segundos')) || 60));
   const quadros: number[] = [];
   const pico = { npcs: 0, invocacoes: 0, avatares: 0, armadilhas: 0, projeteis: 0 };
-  const inicio = performance.now();
+  // A montagem (incluindo a compilação dos shaders) pode durar mais que a própria amostra.
+  // Só começamos o aquecimento no primeiro quadro da cena pronta.
+  let inicio: number | undefined;
   let memoriaInicial: number | null = null;
   let terminado = false;
   const exec = await rodarCena(raiz, tipo, (dtMs, c) => {
-    const decorrido = performance.now() - inicio;
+    const agora = performance.now();
+    inicio ??= agora;
+    const decorrido = agora - inicio;
     if (terminado || decorrido < AQUECIMENTO_MS) return;
     memoriaInicial ??= memoriaMb();
     quadros.push(dtMs);

@@ -20,6 +20,7 @@ import type { Balance, ContextoSimulacao } from '../../core/contexto';
 import type { EstadoJogo } from '../../core/estado';
 import { CELULA_PX } from '../camera-calculo';
 import type { PontoDeLuz } from '../luz';
+import { alcancaVista, TOCHA_ACENDE } from '../fontes-visiveis';
 import type { Projecao } from '../projecao';
 import * as THREE from 'three';
 import { centroNoChao, COS_ELEVACAO, direcaoDaCamera } from './escala';
@@ -188,9 +189,13 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       const foco = q.jogador ?? { x: cx, y: cy };
       const h = altura(foco.x, foco.y);
       fontes.length = 0;
-      regioes.juntarLuzes(fontes);
+      const acesas = q.escuro.nivel > TOCHA_ACENDE[0];
+      if (acesas) regioes.juntarLuzes(fontes);
       let i = 0;
       for (const p of q.luzes) {
+        // Cada painel usa sua própria vista. Margem para altura, zoom e tremor.
+        const raio = Math.max(2, (p.raio ?? vis.raioObjeto) * 1.5);
+        if (!alcancaVista((p.x + 0.5) * CELULA_PX, (p.y + 0.5) * CELULA_PX, (raio + 4) * CELULA_PX, q.vista)) continue;
         // A intensidade da cena 2D é a força no mapa de luz (0 a 1); aqui é candela, com a queda física da distância.
         const forca = Math.min(5, (p.intensidade ?? 1) * 4);
         const fonte = moveis[i++] ??= { x: 0, y: 0, z: 0, cor: 0, forca: 0, raio: 0 };
@@ -199,13 +204,13 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         fonte.z = altura(p.x, p.y) + (p.jogador ? 1.3 : 0.7);
         fonte.cor = p.cor;
         fonte.forca = forca;
-        fonte.raio = Math.max(2, (p.raio ?? vis.raioObjeto) * 1.5);
+        fonte.raio = raio;
         fontes.push(fonte);
       }
       const espaco = espacoDo(q.mundo);
       const vista = q.vista.map(v => v / CELULA_PX);
       extraordinarias.quadro(espaco.extraordinarias, vista);
-      materia.quadro(espaco.frentes, fontes, q.estado.camposTaticos, q.estado.tick, vista);
+      materia.quadro(espaco.frentes, acesas ? fontes : null, q.estado.camposTaticos, q.estado.tick, vista);
       const meia = Math.max(q.largura, q.altura) / 2 / (CELULA_PX * zoom);
       luz.atualizar(q.agoraMs, foco.x + 0.5, foco.y + 0.5, h, meia, fontes, q.escuro);
       const dir = direcaoDaCamera();

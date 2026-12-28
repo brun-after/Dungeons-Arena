@@ -49,16 +49,16 @@ export function ligarGestos(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     if (ev.sinergias.length === 0 || ev.falha) return;
     const em = pos(ev.alvoId);
     if (!em) return;
-    for (const s of ev.sinergias) diretor.gesto(gestoDaReacao(s), { de: pos(ev.fonteId), em, cor: COR_DA_REACAO.get(s) ?? 0xffffff });
+    for (const s of ev.sinergias) diretor.gesto(gestoDaReacao(s), { de: pos(ev.fonteId), em, cor: COR_DA_REACAO.get(s) ?? 0xffffff }, ev.fonteId);
   });
   bus.on('ressonancia', (ev) => {
-    diretor.gesto(gestoDaRessonancia(ev.ressonancia), { de: pos(ev.id), em: pos(ev.alvoId) ?? { x: ev.x, y: ev.y }, cor: COR_DA_RESSONANCIA.get(ev.ressonancia) ?? 0xffffff });
+    diretor.gesto(gestoDaRessonancia(ev.ressonancia), { de: pos(ev.id), em: pos(ev.alvoId) ?? { x: ev.x, y: ev.y }, cor: COR_DA_RESSONANCIA.get(ev.ressonancia) ?? 0xffffff }, ev.id);
   });
   // Combos, círculos e movimentos são encenados pelo Grimório.
   // Marco 58 (29/11/2026, D-212): o elo de forma, no alvo ou no ponto onde fechou.
   bus.on('eloDeForma', (ev) => {
     const g = GESTOS_DOS_ELOS[ev.elo];
     const em = (ev.alvoId ? pos(ev.alvoId) : null) ?? { x: ev.x, y: ev.y };
-    if (g) diretor.gesto(g, { de: pos(ev.id), em, cor: COR_DO_COMBO });
+    if (g) diretor.gesto(g, { de: pos(ev.id), em, cor: COR_DO_COMBO }, ev.id);
   });
 }

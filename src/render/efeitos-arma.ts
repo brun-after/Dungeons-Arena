@@ -132,7 +132,7 @@ export class EfeitosDeArma {
       if (arma.forma === 'epica' || arma.forma === 'lendaria' || arma.forma === 'ultima') p.emitir(`forma_${arma.forma}`, alvo.x, alvo.y, cor, undefined, dir);
       // O Guerreiro: o básico também pesa (o tremor leve), e o crítico treme.
       if (ev.indice === 0 && this.o.corDaFuria(fonte, ev.tick) !== null) {
-        this.o.impacto.pedir(ev.critico ? 'golpe' : 'golpe_leve', agora());
+        this.o.impacto.pedir(ev.critico ? 'golpe' : 'golpe_leve', agora(), ev.fonteId, ev.alvoId);
       }
     });
     bus.on('acaoCancelada', (ev) => {

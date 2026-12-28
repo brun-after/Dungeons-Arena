@@ -77,14 +77,15 @@ import { ESCURIDAO_PADRAO } from '../world/solo';
 import { temaDaFase } from '../combat/clima';
 import type { Elemento } from '../combat/elementos';
 import { decoracoesDaFase } from '../world/decoracao';
-import { CamadaLuz, cintilacao, type PontoDeLuz } from '../render/luz';
+import { CamadaLuz, cintilacao, RAIO_CELULAS, type PontoDeLuz } from '../render/luz';
 import { prepararEfeitos } from '../render/vfx/preparar';
 import { SistemaParticulas } from '../render/particulas';
 import { escalaDaResolucao, fpsAlvo, PuladorDeQuadros, resolucao3d } from '../render/desempenho';
 import { PreparoAdaptativo, type PerfilPreparo } from '../render/cena3d/preparo-adaptativo';
 import { ECONOMIA_RESOLUCAO, limitesAutomaticos, MonitorDeQualidade, presetComEconomia, PRESETS_QUALIDADE, qualidadePadrao, type PresetQualidade } from '../render/qualidade';
 import { TETO_DPR, type Palco } from '../render/stage';
-import { Graphics } from 'pixi.js';
+import { Sprite, Texture } from 'pixi.js';
+import { alcancaVista, TOCHA_ACENDE } from '../render/fontes-visiveis';
 import { t } from '../i18n';
 import { Medidor } from './medidor';
 import { criarMinimapa } from './minimapa';
@@ -192,7 +193,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const som = ligarSom({ motor, bus: o.bus, estado: o.estado, idLocal, habilidades: o.habilidades,
     basico: ehBasico, timbre: timbrePeloEstado(ctx, o.estado, ehBasico), fase: ctx.fase });
   const particulas = new SistemaParticulas(palco.efeitos, palco.app.renderer, () => camera.projecaoAtual);
-  const impacto = new ControladorImpacto(() => prefs.efeitosDeTela && !reduzido() && qualidade().impacto);
+  const impacto = new ControladorImpacto(() => prefs.efeitosDeTela && !reduzido() && qualidade().impacto, idLocal);
   // Marco 23 (D-092): o tema da fase dá as partículas do ar, a cor da luz e as tochas acesas.
   const tema = temaDaFase(ctx);
   const vis = ctx.balance.visual.luz;
@@ -329,6 +330,9 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     return luzDaHora(hora, ciclo);
   };
   let pontosDoQuadro: PontoDeLuz[] = [];
+  let escuroDoQuadro = escuroAgora();
+  const visiveis: PontoDeLuz[] = [];
+  const luzes: LuzNaTela[] = [];
   /** As luzes do quadro, da grade para a tela (depois da câmera aplicada). */
   const desenharEscuro = (agoraMs: number) => {
     if (!escuridao) return;
@@ -336,20 +340,28 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     const zoom = palco.mundo.scale.x || 1;
     escuridao.achatamento = proj.visao === 'iso' ? ACHATAMENTO_ISO : 1;
     let centro: { x: number; y: number } | null = null;
-    const luzes: LuzNaTela[] = [];
+    const preset = qualidade();
+    const modo = preset.escuridao;
+    const mapa = modo === 'mapa' || ctx.fase.exterior;
+    const { ambiente, nivel } = escuroDoQuadro;
+    const vista: [number, number, number, number] = [0, 0, palco.largura(), palco.altura()];
+    visiveis.length = 0;
+    luzes.length = 0;
     for (const p of pontosDoQuadro) {
       const c = centroDaCelula(p.x, p.y);
       const tela = palco.mundo.toGlobal(proj.projetar(c.x, c.y));
       // A luz do jogador sobe até o peito (ilumina o corpo, não só os pés).
       const y = tela.y - (p.jogador && proj.visao === 'iso' ? CELULA_PX * 0.35 * zoom : 0);
       if (p.jogador && !centro) centro = { x: tela.x, y };
+      const raio = (p.raio ?? vis.raioObjeto) * CELULA_PX * zoom;
+      if (preset.luz && alcancaVista(tela.x, tela.y, RAIO_CELULAS * CELULA_PX * zoom, vista)) visiveis.push(p);
+      if (!mapa || nivel <= 0 || !alcancaVista(tela.x, y, raio, vista)) continue;
       const pulso = reduzido() ? 1 : 0.92 + (cintilacao(agoraMs, p.semente) - 0.55) * 0.8;
-      luzes.push({ x: tela.x, y, raio: (p.raio ?? vis.raioObjeto) * CELULA_PX * zoom, cor: p.cor, intensidade: Math.min(1, (p.intensidade ?? 1) * 1.6) * pulso });
+      luzes.push({ x: tela.x, y, raio, cor: p.cor, intensidade: Math.min(1, (p.intensidade ?? 1) * 1.6) * pulso });
     }
-    const modo = qualidade().escuridao;
+    luz?.desenhar(visiveis, agoraMs, preset.luz, reduzido());
     // D-199: o atributo só é escrito quando muda (escrever no body a cada quadro invalida o estilo da página).
     if (document.body.dataset.escuridao !== modo) document.body.dataset.escuridao = modo;
-    const { ambiente, nivel } = escuroAgora();
     // Marco 43 (D-177): no céu aberto, o mínimo de luz cai com a noite (até `realceNoite` na noite fechada).
     const ciclo = ctx.balance.mundo.ciclo;
     const noite = Math.max(0, Math.min(1, nivel / ciclo.quadros.noite.nivel));
@@ -360,7 +372,8 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     const noMapa = ctx.fase.exterior && modo === 'vinheta';
     escuridao.desenhar(palco.mundo, palco.largura(), palco.altura(), { modo: noMapa ? 'mapa' : modo, ambiente, nivel, realceMinimo, resolucao: noMapa ? Math.min(vis.resolucaoMapa, 0.3) : vis.resolucaoMapa }, centro, luzes);
   };
-  const flash = new Graphics();
+  const flash = new Sprite(Texture.WHITE);
+  flash.visible = false;
   palco.tela.addChild(flash);
 
   const minimapa = criarMinimapa(ctx, idLocal, toque, o.destinoMapa, o.referenciasMapa);
@@ -482,7 +495,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       pontos.push({ x: q.x, y: q.y, cor: l.cor, semente: q.x * 3 + q.y, intensidade: l.intensidade * 0.75, raio: l.raio * 0.85, jogador: true });
     }
     // Marco 44 (15/11/2026, D-178): a magia ilumina onde está e por onde passa, na cor do elemento (ui/luzes-magia.ts).
-    pontos.push(...luzesDeMagia.pontos(estado, performance.now()));
+    pontos.push(...luzesDeMagia.pontos(estado, performance.now(), nivel()));
     const nivelLocal = estado.entidades.find((e) => e.id === idLocal)?.nivel ?? 1;
     for (const obj of estado.objetos) {
       // 16/11/2026 (D-184): a luz de XP do jogador local brilha no escuro, mais forte quanto mais XP leva.
@@ -595,21 +608,31 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
         if (e.invocacao?.posto) return podeUsarPostoAliado(estado, ctx, eu, e) ? t('movimento.posto.viajar') : null;
         return podeEntrarNaNevoa(estado, ctx, eu, e) ? t('movimento.nevoa.entrar') : null;
       });
-      pontosDoQuadro = pontosDeLuz(estado, posicao);
-      luz?.desenhar(pontosDoQuadro, agoraMs, qualidade().luz, reduzido());
+      escuroDoQuadro = escuroAgora();
+      const acesas = o.mundo3d ? escuroDoQuadro.nivel > TOCHA_ACENDE[0]
+        : qualidade().luz || (!!ctx.fase.exterior && escuroDoQuadro.nivel > 0);
+      luzesDeMagia.ativar(acesas);
+      // Na vinheta basta o centro do jogador. No dia claro em 3D nem isso é usado.
+      if (acesas) pontosDoQuadro = pontosDeLuz(estado, posicao);
+      else if (!o.mundo3d && pos) pontosDoQuadro = [{ x: pos.x, y: pos.y, jogador: true, semente: 0, cor: 0xffffff }];
+      else pontosDoQuadro = [];
       minimapa.atualizar(estado, agoraMs);
       prompt.atualizar(estado, agoraMs);
       const vivas = String(particulas.quantidade);
       if (document.body.dataset.particulas !== vivas) document.body.dataset.particulas = vivas;
     },
     luzes: () => pontosDoQuadro,
-    escuro: escuroAgora,
+    escuro: () => escuroDoQuadro,
     aplicarCamera: (agoraMs) => {
       const q = impacto.quadro(agoraMs);
       camera.aplicar(palco.mundo, q);
       desenharEscuro(agoraMs);
-      flash.clear();
-      if (q.flash > 0) flash.rect(0, 0, palco.largura(), palco.altura()).fill({ color: q.corFlash, alpha: q.flash });
+      flash.visible = q.flash > 0;
+      if (flash.visible) {
+        flash.setSize(palco.largura(), palco.altura());
+        flash.tint = q.corFlash;
+        flash.alpha = q.flash;
+      }
     },
   };
 }
