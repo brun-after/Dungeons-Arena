@@ -4,7 +4,7 @@
 // x para a esquerda dele, z para a frente. A forma vem dos volumes; a pele, os olhos e a boca, da pintura.
 
 import * as THREE from 'three';
-import { BOCA, OLHO, QUADRO } from '../../../src/render/vivos/herdeiro/pintura';
+import { BOCA, QUADRO } from '../../../src/render/vivos/herdeiro/pintura';
 import { Barro, capsula, elipsoide, esculpir, ler, sino, type P3, type Tabela, type Volume } from './escultor';
 
 /** Em cada altura: a meia largura, a frente, as costas e o meio (onde a face é mais larga). */

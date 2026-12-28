@@ -21,14 +21,14 @@ const em8 = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, k: num
 export function empacotar(pecas: readonly PecaCrua[]): Uint8Array {
   const partes: Uint8Array[] = [], indice: unknown[] = [];
   for (const { nome, material, malha } of pecas) {
-    const g = malha.geometry as THREE.BufferGeometry, at = (n: string) => g.getAttribute(n), pos = em16(at('position'), 3), uv = em16(at('uv'), 2), n = at('position').count;
+    const g = malha.geometry, at = (n: string) => g.getAttribute(n), pos = em16(at('position'), 3), uv = em16(at('uv'), 2), n = at('position').count;
     const idx = Uint32Array.from(g.index?.array ?? Array.from({ length: n }, (_, i) => i));
     // cada índice pela diferença do anterior: o gzip aperta bem mais
     const passos = new Int32Array(idx.length);
     idx.forEach((v, i) => { passos[i] = v - (idx[i - 1] ?? 0); });
     const bytes = (a: ArrayBufferView) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
     const lista = [bytes(passos), bytes(pos.dados), bytes(uv.dados), em8(at('normal'), 3, (v) => v * 127 + 128), em8(at('color'), 3, (v) => Math.sqrt(Math.max(0, v)) * 255), em8(at('sa'), 1, (v) => v), em8(at('sb'), 1, (v) => v), em8(at('sw'), 1, (v) => v * 255), em8(at('solto'), 1, (v) => v * 200)];
-    indice.push({ nome, material, vertices: n, indices: idx.length, tabela: malha.userData.tabela, pos: [pos.min, pos.tam], uv: [uv.min, uv.tam] });
+    indice.push({ nome, material, vertices: n, indices: idx.length, tabela: malha.userData.tabela as string[], pos: [pos.min, pos.tam], uv: [uv.min, uv.tam] });
     for (const p of lista) { const cheio = new Uint8Array(Math.ceil(p.length / 4) * 4); cheio.set(p); partes.push(cheio); }
   }
   const texto = new TextEncoder().encode(JSON.stringify(indice)), cabeca = new Uint8Array(4 + Math.ceil(texto.length / 4) * 4).fill(32);

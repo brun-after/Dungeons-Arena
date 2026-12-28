@@ -193,8 +193,8 @@ function vestirPlaca(q: Placa, onde: (lado: number, sobe: number, sai: number) =
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(Array.from({ length: pos.length / 3 }, (_, i) => i));
   const linha = new THREE.CurvePath<THREE.Vector3>();
-  q.beira.forEach((i, k) => linha.add(new THREE.LineCurve3(P[i] ?? V(), P[q.beira[(k + 1) % q.beira.length] ?? 0] ?? V())));
-  return { placa: g, beira: new THREE.TubeGeometry(linha as unknown as THREE.Curve<THREE.Vector3>, q.beira.length * 12, vivo, 7, true) };
+  q.beira.forEach((i, k) => { linha.add(new THREE.LineCurve3(P[i] ?? V(), P[q.beira[(k + 1) % q.beira.length] ?? 0] ?? V())); });
+  return { placa: g, beira: new THREE.TubeGeometry(linha, q.beira.length * 12, vivo, 7, true) };
 }
 
 export interface Armadura { aco: THREE.BufferGeometry; bronze: THREE.BufferGeometry; couro: THREE.BufferGeometry; costura: THREE.BufferGeometry; pes: { aco: THREE.BufferGeometry; bronze: THREE.BufferGeometry; couro: THREE.BufferGeometry } }

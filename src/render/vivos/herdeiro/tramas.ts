@@ -80,7 +80,7 @@ export const aco = guardar(() => {
     const e = linha((x / L) * 0.05, y / L), w = largo(x / L, y / L), m = medio(x / L, y / L);
     return [0.88 + 0.02 * (e - 0.5) + 0.07 * (w - 0.5) + 0.04 * (m - 0.5), 0.52 + 0.12 * (w - 0.5) + 0.08 * (m - 0.5) + 0.03 * (e - 0.5)];
   });
-  const g = (t.map.image as HTMLCanvasElement).getContext('2d'), h = (t.relevo.image as HTMLCanvasElement).getContext('2d'), r = sorteio(53);
+  const g = (t.map.image).getContext('2d'), h = (t.relevo.image).getContext('2d'), r = sorteio(53);
   for (let i = 0; i < 260; i++) {
     const x = r() * L, y = r() * L, a = r() * Math.PI, c = 5 + r() * 34;
     for (const [q, cor] of [[g, `rgba(255,250,240,${String(0.1 + r() * 0.3)})`], [h, 'rgba(40,40,40,.4)']] as const) {
@@ -103,7 +103,7 @@ export const galao = guardar(() => {
 });
 /** O adamascado da capa: folhas e volutas espelhadas, um tom acima do fundo, sobre a trama do veludo. */
 export const adamascado = guardar((): Trama => {
-  const L = 1024, [m, g] = tela(L, L, '#000');
+  const L = 1024, [, g] = tela(L, L, '#000');
   const folha = (x: number, y: number, giro: number, c: number, l: number) => {
     g.save(); g.translate(x, y); g.rotate(giro);
     g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(l, -c * 0.3, l * 0.8, -c * 0.8, 0, -c); g.bezierCurveTo(-l * 0.35, -c * 0.75, -l * 0.5, -c * 0.3, 0, 0); g.fill();

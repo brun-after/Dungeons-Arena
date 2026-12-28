@@ -48,7 +48,7 @@ export function lerModelo(b: ArrayBuffer): PecaPronta[] {
   return saida;
 }
 
-const prontos: Partial<Record<'cheia' | 'leve', PecaPronta[]>> = {}, cargas: Partial<Record<'cheia' | 'leve', Promise<void>>> = {};
+const prontos: Partial<Record<'cheia' | 'leve', PecaPronta[]>> = {}, cargas: Partial<Record<'cheia' | 'leve', Promise<void> | undefined>> = {};
 /** Traz o arquivo antes da montagem (Classe.preparar): a veste sai de uma vez, sem esperar a rede. */
 export function carregarHerdeiro(jogo: boolean): Promise<void> {
   const qual = jogo ? 'leve' : 'cheia', url = jogo ? leve : cheia;
@@ -59,7 +59,7 @@ export function carregarHerdeiro(jogo: boolean): Promise<void> {
       prontos[qual] = lerModelo(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     } catch (e) {
       // a rede pode voltar: o próximo pedido tenta de novo
-      delete cargas[qual];
+      cargas[qual] = undefined;
       throw e;
     }
   })();

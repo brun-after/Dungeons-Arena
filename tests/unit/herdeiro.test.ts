@@ -9,7 +9,7 @@ import repouso from '../../tools/skins/herdeiro/repouso.json';
 
 const abrir = (medida: string): PecaPronta[] => {
   const b = gunzipSync(readFileSync(`src/assets/modelos/herdeiro-${medida}.bin`));
-  return lerModelo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+  return lerModelo(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 };
 const triangulos = (pecas: readonly PecaPronta[]) => pecas.reduce((t, p) => t + (p.geometria.index?.count ?? 0) / 3, 0);
 const cheia = abrir('cheia'), leve = abrir('leve');

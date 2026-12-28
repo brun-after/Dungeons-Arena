@@ -2,7 +2,7 @@
 // cor, a sombra de contato entre elas e os ossos. O que cada `material` é fica no cliente (src/render/vivos/herdeiro).
 
 import * as THREE from 'three';
-import { armaduraDaPerna, BEIRA, bracal, brasao, cintos, frisoDaCalca, galoesDaTunica, anguloEm, LADO_DIREITO, LADO_ESQUERDO, selo } from './adornos';
+import { armaduraDaPerna, BEIRA, bracal, brasao, cintos, frisoDaCalca, galoesDaTunica, anguloEm, LADO_DIREITO, selo } from './adornos';
 import { cabelo } from './cabelo';
 import { capaDeDentro, capaDeFora, comoGeometria, galaoDaCapa, golaGeometria, naCapa, normalDaCapa, pesosDaCapa, pesosDaGola, soltoDaCapa, tracoNaCapa, vestirSobre, vivoDaGola, type Folha } from './capa';
 import { barraDaTunica, bota, calca, LADOS, mangas, mao, noTronco, pesosDaCalca, pesosDaColuna, pesosDaMao, pesosDaTunica, pesosDoMembro, tunica, vo, type Lado } from './corpo';
