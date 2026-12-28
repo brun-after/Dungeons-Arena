@@ -357,9 +357,13 @@ export async function iniciarJogo(raiz: HTMLElement, opcoes: OpcoesJogo): Promis
       certificado,
     };
     if (!retorno) atual.faseRef = concluirEnxame(faseRef, atual.estado, conteudo);
+    // As fases oficiais e as aventuras do editor têm uma chegada definida pelo autor.
+    const spawn = retorno || proxima.tipo === 'gerada'
+      ? chegadaNaFase(comRetorno(ctxNovo.fase, proxima), retorno, fasesVisitadas[chaveDaFase(proxima)])
+      : ctxNovo.fase.spawns[0] ?? { x: 1, y: 1 };
     const novo = avancarFase(
       atual,
-      { ref: proxima, nome: ctxNovo.fase.nome, spawn: chegadaNaFase(comRetorno(ctxNovo.fase, proxima), retorno, fasesVisitadas[chaveDaFase(proxima)]), novoEstado: () => estadoInicialDaFase(ctxNovo), preservarRecursos: retorno },
+      { ref: proxima, nome: ctxNovo.fase.nome, spawn, novoEstado: () => estadoInicialDaFase(ctxNovo), preservarRecursos: retorno },
       Date.now(),
     );
     await autosave.suspender();
