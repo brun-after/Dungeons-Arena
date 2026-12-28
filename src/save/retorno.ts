@@ -1,6 +1,8 @@
 // Retorno e revisita (17/10/2026): mantém as referências exatas e suporta saves anteriores.
 import type { Celula } from '../core/comandos';
 import type { EstadoJogo } from '../core/estado';
+import { posicionar, type Entidade } from '../entities/entidade';
+import { alcancaveisComPortas } from '../world/navegacao';
 import { reservaCelula } from '../world/colisao';
 import { chaveDaFase, type RefFase } from './esquema';
 import { faseSeguinte } from './fases-campanha';
@@ -61,4 +63,19 @@ export function chegadaNaFase(fase: Fase, retorno: boolean, estado?: EstadoJogo)
     }
   }
   return origem;
+}
+
+/** Uma campanha gerada pode ser reaberta com o jogador em rocha ou num bolsão de uma versão anterior.
+ * Respeita salas ligadas por portal e não altera a ficha nem o progresso da fase. */
+export function recuperarPosicaoNaCampanha(fase: Fase, estado: EstadoJogo, j: Entidade): void {
+  const inicio = fase.spawns[0];
+  if (!inicio || j.morto) return;
+  // Fases geradas da campanha são planas. Uma travessia do mapa anterior não pode continuar aqui.
+  if (!fase.alturas && j.escalada) j.escalada = null;
+  if (passavel(fase, j.x, j.y) && alcancaveisComPortas(fase, inicio)[j.y * fase.largura + j.x]) return;
+  const livre = chegadaNaFase(fase, false, estado);
+  posicionar(j, livre.x, livre.y);
+  delete j.seguindo;
+  delete j.origemSeguimento;
+  delete j.naPortaDesdeTick;
 }

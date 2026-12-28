@@ -18,6 +18,8 @@ import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { DT_MS } from '../../src/core/loop';
 import { clonarRng } from '../../src/core/rng';
 import { simular } from '../../src/core/simulacao';
+import { modeloVivoDe } from '../../src/render/sprites';
+import { velocidadeAgora } from '../../src/world/movimento';
 import { posicionar } from '../../src/entities/entidade';
 import { atributosDoInimigo, criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { processarIa } from '../../src/entities/ia';
@@ -67,6 +69,30 @@ describe('Comando da horda', () => {
     };
     return { ...c, servo, passo };
   }
+
+  it.each(['rei_goblin', 'dragao_fogo', 'necromante_ancestral', 'goblin'])('mantém o modelo do %s depois de reanimar', preset => {
+    const { fonte, morto, inv } = cena(preset);
+    const modelo = obter(CONTEUDO.presets.get(preset)?.modelo);
+    expect(inv.nivelOriginal).toBe(fonte.nivel);
+    expect(modeloVivoDe(morto, obter(inv.modeloOriginal), 0)).toBe(modeloVivoDe(fonte, modelo, 0));
+  });
+
+  it('acompanha a velocidade atual do dono só durante a posse e troca de servo', () => {
+    const { estado, ctx, j, morto, servo, passo } = partida();
+    const vel = (e: typeof j) => velocidadeAgora(e, estado, ctx);
+    const normal = vel(morto);
+    passo({ t: 'possuir', alvo: morto.id });
+    expect(vel(morto)).toBe(vel(j));
+    j.atributos.destreza = 100;
+    j.impulso = 1;
+    expect(vel(morto)).toBe(vel(j));
+    expect(vel(morto)).toBeGreaterThan(normal);
+    passo({ t: 'possuir', alvo: servo.id });
+    expect(vel(servo)).toBe(vel(j));
+    expect(vel(morto)).toBe(normal);
+    passo({ t: 'possuir', alvo: null });
+    expect(vel(servo)).toBe(normal);
+  });
 
   it('dispensa só a escolhida, inclusive durante a posse, e nunca interpreta um alvo inválido como todas', () => {
     const { j, morto, servo, passo, eventos } = partida();

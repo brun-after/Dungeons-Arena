@@ -22,6 +22,9 @@ import { chegadaNaFase, comRetorno, faseAnterior, referenciaConhecida } from '..
 import { concluirEnxame, contextoDaFase, estadoInicialDaFase, faseOficialOuGerada, faseSeguinte } from '../save/fases-campanha';
 import { personagemNoInicio } from '../save/transicao';
 import { reservaCelula } from '../world/colisao';
+import { andavelEntre } from '../world/relevo';
+import { temTronco } from '../world/troncos';
+import { escadariaSob } from '../world/escadaria';
 import { passavel } from '../world/fase';
 import { esperouNaPorta, naSaidaAberta } from '../world/portas';
 import { conferirPersonagem, previaDoPersonagem } from './personagem';
@@ -55,17 +58,24 @@ export function criarSalaCampanha(conteudo: Conteudo, o: OpcoesSalaCampanha): Cr
  * jogadores não se bloqueiam (balance.colisao), então a conta é de quem ocupa, não de quem bloqueia.
  */
 export function celulaDeEntrada(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, origem: Celula): Celula {
+  const f = ctx.fase;
+  const livre = (x: number, y: number) => passavel(f, x, y) && !temTronco(f, x, y);
   const visto = new Set<string>([`${origem.x},${origem.y}`]);
   const fila: Celula[] = [origem];
   for (let i = 0; i < fila.length; i++) {
     const c = fila[i];
     if (!c) break;
-    if (passavel(ctx.fase, c.x, c.y) && !estado.entidades.some((o) => o.id !== e.id && !o.morto && reservaCelula(o, c.x, c.y))) return c;
+    if (livre(c.x, c.y) && !escadariaSob(f, c)
+      && !(f.portaRetorno?.x === c.x && f.portaRetorno.y === c.y)
+      && !(f.portaSaida?.x === c.x && f.portaSaida.y === c.y)
+      && !estado.entidades.some((o) => o.id !== e.id && !o.morto && reservaCelula(o, c.x, c.y))) return c;
     if (Math.max(Math.abs(c.x - origem.x), Math.abs(c.y - origem.y)) >= RAIO_ENTRADA) continue;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]] as const) {
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
       const v = { x: c.x + dx, y: c.y + dy };
       const chave = `${v.x},${v.y}`;
-      if (visto.has(chave) || !passavel(ctx.fase, v.x, v.y)) continue;
+      if (visto.has(chave) || !livre(v.x, v.y)) continue;
+      // O grupo se espalha apenas pelo chão ligado à chegada, sem atravessar quinas ou quedas sem volta.
+      if (livre(c.x, c.y) && (!andavelEntre(f, c.x, c.y, v.x, v.y) || !andavelEntre(f, v.x, v.y, c.x, c.y))) continue;
       visto.add(chave);
       fila.push(v);
     }
@@ -207,19 +217,20 @@ export class SalaCampanha extends SalaArena {
     const anterior = this.mundos.get(chaveDaFase(proxima));
     const estado = anterior ? clonarEstado(anterior) : estadoInicialDaFase(r.ctx);
     estado.dificuldade = this.estado.dificuldade;
-    const spawn = chegadaNaFase(r.ctx.fase, retorno);
+    const fase = comRetorno(r.ctx.fase, proxima);
+    const spawn = chegadaNaFase(fase, retorno, estado);
     for (const s of this.sessoes.values()) {
       const e = buscarEntidade(this.estado, s.entidadeId);
       if (!e) continue;
       const novo = personagemNoInicio(e, spawn, e.id, { origem: this.estado.tick, destino: estado.tick });
       // Revisitar não vira fonte de cura instantânea ao alternar duas portas.
       if ((retorno || anterior) && !e.morto && e.hp > 0) { novo.hp = Math.min(novo.hpMax, e.hp); novo.mana = Math.min(novo.manaMax, e.mana); }
-      colocarEm(novo, celulaDeEntrada(estado, r.ctx, novo, spawn));
+      colocarEm(novo, celulaDeEntrada(estado, { ...r.ctx, fase }, novo, spawn));
       estado.entidades.push(novo);
     }
     this.faseRef = proxima;
     this.fimAvisado = false;
-    const publico = this.trocarMundo({ ...r.ctx, fase: comRetorno(r.ctx.fase, proxima) }, estado);
+    const publico = this.trocarMundo({ ...r.ctx, fase }, estado);
     for (const s of this.sessoes.values()) if (s.conectada) this.mandarNovaFase(s, publico);
     return true;
   }

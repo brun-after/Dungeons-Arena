@@ -110,6 +110,15 @@ export function aplicarForma(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
   return t;
 }
 
+/** Devolve somente o tempo que a forma passou servindo de montaria. */
+export function retomarForma(e: Entidade, tick: number): void {
+  if (e.formaPausaTick === undefined) return;
+  const pausa = Math.max(0, tick - e.formaPausaTick);
+  if (e.formaPrazoDesdeTick != null) e.formaPrazoDesdeTick += pausa;
+  if (e.formaAteTick != null) e.formaAteTick = Math.max(e.formaAteTick + pausa, e.giganteAteTick ?? 0);
+  delete e.formaPausaTick;
+}
+
 /**
  * A cada tick: o fim do prazo. A quimera perde o 1º animal e fica no 2º (prazo renovado); a forma simples volta a
  * humano. A recarga do animal que saiu começa aí. Enquanto a ultimate é conjurada e o gigante dura, o prazo espera.
@@ -117,6 +126,8 @@ export function aplicarForma(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
 export function processarFormas(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   const tick = estado.tick;
   for (const e of estado.entidades) {
+    // Também corrige personagens salvos com a pausa antiga, sem passageiro.
+    if (e.formaPausaTick !== undefined && (e.montariaDruida?.papel !== 'druida' || e.montariaDruida.pedidoAteTick !== null)) retomarForma(e, tick);
     if (!e.formaCorpo || e.formaAteTick == null || e.formaPausaTick !== undefined || tick < e.formaAteTick) continue;
     // A ultimate segura a forma: durante a conjuração dela e enquanto o gigante dura.
     if (!vivo(e) || (e.giganteAteTick ?? 0) > tick || (e.acao && ctx.conteudo.ultimates.has(e.acao.habilidadeId))) continue;

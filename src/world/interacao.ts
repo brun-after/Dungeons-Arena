@@ -11,7 +11,7 @@ import { usarPortal } from './portas';
 import { usarRefugio } from '../progression/buffs';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
 import type { ContextoSimulacao } from '../core/contexto';
-import { buscarEntidade, type Armadilha, type EstadoJogo, type ObjetoNoMundo } from '../core/estado';
+import { buscarEntidade, novoId, type Armadilha, type EstadoJogo, type ObjetoNoMundo } from '../core/estado';
 import type { EventoSimulacao, MotivoItem } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
 import type { Entidade } from '../entities/entidade';
@@ -137,7 +137,7 @@ function tentarInteragir(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
     ateTick = tick + ticksDe(eco.bauCongelaMs);
   }
   const tipo = o.tipo === 'loja' ? 'loja' : 'bau';
-  e.interacao = { tipo, objetoId: o.objetoId, ateTick };
+  e.interacao = { tipo, objetoId: o.objetoId, ateTick, ...(tipo === 'loja' && { janela: novoId(estado) }) };
   // Congelado: para onde está (o passo em curso termina, como no atordoamento, D-017).
   e.direcao = 'parado';
   e.caminho = [];

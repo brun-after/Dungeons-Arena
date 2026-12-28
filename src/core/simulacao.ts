@@ -239,6 +239,11 @@ function aplicarComandos(
   for (const { entidadeId, cmd } of comandos) {
     const dono = buscarEntidade(estado, entidadeId);
     if (!dono || !vivo(dono)) continue;
+    // Sair da loja independe de controle do corpo, sono ou transformação.
+    if (cmd.t === 'fecharLoja') {
+      if (cmd.janela === undefined || cmd.janela === (dono.interacao?.janela ?? 0)) fecharLoja(estado, ctx, dono, saida);
+      continue;
+    }
     const ator = atorDaPosse(estado, ctx, dono, cmd);
     if (!ator || !vivo(ator) || ator.bonecoAte || ator.quedaPortal) continue;
     if (ator.sono) {
@@ -417,9 +422,6 @@ function aplicarComandos(
         break;
       case 'desfazerVenda':
         desfazerVenda(estado, ctx, ator, cmd.indice, saida);
-        break;
-      case 'fecharLoja':
-        fecharLoja(estado, ctx, ator, saida);
         break;
       case 'moverItem':
         moverItem(ator, cmd.invId, cmd.posicao, estado.tick, saida);

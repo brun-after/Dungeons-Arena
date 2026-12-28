@@ -126,7 +126,9 @@ export function desenharSilhueta(g: Graphics, arquetipo: Arquetipo, cor: number)
 export function modeloVivoDe(e: Entidade, modelo: string, tick: number): string {
   if (e.invocacao?.cargueiro) return 'cargueiro';
   if (e.bonecoAte) return modelo;
-  const chefe = e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null;
+  const inv = e.invocacao;
+  const chefe = inv?.generalOriginal && inv.presetOriginal ? chaveDoChefe(inv.presetOriginal)
+    : e.arquetipo === 'boss' || inv?.necromancia === 'servo' || inv?.presetOriginal === 'servo_ossuario' ? chaveDoChefe(e.preset) : null;
   return chefe ?? modeloDaForma(e, tick) ?? chaveDaSkin(e.aparencia?.skin, modelo) ?? modelo;
 }
 
@@ -138,7 +140,7 @@ export function prepararPersonagens(
   const modelos: string[] = [], armas: string[] = [];
   for (const e of inicial.entidades) {
     if (e.arvore) continue;
-    const modelo = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo ?? ctx.conteudo.presets.get(e.preset)?.modelo;
+    const modelo = e.invocacao?.modeloOriginal ?? ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo ?? ctx.conteudo.presets.get(e.preset)?.modelo;
     if (!modelo) continue;
     if (vivos) {
       const vivo = modeloVivoDe(e, modelo, inicial.tick);
@@ -293,10 +295,14 @@ export class CamadaEntidades {
       }
       if (m.anterior && m.anterior.arquetipo !== e.arquetipo) desenharSilhueta(m.silhueta.clear(),e.arquetipo,m.cor);
       m.anterior = e;
-      const porte=ehDragao(e.invocacao?.modeloOriginal ?? e.preset)?porteDoDragao(e.nivel,ctx.balance):null;
-      const general = e.arquetipo === 'boss' && ctx.conteudo.presets.get(e.preset)?.general;
-      const porteBase = general ? (e.preset === 'slime' ? 2.6 : 1.85) : e.arquetipo === 'boss' ? 1.35 : 1;
-      const escala = porte ? porte.anel : porteBase * escalaDoNivel(e);
+      const inv = e.bonecoAte ? null : e.invocacao;
+      const preset = inv?.presetOriginal ?? e.preset;
+      const nivel = inv?.nivelOriginal ?? e.nivel;
+      const porte = ehDragao(preset) ? porteDoDragao(nivel, ctx.balance) : null;
+      const chefe = e.arquetipo === 'boss' || inv?.generalOriginal;
+      const general = chefe && ctx.conteudo.presets.get(preset)?.general;
+      const porteBase = general ? (preset === 'slime' ? 2.6 : 1.85) : chefe ? 1.35 : 1;
+      const escala = porte ? porte.anel : porteBase * escalaDoNivel(inv?.presetOriginal ? { tipo: 'inimigo', preset, nivel, invocacao: null } : e);
       m.escalaAtlas=(porte?.escala??escala)*(giganteAgora(e, estado.tick) ? escalaDoGigante(ctx, e) : 1); // 13/12/2026: pelo nível
       if(m.escala!==escala){m.escala=escala;m.chaoDesenhado='';m.silhueta.scale.set(escala);m.seta.scale.set(escala);}
       const dx = e.px - m.ultimoX;

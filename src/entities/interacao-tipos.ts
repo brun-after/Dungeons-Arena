@@ -9,6 +9,8 @@ export interface Interacao {
   tipo: 'bau' | 'loja' | 'desarme' | 'coleta';
   objetoId: string;
   ateTick: number;
+  /** Distingue reaberturas da mesma loja entre dois quadros. */
+  janela?: number;
   /**
    * Marco 53 (22/11/2026, D-203): as vendas desta janela da loja, que o jogador ainda pode desfazer (devolve o ouro e
    * recebe o item de volta). O negócio só se fecha quando a loja fecha (a janela some e a lista com ela).

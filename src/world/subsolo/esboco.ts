@@ -6,7 +6,7 @@
 // saída, no último andar), cada uma com o gatilho no fim (world/escadaria.ts). Puro e semeado.
 
 import type { Celula } from '../../core/comandos';
-import { alturaDoPasso, celulasDaEscadaria, passoDeChegada, type Escadaria, type FormaDaDescida, type PapelDaEscadaria } from '../escadaria';
+import { alturaDoPasso, celulasDaEscadaria, patamares, passoDeChegada, type Escadaria, type FormaDaDescida, type PapelDaEscadaria } from '../escadaria';
 
 export interface Sala {
   x: number;
@@ -125,6 +125,12 @@ function cabe(grade: readonly (readonly string[])[], largura: number, altura: nu
 export function cavarEscadaria(esb: Pick<EsbocoDoSubsolo, 'grade' | 'alturas' | 'largura'>, de: Celula, dx: number, dy: number, papel: PapelDaEscadaria, pedida: DescidaPedida, largura: number): Escadaria {
   const h0 = esb.alturas[de.y * esb.largura + de.x] ?? 0;
   const e: Escadaria = { papel, forma: pedida.forma, x: de.x + dx, y: de.y + dy, dx, dy, comprimento: pedida.comprimento, largura, chao: h0, fim: h0 + pedida.desnivel };
+  // A abertura usa a largura inteira, mesmo no contorno irregular de uma caverna.
+  for (const c of patamares(e)) {
+    const linha = esb.grade[c.y];
+    if (linha) linha[c.x] = '.';
+    esb.alturas[c.y * esb.largura + c.x] = h0;
+  }
   for (const c of celulasDaEscadaria(e)) {
     const linha = esb.grade[c.y];
     if (!linha || c.x < 1 || c.x >= linha.length - 1) continue;
@@ -138,16 +144,28 @@ export function cavarEscadaria(esb: Pick<EsbocoDoSubsolo, 'grade' | 'alturas' | 
  * O ponto de onde sai uma escadaria para fora do andar: entre as células de chão aceitas, a mais avançada num sentido
  * em que a linha da escadaria (com a largura e uma célula de folga) passa só por rocha. Tenta os sentidos na ordem dada.
  */
-export function pontaPara(grade: readonly (readonly string[])[], largura: number, altura: number, aceita: (x: number, y: number) => boolean, sentidos: readonly (readonly [number, number])[], comprimento: number, larguraDaEscada: number): { de: Celula; dx: number; dy: number } | null {
+export function pontaPara(grade: readonly (readonly string[])[], largura: number, altura: number, aceita: (x: number, y: number) => boolean, sentidos: readonly (readonly [number, number])[], comprimento: number, larguraDaEscada: number, reservadas: ReadonlySet<number>): { de: Celula; dx: number; dy: number } | null {
   const meia = Math.floor(larguraDaEscada / 2);
+  let alternativa = null;
   for (const [dx, dy] of sentidos) {
     const candidatos: Celula[] = [];
     for (let y = 0; y < altura; y++) for (let x = 0; x < largura; x++) if (chao(grade, x, y) && aceita(x, y)) candidatos.push({ x, y });
     // Os mais avançados no sentido primeiro.
     candidatos.sort((a, b) => b.x * dx + b.y * dy - (a.x * dx + a.y * dy) || a.y - b.y || a.x - b.x);
-    for (const c of candidatos.slice(0, 400)) if (cabe(grade, largura, altura, c, dx, dy, comprimento, meia)) return { de: c, dx, dy };
+    for (const c of candidatos) {
+      if (!cabe(grade, largura, altura, c, dx, dy, comprimento, meia)) continue;
+      let livre = true, amplo = true;
+      for (let l = -meia; l <= meia; l++) {
+        const x = c.x - dy * l, y = c.y + dx * l;
+        if (reservadas.has(y * largura + x)) livre = false;
+        if (!chao(grade, x, y) || !chao(grade, x - dx, y - dy)) amplo = false;
+      }
+      if (!livre) continue;
+      if (amplo) return { de: c, dx, dy };
+      alternativa ??= { de: c, dx, dy };
+    }
   }
-  return null;
+  return alternativa;
 }
 
 /** Ordena as áreas pela distância a pé da chegada (a primeira a mais perto). */

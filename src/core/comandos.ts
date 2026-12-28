@@ -52,7 +52,7 @@ export type Comando =
   | { t: 'vender'; invId: string; qtd?: number }
   /** Marco 53 (D-203): desfaz a venda `indice` desta janela da loja (enquanto ela está aberta). */
   | { t: 'desfazerVenda'; indice: number }
-  | { t: 'fecharLoja' }
+  | { t: 'fecharLoja'; janela?: number }
   | { t: 'moverItem'; invId: string; posicao: number }
   /** Marco 10A-3: dispensa as próprias invocações (§2.9). */
   | { t: 'dispensar'; alvo?: EntidadeId }

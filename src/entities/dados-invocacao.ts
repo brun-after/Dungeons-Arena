@@ -41,6 +41,8 @@ export interface DadosInvocacao {
   /** Quantidade usada no cálculo de dano. Só os reforços contam também os excedentes. */
   exercito?: number;
   modeloOriginal?: string;
+  /** Apenas para o porte visual. O poder do morto continua sendo o da horda. */
+  nivelOriginal?: number;
   materiaDoLivro?: 'fogo' | 'terra';
   /** Marco 24 (24/10/2026): invocação temporária fora do limite (Levante profano). */
   extra?: boolean;

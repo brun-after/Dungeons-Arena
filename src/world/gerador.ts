@@ -25,7 +25,7 @@ import { erguerPilares } from './decoracao';
 import { porPeso, type Tema } from './temas';
 import { aplicarEstilo } from './estilo';
 import type { FaseJson, InimigoPosicionado, ObjetoPosicionadoJson, PortaInterna } from './fase';
-import { celulasDaEscadaria } from './escadaria';
+import { celulasDaEscadaria, patamares } from './escadaria';
 import type { EsbocoDoSubsolo } from './subsolo/esboco';
 
 export interface ParametrosGeracao {
@@ -197,7 +197,7 @@ export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao, esboc
   const spawn = esboco ? esboco.inicio : centro(primeira);
   ocupar(spawn);
   // Ninguém nasce nem se arma numa escadaria.
-  for (const e of esboco?.escadarias ?? []) for (const c of celulasDaEscadaria(e)) ocupar(c);
+  for (const e of esboco?.escadarias ?? []) for (const c of [...celulasDaEscadaria(e), ...patamares(e)]) ocupar(c);
   const objetos: ObjetoPosicionadoJson[] = [];
   // Marco 57 (28/11/2026, D-210): no andar esboçado, a loja fica perto da chegada (o canto da área pode ser rocha). Dia 29/11
   // (D-211): mas nunca encostada nas escadarias (ela tapava o pé da escada de chegada): a pelo menos 3 células delas.

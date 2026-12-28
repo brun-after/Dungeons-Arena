@@ -11,7 +11,7 @@ import { ehDragao, porteDoDragao } from './porte-dragoes';
 import { BALANCE_PADRAO } from '../core/contexto';
 import { aleatorio, criarRng, inteiro, escolher, type EstadoRng } from '../core/rng';
 import { escadariaDaEntrada } from '../mundo/entradas';
-import { alturaDoPasso, celulasDaEscadaria, type Escadaria } from './escadaria';
+import { alturaDoPasso, celulasDaEscadaria, patamares, type Escadaria } from './escadaria';
 import { portaDa, type Bioma, type LadoDaRegiao, type PapelNpc, type Reino, type RegiaoDoMundo } from '../mundo/reino';
 import type { Celula } from '../core/comandos';
 import type { FaseJson, InimigoPosicionado, ObjetoPosicionadoJson, SpawnJson, Telhado } from './fase';
@@ -688,6 +688,8 @@ function escadariasNoRelevo(regiao: RegiaoDoMundo, alturas: Uint8Array, n: numbe
     const chao = alturas[Math.min(n - 1, Math.max(0, molde.y)) * n + Math.min(n - 1, Math.max(0, molde.x))] ?? 0;
     const escada = escadariaDaEntrada(e, chao);
     if (!escada) continue;
+    // Toda a frente da entrada encontra o primeiro degrau no mesmo nível.
+    for (const c of patamares(escada)) if (c.x >= 0 && c.y >= 0 && c.x < n && c.y < n) alturas[c.y * n + c.x] = chao;
     for (const c of celulasDaEscadaria(escada)) if (c.x >= 0 && c.y >= 0 && c.x < n && c.y < n) alturas[c.y * n + c.x] = Math.max(0, alturaDoPasso(escada, c.passo));
     // O arco: o vão na base da fachada, no fundo da escadaria.
     const { porta } = portaDa(e);

@@ -38,7 +38,7 @@ import { Interpolador } from './render/interpolacao';
 import { chaveDaFase, jogadorDoSave, VERSAO_SCHEMA, type Estatisticas, type RefFase, type RegistroProgresso } from './save/esquema';
 import { concluirEnxame, contextoDaFase, estadoInicialDaFase, FASE_INICIAL, faseOficialOuGerada, faseSeguinte } from './save/fases-campanha';
 import { avancarFase, personagemNoInicio } from './save/transicao';
-import { chegadaNaFase, comRetorno, faseAnterior, referenciaConhecida } from './save/retorno';
+import { chegadaNaFase, comRetorno, faseAnterior, recuperarPosicaoNaCampanha, referenciaConhecida } from './save/retorno';
 import { mostrarAviso } from './ui/aviso';
 import { montarCena } from './ui/cena';
 import { temasDosPortais } from './save/destinos';
@@ -182,10 +182,12 @@ export async function iniciarJogo(raiz: HTMLElement, opcoes: OpcoesJogo): Promis
   if (leitura) for (const e of estado.entidades) { delete e.miraChuva; delete e.miraPrecisao; }
   // Marco 26 (D-113): a fase gravada antes dos quebráveis ganha os seus uma vez (as de depois já os têm).
   if (ctx.modo.objetosDeFase) povoarQuebraveis(estado, ctx);
-  const idJogador = jogadorDoSave(estado)?.id ?? ID_JOGADOR;
+  const jogador = jogadorDoSave(estado);
+  if (jogador && leitura && faseRef.tipo === 'gerada') recuperarPosicaoNaCampanha(ctx.fase, estado, jogador);
+  const idJogador = jogador?.id ?? ID_JOGADOR;
   if (opcoes.skills && slot === null) porNaBarra(estado, ctx, opcoes.skills);
   // Marco 17 (D-063): todo personagem ganha uma identidade (o certificado da arena se prende a ela).
-  const bolsaDoJogador = jogadorDoSave(estado)?.bolsa;
+  const bolsaDoJogador = jogador?.bolsa;
   if (bolsaDoJogador && !bolsaDoJogador.personagemId) bolsaDoJogador.personagemId = crypto.randomUUID();
   const certificado = leitura?.certificado ?? null;
   const estatisticas: Estatisticas = { ...(leitura?.estatisticas ?? { inimigosDerrotados: 0, mortes: 0 }) };
@@ -355,9 +357,13 @@ export async function iniciarJogo(raiz: HTMLElement, opcoes: OpcoesJogo): Promis
       certificado,
     };
     if (!retorno) atual.faseRef = concluirEnxame(faseRef, atual.estado, conteudo);
+    // As fases oficiais e as aventuras do editor têm uma chegada definida pelo autor.
+    const spawn = retorno || proxima.tipo === 'gerada'
+      ? chegadaNaFase(comRetorno(ctxNovo.fase, proxima), retorno, fasesVisitadas[chaveDaFase(proxima)])
+      : ctxNovo.fase.spawns[0] ?? { x: 1, y: 1 };
     const novo = avancarFase(
       atual,
-      { ref: proxima, nome: ctxNovo.fase.nome, spawn: retorno ? chegadaNaFase(comRetorno(ctxNovo.fase, proxima), true, fasesVisitadas[chaveDaFase(proxima)]) : ctxNovo.fase.spawns[0] ?? { x: 1, y: 1 }, novoEstado: () => estadoInicialDaFase(ctxNovo), preservarRecursos: retorno },
+      { ref: proxima, nome: ctxNovo.fase.nome, spawn, novoEstado: () => estadoInicialDaFase(ctxNovo), preservarRecursos: retorno },
       Date.now(),
     );
     await autosave.suspender();

@@ -70,6 +70,17 @@ export function celulasDaEscadaria(e: Escadaria): { x: number; y: number; passo:
   return r;
 }
 
+/** Faixa livre antes do primeiro degrau e, nas internas, depois do último. */
+export function patamares(e: Escadaria): Celula[] {
+  const pontos: Celula[] = [];
+  const meia = Math.floor(e.largura / 2);
+  for (const passo of e.papel === 'interna' ? [-1, e.comprimento] : [-1]) {
+    const centro = centroDoPasso(e, passo);
+    for (let l = -meia; l <= meia; l++) pontos.push({ x: centro.x - e.dy * l, y: centro.y + e.dx * l });
+  }
+  return pontos;
+}
+
 /** O passo do fim: quem pisa nele troca de lugar. */
 export function ehDoGatilho(e: Escadaria, x: number, y: number): boolean {
   return passoEm(e, x, y) === e.comprimento - 1;
@@ -94,4 +105,33 @@ export function passoDeChegada(e: Pick<Escadaria, 'x' | 'y' | 'dx' | 'dy' | 'com
 /** A primeira escadaria com o papel, se houver. */
 export function escadariaDoPapel(lista: readonly Escadaria[] | undefined, papel: PapelDaEscadaria): Escadaria | null {
   return lista?.find((e) => e.papel === papel) ?? null;
+}
+
+/**
+ * 27/12/2026 (D-257): as células de fim das escadarias, por lista. A sala pergunta por cada jogador a cada tique, e o
+ * atlas tem as entradas das 24 regiões.
+ */
+const GATILHOS = new WeakMap<readonly Escadaria[], { quantas: number; porCelula: ReadonlyMap<string, Escadaria> }>();
+const chaveDaCelula = (x: number, y: number): string => `${x},${y}`;
+
+function gatilhosDe(escadarias: readonly Escadaria[]): ReadonlyMap<string, Escadaria> {
+  const g = GATILHOS.get(escadarias);
+  if (g?.quantas === escadarias.length) return g.porCelula;
+  const porCelula = new Map<string, Escadaria>();
+  for (const e of escadarias) {
+    if (e.papel === 'interna') continue;
+    for (const c of celulasDaEscadaria(e)) {
+      const k = chaveDaCelula(c.x, c.y);
+      // Na célula de duas, vale a primeira da lista.
+      if (c.passo === e.comprimento - 1 && !porCelula.has(k)) porCelula.set(k, e);
+    }
+  }
+  GATILHOS.set(escadarias, { quantas: escadarias.length, porCelula });
+  return porCelula;
+}
+
+/** A escadaria (das que levam a outro lugar) cujo fim está debaixo de `e`. */
+export function escadariaSob(fase: { escadarias?: readonly Escadaria[] }, e: Celula): Escadaria | null {
+  if (!fase.escadarias?.length) return null;
+  return gatilhosDe(fase.escadarias).get(chaveDaCelula(Math.round(e.x), Math.round(e.y))) ?? null;
 }

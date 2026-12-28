@@ -274,6 +274,27 @@ describe('loja (§2.10)', () => {
   });
 
   // 09/11/2026 (D-144): a loja reabre na hora (sem recarga).
+  it('fecha mesmo com o corpo bloqueado e ignora a repetição atrasada após reabrir', () => {
+    const c = cenario();
+    c.objeto(loja());
+    c.tick({ t: 'interagir' });
+    const janela = c.e().interacao?.janela;
+    if (!janela) throw Error('Loja sem identificador');
+    const fechar = { t: 'fecharLoja', janela } as const;
+    expect(lerComando(fechar)).toEqual(fechar);
+    c.e().bonecoAte = c.estado.tick + 100;
+    c.tick(fechar);
+    expect(c.e().interacao).toBeNull();
+    delete c.e().bonecoAte;
+    c.tick({ t: 'interagir' });
+    c.tick(fechar);
+    expect(c.e().interacao?.tipo).toBe('loja');
+    c.tick({ t: 'fecharLoja', janela: obter(c.e().interacao?.janela, 'janela reaberta') });
+    c.tick({ t: 'mover', dir: 'O' });
+    c.avancar(30);
+    expect(c.e().x).toBeLessThan(3);
+  });
+
   it('fechar e abrir de novo não tem espera', () => {
     const c = cenario();
     c.objeto(loja());

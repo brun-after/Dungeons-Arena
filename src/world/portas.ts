@@ -12,6 +12,7 @@
 // fase sai na hora (a espera fica completa enquanto ele continuar parado nela, o que o grupo confere). Pisar não leva
 // mais o jogador; a IA segue cruzando os atalhos ao pisar, com a chance do modo.
 
+import { escadariaSob } from './escadaria';
 import type { Celula, EntidadeId } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -82,7 +83,11 @@ function teleportar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, sai
 function ehSaida(estado: EstadoJogo, ctx: ContextoSimulacao, x: number, y: number): 'temporaria' | 'fase' | null {
   if (estado.objetos.some((o) => o.tipo === 'saida' && o.x === x && o.y === y)) return 'temporaria';
   const p = ctx.fase.portaSaida;
-  if (p) return p.x === x && p.y === y ? 'fase' : null;
+  if (p) {
+    if (p.x === x && p.y === y) return 'fase';
+    // O último degrau inteiro leva à saída, inclusive as laterais. A tranca continua sendo a do chefe.
+    return ctx.fase.subsolo && escadariaSob(ctx.fase, { x, y })?.papel === 'saida' ? 'fase' : null;
+  }
   return tipoEm(ctx.fase, x, y) === 'saida' ? 'fase' : null;
 }
 

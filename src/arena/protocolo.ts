@@ -224,7 +224,8 @@ export function lerComando(v: unknown): Comando | null {
     case 'desfazerVenda':
       return inteiro(v.indice) && v.indice >= 0 && v.indice < 1000 ? { t: 'desfazerVenda', indice: v.indice } : null;
     case 'fecharLoja':
-      return { t: 'fecharLoja' };
+      if (v.janela === undefined) return { t: 'fecharLoja' };
+      return inteiro(v.janela) && v.janela >= 0 ? { t: 'fecharLoja', janela: v.janela } : null;
     case 'dispensar':
       if (v.alvo === undefined) return { t: 'dispensar' };
       return id(v.alvo) ? { t: 'dispensar', alvo: v.alvo } : null;

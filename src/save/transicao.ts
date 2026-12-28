@@ -37,6 +37,20 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?:
     participacao: [],
     interacao: null,
   });
+  // Posições, vínculos e bloqueios temporários pertencem ao mapa e relógio anteriores.
+  delete p.naPortaDesdeTick;
+  delete p.seguindo;
+  delete p.seguirCanceladoDe;
+  delete p.origemSeguimento;
+  delete p.escalada;
+  delete p.montariaDruida;
+  delete p.quedaPortal;
+  delete p.bonecoAte;
+  delete p.sono;
+  delete p.canal;
+  delete p.paralelo;
+  delete p.recuoAteTick;
+  delete p.recuoPct;
   delete p.posseId;
   delete p.encontro;
   delete p.deslize;

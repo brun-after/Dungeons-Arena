@@ -12,7 +12,7 @@ import type { Conteudo } from '../core/conteudo';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
-import { celulasDaEscadaria, escadariaDoPapel, passoDeChegada, type Escadaria } from '../world/escadaria';
+import { escadariaSob, escadariaDoPapel, passoDeChegada } from '../world/escadaria';
 import type { Fase } from '../world/fase';
 import { naSaidaAberta } from '../world/portas';
 import { escadariaDaEntrada } from './entradas';
@@ -43,34 +43,7 @@ function faseDoAndar(conteudo: Conteudo, reino: Reino, lugar: Lugar, ctx: Contex
   return fase;
 }
 
-/**
- * 27/12/2026 (D-257): as células de fim das escadarias, por lista. A sala pergunta por cada jogador a cada tique, e o
- * atlas tem as entradas das 24 regiões.
- */
-const GATILHOS = new WeakMap<readonly Escadaria[], { quantas: number; porCelula: ReadonlyMap<string, Escadaria> }>();
-const chaveDaCelula = (x: number, y: number): string => `${x},${y}`;
-
-function gatilhosDe(escadarias: readonly Escadaria[]): ReadonlyMap<string, Escadaria> {
-  const g = GATILHOS.get(escadarias);
-  if (g?.quantas === escadarias.length) return g.porCelula;
-  const porCelula = new Map<string, Escadaria>();
-  for (const e of escadarias) {
-    if (e.papel === 'interna') continue;
-    for (const c of celulasDaEscadaria(e)) {
-      const k = chaveDaCelula(c.x, c.y);
-      // Na célula de duas, vale a primeira da lista.
-      if (c.passo === e.comprimento - 1 && !porCelula.has(k)) porCelula.set(k, e);
-    }
-  }
-  GATILHOS.set(escadarias, { quantas: escadarias.length, porCelula });
-  return porCelula;
-}
-
-/** A escadaria (das que levam a outro lugar) cujo fim está debaixo de `e`. */
-export function escadariaSob(fase: Fase, e: { x: number; y: number }): Escadaria | null {
-  if (!fase.escadarias?.length) return null;
-  return gatilhosDe(fase.escadarias).get(chaveDaCelula(Math.round(e.x), Math.round(e.y))) ?? null;
-}
+export { escadariaSob } from '../world/escadaria';
 
 /** Onde se chega à escadaria de entrada da estrutura ao sair dela (no local da região). */
 export function chegadaNaEntrada(e: EstruturaDoMundo): Celula | null {
