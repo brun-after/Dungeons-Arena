@@ -25,10 +25,11 @@ function mostraA(so: { dono: string; grupo: string | null }, chave: string, grup
 const SO_DO_DONO: ReadonlySet<string> = new Set(['orbe_xp', 'lobo_entregador']);
 
 /** O recorte do estado público visto por uma sessão; sem a própria entidade no mundo, só as listas vazias. */
-export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, raio: number, personagemId?: string): EstadoJogo {
+export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, raio: number, personagemId?: string, camerasParty = false): EstadoJogo {
   const propria = publico.entidades.find((e) => e.id === propriaId);
   if (!propria) return {
     ...publico,
+    ...(publico.aliadosMapa && { aliadosMapa: [] }),
     ...(publico.pactosDeSangue && { pactosDeSangue: [] }),
     ...(publico.raizesRituais && { raizesRituais: [] }),
     ...(publico.rituaisAtivos && { rituaisAtivos: [] }),
@@ -36,8 +37,12 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
     ...(publico.coroasDoInverno && { coroasDoInverno: [] }),
     entidades: [], ...(publico.flechasCravadas && { flechasCravadas: [] }), ...(publico.trampolins && { trampolins: [] }), ...(publico.bombas && { bombas: [] }), ...(publico.residuos && { residuos: [] }), ...(publico.ultimatesAlquimicas && { ultimatesAlquimicas: [] }), ...(publico.cargasEmprestadas && { cargasEmprestadas: [] }), ...(publico.encantos && { encantos: [] }), ...(publico.telecineses && { telecineses: [] }), objetos: [], projeteis: [], rastros: [], respawns: [] };
   const chave = personagemId || propria.bolsa?.personagemId || propriaId;
-  // A party recebe as vizinhanças de todos os aliados na mesma sala para as câmeras e o mapa.
-  const focos = propria.grupo ? publico.entidades.filter(e => e.id === propriaId || e.grupo === propria.grupo && e.arquetipo === 'jogador') : [propria];
+  // Só as câmeras ampliam o recorte. O servidor escolhe os focos pelo grupo da própria entidade.
+  const aliado = (e: Entidade) => !!propria.grupo && e.grupo === propria.grupo && e.arquetipo === 'jogador';
+  const focos = [propria];
+  if (camerasParty && propria.grupo) {
+    for (const e of publico.entidades) if (e !== propria && aliado(e)) focos.push(e);
+  }
   if (propria.posseId) {
     const foco = publico.entidades.find(e => e.id === propria.posseId && e.invocacao?.donoId === propriaId);
     if (foco) focos.push(foco);
@@ -50,12 +55,16 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
     p.atorId === propriaId || ve(p) || ve({ x: p.origemX, y: p.origemY });
   // O Posto pode continuar válido além do recorte. O dono precisa do servo para ver a segunda ativação.
   const ocultas=new Set<string>();
+  const aliadosMapa: NonNullable<EstadoJogo['aliadosMapa']> = [];
   const entidades = publico.entidades.filter((e) => {
     if(e.id.startsWith('sino-') && e.expedicaoSino!==propria.expedicaoSino){ocultas.add(e.id);return false;}
-    return e.id === propriaId || (e.invocacao?.donoId === propriaId && e.invocacao.posto) || ve(e);
+    if (e.id === propriaId || (e.invocacao?.donoId === propriaId && e.invocacao.posto) || ve(e)) return true;
+    if (aliado(e)) aliadosMapa.push({ id: e.id, nome: e.nome, x: e.x, y: e.y, morto: e.morto });
+    return false;
   });
   return {
     ...publico,
+    ...(aliadosMapa.length && { aliadosMapa }),
     ...(publico.pactosDeSangue && { pactosDeSangue: publico.pactosDeSangue.filter(p =>
       p.atorId === propriaId || entidades.some(e => e.id === p.aliadoId || e.id === p.vitimaId)) }),
     ...(publico.supernovas && { supernovas: publico.supernovas.filter(ve) }),

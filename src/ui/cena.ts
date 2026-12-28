@@ -584,7 +584,6 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     },
   });
   palco.canvas.addEventListener('contextmenu', (ev) => { ev.preventDefault(); });
-
   const feedback = ligarFeedback({
     bus,
     nomeHabilidade: (id) => dadosHabilidade(id)?.nome ?? id,
@@ -688,6 +687,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     if (q.rede) hud.mostrarRede(q.rede);
     marca = perf?.ate('interface', marca) ?? marca;
     ap.quadro(estado, q.agoraMs, dtMs, q.posicao);
+    if (c3d) c3d.cena.vivos.perfilPreparo = ap.preparo3d(dtMs);
     const reduzido = ap.movimentoReduzido();
     portas.desenhar(estado, q.agoraMs, reduzido);
     const posicaoDosCorpos = ap.posicaoVisual(q.posicao);

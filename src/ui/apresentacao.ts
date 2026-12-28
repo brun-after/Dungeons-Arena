@@ -81,6 +81,7 @@ import { CamadaLuz, cintilacao, type PontoDeLuz } from '../render/luz';
 import { prepararEfeitos } from '../render/vfx/preparar';
 import { SistemaParticulas } from '../render/particulas';
 import { escalaDaResolucao, fpsAlvo, PuladorDeQuadros, resolucao3d } from '../render/desempenho';
+import { PreparoAdaptativo, type PerfilPreparo } from '../render/cena3d/preparo-adaptativo';
 import { ECONOMIA_RESOLUCAO, limitesAutomaticos, MonitorDeQualidade, presetComEconomia, PRESETS_QUALIDADE, qualidadePadrao, type PresetQualidade } from '../render/qualidade';
 import { TETO_DPR, type Palco } from '../render/stage';
 import { Graphics } from 'pixi.js';
@@ -144,6 +145,7 @@ export interface Apresentacao {
   menuAberto: () => boolean;
   movimentoReduzido: () => boolean;
   qualidade: () => PresetQualidade;
+  preparo3d: (dtMs: number) => PerfilPreparo;
   resolucao3d: () => number;
   /** Marco 20: o laço desenha este quadro? (teto de fps). */
   quadroPermitido: (agoraMs: number) => boolean;
@@ -179,6 +181,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const economia = () => (prefs.qualidade === 'auto' ? monitor.economia : 0);
   const qualidade = () => presetComEconomia(nivel(), economia());
   const alvoFps = () => o.observador ? 30 : fpsAlvo(prefs.fps, nivel(), economia());
+  const preparo = new PreparoAdaptativo();
   const pulador = new PuladorDeQuadros();
   const medidor = new Medidor();
 
@@ -540,6 +543,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     menuAberto: pausa.aberta,
     movimentoReduzido: reduzido,
     qualidade,
+    preparo3d: dtMs => preparo.atualizar(nivel(), economia(), alvoFps(), dtMs),
     resolucao3d: () => resolucao3d(palco.app.renderer.resolution, prefs.resolucao, nivel(), window.devicePixelRatio, TETO_DPR),
     quadroPermitido: (agoraMs) => pulador.deveDesenhar(agoraMs, alvoFps()),
     // D-124: o corpo puxado, empurrado ou arremessado desliza em vez de pular.

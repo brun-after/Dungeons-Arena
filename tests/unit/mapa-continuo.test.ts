@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { modoPorId } from '../../src/core/conteudo';
+import { criarEstado } from '../../src/core/estado';
+import { criarEntidade } from '../../src/entities/entidade';
 import { gerarRegiaoNoAtlas } from '../../src/mundo/atlas-fase';
 import { reinoDoConteudo } from '../../src/mundo/reino';
 import { janelaDoMapa } from '../../src/ui/terreno-mapa';
@@ -28,6 +30,14 @@ const refs: ReferenciasMapa = {
 };
 
 describe('cartografia contínua', () => {
+  it('usa a posição remota do aliado sem precisar de uma entidade para desenhá-lo', () => {
+    const estado = criarEstado({ semente: 1, faseId: 'atlas' });
+    const eu = criarEntidade({id:'eu', tipo:'jogador', x:5, y:5});
+    estado.entidades.push(eu);
+    estado.aliadosMapa = [{id:'a', nome:'Ana', x:830, y:622, morto:false}];
+    expect(referenciasVivas(refs, estado, eu, []).filter(p => p.tipo === 'aliado'))
+      .toEqual([{tipo:'aliado', x:830, y:622, nome:'Ana', cor:'#6edbff'}]);
+  });
   it('mostra o progresso só nas masmorras e preserva o segredo das entradas ocultas', () => {
     const historico: HistoricoMapa = { descobertas: [], masmorras: { gruta_do_orvalho: 'vencida', gruta_das_nascentes: 'visitada' } };
     const local = criarAtlasDoCliente(CONTEUDO, reino, modoPorId(CONTEUDO, 'mundo'));
