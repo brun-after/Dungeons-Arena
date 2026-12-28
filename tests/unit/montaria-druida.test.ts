@@ -267,7 +267,7 @@ describe('Montaria em Druida aliado', () => {
     expect(patches.gerar(estadoPublico(estado)).entidades.alteradas.find(e => e.id === aliado.id)?.campos).toMatchObject({ montariaDruida: null });
   });
 
-  it('só o aceite pausa a forma e a barra, inclusive depois de descer, remontar e viajar', () => {
+  it('pausa só durante a montaria e desconta o tempo a pé entre embarques e na viagem', () => {
     const { estado, ctx, druida, aliado, passo, interagir } = cena();
     const lobo = resolverHabilidade(ctx, 'forma_lobo');
     if (!lobo || !druida.formaAteTick) throw Error('Forma ausente');
@@ -286,17 +286,24 @@ describe('Montaria em Druida aliado', () => {
     passo(druida, { t: 'movimentoClasse', botao: 0 });
     expect(montadoNoDruida(aliado)).toBe(true);
     interagir(aliado);
-    passo();
-    expect(textoDaForma(druida, estado.tick)).toBe(texto);
+    expect(druida.formaPausaTick).toBeUndefined();
+    const retomada = druida.formaAteTick;
+    expect(retomada).toBe(estado.tick - 1 + fim / 2);
+    estado.tick += 30;
     interagir(aliado);
     interagir(druida);
-    expect(formaDaSkill(ctx, druida, lobo, estado.tick)).toEqual(barra);
+    expect(formaDaSkill(ctx, druida, lobo, estado.tick).duracao).toBeLessThan(barra.duracao ?? 1);
+    const saldo = retomada - (druida.formaPausaTick ?? 0);
+    estado.tick += 100;
     const destino = cena();
     aplicarBagagem(destino.estado, ctx, destino.druida, recolherBagagem(estado, druida), 120);
-    destino.passo();
     expect(destino.druida.quimerasSeguidas).toEqual(druida.quimerasSeguidas);
-    expect(textoDaForma(destino.druida, destino.estado.tick)).toBe(texto);
-    expect(formaDaSkill(ctx, destino.druida, lobo, destino.estado.tick)).toEqual(barra);
+    expect(destino.druida.formaPausaTick).toBeUndefined();
+    expect(destino.druida.formaAteTick).toBe(destino.estado.tick + saldo - 120);
+    interagir(aliado);
+    estado.tick += saldo - 1;
+    passo();
+    expect(druida.formaCorpo).toBeNull();
   });
 
   it('a cura comum mantém a pausa no cliente e desfazer a forma limpa a pausa', () => {
@@ -341,16 +348,16 @@ describe('Montaria em Druida aliado', () => {
     expect(druida.formaDoador).toBeNull();
   });
 
-  it('na Forma Primordial o golpe de classe retoma o saldo sem trocar o corpo', () => {
+  it('a Forma Primordial desmonta e retoma o saldo sem exigir um golpe', () => {
     const { estado, ctx, druida, aliado, passo, interagir } = cena();
     interagir(aliado);
     const saldo = (druida.formaAteTick ?? 0) - estado.tick;
     interagir(druida);
     estado.tick += saldo + 100;
     despertarPrimordial(estado, ctx, druida, 2000, []);
-    passo();
-    expect(druida.formaPausaTick).toBeDefined();
     const agora = estado.tick;
+    passo();
+    expect(druida.formaPausaTick).toBeUndefined();
     passo(druida, { t: 'usarHabilidade', id: 'forma_urso', alvo: { x: 6, y: 5 } });
     expect(druida.formaPausaTick).toBeUndefined();
     expect(druida.formaAteTick).toBe(agora + saldo);
@@ -376,7 +383,7 @@ describe('Montaria em Druida aliado', () => {
     if (causa === 'saida') estado.entidades = estado.entidades.filter(e => e !== druida);
     if (causa === 'equipe') aliado.equipe = 'outra';
     passo();
-    if (causa === 'fim' || causa === 'morte') expect(druida.formaPausaTick).toBeUndefined();
+    if (causa !== 'saida') expect(druida.formaPausaTick).toBeUndefined();
     expect(aliado.montariaDruida).toBeNull();
     if (causa !== 'saida') expect(druida.montariaDruida).toBeNull();
   });

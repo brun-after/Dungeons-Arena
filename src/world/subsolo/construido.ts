@@ -6,8 +6,8 @@
 // para povoar são os terraços. Puro e semeado.
 
 import { aleatorio, escolher, inteiro, type EstadoRng } from '../../core/rng';
-import { alturaDoPasso, celulasDaEscadaria, type Escadaria } from '../escadaria';
-import { chao, gradeDeRocha, type Sala } from './esboco';
+import { alturaDoPasso, celulasDaEscadaria, patamares, type Escadaria } from '../escadaria';
+import { chao, gradeDeRocha, soAMaiorMancha, type Sala } from './esboco';
 
 export interface ParametrosConstruido {
   largura: number;
@@ -110,13 +110,20 @@ export function gerarConstruido(rng: EstadoRng, p: ParametrosConstruido): { grad
   });
   const internas: Escadaria[] = [];
   const nasEscadas = new Set<number>();
-  const pisar = (e: Escadaria) => {
+  const pisar = (e: Escadaria, acima: number) => {
+    // Testa toda a largura e os dois patamares antes de alterar qualquer altura.
+    const faixa = celulasDaEscadaria({ ...e, x: e.x - e.dx, y: e.y - e.dy, comprimento: e.comprimento + 2 });
+    for (const c of faixa) {
+      const k = c.y * largura + c.x;
+      if (!chao(grade, c.x, c.y) || nasEscadas.has(k) || alturas[k] !== (c.passo <= acima ? e.chao : e.fim)) return false;
+    }
     internas.push(e);
+    for (const c of patamares(e)) nasEscadas.add(c.y * largura + c.x);
     for (const c of celulasDaEscadaria(e)) {
-      if (!chao(grade, c.x, c.y)) continue;
       alturas[c.y * largura + c.x] = alturaDoPasso(e, c.passo);
       nasEscadas.add(c.y * largura + c.x);
     }
+    return true;
   };
   for (const fr of fronteiras(folhas)) {
     const ha = nivel[fr.a] ?? p.base;
@@ -129,7 +136,10 @@ export function gerarConstruido(rng: EstadoRng, p: ParametrosConstruido): { grad
       // vãos da largura do corredor dele.
       if (aleatorio(rng) < 0.55) continue;
       const vao = p.porte?.corredor ?? 2;
-      for (let t = fr.de + 1; t < fr.ate; t++) if ((t - fr.de) % (vao + 2) >= vao && aberto(t)) { const c = celula(t, 'a'); por(c.x, c.y, '#'); }
+      for (let t = fr.de + 1; t < fr.ate; t++) if ((t - fr.de) % (vao + 2) >= vao && aberto(t)) {
+        const c = celula(t, 'a');
+        if (!nasEscadas.has(c.y * largura + c.x)) por(c.x, c.y, '#');
+      }
       continue;
     }
     // As escadarias largas pela borda: uma, ou duas na fronteira longa, do terraço alto para o baixo.
@@ -139,14 +149,24 @@ export function gerarConstruido(rng: EstadoRng, p: ParametrosConstruido): { grad
     for (let q = 0; q < quantas; q++) {
       const largo = Math.max(p.porte?.corredor ?? 3, escolher(rng, [3, 3, 5]));
       const trecho = Math.floor((fr.ate - fr.de + 1) / quantas);
-      const lo = fr.de + q * trecho + Math.floor(largo / 2) + 1;
-      const hi = fr.de + (q + 1) * trecho - Math.floor(largo / 2) - 2;
-      if (hi < lo) continue;
-      const meio = inteiro(rng, lo, hi);
-      if (!aberto(meio)) continue;
-      const inicio = celula(meio, altoEhA ? 'a' : 'b');
       const sentido = altoEhA ? 1 : -1;
-      pisar({ papel: 'interna', forma: 'degraus', x: inicio.x, y: inicio.y, dx: fr.vertical ? sentido : 0, dy: fr.vertical ? 0 : sentido, comprimento: passos, largura: largo, chao: Math.max(ha, hb), fim: Math.min(ha, hb) });
+      const dx = fr.vertical ? sentido : 0, dy = fr.vertical ? 0 : sentido;
+      // Desloca a escada ao longo da borda e distribui os degraus pelos dois terraços.
+      // Se não couber uma larga, ainda pode caber a de três células.
+      const inicioTrecho = fr.de + q * trecho;
+      const folga = Math.floor(largo / 2) + 1;
+      const meio = trecho > 2 * folga ? inteiro(rng, folga, trecho - folga - 1) : Math.floor(trecho / 2);
+      colocar: for (const largura of largo > 3 && !p.porte ? [largo, 3] : [largo]) {
+        for (let i = 0; i < trecho; i++) {
+          const t = (meio + i) % trecho;
+          if (t < Math.floor(largura / 2) || t >= trecho - Math.floor(largura / 2)) continue;
+          const borda = celula(inicioTrecho + t, altoEhA ? 'a' : 'b');
+          for (let acima = 1; acima <= passos; acima++) {
+            const x = borda.x - dx * (acima - 1), y = borda.y - dy * (acima - 1);
+            if (pisar({ papel: 'interna', forma: 'degraus', x, y, dx, dy, comprimento: passos, largura, chao: Math.max(ha, hb), fim: Math.min(ha, hb) }, acima)) break colocar;
+          }
+        }
+      }
     }
   }
   // As colunatas dos terraços grandes: só no chão plano em volta (nunca numa escadaria nem na borda).
@@ -166,6 +186,8 @@ export function gerarConstruido(rng: EstadoRng, p: ParametrosConstruido): { grad
       }
     }
   });
+  // Recortes e arcadas não podem deixar bolsões sem acesso no mapa.
+  soAMaiorMancha(grade, largura, altura);
   const salas: Sala[] = folhas.map((f) => ({ x: f.x, y: f.y, l: f.l, a: f.a }));
   return { grade, alturas, salas, internas, largura, altura };
 }

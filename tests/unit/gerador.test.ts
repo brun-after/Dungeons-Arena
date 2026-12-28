@@ -3,6 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import campanha from '../../src/data/campanha.json';
 import { lerRegistro, VERSAO_SCHEMA, type RefFase } from '../../src/save/esquema';
+import { chegadaNaFase, comRetorno, recuperarPosicaoNaCampanha } from '../../src/save/retorno';
+import { personagemNoInicio } from '../../src/save/transicao';
+import { definirDirecao, integrarEntidade } from '../../src/world/movimento';
+import { DT_MS } from '../../src/core/loop';
 import { proximaFase } from '../../src/save/sequencia';
 import { carregarFase, tipoEm } from '../../src/world/fase';
 import { catalogoDeGeracao, dimensoes, gerarFase, type ParametrosGeracao } from '../../src/world/gerador';
@@ -80,6 +84,57 @@ describe('gerador de fases (§2.1)', () => {
     let saidas = 0;
     for (let y = 0; y < fase.altura; y++) for (let x = 0; x < fase.largura; x++) if (tipoEm(fase, x, y) === 'saida') saidas++;
     expect(saidas).toBe(1);
+  });
+
+  it('recupera um save em parede sem curar o jogador nem remover a posição válida da próxima leitura', () => {
+    const f = validada(params(41));
+    const estado = criarEstado({ semente: 41, faseId: f.id });
+    const classe = CONTEUDO.classes.get('aventureiro');
+    if (!classe) throw Error('classe');
+    const j = criarJogador(classe, 'j', 0, 0, contexto(f).balance);
+    j.hp = 1;
+    estado.entidades.push(j);
+    recuperarPosicaoNaCampanha(f, estado, j);
+    expect(j.hp).toBe(1);
+    const pos = { x: j.x, y: j.y };
+    expect(pos).toEqual(chegadaNaFase(f, false));
+    recuperarPosicaoNaCampanha(f, estado, j);
+    expect({ x: j.x, y: j.y }).toEqual(pos);
+  });
+
+  it('entra e anda nas Profundezas 40 a 49 sem herdar bloqueios do relógio anterior', () => {
+    let ref: RefFase | null = { tipo: 'oficial', id: 'fase-02' };
+    const classe = CONTEUDO.classes.get('aventureiro');
+    if (!classe) throw Error('classe');
+    for (let n = 1; n <= 49; n++) {
+      ref = proximaFase(ref, campanha.fases, campanha.geradas, 100);
+      if (ref?.tipo !== 'gerada') throw Error('fase');
+      if (n < 40) continue;
+      const f = comRetorno(validada(ref.params), ref);
+      const ctx = contexto(f);
+      const estado = criarEstado({ semente: n, faseId: f.id });
+      povoarFase(estado, ctx);
+      const anterior = criarJogador(classe, 'j', 1, 1, ctx.balance);
+      anterior.naPortaDesdeTick = 8000;
+      anterior.escalada = { tipo: 'subir', deX: 1, deY: 1, paraX: 2, paraY: 1, niveis: 3, desdeTick: 8000, ateTick: 8050 };
+      anterior.seguindo = { id: 'antigo', x: 1, y: 1, andando: true };
+      anterior.origemSeguimento = { x: 1, y: 1 };
+      const chegada = chegadaNaFase(f, false, estado);
+      expect(chegada).not.toEqual(f.portaRetorno);
+      const j = personagemNoInicio(anterior, chegada);
+      expect(j.naPortaDesdeTick).toBeUndefined();
+      expect(j.seguindo).toBeUndefined();
+      estado.entidades.push(j);
+      const porta = f.portaRetorno;
+      if (!porta) throw Error('porta');
+      definirDirecao(j, porta.y < j.y ? 'N' : porta.x < j.x ? 'O' : porta.y > j.y ? 'S' : 'E');
+      for (; estado.tick < 60; estado.tick++) integrarEntidade(j, estado, ctx, [], DT_MS);
+      expect(Math.hypot(j.px - chegada.x, j.py - chegada.y), f.id).toBeGreaterThan(0.5);
+      expect(j.escalada).toBeUndefined();
+      const saida = f.portaSaida;
+      if (!saida) throw Error('saída');
+      expect(alcancaveis(f, chegada)[saida.y * f.largura + saida.x], f.id).toBe(1);
+    }
   });
 
   it('o harness roda 3.000 ticks numa fase gerada sem violar invariantes', () => {

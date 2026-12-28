@@ -4,7 +4,7 @@
 // chegada: a última, a mais longe, é a do chefe. Puro e semeado.
 
 import { criarRng, inteiro, type EstadoRng } from '../../core/rng';
-import { celulasDaEscadaria, type Escadaria, type PapelDaEscadaria } from '../escadaria';
+import { celulasDaEscadaria, patamares, type Escadaria, type PapelDaEscadaria } from '../escadaria';
 import { gerarCaverna } from './caverna';
 import { gerarConstruido } from './construido';
 import { cavarEscadaria, distancias, inicioDa, ordenarSalas, pontaPara, type DescidaPedida, type EsbocoDoSubsolo } from './esboco';
@@ -60,11 +60,16 @@ export function esbocarAndar(p: PedidoDoAndar, r: RegrasDoSubsolo): EsbocoDoSubs
   const { grade, alturas, largura, altura } = corpo;
   const esb = { grade, alturas, largura };
   const escadarias: Escadaria[] = [...corpo.internas];
-  const ocupadas = new Set(corpo.internas.flatMap((e) => celulasDaEscadaria(e).map((c) => `${String(c.x)},${String(c.y)}`)));
-  const ponta = pontaPara(grade, largura, altura, (x, y) => !ocupadas.has(`${String(x)},${String(y)}`), embaralhados(rng), p.chegada.comprimento, r.larguraDaEscadaria);
+  const ocupadas = new Set<number>();
+  const reservar = (e: Escadaria) => {
+    for (const c of [...celulasDaEscadaria(e), ...patamares(e)]) ocupadas.add(c.y * largura + c.x);
+  };
+  corpo.internas.forEach(reservar);
+  const ponta = pontaPara(grade, largura, altura, () => true, embaralhados(rng), p.chegada.comprimento, r.larguraDaEscadaria, ocupadas);
   if (!ponta) throw new Error('andar sem lugar para a escadaria de chegada');
   const chegada = cavarEscadaria(esb, ponta.de, ponta.dx, ponta.dy, 'chegada', p.chegada, r.larguraDaEscadaria);
   escadarias.push(chegada);
+  reservar(chegada);
   const d = distancias(grade, largura, altura, ponta.de);
   let maximo = 0;
   for (const v of d) if (v > maximo) maximo = v;
@@ -74,7 +79,7 @@ export function esbocarAndar(p: PedidoDoAndar, r: RegrasDoSubsolo): EsbocoDoSubs
     // Longe da chegada a pé (60% do mais longe, relaxando se não couber).
     let achada = null;
     for (const fracao of [0.6, 0.45, 0.3, 0]) {
-      achada = pontaPara(grade, largura, altura, (x, y) => (d[y * largura + x] ?? -1) >= maximo * fracao, embaralhados(rng), baixo.pedida.comprimento, r.larguraDaEscadaria);
+      achada = pontaPara(grade, largura, altura, (x, y) => (d[y * largura + x] ?? -1) >= maximo * fracao, embaralhados(rng), baixo.pedida.comprimento, r.larguraDaEscadaria, ocupadas);
       if (achada) break;
     }
     if (!achada) throw new Error('andar sem lugar para a escadaria de baixo');

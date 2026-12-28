@@ -8,6 +8,7 @@
 // A origem de um efeito que não viaja (o monstro que envenenou) vira `ORIGEM_DE_FORA`: na sala nova ninguém tem esse
 // id, e nenhum outro personagem leva o crédito. Puro, com clone explícito (sem ida e volta por JSON).
 
+import { retomarForma } from '../combat/druida/formas';
 import { temFuria } from '../combat/furia';
 import type { EstadoGuerreiro } from '../combat/guerreiro/estado';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -177,6 +178,8 @@ export function aplicarBagagem(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 
     else delete e.formaPausaTick;
     e.giganteAteTick = b.forma.gigante === null ? null : absoluto(b.forma.gigante, base);
     e.formaAteTick = b.forma.ate === undefined || b.forma.ate === null ? null : absoluto(b.forma.ate, base);
+    // A sela não viaja entre salas. Retoma na partida para descontar também a viagem.
+    retomarForma(e, base);
   }
   if (b.furia) e.furia = deslocarFuria(b.furia, base, false);
   if (b.postura && temFuria(e)) e.guerreiro = deslocarPostura(b.postura, base);

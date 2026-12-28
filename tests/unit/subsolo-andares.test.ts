@@ -13,7 +13,13 @@ import { reinoDoConteudo } from '../../src/mundo/reino';
 import { alcancaveis } from '../../src/world/navegacao';
 import { nomeDaPeca } from '../../src/world/pecas-de-descida';
 import CATALOGO_DESCIDAS from '../../src/assets/descidas/catalogo.json';
-import { celulasDaEscadaria, centroDoPasso, escadariaDoPapel } from '../../src/world/escadaria';
+import { DT_MS } from '../../src/core/loop';
+import { criarEstado } from '../../src/core/estado';
+import type { ContextoSimulacao } from '../../src/core/contexto';
+import { definirDirecao, integrarEntidade } from '../../src/world/movimento';
+import { naSaidaAberta } from '../../src/world/portas';
+import { criarJogador } from '../../src/entities/fabrica';
+import { type Escadaria, alturaDoPasso, patamares, celulasDaEscadaria, centroDoPasso, escadariaDoPapel } from '../../src/world/escadaria';
 import { passavel, type Fase } from '../../src/world/fase';
 import { esbocarAndar } from '../../src/world/subsolo/andar';
 import { decoracoesDaFase } from '../../src/world/decoracao';
@@ -41,10 +47,31 @@ function alcance(f: Fase, de: { x: number; y: number }): Set<number> {
   return visto;
 }
 
+/** Percorre de verdade a faixa central nos dois sentidos, sem salto ou escalada. */
+function percorrer(ctx: ContextoSimulacao, e: Escadaria): void {
+  const classe = CONTEUDO.classes.get('aventureiro');
+  if (!classe) throw Error('classe');
+  const fim = e.papel === 'interna' ? e.comprimento : e.comprimento - 1;
+  for (const sinal of [1, -1]) {
+    const de = centroDoPasso(e, sinal === 1 ? -1 : fim);
+    const ate = centroDoPasso(e, sinal === 1 ? fim : -1);
+    const estado = criarEstado({ semente: 1, faseId: ctx.fase.id });
+    const j = criarJogador(classe, 'j', de.x, de.y, ctx.balance);
+    estado.entidades.push(j);
+    definirDirecao(j, 'parado', 1000 * sinal * e.dx, 1000 * sinal * e.dy);
+    while ((j.x !== ate.x || j.y !== ate.y) && estado.tick < 600 && !j.escalada) {
+      integrarEntidade(j, estado, ctx, [], DT_MS);
+      estado.tick++;
+    }
+    expect([j.x, j.y], `${ctx.fase.id} ${e.papel} sentido ${sinal}`).toEqual([ate.x, ate.y]);
+  }
+}
+
 function conferirAndar(id: string): void {
   const lugar = lerLugar(REINO, id);
   if (!lugar) throw new Error(`${id} não existe`);
-  const f = montarLugar(CONTEUDO, REINO, lugar, MODO).ctx.fase;
+  const { ctx, estado } = montarLugar(CONTEUDO, REINO, lugar, MODO);
+  const f = ctx.fase;
   const spawn = f.spawns[0];
   if (!spawn) throw new Error(`${id} sem chegada`);
   const alcancadas = alcance(f, spawn);
@@ -55,7 +82,27 @@ function conferirAndar(id: string): void {
   // Nenhum enfeite (caixote, carrinho, vaso) em cima de uma escadaria.
   const nasEscadas = new Set((f.escadarias ?? []).flatMap((e) => celulasDaEscadaria(e).map((c) => c.y * f.largura + c.x)));
   for (const d of decoracoesDaFase(f, f.tema ? (CONTEUDO.temas.get(f.tema) ?? null) : null)) expect(nasEscadas.has(d.y * f.largura + d.x), `${id}: enfeite ${d.tipo} em (${String(d.x)}, ${String(d.y)}) sobre degraus`).toBe(false);
+  const reservadas = new Set<number>();
   for (const e of f.escadarias ?? []) {
+    percorrer(ctx, e);
+    const conferir = (x: number, y: number, h: number) => {
+      const k = y * f.largura + x;
+      if (reservadas.has(k) || !passavel(f, x, y) || f.alturas?.[k] !== h) throw Error(`${id}: ${e.papel} obstruída ou desnivelada em ${x},${y}`);
+      reservadas.add(k);
+    };
+    for (const c of celulasDaEscadaria(e)) conferir(c.x, c.y, alturaDoPasso(e, c.passo));
+    for (const [i, c] of patamares(e).entries()) conferir(c.x, c.y, i < e.largura ? e.chao : e.fim);
+    if (e.papel === 'saida' && f.portaSaida?.tranca === 'boss') {
+      const classe = CONTEUDO.classes.get('aventureiro');
+      if (!classe) throw Error('classe');
+      for (const c of celulasDaEscadaria(e).filter(c => c.passo === e.comprimento - 1)) {
+        const j = criarJogador(classe, 'j', c.x, c.y, ctx.balance);
+        estado.saidaAberta = false;
+        expect(naSaidaAberta(estado, ctx, j)).toBe(false);
+        estado.saidaAberta = true;
+        expect(naSaidaAberta(estado, ctx, j)).toBe(true);
+      }
+    }
     if (e.papel === 'interna') continue;
     const fim = centroDoPasso(e, e.comprimento - 1);
     expect(alcancadas.has(fim.y * f.largura + fim.x), `${id}: fim da ${e.papel} fora de alcance`).toBe(true);
@@ -114,12 +161,18 @@ describe('subsolo do Mundo', () => {
 
   it('toda entrada à vista tem descida de verdade, peça de arte e o fim alcançável a pé do nascimento da região', () => {
     for (const r of REINO.regioes) {
-      const f = montarLugar(CONTEUDO, REINO, { tipo: 'regiao', regiao: r }, MODO).ctx.fase;
+      const { ctx } = montarLugar(CONTEUDO, REINO, { tipo: 'regiao', regiao: r }, MODO);
+      const f = ctx.fase;
       const spawn = f.spawns[0];
       if (!spawn) throw new Error(`${r.id} sem nascimento`);
       const alcance = alcancaveis(f, spawn);
       for (const e of f.escadarias ?? []) {
+        percorrer(ctx, e);
         expect(Object.hasOwn(CATALOGO_DESCIDAS, nomeDaPeca(e)), `${r.id} ${e.ref ?? ''}: sem peça ${nomeDaPeca(e)}`).toBe(true);
+        for (const c of [...patamares(e), ...celulasDaEscadaria(e)]) {
+          expect(passavel(f, c.x, c.y), e.ref).toBe(true);
+          expect(f.alturas?.[c.y * f.largura + c.x], e.ref).toBe('passo' in c ? alturaDoPasso(e, Number(c.passo)) : e.chao);
+        }
         const fim = centroDoPasso(e, e.comprimento - 1);
         expect(alcance[fim.y * f.largura + fim.x], `${r.id} ${e.ref ?? ''}: o fim da escadaria não se alcança`).toBe(1);
       }

@@ -48,7 +48,7 @@ export function erguer(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidad
   morto.invocacao.necromancia = tipo;
   if (tipo === 'servo') morto.invocacao.expiraTick = Number.MAX_SAFE_INTEGER;
   const classe = fonte ? ctx.conteudo.classes.get(fonte.classeId ?? fonte.bolsa?.classeId ?? '') : undefined;
-  const modelo = fonte ? fonte.invocacao?.modeloOriginal ?? ctx.conteudo.presets.get(fonte.preset)?.modelo ?? classe?.modelo : undefined;
+  const modelo = fonte ? fonte.invocacao?.modeloOriginal ?? (fonte.id.startsWith('encontro-') ? classe?.modelo : undefined) ?? ctx.conteudo.presets.get(fonte.preset)?.modelo ?? classe?.modelo : undefined;
   if (modelo) morto.invocacao.modeloOriginal = modelo;
   if (fonte && necromante(dono)) {
     const original = fonte.invocacao;
@@ -56,6 +56,7 @@ export function erguer(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidad
       morto.invocacao.magiasDoEco = [...(original?.magiasDoEco ?? fonte.habilidades)];
     } else {
       morto.invocacao.presetOriginal = original?.presetOriginal ?? fonte.preset;
+      morto.invocacao.nivelOriginal = original?.nivelOriginal ?? fonte.nivel;
       if (original?.generalOriginal || fonte.arquetipo === 'boss') morto.invocacao.generalOriginal = true;
     }
   }

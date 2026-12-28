@@ -13,6 +13,7 @@ import { alturaEm, barraPorAltura } from '../../world/relevo';
 import { temTronco } from '../../world/troncos';
 import { movimentoBloqueado } from '../efeitos';
 import { semVisao } from '../mente';
+import { retomarForma } from './formas';
 import { muralhaEm } from '../tatica';
 
 /** As quimeras e a Forma Primordial têm corpo humanoide. A poção só muda a aparência. */
@@ -56,7 +57,11 @@ export function desmontar(estado: EstadoJogo, e: Entidade): void {
   const vinculo = e.montariaDruida;
   if (!vinculo) return;
   const outro = buscarEntidade(estado, vinculo.outroId);
-  if (outro?.montariaDruida?.outroId === e.id) outro.montariaDruida = null;
+  if (vinculo.papel === 'druida') retomarForma(e, estado.tick);
+  if (outro?.montariaDruida?.outroId === e.id) {
+    if (outro.montariaDruida.papel === 'druida') retomarForma(outro, estado.tick);
+    outro.montariaDruida = null;
+  }
   e.montariaDruida = null;
 }
 
@@ -83,7 +88,7 @@ export function interagirMontaria(estado: EstadoJogo, ctx: ContextoSimulacao, at
   if (vinculo.papel !== 'druida' || vinculo.pedidoAteTick === null || estado.tick >= vinculo.pedidoAteTick
     || !parceiros(estado, ctx, outro, ator) || !aoAlcance(estado, ctx, outro, ator)) return;
   vincular(outro, ator, null);
-  // Um novo embarque não consome a pausa anterior nem salva uma forma já vencida.
+  // O aceite pausa apenas o saldo de uma forma ainda vigente.
   if (ator.formaAteTick != null && estado.tick < ator.formaAteTick) ator.formaPausaTick ??= estado.tick;
   pararMovimento(outro);
   delete outro.seguindo;
@@ -96,7 +101,7 @@ export function acompanharDruida(estado: EstadoJogo, ctx: ContextoSimulacao): vo
     const vinculo = e.montariaDruida;
     if (!vinculo) continue;
     const outro = buscarEntidade(estado, vinculo.outroId);
-    if (outro?.montariaDruida?.outroId !== e.id) { e.montariaDruida = null; continue; }
+    if (outro?.montariaDruida?.outroId !== e.id) { desmontar(estado, e); continue; }
     if (vinculo.papel !== 'passageiro') continue;
     if (!parceiros(estado, ctx, e, outro)) {
       desmontar(estado, e);

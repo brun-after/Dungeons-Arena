@@ -67,6 +67,11 @@ export function criarLoja(o: OpcoesLoja): Loja {
   // Fechado pelo jogador: não reabre enquanto o `fecharLoja` não chega à simulação.
   let janelaFechada = -1;
   let janelaAtual = -1;
+  let tentarEm = 0;
+  const pedirFechamento = () => {
+    tentarEm = performance.now() + 500;
+    emitir({ t: 'fecharLoja', janela: janelaFechada });
+  };
   /** 09/11/2026 (D-144): a vida no quadro anterior; perder vida com a loja aberta faz a janela tremer. */
   let vidaAntes = -1;
   /** Marco 47 (20/11/2026, D-190): os filtros da vitrine de armadura (só da tela) e o contador de renovação. */
@@ -85,7 +90,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
     aoFechar: () => {
       if (!fechandoPeloEstado) {
         janelaFechada = janelaAtual;
-        emitir({ t: 'fecharLoja' });
+        pedirFechamento();
       }
       fechandoPeloEstado = false;
       assinatura = '';
@@ -323,19 +328,25 @@ export function criarLoja(o: OpcoesLoja): Loja {
     const loja = j ? lojaAberta(estado, j) : null;
     if (!j || !loja) {
       vidaAntes = -1;
-      // ateTick é sempre LOJA_SEM_PRAZO; a confirmação libera a próxima abertura.
-      janelaFechada = -1;
+      // Uma loja fora do recorte de rede ainda pode estar congelando o jogador.
+      if (j?.interacao?.tipo === 'loja') {
+        janelaFechada = j.interacao.janela ?? 0;
+        if (performance.now() >= tentarEm) pedirFechamento();
+      } else janelaFechada = -1;
       if (modal.aberto()) {
         fechandoPeloEstado = true;
         modal.fechar();
       }
       return;
     }
-    janelaAtual = j.interacao?.ateTick ?? -1;
+    janelaAtual = j.interacao?.janela ?? 0;
     if (modal.aberto() && vidaAntes >= 0 && j.hp < vidaAntes) tremer();
     vidaAntes = j.hp;
     if (!modal.aberto()) {
-      if (janelaAtual === janelaFechada) return;
+      if (janelaAtual === janelaFechada) {
+        if (performance.now() >= tentarEm) pedirFechamento();
+        return;
+      }
       o.aoAbrir();
       modal.abrir();
     }

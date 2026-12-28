@@ -217,8 +217,9 @@ export function moverEntidades(
 
 /** Células por segundo da entidade agora (destreza, lentidão, conjuração, classe e efeitos). */
 export function velocidadeAgora(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao): number {
-  // Marco 10A-3: invocação (não dominada) anda uma célula a cada `passoMs` (§2.9, 380 ms).
   const inv = e.invocacao;
+  const dono = inv && buscarEntidade(estado, inv.donoId);
+  if (dono?.posseId === e.id && ehNecromante(dono)) return velocidadeAgora(dono, estado, ctx);
   const vel =
     inv && !inv.dominado
       ? inv.golem ? (inv.golem === 'raio' ? ctx.balance.mago.forja.velocidadeRaio : ctx.balance.mago.forja.velocidade) : inv.tecno ? (inv.tecno === 'maquina' ? ctx.balance.ajustesClasses.tecnoartifice.maquina.velocidadeVazia : 0) : 1000 / ctx.balance.invocacoes.passoMs

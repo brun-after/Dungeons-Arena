@@ -487,7 +487,7 @@ export interface Entidade {
    * só o segundo animal. Tirar uma parte manualmente muda formaDesdeTick, mas mantém o prazo da barra. */
   formaPrazoDesdeTick?: number | null;
   formaAteTick?: number | null;
-  /** Instante do primeiro embarque nesta forma. Desmontar não retoma o prazo. */
+  /** Início da pausa enquanto o Druida transporta um passageiro. */
   formaPausaTick?: number;
   /** D-223: até quando a Forma Primordial (a ultimate) deixa a forma gigante. */
   giganteAteTick?: number | null;
