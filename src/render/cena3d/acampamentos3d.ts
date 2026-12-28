@@ -76,7 +76,7 @@ export function modeloBarraca(lona?: import('../../mundo/barracas').Lona) {
 
 function cupula() {
   return new T.ShaderMaterial({
-    transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
+    transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, forceSinglePass: true,
     uniforms: { tempo: { value: 0 }, impacto: { value: 0 }, ataque: { value: 0 }, tinta: { value: new T.Color() } },
     vertexShader: 'varying vec3 p; void main(){p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `

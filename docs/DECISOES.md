@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.26 · **Data:** 27/12/2026
+**Versão:** 2.27 · **Data:** 28/12/2026
 
 > **Histórico**
+> - **2.27 (28/12/2026)** — D-258. Menos memória e menos download sem mudar o que se vê: os atlas dos monstros que ninguém mostra saem da memória, e os modelos 3D dividem as animações e as imagens repetidas.
 > - **2.26 (27/12/2026)** — D-257. O jogo fica mais leve sem mudar o que se vê: o quadro da tela e o tique do servidor param de refazer contas cujo resultado é o mesmo.
 > - **2.25 (27/12/2026)** — D-256. Os cinco dragões de Filo refeitos no nível dos outros chefes, com pele contínua, asas articuladas e uma silhueta para cada dimensão. O menor passa de 0,87 para 2,4 células de altura.
 > - **2.24 (27/12/2026)** — D-255. As skills que voam nascem na mão, vergam no ar e cravam no alvo, na cena 3D: as comuns, as de livro, as fusões e a Lança Errante do Mago. A matéria que escapa do Mago encarnado também passa para o 3D. O rastro da postura Técnica fica transparente e ralo.
@@ -7040,6 +7041,48 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-258 — Memória dos atlas e modelos que dividem o que é igual (28/12/2026)
+
+**Problema.** Depois da D-257, a medida mostrou o que sobrava. O atlas de cada espécie (10 a 53 MB aberto) entrava na
+memória e nunca saía: cinco espécies a mais custaram cerca de 140 MB, e quem viaja encontra as de todas as regiões. Os
+nove GLB dos personagens traziam 159 clipes de animação, dos quais só 20 diferentes, e as mesmas imagens (na Vila, 38
+imagens para 15 diferentes). Os telhados, de dois lados e translúcidos, faziam o three trocar o lado do material e
+conferir o programa dele duas vezes por quadro, cada um.
+
+**Decisão.**
+- **Atlas parados** (`render/atlas-parados.ts`). A cena larga o atlas do corpo que ninguém pede há 60 s de tela
+  (`AtlasDePersonagens.passar`, uma vez por quadro). Os largados esperam prontos até somarem 96 MiB; passando disso, o mais
+  antigo é fechado, e a volta dele é como a primeira vez. Os dois números são minha escolha. A guarda é uma para a página:
+  a cena seguinte aproveita os atlas da anterior.
+- **Clipes comuns** (`assets/animacoes/clipes-comuns.glb`, `render/vivos/clipes-comuns.ts`). Os clipes saem dos modelos, que
+  guardam só os nomes em `asset.extras.clipes`. Quem faz isso é `node tools/sprites/clipes-comuns.mjs`, a rodar depois de
+  exportar um modelo; um teste falha se for esquecido. A posição da raiz e a da bacia têm cópia própria por clipe, porque
+  `noLugar` as altera no lugar.
+- **Imagens divididas** (`render/vivos/imagens-divididas.ts`). A imagem do GLB é reconhecida pelo conteúdo e lida uma vez. As
+  texturas continuam uma por modelo, com a mesma imagem por trás, e o three guarda uma cópia só na placa.
+- **Dois lados sem trocar de programa.** O telhado são dois materiais, o avesso e o direito, na mesma ordem de antes. A placa do
+  monstro translúcido (que olha sempre para a câmera), o rastro da lâmina e a cúpula do acampamento (que só somam luz)
+  passam a um desenho só (`forceSinglePass`).
+- **Fogueiras.** A magia que revela é procurada só entre as fogueiras (`fogueirasDe`), e não em todos os postes. A magia é lida
+  na hora: ela muda no meio do tique.
+
+**Medida** (Intel UHD, 1280 x 720, antes e depois).
+
+| | Antes | Depois |
+|---|---|---|
+| Arquivos dos modelos e clipes | 52 MB | 21 MB |
+| Baixado para entrar na Vila / no Bosque | 50,6 / 43,8 MB | 36,7 / 34,2 MB |
+| Texturas 3D na placa, Vila / Bosque | 100 / 84 MiB | 75 / 76 MiB |
+| Programas conferidos de novo por quadro, Vila | 22 | 0 |
+
+O conteúdo dos GLB foi conferido byte a byte (malhas, pele, imagens e os 159 clipes, osso a osso). As imagens da Vila saem
+iguais ponto a ponto nos telhados; com os telhados translúcidos, só a poeira animada difere. Com os atlas forçados a fechar
+a cada segundo, foram 285 fechamentos sem erro, em 3D e em 2D.
+
+**Limites conhecidos.** O tempo de quadro ficou igual, dentro do ruído: a conferência dos programas custava de 0,6 a 0,8 ms,
+mas o total varia mais que isso entre duas medidas. A lista das fogueiras não dá ganho que se note: o custo que a primeira
+medida apontou ali não se repetiu. A memória numa viagem longa não foi medida, nem celular ou placa dedicada.
 
 ## D-257 — O jogo mais leve sem mudar o que se vê (27/12/2026)
 

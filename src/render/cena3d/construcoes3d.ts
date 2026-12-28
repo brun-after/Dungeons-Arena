@@ -188,12 +188,23 @@ export function criarConstrucoes3d(cena: THREE.Object3D, fase: Fase, pxPorNivel:
       tex = texturaDoTelhado(t.estilo);
       texturas.set(t.estilo, tex);
     }
-    const mat = new THREE.MeshLambertMaterial({ color: t.estilo === 'toldo' ? 0xffffff : CORES_TELHADO[t.estilo], map: tex, side: THREE.DoubleSide, transparent: true });
-    const m = new THREE.Mesh(telhado(t, b + hParede), mat);
-    m.castShadow = sombras;
-    parar(m);
-    grupo.add(m);
-    return { t, m, mat };
+    // 28/12/2026 (D-258): por dentro e por fora são dois materiais. Num só, de dois lados e translúcido, o three trocava o
+    // lado e conferia o programa de novo duas vezes por telhado, a cada quadro. A ordem é a mesma: o avesso antes (os dois
+    // estão no mesmo lugar, e o empate se decide por quem entrou primeiro na cena).
+    const cor = t.estilo === 'toldo' ? 0xffffff : CORES_TELHADO[t.estilo];
+    const forma = telhado(t, b + hParede);
+    const lados = ([THREE.BackSide, THREE.FrontSide] as const).map((side) => {
+      const m = parar(new THREE.Mesh(forma, new THREE.MeshLambertMaterial({ color: cor, map: tex, side, transparent: true })));
+      grupo.add(m);
+      return m;
+    });
+    // A sombra é uma só, dos dois lados, como antes.
+    const [avesso] = lados;
+    if (avesso) {
+      avesso.castShadow = sombras;
+      avesso.material.shadowSide = THREE.DoubleSide;
+    }
+    return { t, forma, lados, alfa: 1 };
   });
   return {
     atualizar: ([x0, y0, x1, y1], jogador) => {
@@ -217,15 +228,18 @@ export function criarConstrucoes3d(cena: THREE.Object3D, fase: Fase, pxPorNivel:
           }
         }
       }
-      for (const { t, m, mat } of telhados) {
-        const a = alfaDoTelhado(t, jogador, perto);
-        mat.opacity = a;
-        mat.depthWrite = a > 0.95;
-        m.visible = a > 0.02;
+      for (const telha of telhados) {
+        const a = alfaDoTelhado(telha.t, jogador, perto);
+        telha.alfa = a;
+        for (const m of telha.lados) {
+          m.material.opacity = a;
+          m.material.depthWrite = a > 0.95;
+          m.visible = a > 0.02;
+        }
       }
     },
     // Como na cena 2D (telhados-iso.ts): o corpo e as barras de quem está lá dentro não aparecem por cima do telhado.
-    oculto: (x, y) => telhados.some(({ t, mat }) => t.revela === 'dentro' && mat.opacity > 0.95 && dentroDoTelhado(t, x, y)),
+    oculto: (x, y) => telhados.some(({ t, alfa }) => t.revela === 'dentro' && alfa > 0.95 && dentroDoTelhado(t, x, y)),
     pedra: (imagem) => {
       if (!imagem) return;
       const t = new THREE.Texture(imagem);
@@ -239,9 +253,9 @@ export function criarConstrucoes3d(cena: THREE.Object3D, fase: Fase, pxPorNivel:
     },
     destruir: () => {
       for (const m of blocos.values()) m?.geometry.dispose();
-      for (const { m, mat } of telhados) {
-        m.geometry.dispose();
-        mat.dispose();
+      for (const { forma, lados } of telhados) {
+        forma.dispose();
+        for (const m of lados) m.material.dispose();
       }
       for (const lista of fachadas.values()) for (const g of lista) g.dispose();
       for (const t of texturas.values()) t.dispose();

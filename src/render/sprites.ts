@@ -263,6 +263,7 @@ export class CamadaEntidades {
     agoraMs: number,
     aoRemover?: (id: string) => void,
   ): void {
+    this.o.personagens?.passar(agoraMs);
     const local = estado.entidades.find((e) => e.id === this.o.idLocal);
     const controle = local?.posseId ? estado.entidades.find(e => e.id === local.posseId) : local;
     const vistos = new Set<string>(), arvores = new Set<string>();
