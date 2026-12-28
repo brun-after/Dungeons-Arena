@@ -33,7 +33,7 @@ describe('antecipação 3D fora da tela', () => {
       desenhar: vi.fn(), suporta: () => true };
     const e = criarEntidade({id:'a', tipo:'inimigo', x:16, y:0});
     const modelo = vi.fn(() => 'goblin');
-    const antecipar = () => anteciparCorpo(vivos, e, modelo, {px:0, py:0}, 1);
+    const antecipar = () => { anteciparCorpo(vivos, e, modelo, {px:0, py:0}, 1); };
     antecipar();
     expect(modelo).not.toHaveBeenCalled();
     e.arquetipo = 'boss';
