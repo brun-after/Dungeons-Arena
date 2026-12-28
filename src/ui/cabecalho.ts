@@ -2,6 +2,7 @@
 // sessão). Marco 12 (14/10/2026): os atalhos de controle e câmera passaram para as Configurações.
 
 import { t } from '../i18n';
+import { medalhaoNoArco } from './interface-toque';
 
 export interface OpcoesCabecalho {
   nomeFase: string;
@@ -20,7 +21,10 @@ export function criarCabecalho(opcoes: OpcoesCabecalho): HTMLElement {
 
   const acoes = document.createElement('div');
   acoes.className = 'acoes-cabecalho';
-  acoes.append(...(opcoes.acoesExtras ?? []));
+  const extras = opcoes.acoesExtras ?? [];
+  // D-259: os botões da sessão (sair, voltar) só trazem o texto; na interface em arco, a porta e o mesmo nome.
+  for (const b of extras) if (b.classList.contains('botao-cabecalho') && !b.dataset.medalhao) medalhaoNoArco(b, 'porta', b.textContent);
+  acoes.append(...extras);
   const esquerda = document.createElement('div');
   esquerda.className = 'titulo-cabecalho';
   esquerda.append(titulo);

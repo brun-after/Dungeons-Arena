@@ -45,6 +45,7 @@ import { temasDosPortais } from './save/destinos';
 import { povoarQuebraveis } from './world/populacao';
 import { mostrarEscolhaDeClasse } from './ui/escolha-classe';
 import { criarPesquisa } from './ui/pesquisa';
+import { medalhaoNoArco } from './ui/interface-toque';
 import { validarFase } from './world/validacao-fase';
 
 const ID_JOGADOR = 'j1';
@@ -220,6 +221,7 @@ export async function iniciarJogo(raiz: HTMLElement, opcoes: OpcoesJogo): Promis
     sair.type = 'button';
     sair.className = 'botao-cabecalho';
     sair.textContent = t('slots.menu');
+    medalhaoNoArco(sair, 'porta', t('medalhao.sair'));
     sair.setAttribute('aria-label', t('slots.salvarESair'));
     sair.dataset.pausa = 'sim';
     const salvar = autosave;

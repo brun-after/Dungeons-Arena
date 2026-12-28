@@ -119,6 +119,7 @@ export function criarControles(opcoes: OpcoesControles): Controles {
   direita.className = 'coluna direita';
   const alvo = botaoAlvo(opcoes.aoTrocarAlvo, opcoes.aoTravarAlvo);
   const parar = botaoAcao('controles.pararAtaque', 'pausa', 'parar-ataque', opcoes.aoPararAtaque);
+  parar.dataset.arco = t('controles.auto'); // D-259
   centro.append(botaoAcao('controles.interagir', 'interagir', 'interagir', opcoes.aoInteragir), parar, alvo);
   direita.append(opcoes.principal);
   if (opcoes.movimento) direita.append(opcoes.movimento);

@@ -1,0 +1,473 @@
+/* 28/12/2026 (D-259): a interface de toque em arco. As skills ficam em volta da ultimate, a vida embaixo no meio, a
+   experiência na borda da tela e os menus em medalhões com o nome embaixo. Os elementos são os mesmos da clássica
+   (hud-toque.css): aqui só muda onde e como cada um aparece. `--escala-arco` sai de ui/interface-toque.ts. */
+body.toque.toque-arco {
+  --arco-fundo: rgba(12, 15, 21, .66);
+  --arco-traco: #cdb88f;
+  --arco-traco-fraco: #cdb88f59;
+  --arco-texto: #f4ead6;
+  --arco-ouro: #f3b04c;
+  --arco-sombra: 0 1px 2px #000, 0 0 4px #000b;
+  /* O lado do quadrado que guarda o arco e a folga dele até a borda. */
+  --arco-lado: 236px;
+  --arco-borda: 8px;
+  --arco-base: 12px;
+}
+
+/* ---- Direita: a ultimate no centro e nove lugares em volta, de 40 em 40 graus. ---- */
+body.toque-arco.toque .faixa-controles { zoom: var(--escala-arco, 1); display: block; }
+body.toque-arco.toque .coluna.direita {
+  position: absolute;
+  right: calc(var(--arco-borda) + var(--seguro-dir));
+  bottom: calc(var(--arco-base) + var(--seguro-base));
+  width: var(--arco-lado);
+  height: var(--arco-lado);
+  --escala-roda: 1;
+}
+/* O disco escuro separa os botões de um chão claro; o aro fino liga os nove lugares. */
+body.toque-arco.toque .coluna.direita::before {
+  content: '';
+  position: absolute;
+  inset: 24px;
+  border: 1px solid var(--arco-traco-fraco);
+  border-radius: 50%;
+  background: radial-gradient(circle, #0a0d13a6 38%, #0a0d1359 70%, #0a0d1326);
+  pointer-events: none;
+}
+body.toque-arco.toque .coluna.direita :is(.barra-habilidades, .movimentos-classe) {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 0;
+  height: 0;
+  margin: 0;
+  zoom: 1;
+  transform: none;
+  display: block;
+}
+/* O lugar é (--x, --y) vezes o raio. O primeiro movimento fica embaixo à esquerda, o mais perto do polegar. */
+body.toque-arco.toque .coluna.direita :is(.botao-habilidade, .movimento-classe) {
+  --raio: 92px;
+  position: absolute;
+  left: calc(var(--x) * var(--raio));
+  top: calc(var(--y) * var(--raio));
+  transform: translate(-50%, -50%);
+}
+body.toque-arco .movimento-classe:nth-child(1) { --x: -.574; --y: .819; }
+body.toque-arco .movimento-classe:nth-child(2) { --x: .087; --y: .996; }
+body.toque-arco .movimento-classe:nth-child(3) { --x: .707; --y: .707; }
+body.toque-arco .botao-habilidade[data-posicao='0'] { --x: -.966; --y: .259; }
+body.toque-arco .botao-habilidade[data-posicao='1'] { --x: -.906; --y: -.423; }
+body.toque-arco .botao-habilidade[data-posicao='2'] { --x: -.423; --y: -.906; }
+body.toque-arco .botao-habilidade[data-posicao='3'] { --x: .259; --y: -.966; }
+body.toque-arco .botao-habilidade[data-posicao='4'] { --x: .819; --y: -.574; }
+body.toque-arco .botao-habilidade[data-posicao='5'] { --x: .996; --y: .087; }
+
+body.toque-arco.toque .coluna.direita .botao-ultimate {
+  zoom: 1;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--arco-traco);
+  background: radial-gradient(circle at 50% 35%, #232a36, #0c0f15 75%);
+  box-shadow: 0 0 0 3px #0c0f15b3, 0 3px 12px #000a;
+}
+body.toque-arco.toque .botao-ultimate.cheia { border-color: var(--arco-ouro); }
+
+/* A skill: o aro do elemento se completa com a recarga e os segundos ficam no meio. */
+body.toque-arco.toque .coluna.direita .botao-habilidade {
+  width: 52px;
+  height: 52px;
+  border: 3px solid transparent;
+  background:
+    radial-gradient(circle, #1a1f2a, #0b0e14) padding-box,
+    conic-gradient(var(--tom-marcial, var(--cor-elemento, #56cdf0)) calc((1 - var(--recarga, 0)) * 1turn), #2a303c 0) border-box;
+  box-shadow: 0 2px 7px #000a;
+  overflow: visible;
+}
+body.toque-arco.toque .botao-habilidade:active { filter: brightness(1.35); }
+body.toque-arco.toque .botao-habilidade .gravura { width: 46px; height: 46px; }
+body.toque-arco .botao-habilidade:not([data-legenda], [data-guia])::after { display: none; }
+body.toque-arco .botao-habilidade.com-duracao::before { inset: -6px; }
+body.toque-arco .botao-habilidade.em-recarga .icone > * { opacity: .32; }
+body.toque-arco .botao-habilidade:not([data-legenda]) > .icone[data-resta]:not([data-resta=''])::after {
+  content: attr(data-resta);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font: 700 19px/1 var(--fonte-titulo);
+  text-shadow: var(--arco-sombra);
+}
+body.toque-arco .botao-habilidade.em-recarga .mana-skill { visibility: hidden; }
+body.toque-arco.toque .botao-habilidade:not([data-legenda]) .mana-skill:not(:empty) {
+  bottom: -6px;
+  padding: 0 5px;
+  border: 1px solid #3f4a5c;
+  border-radius: 8px;
+  background: #0b0e14;
+  color: #a8dcff;
+  font-size: 10px;
+}
+body.toque-arco.toque .botao-habilidade .mana-skill.com-desconto { color: #8affac; }
+body.toque-arco.toque .botao-habilidade.vazio { border: 2px dashed var(--arco-traco-fraco); background: var(--arco-fundo); }
+
+body.toque-arco.toque .coluna.direita .movimento-classe { width: 46px; height: 46px; }
+body.toque-arco.toque .movimento-classe .gravura { width: 38px; height: 38px; }
+/* Na recarga só a gravura apaga: os segundos continuam cheios. */
+body.toque-arco.toque .coluna.direita .movimento-classe[data-recarga='true'] { opacity: 1; }
+body.toque-arco .movimento-classe[data-recarga='true'] .gravura { opacity: .3; }
+body.toque-arco .movimento-classe[data-recarga='true'] .resta { font: 700 17px/1 var(--fonte-titulo); }
+body.toque-arco.toque .coluna.direita .movimento-classe.pressionado { transform: translate(-50%, -50%) scale(.9); }
+
+/* ---- Ao lado do arco: o básico automático, o alvo e a mão, de baixo para cima. ---- */
+body.toque-arco.toque .coluna.centro {
+  left: auto;
+  right: calc(var(--arco-lado) + var(--arco-borda) + 8px + var(--seguro-dir));
+  bottom: calc(var(--arco-base) + var(--seguro-base));
+  width: 48px;
+  height: auto;
+  flex-flow: column-reverse nowrap;
+  gap: 8px;
+}
+body.toque-arco.toque .coluna.centro .botao-acao {
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--arco-traco);
+  background: var(--arco-fundo);
+  color: var(--arco-texto);
+  font-size: 1.35rem;
+}
+body.toque-arco .coluna.centro .parar-ataque { order: -2; }
+body.toque-arco .coluna.centro .alvo { order: -1; }
+body.toque-arco.toque .coluna.centro .alvo[data-travado='true'] { border-color: #ff7043; color: #ff9a76; box-shadow: 0 0 8px #ff704388; }
+body.toque-arco .parar-ataque > * { display: none; }
+body.toque-arco .parar-ataque::before { content: attr(data-arco); font: 700 13px/1 system-ui, sans-serif; letter-spacing: .02em; }
+body.toque-arco.toque .coluna.centro .parar-ataque { border-color: var(--arco-ouro); color: var(--arco-ouro); box-shadow: inset 0 0 10px #f3b04c55; }
+body.toque-arco.toque .coluna.centro .parar-ataque[data-parado='true'] { border-color: #6d6a66; color: #9b9791; box-shadow: none; }
+
+/* ---- Esquerda: o direcional num aro fino com quatro pontas. ---- */
+body.toque-arco.toque .coluna.esquerda {
+  position: absolute;
+  left: calc(14px + var(--seguro-esq));
+  bottom: calc(26px + var(--seguro-base));
+  height: auto;
+  padding: 0;
+}
+body.toque-arco.toque .joystick {
+  width: 150px;
+  height: 150px;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150' fill='none' stroke='%23d8cdb8'%3E%3Ccircle cx='75' cy='75' r='61' stroke-width='1.6' stroke-opacity='.75' fill='%230c0f15' fill-opacity='.3'/%3E%3Cg stroke-width='1.6' fill='%230c0f15'%3E%3Cpath d='M75 3l8 12-8 7-8-7z'/%3E%3Cpath d='M75 147l8-12-8-7-8 7z'/%3E%3Cpath d='M3 75l12 8 7-8-7-8z'/%3E%3Cpath d='M147 75l-12 8-7-8 7-8z'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+body.toque-arco.toque .joystick-botao { width: 56px; height: 56px; border: 4px solid #e6dcc8; background: #0c0f1540; box-shadow: 0 0 6px #0009; }
+body.toque-arco.toque .joystick.ativo .joystick-botao { border-color: var(--arco-ouro); background: #f3b04c40; }
+body.toque-arco.toque .dpad-botao { background: var(--arco-fundo); border-color: var(--arco-traco-fraco); color: var(--arco-texto); }
+body.toque-arco.toque .dpad-botao.pressionado { background: #f3b04c99; }
+body.toque-arco.toque .botao-acao.centralizar {
+  align-self: flex-end;
+  width: 40px;
+  height: 40px;
+  margin: 0 0 2px 4px;
+  border: 1.5px solid var(--arco-traco);
+  background: var(--arco-fundo);
+  color: var(--arco-texto);
+}
+body.toque-arco.toque .botao-acao.centralizar[data-solta='true'] { border-color: var(--arco-ouro); color: var(--arco-ouro); }
+
+/* ---- Embaixo, no meio: os efeitos, a vida e a mana. ---- */
+body.toque-arco.toque .status-jogador {
+  position: fixed;
+  z-index: 1;
+  zoom: var(--escala-arco, 1);
+  left: calc(214px + var(--seguro-esq));
+  right: calc(var(--arco-lado) + var(--arco-borda) + 64px + var(--seguro-dir));
+  bottom: calc(var(--arco-base) + var(--seguro-base));
+  max-width: 330px;
+  margin-left: auto;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: flex-end;
+  gap: 4px;
+}
+body.toque-arco .status-jogador > :not(.barras) { order: -1; }
+body.toque-arco .status-jogador .numeros-vida { display: none; }
+body.toque-arco.toque .status-jogador .barras {
+  zoom: 1;
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+body.toque-arco.toque .barras .barra {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #a99a7d99;
+  border-radius: 0;
+  background: #0c0f15cc;
+}
+body.toque-arco.toque .barras .barra.vida { height: 22px; }
+body.toque-arco.toque .barras .barra.mana { height: 12px; }
+body.toque-arco.toque .barras .barra.classe { height: 13px; order: -1; }
+body.toque-arco .barras .barra .preenchimento { border-radius: 0; }
+body.toque-arco.toque .barras .vida .preenchimento { background: linear-gradient(#f0443f, #c81f24 55%, #a5161c); }
+body.toque-arco.toque .barras .vida[data-faixa='baixo'] { border-color: #ff8a70; box-shadow: 0 0 10px #ff3b2f; }
+body.toque-arco.toque .barras .mana .preenchimento { background: linear-gradient(#53c6ff, #1c86d8); }
+body.toque-arco.toque .barras .barra:is(.vida, .mana)::after {
+  content: attr(data-curto);
+  position: absolute;
+  inset: 0 6px 0 auto;
+  display: grid;
+  place-items: center;
+  transform: none;
+  color: #fff;
+  font: 600 14px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--arco-sombra);
+}
+body.toque-arco.toque .barras .barra.mana::after { font-size: 11px; }
+
+/* A experiência corre na borda de baixo; o nível fica no canto. */
+body.toque-arco.toque .barras .barra.xp {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: 4px;
+  margin: 0;
+  border: 0;
+  overflow: visible;
+}
+body.toque-arco.toque .barras .barra.xp .preenchimento { background: linear-gradient(90deg, #b9731f, #ffc267); box-shadow: 0 0 6px #ffab3d; }
+body.toque-arco.toque .barras .barra.xp::after {
+  content: attr(data-pct);
+  position: absolute;
+  inset: auto auto calc(5px + var(--seguro-base)) calc(12px + var(--seguro-esq));
+  transform: none;
+  color: var(--arco-ouro);
+  font: 600 12px/1.2 system-ui, sans-serif;
+  text-shadow: var(--arco-sombra);
+}
+
+/* As poções: medalhões ao lado do alvo, logo acima da vida; com muitas, a fila corre para o lado. */
+body.toque-arco.toque .cabecalho .atalhos-topo .barra-consumiveis {
+  position: fixed;
+  zoom: var(--escala-arco, 1);
+  top: auto;
+  right: calc(var(--arco-lado) + var(--arco-borda) + 64px + var(--seguro-dir));
+  bottom: calc(var(--arco-base) + 56px + var(--seguro-base));
+  width: auto;
+  max-width: 156px;
+  max-height: none;
+  flex-direction: row;
+  gap: 6px;
+  padding: 2px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  background: none;
+  opacity: 1;
+}
+body.toque-arco.toque .atalhos-topo .botao-consumivel {
+  width: 46px;
+  height: 46px;
+  justify-content: center;
+  padding: 0;
+  border: 1.5px solid var(--arco-traco);
+  border-radius: 50%;
+  background: var(--arco-fundo);
+}
+body.toque-arco .botao-consumivel .icone { width: 30px; height: 30px; }
+body.toque-arco .botao-consumivel .nome { display: none; }
+body.toque-arco .botao-consumivel .qtd {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  color: #fff;
+  font: 700 12px/1 system-ui, sans-serif;
+  text-shadow: var(--arco-sombra);
+}
+
+/* ---- Em cima: medalhões com o nome embaixo. O texto do botão some e o ícone vem por máscara. ---- */
+body.toque-arco.toque .cabecalho {
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 10px;
+  background: linear-gradient(#0a0c11b3, transparent 74px);
+}
+body.toque-arco.toque .cabecalho :not([data-fechado='0']) > button[data-medalhao] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 3px 15px;
+  padding: 0;
+  border: 1.5px solid var(--arco-traco);
+  border-radius: 50%;
+  background: var(--arco-fundo);
+  box-shadow: 0 0 0 2px #0c0f1566, 0 2px 6px #0008;
+  color: #ffdcae;
+  font-size: 0;
+}
+body.toque-arco.toque .cabecalho button[data-medalhao][hidden] { display: none; }
+body.toque-arco.toque .cabecalho [data-fechado='0'] > button[data-medalhao]::before { content: none; }
+body.toque-arco .cabecalho button[data-medalhao] > * { display: none; }
+body.toque-arco.toque .cabecalho button[data-medalhao]::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(#fff3da, #f0b987);
+  clip-path: none;
+  -webkit-mask: var(--icone-medalhao) center / contain no-repeat;
+  mask: var(--icone-medalhao) center / contain no-repeat;
+}
+body.toque-arco.toque .cabecalho :not([data-fechado='0']) > button[data-medalhao]::after {
+  content: attr(data-medalhao);
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--arco-texto);
+  font: 600 11px/1.1 system-ui, sans-serif;
+  text-shadow: var(--arco-sombra);
+  white-space: nowrap;
+}
+body.toque-arco.toque .cabecalho button[data-medalhao]:active { background: #f3b04c55; }
+/* O ponto vermelho das novidades: pontos a gastar e mensagens. */
+body.toque-arco.toque .cabecalho :is(.botao-mochila.com-pontos, [data-fechado='1'] > button:not([data-novas=''])) {
+  background: radial-gradient(circle at 78% 22%, #e8413c 0 4.5px, #0c0f15 5px 6px, transparent 6.5px) border-box, var(--arco-fundo);
+}
+body.toque-arco.toque .atalhos-topo { flex-direction: column; align-items: flex-end; flex-wrap: nowrap; gap: 4px; }
+body.toque-arco.toque .atalhos-topo .acoes-cabecalho { flex: none; flex-wrap: nowrap; gap: 0; }
+
+/* A hora do Mundo como a faixa de missão: dois fios dourados e o texto à direita. */
+body.toque-arco.toque .atalhos-topo .relogio-mundo {
+  box-sizing: border-box;
+  width: 236px;
+  max-width: 34vw;
+  padding: 5px 6px 5px 26px;
+  border: solid transparent;
+  border-width: 1px 0;
+  border-image: linear-gradient(90deg, transparent, var(--arco-traco) 70%) 1;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, #0c0f15b3 45%);
+  color: var(--arco-texto);
+  text-align: right;
+  text-shadow: var(--arco-sombra);
+}
+
+/* O mapa num aro, com o botão de esconder na beira. */
+body.toque-arco.toque .titulo-cabecalho {
+  display: grid;
+  width: max-content;
+  grid-template-columns: max-content max-content;
+  gap: 4px 8px;
+  align-items: start;
+}
+body.toque-arco.toque .titulo-cabecalho h1 { grid-column: 1 / -1; max-width: 200px; color: var(--arco-texto); }
+body.toque-arco .cabecalho .mapa-recolhivel { position: relative; grid-column: 1; grid-row: 2; }
+body.toque-arco.toque .cabecalho .minimapa {
+  box-sizing: border-box;
+  width: 104px;
+  height: 104px;
+  max-width: none;
+  max-height: none;
+  border: 1.5px solid var(--arco-traco);
+  border-radius: 50%;
+  background: #0c0f15b3;
+  opacity: .95;
+}
+/* O mapa da fase é quadrado: encolhe para caber inteiro no aro. */
+body.toque-arco.toque .cabecalho .minimapa:not(.minimapa-mundo) { padding: 14px; }
+body.toque-arco.toque .cabecalho .minimapa.minimapa-mundo { border: 0; box-shadow: 0 0 0 1.5px var(--arco-traco), 0 0 0 4px #0c0f1580, 0 3px 10px #000a; }
+body.toque-arco .mapa-recolhivel button.botao-cabecalho {
+  width: 32px;
+  height: 32px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1.5px solid var(--arco-traco);
+  border-radius: 50%;
+  background: #0c0f15d9;
+  color: var(--arco-texto);
+  font-size: 0;
+}
+body.toque-arco .mapa-recolhivel .minimapa:not([hidden]) + button { position: absolute; right: -4px; bottom: -2px; }
+body.toque-arco.toque .cabecalho .atalhos-jornada { grid-column: 2; grid-row: 2; }
+body.toque-arco.toque .cabecalho .painel-social[data-fechado='1'] { grid-column: 1; grid-row: 3; background: none; box-shadow: none; }
+
+/* ---- No meio, em cima: os avisos numa faixa escura com o fio dourado atrás do nome. ---- */
+body.toque-arco.toque .mensagens-topo :is(.aviso, .faixa-lugar, .faixa-chefe, .indicador-combo, .aviso-zoom) {
+  padding: 4px 34px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, #0c0f15cc 22% 78%, transparent);
+  box-shadow: none;
+  color: var(--arco-texto);
+  text-shadow: var(--arco-sombra);
+}
+body.toque-arco .mensagens-topo :is(.aviso, .faixa-lugar)::before,
+body.toque-arco .mensagens-topo :is(.aviso, .faixa-lugar)::after { display: none; }
+body.toque-arco.toque .mensagens-topo :is(.faixa-lugar, .faixa-chefe) {
+  flex-direction: column;
+  gap: 1px;
+  background:
+    linear-gradient(90deg, transparent, var(--arco-ouro) 30% 70%, transparent) center 1.05em / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, #0c0f15cc 22% 78%, transparent);
+}
+body.toque-arco.toque .mensagens-topo :is(.faixa-lugar, .faixa-chefe) strong {
+  padding: 0 10px;
+  background: radial-gradient(ellipse, #0c0f15 55%, transparent 72%);
+  color: #ffe9c4;
+  font-size: 1.35em;
+}
+body.toque-arco.toque .mensagens-topo :is(.faixa-lugar, .faixa-chefe) span { padding: 0; border: 0; }
+body.toque-arco.toque .mensagens-topo .faixa-lugar[data-pvp='1'] strong,
+body.toque-arco.toque .mensagens-topo .faixa-chefe strong { color: #ff9f86; }
+body.toque-arco.toque .mensagens-topo :is(.prompt-interacao, .quadro-alvo, .guia-mundo) {
+  border: 1px solid var(--arco-traco);
+  border-radius: 999px;
+  background: #0c0f15d9;
+  color: var(--arco-texto);
+}
+body.toque-arco.toque .mensagens-topo .quadro-alvo { padding: 3px 12px; }
+body.toque-arco.toque .log-combate { left: calc(190px + var(--seguro-esq)); }
+
+/* ---- Em pé: a vida e as poções sobem para uma linha acima dos controles. ---- */
+@media (orientation: portrait) {
+  body.toque-arco.toque .cabecalho { grid-template-columns: max-content minmax(0, 1fr); }
+  body.toque-arco.toque .atalhos-topo { min-width: 0; }
+  body.toque-arco.toque .atalhos-topo .acoes-cabecalho { flex-wrap: wrap; }
+  body.toque-arco.toque .atalhos-topo .relogio-mundo { max-width: 100%; }
+  body.toque-arco.toque .coluna.centro {
+    right: calc(var(--arco-borda) + var(--seguro-dir));
+    bottom: calc(var(--arco-lado) + 22px + var(--seguro-base));
+    width: auto;
+    flex-direction: row-reverse;
+  }
+  body.toque-arco.toque .cabecalho .atalhos-topo .barra-consumiveis {
+    right: calc(190px + var(--seguro-dir));
+    bottom: calc(var(--arco-lado) + 22px + var(--seguro-base));
+  }
+  body.toque-arco.toque .status-jogador {
+    left: calc(12px + var(--seguro-esq));
+    right: calc(12px + var(--seguro-dir));
+    bottom: calc(var(--arco-lado) + 80px + var(--seguro-base));
+    max-width: none;
+  }
+  body.toque-arco.toque .coluna.esquerda { flex-direction: column-reverse; align-items: flex-start; }
+  body.toque-arco.toque .botao-acao.centralizar { align-self: flex-start; margin: 0 0 4px; }
+}

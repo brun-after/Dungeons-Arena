@@ -17,6 +17,7 @@ import { criarPainelEstatisticas, estatisticasDoJogador } from './estatisticas';
 import { curvaDeXp, xpParaProximo } from '../progression/nivel';
 import { AlertaDeControle } from './alerta-controle';
 import { faixaDeJogo } from './aviso';
+import { medalhaoNoArco } from './interface-toque';
 
 /** Marco 53 (D-203): os destaques no canto do registro (quantos e por quanto tempo). */
 const MAX_DESTAQUES = 4;
@@ -143,6 +144,7 @@ export class Hud {
     this.botaoLog.append(icone('registro'));
     this.botaoLog.setAttribute('aria-label', t('hud.abrirLog'));
     this.botaoLog.setAttribute('aria-expanded', 'false');
+    medalhaoNoArco(this.botaoLog, 'registro', t('medalhao.registro'));
     this.botaoLog.addEventListener('click', () => {
       const aberto = this.log.classList.toggle('aberto');
       this.botaoLog.setAttribute('aria-expanded', String(aberto));
@@ -204,6 +206,9 @@ export class Hud {
       nome + ' ' + String(Math.ceil(atual)) + '/' + String(max) + ' · ' + String(Math.round(100 * atual / Math.max(1, max))) + '%';
     this.vida.raiz.dataset.valor = valor('Vida', jogador.hp, jogador.hpMax);
     this.mana.raiz.dataset.valor = valor('Mana', jogador.mana, jogador.manaMax);
+    // D-259: a leitura curta da interface em arco.
+    this.vida.raiz.dataset.curto = `${String(Math.ceil(jogador.hp))}/${String(jogador.hpMax)}`;
+    this.mana.raiz.dataset.curto = `${String(Math.round(100 * jogador.mana / Math.max(1, jogador.manaMax)))}%`;
     this.classe.raiz.hidden = !bc;
     if (bc) {
       const cheia = pct >= (bc.tipo === 'pressao' ? 86 : 100);

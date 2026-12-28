@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.26 · **Data:** 27/12/2026
+**Versão:** 2.28 · **Data:** 28/12/2026
 
 > **Histórico**
+> - **2.28 (28/12/2026)** — D-259. No celular, duas interfaces de toque: a clássica e uma em arco, trocadas nas Configurações no meio da partida.
 > - **2.26 (27/12/2026)** — D-257. O jogo fica mais leve sem mudar o que se vê: o quadro da tela e o tique do servidor param de refazer contas cujo resultado é o mesmo.
 > - **2.25 (27/12/2026)** — D-256. Os cinco dragões de Filo refeitos no nível dos outros chefes, com pele contínua, asas articuladas e uma silhueta para cada dimensão. O menor passa de 0,87 para 2,4 células de altura.
 > - **2.24 (27/12/2026)** — D-255. As skills que voam nascem na mão, vergam no ar e cravam no alvo, na cena 3D: as comuns, as de livro, as fusões e a Lança Errante do Mago. A matéria que escapa do Mago encarnado também passa para o 3D. O rastro da postura Técnica fica transparente e ralo.
@@ -7040,6 +7041,33 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-259 — Duas interfaces de toque: a clássica e a em arco (28/12/2026)
+
+**Pedido.** Quem joga no celular alterna entre os botões de hoje e uma versão nova, parecida com a de um MMO de celular que a
+pessoa mandou em imagem.
+
+**Onde se troca.** Configurações → Controles → "Botões na tela": Clássicos ou Em arco. Só aparece no toque, vale na hora, no meio
+da partida, e acompanha a conta (`preferencias.interfaceToque`). A clássica segue como padrão: ninguém é trocado sem pedir.
+
+**O que muda na em arco.**
+
+- As skills e os movimentos ficam em arco em volta da ultimate, no canto direito. A recarga é um aro que fecha, com os segundos no meio.
+- Ao lado do arco, em coluna: AUTO, o alvo e a mão.
+- Vida e mana vão para o centro, embaixo; o XP vira uma linha na borda da tela, com o nível no canto.
+- O minimapa é redondo, com aro. Menu, bolsa, registro e o resto viram medalhões com o nome embaixo.
+- O direcional é um aro fino com quatro pontas; as poções são círculos.
+
+**Como é feito.** Uma classe no `body` (`toque-arco`) e um CSS próprio (`ui/hud-toque-arco.css`). Os botões são os mesmos: nada é
+remontado, então trocar não perde recarga, mira nem dedo na tela, e os comandos são idênticos nas duas. O script só põe nos botões o
+que o CSS não descobre sozinho: o lugar na barra (`data-posicao`), os segundos que faltam (`data-resta`) e a gravura do medalhão
+(`medalhaoNoArco`).
+
+**O tamanho.** O arco encolhe com a tela (`escalaDoArco`), descontados os recortes do aparelho, até 0,66 do desenho, e a escala de
+interface da pessoa entra na conta.
+
+**Conferido.** Sem botão coberto, sobreposto ou fora da tela em 568×320, 667×375, 740×360, 844×390 com recorte, 915×412, 360×740
+e 412×915. O teste de ponta a ponta `celular.spec.ts` troca pelo menu, mede em quatro tamanhos e volta à clássica.
 
 ## D-257 — O jogo mais leve sem mudar o que se vê (27/12/2026)
 

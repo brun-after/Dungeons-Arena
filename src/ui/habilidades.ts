@@ -148,6 +148,7 @@ export function criarBarraHabilidades(
       // Marco 24 (D-094, 25/10/2026): no toque, as gerais (3 a 6) ficam na roda e as de classe (1 e 2) à esquerda
       // da 3 e da 4 (o mesmo ângulo, deslocadas pelo CSS).
       b.style.setProperty('--angulo', `${180 + (i < 2 ? i : i - 2) * 30}deg`);
+      b.dataset.posicao = String(i); // D-259: o lugar no arco
       if (i < 2) b.classList.add('de-classe');
       const cor = corDo(h);
       if (cor) b.style.setProperty('--cor-elemento', cor);
@@ -223,6 +224,7 @@ export function criarBarraHabilidades(
       mais.className = 'botao-habilidade vazio';
       mais.dataset.testid = 'habilidade-livre';
       const slot = livre;
+      mais.dataset.posicao = String(slot);
       if (slot < 2) mais.classList.add('de-classe');
       mais.style.setProperty('--angulo', `${180 + (slot < 2 ? slot : slot - 2) * 30}deg`);
       mais.setAttribute('aria-label', t('habilidades.escolherNaBarra', { n: slot + 1 }));
@@ -296,6 +298,10 @@ export function criarBarraHabilidades(
           else item.b.removeAttribute('aria-description');
         }
         item.b.style.setProperty('--recarga', s.recarga.toFixed(3));
+        // D-259: os segundos que faltam, mostrados no meio do botão pela interface em arco.
+        const simbolo = item.b.querySelector<HTMLElement>('.icone');
+        const resta = s.recarga > 0 && !s.cargas ? String(Math.ceil(s.recarga * (s.outra ?? item.h).recargaMs / 1000)) : '';
+        if (simbolo && simbolo.dataset.resta !== resta) simbolo.dataset.resta = resta;
         // 07/11/2026 (D-136): com carga pronta, a skill sai mesmo com a próxima recarregando.
         item.b.classList.toggle('em-recarga', s.recarga > 0 && !(s.cargas !== undefined && s.cargas > 0));
         if (s.cargas !== undefined) {

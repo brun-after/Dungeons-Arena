@@ -17,6 +17,7 @@ import { criarConfiguracaoDeLoot } from './configurar-loot';
 import { criarLootProximo } from './loot-proximo';
 import { criarPainelDeAcampamentos } from './painel-acampamentos';
 import { criarPainelParty } from './painel-party';
+import { medalhaoNoArco } from './interface-toque';
 import './loot-acampamentos.css';
 
 export interface OpcoesAcampamentosELoot {
@@ -98,6 +99,7 @@ function menuSuspenso(rotulo: string, dica: string, opcoes: readonly [HTMLElemen
   const menu = document.createElement('div');
   menu.className = 'menu-suspenso';
   const abrir = Object.assign(document.createElement('button'), { type: 'button', className: 'botao-cabecalho', textContent: rotulo, title: dica });
+  medalhaoNoArco(abrir, 'mapa', rotulo);
   abrir.setAttribute('aria-haspopup', 'true');
   abrir.setAttribute('aria-expanded', 'false');
   const lista = document.createElement('div');

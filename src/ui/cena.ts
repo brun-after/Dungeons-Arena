@@ -101,6 +101,7 @@ import { webglAcelerado } from '../render/vivos/acelerado';
 import { prepararPalcoDaCena } from './palco-da-cena';
 import { criarGolpeNoQuebravel } from './golpe-quebravel';
 import { criarBotaoCentralizar } from './botao-centralizar';
+import { aplicarInterfaceDeToque } from './interface-toque';
 import type { EntradaDaCena } from './entrada-da-cena';
 export interface OpcoesCena {
   somente2d?: boolean; // Recuperação local desta sala. Não altera as preferências.
@@ -174,6 +175,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const direcional = mostrarDirecional(sinais);
   document.body.classList.toggle('toque', toque);
   const prefs: Preferencias = lerPreferencias();
+  aplicarInterfaceDeToque(toque, prefs); // D-259
   const com3d = !o.somente2d && !o.tileset && webglAcelerado();
   let aparencia: Preferencias = prefs;
   let chaveDaBarra = '';
@@ -225,7 +227,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       sincronizarSkin(p);
       controles?.trocarTipo(p.controle);
       if (p.atalhos !== aparencia.atalhos) chaveDaBarra = '';
-      aparencia = p;
+      aparencia = p; aplicarInterfaceDeToque(toque, p);
       teclado?.atualizar();
     },
   });
@@ -512,6 +514,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const ajustarVista = () => {
     const vista = { largura: palco.largura(), altura: palco.altura() };
     if (!toque) { camera.definirVista(vista); return; }
+    aplicarInterfaceDeToque(toque, aparencia);
     retorta.posicionar(innerWidth > innerHeight ? faixaSuperior(ui) : ui);
     // Lê os mesmos recortes do HUD somente ao montar ou redimensionar. A chegada de um aviso não move a câmera.
     const css = getComputedStyle(document.documentElement);

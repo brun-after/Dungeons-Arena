@@ -19,6 +19,7 @@ import { criarConviteHud } from './convite-hud';
 import { criarJanelaTroca } from './janela-troca';
 import { botao, entradaDaParty, linhaDeAcoes, lista, painel, paragrafo, subtitulo } from './mundo-dialogos';
 import { criarContatos } from './contatos-mundo';
+import { medalhaoNoArco } from './interface-toque';
 import './mundo-social.css';
 
 type Aviso<T extends AvisoDoMundo['tipo']> = Extract<AvisoDoMundo, { tipo: T }>;
@@ -77,6 +78,7 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
   const recolher = botao('', () => {
     mostrarAberto(el.dataset.fechado === '1');
   }, false, 'botao-cabecalho');
+  medalhaoNoArco(recolher, 'registro', t('medalhao.chat'));
   const mostrarAberto = (aberto: boolean) => {
     if (!aberto) el.querySelector('.menu-chat')?.remove();
     el.dataset.fechado = aberto ? '0' : '1';
@@ -84,6 +86,7 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
     const n = novas + contatos.pendentes();
     recolher.textContent = aberto ? t('mundo.social.recolher') : n > 0 ? t('mundo.social.abrirNovas', { n }) : t('mundo.social.abrir');
     recolher.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+    recolher.dataset.novas = !aberto && n > 0 ? String(Math.min(n, 99)) : '';
   };
 
   // O grupo.

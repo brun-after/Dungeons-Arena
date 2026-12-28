@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.51 · **Data:** 27/12/2026
+**Versão:** 0.53 · **Data:** 28/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -210,6 +210,10 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   `escadariaSob`, e quem procura entidade por id usa `buscarEntidade`. Peça 3D que não anda entra por `parar`/`pararTudo`
   (`cena3d/parados.ts`; mudou de lugar, chame de novo). Barra e anel novos entram na chave de `sprites.ts`, senão não se
   redesenham. No meio do quadro, não leia `clientWidth` nem troque `ctx.font` à toa.
+- **Duas interfaces de toque** (D-259): a em arco é a classe `toque-arco` no `body` mais `ui/hud-toque-arco.css`, trocada na hora
+  por `aplicarInterfaceDeToque` (`ui/interface-toque.ts`). Os botões são os mesmos da clássica: nada se remonta, e nenhum seletor de lá
+  pode alcançar a clássica. Botão novo do HUD no toque entra nas duas; menu no alto ganha a gravura por `medalhaoNoArco`. Conferir em
+  `tests/e2e/celular.spec.ts`.
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.

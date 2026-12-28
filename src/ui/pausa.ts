@@ -13,6 +13,7 @@ import type { OpcoesSala } from './treino/sala';
 import { criarModal } from './modal';
 import { fecharComAtalho } from './atalho-dialogo';
 import { icone } from './icones';
+import { medalhaoNoArco } from './interface-toque';
 
 export interface AcaoDaPausa {
   rotulo: string;
@@ -155,6 +156,7 @@ export function criarPausa(o: {
   botao.type = 'button';
   botao.className = 'botao-cabecalho botao-pausa';
   botao.append(icone('pausa'));
+  medalhaoNoArco(botao, 'engrenagem', t('medalhao.menu'));
   botao.setAttribute('aria-label', t(o.pausaOJogo ? 'pausa.abrir' : 'pausa.abrirArena'));
   botao.addEventListener('click', () => {
     modal.abrir();

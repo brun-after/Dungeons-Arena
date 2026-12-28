@@ -52,4 +52,16 @@ export const textosTeclas = {
   'acaoTecla.dispensar': 'Horda do Necromante (L por padrão) ou dispensar invocações',
   'acaoTecla.centralizar': 'Centralizar a câmera',
   'acaoTecla.pausar': 'Limpar o alvo e pausar',
+  // 28/12/2026 (D-259): as duas interfaces de toque e os nomes sob os medalhões da interface em arco.
+  'config.interfaceToque': 'Botões na tela',
+  'interfaceToque.classica': 'Clássicos',
+  'interfaceToque.arco': 'Em arco (skills em volta da ultimate)',
+  'controles.auto': 'AUTO',
+  'medalhao.registro': 'Registro',
+  'medalhao.menu': 'Menu',
+  'medalhao.mochila': 'Mochila',
+  'medalhao.pontos': 'Pontos',
+  'medalhao.atalhos': 'Atalhos',
+  'medalhao.chat': 'Chat',
+  'medalhao.sair': 'Sair',
 } as const;
