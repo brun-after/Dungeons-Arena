@@ -48,7 +48,7 @@ export abstract class SalaDePortais extends SalaDeDesafios {
     if (!r || !p || !this.reino.perigos[r.perigo].pvp) return;
     const dividas = p.ficha.penalidadesNpc ??= {};
     dividas[r.id] = (dividas[r.id] ?? 0) + 1;
-    const s = this.sessaoDaEntidade(npc.autor);
+    const s = this.sessaoDaIdentidade(p.identidade);
     if (!s) return;
     const id = vilaResponsavel(this.reino, r.id);
     const vila = this.reino.regioes.find(g => g.id === id)?.vila?.nome;
