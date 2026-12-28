@@ -192,7 +192,6 @@ export function atenderMissao(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'missao
         const dividas = b.ficha.penalidadesNpc;
         if (dividas?.[regiao] && !b.reino.regioes.find(r => r.id === regiao)?.vila) {
           dividas[regiao]--;
-          if (!dividas[regiao]) delete dividas[regiao];
         }
       }
       b.bolsa.ouro += r.recompensa.ouro;

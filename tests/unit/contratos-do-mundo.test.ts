@@ -54,6 +54,21 @@ it('oferece patrulhas de todas as vilas no Centro e credita só a região da mis
   expect(lerFichaDoMundo(salva, reino)?.reputacao).toEqual(salva.reputacao);
 });
 
+it('uma entrega no território hostil repara apenas uma morte local, sem crédito duplicado', () => {
+  const e = jogador(), ficha = obter(fichaNova(ctx, reino, 'mago', 'Iara', 'teste'));
+  const id = 'reparacao', origem = 'ruinas_do_norte';
+  ficha.penalidadesNpc = { [origem]: 1, bosque_de_vidro: 2 };
+  ficha.missoes.ativas.push({ id, regiao: origem, dia: 0, progresso: 1, contrato: {
+    id, vilas: [regiao.id], nome: 'Patrulha', texto: 'Patrulha', alvo: { tipo: 'cacar', preset: 'slime', regiao: origem, qtd: 1 },
+    recompensa: { ouro: 0, xp: 0, itens: [] },
+  } });
+  const b = { ctx, reino, e, bolsa: obter(e.bolsa), ficha, agora: 1, vila: regiao.id, fonte: regiao.id, regiao,
+    perto: () => true, avisar: () => {}, dar: () => {}, darXp: () => {} };
+  for (let i = 0; i < 2; i++) atenderMissao(b, { a: 'missao', op: 'entregar', id });
+  expect(lerFichaDoMundo(ficha, reino)?.penalidadesNpc).toEqual({ bosque_de_vidro: 2 });
+  expect(ficha.reputacao).toEqual({ [origem]: 1 });
+});
+
 describe('contratos procedurais', () => {
   it('mantém a parcela de 10% sobre os 13.311 XP base da região de nível 28', () => {
     const ofertas = gerarContratos({ ...base, regiao: { ...regiao, nivel: [28, 28] } }, 12);
