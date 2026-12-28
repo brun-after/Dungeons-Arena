@@ -56,10 +56,17 @@ export function variante(m: THREE.Mesh): number {
  */
 export const versaoDe = (m: THREE.Material): number => (m.transparent && m.side === THREE.DoubleSide && !m.forceSinglePass ? -1 : m.version);
 
-/** Uma malha sozinha para o `compile`, que percorre a árvore: ela não sai do lugar, e os vizinhos não entram na conta. */
+/** Só os materiais pedidos entram no compile, sem reparentear as malhas nem incluir as vizinhas. */
 class Avulsa extends THREE.Object3D {
-  malha: THREE.Mesh | null = null;
-  override traverse(fazer: (o: THREE.Object3D) => void): void { if (this.malha) fazer(this.malha); }
+  pedidos: readonly Pedido[] = [];
+  override traverse(fazer: (o: THREE.Object3D) => void): void {
+    for (const { malha, material } of this.pedidos) {
+      const era = malha.material;
+      malha.material = material;
+      try { fazer(malha); }
+      finally { malha.material = era; }
+    }
+  }
   override traverseVisible(): void { /* ela não traz luzes */ }
 }
 
@@ -110,7 +117,7 @@ export class FilaDeProgramas {
     if (jaPedida === versaoDe(material)) return; // compilando
     const novo = { quem, malha, material, pacote };
     if (this.imediata) {
-      this.compilar(novo);
+      this.compilar([novo]);
       return;
     }
     const chave = `${material.uuid}|${String(tipo)}`;
@@ -120,6 +127,21 @@ export class FilaDeProgramas {
 
   /** Quando tudo o que `malhas` usa estiver compilado (o modelo de referência, antes do primeiro ator). */
   aquecer(quem: Quem, malhas: readonly THREE.Mesh[], pacote: Pacote = PACOTE.corpo): Promise<void> {
+    if (this.encerrada) return Promise.resolve();
+    // Antes do primeiro quadro, o Three pode reunir as luzes da cena uma vez por modelo.
+    // Durante a partida vale o orçamento normal da fila, mesmo para modelos inteiros.
+    if (this.imediata) {
+      const lote = new Map<string, Pedido>();
+      for (const malha of malhas) {
+        const tipo = variante(malha);
+        for (const material of daMalha(malha)) {
+          if (this.pedidas.get(material)?.get(tipo) === versaoDe(material)) continue;
+          const chave = `${material.uuid}|${String(tipo)}`;
+          if (!lote.has(chave)) lote.set(chave, { quem, malha, material, pacote });
+        }
+      }
+      if (lote.size) this.compilar([...lote.values()]);
+    }
     const pronto = (): boolean => {
       let tudo = true;
       for (const malha of malhas) {
@@ -131,7 +153,7 @@ export class FilaDeProgramas {
       }
       return tudo;
     };
-    if (this.encerrada || pronto()) return Promise.resolve();
+    if (pronto()) return Promise.resolve();
     return new Promise<void>((fim) => {
       this.aquecendo.push({ pronto, fim });
       this.vigiar();
@@ -188,7 +210,7 @@ export class FilaDeProgramas {
       if (!p) return;
       this.andouMs = agoraMs;
       // O programa que outra pessoa já trouxe não ocupa lugar, e a fila segue no mesmo quadro.
-      this.compilar(p);
+      this.compilar([p]);
       if (vagas === 1 || performance.now() >= fim) return;
     }
   }
@@ -226,16 +248,17 @@ export class FilaDeProgramas {
     return melhor;
   }
 
-  private compilar({ malha, material, pacote }: Pedido): void {
-    const era = malha.material;
-    malha.material = material;
-    this.avulsa.malha = malha;
+  private compilar(pedidos: readonly Pedido[]): void {
+    this.avulsa.pedidos = pedidos;
     try {
       this.renderer.compile(this.avulsa, this.camera, this.cena);
     } finally {
-      malha.material = era;
-      this.avulsa.malha = null;
+      this.avulsa.pedidos = [];
     }
+    for (const pedido of pedidos) this.registrar(pedido);
+  }
+
+  private registrar({ malha, material, pacote }: Pedido): void {
     const tipos = this.pedidas.get(material) ?? new Map<number, number>();
     this.pedidas.set(material, tipos.set(variante(malha), versaoDe(material)));
     for (const p of this.programasDe(material)?.values() ?? []) {

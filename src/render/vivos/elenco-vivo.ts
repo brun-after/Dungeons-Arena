@@ -431,9 +431,9 @@ export class ElencoVivo {
    */
   private acimaDoChao(a: Ator): number {
     a.raiz.updateMatrixWorld(true);
-    const v = new THREE.Vector3();
     let menor = Infinity;
-    for (const o of a.ossos) menor = Math.min(menor, o.getWorldPosition(v).y);
+    // A árvore já foi atualizada acima. A translação Y fica na coluna de posição da matriz.
+    for (const o of a.ossos) menor = Math.min(menor, o.matrixWorld.elements[13]);
     return Number.isFinite(menor) ? Math.max(0, a.raiz.position.y - menor) + 0.1 : 0;
   }
 
@@ -610,24 +610,27 @@ export class ElencoVivo {
       }
     }
     if (Math.abs(angulo) < 1e-3 && Math.abs(braco) < 1e-3) return;
-    a.raiz.updateMatrixWorld(true);
-    const direita = new THREE.Vector3(0, 0, 1).applyQuaternion(a.raiz.getWorldQuaternion(new THREE.Quaternion()));
+    // getWorldQuaternion atualiza a cadeia de pais, inclusive os giros aplicados no passo anterior.
+    const direita = this.eixo.set(0, 0, 1).applyQuaternion(a.raiz.getWorldQuaternion(this.rotacao));
     const giros: [string, number][] = [['spine_01', angulo * 0.4], ['spine_02', angulo * 0.35], ['spine_03', angulo * 0.25], ['upperarm_r', braco]];
     for (const [nomeOsso, giro] of giros) {
       const osso = a.ossos.find((o) => o.name === nomeOsso);
       if (!osso?.parent || Math.abs(giro) < 1e-4) continue;
-      const mundo = osso.getWorldQuaternion(new THREE.Quaternion());
-      const pai = osso.parent.getWorldQuaternion(new THREE.Quaternion());
-      osso.quaternion.copy(pai.invert().multiply(new THREE.Quaternion().setFromAxisAngle(direita, giro)).multiply(mundo));
-      osso.updateMatrixWorld(true);
+      const mundo = osso.getWorldQuaternion(this.rotacao);
+      const pai = osso.parent.getWorldQuaternion(this.rotacaoPai);
+      osso.quaternion.copy(pai.invert().multiply(this.inclinacao.setFromAxisAngle(direita, giro)).multiply(mundo));
     }
   }
 
+  private readonly eixo = new THREE.Vector3();
+  private readonly rotacao = new THREE.Quaternion();
+  private readonly rotacaoPai = new THREE.Quaternion();
+  private readonly inclinacao = new THREE.Quaternion();
+
   /** As armas em pé: o giro do corpo (a raiz) com a inclinação da arma, desfeito o giro do osso da mão. */
   endireitar(a: Ator, p: PedidoVivo): void {
-    a.raiz.updateMatrixWorld(true);
-    const corpo = a.raiz.getWorldQuaternion(new THREE.Quaternion());
-    const osso = new THREE.Quaternion();
+    const corpo = a.raiz.getWorldQuaternion(this.rotacao);
+    const osso = this.rotacaoPai.identity();
     for (const { g, giro, golpe } of a.emPe) {
       g.parent?.getWorldQuaternion(osso);
       g.quaternion.copy(osso.invert().multiply(corpo).multiply(golpe ?? giro));

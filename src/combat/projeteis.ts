@@ -117,9 +117,9 @@ function alvoNaCelula(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, c
   const dono = buscarEntidade(estado, p.donoId) ?? { id: p.donoId, equipe: p.equipeDono };
   let escolhido: Entidade | null = null;
   for (const e of estado.entidades) {
-    if (e.id === p.donoId || !vivo(e) || !podeAtingir(dono, e, ctx.modo) || p.atingidos.includes(e.id) || troncoNoCaminho(ctx, p, dono, e)) continue;
     const c = celulaOcupada(e);
     if (c.x !== cx || c.y !== cy) continue;
+    if (e.id === p.donoId || !vivo(e) || !podeAtingir(dono, e, ctx.modo) || p.atingidos.includes(e.id) || troncoNoCaminho(ctx, p, dono, e)) continue;
     if (!escolhido || e.id < escolhido.id) escolhido = e;
   }
   return escolhido;

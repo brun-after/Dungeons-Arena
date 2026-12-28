@@ -12,7 +12,8 @@ import { clonarEntidade } from '../../src/entities/entidade';
 import { criarJogador } from '../../src/entities/fabrica';
 import { hashDoCodigo, normalizarCodigo, SKINS, skinDoCodigo, skinEscolhida, skinPorId, skinsDaClasse, skinValida } from '../../src/entities/skins';
 import { normalizarPreferencias, PREFERENCIAS_PADRAO } from '../../src/plataforma/preferencias';
-import { atualizarAparencias } from '../../src/progression/buffs';
+import { aparenciaDe, atualizarAparencias } from '../../src/progression/buffs';
+import { registrarUso } from '../../src/progression/vinculo';
 import { CONTEUDO, contexto, faseDeTexto } from '../apoio/fases';
 
 const SALA = ['########', '#......#', '#......#', '########'];
@@ -144,6 +145,52 @@ describe('comando skin', () => {
     expect(c.j().aparencia?.desenhos?.anel).toBe('fixo-anel_de_dente_de_ouro');
     expect(anterior.aparencia?.desenhos?.anel).toBe('fixo-anel_do_eco');
     expect(anterior.aparencia?.desenhos).not.toBe(c.j().aparencia?.desenhos);
+  });
+
+  it('acompanha o vínculo e a skin sem recalcular as peças nem alterar a aparência anterior', () => {
+    const c = cena('necromante');
+    const j = c.j();
+    const bolsa = obter(j.bolsa, 'bolsa');
+    bolsa.barra.fill(null);
+    const atualizar = () => {
+      atualizarAparencias(c.estado, c.ctx);
+      expect(j.aparencia).toEqual(aparenciaDe(c.ctx, j, c.estado.tick));
+      return obter(j.aparencia, 'aparência');
+    };
+    const antes = atualizar();
+    expect(atualizar()).toBe(antes);
+    for (let i = 0; i < c.ctx.balance.vinculo.usoSaturacao; i++) registrarUso(c.ctx, bolsa, 'fogo', 0);
+    j.skin = 'necromante-ceifador';
+    const quente = atualizar();
+    expect(quente.elementoVeste).toBe('fogo');
+    expect(quente.desenhos).toBe(antes.desenhos);
+    expect(antes.skin).toBeNull();
+    c.estado.tick += Math.ceil(c.ctx.balance.vinculo.usoMeiaVidaS * 10_000 / DT_MS);
+    const frio = atualizar();
+    expect(frio.elementoVeste).toBeNull();
+    expect(quente.elementoVeste).toBe('fogo');
+    expect(frio.desenhos).toBe(quente.desenhos);
+  });
+
+  it('revalida o catálogo e mudanças no próprio item equipado, inclusive remoção', () => {
+    const c = cena('mago');
+    const j = c.j();
+    const eq = obter(j.bolsa, 'bolsa').equipamento;
+    eq.anel = { invId: 'a', itemId: 'anel_do_eco', qtd: 1, ref: null };
+    atualizarAparencias(c.estado, c.ctx);
+    eq.anel.itemId = 'anel_de_dente_de_ouro';
+    atualizarAparencias(c.estado, c.ctx);
+    expect(j.aparencia?.desenhos?.anel).toBe('fixo-anel_de_dente_de_ouro');
+    const itens = new Map(c.ctx.conteudo.itens);
+    itens.delete(eq.anel.itemId);
+    const semAnel = { ...c.ctx, conteudo: { ...c.ctx.conteudo, itens } };
+    atualizarAparencias(c.estado, semAnel);
+    expect(j.aparencia?.desenhos?.anel).toBeUndefined();
+    atualizarAparencias(c.estado, c.ctx);
+    expect(j.aparencia?.desenhos?.anel).toBe('fixo-anel_de_dente_de_ouro');
+    eq.anel = null;
+    atualizarAparencias(c.estado, c.ctx);
+    expect(j.aparencia?.desenhos?.anel).toBeUndefined();
   });
 
   it('a skin vai na aparência pública (que vai pela rede) sem apagar o equipamento, e a cópia do estado a leva', () => {
