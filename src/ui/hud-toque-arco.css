@@ -471,3 +471,12 @@ body.toque-arco.toque .log-combate { left: calc(190px + var(--seguro-esq)); }
   body.toque-arco.toque .coluna.esquerda { flex-direction: column-reverse; align-items: flex-start; }
   body.toque-arco.toque .botao-acao.centralizar { align-self: flex-start; margin: 0 0 4px; }
 }
+
+/* O cartão de novidades fica acima do direcional. A caveira da Horda aqui é embaixo: não precisa do espaço da clássica. */
+@media (max-height: 540px) and (orientation: landscape) {
+  body.toque-arco.toque .camada-ui.camada-ui > .guia-partida.guia-partida {
+    top: calc(6px + var(--seguro-topo));
+    max-height: calc(52% - var(--seguro-topo) - var(--seguro-base));
+    transform: none;
+  }
+}

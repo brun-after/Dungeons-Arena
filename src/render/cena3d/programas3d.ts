@@ -65,7 +65,7 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   incluir(materialDosPenhascos());
   incluir(new THREE.MeshLambertMaterial({ map, side: lado, alphaTest: 0.5 }));
   // A placa do monstro que some ou fica translúcido (placas3d.ts): a primeira morte parava o quadro.
-  incluir(new THREE.MeshLambertMaterial({ map, side: lado, alphaTest: 0.05, transparent: true }));
+  incluir(new THREE.MeshLambertMaterial({ map, side: lado, alphaTest: 0.05, transparent: true, forceSinglePass: true }));
   // Telhados translúcidos são desenhados por dentro e por fora.
   for (const side of [THREE.BackSide, THREE.FrontSide] as const) {
     incluir(new THREE.MeshLambertMaterial({ map, side, transparent: true }));

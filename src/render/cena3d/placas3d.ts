@@ -107,7 +107,8 @@ export class Placas3d {
     if (!mapa) return false;
     let placa = this.placas.get(id);
     if (!placa) {
-      const material = new THREE.MeshLambertMaterial({ map: mapa, alphaTest: 0.5, side: THREE.DoubleSide });
+      // 28/12/2026 (D-258): a placa olha sempre para a câmera, então o avesso nunca aparece: translúcida, um desenho basta.
+      const material = new THREE.MeshLambertMaterial({ map: mapa, alphaTest: 0.5, side: THREE.DoubleSide, forceSinglePass: true });
       const malha = new THREE.Mesh(this.geometria, material);
       malha.castShadow = false;
       malha.receiveShadow = false;

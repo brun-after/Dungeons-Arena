@@ -210,6 +210,10 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   `escadariaSob`, e quem procura entidade por id usa `buscarEntidade`. Peça 3D que não anda entra por `parar`/`pararTudo`
   (`cena3d/parados.ts`; mudou de lugar, chame de novo). Barra e anel novos entram na chave de `sprites.ts`, senão não se
   redesenham. No meio do quadro, não leia `clientWidth` nem troque `ctx.font` à toa.
+- **Modelos e atlas divididos** (D-258): exportou um GLB de personagem, rode `node tools/sprites/clipes-comuns.mjs` (os clipes ficam em
+  `clipes-comuns.glb`, e clipe não se altera no lugar além de `noLugar`). O atlas que ninguém pede por 60 s é fechado: quem mostra um
+  corpo do atlas pede o quadro (`AtlasDePersonagens.quadro`) a cada desenho, nunca guarda a `Texture`. Material translúcido
+  de dois lados leva `forceSinglePass` ou vira dois materiais, senão o three confere o programa dele a cada quadro.
 - **Duas interfaces de toque** (D-259): a em arco é a classe `toque-arco` no `body` mais `ui/hud-toque-arco.css`, trocada na hora
   por `aplicarInterfaceDeToque` (`ui/interface-toque.ts`). Os botões são os mesmos da clássica: nada se remonta, e nenhum seletor de lá
   pode alcançar a clássica. Botão novo do HUD no toque entra nas duas; menu no alto ganha a gravura por `medalhaoNoArco`. Conferir em
