@@ -172,11 +172,39 @@ const iguais = (a: AparenciaEquipada | null, b: AparenciaEquipada | null) =>
     SLOTS_DE_EQUIPAMENTO.every(p => a.desenhos?.[p] === b.desenhos?.[p]) &&
     a.acabamentos?.arma_principal===b.acabamentos?.arma_principal && a.acabamentos?.arma_secundaria===b.acabamentos?.arma_secundaria);
 
+// A ficha pública é substituída quando muda. Guardar as entradas do catálogo por slot
+// também detecta uma troca feita dentro da mesma bolsa, inclusive por outra peça do mesmo grau.
+interface VisualAnterior {
+  conteudo: ContextoSimulacao['conteudo'];
+  pecas: readonly (object | undefined)[];
+  aparencia: AparenciaEquipada;
+}
+const visuais = new WeakMap<Entidade, VisualAnterior>();
+
 /** Etapa do tick: a aparência pública segue o equipamento de quem tem bolsa. */
 export function atualizarAparencias(estado: EstadoJogo, ctx: ContextoSimulacao): void {
   for (const e of estado.entidades) {
     if (!e.bolsa) continue;
+    const eq = e.bolsa.equipamento;
+    const anterior = visuais.get(e);
+    const peca = (slot: (typeof SLOTS_DE_EQUIPAMENTO)[number]) => {
+      const entrada = eq[slot];
+      return entrada ? ctx.conteudo.itens.get(entrada.itemId) : undefined;
+    };
+    if (anterior && anterior.conteudo === ctx.conteudo && anterior.aparencia === e.aparencia &&
+        SLOTS_DE_EQUIPAMENTO.every((slot, i) => peca(slot) === anterior.pecas[i])) {
+      // O vínculo continua envelhecendo mesmo sem troca de item. Não modificar snapshots anteriores.
+      const veste = elementoDaVeste(ctx, e, estado.tick);
+      const skin = e.skin ?? null;
+      if (e.aparencia.skin !== skin || e.aparencia.elementoVeste !== veste.elementoVeste ||
+          e.aparencia.vinculoVeste !== veste.vinculoVeste) {
+        e.aparencia = { ...e.aparencia, skin, ...veste };
+        anterior.aparencia = e.aparencia;
+      }
+      continue;
+    }
     const nova = aparenciaDe(ctx, e, estado.tick);
     if (!iguais(nova, e.aparencia)) e.aparencia = nova;
+    if (e.aparencia) visuais.set(e, { conteudo: ctx.conteudo, pecas: SLOTS_DE_EQUIPAMENTO.map(peca), aparencia: e.aparencia });
   }
 }

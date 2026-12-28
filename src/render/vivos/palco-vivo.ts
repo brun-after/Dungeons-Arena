@@ -100,6 +100,7 @@ export interface PalcoDosVivos {
 /** O ator no atlas: a vaga dele, o recorte e o último pedido. */
 interface NoAtlas {
   ator: Ator;
+  preparando: boolean;
   vaga: number;
   textura: Texture;
   pedido: PedidoVivo | null;
@@ -113,7 +114,7 @@ export class PalcoVivo implements PalcoDosVivos {
   private readonly cena = new THREE.Scene();
   private readonly camera = new THREE.OrthographicCamera(-QL / 2, QL / 2, QA - BAIXO, -BAIXO, -50, 50);
   private readonly tela = document.createElement('canvas');
-  private fonte: Texture;
+  private readonly fonte: Texture;
   private readonly direita: THREE.Vector3;
   private readonly cima: THREE.Vector3;
   private readonly origem = new THREE.Vector3();
@@ -185,17 +186,30 @@ export class PalcoVivo implements PalcoDosVivos {
     this.camera.bottom = QA - BAIXO - linhas * QA;
     this.camera.updateProjectionMatrix();
     if (antes > 0) {
-      // O canvas cresceu: a fonte do Pixi e os recortes de cada ator são refeitos.
-      this.fonte.destroy(true);
-      this.fonte = Texture.from(this.tela);
-      for (const a of this.atores.values()) a.textura = this.recorte(a.vaga);
+      // Os sprites pedidos antes do crescimento ainda serão desenhados neste quadro.
+      // O resize atualiza as UVs dos recortes sem invalidar a fonte já entregue ao Pixi.
+      this.fonte.source.resize(this.tela.width, this.tela.height);
+      this.ultimoDesenhoMs = -Infinity;
     }
   }
 
   private recorte(vaga: number): Texture {
     const x = (vaga % COLUNAS) * this.quadroL;
     const y = Math.floor(vaga / COLUNAS) * this.quadroA;
-    return new Texture({ source: this.fonte.source, frame: new Rectangle(x, y, this.quadroL, this.quadroA) });
+    return new Texture({ source: this.fonte.source, dynamic: true, frame: new Rectangle(x, y, this.quadroL, this.quadroA) });
+  }
+
+  /** A base não inclui armas e peças geradas ao vestir. O atlas continua até os materiais estarem prontos. */
+  private async aquecerEquipamento(a: NoAtlas): Promise<void> {
+    a.ator.raiz.visible = false;
+    a.preparando = true;
+    try {
+      await this.renderer.compileAsync(a.ator.raiz, this.camera, this.cena);
+    } catch {
+      // Se a pré-compilação falhar, deixar o desenho normal tentar, como no aquecimento da base.
+    } finally {
+      a.preparando = false;
+    }
   }
 
   /** O quadro do personagem (null enquanto o modelo carrega: o atlas continua). */
@@ -209,9 +223,13 @@ export class PalcoVivo implements PalcoDosVivos {
     if (!a) {
       a = this.novoNoAtlas(base);
       this.atores.set(p.id, a);
+      this.elenco.vestir(a.ator, p);
+      if (a.ator.extras.length) void this.aquecerEquipamento(a);
     }
-    a.pedido = lugar?.travessia ? { ...p, travessia: lugar.travessia } : p;
     a.semPedido = 0;
+    if (a.preparando) return null;
+    if (!a.pedido) this.ultimoDesenhoMs = -Infinity;
+    a.pedido = lugar?.travessia ? { ...p, travessia: lugar.travessia } : p;
     this.pedidos++;
     const classe = CLASSES[p.modelo];
     return {
@@ -228,7 +246,7 @@ export class PalcoVivo implements PalcoDosVivos {
     const ator = this.elenco.novoAtor(base);
     if (this.livres.length === 0) this.dimensionar(this.linhas + 1);
     const vaga = this.livres.shift() ?? 0;
-    return { ator, vaga, textura: this.recorte(vaga), pedido: null, semPedido: 0 };
+    return { ator, preparando: false, vaga, textura: this.recorte(vaga), pedido: null, semPedido: 0 };
   }
 
   /** Desenha, numa passada só, todos os personagens pedidos neste quadro. */
@@ -313,7 +331,10 @@ export class PalcoVivo implements PalcoDosVivos {
 
   /** Tira o ator do palco e libera a vaga dele no atlas. */
   private soltarAtor(id: string, a: NoAtlas): void {
-    a.ator.raiz.removeFromParent(); a.textura.destroy(false); this.livres.push(a.vaga); this.atores.delete(id);
+    this.elenco.soltar(a.ator);
+    a.textura.destroy(false);
+    this.livres.push(a.vaga);
+    this.atores.delete(id);
   }
 
   /** D-202: o palco compartilhado (palco-compartilhado.ts) só volta a ser usado se não foi destruído. */
@@ -322,8 +343,7 @@ export class PalcoVivo implements PalcoDosVivos {
   destruir(): void {
     this.destruido = true;
     this.liberarRetrato();
-    for (const a of this.atores.values()) a.textura.destroy(false);
-    this.atores.clear();
+    for (const [id, a] of this.atores) this.soltarAtor(id, a);
     this.fonte.destroy(true);
     this.elenco.destruir();
     this.cena.environment?.dispose();
