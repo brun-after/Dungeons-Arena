@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.52 · **Data:** 28/12/2026
+**Versão:** 0.53 · **Data:** 28/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -214,6 +214,10 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   `clipes-comuns.glb`, e clipe não se altera no lugar além de `noLugar`). O atlas que ninguém pede por 60 s é fechado: quem mostra um
   corpo do atlas pede o quadro (`AtlasDePersonagens.quadro`) a cada desenho, nunca guarda a `Texture`. Material translúcido
   de dois lados leva `forceSinglePass` ou vira dois materiais, senão o three confere o programa dele a cada quadro.
+- **Duas interfaces de toque** (D-259): a em arco é a classe `toque-arco` no `body` mais `ui/hud-toque-arco.css`, trocada na hora
+  por `aplicarInterfaceDeToque` (`ui/interface-toque.ts`). Os botões são os mesmos da clássica: nada se remonta, e nenhum seletor de lá
+  pode alcançar a clássica. Botão novo do HUD no toque entra nas duas; menu no alto ganha a gravura por `medalhaoNoArco`. Conferir em
+  `tests/e2e/celular.spec.ts`.
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.

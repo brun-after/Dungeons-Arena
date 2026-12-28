@@ -138,10 +138,12 @@ export function criarConfiguracoes(o: { toque: boolean; direcional?: boolean; ao
     const teclas = campo(t('config.teclas'), escolha('teclasMovimento', p.teclasMovimento, ['wasd', 'ewas'] as const, 'teclasMovimento', (v) => { mudar({ teclasMovimento: v }); }));
     // Marco 26 (D-121): seguir alvo, em qualquer aparelho.
     const seguir = campo(t('config.seguirAlvo'), marcador('seguirAlvo', p.seguirAlvo, (v) => { mudar({ seguirAlvo: v }); }));
+    // 28/12/2026 (D-259): a interface clássica ou a em arco, só onde há botões na tela.
+    const interfaceToque = o.toque ? [campo(t('config.interfaceToque'), escolha('interfaceToque', p.interfaceToque, ['classica', 'arco'] as const, 'interfaceToque', (v) => { mudar({ interfaceToque: v }); }))] : [];
     if (o.direcional ?? o.toque) {
-      secao(t('config.controles'), campo(t('config.controle'), escolha('controle', p.controle, ['joystick', 'dpad'] as const, 'tipoControle', (v) => { mudar({ controle: v }); })), teclas, seguir);
+      secao(t('config.controles'), ...interfaceToque, campo(t('config.controle'), escolha('controle', p.controle, ['joystick', 'dpad'] as const, 'tipoControle', (v) => { mudar({ controle: v }); })), teclas, seguir);
     } else {
-      secao(t('config.controles'), teclas, seguir);
+      secao(t('config.controles'), ...interfaceToque, teclas, seguir);
     }
     // 19/11/2026 (D-187): a tecla de cada ação (menos os direcionais), onde há teclado.
     if (!o.toque) secao(t('config.atalhos'), ...linhasDasTeclas({ atual: () => lerPreferencias().atalhos, mudar: (atalhos) => { mudar({ atalhos }); } }));

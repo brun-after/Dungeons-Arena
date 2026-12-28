@@ -64,6 +64,51 @@ test.describe('celular: girar e área segura', () => {
     await expect(joystick).not.toHaveClass(/ativo/);
   });
 
+  // 28/12/2026 (D-259): as duas interfaces de toque, trocadas no meio da partida.
+  test('alterna entre os botões clássicos e os em arco sem sair da partida', async ({ page }) => {
+    await page.setViewportSize({ width: 915, height: 412 });
+    const erros = await abrir(page);
+    const corpo = page.locator('body');
+    const escolher = async (valor: string) => {
+      await page.locator('.botao-pausa').tap();
+      await page.locator('[data-chave="configuracoes"]').tap();
+      await page.locator('[data-config="interfaceToque"]').selectOption(valor);
+      await page.locator('dialog.configuracoes .modal-topo button').tap();
+      await expect(page.locator('dialog.configuracoes')).toBeHidden();
+    };
+    await page.locator('.guia-partida').getByText('Não exibir mais tutoriais').tap();
+    await expect(corpo).not.toHaveClass(/toque-arco/);
+    await escolher('arco');
+    await expect(corpo).toHaveClass(/toque-arco/);
+
+    // Cada botão recebe o próprio toque e nenhum controle cobre outro, do celular pequeno ao grande e em pé.
+    for (const [width, height] of [[568, 320], [667, 375], [915, 412], [360, 740]] as const) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(() => page.evaluate(() => {
+        const visiveis = [...document.querySelectorAll<HTMLElement>('.faixa-controles :is(button, .joystick), .cabecalho button, .status-jogador .barras')]
+          .filter(e => e.offsetWidth > 0).map(e => ({ e, r: e.getBoundingClientRect(), nome: e.dataset.testid ?? e.className }));
+        const ruins = visiveis.filter(({ e, r }) => r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1
+          || !e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))).map(v => v.nome);
+        const redondos = visiveis.filter(({ r }) => Math.abs(r.width - r.height) < 2);
+        redondos.forEach((a, i) => {
+          for (const b of redondos.slice(i + 1)) {
+            const d = Math.hypot(a.r.left + a.r.width / 2 - b.r.left - b.r.width / 2, a.r.top + a.r.height / 2 - b.r.top - b.r.height / 2);
+            if (d < (a.r.width + b.r.width) / 2 - 1) ruins.push(a.nome + ' x ' + b.nome);
+          }
+        });
+        return ruins;
+      })).toEqual([]);
+    }
+
+    await page.reload();
+    await expect(page.locator('.faixa-controles')).toBeVisible({ timeout: 30000 });
+    await expect(corpo).toHaveClass(/toque-arco/);
+    await page.setViewportSize({ width: 915, height: 412 });
+    await escolher('classica');
+    await expect(corpo).not.toHaveClass(/toque-arco/);
+    expect(erros).toEqual([]);
+  });
+
   test('o corpo acompanha as dimensões úteis do aparelho e as interações ficam no topo', async ({ page }) => {
     test.setTimeout(150000);
     await page.setViewportSize({ width: 844, height: 390 });

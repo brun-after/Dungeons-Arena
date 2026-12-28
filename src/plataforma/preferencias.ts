@@ -15,6 +15,8 @@ import { lerOpcao, perfilConectado, revisaoDoPerfil, salvarOpcao } from './perfi
 import { gravarNoBanco, lerDoBanco } from './banco';
 
 export type TipoControle = 'joystick' | 'dpad';
+/** 28/12/2026 (D-259): os botões na tela de toque: os de sempre ou as skills em arco em volta da ultimate. */
+export type InterfaceToque = 'classica' | 'arco';
 export type ModoCamera = 'janela' | 'centralizada';
 export type NivelQualidade = 'minimo' | 'baixo' | 'medio' | 'alto';
 /** `auto`: começa pelo padrão do aparelho e desce sozinho se o fps cair (§4.10). */
@@ -31,6 +33,7 @@ export type TeclasMovimento = 'wasd' | 'ewas';
 export interface Preferencias {
   visaoParty: boolean;
   controle: TipoControle;
+  interfaceToque: InterfaceToque;
   teclasMovimento: TeclasMovimento;
   /** 19/11/2026 (D-187): a tecla de cada ação (input/atalhos.ts); os direcionais ficam fora, fixos. */
   atalhos: MapaTeclas;
@@ -89,6 +92,7 @@ const CHAVE_PERFIL = 'preferencias';
 export const PREFERENCIAS_PADRAO: Preferencias = {
   visaoParty: false,
   controle: 'joystick',
+  interfaceToque: 'classica',
   teclasMovimento: 'wasd',
   atalhos: { ...TECLAS_PADRAO },
   camera: 'janela',
@@ -132,6 +136,7 @@ export function normalizarPreferencias(dados: unknown): Preferencias {
   return {
     visaoParty: booleano(d.visaoParty, false),
     controle: d.controle === 'dpad' ? 'dpad' : 'joystick',
+    interfaceToque: opcao(d.interfaceToque, ['classica', 'arco'] as const, PADRAO.interfaceToque),
     teclasMovimento: opcao(d.teclasMovimento, ['wasd', 'ewas'] as const, PADRAO.teclasMovimento),
     atalhos: normalizarTeclas(d.atalhos),
     camera: d.camera === 'centralizada' ? 'centralizada' : 'janela',

@@ -1,6 +1,8 @@
 import { atalhosDaClasse, nomeCurtoDaTecla, normalizarCodigo } from '../input/atalhos';
 import { lerPreferencias } from '../plataforma/preferencias';
 import { icone } from './icones';
+import { t } from '../i18n';
+import { medalhaoNoArco } from './interface-toque';
 import { acao, destinos, elemento, type Aba, type Destino } from './menu-acessivel';
 import type { Modal } from './modal';
 
@@ -27,6 +29,7 @@ export function atalhosJornada(ui: HTMLElement, abrir: (destino: Aba) => void, o
   const grupo = elemento('div','destinos-rapidos');
   const menus = {} as Record<Destino, () => void> & Partial<Record<ItemJornada, () => void>>;
   const seta = acao('', 'mostrar-menus', () => { expandir(!!grupo.hidden); });
+  medalhaoNoArco(seta, 'estrela', t('medalhao.atalhos'));
   function expandir(aberto: boolean) {
     grupo.hidden = !aberto;
     seta.setAttribute('aria-expanded', String(aberto));

@@ -9,6 +9,7 @@ import { t } from '../i18n';
 import { retratoPersonagem } from './retrato-personagem';
 import { atalhosDaClasse, nomeCurtoDaTecla } from '../input/atalhos';
 import { lerPreferencias } from '../plataforma/preferencias';
+import { medalhaoNoArco } from './interface-toque';
 import './menu-acessivel.css';
 import './atalhos-jornada.css';
 
@@ -60,8 +61,10 @@ export function acao(texto: string, id: string, executar: () => void, marcado?: 
 export function botoesDaMochila(abrir: () => void, ficha: () => void) {
   const botao = acao('', 'abrir-mochila', abrir);
   botao.classList.add('botao-mochila');
+  medalhaoNoArco(botao, 'mochila', t('medalhao.mochila'));
   const botaoAtributos = acao('', 'atributos-livres', ficha);
   botaoAtributos.classList.add('botao-atributos');
+  medalhaoNoArco(botaoAtributos, 'seta_cima', t('medalhao.pontos'));
   botaoAtributos.hidden = true;
   botaoAtributos.title = t('mochila.distribuirAtributos');
   botaoAtributos.setAttribute('aria-label', botaoAtributos.title);
