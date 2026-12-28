@@ -14,7 +14,7 @@ import { digest } from '../../src/core/digest';
 import { criarEstado } from '../../src/core/estado';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { normalizarPreferencias, PREFERENCIAS_PADRAO } from '../../src/plataforma/preferencias';
-import { ControladorImpacto, IMPACTOS_SIMULTANEOS, RECEITAS } from '../../src/render/impacto';
+import { ControladorImpacto, RECEITAS } from '../../src/render/impacto';
 import { MonitorDeQualidade, PRESETS_QUALIDADE, qualidadePadrao } from '../../src/render/qualidade';
 import { visualDe } from '../../src/render/visual-habilidade';
 import { validarFase } from '../../src/world/validacao-fase';
@@ -197,15 +197,33 @@ describe('efeitos visuais como dado (D-055)', () => {
     expect(visualDe({ ...curar, visual: null })).toMatchObject({ impacto: 'brilho', cor: 0x2ecc71 });
   });
 
-  it('presets de impacto: até 3 ao mesmo tempo, fila para o resto, nada com os efeitos desligados', () => {
+  it('uma rajada não soma tremor, não prolonga o clarão nem dispara outro ao fim', () => {
     let ligado = true;
     const c = new ControladorImpacto(() => ligado);
-    for (let i = 0; i < 5; i++) c.pedir('forte', 0);
+    for (let i = 0; i < 6; i++) c.pedir('forte', i);
     expect(c.quadro(10).flash).toBeGreaterThan(0);
-    expect(c.ativosAgora).toBe(IMPACTOS_SIMULTANEOS);
-    expect(c.quadro(310).dx).not.toBe(0);
+    expect(c.ativosAgora).toBe(1);
+    c.pedir('leve', 10);
+    expect(Math.abs(c.quadro(10).dy)).toBeLessThanOrEqual(RECEITAS.forte.tremorPx);
+    expect(c.quadro(300)).toMatchObject({ dx: 0, dy: 0, flash: 0 });
+    c.pedir('forte', 310);
+    expect(c.quadro(310).flash).toBe(RECEITAS.forte.flash);
     ligado = false;
     expect(c.quadro(320)).toMatchObject({ dx: 0, dy: 0, flash: 0, zoomExtra: 0 });
+    ligado = true;
+    expect(c.ativosAgora).toBe(0);
+  });
+
+  it('o combate dos outros não move minha câmera, mas meus ataques e o dano recebido continuam', () => {
+    const c = new ControladorImpacto(() => true, 'eu');
+    c.pedir('ultimate', 0, 'aliado');
+    c.pedir('forte', 0, 'inimigo', 'aliado');
+    c.pedir('forte', 0);
+    expect(c.ativosAgora).toBe(0);
+    c.pedir('dano', 0, 'inimigo', 'eu');
+    expect(c.quadro(0).corFlash).toBe(RECEITAS.dano.corFlash);
+    c.pedir('ultimate', 0, 'eu');
+    expect(c.quadro(0)).toMatchObject({ flash: RECEITAS.ultimate.flash, dy: RECEITAS.ultimate.tremorPx });
   });
 });
 

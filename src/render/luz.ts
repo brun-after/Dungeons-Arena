@@ -19,7 +19,7 @@ export interface PontoDeLuz {
   jogador?: boolean;
 }
 
-const RAIO_CELULAS = 3.2;
+export const RAIO_CELULAS = 3.2;
 const LADO_TEXTURA = 256;
 
 function texturaRadial(): Texture {

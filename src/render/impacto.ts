@@ -20,13 +20,6 @@ export const RECEITAS: Readonly<Record<TipoImpacto, Receita>> = {
   ultimate: { tremorPx: 5, duracaoMs: 420, flash: 0.16, corFlash: 0xfff3c4, zoom: 0.06 },
 };
 
-export const IMPACTOS_SIMULTANEOS = 3;
-
-interface Ativo {
-  receita: Receita;
-  inicioMs: number;
-}
-
 export interface QuadroDeImpacto {
   dx: number;
   dy: number;
@@ -38,45 +31,51 @@ export interface QuadroDeImpacto {
 const NEUTRO: QuadroDeImpacto = { dx: 0, dy: 0, zoomExtra: 0, flash: 0, corFlash: 0xffffff };
 
 export class ControladorImpacto {
-  private readonly ativos: Ativo[] = [];
-  private readonly fila: TipoImpacto[] = [];
+  // Uma ocorrência por tipo. Um acerto em área nunca deixa flashes para tocar depois.
+  private readonly ativos = new Map<Receita, number>();
 
-  constructor(private readonly ligado: () => boolean) {}
+  constructor(private readonly ligado: () => boolean, private readonly idLocal?: string) {}
 
-  pedir(tipo: TipoImpacto, agoraMs: number): void {
+  pedir(tipo: TipoImpacto, agoraMs: number, autor?: string, alvo?: string): void {
+    // A galeria não tem jogador local. Na partida, o efeito da skill continua para todos,
+    // mas só as ações feitas ou recebidas por mim podem mover a câmera.
+    if (this.idLocal !== undefined && autor !== this.idLocal && alvo !== this.idLocal) return;
     if (!this.ligado()) return;
-    if (this.ativos.length < IMPACTOS_SIMULTANEOS) this.ativos.push({ receita: RECEITAS[tipo], inicioMs: agoraMs });
-    else if (this.fila.length < IMPACTOS_SIMULTANEOS) this.fila.push(tipo);
+    const receita = RECEITAS[tipo];
+    const inicio = this.ativos.get(receita);
+    if (inicio === undefined || agoraMs - inicio >= receita.duracaoMs) this.ativos.set(receita, agoraMs);
   }
 
   /** Quanto ainda está ativo (para o teste e o diagnóstico). */
   get ativosAgora(): number {
-    return this.ativos.length;
+    return this.ativos.size;
   }
 
   quadro(agoraMs: number): QuadroDeImpacto {
-    for (let i = this.ativos.length - 1; i >= 0; i--) {
-      const a = this.ativos[i];
-      if (a && agoraMs - a.inicioMs >= a.receita.duracaoMs) this.ativos.splice(i, 1);
+    if (!this.ativos.size) return NEUTRO;
+    if (!this.ligado()) {
+      this.ativos.clear();
+      return NEUTRO;
     }
-    while (this.ativos.length < IMPACTOS_SIMULTANEOS && this.fila.length > 0) {
-      const tipo = this.fila.shift();
-      if (tipo) this.ativos.push({ receita: RECEITAS[tipo], inicioMs: agoraMs });
-    }
-    if (this.ativos.length === 0 || !this.ligado()) return NEUTRO;
     const q = { ...NEUTRO };
-    for (const a of this.ativos) {
-      const t = (agoraMs - a.inicioMs) / a.receita.duracaoMs;
+    let tremor = 0;
+    for (const [receita, inicio] of this.ativos) {
+      const t = Math.max(0, agoraMs - inicio) / receita.duracaoMs;
+      if (t >= 1) {
+        this.ativos.delete(receita);
+        continue;
+      }
       const forca = 1 - t;
-      // Tremor determinístico no tempo (sem PRNG): duas senoides de frequências diferentes.
-      q.dx += Math.sin(agoraMs / 17) * a.receita.tremorPx * forca;
-      q.dy += Math.cos(agoraMs / 23) * a.receita.tremorPx * forca;
-      q.zoomExtra = Math.max(q.zoomExtra, a.receita.zoom * Math.sin(Math.PI * Math.min(1, t * 2)));
-      if (a.receita.flash * forca > q.flash) {
-        q.flash = a.receita.flash * forca;
-        q.corFlash = a.receita.corFlash;
+      tremor = Math.max(tremor, receita.tremorPx * forca);
+      q.zoomExtra = Math.max(q.zoomExtra, receita.zoom * Math.sin(Math.PI * Math.min(1, t * 2)));
+      if (receita.flash * forca > q.flash) {
+        q.flash = receita.flash * forca;
+        q.corFlash = receita.corFlash;
       }
     }
+    if (!this.ativos.size) return NEUTRO;
+    q.dx = Math.sin(agoraMs / 17) * tremor;
+    q.dy = Math.cos(agoraMs / 23) * tremor;
     return q;
   }
 }

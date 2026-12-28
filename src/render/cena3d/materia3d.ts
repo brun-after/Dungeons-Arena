@@ -95,14 +95,15 @@ export class Materia3d {
     }
   }
 
-  quadro(frentes: readonly Frente[], luzes: FonteDeLuz[], campos: readonly CampoTatico[] = [], tick = 0, vista: readonly number[] = []): void {
+  quadro(frentes: readonly Frente[], luzes: FonteDeLuz[] | null, campos: readonly CampoTatico[] = [], tick = 0, vista: readonly number[] = []): void {
     for (const m of this.lotes) m.count = 0;
     this.relevo(campos, tick, vista);
     for (const f of frentes) {
       const { tinta, t, giro, muralha } = f;
+      if (!luzes && tinta !== 'gelo' && tinta !== 'veneno') continue;
       const x = f.x + 0.5, z = f.y + 0.5, y = this.altura(f.x, f.y);
       const op = Math.min(1, t * 9, (1 - t) * 4);
-      if (tinta === 'fogo' || tinta === 'sagrado' || tinta === 'raio') {
+      if (luzes && (tinta === 'fogo' || tinta === 'sagrado' || tinta === 'raio')) {
         const cor = tinta === 'fogo' ? 0xffaa64 : tinta === 'sagrado' ? 0xffedc4 : 0xffdf85;
         luzes.push({ x, y: z, z: y + 0.9, cor, forca: op * (tinta === 'sagrado' ? 2.3 : 1.55), raio: 2.6 });
       }

@@ -155,10 +155,11 @@ export class EfeitosDeHabilidade {
       const h = habilidades(ev.chave);
       if (!h) return;
       const camera = visualDe(h).camera;
-      if (ev.critico || camera === 'forte') this.o.impacto.pedir('forte', agora());
-      else if (camera === 'leve') this.o.impacto.pedir('leve', agora());
+      if (ev.critico || camera === 'forte') this.o.impacto.pedir('forte', agora(), ev.fonteId, ev.alvoId);
+      else if (camera === 'leve') this.o.impacto.pedir('leve', agora(), ev.fonteId, ev.alvoId);
+      if (ev.alvoId !== this.o.idLocal) return;
       const local = estado().entidades.find(e => e.id === this.o.idLocal);
-      if (ev.alvoId === this.o.idLocal && local && ev.dano >= local.hpMax * 0.2) this.o.impacto.pedir('dano', agora());
+      if (local && ev.dano >= local.hpMax * 0.2) this.o.impacto.pedir('dano', agora(), ev.alvoId);
     });
     bus.on('efeitoResultado', ev => {
       if (ev.tipo !== 'marca_runica' || ev.dano <= 0) return;
@@ -171,9 +172,12 @@ export class EfeitosDeHabilidade {
       diretor.deslocado(ev.id, { x: ev.deX, y: ev.deY }, { x: ev.paraX, y: ev.paraY }, causa, h ? assinaturaDe(h) : null, ev.ms);
     });
     bus.on('armadilhaDisparou', ev => {
-      if (!ev.protegido && ev.alvoId === this.o.idLocal) this.o.impacto.pedir('forte', agora());
+      if (!ev.protegido && ev.alvoId === this.o.idLocal) this.o.impacto.pedir('forte', agora(), ev.alvoId);
     });
-    bus.on('explodiu', () => { this.o.impacto.pedir('forte', agora()); });
+    bus.on('explodiu', ev => {
+      const eu = pos(this.o.idLocal);
+      if (eu && Math.max(Math.abs(eu.x - ev.x), Math.abs(eu.y - ev.y)) <= ev.raio) this.o.impacto.pedir('forte', agora(), ev.id, this.o.idLocal);
+    });
     // A posição vem no evento porque a árvore já saiu do mundo quando as folhas aparecem.
     bus.on('redemoinhoDeFolhas', ev => {
       const c = diretor.cena();
@@ -199,7 +203,7 @@ export class EfeitosDeHabilidade {
       const e = estado().entidades.find((x) => x.id === ev.id);
       const p = pos(ev.id);
       if (p) this.o.particulas.emitir('fumaca', p.x, p.y, 0x777777);
-      if (e?.arquetipo === 'boss') this.o.impacto.pedir('forte', agora());
+      if (e?.arquetipo === 'boss') this.o.impacto.pedir('forte', agora(), ev.porId ?? undefined, ev.creditado);
     });
     bus.on('subiuNivel', (ev) => {
       const p = pos(ev.id);

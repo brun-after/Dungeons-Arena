@@ -71,14 +71,14 @@ export class EfeitosDeClasse {
     bus.on('ultimateUsada', (ev) => {
       const onde = pos(ev.id);
       if (!onde) return;
-      this.o.impacto.pedir('ultimate', agora());
+      this.o.impacto.pedir('ultimate', agora(), ev.id);
     });
     bus.on('efeitoResultado', ev => {
       if (ev.tipo !== 'dano_direto' || !ev.habilidadeId?.startsWith('colisao_') || ev.dano <= 0) return;
       const ponto = pos(ev.alvoId);
       if (!ponto) return;
       if (!this.o.mundo3d) p.emitir('rachadura', ponto.x, ponto.y, 0xf8bf7c); // 26/12/2026 (D-254): na cena 3D, guerreiro3d.ts
-      this.o.impacto.pedir('golpe',agora());
+      this.o.impacto.pedir('golpe', agora(), ev.origemId, ev.alvoId);
     });
     bus.on('impacto', (ev) => {
       if (ev.dano <= 0 || ev.indice > 0) return;
@@ -94,7 +94,7 @@ export class EfeitosDeClasse {
       if (alvo && frenesi) p.emitir('brasas', alvo.x, alvo.y, corDaFuria(1, true));
       if (h.id === SALTO && alvo && !this.o.mundo3d) p.emitir('rachadura', alvo.x, alvo.y, corDaFuria(fracao, frenesi));
       // O tremor nos golpes fortes: as skills de classe (nem o básico nem as gerais) e os críticos.
-      if (this.o.deClasse(fonte, h.id) || ev.critico) this.o.impacto.pedir('golpe', agora());
+      if (this.o.deClasse(fonte, h.id) || ev.critico) this.o.impacto.pedir('golpe', agora(), ev.fonteId, ev.alvoId);
     });
     // Marco 62 (D-225): a sobrecarga cheia (o anel no corpo) e a descarga (o estouro no lugar e o tremor).
     bus.on('sobrecargaCheia', (ev) => {
@@ -113,14 +113,14 @@ export class EfeitosDeClasse {
         const el = ev.elementos[i % ev.elementos.length] ?? 'fogo';
         p.emitir(i % 2 === 0 ? presetDeImpacto(el) : 'onda_sobrecarga', centro.x + Math.cos(ang) * ev.raioOnda, centro.y + Math.sin(ang) * ev.raioOnda, this.o.corElemento(el));
       }
-      this.o.impacto.pedir('ultimate', agora());
+      this.o.impacto.pedir('ultimate', agora(), ev.id);
     });
     bus.on('efeitoAplicado', (ev) => {
       if (ev.tipo !== 'resposta_aparo') return;
       const onde = pos(ev.alvoId);
       if (!onde) return;
       p.emitir('aparo', onde.x, onde.y, 0xffffff);
-      this.o.impacto.pedir('golpe', agora());
+      this.o.impacto.pedir('golpe', agora(), ev.alvoId);
     });
   }
 

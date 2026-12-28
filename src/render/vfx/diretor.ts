@@ -122,7 +122,7 @@ export class DiretorVfx {
 
   /** A cena na troca em curso. Com a assinatura e o autor (26/12/2026, D-248), na cor que ele impõe a ela, se impõe. */
   cena(nome?: AssinaturaVisual, autorId?: string): CenaVfx {
-    const crua = this.cenaCrua();
+    const crua = this.cenaCrua(autorId);
     const troca = (nome && autorId ? this.o.trocaDoAutor?.(nome, autorId) : null) ?? this.troca;
     return troca ? cenaTrocada(crua, troca) : crua;
   }
@@ -153,7 +153,7 @@ export class DiretorVfx {
     if (this.ativo) toqueDominante(this.cenaCrua(), runa, faixa, em, false);
   }
 
-  private cenaCrua(): CenaVfx {
+  private cenaCrua(autorId?: string): CenaVfx {
     const p = this.o.particulas;
     return {
       particulas: p,
@@ -165,7 +165,7 @@ export class DiretorVfx {
       ondeEsta: (id) => this.ondeEsta(id),
       tela: (q: P) => p.naTela(q.x, q.y),
       chao: (q: P) => p.noChao(q.x, q.y),
-      tremor: (forca) => { this.o.impacto.pedir(forca, this.agora); },
+      tremor: (forca) => { this.o.impacto.pedir(forca, this.agora, autorId); },
     };
   }
 
@@ -195,7 +195,7 @@ export class DiretorVfx {
 
   private acertarNaCor(nome: AssinaturaVisual, a: Acerto, variante: VarianteVisual | undefined, comParticulas: boolean): void {
     const def = ASSINATURAS[nome];
-    const c = this.cena();
+    const c = this.cena(undefined, a.fonteId);
     if (comParticulas && def.impacto?.length) this.emitir(def.impacto, a.ate.x, a.ate.y, a.cor);
     def.aoAcertar?.(c, a);
     if (def.marca && a.indice < 3) c.marca(def.marca, a.ate.x, a.ate.y, MARCAS_COR[def.marca] ?? a.cor, 1, 2400, def.marca === 'geada');
@@ -278,7 +278,7 @@ export class DiretorVfx {
     if (variante) this.o.particulas.emitirLista(VARIANTES[variante], a.centro.x, a.centro.y, a.cor);
     const { naArea } = def;
     if (!naArea) return false;
-    this.doAutor(nome, a.atorId, a, (x) => { naArea(this.cena(), x); });
+    this.doAutor(nome, a.atorId, a, (x) => { naArea(this.cena(undefined, a.atorId), x); });
     return true;
   }
 
@@ -307,14 +307,14 @@ export class DiretorVfx {
     const def = ASSINATURAS[nome];
     if (variante) this.o.particulas.emitirLista(VARIANTES[variante], a.pos.x, a.pos.y, a.cor);
     this.doAutor(nome, a.id, a, (x) => {
-      if (def.emSi) def.emSi(this.cena(), x);
+      if (def.emSi) def.emSi(this.cena(undefined, a.id), x);
       else if (def.impacto?.length) this.emitir(def.impacto, x.pos.x, x.pos.y, x.cor);
     });
   }
 
   /** D-173 (14/11/2026): o gesto de uma reação, ressonância ou combo (vfx/gestos.ts). */
-  gesto(g: Gesto | undefined, palco: Palco): void {
-    if (g && this.ativo) g(this.cena(), palco);
+  gesto(g: Gesto | undefined, palco: Palco, autorId?: string): void {
+    if (g && this.ativo) g(this.cena(undefined, autorId), palco);
   }
 
   /** O corpo desliza em vez de pular; o puxão da corrente espera ela chegar. */
