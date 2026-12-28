@@ -37,7 +37,7 @@ it.each(modelos)('$id mantém a orientação do portador em quadros consecutivos
   await forno.adiantar([id]);
   const cena = new Tecnomagia3d(new THREE.Scene(), new THREE.Camera(), () => 0);
   // Antebraço apontado para a frente, inclusive para os modelos presos à mão.
-  const raiz = new THREE.Group(), cotovelo = new THREE.Bone(), mao = new THREE.Bone();
+  const raiz = new THREE.Object3D(), cotovelo = new THREE.Bone(), mao = new THREE.Bone();
   raiz.position.set(5.5, 0, 6.5);
   cotovelo.name = 'lowerarm_r';
   mao.name = 'hand_r';
