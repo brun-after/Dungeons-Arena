@@ -157,9 +157,11 @@ export function referenciasVivas(refs: ReferenciasMapa, estado: EstadoJogo | nul
   const aliados = estado.entidades.filter(e => aliadoDaParty(eu, e));
   const aliado = (p: Ponto, nome: string) => pontos.push({ x: p.x, y: p.y, tipo: 'aliado', cor: '#6edbff', nome });
   for (const e of aliados) aliado(e, e.nome);
+  for (const e of estado.aliadosMapa ?? []) aliado(e, e.nome);
   for (const m of refs.membros()) {
     const a = m.atual;
-    if (m.eu || !a || !m.lugar || a.id === eu.id || m.nome === eu.nome || aliados.some(e => e.id === a.id || e.nome === m.nome)) continue;
+    if (m.eu || !a || !m.lugar || a.id === eu.id || m.nome === eu.nome || aliados.some(e => e.id === a.id || e.nome === m.nome)
+      || estado.aliadosMapa?.some(e => e.id === a.id || e.nome === m.nome)) continue;
     const area = refs.atlas?.atlas.areas.get(a.lugar.slice('regiao:'.length));
     if (area && a.lugar.startsWith('regiao:')) aliado(paraOAtlas(area, a.x, a.y), m.nome);
     else if (a.lugar === refs.lugar()) aliado(a, m.nome);

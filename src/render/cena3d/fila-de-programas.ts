@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { RitmoDoQuadro } from './ritmo-do-quadro';
+import { PERFIS_PREPARO } from './preparo-adaptativo';
 
 export type Renderizador = Pick<THREE.WebGLRenderer, 'compile' | 'properties'>;
 
@@ -33,11 +34,6 @@ interface Pedido {
   material: THREE.Material;
   pacote: Pacote;
 }
-
-/** Quantos programas o driver compila ao mesmo tempo: sobra processador para a página e para a placa. */
-const SIMULTANEOS = 2;
-/** Pedir um programa também custa (o three monta o texto dele): quanto a fila gasta por quadro (ms). */
-const FATIA_MS = 3;
 
 export const daMalha = (m: THREE.Mesh): readonly THREE.Material[] => (Array.isArray(m.material) ? m.material : [m.material]);
 
@@ -66,6 +62,8 @@ class Avulsa extends THREE.Object3D {
 const passaNaFrente = (a: Pedido, b: Pedido): boolean => a.pacote < b.pacote || (a.pacote === b.pacote && a.quem.distancia < b.quem.distancia);
 
 export class FilaDeProgramas {
+  preparo = PERFIS_PREPARO.alto;
+  private ultimoQuadroMs: number | undefined;
   private readonly pedidos = new Map<string, Pedido>();
   private readonly compilando = new Map<Programa, Pacote>();
   /** A versão do material já pedida para cada tipo de malha. */
@@ -87,7 +85,7 @@ export class FilaDeProgramas {
     private readonly camera: THREE.Camera,
     private readonly cena: THREE.Scene,
     readonly ritmo = new RitmoDoQuadro(),
-    private readonly simultaneos = SIMULTANEOS,
+    private readonly simultaneos?: number,
   ) {}
 
   programasDe(m: THREE.Material): Map<string, Programa> | undefined {
@@ -165,7 +163,10 @@ export class FilaDeProgramas {
   }
 
   /** Uma vez por quadro: vê quem acabou e, se o jogo estiver fluindo, pede os próximos. */
-  quadro(agoraMs = performance.now()): void {
+  quadro(agoraMs = performance.now(), quadroMs?: number): void {
+    // Todas as câmeras da party compartilham a fatia do mesmo quadro.
+    if (quadroMs !== undefined && quadroMs === this.ultimoQuadroMs) return;
+    this.ultimoQuadroMs = quadroMs;
     this.imediata = false;
     this.ritmo.quadro(agoraMs);
     for (const p of this.compilando.keys()) if (p.isReady()) this.compilando.delete(p);
@@ -181,8 +182,8 @@ export class FilaDeProgramas {
 
   private puxar(agoraMs: number): void {
     // Sem ritmo (a espera máxima passou), um só de cada vez.
-    const vagas = this.ritmo.fluindo ? this.simultaneos : 1;
-    const fim = performance.now() + FATIA_MS;
+    const vagas = this.ritmo.fluindo ? (this.simultaneos ?? this.preparo.simultaneos) : 1;
+    const fim = performance.now() + this.preparo.fatiaMs;
     while (this.compilando.size < vagas) {
       const p = this.proximo();
       if (!p) return;

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { FilaDeProgramas, PACOTE, type Pacote, type Quem, type Renderizador } from '../../src/render/cena3d/fila-de-programas';
 import { ESPERA_MAXIMA_MS, PASSO_LENTO_MS, RitmoDoQuadro } from '../../src/render/cena3d/ritmo-do-quadro';
+import { PERFIS_PREPARO } from '../../src/render/cena3d/preparo-adaptativo';
 
 // 24/12/2026 (D-244): a fila única do preparo. Cada material é um programa, que termina quando o teste manda.
 function mesa() {
@@ -37,6 +38,21 @@ function mesa() {
 }
 
 describe('a fila única do preparo', () => {
+  it('divide o orçamento entre as câmeras e adapta as vagas sem descartar pedidos', () => {
+    const { fila, pedidos, quadros, alguem, pedir, acabar } = mesa();
+    quadros(4);
+    fila.preparo = PERFIS_PREPARO.baixo;
+    for (const nome of ['a', 'b', 'c']) pedir(alguem(2), nome, PACOTE.corpo);
+    fila.quadro(80, 1);
+    expect(pedidos).toEqual(['a']);
+    acabar('a');
+    fila.quadro(82, 1);
+    expect(pedidos).toEqual(['a']);
+    fila.preparo = PERFIS_PREPARO.alto;
+    fila.quadro(96, 2);
+    fila.quadro(112, 3);
+    expect(pedidos).toEqual(['a', 'b', 'c']);
+  });
   it('compila dois por vez, o corpo de todos antes da roupa, e quem está perto primeiro', () => {
     const { fila, pedidos, quadros, alguem, pedir, acabar } = mesa();
     quadros(4);

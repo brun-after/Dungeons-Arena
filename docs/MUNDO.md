@@ -279,6 +279,9 @@ Uma party criada por código permanece com um único membro até ele sair.
 
 Em **Configurações > Câmera > Visão da party no Mundo**, cada pessoa decide se quer a visão conjunta.
 O notebook pode ativá-la e projetar sua janela na TV, enquanto os celulares continuam com a visão normal.
+Com a visão conjunta desligada, um aliado distante na mesma sala envia ao mapa apenas identificador,
+nome, posição e indicação de morte. O minimapa e a opção **Seguir** usam o mesmo marcador. A vizinhança
+completa do aliado chega ao aparelho quando a visão conjunta está ativa ou quando o jogador se aproxima.
 Não é multiplayer local com vários controles ligados ao notebook: os comandos continuam vindo de cada aparelho.
 
 Jogadores próximos dividem a câmera; ao se afastarem, a apresentação passa para duas, três, quatro,

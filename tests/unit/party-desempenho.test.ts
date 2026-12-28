@@ -11,6 +11,11 @@ import type { Camera } from '../../src/render/camera';
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('custo da visão party', () => {
+  it('só muda o recorte ao ligar ou desligar as câmeras da própria sessão', () => {
+    const consulta = new ConsultaParty(), enviar = vi.fn();
+    for (const ligada of [false, true, true, false, false]) consulta.sincronizar(ligada, enviar);
+    expect(enviar.mock.calls).toEqual([[{ a: 'camerasParty', ativas: true }], [{ a: 'camerasParty', ativas: false }]]);
+  });
   it('usa o WebGL local diretamente e não aloca canvases de cópia para regiões remotas', () => {
     const criarCanvas = () => ({ style: {}, width: 800, height: 600, classList: { add: vi.fn(), remove: vi.fn() },
       setAttribute: vi.fn(), getContext: vi.fn() });

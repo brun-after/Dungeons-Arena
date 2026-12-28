@@ -161,6 +161,19 @@ em lotes de até quatro objetos de teste. As duas folhas de efeitos são pintada
 O mundo 3D não monta outro terreno, luz, escuro ou escadarias no Pixi. O cliente evita o atlas de personagens
 que têm modelo em tempo real. As placas de criaturas sem modelo e os elementos de interface continuam disponíveis.
 
+### Antecipação de personagens 3D
+
+Fora da vista, os raios de preparo dos modelos comuns são 12, 16, 21 e 26 células do mínimo ao alto.
+Os chefes têm margem maior nos três primeiros níveis (20, 22, 24 e 26 células). No mínimo e no baixo,
+a fila inicia no máximo uma compilação por vez. No médio e no alto, pode manter duas em andamento.
+As câmeras da party dividem a mesma fila e o mesmo orçamento de tempo por quadro.
+
+O cliente compara os tempos dos quadros com a meta de 30 ou 60 FPS, inclusive na qualidade manual.
+Com lentidão sustentada ou um pico de três vezes a duração esperada, suspende a antecipação comum,
+preserva chefes até 18 células e espera dois segundos estáveis para retomar. O primeiro degrau da
+economia automática usa o perfil mínimo e o segundo mantém a restrição. Corpos em tela continuam
+sendo solicitados em todos os níveis.
+
 ## 5. Limites
 
 - O heap e os quadros longos com os scripts só existem no Chromium (Chrome, Edge, Opera, o app Android). No Firefox e no

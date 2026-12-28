@@ -6,13 +6,14 @@
 import type { Entidade } from '../entities/entidade';
 import type { PalcoDosVivos } from './vivos/palco-vivo';
 import { pedidoVivo } from './vivos/pedido-vivo';
-
-/** A que distância do jogador (células) o preparo começa: umas três telas, alguns segundos andando. */
-const PERTO = 26;
+import { PERFIS_PREPARO } from './cena3d/preparo-adaptativo';
 
 /** `modeloDe`: a chave do modelo vivo, só perguntada de quem está perto (é chamada para cada um fora da vista, a cada quadro). */
 export function anteciparCorpo(vivos: PalcoDosVivos, e: Entidade, modeloDe: () => string, local: { px: number; py: number } | undefined, escala: number): void {
-  if (!vivos.conhecer || e.morto || !local || Math.hypot(e.px - local.px, e.py - local.py) > PERTO) return;
+  if (!vivos.conhecer || e.morto || !local) return;
+  const perfil = vivos.perfilPreparo ?? PERFIS_PREPARO.alto;
+  const raio = e.arquetipo === 'boss' ? perfil.raioChefe : perfil.raio;
+  if (!raio || (e.px - local.px) ** 2 + (e.py - local.py) ** 2 > raio * raio) return;
   const modelo = modeloDe();
   if (!vivos.suporta(modelo) || !vivos.conhecer(modelo, e.px, e.py) || e.arquetipo !== 'boss') return;
   vivos.pedir(pedidoVivo(e.id, modelo, e.aparencia, null, 'parado', 0, 0, 0), { x: e.px, y: e.py, escala, alturaPx: 0, foraDaVista: true });

@@ -78,12 +78,25 @@ describe('sala do Mundo contínuo', () => {
     s.definirGrupo('aliado', 'g');
     rodar(s, 6);
     const mapa = recebido();
-    expect(buscarEntidade(mapa, aliado.e().id)).toMatchObject({ x: aliado.e().x, y: aliado.e().y, grupo: 'g' });
+    expect(buscarEntidade(mapa, aliado.e().id)).toBeUndefined();
+    expect(mapa.aliadosMapa).toEqual([{ id: aliado.e().id, nome: aliado.e().nome, x: aliado.e().x, y: aliado.e().y, morto: false }]);
     expect({ x: mercador.x, y: mercador.y }).not.toEqual(partida);
     expect(mapa.objetos.find(o => o.objetoId === mercador.objetoId)).toMatchObject({ x: mercador.x, y: mercador.y });
+    const cameras = (ativas: boolean) => {
+      eu.enviar({ t: 'acaoMundo', acao: { a: 'camerasParty', ativas } });
+      rodar(s, 6);
+      return recebido();
+    };
+    const cena = cameras(true);
+    expect(buscarEntidade(cena, aliado.e().id)).toMatchObject({ x: aliado.e().x, y: aliado.e().y, grupo: 'g' });
+    expect(cena.aliadosMapa).toBeUndefined();
+    const semCameras = cameras(false);
+    expect(buscarEntidade(semCameras, aliado.e().id)).toBeUndefined();
+    expect(semCameras.aliadosMapa?.[0]?.id).toBe(aliado.e().id);
     s.definirGrupo('aliado', null);
     rodar(s, 6);
     expect(buscarEntidade(recebido(), aliado.e().id)).toBeUndefined();
+    expect(recebido().aliadosMapa).toBeUndefined();
   });
 
   it('só anuncia a loja real, inclusive ao entrar em uma zona sem vila, e a retira mesmo longe de todos', () => {

@@ -19,6 +19,7 @@ export interface EntidadeAlterada {
 }
 
 export interface PatchDeEstado {
+  aliadosMapa?: EstadoJogo['aliadosMapa'] | null;
   rituaisAtivos?: NonNullable<EstadoJogo['rituaisAtivos']> | null;
   raizesRituais?: NonNullable<EstadoJogo['raizesRituais']> | null;
   pactosDeSangue?: NonNullable<EstadoJogo['pactosDeSangue']> | null;
@@ -103,6 +104,7 @@ export class GeradorDePatches {
   private objetos = '';
   private projeteis = '';
   private respawns = '';
+  private aliadosMapa = '[]';
   private rastros = '';
   private atrasados = '';
   private encantos = '';
@@ -195,6 +197,7 @@ export class GeradorDePatches {
     const [objetos, textoObjetos] = lista(publico.objetos, this.objetos);
     const [projeteis, textoProjeteis] = lista(publico.projeteis, this.projeteis);
     const [respawns, textoRespawns] = lista(publico.respawns, this.respawns);
+    const [aliadosMapa, textoAliados] = lista(publico.aliadosMapa ?? [], this.aliadosMapa);
     const [rastros, textoRastros] = lista(publico.rastros, this.rastros);
     const [atrasados, textoAtrasados] = lista(publico.atrasados, this.atrasados);
 
@@ -205,6 +208,7 @@ export class GeradorDePatches {
       Object.keys(recargasAlteradas).length > 0 || recargasRemovidas.length > 0 ? { alteradas: recargasAlteradas, removidas: recargasRemovidas } : null;
 
     const patch: PatchDeEstado = {
+      ...(aliadosMapa && { aliadosMapa: aliadosMapa.length ? aliadosMapa : null }),
       ...(encantos !== undefined ? { encantos } : {}),
       ...(telecineses !== undefined ? { telecineses } : {}),
       ...(flechasCravadas !== undefined ? { flechasCravadas } : {}),
@@ -260,6 +264,7 @@ export class GeradorDePatches {
     this.objetos = textoObjetos;
     this.projeteis = textoProjeteis;
     this.respawns = textoRespawns;
+    this.aliadosMapa = textoAliados;
     this.recargas = { ...publico.recargas };
     this.tickAnterior = publico.tick;
     return patch;
@@ -290,6 +295,7 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
   }
   const resultado: EstadoJogo = {
     ...base,
+    ...(patch.aliadosMapa && { aliadosMapa: patch.aliadosMapa }),
     ...(patch.encantos ? { encantos: patch.encantos } : {}),
     ...(patch.telecineses ? { telecineses: patch.telecineses } : {}),
     ...(patch.flechasCravadas ? { flechasCravadas: patch.flechasCravadas } : {}),
@@ -322,6 +328,7 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
   };
   if (patch.encantos === null) delete resultado.encantos;
   if (patch.telecineses === null) delete resultado.telecineses;
+  if (patch.aliadosMapa === null) delete resultado.aliadosMapa;
   if (patch.flechasCravadas === null) delete resultado.flechasCravadas;
   if (patch.bombas === null) delete resultado.bombas;
   if (patch.trampolins === null) delete resultado.trampolins;

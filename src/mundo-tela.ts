@@ -698,7 +698,9 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     falhar(t('erro.graficos'));
   };
   pollingParty.timer = setInterval(() => {
-    if (!lerPreferencias().visaoParty || membrosParty.length < 2 || document.hidden) {
+    const ativas = membrosParty.length >= 2 && !document.hidden && lerPreferencias().visaoParty;
+    consultaParty.sincronizar(ativas, enviarAcao);
+    if (!ativas) {
       visoesExternas = [];
       return;
     }
