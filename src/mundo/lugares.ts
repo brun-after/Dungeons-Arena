@@ -14,6 +14,7 @@ import { QUALQUER_PRESET, type ModoDeJogo } from '../modos/modo';
 import { contextoDaFase, estadoInicialDaFase } from '../save/fases-campanha';
 import { catalogoDeGeracao, gerarFase } from '../world/gerador';
 import { gerarExterior, type ExteriorGerado } from '../world/gerador-exterior';
+import { guardasDasVilas } from '../world/guardas';
 import { FRAGMENTO_DE_PORTAL, objetosDoExterior, PORTAL_TEMPORARIO } from './objetos-mundo';
 import { estruturaDoDestino, territorioDoLugar, vizinha } from './reino';
 import { estoqueDeDungeon } from './lojas-mundo';
@@ -161,6 +162,7 @@ export function montarLugar(conteudo: Conteudo, reino: Reino, lugar: Lugar, modo
     const ctx = { ...r.ctx, fase };
     const estado = estadoInicialDaFase(ctx);
     estado.objetos.push(...objetosDoExterior(territorioDoLugar(reino,lugar.regiao.id), exterior));
+    estado.objetos.push(...guardasDasVilas(refugios));
     return { ctx, estado, exterior };
   }
   const masmorra = lugar.tipo === 'masmorra';

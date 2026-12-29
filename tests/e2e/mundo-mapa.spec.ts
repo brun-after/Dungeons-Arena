@@ -96,3 +96,27 @@ test('expande pelo minimapa, marca lugares e pontos e apaga a faixa em cinco seg
   await expect(lugar).toHaveAttribute('aria-pressed', 'false');
   expect(erros).toEqual([]);
 });
+
+test('Cidades fica no mapa e volta ao terreno ao marcar uma vila', async ({ page }, info) => {
+  await page.goto('./?jogo=mundo');
+  const nome = page.locator('#mundo-nome-1');
+  await nome.fill('Explorador');
+  await nome.locator('..').getByRole('button', { name: 'Começar' }).click();
+  await expect(page.locator('.relogio-mundo [role="timer"]')).toBeVisible({ timeout: 30000 });
+  const cidades = page.getByRole('button', { name: 'Cidades', exact: true });
+  await expect(cidades).toHaveCount(0);
+  await page.locator('.minimapa').click();
+  const mapa = page.locator('.mapa-expandido');
+  await expect(mapa.getByRole('button', { name: 'Cidades', exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('acesso-cidades.png') });
+  await cidades.click();
+  await expect(mapa).toHaveCount(0);
+  const painel = page.getByRole('dialog', { name: 'Cidades e reputação' });
+  const vila = painel.locator('[data-cidade="vila_do_centro"]');
+  await expect(vila).toContainText('Entrada livre');
+  await vila.getByRole('button', { name: 'Marcar no mapa' }).click();
+  await expect(painel).toHaveCount(0);
+  await expect(mapa.locator('.destino-mapa')).toContainText('Vila do Centro');
+  await mapa.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await expect(cidades).toHaveCount(0);
+});

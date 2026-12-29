@@ -236,6 +236,16 @@ function cabeca(c: Corpo, grau: number, m: Materiais): THREE.Object3D[] {
   return saida;
 }
 
+export function armaduraDaGuarda(c: Corpo, placa: THREE.MeshStandardMaterial, tabardo: THREE.MeshStandardMaterial, borda: THREE.MeshStandardMaterial): PecaSombria {
+  const m = { ...doGuerreiro(), placa, tabardo, latao: borda };
+  const extras = [...tronco(c, 2, false, 4, m), ...cabeca(c, 4, m),
+    ...capa(c, 2, { panos: [tabardo, tabardo, tabardo], forro: m.couro, fecho: borda, gola: null })];
+  for (const peca of ['pernas', 'pes', 'maos'] as const) {
+    extras.push(...membros(c, peca, 4, { leve: m.couro, placa, junta: m.aco, luva: [m.malha, placa], borda, proposito: 'baluarte' }));
+  }
+  return { extras, tecido: m.malha, esconder: 'Pauldron|Hood|Hair|Eyes|Eyebrows|Peasant_Body' };
+}
+
 /** A peça sombria do guerreiro no grau (0 a 5). */
 export function pecaDoGuerreiro(ossos: Ossos, peca: PecaDeArmadura, grau: number): PecaSombria {
   const c = new Corpo(ossos);

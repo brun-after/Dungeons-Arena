@@ -21,6 +21,25 @@ const mundo = montarMundoContinuo(conteudo, reino, conteudo.modos.get('mundo') ?
 const ms = performance.now() - inicio;
 
 describe('Mundo contínuo montado', () => {
+  it('cada portão tem dois guardas em piso livre, um de cada lado do caminho', () => {
+    const guardas = mundo.estado.objetos.filter(o => o.tipo === 'npc' && o.ref === 'guarda');
+    const vilas = reino.regioes.filter(r => r.vila);
+    expect(guardas).toHaveLength(8 * vilas.length);
+    expect(new Set(guardas.map(o => o.objetoId)).size).toBe(guardas.length);
+    for (const r of vilas) {
+      const v = mundo.ctx.fase.refugios?.find(x => x.regiao === r.id);
+      if (!v) throw new Error(r.id);
+      for (const dir of [0, 1, 2, 3]) {
+        const dupla = guardas.filter(o => o.itemId === r.id && o.valor === dir);
+        expect(dupla, r.id).toHaveLength(2);
+        expect(dupla.map(o => dir % 2 ? o.x - v.x : o.y - v.y).sort()).toEqual([-1, 1]);
+        for (const o of dupla) {
+          expect(zonaEm(mundo.zonas, o.x, o.y)).toBe(r.id);
+          expect(passavel(mundo.ctx.fase, o.x, o.y)).toBe(true);
+        }
+      }
+    }
+  });
   it('cada região mantém os ninhos e todos os chefes sorteados, mesmo abaixo do nível da espécie', () => {
     const { fase, balance } = mundo.ctx;
     const porId = new Map(mundo.estado.entidades.map(e => [e.id, e]));

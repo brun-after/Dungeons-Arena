@@ -10,9 +10,14 @@ export interface TextoNpc {
   servico: string;
 }
 
-type Papel = Exclude<PapelNpc, 'save' | 'portal'> | PapelDeEncontro | 'errante' | 'noturno' | 'escolta' | 'defesa';
+type Papel = Exclude<PapelNpc, 'save' | 'portal'> | PapelDeEncontro | 'errante' | 'noturno' | 'escolta' | 'defesa' | 'guarda';
 
 export const papeisNpc = {
+  guarda: {
+    nome: 'Guarda do portão', oficio: 'Vigia da muralha', icone: 'escudo',
+    lore: 'Um vigia a estrada enquanto o outro confere os passes. Nas Geleiras Eternas, o gelo se acumula nas ombreiras antes mesmo da troca de turno.',
+    servico: 'Fale com qualquer um dos dois para consultar a entrada. Se houver taxa, confirme o pagamento para liberar a visita.',
+  },
   errante: {
     nome: 'Mercador errante', oficio: 'Caravanas de Filo', icone: 'mochila',
     lore: 'As panelas batem na mochila e nem os lobos viram a cabeça. Antes de partir, os mercadores bebem uma poção criada pelo primeiro alquimista de Filo. Ela apaga todo rastro de mana do corpo. Invisíveis às criaturas, ficam também vulneráveis, sem mana para erguer sequer um escudo.',

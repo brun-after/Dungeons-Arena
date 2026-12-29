@@ -485,7 +485,8 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
   covis e os monstros da noite dormem: chegue de surpresa.
 - **Entrada nas vilas.** A Vila do Centro fica sempre aberta e gratuita. Nas demais, cada visita custa
   50 de ouro menos 10 por missão entregue para aquela região. Com saldo de cinco pontos de reputação, a entrada é gratuita.
-  O botão Cidades mostra a reputação e a taxa. Pague junto ao muro para liberar a visita até se afastar
+  Em **Mapa → Cidades**, consulte a reputação e a taxa. Cada um dos quatro portões tem dois guardas.
+  Fale com qualquer um deles e confirme o pagamento para liberar a visita até se afastar
   mais de cinco células dele pelo lado de fora, morrer ou deixar a sala. Viagem e entrada têm custos separados.
 - **Reputação por personagem.** A taverna central oferece patrulhas de todas as outras cidades.
   Caças regionais, escoltas, covis e masmorras contam para a região do objetivo. As demais missões

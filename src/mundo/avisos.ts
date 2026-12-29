@@ -152,6 +152,7 @@ export type AvisoDoMundo =
   /** Onde a sessão está: o nome, o perigo, se há PvP e o canal (a mesma região pode ter mais de uma sala). */
   | { tipo: 'niveisCidades'; medias: import('./viagem-cidade').MediaRegional[] }
   | { tipo: 'perdaReputacao'; regiao: string; vila?: string }
+  | { tipo: 'guarda'; entrada: import('./reputacao').EntradaVila }
   | { tipo: 'acessoVilas'; entradas: import('./reputacao').EntradaVila[] }
   | { tipo: 'calendario'; agora: number }
   // D-218: `resumo` é o painel Acampamentos (a saúde, o ataque e a projeção de cada um).

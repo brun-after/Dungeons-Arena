@@ -3,6 +3,7 @@
 // (elenco-vivo.ts) servir ao atlas do palco vivo e à cena 3D do protótipo. Ali, as criaturas de Filo também entram
 // pela chave `filo:<modelo>` (só a cena 3D pede).
 
+import { LIBREAS, trajeDaGuarda } from './guardas';
 import { vesteCargueiro } from './cargueiro';
 import { alvorada, ambulante, banqueiro, mensageiro } from './trajes-npcs';
 import { ALTURA_MAGO } from '../altura-golem';
@@ -101,6 +102,10 @@ for (const { corpo, doador } of COMBINACOES) {
 /** As alturas e os clipes como nas receitas do atlas (tools/sprites/receitas.ts). */
 const classe = (glb: string, altura: number, clipes: Classe['clipes']): Classe => ({ glb, altura, largura: 1, clipes, veste: null, arma: null });
 export const CLASSES: Record<string, Classe> = {
+  ...Object.fromEntries((Object.keys(LIBREAS) as (keyof typeof LIBREAS)[]).map(regiao => [
+    'npc:guarda:' + regiao, { ...classe('aventureiro', 1.2, HUMANO),
+      arma: { modelo: 'lanca', grau: 2 }, veste: ossos => trajeDaGuarda(ossos, regiao) } satisfies Classe,
+  ])),
   'npc:ambulante': { ...classe('aventureiro', 1.1, HUMANO), veste: ambulante, tingir: { Peasant: 0x55bdb4 } },
   'npc:mensageiro': { ...classe('aventureiro', 1.1, HUMANO), veste: mensageiro, tingir: { Peasant: 0x55bdb4 } },
   'npc:banqueiro': { ...classe('alquimista', 1.13, HUMANO), veste: banqueiro, tingir: { Peasant: 0x6686bd } },

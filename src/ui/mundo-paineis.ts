@@ -141,7 +141,7 @@ export function criarFaixaDoLugar(): { elemento: HTMLElement; mostrar: (aviso: E
 }
 
 /** O mapa do reino: a grade das regiões, com névoa nas que o personagem ainda não viu. */
-export function abrirMapa(reino: Reino, lugar: string, historico: HistoricoMapa, vilaSalva: string, terreno?: { referenciasMapa?: ReferenciasMapa; acampamentos?: readonly import('./mundo-continuo-tela').PontoDeAcampamento[]; ctxDe?: (id: string) => Promise<ContextoSimulacao | null>; ctx: ContextoSimulacao; estado: () => EstadoJogo | null; idLocal: string; membros?: readonly import('../mundo/avisos').MembroVisto[]; orientacao?: OrientacaoMundo; andar?: (ponto: { x: number; y: number }) => void }): void {
+export function abrirMapa(reino: Reino, lugar: string, historico: HistoricoMapa, vilaSalva: string, terreno?: { abrirCidades: () => void; referenciasMapa?: ReferenciasMapa; acampamentos?: readonly import('./mundo-continuo-tela').PontoDeAcampamento[]; ctxDe?: (id: string) => Promise<ContextoSimulacao | null>; ctx: ContextoSimulacao; estado: () => EstadoJogo | null; idLocal: string; membros?: readonly import('../mundo/avisos').MembroVisto[]; orientacao?: OrientacaoMundo; andar?: (ponto: { x: number; y: number }) => void }): void {
   const { descobertas } = historico;
   if (document.querySelector('.mapa-expandido')) return;
   const camadas = camadasIniciais();
@@ -159,6 +159,14 @@ export function abrirMapa(reino: Reino, lugar: string, historico: HistoricoMapa,
   const topoMapa = document.createElement('div');
   topoMapa.className = 'topo-cartografia';
   topoMapa.append(paragrafo(t('mundo.mapa.lugar', { nome: atual?.nome ?? lugar }), 'localizacao-cartografia'), busca.campo);
+  if (terreno) {
+    const cidades = botao(t('mundo.mapa.cidades'), () => {
+      d.fechar();
+      terreno.abrirCidades();
+    }, false, 'botao-cabecalho');
+    cidades.title = t('mundo.mapa.cidadesDica');
+    topoMapa.append(cidades);
+  }
   d.corpo.append(topoMapa, busca.vazio, busca.resultados);
   const resumo = document.createElement('summary'); resumo.textContent = t('mundo.mapa.comoUsar');
   ajuda.append(resumo, paragrafo(t('mundo.mapa.instrucoes')));

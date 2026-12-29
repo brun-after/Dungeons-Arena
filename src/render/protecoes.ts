@@ -1,6 +1,7 @@
 import type { Graphics } from 'pixi.js';
 import { SELOS, type ElementoDeSelo, type Selo } from '../mundo/selos';
-import { raioDoMuro, type Refugio } from '../world/refugio';
+import { raioDoPortao } from '../world/guardas';
+import type { Refugio } from '../world/refugio';
 import { CELULA_PX } from './camera-calculo';
 import { centroNoChao, type Projecao } from './projecao';
 
@@ -33,7 +34,7 @@ export function auraRunica(g: Graphics, x: number, y: number, raio: number, selo
 
 export function portaoDaVila(g: Graphics, vila: Refugio, dx: number, dy: number, proj: Projecao | undefined,
   visivel: (x: number, y: number) => boolean): void {
-  const r = Math.floor(raioDoMuro(vila.raio - 0.5, dx, dy) + 0.5);
+  const r = raioDoPortao(vila.raio - 0.5, dx, dy);
   const { x, y } = centroNoChao(proj, vila.x + dx * r, vila.y + dy * r);
   if (!visivel(x, y)) return;
   const sx = dy * CELULA_PX * 1.5, sy = dx * CELULA_PX * 1.5;
