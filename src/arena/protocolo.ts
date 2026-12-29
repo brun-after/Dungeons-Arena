@@ -330,10 +330,14 @@ export function lerComando(v: unknown): Comando | null {
     case 'trabalharMetal': {
       if (!id(v.obra) || (v.tecnica !== undefined && !id(v.tecnica)) || (v.base !== null && !id(v.base))) return null;
       const a = v.troca;
-      if (a !== undefined && (!ehObjeto(a) || !inteiro(a.sai) || a.sai < 0 || a.sai > 15 || typeof a.antes !== 'string' || !a.antes.length || a.antes.length > 640)) return null;
+      let troca;
+      if (a !== undefined) {
+        if (!ehObjeto(a) || !inteiro(a.sai) || a.sai < 0 || a.sai > 15 || typeof a.antes !== 'string' || !a.antes.length || a.antes.length > 640) return null;
+        troca = { sai: a.sai, antes: a.antes };
+      }
       return { t: 'trabalharMetal', obra: v.obra, base: v.base,
         ...(v.tecnica !== undefined && { tecnica: v.tecnica }), ...(v.manual === true && { manual: true as const }),
-        ...(a !== undefined && { troca: { sai: a.sai, antes: a.antes } }) };
+        ...(troca && { troca }) };
     }
     case 'forjarMolde':
       return id(v.receita) && id(v.base) && (v.segunda === null || id(v.segunda)) ? { t: 'forjarMolde', receita: v.receita, base: v.base, segunda: v.segunda } : null;
