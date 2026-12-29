@@ -438,12 +438,10 @@ describe('sala do Mundo', () => {
     posicionar(e, 3, meio);
     const t0 = s.estado.tick;
     rodar(s);
-    // O que já correu na sala de antes, mais a viagem.
-    const correu = s.estado.tick - t0 + 60;
+    const viagem = 60, correu = s.estado.tick - t0 + viagem;
     const p = obter(s.retirarPendencias().find((x): x is Extract<typeof x, { tipo: 'trocar' }> => x.tipo === 'trocar'), 'troca');
     const outra = sala('regiao:campos_do_oeste');
-    // A viagem levou 60 ticks (o servidor desconta pelo relógio do bilhete).
-    outra.reservar('u2', p.ficha, p.chegada, null, p.comitiva, p.viagem ?? null, 60);
+    outra.reservar('u2', p.ficha, p.chegada, null, p.comitiva, p.viagem ?? null, viagem);
     const recebidas: MensagemServidor[] = [];
     const conexao = outra.conectar((t) => recebidas.push(JSON.parse(t) as MensagemServidor), 'u2');
     conexao.receber(JSON.stringify({ t: 'entrar', nome: 'x', pedidoFicha: null, versaoConteudo: versaoDoConteudo() }));

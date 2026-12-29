@@ -231,7 +231,7 @@ describe('a saída do grupo', () => {
     expect(a.entidade().movimentoClasse?.cargas).toEqual({ salto_de_guerra: [100_100] });
     expect(a.entidade().recargasItens).toEqual({ poder_45: 100_100 });
     expect(b.entidade().recargasItens).toBeUndefined();
-    expect(s.estado.pulsosForja?.length ?? 0).toBe(0);
+    expect(s.estado.pulsosForja).toBeUndefined();
   });
 
   it('retorno exige todos os vivos e restaura o mundo; voltar não cura nem recria baús', () => {
