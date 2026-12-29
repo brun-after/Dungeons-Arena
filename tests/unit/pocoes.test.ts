@@ -66,7 +66,7 @@ describe('poções', () => {
     const { ctx, estado, j, bolsa, saida, dar } = cena();
     dar('minerio_cobre');
     dar('erva_curativa');
-    const tentar = (mistura = ['erva_curativa', 'minerio_cobre']) => prepararPocao(estado, j, ctx, 'experimento', saida, 1, mistura);
+    const tentar = (mistura = ['erva_curativa', 'minerio_cobre']) => { prepararPocao(estado, j, ctx, 'experimento', saida, 1, mistura); };
     tentar(['erva_curativa']);
     expect(saida.at(-1)).toMatchObject({ motivo: 'mistura_invalida' });
     estado.rng.a = -1;

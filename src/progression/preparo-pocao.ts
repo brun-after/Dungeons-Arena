@@ -13,7 +13,10 @@ import { aprenderReceita, reconhecerMistura, conheceReceita, receitasPocoes } fr
 export function prepararPocao(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, itemId: string, saida: EventoSimulacao[], qtd = 1, mistura?: string[]): void {
   const receita = mistura ? reconhecerMistura(mistura) : receitasPocoes.get(itemId);
   if (mistura) {
-    if (itemId !== 'experimento' || qtd !== 1 || !receita) return recusarItem(e, 'mistura_invalida', estado.tick, saida);
+    if (itemId !== 'experimento' || qtd !== 1 || !receita) {
+      recusarItem(e, 'mistura_invalida', estado.tick, saida);
+      return;
+    }
     itemId = receita.itemId;
   }
   const item = ctx.conteudo.itens.get(itemId);
