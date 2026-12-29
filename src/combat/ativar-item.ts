@@ -1,3 +1,5 @@
+import { linhaAte } from './efeitos-instantaneos';
+import { avancar, alternarResultado, desafio } from '../progression/desafios-oficios';
 import { poderUtilitario } from './utilitarios-gravados';
 import { alcanceDoSelo, erguerDefesa } from './defesa-gravada';
 import { campoDeItem, lancarCampo } from './campos-forja';
@@ -45,6 +47,7 @@ export function ativarItem(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, i
     return true;
   }
   if (f === 38) {
+    delete memoria(j).varreu;
     memoria(j).varredura = s.tick+ticksDe(3000);
     varrer({s,ctx,out},j);
     (j.recargasItens ??= {})[id] = s.tick+ticksDe(poder.recarga);
@@ -71,6 +74,8 @@ export function ativarItem(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, i
     const deY = movido.y;
     if (!puxar(s, ctx, movido, origem, pesado ? 5 : 2)) return false;
     anotarDeslocamento(out, s.tick, movido, deX, deY, j, 'puxao', ctx);
+    alternarResultado(j,'F19',pesado);
+    if (desafio(j.bolsa,'F19').concluido) aplicarEfeito(s,ctx,j,construirEfeito('escudo',{valor:6,duracaoMs:1600}),j,null,out);
     pontos.push({ x: movido.x, y: movido.y });
   } else if (f === 48 || f === 51) {
     if (movimentoBloqueado(j, s.tick) || j.movimentoClasse?.modo) return false;
@@ -85,7 +90,13 @@ export function ativarItem(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, i
     if (!destino) return false;
     reposicionar(j, destino.x, destino.y);
     anotarDeslocamento(out, s.tick, j, x, y, j, 'avanco', ctx);
+    if (f===48) {
+      const caminho=linhaAte({x,y},destino);
+      const n=candidatos.filter(e=>caminho.some(p=>p.x===e.x && p.y===e.y)).length;
+      if (avancar(j,'F48',n)) for (const ms of [0,500,1000,1500]) agendar(s,j,ms,48,{x,y},0,0,{tipo:'ponte',trilha:caminho});
+    }
     if (f === 51) {
+      if (candidatos.filter(e=>dist(j,e)<=1).length>=3 && avancar(j,'F51')) agendar(s,j,400,51,{x,y},1,6);
       for (const e of candidatos) {
         if (!e.ia || e.arquetipo === 'boss' || dist(j, e) > 1 || !tiroLivre(s, ctx, j, e)) continue;
         const deX = e.x;

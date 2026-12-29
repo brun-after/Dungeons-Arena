@@ -1,3 +1,4 @@
+import { avancar } from '../progression/desafios-oficios';
 import type { Entidade, ItemNaMochila } from '../entities/entidade';
 import type { ContextoSimulacao } from '../core/contexto';
 import { ticksDe } from '../core/tempo';
@@ -49,10 +50,15 @@ export function resistenciaAoEstado(j: Entidade, tipo: string, tick?: number) {
 export function distanciaDeEmpurrao(j: Entidade, ctx: ContextoSimulacao, tick: number, casas: number) {
   const eq = j.bolsa?.equipamento;
   if (!eq || casas <= 0) return casas;
+  if ((j.guardia?.apoioEstaca??0)>tick && j.guardia) {
+    delete j.guardia.apoioEstaca;
+    casas=Math.max(0,casas-2);
+  }
   const escudo = eq.arma_secundaria;
   if (grauDoSelo(escudo?.itemId, 4) && escudo && !ctx.conteudo.itens.get(escudo.itemId)?.arma) casas--;
   if (casas && obraVestida(ctx, eq.pernas) === 'F47' && (j.recargasItens?.ancora ?? 0) <= tick) {
     (j.recargasItens ??= {}).ancora = tick + ticksDe(8000);
+    if (avancar(j,'F47')) (j.guardia??={vida:j.geracao}).estaca=tick+ticksDe(1000);
     casas -= 2;
   }
   return Math.max(0, casas);

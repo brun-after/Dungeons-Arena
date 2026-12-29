@@ -1,3 +1,4 @@
+import { alternarResultado, avancar, desafio, lerDesafios } from '../../src/progression/desafios-oficios';
 import dados from '../../src/data/obras-forja.json';
 import { combinacao, ressoar } from '../../src/combat/ressonancias-forja';
 import { guardarDisco } from '../../src/combat/tiros-forja';
@@ -684,3 +685,52 @@ describe('Armadura encantada',()=>{
   }
 });
 import { criarEstadoIa } from '../../src/entities/ia';
+
+describe('Evolução das obras por personagem',()=>{
+  it('avança ao alternar o alvo, conserva o progresso fora da peça e desbloqueia o desvio',()=>{
+    const {s,j,b,out}=cena();
+    const g=CONTEUDO.presets.get('goblin');
+    if (!g) throw Error();
+    const a=criarInimigo(g,'a',4,3,ctx.balance);
+    const outro=criarInimigo(g,'b',3,4,ctx.balance);
+    s.entidades.push(a,outro);
+    b.equipamento.arma_principal={invId:'w',itemId:'obra_f01',qtd:1,ref:null};
+    for (let i=0;i<10;i++) impactoDaForja(s,ctx,j,a,j.ataqueBasico,out);
+    expect(desafio(b,'F01').atual).toBe(0);
+    for (let i=0;i<19;i++) {
+      a.x=4;
+      outro.y=4;
+      impactoDaForja(s,ctx,j,i%2?a:outro,j.ataqueBasico,out);
+    }
+    expect(desafio(b,'F01')).toEqual({atual:19,meta:20,concluido:false});
+    expect(j.guardia?.anteparo).toBeUndefined();
+    const clone=clonarEstado(s).entidades[0]?.bolsa;
+    impactoDaForja(s,ctx,j,a,j.ataqueBasico,out);
+    expect(j.guardia?.anteparo?.cargas).toBe(1);
+    expect(desafio(clone,'F01').atual).toBe(19);
+    b.equipamento.arma_principal=null;
+    expect(desafio(b,'F01').concluido).toBe(true);
+  });
+  it('limita cada resultado a dez, inclusive depois de salvar',()=>{
+    for (const id of ['F19','F28'] as const) {
+      const {j,b}=cena();
+      for (let n=0;n<20;n++) alternarResultado(j,id,true);
+      expect(desafio(b,id).atual).toBe(10);
+      const salvo=b.desafiosForja;
+      delete b.desafiosForja;
+      lerDesafios(b,{...salvo,F00:42});
+      expect(b.desafiosForja).toEqual(salvo);
+      for (let n=0;n<10;n++) alternarResultado(j,id,false);
+      expect(desafio(b,id).concluido).toBe(true);
+    }
+  });
+  it('cada obra tem uma meta positiva, limitada e sem XP de produção',()=>{
+    const {j,b}=cena();
+    for (const id of obrasAtivas) {
+      expect(desafio(b,id).meta).toBeGreaterThan(0);
+      expect(avancar(j,id,200)).toBe(true);
+      expect(desafio(b,id).atual).toBe(desafio(b,id).meta);
+    }
+    expect(b.profissoes).toBeUndefined();
+  });
+});

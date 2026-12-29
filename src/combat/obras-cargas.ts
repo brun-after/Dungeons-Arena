@@ -1,3 +1,4 @@
+import { avancar, desafio } from '../progression/desafios-oficios';
 import { magiaNoBasico } from './vigia-forja';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Celula } from '../core/comandos';
@@ -56,10 +57,10 @@ export function obraNoImpacto(c: Cena, id: string, a: Entidade, atual: Marca, an
       if (j.armas) delete j.armas.ritmo;
       if (id === 'F02') {
         sinal(s,out,j,10,[a]);
-        agendar(s,j,1000,10,a,0,10,{tipo:'volta'});
+        agendar(s,j,1000,10,a,0,10,{tipo:'volta',obra:'F02'});
       } else {
         sinal(s,out,j,13,[a]);
-        agendar(s,j,200,13,a,3,8,{tipo:'semente'});
+        agendar(s,j,200,13,a,3,8,{tipo:'semente',obra:'F06'});
       }
       break;
     }
@@ -76,7 +77,7 @@ export function obraNoImpacto(c: Cena, id: string, a: Entidade, atual: Marca, an
         if (++n === 6) break;
       }
       sinal(s,out,j,15,[a]);
-      agendar(s,j,1000,15,a,3,17);
+      agendar(s,j,1000,15,a,3,17,{obra:'F04'});
       break;
     }
     case 'F05':
@@ -99,13 +100,19 @@ export function obraNoImpacto(c: Cena, id: string, a: Entidade, atual: Marca, an
       if (!trilha.length) return;
       const familia = id === 'F05' ? 5 : 6;
       sinal(s,out,j,familia,trilha);
-      agendar(s,j,0,familia,a,0,0,{ tipo:'fio',trilha });
+      agendar(s,j,0,familia,a,0,0,{ tipo:'fio',trilha,obra:id });
       break;
     }
     case 'F08': {
       const pontos = [...(antes?.estrelas ?? []), ponto(a)];
       sinal(s,out,j,15,[a]);
       if (pontos.length < 5) { atual.estrelas = pontos; return; }
+      const distintos=new Set(pontos.map(p=>String(p.x)+','+String(p.y))).size;
+      if (distintos>=3) avancar(j,'F08');
+      if (desafio(j.bolsa,'F08').concluido) {
+        if (distintos===1) agendar(s,j,1900,15,a,0,6);
+        else if (pontos[0]) pontos.push(pontos[0]);
+      }
       for (let i = 1; i < pontos.length; i++) {
         const de = pontos[i-1], ate = pontos[i];
         if (!de || !ate) continue;
@@ -121,7 +128,7 @@ export function obraNoImpacto(c: Cena, id: string, a: Entidade, atual: Marca, an
         q.x >= 0 && q.y >= 0 && q.x < ctx.fase.largura && q.y < ctx.fase.altura && tiroLivre(s,ctx,a,q,j));
       if (!trilha.length) return;
       sinal(s,out,j,13,trilha);
-      agendar(s,j,200,13,a,0,0,{tipo:'raiz',trilha});
+      agendar(s,j,200,13,a,0,0,{tipo:'raiz',trilha,obra:'F22'});
       break;
     }
     case 'F26': {
@@ -131,6 +138,7 @@ export function obraNoImpacto(c: Cena, id: string, a: Entidade, atual: Marca, an
       sinal(s,out,j,14,[{x,y}]);
       for (const e of s.entidades) {
         if (e !== j && vivo(e) && distancia(e,{x,y}) <= 1 && podeFerir(j,e,ctx.modo) && tiroLivre(s,ctx,j,e)) {
+          if (avancar(j,'F26')) aplicarEfeito(s,ctx,j,construirEfeito('acelerado',{pct:16,duracaoMs:1600}),j,null,out);
           aplicarEfeito(s,ctx,e,construirEfeito('resfriado',{pct:22,duracaoMs:2000}),j,null,out);
         }
       }

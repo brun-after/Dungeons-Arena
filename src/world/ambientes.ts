@@ -1,3 +1,4 @@
+import { avancar } from '../progression/desafios-oficios';
 // 17/10/2026: terreno elemental usa o mesmo dispatcher de efeitos e reações das habilidades.
 import { aplicarEfeito } from '../combat/efeitos';
 import { construirEfeito } from '../combat/registro-efeitos';
@@ -51,7 +52,10 @@ export function processarAmbientes(estado: EstadoJogo, ctx: ContextoSimulacao, s
       if (a.tipo === 'luz_sagrada') e.efeitos = e.efeitos.filter((f) => f.tipo !== 'envenenado');
       // Marco 25 (25/10/2026, D-100): o afim absorve a área do próprio elemento — cura em vez do efeito.
       const afim = e.afinidade !== undefined && e.afinidade.elemento === ELEMENTO_DO_AMBIENTE[a.tipo];
-      if (!afim && a.tipo === 'lama' && e.bolsa?.equipamento.pes?.itemId.includes('obra_f49')) continue;
+      if (!afim && a.tipo === 'lama' && e.bolsa?.equipamento.pes?.itemId.includes('obra_f49')) {
+        if (chegaram.has(e.id) && avancar(e,'F49')) aplicarEfeito(estado,ctx,e,construirEfeito('acelerado',{pct:12,duracaoMs:2000}),e,null,saida);
+        continue;
+      }
       const efeito = afim ? construirEfeito('cura', { valor: b.curaAfim }) : efeitoDaArea(a.tipo, b, ctx.balance.terrenos);
       aplicarEfeito(estado, ctx, e, efeito, { id: DONO_FASE, x: a.x, y: a.y }, null, saida);
     }

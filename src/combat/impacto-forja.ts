@@ -1,3 +1,6 @@
+import { memoria } from './memoria-obra';
+import { ticksDe } from '../core/tempo';
+import { avancar } from '../progression/desafios-oficios';
 import { luvasNoBasico } from './passivas-utilitarias';
 import { basicoEspecial } from './especiais-forja';
 import { golpeDeApoio } from './guardioes';
@@ -36,6 +39,8 @@ export function impactoDaForja(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidad
     const outro = buscarEntidade(s, anterior.alvo);
     if (outro && vivo(outro) && podeFerir(j, outro, ctx.modo) && Math.max(Math.abs(j.x - outro.x), Math.abs(j.y - outro.y)) <= 3) {
       const { x, y } = outro;
+      const evoluida=avancar(j,'F01');
+      if (evoluida) memoria(j).anteparo={f:5,pontos:[{x,y},{x:j.x,y:j.y}],ate:s.tick+ticksDe(550),cargas:1,lenta:false};
       if (empurrar(s, ctx, outro, j, 1)) anotarDeslocamento(saida, s.tick, outro, x, y, j, 'empurrao', ctx);
     }
   }
