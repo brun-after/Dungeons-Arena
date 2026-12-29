@@ -1,3 +1,6 @@
+import { maestrias } from '../progression/maestria-classe';
+import { pecaDaSkill } from './artifice/estado';
+import { efeitosDeMaestria } from './maestria-classe';
 import { fonteDaTecnomagia } from './artifice/golpes';
 import { alcanceCarregado, alcanceDaCorda, alcanceDe, emMovimento } from './alcance';
 export { alcanceDe, emMovimento } from './alcance';
@@ -642,6 +645,7 @@ function lancar(
   if (!daFase && iniciarUltimateAlquimica(estado, ctx, ator, hab, fonte, mira, saida)) return;
   if (!daFase && lancarFormula(estado, ctx, ator, hab, fonte, mira, saida, uso, combo)) return;
   if (!daFase && aoLancarNoCirculo(estado, ctx, ator, hab, fonte, mira, saida)) return; // Marco 60 (D-215): inscreve, ou alimenta o círculo.
+  if (!daFase && ator.bolsa && !pecaDaSkill(ctx, hab.id) && !maestrias.get(hab.id)?.aoInvocar) efeitosDeMaestria(estado, ctx, ator, hab.id, saida);
   const basico = ehBasico(ator, hab.id) ? bonusAtaqueBasico(ator, estado.tick) : null;
   const alcance = alcanceDe(ctx, ator, hab, estado.tick);
   // D-251: a skill de classe usada com pontas na corda absorve uma carga de cada uma das outras.

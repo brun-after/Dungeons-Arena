@@ -158,11 +158,11 @@ export interface ItemNaMochila {
 /** Marco 24 (24/10/2026, D-094): a barra tem 6 teclas — 1 e 2 só de classe, 3 a 6 só gerais (eram 4 livres). */
 export const SLOTS_BARRA = 6;
 export const SLOTS_CLASSE = 2;
-/** Marco 14: uma habilidade que o personagem conhece, no rank e com os caminhos escolhidos (definitivos). */
+/** Caminhos de rank são definitivos. As três escolhas da maestria podem mudar fora de combate. */
 export interface HabilidadeConhecida {
+  maestria?: number[];
   rankHerdado?: number; // Ranks da transmutação ou da conversão das magias do Mago.
-  /** Histórico para a descrição. Os bônus já estão incorporados ao rank e à compreensão. */
-  essencias?: { itemId: string; rank: number; compreensao: number }[];
+  essencias?: { itemId: string; rank: number; compreensao: number }[]; // Histórico dos bônus já incorporados ao rank e à compreensão.
   id: string;
   rank: number;
   caminhos: string[];

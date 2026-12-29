@@ -48,6 +48,7 @@ import { vivo, type Entidade } from '../entities/entidade';
 import { rolar } from './dados';
 import { defenderEstilo, impactoEstilo } from './subclasses';
 import { resolverGolpe, type FonteDeDano } from './dano';
+import { efeitosDeMaestria } from './maestria-classe';
 import { absorverEscudo, aplicarEfeito, imuneADano, multiplicadorCuraRecebida, multiplicadorDanoRecebido, REGISTRO_EFEITOS } from './efeitos';
 import { ferirPeloElemento } from './elementos-ferem';
 import { entreJogadores, escalarEstado, prepararDaReacao } from './estado-do-golpe';
@@ -547,6 +548,7 @@ export function aplicarImpacto(
   if (hab.controleVizinho && conjurador && conjurador !== alvo) controleNoVizinho(estado, ctx, conjurador, alvo, hab, origem, mira, saida);
   if (conjurador) {
     if (resposta && conjurador.tatica) { conjurador.tatica.respostaConsumida = true; conjurador.efeitos = conjurador.efeitos.filter((f) => f.tipo !== 'resposta_aparo'); }
+    if (dano > 0 && conjurador.bolsa) efeitosDeMaestria(estado, ctx, conjurador, hab.id, saida, alvo);
     fluxoRestaurador(estado, ctx, conjurador, alvo, cura, saida, hab);
     confirmarImpactoTatico(estado, ctx, conjurador, alvo, hab, impacto.acaoId, cura, disparadas, saida);
   }

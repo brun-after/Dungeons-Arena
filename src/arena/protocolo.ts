@@ -246,6 +246,9 @@ export function lerComando(v: unknown): Comando | null {
     case 'moverItem':
       return id(v.invId) && inteiro(v.posicao) && v.posicao >= 0 && v.posicao < 1000 ? { t: 'moverItem', invId: v.invId, posicao: v.posicao } : null;
     // Marco 15: os comandos de personagem; quem decide se valem é o modo da sala (`comandosDeRede`).
+    case 'escolherMaestria':
+      return id(v.id) && inteiro(v.marco) && inteiro(v.opcao) && v.opcao >= 1 && v.opcao <= 3
+        ? { t: 'escolherMaestria', id: v.id, marco: v.marco, opcao: v.opcao } : null;
     case 'subirRank':
       if (!idDeSkill(v.id)) return null;
       if (v.caminho !== undefined && !id(v.caminho)) return null;

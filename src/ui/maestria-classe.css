@@ -1,0 +1,34 @@
+.maestria-classe {
+  margin-block: .65rem;
+  padding: .7rem;
+  border: 1px solid #796343;
+  border-radius: 8px;
+  background: #161918;
+  color: #e2d9c1;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.maestria-classe h4 { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: space-between; color: #ffdf96; margin: 0; font-size: 1rem; }
+.maestria-classe h4 span { color: #9cdcc2; font-size: .9rem; }
+.maestria-classe p { margin: .18rem 0; font-size: .84rem; }
+.maestria-classe fieldset { border: 0; padding: 0; margin: .55rem 0; min-inline-size: 0; }
+.maestria-classe legend { color: #eaca8d; font-weight: 600; margin-bottom: .25rem; }
+.maestria-classe fieldset > div { display: grid; gap: .35rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.maestria-classe fieldset button {
+  display: flex; flex-direction: column; align-items: start; text-align: left; gap: .2rem;
+  white-space: normal; height: auto; min-height: 44px; min-width: 0; padding: .55rem;
+  background: #292b26; border: 1px solid #635c4f; border-radius: 5px; color: #eae4d8;
+  font: inherit; line-height: 1.32; cursor: pointer;
+}
+.maestria-classe button span { font-size: .81rem; }
+.maestria-classe button:disabled { opacity: .7; cursor: default; }
+.maestria-classe button:enabled:hover, .maestria-classe button:focus-visible { border-color: #eaca8d; }
+.maestria-classe button[aria-pressed=true] { border-color: #85cfb4; background: #1b3b32; color: #c5f7dd; }
+.maestria-classe .lendaria { border-top: 1px solid #756242; padding-top: .45rem; }
+.maestria-classe .lendaria strong { color: #f2ce83; }
+.maestria-classe .lendaria.ativa { background: linear-gradient(90deg, #59401e77, transparent); padding: .55rem; }
+@container (max-width: 440px) {
+  .maestria-classe fieldset > div { grid-template-columns: 1fr; }
+}

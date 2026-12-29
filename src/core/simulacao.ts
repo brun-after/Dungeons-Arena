@@ -70,6 +70,7 @@ import { desequipar, distribuirPonto, distribuirPontos, equipar, moverItem, usar
 import { escolherFormas } from '../progression/escolha-druida';
 import { aplicarAtualizacao } from '../progression/atualizacao-39';
 import { ehDificuldade } from '../modos/dificuldade';
+import { escolherMaestria } from '../progression/escolher-maestria';
 import { acelerarEstudo, avancarEstudos, equiparHabilidade, subirRank } from '../progression/habilidades-personagem';
 import { atualizarVariedade } from '../combat/mana';
 import { definirPassiva } from '../progression/passivas-gerais';
@@ -477,6 +478,9 @@ function aplicarComandos(
         break;
       }
       // Marco 14: ranks, caminhos e a barra de habilidades.
+      case 'escolherMaestria':
+        escolherMaestria(estado, ctx, ator, cmd.id, cmd.marco, cmd.opcao, saida);
+        break;
       case 'subirRank':
         subirRank(ator, ctx, cmd.id, cmd.caminho, estado.tick, saida, cmd.invId, cmd.rankEsperado);
         break;

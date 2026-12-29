@@ -33,6 +33,7 @@ export type MomentoCargaClasse = 'furiaCheia' | 'encarnacao' | 'miraFirme' | 'se
 
 
 export interface Balance {
+  maestriaClasse: typeof balanceJson.maestriaClasse;
   mago: typeof balanceJson.mago;
   arremesso: typeof balanceJson.arremesso;
   coletaLoot: import('./regras-loot').RegrasDaColetaDeLoot; npcAliado: import('./regras-loot').RegrasDoNpcAliado; // D-218
@@ -791,7 +792,6 @@ export interface CurvaPorNivel {
 }
 
 export const BALANCE_PADRAO: Balance = balanceJson as unknown as Balance;
-
 export interface ContextoSimulacao {
   readonly fase: Fase;
   readonly balance: Balance;

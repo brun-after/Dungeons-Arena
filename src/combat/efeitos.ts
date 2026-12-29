@@ -37,6 +37,8 @@ import { congelada, vivo, type EfeitoAtivo, type Entidade } from '../entities/en
 import { agendarAtrasado, armarArmadilha, dispararArmadilha, excedeLimite, invocar, processarFluxo, processarGatilhos } from './efeitos-fluxo';
 import { fatorDoGolpe } from '../modos/dificuldade';
 import { fatorDoNpcAliado } from '../entities/npc-aliado';
+import { maestrias } from '../progression/maestria-classe';
+import { efeitosDeMaestria } from './maestria-classe';
 import { registrarEfeitoAtivo } from './acumulo';
 import { efeitoDaPostura, janelasDaPostura } from './posturas-elementais';
 import { avancar, empurrar, puxar, reposicionar, teleportar, trocarLugar } from './efeitos-instantaneos';
@@ -386,6 +388,10 @@ export function aplicarEfeito(
           const antes = estado.entidades.length;
           invocar(estado, ctx, alvo, ef, saida, origem.habilidadeId);
           const servo = estado.entidades[antes];
+          // O primeiro portador também chega aqui. Só depois de criar a horda se aplica a proteção.
+          if (servo && origem.invocadora && maestrias.get(origem.invocadora.id)?.aoInvocar) {
+            efeitosDeMaestria(estado, ctx, alvo, origem.invocadora.id, saida);
+          }
           if (servo && origem.invocadora?.papel === 'invocacao') {
             dispararRessonancias(estado, ctx, alvo, servo, origem.invocadora, saida, 'invocacao');
           }
