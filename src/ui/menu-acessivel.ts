@@ -114,7 +114,7 @@ export function navegacao(aba: Aba, ir: Ir) {
     for (const [id, nome] of destinos) barra.append(acao(nome, 'aba-' + id, () => { ir(id); }, (sub?.[0][0] ?? aba) === id));
     nav.append(barra);
   }
-  if (sub) {
+  if (sub && aba !== 'alquimia') {
     const links = elemento('div','atalhos-menu');
     for (const [id, nome] of sub) links.append(acao(nome,'secao-' + id, () => { ir(id); }, aba === id));
     nav.append(links);

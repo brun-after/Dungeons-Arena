@@ -731,6 +731,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     else if (aba === 'alquimia') {
       conteudo.classList.add('conteudo-alquimia');
       const modo = alquimia.cabecalho(conteudo);
+      if (!modo && j.bolsa) conteudo.append(acao('Profissões', 'secao-profissoes', () => { ir('profissoes'); }));
       const portal = o.usosDoItem?.portal_temporario;
       if (modo === 'Portais') alquimia.portais(conteudo, j, emitir, portal && (() => { modal.fechar(); portal(); }));
       else if (modo === 'Poções') alquimia.listar(conteudo, j, emitir, agir);
