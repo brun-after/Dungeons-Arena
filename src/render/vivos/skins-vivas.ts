@@ -45,7 +45,7 @@ export type SkinViva = CorpoDaSkin & (
 );
 
 export const SKINS_VIVAS: Readonly<Record<string, SkinViva>> = {
-  'mago-guia': { classe: 'mago', altura: 1.12, veste: vesteDoGuia, arma: null },
+  'mago-guia': { classe: 'mago', altura: 1.15, largura: .935, veste: vesteDoGuia, arma: null },
   'necromante-ceifador': { classe: 'necromante', altura: ALTURA_DO_CEIFADOR, largura: 0.9, veste: vesteDoCeifador, arma: { modelo: 'gadanha_ceifador', grau: 4 }, manejo: MANEJO_DO_CEIFADOR }, // alto e esguio (06/11/2026)
   // o mago adolescente: 20% mais baixo e 15% mais magro, flutuando com a cabeça na altura de antes; o passo divino cobre 3x o chão
   'mago-sombra-rubra': { classe: 'mago', altura: 1.12 * 0.8, largura: 0.85, elevacao: 1.12 * 0.2, passada: 3, veste: vesteDaSombraRubra, arma: { modelo: 'cajado_retorcido', grau: 4 }, manejo: MANEJO_DA_SOMBRA_RUBRA },
