@@ -269,6 +269,8 @@ export interface Bolsa {
   tentativasFusao?: Record<string, number>;
   receitasPocao?: string[];
   caderno?: Record<string, { registrada?: true; lida?: true; propria?: 1 | 2 | 3 }>;
+  ajusteMetal?: string;
+  ajustePocao?: string;
   profissoes?: import('../progression/profissoes').Profissoes;
 }
 /** Marco 18 (D-068): estudo de uma habilidade nova. Só anda com o jogo rodando (um tick por tick de simulação). */

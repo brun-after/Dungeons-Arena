@@ -21,7 +21,7 @@ import { conferirPersonagem } from '../../src/coop/personagem';
 import { fichaAtualizada, fichaNova, lerFichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { filtroPadrao, lerFiltroDeLoot, pegarLoot } from '../../src/progression/filtro-loot';
 import { sortearItensDoAbate } from '../../src/progression/morte';
-import { conheceReceita, receitasPocoes } from '../../src/progression/receitas-pocao';
+import { reconhecerMistura, conheceReceita, receitasPocoes } from '../../src/progression/receitas-pocao';
 import { prepararPocao } from '../../src/progression/preparo-pocao';
 import { modeloDaForma } from '../../src/render/vivos/druida/modelo-da-forma';
 import { coletarObjetos, largarItem, novoObjeto } from '../../src/world/objetos';
@@ -52,6 +52,36 @@ function cena() {
 }
 
 describe('poções', () => {
+  it('reconhece exatamente cada fórmula livre e recusa pedidos adulterados', () => {
+    for (const r of receitasPocoes.values()) {
+      const mistura = r.ingredientes.flatMap(x => Array<string>(x.qtd).fill(x.id)).reverse();
+      expect(reconhecerMistura(mistura)).toEqual(r);
+      expect(lerComando({ t: 'prepararPocao', itemId: 'experimento', mistura })).toMatchObject({ mistura });
+    }
+    for (const mistura of [[], [false], Array<string>(17).fill('erva_curativa')]) {
+      expect(lerComando({ t: 'prepararPocao', itemId: 'experimento', mistura })).toBeNull();
+    }
+  });
+  it('conserva insumos na falha e aprende na correção sem cobrar duas vezes', () => {
+    const { ctx, estado, j, bolsa, saida, dar } = cena();
+    dar('minerio_cobre');
+    dar('erva_curativa');
+    const tentar = (mistura = ['erva_curativa', 'minerio_cobre']) => prepararPocao(estado, j, ctx, 'experimento', saida, 1, mistura);
+    tentar(['erva_curativa']);
+    expect(saida.at(-1)).toMatchObject({ motivo: 'mistura_invalida' });
+    estado.rng.a = -1;
+    estado.rng.b = estado.rng.d = 0;
+    tentar();
+    expect(bolsa.ajustePocao).toBe('pocao_brisa');
+    expect(bolsa.mochila.length).toBe(2);
+    expect(bolsa.profissoes?.pocoes).toBeUndefined();
+    expect(conheceReceita(bolsa, 'pocao_brisa')).toBe(false);
+    tentar();
+    expect(conheceReceita(bolsa, 'pocao_brisa')).toBe(true);
+    expect(bolsa.mochila).toMatchObject([{ itemId: 'pocao_brisa', qtd: 1 }]);
+    expect(bolsa.ajustePocao).toBeUndefined();
+    expect(bolsa.profissoes?.pocoes?.pontos).toBe(10500);
+  });
   it('tem quatro receitas tradicionais e 50 novas, fabricáveis com recursos reais e obtidas no loot', () => {
     expect(receitasPocoes.size).toBe(54);
     const formulas = new Set<string>();

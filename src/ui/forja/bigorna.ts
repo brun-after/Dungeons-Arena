@@ -2,12 +2,12 @@ import type { ContextoSimulacao } from '../../core/contexto';
 import type { Comando } from '../../core/comandos';
 import type { Bolsa } from '../../entities/entidade';
 import { impedimento, obrasAtivas, plano, selosDeArma } from '../../progression/bigorna';
-import { maestria } from '../../progression/profissoes';
+import { chanceProfissional, maestria } from '../../progression/profissoes';
 import dados from '../../data/obras-forja.json';
 import { acao, elemento as el } from '../menu-acessivel';
 import { iconeDoItem } from '../icones';
 
-export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emitir: (cmd: Comando) => void) {
+export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emitir: (cmd: Comando) => void, selecao: { aberta: boolean; base: string }) {
   const mesa = el('details', 'apoio-menu');
   const m = maestria(b, 'ferraria');
   mesa.append(el('summary', '', 'Bigorna · Ferraria nível ' + String(m.nivel)));
@@ -22,6 +22,8 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
     opt.value = i.invId;
     escolha.append(opt);
   }
+  mesa.open = selecao.aberta;
+  if (selecao.base && b.mochila.some(i => i.invId === selecao.base)) escolha.value = selecao.base;
   const grade = el('div', 'oficios-filo');
   const mostrar = () => {
     grade.replaceChildren();
@@ -39,7 +41,6 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
       const trava = impedimento(b, p);
       const custo = [...p.materiais].map(([id, q]) => String(q) + '× ' + (itens.get(id)?.nome ?? id)).join(' + ');
       const ac = acao(base ? 'Gravar' : 'Forjar', 'bigorna-' + obra, () => {
-        ac.disabled = true;
         emitir({ t: 'trabalharMetal', ...pedido });
       });
       const f = base ? dados.familias[Number(obra.slice(5))] : null;
@@ -47,14 +48,21 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
       ac.disabled = !!trava;
       if (trava) ac.textContent = trava === 'sem_ouro' ? 'Falta ouro' : trava === 'sem_material' ? 'Faltam materiais' : 'Requer grau ' + 'I'.repeat(p.grau);
       card.append(titulo, el('p', '', descricao), el('small', '', custo + ' · ' + String(p.ouro) + ' de ouro'), ac);
+      if (!trava) {
+        const ajuste = b.ajusteMetal === p.item + ':' + (base ?? '');
+        const chance = chanceProfissional(b, 'ferraria', p.grau);
+        const texto = ajuste ? 'Corrigir a têmpera · 100%' : 'Têmpera manual · ' + String(chance) + '%';
+        const manual = acao(texto, 'temperar-' + obra, () => { emitir({ t: 'trabalharMetal', ...pedido, manual: true }); });
+        card.append(manual, el('small', '', 'O modo automático corrige sozinho. Se a têmpera manual falhar, você conserva o ouro e os materiais.'));
+      }
       grade.append(card);
     }
     if (!grade.childElementCount) grade.append(el('p', '', 'Esta arma atingiu o limite de gravações disponíveis.'));
   };
-  escolha.addEventListener('change', mostrar);
+  escolha.addEventListener('change', () => { selecao.base = escolha.selectedIndex ? escolha.value : ''; mostrar(); });
   const filtros = el('div', 'filtros-obras');
   filtros.append(escolha);
   mesa.append(filtros, grade);
-  mesa.addEventListener('toggle', () => { if (mesa.open) mostrar(); });
+  mesa.addEventListener('toggle', () => { if (mesa.isConnected) selecao.aberta = mesa.open; if (mesa.open) mostrar(); });
   pai.append(mesa);
 }
