@@ -1,9 +1,11 @@
-import { investigar, lembrada } from '../../src/progression/ligas';
+import { guardarDisco } from '../../src/combat/tiros-forja';
+import { protecaoDeObra } from '../../src/progression/vestes';
+import { investigar, lembrada, procedimento } from '../../src/progression/ligas';
 import { processarPulsos } from '../../src/combat/pulsos-forja';
 import { lerComando } from '../../src/arena/protocolo';
 import { idEngastado, semEngastes } from '../../src/progression/engaste';
 import { xpDoNivel } from '../../src/progression/profissoes';
-import { bancadaMaisProxima } from '../../src/progression/estacoes';
+import { bancadaMaisProxima, raridadeDaBase } from '../../src/progression/estacoes';
 import { aplicarEfeito } from '../../src/combat/efeitos';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { reacoesDasVestes } from '../../src/combat/vestes';
@@ -12,7 +14,7 @@ import { ticksDe } from '../../src/core/tempo';
 import { ativarItem } from '../../src/combat/ativar-item';
 import { ativasEquipadas } from '../../src/progression/ativas-equipamento';
 import { impactoDaForja } from '../../src/combat/impacto-forja';
-import { familiasDaPeca, plano, trabalharMetal } from '../../src/progression/bigorna';
+import { obrasAtivas, familiasDaPeca, plano, trabalharMetal } from '../../src/progression/bigorna';
 import { linhaDaPeca, idInscrito, obras, chaveObra, vagas } from '../../src/progression/obras-forja';
 import { describe, expect, it } from 'vitest';
 import { criarEstado, clonarEstado } from '../../src/core/estado';
@@ -39,6 +41,145 @@ function cena() {
 }
 
 describe('Bigorna', () => {
+  it('fabrica cada uma das 60 obras na estação com o custo previsto', () => {
+    const mundo = contexto(faseDeTexto(SALA_ABERTA),undefined,'mundo');
+    expect(obrasAtivas).toHaveLength(60);
+    for (const p of obras.values()) {
+      const {s,j,b,out} = cena();
+      b.mochila = [];
+      b.profissoes = { ferraria: { pontos: xpDoNivel(100)*100, trabalhos: { 'obra:f01_1': 1 } } };
+      const raridade = raridadeDaBase(p.grau);
+      if (p.estacao) {
+        j.interacao = null;
+        s.objetos.push(novoObjeto('b','poste_tocha',5,3,{ref:'forja:'+String(p.estacao)}));
+      }
+      if (raridade) {
+        const base = [...CONTEUDO.itens.values()].find(i => i.tipo==='equipamento' && i.raridade===raridade && !i.obra && !i.inscricoes);
+        if (!base) throw Error(p.id);
+        b.mochila.push({invId:'base',itemId:base.id,qtd:1,ref:null});
+      }
+      const tecnica = procedimento(p.id);
+      if (!tecnica) throw Error(p.id);
+      const pedido = {obra:p.id,base:raridade ? 'base' : null,manual:true as const,tecnica};
+      const r = plano(b,mundo,pedido);
+      if (!r) throw Error(p.id);
+      b.ouro = r.ouro;
+      for (const [itemId,qtd] of r.materiais) {
+        expect(CONTEUDO.itens.has(itemId),itemId).toBe(true);
+        b.mochila.push({itemId,qtd,ref:null,invId:itemId});
+      }
+      const tentar = () => trabalharMetal(s,mundo,j,pedido,out);
+      expect(tentar() || tentar(),p.id).toBe(true);
+      expect(b.ouro,p.id).toBe(0);
+      expect(b.mochila,p.id).toMatchObject([{itemId:chaveObra(p.id),qtd:1}]);
+      expect(lembrada(b,p.id),p.id).toBe(true);
+    }
+  });
+
+  it.each(['F07','F14','F20','F23','F27','F31','F35','F36','F38','F53'])('usa a ativa de %s e respeita a recarga', obra => {
+    const {s,j,b,out} = cena();
+    j.interacao = null;
+    j.olhando = 'E';
+    const itemId = chaveObra(obra);
+    const slot = CONTEUDO.itens.get(itemId)?.slotPadrao;
+    if (!slot) throw Error(obra);
+    b.equipamento[slot] = {invId:'x',itemId,ref:null,qtd:1};
+    const poder = ativasEquipadas(j,ctx)[0];
+    if (!poder) throw Error(obra);
+    const ativar = () => ativarItem(s,ctx,j,poder.id,out);
+    if (obra==='F20') {
+      expect(ativar()).toBe(false);
+      for (let i=0;i<4;i++) guardarDisco({s,ctx,out},j);
+      expect(j.guardia?.discos).toHaveLength(3);
+    }
+    expect(ativar()).toBe(true);
+    expect(ativar()).toBe(false);
+    if (obra==='F20') expect(s.pulsosForja).toHaveLength(3);
+    if (obra==='F36') expect(j.guardia?.parede?.pontos).toHaveLength(5);
+    if (obra==='F23' || obra==='F53') expect(j.guardia?.isca).toBeTruthy();
+    if (obra==='F35') {
+      s.tick = ticksDe(1000);
+      reacoesDasVestes(s,ctx,out,out.length);
+      expect(j.guardia?.isca).toBeTruthy();
+    }
+  });
+  it('retorna sem desfazer dano, mana ou recarga e impede uma segunda viagem', () => {
+    const { s,j,b,out } = cena();
+    j.interacao = null;
+    b.equipamento.anel = { invId:'a', itemId:'obra_f57', ref:null, qtd:1 };
+    const voltar = () => ativarItem(s,ctx,j,'poder_57',out);
+    expect(voltar()).toBe(true);
+    expect(voltar()).toBe(false);
+    j.x = 10;
+    expect(voltar()).toBe(false);
+    j.x = 8;
+    j.hp = 7;
+    j.mana = 3;
+    expect(voltar()).toBe(true);
+    expect([j.x,j.y,j.hp,j.mana]).toEqual([3,3,7,3]);
+    expect(voltar()).toBe(false);
+    s.tick += ticksDe(31000);
+    expect(voltar()).toBe(true);
+    s.tick += ticksDe(4100);
+    j.x = 6;
+    expect(voltar()).toBe(false);
+    expect(j.x).toBe(6);
+  });
+  it('compartilha apenas cura efetiva e encerra o pacto após quatro segundos', () => {
+    const { s,j,b,out } = cena();
+    j.interacao = null;
+    const a = cena().j;
+    a.id = 'aliado';
+    a.x = 8;
+    a.hp = 1;
+    s.entidades.push(a);
+    b.equipamento.amuleto = { invId:'a', itemId:'obra_f59', ref:null, qtd:1 };
+    j.alvoSelecionado = a.id;
+    const ligar = () => ativarItem(s,ctx,j,'poder_59',out);
+    expect(ligar()).toBe(false);
+    a.x = 6;
+    expect(ligar()).toBe(true);
+    const curar = (cura: number) => { reacoesDasVestes(s,ctx,[{ t:'efeitoResultado', tick:s.tick, alvoId:j.id, origemId:j.id, tipo:'cura', dano:0, mana:0, cura }],0); };
+    curar(0);
+    expect(a.hp).toBe(1);
+    curar(9);
+    expect(a.hp).toBe(4);
+    s.tick += ticksDe(4100);
+    curar(9);
+    expect(a.hp).toBe(4);
+  });
+  it('desperta a couraça ao perder um quarto da vida em cinco segundos e só protege a frente', () => {
+    const { s,j,b,out } = cena();
+    j.olhando = 'E';
+    b.equipamento.corpo = { invId:'a',itemId:'obra_f42',ref:null,qtd:1 };
+    const modelo = CONTEUDO.presets.get('goblin');
+    if (!modelo) throw Error();
+    const a = criarInimigo(modelo,'a',6,3,ctx.balance);
+    s.entidades.push(a);
+    j.hpMax = 100;
+    const golpe: EventoSimulacao = { t:'impacto',tick:0,acaoId:1,fonteId:a.id,alvoId:j.id,habilidadeId:a.ataqueBasico,
+      chave:'teste',dano:13,cura:0,d20:10,mult:1,falha:false,critico:false,imune:false,indice:0,sinergias:[] };
+    const acertar = () => { out.push(golpe); reacoesDasVestes(s,ctx,out,out.length-1); };
+    const protecao = () => protecaoDeObra(ctx,j,a,s.tick);
+    acertar();
+    s.tick += ticksDe(5100);
+    acertar();
+    expect(protecao()).toBe(0);
+    acertar();
+    expect(protecao()).toBe(25);
+    a.x = 1;
+    expect(protecao()).toBe(0);
+    a.x = 6;
+    s.tick += ticksDe(4100);
+    expect(protecao()).toBe(0);
+  });
+  it('todas as obras abertas têm uma sequência descoberta sem colisão', () => {
+    for (const id of obrasAtivas) {
+      const [liga,componente,passos] = procedimento(id)?.split('.') ?? [];
+      if (!liga || !componente || !passos) throw Error(id);
+      expect(investigar(liga,componente,passos).id,id).toBe(id);
+    }
+  });
   it.each(['F02','F04','F05','F06','F08','F15','F22','F26'])('carrega e resolve a obra %s', obra => {
     const { b, s, j, out } = cena();
     const modelo = CONTEUDO.presets.get('goblin');

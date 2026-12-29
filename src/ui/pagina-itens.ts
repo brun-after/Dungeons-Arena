@@ -73,8 +73,9 @@ export function paginaDeItens(barra: HTMLElement, ctx: ContextoSimulacao, emitir
     }
     if (!itens) return;
     for (const { b, texto, id, nome } of botoes) {
-      const restante = Math.ceil(((j.recargasItens?.[id] ?? 0) - tick) * DT_MS / 1000);
-      const rotulo = restante > 0 ? String(restante) + 's' : nome;
+      const voltar = id === 'poder_57' && (j.guardia?.marca?.ate ?? 0) > tick;
+      const restante = voltar ? 0 : Math.ceil(((j.recargasItens?.[id] ?? 0) - tick) * DT_MS / 1000);
+      const rotulo = voltar ? 'Voltar' : restante > 0 ? String(restante) + 's' : nome;
       if (texto.textContent !== rotulo) texto.textContent = rotulo;
       if (b.disabled !== (restante > 0)) b.disabled = restante > 0;
     }

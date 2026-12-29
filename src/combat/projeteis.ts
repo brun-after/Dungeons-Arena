@@ -1,3 +1,4 @@
+import { armaDoTiro, bloquearTiro, defesaAtiva, guardarDisco, rebater, tiroEmCampo } from './tiros-forja';
 import { interceptarMarcial } from './guerreiro/campos';
 import { atravessarCampos, camposDeTiro, freioDoTiro } from './artifice/defesa';
 import { impactoDaPonta } from './flechas';
@@ -178,6 +179,8 @@ function corrigirRumo(p: Projetil, alvo: Entidade): void {
 
 export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number): void {
   const restantes: Projetil[] = [];
+  const comArmas = estado.projeteis.length && estado.entidades.some(e => e.bolsa?.equipamento.arma_principal?.itemId.includes('obra_'));
+  const defesas = estado.projeteis.length && estado.entidades.some(defesaAtiva) ? estado.entidades.filter(defesaAtiva) : null;
   const campos = camposDeTiro(estado, ctx); // Marco 63 (D-239): o ruído, os domos e as lentes do Artífice.
   const espelhos = espelhosNoAr(estado); // D-251: a Linha do Espelho do Arqueiro.
   // Os criados no meio do passo (ricochetes, o irmão do divisor, os estilhaços) entram no fim e andam no mesmo tick.
@@ -187,6 +190,16 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     let distancia = (p.velocidade * dtMs * (campos ? freioDoTiro(estado, ctx, campos, p) : 1)) / 1000;
     let interceptacao: { interceptadoPor: string; defesa?: string } | undefined;
     let fim: 'acertou' | 'parede' | 'expirou' | null = null;
+    const portador = comArmas ? buscarEntidade(estado,p.donoId) : undefined;
+    const obra = portador && armaDoTiro(ctx,portador,p);
+    if (obra === 'F31' && portador?.guardia?.satelite && !p.ativouObra) {
+      p.ativouObra = true;
+      const sat = portador.guardia.satelite;
+      if (sat.ate>estado.tick) {
+        portador.guardia.satelite = {...sat,par:!sat.par};
+        if (sat.par) { p.x = sat.x; p.y = sat.y; p.restante = Math.min(4,p.restante); }
+      }
+    }
     const original = resolverHabilidade(ctx, p.chave);
     const resolvida = original && p.efeitosDoCombo ? { ...original, efeitos: p.efeitosDoCombo } : original;
     const base = resolvida && p.magico ? { ...resolvida, tipoAtaque: 'magico' as const } : resolvida;
@@ -221,6 +234,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       const cx = Math.round(p.x);
       const cy = Math.round(p.y);
       const subiuDemais = !tiroPassaEntre(ctx.fase, antes, { x: cx, y: cy });
+      const anterior = antes;
       antes = { x: cx, y: cy };
       // O bumerangue volta à mão por cima de tudo; a tabela quica.
       // D-194: a parábola no alto, a queda e a coluna passam por cima das paredes.
@@ -235,6 +249,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       }
       const muralha = muralhaPara(estado, ctx, cx, cy, buscarEntidade(estado, p.donoId));
       if (p.var?.fase !== 'volta' && !passaPorCima(p) && (!atravessavelPorTiro(ctx.fase, cx, cy) || muralha || subiuDemais)) {
+        if (portador && obra==='F18' && !muralha && !subiuDemais && rebater({s:estado,ctx, out:saida},portador,p,anterior)) continue;
         // D-239: a parede do construto sente o tiro.
         if (muralha?.construto && hab) ferirParede(estado, ctx, p, hab, muralha.construto, saida);
         if (variacao && naParede(estado, ctx, p, variacao, ultimoPasso, saida)) {
@@ -248,6 +263,11 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       // Marco 24 (D-095): o tiro cheio do Arqueiro deixa fogo e cura aliados no caminho, conforme a sintonia.
       if (p.carregado) noCaminhoDoTiroCheio(estado, ctx, p, cx, cy, saida);
       const noAr = (!!variacao && aindaNoAr(p, variacao)) || noArDaEntrega(ctx, p, hab);
+      if (portador && (obra==='F07' || obra==='F17')) tiroEmCampo(estado,ctx,portador,obra,p,cx,cy,saida);
+      if (defesas && !noAr && hab && !hab.tags.includes('ultimate') && !p.traz && p.var?.fase!=='volta') {
+        const bloqueou = bloquearTiro({s:estado,ctx,out:saida},defesas,p,cx,cy);
+        if (bloqueou) { interceptacao={interceptadoPor:bloqueou}; fim='parede'; break; }
+      }
       const barreiraMarcial = !noAr && barreiras && barreiras.length && interceptarMarcial(estado,ctx,saida,p,cx,cy,barreiras);
       if (barreiraMarcial) {
         interceptacao={interceptadoPor:barreiraMarcial.id};
@@ -332,6 +352,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         break;
       }
       if (variacao && guiar(estado, ctx, p, variacao, SUBPASSO) === 'chegou') {
+        if (obra==='F20' && portador) guardarDisco({s:estado,ctx,out:saida},portador);
         aoChegarNaMao(estado, ctx, p, hab, saida);
         fim = 'expirou';
         break;

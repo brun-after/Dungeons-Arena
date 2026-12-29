@@ -10,7 +10,7 @@ type Ficha = { nome: string; grupo: string; slot?: number; linhas: string[] };
 function paginas(b: Bolsa): Ficha[][] {
   const pecas = dados.pecas.map(p => ({
     nome: p.nome, grupo: (obrasAtivas.includes(p.id) ? 'Na bigorna · ' : 'Em preparação · ') + p.categoria + ' · ' + (romano[p.grau - 1] ?? '') + ' · ' + p.tipo + (p.recarga ? ' · ' + String(p.recarga) + ' s' : ''), slot: p.slot,
-    linhas: [p.efeito, p.visual, segredos.includes(p.id) && !lembrada(b,p.id) ? 'Técnica secreta · Experimente uma liga na bigorna.' : p.receita, dados.estacoes[p.estacao - 1]?.nome ?? 'Ferraria da vila', p.desafio + ' · ' + p.evolucao],
+    linhas: [p.efeito, p.visual, segredos.includes(p.id) && !lembrada(b,p.id) ? 'Técnica secreta · Experimente uma liga na bigorna.' : p.receita, dados.estacoes[p.estacao - 1]?.nome ?? 'Ferraria da vila', 'Evolução em preparação · ' + p.desafio + ' · ' + p.evolucao],
   }));
   const familias = dados.familias.flatMap((f, i) => f.encantos.map((c, slot) => ({
     nome: c.nome, grupo: f.nome + ' · ' + (dados.slots[slot] ?? '') + ' · ' + (limites[slot]?.[i] ? 'Até grau ' + (romano[limites[slot][i] - 1] ?? '') : 'Em preparação'), slot,

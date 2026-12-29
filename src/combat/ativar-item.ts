@@ -1,3 +1,7 @@
+import { campoDeItem, lancarCampo } from './campos-forja';
+import { varrer } from './vigia-forja';
+import { memoria } from './memoria-obra';
+import { ativaDeApoio } from './guardioes';
 import { agendar, soltarPoder } from './pulsos-forja';
 import type { Entidade } from '../entities/entidade';
 import { vivo } from '../entities/entidade';
@@ -21,11 +25,23 @@ const dist = (a: Entidade, b: Entidade) => Math.max(Math.abs(a.x - b.x), Math.ab
 
 /** Só o id do poder cruza a rede. A direção, os alvos e a recarga são determinados pelo servidor. */
 export function ativarItem(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, id: string, out: EventoSimulacao[]) {
-  if (!vivo(j) || j.acao || j.interacao || !j.bolsa || acaoBloqueada(j, s.tick, 'magico') || (j.recargasItens?.[id] ?? 0) > s.tick) return false;
+  if (!vivo(j) || j.acao || j.interacao || !j.bolsa || acaoBloqueada(j, s.tick, 'magico') || (id !== 'poder_57' && (j.recargasItens?.[id] ?? 0) > s.tick)) return false;
   const poder = ativasEquipadas(j, ctx).find(p => p.id === id);
   if (!poder) return false;
   const alvo = j.alvoSelecionado ? buscarEntidade(s, j.alvoSelecionado) : undefined;
   const f = poder.familia;
+  if (campoDeItem(f)) {
+    if (!lancarCampo({s,ctx,out},j,alvo,f,rumos[j.olhando ?? 'S'])) return false;
+    (j.recargasItens ??= {})[id] = s.tick+ticksDe(poder.recarga);
+    return true;
+  }
+  if (f === 38) {
+    memoria(j).varredura = s.tick+ticksDe(3000);
+    varrer({s,ctx,out},j);
+    (j.recargasItens ??= {})[id] = s.tick+ticksDe(poder.recarga);
+    return true;
+  }
+  if (f === 57 || f === 59) return ativaDeApoio({s,ctx,out},j,alvo,f,poder.recarga);
   const marca = f === 1 ? 'resfriado' : f === 2 ? 'eletrizado' : f === 3 ? 'envenenado' : 'sangrando';
   const candidatos = s.entidades.filter(e => e !== j && vivo(e) && dist(j, e) <= 6 && podeFerir(j, e, ctx.modo) && tiroLivre(s, ctx, j, e));
   const pontos: { x: number; y: number }[] = [];

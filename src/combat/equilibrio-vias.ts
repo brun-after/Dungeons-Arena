@@ -1,3 +1,4 @@
+import { protecaoDeObra } from '../progression/vestes';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import { AJUSTES_DUPLAS, AJUSTES_VIAS } from '../progression/ajustes-vias';
@@ -16,7 +17,7 @@ export function ajustarGolpe(ctx: ContextoSimulacao, fonte: Entidade | null | un
   const ofensiva = postura(fonte, tick);
   const defensiva = postura(alvo, tick);
   const ataque = ofensiva?.dano ?? 0;
-  const defesa = defensiva?.protecao ?? 0;
+  const defesa = (defensiva?.protecao ?? 0) + (alvo.guardia ? protecaoDeObra(ctx,alvo,fonte,tick) : 0);
   const dano = valor * (1 + ataque / 100) * (1 - defesa / 100);
   const chefe = alvo.arquetipo === 'boss';
   if (!fonte.bolsa || (!chefe && !alvo.bolsa) || Math.abs(fonte.nivel - alvo.nivel) >= 10) return Math.round(dano);

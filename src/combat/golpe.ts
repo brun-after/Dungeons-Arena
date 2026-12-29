@@ -1,3 +1,4 @@
+import { defenderComSentinela } from './vigia-forja';
 import { impactoDaForja } from './impacto-forja';
 import { desviarDano } from './artifice/defesa';
 import { aoAcertarTecnomagia, forcaNoAlvo } from './artifice/golpes';
@@ -290,6 +291,7 @@ export function aplicarImpacto(
       antesDoEscudo = entrada;
     }
     // 22/12/2026. Só o excedente da última placa chega aos escudos e à vida.
+    if (antesDoEscudo>0 && alvo.guardia?.sentinelas && defenderComSentinela(estado,ctx,alvo,saida)) return { interceptadoPor: alvo.id, defesa: 'obra_f39' };
     const recebidoPelasPlacas = antesDoEscudo;
     if (antesDoEscudo > 0 && alvo.fortaleza && impacto.projetil && hab.politicaImpacto === 'projetil') {
       const habilidadeId = alvo.fortaleza.habilidadeId;
@@ -429,7 +431,7 @@ export function aplicarImpacto(
   const curaBasicoPct = conjurador?.bolsa ? (ctx.balance.recursos.curaBasicoPorClassePct[conjurador.bolsa.classeId] ?? 0) : 0;
   const basicoQueFere = !!conjurador && vivo(conjurador) && conjurador !== alvo && ehBasico(conjurador, hab.id) && dano > 0 && podeFerir(conjurador, alvo, ctx.modo);
   // Marco 21 (D-088): o básico que fere enche a fúria do Guerreiro (antes da cura, que já dobra no golpe que a enche).
-  if (conjurador && basicoQueFere && conjurador.bolsa) impactoDaForja(estado, ctx, conjurador, alvo, hab.id, saida);
+  if (conjurador && basicoQueFere && conjurador.bolsa) impactoDaForja(estado, ctx, conjurador, alvo, hab.id, saida, Math.min(hpAntes,dano));
   if (conjurador && basicoQueFere && acumularFuria(ctx, conjurador, estado.tick)) encherFuria(estado, ctx, conjurador, origem, saida);
   // Marco 24 (D-095): com a sintonia técnica, as gerais técnicas que ferem também enchem.
   const furiaGeral = conjurador && !basicoQueFere && dano > 0 && conjurador !== alvo && podeFerir(conjurador, alvo, ctx.modo) ? furiaDaGeral(ctx, conjurador, hab, estado.tick) : 0;

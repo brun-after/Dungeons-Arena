@@ -51,6 +51,7 @@ export function processarAmbientes(estado: EstadoJogo, ctx: ContextoSimulacao, s
       if (a.tipo === 'luz_sagrada') e.efeitos = e.efeitos.filter((f) => f.tipo !== 'envenenado');
       // Marco 25 (25/10/2026, D-100): o afim absorve a área do próprio elemento — cura em vez do efeito.
       const afim = e.afinidade !== undefined && e.afinidade.elemento === ELEMENTO_DO_AMBIENTE[a.tipo];
+      if (!afim && a.tipo === 'lama' && e.bolsa?.equipamento.pes?.itemId.includes('obra_f49')) continue;
       const efeito = afim ? construirEfeito('cura', { valor: b.curaAfim }) : efeitoDaArea(a.tipo, b, ctx.balance.terrenos);
       aplicarEfeito(estado, ctx, e, efeito, { id: DONO_FASE, x: a.x, y: a.y }, null, saida);
     }

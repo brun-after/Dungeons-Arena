@@ -189,9 +189,12 @@ export function largarItem(
   ref: string | null = null,
   prazoMs?: number,
   permitirSobreposicao = false,
+  autorDoDrop?: string,
 ): boolean {
   if (!permitirSobreposicao && ocupada(estado, x, y)) return false;
-  estado.objetos.push(novoObjeto(objetoId, 'item', x, y, { valor: qtd, itemId, ref, largadoTick: estado.tick, ...(prazoMs !== undefined && { prazoMs }) }));
+  const item = novoObjeto(objetoId, 'item', x, y, { valor: qtd, itemId, ref, largadoTick: estado.tick, ...(prazoMs !== undefined && { prazoMs }) });
+  if (autorDoDrop) item.autorDoDrop = autorDoDrop;
+  estado.objetos.push(item);
   saida.push({ t: 'objetoSurgiu', tick: estado.tick, objetoId, tipo: 'item', x, y });
   return true;
 }

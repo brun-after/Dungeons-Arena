@@ -14,7 +14,7 @@ import { ferreiroAberto } from './moldes';
 import { chaveObra, custoDaObra, idInscrito, linhaDaPeca, obras, suporte } from './obras-forja';
 import { chanceProfissional, concluirTrabalho, maestria } from './profissoes';
 
-export const obrasAtivas = [...segredos, 'F01', 'F33', 'F40', 'F47', 'F52', 'F19', 'F48', 'F51', 'F03', 'F10', 'F45', 'F02','F04','F05','F06','F08','F15','F22','F26'];
+export const obrasAtivas = dados.pecas.map(p => p.id);
 export const selosDeArma = dados.familias.map((_, i) => i);
 export const limites: Record<number, number>[] = [
   Object.fromEntries(selosDeArma.map(n => [n, 5])),
@@ -39,6 +39,14 @@ export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano 
       const base = inv && ctx.conteudo.itens.get(inv.itemId);
       if (!base || base.tipo !== 'equipamento' || base.raridade !== raridade || base.obra || base.inscricoes || semEngastes(base.id).materiais.length) return null;
     } else if (pedido.base !== null) return null;
+    if (p.id === 'F04') {
+      somar('minerio_obsidiana',12);
+      somar('nucleo_igneo',2);
+      somar(p.ingrediente,1);
+      somar('sal_de_fenda',3);
+      somar('pocao_eclipse',1);
+      return { item: chaveObra(p.id), grau:p.grau, ouro:5000, materiais };
+    }
     somar(p.ingrediente, p.grau >= 4 ? 2 : 1);
     somar(suporte[p.grau - 1] ?? '', p.grau + 1);
     return { item: chaveObra(p.id), grau: p.grau, ouro: custoDaObra[p.grau - 1] ?? 0, materiais };
