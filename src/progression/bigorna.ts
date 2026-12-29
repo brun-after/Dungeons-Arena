@@ -13,9 +13,9 @@ import { ferreiroAberto } from './moldes';
 import { chaveObra, custoDaObra, idInscrito, linhaDaPeca, obras, suporte } from './obras-forja';
 import { chanceProfissional, concluirTrabalho, maestria } from './profissoes';
 
-export const obrasAtivas = ['F01', 'F33', 'F40', 'F47', 'F52', 'F19', 'F48', 'F51'];
-export const selosDeArma = [0, 1, 2, 3, 9];
-const limites: Record<number, number>[] = [
+export const obrasAtivas = ['F01', 'F33', 'F40', 'F47', 'F52', 'F19', 'F48', 'F51', 'F03', 'F10', 'F45'];
+export const selosDeArma = dados.familias.map((_, i) => i);
+export const limites: Record<number, number>[] = [
   Object.fromEntries(selosDeArma.map(n => [n, 5])),
   { 1: 1, 4: 1 }, { 14: 1 }, { 0: 1, 1: 2, 3: 1, 8: 1, 9: 1 }, { 8: 2 },
   { 9: 1, 13: 1 }, { 5: 1 }, { 1: 2 }, { 4: 2 }, { 1: 1, 3: 1, 12: 1 },

@@ -1,3 +1,5 @@
+import { processarPulsos } from '../../src/combat/pulsos-forja';
+import { lerComando } from '../../src/arena/protocolo';
 import { idEngastado, semEngastes } from '../../src/progression/engaste';
 import { xpDoNivel } from '../../src/progression/profissoes';
 import { bancadaMaisProxima } from '../../src/progression/estacoes';
@@ -12,7 +14,7 @@ import { impactoDaForja } from '../../src/combat/impacto-forja';
 import { familiasDaPeca, plano, trabalharMetal } from '../../src/progression/bigorna';
 import { linhaDaPeca, idInscrito, obras, chaveObra, vagas } from '../../src/progression/obras-forja';
 import { describe, expect, it } from 'vitest';
-import { criarEstado } from '../../src/core/estado';
+import { criarEstado, clonarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { criarJogador, criarInimigo } from '../../src/entities/fabrica';
 import { novoObjeto } from '../../src/world/objeto-novo';
@@ -36,6 +38,72 @@ function cena() {
 }
 
 describe('Bigorna', () => {
+  it('executa as dezesseis ativas de arma, controla recarga e encerra os pulsos', () => {
+    for (let familia = 0; familia < 16; familia++) {
+      const { s, j, b, out } = cena();
+      j.interacao = null;
+      const g = CONTEUDO.presets.get('goblin');
+      if (!g) throw Error();
+      const a = criarInimigo(g, 'a', 6, 3, ctx.balance);
+      s.entidades.push(a);
+      a.hp = a.hpMax = 500;
+      j.alvoSelecionado = a.id;
+      const itemId = idInscrito('espada_curta', [{ familia, grau: 5 }]);
+      b.equipamento.arma_principal = { invId: 'm', itemId, ref: null, qtd: 1 };
+      const poder = 'poder_' + String(familia);
+      for (let i = 0; i < 3; i++) impactoDaForja(s, ctx, j, a, j.ataqueBasico, out);
+      expect(ativarItem(s, ctx, j, poder, out), poder).toBe(true);
+      expect(ativarItem(s, ctx, j, poder, out), poder).toBe(false);
+      expect(out.some(ev => ev.t === 'poderItem' && ev.familia === familia), poder).toBe(true);
+      const copia = clonarEstado(s);
+      const antes = JSON.stringify(copia.pulsosForja);
+      s.tick += ticksDe(5000);
+      processarPulsos(s, ctx, out);
+      expect(s.pulsosForja).toBeUndefined();
+      expect(JSON.stringify(copia.pulsosForja)).toBe(antes);
+    }
+  });
+
+  it('agenda a reação tripla uma vez e mantém a ordem das três fases', () => {
+    const { s, j, b, out } = cena();
+    const g = CONTEUDO.presets.get('goblin');
+    if (!g) throw Error();
+    const a = criarInimigo(g, 'a', 5, 3, ctx.balance);
+    s.entidades.push(a);
+    const itemId = idInscrito('obra_f04', [0,1,2].map((familia, i) => ({ familia, grau: i ? 2 : 5 })));
+    b.equipamento.arma_principal = { invId: 'm', itemId, ref: null, qtd: 1 };
+    for (let i = 0; i < 2; i++) impactoDaForja(s, ctx, j, a, j.ataqueBasico, out);
+    expect(s.pulsosForja?.map(p => p.familia)).toEqual([0, 1, 2]);
+    processarPulsos(s, ctx, out);
+    expect(s.pulsosForja?.map(p => p.familia)).toEqual([1, 2]);
+    s.tick += ticksDe(1000);
+    processarPulsos(s, ctx, out);
+    expect(s.pulsosForja).toBeUndefined();
+  });
+
+  it('as lascas miram a posição do portador no retorno e cancelam ao morrer', () => {
+    const { s, j, b, out } = cena();
+    j.interacao = null;
+    j.olhando = 'E';
+    b.equipamento.arma_principal = { invId: 'm', itemId: 'obra_f03', ref: null, qtd: 1 };
+    const cmd = { t: 'ativarItem', poder: 'poder_103' };
+    expect(lerComando(cmd)).toEqual(cmd);
+    expect(ativarItem(s, ctx, j, cmd.poder, out)).toBe(true);
+    expect(s.pulsosForja).toHaveLength(3);
+    const copia = clonarEstado(s);
+    const dono = copia.entidades[0];
+    if (!dono) throw Error();
+    dono.morto = true;
+    copia.tick += ticksDe(1000);
+    const eventos: EventoSimulacao[] = [];
+    processarPulsos(copia, ctx, eventos);
+    expect(eventos).toEqual([]);
+    j.y = 4;
+    s.tick = copia.tick;
+    processarPulsos(s, ctx, eventos);
+    expect(eventos).toHaveLength(3);
+    expect(eventos.every(e => e.t === 'poderItem' && e.pontos.at(-1)?.y === 4)).toBe(true);
+  });
   it('mantém os engastes por fora da inscrição nas duas ordens de criação', () => {
     const { b } = cena();
     const base = 'couraca_de_obsidiana';

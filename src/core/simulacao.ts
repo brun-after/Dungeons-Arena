@@ -1,3 +1,4 @@
+import { processarPulsos } from '../combat/pulsos-forja';
 import { reacoesDasVestes } from '../combat/vestes';
 import { ativarItem } from '../combat/ativar-item';
 import { processarFlechasCravadas } from '../combat/flechas-impacto';
@@ -141,6 +142,7 @@ export function simular(
   processarEncantos(estado, ctx, saida);
   // Marco 49 (21/11/2026, D-194): a rajada e o feixe pulsam.
   processarCanais(estado, ctx, saida);
+  if (estado.pulsosForja) processarPulsos(estado, ctx, saida);
   if (estado.supernovas) processarSupernovas(estado, ctx, saida);
   moverProjeteis(estado, ctx, saida, dtMs);
   if (estado.flechasCravadas) processarFlechasCravadas(estado, ctx, saida);

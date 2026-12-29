@@ -22,6 +22,7 @@ import type { SistemaParticulas } from './particulas';
 import { PRESETS_ELEMENTOS } from './presets-elementos';
 import type { NomePreset } from './presets-particula';
 
+const CORES_DA_FORJA = [0xff7935,0x91eeff,0xffe786,0x92db59,0xe3ba88,0xc8ffee,0xb589ec,0xffed93,0xe69fff,0xd22c45,0x92cfff,0xc5a0ff,0xff6642,0x62db8d,0xf1b85a,0x9289ff];
 const COR_ACO = 0xe8ecf2;
 const INTERVALO_GIRO_MS = 40;
 /** O giro segue soltando vento um pouco depois do lançamento (o corpo ainda roda). */
@@ -94,11 +95,11 @@ export class EfeitosDeArma {
         for (const q of ev.pontos) p.emitir(ev.familia === 19 ? 'golpe_faiscas' : 'vento_giro', q.x, q.y, ev.familia === 48 ? 0xc086ff : 0x91f4ff, undefined, { x: q.x - ev.x, y: q.y - ev.y });
         return;
       }
-      const cor = ev.familia === 0 ? 0xff7935 : ev.familia === 1 ? 0x91eeff : ev.familia === 2 ? 0xffe786 : ev.familia === 3 ? 0x92db59 : ev.familia === 4 ? 0xe3ba88 : 0xd22c45;
+      const cor = CORES_DA_FORJA[ev.familia] ?? COR_ACO;
       for (const alvo of ev.pontos) {
         const direcao = { x: alvo.x - ev.x, y: alvo.y - ev.y };
         p.emitir(ev.familia === 9 ? 'golpe_corte' : ev.familia === 0 ? 'vento_giro' : 'golpe_faiscas', alvo.x, alvo.y, cor, undefined, direcao);
-        if (ev.familia === 4) continue;
+        if (ev.familia >= 4 && ev.familia !== 9) continue;
         p.emitir(presetDeImpacto(ev.familia === 1 ? 'gelo' : ev.familia === 2 ? 'raio' : ev.familia === 3 ? 'veneno' : 'fogo'), alvo.x, alvo.y, cor);
       }
     });

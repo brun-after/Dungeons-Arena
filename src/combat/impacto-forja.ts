@@ -1,3 +1,4 @@
+import { marcaNoBasico, ressoar } from './selos-arma';
 import { tiroLivre } from './linha-de-tiro';
 import type { Entidade } from '../entities/entidade';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -33,6 +34,10 @@ export function impactoDaForja(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidad
   }
   if (!p.inscricoes) return;
   for (const { familia, grau } of p.inscricoes) {
+    if (familia >= 4 && familia !== 9) {
+      marcaNoBasico(s, ctx, j, alvo, mesma ? anterior : undefined, acertos, { familia, grau }, saida);
+      continue;
+    }
     const segundo = grau >= 2;
     const efeito = familia === 0 && acertos % 3 === 0 ? construirEfeito('queimando', { valor: segundo ? 3 : 1, duracaoMs: 2500 })
       : familia === 1 ? construirEfeito('resfriado', { pct: 10, duracaoMs: segundo && acertos % 2 === 0 ? 1800 : 900 })
@@ -61,4 +66,5 @@ export function impactoDaForja(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidad
       if (--limite <= 0) break;
     }
   }
+  ressoar(s, ctx, j, alvo, p.inscricoes, saida);
 }
