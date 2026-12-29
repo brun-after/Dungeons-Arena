@@ -108,9 +108,9 @@ describe('Maestria de Classe', () => {
     for (let i = 0; i < 2; i++) aplicarImpacto(s, ctx, alvo, { fonte, hab, acaoId: 1, indice: i }, out);
     expect(out.filter(ev => ev.t === 'seloMaestria')).toHaveLength(1);
     expect(e.efeitos.map(f => f.tipo)).toContain('escudo');
-    expect(alvo.efeitos.map(f => f.tipo)).toEqual(expect.arrayContaining(['sangrando', 'exposto']));
-    // O crítico físico também sangra por conta própria. Exposição vem apenas da lendária.
-    expect(out.filter(ev => ev.t === 'efeitoAplicado' && ev.tipo === 'exposto')).toHaveLength(1);
+    expect(alvo.efeitos.map(f => f.tipo)).toEqual(expect.arrayContaining(['sangrando', 'consagrado']));
+    // O crítico físico também sangra por conta própria. Consagração vem apenas da lendária.
+    expect(out.filter(ev => ev.t === 'efeitoAplicado' && ev.tipo === 'consagrado')).toHaveLength(1);
     alvo.efeitos = [];
     efeitosDeMaestria(s, ctx, e, c.id, out, alvo);
     expect(alvo.efeitos.find(f => f.tipo === 'sangrando')?.valor).toBe(12);

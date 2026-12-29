@@ -6,7 +6,7 @@
   "forma_tatu": {"nome":"Couraça Sísmica","traco":5,"escolhas":[["sangrar","cegar","debilitar"],["firme","multiplo","cura"],["agilidade","fantasma","inspirar"]],"lendaria":["atolar","baluarte"]},
   "forma_revoada": {"nome":"Eclipse Alado","traco":6,"escolhas":[["atolar","definhar","consagrar"],["fantasma","regenerar","ritmo"],["multiplo","limpeza","baluarte"]],"lendaria":["debilitar","marcha"]},
   "forma_cervo": {"nome":"Santuário da Mata","traco":7,"escolhas":[["baluarte","renovo","cadencia"],["fantasma","firme","alcance"],["multiplo","purificar","critico"]],"lendaria":["inspirar","socorro"]},
-  "redemoinho": {"nome":"Furacão de Aço","traco":1,"escolhas":[["sangrar","atolar","debilitar"],["agilidade","fantasma","ritmo"],["cura","inspirar","multiplo"]],"lendaria":["expor","barreira"]},
+  "redemoinho": {"nome":"Furacão de Aço","traco":1,"escolhas":[["sangrar","atolar","debilitar"],["agilidade","fantasma","ritmo"],["cura","inspirar","multiplo"]],"lendaria":["consagrar","barreira"]},
   "investida_de_escudo": {"nome":"Aríete de Filo","traco":2,"escolhas":[["marcar","cegar","expor"],["multiplo","purificar","cura"],["agilidade","regenerar","ritmo"]],"lendaria":["debilitar","barreira"]},
   "brado": {"nome":"Voz dos Ancestrais","traco":3,"escolhas":[["cadencia","marcha","renovo"],["fantasma","cura","critico"],["multiplo","alcance","purificar"]],"lendaria":["baluarte","firmeza"],"apoio":"baluarte"},
   "lamina_em_brasa": {"nome":"Fornalha de Guerra","traco":4,"escolhas":[["sangrar","expor","definhar"],["agilidade","barreira","critico"],["regenerar","multiplo","fantasma"]],"lendaria":["marcar","cadencia"]},

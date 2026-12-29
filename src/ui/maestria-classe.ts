@@ -2,7 +2,7 @@ import type { Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import { termos, textos as t } from '../i18n/maestria-classe';
-import { bonusMaestria, daMaestria, duracaoMaestria, maestrias, nivelLendario, opcoesValidas, type EfeitoMaestria } from '../progression/maestria-classe';
+import { bonusMaestria, daMaestria, duracaoMaestria, inicioMaestria, maestrias, nivelLendario, opcoesValidas, type EfeitoMaestria } from '../progression/maestria-classe';
 import './maestria-classe.css';
 
 function criar<K extends keyof HTMLElementTagNameMap>(tag: K, texto = '') {
@@ -37,8 +37,8 @@ export function painelMaestria(ctx: ContextoSimulacao, e: Entidade, id: string, 
   const painel = criar('section');
   painel.className = 'maestria-classe';
   const topo = criar('h4', t.titulo);
-  const tipo = ficha.escolhas[0].includes('integridade') ? t.peca : t.potencia;
-  topo.append(criar('span', bonus ? '+' + numero(bonus) + '%' + tipo : t.antes + r.curva[0][0]));
+  const tipo = ficha.escolhas[0]?.includes('integridade') ? t.peca : t.potencia;
+  topo.append(criar('span', bonus ? '+' + numero(bonus) + '%' + tipo : t.antes + inicioMaestria(r)));
   painel.append(topo, criar('p', permite ? t.aviso : t.bloqueado));
   if (ficha.apoio && bonus) {
     const todos = ficha.apoio === 'baluarte' || ficha.apoio === 'socorro';
@@ -49,7 +49,7 @@ export function painelMaestria(ctx: ContextoSimulacao, e: Entidade, id: string, 
     const linha = criar('fieldset');
     linha.append(criar('legend', t.nivel + marco));
     const opcoes = criar('div');
-    for (const [j, k] of ficha.escolhas[i].entries()) {
+    for (const [j, k] of (ficha.escolhas[i] ?? []).entries()) {
       const botao = criar('button');
       const marcada = escolhidas[i] === j + 1;
       botao.type = 'button';

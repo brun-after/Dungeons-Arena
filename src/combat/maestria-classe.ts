@@ -1,3 +1,4 @@
+import { ticksDe } from '../core/tempo';
 // 29/12/2026. Benefícios separados do impacto para que um projétil, pulso ou eco
 // nunca multiplique a recompensa de lançar a habilidade.
 import type { ContextoSimulacao } from '../core/contexto';
@@ -41,10 +42,13 @@ export function efeitosDeMaestria(s: EstadoJogo, ctx: ContextoSimulacao, e: Enti
     if ((destino === 'alvo') !== !!atingido) continue;
     const alvos = atingido ? [atingido] : destino === 'grupo' ? proximos() : [e];
     for (const alvo of alvos) {
-      if (atingido && alvo.efeitos.some(f => f.tipo === tipo && f.ateTick > s.tick && f.origemId === e.id)) continue;
       const valor = escala === 'vida' ? Math.max(1, Math.round(alvo.hpMax * n / 100))
         : escala === 'nivel' ? Math.max(1, Math.round(e.nivel * n / 100)) : n;
       const ef = construirEfeito(tipo as TipoEfeito, { duracaoMs: duracaoMaestria(r, ms, m.lendaria), valor, pct: escala === 'pct' ? n : 0 });
+      // O crítico físico também pode sangrar. Preserve o estado nativo mais forte
+      // e ainda entregue a duração ou o valor da escolha quando forem maiores.
+      const atual = atingido?.efeitos.find(f => f.tipo === tipo && f.ateTick > s.tick && f.origemId === e.id);
+      if (atual && (tipo !== 'sangrando' || (atual.valor >= valor && atual.ateTick - atual.inicioTick >= ticksDe(ef.duracaoMs)))) continue;
       aplicarEfeito(s, ctx, alvo, ef, origem, null, saida);
     }
   }
