@@ -12,6 +12,7 @@ import { vizinhosDe } from '../../entities/vizinhanca';
 import { podeAjudar } from '../../modos/relacao';
 import { pararMovimento, planejarCaminho } from '../../world/movimento';
 import { alcanceDe, iniciarAcao, recargaRestante } from '../acao';
+import { ataqueAutomaticoPausado } from '../pausa-automatica';
 import { acaoBloqueada, movimentoBloqueado } from '../efeitos';
 import { celulaOcupada, chebyshev } from '../geometria';
 import { habilidadeDoAtor } from '../perfil';
@@ -114,7 +115,7 @@ export function comandarMaquina(estado: EstadoJogo, ctx: ContextoSimulacao, corp
   }
   if ((estado.tick - m.desdeTick) % Math.max(1, ticksDe(r.buscaMs)) !== 0) return;
   const longe = !!dono && vivo(dono) && dist(corpo, dono) > r.raioSeguir;
-  const alvos = longe ? [] : alvosPerto(estado, ctx, corpo, r.raioBusca);
+  const alvos = longe || ataqueAutomaticoPausado(estado, ctx, corpo, dono) ? [] : alvosPerto(estado, ctx, corpo, r.raioBusca);
   const alvo = escolher(obra, alvos, corpo, dono);
   golpear(estado, ctx, corpo, m, obra, alvos, alvo, saida);
   if (saltarSozinha(estado, ctx, corpo, obra, alvos, alvo, saida)) return;

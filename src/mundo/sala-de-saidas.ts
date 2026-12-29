@@ -14,6 +14,7 @@ import { celulaDeEntrada } from '../coop/sala-campanha';
 import type { Celula, EntidadeId } from '../core/comandos';
 import { buscarEntidade } from '../core/estado';
 import { ticksDe } from '../core/tempo';
+import { naPassagem } from '../world/passagem';
 import { posicionar, type Entidade } from '../entities/entidade';
 import { guardarItem } from '../progression/inventario';
 import { largarItem, largarPerto } from '../world/objetos';
@@ -44,6 +45,16 @@ interface CorpoGuardado {
 
 export abstract class SalaDeSaidas extends SalaDePortais {
   protected readonly reservas = new Map<string, ReservaDeEntrada>();
+
+  /** A saída de dungeon só evita detecção. A passagem entre regiões já tem trégua própria. */
+  protected protegerViajante(e: Entidade, viagem: EstadoQueViaja | null, reconexao = false): void {
+    const regras = this.ctx.balance.mundo;
+    if (viagem?.saiuDaDungeon) e.saidaDungeonAteTick = this.estado.tick + ticksDe(regras.saidaDungeonProtecaoS * 1000);
+    if (e.morto || (e.saidaDungeonAteTick ?? 0) > this.estado.tick || (!reconexao && naPassagem(this.ctx.fase, e))) return;
+    const duracaoMs = regras.passagemProtecaoS * 1000;
+    if (duracaoMs > 0) aplicarEfeito(this.estado, this.ctx, e, construirEfeito('imune_dano', { duracaoMs }),
+      { id: e.id, x: e.x, y: e.y, habilidadeId: 'chegada_mundo' }, null, reconexao ? this.eventosDeFora : this.eventosDoTick);
+  }
   protected readonly despedidos = new Set<string>();
   protected pendencias: PendenciaDoMundo[] = [];
   private readonly guardados = new Map<EntidadeId, CorpoGuardado>();
@@ -106,8 +117,7 @@ export abstract class SalaDeSaidas extends SalaDePortais {
     this.estado.entidades.push(e);
     const novos = soltarComitiva(this.estado, this.ctx, e, g.comitiva, this.eventosDeFora, this.estado.tick - g.desdeTick);
     for (const f of e.efeitos) f.origemId = novos.get(f.origemId) ?? f.origemId;
-    const protecaoMs = this.ctx.balance.mundo.passagemProtecaoS * 1000;
-    if (!e.morto && protecaoMs > 0) aplicarEfeito(this.estado, this.ctx, e, construirEfeito('imune_dano', { duracaoMs: protecaoMs }), { id: e.id, x: e.x, y: e.y }, null, this.eventosDeFora);
+    this.protegerViajante(e, null, true);
     this.eventosDeFora.push({ t: 'reconectou', tick: this.estado.tick, id: e.id, x: e.px, y: e.py });
   }
 

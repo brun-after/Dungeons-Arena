@@ -379,6 +379,8 @@ export interface Entidade {
   /** O alvo cuja automação o direcional cancelou (até outro ser escolhido). */
   seguirCanceladoDe?: EntidadeId;
   invisivelAteTick: number;
+  saidaDungeonAteTick?: number;
+  obrigadoAteTick?: number;
   /** Proteção compartilhada contra o controle dos projéteis e das teias no chão. */
   imuneTeiaAteTick?: number;
   morto: boolean;

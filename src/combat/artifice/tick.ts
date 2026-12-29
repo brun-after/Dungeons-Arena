@@ -11,6 +11,7 @@ import { vizinhosDe } from '../../entities/vizinhanca';
 import { podeAjudar, podeFerir } from '../../modos/relacao';
 import { marcoDe } from '../../progression/dominio';
 import { alcanceDe } from '../acao';
+import { ataqueAutomaticoPausado } from '../pausa-automatica';
 import { aplicarEfeito } from '../efeitos';
 import { agendarFase } from '../fases';
 import { celulaOcupada, chebyshev } from '../geometria';
@@ -37,6 +38,7 @@ function baterSozinho(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, t
   if ((t.pulsos?.[golpe] ?? 0) > estado.tick) return;
   const hab = habilidadeDoAtor(ctx, e, golpe, estado.tick);
   if (!hab) return;
+  if ((hab.politicaAlvo === 'hostil' || hab.formulaDano) && ataqueAutomaticoPausado(estado, ctx, e)) return;
   let alvo: Entidade | null = e;
   if (hab.politicaAlvo === 'hostil') {
     const dono = plantado ? artificeDe(estado, e) : undefined;

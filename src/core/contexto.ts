@@ -526,8 +526,8 @@ export interface Balance {
     reconexaoS: number;
     /** 23/12/2026 (D-231): quanto o corpo de quem caiu ainda fica no mundo, em segundos (depois, só a sessão espera). */
     corpoAusenteS: number;
-    /** Invisível para inimigos por alguns segundos depois de passar de região. */
-    passagemProtecaoS: number;
+    passagemProtecaoS: number; // imunidade breve nas chegadas comuns
+    saidaDungeonProtecaoS: number; // ocultação até atacar ou esgotar o prazo
     /** Marco 38 (08/11/2026, D-142): o passo do mercador errante e a distância em que ele para perto de alguém. */
     errantes: { passoMs: number; pausaPertoCelulas: number };
     /** Marco 38: a escolta chega a `raioChegada` células da porta; o protegido dura `duracaoMin`. */

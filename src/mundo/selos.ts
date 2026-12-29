@@ -288,7 +288,7 @@ export function protege(s: Selo, nivel: number): boolean {
   return nivel <= SELOS[s].nivel;
 }
 
-const barreirasPorEstado = new WeakMap<EstadoJogo, { tick: number; fogos: ObjetoNoMundo[] }>();
+const barreirasPorEstado = new WeakMap<EstadoJogo, { tick: number; tamanho: number; fogos: ObjetoNoMundo[] }>();
 
 export function aliadoDoEscudo(estado: EstadoJogo, fogo: ObjetoNoMundo, e: Entidade): boolean {
   const donoId = e.invocacao?.donoId ?? e.criatura?.donoId;
@@ -320,8 +320,8 @@ export function barreiraBarraTiro(estado: EstadoJogo, atirador: Entidade | undef
 
 function barreirasDoTick(estado: EstadoJogo): ObjetoNoMundo[] {
   let cache = barreirasPorEstado.get(estado);
-  if (cache?.tick !== estado.tick) {
-    cache = { tick: estado.tick, fogos: estado.objetos.filter(o => o.protecao) };
+  if (cache?.tick !== estado.tick || cache.tamanho !== estado.objetos.length) {
+    cache = { tick: estado.tick, tamanho: estado.objetos.length, fogos: estado.objetos.filter(o => o.protecao) };
     barreirasPorEstado.set(estado, cache);
   }
   return cache.fogos;
@@ -333,7 +333,7 @@ export function noRaioDaFogueira(o: ObjetoNoMundo, e: Entidade): boolean {
 }
 
 export function dentroDoAcampamento(estado: EstadoJogo, e: Entidade): boolean {
-  return e.controlador !== 'ia' && barreirasDoTick(estado).some(o => noRaioDaFogueira(o, e));
+  return barreirasDoTick(estado).some(o => noRaioDaFogueira(o, e));
 }
 
 /** A defesa de pé deste acampamento barra `e`: o círculo barra todos; os selos, os jogadores e os monstros até o nível deles. */

@@ -23,8 +23,14 @@ function obter<T>(v: T | undefined | null, nome: string): T {
 const REINO: Reino = obter(CONTEUDO.reinos.get('reino_central'), 'reino');
 const relogio = 1_000_000;
 
-function sala(lugar: string): SalaMundo {
-  return new SalaMundo(REINO, obter(lerLugar(REINO, lugar), lugar), CONTEUDO, { semente: 9, agora: () => relogio });
+class SalaDeTeste extends SalaMundo {
+  curar(origemId: string, alvoId: string) {
+    this.eventosDeFora.push({ t: 'efeitoResultado', origemId, alvoId, tick: this.estado.tick, tipo: 'cura', dano: 0, cura: 5, mana: 0 });
+  }
+}
+
+function sala(lugar: string) {
+  return new SalaDeTeste(REINO, obter(lerLugar(REINO, lugar), lugar), CONTEUDO, { semente: 9, agora: () => relogio });
 }
 
 function ficha(): FichaDoMundo {
@@ -177,4 +183,62 @@ it('não pune morte de NPC fora do PvP livre', () => {
   const s = sala('regiao:campos_do_oeste'), c = entrar(s, 'viajante');
   matar(s, c.e(), true);
   expect(c.avisos().some(a => a.tipo === 'perdaReputacao')).toBe(false);
+});
+
+it('recompensa quem ajudou o viajante uma vez por ameaça, com crédito das invocações, e salva o desconto', () => {
+  const s = sala('regiao:ruinas_do_norte');
+  const c = entrar(s, 'autor'), outro = entrar(s, 'passante');
+  const j = c.e();
+  const criar = (id: string) => criarInimigo(obter(CONTEUDO.presets.get('slime'), 'slime'), id, j.x + 1, j.y, s.ctx.balance);
+  const npc = criar('encontro-viajante'), servo = criar('servo');
+  npc.equipe = servo.equipe = j.equipe;
+  servo.invocacao = { donoId: j.id, comportamento: 'agressivo', expiraTick: 1000, dominado: false, avatar: false,
+    golpesRestantes: 0, abates: 0, criadoTick: 0, nivelDominacao: 0 };
+  s.estado.entidades.push(npc, servo);
+  const derrotar = (id: string, ...envolvidos: string[]) => {
+    const alvo = criar(id);
+    alvo.hp = 0;
+    alvo.participacao = envolvidos.map(id => ({ id, tick: s.estado.tick }));
+    s.estado.entidades.push(alvo);
+    rodar(s);
+  };
+  const ajudas = () => c.avisos().filter(a => a.tipo === 'ajudaNpc');
+  derrotar('sem-npc', j.id);
+  derrotar('sozinho', npc.id);
+  expect(ajudas()).toHaveLength(0);
+  expect(npc.obrigadoAteTick).toBeUndefined();
+  derrotar('compartilhado', j.id, servo.id, npc.id);
+  expect(ajudas()).toHaveLength(1);
+  expect(ajudas()[0]?.pontos).toBe(0.1);
+  expect(npc.obrigadoAteTick).toBeGreaterThan(s.estado.tick);
+  npc.participacao.push({ id: 'agressor', tick: s.estado.tick });
+  derrotar('agressor', servo.id);
+  expect(ajudas()).toHaveLength(2);
+  expect(outro.avisos().some(a => a.tipo === 'ajudaNpc')).toBe(false);
+  const acesso = c.avisos().filter(a => a.tipo === 'acessoVilas').at(-1);
+  expect(acesso?.entradas.find(a => a.regiao === 'encosta_do_leste')).toMatchObject({ missoes: 0, ajudas: 2, ouro: 48 });
+  npc.participacao.push({ id: j.id, tick: s.estado.tick });
+  derrotar('fogo-amigo', npc.id, j.id);
+  expect(ajudas()).toHaveLength(2);
+  c.conexao.encerrar();
+  const salva = s.retirarPendencias().filter(a => a.tipo === 'gravar' && a.identidade === 'autor').at(-1);
+  expect(salva?.tipo === 'gravar' && lerFichaDoMundo(salva.ficha, REINO)?.ajudasNpc).toEqual({ encosta_do_leste: 2 });
+});
+
+it('a cura efetiva de um NPC em combate conta se ele sobreviver e vencer', () => {
+  const s = sala('regiao:campos_do_oeste');
+  const c = entrar(s, 'curador'), j = c.e();
+  const preset = obter(CONTEUDO.presets.get('slime'), 'slime');
+  const npc = criarInimigo(preset, 'encontro-ferido', j.x, j.y, s.ctx.balance);
+  const inimigo = criarInimigo(preset, 'agressor', j.x, j.y, s.ctx.balance);
+  npc.equipe = j.equipe;
+  npc.participacao.push({ id: inimigo.id, tick: s.estado.tick });
+  s.estado.entidades.push(npc, inimigo);
+  s.curar(j.id, npc.id);
+  rodar(s);
+  expect(c.avisos().some(a => a.tipo === 'ajudaNpc')).toBe(false);
+  inimigo.participacao.push({ id: npc.id, tick: s.estado.tick });
+  inimigo.hp = 0;
+  rodar(s);
+  expect(c.avisos().filter(a => a.tipo === 'ajudaNpc')).toHaveLength(1);
 });

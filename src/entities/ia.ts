@@ -31,6 +31,7 @@ import { recuaDaFogueira } from '../mundo/repulsao-fogueira';
 import { ehDeAcampamento, fogoAceso } from '../world/fogo-aceso';
 import { fogoQueAfasta, processarExercitoNecromante, raioContra, raioDeAtencao } from './ia-mundo';
 import { processarInvocacao } from './ia-invocacao';
+import { encerrarProtecaoDaSaida } from '../combat/pausa-automatica';
 import { alvoMaisFerido, celulaDeCerco, destinoDeCura, fugaDoAviso, perigoDoCaminho } from './ia-tatica';
 import { emPerigo, naAreaAfim } from '../world/perigos';
 import type { PresetInimigo } from './presets';
@@ -233,17 +234,20 @@ export function provocarPorAderencia(estado: EstadoJogo, ctx: ContextoSimulacao,
  * Não inventa participação no dano nem propaga o alerta para outras hordas. */
 export function alertarNinhos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], inicio: number): void {
   const ninhos = ctx.fase.ninhos;
-  if (!ninhos?.length || !ctx.balance.ia.revide) return;
+  if (ctx.modo.id !== 'mundo' && (!ninhos?.length || !ctx.balance.ia.revide)) return;
   const fim = saida.length;
   for (let i = inicio; i < fim; i++) {
     const ev = saida[i];
     if (!ev || (ev.t !== 'impacto' && ev.t !== 'efeitoResultado') || ev.dano <= 0) continue;
+    const alvo = buscarEntidade(estado, ev.t === 'impacto' ? ev.fonteId : ev.origemId);
+    if (!alvo) continue;
+    // Dano indireto também revela o responsável, mesmo em golpe fatal ou fora de um ninho.
+    if (alvo.id !== ev.alvoId) encerrarProtecaoDaSaida(estado, alvo);
+    if (!ninhos?.length || !ctx.balance.ia.revide) continue;
     const vitima = buscarEntidade(estado, ev.alvoId);
     if (!vitima || vitima.controlador !== 'ia' || vitima.invocacao) continue;
     const n = ninhoDe(ninhos, vitima.preset, vitima.x, vitima.y);
     if (!n) continue;
-    const alvo = buscarEntidade(estado, ev.t === 'impacto' ? ev.fonteId : ev.origemId);
-    if (!alvo) continue;
     for (const e of vizinhosDe(estado, n.x, n.y, n.raio)) {
       if (e === vitima || e.preset !== n.preset || e.controlador !== 'ia' || e.invocacao || e.emDialogo || !vivo(e)) continue;
       if (Math.hypot(e.x - n.x, e.y - n.y) > n.raio || chebyshev(e, alvo) > ctx.balance.ia.perseguicaoMaxCelulas) continue;

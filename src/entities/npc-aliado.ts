@@ -32,6 +32,36 @@ export function ehNpcAliado(estado: EstadoJogo, e: Entidade): boolean {
   return e.controlador === 'ia' && !e.bolsa && !e.invocacao && !e.criatura?.donoId && ladoDoJogadorRapido(estado, e);
 }
 
+export function npcDaReputacao(estado: EstadoJogo, e: Entidade): boolean {
+  return !e.arvore && (ehNpcAliado(estado, e) || (e.invocacao?.comportamento === 'escoltado' && !e.invocacao.cargueiro));
+}
+
+export function autorDaAjuda(estado: EstadoJogo, id: string): Entidade | undefined {
+  const e = buscarEntidade(estado, id);
+  const dono = e?.invocacao?.donoId ?? e?.criatura?.donoId;
+  const autor = dono ? buscarEntidade(estado, dono) : e;
+  return autor?.bolsa ? autor : undefined;
+}
+
+/** Antes de apagar perseguições, identifica o NPC ameaçado e quem de fato feriu o inimigo. */
+export function ajudaNoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, inimigo: Entidade) {
+  if (inimigo.arvore || inimigo.abatidoPorSelo || inimigo.criatura?.donoId) return;
+  const desde = estado.tick - ticksDe(ctx.balance.combate.janelaParticipacaoS * 1000);
+  const golpes = inimigo.participacao.filter(p => p.tick >= desde);
+  const raio = ctx.balance.ia.perseguicaoMaxCelulas;
+  const npc = vizinhosDe(estado, inimigo.x, inimigo.y, raio).find(e =>
+    vivo(e) && Math.max(Math.abs(inimigo.x - e.x), Math.abs(inimigo.y - e.y)) <= raio &&
+    npcDaReputacao(estado, e) && (inimigo.ia?.alvoId === e.id || e.ia?.alvoId === inimigo.id ||
+      golpes.some(p => p.id === e.id) || e.participacao.some(p => p.id === inimigo.id && p.tick >= desde)));
+  if (!npc) return;
+  const autores = new Set<string>();
+  for (const p of golpes) {
+    const autor = autorDaAjuda(estado, p.id);
+    if (autor) autores.add(autor.id);
+  }
+  return { npcId: npc.id, autores: [...autores] };
+}
+
 /** O fator do NPC aliado no golpe entre ele e um inimigo (1 nos outros casos). */
 export function fatorDoNpcAliado(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 'balance'>, fonte: Entidade | undefined, alvo: Entidade): number {
   if (!fonte) return 1;

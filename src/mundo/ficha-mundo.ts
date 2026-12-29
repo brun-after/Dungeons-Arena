@@ -40,6 +40,8 @@ export interface FichaDoMundo {
   /** Última entrada em jogo. Gravações de acampamento e edições do nome não contam. */
   jogadoEm?: number;
   reputacao?: Record<string, number>;
+  /** Ajuda em combate, em unidades inteiras, por vila responsável. */
+  ajudasNpc?: Record<string, number>;
   /** Mortes de NPCs ainda não reparadas, por região da vítima. */
   penalidadesNpc?: Record<string, number>;
   passesReais?: Record<string, number>;
@@ -247,6 +249,7 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
     banco: { itens: lerItens(ehObjeto(v.banco) ? v.banco.itens : null), ouro: inteiroNaoNegativo(ehObjeto(v.banco) ? v.banco.ouro : 0) },
     missoes: lerMissoes(v.missoes),
     reputacao: lerContagens(v.reputacao, reino.regioes),
+    ajudasNpc: lerContagens(v.ajudasNpc, reino.regioes),
     penalidadesNpc: lerContagens(v.penalidadesNpc, reino.regioes),
     passesReais: lerContagens(v.passesReais, reino.territorios ?? [reino]),
     ...(Array.isArray(v.resgates) && { resgates: v.resgates.flatMap(r => {

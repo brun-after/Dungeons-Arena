@@ -4,7 +4,12 @@ import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { ALCANCE_GUARDA } from '../world/guardas';
 import { distanciaAoMuro, pontoDoPortao, portoesFechados } from '../world/refugio';
 import { pvpEm } from '../modos/regras-por-zona';
-import { entradaVila, vilaResponsavel } from './reputacao';
+import { AJUDAS_POR_PONTO, entradaVila, vilaResponsavel } from './reputacao';
+import { buscarEntidade } from '../core/estado';
+import type { EventoSimulacao } from '../core/eventos-simulacao';
+import { ticksDe } from '../core/tempo';
+import { autorDaAjuda, npcDaReputacao } from '../entities/npc-aliado';
+import { emCombate } from '../progression/buffs';
 import { mediasRegionais, type MediaRegional } from './viagem-cidade';
 import type { Sessao } from '../arena/sala';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
@@ -26,6 +31,40 @@ export const PERGAMINHO_RETORNO = 'pergaminho_retorno';
 export abstract class SalaDePortais extends SalaDeDesafios {
   protected readonly retornos = new RetornosDaSala();
   private readonly portais = this.opcoesMundo.portais ?? new PortaisTemporarios();
+  private readonly curasNpc = new WeakMap<Entidade, Map<string, number>>();
+
+  protected conferirAjudaNpc(ev: EventoSimulacao): void {
+    if ((ev.t === 'impacto' || ev.t === 'efeitoResultado') && ev.cura > 0) {
+      const npc = buscarEntidade(this.estado, ev.alvoId);
+      if (!npc || !npcDaReputacao(this.estado, npc)) return;
+      const jogador = autorDaAjuda(this.estado, ev.t === 'impacto' ? ev.fonteId : ev.origemId);
+      if (!jogador || !emCombate(this.estado, this.ctx, npc)) return;
+      const curas = this.curasNpc.get(npc) ?? new Map<string, number>();
+      curas.set(jogador.id, ev.tick);
+      this.curasNpc.set(npc, curas);
+    }
+    if (ev.t !== 'morreu' || !ev.ajuda) return;
+    const npc = buscarEntidade(this.estado, ev.ajuda.npcId);
+    if (!npc || !vivo(npc)) return;
+    const regiao = this.regiaoDe(npc);
+    const id = regiao && vilaResponsavel(this.reino, regiao.id);
+    const vila = id && this.reino.regioes.find(r => r.id === id)?.vila;
+    if (!id || !vila) return;
+    const desde = ev.tick - ticksDe(this.ctx.balance.combate.janelaParticipacaoS * 1000);
+    const autores = new Set(ev.ajuda.autores);
+    for (const [autor, tick] of this.curasNpc.get(npc) ?? []) if (tick >= desde) autores.add(autor);
+    for (const autor of autores) {
+      const p = this.presencas.get(autor);
+      if (!p || npc.participacao.some(g => g.tick >= desde && autorDaAjuda(this.estado, g.id)?.id === autor)) continue;
+      const ajudas = p.ficha.ajudasNpc ??= {};
+      ajudas[id] = (ajudas[id] ?? 0) + 1;
+      npc.obrigadoAteTick = this.estado.tick + ticksDe(3000);
+      const s = this.sessaoDaIdentidade(p.identidade);
+      if (!s) continue;
+      this.avisar(s, { tipo: 'ajudaNpc', vila: vila.nome, pontos: 1 / AJUDAS_POR_PONTO });
+      this.informarVilas(s, p);
+    }
+  }
 
   protected cobraEntrada(ficha: FichaDoMundo, regiao: string): boolean {
     return entradaVila(this.reino, regiao, ficha, this.opcoesMundo.agora(), this.ctx.balance.mundo).ouro > 0;

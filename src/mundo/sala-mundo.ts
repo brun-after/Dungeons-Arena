@@ -16,8 +16,6 @@ import { soltarComitiva } from './comitiva';
 import { conferirPersonagem, previaDoPersonagem } from '../coop/personagem';
 import type { Celula, EntidadeId } from '../core/comandos';
 import { modoPorId, type Conteudo } from '../core/conteudo';
-import { aplicarEfeito } from '../combat/efeitos';
-import { construirEfeito } from '../combat/registro-efeitos';
 import { buscarEntidade, clonarEstado } from '../core/estado';
 import { aleatorio, criarRng, hashTexto } from '../core/rng';
 import { ticksDe } from '../core/tempo';
@@ -46,13 +44,12 @@ import type { PortaisTemporarios } from './portais-temporarios';
 import { destinosDosPortais } from './destinos-portais';
 import { celulaDoMercador, chegadaNaPedra, escondidasReveladas, lugarAoAcaso, pendenciaDeTroca, travessia, vizinhaDaPassagem } from './sala-viagem';
 import { aplicarBagagem } from './bagagem';
-import { naPassagem } from '../world/passagem';
 import { abateDeMissao, progredirMissoes, type FatoDeMissao } from './missoes-mundo';
 import type { AcaoSocial } from './pendencias';
 import { atenderChat, atenderTroca, cancelarTrocaDe, limparTrocas, type Participante, type SalaSocial } from './sala-social';
 import { TrocasDaSala } from './troca';
 import { descobrir, fichaAposMorteNaDungeon, fichaAposChefeDaDungeon, fichaAtualizada, progressoMasmorras, type FichaDoMundo } from './ficha-mundo';
-import { idBaseDoLugar, montarLugar, type Lugar, type LugarMontado } from './lugares';
+import { ID_LUGAR_MUNDO, idBaseDoLugar, montarLugar, type Lugar, type LugarMontado } from './lugares';
 import { chaveDoDono, REF_ERRANTE } from './objetos-mundo';
 import { aplicarEstoqueDaDungeon, rodadaDaLoja } from './lojas-mundo';
 import { territorioDoLugar, estruturaDoDestino, type PapelNpc, type Reino, type RegiaoDoMundo } from './reino';
@@ -197,11 +194,7 @@ export class SalaMundo extends SalaDeSaidas {
     this.restaurarDoJogador(ficha, e, identidade);
     if(ficha.sino?.arma){e.temperaSino=ficha.sino.arma;recalcularTempera(e,this.ctx);}
     if (reserva.grupo) e.grupo = reserva.grupo;
-    // Marco 30 (30/10/2026, D-129): a proteção na passagem. Quem chega (pela borda, pela porta, pelo portal ou ao
-    // entrar no jogo) fica uns segundos sem levar dano: ninguém espera do outro lado para pegar quem ainda carrega.
-    // D-169: quem chega numa passagem já está na trégua dela.
-    const protecaoMs = naPassagem(this.ctx.fase, e) ? 0 : this.ctx.balance.mundo.passagemProtecaoS * 1000;
-    if (protecaoMs > 0) aplicarEfeito(this.estado, this.ctx, e, construirEfeito('imune_dano', { duracaoMs: protecaoMs }), { id: e.id, x: e.x, y: e.y }, null, this.eventosDoTick);
+    this.protegerViajante(e, reserva.viagem);
     return { ok: true, previa: previaDoPersonagem(e, r.alteracoes, this.ctx.modo.id, this.ctx.balance.versao) };
   }
   protected override aoEntrar(s: Sessao): void {
@@ -440,7 +433,9 @@ export class SalaMundo extends SalaDeSaidas {
   }
   protected override trocar(s: Sessao, p: Presenca, destino: string, chegada: Celula | null, instancia: string | null): void {
     if (this.despedidos.has(s.sessaoId) || this.pendencias.some((x) => x.tipo === 'trocar' && x.sessaoId === s.sessaoId)) return;
-    this.pendencias.push(pendenciaDeTroca(this.estado, buscarEntidade(this.estado, s.entidadeId), { identidade: p.identidade, sessaoId: s.sessaoId, ficha: p.ficha, destino, chegada, instancia })); // D-169
+    const troca = pendenciaDeTroca(this.estado, buscarEntidade(this.estado, s.entidadeId), { identidade: p.identidade, sessaoId: s.sessaoId, ficha: p.ficha, destino, chegada, instancia });
+    if (troca.viagem && (this.lugar.tipo === 'masmorra' || this.lugar.tipo === 'covil') && (destino.startsWith('regiao:') || destino === ID_LUGAR_MUNDO)) troca.viagem.saiuDaDungeon = true;
+    this.pendencias.push(troca);
   }
   private pertoDe(e: Entidade, tipo: string): boolean {
     const alcance = this.ctx.balance.economia.alcanceInteracao;
@@ -464,6 +459,7 @@ export class SalaMundo extends SalaDeSaidas {
   /** Os pedidos dos objetos (save, portal, porta, quadro), o dano no chefe do covil e a morte dele. */
   private lerEventos(): void {
     for (const ev of this.eventosDoTick) {
+      this.conferirAjudaNpc(ev);
       if (ev.t === 'pedidoDoMundo') this.atenderPedido(ev.id, ev.tipo, ev.ref, ev.objetoId);
       else if (ev.t === 'golpeNoEscudo') this.golpearEscudo(ev.objetoId, ev.porId);
       else if (ev.t === 'impacto' && this.lugar.tipo === 'covil') this.anotarDano(ev.fonteId, ev.alvoId, ev.danoEfetivo ?? ev.dano);

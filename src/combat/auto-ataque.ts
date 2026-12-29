@@ -1,7 +1,7 @@
 // O básico automático e a ultimate do par. Saiu de acao.ts em 26/12/2026 (D-251), pelo teto de linhas.
 
 import { emMarcha } from './guerreiro/estado';
-import { dentroDoAcampamento } from '../mundo/selos';
+import { ataqueAutomaticoPausado } from './pausa-automatica';
 import type { Celula, EntidadeId } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -35,7 +35,7 @@ export function processarAutoAtaque(estado: EstadoJogo, ctx: ContextoSimulacao, 
   if (estado.tick % Math.max(1, ticksDe(ctx.balance.combate.autoAtaqueMs)) !== 0) return;
   for (const ator of ordemRotativa(estado.entidades, estado.tick)) {
     if (emMarcha(ator) || ator.bonecoAte || ator.quedaPortal || ator.sono || emViagem(ator, estado.tick) || ator.movimentoClasse?.modo?.astral || (!ator.autoAtaque && !ator.posseId) || !vivo(ator) || ator.paralelo || (ator.acao && !simultaneo(ator, estado.tick)) || ator.canal || ator.miraChuva || ator.miraPrecisao || nadando(ctx, ator)) continue;
-    if (ctx.modo.acampamento && dentroDoAcampamento(estado, ator)) continue;
+    if (ataqueAutomaticoPausado(estado, ctx, ator)) continue;
     const basico = ator.invocacao ? basicoDaPosse(estado, ctx, ator) : ator.ataqueBasico;
     const hab = habilidadeDoAtor(ctx, ator, ator.invocacao ? basico : basicoDeAgora(ctx, ator));
     if (!hab || motivoDoMovimento(ator) || recargaRestante(estado, ator.id, basico) > 0 || acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) {

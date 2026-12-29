@@ -8,11 +8,12 @@ import { acaoBloqueada } from './efeitos';
 import { vizinhosDe } from '../entities/vizinhanca';
 import { semLinha } from './linha-de-tiro';
 import { habilidadeDoAtor } from './perfil';
+import { ataqueAutomaticoPausado } from './pausa-automatica';
 
 export function processarTirosDoBalanco(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   for (const e of estado.entidades) {
     if (e.movimentoClasse?.modo?.id !== 'chegada' || !vivo(e) || e.acao || e.miraChuva || e.miraPrecisao || e.canal ||
-        !e.ataqueBasico || recargaRestante(estado, e.id, e.ataqueBasico) > 0) continue;
+        !e.ataqueBasico || recargaRestante(estado, e.id, e.ataqueBasico) > 0 || ataqueAutomaticoPausado(estado, ctx, e)) continue;
     const hab = habilidadeDoAtor(ctx, e, e.ataqueBasico, estado.tick);
     if (!hab || acaoBloqueada(e, estado.tick, hab.tipoAtaque)) continue;
     const alcance = alcanceDe(ctx, e, hab, estado.tick);

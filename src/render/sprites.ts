@@ -57,6 +57,7 @@ import { armaPorBasico } from '../data/basicos-do-arsenal';
 import { semAVolta, direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe } from './quadros-personagem';
 import { anelDeVida, arcoNaElipse } from './anel-invocacao';
 import { coresDasRunas, desenharRuna } from './runas';
+import { mostrarAgradecimento } from './agradecimento';
 import { atualizarTochaPortada } from './tocha-portada';
 import { atualizarMarcaDoChefe } from './marca-de-chefe';
 import { temLuzPropria } from '../combat/luz-propria';
@@ -415,6 +416,7 @@ export class CamadaEntidades {
       if (m.indicador.text !== indicador) m.indicador.text = indicador;
       m.indicador.alpha = forcaDoIndicador(e, estado.tick);
       m.indicador.position.set(0, m.topo - 16);
+      if (e.obrigadoAteTick || m.agradecimento) mostrarAgradecimento(m, !e.morto && (e.obrigadoAteTick ?? 0) > estado.tick);
       const anelVida = anelDeVida(e, estado);
       // 27/12/2026 (D-257): quem não aparece (o escuro, dentro de casa) não refaz os anéis nem as barras.
       const aVista = m.raiz.visible && m.raiz.alpha > 0;
