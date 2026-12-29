@@ -12,7 +12,7 @@ import { reacoesDasVestes } from '../../src/combat/vestes';
 import { empurrar } from '../../src/combat/efeitos-instantaneos';
 import { ticksDe } from '../../src/core/tempo';
 import { ativarItem } from '../../src/combat/ativar-item';
-import { ativasEquipadas } from '../../src/progression/ativas-equipamento';
+import { ativasEquipadas, priorizarItem, poderesDisponiveis } from '../../src/progression/ativas-equipamento';
 import { impactoDaForja } from '../../src/combat/impacto-forja';
 import { obrasAtivas, familiasDaPeca, plano, trabalharMetal } from '../../src/progression/bigorna';
 import { linhaDaPeca, idInscrito, obras, chaveObra, vagas } from '../../src/progression/obras-forja';
@@ -41,6 +41,32 @@ function cena() {
 }
 
 describe('Bigorna', () => {
+  it('escolhe três poderes entre os equipados e mantém a recarga ao reordenar', () => {
+    const {j,b,s,out} = cena();
+    const item = (obra:string) => ({ itemId:chaveObra(obra), invId:obra, qtd:1, ref:null });
+    b.equipamento.maos = item('F45');
+    b.equipamento.cabeca = item('F38');
+    b.equipamento.pernas = item('F48');
+    b.equipamento.pes = item('F51');
+    j.interacao = null;
+    const todos = poderesDisponiveis(j,ctx);
+    expect(todos).toHaveLength(4);
+    const id = todos.at(-1)?.id;
+    if (!id) throw Error();
+    expect(ativasEquipadas(j,ctx)).toHaveLength(3);
+    expect(ativarItem(s,ctx,j,id,out)).toBe(false);
+    priorizarItem(j,ctx,id);
+    expect(ativarItem(s,ctx,j,id,out)).toBe(true);
+    const cmd = {t:'priorizarItem',poder:id};
+    expect(lerComando(cmd)).toEqual(cmd);
+    for (const p of todos) priorizarItem(j,ctx,p.id);
+    expect(ativasEquipadas(j,ctx)[0]?.id).toBe(id);
+    expect(ativarItem(s,ctx,j,id,out)).toBe(false);
+    priorizarItem(j,ctx,'poder_0');
+    expect(b.prioridadeItens?.[0]).toBe(id);
+    b.equipamento.pes = null;
+    expect(poderesDisponiveis(j,ctx)).toHaveLength(3);
+  });
   it('fabrica cada uma das 60 obras na estação com o custo previsto', () => {
     const mundo = contexto(faseDeTexto(SALA_ABERTA),undefined,'mundo');
     expect(obrasAtivas).toHaveLength(60);

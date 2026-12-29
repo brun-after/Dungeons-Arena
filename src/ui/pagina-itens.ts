@@ -29,6 +29,7 @@ export function paginaDeItens(barra: HTMLElement, ctx: ContextoSimulacao, emitir
   trocar.addEventListener('click', () => { exibir(!itens); });
   const ultimos = SLOTS_DE_EQUIPAMENTO.map(() => '');
   let ultimo = '';
+  const prioridades = ['','',''];
   let proximo = 0;
   let botoes: { b: HTMLButtonElement; texto: HTMLElement; id: string; nome: string }[] = [];
   return (j: Entidade, tick: number) => {
@@ -36,6 +37,10 @@ export function paginaDeItens(barra: HTMLElement, ctx: ContextoSimulacao, emitir
     proximo = tick + Math.max(1, Math.floor(100 / DT_MS));
     const eq = j.bolsa?.equipamento;
     let mudou = !!ultimo && trocar.parentElement !== barra;
+    for (let i=0; i<3; i++) {
+      const id = j.bolsa?.prioridadeItens?.[i] ?? '';
+      if (prioridades[i] !== id) { prioridades[i] = id; mudou = true; }
+    }
     for (let i = 0; i < SLOTS_DE_EQUIPAMENTO.length; i++) {
       const slot = SLOTS_DE_EQUIPAMENTO[i];
       const id = slot ? eq?.[slot]?.itemId ?? '' : '';

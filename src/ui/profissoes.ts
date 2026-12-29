@@ -1,3 +1,4 @@
+import { poderesDisponiveis } from '../progression/ativas-equipamento';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Comando } from '../core/comandos';
@@ -54,6 +55,18 @@ export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void
     grade.append(card);
   }
   livro.append(grade);
+  const disponiveis = poderesDisponiveis(local.j,local.ctx);
+  if (disponiveis.length) {
+    livro.append(el('h4','','Poderes dos equipamentos'),el('p','detalhe-item','A página Itens usa os três primeiros poderes. Colocar um em primeiro lugar preserva a recarga.'));
+    const lista = el('div','oficios-filo');
+    for (const [i,p] of disponiveis.entries()) {
+      const card = el('article','oficio-filo');
+      card.append(el('strong','',(i<3 ? String(i+1)+' · ' : 'Reserva · ')+p.nome),el('small','',p.item.nome+' · '+String(p.recarga/1000)+' s'));
+      if (i>0) card.append(acao('Colocar em primeiro','priorizar-'+p.id,() => { local.emitir({t:'priorizarItem',poder:p.id}); }));
+      lista.append(card);
+    }
+    livro.append(lista);
+  }
   if (local.estado && local.ctx.modo.id === 'mundo') {
     const perto = bancadaMaisProxima(local.estado, local.j);
     if (perto) {

@@ -256,6 +256,7 @@ export interface Bolsa {
   receitasPocao?: string[];
   caderno?: Record<string, { registrada?: true; lida?: true; propria?: 1 | 2 | 3 }>;
   exibirFerraria?: true;
+  prioridadeItens?: readonly string[];
   ajusteMetal?: string;
   ajustePocao?: string;
   profissoes?: import('../progression/profissoes').Profissoes;

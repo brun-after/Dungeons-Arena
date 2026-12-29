@@ -1,3 +1,4 @@
+import { priorizarItem } from '../progression/ativas-equipamento';
 import { processarPulsos } from '../combat/pulsos-forja';
 import { reacoesDasVestes } from '../combat/vestes';
 import { ativarItem } from '../combat/ativar-item';
@@ -409,6 +410,9 @@ function aplicarComandos(
           if (cmd.exibir) ator.bolsa.exibirFerraria = true;
           else delete ator.bolsa.exibirFerraria;
         }
+        break;
+      case 'priorizarItem':
+        priorizarItem(ator,ctx,cmd.poder);
         break;
       case 'ativarItem':
         ativarItem(estado, ctx, ator, cmd.poder, saida);
