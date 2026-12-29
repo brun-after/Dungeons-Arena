@@ -1,3 +1,4 @@
+import { paginaDeItens } from './pagina-itens';
 import { barraDaPosse, invocacaoPossuida } from '../combat/posse';
 import { custoIra, NOMES } from '../combat/guerreiro/estado';
 import { emFrenesi, temFuria } from '../combat/furia';
@@ -390,6 +391,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     seletor.abrir(slot, j, opcoes, ancora);
   };
   const barra = criarBarraHabilidades(controleSkill.usar, corDoElemento, ctx.modo.comandosDeRede.includes('equiparHabilidade') ? pedirTroca : undefined, segura);
+  const atualizarItens = paginaDeItens(barra.elemento, ctx, emitir, () => { controleSkill.cancelar(); barra.soltar(); });
   const dado = new DadoD20();
   ui.append(dado.elemento);
   const quadroAlvo = new QuadroAlvo((alvo) => descreverAfinidade(ctx, alvo), cliques);
@@ -648,6 +650,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       posicaoVisual = q.posicao(j);
       camera.atualizar(dtS, q.focoDaCamera ?? posicaoVisual, velocidade(j.atributos.destreza, ctx.balance.movimento.velocidadeBaseMs, false, ctx.balance.movimento.velocidadeMaxMult), q.focoDaCamera ? null : j.escalada);
       sincronizarBarra(j);
+      atualizarItens(j, estado.tick);
       barra.atualizar((h) => {
         const retorno = h.extraordinaria === 'retorno' && botaoDoRetorno(ctx, j, h.id, estado.tick);
         if (retorno) return retorno;

@@ -1,3 +1,5 @@
+import { ativarItem } from '../../src/combat/ativar-item';
+import { ativasEquipadas } from '../../src/progression/ativas-equipamento';
 import { impactoDaForja } from '../../src/combat/impacto-forja';
 import { trabalharMetal } from '../../src/progression/bigorna';
 import { idInscrito, obras, chaveObra, vagas } from '../../src/progression/obras-forja';
@@ -26,6 +28,44 @@ function cena() {
 }
 
 describe('Bigorna', () => {
+  it('libera o poder da espada comum só no grau V e impede ignorar a recarga trocando de item', () => {
+    const { s, j, b, out } = cena();
+    j.interacao = null;
+    const g = CONTEUDO.presets.get('goblin');
+    if (!g) throw Error();
+    const alvo = criarInimigo(g, 'a', 5, 3, ctx.balance);
+    s.entidades.push(alvo);
+    j.alvoSelecionado = alvo.id;
+    const vestir = (grau: number) => {
+      b.equipamento.arma_principal = { itemId: idInscrito('espada_curta', [{ familia: 0, grau }]), invId: 'a' + String(grau), ref: null, qtd: 1 };
+    };
+    vestir(4);
+    expect(ativasEquipadas(j, ctx)).toEqual([]);
+    expect(ativarItem(s, ctx, j, 'poder_0', out)).toBe(false);
+    vestir(5);
+    expect(ativasEquipadas(j, ctx)[0]?.nome).toBe('Ira do Dragão');
+    expect(ativarItem(s, ctx, j, 'poder_0', out)).toBe(true);
+    expect(alvo.efeitos.some(e => e.tipo === 'queimando')).toBe(true);
+    expect(out.filter(e => e.t === 'poderItem')).toHaveLength(1);
+    vestir(1);
+    vestir(5);
+    expect(ativarItem(s, ctx, j, 'poder_0', out)).toBe(false);
+    expect(ativarItem(s, ctx, j, 'poder_1', out)).toBe(false);
+  });
+  it.each([1, 2, 3, 9])('consome apenas marcas do próprio portador, família %s', familia => {
+    const { s, j, b, out } = cena();
+    const g = CONTEUDO.presets.get('goblin');
+    if (!g) throw Error();
+    const alvo = criarInimigo(g, 'a', 4, 3, ctx.balance);
+    s.entidades.push(alvo);
+    j.interacao = null;
+    const poder = 'poder_' + String(familia);
+    b.equipamento.arma_principal = { itemId: idInscrito('espada_curta', [{ familia, grau: 5 }]), invId: 'z', qtd: 1, ref: null };
+    expect(ativarItem(s, ctx, j, poder, out)).toBe(false);
+    impactoDaForja(s, ctx, j, alvo, j.ataqueBasico, out);
+    expect(ativarItem(s, ctx, j, poder, out)).toBe(true);
+    expect(out.some(e => e.t === 'poderItem')).toBe(true);
+  });
   it('grava em arma não exclusiva sem consumir uma segunda peça e distingue o golpe da outra mão', () => {
     const { s, j, b, out } = cena();
     b.mochila = [

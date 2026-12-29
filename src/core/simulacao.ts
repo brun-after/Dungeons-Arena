@@ -1,3 +1,4 @@
+import { ativarItem } from '../combat/ativar-item';
 import { processarFlechasCravadas } from '../combat/flechas-impacto';
 import { processarUltimatesAlquimicas } from '../combat/alquimista/ultimates';
 import { processarCargasEmprestadas } from '../combat/emprestimos';
@@ -398,6 +399,9 @@ function aplicarComandos(
         break;
       case 'fundir':
         fundir(estado, ator, ctx, cmd, saida);
+        break;
+      case 'ativarItem':
+        ativarItem(estado, ctx, ator, cmd.poder, saida);
         break;
       case 'trabalharMetal':
         trabalharMetal(estado, ctx, ator, cmd, saida);
