@@ -7,7 +7,7 @@ import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
-import { podeAjudar, podeFerir } from '../modos/relacao';
+import { ladoDoDono, podeAjudar, podeFerir } from '../modos/relacao';
 import { passivosDe } from '../progression/ganchos-do-portador';
 import { somarCarga } from './carga-ultimate';
 import { encherFuria } from './frenesi';
@@ -75,8 +75,7 @@ export function aplicarInstantaneoNovo(
     }
     case 'dispersar_tiros': {
       // Marco 42 (15/11/2026, D-176): a rajada leva embora os projéteis hostis perto de quem sopra.
-      const dono = { id: alvo.id, equipe: alvo.equipe };
-      estado.projeteis = estado.projeteis.filter((p) => Math.hypot(p.x - alvo.x, p.y - alvo.y) > ef.valor || p.donoId === alvo.id || !podeFerir({ id: p.donoId, equipe: p.equipeDono }, dono, ctx.modo));
+      estado.projeteis = estado.projeteis.filter((p) => Math.hypot(p.x - alvo.x, p.y - alvo.y) > ef.valor || p.donoId === alvo.id || !podeFerir(ladoDoDono(estado, p), alvo, ctx.modo));
       break;
     }
     case 'apagar_luz':

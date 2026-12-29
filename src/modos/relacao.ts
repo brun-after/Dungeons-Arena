@@ -3,6 +3,7 @@
 
 import { pvpEm } from './regras-por-zona';
 import type { EntidadeId } from '../core/comandos';
+import { buscarEntidade, DONO_FASE, type EstadoJogo } from '../core/estado';
 import type { ArvoreViva } from '../entities/arvore';
 import type { TipoControlador } from '../entities/entidade';
 import type { ModoDeJogo } from './modo';
@@ -19,12 +20,24 @@ export interface Lado {
   invocacao?: { donoId: EntidadeId } | null;
   /** Marco 30 (D-129): o grupo do Mundo; quem é do mesmo grupo nunca se fere, nem com fogo amigo. */
   grupo?: string | null;
+  /** O ataque continua após a saída do dono, mas já não há como conferir a party dele. */
+  semDono?: boolean;
   expedicaoSino?: string;
   /** Marco 54 (D-207): onde está (no Mundo contínuo, o PvP é da zona dos dois). */
   x?: number;
   y?: number;
   /** Marco 49 (D-195): os estados ativos (o enfeitiçado vira a relação). */
   efeitos?: readonly { tipo: string }[];
+}
+
+/** O dano fica definido no lançamento. Grupo, invocador e zona são os da hora do impacto. */
+export function ladoDoDono(estado: EstadoJogo, ataque: { donoId: EntidadeId; equipeDono: string }): Lado {
+  const dono = ataque.donoId === DONO_FASE ? undefined : buscarEntidade(estado, ataque.donoId);
+  return dono ?? { id: ataque.donoId, equipe: ataque.equipeDono, semDono: true };
+}
+
+export function mesmoGrupo(a: Lado, b: Lado): boolean {
+  return !!a.grupo && a.grupo === b.grupo;
 }
 
 /** Marco 49 (21/11/2026, D-195): a mente tomada pelo psíquico. */
@@ -74,10 +87,10 @@ export function podeFerir(a: Lado, b: Lado, modo: Pick<ModoDeJogo, 'politicaRela
   const donoA = a.invocacao?.donoId;
   const donoB = b.invocacao?.donoId;
   if (donoA === b.id || donoB === a.id || (donoA !== undefined && donoA === donoB)) return false;
+  if (mesmoGrupo(a, b)) return false;
   const r = relacao(a, b, modo);
-  if (r === 'aliado' && !!a.grupo && a.grupo === b.grupo) return false;
   // Marco 54 (26/11/2026, D-207): no Mundo contínuo, o fogo amigo só vale com os dois numa zona de PvP.
-  return r === 'hostil' || (r === 'aliado' && pvpEm(modo, a) && pvpEm(modo, b));
+  return r === 'hostil' || (r === 'aliado' && !a.semDono && pvpEm(modo, a) && pvpEm(modo, b));
 }
 
 /** A mira explícita, o projétil ou a área podem pegar o tronco sem que a IA e o auto-alvo o detectem. */

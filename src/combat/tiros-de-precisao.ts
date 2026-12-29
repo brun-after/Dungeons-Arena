@@ -9,7 +9,7 @@ import { buscarEntidade, type EstadoJogo, type Projetil } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { vivo, type Entidade } from '../entities/entidade';
 import { vizinhosDe } from '../entities/vizinhanca';
-import { podeAtingir, podeFerir, type Lado } from '../modos/relacao';
+import { ladoDoDono, podeAtingir, podeFerir, type Lado } from '../modos/relacao';
 import { atravessavelPorTiro } from '../world/fase';
 import type { FonteDeDano } from './dano';
 import { efeitosProprios, pontaDe, type Ponta, type PontaArqueiro } from './flechas';
@@ -60,7 +60,7 @@ export const troncoNoCaminho = (ctx: ContextoSimulacao, p: Projetil, dono: Lado,
 
 /** O primeiro na largura da linha, pela posição do corpo (o que a tela mostra). */
 export function alvoNaLinha(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil): Entidade | null {
-  const dono = buscarEntidade(estado, p.donoId) ?? { id: p.donoId, equipe: p.equipeDono };
+  const dono = ladoDoDono(estado, p);
   const largura = regras(ctx).largura;
   let melhor: Entidade | null = null;
   let menor = Infinity;

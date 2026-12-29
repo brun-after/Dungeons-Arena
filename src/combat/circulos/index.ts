@@ -8,7 +8,7 @@ import type { EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { ticksDe } from '../../core/tempo';
 import { vivo, type Entidade } from '../../entities/entidade';
-import { podeFerir } from '../../modos/relacao';
+import { ladoDoDono, podeFerir } from '../../modos/relacao';
 import type { Habilidade } from '../habilidades';
 import type { FonteDeDano } from '../dano';
 import { aoLancarNoCirculo as lancarNoCirculo, circuloDaSkill, circuloMirado, golpeQueAlimenta } from './nucleo';
@@ -93,7 +93,7 @@ export function processarCirculosAlquimicos(estado: EstadoJogo, ctx: ContextoSim
 function segurarTiros(estado: EstadoJogo, ctx: ContextoSimulacao, c: NonNullable<EstadoJogo['circulos']>[number], dono: Entidade, saida: EventoSimulacao[]): void {
   const gasto = ctx.balance.circulosAlquimicos.espelho.gastoPorTiro;
   const ficam = estado.projeteis.filter((p) => {
-    if (c.guardado <= 0 || !podeFerir({ id: p.donoId, equipe: p.equipeDono }, dono, ctx.modo)) return true;
+    if (c.guardado <= 0 || !podeFerir(ladoDoDono(estado, p), dono, ctx.modo)) return true;
     if (!segmentoCruza(c, { x: p.x - p.dirX, y: p.y - p.dirY }, p)) return true;
     c.guardado = Math.max(0, c.guardado - gasto);
     saida.push({ t: 'circulo', tick: estado.tick, fase: 'bloqueou', circuloId: c.id, donoId: c.donoId, habilidadeId: c.habilidadeId, tipo: c.tipo, x: c.x, y: c.y, raio: c.raio, deX: p.x, deY: p.y });

@@ -7,6 +7,7 @@ import { centroDoPasso } from '../../src/world/escadaria';
 import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
 import type { EntidadeId } from '../../src/core/comandos';
 import { alvoOfensivoValido } from '../../src/combat/acao';
+import { erguer } from '../../src/combat/necromancia';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { buscarEntidade } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
@@ -261,6 +262,20 @@ describe('sala do Mundo: social e economia', () => {
     b.acao({ a: 'troca', op: 'aceitar', de: a.bem.entidadeId });
     a.conexao.encerrar();
     expect(b.ultimo('troca')?.estado).toBe('cancelada');
+  });
+
+  it('o servo que já estava na região PvP acompanha a entrada e a saída da party', () => {
+    const s = sala('regiao:ruinas_do_norte');
+    const dono = entrar(s, 'u1', 'Ana').e();
+    const aliado = entrar(s, 'u2', 'Bia', 'g7').e();
+    expect(erguer(s.estado, s.ctx, dono, 'servo', null, [])).toBe(true);
+    const servo = obter(s.estado.entidades.find(e => e.invocacao?.donoId === dono.id), 'servo');
+    expect(podeFerir(servo, aliado, s.ctx.modo)).toBe(true);
+    expect(s.definirGrupo('u1', 'g7')).toBe(true);
+    expect(podeFerir(servo, aliado, s.ctx.modo)).toBe(false);
+    expect(podeFerir(aliado, servo, s.ctx.modo)).toBe(false);
+    expect(s.definirGrupo('u1', null)).toBe(true);
+    expect(podeFerir(servo, aliado, s.ctx.modo)).toBe(true);
   });
 
   it('o grupo: a entidade leva o grupo, o PvP poupa o grupo e a masmorra é a do grupo', () => {

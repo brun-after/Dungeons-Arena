@@ -9,7 +9,7 @@ import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { ticksDe } from '../../core/tempo';
 import { vivo, type Entidade } from '../../entities/entidade';
 import { vizinhosDe } from '../../entities/vizinhanca';
-import { podeAjudar, podeFerir } from '../../modos/relacao';
+import { ladoDoDono, podeAjudar, podeFerir } from '../../modos/relacao';
 import { resolverHabilidade } from '../compilar-habilidade';
 import { aplicarEfeito } from '../efeitos';
 import { ehElemento, type Elemento } from '../elementos';
@@ -25,7 +25,7 @@ import { seloImpedePasso } from '../../mundo/selos';
 
 /** Os hostis (ao dono) dentro do círculo, mais `alem` células, do mais perto do centro ao mais longe. */
 function hostisEm(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, alem = 0): Entidade[] {
-  const lado = { id: c.donoId, equipe: c.equipeDono };
+  const lado = ladoDoDono(estado, c);
   const raio = c.raio + alem;
   return vizinhosDe(estado, c.x, c.y, raio + 1)
     .filter((e) => vivo(e) && e.id !== c.donoId && e.invisivelAteTick <= estado.tick && podeFerir(lado, e, ctx.modo) && distanciaAoCentro(c, { x: e.px, y: e.py }) <= raio + 0.5)

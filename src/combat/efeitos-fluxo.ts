@@ -22,7 +22,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
 import { posicionar, vivo, type Entidade } from '../entities/entidade';
 import { criarInimigo } from '../entities/fabrica';
-import { podeAjudar, podeFerir } from '../modos/relacao';
+import { ladoDoDono, mesmoGrupo, podeAjudar, podeFerir } from '../modos/relacao';
 import { celulaLivrePara, ordemRotativa, reservaCelula } from '../world/colisao';
 import { passavel } from '../world/fase';
 import { aprenderArmadilha } from '../world/perigos';
@@ -271,6 +271,7 @@ export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
 export function tornarInvocacao(e: Entidade, dono: Entidade, tick: number, expiraTick: number, nivelDominacao: number, tipo: 'invocacao' | 'avatar' = 'invocacao'): void {
   e.tipo = tipo;
   e.equipe = dono.equipe;
+  if (dono.grupo || e.grupo) e.grupo = dono.grupo ?? null;
   if (dono.expedicaoSino) e.expedicaoSino = dono.expedicaoSino;
   e.xpBase = 0;
   e.invocacao = {
@@ -371,7 +372,7 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
   if (estado.rastros.length === 0 && estado.armadilhas.length === 0) return;
   const ordem = ordemRotativa(estado.entidades, tick);
   for (const r of estado.rastros) {
-    const dono = { id: r.donoId, equipe: r.equipeDono };
+    const dono = ladoDoDono(estado, r);
     const podeReceber = r.interno?.tipo === 'cura' ? podeAjudar : podeFerir;
     for (const e of ordem) {
       // Ajuste de 24/10/2026 (D-091): o falcão do Aventureiro voa por cima de rastros e armadilhas.
@@ -408,7 +409,7 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
       const { id, desdeTick } = a.pisada;
       delete a.pisada;
       const quem = buscarEntidade(estado, id);
-      if (quem && vivo(quem)) {
+      if (quem && vivo(quem) && podeFerir(ladoDoDono(estado, a), quem, ctx.modo)) {
         if ((quem.movimentoClasse?.recuoTick ?? -1) >= desdeTick) {
           saida.push({ t: 'armadilhaDisparou', tick, donoId: a.donoId, armadilhaId: a.id, alvoId: quem.id, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }), x: a.x, y: a.y, ...(a.elemento && { elemento: a.elemento }), ...(a.runa && { runa: true }), protegido: true });
           consumir(a, quem);
@@ -424,7 +425,7 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
       if (la) naCelula = naCelula ? [...naCelula, ...la] : la;
     }
     if (!naCelula) continue; // 27/12/2026 (D-257): quase sempre não há ninguém em cima.
-    const dono = { id: a.donoId, equipe: a.equipeDono };
+    const dono = ladoDoDono(estado, a);
     const alvo = naCelula.find((e) => vivo(e) && armadilhaCobre(a, e.x, e.y) && podeFerir(dono, e, ctx.modo));
     // Marco 40 (D-161): o aliado que pisa ganha o presente dela, uma vez.
     if (!alvo && a.aoAliado) {
@@ -491,7 +492,7 @@ export function dispararArmadilha(estado: EstadoJogo, ctx: ContextoSimulacao, a:
  * A Mina queima o entorno. O Fio busca os dois vizinhos mais próximos,
  * um salto por vez, sem atingir o mesmo corpo duas vezes. */
 function propagarDisparo(estado: EstadoJogo, ctx: ContextoSimulacao, a: Armadilha, alvo: Entidade, aplicar: AplicarDireto): void {
-  const dono = buscarEntidade(estado, a.donoId) ?? { id: a.donoId, equipe: a.equipeDono };
+  const dono = ladoDoDono(estado, a);
   const origem = { id: a.donoId, x: alvo.x, y: alvo.y, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
   const candidatos = estado.entidades.filter(e => e !== alvo && vivo(e) && !noAr(e) && podeFerir(dono, e, ctx.modo));
   if (a.habilidadeId === 'armadilha_fogo') {
@@ -544,6 +545,7 @@ export function causarDano(
 ): void {
   const imune = alvo.efeitos.some((f) => f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].imuneDano);
   const quem = buscarEntidade(estado, origemId);
+  if (quem && quem !== alvo && mesmoGrupo(quem, alvo)) return;
   const fator = (quem ? extraGuerreiro(ctx, quem, alvo) : 1) * protecaoInicial(estado, ctx, alvo, quem);
   const dano = retirarVida(alvo, desviarDano(estado, ctx, alvo, imune ? 0 : Math.max(0, Math.round(valor * fator)), undefined, quem, saida).dano);
   if (quem) pulsarAura(estado, ctx, quem, alvo, dano, saida);
