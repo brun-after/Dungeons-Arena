@@ -38,18 +38,18 @@ export function marcaNoBasico(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade
     marcar(g > 1 && mudou ? 7 : 3);
     if (g > 2 && terceiro) {
       agendar(s, j, 280, f, a, 0, 4, { tipo: 'sombra', alvo: a.id });
-      if (g > 3 && a.tipo === 'inimigo') aplicar(construirEfeito('cego', { pct: 10, duracaoMs: 1100 }));
+      if (g > 3 && a.ia) aplicar(construirEfeito('cego', { pct: 10, duracaoMs: 1100 }));
     }
   } else if (f === 7) {
     if (g > 1 && terceiro) aplicar(construirEfeito('exposto', { pct: 7, duracaoMs: 1500 }));
     else marcar(2);
     if (g >= 3 && !vivo(a)) agendar(s, j, 100, f, a, g > 3 ? 3 : 1, 0, { tipo: 'luz' });
   } else if (f === 8) {
-    if (a.tipo === 'inimigo') aplicar(construirEfeito('cego', { pct: 6, duracaoMs: 750 }));
+    if (a.ia) aplicar(construirEfeito('cego', { pct: 6, duracaoMs: 750 }));
     if (g >= 2) marcar(3);
     if (g > 2 && mudou && distancia(j, anterior) <= 6 && tiroLivre(s, ctx, j, anterior, j)) {
       agendar(s, j, 250, f, anterior, 1, 3);
-      if (g >= 4 && a.tipo === 'inimigo' && a.arquetipo !== 'boss') aplicar(construirEfeito('confuso', { duracaoMs: 320 }));
+      if (g >= 4 && a.ia && a.arquetipo !== 'boss') aplicar(construirEfeito('confuso', { duracaoMs: 320 }));
     }
   } else if (f === 10) {
     if (mudou || (g >= 2 && terceiro)) marcar(5);
