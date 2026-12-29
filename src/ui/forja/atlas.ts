@@ -7,7 +7,7 @@ type Ficha = { nome: string; grupo: string; slot?: number; linhas: string[] };
 function paginas(): Ficha[][] {
   const pecas = dados.pecas.map(p => ({
     nome: p.nome, grupo: p.categoria + ' · ' + (romano[p.grau - 1] ?? '') + ' · ' + p.tipo + (p.recarga ? ' · ' + String(p.recarga) + ' s' : ''), slot: p.slot,
-    linhas: [p.efeito, p.visual, p.receita, dados.estacoes[p.estacao - 1]?.nome ?? 'Ferraria da vila', p.desafio + ' → ' + p.evolucao],
+    linhas: [p.efeito, p.visual, p.receita, dados.estacoes[p.estacao - 1]?.nome ?? 'Ferraria da vila', p.desafio + ' · ' + p.evolucao],
   }));
   const familias = dados.familias.flatMap(f => f.encantos.map((c, slot) => ({
     nome: c.nome, grupo: f.nome + ' · ' + (dados.slots[slot] ?? ''), slot,
