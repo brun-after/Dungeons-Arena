@@ -91,6 +91,10 @@ const CICLICOS: ReadonlySet<EstadoPersonagem> = new Set(['parado', 'andar', 'con
 export const BATIDA_DO_VOO_MS = 1000;
 export const FRACAO_PLANAR = 0.76;
 
+export function vooDePernasJuntas(modelo: string): boolean {
+  return modelo === 'mago' || modelo === 'skin:mago-guia';
+}
+
 /** A direção do atlas para o rumo na grade (rad, de +x para +y). */
 export function direcaoDoAngulo(angulo: number): number {
   const d = Math.round(angulo / (Math.PI / 4));
@@ -101,9 +105,14 @@ export function direcaoDoAngulo(angulo: number): number {
  * O quadro do estado: os ciclos (parado, andar, conjurar) pelo relógio; o golpe pela fração (0 a 1) dele; a morte
  * pelo tempo desde a queda, parando no último.
  */
-export function quadroDoEstado(estado: EstadoPersonagem, n: number, tMs: number, fracao: number | null): number {
+export function quadroDoEstado(estado: EstadoPersonagem, n: number, tMs: number, fracao: number | null, modelo?: string): number {
   if (estado === 'morte') return Math.min(n - 1, Math.floor(tMs / MS_QUADRO.morte));
-  if (estado === 'voar') return Math.min(n - 1, Math.floor((Math.max(0, tMs) / BATIDA_DO_VOO_MS) * n));
+  if (estado === 'voar') {
+    const quadro = Math.floor((Math.max(0, tMs) / BATIDA_DO_VOO_MS) * n);
+    // No atlas de reserva do mago, só os quadros 1 e 2 mantêm as pernas juntas e retas.
+    if (modelo && vooDePernasJuntas(modelo) && n === 6) return Math.max(1, Math.min(2, quadro));
+    return Math.min(n - 1, quadro);
+  }
   if (CICLICOS.has(estado)) return Math.floor(tMs / MS_QUADRO[estado as keyof typeof MS_QUADRO]) % n;
   return Math.min(n - 1, Math.max(0, Math.floor((fracao ?? 0) * n)));
 }

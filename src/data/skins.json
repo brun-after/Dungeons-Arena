@@ -9,6 +9,14 @@
       "codigo": "21y8mtw1huv"
     },
     {
+      "id": "mago-guia",
+      "classe": "mago",
+      "classeNome": "Mago",
+      "nome": "Guia",
+      "descricao": "Mago de cabelos prateados, casaca negra bordada a ouro e capa de forro carmesim. A capa segue o elemento da última magia e o tomo flutua diante dele ao conjurar.",
+      "codigo": "sl59l2xk78"
+    },
+    {
       "id": "mago-sombra-rubra",
       "classe": "mago",
       "classeNome": "Mago",

@@ -18,6 +18,8 @@ import { CICLO_MS, CLIPES_DO_MOVIMENTO, GOLPES, PREPARO_DA_MAGIA, VARIACOES } fr
 import { espelharBracos } from './espelhar-bracos';
 import { posarSaque, type Bainha } from './saque-secundario';
 import { animarInstrumento } from './instrumentos-de-classe';
+import { vestirGuia } from './tomo-guia';
+import { adicionarVooArcano } from './voo-arcano';
 import { armarAtor } from './armas-do-ator';
 import { chaveDaOmbreira, ehOmbreira, montarOmbreira } from './ombreira-no-braco';
 import { Liquidos, VIDRO_ALQUIMICO } from './retorta-viva';
@@ -71,6 +73,7 @@ export interface PecaFundida {
 }
 const semMalhas = (r: PecaSombria): Omit<PecaFundida, 'malhas'> => ({ tecido: r.tecido ?? null, calca: r.calca ?? null, esconder: r.esconder ? new RegExp(r.esconder) : null });
 export interface Ator {
+  guia?: ReturnType<typeof vestirGuia>;
   forja?: import('../cena3d/transformacao3d').Transformacao3d;
   sinaisRetorta?: SinaisDaRetorta;
   liquidos?: Liquidos;
@@ -210,6 +213,7 @@ export class ElencoVivo {
     const postura = classe.postura;
     const animacoes = postura ? brutas.map((c) => ajustarClipe(c, postura)) : brutas;
     const clipes = new Map(animacoes.map((c) => [c.name, /^(Sword|Melee|Punch|Shield|TreeChopping|OverhandThrow)/.test(c.name) ? noLugar(c) : c]));
+    adicionarVooArcano(nome, clipes);
     const mixer = new THREE.AnimationMixer(modelo);
     const parado = clipes.get(classe.clipes.parado);
     if (parado) {
@@ -421,6 +425,7 @@ export class ElencoVivo {
       }
     }
     armarAtor(this.acervo,a,p,CLASSES[p.modelo]?.arma ?? null,!!aljava);
+    if (p.modelo === 'skin:mago-guia') a.guia = vestirGuia(a, p);
     a.raiz.position.copy(pos);
     a.raiz.rotation.y = rot;
   }
@@ -666,6 +671,7 @@ export class ElencoVivo {
       a.sinaisRetorta = new SinaisDaRetorta(this.acervoRetorta ??= new AcervoDaRetorta(), a.raiz, a.esqueleto, a.base.escala, a.base.largura);
     }
     a.sinaisRetorta?.atualizar(p.retorta, p.instanteRetorta, this.camera, a.extras);
+    a.guia?.(p, performance.now(), a.raiz.rotation.y);
     if (p.golem) vestirGolem(a,p.golem,p.tempoMs);
   }
 
