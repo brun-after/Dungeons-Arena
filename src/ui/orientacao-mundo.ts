@@ -13,6 +13,7 @@ export interface OrientacaoMundo {
 }
 
 export interface LapideNoMapa {
+  objetoId?: string;
   lugar: string;
   ponto: { x: number; y: number };
   ateMs: number;
@@ -29,8 +30,8 @@ export function lapideAtiva(guia: OrientacaoMundo | undefined, agoraMs: number):
 }
 
 /** 09/11/2026 (D-143): morreu no Mundo: a lápide fica marcada por `minutos` e vira o destino da rota. */
-export function marcarLapide(guia: OrientacaoMundo, lugar: string, ponto: { x: number; y: number }, minutos: number, agoraMs: number): void {
-  guia.lapide = { lugar, ponto: { ...ponto }, ateMs: agoraMs + minutos * 60_000 };
+export function marcarLapide(guia: OrientacaoMundo, lugar: string, ponto: { x: number; y: number }, minutos: number, agoraMs: number, objetoId?: string): void {
+  guia.lapide = { lugar, ponto: { ...ponto }, ateMs: agoraMs + minutos * 60_000, ...(objetoId && { objetoId }) };
   guia.definir({ lugar, nome: t('mundo.lapide.nome'), ponto: { ...ponto } });
 }
 

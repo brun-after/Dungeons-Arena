@@ -9,6 +9,7 @@ import type { EstadoJogo } from '../core/estado';
 import { msDe } from '../core/tempo';
 import { vivo, type DadosInvocacao, type Entidade } from '../entities/entidade';
 import { icone } from './icones';
+import { teclaDaAcao } from './nome-tecla';
 import { acao, elemento as el } from './menu-acessivel';
 import { duracaoLegivel } from './tempo';
 import './mochila-horda.css';
@@ -41,7 +42,10 @@ export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimula
   const disparo = resolverHabilidade(ctx, DISPARO_DA_HORDA)?.nome ?? 'Toque funesto';
   pai.append(topo, el('p', 'dica-horda', `Front usa ataques básicos. Caster lança magias com ${Math.round(noNivelDoNecromante(ctx.balance, ctx.balance.necromancia.caster.danoPct, j.nivel))}% do dano base e bônus de Inteligência. Entre recargas, usa ${disparo}. Quem chega entra na função que tem menos mortos.`));
 
-  if (todas.length) pai.append(el('p', 'dica-horda', 'Durante a posse, seu corpo segue a invocação e só usa ataques básicos. Abra a Horda para voltar ou trocar.'));
+  if (todas.length) {
+    const tecla = teclaDaAcao('movimento1');
+    pai.append(el('p', 'dica-horda', `Durante a posse, seu corpo segue a invocação e só usa ataques básicos. Use ${tecla ? tecla + ' ou ' : ''}o primeiro botão de movimento para alternar entre invocações. Volte ao corpo pela Horda.`));
+  }
 
   const lista = el('ol', 'lista-horda');
   const valores = new Map<string, HTMLElement>();

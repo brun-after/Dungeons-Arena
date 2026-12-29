@@ -41,6 +41,7 @@ export function estadoPublico(estado: EstadoJogo): EstadoJogo {
   delete publico.reservaEnxame;
   // Conteúdo de baú é só do servidor (§3.6, marco 9A): o que veio aparece no evento `bauAberto`.
   for (const o of publico.objetos) {
+    if (o.tipo === 'tumulo') delete o.refsTumulo;
     if (o.tipo !== 'bau') continue;
     o.itens = [];
     o.ouro = 0;

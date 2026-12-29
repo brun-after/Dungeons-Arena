@@ -163,9 +163,9 @@ export class SalaMundo extends SalaDeSaidas {
     this.renovarLojaDaDungeon();
     conferirBancas(this.estado,this.ctx,opcoesMundo.agora(),opcoesMundo.lote);
   }
-  /** Mesmo que o último jogador saia, o saque noturno pode ser recolhido até vencer. */
+  /** A sala vazia expira antes do saque. Aguarde a coleta ou o prazo, de dia e à noite. */
   override manterSalaVazia(): boolean {
-    return this.estado.objetos.some(o => o.tipo === 'item' && o.objetoId.startsWith(PREFIXO_SAQUE_NOTURNO));
+    return this.estado.objetos.some(o => o.tipo === 'tumulo' ? o.itens.length > 0 : o.tipo === 'item' && o.objetoId.startsWith(PREFIXO_SAQUE_NOTURNO));
   }
   protected override criarPersonagem(_msg: Extract<MensagemCliente, { t: 'entrar' }>, jogadorId: string, entidadeId: EntidadeId, _n: number, identidade: string | null): EntradaDePersonagem {
     const reserva = identidade ? this.reservas.get(identidade) : undefined;

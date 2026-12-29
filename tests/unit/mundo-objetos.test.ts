@@ -124,6 +124,29 @@ describe('túmulo', () => {
     expect(t.valor).toBe(c.estado.tick);
   });
 
+  it('mantém cada magia e o equipamento na lápide quando falta espaço, sem duplicar na segunda coleta', () => {
+    const c = cenario();
+    const bolsa = obter(c.e().bolsa, 'bolsa');
+    const arma = obter(bolsa.equipamento.arma_principal, 'arma');
+    const a = idGerada(11, 10), b = idGerada(12, 10);
+    bolsa.mochila = [
+      { invId: 'a', itemId: 'livro_raro', qtd: 2, ref: a },
+      { invId: 'b', itemId: 'livro_raro', qtd: 1, ref: b },
+    ];
+    criarTumulo(c.estado, c.ctx, c.e(), c.eventos);
+    expect(estadoPublico(c.estado).objetos.find(o => o.tipo === 'tumulo')?.refsTumulo).toBeUndefined();
+    const cheio = BALANCE_PADRAO.inventario.capacidade - 1;
+    bolsa.mochila = Array.from({ length: cheio }, (_, i) => ({ ...arma, invId: `temp${i}` }));
+    c.tick('j', { t: 'interagir' });
+    expect(c.de('tumuloAberto')).toMatchObject([{ itens: 2, restantes: 2 }]);
+    expect(bolsa.mochila.at(-1)).toMatchObject({ qtd: 2, ref: a });
+    bolsa.mochila.splice(0, cheio);
+    c.tick('j', { t: 'interagir' });
+    expect(c.de('tumuloAberto').at(-1)).toMatchObject({ itens: 2, restantes: 0 });
+    expect(bolsa.mochila).toMatchObject([{ qtd: 2, ref: a }, { qtd: 1, ref: b }, { itemId: arma.itemId }]);
+    expect(c.estado.objetos.some(o => o.tipo === 'tumulo')).toBe(false);
+  });
+
   it('some no prazo, mesmo cheio', () => {
     const c = cenario();
     morrerCom(c);

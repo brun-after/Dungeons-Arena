@@ -344,7 +344,7 @@ export type EventoSimulacao =
   | { t: 'acampamentoMontado'; nivelFogueira?: number; totemDx?: number; totemDy?: number; caixaDx: number; caixaDy: number; dono: string; tick: number; id: EntidadeId; objetoId: string; x: number; y: number }
   | { t: 'fogueiraRecolhida'; tick: number; dono: string; x: number; y: number }
   | { t: 'acampamentoAceso'; tick: number; objetoId: string; dono: string; x: number; y: number; ateTick: number }
-  | { t: 'tumuloAberto'; tick: number; id: EntidadeId; objetoId: string; itens: number }
+  | { t: 'tumuloAberto'; tick: number; id: EntidadeId; objetoId: string; itens: number; restantes: number }
   /** Marco 10A-2: penalidade de morte (§2.12). */
   | { t: 'penalidadeMorte'; tick: number; id: EntidadeId; xp: number; ouro: number; niveis: number }
   | { t: 'bauAberto'; tick: number; id: EntidadeId; objetoId: string; itens: string[]; ouro: number }
