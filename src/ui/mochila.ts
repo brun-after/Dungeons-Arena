@@ -44,6 +44,7 @@ import { conheceReceita, receitasPocoes } from '../progression/receitas-pocao';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { desenharAlquimia } from './alquimia/bancada';
+import { livroDeProfissoes } from './profissoes';
 import { bancadaVazia } from './alquimia/bancada-estado';
 import { desenharDiario } from './mochila-diario';
 import { podePossuir } from '../combat/posse';
@@ -692,6 +693,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
         ir('habilidades');
         modal.corpo.querySelector<HTMLElement>('[data-habilidade="' + CSS.escape(id) + '"] .abrir-carta')?.focus();
       }, () => { dispensada = true; desenhar(); }, () => { leitura.objetivo = ''; salvar(); });
+      if (j.bolsa) conteudo.append(acao('Profissões', 'livro-profissoes', () => { ir('profissoes'); }));
       // 15/11/2026: no computador, o dano, a velocidade de ataque e a de movimento no canto inferior esquerdo.
       const estado = o.estado?.();
       if (!o.toque && estado) {
@@ -722,6 +724,13 @@ export function criarMochila(o: OpcoesMochila): Mochila {
         desenhar();
       };
       desenharHabilidades(conteudo, j, ctx, emitir, estadoHabilidades, desenhar, o.estado?.().tick ?? 0);
+    }
+    else if (aba === 'profissoes' && j.bolsa) {
+      livroDeProfissoes(conteudo, j.bolsa, abrirPocoes, () => {
+        alquimia.abrirMistura();
+        aba = 'alquimia';
+        desenhar();
+      });
     }
     else if (aba === 'alquimia') {
       conteudo.classList.add('conteudo-alquimia');

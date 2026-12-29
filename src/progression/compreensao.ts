@@ -9,6 +9,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import { podeFerir } from '../modos/relacao';
 import { fundivel } from './alquimia';
+import { marcoDaFusao } from './profissoes';
 
 /** O acerto em inimigo ensina a skill de dano; o primeiro alvo de cada golpe conta. */
 export function compreender(ctx: ContextoSimulacao, atacante: Entidade | undefined, alvo: Entidade, hab: Habilidade, indice: number): void {
@@ -35,6 +36,7 @@ function somarCompreensao(ctx: ContextoSimulacao, atacante: Entidade, hab: Habil
   const atual = bolsa.compreensao?.[hab.id] ?? 0;
   if (atual >= 100 || !bolsa.conhecidas.some((c) => c.id === hab.id) || !fundivel(ctx, hab.id)) return;
   (bolsa.compreensao ??= {})[hab.id] = Math.min(100, atual + (ehFusao(hab.id) ? r.fusaoPct : r.comumPct));
+  if (bolsa.compreensao[hab.id] === 100) marcoDaFusao(bolsa, hab.id, 'dominio');
 }
 
 /** A essência da família acelera a compreensão (uma vez por skill): devolve o novo valor, ou null quando não serve. */
@@ -45,6 +47,7 @@ export function acelerarCompreensao(ctx: Pick<ContextoSimulacao, 'balance'>, e: 
   if (atual >= 100) return null;
   const novo = Math.min(100, atual + ctx.balance.alquimia.compreensao.essenciaPct);
   (bolsa.compreensao ??= {})[id] = novo;
+  if (novo === 100) marcoDaFusao(bolsa, id, 'dominio');
   (bolsa.compreensaoAcelerada ??= []).push(id);
   return novo;
 }

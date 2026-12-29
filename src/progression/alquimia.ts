@@ -7,6 +7,7 @@ import { ingredienteDaReceita, definicaoDe } from '../combat/compilar-habilidade
 import { ehElemento, type Elemento } from '../combat/elementos';
 import { achatar, ehFusao, herancaDasFusoes, idDaFusao, materiaisDaReceita, MAX_MATERIAIS_FUSAO, raridadeDaFusao, type RaridadeFusao, type Receita } from '../combat/fusao/receita';
 import type { ContextoSimulacao } from '../core/contexto';
+import { concluirTrabalho } from './profissoes';
 import type { EventoSimulacao, MotivoHabilidade } from '../core/eventos-simulacao';
 import type { Bolsa, Entidade } from '../entities/entidade';
 import type { EstadoJogo } from '../core/estado';
@@ -158,6 +159,7 @@ export function fundir(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, 
     return true;
   }
   for (const invId of m.materiaisInv) gastar(bolsa, invId);
+  concluirTrabalho(bolsa, 'transmutacao', formula, m.receita.partes.length, true);
   const sorteado = sortearRaridade(estado.rng, chancesDeRaridade(ctx.balance.alquimia, e.atributos, tentativas));
   const antes: RaridadeFusao | null = m.existente ? raridadeDaFusao(m.existente) : null;
   const raridade = antes === null ? sorteado : (Math.min(antes, sorteado) as RaridadeFusao);

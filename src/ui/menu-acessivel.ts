@@ -13,7 +13,7 @@ import { medalhaoNoArco } from './interface-toque';
 import './menu-acessivel.css';
 import './atalhos-jornada.css';
 
-export type Aba = 'inicio' | 'ficha' | 'equipamentos' | 'itens' | 'habilidades' | 'alquimia' | 'diario' | 'desafios' | 'monstruario' | 'preferencias' | 'horda';
+export type Aba = 'inicio' | 'ficha' | 'equipamentos' | 'itens' | 'habilidades' | 'alquimia' | 'diario' | 'desafios' | 'monstruario' | 'preferencias' | 'horda' | 'profissoes';
 export const LEITURAS = ['Básico', 'Intermediário', 'Avançado'] as const;
 export interface Leitura {
   tamanho: number;
@@ -105,7 +105,8 @@ export function navegacao(aba: Aba, ir: Ir) {
   const nav = elemento('nav','navegacao-mochila');
   nav.setAttribute('aria-label', 'Seções da mochila');
   const barra = elemento('div','abas-modal');
-  const sub = personagem.some(([k]) => k === aba) ? personagem : diario.some(([k]) => k === aba) ? diario : null;
+  const criar = [['alquimia', 'Bancada'], ['profissoes', 'Profissões']] as const;
+  const sub = personagem.some(([k]) => k === aba) ? personagem : diario.some(([k]) => k === aba) ? diario : criar.some(([k]) => k === aba) ? criar : null;
   if (aba !== 'inicio') {
     const inicio = acao('Início','aba-inicio', () => { ir('inicio'); });
     inicio.prepend(icone('mochila'));

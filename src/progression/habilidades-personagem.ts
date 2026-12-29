@@ -25,6 +25,7 @@ import { ticksDe } from '../core/tempo';
 import { estudoAvanca } from '../modos/regras';
 import { recuperarFeridas } from './feridas';
 import { substituirFusaoAntiga } from './fusao-raridade';
+import { marcoDaFusao } from './profissoes';
 import { acelerarCompreensao } from './compreensao';
 import { assinaturaDoLivro, assinaturasNaBolsa } from './livros-equivalentes';
 
@@ -260,6 +261,7 @@ export function concluirEstudo(e: Entidade, ctx: ContextoSimulacao, tick: number
     atualizar(e, ctx);
     saida.push({ t: 'habilidadeMudou', tick, id: e.id, habilidadeId: estudo.id, rank, caminho: null });
   }
+  marcoDaFusao(bolsa, estudo.id, 'estudo');
   saida.push({ t: 'estudoConcluido', tick, id: e.id, habilidadeId: estudo.id });
 }
 

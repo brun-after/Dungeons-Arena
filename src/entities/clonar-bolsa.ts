@@ -29,6 +29,7 @@ export function clonarBolsa(b: Bolsa): Bolsa {
     ...(b.creditoMana && { creditoMana: { ...b.creditoMana } }),
     ...(b.consumidas ? { consumidas: { ...b.consumidas } } : {}),
     ...(b.receitasPocao && { receitasPocao: [...b.receitasPocao] }),
+    ...(b.profissoes && { profissoes: Object.fromEntries(Object.entries(b.profissoes).map(([p, a]) => [p, { pontos: a.pontos, trabalhos: { ...a.trabalhos } }])) }),
     ...(b.tentativasFusao ? { tentativasFusao: { ...b.tentativasFusao } } : {}),
   };
 }
