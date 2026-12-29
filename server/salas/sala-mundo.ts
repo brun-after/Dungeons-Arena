@@ -48,6 +48,7 @@ async function autenticarComRetentativa(p: PersistenciaMundo, token: string): Pr
 }
 
 export class SalaMundoColyseus extends SalaColyseusBase {
+  static lan = false;
   static coordenador: CoordenadorDoMundo | null = null;
 
   private mundo!: SalaMundo;
@@ -68,6 +69,8 @@ export class SalaMundoColyseus extends SalaColyseusBase {
     if (!lugar) throw new ServerError(400, 'lugar_invalido');
     this.instancia = typeof o.instancia === 'string' ? o.instancia.slice(0, 120) : '';
     const opcoesDaSala = {
+      registrarTroca:this.coordenador.lotes?.troca.bind(this.coordenador.lotes),
+      ...(this.coordenador.lotes && {donoPresente:(id:string)=>this.coordenador.estaOnline(id) && !this.coordenador.emTroca(id)}),
       sino:this.coordenador.sino,
       convocarSino:this.coordenador.convocarSino.bind(this.coordenador),
       semente: Math.floor(Math.random() * 2 ** 31),
@@ -97,6 +100,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
     } else {
       this.mundo = new SalaMundo(this.coordenador.reino, lugar, this.coordenador.conteudo, { ...opcoesDaSala, molde: this.coordenador.moldeDe(lugar) });
     }
+    this.mundo.lan = SalaMundoColyseus.lan;
     this.mundo.restaurarAcampamentosDaSala();
     this.clock.setInterval(() => {
       this.processarPendencias();
@@ -214,7 +218,12 @@ export class SalaMundoColyseus extends SalaColyseusBase {
     const slot = typeof o.bilhete === 'string' ? this.coordenador.slotDoBilhete(o.bilhete) : o.slot;
     if (!slotValido(slot)) throw new ServerError(400, typeof o.bilhete === 'string' ? 'bilhete_invalido' : 'slot_invalido');
     await this.coordenador.noSlot(conta, slot, async () => {
-      const entrada = await this.prepararEntrada(conta, o);
+      const p = this.coordenador.persistencia;
+      if (p.reservar && !await p.reservar(conta, slot)) throw new ServerError(409, 'ja_jogando');
+      const entrada = await this.prepararEntrada(conta, o).catch((erro: unknown) => {
+        this.coordenador.liberarReserva(conta + '#' + String(slot));
+        throw erro;
+      });
       const identidade = `${conta}#${String(entrada.slot)}`;
       if (!this.coordenador.entrar(identidade, this.roomId, client.sessionId)) throw new ServerError(409, 'ja_jogando');
       // Uma entrada pelo menu substitui qualquer transferência abandonada.
@@ -264,7 +273,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
     if (!solta && this.coordenador.estaOnline(identidade)) throw new ServerError(409, 'ja_jogando');
     await this.coordenador.prepararAcampamentos();
     let ficha = solta?.ficha ? structuredClone(solta.ficha) : await this.coordenador.carregar(conta, slot);
-    if (!ficha && ehObjeto(o.criar) && typeof o.criar.classeId === 'string') {
+    if (!SalaMundoColyseus.lan && !ficha && ehObjeto(o.criar) && typeof o.criar.classeId === 'string') {
       const nome = typeof o.criar.nome === 'string' ? o.criar.nome : '';
       ficha = fichaNova({ conteudo: this.coordenador.conteudo, balance: BALANCE_PADRAO }, this.coordenador.reino, o.criar.classeId, nome, randomUUID());
       if (ficha) await this.coordenador.persistencia.gravar(conta, slot, ficha);

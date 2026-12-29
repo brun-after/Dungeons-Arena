@@ -11,6 +11,11 @@ export class ExpedicoesReino {
   private proximo=1;
   constructor(private readonly novoId?:()=>string,private readonly agora:()=>number=()=>0,
     private readonly gravar?:(id:string,l:LivroSino)=>void){}
+  esquecer(id:string) {
+    if (this.grupos.get(id)?.presentes.size) return;
+    this.grupos.delete(id);
+    for (const convites of this.convites.values()) convites.delete(id);
+  }
   async carregar(id:string,ler:(id:string)=>Promise<LivroSino|null>){
     if(this.grupos.has(id))return;
     const livro=await ler(id);

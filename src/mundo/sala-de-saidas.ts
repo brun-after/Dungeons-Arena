@@ -173,8 +173,9 @@ export abstract class SalaDeSaidas extends SalaDePortais {
     p.ficha.banco.ouro += r.ouroNoBanco;
     for (const m of r.itens) {
       const item = this.ctx.conteudo.itens.get(m.itemId);
-      if (item && !guardarItem(e.bolsa, item, m.qtd, this.ctx.balance.inventario, m.ref)) {
-        largarPerto(this.ctx, e.x, e.y, (x, y) => largarItem(this.estado, m.itemId, x, y, [], m.qtd, undefined, m.ref));
+      if (!item || !guardarItem(e.bolsa, item, m.qtd, this.ctx.balance.inventario, m.ref)) {
+        if (this.opcoesMundo.registrarTroca) depositarNoBanco(p.ficha.banco,[m],0);
+        else if (item) largarPerto(this.ctx, e.x, e.y, (x, y) => largarItem(this.estado, m.itemId, x, y, [], m.qtd, undefined, m.ref));
       }
     }
     p.ficha = fichaAtualizada(p.ficha, e);

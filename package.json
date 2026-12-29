@@ -10,6 +10,8 @@
   "scripts": {
     "dev": "vite",
     "dev:server": "tsx watch server/main.ts",
+    "lan:preparar": "pwsh.exe -NoProfile -File tools/lan/tpm.ps1 preparar",
+    "lan": "tsx tools/lan/iniciar.ts",
     "servidor": "tsx server/main.ts",
     "carga": "tsx tools/carga/carga.ts",
     "carga:continuo": "tsx tools/carga/mundo-continuo.ts",

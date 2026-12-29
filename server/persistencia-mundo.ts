@@ -4,6 +4,9 @@
 // - memória, para os testes e o desenvolvimento sem nuvem: a "conta" é o próprio token, que precisa começar com
 //   `local:` (nunca vale em produção, onde a chave de serviço existe).
 
+import { randomUUID } from 'node:crypto';
+import { BALANCE_PADRAO } from '../src/core/contexto';
+import { conferirRecibo, type Integracao } from './lotes-mundo';
 import { createClient } from '@supabase/supabase-js';
 import { ehObjeto } from '../src/core/validar';
 import { lerFichaDoMundo, limiteDeSlotsMundo, MAX_SLOTS_MUNDO, SLOTS_BASE_MUNDO, type FichaDoMundo } from '../src/mundo/ficha-mundo';
@@ -22,6 +25,10 @@ export interface ResumoDoMundo {
 import type { LivroSino } from '../src/mundo/conselho-sino';
 
 export interface PersistenciaMundo {
+  integracao?: Integracao;
+  reservar?(conta: string, slot: number): Promise<boolean>;
+  liberar?(conta: string, slot: number): Promise<void>;
+  renovar?(): Promise<void>;
   lerSino?(id:string):Promise<LivroSino|null>;
   gravarSino?(id:string,livro:LivroSino):Promise<void>;
   contasDosPersonagens?(): Promise<Map<string, string>>;
@@ -112,6 +119,23 @@ export class PersistenciaEmMemoria implements PersistenciaMundo {
 }
 
 export class PersistenciaSupabase implements PersistenciaMundo {
+  async rpcLan(args: Record<string,unknown>) {
+    const {data,error}=await this.cliente.rpc('mundo_lan',args).overrideTypes<Record<string,unknown>,{merge:false}>();
+    if (error || !ehObjeto(data)) throw new Error(error?.message??'indisponivel');
+    return data;
+  }
+  readonly integracao: Integracao = {
+    reservado: id=>this.ocupados.has(id),
+    integrar: async lote=>{
+      const fichas=lote.fichas.map(x=>({...x,resumo:resumoDaFicha(Number(x.identidade.split('#')[1]),x.ficha)}));
+      const {data,error}=await this.cliente.rpc('mundo_lote',{
+        processo:this.processo,local_lan:false,lote:{...lote,fichas,regras:BALANCE_PADRAO.mundo.mercado},
+      }).overrideTypes<Record<string,unknown>,{merge:false}>();
+      if (error || !ehObjeto(data)) throw new Error(error?.message??'indisponivel');
+      if (!('id' in data)) throw new Error('recibo');
+      return conferirRecibo(lote,data);
+    },
+  };
   async lerSino(id:string):Promise<LivroSino|null>{
     const {data,error}=await this.cliente.from('expedicoes_mundo').select('livro').eq('id',id).maybeSingle<{livro:LivroSino}>();
     if(error)throw new Error(error.message);
@@ -122,6 +146,37 @@ export class PersistenciaSupabase implements PersistenciaMundo {
     if(error)throw new Error(error.message);
   }
   private readonly cliente;
+  private readonly processo = randomUUID();
+  private readonly ocupados = new Set<string>();
+  private readonly versoes = new Map<string, string>();
+  private async web(acao: string, jogador?: string, posicao?: number, ficha?: FichaDoMundo) {
+    const resposta = await this.cliente.rpc('mundo_web', {
+      acao, processo: this.processo, jogador, posicao,
+      ...(ficha && jogador && posicao && {
+        dados: { ficha, lida: this.versoes.get(jogador + '#' + String(posicao)) },
+        resumo_novo: resumoDaFicha(posicao, ficha),
+      }),
+    });
+    if (resposta.error) throw new Error('mundo_web: ' + resposta.error.message);
+    return resposta.data === true;
+  }
+  async reservar(conta: string, slot: number) {
+    const id = conta + '#' + String(slot);
+    if (this.ocupados.has(id)) return this.web('conferir',conta,slot);
+    if (!await this.web('entrar', conta, slot)) return false;
+    this.ocupados.add(id);
+    return true;
+  }
+  async liberar(conta: string, slot: number) {
+    const id = conta + '#' + String(slot);
+    if (!this.ocupados.has(id)) return;
+    await this.web('sair', conta, slot);
+    this.ocupados.delete(id);
+    this.versoes.delete(id);
+  }
+  async renovar() {
+    if (this.ocupados.size) await this.web('pulso');
+  }
 
   async contasDosPersonagens() {
     const contas = new Map<string, string>();
@@ -179,10 +234,13 @@ export class PersistenciaSupabase implements PersistenciaMundo {
     const ativos: { identidade: string; ficha: FichaDoMundo }[] = [];
     const pagina = 200;
     for (let inicio = 0; ; inicio += pagina) {
-      const { data, error } = await this.cliente.from('personagens_mundo').select('user_id,slot,ficha')
-        .or('ficha->acampamento.not.is.null,ficha->acampamentos->0.not.is.null').order('user_id').order('slot').range(inicio, inicio + pagina - 1);
+      const { data, error } = await this.cliente.rpc('acampamentos_web').select('user_id,slot,ficha,atualizado_em')
+        .order('user_id').order('slot').range(inicio, inicio + pagina - 1)
+        .overrideTypes<{user_id:string;slot:number;ficha:unknown;atualizado_em:string}[],{merge:false}>();
       if (error) throw new Error(error.message);
+      if (!Array.isArray(data)) throw new Error('acampamentos_web');
       for (const linha of data) {
+        this.versoes.set(linha.user_id+'#'+String(linha.slot),linha.atualizado_em);
         const ficha = lerFichaDoMundo(linha.ficha, this.reino);
         if (ficha) ativos.push({ identidade: `${linha.user_id}#${linha.slot}`, ficha });
       }
@@ -197,16 +255,16 @@ export class PersistenciaSupabase implements PersistenciaMundo {
   }
 
   async carregar(conta: string, slot: number): Promise<FichaDoMundo | null> {
-    const { data, error } = await this.cliente.from('personagens_mundo').select('ficha').eq('user_id', conta).eq('slot', slot).maybeSingle();
+    const { data, error } = await this.cliente.from('personagens_mundo').select('ficha,atualizado_em').eq('user_id', conta).eq('slot', slot).maybeSingle();
     if (error) throw new Error(`personagens_mundo: ${error.message}`);
     const linha: unknown = data;
+    if (ehObjeto(linha) && typeof linha.atualizado_em === 'string') this.versoes.set(conta + '#' + String(slot), linha.atualizado_em);
     return ehObjeto(linha) ? lerFichaDoMundo(linha.ficha, this.reino) : null;
   }
 
   async gravar(conta: string, slot: number, ficha: FichaDoMundo): Promise<void> {
-    const linha = { user_id: conta, slot, ficha, resumo: resumoDaFicha(slot, ficha), vila_salva: ficha.vilaSalva, atualizado_em: new Date().toISOString() };
-    const { error } = await this.cliente.from('personagens_mundo').upsert(linha);
-    if (error) throw new Error(`personagens_mundo: ${error.message}`);
+    const acao = this.ocupados.has(conta + '#' + String(slot)) ? 'salvar' : 'externo';
+    if (!await this.web(acao, conta, slot, ficha)) throw new Error('reserva_expirada');
   }
 
   async excluir(conta: string, slot: number, vinculos: Mudancas): Promise<void> {
