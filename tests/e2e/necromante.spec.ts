@@ -137,11 +137,15 @@ test('Horda abre no L e no toque, troca a função individual e exige dispensa e
   await expect(page.getByTestId('habilidade-ceifa_de_almas')).toBeVisible();
   // Duplo toque usa a posse sem consumir a troca física. V não deve armar o Posto.
   if (hasTouch) {
-    const pos = await alternar.boundingBox();
-    if (!pos) throw new Error('Botão de movimento fora da tela');
-    const tocar = () => page.touchscreen.tap(pos.x + pos.width / 2, pos.y + pos.height / 2);
-    await tocar();
-    await tocar();
+    // Em WebGL por software, uma ida ao Playwright pode demorar mais que os 250 ms do gesto.
+    // Dispare os dois toques no mesmo turno do navegador, no botão real.
+    await alternar.evaluate(botao => {
+      for (let i = 0; i < 2; i++) {
+        const toque = { pointerType: 'touch', pointerId: i + 1, bubbles: true, cancelable: true };
+        botao.dispatchEvent(new PointerEvent('pointerdown', toque));
+        botao.dispatchEvent(new PointerEvent('pointerup', toque));
+      }
+    });
   } else {
     await page.keyboard.press('Shift');
     await page.keyboard.press('Shift');

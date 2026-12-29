@@ -229,8 +229,8 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       const estado = o.estado();
       revelarAgressor(ctx, buscarEntidade(estado, idLocal), alvo, fonte, tick);
     };
-    o.bus.on('impacto', ev => revelar(ev.alvoId, ev.fonteId, ev.tick));
-    o.bus.on('esquivou', ev => revelar(ev.alvoId, ev.atorId, ev.tick));
+    o.bus.on('impacto', ev => { revelar(ev.alvoId, ev.fonteId, ev.tick); });
+    o.bus.on('esquivou', ev => { revelar(ev.alvoId, ev.atorId, ev.tick); });
     o.bus.on('efeitoResultado', ev => { if (ev.dano > 0) revelar(ev.alvoId, ev.origemId, ev.tick); });
   }
   // Marco 49 (21/11/2026, D-194): a entrega na tela (sombras, círculos, o feixe, o giro e o pulso no alvo, o corpo).
