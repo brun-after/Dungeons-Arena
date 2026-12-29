@@ -24,6 +24,8 @@ export const ORIGEM_DE_FORA = 'de_fora';
 const SEM_PRAZO = Number.MAX_SAFE_INTEGER / 2;
 
 export interface EstadoQueViaja {
+  /** A proteção começa no relógio do destino, sem descontar a viagem. */
+  saiuDaDungeon?: true;
   descanso?: Entidade["descanso"];
   hp: number;
   mana: number;
@@ -166,7 +168,8 @@ export function aplicarBagagem(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 
     if (vivoAinda(fim)) estado.recargas[`${e.id}_${hab}`] = fim;
   }
   const deFora = (id: EntidadeId) => (id === ORIGEM_DE_FORA ? ORIGEM_DE_FORA : origem(id));
-  const voltaram = b.efeitos.map((f) => deslocarEfeito(f, base, false, deFora)).filter((f) => vivoAinda(f.ateTick));
+  const voltaram = b.efeitos.map((f) => deslocarEfeito(f, base, false, deFora))
+    .filter((f) => vivoAinda(f.ateTick) && !(b.saiuDaDungeon && f.habilidadeId === 'chegada_mundo'));
   e.efeitos = [...e.efeitos.filter((f) => !voltaram.some((v) => v.tipo === f.tipo)), ...voltaram];
   e.buffsArmados = b.buffsArmados.map((x) => ({ efeito: { ...x.efeito }, ateTick: absoluto(x.ateTick, base) })).filter((x) => vivoAinda(x.ateTick));
   if (b.movimento) {

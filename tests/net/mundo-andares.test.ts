@@ -8,6 +8,8 @@ import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protoco
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { buscarEntidade } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
+import { ticksDe } from '../../src/core/tempo';
+import { imuneADano } from '../../src/combat/efeitos';
 import { modoPorId } from '../../src/core/conteudo';
 import { posicionar, type Entidade } from '../../src/entities/entidade';
 import { andaresDe, formaDoAndar, luzDoAndar, perigoDoAndar, salasDoAndar } from '../../src/mundo/andares';
@@ -37,8 +39,8 @@ function ficha(): FichaDoMundo {
   return obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'guerreiro', 'Tester', 'pers-0001-teste'), 'ficha');
 }
 
-function entrar(s: SalaMundo, identidade: string) {
-  s.reservar(identidade, ficha(), null);
+function entrar(s: SalaMundo, identidade: string, reservado = false) {
+  if (!reservado) s.reservar(identidade, ficha(), null);
   const recebidas: MensagemServidor[] = [];
   const conexao = s.conectar((t) => recebidas.push(JSON.parse(t) as MensagemServidor), identidade);
   conexao.receber(JSON.stringify({ t: 'entrar', nome: 'x', pedidoFicha: null, versaoConteudo: versaoDoConteudo() }));
@@ -148,6 +150,7 @@ describe('andares das masmorras', () => {
     rodar(s2, 3);
     const volta = s2.retirarPendencias().find((x) => x.tipo === 'trocar');
     expect(volta).toMatchObject({ destino: 'masmorra:toca_dos_goblins', instancia: 'u1:1' });
+    expect(volta?.viagem?.saiuDaDungeon).toBeUndefined();
     const acima = sala('masmorra:toca_dos_goblins');
     const descida = obter(escadariaDoPapel(acima.ctx.fase.escadarias, 'descida'), 'descida de cima');
     expect(volta?.chegada).toEqual(passoDeChegada(descida));
@@ -161,5 +164,14 @@ describe('andares das masmorras', () => {
     expect(fora).toMatchObject({ instancia: null });
     expect(fora?.tipo === 'trocar' ? fora.destino : '').toMatch(/^regiao:/);
     expect(b.avisos().some((x) => x.tipo === 'recompensa')).toBe(false);
+    const troca = obter(fora, 'saída');
+    const exterior = sala(troca.destino);
+    exterior.reservar('u1', troca.ficha, troca.chegada, null, troca.comitiva, troca.viagem, 0);
+    const j = entrar(exterior, 'u1', true).e();
+    expect(j.saidaDungeonAteTick).toBe(exterior.estado.tick + ticksDe(20000));
+    expect(imuneADano(j, exterior.estado.tick)).toBe(false);
+    const passante = entrar(exterior, 'u2').e();
+    posicionar(passante, j.x, j.y);
+    expect(passante.saidaDungeonAteTick).toBeUndefined();
   });
 });

@@ -155,6 +155,7 @@ export type AvisoDoMundo =
   /** Onde a sessão está: o nome, o perigo, se há PvP e o canal (a mesma região pode ter mais de uma sala). */
   | { tipo: 'niveisCidades'; medias: import('./viagem-cidade').MediaRegional[] }
   | { tipo: 'perdaReputacao'; regiao: string; vila?: string }
+  | { tipo: 'ajudaNpc'; vila: string; pontos: number }
   | { tipo: 'guarda'; entrada: import('./reputacao').EntradaVila }
   | { tipo: 'acessoVilas'; entradas: import('./reputacao').EntradaVila[] }
   | { tipo: 'calendario'; agora: number }

@@ -13,9 +13,11 @@ import { ocultoDosMonstros } from './movimento-classe';
 import { veuOculta } from './movimento-alquimista'; // Marco 60 (D-215): o Véu do Alquimista.
 import { refugioProtege } from '../world/refugio';
 import { semVisao } from './mente';
+import { ocultoNaSaida } from './pausa-automatica';
 
 /** Alvo ofensivo válido: vivo, visível e passível de dano pela relação do modo (§2.5). */
 export function alvoOfensivoValido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, manual = false): boolean {
+  if ((!manual || ator.controlador === 'ia') && ocultoNaSaida(estado, alvo)) return false;
   // Marco 24 (D-094): quem tem a marca do caçador de quem ataca não some para ele.
   if (ator.arvore && arvoreNatural(ator) && alvo.hp <= limiteDaArvore(alvo)) return false;
   const visivel = alvo.invisivelAteTick <= estado.tick || alvo.efeitos.some((f) => f.ateTick > estado.tick && f.origemId === ator.id && REGISTRO_EFEITOS[f.tipo].revela);

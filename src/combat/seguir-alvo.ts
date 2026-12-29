@@ -17,7 +17,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { vivo, type Entidade } from '../entities/entidade';
-import { dentroDoAcampamento } from '../mundo/selos';
+import { ataqueAutomaticoPausado } from './pausa-automatica';
 import { celulaDeParada, distanciaDeSeguimento, pararMovimento, planejarCaminho } from '../world/movimento';
 import { alcanceDe, alvoAtual, autoAlvo, custoDaHabilidade, podePagar, recargaRestante } from './acao';
 import { basicoDeAgora } from './artifice/teclas';
@@ -117,7 +117,7 @@ export function processarSeguirAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, 
     if (e.origemSeguimento && !vivo(e)) delete e.origemSeguimento;
     const modo = e.movimentoClasse?.modo;
     if (e.posseId || emViagem(e, estado.tick) || modo?.astral || modo?.saltosV !== undefined || modo?.trampolim !== undefined || e.miraPrecisao || !e.seguirAlvo || !vivo(e)) continue;
-    if (ctx.modo.acampamento && dentroDoAcampamento(estado, e)) {
+    if (ataqueAutomaticoPausado(estado, ctx, e)) {
       if (e.seguindo?.andando) pararMovimento(e);
       delete e.seguindo;
       continue;

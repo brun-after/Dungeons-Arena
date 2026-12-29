@@ -14,6 +14,7 @@ import { aplicarEfeito } from '../combat/efeitos';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { construirEfeito } from '../combat/registro-efeitos';
 import { ataqueDoMorto } from '../combat/sintonia-necromante';
+import { ataqueAutomaticoPausado } from '../combat/pausa-automatica';
 import { DISPARO_DA_HORDA, magiasDaHorda } from '../combat/magias-horda';
 import { habilidadeDoAtor } from '../combat/perfil';
 import { tiroLivre } from '../combat/linha-de-tiro';
@@ -146,6 +147,12 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
   // Marco 40 (13/11/2026, D-164): o servo do Posto dos Mortos espera parado. D-168: o servo na névoa vai com o
   // Necromante (o núcleo o leva, sem lutar).
   if (postoDormente(estado, ctx, e) || naNevoaDoDono(estado, e)) return;
+  if (inv.comportamento !== 'curador' && inv.comportamento !== 'escoltado' && ataqueAutomaticoPausado(estado, ctx, e, dono)) {
+    if (ia.alvoId) pararMovimento(e);
+    mudarModo(ia, 'patrulha', null, estado.tick);
+    if (inv.comportamento !== 'torre') seguirDono(estado, ctx, e, dono);
+    return;
+  }
   // Marco 28 (D-127): a Flecha-âncora do Arqueiro não anda; atira no hostil mais perto no alcance do básico dela.
   if (inv.comportamento === 'torre') {
     atirarDaTorre(estado, ctx, e, ia, preset, saida);

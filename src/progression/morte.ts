@@ -40,7 +40,7 @@ import { ticksDe } from '../core/tempo';
 import { posicionar, vivo, type Entidade } from '../entities/entidade';
 import { criarInimigo } from '../entities/fabrica';
 import { aleatorio, inteiro, proximoU32, criarRng, hashTexto } from '../core/rng';
-import { abateDeNpc, ehNpcAliado } from '../entities/npc-aliado';
+import { abateDeNpc, ajudaNoAbate, npcDaReputacao } from '../entities/npc-aliado';
 import { definicaoDe } from '../combat/compilar-habilidade';
 import type { Elemento } from '../combat/elementos';
 import { idGerada } from '../combat/chave-habilidade';
@@ -171,6 +171,8 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
     delete e.marcasEstilo;
     delete e.brasasAte;
     voltarAHumano(e); // Marco 61 (D-223): o Druida morre (e renasce) em humano.
+    const abate = ctx.modo.id === 'mundo' && e.equipe === 'inimigos' && !e.invocacao && !e.bolsa;
+    const ajuda = abate ? ajudaNoAbate(estado, ctx, e) : undefined;
     // 09/11/2026 (D-144): a morte limpa sempre a perseguição (antes ela seguia depois do renascimento).
     esquecerPerseguidores(estado, e);
     delete e.concentracaoArcana;
@@ -179,7 +181,6 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
     // Baú ou loja abertos se fecham: libera o congelamento e arma a recarga da loja (§2.12).
     encerrarInteracao(estado, ctx, e, saida);
     // 16/12/2026. A criatura e a invocação que deu o último golpe podem sair da lista neste mesmo tick.
-    const abate = ctx.modo.id === 'mundo' && e.equipe === 'inimigos' && !e.invocacao && !e.bolsa;
     const origem = porId && buscarEntidade(estado, porId.id);
     // Só após resolver renascimento e outras defesas. Ambos podem sair da sala neste tick.
     if (e.bolsa && origem) registrarEncontro(estado, ctx, e, origem, saida, true);
@@ -189,14 +190,14 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       if (jogador?.bolsa) registrarEncontro(estado, ctx, jogador, e, saida);
     }
     // Capture o NPC e o responsável antes de remover as entidades. A escolta pode sumir no mesmo tick.
-    const npc = ctx.modo.id === 'mundo' && !e.arvore && !e.abatidoPorSelo && autor &&
-      (ehNpcAliado(estado, e) || (e.invocacao?.comportamento === 'escoltado' && !e.invocacao.cargueiro)) &&
+    const npc = ctx.modo.id === 'mundo' && !e.abatidoPorSelo && autor && npcDaReputacao(estado, e) &&
       buscarEntidade(estado, autor)?.bolsa ? { autor, x: e.x, y: e.y } : undefined;
     // O diário também precisa da espécie depois da remoção na campanha e nos
     // encontros de árvores. As coordenadas continuam exclusivas dos desafios do Mundo.
     const registrar = abate || ((e.equipe === 'inimigos' || e.arvore) && especieInspecionavel(ctx, e));
     saida.push({ t: 'morreu', tick: estado.tick, id: e.id, porId: porId?.id ?? null,
       ...(npc && { npc }),
+      ...(ajuda && { ajuda }),
       ...(registrar && { preset: e.preset, ...(e.arquetipo === 'boss' && { chefe: true }), ...(autor && { creditado: autor }) }),
       ...(abate && { x: e.x, y: e.y }) });
     // Marco 48 (20/11/2026, D-193): quem morre queimando passa o fogo aos vizinhos.

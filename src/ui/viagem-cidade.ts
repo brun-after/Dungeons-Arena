@@ -6,7 +6,7 @@ import { t } from '../i18n';
 import type { AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import { duracaoDoCiclo } from '../mundo/ciclo';
-import type { EntradaVila } from '../mundo/reputacao';
+import { AJUDAS_POR_PONTO, type EntradaVila } from '../mundo/reputacao';
 import { PORTAL_TEMPORARIO } from '../mundo/objetos-mundo';
 import type { DestinoNoMapa } from '../mundo/orientacao';
 import { fragmentosNaMochila } from '../mundo/painel-acampamentos';
@@ -102,7 +102,7 @@ export function viagemCidade(o: Opcoes) {
     corpo.replaceChildren(estoque,aviso);
     const regra = regras.entradaVilas;
     corpo.append(paragrafo('Cada missão entregue para a região reduz a entrada em ' + String(regra.descontoPorMissao) +
-      ' de ouro. Matar um NPC em área de PvP livre custa 1 ponto na vila mais próxima. Pegue patrulhas na Vila do Centro. Para entrar, fale com um dos guardas do portão. O transporte é cobrado à parte.', 'regiao-cidade'));
+      ' de ouro. Ajudar um NPC a vencer um inimigo rende ' + numero.format(1 / AJUDAS_POR_PONTO) + ' de reputação na vila mais próxima. Matar um NPC em área de PvP livre custa 1 ponto na vila mais próxima. Pegue patrulhas na Vila do Centro. Para entrar, fale com um dos guardas do portão. O transporte é cobrado à parte.', 'regiao-cidade'));
     if (!exterior) corpo.append(paragrafo('A distância parte da saída. Volte ao exterior para abrir um portal.'));
     const podeCriar = fragmentos >= custo;
     const faltam = custo - fragmentos;
@@ -146,7 +146,9 @@ export function viagemCidade(o: Opcoes) {
         const preco = a.ouro ? 'Entrada · ' + String(a.ouro) + ' de ouro' : a.visita ? 'Visita liberada' : 'Entrada livre';
         const motivo = a.passeAte ? ' · Passe do reino · ' + String(dias(a)) + ' dia(s) de jogo restantes' : '';
         const progresso = r.id === reino.inicio ? 'Sempre aberta' : 'Missões entregues · ' + String(a.missoes) +
-          (a.penalidades ? ' · Penalidades por NPCs · −' + String(a.penalidades) + ' · Reputação · ' + String(a.missoes - a.penalidades) : '');
+          (a.ajudas ? ' · Ajudas a NPCs · ' + String(a.ajudas) : '') +
+          (a.penalidades ? ' · Penalidades por NPCs · −' + String(a.penalidades) : '') +
+          (a.penalidades || a.ajudas ? ' · Reputação · ' + numero.format(a.missoes - a.penalidades + (a.ajudas ?? 0) / AJUDAS_POR_PONTO) : '');
         titulo.after(paragrafo(preco + motivo, 'entrada-cidade'), paragrafo(progresso, 'regiao-cidade'));
       }
       corpo.append(card);
