@@ -5,6 +5,7 @@ import { parametros } from '../combat/movimentos-dados';
 import { ticksDe } from '../core/tempo';
 import { BALANCE_PADRAO } from '../core/contexto';
 import { recalcularFicha } from '../progression/derivados';
+import { creditoDeAtributos } from '../progression/nivel';
 // Save da campanha (§3.5). Marco 6B (13/10/2026). Puro: sem IndexedDB, sem DOM (tsconfig.nucleo).
 // Um registro por slot guarda o `EstadoJogo` inteiro da campanha (D-041): ficha, mochila, fase,
 // posição, inimigos e respawns, PRNG e recargas. Gravar e ler é tarefa de `plataforma/saves.ts`.
@@ -673,7 +674,15 @@ export function lerRegistro(bruto: unknown, migracoes: Readonly<Record<number, M
   const preparar = (estado: unknown) => {
     if (!contexto) return estado as EstadoJogo;
     const preparado = prepararMagos(prepararDruidas(estado as EstadoJogo, contexto), contexto);
-    return corrigirRecargasDeMovimento(preparado, contexto.conteudo);
+    const corrigido = corrigirRecargasDeMovimento(preparado, contexto.conteudo);
+    corrigido.entidades = corrigido.entidades.map(j => {
+      if (!ehObjeto(j) || !j.bolsa || !ehObjeto(j.bolsa.atributosBase)) return j;
+      const credito = creditoDeAtributos(j.bolsa, j.nivel, contexto);
+      if (!credito) return j;
+      const bolsa = { ...j.bolsa, atributosBase: { ...j.bolsa.atributosBase }, pontosAtributo: j.bolsa.pontosAtributo + credito };
+      return { ...j, bolsa };
+    });
+    return corrigido;
   };
   const est = ehObjeto(r.estatisticas) ? r.estatisticas : {};
   return {

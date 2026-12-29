@@ -3,7 +3,7 @@
 
 import type { Balance, ContextoSimulacao } from '../core/contexto';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
-import type { Entidade } from '../entities/entidade';
+import { SISTEMA_DO_PERSONAGEM, type Bolsa, type Entidade } from '../entities/entidade';
 import { recalcularFicha } from './derivados';
 import { sincronizarRanksDeClasse } from './habilidades-classe';
 import { NOMES_ATRIBUTOS } from './itens';
@@ -11,10 +11,7 @@ import { curvaDeXp, xpParaProximo } from './curva-xp';
 
 export { curvaDeXp, xpParaProximo };
 
-/**
- * Marco 28 (D-127): os pontos de atributo que chegar ao nível `nivel` dá, por faixa. Marco 39 (12/11/2026, D-147): a
- * escassez — 3 por nível até o 30 e 2 depois (eram 4, 5 e 6), para a build ser uma escolha também no 100.
- */
+/** Pontos ao alcançar o nível. A regra atual dá 3 do nível 2 ao 100. */
 export function pontosDoNivel(nivel: number, xp: Balance['xp']): number {
   let pontos = xp.pontosPorNivel;
   for (const f of xp.pontosPorFaixa) if (nivel >= f.aPartirDe) pontos = f.pontos;
@@ -37,6 +34,18 @@ export function pontosAteONivel(nivel: number, xp: Balance['xp']): number {
   let soma = 0;
   for (let n = 2; n <= nivel; n++) soma += pontosDoNivel(n, xp);
   return soma;
+}
+
+/** A faixa antiga pagou 2 em vez de 3 a partir do 31. O saldo mais os pontos
+ * investidos identifica inclusive uma ficha já compensada em outro modo. */
+export function creditoDeAtributos(bolsa: Bolsa, nivel: number, ctx: Pick<ContextoSimulacao, 'balance' | 'conteudo'>): number {
+  if (bolsa.sistema !== SISTEMA_DO_PERSONAGEM || !Number.isInteger(nivel) || nivel <= 30 || nivel > ctx.balance.xp.nivelMax) return 0;
+  const base = ctx.conteudo.classes.get(bolsa.classeId)?.atributos;
+  if (!base || !Number.isSafeInteger(bolsa.pontosAtributo) || bolsa.pontosAtributo < 0) return 0;
+  const recebidos = NOMES_ATRIBUTOS.reduce((s, a) => s + (bolsa.atributosBase[a] - base[a]), bolsa.pontosAtributo);
+  const falta = pontosAteONivel(nivel, ctx.balance.xp) - recebidos;
+  // Não converter outros déficits de fichas incompletas em créditos repetidos.
+  return Number.isSafeInteger(falta) && falta > 0 && falta <= nivel - 30 ? falta : 0;
 }
 
 /** D-075: acumula frações para que penalidade e antifarm não virem sempre 1 XP por abate. */

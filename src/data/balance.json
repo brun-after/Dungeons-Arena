@@ -309,7 +309,7 @@
     "decaimentoAntifarm": 0.8,
     "nivelMax": 100,
     "pontosPorNivel": 3,
-    "pontosPorFaixa": [{ "aPartirDe": 31, "pontos": 2 }],
+    "pontosPorFaixa": [],
     "nivelPlenoDasClasses": 30,
     "hpPorNivel": 5,
     "orbe": {
