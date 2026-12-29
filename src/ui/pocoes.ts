@@ -243,7 +243,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
             b.textContent = b.disabled ? 'Ajustar quantidade' : 'Preparar ×' + String(n);
             resumo.textContent = b.disabled ? 'Escolha de 1 a ' + String(max) :
               r.ingredientes.map(i => String(n * i.qtd) + ' ' + (ctx.conteudo.itens.get(i.id)?.nome ?? i.id)).join(' + ') +
-              ' → ' + String(n) + ' garantida(s) · dose extra se houver espaço (' + String(maestria(bolsa, 'pocoes').excelencia) + '% inicial)';
+              ' · rendimento mínimo de ' + String(n) + ' garantida(s) · dose extra se houver espaço (' + String(maestria(bolsa, 'pocoes').excelencia) + '% inicial)';
           };
           dose.addEventListener('input', atualizar);
           atualizar();
