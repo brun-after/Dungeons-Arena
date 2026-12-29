@@ -214,7 +214,7 @@ export const textosMundo = {
   'mundo.portal.fechar': 'Fechar',
   'mundo.portal.aberta': 'entrada livre',
   'mundo.portal.fechada': 'entrada paga à parte',
-  'mundo.portal.fechadaDica': 'A viagem termina no portão sul. Consulte a taxa em Mapa → Cidades e pague a um dos guardas do portão.',
+  'mundo.portal.fechadaDica': 'A viagem termina no portão sul. Abra o mapa e selecione Cidades para consultar a taxa. Pague a um dos guardas do portão.',
 
   'mundo.recusa.sem_ouro': 'Ouro insuficiente.',
   'mundo.recusa.limite_ouro': 'O saque excede o limite de ouro da mochila. Reduza o valor ou deposite ouro primeiro.',
