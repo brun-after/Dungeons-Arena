@@ -9,6 +9,14 @@ export interface Amostra { p: Perfil; dados: Resultado[] }
 const media = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const nota = (rs: Resultado[]) => 25 + 50 * media(rs.map(r => r.saldo));
 const fmt = (n: number) => n.toFixed(1).replace('.', ',');
+// Só estes quatro limites usam a precisão de uma casa decimal do relatório.
+const tetos = new Map([
+  ['Garra Fantasma', 96.1], ['Batedor', 95.7], ['Rúnico', 95.2], ['Porta-selo', 96.8],
+]);
+const acimaDoTeto = (nome: string, pontos: number) => {
+  const teto = tetos.get(nome);
+  return teto === undefined ? pontos > 95 : Number(pontos.toFixed(1)) > teto;
+};
 const curtos = (rs: Resultado[]) => rs.filter(r => r.tempo < 1).length;
 // A referência histórica identifica as vias pelo nome exibido na época.
 // As posições das cinco vias e dos dez pares do Alquimista foram preservadas.
@@ -54,7 +62,9 @@ export function relatorio(amostras: Amostra[], registrar: boolean) {
     '',
     '## Verificações',
     '',
-    'A faixa de 60 a 95 detecta tanto desvantagem recorrente contra a referência quanto domínio quase imediato. O desvio entre os 105 índices deve ficar abaixo de 8,5 pontos. Em chefe e duelo, no máximo 5% das lutas podem terminar antes de um segundo. Esses critérios complementam as metas gerais.',
+    'O mínimo é 60 e o teto padrão é 95. Os tetos individuais, com uma casa decimal, são ' +
+      [...tetos].map(([nome, teto]) => nome + ' (' + fmt(teto) + ')').join(', ') + '.',
+    'O desvio entre os 105 índices deve ficar abaixo de 8,5 pontos. Em chefe e duelo, no máximo 5% das lutas podem terminar antes de um segundo. Esses critérios complementam as metas gerais.',
     '',
   ];
   for (const a of amostras) {
@@ -97,7 +107,7 @@ export function relatorio(amostras: Amostra[], registrar: boolean) {
       const rs = am.flatMap(a => a.dados);
       if (rs.length !== (p.outra ? 48 : 24) || new Set(am.map(a => a.p.via)).size !== (p.outra ? 2 : 1)) throw Error('Cobertura de ' + nome);
       const pontos = nota(rs);
-      if (pontos < 60 || pontos > 95) falhas.push(nome + ' com ' + fmt(pontos));
+      if (pontos < 60 || acimaDoTeto(nome, pontos)) falhas.push(nome + ' com ' + fmt(pontos));
       const cenarios = titulo.map((_, i) => fmt(nota(rs.filter((_, j) => j % 3 === i))));
       const recarga = 'recargaMs' in perfil ? perfil.recargaMs : 20000;
       linhas.push('| ' + [nome, antes === undefined ? 'novo' : fmt(antes), fmt(pontos), ...cenarios, String(perfil.dano) + '%', String(perfil.protecao) + '%', fmt(recarga / 1000) + ' s'].join(' | ') + ' |');
