@@ -5,6 +5,7 @@
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EntidadeId } from '../core/comandos';
 import { vivo, type Entidade } from '../entities/entidade';
+import { clonarBolsa } from '../entities/clonar-bolsa';
 import type { AcaoDoMundo } from './acoes';
 import type { AvisoDoMundo, MotivoDoMundo } from './avisos';
 import { limparTexto, type LimiteDoChat } from './chat';
@@ -134,7 +135,7 @@ export function atenderTroca(sala: SalaSocial, quem: Participante, acao: Extract
     }
     const par = juntos(sala, r.troca.a.id, r.troca.b.id);
     const antes = sala.registrarTroca && par?.[0].bolsa && par[1].bolsa
-      ? structuredClone([par[0].bolsa,par[1].bolsa]) : null;
+      ? [clonarBolsa(par[0].bolsa),clonarBolsa(par[1].bolsa)] : null;
     const motivo = par?.[0].bolsa && par[1].bolsa ? executarTroca(sala.ctx, r.troca, par[0].bolsa, par[1].bolsa) : 'longe';
     trocas.remover(r.troca);
     if (motivo) {
@@ -143,7 +144,7 @@ export function atenderTroca(sala: SalaSocial, quem: Participante, acao: Extract
     } else {
       if (sala.registrarTroca && antes && par?.[0].bolsa && par[1].bolsa) {
         const ids = par.map(e=>sala.participantes().find(p=>p.e.id===e.id)?.identidade ?? '');
-        sala.registrarTroca({ ids, troca:r.troca, antes, depois:structuredClone([par[0].bolsa,par[1].bolsa]) },
+        sala.registrarTroca({ ids, troca:r.troca, antes, depois:[clonarBolsa(par[0].bolsa),clonarBolsa(par[1].bolsa)] },
           ()=>{avisarTroca(sala, r.troca, 'feita');});
       } else avisarTroca(sala, r.troca, 'feita');
     }

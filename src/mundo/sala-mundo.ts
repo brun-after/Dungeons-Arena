@@ -745,7 +745,7 @@ export class SalaMundo extends SalaDeSaidas {
       this.avisar(s, { tipo: 'recusa', motivo: 'mercado_rapido' });
       return;
     }
-    const foto = () => structuredClone({ mochila:bolsa.mochila, ouro:bolsa.ouro });
+    const foto = () => ({ mochila:bolsa.mochila.map(item=>({...item})), ouro:bolsa.ouro });
     const antes = this.lan && acao.op !== 'listar' ? foto() : null;
     const reserva = reservaDoMercado(bolsa, acao, this.ctx.balance.mundo.mercado);
     if (typeof reserva === 'string') this.avisar(s, { tipo: 'recusa', motivo: reserva });
