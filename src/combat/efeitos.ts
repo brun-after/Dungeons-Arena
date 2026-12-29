@@ -1,3 +1,4 @@
+import { resistenciaAoEstado } from '../progression/vestes';
 import { posturaAcesa } from './guerreiro/estado';
 import { interceptarAvanco } from './guerreiro/impacto';
 import { ajustarGolpe } from './equilibrio-vias';
@@ -259,7 +260,7 @@ export function aplicarEfeito(
     const passivas = passivasDaBolsa(ctx, alvo.bolsa);
     if (passivas.some((p) => p.imunes?.includes(ef.tipo))) return;
     // Marco 24 (D-096): e a ressonância Resiliente encurta todos.
-    const pct = passivas.reduce((s, p) => s + (p.duracaoRecebidaPct?.[ef.tipo] ?? 0), 0) - passivosDe(ctx, alvo).negativosMenosPct;
+    const pct = passivas.reduce((s, p) => s + (p.duracaoRecebidaPct?.[ef.tipo] ?? 0), 0) - passivosDe(ctx, alvo).negativosMenosPct - resistenciaAoEstado(alvo, ef.tipo);
     if (pct !== 0) ef = { ...ef, duracaoMs: Math.max(0, Math.round(ef.duracaoMs * (1 + pct / 100))) };
   }
   // Marco 18 (ressonância Muralha): escudos recebidos duram e absorvem mais.

@@ -1,3 +1,4 @@
+import { distanciaDeEmpurrao } from '../progression/vestes';
 import { muralhaEm } from './tatica';
 // Efeitos instantâneos de deslocamento (§2.8): teleporte, avanço e empurrão. Marco 8A (13/10/2026).
 // Marco 14 (14/10/2026): puxão (para perto de quem puxa) e troca de lugar.
@@ -177,7 +178,7 @@ export function trocarLugar(a: Entidade, b: Entidade): boolean {
 
 /** Empurra para longe da origem. Sem direção (mesma célula), não empurra. */
 export function empurrar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, origem: Celula, celulas: number): boolean {
-  return deslizar(estado, ctx, e, Math.sign(e.x - origem.x), Math.sign(e.y - origem.y), celulas);
+  return deslizar(estado, ctx, e, Math.sign(e.x - origem.x), Math.sign(e.y - origem.y), distanciaDeEmpurrao(e, ctx, estado.tick, celulas));
 }
 
 /**
