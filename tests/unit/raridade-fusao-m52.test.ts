@@ -114,7 +114,7 @@ describe('refazer a mesma fórmula (D-198)', () => {
     expect(c.b).toEqual(antes);
   });
 
-  it('uma falha ao refazer consome as duas runas e fere só as partes, conservando a fórmula e os materiais', () => {
+  it('a correção conserva as duas runas e as partes ao refazer', () => {
     const id = BASE + '__rr_fogo__mm_erva_lunar__mm_erva_lunar__mm_osso_antigo__g2';
     const c = mago({ explosao_fisico: 1, explosao_raio: 1, [id]: 3 });
     c.b.compreensao = { [id]: 65 };
@@ -127,12 +127,10 @@ describe('refazer a mesma fórmula (D-198)', () => {
     expect(montarFusao(ctx, c.b, misturar)).toBe('fusao_transmutacao');
     expect(fundir(c.estado, c.j, ctx, { ...misturar, runaTransmutacao: 't' }, c.saida)).toBe(true);
     expect(c.saida.at(-1)?.t).toBe('fusaoFalhou');
-    expect(c.b.feridas?.explosao_fisico).toBeGreaterThan(0);
-    expect(c.b.feridas?.explosao_raio).toBeGreaterThan(0);
-    expect(c.b.feridas?.[id]).toBeUndefined();
+    expect(c.b.feridas).toBeUndefined();
     expect(c.b.compreensao[id]).toBe(65);
-    expect(c.b.mochila.find(i => i.invId === 't')?.qtd).toBe(1);
-    expect(c.b.mochila.find(i => i.invId === 'r')).toBeUndefined();
+    expect(c.b.mochila.find(i => i.invId === 't')?.qtd).toBe(2);
+    expect(c.b.mochila.find(i => i.invId === 'r')?.qtd).toBe(1);
     expect(c.b.mochila.find(i => i.invId === 'x')?.qtd).toBe(2);
     expect(c.b.mochila.find(i => i.invId === 'y')?.qtd).toBe(1);
   });

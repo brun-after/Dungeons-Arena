@@ -241,7 +241,7 @@ export type EventoSimulacao =
   /** Marco 50 (D-196): a transmutação consumiu as partes e a fusão começou a ser estudada. */
   | { t: 'receitaAprendida'; tick: number; id: EntidadeId; itemId: string }
   | { t: 'portaisCriados'; tick: number; id: EntidadeId; qtd: number }
-  | { t: 'pocaoPreparada'; tick: number; id: EntidadeId; itemId: string }
+  | { t: 'pocaoPreparada'; tick: number; id: EntidadeId; itemId: string; qtd?: number; extras?: number }
   | { t: 'fusaoFalhou'; tick: number; id: EntidadeId }
   | { t: 'fusaoCriada'; tick: number; id: EntidadeId; habilidadeId: string; partes: string[]; /** Marco 52 (D-198): o nível (3 comum, 1 o mais raro) e se melhorou a fusão da mesma fórmula. */ raridade: 1 | 2 | 3; melhorou: boolean }
   /** Marco 24 (D-094): o livro de uma geral a liberou (aprender custa um ponto). */

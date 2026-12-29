@@ -10,7 +10,7 @@ import type { Comando } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { Entidade, ItemNaMochila } from '../../entities/entidade';
 import { t, type ChaveTexto } from '../../i18n';
-import { chanceDeFusao, compreensaoDe, elementoDaRuna, fundivel, ID_RUNA_CURINGA, ID_RUNA_TRANSMUTACAO } from '../../progression/alquimia';
+import { chanceDoTrabalho, compreensaoDe, elementoDaRuna, fundivel, ID_RUNA_CURINGA, ID_RUNA_TRANSMUTACAO } from '../../progression/alquimia';
 import { iconeDoItem } from '../icones';
 import { gravura } from '../gravuras/icone';
 import { tornarAlvo, tornarArrastavel } from './arrastar';
@@ -204,8 +204,8 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
   const podeTransmutar = ctx.modo.comandosDeRede.includes('fundir');
   transmutar.disabled = !podeTransmutar || !pode;
   if (motivo) transmutar.title = t(`habilidades.motivo.${motivo}` as ChaveTexto);
-  if (pode) {
-    const pct = chanceDeFusao(bolsa, pedido.partes, j.atributos.inteligencia);
+  if (pode && typeof montagem !== 'string') {
+    const pct = chanceDoTrabalho(bolsa, pedido.partes, j.atributos.inteligencia, montagem.receita);
     acoes.append(el('span', 'detalhe-item', t('alquimia.chance', { pct: Math.floor(pct * 10) / 10 })));
     if (podeTransmutar) {
       acoes.append(el('span', 'detalhe-item', t('alquimia.sucesso')));
