@@ -1,0 +1,109 @@
+import { impactoDaForja } from '../../src/combat/impacto-forja';
+import { trabalharMetal } from '../../src/progression/bigorna';
+import { idInscrito, obras, chaveObra, vagas } from '../../src/progression/obras-forja';
+import { describe, expect, it } from 'vitest';
+import { criarEstado } from '../../src/core/estado';
+import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
+import { criarJogador, criarInimigo } from '../../src/entities/fabrica';
+import { novoObjeto } from '../../src/world/objeto-novo';
+import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
+const ctx = contexto(faseDeTexto(SALA_ABERTA));
+
+function cena() {
+  const s = criarEstado({ semente: 5, faseId: 'teste' });
+  const classe = CONTEUDO.classes.get('guerreiro');
+  if (!classe) throw Error();
+  const j = criarJogador(classe, 'j', 3, 3, ctx.balance);
+  const b = j.bolsa;
+  if (!b) throw Error();
+  b.mochila = [{ invId: 'm', itemId: 'minerio_ferro', qtd: 2, ref: null }, { invId: 'c', itemId: 'couro_de_troll', qtd: 1, ref: null }];
+  b.ouro = 100;
+  s.entidades.push(j);
+  s.objetos.push(novoObjeto('l1', 'loja', 2, 2));
+  j.interacao = { tipo: 'loja', objetoId: 'l1', ateTick: 2 ** 31 - 1 };
+  const out: EventoSimulacao[] = [];
+  return { s, j, b, out };
+}
+
+describe('Bigorna', () => {
+  it('grava em arma não exclusiva sem consumir uma segunda peça e distingue o golpe da outra mão', () => {
+    const { s, j, b, out } = cena();
+    b.mochila = [
+      { invId: 'a', itemId: 'espada_curta', qtd: 1, ref: null },
+      { invId: 'b', itemId: 'espada_curta', qtd: 1, ref: null },
+      { invId: 'c', itemId: 'flor_de_fogo', qtd: 1, ref: null },
+      { invId: 'd', itemId: 'pedra_runica', qtd: 1, ref: null },
+    ];
+    expect(trabalharMetal(s, ctx, j, { obra: 'selo_0', base: 'a' }, out)).toBe(true);
+    expect(b.mochila).toHaveLength(2);
+    expect(b.mochila[1]?.itemId).toBe('espada_curta');
+    b.equipamento.arma_principal = b.mochila[0] ?? null;
+    b.equipamento.arma_secundaria = b.mochila[1] ?? null;
+    j.armas = { contador: 0, golpes: 0, secundario: 'outro' };
+    j.interacao = null;
+    const g = CONTEUDO.presets.get('goblin');
+    if (!g) throw Error();
+    const alvo = criarInimigo(g, 'a', 4, 3, ctx.balance);
+    s.entidades.push(alvo);
+    const atacar = (id: string) => { impactoDaForja(s, ctx, j, alvo, id, out); };
+    atacar(j.ataqueBasico);
+    atacar('outro');
+    atacar(j.ataqueBasico);
+    expect(alvo.efeitos.some(e => e.tipo === 'queimando')).toBe(false);
+    atacar(j.ataqueBasico);
+    expect(alvo.efeitos.some(e => e.tipo === 'queimando')).toBe(true);
+  });
+
+  it('recusa seleção de receita inválida e protege os materiais ao fechar a loja', () => {
+    const { s, j, b, out } = cena();
+    const antes = JSON.stringify(b);
+    expect(trabalharMetal(s, ctx, j, { obra: 'F04', base: null }, out)).toBe(false);
+    j.interacao = null;
+    expect(trabalharMetal(s, ctx, j, { obra: 'F01', base: null }, out)).toBe(false);
+    expect(JSON.stringify(b)).toBe(antes);
+  });
+  it('resolve as bases exclusivas fora da tabela de sorteio', () => {
+    for (const p of obras.values()) {
+      const i = CONTEUDO.itens.get(chaveObra(p.id));
+      expect(i, p.nome).toMatchObject({ nome: p.nome, dropavel: false, obra: p.id });
+      expect([...CONTEUDO.itens.values()].some(x => x.id === i?.id)).toBe(false);
+    }
+  });
+
+  it('só grava uma família por vez e confere a raridade e o grau secundário ao ler o id', () => {
+    const item = (familias: number[], grau = 2) => CONTEUDO.itens.get(idInscrito('obra_f04', familias.map((familia, i) => ({ familia, grau: i ? grau : 5 }))));
+    expect(item([0, 1, 2])?.inscricoes?.length).toBe(3);
+    expect(item([0, 0])).toBeUndefined();
+    expect(item([0, 1], 3)).toBeUndefined();
+    expect(item([0, 1, 2, 3])).toBeUndefined();
+    for (const p of CONTEUDO.itens.values()) {
+      if (p.tipo !== 'equipamento') continue;
+      const id = idInscrito(p.id, [{ familia: 0, grau: 1 }]);
+      const i = CONTEUDO.itens.get(id);
+      expect(i, p.id).toMatchObject({ slotPadrao: p.slotPadrao, baseInscrita: p.id });
+      expect(CONTEUDO.itens.has(idInscrito(p.id, [0, 1].map(familia => ({ familia, grau: 1 }))))).toBe(vagas(p) >= 2);
+    }
+  });
+
+  it('forja a Faca do Fole, cobra uma vez e empurra o inimigo anterior', () => {
+    const { s, j, b, out } = cena();
+    const criar = () => trabalharMetal(s, ctx, j, { obra: 'F01', base: null }, out);
+    expect(criar()).toBe(true);
+    expect(b.ouro).toBe(65);
+    expect(criar()).toBe(false);
+    expect(b.ouro).toBe(65);
+    expect(b.mochila).toMatchObject([{ itemId: 'obra_f01' }]);
+    b.equipamento.arma_principal = b.mochila.pop() ?? null;
+    j.interacao = null;
+    const g = CONTEUDO.presets.get('goblin');
+    if (!g) throw Error();
+    const a = criarInimigo(g, 'a', 4, 3, ctx.balance);
+    const c = criarInimigo(g, 'c', 3, 4, ctx.balance);
+    s.entidades.push(a, c);
+    impactoDaForja(s, ctx, j, a, j.ataqueBasico, out);
+    expect(a.x).toBe(4);
+    impactoDaForja(s, ctx, j, c, j.ataqueBasico, out);
+    expect(a.x).toBe(5);
+    expect(out.some(e => e.t === 'deslocado')).toBe(true);
+  });
+});

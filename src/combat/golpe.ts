@@ -1,3 +1,4 @@
+import { impactoDaForja } from './impacto-forja';
 import { desviarDano } from './artifice/defesa';
 import { aoAcertarTecnomagia, forcaNoAlvo } from './artifice/golpes';
 import { acertoDoMago } from './mago';
@@ -428,6 +429,7 @@ export function aplicarImpacto(
   const curaBasicoPct = conjurador?.bolsa ? (ctx.balance.recursos.curaBasicoPorClassePct[conjurador.bolsa.classeId] ?? 0) : 0;
   const basicoQueFere = !!conjurador && vivo(conjurador) && conjurador !== alvo && ehBasico(conjurador, hab.id) && dano > 0 && podeFerir(conjurador, alvo, ctx.modo);
   // Marco 21 (D-088): o básico que fere enche a fúria do Guerreiro (antes da cura, que já dobra no golpe que a enche).
+  if (conjurador && basicoQueFere && conjurador.bolsa) impactoDaForja(estado, ctx, conjurador, alvo, hab.id, saida);
   if (conjurador && basicoQueFere && acumularFuria(ctx, conjurador, estado.tick)) encherFuria(estado, ctx, conjurador, origem, saida);
   // Marco 24 (D-095): com a sintonia técnica, as gerais técnicas que ferem também enchem.
   const furiaGeral = conjurador && !basicoQueFere && dano > 0 && conjurador !== alvo && podeFerir(conjurador, alvo, ctx.modo) ? furiaDaGeral(ctx, conjurador, hab, estado.tick) : 0;

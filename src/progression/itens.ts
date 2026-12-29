@@ -37,6 +37,9 @@ export interface Bonus {
 }
 
 export interface Item {
+  obra?: string;
+  inscricoes?: import('./obras-forja').Inscricao[];
+  baseInscrita?: string;
   id: string;
   nome: string;
   tipo: TipoItem;
