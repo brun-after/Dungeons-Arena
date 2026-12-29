@@ -1,3 +1,4 @@
+import { pecaDaForja, pecaInscrita } from './obras-forja';
 // Equipamento gerado por semente (marco 17, 15/10/2026, D-063): o item nasce do id — `gi_<base>_<nível>_<raridade>_<semente>`
 // — como as habilidades geradas (D-057). O catálogo resolve esses ids sob demanda (`CatalogoDeItens`), então mochila,
 // ficha, loja, conferência da sala e certificado funcionam sem saber que o item é gerado.
@@ -204,6 +205,13 @@ export class CatalogoDeItens extends Map<string, Item> {
   override get(id: string): Item | undefined {
     const fixo = super.get(id);
     if (fixo) return fixo;
+    if (id.startsWith('obra_') || id.startsWith('sig_')) {
+      const pronta = this.gerados.get(id);
+      if (pronta) return pronta;
+      const gerada = id.startsWith('obra_') ? pecaDaForja(id, b => super.get(b)) : pecaInscrita(id, b => this.get(b));
+      if (gerada) this.gerados.set(id, gerada);
+      return gerada;
+    }
     const comForma = ehIdItemBase(id);
     const fundido = this.fusao !== null && ehIdFundido(id);
     const engaste = ehIdEngastado(id) ? this.engaste : null;

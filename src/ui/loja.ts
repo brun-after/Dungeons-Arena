@@ -1,3 +1,4 @@
+import { bigorna } from './forja/bigorna';
 import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
 // Modal da loja (§2.10). Marco 9A (14/10/2026). Só lê o estado e emite comandos: abre sozinho
@@ -275,6 +276,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
   const desenharForja = (j: Entidade, loja: ObjetoNoMundo) => {
     const bolsa = j.bolsa;
     // Marco 51 (D-197): no ferreiro (e na forja da campanha), a mesa com a receita, os engastes e a cena.
+    if (bolsa && ferreiroAberto(o.estado(), j)) bigorna(listas, bolsa, ctx, emitir);
     if (ferreiroAberto(o.estado(), j)) desenharMesaDaForja(listas, o.estado(), ctx, j, emitir, mesa, () => { assinatura = ''; });
     // Marco 30 (30/10/2026, D-129): só as receitas do ofício da loja (no Mundo, o ferreiro e o alquimista).
     // Marco 38 (D-142): em ordem de grau, com o grau no começo de cada linha.

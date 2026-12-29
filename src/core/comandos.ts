@@ -88,6 +88,7 @@ export type Comando =
   | { t: 'publicar'; id: string; edicao: 'livro' | 'receita' }
   | { t: 'fundir'; partes: string[]; runas: string[]; material: string | null; materiais?: readonly string[]; runaTransmutacao?: string | null }
   /** Marco 51 (21/11/2026, D-197): no ferreiro, a receita (invId) transforma a peça base (invId), às vezes com a segunda. */
+  | { t: 'trabalharMetal'; obra: string; base: string | null }
   | { t: 'forjarMolde'; receita: string; base: string; segunda: string | null }
   /** D-197: põe o material (invId) num engaste livre da peça (invId). */
   | { t: 'engastar'; peca: string; material: string }
@@ -153,7 +154,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'publicar', 'fundir',
   'prepararPocao',
   'criarPortais',
-  'forjarMolde',
+  'trabalharMetal', 'forjarMolde',
   'engastar',
   'extrair',
   'usarUltimate',

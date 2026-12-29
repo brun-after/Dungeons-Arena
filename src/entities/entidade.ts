@@ -80,7 +80,10 @@ export interface EfeitoAtivo {
  * Marco 27 (29/10/2026, D-126): o estado das armas de classe na entidade. Só primitivos. O básico da mão secundária é
  * derivado do equipamento (progression/armas.ts); o contador anda a cada básico lançado.
  */
+interface MarcaDeArma { item: string; peca: string; alvo: string; acertos: number; x: number; y: number }
 export interface EstadoArmas {
+  marcaPrincipal?: MarcaDeArma;
+  marcaSecundaria?: MarcaDeArma;
   /** Quantos básicos saíram desde o último pela mão secundária (o 3º sai por ela). */
   contador: number;
   /** Quantos básicos saíram no total (o giro do Montante e a órbita do Tomo orbital contam por ele). */
