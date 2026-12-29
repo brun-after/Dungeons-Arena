@@ -1,3 +1,4 @@
+import { textosProfissoes } from './pt-BR-profissoes';
 // Dicionário pt-BR (§5.5): nenhum texto de interface fica fixo no código.
 import { textosEditor } from './pt-BR-editor';
 import { textosGrupo } from './pt-BR-grupo';
@@ -250,9 +251,7 @@ export const ptBR = {
   'item.limite': 'Limite de invocações atingido',
   'item.ja_conhece': 'Você já conhece essa habilidade',
   'item.estudando': 'Termine o estudo atual antes de ler outro livro',
-  'item.ajuste_metal': 'Têmpera irregular. Repita o trabalho para corrigir sem custo adicional.',
-  'item.ajuste_pocao': 'A mistura separou. Repita as mesmas proporções e o próximo preparo será garantido.',
-  'item.mistura_invalida': 'Nenhuma reação. Tente outra combinação. Ingredientes preservados.',
+  ...textosProfissoes,
   'item.sem_material': 'Faltam materiais para esta receita',
   'log.invocacaoCurou': '{alvo} curou você: +{cura}',
   'log.explodiu': '{alvo} explodiu!',
