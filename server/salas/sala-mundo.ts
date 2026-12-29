@@ -218,7 +218,11 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       const identidade = `${conta}#${String(entrada.slot)}`;
       if (!this.coordenador.entrar(identidade, this.roomId, client.sessionId)) throw new ServerError(409, 'ja_jogando');
       // Uma entrada pelo menu substitui qualquer transferência abandonada.
-      if (typeof o.bilhete !== 'string') this.coordenador.cancelarBilhetesDe(identidade);
+      if (typeof o.bilhete !== 'string') {
+        this.coordenador.cancelarBilhetesDe(identidade);
+        // A reserva só vira parte do save quando o personagem entra na simulação.
+        entrada.ficha.jogadoEm = Date.now();
+      }
       this.mundo.reservar(identidade, entrada.ficha, entrada.chegada, this.coordenador.grupos.grupoDe(identidade)?.id ?? null, entrada.comitiva, entrada.viagem, entrada.decorridoTicks);
       this.coordenador.registrarPerfil(identidade, entrada.ficha, this.mundo.idLugar);
       this.identidades.set(client.sessionId, identidade);

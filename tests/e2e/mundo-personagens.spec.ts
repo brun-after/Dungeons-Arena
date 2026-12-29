@@ -1,5 +1,52 @@
 import { expect, test } from '@playwright/test';
 
+test('arrasta entre ocupados e vazios sem trocar o último jogado nem perder o rascunho', async ({ page }, info) => {
+  const base = { classeId: 'mago', nivel: 1, vilaSalva: 'vila_do_centro' };
+  const personagens = [
+    { ...base, nome: 'Sol', slot: 1, jogadoEm: 100 },
+    { ...base, nome: 'Lua', slot: 3, jogadoEm: 300 },
+    { ...base, nome: 'Mar', slot: 5, jogadoEm: 200 },
+  ];
+  await page.route('**/mundo/personagens', route => route.fulfill({ json: { personagens, limiteSlots: 10 } }));
+  await page.goto('./?jogo=mundo');
+  const slots = page.locator('.mundo-slot-seletor');
+  const escolhido = page.locator('.mundo-palco h2');
+  await expect(escolhido).toHaveText('Lua');
+  await slots.nth(1).click();
+  await page.locator('#mundo-nome-2').fill('Rascunho');
+  async function mover(de: number, para: number) {
+    const origem = slots.nth(de - 1), destino = slots.nth(para - 1);
+    await page.locator('.mundo-selecao-slots').scrollIntoViewIfNeeded();
+    if (info.project.name === 'desktop') return origem.dragTo(destino);
+    const sessao = await page.context().newCDPSession(page);
+    for (const alvo of [origem, destino]) {
+      const ponto = await alvo.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      });
+      await sessao.send('Input.dispatchTouchEvent', { type: alvo === origem ? 'touchStart' : 'touchMove', touchPoints: [ponto] });
+    }
+    await sessao.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await sessao.detach();
+  }
+  await mover(3, 1);
+  await expect(slots.first()).toContainText('Lua');
+  await expect(slots.nth(2)).toContainText('Sol');
+  await mover(1, 2);
+  await expect(slots.nth(1)).toContainText('Lua');
+  await expect(slots.first()).toHaveAccessibleName('Criar personagem no espaço 1');
+  await expect(page.locator('#mundo-nome-2')).toHaveValue('Rascunho');
+  await slots.nth(4).click();
+  await expect(escolhido).toHaveText('Mar');
+  await page.reload();
+  await expect(escolhido).toHaveText('Lua');
+  await expect(slots.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.resumo-slot')).toContainText('Personagem 2');
+  await slots.nth(1).press('Alt+ArrowRight');
+  await expect(slots.nth(2)).toContainText('Lua');
+  await expect(page.locator('.resumo-slot')).toContainText('Personagem 3');
+});
+
 test('a seleção oferece o décimo espaço quando a conta tem a ampliação', async ({ page }) => {
   await page.route('**/mundo/personagens', route => route.fulfill({ json: { ok: true, personagens: [], limiteSlots: 10 } }));
   await page.goto('./?jogo=mundo');
@@ -87,6 +134,19 @@ test('cinco slots, confirmação de exclusão e recriação pelo menu do Mundo',
     await page.keyboard.press('Escape');
   }
   await page.getByRole('button', { name: /^Sair do Mundo/ }).click();
+  await page.getByRole('button', { name: 'Renomear Quinta' }).click();
+  const novoNome = page.getByLabel('Novo nome', { exact: true });
+  await expect(novoNome).toHaveValue('Quinta');
+  await novoNome.fill('   ');
+  await expect(page.getByRole('button', { name: 'Salvar nome' })).toBeDisabled();
+  await novoNome.fill('Aurora');
+  await novoNome.press('Enter');
+  await expect(page.getByRole('button', { name: 'Escolher Aurora' })).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.locator('.mundo-palco h2')).toHaveText('Aurora');
+  await page.getByRole('button', { name: 'Renomear Aurora' }).click();
+  await novoNome.fill('Quinta');
+  await page.getByRole('button', { name: 'Salvar nome' }).click();
   const excluir = page.getByRole('button', { name: 'Excluir Quinta', exact: true });
   await expect(excluir).toBeVisible();
   const cartao = page.locator('.cartao-slot').filter({ has: excluir });

@@ -223,7 +223,7 @@ export class CoordenadorDoMundo {
     };
   }
 
-  /** Entrada e exclusão do mesmo slot não podem atravessar uma à outra durante I/O. */
+  /** Serializa entrada, renomeação, exclusão e demais operações do mesmo slot durante I/O. */
   async noSlot<T>(conta: string, slot: number, fazer: () => Promise<T>): Promise<T> {
     const chave = `${conta}#${String(slot)}`;
     const anterior = this.operacoes.get(chave) ?? Promise.resolve();
@@ -243,6 +243,27 @@ export class CoordenadorDoMundo {
   contaDoBilhete(id: string, lugar: unknown, instancia: unknown): string | null {
     const b = this.bilhetes.get(id);
     return b && b.expira >= Date.now() && b.lugar === lugar && (b.instancia ?? '') === (instancia ?? '') ? b.conta : null;
+  }
+
+  async renomear(conta: string, slot: number, personagemId: string, nome: string): Promise<string | null> {
+    return this.noSlot(conta, slot, async () => {
+      const identidade = `${conta}#${String(slot)}`;
+      if (this.online.has(identidade) || this.emTroca(identidade)) return 'ja_jogando';
+      const ficha = await this.carregar(conta, slot);
+      // A tela pode ter ficado aberta enquanto outro aparelho recriava o slot.
+      if (!ficha || ficha.personagem.bolsa.personagemId !== personagemId) return 'sem_personagem';
+      if (this.naoGravadas.has(identidade)) return 'indisponivel';
+      ficha.personagem.nome = nome;
+      await this.persistencia.gravar(conta, slot, ficha);
+      this.gravadas.delete(identidade);
+      const acampado = this.acampados.get(personagemId);
+      if (acampado) acampado.ficha.personagem.nome = nome;
+      const perfil = this.perfis.get(identidade);
+      if (perfil) perfil.nome = nome;
+      const grupo = this.grupos.grupoDe(identidade);
+      if (grupo) publicarGrupo(this, grupo);
+      return null;
+    });
   }
 
   async excluir(conta: string, slot: number, nome: string): Promise<string | null> {
