@@ -1,3 +1,4 @@
+import { tiroLivre } from './linha-de-tiro';
 import type { Entidade } from '../entities/entidade';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -30,7 +31,7 @@ export function impactoDaForja(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidad
       if (empurrar(s, ctx, outro, j, 1)) anotarDeslocamento(saida, s.tick, outro, x, y, j, 'empurrao', ctx);
     }
   }
-  if (!p.inscricoes || !vivo(alvo)) return;
+  if (!p.inscricoes) return;
   for (const { familia, grau } of p.inscricoes) {
     const segundo = grau >= 2;
     const efeito = familia === 0 && acertos % 3 === 0 ? construirEfeito('queimando', { valor: segundo ? 3 : 1, duracaoMs: 2500 })
@@ -39,6 +40,25 @@ export function impactoDaForja(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidad
       : familia === 3 ? construirEfeito('envenenado', { valor: 1, pct: 10, duracaoMs: segundo ? 3500 : 2000 })
       : familia === 9 ? construirEfeito('sangrando', { valor: segundo && mesma && anterior.alvo === alvo.id && (anterior.x !== alvo.x || anterior.y !== alvo.y) ? 2 : 1, duracaoMs: 2000 })
       : null;
-    if (efeito) aplicarEfeito(s, ctx, alvo, efeito, j, null, saida);
+    if (efeito && vivo(alvo)) aplicarEfeito(s, ctx, alvo, efeito, j, null, saida);
+    if (grau < 3) continue;
+    const terceiro = acertos % 3 === 0;
+    if (familia === 9 && terceiro) {
+      aplicarEfeito(s, ctx, j, construirEfeito('cura', { valor: grau >= 4 ? 3 : 1 }), j, null, saida);
+      continue;
+    }
+    const onda = familia === 0 && grau >= 4 && acertos % 5 === 0;
+    const veneno = familia === 3 && !vivo(alvo);
+    if (!onda && !veneno && (!terceiro || familia > 2)) continue;
+    const raio = onda ? 3 : 2;
+    let limite = onda ? 4 : grau >= 4 && familia === 2 ? 2 : 1;
+    for (const e of s.entidades) {
+      if (e === alvo || e === j || !vivo(e) || !podeFerir(j, e, ctx.modo)) continue;
+      if (Math.max(Math.abs(e.x - alvo.x), Math.abs(e.y - alvo.y)) > raio || !tiroLivre(s, ctx, alvo, e)) continue;
+      if (efeito) aplicarEfeito(s, ctx, e, efeito, j, null, saida);
+      if (onda) aplicarEfeito(s, ctx, e, construirEfeito('queimando', { duracaoMs: 1600, valor: 2 }), j, null, saida);
+      if (familia === 2 || familia === 1) aplicarEfeito(s, ctx, e, construirEfeito('dano_direto', { valor: grau >= 4 ? 4 : 2 }), j, null, saida);
+      if (--limite <= 0) break;
+    }
   }
 }

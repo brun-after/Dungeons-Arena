@@ -1,4 +1,4 @@
-import { escolherMaestria } from '../progression/escolher-maestria';
+import { ativarItem } from '../combat/ativar-item';
 import { processarFlechasCravadas } from '../combat/flechas-impacto';
 import { processarUltimatesAlquimicas } from '../combat/alquimista/ultimates';
 import { processarCargasEmprestadas } from '../combat/emprestimos';
@@ -68,6 +68,7 @@ import { desequipar, distribuirPonto, distribuirPontos, equipar, moverItem, usar
 import { escolherFormas } from '../progression/escolha-druida';
 import { aplicarAtualizacao } from '../progression/atualizacao-39';
 import { ehDificuldade } from '../modos/dificuldade';
+import { escolherMaestria } from '../progression/escolher-maestria';
 import { acelerarEstudo, avancarEstudos, equiparHabilidade, subirRank } from '../progression/habilidades-personagem';
 import { atualizarVariedade } from '../combat/mana';
 import { definirPassiva } from '../progression/passivas-gerais';
@@ -401,6 +402,9 @@ function aplicarComandos(
         break;
       case 'fundir':
         fundir(estado, ator, ctx, cmd, saida);
+        break;
+      case 'ativarItem':
+        ativarItem(estado, ctx, ator, cmd.poder, saida);
         break;
       case 'trabalharMetal':
         trabalharMetal(estado, ctx, ator, cmd, saida);

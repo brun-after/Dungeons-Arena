@@ -362,6 +362,7 @@ export interface Entidade {
   deslize?: { ateTick: number; dx: number; dy: number };
   /** Marco 27 (29/10/2026, D-126): as armas de classe (o 3º golpe pela mão secundária e as frações de passiva). */
   armas?: EstadoArmas;
+  recargasItens?: Record<string, number>;
   /** Marco 27 (D-126): caiu num solo da Colheita; na morte, se ergue como morto deste dono. */
   colhidoPor?: EntidadeId;
   habilidades: string[];
@@ -748,6 +749,7 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
   if (e.habilidadeAnterior) c.habilidadeAnterior = { ...e.habilidadeAnterior };
   if (e.seguindo) c.seguindo = { ...e.seguindo };
   if (e.origemSeguimento) c.origemSeguimento = { ...e.origemSeguimento };
+  if (e.recargasItens) c.recargasItens = { ...e.recargasItens };
   if (e.armas) c.armas = { ...e.armas };
   if (e.criatura) c.criatura = clonarCriatura(e.criatura);
   if (e.tracao) c.tracao = { ...e.tracao };

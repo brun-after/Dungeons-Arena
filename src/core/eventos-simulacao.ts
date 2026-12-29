@@ -242,6 +242,7 @@ export type EventoSimulacao =
   /** Marco 50 (D-196): a transmutação consumiu as partes e a fusão começou a ser estudada. */
   | { t: 'receitaAprendida'; tick: number; id: EntidadeId; itemId: string }
   | { t: 'portaisCriados'; tick: number; id: EntidadeId; qtd: number }
+  | { t: 'poderItem'; tick: number; id: EntidadeId; familia: number; x: number; y: number; pontos: { x: number; y: number }[] }
   | { t: 'publicacao'; tick: number; id: EntidadeId; itemId: string }
   | { t: 'pocaoPreparada'; tick: number; id: EntidadeId; itemId: string; qtd?: number; extras?: number }
   | { t: 'fusaoFalhou'; tick: number; id: EntidadeId }

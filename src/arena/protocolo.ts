@@ -322,6 +322,8 @@ export function lerComando(v: unknown): Comando | null {
       };
     }
     // Marco 51 (D-197): a forja confere a receita, as peças, os materiais, o ouro e a loja do ferreiro.
+    case 'ativarItem':
+      return id(v.poder) && /^poder_[0-9]{1,2}$/.test(v.poder) ? { t: 'ativarItem', poder: v.poder } : null;
     case 'trabalharMetal':
       return id(v.obra) && (v.base === null || id(v.base)) ? { t: 'trabalharMetal', obra: v.obra, base: v.base } : null;
     case 'forjarMolde':
