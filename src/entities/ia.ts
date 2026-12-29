@@ -13,7 +13,7 @@ import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { aleatorio, criarRng, escolher, hashTexto, type EstadoRng } from '../core/rng';
 import { ticksDe } from '../core/tempo';
-import { alvoOfensivoValido, iniciarAcao, prioridadeDeAlvo, recargaRestante } from '../combat/acao';
+import { alvoOfensivoValido, custoDaHabilidade, iniciarAcao, podePagar, prioridadeDeAlvo, recargaRestante } from '../combat/acao';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { fatoresDoMundo, perfilDaIa, type PerfilIa } from '../modos/dificuldade';
 import { excedeLimite } from '../combat/efeitos-fluxo';
@@ -23,7 +23,7 @@ import { ordemRotativa } from '../world/colisao';
 import { passavel } from '../world/fase';
 import { temTronco } from '../world/troncos';
 import { ninhoDe } from '../world/ninhos';
-import { celulaDeParada, celulaLivre, pararMovimento, planejarCaminho, VETOR_DIR } from '../world/movimento';
+import { celulaDeParada, celulaLivre, pararMovimento, planejarCaminho, rumoPretendido, velocidadeAgora, VETOR_DIR } from '../world/movimento';
 import { emPasso, vivo, type Entidade, type EstadoIa, type ModoIa } from './entidade';
 import { emCamuflagem } from '../combat/movimento-classe';
 import { podeFerir } from '../modos/relacao';
@@ -36,8 +36,7 @@ import { emPerigo, naAreaAfim } from '../world/perigos';
 import type { PresetInimigo } from './presets';
 import { perseguirEspecial } from './ia-especiais';
 import { cacarComoCriatura, COM_SKILLS_PROPRIAS } from './criaturas/comportamentos';
-import { semLinha } from '../combat/linha-de-tiro';
-import { ehBasico } from '../combat/basico';
+import { semLinha, tiroLivre } from '../combat/linha-de-tiro';
 import { fracaoHabilidadePct, intervaloComAura, intervaloDeAtaqueMs, vezDaHabilidade } from './ia-cadencia';
 import { alvoDaIa, sortearEstranhamento } from './ia-estranhamento';
 import type { Habilidade } from '../combat/habilidades';
@@ -489,19 +488,13 @@ function perseguir(
   // Marco 45 (16/11/2026, D-182): os jeitos de caçar das criaturas de Filo (entities/criaturas/comportamentos.ts).
   if (cacarComoCriatura(estado, ctx, e, ia, preset, alvo, saida)) return;
   if (preset.comportamento && perseguirEspecial(estado, ctx, e, ia, preset, alvo, saida)) return;
-  const daVez = resolverHabilidade(ctx, habilidadeDaVez(estado, ctx, e, ia, preset));
   const basico = resolverHabilidade(ctx, e.ataqueBasico);
-  if (!daVez || !basico) return;
+  if (!basico) return;
   const origem = celulaOcupada(e);
   const celulaAlvo = celulaOcupada(alvo);
   const distancia = chebyshev(origem, celulaAlvo);
   // 06/11/2026 (D-135): com o alvo atrás da parede, o básico de projétil não sai: o atirador dá a volta até vê-lo.
   const semVisao = semLinha(estado, ctx, e, basico, alvo);
-  // 08/11/2026 (D-139): a skill da vez que não alcança (o deslocamento segue o básico, de alcance maior) ou não vê o
-  // alvo cede a vez ao básico. Antes, o inimigo ficava parado no alcance do básico esperando a skill, sem atacar.
-  const hab = daVez.id !== basico.id && !alcancaAlvo(estado, ctx, e, daVez, alvo, distancia) ? basico : daVez;
-  // O deslocamento segue o alcance do ataque básico; habilidade em si mesmo vale de qualquer distância.
-  const alcanceAtaque = hab.politicaAlvo === 'proprio' ? Infinity : hab.alcanceCelulas;
   const mantemDistancia = e.arquetipo === 'atirador' || e.arquetipo === 'controlador';
   const distanciaMax = mantemDistancia ? Math.min(regras.distanciaMaxAtirador, basico.alcanceCelulas) : basico.alcanceCelulas;
 
@@ -526,16 +519,56 @@ function perseguir(
     pararMovimento(e);
   }
 
-  if (!recuando && !escondido && distancia <= alcanceAtaque && !(semVisao && ehBasico(e, hab.id)) && !e.acao && estado.tick >= ia.proximoAtaqueTick) {
-    // 08/11/2026 (D-139): a skill recusada (sem mana, por exemplo) dá lugar ao básico no mesmo tick; o intervalo
-    // encurta com o nível do inimigo (entities/ia-cadencia.ts).
-    const iniciou = iniciarAcao(estado, ctx, e, hab.id, alvo.id, saida) || (hab.id !== basico.id && distancia <= basico.alcanceCelulas && !semVisao && iniciarAcao(estado, ctx, e, basico.id, alvo.id, saida));
-    if (iniciou) {
-      const intervalo = intervaloDeAtaqueMs(e, preset.intervaloAtaqueMs, regras.cadencia);
-      ia.proximoAtaqueTick = estado.tick + ticksDe(intervaloComAura(e, estado.tick, intervalo));
-      ia.ataquesFeitos++;
-    }
+  if (recuando || escondido || e.acao || estado.tick < ia.proximoAtaqueTick) return;
+  const daVez = resolverHabilidade(ctx, habilidadeDaVez(estado, ctx, e, ia, preset));
+  if (!daVez) return;
+  // D-139: se a skill não alcançar ou for recusada, ainda cabe o básico no mesmo tick.
+  const cabeBasico = distancia <= basico.alcanceCelulas && !semVisao;
+  let iniciou = false;
+  if (daVez.id !== basico.id && alcancaAlvo(estado, ctx, e, daVez, alvo, distancia)) {
+    iniciou = iniciarAcao(estado, ctx, e, daVez.id, miraDaArea(estado, ctx, e, daVez, alvo), saida);
   }
+  if (!iniciou && cabeBasico) iniciou = iniciarAcao(estado, ctx, e, basico.id, alvo.id, saida);
+  if (!iniciou && e.arquetipo === 'boss' && distancia > basico.alcanceCelulas && !semVisao) {
+    iniciou = atacarNaPerseguicao(estado, ctx, e, ia, alvo, distancia, daVez.id, saida);
+  }
+  if (iniciou) {
+    const intervalo = intervaloDeAtaqueMs(e, preset.intervaloAtaqueMs, regras.cadencia);
+    ia.proximoAtaqueTick = estado.tick + ticksDe(intervaloComAura(e, estado.tick, intervalo));
+    ia.ataquesFeitos++;
+  }
+}
+
+/** Fora do alcance do básico, o chefe pode antecipar um ataque do rodízio enquanto persegue. */
+function atacarNaPerseguicao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, alvo: Entidade, distancia: number, tentada: string, saida: EventoSimulacao[]): boolean {
+  // Dá tempo de encostar antes de trocar o básico por magia. Se o alvo já foge, reage de imediato.
+  const rumo = rumoPretendido(alvo);
+  const foge = rumo && (alvo.px - e.px) * rumo.dx + (alvo.py - e.py) * rumo.dy >= 0;
+  if (!foge && estado.tick - (ia.cacaDesdeTick ?? estado.tick) < ticksDe(ctx.balance.ia.caca.carenciaMs)) return false;
+  for (let i = 0; i < e.habilidades.length; i++) {
+    const id = e.habilidades[(ia.ataquesFeitos + i) % e.habilidades.length];
+    if (!id || id === tentada || recargaRestante(estado, e.id, id) > 0) continue;
+    const h = resolverHabilidade(ctx, id);
+    if (!h || (h.politicaAlvo !== 'hostil' && h.politicaAlvo !== 'celula') || distancia > h.alcanceCelulas) continue;
+    if (!tiroLivre(estado, ctx, celulaOcupada(e), celulaOcupada(alvo), e)) return false;
+    const custo = custoDaHabilidade(ctx, e, h);
+    if (!podePagar(e, custo.custoMana, custo.custoVida) || excedeLimite(estado, ctx, e, h.efeitos)) continue;
+    if (iniciarAcao(estado, ctx, e, id, miraDaArea(estado, ctx, e, h, alvo), saida)) return true;
+  }
+  return false;
+}
+
+/** O chefe adianta o centro da área uma única vez. O aviso fica fixo, mesmo que o alvo mude de rumo. */
+function miraDaArea(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, h: Habilidade, alvo: Entidade): Celula | string {
+  if (e.arquetipo !== 'boss' || h.politicaImpacto !== 'area' || h.tipoArea !== 'quadrado' || h.entrega) return alvo.id;
+  const rumo = rumoPretendido(alvo);
+  if (!rumo) return alvo.id;
+  const norma = Math.hypot(rumo.dx, rumo.dy);
+  if (!norma) return alvo.id;
+  const passo = Math.min(ctx.balance.ia.cadencia.antecipacaoChefeCelulas, velocidadeAgora(alvo, estado, ctx) * h.conjuracaoMs / 1000);
+  const mira = { x: Math.round(alvo.px + passo * rumo.dx / norma), y: Math.round(alvo.py + passo * rumo.dy / norma) };
+  const de = celulaOcupada(e);
+  return chebyshev(de, mira) <= h.alcanceCelulas && passavel(ctx.fase, mira.x, mira.y) && tiroLivre(estado, ctx, de, mira, e) ? mira : alvo.id;
 }
 
 /** 08/11/2026 (D-139): se a skill sai agora contra o alvo — em si mesmo, sempre; senão, no alcance e com linha. */

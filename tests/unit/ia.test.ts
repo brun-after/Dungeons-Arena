@@ -7,6 +7,8 @@ import { criarRng } from '../../src/core/rng';
 import { simular, type EventoSimulacao } from '../../src/core/simulacao';
 import { ticksDe } from '../../src/core/tempo';
 import { chebyshev } from '../../src/combat/geometria';
+import { registrarParticipacao } from '../../src/combat/participacao';
+import { chaveRecarga } from '../../src/combat/acao';
 import type { Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { hesitacaoComTeto, sortearHesitacaoS } from '../../src/entities/ia';
@@ -190,6 +192,55 @@ describe('arquétipos', () => {
     c.rodar(ticksDe(15_000), () => c.de('acaoIniciada').length >= 4);
     const usadas = c.de('acaoIniciada').map((e) => e.habilidadeId);
     expect(usadas.slice(0, 4)).toEqual(['golpe_demoniaco', 'marca_de_area', 'golpe_demoniaco', 'invocar_lacaios']);
+  });
+
+  it('o chefe abre com área na rota do alvo e mantém o aviso fixo se ele inverter a direção', () => {
+    const ctx = ctxCom(SALA_ABERTA);
+    const c = cena(ctx, [8, 4], [['boss', 4, 4]]);
+    c.ent('j').autoAtaque = false;
+    registrarParticipacao(c.ent('i0'), 'j', 1, ctx);
+    const mover = (dir: 'S' | 'N') => {
+      simular(c.estado, ctx, [{ tick: c.estado.tick, entidadeId: 'j', cmd: { t: 'mover', dir } }], c.eventos, DT_MS);
+    };
+    mover('S');
+    c.rodar(2, () => !!c.ent('i0').acao);
+    const aviso = obter(c.de('acaoIniciada')[0], 'aviso');
+    expect(aviso).toMatchObject({ habilidadeId: 'marca_de_area', alvoId: null, alvoX: 8, alvoY: 6 });
+    expect(aviso.lancamentoTick - aviso.tick).toBe(ticksDe(1200));
+    mover('N');
+    expect(c.ent('i0').acao).toMatchObject({ alvoX: 8, alvoY: 6 });
+    c.rodar(ticksDe(1300));
+    expect(c.de('impacto').filter(ev => ev.alvoId === 'j')).toHaveLength(0);
+    expect(c.de('acaoIniciada')).toHaveLength(1);
+  });
+
+  it('durante a perseguição pula a magia em recarga e só consome o intervalo ao atacar', () => {
+    const ctx = ctxCom(SALA_ABERTA);
+    const c = cena(ctx, [9, 5], [['dragao_fogo', 3, 5]]);
+    c.ent('j').autoAtaque = false;
+    registrarParticipacao(c.ent('i0'), 'j', 1, ctx);
+    c.estado.recargas[chaveRecarga('i0', 'bola_de_fogo')] = ticksDe(6000);
+    simular(c.estado, ctx, [{ tick: c.estado.tick, entidadeId: 'j', cmd: { t: 'mover', dir: 'S' } }], c.eventos, DT_MS);
+    c.rodar(2);
+    expect(c.ent('i0').ia?.ataquesFeitos).toBe(0);
+    c.rodar(ticksDe(1200), () => !!c.ent('i0').acao);
+    expect(c.de('acaoIniciada')[0]?.habilidadeId).toBe('marca_de_area');
+    expect(c.ent('i0').ia?.ataquesFeitos).toBe(1);
+    expect(c.de('acaoRecusada')).toHaveLength(0);
+  });
+
+  it('o chefe não antecipa um ataque através da parede nem gasta a vez sem linha livre', () => {
+    const mapa = [...SALA_ABERTA];
+    mapa[5] = '#....#.....#';
+    const ctx = ctxCom(mapa);
+    const c = cena(ctx, [8, 5], [['boss', 3, 5]]);
+    c.ent('j').autoAtaque = false;
+    registrarParticipacao(c.ent('i0'), 'j', 1, ctx);
+    simular(c.estado, ctx, [{ tick: c.estado.tick, entidadeId: 'j', cmd: { t: 'mover', dir: 'S' } }], c.eventos, DT_MS);
+    c.rodar(2);
+    expect(c.ent('i0').ia?.modo).toBe('perseguindo');
+    expect(c.ent('i0').ia?.ataquesFeitos).toBe(0);
+    expect(c.de('acaoIniciada')).toHaveLength(0);
   });
 
   it('o jogador ataca sozinho quem o persegue, sem selecionar alvo', () => {
