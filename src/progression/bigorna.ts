@@ -42,7 +42,7 @@ export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano 
 }
 
 export function impedimento(b: Bolsa, p: Plano): MotivoItem | null {
-  if (maestria(b, 'ferraria').grau < p.grau && p.grau > 1) return 'nivel_baixo';
+  if (maestria(b, 'ferraria').grau < p.grau && p.grau > 1) return 'nivel_insuficiente';
   if (b.ouro < p.ouro) return 'sem_ouro';
   for (const [id, n] of p.materiais) {
     if (b.mochila.reduce((s, i) => s + (i.itemId === id && i.ref === null ? i.qtd : 0), 0) < n) return 'sem_material';
