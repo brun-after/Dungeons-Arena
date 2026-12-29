@@ -109,6 +109,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
   }
   bus?.on('receitaAprendida', (e) => { resultado(e.id, 'Receita aprendida · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId), true, 'Poções'); });
   bus?.on('portaisCriados', e => { resultado(e.id, 'Portal temporário ×' + String(e.qtd) + ' na mochila', true, 'Portais'); });
+  bus?.on('publicacao', e => { resultado(e.id, (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId) + ' na mochila', true, 'Magias'); });
   bus?.on('pocaoPreparada', (e) => { resultado(e.id, 'Preparada · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId) + ' ×' + String((e.qtd ?? 1) + (e.extras ?? 0)) + ' na mochila' + (e.extras ? ' · ' + String(e.extras) + ' por excelência' : ''), true, 'Poções'); });
   bus?.on('usouItem', (e) => {
     if (tentativa === 'usarItem') resultado(e.id, 'Usada · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId), true, 'Poções');

@@ -459,7 +459,8 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     const bloqueio = item?.progressao?.tipo === 'rank' && !ctx.modo.comandosDeRede.includes('subirRank')
       ? 'Use esta essência fora da arena para evoluir uma habilidade.'
       : conhecida ? t('item.receita_conhecida') : item && j.nivel < item.nivelMinimo ? t('mochila.requerNivel', { nivel: item.nivelMinimo }) : null;
-    const id = item?.tipo === 'livro' && (item.ensina ?? entrada.ref);
+    const publicacao = item?.id === 'livro_transmutado' || item?.id === 'formula_transmutada';
+    const id = !publicacao && item?.tipo === 'livro' && (item.ensina ?? entrada.ref);
     if (id && !bloqueio && j.bolsa) {
       const leitura = leituraDoLivro(j, ctx, id);
       const geral = leitura === 'geral';
@@ -484,7 +485,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       qtd: entrada.qtd,
       rotulo: nomeDaEntrada(ctx, entrada),
       acao,
-      textoAcao: item?.tipo === 'receita' ? 'Aprender' : consumivel ? t('mochila.usar') : t('mochila.equipar'),
+      textoAcao: publicacao ? (entrada.itemId === 'livro_transmutado' ? 'Estudar livro' : 'Registrar fórmula') : item?.tipo === 'receita' ? 'Aprender' : consumivel ? t('mochila.usar') : t('mochila.equipar'),
       bloqueio,
       ordem,
       ...(atalho !== undefined && { atalho }),

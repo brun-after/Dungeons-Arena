@@ -265,6 +265,7 @@ export interface Bolsa {
   /** D-198: as tentativas de cada fórmula (o id sem o nível); cada uma sobe a chance do 2º e do 1º nível. */
   tentativasFusao?: Record<string, number>;
   receitasPocao?: string[];
+  caderno?: Record<string, { registrada?: true; lida?: true; propria?: 1 | 2 | 3 }>;
   profissoes?: import('../progression/profissoes').Profissoes;
 }
 /** Marco 18 (D-068): estudo de uma habilidade nova. Só anda com o jogo rodando (um tick por tick de simulação). */

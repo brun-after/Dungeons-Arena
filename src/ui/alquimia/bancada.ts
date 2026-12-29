@@ -1,3 +1,4 @@
+import { caderno } from './publicacoes';
 // Marco 50 (21/11/2026, D-196): a aba Alquimia, a bancada de transmutação. As skills que podem entrar numa fórmula
 // aparecem como orbes na cor do elemento, com a compreensão em volta. Arrastar um orbe até um vértice (núcleo,
 // forma, eco) o põe ali; tocar põe no próximo livre. As runas e o material vêm da mochila e vão para os encaixes do
@@ -52,6 +53,7 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
   corpo.append(el('p', 'detalhe-item', t('alquimia.intro')));
   if (bolsa.estudo) corpo.append(el('p', 'detalhe-item aviso-alquimia', t('alquimia.estudoEmCurso')));
 
+  caderno(corpo, bolsa, ctx, b, emitir, redesenhar);
   const provisoria = misturaProvisoria(ctx, bolsa, b);
   const motivo = typeof montagem === 'string' ? montagem : bolsa.estudo && montagem ? 'estudando' : null;
   const m = provisoria?.mistura;
