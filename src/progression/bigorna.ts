@@ -32,7 +32,7 @@ export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano 
   const marcas = p.inscricoes?.slice() ?? [];
   const pos = marcas.findIndex(i => i.familia === familia);
   const grau = (marcas[pos]?.grau ?? 0) + 1;
-  if (grau > 2) return null;
+  if (grau > (pos === 0 ? 5 : 2)) return null;
   marcas[pos === -1 ? marcas.length : pos] = { familia, grau };
   const item = idInscrito(p.baseInscrita ?? p.id, marcas);
   if (!ctx.conteudo.itens.has(item)) return null;
