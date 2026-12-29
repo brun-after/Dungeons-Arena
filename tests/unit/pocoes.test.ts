@@ -95,9 +95,27 @@ describe('poções', () => {
     expect(modeloDaForma(j, estado.tick)).toBe('forma:cervo');
     expect(j.formaCorpo).toBe('urso');
   });
+  it('lote equivale a preparos individuais em XP e doses, sem aceitar quantidade adulterada', () => {
+    const a = cena(), b = cena();
+    a.dar('erva_curativa', 30);
+    b.dar('erva_curativa', 30);
+    const base = { t: 'prepararPocao', itemId: 'pocao_vida' };
+    for (const qtd of [0, -1, 1.5, 101, '10']) expect(lerComando({ ...base, qtd })).toBeNull();
+    expect(lerComando({ ...base, qtd: 10 })).toEqual({ ...base, qtd: 10 });
+    const antes = JSON.stringify(a.bolsa);
+    prepararPocao(a.estado, a.j, a.ctx, base.itemId, a.saida, 11);
+    expect(JSON.stringify(a.bolsa)).toBe(antes);
+    prepararPocao(a.estado, a.j, a.ctx, base.itemId, a.saida, 10);
+    for (let i = 0; i < 10; i++) prepararPocao(b.estado, b.j, b.ctx, base.itemId, b.saida);
+    expect(a.bolsa.profissoes?.pocoes?.pontos).toBeGreaterThan(0);
+    expect(a.bolsa.profissoes).toEqual(b.bolsa.profissoes);
+    const total = (c: typeof a) => c.bolsa.mochila.reduce((n, i) => n + (i.itemId === base.itemId ? i.qtd : 0), 0);
+    expect(total(a)).toBeGreaterThanOrEqual(10);
+    expect(total(a)).toBe(total(b));
+  });
   it('lê o comando de rede e prepara uma cura com três ervas, inclusive entre pilhas', () => {
     const { estado, j, ctx, bolsa, saida } = cena();
-    const cmd = lerComando({ t: 'prepararPocao', itemId: 'pocao_vida', qtd: 99 });
+    const cmd = lerComando({ t: 'prepararPocao', itemId: 'pocao_vida' });
     expect(cmd).toEqual({ t: 'prepararPocao', itemId: 'pocao_vida' });
     bolsa.mochila = [2, 1].map((qtd, i) => ({ itemId: 'erva_curativa', invId: 'm' + String(i), qtd, ref: null }));
     simular(estado, ctx, [{ tick: estado.tick, entidadeId: j.id, cmd: obter(cmd) }], saida, DT_MS);

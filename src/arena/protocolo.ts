@@ -1,3 +1,4 @@
+import oficios from '../data/profissoes.json';
 // Protocolo da arena (§3.3, §3.6): mensagens tipadas entre cliente e sala, e a validação de tudo
 // o que chega do cliente. Estado recebido de cliente nunca é confiado: o servidor deriva o jogador
 // da sessão e rejeita, com motivo, mensagens grandes, malformadas ou com números não finitos.
@@ -164,7 +165,9 @@ export function lerComando(v: unknown): Comando | null {
     case 'criarPortais':
       return inteiro(v.qtd) && v.qtd > 0 && v.qtd <= 1000 ? { t: 'criarPortais', qtd: v.qtd } : null;
     case 'prepararPocao':
-      return id(v.itemId) ? { t: 'prepararPocao', itemId: v.itemId } : null;
+      if (!id(v.itemId)) return null;
+      if (v.qtd === undefined) return { t: 'prepararPocao', itemId: v.itemId };
+      return inteiro(v.qtd) && v.qtd > 0 && v.qtd <= oficios.loteMax ? { t: 'prepararPocao', itemId: v.itemId, qtd: v.qtd } : null;
     case 'soltarItem':
       return id(v.invId) && inteiro(v.qtd) && v.qtd > 0 && v.qtd <= 1000 ? { t: 'soltarItem', invId: v.invId, qtd: v.qtd } : null;
     case 'filtroLoot': { // D-218
