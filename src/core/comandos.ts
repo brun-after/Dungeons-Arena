@@ -31,7 +31,7 @@ export type Comando =
   | { t: 'selecionarAlvo'; alvo: EntidadeId | null; travar?: boolean; circulo?: number }
   | { t: 'usarItem'; invId: string; alvo?: string | Celula; estudar?: true }
   | { t: 'criarPortais'; qtd: number }
-  | { t: 'prepararPocao'; itemId: string }
+  | { t: 'prepararPocao'; itemId: string; qtd?: number }
   | { t: 'soltarItem'; invId: string; qtd: number }
   /** 06/12/2026 (D-218): o filtro de loot do jogador e o item escolhido na lista de loots próximos. */
   | { t: 'filtroLoot'; filtro: import('../progression/filtro-loot').FiltroDeLoot }

@@ -1,3 +1,5 @@
+import oficios from '../data/profissoes.json';
+import { maestria } from '../progression/profissoes';
 import { elixires, SEIVA_SAGRADA } from '../progression/elixires';
 import type { Comando } from '../core/comandos';
 import { faixaDeJogo } from './aviso';
@@ -107,7 +109,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
   }
   bus?.on('receitaAprendida', (e) => { resultado(e.id, 'Receita aprendida · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId), true, 'Poções'); });
   bus?.on('portaisCriados', e => { resultado(e.id, 'Portal temporário ×' + String(e.qtd) + ' na mochila', true, 'Portais'); });
-  bus?.on('pocaoPreparada', (e) => { resultado(e.id, 'Preparada · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId) + ' ×1 na mochila', true, 'Poções'); });
+  bus?.on('pocaoPreparada', (e) => { resultado(e.id, 'Preparada · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId) + ' ×' + String((e.qtd ?? 1) + (e.extras ?? 0)) + ' na mochila' + (e.extras ? ' · ' + String(e.extras) + ' por excelência' : ''), true, 'Poções'); });
   bus?.on('usouItem', (e) => {
     if (tentativa === 'usarItem') resultado(e.id, 'Usada · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId), true, 'Poções');
   });
@@ -218,14 +220,35 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
           if (fonte && n < qtd) onde.append(el('p','', (ctx.conteudo.itens.get(id)?.nome ?? id) + ' · ' + fonte.bioma + ' · ' + fonte.dimensao));
           ingredientes.append(parte);
         }
+        const max = Math.min(oficios.loteMax, ...r.ingredientes.map(i => Math.floor((quantidades.get(i.id) ?? 0) / i.qtd)));
+        const dose = el('input', 'lote-pocoes');
+        dose.type = 'number';
+        dose.min = dose.value = '1';
+        dose.max = String(max);
+        dose.setAttribute('aria-label', 'Quantidade de ' + item.nome);
         const b = botao(!podePreparar ? 'Preparo indisponível' : pode ? 'Preparar ×1' : 'Faltam ingredientes', () => {
           b.disabled = true;
           b.textContent = 'Preparando…';
-          tentar({ t: 'prepararPocao', itemId: r.itemId });
+          tentar({ t: 'prepararPocao', itemId: r.itemId, qtd: dose.valueAsNumber });
         });
         b.disabled = !podePreparar || !pode;
         card.append(ingredientes);
         if (onde.childElementCount > 1) card.append(onde);
+        if (pode && podePreparar) {
+          const resumo = el('small', 'resumo-lote');
+          const atualizar = () => {
+            const n = dose.valueAsNumber;
+            b.disabled = !Number.isInteger(n) || n < 1 || n > max;
+            b.textContent = b.disabled ? 'Ajustar quantidade' : 'Preparar ×' + String(n);
+            resumo.textContent = b.disabled ? 'Escolha de 1 a ' + String(max) :
+              r.ingredientes.map(i => String(n * i.qtd) + ' ' + (ctx.conteudo.itens.get(i.id)?.nome ?? i.id)).join(' + ') +
+              ' · rendimento mínimo de ' + String(n) + ' garantida(s) · dose extra se houver espaço (' + String(maestria(bolsa, 'pocoes').excelencia) + '% inicial)';
+          };
+          dose.addEventListener('input', atualizar);
+          atualizar();
+          card.append(resumo);
+          if (max > 1) acoes.append(dose, botao('Máx. ' + String(max), () => { dose.value = String(max); atualizar(); }));
+        }
         acoes.append(b);
       } else card.append(el('p', 'receita-a-descobrir', 'Encontre a receita no loot para preparar esta poção.'));
       card.append(acoes);

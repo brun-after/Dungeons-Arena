@@ -41,3 +41,5 @@
 .lote-portal button { min-width: 40px; }
 .lote-portal strong { min-width: 2ch; }
 .receita-portal > button { font-weight: bold; min-height: 46px; }
+.acoes-pocao .lote-pocoes { width: 4.5em; min-height: 40px; font: inherit; color: inherit; text-align: center; background: #15131c; border: 1px solid #9d7d49; border-radius: 6px; }
+.resumo-lote { display: block; line-height: 1.4; color: #dec89e; margin: .5em 0; }

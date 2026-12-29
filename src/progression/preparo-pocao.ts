@@ -1,5 +1,7 @@
+import oficios from '../data/profissoes.json';
+import { aleatorio } from '../core/rng';
 import type { ContextoSimulacao } from '../core/contexto';
-import { concluirTrabalho } from './profissoes';
+import { concluirTrabalho, maestria } from './profissoes';
 import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao, MotivoItem } from '../core/eventos-simulacao';
 import { vivo, type Entidade } from '../entities/entidade';
@@ -8,16 +10,23 @@ import { guardarItem, recusarItem } from './inventario';
 import { conheceReceita, receitasPocoes } from './receitas-pocao';
 
 /** O cliente só escolhe a receita. A troca é atômica, inclusive quando uma pilha libera a última vaga. */
-export function prepararPocao(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, itemId: string, saida: EventoSimulacao[]): void {
+export function prepararPocao(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, itemId: string, saida: EventoSimulacao[], qtd = 1): void {
   const receita = receitasPocoes.get(itemId);
-  if (!receita || ctx.conteudo.itens.get(itemId)?.tipo !== 'consumivel') {
+  const item = ctx.conteudo.itens.get(itemId);
+  if (!Number.isInteger(qtd) || qtd < 1 || qtd > oficios.loteMax || !receita || item?.tipo !== 'consumivel') {
     recusarItem(e, 'nao_encontrado', estado.tick, saida);
     return;
   }
-  if (preparar(estado, e, ctx, itemId, receita.ingredientes, 1, saida)) {
-    if (e.bolsa) concluirTrabalho(e.bolsa, 'pocoes', itemId, receita.inicial ? 1 : Math.min(5, receita.ingredientes.length + 1));
-    saida.push({ t: 'pocaoPreparada', tick: estado.tick, id: e.id, itemId });
+  const custo = receita.ingredientes.map(i => ({ id: i.id, qtd: i.qtd * qtd }));
+  if (!preparar(estado, e, ctx, itemId, custo, qtd, saida) || !e.bolsa) return;
+  const dificuldade = receita.inicial ? 1 : Math.min(5, receita.ingredientes.length + 1);
+  let extras = 0;
+  for (let i = 0; i < qtd; i++) {
+    const chance = maestria(e.bolsa, 'pocoes').excelencia;
+    if (chance && aleatorio(estado.rng) * 100 < chance && guardarItem(e.bolsa, item, 1, ctx.balance.inventario)) extras++;
+    concluirTrabalho(e.bolsa, 'pocoes', itemId, dificuldade);
   }
+  saida.push({ t: 'pocaoPreparada', tick: estado.tick, id: e.id, itemId, qtd, extras });
 }
 
 export function criarPortais(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, qtd: number, saida: EventoSimulacao[]): void {

@@ -373,7 +373,7 @@ function aplicarComandos(
         criarPortais(estado, ator, ctx, cmd.qtd, saida);
         break;
       case 'prepararPocao':
-        prepararPocao(estado, ator, ctx, cmd.itemId, saida);
+        prepararPocao(estado, ator, ctx, cmd.itemId, saida, cmd.qtd);
         break;
       case 'soltarItem':
         soltarItem(estado, ctx, ator, cmd.invId, cmd.qtd, saida);
