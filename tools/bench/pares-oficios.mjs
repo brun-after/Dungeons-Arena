@@ -9,6 +9,7 @@ if (!arquivo || !antes || !depois || antes === depois) throw Error('Indique o re
 const perfis = ['minimo', 'baixo', 'medio', 'alto', 'auto'];
 const amostras = [];
 const servidores = [];
+let browser;
 try {
   for (const outDir of [antes, depois]) {
     servidores.push(await preview({ build: { outDir }, preview: { port: 4282 + servidores.length, host: '127.0.0.1', open: false, strictPort: true } }));
@@ -20,12 +21,13 @@ try {
         for (const pos of ordem) {
           const url = servidores[pos].resolvedUrls.local[0];
           const livreMB = Math.round(freemem() / 1048576);
-          const browser = await chromium.launch({
+          if (!browser?.isConnected()) browser = await chromium.launch({
             ...(process.env.CHROME_PATH && { executablePath: process.env.CHROME_PATH }),
             args: ['--enable-unsafe-swiftshader', '--disable-background-timer-throttling'],
           });
+          let page;
           try {
-            const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+            page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
             page.on('pageerror', e => console.error(e.message));
             await page.goto(url + '?bench=' + cena + '&segundos=10&qualidade=' + qualidade, { waitUntil: 'domcontentloaded', timeout: 180000 });
             const r = JSON.parse(await page.locator('#resultado-bench').textContent({ timeout: 180000 }));
@@ -34,13 +36,17 @@ try {
             amostras.push({ ...r, versao, livreMB, rodada: n + 1 });
             console.log(n + 1, versao, qualidade, cena, r.fps, r.p95Ms, livreMB);
             writeFileSync(arquivo, JSON.stringify(amostras, null, 2));
+          } catch (erro) {
+            console.error('Falhou', n + 1, pos, qualidade, cena, erro.message);
+            process.exitCode = 1;
           } finally {
-            await browser.close();
+            await page?.close().catch(() => undefined);
           }
         }
       }
     }
   }
 } finally {
+  await browser?.close();
   for (const s of servidores) await s.close();
 }

@@ -90,10 +90,11 @@ export class EfeitosDeArma {
       return this.posicoes.get(id) ?? (e ? { x: e.x, y: e.y } : null);
     };
     bus.on('poderItem', ev => {
-      const cor = ev.familia === 0 ? 0xff7935 : ev.familia === 1 ? 0x91eeff : ev.familia === 2 ? 0xffe786 : ev.familia === 3 ? 0x92db59 : 0xd22c45;
+      const cor = ev.familia === 0 ? 0xff7935 : ev.familia === 1 ? 0x91eeff : ev.familia === 2 ? 0xffe786 : ev.familia === 3 ? 0x92db59 : ev.familia === 4 ? 0xe3ba88 : 0xd22c45;
       for (const alvo of ev.pontos) {
         const direcao = { x: alvo.x - ev.x, y: alvo.y - ev.y };
         p.emitir(ev.familia === 9 ? 'golpe_corte' : ev.familia === 0 ? 'vento_giro' : 'golpe_faiscas', alvo.x, alvo.y, cor, undefined, direcao);
+        if (ev.familia === 4) continue;
         p.emitir(presetDeImpacto(ev.familia === 1 ? 'gelo' : ev.familia === 2 ? 'raio' : ev.familia === 3 ? 'veneno' : 'fogo'), alvo.x, alvo.y, cor);
       }
     });

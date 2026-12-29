@@ -1,3 +1,4 @@
+import { reacoesDasVestes } from '../combat/vestes';
 import { ativarItem } from '../combat/ativar-item';
 import { processarFlechasCravadas } from '../combat/flechas-impacto';
 import { processarUltimatesAlquimicas } from '../combat/alquimista/ultimates';
@@ -228,6 +229,7 @@ export function simular(
   dispararGanchosDosEventos(estado, ctx, saida.slice(inicio), saida);
   // Marco 46 (D-189): o rastro e a chegada das perneiras, pelos eventos do movimento da classe.
   pecasNosEventos(estado, ctx, saida.slice(inicio), saida);
+  reacoesDasVestes(estado, ctx, saida, inicio);
   processarEnxame(estado, ctx);
   processarSpawner(estado, ctx, saida);
   estado.tick++;

@@ -1,8 +1,13 @@
+import { aplicarEfeito } from '../../src/combat/efeitos';
+import { construirEfeito } from '../../src/combat/registro-efeitos';
+import { reacoesDasVestes } from '../../src/combat/vestes';
+import { empurrar } from '../../src/combat/efeitos-instantaneos';
+import { ticksDe } from '../../src/core/tempo';
 import { ativarItem } from '../../src/combat/ativar-item';
 import { ativasEquipadas } from '../../src/progression/ativas-equipamento';
 import { impactoDaForja } from '../../src/combat/impacto-forja';
-import { trabalharMetal } from '../../src/progression/bigorna';
-import { idInscrito, obras, chaveObra, vagas } from '../../src/progression/obras-forja';
+import { familiasDaPeca, plano, trabalharMetal } from '../../src/progression/bigorna';
+import { linhaDaPeca, idInscrito, obras, chaveObra, vagas } from '../../src/progression/obras-forja';
 import { describe, expect, it } from 'vitest';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
@@ -28,6 +33,65 @@ function cena() {
 }
 
 describe('Bigorna', () => {
+  it('cada equipamento do catálogo aceita pelo menos uma gravação funcional', () => {
+    const { b } = cena();
+    const tipos = new Set<number>();
+    for (const item of CONTEUDO.itens.values()) {
+      if (item.tipo !== 'equipamento') continue;
+      const linha = linhaDaPeca(item);
+      const familias = familiasDaPeca(linha);
+      tipos.add(linha);
+      expect(familias.length, item.id).toBeGreaterThan(0);
+      b.mochila = [{ invId: 'base', itemId: item.id, ref: null, qtd: 1 }];
+      for (const familia of familias) {
+        const pedido = { base: 'base', obra: 'selo_' + String(familia) };
+        const p = plano(b, ctx, pedido);
+        expect(p?.item, item.id).toBe(idInscrito(item.id, [{ familia, grau: 1 }]));
+        for (const material of p?.materiais.keys() ?? []) expect(CONTEUDO.itens.has(material), material).toBe(true);
+      }
+    }
+    expect(tipos.size).toBe(10);
+  });
+  it('resiste ao estado correto, reduz sangramento só em passos novos e limita a âncora', () => {
+    const { b, j, s, out } = cena();
+    const item = (id: string, familia: number) => ({ invId: id, itemId: idInscrito(id, [{ familia, grau: 1 }]), qtd: 1, ref: null });
+    b.equipamento.corpo = item('couraca_de_obsidiana', 0);
+    b.equipamento.pernas = item('obra_f47', 9);
+    aplicarEfeito(s, ctx, j, construirEfeito('queimando', { duracaoMs: 4000, valor: 2 }), j, null, out);
+    expect(j.efeitos.find(e => e.tipo === 'queimando')?.ateTick).toBe(s.tick + ticksDe(3000));
+    aplicarEfeito(s, ctx, j, construirEfeito('sangrando', { duracaoMs: 4000, valor: 2 }), j, null, out);
+    const sangue = j.efeitos.find(e => e.tipo === 'sangrando');
+    const fim = sangue?.ateTick ?? 0;
+    out.push({ t: 'moveu', id: j.id, x: 3, y: 3, tick: s.tick });
+    reacoesDasVestes(s, ctx, out, out.length - 1);
+    reacoesDasVestes(s, ctx, out, out.length);
+    expect(sangue?.ateTick).toBe(fim - ticksDe(300));
+    expect(empurrar(s, ctx, j, { x: 2, y: 3 }, 3)).toBe(true);
+    expect(j.x).toBe(4);
+    expect(empurrar(s, ctx, j, { x: 2, y: 3 }, 3)).toBe(true);
+    expect(j.x).toBe(7);
+  });
+  it('o broquel reage de frente e a costura não produz uma cadeia de escudos', () => {
+    const { s, b, j, out } = cena();
+    const g = CONTEUDO.presets.get('goblin');
+    if (!g) throw Error();
+    const a = criarInimigo(g, 'a', 4, 3, ctx.balance);
+    s.entidades.push(a);
+    j.olhando = 'E';
+    b.equipamento.arma_secundaria = { invId: 'm', itemId: 'obra_f33', qtd: 1, ref: null };
+    b.equipamento.corpo = { invId: 'c', itemId: 'obra_f40', qtd: 1, ref: null };
+    const golpe: EventoSimulacao = { t: 'impacto', tick: s.tick, acaoId: 1, fonteId: a.id, alvoId: j.id,
+      habilidadeId: a.ataqueBasico, chave: 'teste', dano: 2, absorvidoEscudo: 8, cura: 0, d20: 10,
+      mult: 1, falha: false, critico: false, imune: false, indice: 0, sinergias: [] };
+    out.push(golpe);
+    reacoesDasVestes(s, ctx, out, 0);
+    expect(a.x).toBe(5);
+    expect(j.efeitos.find(e => e.tipo === 'escudo')?.valor).toBe(4);
+    j.efeitos = [];
+    out.push(golpe);
+    reacoesDasVestes(s, ctx, out, out.length - 1);
+    expect(j.efeitos).toEqual([]);
+  });
   it('corrige uma têmpera manual sem cobrar pela falha', () => {
     const { s, j, b, out } = cena();
     const criar = () => trabalharMetal(s, ctx, j, { obra: 'F01', base: null, manual: true }, out);
