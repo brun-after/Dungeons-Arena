@@ -328,7 +328,7 @@ export function lerComando(v: unknown): Comando | null {
     case 'ativarItem':
       return id(v.poder) && /^poder_[0-9]{1,3}$/.test(v.poder) ? { t: 'ativarItem', poder: v.poder } : null;
     case 'trabalharMetal':
-      return id(v.obra) && (v.base === null || id(v.base)) ? { t: 'trabalharMetal', obra: v.obra, base: v.base, ...(v.manual === true && { manual: true as const }) } : null;
+      return id(v.obra) && (v.tecnica === undefined || id(v.tecnica)) && (v.base === null || id(v.base)) ? { t: 'trabalharMetal', ...(id(v.tecnica) && { tecnica: v.tecnica }), obra: v.obra, base: v.base, ...(v.manual === true && { manual: true as const }) } : null;
     case 'forjarMolde':
       return id(v.receita) && id(v.base) && (v.segunda === null || id(v.segunda)) ? { t: 'forjarMolde', receita: v.receita, base: v.base, segunda: v.segunda } : null;
     case 'engastar':

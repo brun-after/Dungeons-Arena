@@ -1,3 +1,4 @@
+import { investigar, lembrada } from '../../src/progression/ligas';
 import { processarPulsos } from '../../src/combat/pulsos-forja';
 import { lerComando } from '../../src/arena/protocolo';
 import { idEngastado, semEngastes } from '../../src/progression/engaste';
@@ -38,6 +39,39 @@ function cena() {
 }
 
 describe('Bigorna', () => {
+  it('separa a experiência de uma receita secreta, valida o método e permite repetir depois', () => {
+    for (const [obra,componente,passos] of [['F13','osso_antigo','022'],['F29','minerio_cobre','130']] as const) {
+      const { b, j, s, out } = cena();
+      b.mochila[1] = { invId: 'c', itemId: componente, qtd: 1, ref: null };
+      const tecnica = ['minerio_ferro', componente, passos].join('.');
+      expect(investigar('minerio_ferro', componente, passos).id).toBe(obra);
+      expect(investigar('minerio_ferro', componente, '222').id).toBeUndefined();
+      const base = { obra, base: null };
+      const pedido = { ...base, manual: true as const, tecnica };
+      expect(lerComando({ t: 'trabalharMetal', ...pedido })).toEqual({ t: 'trabalharMetal', ...pedido });
+      expect(trabalharMetal(s,ctx,j,base,out)).toBe(false);
+      expect(trabalharMetal(s,ctx,j,{ ...pedido, tecnica: tecnica + 'x' },out)).toBe(false);
+      expect(b.ouro).toBe(100);
+      expect(b.profissoes).toBeUndefined();
+      b.profissoes = { ferraria: { pontos: xpDoNivel(100) * 100, trabalhos: { 'obra:f01_1': 1 } } };
+      expect(trabalharMetal(s,ctx,j,pedido,out)).toBe(true);
+      expect(b.ouro).toBe(65);
+      expect(lembrada(b,obra)).toBe(true);
+      expect(plano(b,ctx,base)?.item).toBe(chaveObra(obra));
+      const p = b.mochila[0];
+      if (!p) throw Error();
+      b.equipamento.arma_principal = p;
+      b.mochila = [];
+      const eventos: EventoSimulacao[] = [{ t: 'morreu', tick: s.tick, id: 'a', porId: j.id, x: j.x, y: j.y }];
+      reacoesDasVestes(s,ctx,eventos,0);
+      expect(s.pulsosForja).toHaveLength(1);
+      processarPulsos(s,ctx,eventos);
+      expect(j.efeitos.some(e => e.tipo === 'escudo')).toBe(true);
+      for (let i = 0; i < 17; i++) { s.tick += ticksDe(250); processarPulsos(s,ctx,eventos); }
+      expect(s.pulsosForja).toBeUndefined();
+      expect(eventos.filter(e => e.t === 'poderItem')).toHaveLength(2);
+    }
+  });
   it('executa as dezesseis ativas de arma, controla recarga e encerra os pulsos', () => {
     for (let familia = 0; familia < 16; familia++) {
       const { s, j, b, out } = cena();

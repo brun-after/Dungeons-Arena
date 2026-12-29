@@ -32,7 +32,6 @@ export function chanceProfissional(b: Bolsa, oficio: Profissao, dificuldade: num
 
 function registrar(b: Bolsa, p: Profissao, id: string, pontos: (vez: number) => number): void {
   const progresso = (b.profissoes ??= {})[p] ??= { pontos: 0, trabalhos: {} };
-  if (progresso.pontos >= limite) return;
   const vez = Math.min(maxRepeticoes, (progresso.trabalhos[id] ?? 0) + 1);
   progresso.trabalhos[id] = vez;
   progresso.pontos = Math.min(limite, progresso.pontos + pontos(vez));

@@ -1,3 +1,4 @@
+import { lembrada, procedimento, segredos } from './ligas';
 import { emCombate } from './buffs';
 import { alcanceDaBigorna, bancadaMaisProxima, raridadeDaBase } from './estacoes';
 import { idEngastado, semEngastes } from './engaste';
@@ -13,7 +14,7 @@ import { ferreiroAberto } from './moldes';
 import { chaveObra, custoDaObra, idInscrito, linhaDaPeca, obras, suporte } from './obras-forja';
 import { chanceProfissional, concluirTrabalho, maestria } from './profissoes';
 
-export const obrasAtivas = ['F01', 'F33', 'F40', 'F47', 'F52', 'F19', 'F48', 'F51', 'F03', 'F10', 'F45'];
+export const obrasAtivas = [...segredos, 'F01', 'F33', 'F40', 'F47', 'F52', 'F19', 'F48', 'F51', 'F03', 'F10', 'F45'];
 export const selosDeArma = dados.familias.map((_, i) => i);
 export const limites: Record<number, number>[] = [
   Object.fromEntries(selosDeArma.map(n => [n, 5])),
@@ -21,11 +22,13 @@ export const limites: Record<number, number>[] = [
   { 9: 1, 13: 1 }, { 5: 1 }, { 1: 2 }, { 4: 2 }, { 1: 1, 3: 1, 12: 1 },
 ];
 export const familiasDaPeca = (linha: number) => Object.keys(limites[linha] ?? {}).map(Number);
-export type Projeto = { obra: string; base: string | null; manual?: true };
+export type Projeto = { obra: string; base: string | null; manual?: true; tecnica?: string };
 type Plano = { item: string; ouro: number; grau: number; materiais: Map<string, number> };
 export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano | null {
   const materiais = new Map<string, number>();
   const somar = (id: string, n: number) => { materiais.set(id, (materiais.get(id) ?? 0) + n); };
+  if (pedido.tecnica !== undefined && (!pedido.manual || pedido.tecnica !== procedimento(pedido.obra))) return null;
+  if (segredos.includes(pedido.obra) && !pedido.tecnica && !lembrada(b, pedido.obra)) return null;
   if (obrasAtivas.includes(pedido.obra)) {
     const p = obras.get(pedido.obra);
     if (!p) return null;

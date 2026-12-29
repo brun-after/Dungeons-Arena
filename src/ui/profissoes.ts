@@ -42,7 +42,7 @@ export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void
       const painel = el('section', 'obras-forja');
       livro.append(painel);
       void import('./forja/atlas').then(mod => {
-        if (painel.isConnected) mod.atlas(painel);
+        if (painel.isConnected) mod.atlas(painel, b);
       }).catch(() => { painel.textContent = 'Não foi possível abrir o catálogo. Feche e tente novamente.'; });
     }));
     if (p === 'ferraria' && m.grau) {
