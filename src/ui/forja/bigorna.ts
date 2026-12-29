@@ -1,7 +1,8 @@
+import { linhaDaPeca } from '../../progression/obras-forja';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { Comando } from '../../core/comandos';
 import type { Bolsa } from '../../entities/entidade';
-import { impedimento, obrasAtivas, plano, selosDeArma } from '../../progression/bigorna';
+import { impedimento, obrasAtivas, plano, familiasDaPeca } from '../../progression/bigorna';
 import { chanceProfissional, maestria } from '../../progression/profissoes';
 import dados from '../../data/obras-forja.json';
 import { acao, elemento as el } from '../menu-acessivel';
@@ -17,7 +18,7 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
   const itens = ctx.conteudo.itens;
   for (const i of b.mochila) {
     const p = itens.get(i.itemId);
-    if (!p?.arma) continue;
+    if (!p || p.tipo !== 'equipamento') continue;
     const opt = el('option', '', 'Encantar · ' + p.nome);
     opt.value = i.invId;
     escolha.append(opt);
@@ -28,7 +29,10 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
   const mostrar = () => {
     grade.replaceChildren();
     const base = escolha.selectedIndex ? escolha.value : null;
-    const projetos = base ? selosDeArma.map(n => 'selo_' + String(n)) : obrasAtivas;
+    const entrada = b.mochila.find(i => i.invId === base);
+    const peca = entrada && itens.get(entrada.itemId);
+    const linha = peca ? linhaDaPeca(peca) : -1;
+    const projetos = base ? familiasDaPeca(linha).map(n => 'selo_' + String(n)) : obrasAtivas;
     for (const obra of projetos) {
       const pedido = { obra, base };
       const p = plano(b, ctx, pedido);
@@ -44,9 +48,9 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
         emitir({ t: 'trabalharMetal', ...pedido });
       });
       const f = base ? dados.familias[Number(obra.slice(5))] : null;
-      const descricao = f?.encantos[0]?.efeitos[p.grau - 1] ?? produto.descricao;
+      const descricao = f?.encantos[linha]?.efeitos[p.grau - 1] ?? produto.descricao;
       ac.disabled = !!trava;
-      if (trava) ac.textContent = trava === 'sem_ouro' ? 'Falta ouro' : trava === 'sem_material' ? 'Faltam materiais' : 'Requer grau ' + 'I'.repeat(p.grau);
+      if (trava) ac.textContent = trava === 'sem_ouro' ? 'Falta ouro' : trava === 'sem_material' ? 'Faltam materiais' : 'Requer grau ' + (['I', 'II', 'III', 'IV', 'V'][p.grau - 1] ?? '');
       card.append(titulo, el('p', '', descricao), el('small', '', custo + ' · ' + String(p.ouro) + ' de ouro'), ac);
       if (!trava) {
         const ajuste = b.ajusteMetal === p.item + ':' + (base ?? '');
@@ -57,7 +61,7 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
       }
       grade.append(card);
     }
-    if (!grade.childElementCount) grade.append(el('p', '', 'Esta arma atingiu o limite de gravações disponíveis.'));
+    if (!grade.childElementCount) grade.append(el('p', '', 'Esta peça atingiu o limite de gravações disponíveis.'));
   };
   escolha.addEventListener('change', () => { selecao.base = escolha.selectedIndex ? escolha.value : ''; mostrar(); });
   const filtros = el('div', 'filtros-obras');

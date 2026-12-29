@@ -1,0 +1,113 @@
+import type { ContextoSimulacao } from '../core/contexto';
+import type { EventoSimulacao } from '../core/eventos-simulacao';
+import { buscarEntidade, type EstadoJogo } from '../core/estado';
+import { ticksDe } from '../core/tempo';
+import { vivo, type Entidade } from '../entities/entidade';
+import { podeAjudar, podeFerir } from '../modos/relacao';
+import { emCombate } from '../progression/buffs';
+import { grauDoSelo, obraVestida } from '../progression/vestes';
+import { aplicarEfeito, anotarDeslocamento } from './efeitos';
+import { empurrar } from './efeitos-instantaneos';
+import { construirEfeito, REGISTRO_EFEITOS } from './registro-efeitos';
+import { tiroLivre } from './linha-de-tiro';
+
+const distancia = (a: Entidade, b: Entidade) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+function naFrente(j: Entidade, alvo: Entidade) {
+  const dir = j.olhando ?? 'S';
+  const x = Number(dir.includes('E')) - Number(dir.includes('O'));
+  const y = Number(dir.includes('S')) - Number(dir.includes('N'));
+  return (alvo.x - j.x) * x + (alvo.y - j.y) * y > 0;
+}
+function pronto(j: Entidade, id: string, tick: number, ms: number) {
+  if ((j.recargasItens?.[id] ?? 0) > tick) return false;
+  (j.recargasItens ??= {})[id] = tick + ticksDe(ms);
+  return true;
+}
+function reduzir(j: Entidade, tick: number, tipo: string, ms: number) {
+  for (const e of j.efeitos) if (e.tipo === tipo && e.ateTick > tick) e.ateTick = Math.max(tick, e.ateTick - ticksDe(ms));
+}
+
+function impacto(s: EstadoJogo, ctx: ContextoSimulacao, ev: Extract<EventoSimulacao,{t:'impacto'}>, out: EventoSimulacao[]) {
+  const j = buscarEntidade(s, ev.alvoId);
+  const a = buscarEntidade(s, ev.fonteId);
+  if (!j || !vivo(j)) return;
+  if (ev.cura > 0 && j.bolsa) curado(j, s.tick);
+  if (!a || a === j || !vivo(a) || (!j.bolsa && !a.bolsa) || !podeFerir(a, j, ctx.modo)) return;
+  if (ev.dano <= 0 && !ev.absorvidoEscudo) return;
+  const marca = grauDoSelo(a.bolsa?.equipamento.maos?.itemId, 8);
+  if (marca && ev.dano > 0) {
+    const pct = marca > 1 && distancia(a, j) > 2 ? 7 : 3;
+    aplicarEfeito(s, ctx, j, construirEfeito('marcado', { pct, duracaoMs: 2000 }), a, null, out);
+  }
+  const eq = j.bolsa?.equipamento;
+  if (!eq) return;
+  if (ev.absorvidoEscudo && obraVestida(ctx, eq.corpo) === 'F40'
+    && !j.efeitos.some(f => f.ateTick > s.tick && REGISTRO_EFEITOS[f.tipo].escudo)
+    && pronto(j, 'costura', s.tick, 8000)) {
+    aplicarEfeito(s, ctx, j, construirEfeito('escudo', { valor: Math.max(1, Math.floor(ev.absorvidoEscudo / 2)), duracaoMs: 2000 }), j, null, out);
+  }
+  const mao = eq.arma_secundaria;
+  if (!mao) return;
+  if (grauDoSelo(mao.itemId, 1) && !ctx.conteudo.itens.get(mao.itemId)?.arma && pronto(j, 'caco', s.tick, 3000)) {
+    aplicarEfeito(s, ctx, a, construirEfeito('resfriado', { pct: 12, duracaoMs: 1100 }), j, null, out);
+  }
+  if (obraVestida(ctx, mao) === 'F33' && !ev.costas && distancia(j, a) === 1 && naFrente(j, a) && pronto(j, 'moinho', s.tick, 8000)) {
+    const { x, y } = a;
+    if (empurrar(s, ctx, a, j, 1)) anotarDeslocamento(out, s.tick, a, x, y, j, 'empurrao', ctx);
+  }
+}
+
+function curado(j: Entidade, tick: number) {
+  const amuleto = j.bolsa?.equipamento.amuleto?.itemId;
+  if (grauDoSelo(amuleto, 3)) reduzir(j, tick, 'envenenado', 900);
+  if (grauDoSelo(amuleto, 1)) reduzir(j, tick, 'queimando', 750);
+}
+
+function passo(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, out: EventoSimulacao[]) {
+  const eq = j.bolsa?.equipamento;
+  if (!eq) return;
+  if (grauDoSelo(eq.pernas?.itemId, 9)) reduzir(j, s.tick, 'sangrando', 300);
+  const correio = obraVestida(ctx, eq.capa) === 'F52' && (j.recargasItens?.correio ?? 0) <= s.tick;
+  if (correio && s.entidades.some(a => a !== j && !!a.bolsa && vivo(a) && a.hp < a.hpMax && distancia(j, a) <= 4
+    && (a.x - j.x) * j.rumoX + (a.y - j.y) * j.rumoY > 0 && podeAjudar(j, a, ctx.modo))) {
+    pronto(j, 'correio', s.tick, 500);
+    aplicarEfeito(s, ctx, j, construirEfeito('acelerado', { pct: 20, duracaoMs: 1200 }), j, null, out);
+  } else if (grauDoSelo(eq.pes?.itemId, 5) && pronto(j, 'corrida', s.tick, 500) && !emCombate(s, ctx, j)) {
+    aplicarEfeito(s, ctx, j, construirEfeito('acelerado', { pct: 8, duracaoMs: 750 }), j, null, out, false);
+  }
+}
+
+/** Só reage a eventos desta etapa do tick. Os efeitos produzidos aqui não podem reativar a própria peça. */
+export function reacoesDasVestes(s: EstadoJogo, ctx: ContextoSimulacao, out: EventoSimulacao[], inicio: number) {
+  const fim = out.length;
+  for (let i = inicio; i < fim; i++) {
+    const ev = out[i];
+    if (!ev) continue;
+    if (ev.t === 'impacto') impacto(s, ctx, ev, out);
+    else if (ev.t === 'efeitoResultado' && ev.cura > 0) {
+      const j = buscarEntidade(s, ev.alvoId);
+      if (j?.bolsa) curado(j, s.tick);
+    } else if (ev.t === 'moveu' || ev.t === 'usouItem' || ev.t === 'deslocado') {
+      const j = buscarEntidade(s, ev.id);
+      if (!j?.bolsa || !vivo(j)) continue;
+      if (ev.t === 'moveu') passo(s, ctx, j, out);
+      if (ev.t === 'usouItem' && ev.hp > 0) curado(j, s.tick);
+      if (ev.t !== 'deslocado' || ev.causa !== 'recuo') continue;
+      const gelo = grauDoSelo(j.bolsa.equipamento.capa?.itemId, 1);
+      if (!gelo || !pronto(j, 'nevasca', s.tick, 3000)) continue;
+      out.push({ t: 'poderItem', tick: s.tick, id: j.id, familia: 1, x: j.x, y: j.y, pontos: [{ x: ev.deX, y: ev.deY }] });
+      if (gelo > 1) {
+        for (const a of s.entidades) {
+          if (a === j || Math.max(Math.abs(a.x - ev.deX), Math.abs(a.y - ev.deY)) > 1 || !vivo(a) || !podeFerir(j, a, ctx.modo) || !tiroLivre(s, ctx, j, a)) continue;
+          aplicarEfeito(s, ctx, a, construirEfeito('resfriado', { pct: 15, duracaoMs: 1500 }), j, null, out);
+        }
+      }
+    } else if (ev.t === 'morreu' && ev.porId) {
+      const j = buscarEntidade(s, ev.porId);
+      const grau = grauDoSelo(j?.bolsa?.equipamento.anel?.itemId, 4);
+      if (!j || !grau || !vivo(j)) continue;
+      out.push({ t: 'poderItem', tick: s.tick, id: j.id, familia: 4, x: ev.x, y: ev.y, pontos: [{ x: j.x, y: j.y }] });
+      if (grau > 1) aplicarEfeito(s, ctx, j, construirEfeito('escudo', { valor: 4, duracaoMs: 2500 }), j, null, out);
+    }
+  }
+}

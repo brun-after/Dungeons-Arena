@@ -9,8 +9,14 @@ import { ferreiroAberto } from './moldes';
 import { chaveObra, custoDaObra, idInscrito, linhaDaPeca, obras, suporte } from './obras-forja';
 import { chanceProfissional, concluirTrabalho, maestria } from './profissoes';
 
-export const obrasAtivas = ['F01'];
+export const obrasAtivas = ['F01', 'F33', 'F40', 'F47', 'F52'];
 export const selosDeArma = [0, 1, 2, 3, 9];
+const limites: Record<number, number>[] = [
+  Object.fromEntries(selosDeArma.map(n => [n, 5])),
+  { 1: 1, 4: 1 }, { 14: 1 }, { 0: 1, 1: 2, 3: 1, 8: 1, 9: 1 }, { 8: 2 },
+  { 9: 1, 13: 1 }, { 5: 1 }, { 1: 2 }, { 4: 2 }, { 1: 1, 3: 1, 12: 1 },
+];
+export const familiasDaPeca = (linha: number) => Object.keys(limites[linha] ?? {}).map(Number);
 export type Projeto = { obra: string; base: string | null; manual?: true };
 type Plano = { item: string; ouro: number; grau: number; materiais: Map<string, number> };
 export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano | null {
@@ -25,15 +31,16 @@ export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano 
   }
   const inv = b.mochila.find(i => i.invId === pedido.base);
   const p = inv && ctx.conteudo.itens.get(inv.itemId);
-  if (!p || p.tipo !== 'equipamento' || linhaDaPeca(p) !== 0) return null;
-  const familia = selosDeArma.find(i => 'selo_' + String(i) === pedido.obra);
+  if (!p || p.tipo !== 'equipamento') return null;
+  const linha = linhaDaPeca(p);
+  const familia = familiasDaPeca(linha).find(i => 'selo_' + String(i) === pedido.obra);
   if (familia === undefined) return null;
   const f = dados.familias[familia];
   if (!f) return null;
   const marcas = p.inscricoes?.slice() ?? [];
   const pos = marcas.findIndex(i => i.familia === familia);
   const grau = (marcas[pos]?.grau ?? 0) + 1;
-  if (grau > (pos === 0 ? 5 : 2)) return null;
+  if (grau > (limites[linha]?.[familia] ?? 0) || grau > (pos === 0 ? 5 : 2)) return null;
   marcas[pos === -1 ? marcas.length : pos] = { familia, grau };
   const item = idInscrito(p.baseInscrita ?? p.id, marcas);
   if (!ctx.conteudo.itens.has(item)) return null;
@@ -82,7 +89,7 @@ export function trabalharMetal(estado: EstadoJogo, ctx: ContextoSimulacao, j: En
   b.mochila = copia.mochila;
   b.proximoInv = copia.proximoInv;
   b.ouro -= p.ouro;
-  concluirTrabalho(b, 'ferraria', pedido.obra.toLowerCase() + '_' + String(p.grau), p.grau, true);
+  concluirTrabalho(b, 'ferraria', pedido.obra.toLowerCase() + (linhaDaPeca(item) > 0 ? '_' + String(linhaDaPeca(item)) : '') + '_' + String(p.grau), p.grau, true);
   saida.push({ t: 'forjou', tick: estado.tick, id: j.id, receita: pedido.obra, itemId: p.item });
   return true;
 }

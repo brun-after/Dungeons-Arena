@@ -1,3 +1,4 @@
+import { grauDoSelo } from '../progression/vestes';
 import { grauVisivel, seloFerreiro } from './insignia';
 // Quadro do alvo (ajuste de 15/10/2026, D-065): nome, nível, vida e o cadeado quando travado, no alto da tela.
 // Marco 23 (24/10/2026, D-092): o alvo afim mostra o que absorve e a que é fraco.
@@ -46,7 +47,9 @@ export class QuadroAlvo {
     const travado = visivel && jogador.alvoTravado;
     const temFicha = visivel && !!this.inspecao?.temFicha(jogador, alvo);
     const grau = visivel ? grauVisivel(alvo) : 0;
-    const chave = visivel ? `${alvo.id}/${alvo.hp}/${alvo.hpMax}/${alvo.nivel}/${travado}/${temFicha}/${alvo.preset}/${String(grau)}` : '';
+    const distancia = visivel && grauDoSelo(jogador.bolsa?.equipamento.cabeca?.itemId, 14)
+      ? Math.max(Math.abs(alvo.x - jogador.x), Math.abs(alvo.y - jogador.y)) : null;
+    const chave = visivel ? `${alvo.id}/${alvo.hp}/${alvo.hpMax}/${alvo.nivel}/${travado}/${temFicha}/${alvo.preset}/${String(grau)}/${String(distancia)}` : '';
     if (chave === this.ultimo) return;
     const anterior = this.ultimo.split('/');
     this.ultimo = chave;
@@ -54,7 +57,7 @@ export class QuadroAlvo {
     this.elemento.dataset.travado = String(travado);
     if (!visivel) return;
     const texto = t('hud.alvo', { nome: alvo.nome, nivel: alvo.nivel });
-    this.nome.textContent = texto;
+    this.nome.textContent = distancia === null ? texto : texto + ' · ' + String(distancia) + (distancia === 1 ? ' casa' : ' casas');
     if (grau) this.nome.append(seloFerreiro(grau));
     this.ficha.hidden = !temFicha;
     this.ficha.title = `Ver ${alvo.nome} no Monstruário`;
