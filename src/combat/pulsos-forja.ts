@@ -1,3 +1,4 @@
+import { memoria } from './memoria-obra';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -23,7 +24,7 @@ export interface PulsoDaForja {
   restante?: number;
   protegidos?: readonly string[];
   ocupantes?: readonly string[];
-  tipo?: 'fio' | 'raiz' | 'semente' | 'reliquia' | 'clima' | 'eco' | 'volta' | 'vapor' | 'espinho' | 'borra' | 'estouro' | 'corrente' | 'luz' | 'sombra';
+  tipo?: 'orvalho' | 'ponte' | 'fio' | 'raiz' | 'semente' | 'reliquia' | 'clima' | 'eco' | 'volta' | 'vapor' | 'espinho' | 'borra' | 'estouro' | 'corrente' | 'luz' | 'sombra';
 }
 export const distancia = (a: Celula, b: Celula) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const ponto = (p: Celula) => ({ x: p.x, y: p.y });
@@ -45,6 +46,17 @@ export function processarPulsos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
     if (p.tick > s.tick) { fila[n++] = p; continue; }
     const j = buscarEntidade(s, p.dono);
     if (!j || !vivo(j)) continue;
+    if (p.tipo === 'orvalho') {
+      const e = s.entidades.find(a => a.bolsa && vivo(a) && a.x === p.x && a.y === p.y && podeAjudar(j,a,ctx.modo));
+      if (e) {
+        memoria(e).gotas = s.tick+ticksDe(5000);
+        sinal(s,out,e,13,[e]);
+      } else {
+        p.restante = (p.restante ?? 15)-1;
+        if (p.restante>0) { p.tick = s.tick+ticksDe(200); fila[n++] = p; }
+      }
+      continue;
+    }
     if (p.tipo === 'fio' || p.tipo === 'raiz' || p.tipo === 'semente') {
       if (!p.restante && p.tipo === 'fio') {
         // Não aprisiona imediatamente uma criatura que já ocupava a linha quando o fio surgiu.
@@ -102,14 +114,14 @@ export function processarPulsos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
       if (linha ? !linha.some(q => distancia(q, e) <= p.raio) : distancia(centro, e) > p.raio) continue;
       if (!tiroLivre(s, ctx, centro, e, j)) continue;
       if (p.tipo === 'corrente' && (e.rumoX * (p.x - j.x) + e.rumoY * (p.y - j.y)) <= 0) continue;
-      if (p.tipo === 'corrente' || p.tipo === 'luz') {
+      if (p.tipo === 'ponte' || p.tipo === 'corrente' || p.tipo === 'luz') {
         if (podeAjudar(j, e, ctx.modo)) {
           const b = p.tipo === 'luz' ? construirEfeito('cura', { valor: 4 }) : construirEfeito('acelerado', { pct: 16, duracaoMs: 750 });
           aplicarEfeito(s, ctx, e, b, j, null, out);
           if (--limite <= 0) break;
           continue;
         }
-        if (p.tipo === 'corrente') continue;
+        if (p.tipo === 'corrente' || p.tipo === 'ponte') continue;
       }
       if (j === e || !podeFerir(j, e, ctx.modo)) continue;
       if (p.dano) aplicarEfeito(s, ctx, e, construirEfeito('dano_direto', { valor: p.dano }), j, null, out);

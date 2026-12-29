@@ -1,3 +1,5 @@
+import { basicoEspecial } from './especiais-forja';
+import { golpeDeApoio } from './guardioes';
 import { obraNoImpacto } from './obras-cargas';
 import { marcaNoBasico, ressoar } from './selos-arma';
 import { tiroLivre } from './linha-de-tiro';
@@ -12,9 +14,10 @@ import { construirEfeito } from './registro-efeitos';
 import { vivo } from '../entities/entidade';
 
 /** Executado só nos básicos que ferem. A contagem das mãos segue o básico selecionado em basicoDaVez. */
-export function impactoDaForja(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, alvo: Entidade, golpe: string, saida: EventoSimulacao[]) {
+export function impactoDaForja(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, alvo: Entidade, golpe: string, saida: EventoSimulacao[], dano = 0) {
   const equip = j.bolsa?.equipamento;
   if (!equip) return;
+  if (equip.maos?.itemId.includes('obra_') || equip.anel?.itemId.includes('obra_') || equip.amuleto?.itemId.includes('obra_')) golpeDeApoio({s,ctx,out:saida},j,alvo);
   const secundaria = golpe !== j.ataqueBasico && golpe === j.armas?.secundario;
   const inv = secundaria ? equip.arma_secundaria : equip.arma_principal;
   if (!inv || (!inv.itemId.includes('obra_') && !inv.itemId.includes('sig_'))) return;
@@ -33,7 +36,8 @@ export function impactoDaForja(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidad
       if (empurrar(s, ctx, outro, j, 1)) anotarDeslocamento(saida, s.tick, outro, x, y, j, 'empurrao', ctx);
     }
   }
-  if (p.obra && p.obra !== 'F01') obraNoImpacto({ s, ctx, j, out: saida }, p.obra, alvo, a[chave], mesma ? anterior : undefined);
+  if (p.obra && p.obra !== 'F01' && p.obra >= 'F21' && p.obra !== 'F22' && p.obra !== 'F26') basicoEspecial({s,ctx,out:saida},j,alvo,p.obra,dano);
+  else if (p.obra && p.obra !== 'F01') obraNoImpacto({ s, ctx, j, out: saida }, p.obra, alvo, a[chave], mesma ? anterior : undefined);
   if (!p.inscricoes) return;
   for (const { familia, grau } of p.inscricoes) {
     if (familia >= 4 && familia !== 9) {

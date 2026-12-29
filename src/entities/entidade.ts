@@ -1,3 +1,5 @@
+import type { EstadoArmas } from './estado-armas';
+export type { EstadoArmas } from './estado-armas';
 import { grauVisivel } from '../progression/insignia';
 import { clonarBolsa } from './clonar-bolsa';
 import { clonarRetorta, type Retorta } from "../combat/alquimista/tipos";
@@ -81,24 +83,7 @@ export interface EfeitoAtivo {
  * Marco 27 (29/10/2026, D-126): o estado das armas de classe na entidade. Só primitivos. O básico da mão secundária é
  * derivado do equipamento (progression/armas.ts); o contador anda a cada básico lançado.
  */
-interface MarcaDeArma { cargas?: number; estrelas?: readonly {x:number; y:number}[]; item: string; peca: string; alvo: string; acertos: number; x: number; y: number }
-export interface EstadoArmas {
-  marcaPrincipal?: MarcaDeArma; marcaSecundaria?: MarcaDeArma;
-  ritmo?: { item: string; peca: string; passos: number };
-  /** Quantos básicos saíram desde o último pela mão secundária (o 3º sai por ela). */
-  contador: number;
-  /** Quantos básicos saíram no total (o giro do Montante e a órbita do Tomo orbital contam por ele). */
-  golpes: number;
-  /** O básico da arma da mão secundária, quando há uma arma lá. */
-  secundario?: string;
-  /** Marco 61 (D-223): o golpe de forma do Druida da vez (o básico dele em forma; combat/druida/formas.ts). */
-  daForma?: string;
-  /** Tomo de outra classe: o próximo básico sai com este elemento, até o tick. */
-  elemento?: Elemento;
-  elementoAteTick?: number;
-  /** Rapieira: levar um golpe deixa o próximo básico crítico até o tick. */
-  ripostaAteTick?: number;
-}
+
 /**
  * Só o falcão do Aventureiro: `pousado` no ombro do dono (marco 24, D-098); `mergulho` voando ao alvo do golpe e
  * `dash` cortando a linha de um projétil (marco 25, D-102), os dois mais rápidos que a patrulha.
@@ -366,6 +351,7 @@ export interface Entidade {
   /** Marco 27 (29/10/2026, D-126): as armas de classe (o 3º golpe pela mão secundária e as frações de passiva). */
   armas?: EstadoArmas;
   insigniaFerreiro?: number;
+  guardia?: import('../combat/memoria-obra').MemoriaDeObra;
   recargasItens?: Record<string, number>;
   /** Marco 27 (D-126): caiu num solo da Colheita; na morte, se ergue como morto deste dono. */
   colhidoPor?: EntidadeId;
@@ -753,6 +739,8 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
   if (e.habilidadeAnterior) c.habilidadeAnterior = { ...e.habilidadeAnterior };
   if (e.seguindo) c.seguindo = { ...e.seguindo };
   if (e.origemSeguimento) c.origemSeguimento = { ...e.origemSeguimento };
+  if (privados && e.guardia) c.guardia = { ...e.guardia };
+  else delete c.guardia;
   if (e.recargasItens) c.recargasItens = { ...e.recargasItens };
   if (e.armas) c.armas = { ...e.armas };
   if (e.criatura) c.criatura = clonarCriatura(e.criatura);

@@ -66,7 +66,7 @@ export function experimentar(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao,
       resposta.append(p.grau > 2 ? 'Selecione uma base ' + nomeDaBase(p.grau) + ' sem engastes ou inscrições.' : 'Selecione Fabricar peça exclusiva, sem usar uma base.');
       return;
     }
-    resposta.append(el('p','',[...planoAtual.materiais].map(([id,q]) => String(q) + '× ' + (entradas.get(id) ?? id)).join(' + ') + ' · ' + String(planoAtual.ouro) + ' de ouro'));
+    resposta.append(el('p','',[...planoAtual.materiais].map(([id,q]) => String(q) + '× ' + (ctx.conteudo.itens.get(id)?.nome ?? id)).join(' + ') + ' · ' + String(planoAtual.ouro) + ' de ouro'));
     const trava = impedimento(b,planoAtual);
     if (trava) { resposta.append(trava === 'sem_ouro' ? 'Falta ouro.' : trava === 'sem_material' ? 'Faltam materiais.' : 'Grau de ferraria insuficiente.'); return; }
     const corrigir = b.ajusteMetal === planoAtual.item + ':' + (base ?? '');

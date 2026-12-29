@@ -1,3 +1,4 @@
+import { tiroLivre } from '../combat/linha-de-tiro';
 // Armadilhas ocultas e a Sabedoria (marco 18, 17/10/2026, D-068). As armadilhas alheias são invisíveis; a cada
 // `balance.armadilhas.revelarIntervaloMs`, quem tem ficha testa (pelo RNG da simulação) as que estão no raio da
 // Sabedoria e, se passar, passa a vê-la (`reveladaPara`). Uma armadilha revelada pode ser desarmada com `interagir`:
@@ -88,5 +89,13 @@ export function concluirDesarme(
     e.xp += xp;
     saida.push({ t: 'xpGanho', tick: estado.tick, id: e.id, xp });
     aplicarSubidas(e, ctx, estado.tick, saida);
+  }
+}
+export function revelarAoRedor(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, centro: Entidade, raio: number, out: EventoSimulacao[]) {
+  if (!revelaArmadilhas(ctx.modo)) return;
+  for (const a of s.armadilhas) {
+    if (chebyshev(centro,a)>raio || a.reveladaPara.includes(j.id) || !ameaca(ctx,a,j) || !tiroLivre(s,ctx,centro,a,j)) continue;
+    a.reveladaPara.push(j.id);
+    out.push({ t:'armadilhaRevelada',tick:s.tick,id:j.id,armadilhaId:a.id,x:a.x,y:a.y });
   }
 }

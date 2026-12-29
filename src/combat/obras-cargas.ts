@@ -1,3 +1,4 @@
+import { magiaNoBasico } from './vigia-forja';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Celula } from '../core/comandos';
 import type { EstadoJogo } from '../core/estado';
@@ -43,6 +44,11 @@ export function obraNoImpacto(c: Cena, id: string, a: Entidade, atual: Marca, an
     return true;
   };
   switch (id) {
+    case 'F09':
+    case 'F11':
+    case 'F16':
+      magiaNoBasico(c,j,a,id);
+      return;
     case 'F02':
     case 'F06': {
       const ritmo = j.armas?.ritmo;

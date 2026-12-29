@@ -137,6 +137,11 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
   if (!inv) return;
   const dono = buscarEntidade(estado, inv.donoId);
   if (dono?.posseId === e.id) return;
+  if (dono?.guardia?.pet?.alvo===e.id && dono.guardia.pet.ate>estado.tick) {
+    e.formaCorpo = dono.formaCorpo ?? null;
+    seguirDono(estado,ctx,e,dono);
+    return;
+  }
   if (inv.comportamento === 'isca' || inv.tecno) return; // D-239: a máquina do Artífice tem a IA dela
   // Marco 40 (13/11/2026, D-164): o servo do Posto dos Mortos espera parado. D-168: o servo na névoa vai com o
   // Necromante (o núcleo o leva, sem lutar).
@@ -144,6 +149,11 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
   // Marco 28 (D-127): a Flecha-âncora do Arqueiro não anda; atira no hostil mais perto no alcance do básico dela.
   if (inv.comportamento === 'torre') {
     atirarDaTorre(estado, ctx, e, ia, preset, saida);
+    return;
+  }
+  const farol = dono?.guardia?.farol;
+  if (farol && farol.ate>estado.tick && dono.guardia?.vida === dono.geracao) {
+    if (!emPasso(e) && !e.caminho.length && chebyshev(e,farol)>1) planejarCaminho(e,farol,ctx,estado.tick,[],ctx.balance.ia.maxPassosPerseguicao);
     return;
   }
   // Marco 38 (08/11/2026, D-142): o protegido da escolta só acompanha quem o leva.

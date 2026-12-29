@@ -209,7 +209,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
     const prazoDrop = ctx.modo.loot.filtro ? ctx.balance.economia.prazoNoChao[porNpc ? 'abateNpcMs' : 'abateMs'] : undefined;
     const entregar: EntregarDrop = (itemId, qtd = 1, ref = null) => {
       if (selo) saida.push({ t: 'itemDoSelo', tick: estado.tick, objetoId: selo, x: e.x, y: e.y, itemId, qtd, ref });
-      else largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, itemId, x, y, saida, qtd, undefined, ref, prazoDrop));
+      else largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, itemId, x, y, saida, qtd, undefined, ref, prazoDrop, false, autor));
     };
     if (e.controlador !== 'ia' || e.invocacao) colherMorto(estado, ctx, e, quemAbateu, saida);
     // Marco 28 (D-127): os marcos do atributo de classe que agem na morte (Legião, Faro do falcão).

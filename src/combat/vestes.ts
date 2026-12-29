@@ -1,3 +1,5 @@
+import { disparoDaObra, registrarAlma } from './vigia-forja';
+import { curaDeApoio, passoGuardiao, repouso, sofrerNaArmadura } from './guardioes';
 import { ritmoDaArma } from './obras-cargas';
 import { agendar, sinal } from './pulsos-forja';
 import { SLOTS_DE_EQUIPAMENTO } from '../modos/modo';
@@ -33,8 +35,13 @@ function reduzir(j: Entidade, tick: number, tipo: string, ms: number) {
 function impacto(s: EstadoJogo, ctx: ContextoSimulacao, ev: Extract<EventoSimulacao,{t:'impacto'}>, out: EventoSimulacao[]) {
   const j = buscarEntidade(s, ev.alvoId);
   const a = buscarEntidade(s, ev.fonteId);
+  if (a?.bolsa && j && a !== j && podeFerir(a,j,ctx.modo)) disparoDaObra({s,ctx,out},a,j,ev);
   if (!j || !vivo(j)) return;
-  if (ev.cura > 0 && j.bolsa) curado(j, s.tick);
+  if (j.bolsa) {
+    if (ev.cura>0) curado(j,s.tick);
+    if (ev.cura>0 || ev.absorvidoEscudo) curaDeApoio({s,ctx,out},j,ev.cura,!!a?.bolsa && a !== j);
+    if (ev.dano>0) sofrerNaArmadura({s,ctx,out},j,ev.danoEfetivo ?? ev.dano);
+  }
   if (!a || a === j || !vivo(a) || (!j.bolsa && !a.bolsa) || !podeFerir(a, j, ctx.modo)) return;
   if (ev.dano <= 0 && !ev.absorvidoEscudo) return;
   const marca = grauDoSelo(a.bolsa?.equipamento.maos?.itemId, 8);
@@ -92,19 +99,27 @@ function usaForja(e: Entidade) {
 /** Só reage a eventos desta etapa do tick. Os efeitos produzidos aqui não podem reativar a própria peça. */
 export function reacoesDasVestes(s: EstadoJogo, ctx: ContextoSimulacao, out: EventoSimulacao[], inicio: number) {
   const fim = out.length;
-  if (inicio === fim || !s.entidades.some(usaForja)) return;
+  if ((inicio === fim && s.tick%ticksDe(500)) || !s.entidades.some(usaForja)) return;
+  const c = {s,ctx,out};
+  repouso(c);
   for (let i = inicio; i < fim; i++) {
     const ev = out[i];
     if (!ev) continue;
     if (ev.t === 'impacto') impacto(s, ctx, ev, out);
     else if (ev.t === 'efeitoResultado' && ev.cura > 0) {
       const j = buscarEntidade(s, ev.alvoId);
-      if (j?.bolsa) curado(j, s.tick);
+      if (j?.bolsa) {
+        curado(j,s.tick);
+        curaDeApoio(c,j,ev.cura,j.id !== ev.origemId && !!buscarEntidade(s,ev.origemId)?.bolsa);
+      }
+    } else if (ev.t === 'efeitoAplicado' && ev.tipo === 'enraizado') {
+      const a = buscarEntidade(s,ev.alvoId);
+      if (a && obraVestida(ctx,a.bolsa?.equipamento.maos) === 'F43') (a.guardia ??= {vida:a.geracao}).raiz = true;
     } else if (ev.t === 'moveu' || ev.t === 'usouItem' || ev.t === 'deslocado') {
       const j = buscarEntidade(s, ev.id);
       if (!j?.bolsa || !vivo(j)) continue;
-      if (ev.t === 'moveu') { ritmoDaArma(j,ctx,1,false); passo(s, ctx, j, out); }
-      if (ev.t === 'usouItem' && ev.hp > 0) curado(j, s.tick);
+      if (ev.t === 'moveu') { passoGuardiao(c,j); ritmoDaArma(j,ctx,1,false); passo(s, ctx, j, out); }
+      if (ev.t === 'usouItem' && ev.hp > 0) { curado(j,s.tick); curaDeApoio(c,j,ev.hp,true); }
       if (ev.t !== 'deslocado' || ev.causa !== 'recuo') continue;
       ritmoDaArma(j,ctx,Math.max(Math.abs(ev.paraX-ev.deX),Math.abs(ev.paraY-ev.deY)),true);
       const gelo = grauDoSelo(j.bolsa.equipamento.capa?.itemId, 1);
@@ -118,6 +133,7 @@ export function reacoesDasVestes(s: EstadoJogo, ctx: ContextoSimulacao, out: Eve
       }
     } else if (ev.t === 'morreu' && ev.porId) {
       const j = buscarEntidade(s, ev.porId);
+      if (j?.bolsa) registrarAlma(c,j,false);
       if (j?.bolsa && vivo(j) && ev.x !== undefined && ev.y !== undefined) {
         const obra = obraVestida(ctx, j.bolsa.equipamento.arma_principal);
         if ((obra === 'F13' || obra === 'F29') && pronto(j, obra, s.tick, 8000)) {

@@ -40,6 +40,8 @@ const assinaturas: Record<number, Assinatura> = {
   13: criar(0x36bc6a,0xeaff8f,'lasca','cone','teia'),
   14: criar(0xe18832,0xffe898,'faisca','cone','runa',true),
   15: criar(0x6862fa,0xd2eaff,'estrela','espiral','estrela',true),
+  57: criar(0x7652fa,0xffdfcc,'runa','espiral','anel',true),
+  59: criar(0xeb235d,0xffdaec,'gota','anel','runa',true),
   19: criar(0xd88427,0xffe3a2,'faisca','cone','flecha',true),
   45: criar(0xd06722,0xffda77,'lasca','cone','anel'),
   48: criar(0x9254ff,0xffdefd,'runa','espiral','corte',true),
@@ -48,8 +50,10 @@ const assinaturas: Record<number, Assinatura> = {
   110: criar(0x48b1ee,0xc3fff4,'gota','espiral','arco',true),
 };
 
+const acentos: Record<number,number> = {107:11,114:7,17:7,18:4,20:2,23:6,27:3,30:10,31:14,32:11,35:6,36:7,53:6,34:5,38:7,39:6,37:5,41:4,42:12,43:13,50:2,54:6,55:9,56:13,60:7};
+
 export function desenharPoder(p: Particulas, ev: EventosDaSimulacao['poderItem']) {
-  const a = assinaturas[ev.familia];
+  const a = assinaturas[ev.familia] ?? assinaturas[acentos[ev.familia] ?? -1];
   if (!a || p.limite <= 0) return;
   const n = Math.min(6,ev.pontos.length);
   const rico = !p.reduzido && p.limite >= 200;

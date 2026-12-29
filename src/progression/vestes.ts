@@ -16,14 +16,25 @@ export function obraVestida(ctx: ContextoSimulacao, i: ItemNaMochila | null | un
   return undefined;
 }
 
-export function resistenciaAoEstado(j: Entidade, tipo: string) {
+export function resistenciaAoEstado(j: Entidade, tipo: string, tick?: number) {
   const eq = j.bolsa?.equipamento;
   if (!eq) return 0;
   const peito = eq.corpo?.itemId;
   switch (tipo) {
     case 'sangrando': return grauDoSelo(peito, 9) ? 25 : 0;
     case 'queimando': return grauDoSelo(peito, 0) ? 25 : 0;
-    case 'resfriado': return grauDoSelo(peito, 1) ? 25 : 0;
+    case 'resfriado': {
+      let pct = grauDoSelo(peito, 1) ? 25 : 0;
+      if (tick !== undefined && j.guardia?.botina && j.guardia.botina > tick && eq.pernas?.itemId.includes('obra_f46')) {
+        delete j.guardia.botina;
+        pct += 30;
+      }
+      if (tick !== undefined && j.guardia?.gotas && j.guardia.gotas>tick) {
+        delete j.guardia.gotas;
+        pct += 30;
+      }
+      return pct;
+    }
     case 'congelado': return grauDoSelo(peito, 1) >= 2 ? 20 : 0;
     case 'envenenado': return grauDoSelo(peito, 3) ? 25 : 0;
     case 'confuso': return grauDoSelo(peito, 8) ? 25 : 0;
@@ -43,4 +54,19 @@ export function distanciaDeEmpurrao(j: Entidade, ctx: ContextoSimulacao, tick: n
     casas -= 2;
   }
   return Math.max(0, casas);
+}
+
+export function protecaoDeObra(ctx: ContextoSimulacao, j: Entidade, origem: Entidade, tick: number) {
+  const m = j.guardia, eq = j.bolsa?.equipamento;
+  if (!m || !eq || m.vida !== j.geracao) return 0;
+  let pct = m.nucleo && obraVestida(ctx,eq.arma_principal)==='F32' ? m.nucleo*3 : 0;
+  if ((m.espiritos ?? 0)>tick && obraVestida(ctx,eq.capa) === 'F54') pct += 20;
+  if (m.placas && obraVestida(ctx,eq.corpo) === 'F41') pct += m.placas*4;
+  if ((m.frontal ?? 0)>tick && obraVestida(ctx,eq.corpo) === 'F42') {
+    const dir = j.olhando ?? 'S';
+    const dx = Number(dir.includes('E')) - Number(dir.includes('O'));
+    const dy = Number(dir.includes('S')) - Number(dir.includes('N'));
+    if ((origem.x-j.x)*dx + (origem.y-j.y)*dy>0) pct += 25;
+  }
+  return pct;
 }

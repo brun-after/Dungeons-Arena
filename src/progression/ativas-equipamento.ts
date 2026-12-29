@@ -5,7 +5,8 @@ import { SLOTS_DE_EQUIPAMENTO } from '../modos/modo';
 import dados from '../data/obras-forja.json';
 import { linhaDaPeca, obras } from './obras-forja';
 
-const poderesDasObras: Record<string, string> = { F03: 'Lascas', F10: 'Corrente', F19: 'Arpéu', F45: 'Titã', F48: 'Travessia', F51: 'Salto celeste' };
+const poderesDasObras: Record<string, string> = { F03: 'Lascas', F10: 'Corrente', F19: 'Arpéu', F45: 'Titã', F48: 'Travessia', F51: 'Salto celeste', F57: 'Marcar instante', F59: 'Pacto', F38: 'Varredura',
+  F07: 'Crescente', F14: 'Farol', F20: 'Discos', F23: 'Muda', F27: 'Réplica', F31: 'Satélite', F35: 'Viúva', F36: 'Catedral', F53: 'Vulto' };
 export interface PoderDeItem { id: string; nome: string; item: Item; familia: number; recarga: number }
 export function ativasEquipadas(j: Entidade, ctx: ContextoSimulacao): PoderDeItem[] {
   const poderes: PoderDeItem[] = [];
