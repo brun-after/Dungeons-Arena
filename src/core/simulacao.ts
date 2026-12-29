@@ -85,6 +85,7 @@ import { fecharLoja, interagir, processarInteracoes } from '../world/interacao';
 import { revelarArmadilhas } from '../world/armadilhas-ocultas';
 import { atualizarEstilosDespertos } from '../progression/estilos-despertos';
 import { forjar } from '../progression/forja';
+import { trabalharMetal } from '../progression/bigorna';
 import { engastar, extrair, forjarMolde } from '../progression/moldes';
 import { processarServosNecromantes } from '../combat/necromancia';
 import { processarEncarnacoes } from '../combat/encarnacao';
@@ -399,6 +400,9 @@ function aplicarComandos(
         break;
       case 'fundir':
         fundir(estado, ator, ctx, cmd, saida);
+        break;
+      case 'trabalharMetal':
+        trabalharMetal(estado, ctx, ator, cmd, saida);
         break;
       case 'forjarMolde':
         forjarMolde(estado, ctx, ator, cmd.receita, cmd.base, cmd.segunda, saida);
