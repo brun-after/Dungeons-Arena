@@ -11,7 +11,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { aleatorio } from '../core/rng';
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
-import { podeAtingir } from '../modos/relacao';
+import { ladoDoDono, podeAtingir, type Lado } from '../modos/relacao';
 import { passavel } from '../world/fase';
 import { resolverHabilidade } from './compilar-habilidade';
 import type { FonteDeDano } from './dano';
@@ -65,8 +65,8 @@ const ALMA_RAIO = 5;
 /** Até onde a Praga procura o próximo hostil. */
 const PRAGA_RAIO = 4;
 
-const hostil = (estado: EstadoJogo, ctx: ContextoSimulacao, s: Pick<Solo, 'donoId' | 'equipeDono'>, e: Entidade) =>
-  vivo(e) && e.id !== s.donoId && podeAtingir({ id: s.donoId, equipe: s.equipeDono }, e, ctx.modo) && e.invisivelAteTick <= estado.tick;
+const hostil = (estado: EstadoJogo, ctx: ContextoSimulacao, dono: Lado, e: Entidade) =>
+  vivo(e) && e.id !== dono.id && podeAtingir(dono, e, ctx.modo) && e.invisivelAteTick <= estado.tick;
 
 /** As células do solo agora: um quadrado em volta do centro, ou a meia-lua aberta para a frente. */
 export function celulasDoSolo(ctx: Pick<ContextoSimulacao, 'fase'>, s: Pick<Solo, 'raio' | 'dirX' | 'dirY' | 'x' | 'y'>, forma: SoloDaVariacao['forma']): Celula[] {
@@ -159,7 +159,8 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, s: Solo, def: SoloDa
     const c = celulaOcupada(e);
     return celulas.some((k) => k.x === c.x && k.y === c.y);
   };
-  const alvos = estado.entidades.filter((e) => hostil(estado, ctx, s, e) && dentro(e)).sort((a, b) => (a.id < b.id ? -1 : 1));
+  const lado = ladoDoDono(estado, s);
+  const alvos = estado.entidades.filter((e) => hostil(estado, ctx, lado, e) && dentro(e)).sort((a, b) => (a.id < b.id ? -1 : 1));
   saida.push({ t: 'soloPulsou', tick: estado.tick, soloId: s.id, habilidadeId: s.habilidadeId, x: s.x, y: s.y, raio: s.raio, atingidos: alvos.length });
   // Correção de 31/10/2026 (D-113): o solo quebra os quebráveis que cobre, como a área (o básico do Necromante é
   // um solo e, antes, passava pelos barris sem quebrar).
@@ -200,9 +201,10 @@ function drenar(estado: EstadoJogo, s: Solo, total: number, saida: EventoSimulac
 /** Ao acabar: a Praga salta para o hostil mais perto; o Lamento solta uma alma que persegue um hostil. */
 function aoAcabar(estado: EstadoJogo, ctx: ContextoSimulacao, s: Solo, def: SoloDaVariacao, saida: EventoSimulacao[]): void {
   const centro = { x: s.x, y: s.y };
+  const lado = ladoDoDono(estado, s);
   const perto = (raio: number) =>
     estado.entidades
-      .filter((e) => hostil(estado, ctx, s, e) && chebyshev(centro, celulaOcupada(e)) <= raio)
+      .filter((e) => hostil(estado, ctx, lado, e) && chebyshev(centro, celulaOcupada(e)) <= raio)
       .sort((a, b) => chebyshev(centro, celulaOcupada(a)) - chebyshev(centro, celulaOcupada(b)) || (a.id < b.id ? -1 : 1));
   if (s.saltos > 0) {
     const fora = perto(PRAGA_RAIO).find((e) => chebyshev(centro, celulaOcupada(e)) > s.raio) ?? perto(PRAGA_RAIO)[0];
@@ -265,7 +267,7 @@ export function processarSolos(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     }
     if (s.alvoId && (s.persegueAteTick ?? 0) > estado.tick) {
       const alvo = buscarEntidade(estado, s.alvoId);
-      if (alvo && vivo(alvo)) {
+      if (alvo && hostil(estado, ctx, ladoDoDono(estado, s), alvo)) {
         const c = celulaOcupada(alvo);
         s.x = c.x;
         s.y = c.y;

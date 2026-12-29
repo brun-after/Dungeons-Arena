@@ -5,7 +5,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
-import { podeFerir } from '../modos/relacao';
+import { ladoDoDono, podeFerir } from '../modos/relacao';
 import { entraNoFiltro, quantidadeAutomatica, receberLoot } from '../progression/filtro-loot';
 import { obraVestida } from '../progression/vestes';
 import { ehBasico } from './basico';
@@ -22,7 +22,7 @@ export function bloquearTiro(c: Cena, defensores: Entidade[], p: Projetil, x: nu
   const {s,ctx,out} = c;
   for (const j of defensores) {
     const m = j.guardia;
-    if (!m || m.vida !== j.geracao || !vivo(j) || !podeFerir({id:p.donoId,equipe:p.equipeDono},j,ctx.modo)) continue;
+    if (!m || m.vida !== j.geracao || !vivo(j) || !podeFerir(ladoDoDono(s, p),j,ctx.modo)) continue;
     const pos = {x,y};
     const def=m.anteparo;
     if (def && def.ate>s.tick && !p.refratado && def.pontos.some(q=>q.x===x && q.y===y)) {

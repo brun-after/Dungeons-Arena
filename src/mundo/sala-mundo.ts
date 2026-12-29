@@ -12,7 +12,7 @@ import { SalaDeSaidas } from './sala-de-saidas';
 import { type EntradaDePersonagem, type OpcoesSala, type Sessao } from '../arena/sala';
 import { estadoPublico } from '../arena/estado-publico';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
-import { soltarComitiva } from './comitiva';
+import { definirGrupoDaComitiva, soltarComitiva } from './comitiva';
 import { conferirPersonagem, previaDoPersonagem } from '../coop/personagem';
 import type { Celula, EntidadeId } from '../core/comandos';
 import { modoPorId, type Conteudo } from '../core/conteudo';
@@ -183,6 +183,7 @@ export class SalaMundo extends SalaDeSaidas {
     if (e.bolsa && this.lugar.tipo === 'masmorra') e.bolsa.dungeonChefe = { preset: this.lugar.masmorra.boss, vezes: reserva.ficha.chefesDungeon?.[this.lugar.masmorra.id] ?? 0 };
     else if (e.bolsa) delete e.bolsa.dungeonChefe;
     e.equipe = equipeDeEntrada(this.ctx.modo, jogadorId, this.estado);
+    if (reserva.grupo) e.grupo = reserva.grupo;
     const origem = this.chegadaDaCidade(reserva.chegada ?? chegadaNaPedra(this.exterior), reserva.ficha) ?? this.ctx.fase.spawns[0] ?? { x: 1, y: 1 };
     this.protegerChegada(e, origem);
     colocarEm(e, celulaDeEntrada(this.estado, this.ctx, e, origem));
@@ -193,7 +194,6 @@ export class SalaMundo extends SalaDeSaidas {
     this.presencas.set(entidadeId, { identidade, ficha, morreu: false, grupo: reserva.grupo });
     this.restaurarDoJogador(ficha, e, identidade);
     if(ficha.sino?.arma){e.temperaSino=ficha.sino.arma;recalcularTempera(e,this.ctx);}
-    if (reserva.grupo) e.grupo = reserva.grupo;
     this.protegerViajante(e, reserva.viagem);
     return { ok: true, previa: previaDoPersonagem(e, r.alteracoes, this.ctx.modo.id, this.ctx.balance.versao) };
   }
@@ -689,7 +689,7 @@ export class SalaMundo extends SalaDeSaidas {
     if (!p || !e) return false;
     if (p.grupo !== grupo) this.interromperDesafio(e.id);
     p.grupo = grupo;
-    e.grupo = grupo;
+    definirGrupoDaComitiva(this.estado, e, grupo);
     return true;
   }
   visaoParty(identidade: string): import('./avisos').VisaoExternaParty | null {

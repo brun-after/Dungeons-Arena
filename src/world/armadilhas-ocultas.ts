@@ -13,15 +13,15 @@ import { aleatorio } from '../core/rng';
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { revelaArmadilhas } from '../modos/regras';
-import { podeFerir } from '../modos/relacao';
+import { ladoDoDono, podeFerir } from '../modos/relacao';
 import { chanceDeDesarmarPct, chanceDeRevelarPct, raioDeRevelar } from '../progression/efeitos-atributo';
 import { aplicarSubidas } from '../progression/nivel';
 import { passivosDe } from '../progression/ganchos-do-portador';
 import { REGISTRO_EFEITOS } from '../combat/registro-efeitos';
 
 /** A armadilha é perigosa para `e` (do dono hostil) — só essas contam para revelar e desarmar. */
-function ameaca(ctx: ContextoSimulacao, a: Armadilha, e: Entidade): boolean {
-  return a.donoId !== e.id && podeFerir({ id: a.donoId, equipe: a.equipeDono }, e, ctx.modo);
+function ameaca(estado: EstadoJogo, ctx: ContextoSimulacao, a: Armadilha, e: Entidade): boolean {
+  return a.donoId !== e.id && podeFerir(ladoDoDono(estado, a), e, ctx.modo);
 }
 
 /** Etapa do tick: os testes de Sabedoria para revelar armadilhas próximas. */
@@ -39,7 +39,7 @@ export function revelarArmadilhas(estado: EstadoJogo, ctx: ContextoSimulacao, sa
     // Marco 61 (D-223): a procura é do próprio corpo (o falcão do Aventureiro, que procurava junto, saiu).
     const origem = celulaOcupada(e);
     for (const a of estado.armadilhas) {
-      if (chebyshev(origem, a) > raio || a.reveladaPara.includes(e.id) || !ameaca(ctx, a, e)) continue;
+      if (chebyshev(origem, a) > raio || a.reveladaPara.includes(e.id) || !ameaca(estado, ctx, a, e)) continue;
       if (!vista && aleatorio(estado.rng) >= chance) continue;
       a.reveladaPara.push(e.id);
       saida.push({ t: 'armadilhaRevelada', tick: estado.tick, id: e.id, armadilhaId: a.id, x: a.x, y: a.y });
@@ -54,7 +54,7 @@ export function armadilhaParaDesarmar(estado: EstadoJogo, ctx: ContextoSimulacao
   let melhor: Armadilha | null = null;
   let melhorDist = Infinity;
   for (const a of estado.armadilhas) {
-    if (!a.reveladaPara.includes(e.id) || !ameaca(ctx, a, e)) continue;
+    if (!a.reveladaPara.includes(e.id) || !ameaca(estado, ctx, a, e)) continue;
     const d = chebyshev(origem, a);
     if (d > ctx.balance.economia.alcanceInteracao) continue;
     if (d < melhorDist || (d === melhorDist && melhor && a.id < melhor.id)) {
@@ -76,7 +76,7 @@ export function concluirDesarme(
 ): void {
   e.interacao = null;
   const a = estado.armadilhas.find((x) => x.id === armadilhaId);
-  if (!a || !vivo(e)) return;
+  if (!a || !vivo(e) || !ameaca(estado, ctx, a, e)) return;
   const sucesso = aleatorio(estado.rng) < Math.min(0.99, (chanceDeDesarmarPct(e.atributos, ctx.balance) + passivosDe(ctx, e).desarmarPct) / 100);
   saida.push({ t: 'armadilhaDesarmada', tick: estado.tick, id: e.id, armadilhaId: a.id, sucesso });
   if (!sucesso) {
@@ -94,7 +94,7 @@ export function concluirDesarme(
 export function revelarAoRedor(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, centro: Entidade, raio: number, out: EventoSimulacao[]) {
   if (!revelaArmadilhas(ctx.modo)) return;
   for (const a of s.armadilhas) {
-    if (chebyshev(centro,a)>raio || a.reveladaPara.includes(j.id) || !ameaca(ctx,a,j) || !tiroLivre(s,ctx,centro,a,j)) continue;
+    if (chebyshev(centro,a)>raio || a.reveladaPara.includes(j.id) || !ameaca(s,ctx,a,j) || !tiroLivre(s,ctx,centro,a,j)) continue;
     a.reveladaPara.push(j.id);
     out.push({ t:'armadilhaRevelada',tick:s.tick,id:j.id,armadilhaId:a.id,x:a.x,y:a.y });
   }

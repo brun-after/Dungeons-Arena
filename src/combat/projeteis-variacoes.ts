@@ -11,7 +11,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
 import type { EntidadeId } from '../core/comandos';
 import { vivo, type Entidade } from '../entities/entidade';
-import { podeFerir } from '../modos/relacao';
+import { ladoDoDono, podeFerir } from '../modos/relacao';
 import { passavel } from '../world/fase';
 import type { FonteDeDano } from './dano';
 import { aplicarEfeito } from './efeitos';
@@ -258,7 +258,7 @@ export function fonteDoProjetil(estado: EstadoJogo, p: Projetil, mult = 1): Font
 
 /** O hostil mais perto do ponto, ainda não atingido, a até `raio` células (desempate pelo id). */
 function proximoHostil(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, de: Celula, raio: number): Entidade | undefined {
-  const dono = { id: p.donoId, equipe: p.equipeDono };
+  const dono = ladoDoDono(estado, p);
   return estado.entidades
     .filter((e) => vivo(e) && e.id !== p.donoId && !p.atingidos.includes(e.id) && e.invisivelAteTick <= estado.tick && podeFerir(dono, e, ctx.modo) && chebyshev(de, celulaOcupada(e)) <= raio)
     .sort((a, b) => chebyshev(de, celulaOcupada(a)) - chebyshev(de, celulaOcupada(b)) || (a.id < b.id ? -1 : 1))[0];
@@ -302,8 +302,9 @@ export function aoAcertarVariacao(estado: EstadoJogo, ctx: ContextoSimulacao, p:
     }
   }
   if (def.implosao && vivo(alvo)) {
+    const dono = ladoDoDono(estado, p);
     for (const e of estado.entidades) {
-      if (e === alvo || !vivo(e) || e.id === p.donoId || !podeFerir({ id: p.donoId, equipe: p.equipeDono }, e, ctx.modo)) continue;
+      if (e === alvo || !vivo(e) || e.id === p.donoId || !podeFerir(dono, e, ctx.modo)) continue;
       if (chebyshev(c, celulaOcupada(e)) > def.implosao) continue;
       aplicarEfeito(estado, ctx, e, construirEfeito('puxao', { valor: 1 }), { id: p.donoId, x: c.x, y: c.y, acaoId: p.acaoId }, null, saida);
     }

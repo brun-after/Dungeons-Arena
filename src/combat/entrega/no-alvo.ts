@@ -9,7 +9,7 @@ import { buscarEntidade, novoId, type EstadoJogo, type Projetil } from '../../co
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { ticksDe } from '../../core/tempo';
 import { vivo, type Entidade } from '../../entities/entidade';
-import { podeAtingir } from '../../modos/relacao';
+import { ladoDoDono, podeAtingir } from '../../modos/relacao';
 import type { FonteDeDano } from '../dano';
 import { faixaDaFormula } from '../dados';
 import { aplicarEfeito, REGISTRO_EFEITOS } from '../efeitos';
@@ -78,7 +78,7 @@ export function toqueDaEntrega(ctx: ContextoSimulacao, hab: Habilidade | undefin
 
 /** O hostil mais perto do projétil a até `raio` células (desempate pelo id). */
 export function alvoPerto(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, raio: number): Entidade | null {
-  const dono = buscarEntidade(estado, p.donoId) ?? { id: p.donoId, equipe: p.equipeDono };
+  const dono = ladoDoDono(estado, p);
   let escolhido: Entidade | null = null;
   let melhor = Infinity;
   for (const e of estado.entidades) {
@@ -170,7 +170,7 @@ export function depoisDoAcerto(estado: EstadoJogo, ctx: ContextoSimulacao, p: Pr
     // O corpo grande quebra o escudo, empurra e respinga em volta.
     alvo.efeitos = alvo.efeitos.filter((f) => !REGISTRO_EFEITOS[f.tipo].escudo);
     if (vivo(alvo)) aplicarEfeito(estado, ctx, alvo, construirEfeito('empurrao', { valor: r.grande.empurra }), origem, null, saida);
-    const dono = { id: p.donoId, equipe: p.equipeDono };
+    const dono = ladoDoDono(estado, p);
     estado.entidades
       .filter((x) => x !== alvo && vivo(x) && x.id !== p.donoId && !p.atingidos.includes(x.id) && podeAtingir(dono, x, ctx.modo) && chebyshev(c, celulaOcupada(x)) <= r.grande.raioImpacto)
       .sort((a, b) => (a.id < b.id ? -1 : 1))
@@ -189,7 +189,8 @@ export function permanecer(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projet
   const tipo = hab?.entrega?.permanencia;
   if (!perm || !hab || (tipo !== 'gira' && tipo !== 'pulsa')) return 'fim';
   const alvo = buscarEntidade(estado, perm.alvoId);
-  if (!alvo || !vivo(alvo) || estado.tick >= perm.ateTick) return 'fim';
+  const dono = ladoDoDono(estado, p);
+  if (!alvo || !vivo(alvo) || estado.tick >= perm.ateTick || !podeAtingir(dono, alvo, ctx.modo)) return 'fim';
   const r = ctx.balance.entrega;
   if (tipo === 'gira') {
     const ang = ((estado.tick % 30) / 30) * 2 * Math.PI * (p.rota?.lado ?? 1);
@@ -208,7 +209,6 @@ export function permanecer(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projet
   const alvos = [alvo];
   // O giro toca também quem chega perto do alvo.
   if (tipo === 'gira') {
-    const dono = { id: p.donoId, equipe: p.equipeDono };
     const c = celulaOcupada(alvo);
     alvos.push(...estado.entidades.filter((x) => x !== alvo && vivo(x) && x.id !== p.donoId && podeAtingir(dono, x, ctx.modo) && chebyshev(c, celulaOcupada(x)) <= r.gira.raioToque).sort((a, b) => (a.id < b.id ? -1 : 1)));
   }

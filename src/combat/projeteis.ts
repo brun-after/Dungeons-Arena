@@ -1,6 +1,6 @@
 import { aplicarEfeito } from './efeitos';
 import { construirEfeito } from './registro-efeitos';
-import { podeFerir } from '../modos/relacao';
+import { ladoDoDono, podeFerir } from '../modos/relacao';
 import { avancar } from '../progression/desafios-oficios';
 import { armaDoTiro, bloquearTiro, defesaAtiva, guardarDisco, rebater, tiroEmCampo } from './tiros-forja';
 import { interceptarMarcial } from './guerreiro/campos';
@@ -119,7 +119,7 @@ export function lancarProjetil(
 }
 
 function alvoNaCelula(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, cx: number, cy: number): Entidade | null {
-  const dono = buscarEntidade(estado, p.donoId) ?? { id: p.donoId, equipe: p.equipeDono };
+  const dono = ladoDoDono(estado, p);
   let escolhido: Entidade | null = null;
   for (const e of estado.entidades) {
     const c = celulaOcupada(e);
@@ -351,7 +351,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         // Marco 28 (D-127): o Instinto do Arqueiro faz o tiro carregado que abate saltar (Caçada em cadeia).
         if (p.carregado) cacadaEmCadeia(estado, ctx, p, alvo, saida);
         // Marco 14: o primeiro acerto salta (os alvos do salto entram em `atingidos`).
-        if (saltos > 0) saltar(estado, ctx, dono ?? { id: p.donoId, equipe: p.equipeDono }, hab, alvo, saltos, { acaoId: p.acaoId, fonte, hab }, p.atingidos, saida);
+        if (saltos > 0) saltar(estado, ctx, ladoDoDono(estado, p), hab, alvo, saltos, { acaoId: p.acaoId, fonte, hab }, p.atingidos, saida);
         // D-194: o encontro do par, o corpo grande, o chão e o que fica no alvo (girando ou pulsando: o projétil segue nele).
         if (p.rota && depoisDoAcerto(estado, ctx, p, alvo, hab, saida) === 'continua') break;
         // Marco 27 (D-126): a variação decide se o projétil segue (ricochete, órbita, volta do bumerangue).

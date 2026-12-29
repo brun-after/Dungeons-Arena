@@ -54,7 +54,7 @@ import { ferirPeloElemento } from './elementos-ferem';
 import { entreJogadores, escalarEstado, prepararDaReacao } from './estado-do-golpe';
 import { construirEfeito, type EfeitoCanonico } from './registro-efeitos';
 import { chebyshev } from './geometria';
-import { podeAjudar, podeFerir } from '../modos/relacao';
+import { mesmoGrupo, podeAjudar, podeFerir } from '../modos/relacao';
 import { compreender } from '../progression/compreensao';
 import { dispararGanchosDe, passivosDe } from '../progression/ganchos-do-portador';
 import { resistenciaPct, sinergiasAtivas } from './elementos';
@@ -186,6 +186,7 @@ export function aplicarImpacto(
   if (impacto.hab.formulaDano !== null && alvo.formaCorpo) impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: impacto.fonte.multDano * danoRecebidoDaForma(ctx, alvo) } };
   const { hab } = impacto;
   const atacante = buscarEntidade(estado, impacto.fonte.id);
+  if (hab.formulaDano !== null && atacante && atacante !== alvo && mesmoGrupo(atacante, alvo)) return;
   // D-223: a fera primordial (a ultimate do Druida) bate mais.
   if (atacante?.giganteAteTick && hab.formulaDano !== null) impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: impacto.fonte.multDano * danoDoGigante(ctx, atacante, estado.tick) * fatoresDoPrimordial(ctx, atacante, hab).dano } };
   // Marco 40 (13/11/2026, D-164): o golpe de perto, do chão, não alcança quem voa.

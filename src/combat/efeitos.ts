@@ -21,6 +21,7 @@ import { executarRitual } from './necromancia';
 import type { Celula, EntidadeId } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type Armadilha, type EstadoJogo } from '../core/estado';
+import { mesmoGrupo } from '../modos/relacao';
 import { passivosDe } from '../progression/ganchos-do-portador';
 import { tenacidadeDaVontadePct } from '../progression/efeitos-atributo';
 import { inamovivelPelaSintonia } from './sintonia-guerreiro';
@@ -360,6 +361,7 @@ export function aplicarEfeito(
       case 'dano': {
         if (imuneADano(alvo, tick)) break;
         const quem = buscarEntidade(estado, origem.id);
+        if (quem && quem !== alvo && mesmoGrupo(quem, alvo)) break;
         const dano = sofrerDano(alvo, ef.valor, tick, (quem ? fatorDoGolpe(estado, ctx, quem, alvo) * fatorDoNpcAliado(estado, ctx, quem, alvo) * extraGuerreiro(ctx, quem, alvo) : 1) * protecaoInicial(estado, ctx, alvo, quem), ctx, quem);
         if (quem && !origem.habilidadeId?.startsWith('colisao_')) pulsarAura(estado, ctx, quem, alvo, dano, saida);
         if (dano > 0) registrarParticipacao(alvo, origem.id, tick, ctx);
@@ -495,6 +497,7 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
         if (periodico === 'dano') {
           if (imuneADano(e, tick) || pulso <= 0) continue;
           const quem = buscarEntidade(estado, f.origemId);
+          if (quem && quem !== e && mesmoGrupo(quem, e)) continue;
           // Marco 48 (20/11/2026, D-193): o tique passa pela resistência do alvo ao elemento do estado.
           let intensidade = pulso;
           if (f.tipo === 'sangrando' && f.habilidadeId === 'armadilha_fisico') {

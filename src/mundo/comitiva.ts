@@ -85,6 +85,15 @@ export function recolherComitiva(estado: EstadoJogo, donoId: EntidadeId): Invoca
   });
 }
 
+/** A troca de party vale imediatamente, inclusive para os corpos já invocados ou dominados. */
+export function definirGrupoDaComitiva(estado: EstadoJogo, dono: Entidade, grupo: string | null): void {
+  if (dono.grupo === grupo) return;
+  dono.grupo = grupo;
+  for (const e of estado.entidades) {
+    if (e.invocacao?.donoId === dono.id) definirGrupoDaComitiva(estado, e, grupo);
+  }
+}
+
 /** O dono saiu da sala: as invocações dele saem junto (já seguiram no retrato). */
 export function retirarComitiva(estado: EstadoJogo, donoId: EntidadeId): void {
   estado.entidades = estado.entidades.filter((e) => !daComitiva(e, donoId));
@@ -106,6 +115,7 @@ export function soltarComitiva(estado: EstadoJogo, ctx: ContextoSimulacao, dono:
     const e = criarInimigo(preset, `v${estado.proximoId++}`, dono.x, dono.y, ctx.balance);
     e.tipo = v.tipo ?? 'invocacao';
     e.equipe = dono.equipe;
+    if (dono.grupo) e.grupo = dono.grupo;
     e.xpBase = 0;
     if (v.arvore) {
       e.arvore = { ...v.arvore, modo:'andando' };
