@@ -4,6 +4,7 @@ const copiarItem = (i: ItemNaMochila | null): ItemNaMochila | null => (i ? { ...
 export function clonarBolsa(b: Bolsa): Bolsa {
   return {
     ...b,
+    ...(b.projetosOficio && {projetosOficio:{...b.projetosOficio,...(b.projetosOficio.favoritas && {favoritas:[...b.projetosOficio.favoritas]}),...(b.projetosOficio.moldes && {moldes:[...b.projetosOficio.moldes]}),...(b.projetosOficio.deposito && {deposito:{...b.projetosOficio.deposito}})}}),
     ...(b.prioridadeItens && { prioridadeItens: [...b.prioridadeItens] }),
     ...(b.caderno && { caderno: Object.fromEntries(Object.entries(b.caderno).map(([id, r]) => [id, { ...r }])) }),
     atributosBase: { ...b.atributosBase },

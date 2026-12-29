@@ -37,17 +37,7 @@ export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano 
       const base = inv && ctx.conteudo.itens.get(inv.itemId);
       if (!base || base.tipo !== 'equipamento' || base.raridade !== raridade || base.obra || base.inscricoes || semEngastes(base.id).materiais.length) return null;
     } else if (pedido.base !== null) return null;
-    if (p.id === 'F04') {
-      somar('minerio_obsidiana',12);
-      somar('nucleo_igneo',2);
-      somar(p.ingrediente,1);
-      somar('sal_de_fenda',3);
-      somar('pocao_eclipse',1);
-      return { item: chaveObra(p.id), grau:p.grau, ouro:5000, materiais };
-    }
-    somar(p.ingrediente, p.grau >= 4 ? 2 : 1);
-    somar(suporte[p.grau - 1] ?? '', p.grau + 1);
-    return { item: chaveObra(p.id), grau: p.grau, ouro: custoDaObra[p.grau - 1] ?? 0, materiais };
+    return custoObra(p);
   }
   const inv = b.mochila.find(i => i.invId === pedido.base);
   const p = inv && ctx.conteudo.itens.get(inv.itemId);
@@ -124,4 +114,20 @@ export function trabalharMetal(estado: EstadoJogo, ctx: ContextoSimulacao, j: En
   concluirTrabalho(b, 'ferraria', pedido.obra.toLowerCase() + (linhaDaPeca(item) > 0 ? '_' + String(linhaDaPeca(item)) : '') + '_' + String(p.grau), p.grau, true);
   saida.push({ t: 'forjou', tick: estado.tick, id: j.id, receita: pedido.obra, itemId: p.item });
   return true;
+}
+
+export function custoObra(p:(typeof dados.pecas)[number]):Plano {
+  const materiais=new Map<string,number>();
+  const somar=(id:string,n:number)=>{ materiais.set(id,(materiais.get(id)??0)+n); };
+  if (p.id === 'F04') {
+    somar('minerio_obsidiana',12);
+    somar('nucleo_igneo',2);
+    somar(p.ingrediente,1);
+    somar('sal_de_fenda',3);
+    somar('pocao_eclipse',1);
+    return { item: chaveObra(p.id), grau:p.grau, ouro:5000, materiais };
+  }
+  somar(p.ingrediente, p.grau >= 4 ? 2 : 1);
+  somar(suporte[p.grau - 1] ?? '', p.grau + 1);
+  return { item: chaveObra(p.id), grau: p.grau, ouro: custoDaObra[p.grau - 1] ?? 0, materiais };
 }

@@ -1,3 +1,4 @@
+import { anotar } from '../progression/caderno-oficios';
 import { priorizarItem } from '../progression/ativas-equipamento';
 import { processarPulsos } from '../combat/pulsos-forja';
 import { reacoesDasVestes } from '../combat/vestes';
@@ -413,6 +414,9 @@ function aplicarComandos(
           if (cmd.exibir) ator.bolsa.exibirFerraria = true;
           else delete ator.bolsa.exibirFerraria;
         }
+        break;
+      case 'caderno':
+        anotar(estado,ctx,ator,cmd,saida);
         break;
       case 'priorizarItem':
         priorizarItem(ator,ctx,cmd.poder);

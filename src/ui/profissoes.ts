@@ -1,3 +1,4 @@
+import { painelDeProjetos } from './forja/projetos';
 import { poderesDisponiveis } from '../progression/ativas-equipamento';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -55,6 +56,7 @@ export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void
     grade.append(card);
   }
   livro.append(grade);
+  painelDeProjetos(livro,b,local.ctx,local.emitir);
   const disponiveis = poderesDisponiveis(local.j,local.ctx);
   if (disponiveis.length) {
     livro.append(el('h4','','Poderes dos equipamentos'),el('p','detalhe-item','A página Itens usa os três primeiros poderes. Colocar um em primeiro lugar preserva a recarga.'));

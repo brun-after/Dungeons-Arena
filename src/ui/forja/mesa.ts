@@ -10,7 +10,7 @@ import type { EstadoJogo } from '../../core/estado';
 import type { Entidade, ItemNaMochila } from '../../entities/entidade';
 import { t } from '../../i18n';
 import { engastavel, engastesDaPeca, semEngastes } from '../../progression/engaste';
-import { atende, motivoDoMolde, precoDoEngaste, PREFIXO_RECEITA, type ExigenciaDePeca, type Molde } from '../../progression/moldes';
+import { atende, modeloRegistrado, motivoDoMolde, precoDoEngaste, PREFIXO_RECEITA, type ExigenciaDePeca, type Molde } from '../../progression/moldes';
 import { tornarAlvo, tornarArrastavel } from '../alquimia/arrastar';
 import { iconeDoItem } from '../icones';
 import { criarCenaDaForja, type CenaDaForja, type Forja } from './cena';
@@ -49,7 +49,8 @@ export function desenharMesaDaForja(raiz: HTMLElement, estado: EstadoJogo, ctx: 
   const bolsa = j.bolsa;
   if (!bolsa) return;
   const itens = ctx.conteudo.itens;
-  const naMochila = (invId: string | null): ItemNaMochila | undefined => (invId ? bolsa.mochila.find((i) => i.invId === invId) : undefined);
+  const aprendidos = (bolsa.projetosOficio?.moldes??[]).map(id=>({invId:modeloRegistrado(id),itemId:PREFIXO_RECEITA+id,qtd:1,ref:null}));
+  const naMochila = (invId: string | null): ItemNaMochila | undefined => (invId ? aprendidos.find(i=>i.invId===invId) ?? bolsa.mochila.find((i) => i.invId === invId) : undefined);
   // O que saiu da mochila sai da mesa.
   for (const k of ['receita', 'base', 'segunda', 'peca'] as const) if (!naMochila(m[k])) m[k] = null;
   const receita = naMochila(m.receita);
@@ -127,6 +128,19 @@ export function desenharMesaDaForja(raiz: HTMLElement, estado: EstadoJogo, ctx: 
     forjar.disabled = !pode;
     if (r && 'motivo' in r) forjar.title = t(`item.${r.motivo}` as never);
     caixa.append(forjar);
+    if (bolsa.projetosOficio?.moldes?.includes(molde.id)) caixa.append(el('p','linha-ressonante','Molde registrado · nenhuma cópia será consumida.'));
+    else if (receita) {
+      const registrar=botao('Registrar molde','registrar-molde',()=>{
+        if (registrar.dataset.confirmar!=='sim') {
+          registrar.textContent='Consumir 1 cópia e aprender para sempre';
+          registrar.dataset.confirmar='sim';
+          return;
+        }
+        registrar.disabled=true;
+        emitir({t:'caderno',op:'registrar',id:receita.invId,antes:receita.itemId});
+      });
+      caixa.append(registrar);
+    }
   }
 
   // A bancada de engastes: a peça, os engastes cheios (tocar extrai) e os livres (soltar um material).
@@ -175,6 +189,7 @@ export function desenharMesaDaForja(raiz: HTMLElement, estado: EstadoJogo, ctx: 
     const cor = corDaPeca(i.itemId);
     if (cor && tipo === 'peca') p.style.setProperty('--cor-elemento', cor);
     p.append(iconeDoItem(def), el('span', 'detalhe-item', `${def?.nome ?? i.itemId}${i.qtd > 1 ? ` ×${String(i.qtd)}` : ''}`));
+    if (tipo==='receita' && aprendidos.some(a=>a.invId===i.invId)) p.append(el('small','','Registrado'));
     if (tipo === 'material') p.title = ctx.conteudo.alquimia.materiais.get(i.itemId)?.arma.texto ?? '';
     tornarArrastavel(p, { tipo, aoTocar: () => { por(); redesenhar(); }, aoSoltar: (alvo) => {
       if (tipo === 'peca' && alvo.dataset.alvo === 'espaco-segunda') m.segunda = i.invId;
@@ -185,7 +200,7 @@ export function desenharMesaDaForja(raiz: HTMLElement, estado: EstadoJogo, ctx: 
     } });
     return p;
   };
-  const receitas = bolsa.mochila.filter((i) => i.itemId.startsWith(PREFIXO_RECEITA));
+  const receitas:ItemNaMochila[] = [...aprendidos,...bolsa.mochila.filter(i => i.itemId.startsWith(PREFIXO_RECEITA) && !aprendidos.some(a=>a.itemId===i.itemId))];
   const pecas = bolsa.mochila.filter((i) => engastavel(itens.get(semEngastes(i.itemId).base)));
   const materiais = bolsa.mochila.filter((i) => ctx.conteudo.alquimia.materiais.has(i.itemId));
   const linha = (titulo: string, lista: HTMLElement[], vazio: string) => {

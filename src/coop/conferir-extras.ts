@@ -1,3 +1,4 @@
+import { lerCaderno } from '../progression/caderno-oficios';
 // Marco 48 (20/11/2026, D-192): os campos da ficha que `conferirPersonagem` jogava fora e que, por isso, sumiam ao
 // entrar no Mundo, no grupo ou na arena (e voltavam vazios para o slot): as runas escolhidas, o uso que sustenta o
 // vínculo, o companheiro do Aventureiro, as missões, o diário e as vitórias sobre os chefes. Cada um é conferido
@@ -182,4 +183,5 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
     }
     if (Object.keys(vitorias).length) bolsa.vitorias = vitorias;
   }
+  lerCaderno(ctx,bolsa,b.projetosOficio);
 }
