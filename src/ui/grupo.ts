@@ -1,3 +1,4 @@
+import { grauVisivel, seloFerreiro } from './insignia';
 // Painel do grupo na campanha cooperativa (marco 15, 15/10/2026, D-061): o código para chamar mais gente, quem está
 // jogando (o anfitrião marcado) e quantos vivos já estão na saída. Sem barras de vida sobre o minimapa.
 // "Jogador" aqui é quem é controlado por uma pessoa (`jogadorId`); não decide hostilidade (§2.5).
@@ -37,7 +38,7 @@ export function criarPainelGrupo(codigo: string): PainelGrupo {
       const naPorta = vivos.filter(naSaida).length;
       saida.hidden = naPorta === 0;
       saida.textContent = t('grupo.naSaida', { n: naPorta, total: vivos.length });
-      const nova = jogadores.map((e) => `${e.id}:${e.nome}:${String(e.morto)}:${String(e.id === anfitriao)}`).join('|');
+      const nova = jogadores.map((e) => `${e.id}:${e.nome}:${String(grauVisivel(e))}:${String(e.morto)}:${String(e.id === anfitriao)}`).join('|');
       if (nova === assinatura) return;
       assinatura = nova;
       lista.textContent = '';
@@ -49,6 +50,8 @@ export function criarPainelGrupo(codigo: string): PainelGrupo {
         const nome = document.createElement('span');
         nome.className = 'nome-membro';
         nome.textContent = e.id === anfitriao ? `${e.nome} (${t('grupo.anfitriao')})` : e.nome;
+        const grau = grauVisivel(e);
+        if (grau) nome.append(seloFerreiro(grau));
         item.append(nome);
         if (e.morto) item.append(` ${t('grupo.caido')}`);
         lista.append(item);

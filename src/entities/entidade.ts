@@ -1,3 +1,4 @@
+import { grauVisivel } from '../progression/insignia';
 import { clonarBolsa } from './clonar-bolsa';
 import { clonarRetorta, type Retorta } from "../combat/alquimista/tipos";
 import type { EloDeForma } from '../combat/elos-forma';
@@ -269,6 +270,7 @@ export interface Bolsa {
   tentativasFusao?: Record<string, number>;
   receitasPocao?: string[];
   caderno?: Record<string, { registrada?: true; lida?: true; propria?: 1 | 2 | 3 }>;
+  exibirFerraria?: true;
   ajusteMetal?: string;
   ajustePocao?: string;
   profissoes?: import('../progression/profissoes').Profissoes;
@@ -363,6 +365,7 @@ export interface Entidade {
   deslize?: { ateTick: number; dx: number; dy: number };
   /** Marco 27 (29/10/2026, D-126): as armas de classe (o 3º golpe pela mão secundária e as frações de passiva). */
   armas?: EstadoArmas;
+  insigniaFerreiro?: number;
   recargasItens?: Record<string, number>;
   /** Marco 27 (D-126): caiu num solo da Colheita; na morte, se ergue como morto deste dono. */
   colhidoPor?: EntidadeId;
@@ -774,6 +777,7 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
         ...(e.ia.armadilhasVistas ? { armadilhasVistas: [...e.ia.armadilhasVistas] } : {}),
       }
     : null;
+  if (!privados && e.bolsa?.exibirFerraria) c.insigniaFerreiro = grauVisivel(e);
   c.bolsa = privados && e.bolsa ? clonarBolsa(e.bolsa) : null;
   c.invocacao = e.invocacao ? {
     ...e.invocacao,

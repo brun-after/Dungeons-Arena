@@ -1,3 +1,4 @@
+import { seloFerreiro } from './insignia';
 import type { Bolsa } from '../entities/entidade';
 import { maestria, profissoesDisponiveis } from '../progression/profissoes';
 import { acao, elemento as el } from './menu-acessivel';
@@ -11,7 +12,7 @@ const dicas = {
   transmutacao: 'Combine habilidades e materiais. Conclua o estudo e alcance 100% de compreensão para ganhar mais experiência.',
 };
 
-export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void, magias: () => void) {
+export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void, magias: () => void, marcar: (valor: boolean) => void) {
   const livro = el('section', 'livro-profissoes');
   livro.append(el('h3', 'subtitulo-modal', 'Profissões'), el('p', 'detalhe-item', 'O primeiro trabalho abre o nível 1. Variar receitas acelera o aprendizado. Cada ofício evolui até o nível 100.'));
   const grade = el('div', 'oficios-filo');
@@ -36,6 +37,12 @@ export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void
         if (painel.isConnected) mod.atlas(painel);
       }).catch(() => { painel.textContent = 'Não foi possível abrir o catálogo. Feche e tente novamente.'; });
     }));
+    if (p === 'ferraria' && m.grau) {
+      const exibir = acao(b.exibirFerraria ? 'Ocultar insígnia' : 'Exibir insígnia', 'insignia', () => { marcar(!b.exibirFerraria); });
+      exibir.append(seloFerreiro(m.grau));
+      exibir.setAttribute('aria-pressed', String(!!b.exibirFerraria));
+      card.append(exibir, el('small', '', 'Mostra seu grau de ferreiro junto ao nome no grupo e ao selecionar seu personagem.'));
+    }
     grade.append(card);
   }
   livro.append(grade);

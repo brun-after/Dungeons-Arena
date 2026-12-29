@@ -14,3 +14,4 @@
 .atlas-obras small { display: block; color: #9bdec9; font: .85em/1.4 system-ui; margin-top: 5px; }
 .atlas-obras p { line-height: 1.45; margin: 10px 0 0; }
 .atlas-obras p + p { border-top: 1px solid #90784f44; padding-top: 8px; }
+.insignia-ferreiro { display: inline-flex; align-items: center; vertical-align: middle; margin-inline-start: .45em; gap: .2em; color: #ffd797; font: bold .95em Georgia,serif; }
