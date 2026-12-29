@@ -18,8 +18,9 @@ try {
     for (const [i, qualidade] of perfis.entries()) {
       for (const cena of ['padrao', 'carga']) {
         const ordem = (i + n + Number(cena === 'carga')) % 2 ? [1, 0] : [0, 1];
+        if (process.argv.includes("--efeitos")) ordem.splice((n+i)%3,0,2);
         for (const pos of ordem) {
-          const url = servidores[pos].resolvedUrls.local[0];
+          const url = servidores[pos === 2 ? 1 : pos].resolvedUrls.local[0];
           const livreMB = Math.round(freemem() / 1048576);
           if (!browser?.isConnected()) browser = await chromium.launch({
             ...(process.env.CHROME_PATH && { executablePath: process.env.CHROME_PATH }),
@@ -29,10 +30,11 @@ try {
           try {
             page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
             page.on('pageerror', e => console.error(e.message));
-            await page.goto(url + '?bench=' + cena + '&segundos=10&qualidade=' + qualidade, { waitUntil: 'domcontentloaded', timeout: 180000 });
+            await page.goto(url + '?bench=' + cena + '&segundos=10&qualidade=' + qualidade + (pos === 2 ? '&forja=1' : ''), { waitUntil: 'domcontentloaded', timeout: 180000 });
             const r = JSON.parse(await page.locator('#resultado-bench').textContent({ timeout: 180000 }));
             if (r.cena !== cena || r.qualidade !== qualidade || !r.quadros) throw Error(JSON.stringify(r));
-            const versao = pos ? 'depois' : 'antes';
+            if (pos === 2 && !r.efeitosDeForja) throw Error('A cena não emitiu poderes.');
+            const versao = pos === 2 ? 'efeitos' : pos ? 'depois' : 'antes';
             amostras.push({ ...r, versao, livreMB, rodada: n + 1 });
             console.log(n + 1, versao, qualidade, cena, r.fps, r.p95Ms, livreMB);
             writeFileSync(arquivo, JSON.stringify(amostras, null, 2));

@@ -6,6 +6,7 @@ export const calores = ['Brasa rubra', 'Laranja vivo', 'Branco intenso'];
 export const formas = ['Fio', 'Placa', 'Haste', 'Espiral', 'Malha'];
 export const banhos = ['Água', 'Óleo', 'Ar'];
 const tecnicas: Record<string, string> = {
+  F02: '100', F04: '201', F05: '040', F06: '142', F08: '241', F15: '222', F22: '101', F26: '131',
   F01: '001', F03: '202', F10: '132', F13: '022', F29: '130', F33: '010',
   F40: '042', F47: '111', F52: '041', F19: '120', F45: '211', F48: '242', F51: '240',
 };

@@ -1,3 +1,4 @@
+import { ritmoDaArma } from './obras-cargas';
 import { agendar, sinal } from './pulsos-forja';
 import { SLOTS_DE_EQUIPAMENTO } from '../modos/modo';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -102,9 +103,10 @@ export function reacoesDasVestes(s: EstadoJogo, ctx: ContextoSimulacao, out: Eve
     } else if (ev.t === 'moveu' || ev.t === 'usouItem' || ev.t === 'deslocado') {
       const j = buscarEntidade(s, ev.id);
       if (!j?.bolsa || !vivo(j)) continue;
-      if (ev.t === 'moveu') passo(s, ctx, j, out);
+      if (ev.t === 'moveu') { ritmoDaArma(j,ctx,1,false); passo(s, ctx, j, out); }
       if (ev.t === 'usouItem' && ev.hp > 0) curado(j, s.tick);
       if (ev.t !== 'deslocado' || ev.causa !== 'recuo') continue;
+      ritmoDaArma(j,ctx,Math.max(Math.abs(ev.paraX-ev.deX),Math.abs(ev.paraY-ev.deY)),true);
       const gelo = grauDoSelo(j.bolsa.equipamento.capa?.itemId, 1);
       if (!gelo || !pronto(j, 'nevasca', s.tick, 3000)) continue;
       out.push({ t: 'poderItem', tick: s.tick, id: j.id, familia: 1, x: j.x, y: j.y, pontos: [{ x: ev.deX, y: ev.deY }] });

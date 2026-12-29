@@ -22,7 +22,8 @@ export interface PulsoDaForja {
   trilha?: Celula[];
   restante?: number;
   protegidos?: readonly string[];
-  tipo?: 'reliquia' | 'clima' | 'eco' | 'volta' | 'vapor' | 'espinho' | 'borra' | 'estouro' | 'corrente' | 'luz' | 'sombra';
+  ocupantes?: readonly string[];
+  tipo?: 'fio' | 'raiz' | 'semente' | 'reliquia' | 'clima' | 'eco' | 'volta' | 'vapor' | 'espinho' | 'borra' | 'estouro' | 'corrente' | 'luz' | 'sombra';
 }
 export const distancia = (a: Celula, b: Celula) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const ponto = (p: Celula) => ({ x: p.x, y: p.y });
@@ -44,6 +45,35 @@ export function processarPulsos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
     if (p.tick > s.tick) { fila[n++] = p; continue; }
     const j = buscarEntidade(s, p.dono);
     if (!j || !vivo(j)) continue;
+    if (p.tipo === 'fio' || p.tipo === 'raiz' || p.tipo === 'semente') {
+      if (!p.restante && p.tipo === 'fio') {
+        // Não aprisiona imediatamente uma criatura que já ocupava a linha quando o fio surgiu.
+        p.ocupantes = s.entidades.filter(e => p.trilha?.some(q => q.x === e.x && q.y === e.y)).map(e => e.id);
+      }
+      let atingiu = false;
+      for (const e of s.entidades) {
+        if (e === j || !vivo(e) || !podeFerir(j,e,ctx.modo)) continue;
+        if (p.trilha ? !p.trilha.some(q => q.x === e.x && q.y === e.y) : distancia(e,p) > p.raio) continue;
+        if (p.ocupantes?.includes(e.id) || !tiroLivre(s,ctx,p,e,j)) continue;
+        if (p.tipo === 'semente' && e.ia?.alvoId !== j.id && e.alvoSelecionado !== j.id) continue;
+        const efeito = p.tipo === 'semente' ? construirEfeito('dano_direto',{valor:p.dano})
+          : p.tipo === 'raiz' ? construirEfeito('enraizado',{duracaoMs:800})
+          : construirEfeito('resfriado',{pct:25,duracaoMs:1600});
+        aplicarEfeito(s,ctx,e,efeito,j,null,out);
+        sinal(s,out,j,p.familia,[e]);
+        atingiu = true;
+        break;
+      }
+      if (!atingiu) {
+        if (p.ocupantes?.length) p.ocupantes = p.ocupantes.filter(id => {
+          const e = buscarEntidade(s,id);
+          return e && p.trilha?.some(q => q.x === e.x && q.y === e.y);
+        });
+        p.restante = (p.restante ?? ticksDe(3000)) - 1;
+        if (p.restante > 0) { p.tick = s.tick + 1; fila[n++] = p; }
+      }
+      continue;
+    }
     if (p.tipo === 'reliquia') {
       const alvo = s.entidades.find(e => vivo(e) && !p.protegidos?.includes(e.id) && distancia(p,e) <= p.raio && podeAjudar(j,e,ctx.modo) && tiroLivre(s,ctx,p,e,j));
       if (alvo) {

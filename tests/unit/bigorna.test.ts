@@ -39,6 +39,39 @@ function cena() {
 }
 
 describe('Bigorna', () => {
+  it.each(['F02','F04','F05','F06','F08','F15','F22','F26'])('carrega e resolve a obra %s', obra => {
+    const { b, s, j, out } = cena();
+    const modelo = CONTEUDO.presets.get('goblin');
+    if (!modelo) throw Error();
+    const a = criarInimigo(modelo,'a',5,3,ctx.balance);
+    const outro = criarInimigo(modelo,'b',obra === 'F26' ? 1 : 9,3,ctx.balance);
+    a.hp = a.hpMax = outro.hp = outro.hpMax = 500;
+    s.entidades.push(a,outro);
+    b.equipamento.arma_principal = { invId:'m', itemId: chaveObra(obra), ref:null, qtd:1 };
+    const golpear = (alvo = a) => { impactoDaForja(s,ctx,j,alvo,j.ataqueBasico,out); };
+    if (obra === 'F02') {
+      reacoesDasVestes(s,ctx,[{ t:'deslocado', id:j.id, tick:0, causa:'recuo', deX:6, deY:3, paraX:3, paraY:3, origemId:j.id }],0);
+    }
+    if (obra === 'F06') {
+      for (let i=0; i<6; i++) reacoesDasVestes(s,ctx,[{ t:'moveu', id:j.id, tick:i, x:3, y:3 }],0);
+      a.alvoSelecionado = j.id;
+    }
+    const vezes: Record<string,number> = { F04:6, F08:5, F15:3, F22:2, F26:3 };
+    for (let i=0; i<(vezes[obra] ?? 1); i++) golpear();
+    if (obra === 'F05') golpear(outro);
+    if (obra === 'F26') {
+      expect(outro.efeitos.some(e => e.tipo === 'resfriado')).toBe(true);
+      return;
+    }
+    expect(s.pulsosForja?.length).toBe(obra === 'F08' ? 4 : 1);
+    processarPulsos(s,ctx,out);
+    if (obra === 'F05' || obra === 'F15' || obra === 'F22') outro.x = 6;
+    for (let i=0; i<ticksDe(2000); i++) { s.tick++; processarPulsos(s,ctx,out); }
+    if (obra === 'F05' || obra === 'F15' || obra === 'F22') {
+      expect(outro.efeitos.some(e => e.tipo === (obra === 'F22' ? 'enraizado' : 'resfriado'))).toBe(true);
+    } else expect(a.hp).toBeLessThan(500);
+    expect(s.pulsosForja).toBeUndefined();
+  });
   it('troca uma inscrição confirmada sem consumir outra vaga nem repetir a troca', () => {
     const { s, j, b, out } = cena();
     const inicial = [{ familia: 0, grau: 5 }, { familia: 1, grau: 2 }, { familia: 2, grau: 1 }];
