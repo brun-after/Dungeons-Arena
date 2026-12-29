@@ -1,5 +1,6 @@
 import { novaMemoria } from '../combat/estado-tatico';
 import { largarPontas } from '../combat/flechas';
+import { recargasDeItensAoViajar } from '../progression/recargas-itens';
 // Troca de fase da campanha (§2.1 "Transições", §3.5). Marco 10A-1 (14/10/2026), D-052.
 // Pura: recebe o registro atual e devolve o da fase nova. A fase que fica para trás é guardada sem
 // o jogador (e sem as invocações dele) em `fasesVisitadas`; a de destino volta de lá, se já foi
@@ -54,6 +55,10 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?:
   delete p.posseId;
   delete p.encontro;
   delete p.deslize;
+  delete p.guardia;
+  const recargas = relogios && recargasDeItensAoViajar(e.recargasItens, relogios.origem, relogios.destino);
+  if (recargas) p.recargasItens = recargas;
+  else delete p.recargasItens;
   // 23/12/2026: modos, alvos e posições pertencem à fase anterior. Só a escolha e as cargas pendentes viajam.
   if (p.movimentoClasse) {
     const cargas: Record<string, number[]> = {};
@@ -132,6 +137,7 @@ export function avancarFase(r: RegistroProgresso, destino: DestinoDaTransicao, a
   if (antes) largarPontas(deixada, antes);
   deixada.entidades = deixada.entidades.filter((e) => e.id !== jogador.id && e.invocacao?.donoId !== jogador.id);
   deixada.projeteis = [];
+  delete deixada.pulsosForja;
   if (deixada.encantos) deixada.encantos = deixada.encantos.filter(c => c.donoId !== jogador.id);
   if (deixada.camposTaticos) deixada.camposTaticos = deixada.camposTaticos.filter((c) => c.donoId !== jogador.id);
   const chaveDestino = chaveDaFase(destino.ref);

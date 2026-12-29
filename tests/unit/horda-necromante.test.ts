@@ -73,6 +73,20 @@ describe('Comando da horda', () => {
     return { ...c, servo, passo };
   }
 
+  it('um poder de equipamento só sai depois de devolver o controle ao corpo', () => {
+    const { j, morto, passo } = partida(true);
+    j.nivel = 50;
+    obter(j.bolsa).equipamento.anel = { invId: 'anel', itemId: 'obra_f57', qtd: 1, ref: null };
+    const ativar = { t: 'ativarItem', poder: 'poder_57' } as const;
+    passo({ t: 'possuir', alvo: morto.id }, ativar);
+    expect(j.posseId).toBe(morto.id);
+    expect(j.guardia?.marca).toBeUndefined();
+    expect(j.recargasItens?.poder_57).toBeUndefined();
+    passo({ t: 'possuir', alvo: null }, ativar);
+    expect(j.guardia?.marca?.item).toBe('anel');
+    expect(j.recargasItens?.poder_57).toBeGreaterThan(0);
+  });
+
   it('Shift percorre só as invocações disponíveis e não gasta a troca física do corpo', () => {
     const { j, morto, servo, passo, estado, ctx, eventos, fonte } = partida();
     expect(erguer(estado, ctx, j, 'reanimado', fonte, eventos)).toBe(true);

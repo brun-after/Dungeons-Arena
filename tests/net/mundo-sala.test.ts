@@ -429,6 +429,7 @@ describe('sala do Mundo', () => {
     e.movimentoClasse = { ativo: segundo.id, cargas: { [segundo.id]: [s.estado.tick + 300] } };
     e.hp = Math.floor(e.hpMax / 3);
     e.mana = 78;
+    e.recargasItens = { poder_57: s.estado.tick + 400, F09: s.estado.tick + 20, ressonancia: s.estado.tick + 150 };
     s.estado.recargas[`${e.id}_bola_de_fogo`] = s.estado.tick + 400;
     // Sem a proteção de quem entrou no jogo (ela também viajaria, com o tempo que falta).
     e.efeitos = e.efeitos.filter((x) => x.tipo !== 'imune_dano');
@@ -437,12 +438,10 @@ describe('sala do Mundo', () => {
     posicionar(e, 3, meio);
     const t0 = s.estado.tick;
     rodar(s);
-    // O que já correu na sala de antes, mais a viagem.
-    const correu = s.estado.tick - t0 + 60;
+    const viagem = 60, correu = s.estado.tick - t0 + viagem;
     const p = obter(s.retirarPendencias().find((x): x is Extract<typeof x, { tipo: 'trocar' }> => x.tipo === 'trocar'), 'troca');
     const outra = sala('regiao:campos_do_oeste');
-    // A viagem levou 60 ticks (o servidor desconta pelo relógio do bilhete).
-    outra.reservar('u2', p.ficha, p.chegada, null, p.comitiva, p.viagem ?? null, 60);
+    outra.reservar('u2', p.ficha, p.chegada, null, p.comitiva, p.viagem ?? null, viagem);
     const recebidas: MensagemServidor[] = [];
     const conexao = outra.conectar((t) => recebidas.push(JSON.parse(t) as MensagemServidor), 'u2');
     conexao.receber(JSON.stringify({ t: 'entrar', nome: 'x', pedidoFicha: null, versaoConteudo: versaoDoConteudo() }));
@@ -453,6 +452,7 @@ describe('sala do Mundo', () => {
     expect(j.movimentoClasse?.cargas[segundo.id]).toEqual([outra.estado.tick + 300 - correu]);
     expect(j.hp).toBe(Math.floor(e.hpMax / 3));
     expect(j.mana).toBe(78);
+    expect(j.recargasItens).toEqual({ poder_57: outra.estado.tick + 400 - correu, ressonancia: outra.estado.tick + 150 - correu });
     expect(outra.estado.recargas[`${j.id}_bola_de_fogo`]).toBe(outra.estado.tick + 400 - correu);
     const queimando = obter(j.efeitos.find((x) => x.tipo === 'queimando'), 'queimando');
     expect(queimando.ateTick).toBe(outra.estado.tick + 200 - correu);

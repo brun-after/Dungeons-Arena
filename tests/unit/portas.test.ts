@@ -226,6 +226,25 @@ describe('troca de fase (avancarFase)', () => {
     novoEstado: () => criarEstado({ semente: 9, faseId: id }),
   });
 
+  it('a forja leva só a recarga restante e deixa os efeitos no mapa de origem', () => {
+    const { r } = registro('guerreiro');
+    const j = obter(buscarEntidade(r.estado, 'j1'), 'guerreiro');
+    const t = 72000;
+    r.estado.tick = t;
+    j.recargasItens = { poder_57: t + 300, F09: t + 60, ressonancia: t };
+    j.guardia = { vida: j.geracao, marca: { x: 5, y: 5, fase: r.estado.faseId, ate: t + 120, item: 'anel' } };
+    r.estado.pulsosForja = [{ dono: j.id, tick: t + 10, familia: 3, x: 5, y: 5, raio: 1, dano: 5 }];
+    const ida = avancarFase(r, destino('fase-02'), 3);
+    const novo = obter(buscarEntidade(ida.estado, j.id), 'guerreiro');
+    expect(novo.recargasItens).toEqual({ poder_57: 300, F09: 60 });
+    expect(novo.guardia).toBeUndefined();
+    expect(j.recargasItens.poder_57).toBe(t + 300);
+    ida.estado.tick = 90;
+    const volta = avancarFase(ida, destino('fase-01'), 4);
+    expect(buscarEntidade(volta.estado, j.id)?.recargasItens).toEqual({ poder_57: t + 210 });
+    expect(volta.estado.pulsosForja?.length ?? 0).toBe(0);
+  });
+
   it('Guerreiro 48 leva apenas o tempo restante de cada carga na ida e na volta', () => {
     const { r } = registro('guerreiro');
     const j = obter(buscarEntidade(r.estado, 'j1'), 'guerreiro');
