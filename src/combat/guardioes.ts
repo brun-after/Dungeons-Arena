@@ -1,3 +1,4 @@
+import { avancar, desafio } from '../progression/desafios-oficios';
 import { amuletoReage } from './passivas-utilitarias';
 import { detectarMarcas } from './passivas-defesa';
 import { resolverReserva } from './ressonancias-forja';
@@ -41,6 +42,7 @@ export function ativaDeApoio(c: Cena, j: Entidade, alvo: Entidade | undefined, f
       sinal(s,out,j,57,caminho);
       reposicionar(j,onde.x,onde.y);
       anotarDeslocamento(out,s.tick,j,x,y,j,'teleporte',ctx);
+      if (emCombate(s,ctx,j) && avancar(j,'F57')) proteger(c,j,j,5);
       delete m.marca;
       return true;
     }
@@ -73,6 +75,7 @@ export function curaDeApoio(c: Cena, j: Entidade, valor: number, externa: boolea
       const a = buscarEntidade(s,elo.id);
       if (a && a.geracao === elo.vida && vivo(a) && distancia(j,a) <= 6 && podeAjudar(j,a,ctx.modo) && tiroLivre(s,ctx,j,a)) {
         aplicarEfeito(s,ctx,a,construirEfeito('cura',{valor:Math.max(1,Math.floor(valor/3))}),j,null,out);
+        avancar(j,'F59');
         sinal(s,out,j,59,[a]);
       }
     }
@@ -84,6 +87,7 @@ export function curaDeApoio(c: Cena, j: Entidade, valor: number, externa: boolea
   const m = memoria(j);
   m.alvoCura = aliado.id;
   m.vento = s.tick + ticksDe(3500);
+  avancar(j,'F55');
   sinal(s,out,j,55,[aliado]);
 }
 
@@ -91,6 +95,10 @@ export function sofrerNaArmadura(c: Cena, j: Entidade, valor: number) {
   const eq = j.bolsa?.equipamento;
   if (!eq || !vivo(j) || valor <= 0) return;
   const { s,ctx,out } = c;
+  if (j.guardia?.placas && obraVestida(ctx,eq.corpo)==='F41') {
+    j.guardia.placas--;
+    if (avancar(j,'F41') && !j.guardia.placas) agendar(s,j,150,4,j,1,4);
+  }
   if (obraVestida(ctx,eq.corpo) === 'F42') {
     const m = memoria(j);
     const recentes = (m.impactos ?? []).filter(a => a.tick > s.tick - ticksDe(5000));
@@ -103,6 +111,7 @@ export function sofrerNaArmadura(c: Cena, j: Entidade, valor: number) {
     m.impactos = recentes;
   }
   if (obraVestida(ctx,eq.capa) === 'F54' && j.hp<j.hpMax/4 && j.hp+valor>=j.hpMax/4 && usar(j,'F54',s.tick)) {
+    memoria(j).aposCombate=true;
     memoria(j).espiritos = s.tick+ticksDe(4000);
     sinal(s,out,j,54,[j]);
   }
@@ -118,10 +127,12 @@ export function golpeDeApoio(c: Cena, j: Entidade, alvo: Entidade) {
     j.guardia.empurrao = false;
     const {x,y} = alvo;
     if (empurrar(s,ctx,alvo,j,1)) anotarDeslocamento(out,s.tick,alvo,x,y,j,'empurrao',ctx);
+    else if (!terrenoParaDeslocamento(s,ctx,alvo,x+Math.sign(x-j.x),y+Math.sign(y-j.y)) && avancar(j,'F44')) agendar(s,j,180,2,alvo,1,3);
   }
   if (luvas === 'F43' && j.guardia?.raiz && !j.efeitos.some(e => e.tipo === 'enraizado' && e.ateTick > s.tick) && usar(j,'F43',s.tick)) {
     j.guardia.raiz = false;
-    const amigo = s.entidades.find(e => e !== j && vivo(e) && distancia(j,e) === 1 && podeAjudar(j,e,ctx.modo)
+    const alcance=avancar(j,'F43')?3:1;
+    const amigo = s.entidades.find(e => e !== j && vivo(e) && distancia(j,e)<=alcance && tiroLivre(s,ctx,j,e) && podeAjudar(j,e,ctx.modo)
       && e.efeitos.some(f => f.tipo === 'enraizado' && f.ateTick > s.tick));
     if (amigo) amigo.efeitos = amigo.efeitos.filter(e => e.tipo !== 'enraizado');
     else aplicarEfeito(s,ctx,j,construirEfeito('acelerado',{pct:20,duracaoMs:1400}),j,null,out);
@@ -130,7 +141,12 @@ export function golpeDeApoio(c: Cena, j: Entidade, alvo: Entidade) {
   if (obraVestida(ctx,eq.amuleto) === 'F60' && j.guardia?.sol === 3 && usar(j,'F60',s.tick)) {
     j.guardia.sol = 0;
     const aliados = s.entidades.filter(e => vivo(e) && distancia(j,e)<=3 && podeAjudar(j,e,ctx.modo) && tiroLivre(s,ctx,j,e)).slice(0,6);
-    for (const a of aliados) proteger(c,j,a,9);
+    const purifica=avancar(j,'F60',aliados.length);
+    for (const a of aliados) {
+      proteger(c,j,a,9);
+      const b=purifica && a.efeitos.find(e=>e.ateTick>s.tick && ['envenenado','queimando','sangrando','resfriado','cego','confuso'].includes(e.tipo));
+      if (b) b.ateTick=s.tick;
+    }
     sinal(s,out,j,60,aliados);
   }
   if (obraVestida(ctx,eq.anel) === 'F56') {
@@ -145,6 +161,7 @@ export function golpeDeApoio(c: Cena, j: Entidade, alvo: Entidade) {
       if (!q || distancia(p,q)>10 || !tiroLivre(s,ctx,p,q,j)) return;
       trilha.push(...linhaAte(p,q));
     }
+    if (avancar(j,'F56')) agendar(s,j,1200,56,j,0,4,{trilha});
     sinal(s,out,j,56,trilha);
     agendar(s,j,0,56,alvo,0,0,{tipo:'fio',trilha});
   }
@@ -161,6 +178,9 @@ export function passoGuardiao(c: Cena, j: Entidade) {
     const m = memoria(j);
     const rumo = String(Math.sign(j.rumoX)) + ',' + String(Math.sign(j.rumoY));
     if (m.rumo !== rumo) {
+      if (pernas==='F46' && m.rumo && emCombate(s,ctx,j) && avancar(j,'F46') && usar(j,'F46',s.tick)) {
+        for (const e of s.entidades) if (e.ia?.alvoId===j.id && e.arquetipo!=='boss' && distancia(e,j)<=4 && tiroLivre(s,ctx,j,e)) e.ia.alvoId=null;
+      }
       if (pernas === 'F46' && (m.passos ?? 0)>=5) m.botina = s.tick+ticksDe(2000);
       m.passos = 0;
       m.linhaReta = 0;
@@ -176,7 +196,7 @@ export function passoGuardiao(c: Cena, j: Entidade) {
     const m = memoria(j);
     const passos = m.rastro ?? [];
     if (passos.length>=8 && emCombate(s,ctx,j) && usar(j,'F50',s.tick)) {
-      const trilha = passos.slice(-3);
+      const trilha = passos.slice(desafio(j.bolsa,'F50').concluido?-5:-3);
       sinal(s,out,j,50,trilha);
       agendar(s,j,700,50,j,0,9,{trilha});
       delete m.rastro;
@@ -184,6 +204,11 @@ export function passoGuardiao(c: Cena, j: Entidade) {
   }
   if (obraVestida(ctx,eq.anel) === 'F55' && (j.guardia?.vento ?? 0)>s.tick && j.guardia?.alvoCura) {
     const a = buscarEntidade(s,j.guardia.alvoCura);
+    if (a && vivo(a) && distancia(j,a)<=1 && podeAjudar(j,a,ctx.modo) && desafio(j.bolsa,'F55').concluido) {
+      proteger(c,j,a,4);
+      proteger(c,j,j,4);
+      delete j.guardia.vento;
+    }
     if (a && vivo(a) && (a.x-j.x)*j.rumoX+(a.y-j.y)*j.rumoY>0) aplicarEfeito(s,ctx,j,construirEfeito('acelerado',{pct:15,duracaoMs:600}),j,null,out,false);
   }
   if (j.guardia) {
@@ -200,6 +225,35 @@ export function repouso(c: Cena) {
     const eq = j.bolsa.equipamento;
     if (eq.cabeca?.itemId.includes('sig_')) detectarMarcas(c,j);
     if (j.guardia) renovarCampos(c,j);
+    const g=j.guardia;
+    if (g && g.vida===j.geracao) {
+      if (g.estaca) {
+        const a=s.entidades.find(e=>e!==j && !!e.bolsa && vivo(e) && distancia(j,e)<=1 && podeAjudar(j,e,ctx.modo));
+        if (a && g.estaca>=s.tick) memoria(a).apoioEstaca=s.tick+ticksDe(3000);
+        delete g.estaca;
+      }
+      if (g.frontal && g.frontal<=s.tick) {
+        if (avancar(j,'F42')) {
+          const amigo=s.entidades.find(e=>e!==j && vivo(e) && distancia(j,e)<=1 && podeAjudar(j,e,ctx.modo));
+          if (amigo) proteger(c,j,amigo,6);
+        }
+        delete g.frontal;
+      }
+      if (g.aposCombate && !emCombate(s,ctx,j)) {
+        if (avancar(j,'F54')) {
+          const amigo=s.entidades.find(e=>e!==j && e.hp<e.hpMax && vivo(e) && distancia(j,e)<=5 && podeAjudar(j,e,ctx.modo) && tiroLivre(s,ctx,j,e));
+          if (amigo) proteger(c,j,amigo,7);
+        }
+        delete g.aposCombate;
+      }
+      if (g.elo && g.elo.ate<=s.tick) {
+        const a=buscarEntidade(s,g.elo.id);
+        if (a && a.geracao===g.elo.vida && vivo(a) && distancia(j,a)<=6 && podeAjudar(j,a,ctx.modo) && desafio(j.bolsa,'F59').concluido) {
+          for (const e of [j,a]) for (const ef of e.efeitos) if (ef.tipo==='resfriado' && ef.ateTick>s.tick) ef.ateTick=s.tick;
+        }
+        delete g.elo;
+      }
+    }
     if (j.guardia?.reserva) resolverReserva(c,j);
     if (j.guardia?.luz && j.guardia.luz.ate>s.tick && j.guardia.vida === j.geracao) {
       const alvo = buscarEntidade(s,j.guardia.luz.id);
@@ -220,9 +274,12 @@ export function repouso(c: Cena) {
     if (b && !j.efeitos.some(e => e.tipo === 'escudo' && e.valor>0 && e.ateTick>s.tick) && (s.entidades.some(e => e !== j && vivo(e) && distancia(j,e)<=1 && podeAjudar(j,e,ctx.modo)) ||
       s.objetos.some(o => o.tipo === 'fogueira' && distancia(j,o)<=1))) proteger(c,j,j,4);
     if (elmo) {
-      const inimigo = s.entidades.filter(e => e.ia && e.arquetipo !== 'boss' && (e.rumoX || e.rumoY) && distancia(j,e)<=6 &&
-        vivo(e) && podeFerir(j,e,ctx.modo) && tiroLivre(s,ctx,j,e)).sort((x,y) => distancia(j,x)-distancia(j,y))[0];
-      if (inimigo) sinal(s,out,j,37,[{x:j.x+Math.sign(inimigo.x-j.x),y:j.y+Math.sign(inimigo.y-j.y)}]);
+      const inimigos = s.entidades.filter(e => e.ia && e.arquetipo !== 'boss' && (e.rumoX || e.rumoY) && distancia(j,e)<=6 &&
+        vivo(e) && podeFerir(j,e,ctx.modo) && tiroLivre(s,ctx,j,e)).sort((x,y) => distancia(j,x)-distancia(j,y));
+      const alvo=inimigos[0]?.id;
+      if (alvo && alvo!==m.aproximacao) avancar(j,'F37');
+      m.aproximacao=alvo??'';
+      if (alvo) sinal(s,out,j,37,inimigos.slice(0,desafio(j.bolsa,'F37').concluido?2:1).map(e=>({x:j.x+Math.sign(e.x-j.x),y:j.y+Math.sign(e.y-j.y)})));
     }
   }
 }

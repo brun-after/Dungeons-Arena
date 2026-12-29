@@ -1,3 +1,5 @@
+import { memoria } from './memoria-obra';
+import { avancar } from '../progression/desafios-oficios';
 import { passosGravados, anelReage, aoRecuar } from './passivas-utilitarias';
 import { reagirDefesa } from './passivas-defesa';
 import { disparoDaObra, registrarAlma } from './vigia-forja';
@@ -66,9 +68,14 @@ function impacto(s: EstadoJogo, ctx: ContextoSimulacao, ev: Extract<EventoSimula
   const eq = j.bolsa?.equipamento;
   if (!eq) return;
   if (j.guardia?.couraca || eq.corpo?.itemId.includes('sig_') || eq.arma_secundaria?.itemId.includes('sig_')) reagirDefesa({s,ctx,out},j,a,ev);
+  if (ev.absorvidoEscudo && obraVestida(ctx,eq.amuleto)==='F58' && avancar(j,'F58')) {
+    const vizinho=s.entidades.find(e=>e!==j && vivo(e) && distancia(j,e)===1 && podeAjudar(j,e,ctx.modo));
+    if (vizinho) aplicarEfeito(s,ctx,vizinho,construirEfeito('escudo',{valor:4,duracaoMs:1800}),j,null,out);
+  }
   if (ev.absorvidoEscudo && obraVestida(ctx, eq.corpo) === 'F40'
     && !j.efeitos.some(f => f.ateTick > s.tick && REGISTRO_EFEITOS[f.tipo].escudo)
     && pronto(j, 'costura', s.tick, 8000)) {
+    if (avancar(j,'F40') && tiroLivre(s,ctx,j,a)) aplicarEfeito(s,ctx,a,construirEfeito('resfriado',{pct:14,duracaoMs:1800}),j,null,out);
     aplicarEfeito(s, ctx, j, construirEfeito('escudo', { valor: Math.max(1, Math.floor(ev.absorvidoEscudo / 2)), duracaoMs: 2000 }), j, null, out);
   }
   const mao = eq.arma_secundaria;
@@ -78,7 +85,10 @@ function impacto(s: EstadoJogo, ctx: ContextoSimulacao, ev: Extract<EventoSimula
   }
   if (obraVestida(ctx, mao) === 'F33' && !ev.costas && distancia(j, a) === 1 && naFrente(j, a) && pronto(j, 'moinho', s.tick, 8000)) {
     const { x, y } = a;
-    if (empurrar(s, ctx, a, j, 1)) anotarDeslocamento(out, s.tick, a, x, y, j, 'empurrao', ctx);
+    if (empurrar(s, ctx, a, j, 1)) {
+      anotarDeslocamento(out, s.tick, a, x, y, j, 'empurrao', ctx);
+      if (avancar(j,'F33')) memoria(j).anteparo={f:4,pontos:[{x,y}],ate:s.tick+ticksDe(1000),cargas:1,lenta:false};
+    }
   }
 }
 
@@ -92,6 +102,13 @@ function passo(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, out: EventoSi
   const eq = j.bolsa?.equipamento;
   if (!eq) return;
   if (grauDoSelo(eq.pernas?.itemId, 9)) reduzir(j, s.tick, 'sangrando', 300);
+  if (obraVestida(ctx,eq.capa)==='F52' && (j.recargasItens?.correio??0)>s.tick && (j.guardia?.chegada??0)<=s.tick) {
+    const aliado=s.entidades.find(e=>e!==j && vivo(e) && e.hp<e.hpMax && distancia(j,e)<=1 && podeAjudar(j,e,ctx.modo));
+    if (aliado) {
+      memoria(j).chegada=s.tick+ticksDe(4000);
+      if (avancar(j,'F52')) aplicarEfeito(s,ctx,aliado,construirEfeito('acelerado',{pct:20,duracaoMs:1300}),j,null,out);
+    }
+  }
   const correio = obraVestida(ctx, eq.capa) === 'F52' && (j.recargasItens?.correio ?? 0) <= s.tick;
   if (correio && s.entidades.some(a => a !== j && !!a.bolsa && vivo(a) && a.hp < a.hpMax && distancia(j, a) <= 4
     && (a.x - j.x) * j.rumoX + (a.y - j.y) * j.rumoY > 0 && podeAjudar(j, a, ctx.modo))) {
@@ -150,6 +167,10 @@ export function reacoesDasVestes(s: EstadoJogo, ctx: ContextoSimulacao, out: Eve
     } else if (ev.t === 'morreu' && ev.porId) {
       const j = buscarEntidade(s, ev.porId);
       if (j?.bolsa) registrarAlma(c,j,false);
+      if (j?.guardia?.luz?.id===ev.id && obraVestida(ctx,j.bolsa?.equipamento.arma_principal)==='F09' && (j.bolsa?.desafiosForja?.F09??0)>=20) {
+        const e=s.entidades.find(a=>a.ia && vivo(a) && a.invisivelAteTick<=s.tick && distancia(j,a)<=5 && podeFerir(j,a,ctx.modo) && tiroLivre(s,ctx,j,a));
+        if (e) j.guardia.luz={id:e.id,ate:s.tick+ticksDe(3000)};
+      }
       if (j?.bolsa?.equipamento.anel?.itemId.includes('sig_') && vivo(j)) {
         const morto=buscarEntidade(s,ev.id);
         if (morto) anelReage(c,j,morto,true);
@@ -160,7 +181,7 @@ export function reacoesDasVestes(s: EstadoJogo, ctx: ContextoSimulacao, out: Eve
           const local = { x: ev.x, y: ev.y };
           const familia = obra === 'F13' ? 6 : 14;
           sinal(s, out, j, familia, [local]);
-          agendar(s, j, 0, familia, local, obra === 'F13' ? 1 : 0, 0, { tipo: 'reliquia' });
+          agendar(s, j, 0, familia, local, obra === 'F13' ? 1 : 0, 0, { tipo: 'reliquia',obra });
         }
       }
       const grau = grauDoSelo(j?.bolsa?.equipamento.anel?.itemId, 4);

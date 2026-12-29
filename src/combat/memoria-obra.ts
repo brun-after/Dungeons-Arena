@@ -10,6 +10,16 @@ export type Cena = {s: EstadoJogo; ctx: ContextoSimulacao; out: EventoSimulacao[
 type Pegada = {x:number; y:number; alvo:string};
 export interface MemoriaDeObra {
   vida: number;
+  sequencia?:{tick:number;id:string;n:number};
+  estaca?:number;
+  apoioEstaca?:number;
+  aposCombate?:boolean;
+  aproximacao?:string;
+  focos?:readonly string[];
+  varreu?:boolean;
+  distracao?:string;
+  chegada?:number;
+  alternou?:boolean;
   marca?: Celula & { ate: number; fase: string; item: string };
   elo?: { id: string; vida: number; ate: number };
   rastro?: readonly Celula[];

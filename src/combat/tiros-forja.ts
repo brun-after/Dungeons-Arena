@@ -1,3 +1,4 @@
+import { avancar } from '../progression/desafios-oficios';
 import type { Celula } from '../core/comandos';
 import type { Projetil, EstadoJogo } from '../core/estado';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -51,6 +52,7 @@ export function bloquearTiro(c: Cena, defensores: Entidade[], p: Projetil, x: nu
     if (parede && parede.ate>s.tick && parede.cargas>0 && parede.pontos.some(q => q.x===x && q.y===y)) {
       if (parede.cargas === 1) delete m.parede;
       else m.parede = {...parede,cargas:parede.cargas-1};
+      avancar(j,'F36');
       sinal(s,out,j,36,[pos]);
       return j.id;
     }
@@ -59,6 +61,7 @@ export function bloquearTiro(c: Cena, defensores: Entidade[], p: Projetil, x: nu
       const dx = Number(dir.includes('E'))-Number(dir.includes('O'));
       const dy = Number(dir.includes('S'))-Number(dir.includes('N'));
       if (dx*p.dirX+dy*p.dirY>=0 || (x-j.x)*dx+(y-j.y)*dy<0) continue;
+      if (avancar(j,'F30')) m.anteparo={f:14,cargas:1,ate:s.tick+ticksDe(1200),pontos:[pos],lenta:false};
       delete m.lente;
       sinal(s,out,j,30,[pos]);
       return j.id;
@@ -76,12 +79,16 @@ export function armaDoTiro(ctx: ContextoSimulacao,j: Entidade | undefined,p: Pro
 export function tiroEmCampo(s: EstadoJogo,ctx: ContextoSimulacao,j: Entidade,obra: string,p: Projetil,x: number,y: number,out: EventoSimulacao[]) {
   if (p.ativouObra) return;
   if (obra === 'F17' && p.var?.fase==='volta' && ctx.modo.objetosDeFase) {
-    if (colherFragmento({s,ctx,out},j,x,y)) p.ativouObra=true;
+    if (colherFragmento({s,ctx,out},j,x,y)) {
+      p.coletasForja=(p.coletasForja??0)+1;
+      p.ativouObra=!avancar(j,'F17') || p.coletasForja>=2;
+    }
   } else if (obra==='F07') {
     const lua = j.guardia?.lua;
     if (!lua || lua.ate<=s.tick || lua.x!==x || lua.y!==y) return;
     p.ativouObra = true;
-    const fim = {x:x+Math.round(p.dirX*Math.min(4,p.restante)),y:y+Math.round(p.dirY*Math.min(4,p.restante))};
+    const alcance=avancar(j,'F07')?5:4;
+    const fim = {x:x+Math.round(p.dirX*Math.min(alcance,p.restante)),y:y+Math.round(p.dirY*Math.min(alcance,p.restante))};
     if (!tiroLivre(s,ctx,lua,fim,j)) return;
     for (const k of [-1,1]) {
       const meio = {x:x+Math.round(1.5*p.dirX+k*p.dirY),y:y+Math.round(1.5*p.dirY-k*p.dirX)};
@@ -102,6 +109,7 @@ export function rebater(c: Cena,j: Entidade,p: Projetil,antes: Celula) {
   p.y = antes.y;
   p.dirX = (alvo.x-p.x)/d;
   p.dirY = (alvo.y-p.y)/d;
+  p.desafioTiro='F18';
   p.restante = d;
   p.ativouObra = true;
   sinal(s,out,j,18,[antes,alvo]);

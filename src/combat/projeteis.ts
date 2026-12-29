@@ -1,3 +1,7 @@
+import { aplicarEfeito } from './efeitos';
+import { construirEfeito } from './registro-efeitos';
+import { podeFerir } from '../modos/relacao';
+import { avancar } from '../progression/desafios-oficios';
 import { armaDoTiro, bloquearTiro, defesaAtiva, guardarDisco, rebater, tiroEmCampo } from './tiros-forja';
 import { interceptarMarcial } from './guerreiro/campos';
 import { atravessarCampos, camposDeTiro, freioDoTiro } from './artifice/defesa';
@@ -197,7 +201,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       const sat = portador.guardia.satelite;
       if (sat.ate>estado.tick) {
         portador.guardia.satelite = {...sat,par:!sat.par};
-        if (sat.par) { p.x = sat.x; p.y = sat.y; p.restante = Math.min(4,p.restante); }
+        if (sat.par) { p.desafioTiro='F31'; p.x = sat.x; p.y = sat.y; p.restante = Math.min(4,p.restante); }
       }
     }
     const original = resolverHabilidade(ctx, p.chave);
@@ -291,6 +295,12 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       // Marco 24 (D-094): quem intercepta (Vigia, Investida de escudo) gasta uma carga e o projétil para nele.
       const escudo = alvo?.efeitos.find((f) => f.ateTick > estado.tick && f.valor > 0 && REGISTRO_EFEITOS[f.tipo].intercepta);
       if (alvo && escudo) {
+        if (alvo.invocacao) {
+          const j=buscarEntidade(estado,alvo.invocacao.donoId);
+          if (j?.guardia?.isca===alvo.id && j.guardia.distracao==='F53' && avancar(j,'F53')) {
+            j.guardia.anteparo={f:6,cargas:1,pontos:[{x:j.x,y:j.y}],ate:estado.tick+ticksDe(1000),lenta:false};
+          }
+        }
         interceptacao = { interceptadoPor: alvo.id, ...(escudo.habilidadeId && { defesa: escudo.habilidadeId }) };
         escudo.valor -= 1;
         if (escudo.valor <= 0) alvo.efeitos = alvo.efeitos.filter((f) => f !== escudo);
@@ -330,6 +340,10 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
           impactoDaPonta(estado, ctx, dono, alvo, p.pontaArqueiro, p.atingidos.length, saida, emAcao);
           aoAcertarTiro(estado, ctx, dono, alvo, p.pontaArqueiro, p.atingidos.length, saida);
           if (!p.pontaArqueiro.cheia && !p.pontaArqueiro.tiro && !seguePelaLinha(p.pontaArqueiro)) delete p.pontaArqueiro;
+        }
+        if (dono && p.desafioTiro && podeFerir(dono,alvo,ctx.modo)) {
+          if (avancar(dono,p.desafioTiro) && p.desafioTiro==='F18') aplicarEfeito(estado,ctx,alvo,construirEfeito('exposto',{pct:10,duracaoMs:2000}),dono,null,saida);
+          delete p.desafioTiro;
         }
         p.atingidos.push(alvo.id);
         if (p.espelhado !== undefined) seguirOEmpurrado(estado, p, alvo, onde);

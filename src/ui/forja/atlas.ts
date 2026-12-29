@@ -1,3 +1,4 @@
+import { desafio } from '../../progression/desafios-oficios';
 import type { Bolsa } from '../../entities/entidade';
 import { segredos, lembrada } from '../../progression/ligas';
 import { limites, obrasAtivas } from '../../progression/bigorna';
@@ -7,10 +8,16 @@ import { acao, elemento as el } from '../menu-acessivel';
 const romano = ['I', 'II', 'III', 'IV', 'V'];
 const normal = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
 type Ficha = { nome: string; grupo: string; slot?: number; linhas: string[] };
+function progresso(b:Bolsa,id:string) {
+  const d=desafio(b,id);
+  if (d.concluido) return 'Evolução desbloqueada';
+  const a=b.desafiosForja?.[id+'a']??0;
+  return id==='F19' || id==='F28' ? String(a)+'/10 e '+String(d.atual-a)+'/10' : 'Desafio · '+String(d.atual)+'/'+String(d.meta);
+}
 function paginas(b: Bolsa): Ficha[][] {
   const pecas = dados.pecas.map(p => ({
     nome: p.nome, grupo: (obrasAtivas.includes(p.id) ? 'Na bigorna · ' : 'Em preparação · ') + p.categoria + ' · ' + (romano[p.grau - 1] ?? '') + ' · ' + p.tipo + (p.recarga ? ' · ' + String(p.recarga) + ' s' : ''), slot: p.slot,
-    linhas: [p.efeito, p.visual, segredos.includes(p.id) && !lembrada(b,p.id) ? 'Técnica secreta · Experimente uma liga na bigorna.' : p.receita, dados.estacoes[p.estacao - 1]?.nome ?? 'Ferraria da vila', 'Evolução em preparação · ' + p.desafio + ' · ' + p.evolucao],
+    linhas: [p.efeito, p.visual, segredos.includes(p.id) && !lembrada(b,p.id) ? 'Técnica secreta · Experimente uma liga na bigorna.' : p.receita, dados.estacoes[p.estacao - 1]?.nome ?? 'Ferraria da vila', progresso(b,p.id) + ' · ' + p.desafio + ' · ' + p.evolucao],
   }));
   const familias = dados.familias.flatMap((f, i) => f.encantos.map((c, slot) => ({
     nome: c.nome, grupo: f.nome + ' · ' + (dados.slots[slot] ?? '') + ' · ' + (limites[slot]?.[i] ? 'Até grau ' + (romano[limites[slot][i] - 1] ?? '') : 'Em preparação'), slot,

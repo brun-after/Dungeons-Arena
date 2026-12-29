@@ -1,3 +1,4 @@
+import { avancar, desafio } from '../progression/desafios-oficios';
 import { memoria } from './memoria-obra';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -19,6 +20,9 @@ export interface PulsoDaForja {
   y: number;
   raio: number;
   dano: number;
+  obra?:string;
+  inicio?:number;
+  repetido?:boolean;
   alvo?: string;
   trilha?: Celula[];
   restante?: number;
@@ -32,7 +36,7 @@ export function sinal(s: EstadoJogo, out: EventoSimulacao[], j: Entidade, famili
   if (pontos.length) out.push({ t: 'poderItem', tick: s.tick, id: j.id, familia, x: j.x, y: j.y, pontos: pontos.slice(0, 6).map(ponto) });
 }
 
-export function agendar(s: EstadoJogo, j: Entidade, ms: number, familia: number, centro: Celula, raio: number, dano: number, extras?: Pick<PulsoDaForja,'tipo' | 'alvo' | 'trilha'>) {
+export function agendar(s: EstadoJogo, j: Entidade, ms: number, familia: number, centro: Celula, raio: number, dano: number, extras?: Pick<PulsoDaForja,'tipo' | 'alvo' | 'trilha' | 'obra' | 'inicio'>) {
   const fila = s.pulsosForja ??= [];
   if (fila.length >= 512) return;
   fila.push({ dono: j.id, tick: s.tick + ticksDe(ms), familia, x: centro.x, y: centro.y, raio, dano, ...extras });
@@ -49,6 +53,7 @@ export function processarPulsos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
     if (p.tipo === 'orvalho') {
       const e = s.entidades.find(a => a.bolsa && vivo(a) && a.x === p.x && a.y === p.y && podeAjudar(j,a,ctx.modo));
       if (e) {
+        avancar(j,'F25');
         memoria(e).gotas = s.tick+ticksDe(5000);
         sinal(s,out,e,13,[e]);
       } else {
@@ -73,6 +78,16 @@ export function processarPulsos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
           : construirEfeito('resfriado',{pct:25,duracaoMs:1600});
         aplicarEfeito(s,ctx,e,efeito,j,null,out);
         sinal(s,out,j,p.familia,[e]);
+        if (p.obra && avancar(j,p.obra)) {
+          if (p.obra==='F15') aplicarEfeito(s,ctx,e,construirEfeito('enraizado',{duracaoMs:600}),j,null,out);
+          if (p.obra==='F06') sinal(s,out,j,13,[e,j]);
+          if (p.obra==='F22') agendar(s,j,200,13,j,1,0,{tipo:'raiz'});
+          if (p.obra==='F05' && !p.repetido) {
+            p.repetido=true;
+            p.ocupantes=[...(p.ocupantes??[]),e.id];
+            break;
+          }
+        }
         atingiu = true;
         break;
       }
@@ -90,10 +105,11 @@ export function processarPulsos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
       const alvo = s.entidades.find(e => vivo(e) && !p.protegidos?.includes(e.id) && distancia(p,e) <= p.raio && podeAjudar(j,e,ctx.modo) && tiroLivre(s,ctx,p,e,j));
       if (alvo) {
         aplicarEfeito(s,ctx,alvo,construirEfeito('escudo',{ valor: 6, duracaoMs: 2000 }),j,null,out);
+        if (p.obra && !p.protegidos?.length) avancar(j,p.obra);
         p.protegidos = [...(p.protegidos ?? []), alvo.id];
         sinal(s,out,j,p.familia,[alvo]);
       }
-      if (!alvo || p.familia === 6) {
+      if (!alvo || (p.familia===6 && (!p.obra || desafio(j.bolsa,p.obra).concluido)) || (p.obra==='F29' && desafio(j.bolsa,'F29').concluido)) {
         p.restante = (p.restante ?? 16) - 1;
         if (p.restante > 0) { p.tick = s.tick + ticksDe(250); fila[n++] = p; }
       }
@@ -105,6 +121,7 @@ export function processarPulsos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
     if (p.tipo === 'volta' && (distancia(j, p) > 9 || !tiroLivre(s, ctx, p, j, j))) continue;
     const linha = p.tipo === 'volta' ? [ponto(p), ...linhaAte(p, j)] : p.trilha;
     sinal(s, out, j, p.familia, linha ?? [centro]);
+    let atingidos=0;
     let limite = 6;
     const elegiveis = p.tipo === 'espinho'
       ? s.entidades.filter(e => vivo(e) && podeFerir(j, e, ctx.modo) && distancia(centro,e) <= p.raio).sort((u,v) => distancia(centro,u) - distancia(centro,v))
@@ -116,6 +133,8 @@ export function processarPulsos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
       if (p.tipo === 'corrente' && (e.rumoX * (p.x - j.x) + e.rumoY * (p.y - j.y)) <= 0) continue;
       if (p.tipo === 'ponte' || p.tipo === 'corrente' || p.tipo === 'luz') {
         if (podeAjudar(j, e, ctx.modo)) {
+          if (p.familia===110 && e===j && avancar(j,'F10')) for (const b of j.efeitos) if (b.tipo==='resfriado' && b.ateTick>s.tick) b.ateTick=s.tick;
+          if (p.familia===34 && e!==j && avancar(j,'F34')) agendar(s,j,2600,5,p,0,0,{tipo:'ponte',...(linha && {trilha:linha})});
           const b = p.tipo === 'luz' ? construirEfeito('cura', { valor: 4 }) : construirEfeito('acelerado', { pct: 16, duracaoMs: 750 });
           aplicarEfeito(s, ctx, e, b, j, null, out);
           if (--limite <= 0) break;
@@ -124,6 +143,9 @@ export function processarPulsos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
         if (p.tipo === 'corrente' || p.tipo === 'ponte') continue;
       }
       if (j === e || !podeFerir(j, e, ctx.modo)) continue;
+      atingidos++;
+      if (p.obra==='F02' && avancar(j,'F02')) aplicarEfeito(s,ctx,e,construirEfeito('puxao',{valor:1}),j,null,out);
+      if (p.familia===50) avancar(j,'F50');
       if (p.dano) aplicarEfeito(s, ctx, e, construirEfeito('dano_direto', { valor: p.dano }), j, null, out);
       if (p.tipo === 'clima') {
         const efeito = p.familia === 0 ? construirEfeito('queimando', { valor: 2, duracaoMs: 2000 })
@@ -134,6 +156,28 @@ export function processarPulsos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
       if (p.tipo === 'borra') aplicarEfeito(s, ctx, e, construirEfeito('envenenado', { valor: 2, pct: 10, duracaoMs: 1800 }), j, null, out);
       if (p.familia === 15 || p.tipo === 'eco') aplicarEfeito(s, ctx, e, construirEfeito('resfriado', { pct: 18, duracaoMs: 1300 }), j, null, out);
       if (p.tipo === 'espinho' || --limite <= 0) break;
+    }
+    if (p.obra==='F04' && atingidos>=3 && avancar(j,'F04')) {
+      for (const ms of [500,1000,1500,2000]) agendar(s,j,ms,15,p,0,3);
+    }
+    if (p.obra==='F12') {
+      if (atingidos) avancar(j,'F12');
+      else if (desafio(j.bolsa,'F12').concluido && (p.restante??4)>0) {
+        p.restante=(p.restante??4)-1;
+        p.tick=s.tick+ticksDe(500);
+        fila[n++]=p;
+      }
+    }
+    if (p.obra==='F27' && atingidos>=2 && avancar(j,'F27')) agendar(s,j,200,3,p,2,2,{tipo:'borra'});
+    if (atingidos && p.inicio!==undefined && (p.obra==='F20' || p.obra==='F03' || p.obra==='F45')) {
+      const m=memoria(j);
+      const anterior=m.sequencia;
+      const pontos=(anterior && anterior.id===p.obra && anterior.tick===p.inicio ? anterior.n:0)+(p.obra==='F45'?atingidos:1);
+      const fim=p.obra==='F03'?2:3;
+      if (pontos>=fim && pontos-(p.obra==='F45'?atingidos:1)<fim) {
+        if (avancar(j,p.obra) && p.obra!=='F20') agendar(s,j,400,p.familia,p,1,4);
+      }
+      m.sequencia={tick:p.inicio,n:pontos,id:p.obra};
     }
   }
   fila.length = n;
@@ -162,14 +206,14 @@ export function soltarPoder(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, 
   const vizinhos = [-1,0,1].map(k => lados(centro,k)).filter(p => tiroLivre(s, ctx, j, p, j));
   switch (f) {
     case 103:
-      for (const p of vizinhos) agendar(s, j, 1000, f, p, 0, 6, { tipo: 'volta' });
+      for (const p of vizinhos) agendar(s, j, 1000, f, p, 0, 6, { tipo: 'volta',obra:'F03',inicio:s.tick });
       sinal(s, out, j, f, vizinhos);
       return true;
     case 110:
       for (let i = 0; i < 6; i++) agendar(s, j, i * 500, f, centro, 0, 0, { tipo: 'corrente', trilha });
       break;
     case 45:
-      for (const [i, p] of trilha.slice(0,4).entries()) agendar(s, j, 800 + i * 100, f, p, i < 2 ? 0 : 1, 5);
+      for (const [i, p] of trilha.slice(0,4).entries()) agendar(s, j, 800 + i * 100, f, p, i < 2 ? 0 : 1, 5,{obra:'F45',inicio:s.tick});
       break;
     case 4:
       for (let i = 0; i < 3; i++) agendar(s, j, i * 280, f, centro, 0, 5, { trilha });

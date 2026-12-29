@@ -1,3 +1,4 @@
+import { avancar, desafio } from '../progression/desafios-oficios';
 import type { Celula } from '../core/comandos';
 import { buscarEntidade } from '../core/estado';
 import { ticksDe } from '../core/tempo';
@@ -23,6 +24,7 @@ export function chamariz(c: Cena,j: Entidade,onde: Celula,ms: number,escudo: boo
   const eco = s.entidades[inicio];
   if (!eco?.invocacao) return false;
   memoria(j).isca = eco.id;
+  delete memoria(j).distracao;
   if (escudo) aplicarEfeito(s,ctx,eco,construirEfeito('intercepta',{valor:1,duracaoMs:ms}),j,null,out);
   sinal(s,out,j,6,[eco]);
   return true;
@@ -47,6 +49,7 @@ export function lancarCampo(c: Cena, j: Entidade, alvo: Entidade | undefined, f:
   } else if (f===36) {
     sinais = [-2,-1,0,1,2].map(k => lado(1,k)).filter(livre);
     if (!sinais.length) return false;
+    if (desafio(j.bolsa,'F36').concluido) sinais.push(...[lado(0,2),lado(0,-2)].filter(livre));
     m.parede = {pontos:sinais,ate:ate(4000),cargas:5};
   } else if (f===20) {
     const discos = m.discos?.filter(t => t>s.tick);
@@ -57,7 +60,8 @@ export function lancarCampo(c: Cena, j: Entidade, alvo: Entidade | undefined, f:
     for (let i=0;i<discos.length;i++) {
       const curva = lado(2,[1,-1,0][i] ?? 0);
       const trilha = livre(curva) && tiroLivre(s,ctx,curva,onde,j) ? [...linhaAte(j,curva),...linhaAte(curva,onde)] : linhaAte(j,onde);
-      agendar(s,j,160*(i+1),20,onde,0,7,{trilha});
+      agendar(s,j,160*(i+1),20,onde,0,7,{trilha,...(discos.length===3 && {obra:'F20',inicio:s.tick})});
+      if (desafio(j.bolsa,'F20').concluido) agendar(s,j,900+100*i,20,onde,0,3,{tipo:'volta'});
     }
     delete m.discos;
     sinais = [onde];
@@ -79,6 +83,8 @@ export function lancarCampo(c: Cena, j: Entidade, alvo: Entidade | undefined, f:
     const {x,y} = j;
     reposicionar(j,p.x,p.y);
     if (!chamariz(c,j,{x,y},3000,f===53)) { reposicionar(j,x,y); return false; }
+    m.distracao=f===53?'F53':'F23';
+    if (f===23 && desafio(j.bolsa,'F23').concluido) agendar(s,j,250,6,{x,y},0,5,{trilha:linhaAte({x,y},j)});
     anotarDeslocamento(out,s.tick,j,x,y,j,'avanco',ctx);
     sinais = [{x,y},p];
   } else return false;
@@ -121,7 +127,7 @@ export function renovarCampos(c: Cena,j: Entidade) {
   if (m.lente && m.lente<=s.tick) delete m.lente;
   if (m.parede && m.parede.ate<=s.tick) delete m.parede;
   if (m.viuva && s.tick>=m.viuva.em) {
-    chamariz(c,j,m.viuva,4000,false);
+    if (chamariz(c,j,m.viuva,4000,false)) m.distracao='F35';
     delete m.viuva;
   }
   if (m.isca) {
@@ -129,6 +135,9 @@ export function renovarCampos(c: Cena,j: Entidade) {
     if (!eco || !vivo(eco) || eco.invocacao?.donoId!==j.id) delete m.isca;
     else for (const e of s.entidades) {
       if (!e.ia || e.bolsa || e.invocacao || e.arquetipo==='boss' || !vivo(e) || distancia(e,eco)>4 || !podeFerir(e,eco,ctx.modo) || !tiroLivre(s,ctx,e,eco)) continue;
+      if (e.ia.alvoId!==eco.id && (m.distracao==='F23'||m.distracao==='F35')) {
+        if (avancar(j,m.distracao) && m.distracao==='F35') agendar(s,j,600,6,eco,1,3,{tipo:'vapor'});
+      }
       e.ia.alvoId = eco.id;
     }
   }
@@ -136,12 +145,23 @@ export function renovarCampos(c: Cena,j: Entidade) {
   if (!eq) return;
   if (m.parede && m.parede.ate>s.tick && m.parede.cargas>0) sinal(s,out,j,36,m.parede.pontos);
   if (m.lua && m.lua.ate>s.tick) sinal(s,out,j,107,[m.lua]);
+  if (m.satelite && m.satelite.ate<=s.tick) {
+    if (desafio(j.bolsa,'F31').concluido) agendar(s,j,0,14,j,0,0,{tipo:'reliquia'});
+    delete m.satelite;
+  }
   if (m.satelite && m.satelite.ate>s.tick) sinal(s,out,j,31,[m.satelite]);
   const farol = m.farol;
+  if (farol && farol.ate<=s.tick) {
+    if (desafio(j.bolsa,'F14').concluido) for (const a of s.entidades) {
+      if (a.ia && a.arquetipo!=='boss' && distancia(a,farol)<=2 && vivo(a) && podeFerir(j,a,ctx.modo) && tiroLivre(s,ctx,farol,a,j)) aplicarEfeito(s,ctx,a,construirEfeito('empurrao',{valor:1}),{id:j.id,x:farol.x,y:farol.y},null,out);
+    }
+    delete m.farol;
+  }
   if (farol && farol.ate>s.tick && obraVestida(ctx,eq.arma_principal)==='F14') {
     sinal(s,out,j,114,[farol]);
     for (const a of s.entidades) {
       if (vivo(a) && distancia(a,farol)<=1 && podeAjudar(j,a,ctx.modo) && tiroLivre(s,ctx,farol,a,j)) {
+        if (!a.efeitos.some(b=>b.tipo==='escudo' && b.ateTick>s.tick)) avancar(j,'F14');
         aplicarEfeito(s,ctx,a,construirEfeito('escudo',{valor:4,duracaoMs:900}),j,null,out,false);
       }
     }
