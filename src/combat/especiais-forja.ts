@@ -25,7 +25,7 @@ export function basicoEspecial(c: Cena, j: Entidade, a: Entidade, id: string, da
     reposicionar(j,onde.x,onde.y);
     anotarDeslocamento(out,s.tick,j,x,y,j,'avanco',ctx);
     if (avancar(j,'F21')) aplicarEfeito(s,ctx,a,construirEfeito('resfriado',{pct:14,duracaoMs:1500}),j,null,out);
-    sinal(s,out,j,5,[onde]);
+    sinal(s,out,j,21,[onde]);
   }
   if (id==='F24') {
     const pet = m.pet && m.pet.ate>s.tick && buscarEntidade(s,m.pet.alvo);
@@ -45,7 +45,7 @@ export function basicoEspecial(c: Cena, j: Entidade, a: Entidade, id: string, da
     m.pet = {alvo:lobo.id,ate:s.tick+ticksDe(4000)};
     delete m.cacada;
     if (avancar(j,'F24')) agendar(s,j,500,6,{x:a.x+Math.sign(a.x-j.x),y:a.y+Math.sign(a.y-j.y)},0,4);
-    sinal(s,out,j,6,[lobo]);
+    sinal(s,out,j,24,[lobo]);
   }
   if (id==='F25' && (j.recargasItens?.orvalho ?? 0)<=s.tick) {
     const p = [{x:a.x-1,y:a.y},{x:a.x+1,y:a.y},{x:a.x,y:a.y-1},{x:a.x,y:a.y+1}].find(q => livreParaDeslocamento(s,ctx,j,q.x,q.y) && tiroLivre(s,ctx,j,q,j));
@@ -53,7 +53,7 @@ export function basicoEspecial(c: Cena, j: Entidade, a: Entidade, id: string, da
     (j.recargasItens ??= {}).orvalho = s.tick+ticksDe(4000);
     agendar(s,j,0,13,p,0,0,{tipo:'orvalho'});
     if (desafio(j.bolsa,'F25').concluido) agendar(s,j,100,13,j,0,0,{tipo:'orvalho'});
-    sinal(s,out,j,13,[p]);
+    sinal(s,out,j,25,[p]);
   }
   if (id==='F27' && m.replica && m.replica.ate>s.tick) {
     if (distancia(j,m.replica)<=6 && tiroLivre(s,ctx,j,m.replica,j)) agendar(s,j,240,3,m.replica,1,Math.round(dano*0.5),{obra:'F27'});
@@ -71,7 +71,7 @@ export function basicoEspecial(c: Cena, j: Entidade, a: Entidade, id: string, da
         if (outro) {
           const tipo = fim==='queimando' || fim==='resfriado' || fim==='sangrando' ? fim : 'envenenado';
           aplicarEfeito(s,ctx,outro,construirEfeito(tipo,{duracaoMs:1600,valor:2,pct:12}),j,null,out);
-          sinal(s,out,j,3,[outro]);
+          sinal(s,out,j,28,[outro]);
         }
       }
       const mistura=new Set(m.residuos).size;

@@ -1,3 +1,4 @@
+import { arteDaObra } from '../arte-oficios';
 import { desafio } from '../../progression/desafios-oficios';
 import type { Bolsa } from '../../entities/entidade';
 import { segredos, lembrada } from '../../progression/ligas';
@@ -7,7 +8,7 @@ import { acao, elemento as el } from '../menu-acessivel';
 
 const romano = ['I', 'II', 'III', 'IV', 'V'];
 const normal = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
-type Ficha = { nome: string; grupo: string; slot?: number; linhas: string[] };
+type Ficha = { id?:string; nome: string; grupo: string; slot?: number; linhas: string[] };
 function progresso(b:Bolsa,id:string) {
   const d=desafio(b,id);
   if (d.concluido) return 'Evolução desbloqueada';
@@ -16,7 +17,7 @@ function progresso(b:Bolsa,id:string) {
 }
 function paginas(b: Bolsa): Ficha[][] {
   const pecas = dados.pecas.map(p => ({
-    nome: p.nome, grupo: (obrasAtivas.includes(p.id) ? 'Na bigorna · ' : 'Em preparação · ') + p.categoria + ' · ' + (romano[p.grau - 1] ?? '') + ' · ' + p.tipo + (p.recarga ? ' · ' + String(p.recarga) + ' s' : ''), slot: p.slot,
+    id:p.id, nome: p.nome, grupo: (obrasAtivas.includes(p.id) ? 'Na bigorna · ' : 'Em preparação · ') + p.categoria + ' · ' + (romano[p.grau - 1] ?? '') + ' · ' + p.tipo + (p.recarga ? ' · ' + String(p.recarga) + ' s' : ''), slot: p.slot,
     linhas: [p.efeito, p.visual, segredos.includes(p.id) && !lembrada(b,p.id) ? 'Técnica secreta · Experimente uma liga na bigorna.' : p.receita, dados.estacoes[p.estacao - 1]?.nome ?? 'Ferraria da vila', progresso(b,p.id) + ' · ' + p.desafio + ' · ' + p.evolucao],
   }));
   const familias = dados.familias.flatMap((f, i) => f.encantos.map((c, slot) => ({
@@ -57,6 +58,15 @@ export function atlas(pai: HTMLElement, b: Bolsa) {
     for (const f of lista.slice(0, quantidade)) {
       const card = el('details', 'oficio-filo');
       const cabecalho = el('summary', '', f.nome);
+      const arte=f.id && arteDaObra(f.id);
+      if (arte) {
+        const imagem=el('img','mini-obra');
+        imagem.alt='';
+        imagem.width=48;
+        imagem.height=48;
+        imagem.src=arte;
+        cabecalho.prepend(imagem);
+      }
       cabecalho.append(el('small', '', f.grupo));
       card.append(cabecalho);
       for (const linha of f.linhas) card.append(el('p', '', linha));
@@ -66,7 +76,7 @@ export function atlas(pai: HTMLElement, b: Bolsa) {
   };
   for (const campo of [busca, secao, slot]) campo.addEventListener('input', () => { desenhar(); });
   topo.append(secao, slot, busca);
-  pai.append(el('h3', 'subtitulo-modal', 'Catálogo da forja'), el('p', 'detalhe-item', 'Prévia das obras e poderes. A bancada indica quais já podem ser fabricados.'), topo, contador, grade);
+  pai.append(el('h3', 'subtitulo-modal', 'Catálogo da forja'), el('p', 'detalhe-item', 'Acompanhe a evolução de cada peça. Na bigorna, escolha uma peça da mochila para gravar ou substituir um encantamento.'), topo, contador, grade);
   desenhar();
   busca.focus();
 }

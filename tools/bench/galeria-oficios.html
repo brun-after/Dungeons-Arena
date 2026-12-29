@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficina • Galeria de teste</title>
+<style>
+body { background: #141618; color: #f1dfbd; margin: 0; }
+#galeria { position: fixed; inset: 0; padding: 12px; overflow: auto; font: 15px/1.45 system-ui; }
+#galeria main { max-width: 1080px; margin: auto; }
+#pecas { display:grid; grid-template-columns:repeat(auto-fit,minmax(82px,1fr)); gap:8px; }
+#pecas img { width: 76px; height:76px; display:block; margin:auto; }
+#pecas figure { background:linear-gradient(125deg,#2f3335,#12141a); border:1px solid #856843; border-radius:8px; margin:0; padding:3px; }
+#pecas figcaption { font-size:11px; text-align:center; color:#d5bc92; }
+#galeria .apoio-menu { margin:10px auto; }
+</style>
+<body>
+<div id="galeria"><main>
+<h2>Oficina de Filo</h2>
+<details open><summary>Obras exclusivas</summary><div id="pecas"></div></details>
+<div id="mesa"></div>
+<output id="mensagem"></output>
+<section id="catalogo"></section>
+</main></div>
+<script type="module">
+import '../../src/estilos.css';
+import '../../src/ui/profissoes.css';
+import { arteDaObra } from '../../src/ui/arte-oficios';
+import { atlas } from '../../src/ui/forja/atlas';
+import { bigorna } from '../../src/ui/forja/bigorna';
+import { painelDeProjetos } from '../../src/ui/forja/projetos';
+import { criarEstado } from '../../src/core/estado';
+import { criarJogador } from '../../src/entities/fabrica';
+import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../../tests/apoio/fases';
+import { novoObjeto } from '../../src/world/objeto-novo';
+import { anotar } from '../../src/progression/caderno-oficios';
+import { trabalharMetal } from '../../src/progression/bigorna';
+import dados from '../../src/data/obras-forja.json';
+const ctx=contexto(faseDeTexto(SALA_ABERTA));
+const estado=criarEstado({semente:7,faseId:'teste'});
+const j=criarJogador(CONTEUDO.classes.get('guerreiro'),'j',3,3,ctx.balance);
+estado.entidades.push(j);
+estado.objetos.push(novoObjeto('loja','loja',2,2));
+j.interacao={tipo:'loja',objetoId:'loja',ateTick:1000};
+const b=j.bolsa;
+b.ouro=200;
+b.mochila=['couro_de_troll','minerio_ferro','espada_curta','flor_de_fogo','pedra_runica'].map((itemId,i)=>({invId:'base'+i,itemId,qtd:i===1?2:1,ref:null}));
+for(const p of dados.pecas) {
+  const figura=document.createElement('figure');
+  const img=document.createElement('img');
+  img.src=arteDaObra(p.id);
+  img.alt=p.nome;
+  const legenda=document.createElement('figcaption');
+  legenda.textContent=p.id;
+  figura.title=p.nome;
+  figura.append(img,legenda);
+  document.getElementById('pecas').append(figura);
+}
+const mesa=document.getElementById('mesa');
+const selecao={aberta:false,base:''};
+function emitir(cmd){
+  const lista=[];
+  const ok=cmd.t==='caderno'?anotar(estado,ctx,j,cmd,lista):trabalharMetal(estado,ctx,j,cmd,lista);
+  document.getElementById('mensagem').textContent=(ok?'Concluído':'Recusado')+' · Ouro '+b.ouro+' · '+b.mochila.map(i=>CONTEUDO.itens.get(i.itemId)?.nome).join(', ');
+  desenhar();
+}
+function desenhar(){
+  mesa.replaceChildren();
+  painelDeProjetos(mesa,b,ctx,emitir);
+  bigorna(mesa,b,ctx,emitir,selecao);
+}
+atlas(document.getElementById('catalogo'),b);
+desenhar();
+document.getElementById('galeria').scrollTop=0;
+</script>
+</body>
+</html>

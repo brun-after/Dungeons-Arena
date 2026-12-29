@@ -1,3 +1,4 @@
+import { assinaturasDaForja } from './render/efeitos-oficios';
 // Benchmarks do cliente no navegador (marco 16, 15/10/2026, D-062, §5.6):
 //   ?bench=carga|padrao[&segundos=60][&qualidade=minimo|baixo|medio|alto]
 //     a cena roda com simulação local e bots (sem rede) e mede os quadros depois de 2 s de aquecimento: fps, p50,
@@ -64,7 +65,7 @@ interface Execucao {
 }
 
 /** Monta a cena e a roda; `aoQuadro` recebe a duração de cada quadro e as contagens. */
-async function rodarCena(raiz: HTMLElement, tipo: TipoBench, aoQuadro?: (dtMs: number, c: ReturnType<typeof contagens>) => void, forja?: { emitidos: number }): Promise<Execucao | null> {
+async function rodarCena(raiz: HTMLElement, tipo: TipoBench, aoQuadro?: (dtMs: number, c: ReturnType<typeof contagens>) => void, forja?: { emitidos: number; inicio:number }): Promise<Execucao | null> {
   const c = montarCenaBench(tipo, conteudoOficial());
   const { estado, ctx } = c;
   const cena = await montarCena({
@@ -81,7 +82,7 @@ async function rodarCena(raiz: HTMLElement, tipo: TipoBench, aoQuadro?: (dtMs: n
   const interp = new Interpolador();
   const eventos: EventoSimulacao[] = [];
   let iniciais = c.iniciais;
-  const familias = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,19,45,48,51,103,110];
+  const familias=assinaturasDaForja;
   let proximo = 0;
   let ultimo = performance.now();
   const parar = iniciarLaco({
@@ -102,7 +103,7 @@ async function rodarCena(raiz: HTMLElement, tipo: TipoBench, aoQuadro?: (dtMs: n
       if (forja && agora >= proximo) {
         const j = estado.entidades.find(e => e.id === c.idLocal);
         if (j) {
-          const familia = familias[forja.emitidos % familias.length] ?? 0;
+          const familia = familias[(forja.inicio+forja.emitidos) % familias.length] ?? 0;
           const lado = forja.emitidos % 2 ? 1 : -1;
           const pontos = Array.from({length:6}, (_,i) => ({x:j.x+(i+1)*lado, y:j.y+Math.round(Math.sin(i))}));
           cena.bus.emitir('poderItem',{ t:'poderItem',id:j.id,tick:estado.tick,x:j.x,y:j.y,familia,pontos });
@@ -200,7 +201,7 @@ export async function iniciarBench(raiz: HTMLElement, params: URLSearchParams): 
   let inicio: number | undefined;
   let memoriaInicial: number | null = null;
   let terminado = false;
-  const forja = params.get('forja') === '1' ? { emitidos: 0 } : undefined;
+  const forja = params.get('forja') === '1' ? { emitidos: 0, inicio:24*Math.max(0,['minimo','baixo','medio','alto','auto'].indexOf(qualidade??'')) } : undefined;
   const exec = await rodarCena(raiz, tipo, (dtMs, c) => {
     const agora = performance.now();
     inicio ??= agora;

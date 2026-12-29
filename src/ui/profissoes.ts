@@ -13,6 +13,8 @@ import { maestria, profissoesDisponiveis } from '../progression/profissoes';
 import { acao, elemento as el } from './menu-acessivel';
 import './profissoes.css';
 
+const selecoes = new WeakMap<(cmd: Comando) => void, { aberta: boolean; base: string }>();
+
 const titulos = ['Inexperiente', 'I · Aprendiz', 'II · Artesão', 'III · Especialista', 'IV · Mestre', 'V · Grão-Mestre'];
 const nomes = { ferraria: 'Ferraria', pocoes: 'Preparo de poções', transmutacao: 'Transmutação' };
 const dicas = {
@@ -80,7 +82,11 @@ export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void
           if (p && p.estacao === perto.numero) livro.append(el('p', '', p.nome + ' · Escolha uma base ' + nomeDaBase(p.grau) + ' sem engastes ou inscrições. ' + p.receita));
         }
       }
-      if (perto.distancia <= alcanceDaBigorna) bigorna(livro, b, local.ctx, local.emitir, { aberta: false, base: '' }, perto.numero);
+      if (perto.distancia <= alcanceDaBigorna) {
+        const selecao = selecoes.get(local.emitir) ?? { aberta: false, base: '' };
+        selecoes.set(local.emitir, selecao);
+        bigorna(livro, b, local.ctx, local.emitir, selecao, perto.numero);
+      }
     }
   }
   pai.append(livro);

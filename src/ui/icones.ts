@@ -1,3 +1,4 @@
+import { arteDaObra } from './arte-oficios';
 // Ícones na interface (ajuste de 16/10/2026, D-067): monta o SVG de um ícone do conjunto (data/icones.ts). A cor vem
 // do texto (`currentColor`), o tamanho do CSS (1em por padrão). Os desenhos são constantes do código, não entrada do
 // jogador; mesmo assim o id é conferido e um id desconhecido vira o ícone genérico.
@@ -69,6 +70,7 @@ const ilustracoes = import.meta.glob<string>('../assets/inventario/*.webp', { ea
 const ilustracao = (nome: string) => ilustracoes[`../assets/inventario/${nome}.webp`];
 const formas = import.meta.glob<string>('../assets/inventario/formas/*.webp', { eager:true, import:'default', query:'?url' });
 function ilustracaoEquipada(item: Item) {
+  if (item.obra) return arteDaObra(item.obra);
   const chave=desenhoEquipado(item);
   const [base]=chave.split('~');
   const estilo=estiloDoEquipamento(item);

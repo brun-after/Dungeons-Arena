@@ -596,7 +596,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
         if (mudou) {
           aplicarPreferencias();
           // Marco 26 (D-122): só a descida avisa; a volta é silenciosa.
-          if (PRESETS_QUALIDADE[mudou].particulas < PRESETS_QUALIDADE[antes].particulas) o.aviso(t('aviso.qualidadeReduzida'));
+          if (PRESETS_QUALIDADE[mudou].particulas < PRESETS_QUALIDADE[antes].particulas && !o.ui.querySelector('.aviso')) o.aviso(t('aviso.qualidadeReduzida'));
         }
       }
       const eu = estado.entidades.find((e) => e.id === idLocal);

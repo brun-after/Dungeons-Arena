@@ -12,7 +12,7 @@ import dados from '../../data/obras-forja.json';
 import { acao, elemento as el } from '../menu-acessivel';
 import { iconeDoItem } from '../icones';
 
-export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emitir: (cmd: Comando) => void, selecao: { aberta: boolean; base: string }, estacao = 0) {
+export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emitir: (cmd: Comando) => void, selecao: { aberta: boolean; base: string; busca?: string; disponiveis?: boolean }, estacao = 0) {
   const mesa = el('details', 'apoio-menu');
   const m = maestria(b, 'ferraria');
   mesa.append(el('summary', '', 'Bigorna · Ferraria nível ' + String(m.nivel)));
@@ -32,9 +32,36 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
   const grade = el('div', 'oficios-filo');
   const laboratorio = el('div');
   const gravuras = el('div','filtros-obras');
+  const busca = el('input');
+  busca.type = 'search';
+  busca.placeholder = 'Peça, efeito ou material';
+  busca.setAttribute('aria-label', 'Buscar na bigorna');
+  busca.value = selecao.busca ?? '';
+  const possiveis = el('input');
+  possiveis.type = 'checkbox';
+  possiveis.checked = !!selecao.disponiveis;
+  const rotulo = el('label');
+  rotulo.append(possiveis, 'Só disponíveis');
+  const vazio = el('p', '', 'Nenhuma receita corresponde aos filtros.');
+  const chave = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const opcoes: { card: HTMLElement; termos: string; disponivel: boolean }[] = [];
+  const filtrar = () => {
+    selecao.busca = busca.value;
+    selecao.disponiveis = possiveis.checked;
+    const termo = chave(busca.value.trim());
+    let total = 0;
+    for (const o of opcoes) {
+      o.card.hidden = (possiveis.checked && !o.disponivel) || !o.termos.includes(termo);
+      if (!o.card.hidden) total++;
+    }
+    vazio.hidden = total > 0 || !opcoes.length;
+  };
+  busca.oninput = filtrar;
+  possiveis.onchange = filtrar;
   let trocar = '';
   const mostrar = () => {
     grade.replaceChildren();
+    opcoes.length = 0;
     const base = escolha.selectedIndex ? escolha.value : null;
     laboratorio.replaceChildren();
     experimentar(laboratorio, b, ctx, emitir, selecao, estacao, base);
@@ -126,14 +153,17 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
         card.append(manual, el('small', '', 'O modo automático corrige sozinho. Se a têmpera manual falhar, você conserva o ouro e os materiais.'));
       }
       if (lembrada(b, obra)) card.append(el('small', '', 'Técnica aprendida · ' + pistas(obra)));
+      const termos = chave([obra, produto.nome, descricao, custo, f?.nome].join(' '));
+      opcoes.push({ card, termos, disponivel: !trava });
       grade.append(card);
     }
+    filtrar();
     if (!grade.childElementCount) grade.append(el('p', '', 'Esta peça atingiu o limite de gravações disponíveis.'));
   };
   escolha.addEventListener('change', () => { trocar = ''; selecao.base = escolha.selectedIndex ? escolha.value : ''; mostrar(); });
   const filtros = el('div', 'filtros-obras');
-  filtros.append(escolha);
-  mesa.append(filtros, gravuras, laboratorio, grade);
+  filtros.append(escolha, busca, rotulo);
+  mesa.append(filtros, gravuras, laboratorio, grade, vazio);
   mesa.addEventListener('toggle', () => { if (mesa.isConnected) selecao.aberta = mesa.open; if (mesa.open) mostrar(); });
   pai.append(mesa);
 }

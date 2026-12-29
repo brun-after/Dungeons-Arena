@@ -56,17 +56,17 @@ export function obraNoImpacto(c: Cena, id: string, a: Entidade, atual: Marca, an
       if (!ritmo || ritmo.item !== atual.item || ritmo.peca !== atual.peca || ritmo.passos < (id === 'F02' ? 3 : 6)) return;
       if (j.armas) delete j.armas.ritmo;
       if (id === 'F02') {
-        sinal(s,out,j,10,[a]);
+        sinal(s,out,j,102,[a]);
         agendar(s,j,1000,10,a,0,10,{tipo:'volta',obra:'F02'});
       } else {
-        sinal(s,out,j,13,[a]);
+        sinal(s,out,j,106,[a]);
         agendar(s,j,200,13,a,3,8,{tipo:'semente',obra:'F06'});
       }
       break;
     }
     case 'F04': {
       if (!contar(6)) {
-        if (atual.cargas === 5) sinal(s,out,j,15,[j]);
+        if (atual.cargas === 5) sinal(s,out,j,104,[j]);
         return;
       }
       let n = 0;
@@ -76,7 +76,7 @@ export function obraNoImpacto(c: Cena, id: string, a: Entidade, atual: Marca, an
         if (puxar(s,ctx,e,a,2)) anotarDeslocamento(out,s.tick,e,x,y,j,'puxao',ctx);
         if (++n === 6) break;
       }
-      sinal(s,out,j,15,[a]);
+      sinal(s,out,j,104,[a]);
       agendar(s,j,1000,15,a,3,17,{obra:'F04'});
       break;
     }
@@ -99,13 +99,13 @@ export function obraNoImpacto(c: Cena, id: string, a: Entidade, atual: Marca, an
       const trilha = caminho(c,origem,a).slice(1,-1);
       if (!trilha.length) return;
       const familia = id === 'F05' ? 5 : 6;
-      sinal(s,out,j,familia,trilha);
+      sinal(s,out,j,id==='F05'?105:115,trilha);
       agendar(s,j,0,familia,a,0,0,{ tipo:'fio',trilha,obra:id });
       break;
     }
     case 'F08': {
       const pontos = [...(antes?.estrelas ?? []), ponto(a)];
-      sinal(s,out,j,15,[a]);
+      sinal(s,out,j,108,[a]);
       if (pontos.length < 5) { atual.estrelas = pontos; return; }
       const distintos=new Set(pontos.map(p=>String(p.x)+','+String(p.y))).size;
       if (distintos>=3) avancar(j,'F08');
@@ -127,7 +127,7 @@ export function obraNoImpacto(c: Cena, id: string, a: Entidade, atual: Marca, an
       const trilha = [-1,0,1].map(k => ({x:a.x+dx-k*dy,y:a.y+dy+k*dx})).filter(q =>
         q.x >= 0 && q.y >= 0 && q.x < ctx.fase.largura && q.y < ctx.fase.altura && tiroLivre(s,ctx,a,q,j));
       if (!trilha.length) return;
-      sinal(s,out,j,13,trilha);
+      sinal(s,out,j,22,trilha);
       agendar(s,j,200,13,a,0,0,{tipo:'raiz',trilha,obra:'F22'});
       break;
     }
@@ -135,7 +135,7 @@ export function obraNoImpacto(c: Cena, id: string, a: Entidade, atual: Marca, an
       if (!contar(3)) return;
       const x = j.x - Math.sign(a.x-j.x)*2, y = j.y - Math.sign(a.y-j.y)*2;
       if (x < 0 || y < 0 || x >= ctx.fase.largura || y >= ctx.fase.altura) return;
-      sinal(s,out,j,14,[{x,y}]);
+      sinal(s,out,j,26,[{x,y}]);
       for (const e of s.entidades) {
         if (e !== j && vivo(e) && distancia(e,{x,y}) <= 1 && podeFerir(j,e,ctx.modo) && tiroLivre(s,ctx,j,e)) {
           if (avancar(j,'F26')) aplicarEfeito(s,ctx,j,construirEfeito('acelerado',{pct:16,duracaoMs:1600}),j,null,out);

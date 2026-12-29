@@ -198,6 +198,6 @@ export function ressoar(c: Cena,j: Entidade,a: Entidade,selos: Inscricao[],dano:
     }
     default: return;
   }
-  sinal(s,out,j,f,[a]);
+  sinal(s,out,j,400+i,[a]);
   (j.recargasItens ??= {}).ressonancia = s.tick+ticksDe(8000);
 }
