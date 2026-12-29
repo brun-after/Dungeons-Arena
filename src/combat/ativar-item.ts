@@ -1,3 +1,4 @@
+import { agendar, soltarPoder } from './pulsos-forja';
 import type { Entidade } from '../entities/entidade';
 import { vivo } from '../entities/entidade';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
@@ -14,7 +15,8 @@ import { ativasEquipadas } from '../progression/ativas-equipamento';
 const rumos: Record<NonNullable<Entidade['olhando']>, [number, number]> = {
   N: [0,-1], NE: [1,-1], E: [1,0], SE: [1,1], S: [0,1], SO: [-1,1], O: [-1,0], NO: [-1,-1],
 };
-const marcado = (e: Entidade, tipo: string, tick: number, origem: string) => e.efeitos.some(f => f.origemId === origem && f.tipo === tipo && f.ateTick > tick);
+const corresponde = (tipo: string, marca: string) => tipo === marca || (marca === 'resfriado' && tipo === 'congelado');
+const marcado = (e: Entidade, tipo: string, tick: number, origem: string) => e.efeitos.some(f => f.origemId === origem && corresponde(f.tipo, tipo) && f.ateTick > tick);
 const dist = (a: Entidade, b: Entidade) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 /** Só o id do poder cruza a rede. A direção, os alvos e a recarga são determinados pelo servidor. */
@@ -29,6 +31,11 @@ export function ativarItem(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, i
   const pontos: { x: number; y: number }[] = [];
   const x = j.x;
   const y = j.y;
+  if ((f >= 4 && f <= 15 && f !== 9) || f === 103 || f === 110 || f === 45) {
+    if (!soltarPoder(s, ctx, j, f, alvo, rumos[j.olhando ?? 'S'], out)) return false;
+    (j.recargasItens ??= {})[id] = s.tick + ticksDe(poder.recarga);
+    return true;
+  }
   if (f === 19) {
     if (!alvo || !candidatos.includes(alvo) || dist(j, alvo) > 5) return false;
     const pesado = alvo.arquetipo === 'boss' || (alvo.giganteAteTick ?? 0) > s.tick;
@@ -79,8 +86,9 @@ export function ativarItem(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, i
     const atingidos = new Set(alvos);
     for (const e of alvos) {
       pontos.push({ x: e.x, y: e.y });
-      e.efeitos = e.efeitos.filter(x => x.tipo !== marca || x.origemId !== j.id);
+      e.efeitos = e.efeitos.filter(x => !corresponde(x.tipo, marca) || x.origemId !== j.id);
       aplicarEfeito(s, ctx, e, construirEfeito('dano_direto', { valor: f === 2 ? 12 : 7 }), j, null, out);
+      if (f === 3) for (let i = 1; i <= 3; i++) agendar(s, j, i * 1000, f, e, 1, 0, { tipo: 'borra' });
       if (f === 9) aplicarEfeito(s, ctx, j, construirEfeito('cura', { valor: 4 }), j, null, out);
       if (f !== 3 && f !== 1) continue;
       for (const vizinho of candidatos) {

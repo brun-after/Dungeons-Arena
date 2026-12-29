@@ -326,7 +326,7 @@ export function lerComando(v: unknown): Comando | null {
     case 'exibirFerraria':
       return typeof v.exibir === 'boolean' ? { t: 'exibirFerraria', exibir: v.exibir } : null;
     case 'ativarItem':
-      return id(v.poder) && /^poder_[0-9]{1,2}$/.test(v.poder) ? { t: 'ativarItem', poder: v.poder } : null;
+      return id(v.poder) && /^poder_[0-9]{1,3}$/.test(v.poder) ? { t: 'ativarItem', poder: v.poder } : null;
     case 'trabalharMetal':
       return id(v.obra) && (v.base === null || id(v.base)) ? { t: 'trabalharMetal', obra: v.obra, base: v.base, ...(v.manual === true && { manual: true as const }) } : null;
     case 'forjarMolde':

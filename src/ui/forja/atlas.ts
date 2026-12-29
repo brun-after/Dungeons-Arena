@@ -1,3 +1,4 @@
+import { limites, obrasAtivas } from '../../progression/bigorna';
 import dados from '../../data/obras-forja.json';
 import { acao, elemento as el } from '../menu-acessivel';
 
@@ -6,14 +7,14 @@ const normal = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 type Ficha = { nome: string; grupo: string; slot?: number; linhas: string[] };
 function paginas(): Ficha[][] {
   const pecas = dados.pecas.map(p => ({
-    nome: p.nome, grupo: p.categoria + ' · ' + (romano[p.grau - 1] ?? '') + ' · ' + p.tipo + (p.recarga ? ' · ' + String(p.recarga) + ' s' : ''), slot: p.slot,
+    nome: p.nome, grupo: (obrasAtivas.includes(p.id) ? 'Na bigorna · ' : 'Em preparação · ') + p.categoria + ' · ' + (romano[p.grau - 1] ?? '') + ' · ' + p.tipo + (p.recarga ? ' · ' + String(p.recarga) + ' s' : ''), slot: p.slot,
     linhas: [p.efeito, p.visual, p.receita, dados.estacoes[p.estacao - 1]?.nome ?? 'Ferraria da vila', p.desafio + ' · ' + p.evolucao],
   }));
-  const familias = dados.familias.flatMap(f => f.encantos.map((c, slot) => ({
-    nome: c.nome, grupo: f.nome + ' · ' + (dados.slots[slot] ?? ''), slot,
+  const familias = dados.familias.flatMap((f, i) => f.encantos.map((c, slot) => ({
+    nome: c.nome, grupo: f.nome + ' · ' + (dados.slots[slot] ?? '') + ' · ' + (limites[slot]?.[i] ? 'Até grau ' + (romano[limites[slot][i] - 1] ?? '') : 'Em preparação'), slot,
     linhas: [...c.efeitos.map((texto, i) => (romano[i] ?? '') + ' · ' + texto), f.visual],
   })));
-  const pares = dados.ressonancias.map(r => ({ nome: r.nome, grupo: r.familias.join(' + '), linhas: [r.efeito] }));
+  const pares = dados.ressonancias.map((r, i) => ({ nome: r.nome, grupo: ([1, 15, 18, 37].includes(i) ? 'Na arma · ' : 'Em preparação · ') + r.familias.join(' + '), linhas: [r.efeito] }));
   const lugares = dados.estacoes.map(e => ({ nome: e.nome, grupo: e.lugar, linhas: [e.afinidades.join(' · '), e.desafio] }));
   return [pecas, familias, pares, lugares];
 }

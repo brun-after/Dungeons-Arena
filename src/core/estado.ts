@@ -357,6 +357,7 @@ export interface EstadoJogo {
   rituaisAtivos?: import('../combat/fusao/ritual-combate').RitualAtivo[];
   pactosDeSangue?: import('../combat/fusao/vinculos-extraordinarios').PactoDeSangue[];
   coroasDoInverno?: import('../combat/fusao/vinculos-extraordinarios').CoroaDoInverno[];
+  pulsosForja?: import('../combat/pulsos-forja').PulsoDaForja[];
   supernovas?: { donoId: string; acaoId: number; x: number; y: number; dano: number; tick: number }[];
   encantos?: import('../combat/mago').Encanto[];
   telecineses?: import('../combat/telecinese').Telecinese[];
@@ -476,6 +477,7 @@ export function clonarEstado(estado: EstadoJogo, copiar: (e: Entidade) => Entida
     ...(estado.rituaisAtivos && { rituaisAtivos: estado.rituaisAtivos.map(r => ({ ...r, ritual: { ...r.ritual } })) }),
     ...(estado.pactosDeSangue && { pactosDeSangue: estado.pactosDeSangue.map(p => ({ ...p })) }),
     ...(estado.coroasDoInverno && { coroasDoInverno: estado.coroasDoInverno.map(c => ({ ...c, atingidos: [...c.atingidos] })) }),
+    ...(estado.pulsosForja && { pulsosForja: estado.pulsosForja.map(p => ({ ...p, ...(p.trilha && { trilha: p.trilha.map(c => ({ ...c })) }) })) }),
     ...(estado.supernovas && { supernovas: estado.supernovas.map(s => ({ ...s })) }),
     ...(estado.fases ? { fases: estado.fases.map(x => ({ ...x, ...(x.pulso && { pulso: {
       ...x.pulso, fonte: { ...x.pulso.fonte }, ...(x.pulso.sinapse && { sinapse: { ...x.pulso.sinapse } }),
