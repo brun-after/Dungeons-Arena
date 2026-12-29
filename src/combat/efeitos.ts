@@ -214,6 +214,10 @@ function restaurar(alvo: Entidade, recurso: 'cura' | 'recurso', valor: number, p
     const antes = alvo.hp;
     const cura = Math.round((valor + (alvo.hpMax * pct) / 100) * multiplicadorCuraRecebida(alvo, tick));
     alvo.hp = Math.min(alvo.hpMax, alvo.hp + Math.max(0, cura));
+    const reserva = alvo.guardia?.reserva;
+    if (alvo.guardia && reserva?.id===13 && reserva.ate>tick && alvo.guardia.vida===alvo.geracao && antes+cura>alvo.hpMax) {
+      alvo.guardia.reserva={...reserva,valor:Math.min(10,reserva.valor+Math.ceil((antes+cura-alvo.hpMax)/3))};
+    }
     return alvo.hp - antes;
   }
   const antes = alvo.mana;
