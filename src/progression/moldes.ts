@@ -23,6 +23,7 @@ import type { Item } from './itens';
 import { lojaAberta } from './loja';
 
 export const PREFIXO_RECEITA = 'receita_';
+export const modeloRegistrado = (id:string) => 'aprendido_'+id;
 
 export interface ExigenciaDePeca {
   slot: Slot;
@@ -161,7 +162,8 @@ export function motivoDoMolde(estado: EstadoJogo, ctx: Ctx, e: Entidade, receita
   const bolsa = e.bolsa;
   if (!bolsa || !ferreiroAberto(estado, e)) return { motivo: 'loja_fechada' };
   const receita = bolsa.mochila.find((i) => i.invId === receitaInvId);
-  const molde = receita?.itemId.startsWith(PREFIXO_RECEITA) ? ctx.conteudo.moldes.get(receita.itemId.slice(PREFIXO_RECEITA.length)) : undefined;
+  const permanente = bolsa.projetosOficio?.moldes?.find(id=>modeloRegistrado(id)===receitaInvId);
+  const molde = permanente ? ctx.conteudo.moldes.get(permanente) : receita?.itemId.startsWith(PREFIXO_RECEITA) ? ctx.conteudo.moldes.get(receita.itemId.slice(PREFIXO_RECEITA.length)) : undefined;
   if (!molde) return { motivo: 'nao_encontrado' };
   const base = bolsa.mochila.find((i) => i.invId === baseInvId);
   if (!base || !atende(ctx, ctx.conteudo.itens.get(base.itemId), molde.base)) return { motivo: 'slot_invalido' };
@@ -174,6 +176,7 @@ export function motivoDoMolde(estado: EstadoJogo, ctx: Ctx, e: Entidade, receita
   if (molde.materiais.some((m) => quantidade(e, m.item) < m.qtd)) return { motivo: 'sem_material' };
   if (molde.runa && quantidade(e, `runa_${molde.runa}`) < 1) return { motivo: 'sem_material' };
   const resultado = resultadoDoMolde(ctx, molde, base.itemId);
+  if (resultado && semEngastes(resultado).materiais.length < semEngastes(base.itemId).materiais.length+molde.resultado.engastes.length) return {motivo:'slot_invalido'};
   if (!resultado) return { motivo: 'nao_encontrado' };
   return { molde, base, segunda, resultado };
 }
@@ -191,7 +194,7 @@ export function forjarMolde(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
   if (m.segunda) bolsa.mochila = bolsa.mochila.filter((i) => i !== m.segunda);
   for (const x of m.molde.materiais) gastarItem(e, x.item, x.qtd);
   if (m.molde.runa) gastarItem(e, `runa_${m.molde.runa}`, 1);
-  gastarItem(e, `${PREFIXO_RECEITA}${m.molde.id}`, 1);
+  if (!bolsa.projetosOficio?.moldes?.includes(m.molde.id)) gastarItem(e, PREFIXO_RECEITA+m.molde.id,1);
   bolsa.ouro -= m.molde.ouro;
   concluirTrabalho(bolsa, 'ferraria', m.molde.id, m.molde.grau);
   saida.push({ t: 'forjou', tick: estado.tick, id: e.id, receita: m.molde.id, itemId: m.resultado });

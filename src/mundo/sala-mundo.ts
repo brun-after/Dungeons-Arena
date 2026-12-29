@@ -1,3 +1,4 @@
+import { consultarDeposito } from '../progression/caderno-oficios';
 import { soltarResgates } from './resgate-saque';
 import { conferirBancas, andarMercadoresDeSaida, partirMercador } from './partida-mercador';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
@@ -263,6 +264,7 @@ export class SalaMundo extends SalaDeSaidas {
       const p = this.presencas.get(s.entidadeId);
       if (!e || !p) continue;
       this.conferirVilas(s, e, p);
+      if (e.bolsa?.projetosOficio?.meta && this.estado.tick%ticksDe(1000)===0) consultarDeposito(this.ctx,e.bolsa,p.ficha.banco.itens);
       this.conferirSono(e);
       if (e.nascimentoNoPortao && (Math.hypot(e.px - e.nascimentoNoPortao.x, e.py - e.nascimentoNoPortao.y) > 10 || this.eventosDoTick.some(ev => (ev.t === 'impacto' && ev.fonteId === e.id && ev.alvoId !== e.id) || (ev.t === 'acaoIniciada' && ev.atorId === e.id && ev.alvoId !== null && ev.alvoId !== e.id && resolverHabilidade(this.ctx, ev.chave)?.politicaAlvo === 'hostil')))) delete e.nascimentoNoPortao;
       if (this.estado.tick % CONFERIR_EVENTO_TICKS === 0 && !e.morto) this.pedraDaAbertura(e, p.ficha);
@@ -434,7 +436,6 @@ export class SalaMundo extends SalaDeSaidas {
     const andar = this.ctx.fase.andar; // Marco 56 (D-209): o andar vai junto, e o lugar é o da masmorra (sem o andar).
     return { lugar: idBaseDoLugar(this.lugar), nome: this.nomeDoLugar(), perigo: this.lugar.tipo === 'regiao' ? this.lugar.regiao.perigo : 'dungeon', pvp: this.ctx.modo.fogoAmigo, ...(andar && andar.total > 1 && { andar: { ...andar } }) };
   }
-
   protected override trocar(s: Sessao, p: Presenca, destino: string, chegada: Celula | null, instancia: string | null): void {
     if (this.despedidos.has(s.sessaoId) || this.pendencias.some((x) => x.tipo === 'trocar' && x.sessaoId === s.sessaoId)) return;
     this.pendencias.push(pendenciaDeTroca(this.estado, buscarEntidade(this.estado, s.entidadeId), { identidade: p.identidade, sessaoId: s.sessaoId, ficha: p.ficha, destino, chegada, instancia })); // D-169
@@ -443,14 +444,12 @@ export class SalaMundo extends SalaDeSaidas {
     const alcance = this.ctx.balance.economia.alcanceInteracao;
     return this.estado.objetos.some((o) => o.tipo === tipo && Math.max(Math.abs(o.x - e.x), Math.abs(o.y - e.y)) <= alcance);
   }
-
   protected regiaoAtual(e?: { x: number; y: number }): RegiaoDoMundo | null {
     if (this.lugar.tipo === 'regiao') return this.lugar.regiao;
     if (this.lugar.tipo === 'mundo') return e ? this.regiaoDe(e) : null;
     const id = this.lugar.tipo === 'masmorra' ? this.lugar.masmorra.id : this.lugar.covil.id;
     return estruturaDoDestino(this.reino, id)?.regiao ?? null;
   }
-
   custoDoPortal(alvo: RegiaoDoMundo, e?: { x: number; y: number }): number {
     const aqui = this.regiaoAtual(e);
     const distancia = aqui ? Math.max(Math.abs(aqui.gx - alvo.gx), Math.abs(aqui.gy - alvo.gy)) : 1;
@@ -460,7 +459,6 @@ export class SalaMundo extends SalaDeSaidas {
   protected sessaoDaEntidade(id: EntidadeId): Sessao | undefined {
     return [...this.sessoes.values()].find((s) => s.entidadeId === id);
   }
-
   /** Os pedidos dos objetos (save, portal, porta, quadro), o dano no chefe do covil e a morte dele. */
   private lerEventos(): void {
     for (const ev of this.eventosDoTick) {
@@ -477,7 +475,6 @@ export class SalaMundo extends SalaDeSaidas {
     }
     this.registrarAcampamentosDoTick(); // Marco 44 (15/11/2026, D-178): a fogueira acesa vai para a ficha do dono
   }
-
   private atenderPedido(entidadeId: EntidadeId, tipo: string, ref: string, objetoId?: string): void {
     const s = this.sessaoDaEntidade(entidadeId);
     const p = this.presencas.get(entidadeId);
@@ -522,7 +519,6 @@ export class SalaMundo extends SalaDeSaidas {
       else if (ref === 'mercado') this.acaoDeMercado(s, e, p, { a: 'mercado', op: 'listar', pagina: 0, busca: '' });
     }
   }
-
   /** Morto fora de dungeon: o túmulo já ficou; ao renascer, a sessão vai para a vila salva (se não for aqui). */
   private conferirMorte(s: Sessao, e: Entidade, p: Presenca): boolean {
     if (e.morto) {

@@ -1,3 +1,4 @@
+import { recuperar } from '../../progression/caderno-oficios';
 import { experimentar } from './ligas';
 import { lembrada, pistas } from '../../progression/ligas';
 import { nomeDaBase } from '../../progression/estacoes';
@@ -41,6 +42,21 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
     const peca = entrada && itens.get(entrada.itemId);
     const linha = peca ? linhaDaPeca(peca) : -1;
     gravuras.replaceChildren();
+    const retorno=entrada && !estacao && recuperar(ctx,entrada);
+    if (retorno && peca) {
+      const antes=entrada.itemId;
+      const descricao=String(retorno.qtd)+' × '+(itens.get(retorno.item)?.nome??retorno.item);
+      const desmontar=acao('Desmontar · recuperar '+descricao,'desmontar-obra',()=>{
+        if (desmontar.dataset.confirmar!=='sim') {
+          desmontar.textContent='Destruir '+peca.nome+' e receber '+descricao;
+          desmontar.dataset.confirmar='sim';
+          return;
+        }
+        desmontar.disabled=true;
+        emitir({t:'caderno',op:'desmontar',id:entrada.invId,antes});
+      });
+      gravuras.append(desmontar);
+    }
     if (peca?.inscricoes?.length) {
       const selos = el('select','objetivo-obra');
       selos.setAttribute('aria-label', 'Inscrição a substituir');

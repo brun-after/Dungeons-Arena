@@ -1,3 +1,4 @@
+import { anotar, consultarDeposito, faltam, objetivo, lerCaderno } from '../../src/progression/caderno-oficios';
 // Marco 51 (21/11/2026, D-197): a forja aprofundada. Os engastes (1 a 3, pela raridade e pelo nível) vivem no id `en_`,
 // como o `fu_`; os conjuntos de elemento, dimensão e o par instável mudam os efeitos; a receita é loot, parte de uma
 // peça pronta e só vale com o ferreiro aberto; engastar e extrair custam ouro, e o material extraído volta às vezes.
@@ -147,5 +148,60 @@ describe('engastar e extrair no ferreiro (D-197)', () => {
     expect(lerComando({ t: 'forjarMolde', receita: 'r', base: 'e', segunda: null })).toEqual({ t: 'forjarMolde', receita: 'r', base: 'e', segunda: null });
     expect(lerComando({ t: 'engastar', peca: 'e', material: 'm' })).toEqual({ t: 'engastar', peca: 'e', material: 'm' });
     expect(lerComando({ t: 'extrair', peca: 'e', indice: 5 })).toBeNull();
+  });
+});
+
+describe('Caderno de ofícios',()=>{
+  it('registra uma única cópia, preserva a excedente e cobra os outros ingredientes',()=>{
+    const {b,j,por,estado,saida}=ferreiro();
+    por('r','receita_lamina_de_cinzas',2);
+    por('e','espada_curta');
+    por('m','escama_ignea');
+    const cmd={t:'caderno',op:'registrar',id:'r',antes:'receita_lamina_de_cinzas'} as const;
+    expect(lerComando(cmd)).toEqual(cmd);
+    expect(lerComando({...cmd,antes:undefined})).toBeNull();
+    expect(forjarMolde(estado,ctx,j,'aprendido_lamina_de_cinzas','e',null,saida)).toBe(false);
+    expect(anotar(estado,ctx,j,cmd,saida)).toBe(true);
+    expect(anotar(estado,ctx,j,cmd,saida)).toBe(false);
+    const salvo=b.projetosOficio;
+    delete b.projetosOficio;
+    lerCaderno(ctx,b,salvo);
+    expect(forjarMolde(estado,ctx,j,'aprendido_lamina_de_cinzas','e',null,saida)).toBe(true);
+    expect(b.ouro).toBe(4880);
+    expect(b.mochila.find(i=>i.invId==='r')?.qtd).toBe(1);
+    expect(b.mochila.some(i=>i.invId==='m')).toBe(false);
+  });
+  it('impede que o molde consuma um engaste sem espaço',()=>{
+    const {b,j,por,estado,saida}=ferreiro();
+    por('r','receita_lamina_de_cinzas');
+    por('e','en_po_de_sonho__espada_curta');
+    por('m','escama_ignea');
+    expect(forjarMolde(estado,ctx,j,'r','e',null,saida)).toBe(false);
+    expect(b.ouro).toBe(5000);
+    expect(b.mochila).toHaveLength(3);
+  });
+  it('separa o que retirar do banco do que obter e troca de objetivo sem mover insumos',()=>{
+    const {b,j,por,estado,saida}=ferreiro();
+    const id='ervas_pocao_vida';
+    por('m','erva_curativa');
+    const banco=[{itemId:'erva_curativa',invId:'b',qtd:1,ref:null}];
+    for (const op of ['favorita','seguir'] as const) expect(anotar(estado,ctx,j,{t:'caderno',op,id},saida)).toBe(true);
+    consultarDeposito(ctx,b,banco);
+    expect(faltam(b,obter(objetivo(ctx,b,id)))).toMatchObject([{total:3,obter:1,retirar:1}]);
+    expect(banco[0]?.qtd).toBe(1);
+    expect(anotar(estado,ctx,j,{t:'caderno',op:'seguir',id:'F01'},saida)).toBe(true);
+    expect(b.projetosOficio).toEqual({meta:'F01',favoritas:[id]});
+    expect(anotar(estado,ctx,j,{t:'caderno',op:'seguir',id:'F13'},saida)).toBe(false);
+  });
+  it('desmonta somente a obra da mochila confirmada, sem afetar ouro ou entregar XP',()=>{
+    const {b,j,por,estado,saida}=ferreiro();
+    por('a','obra_f01');
+    const cmd={t:'caderno',op:'desmontar',id:'a',antes:'obra_f01'} as const;
+    expect(anotar(estado,ctx,j,{...cmd,antes:'obra_f02'},saida)).toBe(false);
+    expect(anotar(estado,ctx,j,cmd,saida)).toBe(true);
+    expect(anotar(estado,ctx,j,cmd,saida)).toBe(false);
+    expect(b.mochila).toMatchObject([{itemId:'minerio_ferro',qtd:1}]);
+    expect(b.ouro).toBe(5000);
+    expect(b.profissoes).toBeUndefined();
   });
 });
