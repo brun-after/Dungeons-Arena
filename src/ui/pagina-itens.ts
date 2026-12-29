@@ -1,3 +1,4 @@
+import { SLOTS_DE_EQUIPAMENTO } from '../modos/modo';
 import type { Entidade } from '../entities/entidade';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Comando } from '../core/comandos';
@@ -26,17 +27,23 @@ export function paginaDeItens(barra: HTMLElement, ctx: ContextoSimulacao, emitir
     pagina.hidden = !valor;
   };
   trocar.addEventListener('click', () => { exibir(!itens); });
+  const ultimos = SLOTS_DE_EQUIPAMENTO.map(() => '');
   let ultimo = '';
   let proximo = 0;
   let botoes: { b: HTMLButtonElement; texto: HTMLElement; id: string; nome: string }[] = [];
   return (j: Entidade, tick: number) => {
     if (tick < proximo && proximo - tick < 10) return;
     proximo = tick + Math.max(1, Math.floor(100 / DT_MS));
-    if (!ultimo && !j.bolsa?.equipamento.arma_principal?.itemId.includes('sig_') && !j.bolsa?.equipamento.arma_secundaria?.itemId.includes('sig_')) return;
-    const poderes = ativasEquipadas(j, ctx);
-    const chave = poderes.map(p => p.id + ':' + p.item.id).join(',');
-    if (chave !== ultimo || (poderes.length && trocar.parentElement !== barra)) {
-      ultimo = chave;
+    const eq = j.bolsa?.equipamento;
+    let mudou = !!ultimo && trocar.parentElement !== barra;
+    for (let i = 0; i < SLOTS_DE_EQUIPAMENTO.length; i++) {
+      const slot = SLOTS_DE_EQUIPAMENTO[i];
+      const id = slot ? eq?.[slot]?.itemId ?? '' : '';
+      if (ultimos[i] !== id) { ultimos[i] = id; mudou = true; }
+    }
+    if (mudou) {
+      const poderes = ativasEquipadas(j, ctx);
+      ultimo = poderes[0]?.id ?? '';
       const manter = itens && poderes.length > 0;
       if (!poderes.length) {
         exibir(false);
@@ -51,6 +58,7 @@ export function paginaDeItens(barra: HTMLElement, ctx: ContextoSimulacao, emitir
         b.type = 'button';
         b.className = 'botao-habilidade poder-item';
         const texto = document.createElement('span');
+        texto.textContent = nome;
         b.dataset.posicao = String(indice);
         b.style.setProperty('--angulo', String(180 + indice * 40) + 'deg');
         b.title = nome + ' · ' + item.nome;

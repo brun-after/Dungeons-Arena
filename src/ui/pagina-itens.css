@@ -10,3 +10,5 @@ body.toque-arco.toque .barra-habilidades .alternar-ativas { top: -113px; left: -
 .poder-item > :first-child { width: 72%; height: 72%; margin-top: -18%; object-fit: contain; }
 .ativas-equipamento .poder-item > span:last-child { inset: auto -4px -4px; padding: 2px 0; font-size: 10px; line-height: 1.05; font-weight: 600; }
 .ativas-equipamento .poder-item:disabled > span:last-child { font-size: 13px; }
+.poder-item > span:last-child { text-wrap: balance; }
+body.toque .ativas-equipamento .poder-item > span:last-child { max-height: 25px; overflow: hidden; }

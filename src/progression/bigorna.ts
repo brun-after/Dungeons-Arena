@@ -1,3 +1,7 @@
+import { emCombate } from './buffs';
+import { alcanceDaBigorna, bancadaMaisProxima, raridadeDaBase } from './estacoes';
+import { idEngastado, semEngastes } from './engaste';
+import { tiroLivre } from '../combat/linha-de-tiro';
 import { aleatorio } from '../core/rng';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -9,7 +13,7 @@ import { ferreiroAberto } from './moldes';
 import { chaveObra, custoDaObra, idInscrito, linhaDaPeca, obras, suporte } from './obras-forja';
 import { chanceProfissional, concluirTrabalho, maestria } from './profissoes';
 
-export const obrasAtivas = ['F01', 'F33', 'F40', 'F47', 'F52'];
+export const obrasAtivas = ['F01', 'F33', 'F40', 'F47', 'F52', 'F19', 'F48', 'F51'];
 export const selosDeArma = [0, 1, 2, 3, 9];
 const limites: Record<number, number>[] = [
   Object.fromEntries(selosDeArma.map(n => [n, 5])),
@@ -22,9 +26,15 @@ type Plano = { item: string; ouro: number; grau: number; materiais: Map<string, 
 export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano | null {
   const materiais = new Map<string, number>();
   const somar = (id: string, n: number) => { materiais.set(id, (materiais.get(id) ?? 0) + n); };
-  if (obrasAtivas.includes(pedido.obra) && !pedido.base) {
+  if (obrasAtivas.includes(pedido.obra)) {
     const p = obras.get(pedido.obra);
     if (!p) return null;
+    const raridade = raridadeDaBase(p.grau);
+    if (raridade) {
+      const inv = b.mochila.find(i => i.invId === pedido.base && i.ref === null && i.qtd === 1);
+      const base = inv && ctx.conteudo.itens.get(inv.itemId);
+      if (!base || base.tipo !== 'equipamento' || base.raridade !== raridade || base.obra || base.inscricoes || semEngastes(base.id).materiais.length) return null;
+    } else if (pedido.base !== null) return null;
     somar(p.ingrediente, p.grau >= 4 ? 2 : 1);
     somar(suporte[p.grau - 1] ?? '', p.grau + 1);
     return { item: chaveObra(p.id), grau: p.grau, ouro: custoDaObra[p.grau - 1] ?? 0, materiais };
@@ -42,7 +52,9 @@ export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano 
   const grau = (marcas[pos]?.grau ?? 0) + 1;
   if (grau > (limites[linha]?.[familia] ?? 0) || grau > (pos === 0 ? 5 : 2)) return null;
   marcas[pos === -1 ? marcas.length : pos] = { familia, grau };
-  const item = idInscrito(p.baseInscrita ?? p.id, marcas);
+  const livres = semEngastes(p.id);
+  const inscrita = idInscrito(p.baseInscrita ?? livres.base, marcas);
+  const item = livres.materiais.length ? idEngastado(livres.materiais, inscrita) : inscrita;
   if (!ctx.conteudo.itens.has(item)) return null;
   somar(f.material, grau);
   somar('pedra_runica', grau);
@@ -61,7 +73,14 @@ export function impedimento(b: Bolsa, p: Plano): MotivoItem | null {
 export function trabalharMetal(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, pedido: Projeto, saida: EventoSimulacao[]): boolean {
   const b = j.bolsa;
   const erro = (m: MotivoItem) => { recusarItem(j, m, estado.tick, saida); return false; };
-  if (!b || !vivo(j) || !ferreiroAberto(estado, j)) return erro('loja_fechada');
+  if (!b || !vivo(j)) return erro('loja_fechada');
+  const exigida = obras.get(pedido.obra)?.estacao;
+  if (exigida || !ferreiroAberto(estado, j)) {
+    if (ctx.modo.id !== 'mundo' || j.interacao || j.acao) return erro('loja_fechada');
+    const bancada = bancadaMaisProxima(estado, j);
+    if (!bancada || bancada.distancia > alcanceDaBigorna || (exigida && exigida !== bancada.numero) || !tiroLivre(estado, ctx, j, bancada)) return erro('nada_perto');
+    if (emCombate(estado, ctx, j)) return erro('em_perigo');
+  }
   const p = plano(b, ctx, pedido);
   const item = p && ctx.conteudo.itens.get(p.item);
   if (!p || !item) return erro('nao_encontrado');

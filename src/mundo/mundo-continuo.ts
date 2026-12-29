@@ -88,7 +88,8 @@ export function* etapasDoMundoContinuo(conteudo: Conteudo, reino: Reino, modoBas
   let errante = 0;
   for (const { ex, area, regiaoId } of emOrdemCanonica(reino, partes)) {
     const deslocado: ExteriorGerado = { ...ex, pontos: ex.pontos.map((p) => moverPonto(p, area)), rotas: ex.rotas.map((rota) => rota.map((c) => moverNoAtlas(c, area))) };
-    for (const o of objetosDoExterior(territorioDoLugar(reino, regiaoId), deslocado)) {
+    const chegada = ex.fase.spawns[0];
+    for (const o of objetosDoExterior(territorioDoLugar(reino, regiaoId), deslocado, chegada && moverNoAtlas(chegada, area))) {
       estado.objetos.push({ ...o, objetoId: o.objetoId.startsWith('errante-') ? `errante-${String(errante++)}` : `${regiaoId}:${o.objetoId}` });
     }
   }
