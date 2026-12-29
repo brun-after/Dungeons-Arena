@@ -190,7 +190,9 @@ export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao
     if (!entrada || !item) return recusa('nao_encontrado');
     if (estudar && item.tipo !== 'livro') return recusa('nao_consumivel');
     if (item.id === 'livro_transmutado' || item.id === 'formula_transmutada') {
-      if (!entrada.ref || !lerPublicacao(estado, e, ctx, entrada.ref, item.id === 'livro_transmutado', saida)) return recusa('ja_conhece');
+      if (!entrada.ref) return recusa('nao_consumivel');
+      const motivo = lerPublicacao(estado, e, ctx, entrada.ref, item.id === 'livro_transmutado', saida);
+      if (motivo) return recusa(motivo);
       if (--entrada.qtd <= 0) bolsa.mochila.splice(indice, 1);
       saida.push({ t: 'usouItem', tick, id: e.id, itemId: item.id, hp: 0, mana: 0 });
       return OK;

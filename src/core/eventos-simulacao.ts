@@ -84,6 +84,8 @@ export type MotivoItem =
   /** Marco 24 (D-094): livro de skill de outra classe. */
   | 'outra_classe'
   /** Marco 18 (D-070): a forja pede material que falta. */
+  | 'livro_ferida'
+  | 'livro_ponto'
   | 'ajuste_metal'
   | 'ajuste_pocao'
   | 'mistura_invalida'

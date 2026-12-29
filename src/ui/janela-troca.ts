@@ -1,3 +1,4 @@
+import { nomeDaEntrada } from './nome-do-item';
 // A janela da troca direta do Mundo (25/11/2026, D-205; antes, dentro de mundo-social.ts, marco 30). Agora parece
 // dois inventários frente a frente: à esquerda a sua oferta, à direita a do outro, cada uma com as casas da troca
 // (`mundo.troca.maxItens`) e o ouro embaixo; a sua mochila fica abaixo para pôr itens com um clique. Cada mudança vai
@@ -109,13 +110,14 @@ export function criarJanelaTroca(o: OpcoesDaTroca): JanelaDaTroca {
     o.enviar({ a: 'troca', op: 'oferecer', itens: [...minha].map(([invId, qtd]) => ({ invId, qtd })), ouro, cobra });
   };
 
-  const casa = (itemId: string | null, qtd: number, acao?: () => void, rotuloAcao?: string): HTMLElement => {
+  const casa = (itemId: string | null, qtd: number, acao?: () => void, rotuloAcao?: string, ref?: string | null): HTMLElement => {
     const c = el('div', itemId ? 'casa-troca' : 'casa-troca vazia');
     if (!itemId) return c;
     const item = itemDe(itemId);
-    c.append(iconeDoItem(item, itemId), el('span', 'nome-casa', item?.nome ?? itemId));
+    const nome = nomeDaEntrada(o.ctx, { itemId, ref: ref ?? null });
+    c.append(iconeDoItem(item, itemId), el('span', 'nome-casa', nome));
     if (qtd > 1) c.append(el('span', 'qtd-casa', `×${String(qtd)}`));
-    c.title = item?.nome ?? itemId;
+    c.title = nome;
     if (acao && rotuloAcao) {
       const x = botao('×', acao, false, 'tirar-casa');
       x.setAttribute('aria-label', rotuloAcao);
@@ -124,11 +126,11 @@ export function criarJanelaTroca(o: OpcoesDaTroca): JanelaDaTroca {
     return c;
   };
 
-  const casas = (pilhas: { itemId: string; qtd: number; tirar?: () => void }[]): HTMLElement => {
+  const casas = (pilhas: { itemId: string; qtd: number; ref?: string | null; tirar?: () => void }[]): HTMLElement => {
     const g = el('div', 'casas-troca');
     for (let i = 0; i < regras.maxItens; i++) {
       const pl = pilhas[i];
-      g.append(pl ? casa(pl.itemId, pl.qtd, pl.tirar, t('mundo.troca.tirar')) : casa(null, 0));
+      g.append(pl ? casa(pl.itemId, pl.qtd, pl.tirar, t('mundo.troca.tirar'), pl.ref) : casa(null, 0));
     }
     return g;
   };
@@ -164,7 +166,7 @@ export function criarJanelaTroca(o: OpcoesDaTroca): JanelaDaTroca {
     const mochila = eu?.bolsa?.mochila ?? [];
     col.append(casas([...minha].flatMap(([invId, qtd]) => {
       const m = mochila.find((x) => x.invId === invId);
-      return m ? [{ itemId: m.itemId, qtd, tirar: () => { minha.delete(invId); enviarOferta(a.minha.ouro, a.minha.cobra); redesenhar(); } }] : [];
+      return m ? [{ itemId: m.itemId, ref: m.ref, qtd, tirar: () => { minha.delete(invId); enviarOferta(a.minha.ouro, a.minha.cobra); redesenhar(); } }] : [];
     })));
     const meuOuro = eu?.bolsa?.ouro ?? 0;
     const ouro = el('div', 'ouro-troca');
@@ -199,6 +201,7 @@ export function criarJanelaTroca(o: OpcoesDaTroca): JanelaDaTroca {
     const cab = el('header', 'cabeca-coluna');
     cab.append(el('h3', 'subtitulo-modal', t('mundo.troca.dele', { nome: a.com })), selo(a.confirmou));
     col.append(cab, casas(a.dele.itens));
+    for (const p of a.dele.itens) if (p.ref) col.append(el('p','detalhe-item',nomeDaEntrada(o.ctx,p)));
     const ouro = el('div', 'ouro-troca');
     if (a.dele.ouro > 0) {
       // Pondo menos do que eu cobro, é uma contraproposta.
@@ -240,7 +243,7 @@ export function criarJanelaTroca(o: OpcoesDaTroca): JanelaDaTroca {
       }, !posta && cheia, posta ? 'item-mochila-troca posto' : 'item-mochila-troca'), `por-${i.invId}`);
       b.append(iconeDoItem(item, i.itemId));
       if (i.qtd > 1) b.append(el('span', 'qtd-casa', `×${String(i.qtd)}`));
-      const nome = item?.nome ?? i.itemId;
+      const nome = nomeDaEntrada(o.ctx, i);
       b.title = posta ? t('mundo.troca.tirarNome', { nome }) : t('mundo.troca.porNome', { nome });
       b.setAttribute('aria-label', b.title);
       b.setAttribute('aria-pressed', String(posta));

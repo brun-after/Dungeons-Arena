@@ -30,6 +30,8 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
   if (selecao.base && b.mochila.some(i => i.invId === selecao.base)) escolha.value = selecao.base;
   const grade = el('div', 'oficios-filo');
   const laboratorio = el('div');
+  const gravuras = el('div','filtros-obras');
+  let trocar = '';
   const mostrar = () => {
     grade.replaceChildren();
     const base = escolha.selectedIndex ? escolha.value : null;
@@ -38,12 +40,31 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
     const entrada = b.mochila.find(i => i.invId === base);
     const peca = entrada && itens.get(entrada.itemId);
     const linha = peca ? linhaDaPeca(peca) : -1;
+    gravuras.replaceChildren();
+    if (peca?.inscricoes?.length) {
+      const selos = el('select','objetivo-obra');
+      selos.setAttribute('aria-label', 'Inscrição a substituir');
+      const manter = el('option','','Aprimorar ou adicionar inscrição');
+      manter.value = '';
+      selos.append(manter);
+      for (const [i, gravura] of peca.inscricoes.entries()) {
+        const nome = dados.familias[gravura.familia]?.nome ?? '';
+        const vaga = i ? 'secundária ' + String(i) : 'principal';
+        const opcao = el('option','', 'Substituir ' + vaga + ' · ' + nome + ' ' + String(gravura.grau));
+        opcao.value = String(gravura.familia);
+        opcao.selected = trocar === opcao.value;
+        selos.append(opcao);
+      }
+      selos.onchange = () => { trocar = selos.value; mostrar(); };
+      gravuras.append(selos);
+    }
+    const troca = trocar && peca ? { sai: Number(trocar), antes: peca.id } : undefined;
     const projetos = base ? familiasDaPeca(linha).map(n => 'selo_' + String(n)) : obrasAtivas.filter(id => !dados.pecas.find(p => p.id === id)?.estacao);
     if (estacao && base) {
       for (const p of dados.pecas) if (p.estacao === estacao && obrasAtivas.includes(p.id)) projetos.unshift(p.id);
     }
     for (const obra of projetos) {
-      const pedido = { obra, base };
+      const pedido = { obra, base, ...(troca && { troca }) };
       const p = plano(b, ctx, pedido);
       if (!p) continue;
       const produto = itens.get(p.item);
@@ -54,7 +75,7 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
       const trava = impedimento(b, p);
       const custo = [...p.materiais].map(([id, q]) => String(q) + '× ' + (itens.get(id)?.nome ?? id)).join(' + ');
       const transformar = !!base && obra.startsWith('F');
-      const ac = acao(transformar ? 'Reforjar' : base ? 'Gravar' : 'Forjar', 'bigorna-' + obra, () => {
+      const ac = acao(troca ? 'Substituir' : transformar ? 'Reforjar' : base ? 'Gravar' : 'Forjar', 'bigorna-' + obra, () => {
         emitir({ t: 'trabalharMetal', ...pedido });
       });
       const f = base && !transformar ? dados.familias[Number(obra.slice(5))] : null;
@@ -71,7 +92,17 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
         alerta.append(confirmar, ' Consumir ' + peca.nome + ' como base ' + nomeDaBase(p.grau) + '. A peça original será substituída.');
         card.insertBefore(alerta, ac);
       }
-      if (!trava && !transformar) {
+      if (troca && peca) {
+        const confirmar = el('input');
+        confirmar.type = 'checkbox';
+        const alerta = el('label');
+        alerta.append(confirmar, ' Substituir a inscrição de ' + (dados.familias[troca.sai]?.nome ?? '') + '. O novo encanto começa no grau I. O anterior será perdido.');
+        ac.disabled = true;
+        confirmar.onchange = () => { ac.disabled = !!trava || !confirmar.checked; };
+        card.insertBefore(el('p', '', 'Antes · ' + peca.nome), ac);
+        card.insertBefore(alerta, ac);
+      }
+      if (!trava && !transformar && !troca) {
         const ajuste = b.ajusteMetal === p.item + ':' + (base ?? '');
         const chance = chanceProfissional(b, 'ferraria', p.grau);
         const texto = ajuste ? 'Corrigir a têmpera · 100%' : 'Têmpera manual · ' + String(chance) + '%';
@@ -83,10 +114,10 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
     }
     if (!grade.childElementCount) grade.append(el('p', '', 'Esta peça atingiu o limite de gravações disponíveis.'));
   };
-  escolha.addEventListener('change', () => { selecao.base = escolha.selectedIndex ? escolha.value : ''; mostrar(); });
+  escolha.addEventListener('change', () => { trocar = ''; selecao.base = escolha.selectedIndex ? escolha.value : ''; mostrar(); });
   const filtros = el('div', 'filtros-obras');
   filtros.append(escolha);
-  mesa.append(filtros, laboratorio, grade);
+  mesa.append(filtros, gravuras, laboratorio, grade);
   mesa.addEventListener('toggle', () => { if (mesa.isConnected) selecao.aberta = mesa.open; if (mesa.open) mostrar(); });
   pai.append(mesa);
 }

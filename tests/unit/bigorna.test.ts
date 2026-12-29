@@ -39,6 +39,30 @@ function cena() {
 }
 
 describe('Bigorna', () => {
+  it('troca uma inscrição confirmada sem consumir outra vaga nem repetir a troca', () => {
+    const { s, j, b, out } = cena();
+    const inicial = [{ familia: 0, grau: 5 }, { familia: 1, grau: 2 }, { familia: 2, grau: 1 }];
+    const antes = idInscrito('obra_f04', inicial);
+    b.mochila = [{ invId: 'a', itemId: antes, qtd: 1, ref: null }];
+    expect(plano(b,ctx,{ obra: 'selo_3', base: 'a' })).toBeNull();
+    for (const [i,gravura] of inicial.entries()) {
+      const pedido = { obra: 'selo_3', base: 'a', troca: { sai: gravura.familia, antes } };
+      const p = plano(b,ctx,pedido);
+      if (!p) throw Error();
+      const resultado = inicial.slice();
+      resultado[i] = { familia: 3, grau: 1 };
+      expect(CONTEUDO.itens.get(p.item)?.inscricoes).toEqual(resultado);
+      const cmd = { t: 'trabalharMetal', ...pedido };
+      expect(lerComando(cmd)).toEqual(cmd);
+      expect(lerComando({ ...cmd, troca: true })).toBeNull();
+      expect(plano(b,ctx,{ ...pedido, obra: 'selo_0' })).toBeNull();
+      if (i !== 2) continue;
+      for (const [itemId,qtd] of p.materiais) b.mochila.push({ invId: itemId, itemId, qtd, ref: null });
+      expect(trabalharMetal(s,ctx,j,pedido,out)).toBe(true);
+      expect(b.mochila[0]?.itemId).toBe(p.item);
+      expect(plano(b,ctx,pedido)).toBeNull();
+    }
+  });
   it('separa a experiência de uma receita secreta, valida o método e permite repetir depois', () => {
     for (const [obra,componente,passos] of [['F13','osso_antigo','022'],['F29','minerio_cobre','130']] as const) {
       const { b, j, s, out } = cena();

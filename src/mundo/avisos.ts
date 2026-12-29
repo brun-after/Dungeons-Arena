@@ -81,6 +81,7 @@ export type MotivoDoMundo =
 
 /** Uma pilha vista por quem não é o dono (a troca e o mercado): o item e a quantidade. */
 export interface PilhaVista {
+  ref?: string;
   itemId: string;
   qtd: number;
 }
@@ -106,6 +107,7 @@ export interface MembroVisto {
 }
 
 export interface AnuncioVisto {
+  ref?: string;
   id: string;
   itemId: string;
   qtd: number;

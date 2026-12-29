@@ -1,6 +1,6 @@
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
-import type { EventoSimulacao } from '../core/eventos-simulacao';
+import type { EventoSimulacao, MotivoItem } from '../core/eventos-simulacao';
 import { vivo, type Bolsa, type Entidade } from '../entities/entidade';
 import { formulaDaFusao, idDaFusao, lerIdDaFusao, materiaisDaReceita, raridadeDaFusao } from '../combat/fusao/receita';
 import { definicaoDe } from '../combat/compilar-habilidade';
@@ -59,23 +59,27 @@ export function publicar(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao
   saida.push({ t: 'publicacao', tick: estado.tick, id: e.id, itemId: item.id });
 }
 
-export function lerPublicacao(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, ref: string, livro: boolean, saida: EventoSimulacao[]): boolean {
+export function lerPublicacao(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, ref: string, livro: boolean, saida: EventoSimulacao[]): MotivoItem | null {
   const b = e.bolsa;
   const f = formulaDaFusao(ref);
-  if (!f || !b || ctx.modo.id !== 'mundo' || !definicaoDe(ctx, ref) || emCombate(estado, ctx, e)) return false;
+  if (!f || !b || ctx.modo.id !== 'mundo' || !definicaoDe(ctx, ref)) return 'nao_consumivel';
+  if (!vivo(e) || emCombate(estado, ctx, e)) return 'em_perigo';
   const registro = b.caderno?.[f] ?? {};
   if (!livro) {
-    if (registro.registrada || registro.propria) return false;
+    if (registro.registrada || registro.propria) return 'receita_conhecida';
     (b.caderno ??= {})[f] = { ...registro, registrada: true };
-    return true;
+    return null;
   }
   const conhecida = mesmaFormulaConhecida(b, ref);
-  if (b.feridas?.[ref] || (conhecida && b.feridas?.[conhecida]) || b.estudo || b.conhecidas.some(h => h.id === ref) || e.nivel < nivelParaRank(ctx, ref, 1)) return false;
-  if (conhecida ? raridadeDaFusao(conhecida) <= raridadeDaFusao(ref) : b.pontosHabilidade < 1) return false;
+  if (b.feridas?.[ref] || (conhecida && b.feridas?.[conhecida])) return 'livro_ferida';
+  if (b.estudo) return 'estudando';
+  if (b.conhecidas.some(h => h.id === ref) || (conhecida && raridadeDaFusao(conhecida) <= raridadeDaFusao(ref))) return 'ja_conhece';
+  if (e.nivel < nivelParaRank(ctx, ref, 1)) return 'nivel_insuficiente';
+  if (!conhecida && b.pontosHabilidade < 1) return 'livro_ponto';
   const totalTicks = ticksDeEstudo(ctx, e, ref);
   if (!conhecida) b.pontosHabilidade--;
   (b.caderno ??= {})[f] = { ...registro, lida: true };
   b.estudo = { id: ref, totalTicks, restanteTicks: totalTicks, aceleracoes: 0, velocidade12: 12, fracao12: 0 };
   saida.push({ t: 'estudoIniciado', tick: estado.tick, id: e.id, habilidadeId: ref, totalTicks });
-  return true;
+  return null;
 }

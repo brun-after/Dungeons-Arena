@@ -16,7 +16,7 @@ const nomes = { ferraria: 'Ferraria', pocoes: 'Preparo de poções', transmutaca
 const dicas = {
   ferraria: 'Vá à ferraria da vila. Fabrique equipamentos, use moldes ou faça fusões elementais.',
   pocoes: 'Reúna três ervas curativas e prepare uma poção de vida fora de combate.',
-  transmutacao: 'Combine habilidades e materiais. Conclua o estudo e alcance 100% de compreensão para ganhar mais experiência.',
+  transmutacao: 'A chance depende da compreensão e da Inteligência. Na falha, as runas são gastas e as habilidades usadas ficam feridas. O grau II libera a escrita de receitas e o III, livros de criações próprias com 100% de compreensão.',
 };
 
 export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void, magias: () => void, marcar: (valor: boolean) => void,
