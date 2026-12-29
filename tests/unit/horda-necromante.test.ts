@@ -80,7 +80,7 @@ describe('Comando da horda', () => {
     const shift = { t: 'movimentoClasse', botao: 0 } as const;
     passo({ t: 'possuir', alvo: morto.id });
     const cargas = structuredClone(j.movimentoClasse?.cargas);
-    passo({ t: 'movimentoClasse', botao: 1 });
+    passo({ t: 'movimentoClasse', botao: 2 });
     expect(j.posseId).toBe(morto.id);
     for (const alvo of [servo, ultimo, morto]) {
       passo(shift);
@@ -92,8 +92,29 @@ describe('Comando da horda', () => {
     morto.hp = 0;
     passo(shift);
     expect(j.posseId).toBe(ultimo.id);
+    passo({ t: 'movimentoClasse', botao: 1 });
+    expect(j.posseId).toBeUndefined();
     expect(j.movimentoClasse?.cargas).toEqual(cargas);
     expect(eventos.some(e => e.t === 'deslocado' && e.id === j.id)).toBe(false);
+  });
+
+  it('coleta ouro e itens pela invocação e confere a distância do saque manual a partir dela', () => {
+    const { j, morto, estado, eventos, passo, ctx } = partida(true);
+    const bolsa = obter(j.bolsa);
+    const ouro = bolsa.ouro;
+    posicionar(morto, j.x + ctx.balance.coletaLoot.raioPegar + 2, j.y);
+    estado.objetos.push(
+      novoObjeto('corpo', 'item', j.x, j.y, { itemId: 'minerio_ferro', valor: 7 }),
+      novoObjeto('moedas', 'ouro', morto.x, morto.y, { valor: 42 }),
+      novoObjeto('auto', 'item', morto.x, morto.y, { itemId: 'minerio_ferro', valor: 2 }),
+      novoObjeto('manual', 'item', morto.x + 1, morto.y, { itemId: 'minerio_ferro', valor: 3 }),
+    );
+    passo({ t: 'possuir', alvo: morto.id });
+    expect(bolsa.ouro).toBe(ouro + 42);
+    passo({ t: 'pegarLoot', objetoId: 'corpo' }, { t: 'pegarLoot', objetoId: 'manual' });
+    expect(estado.objetos.map(o => o.objetoId)).toEqual(['corpo']);
+    expect(bolsa.mochila.find(m => m.itemId === 'minerio_ferro')?.qtd).toBe(5);
+    expect(eventos.filter(ev => ev.t === 'coletou').map(ev => ev.id)).toEqual([j.id, j.id, j.id]);
   });
 
   it('a morte em posse deixa uma única lápide do dono com equipamento, mochila anterior e loot da posse', () => {

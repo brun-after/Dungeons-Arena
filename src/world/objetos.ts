@@ -5,6 +5,7 @@
 // Marco 9A (14/10/2026): ouro (vai para a bolsa), loot com quantidade e os interagíveis (baú e loja),
 // que não são coletados ao pisar: abrem pelo comando `interagir` (world/interacao.ts).
 
+import { origemDoSaque } from '../combat/posse';
 import { inicioDaVolta } from './reconstrucao';
 import { chaoAVista } from './geografia';
 import { TIPOS_DO_MUNDO } from '../mundo/objetos-mundo';
@@ -70,12 +71,18 @@ export function coletarObjetos(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     if (!o.aguardaSaidaDe) continue;
     const dono = estado.entidades.find((e) => e.id === o.aguardaSaidaDe);
     // A coleta usa x/y (passo concluído), não a reserva de combate que muda no meio do passo.
-    if (!dono || dono.x !== o.x || dono.y !== o.y) delete o.aguardaSaidaDe;
+    const origem = dono && origemDoSaque(estado, dono);
+    if (!origem || origem.x !== o.x || origem.y !== o.y) delete o.aguardaSaidaDe;
   }
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
     // Marco 61 (D-223): o falcão do Aventureiro, que recolhia para o dono, saiu.
     if (!coletor(e)) continue;
-    const o = estado.objetos.find((x) => x.x === e.x && x.y === e.y && x.aguardaSaidaDe !== e.id && !acabouDeSoltar(x, e.id, estado.tick) && !consumidos.has(x.objetoId) && coletavel(x));
+    const saque = origemDoSaque(estado, e);
+    const o = estado.objetos.find((x) => {
+      const origem = x.tipo === 'ouro' || x.tipo === 'item' ? saque : e;
+      return x.x === origem.x && x.y === origem.y && x.aguardaSaidaDe !== e.id
+        && !acabouDeSoltar(x, e.id, estado.tick) && !consumidos.has(x.objetoId) && coletavel(x);
+    });
     if (!o) continue;
     const quem = e;
     // Transação: verificar -> consumir -> transferir -> registrar, tudo neste tick.

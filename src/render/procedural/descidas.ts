@@ -401,22 +401,45 @@ function torre(m: Montagem, r: () => number, x0: number, x1: number, z0: number,
   const cz = (z0 + z1) / 2;
   const raio = Math.min(x1 - x0, z1 - z0) / 2 - 0.15;
   const alto = 4.4;
+  const largura = 1.8, meia = largura / 2, ombro = 1.25, flecha = 0.42;
+  const topo = pe + ombro + flecha;
+  // Nas fiadas da porta, deixe o setor voltado para a escada aberto, inclusive nas tampas.
+  const abertura = Math.asin(meia / raio);
   for (let y = -0.02; y < alto; y += 0.25) {
-    const anel = new THREE.CylinderGeometry(raio, raio, 0.23, 20, 1);
-    anel.rotateY(r());
+    const corta = y < topo && y + 0.23 > pe;
+    const anel = corta
+      ? new THREE.CylinderGeometry(raio, raio, 0.23, 20, 1, true, abertura, 2 * Math.PI - 2 * abertura)
+      : new THREE.CylinderGeometry(raio, raio, 0.23, 20, 1);
+    if (!corta) anel.rotateY(r());
     anel.translate(cx, y + 0.115, cz);
     m.pintar(anel, cores.pedra, 'fachada', r, 0.12);
   }
   const telhado = new THREE.ConeGeometry(raio + 0.3, 2.1, 20);
   telhado.translate(cx, alto + 1.05, cz);
   m.pintar(telhado, cores.telhado, 'fachada', r, 0.05);
-  for (const y of [2.6, 3.5]) for (const a of [Math.PI / 4, Math.PI / 2 + 0.3]) m.vazio(caixaMundo(cx + Math.cos(a) * raio - 0.05, cx + Math.cos(a) * raio + 0.05, y, y + 0.4, cz + Math.sin(a) * raio - 0.05, cz + Math.sin(a) * raio + 0.05), 'fachada');
+  for (const y of [2.6, 3.5]) for (const a of [0, Math.PI / 6]) m.vazio(caixaMundo(cx + Math.cos(a) * raio - 0.05, cx + Math.cos(a) * raio + 0.05, y, y + 0.4, cz + Math.sin(a) * raio - 0.05, cz + Math.sin(a) * raio + 0.05), 'fachada');
   // O pórtico na frente, com a porta na altura do alto da escadaria.
   const sul = new THREE.Vector3(0, 0, 1);
-  m.pintar(caixaMundo(porta.x - 1.3, porta.x + 1.3, -0.02, pe + 1.75, z1 - 0.9, z1), cores.pedra, 'fachada', r, 0.08);
-  arco(m, { centro: new THREE.Vector3(porta.x, 0, z1), normal: sul, pe, largura: 1.3, ombro: 0.75, flecha: 0.3, fundo: 0.8, cor: PEDRA.arco, parte: 'fachada', r });
-  m.pintar(caixaMundo(porta.x - 1.4, porta.x + 1.4, pe + 1.75, pe + 1.9, z1 - 1.0, z1 + 0.08), PEDRA.arco, 'fachada', r, 0.05);
-  m.tocha(new THREE.Vector3(porta.x + 1.0, pe + 1.0, z1 + 0.02), sul, 'fachada', 2.2);
+  const x = porta.x;
+  // O contorno recorta a passagem de uma vez na face e no fundo do pórtico.
+  const frente = z1 + 0.12;
+  const portal = new THREE.Shape();
+  portal.moveTo(-1.5, -0.02);
+  portal.lineTo(1.5, -0.02);
+  portal.lineTo(1.5, topo + 0.32);
+  portal.lineTo(-1.5, topo + 0.32);
+  const vao = new THREE.Path();
+  vao.moveTo(-meia, pe);
+  vao.lineTo(-meia, pe + ombro);
+  vao.quadraticCurveTo(0, topo + flecha, meia, pe + ombro);
+  vao.lineTo(meia, pe);
+  portal.holes.push(vao);
+  const parede = new THREE.ExtrudeGeometry(portal, { depth: 0.9, bevelEnabled: false });
+  parede.translate(x, 0, z1 - 0.9);
+  m.pintar(parede, cores.pedra, 'fachada', r, 0.08);
+  for (const s of [-1, 1]) m.tocha(new THREE.Vector3(x + s * 1.26, pe + 0.92, z1 + 0.02), sul, 'fachada', 2.2);
+  arco(m, { centro: new THREE.Vector3(x, 0, z1 + 0.01), normal: sul, pe, largura, ombro, flecha, fundo: 0.9, cor: PEDRA.arco, parte: 'fachada', r });
+  m.pintar(caixaMundo(x - 1.6, x + 1.6, topo + 0.32, topo + 0.48, z1 - 1, frente), PEDRA.arco, 'fachada', r, 0.05);
 }
 
 /** O morro de rocha da caverna e da mina: os rochedos grandes por cima do retângulo, com musgo no alto. */

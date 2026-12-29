@@ -11,6 +11,7 @@
 // a veste logo depois de guardar.
 // Puro.
 
+import { origemDoSaque } from '../combat/posse';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { RegrasDaColetaDeLoot } from '../core/regras-loot';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
@@ -164,7 +165,7 @@ export function receberLoot(ctx: ContextoSimulacao, e: Entidade, item: Item, qtd
 export function pegarLoot(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, objetoId: string, saida: EventoSimulacao[]): void {
   if (!vivo(e) || !e.bolsa || e.controlador === 'ia') return;
   const o: ObjetoNoMundo | undefined = estado.objetos.find((x) => x.objetoId === objetoId);
-  if (o?.tipo !== 'item' || !o.itemId || chebyshev(e, o) > ctx.balance.coletaLoot.raioPegar) return;
+  if (o?.tipo !== 'item' || !o.itemId || chebyshev(origemDoSaque(estado, e), o) > ctx.balance.coletaLoot.raioPegar) return;
   if (o.soltoPor === e.id && (o.soltoAteTick ?? 0) > estado.tick) return;
   const item = ctx.conteudo.itens.get(o.itemId);
   if (!item) return;

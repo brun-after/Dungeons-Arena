@@ -77,6 +77,7 @@ export type MotivoDoMundo =
   | 'preco_invalido'
   | 'anuncio_indisponivel'
   | 'mercado_indisponivel'
+  | 'sincronizacao_pendente'
   | 'denuncia_registrada';
 
 /** Uma pilha vista por quem não é o dono (a troca e o mercado): o item e a quantidade. */

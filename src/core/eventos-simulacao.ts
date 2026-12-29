@@ -180,6 +180,7 @@ export type EventoSimulacao =
       lancamentoTick: number;
       impactoPrevistoTick: number;
     }
+  | { t: 'seloMaestria'; tick: number; fonteId: EntidadeId; habilidadeId: string; classe: string; opcoes: number[]; lendaria: boolean; x: number; y: number }
   | { t: 'variacaoDeArma'; tick: number; fonteId: EntidadeId; variacao: 'giro' | 'riposta'; x: number; y: number }
   | { t: 'faseLancada'; tick: number; acaoId: number; fonteId: EntidadeId; habilidadeId: string; chave: string; origem: Celula; mira: Celula; celulas: Celula[]; origemVisual?: { x: number; y: number }; destinoConjurador?: Celula }
   | { t: 'obraSurgiu'; tick: number; fonteId: EntidadeId; x: number; y: number; preset: 'pedregulho' | 'estatua_de_gelo' }

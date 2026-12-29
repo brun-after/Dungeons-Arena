@@ -1,3 +1,4 @@
+import { fatorMaestria } from './maestria-classe';
 // A classe que se manifesta nos estilos (marco 39, 12/11/2026, D-155). Substitui o atributo de classe do marco 28
 // (`dominio`: Bravura, Instinto, Arcano, Ritual, Engenho), que melhorava a classe igual para todos, em quatro marcos de
 // 25 em 25 pontos. Agora cada estilo do pentagrama traz as suas melhorias de classe (`estilos.json`, `melhorias`): a
@@ -120,5 +121,10 @@ export function ehSkillDeClasse(ctx: Ctx, e: Entidade, habId: string): boolean {
 /** O multiplicador das skills de classe e ultimates (dano, cura e potência): cresce com os degraus de todos os estilos. */
 export function fatorDeSkillDeClasse(ctx: Ctx, e: Entidade, habId: string): number {
   if (!ehSkillDeClasse(ctx, e, habId)) return 1;
+  return fatorDeEstilosDaClasse(ctx, e) * fatorMaestria(ctx, e, habId);
+}
+
+/** A regeneração da bebida tem curva própria sobre a vida máxima. */
+export function fatorDeEstilosDaClasse(ctx: Ctx, e: Entidade): number {
   return 1 + (trilhaDe(ctx, e).degraus * ctx.balance.dominio.skillsPorDegrauPct * rendimento(ctx, e)) / 100;
 }

@@ -11,6 +11,8 @@ import { lerRefFase, type RefFase } from '../save/esquema';
 export type EstadoDaConexao = 'conectado' | 'reconectando' | 'encerrada';
 
 export interface ConexaoArena {
+  /** No Mundo LAN a saída também espera a confirmação do último checkpoint. */
+  readonly salvamentoPendente?: boolean;
   transporte: Transporte;
   /** Aguarda a confirmação de saída antes de liberar o servidor ou proxy. */
   encerrar: () => Promise<void>;

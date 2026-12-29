@@ -225,13 +225,13 @@ describe('preferências do marco 20', () => {
 describe('endereço do servidor', () => {
   const pagina = (search: string, hostname = 'brun-after.github.io') => vi.stubGlobal('location', { search, hostname });
 
-  it('ordem: ?servidor= da URL, depois o escolhido no aparelho, depois o do build', () => {
+  it('o endereço publicado prevalece sobre a preferência antiga e a URL', () => {
     vi.stubEnv('VITE_ARENA_URL', 'wss://oficial.exemplo');
     pagina('');
     expect(enderecoDoServidor()).toBe('wss://oficial.exemplo');
     gravarPreferencias({ ...PREFERENCIAS_PADRAO, servidor: 'ws://192.168.3.51:2567' });
-    expect(enderecoDoServidor()).toBe('ws://192.168.3.51:2567');
-    pagina('?servidor=wss://oficial.exemplo');
+    expect(enderecoDoServidor()).toBe('wss://oficial.exemplo');
+    pagina('?servidor=ws://localhost:2567','localhost');
     expect(enderecoDoServidor()).toBe('wss://oficial.exemplo');
   });
 
@@ -242,6 +242,7 @@ describe('endereço do servidor', () => {
       pagina(`?servidor=${alheio}`);
       expect(enderecoDoServidor()).toBe('wss://oficial.exemplo');
     }
+    vi.stubEnv('VITE_ARENA_URL', '');
     pagina('?servidor=ws://192.168.3.51:2567', '192.168.3.51');
     expect(enderecoDoServidor()).toBe('ws://192.168.3.51:2567');
     pagina('?servidor=ws://127.0.0.1:2599', 'localhost');

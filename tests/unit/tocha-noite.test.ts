@@ -13,7 +13,7 @@ import { lerLugar, montarLugar } from '../../src/mundo/lugares';
 import { MODO_MUNDO } from '../../src/mundo/sala-mundo';
 import { morteSemTumulo, recompensaDaNoite } from '../../src/mundo/noite';
 import { criarTumulo } from '../../src/mundo/objetos-mundo';
-import { alfaNoEscuro, visaoNoEscuro } from '../../src/ui/visao-no-escuro';
+import { alfaNoEscuro, revelarAgressor, visaoNoEscuro } from '../../src/ui/visao-no-escuro';
 import { CONTEUDO } from '../apoio/fases';
 
 function cena(escuro: number) {
@@ -88,6 +88,29 @@ describe('a tocha à noite (D-178)', () => {
     for (let i = 0; i < 200; i++) if (reacaoAoFogo(estado, ctx, monstro(`igual${i}`, 10, 8), eu) === 'atraido') avancam++;
     expect(avancam).toBeGreaterThan(70);
     expect(avancam).toBeLessThan(130);
+  });
+
+  it('revela cada agressor por três segundos renováveis, só para a vítima e durante a noite', () => {
+    const { ctx, estado, eu, monstro } = cena(1);
+    const a = monstro('a', 10, 12), b = monstro('b', 10, 14);
+    const ver = (e: Entidade) => alfaNoEscuro(ctx, estado, eu, e, 1);
+    revelarAgressor(ctx, eu, 'outro', a.id, estado.tick, 1);
+    revelarAgressor(ctx, eu, eu.id, b.id, estado.tick, 0);
+    expect([ver(a), ver(b)]).toEqual([0, 0]);
+    revelarAgressor(ctx, eu, eu.id, a.id, estado.tick, 1);
+    expect([ver(a), ver(b)]).toEqual([1, 0]);
+    expect(alfaNoEscuro(ctx, estado, { ...eu, id: 'outro' }, a, 1)).toBe(0);
+    estado.tick += ticksDe(1000);
+    eu.posseId = 'servo';
+    revelarAgressor(ctx, eu, 'servo', b.id, estado.tick, 1);
+    estado.tick += ticksDe(1000);
+    revelarAgressor(ctx, eu, eu.id, a.id, estado.tick, 1);
+    estado.tick += ticksDe(1000);
+    expect([ver(a), ver(b)]).toEqual([1, 1]);
+    estado.tick += ticksDe(1000);
+    expect([ver(a), ver(b)]).toEqual([1, 0]);
+    estado.tick += ticksDe(1000);
+    expect(ver(a)).toBe(0);
   });
 
   it('no escuro só se veem os inimigos perto: 3 células sem luz, 10 com a tocha', () => {

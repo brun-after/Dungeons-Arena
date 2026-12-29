@@ -123,6 +123,8 @@ export interface OpcoesSala {
 export type EntradaDePersonagem = { ok: true; previa: PreviaDeFicha; certificada?: boolean } | { ok: false; motivo: MotivoErro };
 
 export class SalaArena {
+  /** A ponte LAN já compensa ida e volta. O tick enviado pelo jogador não decide a prioridade. */
+  lan = false;
   /** Marco 15: a campanha cooperativa troca o mundo (e o contexto) a cada fase; a época sobe junto. */
   estado: EstadoJogo;
   epoca = 1;
@@ -306,7 +308,7 @@ export class SalaArena {
         sessao.fichas -= 1;
         // A distribuição precisa entrar no próximo passo da sala. Esperar o tick previsto do
         // movimento pode deixar pontos confirmados fora da ficha gravada ao sair.
-        const tick = p.cmd.t === 'distribuirPonto' || p.cmd.t === 'distribuirPontos'
+        const tick = this.lan ? this.estado.tick + 2 : p.cmd.t === 'distribuirPonto' || p.cmd.t === 'distribuirPontos'
           ? this.estado.tick
           : Math.min(this.estado.tick + MAX_ADIANTAMENTO_TICKS, Math.max(this.estado.tick, p.tickCliente));
         this.agendar(sessao, p.cmd, tick, p.seq);
@@ -592,7 +594,13 @@ export class SalaArena {
 
     const vencidos = this.agenda.filter((c) => c.tickAplicacao <= this.estado.tick);
     this.agenda = this.agenda.filter((c) => c.tickAplicacao > this.estado.tick);
-    vencidos.sort((a, b) => a.tickAplicacao - b.tickAplicacao || a.ordem - b.ordem);
+    if (this.lan && vencidos.length > 1) {
+      // Rodízio a cada passo. Mantém a ordem de comandos de um mesmo personagem.
+      const ids = [...this.sessoes.keys()];
+      const vez = new Map(ids.map((id, i) => [id, (i + this.estado.tick) % ids.length]));
+      vencidos.sort((a,b) => a.tickAplicacao - b.tickAplicacao ||
+        (vez.get(a.sessaoId) ?? 0) - (vez.get(b.sessaoId) ?? 0) || a.ordem - b.ordem);
+    } else vencidos.sort((a, b) => a.tickAplicacao - b.tickAplicacao || a.ordem - b.ordem);
     const comandos: ComandoDoTick[] = [];
     for (const c of vencidos) {
       const s = this.sessoes.get(c.sessaoId);

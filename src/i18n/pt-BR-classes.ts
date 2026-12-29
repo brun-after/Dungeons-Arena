@@ -113,7 +113,7 @@ export const textosClasses = {
   'habilidades.motivo.nao_liberada': 'Ache o livro desta skill para poder aprendê-la',
   'habilidades.motivo.de_classe': 'Skill de classe: vem do livro da classe e sobe com o nível',
   'habilidades.motivo.nao_passiva': 'Só passivas gerais se ligam no painel',
-  'habilidades.motivo.em_combate': 'Troque as passivas fora de combate',
+  'habilidades.motivo.em_combate': 'Aguarde a ação terminar e faça a troca fora de combate',
   'habilidades.motivo.limite_passivas': 'Já há 3 passivas ligadas',
   'feedback.habilidadeLiberada': 'Livro lido: {nome} liberada. Aprenda com um ponto de habilidade.',
   // Interface do marco 24 (D-094, D-095, D-097)
