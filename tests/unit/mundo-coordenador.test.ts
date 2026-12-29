@@ -3,7 +3,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
-import { fichaNova, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
+import { fichaNova, lerFichaDoMundo, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { PersistenciaEmMemoria } from '../../server/persistencia-mundo';
 import { CoordenadorDoMundo } from '../../server/coordenador-mundo';
 import { lerLugar } from '../../src/mundo/lugares';
@@ -27,6 +27,21 @@ function ficha(): FichaDoMundo {
 }
 
 const esperar = () => new Promise((r) => setTimeout(r, 0));
+
+it('só atualiza o nome em memória após salvar e mantém a última partida ao reler a ficha', async () => {
+  const p = new Contadora(), c = new CoordenadorDoMundo(p, CONTEUDO), f = ficha();
+  const conta = 'local:renomear', id = f.personagem.bolsa.personagemId;
+  f.jogadoEm = 1000;
+  await p.gravar(conta, 1, f);
+  c.acampados.set(id, { identidade: conta + '#1', ficha: f, salas: new Map() });
+  p.falhar = true;
+  await expect(c.renomear(conta, 1, id, 'Bia')).rejects.toThrow('rede');
+  expect(f.personagem.nome).toBe('Ana');
+  p.falhar = false;
+  expect(await c.renomear(conta, 1, id, 'Bia')).toBeNull();
+  expect(f.personagem.nome).toBe('Bia');
+  expect(lerFichaDoMundo(await p.carregar(conta, 1), c.reino)).toMatchObject({ jogadoEm: 1000, personagem: { nome: 'Bia' } });
+});
 
 describe('exclusão de personagens', () => {
   it('aguarda todas as operações do mercado em trânsito antes de permitir exclusão', async () => {

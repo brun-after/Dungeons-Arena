@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { MensagemServidor } from '../../src/arena/protocolo';
 import { versaoDoConteudo } from '../../src/arena/protocolo';
 import type { AvisoDoMundo } from '../../src/mundo/avisos';
-import { conectarMundo, personagensDoMundo, excluirPersonagemDoMundo } from '../../src/plataforma/transporte-colyseus';
+import { conectarMundo, personagensDoMundo, excluirPersonagemDoMundo, renomearPersonagemDoMundo } from '../../src/plataforma/transporte-colyseus';
 import { SalaMundoColyseus } from '../../server/salas/sala-mundo';
 import { iniciarServidor } from '../../server/servidor';
 
@@ -48,6 +48,35 @@ async function entrarNoLugar(token: string, pedido: Parameters<typeof conectarMu
 }
 
 describe('Mundo (servidor real)', () => {
+  it('renomeia só o personagem da conta fora do jogo e preserva o último acesso e a ficha', async () => {
+    const token = 'local:renomear';
+    const lugar = 'regiao:vila_do_centro';
+    const banco = SalaMundoColyseus.coordenador?.persistencia;
+    if (!banco) throw new Error('sem persistência');
+    const criar = async (slot: number, nome: string) => entrarNoLugar(token, { lugar, slot, criar: { classeId: 'mago', nome } });
+    const a = await criar(4, 'Primeira');
+    await a.conexao.encerrar();
+    const b = await criar(2, 'Segunda');
+    const id = (await banco.carregar(token, 2))?.personagem.bolsa.personagemId;
+    if (!id) throw new Error('sem personagem');
+    const trocar = (nome: string) => renomearPersonagemDoMundo(url(), token, 2, id, nome);
+    try {
+      await expect(trocar('Nova')).rejects.toThrow('ja_jogando');
+    } finally { await b.conexao.encerrar(); }
+    const volta = await entrarNoLugar(token, { lugar, slot: 4 });
+    await volta.conexao.encerrar();
+    const antes = await banco.carregar(token, 2);
+    await expect(renomearPersonagemDoMundo(url(), 'local:outra', 2, id, 'Nova')).rejects.toThrow('sem_personagem');
+    await expect(renomearPersonagemDoMundo(url(), token, 2, 'id-antigo', 'Nova')).rejects.toThrow('sem_personagem');
+    await expect(trocar('  ')).rejects.toThrow('nome_invalido');
+    await expect(trocar('a'.repeat(25))).rejects.toThrow('nome_invalido');
+    await trocar('Lua Nova');
+    expect(await banco.carregar(token, 2)).toEqual({ ...antes, personagem: { ...antes?.personagem, nome: 'Lua Nova' } });
+    const { personagens } = await personagensDoMundo(url(), token);
+    expect(personagens.find(p => p.slot === 2)).toMatchObject({ nome: 'Lua Nova', personagemId: id });
+    expect(personagens.find(p => p.slot === 4)?.jogadoEm).toBeGreaterThan(antes?.jogadoEm ?? 0);
+  });
+
   it('durante o aquecimento, recusa a entrada sem abrir a sala (D-231); a criada pela metade é descartada sem erro', async () => {
     const criar = vi.spyOn(SalaMundoColyseus.prototype, 'onCreate'), descartar = vi.spyOn(SalaMundoColyseus.prototype, 'onDispose');
     try {

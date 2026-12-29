@@ -3,6 +3,8 @@ import { telaMundo } from './ui/tela-mundo';
 import { msDe } from './core/tempo';
 import { painelPersonagem, retratoPersonagem } from './ui/retrato-personagem';
 import { formularioDeCriacao } from './ui/mundo-criar-personagem';
+import { ordemDosSlots, organizarSlots, type EspacoMundo } from './ui/mundo-organizar';
+import { acoesDoPersonagem } from './ui/mundo-editar-personagem';
 import capaSelecao from './assets/dungeons-portal.webp';
 import { painelSino } from './ui/campanha-reino';
 import { normalizarCodigo } from './input/atalhos';
@@ -24,8 +26,8 @@ import { nuvemDoBuild } from './plataforma/nuvem';
 import { enderecoDoServidor } from './plataforma/servidor';
 import { sairDaTelaCheia } from './plataforma/sessao-tela';
 import { conectarComTentativas, esperarEntrada, esperarRegiaoDoJogador, ESPERA_REGIAO_MS, motivoDoErro } from './ui/entrada-mundo';
-import { personagensDoMundo, excluirPersonagemDoMundo, type PedidoDoMundo, type PersonagemDoMundo } from './plataforma/transporte-colyseus';
-import { dialogo, paragrafo } from './ui/mundo-dialogos';
+import { personagensDoMundo, type PedidoDoMundo, type PersonagemDoMundo } from './plataforma/transporte-colyseus';
+import { paragrafo } from './ui/mundo-dialogos';
 import { acampamentosCurto, blocoDeAcampamentos, escolhaDeNascimento } from './ui/acampamentos-selecao';
 import { criarEntradaDaCena } from './ui/entrada-da-cena';
 import { faixaDeJogo, mostrarAviso } from './ui/aviso';
@@ -161,62 +163,45 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
   selecao.setAttribute('aria-label', t('mundo.selecao.rotulo'));
   grade.append(palco, selecao);
   el.append(grade);
-  const inicial = lista[0]?.slot ?? 1;
-  for (let slot = 1; slot <= limiteSlots; slot++) {
+  const ordem = ordemDosSlots(limiteSlots);
+  const espacos: EspacoMundo[] = [];
+  // Na primeira visita de uma conta antiga, sem histórico, vale o primeiro espaço ocupado.
+  const ultimo = lista.filter(p => p.jogadoEm).sort((a, b) => (b.jogadoEm ?? 0) - (a.jogadoEm ?? 0))[0];
+  const inicial = ultimo?.slot ?? ordem.find(slot => lista.some(p => p.slot === slot)) ?? ordem[0];
+  for (const slot of ordem) {
     const p = lista.find((x) => x.slot === slot);
     const cartao = document.createElement('div');
     cartao.className = 'cartao-slot';
     const h = document.createElement('h2');
-    h.textContent = p?.nome ?? t('mundo.selecao.criar');
     cartao.append(h);
     const classeEnivel = p ? t('mundo.selecao.classe', { classe: conteudo.classes.get(p.classeId)?.nome ?? p.classeId, nivel: p.nivel }) : '';
     let montar: () => void;
+    let posicionar: (posicao: number) => void;
+    const seletor = botao('', () => {
+      for (const outro of selecao.querySelectorAll('button')) outro.setAttribute('aria-pressed', String(outro === seletor));
+      montar();
+    }, 'mundo-slot-seletor');
+    seletor.setAttribute('aria-pressed', 'false');
+    const titulo = document.createElement('span');
+    const detalhe = document.createElement('small');
+    seletor.append(titulo, detalhe);
     if (p) {
       cartao.append(paragrafo(classeEnivel, 'mundo-classe-selecionada'));
       const resumo = document.createElement('p');
       resumo.className = 'resumo-slot';
-      resumo.textContent = t('mundo.localDoPersonagem', { slot, vila: nomeDaVila(p.vilaSalva) });
+      posicionar = posicao => {
+        resumo.textContent = t('mundo.localDoPersonagem', { slot: posicao, vila: nomeDaVila(p.vilaSalva) });
+      };
+      detalhe.textContent = classeEnivel + acampamentosCurto(p.acampamentos);
       const jogar = botao(t('mundo.jogar'), () => {
         escolhaDeNascimento(p, reino, nomeDaVila, nascer => {
           void jogarNoMundo(raiz, servidor, token, { lugar: lugarDaVila(p.vilaSalva), slot, nascer });
         });
       });
-      jogar.setAttribute('aria-label', t('mundo.jogarRotulo', { nome: p.nome }));
-      const excluir = botao(t('mundo.excluir'), () => {
-        const d = dialogo(t('mundo.excluirTitulo', { nome: p.nome }));
-        d.corpo.append(paragrafo(t('mundo.excluirAviso', { nome: p.nome })));
-        const rotulo = document.createElement('label');
-        rotulo.className = 'campo-mundo';
-        rotulo.textContent = t('mundo.excluirNome');
-        const nome = document.createElement('input');
-        nome.maxLength = 24;
-        nome.autocomplete = 'off';
-        rotulo.append(nome);
-        const erro = paragrafo('');
-        erro.setAttribute('role', 'alert');
-        const confirmar = botao(t('mundo.excluirConfirmar'), () => {
-          confirmar.disabled = true;
-          nome.disabled = true;
-          void excluirPersonagemDoMundo(servidor, token, slot, nome.value).then(() => {
-            d.fechar();
-            return iniciarMundo(raiz);
-          }).catch((e: unknown) => {
-            const motivo = e instanceof Error ? e.message : '';
-            const chave = motivo === 'ja_jogando' ? 'mundo.excluirOnline' : motivo === 'mercado_pendente' ? 'mundo.excluirMercado' : 'mundo.excluirFalha';
-            erro.textContent = t(chave);
-            nome.disabled = false;
-            confirmar.disabled = nome.value !== p.nome;
-          });
-        }, 'botao-menu botao-perigo');
-        confirmar.disabled = true;
-        nome.addEventListener('input', () => { confirmar.disabled = nome.value !== p.nome; });
-        d.corpo.append(rotulo, erro, confirmar);
-        nome.focus();
-      }, 'botao-menu botao-perigo');
-      excluir.setAttribute('aria-label', t('mundo.excluirTitulo', { nome: p.nome }));
-      const acoes = document.createElement('div');
-      acoes.className = 'acoes-slot';
-      acoes.append(jogar, excluir);
+      const acoes = acoesDoPersonagem(p, servidor, token, jogar, nome => {
+        h.textContent = titulo.textContent = nome;
+        seletor.setAttribute('aria-label', t('mundo.selecao.escolher', { nome }));
+      }, () => iniciarMundo(raiz));
       const ficha = document.createElement('details');
       ficha.className = 'mundo-ficha-selecionada';
       const abrirFicha = document.createElement('summary');
@@ -236,6 +221,12 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
         else palco.replaceChildren(retrato, cartao);
       };
     } else {
+      h.textContent = t('mundo.selecao.criar');
+      titulo.textContent = t('mundo.selecao.vazio');
+      posicionar = posicao => {
+        seletor.setAttribute('aria-label', t('mundo.selecao.criarNo', { n: posicao }));
+        detalhe.textContent = t('mundo.slot', { n: posicao });
+      };
       // Só renderiza a prévia dos espaços visitados e preserva o nome ao trocar de espaço.
       montar = () => {
         if (!cartao.querySelector('form')) {
@@ -246,18 +237,12 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
         palco.replaceChildren(cartao);
       };
     }
-    const seletor = botao(p?.nome ?? t('mundo.selecao.vazio'), () => {
-      for (const outro of selecao.querySelectorAll('button')) outro.setAttribute('aria-pressed', String(outro === seletor));
-      montar();
-    }, 'mundo-slot-seletor');
-    seletor.setAttribute('aria-label', p ? t('mundo.selecao.escolher', { nome: p.nome }) : t('mundo.selecao.criarNo', { n: slot }));
-    seletor.setAttribute('aria-pressed', 'false');
-    const detalhe = document.createElement('small');
-    detalhe.textContent = p ? classeEnivel + acampamentosCurto(p.acampamentos) : t('mundo.slot', { n: slot });
-    seletor.append(detalhe);
+    espacos.push({ slot, ocupado: !!p, seletor, posicionar });
+    posicionar(espacos.length);
     selecao.append(seletor);
     if (slot === inicial) seletor.click();
   }
+  if (lista.length) organizarSlots(selecao, espacos);
 }
 
 /**

@@ -127,6 +127,8 @@ async function avisarSaidaPorFora(rota: string, chave: string): Promise<void> {
 }
 
 export interface PersonagemDoMundo {
+  personagemId?: string;
+  jogadoEm?: number;
   previa?: Pick<import('../entities/entidade').Entidade, 'aparencia' | 'nivel' | 'hpMax' | 'defesa' | 'habilidades'> & Partial<Pick<import('../entities/entidade').Entidade, 'atributos' | 'manaMax' | 'xp'>>;
   slot: number;
   nome: string;
@@ -148,9 +150,17 @@ export async function personagensDoMundo(url: string, token: string): Promise<{ 
   return { personagens, limiteSlots: limiteDeSlotsMundo(corpo.limiteSlots) };
 }
 
-export async function excluirPersonagemDoMundo(url: string, token: string, slot: number, nome: string): Promise<void> {
-  const r = await fetch(`${url.replace(/^ws/, 'http')}/mundo/personagens/${slot}/excluir`, {
-    method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'text/plain' }, body: nome,
+export function excluirPersonagemDoMundo(url: string, token: string, slot: number, nome: string): Promise<void> {
+  return editarPersonagem(url, token, slot, 'excluir', nome);
+}
+
+export function renomearPersonagemDoMundo(url: string, token: string, slot: number, personagemId: string, nome: string): Promise<void> {
+  return editarPersonagem(url, token, slot, 'renomear', JSON.stringify({ personagemId, nome }));
+}
+
+async function editarPersonagem(url: string, token: string, slot: number, acao: 'excluir' | 'renomear', body: string): Promise<void> {
+  const r = await fetch(`${url.replace(/^ws/, 'http')}/mundo/personagens/${slot}/${acao}`, {
+    method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'text/plain' }, body,
   });
   if (!r.ok) {
     const corpo = await r.json() as { motivo?: string };

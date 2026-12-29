@@ -34,6 +34,9 @@ import { CoordenadorDoMundo, reinoDoMundo } from './coordenador-mundo';
 import { SalaMundoColyseus } from './salas/sala-mundo';
 import { conteudoOficial } from '../src/core/conteudo';
 import { resumoDosAcampamentos } from '../src/mundo/resumo-acampamentos';
+import { ehObjeto } from '../src/core/validar';
+import { limparTexto } from '../src/mundo/chat';
+import { MAX_NOME_MUNDO } from '../src/mundo/ficha-mundo';
 import { PersistenciaEmMemoria, PersistenciaSupabase, slotPermitido, slotValido, type PersistenciaMundo } from './persistencia-mundo';
 
 export interface OpcoesServidor {
@@ -214,30 +217,44 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
       const e = ficha ? conferirPersonagem(ficha.personagem, ctxCertificacao, 'previa', 'previa')?.entidade : null;
       // 14/12/2026: os acampamentos e o estado de cada um, para a tela de escolha.
       const acampamentos = ficha ? resumoDosAcampamentos(ficha, coordenador.horaDoMundo(), ctxCertificacao.balance, coordenador.hostDaBarraca(ficha, conta, resumo.slot)) : [];
-      return { ...resumo, acampamentos, previa: e ? { aparencia: aparenciaDe(ctxCertificacao, e), nivel: e.nivel, hpMax: e.hpMax, defesa: e.defesa, atributos: e.atributos, manaMax: e.manaMax, xp: e.xp, habilidades: e.habilidades } : undefined };
+      return { ...resumo, personagemId: ficha?.personagem.bolsa.personagemId, jogadoEm: ficha?.jogadoEm,
+        nome: ficha?.personagem.nome ?? resumo.nome, acampamentos, previa: e ? { aparencia: aparenciaDe(ctxCertificacao, e), nivel: e.nivel, hpMax: e.hpMax, defesa: e.defesa, atributos: e.atributos, manaMax: e.manaMax, xp: e.xp, habilidades: e.habilidades } : undefined };
     }));
     return resposta(200, { ok: true, personagens, limiteSlots, agora: coordenador.horaDoMundo() });
   });
 
-  const excluirPersonagemMundo = createEndpoint('/mundo/personagens/:slot/excluir', { method: 'POST', disableBody: true }, async (ctx) => {
-    const req = ctx.request;
+  async function editarPersonagem(req: Request | undefined, slot: number, acao: 'renomear' | 'excluir') {
     const origem = req?.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
     if (!limiteMundo.permitir(origem, Date.now())) return resposta(429, { ok: false, motivo: 'muitas_tentativas' });
     const token = req?.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
     const conta = token ? await persistencia.autenticar(token) : null;
     if (!conta) return resposta(401, { ok: false, motivo: 'sem_conta' });
-    const slot = Number(ctx.params.slot);
     if (!slotValido(slot) || !await slotPermitido(persistencia, conta, slot)) return resposta(400, { ok: false, motivo: 'slot_invalido' });
-    // Nome digitado na confirmação; texto simples dispensa serialização de uma ficha no cliente.
-    const nome = (req && await lerCorpo(req, MAX_CORPO_CURTO)) ?? '';
-    if (!nome || nome.length > 24) return resposta(400, { ok: false, motivo: 'nome_diferente' });
+    const texto = (req && await lerCorpo(req, MAX_CORPO_CURTO)) ?? '';
     try {
-      const motivo = await coordenador.excluir(conta, slot, nome);
+      let motivo;
+      if (acao === 'renomear') {
+        let corpo: unknown;
+        try { corpo = JSON.parse(texto); } catch { corpo = null; }
+        if (!ehObjeto(corpo) || typeof corpo.personagemId !== 'string' || typeof corpo.nome !== 'string'
+          || !corpo.nome || corpo.nome.length > MAX_NOME_MUNDO || limparTexto(corpo.nome, MAX_NOME_MUNDO) !== corpo.nome) {
+          return resposta(400, { ok: false, motivo: 'nome_invalido' });
+        }
+        motivo = await coordenador.renomear(conta, slot, corpo.personagemId, corpo.nome);
+      } else {
+        // A exclusão exige o nome exato digitado na confirmação.
+        if (!texto || texto.length > MAX_NOME_MUNDO) return resposta(400, { ok: false, motivo: 'nome_diferente' });
+        motivo = await coordenador.excluir(conta, slot, texto);
+      }
       return resposta(motivo ? (motivo === 'sem_personagem' ? 404 : 409) : 200, motivo ? { ok: false, motivo } : { ok: true });
     } catch {
       return resposta(503, { ok: false, motivo: 'indisponivel' });
     }
-  });
+  }
+  const renomearPersonagemMundo = createEndpoint('/mundo/personagens/:slot/renomear', { method: 'POST', disableBody: true },
+    ctx => editarPersonagem(ctx.request, Number(ctx.params.slot), 'renomear'));
+  const excluirPersonagemMundo = createEndpoint('/mundo/personagens/:slot/excluir', { method: 'POST', disableBody: true },
+    ctx => editarPersonagem(ctx.request, Number(ctx.params.slot), 'excluir'));
 
   // 23/12/2026 (D-231): a reserva da saída, para quando o WebSocket não leva o aviso (a página fechando, a rede
   // travada). Sem conta nem token: a chave é a de reconexão, de uma sessão só. A resposta não diz se ela existia.
@@ -277,7 +294,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
       campanha: defineRoom(SalaCampanhaColyseus),
       mundo: defineRoom(SalaMundoColyseus).filterBy(['lugar', 'instancia']),
     },
-    routes: createRouter({ saude, saudeMundo, buscarSala, listarSalas, relatorios, desempenho, metricas, certificar, personagensMundo, excluirPersonagemMundo, sairDoMundo }),
+    routes: createRouter({ saude, saudeMundo, buscarSala, listarSalas, relatorios, desempenho, metricas, certificar, personagensMundo, renomearPersonagemMundo, excluirPersonagemMundo, sairDoMundo }),
     transport: new WebSocketTransport({
       server: httpServer,
       maxPayload: o.maxPayload ?? MAX_BYTES_MENSAGEM + 4096,

@@ -1,5 +1,6 @@
 import type { Conteudo } from '../core/conteudo';
 import { t } from '../i18n';
+import { MAX_NOME_MUNDO } from '../mundo/ficha-mundo';
 import { painelPersonagem } from './retrato-personagem';
 
 export function formularioDeCriacao(slot: number, classes: Conteudo['classes'], criar: (classeId: string, nome: string) => void): HTMLElement {
@@ -8,7 +9,7 @@ export function formularioDeCriacao(slot: number, classes: Conteudo['classes'], 
   const rotuloNome = document.createElement('label');
   rotuloNome.textContent = t('mundo.nome');
   const nome = document.createElement('input');
-  nome.maxLength = 24;
+  nome.maxLength = MAX_NOME_MUNDO;
   nome.id = `mundo-nome-${String(slot)}`;
   rotuloNome.htmlFor = nome.id;
   const rotuloClasse = document.createElement('label');

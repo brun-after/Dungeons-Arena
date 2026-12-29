@@ -33,10 +33,12 @@ export function limiteDeSlotsMundo(valor: unknown): number {
   return typeof valor === 'number' && Number.isInteger(valor) && valor >= SLOTS_BASE_MUNDO && valor <= MAX_SLOTS_MUNDO
     ? valor : SLOTS_BASE_MUNDO;
 }
-const MAX_NOME = 24;
+export const MAX_NOME_MUNDO = 24;
 
 import { lerSino, type RegistroSino } from './ultimo-sino';
 export interface FichaDoMundo {
+  /** Última entrada em jogo. Gravações de acampamento e edições do nome não contam. */
+  jogadoEm?: number;
   reputacao?: Record<string, number>;
   /** Mortes de NPCs ainda não reparadas, por região da vítima. */
   penalidadesNpc?: Record<string, number>;
@@ -195,7 +197,7 @@ export function fichaNova(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, 
   const classe = ctx.conteudo.classes.get(classeId);
   if (!classe) return null;
   const e = criarJogador(classe, 'novo', 0, 0, ctx.balance);
-  e.nome = nome.trim().slice(0, MAX_NOME) || classe.nome;
+  e.nome = nome.trim().slice(0, MAX_NOME_MUNDO) || classe.nome;
   if (e.bolsa) e.bolsa.personagemId = personagemId;
   const personagem = pedidoDoPersonagem(e);
   if (!personagem) return null;
@@ -236,6 +238,7 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
   return {
     versao: VERSAO_FICHA_MUNDO,
     personagem: { ...personagem, bolsa: atualizarItensDaBolsa(bolsa) } as unknown as PedidoDePersonagem,
+    ...(inteiroNaoNegativo(v.jogadoEm) > 0 && { jogadoEm: inteiroNaoNegativo(v.jogadoEm) }),
     vilaSalva: vila,
     descobertas: [...new Set([`regiao:${reino.inicio}`, ...descobertas])],
     masmorrasVisitadas: reino.masmorras.filter(m => visitas.has(m.id) || inteiroNaoNegativo(mortes[m.id]) > 0).map(m => m.id),
