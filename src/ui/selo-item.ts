@@ -39,6 +39,7 @@ const selos: Record<number, [string, string, string]> = {
 };
 
 export function iconeDePoder(familia: number, item: Item, botao: HTMLButtonElement) {
+  if (familia >= 216) familia=(familia-200)%16;
   const dados = selos[familia];
   if (!dados) return iconeDoItem(item);
   const [cor, forma, luz] = dados;

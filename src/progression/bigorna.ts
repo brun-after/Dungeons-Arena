@@ -17,9 +17,7 @@ import { chanceProfissional, concluirTrabalho, maestria } from './profissoes';
 export const obrasAtivas = dados.pecas.map(p => p.id);
 export const selosDeArma = dados.familias.map((_, i) => i);
 export const limites: Record<number, number>[] = [
-  Object.fromEntries(selosDeArma.map(n => [n, 5])),
-  { 1: 1, 4: 1 }, { 14: 1 }, { 0: 1, 1: 2, 3: 1, 8: 1, 9: 1 }, { 8: 2 },
-  { 9: 1, 13: 1 }, { 5: 1 }, { 1: 2 }, { 4: 2 }, { 1: 1, 3: 1, 12: 1 },
+  ...Array.from({length:10},()=>Object.fromEntries(selosDeArma.map(n=>[n,5]))),
 ];
 export const familiasDaPeca = (linha: number) => Object.keys(limites[linha] ?? {}).map(Number);
 export type Projeto = { obra: string; base: string | null; manual?: true; tecnica?: string; troca?: { sai: number; antes: string } };

@@ -21,6 +21,8 @@ export function resistenciaAoEstado(j: Entidade, tipo: string, tick?: number) {
   if (!eq) return 0;
   const peito = eq.corpo?.itemId;
   switch (tipo) {
+    case 'cego': return grauDoSelo(eq.cabeca?.itemId,1)>=2 || grauDoSelo(eq.cabeca?.itemId,7)>=2 ? 25 : 0;
+    case 'eletrizado': return grauDoSelo(peito,2)>=2 ? 25 : 0;
     case 'sangrando': return grauDoSelo(peito, 9) ? 25 : 0;
     case 'queimando': return grauDoSelo(peito, 0) ? 25 : 0;
     case 'resfriado': {
@@ -36,10 +38,10 @@ export function resistenciaAoEstado(j: Entidade, tipo: string, tick?: number) {
       return pct;
     }
     case 'congelado': return grauDoSelo(peito, 1) >= 2 ? 20 : 0;
-    case 'envenenado': return grauDoSelo(peito, 3) ? 25 : 0;
+    case 'envenenado': return grauDoSelo(peito, 3) ? 25 : grauDoSelo(eq.cabeca?.itemId,3)>=2 || grauDoSelo(eq.cabeca?.itemId,13)>=3 ? 15 : 0;
     case 'confuso': return grauDoSelo(peito, 8) ? 25 : 0;
     case 'enraizado': return grauDoSelo(eq.pernas?.itemId, 13) ? 20 : 0;
-    case 'aterrorizado': return grauDoSelo(eq.amuleto?.itemId, 12) ? 20 : 0;
+    case 'aterrorizado': return grauDoSelo(eq.amuleto?.itemId, 12) || grauDoSelo(eq.cabeca?.itemId,12)>=3 ? 20 : 0;
     default: return 0;
   }
 }

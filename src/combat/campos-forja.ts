@@ -91,6 +91,23 @@ export function renovarCampos(c: Cena,j: Entidade) {
   const {s,ctx,out} = c;
   const m = j.guardia;
   if (!m || m.vida!==j.geracao) return;
+  if (m.anteparo && m.anteparo.ate<=s.tick) delete m.anteparo;
+  if (m.couraca && m.couraca.ate<=s.tick) {
+    const {f,carga}=m.couraca;
+    delete m.couraca;
+    if (f===2 && carga) agendar(s,j,0,2,j,2,carga,{tipo:'clima'});
+    if (f===10 && carga) {
+      // O dano suspenso volta em parcelas sem reativar a proteção.
+      m.parcelas={n:4,valor:carga};
+    }
+  }
+  if (m.parcelas) {
+    const {n,valor}=m.parcelas;
+    const parcela=Math.ceil(valor/n);
+    if (n>1 && valor>parcela) m.parcelas={n:n-1,valor:valor-parcela};
+    else delete m.parcelas;
+    aplicarEfeito(s,ctx,j,construirEfeito('dano_direto',{valor:parcela}),j,null,out);
+  }
   if (m.espelho && m.espelho.ate<=s.tick) delete m.espelho;
   if (m.mascaras) {
     const restantes = m.mascaras.filter(id => {

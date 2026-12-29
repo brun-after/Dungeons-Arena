@@ -645,3 +645,42 @@ describe('Ressonâncias', () => {
     processarPulsos(s,ctx,out);
   });
 });
+
+describe('Armadura encantada',()=>{
+  for (const [slot,base,linha] of [['arma_secundaria','escudo_madeira',1],['cabeca','elmo_chifrudo',2],['corpo','couraca_de_obsidiana',3],
+    ['maos','luvas_do_trovao',4],['pernas','calcas_viajante',5],['pes','botas_de_couro_de_troll',6],
+    ['capa','manto_da_bruxa',7],['anel','anel_de_dente_de_ouro',8],['amuleto','amuleto_do_necromante',9]] as const) {
+    it.each(dados.familias.map((f,i)=>({nome:f.nome,i})))(slot+' • $nome com gravação de grau V',({i})=>{
+      const {s,j,out,b}=cena();
+      j.interacao=null;
+      j.olhando='E';
+      const modelo=CONTEUDO.presets.get('goblin');
+      const classe=CONTEUDO.classes.get('guerreiro');
+      if (!modelo || !classe) throw Error();
+      const a=criarInimigo(modelo,'a',5,3,ctx.balance);
+      const aliado=criarJogador(classe,'b',3,5,ctx.balance);
+      aliado.equipe=j.equipe;
+      aliado.hp-=10;
+      s.entidades.push(a,aliado);
+      a.ia=criarEstadoIa(s,a,ctx.balance.ia);
+      j.alvoSelecionado=a.id;
+      aplicarEfeito(s,ctx,j,construirEfeito('escudo',{valor:4,duracaoMs:3000}),j,null,out);
+      const itemId=idInscrito(base,[{familia:i,grau:5}]);
+      b.equipamento[slot]={invId:'selo',itemId,qtd:1,ref:null};
+      const poder='poder_'+String(200+linha*16+i);
+      expect(ativasEquipadas(j,ctx).map(p=>p.id)).toContain(poder);
+      if (linha===8 && i===11) {
+        const anterior=a.arquetipo;
+        a.arquetipo='boss';
+        expect(ativarItem(s,ctx,j,poder,out)).toBe(false);
+        a.arquetipo=anterior;
+      }
+      expect(ativarItem(s,ctx,j,poder,out)).toBe(true);
+      if (linha===8 && i===11) expect([j.x,a.x]).toEqual([5,3]);
+      expect(ativarItem(s,ctx,j,poder,out)).toBe(false);
+      expect(j.recargasItens?.[poder]).toBe(s.tick+ticksDe(18000));
+      expect(out.some(e=>e.t==='poderItem')).toBe(true);
+    });
+  }
+});
+import { criarEstadoIa } from '../../src/entities/ia';
