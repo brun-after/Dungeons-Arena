@@ -1,3 +1,4 @@
+import { executarTroca, ofertaVista, TrocasDaSala } from '../../src/mundo/troca';
 import { comandoAceitoEmRede } from '../../src/modos/regras';
 import { describe, expect, it } from 'vitest';
 import { idDaFusao } from '../../src/combat/fusao/receita';
@@ -34,6 +35,37 @@ function cena() {
   return { estado, j, b, saida, dar };
 }
 describe('Escrita e leitura no Mundo', () => {
+  it('transfere a publicação oferecida com preço, fórmula e raridade sem conceder autoria', () => {
+    const autor = cena();
+    const cliente = cena();
+    const ref = idDaFusao({ partes, runas: [], material: null, raridade: 2 });
+    const livro = autor.dar('livro_transmutado',ref);
+    const papel = autor.dar('formula_transmutada',formula);
+    const t = new TrocasDaSala();
+    t.propor('a','b');
+    const troca = t.aceitar('b','a');
+    if (typeof troca === 'string') throw Error(troca);
+    autor.b.ouro = 0;
+    cliente.b.ouro = 100;
+    const itens = [livro,papel].map(invId => ({ invId, qtd: 1 }));
+    t.oferecer('a',itens,0,4,80,autor.b);
+    t.oferecer('b',[],80,4,0,cliente.b);
+    const vista = ofertaVista(troca.a,autor.b);
+    expect(vista.itens.map(i => i.ref)).toEqual([ref,formula]);
+    const original = autor.b.mochila[0];
+    if (!original) throw Error();
+    original.ref = formula;
+    expect(executarTroca(ctx,troca,autor.b,cliente.b)).toBe('troca_invalida');
+    expect(cliente.b.ouro).toBe(100);
+    original.ref = ref;
+    expect(executarTroca(ctx,troca,autor.b,cliente.b)).toBeNull();
+    expect([autor.b.ouro,cliente.b.ouro]).toEqual([80,20]);
+    expect(cliente.b.mochila.map(i => i.ref)).toEqual([ref,formula]);
+    for (const i of cliente.b.mochila.slice().reverse()) usarItem(cliente.estado,cliente.j,ctx,i.invId,cliente.saida);
+    expect(cliente.b.caderno?.[formula]).toEqual({ registrada: true, lida: true });
+    expect(cliente.b.estudo?.id).toBe(ref);
+    expect(cliente.b.profissoes).toBeUndefined();
+  });
   it('recalcula preço e grau no servidor e só publica a raridade própria', () => {
     const { estado, j, b, saida, dar } = cena();
     const id = idDaFusao({ partes, runas: [], material: null, raridade: 1 });
@@ -56,6 +88,20 @@ describe('Escrita e leitura no Mundo', () => {
     expect(b.tentativasFusao).toBeUndefined();
     expect(comandoAceitoEmRede(ctx.modo, { t: 'publicar', id, edicao: 'livro' })).toBe(true);
     expect(lerComando({ t: 'publicar', id, edicao: 'livro', ouro: 0 })).toEqual({ t: 'publicar', id, edicao: 'livro' });
+  });
+
+  it('preserva o livro se o comprador não pode estudar e distingue o motivo', () => {
+    const { estado, j, b, saida, dar } = cena();
+    const inv = dar('livro_transmutado', formula);
+    b.pontosHabilidade = 0;
+    usarItem(estado,j,ctx,inv,saida);
+    expect(saida.at(-1)).toMatchObject({ motivo: 'livro_ponto' });
+    b.pontosHabilidade = 1;
+    b.feridas = { [formula]: 10 };
+    usarItem(estado,j,ctx,inv,saida);
+    expect(saida.at(-1)).toMatchObject({ motivo: 'livro_ferida' });
+    expect(b.mochila[0]?.invId).toBe(inv);
+    expect(b.pontosHabilidade).toBe(1);
   });
 
   it('permite registrar sem as partes, preserva cópias e cobra um ponto por primeiro estudo', () => {

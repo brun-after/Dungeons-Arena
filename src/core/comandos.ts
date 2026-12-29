@@ -89,7 +89,7 @@ export type Comando =
   /** Marco 51 (21/11/2026, D-197): no ferreiro, a receita (invId) transforma a peça base (invId), às vezes com a segunda. */
   | { t: 'exibirFerraria'; exibir: boolean }
   | { t: 'ativarItem'; poder: string }
-  | { t: 'trabalharMetal'; tecnica?: string; obra: string; base: string | null; manual?: true }
+  | ({ t: 'trabalharMetal' } & import('../progression/bigorna').Projeto)
   | { t: 'forjarMolde'; receita: string; base: string; segunda: string | null }
   /** D-197: põe o material (invId) num engaste livre da peça (invId). */
   | { t: 'engastar'; peca: string; material: string }

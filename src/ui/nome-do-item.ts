@@ -21,7 +21,7 @@ export function nomeDaEntrada(ctx: ContextoDoNome, entrada: { itemId: string; re
   const item = ctx.conteudo.itens.get(entrada.itemId);
   const grau = entrada.itemId === 'livro_transmutado' && entrada.ref ? ' ' + 'I'.repeat(raridadeDaFusao(entrada.ref)) : '';
   const nome = (item?.nome ?? entrada.itemId) + grau;
-  if (item?.tipo !== 'livro') return nome;
+  if (item?.tipo !== 'livro' && item?.id !== 'formula_transmutada') return nome;
   const ensinada = entrada.ref ? resolverHabilidade(ctx, entrada.ref) : item.ensina ? resolverHabilidade(ctx, item.ensina) : undefined;
   if (!ensinada || nome.includes(ensinada.nome)) return nome;
   return `${nome}: ${ensinada.nome}`;

@@ -20,6 +20,7 @@ import type { MotivoDoMundo, OfertaVista } from './avisos';
 export interface LadoDaTroca {
   id: EntidadeId;
   itens: OfertaDeItem[];
+  originais?: { invId: string; itemId: string; ref: string | null }[];
   ouro: number;
   /** D-205: o ouro que este lado pede ao outro (0 = não cobra). */
   cobra: number;
@@ -70,10 +71,18 @@ export class TrocasDaSala {
     return t;
   }
 
-  oferecer(quem: EntidadeId, itens: OfertaDeItem[], ouro: number, maxItens: number, cobra = 0): Troca | MotivoDoMundo {
+  oferecer(quem: EntidadeId, itens: OfertaDeItem[], ouro: number, maxItens: number, cobra = 0, bolsa?: Bolsa): Troca | MotivoDoMundo {
     const t = this.de(quem);
     if (!t?.aberta || itens.length > maxItens || (ouro > 0 && cobra > 0)) return 'troca_invalida';
     const meu = t.a.id === quem ? t.a : t.b;
+    if (bolsa) {
+      const originais = itens.flatMap(o => {
+        const m = bolsa.mochila.find(i => i.invId === o.invId);
+        return m ? [{ invId: m.invId, itemId: m.itemId, ref: m.ref }] : [];
+      });
+      if (originais.length !== itens.length) return 'troca_invalida';
+      meu.originais = originais;
+    } else delete meu.originais;
     meu.itens = itens.map((i) => ({ ...i }));
     meu.ouro = ouro;
     meu.cobra = cobra;
@@ -110,10 +119,14 @@ export class TrocasDaSala {
 }
 
 /** A oferta como o outro a vê (o item de cada pilha, pela mochila de quem oferece). */
+export function dadosDaPublicacao(m: ItemNaMochila) {
+  return (m.itemId === 'livro_transmutado' || m.itemId === 'formula_transmutada') && m.ref ? { ref: m.ref } : {};
+}
+
 export function ofertaVista(l: LadoDaTroca, bolsa: Bolsa | null): OfertaVista {
   const itens = l.itens.flatMap((o) => {
     const m = bolsa?.mochila.find((x) => x.invId === o.invId);
-    return m ? [{ itemId: m.itemId, qtd: Math.min(o.qtd, m.qtd) }] : [];
+    return m ? [{ itemId: m.itemId, ...dadosDaPublicacao(m), qtd: Math.min(o.qtd, m.qtd) }] : [];
   });
   return { itens, ouro: l.ouro, cobra: l.cobra };
 }
@@ -132,6 +145,7 @@ function tirarOferta(bolsa: Bolsa, l: LadoDaTroca): Copia | null {
   for (const o of l.itens) {
     const m = copia.mochila.find((x) => x.invId === o.invId);
     if (!m || m.qtd < o.qtd) return null;
+    if (l.originais && !l.originais.some(i => i.invId === m.invId && i.itemId === m.itemId && i.ref === m.ref)) return null;
     m.qtd -= o.qtd;
     saem.push({ ...m, qtd: o.qtd });
   }

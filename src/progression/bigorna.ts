@@ -22,7 +22,7 @@ export const limites: Record<number, number>[] = [
   { 9: 1, 13: 1 }, { 5: 1 }, { 1: 2 }, { 4: 2 }, { 1: 1, 3: 1, 12: 1 },
 ];
 export const familiasDaPeca = (linha: number) => Object.keys(limites[linha] ?? {}).map(Number);
-export type Projeto = { obra: string; base: string | null; manual?: true; tecnica?: string };
+export type Projeto = { obra: string; base: string | null; manual?: true; tecnica?: string; troca?: { sai: number; antes: string } };
 type Plano = { item: string; ouro: number; grau: number; materiais: Map<string, number> };
 export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano | null {
   const materiais = new Map<string, number>();
@@ -30,6 +30,7 @@ export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano 
   if (pedido.tecnica !== undefined && (!pedido.manual || pedido.tecnica !== procedimento(pedido.obra))) return null;
   if (segredos.includes(pedido.obra) && !pedido.tecnica && !lembrada(b, pedido.obra)) return null;
   if (obrasAtivas.includes(pedido.obra)) {
+    if (pedido.troca) return null;
     const p = obras.get(pedido.obra);
     if (!p) return null;
     const raridade = raridadeDaBase(p.grau);
@@ -52,9 +53,12 @@ export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano 
   if (!f) return null;
   const marcas = p.inscricoes?.slice() ?? [];
   const pos = marcas.findIndex(i => i.familia === familia);
+  const troca = pedido.troca;
+  const remover = troca ? marcas.findIndex(i => i.familia === troca.sai) : -1;
+  if (troca && (p.id !== troca.antes || pos !== -1 || remover === -1 || pedido.manual)) return null;
   const grau = (marcas[pos]?.grau ?? 0) + 1;
   if (grau > (limites[linha]?.[familia] ?? 0) || grau > (pos === 0 ? 5 : 2)) return null;
-  marcas[pos === -1 ? marcas.length : pos] = { familia, grau };
+  marcas[troca ? remover : pos === -1 ? marcas.length : pos] = { familia, grau };
   const livres = semEngastes(p.id);
   const inscrita = idInscrito(p.baseInscrita ?? livres.base, marcas);
   const item = livres.materiais.length ? idEngastado(livres.materiais, inscrita) : inscrita;

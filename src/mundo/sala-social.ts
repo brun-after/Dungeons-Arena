@@ -120,7 +120,7 @@ export function atenderTroca(sala: SalaSocial, quem: Participante, acao: Extract
   } else if (acao.op === 'oferecer') {
     const bolsa = quem.e.bolsa;
     const valida = bolsa !== null && acao.ouro <= bolsa.ouro && acao.itens.every((o) => (bolsa.mochila.find((m) => m.invId === o.invId)?.qtd ?? 0) >= o.qtd);
-    const t = valida ? trocas.oferecer(eu, acao.itens, acao.ouro, sala.ctx.balance.mundo.troca.maxItens, acao.cobra ?? 0) : 'troca_invalida';
+    const t = valida ? trocas.oferecer(eu, acao.itens, acao.ouro, sala.ctx.balance.mundo.troca.maxItens, acao.cobra ?? 0, bolsa) : 'troca_invalida';
     if (typeof t === 'string') recusar(quem, t);
     else avisarTroca(sala, t, 'aberta');
   } else if (acao.op === 'confirmar') {

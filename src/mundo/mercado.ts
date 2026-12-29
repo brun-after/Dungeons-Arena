@@ -1,3 +1,4 @@
+import { dadosDaPublicacao } from './troca';
 // O mercado do Mundo (marco 30, 30/10/2026, D-129): um quadro de anúncios que vale para o reino todo (todas as
 // vilas e salas). O vendedor deixa o item no mercado e paga a taxa de anúncio; quem compra paga o preço; o vendedor
 // recebe o preço menos a taxa de venda no banco, quando passa num quadro de mercado ("receber"). As duas taxas tiram
@@ -42,6 +43,7 @@ export function anuncioVisto(a: Anuncio, meu: boolean): AnuncioVisto {
   return {
     id: a.id,
     itemId: a.item.itemId,
+    ...dadosDaPublicacao(a.item),
     qtd: a.item.qtd,
     preco: a.preco,
     vendedor: a.vendedorNome,
