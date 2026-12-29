@@ -216,7 +216,8 @@ for (const classe of CLASSES) for (const nivel of alto.niveis) {
   const vitorias = (100 * r.filter((x) => x.venceu).length) / r.length;
   const tempo = mediana(r.map((x) => x.tempoS));
   conferir(`nível ${String(nivel)}: ${classe} vence os comuns`, vitorias, alto.vitoriasMinPct, 100, '%');
-  conferir(`nível ${String(nivel)}: ${classe}, tempo no comum`, tempo, alto.tempoMinSPorClasse?.[classe] ?? alto.tempoMinS, alto.tempoMaxS, ' s');
+  const piso = alto.tempoMinSPorNivelEClasse?.[nivel]?.[classe] ?? alto.tempoMinSPorClasse?.[classe] ?? alto.tempoMinS;
+  conferir(`nível ${String(nivel)}: ${classe}, tempo no comum`, tempo, piso, alto.tempoMaxS, ' s');
   corpoAlto.push([classe, String(nivel), `${br(vitorias)}%`, br(tempo)]);
 }
 tabela('Níveis altos (equipamento raro do nível, Normal)', ['Classe', 'Nível', 'Vitórias', 'Tempo no comum (s)'], corpoAlto);

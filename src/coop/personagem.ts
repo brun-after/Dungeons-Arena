@@ -29,7 +29,7 @@ import { prepararBolsaMago, SUCESSORAS } from '../save/migracao-mago';
 import { prepararBolsaDruida } from '../save/migracao-61';
 import { unificarBolsa } from '../save/magias-unificadas';
 import { conferirExtras, reancorarVinculoUso } from './conferir-extras';
-import { curvaDeXp, pontosAteONivel, tetoDoAtributo, xpParaProximo } from '../progression/nivel';
+import { creditoDeAtributos, curvaDeXp, pontosAteONivel, tetoDoAtributo, xpParaProximo } from '../progression/nivel';
 
 const MAX_NOME = 24;
 
@@ -275,6 +275,8 @@ export function conferirPersonagem(pedido: unknown, ctx: ContextoSimulacao, id: 
   registrar('mochila', lista(b.mochila).map(resumo), bolsa.mochila.map(resumo));
   const pedidoEquip = ehObjeto(b.equipamento) ? b.equipamento : {};
   registrar('equipamento', SLOTS_DE_EQUIPAMENTO.map((s) => resumo(pedidoEquip[s])), SLOTS_DE_EQUIPAMENTO.map((s) => resumo(bolsa.equipamento[s])));
+  // Crédito legítimo após conferir a ficha, sem acusar adulteração em um retrato antigo válido.
+  bolsa.pontosAtributo += creditoDeAtributos(bolsa, e.nivel, ctx);
   return { entidade: e, alteracoes };
 }
 
@@ -295,6 +297,7 @@ export function aplicarRetratoNoSave(r: RegistroProgresso, retrato: PedidoDePers
   if (j.bolsa) reancorarVinculoUso(ctx, j.bolsa, estado.tick);
   j.nivel = retrato.nivel;
   j.xp = retrato.xp;
+  if (j.bolsa) j.bolsa.pontosAtributo += creditoDeAtributos(j.bolsa, j.nivel, ctx);
   recalcularFicha(j, ctx);
   j.hp = j.hpMax;
   j.mana = j.manaMax;
@@ -335,6 +338,7 @@ export function atualizarPersonagemNoSave(r: RegistroProgresso, personagem: Enti
   j.xp = copia.xp;
   const historico = unirHistoricosXp(j.bolsa?.xpPorFase, copia.bolsa?.xpPorFase);
   j.bolsa = copia.bolsa;
+  if (j.bolsa) j.bolsa.pontosAtributo += creditoDeAtributos(j.bolsa, j.nivel, ctx);
   if (j.bolsa && Object.keys(historico).length) j.bolsa.xpPorFase = historico;
   if (j.bolsa) reancorarVinculoUso(ctx, j.bolsa, estado.tick);
   recalcularFicha(j, ctx);
