@@ -16,7 +16,7 @@ function paginas(b: Bolsa): Ficha[][] {
     nome: c.nome, grupo: f.nome + ' · ' + (dados.slots[slot] ?? '') + ' · ' + (limites[slot]?.[i] ? 'Até grau ' + (romano[limites[slot][i] - 1] ?? '') : 'Em preparação'), slot,
     linhas: [...c.efeitos.map((texto, i) => (romano[i] ?? '') + ' · ' + texto), f.visual],
   })));
-  const pares = dados.ressonancias.map((r, i) => ({ nome: r.nome, grupo: ([1, 15, 18, 37].includes(i) ? 'Na arma · ' : 'Em preparação · ') + r.familias.join(' + '), linhas: [r.efeito] }));
+  const pares = dados.ressonancias.map(r => ({ nome: r.nome, grupo: 'Na arma · ' + r.familias.join(' + '), linhas: [r.efeito] }));
   const lugares = dados.estacoes.map(e => ({ nome: e.nome, grupo: e.lugar, linhas: [e.afinidades.join(' · '), e.desafio] }));
   return [pecas, familias, pares, lugares];
 }

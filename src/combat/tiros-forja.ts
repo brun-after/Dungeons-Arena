@@ -14,7 +14,7 @@ import { agendar, distancia, sinal } from './pulsos-forja';
 import { tiroLivre } from './linha-de-tiro';
 
 export function defesaAtiva(j: Entidade) {
-  return !!(j.guardia?.parede || j.guardia?.lente);
+  return !!(j.guardia?.espelho || j.guardia?.parede || j.guardia?.lente);
 }
 
 export function bloquearTiro(c: Cena, defensores: Entidade[], p: Projetil, x: number, y: number) {
@@ -23,6 +23,21 @@ export function bloquearTiro(c: Cena, defensores: Entidade[], p: Projetil, x: nu
     const m = j.guardia;
     if (!m || m.vida !== j.geracao || !vivo(j) || !podeFerir({id:p.donoId,equipe:p.equipeDono},j,ctx.modo)) continue;
     const pos = {x,y};
+    const espelho = m.espelho;
+    if (espelho && espelho.ate>s.tick && espelho.proximo<=s.tick && !p.refratado && espelho.pontos.some(q=>q.x===x && q.y===y)) {
+      const id = espelho.id;
+      if (espelho.cargas<=1) delete m.espelho;
+      else m.espelho = {...espelho,cargas:espelho.cargas-1,proximo:s.tick+(id===38?ticksDe(400):0)};
+      sinal(s,out,j,id===28?6:1,[pos]);
+      if (id===12 || id===31) {
+        p.refratado=true;
+        p.velocidade*=0.65;
+        if (id===31) agendar(s,j,0,1,j,0,0,{tipo:'reliquia'});
+      } else {
+        if (id===28) agendar(s,j,250,6,pos,0,3,{alvo:p.donoId});
+        return j.id;
+      }
+    }
     const parede = m.parede;
     if (parede && parede.ate>s.tick && parede.cargas>0 && parede.pontos.some(q => q.x===x && q.y===y)) {
       if (parede.cargas === 1) delete m.parede;
@@ -52,13 +67,7 @@ export function armaDoTiro(ctx: ContextoSimulacao,j: Entidade | undefined,p: Pro
 export function tiroEmCampo(s: EstadoJogo,ctx: ContextoSimulacao,j: Entidade,obra: string,p: Projetil,x: number,y: number,out: EventoSimulacao[]) {
   if (p.ativouObra) return;
   if (obra === 'F17' && p.var?.fase==='volta' && ctx.modo.objetosDeFase) {
-    const o = s.objetos.find(a => a.x===x && a.y===y && a.tipo==='item' && a.autorDoDrop===j.id && !a.soPara && a.ref===null && a.valor>0);
-    const item = o?.itemId && ctx.conteudo.itens.get(o.itemId);
-    if (!o || !item || item.tipo!=='material' || !entraNoFiltro(ctx,j,item,null) || !quantidadeAutomatica(ctx,j,item,null,o.valor)) return;
-    if (!receberLoot(ctx,j,item,1,null,s.tick,out,o.objetoId)) return;
-    if (--o.valor===0) s.objetos.splice(s.objetos.indexOf(o),1);
-    p.ativouObra = true;
-    sinal(s,out,j,17,[o]);
+    if (colherFragmento({s,ctx,out},j,x,y)) p.ativouObra=true;
   } else if (obra==='F07') {
     const lua = j.guardia?.lua;
     if (!lua || lua.ate<=s.tick || lua.x!==x || lua.y!==y) return;
@@ -95,4 +104,15 @@ export function guardarDisco(c: Cena,j: Entidade) {
   const discos = (m.discos ?? []).filter(t => t>c.s.tick);
   m.discos = [...discos,c.s.tick+ticksDe(6000)].slice(-3);
   sinal(c.s,c.out,j,20,[j]);
+}
+
+export function colherFragmento({s,ctx,out}:Cena,j:Entidade,x:number,y:number) {
+  if (!ctx.modo.objetosDeFase) return false;
+  const o = s.objetos.find(a => a.x===x && a.y===y && a.tipo==='item' && a.autorDoDrop===j.id && !a.soPara && a.ref===null && a.valor>0);
+  const item = o?.itemId && ctx.conteudo.itens.get(o.itemId);
+  if (!o || !item || item.tipo!=='material' || !entraNoFiltro(ctx,j,item,null) || !quantidadeAutomatica(ctx,j,item,null,o.valor)) return false;
+  if (!receberLoot(ctx,j,item,1,null,s.tick,out,o.objetoId)) return false;
+  if (--o.valor===0) s.objetos.splice(s.objetos.indexOf(o),1);
+  sinal(s,out,j,17,[o]);
+  return true;
 }

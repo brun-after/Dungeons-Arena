@@ -36,6 +36,17 @@ function impacto(s: EstadoJogo, ctx: ContextoSimulacao, ev: Extract<EventoSimula
   const j = buscarEntidade(s, ev.alvoId);
   const a = buscarEntidade(s, ev.fonteId);
   if (a?.bolsa && j && a !== j && podeFerir(a,j,ctx.modo)) disparoDaObra({s,ctx,out},a,j,ev);
+  if (ev.dano>0 && a && (a.guardia?.reserva || j?.guardia?.reserva) && j && a!==j && podeFerir(a,j,ctx.modo)) {
+    const dano = ev.danoEfetivo ?? ev.dano;
+    for (const e of [a,j]) {
+      const m = e.guardia;
+      const r = m?.reserva;
+      if (!m || !r || r.ate<=s.tick || m.vida!==e.geracao) continue;
+      if (e===a ? (r.id===2 || r.id===24) && r.alvo===j.id : r.id===29) {
+        m.reserva={...r,valor:Math.min(12,r.valor+Math.ceil(dano/5))};
+      }
+    }
+  }
   if (!j || !vivo(j)) return;
   if (j.bolsa) {
     if (ev.cura>0) curado(j,s.tick);

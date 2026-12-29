@@ -1,3 +1,4 @@
+import { resolverReserva } from './ressonancias-forja';
 import { renovarCampos } from './campos-forja';
 import { varrer } from './vigia-forja';
 import type { Celula } from '../core/comandos';
@@ -195,6 +196,7 @@ export function repouso(c: Cena) {
     if (!j.bolsa || !vivo(j)) continue;
     const eq = j.bolsa.equipamento;
     if (j.guardia) renovarCampos(c,j);
+    if (j.guardia?.reserva) resolverReserva(c,j);
     if (j.guardia?.luz && j.guardia.luz.ate>s.tick && j.guardia.vida === j.geracao) {
       const alvo = buscarEntidade(s,j.guardia.luz.id);
       if (alvo && vivo(alvo) && alvo.invisivelAteTick<=s.tick && distancia(j,alvo)<=9 && tiroLivre(s,ctx,j,alvo)) sinal(s,out,j,7,[alvo]);

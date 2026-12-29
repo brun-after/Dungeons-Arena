@@ -15,7 +15,7 @@ import { construirEfeito } from './registro-efeitos';
 const especiais = new Set([107,114,20,23,27,31,35,36,53]);
 export const campoDeItem = (id: number) => especiais.has(id);
 
-function chamariz(c: Cena,j: Entidade,onde: Celula,ms: number,escudo: boolean) {
+export function chamariz(c: Cena,j: Entidade,onde: Celula,ms: number,escudo: boolean) {
   const {s,ctx,out} = c;
   if (!vagasDeNpc(s,ctx) || contarInvocacoes(s,j.id)>=limiteDeInvocacoes(ctx,j) || distancia(j,onde)>7 || !tiroLivre(s,ctx,j,onde,j)) return false;
   const inicio = s.entidades.length;
@@ -91,6 +91,16 @@ export function renovarCampos(c: Cena,j: Entidade) {
   const {s,ctx,out} = c;
   const m = j.guardia;
   if (!m || m.vida!==j.geracao) return;
+  if (m.espelho && m.espelho.ate<=s.tick) delete m.espelho;
+  if (m.mascaras) {
+    const restantes = m.mascaras.filter(id => {
+      const eco = buscarEntidade(s,id);
+      return eco && vivo(eco) && eco.invocacao?.donoId===j.id;
+    });
+    if (restantes.length<m.mascaras.length) aplicarEfeito(s,ctx,j,construirEfeito('cura',{valor:2*(m.mascaras.length-restantes.length)}),j,null,out);
+    if (!restantes.length) delete m.mascaras;
+    else m.mascaras=restantes;
+  }
   if (m.lente && m.lente<=s.tick) delete m.lente;
   if (m.parede && m.parede.ate<=s.tick) delete m.parede;
   if (m.viuva && s.tick>=m.viuva.em) {

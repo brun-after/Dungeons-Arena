@@ -1,10 +1,8 @@
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
-import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import type { Inscricao } from '../progression/obras-forja';
-import { podeFerir } from '../modos/relacao';
 import { aplicarEfeito } from './efeitos';
 import { construirEfeito } from './registro-efeitos';
 import { tiroLivre } from './linha-de-tiro';
@@ -84,25 +82,4 @@ export function marcaNoBasico(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade
     if (g > 1 && n % 2 === 0) sinal(s, out, j, f, linhaAte(j, a));
     if (g > 2 && terceiro) agendar(s, j, 400, f, a, g >= 4 ? 1 : 0, 4);
   }
-}
-
-export function ressoar(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, a: Entidade, selos: Inscricao[], out: EventoSimulacao[]) {
-  if (selos.length < 2 || (j.recargasItens?.ressonancia ?? 0) > s.tick) return;
-  const tem = (familia: number) => selos.some(m => m.familia === familia);
-  if (tem(0) && tem(1) && tem(2)) {
-    for (const f of [0,1,2]) agendar(s, j, f * 380, f, a, 1, 2, { tipo: 'clima' });
-  } else if (tem(1) && tem(2)) {
-    const frios = s.entidades.filter(e => e !== j && vivo(e) && distancia(e,a) <= 3 && podeFerir(j,e,ctx.modo)
-      && e.efeitos.some(m => m.tipo === 'resfriado' && m.ateTick > s.tick) && tiroLivre(s, ctx, a, e, j)).slice(0,2);
-    if (!frios.length) return;
-    for (const e of frios) aplicarEfeito(s, ctx, e, construirEfeito('dano_direto', { valor: 5 }), j, null, out);
-    sinal(s, out, j, 2, frios);
-  } else if (tem(0) && tem(1)) {
-    sinal(s, out, j, 1, [a]);
-    agendar(s, j, 1000, 0, a, 2, 3, { tipo: 'vapor' });
-  } else if (tem(0) && tem(3)) {
-    sinal(s, out, j, 3, [a]);
-    agendar(s, j, 650, 3, a, 2, 6, { tipo: 'estouro' });
-  } else return;
-  (j.recargasItens ??= {}).ressonancia = s.tick + ticksDe(8000);
 }

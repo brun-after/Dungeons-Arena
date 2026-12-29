@@ -46,6 +46,9 @@ export interface MemoriaDeObra {
   replica?: Celula & { ate: number };
   satelite?: Celula & { ate: number; par: boolean };
   parede?: { ate: number; pontos: Celula[]; cargas: number };
+  reserva?: Celula & { id:number; alvo:string; ate:number; valor:number };
+  espelho?: { id:number; pontos:Celula[]; ate:number; cargas:number; proximo:number };
+  mascaras?: readonly string[];
   lente?: number;
   isca?: string;
   viuva?: Celula & { em: number };

@@ -24,6 +24,7 @@ export { criarEntidade, clonarEntidade, type Entidade } from '../entities/entida
 
 /** Projétil em voo (§2.7, etapa 4). Continua mesmo se o lançador morrer ou for atordoado. */
 export interface Projetil {
+  refratado?: boolean;
   ativouObra?: boolean;
   marcial?: import('../combat/guerreiro/estado').GolpeMarcial;
   supernovaAtivada?: boolean;

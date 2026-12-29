@@ -1,3 +1,5 @@
+import dados from '../../src/data/obras-forja.json';
+import { combinacao, ressoar } from '../../src/combat/ressonancias-forja';
 import { guardarDisco } from '../../src/combat/tiros-forja';
 import { protecaoDeObra } from '../../src/progression/vestes';
 import { investigar, lembrada, procedimento } from '../../src/progression/ligas';
@@ -613,5 +615,33 @@ describe('Bigorna', () => {
     impactoDaForja(s, ctx, j, c, j.ataqueBasico, out);
     expect(a.x).toBe(5);
     expect(out.some(e => e.t === 'deslocado')).toBe(true);
+  });
+});
+
+describe('Ressonâncias', () => {
+  it.each(dados.ressonancias.map((r,id)=>({id,...r})))('$nome • reconhece qualquer ordem e divide a recarga',({id,familias})=>{
+    const {s,j,out}=cena();
+    const modelo=CONTEUDO.presets.get('goblin');
+    if (!modelo) throw Error();
+    j.hp-=16;
+    const a=criarInimigo(modelo,'a',5,3,ctx.balance);
+    s.entidades.push(a);
+    aplicarEfeito(s,ctx,a,construirEfeito('resfriado',{duracaoMs:3000,pct:10}),j,null,out);
+    const marcas=familias.map(nome=>({familia:dados.familias.findIndex(f=>f.nome===nome),grau:1})).reverse();
+    expect(combinacao(marcas)).toBe(id);
+    ressoar({s,ctx,out},j,a,marcas,30);
+    expect(j.recargasItens?.ressonancia).toBe(s.tick+ticksDe(8000));
+    const n=out.length;
+    ressoar({s,ctx,out},j,a,marcas,30);
+    expect(out).toHaveLength(n);
+    if (id===37) expect(s.pulsosForja?.map(p=>p.familia)).toEqual([0,1,2]);
+    if (id===4) expect(s.pulsosForja?.[0]?.dano).toBe(9);
+    if (id===39) expect(j.hp).toBe(j.hpMax-2);
+    if (id===13) {
+      aplicarEfeito(s,ctx,j,construirEfeito('cura',{valor:70}),j,null,out);
+      expect(j.guardia?.reserva?.valor).toBe(10);
+    }
+    s.tick+=ticksDe(3000);
+    processarPulsos(s,ctx,out);
   });
 });

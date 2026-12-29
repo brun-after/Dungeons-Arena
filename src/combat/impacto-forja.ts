@@ -1,7 +1,8 @@
 import { basicoEspecial } from './especiais-forja';
 import { golpeDeApoio } from './guardioes';
 import { obraNoImpacto } from './obras-cargas';
-import { marcaNoBasico, ressoar } from './selos-arma';
+import { ressoar } from './ressonancias-forja';
+import { marcaNoBasico } from './selos-arma';
 import { tiroLivre } from './linha-de-tiro';
 import type { Entidade } from '../entities/entidade';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -72,5 +73,5 @@ export function impactoDaForja(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidad
       if (--limite <= 0) break;
     }
   }
-  ressoar(s, ctx, j, alvo, p.inscricoes, saida);
+  ressoar({s,ctx,out:saida}, j, alvo, p.inscricoes, dano);
 }
