@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ofícios · Controle de ativas</title>
+<style>
+body { --seguro-dir: 0px; --seguro-base: 0px; }
+#painel { position: fixed; top: 2%; left: 2%; max-width: min(340px,50vw); }
+</style>
+<body>
+<section id="painel">
+  <h1>Ativas de itens</h1>
+  <button type="button" id="modo">Mudar controles</button>
+  <button type="button" id="remover">Desequipar armas</button>
+  <p id="estado" role="status">Barra do personagem</p>
+</section>
+<div class="camada-ui"><div class="faixa-controles"><div class="coluna direita">
+<button class="botao-ultimate">Ult</button>
+</div></div></div>
+<div class="fila-barra"></div>
+<script type="module">
+import '../../src/estilos.css';
+import '../../src/ui/hud-toque.css';
+import '../../src/ui/hud-toque-arco.css';
+import { criarEstado } from '../../src/core/estado';
+import { criarJogador } from '../../src/entities/fabrica';
+import { habilidadeDoAtor } from '../../src/combat/perfil';
+import { ativarItem } from '../../src/combat/ativar-item';
+import { idInscrito } from '../../src/progression/obras-forja';
+import { criarBarraHabilidades } from '../../src/ui/habilidades';
+import { paginaDeItens } from '../../src/ui/pagina-itens';
+import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../../tests/apoio/fases';
+
+const ctx = contexto(faseDeTexto(SALA_ABERTA));
+const s = criarEstado({ semente: 10, faseId: 'teste' });
+const j = criarJogador(CONTEUDO.classes.get('guerreiro'), 'p1', 3, 3, ctx.balance);
+s.entidades.push(j);
+const eq = j.bolsa.equipamento;
+const arma = familia => ({ invId: 'i' + familia, itemId: idInscrito('espada_curta', [{ familia, grau: 5 }]), qtd: 1, ref: null });
+eq.arma_principal = arma(0);
+eq.arma_secundaria = arma(1);
+const barra = criarBarraHabilidades(() => undefined);
+const h = habilidadeDoAtor(ctx, j, j.ataqueBasico);
+barra.definir(Array(6).fill(h));
+document.querySelector('.direita').append(barra.elemento);
+const texto = document.querySelector('#estado');
+const atualizar = paginaDeItens(barra.elemento, ctx, cmd => {
+  const eventos = [];
+  const ok = ativarItem(s, ctx, j, cmd.poder, eventos);
+  texto.textContent = ok ? eventos.at(-1).pontos.length + ' casas · ' + cmd.poder : 'Sem alvos marcados';
+}, barra.soltar);
+const layouts = ['toque toque-arco', 'toque', ''];
+let modo = 0;
+const trocar = () => {
+  document.body.className = layouts[modo++ % layouts.length];
+  document.querySelector(document.body.className ? '.direita' : '.fila-barra').append(barra.elemento);
+};
+trocar();
+document.querySelector('#modo').onclick = trocar;
+document.querySelector('#remover').onclick = () => { eq.arma_principal = eq.arma_secundaria = null; };
+setInterval(() => { atualizar(j, s.tick++); }, 50);
+</script>
+</body></html>
