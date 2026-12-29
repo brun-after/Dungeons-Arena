@@ -131,7 +131,7 @@ export function atorDaPosse(estado: EstadoJogo, ctx: ContextoSimulacao, dono: En
     case 'usarHabilidade':
       return e && barraDaPosse(estado, ctx, e, dono).includes(cmd.id) ? e : undefined;
     case 'movimentoClasse': case 'trocarMovimento': case 'viajarNasTrevas': case 'tecnicaEstilo':
-    case 'usarUltimate': case 'usarItem': case 'interagir': case 'ativarPassiva': case 'desativarPassiva':
+    case 'usarUltimate': case 'usarItem': case 'ativarItem': case 'interagir': case 'ativarPassiva': case 'desativarPassiva':
       return undefined;
     default:
       return dono;

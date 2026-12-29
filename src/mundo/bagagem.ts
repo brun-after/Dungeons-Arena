@@ -9,6 +9,7 @@
 // id, e nenhum outro personagem leva o crédito. Puro, com clone explícito (sem ida e volta por JSON).
 
 import { retomarForma } from '../combat/druida/formas';
+import { recargasDeItensAoViajar } from '../progression/recargas-itens';
 import { temFuria } from '../combat/furia';
 import type { EstadoGuerreiro } from '../combat/guerreiro/estado';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -28,6 +29,7 @@ export interface EstadoQueViaja {
   mana: number;
   /** Ticks que faltam de cada recarga, pelo id da habilidade. */
   recargas: Record<string, number>;
+  recargasItens?: Record<string, number>;
   /** Os efeitos ativos, com os ticks relativos à saída. */
   efeitos: EfeitoAtivo[];
   buffsArmados: BuffArmado[];
@@ -103,6 +105,7 @@ function deslocarArmas(a: EstadoArmas, base: number, ida: boolean): EstadoArmas 
 export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: ReadonlySet<EntidadeId> = new Set()): EstadoQueViaja {
   const base = estado.tick;
   const prefixo = `${e.id}_`;
+  const recargasItens = recargasDeItensAoViajar(e.recargasItens, base, 0);
   const recargas: Record<string, number> = {};
   for (const [chave, fim] of Object.entries(estado.recargas)) if (chave.startsWith(prefixo) && fim > base) recargas[chave.slice(prefixo.length)] = fim - base;
   // D-253: a ponta da corda não viaja; a recarga da skill, que esperava por ela, começa na saída.
@@ -116,6 +119,7 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
     hp: e.hp,
     mana: e.mana,
     recargas,
+    ...(recargasItens && { recargasItens }),
     efeitos: e.efeitos.filter((f) => f.ateTick > base && f.tipo !== 'tregua').map((f) => deslocarEfeito(f, base, true, origem)),
     buffsArmados: e.buffsArmados.map((b) => ({ efeito: { ...b.efeito }, ateTick: relativo(b.ateTick, base) })),
     movimento: mc ? { ativo: mc.ativo, cargas } : null,
@@ -148,7 +152,11 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
  * traduz os ids da comitiva antiga para os novos. A vida e a mana não passam do máximo de agora.
  */
 export function aplicarBagagem(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 'conteudo'>, e: Entidade, b: EstadoQueViaja, decorridoTicks: number, origem: (id: EntidadeId) => EntidadeId = (id) => id): void {
-  const base = estado.tick - Math.max(0, Math.floor(decorridoTicks));
+  const viagem = Math.max(0, Math.floor(decorridoTicks));
+  const base = estado.tick - viagem;
+  const recargasItens = recargasDeItensAoViajar(b.recargasItens, viagem, estado.tick);
+  if (recargasItens) e.recargasItens = recargasItens;
+  else delete e.recargasItens;
   if (b.descanso && b.descanso.fim + base > estado.tick) e.descanso = { ...b.descanso, fim: b.descanso.fim + base };
   const vivoAinda = (t: number) => t > estado.tick;
   e.hp = Math.max(1, Math.min(e.hpMax, b.hp));

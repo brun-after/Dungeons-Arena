@@ -216,14 +216,22 @@ describe('a saída do grupo', () => {
   it('cada membro leva o restante das cargas para o relógio da outra fase', () => {
     const s = sala(), a = entrar(s, personagem('guerreiro')), b = entrar(s);
     s.estado.tick = 100_000;
+    a.entidade().recargasItens = { poder_45: 100_120 };
+    b.entidade().recargasItens = { poder_45: 100_015 };
+    s.estado.pulsosForja = [{ dono: a.entidade().id, tick: 100_010, familia: 45, x: 2, y: 3, raio: 1, dano: 6 }];
     a.entidade().movimentoClasse = { ativo: 'salto_de_guerra', cargas: { salto_de_guerra: [100_120] } };
     b.entidade().movimentoClasse = { ativo: 'disparada', cargas: { disparada: [99_990] } };
     expect(s.avancar()).toBe(true);
     expect(a.entidade().movimentoClasse?.cargas).toEqual({ salto_de_guerra: [120] });
+    expect(a.entidade().recargasItens).toEqual({ poder_45: 120 });
+    expect(b.entidade().recargasItens).toEqual({ poder_45: 15 });
     expect(b.entidade().movimentoClasse?.cargas).toEqual({});
     s.estado.tick = 20;
     expect(s.avancar(true)).toBe(true);
     expect(a.entidade().movimentoClasse?.cargas).toEqual({ salto_de_guerra: [100_100] });
+    expect(a.entidade().recargasItens).toEqual({ poder_45: 100_100 });
+    expect(b.entidade().recargasItens).toBeUndefined();
+    expect(s.estado.pulsosForja?.length ?? 0).toBe(0);
   });
 
   it('retorno exige todos os vivos e restaura o mundo; voltar não cura nem recria baús', () => {
