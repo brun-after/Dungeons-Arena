@@ -21,6 +21,7 @@ import http from 'node:http';
 import { createEndpoint, createRouter, defineRoom, defineServer, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { MAX_BYTES_MENSAGEM, versaoDoConteudo } from '../src/arena/protocolo';
+import { servirLan } from './servicos-lan';
 import { lerCorpo } from './corpo';
 import { codigoValido, LimiteDeTentativas, normalizarCodigo } from './codigo-sala';
 import { monitorarAgendador, registrarLog } from './metricas';
@@ -40,6 +41,8 @@ import { MAX_NOME_MUNDO } from '../src/mundo/ficha-mundo';
 import { PersistenciaEmMemoria, PersistenciaSupabase, slotPermitido, slotValido, type PersistenciaMundo } from './persistencia-mundo';
 
 export interface OpcoesServidor {
+  /** Só o iniciador TPM injeta a persistência dos convidados e limita a porta ao loopback. */
+  lan?: PersistenciaMundo;
   porta: number;
   regiao: string;
   /** 09/11/2026 (D-144): montar as regiões do Mundo logo ao subir (o main liga; os testes não). */
@@ -80,7 +83,7 @@ function resposta(status: number, corpo: unknown): Response {
   return new Response(JSON.stringify(corpo), { status, headers: CABECALHOS_JSON });
 }
 
-export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: number; encerrar: () => Promise<void> }> {
+export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: number; aguardarGravacao: (id: string) => Promise<boolean>; encerrar: () => Promise<void> }> {
   const limite = new LimiteDeTentativas(20, 60_000);
   const limiteRelatorios = new LimiteDeTentativas(10, 60_000);
   const agendador = monitorarAgendador();
@@ -99,17 +102,28 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
   };
   // Marco 29 (D-128): sem a nuvem configurada, o Mundo roda na memória (desenvolvimento e testes; nada persiste).
   const conteudoMundo = conteudoOficial();
-  const persistencia: PersistenciaMundo =
-    o.supabaseUrl && o.supabaseChaveServico ? new PersistenciaSupabase(o.supabaseUrl, o.supabaseChaveServico, reinoDoMundo(conteudoMundo)) : new PersistenciaEmMemoria();
-  if (!(o.supabaseUrl && o.supabaseChaveServico)) registrarLog('mundo_sem_nuvem', {});
+  const persistencia: PersistenciaMundo = o.lan ?? (
+    o.supabaseUrl && o.supabaseChaveServico ? new PersistenciaSupabase(o.supabaseUrl, o.supabaseChaveServico, reinoDoMundo(conteudoMundo)) : new PersistenciaEmMemoria());
+  if (!o.lan && !(o.supabaseUrl && o.supabaseChaveServico)) registrarLog('mundo_sem_nuvem', {});
   // Marco 30 (D-129): os anúncios do mercado ficam no mesmo Supabase (ou na memória).
   const mercado: LojaDoMercado = o.supabaseUrl && o.supabaseChaveServico ? new MercadoSupabase(o.supabaseUrl, o.supabaseChaveServico) : new MercadoEmMemoria();
   const coordenador = new CoordenadorDoMundo(persistencia, conteudoMundo, mercado, o.dirDados);
   await coordenador.comercio.carregar();
   SalaMundoColyseus.coordenador = coordenador;
+  SalaMundoColyseus.lan = Boolean(o.lan);
   // 09/11/2026 (D-144): as regiões montadas de antemão (a primeira sala de cada uma não trava o servidor).
   if (o.aquecerMundo) coordenador.aquecer();
   const limiteMundo = new LimiteDeTentativas(30, 60_000);
+  const limiteLan = new LimiteDeTentativas(300, 60_000);
+  const servicosLan=createEndpoint('/mundo/lan',{method:'POST',disableBody:true},async ctx=>{
+    const req=ctx.request;
+    if (!req || !(persistencia instanceof PersistenciaSupabase)) return resposta(404,{});
+    const origem=req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()??'local';
+    if (!limiteLan.permitir(origem,Date.now())) return resposta(429,{});
+    const body=await lerCorpo(req,6000000);
+    if (body===null) return resposta(413,{});
+    return servirLan(new Request(req.url,{method:'POST',body}),coordenador,args=>persistencia.rpcLan(args));
+  });
   const limiteSaidas = new LimiteDeTentativas(120, 60_000);
   const httpServer = http.createServer();
   const inicio = Date.now();
@@ -205,6 +219,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
   const personagensMundo = createEndpoint('/mundo/personagens', { method: 'GET' }, async (ctx) => {
     const req = ctx.request;
     const origem = req?.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+    if (o.lan) return resposta(403, { ok: false });
     if (!limiteMundo.permitir(origem, Date.now())) return resposta(429, { ok: false, motivo: 'muitas_tentativas' });
     const token = req?.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
     const conta = token ? await persistencia.autenticar(token) : null;
@@ -226,6 +241,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
   async function editarPersonagem(req: Request | undefined, slot: number, acao: 'renomear' | 'excluir') {
     const origem = req?.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
     if (!limiteMundo.permitir(origem, Date.now())) return resposta(429, { ok: false, motivo: 'muitas_tentativas' });
+    if (o.lan) return resposta(403, { ok:false });
     const token = req?.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
     const conta = token ? await persistencia.autenticar(token) : null;
     if (!conta) return resposta(401, { ok: false, motivo: 'sem_conta' });
@@ -294,7 +310,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
       campanha: defineRoom(SalaCampanhaColyseus),
       mundo: defineRoom(SalaMundoColyseus).filterBy(['lugar', 'instancia']),
     },
-    routes: createRouter({ saude, saudeMundo, buscarSala, listarSalas, relatorios, desempenho, metricas, certificar, personagensMundo, renomearPersonagemMundo, excluirPersonagemMundo, sairDoMundo }),
+    routes: createRouter({ servicosLan, saude, saudeMundo, buscarSala, listarSalas, relatorios, desempenho, metricas, certificar, personagensMundo, renomearPersonagemMundo, excluirPersonagemMundo, sairDoMundo }),
     transport: new WebSocketTransport({
       server: httpServer,
       maxPayload: o.maxPayload ?? MAX_BYTES_MENSAGEM + 4096,
@@ -311,7 +327,11 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     greet: false,
     gracefullyShutdown: false,
   });
-  await servidor.listen(o.porta);
+  await servidor.listen(o.porta, o.lan ? '127.0.0.1' : undefined);
+  const renovar = setInterval(() => {
+    void persistencia.renovar?.().catch(() => { registrarLog('mundo_falha_reserva', {}); });
+  }, 25000);
+  renovar.unref();
   const relogioComercio = setInterval(() => {
     void coordenador.comercio.salvar().catch(() => { registrarLog('mundo_gravacao_falhou',{motivo:'comercio'}); });
   },5000);
@@ -330,7 +350,9 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
   registrarLog('servidor_iniciado', { porta, regiao: o.regiao, versao: versaoDoConteudo() });
   return {
     porta,
+    aguardarGravacao: async id => coordenador.aguardarGravacao(id),
     encerrar: async () => {
+      clearInterval(renovar);
       clearInterval(relogioDosAcampamentos);
       await emAndamento;
       clearInterval(relogioComercio);

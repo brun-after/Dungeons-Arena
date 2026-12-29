@@ -3,7 +3,6 @@
 import capa from '../assets/dungeons-portal.webp';
 import { t, type ChaveTexto } from '../i18n';
 import { icone } from './icones';
-import { criarCampoServidor } from './servidor-menu';
 import { procurarAtualizacao, versaoDoApp } from '../plataforma/atualizacao';
 import { ehAppNativo } from '../plataforma/nativo';
 import { criarAvisoDeAtualizacao } from './atualizacao-app';
@@ -59,8 +58,6 @@ export function mostrarMenu(raiz: HTMLElement): void {
   pesquisa.href = './?pesquisa=1';
   pesquisa.textContent = t('menu.pesquisa');
   tela.append(pesquisa);
-  // Marco 20: servidor da rede local escolhido neste aparelho (o app Android não tem barra de endereço).
-  tela.append(criarCampoServidor());
   raiz.append(tela);
   // Marco 21 (D-088): no app, a versão instalada e o aviso quando há APK mais novo.
   const versao = versaoDoApp();

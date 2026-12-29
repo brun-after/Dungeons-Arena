@@ -1,3 +1,4 @@
+import { salaLan, selecionarLan } from './plataforma/lan';
 import { atualizarHistorico, lerSetas, type ReferenciasMapa } from './ui/referencias-mapa';
 import { telaMundo } from './ui/tela-mundo';
 import { msDe } from './core/tempo';
@@ -124,7 +125,8 @@ function nomeDaVila(id: string): string {
 }
 
 export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
-  const servidor = enderecoDoServidor();
+  const lan = salaLan(location.search);
+  const servidor = lan === null ? enderecoDoServidor() : lan ? 'lan' : null;
   if (!servidor) {
     mostrarErro(raiz, t('mundo.semServidor'));
     return;
@@ -138,6 +140,12 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
     return;
   }
   const el = telaMundo(raiz, voltarAoMenu);
+  if (lan) {
+    await selecionarLan(el, token, slot => {
+      void jogarNoMundo(raiz, servidor, token, { lugar: lugarDaVila(reino.inicio), slot, nascer: 'centro' });
+    });
+    return;
+  }
   const carregando = document.createElement('p');
   carregando.textContent = t('mundo.carregando');
   el.append(carregando);
@@ -566,7 +574,10 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       }
       desmontar();
       void conexao.encerrar().finally(() => {
-        location.href = './?jogo=mundo';
+        if (conexao.salvamentoPendente) {
+          falhar('A nuvem ainda não confirmou o último salvamento. Mantenha o servidor ligado e confira a ficha antes de voltar a jogar.');
+        } else if (servidor === 'lan') location.reload();
+        else location.href = './?jogo=mundo';
       });
     };
     finalizar();
