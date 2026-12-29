@@ -1,5 +1,5 @@
 // Interação com baú e loja (§2.1, §2.10). Marco 9A (14/10/2026).
-// `interagir` escolhe o interagível mais próximo a Chebyshev ≤ 1 e congela quem interage: o baú por
+// `interagir` escolhe o interagível mais próximo no alcance e congela quem interage: o baú por
 // 3 s (depois entrega o conteúdo) e a loja pela janela de 5 s (compra e venda em progression/loja.ts).
 // O fim da interação é a etapa 5 do tick (congelamentos, §2.2). Fechar a loja, de qualquer jeito,
 // arma a recarga dela para aquele jogador; morrer fecha e também arma (§2.12).
@@ -7,6 +7,7 @@
 
 import { entraNoFiltro, receberLoot } from '../progression/filtro-loot';
 import { lojaFechadaANoite } from '../mundo/vila-noite';
+import { alcanceDoObjeto } from './guardas';
 import { usarPortal } from './portas';
 import { usarRefugio } from '../progression/buffs';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
@@ -42,7 +43,7 @@ export function alvoDeInteracao(estado: EstadoJogo, ctx: ContextoSimulacao, e: E
   for (const o of estado.objetos) {
     if (o.ref === 'saida_mercador' || (objetoId !== undefined && o.objetoId !== objetoId) || !interagivel(o) || !disponivel(o)) continue;
     const d = chebyshev(origem, o);
-    if (d > ctx.balance.economia.alcanceInteracao) continue;
+    if (d > alcanceDoObjeto(o, ctx.balance.economia.alcanceInteracao)) continue;
     // D-079: em empate, um santuário novo não toma a interação de um baú/loja existente.
     const prioridade = o.tipo === 'santuario' ? 1 : 0;
     const prioridadeAtual = melhor?.tipo === 'santuario' ? 1 : 0;

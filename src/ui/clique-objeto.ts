@@ -8,6 +8,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
+import { alcanceDoObjeto } from '../world/guardas';
 import { interagivel } from '../world/objetos';
 
 /** Quanto tempo o pedido espera o personagem chegar (ms). */
@@ -48,7 +49,7 @@ export function criarCliqueEmObjeto(ctx: ContextoSimulacao, estado: () => Estado
   let pedido: { objetoId: string; ateMs: number } | null = null;
   const alcance = ctx.balance.economia.alcanceInteracao;
 
-  const perto = (eu: Entidade, o: ObjetoNoMundo) => chebyshev(celulaOcupada(eu), o) <= alcance;
+  const perto = (eu: Entidade, o: ObjetoNoMundo) => chebyshev(celulaOcupada(eu), o) <= alcanceDoObjeto(o, alcance);
 
   return {
     tocar: (objetoId, agoraMs) => {

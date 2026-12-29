@@ -239,7 +239,6 @@ body.toque .centro-topo:has(.acoes-proximas > :not([hidden])) .janela-avisos { m
 @media (max-width: 700px) {
   body.toque .atalhos-topo .botao-mochila { gap: 2px; }
   body.toque .atalhos-topo .botao-mochila span:first-of-type { display: none; }
-  body.toque .atalhos-topo .relogio-mundo:has(.ir-cidade:not([hidden])) > span { -webkit-line-clamp: 4; }
   body.toque .mensagens-topo .quadro-alvo { flex-wrap: wrap; justify-content: center; border-radius: 8px; }
   body.toque .cabecalho .minimapa { width: 76px; height: 70px; }
   body.toque .cabecalho .minimapa-mundo { width: 82px; height: 82px; }

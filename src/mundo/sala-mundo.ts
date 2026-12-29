@@ -511,8 +511,8 @@ export class SalaMundo extends SalaDeSaidas {
       if(ref===REF_SINO)this.acaoSino(s,p,{a:'sino',op:'portal'});
       else if (ref !== 'saida_mercador') this.atravessar(s, e, p, ref);
     } else if (tipo === 'npc') {
+      if (ref === 'guarda' && regiao?.vila) { this.falarComGuarda(s, e, p, regiao.id); return; }
       p.interlocutor = ref;
-      // Marco 30: o NPC atende pelo papel (o quadro de missões, o banco e o quadro de mercado).
       const b = this.balcao(s, e, p);
       if (!b) return;
       if (ref === 'missoes' || ref.startsWith('andarilho:')) {

@@ -19,6 +19,7 @@ import { armadilhaDeFase } from './armadilhas-de-fase';
 import type { AreaAmbiente, TipoAmbiente } from './ambiente-tipos';
 import { erguerPredios, PREDIO_DO_PAPEL } from './vila-predios';
 import { entradaDoLado, escavarPassagens, type PassagemDoExterior } from './passagens-exterior';
+import { DIRECOES_DOS_PORTOES, raioDoPortao } from './guardas';
 import { raioDoMuro } from './refugio';
 import { marcarArbustos, rochaDoPenhasco } from './cenario-baixo';
 import type { Decoracao } from './decoracao';
@@ -448,10 +449,16 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   // A frente da porta fica sempre livre.
   for (const p of pontos) if (p.tipo === 'estrutura') g.por(p.frente.x, p.frente.y, '=');
 
-  // Garante piso contínuo no portão sul e na célula de nascimento do lado de fora.
-  if (regiao.vila) for (let d = regiao.vila.raio - 1; d <= regiao.vila.raio + 2; d++) {
-    g.por(regiao.vila.x, regiao.vila.y + d, '=');
-    protegidas.add((regiao.vila.y + d) * n + regiao.vila.x);
+  // Piso livre para os dois guardas e o caminho de aproximação de cada portão.
+  if (regiao.vila) for (const [dx, dy] of DIRECOES_DOS_PORTOES) {
+    const { x, y, raio } = regiao.vila;
+    const r = raioDoPortao(raio, dx, dy);
+    for (let d = r; d <= raio + 2; d++) for (const lado of [-1, 0, 1]) {
+      const px = x + dx * d - dy * lado, py = y + dy * d + dx * lado;
+      g.por(px, py, '=');
+      geo.obstaculos[py * n + px] = 0;
+      protegidas.add(py * n + px);
+    }
   }
   const spawns: SpawnJson[] = regiao.vila
     ? [-2, 0, 2].flatMap((dx) => [-2, 2].map((dy) => ({ x: centro.x + dx, y: centro.y + dy })))

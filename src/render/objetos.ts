@@ -15,6 +15,7 @@
 // Ajuste de 31/10/2026 (D-130): no isométrico, o baú, a loja (em tamanho real, com o vendedor atrás do balcão), o
 // ouro, o santuário e os quebráveis que têm modelo usam os sprites pré-renderizados de modelos 3D CC0
 // (render/objetos-3d.ts); sem a imagem, o desenho repintado de antes.
+import { DIRECOES_DOS_PORTOES } from '../world/guardas';
 import { auraRunica, portaoDaVila } from './protecoes';
 import { fogoAceso } from '../world/fogo-aceso';
 import { CanvasSource, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
@@ -260,7 +261,7 @@ export class CamadaObjetos {
     const y = entrega?.y ?? pos.y / CELULA_PX - 0.5;
     const chegada = o.tipo === 'loja' && o.chegadaTick !== undefined ? Math.min(1,Math.max(.01,(tick-o.chegadaTick-15)/45)) : 1;
     const escala = entrega?.escala ?? chegada;
-    const angulo = entrega?.angulo ?? pos.direcao * Math.PI / 4;
+    const angulo = o.ref === 'guarda' ? o.valor * Math.PI / 2 : entrega?.angulo ?? pos.direcao * Math.PI / 4;
     const estado = (entrega?.andando ?? andando) ? 'andar' : 'parado';
     const p = proj.projetar((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX);
     const modelo = modeloDoNpc(o, fig);
@@ -426,7 +427,7 @@ export class CamadaObjetos {
     const tempo = movimentoReduzido ? 0 : agoraMs;
     for (const vila of portoes ?? []) {
       if (!vila.vila) continue;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) portaoDaVila(g, vila, dx, dy, proj, naVista);
+      for (const [dx, dy] of DIRECOES_DOS_PORTOES) portaoDaVila(g, vila, dx, dy, proj, naVista);
     }
     for (const e of estado.entidades) {
       const golpe = e.impactoVila;

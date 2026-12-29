@@ -22,15 +22,6 @@ body:not(.toque) .cabecalho > .relogio-mundo {
 body:not(.toque) .cabecalho:has(.menu-suspenso.aberto) > .relogio-mundo {
   visibility: hidden;
 }
-.relogio-mundo:has(.ir-cidade:not([hidden])) {
-  display:flex; align-items:center; gap:7px; pointer-events:auto; padding:3px 4px 3px 10px;
-  max-width:calc(100% - 28px); border-radius:14px; z-index:5;
-}
-.relogio-mundo .ir-cidade {
-  min-width:42px; min-height:34px; background:#fee0a2; color:#362413; border:1px solid #fff3c7;
-  border-radius:10px; cursor:pointer; font:700 15px 'Segoe UI',sans-serif;
-}
-.relogio-mundo .ir-cidade:focus-visible { outline:3px solid #affee9; outline-offset:3px }
 .viagem-cidade .modal-corpo { width:min(490px,85vw); max-height:70dvh; overflow:auto; display:block; padding:14px }
 .viagem-cidade .estoque-viagem { font-weight:600; color:#f3d29c; margin:0 0 9px; white-space:pre-wrap }
 .aviso-viagem:not(:empty) { margin:.5em 0; color:#acf1cf }
@@ -41,20 +32,11 @@ body:not(.toque) .cabecalho:has(.menu-suspenso.aberto) > .relogio-mundo {
 .regiao-cidade { color:#ccdad5; font-size:.9rem }
 .distancia-cidade { font-weight:600; color:#a9e3c8 }
 .entrada-cidade { font-weight:600; color:#f3d29c }
-.relogio-mundo .ir-cidade { white-space:nowrap; padding:0 9px }
 .nivel-cidade { color:#fff1d9 }
-.viagem-cidade .acoes-slot { flex-wrap:wrap; margin-top:12px; gap:7px }
-.viagem-cidade .acoes-slot button { flex:1 1 150px; white-space:normal; min-height:42px }
-.viagem-cidade button:disabled { opacity:.64 }
+.guarda-portao .modal-corpo { width: min(26rem, 86vw); box-sizing: border-box }
+.guarda-portao .acoes-slot, .viagem-cidade .acoes-slot { flex-wrap:wrap; margin-top:12px; gap:7px }
+.guarda-portao .acoes-slot button, .viagem-cidade .acoes-slot button { flex:1 1 150px; white-space:normal; min-height:42px }
+.guarda-portao button:disabled, .viagem-cidade button:disabled { opacity:.64 }
 @media (max-width:670px) {
-  .relogio-mundo:has(.ir-cidade:not([hidden])) { box-sizing:border-box; max-width:calc(100% - 152px); font-size:12px; line-height:1.25; gap:4px; right:6px; padding:2px 3px 2px 6px }
-  .relogio-mundo:has(.ir-cidade:not([hidden]))::before { display:none }
-  .relogio-mundo .ir-cidade { min-height:40px; min-width:44px }
-  .relogio-mundo:has(.ir-cidade:not([hidden])) > span { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
   .viagem-cidade .modal-corpo { width:auto; max-width:calc(95vw - 30px) }
-}
-
-body.toque .camada-ui:has(.ir-cidade:not([hidden])) .barra-consumiveis { top:calc(102px + var(--seguro-topo)) }
-@media(max-width:600px) {
-  body.toque .camada-ui:has(.ir-cidade:not([hidden])) .barra-consumiveis { top:calc(145px + var(--seguro-topo)) }
 }

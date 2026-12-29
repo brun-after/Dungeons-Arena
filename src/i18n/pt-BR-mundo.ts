@@ -46,6 +46,8 @@ export const textosMundo = {
   'mundo.mapa.destino': 'Destino: {nome}. Feche o mapa para seguir o guia.',
   'mundo.mapa.lugar': 'Você está em: {nome}',
   'mundo.mapa.instrucoes': 'Marque um ponto ou escolha um lugar para seguir o guia. Toque numa estrela salva para segui-la; toque novamente para remover.',
+  'mundo.mapa.cidades': 'Cidades',
+  'mundo.mapa.cidadesDica': 'Ver reputação, entradas e portais',
   'mundo.mapa.terreno': 'Terreno',
   'mapa.predio.taverna': 'Taverna',
   'mapa.predio.banco': 'Banco',
@@ -102,6 +104,7 @@ export const textosMundo = {
 
   'prompt.mundo.npc.missoes': '{tecla}: falar com a balconista da taverna',
   'prompt.mundo.npc.andarilho': '{tecla}: conversar',
+  'prompt.mundo.npc.guarda': '{tecla}: falar com o guarda do portão',
   'prompt.mundo.npc.banco': '{tecla}: abrir o banco',
   'prompt.mundo.npc.mercado': '{tecla}: ver o mercado do reino',
   'prompt.mundo.coleta': '{tecla}: coletar (fique parado; um golpe interrompe)',
@@ -221,7 +224,7 @@ export const textosMundo = {
   'mundo.portal.fechar': 'Fechar',
   'mundo.portal.aberta': 'entrada livre',
   'mundo.portal.fechada': 'entrada paga à parte',
-  'mundo.portal.fechadaDica': 'A viagem termina no portão sul. Confira a taxa em Cidades e pague se quiser entrar.',
+  'mundo.portal.fechadaDica': 'A viagem termina no portão sul. Abra o mapa e selecione Cidades para consultar a taxa. Pague a um dos guardas do portão.',
 
   'mundo.recusa.sem_ouro': 'Ouro insuficiente.',
   'mundo.recusa.limite_ouro': 'O saque excede o limite de ouro da mochila. Reduza o valor ou deposite ouro primeiro.',

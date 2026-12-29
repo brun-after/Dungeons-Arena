@@ -7,7 +7,6 @@ import type { AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import { duracaoDoCiclo } from '../mundo/ciclo';
 import type { EntradaVila } from '../mundo/reputacao';
-import { distanciaAoMuro } from '../world/refugio';
 import { PORTAL_TEMPORARIO } from '../mundo/objetos-mundo';
 import type { DestinoNoMapa } from '../mundo/orientacao';
 import { fragmentosNaMochila } from '../mundo/painel-acampamentos';
@@ -29,7 +28,7 @@ interface Opcoes {
 
 const numero = new Intl.NumberFormat('pt-BR',{ maximumFractionDigits:1 });
 
-/** O botão Ir só consulta. Criar e gastar o portal são duas escolhas distintas. */
+/** Abrir Cidades só consulta. Criar e gastar o portal são duas escolhas distintas. */
 export function viagemCidade(o: Opcoes) {
   const { reino, ctx } = o;
   const regras = ctx.balance.mundo;
@@ -37,15 +36,9 @@ export function viagemCidade(o: Opcoes) {
   let entradas: EntradaVila[] = [];
   const dia = duracaoDoCiclo(regras.ciclo);
   const dias = (a: EntradaVila) => Math.max(0, Math.ceil((a.passeAte - o.agora()) / dia));
-  const perto = () => {
-    if (!entradas.length) return;
-    const j = o.jogador();
-    if (!j || !vivo(j)) return;
-    const muro = ctx.fase.refugios?.find(v => v.vila && Math.abs(distanciaAoMuro(v, j.px, j.py)) <= 5);
-    return entradas.find(a => a.regiao === muro?.regiao && a.ouro > 0);
-  };
   const portais = (j:Entidade) => j.bolsa?.mochila.reduce((n,i)=>n + (i.itemId === PORTAL_TEMPORARIO ? i.qtd : 0),0) ?? 0;
   let janela: Dialogo | undefined;
+  let guarda: Dialogo | undefined;
   let timer: ReturnType<typeof setInterval> | undefined;
   let medias: MediaRegional[] = [];
   let assinatura = '';
@@ -55,7 +48,34 @@ export function viagemCidade(o: Opcoes) {
   function fechar() {
     clearInterval(timer);
     janela?.fechar();
-    janela = pendente = undefined;
+    guarda?.fechar();
+    guarda = janela = pendente = undefined;
+  }
+  function falarComGuarda(a: EntradaVila) {
+    const j = o.jogador();
+    if (!j?.bolsa || !vivo(j)) return;
+    fechar();
+    const nome = reino.regioes.find(r => r.id === a.regiao)?.vila?.nome ?? a.regiao;
+    const d = dialogo('Guarda de ' + nome, fechar);
+    guarda = d;
+    d.el.classList.add('guarda-portao');
+    timer = setInterval(() => {
+      const atual = o.jogador();
+      if (!d.el.isConnected || !atual || !vivo(atual)) fechar();
+    }, 500);
+    if (!a.ouro) {
+      d.corpo.append(paragrafo(a.visita ? 'Sua visita já está liberada. Pode passar.' :
+        a.passeAte ? 'Seu passe do reino está válido. Pode passar.' : 'Entrada livre. Pode passar.'));
+      return;
+    }
+    const falta = a.ouro - j.bolsa.ouro;
+    const pagar = botao('Pagar ' + String(a.ouro) + ' de ouro e entrar', () => {
+      fechar();
+      o.enviar({ a: 'entrarVila', regiao: a.regiao, ouro: a.ouro });
+    }, falta > 0);
+    d.corpo.append(paragrafo('A entrada custa ' + String(a.ouro) + ' de ouro. A visita termina quando você se afasta da cidade.'));
+    if (falta > 0) d.corpo.append(paragrafo('Faltam ' + String(falta) + ' de ouro.'));
+    d.corpo.append(linhaDeAcoes(pagar, botao('Voltar', fechar)));
   }
   function desenhar() {
     if (!janela) return;
@@ -66,10 +86,9 @@ export function viagemCidade(o: Opcoes) {
       retorno = 'Sem resposta. Confira o estoque antes de tentar de novo.';
     }
     const origem = o.lugar();
-    const portao = perto();
     const n = portais(j);
     const fragmentos = fragmentosNaMochila(j);
-    const estado = JSON.stringify([origem,entradas,entradas.map(dias),portao?.regiao,j.bolsa.ouro,n,fragmentos,medias,pendente,retorno]);
+    const estado = JSON.stringify([origem,entradas,entradas.map(dias),j.bolsa.ouro,n,fragmentos,medias,pendente,retorno]);
     if (estado === assinatura) return;
     assinatura = estado;
     const distancias = distanciasDasCidades(reino,origem);
@@ -81,18 +100,9 @@ export function viagemCidade(o: Opcoes) {
     aviso.setAttribute('role','status');
     const corpo = janela.corpo;
     corpo.replaceChildren(estoque,aviso);
-    if (portao) {
-      const nome = cidades.find(r => r.id === portao.regiao)?.vila?.nome ?? portao.regiao;
-      const falta = portao.ouro - j.bolsa.ouro;
-      const pagar = botao(falta > 0 ? 'Faltam ' + String(falta) + ' de ouro' : 'Pagar ' + String(portao.ouro) + ' de ouro e entrar', () => {
-        o.enviar({ a: 'entrarVila', regiao: portao.regiao, ouro: portao.ouro });
-      }, falta > 0);
-      pagar.dataset.viagem = 'pagar';
-      corpo.prepend(paragrafo(nome + ' · A entrada vale até você se afastar da vila.'), linhaDeAcoes(pagar));
-    }
     const regra = regras.entradaVilas;
     corpo.append(paragrafo('Cada missão entregue para a região reduz a entrada em ' + String(regra.descontoPorMissao) +
-      ' de ouro. Matar um NPC em área de PvP livre custa 1 ponto na vila mais próxima. Pegue patrulhas na Vila do Centro. Pague junto ao muro. O transporte é cobrado à parte.', 'regiao-cidade'));
+      ' de ouro. Matar um NPC em área de PvP livre custa 1 ponto na vila mais próxima. Pegue patrulhas na Vila do Centro. Para entrar, fale com um dos guardas do portão. O transporte é cobrado à parte.', 'regiao-cidade'));
     if (!exterior) corpo.append(paragrafo('A distância parte da saída. Volte ao exterior para abrir um portal.'));
     const podeCriar = fragmentos >= custo;
     const faltam = custo - fragmentos;
@@ -159,12 +169,8 @@ export function viagemCidade(o: Opcoes) {
     o.enviar({ a:'niveisCidades' });
   }
   return {
-    rotulo() {
-      const a = perto();
-      return a ? 'Entrada · ' + String(a.ouro) + ' ouro' : 'Cidades';
-    },
     abrir() {
-      if (janela) return;
+      if (janela || guarda) return;
       assinatura = retorno = '';
       medias = [];
       janela = dialogo('Cidades e reputação',fechar);
@@ -178,6 +184,7 @@ export function viagemCidade(o: Opcoes) {
       consultar();
     },
     receber(a: AvisoDoMundo) {
+      if (a.tipo === 'guarda') { falarComGuarda(a.entrada); return; }
       if (a.tipo === 'acessoVilas') {
         const comprou = a.entradas.some(x => x.visita && entradas.some(y => y.regiao === x.regiao && y.ouro > 0));
         entradas = a.entradas;

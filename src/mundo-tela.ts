@@ -392,7 +392,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       if (a && d.ponto) d.ponto = { x:d.ponto.x+a.dx, y:d.ponto.y+a.dy };
       orientacao.definir(d); verMapa();
     } });
-  const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala, viagem);
+  const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala);
   // 06/12/2026 (D-218): os botões Acampamentos e Loot (engrenagem) e, com a cena, a lista de loots próximos.
   const sino=painelSino(camada,enviarAcao,m=>{
     const lugar='regiao:'+m.regiao, area=noAtlas?.areaDe(lugar);
@@ -435,7 +435,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     const atlasDoMapa = continuo ? noAtlas ?? mundoContinuoNaTela(conteudo, reino, modo) : null;
     abrirMapa(reino, lugarDoMapa, referenciasMapa.historico, ultimoLugar.vilaSalva, {
       ctx, ctxDe: async id => atlasDoMapa ? carregarTerrenoDoMapa(atlasDoMapa, id, ESPERA_REGIAO_MS) : terrenoDe(id),
-      referenciasMapa,
+      referenciasMapa, abrirCidades: () => { viagem.abrir(); },
       estado: estadoAtual, idLocal: idDoJogador(), membros: membrosParty, orientacao,
       andar: p => { condutor.conduzir({ tipo: 'ponto', ...p }); },
     });

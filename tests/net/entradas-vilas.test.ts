@@ -86,6 +86,18 @@ it('valida preço, distância e saldo no servidor e libera só quem pagou, por v
   const bolsa = obter(c.e().bolsa, 'bolsa');
   const pagar = (ouro: number) => { c.enviar({ t: 'acaoMundo', acao: { a: 'entrarVila', regiao, ouro } }); };
   const livre = (e: Entidade) => podePisarNoRefugio(s.estado, s.ctx, e, v.x, v.y);
+  const guarda = obter(s.estado.objetos.find(o => o.ref === 'guarda' && o.y > v.y && o.valor === 1), 'guarda sul');
+  c.enviar({ t: 'cmd', pacote: { sessaoId: c.bem.sessaoId, seq: ++c.seq.n, epocaSala: s.epoca, tickCliente: s.estado.tick,
+    cmd: { t: 'interagir', objetoId: guarda.objetoId } } });
+  rodar(s, 4);
+  expect(c.avisos().find(a => a.tipo === 'guarda')).toMatchObject({ entrada: { regiao, ouro: 30 } });
+  const chegada = { x: c.e().x, y: c.e().y };
+  posicionar(c.e(), v.x + 14, v.y + 14);
+  bolsa.ouro = 70;
+  pagar(30);
+  expect(c.avisos().at(-1)).toMatchObject({ motivo: 'longe' });
+  expect(bolsa.ouro).toBe(70);
+  posicionar(c.e(), chegada.x, chegada.y);
   bolsa.ouro = 29;
   pagar(30);
   expect(c.avisos().at(-1)).toMatchObject({ motivo: 'sem_ouro' });

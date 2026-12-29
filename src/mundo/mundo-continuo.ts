@@ -13,6 +13,7 @@ import { montarAtlas, paraOAtlas, type AreaNoAtlas, type Atlas } from './atlas';
 import { carimbarCelulas, carimbarNoAtlas, emOrdemCanonica, faseVaziaDoAtlas, moverNoAtlas, moverPonto, type RegiaoCarimbada } from './atlas-carimbo';
 import { gerarRegiaoNoAtlas } from './atlas-fase';
 import { comMateriais, type LugarMontado } from './lugares';
+import { guardasDasVilas } from '../world/guardas';
 import { objetosDoExterior } from './objetos-mundo';
 import { territorioDoLugar, type MaterialDeInimigo, type Reino, type RegiaoDoMundo } from './reino';
 import { mapaDeZonas, type MapaDeZonas } from './zonas';
@@ -91,6 +92,7 @@ export function* etapasDoMundoContinuo(conteudo: Conteudo, reino: Reino, modoBas
       estado.objetos.push({ ...o, objetoId: o.objetoId.startsWith('errante-') ? `errante-${String(errante++)}` : `${regiaoId}:${o.objetoId}` });
     }
   }
+  estado.objetos.push(...guardasDasVilas(fase.refugios));
   const exterior: ExteriorGerado = {
     fase: { id: ID_DO_MUNDO, nome: reino.nome, ordem: 0, tipo: 'campanha', mapa: [], spawns: fase.spawns.map((s) => ({ ...s })) },
     pontos,

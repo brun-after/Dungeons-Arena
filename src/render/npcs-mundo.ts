@@ -69,6 +69,7 @@ export function figuraDoNpc(o: ObjetoNoMundo): FiguraDeNpc | null {
     return { atlas: 'aventureiro', balcao: false, mochila: true, aviso: false };
   }
   if (o.tipo !== 'npc') return null;
+  if (o.ref === 'guarda') return { atlas: 'guerreiro', balcao: false, mochila: false, aviso: false };
   const ref = o.ref ?? '';
   const aviso = ref.startsWith(PREFIXO_ANDARILHO);
   const atlas = aviso && o.itemId && o.itemId !== 'gente' ? o.itemId : 'vendedor';
@@ -90,6 +91,7 @@ export function entregaDoBanco(o: ObjetoNoMundo, tick: number) {
 }
 
 export function modeloDoNpc(o: ObjetoNoMundo, fig: FiguraDeNpc): string | null {
+  if (o.ref === 'guarda' && o.itemId) return 'npc:guarda:' + o.itemId;
   if (o.objetoId.startsWith('encontro_emissario_')) return 'npc:alvorada';
   if (fig.mochila) return o.tipo === 'lobo_entregador' ? 'npc:mensageiro' : 'npc:ambulante';
   if (fig.atlas !== 'vendedor') return null;

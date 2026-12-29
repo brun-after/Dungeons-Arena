@@ -1,5 +1,7 @@
 // 17/12/2026. A sala valida o Portal temporário pela região do personagem. O registro e a
 // sincronização no chão usam a sala de cada ponta, que no Mundo contínuo é o atlas inteiro.
+import { celulaOcupada, chebyshev } from '../combat/geometria';
+import { ALCANCE_GUARDA } from '../world/guardas';
 import { distanciaAoMuro, pontoDoPortao, portoesFechados } from '../world/refugio';
 import { pvpEm } from '../modos/regras-por-zona';
 import { entradaVila, vilaResponsavel } from './reputacao';
@@ -66,14 +68,29 @@ export abstract class SalaDePortais extends SalaDeDesafios {
     this.avisar(s, { tipo: 'acessoVilas', entradas });
   }
 
+  private juntoDoGuarda(e: Entidade, regiao: string): boolean {
+    const pos = celulaOcupada(e);
+    return vivo(e) && this.estado.objetos.some(o => o.tipo === 'npc' && o.ref === 'guarda' &&
+      o.itemId === regiao && chebyshev(pos, o) <= ALCANCE_GUARDA);
+  }
+
+  protected falarComGuarda(s: Sessao, e: Entidade, p: Presenca, regiao: string): void {
+    if (!this.juntoDoGuarda(e, regiao)) return;
+    const entrada = entradaVila(this.reino, regiao, p.ficha, this.opcoesMundo.agora(), this.ctx.balance.mundo, p.visita);
+    this.avisar(s, { tipo: 'guarda', entrada });
+  }
+
   protected pagarEntrada(s: Sessao, e: Entidade, p: Presenca, regiao: string, oferta: number): void {
-    const v = this.ctx.fase.refugios?.find(r => r.vila && r.regiao === regiao);
-    if (!vivo(e) || !e.bolsa || !v || Math.abs(distanciaAoMuro(v, e.px, e.py)) > 5) {
+    if (!e.bolsa || !this.juntoDoGuarda(e, regiao)) {
       this.avisar(s, { tipo: 'recusa', motivo: 'longe' });
       return;
     }
     const { ouro } = entradaVila(this.reino, regiao, p.ficha, this.opcoesMundo.agora(), this.ctx.balance.mundo, p.visita);
-    if (ouro !== oferta || !ouro) { this.informarVilas(s, p); return; }
+    if (ouro !== oferta || !ouro) {
+      this.informarVilas(s, p);
+      if (ouro) this.falarComGuarda(s, e, p, regiao);
+      return;
+    }
     if (e.bolsa.ouro < ouro) { this.avisar(s, { tipo: 'recusa', motivo: 'sem_ouro' }); return; }
     e.bolsa.ouro -= ouro;
     p.visita = regiao;
