@@ -1,3 +1,4 @@
+import { fatorMaestria } from '../progression/maestria-classe';
 import { MISTURAR } from './flechas';
 import { CIRCULO_RUNICO, ecoRunico, USO_DO_CIRCULO } from '../combat/circulo-runico';
 import { TELECINESE, RAIO_DESTROCOS, VORTICE_MS } from '../combat/telecinese-catalogo';
@@ -198,11 +199,12 @@ export function linhasDeEscala(ctx: ContextoSimulacao, e: Entidade, h: Habilidad
   const s = escalaDaHabilidade(ctx, e, h);
   // Marco 39 (D-148): o nível (poder base), os estilos e, nas de classe, a classe nos estilos (D-155).
   const nomes = [t('desc.escalaNivel'), t('desc.escalaEstilos')];
-  if (s.deClasse) nomes.push(t('desc.escalaClasseNome'));
+  const escalaClasse = fatorMaestria(ctx, e, h.id) > 1 ? t('desc.escalaComMaestria') : t('desc.escalaClasseNome');
+  if (s.deClasse) nomes.push(escalaClasse);
   const sinal = (v: number) => `${v >= 0 ? '+' : ''}${String(v)}`;
   const partes = [t('desc.escalaRolagem', { v: sinal(s.rolagemPct) })];
   if (s.estilosPct !== 0) partes.push(t('desc.escalaDosEstilos', { v: sinal(s.estilosPct) }));
-  if (s.deClasse) partes.push(t('desc.escalaClasse', { v: sinal(s.classePct), atributo: t('desc.escalaClasseNome') }));
+  if (s.deClasse) partes.push(t('desc.escalaClasse', { v: sinal(s.classePct), atributo: escalaClasse }));
   if (s.itensPct > 0) partes.push(t('desc.escalaItens', { v: sinal(s.itensPct) }));
   return [t('desc.escala', { atributos: nomes.join(' · ') }), t('desc.escalaAtual', { partes: partes.join(', ') })];
 }
