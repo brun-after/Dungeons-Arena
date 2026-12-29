@@ -1,3 +1,4 @@
+import { grauDoSelo } from '../progression/vestes';
 import { resistenciaAoEstado } from '../progression/vestes';
 import { posturaAcesa } from './guerreiro/estado';
 import { interceptarAvanco } from './guerreiro/impacto';
@@ -271,6 +272,10 @@ export function aplicarEfeito(
   if (def.escudo && alvo.bolsa) {
     const k = 1 + passivosDe(ctx, alvo).escudoPct / 100;
     if (k !== 1) ef = { ...ef, valor: Math.round(ef.valor * k), duracaoMs: Math.round(ef.duracaoMs * k) };
+  }
+  if (def.escudo && alvo.bolsa) {
+    const tempo=grauDoSelo(alvo.bolsa.equipamento.corpo?.itemId,10);
+    if (tempo) ef={...ef,duracaoMs:ef.duracaoMs+150*tempo};
   }
   if (def.escudo) ef = { ...ef, valor: Math.min(ef.valor, Math.max(1, Math.floor(alvo.hpMax * ctx.balance.tatica.escudoMaxHpPct / 100))) };
   const instantaneo = def.instantaneo ?? (ef.duracaoMs <= 0 && (def.periodico === 'cura' || def.periodico === 'recurso') ? def.periodico : null);

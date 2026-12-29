@@ -1,3 +1,4 @@
+import { luvasNoBasico } from './passivas-utilitarias';
 import { basicoEspecial } from './especiais-forja';
 import { golpeDeApoio } from './guardioes';
 import { obraNoImpacto } from './obras-cargas';
@@ -18,6 +19,7 @@ import { vivo } from '../entities/entidade';
 export function impactoDaForja(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, alvo: Entidade, golpe: string, saida: EventoSimulacao[], dano = 0) {
   const equip = j.bolsa?.equipamento;
   if (!equip) return;
+  if (j.guardia?.punhos || equip.maos?.itemId.includes('sig_')) luvasNoBasico({s,ctx,out:saida},j,alvo);
   if (equip.maos?.itemId.includes('obra_') || equip.anel?.itemId.includes('obra_') || equip.amuleto?.itemId.includes('obra_')) golpeDeApoio({s,ctx,out:saida},j,alvo);
   const secundaria = golpe !== j.ataqueBasico && golpe === j.armas?.secundario;
   const inv = secundaria ? equip.arma_secundaria : equip.arma_principal;

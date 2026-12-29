@@ -49,6 +49,14 @@ export interface MemoriaDeObra {
   reserva?: Celula & { id:number; alvo:string; ate:number; valor:number };
   espelho?: { id:number; pontos:Celula[]; ate:number; cargas:number; proximo:number };
   mascaras?: readonly string[];
+  anteparo?: { f:number; pontos:Celula[]; ate:number; cargas:number; lenta:boolean };
+  caminho?: readonly Celula[];
+  punhos?: { f:number; ate:number; n:number };
+  trilhaFogo?: number;
+  curva?: string;
+  parcelas?: {n:number;valor:number};
+  couraca?: { f:number; ate:number; carga:number };
+  camadas?: Readonly<Record<string,number>>;
   lente?: number;
   isca?: string;
   viuva?: Celula & { em: number };

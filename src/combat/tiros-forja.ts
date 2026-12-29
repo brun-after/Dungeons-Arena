@@ -14,7 +14,7 @@ import { agendar, distancia, sinal } from './pulsos-forja';
 import { tiroLivre } from './linha-de-tiro';
 
 export function defesaAtiva(j: Entidade) {
-  return !!(j.guardia?.espelho || j.guardia?.parede || j.guardia?.lente);
+  return !!(j.guardia?.anteparo || j.guardia?.espelho || j.guardia?.parede || j.guardia?.lente);
 }
 
 export function bloquearTiro(c: Cena, defensores: Entidade[], p: Projetil, x: number, y: number) {
@@ -23,6 +23,15 @@ export function bloquearTiro(c: Cena, defensores: Entidade[], p: Projetil, x: nu
     const m = j.guardia;
     if (!m || m.vida !== j.geracao || !vivo(j) || !podeFerir({id:p.donoId,equipe:p.equipeDono},j,ctx.modo)) continue;
     const pos = {x,y};
+    const def=m.anteparo;
+    if (def && def.ate>s.tick && !p.refratado && def.pontos.some(q=>q.x===x && q.y===y)) {
+      if (def.cargas<=1) delete m.anteparo;
+      else m.anteparo={...def,cargas:def.cargas-1};
+      sinal(s,out,j,def.f,[pos]);
+      if (!def.lenta) return j.id;
+      p.refratado=true;
+      p.velocidade*=0.6;
+    }
     const espelho = m.espelho;
     if (espelho && espelho.ate>s.tick && espelho.proximo<=s.tick && !p.refratado && espelho.pontos.some(q=>q.x===x && q.y===y)) {
       const id = espelho.id;

@@ -26,11 +26,13 @@ export function poderesDisponiveis(j: Entidade, ctx: ContextoSimulacao): PoderDe
 
     }
     const selo = item.inscricoes?.[0];
-    if (!selo || selo.grau !== 5 || linhaDaPeca(item) !== 0) continue;
-    const nome = dados.familias[selo.familia]?.encantos[0]?.efeitos[4]?.split(':')[0];
-    const id = 'poder_' + String(selo.familia);
+    const linha = linhaDaPeca(item);
+    if (!selo || selo.grau !== 5 || linha<0 || linha>9) continue;
+    const nome = dados.familias[selo.familia]?.encantos[linha]?.efeitos[4]?.split(':')[0];
+    const familia = linha===0 ? selo.familia : 200+linha*16+selo.familia;
+    const id = 'poder_' + String(familia);
     if (!nome || poderes.some(p => p.id === id)) continue;
-    poderes.push({ id, nome, item, familia: selo.familia, recarga: 18000 });
+    poderes.push({ id, nome, item, familia, recarga: 18000 });
 
   }
   const preferencias = j.bolsa?.prioridadeItens;

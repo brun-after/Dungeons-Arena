@@ -18,7 +18,16 @@ export function ajustarGolpe(ctx: ContextoSimulacao, fonte: Entidade | null | un
   const defensiva = postura(alvo, tick);
   const ataque = ofensiva?.dano ?? 0;
   const defesa = (defensiva?.protecao ?? 0) + (alvo.guardia ? protecaoDeObra(ctx,alvo,fonte,tick) : 0);
-  const dano = valor * (1 + ataque / 100) * (1 - defesa / 100);
+  let dano = valor * (1 + ataque / 100) * (1 - defesa / 100);
+  const m=alvo.guardia;
+  const b=m?.couraca;
+  if (m && b?.f===10 && m.vida===alvo.geracao && b.ate>tick) {
+    const adiado=Math.min(40-b.carga,Math.floor(dano/3));
+    if (adiado>0) {
+      m.couraca={...b,carga:b.carga+adiado};
+      dano-=adiado;
+    }
+  }
   const chefe = alvo.arquetipo === 'boss';
   if (!fonte.bolsa || (!chefe && !alvo.bolsa) || Math.abs(fonte.nivel - alvo.nivel) >= 10) return Math.round(dano);
   const base = alvo.hpMax * (chefe ? 0.10 : 0.16);

@@ -1,3 +1,5 @@
+import { poderUtilitario } from './utilitarios-gravados';
+import { alcanceDoSelo, erguerDefesa } from './defesa-gravada';
 import { campoDeItem, lancarCampo } from './campos-forja';
 import { varrer } from './vigia-forja';
 import { memoria } from './memoria-obra';
@@ -30,6 +32,13 @@ export function ativarItem(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, i
   if (!poder) return false;
   const alvo = j.alvoSelecionado ? buscarEntidade(s, j.alvoSelecionado) : undefined;
   const f = poder.familia;
+  if (f>=216) {
+    const linha=Math.floor((f-200)/16);
+    const a=alcanceDoSelo({s,ctx,out},j,(f-200)%16,alvo,rumos[j.olhando ?? 'S']);
+    if (!(linha<=3 ? erguerDefesa(a,linha) : poderUtilitario(a,linha))) return false;
+    (j.recargasItens ??= {})[id]=s.tick+ticksDe(poder.recarga);
+    return true;
+  }
   if (campoDeItem(f)) {
     if (!lancarCampo({s,ctx,out},j,alvo,f,rumos[j.olhando ?? 'S'])) return false;
     (j.recargasItens ??= {})[id] = s.tick+ticksDe(poder.recarga);

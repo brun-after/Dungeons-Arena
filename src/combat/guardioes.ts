@@ -1,3 +1,5 @@
+import { amuletoReage } from './passivas-utilitarias';
+import { detectarMarcas } from './passivas-defesa';
 import { resolverReserva } from './ressonancias-forja';
 import { renovarCampos } from './campos-forja';
 import { varrer } from './vigia-forja';
@@ -64,6 +66,7 @@ export function curaDeApoio(c: Cena, j: Entidade, valor: number, externa: boolea
     m.sol = Math.min(3,(m.sol ?? 0)+1);
   }
   if (valor <= 0) return;
+  if (eq.amuleto?.itemId.includes('sig_')) amuletoReage(c,j);
   if (amuleto === 'F59') {
     const elo = memoria(j).elo;
     if (elo && elo.ate > s.tick) {
@@ -195,6 +198,7 @@ export function repouso(c: Cena) {
   for (const j of s.entidades) {
     if (!j.bolsa || !vivo(j)) continue;
     const eq = j.bolsa.equipamento;
+    if (eq.cabeca?.itemId.includes('sig_')) detectarMarcas(c,j);
     if (j.guardia) renovarCampos(c,j);
     if (j.guardia?.reserva) resolverReserva(c,j);
     if (j.guardia?.luz && j.guardia.luz.ate>s.tick && j.guardia.vida === j.geracao) {
