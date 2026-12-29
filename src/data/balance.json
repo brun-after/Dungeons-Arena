@@ -354,7 +354,7 @@
     "decaimentoAntifarm": 0.8,
     "nivelMax": 100,
     "pontosPorNivel": 3,
-    "pontosPorFaixa": [{ "aPartirDe": 31, "pontos": 2 }],
+    "pontosPorFaixa": [],
     "nivelPlenoDasClasses": 30,
     "hpPorNivel": 5,
     "orbe": {
@@ -681,7 +681,12 @@
     "grupo": { "tempoMinPctDoSolo": 40, "tempoMaxPctDoSolo": 110, "tempoMinPctPorClasse": { "alquimista": 32 } },
     "invocacao": { "fatiaMinPct": 9, "fatiaMaxPct": 65 },
     "build": { "nivel": 8, "niveisDispersa": [8, 30, 60], "vitoriasMinPct": 60, "focadaMinPct": 35, "focadaMaxPct": 90, "focadaMaxPctPorClasse": { "necromante": 95 } },
-    "nivelAlto": { "niveis": [50, 75, 100], "vitoriasMinPct": 75, "tempoMinS": 2, "tempoMaxS": 15, "ritmoNiveis": [3, 10, 20, 30, 40, 50, 60, 75, 90, 100], "razaoTempoMin": 8, "razaoTempoMax": 13, "tempoMinSPorClasse": { "arqueiro": 1.3, "aventureiro": 1.7 } },
+    "nivelAlto": {
+      "niveis": [50, 75, 100], "vitoriasMinPct": 75, "tempoMinS": 2, "tempoMaxS": 15,
+      "ritmoNiveis": [3, 10, 20, 30, 40, 50, 60, 75, 90, 100], "razaoTempoMin": 8, "razaoTempoMax": 13,
+      "tempoMinSPorClasse": { "arqueiro": 1.3, "aventureiro": 1.7 },
+      "tempoMinSPorNivelEClasse": { "100": { "aventureiro": 1.2, "guerreiro": 1.6 } }
+    },
     "mundo": { "regiaoVitoriasMinPct": 75, "covilGrupo": 3, "covilTempoMinS": 30, "covilTempoMaxS": 60, "covilSoloTempoMaxS": 90 }
   },
   "dificuldades": {

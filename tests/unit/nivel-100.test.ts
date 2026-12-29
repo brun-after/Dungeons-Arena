@@ -83,9 +83,8 @@ describe('invocações iguais', () => {
 
 describe('nível 100 e o teto 10 + 2 × nível (marco 39)', () => {
   // 23/12/2026 (D-235): a curva é uma só até o 100 (tests/unit/xp-continuo.test.ts).
-  it('os pontos ficam escassos depois do 30 (3 até o 30, 2 depois)', () => {
-    expect(pontosAteONivel(30, b.xp)).toBe(29 * b.xp.pontosPorNivel);
-    expect(pontosAteONivel(100, b.xp)).toBe(227);
+  it('ganha 3 pontos a cada subida até o 100, inclusive ao passar do 30', () => {
+    for (let nivel = 1; nivel <= 100; nivel++) expect(pontosAteONivel(nivel, b.xp)).toBe(3 * (nivel - 1));
   });
 
   it('o ponto gasto para em 10 + 2 × nível; o item leva acima', () => {

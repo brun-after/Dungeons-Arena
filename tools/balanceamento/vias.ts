@@ -12,6 +12,7 @@ export interface Perfil {
   outra?: string;
   nome: string;
   atributos: Atributos;
+  livres: number;
   nivel: number;
 }
 
@@ -43,13 +44,14 @@ export function perfis(nivel: number) {
           const soma = chaves.reduce((acc, k) => acc + Math.max(0, a[k] - 10) * (v.pesos[k] ?? 0), 0);
           return n + Math.max(0, soma - 40) ** 2;
         }, 0);
+        let livres = 0;
         if (!outra) {
           for (let i = 0; i < 60; i++) {
             let menor = custoExtra();
             if (!menor) break;
             let troca: (keyof Atributos)[] = [];
             for (const de of chaves) for (const para of chaves) {
-              if (de === principal || de === segunda || a[de] <= inicial[de] || para === principal || para === segunda) continue;
+              if (de === principal || de === segunda || a[de] <= inicial[de] || para === principal || para === segunda || a[para] >= ctx.balance.atributos.maximo) continue;
               a[de]--; a[para]++;
               const valor = custoExtra();
               a[de]++; a[para]--;
@@ -59,6 +61,22 @@ export function perfis(nivel: number) {
             if (!de || !para) break;
             a[de]--; a[para]++;
           }
+          // Com 297 pontos, gastar tudo pode forçar uma dupla. Se a redistribuição
+          // não bastar, deixe livres os pontos que ativariam outro estilo.
+          while (custoExtra() > 0) {
+            let menor = custoExtra();
+            let retirar: keyof Atributos | undefined;
+            for (const k of chaves) {
+              if (k === principal || k === segunda || a[k] <= inicial[k]) continue;
+              a[k]--;
+              const valor = custoExtra();
+              a[k]++;
+              if (valor < menor) { menor = valor; retirar = k; }
+            }
+            if (!retirar) break;
+            a[retirar]--;
+            livres++;
+          }
         }
         if (chaves.some(k => a[k] > tetoDoAtributo(nivel, ctx.balance, inicial[k]))) continue;
         e.bolsa.atributosBase = a;
@@ -66,12 +84,25 @@ export function perfis(nivel: number) {
         const s = subclasseDe(ctx, e);
         if (!s || s.estilo.id !== via.id || s.parceiro?.id !== outra?.id || s.grau < 65) continue;
         const custo = Math.abs(s.grau - (outra ? 80 : 90)) * 10 + Math.abs(p - 94) + Math.abs(q - (outra ? 76 : 52));
-        if (custo < melhor) {
+        if (!ficha || livres < ficha.livres || (livres === ficha.livres && custo < melhor)) {
           melhor = custo;
-          ficha = { classe, via: via.id, ...(outra && { outra: outra.id }), nome: hibrido(s)?.nome ?? via.nome, nivel, atributos: a };
+          ficha = { classe, via: via.id, ...(outra && { outra: outra.id }), nome: hibrido(s)?.nome ?? via.nome, nivel, atributos: a, livres };
         }
       }
       if (!ficha) throw Error('Ficha inalcançável ' + via.id + '/' + (outra?.id ?? '-') + ' ' + String(nivel));
+      // A busca acima usa uma margem e passos de quatro. Teste cada ponto restante
+      // com o radar do jogo, inclusive nos dois atributos que a busca fixou.
+      if (ficha.livres) for (const k of [principal, segunda, ...chaves]) {
+        while (ficha.livres > 0 && ficha.atributos[k] < tetoDoAtributo(nivel, ctx.balance, inicial[k])) {
+          const a: Atributos = { ...ficha.atributos, [k]: ficha.atributos[k] + 1 };
+          e.bolsa.atributosBase = a;
+          e.atributos = { ...a };
+          const s = subclasseDe(ctx, e);
+          if (!s || s.estilo.id !== via.id || s.parceiro || s.grau < 65) break;
+          ficha.atributos = a;
+          ficha.livres--;
+        }
+      }
       perfis.push(ficha);
     }
   }
@@ -83,6 +114,7 @@ export function montar(ctx: ContextoSimulacao, p: Perfil, x: number) {
   const j = jogadorTipico(ctx, p.classe, p.nivel, 'j1', x);
   if (!j.bolsa) throw Error(p.nome);
   j.bolsa.atributosBase = { ...p.atributos };
+  j.bolsa.pontosAtributo = p.livres;
   recalcularFicha(j, ctx);
   j.hp = j.hpMax;
   j.mana = j.manaMax;

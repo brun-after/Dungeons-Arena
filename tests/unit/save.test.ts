@@ -1,6 +1,8 @@
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { aplicarRetratoNoSave, atualizarPersonagemNoSave, conferirPersonagem, pedidoDoPersonagem } from '../../src/coop/personagem';
+import { concederXpDeProgressao, perderXp } from '../../src/progression/nivel';
 import { digest } from '../../src/core/digest';
 import { criarEstado, type EstadoJogo } from '../../src/core/estado';
 import { criarJogador } from '../../src/entities/fabrica';
@@ -46,6 +48,83 @@ function registro(slot: number, estado = estadoJogado()): RegistroProgresso {
     estatisticas: { inimigosDerrotados: 3, mortes: 1 },
   };
 }
+
+describe('crédito da antiga faixa de 2 pontos por nível', () => {
+  function antigo(nivel: number) {
+    const r = registro(1, estadoJogado(0));
+    const j = r.estado.entidades[0];
+    if (!j?.bolsa) throw new Error('jogador');
+    j.nivel = nivel;
+    j.bolsa.atributosBase.vontade += 40;
+    j.bolsa.pontosAtributo = 87 + 2 * (nivel - 30) - 40;
+    return { r, j, bolsa: j.bolsa };
+  }
+
+  it.each([[30, 0], [31, 1], [50, 20], [100, 70]])('nível %i recebe +%i uma vez e preserva a distribuição', (nivel, extra) => {
+    const { r, j, bolsa } = antigo(nivel);
+    const livres = bolsa.pontosAtributo;
+    r.fasesVisitadas.antes = r.estado;
+    const lido = lerRegistro(r);
+    if (!lido.ok) throw new Error(lido.erro);
+    for (const estado of [lido.registro.estado, lido.registro.fasesVisitadas.antes]) {
+      expect(estado?.entidades[0]?.bolsa).toEqual({ ...bolsa, pontosAtributo: livres + extra });
+    }
+    const b = lido.registro.estado.entidades[0]?.bolsa;
+    if (!b) throw new Error('bolsa');
+    b.atributosBase.destreza += extra;
+    b.pontosAtributo -= extra;
+    const volta = importarRegistro(exportarRegistro(lido.registro), 2);
+    if (!volta.ok) throw new Error(volta.erro);
+    expect(volta.registro.estado.entidades[0]?.bolsa).toEqual(b);
+    expect(j.bolsa?.pontosAtributo).toBe(livres);
+    expect(b.atributosBase.destreza).toBe(bolsa.atributosBase.destreza + extra);
+  });
+
+  it('dá 70 pontos livres mesmo com os 227 já investidos em qualquer classe', () => {
+    for (const classe of CONTEUDO.classes.values()) {
+      const j = criarJogador(classe, 'j1', 1, 1, ctx.balance);
+      if (!j.bolsa) throw new Error('bolsa');
+      j.nivel = 100;
+      j.bolsa.atributosBase.vontade += 80;
+      j.bolsa.atributosBase.constituicao += 80;
+      j.bolsa.atributosBase.destreza += 67;
+      const r = registro(1, estadoJogado(0));
+      r.estado.entidades[0] = j;
+      const lido = lerRegistro(r);
+      if (!lido.ok) throw new Error(lido.erro);
+      expect(lido.registro.estado.entidades[0]?.bolsa).toMatchObject({ atributosBase: j.bolsa.atributosBase, pontosAtributo: 70 });
+    }
+  });
+
+  it('conta o saldo parcial e não repete o crédito na conferência ou na volta do grupo', () => {
+    const { r, j, bolsa } = antigo(50);
+    bolsa.pontosAtributo += 8;
+    const pedido = pedidoDoPersonagem(j);
+    if (!pedido) throw new Error('pedido');
+    const conferido = conferirPersonagem(pedido, ctx, 'j1', 'j1');
+    if (!conferido) throw new Error('conferência');
+    expect(conferido.alteracoes).toEqual([]);
+    expect(conferido.entidade.bolsa?.pontosAtributo).toBe(107);
+    for (const volta of [aplicarRetratoNoSave(r, pedido, ctx, 3), atualizarPersonagemNoSave(r, conferido.entidade, ctx, 3)]) {
+      expect(volta.estado.entidades[0]?.bolsa?.pontosAtributo).toBe(107);
+    }
+    expect(pedido.bolsa.pontosAtributo).toBe(95);
+  });
+
+  it('perder e recuperar o nível 31 não rende outro crédito', () => {
+    const lido = lerRegistro(antigo(31).r);
+    if (!lido.ok) throw new Error(lido.erro);
+    const j = lido.registro.estado.entidades[0];
+    if (!j?.bolsa) throw new Error('jogador');
+    expect(perderXp(j, ctx, 1, true)).toBe(1);
+    expect(j.bolsa.pontosAtributo).toBe(47);
+    concederXpDeProgressao(j, ctx, 1, 0, []);
+    expect(j.nivel).toBe(31);
+    const relido = lerRegistro(lido.registro);
+    if (!relido.ok) throw new Error(relido.erro);
+    expect(relido.registro.estado.entidades[0]?.bolsa?.pontosAtributo).toBe(50);
+  });
+});
 
 describe('registro de save (puro)', () => {
   it('converte uma vez a mana do save 34, inclusive frações, efeitos, orbes e fases visitadas', () => {
