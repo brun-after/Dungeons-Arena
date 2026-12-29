@@ -56,7 +56,7 @@ export function painelMaestria(ctx: ContextoSimulacao, e: Entidade, id: string, 
       botao.dataset.chave = ['maestria', id, marco, j + 1].join('-');
       botao.setAttribute('aria-pressed', String(marcada));
       botao.disabled = !permite || marco > e.nivel;
-      botao.append(criar('strong', (marcada ? '✓ ' : '') + termos[k][0]), criar('span', descrever(k, ativa)));
+      botao.append(criar('strong', termos[k][0] + (marcada ? t.escolhida : '')), criar('span', descrever(k, ativa)));
       botao.addEventListener('click', () => { emitir({ t: 'escolherMaestria', id, marco, opcao: j + 1 }); });
       opcoes.append(botao);
     }

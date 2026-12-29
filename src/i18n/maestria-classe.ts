@@ -35,6 +35,7 @@ export const termos: Record<EfeitoMaestria, [string, string]> = {
 
 export const textos = {
   titulo: 'Maestria de Classe',
+  escolhida: ' · Ativa',
   antes: 'A potência começa a crescer no nível ',
   potencia: ' de potência',
   aviso: 'Escolha uma opção por nível. Troque grátis fora de combate.',
