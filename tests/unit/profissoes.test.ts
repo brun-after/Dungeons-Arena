@@ -1,3 +1,5 @@
+import { clonarSemPrivados } from '../../src/entities/entidade';
+import { grauVisivel } from '../../src/progression/insignia';
 import { expect, it } from 'vitest';
 import { criarEstado } from '../../src/core/estado';
 import { criarJogador } from '../../src/entities/fabrica';
@@ -65,4 +67,18 @@ it('estudo e domínio são únicos mesmo ao mudar de raridade', () => {
     marcoDaFusao(b, f + sufixo, 'dominio');
   }
   expect(maestria(b, 'transmutacao').xp).toBe(117.5);
+});
+
+it('só publica a insígnia escolhida e acompanha o grau sem divulgar a bolsa', () => {
+  const { j, b } = jogador();
+  concluirTrabalho(b, 'ferraria', 'a', 1);
+  expect(grauVisivel(clonarSemPrivados(j))).toBe(0);
+  b.exibirFerraria = true;
+  for (const [i, nivel] of [1, 20, 40, 60, 80].entries()) {
+    if (!b.profissoes?.ferraria) throw Error();
+    b.profissoes.ferraria.pontos = xpDoNivel(nivel) * 100;
+    const publico = clonarSemPrivados(j);
+    expect(grauVisivel(publico)).toBe(i + 1);
+    expect(publico.bolsa).toBeNull();
+  }
 });

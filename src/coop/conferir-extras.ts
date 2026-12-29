@@ -134,6 +134,7 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
   }
   const trabalhos = lerProfissoes(b.profissoes);
   if (trabalhos) bolsa.profissoes = trabalhos;
+  if (trabalhos?.ferraria && b.exibirFerraria === true) bolsa.exibirFerraria = true;
   if (Array.isArray(b.receitasPocao)) {
     const ids = new Set(b.receitasPocao);
     const aprendidas = [...receitasPocoes.values()].filter((r) => !r.inicial && ids.has(r.itemId) && ctx.conteudo.itens.has(r.itemId));

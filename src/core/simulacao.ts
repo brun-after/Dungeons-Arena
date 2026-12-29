@@ -400,6 +400,12 @@ function aplicarComandos(
       case 'fundir':
         fundir(estado, ator, ctx, cmd, saida);
         break;
+      case 'exibirFerraria':
+        if (ator.bolsa?.profissoes?.ferraria) {
+          if (cmd.exibir) ator.bolsa.exibirFerraria = true;
+          else delete ator.bolsa.exibirFerraria;
+        }
+        break;
       case 'ativarItem':
         ativarItem(estado, ctx, ator, cmd.poder, saida);
         break;

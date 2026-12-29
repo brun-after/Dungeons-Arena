@@ -1,3 +1,4 @@
+import { grauVisivel, seloFerreiro } from './insignia';
 // Quadro do alvo (ajuste de 15/10/2026, D-065): nome, nível, vida e o cadeado quando travado, no alto da tela.
 // Marco 23 (24/10/2026, D-092): o alvo afim mostra o que absorve e a que é fraco.
 // Some sem alvo. Só reescreve o DOM quando algo muda; o leitor de tela ouve a troca de alvo e a trava, não cada dano.
@@ -44,7 +45,8 @@ export class QuadroAlvo {
     const visivel = !!jogador && !!alvo && !alvo.morto;
     const travado = visivel && jogador.alvoTravado;
     const temFicha = visivel && !!this.inspecao?.temFicha(jogador, alvo);
-    const chave = visivel ? `${alvo.id}/${alvo.hp}/${alvo.hpMax}/${alvo.nivel}/${travado}/${temFicha}/${alvo.preset}` : '';
+    const grau = visivel ? grauVisivel(alvo) : 0;
+    const chave = visivel ? `${alvo.id}/${alvo.hp}/${alvo.hpMax}/${alvo.nivel}/${travado}/${temFicha}/${alvo.preset}/${String(grau)}` : '';
     if (chave === this.ultimo) return;
     const anterior = this.ultimo.split('/');
     this.ultimo = chave;
@@ -53,6 +55,7 @@ export class QuadroAlvo {
     if (!visivel) return;
     const texto = t('hud.alvo', { nome: alvo.nome, nivel: alvo.nivel });
     this.nome.textContent = texto;
+    if (grau) this.nome.append(seloFerreiro(grau));
     this.ficha.hidden = !temFicha;
     this.ficha.title = `Ver ${alvo.nome} no Monstruário`;
     this.ficha.setAttribute('aria-label', this.ficha.title);
