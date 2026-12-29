@@ -1,4 +1,4 @@
-import regras from '../data/profissoes.json';
+import regras from '../data/profissoes.json' with { type: 'json' };
 import type { Entidade } from '../entities/entidade';
 
 export const xpDoNivel = (n: number) => (n - 1) * (regras.inicio + (n - 2) * regras.incremento / 2);
