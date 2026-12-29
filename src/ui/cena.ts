@@ -1,3 +1,4 @@
+import type { QuadroCena } from './quadro-cena';
 import { paginaDeItens } from './pagina-itens';
 import { barraDaPosse, invocacaoPossuida } from '../combat/posse';
 import { custoIra, NOMES } from '../combat/guerreiro/estado';
@@ -25,7 +26,7 @@ import type { EstadoJogo } from '../core/estado';
 import { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
-import { SLOTS_BARRA, type Entidade, type PontoVisual } from '../entities/entidade';
+import { SLOTS_BARRA, type Entidade } from '../entities/entidade';
 import { t } from '../i18n';
 import { ligarPonteiro } from '../input/ponteiro';
 import { comandoMover } from '../input/direcao';
@@ -75,7 +76,7 @@ import { criarBotaoAutoAtaque } from './botao-auto-ataque';
 import { criarBotaoUltimate } from './ultimate';
 import { cargaDe, ultimateDe } from '../combat/carga-ultimate';
 import { criarControles, type Controles } from './controles';
-import { Diagnostico, type DadosRede } from './diagnostico';
+import { Diagnostico } from './diagnostico';
 import { criarPainelDesempenho, type PainelDesempenho } from './painel-desempenho';
 import { montarApresentacao } from './apresentacao';
 import { fracaoMira } from '../combat/mira';
@@ -142,14 +143,7 @@ export interface OpcoesCena {
   atlas?: DesenhoDoAtlas | null; // Marco 55 (D-208): o Mundo contínuo (o chão e o que fica em pé são de cada região)
   zoomInicial?: number; // 09/12/2026 (D-220): o zoom de partida (o bench compara a cena 2D e a 3D no mesmo zoom)
 }
-export interface QuadroCena {
-  alpha: number;
-  agoraMs: number;
-  focoDaCamera?: PontoVisual; // Centro de observação opcional para acompanhar ações distantes em uma reprodução.
-  posicao: (e: Entidade) => PontoVisual; // Onde desenhar cada entidade.
-  aoRemover?: (id: string) => void;
-  rede?: DadosRede;
-}
+export type { QuadroCena } from './quadro-cena';
 export interface Cena {
   bus: Barramento<EventosDaSimulacao>;
   hud: Hud;
