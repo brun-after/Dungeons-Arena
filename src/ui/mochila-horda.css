@@ -46,7 +46,7 @@
 .funcoes-horda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
 dialog.modal.mochila[data-pagina=horda] .funcoes-horda button[data-chave^="dispensar-"] { color: #ffc2ac }
 dialog.modal.mochila[data-pagina=horda] .funcoes-horda button[data-chave^="posse-"] { color: var(--menta) }
-.em-posse :is(.botao-ultimate, .movimento-classe:not(:first-child), .barra-consumiveis) { display: none !important }
+.em-posse :is(.botao-ultimate, .movimento-classe:nth-child(n+3), .barra-consumiveis) { display: none !important }
 .reserva-horda, .magias-horda { font-size: .92em; color: #cbdcda }
 .reserva-horda { color: var(--ouro-claro); font-variant-numeric: tabular-nums }
 dialog.modal.mochila[data-pagina=horda] .funcoes-horda button { min-height: 44px; min-width: 5.8em; white-space: normal }

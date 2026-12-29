@@ -70,7 +70,7 @@ import { ACHATAMENTO_ISO, CamadaEscuridao, type LuzNaTela } from '../render/escu
 import { horaDoMundo, luzDaHora } from '../mundo/ciclo';
 import { temLuzPropria } from '../combat/luz-propria';
 import { agoraDoMundo } from './hora-do-mundo';
-import { alfaNoEscuro } from './visao-no-escuro';
+import { alfaNoEscuro, revelarAgressor } from './visao-no-escuro';
 import { centroDaCelula } from '../render/projecao';
 import { CELULA_PX } from '../render/camera-calculo';
 import { ESCURIDAO_PADRAO } from '../world/solo';
@@ -224,6 +224,15 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const jaNo3d = (habilidadeId: string, autorId: string) => !!o.mundo3d && !palco.terreno.visible && golpeDoGuerreiro(habilidadeId, o.estado().entidades.find((e) => e.id === autorId));
   const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido, trocaDoAutor, jaNo3d,
     no3d: (h, fase) => !!o.mundo3d && !palco.terreno.visible && desenhaNo3d(ctx, h, fase) });
+  if (ctx.fase.exterior) {
+    const revelar = (alvo: string, fonte: string, tick: number) => {
+      const estado = o.estado();
+      revelarAgressor(ctx, buscarEntidade(estado, idLocal), alvo, fonte, tick);
+    };
+    o.bus.on('impacto', ev => revelar(ev.alvoId, ev.fonteId, ev.tick));
+    o.bus.on('esquivou', ev => revelar(ev.alvoId, ev.atorId, ev.tick));
+    o.bus.on('efeitoResultado', ev => { if (ev.dano > 0) revelar(ev.alvoId, ev.origemId, ev.tick); });
+  }
   // Marco 49 (21/11/2026, D-194): a entrega na tela (sombras, círculos, o feixe, o giro e o pulso no alvo, o corpo).
   const visivelParaLocal = (e: Entidade, estado: EstadoJogo, eu = buscarEntidade(estado, idLocal)) =>
     e.id === idLocal || (!sumidoPara(e, eu, estado.tick, ctx.modo) && alfaNoEscuro(ctx, estado, eu, e) > 0);

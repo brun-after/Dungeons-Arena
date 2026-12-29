@@ -462,7 +462,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
 }
 
 /** O servo do Necromante para a troca e a possessão: o selecionado, ou o mais longe dentro do alcance. */
-function servoPerto(estado: EstadoJogo, e: Entidade, alcance: number): Entidade | undefined {
+export function servoPerto(estado: EstadoJogo, e: Entidade, alcance: number): Entidade | undefined {
   return estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === e.id && !s.invocacao.posto?.aliadoId && chebyshev(s, e) <= alcance)
     .sort((a, b) => (a.id === e.alvoSelecionado ? -1 : 0) - (b.id === e.alvoSelecionado ? -1 : 0) || chebyshev(b, e) - chebyshev(a, e))[0];
 }

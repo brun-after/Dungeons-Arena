@@ -135,6 +135,25 @@ test('Horda abre no L e no toque, troca a função individual e exige dispensa e
   if (hasTouch) await contador.tap(); else await page.keyboard.press('KeyL');
   await grupos.nth(1).getByRole('button', { name: 'Voltar ao corpo' }).click();
   await expect(page.getByTestId('habilidade-ceifa_de_almas')).toBeVisible();
+  // Duplo toque usa a posse sem consumir a troca física. V não deve armar o Posto.
+  if (hasTouch) {
+    const pos = await alternar.boundingBox();
+    if (!pos) throw new Error('Botão de movimento fora da tela');
+    const tocar = () => page.touchscreen.tap(pos.x + pos.width / 2, pos.y + pos.height / 2);
+    await tocar();
+    await tocar();
+  } else {
+    await page.keyboard.press('Shift');
+    await page.keyboard.press('Shift');
+  }
+  await expect(contador).toContainText('Posse');
+  const voltar = page.getByTestId('movimento-classe-1');
+  await expect(voltar).toHaveAccessibleName(/Voltar ao corpo/);
+  await expect(voltar).toBeVisible();
+  if (hasTouch) await voltar.tap(); else await page.keyboard.press('KeyV');
+  await expect(contador).not.toContainText('Posse');
+  await expect(alternar).toHaveAttribute('data-recarga', 'false');
+  await expect(voltar).not.toHaveAttribute('data-mirando', 'true');
   await page.keyboard.press('KeyL');
   await grupos.last().getByRole('button', { name: 'Dispensar', exact: true }).click();
   await expect(grupos).toHaveCount(2);
