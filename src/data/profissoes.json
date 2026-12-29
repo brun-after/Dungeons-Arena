@@ -1,4 +1,12 @@
 {
+  "escrita": [
+    { "ouro": 50, "itens": ["cristal_arcano"] },
+    { "ouro": 900, "itens": ["cristal_arcano", "cristal_arcano", "cristal_arcano", "runa_de_transmutacao"] },
+    { "ouro": 400, "itens": ["cristal_arcano", "cristal_arcano", "pedra_runica", "pedra_runica"] },
+    { "ouro": 150, "itens": ["cristal_arcano", "pedra_runica"] }
+  ],
+  "xpEscrita": 5,
+  "limiteEscrita": 10,
   "loteMax": 100,
   "xpBase": [
     10,
@@ -93,6 +101,5 @@
       100,
       95
     ]
-  ],
-  "pisoTransmutacao": 65
+  ]
 }

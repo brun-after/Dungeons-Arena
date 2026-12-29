@@ -85,6 +85,8 @@ const ficha = [...itens.values()].map(item => {
   if (id === 'receita_anel_do_vampiro') return { id, base: 'pergaminho', selo: 'anel_vampiro' };
   if (id === 'receita_coroa_da_fenda') return { id, base: 'pergaminho', selo: 'coroa_do_rei_goblin' };
   if (id === 'receita_ultima_forma') return { id, base: 'projeto' };
+  if (id === 'formula_transmutada') return { id, base: 'pergaminho', selo: 'runa_de_fusao' };
+  if (id === 'livro_transmutado') return { id, base: 'capa_arcana', selo: 'runa_de_transmutacao' };
   throw Error('Sem ilustração para ' + id);
 });
 

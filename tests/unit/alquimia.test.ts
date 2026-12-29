@@ -218,13 +218,14 @@ describe('a transmutação (D-196)', () => {
     expect(chanceDeFusao(c.b, ids, 0)).toBe(100);
   });
 
-  it('na falha preserva material e rank, gasta a runa e exige dois dias de recuperação online', () => {
+  it.each([false, true])('na falha preserva material e rank, gasta a runa e exige dois dias de recuperação online (receita registrada = %s)', (registrada) => {
     const c = mago({});
     c.j.nivel = 50;
     const fogo = obter(c.b.conhecidas.find(k => k.id === 'projetil_fogo'));
     fogo.rank = 3;
     fogo.caminhos = ['eficiente'];
     c.b.compreensao = { projetil_fogo: 20 };
+    if (registrada) c.b.caderno = { f__projetil_fogo__rr_fogo__mm_nucleo_igneo: { registrada: true } };
     c.b.pontosHabilidade = 0;
     c.b.consumidas = { projetil_fogo: 4 };
     c.b.barra[2] = 'projetil_fogo';
@@ -236,6 +237,7 @@ describe('a transmutação (D-196)', () => {
     expect(fundir(c.estado, c.j, ctx, { partes: ['projetil_fogo'], runas: ['r'], material: 'm' }, c.saida)).toBe(true);
     expect(c.saida.some((e) => e.t === 'fusaoFalhou')).toBe(true);
     expect(c.b.estudo).toBeFalsy();
+    expect(c.b.profissoes?.transmutacao).toBeUndefined();
     expect(c.b.barra).not.toContain('projetil_fogo');
     expect(c.b.conhecidas).toContainEqual({ id: 'projetil_fogo', rank: 3, caminhos: ['eficiente'] });
     expect(c.b.mochila).toContain(material);

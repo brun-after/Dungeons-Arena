@@ -1,3 +1,4 @@
+import { lerPublicacao } from './escrita';
 // Mochila, equipamento e pontos de atributo (§2.10, §2.12). Marco 6 (13/10/2026).
 // Tudo chega por comando (§3.3); cada recusa sai como evento com motivo, para a interface explicar.
 
@@ -188,6 +189,12 @@ export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao
     const item = entrada ? ctx.conteudo.itens.get(entrada.itemId) : undefined;
     if (!entrada || !item) return recusa('nao_encontrado');
     if (estudar && item.tipo !== 'livro') return recusa('nao_consumivel');
+    if (item.id === 'livro_transmutado' || item.id === 'formula_transmutada') {
+      if (!entrada.ref || !lerPublicacao(estado, e, ctx, entrada.ref, item.id === 'livro_transmutado', saida)) return recusa('ja_conhece');
+      if (--entrada.qtd <= 0) bolsa.mochila.splice(indice, 1);
+      saida.push({ t: 'usouItem', tick, id: e.id, itemId: item.id, hp: 0, mana: 0 });
+      return OK;
+    }
     if (item.tipo === 'receita' && item.pocaoEnsinada) {
       if (!aprenderReceita(bolsa, item.pocaoEnsinada)) return recusa('receita_conhecida');
       if (--entrada.qtd === 0) bolsa.mochila.splice(indice, 1);

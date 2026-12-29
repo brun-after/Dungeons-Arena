@@ -1,0 +1,3152 @@
+{
+  "slots": [
+    "Arma",
+    "Mão secundária",
+    "Cabeça",
+    "Corpo",
+    "Mãos",
+    "Pernas",
+    "Pés",
+    "Capa",
+    "Anel",
+    "Amuleto"
+  ],
+  "pecas": [
+    {
+      "id": "F01",
+      "categoria": "Lâminas",
+      "grau": 1,
+      "nome": "Faca do Fole",
+      "tipo": "Passiva",
+      "recarga": 0,
+      "efeito": "Desferir o básico em outro inimigo solta uma rajada que empurra o anterior 1 casa.",
+      "desafio": "Alternar entre dois alvos 20 vezes",
+      "evolucao": "A rajada também desvia um projétil comum.",
+      "visual": "Guarda de couro sanfonado sopra poeira em leque.",
+      "receita": "1× Couro de troll + 2× Minério de ferro • 35 ouros",
+      "slot": 0,
+      "ingrediente": "couro_de_troll",
+      "estacao": 0
+    },
+    {
+      "id": "F02",
+      "categoria": "Lâminas",
+      "grau": 2,
+      "nome": "Sabre do Estuário",
+      "tipo": "Reativa",
+      "recarga": 8,
+      "efeito": "Após recuar 3 casas, a estocada seguinte marca o chão e retorna em onda após 1 s.",
+      "desafio": "Acertar ida e volta 15 vezes",
+      "evolucao": "A volta traz o alvo 1 casa.",
+      "visual": "Aço azul com a maré correndo na lâmina.",
+      "receita": "1× Lunita + 3× Minério de prata • 140 ouros",
+      "slot": 0,
+      "ingrediente": "minerio_lunita",
+      "estacao": 0
+    },
+    {
+      "id": "F03",
+      "categoria": "Lâminas",
+      "grau": 3,
+      "nome": "Carrasco de Vidro",
+      "tipo": "Ativa",
+      "recarga": 18,
+      "efeito": "Planta três lascas em leque a 4 casas. Após 1 s, elas cortam de volta até a posição atual do dono.",
+      "desafio": "Cruzar duas trajetórias em 12 combates",
+      "evolucao": "Mudar de lado durante o retorno abre um quarto corte.",
+      "visual": "Fio transparente que se desmonta e se recompõe.",
+      "receita": "1× Areia vítrea + 4× Pedra rúnica + base rara • 480 ouros",
+      "slot": 0,
+      "ingrediente": "areia_vitrea",
+      "estacao": 6
+    },
+    {
+      "id": "F04",
+      "categoria": "Lâminas",
+      "grau": 5,
+      "nome": "Devoradora de Sóis",
+      "tipo": "Cargas",
+      "recarga": 12,
+      "efeito": "Cinco acertos armam o próximo básico. Um eclipse puxa inimigos num raio de 3 e colapsa após 1 s.",
+      "desafio": "Atingir 3 inimigos no colapso 10 vezes",
+      "evolucao": "O centro deixa uma segunda fissura estreita por 2 s.",
+      "visual": "Eclipse vazado, coroa solar e fragmentos em queda.",
+      "receita": "Lâmina lendária + 12 obsidianas + 2 núcleos ígneos + coração infernal + 3 sais de fenda + fragmento de eclipse • 5.000 ouros",
+      "slot": 0,
+      "ingrediente": "coracao_infernal",
+      "estacao": 9
+    },
+    {
+      "id": "F05",
+      "categoria": "Arcos",
+      "grau": 1,
+      "nome": "Arco da Costureira",
+      "tipo": "Passiva",
+      "recarga": 0,
+      "efeito": "Dois acertos em alvos distintos esticam um fio que retarda a primeira travessia.",
+      "desafio": "Interceptar 15 travessias",
+      "evolucao": "O fio suporta uma segunda travessia.",
+      "visual": "Roldanas de osso desenrolam seda visível.",
+      "receita": "1× Seda de aranha + 2× Minério de ferro • 35 ouros",
+      "slot": 0,
+      "ingrediente": "seda_de_aranha",
+      "estacao": 0
+    },
+    {
+      "id": "F06",
+      "categoria": "Arcos",
+      "grau": 2,
+      "nome": "Ramo de Vigília",
+      "tipo": "Cargas",
+      "recarga": 6,
+      "efeito": "Após andar 6 casas, o disparo planta uma semente. Ela dispara uma farpa contra o primeiro perseguidor.",
+      "desafio": "Acertar 20 perseguidores",
+      "evolucao": "A planta também avisa sobre a aproximação pelo flanco.",
+      "visual": "Madeira nodosa floresce ao armar.",
+      "receita": "1× Madeira antiga + 3× Minério de prata • 140 ouros",
+      "slot": 0,
+      "ingrediente": "madeira_antiga",
+      "estacao": 0
+    },
+    {
+      "id": "F07",
+      "categoria": "Arcos",
+      "grau": 4,
+      "nome": "Balista da Lua Partida",
+      "tipo": "Ativa",
+      "recarga": 20,
+      "efeito": "Fixa um crescente a 6 casas por 4 s. Flechas básicas que o cruzam se abrem em dois arcos convergentes.",
+      "desafio": "Cruzar o crescente 30 vezes",
+      "evolucao": "Os arcos convergem uma casa mais adiante se o alvo recuar.",
+      "visual": "Duas meias-luas de prata formam uma lente.",
+      "receita": "2× Lunita + 5× Cristal arcano + base épica • 1200 ouros",
+      "slot": 0,
+      "ingrediente": "minerio_lunita",
+      "estacao": 8
+    },
+    {
+      "id": "F08",
+      "categoria": "Arcos",
+      "grau": 5,
+      "nome": "Arco das Mil Estrelas",
+      "tipo": "Cargas",
+      "recarga": 14,
+      "efeito": "Cinco flechas deixam estrelas nos impactos. Após 1 s, flechas celestes percorrem os segmentos em ordem.",
+      "desafio": "Formar 12 constelações com 3 alvos",
+      "evolucao": "A última estrela liga-se à primeira. Contra alvo único cai uma flecha vertical.",
+      "visual": "Corda de luz entre braços suspensos e mapa estelar.",
+      "receita": "2× Safira dos ventos + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 0,
+      "ingrediente": "minerio_celeste",
+      "estacao": 12
+    },
+    {
+      "id": "F09",
+      "categoria": "Tomos",
+      "grau": 1,
+      "nome": "Cartilha dos Vagalumes",
+      "tipo": "Passiva",
+      "recarga": 0,
+      "efeito": "O primeiro dardo ilumina o alvo por 4 s e revela armadilhas próximas já detectáveis.",
+      "desafio": "Iluminar 20 criaturas diferentes",
+      "evolucao": "A luz salta ao alvo mais próximo após abate.",
+      "visual": "Pequenos pontos verdes saem da lombada.",
+      "receita": "1× Musgo fosforescente + 2× Minério de ferro • 35 ouros",
+      "slot": 0,
+      "ingrediente": "musgo_fosforo",
+      "estacao": 0
+    },
+    {
+      "id": "F10",
+      "categoria": "Tomos",
+      "grau": 2,
+      "nome": "Atlas das Marés",
+      "tipo": "Ativa",
+      "recarga": 16,
+      "efeito": "Desenha uma corrente de 5 casas por 3 s. Aliados que seguem seu sentido correm mais rápido.",
+      "desafio": "Percorrer 60 casas em correntes",
+      "evolucao": "No fim do canal, remove uma lentidão.",
+      "visual": "O mapa vazado se desenrola sobre o piso.",
+      "receita": "1× Vela rasgada + 3× Minério de prata • 140 ouros",
+      "slot": 0,
+      "ingrediente": "vela_rasgada",
+      "estacao": 0
+    },
+    {
+      "id": "F11",
+      "categoria": "Tomos",
+      "grau": 3,
+      "nome": "Códice do Contrapeso",
+      "tipo": "Reativa",
+      "recarga": 8,
+      "efeito": "Ao alternar ataque mágico e físico, o próximo dardo deixa um selo que atrasa o movimento da vítima.",
+      "desafio": "Alternar 30 vezes",
+      "evolucao": "Uma segunda alternância explode o selo após aviso.",
+      "visual": "Dois pratos de bronze oscilam na capa.",
+      "receita": "1× Minério de cobre + 4× Pedra rúnica + base rara • 480 ouros",
+      "slot": 0,
+      "ingrediente": "minerio_cobre",
+      "estacao": 7
+    },
+    {
+      "id": "F12",
+      "categoria": "Tomos",
+      "grau": 5,
+      "nome": "Livro das Páginas Impossíveis",
+      "tipo": "Cargas",
+      "recarga": 16,
+      "efeito": "A terceira magia ofensiva direta elegível grava um eco de 35% na direção original após 1 s. Sem ultimates ou invocações.",
+      "desafio": "Acertar com 20 ecos",
+      "evolucao": "A página espera até 2 s por um alvo na linha antes de disparar.",
+      "visual": "Página autônoma se escreve, abre e desaparece em letras.",
+      "receita": "2× Pó de sonho + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 0,
+      "ingrediente": "po_de_sonho",
+      "estacao": 10
+    },
+    {
+      "id": "F13",
+      "categoria": "Cajados",
+      "grau": 1,
+      "nome": "Vara do Coveiro",
+      "tipo": "Reativa",
+      "recarga": 8,
+      "efeito": "O primeiro abate ergue uma lápide por 4 s. Quem passa perto dela recebe proteção breve.",
+      "desafio": "Usar 20 lápides",
+      "evolucao": "Um aliado também pode recolher a bênção.",
+      "visual": "Sino de osso e ardósia gravada.",
+      "receita": "1× Osso antigo + 2× Minério de ferro • 35 ouros",
+      "slot": 0,
+      "ingrediente": "osso_antigo",
+      "estacao": 0
+    },
+    {
+      "id": "F14",
+      "categoria": "Cajados",
+      "grau": 2,
+      "nome": "Pastor de Cinzas",
+      "tipo": "Ativa",
+      "recarga": 18,
+      "efeito": "Finca um farol a 5 casas. Servos próprios convergem por 3 s e aliados recebem defesa junto dele.",
+      "desafio": "Defender 15 vezes junto ao farol",
+      "evolucao": "Ao expirar, o farol repele criaturas próximas.",
+      "visual": "Lanterna de ferro espalha pegadas cinzentas.",
+      "receita": "1× Cinza de alma + 3× Minério de prata • 140 ouros",
+      "slot": 0,
+      "ingrediente": "cinza_de_alma",
+      "estacao": 0
+    },
+    {
+      "id": "F15",
+      "categoria": "Cajados",
+      "grau": 4,
+      "nome": "Raiz do Ossário",
+      "tipo": "Cargas",
+      "recarga": 6,
+      "efeito": "Três golpes fazem brotar uma costela entre o alvo e o inimigo mais próximo. Quem cruza perde velocidade.",
+      "desafio": "Interceptar 25 passagens",
+      "evolucao": "A costela se fecha numa garra ao ser atravessada.",
+      "visual": "Raízes trançadas levantam arcos de osso.",
+      "receita": "2× Raiz férrea + 5× Cristal arcano + base épica • 1200 ouros",
+      "slot": 0,
+      "ingrediente": "raiz_ferrea",
+      "estacao": 4
+    },
+    {
+      "id": "F16",
+      "categoria": "Cajados",
+      "grau": 5,
+      "nome": "Cajado do Funeral dos Reis",
+      "tipo": "Cargas",
+      "recarga": 14,
+      "efeito": "Cada abate ou 4 impactos em chefe chama um espírito. Com três, o próximo básico envia o cortejo em linha.",
+      "desafio": "Concluir 15 cortejos",
+      "evolucao": "O último rei deixa abrigo para aliados e servos por 3 s.",
+      "visual": "Coroa quebrada, correntes e três reis com armas distintas.",
+      "receita": "2× Filactério rachado + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 0,
+      "ingrediente": "filacterio_rachado",
+      "estacao": 11
+    },
+    {
+      "id": "F17",
+      "categoria": "Arremesso",
+      "grau": 1,
+      "nome": "Agulha do Regresso",
+      "tipo": "Passiva",
+      "recarga": 0,
+      "efeito": "Na volta, o projétil recolhe um material de loot próprio elegível ao passar sobre ele.",
+      "desafio": "Recolher 15 materiais assim",
+      "evolucao": "Aguarda uma segunda coleta na mesma rota.",
+      "visual": "Argola de latão e fio de cobre.",
+      "receita": "1× Minério de cobre + 2× Minério de ferro • 35 ouros",
+      "slot": 0,
+      "ingrediente": "minerio_cobre",
+      "estacao": 0
+    },
+    {
+      "id": "F18",
+      "categoria": "Arremesso",
+      "grau": 2,
+      "nome": "Machadinha do Lenhador Cego",
+      "tipo": "Reativa",
+      "recarga": 8,
+      "efeito": "Ao tocar parede, rebate uma vez rumo ao inimigo visível mais próximo em 3 casas.",
+      "desafio": "Acertar 20 rebotes",
+      "evolucao": "O rebote expõe a vítima por 2 s.",
+      "visual": "Madeira preta e arco de serragem no quique.",
+      "receita": "1× Madeira murcha + 3× Minério de prata • 140 ouros",
+      "slot": 0,
+      "ingrediente": "madeira_murcha",
+      "estacao": 0
+    },
+    {
+      "id": "F19",
+      "categoria": "Arremesso",
+      "grau": 3,
+      "nome": "Arpéu das Duas Margens",
+      "tipo": "Ativa",
+      "recarga": 16,
+      "efeito": "Lança um gancho a 5 casas. Puxa inimigo leve 2 casas ou leva o dono até perto de alvo pesado.",
+      "desafio": "Usar 10 vezes cada resultado",
+      "evolucao": "A chegada concede proteção breve.",
+      "visual": "Dois arpões correm sobre uma corrente articulada.",
+      "receita": "1× Presa de orc + 4× Pedra rúnica + base rara • 480 ouros",
+      "slot": 0,
+      "ingrediente": "presa_de_orc",
+      "estacao": 5
+    },
+    {
+      "id": "F20",
+      "categoria": "Arremesso",
+      "grau": 5,
+      "nome": "Chakram do Horizonte",
+      "tipo": "Ativa",
+      "recarga": 12,
+      "efeito": "Ao retornar, cada básico guarda um disco orbital por até 6 s, máximo três. A ativa lança todos em curva.",
+      "desafio": "Acertar com três discos 15 vezes",
+      "evolucao": "Os discos se cruzam de novo no retorno.",
+      "visual": "Discos inclinados com inscrições em contrarrotação.",
+      "receita": "2× Vidro de raio + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 0,
+      "ingrediente": "vidro_de_raio",
+      "estacao": 12
+    },
+    {
+      "id": "F21",
+      "categoria": "Garras",
+      "grau": 1,
+      "nome": "Unhas de Escalada",
+      "tipo": "Reativa",
+      "recarga": 8,
+      "efeito": "Acertar perto de parede permite contornar o inimigo por uma casa livre.",
+      "desafio": "Contornar 20 inimigos",
+      "evolucao": "O próximo golpe lateral retarda.",
+      "visual": "Pontas curvadas deixam riscos de giz.",
+      "receita": "1× Presa de lobo + 2× Minério de ferro • 35 ouros",
+      "slot": 0,
+      "ingrediente": "presa_de_lobo",
+      "estacao": 0
+    },
+    {
+      "id": "F22",
+      "categoria": "Garras",
+      "grau": 2,
+      "nome": "Espinheiros Gêmeos",
+      "tipo": "Cargas",
+      "recarga": 6,
+      "efeito": "Dois cortes no mesmo alvo espalham sementes atrás dele. A primeira a germinar prende os pés brevemente.",
+      "desafio": "Germinar 20 sementes",
+      "evolucao": "Uma semente brota também do lado do atacante.",
+      "visual": "Espinhos articulados abrem em flor.",
+      "receita": "1× Raiz férrea + 3× Minério de prata • 140 ouros",
+      "slot": 0,
+      "ingrediente": "raiz_ferrea",
+      "estacao": 0
+    },
+    {
+      "id": "F23",
+      "categoria": "Garras",
+      "grau": 4,
+      "nome": "Presas da Pele Vazia",
+      "tipo": "Ativa",
+      "recarga": 18,
+      "efeito": "Deixa uma muda espectral por 3 s e salta 3 casas. A muda atrai criaturas comuns.",
+      "desafio": "Distrair 25 criaturas",
+      "evolucao": "A muda imita um corte na direção do salto.",
+      "visual": "Uma pele translúcida continua em guarda.",
+      "receita": "2× Máscara partida + 5× Cristal arcano + base épica • 1200 ouros",
+      "slot": 0,
+      "ingrediente": "mascara_partida",
+      "estacao": 7
+    },
+    {
+      "id": "F24",
+      "categoria": "Garras",
+      "grau": 5,
+      "nome": "Garras da Lua Selvagem",
+      "tipo": "Cargas",
+      "recarga": 14,
+      "efeito": "Quatro ataques à mesma presa invocam por 4 s uma fera que espelha golpes básicos a 30% e acompanha formas do Druida.",
+      "desafio": "Concluir 18 caçadas",
+      "evolucao": "O último corte avança além da presa.",
+      "visual": "Silhueta lunar maior que o corpo, com presas projetadas.",
+      "receita": "2× Lunita + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 0,
+      "ingrediente": "minerio_lunita",
+      "estacao": 10
+    },
+    {
+      "id": "F25",
+      "categoria": "Ombreiras",
+      "grau": 1,
+      "nome": "Cantil do Orvalho",
+      "tipo": "Passiva",
+      "recarga": 0,
+      "efeito": "O primeiro frasco sobre solo livre deixa uma gota que atenua a próxima lentidão de quem a recolhe.",
+      "desafio": "Recolher 20 gotas",
+      "evolucao": "Forma duas gotas separadas.",
+      "visual": "Reservatório de vidro verde, preso ao ombro.",
+      "receita": "1× Erva curativa + 2× Minério de ferro • 35 ouros",
+      "slot": 0,
+      "ingrediente": "erva_curativa",
+      "estacao": 0
+    },
+    {
+      "id": "F26",
+      "categoria": "Ombreiras",
+      "grau": 2,
+      "nome": "Serpentina de Cobre",
+      "tipo": "Cargas",
+      "recarga": 6,
+      "efeito": "Após dois frascos, o terceiro solta vapor que retarda perseguidores atrás do portador.",
+      "desafio": "Atingir 20 perseguidores",
+      "evolucao": "O vapor também acelera a fuga do portador.",
+      "visual": "Serpentina espiral com válvulas móveis.",
+      "receita": "1× Minério de cobre + 3× Minério de prata • 140 ouros",
+      "slot": 0,
+      "ingrediente": "minerio_cobre",
+      "estacao": 0
+    },
+    {
+      "id": "F27",
+      "categoria": "Ombreiras",
+      "grau": 3,
+      "nome": "Retorta de Mercúrio",
+      "tipo": "Ativa",
+      "recarga": 18,
+      "efeito": "Armazena o próximo impacto de frasco e derrama uma réplica menor a 3 casas na direção escolhida.",
+      "desafio": "Atingir dois grupos 12 vezes",
+      "evolucao": "A réplica se divide ao encontrar uma parede.",
+      "visual": "Ampola espelhada inclina-se antes de verter.",
+      "receita": "1× Areia vítrea + 4× Pedra rúnica + base rara • 480 ouros",
+      "slot": 0,
+      "ingrediente": "areia_vitrea",
+      "estacao": 1
+    },
+    {
+      "id": "F28",
+      "categoria": "Ombreiras",
+      "grau": 5,
+      "nome": "Ombreira do Laboratório Vivo",
+      "tipo": "Cargas",
+      "recarga": 12,
+      "efeito": "Três resíduos de ataques alimentam o próximo frasco. Iguais ampliam área, mistos levam o estado do último a outro alvo.",
+      "desafio": "Ativar 10 vezes cada mistura",
+      "evolucao": "Três elementos distintos deixam também um círculo de proteção.",
+      "visual": "Três ampolas borbulham e uma válvula injeta a mistura.",
+      "receita": "2× Seiva venenosa + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 0,
+      "ingrediente": "seiva_venenosa",
+      "estacao": 11
+    },
+    {
+      "id": "F29",
+      "categoria": "Núcleos",
+      "grau": 1,
+      "nome": "Pinhão do Sucateiro",
+      "tipo": "Reativa",
+      "recarga": 8,
+      "efeito": "O pulso que abate uma criatura deixa uma peça que protege brevemente quem a recolhe.",
+      "desafio": "Recolher 20 peças",
+      "evolucao": "Uma peça próxima vem sozinha ao dono.",
+      "visual": "Dentes de cobre e ímã retrátil.",
+      "receita": "1× Minério de cobre + 2× Minério de ferro • 35 ouros",
+      "slot": 0,
+      "ingrediente": "minerio_cobre",
+      "estacao": 0
+    },
+    {
+      "id": "F30",
+      "categoria": "Núcleos",
+      "grau": 2,
+      "nome": "Giroscópio de Vigília",
+      "tipo": "Cargas",
+      "recarga": 6,
+      "efeito": "Três pulsos armam uma lente que intercepta o próximo projétil comum frontal por 3 s.",
+      "desafio": "Interceptar 18 projéteis",
+      "evolucao": "A lente se volta para o atirador mais recente.",
+      "visual": "Anéis de cristal se alinham em escudo.",
+      "receita": "1× Cristal arcano + 3× Minério de prata • 140 ouros",
+      "slot": 0,
+      "ingrediente": "cristal_arcano",
+      "estacao": 0
+    },
+    {
+      "id": "F31",
+      "categoria": "Núcleos",
+      "grau": 4,
+      "nome": "Motor de Dois Tempos",
+      "tipo": "Ativa",
+      "recarga": 20,
+      "efeito": "Solta um satélite a 4 casas. Por 5 s, cada segundo pulso nasce nele com alcance local.",
+      "desafio": "Acertar a partir do satélite 25 vezes",
+      "evolucao": "O retorno do satélite repara um construto próprio ou protege o dono.",
+      "visual": "Dois rotores se separam e voltam a engrenar.",
+      "receita": "2× Bobina voltaica + 5× Cristal arcano + base épica • 1200 ouros",
+      "slot": 0,
+      "ingrediente": "bobina_voltaica",
+      "estacao": 3
+    },
+    {
+      "id": "F32",
+      "categoria": "Núcleos",
+      "grau": 5,
+      "nome": "Núcleo da Singularidade",
+      "tipo": "Cargas",
+      "recarga": 15,
+      "efeito": "Agrega até 5 destroços próximos, um por pulso se não houver sucata. Cada um protege até ser disparado no quinto pulso.",
+      "desafio": "Disparar 15 salvas completas",
+      "evolucao": "Os destroços ricocheteiam uma vez em terreno sólido.",
+      "visual": "Poço escuro orbita com exatamente as peças disponíveis.",
+      "receita": "2× Quartzo abissal + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 0,
+      "ingrediente": "minerio_abissal",
+      "estacao": 12
+    },
+    {
+      "id": "F33",
+      "categoria": "Mão secundária",
+      "grau": 1,
+      "nome": "Broquel do Moleiro",
+      "tipo": "Reativa",
+      "recarga": 8,
+      "efeito": "Receber um ataque frontal gira a roda e afasta o primeiro inimigo adjacente.",
+      "desafio": "Repelir 20 ataques",
+      "evolucao": "A roda desvia uma flecha comum durante o giro.",
+      "visual": "Pás de madeira giram no aro.",
+      "receita": "1× Madeira antiga + 2× Minério de ferro • 35 ouros",
+      "slot": 1,
+      "ingrediente": "madeira_antiga",
+      "estacao": 0
+    },
+    {
+      "id": "F34",
+      "categoria": "Mão secundária",
+      "grau": 2,
+      "nome": "Aljava de Pontes",
+      "tipo": "Cargas",
+      "recarga": 6,
+      "efeito": "Após três disparos, o próximo liga os dois últimos impactos por um fio que acelera aliados.",
+      "desafio": "Cruzar 15 fios",
+      "evolucao": "O fio permanece por mais uma passagem.",
+      "visual": "Arcos de madeira unem pontos com seda dourada.",
+      "receita": "1× Seda de aranha + 3× Minério de prata • 140 ouros",
+      "slot": 1,
+      "ingrediente": "seda_de_aranha",
+      "estacao": 0
+    },
+    {
+      "id": "F35",
+      "categoria": "Mão secundária",
+      "grau": 4,
+      "nome": "Espelho da Viúva",
+      "tipo": "Ativa",
+      "recarga": 22,
+      "efeito": "Marca o chão a até 5 casas. Após 1 s uma imagem sua emerge e atrai criaturas comuns por 4 s.",
+      "desafio": "Enganar 25 criaturas",
+      "evolucao": "A imagem estilhaça e expõe quem ficou junto dela.",
+      "visual": "Prata escurecida reflete um rosto atrasado.",
+      "receita": "2× Máscara partida + 5× Cristal arcano + base épica • 1200 ouros",
+      "slot": 1,
+      "ingrediente": "mascara_partida",
+      "estacao": 2
+    },
+    {
+      "id": "F36",
+      "categoria": "Mão secundária",
+      "grau": 5,
+      "nome": "Escudo da Catedral",
+      "tipo": "Ativa",
+      "recarga": 28,
+      "efeito": "Projeta por 4 s uma barreira frontal de 5 casas que absorve projéteis comuns até seu limite.",
+      "desafio": "Deter 40 projéteis",
+      "evolucao": "As laterais dobram para proteger os flancos.",
+      "visual": "Vitrais se erguem em arcos, quebrando por seção.",
+      "receita": "2× Lasca de mármore + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 1,
+      "ingrediente": "lasca_de_marmore",
+      "estacao": 11
+    },
+    {
+      "id": "F37",
+      "categoria": "Cabeça",
+      "grau": 1,
+      "nome": "Capuz do Escutador",
+      "tipo": "Passiva",
+      "recarga": 0,
+      "efeito": "Ao parar 2 s, indica de que lado vem a criatura comum em movimento mais próxima em 6 casas.",
+      "desafio": "Detectar 20 aproximações",
+      "evolucao": "Distingue um segundo rumo.",
+      "visual": "Conchas de cobre vibram na direção do som.",
+      "receita": "1× Minério de cobre + 2× Minério de ferro • 35 ouros",
+      "slot": 2,
+      "ingrediente": "minerio_cobre",
+      "estacao": 0
+    },
+    {
+      "id": "F38",
+      "categoria": "Cabeça",
+      "grau": 3,
+      "nome": "Elmo dos Cem Olhos",
+      "tipo": "Ativa",
+      "recarga": 20,
+      "efeito": "Varre 5 casas por 3 s, revelando armadilhas detectáveis e criaturas ocultas permitidas.",
+      "desafio": "Revelar 15 ameaças",
+      "evolucao": "Compartilha a indicação com aliados próximos.",
+      "visual": "Olhos de âmbar se abrem em sequência.",
+      "receita": "1× Olho da Bruxa + 4× Pedra rúnica + base rara • 480 ouros",
+      "slot": 2,
+      "ingrediente": "olho_da_bruxa",
+      "estacao": 7
+    },
+    {
+      "id": "F39",
+      "categoria": "Cabeça",
+      "grau": 5,
+      "nome": "Coroa do Rei Morto",
+      "tipo": "Cargas",
+      "recarga": 18,
+      "efeito": "Três abates ou 9 acertos em chefe convocam sentinelas que interceptam até dois ataques por 5 s.",
+      "desafio": "Consumir 20 guardas",
+      "evolucao": "A última guarda cobre o aliado mais ferido próximo.",
+      "visual": "Aro quebrado recompõe-se sobre a cabeça.",
+      "receita": "2× Cinza de alma + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 2,
+      "ingrediente": "cinza_de_alma",
+      "estacao": 11
+    },
+    {
+      "id": "F40",
+      "categoria": "Corpo",
+      "grau": 1,
+      "nome": "Colete da Última Costura",
+      "tipo": "Reativa",
+      "recarga": 8,
+      "efeito": "Ao perder um escudo, costura uma proteção menor por 2 s.",
+      "desafio": "Reconstruir 20 escudos",
+      "evolucao": "Ao romper de novo, deixa fio que retarda o agressor.",
+      "visual": "Costuras de seda tensionam o peito.",
+      "receita": "1× Seda de aranha + 2× Minério de ferro • 35 ouros",
+      "slot": 3,
+      "ingrediente": "seda_de_aranha",
+      "estacao": 0
+    },
+    {
+      "id": "F41",
+      "categoria": "Corpo",
+      "grau": 3,
+      "nome": "Peitoral da Montanha Viva",
+      "tipo": "Passiva",
+      "recarga": 0,
+      "efeito": "Em combate, ficar parado 2 s agrega até três placas de defesa. Andar solta uma por vez.",
+      "desafio": "Absorver 30 impactos com placas",
+      "evolucao": "A última placa perdida faz tremer uma faixa à frente.",
+      "visual": "Pedras se encaixam em camadas visíveis.",
+      "receita": "1× Geodo vivo + 4× Pedra rúnica + base rara • 480 ouros",
+      "slot": 3,
+      "ingrediente": "geodo_vivo",
+      "estacao": 5
+    },
+    {
+      "id": "F42",
+      "categoria": "Corpo",
+      "grau": 5,
+      "nome": "Armadura do Dragão Adormecido",
+      "tipo": "Reativa",
+      "recarga": 30,
+      "efeito": "Perder 25% da vida máxima em 5 s desperta uma couraça que reduz dano frontal por 4 s.",
+      "desafio": "Sobreviver a 12 despertares",
+      "evolucao": "As asas também protegem aliados logo atrás.",
+      "visual": "Escamas levantam e asas articuladas envolvem o corpo.",
+      "receita": "2× Escama de dragão + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 3,
+      "ingrediente": "escama_de_dragao",
+      "estacao": 9
+    },
+    {
+      "id": "F43",
+      "categoria": "Mãos",
+      "grau": 1,
+      "nome": "Luvas de Desatar",
+      "tipo": "Reativa",
+      "recarga": 8,
+      "efeito": "O primeiro golpe após sair de uma raiz libera um aliado enraizado adjacente ou acelera o dono.",
+      "desafio": "Ativar 12 vezes",
+      "evolucao": "O alcance do auxílio sobe para 3 casas.",
+      "visual": "Nós no punho se soltam em espiral.",
+      "receita": "1× Vela rasgada + 2× Minério de ferro • 35 ouros",
+      "slot": 4,
+      "ingrediente": "vela_rasgada",
+      "estacao": 0
+    },
+    {
+      "id": "F44",
+      "categoria": "Mãos",
+      "grau": 3,
+      "nome": "Manoplas do Carril",
+      "tipo": "Cargas",
+      "recarga": 6,
+      "efeito": "Andar 4 casas na mesma direção arma o próximo básico para empurrar o alvo uma casa.",
+      "desafio": "Colidir 15 alvos com paredes",
+      "evolucao": "A colisão solta uma faísca lateral.",
+      "visual": "Duas guias de metal deslizam no antebraço.",
+      "receita": "1× Bobina voltaica + 4× Pedra rúnica + base rara • 480 ouros",
+      "slot": 4,
+      "ingrediente": "bobina_voltaica",
+      "estacao": 3
+    },
+    {
+      "id": "F45",
+      "categoria": "Mãos",
+      "grau": 5,
+      "nome": "Luvas do Titã",
+      "tipo": "Ativa",
+      "recarga": 20,
+      "efeito": "Projeta um punho de pedra após 0,8 s, abrindo uma onda de 4 casas em cone.",
+      "desafio": "Atingir 3 alvos 15 vezes",
+      "evolucao": "O segundo punho fecha pelos lados após aviso.",
+      "visual": "Antebraços monumentais emergem do chão.",
+      "receita": "2× Geodo vivo + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 4,
+      "ingrediente": "geodo_vivo",
+      "estacao": 9
+    },
+    {
+      "id": "F46",
+      "categoria": "Pernas",
+      "grau": 1,
+      "nome": "Calças do Batedor",
+      "tipo": "Passiva",
+      "recarga": 0,
+      "efeito": "Mudar de direção após andar 5 casas reduz a próxima lentidão por 2 s.",
+      "desafio": "Fazer 25 curvas em luta",
+      "evolucao": "A primeira curva também apaga o rastro de perseguição de criaturas comuns por 1 s.",
+      "visual": "Tiras de lona apontam o rumo anterior.",
+      "receita": "1× Couro de troll + 2× Minério de ferro • 35 ouros",
+      "slot": 5,
+      "ingrediente": "couro_de_troll",
+      "estacao": 0
+    },
+    {
+      "id": "F47",
+      "categoria": "Pernas",
+      "grau": 2,
+      "nome": "Grevas da Âncora",
+      "tipo": "Reativa",
+      "recarga": 8,
+      "efeito": "O primeiro empurrão recebido finca uma estaca e encurta o deslocamento em 2 casas.",
+      "desafio": "Resistir a 15 empurrões",
+      "evolucao": "O primeiro aliado junto à estaca recebe o mesmo apoio.",
+      "visual": "Garras de metal se cravam no piso.",
+      "receita": "1× Minério de ferro + 3× Minério de prata • 140 ouros",
+      "slot": 5,
+      "ingrediente": "minerio_ferro",
+      "estacao": 0
+    },
+    {
+      "id": "F48",
+      "categoria": "Pernas",
+      "grau": 5,
+      "nome": "Calças do Caminhante Dimensional",
+      "tipo": "Ativa",
+      "recarga": 18,
+      "efeito": "Avança 4 casas atravessando criaturas, sem cruzar paredes ou evitar dano.",
+      "desafio": "Atravessar 30 inimigos",
+      "evolucao": "Deixa passagem de 2 s para um aliado repetir o trajeto.",
+      "visual": "Corpo dividido em lâminas de espaço.",
+      "receita": "2× Sal de fenda + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 5,
+      "ingrediente": "sal_de_fenda",
+      "estacao": 10
+    },
+    {
+      "id": "F49",
+      "categoria": "Pés",
+      "grau": 1,
+      "nome": "Botas de Salgueiro",
+      "tipo": "Passiva",
+      "recarga": 0,
+      "efeito": "Cruzando água rasa ou lama passável, conserva a velocidade normal.",
+      "desafio": "Percorrer 50 casas em terreno difícil",
+      "evolucao": "Após sair, carrega o impulso por 2 s.",
+      "visual": "Raízes viram pequenas passarelas.",
+      "receita": "1× Raiz férrea + 2× Minério de ferro • 35 ouros",
+      "slot": 6,
+      "ingrediente": "raiz_ferrea",
+      "estacao": 0
+    },
+    {
+      "id": "F50",
+      "categoria": "Pés",
+      "grau": 3,
+      "nome": "Botas do Trovão",
+      "tipo": "Cargas",
+      "recarga": 6,
+      "efeito": "Após andar 8 casas, o próximo passo em combate liga as três últimas pegadas com uma descarga anunciada.",
+      "desafio": "Acertar 25 perseguidores",
+      "evolucao": "A trilha faz uma curva extra.",
+      "visual": "Raios sobem pelas fivelas até os joelhos.",
+      "receita": "1× Escama trovejante + 4× Pedra rúnica + base rara • 480 ouros",
+      "slot": 6,
+      "ingrediente": "escama_trovejante",
+      "estacao": 3
+    },
+    {
+      "id": "F51",
+      "categoria": "Pés",
+      "grau": 5,
+      "nome": "Passos do Céu Partido",
+      "tipo": "Ativa",
+      "recarga": 22,
+      "efeito": "Salta para piso válido em 5 casas. Ao pousar, afasta criaturas comuns do centro.",
+      "desafio": "Pousar entre três alvos 12 vezes",
+      "evolucao": "A sombra no ponto de saída cria uma segunda onda.",
+      "visual": "Degraus de vidro sobem e se quebram sob os pés.",
+      "receita": "2× Safira dos ventos + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 6,
+      "ingrediente": "minerio_celeste",
+      "estacao": 12
+    },
+    {
+      "id": "F52",
+      "categoria": "Capa",
+      "grau": 1,
+      "nome": "Capa do Correio",
+      "tipo": "Passiva",
+      "recarga": 0,
+      "efeito": "Mover-se em direção a um aliado ferido a 4 casas concede impulso breve.",
+      "desafio": "Alcançar 20 aliados ou abrigos de vila",
+      "evolucao": "Ao chegar, divide o impulso com o aliado.",
+      "visual": "Faixas de seda apontam para o destino.",
+      "receita": "1× Vela rasgada + 2× Minério de ferro • 35 ouros",
+      "slot": 7,
+      "ingrediente": "vela_rasgada",
+      "estacao": 0
+    },
+    {
+      "id": "F53",
+      "categoria": "Capa",
+      "grau": 3,
+      "nome": "Manto da Porta Falsa",
+      "tipo": "Ativa",
+      "recarga": 20,
+      "efeito": "Deixa um vulto num desvio lateral por 3 s. Ele engana criaturas comuns e detém um disparo.",
+      "desafio": "Deter 20 disparos",
+      "evolucao": "O vulto acompanha dois passos do dono.",
+      "visual": "O tecido se dobra em uma segunda silhueta.",
+      "receita": "1× Resina negra + 4× Pedra rúnica + base rara • 480 ouros",
+      "slot": 7,
+      "ingrediente": "resina_negra",
+      "estacao": 7
+    },
+    {
+      "id": "F54",
+      "categoria": "Capa",
+      "grau": 5,
+      "nome": "Manto das Mil Almas",
+      "tipo": "Reativa",
+      "recarga": 40,
+      "efeito": "Ao cair abaixo de 25% de vida, espíritos absorvem parte do dano por 4 s.",
+      "desafio": "Sair vivo de 10 combates após ativação",
+      "evolucao": "O último espírito procura um aliado ferido e o protege.",
+      "visual": "A bainha se desfaz em rostos de névoa.",
+      "receita": "2× Filactério rachado + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 7,
+      "ingrediente": "filacterio_rachado",
+      "estacao": 11
+    },
+    {
+      "id": "F55",
+      "categoria": "Anel",
+      "grau": 1,
+      "nome": "Anel da Linha Vermelha",
+      "tipo": "Reativa",
+      "recarga": 8,
+      "efeito": "Ao receber cura de outro jogador ou usar poção, indica o aliado mais ferido em 5 casas e acelera sua aproximação.",
+      "desafio": "Ativar 20 vezes",
+      "evolucao": "Ao alcançar o aliado, divide uma pequena barreira.",
+      "visual": "Fio vermelho sai da joia e acompanha a mão.",
+      "receita": "1× Erva curativa + 2× Minério de ferro • 35 ouros",
+      "slot": 8,
+      "ingrediente": "erva_curativa",
+      "estacao": 0
+    },
+    {
+      "id": "F56",
+      "categoria": "Anel",
+      "grau": 2,
+      "nome": "Anel do Nó de Caça",
+      "tipo": "Cargas",
+      "recarga": 6,
+      "efeito": "Marcar três acertos em alvos distintos fecha um laço que retarda a primeira travessia.",
+      "desafio": "Fechar 18 laços",
+      "evolucao": "O laço pulsa de novo ao ser rompido.",
+      "visual": "Fio de prata desenha um triângulo.",
+      "receita": "1× Presa de lobo + 3× Minério de prata • 140 ouros",
+      "slot": 8,
+      "ingrediente": "presa_de_lobo",
+      "estacao": 0
+    },
+    {
+      "id": "F57",
+      "categoria": "Anel",
+      "grau": 5,
+      "nome": "Anel do Segundo Instante",
+      "tipo": "Ativa",
+      "recarga": 30,
+      "efeito": "Registra o ponto atual. Reativar em 4 s retorna por caminho válido de até 6 casas. Preserva dano, mana e recargas.",
+      "desafio": "Completar 20 retornos em combate",
+      "evolucao": "A sombra protege brevemente o ponto de chegada.",
+      "visual": "Ampulheta invertida e silhueta de areia.",
+      "receita": "2× Areia vítrea + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 8,
+      "ingrediente": "areia_vitrea",
+      "estacao": 10
+    },
+    {
+      "id": "F58",
+      "categoria": "Amuleto",
+      "grau": 1,
+      "nome": "Medalha da Vigília",
+      "tipo": "Passiva",
+      "recarga": 0,
+      "efeito": "Parar junto de aliado, servo ou fogueira concede pequena proteção contra o próximo golpe.",
+      "desafio": "Absorver 20 golpes",
+      "evolucao": "O primeiro aliado próximo também recebe proteção.",
+      "visual": "Disco de âmbar se abre como uma lanterna.",
+      "receita": "1× Âmbar solar + 2× Minério de ferro • 35 ouros",
+      "slot": 9,
+      "ingrediente": "minerio_ambar",
+      "estacao": 0
+    },
+    {
+      "id": "F59",
+      "categoria": "Amuleto",
+      "grau": 3,
+      "nome": "Dente do Pacto",
+      "tipo": "Ativa",
+      "recarga": 20,
+      "efeito": "Liga-se a aliado ou servo a 4 casas. Por 4 s, parte da cura efetiva recebida pelo dono alcança o parceiro.",
+      "desafio": "Transferir cura 20 vezes",
+      "evolucao": "Se o vínculo chegar ao fim, remove uma lentidão de ambos.",
+      "visual": "Dois dentes fecham um arco de sangue.",
+      "receita": "1× Presa de vampiro + 4× Pedra rúnica + base rara • 480 ouros",
+      "slot": 9,
+      "ingrediente": "presa_de_vampiro",
+      "estacao": 5
+    },
+    {
+      "id": "F60",
+      "categoria": "Amuleto",
+      "grau": 5,
+      "nome": "Amuleto do Sol Nascente",
+      "tipo": "Cargas",
+      "recarga": 20,
+      "efeito": "Três curas efetivas ou escudos consumidos formam um sol. O próximo básico libera proteção em raio 3.",
+      "desafio": "Proteger 30 alvos",
+      "evolucao": "O nascer do sol remove uma condição negativa por aliado.",
+      "visual": "Disco dourado cresce atrás dos ombros e abre raios.",
+      "receita": "2× Âmbar solar + 6× Minério de obsidiana + base lendária • 3200 ouros",
+      "slot": 9,
+      "ingrediente": "minerio_ambar",
+      "estacao": 12
+    }
+  ],
+  "familias": [
+    {
+      "nome": "Fogo",
+      "material": "flor_de_fogo",
+      "visual": "Rachaduras de carvão acendem em laranja. O metal abre escamas e expele um sopro de brasa.",
+      "encantos": [
+        {
+          "nome": "Brasa viva",
+          "efeitos": [
+            "Acertos aquecem o fio",
+            "O terceiro incendeia",
+            "Queima salta ao vizinho",
+            "O quinto lança uma onda",
+            "Ira do Dragão: dragão atravessa 6 casas e queima a linha"
+          ]
+        },
+        {
+          "nome": "Forno de guarda",
+          "efeitos": [
+            "Bloqueio guarda calor",
+            "Devolve uma brasa",
+            "Deixa cinza quente",
+            "Cinza cobre um aliado",
+            "Portão rubro: muralha de fogo intercepta tiros por 3 s"
+          ]
+        },
+        {
+          "nome": "Goela de cobre",
+          "efeitos": [
+            "Detecta alvos ardendo",
+            "Amplia visão sobre cinzas",
+            "Abate solta faíscas",
+            "Faíscas expõem",
+            "Rugido: cone flamejante afasta a primeira fileira"
+          ]
+        },
+        {
+          "nome": "Pele de magma",
+          "efeitos": [
+            "Resiste ao fogo",
+            "Golpe recebido aquece",
+            "Três golpes formam crosta",
+            "Crosta se parte em brasas",
+            "Fornalha: placas líquidas absorvem dano por 4 s"
+          ]
+        },
+        {
+          "nome": "Punho de carvão",
+          "efeitos": [
+            "Básico deixa fuligem",
+            "Fuligem acende no crítico",
+            "Golpe em brasa estala",
+            "Estalo atinge flancos",
+            "Forjador: dois punhos de fogo repetem os próximos básicos"
+          ]
+        },
+        {
+          "nome": "Rio de lava",
+          "efeitos": [
+            "Passo dissipa queimadura",
+            "Reduz lentidão no fogo",
+            "Travessia acumula calor",
+            "A saída gera faíscas",
+            "Caudal: atravessa criaturas por 4 casas em chamas"
+          ]
+        },
+        {
+          "nome": "Pegada ígnea",
+          "efeitos": [
+            "Correr carrega solas",
+            "Virar solta fagulha",
+            "Fagulha atrasa perseguidor",
+            "Pegadas queimam ao parar",
+            "Estrada: deixa trilha de fogo por 4 s"
+          ]
+        },
+        {
+          "nome": "Voo de cinzas",
+          "efeitos": [
+            "Recuo levanta cinzas",
+            "Cinzas reduzem precisão",
+            "Giro espalha cinzas",
+            "Cinzas protegem costas",
+            "Asas: plana 5 casas e sopra fogo ao pousar"
+          ]
+        },
+        {
+          "nome": "Satélites",
+          "efeitos": [
+            "Crítico gera uma esfera",
+            "Guarda duas esferas",
+            "Solta uma ao trocar alvo",
+            "Guarda três esferas",
+            "Coroa: dispara as órbitas em alvos distintos"
+          ]
+        },
+        {
+          "nome": "Ave de brasa",
+          "efeitos": [
+            "Cura acende uma pena",
+            "Pena reduz queimadura",
+            "Vida baixa consome a pena",
+            "Recebe barreira breve",
+            "Fênix: ave envolve o aliado mais ferido e o protege"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Gelo",
+      "material": "cristal_de_gelo",
+      "visual": "Veios turquesa crescem em facetas hexagonais. Cristais translúcidos se desprendem no impacto.",
+      "encantos": [
+        {
+          "nome": "Agulha polar",
+          "efeitos": [
+            "Básico resfria",
+            "A segunda marca prolonga",
+            "Três marcas geram agulha",
+            "Agulha perfura um alvo",
+            "Degelo: rompe marcas em estilhaços voltados para fora"
+          ]
+        },
+        {
+          "nome": "Escama fria",
+          "efeitos": [
+            "Defesa resfria agressor",
+            "Guarda um caco",
+            "Caco rebate um tiro",
+            "Dois cacos em reserva",
+            "Iceberg: placa móvel intercepta disparos frontais"
+          ]
+        },
+        {
+          "nome": "Visor de neve",
+          "efeitos": [
+            "Identifica resfriados",
+            "Reduz cegueira recebida",
+            "Crítico gela a vítima",
+            "Gelo revela a trilha",
+            "Aurora polar: varre um cone e destaca pegadas de criaturas"
+          ]
+        },
+        {
+          "nome": "Casulo",
+          "efeitos": [
+            "Resiste a gelo",
+            "Reduz congelamento",
+            "Vida baixa cria crosta",
+            "Crosta quebra em névoa",
+            "Hibernação: imobiliza o dono e absorve dano por 2 s"
+          ]
+        },
+        {
+          "nome": "Cinzel",
+          "efeitos": [
+            "Acerto deixa lasca",
+            "Lasca se fixa no solo",
+            "Nova lasca une as duas",
+            "Linha retarda quem cruza",
+            "Escultura: ergue três espinhos na linha marcada"
+          ]
+        },
+        {
+          "nome": "Patins",
+          "efeitos": [
+            "Desliza no gelo",
+            "Curva reduz frenagem",
+            "Curva lança pó frio",
+            "Pó resfria perseguidores",
+            "Slalom: percorre duas curvas de gelo atravessando inimigos"
+          ]
+        },
+        {
+          "nome": "Ponte branca",
+          "efeitos": [
+            "Resiste à lama",
+            "Saída deixa gelo",
+            "Aliado acelera na trilha",
+            "Trilha dura mais 1 s",
+            "Passarela: congela piso passável em linha e acelera aliados"
+          ]
+        },
+        {
+          "nome": "Nevasca",
+          "efeitos": [
+            "Recuo joga neve",
+            "Neve resfria",
+            "A nuvem acompanha 2 passos",
+            "Protege a retaguarda",
+            "Véu polar: vendaval desvia tiros pelas laterais"
+          ]
+        },
+        {
+          "nome": "Relicário frio",
+          "efeitos": [
+            "Guarda frio ao critar",
+            "Transfere ao trocar alvo",
+            "A marca retarda",
+            "A segunda marca prende",
+            "Prisma: cristal explode após 1 s em quatro diagonais"
+          ]
+        },
+        {
+          "nome": "Geada mansa",
+          "efeitos": [
+            "Cura suaviza queimadura",
+            "Gera orvalho frio",
+            "Orvalho protege do fogo",
+            "Afeta aliado ao lado",
+            "Santuário: cúpula de neve reduz dano elemental no interior"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Tempestade",
+      "material": "bobina_voltaica",
+      "visual": "Filamentos azul-violeta unem contatos de cobre. A descarga salta somente entre pontos válidos.",
+      "encantos": [
+        {
+          "nome": "Para-raios",
+          "efeitos": [
+            "Acerto eletriza",
+            "Sinaliza alvo condutor",
+            "Terceiro acerto salta",
+            "Salto busca novo alvo",
+            "Tríplice raio: três raios caem em pontos marcados"
+          ]
+        },
+        {
+          "nome": "Bobina de guarda",
+          "efeitos": [
+            "Tiro recebido dá carga",
+            "Carga acelera bloqueio",
+            "Devolve arco curto",
+            "Arco bifurca",
+            "Ímã: desvia projéteis comuns para um polo lateral"
+          ]
+        },
+        {
+          "nome": "Antena",
+          "efeitos": [
+            "Percebe eletrizados",
+            "Aponta próximo condutor",
+            "Acerto liga dois alvos",
+            "Ligação dura mais 1 s",
+            "Farol: haste chama raio após aviso e liga alvos próximos"
+          ]
+        },
+        {
+          "nome": "Dínamo",
+          "efeitos": [
+            "Movimento gera estática",
+            "Resiste a raio",
+            "Parar libera escudo",
+            "Escudo eletriza no fim",
+            "Capacitor: guarda impactos por 3 s e solta pulso limitado"
+          ]
+        },
+        {
+          "nome": "Contato",
+          "efeitos": [
+            "Golpes alternados carregam",
+            "Descarga no terceiro",
+            "Descarga expõe",
+            "Alcança outra mão armada",
+            "Pinça: aproxima dois alvos leves eletrizados"
+          ]
+        },
+        {
+          "nome": "Passo alternado",
+          "efeitos": [
+            "Curvas geram faíscas",
+            "Curva atenua lentidão",
+            "Segunda curva dá impulso",
+            "Impulso deixa arco",
+            "Zigue-zague: avança duas vezes mudando de direção"
+          ]
+        },
+        {
+          "nome": "Trovão seco",
+          "efeitos": [
+            "Correr carrega sola",
+            "Frear eletriza o chão",
+            "Arranque dá velocidade",
+            "Primeiro passo troveja",
+            "Fulgor: investida em linha liga partida e chegada"
+          ]
+        },
+        {
+          "nome": "Nuvem de cobre",
+          "efeitos": [
+            "Armazena um raio",
+            "Reduz choque recebido",
+            "Troca de alvo solta carga",
+            "A carga rastreia a presa",
+            "Temporal: nuvem segue o dono e anuncia duas descargas"
+          ]
+        },
+        {
+          "nome": "Polos",
+          "efeitos": [
+            "Crítico cria polo",
+            "Troca de alvo gera outro",
+            "Forma um arco",
+            "Arco retarda travessia",
+            "Inversão: polos se repelem e afastam inimigos leves"
+          ]
+        },
+        {
+          "nome": "Pulso celeste",
+          "efeitos": [
+            "Escudo gera estática",
+            "Cura conduz a carga",
+            "Acelera alvo curado",
+            "Liga um aliado adicional",
+            "Circuito: até três aliados dividem proteção elétrica"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Veneno",
+      "material": "seiva_venenosa",
+      "visual": "Vidro verde com bolsas âmbar. Gotas pesadas desenham a borda tóxica antes da reação.",
+      "encantos": [
+        {
+          "nome": "Presa oca",
+          "efeitos": [
+            "Acerto inocula toxina",
+            "Veneno dura mais",
+            "Abate solta gota",
+            "Gota contamina vizinho",
+            "Epidemia: detona as toxinas e semeia poças limitadas"
+          ]
+        },
+        {
+          "nome": "Bile",
+          "efeitos": [
+            "Bloqueio espirra ácido",
+            "Ácido enfraquece",
+            "Receber tiro forma poça",
+            "Poça reduz velocidade",
+            "Contraveneno: absorve veneno aliado e cospe um cone"
+          ]
+        },
+        {
+          "nome": "Filtro",
+          "efeitos": [
+            "Detecta poças tóxicas",
+            "Reduz veneno recebido",
+            "Avisa sobre infectados",
+            "Indica alvo mais contaminado",
+            "Máscara: filtra toxinas em volta por 4 s"
+          ]
+        },
+        {
+          "nome": "Glândula",
+          "efeitos": [
+            "Resiste a toxinas",
+            "Contato marca agressor",
+            "Terceiro contato envenena",
+            "Marca salta ao abater",
+            "Mutação: espinhos venenosos reagem a golpes próximos"
+          ]
+        },
+        {
+          "nome": "Alambique",
+          "efeitos": [
+            "Básico extrai gota",
+            "Guarda duas",
+            "Terceira vira ácido",
+            "Ácido corrói proteção",
+            "Seringa: lança três dardos em leque"
+          ]
+        },
+        {
+          "nome": "Escamas de víbora",
+          "efeitos": [
+            "Ignora parte da lama",
+            "Passos agitam poças",
+            "Respingos envenenam",
+            "Sair deixa uma muda",
+            "Serpente: desliza até a presa e deixa trilha sinuosa"
+          ]
+        },
+        {
+          "nome": "Esporos",
+          "efeitos": [
+            "Passo espalha semente",
+            "Semente cresce ao parar",
+            "Pisa e libera gás",
+            "Gás retarda",
+            "Micélio: quatro cogumelos explodem em sequência"
+          ]
+        },
+        {
+          "nome": "Miasma",
+          "efeitos": [
+            "Recuo libera odor",
+            "Desorienta criaturas",
+            "Nuvem reduz cura hostil",
+            "Persiste mais 1 s",
+            "Fumigação: expande um anel de névoa corrosiva"
+          ]
+        },
+        {
+          "nome": "Ferrão",
+          "efeitos": [
+            "Crítico marca ferida",
+            "Marca reage a veneno",
+            "Drena pequena parcela",
+            "Abate transfere a marca",
+            "Rainha: enxame persegue os marcados por 4 s"
+          ]
+        },
+        {
+          "nome": "Antídoto",
+          "efeitos": [
+            "Cura reduz veneno",
+            "Poção protege do próximo",
+            "Purificar gera escudo",
+            "Afeta aliado próximo",
+            "Destilar: remove toxinas da área e gera barreiras"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Terra",
+      "material": "geodo_vivo",
+      "visual": "Arestas de basalto e veios de quartzo se encaixam. As placas racham a partir do ponto atingido.",
+      "encantos": [
+        {
+          "nome": "Falha",
+          "efeitos": [
+            "Básico abre fissura",
+            "Fissura cresce no terceiro",
+            "Emite onda curta",
+            "Bifurca em terreno sólido",
+            "Sismo: três ondas avançam por uma faixa de 5 casas"
+          ]
+        },
+        {
+          "nome": "Muralha",
+          "efeitos": [
+            "Reduz empurrão",
+            "Parar finca o apoio",
+            "Defende o vizinho",
+            "Dissipa um impacto forte",
+            "Fortim: três placas de pedra bloqueiam tiros"
+          ]
+        },
+        {
+          "nome": "Sismógrafo",
+          "efeitos": [
+            "Sente passos pesados",
+            "Aponta criatura próxima",
+            "Avisa sobre investida",
+            "Exibe direção do avanço",
+            "Tremor: revela criaturas no chão e retarda por 2 s"
+          ]
+        },
+        {
+          "nome": "Pedreira",
+          "efeitos": [
+            "Resiste a impacto",
+            "Receber dano cria placa",
+            "Acumula duas placas",
+            "Quebra repele agressor",
+            "Colosso: corpo de rocha protege sob custo de velocidade"
+          ]
+        },
+        {
+          "nome": "Britadeira",
+          "efeitos": [
+            "Golpe solta cascalho",
+            "Acumula três pedras",
+            "Próximo básico arremessa",
+            "Rebatem em parede",
+            "Prensa: duas paredes de pedra comprimem um corredor"
+          ]
+        },
+        {
+          "nome": "Pilar",
+          "efeitos": [
+            "Parar reduz recuo",
+            "Resiste a puxão",
+            "Ao resistir ganha defesa",
+            "Defesa cobre o flanco",
+            "Estaca: ancora aliados no círculo por 4 s"
+          ]
+        },
+        {
+          "nome": "Pegada funda",
+          "efeitos": [
+            "Pisar marca o solo",
+            "Voltar endurece a marca",
+            "Marca vira obstáculo lento",
+            "Alcança pegada anterior",
+            "Escadaria: lajes crescem e lançam o dono para frente"
+          ]
+        },
+        {
+          "nome": "Areia",
+          "efeitos": [
+            "Vento de areia ao girar",
+            "Reduz precisão inimiga",
+            "Encobre a saída",
+            "Gera vulto de areia",
+            "Duna: onda carrega o dono e empurra criaturas na borda"
+          ]
+        },
+        {
+          "nome": "Órbita mineral",
+          "efeitos": [
+            "Abate gera pedra",
+            "A pedra protege",
+            "Absorção gera fragmento",
+            "Duas pedras possíveis",
+            "Geodo: abre cristais ao redor que se fecham após aviso"
+          ]
+        },
+        {
+          "nome": "Barro vital",
+          "efeitos": [
+            "Cura reforça o alvo",
+            "Parar estende reforço",
+            "Reforço reduz queda",
+            "Protege servo próximo",
+            "Argila: molda um guardião imóvel que intercepta disparos"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Vento",
+      "material": "pluma_de_vento",
+      "visual": "Aletas de marfim e fitas verde-claras indicam o fluxo. Folhas delineiam a trajetória real.",
+      "encantos": [
+        {
+          "nome": "Cisalha",
+          "efeitos": [
+            "Golpe levanta vento",
+            "Acerto lateral acelera",
+            "Terceiro gera lâmina de ar",
+            "Lâmina atravessa uma presa",
+            "Vendaval: duas correntes cortantes convergem na mira"
+          ]
+        },
+        {
+          "nome": "Pipa",
+          "efeitos": [
+            "Guarda amortece tiro",
+            "Guarda coleta vento",
+            "Recuar desvia um tiro",
+            "Desvio dá impulso",
+            "Leque: rajada frontal dispersa projéteis comuns"
+          ]
+        },
+        {
+          "nome": "Assobio",
+          "efeitos": [
+            "Percebe tiros próximos",
+            "Aponta direção de origem",
+            "Revela atirador visível",
+            "Avisa aliado adjacente",
+            "Eco aéreo: pulso de vento delineia saídas e ameaças"
+          ]
+        },
+        {
+          "nome": "Pulmão",
+          "efeitos": [
+            "Movimento reduz lentidão",
+            "Correr carrega fôlego",
+            "Frear libera rajada",
+            "Rajada afasta criaturas",
+            "Olho calmo: vento circula e protege o centro de tiros"
+          ]
+        },
+        {
+          "nome": "Funda",
+          "efeitos": [
+            "Básico gera pressão",
+            "Acumula duas rajadas",
+            "Empurra no terceiro",
+            "Empurrão acelera o dono",
+            "Catapulta: projeta inimigo leve na direção escolhida"
+          ]
+        },
+        {
+          "nome": "Corrente alta",
+          "efeitos": [
+            "Passos longos aceleram",
+            "Curvas preservam impulso",
+            "Salto ganha proteção",
+            "Pouso afasta poeira",
+            "Ascensão: ergue criaturas próximas e freia sua queda"
+          ]
+        },
+        {
+          "nome": "Corrida leve",
+          "efeitos": [
+            "Acelera fora de combate",
+            "Partida ganha impulso",
+            "Recuar ignora lentidão breve",
+            "Acelera ao mudar rumo",
+            "Passo de ar: dois avanços curtos com mira independente"
+          ]
+        },
+        {
+          "nome": "Planador",
+          "efeitos": [
+            "Recuo infla a capa",
+            "Reduz puxões",
+            "Correr alonga impulso",
+            "Compartilha vento a favor",
+            "Asa delta: plana sobre inimigos por 6 casas válidas"
+          ]
+        },
+        {
+          "nome": "Vórtice",
+          "efeitos": [
+            "Crítico aspira poeira",
+            "Puxa alvo leve 1 casa",
+            "Puxa outro próximo",
+            "Une os dois ventos",
+            "Tornado: funil avança e reúne criaturas leves"
+          ]
+        },
+        {
+          "nome": "Sopro",
+          "efeitos": [
+            "Cura dá fôlego",
+            "Acelera o curado",
+            "Remove uma lentidão",
+            "Alcança segundo aliado",
+            "Monção: abre corredor de resgate com vento a favor"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Trevas",
+      "material": "breu_liquido",
+      "visual": "Lâminas de obsidiana retêm uma borda violeta. A sombra se desprende sem apagar o chão.",
+      "encantos": [
+        {
+          "nome": "Fio negro",
+          "efeitos": [
+            "Ataque marca sombra",
+            "Flanquear amplia marca",
+            "Terceiro corte ecoa atrás",
+            "Eco reduz visão de criatura",
+            "Duplo: sombra ataca do lado oposto por 3 s"
+          ]
+        },
+        {
+          "nome": "Espelho negro",
+          "efeitos": [
+            "Retém sombra de tiro",
+            "Guarda um reflexo",
+            "Reflexo intercepta projétil",
+            "Cega criatura atacante",
+            "Boca da noite: fenda engole os próximos dois tiros"
+          ]
+        },
+        {
+          "nome": "Sentinela",
+          "efeitos": [
+            "Enxerga marcas no escuro",
+            "Amplia percepção noturna",
+            "Indica criatura à espreita",
+            "Compartilha a indicação",
+            "Olho abissal: vigia ponto escolhido por 6 s"
+          ]
+        },
+        {
+          "nome": "Veludo",
+          "efeitos": [
+            "Resiste a trevas",
+            "Dano frontal gera véu",
+            "Véu reduz segundo golpe",
+            "Escurece passos por 2 s",
+            "Manto negro: abriga o grupo em penumbra defensiva"
+          ]
+        },
+        {
+          "nome": "Furto",
+          "efeitos": [
+            "Básico coleta sombra",
+            "Acumula três vestígios",
+            "Gasta para recuperar mana",
+            "Marca o alvo drenado",
+            "Garra noturna: mãos de sombra prendem até dois alvos"
+          ]
+        },
+        {
+          "nome": "Fuga",
+          "efeitos": [
+            "Curva solta vulto",
+            "Vulto confunde criaturas",
+            "Recuo deixa duas pegadas",
+            "Pegadas retardam",
+            "Travessia: salta à sombra de um inimigo visível"
+          ]
+        },
+        {
+          "nome": "Brejo",
+          "efeitos": [
+            "Passos deixam breu",
+            "Breu atrasa um perseguidor",
+            "Parar amplia a poça",
+            "Saída dá aceleração",
+            "Poço: a trilha se abre e segura inimigos brevemente"
+          ]
+        },
+        {
+          "nome": "Sósia",
+          "efeitos": [
+            "Esquiva solta imagem",
+            "Imagem atrai criatura",
+            "Imagem repete dois passos",
+            "Sofre um tiro pelo dono",
+            "Permuta: troca de lugar com a cópia em até 5 casas"
+          ]
+        },
+        {
+          "nome": "Penumbra",
+          "efeitos": [
+            "Crítico escurece marca",
+            "Marca drena vida limitada",
+            "Abate deixa sombra",
+            "Sombra segue outro alvo",
+            "Caçada: até três sombras convergem em uma presa"
+          ]
+        },
+        {
+          "nome": "Luto",
+          "efeitos": [
+            "Aliado ferido gera véu",
+            "Véu reduz dano distante",
+            "A cura prolonga o véu",
+            "Outro aliado recebe a sobra",
+            "Funeral: espíritos formam uma escolta protetora"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Sagrado",
+      "material": "pena_de_penitente",
+      "visual": "Esmalte marfim com filigrana dourada. Halos segmentados fecham-se ao conceder proteção.",
+      "encantos": [
+        {
+          "nome": "Voto",
+          "efeitos": [
+            "Acerto grava sigilo",
+            "Terceiro sigilo expõe",
+            "Abate cura próximo aliado",
+            "Sigilo vira luz no chão",
+            "Julgamento: coluna fere inimigos e cura aliados no círculo"
+          ]
+        },
+        {
+          "nome": "Vitral",
+          "efeitos": [
+            "Bloqueio gera luz",
+            "Luz atenua magia",
+            "Divide escudo adjacente",
+            "Escudo purifica ao quebrar",
+            "Nave: passarela de vitrais protege quem cruza"
+          ]
+        },
+        {
+          "nome": "Auréola",
+          "efeitos": [
+            "Percebe maldições",
+            "Reduz cegueira",
+            "Purificar indica agressor",
+            "Compartilha visão",
+            "Revelação: clarão revela armadilhas e purifica cegueira"
+          ]
+        },
+        {
+          "nome": "Relicário",
+          "efeitos": [
+            "Reduz dano sombrio",
+            "Cura forma camada",
+            "Camada reduz dano seguinte",
+            "Camada se divide",
+            "Consagração: mantém um círculo defensivo ao redor do dono"
+          ]
+        },
+        {
+          "nome": "Bênção",
+          "efeitos": [
+            "Cura acende a mão",
+            "Básico transfere luz",
+            "Luz ampara aliado próximo",
+            "Atinge também servo",
+            "Imposição: canaliza uma barreira em aliado por 3 s"
+          ]
+        },
+        {
+          "nome": "Peregrino",
+          "efeitos": [
+            "Resiste a lentidão",
+            "Passos acumulam fé",
+            "Parar purifica lentidão",
+            "Forma piso seguro breve",
+            "Êxodo: abre passagem entre criaturas para aliados"
+          ]
+        },
+        {
+          "nome": "Trilha solar",
+          "efeitos": [
+            "Passo deixa selo",
+            "Selo reage ao aliado",
+            "Aliado recebe impulso",
+            "Selo repele morto-vivo",
+            "Procissão: trilha de símbolos protege a retaguarda"
+          ]
+        },
+        {
+          "nome": "Serafim",
+          "efeitos": [
+            "Recuo abre penas",
+            "Penas absorvem tiro",
+            "Pena perdida cura pouco",
+            "Outra pena alcança aliado",
+            "Asas votivas: salta até um aliado e cobre seus flancos"
+          ]
+        },
+        {
+          "nome": "Pacto de luz",
+          "efeitos": [
+            "Cura marca parceiro",
+            "Marca indica perigo",
+            "Compartilha proteção",
+            "Alcance aumenta",
+            "Aliança: escudo se alterna entre dois aliados feridos"
+          ]
+        },
+        {
+          "nome": "Alvorada",
+          "efeitos": [
+            "Vida baixa acende halo",
+            "Primeira cura é ampliada",
+            "Remove uma condição",
+            "Halo se estende ao grupo",
+            "Aurora: onda de luz cura e purifica em expansão"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Psíquico",
+      "material": "po_de_sonho",
+      "visual": "Porcelana lilás e olhos concêntricos giram. As miragens têm contorno vazado para os aliados.",
+      "encantos": [
+        {
+          "nome": "Sussurro",
+          "efeitos": [
+            "Acerto distrai criatura",
+            "Marca indica foco",
+            "Novo alvo gera eco",
+            "Eco confunde criatura",
+            "Pesadelo: miragem afasta criaturas e expõe jogadores"
+          ]
+        },
+        {
+          "nome": "Antevisão",
+          "efeitos": [
+            "Avisa tiro frontal",
+            "Realça o agressor",
+            "Prevê a direção seguinte",
+            "Atenua um impacto",
+            "Projeção: anteparo mental captura dois tiros comuns"
+          ]
+        },
+        {
+          "nome": "Terceiro olho",
+          "efeitos": [
+            "Percebe ilusões",
+            "Reconhece cópias próximas",
+            "Amplia percepção de marcas",
+            "Compartilha com grupo",
+            "Lucidez: remove confusão e destaca alvos verdadeiros"
+          ]
+        },
+        {
+          "nome": "Casca mental",
+          "efeitos": [
+            "Resiste a confusão",
+            "Ataque mental gera véu",
+            "Véu amortece magia",
+            "Véu confunde criatura",
+            "Dissociação: casca ilusória atrai criaturas por 4 s"
+          ]
+        },
+        {
+          "nome": "Marionete",
+          "efeitos": [
+            "Marca alvo atingido",
+            "Marca reage à distância",
+            "Ao recuar puxa criatura leve",
+            "Puxão atrasa reação",
+            "Fios: duas criaturas comuns caminham até o ponto indicado"
+          ]
+        },
+        {
+          "nome": "Labirinto",
+          "efeitos": [
+            "Curvas criam pós-imagem",
+            "Imagem repete a curva",
+            "Perseguidor hesita",
+            "Imagem cruza a trilha",
+            "Desvio: cria duas rotas falsas que atraem criaturas"
+          ]
+        },
+        {
+          "nome": "Sonâmbulo",
+          "efeitos": [
+            "Passo suaviza medo",
+            "Parar reduz confusão",
+            "Passo deixa glifo",
+            "Glifo retarda",
+            "Hipnose: onda nos pés adormece criaturas até sofrerem dano"
+          ]
+        },
+        {
+          "nome": "Máscara",
+          "efeitos": [
+            "Recuar cria máscara",
+            "Máscara oculta o rumo",
+            "Máscara anda adiante",
+            "Atrai um disparo",
+            "Teatro: três cópias em leque distraem criaturas próximas"
+          ]
+        },
+        {
+          "nome": "Sinapse",
+          "efeitos": [
+            "Crítico liga dois alvos",
+            "Dano deixa impulso",
+            "Impulso salta pela ligação",
+            "Salto expõe segundo alvo",
+            "Rede: até três mentes recebem um pulso em sequência"
+          ]
+        },
+        {
+          "nome": "Empatia",
+          "efeitos": [
+            "Identifica aliado sob controle",
+            "Cura reduz duração",
+            "Compartilha lucidez",
+            "Gera escudo mental",
+            "Despertar: quebra medo e confusão dos aliados próximos"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Sangue",
+      "material": "presa_de_vampiro",
+      "visual": "Esmalte vinho pulsa em canais rubros. Gotas unem doador e destino enquanto durar o vínculo.",
+      "encantos": [
+        {
+          "nome": "Lanceta",
+          "efeitos": [
+            "Corte causa sangramento",
+            "Movimento aprofunda ferida",
+            "Terceiro golpe recolhe gota",
+            "Gota cura o portador",
+            "Ceifa: foice rubra recolhe gotas de até três feridos"
+          ]
+        },
+        {
+          "nome": "Hematita",
+          "efeitos": [
+            "Impacto grava gota",
+            "Guarda duas gotas",
+            "Gotas reforçam guarda",
+            "Reforço fecha sangramento",
+            "Escudo vivo: converte 5% de vida atual em barreira reforçada"
+          ]
+        },
+        {
+          "nome": "Faro",
+          "efeitos": [
+            "Identifica alvos feridos",
+            "Mostra presa mais fraca",
+            "Abate revela a próxima",
+            "Aproximar acelera",
+            "Caça rubra: marca um ferido e revela seu rastro por 5 s"
+          ]
+        },
+        {
+          "nome": "Coração duplo",
+          "efeitos": [
+            "Reduz hemorragia",
+            "Dano carrega um pulso",
+            "Pulso protege em vida baixa",
+            "A cura estende proteção",
+            "Sístole: placas de sangue endurecem a cada ataque por 3 s"
+          ]
+        },
+        {
+          "nome": "Sutura",
+          "efeitos": [
+            "Cura estanca sangramento",
+            "Básico armazena gota",
+            "Gota amplia próxima cura",
+            "Sobra protege o alvo",
+            "Transfusão: doa 5% de vida atual a aliado com cura ampliada"
+          ]
+        },
+        {
+          "nome": "Veia veloz",
+          "efeitos": [
+            "Mover reduz sangramento",
+            "Correr carrega batida",
+            "Batida impulsiona",
+            "Impulso afasta criatura",
+            "Arrancada: avança até uma presa marcada e estanca feridas"
+          ]
+        },
+        {
+          "nome": "Pé de caça",
+          "efeitos": [
+            "Acelera rumo ao ferido",
+            "Pegada coleta gota",
+            "Gota dá fôlego",
+            "Gota reduz lentidão",
+            "Rastro: persegue por linha livre e coleta gotas no trajeto"
+          ]
+        },
+        {
+          "nome": "Sudário carmesim",
+          "efeitos": [
+            "Ferida acende a capa",
+            "Recuo borrifa gotas",
+            "Gotas retardam",
+            "Abate recolhe gotas",
+            "Leque rubro: asas rubras drenam vida limitada em arco"
+          ]
+        },
+        {
+          "nome": "Juramento",
+          "efeitos": [
+            "Crítico gera selo",
+            "Selo reage à cura",
+            "Consome para formar escudo",
+            "Escudo busca aliado",
+            "Pacto: converte 5% de vida atual em proteção para a dupla"
+          ]
+        },
+        {
+          "nome": "Cálice",
+          "efeitos": [
+            "Guarda parte da cura excedente",
+            "Reserva dura mais",
+            "Libera em vida baixa",
+            "Divide reserva próxima",
+            "Comunhão: distribui a reserva aos três mais feridos"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Tempo",
+      "material": "areia_vitrea",
+      "visual": "Aros de bronze e areia suspensa. Ponteiros convergem e silhuetas mostram a posição gravada.",
+      "encantos": [
+        {
+          "nome": "Pêndulo",
+          "efeitos": [
+            "Alternar alvo marca hora",
+            "Terceiro acerto grava corte",
+            "Corte retorna após 1 s",
+            "Eco retarda",
+            "Refrão: último básico direto reaparece duas vezes com força reduzida"
+          ]
+        },
+        {
+          "nome": "Atraso",
+          "efeitos": [
+            "Impacto deixa ponteiro",
+            "Atenua golpe seguinte",
+            "Retarda tiro frontal",
+            "Segundo tiro também",
+            "Intervalo: desacelera projéteis comuns num arco por 3 s"
+          ]
+        },
+        {
+          "nome": "Oráculo",
+          "efeitos": [
+            "Destaca início de conjuração",
+            "Marca o conjurador",
+            "Indica fim previsto",
+            "Compartilha indicação",
+            "Previsão: marca áreas de ataques já anunciados e acelera a saída"
+          ]
+        },
+        {
+          "nome": "Ampulheta",
+          "efeitos": [
+            "Escudo dura mais",
+            "Impacto guarda grão",
+            "Grãos estendem próxima defesa",
+            "Duas cargas defensivas",
+            "Moratória: divide parte do dano recebido em parcelas por 4 s"
+          ]
+        },
+        {
+          "nome": "Compasso",
+          "efeitos": [
+            "Acertos regulares dão ritmo",
+            "Ritmo reduz pausa do básico",
+            "Guarda ritmo ao errar uma vez",
+            "Próximo golpe ganha eco",
+            "Presto: acelera só ataques básicos por 4 s"
+          ]
+        },
+        {
+          "nome": "Reprise",
+          "efeitos": [
+            "Guarda a última curva",
+            "Curva repetida acelera",
+            "Evita lentidão breve",
+            "Deixa imagem retardada",
+            "Retraçar: refaz ao contrário os últimos 3 passos válidos"
+          ]
+        },
+        {
+          "nome": "Segundo passo",
+          "efeitos": [
+            "Passos acumulam areia",
+            "Frear guarda impulso",
+            "Retomar gasta impulso",
+            "Impulso ecoa no aliado",
+            "Avanço: comprime quatro passos em uma corrida curta"
+          ]
+        },
+        {
+          "nome": "Ontem",
+          "efeitos": [
+            "Recuar grava silhueta",
+            "Silhueta atrai criatura",
+            "Repete trajetória",
+            "Detém um projétil",
+            "Ontem vivo: projeção repete a última rota com um golpe reduzido"
+          ]
+        },
+        {
+          "nome": "Minutário",
+          "efeitos": [
+            "Poção grava instante",
+            "Próxima cura deixa grão",
+            "Grão repete cura parcial",
+            "Repetição protege",
+            "Reserva: prolonga um efeito benéfico comum por 2 s"
+          ]
+        },
+        {
+          "nome": "Vigília eterna",
+          "efeitos": [
+            "Vida baixa gera pulso",
+            "Pulso retarda ameaças",
+            "Pulso alcança tiros",
+            "Cura prolonga o campo",
+            "Relógio: zona desacelera inimigos e acelera a saída de aliados"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Espaço",
+      "material": "sal_de_fenda",
+      "visual": "Frestas índigo separam partes da peça. Portais mostram as duas bordas e o destino antes da passagem.",
+      "encantos": [
+        {
+          "nome": "Corte dobrado",
+          "efeitos": [
+            "Impacto abre marca",
+            "Segundo golpe liga marcas",
+            "Corte cruza o intervalo",
+            "Trajeto expõe",
+            "Fenda: corte reaparece num ponto visível a até 5 casas"
+          ]
+        },
+        {
+          "nome": "Limiar",
+          "efeitos": [
+            "Impacto dobra luz",
+            "Amortece tiro distante",
+            "Desloca um tiro lateralmente",
+            "A saída vira cobertura",
+            "Desvio duplo: dois portais descarregam projéteis comuns em chão livre"
+          ]
+        },
+        {
+          "nome": "Paralaxe",
+          "efeitos": [
+            "Indica destino viável",
+            "Destaca portas visíveis",
+            "Mostra alcance de salto",
+            "Sinaliza retorno seguro",
+            "Janela: espia área visível distante e destaca ameaças já detectáveis"
+          ]
+        },
+        {
+          "nome": "Bolso",
+          "efeitos": [
+            "Guarda parte de escudo",
+            "Libera ao ser atingido",
+            "Armazena nova parcela",
+            "Protege flancos",
+            "Dimensão rasa: absorve impactos em quatro placas suspensas"
+          ]
+        },
+        {
+          "nome": "Alcance",
+          "efeitos": [
+            "Golpe deixa impressão",
+            "Impressão cresce na parede",
+            "Golpe seguinte ecoa ali",
+            "Eco puxa levemente",
+            "Dobra: punho emerge no destino e empurra para o dono"
+          ]
+        },
+        {
+          "nome": "Atalho",
+          "efeitos": [
+            "Curva encurta lentidão",
+            "Segunda curva acelera",
+            "Travessia marca saída",
+            "Saída protege",
+            "Dobra curta: atravessa uma fileira de criaturas sem cruzar paredes"
+          ]
+        },
+        {
+          "nome": "Passo vazio",
+          "efeitos": [
+            "Arranque deixa círculo",
+            "Círculo dá impulso",
+            "Retorno reduz lentidão",
+            "Dá impulso a aliado",
+            "Portal: liga dois pisos válidos a 4 casas para uma passagem"
+          ]
+        },
+        {
+          "nome": "Costura",
+          "efeitos": [
+            "Recuo estende faixa",
+            "Faixa retarda travessia",
+            "Pontas se conectam",
+            "Passagem dá proteção",
+            "Cortina: abre atalho lateral de 3 casas para o grupo"
+          ]
+        },
+        {
+          "nome": "Geminação",
+          "efeitos": [
+            "Crítico marca ponto",
+            "Outro crítico marca segundo",
+            "Surge ponte",
+            "Ponte pulsa uma vez",
+            "Troca: permuta com uma criatura comum leve em piso válido"
+          ]
+        },
+        {
+          "nome": "Centro",
+          "efeitos": [
+            "Cura alinha cristais",
+            "Cristais apontam aliado",
+            "Atrai orbe de cura próprio",
+            "Orbe se divide",
+            "Encontro: envia uma proteção pelo espaço a aliado visível"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Dracônico",
+      "material": "escama_de_dragao",
+      "visual": "Escamas de bronze se levantam sobre juntas. Asas, presas e cauda têm silhuetas diferentes.",
+      "encantos": [
+        {
+          "nome": "Mandíbula",
+          "efeitos": [
+            "Básico grava presa",
+            "Duas presas rasgam",
+            "Terceira chama mordida",
+            "Mordida quebra proteção",
+            "Ancião: cabeça colossal abocanha a área após aviso"
+          ]
+        },
+        {
+          "nome": "Dorso",
+          "efeitos": [
+            "Defesa ergue escama",
+            "Escama defende lateral",
+            "Guarda segunda escama",
+            "Quebra repele",
+            "Bastião: asa de dragão dobra sobre aliados por 3 s"
+          ]
+        },
+        {
+          "nome": "Chifre",
+          "efeitos": [
+            "Sente criatura grande",
+            "Aproximação reforça coragem",
+            "Reduz medo",
+            "Cobre aliado ao lado",
+            "Brado: rugido dispersa criaturas e expõe alvos pesados"
+          ]
+        },
+        {
+          "nome": "Couraça alada",
+          "efeitos": [
+            "Reduz golpe frontal",
+            "Acumula escamas",
+            "Escamas protegem flanco",
+            "Quebra solta espinhos",
+            "Despertar do dragão: torso dracônico toma a frente por 4 s"
+          ]
+        },
+        {
+          "nome": "Talão",
+          "efeitos": [
+            "Ataque lateral rasga",
+            "Rasgo marca presa",
+            "Próximo golpe alcança atrás",
+            "Presa perde impulso",
+            "Garras: duas patas varrem de fora para dentro"
+          ]
+        },
+        {
+          "nome": "Cauda",
+          "efeitos": [
+            "Curva gera balanço",
+            "Balanço afasta perseguidor",
+            "Acerto traseiro ativa varredura",
+            "Varredura forma arco",
+            "Chicote: cauda gira e repele em círculo"
+          ]
+        },
+        {
+          "nome": "Pata",
+          "efeitos": [
+            "Passo pesado marca solo",
+            "Frear levanta poeira",
+            "Terceira marca treme",
+            "Abala inimigo leve",
+            "Pouso real: salto curto seguido de impacto em anel"
+          ]
+        },
+        {
+          "nome": "Membrana",
+          "efeitos": [
+            "Queda de vida abre asas",
+            "Asas atenuam tiro",
+            "Recuo sopra vento",
+            "Vento cobre aliado",
+            "Rasante: plana em linha e arrasta vento nas laterais"
+          ]
+        },
+        {
+          "nome": "Ninho",
+          "efeitos": [
+            "Abate gera ovo",
+            "Ovo guarda calor",
+            "Eclode após três acertos",
+            "Filhote cospe uma brasa",
+            "Ninhada: dois filhotes atacam alvos diferentes e partem"
+          ]
+        },
+        {
+          "nome": "Sangue antigo",
+          "efeitos": [
+            "Resiste a medo",
+            "Cura gera escama",
+            "Escama protege vida baixa",
+            "Transfere ao ferido",
+            "Herança: espírito de dragão guarda um aliado por 5 s"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Natureza",
+      "material": "raiz_ferrea",
+      "visual": "Bronze coberto de nervuras verdes. Brotos florescem em sequência e raízes desenham a área.",
+      "encantos": [
+        {
+          "nome": "Enxerto",
+          "efeitos": [
+            "Básico planta semente",
+            "Segunda rega o broto",
+            "Terceira enraíza",
+            "Abate faz flor",
+            "Pomar: sementes viram árvores que lançam espinhos"
+          ]
+        },
+        {
+          "nome": "Sebe",
+          "efeitos": [
+            "Bloqueio semeia",
+            "Semente retarda",
+            "Broto detém um disparo",
+            "Broto cobre vizinho",
+            "Cerca: sebe curva segura projéteis e retarda travessias"
+          ]
+        },
+        {
+          "nome": "Pólen",
+          "efeitos": [
+            "Destaca ervas próximas",
+            "Avisa sobre esporos",
+            "Atenua pó tóxico",
+            "Partilha indicação",
+            "Floração: revela recursos próximos e limpa veneno"
+          ]
+        },
+        {
+          "nome": "Casca",
+          "efeitos": [
+            "Parar forma casca",
+            "Casca reduz dano",
+            "Rachadura semeia",
+            "Broto concede cura breve",
+            "Carvalho: raízes ancoram e regeneram o portador por 4 s"
+          ]
+        },
+        {
+          "nome": "Jardineiro",
+          "efeitos": [
+            "Cura deixa pétala",
+            "Aliado recolhe a pétala",
+            "Pétala cura pouco",
+            "Cresce segunda pétala",
+            "Trepadeira: lança cipó que prende uma criatura e floresce"
+          ]
+        },
+        {
+          "nome": "Raiz móvel",
+          "efeitos": [
+            "Resiste a raízes",
+            "Soltar gera broto",
+            "Broto retarda perseguidor",
+            "Broto se espalha",
+            "Emaranhado: raízes sobem em duas linhas na mira"
+          ]
+        },
+        {
+          "nome": "Musgo",
+          "efeitos": [
+            "Corre em lama rasa",
+            "Pegadas germinam",
+            "Germinação remove lentidão",
+            "Impulso na volta",
+            "Vereda: caminho de flores recupera aliados ao cruzar"
+          ]
+        },
+        {
+          "nome": "Dossel",
+          "efeitos": [
+            "Recuo agita folhas",
+            "Folhas atenuam tiro",
+            "Servem de proteção lateral",
+            "Cobre outro aliado",
+            "Copa: árvore abre abrigo contra disparos por 4 s"
+          ]
+        },
+        {
+          "nome": "Colmeia",
+          "efeitos": [
+            "Crítico solta abelha",
+            "Abelha marca flor",
+            "Outra procura alvo próximo",
+            "Volta com pequena cura",
+            "Enxame: abelhas perseguem a marca e devolvem vida limitada"
+          ]
+        },
+        {
+          "nome": "Simbiose",
+          "efeitos": [
+            "Cura deixa raiz",
+            "Raiz liga ao aliado",
+            "Divide regeneração",
+            "Vínculo dura mais",
+            "Bosque: três mudas pulsam cura em sequência"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Mecânico",
+      "material": "minerio_cobre",
+      "visual": "Pinhões de latão e trilhos de aço se movem por carga. Válvulas abrem antes de disparar.",
+      "encantos": [
+        {
+          "nome": "Cremalheira",
+          "efeitos": [
+            "Básico gira dente",
+            "Três dentes armam mola",
+            "Próximo básico solta virote",
+            "Virote rebate uma vez",
+            "Bateria: canhão articulado dispara uma salva frontal"
+          ]
+        },
+        {
+          "nome": "Trinco",
+          "efeitos": [
+            "Guarda tensiona mola",
+            "Mola reduz recuo",
+            "Solta placa ao romper",
+            "Placa intercepta tiro",
+            "Baluarte: desdobra dois painéis ajustados à mira"
+          ]
+        },
+        {
+          "nome": "Telêmetro",
+          "efeitos": [
+            "Indica distância",
+            "Marca alvo visível",
+            "Mostra previsão de trajeto",
+            "Partilha marca",
+            "Varredura: drone observa cone e destaca armadilhas"
+          ]
+        },
+        {
+          "nome": "Caldeira",
+          "efeitos": [
+            "Impacto gera vapor",
+            "Vapor absorve calor",
+            "Pressão reforça casco",
+            "Válvula repele",
+            "Locomotiva: avança devagar protegido por pistões frontais"
+          ]
+        },
+        {
+          "nome": "Pistão",
+          "efeitos": [
+            "Acerto comprime mola",
+            "Terceiro empurra",
+            "Impacto em parede estala",
+            "Estalo afeta vizinho",
+            "Marreta: golpe pneumático abre uma faixa de impacto"
+          ]
+        },
+        {
+          "nome": "Mola",
+          "efeitos": [
+            "Reduz recuo",
+            "Frear comprime mola",
+            "Arranque salta uma casa",
+            "Pouso dá impulso",
+            "Propulsão: salto dirigido e ajuste lateral no pouso"
+          ]
+        },
+        {
+          "nome": "Esteira",
+          "efeitos": [
+            "Acelera em linha",
+            "Mantém ao virar",
+            "Reduz lentidão de piso",
+            "Dá impulso ao seguidor",
+            "Trilhos: faixa transporta aliados no rumo escolhido"
+          ]
+        },
+        {
+          "nome": "Paraquedas",
+          "efeitos": [
+            "Recuo abre aletas",
+            "Aletas freiam tiros",
+            "Asa prolonga impulso",
+            "Sopro afasta perseguidor",
+            "Rotor: paira e cruza criaturas em linha válida"
+          ]
+        },
+        {
+          "nome": "Autômato",
+          "efeitos": [
+            "Abate gera parafuso",
+            "Dois montam sentinela",
+            "Sentinela dá um disparo",
+            "Gira para outra presa",
+            "Torre: instala drone por 5 s com três disparos"
+          ]
+        },
+        {
+          "nome": "Oficina",
+          "efeitos": [
+            "Cura guarda rebite",
+            "Rebite forma placa",
+            "Placa protege aliado",
+            "Repara construto próximo",
+            "Oficina móvel: drone repara ou concede escudo ao grupo"
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "Cósmico",
+      "material": "minerio_abissal",
+      "visual": "Pontos de prata atravessam esmalte azul profundo. Órbitas indicam cargas e linhas de colisão.",
+      "encantos": [
+        {
+          "nome": "Cometa",
+          "efeitos": [
+            "Acerto grava estrela",
+            "Segunda alonga rastro",
+            "Terceira chama fragmento",
+            "Impacto lança poeira",
+            "Meteorito: queda anunciada abre cratera lenta"
+          ]
+        },
+        {
+          "nome": "Horizonte",
+          "efeitos": [
+            "Tiro alimenta órbita",
+            "Órbita guarda fragmento",
+            "Absorve disparo",
+            "Solta arco protetor",
+            "Disco negro: anula até três tiros que cruzam a borda"
+          ]
+        },
+        {
+          "nome": "Zodíaco",
+          "efeitos": [
+            "Marca elite visível",
+            "Aponta alvo marcado",
+            "Liga duas presas",
+            "Linha denuncia travessia",
+            "Mapa astral: destaca inimigos visíveis e traça rotas entre eles"
+          ]
+        },
+        {
+          "nome": "Anã branca",
+          "efeitos": [
+            "Dano comprime estrela",
+            "Ganha massa defensiva",
+            "Parar aumenta proteção",
+            "Mover libera onda",
+            "Supergigante: expande escudo e implode ao terminar"
+          ]
+        },
+        {
+          "nome": "Gravidade",
+          "efeitos": [
+            "Acerto altera peso",
+            "Alvo pesado desacelera",
+            "Golpe lateral puxa",
+            "Puxão atrai detrito",
+            "Pinça orbital: reúne alvos leves no ponto anunciado"
+          ]
+        },
+        {
+          "nome": "Maré lunar",
+          "efeitos": [
+            "Curvas geram órbita",
+            "Retorno acelera",
+            "Volta completa dá escudo",
+            "Órbita empurra perseguidor",
+            "Perigeu: contorna alvo visível em semicírculo"
+          ]
+        },
+        {
+          "nome": "Poeira celeste",
+          "efeitos": [
+            "Passo grava estrela",
+            "Três unem a trilha",
+            "Linha acelera aliados",
+            "Rastro ofusca criatura",
+            "Via Láctea: corrida deixa estrelas que caem depois"
+          ]
+        },
+        {
+          "nome": "Nebulosa",
+          "efeitos": [
+            "Recuo acende pó",
+            "Pó reduz precisão",
+            "Nuvem alonga fuga",
+            "Cobre um aliado",
+            "Galáxia: manto espiral espalha disparos nas bordas"
+          ]
+        },
+        {
+          "nome": "Sistema solar",
+          "efeitos": [
+            "Crítico cria planeta",
+            "Planeta intercepta tiro",
+            "Guarda duas órbitas",
+            "Planeta quebrado estilhaça",
+            "Alinhamento: planetas disparam em linha até a mira"
+          ]
+        },
+        {
+          "nome": "Estrela-guia",
+          "efeitos": [
+            "Cura cria estrela",
+            "Estrela segue ferido",
+            "Emite pulso protetor",
+            "Divide luz com vizinho",
+            "Firmamento: constelação de escudos liga até três aliados"
+          ]
+        }
+      ]
+    }
+  ],
+  "estacoes": [
+    {
+      "nome": "Cadinho do Vulcão",
+      "regiao": "fortes_da_cinza",
+      "lugar": "Fortes da Cinza",
+      "desafio": "Acender três bocas de lava.",
+      "afinidades": [
+        "Fogo",
+        "Dracônico"
+      ]
+    },
+    {
+      "nome": "Espelho da Geada",
+      "regiao": "pico_gelado",
+      "lugar": "Pico Gelado",
+      "desafio": "Alinhar duas lentes de gelo.",
+      "afinidades": [
+        "Gelo",
+        "Tempo"
+      ]
+    },
+    {
+      "nome": "Torre das Bobinas",
+      "regiao": "salgueiros_de_cobre",
+      "lugar": "Salgueiros de Cobre",
+      "desafio": "Reconectar o condutor central.",
+      "afinidades": [
+        "Tempestade",
+        "Mecânico"
+      ]
+    },
+    {
+      "nome": "Raiz Oca",
+      "regiao": "floresta_antiga",
+      "lugar": "Floresta Antiga",
+      "desafio": "Libertar o coração de uma árvore.",
+      "afinidades": [
+        "Natureza",
+        "Veneno"
+      ]
+    },
+    {
+      "nome": "Bigorna de Granito",
+      "regiao": "pedralva",
+      "lugar": "Pedralva",
+      "desafio": "Reunir três contrapesos.",
+      "afinidades": [
+        "Terra",
+        "Sangue"
+      ]
+    },
+    {
+      "nome": "Fornalha do Vendaval",
+      "regiao": "penhascos_da_bruma",
+      "lugar": "Penhascos da Bruma",
+      "desafio": "Orientar as velas contra o vento.",
+      "afinidades": [
+        "Vento",
+        "Espaço"
+      ]
+    },
+    {
+      "nome": "Poço dos Reflexos",
+      "regiao": "pantano_das_mascaras",
+      "lugar": "Pântano das Máscaras",
+      "desafio": "Identificar o reflexo verdadeiro.",
+      "afinidades": [
+        "Trevas",
+        "Psíquico"
+      ]
+    },
+    {
+      "nome": "Oficina da Aurora",
+      "regiao": "campinas_do_ambar",
+      "lugar": "Campinas do Âmbar",
+      "desafio": "Recompor o disco solar.",
+      "afinidades": [
+        "Sagrado",
+        "Cósmico"
+      ]
+    },
+    {
+      "nome": "Trono da Fornalha",
+      "regiao": "escarpa_do_corvo",
+      "lugar": "Escarpa do Corvo",
+      "desafio": "Vencer o guardião da caldeira.",
+      "afinidades": [
+        "Fogo",
+        "Terra",
+        "Sangue",
+        "Dracônico"
+      ]
+    },
+    {
+      "nome": "Relógio Submerso",
+      "regiao": "passo_da_geada",
+      "lugar": "Passo da Geada",
+      "desafio": "Descongelar o mecanismo na ordem correta.",
+      "afinidades": [
+        "Gelo",
+        "Tempo",
+        "Espaço",
+        "Psíquico"
+      ]
+    },
+    {
+      "nome": "Jardim dos Ausentes",
+      "regiao": "pantano_sombrio",
+      "lugar": "Pântano Sombrio",
+      "desafio": "Restituir três memórias ao jardim.",
+      "afinidades": [
+        "Natureza",
+        "Veneno",
+        "Trevas",
+        "Sagrado"
+      ]
+    },
+    {
+      "nome": "Meridiano Partido",
+      "regiao": "serra_das_vigilias",
+      "lugar": "Serra das Vigílias",
+      "desafio": "Alinhar quatro astros e defender a fornalha.",
+      "afinidades": [
+        "Tempestade",
+        "Vento",
+        "Mecânico",
+        "Cósmico"
+      ]
+    }
+  ],
+  "ressonancias": [
+    {
+      "familias": [
+        "Fogo",
+        "Vento"
+      ],
+      "nome": "Tempestade de Chamas",
+      "efeito": "Uma onda de fogo percorre a última trilha de vento em forma de hélice."
+    },
+    {
+      "familias": [
+        "Gelo",
+        "Tempestade"
+      ],
+      "nome": "Inverno Elétrico",
+      "efeito": "Cristais próximos conduzem um raio em zigue-zague até duas vítimas resfriadas."
+    },
+    {
+      "familias": [
+        "Sangue",
+        "Trevas"
+      ],
+      "nome": "Lua Carmesim",
+      "efeito": "A lua recolhe dano causado e devolve uma cura limitada quando a marca termina."
+    },
+    {
+      "familias": [
+        "Terra",
+        "Natureza"
+      ],
+      "nome": "Guardião Ancestral",
+      "efeito": "Raízes unem blocos num torso que intercepta o próximo golpe contra o aliado mais ferido."
+    },
+    {
+      "familias": [
+        "Tempo",
+        "Espaço"
+      ],
+      "nome": "Paradoxo",
+      "efeito": "Um vulto no ponto de partida repete o último básico direto a 30% após 1 s."
+    },
+    {
+      "familias": [
+        "Sagrado",
+        "Fogo"
+      ],
+      "nome": "Purificação Solar",
+      "efeito": "Aro de fogo afasta criaturas e purifica uma condição dos aliados atravessados."
+    },
+    {
+      "familias": [
+        "Mecânico",
+        "Tempestade"
+      ],
+      "nome": "Sobrecarga",
+      "efeito": "Bobinas alimentam um drone que lança dois pulsos elétricos alternados."
+    },
+    {
+      "familias": [
+        "Cósmico",
+        "Trevas"
+      ],
+      "nome": "Horizonte de Eventos",
+      "efeito": "Um disco negro reúne criaturas leves num raio de 3 antes de colapsar."
+    },
+    {
+      "familias": [
+        "Veneno",
+        "Natureza"
+      ],
+      "nome": "Jardim Proibido",
+      "efeito": "Uma flor carnívora engole a primeira nuvem tóxica própria e expele sementes que retardam."
+    },
+    {
+      "familias": [
+        "Psíquico",
+        "Gelo"
+      ],
+      "nome": "Sonho de Vidro",
+      "efeito": "Um reflexo congelado atrai criaturas e se quebra em névoa ao primeiro impacto."
+    },
+    {
+      "familias": [
+        "Dracônico",
+        "Terra"
+      ],
+      "nome": "Escamas de Basalto",
+      "efeito": "Três escamas giram para o lado do último golpe e amortecem o próximo."
+    },
+    {
+      "familias": [
+        "Vento",
+        "Espaço"
+      ],
+      "nome": "Túnel de Vento",
+      "efeito": "Dois aros de ar aceleram a passagem em linha livre e empurram perseguidores."
+    },
+    {
+      "familias": [
+        "Tempo",
+        "Gelo"
+      ],
+      "nome": "Relógio de Inverno",
+      "efeito": "Um mostrador gélido reduz a velocidade dos projéteis comuns que o atravessam."
+    },
+    {
+      "familias": [
+        "Sagrado",
+        "Sangue"
+      ],
+      "nome": "Voto Rubro",
+      "efeito": "Uma taça guarda parte da cura excedente para o próximo aliado que cair abaixo de meia vida."
+    },
+    {
+      "familias": [
+        "Mecânico",
+        "Terra"
+      ],
+      "nome": "Fundição Ambulante",
+      "efeito": "Esteiras recolhem até três fragmentos e deixam placas protetoras no caminho."
+    },
+    {
+      "familias": [
+        "Fogo",
+        "Gelo"
+      ],
+      "nome": "Choque Térmico",
+      "efeito": "Um anel de vapor estoura após 1 s e expõe alvos no limite entre calor e frio."
+    },
+    {
+      "familias": [
+        "Tempestade",
+        "Vento"
+      ],
+      "nome": "Frente Fria",
+      "efeito": "Uma rajada carrega um raio até o fim da trajetória e o devolve em arco."
+    },
+    {
+      "familias": [
+        "Natureza",
+        "Sagrado"
+      ],
+      "nome": "Árvore da Aurora",
+      "efeito": "Um broto dourado pulsa cura duas vezes no ponto da ativação."
+    },
+    {
+      "familias": [
+        "Veneno",
+        "Fogo"
+      ],
+      "nome": "Combustão Verde",
+      "efeito": "Uma bolha esverdeada infla e estoura onde houver alvo envenenado ou no ponto mirado."
+    },
+    {
+      "familias": [
+        "Trevas",
+        "Psíquico"
+      ],
+      "nome": "Medo do Escuro",
+      "efeito": "Máscaras circulam a vítima, assustam criaturas comuns e marcam jogadores."
+    },
+    {
+      "familias": [
+        "Dracônico",
+        "Vento"
+      ],
+      "nome": "Asa do Poente",
+      "efeito": "Duas asas sopram em sentidos opostos e abrem corredor no enxame."
+    },
+    {
+      "familias": [
+        "Espaço",
+        "Mecânico"
+      ],
+      "nome": "Engrenagem Remota",
+      "efeito": "Uma torre abre um portal de saída e dispara uma vez a partir dele em linha livre."
+    },
+    {
+      "familias": [
+        "Cósmico",
+        "Tempo"
+      ],
+      "nome": "Estrela Cadente",
+      "efeito": "Um meteoro fica suspenso 1 s e cai na posição anunciada da presa."
+    },
+    {
+      "familias": [
+        "Gelo",
+        "Terra"
+      ],
+      "nome": "Geleira",
+      "efeito": "Lajes de gelo se elevam em sequência, interceptando projéteis sem prender aliados."
+    },
+    {
+      "familias": [
+        "Sangue",
+        "Natureza"
+      ],
+      "nome": "Rosa Vampira",
+      "efeito": "Cipós ligam uma presa a uma rosa que converte dano limitado em cura local."
+    },
+    {
+      "familias": [
+        "Veneno",
+        "Dracônico"
+      ],
+      "nome": "Hidra",
+      "efeito": "Duas cabeças lançam cones estreitos que deixam ácido nas pontas."
+    },
+    {
+      "familias": [
+        "Psíquico",
+        "Tempo"
+      ],
+      "nome": "Déjà-vu",
+      "efeito": "Uma imagem repete a trajetória recente do portador e chama criaturas para longe."
+    },
+    {
+      "familias": [
+        "Sagrado",
+        "Cósmico"
+      ],
+      "nome": "Céu de Vigília",
+      "efeito": "Três estrelas protegem por ordem os aliados mais feridos ou formam uma guarda solo."
+    },
+    {
+      "familias": [
+        "Espaço",
+        "Trevas"
+      ],
+      "nome": "Porta Sem Fundo",
+      "efeito": "Uma abertura absorve o primeiro disparo e projeta um vulto na origem visível."
+    },
+    {
+      "familias": [
+        "Mecânico",
+        "Sangue"
+      ],
+      "nome": "Coração de Latão",
+      "efeito": "Um pistão pulsa com o dano sofrido e cria uma barreira limitada ao final."
+    },
+    {
+      "familias": [
+        "Fogo",
+        "Terra",
+        "Dracônico"
+      ],
+      "nome": "Nascimento do Vulcão",
+      "efeito": "Uma crista de basalto ergue a cabeça de um dragão que sopra por três fendas anunciadas."
+    },
+    {
+      "familias": [
+        "Gelo",
+        "Tempo",
+        "Espaço"
+      ],
+      "nome": "Palácio do Instante",
+      "efeito": "Três espelhos de gelo atrasam tiros comuns e devolvem seus rastros como proteção."
+    },
+    {
+      "familias": [
+        "Sangue",
+        "Trevas",
+        "Psíquico"
+      ],
+      "nome": "Baile das Máscaras",
+      "efeito": "Três dançarinos atraem criaturas. Cada imagem desfeita devolve uma gota curativa."
+    },
+    {
+      "familias": [
+        "Natureza",
+        "Sagrado",
+        "Vento"
+      ],
+      "nome": "Primavera Errante",
+      "efeito": "Uma copa levada pelo vento protege o grupo ao longo de 5 casas."
+    },
+    {
+      "familias": [
+        "Mecânico",
+        "Tempestade",
+        "Cósmico"
+      ],
+      "nome": "Planetário de Guerra",
+      "efeito": "Três satélites se alinham e disparam uma única linha elétrica após aviso."
+    },
+    {
+      "familias": [
+        "Veneno",
+        "Natureza",
+        "Dracônico"
+      ],
+      "nome": "Serpente do Mundo",
+      "efeito": "Uma serpente de raízes percorre o contorno de uma área, envenenando quem cruza."
+    },
+    {
+      "familias": [
+        "Cósmico",
+        "Espaço",
+        "Trevas"
+      ],
+      "nome": "Queda do Firmamento",
+      "efeito": "O céu refletido no piso se parte. Três fragmentos caem em zonas anunciadas."
+    },
+    {
+      "familias": [
+        "Fogo",
+        "Gelo",
+        "Tempestade"
+      ],
+      "nome": "Coroa dos Três Climas",
+      "efeito": "Três setores alternam queimadura, frio e eletricidade em ordem visível."
+    },
+    {
+      "familias": [
+        "Terra",
+        "Mecânico",
+        "Tempo"
+      ],
+      "nome": "Sentinela das Eras",
+      "efeito": "Uma estátua articulada registra e intercepta duas investidas de projéteis em momentos distintos."
+    },
+    {
+      "familias": [
+        "Sagrado",
+        "Sangue",
+        "Cósmico"
+      ],
+      "nome": "Constelação dos Vivos",
+      "efeito": "Linhas rubras ligam aliados feridos a um sol que distribui uma reserva fixa de cura."
+    }
+  ]
+}

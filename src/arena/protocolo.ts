@@ -308,6 +308,8 @@ export function lerComando(v: unknown): Comando | null {
     case 'escolherRuna':
       return id(v.habilidade) && (v.runa === null || ehPonta(v.runa)) ? { t: 'escolherRuna', habilidade: v.habilidade, runa: v.runa } : null;
     // Marco 50 (D-196): a simulação confere as partes, a compreensão, as runas e o material.
+    case 'publicar':
+      return idDeSkill(v.id) && lerIdDaFusao(v.id) && (v.edicao === 'livro' || v.edicao === 'receita') ? { t: 'publicar', id: v.id, edicao: v.edicao } : null;
     case 'fundir': {
       const ids = (l: unknown, max: number, valido = id): l is string[] => Array.isArray(l) && l.length <= max && l.every(valido);
       if (!ids(v.partes, 3, idDeSkill) || !ids(v.runas, 2) || !(v.material === null || id(v.material))) return null;

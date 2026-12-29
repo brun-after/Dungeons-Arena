@@ -51,6 +51,13 @@ export function marcoDaFusao(b: Bolsa, id: string, marco: 'estudo' | 'dominio'):
   registrar(b, 'transmutacao', marco + ':' + formula, n => n === 1 ? regras[marco] * 100 : 0);
 }
 
+export function registrarEscrita(b: Bolsa, formula: string) {
+  registrar(b, 'transmutacao', 'escrita:' + formula, vez => {
+    const pct = regras.familiaridade.find(f => vez <= (f[0] ?? 0))?.[1] ?? 15;
+    return vez <= regras.limiteEscrita ? regras.xpEscrita * Math.min(100, pct) : 0;
+  });
+}
+
 export function lerProfissoes(v: unknown): Profissoes | undefined {
   if (!ehObjeto(v)) return undefined;
   const saida: Profissoes = {};
@@ -59,7 +66,7 @@ export function lerProfissoes(v: unknown): Profissoes | undefined {
     if (!ehObjeto(a) || !ehObjeto(a.trabalhos) || typeof a.pontos !== 'number' || !Number.isSafeInteger(a.pontos) || a.pontos < 0 || a.pontos > limite) continue;
     const trabalhos: Record<string, number> = {};
     for (const [id, n] of Object.entries(a.trabalhos)) {
-      if (id.length <= 1024 && /^(obra|estudo|dominio):[a-z0-9_]+$/.test(id) && typeof n === 'number' && Number.isInteger(n) && n > 0 && n <= maxRepeticoes) trabalhos[id] = n;
+      if (id.length <= 1024 && /^(obra|estudo|dominio|escrita):[a-z0-9_]+$/.test(id) && typeof n === 'number' && Number.isInteger(n) && n > 0 && n <= maxRepeticoes) trabalhos[id] = n;
     }
     if (Object.keys(trabalhos).length) saida[p] = { pontos: a.pontos, trabalhos };
   }

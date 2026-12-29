@@ -32,6 +32,18 @@
       "arma": "espada_curta"
     },
     {
+      "id": "formula_transmutada", "nome": "Receita de transmutação", "tipo": "livro",
+      "descricao": "Registra a composição no caderno. Preenche a bancada com os componentes disponíveis. Aplicam-se os riscos normais da transmutação.",
+      "icone": "livro", "raridade": "raro", "valorBase": 1, "slotPadrao": null, "nivelMinimo": 1,
+      "bonusAtributos": {}, "bonusDefesa": 0, "dropavel": false, "ensina": null
+    },
+    {
+      "id": "livro_transmutado", "nome": "Livro de transmutação", "tipo": "livro",
+      "descricao": "Consuma para estudar a criação. Custa um ponto na primeira aquisição. Melhorias preservam o rank.",
+      "icone": "livro", "raridade": "epico", "valorBase": 1, "slotPadrao": null, "nivelMinimo": 1,
+      "bonusAtributos": {}, "bonusDefesa": 0, "dropavel": false, "ensina": null
+    },
+    {
       "id": "cajado_aprendiz",
       "nome": "Cajado de aprendiz",
       "tipo": "equipamento",
