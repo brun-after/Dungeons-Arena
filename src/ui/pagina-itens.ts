@@ -3,7 +3,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { Comando } from '../core/comandos';
 import { DT_MS } from '../core/loop';
 import { ativasEquipadas } from '../progression/ativas-equipamento';
-import { iconeDoItem } from './icones';
+import { iconeDePoder } from './selo-item';
 import './pagina-itens.css';
 
 /** Preserva os botões e seus listeners originais. A troca cancela gestos em andamento. */
@@ -46,15 +46,16 @@ export function paginaDeItens(barra: HTMLElement, ctx: ContextoSimulacao, emitir
         return;
       }
       pagina.replaceChildren();
-      botoes = poderes.map(({ id, nome, item }, indice) => {
+      botoes = poderes.map(({ id, nome, item, familia }, indice) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'botao-habilidade poder-item';
         const texto = document.createElement('span');
+        b.dataset.posicao = String(indice);
         b.style.setProperty('--angulo', String(180 + indice * 40) + 'deg');
         b.title = nome + ' · ' + item.nome;
         b.setAttribute('aria-label', nome);
-        b.append(iconeDoItem(item), texto);
+        b.append(iconeDePoder(familia, item, b), texto);
         b.addEventListener('click', () => { emitir({ t: 'ativarItem', poder: id }); });
         pagina.append(b);
         return { b, texto, id, nome };
