@@ -55,7 +55,7 @@ export function ativarItem(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, i
     anotarDeslocamento(out, s.tick, j, x, y, j, 'avanco', ctx);
     if (f === 51) {
       for (const e of candidatos) {
-        if (e.tipo !== 'inimigo' || e.arquetipo === 'boss' || dist(j, e) > 1 || !tiroLivre(s, ctx, j, e)) continue;
+        if (!e.ia || e.arquetipo === 'boss' || dist(j, e) > 1 || !tiroLivre(s, ctx, j, e)) continue;
         const deX = e.x;
         const deY = e.y;
         if (empurrar(s, ctx, e, j, 1)) anotarDeslocamento(out, s.tick, e, deX, deY, j, 'empurrao', ctx);
