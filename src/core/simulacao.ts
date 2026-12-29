@@ -71,6 +71,7 @@ import { desequipar, distribuirPonto, distribuirPontos, equipar, moverItem, usar
 import { escolherFormas } from '../progression/escolha-druida';
 import { aplicarAtualizacao } from '../progression/atualizacao-39';
 import { ehDificuldade } from '../modos/dificuldade';
+import { escolherMaestria } from '../progression/escolher-maestria';
 import { acelerarEstudo, avancarEstudos, equiparHabilidade, subirRank } from '../progression/habilidades-personagem';
 import { atualizarVariedade } from '../combat/mana';
 import { definirPassiva } from '../progression/passivas-gerais';
@@ -247,12 +248,14 @@ function aplicarComandos(
   for (const { entidadeId, cmd: recebido } of comandos) {
     const dono = buscarEntidade(estado, entidadeId);
     if (!dono || !vivo(dono)) continue;
-    // Durante a posse, Shift (ou o primeiro botão) usa a mesma troca do menu, sem teleporte.
+    // Durante a posse, Shift alterna e V devolve o controle ao corpo, como no menu da Horda.
     let cmd = recebido;
-    if (dono.posseId && cmd.t === 'movimentoClasse' && cmd.botao === 0 && cmd.postura === undefined) {
-      const proxima = proximaPosse(estado, dono);
-      if (!proxima) continue;
-      cmd = { t: 'possuir', alvo: proxima.id };
+    if (dono.posseId && cmd.t === 'movimentoClasse' && cmd.postura === undefined) {
+      if (cmd.botao === 0) {
+        const proxima = proximaPosse(estado, dono);
+        if (!proxima) continue;
+        cmd = { t: 'possuir', alvo: proxima.id };
+      } else if (cmd.botao === 1) cmd = { t: 'possuir', alvo: null };
     }
     // Sair da loja independe de controle do corpo, sono ou transformação.
     if (cmd.t === 'fecharLoja') {
@@ -479,6 +482,9 @@ function aplicarComandos(
         break;
       }
       // Marco 14: ranks, caminhos e a barra de habilidades.
+      case 'escolherMaestria':
+        escolherMaestria(estado, ctx, ator, cmd.id, cmd.marco, cmd.opcao, saida);
+        break;
       case 'subirRank':
         subirRank(ator, ctx, cmd.id, cmd.caminho, estado.tick, saida, cmd.invId, cmd.rankEsperado);
         break;

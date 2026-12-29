@@ -46,6 +46,7 @@ const ESPERA_AQUECER_MS = 60_000;
  * (a sala antiga ainda soltando o personagem, a nova nascendo, a rede do celular piscando).
  */
 export async function conectarComTentativas(servidor: string, token: string, pedido: PedidoDoMundo): Promise<Awaited<ReturnType<typeof conectarMundo>>> {
+  if (servidor === 'lan') return (await import('../plataforma/lan')).conectarLan(token, pedido);
   let ultimoErro: unknown = null;
   const inicio = Date.now();
   // Marco 55 (D-208): o servidor que acabou de subir monta o atlas (~20 s) e responde `mundo_aquecendo` até lá.

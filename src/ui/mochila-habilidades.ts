@@ -1,3 +1,4 @@
+import { painelMaestria } from './maestria-classe';
 import { subclasseDe } from '../progression/subclasses';
 import { TECNICAS } from '../progression/tecnicas';
 import { tempoDePreparo } from '../combat/preparo';
@@ -279,6 +280,10 @@ export function desenharHabilidades(
     }
     li.append(textos);
     if (!aberta && bolsa.estudo?.id !== id && !h.passiva) return li;
+    if (aberta && conhecida && !ferida && !ui.essenciaInvId) {
+      const painel = painelMaestria(ctx, j, id, emitir);
+      if (painel) textos.append(painel);
+    }
     const via = conhecida && !ferida && !h.passiva ? subclasseDe(ctx, j) : null;
     const tecnica = via && TECNICAS[via.estilo.id];
     if (via && tecnica && via.grau >= 65) {

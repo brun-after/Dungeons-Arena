@@ -25,6 +25,7 @@ export type PendenciaDoMundo =
   | { tipo: 'social'; identidade: string; nome: string; lugar: string; acao: AcaoSocial }
   | {
       tipo: 'mercado';
+      debito?: { antes: Pick<import('../entities/entidade').Bolsa,'mochila'|'ouro'>; depois: Pick<import('../entities/entidade').Bolsa,'mochila'|'ouro'> };
       identidade: string;
       nome: string;
       acao: Extract<AcaoDoMundo, { a: 'mercado' }>;

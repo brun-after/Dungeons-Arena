@@ -132,7 +132,10 @@ export function criarNuvemSupabase(url: string, chaveAnonima: string): Nuvem {
         await entrarNoApp(await cliente);
         return;
       }
-      const volta = `${location.origin}${location.pathname}?jogo=campanha`;
+      const { salaLan, guardarVoltaLan } = await import('./lan');
+      const lan = salaLan(location.search);
+      guardarVoltaLan(lan);
+      const volta = location.origin + location.pathname + (lan ? '' : '?jogo=campanha');
       await (await cliente).auth.signInWithOAuth({ provider: 'google', options: { redirectTo: volta } });
     },
     sair: async () => {

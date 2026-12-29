@@ -61,6 +61,7 @@ export type Comando =
   /** O passageiro escolhe a nuvem ou o servo. A simulação resolve o destino. */
   | { t: 'viajarNasTrevas'; alvo: EntidadeId }
   /** Marco 14: sobe o rank (ou aprende, do 0 para o 1); nos ranks de evolução, com o caminho escolhido. */
+  | { t: 'escolherMaestria'; id: string; marco: number; opcao: number }
   | { t: 'subirRank'; id: string; caminho?: string; invId?: string; rankEsperado?: number }
   /** Legado D-068: recusado com orientação para usar Aceleração da mente (D-075). */
   | { t: 'acelerarEstudo' }
@@ -141,6 +142,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'possuir',
   'modoInvocacao',
   'viajarNasTrevas',
+  'escolherMaestria',
   'subirRank',
   'acelerarEstudo',
   'forjar',

@@ -27,7 +27,8 @@ import { Comercio } from './comercio';
 import { contaSocial } from './conta-social';
 import { MercadoEmMemoria, type LojaDoMercado } from './mercado-mundo';
 import { registrarLog } from './metricas';
-import { publicarGrupo } from './mundo-servicos';
+import { publicarGrupo, avisoDoMercado } from './mundo-servicos';
+import { LotesMundo, type Entrega, type Pedido } from './lotes-mundo';
 import type { PersistenciaMundo } from './persistencia-mundo';
 import { VinculosMundo } from './vinculos-mundo';
 
@@ -84,8 +85,29 @@ import type { Aventureiro } from '../src/mundo/expedicao-sino';
 import { ExpedicoesReino } from '../src/mundo/expedicoes-reino';
 
 export class CoordenadorDoMundo {
+  readonly lotes?: LotesMundo;
+  private aplicarEntrega(e:Entrega, pendente?:FichaDoMundo) {
+    const id=e.identidade;
+    if (!this.salaDe(id)?.concluirMercado(id,e)) {
+      const ficha = this.bilheteDe(id)?.ficha ?? pendente;
+      if (ficha) depositarNoBanco(ficha.banco,e.itens,e.ouro+e.ouroNoBanco);
+    }
+    if (e.motivo) this.entregarA(id,{tipo:'recusa',motivo:e.motivo});
+    void this.atualizarQuadro(id);
+  }
+  async atualizarQuadro(identidade:string, pedido?:Pedido) {
+    const p:Pedido=pedido??{tipo:'mercado',identidade,nome:'',acao:{a:'mercado',op:'listar',pagina:0,busca:''},reserva:{item:null,ouro:0}};
+    try {
+      const canal=this.lotes?.canal;
+      const a=p.acao;
+      if (a.op!=='listar') return;
+      const aviso=canal?.quadro ? await canal.quadro(p) : await avisoDoMercado(this,identidade,a.pagina,a.busca);
+      this.entregarA(identidade,aviso);
+    } catch { this.entregarA(identidade,{tipo:'recusa',motivo:'mercado_indisponivel'}); }
+  }
   private readonly livrosPendentes=new Map<string,import('../src/mundo/conselho-sino').LivroSino>();
   readonly sino = new ExpedicoesReino(randomUUID,()=>this.horaDoMundo(),(id,livro)=>{
+    if (this.lotes) { this.lotes.sino(id,livro); return; }
     this.livrosPendentes.set(id,livro);
     this.gravarSino(id);
   });
@@ -207,6 +229,11 @@ export class CoordenadorDoMundo {
       if (registro.ficha.acampamento) ficha.acampamento = registro.ficha.acampamento;
       ficha.acampamentos = registro.ficha.acampamentos ?? [];
       ficha.resgates = registro.ficha.resgates ?? [];
+      if (this.lotes && !this.lotes.canal.reservado(registro.identidade)) {
+        // Um conflito com a LAN invalida a cópia offline. Nunca reaplicar como save de uma sessão posterior.
+        await this.persistencia.gravar(conta,slot,ficha);
+        return;
+      }
       this.gravar(conta, slot, ficha);
     });
   }
@@ -361,6 +388,9 @@ export class CoordenadorDoMundo {
     readonly mercado: LojaDoMercado = new MercadoEmMemoria(),
     dir?: string,
   ) {
+    if (persistencia.integracao) this.lotes=new LotesMundo(persistencia.integracao,
+      ()=>{this.guardarTodos();},(e,f)=>{this.aplicarEntrega(e,f);},
+      id=>{this.entregarA(id,{tipo:'recusa',motivo:'sincronizacao_pendente'});});
     this.comercio = new Comercio(BALANCE_PADRAO.mundo.lojaDungeon,this.horaDoMundo,dir);
     this.reino = reinoDoMundo(conteudo);
     this.continuo = modoPorId(conteudo, MODO_MUNDO).continuo === true || process.env.MUNDO_CONTINUO === '1';
@@ -469,7 +499,22 @@ export class CoordenadorDoMundo {
   }
 
   /** Saiu do jogo de vez (não é troca de sala): mantém a vaga da conta na party. */
+  liberarReserva(identidade: string): void {
+    const { conta, slot } = separar(identidade);
+    if (!this.persistencia.liberar) return;
+    void this.noSlot(conta, slot, async () => {
+      await this.gravacoesPendentes.get(identidade);
+      if (this.online.has(identidade) || this.emTroca(identidade) || this.naoGravadas.has(identidade)) return;
+      if (this.lotes && !await this.lotes.esperar(identidade)) {
+        setTimeout(()=>{this.liberarReserva(identidade);},10000).unref();
+        return;
+      }
+      await this.persistencia.liberar?.(conta, slot);
+    }).catch(() => { registrarLog('mundo_falha_reserva', {}); });
+  }
+
   saiuDoJogo(identidade: string): void {
+    this.liberarReserva(identidade);
     this.vinculos.saiu(identidade);
     this.grupos.desconectar(identidade);
     this.ultimaVisaoParty.delete(identidade);
@@ -588,12 +633,15 @@ export class CoordenadorDoMundo {
    */
   gravar(conta: string, slot: number, ficha: FichaDoMundo): void {
     const chave = `${conta}#${String(slot)}`;
+    if (this.lotes?.ficha(chave,ficha)) return;
     const texto = JSON.stringify(ficha);
     if (this.gravadas.get(chave) === texto) return;
     this.gravadas.set(chave, texto);
     // 01/11/2026: saída e checkpoints gravam em ordem; reentrada aguarda o último save.
     const copia = structuredClone(ficha);
-    const pendente = (this.gravacoesPendentes.get(chave) ?? Promise.resolve()).then(() => this.persistencia.gravar(conta, slot, copia)).then(() => { this.naoGravadas.delete(chave); }).catch((e: unknown) => {
+    const pendente = (this.gravacoesPendentes.get(chave) ?? Promise.resolve()).then(() => this.persistencia.gravar(conta, slot, copia)).then(() => {
+      if (this.naoGravadas.delete(chave) && !this.online.has(chave)) this.liberarReserva(chave);
+    }).catch((e: unknown) => {
       if (this.gravadas.get(chave) === texto) this.gravadas.delete(chave);
       this.naoGravadas.set(chave, { conta, slot, ficha: copia });
       registrarLog('mundo_gravacao_falhou', { motivo: e instanceof Error ? e.message : String(e) });
@@ -606,17 +654,32 @@ export class CoordenadorDoMundo {
   async carregar(conta: string, slot: number): Promise<FichaDoMundo | null> {
     const chave = `${conta}#${String(slot)}`;
     await this.gravacoesPendentes.get(chave);
+    if (this.lotes && !await this.lotes.esperar(chave)) throw new Error('gravacao_pendente');
     // A nuvem recusou a última gravação: a ficha boa é a que ficou aqui, não a antiga de lá.
     const retida = this.naoGravadas.get(chave);
     const ficha=retida ? structuredClone(retida.ficha) : await this.persistencia.carregar(conta, slot);
     const r=ficha?.sino;
-    if(r?.ativo&&r.expedicao&&this.persistencia.lerSino)
-      await this.sino.carregar(r.expedicao,this.persistencia.lerSino.bind(this.persistencia));
+    if (r?.expedicao && this.lotes && !this.lotes.pendente()) this.sino.esquecer(r.expedicao);
+    if(r?.expedicao&&this.persistencia.lerSino)
+      await this.sino.carregar(r.expedicao,async id=>{
+        const livro=await this.persistencia.lerSino?.(id)??null;
+        this.lotes?.lido(id,livro);
+        return livro;
+      });
     return ficha;
   }
 
   /** 23/12/2026 (D-231): tenta de novo o que a nuvem recusou (o servidor chama a cada poucos segundos e ao encerrar). */
+  async aguardarGravacao(id: string): Promise<boolean> {
+    await this.gravacoesPendentes.get(id);
+    if (this.lotes && !await this.lotes.esperar(id)) return false;
+    if (this.naoGravadas.has(id) || this.estaOnline(id) || this.emTroca(id)) return false;
+    for (const [dono,r] of this.acampados) if (r.identidade===id) this.acampados.delete(dono);
+    return true;
+  }
+
   regravarFalhas(): void {
+    this.lotes?.agendar();
     for(const id of this.livrosPendentes.keys())this.gravarSino(id);
     for (const [chave, f] of this.naoGravadas) if (!this.gravacoesPendentes.has(chave)) this.gravar(f.conta, f.slot, f.ficha);
   }
@@ -638,7 +701,7 @@ export class CoordenadorDoMundo {
     const fim = Date.now() + prazoMs;
     for (;;) {
       this.regravarFalhas();
-      if (!this.gravacoesPendentes.size && !this.operacoes.size && !this.operacoesMercado.size) return 0;
+      if (!this.lotes?.pendente() && !this.gravacoesPendentes.size && !this.operacoes.size && !this.operacoesMercado.size) return 0;
       const resta = fim - Date.now();
       if (resta <= 0) return Math.max(1, new Set([...this.gravacoesPendentes.keys(), ...this.naoGravadas.keys()]).size);
       await new Promise((r) => setTimeout(r, Math.min(100, resta)));

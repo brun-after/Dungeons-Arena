@@ -25,6 +25,11 @@ export function invocacaoPossuida(estado: EstadoJogo, dono: Entidade): Entidade 
   return e && podePossuir(estado, dono, e) ? e : undefined;
 }
 
+/** A posição do saque segue o controle. Filtro, bolsa e eventos continuam no dono. */
+export function origemDoSaque(estado: EstadoJogo, dono: Entidade): Entidade {
+  return invocacaoPossuida(estado, dono) ?? dono;
+}
+
 /** Mesma ordem da Horda. Sem outra opção, continua na invocação atual. */
 export function proximaPosse(estado: EstadoJogo, dono: Entidade): Entidade | undefined {
   const atual = invocacaoPossuida(estado, dono);

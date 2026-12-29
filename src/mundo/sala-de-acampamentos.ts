@@ -477,6 +477,9 @@ export abstract class SalaDeAcampamentos extends SalaArena {
 
   private permissaoDeCaixa(e: Entidade, a: AcampamentoDaFicha, dono: string, compartilhada: boolean, totem: boolean) {
     const quem = chaveDoDono(e);
+    // A retirada e a ficha dona do baú precisam entrar na mesma transação.
+    const presente=this.opcoesMundo.donoPresente;
+    if (presente && dono!==quem && !presente(this.acampados.get(dono)?.identidade??'')) return null;
     const propria = dono === quem || this.mesmaConta(dono, quem);
     const vaga = this.vagaDaConta(a, e);
     if (!propria) {

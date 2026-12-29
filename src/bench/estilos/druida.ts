@@ -99,7 +99,11 @@ export class EstiloDruida implements Estilo {
     if (!v.maoLivre) return null;
     const u = v.ultimate();
     const espera = !!v.eu.formaCorpo && !v.eu.formaDoador && v.vida() > VIDA_PARA_ESPERAR;
-    if (u && !espera && v.vida() < (v.luta.length >= LUTA_GRANDE ? VIDA_NA_LUTA_GRANDE : VIDA_PARA_PRIMORDIAL) && v.perto <= ENCOSTADO + 1) return { t: 'usarUltimate' as const, alvo: u.mira?.alvo ?? v.eu.id };
+    // 29/12/2026. Com a quimera montada, aproveita o escudo antes da pancada
+    // da horda mesmo se as entradas mais fortes preservaram toda a vida.
+    const horda = v.luta.length >= LUTA_GRANDE;
+    const proteger = horda && !!v.eu.formaDoador && v.perto <= ENCOSTADO;
+    if (u && !espera && (proteger || v.vida() < (horda ? VIDA_NA_LUTA_GRANDE : VIDA_PARA_PRIMORDIAL)) && v.perto <= ENCOSTADO + 1) return { t: 'usarUltimate' as const, alvo: u.mira?.alvo ?? v.eu.id };
     if (this.primordial(v)) {
       const s = melhorSkill(v.ofensivas(0, (id) => v.ctx.conteudo.druida.porSkill.has(id)));
       return s ? v.usar(s) : suporte(v);

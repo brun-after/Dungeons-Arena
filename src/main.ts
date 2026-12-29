@@ -38,10 +38,12 @@ const raiz = document.getElementById('app');
 // Preferências vêm do IndexedDB (marco 6B): carregadas antes de qualquer tela.
 if (raiz) void prepararPreferencias().then(async () => {
   if (import.meta.env.VITE_SUPABASE_URL) {
+    const retornoOAuth = new URLSearchParams(location.search).has('code');
     try {
       const nuvem = (await import('./plataforma/nuvem')).nuvemDoBuild();
       const iniciais = Object.fromEntries(Object.entries(lerPreferencias()).filter(([k]) => k !== 'servidor').map(([k, v]) => ['config:' + k, JSON.stringify(v)]));
       await nuvem?.conectarPerfil?.(iniciais);
+      if (retornoOAuth && await nuvem?.token()) (await import('./plataforma/lan')).retomarLan();
     } catch { /* A conta continua com o cache disponível sem rede. */ }
   }
   rotear(raiz);

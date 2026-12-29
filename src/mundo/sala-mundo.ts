@@ -20,7 +20,7 @@ import { construirEfeito } from '../combat/registro-efeitos';
 import { buscarEntidade, clonarEstado } from '../core/estado';
 import { aleatorio, criarRng, hashTexto } from '../core/rng';
 import { ticksDe } from '../core/tempo';
-import { vivo, type Entidade, type ItemNaMochila } from '../entities/entidade';
+import { vivo, type Entidade } from '../entities/entidade';
 import { equipeDeEntrada } from '../modos/regras';
 import { concederXpDeProgressao } from '../progression/nivel';
 import { guardarItem } from '../progression/inventario';
@@ -64,6 +64,8 @@ import { SinosDaSala, ExpedicoesReino } from './expedicoes-reino';
 import { ID_VESPERA, REF_SINO, type PedidoSino } from './ultimo-sino';
 import { recalcularFicha as recalcularTempera } from '../progression/derivados';
 export interface OpcoesSalaMundo {
+  donoPresente?: (id:string)=>boolean;
+  registrarTroca?: import('./sala-social').SalaSocial['registrarTroca'];
   sino?:ExpedicoesReino;
   convocarSino?:(j:Aventureiro)=>void;
   lote?: import('../progression/estoques').ObterLote;
@@ -634,6 +636,7 @@ export class SalaMundo extends SalaDeSaidas {
     const p = this.presencas.get(s.entidadeId);
     if (!e || !p) return;
     const b = this.balcao(s, e, p);
+    if (this.opcoesMundo.registrarTroca && (['sino','acampar','acampamento','manter','fila','remessa','entregador','cargueiro'].includes(acao.a) || 'caixa' in acao)) this.guardarTodos();
     switch (acao.a) {
       case 'sino':this.acaoSino(s,p,acao);break;
       case 'entrarVila': this.pagarEntrada(s, e, p, acao.regiao, acao.ouro); break;
@@ -727,14 +730,9 @@ export class SalaMundo extends SalaDeSaidas {
   }
   private social(p: Presenca | null = null, e: Entidade | null = null): SalaSocial {
     // Marco 54 (D-207): o chat da região é de quem está na mesma zona (`mesmaRegiao`).
-    return { ctx: this.ctx, agora: this.opcoesMundo.agora(), participantes: () => this.participantes(), mesmaRegiao: (a, b) => this.regiaoDe(a)?.id === this.regiaoDe(b)?.id, pedirAoServidor: (acao) => { if (p && e) this.pedirSocial(p, e, acao); } };
+    return { ctx: this.ctx, registrarTroca:this.opcoesMundo.registrarTroca, agora: this.opcoesMundo.agora(), participantes: () => this.participantes(), mesmaRegiao: (a, b) => this.regiaoDe(a)?.id === this.regiaoDe(b)?.id, pedirAoServidor: (acao) => { if (p && e) this.pedirSocial(p, e, acao); } };
   }
-  private pedirSocial(p: Presenca, e: Entidade, acao: AcaoSocial): void {
-    this.pendencias.push({ tipo: 'social', identidade: p.identidade, nome: e.nome, lugar: this.idLugar, acao });
-  }
-  private pedirMercado(p: Presenca, e: Entidade, acao: Extract<AcaoDoMundo, { a: 'mercado' }>, reserva: { item: ItemNaMochila | null; ouro: number }): void {
-    this.pendencias.push({ tipo: 'mercado', identidade: p.identidade, nome: e.nome, acao, reserva });
-  }
+  private pedirSocial(p: Presenca, e: Entidade, acao: AcaoSocial): void { this.pendencias.push({ tipo: 'social', identidade: p.identidade, nome: e.nome, lugar: this.idLugar, acao }); }
   /** O mercado: a sala confere e reserva (o item e a taxa do anúncio, o ouro da compra); o servidor faz o resto. */
   private acaoDeMercado(s: Sessao, e: Entidade, p: Presenca, acao: Extract<AcaoDoMundo, { a: 'mercado' }>): void {
     const bolsa = e.bolsa;
@@ -747,9 +745,11 @@ export class SalaMundo extends SalaDeSaidas {
       this.avisar(s, { tipo: 'recusa', motivo: 'mercado_rapido' });
       return;
     }
+    const foto = () => ({ mochila:bolsa.mochila.map(item=>({...item})), ouro:bolsa.ouro });
+    const antes = this.lan && acao.op !== 'listar' ? foto() : null;
     const reserva = reservaDoMercado(bolsa, acao, this.ctx.balance.mundo.mercado);
     if (typeof reserva === 'string') this.avisar(s, { tipo: 'recusa', motivo: reserva });
-    else this.pedirMercado(p, e, acao, reserva);
+    else this.pendencias.push({ tipo:'mercado', identidade:p.identidade, nome:e.nome, acao, reserva, ...(antes && { debito:{antes,depois:foto()} }) });
   }
   private aoMorrer(id: EntidadeId, porId: EntidadeId | null, presetDoAbate?: string, x?: number, y?: number): void {
     const p = this.presencas.get(id), e = buscarEntidade(this.estado,id);

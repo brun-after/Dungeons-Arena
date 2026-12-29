@@ -1,3 +1,4 @@
+import { efeitosDeMaestria } from '../maestria-classe';
 import { compreenderPorUso } from '../../progression/compreensao';
 import { registrarUsoDaSkill } from '../../progression/vinculo';
 import { habilidadeDoAtor } from '../perfil';
@@ -35,12 +36,14 @@ export function lancarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
   const modelo = retortaDe(ctx, e);
   const mult = (tanque.pressao >= 86 ? 1.25 : tanque.pressao >= 61 ? 1.12 : 1) * (b && modelo === 'destilacao' ? 1.16 : 1);
   const inicio = s.bombas?.length ?? 0;
+  let concluida = true;
   if (!usoDaVia(s, ctx, e, a, b, mira, aliado, !!uso?.beber, out, uso?.limiteBombas)) {
     if (uso?.beber) {
       delete tanque.mutacoes;
       beber(s, ctx, e, a, b, out);
     } else {
       const bomba = criarBomba(s, ctx, e, a, b, aliado ?? mira, uso?.limiteBombas);
+      concluida = !!bomba;
       if (bomba) {
         bomba.fonte = { ...fonte, multDano: fonte.multDano * mult };
         if (combo) bomba.combo = combo;
@@ -49,6 +52,10 @@ export function lancarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
         if (aliado) transportar(s, ctx, e, bomba, aliado);
       }
     }
+  }
+  if (concluida) {
+    efeitosDeMaestria(s, ctx, e, h.id, out);
+    if (b && b !== a) efeitosDeMaestria(s, ctx, e, idFormula(b), out);
   }
   if (uso?.comando === 'detonar') {
     for (const b of s.bombas?.slice(inicio) ?? []) if (b.donoId === e.id) detonarNoComando(s,b);

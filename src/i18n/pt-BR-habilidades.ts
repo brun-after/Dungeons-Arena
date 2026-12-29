@@ -156,6 +156,7 @@ export const textosHabilidades = {
   'desc.escalaRolagem': '{v}% pelo nível',
   'desc.escalaClasse': '{v}% por {atributo}',
   'desc.escalaClasseNome': 'classe nos estilos',
+  'desc.escalaComMaestria': 'classe nos estilos e maestria combinadas',
   'desc.escalaItens': '{v}% pelos itens',
   'desc.passiva': 'Passiva: vale enquanto você a conhece',
   'desc.nivelMinimo': 'A partir do nível {nivel}',

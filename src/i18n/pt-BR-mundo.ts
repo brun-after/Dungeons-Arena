@@ -273,6 +273,7 @@ export const textosMundo = {
   'mundo.recusa.preco_invalido': 'Preço inválido.',
   'mundo.recusa.anuncio_indisponivel': 'Esse anúncio não está mais à venda (ou o preço mudou). O ouro voltou.',
   'mundo.recusa.mercado_indisponivel': 'O mercado está fora do ar. Nada foi perdido; tente de novo em instantes.',
+  'mundo.recusa.sincronizacao_pendente': 'Salvamento pendente. Aguarde a confirmação antes de sair ou repetir a operação.',
   'mundo.recusa.denuncia_registrada': 'Denúncia registrada. Obrigado.',
 
   'mundo.quadro.titulo': 'Quadro de missões',

@@ -1,3 +1,4 @@
+import { maestrias, opcoesValidas } from '../progression/maestria-classe';
 import { lerHistoricoXp, unirHistoricosXp } from '../progression/xp-antifarm';
 // O personagem que cada um traz do próprio slot para a campanha cooperativa (marco 15, 15/10/2026, D-061). Puro.
 // O save é do aparelho e não prova nada (§3.7): a sala recria o personagem pela classe e aceita do pedido só o que
@@ -105,6 +106,7 @@ function conferirConhecida(v: unknown, nivel: number, ctx: ContextoSimulacao): H
   }
   if (rank <= 0) return null;
   const conhecida: HabilidadeConhecida = { id, rank, caminhos };
+  if (maestrias.has(id) && Array.isArray(v.maestria)) conhecida.maestria = opcoesValidas(ctx.balance.maestriaClasse, nivel, v.maestria);
   if (Array.isArray(v.essencias)) {
     const familias = familiasDeEssencia(ctx, id);
     for (const uso of lista(v.essencias).slice(0, rank - 1)) {

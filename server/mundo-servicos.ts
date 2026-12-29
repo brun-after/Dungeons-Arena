@@ -121,7 +121,7 @@ const VAZIO: ResultadoDoMercado = { itens: [], ouro: 0, ouroNoBanco: 0 };
 const devolucao = (p: PedidoDoMercado): ResultadoDoMercado => ({ itens: p.reserva.item ? [p.reserva.item] : [], ouro: p.reserva.ouro, ouroNoBanco: 0 });
 
 /** O quadro do mercado para quem pediu: a página da busca e os anúncios dele. */
-async function avisoDoMercado(c: CoordenadorDoMundo, quem: string, pagina: number, busca: string): Promise<AvisoDoMundo> {
+export async function avisoDoMercado(c: CoordenadorDoMundo, quem: string, pagina: number, busca: string): Promise<AvisoDoMundo> {
   const agora = Date.now();
   const porPagina = BALANCE_PADRAO.mundo.mercado.pagina;
   const nome = (id: string) => c.conteudo.itens.get(id)?.nome ?? id;
@@ -138,6 +138,11 @@ async function avisoDoMercado(c: CoordenadorDoMundo, quem: string, pagina: numbe
 }
 
 export async function atenderMercado(c: CoordenadorDoMundo, p: PedidoDoMercado): Promise<void> {
+  if (c.lotes) {
+    if (p.acao.op==='listar') await c.atualizarQuadro(p.identidade,p);
+    else c.lotes.mercado(p);
+    return;
+  }
   const concluir = c.iniciarMercado(p.identidade);
   try { await processarMercado(c, p); }
   finally { concluir(); }
