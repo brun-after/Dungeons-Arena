@@ -5,6 +5,7 @@
 // lugar (os aliados e os do grupo continuam à vista). 24/12/2026 (D-242): a visão encolhe junto com a luz do entardecer
 // e volta com a do amanhecer (antes caía inteira de uma vez no meio dele, e todo inimigo ao longe sumia no mesmo quadro).
 
+import { ticksDe } from '../core/tempo';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
@@ -24,6 +25,20 @@ export function escuroAqui(ctx: ContextoSimulacao): number {
   const agora = agoraDoMundo(), instante = Math.floor(agora / 50), { ciclo } = ctx.balance.mundo;
   if (instante !== ultimo.instante || ciclo !== ultimo.ciclo) ultimo = { instante, ciclo, escuro: escuroDoLugar(horaDoMundo(agora, ciclo), 0, false) };
   return ultimo.escuro;
+}
+
+// A cena mantém os prazos por id, pois a rede substitui as entidades a cada atualização.
+const agressores = new WeakMap<ContextoSimulacao, { jogador: string; ate: Map<string, number> }>();
+
+export function revelarAgressor(ctx: ContextoSimulacao, eu: Entidade | undefined, alvo: string, fonte: string, tick: number, escuro = escuroAqui(ctx)) {
+  if (!eu || (alvo !== eu.id && alvo !== eu.posseId) || fonte === alvo || escuro <= 0) return;
+  let visao = agressores.get(ctx);
+  if (!visao || visao.jogador !== eu.id) {
+    visao = { jogador: eu.id, ate: new Map() };
+    agressores.set(ctx, visao);
+  }
+  for (const [id, fim] of visao.ate) if (fim <= tick) visao.ate.delete(id);
+  visao.ate.set(fonte, Math.max(visao.ate.get(fonte) ?? 0, tick + ticksDe(3000)));
 }
 
 type RegrasDaVisao = ContextoSimulacao['balance']['mundo']['tocha'];
@@ -50,6 +65,10 @@ export function alfaNoEscuro(ctx: ContextoSimulacao, estado: EstadoJogo, eu: Ent
   const d = Math.hypot(e.px - eu.px, e.py - eu.py);
   if (d <= r.visaoSemTocha || relacao(eu, e, ctx.modo) !== 'hostil') return 1;
   const daHora = escuro ?? escuroAqui(ctx);
+  if (daHora > 0) {
+    const visao = agressores.get(ctx);
+    if (visao?.jogador === eu.id && (visao.ate.get(e.id) ?? 0) > estado.tick) return 1;
+  }
   const n = daHora < 1 && naSombra(ctx.fase, e.x, e.y, ctx.balance.mundo.noite.camuflagem) ? 1 : daHora;
   if (n <= 0) return 1;
   const visto = (comLuz: boolean) => {

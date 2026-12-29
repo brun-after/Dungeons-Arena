@@ -2,6 +2,9 @@
 // pé de ponta a ponta pelo relevo), com as escadarias no lugar; o esboço é o mesmo para a mesma semente; e a escadaria
 // de entrada de cada estrutura à vista cabe na área da região sem invadir a vila nem outra estrutura.
 
+import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { montarPeca } from '../../src/render/procedural/descidas';
+import { Quadro } from '../../src/render/procedural/descidas-pecas';
 import { describe, expect, it } from 'vitest';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { modoPorId } from '../../src/core/conteudo';
@@ -11,7 +14,7 @@ import { escadariaDaEntrada } from '../../src/mundo/entradas';
 import { lerLugar, montarLugar } from '../../src/mundo/lugares';
 import { reinoDoConteudo } from '../../src/mundo/reino';
 import { alcancaveis } from '../../src/world/navegacao';
-import { nomeDaPeca } from '../../src/world/pecas-de-descida';
+import { nomeDaPeca, pegadaDaPeca } from '../../src/world/pecas-de-descida';
 import CATALOGO_DESCIDAS from '../../src/assets/descidas/catalogo.json';
 import { DT_MS } from '../../src/core/loop';
 import { criarEstado } from '../../src/core/estado';
@@ -127,6 +130,22 @@ describe('subsolo do Mundo', () => {
       expect(Array.from(b.alturas)).toEqual(Array.from(a.alturas));
       expect(b.escadarias).toEqual(a.escadarias);
       expect(c.grade).not.toEqual(a.grade);
+    }
+  });
+
+  it.each([4, 5])('a torre de altura %i mostra o vão escuro acima do último degrau', altura => {
+    const esc = escadariaDaEntrada({ tipo: 'torre', id: 'torre', escondida: false, largura: 5, altura, x: 10, y: 10 }, 10);
+    if (!esc) throw new Error('Torre sem escadaria');
+    const { x0, y0 } = pegadaDaPeca(esc);
+    const q = new Quadro(esc, x0, y0);
+    const { grupo } = montarPeca(esc);
+    grupo.updateMatrixWorld(true);
+    const fachada = grupo.children.filter(m => m instanceof Mesh && m.userData['parte'] === 'fachada');
+    for (const lado of [-0.6, 0, 0.6]) {
+      const origem = q.pt(esc.comprimento - 1, lado, q.h(esc.comprimento - 1) + 0.8);
+      const raio = new Raycaster(origem, new Vector3(0, 0, -1));
+      const primeiro = raio.intersectObjects(fachada)[0]?.object;
+      expect(primeiro instanceof Mesh && primeiro.material instanceof MeshBasicMaterial).toBe(true);
     }
   });
 

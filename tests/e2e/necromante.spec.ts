@@ -135,6 +135,29 @@ test('Horda abre no L e no toque, troca a função individual e exige dispensa e
   if (hasTouch) await contador.tap(); else await page.keyboard.press('KeyL');
   await grupos.nth(1).getByRole('button', { name: 'Voltar ao corpo' }).click();
   await expect(page.getByTestId('habilidade-ceifa_de_almas')).toBeVisible();
+  // Duplo toque usa a posse sem consumir a troca física. V não deve armar o Posto.
+  if (hasTouch) {
+    // Em WebGL por software, uma ida ao Playwright pode demorar mais que os 250 ms do gesto.
+    // Dispare os dois toques no mesmo turno do navegador, no botão real.
+    await alternar.evaluate(botao => {
+      for (let i = 0; i < 2; i++) {
+        const toque = { pointerType: 'touch', pointerId: i + 1, bubbles: true, cancelable: true };
+        botao.dispatchEvent(new PointerEvent('pointerdown', toque));
+        botao.dispatchEvent(new PointerEvent('pointerup', toque));
+      }
+    });
+  } else {
+    await page.keyboard.press('Shift');
+    await page.keyboard.press('Shift');
+  }
+  await expect(contador).toContainText('Posse');
+  const voltar = page.getByTestId('movimento-classe-1');
+  await expect(voltar).toHaveAccessibleName(/Voltar ao corpo/);
+  await expect(voltar).toBeVisible();
+  if (hasTouch) await voltar.tap(); else await page.keyboard.press('KeyV');
+  await expect(contador).not.toContainText('Posse');
+  await expect(alternar).toHaveAttribute('data-recarga', 'false');
+  await expect(voltar).not.toHaveAttribute('data-mirando', 'true');
   await page.keyboard.press('KeyL');
   await grupos.last().getByRole('button', { name: 'Dispensar', exact: true }).click();
   await expect(grupos).toHaveCount(2);

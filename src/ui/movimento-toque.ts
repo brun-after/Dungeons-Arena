@@ -21,7 +21,8 @@ import type { Celula, Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { DT_MS } from '../core/loop';
-import { movimentosDosBotoes, parametros, type MovimentoDaClasse } from '../combat/movimento-classe';
+import { podePossuir } from '../combat/posse';
+import { alcanceNoNivel, movimentosDosBotoes, parametros, servoPerto, type MovimentoDaClasse } from '../combat/movimento-classe';
 import { acaoDoPosto } from '../combat/posto-dos-mortos';
 import type { Entidade } from '../entities/entidade';
 import { t } from '../i18n';
@@ -95,7 +96,32 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     atualizar();
     return true;
   }
+  // Só a Troca de Corpo espera pelo segundo toque. A janela é local, independente do ping.
+  let trocaPendente: number | undefined;
+  function cancelarTroca() {
+    window.clearTimeout(trocaPendente);
+    trocaPendente = undefined;
+  }
+  window.addEventListener('blur', cancelarTroca);
   const usar = (i: number, alvo?: Celula, direcao = rumo) => {
+    const eu = o.jogador();
+    const m = i === 0 && eu && !eu.posseId ? doBotao(i) : null;
+    if (eu && m?.tipo === 'troca') {
+      if (trocaPendente === undefined) {
+        trocaPendente = window.setTimeout(() => {
+          trocaPendente = undefined;
+          const atual = o.jogador();
+          if (atual?.id === eu.id && !atual.posseId && !atual.morto) o.emitir({ t: 'movimentoClasse', botao: i });
+        }, 250);
+      } else {
+        cancelarTroca();
+        const estado = o.estado();
+        const servo = servoPerto(estado, eu, alcanceNoNivel(parametros(m, eu.nivel), eu.nivel));
+        if (servo && podePossuir(estado, eu, servo)) o.emitir({ t: 'possuir', alvo: servo.id });
+        else o.avisar('Nenhuma invocação disponível para possuir nesse alcance.');
+      }
+      return;
+    }
     const base = comandoDoMovimento(direcao);
     if (base.t === 'movimentoClasse') o.emitir({ ...base, botao: i, ...(alvo && { alvo }) });
   };
@@ -118,7 +144,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     ? acaoDoPosto(o.estado(), eu, parametros(m, eu.nivel).postos) : undefined;
   // A troca já tem destino. Sem servo, o toque explica o bloqueio sem armar uma mira no mapa.
   const resolverPosto = (m: MovimentoDaClasse, i: number) => {
-    if (m.tipo !== 'posto') return false;
+    if (m.tipo !== 'posto' || o.jogador()?.posseId) return false;
     const eu = o.jogador();
     if (!eu) return true;
     const acao = posto(m, eu);
@@ -193,7 +219,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         segurarCorda(i, ev.pointerId);
         return;
       }
-      imediato = !!eu && !!comandoDeMovimento(o.estado(),eu,i);
+      imediato = !!eu && (!!eu.posseId || !!comandoDeMovimento(o.estado(),eu,i));
       if (imediato) {
         armar(null);
         usar(i);
@@ -248,6 +274,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     if (ultimoTick === o.estado().tick) return;
     ultimoTick = o.estado().tick;
     const eu = o.jogador();
+    if (eu?.posseId && trocaPendente !== undefined) cancelarTroca();
     const lista = eu ? movimentosDosBotoes(o.ctx, eu) : [];
     const tick = o.estado().tick;
     const modo = eu?.movimentoClasse?.modo;
@@ -256,7 +283,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     else deslize = null;
     if (mirando !== null) {
       const m = lista[mirando];
-      if (!m || !miraNoMapa(m) || (eu && comandoDeMovimento(o.estado(), eu, mirando))) armar(null);
+      if (eu?.posseId || !m || !miraNoMapa(m) || (eu && comandoDeMovimento(o.estado(), eu, mirando))) armar(null);
     }
     botoes.forEach((b, i) => {
       if (eu && temFuria(eu) && seletorAte>tick) {
@@ -288,11 +315,11 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       const m = lista[i];
       b.botao.hidden = !m;
       if (!m || !eu) return;
-      const acao = posto(m, eu);
+      const acao = eu.posseId ? undefined : posto(m, eu);
       const semServo = acao === null;
       const trocar = acao === 'trocar';
       if (mirando === i && (semServo || trocar)) armar(null);
-      const alternativo = eu.posseId && i === 0 ? 'Próxima invocação' : comandoDeMovimento(o.estado(),eu,i) ?? '';
+      const alternativo = eu.posseId ? (i === 0 ? 'Próxima invocação' : 'Voltar ao corpo') : comandoDeMovimento(o.estado(),eu,i) ?? '';
       const bombas = alternativo === 'Detonar' ? cargasDaRetorta(o.estado(),eu).total : alternativo === 'Implodir' ? nucleosAtivos(o.estado(),eu).length : 0;
       const preparo = alternativo === 'Beber' ? eu.retorta?.preparo : undefined;
       const dose = preparo && receita(preparo);
@@ -312,8 +339,14 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         b.resta.className = 'resta';
         const icone = preparo || bombas ? desenhoDaRetorta(preparo ?? { a:alternativo === 'Implodir' ? 'eter' : 'fulminato' },alternativo) : gravura(m);
         b.botao.replaceChildren(icone,b.resta);
-        if (alquimista(eu)) b.botao.dataset.legenda = alternativo || ['Propulsão','Deslizar','Saltar'][i] || '';
-        else delete b.botao.dataset.legenda;
+        if (eu.posseId) {
+          b.botao.dataset.legenda = i === 0 ? 'Alternar' : 'Voltar';
+          b.botao.style.setProperty('--reagente', '#ecd9ff');
+        } else if (alquimista(eu)) b.botao.dataset.legenda = alternativo || ['Propulsão','Deslizar','Saltar'][i] || '';
+        else {
+          delete b.botao.dataset.legenda;
+          b.botao.style.removeProperty('--reagente');
+        }
         b.botao.dataset.retorta = alternativo;
         if (o.teclas) {
           b.tecla = document.createElement('span');
@@ -326,6 +359,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
           : trocar ? `${nomeDoMovimento(m)} · ${t('movimento.posto.trocarAgora')}`
           : dose ? 'Beber ' + dose.nome + ' · ' + descricaoCuraAoBeber(o.ctx, eu, preparo.a) + ' ' + dose.beber
           : alternativo === 'Cancelar' ? 'Descarta o preparo e usa Propulsão se estiver disponível.' : alternativo === 'Implodir' ? 'Antecipa a implosão dos seus campos de Éter.' : alternativo || `${nomeDoMovimento(m)}: ${textoDoMovimento(m)}`;
+        if (!alternativo && m.tipo === 'troca') b.botao.title += ' Toque duas vezes para possuir a invocação.';
         b.botao.setAttribute('aria-description', b.botao.title);
         b.botao.setAttribute('aria-label', alternativo || nomeDoMovimento(m));
       }
@@ -394,6 +428,8 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       return true;
     },
     desligar: () => {
+      cancelarTroca();
+      window.removeEventListener('blur', cancelarTroca);
       window.removeEventListener('blur', soltarCorda);
       document.removeEventListener('visibilitychange', soltarCorda);
       soltarCorda();
