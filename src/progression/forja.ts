@@ -7,6 +7,7 @@
 // `fundir`: o troféu elemental de um chefe entra numa peça equipável escolhida da mochila (progression/fusao-elemental.ts).
 
 import type { ContextoSimulacao } from '../core/contexto';
+import { concluirTrabalho } from './profissoes';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { Leitor } from '../core/validar';
@@ -144,5 +145,6 @@ export function forjar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
   }
   for (const x of r.entrada) gastar(e, x.item, x.qtd);
   bolsa.ouro -= r.ouro;
+  if (r.oficio === 'ferreiro' || r.saida.tipo === 'ascender' || r.id === 'anel_do_eco') concluirTrabalho(bolsa, 'ferraria', r.id, r.grau);
   saida.push({ t: 'forjou', tick: estado.tick, id: e.id, receita: r.id, itemId });
 }

@@ -7,6 +7,7 @@
 
 import { ehElemento, type Elemento } from '../combat/elementos';
 import type { ContextoSimulacao } from '../core/contexto';
+import { concluirTrabalho } from './profissoes';
 import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { aleatorio, inteiro, type EstadoRng } from '../core/rng';
@@ -192,6 +193,7 @@ export function forjarMolde(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
   if (m.molde.runa) gastarItem(e, `runa_${m.molde.runa}`, 1);
   gastarItem(e, `${PREFIXO_RECEITA}${m.molde.id}`, 1);
   bolsa.ouro -= m.molde.ouro;
+  concluirTrabalho(bolsa, 'ferraria', m.molde.id, m.molde.grau);
   saida.push({ t: 'forjou', tick: estado.tick, id: e.id, receita: m.molde.id, itemId: m.resultado });
   return true;
 }

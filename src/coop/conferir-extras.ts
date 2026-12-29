@@ -8,6 +8,7 @@ import { ferir, ticksDeFerida } from '../progression/feridas';
 import { fundivel } from '../progression/alquimia';
 import { PRECISAO_MANA } from '../combat/mana';
 import { receitasPocoes } from '../progression/receitas-pocao';
+import { lerProfissoes } from '../progression/profissoes';
 import { definicaoDe } from '../combat/compilar-habilidade';
 import { levaRuna, idDoEncaixe } from '../combat/encaixe-runa';
 import { ehPonta } from '../combat/runas';
@@ -120,6 +121,8 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
       if (restante && conhece(id) && fundivel(ctx, id)) ferir(bolsa, id, restante);
     }
   }
+  const trabalhos = lerProfissoes(b.profissoes);
+  if (trabalhos) bolsa.profissoes = trabalhos;
   if (Array.isArray(b.receitasPocao)) {
     const ids = new Set(b.receitasPocao);
     const aprendidas = [...receitasPocoes.values()].filter((r) => !r.inicial && ids.has(r.itemId) && ctx.conteudo.itens.has(r.itemId));

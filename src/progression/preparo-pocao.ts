@@ -1,4 +1,5 @@
 import type { ContextoSimulacao } from '../core/contexto';
+import { concluirTrabalho } from './profissoes';
 import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao, MotivoItem } from '../core/eventos-simulacao';
 import { vivo, type Entidade } from '../entities/entidade';
@@ -14,6 +15,7 @@ export function prepararPocao(estado: EstadoJogo, e: Entidade, ctx: ContextoSimu
     return;
   }
   if (preparar(estado, e, ctx, itemId, receita.ingredientes, 1, saida)) {
+    if (e.bolsa) concluirTrabalho(e.bolsa, 'pocoes', itemId, receita.inicial ? 1 : Math.min(5, receita.ingredientes.length + 1));
     saida.push({ t: 'pocaoPreparada', tick: estado.tick, id: e.id, itemId });
   }
 }

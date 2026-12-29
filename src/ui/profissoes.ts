@@ -1,0 +1,34 @@
+import type { Bolsa } from '../entities/entidade';
+import { maestria, profissoesDisponiveis } from '../progression/profissoes';
+import { acao, elemento as el } from './menu-acessivel';
+import './profissoes.css';
+
+const titulos = ['Inexperiente', 'I · Aprendiz', 'II · Artesão', 'III · Especialista', 'IV · Mestre', 'V · Grão-Mestre'];
+const nomes = { ferraria: 'Ferraria', pocoes: 'Preparo de poções', transmutacao: 'Transmutação' };
+const dicas = {
+  ferraria: 'Vá à ferraria da vila. Fabrique equipamentos, use moldes ou faça fusões elementais.',
+  pocoes: 'Reúna três ervas curativas e prepare uma poção de vida fora de combate.',
+  transmutacao: 'Combine habilidades e materiais. Conclua o estudo e alcance 100% de compreensão para ganhar mais experiência.',
+};
+
+export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void, magias: () => void) {
+  const livro = el('section', 'livro-profissoes');
+  livro.append(el('h3', 'subtitulo-modal', 'Profissões'), el('p', 'detalhe-item', 'O primeiro trabalho abre o nível 1. Variar receitas acelera o aprendizado. Cada ofício evolui até o nível 100.'));
+  const grade = el('div', 'oficios-filo');
+  for (const p of profissoesDisponiveis) {
+    const m = maestria(b, p);
+    const card = el('article', 'oficio-filo');
+    const titulo = nomes[p];
+    const progresso = el('progress');
+    progresso.setAttribute('aria-label', 'Progresso em ' + titulo);
+    progresso.max = m.proximo ? m.proximo - m.inicio : 1;
+    progresso.value = m.proximo ? m.xp - m.inicio : m.nivel ? 1 : 0;
+    card.append(el('h4', '', titulo), el('strong', '', (titulos[m.grau] ?? '') + ' · Nível ' + String(m.nivel)), progresso,
+      el('span', 'detalhe-item', m.proximo ? String(m.xp - m.inicio) + ' / ' + String(progresso.max) + ' XP' : m.nivel ? 'Maestria máxima' : 'Primeiro trabalho pendente'),
+      el('p','', dicas[p]));
+    if (p !== 'ferraria') card.append(acao(p === 'pocoes' ? 'Preparar poções' : 'Transmutar', 'oficio-' + p, p === 'pocoes' ? pocoes : magias));
+    grade.append(card);
+  }
+  livro.append(grade);
+  pai.append(livro);
+}
