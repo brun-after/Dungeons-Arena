@@ -28,6 +28,19 @@ function cena() {
 }
 
 describe('Bigorna', () => {
+  it('corrige uma têmpera manual sem cobrar pela falha', () => {
+    const { s, j, b, out } = cena();
+    const criar = () => trabalharMetal(s, ctx, j, { obra: 'F01', base: null, manual: true }, out);
+    s.rng.a = -1;
+    s.rng.b = s.rng.d = 0;
+    expect(criar()).toBe(false);
+    expect(b.ouro).toBe(100);
+    expect(b.mochila).toHaveLength(2);
+    expect(b.profissoes?.ferraria).toBeUndefined();
+    expect(criar()).toBe(true);
+    expect(b.ouro).toBe(65);
+    expect(b.ajusteMetal).toBeUndefined();
+  });
   it('libera o poder da espada comum só no grau V e impede ignorar a recarga trocando de item', () => {
     const { s, j, b, out } = cena();
     j.interacao = null;

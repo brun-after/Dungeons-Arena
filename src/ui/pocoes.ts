@@ -1,3 +1,4 @@
+import { mesaDePocoes } from './experimento';
 import oficios from '../data/profissoes.json';
 import { maestria } from '../progression/profissoes';
 import { elixires, SEIVA_SAGRADA } from '../progression/elixires';
@@ -89,6 +90,7 @@ const alvos: Record<string, string> = { proprio: 'Uso próprio', aliados: 'Aliad
 export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade | undefined, bus: Barramento<EventosDaSimulacao> | undefined, atualizar: () => void) {
   type Aba = 'Magias' | 'Poções' | 'Portais';
   const podePreparar = ctx.modo.comandosDeRede.includes('prepararPocao');
+  const experimentar = mesaDePocoes();
   let aba: Aba | null = null;
   const escolher = () => { aba = null; retorno = null; quantidade = 1; filtro = ''; mostrar = ''; };
   let quantidade = 1;
@@ -187,11 +189,12 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
       barra.append(b);
     }
     barra.append(el('strong', 'total-receitas', `${aprendidas.length}/${todas.length} receitas`));
-    pai.append(barra, lista);
     const tentar = acompanhar((cmd) => {
       if (cmd.t === 'usarItem') usar(cmd);
       else preparar(cmd);
     });
+    if (podePreparar) experimentar(pai, bolsa, ctx, quantidades, tentar);
+    pai.append(barra, lista);
     for (const r of todas) {
       const item = ctx.conteudo.itens.get(r.itemId);
       const entrada = bolsa.mochila.find((i) => i.itemId === r.itemId);
