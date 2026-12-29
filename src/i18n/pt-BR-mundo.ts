@@ -140,7 +140,7 @@ export const textosMundo = {
   'mundo.selecao.escolher': 'Escolher {nome}',
   'mundo.selecao.criarNo': 'Criar personagem no espaço {n}',
   'mundo.selecao.arrastar': 'Arraste um personagem para trocar de espaço.',
-  'mundo.selecao.atalho': 'Arraste ou use Alt + ← e Alt + → para mover.',
+  'mundo.selecao.atalho': 'Arraste ou use Alt + seta para a esquerda ou direita para mover.',
   'mundo.selecao.movido': 'Personagem movido para o espaço {n}.',
   'mundo.selecao.ordemTemporaria': 'Não foi possível salvar a ordem neste aparelho.',
   'mundo.renomear': 'Renomear',
