@@ -106,7 +106,7 @@ export function reacoesDasVestes(s: EstadoJogo, ctx: ContextoSimulacao, out: Eve
       const j = buscarEntidade(s, ev.porId);
       const grau = grauDoSelo(j?.bolsa?.equipamento.anel?.itemId, 4);
       if (!j || !grau || !vivo(j)) continue;
-      out.push({ t: 'poderItem', tick: s.tick, id: j.id, familia: 4, x: ev.x, y: ev.y, pontos: [{ x: j.x, y: j.y }] });
+      out.push({ t: 'poderItem', tick: s.tick, id: j.id, familia: 4, x: ev.x ?? j.x, y: ev.y ?? j.y, pontos: [{ x: j.x, y: j.y }] });
       if (grau > 1) aplicarEfeito(s, ctx, j, construirEfeito('escudo', { valor: 4, duracaoMs: 2500 }), j, null, out);
     }
   }
