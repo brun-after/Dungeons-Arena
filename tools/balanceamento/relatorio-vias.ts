@@ -40,7 +40,7 @@ export function relatorio(amostras: Amostra[], registrar: boolean) {
   const linhas = [
     '# Balanceamento de estilos e híbridos',
     '',
-    'Comparação com o combate anterior aos ajustes (c528cba9), usando as mesmas fichas, ações e sementes. Para o Alquimista, cada via ou dupla é comparada com a que ocupava a mesma posição antes da mudança de classe. Rode `npm run balancear:vias -- --registrar` para atualizar.',
+    'Comparação com o combate anterior aos ajustes (c528cba9), usando as mesmas ações e sementes. As fichas usam 3 pontos por nível. Para preservar um estilo puro, o simulador prioriza gastar o máximo possível sem ativar uma dupla e mantém o restante livre. Para o Alquimista, cada via ou dupla é comparada com a que ocupava a mesma posição antes da mudança de classe. Rode `npm run balancear:vias -- --registrar` para atualizar.',
     '',
     'São 35 estilos e 70 pares. Cada estilo joga 24 encontros. Cada híbrido joga 48, com cada uma das vias na liderança em metade deles. A simulação usa o equipamento inicial, ranks pelo nível e a primeira escolha de evolução. As variantes ficam ligadas nas habilidades da barra. O bot aciona a técnica, libera cargas, grava páginas e usa a dupla quando disponível.',
     '',

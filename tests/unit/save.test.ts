@@ -71,13 +71,13 @@ describe('crédito da antiga faixa de 2 pontos por nível', () => {
     }
     const b = lido.registro.estado.entidades[0]?.bolsa;
     if (!b) throw new Error('bolsa');
-    b.atributosBase.vontade += extra;
+    b.atributosBase.destreza += extra;
     b.pontosAtributo -= extra;
     const volta = importarRegistro(exportarRegistro(lido.registro), 2);
     if (!volta.ok) throw new Error(volta.erro);
     expect(volta.registro.estado.entidades[0]?.bolsa).toEqual(b);
     expect(j.bolsa?.pontosAtributo).toBe(livres);
-    expect(b.atributosBase.vontade).toBe(bolsa.atributosBase.vontade + extra);
+    expect(b.atributosBase.destreza).toBe(bolsa.atributosBase.destreza + extra);
   });
 
   it('dá 70 pontos livres mesmo com os 227 já investidos em qualquer classe', () => {
@@ -85,8 +85,9 @@ describe('crédito da antiga faixa de 2 pontos por nível', () => {
       const j = criarJogador(classe, 'j1', 1, 1, ctx.balance);
       if (!j.bolsa) throw new Error('bolsa');
       j.nivel = 100;
-      j.bolsa.atributosBase.vontade += 120;
-      j.bolsa.atributosBase.constituicao += 107;
+      j.bolsa.atributosBase.vontade += 80;
+      j.bolsa.atributosBase.constituicao += 80;
+      j.bolsa.atributosBase.destreza += 67;
       const r = registro(1, estadoJogado(0));
       r.estado.entidades[0] = j;
       const lido = lerRegistro(r);
