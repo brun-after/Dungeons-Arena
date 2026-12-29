@@ -1,5 +1,5 @@
 import { emViagem } from '../posto-dos-mortos';
-import { dentroDoAcampamento } from '../../mundo/selos';
+import { ataqueAutomaticoPausado } from '../pausa-automatica';
 // Andar até o círculo escolhido (06/12/2026, D-215). Com o círculo do Alquimista como alvo e o básico automático
 // ligado, quem está fora do alcance do básico anda até ter o centro dele no alcance; lá, o automático
 // (combat/acao.ts > processarAutoAtaque) joga o frasco. Como o seguir alvo (combat/seguir-alvo.ts), o direcional e o
@@ -36,7 +36,7 @@ export function processarRumoAoCirculo(estado: EstadoJogo, ctx: ContextoSimulaca
   for (const e of estado.entidades) {
     const a = e.alquimia;
     if (!a || emViagem(e, estado.tick) || (a.alvoCirculo === undefined && a.rumoCirculo === undefined)) continue;
-    const c = vivo(e) && e.autoAtaque && !(ctx.modo.acampamento && dentroDoAcampamento(estado, e)) ? circuloMirado(estado, ctx, e) : undefined;
+    const c = vivo(e) && e.autoAtaque && !ataqueAutomaticoPausado(estado, ctx, e) ? circuloMirado(estado, ctx, e) : undefined;
     const hab = c ? habilidadeDoAtor(ctx, e, e.ataqueBasico, estado.tick) : undefined;
     if (!c || !hab || a.rumoCanceladoDe === c.id) {
       largar(e);

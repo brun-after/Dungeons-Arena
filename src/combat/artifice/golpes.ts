@@ -1,4 +1,5 @@
 import { fatorMaestria } from '../../progression/maestria-classe';
+import { ocultoNaSaida } from '../pausa-automatica';
 // Marco 63 (23/12/2026, D-239): os golpes da tecnomagia. Eles são habilidades internas do motor de sempre; aqui fica o
 // que elas têm a mais (`tec`, em data/artifice.json): o básico que a peça ou a máquina troca, a força pela ficha do
 // Artífice, as cargas, as séries, as zonas e o que acontece ao lançar e ao acertar. Puro.
@@ -404,7 +405,7 @@ export function aoAcertarTecnomagia(estado: EstadoJogo, ctx: ContextoSimulacao, 
 
 /** O alvo que o golpe solto (o pulso, a serra, a torre) procura: o inimigo mais perto no alcance. */
 export function alvosPerto(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, raio: number): Entidade[] {
-  return vizinhosDe(estado, e.x, e.y, raio).filter((o) => vivo(o) && podeFerir(e, o, ctx.modo) && o.invisivelAteTick <= estado.tick && chebyshev(celulaOcupada(e), celulaOcupada(o)) <= raio)
+  return vizinhosDe(estado, e.x, e.y, raio).filter((o) => vivo(o) && podeFerir(e, o, ctx.modo) && !ocultoNaSaida(estado, o) && o.invisivelAteTick <= estado.tick && chebyshev(celulaOcupada(e), celulaOcupada(o)) <= raio)
     .sort((a, b) => Math.hypot(a.px - e.px, a.py - e.py) - Math.hypot(b.px - e.px, b.py - e.py) || (a.id < b.id ? -1 : 1));
 }
 

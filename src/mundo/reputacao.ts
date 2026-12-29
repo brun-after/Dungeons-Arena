@@ -6,11 +6,13 @@ import { distanciasDasCidades } from './viagem-cidade';
 import { territorioDoLugar, type Reino } from './reino';
 
 export const DIAS_DE_PASSE = 365;
+export const AJUDAS_POR_PONTO = 10;
 type Mundo = ContextoSimulacao['balance']['mundo'];
 
 export interface EntradaVila {
   regiao: string;
   missoes: number;
+  ajudas?: number;
   penalidades: number;
   ouro: number;
   passeAte: number;
@@ -53,8 +55,10 @@ export function entradaVila(reino: Reino, regiao: string, ficha: FichaDoMundo, a
   const passeAte = ate > agora ? ate : 0;
   const { ouroInicial, descontoPorMissao } = mundo.entradaVilas;
   const livre = regiao === reino.inicio || passeAte || visita === regiao;
-  const ouro = livre ? 0 : Math.max(0, ouroInicial - (missoes - penalidades) * descontoPorMissao);
-  return { regiao, missoes, penalidades, ouro, passeAte, visita: visita === regiao };
+  const ajudas = ficha.ajudasNpc?.[regiao] ?? 0;
+  const desconto = Math.floor(ajudas * descontoPorMissao / AJUDAS_POR_PONTO);
+  const ouro = livre ? 0 : Math.max(0, ouroInicial - (missoes - penalidades) * descontoPorMissao - desconto);
+  return { regiao, missoes, ...(ajudas && { ajudas }), penalidades, ouro, passeAte, visita: visita === regiao };
 }
 
 /** Objetivos localizados beneficiam a região do alvo. Os demais ficam com quem fez o pedido. */

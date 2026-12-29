@@ -399,6 +399,7 @@ export function abrirMapa(reino: Reino, lugar: string, historico: HistoricoMapa,
 export function textoDoAviso(a: AvisoDoMundo): string | null {
   switch (a.tipo) {
     case 'perdaReputacao': return 'NPC morto em ' + a.regiao + ' · −1 reputação' + (a.vila ? ' em ' + a.vila : '');
+    case 'ajudaNpc': return 'Ajuda em combate · +' + a.pontos.toLocaleString('pt-BR') + ' de reputação em ' + a.vila;
     case 'encontroMissao': return `${a.nome} pede ajuda em ${a.regiao}. Há ${a.vagas} vaga(s) até ${new Date(a.ate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`;
     case 'salvo':
       return t('mundo.salvo');

@@ -57,6 +57,7 @@ import type { FonteDeDano } from './dano';
 import { acaoBloqueada, aplicarEfeito, bonusAtaqueBasico, multiplicadorDanoCausado, REGISTRO_EFEITOS } from './efeitos';
 import { excedeLimite } from './efeitos-fluxo';
 import { deSuporte } from './formas';
+import { encerrarProtecaoDaSaida } from './pausa-automatica';
 import { elementoDoCenario, quebrarEm } from './quebraveis';
 import { celulaOcupada, chebyshev } from './geometria';
 import { aplicarImpacto } from './golpe';
@@ -390,6 +391,7 @@ export function iniciarAcao(
   }
   // Diagnóstico (18/10/2026): registra o custo real, inclusive de ações canceladas depois da cobrança.
   if (manual) registrarAtaqueDaPosse(estado, ctx, ator, manual);
+  if ((ator.bolsa || manual) && !deSuporte(hab) && (hab.politicaAlvo === 'hostil' || hab.politicaAlvo === 'celula' || hab.formulaDano)) encerrarProtecaoDaSaida(estado, ator);
   if (ator.tecno?.maquina) aoIniciarGolpeDaMaquina(estado, ctx, ator, hab.id);
   saida.push({ t: 'acaoIniciada', tick: estado.tick, atorId: ator.id, ...ator.acao, custoMana, custoVida, ...(hab.variacao?.multiplosACada && multiplosDaVez(ator, hab)?.quantidade === 3 && { preparaOrbital: true }) });
   return true;
