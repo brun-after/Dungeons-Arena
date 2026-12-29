@@ -1,18 +1,18 @@
 // Transmutação de até três skills. A compreensão média e a Inteligência determinam o sucesso.
 // 22/12/2026: a fusão é uma habilidade adicional. Refazer uma fórmula já conhecida exige uma runa de
-// transmutação e mantém a melhor raridade. A correção de uma falha só vale para a mesma fórmula.
+// transmutação e mantém a melhor raridade. Só uma falha afeta as habilidades que entraram na receita.
 
 import { aleatorio } from '../core/rng';
 import { ingredienteDaReceita, definicaoDe } from '../combat/compilar-habilidade';
 import { ehElemento, type Elemento } from '../combat/elementos';
 import { achatar, ehFusao, herancaDasFusoes, idDaFusao, materiaisDaReceita, MAX_MATERIAIS_FUSAO, raridadeDaFusao, type RaridadeFusao, type Receita } from '../combat/fusao/receita';
 import type { ContextoSimulacao } from '../core/contexto';
-import { chanceProfissional, concluirTrabalho } from './profissoes';
+import { concluirTrabalho } from './profissoes';
 import type { EventoSimulacao, MotivoHabilidade } from '../core/eventos-simulacao';
 import type { Bolsa, Entidade } from '../entities/entidade';
 import type { EstadoJogo } from '../core/estado';
 import { emCombate } from './buffs';
-import regras from '../data/profissoes.json';
+import { ferir, ticksDeFerida } from './feridas';
 import { recalcularFicha } from './derivados';
 import { ehDeAlgumaClasse } from './habilidades-classe';
 import { ticksDeEstudo } from './habilidades-personagem';
@@ -60,13 +60,6 @@ export function chanceDeFusao(bolsa: Bolsa, partes: readonly string[], inteligen
   const media = partes.reduce((soma, id) => soma + compreensaoDe(bolsa, id), 0) / partes.length;
   const int = Math.max(0, inteligencia);
   return media + (100 - media) * int / (50 + int);
-}
-
-/** O servidor e a bancada usam a mesma composição, inclusive os materiais herdados. */
-export function chanceDoTrabalho(bolsa: Bolsa, partes: readonly string[], inteligencia: number, receita: Receita): number {
-  if (bolsa.correcaoFusao === idDaFusao(receita)) return 100;
-  return Math.max(chanceDeFusao(bolsa, partes, inteligencia),
-    chanceProfissional(bolsa, 'transmutacao', receita.partes.length) || regras.pisoTransmutacao);
 }
 
 /** Os encaixes de runa da mistura (pelo número de partes já achatadas). */
@@ -137,7 +130,7 @@ function gastar(bolsa: Bolsa, invId: string): void {
   if (item.qtd <= 0) bolsa.mochila = bolsa.mochila.filter((i) => i !== item);
 }
 
-/** A falha preserva os ingredientes, o progresso e a barra. */
+/** A tentativa gasta as runas. Só o sucesso consome os materiais novos. */
 export function fundir(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, pedido: PedidoDeFusao, saida: EventoSimulacao[]): boolean {
   const tick = estado.tick;
   const bolsa = e.bolsa;
@@ -150,18 +143,21 @@ export function fundir(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, 
   if (emCombate(estado, ctx, e)) return recusar('em_combate');
   const m = montarFusao(ctx, bolsa, pedido);
   if (typeof m === 'string') return recusar(m);
-  const chance = chanceDoTrabalho(bolsa, pedido.partes, e.atributos.inteligencia, m.receita);
+  const chance = chanceDeFusao(bolsa, pedido.partes, e.atributos.inteligencia);
+  const sucesso = chance >= 100 || aleatorio(estado.rng) * 100 < chance;
+  for (const invId of m.runasInv) gastar(bolsa, invId);
+  if (m.runaTransmutacaoInv !== null) gastar(bolsa, m.runaTransmutacaoInv);
+  // D-198: o nível de raridade, sorteado pela Inteligência; refazendo a fórmula, fica o melhor dos dois.
+  // D-198: cada tentativa anterior da mesma fórmula sobe a chance do 2º e do 1º nível.
   const formula = idDaFusao(m.receita);
-  if (chance < 100 && aleatorio(estado.rng) * 100 >= chance) {
-    bolsa.correcaoFusao = formula;
+  const tentativas = tentativasDaFormula(bolsa, formula);
+  (bolsa.tentativasFusao ??= {})[formula] = tentativas + 1;
+  if (!sucesso) {
+    for (const p of pedido.partes) ferir(bolsa, p, ticksDeFerida(ctx));
+    recalcularFicha(e, ctx);
     saida.push({ t: 'fusaoFalhou', tick, id: e.id });
     return true;
   }
-  delete bolsa.correcaoFusao;
-  const tentativas = tentativasDaFormula(bolsa, formula);
-  (bolsa.tentativasFusao ??= {})[formula] = tentativas + 1;
-  for (const invId of m.runasInv) gastar(bolsa, invId);
-  if (m.runaTransmutacaoInv !== null) gastar(bolsa, m.runaTransmutacaoInv);
   for (const invId of m.materiaisInv) gastar(bolsa, invId);
   concluirTrabalho(bolsa, 'transmutacao', formula, m.receita.partes.length, true);
   const sorteado = sortearRaridade(estado.rng, chancesDeRaridade(ctx.balance.alquimia, e.atributos, tentativas));

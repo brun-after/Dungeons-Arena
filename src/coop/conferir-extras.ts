@@ -98,7 +98,6 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
       if (conhece(id) && typeof via === 'string' && Object.hasOwn(TECNICAS, via)) (bolsa.variantes ??= {})[id] = via;
     }
   }
-  if (typeof b.correcaoFusao === 'string' && b.correcaoFusao.length <= 1024 && formulaDaFusao(b.correcaoFusao) === b.correcaoFusao) bolsa.correcaoFusao = b.correcaoFusao;
   if (Array.isArray(b.paginas)) bolsa.paginas = b.paginas.filter((id): id is string => typeof id === 'string' && conhece(id)).slice(0, 3);
   if (ehObjeto(b.compreensao)) {
     const compreensao: Record<string, number> = {};
