@@ -38,7 +38,7 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
       return true;
     } });
   });
-  bus.on('seloMaestria', ev => seloMaestria(diretor.cena(), ev, pos));
+  bus.on('seloMaestria', ev => { seloMaestria(diretor.cena(), ev, pos); });
   bus.on('variacaoDeArma', ev => {
     const c = diretor.cena();
     if (ev.variacao === 'giro') {

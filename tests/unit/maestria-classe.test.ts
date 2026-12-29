@@ -31,7 +31,7 @@ function montar(id = 'redemoinho', nivel = 100) {
   const s = criarEstado({ semente: 7, faseId: ctx.fase.id });
   s.entidades.push(e);
   const out: EventoSimulacao[] = [];
-  const usar = () => simular(s, ctx, [{ tick: s.tick, entidadeId: e.id, cmd: { t: 'usarHabilidade', id } }], out, DT_MS);
+  const usar = () => { simular(s, ctx, [{ tick: s.tick, entidadeId: e.id, cmd: { t: 'usarHabilidade', id } }], out, DT_MS); };
   return { e, s, c, out, usar };
 }
 

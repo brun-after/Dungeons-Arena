@@ -31,7 +31,7 @@ test('maestria no grimório permite escolher e trocar gratuitamente', async ({ p
   const painel = cartao.locator('.maestria-classe');
   await expect(painel).toContainText('Furacão de Aço');
   await expect(painel).toContainText('+100%');
-  const botao = (marco: number, n: number) => painel.locator('[data-chave="maestria-redemoinho-' + marco + '-' + n + '"]');
+  const botao = (marco: number, n: number) => painel.locator('[data-chave="maestria-redemoinho-' + String(marco) + '-' + String(n) + '"]');
   for (const [marco, n] of [[80, 3], [40, 1], [60, 2], [40, 2]] as const) {
     await botao(marco, n).click();
     await expect(botao(marco, n)).toHaveAttribute('aria-pressed', 'true');
