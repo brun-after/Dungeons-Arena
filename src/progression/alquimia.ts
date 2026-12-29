@@ -159,8 +159,10 @@ export function fundir(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, 
     return true;
   }
   for (const invId of m.materiaisInv) gastar(bolsa, invId);
-  concluirTrabalho(bolsa, 'transmutacao', formula, m.receita.partes.length, true);
+  const registro = (bolsa.caderno ??= {})[formula] ??= {};
+  concluirTrabalho(bolsa, 'transmutacao', formula, m.receita.partes.length, !registro.registrada);
   const sorteado = sortearRaridade(estado.rng, chancesDeRaridade(ctx.balance.alquimia, e.atributos, tentativas));
+  if (pedido.partes.every(p => !ehFusao(p)) && (!registro.propria || sorteado < registro.propria)) registro.propria = sorteado;
   const antes: RaridadeFusao | null = m.existente ? raridadeDaFusao(m.existente) : null;
   const raridade = antes === null ? sorteado : (Math.min(antes, sorteado) as RaridadeFusao);
   const id = idDaFusao({ ...m.receita, raridade });

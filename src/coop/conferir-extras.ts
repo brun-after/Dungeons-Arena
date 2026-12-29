@@ -98,6 +98,15 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
       if (conhece(id) && typeof via === 'string' && Object.hasOwn(TECNICAS, via)) (bolsa.variantes ??= {})[id] = via;
     }
   }
+  if (ehObjeto(b.caderno)) {
+    for (const [f, r] of Object.entries(b.caderno)) {
+      if (f.length > 320 || !ehObjeto(r) || formulaDaFusao(f) !== f || !definicaoDe(ctx, f)) continue;
+      const propria = r.propria === 1 || r.propria === 2 || r.propria === 3 ? r.propria : undefined;
+      if (propria || r.registrada === true || r.lida === true) (bolsa.caderno ??= {})[f] = {
+        ...(propria && { propria }), ...(r.registrada === true && { registrada: true }), ...(r.lida === true && { lida: true }),
+      };
+    }
+  }
   if (Array.isArray(b.paginas)) bolsa.paginas = b.paginas.filter((id): id is string => typeof id === 'string' && conhece(id)).slice(0, 3);
   if (ehObjeto(b.compreensao)) {
     const compreensao: Record<string, number> = {};

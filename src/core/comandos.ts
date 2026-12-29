@@ -84,6 +84,7 @@ export type Comando =
   | { t: 'tecnicaEstilo'; acao: import('../progression/tecnicas').AcaoTecnica; habilidade?: string }
   | { t: 'escolherRuna'; habilidade: string; runa: 'fisico' | Elemento | null }
   /** O primeiro material mantém a leitura dos pedidos antigos. A runa de repetição tem encaixe próprio. */
+  | { t: 'publicar'; id: string; edicao: 'livro' | 'receita' }
   | { t: 'fundir'; partes: string[]; runas: string[]; material: string | null; materiais?: readonly string[]; runaTransmutacao?: string | null }
   /** Marco 51 (21/11/2026, D-197): no ferreiro, a receita (invId) transforma a peça base (invId), às vezes com a segunda. */
   | { t: 'forjarMolde'; receita: string; base: string; segunda: string | null }
@@ -147,7 +148,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'atualizarSistema',
   'escolherFormas',
   'escolherRuna', 'tecnicaEstilo',
-  'fundir',
+  'publicar', 'fundir',
   'prepararPocao',
   'criarPortais',
   'forjarMolde',
