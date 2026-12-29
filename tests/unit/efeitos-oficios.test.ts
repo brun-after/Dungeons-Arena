@@ -1,11 +1,13 @@
+import { arteDaObra } from '../../src/ui/arte-oficios';
+import dados from '../../src/data/obras-forja.json';
 import { expect, it } from 'vitest';
-import { desenharPoder } from '../../src/render/efeitos-oficios';
+import { desenharPoder, assinaturasDaForja } from '../../src/render/efeitos-oficios';
 import type { Emissao } from '../../src/render/presets-particula';
 
 it('distingue as assinaturas e limita o custo de cada ativação mesmo com trilhas extensas', () => {
   const pontos = Array.from({length:48},(_,i) => ({x:i+1,y:1}));
   const vistos = new Set<string>();
-  for (const familia of [...Array.from({length:16},(_,i) => i),19,45,48,51,57,59,103,110]) {
+  for (const familia of assinaturasDaForja) {
     for (const [limite, reduzido, max] of [[0,false,0],[150,false,10],[300,false,40],[300,true,6]] as const) {
       let total = 0;
       const visual: string[] = [];
@@ -21,5 +23,17 @@ it('distingue as assinaturas e limita o custo de cada ativação mesmo com trilh
       if (max === 40) vistos.add(visual.join(','));
     }
   }
-  expect(vistos.size).toBe(24);
+  expect(vistos.size).toBe(116);
+});
+
+it('entrega uma ilustração vetorial por peça e reutiliza o resultado',()=>{
+  const urls=new Set<string>();
+  for (const p of dados.pecas) {
+    const url=arteDaObra(p.id);
+    expect(url).toBe(arteDaObra(p.id));
+    if (!url) throw Error(p.id);
+    expect(decodeURIComponent(url)).toContain('</svg>');
+    urls.add(url);
+  }
+  expect(urls.size).toBe(60);
 });

@@ -98,7 +98,7 @@ export function disparoDaObra(c: Cena, j: Entidade, a: Entidade, ev: Extract<Eve
       m.magias = 0;
       const trilha = linhaAte(j,a);
       agendar(s,j,1000,12,a,0,Math.round((ev.danoEfetivo ?? ev.dano)*0.35),{trilha,obra:'F12'});
-      sinal(s,out,j,12,[a]);
+      sinal(s,out,j,112,[a]);
     }
   }
 }
@@ -108,7 +108,7 @@ export function magiaNoBasico(c: Cena, j: Entidade, a: Entidade, id: string) {
   if (id === 'F09' && (j.recargasItens?.lampada ?? 0)<=s.tick && vivo(a)) {
     (j.recargasItens ??= {}).lampada = s.tick + ticksDe(4000);
     revelarAoRedor(s,ctx,j,a,2,out);
-    sinal(s,out,j,7,[a]);
+    sinal(s,out,j,109,[a]);
     const m=memoria(j);
     if (!m.focos?.includes(a.id) && !desafio(j.bolsa,'F09').concluido) {
       m.focos=[...(m.focos??[]),a.id].slice(-20);
@@ -121,10 +121,11 @@ export function magiaNoBasico(c: Cena, j: Entidade, a: Entidade, id: string) {
     if (avancar(j,'F11') && j.guardia.alternou) agendar(s,j,600,11,a,1,4);
     j.guardia.alternou=!j.guardia.alternou;
     aplicarEfeito(s,ctx,a,construirEfeito('resfriado',{pct:25,duracaoMs:1800}),j,null,out);
-    sinal(s,out,j,11,[a]);
+    sinal(s,out,j,111,[a]);
   }
   if (id === 'F16' && j.guardia?.cortejo === 12 && distancia(a,j)<=9 && usar(j,id,s.tick)) {
     j.guardia.cortejo = 0;
+    sinal(s,out,j,16,[a]);
     if (avancar(j,'F16')) agendar(s,j,600,6,a,1,0,{tipo:'reliquia'});
     const trilha = linhaAte(j,a);
     for (let i=0; i<3; i++) agendar(s,j,200*i,6,a,0,6,{trilha});

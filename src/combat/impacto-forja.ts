@@ -1,3 +1,4 @@
+import { sinal } from './pulsos-forja';
 import { memoria } from './memoria-obra';
 import { ticksDe } from '../core/tempo';
 import { avancar } from '../progression/desafios-oficios';
@@ -40,6 +41,7 @@ export function impactoDaForja(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidad
     if (outro && vivo(outro) && podeFerir(j, outro, ctx.modo) && Math.max(Math.abs(j.x - outro.x), Math.abs(j.y - outro.y)) <= 3) {
       const { x, y } = outro;
       const evoluida=avancar(j,'F01');
+      sinal(s,saida,j,101,[outro]);
       if (evoluida) memoria(j).anteparo={f:5,pontos:[{x,y},{x:j.x,y:j.y}],ate:s.tick+ticksDe(550),cargas:1,lenta:false};
       if (empurrar(s, ctx, outro, j, 1)) anotarDeslocamento(saida, s.tick, outro, x, y, j, 'empurrao', ctx);
     }

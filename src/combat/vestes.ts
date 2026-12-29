@@ -75,6 +75,7 @@ function impacto(s: EstadoJogo, ctx: ContextoSimulacao, ev: Extract<EventoSimula
   if (ev.absorvidoEscudo && obraVestida(ctx, eq.corpo) === 'F40'
     && !j.efeitos.some(f => f.ateTick > s.tick && REGISTRO_EFEITOS[f.tipo].escudo)
     && pronto(j, 'costura', s.tick, 8000)) {
+    sinal(s,out,j,40,[j]);
     if (avancar(j,'F40') && tiroLivre(s,ctx,j,a)) aplicarEfeito(s,ctx,a,construirEfeito('resfriado',{pct:14,duracaoMs:1800}),j,null,out);
     aplicarEfeito(s, ctx, j, construirEfeito('escudo', { valor: Math.max(1, Math.floor(ev.absorvidoEscudo / 2)), duracaoMs: 2000 }), j, null, out);
   }
@@ -87,6 +88,7 @@ function impacto(s: EstadoJogo, ctx: ContextoSimulacao, ev: Extract<EventoSimula
     const { x, y } = a;
     if (empurrar(s, ctx, a, j, 1)) {
       anotarDeslocamento(out, s.tick, a, x, y, j, 'empurrao', ctx);
+      sinal(s,out,j,33,[a]);
       if (avancar(j,'F33')) memoria(j).anteparo={f:4,pontos:[{x,y}],ate:s.tick+ticksDe(1000),cargas:1,lenta:false};
     }
   }
@@ -180,7 +182,7 @@ export function reacoesDasVestes(s: EstadoJogo, ctx: ContextoSimulacao, out: Eve
         if ((obra === 'F13' || obra === 'F29') && pronto(j, obra, s.tick, 8000)) {
           const local = { x: ev.x, y: ev.y };
           const familia = obra === 'F13' ? 6 : 14;
-          sinal(s, out, j, familia, [local]);
+          sinal(s, out, j, obra==='F13'?113:29, [local]);
           agendar(s, j, 0, familia, local, obra === 'F13' ? 1 : 0, 0, { tipo: 'reliquia',obra });
         }
       }

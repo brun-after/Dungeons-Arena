@@ -4,7 +4,11 @@ import type { ContextoSimulacao } from '../../core/contexto';
 import type { Comando } from '../../core/comandos';
 import type { Bolsa } from '../../entities/entidade';
 
+const paineis = new WeakMap<(cmd: Comando) => void, { aberto: boolean; busca: string; id: string }>();
+
 export function painelDeProjetos(pai:HTMLElement,b:Bolsa,ctx:ContextoSimulacao,emitir:(cmd:Comando)=>void) {
+  const estado = paineis.get(emitir) ?? { aberto: false, busca: '', id: '' };
+  paineis.set(emitir, estado);
   const c=b.projetosOficio;
   const meta=c?.meta;
   const atual=meta && objetivo(ctx,b,meta);
@@ -15,6 +19,8 @@ export function painelDeProjetos(pai:HTMLElement,b:Bolsa,ctx:ContextoSimulacao,e
   campo.setAttribute('aria-label','Projeto de profissão');
   const seletor=el('div','filtros-obras');
   const filtro=el('input');
+  caixa.open = estado.aberto;
+  filtro.value = estado.busca;
   filtro.type='search';
   filtro.placeholder='Buscar receita';
   filtro.setAttribute('aria-label','Filtrar projetos');
@@ -22,6 +28,7 @@ export function painelDeProjetos(pai:HTMLElement,b:Bolsa,ctx:ContextoSimulacao,e
   const desenhar=()=>{
     ficha.replaceChildren();
     const id=campo.value;
+    estado.id = id;
     const p=objetivo(ctx,b,id);
     if (!p) { ficha.append(el('p','','Nenhum projeto encontrado.')); return; }
     ficha.append(el('strong','',p.nome),el('small','',p.local));
@@ -37,7 +44,8 @@ export function painelDeProjetos(pai:HTMLElement,b:Bolsa,ctx:ContextoSimulacao,e
     ficha.append(marcar,acao(id===meta?'Parar de acompanhar':'Acompanhar projeto','acompanhar-projeto',()=>{ emitir({t:'caderno',op:'seguir',id}); }));
   };
   const carregar=()=>{
-    const selecao=campo.value || meta;
+    estado.busca = filtro.value;
+    const selecao=campo.value || estado.id || meta;
     campo.replaceChildren();
     const lista=projetos(ctx,b).sort((a,b)=>Number(favorita(b))-Number(favorita(a)));
     const chave=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -54,7 +62,7 @@ export function painelDeProjetos(pai:HTMLElement,b:Bolsa,ctx:ContextoSimulacao,e
   };
   filtro.addEventListener('input',carregar);
   campo.addEventListener('change',desenhar);
-  caixa.addEventListener('toggle',()=>{ if (caixa.open) carregar(); });
+  caixa.addEventListener('toggle',()=>{ if (caixa.isConnected) estado.aberto = caixa.open; if (caixa.open) carregar(); });
   seletor.append(filtro,campo);
   caixa.append(seletor,ficha);
   pai.append(caixa);
