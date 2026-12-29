@@ -35,5 +35,5 @@ export const CICLO_MS: Readonly<Partial<Record<EstadoPersonagem, number>>> = {
  * fera corre com o galope dela. Sem o clipe no modelo, vale o estado de reserva (SEM_PASSO).
  */
 export const CLIPES_DO_MOVIMENTO: Readonly<Partial<Record<EstadoPersonagem, readonly string[]>>> = {
-  correr: ['Sprint_Loop', CLIPES_DA_FERA.correr], saltar: ['Jump_Loop'], voar: ['Swim_Fwd_Loop'], montar: ['Driving_Loop'],
+  correr: ['Sprint_Loop', CLIPES_DA_FERA.correr], saltar: ['Jump_Loop'], voar: ['Voo_Arcano', 'Swim_Fwd_Loop'], montar: ['Driving_Loop'],
 };

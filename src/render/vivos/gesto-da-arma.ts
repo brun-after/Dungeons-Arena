@@ -75,7 +75,7 @@ for (const arma of armaPorBasico.values()) {
   gestosPorForma.set(chave + 'ultima', [clipe, peito+(lancada ? -0.27 : 0.26), braco-0.08, cotovelo-0.21, punho+(arco ? -0.12 : 0.24), recuo-0.17, impacto+0.21]);
 }
 export function gestoDoPedido(p: PedidoVivo) {
-  if (!['guerreiro','arqueiro','mago','necromante','aventureiro','alquimista','tecnoartifice'].includes(p.modelo)) return;
+  if (!['guerreiro','arqueiro','mago','necromante','aventureiro','alquimista','tecnoartifice','skin:mago-guia'].includes(p.modelo)) return;
   const habilidade = p.golpe?.habilidade;
   const basico = habilidade ? armaPorBasico.get(habilidade) : undefined;
   if (habilidade && !basico) return;

@@ -56,6 +56,8 @@ describe('catálogo de skins', () => {
   });
 
   it('cada skin do catálogo abre com o próprio código, e só com ele', () => {
+    expect(skinDoCodigo('MAGO-GUIA-7VL3')?.id).toBe('mago-guia');
+    expect(skinsDaClasse('mago').map(s => s.id)).toEqual(expect.arrayContaining(['mago-guia', 'mago-sombra-rubra']));
     expect(skinDoCodigo('MAGO-SOMBRA-RUBRA-4KR7')?.id).toBe('mago-sombra-rubra');
     expect(skinDoCodigo('mago sombra rubra 4kr7')?.classe).toBe('mago');
     expect(skinDoCodigo(CODIGO)?.classe).toBe('necromante');
@@ -113,6 +115,8 @@ describe('comando skin', () => {
     const c = cena('mago');
     c.tick({ t: 'skin', id: 'mago-sombra-rubra' });
     expect(c.j().skin).toBe('mago-sombra-rubra');
+    c.tick({ t: 'skin', id: 'mago-guia' });
+    expect(c.j().skin).toBe('mago-guia');
     c.tick({ t: 'skin', id: 'necromante-ceifador' });
     expect(c.j().skin ?? null).toBeNull();
   });

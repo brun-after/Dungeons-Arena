@@ -15,7 +15,7 @@ import type { EstadoPersonagem } from '../../src/render/quadros-personagem';
 type Golpe = NonNullable<PedidoVivo['golpe']>;
 const golpe = (o: Partial<Golpe> = {}): Golpe => ({ preparo: null, desdeMs: null, comPreparo: true, variacao: 0, conjuraMs: 500, ...o });
 const MANEJOS: readonly Manejo[] = ['varrer', 'revidar', 'malhar', 'estocar', 'girar', 'lancar', 'conjurar', 'fincar'];
-const ESTILOS = Object.entries(SKINS_VIVAS).map(([id, s]) => [id, s.manejo] as const);
+const ESTILOS = Object.entries(SKINS_VIVAS).flatMap(([id, s]) => s.arma ? [[id, s.manejo] as const] : []);
 const CASOS = ESTILOS.flatMap(([id, estilo]) => MANEJOS.map((m) => [id, m, estilo] as [string, Manejo, EstiloDeManejo]));
 
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -40,12 +40,12 @@ describe('o gesto pela arma', () => {
     for (const estado of ['parado', 'andar', 'correr', 'montar', 'morte'] as const) expect(manejoDaArma(estado, 'espada', golpe())).toBeNull();
   });
 
-  it('toda skin leva o manejo; as formas do Druida e os modelos das classes, não', () => {
+  it('as skins com arma própria usam o manejo e o Guia segue o mago', () => {
     vi.stubGlobal('location', { search: '' }); // o pedido das classes lê o endereço no servidor de desenvolvimento
     const arco = { arma: 'arco' } as AparenciaEquipada;
     const pedido = (modelo: string) => pedidoVivo('a', modelo, arco, null, 'golpeDisparo', 0, 0.5, 0, golpe({ desdeMs: 10 }));
-    for (const id of Object.keys(SKINS_VIVAS)) expect(pedido(`skin:${id}`).manejo, id).toBe('lancar');
-    for (const modelo of ['forma:urso:orango', 'arqueiro']) expect(pedido(modelo).manejo ?? null, modelo).toBeNull();
+    for (const [id] of ESTILOS) expect(pedido(`skin:${id}`).manejo, id).toBe('lancar');
+    for (const modelo of ['forma:urso:orango', 'arqueiro', 'skin:mago-guia']) expect(pedido(modelo).manejo ?? null, modelo).toBeNull();
   });
 });
 

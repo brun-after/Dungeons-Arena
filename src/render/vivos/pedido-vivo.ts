@@ -8,7 +8,8 @@ import { quimeraEmpunha } from './druida/quimera';
 import type { AparenciaEquipada } from '../../entities/entidade';
 import type { Equipamento3d } from '../adornos';
 import type { EstadoPersonagem } from '../quadros-personagem';
-import type { PedidoVivo } from './palco-vivo';
+import type { PedidoVivo } from './classes-vivas';
+import { GUIA } from './conjuracao-guia';
 import { grauDe } from '../../progression/graus';
 import { pecasDoPedido, realceDe } from './vestes-vivas';
 
@@ -27,13 +28,12 @@ export function pedidoVivo(
   // 06/11/2026: com skin (a chave `skin:<id>`), prevalece a skin: sem peças e sem armas do equipamento (a skin tem a dela).
   // Marco 61 (D-223): o Druida em forma animal também (o equipamento some; os efeitos ficam).
   // 26/12/2026 (D-248): e a quimera do Orango, que é a skin dele na aura dos dois animais.
-  if (modelo.startsWith('skin:') || ehAnimalPuro(modelo) || ehDoOrango(modelo)) {
+  if ((modelo.startsWith('skin:') && modelo !== GUIA) || ehAnimalPuro(modelo) || ehDoOrango(modelo)) {
     // 26/12/2026 (D-252): a arma equipada não aparece, mas muda o jeito de usar a arma da skin.
     const manejo = modelo.startsWith('skin:') ? manejoDaArma(estado, aparencia?.arma, golpe) : undefined;
     return { id, modelo, pecas: {}, estado, tempoMs, fracao, angulo, golpe, arma: null, secundaria: null, manejo };
   }
   // Marco 46 (D-189): cada peça pelo propósito, estilo, marca e grau dela; o realce pelo grau, conjunto e elemento.
-  const realce = realceDe(aparencia, modelo);
   const arma = equipamento?.arma.modelo ? equipamento.arma : null;
   const secundaria = equipamento?.secundaria ?? null;
   const desenhos={...aparencia?.desenhos};
@@ -41,8 +41,17 @@ export function pedidoVivo(
   if (!desenhos.arma_secundaria && aparencia?.secundaria) desenhos.arma_secundaria=aparencia.secundaria==='escudo'?'escudo-medieval':'arma-'+aparencia.secundaria;
   if (!desenhos.arma_principal && arma) {
     const inicial: Record<string,string> = {guerreiro:'espada_curta',arqueiro:'arco_simples',mago:'tomo_aprendiz',necromante:'cajado_aprendiz',aventureiro:'garras',alquimista:'ombreira',tecnoartifice:'nucleo'};
-    if(inicial[modelo]) desenhos.arma_principal='arma-'+inicial[modelo];
+    const padrao = inicial[modelo === GUIA ? 'mago' : modelo];
+    if(padrao) desenhos.arma_principal='arma-'+padrao;
   }
+  if (modelo === GUIA) {
+    const armas: typeof desenhos = {};
+    if (desenhos.arma_principal) armas.arma_principal = desenhos.arma_principal;
+    if (desenhos.arma_secundaria) armas.arma_secundaria = desenhos.arma_secundaria;
+    return { id, modelo, pecas: {}, estado, tempoMs, fracao, angulo, golpe, arma, secundaria,
+      desenhos: armas, acabamentos: aparencia?.acabamentos, grauDoApoio: grauDe(aparencia?.raridadeSecundaria) };
+  }
+  const realce = realceDe(aparencia, modelo);
   // Só no servidor de desenvolvimento: `&vestir=N` veste todas as peças (e as armas) no grau N, para revisar o visual.
   const vestir = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('vestir') ?? Number.NaN) : Number.NaN;
   const forcar = vestir >= 0 && vestir <= 5;
