@@ -32,10 +32,11 @@ export function bonusCadenciaPct(e: Entidade, c: Cadencia): number {
   return Math.min(c.maxPct, Math.max(0, e.nivel - 1) * c.porNivelPct) * multChefe(e, c);
 }
 
-/** O intervalo entre ataques: o do preset dividido pelo bônus do nível, sem descer de `intervaloMinMs`. */
+/** O ritmo próprio dos chefes encurta o intervalo entre inícios, sem alterar conjuração nem recarga. */
 export function intervaloDeAtaqueMs(e: Entidade, intervaloPresetMs: number, c: Cadencia): number {
   const piso = Math.min(c.intervaloMinMs, intervaloPresetMs);
-  return Math.max(piso, (intervaloPresetMs * 100) / (100 + bonusCadenciaPct(e, c)));
+  const base = e.arquetipo === 'boss' ? intervaloPresetMs * c.intervaloChefeMult : intervaloPresetMs;
+  return Math.max(piso, (base * 100) / (100 + bonusCadenciaPct(e, c)));
 }
 
 /** A fração (em %) dos ataques que tentam uma skill: `habilidadeBasePct` mais `habilidadePorNivelPct` por nível. */
