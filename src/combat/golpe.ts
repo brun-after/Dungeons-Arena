@@ -1,3 +1,4 @@
+import { efeitosDeMaestria } from './maestria-classe';
 import { desviarDano } from './artifice/defesa';
 import { aoAcertarTecnomagia, forcaNoAlvo } from './artifice/golpes';
 import { acertoDoMago } from './mago';
@@ -543,6 +544,7 @@ export function aplicarImpacto(
   if (hab.controleVizinho && conjurador && conjurador !== alvo) controleNoVizinho(estado, ctx, conjurador, alvo, hab, origem, mira, saida);
   if (conjurador) {
     if (resposta && conjurador.tatica) { conjurador.tatica.respostaConsumida = true; conjurador.efeitos = conjurador.efeitos.filter((f) => f.tipo !== 'resposta_aparo'); }
+    if (dano > 0 && conjurador.bolsa) efeitosDeMaestria(estado, ctx, conjurador, hab.id, saida, alvo);
     fluxoRestaurador(estado, ctx, conjurador, alvo, cura, saida, hab);
     confirmarImpactoTatico(estado, ctx, conjurador, alvo, hab, impacto.acaoId, cura, disparadas, saida);
   }

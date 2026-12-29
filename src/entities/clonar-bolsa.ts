@@ -9,7 +9,7 @@ export function clonarBolsa(b: Bolsa): Bolsa {
     equipamento: Object.fromEntries(Object.entries(b.equipamento).map(([slot, i]) => [slot, copiarItem(i)])) as Bolsa['equipamento'],
     mochila: b.mochila.map((i) => ({ ...i })),
     conhecidas: b.conhecidas.map((c) => ({
-      ...c, caminhos: [...c.caminhos], ...(c.essencias && { essencias: c.essencias.map(e => ({ ...e })) }),
+      ...c, ...(c.maestria && { maestria: [...c.maestria] }), caminhos: [...c.caminhos], ...(c.essencias && { essencias: c.essencias.map(e => ({ ...e })) }),
     })),
     barra: [...b.barra],
     estudo: b.estudo ? { ...b.estudo } : null,

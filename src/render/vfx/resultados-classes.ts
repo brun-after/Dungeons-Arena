@@ -1,3 +1,4 @@
+import { seloMaestria } from './selo-maestria';
 import { RESPINGO_DA_FERA } from '../../combat/druida/respingo';
 import type { BuscaHabilidade } from '../../combat/habilidades';
 import type { EstadoJogo } from '../../core/estado';
@@ -37,6 +38,7 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
       return true;
     } });
   });
+  bus.on('seloMaestria', ev => seloMaestria(diretor.cena(), ev, pos));
   bus.on('variacaoDeArma', ev => {
     const c = diretor.cena();
     if (ev.variacao === 'giro') {

@@ -1,3 +1,4 @@
+import { escolherMaestria } from '../progression/escolher-maestria';
 import { processarFlechasCravadas } from '../combat/flechas-impacto';
 import { processarUltimatesAlquimicas } from '../combat/alquimista/ultimates';
 import { processarCargasEmprestadas } from '../combat/emprestimos';
@@ -453,6 +454,9 @@ function aplicarComandos(
         break;
       }
       // Marco 14: ranks, caminhos e a barra de habilidades.
+      case 'escolherMaestria':
+        escolherMaestria(estado, ctx, ator, cmd.id, cmd.marco, cmd.opcao, saida);
+        break;
       case 'subirRank':
         subirRank(ator, ctx, cmd.id, cmd.caminho, estado.tick, saida, cmd.invId, cmd.rankEsperado);
         break;

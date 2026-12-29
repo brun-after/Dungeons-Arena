@@ -1,3 +1,5 @@
+import { maestrias } from '../progression/maestria-classe';
+import { efeitosDeMaestria } from './maestria-classe';
 import { posturaAcesa } from './guerreiro/estado';
 import { interceptarAvanco } from './guerreiro/impacto';
 import { ajustarGolpe } from './equilibrio-vias';
@@ -385,6 +387,10 @@ export function aplicarEfeito(
           const antes = estado.entidades.length;
           invocar(estado, ctx, alvo, ef, saida, origem.habilidadeId);
           const servo = estado.entidades[antes];
+          // O primeiro portador também chega aqui. Só depois de criar a horda se aplica a proteção.
+          if (servo && origem.invocadora && maestrias.get(origem.invocadora.id)?.aoInvocar) {
+            efeitosDeMaestria(estado, ctx, alvo, origem.invocadora.id, saida);
+          }
           if (servo && origem.invocadora?.papel === 'invocacao') {
             dispararRessonancias(estado, ctx, alvo, servo, origem.invocadora, saida, 'invocacao');
           }

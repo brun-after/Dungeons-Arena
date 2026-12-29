@@ -1,3 +1,5 @@
+import { efeitosDeMaestria } from '../maestria-classe';
+import { maestriaAtiva, fatorMaestria } from '../../progression/maestria-classe';
 // Marco 63 (23/12/2026, D-239): o ciclo do construto (docs/ARTIFICE.md, "O ciclo"). A tecla da peça segue sempre o mesmo
 // caminho: guardada, ela se veste; no corpo, vai para o chão; plantada, desmonta com um golpe em volta e deixa sucata.
 // Pisar numa plantada veste de novo, sem recarga; um aliado do grupo veste a plantada com E e a mesma tecla devolve.
@@ -53,9 +55,14 @@ export function doGrupo(ctx: Pick<ContextoSimulacao, 'modo'>, dono: Entidade, e:
 }
 
 function novaPeca(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, peca: Peca): PecaMontada {
-  const max = Math.max(1, Math.round((dono.hpMax * regrasDe(ctx).integridadePct * fatorDeDominio(ctx, dono, 'integridadePct')) / 100));
+  const id = skillDaPeca(ctx, peca);
+  const opcoes = maestriaAtiva(ctx, dono, id)?.efeitos;
+  const rClasse = ctx.balance.maestriaClasse;
+  const vida = fatorMaestria(ctx, dono, id) * (opcoes?.includes('integridade') ? 1 + rClasse.integridadePct / 100 : 1);
+  const tempo = opcoes?.includes('duracao') ? 1 + rClasse.duracaoPecaPct / 100 : 1;
+  const max = Math.max(1, Math.round((dono.hpMax * vida * regrasDe(ctx).integridadePct * fatorDeDominio(ctx, dono, 'integridadePct')) / 100));
   const r = runaDoAtor(ctx, dono, skillDaPeca(ctx, peca), estado.tick);
-  const ms = regrasDe(ctx).duracaoPecaMs * (1 + somaDeSintonia(ctx, dono, 'construtoDura', 'pct', estado.tick) / 100);
+  const ms = tempo * regrasDe(ctx).duracaoPecaMs * (1 + somaDeSintonia(ctx, dono, 'construtoDura', 'pct', estado.tick) / 100);
   const corpoTicks = ticksDe(ms), chaoTicks = ticksDe(ms * fatorDeDominio(ctx, dono, 'plantadoDuraPct'));
   return { peca, donoId: dono.id, integridade: max, max, runa: r?.runa ?? 'psiquico', faixa: r?.faixa ?? 0, desdeTick: estado.tick,
     corpoTicks, chaoTicks, maxCorpoTicks: corpoTicks, maxChaoTicks: chaoTicks };
@@ -347,6 +354,7 @@ export function usarConstruto(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
   registrarMana(estado, ator, [custo]);
   if (custo.semMana) delete ator.classeSemMana;
   vestir(estado, ctx, ator, [novaPeca(estado, ctx, ator, peca)], saida, custo.custoMana);
+  efeitosDeMaestria(estado, ctx, ator, id, saida);
   return true;
 }
 

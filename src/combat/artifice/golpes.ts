@@ -1,3 +1,4 @@
+import { fatorMaestria } from '../../progression/maestria-classe';
 // Marco 63 (23/12/2026, D-239): os golpes da tecnomagia. Eles são habilidades internas do motor de sempre; aqui fica o
 // que elas têm a mais (`tec`, em data/artifice.json): o básico que a peça ou a máquina troca, a força pela ficha do
 // Artífice, as cargas, as séries, as zonas e o que acontece ao lançar e ao acertar. Puro.
@@ -24,7 +25,7 @@ import type { Habilidade } from '../habilidades';
 import { chaveDoAtor, habilidadeDoAtor } from '../perfil';
 import { construirEfeito } from '../registro-efeitos';
 import type { Operacoes } from './dados';
-import { avisar, limparUm, soltarSucata } from './construtos';
+import { avisar, limparUm, skillDaPeca, soltarSucata } from './construtos';
 import {
   artificeDe, consertar, daqui, ehArtifice, ehGolpeTecno, ehPlantado, encaixeDe, montagemDe, obraDe, passivaDe, pecaDaSkill, pecasDoDono, pesoDoEstilo, regrasDe, somarCargaTecno, tecnoDe, type EstadoMaquina,
 } from './estado';
@@ -123,7 +124,12 @@ export function fonteDaTecnomagia(estado: EstadoJogo, ctx: ContextoSimulacao, at
   if (op?.comZona && zonasDe(estado, dono).some((z) => z.tipo === op.comZona?.tipo)) mult *= op.comZona.danoPct / 100;
   const foco = ator.tecno?.foco;
   if (op?.cresce && foco) mult *= 1 + (op.cresce.pct * Math.min(op.cresce.max, foco.n)) / 100;
-  return { ...f, id: ator.id, equipe: ator.equipe, multDano: f.multDano * mult, multCura: f.multCura * mult };
+  // 29/12/2026. O disparo interno herda a maestria do dono uma única vez,
+  // mesmo no encaixe. O desmonte já usa a própria skill e a máquina é ultimate.
+  const montada = !m && !peca && ator.tecno?.pecas?.[0];
+  const fator = montada ? fatorMaestria(ctx, dono, skillDaPeca(ctx, montada.peca)) : 1;
+  return { ...f, id: ator.id, equipe: ator.equipe, potencia: f.potencia * fator,
+    multDano: f.multDano * mult * fator, multCura: f.multCura * mult * fator };
 }
 
 /** A força da máquina sem ninguém dentro, em %. */
