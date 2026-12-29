@@ -1,3 +1,4 @@
+import { comandoAceitoEmRede } from '../../src/modos/regras';
 import { describe, expect, it } from 'vitest';
 import { idDaFusao } from '../../src/combat/fusao/receita';
 import { lerComando } from '../../src/arena/protocolo';
@@ -53,6 +54,7 @@ describe('Escrita e leitura no Mundo', () => {
     expect(b.mochila.map(i => [i.itemId, i.ref])).toEqual([['formula_transmutada', formula], ['livro_transmutado', formula]]);
     expect(b.conhecidas.map(h => h.id)).toEqual([...partes, id]);
     expect(b.tentativasFusao).toBeUndefined();
+    expect(comandoAceitoEmRede(ctx.modo, { t: 'publicar', id, edicao: 'livro' })).toBe(true);
     expect(lerComando({ t: 'publicar', id, edicao: 'livro', ouro: 0 })).toEqual({ t: 'publicar', id, edicao: 'livro' });
   });
 
