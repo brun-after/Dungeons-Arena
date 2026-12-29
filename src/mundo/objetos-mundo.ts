@@ -1,3 +1,4 @@
+import { estacaoDaRegiao } from '../progression/estacoes';
 import { DURACAO_RECONSTRUCAO, inicioDaVolta } from '../world/reconstrucao';
 import { povoarFontes, renovarFonte } from './fontes';
 import { PREFIXO_SAQUE_NOTURNO } from './noite';
@@ -51,7 +52,7 @@ export const ITEM_TOCHA = 'tocha';
 export const TIPOS_DO_MUNDO: ReadonlySet<TipoObjeto> = new Set([...SEMPRE_DISPONIVEIS, 'coleta']);
 
 /** Os objetos da região: lojas e NPCs da vila, pedras, portas das estruturas e nós de coleta. */
-export function objetosDoExterior(reino: Reino, exterior: ExteriorGerado): ObjetoNoMundo[] {
+export function objetosDoExterior(reino: Reino, exterior: ExteriorGerado, chegada = exterior.fase.spawns[0]): ObjetoNoMundo[] {
   const objetos: ObjetoNoMundo[] = [];
   const regiao = reino.regioes.find((r) => exterior.fase.id === 'mundo_' + reino.id + '_' + r.id);
   for (const [i, p] of exterior.pontos.entries()) {
@@ -73,6 +74,8 @@ export function objetosDoExterior(reino: Reino, exterior: ExteriorGerado): Objet
       objetos.push(novoObjeto(id, OBJETO_DO_PAPEL[p.papel] ?? 'npc', p.x, p.y, { ref: p.papel }));
     }
   }
+  const numero = regiao && estacaoDaRegiao(regiao.id);
+  if (numero && chegada) objetos.push(novoObjeto('forja-regional', 'poste_tocha', chegada.x, chegada.y, { ref: 'forja:' + String(numero) }));
   // Marco 38: os mercadores errantes começam no início da rota (a sala os faz andar).
   for (const [i, rota] of exterior.rotas.entries()) {
     const c = rota[0];

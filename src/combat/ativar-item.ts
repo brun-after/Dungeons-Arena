@@ -5,7 +5,8 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
 import { podeFerir } from '../modos/relacao';
-import { acaoBloqueada, aplicarEfeito } from './efeitos';
+import { empurrar, livreParaDeslocamento, puxar, reposicionar, terrenoParaDeslocamento } from './efeitos-instantaneos';
+import { acaoBloqueada, aplicarEfeito, anotarDeslocamento, movimentoBloqueado } from './efeitos';
 import { construirEfeito } from './registro-efeitos';
 import { tiroLivre } from './linha-de-tiro';
 import { ativasEquipadas } from '../progression/ativas-equipamento';
@@ -26,7 +27,41 @@ export function ativarItem(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, i
   const marca = f === 1 ? 'resfriado' : f === 2 ? 'eletrizado' : f === 3 ? 'envenenado' : 'sangrando';
   const candidatos = s.entidades.filter(e => e !== j && vivo(e) && dist(j, e) <= 6 && podeFerir(j, e, ctx.modo) && tiroLivre(s, ctx, j, e));
   const pontos: { x: number; y: number }[] = [];
-  if (f === 0) {
+  const x = j.x;
+  const y = j.y;
+  if (f === 19) {
+    if (!alvo || !candidatos.includes(alvo) || dist(j, alvo) > 5) return false;
+    const pesado = alvo.arquetipo === 'boss' || (alvo.giganteAteTick ?? 0) > s.tick;
+    const movido = pesado ? j : alvo;
+    const origem = pesado ? alvo : j;
+    if (movimentoBloqueado(movido, s.tick)) return false;
+    const deX = movido.x;
+    const deY = movido.y;
+    if (!puxar(s, ctx, movido, origem, pesado ? 5 : 2)) return false;
+    anotarDeslocamento(out, s.tick, movido, deX, deY, j, 'puxao', ctx);
+    pontos.push({ x: movido.x, y: movido.y });
+  } else if (f === 48 || f === 51) {
+    if (movimentoBloqueado(j, s.tick) || j.movimentoClasse?.modo) return false;
+    const [dx, dy] = rumos[j.olhando ?? 'S'];
+    const alcance = f === 48 ? 4 : 5;
+    for (let i = 1; i <= alcance; i++) {
+      const p = { x: j.x + dx * i, y: j.y + dy * i };
+      if (!terrenoParaDeslocamento(s, ctx, j, p.x, p.y) || !tiroLivre(s, ctx, j, p, j)) break;
+      if (livreParaDeslocamento(s, ctx, j, p.x, p.y)) pontos.push(p);
+    }
+    const destino = pontos.at(-1);
+    if (!destino) return false;
+    reposicionar(j, destino.x, destino.y);
+    anotarDeslocamento(out, s.tick, j, x, y, j, 'avanco', ctx);
+    if (f === 51) {
+      for (const e of candidatos) {
+        if (!e.ia || e.arquetipo === 'boss' || dist(j, e) > 1 || !tiroLivre(s, ctx, j, e)) continue;
+        const deX = e.x;
+        const deY = e.y;
+        if (empurrar(s, ctx, e, j, 1)) anotarDeslocamento(out, s.tick, e, deX, deY, j, 'empurrao', ctx);
+      }
+    }
+  } else if (f === 0) {
     const [dx, dy]: [number, number] = alvo && candidatos.includes(alvo) ? [Math.sign(alvo.x - j.x), Math.sign(alvo.y - j.y)] : rumos[j.olhando ?? 'S'];
     if (!dx && !dy) return false;
     for (let i = 1; i <= 6; i++) {
@@ -58,6 +93,6 @@ export function ativarItem(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, i
     }
   }
   (j.recargasItens ??= {})[id] = s.tick + ticksDe(poder.recarga);
-  out.push({ t: 'poderItem', tick: s.tick, id: j.id, familia: f, x: j.x, y: j.y, pontos });
+  out.push({ t: 'poderItem', tick: s.tick, id: j.id, familia: f, x, y, pontos });
   return true;
 }

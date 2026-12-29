@@ -4,6 +4,7 @@ import { ticksDe } from '../core/tempo';
 
 /** Consulta rápida sem resolver o catálogo quando o item é simples. */
 export function grauDoSelo(id: string | undefined, familia: number) {
+  if (id?.startsWith('en_')) id = id.slice(id.indexOf('__') + 2);
   if (!id?.startsWith('sig_')) return 0;
   for (let p = 4; p <= 10 && id[p] !== '_'; p += 3) {
     if (Number(id.slice(p, p + 2)) === familia) return Number(id[p + 2]);

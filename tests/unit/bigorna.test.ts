@@ -1,3 +1,6 @@
+import { idEngastado, semEngastes } from '../../src/progression/engaste';
+import { xpDoNivel } from '../../src/progression/profissoes';
+import { bancadaMaisProxima } from '../../src/progression/estacoes';
 import { aplicarEfeito } from '../../src/combat/efeitos';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { reacoesDasVestes } from '../../src/combat/vestes';
@@ -33,6 +36,68 @@ function cena() {
 }
 
 describe('Bigorna', () => {
+  it('mantém os engastes por fora da inscrição nas duas ordens de criação', () => {
+    const { b } = cena();
+    const base = 'couraca_de_obsidiana';
+    const engastada = idEngastado(['couro_de_troll'], base);
+    expect(CONTEUDO.itens.has(engastada)).toBe(true);
+    b.mochila = [{ invId: 'a', itemId: engastada, qtd: 1, ref: null }];
+    const p = plano(b, ctx, { obra: 'selo_0', base: 'a' });
+    if (!p) throw Error();
+    expect(semEngastes(p.item)).toEqual({ base: idInscrito(base, [{ familia: 0, grau: 1 }]), materiais: ['couro_de_troll'] });
+    expect(CONTEUDO.itens.get(p.item)?.inscricoes).toEqual([{ familia: 0, grau: 1 }]);
+  });
+  it('valida localização, grau e base da reforja antes de transacionar', () => {
+    const { s, b, j, out } = cena();
+    const mundo = contexto(faseDeTexto(SALA_ABERTA), undefined, 'mundo');
+    b.ouro = 480;
+    b.mochila = ['cota_malha', 'presa_de_orc', 'pedra_runica'].map((itemId, i) => ({ itemId, invId: 'i' + String(i), qtd: i === 2 ? 4 : 1, ref: null }));
+    const obra = obras.get('F19');
+    if (!obra || !b.mochila[1]) throw Error();
+    b.mochila[1].itemId = obra.ingrediente;
+    const tentar = (base = 'i0') => trabalharMetal(s, mundo, j, { obra: 'F19', base }, out);
+    expect(tentar()).toBe(false);
+    j.interacao = null;
+    const forja = novoObjeto('b', 'poste_tocha', 5, 3, { ref: 'forja:2' });
+    s.objetos.push(forja);
+    expect(tentar()).toBe(false);
+    forja.ref = 'forja:5';
+    expect(bancadaMaisProxima(s, j)?.numero).toBe(5);
+    expect(tentar()).toBe(false);
+    b.profissoes = { ferraria: { pontos: xpDoNivel(40) * 100, trabalhos: { 'obra:f01': 1 } } };
+    expect(tentar('i1')).toBe(false);
+    forja.x = 8;
+    expect(tentar()).toBe(false);
+    forja.x = 5;
+    expect(b.ouro).toBe(480);
+    expect(b.mochila).toHaveLength(3);
+    expect(tentar()).toBe(true);
+    expect(b.ouro).toBe(0);
+    expect(b.mochila).toMatchObject([{ itemId: 'obra_f19' }]);
+  });
+  it('integra as ativas exclusivas de pernas, pés e arma sem atravessar o limite da sala', () => {
+    const { s, b, j, out } = cena();
+    j.interacao = null;
+    j.olhando = 'E';
+    const item = (id: string) => ({ itemId: chaveObra(id), invId: id, ref: null, qtd: 1 });
+    b.equipamento.pernas = item('F48');
+    b.equipamento.pes = item('F51');
+    b.equipamento.arma_principal = item('F19');
+    const g = CONTEUDO.presets.get('goblin');
+    if (!g) throw Error();
+    const a = criarInimigo(g, 'a', 7, 3, ctx.balance);
+    s.entidades.push(a);
+    j.alvoSelecionado = a.id;
+    expect(ativasEquipadas(j, ctx)).toHaveLength(3);
+    expect(ativarItem(s, ctx, j, 'poder_19', out)).toBe(true);
+    expect(a.x).toBe(5);
+    expect(ativarItem(s, ctx, j, 'poder_48', out)).toBe(true);
+    expect(j.x).toBe(7);
+    j.olhando = 'E';
+    expect(ativarItem(s, ctx, j, 'poder_51', out)).toBe(true);
+    expect(j.x).toBe(10);
+    expect(ativarItem(s, ctx, j, 'poder_48', out)).toBe(false);
+  });
   it('cada equipamento do catálogo aceita pelo menos uma gravação funcional', () => {
     const { b } = cena();
     const tipos = new Set<number>();

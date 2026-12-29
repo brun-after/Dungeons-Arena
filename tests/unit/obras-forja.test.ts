@@ -1,9 +1,23 @@
+import { montarLugar } from '../../src/mundo/lugares';
+import { modoPorId } from '../../src/core/conteudo';
 import { describe, expect, it } from 'vitest';
 import dados from '../../src/data/obras-forja.json';
 import reino from '../../src/data/mundo/reino-central.json';
 import { CONTEUDO } from '../apoio/fases';
 
 describe('Catálogo de Filo', () => {
+  it('monta uma estação identificável em cada uma das doze regiões', () => {
+    const mapa = CONTEUDO.reinos.get('reino_central');
+    if (!mapa) throw Error();
+    for (const [i, e] of dados.estacoes.entries()) {
+      const regiao = mapa.regioes.find(r => r.id === e.regiao);
+      if (!regiao) throw Error();
+      const { estado, ctx } = montarLugar(CONTEUDO, mapa, { tipo: 'regiao', regiao }, modoPorId(CONTEUDO, 'mundo'));
+      const estacoes = estado.objetos.filter(o => o.ref === 'forja:' + String(i + 1));
+      expect(estacoes, regiao.id).toHaveLength(1);
+      expect(estacoes[0]).toMatchObject({ ...ctx.fase.spawns[0], tipo: 'poste_tocha' });
+    }
+  }, 60000);
   it('confere estações, materiais e identificadores das 60 peças exclusivas', () => {
     expect(dados.pecas).toHaveLength(60);
     expect(new Set(dados.pecas.map(p => p.nome)).size).toBe(60);

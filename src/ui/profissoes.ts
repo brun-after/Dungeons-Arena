@@ -1,5 +1,12 @@
+import type { ContextoSimulacao } from '../core/contexto';
+import type { EstadoJogo } from '../core/estado';
+import type { Comando } from '../core/comandos';
+import { alcanceDaBigorna, bancadaMaisProxima, nomeDaBase } from '../progression/estacoes';
+import { obrasAtivas } from '../progression/bigorna';
+import { obras } from '../progression/obras-forja';
+import { bigorna } from './forja/bigorna';
 import { seloFerreiro } from './insignia';
-import type { Bolsa } from '../entities/entidade';
+import type { Bolsa, Entidade } from '../entities/entidade';
 import { maestria, profissoesDisponiveis } from '../progression/profissoes';
 import { acao, elemento as el } from './menu-acessivel';
 import './profissoes.css';
@@ -12,7 +19,8 @@ const dicas = {
   transmutacao: 'Combine habilidades e materiais. Conclua o estudo e alcance 100% de compreensão para ganhar mais experiência.',
 };
 
-export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void, magias: () => void, marcar: (valor: boolean) => void) {
+export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void, magias: () => void, marcar: (valor: boolean) => void,
+  local: { ctx: ContextoSimulacao; estado: EstadoJogo | undefined; j: Entidade; emitir: (cmd: Comando) => void }) {
   const livro = el('section', 'livro-profissoes');
   livro.append(el('h3', 'subtitulo-modal', 'Profissões'), el('p', 'detalhe-item', 'O primeiro trabalho abre o nível 1. Variar receitas acelera o aprendizado. Cada ofício evolui até o nível 100.'));
   const grade = el('div', 'oficios-filo');
@@ -46,5 +54,19 @@ export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void
     grade.append(card);
   }
   livro.append(grade);
+  if (local.estado && local.ctx.modo.id === 'mundo') {
+    const perto = bancadaMaisProxima(local.estado, local.j);
+    if (perto) {
+      livro.append(el('h4', '', perto.nome + ' · ' + String(perto.distancia) + ' casas'));
+      livro.append(el('p', '', 'Posição ' + String(perto.x) + ', ' + String(perto.y) + ' · Aproxime-se a até duas casas, fora de combate.'));
+      if (perto.numero) {
+        for (const id of obrasAtivas) {
+          const p = obras.get(id);
+          if (p && p.estacao === perto.numero) livro.append(el('p', '', p.nome + ' · Escolha uma base ' + nomeDaBase(p.grau) + ' sem engastes ou inscrições. ' + p.receita));
+        }
+      }
+      if (perto.distancia <= alcanceDaBigorna) bigorna(livro, b, local.ctx, local.emitir, { aberta: false, base: '' }, perto.numero);
+    }
+  }
   pai.append(livro);
 }
