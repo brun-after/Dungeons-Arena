@@ -134,7 +134,7 @@ export function soltarPoder(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, 
     case 8:
       for (const e of s.entidades) {
         if (e === j || !vivo(e) || distancia(e, centro) > 2 || !podeFerir(j, e, ctx.modo) || !tiroLivre(s, ctx, centro, e, j)) continue;
-        const medo = e.tipo === 'inimigo' && e.arquetipo !== 'boss';
+        const medo = e.ia && e.arquetipo !== 'boss';
         aplicarEfeito(s, ctx, e, medo ? construirEfeito('aterrorizado', { duracaoMs: 900 }) : construirEfeito('exposto', { pct: 12, duracaoMs: 3000 }), j, null, out);
       }
       break;
