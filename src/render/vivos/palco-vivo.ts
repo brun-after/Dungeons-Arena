@@ -304,6 +304,7 @@ export class PalcoVivo implements PalcoDosVivos {
     this.cena.add(a.raiz);
     a.raiz.position.set(0, CLASSES[p.modelo]?.elevacao ?? 0, 0);
     a.raiz.rotation.y = giro;
+    a.guia?.(p, performance.now(), giro);
     // Marco 63 (D-239): na foto, o Núcleo fica parado ao lado do ombro e gira junto com o Artífice.
     if (p.arma && ehNucleo(p.arma.modelo)) flutuarNucleos(a.raiz, a.extras, p, (0.6 - giro) / 1.1);
     if (a.bainha) a.bainha.arma.quaternion.copy(a.bainha.pega);

@@ -742,7 +742,7 @@ export interface RegrasIa {
    * 08/11/2026 (D-139): a cadência pelo nível (entities/ia-cadencia.ts). O intervalo do preset encurta `porNivelPct`
    * por nível acima do 1 (até `maxPct` mais rápido, nunca abaixo de `intervaloMinMs`); a fração dos ataques que viram
    * skill parte de `habilidadeBasePct` e sobe `habilidadePorNivelPct` por nível (até `habilidadeMaxPct`). Os chefes
-   * recebem só `chefeMult` dos bônus.
+   * usam `intervaloChefeMult` do intervalo base e recebem `chefeMult` dos bônus de nível.
    */
   cadencia: {
     porNivelPct: number;
@@ -752,6 +752,7 @@ export interface RegrasIa {
     habilidadePorNivelPct: number;
     habilidadeMaxPct: number;
     chefeMult: number;
+    intervaloChefeMult: number; antecipacaoChefeCelulas: number;
   };
   /**
    * 09/11/2026 (D-143): onde há fogo amigo (as regiões PvP do Mundo), os monstros só se veem como alvo quando se

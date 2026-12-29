@@ -159,6 +159,7 @@ export function prepararPersonagens(
 }
 
 export interface OpcoesEntidades {
+  guia?: import('./vivos/conjuracao-guia').ConjuracoesGuia;
   idLocal: string;
   arvores?: ArvoresNaCena;
   /** D-130. Barras, anéis e indicador acima do escuro ou na própria entidade (galeria e testes). */
@@ -385,7 +386,7 @@ export class CamadaEntidades {
       m.preparoAcao = preparoAcao;
       if (mira) m.conjuraMs = msDe(mira.cargaTicks);
       else if (e.acao && !m.puxada) m.conjuraMs = msDe(conjura);
-      const corpoVisivel = m.raiz.visible && this.desenharCorpo(m, e, escolha, { // D-202: escondido (longe ou dentro de casa), sem corpo
+      const corpoVisivel = m.raiz.visible && this.desenharCorpo(m, e, escolha, ctx, { // D-202: escondido (longe ou dentro de casa), sem corpo
         iso, reduzido, agoraMs, andando, preparo, ajuste, tick: estado.tick,
         instanteRetorta: this.o.vivos?.aparencia || (e.retorta?.gesto && !e.acao)
           ? instanteDaRetorta(ctx, e, estado, agoraMs, reduzido, preparoAcao, tickDoGesto(m,e,tickVisual)) : undefined,
@@ -432,6 +433,7 @@ export class CamadaEntidades {
       if (m.runa) this.desenharRunaDe(m, e, coresRunas?.get(e.id) ?? null); atualizarMarcaDoChefe(m.sobre, m.topo, m.achatamento, m.escala, e, ctx, agoraMs, reduzido); // D-211 o destaque do chefe
     }
 
+    this.o.guia?.fimDoQuadro(vistos);
     this.inspecao.terminar();
     for (const [id, m] of this.marcadores) {
       if (vistos.has(id)) continue;
@@ -453,6 +455,7 @@ export class CamadaEntidades {
     m: Marcador,
     e: Entidade,
     escolha: EscolhaDeFonte | null,
+    ctx: ContextoSimulacao,
     q: PontoVisual & {
       instanteRetorta: InstanteDaRetorta | undefined;
       iso: boolean;
@@ -466,7 +469,7 @@ export class CamadaEntidades {
     },
   ): boolean {
     // A silhueta cobre modelos ausentes. Durante o carregamento do atlas ainda não há corpo clicável.
-    const desenhado = !!escolha && this.corpo3d(m, e, escolha, q);
+    const desenhado = !!escolha && this.corpo3d(m, e, escolha, ctx, q);
     const carregando = !desenhado && !!escolha && q.iso && !!this.o.personagens?.carregando(escolha.modelo);
     m.silhueta.visible = !desenhado && !carregando;
     m.seta.visible = m.silhueta.visible && e.arquetipo !== 'boneco';
@@ -480,6 +483,7 @@ export class CamadaEntidades {
     m: Marcador,
     e: Entidade,
     escolha: EscolhaDeFonte,
+    ctx: ContextoSimulacao,
     q: { instanteRetorta: InstanteDaRetorta | undefined; iso: boolean; agoraMs: number; andando: boolean; reduzido: boolean; preparo: number | null; ajuste: AjusteVisual | null; tick: number; x: number; y: number; angulo: number },
   ): boolean {
     const atlas = this.o.personagens;
@@ -522,6 +526,7 @@ export class CamadaEntidades {
     const orientacao = anguloDoControle(m.angulo,q.instanteRetorta);
     const vivo = emVivo && this.o.vivos
       ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, orientacao, golpe), golpeado, retorta: e.retorta,
+        ...(modeloVivo === 'skin:mago-guia' && { guia: this.o.guia?.quadro(e, ctx, q.tick), movimentoGuia: { x: m.visualX, y: m.visualY } }),
         ...(poseGuerreiro(e,q.tick) && { posturaGuerreiro: e.guerreiro?.postura ?? 0 }),
         instanteRetorta: q.instanteRetorta, deslize: q.ajuste?.deslize, quique: q.ajuste?.quique,
       }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: e.quedaPortal ? -80*Math.max(0,1-(e.quedaPortal.fim-q.tick)/180) : q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
@@ -559,7 +564,7 @@ export class CamadaEntidades {
     const n = atlas.quadrosDe(escolha.modelo, pose);
     const indice = gesto && !q.reduzido && !q.andando
       ? Math.floor((n-1)*(gesto.tipo === 'atrair' ? 1-gesto.progresso : gesto.progresso))
-      : quadroDoEstado(pose, n, tempo, fracao);
+      : quadroDoEstado(pose, n, tempo, fracao, modeloVivo);
     if (!m.figura3d) {
       m.figura3d = new Figura3d();
       m.corpo.addChildAt(m.figura3d.raiz, m.corpo.getChildIndex(m.silhueta));

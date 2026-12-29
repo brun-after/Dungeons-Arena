@@ -50,6 +50,7 @@ import { CamadaObjetos } from '../render/objetos';
 import { carregarTexturasDeIcones } from '../render/icones-textura';
 import { CamadaPortas } from '../render/portas';
 import { PreparoJogador } from '../render/vfx/preparo-jogador';
+import { ConjuracoesGuia } from '../render/vivos/conjuracao-guia';
 import { CamadaEntidades, prepararPersonagens } from '../render/sprites';
 import { ArvoresNaCena } from '../render/arvores-iso';
 import { FalhaAoCriarWebGL3d } from '../render/cena3d/palco3d';
@@ -164,7 +165,6 @@ export interface Cena {
   celulaDoCursor: () => Celula | null; // D-218: a célula sob o cursor (o nome do loot ao passar por cima)
   desempenho: PainelDesempenho | null; // 07/12/2026 (D-219): `?perf=1` mede o laço (a simulação) junto com a cena
 }
-
 // Entre Pixi, interface, WebGL e ícones o navegador precisa de uma nova tarefa para mostrar o progresso.
 const proximaEtapa = () => new Promise<void>(resolve => setTimeout(resolve, 0));
 /** Monta a cena. Retorna null se os gráficos não puderem iniciar (a mensagem já fica na tela). */
@@ -272,7 +272,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const terreno = c3d ? null : criarTerreno(palco.terreno, faseDoChao, o.tileset ?? null, temaDaFase(ctx), quebraveis, solo);
   const projecao = () => camera.projecaoAtual;
   const sprites = new CamadaEntidades(palco.entidades, {
-    idLocal, rotulos: palco.rotulos, personagens,
+    idLocal, rotulos: palco.rotulos, personagens, guia: new ConjuracoesGuia(bus),
     arvores: new ArvoresNaCena(palco, !!c3d),
     vivos: c3d?.cena.vivos ?? null, placas: c3d?.cena.placas ?? null,
     projecao,

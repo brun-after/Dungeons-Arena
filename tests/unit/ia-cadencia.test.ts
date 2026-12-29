@@ -66,6 +66,20 @@ describe('cadência pelo nível (regras)', () => {
     expect(bonusCadenciaPct(boss, regras)).toBeCloseTo(bonusCadenciaPct(goblin(30), regras) * regras.chefeMult, 6);
   });
 
+  it('todo chefe ataca mais cedo desde o nível 1 e respeita o piso nos níveis altos', () => {
+    for (const p of CONTEUDO.presets.values()) {
+      if (p.arquetipo !== 'boss') continue;
+      const e = criarInimigo(p, 'b', 0, 0, ctx.balance);
+      const inicio = intervaloDeAtaqueMs(e, p.intervaloAtaqueMs, regras);
+      expect(inicio, p.id).toBeCloseTo(p.intervaloAtaqueMs * regras.intervaloChefeMult);
+      expect(inicio, p.id).toBeLessThan(p.intervaloAtaqueMs);
+      e.nivel = 100;
+      const fim = intervaloDeAtaqueMs(e, p.intervaloAtaqueMs, regras);
+      expect(fim, p.id).toBeLessThan(inicio);
+      expect(fim, p.id).toBeGreaterThanOrEqual(regras.intervaloMinMs);
+    }
+  });
+
   it('a fração de skills parte do revezamento antigo (ímpares) e sobe com o nível', () => {
     expect(fracaoHabilidadePct(goblin(1), regras)).toBe(regras.habilidadeBasePct);
     expect(fracaoHabilidadePct(goblin(30), regras)).toBeGreaterThan(fracaoHabilidadePct(goblin(1), regras));

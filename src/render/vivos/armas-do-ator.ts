@@ -66,6 +66,7 @@ export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, da
       continue;
     if (ehOmbreira(arma.modelo)) continue; // 05/12/2026 (D-215): vestida no braço (ombreira-no-braco.ts)
     const fechado = TOMOS.has(arma.modelo);
+    if (fechado && p.modelo === 'skin:mago-guia') continue;
     const construtor = ARMAS_3D[arma.modelo];
     const osso = a.raiz.getObjectByName(`hand_${lado}`);
     if (!construtor || !osso)
