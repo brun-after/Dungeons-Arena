@@ -27,6 +27,15 @@ export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void
       el('span', 'detalhe-item', m.proximo ? String(m.xp - m.inicio) + ' / ' + String(progresso.max) + ' XP' : m.nivel ? 'Maestria máxima' : 'Primeiro trabalho pendente'),
       el('p','', dicas[p]));
     if (p !== 'ferraria') card.append(acao(p === 'pocoes' ? 'Preparar poções' : 'Transmutar', 'oficio-' + p, p === 'pocoes' ? pocoes : magias));
+    if (p === 'ferraria') card.append(acao('Catálogo da forja', 'atlas-forja', () => {
+      const anterior = livro.querySelector('.obras-forja');
+      if (anterior) { anterior.remove(); return; }
+      const painel = el('section', 'obras-forja');
+      livro.append(painel);
+      void import('./forja/atlas').then(mod => {
+        if (painel.isConnected) mod.atlas(painel);
+      }).catch(() => { painel.textContent = 'Não foi possível abrir o catálogo. Feche e tente novamente.'; });
+    }));
     grade.append(card);
   }
   livro.append(grade);

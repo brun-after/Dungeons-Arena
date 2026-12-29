@@ -5,3 +5,12 @@
 .oficio-filo p { flex: 1; margin: 0; }
 .oficio-filo progress { width: 100%; height: 10px; accent-color: #85ccad; }
 .oficio-filo button { min-height: 44px; }
+.filtros-obras { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.filtros-obras > * { min-width: 0; max-width: 100%; min-height: 44px; border: 1px solid #90784f88; border-radius: 7px; padding: 6px; background: #131f23; color: #f9eedb; font: inherit; }
+.filtros-obras input { flex: 1 1 200px; }
+.atlas-obras { align-items: start; }
+.atlas-obras details { display: block; }
+.atlas-obras summary { font: bold 1.06em Georgia,serif; color: #ffe0a3; cursor: pointer; min-height: 44px; }
+.atlas-obras small { display: block; color: #9bdec9; font: .85em/1.4 system-ui; margin-top: 5px; }
+.atlas-obras p { line-height: 1.45; margin: 10px 0 0; }
+.atlas-obras p + p { border-top: 1px solid #90784f44; padding-top: 8px; }
