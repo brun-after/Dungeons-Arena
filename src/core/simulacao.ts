@@ -241,12 +241,14 @@ function aplicarComandos(
   for (const { entidadeId, cmd: recebido } of comandos) {
     const dono = buscarEntidade(estado, entidadeId);
     if (!dono || !vivo(dono)) continue;
-    // Durante a posse, Shift (ou o primeiro botão) usa a mesma troca do menu, sem teleporte.
+    // Durante a posse, Shift alterna e V devolve o controle ao corpo, como no menu da Horda.
     let cmd = recebido;
-    if (dono.posseId && cmd.t === 'movimentoClasse' && cmd.botao === 0 && cmd.postura === undefined) {
-      const proxima = proximaPosse(estado, dono);
-      if (!proxima) continue;
-      cmd = { t: 'possuir', alvo: proxima.id };
+    if (dono.posseId && cmd.t === 'movimentoClasse' && cmd.postura === undefined) {
+      if (cmd.botao === 0) {
+        const proxima = proximaPosse(estado, dono);
+        if (!proxima) continue;
+        cmd = { t: 'possuir', alvo: proxima.id };
+      } else if (cmd.botao === 1) cmd = { t: 'possuir', alvo: null };
     }
     // Sair da loja independe de controle do corpo, sono ou transformação.
     if (cmd.t === 'fecharLoja') {

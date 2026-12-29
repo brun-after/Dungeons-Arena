@@ -43,8 +43,9 @@ export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimula
   pai.append(topo, el('p', 'dica-horda', `Front usa ataques básicos. Caster lança magias com ${Math.round(noNivelDoNecromante(ctx.balance, ctx.balance.necromancia.caster.danoPct, j.nivel))}% do dano base e bônus de Inteligência. Entre recargas, usa ${disparo}. Quem chega entra na função que tem menos mortos.`));
 
   if (todas.length) {
-    const tecla = teclaDaAcao('movimento1');
-    pai.append(el('p', 'dica-horda', `Durante a posse, seu corpo segue a invocação e só usa ataques básicos. Use ${tecla ? tecla + ' ou ' : ''}o primeiro botão de movimento para alternar entre invocações. Volte ao corpo pela Horda.`));
+    const tecla = teclaDaAcao('movimento1') || 'o primeiro botão';
+    const voltar = teclaDaAcao('movimento2') || 'o segundo botão';
+    pai.append(el('p', 'dica-horda', `Toque duas vezes em ${tecla} para possuir o alvo da Troca de Corpo. Durante a posse, ${tecla} alterna entre invocações e ${voltar} volta ao corpo. A invocação recolhe ouro e itens para você. Seu corpo a segue e só usa ataques básicos.`));
   }
 
   const lista = el('ol', 'lista-horda');

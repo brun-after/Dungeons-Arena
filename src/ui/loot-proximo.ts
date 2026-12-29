@@ -1,3 +1,4 @@
+import { origemDoSaque } from '../combat/posse';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
 import { faixaSuperior } from './aviso';
 // O loot do chão na tela do Mundo (06/12/2026, D-218):
@@ -191,15 +192,16 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
       dica.hidden = true;
       return;
     }
+    const origem = origemDoSaque(estado, eu);
     const raio = ctx.balance.coletaLoot.raioLista;
-    const perto = estado.objetos.filter((x) => x.tipo === 'item' && x.itemId && chebyshev(x, eu) <= raio);
+    const perto = estado.objetos.filter((x) => x.tipo === 'item' && x.itemId && chebyshev(x, origem) <= raio);
     if (centro) {
       atualizarResumo(perto.length, expandido && perto.length > 0);
       // No combate basta a contagem. Comparações e miniaturas só entram ao abrir a lista.
       if (!expandido) return;
     }
     const j = comFiltro(eu);
-    perto.sort((a, b) => chebyshev(a, eu) - chebyshev(b, eu) || a.objetoId.localeCompare(b.objetoId));
+    perto.sort((a, b) => chebyshev(a, origem) - chebyshev(b, origem) || a.objetoId.localeCompare(b.objetoId));
     desenharLista(j, centro ? perto : perto.slice(0, MAX_NA_LISTA));
     desenharDica(j, estado);
   };
