@@ -1,3 +1,5 @@
+import { experimentar } from './ligas';
+import { lembrada, pistas } from '../../progression/ligas';
 import { nomeDaBase } from '../../progression/estacoes';
 import { linhaDaPeca } from '../../progression/obras-forja';
 import type { ContextoSimulacao } from '../../core/contexto';
@@ -27,9 +29,12 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
   mesa.open = selecao.aberta;
   if (selecao.base && b.mochila.some(i => i.invId === selecao.base)) escolha.value = selecao.base;
   const grade = el('div', 'oficios-filo');
+  const laboratorio = el('div');
   const mostrar = () => {
     grade.replaceChildren();
     const base = escolha.selectedIndex ? escolha.value : null;
+    laboratorio.replaceChildren();
+    experimentar(laboratorio, b, ctx, emitir, selecao, estacao, base);
     const entrada = b.mochila.find(i => i.invId === base);
     const peca = entrada && itens.get(entrada.itemId);
     const linha = peca ? linhaDaPeca(peca) : -1;
@@ -73,6 +78,7 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
         const manual = acao(texto, 'temperar-' + obra, () => { emitir({ t: 'trabalharMetal', ...pedido, manual: true }); });
         card.append(manual, el('small', '', 'O modo automático corrige sozinho. Se a têmpera manual falhar, você conserva o ouro e os materiais.'));
       }
+      if (lembrada(b, obra)) card.append(el('small', '', 'Técnica aprendida · ' + pistas(obra)));
       grade.append(card);
     }
     if (!grade.childElementCount) grade.append(el('p', '', 'Esta peça atingiu o limite de gravações disponíveis.'));
@@ -80,7 +86,7 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
   escolha.addEventListener('change', () => { selecao.base = escolha.selectedIndex ? escolha.value : ''; mostrar(); });
   const filtros = el('div', 'filtros-obras');
   filtros.append(escolha);
-  mesa.append(filtros, grade);
+  mesa.append(filtros, laboratorio, grade);
   mesa.addEventListener('toggle', () => { if (mesa.isConnected) selecao.aberta = mesa.open; if (mesa.open) mostrar(); });
   pai.append(mesa);
 }

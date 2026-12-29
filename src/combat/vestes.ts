@@ -1,3 +1,5 @@
+import { agendar, sinal } from './pulsos-forja';
+import { SLOTS_DE_EQUIPAMENTO } from '../modos/modo';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
@@ -77,9 +79,19 @@ function passo(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, out: EventoSi
   }
 }
 
+function usaForja(e: Entidade) {
+  if (!e.bolsa) return false;
+  for (const slot of SLOTS_DE_EQUIPAMENTO) {
+    const id = e.bolsa.equipamento[slot]?.itemId;
+    if (id && (id.includes('sig_') || id.includes('obra_'))) return true;
+  }
+  return false;
+}
+
 /** Só reage a eventos desta etapa do tick. Os efeitos produzidos aqui não podem reativar a própria peça. */
 export function reacoesDasVestes(s: EstadoJogo, ctx: ContextoSimulacao, out: EventoSimulacao[], inicio: number) {
   const fim = out.length;
+  if (inicio === fim || !s.entidades.some(usaForja)) return;
   for (let i = inicio; i < fim; i++) {
     const ev = out[i];
     if (!ev) continue;
@@ -104,6 +116,15 @@ export function reacoesDasVestes(s: EstadoJogo, ctx: ContextoSimulacao, out: Eve
       }
     } else if (ev.t === 'morreu' && ev.porId) {
       const j = buscarEntidade(s, ev.porId);
+      if (j?.bolsa && vivo(j) && ev.x !== undefined && ev.y !== undefined) {
+        const obra = obraVestida(ctx, j.bolsa.equipamento.arma_principal);
+        if ((obra === 'F13' || obra === 'F29') && pronto(j, obra, s.tick, 8000)) {
+          const local = { x: ev.x, y: ev.y };
+          const familia = obra === 'F13' ? 6 : 14;
+          sinal(s, out, j, familia, [local]);
+          agendar(s, j, 0, familia, local, obra === 'F13' ? 1 : 0, 0, { tipo: 'reliquia' });
+        }
+      }
       const grau = grauDoSelo(j?.bolsa?.equipamento.anel?.itemId, 4);
       if (!j || !grau || !vivo(j)) continue;
       out.push({ t: 'poderItem', tick: s.tick, id: j.id, familia: 4, x: ev.x ?? j.x, y: ev.y ?? j.y, pontos: [{ x: j.x, y: j.y }] });

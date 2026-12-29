@@ -20,7 +20,9 @@ export interface PulsoDaForja {
   dano: number;
   alvo?: string;
   trilha?: Celula[];
-  tipo?: 'clima' | 'eco' | 'volta' | 'vapor' | 'espinho' | 'borra' | 'estouro' | 'corrente' | 'luz' | 'sombra';
+  restante?: number;
+  protegidos?: readonly string[];
+  tipo?: 'reliquia' | 'clima' | 'eco' | 'volta' | 'vapor' | 'espinho' | 'borra' | 'estouro' | 'corrente' | 'luz' | 'sombra';
 }
 export const distancia = (a: Celula, b: Celula) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const ponto = (p: Celula) => ({ x: p.x, y: p.y });
@@ -42,6 +44,19 @@ export function processarPulsos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
     if (p.tick > s.tick) { fila[n++] = p; continue; }
     const j = buscarEntidade(s, p.dono);
     if (!j || !vivo(j)) continue;
+    if (p.tipo === 'reliquia') {
+      const alvo = s.entidades.find(e => vivo(e) && !p.protegidos?.includes(e.id) && distancia(p,e) <= p.raio && podeAjudar(j,e,ctx.modo) && tiroLivre(s,ctx,p,e,j));
+      if (alvo) {
+        aplicarEfeito(s,ctx,alvo,construirEfeito('escudo',{ valor: 6, duracaoMs: 2000 }),j,null,out);
+        p.protegidos = [...(p.protegidos ?? []), alvo.id];
+        sinal(s,out,j,p.familia,[alvo]);
+      }
+      if (!alvo || p.familia === 6) {
+        p.restante = (p.restante ?? 16) - 1;
+        if (p.restante > 0) { p.tick = s.tick + ticksDe(250); fila[n++] = p; }
+      }
+      continue;
+    }
     const a = p.alvo ? buscarEntidade(s, p.alvo) : undefined;
     if (p.alvo && (!a || !vivo(a) || distancia(a, j) > 8 || !tiroLivre(s, ctx, j, a, j))) continue;
     const centro = a ?? p;
