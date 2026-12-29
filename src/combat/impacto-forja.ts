@@ -1,3 +1,4 @@
+import { obraNoImpacto } from './obras-cargas';
 import { marcaNoBasico, ressoar } from './selos-arma';
 import { tiroLivre } from './linha-de-tiro';
 import type { Entidade } from '../entities/entidade';
@@ -32,6 +33,7 @@ export function impactoDaForja(s: EstadoJogo, ctx: ContextoSimulacao, j: Entidad
       if (empurrar(s, ctx, outro, j, 1)) anotarDeslocamento(saida, s.tick, outro, x, y, j, 'empurrao', ctx);
     }
   }
+  if (p.obra && p.obra !== 'F01') obraNoImpacto({ s, ctx, j, out: saida }, p.obra, alvo, a[chave], mesma ? anterior : undefined);
   if (!p.inscricoes) return;
   for (const { familia, grau } of p.inscricoes) {
     if (familia >= 4 && familia !== 9) {

@@ -1,3 +1,4 @@
+import { desenharPoder } from './efeitos-oficios';
 // O golpe de cada arma em partículas (marco 24, 25/10/2026, D-098). Só lê eventos e estado:
 // - no impacto de um golpe de arma (o básico e as skills físicas de perto), o rastro pela natureza dele — corte em leque,
 //   machadada com lascas, esmagar com o anel de choque, estocada com o traço da ponta — orientado de quem bate para o alvo;
@@ -22,7 +23,6 @@ import type { SistemaParticulas } from './particulas';
 import { PRESETS_ELEMENTOS } from './presets-elementos';
 import type { NomePreset } from './presets-particula';
 
-const CORES_DA_FORJA = [0xff7935,0x91eeff,0xffe786,0x92db59,0xe3ba88,0xc8ffee,0xb589ec,0xffed93,0xe69fff,0xd22c45,0x92cfff,0xc5a0ff,0xff6642,0x62db8d,0xf1b85a,0x9289ff];
 const COR_ACO = 0xe8ecf2;
 const INTERVALO_GIRO_MS = 40;
 /** O giro segue soltando vento um pouco depois do lançamento (o corpo ainda roda). */
@@ -90,19 +90,7 @@ export class EfeitosDeArma {
       const e = entidade(id);
       return this.posicoes.get(id) ?? (e ? { x: e.x, y: e.y } : null);
     };
-    bus.on('poderItem', ev => {
-      if (ev.familia >= 16) {
-        for (const q of ev.pontos) p.emitir(ev.familia === 19 ? 'golpe_faiscas' : 'vento_giro', q.x, q.y, ev.familia === 48 ? 0xc086ff : 0x91f4ff, undefined, { x: q.x - ev.x, y: q.y - ev.y });
-        return;
-      }
-      const cor = CORES_DA_FORJA[ev.familia] ?? COR_ACO;
-      for (const alvo of ev.pontos) {
-        const direcao = { x: alvo.x - ev.x, y: alvo.y - ev.y };
-        p.emitir(ev.familia === 9 ? 'golpe_corte' : ev.familia === 0 ? 'vento_giro' : 'golpe_faiscas', alvo.x, alvo.y, cor, undefined, direcao);
-        if (ev.familia >= 4 && ev.familia !== 9) continue;
-        p.emitir(presetDeImpacto(ev.familia === 1 ? 'gelo' : ev.familia === 2 ? 'raio' : ev.familia === 3 ? 'veneno' : 'fogo'), alvo.x, alvo.y, cor);
-      }
-    });
+    bus.on('poderItem', ev => { desenharPoder(p,ev); });
     bus.on('acaoIniciada', (ev) => {
       const e = entidade(ev.atorId);
       if (!e || ev.preparaGiro || ev.habilidadeId === 'redemoinho' || this.o.golpeDe(e, ev.chave) !== 'giro') return;

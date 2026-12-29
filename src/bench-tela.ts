@@ -27,6 +27,7 @@ const AQUECIMENTO_MS = 2000;
 const PAUSA_MS = 100;
 
 export interface ResultadoBench {
+  efeitosDeForja?: number;
   cena: TipoBench;
   qualidade: string;
   segundos: number;
@@ -63,7 +64,7 @@ interface Execucao {
 }
 
 /** Monta a cena e a roda; `aoQuadro` recebe a duração de cada quadro e as contagens. */
-async function rodarCena(raiz: HTMLElement, tipo: TipoBench, aoQuadro?: (dtMs: number, c: ReturnType<typeof contagens>) => void): Promise<Execucao | null> {
+async function rodarCena(raiz: HTMLElement, tipo: TipoBench, aoQuadro?: (dtMs: number, c: ReturnType<typeof contagens>) => void, forja?: { emitidos: number }): Promise<Execucao | null> {
   const c = montarCenaBench(tipo, conteudoOficial());
   const { estado, ctx } = c;
   const cena = await montarCena({
@@ -80,6 +81,8 @@ async function rodarCena(raiz: HTMLElement, tipo: TipoBench, aoQuadro?: (dtMs: n
   const interp = new Interpolador();
   const eventos: EventoSimulacao[] = [];
   let iniciais = c.iniciais;
+  const familias = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,19,45,48,51,103,110];
+  let proximo = 0;
   let ultimo = performance.now();
   const parar = iniciarLaco({
     medidor: cena.desempenho?.medidor, // D-219: `?perf=1` também nos benchmarks
@@ -95,6 +98,18 @@ async function rodarCena(raiz: HTMLElement, tipo: TipoBench, aoQuadro?: (dtMs: n
     },
     renderizar: (alpha) => {
       const agora = performance.now();
+      // Estresse visual opcional sobre a mesma cena. Não altera combate, RNG ou bots.
+      if (forja && agora >= proximo) {
+        const j = estado.entidades.find(e => e.id === c.idLocal);
+        if (j) {
+          const familia = familias[forja.emitidos % familias.length] ?? 0;
+          const lado = forja.emitidos % 2 ? 1 : -1;
+          const pontos = Array.from({length:6}, (_,i) => ({x:j.x+(i+1)*lado, y:j.y+Math.round(Math.sin(i))}));
+          cena.bus.emitir('poderItem',{ t:'poderItem',id:j.id,tick:estado.tick,x:j.x,y:j.y,familia,pontos });
+          forja.emitidos++;
+        }
+        proximo = agora + 240;
+      }
       aoQuadro?.(agora - ultimo, contagens(estado));
       ultimo = agora;
       cena.quadro({ alpha, agoraMs: agora, posicao: (e) => interp.posicao(e, alpha), aoRemover: (id) => { interp.esquecer(id); } });
@@ -185,6 +200,7 @@ export async function iniciarBench(raiz: HTMLElement, params: URLSearchParams): 
   let inicio: number | undefined;
   let memoriaInicial: number | null = null;
   let terminado = false;
+  const forja = params.get('forja') === '1' ? { emitidos: 0 } : undefined;
   const exec = await rodarCena(raiz, tipo, (dtMs, c) => {
     const agora = performance.now();
     inicio ??= agora;
@@ -196,11 +212,12 @@ export async function iniciarBench(raiz: HTMLElement, params: URLSearchParams): 
     if (decorrido < AQUECIMENTO_MS + segundos * 1000) return;
     terminado = true;
     terminar();
-  });
+  }, forja);
   const terminar = () => {
     exec?.parar();
     const media = quadros.reduce((s, v) => s + v, 0) / Math.max(1, quadros.length);
     const r: ResultadoBench = {
+      ...(forja && { efeitosDeForja: forja.emitidos }),
       cena: tipo,
       qualidade: lerPreferencias().qualidade,
       segundos,
