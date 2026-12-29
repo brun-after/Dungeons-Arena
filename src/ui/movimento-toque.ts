@@ -292,7 +292,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       const semServo = acao === null;
       const trocar = acao === 'trocar';
       if (mirando === i && (semServo || trocar)) armar(null);
-      const alternativo = comandoDeMovimento(o.estado(),eu,i) ?? '';
+      const alternativo = eu.posseId && i === 0 ? 'Próxima invocação' : comandoDeMovimento(o.estado(),eu,i) ?? '';
       const bombas = alternativo === 'Detonar' ? cargasDaRetorta(o.estado(),eu).total : alternativo === 'Implodir' ? nucleosAtivos(o.estado(),eu).length : 0;
       const preparo = alternativo === 'Beber' ? eu.retorta?.preparo : undefined;
       const dose = preparo && receita(preparo);

@@ -18,6 +18,8 @@ import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { DT_MS } from '../../src/core/loop';
 import { clonarRng } from '../../src/core/rng';
 import { simular } from '../../src/core/simulacao';
+import { idGerada } from '../../src/combat/chave-habilidade';
+import { novoObjeto } from '../../src/world/objeto-novo';
 import { modeloVivoDe } from '../../src/render/sprites';
 import { velocidadeAgora } from '../../src/world/movimento';
 import { posicionar } from '../../src/entities/entidade';
@@ -59,8 +61,9 @@ function cena(preset = 'goblin', nivel = 15) {
 }
 
 describe('Comando da horda', () => {
-  function partida() {
+  function partida(mundo = false) {
     const c = cena();
+    if (mundo) c.ctx = contexto(faseDeTexto(SALA_ABERTA), undefined, 'mundo');
     const { j, estado, ctx, eventos } = c;
     processarServosNecromantes(estado, ctx, eventos);
     const servo = obter(estado.entidades.find(e => e.invocacao?.necromancia === 'servo'));
@@ -69,6 +72,61 @@ describe('Comando da horda', () => {
     };
     return { ...c, servo, passo };
   }
+
+  it('Shift percorre só as invocações disponíveis e não gasta a troca física do corpo', () => {
+    const { j, morto, servo, passo, estado, ctx, eventos, fonte } = partida();
+    expect(erguer(estado, ctx, j, 'reanimado', fonte, eventos)).toBe(true);
+    const ultimo = obter(estado.entidades.at(-1));
+    const shift = { t: 'movimentoClasse', botao: 0 } as const;
+    passo({ t: 'possuir', alvo: morto.id });
+    const cargas = structuredClone(j.movimentoClasse?.cargas);
+    passo({ t: 'movimentoClasse', botao: 1 });
+    expect(j.posseId).toBe(morto.id);
+    for (const alvo of [servo, ultimo, morto]) {
+      passo(shift);
+      expect(j.posseId).toBe(alvo.id);
+    }
+    obter(servo.invocacao).dominado = true;
+    passo(shift);
+    expect(j.posseId).toBe(ultimo.id);
+    morto.hp = 0;
+    passo(shift);
+    expect(j.posseId).toBe(ultimo.id);
+    expect(j.movimentoClasse?.cargas).toEqual(cargas);
+    expect(eventos.some(e => e.t === 'deslocado' && e.id === j.id)).toBe(false);
+  });
+
+  it('a morte em posse deixa uma única lápide do dono com equipamento, mochila anterior e loot da posse', () => {
+    const { j, morto, estado, eventos, passo } = partida(true);
+    const bolsa = obter(j.bolsa);
+    bolsa.personagemId = 'necromante-mundo';
+    const arma = obter(bolsa.equipamento.arma_principal);
+    const ref = idGerada(42, 15);
+    bolsa.mochila = [{ invId: 'a', itemId: 'livro_raro', qtd: 1, ref }, { invId: 'b', itemId: 'tocha', qtd: 3, ref: null }];
+    passo({ t: 'possuir', alvo: morto.id });
+    estado.objetos.push(novoObjeto('loot', 'item', j.x, j.y, { itemId: 'minerio_ferro', valor: 2 }));
+    passo({ t: 'pegarLoot', objetoId: 'loot' });
+    expect(j.posseId).toBe(morto.id);
+    expect(bolsa.mochila).toHaveLength(3);
+    const local = { x: j.x, y: j.y };
+    j.hp = 0;
+    passo();
+    expect(j.posseId).toBeUndefined();
+    expect(bolsa.mochila).toEqual([]);
+    expect(bolsa.equipamento.arma_principal).toBeNull();
+    expect(eventos.filter(e => e.t === 'tumuloCriado')).toMatchObject([{ id: j.id, itens: 7, ...local }]);
+    const tumulo = obter(estado.objetos.find(o => o.tipo === 'tumulo'));
+    expect(tumulo.ref).toBe(bolsa.personagemId);
+    j.reviverEmTick = estado.tick;
+    passo();
+    posicionar(j, local.x, local.y);
+    passo({ t: 'interagir', objetoId: tumulo.objetoId });
+    expect(bolsa.mochila).toMatchObject([
+      { itemId: 'livro_raro', qtd: 1, ref }, { itemId: 'tocha', qtd: 3 },
+      { itemId: 'minerio_ferro', qtd: 2 }, { itemId: arma.itemId, qtd: 1 },
+    ]);
+    expect(estado.objetos.some(o => o.tipo === 'tumulo')).toBe(false);
+  });
 
   it.each(['rei_goblin', 'dragao_fogo', 'necromante_ancestral', 'goblin'])('mantém o modelo do %s depois de reanimar', preset => {
     const { fonte, morto, inv } = cena(preset);

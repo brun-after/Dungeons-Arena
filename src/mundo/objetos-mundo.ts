@@ -181,11 +181,15 @@ export function criarTumulo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
     return;
   }
   const itens: string[] = [];
-  for (const m of pilhas) for (let k = 0; k < m.qtd; k++) itens.push(m.itemId);
+  let refsTumulo: Record<number, string> | undefined;
+  for (const m of pilhas) for (let k = 0; k < m.qtd; k++) {
+    if (m.ref !== null) (refsTumulo ??= {})[itens.length] = m.ref;
+    itens.push(m.itemId);
+  }
   const regras = ctx.balance.mundo.tumulo;
   const liberaTick = pvpEm(ctx.modo, e) ? estado.tick : estado.tick + ticksDe(regras.donoExclusivoS * 1000);
   const objetoId = `t${estado.tick}_${e.id}`;
-  estado.objetos.push(novoObjeto(objetoId, 'tumulo', e.x, e.y, { itens, ref: chaveDoDono(e), valor: liberaTick, largadoTick: estado.tick }));
+  estado.objetos.push(novoObjeto(objetoId, 'tumulo', e.x, e.y, { itens, ...(refsTumulo && { refsTumulo }), ref: chaveDoDono(e), valor: liberaTick, largadoTick: estado.tick }));
   saida.push({ t: 'tumuloCriado', tick: estado.tick, id: e.id, objetoId, x: e.x, y: e.y, itens: itens.length });
 }
 
@@ -194,14 +198,20 @@ function abrirTumulo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o:
   if (!bolsa) return 'sem_mochila';
   if (o.ref !== chaveDoDono(e) && estado.tick < o.valor) return 'trancado';
   const sobra: string[] = [];
-  for (const itemId of o.itens) {
+  let refs: Record<number, string> | undefined;
+  for (const [i, itemId] of o.itens.entries()) {
     const item = ctx.conteudo.itens.get(itemId);
-    if (item && !guardarItem(bolsa, item, 1, ctx.balance.inventario)) sobra.push(itemId);
+    const ref = o.refsTumulo?.[i] ?? null;
+    if (item && guardarItem(bolsa, item, 1, ctx.balance.inventario, ref)) continue;
+    if (ref !== null) (refs ??= {})[sobra.length] = ref;
+    sobra.push(itemId);
   }
   // O que não coube fica no túmulo (ele só some vazio ou no prazo).
   const pegou = o.itens.length - sobra.length;
   o.itens = sobra;
-  saida.push({ t: 'tumuloAberto', tick: estado.tick, id: e.id, objetoId: o.objetoId, itens: pegou });
+  if (refs) o.refsTumulo = refs;
+  else delete o.refsTumulo;
+  saida.push({ t: 'tumuloAberto', tick: estado.tick, id: e.id, objetoId: o.objetoId, itens: pegou, restantes: sobra.length });
   if (sobra.length > 0) recusarItem(e, 'mochila_cheia', estado.tick, saida);
   return null;
 }

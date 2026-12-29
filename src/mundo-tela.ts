@@ -705,10 +705,10 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
           // 09/11/2026 (D-143): a lápide fica marcada no mapa e vira o destino da rota.
           // Marco 55 (D-208): no Mundo contínuo, na zona onde morreu, em coordenadas da área dela.
           const l = noAtlas?.naRegiao(ev.x, ev.y) ?? { lugar: pedido.lugar, x: ev.x, y: ev.y };
-          marcarLapide(orientacao, l.lugar, { x: l.x, y: l.y }, ctx.balance.mundo.portalTemporario.lapideMin, Date.now());
+          marcarLapide(orientacao, l.lugar, { x: l.x, y: l.y }, ctx.balance.mundo.portalTemporario.lapideMin, Date.now(), ev.objetoId);
           avisar(t('mundo.tumulo'), 6000);
         }
-      } else if (ev.t === 'tumuloAberto' && meu) {
+      } else if (ev.t === 'tumuloAberto' && meu && !ev.restantes && ev.objetoId === orientacao.lapide?.objetoId) {
         // Marco 53 (D-203): recolheu o túmulo: a marca e a seta saem.
         esquecerLapide(orientacao);
       }

@@ -216,6 +216,33 @@ describe('sala do Mundo', () => {
     expect(b.avisos().filter(x => x.tipo === 'progressoMasmorras')).toEqual([{ tipo: 'progressoMasmorras', masmorras: {} }]);
   });
 
+  it('preserva a lápide do Necromante em posse se a sala ficar vazia até o fim do prazo', () => {
+    const s = sala('regiao:vila_do_centro');
+    const c = entrar(s, 'necro', obter(fichaNova(s.ctx, REINO, 'necromante', 'Necro', 'pers-necro'), 'ficha'));
+    rodar(s, 3);
+    const servo = obter(s.estado.entidades.find(e => e.invocacao?.donoId === c.e().id), 'servo');
+    c.enviar({ t: 'cmd', pacote: { sessaoId: c.bem.sessaoId, seq: ++c.seq.n, epocaSala: s.epoca,
+      tickCliente: s.estado.tick, cmd: { t: 'possuir', alvo: servo.id } } });
+    rodar(s, 4);
+    expect(c.e().posseId).toBe(servo.id);
+    const bolsa = obter(c.e().bolsa, 'bolsa');
+    const itens = [...bolsa.mochila, ...Object.values(bolsa.equipamento)].flatMap(m => m ? Array<string>(m.qtd).fill(m.itemId) : []);
+    c.e().hp = 0;
+    rodar(s, 4);
+    const lapide = obter(s.estado.objetos.find(o => o.tipo === 'tumulo'), 'lápide');
+    expect(lapide.ref).toBe('pers-necro');
+    expect(c.recebidas.filter(m => m.t === 'privado').at(-1)?.bolsa?.mochila).toEqual([]);
+    c.conexao.encerrar();
+    expect(s.jogadores).toBe(0);
+    s.estado.tick = obter(lapide.largadoTick, 'criação') + ticksDe(120_000);
+    rodar(s);
+    expect(s.manterSalaVazia()).toBe(true);
+    expect(s.estado.objetos.find(o => o.tipo === 'tumulo')?.itens).toEqual(itens);
+    s.estado.tick = obter(lapide.largadoTick, 'criação') + ticksDe(s.ctx.balance.mundo.tumulo.duracaoS * 1000);
+    rodar(s);
+    expect(s.manterSalaVazia()).toBe(false);
+  });
+
   it('avisa da morte sem lápide e mantém a sala vazia só até o saque noturno vencer', () => {
     const s = sala('regiao:vila_do_centro');
     const c = entrar(s, 'noturno');

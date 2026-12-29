@@ -25,6 +25,19 @@ export function invocacaoPossuida(estado: EstadoJogo, dono: Entidade): Entidade 
   return e && podePossuir(estado, dono, e) ? e : undefined;
 }
 
+/** Mesma ordem da Horda. Sem outra opção, continua na invocação atual. */
+export function proximaPosse(estado: EstadoJogo, dono: Entidade): Entidade | undefined {
+  const atual = invocacaoPossuida(estado, dono);
+  if (!atual) return;
+  const lista = estado.entidades;
+  const inicio = lista.indexOf(atual);
+  for (let i = 1; i < lista.length; i++) {
+    const e = lista[(inicio + i) % lista.length];
+    if (e?.invocacao?.donoId === dono.id && podePossuir(estado, dono, e)) return e;
+  }
+  return undefined;
+}
+
 function limparControle(e: Entidade) {
   pararMovimento(e);
   delete e.seguindo;

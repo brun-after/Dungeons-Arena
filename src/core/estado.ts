@@ -189,6 +189,8 @@ export interface ObjetoNoMundo {
   abertura?: number;
   baseLoja?: string[];
   itens: string[];
+  /** Conteúdo individual dos itens da lápide, pelo índice em itens. Só no servidor. */
+  refsTumulo?: Record<number, string>;
   /** Ouro dentro do baú; 0 nos demais. */
   ouro: number;
   /** Item exigido (e consumido) para abrir o baú; null quando não está trancado. */
@@ -517,6 +519,7 @@ export function clonarEstado(estado: EstadoJogo, copiar: (e: Entidade) => Entida
     recargas: { ...estado.recargas },
     projeteis: estado.projeteis.map(copiarProjetil),
     objetos: estado.objetos.map((o) => ({ ...o, efeito: copiaEfeito(o.efeito), itens: [...o.itens],
+      ...(o.refsTumulo && { refsTumulo: { ...o.refsTumulo } }),
       ...(o.lote && { lote: { ...o.lote, vendidos:{ ...o.lote.vendidos } } }),
       ...(o.revendas && { revendas:o.revendas.map(v => ({ ...v })) }) })),
     respawns: estado.respawns.map((r) => ({ ...r, habilidades: [...r.habilidades] })),

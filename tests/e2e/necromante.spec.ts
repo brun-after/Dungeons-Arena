@@ -128,8 +128,12 @@ test('Horda abre no L e no toque, troca a função individual e exige dispensa e
     await page.keyboard.up('KeyD');
   }
   await page.screenshot({ path: info.outputPath('posse.png') });
+  const alternar = page.getByTestId('movimento-classe-0');
+  await expect(alternar).toBeVisible();
+  await expect(alternar).toHaveAccessibleName(/Próxima invocação/);
+  if (hasTouch) await alternar.tap(); else await page.keyboard.press('Shift');
   if (hasTouch) await contador.tap(); else await page.keyboard.press('KeyL');
-  await grupos.first().getByRole('button', { name: 'Voltar ao corpo' }).click();
+  await grupos.nth(1).getByRole('button', { name: 'Voltar ao corpo' }).click();
   await expect(page.getByTestId('habilidade-ceifa_de_almas')).toBeVisible();
   await page.keyboard.press('KeyL');
   await grupos.last().getByRole('button', { name: 'Dispensar', exact: true }).click();

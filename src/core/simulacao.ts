@@ -40,7 +40,7 @@ import { processarCarcereiros } from '../combat/sintonia-guerreiro';
 import { processarMiras } from '../combat/sintonia-arqueiro';
 import { processarSinergiasPassivas } from '../combat/sinergias-passivas';
 import { dispararGanchosDosEventos } from '../progression/ganchos-do-portador';
-import { acompanharPosse, atorDaPosse, basicoDaPosse, invocacaoPossuida, trocarPosse } from '../combat/posse';
+import { acompanharPosse, atorDaPosse, basicoDaPosse, invocacaoPossuida, proximaPosse, trocarPosse } from '../combat/posse';
 import { dispensarInvocacoes } from '../combat/invocacoes';
 import { trocarFuncaoDoMorto } from '../combat/reserva-necromante';
 import { moverProjeteis } from '../combat/projeteis';
@@ -236,9 +236,16 @@ function aplicarComandos(
   comandos: readonly ComandoDoTick[],
   saida: EventoSimulacao[],
 ): void {
-  for (const { entidadeId, cmd } of comandos) {
+  for (const { entidadeId, cmd: recebido } of comandos) {
     const dono = buscarEntidade(estado, entidadeId);
     if (!dono || !vivo(dono)) continue;
+    // Durante a posse, Shift (ou o primeiro botão) usa a mesma troca do menu, sem teleporte.
+    let cmd = recebido;
+    if (dono.posseId && cmd.t === 'movimentoClasse' && cmd.botao === 0 && cmd.postura === undefined) {
+      const proxima = proximaPosse(estado, dono);
+      if (!proxima) continue;
+      cmd = { t: 'possuir', alvo: proxima.id };
+    }
     // Sair da loja independe de controle do corpo, sono ou transformação.
     if (cmd.t === 'fecharLoja') {
       if (cmd.janela === undefined || cmd.janela === (dono.interacao?.janela ?? 0)) fecharLoja(estado, ctx, dono, saida);
