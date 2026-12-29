@@ -165,6 +165,10 @@ export function lerComando(v: unknown): Comando | null {
     case 'criarPortais':
       return inteiro(v.qtd) && v.qtd > 0 && v.qtd <= 1000 ? { t: 'criarPortais', qtd: v.qtd } : null;
     case 'prepararPocao':
+      if (v.mistura !== undefined) {
+        if (v.itemId !== 'experimento' || v.qtd !== undefined || !Array.isArray(v.mistura) || !v.mistura.length || v.mistura.length > 16 || !v.mistura.every(id)) return null;
+        return { t: 'prepararPocao', itemId: 'experimento', mistura: [...v.mistura] as string[] };
+      }
       if (!id(v.itemId)) return null;
       if (v.qtd === undefined) return { t: 'prepararPocao', itemId: v.itemId };
       return inteiro(v.qtd) && v.qtd > 0 && v.qtd <= oficios.loteMax ? { t: 'prepararPocao', itemId: v.itemId, qtd: v.qtd } : null;
@@ -322,10 +326,12 @@ export function lerComando(v: unknown): Comando | null {
       };
     }
     // Marco 51 (D-197): a forja confere a receita, as peças, os materiais, o ouro e a loja do ferreiro.
+    case 'exibirFerraria':
+      return typeof v.exibir === 'boolean' ? { t: 'exibirFerraria', exibir: v.exibir } : null;
     case 'ativarItem':
       return id(v.poder) && /^poder_[0-9]{1,2}$/.test(v.poder) ? { t: 'ativarItem', poder: v.poder } : null;
     case 'trabalharMetal':
-      return id(v.obra) && (v.base === null || id(v.base)) ? { t: 'trabalharMetal', obra: v.obra, base: v.base } : null;
+      return id(v.obra) && (v.base === null || id(v.base)) ? { t: 'trabalharMetal', obra: v.obra, base: v.base, ...(v.manual === true && { manual: true as const }) } : null;
     case 'forjarMolde':
       return id(v.receita) && id(v.base) && (v.segunda === null || id(v.segunda)) ? { t: 'forjarMolde', receita: v.receita, base: v.base, segunda: v.segunda } : null;
     case 'engastar':

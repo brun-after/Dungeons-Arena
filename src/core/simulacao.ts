@@ -378,7 +378,7 @@ function aplicarComandos(
         criarPortais(estado, ator, ctx, cmd.qtd, saida);
         break;
       case 'prepararPocao':
-        prepararPocao(estado, ator, ctx, cmd.itemId, saida, cmd.qtd);
+        prepararPocao(estado, ator, ctx, cmd.itemId, saida, cmd.qtd, cmd.mistura);
         break;
       case 'soltarItem':
         soltarItem(estado, ctx, ator, cmd.invId, cmd.qtd, saida);
@@ -402,6 +402,12 @@ function aplicarComandos(
         break;
       case 'fundir':
         fundir(estado, ator, ctx, cmd, saida);
+        break;
+      case 'exibirFerraria':
+        if (ator.bolsa?.profissoes?.ferraria) {
+          if (cmd.exibir) ator.bolsa.exibirFerraria = true;
+          else delete ator.bolsa.exibirFerraria;
+        }
         break;
       case 'ativarItem':
         ativarItem(estado, ctx, ator, cmd.poder, saida);

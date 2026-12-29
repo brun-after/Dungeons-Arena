@@ -31,3 +31,9 @@ export function registrarReceitas(itens: Map<string, Item>): void {
     });
   }
 }
+
+const combinacoes = new Map(receitas.map(r => [r.ingredientes.flatMap(i => Array<string>(i.qtd).fill(i.id)).sort().join('|'), r]));
+export function reconhecerMistura(materiais: readonly string[]) {
+  if (!materiais.length || materiais.length > 16 || materiais.some(i => !/^[a-z0-9_]+$/.test(i))) return;
+  return combinacoes.get([...materiais].sort().join('|'));
+}

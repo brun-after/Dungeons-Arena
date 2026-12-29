@@ -1,3 +1,4 @@
+import { aleatorio } from '../core/rng';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao, MotivoItem } from '../core/eventos-simulacao';
@@ -6,11 +7,11 @@ import dados from '../data/obras-forja.json';
 import { guardarItem, recusarItem } from './inventario';
 import { ferreiroAberto } from './moldes';
 import { chaveObra, custoDaObra, idInscrito, linhaDaPeca, obras, suporte } from './obras-forja';
-import { concluirTrabalho, maestria } from './profissoes';
+import { chanceProfissional, concluirTrabalho, maestria } from './profissoes';
 
 export const obrasAtivas = ['F01'];
 export const selosDeArma = [0, 1, 2, 3, 9];
-export type Projeto = { obra: string; base: string | null };
+export type Projeto = { obra: string; base: string | null; manual?: true };
 type Plano = { item: string; ouro: number; grau: number; materiais: Map<string, number> };
 export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano | null {
   const materiais = new Map<string, number>();
@@ -72,6 +73,12 @@ export function trabalharMetal(estado: EstadoJogo, ctx: ContextoSimulacao, j: En
   const alvo = copia.mochila.find(i => i.invId === pedido.base);
   if (alvo) alvo.itemId = item.id;
   else if (!guardarItem(copia, item, 1, ctx.balance.inventario)) return erro('mochila_cheia');
+  const chave = p.item + ':' + (pedido.base ?? '');
+  if (pedido.manual && b.ajusteMetal !== chave && aleatorio(estado.rng) * 100 >= chanceProfissional(b, 'ferraria', p.grau)) {
+    b.ajusteMetal = chave;
+    return erro('ajuste_metal');
+  }
+  delete b.ajusteMetal;
   b.mochila = copia.mochila;
   b.proximoInv = copia.proximoInv;
   b.ouro -= p.ouro;

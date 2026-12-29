@@ -81,8 +81,9 @@ export function criarLoja(o: OpcoesLoja): Loja {
   let renovacao: HTMLElement | null = null;
   /** Marco 51 (21/11/2026, D-197): a mesa da forja (o que está posto nela e a cena), só da tela. */
   const mesa = mesaVazia();
+  const selecao = { aberta: false, base: '' };
   const assinaturaDe = (bolsa: NonNullable<Entidade['bolsa']>, loja: ObjetoNoMundo) =>
-    JSON.stringify([bolsa.mochila, bolsa.equipamento, bolsa.atributosBase, o.jogador()?.nivel, bolsa.ouro, bolsa.tomosComprados, loja.objetoId, loja.lote, loja.revendas, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
+    JSON.stringify([bolsa.mochila, bolsa.equipamento, bolsa.atributosBase, bolsa.ajusteMetal, o.jogador()?.nivel, bolsa.ouro, bolsa.tomosComprados, loja.objetoId, loja.lote, loja.revendas, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
 
   const modal = criarModal({
     titulo: t('loja.titulo'),
@@ -276,7 +277,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
   const desenharForja = (j: Entidade, loja: ObjetoNoMundo) => {
     const bolsa = j.bolsa;
     // Marco 51 (D-197): no ferreiro (e na forja da campanha), a mesa com a receita, os engastes e a cena.
-    if (bolsa && ferreiroAberto(o.estado(), j)) bigorna(listas, bolsa, ctx, emitir);
+    if (bolsa && ferreiroAberto(o.estado(), j)) bigorna(listas, bolsa, ctx, emitir, selecao);
     if (ferreiroAberto(o.estado(), j)) desenharMesaDaForja(listas, o.estado(), ctx, j, emitir, mesa, () => { assinatura = ''; });
     // Marco 30 (30/10/2026, D-129): só as receitas do ofício da loja (no Mundo, o ferreiro e o alquimista).
     // Marco 38 (D-142): em ordem de grau, com o grau no começo de cada linha.

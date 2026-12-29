@@ -1,3 +1,4 @@
+import { xpDoNivel } from './insignia';
 import regras from '../data/profissoes.json';
 import type { Bolsa } from '../entities/entidade';
 import { formulaDaFusao } from '../combat/fusao/receita';
@@ -11,7 +12,7 @@ interface Progresso {
   trabalhos: Record<string, number>;
 }
 export type Profissoes = Partial<Record<Profissao, Progresso>>;
-export const xpDoNivel = (n: number) => (n - 1) * (regras.inicio + (n - 2) * regras.incremento / 2);
+export { xpDoNivel } from './insignia';
 const limite = xpDoNivel(regras.nivelMax) * 100;
 const maxRepeticoes = regras.familiaridade.at(-1)?.[0] ?? 21;
 

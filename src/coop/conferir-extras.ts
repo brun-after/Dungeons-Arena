@@ -98,6 +98,8 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
       if (conhece(id) && typeof via === 'string' && Object.hasOwn(TECNICAS, via)) (bolsa.variantes ??= {})[id] = via;
     }
   }
+  if (typeof b.ajustePocao === 'string' && receitasPocoes.has(b.ajustePocao)) bolsa.ajustePocao = b.ajustePocao;
+  if (typeof b.ajusteMetal === 'string' && /^[a-zA-Z0-9_:-]{1,480}$/.test(b.ajusteMetal)) bolsa.ajusteMetal = b.ajusteMetal;
   if (ehObjeto(b.caderno)) {
     for (const [f, r] of Object.entries(b.caderno)) {
       if (f.length > 320 || !ehObjeto(r) || formulaDaFusao(f) !== f || !definicaoDe(ctx, f)) continue;
@@ -132,6 +134,7 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
   }
   const trabalhos = lerProfissoes(b.profissoes);
   if (trabalhos) bolsa.profissoes = trabalhos;
+  if (trabalhos?.ferraria && b.exibirFerraria === true) bolsa.exibirFerraria = true;
   if (Array.isArray(b.receitasPocao)) {
     const ids = new Set(b.receitasPocao);
     const aprendidas = [...receitasPocoes.values()].filter((r) => !r.inicial && ids.has(r.itemId) && ctx.conteudo.itens.has(r.itemId));

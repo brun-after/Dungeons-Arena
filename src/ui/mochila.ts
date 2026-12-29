@@ -727,7 +727,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       desenharHabilidades(conteudo, j, ctx, emitir, estadoHabilidades, desenhar, o.estado?.().tick ?? 0);
     }
     else if (aba === 'profissoes') {
-      if (j.bolsa) livroDeProfissoes(conteudo, j.bolsa, abrirPocoes, () => { alquimia.abrirMistura(); aba = 'alquimia'; desenhar(); });
+      if (j.bolsa) livroDeProfissoes(conteudo, j.bolsa, abrirPocoes, () => { alquimia.abrirMistura(); aba = 'alquimia'; desenhar(); }, exibir => { emitir({ t: 'exibirFerraria', exibir }); });
     }
     else if (aba === 'alquimia') {
       conteudo.classList.add('conteudo-alquimia');

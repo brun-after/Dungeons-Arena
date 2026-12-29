@@ -31,7 +31,7 @@ export type Comando =
   | { t: 'selecionarAlvo'; alvo: EntidadeId | null; travar?: boolean; circulo?: number }
   | { t: 'usarItem'; invId: string; alvo?: string | Celula; estudar?: true }
   | { t: 'criarPortais'; qtd: number }
-  | { t: 'prepararPocao'; itemId: string; qtd?: number }
+  | { t: 'prepararPocao'; itemId: string; qtd?: number; mistura?: string[] }
   | { t: 'soltarItem'; invId: string; qtd: number }
   /** 06/12/2026 (D-218): o filtro de loot do jogador e o item escolhido na lista de loots próximos. */
   | { t: 'filtroLoot'; filtro: import('../progression/filtro-loot').FiltroDeLoot }
@@ -88,8 +88,9 @@ export type Comando =
   | { t: 'publicar'; id: string; edicao: 'livro' | 'receita' }
   | { t: 'fundir'; partes: string[]; runas: string[]; material: string | null; materiais?: readonly string[]; runaTransmutacao?: string | null }
   /** Marco 51 (21/11/2026, D-197): no ferreiro, a receita (invId) transforma a peça base (invId), às vezes com a segunda. */
+  | { t: 'exibirFerraria'; exibir: boolean }
   | { t: 'ativarItem'; poder: string }
-  | { t: 'trabalharMetal'; obra: string; base: string | null }
+  | { t: 'trabalharMetal'; obra: string; base: string | null; manual?: true }
   | { t: 'forjarMolde'; receita: string; base: string; segunda: string | null }
   /** D-197: põe o material (invId) num engaste livre da peça (invId). */
   | { t: 'engastar'; peca: string; material: string }
@@ -155,7 +156,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'publicar', 'fundir',
   'prepararPocao',
   'criarPortais',
-  'ativarItem', 'trabalharMetal', 'forjarMolde',
+  'exibirFerraria', 'ativarItem', 'trabalharMetal', 'forjarMolde',
   'engastar',
   'extrair',
   'usarUltimate',
