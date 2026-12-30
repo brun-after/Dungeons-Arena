@@ -1,3 +1,4 @@
+import { vinculado } from '../progression/viagem';
 // A troca direta do Mundo (marco 30, 30/10/2026, D-129): dois jogadores perto, na mesma sala.
 // - Um propõe, o outro aceita: a janela abre para os dois.
 // - Cada um põe na oferta pilhas da mochila (até `mundo.troca.maxItens`) e ouro. Toda mudança de oferta desfaz as
@@ -144,7 +145,7 @@ function tirarOferta(bolsa: Bolsa, l: LadoDaTroca): Copia | null {
   const saem: ItemNaMochila[] = [];
   for (const o of l.itens) {
     const m = copia.mochila.find((x) => x.invId === o.invId);
-    if (!m || m.itemId.startsWith('vinc_') || m.qtd < o.qtd) return null;
+    if (!m || vinculado(m.itemId) || m.qtd < o.qtd) return null;
     if (l.originais && !l.originais.some(i => i.invId === m.invId && i.itemId === m.itemId && i.ref === m.ref)) return null;
     m.qtd -= o.qtd;
     saem.push({ ...m, qtd: o.qtd });

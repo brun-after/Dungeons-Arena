@@ -83,7 +83,8 @@ export const recebeEfeitoDeArma = (item: Pick<Item, 'slotPadrao' | 'icone' | 'ar
   item.slotPadrao === 'arma_principal' || (item.slotPadrao === 'arma_secundaria' && item.icone === 'aljava') || !!item.arma;
 
 /** Marco 27 (D-126): qualquer arma também cabe na mão secundária (o 3º básico sai por ela). */
-export function cabeNoSlot(item: Pick<Item, 'tipo' | 'slotPadrao' | 'arma'>, slot: Slot): boolean {
+export function cabeNoSlot(item: Pick<Item, 'tipo' | 'slotPadrao' | 'arma'> & {id?:string}, slot: Slot): boolean {
+  if (slot==='arma_secundaria' && item.id?.startsWith('viagem_')) return false;
   if (item.tipo !== 'equipamento') return false;
   return item.slotPadrao === slot || (slot === 'arma_secundaria' && item.slotPadrao === 'arma_principal' && !!item.arma);
 }

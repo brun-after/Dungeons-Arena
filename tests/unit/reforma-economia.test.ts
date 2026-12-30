@@ -47,7 +47,7 @@ describe('Reforma de equipamentos e comércio',()=>{
         familias.add(obter(armaNaMao(ctx,e,'arma_principal')).familia);
         expect(c.habilidades.has(e.ataqueBasico)).toBe(true);
         expect(fatorDosServos(ctx,e)).toBe(1);
-        expect(c.itens.get(obter(b.equipamento.arma_principal).itemId)?.valorBase).toBe(0);
+        expect(c.itens.get(obter(e.bolsa?.equipamento.arma_principal).itemId)?.valorBase).toBe(0);
       }
       expect(familias).toEqual(new Set(FAMILIAS_DE_ARMA));
     }

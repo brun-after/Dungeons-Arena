@@ -217,7 +217,7 @@ export class CatalogoDeItens extends Map<string, Item> {
     if (id.startsWith('viagem_') && iniciais.includes(id.slice(7))) {
       const base = super.get(id.slice(7));
       if (base) return { ...base, id, nome: base.nome + ' · Viagem', valorBase: 0, dropavel: false,
-        descricao: 'Arma de reserva. Volta à mão principal quando ela fica vazia. ' + base.descricao };
+        descricao: 'Reserva vinculada. Pode guardar ou trocar. Ao retirar a substituta, a reserva volta se não estiver na mochila. ' + base.descricao };
     }
     if (id.startsWith('obra_') || id.startsWith('sig_')) {
       const pronta = this.gerados.get(id);

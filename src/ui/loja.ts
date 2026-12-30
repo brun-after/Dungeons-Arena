@@ -205,6 +205,10 @@ export function criarLoja(o: OpcoesLoja): Loja {
       // Marco 53 (D-203): à noite, o vendedor da noite e o andarilho cobram mais (o relógio do cliente, como no aviso).
       const preco = precoDoItem(item, j, o.ctx, fatorDaOferta(loja,item.id,fatorDaNoite(o.ctx, loja, o.ctx.fase.exterior ? horaDoMundo(agoraDoMundo(), o.ctx.balance.mundo.ciclo).noite : 0)));
       const saldo = saldoLoja(loja,item,o.estado().tick,catalogo.has(item.id));
+      if (loja.ref==='errante') {
+        const margem=Math.round(fatorDaOferta(loja,item.id,1)*100)-100;
+        rotulo+=' · '+(margem>0?'+':'')+String(margem)+'%';
+      }
       if (Number.isFinite(saldo)) rotulo += saldo ? ' · Restam ' + String(saldo) : ' · Esgotado';
       return linha(item, rotulo, 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: !saldo || bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
     };

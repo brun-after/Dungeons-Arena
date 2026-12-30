@@ -2,6 +2,8 @@ import { hashTexto } from '../core/rng';
 import type { Bolsa } from '../entities/entidade';
 
 // Uma opção simples por família. A identidade do personagem vem do criador, não do relógio da sala.
+export const vinculado = (id:string) => id.startsWith('vinc_') || id.startsWith('viagem_');
+
 export const iniciais = ['espada_curta','cajado_aprendiz','arco_simples','tomo_aprendiz',
   'ombreira_couro','nucleo_de_cobre','bumerangue_madeira','garras_de_ferro'];
 

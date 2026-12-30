@@ -86,6 +86,12 @@ function fichaDaCriatura(preset: PresetInimigo, ctx: ContextoSimulacao, j:Entida
   linhas.push(segredos(preset, ctx));
   if (preset.id.startsWith('sino_')) return linhas;
   const tema=temaDe(preset.id);
+  const natural = j.bolsa && ctx.conteudo.armas.naturalDaClasse.get(j.bolsa.classeId);
+  if (natural && ctx.modo.sobrevivencia.estudoAvanca) {
+    const chance = !tema ? 16.875 : tema.familias.includes(natural) ? 21.375 : 15.375;
+    linhas.push(linha(familiasEmPortugues[natural]+' entre as armas · '+String(chance).replace('.',',')+'%'));
+    if (natural==='cajado') linhas.push(linha('Seus servos mantêm vida e dano com qualquer arma.'));
+  }
   const covil = [...ctx.conteudo.reinos.values()].flatMap(r=>r.covis).find(c=>c.boss===preset.id);
   if(covil){
     const tarefa = preset.id==='rei_goblin'?'Nenhum participante pode cair':preset.id==='bruxa_do_pantano'?
