@@ -646,8 +646,8 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     const paineis = () => [corpo, ...corpo.querySelectorAll<HTMLElement>('.conteudo-modal, .bolsa-rolavel, .equipamento-fixo')];
     rolagens.set(abaDesenhada, paineis().map(e => e.scrollTop));
     const modoAtual = aba === 'alquimia' ? alquimia.objetivo() : null;
-    const treino = (modoAtual === 'Magias' || modoAtual === 'Poções') && aulaDeCriacao();
-    criacao.trocar(modoAtual === 'Portais' || treino ? null : modoAtual, j);
+    const simulandoCriacao = (modoAtual === 'Magias' || modoAtual === 'Poções') && aulaDeCriacao();
+    criacao.trocar(modoAtual === 'Portais' || simulandoCriacao ? null : modoAtual, j);
     corpo.textContent = '';
     modal.dialogo.dataset.texto = String(leitura.tamanho);
     modal.dialogo.dataset.pagina = aba;
