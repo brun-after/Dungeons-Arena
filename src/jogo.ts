@@ -1,3 +1,5 @@
+import { iniciarViagem } from './progression/viagem';
+import { recalcularFicha as atualizarViagem } from './progression/derivados';
 // Sessão de campanha no navegador: simulação local (offline) + a cena compartilhada.
 // A simulação só recebe comandos pela fila; a apresentação só lê o estado e os eventos.
 // Marco 6B (13/10/2026): a sessão nasce de um slot de save (ou de um jogo novo nele) e grava
@@ -190,6 +192,10 @@ export async function iniciarJogo(raiz: HTMLElement, opcoes: OpcoesJogo): Promis
   // Marco 17 (D-063): todo personagem ganha uma identidade (o certificado da arena se prende a ela).
   const bolsaDoJogador = jogador?.bolsa;
   if (bolsaDoJogador && !bolsaDoJogador.personagemId) bolsaDoJogador.personagemId = crypto.randomUUID();
+  if (!leitura && !teste && jogador && bolsaDoJogador && ctx.modo.id === 'campanha') {
+    iniciarViagem(bolsaDoJogador);
+    atualizarViagem(jogador,ctx);
+  }
   const certificado = leitura?.certificado ?? null;
   const estatisticas: Estatisticas = { ...(leitura?.estatisticas ?? { inimigosDerrotados: 0, mortes: 0 }) };
 

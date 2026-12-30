@@ -278,6 +278,7 @@ function validarInimigos(
       erros.push({ mensagem: `preset de inimigo desconhecido "${i.preset}"`, x: i.x, y: i.y });
     }
     const item: InimigoPosicionado = { preset: i.preset, x: i.x, y: i.y };
+    if (i.elite === true) item.elite = true;
     if (i.nivel !== undefined) {
       if (ehInteiro(i.nivel) && i.nivel >= 1) item.nivel = i.nivel;
       else erros.push({ mensagem: 'nível do inimigo inválido', x: i.x, y: i.y });

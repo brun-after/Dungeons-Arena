@@ -222,6 +222,11 @@ export function lerComando(v: unknown): Comando | null {
     case 'fecharMochila':
       return { t: 'fecharMochila' };
     // Marco 9A: a arena não tem economia (sem bolsa), mas o protocolo aceita a forma e a simulação recusa.
+    case 'servicoLoja': {
+      if(!id(v.alvo) || (v.servico!=='encomenda' && v.servico!=='escriba' && v.servico!=='desmontar' && v.servico!=='trofeu')) return null;
+      if(v.insumos!==undefined && (!Array.isArray(v.insumos)||v.insumos.length>3||!v.insumos.every(x=>id(x)))) return null;
+      return {t:'servicoLoja',servico:v.servico,alvo:v.alvo,...(Array.isArray(v.insumos)&&{insumos:v.insumos})};
+    }
     case 'comprar':
       return id(v.itemId) ? { t: 'comprar', itemId: v.itemId } : null;
     case 'vender':

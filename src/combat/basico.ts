@@ -1,3 +1,4 @@
+import { perdaDeFamilia } from '../progression/viagem';
 // O ataque básico com as armas de classe (marco 27, 29/10/2026, D-126). O básico vem da arma principal; com uma arma
 // na mão secundária, o 3º básico sai por ela, sem penalidade, com o scaling e a variação dela. A passiva da classe
 // continua valendo nele (na mão do Arqueiro, toda arma é arremessada e leva o tiro carregado, D-251). Aqui também ficam as
@@ -162,7 +163,7 @@ export function multiplicadorArma(ctx: ContextoSimulacao, e: Entidade, hab: Habi
 
 /** A cura da classe que depende da lâmina (o Guerreiro): o fator que sobra sem ela. */
 export function fatorDeCura(ctx: ContextoSimulacao, e: Entidade): number {
-  return passivaSemArma(ctx, e, 'cura') ? 1 + ctx.balance.armas.semFamiliaridade.curaPct / 100 : 1;
+  return passivaSemArma(ctx, e, 'cura') ? 1 + perdaDeFamilia(e.bolsa, ctx.balance.armas.semFamiliaridade.curaPct) / 100 : 1;
 }
 
 /** A força e a vida dos mortos que dependem do cajado (o Necromante): o fator que sobra sem ele. */

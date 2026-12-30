@@ -142,7 +142,7 @@ export function equipar(e: Entidade, ctx: ContextoSimulacao, invId: string, slot
     // Tira da mochila e troca com o que estava no slot: a troca sempre cabe.
     bolsa.mochila.splice(indice, 1);
     const anterior = bolsa.equipamento[slot];
-    if (anterior) bolsa.mochila.push(anterior);
+    if (anterior && !anterior.itemId.startsWith('viagem_')) bolsa.mochila.push(anterior);
     bolsa.equipamento[slot] = entrada;
     recalcularFicha(e, ctx);
     saida.push({ t: 'equipou', tick, id: e.id, itemId: item.id, slot });
@@ -157,6 +157,7 @@ export function desequipar(e: Entidade, ctx: ContextoSimulacao, slot: Slot, tick
     if (!bolsa) return recusa('sem_mochila');
     const entrada = bolsa.equipamento[slot];
     if (!entrada) return recusa('nao_encontrado');
+    if (entrada.itemId.startsWith('viagem_')) return recusa('slot_invalido');
     if (bolsa.mochila.length >= ctx.balance.inventario.capacidade) return recusa('mochila_cheia');
     bolsa.equipamento[slot] = null;
     bolsa.mochila.push(entrada);

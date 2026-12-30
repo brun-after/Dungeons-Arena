@@ -1,3 +1,4 @@
+import { restaurarViagem } from './viagem';
 // Equipamento derivado (§2.10, v4.0). Marco 6 (13/10/2026). Para cada atributo:
 //   efetivo = clamp(round((base + Σ fixos) × (1 + Σ percentuais / 100)), mínimo, máximo)
 // Percentuais somam entre si, sem compor; arredonda uma vez, no final. A ficha é sempre
@@ -109,6 +110,7 @@ export function derivarFicha(bolsa: Bolsa, nivel: number, ctx: Pick<ContextoSimu
 /** Reaplica a ficha derivada na entidade. HP e mana atuais só são cortados no novo máximo. */
 export function recalcularFicha(e: Entidade, ctx: Pick<ContextoSimulacao, 'balance' | 'conteudo'>): void {
   if (!e.bolsa) return;
+  restaurarViagem(e.bolsa);
   // Marco 40 (D-165): a skill fixa da classe na tecla 1.
   fixarSkillDaClasse(ctx, e.bolsa);
   const f = derivarFicha(e.bolsa, e.nivel, ctx);

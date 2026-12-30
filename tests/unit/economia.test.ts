@@ -248,7 +248,7 @@ describe('loja (§2.10)', () => {
     expect(c.recusas()).toEqual(['sem_ouro', 'sem_ouro', 'sem_ouro']);
   });
 
-  it('vender paga 50% arredondado para baixo; chave e item equipado não se vendem', () => {
+  it('vender equipamento paga 25% arredondado para baixo; chave e item equipado não se vendem', () => {
     const c = cenario();
     c.objeto(loja());
     const ouro = c.bolsa().ouro;
@@ -258,7 +258,7 @@ describe('loja (§2.10)', () => {
     c.tick({ t: 'equipar', invId: escudo, slot: 'arma_secundaria' });
     c.tick({ t: 'interagir' });
     c.tick({ t: 'vender', invId: espada }, { t: 'vender', invId: chave }, { t: 'vender', invId: escudo });
-    expect(c.bolsa().ouro).toBe(ouro + Math.floor(item('espada_curta').valorBase / 2));
+    expect(c.bolsa().ouro).toBe(ouro + Math.floor(item('espada_curta').valorBase / 4));
     expect(c.recusas()).toEqual(['nao_vendavel', 'nao_encontrado']);
     expect(c.bolsa().equipamento.arma_secundaria?.itemId).toBe('escudo_madeira');
   });
@@ -270,7 +270,7 @@ describe('loja (§2.10)', () => {
     c.tick({ t: 'interagir' });
     c.tick({ t: 'vender', invId: pocao.invId });
     expect(pocao.qtd).toBe(1);
-    expect(c.de('vendeu')).toMatchObject([{ itemId: 'pocao_vida', preco: 5 }]);
+    expect(c.de('vendeu')).toMatchObject([{ itemId: 'pocao_vida', preco: 2 }]);
   });
 
   // 09/11/2026 (D-144): a loja reabre na hora (sem recarga).

@@ -111,6 +111,7 @@ export class SalaMundo extends SalaDeSaidas {
   protected evento: EventoAtivo | null = null;
   protected readonly modoDaRegiao: ModoDeJogo;
   /** Dano no chefe do covil por jogador (a contribuição do loot). */
+  private readonly falhasCovil = new Set<EntidadeId>();
   private readonly danoNoChefe = new Map<EntidadeId, Map<EntidadeId, number>>();
   private readonly trocas = new TrocasDaSala();
   private readonly limiteDoChat: LimiteDoChat;
@@ -460,6 +461,14 @@ export class SalaMundo extends SalaDeSaidas {
   private lerEventos(): void {
     for (const ev of this.eventosDoTick) {
       this.conferirAjudaNpc(ev);
+      if(this.lugar.tipo==='covil' && this.danoNoChefe.size>0){
+        const chefe = this.lugar.covil.boss;
+        if(chefe==='bruxa_do_pantano'){
+          if(ev.t==='usouItem' && (ev.itemId.startsWith('pocao_') || ev.itemId.startsWith('elixir_'))) this.falhasCovil.add(ev.id);
+        } else if(chefe==='dragao_das_ruinas'){
+          if(ev.t==='impacto' && this.chefeDoCovil(ev.fonteId) && ev.habilidadeId==='chamar_pedras' && ev.dano>0) this.falhasCovil.add(ev.alvoId);
+        } else if(ev.t==='morreu') this.falhasCovil.add(ev.id);
+      }
       if (ev.t === 'pedidoDoMundo') this.atenderPedido(ev.id, ev.tipo, ev.ref, ev.objetoId);
       else if (ev.t === 'golpeNoEscudo') this.golpearEscudo(ev.objetoId, ev.porId);
       else if (ev.t === 'impacto' && this.lugar.tipo === 'covil') this.anotarDano(ev.fonteId, ev.alvoId, ev.danoEfetivo ?? ev.dano);
@@ -603,6 +612,8 @@ export class SalaMundo extends SalaDeSaidas {
     const covil = this.lugar.covil;
     const mapa = this.danoNoChefe.get(chefeId) ?? new Map<EntidadeId, number>();
     this.danoNoChefe.delete(chefeId);
+    const falhas = new Set(this.falhasCovil);
+    this.falhasCovil.clear();
     const total = [...mapa.values()].reduce((a, b) => a + b, 0);
     const minimo = (total * this.ctx.balance.mundo.covil.contribuicaoMinPct) / 100;
     for (const [id, dano] of mapa) {
@@ -612,7 +623,18 @@ export class SalaMundo extends SalaDeSaidas {
       const p = this.presencas.get(id);
       if (p) this.progredir(s, p, { tipo: 'covil', covil: covil.id });
       const rng = criarRng(hashTexto(`${covil.id}:${chefeId}:${id}:${this.estado.tick}`));
-      if (aleatorio(rng) * 100 >= covil.chanceDropPct) continue;
+      const desafio = e.bolsa && !e.bolsa.desafiosCovil?.includes(covil.id) &&
+        (covil.boss==='rei_goblin' ? ![...mapa.keys()].some(k=>falhas.has(k)) : !falhas.has(id));
+      if(desafio && e.bolsa){
+        (e.bolsa.desafiosCovil ??= []).push(covil.id);
+        this.avisar(s,{tipo:'recompensa',nome:'Desafio de '+covil.nome+' · +1 troféu se o exclusivo não cair',itens:[]});
+      }
+      const trofeus = e.bolsa && (e.bolsa.trofeus ??= {});
+      if (aleatorio(rng) * 100 >= covil.chanceDropPct) {
+        if (trofeus) trofeus[covil.dropExclusivo] = Math.min(6,(trofeus[covil.dropExclusivo] ?? 0)+(desafio?2:1));
+        continue;
+      }
+      if(trofeus) delete trofeus[covil.dropExclusivo];
       this.dar(e, covil.dropExclusivo);
       this.avisar(s, { tipo: 'recompensa', nome: covil.nome, itens: [covil.dropExclusivo] });
     }

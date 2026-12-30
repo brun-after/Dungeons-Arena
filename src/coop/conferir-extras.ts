@@ -176,6 +176,18 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
       (bolsa.encontros ??= {})[id] = { nivel, general, mortes };
     }
   }
+  if (Array.isArray(b.desafiosCovil)) {
+    const validos = new Set([...ctx.conteudo.reinos.values()].flatMap(r=>r.covis.map(c=>c.id)));
+    bolsa.desafiosCovil = [...new Set(b.desafiosCovil.filter((id):id is string=>typeof id==='string' && validos.has(id)))];
+  }
+  if (ehObjeto(b.trofeus)) {
+    const trofeus:Record<string,number> = {};
+    for(const reino of ctx.conteudo.reinos.values()) for (const c of reino.covis) {
+      const n = inteiroEntre(b.trofeus[c.dropExclusivo],0,6);
+      if(n) trofeus[c.dropExclusivo]=n;
+    }
+    if(Object.keys(trofeus).length) bolsa.trofeus=trofeus;
+  }
   if (ehObjeto(b.vitorias)) {
     const vitorias: Record<string, number> = {};
     for (const [k, n] of Object.entries(b.vitorias)) {

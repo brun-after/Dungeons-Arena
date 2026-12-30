@@ -138,16 +138,17 @@ export function idItemBase(base: string, forma: FormaItem, elemento: Elemento | 
   return `${PREFIXO}${base}_${forma}_${elemento ?? 'n'}_${nivel}_${(semente >>> 0).toString(36)}`;
 }
 
-export function lerIdItemBase(id: string): { base: string; forma: FormaItem; elemento: Elemento | null; nivel: number; semente: number } | null {
+export function lerIdItemBase(id: string): { base: string; forma: FormaItem; elemento: Elemento | null; nivel: number; semente: number; qualidade?: 'incomum' | 'raro' } | null {
   const m = /^ib_([a-z]+)_([a-z]+)_([a-z]+)_(\d{1,3})_([0-9a-z]{1,7})$/.exec(id);
   if (!m?.[1] || !m[2] || !m[3] || !m[4] || !m[5]) return null;
-  const forma = m[2];
+  const qualidade = m[2] === 'incomum' || m[2] === 'raro' ? m[2] : undefined;
+  const forma = qualidade ? 'comum' : m[2];
   // IDs antigos continuam identificando o mesmo item, agora no elemento unificado Trevas.
   const elemento = m[3] === 'n' ? null : m[3] === 'sombra' ? 'trevas' : m[3];
   if (!ehForma(forma) || (elemento !== null && !ehElemento(elemento))) return null;
   const semente = parseInt(m[5], 36);
   if (!Number.isFinite(semente)) return null;
-  return { base: m[1], forma, elemento, nivel: Number(m[4]), semente };
+  return { base: m[1], forma, ...(qualidade && { qualidade }), elemento, nivel: Number(m[4]), semente };
 }
 
 export function ehIdItemBase(id: string): boolean {
@@ -178,7 +179,7 @@ export function gerarItemBase(
   const base = p ? dados.bases.get(p.base) : undefined;
   if (!p || !base || p.nivel < 1 || p.nivel > regras.nivelMax) return null;
   if (p.elemento !== null && !base.elementos.includes(p.elemento)) return null;
-  const def = dados.formas[p.forma];
+  const def = p.qualidade ? { ...dados.formas.comum, raridade: p.qualidade, poder: regras.multiplicador[p.qualidade] } : dados.formas[p.forma];
   const forma = base.formas[p.forma];
   const rng = criarRng(p.semente);
   const pontos = Math.max(1, Math.round((regras.pontosBase + regras.pontosPorNivel * Math.min(p.nivel, regras.nivelPontosMax)) * def.poder));
@@ -198,7 +199,7 @@ export function gerarItemBase(
   const nome = qualificador ? `${forma.nome} ${qualificador}` : forma.nome;
   return {
     id,
-    nome: `${nome} · nv ${p.nivel}`,
+    nome: `${nome}${p.qualidade ? ' · ' + (p.qualidade === 'raro' ? 'Raro' : 'Incomum') : ''} · nv ${p.nivel}`,
     tipo: 'equipamento',
     descricao: forma.texto,
     icone: base.icone,

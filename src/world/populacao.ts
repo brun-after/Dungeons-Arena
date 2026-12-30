@@ -35,6 +35,7 @@ export function opcoesDoPosicionado(ctx: ContextoSimulacao, preset: PresetInimig
   const a = pos.afinidade;
   const dados = a ? ctx.conteudo.afinidades.elementos.get(a.elemento) : undefined;
   return {
+    ...(pos.elite && { elite: true }),
     ...(pos.nivel !== undefined && { nivel: pos.nivel }),
     ...(pos.hpBase !== undefined && { hpBase: pos.hpBase }),
     ...(pos.habilidades && { habilidadesExtras: pos.habilidades }),

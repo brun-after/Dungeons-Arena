@@ -149,7 +149,7 @@ describe('vitrine de armadura (D-190)', () => {
     expect(vitrineDaLoja(c.estado, c.ctx, c.loja)).not.toEqual(rodada7);
   });
 
-  it('a loja da dungeon traz peças a partir de incomum, renovadas com o estoque', () => {
+  it('a loja da dungeon traz três peças equipáveis e duas para crescer, renovadas com o estoque', () => {
     const reino = obter(CONTEUDO.reinos.get('reino_central'), 'reino');
     const d = { id: 'teste_dungeon', nivel: 30 };
     const c = cena();
@@ -157,7 +157,8 @@ describe('vitrine de armadura (D-190)', () => {
     const rodada = vitrineDaLoja(c.estado, c.ctx, c.loja);
     const perfil = obter(CONTEUDO.sorteio.perfis.get(CONTEUDO.sorteio.lojas.perfilDungeon), 'perfil da dungeon');
     expect(rodada).toHaveLength(perfil.quantidade);
-    for (const id of rodada) expect(indiceDe(obter(CONTEUDO.itens.get(id), id).raridade)).toBeGreaterThanOrEqual(indiceDe('incomum'));
+    expect(rodada.filter(id=>obter(CONTEUDO.itens.get(id)).nivelMinimo<=d.nivel)).toHaveLength(3);
+    expect(rodada.every(id=>obter(CONTEUDO.itens.get(id)).raridade!=='lendario')).toBe(true);
     expect(c.loja.itens).toContain('pergaminho_retorno');
     aplicarEstoqueDaDungeon(c.estado.objetos, c.ctx, territorioDoLugar(reino, d.id), d, 101);
     expect(vitrineDaLoja(c.estado, c.ctx, c.loja)).not.toEqual(rodada);
@@ -305,7 +306,7 @@ describe('estoque do Mundo', () => {
     comprar(estado,ctx,j,'pocao_vida',eventos);
     expect(eventos.at(-1)).toMatchObject({ motivo:'fora_do_estoque' });
     const fatores = Array.from({ length:3000 },(_,i) => fatorDaOferta(loja,String(i),1.5));
-    expect([Math.min(...fatores),Math.max(...fatores)]).toEqual([.8,2]);
+    expect([Math.min(...fatores),Math.max(...fatores)]).toEqual([.9,1.4]);
   });
   it('apotecário só oferece frascos e receitas, com rotação por rodada', () => {
     const {ctx,loja} = cena('alquimista');

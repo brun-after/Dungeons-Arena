@@ -1,3 +1,4 @@
+import { perdaDeFamilia } from '../../progression/viagem';
 import { fatorMaestria } from '../../progression/maestria-classe';
 import { ocultoNaSaida } from '../pausa-automatica';
 // Marco 63 (23/12/2026, D-239): os golpes da tecnomagia. Eles são habilidades internas do motor de sempre; aqui fica o
@@ -179,7 +180,7 @@ function consertoDoBasico(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Enti
   const r = regrasDe(ctx);
   const meus = pecasDoDono(estado, ator.id);
   if (meus.length === 0) return;
-  const pct = r.consertoPct * fatorDeDominio(ctx, ator, 'consertoPct') * (semArma ? 1 + ctx.balance.armas.semFamiliaridade.consertoPct / 100 : 1);
+  const pct = r.consertoPct * fatorDeDominio(ctx, ator, 'consertoPct') * (semArma ? 1 + perdaDeFamilia(ator.bolsa, ctx.balance.armas.semFamiliaridade.consertoPct) / 100 : 1);
   consertarPerto(estado, ctx, ator, ator, r.consertoRaio, pct, saida);
   // O Fole vestido: o que conserta também cura.
   const cura = passivaDe(ctx, ator)?.curaAoConsertarPct ?? 0;

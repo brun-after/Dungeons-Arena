@@ -1,3 +1,4 @@
+import { catalogoLoot, equipamentoDoEncontro } from '../progression/origens-loot';
 // Spawner dinâmico (§2.1). Marco 9A-2 (14/10/2026), D-051. Etapa 9 do tick, só onde o modo liga
 // (`spawnerDinamico`). Roda depois da carência e a cada intervalo, sem estado próprio: o tick basta.
 // Para cada categoria, em ordem fixa, se o que ele mesmo criou ainda não chegou ao máximo, sorteia a
@@ -70,9 +71,17 @@ function criar(estado: EstadoJogo, ctx: ContextoSimulacao, categoria: Categoria,
       const n = inteiro(estado.rng, s.itensBau[0], s.itensBau[1]);
       // Marco 47 (20/11/2026, D-190): o baú sorteia no nível da fase (era sempre 1) e pode trazer uma peça de armadura
       // (pelo RNG do próprio baú: o do estado não anda a mais).
-      for (let i = 0; i < n; i++) {
-        const item = sortearItem(estado, ctx, false, nivelDaFase(ctx));
-        if (item) itens.push(item.id);
+      const nivel = nivelDaFase(ctx);
+      const lista = catalogoLoot(ctx);
+      const pool = [...lista.consumiveis,...lista.livros].filter(i=>i.nivelMinimo<=nivel);
+      for (let i=0;i<n && pool.length;i++) {
+        const item = pool.splice(inteiro(estado.rng,0,pool.length-1),1)[0];
+        if(item) itens.push(item.id);
+      }
+      const rng = criarRng(hashTexto([estado.faseId,objetoId,'arma'].join('/')));
+      if (aleatorio(rng)<0.15) {
+        const arma = equipamentoDoEncontro(ctx,rng,{nivel,arquetipo:'perseguidor',preset:''},0,true);
+        if (arma) itens.push(arma);
       }
       const peca = pecaDoBau(ctx, criarRng(hashTexto(`${estado.faseId}/${objetoId}/bau`)));
       if (peca) itens.push(peca);

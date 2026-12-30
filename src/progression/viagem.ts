@@ -1,0 +1,26 @@
+import { hashTexto } from '../core/rng';
+import type { Bolsa } from '../entities/entidade';
+
+// Uma opção simples por família. A identidade do personagem vem do criador, não do relógio da sala.
+export const iniciais = ['espada_curta','cajado_aprendiz','arco_simples','tomo_aprendiz',
+  'ombreira_couro','nucleo_de_cobre','bumerangue_madeira','garras_de_ferro'];
+
+export function iniciarViagem(b: Bolsa) {
+  b.viagem = iniciais[hashTexto('viagem/'+b.personagemId) % iniciais.length] ?? 'espada_curta';
+  b.abatesLoot = 0;
+  b.equipamento.arma_principal = null;
+  restaurarViagem(b);
+}
+
+// Reserva vinculada. Só existe na mão principal, nunca entra na mochila ou no túmulo.
+export function restaurarViagem(b: Bolsa) {
+  if (b.viagem && !b.equipamento.arma_principal) {
+    b.equipamento.arma_principal = { invId: 'viagem', itemId: 'viagem_'+b.viagem, qtd: 1, ref: null };
+  }
+}
+
+export function perdaDeFamilia(b: Bolsa | null | undefined, pct: number) {
+  if (!b?.viagem || pct >= -10) return pct;
+  const t = Math.max(0, Math.min(1, ((b.abatesLoot ?? 0)-20)/20));
+  return -10 + t * (pct+10);
+}

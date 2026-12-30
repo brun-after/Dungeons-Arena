@@ -7,7 +7,7 @@ import type { Entidade } from '../entities/entidade';
 import { concluirEstudo } from './habilidades-personagem';
 import type { Item } from './itens';
 import { precoDeCompra } from './efeitos-atributo';
-import { precoDaPeca } from './sorteio-pecas';
+import { precoRegional } from './precos';
 
 // 22/12/2026. A ponta física usa a essência marcial. O id histórico da essência de Trevas é "sombra".
 const familiaDoElemento = (elemento: string) => elemento === 'trevas' ? 'sombra' : elemento === 'fisico' ? 'tecnica' : elemento;
@@ -54,7 +54,7 @@ export function precoDoItem(item: Item, e: Entidade, ctx: ContextoSimulacao, fat
   const resgate = item.id === 'pergaminho_retorno' && mortes >= ctx.balance.mundo.resgate.mortesDesconto ? 0.5 : 1;
   const r = ctx.balance.progressaoItens;
   // Marco 47 (20/11/2026, D-190): a peça de armadura custa mais pela raridade, pelo grau e pelos efeitos.
-  const base = item.progressao?.tipo === 'ponto' ? r.tomoPrecoBase : precoDaPeca(ctx.conteudo.sorteio, item);
+  const base = item.progressao?.tipo === 'ponto' ? r.tomoPrecoBase : precoRegional(item);
   // Marco 27 (D-126): a passiva do Aventureiro (arremessável na principal) barateia os pergaminhos de invocação.
   const desconto = ehPergaminho(item) ? descontoDePergaminhoPct(ctx, e) : 0;
   return Math.max(1, Math.round(precoDeCompra(base, e.atributos, ctx.balance) * (1 - desconto / 100) * resgate * fator));

@@ -166,7 +166,7 @@ export function motivoDoMolde(estado: EstadoJogo, ctx: Ctx, e: Entidade, receita
   const molde = permanente ? ctx.conteudo.moldes.get(permanente) : receita?.itemId.startsWith(PREFIXO_RECEITA) ? ctx.conteudo.moldes.get(receita.itemId.slice(PREFIXO_RECEITA.length)) : undefined;
   if (!molde) return { motivo: 'nao_encontrado' };
   const base = bolsa.mochila.find((i) => i.invId === baseInvId);
-  if (!base || !atende(ctx, ctx.conteudo.itens.get(base.itemId), molde.base)) return { motivo: 'slot_invalido' };
+  if (!base || base.itemId.startsWith('vinc_') || !atende(ctx, ctx.conteudo.itens.get(base.itemId), molde.base)) return { motivo: 'slot_invalido' };
   let segunda: ItemNaMochila | null = null;
   if (molde.segunda) {
     segunda = bolsa.mochila.find((i) => i.invId === segundaInvId && i.invId !== baseInvId) ?? null;
@@ -214,7 +214,7 @@ export function engastar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
   if (!bolsa || !ferreiroAberto(estado, e)) return recusar('loja_fechada');
   const peca = bolsa.mochila.find((i) => i.invId === invId);
   const material = bolsa.mochila.find((i) => i.invId === materialInvId && i.qtd > 0);
-  if (!peca || !material || !ctx.conteudo.alquimia.materiais.has(material.itemId)) return recusar('nao_encontrado');
+  if (!peca || peca.itemId.startsWith('vinc_') || !material || !ctx.conteudo.alquimia.materiais.has(material.itemId)) return recusar('nao_encontrado');
   const { base, materiais } = semEngastes(peca.itemId);
   const item = ctx.conteudo.itens.get(base);
   if (!engastavel(item) || materiais.length >= engastesDaPeca(item, ctx.balance.engaste)) return recusar('slot_invalido');
@@ -264,18 +264,18 @@ export function extrair(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
  * O que a forja deixa no abate (os ids): a receita que a criatura guarda (pelo preset, pela dimensão ou, no chefe,
  * as de chefe) e um material alquímico da dimensão dela. O RNG é o da instância (não desloca o do combate).
  */
-export function dropsDaForja(ctx: Ctx, preset: string, boss: boolean, rng: EstadoRng, noNinho = false, dominante?: string): string[] {
+export function dropsDaForja(ctx: Ctx, preset: string, boss: boolean, rng: EstadoRng, noNinho = false, dominante?: string, mult = 1): string[] {
   const r = ctx.balance.engaste;
   const dimensao = ctx.conteudo.presets.get(preset)?.dimensao ?? null;
   const saida: string[] = [];
   const guardadas = [...ctx.conteudo.moldes.values()].filter((m) => m.cai.presets.includes(preset) || (dimensao !== null && m.cai.dimensoes.includes(dimensao)) || (boss && m.cai.chefes));
   // Marco 53 (22/11/2026, D-203): no ninho dela, a criatura guarda a receita mais vezes (world/ninhos.ts).
-  const pct = (boss ? r.dropReceitaChefePct : r.dropReceitaPct) * (noNinho ? r.ninho.receitaMult : 1);
+  const pct = (boss ? r.dropReceitaChefePct : r.dropReceitaPct * mult) * (noNinho ? r.ninho.receitaMult : 1);
   if (guardadas.length > 0 && aleatorio(rng) * 100 < pct) {
     const m = guardadas[inteiro(rng, 0, guardadas.length - 1)];
     if (m) saida.push(`${PREFIXO_RECEITA}${m.id}`);
   }
-  const chanceMaterial = (boss ? r.dropMaterialChefePct : r.dropMaterialPct) * (dominante === dimensao ? 2 : 1);
+  const chanceMaterial = (boss ? r.dropMaterialChefePct : r.dropMaterialPct * mult) * (dominante === dimensao ? 2 : 1);
   if (dimensao !== null && aleatorio(rng) * 100 < Math.min(100, chanceMaterial)) {
     const daDimensao = [...ctx.conteudo.alquimia.materiais].filter(([, m]) => m.dimensao === dimensao).map(([id]) => id);
     const id = daDimensao[inteiro(rng, 0, daDimensao.length - 1)];

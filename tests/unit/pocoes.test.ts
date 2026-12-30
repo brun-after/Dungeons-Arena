@@ -317,7 +317,7 @@ describe('descoberta de receitas', () => {
     const ids: string[] = [];
     for (let i = 0; i < 30; i++) {
       estado.tick = i;
-      sortearItensDoAbate(estado, ctx, chefe, (id) => { if (id.startsWith('receita_')) ids.push(id); }, 1, 1);
+      sortearItensDoAbate(estado, ctx, chefe, (id) => { if (ctx.conteudo.itens.get(id)?.tipo==='receita') ids.push(id); }, 1, 1);
     }
     expect(ids.length).toBeGreaterThan(0);
     for (const id of ids) {

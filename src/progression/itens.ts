@@ -1,3 +1,4 @@
+import { revenda } from './precos';
 // Catálogo de itens (§2.10), lido e validado de src/data/itens.json. Marco 6 (13/10/2026):
 // equipamento com bônus de atributo (absoluto ou percentual) e de defesa, e consumíveis com
 // efeitos. Marco 8A: os efeitos vêm do registro (§2.8), normalizados como os das habilidades.
@@ -178,9 +179,9 @@ export function vendavel(item: Item): boolean {
   return item.valorBase > 0;
 }
 
-/** Preço que a loja paga por uma unidade: `floor(valorBase × vendaPct / 100)`. */
+/** Valor unitário de recompra por categoria, limitado pela regra do modo. */
 export function precoDeVenda(item: Item, vendaPct: number): number {
-  return Math.floor((item.valorBase * vendaPct) / 100);
+  return revenda(item,vendaPct);
 }
 
 /** Itens que podem cair de uma raridade, na ordem do catálogo (determinística). */

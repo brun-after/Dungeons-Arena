@@ -565,7 +565,7 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
     const nivel = nivelDoMonstro(rng, regiao);
     // Marco 30 (D-129): a elite do perigo nasce acima do topo da faixa (mais forte e com mais XP e loot).
     const elite = aleatorio(rng) * 100 < regras.elitePct;
-    inimigos.push({ preset, x: c.x, y: c.y, nivel: elite ? Math.min(100, regiao.nivel[1] + regras.eliteNiveis) : nivel });
+    inimigos.push({ preset, x: c.x, y: c.y, ...(elite && { elite }), nivel: elite ? Math.min(100, regiao.nivel[1] + regras.eliteNiveis) : nivel });
   }
   formarApoio(inimigos.slice(inicioHorda), regiao.semente);
   // Marco 31 (D-130): quem mora na casa abandonada (no topo da faixa: entrar é arriscado).

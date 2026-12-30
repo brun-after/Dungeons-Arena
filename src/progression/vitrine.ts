@@ -1,3 +1,4 @@
+import { perfilLoja } from './abastecimento';
 // A vitrine de armadura das lojas (marco 47, 20/11/2026, D-190). Puro.
 //
 // O ferreiro (e a loja sem ofício da campanha) mostra, além da lista fixa, peças de armadura geradas pelo sorteio
@@ -67,9 +68,11 @@ export function alvoDaVitrine(estado: EstadoJogo, ctx: ContextoSimulacao, loja: 
 export function sortearVitrine(ctx: ContextoSimulacao, alvo: AlvoDaVitrine): string[] {
   const rng = criarRng(hashTexto(`vitrine:${alvo.semente}:${alvo.rodada}`));
   const faltam = new Set(ctx.conteudo.pecas.propositos.keys());
-  const { perfil } = alvo;
+  const dungeon = alvo.perfil === ctx.conteudo.sorteio.perfis.get(ctx.conteudo.sorteio.lojas.perfilDungeon);
+  const perfil = perfilLoja(alvo.nivel,dungeon);
   const saida: string[] = [];
   for (let i = 0; i < perfil.quantidade * TENTATIVAS_POR_VAGA && saida.length < perfil.quantidade; i++) {
+    if (dungeon) perfil.folgaNivel = saida.length<3 ? [-1,0] : [1,3];
     const id = sortearPeca(ctx, rng, { nivel: alvo.nivel, perfil });
     if (!id) return saida;
     const proposito = ctx.conteudo.itens.get(id)?.peca?.proposito;

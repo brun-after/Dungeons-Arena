@@ -1,3 +1,4 @@
+import { iniciarViagem } from '../progression/viagem';
 // A ficha do personagem do Mundo (marco 29, 30/10/2026, D-128): o que o servidor guarda na tabela
 // `personagens_mundo` (coluna `ficha`). O personagem é separado da campanha (slots próprios, nível 1 ao criar) e o
 // cliente nunca manda a ficha: o servidor a carrega e a usa como verdade. Ao carregar, a progressão passa pela
@@ -205,7 +206,10 @@ export function fichaNova(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, 
   if (!classe) return null;
   const e = criarJogador(classe, 'novo', 0, 0, ctx.balance);
   e.nome = nome.trim().slice(0, MAX_NOME_MUNDO) || classe.nome;
-  if (e.bolsa) e.bolsa.personagemId = personagemId;
+  if (e.bolsa) {
+    e.bolsa.personagemId = personagemId;
+    iniciarViagem(e.bolsa);
+  }
   const personagem = pedidoDoPersonagem(e);
   if (!personagem) return null;
   return {

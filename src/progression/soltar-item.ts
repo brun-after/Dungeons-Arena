@@ -13,7 +13,7 @@ export function soltarItem(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entida
   if (e.interacao) { recusarItem(e, 'congelado', estado.tick, saida); return; }
   const indice = bolsa.mochila.findIndex((i) => i.invId === invId);
   const entrada = bolsa.mochila[indice];
-  if (!entrada || !ctx.conteudo.itens.has(entrada.itemId) || !Number.isSafeInteger(qtd) || qtd <= 0 || qtd > entrada.qtd) {
+  if (!entrada || entrada.itemId.startsWith('vinc_') || !ctx.conteudo.itens.has(entrada.itemId) || !Number.isSafeInteger(qtd) || qtd <= 0 || qtd > entrada.qtd) {
     recusarItem(e, 'nao_encontrado', estado.tick, saida); return;
   }
   const origem = { x: e.x, y: e.y };

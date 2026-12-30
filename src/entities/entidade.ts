@@ -244,6 +244,15 @@ export interface Bolsa {
   /** Maior nível visto em cada forma. O número de mortes é da espécie inteira. */
   encontros?: Record<string, { nivel: number; general: number; mortes: number }>;
   /** Marco 47 (20/11/2026, D-190): a garantia contra azar no loot de armadura (abates sem peça e sem peça rara). */
+  /** Aventura persistida. Nenhuma dessas contagens depende de pegar o item. */
+  viagem?: string;
+  encomendas?: number;
+  sucata?: number;
+  trofeus?: Record<string,number>;
+  desafiosCovil?: string[];
+  abatesLoot?: number;
+  semArma?: number;
+  semLivro?: number;
   azarDePeca?: { semPeca: number; semRara: number };
   /** Marco 50 (21/11/2026, D-196): a compreensão de cada skill (0 a 100%); com 100%, ela entra numa fórmula. */
   compreensao?: Record<string, number>;
@@ -395,6 +404,7 @@ export interface Entidade {
   arquetipo: Arquetipo;
   nivel: number;
   /** Incrementa a cada respawn; o id continua estável (§3.6). */
+  elite?: boolean;
   geracao: number;
   origemX: number;
   origemY: number;

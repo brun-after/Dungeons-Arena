@@ -321,7 +321,7 @@
     "chanceOrbeRecurso": 0.08,
     "orbeHpPct": 25,
     "orbeRecursoPct": 50,
-    "chanceItem": 0.1,
+    "chanceItem": 0.04,
     "chanceItemBoss": 1,
     "chanceReceita": { "comum": 0.04, "boss": 0.35 },
     "raridadeMinBoss": "raro",
@@ -911,7 +911,7 @@
   },
   "armas": {
     "secundariaACada": 3,
-    "semFamiliaridade": { "curaPct": -50, "alcance": -1, "velocidadePct": -50, "elementalPct": -30, "servosPct": -35, "circulosPct": -40, "garrasPct": -50, "consertoPct": -40 },
+    "semFamiliaridade": { "curaPct": -15, "alcance": 0, "velocidadePct": -10, "elementalPct": -10, "servosPct": 0, "circulosPct": -15, "garrasPct": -15, "consertoPct": -15 },
     "emprestimo": {
       "curaAoAbaterChancePct": 35,
       "curaAoAbaterPct": 6,
@@ -928,7 +928,7 @@
   "dominio": {
     "degrauPct": 5,
     "skillsPorDegrauPct": 0.75,
-    "semFamiliaridadePct": 50,
+    "semFamiliaridadePct": 90,
     "tetos": { "construtoDanoPct": 30, "integridadePct": 40, "vestidoAbsorvePct": 15, "plantadoDuraPct": 60, "plantadoAlcance": 2, "consertoPct": 80, "consertoAliadosPct": 40, "destrocosExtras": 2, "arremessoPct": 30, "furia": 60, "passagemPct": 15, "fragmentos": 2, "curaPerdidaPct": 3, "veuMs": 3000, "veuAliados": 1, "aliadosNoCirculoPct": 50, "liberarPct": 40, "escudoLiberarPct": 100, "posCirculoMs": 1500, "solveAlimenta": 1, "aura": 50, "servos": 100, "retornoServo": 100, "carga": 100, "alcanceCarregado": 100, "encarnacao": 100, "elemental": 100, "feras": 100, "garrasCuraPct": 50, "recargaFormaPct": 25, "quimeraDefesaPct": 15, "pergaminho": 100, "auraRaio": 2, "auraElementalPct": 30, "estandartePct": 60, "servosDaPassiva": 3, "retornoServoPct": 45, "legiao": 1, "cadeiaPct": 100, "ancoraMs": 5000, "explosaoPct": 70, "tempestadePct": 40, "miraSkill": 60, "miraRetidaPct": 50, "rastroMs": 2400, "ressonanciaPct": 90, "orbes": 2, "arquimagoDuracaoMult": 2.2, "pergaminhosExtras": 2, "matilhaPct": 12, "faroChancePct": 10, "primordialChancePct": 30, "auraVisivel": 1 },
     "efeitos": {
       "rastroIntervaloMs": 250, "rastroPct": 20,

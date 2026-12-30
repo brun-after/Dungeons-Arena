@@ -1,3 +1,5 @@
+import { mostruario } from './abastecimento';
+import { nivelDaFase } from './sorteio-pecas';
 // Loja (§2.10). Marco 9A (14/10/2026). Compra pelo `valorBase` e venda a `vendaPct`, só com a
 // janela aberta (world/interacao.ts). Cada operação é uma transação no tick (§3.6): confere janela,
 // estoque, saldo e espaço; só então cobra e entrega. Saldo nunca fica negativo.
@@ -43,7 +45,13 @@ export function catalogoDaLoja(estado: EstadoJogo, ctx: ContextoSimulacao, loja:
     const [livro] = livros.splice(inteiro(rng, 0, livros.length - 1), 1);
     if (livro) extras.push(livro.id);
   }
-  return [...new Set([...loja.itens, ...extras, ...ofertasDoMundo(estado, ctx, loja), ...vitrineDaLoja(estado, ctx, loja)])];
+  const campanha = !ctx.fase.exterior && loja.ref===null && !loja.vitrine;
+  const principal = campanha ? loja.itens.filter(id=>{
+    const item=ctx.conteudo.itens.get(id);
+    return item?.tipo!=='equipamento' || (item.slotPadrao!=='arma_principal' && item.raridade!=='lendario' && item.nivelMinimo<=nivelDaFase(ctx)+1);
+  }) : loja.itens;
+  if (campanha) extras.push(...mostruario(ctx.conteudo,s,nivelDaFase(ctx),'vila'));
+  return [...new Set([...principal, ...extras, ...ofertasDoMundo(estado, ctx, loja), ...vitrineDaLoja(estado, ctx, loja)])];
 }
 
 export function estoqueDaLoja(estado: EstadoJogo,ctx: ContextoSimulacao,loja: ObjetoNoMundo): string[] {

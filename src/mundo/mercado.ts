@@ -75,7 +75,7 @@ export function reservaDoMercado(
     const qtd = acao.qtd ?? 1;
     const preco = acao.preco ?? 0;
     const taxa = taxaDeAnuncio(preco, r);
-    if (!m || m.ref === 'resgate_dungeon' || m.qtd < qtd) return 'sem_item';
+    if (!m || m.itemId.startsWith('vinc_') || m.ref === 'resgate_dungeon' || m.qtd < qtd) return 'sem_item';
     if (preco > r.precoMax) return 'preco_invalido';
     if (bolsa.ouro < taxa) return 'sem_ouro';
     m.qtd -= qtd;

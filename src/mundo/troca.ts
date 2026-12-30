@@ -144,7 +144,7 @@ function tirarOferta(bolsa: Bolsa, l: LadoDaTroca): Copia | null {
   const saem: ItemNaMochila[] = [];
   for (const o of l.itens) {
     const m = copia.mochila.find((x) => x.invId === o.invId);
-    if (!m || m.qtd < o.qtd) return null;
+    if (!m || m.itemId.startsWith('vinc_') || m.qtd < o.qtd) return null;
     if (l.originais && !l.originais.some(i => i.invId === m.invId && i.itemId === m.itemId && i.ref === m.ref)) return null;
     m.qtd -= o.qtd;
     saem.push({ ...m, qtd: o.qtd });

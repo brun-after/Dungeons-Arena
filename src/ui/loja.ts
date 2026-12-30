@@ -1,3 +1,7 @@
+import { servicosDaLoja, confirmarServico } from './servicos-loja';
+import { recuperacao } from '../progression/servicos-loja';
+import { familiasEmPortugues, escolaDe } from '../progression/origens-loot';
+import './servicos-loja.css';
 import { bigorna } from './forja/bigorna';
 import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
@@ -83,7 +87,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
   const mesa = mesaVazia();
   const selecao = { aberta: false, base: '' };
   const assinaturaDe = (bolsa: NonNullable<Entidade['bolsa']>, loja: ObjetoNoMundo) =>
-    JSON.stringify([bolsa.mochila, bolsa.equipamento, bolsa.atributosBase, bolsa.ajusteMetal, o.jogador()?.nivel, bolsa.ouro, bolsa.tomosComprados, loja.objetoId, loja.lote, loja.revendas, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
+    JSON.stringify([bolsa.mochila, bolsa.equipamento, bolsa.atributosBase, bolsa.ajusteMetal, o.jogador()?.nivel, bolsa.ouro, bolsa.tomosComprados, bolsa.trofeus, bolsa.abatesLoot, bolsa.sucata, loja.objetoId, loja.lote, loja.revendas, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
 
   const modal = criarModal({
     titulo: t('loja.titulo'),
@@ -176,6 +180,18 @@ export function criarLoja(o: OpcoesLoja): Loja {
       listas.append(renovacao);
     }
     const estoque = el('ul', 'lista-itens estoque-loja');
+    const busca = el('input','buscar-banca');
+    busca.type='search';
+    busca.placeholder='Buscar por nome, família, escola, raridade ou nível';
+    busca.setAttribute('aria-label',busca.placeholder);
+    const filtrar = ()=>{
+      const texto = (s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      for(const li of estoque.querySelectorAll<HTMLElement>('[data-busca]')){
+        li.hidden=!texto(li.dataset.busca ?? '').includes(texto(busca.value.trim()));
+      }
+    };
+    busca.oninput=filtrar;
+    listas.append(busca);
     if (o.chamarCargueiro) {
       const chamar = o.chamarCargueiro;
       estoque.append(ofertaCargueiro(ctx, bolsa, () => { modal.fechar(); chamar(); }, true));
@@ -195,7 +211,12 @@ export function criarLoja(o: OpcoesLoja): Loja {
     for (const id of estoqueDaLoja(o.estado(), o.ctx, loja)) {
       const item = itens.get(id);
       if (!item || vitrine.has(id)) continue;
-      estoque.append(linhaDeCompra(item, ofertas.includes(id) ? `${item.nome} · ${t('loja.ofertaTemporaria')}` : item.nome));
+      const familia = item.arma && ctx.conteudo.armas.familias.get(item.arma);
+      const origem = familia ? familiasEmPortugues[familia] : item.ensina ? escolaDe(item) : '';
+      const rotulo = [item.nome,origem,ofertas.includes(id)?t('loja.ofertaTemporaria'):'',!catalogo.has(id)?'Revenda':''].filter(Boolean).join(' · ');
+      const linhaItem = linhaDeCompra(item,rotulo);
+      linhaItem.dataset.busca = [rotulo,item.raridade,item.tipo,'nv '+item.nivelMinimo].join(' ');
+      estoque.append(linhaItem);
     }
     listas.append(estoque);
     if (vitrine.size > 0) desenharVitrine([...vitrine].map((id) => itens.get(id)).filter((i): i is Item => !!i), linhaDeCompra);
@@ -209,6 +230,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
       const lista: unknown = JSON.parse(lerOpcao(chaveProtecao) ?? '[]');
       if (Array.isArray(lista)) protegidos = lista.filter((id): id is string => typeof id === 'string');
     } catch { /* Sem preferências salvas. */ }
+    servicosDaLoja(o,bolsa,loja,listas,protegidos);
     for (const entrada of bolsa.mochila) {
       const idProtegido = entrada.itemId + (entrada.ref ? '/' + entrada.ref : '');
       const protegido = protegidos.includes(idProtegido);
@@ -235,6 +257,11 @@ export function criarLoja(o: OpcoesLoja): Loja {
           desenhar(j, loja);
         };
         oferta.append(trava);
+      }
+      const sucata = item && recuperacao(item,bolsa);
+      if(sucata && !protegido && !entrada.ref && ferreiroAberto(o.estado(),j)) {
+        const texto = 'Desmontar · '+sucata.qtd+' minério de ferro · sobra '+sucata.resto+'%';
+        oferta.append(confirmarServico(texto,()=>emitir({t:'servicoLoja',servico:'desmontar',alvo:entrada.invId,insumos:[entrada.itemId]})));
       }
       mochila.append(oferta);
     }

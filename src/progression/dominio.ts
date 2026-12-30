@@ -7,7 +7,7 @@ import { fatorMaestria } from './maestria-classe';
 // estilo: o Carniceiro alarga a aura e a fúria, o Comandante ergue o estandarte, o Senhor da Horda chama mais servos.
 // Cada chave soma o que os cinco estilos dão e para no teto (`balance.dominio.tetos`); quem espalha pontos também tem
 // degraus em várias pontas e não fica sem classe. As skills de classe e as ultimates crescem com todos os degraus.
-// Sem a arma natural, os fatores rendem só `semFamiliaridadePct` e os marcos ficam travados. Puro.
+// Sem a arma natural, o domínio contínuo conserva semFamiliaridadePct. A horda não depende do cajado.
 
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade, TrilhaDeClasse } from '../entities/entidade';
@@ -83,6 +83,7 @@ function rendimento(ctx: Ctx, e: Entidade): number {
 export function fatorDeDominio(ctx: Ctx, e: Entidade, chave: string): number {
   const v = trilhaDe(ctx, e).chaves[chave];
   if (!v) return 1;
+  if (chave === 'servos') return 1 + v / 100;
   return 1 + (v * rendimento(ctx, e)) / 100;
 }
 

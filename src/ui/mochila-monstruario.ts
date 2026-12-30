@@ -1,3 +1,6 @@
+import { familiasEmPortugues, temaDe } from '../progression/origens-loot';
+import { lootPctEm } from '../modos/regras-por-zona';
+import { recompensaDaNoite } from '../mundo/noite';
 import { habilidadesDoNivel } from '../entities/fabrica';
 import { funcoes, notasTaticas } from './taticas-monstruario';
 import { descreverHabilidade } from './descrever';
@@ -74,17 +77,28 @@ function segredos(preset: PresetInimigo, ctx: ContextoSimulacao) {
 }
 
 /** A ficha e o loot da criatura vista (números do conteúdo e do modo do lugar). */
-function fichaDaCriatura(preset: PresetInimigo, ctx: ContextoSimulacao): HTMLElement[] {
+function fichaDaCriatura(preset: PresetInimigo, ctx: ContextoSimulacao, j:Entidade): HTMLElement[] {
   const linha = (texto: string) => el('span', 'linha-diario ficha-monstro', texto);
   const chefe = preset.arquetipo === 'boss';
   const loot = lootDaCriatura(ctx, preset);
   const linhas = [linha(t('monstro.ficha', { hp: preset.hpBase, xp: preset.xp }))];
   if (loot.elemento) linhas.push(linha(t('monstro.elemento', { elemento: nomeDoElemento(loot.elemento) })));
   linhas.push(segredos(preset, ctx));
-  if (!preset.dimensao) return linhas;
-  const itemPct = Math.round(Math.min(100, (chefe ? ctx.balance.drops.chanceItemBoss : ctx.balance.drops.chanceItem) * (ctx.modo.lootPct ?? 100)));
-  linhas.push(linha(t('monstro.lootItem', { pct: itemPct })));
-  linhas.push(linha(chefe ? t('monstro.lootPecasChefe', { n: loot.pecasDoChefe }) : t('monstro.lootPeca', { pct: Math.round(loot.pecaPct * 10) / 10 })));
+  if (preset.id.startsWith('sino_')) return linhas;
+  const tema=temaDe(preset.id);
+  const covil = [...ctx.conteudo.reinos.values()].flatMap(r=>r.covis).find(c=>c.boss===preset.id);
+  if(covil){
+    const tarefa = preset.id==='rei_goblin'?'Nenhum participante pode cair':preset.id==='bruxa_do_pantano'?
+      'Vença sem usar poções ou elixires':preset.id==='dragao_das_ruinas'?'Evite o golpe Chamar pedras':'Vença sem cair';
+    linhas.push(linha(covil.nome+' · '+ctx.conteudo.itens.get(covil.dropExclusivo)?.nome+' · '+covil.chanceDropPct+'% com 10% do dano'),
+      linha('Troféus no ferreiro · '+(j.bolsa?.trofeus?.[covil.dropExclusivo] ?? 0)+'/6 · '+(j.bolsa?.desafiosCovil?.includes(covil.id)?'Desafio concluído':tarefa+' (+1 na primeira conclusão sem exclusivo)')));
+  }
+  const mult=Math.min(2.5,lootPctEm(ctx.modo,j.x,j.y)*recompensaDaNoite(ctx)/100);
+  const pct=(p:number)=>String(Math.round(p*mult*10)/10).replace('.',',')+'%';
+  if (chefe) linhas.push(linha('1 arma garantida · '+t('monstro.lootPecasChefe',{n:loot.pecasDoChefe})));
+  else linhas.push(linha('Primeiro abate na sua zona · Arma '+pct(ctx.balance.drops.chanceItem*100)+' · Armadura '+pct(ctx.conteudo.sorteio.loot.chancePorAbatePct)+' · Livro '+pct(2)),
+    linha('Elite · Arma '+pct(12)+' · Armadura '+pct(18)+' · Livro '+pct(6)));
+  if(tema) linhas.push(linha('Favorece '+tema.familias.map(f=>familiasEmPortugues[f]).join(' e ')+' · Livros de '+tema.escola));
   if (loot.elemento) linhas.push(linha(t('monstro.lootElemento', { pct: loot.elementoPct, elemento: nomeDoElemento(loot.elemento) })));
   if (loot.primeiraVitoria && loot.elemento) linhas.push(linha(t('monstro.lootPrimeira', { elemento: nomeDoElemento(loot.elemento) })));
   const materiais = ctx.modo.materiaisDeInimigos?.[preset.id] ?? [];
@@ -143,7 +157,7 @@ function pagina(preset: PresetInimigo, j: Entidade, vistas: ReadonlySet<string>,
   if (forma !== preset) titulo.append(' · ' + preset.nome);
   if (forma.arquetipo === 'boss') titulo.append(' ', el('span', 'marca-chefe', t('monstro.chefe')));
   if (forma.apoio) titulo.append(' · ' + funcoes[forma.apoio]);
-  textos.append(titulo, ...fichaDaCriatura(forma, ctx));
+  textos.append(titulo, ...fichaDaCriatura(forma, ctx,j));
   const registro = j.bolsa?.encontros?.[preset.id];
   textos.append(el('span', 'linha-diario mortes-especie', 'Mortes causadas por esta espécie · ' + (registro ? String(registro.mortes) : 'Sem registro')));
   const nivel = Math.max(registro?.nivel ?? 0, forma === preset ? foco?.nivel ?? 0 : 0);
@@ -212,6 +226,7 @@ export function desenharMonstruario(corpo: HTMLElement, j: Entidade, ctx: Contex
   corpo.append(pessoas);
   // Marco 47 (D-190): a garantia contra azar do loot de armadura, com o contador de quem lê.
   const g = ctx.conteudo.sorteio.loot.garantia;
+  corpo.append(el('p','linha-diario garantia-loot','Sem arma · '+Math.floor(bolsa.semArma ?? 0)+'/20 · Sem livro fixo · '+Math.floor(bolsa.semLivro ?? 0)+'/80 · 5% das armas favorecem sua classe.'));
   const azar = bolsa.azarDePeca ?? { semPeca: 0, semRara: 0 };
   corpo.append(el('p', 'linha-diario garantia-loot', t('monstro.garantia', { semPeca: Math.floor(azar.semPeca), tetoPeca: g.abatesSemPeca, semRara: Math.floor(azar.semRara), tetoRara: g.abatesSemRara })));
   for (const secao of [...ctx.conteudo.dimensoes.values(), null, 'sino' as const]) {

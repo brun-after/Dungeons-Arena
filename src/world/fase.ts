@@ -55,6 +55,7 @@ export interface SpawnJson {
 
 /** Inimigo posicionado pela autoria (§2.1). */
 export interface InimigoPosicionado {
+  elite?: boolean;
   preset: string;
   x: number;
   y: number;

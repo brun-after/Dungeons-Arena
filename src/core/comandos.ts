@@ -49,6 +49,7 @@ export type Comando =
   /** Marco 53 (D-203): a mochila fechou; o que o jogador soltou nela fica recolhível em 5 s. */
   | { t: 'fecharMochila' }
   /** Marco 9A (14/10/2026): loja (com a janela aberta) e ordenação manual da mochila. */
+  | { t:'servicoLoja'; servico:import('../progression/servicos-loja').Servico; alvo:string; insumos?:string[] }
   | { t: 'comprar'; itemId: string }
   | { t: 'vender'; invId: string; qtd?: number }
   /** Marco 53 (D-203): desfaz a venda `indice` desta janela da loja (enquanto ela está aberta). */

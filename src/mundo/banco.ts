@@ -37,7 +37,7 @@ function pilhasNovas(banco: Banco, item: Item, ref: string | null, qtd: number, 
 export function guardarNoBanco(banco: Banco, bolsa: Bolsa, item: Item, invId: string, qtd: number, slots: number, pilhaMax: number): MotivoDoMundo | null {
   const i = bolsa.mochila.findIndex((m) => m.invId === invId);
   const origem = bolsa.mochila[i];
-  if (!origem || origem.itemId !== item.id || origem.qtd < qtd) return 'sem_item';
+  if (!origem || origem.itemId.startsWith('vinc_') || origem.itemId !== item.id || origem.qtd < qtd) return 'sem_item';
   if (!guardarDropNoBanco(banco, item, origem.ref, qtd, slots, pilhaMax)) return 'banco_cheio';
   origem.qtd -= qtd;
   if (origem.qtd <= 0) bolsa.mochila.splice(i, 1);
