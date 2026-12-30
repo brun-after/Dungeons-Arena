@@ -92,4 +92,6 @@ As referências anteriores para discussão eram 20–35 pontos percentuais de va
 - [ ] Executar a matriz pareada, conferir chaves, duplicações e reprodutibilidade. Entregar dados por luta, painel e comparação de cada classe.
 - [ ] Discutir os resultados antes de alterar inimigos, classes ou critérios de aprovação.
 
-**Ponto de retomada** — confirmar a revisão da Defesa e começar pela reprodução histórica. O projeto termina nesta especificação até a retomada.
+**Estudo complementar** — [Quando o modo direto leva vantagem?](ESTUDO-MOVIMENTACAO-PVE.md) mede o efeito da cadência, da caminhada e das decisões de classe. Consultar os resultados antes de definir os perfis.
+
+**Ponto de retomada** — confirmar a revisão da Defesa e começar pela reprodução histórica. A implementação dos cinco perfis continua em pausa.
