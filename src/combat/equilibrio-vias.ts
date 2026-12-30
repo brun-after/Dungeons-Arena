@@ -1,4 +1,4 @@
-import { ajusteDePressao, fatorPostura, veterano } from '../entities/criaturas/postura';
+import { ajusteDePressao, amortecerSequencia, fatorPostura, veterano } from '../entities/criaturas/postura';
 import { protecaoDeObra } from '../progression/vestes';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
@@ -40,7 +40,8 @@ export function ajustarGolpe(ctx: ContextoSimulacao, fonte: Entidade | null | un
   // A brecha libera o combo e amplia a margem por golpe. Um único pico
   // ainda tem retorno decrescente para não apagar a mecânica inteira.
   const base = alvo.hpMax * (aberto ? 0.20 : chefe ? 0.10 : 0.16);
-  if (dano <= base) return Math.round(dano);
+  const finalizar = (n: number) => chefe && pve ? amortecerSequencia(alvo, fonte, tick, Math.round(n)) : Math.round(n);
+  if (dano <= base) return finalizar(dano);
   // No PvP ambos ficam sujeitos à mesma curva, mesmo se apenas um se especializou.
   // Contra um chefe importa a via do atacante. Entre jogadores, proteger os
   // dois durante a técnica ou, fora dela, conforme o domínio comum aos dois.
@@ -51,5 +52,5 @@ export function ajustarGolpe(ctx: ContextoSimulacao, fonte: Entidade | null | un
   const peso = Math.max(0, Math.min(1, dominio, (10 - distancia) / 10));
   const excesso = dano - base;
   const margem = alvo.hpMax * (aberto ? 0.28 : chefe ? 0.16 : 0.23);
-  return Math.round(dano - peso * excesso * excesso / (margem + excesso));
+  return finalizar(dano - peso * excesso * excesso / (margem + excesso));
 }

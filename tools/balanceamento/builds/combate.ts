@@ -5,7 +5,7 @@ import type { Entidade } from '../../../src/entities/entidade';
 import { subclasseDe } from '../../../src/progression/subclasses';
 import type { AcaoTecnica } from '../../../src/progression/tecnicas';
 import { carregarFase } from '../../../src/world/fase';
-import { contextoDoCenario, inimigo, mundo, TICKS_POR_S as hz } from '../cenarios';
+import { BotDeDuelo, contextoDoCenario, inimigo, mundo, TICKS_POR_S as hz } from '../cenarios';
 import { montarFicha, type Plano } from './fichas';
 
 export const encontros = [
@@ -30,9 +30,21 @@ const hiemalia = [
 ] as const;
 
 // Mesmas posições, sorteios e distâncias dos ensaios encontros.ts e apoios.ts.
-function adversarios(c: Encontro, s: number) {
-  if (c.nivel === 60) return hiemalia.map(([id,x,y],i) => inimigo(base,id,c.inimigos,'h' + String(i),x,y));
-  if (c.nivel === 40) return [inimigo(base, c.id === 'dragao60' ? 'dragao_gelo' : 'rei_goblin', c.inimigos,'i1',9,9)];
+export interface Variacao {
+  inimigos: number;
+  direto?: boolean;
+  formacao?: 'compacta' | 'aberta' | 'flancos';
+}
+const posicoes = {
+  aberta: [[8,7],[8,11],[9,9],[10,6],[12,7],[12,10],[10,12]],
+  flancos: [[8,8],[8,10],[10,9],[11,11],[9,6],[12,8],[9,12]],
+} as const;
+function adversarios(c: Encontro, s: number, nivel: number, formacao: Variacao['formacao']) {
+  if (c.nivel === 60) return hiemalia.map(([id,x,y],i) => {
+    const [a,b] = formacao && formacao !== 'compacta' ? posicoes[formacao][i] ?? [x,y] : [x,y];
+    return inimigo(base,id,nivel,'h' + String(i),a,b);
+  });
+  if (c.nivel === 40) return [inimigo(base, c.id === 'dragao60' ? 'dragao_gelo' : 'rei_goblin', nivel,'i1',9,9)];
   const rng = criarRng(84 + s * 131);
   const grupo: Entidade[] = [];
   for (let i = 0; i < 7; i++) {
@@ -43,7 +55,7 @@ function adversarios(c: Encontro, s: number) {
     } while (grupo.some(o => Math.max(Math.abs(o.x - x), Math.abs(o.y - y)) < 2));
     const id = fauna[inteiro(rng,0,fauna.length - 1)];
     if (!id) throw Error('Fauna vazia');
-    grupo.push(inimigo(exterior,id,c.inimigos,'h' + String(i),x,y));
+    grupo.push(inimigo(exterior,id,nivel,'h' + String(i),x,y));
   }
   return grupo;
 }
@@ -62,15 +74,16 @@ function tecnica(j: Entidade, via: string, tick: number): AcaoTecnica | undefine
   return (t.carga ?? 0) >= hz ? 'principal' : undefined;
 }
 
-export function lutar(p: Plano, c: Encontro, s: number) {
-  if (p.nivel !== c.nivel) throw Error('Nível incompatível');
+export function lutar(p: Plano, c: Encontro, s: number, op?: Variacao) {
+  if (!op && p.nivel !== c.nivel) throw Error('Nível incompatível');
   const ctx = c.nivel === 30 ? exterior : base;
   const { j, ficha } = montarFicha(ctx, p, c.nivel === 30 ? 56 : c.nivel === 40 ? 4 : 5, c.nivel === 30 ? 56 : 9);
-  const grupo = adversarios(c,s);
+  const grupo = adversarios(c,s,op?.inimigos ?? c.inimigos,op?.formacao);
   for (const e of grupo) e.xpBase = 0;
   const m = mundo(ctx, 1000 + s * 7919, [j,...grupo]);
   const preferir = (e: Entidade) => !!ctx.conteudo.presets.get(e.preset)?.apoio === (c.id === 'apoio75');
-  const bot = new BotDeEstilo(j.id, c.nivel === 60 ? preferir : undefined);
+  const bot = op?.direto ? new BotDeDuelo(j.id, true, false, false)
+    : new BotDeEstilo(j.id, c.nivel === 60 ? preferir : undefined);
   const esp = subclasseDe(ctx, j);
   if (esp) for (const habilidade of j.habilidades) {
     if (esp.grau >= 65) m.comandar(j.id, { t: 'tecnicaEstilo', acao: 'variante', habilidade });
@@ -86,7 +99,25 @@ export function lutar(p: Plano, c: Encontro, s: number) {
     return cmds;
   } });
   let minimo = j.hp, tecnicaUsada = false, hibrida = false;
+  let guarda = false, canal = false, encanto = false, praga = false, brecha = false;
+  let inicio: number | undefined;
+  let perda = 0;
+  const chefe = c.nivel === 40 ? grupo[0] : undefined;
   const acabou = () => {
+    if (op) {
+      const t = m.estado.tick;
+      if (chefe && chefe.hp < chefe.hpMax) {
+        inicio ??= t;
+        if (t - inicio < hz) perda = Math.max(perda, 1 - Math.max(0,chefe.hp) / chefe.hpMax);
+      }
+      guarda ||= grupo.some(e => (e.criatura?.guardaAte ?? 0) > t);
+      brecha ||= grupo.some(e => (e.criatura?.brechaAte ?? 0) > t);
+      if (c.nivel === 60) {
+        canal ||= grupo.some(e => e.criatura?.canal);
+        encanto ||= grupo.some(e => (e.criatura?.encanto?.ate ?? 0) > t);
+        praga ||= j.efeitos.some(f => f.origemId === 'h6' && f.ateTick > t);
+      }
+    }
     minimo = Math.min(minimo, j.hp);
     tecnicaUsada ||= (j.tecnica?.pronta ?? 0) > 0;
     hibrida ||= (j.tecnica?.dupla ?? 0) > 0;
@@ -109,7 +140,12 @@ export function lutar(p: Plano, c: Encontro, s: number) {
     if (ev.t === 'ultimateUsada' && ev.id === j.id) ultimates++;
     if (c.nivel === 60 && ev.t === 'efeitoResultado' && ev.origemId === 'h5' && ev.cura > 0) curas++;
   }
-  return { ficha, luta: { classe: p.classe, nivel: p.nivel, encontro: c.id, s, resultado, abates, tempo, vidaMin,
+  const medidas = op && {
+    guarda, brecha, canal, encanto, praga, perda, mana: j.mana / Math.max(1,j.manaMax),
+    zona: m.eventos.some(ev => ev.t === 'zonaDoChefe'),
+    acao: m.eventos.some(ev => ev.t === 'acaoIniciada' && grupo.some(e => e.id === ev.atorId)),
+  };
+  return { ficha, medidas, luta: { classe: p.classe, nivel: p.nivel, encontro: c.id, s, resultado, abates, tempo, vidaMin,
     dano, pontos, movimentos: [...movimentos], usadas: [...usadas], ultimates, tecnicaUsada, hibrida, curas } };
 }
 export type Luta = ReturnType<typeof lutar>['luta'];

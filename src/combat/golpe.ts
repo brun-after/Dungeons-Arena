@@ -7,7 +7,7 @@ import { aoAcertarComManopla } from './emprestimos';
 import { reagirAoAcerto } from './alquimista/corpo';
 import { CIRCULO_RUNICO, ecoRunico, POTENCIA_RUNICA, PULSOS_RUNICOS } from './circulo-runico';
 import { ajustarGolpe } from './equilibrio-vias';
-import { registrarPressao, veterano } from '../entities/criaturas/postura';
+import { protegerLinha, registrarPressao, veterano } from '../entities/criaturas/postura';
 import { observarDano } from '../entities/criaturas/ameacas';
 import { defenderTecnica, impactoTecnica } from './tecnicas';
 import { reducaoNoCirculoPct, sustentoAoSofrer } from './circulos';
@@ -273,7 +273,14 @@ export function aplicarImpacto(
     ({ d20, mult, falha, critico, imune } = r);
     // Entre personagens o estado guarda menos do golpe (o duelo não vira uma troca de queimaduras).
     const entrePersonagens = entreJogadores(estado, atacante, alvo) ? ctx.balance.elementosFerem.entrePersonagensPct / 100 : 1;
-    if (absorve === 0) r.dano = ajustarGolpe(ctx, mago ?? atacante, alvo, tick, r.dano);
+    if (absorve === 0) {
+      const origem = mago ?? atacante;
+      r.dano = ajustarGolpe(ctx, origem, alvo, tick, r.dano);
+      if (alvo.ia?.linha && origem && (origem.bolsa || origem.invocacao) && veterano(ctx,alvo)
+        && (hab.politicaImpacto === 'area' || hab.raioArea > 0)) {
+        r.dano = protegerLinha(alvo, origem, tick, r.dano);
+      }
+    }
     golpeBruto = recebido > 0 && !r.falha ? (r.dano / recebido) * entrePersonagens : 0;
     absorveu = absorve > 0 && !r.falha;
     if (absorveu) {

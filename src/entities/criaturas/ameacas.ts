@@ -6,9 +6,12 @@ export const memoria = ticksDe(5500);
 
 export function ritmoDeApoio(nivel: number) {
   const grau = Math.max(0, Math.min(1, (nivel - 1) / 99));
+  const experiencia = Math.max(0, Math.min(1, (nivel - 20) / 55));
   return {
-    grau, preparo: Math.round(1350 - 600 * grau), recarga: Math.round(6600 - 3200 * grau),
-    pensar: Math.round(480 - 310 * grau), manobra: Math.round(2250 - 1600 * grau),
+    grau, preparo: Math.max(750, Math.round(1350 - 600 * grau - 150 * experiencia)),
+    recarga: Math.round(6600 - 3200 * grau - 500 * experiencia),
+    pensar: Math.round(480 - 310 * grau - 70 * experiencia),
+    manobra: Math.round(2250 - 1600 * grau - 250 * experiencia),
   };
 }
 

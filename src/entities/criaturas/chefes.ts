@@ -38,18 +38,23 @@ function posturaDeChefe(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   for (const a of vizinhosDe(estado, e.x, e.y, 2)) {
     if ((a.bolsa || a.invocacao) && vivo(a) && chebyshev(e, a) <= 2 && podeFerir(e, a, ctx.modo)) cercado++;
   }
-  if (cercado < 3 && !(pressao && cercado >= 1)) return;
-  marcarZona(estado, e, 'repulsao', celulaOcupada(e), 2, 1200, saida);
+  // Sem outra zona de abertura, o Rei pode expulsar quem prepara a rajada
+  // de longe. A marca fica no chão e o jogador tem os mesmos 1,2 s para sair.
+  const distante = mecanica === 'bandoArmadura' && chebyshev(e,alvo) > 2 && chebyshev(e,alvo) <= 7
+    && tiroLivre(estado,ctx,celulaOcupada(e),celulaOcupada(alvo),e);
+  if (cercado < 3 && !(pressao && cercado >= 1) && !distante) return;
+  ia.origemOnda = celulaOcupada(e);
+  marcarZona(estado, e, 'repulsao', celulaOcupada(distante ? alvo : e), distante ? 1 : 2, 1200, saida);
   ia.ondaPronta = t + ticksDe(8500);
-  ia.proximoAtaqueTick = Math.max(ia.proximoAtaqueTick, t + ticksDe(1450));
+  if (!distante) ia.proximoAtaqueTick = Math.max(ia.proximoAtaqueTick, t + ticksDe(1450));
 }
 
 /** O aviso não segue o jogador. Interromper ou deslocar o chefe cancela a onda. */
 function repulsao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, z: { x: number; y: number; raio: number }, saida: EventoSimulacao[]): void {
-  if (sobControle(e, estado.tick) || chebyshev(e, z) > 1 || e.ia?.modo !== 'perseguindo') return;
+  if (sobControle(e, estado.tick) || e.ia?.modo !== 'perseguindo') return;
   for (const a of vizinhosDe(estado, z.x, z.y, z.raio)) {
     if ((!a.bolsa && !a.invocacao) || !vivo(a) || chebyshev(z, a) > z.raio || !podeFerir(e, a, ctx.modo)
-      || !tiroLivre(estado, ctx, z, celulaOcupada(a), e)) continue;
+      || !tiroLivre(estado, ctx, celulaOcupada(e), celulaOcupada(a), e)) continue;
     aplicarEfeito(estado, ctx, a, construirEfeito('empurrao', { valor: 2 }), { id: e.id, x: z.x, y: z.y }, null, saida);
   }
 }
@@ -68,12 +73,15 @@ export function processarChefes(estado: EstadoJogo, ctx: ContextoSimulacao, acor
       if (m) MECANICAS[m.mecanica]?.inicio?.(estado, ctx, e, m, saida);
       if (experiente && m && (m.numeros.aCadaMs ?? 0) > 4000) {
         // Só a estreia é antecipada. As demais rodadas mantêm a cadência da espécie.
-        c.proximoCicloTick = estado.tick + ticksDe(Math.max(1800, 3500 - 40 * (e.nivel - 20)));
+        const estreia = m.mecanica === 'zonasSilencio' ? Math.max(900, 3500 - 60 * (e.nivel - 20))
+          : Math.max(1800, 3500 - 40 * (e.nivel - 20));
+        c.proximoCicloTick = estado.tick + ticksDe(estreia);
       }
     }
     if (experiente) posturaDeChefe(estado, ctx, e, saida, m?.mecanica);
     c.zonas = (c.zonas ?? []).filter((z) => {
-      if (z.tipo === 'repulsao' && (sobControle(e, estado.tick) || chebyshev(e, z) > 1 || (c.brechaAte ?? 0) > estado.tick)) return false;
+      if (z.tipo === 'repulsao' && (sobControle(e, estado.tick) || chebyshev(e, e.ia?.origemOnda ?? z) > 1
+        || (c.brechaAte ?? 0) > estado.tick || e.ia?.modo !== 'perseguindo')) return false;
       if (z.ateTick > estado.tick) return true;
       if (z.tipo === 'repulsao') repulsao(estado, ctx, e, z, saida);
       else if (m) MECANICAS[m.mecanica]?.fimDaZona?.(estado, ctx, e, m, z, saida);

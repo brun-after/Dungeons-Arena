@@ -26,7 +26,9 @@ export interface MemoriaVeterana {
   baixas?: number;
   ultimaBaixa?: number;
   defesaPronta?: number;
+  linha?: { ate: number; dx: number; dy: number };
   ondaPronta?: number;
+  origemOnda?: { x: number; y: number };
   janelaDano?: number;
   danoNaJanela?: number;
   tentarEm?: number;
@@ -65,6 +67,19 @@ export function defesaDoComum(ctx: ContextoSimulacao, alvo: Entidade, atacante: 
 
 export const sobControle = (e: Entidade, tick: number) => e.efeitos.some(f =>
   f.ateTick > tick && ['congelado', 'petrificado', 'atordoar', 'adormecido', 'aterrorizado', 'confuso'].includes(f.tipo));
+
+/** A escolta só absorve o excesso de área fora do alvo escolhido e pela frente. */
+export function protegerLinha(e: Entidade, fonte: Entidade, tick: number, dano: number): number {
+  const linha = e.ia?.linha;
+  if (!linha || linha.ate <= tick || e.id === fonte.alvoSelecionado || e.arquetipo === 'boss'
+    || (e.criatura?.coberturaAte ?? 0) <= tick || (e.criatura?.brechaAte ?? 0) > tick
+    || (e.criatura?.moralAte ?? 0) > tick || sobControle(e,tick)
+    || (fonte.px - e.px) * linha.dx + (fonte.py - e.py) * linha.dy <= 0
+    || e.efeitos.some(f => f.ateTick > tick && ['exposto','enraizado','sem_movimento'].includes(f.tipo))) return dano;
+  const excesso = dano - e.hpMax * 0.18;
+  if (excesso <= 0) return dano;
+  return Math.round(dano - excesso * excesso / (e.hpMax * 0.24 + excesso));
+}
 
 export function abrirGuarda(e: Entidade, alvo: Entidade, tick: number): void {
   const c = e.criatura ??= {};
@@ -119,6 +134,25 @@ export function registrarPressao(e: Entidade, fonte: Entidade | undefined, tick:
     ia.danoNaJanela = 0;
   }
   ia.danoNaJanela = (ia.danoNaJanela ?? 0) + perda;
+}
+
+/** Após a curva por impacto, considera a sequência inteira, inclusive golpes simultâneos.
+ * A abertura tática dá margem maior. Não há bloqueio, piso de vida nem espera obrigatória. */
+export function amortecerSequencia(e: Entidade, fonte: Entidade, tick: number, dano: number): number {
+  if (e.nivel <= 20 || e.arquetipo !== 'boss' || !e.ia || fonte.nivel > e.nivel
+    || e.hp <= e.hpMax / 4 || (e.criatura?.expostoAteTick ?? 0) > tick || dano <= 0) return dano;
+  const grau = Math.min(1, (e.nivel - 20) / 30);
+  const anterior = (e.ia.janelaDano ?? 0) > tick ? e.ia.danoNaJanela ?? 0 : 0;
+  const brecha = (e.criatura?.brechaAte ?? 0) > tick
+    || ((e.criatura?.guardaAte ?? 0) > tick && !naFrente(e,fonte));
+  const livre = Math.max(0, e.hpMax * (brecha ? 0.19 : 0.10) - anterior);
+  if (dano <= livre) return dano;
+  const margem = e.hpMax * (brecha ? 0.13 : 0.08);
+  const gasto = Math.max(0, anterior - e.hpMax * (brecha ? 0.19 : 0.10));
+  const excesso = dano - livre;
+  const restante = Math.max(0, margem - gasto);
+  const amortecido = excesso * restante / (restante + excesso);
+  return Math.max(1, Math.round(dano - grau * 0.96 * (excesso - amortecido)));
 }
 
 /** Só o excesso em rajadas perde eficiência. A brecha e a fase final liberam o combo. */

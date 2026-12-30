@@ -29,6 +29,31 @@ export const controla = (h: Habilidade) => h.efeitos.some(f =>
 const escudo = (h: Habilidade) => h.efeitos.some(f => f.tipo === 'escudo');
 const area = (h: Habilidade) => h.politicaImpacto === 'area' || h.raioArea > 0;
 
+/** O defensor firma a frente ao notar o jogador. Só cobre a formação que já
+ * estava próxima nessa hora, sem renovar o efeito a cada mudança de alvo. */
+export function fecharLinha(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, alvo: Entidade): boolean {
+  const t = estado.tick;
+  if (!e.ia || !guardaNatural(e.preset) || e.arquetipo === 'boss' || e.nivel < NIVEL.cooperacao
+    || !veterano(ctx,e) || !vivo(e) || (!alvo.bolsa && !alvo.invocacao) || !podeFerir(e,alvo,ctx.modo)
+    || (e.ia.defesaPronta ?? 0) > t || (e.criatura?.brechaAte ?? 0) > t || (e.criatura?.moralAte ?? 0) > t
+    || sobControle(e,t) || !tiroLivre(estado,ctx,celulaOcupada(e),celulaOcupada(alvo),e)) return false;
+  const aliados = vizinhosDe(estado,e.x,e.y,4).filter(a => a !== e && a.ia && a.nivel >= NIVEL.cooperacao
+    && a.arquetipo !== 'boss' && vivo(a) && veterano(ctx,a) && podeAjudar(e,a,ctx.modo)
+    && chebyshev(e,a) <= 4 && chebyshev(a,alvo) >= chebyshev(e,alvo)
+    && a.ia.estranhoId !== e.id && e.ia?.estranhoId !== a.id
+    && tiroLivre(estado,ctx,celulaOcupada(e),celulaOcupada(a),e));
+  if (aliados.length < 2) return false;
+  abrirGuarda(e,alvo,t);
+  const ate = t + ticksDe(1300 + Math.min(800,(e.nivel - 40) * 16));
+  for (const a of aliados) {
+    if (!a.ia || (a.ia.linha?.ate ?? 0) > t || sobControle(a,t)) continue;
+    a.ia.linha = { ate, dx: alvo.px - e.px, dy: alvo.py - e.py };
+    const c = a.criatura ??= {};
+    c.coberturaAte = Math.max(ate,c.coberturaAte ?? 0);
+  }
+  return true;
+}
+
 function observar(ia: EstadoIa, alvo: Entidade, tick: number): void {
   const ultima = alvo.ultimaHabilidade;
   if (ia.observado !== alvo.id || (ia.lembrarAte ?? 0) <= tick) {
@@ -75,7 +100,7 @@ export function avaliarFormacao(estado: EstadoJogo, ctx: ContextoSimulacao, e: E
   }
   if (e.nivel >= NIVEL.cooperacao && distante(e) && aliados.some(a =>
     guardaNatural(a.preset) && (a.criatura?.guardaAte ?? 0) > t && chebyshev(e, a) <= 2)) {
-    c.coberturaAte = t + ticksDe(500);
+    c.coberturaAte = Math.max(c.coberturaAte ?? 0, t + ticksDe(500));
   }
   if (e.nivel < NIVEL.cooperacao || e.acao || alvo.tipo === 'avatar' || provocado(e, t) || (ia.focoAte ?? 0) > t || (ia.estranhoAteTick ?? 0) > t) return null;
   if (!chefe && (guarda || !aliados.some(a => a.ia?.alvoId === alvo.id))) return null;
@@ -144,14 +169,20 @@ export function manobrar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
 
 export function reagirABaixa(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade): void {
   if (!veterano(ctx, morto)) return;
+  const perdeuApoio = morto.nivel >= NIVEL.cooperacao && !!ctx.conteudo.presets.get(morto.preset)?.apoio;
   for (const e of vizinhosDe(estado, morto.x, morto.y, 7)) {
     const ia = e.ia;
     if (!ia || e.nivel < NIVEL.formacao || e.arquetipo === 'boss' || !equipe(ctx, morto, e) || chebyshev(e, morto) > 7) continue;
+    const desorganizado = perdeuApoio && e.nivel >= NIVEL.cooperacao;
+    if (desorganizado && ia.linha) {
+      delete ia.linha;
+      if (e.criatura) e.criatura.coberturaAte = 0;
+    }
     const moral = moralDaEspecie(e.preset);
     if (moral === 'firme' || (e.criatura?.moralAte ?? 0) > estado.tick) continue;
     ia.baixas = estado.tick - (ia.ultimaBaixa ?? -10000) <= ticksDe(3000) ? (ia.baixas ?? 0) + 1 : 1;
     ia.ultimaBaixa = estado.tick;
-    if (ia.baixas < 2 && morto.arquetipo !== 'boss') continue;
+    if (ia.baixas < 2 && morto.arquetipo !== 'boss' && !desorganizado) continue;
     ia.baixas = 0;
     (e.criatura ??= {}).moralAte = estado.tick + ticksDe(1800);
     if (moral === 'abalo') {
@@ -191,6 +222,7 @@ export function escolherGolpe(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
     // O rei depende do bando para se proteger na abertura.
     if (e.preset === 'rei_goblin' && ia.ataquesFeitos === 0 && id === 'invocar_lacaios') valor += 15;
     if (controla(h) && conjura) valor += 6;
+    if (e.nivel >= NIVEL.cooperacao && e.arquetipo !== 'boss' && !ocupado && controla(h) && (parado || ia.ataquesFeitos === 0)) valor += 4;
     if (h.efeitos.some(f => f.tipo === 'avanco') && distancia >= 3) valor += 6;
     if (escudo(h)) {
       if ((!conjura && e.hp > e.hpMax * 0.65) || e.efeitos.some(f => f.tipo === 'escudo' && f.ateTick > t)) continue;
