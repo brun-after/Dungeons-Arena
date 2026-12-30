@@ -505,7 +505,8 @@ export class CamadaEntidades {
     if (!q.iso) return esconder();
     const ataqueMs = q.agoraMs - m.ataqueDesdeMs;
     const comPreparo = m.conjuraMs >= 150;
-    const preparando = (m.preparoAcao !== null && m.preparoAcao < 1) || !!m.lancada?.viva; // D-194: a magia viva conjura
+    const canal = e.criatura?.canal;
+    const preparando = !!canal || (m.preparoAcao !== null && m.preparoAcao < 1) || !!m.lancada?.viva; // D-194: a magia viva conjura
     const estadoBase = estadoDoPersonagem({ morto: e.morto, golpeando: false, conjurando: preparando && !q.instanteRetorta?.ultimate?.arremesso, andando: q.andando, golpe: m.golpe, fisico: m.fisico, movimento: q.ajuste?.estado ?? poseNaMaquina(e) });
     const modeloVivo = modeloVivoDe(e, escolha.modelo, q.tick);
     const emVivo = !!this.o.vivos?.suporta(modeloVivo);
@@ -520,6 +521,7 @@ export class CamadaEntidades {
     const tempo = estado === 'morte' ? q.agoraMs - m.morteDesdeMs : estado === 'voar' ? (q.ajuste?.desdeMs ?? 0) : ciclo;
     const fracao = peloGolpe(estado)
       ? progressoDoGolpe(perfil, m.preparoAcao, golpeando ? ataqueMs : null, comPreparo, m.conjuraMs)
+      : canal ? Math.max(0, Math.min(1, (q.tick - canal.inicio) / (canal.fim - canal.inicio)))
       : estado === 'conjurar' || estado === 'andarConjurar' ? (m.preparoAcao ?? 0) : 0;
     const habilidade = m.habilidadeGolpe;
     const esquerda = !!m.maoSecundaria;

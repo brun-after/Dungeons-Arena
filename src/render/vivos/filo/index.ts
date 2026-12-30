@@ -2,6 +2,7 @@
 // com a altura e o quadro do atlas. Os humanoides ficam em humanos.ts.
 
 import type { Fera } from './kit';
+import { APOIOS_FILO } from './apoios';
 import { breuzinho, candelinha, floquinho, gosminho, sonequinha, ticaozinho } from './bolhas';
 import { bobinadora, enxamePutrido, maeColmeia, tecelaDoVazio, zunzum } from './insetos';
 import { faminto, galgoDoVendaval, pedrico, pluminha } from './feras';
@@ -26,6 +27,7 @@ const p = (criar: () => Fera, altura: number, quadro?: ProcDeFilo['quadro']): Pr
 const dragao = (criar: () => Fera): ProcDeFilo => ({ criar, altura: 2.6, quadro: DRAGAO, conjuraEmCiclo: true });
 
 export const PROCS_FILO: Readonly<Record<string, ProcDeFilo>> = {
+  ...APOIOS_FILO,
   ticaozinho: p(ticaozinho, 0.6),
   floquinho: p(floquinho, 0.72),
   gosminho: p(gosminho, 0.55),

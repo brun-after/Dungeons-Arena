@@ -8,7 +8,7 @@
 import type { Graphics } from 'pixi.js';
 import { tracarArco } from './arco';
 import type { ContextoSimulacao } from '../core/contexto';
-import type { EstadoJogo } from '../core/estado';
+import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 import { ticksDe } from '../core/tempo';
 import { CELULA_PX } from './camera-calculo';
@@ -23,7 +23,8 @@ const JEITOS: Readonly<Record<string, { bracos: number; quebra: number }>> = {
   geodo: { bracos: 6, quebra: 0.35 }, coro: { bracos: 12, quebra: 0.05 }, sopro: { bracos: 5, quebra: 0.6 },
 };
 const ZONAS: Readonly<Record<string, number>> = {
-  silencio: 0xbfe4f8, bombardeio: 0xff6a3a, coluna: 0xa98f6a, mergulho: 0xeef9ff, sonho: 0xd79bff,
+  silencio: 0xbfe4f8, avisoSilencio: 0xffdc75, repulsao: 0xff873f,
+  bombardeio: 0xff6a3a, coluna: 0xa98f6a, mergulho: 0xeef9ff, sonho: 0xd79bff,
 };
 
 const cor = (hex: string): number => Number.parseInt(hex.replace('#', ''), 16) || 0xffffff;
@@ -38,7 +39,14 @@ function marcarZona(g: Graphics, tipo: string, x: number, y: number, r: number, 
     g.moveTo(x+dx*r*0.72,y+dy*r*0.97).lineTo(x+dx*r*0.91,y+dy*r*0.97)
       .lineTo(x+dx*r*0.97,y+dy*r*0.91).lineTo(x+dx*r*0.97,y+dy*r*0.72).stroke({ color: c, width: 2.4, alpha: 0.82 });
   }
-  if (tipo === 'coluna') {
+  if (tipo === 'repulsao') {
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2, dx = Math.cos(a), dy = Math.sin(a);
+      const px = x + dx * r * (0.42 + 0.42 * iminente), py = y + dy * r * (0.42 + 0.42 * iminente);
+      g.moveTo(px - dx * 10 + dy * 9, py - dy * 10 - dx * 9).lineTo(px, py)
+        .lineTo(px - dx * 10 - dy * 9, py - dy * 10 + dx * 9).stroke({ color: c, width: 3 });
+    }
+  } else if (tipo === 'coluna') {
     for (let i = 0; i < 7; i++) {
       const a = i * Math.PI * 2 / 7, d = r * (0.48 + iminente*0.42);
       g.moveTo(x+Math.cos(a)*8,y+Math.sin(a)*8).lineTo(x+Math.cos(a+0.21)*d*0.48,y+Math.sin(a+0.21)*d*0.48)
@@ -81,6 +89,23 @@ function desenharTecnicas(g: Graphics, e: Entidade, tick: number, proj?: Projeca
   const c = e.criatura;
   if (!c || e.morto) return;
   const raio = CELULA_PX * 0.37;
+  if ((c.guardaAte ?? 0) > tick || (c.brechaAte ?? 0) > tick || (c.moralAte ?? 0) > tick
+    || (c.coberturaAte ?? 0) > tick || (c.concentradoAte ?? 0) > tick) {
+    const { x, y } = centroNoChao(proj, e.px, e.py);
+    const r = raio * (e.arquetipo === 'boss' ? 2.1 : 1.45);
+    if ((c.brechaAte ?? 0) > tick || (c.moralAte ?? 0) > tick) {
+      const cor = (c.brechaAte ?? 0) > tick ? 0xffcb55 : 0xff9677;
+      g.poly([x, y-r, x+r, y, x, y+r, x-r, y]).stroke({ color: cor, width: 2.6 });
+    } else if ((c.guardaAte ?? 0) > tick) {
+      const mira = centroNoChao(proj, e.px + (c.guardaX ?? 0), e.py + (c.guardaY ?? 0));
+      const a = Math.atan2(mira.y - y, mira.x - x);
+      tracarArco(g, x, y, r, a - Math.PI/2, a + Math.PI/2, { color: 0x3487d6, width: 5 });
+      tracarArco(g, x, y, r+2, a - Math.PI/2, a + Math.PI/2, { color: 0xb9f4ff, width: 1.5 });
+    } else {
+      const coberto = (c.coberturaAte ?? 0) > tick;
+      g.circle(x, y, r).stroke({ color: coberto ? 0x91defe : 0xd0a3ff, width: 2 });
+    }
+  }
   for (const p of c.trilha ?? []) {
     if (p.ateTick <= tick) continue;
     const { x, y } = centroNoChao(proj, p.x, p.y);
@@ -118,6 +143,34 @@ function desenharTecnicas(g: Graphics, e: Entidade, tick: number, proj?: Projeca
   }
 }
 
+/** Um elo e uma forma por função. O arco completa no instante da aplicação. */
+function marcarApoio(g: Graphics, estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, proj?: Projecao) {
+  const canal = e.criatura?.canal, encanto = e.criatura?.encanto;
+  if (e.morto || (!canal && !encanto)) return;
+  const t = estado.tick;
+  const { x, y } = centroNoChao(proj, e.px, e.py);
+  if (encanto && encanto.ate > t) {
+    const tinta = cor(ctx.conteudo.elementos.get(encanto.elemento)?.cor ?? '#53cdff');
+    const r = CELULA_PX * 0.46;
+    g.poly([x-r,y-r*0.8,x,y-r,x+r,y-r*0.8,x+r*0.8,y+r*0.4,x,y+r,x-r*0.8,y+r*0.4])
+      .stroke({ color: tinta, width: 3.2, alpha: 0.86 });
+  }
+  if (!canal || canal.fim <= t) return;
+  const alvo = buscarEntidade(estado, canal.alvo);
+  if (!alvo || alvo.morto || alvo.geracao !== canal.geracao) return;
+  const fim = centroNoChao(proj, alvo.px, alvo.py);
+  const f = Math.max(0, (t - canal.inicio) / (canal.fim - canal.inicio));
+  const tinta = canal.papel === 'curandeiro' ? 0x61ff99 : canal.papel === 'agoureiro' ? 0xf689ff : 0x60dcff;
+  g.moveTo(x,y).lineTo(fim.x,fim.y).stroke({ color: tinta, width: 2, alpha: 0.75 });
+  g.circle(x + (fim.x-x)*f, y + (fim.y-y)*f, 3.2).fill(0xfff7df);
+  tracarArco(g, x, y, CELULA_PX * 0.55, -Math.PI/2, Math.PI * (2*f - 0.5), { color: tinta, width: 3.5 });
+  if (canal.papel === 'curandeiro') {
+    g.moveTo(x-7,y).lineTo(x+7,y).moveTo(x,y-7).lineTo(x,y+7).stroke({ color: tinta, width: 4 });
+  } else if (canal.papel === 'agoureiro') {
+    g.moveTo(x-8,y-5).lineTo(x,y+7).lineTo(x+8,y-5).stroke({ color: tinta, width: 3.5 });
+  } else g.poly([x-7,y-6,x+7,y-6,x+6,y+3,x,y+8,x-6,y+3]).stroke({ color: tinta, width: 3 });
+}
+
 export class MarcasDeFilo {
   private readonly vistos = new Map<string, boolean>();
   private primeiraLeva = true;
@@ -130,6 +183,7 @@ export class MarcasDeFilo {
     const tick = estado.tick;
     for (const e of estado.entidades) {
       desenharTecnicas(g, e, tick, proj);
+      if (e.criatura?.canal || e.criatura?.encanto) marcarApoio(g, estado, ctx, e, proj);
       for (const z of e.criatura?.zonas ?? []) {
         if (z.ateTick <= tick) continue;
         // 12/12/2026: no chão da célula (erguido pelo relevo, como a telegrafia), não na altura zero.

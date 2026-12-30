@@ -15,6 +15,7 @@ import type { MemoriaTatica } from '../combat/estado-tatico';
 import type { Celula, Dir8, EntidadeId } from '../core/comandos';
 import { clonarRng, type EstadoRng } from '../core/rng';
 import { clonarCriatura, type EstadoCriatura } from './criaturas/tipos';
+import type { MemoriaVeterana } from './criaturas/postura';
 import type { EfeitoCanonico, TipoEfeito } from '../combat/registro-efeitos';
 import type { Afinidade } from '../combat/afinidade';
 import type { Animal } from '../combat/druida/dados';
@@ -91,7 +92,7 @@ export interface EfeitoAtivo {
  */
 export type ModoIa = 'patrulha' | 'hesitando' | 'perseguindo' | 'pousado' | 'mergulho' | 'dash';
 /** Estado da IA (§2.6). Só dados, com PRNG próprio: reproduzível no harness. */
-export interface EstadoIa {
+export interface EstadoIa extends MemoriaVeterana {
   modo: ModoIa;
   /** Tick em que o modo atual começou (para o "!" e o "?" da apresentação). */
   modoDesdeTick: number;
@@ -768,6 +769,7 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
         ...e.ia,
         detectados: [...e.ia.detectados],
         recentes: copiarCelulas(e.ia.recentes),
+        ...(e.ia.ameacas && { ameacas: e.ia.ameacas.map(a => ({ ...a })) }),
         rng: clonarRng(e.ia.rng),
         ...(e.ia.armadilhasVistas ? { armadilhasVistas: [...e.ia.armadilhasVistas] } : {}),
       }

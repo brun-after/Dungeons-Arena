@@ -1,4 +1,5 @@
 import { habilidadesDoNivel } from '../entities/fabrica';
+import { funcoes, notasTaticas } from './taticas-monstruario';
 import { descreverHabilidade } from './descrever';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { especieDoMonstruario, segredosDaEspecie } from '../combat/segredos-especie';
@@ -6,8 +7,8 @@ import { catalogoNpcs, paginaDoNpc, type FichaNpc } from './ficha-npc';
 import carvalho from '../assets/cenario/carvalho_1.webp';
 import { acao } from './menu-acessivel';
 import type { VerGolpe } from './treino/janela';
-// Marco 45 (16/11/2026, D-182): o monstruário de Filo, a última parte do diário. Agrupa as 54 criaturas pelas nove
-// dimensões (cada grupo com a cor da fenda e a contagem "x/6"). A criatura que ainda não foi vista é sombra; vista,
+// Marco 45 (16/11/2026, D-182): o monstruário de Filo, a última parte do diário. Agrupa as criaturas pelas nove
+// dimensões (cada grupo com a cor da fenda e a contagem de descobertas). A criatura que ainda não foi vista é sombra; vista,
 // mostra o nome e o desenho pré-renderizado; derrotada, a lore, a faixa de nível, a dica de luta, o que faz no terreno
 // e os golpes liberados nos níveis encontrados. Só lê o estado; todo texto entra por textContent.
 // Marco 47 (20/11/2026, D-190): vista, a criatura já mostra a ficha (vida, XP, elemento, resistências) e o loot: a
@@ -95,9 +96,20 @@ export function golpesAvistados(p: PresetInimigo, nivel: number) {
   return [...new Set([p.ataqueBasico, ...p.habilidades, ...habilidadesDoNivel(p, nivel)])];
 }
 
-function tecnicas(p: PresetInimigo, nivel: number, j: Entidade, ctx: ContextoSimulacao, ver: VerGolpe) {
+function tecnicas(p: PresetInimigo, nivel: number, j: Entidade, ctx: ContextoSimulacao, ver: VerGolpe, caiu: boolean) {
   const bloco = el('section', 'golpes-avistados');
   bloco.append(el('strong', '', nivel ? p.nome + ' · visto até o nível ' + String(nivel) : 'Golpes básicos · aviste novamente para registrar o nível'));
+  const { sinais, respostas } = notasTaticas(p, nivel, caiu);
+  if (sinais.length) {
+    const taticas = el('details', 'taticas-monstro');
+    taticas.append(el('summary', '', 'Táticas de combate · Nv. ' + String(nivel)));
+    for (const texto of sinais) taticas.append(el('p', 'linha-diario', texto));
+    if (respostas.length) {
+      taticas.append(el('strong', '', 'Como reagir'));
+      for (const texto of respostas) taticas.append(el('p', 'linha-diario', texto));
+    } else taticas.append(el('small', '', 'Derrote a espécie para revelar como reagir.'));
+    bloco.append(taticas);
+  }
   for (const id of golpesAvistados(p, nivel)) {
     const h = resolverHabilidade(ctx,id);
     if (!h) continue;
@@ -130,13 +142,14 @@ function pagina(preset: PresetInimigo, j: Entidade, vistas: ReadonlySet<string>,
   const titulo = el('strong', 'nome-monstro', forma.nome);
   if (forma !== preset) titulo.append(' · ' + preset.nome);
   if (forma.arquetipo === 'boss') titulo.append(' ', el('span', 'marca-chefe', t('monstro.chefe')));
+  if (forma.apoio) titulo.append(' · ' + funcoes[forma.apoio]);
   textos.append(titulo, ...fichaDaCriatura(forma, ctx));
   const registro = j.bolsa?.encontros?.[preset.id];
   textos.append(el('span', 'linha-diario mortes-especie', 'Mortes causadas por esta espécie · ' + (registro ? String(registro.mortes) : 'Sem registro')));
   const nivel = Math.max(registro?.nivel ?? 0, forma === preset ? foco?.nivel ?? 0 : 0);
   const grau = Math.max(registro?.general ?? 0, forma !== preset ? foco?.nivel ?? 0 : 0);
-  if (nivel || !grau) textos.append(tecnicas(preset, nivel, j, ctx, ver));
-  if (grau) textos.append(tecnicas(formaDeChefe(preset), grau, j, ctx, ver));
+  if (nivel || !grau) textos.append(tecnicas(preset, nivel, j, ctx, ver, caiu));
+  if (grau) textos.append(tecnicas(formaDeChefe(preset), grau, j, ctx, ver, (j.bolsa?.vitorias?.[preset.id] ?? 0) > 0));
   if (!caiu) {
     textos.append(el('span', 'linha-diario', t('monstro.derrote')));
     return li;

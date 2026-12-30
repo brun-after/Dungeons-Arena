@@ -4,7 +4,7 @@
 
 import { ehObjeto, Leitor } from '../../core/validar';
 import { MECANICAS_DE_CHEFE } from './tipos';
-import type { PresetInimigo } from '../presets';
+import { FUNCOES_DE_APOIO, type PresetInimigo } from '../presets';
 
 export interface Fenda {
   cor: string;
@@ -42,10 +42,14 @@ export function lerDimensoes(json: unknown): { dimensoes: Map<string, Dimensao>;
   return { dimensoes, erros: l.erros };
 }
 
-/** Os comuns e os chefes de cada dimensão (a ordem é a do inimigos.json). */
-export function criaturasDaDimensao(presets: ReadonlyMap<string, PresetInimigo>, dimensao: string): { comuns: PresetInimigo[]; chefes: PresetInimigo[] } {
+/** O apoio entra na composição do grupo, nunca como substituição aleatória de um comum. */
+export function criaturasDaDimensao(presets: ReadonlyMap<string, PresetInimigo>, dimensao: string) {
   const todos = [...presets.values()].filter((p) => p.dimensao === dimensao && p.invocacao === null && p.arquetipo !== 'boneco');
-  return { comuns: todos.filter((p) => p.arquetipo !== 'boss'), chefes: todos.filter((p) => p.arquetipo === 'boss') };
+  return {
+    comuns: todos.filter(p => p.arquetipo !== 'boss' && !p.apoio),
+    apoios: todos.filter(p => p.arquetipo !== 'boss' && p.apoio),
+    chefes: todos.filter(p => p.arquetipo === 'boss'),
+  };
 }
 
 export const cabeNoNivel = (p: Pick<PresetInimigo, 'nivelMin' | 'nivelPico'>, nivel: number): boolean =>
@@ -80,7 +84,7 @@ export function comunsDaDimensaoNoNivel(presets: ReadonlyMap<string, PresetInimi
   return [...cabem, ...resto.slice(0, Math.max(0, minimo - cabem.length))].map((p) => p.id);
 }
 
-/** Cada dimensão traz 4 comuns (um deles fofo, com pico) e 2 chefes; toda criatura aponta para uma dimensão que existe. */
+/** Cada dimensão traz 4 comuns, um apoio de cada função e 2 chefes. */
 export function conferirDimensoes(dimensoes: ReadonlyMap<string, Dimensao>, presets: ReadonlyMap<string, PresetInimigo>): string[] {
   const erros: string[] = [];
   for (const p of presets.values()) if (p.dimensao !== null && !dimensoes.has(p.dimensao)) erros.push(`preset ${p.id}: dimensão desconhecida "${p.dimensao}"`);
@@ -93,7 +97,10 @@ export function conferirDimensoes(dimensoes: ReadonlyMap<string, Dimensao>, pres
   // Os conteúdos de teste sem criaturas de Filo não precisam das nove dimensões completas.
   if (dimensoes.size === 0 || ![...presets.values()].some((p) => p.dimensao !== null)) return erros;
   for (const d of dimensoes.values()) {
-    const { comuns, chefes } = criaturasDaDimensao(presets, d.id);
+    const { comuns, chefes, apoios } = criaturasDaDimensao(presets, d.id);
+    for (const papel of FUNCOES_DE_APOIO) {
+      if (apoios.filter(p => p.apoio === papel).length !== 1) erros.push(`dimensão ${d.id}: precisa de um ${papel}`);
+    }
     if (comuns.length !== 4) erros.push(`dimensão ${d.id}: são 4 comuns (há ${String(comuns.length)})`);
     if (chefes.length !== 2) erros.push(`dimensão ${d.id}: são 2 chefes (há ${String(chefes.length)})`);
     if (!comuns.some((c) => c.nivelPico !== null && c.nivelPico <= 30)) erros.push(`dimensão ${d.id}: falta o fofo (pico até 30)`);

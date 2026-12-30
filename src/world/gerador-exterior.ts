@@ -8,6 +8,7 @@
 // gerador de números à parte, para não mexer no sorteio do resto.
 
 import { ehDragao, porteDoDragao } from './porte-dragoes';
+import { formarApoio } from './formacao-de-apoio';
 import { BALANCE_PADRAO } from '../core/contexto';
 import { aleatorio, criarRng, inteiro, escolher, type EstadoRng } from '../core/rng';
 import { escadariaDaEntrada } from '../mundo/entradas';
@@ -534,6 +535,7 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   // 02/11/2026: reserva capacidade para exércitos de bosses e invocações dos jogadores.
   const total = Math.min(BALANCE_PADRAO.mundo.populacaoMax, Math.floor((livres.length * regras.densidadePor1000) / 1000));
   const inimigos: InimigoPosicionado[] = [];
+  let inicioHorda = 0;
   let centroHorda: Celula | null = null;
   let restantes = 0;
   for (let i = 0; i < total && regiao.inimigos.length > 0; i++) {
@@ -552,6 +554,8 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
       if (candidatas.length) { c = escolher(rng, candidatas); ocupadas.push(c); restantes--; }
     }
     if (!c) {
+      formarApoio(inimigos.slice(inicioHorda), regiao.semente);
+      inicioHorda = inimigos.length;
       c = sortearLivre(segura);
       centroHorda = c;
       restantes = inteiro(rng, regras.hordaMin, Math.max(regras.hordaMin, regras.hordaMax)) - 1;
@@ -563,6 +567,7 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
     const elite = aleatorio(rng) * 100 < regras.elitePct;
     inimigos.push({ preset, x: c.x, y: c.y, nivel: elite ? Math.min(100, regiao.nivel[1] + regras.eliteNiveis) : nivel });
   }
+  formarApoio(inimigos.slice(inicioHorda), regiao.semente);
   // Marco 31 (D-130): quem mora na casa abandonada (no topo da faixa: entrar é arriscado).
   // Marco 43 (D-177): a casa pode ter caído onde a horda já estava (a mata limpa abre lugar): um por célula.
   for (const c of abandonadas.dentro) {
