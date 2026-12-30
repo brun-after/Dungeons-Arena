@@ -41,7 +41,15 @@ dialog.modal.mochila[data-oficio] > .modal-corpo {
   text-align:center;
   text-shadow:0 2px 6px #000;
 }
-.oficina figcaption::before,.oficina figcaption::after { content:"✧"; padding:0 .55em }
+.oficina figcaption::before,.oficina figcaption::after {
+  content:"";
+  display:inline-block;
+  width:.34em;
+  height:.34em;
+  margin:0 .75em;
+  border:1px solid currentColor;
+  transform:translateY(-.13em) rotate(45deg);
+}
 dialog.modal.mochila[data-oficio] .conteudo-alquimia { min-width:0; padding:12px }
 dialog.modal.mochila[data-oficio] .oficios-filo { grid-template-columns: repeat(auto-fit,minmax(min(238px,100%),1fr)) }
 dialog.modal.mochila[data-oficio] .forja-loja .textos-item { min-width:0; display:grid; flex:1 }
