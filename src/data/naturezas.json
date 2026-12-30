@@ -26,6 +26,15 @@
     { "id": "humanoide", "resistencias": { "psiquico": -15 } }
   ],
   "presets": {
+    "casco_de_escoria": ["elemental"], "mariposa_de_cera": ["elemental"], "vespa_de_fuligem": ["elemental"],
+    "prisma_polar": ["elemental"], "fiandeira_de_neve": ["elemental"], "ferrugem_branca": ["elemental"],
+    "dinamo_de_ambar": ["constructo"], "remendadora_de_cobre": ["constructo"], "agulha_de_inducao": ["constructo"],
+    "casca_de_liquen": ["planta"], "flor_de_sutura": ["planta"], "mata_seiva": ["planta"],
+    "escudo_de_breu": ["espirito"], "cerzideira_de_almas": ["espirito"], "viuva_do_ocaso": ["espirito"],
+    "olho_de_opala": ["mente"], "tecedeira_de_sonos": ["mente"], "pungente_do_pesadelo": ["mente"],
+    "couraca_de_mica": ["constructo"], "lapidaria_de_jade": ["constructo"], "broca_de_onix": ["constructo"],
+    "relicario_solar": ["elemental"], "serafina_do_orvalho": ["elemental"], "vespa_do_dizimo": ["elemental"],
+    "casco_de_brisa": ["voador"], "asa_de_balsamo": ["voador"], "fura_vento": ["voador"],
     "arvore_viva": ["casca_viva"],
     "goblin": ["humanoide"], "esqueleto": ["morto_vivo"], "orc": ["humanoide"], "troll": ["constructo"],
     "vampiro": ["morto_vivo"], "cultista": ["humanoide", "mente"], "lobo": ["besta", "agil"], "aranha": ["besta"],

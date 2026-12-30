@@ -767,6 +767,7 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
         ...e.ia,
         detectados: [...e.ia.detectados],
         recentes: copiarCelulas(e.ia.recentes),
+        ...(e.ia.ameacas && { ameacas: e.ia.ameacas.map(a => ({ ...a })) }),
         rng: clonarRng(e.ia.rng),
         ...(e.ia.armadilhasVistas ? { armadilhasVistas: [...e.ia.armadilhasVistas] } : {}),
       }

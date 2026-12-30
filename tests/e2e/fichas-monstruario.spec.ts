@@ -21,7 +21,11 @@ test('fichas do mercador e do inimigo por clique ou toque, sem perder a interaç
   const inimigo = estado.entidades.find(e => e.preset === 'goblin');
   if (!j || !inimigo) throw new Error('Personagem ausente');
   j.autoAtaque = false;
-  // Mantém o modelo e o preset do goblin, com a IA estacionária do treino.
+  // No toque, exercita também a ficha de um encantador. Ambos ficam parados como no treino.
+  if (hasTouch) {
+    inimigo.preset = 'prisma_polar';
+    inimigo.nome = 'Prisma Polar';
+  }
   inimigo.arquetipo = 'boneco';
   inimigo.nivel = 50;
   inimigo.x = inimigo.px = j.x - 2;
@@ -76,13 +80,17 @@ test('fichas do mercador e do inimigo por clique ou toque, sem perder a interaç
   await page.clock.runFor(80);
   await clicar(true);
   await page.clock.resume();
-  const especie = mochila.locator('.pagina-monstro[data-entrada="criatura:goblin"]');
+  const especie = mochila.locator(`.pagina-monstro[data-entrada="criatura:${inimigo.preset}"]`);
   await expect(especie.locator('.fraquezas')).toContainText(/\+\d+%/);
   await expect(especie.locator('.resistencias')).toContainText(/−\d+%/);
   const taticas = especie.locator('.taticas-monstro');
   if (hasTouch) await taticas.locator('summary').tap();
   else await taticas.locator('summary').click();
   await expect(taticas.getByText(/Defesa treinada · 6%/)).toBeVisible();
+  if (hasTouch) {
+    await expect(taticas.getByText(/Encantador · alcance/)).toBeVisible();
+    await expect(taticas.getByText(/Escudo azul/)).toBeVisible();
+  }
   await expect(taticas.getByText(/Derrote a espécie/)).toBeVisible();
   await mochila.getByRole('button', { name: 'Fechar a mochila' }).click();
   await clicar(true);

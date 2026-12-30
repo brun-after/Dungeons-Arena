@@ -8,7 +8,7 @@
 import type { Graphics } from 'pixi.js';
 import { tracarArco } from './arco';
 import type { ContextoSimulacao } from '../core/contexto';
-import type { EstadoJogo } from '../core/estado';
+import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 import { ticksDe } from '../core/tempo';
 import { CELULA_PX } from './camera-calculo';
@@ -143,6 +143,34 @@ function desenharTecnicas(g: Graphics, e: Entidade, tick: number, proj?: Projeca
   }
 }
 
+/** Um elo e uma forma por função. O arco completa no instante da aplicação. */
+function marcarApoio(g: Graphics, estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, proj?: Projecao) {
+  const canal = e.criatura?.canal, encanto = e.criatura?.encanto;
+  if (e.morto || (!canal && !encanto)) return;
+  const t = estado.tick;
+  const { x, y } = centroNoChao(proj, e.px, e.py);
+  if (encanto && encanto.ate > t) {
+    const tinta = cor(ctx.conteudo.elementos.get(encanto.elemento)?.cor ?? '#53cdff');
+    const r = CELULA_PX * 0.46;
+    g.poly([x-r,y-r*0.8,x,y-r,x+r,y-r*0.8,x+r*0.8,y+r*0.4,x,y+r,x-r*0.8,y+r*0.4])
+      .stroke({ color: tinta, width: 3.2, alpha: 0.86 });
+  }
+  if (!canal || canal.fim <= t) return;
+  const alvo = buscarEntidade(estado, canal.alvo);
+  if (!alvo || alvo.morto || alvo.geracao !== canal.geracao) return;
+  const fim = centroNoChao(proj, alvo.px, alvo.py);
+  const f = Math.max(0, (t - canal.inicio) / (canal.fim - canal.inicio));
+  const tinta = canal.papel === 'curandeiro' ? 0x61ff99 : canal.papel === 'agoureiro' ? 0xf689ff : 0x60dcff;
+  g.moveTo(x,y).lineTo(fim.x,fim.y).stroke({ color: tinta, width: 2, alpha: 0.75 });
+  g.circle(x + (fim.x-x)*f, y + (fim.y-y)*f, 3.2).fill(0xfff7df);
+  tracarArco(g, x, y, CELULA_PX * 0.55, -Math.PI/2, Math.PI * (2*f - 0.5), { color: tinta, width: 3.5 });
+  if (canal.papel === 'curandeiro') {
+    g.moveTo(x-7,y).lineTo(x+7,y).moveTo(x,y-7).lineTo(x,y+7).stroke({ color: tinta, width: 4 });
+  } else if (canal.papel === 'agoureiro') {
+    g.moveTo(x-8,y-5).lineTo(x,y+7).lineTo(x+8,y-5).stroke({ color: tinta, width: 3.5 });
+  } else g.poly([x-7,y-6,x+7,y-6,x+6,y+3,x,y+8,x-6,y+3]).stroke({ color: tinta, width: 3 });
+}
+
 export class MarcasDeFilo {
   private readonly vistos = new Map<string, boolean>();
   private primeiraLeva = true;
@@ -155,6 +183,7 @@ export class MarcasDeFilo {
     const tick = estado.tick;
     for (const e of estado.entidades) {
       desenharTecnicas(g, e, tick, proj);
+      if (e.criatura?.canal || e.criatura?.encanto) marcarApoio(g, estado, ctx, e, proj);
       for (const z of e.criatura?.zonas ?? []) {
         if (z.ateTick <= tick) continue;
         // 12/12/2026: no chão da célula (erguido pelo relevo, como a telegrafia), não na altura zero.

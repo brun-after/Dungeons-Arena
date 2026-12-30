@@ -1,4 +1,7 @@
 import type { PresetInimigo } from '../entities/presets';
+import { ritmoDeApoio } from '../entities/criaturas/ameacas';
+
+export const funcoes = { encantador: 'Encantador', curandeiro: 'Curandeiro', agoureiro: 'Agoureiro' };
 import { defesaTreinadaPct, guardaDoChefe, guardaNatural, moralDaEspecie, NIVEL } from '../entities/criaturas/postura';
 
 const especies: Record<string, string> = {
@@ -33,7 +36,24 @@ const especies: Record<string, string> = {
 export function notasTaticas(p: PresetInimigo, nivel: number, derrotada: boolean) {
   const sinais: string[] = [], respostas: string[] = [];
   const chefe = p.arquetipo === 'boss';
-  if (nivel < NIVEL.leitura || p.arquetipo === 'boneco' || p.invocacao || p.id === 'arvore_viva') return { sinais, respostas };
+  if (!nivel || p.arquetipo === 'boneco' || p.invocacao || p.id === 'arvore_viva') return { sinais, respostas };
+  if (p.apoio) {
+    const ritmo = ritmoDeApoio(nivel);
+    const segundos = (ms: number) => (ms / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' s';
+    sinais.push(`${funcoes[p.apoio]} · alcance de 7 células · preparo de ${segundos(ritmo.preparo)} · recarga de ${segundos(ritmo.recarga)}.`);
+    if (p.apoio === 'encantador') {
+      sinais.push(`Escudo azul. Aprende com o dano elemental recente e concede a um aliado +${String(Math.round(18 + 12 * ritmo.grau))} pontos de resistência ao elemento escolhido por 4,8 s.`);
+      respostas.push('Troque o elemento ou use dano físico. Derrubar a fonte desfaz os escudos elementais dela.');
+    } else if (p.apoio === 'curandeiro') {
+      sinais.push('Cruz verde. Cura até 16% da vida de um aliado, ou 3,5% de um chefe. Com experiência, dá mais peso ao potencial ofensivo do ferido.');
+      respostas.push('Separe o ferido do curandeiro. Após receber a cura, ele precisa esperar 3,6 s para receber outra.');
+    } else {
+      sinais.push('Ferrão violeta. Pode reduzir dano e cura, retardar quem se move ou expor quem fica parado. A praga dura 2,2 s.');
+      respostas.push('Saia do alcance ou quebre a linha de visão antes que o elo se complete. Purificar remove a praga.');
+    }
+    respostas.push('Silencie, desloque ou derrube a criatura durante o preparo para cortar o elo.');
+  }
+  if (nivel < NIVEL.leitura) return { sinais, respostas: derrotada ? respostas : [] };
   const fixo = p.comportamento === 'fixo';
   const longa = p.arquetipo === 'atirador' || p.arquetipo === 'controlador';
   const guarda = chefe ? guardaDoChefe(p.chefe?.mecanica) : nivel >= NIVEL.formacao && guardaNatural(p.id);

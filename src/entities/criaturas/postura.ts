@@ -4,6 +4,12 @@ import type { Entidade } from '../entidade';
 
 export interface MemoriaVeterana {
   /** Decisões privadas dos veteranos. Apenas os sinais de combate vão no estado da criatura. */
+  ameacas?: import('./tipos').Ameaca[];
+  ofensivaRecente?: number;
+  ofensivaTick?: number;
+  apoioEm?: number;
+  analisarEm?: number;
+  curadoAte?: number;
   observarEm?: number;
   reposicionarEm?: number;
   lembrarAte?: number;

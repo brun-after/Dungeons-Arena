@@ -52,7 +52,8 @@ import { comecarDeslize } from './deslize';
 import { aplicarInstantaneoNovo } from './efeitos-novos';
 import { agendarFase } from './fases';
 import { repartirDano } from './artifice/defesa';
-import { fatorDoTique } from './estado-do-golpe';
+import { elementoDoEstado, fatorDoTique } from './estado-do-golpe';
+import { observarDano } from '../entities/criaturas/ameacas';
 import { dispararRessonancias } from './ressonancias';
 import { aleatorio } from '../core/rng';
 import { seloImpedePasso } from '../mundo/selos';
@@ -512,6 +513,7 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
           // Cada pulso ainda respeita a imunidade e o escudo existentes na hora.
           const dano = marca ? retirarVida(e, absorverEscudo(e, intensidade, tick))
             : sofrerDano(e, intensidade, tick, (quem ? fatorDoGolpe(estado, ctx, quem, e) * fatorDoNpcAliado(estado, ctx, quem, e) * extraGuerreiro(ctx, quem, e) : 1) * protecaoInicial(estado, ctx, e, quem) * fatorDoTique(ctx, e, f.tipo, tick), ctx, quem);
+          if (dano > 0 && (e.ia || quem?.ia)) observarDano(e, quem, tick, dano, elementoDoEstado(ctx, f.tipo));
           if (marca && dano > 0) e.ultimoGolpe = { fonteId: f.origemId, chave: marca.chave };
           // Espasmo da Praga. Uma tentativa por tique com canal ativo e
           // imunidade temporária compartilhada entre fontes de veneno.

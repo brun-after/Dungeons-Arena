@@ -4,6 +4,7 @@
 // Alvo, detecção e dano passam sempre por `relacao()` (via alvoOfensivoValido).
 
 import { vizinhosDe } from './vizinhanca';
+import { concluirApoio, tentarApoio } from './ia-apoio';
 import { avaliarFormacao, controla, controleOcupado, escolherGolpe, manobrar, reconheceu } from './ia-veterana';
 import { moralDaEspecie, NIVEL, revisarGuarda, veterano } from './criaturas/postura';
 import { pensarArvore } from './arvores-vivas';
@@ -152,6 +153,10 @@ export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: E
     if (!preset) continue;
     e.ia ??= criarEstadoIa(estado, e, ctx.balance.ia);
     const ia = e.ia;
+    if (e.criatura?.canal) {
+      if (fogueira || e.invocacao) e.criatura.canal = null;
+      else if (concluirApoio(estado, ctx, e, e.criatura.canal, saida)) continue;
+    }
     // Marco 10A-3: invocações e dominados têm IA própria (§2.9).
     if (e.invocacao && !e.invocacao.exercitoBoss) {
       processarInvocacao(estado, ctx, e, ia, preset, saida);
@@ -478,6 +483,9 @@ function perseguir(
     }
   }
 
+  if (preset.apoio && !escondido && (alvo.bolsa || alvo.invocacao)
+    && tentarApoio(estado, ctx, e, ia, preset.apoio, alvo, saida)) return;
+
   // Marco 25 (25/10/2026, D-100): a tática da dificuldade (entities/ia-tatica.ts).
   const experiente = !escondido && veterano(ctx, e) && !!(alvo.bolsa || alvo.invocacao);
   const perfilBase = perfilDaIa(estado, ctx);
@@ -509,7 +517,7 @@ function perseguir(
   const distancia = chebyshev(origem, celulaAlvo);
   // 06/11/2026 (D-135): com o alvo atrás da parede, o básico de projétil não sai: o atirador dá a volta até vê-lo.
   const semVisao = semLinha(estado, ctx, e, basico, alvo);
-  if (experiente && e.arquetipo !== 'boss' && manobrar(estado, ctx, e, ia, alvo, saida)) return;
+  if (experiente && !preset.apoio && e.arquetipo !== 'boss' && manobrar(estado, ctx, e, ia, alvo, saida)) return;
   const mantemDistancia = e.arquetipo === 'atirador' || e.arquetipo === 'controlador';
   const distanciaMax = mantemDistancia ? Math.min(regras.distanciaMaxAtirador, basico.alcanceCelulas) : basico.alcanceCelulas;
 

@@ -16,7 +16,11 @@ import { ATRIBUTOS_NEUTROS, type Arquetipo, type Atributos, type ClasseCombate, 
 const CLASSES: readonly ClasseCombate[] = ['corpo_a_corpo', 'conjurador', 'atirador'];
 const ARQUETIPOS: readonly Exclude<Arquetipo, 'jogador'>[] = ['perseguidor', 'atirador', 'controlador', 'boss', 'boneco'];
 
+export const FUNCOES_DE_APOIO = ['encantador', 'curandeiro', 'agoureiro'] as const;
+export type FuncaoDeApoio = (typeof FUNCOES_DE_APOIO)[number];
+
 export interface PresetInimigo {
+  apoio?: FuncaoDeApoio;
   id: string;
   nome: string;
   hpBase: number;
@@ -173,6 +177,7 @@ export function lerPresets(json: unknown): { presets: Map<string, PresetInimigo>
       xp: l.numero(o, 'xp', { min: 0, inteiro: true }),
       modelo: l.texto(o, 'modelo'),
       arquetipo: l.opcao(o, 'arquetipo', ARQUETIPOS),
+      ...(o.apoio !== undefined && { apoio: l.opcao(o, 'apoio', FUNCOES_DE_APOIO) }),
       classe: l.opcao(o, 'classe', CLASSES),
       defesa: l.numero(o, 'defesa', { min: 0, inteiro: true }),
       ataqueBasico: l.texto(o, 'ataqueBasico'),
