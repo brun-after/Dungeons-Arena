@@ -1,4 +1,4 @@
-dialog.modal.mochila[open][data-oficio] {
+dialog.modal.mochila[open][data-oficio]:not(:has(> .guia-partida)) {
   display: grid;
   grid-template: auto minmax(0,1fr) / minmax(0, 38fr) minmax(0, 62fr);
   width: min(1540px, 97vw);
@@ -8,13 +8,15 @@ dialog.modal.mochila[open][data-oficio] {
   overflow: hidden;
 }
 dialog.modal.mochila[data-oficio] > .modal-topo { grid-column: 1/-1 }
-dialog.modal.mochila[data-oficio] > .modal-corpo {
+dialog.modal.mochila[data-oficio]:not(:has(> .guia-partida)) > .modal-corpo {
   min-width: 0;
   min-height: 0;
   max-height: none;
   padding: 0;
   animation: painel-oficio .5s ease-out both;
 }
+/* Na aula guiada a bancada de treino e as instruções usam a largura da mochila. */
+dialog.mochila:has(> .guia-partida) > .oficina { display:none }
 .oficina {
   margin: 0;
   min-width: 0;
@@ -50,7 +52,7 @@ dialog.modal.mochila[data-oficio] > .modal-corpo {
   border:1px solid currentColor;
   transform:translateY(-.13em) rotate(45deg);
 }
-dialog.modal.mochila[data-oficio] .conteudo-alquimia { min-width:0; padding:12px }
+dialog.modal.mochila[data-oficio]:not(:has(> .guia-partida)) .conteudo-alquimia { min-width:0; padding:12px }
 dialog.modal.mochila[data-oficio] .oficios-filo { grid-template-columns: repeat(auto-fit,minmax(min(238px,100%),1fr)) }
 dialog.modal.mochila[data-oficio] .forja-loja .textos-item { min-width:0; display:grid; flex:1 }
 dialog.modal.mochila[data-oficio] .forja-loja .icone { flex:none; width:34px; height:34px }
@@ -59,14 +61,14 @@ dialog.modal.mochila[data-oficio] .palco-forja canvas { max-width:100%; height:a
 @keyframes painel-oficio { from { opacity:0; transform:translateX(42px) } to { opacity:1; transform:none } }
 dialog.modal.mochila[data-oficio].oficina-quieta > .modal-corpo { animation:none }
 @media(prefers-reduced-motion: reduce) {
-  dialog.modal.mochila[data-oficio] > .modal-corpo { animation:none }
+  dialog.modal.mochila[data-oficio]:not(:has(> .guia-partida)) > .modal-corpo { animation:none }
 }
 @media(max-width:720px) and (orientation:portrait) {
-  dialog.modal.mochila[open][data-oficio] { grid-template: auto minmax(128px,29dvh) minmax(0,1fr) / minmax(0,1fr) }
+  dialog.modal.mochila[open][data-oficio]:not(:has(> .guia-partida)) { grid-template: auto minmax(128px,29dvh) minmax(0,1fr) / minmax(0,1fr) }
   .oficina { border-right:none; border-bottom:1px solid #41625c }
   .oficina figcaption { display:none }
 }
 @media(max-height:540px) {
-  dialog.modal.mochila[open][data-oficio] { grid-template: auto minmax(0,1fr) / minmax(0,32fr) minmax(0,68fr) }
+  dialog.modal.mochila[open][data-oficio]:not(:has(> .guia-partida)) { grid-template: auto minmax(0,1fr) / minmax(0,32fr) minmax(0,68fr) }
   .oficina figcaption { display:none }
 }
