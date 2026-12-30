@@ -206,7 +206,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
         const arma=x.itemId && ctx.conteudo.itens.get(x.itemId)?.arma;
         const familia=arma && ctx.conteudo.armas.familias.get(arma);
         if(familia && familia===natural) avisos.set(x.objetoId,'Afinidade · ');
-        else if(familia && familia===destaque) avisos.set(x.objetoId,'★ ');
+        else if(familia && familia===destaque) avisos.set(x.objetoId,'Destaque · ');
       }
     }
     if (centro) {
