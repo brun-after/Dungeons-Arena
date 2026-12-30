@@ -780,7 +780,7 @@ it('preserva ouro e itens no baú pessoal e recusa conceder acesso fora da mescl
   interagirCom(s, dono, 'fogueira');
   acao(dono, { a: 'acampamento', op: 'acesso', nome: 'Visita', nivel: 'bau' });
   expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
-  expect(s.estado.objetos.filter(o => o.tipo === 'barraca_acampamento')).toHaveLength(0);
+  expect(s.estado.objetos.filter(o => o.tipo === 'barraca_acampamento')).toHaveLength(1);
   interagirCom(s, visita, 'caixa_acampamento');
   expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
   expect(s.fichaDaIdentidade('u1')?.acampamento?.caixa.itens).toMatchObject([{ itemId: 'lenha', qtd: 3 }]);

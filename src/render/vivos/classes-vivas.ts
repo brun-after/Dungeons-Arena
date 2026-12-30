@@ -140,7 +140,7 @@ for (const [modelo, c] of Object.entries(PROCS_FILO)) CLASSES[`filo:${modelo}`] 
 for (const [id, k] of Object.entries(SKINS_VIVAS)) {
   const base = CLASSES[k.classe];
   const clipes = base && k.voo ? { ...base.clipes, andar: base.clipes.parado } : base?.clipes;
-  if (base && clipes) CLASSES[`skin:${id}`] = { ...base, clipes, altura: k.altura, largura: k.largura ?? base.largura, elevacao: k.elevacao, passada: k.voo ? 880 / 760 : k.passada, voo: k.voo, veste: k.veste, postura: k.postura, arma: k.arma, manejo: k.manejo };
+  if (base && clipes) CLASSES[`skin:${id}`] = { ...base, glb: k.glb ?? base.glb, clipes, altura: k.altura, largura: k.largura ?? base.largura, elevacao: k.elevacao, passada: k.voo ? 880 / 760 : k.passada, voo: k.voo, veste: k.veste, postura: k.postura, arma: k.arma, manejo: k.manejo };
 }
 /** A chave do palco da skin (só se existir o modelo e a skin for da classe), ou null. */
 export function chaveDaSkin(skin: string | null | undefined, classe: string): string | null {

@@ -298,7 +298,19 @@ export class CapaGuia {
 
 export function montarCapaGuia(raiz:T.Object3D, esqueleto:T.Skeleton) {
   const fisica=new CapaGuia(raiz,esqueleto);
-  const material=tecidos().capa.clone();
+  // O GLB reserva uma faixa para as duas faces da capa. Só o painel simulado
+  // usa essa faixa, com a mesma divisão vertical que a tintura do tomo espera.
+  const corpo=raiz.getObjectByName('CorpoGuia');
+  const inicio: unknown=corpo?.userData.inicioCapa;
+  const mapa=corpo instanceof T.Mesh && corpo.material instanceof T.MeshStandardMaterial ? corpo.material.map : null;
+  let material: T.MeshStandardMaterial;
+  if (mapa && typeof inicio==='number') {
+    const uv=fisica.geometria.getAttribute('uv');
+    const margem=.004*(1-inicio);
+    for (let i=0;i<uv.count;i++) uv.setX(i,inicio+margem+uv.getX(i)*(1-inicio-2*margem));
+    material=new T.MeshStandardMaterial({name:'capa',map:mapa,roughness:.75,metalness:0,
+      emissiveMap:mapa,emissive:0xffffff,emissiveIntensity:.045});
+  } else material=tecidos().capa.clone();
   material.side=T.FrontSide;
   material.addEventListener('dispose',()=>{ fisica.geometria.dispose(); });
   const malha=new T.Mesh(fisica.geometria,material);

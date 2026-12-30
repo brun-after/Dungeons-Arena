@@ -241,8 +241,19 @@ describe('acampamento entre personagens da mesma conta e PvP (D-218)', () => {
     expect(saida.some((ev) => ev.t === 'orbeDeSelo' || ev.t === 'pulsoDeSelo')).toBe(true);
   });
 
-  it('não há barraca sem mescla', () => {
+  it('a barraca do dono existe sem mescla e preserva a personalização', () => {
     const a: AcampamentoDaFicha = { regiao: 'r', x: 6, y: 6, ateMs: 1e12, acesoAteMs: 0, caixa: { itens: [], ouro: 0 } };
-    expect(barracasNoChao(a, 'pers1', 'Eu')).toEqual([]);
+    expect(barracasNoChao(a, 'pers1', 'Eu')).toMatchObject([{ dono: 'pers1', nome: 'Eu' }]);
+    a.lonaDono = { formato: 'arco', aberta: false, cor: 0x396f71, dx: -2, dy: 1, editarEm: 0 };
+    expect(barracasNoChao(a, 'pers1', 'Eu')).toEqual([{ dono: 'pers1', nome: 'Eu', dx: -2, dy: 1, estilo: a.lonaDono }]);
+  });
+
+  it('reconstrói as barracas ausentes de uma mescla antiga e ignora a antiga vaga do gestor', () => {
+    const a: AcampamentoDaFicha = { regiao: 'r', x: 6, y: 6, ateMs: 1e12, acesoAteMs: 0, caixa: { itens: [], ouro: 0 },
+      compartilhado: { grupo:'g', usuarios:[], mesclados:['b','c'], acessos:{ amigo:'gestao' },
+        barracas:[{ dono:'amigo', nome:'Gestor', dx:2, dy:0 }, { dono:'c', nome:'Lua', dx:0, dy:2 }] } };
+    const lista = barracasNoChao(a, 'a', 'Lia');
+    expect(lista.map(b => b.dono).sort()).toEqual(['a','b','c']);
+    expect(new Set(lista.map(b => [b.dx,b.dy].join(','))).size).toBe(3);
   });
 });

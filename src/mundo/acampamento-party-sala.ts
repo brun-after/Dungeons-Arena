@@ -7,7 +7,7 @@ import type { EstadoJogo } from '../core/estado';
 import type { Entidade, ItemNaMochila } from '../entities/entidade';
 import { guardarItem } from '../progression/inventario';
 import {
-  definirAcesso, garantirBarraca, garantirCompartilhado, nivelDe, raioDoAcampamento, tirarMembro, tirarBarraca,
+  barracasNoChao, definirAcesso, garantirBarraca, garantirCompartilhado, nivelDe, raioDoAcampamento, tirarMembro, tirarBarraca,
   type NivelDeAcesso,
 } from './acampamento-party';
 import { acampamentosValidos, acampamentoValido, type AcampamentoDaFicha } from './acampamento-sala';
@@ -146,7 +146,7 @@ export function partyNoTotem(sala: SalaDaParty, host: string, a: AcampamentoDaFi
     dono: dono?.e.nome ?? sala.fichaDoDono(host)?.personagem.nome ?? '',
     meu,
     raio: raioDoAcampamento(a, sala.ctx.balance.mundo.acampamento.party),
-    barracas: a.compartilhado?.barracas?.length ?? 0,
+    barracas: barracasNoChao(a, host, '').length,
     membros: !meu ? [] : [...membros.map((j) => ({
       chave: chaveDe(j),
       nome: j.e.nome,

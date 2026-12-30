@@ -4,7 +4,9 @@ import type { EventosDaSimulacao } from '../../src/core/eventos-simulacao';
 import { ticksDe } from '../../src/core/tempo';
 import { criarJogador } from '../../src/entities/fabrica';
 import { ConjuracoesGuia, GUIA } from '../../src/render/vivos/conjuracao-guia';
-import { Euler, Vector3 } from 'three';
+import { AnimationMixer, Box3, Euler, SkinnedMesh, Vector3 } from 'three';
+import { magoComClipes } from '../apoio/mago-com-clipes';
+import { CLASSES } from '../../src/render/vivos/classes-vivas';
 import { faseDoTomo, orientarTomo, portaTomo } from '../../src/render/vivos/tomo-guia';
 import { pedidoVivo } from '../../src/render/vivos/pedido-vivo';
 import { gestoDoPedido } from '../../src/render/vivos/gesto-da-arma';
@@ -20,6 +22,80 @@ function pedido(modelo: string, arma: string, secundaria: string | null = null) 
 
 describe('Guia',()=>{
   afterEach(()=>{ vi.unstubAllGlobals(); });
+  it('aumenta a altura em 20% e a largura do corpo em 70% desse aumento',()=>{
+    const guia = CLASSES[GUIA];
+    if (!guia) throw new Error('Guia ausente');
+    const fatorAltura = guia.altura / 1.15;
+    const fatorLargura = fatorAltura * guia.largura / 0.935;
+    expect(fatorAltura).toBeCloseTo(1.2, 6);
+    expect(fatorLargura - 1).toBeCloseTo(0.7 * (fatorAltura - 1), 6);
+  });
+  it('mantém o aumento de 20% em todos os eixos da cabeça e do pescoço',async()=>{
+    const guia = CLASSES[GUIA];
+    const objeto = (await magoComClipes('mago-guia')).scene.getObjectByName('CorpoGuia');
+    if (!guia || !(objeto instanceof SkinnedMesh)) throw new Error('Corpo do Guia ausente');
+    const corpo = objeto as SkinnedMesh;
+    const position = corpo.geometry.getAttribute('position');
+    const skinIndex = corpo.geometry.getAttribute('skinIndex');
+    const skinWeight = corpo.geometry.getAttribute('skinWeight');
+    const head = corpo.skeleton.bones.findIndex(osso => osso.name === 'Head');
+    const cabeca = new Box3(), pescoco = new Box3(), ponto = new Vector3();
+    for (let i = 0; i < position.count; i++) {
+      if (skinIndex.getX(i) !== head) continue;
+      const peso = skinWeight.getX(i);
+      if (peso > 0) (peso === 1 ? cabeca : pescoco).expandByPoint(ponto.fromBufferAttribute(position,i));
+    }
+    // Dimensões da malha V5 na pose de referência, antes da escala da skin de 1,15.
+    const escala = new Vector3(guia.largura / 0.935, 1, guia.largura / 0.935).multiplyScalar(guia.altura / 1.15);
+    function conferir(regiao: Box3, original: Vector3) {
+      const ganho = regiao.getSize(new Vector3()).multiply(escala).divide(original);
+      for (const fator of ganho.toArray()) expect(fator).toBeCloseTo(1.2, 4);
+    }
+    conferir(cabeca, new Vector3(0.25898407, 0.24278045, 0.25534065));
+    conferir(pescoco, new Vector3(0.10194116, 0.04331887, 0.15436767));
+  });
+  it('usa só o corpo do Guia, com os clipes e as juntas do mago', async()=>{
+    expect(CLASSES[GUIA]).toMatchObject({glb:'mago-guia', veste:null, arma:null});
+    expect(CLASSES.mago?.glb).toBe('mago');
+    const guia=await magoComClipes('mago-guia'), mago=await magoComClipes();
+    expect(guia.animations.map(c=>c.name)).toEqual(mago.animations.map(c=>c.name));
+    const objeto=guia.scene.getObjectByName('CorpoGuia');
+    if (!(objeto instanceof SkinnedMesh)) throw new Error('Corpo sem esqueleto');
+    const corpo = objeto as SkinnedMesh;
+    expect(corpo.userData.inicioCapa).toBeGreaterThan(0);
+    expect((corpo.geometry.index?.count ?? Infinity) / 3).toBeLessThan(50_000);
+    const nomes=corpo.skeleton.bones.map(o=>o.name);
+    const peso=corpo.geometry.getAttribute('skinWeight'), junta=corpo.geometry.getAttribute('skinIndex');
+    const usados=new Set<string>();
+    let erro=0;
+    for(let i=0;i<peso.count;i++) {
+      let soma=0;
+      for(let k=0;k<4;k++){
+        const w=peso.getComponent(i,k);
+        if (!w) continue;
+        const nome=nomes[junta.getComponent(i,k)];
+        if (!nome || w<0) throw new Error('Peso inválido');
+        usados.add(nome);
+        soma+=w;
+      }
+      erro=Math.max(erro,Math.abs(soma-1));
+    }
+    expect(erro).toBeLessThan(.00001);
+    for (const nome of ['Head','spine_03','pelvis','upperarm_l','upperarm_r','hand_l','hand_r','foot_l','foot_r']) {
+      expect(usados.has(nome),nome).toBe(true);
+    }
+    const mixer=new AnimationMixer(guia.scene);
+    const conjurar=guia.animations.find(c=>c.name==='Spell_Simple_Shoot');
+    if (!conjurar) throw new Error('Falta a animação de conjuração');
+    const i=Array.from({length:peso.count},(_,k)=>k).find(k=>nomes[junta.getY(k)]==='hand_r' && peso.getY(k)>.99);
+    if (i===undefined) throw new Error('Mão ausente');
+    guia.scene.updateMatrixWorld(true);
+    const antes=corpo.getVertexPosition(i,new Vector3());
+    mixer.clipAction(conjurar).play();
+    mixer.setTime(conjurar.duration*.5);
+    guia.scene.updateMatrixWorld(true);
+    expect(antes.distanceTo(corpo.getVertexPosition(i,new Vector3()))).toBeGreaterThan(.05);
+  });
   it('mantém a escrita voltada para o Guia e o topo da página longe dele durante a flutuação',()=>{
     const rotacao = new Euler();
     for (const t of [0,.8,1.6,2.4,3.2,4]) {

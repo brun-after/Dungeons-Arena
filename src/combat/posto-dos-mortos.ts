@@ -38,7 +38,8 @@ export function acaoDoPosto(estado: EstadoJogo, dono: Entidade, maxPostos: numbe
       if (!posto.aliadoId && (posto.ateTick ?? 0) > estado.tick) troca = true;
     }
   }
-  // Mesmo com o marco de dois postos, a troca continua disponível se só restou o servo já colocado.
+  // A carga paga apenas a colocação. No nível 50, só oferecer o segundo posto quando puder colocá-lo.
+  if (troca && dono.movimentoClasse?.cargas[POSTO]?.some(fim => fim > estado.tick)) return 'trocar';
   return livre && ocupados < Math.max(1, maxPostos) ? 'deixar' : troca ? 'trocar' : null;
 }
 

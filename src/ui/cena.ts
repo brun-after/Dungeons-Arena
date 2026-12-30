@@ -1,5 +1,6 @@
 import type { QuadroCena } from './quadro-cena';
 import { paginaDeItens } from './pagina-itens';
+import { criarPreviaDeAlcance } from './previa-alcance';
 import { barraDaPosse, invocacaoPossuida } from '../combat/posse';
 import { custoIra, NOMES } from '../combat/guerreiro/estado';
 import { emFrenesi, temFuria } from '../combat/furia';
@@ -344,6 +345,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const golpeQuebravel = criarGolpeNoQuebravel({ ctx, estado: o.estado, jogador: controlada, emitir });
   const miraPocao = mirarPocao(ui, jogador, emitir, ctx);
   const bloqueado = () => mochila.aberta() || loja.aberta() || ap.menuAberto() || seletor.aberto() || document.querySelector('dialog.modal[open]') !== null;
+  const previaAlcance = criarPreviaDeAlcance(ui, palco.marcas, ctx, projecao, movToque, bloqueado);
   const cliques = criarCliquesDoMapa({
     ctx, estado: o.estado, jogador: controlada, emitir, camera, sprites, objetos, suporte, movToque, miraPocao, golpeQuebravel,
     abrir: ficha => { mochila.inspecionar(ficha); }, bloqueado,
@@ -690,6 +692,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     portas.desenhar(estado, q.agoraMs, reduzido);
     const posicaoDosCorpos = ap.posicaoVisual(q.posicao);
     fluxo.desenhar(estado, idLocal, reduzido, posicaoDosCorpos);
+    previaAlcance(j, posicaoVisual, estado.tick);
     telegrafia.desenhar(estado, ctx, j?.id ?? idLocal, q.alpha);
     numeros.atualizar(q.agoraMs);
     marca = perf?.ate('efeitos', marca) ?? marca;
