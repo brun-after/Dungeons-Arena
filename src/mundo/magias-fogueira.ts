@@ -7,7 +7,7 @@ import { ehDeAcampamento, fogoAceso } from '../world/fogo-aceso';
 
 /** As chaves são também os pedidos de manutenção do totem. O cliente nunca escolhe o custo. */
 export const MAGIAS_DA_FOGUEIRA = {
-  afastar: { madeira: 'madeira_antiga', cor: 0xffc459 },
+  afastar: { madeira: 'madeira_antiga', cor: 0x68ef9d },
   enfraquecer: { madeira: 'madeira_murcha', cor: 0xb791ff },
   revelar: { madeira: 'madeira_lunar', cor: 0x88eaff },
   atrair: { madeira: 'madeira_cantante', cor: 0xff6354 },
@@ -36,4 +36,14 @@ export function revelarNaFogueira(estado: EstadoJogo, ctx: ContextoSimulacao, fo
   for (const e of vizinhosDe(estado, fogo.x, fogo.y, ctx.balance.mundo.acampamento.magias.raioRevelacao)) {
     if (e.invisivelAteTick > estado.tick && naLuzLunar(e, fogo, ctx)) e.invisivelAteTick = estado.tick;
   }
+}
+
+export function magiaDaTocha(e: Entidade, tick = 0): MagiaDaFogueira | undefined {
+  const magia = e.efeitos.find(f => f.tipo === 'tocha' && f.ateTick > tick)?.ref;
+  return ehMagiaDaFogueira(magia) ? magia : undefined;
+}
+
+export function corDaTocha(e: Entidade): number | undefined {
+  const magia = magiaDaTocha(e);
+  return magia && MAGIAS_DA_FOGUEIRA[magia].cor;
 }

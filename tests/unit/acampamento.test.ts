@@ -29,7 +29,7 @@ import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { ticksDe } from '../../src/core/tempo';
 import { rodadaDaPedra } from '../../src/mundo/calendario-vilas';
 import { duracaoDoCiclo } from '../../src/mundo/ciclo';
-import { montarAcampamento } from '../../src/mundo/acampamento';
+import { montarAcampamento, acenderAcampamento } from '../../src/mundo/acampamento';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { apagadaDeAcampamento, conferirAcampamentos, processarAcampamentos } from '../../src/mundo/acampamento';
 import { acampamentoValido, garantirAcampamento, registrarAcampamentos, renascerNoAcampamento } from '../../src/mundo/acampamento-sala';
@@ -214,10 +214,12 @@ describe('a fogueira de acampamento (D-178)', () => {
 
   it('só acende após pagar três lenhas, mesmo em pilhas diferentes', () => {
     const { ctx, estado, eu, fogo } = montar();
-    expect(interagirNoMundo(estado, ctx, eu, fogo, [])).toBe('fogo_apagado');
+    expect(acenderAcampamento(estado, ctx, fogo, [], eu)).toBe(false);
     eu.bolsa?.mochila.push({ invId: '1', itemId: 'lenha', qtd: 2, ref: null }, { invId: '2', itemId: 'lenha', qtd: 1, ref: null });
     const saida: EventoSimulacao[] = [];
     expect(interagirNoMundo(estado, ctx, eu, fogo, saida)).toBeNull();
+    expect(saida[0]).toMatchObject({ t: 'pedidoDoMundo', tipo: 'fogueira' });
+    expect(acenderAcampamento(estado, ctx, fogo, saida, eu)).toBe(true);
     expect(fogoAceso(fogo, estado.tick)).toBe(true);
     expect(saida.some((e) => e.t === 'acampamentoAceso' && e.dono === 'pers1')).toBe(true);
   });
@@ -324,7 +326,7 @@ describe('a fogueira de acampamento (D-178)', () => {
     expect(renascerNoAcampamento(ficha, 2000)).toEqual({ regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y });
     estado.objetos = [];
     garantirAcampamento(estado, ctx, ficha, 'campos_do_oeste', 'pers1', 2000);
-    expect(estado.objetos.filter((o) => o.ref === 'acampamento:pers1').map((o) => o.tipo).sort()).toEqual(['barraca_acampamento', 'caixa_acampamento', 'fogueira', 'totem_acampamento']); // D-218: a barraca do dono
+    expect(estado.objetos.filter((o) => o.ref === 'acampamento:pers1').map((o) => o.tipo).sort()).toEqual(['caixa_acampamento', 'fogueira']);
     ficha.acampamento?.caixa.itens.push({ invId: 'b1', itemId: 'tocha', qtd: 2, ref: null });
     expect(acampamentoValido(ficha, 1000 + ctx.balance.mundo.acampamento.duraMin * 60_000 + 1)).not.toBeNull();
     expect(ficha.banco.itens).toHaveLength(0);
@@ -401,8 +403,8 @@ it('o selo exige magia e material, pode ser renovado e recebe reforço arcano', 
 });
 
 it.each([
-  ['vigilia', 15, 60], ['guarda', 35, 60], ['bastiao', 60, 60], ['fortaleza', 100, 60],
-  ['brasa', 35, 30], ['santuario', 60, 30], ['tempestade', 100, 30],
+  ['fortaleza', 15, 240], ['fortaleza', 35, 120], ['fortaleza', 60, 80], ['fortaleza', 100, 60],
+  ['brasa', 35, 120], ['santuario', 60, 80], ['trovao', 100, 60],
 ] as const)('o selo %s resiste até o último golpe no nível %i', (tipo, nivel, golpes) => {
   const a: AcampamentoDaFicha = { regiao: 'r', x: 0, y: 0, ateMs: 200, acesoAteMs: 0, circulo: 0, caixa: { itens: [], ouro: 0 } };
   for (const jogador of [false, true]) {
@@ -420,7 +422,7 @@ it('a ruptura ativa o próximo selo para o segundo invasor do mesmo instante', (
   const { ctx, estado, fogo } = montar();
   const a: AcampamentoDaFicha = { regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y, ateMs: 1000, acesoAteMs: 0,
     dia: 0, circulo: 0, caixa: { itens: [], ouro: 0 },
-    selos: [{ tipo: 'vigilia', vida: 0.25, inicio: 0, ate: 100 }, { tipo: 'brasa', vida: 60, inicio: 100, ate: 200 }] };
+    selos: [{ tipo: 'fortaleza', vida: 0.25, inicio: 0, ate: 100 }, { tipo: 'brasa', vida: 60, inicio: 100, ate: 200 }] };
   const preset = CONTEUDO.presets.get('goblin');
   if (!preset) throw new Error('goblin');
   const inimigo = criarInimigo(preset, 'invasor', fogo.x + 2, fogo.y, ctx.balance);
@@ -436,14 +438,14 @@ it('a ruptura ativa o próximo selo para o segundo invasor do mesmo instante', (
   expect(segundo.hp).toBe(0);
   expect(inimigo.hp).toBe(1);
   expect(fogo.protecao?.selos).toEqual(['brasa']);
-  expect(seloAtual(a, 139)).toEqual({ tipo: 'brasa', vida: 59.5, inicio: 40, ate: 140 });
+  expect(seloAtual(a, 139)).toEqual({ tipo: 'brasa', vida: 59.75, inicio: 40, ate: 140 });
   expect(seloAtual(a, 140)).toBeUndefined();
 });
 
 it('migra os prazos antigos em ordem e conserva o saldo de cada selo', () => {
   const a: AcampamentoDaFicha = { regiao: 'campos_do_oeste', x: 0, y: 0, ateMs: 1000, acesoAteMs: 0,
-    caixa: { itens: [], ouro: 0 }, selos: [{ tipo: 'guarda', ate: 200, vida: 40 }, { tipo: 'brasa', ate: 300, vida: 60 }] };
-  expect(seloAtual(a, 100)?.tipo).toBe('guarda');
+    caixa: { itens: [], ouro: 0 }, selos: [{ tipo: 'fortaleza', ate: 200, vida: 40 }, { tipo: 'brasa', ate: 300, vida: 60 }] };
+  expect(seloAtual(a, 100)?.tipo).toBe('fortaleza');
   expect(seloAtual(a, 200)).toMatchObject({ tipo: 'brasa', inicio: 200, ate: 400, vida: 60 });
   expect(seloAtual(a, 400)).toBeUndefined();
 });
@@ -461,7 +463,7 @@ it('simula os baús pessoal e da party igualmente em uma ausência longa ou vár
   for (let t = 60000; t <= fim; t += 60000) simularAusencia(b, t, 'p', regiao, ctx);
   expect(b).toEqual(a);
   expect(a.caixa.itens).toHaveLength(0);
-  expect(a.compartilhado?.bau.itens[0]?.qtd ?? 0).toBeLessThan(150);
+  expect(a.compartilhado?.bau?.itens[0]?.qtd ?? 0).toBeLessThan(150);
   simularAusencia(b, fim, 'p', regiao, ctx);
   expect(b).toEqual(a);
 });
@@ -473,7 +475,7 @@ it('um abate na ausência deixa XP público e a reativação materializa a luz u
   const regiao = { ...base, inimigos: ['goblin'], nivel: [1, 1] as const };
   const fim = 7200000;
   const a: AcampamentoDaFicha = { regiao: regiao.id, x: fogo.x, y: fogo.y, simuladoAteMs: 0,
-    acesoAteMs: fim, ateMs: fim, caixa: { itens: [], ouro: 0 }, dia: 0, circulo: 0, selos: [{ tipo: 'vigilia', inicio: 0, ate: fim, vida: 1 },
+    acesoAteMs: fim, ateMs: fim, caixa: { itens: [], ouro: 0 }, dia: 0, circulo: 0, selos: [{ tipo: 'fortaleza', inicio: 0, ate: fim, vida: 1 },
       { tipo: 'brasa', inicio: fim, ate: 2 * fim, vida: 2000 }, { tipo: 'geada', inicio: 2 * fim, ate: 3 * fim, vida: 60 }] };
   const ausenciaContinua = structuredClone(a);
   const ctxLoot = { ...ctx, balance: { ...ctx.balance, geracao: { ...ctx.balance.geracao, chanceLivroRaro: 1 } } };
@@ -516,14 +518,14 @@ it('o Santuário cura a party até a décima célula mesmo sem o dono presente',
   estado.entidades = [aliado, longe, rival];
   const eventos: EventoSimulacao[] = [];
   defenderAcampamento(estado, ctx, fogo, a, 1, eventos, 'g');
-  expect([aliado.hp, longe.hp, rival.hp]).toEqual([15, 5, 5]);
+  expect([aliado.hp, longe.hp, rival.hp]).toEqual([12, 5, 5]);
   expect(eventos).toMatchObject([{ t: 'pulsoDeSelo', alvoId: 'aliado', efeito: 'cura' }]);
   aliado.hp = 5;
   defenderAcampamento(estado, ctx, fogo, a, 100, eventos, 'g');
   expect(aliado.hp).toBe(5);
 });
 
-it('a defesa neutra bloqueia sem dano e a estaca atinge só até o teto de nível', () => {
+it('a defesa neutra bloqueia sem dano e a estaca atinge mesmo acima do nível 100', () => {
   const { estado, ctx, fogo } = montar();
   const preset = CONTEUDO.presets.get('goblin');
   if (!preset) throw new Error('preset');
@@ -532,18 +534,14 @@ it('a defesa neutra bloqueia sem dano e a estaca atinge só até o teto de níve
   estado.entidades.push(inimigo);
   const hp = inimigo.hp;
   const a: AcampamentoDaFicha = { regiao: 'r', x: fogo.x, y: fogo.y, ateMs: 500, acesoAteMs: 0, dia: 0, circulo: 0,
-    caixa: { itens: [], ouro: 0 }, selos: [{ tipo: 'guarda', vida: 60, inicio: 0, ate: 10 }, { tipo: 'estaca', vida: 60, inicio: 10, ate: 20 }] };
+    caixa: { itens: [], ouro: 0 }, selos: [{ tipo: 'fortaleza', vida: 60, inicio: 0, ate: 10 }, { tipo: 'estaca', vida: 60, inicio: 10, ate: 20 }] };
   const eventos: EventoSimulacao[] = [];
   defenderAcampamento(estado, ctx, fogo, a, 1, eventos);
   expect(a.selos?.[0]?.vida).toBeLessThan(60);
   expect(inimigo.hp).toBe(hp);
   expect(eventos.splice(0)).toMatchObject([{ t: 'investidaNoEscudo', fonteId: inimigo.id }]);
-  inimigo.nivel = 61;
+  inimigo.nivel = 150;
   defenderAcampamento(estado, ctx, fogo, a, 10, eventos);
-  expect(inimigo.hp).toBe(hp);
-  expect(eventos).toHaveLength(0);
-  inimigo.nivel = 60;
-  defenderAcampamento(estado, ctx, fogo, a, 11, eventos);
   expect(inimigo.hp).toBeLessThan(hp);
   expect(eventos.filter(ev => ev.t === 'pulsoDeSelo')).toMatchObject([{ t: 'pulsoDeSelo', efeito: 'terra', x: inimigo.px, y: inimigo.py }]);
 });
@@ -557,8 +555,8 @@ it('preserva duração, ordem e resistência dos antigos selos de espécie e dim
 });
 
 it.each([
-  ['incendio', 'queimando'], ['frio', 'resfriado'], ['miasma', 'envenenado'], ['vertigem', 'confuso'],
-] as const)('a aura %s aplica %s no alcance sem lançar um ataque', (tipo, efeito) => {
+  ['brasa', 'queimando'], ['geada', 'resfriado'], ['miasma', 'envenenado'], ['vertigem', 'confuso'],
+] as const)('a aura %s aplica %s no alcance enquanto o ataque viaja', (tipo, efeito) => {
   const { ctx, estado, fogo } = montar();
   const preset = CONTEUDO.presets.get('goblin');
   if (!preset) throw new Error('goblin');
@@ -573,10 +571,10 @@ it.each([
   expect(alvo.efeitos.some(f => f.tipo === efeito)).toBe(true);
   expect(alvo.hp).toBe(hp);
   expect(fora.efeitos).toHaveLength(0);
-  expect(estado.orbesDeSelo).toBeUndefined();
+  expect(estado.orbesDeSelo).toMatchObject([{ alvoId: alvo.id }]);
 });
 
-it.each(['brasa', 'geada', 'trovao', 'orbe_sombrio', 'radiante', 'orbe_toxico', 'orbe_mental', 'orbe_vento'] as const)('o ataque %s aplica o estado da habilidade no impacto', tipo => {
+it.each(['brasa', 'geada', 'trovao', 'eclipse', 'santuario', 'miasma', 'vertigem', 'vendaval'] as const)('a barreira %s causa dano reduzido no impacto', tipo => {
   const { ctx, estado, fogo } = montar();
   const preset = CONTEUDO.presets.get('goblin');
   if (!preset) throw new Error('goblin');
@@ -595,7 +593,7 @@ it.each(['brasa', 'geada', 'trovao', 'orbe_sombrio', 'radiante', 'orbe_toxico', 
   estado.tick++;
   resolverOrbesDeSelo(estado, ctx, eventos);
   expect(alvo.hp).toBeLessThan(500);
-  expect(alvo.efeitos.some(f => f.tipo === ctx.conteudo.elementos.get(voo.elemento)?.estado.tipo)).toBe(true);
+  expect(alvo.hp).toBeGreaterThanOrEqual(490);
 });
 
 it('trevas reforça o dono e raio só descarrega após acerto aliado, saltando entre invasores', () => {
@@ -608,10 +606,10 @@ it('trevas reforça o dono e raio só descarrega após acerto aliado, saltando e
   for (const e of alvos) e.hp = e.hpMax = 500;
   estado.entidades.push(...alvos);
   const a: AcampamentoDaFicha = { regiao: 'r', x: fogo.x, y: fogo.y, acesoAteMs: 0, ateMs: 2000,
-    caixa: { itens: [], ouro: 0 }, selos: [{ tipo: 'eclipse', inicio: 0, ate: 5, vida: 60 }, { tipo: 'tempestade', inicio: 5, ate: 2000, vida: 60 }] };
+    caixa: { itens: [], ouro: 0 }, selos: [{ tipo: 'eclipse', inicio: 0, ate: 5, vida: 60 }, { tipo: 'trovao', inicio: 5, ate: 2000, vida: 60 }] };
   const eventos: EventoSimulacao[] = [];
   defenderAcampamento(estado, ctx, fogo, a, 1, eventos);
-  expect(eu.efeitos).toContainEqual(expect.objectContaining({ tipo: 'bonus_dano', pct: 25 }));
+  expect(eu.efeitos).toContainEqual(expect.objectContaining({ tipo: 'bonus_dano', pct: 15 }));
   defenderAcampamento(estado, ctx, fogo, a, 6, eventos);
   expect(alvos.map(e => e.hp)).toEqual([500, 500, 500]);
   const acerto: EventoSimulacao = { t: 'impacto', tick: estado.tick, acaoId: 1, fonteId: eu.id, alvoId: primeiro.id,
@@ -620,7 +618,7 @@ it('trevas reforça o dono e raio só descarrega após acerto aliado, saltando e
   expect(alvos.every(e => e.hp < 500)).toBe(true);
 });
 
-it('a aura de raio continua protegendo sem inventar ataques de aliados offline', () => {
+it('a barreira de raio ataca mesmo offline, a neutra só protege', () => {
   const { ctx, reino } = cena();
   const base = reino.regioes[0];
   if (!base) throw new Error('região');
@@ -628,7 +626,7 @@ it('a aura de raio continua protegendo sem inventar ataques de aliados offline',
   const fim = 2 * 3600000;
   const a: AcampamentoDaFicha = { regiao: regiao.id, x: 1, y: 1, simuladoAteMs: 0, ateMs: fim, acesoAteMs: fim,
     caixa: { itens: [{ itemId: 'lenha', invId: '1', ref: null, qtd: 5 }], ouro: 0 },
-    selos: [{ tipo: 'tempestade', vida: 5000, inicio: 0, ate: fim }] };
+    selos: [{ tipo: 'fortaleza', vida: 5000, inicio: 0, ate: fim }] };
   const ataque = structuredClone(a);
   ataque.selos = [{ tipo: 'trovao', vida: 5000, inicio: 0, ate: fim }];
   let t = 0;
@@ -642,9 +640,9 @@ it('a aura de raio continua protegendo sem inventar ataques de aliados offline',
   expect(a.caixa.itens[0]?.qtd).toBe(5);
 });
 
-it('o clique seleciona o baú ou o totem contíguo e o servidor confere a distância', () => {
+it('o clique seleciona o baú ou a fogueira e o servidor confere a distância', () => {
   const { estado, ctx, eu } = montar();
-  for (const o of estado.objetos.filter(o => o.tipo === 'caixa_acampamento' || o.tipo === 'totem_acampamento')) {
+  for (const o of estado.objetos.filter(o => o.tipo === 'caixa_acampamento' || o.tipo === 'fogueira')) {
     expect(alvoDeInteracao(estado, ctx, eu, o.objetoId)).toBe(o);
     expect(alvoDeInteracao(estado, ctx, { ...eu, x: eu.x + 20 }, o.objetoId)).toBeNull();
   }

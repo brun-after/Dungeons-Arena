@@ -29,6 +29,7 @@ export interface OpcoesDoLootProximo {
   idLocal: string;
   emitir: (c: Comando) => void;
   tocarObjeto: (id: string) => void;
+  gerenciar?: (id: string) => void;
   celulaDoCursor: () => Celula | null;
   raiz: HTMLElement;
   config: ConfiguracaoDeLoot;
@@ -38,16 +39,16 @@ const chebyshev = (a: Celula, b: Celula): number => Math.max(Math.abs(a.x - b.x)
 const corCss = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
 
 /** A referência do dono se repete entre regiões. Os IDs da caixa e do totem derivam do fogo local. */
-function atalhosDoAcampamento(tocar: OpcoesDoLootProximo['tocarObjeto']) {
+function atalhosDoAcampamento({ tocarObjeto, gerenciar }: OpcoesDoLootProximo) {
   const el = document.createElement('div');
   el.className = 'atalhos-acampamento';
   el.hidden = true;
-  const atalhos = (['caixa', 'totem'] as const).map(tipo => {
+  const atalhos = (['caixa', 'gestao'] as const).map(tipo => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'botao-cabecalho';
-    b.append(icone(tipo === 'caixa' ? 'bau' : 'runa'), tipo === 'caixa' ? 'Baú' : 'Totem');
-    b.onclick = () => { if (b.dataset.objeto) tocar(b.dataset.objeto); };
+    b.append(icone(tipo === 'caixa' ? 'bau' : 'runa'), tipo === 'caixa' ? 'Baú' : 'Gerenciar acampamento');
+    b.onclick = () => { if (b.dataset.objeto) (tipo === 'gestao' && gerenciar ? gerenciar : tocarObjeto)(b.dataset.objeto); };
     el.append(b);
     return { b, tipo };
   });
@@ -57,9 +58,9 @@ function atalhosDoAcampamento(tocar: OpcoesDoLootProximo['tocarObjeto']) {
     if (el.hidden !== !fogo) el.hidden = !fogo;
     if (!fogo) return;
     for (const { b, tipo } of atalhos) {
-      const id = fogo.objetoId + '_' + tipo;
+      const id = tipo === 'gestao' ? fogo.objetoId : fogo.objetoId + '_caixa';
       if (b.dataset.objeto !== id) b.dataset.objeto = id;
-      const ausente = !estado.objetos.some(x => x.objetoId === id && x.tipo === tipo + '_acampamento');
+      const ausente = tipo === 'caixa' && !estado.objetos.some(x => x.objetoId === id && x.tipo === tipo + '_acampamento');
       if (b.disabled !== ausente) b.disabled = ausente;
     }
   }
@@ -76,7 +77,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
   dica.className = 'dica-loot';
   dica.hidden = true;
   const centro = o.raiz.querySelector<HTMLElement>('.centro-topo');
-  const atalhos = atalhosDoAcampamento(o.tocarObjeto);
+  const atalhos = atalhosDoAcampamento(o);
   const acoes = document.createElement('div');
   const alternar = document.createElement('button');
   let expandido = false;

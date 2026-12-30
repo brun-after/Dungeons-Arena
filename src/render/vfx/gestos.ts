@@ -8,7 +8,8 @@ import interacoes from '../../data/interacoes.json';
 import ressonancias from '../../data/ressonancias.json';
 import type { PontoVisual } from '../../entities/entidade';
 import type { DiretorVfx } from './diretor';
-import { CORES, lancar, faiscar, cercar, type Gesto } from './gestos-base';
+import { MAGIAS_DA_FOGUEIRA } from '../../mundo/magias-fogueira';
+import { CORES, fechar, estourar, subir, lancar, faiscar, cercar, type Gesto } from './gestos-base';
 import { GESTOS_DOS_COMBOS } from './gestos-combos';
 import { GESTOS_DOS_ELOS } from './gestos-oficios';
 import { GESTOS_DAS_REACOES } from './gestos-reacoes';
@@ -30,6 +31,27 @@ export function gestoDoCombo(id: string): Gesto | undefined {
 }
 
 export function ligarGestos(bus: Barramento<EventosDaSimulacao>, diretor: DiretorVfx, pos: (id: string) => PontoVisual | null): void {
+  bus.on('ritualAcampamento', ev => {
+    const centro = { x: ev.x, y: ev.y };
+    const tinta = ev.chama ? MAGIAS_DA_FOGUEIRA[ev.chama].cor : ev.barreira ? cor(ev.barreira) : ev.barreira === null ? 0x90dfff : 0xff9438;
+    diretor.gesto((c, g) => {
+      const ator = g.de ?? centro;
+      fechar(c, ator, 'brilho', tinta, 8, 1.4, 420, .65, () => {
+        lancar(c, g, 'brilho', tinta, 1.5, 300, () => {
+          if (ev.barreira !== undefined) {
+            estourar(c, centro, 'brilho', tinta, 16, ev.raio, 440, .9);
+            cercar(c, centro, 'brilho', tinta, 12, ev.raio, .95, 720, true);
+          } else {
+            subir(c, centro, 'brilho', tinta, 10, 2, 700, .75);
+            if (ev.chama === 'atrair') fechar(c, centro, 'brilho', tinta, 12, 3);
+            if (ev.chama === 'afastar') estourar(c, centro, 'brilho', tinta, 12, 3);
+            if (ev.chama === 'revelar') cercar(c, centro, 'brilho', tinta, 8, 1.5);
+            if (ev.chama === 'enfraquecer') faiscar(c, centro, tinta, 7, 1.4, 550);
+          }
+        });
+      });
+    }, { de: pos(ev.id), em: centro, cor: tinta }, ev.id);
+  });
   bus.on('investidaNoEscudo', ev => {
     const tinta = ev.elemento ? cor(ev.elemento) : 0xc3e7ff;
     diretor.gesto((c, g) => { lancar(c, g, 'brilho', tinta, 0.8, 130, () => { faiscar(c, g.em, tinta, 5, .8, 240); }); },

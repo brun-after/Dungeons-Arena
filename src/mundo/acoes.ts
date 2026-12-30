@@ -31,7 +31,9 @@ export type AcaoDoMundo =
   | import('./ultimo-sino').PedidoSino
   | AcaoVinculos
   | AcaoDesafio
-  | { a: 'acampar' }
+  | { a: 'resgatarBau'; destino: 'mochila' | 'acampamento' | 'banco'; invId: string; qtd: number; visita?: string }
+  | { a: 'acampar'; mover?: true; convidar?: true }
+  | { a: 'gerenciar'; objetoId: string }
   /** 06/12/2026 (D-218): o painel Acampamentos (a saúde e o ataque de cada um) e a ida a um deles por fragmentos. */
   | { a: 'destinosRetorno' }
   | { a: 'acampamentos'; op: 'editar'; destino: string; estilo: EdicaoBarraca }
@@ -42,13 +44,11 @@ export type AcaoDoMundo =
   /** 04/12/2026: mexer na fila de selos pelo totem (a posição e o tipo que o jogador via). */
   | { a: 'fila'; op: 'mover'; i: number; para: number; tipo: string }
   | { a: 'fila'; op: 'remover'; i: number; tipo: string }
-  /**
-   * 06/12/2026 (D-217): o acampamento da party pelo totem: o dono libera o baú ou a gestão a um membro (pelo nome),
-   * convida a mesclar, levanta ou muda o acampamento de lugar; o convidado aceita ou recusa a mescla.
-   */
+  /** A gestão é da conta. A liberação de um baú individual dura só durante a mescla. */
   | { a: 'acampamento'; op: 'acesso'; nome: string; chave?: string; nivel: NivelDeAcesso }
   | { a: 'acampamento'; op: 'mesclar' | 'aceitarMescla' | 'recusarMescla'; nome: string }
-  | { a: 'acampamento'; op: 'levantar' | 'mudar' }
+  | { a: 'acampamento'; op: 'abrirBau' | 'liberarBau' | 'fecharBau'; chave: string }
+  | { a: 'acampamento'; op: 'levantar' }
   /** D-217: o Pergaminho do entregador leva estas pilhas do baú do acampamento ao banco. */
   | { a: 'entregador'; invIds: string[] }
   | { a: 'remessa'; itens: ItemDaRemessa[]; ouroBau?: number; ouroMochila?: number }
@@ -140,7 +140,11 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
       if (v.op === 'fechar' || v.op === 'atualizar') return { a: 'cargueiro', op: v.op, visita: v.visita };
       return umDe(OPS_GUARDAR, v.op) && id(v.bau) && id(v.invId) && inteiro(v.qtd, 1, MAX_QTD)
         ? { a: 'cargueiro', op: v.op, visita: v.visita, bau: v.bau, invId: v.invId, qtd: v.qtd } : null;
-    case 'acampar': return { a: 'acampar' };
+    case 'resgatarBau':
+      return umDe(['mochila', 'banco', 'acampamento'] as const, v.destino) && id(v.invId) && inteiro(v.qtd, 1, v.invId === 'ouro' ? MAX_OURO : MAX_QTD) && (v.visita === undefined || id(v.visita))
+        ? { a: 'resgatarBau', destino: v.destino, invId: v.invId, qtd: v.qtd, ...(v.visita && { visita: v.visita }) } : null;
+    case 'acampar': return v.mover === true ? { a: 'acampar', mover: true, ...(v.convidar === true && { convidar: true as const }) } : { a: 'acampar' };
+    case 'gerenciar': return texto(v.objetoId) && v.objetoId.length <= 256 ? { a: 'gerenciar', objetoId: v.objetoId } : null;
     case 'acampamentos':
       if (v.op === 'editar') {
         const estilo = lerEdicao(v.estilo);
@@ -167,7 +171,8 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
     case 'entregador':
       return Array.isArray(v.invIds) && v.invIds.length > 0 && v.invIds.length <= MAX_ENTREGA && v.invIds.every(id) ? { a: 'entregador', invIds: v.invIds } : null;
     case 'acampamento':
-      if (v.op === 'levantar' || v.op === 'mudar') return { a: 'acampamento', op: v.op };
+      if (v.op === 'abrirBau' || v.op === 'liberarBau' || v.op === 'fecharBau') return id(v.chave) ? { a:'acampamento', op:v.op, chave:v.chave } : null;
+      if (v.op === 'levantar') return { a: 'acampamento', op: v.op };
       if (!texto(v.nome) || typeof v.nome !== 'string' || v.nome.length === 0 || v.nome.length > 40) return null;
       if (v.op === 'acesso') return umDe(NIVEIS_DE_ACESSO, v.nivel) ? { a: 'acampamento', op: 'acesso', nome: v.nome, ...(id(v.chave) && { chave: v.chave }), nivel: v.nivel } : null;
       return v.op === 'mesclar' || v.op === 'aceitarMescla' || v.op === 'recusarMescla' ? { a: 'acampamento', op: v.op, nome: v.nome } : null;

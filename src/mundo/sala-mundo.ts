@@ -50,7 +50,7 @@ import { atenderChat, atenderTroca, cancelarTrocaDe, limparTrocas, type Particip
 import { TrocasDaSala } from './troca';
 import { descobrir, fichaAposMorteNaDungeon, fichaAposChefeDaDungeon, fichaAtualizada, progressoMasmorras, type FichaDoMundo } from './ficha-mundo';
 import { ID_LUGAR_MUNDO, idBaseDoLugar, montarLugar, type Lugar, type LugarMontado } from './lugares';
-import { chaveDoDono, REF_ERRANTE } from './objetos-mundo';
+import { acenderTocha, REF_ERRANTE } from './objetos-mundo';
 import { aplicarEstoqueDaDungeon, rodadaDaLoja } from './lojas-mundo';
 import { territorioDoLugar, estruturaDoDestino, type PapelNpc, type Reino, type RegiaoDoMundo } from './reino';
 import type { ExteriorGerado } from '../world/gerador-exterior';
@@ -68,6 +68,7 @@ export interface OpcoesSalaMundo {
   convocarSino?:(j:Aventureiro)=>void;
   lote?: import('../progression/estoques').ObterLote;
   nivelDoAcampamento?: (identidade: string) => number | undefined;
+  amigos?: (social: string) => { id: string; nome: string }[];
   contaSocial?: (conta: string) => string;
   nomeDaParty?: (identidade: string) => string | undefined;
   grupoDoAcampado?: (identidade: string) => string | null;
@@ -400,7 +401,6 @@ export class SalaMundo extends SalaDeSaidas {
       if (this.retornos.conjurando(e.id)) return null;
       m.qtd--;
       if (m.qtd <= 0) bolsa.mochila.splice(i, 1);
-      // Marco 38 (D-142): a viagem sai no fim da conjuração (servicosDoTick), se ele ficar no círculo.
       this.retornos.iniciar(this.estado, this.ctx, e, this.eventosDoTick, destino);
       Object.assign(p.ficha, fichaAtualizada(p.ficha, e));
       this.avisar(s, { tipo: 'retorno', fim: null });
@@ -496,12 +496,16 @@ export class SalaMundo extends SalaDeSaidas {
       this.trocar(s, p, `${estrutura.destino.tipo}:${estrutura.destino.id}`, null, instanciaDaEntrada(estrutura, p, this.estado.tick));
     } else if (tipo === 'barraca_acampamento' && objetoId) {
       if (!this.retornos.conjurando(e.id)) this.descansar(s, e, objetoId);
-    } else if ((tipo === 'caixa_acampamento' || tipo === 'totem_acampamento') && objetoId) {
+    } else if ((tipo === 'caixa_acampamento' || tipo === 'fogueira' || tipo === 'gerenciar') && objetoId) {
       const dono = donoDoAcampamento({ ref });
-      this.caixaSelecionada.set(e.id, { dono, objetoId, compartilhada: dono !== chaveDoDono(e) && !this.mesmaConta(dono, chaveDoDono(e)) });
+      this.caixaSelecionada.set(e.id, { dono, objetoId });
       const b = this.balcao(s, e, p), acesso = this.acessoCaixa(e);
-      if (b && acesso) this.avisarCaixa(s, b, acesso);
-      else this.avisar(s, { tipo: 'recusa', motivo: this.motivoDaCaixa(e) });
+      if (b && acesso) this.avisarCaixa(s, b, acesso, tipo === 'fogueira' ? 'magias' : 'fila');
+      else {
+        const fogo = tipo === 'fogueira' && this.estado.objetos.find(o => o.objetoId === objetoId && o.valor > this.estado.tick);
+        if (fogo) acenderTocha(this.estado, this.ctx, e, fogo, this.eventosDoTick);
+        else this.avisar(s, { tipo: 'recusa', motivo: this.motivoDaCaixa(e) });
+      }
     } else if (tipo === 'portal_temporario') {
       if(ref===REF_SINO)this.acaoSino(s,p,{a:'sino',op:'portal'});
       else if (ref !== 'saida_mercador') this.atravessar(s, e, p, ref);
@@ -530,7 +534,6 @@ export class SalaMundo extends SalaDeSaidas {
     // 13/12/2026: morto na masmorra, pode renascer no começo do andar dela e continuar tentando.
     const naDungeon = p.renascerEm === 'dungeon' && this.lugar.tipo === 'masmorra', entrada = naDungeon ? this.ctx.fase.spawns[0] : undefined;
     const aqui = this.lugar.tipo === 'regiao' ? this.lugar.regiao.id : null;
-    // Marco 44 (D-178): o acampamento (a fogueira); marco 53 (D-203): ou o que o jogador escolheu na tela da morte.
     const d = naDungeon ? { regiao: aqui, chegada: entrada ?? null } :
       ondeRenascer(p.ficha, p.renascerEm, this.opcoesMundo.agora(), this.hospedeiro(p.ficha));
     p.renascerEm = undefined;
@@ -588,7 +591,6 @@ export class SalaMundo extends SalaDeSaidas {
   }
   private anotarDano(fonteId: EntidadeId, alvoId: EntidadeId, dano: number): void {
     if (dano <= 0 || !this.chefeDoCovil(alvoId)) return;
-    // A invocação conta para o dono.
     const dono = buscarEntidade(this.estado, fonteId)?.invocacao?.donoId ?? fonteId;
     const mapa = this.danoNoChefe.get(alvoId) ?? new Map<EntidadeId, number>();
     mapa.set(dono, (mapa.get(dono) ?? 0) + dano);
@@ -628,11 +630,17 @@ export class SalaMundo extends SalaDeSaidas {
     const p = this.presencas.get(s.entidadeId);
     if (!e || !p) return;
     const b = this.balcao(s, e, p);
-    if (this.opcoesMundo.registrarTroca && (['sino','acampar','acampamento','manter','fila','remessa','entregador','cargueiro'].includes(acao.a) || 'caixa' in acao)) this.guardarTodos();
+    if (this.opcoesMundo.registrarTroca && (['sino','acampar','acampamento','manter','fila','remessa','entregador','cargueiro','resgatarBau'].includes(acao.a) || 'caixa' in acao)) this.guardarTodos();
     switch (acao.a) {
       case 'sino':this.acaoSino(s,p,acao);break;
       case 'entrarVila': this.pagarEntrada(s, e, p, acao.regiao, acao.ouro); break;
+      case 'resgatarBau': if (b) this.cargueiros.resgatar(this.estado, b, acao); break;
       case 'cargueiro': if (b) this.cargueiros.atender(this.estado, b, acao); break;
+      case 'gerenciar': {
+        const fogo = this.estado.objetos.find(o => o.objetoId === acao.objetoId && o.tipo === 'fogueira' && o.protecao);
+        if (fogo?.ref) this.atenderPedido(e.id, 'gerenciar', fogo.ref, fogo.objetoId);
+        break;
+      }
       case 'acampar':
       case 'manter':
       case 'fila': case 'acampamento': case 'remessa': case 'entregador': this.acaoDeAcampamento(s, e, p, b, acao); break;
@@ -711,7 +719,6 @@ export class SalaMundo extends SalaDeSaidas {
   }
   private pertoDoNpc(e: Entidade, papel: PapelNpc): boolean {
     const alcance = this.ctx.balance.economia.alcanceInteracao;
-    // Marco 38 (D-142): o mercado é uma loja (a do reino e os anúncios no mesmo balcão).
     return this.estado.objetos.some((o) => (o.tipo === 'npc' || o.tipo === 'loja') && o.ref === papel && Math.max(Math.abs(o.x - e.x), Math.abs(o.y - e.y)) <= alcance);
   }
   private participante(s: Sessao, e: Entidade, p: Presenca): Participante {
@@ -721,7 +728,6 @@ export class SalaMundo extends SalaDeSaidas {
     return [...this.sessoes.values()].flatMap((s) => { const e = buscarEntidade(this.estado, s.entidadeId); const p = this.presencas.get(s.entidadeId); return e && p ? [this.participante(s, e, p)] : []; });
   }
   private social(p: Presenca | null = null, e: Entidade | null = null): SalaSocial {
-    // Marco 54 (D-207): o chat da região é de quem está na mesma zona (`mesmaRegiao`).
     return { ctx: this.ctx, registrarTroca:this.opcoesMundo.registrarTroca, agora: this.opcoesMundo.agora(), participantes: () => this.participantes(), mesmaRegiao: (a, b) => this.regiaoDe(a)?.id === this.regiaoDe(b)?.id, pedirAoServidor: (acao) => { if (p && e) this.pedirSocial(p, e, acao); } };
   }
   private pedirSocial(p: Presenca, e: Entidade, acao: AcaoSocial): void { this.pendencias.push({ tipo: 'social', identidade: p.identidade, nome: e.nome, lugar: this.idLugar, acao }); }

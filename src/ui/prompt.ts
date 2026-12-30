@@ -55,6 +55,7 @@ export function criarPrompt(ctx: ContextoSimulacao, idLocal: string, toque: bool
     // Marco 38 (D-142): o andarilho chama para conversar.
     const papel = o?.ref?.startsWith('andarilho:') ? 'andarilho' : (o?.ref ?? 'missoes');
     // Marco 44 (15/11/2026, D-178): a fogueira de acampamento apagada pede fogo.
+    if (o?.tipo === 'fogueira' && o.protecao) return tecla() + ' · Fogueira e magias do fogo';
     if (o && apagadaDeAcampamento(o, estado.tick) && o.valor !== 0) return `${tecla()} · Recolher a fogueira da noite passada`;
     if (o && apagadaDeAcampamento(o, estado.tick)) return t('prompt.mundo.fogueiraApagada', { tecla: tecla(), qtd: ctx.balance.mundo.acampamento.lenhaPorNoite });
     if (o?.tipo === 'barraca_acampamento') return tecla() + (eu.sono ? ' · Acordar' : ' · Descansar na barraca de ' + (o.nomeInquilino || 'aventureiro'));

@@ -179,6 +179,11 @@ export function registrarEfeitoAtivo(
         ativo.pct = Math.max(ativo.pct, ef.pct);
         break;
     }
+    if (ef.tipo === 'tocha') {
+      ativo.ref = ef.ref;
+      ativo.inicioTick = tick;
+      ativo.ateTick = ateTick;
+    }
     ativo.origemId = origemId;
     if (ef.interno) ativo.interno = { ...ef.interno };
   } else {

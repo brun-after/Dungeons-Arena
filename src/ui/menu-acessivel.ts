@@ -149,7 +149,7 @@ export function progresso(j: Entidade, id: string) {
   return Math.max(0, ...Object.entries(j.bolsa?.missoes ?? {}).filter(([k]) => k === id || k.startsWith(id + '@')).map(([, n]) => n));
 }
 
-export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entidade, p: Leitura, ir: Ir, abrirSkill: (id: string) => void, dispensar: () => void, salvar: () => void) {
+export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entidade, p: Leitura, ir: Ir, abrirSkill: (id: string) => void, dispensar: () => void, salvar: () => void, emitir: (cmd: import('../core/comandos').Comando) => void) {
   const b = j.bolsa;
   if (!b) return;
   pai.classList.add('inicio-mochila');
@@ -168,6 +168,13 @@ export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entid
     texto.dataset.medidor = id;
     linha.append(barra, texto);
     info.append(linha);
+  }
+  const tocha = j.efeitos.find(f => f.tipo === 'tocha');
+  if (tocha) {
+    const luz = elemento('div', 'acoes-tocha');
+    if (tocha.ref) luz.append(acao('Cessar magia da tocha', 'cessar-magia', () => { emitir({ t: 'apagarTocha', soMagia: true }); }));
+    luz.append(acao('Apagar tocha', 'apagar-tocha', () => { emitir({ t: 'apagarTocha' }); }));
+    info.append(luz);
   }
   perfil.append(info, retratoPersonagem(b.classeId,j));
   pai.append(perfil);

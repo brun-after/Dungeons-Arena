@@ -17,6 +17,10 @@ interface Guardada<T> {
 
 const FOGOS = new WeakMap<readonly ObjetoNoMundo[], Guardada<ObjetoNoMundo>>();
 const FOGUEIRAS = new WeakMap<readonly ObjetoNoMundo[], Guardada<ObjetoNoMundo>>();
+const PORTADORES = new WeakMap<readonly Entidade[], Guardada<Entidade>>();
+export const portadores = (estado: EstadoJogo): readonly Entidade[] =>
+  guardar(PORTADORES, estado.entidades, estado.tick, e => e.controlador !== 'ia' && !e.morto);
+
 const CANDELINHAS = new WeakMap<readonly Entidade[], Guardada<Entidade>>();
 
 function guardar<T extends object>(memoria: WeakMap<readonly T[], Guardada<T>>, lista: readonly T[], tick: number, serve: (x: T) => boolean): readonly T[] {

@@ -12,7 +12,10 @@ import { fogoQueAfasta, raioContra, reacaoAoFogo } from '../../src/entities/ia-m
 import { lerLugar, montarLugar } from '../../src/mundo/lugares';
 import { MODO_MUNDO } from '../../src/mundo/sala-mundo';
 import { morteSemTumulo, recompensaDaNoite } from '../../src/mundo/noite';
-import { criarTumulo } from '../../src/mundo/objetos-mundo';
+import { processarAcampamentos } from '../../src/mundo/acampamento';
+import { magiaDaTocha } from '../../src/mundo/magias-fogueira';
+import { novoObjeto } from '../../src/world/objeto-novo';
+import { acenderTocha, criarTumulo } from '../../src/mundo/objetos-mundo';
 import { alfaNoEscuro, revelarAgressor, visaoNoEscuro } from '../../src/ui/visao-no-escuro';
 import { CONTEUDO } from '../apoio/fases';
 
@@ -150,6 +153,27 @@ describe('a tocha à noite (D-178)', () => {
       }
       expect(antes).toBe(0);
     }
+  });
+
+  it.each(['revelar', 'atrair', 'afastar', 'enfraquecer'] as const)('a tocha leva %s por dois minutos, sem extensão por mana', magia => {
+    const { ctx, estado, eu, monstro, acender } = cena(1);
+    const m = monstro('m', magia === 'atrair' ? 1 : 100, 6);
+    const fogo = novoObjeto('f', 'fogueira', 50, 50, { ref: 'acampamento:p1', valor: 500, magiaFogueira: magia });
+    acender();
+    expect(acenderTocha(estado, ctx, eu, fogo, [])).toBeNull();
+    expect(magiaDaTocha(eu)).toBe(magia);
+    m.invisivelAteTick = 100;
+    processarAcampamentos(estado, ctx, [], 0);
+    if (magia === 'revelar') expect(m.invisivelAteTick).toBe(estado.tick);
+    if (magia === 'atrair') expect(reacaoAoFogo(estado, ctx, m, eu)).toBe('atraido');
+    if (magia === 'afastar') expect(reacaoAoFogo(estado, ctx, m, eu)).toBe('evita');
+    if (magia === 'enfraquecer') expect(m.efeitos).toContainEqual(expect.objectContaining({ tipo: 'definhando', pct: ctx.balance.mundo.acampamento.magias.fraquezaPct }));
+    const mana = eu.mana;
+    estado.tick = ticksDe(120000);
+    processarEfeitos(estado, ctx, []);
+    expect(temLuzPropria(eu)).toBe(false);
+    expect(eu.mana).toBe(mana);
+    expect(fogo.magiaFogueira).toBe(magia);
   });
 
   it('acabado o tempo, a tocha queima a mana e apaga quando ela acaba', () => {

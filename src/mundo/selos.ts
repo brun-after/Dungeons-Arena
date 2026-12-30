@@ -7,38 +7,34 @@ import { habilidadeDoAtor } from '../combat/perfil';
 import { ultimateDe } from '../combat/ultimate-do-par';
 import { pontasDaSkill, type PontaElemental } from '../progression/vinculo';
 import { diaDoCiclo, duracaoDoCiclo, type RegrasDoCiclo } from './ciclo';
-import { gastarParaManter, noBauDaParty } from './acampamento-party';
-import { chaveDoDono } from './objetos-mundo';
 
 export const SELOS = {
-  vigilia: { nome: 'Vigília · neutra', modo: 'neutra', elemento: null, nivel: 15, material: 'erva_lunar' },
-  guarda: { nome: 'Guarda · neutra', modo: 'neutra', elemento: null, nivel: 35, material: 'minerio_ferro' },
-  bastiao: { nome: 'Bastião · neutra', modo: 'neutra', elemento: null, nivel: 60, material: 'cristal_arcano' },
-  fortaleza: { nome: 'Fortaleza · neutra', modo: 'neutra', elemento: null, nivel: 100, material: 'cinza_de_alma' },
-  brasa: { nome: 'Orbe de fogo · ataque', modo: 'ataque', elemento: 'fogo', nivel: 35, material: 'pano_cultista' },
-  incendio: { nome: 'Aura de fogo · queimadura', modo: 'efeito', elemento: 'fogo', nivel: 35, material: 'pano_cultista' },
-  geada: { nome: 'Orbe de gelo · ataque', modo: 'ataque', elemento: 'gelo', nivel: 35, material: 'cristal_de_gelo' },
-  frio: { nome: 'Aura de gelo · lentidão', modo: 'efeito', elemento: 'gelo', nivel: 35, material: 'cristal_de_gelo' },
-  estaca: { nome: 'Estacas de terra · ataque', modo: 'ataque', elemento: 'terra', nivel: 60, material: 'madeira_antiga' },
-  raizes: { nome: 'Aura de terra · enraizamento', modo: 'efeito', elemento: 'terra', nivel: 60, material: 'madeira_antiga' },
-  trovao: { nome: 'Orbe de raio · ataque', modo: 'ataque', elemento: 'raio', nivel: 100, material: 'escama_trovejante' },
-  tempestade: { nome: 'Aura de raio · descarga nos ataques aliados', modo: 'efeito', elemento: 'raio', nivel: 100, material: 'escama_trovejante' },
-  radiante: { nome: 'Orbe de sagrado · ataque', modo: 'ataque', elemento: 'sagrado', nivel: 60, material: 'erva_lunar' },
-  santuario: { nome: 'Santuário · aura sagrada de cura a 10 células', modo: 'efeito', elemento: 'sagrado', nivel: 60, material: 'erva_lunar' },
-  orbe_sombrio: { nome: 'Orbe de trevas · ataque', modo: 'ataque', elemento: 'trevas', nivel: 60, material: 'cinza_de_alma' },
-  eclipse: { nome: 'Aura de trevas · aumento de dano aliado', modo: 'efeito', elemento: 'trevas', nivel: 60, material: 'cinza_de_alma' },
-  orbe_toxico: { nome: 'Orbe de veneno · ataque', modo: 'ataque', elemento: 'veneno', nivel: 35, material: 'seiva_venenosa' },
-  miasma: { nome: 'Aura de veneno · envenenamento', modo: 'efeito', elemento: 'veneno', nivel: 35, material: 'seiva_venenosa' },
-  orbe_mental: { nome: 'Orbe de psiquico · ataque', modo: 'ataque', elemento: 'psiquico', nivel: 60, material: 'essencia_psiquico' },
-  vertigem: { nome: 'Aura psíquica · confusão de movimento', modo: 'efeito', elemento: 'psiquico', nivel: 60, material: 'essencia_psiquico' },
-  orbe_vento: { nome: 'Orbe de vento · ataque', modo: 'ataque', elemento: 'vento', nivel: 35, material: 'pluma_de_vento' },
-  vendaval: { nome: 'Aura de vento · arrasto', modo: 'efeito', elemento: 'vento', nivel: 35, material: 'pluma_de_vento' },
+  fortaleza: { nome: 'Fortaleza', modo: 'neutra', elemento: null, material: 'cinza_de_alma' },
+  brasa: { nome: 'Fogo · queimadura', modo: 'elemental', elemento: 'fogo', material: 'pano_cultista' },
+  geada: { nome: 'Gelo · lentidão', modo: 'elemental', elemento: 'gelo', material: 'cristal_de_gelo' },
+  estaca: { nome: 'Terra · enraizamento', modo: 'elemental', elemento: 'terra', material: 'madeira_antiga' },
+  trovao: { nome: 'Raio · descarga encadeada', modo: 'elemental', elemento: 'raio', material: 'escama_trovejante' },
+  santuario: { nome: 'Sagrado · cura de aliados', modo: 'elemental', elemento: 'sagrado', material: 'erva_lunar' },
+  eclipse: { nome: 'Trevas · dano aliado', modo: 'elemental', elemento: 'trevas', material: 'cinza_de_alma' },
+  miasma: { nome: 'Veneno · envenenamento', modo: 'elemental', elemento: 'veneno', material: 'seiva_venenosa' },
+  vertigem: { nome: 'Psíquico · confusão de movimento', modo: 'elemental', elemento: 'psiquico', material: 'essencia_psiquico' },
+  vendaval: { nome: 'Vento · arrasto', modo: 'elemental', elemento: 'vento', material: 'pluma_de_vento' },
 } as const;
 export type Selo = keyof typeof SELOS;
 export type ElementoDeSelo = NonNullable<(typeof SELOS)[Selo]['elemento']>;
 export function lerTipoDeSelo(tipo: unknown): Selo | undefined {
-  if (tipo === 'cacador') return 'estaca';
-  if (tipo === 'umbral') return 'fortaleza';
+  switch (tipo) {
+    case 'vigilia': case 'guarda': case 'bastiao': case 'umbral': return 'fortaleza';
+    case 'cacador': case 'raizes': return 'estaca';
+    case 'incendio': return 'brasa';
+    case 'frio': return 'geada';
+    case 'tempestade': return 'trovao';
+    case 'radiante': return 'santuario';
+    case 'orbe_sombrio': return 'eclipse';
+    case 'orbe_toxico': return 'miasma';
+    case 'orbe_mental': return 'vertigem';
+    case 'orbe_vento': return 'vendaval';
+  }
   return typeof tipo === 'string' && Object.hasOwn(SELOS, tipo) ? tipo as Selo : undefined;
 }
 
@@ -47,7 +43,7 @@ export const VIDA_DO_SELO = 60;
 /** O círculo do dia (o reforço soma o grau por cima). */
 export const CIRCULO_DO_DIA = 12;
 
-export interface SeloAtivo { tipo: Selo; inicio?: number; ate: number; vida: number }
+export interface SeloAtivo { tipo: Selo; materialOriginal?: string; inicio?: number; ate: number; vida: number }
 
 /** Converte os prazos paralelos das fichas antigas uma única vez, preservando o saldo. */
 export function filaDeSelos(a: AcampamentoDaFicha, agora: number): SeloAtivo[] {
@@ -83,9 +79,9 @@ export function seloAtual(a: AcampamentoDaFicha, agora: number): SeloAtivo | und
 export interface SeloNaFila {
   tipo: Selo;
   nome: string;
+  materialOriginal?: string;
   modo: (typeof SELOS)[Selo]['modo'];
   elemento: ElementoDeSelo | null;
-  nivel: number;
   ativo: boolean;
   /** Quanto falta para começar (0 no ativo) e quanto dura a partir daí, em ms. */
   comecaEmMs: number;
@@ -97,7 +93,7 @@ export function itensDaFila(a: AcampamentoDaFicha, agora: number): SeloNaFila[] 
   return filaDeSelos(a, agora).map((s, i) => {
     const def = SELOS[s.tipo];
     const inicio = Math.max(agora, s.inicio ?? agora);
-    return { tipo: s.tipo, nome: def.nome.split(' · ')[0] ?? def.nome, modo: def.modo, elemento: def.elemento, nivel: def.nivel, ativo: i === 0 && inicio <= agora, comecaEmMs: inicio - agora, restanteMs: Math.max(0, s.ate - inicio), vida: s.vida };
+    return { tipo: s.tipo, ...(s.materialOriginal && { materialOriginal: s.materialOriginal }), nome: def.nome.split(' · ')[0] ?? def.nome, modo: def.modo, elemento: def.elemento, ativo: i === 0 && inicio <= agora, comecaEmMs: inicio - agora, restanteMs: Math.max(0, s.ate - inicio), vida: s.vida };
   });
 }
 
@@ -150,7 +146,7 @@ export function mexerNaFila(b: Balcao, a: AcampamentoDaFicha, i: number, tipo: s
   if (para === 'remover') {
     const naoComecou = (s.inicio ?? b.agora) > b.agora;
     fila.splice(i, 1);
-    if (naoComecou) b.dar(SELOS[s.tipo].material);
+    if (naoComecou) b.dar(s.materialOriginal ?? SELOS[s.tipo].material);
   } else {
     if (para < 0 || para >= fila.length || para === i) return false;
     fila.splice(i, 1);
@@ -177,26 +173,19 @@ export const reforcos = { madeira_antiga: 4, minerio_ferro: 6, cristal_arcano: 1
 
 const contar = (itens: readonly ItemNaMochila[], id: string): number => itens.reduce((n, i) => n + (i.itemId === id ? i.qtd : 0), 0);
 
-/**
- * 14/12/2026: quanto há do material: na mochila e nos baús do acampamento (o total é o máximo que se inscreve). O baú
- * pessoal do acampamento só conta para o dono; o da party, para quem gere (D-217).
- */
+// Só o proprietário pode gastar materiais diretamente do baú pessoal.
 export function estoqueDoMaterial(bolsa: Bolsa, a: AcampamentoDaFicha, id: string, dono: boolean): { mochila: number; bau: number; total: number } {
   const mochila = contar(bolsa.mochila, id);
-  const bau = (dono ? contar(a.caixa.itens, id) : 0) + noBauDaParty(a, id);
+  const bau = (dono ? contar(a.caixa.itens, id) : 0);
   return { mochila, bau, total: mochila + bau };
 }
 
-/**
- * 14/12/2026: gasta `unidades` do material, primeiro da mochila, depois do baú pessoal (só o dono) e por fim do da
- * party, descontando da cota de `chave` (`gastarParaManter`). Nada sai se não houver tudo.
- */
-export function gastarDoAcampamento(bolsa: Bolsa, a: AcampamentoDaFicha, chave: string, id: string, unidades: number, dono: boolean): boolean {
+// Primeiro a mochila. Falta de material cancela o pedido inteiro.
+export function gastarDoAcampamento(bolsa: Bolsa, a: AcampamentoDaFicha, id: string, unidades: number, dono: boolean): boolean {
   const estoque = estoqueDoMaterial(bolsa, a, id, dono);
   if (estoque.total < unidades) return false;
   let doPessoal = dono ? Math.min(unidades - Math.min(unidades, estoque.mochila), contar(a.caixa.itens, id)) : 0;
-  // A mochila e o baú da party saem por `gastarParaManter` (a mochila primeiro; a party pela cota); o pessoal fica no meio.
-  if (!gastarParaManter(bolsa, a, chave, id, unidades - doPessoal)) return false;
+  if (!gastarMaterial(bolsa, id, unidades - doPessoal)) return false;
   for (const i of a.caixa.itens) {
     if (!doPessoal) break;
     if (i.itemId !== id) continue;
@@ -231,16 +220,8 @@ function conheceMagia(elementos: ReadonlySet<PontaElemental>, elemento: Elemento
 /** Uma opção do totem; `estoque` diz quanto do material há (mochila e baú), o máximo que se pode inscrever. */
 export interface OpcaoDoAcampamento { chave: string; nome: string; indisponivel?: boolean; material?: string; estoque?: { mochila: number; bau: number } }
 
-/**
- * O que o totem oferece. `gere`: o dono ou o membro com a gestão liberada (D-217); só o dono troca entre o baú pessoal
- * e o da party. 14/12/2026: cada selo e reforço leva o estoque do material (mochila e baú), o máximo que se inscreve.
- */
-export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: boolean, compartilhada: boolean, gere = propria): OpcaoDoAcampamento[] {
+export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: boolean, gere = propria): OpcaoDoAcampamento[] {
   const ops: OpcaoDoAcampamento[] = [];
-  if (propria) {
-    if (compartilhada) ops.push({ chave: 'pessoal', nome: 'Abrir meu baú pessoal' });
-    else if (b.e.grupo || a.compartilhado) ops.push({ chave: 'party', nome: 'Abrir baú compartilhado' });
-  }
   if (!gere) return ops;
   const nomeDe = (id: string) => b.ctx.conteudo.itens.get(id)?.nome ?? id;
   for (const [id, ganho] of Object.entries(reforcos)) {
@@ -251,7 +232,7 @@ export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: b
   for (const [id, def] of Object.entries(SELOS)) {
     if (!conheceMagia(elementos, def.elemento)) continue;
     const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, def.material, propria);
-    ops.push({ chave: id, indisponivel: total <= 0, material: nomeDe(def.material), estoque: { mochila, bau }, nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${nomeDe(def.material)}` });
+    ops.push({ chave: id, indisponivel: total <= 0, material: nomeDe(def.material), estoque: { mochila, bau }, nome: `${def.nome} · inscrever por 1 dia · 1 ${nomeDe(def.material)}` });
   }
   // Cada aba preserva a ordem do catálogo dentro dos grupos com e sem material.
   return ops.sort((a, b) => Number(!!a.indisponivel) - Number(!!b.indisponivel));
@@ -265,7 +246,7 @@ export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: b
 export function manterDefesa(b: Balcao, a: AcampamentoDaFicha, id: string, qtd = 1, dono = true): boolean {
   if (!Number.isInteger(qtd) || qtd < 1 || qtd > b.ctx.balance.mundo.acampamento.inscricaoMax) return false;
   if (Object.hasOwn(reforcos, id)) {
-    if (!gastarDoAcampamento(b.bolsa, a, chaveDoDono(b.e), id, qtd, dono)) return false;
+    if (!gastarDoAcampamento(b.bolsa, a, id, qtd, dono)) return false;
     const incremento = reforcos[id as keyof typeof reforcos] * qtd;
     a.grau = (a.grau ?? 0) + incremento;
     a.circulo = (a.circulo ?? 12) + incremento;
@@ -274,7 +255,7 @@ export function manterDefesa(b: Balcao, a: AcampamentoDaFicha, id: string, qtd =
   }
   if (!Object.hasOwn(SELOS, id)) return false;
   const tipo = id as Selo, def = SELOS[tipo];
-  if (!conheceMagia(elementosConhecidos(b), def.elemento) || !gastarDoAcampamento(b.bolsa, a, chaveDoDono(b.e), def.material, qtd, dono)) return false;
+  if (!conheceMagia(elementosConhecidos(b), def.elemento) || !gastarDoAcampamento(b.bolsa, a, def.material, qtd, dono)) return false;
   const fila = filaDeSelos(a, b.agora);
   const dia = duracaoDoCiclo(b.ctx.balance.mundo.ciclo);
   for (let n = 0; n < qtd; n++) {
@@ -282,10 +263,6 @@ export function manterDefesa(b: Balcao, a: AcampamentoDaFicha, id: string, qtd =
     fila.push({ tipo, inicio, ate: inicio + dia, vida: VIDA_DO_SELO + (a.grau ?? 0) });
   }
   return true;
-}
-
-export function protege(s: Selo, nivel: number): boolean {
-  return nivel <= SELOS[s].nivel;
 }
 
 const barreirasPorEstado = new WeakMap<EstadoJogo, { tick: number; tamanho: number; fogos: ObjetoNoMundo[] }>();
@@ -300,8 +277,7 @@ export function aliadoDoEscudo(estado: EstadoJogo, fogo: ObjetoNoMundo, e: Entid
 
 /**
  * 13/12/2026: a barreira também para o que vem de fora: o tiro (ou o golpe) de quem está fora dela e não é aliado não
- * entra até a posição `x`,`y` que está dentro. Vale para quem a barreira barraria no passo (o círculo pega todos; os
- * selos, os jogadores e os monstros até o nível deles). Sem o atirador (morto ou sumido), a barreira barra também.
+ * entra até a posição `x`,`y` que está dentro. Vale para quem a barreira barraria no passo (em qualquer nível). Sem o atirador (morto ou sumido), a barreira barra também.
  */
 export function barreiraBarraTiro(estado: EstadoJogo, atirador: Entidade | undefined, x: number, y: number): boolean {
   for (const o of estado.objetos) {
@@ -310,7 +286,7 @@ export function barreiraBarraTiro(estado: EstadoJogo, atirador: Entidade | undef
     const raio = escudo.raio ?? 3;
     if (Math.hypot(o.x - x, o.y - y) >= raio) continue;
     if (atirador && (Math.hypot(o.x - atirador.px, o.y - atirador.py) < raio || aliadoDoEscudo(estado, o, atirador))) continue;
-    if (escudo.circulo || escudo.selos.some(s => !atirador || atirador.controlador !== 'ia' || protege(s, atirador.nivel))) {
+    if (escudo.circulo || escudo.selos.length > 0) {
       o.impactoRunicoTick = estado.tick;
       return true;
     }
@@ -336,10 +312,10 @@ export function dentroDoAcampamento(estado: EstadoJogo, e: Entidade): boolean {
   return barreirasDoTick(estado).some(o => noRaioDaFogueira(o, e));
 }
 
-/** A defesa de pé deste acampamento barra `e`: o círculo barra todos; os selos, os jogadores e os monstros até o nível deles. */
+/** A defesa de pé deste acampamento barra `e`: independe do nível. */
 export function escudoBarra(estado: EstadoJogo, fogo: ObjetoNoMundo, e: Entidade): boolean {
   const escudo = fogo.protecao;
-  return !!escudo && !aliadoDoEscudo(estado, fogo, e) && (escudo.circulo || escudo.selos.some(s => e.controlador !== 'ia' || protege(s, e.nivel)));
+  return !!escudo && !aliadoDoEscudo(estado, fogo, e) && (escudo.circulo || escudo.selos.length > 0);
 }
 
 /** 23/12/2026 (D-234): o ponto está dentro de um acampamento cuja defesa barra `e`, venha ele de onde vier (o renascer). */

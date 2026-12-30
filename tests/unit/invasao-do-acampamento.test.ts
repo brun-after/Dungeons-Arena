@@ -29,7 +29,7 @@ import { temTronco } from '../../src/world/troncos';
 import { CONTEUDO } from '../apoio/fases';
 
 /** Um campo aberto e plano, com o acampamento do jogador montado, só o selo de pé (o círculo do dia já gasto). */
-function cena(selos: Selo[] = ['vigilia']) {
+function cena(selos: Selo[] = ['fortaleza']) {
   const reino = CONTEUDO.reinos.get('reino_central');
   const lugar = reino && lerLugar(reino, 'regiao:campos_do_oeste');
   const classe = CONTEUDO.classes.get('mago');
@@ -73,7 +73,7 @@ function cena(selos: Selo[] = ['vigilia']) {
 }
 
 describe('o selo barra todos os caminhos para dentro do acampamento', () => {
-  it('o salto do Saltafaísca de nível 9 para na barreira do selo de nível 15', () => {
+  it('o salto do Saltafaísca de nível 9 para na barreira', () => {
     const { ctx, estado, eu, fogo, inimigo, distancia } = cena();
     Object.assign(eu, { x: fogo.x + 1, y: fogo.y, px: fogo.x + 1, py: fogo.y });
     const m = inimigo('duende_saltador', 5);
@@ -84,7 +84,7 @@ describe('o selo barra todos os caminhos para dentro do acampamento', () => {
     expect(eu.hp).toBe(hp);
   });
 
-  it('o avanço, o teleporte e o puxão param fora; acima do nível do selo, entram', () => {
+  it('o avanço, o teleporte e o puxão param fora em qualquer nível', () => {
     const { ctx, estado, fogo, inimigo, distancia } = cena();
     const alvo = { x: fogo.x + 1, y: fogo.y };
     for (const mover of [
@@ -96,9 +96,9 @@ describe('o selo barra todos os caminhos para dentro do acampamento', () => {
       mover(fraco);
       expect(distancia(fraco)).toBeGreaterThanOrEqual(3);
       estado.entidades = estado.entidades.filter((e) => e !== fraco);
-      const forte = inimigo('duende_saltador', 6, 0, 16);
+      const forte = inimigo('duende_saltador', 6, 0, 150);
       mover(forte);
-      expect(distancia(forte)).toBeLessThan(3);
+      expect(distancia(forte)).toBeGreaterThanOrEqual(3);
       estado.entidades = estado.entidades.filter((e) => e !== forte);
     }
   });
@@ -160,7 +160,7 @@ describe('quem já estava dentro quando a barreira se ergue', () => {
     const saida: EventoSimulacao[] = [];
     defenderAcampamento(estado, ctx, fogo, ficha(), 1, saida);
     expect(distancia(fraco)).toBeGreaterThanOrEqual(3);
-    expect(distancia(forte)).toBeLessThan(3);
+    expect(distancia(forte)).toBeGreaterThanOrEqual(3);
     expect(saida.some((ev) => ev.t === 'deslocado' && ev.id === fraco.id)).toBe(true);
   });
 

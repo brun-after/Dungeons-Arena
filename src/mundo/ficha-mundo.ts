@@ -62,6 +62,7 @@ export interface FichaDoMundo {
   /** Hora (ms) em que o portal volta a ficar livre para o personagem. */
   portalLivreEm: number;
   /** Marco 30: o baú do banco (os mesmos itens da mochila, com o próprio invId) e o ouro guardado. */
+  bauResgate?: { itens: ItemNaMochila[]; ouro: number; origens: string[] };
   banco: { itens: ItemNaMochila[]; ouro: number };
   /** Marco 30: as missões aceitas (o progresso e o dia em que foram aceitas) e o dia em que cada uma foi entregue. */
   missoes: { ativas: MissaoAtiva[]; feitas: Record<string, number>; kitsRecebidos?: number[] };
@@ -86,13 +87,14 @@ export interface MissaoAtiva {
   dia: number;
 }
 
-const MAX_ITENS_BANCO = 500;
+// Inclui baús de grupo ampliados e depósitos de acampamentos antigos acima do limite de entrada.
+const MAX_ITENS_BANCO = 10_000;
 const MAX_MISSOES = 50;
 
-function lerItens(v: unknown): ItemNaMochila[] {
+function lerItens(v: unknown, limite = MAX_ITENS_BANCO): ItemNaMochila[] {
   if (!Array.isArray(v)) return [];
   const itens: ItemNaMochila[] = [];
-  for (const x of v.slice(0, MAX_ITENS_BANCO)) {
+  for (const x of v.slice(0, limite)) {
     if (!ehObjeto(x) || typeof x.invId !== 'string' || typeof x.itemId !== 'string' || typeof x.qtd !== 'number' || !Number.isInteger(x.qtd) || x.qtd < 1) continue;
     itens.push({ invId: x.invId, itemId: itemAtual(x.itemId), qtd: x.qtd, ref: typeof x.ref === 'string' ? x.ref : null });
   }
@@ -168,13 +170,16 @@ function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDa
   const selos = (Array.isArray(v.selos) ? v.selos : []).flatMap(s => {
     if (!ehObjeto(s)) return [];
     const tipo = lerTipoDeSelo(s.tipo);
-    return tipo ? [{ tipo, ...(typeof s.inicio === 'number' && { inicio: numero(s.inicio) }), vida: Math.max(0, numero(s.vida)), ate: numero(s.ate) }] : [];
+    const original = s.tipo === 'vigilia' ? 'erva_lunar' : s.tipo === 'guarda' ? 'minerio_ferro' : s.tipo === 'bastiao' ? 'cristal_arcano' : s.materialOriginal;
+    const materialOriginal = tipo === 'fortaleza' && typeof original === 'string' && ['erva_lunar', 'minerio_ferro', 'cristal_arcano'].includes(original) ? original : undefined;
+    return tipo ? [{ tipo, ...(materialOriginal && { materialOriginal }), ...(typeof s.inicio === 'number' && { inicio: numero(s.inicio) }), vida: Math.max(0, numero(s.vida)), ate: numero(s.ate) }] : [];
   });
   const dropsNoChao = (Array.isArray(v.dropsNoChao) ? v.dropsNoChao : []).flatMap(d => {
     if (!ehObjeto(d) || typeof d.itemId !== 'string' || inteiroNaoNegativo(d.qtd) < 1 || (d.ateMs !== null && typeof d.ateMs !== 'number')) return [];
     return [{ itemId: itemAtual(d.itemId), qtd: inteiroNaoNegativo(d.qtd), ref: typeof d.ref === 'string' ? d.ref : null, ateMs: d.ateMs === null ? null : numero(d.ateMs) }];
   });
   return { acampamento: {
+    ...(v.individual === true && { individual: true }),
     lonaDono: lerPersonalizacao(v.lonaDono),
     ...(ehMagiaDaFogueira(v.magiaFogueira) && { magiaFogueira: v.magiaFogueira }),
     ...(Array.isArray(v.espalhados) && { espalhados: v.espalhados.flatMap(d => {
@@ -186,11 +191,10 @@ function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDa
     ...(typeof v.nivelFogueira === 'number' && { nivelFogueira: Math.max(1, numero(v.nivelFogueira)) }),
     ...(typeof v.simuladoAteMs === 'number' && { simuladoAteMs: numero(v.simuladoAteMs) }),
     ...(ehObjeto(v.xpAusente) && { xpAusente: { instante: numero(v.xpAusente.instante), valor: inteiroNaoNegativo(v.xpAusente.valor) } }),
-    ...(ehObjeto(v.posicaoTotem) && { posicaoTotem: { x: Math.sign(numero(v.posicaoTotem.x)), y: Math.sign(numero(v.posicaoTotem.y)) } }),
     ...(ehObjeto(v.posicaoCaixa) && { posicaoCaixa: { x: Math.max(-2, Math.min(2, Math.trunc(numero(v.posicaoCaixa.x)))), y: Math.max(-2, Math.min(2, Math.trunc(numero(v.posicaoCaixa.y)))) } }), selos, grau: inteiroNaoNegativo(v.grau), circulo: v.circulo === undefined ? 12 : Math.max(0, numero(v.circulo)), dia: numero(v.dia),
-    ...(ehObjeto(compartilhado) && typeof compartilhado.grupo === 'string' && ehObjeto(compartilhado.bau) && {
+    ...(ehObjeto(compartilhado) && typeof compartilhado.grupo === 'string' && {
       compartilhado: { grupo: compartilhado.grupo, usuarios: Array.isArray(compartilhado.usuarios) ? compartilhado.usuarios.filter((u): u is string => typeof u === 'string') : [],
-        bau: { itens: lerItens(compartilhado.bau.itens), ouro: inteiroNaoNegativo(compartilhado.bau.ouro) }, ...lerDaParty(compartilhado) },
+        ...(ehObjeto(compartilhado.bau) && { bau: { itens: lerItens(compartilhado.bau.itens), ouro: inteiroNaoNegativo(compartilhado.bau.ouro) } }), ...lerDaParty(compartilhado) },
     }), ...comMescla('mesclado', lerMescla(v.mesclado)), regiao: v.regiao, x: Math.trunc(numero(v.x)), y: Math.trunc(numero(v.y)), ateMs: numero(v.ateMs), acesoAteMs: numero(v.acesoAteMs), caixa: { itens: lerItens(caixa.itens), ouro: inteiroNaoNegativo(caixa.ouro) } } };
 }
 
@@ -246,6 +250,8 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
     masmorrasVisitadas: reino.masmorras.filter(m => visitas.has(m.id) || inteiroNaoNegativo(mortes[m.id]) > 0).map(m => m.id),
     recargas,
     portalLivreEm: typeof v.portalLivreEm === 'number' && Number.isFinite(v.portalLivreEm) ? v.portalLivreEm : 0,
+    ...(ehObjeto(v.bauResgate) && { bauResgate: { itens: lerItens(v.bauResgate.itens, Infinity), ouro: inteiroNaoNegativo(v.bauResgate.ouro),
+      origens: Array.isArray(v.bauResgate.origens) ? v.bauResgate.origens.filter((x): x is string => typeof x === 'string') : [] } }),
     banco: { itens: lerItens(ehObjeto(v.banco) ? v.banco.itens : null), ouro: inteiroNaoNegativo(ehObjeto(v.banco) ? v.banco.ouro : 0) },
     missoes: lerMissoes(v.missoes),
     reputacao: lerContagens(v.reputacao, reino.regioes),

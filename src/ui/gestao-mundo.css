@@ -175,3 +175,8 @@
 .gestao-acampamento .cartas-acampamento article strong { color:var(--arena-papel); }
 .modal.previa-golpe.previa-selo { background:var(--arena-madeira); border-color:var(--arena-metal); color:var(--arena-papel); }
 .estado-atual .estado-linha.recursos span { white-space:pre-line; font-variant-numeric:tabular-nums; line-height:1.5; }
+
+.bau-resgate { margin-block: .5rem; padding: .65rem; border: 1px solid #9a8055; border-radius: .5rem; max-height: 42dvh; overflow: auto; }
+.bau-resgate > summary { color: #ffdb92; font-weight: 700; cursor: pointer; }
+.bau-resgate .linha-item { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.bau-resgate .linha-item > span { flex: 1 1 10rem; }

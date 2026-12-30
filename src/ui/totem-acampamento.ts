@@ -26,8 +26,8 @@ import './gestao-mundo.css';
 
 type Gestao = NonNullable<Extract<AvisoDoMundo, { tipo: 'banco' }>['gestao']>;
 type Opcao = NonNullable<Extract<AvisoDoMundo, { tipo: 'banco' }>['opcoes']>[number];
-type Categoria = 'neutra' | 'efeito' | 'ataque' | 'melhoria';
-const CATEGORIAS: readonly Categoria[] = ['neutra', 'efeito', 'ataque', 'melhoria'];
+type Categoria = 'neutra' | 'elemental' | 'melhoria';
+const CATEGORIAS: readonly Categoria[] = ['neutra', 'elemental', 'melhoria'];
 export type PaginaDoTotem = 'fila' | 'inscrever' | 'magias' | 'party';
 
 export interface EstadoDoTotem {
@@ -46,6 +46,7 @@ export interface OpcoesDoTotem {
   ctx: ContextoSimulacao;
   enviar: (acao: AcaoDoMundo) => void;
   fogoLocal?: () => { restante: number; usado: boolean } | undefined;
+  fechar?: () => void;
   redesenhar: () => void;
   /** Quando o aviso chegou (os prazos da fila contam a partir daí). */
   recebidoEm: number;
@@ -122,7 +123,11 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     if (recurso) o.enviar({ a: 'manter', recurso });
   });
   const nivel = (gestao.nivelFogueira ?? 1).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-  resumo.append(fogo, chip(t('totem.nivel'), nivel), ...chipsDeSaude(gestao), chip(t('totem.reforco'), `+${String(gestao.grau)}`), botaoFogo);
+  const tocha = botao(gestao.magiaFogueira ? 'Acender tocha mágica · 2 min' : 'Acender tocha · 5 min', () => {
+    o.enviar({ a: 'manter', recurso: 'tocha' });
+    o.fechar?.();
+  });
+  resumo.append(fogo, chip(t('totem.nivel'), nivel), ...chipsDeSaude(gestao), chip(t('totem.reforco'), `+${String(gestao.grau)}`), botaoFogo, tocha);
 
   // A fila.
   const fila = gestao.fila;
@@ -163,7 +168,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     titulo.append(el('strong', undefined, s.nome), el('span', 'etiqueta-selo', t(`totem.modo.${s.modo}` as ChaveTexto) + (s.elemento ? ` · ${nomeDoElemento(s.elemento)}` : '')));
     const prazo = el('span', 'prazo-selo');
     relogios.push({ span: prazo, s });
-    const detalhes = el('span', 'detalhe-selo', t('totem.detalhe', { nivel: s.nivel, vida: s.vida }));
+    const detalhes = el('span', 'detalhe-selo', t('totem.detalhe', { vida: s.vida }));
     info.append(titulo, prazo, detalhes);
     if (opcoes.some(op => op.chave === s.tipo)) info.append(botao('Inscrever mais deste selo', () => {
       abrir('inscrever');
@@ -188,9 +193,11 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
       mover(i + 1, t('totem.descer'), icone('seta_baixo'), i === ultimo),
       mover(ultimo, t('totem.fim'), t('totem.fimCurto'), i === ultimo),
     );
-    const material = itens.get(SELOS[s.tipo].material)?.nome ?? SELOS[s.tipo].material;
+    const materialId = s.materialOriginal ?? SELOS[s.tipo].material;
+    const material = itens.get(materialId)?.nome ?? materialId;
     const devolve = !s.ativo;
-    if (ui.confirmando === chave) {
+    if (gestao.party?.meu === false) ui.confirmando = null;
+    else if (ui.confirmando === chave) {
       const sim = comChave(botao(t('totem.confirmarApagar'), () => { ui.confirmando = null; o.enviar({ a: 'fila', op: 'remover', i, tipo: s.tipo }); }, false, 'botao-selo perigo'), `apagar-sim-${chave}`);
       const nao = comChave(botao(t('totem.cancelar'), () => { ui.confirmando = null; o.redesenhar(); }, false, 'botao-selo'), `apagar-nao-${chave}`);
       const aviso = el('span', 'aviso-apagar', devolve ? t('totem.devolve', { material }) : t('totem.semDevolucao'));
@@ -294,6 +301,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     if (valorFogo) valorFogo.textContent = restante > 0 ? nome + duracaoLegivel(restante) : t('totem.apagada');
     const usado = vivo?.usado ?? (gestao.fogoMs > 0 || opcoes.some((op) => op.chave === 'recolher'));
     botaoFogo.hidden = restante > 0;
+    tocha.hidden = restante <= 0;
     botaoFogo.dataset.recurso = usado ? 'recolher' : 'acender';
     botaoFogo.textContent = usado ? t('totem.recolher') : t('totem.acender', { lenha: o.ctx.balance.mundo.acampamento.lenhaPorNoite });
     for (const { span, s } of relogios) {
@@ -403,10 +411,10 @@ function pedidoDeQuantidade(op: Opcao, reforco: boolean, ui: EstadoDoTotem, o: O
 
 function descricaoSelo(tipo: Selo) {
   const s = SELOS[tipo];
-  if (s.modo === 'neutra') return 'Bloqueia invasores e projéteis. Sofre metade do desgaste de um selo elemental.';
-  if (s.modo === 'ataque') return 'Ataca a até 6 células. Dano base de 12 por monstro ou 24 em retaliação PvP, antes das resistências.';
-  if (tipo === 'santuario') return 'Cura 12 de vida por segundo em aliados a até 10 células, antes dos modificadores.';
-  if (tipo === 'eclipse') return 'Aliados a até 6 células causam 25% mais dano.';
-  if (tipo === 'tempestade') return 'Aliados a até 6 células têm 25% de chance de disparar uma descarga em cadeia ao acertar monstros.';
-  return 'Aplica ' + (s.nome.split(' · ').at(-1) ?? s.nome) + ' aos invasores a até 6 células.';
+  if (s.modo === 'neutra') return 'Bloqueia invasores e projéteis de qualquer nível.';
+  const ataque = 'Ataca a até 6 células por 8 de dano ou 16 em retaliação PvP. ';
+  if (tipo === 'santuario') return ataque + 'Cura 7 de vida por segundo em aliados a até 10 células.';
+  if (tipo === 'eclipse') return ataque + 'Aliados a até 6 células causam 15% mais dano.';
+  if (tipo === 'trovao') return ataque + 'Aliados a até 6 células têm 15% de chance de disparar uma descarga em cadeia ao acertar monstros.';
+  return ataque + 'Aplica ' + (s.nome.split(' · ').at(-1) ?? s.nome) + ' aos invasores a até 6 células.';
 }

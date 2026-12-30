@@ -9,11 +9,9 @@ import type { EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
 import type { Bolsa, Entidade, ItemNaMochila } from '../entities/entidade';
 import { novoObjeto } from '../world/objeto-novo';
-import { registrarSaida } from './acampamento-party';
 import type { AcampamentoDaFicha } from './acampamento-sala';
 import type { MotivoDoMundo } from './avisos';
 import { guardarDropNoBanco, slotsDoBanco } from './banco';
-import { chaveDoDono } from './objetos-mundo';
 import type { FichaDoMundo } from './ficha-mundo';
 import { gastarMaterial } from './selos';
 
@@ -23,10 +21,9 @@ export const taxaDaRemessa = (quantidade: number): number => 100 + 10 * quantida
 
 export function enviarRemessa(p: EnvioPeloEntregador, itens: readonly ItemDaRemessa[], ouroBau = 0, ouroMochila = 0): MotivoDoMundo | null {
   const { ficha, ctx, bolsa, a } = p;
-  const bau = p.compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
+  const bau = a.caixa;
   const banco = { ouro: ficha.banco.ouro, itens: ficha.banco.itens.map(i => ({ ...i })) };
   const selecionadas = new Set<ItemNaMochila>();
-  const doBau: ItemNaMochila[] = [];
   let quantidade = 0;
   if (!Number.isSafeInteger(ouroBau) || ouroBau < 0 || !Number.isSafeInteger(ouroMochila) || ouroMochila < 0) return 'sem_ouro';
   if (!itens.length && !ouroBau && !ouroMochila) return 'sem_item';
@@ -38,7 +35,6 @@ export function enviarRemessa(p: EnvioPeloEntregador, itens: readonly ItemDaReme
     if (!item || !guardarDropNoBanco(banco, item, pilha.ref, pilha.qtd, slotsDoBanco(ctx.balance), ctx.balance.inventario.pilhaMax)) return 'banco_cheio';
     selecionadas.add(pilha);
     quantidade += pilha.qtd;
-    if (pedido.origem === 'bau') doBau.push(pilha);
   }
   const taxa = taxaDaRemessa(quantidade);
   const credito = ficha.banco.ouro + ouroBau + ouroMochila;
@@ -49,7 +45,6 @@ export function enviarRemessa(p: EnvioPeloEntregador, itens: readonly ItemDaReme
   ficha.banco.itens = banco.itens;
   bau.itens = bau.itens.filter(i => !selecionadas.has(i));
   bolsa.mochila = bolsa.mochila.filter(i => !selecionadas.has(i));
-  if (p.compartilhada && a.compartilhado) for (const i of doBau) registrarSaida(a.compartilhado, chaveDoDono(p.e), i, i.qtd);
   chamarLobo(p.estado, ctx, p.e, true);
   return null;
 }
@@ -64,7 +59,6 @@ export interface EnvioPeloEntregador {
   bolsa: Bolsa;
   ficha: FichaDoMundo;
   a: AcampamentoDaFicha;
-  compartilhada: boolean;
 }
 
 /** Manda as pilhas `invIds` do baú ao banco do jogador. Devolve por que não foi, ou null (foi, e o lobo saiu). */
@@ -72,7 +66,7 @@ export function enviarPeloEntregador(p: EnvioPeloEntregador, invIds: readonly st
   const { ctx, a, ficha, bolsa } = p;
   if (ctx.modo.vilasAbertas?.length === 0) return 'vila_fechada';
   if (!bolsa.mochila.some((i) => i.itemId === ITEM_ENTREGADOR)) return 'sem_item';
-  const bau = p.compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
+  const bau = a.caixa;
   const ids = [...new Set(invIds)];
   const pilhas = ids.map((id) => bau.itens.find((i) => i.invId === id));
   if (ids.length === 0 || pilhas.some((x) => !x)) return 'sem_item';
@@ -88,8 +82,6 @@ export function enviarPeloEntregador(p: EnvioPeloEntregador, invIds: readonly st
   bolsa.mochila = bolsa.mochila.filter((i) => i.qtd > 0);
   ficha.banco.itens = copia.itens;
   bau.itens = bau.itens.filter((i) => !ids.includes(i.invId));
-  // No baú da party, a saída conta na cota de quem mandou (como tirar com a mão).
-  if (p.compartilhada && a.compartilhado) for (const x of levadas) registrarSaida(a.compartilhado, chaveDoDono(p.e), { itemId: x.itemId, ref: x.ref }, x.qtd);
   chamarLobo(p.estado, ctx, p.e);
   return null;
 }

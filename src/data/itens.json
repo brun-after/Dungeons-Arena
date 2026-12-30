@@ -2018,6 +2018,7 @@
       "efeitos": [],
       "dropavel": false
     },
+    {"id": "pedra_chamado", "nome": "Pedra do Chamado", "tipo": "material", "descricao": "No painel Acampamentos, consuma uma pedra para trazer seu acampamento, baús e defesas até você fora de combate.", "icone": "runa", "raridade": "incomum", "valorBase": 60, "slotPadrao": null, "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "efeitos": [], "dropavel": false},
     {
       "id": "fragmento_portal",
       "nome": "Fragmento de portal",

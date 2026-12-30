@@ -114,6 +114,7 @@ export class Acampamentos3d {
   quadro(estado: EstadoJogo, vista: readonly number[], ms: number) {
     const vistos = new Set<string>();
     for (const o of estado.objetos) {
+      if ((o.surgeTick ?? 0) > estado.tick) continue;
       const barraca = o.tipo === 'barraca_acampamento';
       const p = o.protecao;
       const impacto = Math.max(0,1-(estado.tick-(o.impactoRunicoTick ?? -1000))/35);

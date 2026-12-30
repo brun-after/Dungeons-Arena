@@ -11,8 +11,9 @@ import { rendimentoDaFonte } from '../modos/regras-por-zona';
 // - o túmulo guarda a mochila e o equipado de quem morreu fora de dungeon. Fora do PvP, só o dono abre por um tempo.
 // Puro.
 
+import { ehDeAcampamento } from '../world/fogo-aceso';
 import { pvpEm } from '../modos/regras-por-zona';
-import { acenderAcampamento, apagadaDeAcampamento, donoDoAcampamento } from './acampamento';
+import { apagadaDeAcampamento } from './acampamento';
 
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo, TipoObjeto } from '../core/estado';
@@ -89,30 +90,32 @@ export function chaveDoDono(e: Entidade): string {
   return e.bolsa?.personagemId || e.id;
 }
 
+export const DURACAO_TOCHA_MAGICA = 120_000;
+
+export function acenderTocha(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, fogo: ObjetoNoMundo, saida: EventoSimulacao[]): MotivoItem | null {
+  if (apagadaDeAcampamento(fogo, estado.tick)) return 'fogo_apagado';
+  const item = ctx.conteudo.itens.get(ITEM_TOCHA);
+  if (!item) return 'nao_encontrado';
+  for (const ef of item.efeitos) {
+    const efeito = ef.tipo === 'tocha' && fogo.magiaFogueira ? { ...ef, ref: fogo.magiaFogueira, duracaoMs: DURACAO_TOCHA_MAGICA } : ef;
+    aplicarEfeito(estado, ctx, e, efeito, { id: e.id, x: e.x, y: e.y }, null, saida);
+  }
+  return null;
+}
+
 /** Interação com um objeto do Mundo; devolve o motivo da recusa, ou null. */
 export function interagirNoMundo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: ObjetoNoMundo, saida: EventoSimulacao[]): MotivoItem | null {
   const tick = estado.tick;
+  if (o.tipo === 'fogueira' && ehDeAcampamento(o) && ctx.modo.acampamento) {
+    saida.push({ t: 'pedidoDoMundo', tick, id: e.id, tipo: o.tipo, ref: o.ref ?? '', objetoId: o.objetoId });
+    return null;
+  }
   if (PEDIDOS.has(o.tipo)) {
     saida.push({ t: 'pedidoDoMundo', tick, id: e.id, tipo: o.tipo, ref: o.ref ?? '', ...((o.tipo === 'barraca_acampamento' || o.tipo === 'caixa_acampamento' || o.tipo === 'totem_acampamento') && { objetoId: o.objetoId }) });
     return null;
   }
   if (o.tipo === 'tumulo') return abrirTumulo(estado, ctx, e, o, saida);
-  if (ACENDEM_TOCHA.has(o.tipo)) {
-    // Marco 44 (15/11/2026, D-178): a fogueira de acampamento apagada acende com a tocha acesa de quem interage.
-    if (apagadaDeAcampamento(o, tick)) {
-      if (o.valor !== 0) {
-        o.valor = 0;
-        delete o.magiaFogueira;
-        saida.push({ t: 'fogueiraRecolhida', tick, dono: donoDoAcampamento(o), x: o.x, y: o.y });
-        return null;
-      }
-      return acenderAcampamento(estado, ctx, o, saida, e) ? null : 'fogo_apagado';
-    }
-    const item = ctx.conteudo.itens.get(ITEM_TOCHA);
-    if (!item) return 'nao_encontrado';
-    for (const ef of item.efeitos) aplicarEfeito(estado, ctx, e, ef, { id: e.id, x: e.x, y: e.y }, null, saida);
-    return null;
-  }
+  if (ACENDEM_TOCHA.has(o.tipo)) return acenderTocha(estado, ctx, e, o, saida);
   // Coleta: canaliza parado; o fim (ou a interrupção pelo dano) sai em `concluirColeta`.
   o.abridorId = e.id;
   const ateTick = tick + ticksDe(ctx.balance.mundo.coleta.canalMs);

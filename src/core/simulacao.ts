@@ -443,6 +443,12 @@ function aplicarComandos(
         distribuirPonto(ator, ctx, cmd.atributo, estado.tick, saida);
         break;
       // Marco 9A (14/10/2026): baú, loja e ordenação da mochila.
+      case 'apagarTocha': {
+        const tocha = ator.efeitos.find(f => f.tipo === 'tocha');
+        if (tocha && cmd.soMagia) tocha.ref = null;
+        else if (tocha) ator.efeitos = ator.efeitos.filter(f => f !== tocha);
+        break;
+      }
       case 'abrirMenu':
         usarRefugio(estado, ctx, ator, saida);
         break;

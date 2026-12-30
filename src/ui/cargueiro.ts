@@ -1,3 +1,4 @@
+import { bauDeResgate } from './bau-resgate';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Bolsa, ItemNaMochila } from '../entities/entidade';
 import type { AcaoDoMundo } from '../mundo/acoes';
@@ -81,7 +82,13 @@ export function painelCargueiro(ctx: ContextoSimulacao, enviar: Enviar) {
       abas.append(b);
     }
     abas.append(botao('Atualizar', () => { enviar({ a: 'cargueiro', op: 'atualizar', visita }); }, false, 'botao-cabecalho'));
+    const aberto = !!corpo.querySelector('.bau-resgate[open]');
     corpo.replaceChildren(apresentacao('É seguro aqui?', `Se me acertarem, vou embora e cobro ${r.taxa} de ouro. Seu saldo é ${a.ouro}.`), abas);
+    if (a.bauResgate) {
+      const resgate = bauDeResgate(ctx, a.bauResgate, enviar, visita);
+      resgate.open = aberto;
+      corpo.append(resgate);
+    }
     if (a.erro) corpo.append(paragrafo(t(`mundo.recusa.${a.erro}` as ChaveTexto), 'risco-cargueiro'));
     const filtro = document.createElement('input');
     filtro.type = 'search';

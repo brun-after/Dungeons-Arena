@@ -84,6 +84,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       acampados: this.coordenador.acampados,
       nivelDoAcampamento: (identidade: string) => this.coordenador.nivelDoAcampamento(identidade),
       contaSocial,
+      amigos: (social: string) => this.coordenador.vinculos.amigos(social),
       nomeDaParty: (identidade: string) => this.coordenador.grupos.grupoDe(identidade)?.nome,
       grupoDoAcampado: (identidade: string) => this.coordenador.grupos.grupoDe(identidade)?.id ?? null,
       gravarAcampamentosAusentes: (r: import('../../src/mundo/sala-mundo').RegistroDeAcampamentos) => {

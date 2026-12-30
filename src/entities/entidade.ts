@@ -338,6 +338,7 @@ export interface Entidade {
   quedaPortal?: { x:number; y:number; fim:number };
   sono?: { objetoId: string; inicio: number };
   descanso?: { fim: number; carga: number; fracaoMana: number };
+  ritualAcampamentoTick?: number;
   agressaoAcampamento?: { objetoId: string; tick: number };
   impactoVila?: { x: number; y: number; tick: number };
   nascimentoNoPortao?: { x: number; y: number };

@@ -1,3 +1,4 @@
+import { MAGIAS_DA_FOGUEIRA } from '../mundo/magias-fogueira';
 // Objetos coletáveis no chão (§2.16, camada "objetos"): orbes de HP (verde) e de recurso (azul),
 // com um pulso leve, orbes de efeito na cor do registro (marco 8A) e itens com o desenho da mochila,
 // quantidade e halo na cor da raridade (§2.10). Só lê o estado.
@@ -442,6 +443,7 @@ export class CamadaObjetos {
     this.nivelLocal = local?.nivel ?? 1;
     this.tMs = movimentoReduzido ? 0 : agoraMs;
     for (const o of estado.objetos) {
+      if ((o.surgeTick ?? 0) > estado.tick) continue;
       if (this.emPe?.portais3d && (o.tipo === 'barraca_acampamento' || o.tipo === 'portal_temporario' || o.tipo === 'pedra_portal')) continue;
 
       const cx = (o.x + 0.5) * CELULA_PX;
@@ -505,10 +507,11 @@ export class CamadaObjetos {
       }
       // Marco 38 (D-142): o círculo da Pedra de retorno, no chão.
       if (o.tipo === 'circulo_retorno') {
+        if (o.raioChamado && (estado.tick < o.abertoTick || estado.tick >= o.valor)) continue;
         const r = BALANCE_PADRAO.mundo.retorno;
         const { fracao, perigo } = progressoDoCirculo(o, estado.tick, ticksDe(r.conjuracaoMs - r.cancelaAteMs));
         const centro = centroNoChao(proj, o.x, o.y);
-        desenharCirculoDeRetorno(g, centro.x, centro.y, r.raioCirculo, fracao, perigo, movimentoReduzido ? 0 : agoraMs);
+        desenharCirculoDeRetorno(g, centro.x, centro.y, o.raioChamado ?? r.raioCirculo, fracao, !o.raioChamado && perigo, movimentoReduzido ? 0 : agoraMs);
         continue;
       }
       // 09/11/2026 (D-143): o Portal temporário, visto de cima (no isométrico, fica em pé como os outros).
@@ -688,7 +691,7 @@ export class CamadaObjetos {
         alto.clear();
         if (o.tipo === 'poste_tocha') alto.ellipse(0, 0, 10, 4).fill({ color: 0x000000, alpha: 0.3 });
         // Marco 44 (D-178): a fogueira de acampamento apagada fica só com a lenha.
-        if (fogoAceso(o, estado.tick)) chama(alto, 0, -fogo.base, fogo.alto, tMs);
+        if (fogoAceso(o, estado.tick)) chama(alto, 0, -fogo.base, fogo.alto, tMs, o.magiaFogueira && MAGIAS_DA_FOGUEIRA[o.magiaFogueira].cor);
         alto.zIndex = p.z + 0.002;
         return;
       }
