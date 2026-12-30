@@ -54,6 +54,7 @@ export function tornarArrastavel(el: HTMLElement, a: Arrastavel): void {
       const arrastou = fantasma !== null;
       fantasma?.remove();
       acender(null);
+      if (!el.isConnected) return;
       if (!arrastou) {
         if (e.type === 'pointerup') a.aoTocar();
         return;

@@ -69,7 +69,7 @@ function porNoMundo(osso: THREE.Object3D, q: THREE.Quaternion): void {
 const girar = (osso: THREE.Object3D, giro: THREE.Quaternion) => { porNoMundo(osso, giro.clone().multiply(osso.getWorldQuaternion(new THREE.Quaternion()))); };
 
 /** Dobra o membro `a`-`b`-`c` até `c` chegar em `alvo` (ou o mais perto que der), com o cotovelo ou o joelho para `polo`. */
-function dobrar(a: THREE.Object3D, b: THREE.Object3D, c: THREE.Object3D, alvo: THREE.Vector3, polo: THREE.Vector3): void {
+export function dobrar(a: THREE.Object3D, b: THREE.Object3D, c: THREE.Object3D, alvo: THREE.Vector3, polo: THREE.Vector3): void {
   const pa = mundo(a), pb = mundo(b), pc = mundo(c);
   const cima = pa.distanceTo(pb), baixo = pb.distanceTo(pc);
   const rumo = alvo.clone().sub(pa), longe = rumo.length();
@@ -85,7 +85,7 @@ function dobrar(a: THREE.Object3D, b: THREE.Object3D, c: THREE.Object3D, alvo: T
 }
 
 /** Fecha a mão na arma: os dedos atravessados nela e o indicador do lado da ponta. Devolve para onde vão os dedos. */
-function empunhar(mao: THREE.Object3D, antebraco: THREE.Vector3, eixo: THREE.Vector3, dentro: THREE.Vector3): THREE.Vector3 {
+export function empunhar(mao: THREE.Object3D, antebraco: THREE.Vector3, eixo: THREE.Vector3, dentro: THREE.Vector3): THREE.Vector3 {
   const dedos = antebraco.clone().addScaledVector(eixo, -antebraco.dot(eixo));
   // Com o antebraço na linha da arma, os dedos a abraçam por dentro.
   dedos.addScaledVector(dentro.clone().addScaledVector(eixo, -dentro.dot(eixo)), Math.max(0, 0.6 - dedos.length())).normalize();

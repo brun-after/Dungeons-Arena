@@ -1,4 +1,5 @@
 import { lembrada, procedimento, segredos } from './ligas';
+import { forjaPortatil } from './bancadas';
 import { emCombate } from './buffs';
 import { alcanceDaBigorna, bancadaMaisProxima, raridadeDaBase } from './estacoes';
 import { idEngastado, semEngastes } from './engaste';
@@ -78,7 +79,9 @@ export function trabalharMetal(estado: EstadoJogo, ctx: ContextoSimulacao, j: En
   const erro = (m: MotivoItem) => { recusarItem(j, m, estado.tick, saida); return false; };
   if (!b || !vivo(j)) return erro('loja_fechada');
   const exigida = obras.get(pedido.obra)?.estacao;
-  if (exigida || !ferreiroAberto(estado, j)) {
+  if (forjaPortatil(j)) {
+    if (j.acao || emCombate(estado, ctx, j)) return erro('preparo_em_combate');
+  } else if (exigida || !ferreiroAberto(estado, j)) {
     if (ctx.modo.id !== 'mundo' || j.interacao || j.acao) return erro('loja_fechada');
     const bancada = bancadaMaisProxima(estado, j);
     if (!bancada || bancada.distancia > alcanceDaBigorna || (exigida && exigida !== bancada.numero) || !tiroLivre(estado, ctx, j, bancada)) return erro('nada_perto');

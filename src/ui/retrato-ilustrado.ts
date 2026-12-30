@@ -194,7 +194,7 @@ function membros(eq: AparenciaEquipada | null, direita: number, esquerda: number
 // cheio, em perspectiva e na resolução da tela. Um palco só para os retratos, criado na primeira vez; a ilustração
 // antiga (desenho com as camadas em SVG) fica como reserva quando não há WebGL ou o modelo falha.
 let palcoDosRetratos: Promise<import('../render/vivos/palco-vivo').PalcoVivo | null> | undefined;
-function palco(sobDemanda: boolean): Promise<import('../render/vivos/palco-vivo').PalcoVivo | null> {
+export function palco(sobDemanda: boolean): Promise<import('../render/vivos/palco-vivo').PalcoVivo | null> {
   // 05/11/2026: sem GPU (WebGL em software) fica a ilustração; o 3D travaria o menu.
   if (!sobDemanda && !webglAcelerado()) return Promise.resolve(null);
   palcoDosRetratos ??= import('../render/vivos/palco-vivo').then((m) => new m.PalcoVivo(1, 1)).catch(() => null);

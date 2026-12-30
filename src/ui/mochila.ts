@@ -1,4 +1,6 @@
-import { golpeNasMaosDe } from '../combat/arremesso';
+import { armaDoItem, molduraDoItem, resumoDoItem } from './resumo-item';
+export { armaDoItem, molduraDoItem, resumoDoItem } from './resumo-item';
+import { oficina } from './oficina';
 import { compararHabilidades } from './comparar-habilidades';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
 import { buscaItens } from './busca-itens';
@@ -12,7 +14,6 @@ import { retratoPersonagem } from './retrato-personagem';
 // No toque, tocar a linha inteira equipa, usa ou desequipa; equipar e desequipar mantêm o modal aberto. No desktop, cada linha
 // tem o seu botão. A lista é redesenhada só quando a bolsa, o nível ou o XP mudam.
 
-import { textoDaPeca } from './texto-da-peca';
 import type { Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -21,7 +22,7 @@ import { t, type ChaveTexto } from '../i18n';
 import { SLOTS_DE_EQUIPAMENTO, type Slot } from '../modos/modo';
 import { DT_MS } from '../core/loop';
 import { leituraDoLivro, motivoParaNaoEstudarLivro, nivelParaRank, reaprendivel, ticksDeEstudo, ticksRestantesDoEstudo } from '../progression/habilidades-personagem';
-import { derivarFicha, multiplicadoresDoItem } from '../progression/derivados';
+import { derivarFicha } from '../progression/derivados';
 import { descontoNaLojaPct, mediaManaPorSegundo, perfilDestreza, reducaoRecargaBasicoPct, vidaPorCelula } from '../progression/efeitos-atributo';
 import { painelDeEstilos, previaDoPonto } from './radar-estilos';
 import { criarPainelEstatisticas, danoDoBasico, estatisticasDoJogador } from './estatisticas';
@@ -84,6 +85,7 @@ export interface Mochila {
   botaoAtributos: HTMLButtonElement;
   alternar: () => void;
   abrirPocoes: () => void;
+  abrirForja: () => void;
   invocacoes: () => void;
   aberta: () => boolean;
   /** Chamado a cada quadro: atualiza o botão e, com o modal aberto, o conteúdo. */
@@ -94,51 +96,6 @@ function botao(texto: string, chave: string, aoClicar: () => void, classe = 'bot
   const b = acao(texto, chave, aoClicar);
   b.className = classe;
   return b;
-}
-
-/**
- * Marco 18 (D-069): a moldura do ícone segue a forma (gema na Épica, brilho na Lendária, coroa na Última) e a cor do
- * elemento, se houver.
- */
-export function molduraDoItem(item: Item | undefined): string {
-  if (!item) return 'icone-item';
-  // Marco 53 (D-203): a aura do ícone na cor da raridade.
-  const classes = ['icone-item', `aura-${item.raridade}`];
-  if (item.tipo === 'equipamento') classes.push('equipamento-ilustrado');
-  if (item.forma) classes.push(`forma-${item.forma}`);
-  if (item.elemento) classes.push(`elemento-${item.elemento}`);
-  return classes.join(' ');
-}
-
-/** "FOR +2 · CON +10% · DEF +1" */
-/** Marco 27 (D-126): a arma diz a família e o básico dela (o nome da variação). D-251: nas mãos da classe de quem lê. */
-export function armaDoItem(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, item: Item, classeId?: string): { familia: string; basico: string } | undefined {
-  const arma = item.arma ? ctx.conteudo.armas.armas.get(item.arma) : undefined;
-  const basico = arma ? resolverHabilidade(ctx, golpeNasMaosDe(ctx.conteudo.armas.arremesso, classeId, arma.basico))?.nome : undefined;
-  return arma && basico ? { familia: t(`familiaArma.${arma.familia}` as ChaveTexto), basico } : undefined;
-}
-
-export function resumoDoItem(item: Item, arma?: { familia: string; basico: string }, classeDoLeitor?: string, balance?: ContextoSimulacao['balance']): string {
-  const partes: string[] = [];
-  if (arma) partes.push(t('mochila.basicoDaArma', { familia: arma.familia, basico: arma.basico }));
-  for (const nome of NOMES_ATRIBUTOS) {
-    const b = item.bonusAtributos[nome];
-    if (!b) continue;
-    const sinal = b.valor >= 0 ? '+' : '';
-    partes.push(`${nomeDoAtributo(nome, classeDoLeitor, true)} ${sinal}${b.valor}${b.modo === 'pct' ? '%' : ''}`);
-  }
-  if (item.bonusDefesa !== 0) partes.push(`${t('atributoCurto.defesa')} ${item.bonusDefesa > 0 ? '+' : ''}${item.bonusDefesa}`);
-  // Marco 28 (D-127): o multiplicador do item (cresce com o nível e a raridade).
-  const m = balance ? multiplicadoresDoItem(item, balance) : null;
-  if (m && m.danoPct > 0) partes.push(t('item.danoPct', { v: m.danoPct }));
-  if (m && m.defesaPct > 0) partes.push(t('item.defesaPct', { v: m.defesaPct }));
-  if (item.tipo !== 'equipamento') partes.push(item.descricao);
-  // Marco 18 (D-069): a forma e o que a Lendária/Última faz.
-  if (item.forma) partes.unshift(t(`forma.${item.forma}` as ChaveTexto));
-  if (item.forma && item.descricao) partes.push(item.descricao);
-  // Marco 46 (D-189): o propósito, o estilo e os efeitos da peça de armadura.
-  if (item.peca) partes.push(textoDaPeca(item.peca));
-  return partes.join(' · ');
 }
 
 export function criarMochila(o: OpcoesMochila): Mochila {
@@ -215,6 +172,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     // Marco 53 (22/11/2026, D-203): o que se soltou aqui só fica recolhível 5 s depois de fechar.
     aoFechar: () => {
       document.removeEventListener('keydown', atalhos.teclaNaMochila, true);
+      criacao.sair();
       distribuicao.limpar();
       organizar = false;
       buscaItem = '';
@@ -225,6 +183,13 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       if (o.jogador()?.bolsa) emitir({ t: 'fecharMochila' });
     },
   });
+  const criacao = oficina(o, modal, emitir, () => { desenhar(); });
+  function abrirForja() {
+    alquimia.abrirForja();
+    aba = 'alquimia';
+    if (modal.aberto()) desenhar();
+    else modal.abrir();
+  }
   const topo = modal.dialogo.querySelector('header');
   const saldo = el('span','saldo-menu');
   const prefs = acao('Preferências','preferencias',() => { ir(aba === 'preferencias' ? retorno : 'preferencias'); });
@@ -254,8 +219,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     alquimia.abrirPocoes();
     if (modal.aberto()) desenhar();
     else modal.abrir();
-    const conteudo = modal.corpo.querySelector('.conteudo-alquimia');
-    if (conteudo) conteudo.scrollTop = 0;
+
   }
 
   const botoes = botoesDaMochila(() => { if (o.jogador()?.bolsa) modal.abrir(); }, () => { alternarAba('ficha'); });
@@ -651,6 +615,10 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     }
   };
 
+  // O roteiro usa ingredientes fictícios e pede para experimentar o filtro de poções.
+  // Ao sair do guia com Criar aberto, redesenhe para voltar à bancada real.
+  const aulaDeCriacao = () => aba === 'alquimia' && !!modal.dialogo.querySelector(':scope > .guia-partida[data-aula-criacao]');
+
   /** A assinatura do que muda a mochila (o estudo entra sem o tempo que falta, que corre a cada tick). */
   const assinaturaDe = (j: Entidade): string => {
     const b = j.bolsa;
@@ -661,7 +629,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     }
     const estudo = b?.estudo ? { id: b.estudo.id, velocidade12: b.estudo.velocidade12 } : null;
     const feridas = b?.feridas && Object.keys(b.feridas);
-    return JSON.stringify([b ? { ...b, estudo, feridas } : null, j.nivel, j.xp, j.aparencia, aba === 'inicio' && j.efeitos.filter(f => f.tipo === 'tocha').map(f => f.ref)]);
+    return JSON.stringify([b ? { ...b, estudo, feridas } : null, j.nivel, j.xp, j.aparencia, aulaDeCriacao(), aba === 'inicio' && j.efeitos.filter(f => f.tipo === 'tocha').map(f => f.ref)]);
   };
 
   const desenhar = () => {
@@ -677,6 +645,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     // No celular o corpo inteiro rola, inclusive a navegação. No desktop cada coluna mantém sua posição.
     const paineis = () => [corpo, ...corpo.querySelectorAll<HTMLElement>('.conteudo-modal, .bolsa-rolavel, .equipamento-fixo')];
     rolagens.set(abaDesenhada, paineis().map(e => e.scrollTop));
+    const modoAtual = aba === 'alquimia' ? alquimia.objetivo() : null;
+    const simulandoCriacao = (modoAtual === 'Magias' || modoAtual === 'Poções') && aulaDeCriacao();
+    criacao.trocar(modoAtual === 'Portais' || simulandoCriacao ? null : modoAtual, j);
     corpo.textContent = '';
     modal.dialogo.dataset.texto = String(leitura.tamanho);
     modal.dialogo.dataset.pagina = aba;
@@ -727,7 +698,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       desenharHabilidades(conteudo, j, ctx, emitir, estadoHabilidades, desenhar, o.estado?.().tick ?? 0);
     }
     else if (aba === 'profissoes') {
-      if (j.bolsa) livroDeProfissoes(conteudo, j.bolsa, abrirPocoes, () => { alquimia.abrirMistura(); aba = 'alquimia'; desenhar(); }, exibir => { emitir({ t: 'exibirFerraria', exibir }); }, { ctx, estado: o.estado?.(), j, emitir });
+      if (j.bolsa) livroDeProfissoes(conteudo, j.bolsa, abrirPocoes, () => { alquimia.abrirMistura(); aba = 'alquimia'; desenhar(); }, exibir => { emitir({ t: 'exibirFerraria', exibir }); }, { ctx, j, emitir, abrirForja });
     }
     else if (aba === 'alquimia') {
       conteudo.classList.add('conteudo-alquimia');
@@ -736,7 +707,10 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       const portal = o.usosDoItem?.portal_temporario;
       if (modo === 'Portais') alquimia.portais(conteudo, j, emitir, portal && (() => { modal.fechar(); portal(); }));
       else if (modo === 'Poções') alquimia.listar(conteudo, j, emitir, agir);
-      else if (modo === 'Magias') desenharAlquimia(conteudo, j, ctx, alquimia.acompanhar(emitir), bancada, desenhar);
+      else if (modo === 'Magias') {
+        desenharAlquimia(conteudo, j, ctx, alquimia.acompanhar(criacao.enviar()), bancada, desenhar);
+        criacao.pergaminho(conteudo);
+      } else if (modo === 'Forja') criacao.forjar(conteudo, j);
     }
     else if (aba === 'monstruario') desenharMonstruario(conteudo, j, ctx, treino.abrir, inspecao, () => { ir('monstruario'); });
     else desenharDiario(conteudo, j, ctx, aba, leitura.objetivo, id => { leitura.objetivo = id; salvar(); });
@@ -744,11 +718,13 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     const voltarAoTopo = aba === 'habilidades' && (abaDesenhada !== aba || !estadoHabilidades.aberta && !focoAntes);
     const posicoes = voltarAoTopo || abaDesenhada !== aba ? [] : rolagens.get(aba) ?? [];
     paineis().forEach((e, i) => { e.scrollTop = posicoes[i] ?? 0; });
+    criacao.restaurar();
     abaDesenhada = aba;
     if (focoAntes) corpo.querySelector<HTMLElement>(`[data-chave="${CSS.escape(focoAntes)}"]`)?.focus({ preventScroll: true });
   };
 
   const atualizar = () => {
+    criacao.atualizar();
     telaAtualizacao.atualizar();
     escolhaDruida();
     const j = o.jogador();
@@ -785,10 +761,10 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     },
     equipar: (slot,id) => { emitir({t:'equiparHabilidade',slot,id}); },
     menus: atalhos.menus,
-    destruir: () => { atalhos.destruir(); comparacao.destruir(); treino.destruir(); document.removeEventListener('keydown', atalhos.teclaNaMochila, true); dica?.destruir(); },
+    destruir: () => { criacao.destruir(); atalhos.destruir(); comparacao.destruir(); treino.destruir(); document.removeEventListener('keydown', atalhos.teclaNaMochila, true); dica?.destruir(); },
     botao: botoes.botao,
     botaoAtributos: botoes.botaoAtributos,
-    abrirPocoes,
+    abrirPocoes, abrirForja,
     invocacoes: () => { if (classe() === 'necromante') alternarAba('horda'); else emitir({ t: 'dispensar' }); },
     alternar: () => {
       if (modal.aberto()) modal.fechar();

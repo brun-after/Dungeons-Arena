@@ -28,6 +28,7 @@ export interface Forja {
   forjar: (aoFim: () => void) => void;
   fase: () => FaseDaForja;
   /** Volta a animar depois que a mesa redesenha e o canvas é posto de novo na página. */
+  cancelar: () => void;
   reanimar: () => void;
 }
 
@@ -196,6 +197,7 @@ export function criarCenaDaForja(largura: number, altura: number, cena: () => Ce
   if (typeof requestAnimationFrame === 'function') comecar();
   return {
     elemento: canvas,
+    cancelar: () => { aoFim = null; fase = 'parada'; canvas.remove(); },
     fase: () => fase,
     reanimar: () => {
       if (rodando || typeof requestAnimationFrame !== 'function') return;

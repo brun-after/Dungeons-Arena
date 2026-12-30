@@ -1,4 +1,4 @@
-import { bigorna } from './forja/bigorna';
+import { receitasDaForja } from './forja/receitas';
 import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
 // Modal da loja (§2.10). Marco 9A (14/10/2026). Só lê o estado e emite comandos: abre sozinho
@@ -15,11 +15,8 @@ import { ofertasDoMundo } from '../mundo/lojas-mundo';
 import { precoDoItem } from '../progression/itens-progressao';
 import { aceitaVenda, fatorDaOferta, saldoLoja } from '../progression/estoques';
 import { catalogoDaLoja, estoqueDaLoja, lojaAberta } from '../progression/loja';
-import { armaDoItem, molduraDoItem, resumoDoItem } from './mochila';
-import { motivoParaNaoForjar, receitaDaLoja } from '../progression/forja';
-import { fundivel } from '../progression/fusao-elemental';
+import { armaDoItem, molduraDoItem, resumoDoItem } from './resumo-item';
 import { ferreiroAberto } from '../progression/moldes';
-import { desenharMesaDaForja, mesaVazia } from './forja/mesa';
 import { criarModal } from './modal';
 import { nomeDaEntrada, rotuloDaOferta } from './nome-do-item';
 import { linhasDaReceita, moldeDaReceita } from './forja/texto-receita';
@@ -41,6 +38,7 @@ export interface OpcoesLoja {
   jogador: () => Entidade | undefined;
   emitir: (cmd: Comando) => void;
   /** Ao abrir: fecha outros modais e solta as teclas. */
+  abrirForja: () => void;
   aoAbrir: () => void;
   /** Marco 38 (08/11/2026, D-142): no mercado do Mundo, abre os anúncios dos jogadores. */
   abrirAnuncios?: () => void;
@@ -79,9 +77,6 @@ export function criarLoja(o: OpcoesLoja): Loja {
   let filtros: FiltrosDaVitrine = filtrosVazios();
   let lojaDosFiltros = '';
   let renovacao: HTMLElement | null = null;
-  /** Marco 51 (21/11/2026, D-197): a mesa da forja (o que está posto nela e a cena), só da tela. */
-  const mesa = mesaVazia();
-  const selecao = { aberta: false, base: '' };
   const assinaturaDe = (bolsa: NonNullable<Entidade['bolsa']>, loja: ObjetoNoMundo) =>
     JSON.stringify([bolsa.mochila, bolsa.equipamento, bolsa.atributosBase, bolsa.ajusteMetal, o.jogador()?.nivel, bolsa.ouro, bolsa.tomosComprados, loja.objetoId, loja.lote, loja.revendas, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
 
@@ -251,7 +246,11 @@ export function criarLoja(o: OpcoesLoja): Loja {
       });
       listas.append(ul);
     }
-    desenharForja(j, loja);
+    if (ferreiroAberto(o.estado(), j)) {
+      const abrir = el('button', 'botao-cabecalho', 'Abrir forja');
+      abrir.onclick = () => { modal.fechar(); o.abrirForja(); };
+      listas.prepend(abrir);
+    } else receitasDaForja(listas, o.estado(), ctx, j, emitir, loja, linha);
     if (focoAntes) modal.corpo.querySelector<HTMLElement>(`[data-chave="${CSS.escape(focoAntes)}"]`)?.focus();
   };
 
@@ -274,57 +273,6 @@ export function criarLoja(o: OpcoesLoja): Loja {
    * Marco 18 (D-070): a forja. As receitas de item aparecem com os materiais; a de ascender lista as peças Lendárias da
    * mochila, uma linha para cada.
    */
-  const desenharForja = (j: Entidade, loja: ObjetoNoMundo) => {
-    const bolsa = j.bolsa;
-    // Marco 51 (D-197): no ferreiro (e na forja da campanha), a mesa com a receita, os engastes e a cena.
-    if (bolsa && ferreiroAberto(o.estado(), j)) bigorna(listas, bolsa, ctx, emitir, selecao);
-    if (ferreiroAberto(o.estado(), j)) desenharMesaDaForja(listas, o.estado(), ctx, j, emitir, mesa, () => { assinatura = ''; });
-    // Marco 30 (30/10/2026, D-129): só as receitas do ofício da loja (no Mundo, o ferreiro e o alquimista).
-    // Marco 38 (D-142): em ordem de grau, com o grau no começo de cada linha.
-    const receitas = [...ctx.conteudo.forja.values()].filter((r) => receitaDaLoja(r, loja)).sort((a, b) => a.grau - b.grau);
-    if (!bolsa || receitas.length === 0) return;
-    listas.append(el('h3', 'subtitulo-modal', t('loja.forja')));
-    const ul = el('ul', 'lista-itens forja-loja');
-    for (const r of receitas) {
-      const materiais = [t('loja.grau', { grau: ['I', 'II', 'III', 'IV', 'V'][r.grau - 1] ?? r.grau }), ...r.entrada.map((x) => `${itens.get(x.item)?.nome ?? x.item} ×${x.qtd}`)].concat(r.ouro > 0 ? [t('loja.forjaOuro', { ouro: r.ouro })] : []).join(' · ');
-      if (r.saida.tipo === 'fundir') {
-        // A fusão lista as peças da mochila que a aceitam, uma linha para cada.
-        const pecas = bolsa.mochila.filter((i) => fundivel(itens.get(i.itemId)));
-        if (pecas.length === 0) ul.append(linha(undefined, r.nome, 1, null, `${r.texto} (${materiais}) · ${t('loja.fundirSemPeca')}`));
-        for (const entrada of pecas) {
-          const item = itens.get(entrada.itemId);
-          const motivo = motivoParaNaoForjar(o.estado(), ctx, j, r, entrada.invId);
-          ul.append(linha(item, `${r.nome}: ${item?.nome ?? entrada.itemId}`, 1, { texto: t('loja.forjar'), chave: `forjar-${r.id}-${entrada.invId}`, desligado: motivo !== null, fazer: () => { emitir({ t: 'forjar', receita: r.id, invId: entrada.invId }); } }, `${r.texto} (${materiais})`));
-        }
-        continue;
-      }
-      if (r.saida.tipo === 'item') {
-        const item = itens.get(r.saida.item);
-        const motivo = motivoParaNaoForjar(o.estado(), ctx, j, r, null);
-        ul.append(linha(item, r.nome, 1, { texto: t('loja.forjar'), chave: `forjar-${r.id}`, desligado: motivo !== null, fazer: () => { emitir({ t: 'forjar', receita: r.id }); } }, `${r.texto} (${materiais})`));
-        continue;
-      }
-      const lendarias = bolsa.mochila.filter((i) => itens.get(i.itemId)?.forma === 'lendaria');
-      if (lendarias.length === 0) {
-        ul.append(linha(undefined, r.nome, 1, null, `${r.texto} (${materiais}) · ${t('loja.forjaSemLendaria')}`));
-        continue;
-      }
-      for (const entrada of lendarias) {
-        const item = itens.get(entrada.itemId);
-        const motivo = motivoParaNaoForjar(o.estado(), ctx, j, r, entrada.invId);
-        ul.append(
-          linha(item, `${r.nome}: ${item?.nome ?? entrada.itemId}`, 1, {
-            texto: t('loja.forjar'),
-            chave: `forjar-${r.id}-${entrada.invId}`,
-            desligado: motivo !== null,
-            fazer: () => { emitir({ t: 'forjar', receita: r.id, invId: entrada.invId }); },
-          }, `${r.texto} (${materiais})`),
-        );
-      }
-    }
-    listas.append(ul);
-  };
-
   const atualizar = () => {
     const j = o.jogador();
     const estado = o.estado();
