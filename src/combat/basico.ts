@@ -1,3 +1,4 @@
+import { perdaDeFamilia } from '../progression/viagem';
 // O ataque básico com as armas de classe (marco 27, 29/10/2026, D-126). O básico vem da arma principal; com uma arma
 // na mão secundária, o 3º básico sai por ela, sem penalidade, com o scaling e a variação dela. A passiva da classe
 // continua valendo nele (na mão do Arqueiro, toda arma é arremessada e leva o tiro carregado, D-251). Aqui também ficam as
@@ -141,12 +142,14 @@ export function recargaDoBasicoPct(ctx: ContextoSimulacao, ator: Entidade, hab: 
 
 /** O quanto da redução de recarga pela Destreza fica (sem o arco, o Arqueiro perde parte do multiplicador). */
 export function fatorDaVelocidade(ctx: ContextoSimulacao, ator: Entidade): number {
-  return passivaSemArma(ctx, ator, 'alcance') ? 1 + ctx.balance.armas.semFamiliaridade.velocidadePct / 100 : 1;
+  if (!passivaSemArma(ctx, ator, 'alcance')) return 1;
+  return ator.bolsa?.equipamento.arma_principal ? 1 + ctx.balance.armas.semFamiliaridade.velocidadePct / 100 : 0.5;
 }
 
 /** O alcance que o básico perde sem o arco (o alcance característico do Arqueiro). */
 export function alcanceSemArma(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): number {
-  return ehBasico(ator, hab.id) && passivaSemArma(ctx, ator, 'alcance') ? ctx.balance.armas.semFamiliaridade.alcance : 0;
+  if (!ehBasico(ator, hab.id) || !passivaSemArma(ctx, ator, 'alcance')) return 0;
+  return ator.bolsa?.equipamento.arma_principal ? ctx.balance.armas.semFamiliaridade.alcance : -1;
 }
 
 /**
@@ -156,13 +159,13 @@ export function alcanceSemArma(ctx: ContextoSimulacao, ator: Entidade, hab: Habi
 export function multiplicadorArma(ctx: ContextoSimulacao, e: Entidade, hab: Habilidade): number {
   let m = 1;
   if (ehBasico(e, hab.id) && passivaAtiva(ctx, e, 'pergaminhos')) m *= 1 + ctx.balance.armas.aventureiro.danoBasicoPct / 100;
-  if (hab.elemento && passivaSemArma(ctx, e, 'elemental')) m *= 1 + ctx.balance.armas.semFamiliaridade.elementalPct / 100;
+  if (hab.elemento && passivaSemArma(ctx, e, 'elemental')) m *= 1 + perdaDeFamilia(ctx.modo.sobrevivencia.estudoAvanca, e.bolsa, ctx.balance.armas.semFamiliaridade.elementalPct) / 100;
   return m;
 }
 
 /** A cura da classe que depende da lâmina (o Guerreiro): o fator que sobra sem ela. */
 export function fatorDeCura(ctx: ContextoSimulacao, e: Entidade): number {
-  return passivaSemArma(ctx, e, 'cura') ? 1 + ctx.balance.armas.semFamiliaridade.curaPct / 100 : 1;
+  return passivaSemArma(ctx, e, 'cura') ? 1 + perdaDeFamilia(ctx.modo.sobrevivencia.estudoAvanca, e.bolsa, ctx.balance.armas.semFamiliaridade.curaPct) / 100 : 1;
 }
 
 /** A força e a vida dos mortos que dependem do cajado (o Necromante): o fator que sobra sem ele. */

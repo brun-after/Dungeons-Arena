@@ -56,8 +56,11 @@ describe('Reino do Eclipse',()=>{
    const lojas=lugar.estado.objetos.filter(o=>o.tipo==='loja');
    expect(lojas.length,m.id).toBeGreaterThan(0);
    for(const loja of lojas)expect(estoqueDaLoja(lugar.estado,lugar.ctx,loja),m.id).toContain('pergaminho_retorno');
-   const reino=territorioDoLugar(atlas,m.id);
-   for(const id of Object.values(reino.lojas).flat())expect(lojas[0]?.itens,m.id).toContain(id);
+   const estoque=lojas[0]?.itens ?? [];
+   expect(estoque,m.id).toEqual(expect.arrayContaining(['pocao_vida','pocao_mana','pergaminho_retorno']));
+   const equipamentos=estoque.map(id=>CONTEUDO.itens.get(id)).filter(i=>i?.tipo==='equipamento');
+   expect(equipamentos,m.id).toHaveLength(4);
+   expect(equipamentos.filter(i=>i?.raridade==='lendario').length,m.id).toBeLessThanOrEqual(m.nivel<=10?0:1);
    // 07/11/2026 (D-135): sem espiral no Mundo; as grandes ficam no tamanho que as salas pedem (sem o 96×80 fixo).
   }
  },30000);

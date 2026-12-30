@@ -161,12 +161,12 @@ describe('consumíveis de progressão', () => {
 
 // 23/12/2026 (D-235): a faixa avançada (D-075), que cortava o XP a partir do 20, saiu.
 describe('nível 30 e o fim da faixa avançada', () => {
-  function abate(nivel: number, dificuldade: Dificuldade, xp = 100, abates = 0) {
+  function abate(nivel: number, dificuldade: Dificuldade, xp = 100, abates = 0, nivelInimigo = nivel) {
     const c = cena();
     c.j.nivel = nivel;
     c.estado.dificuldade = dificuldade;
     const i = criarInimigo(obter(CONTEUDO.presets.get('goblin')), 'i', 5, 5, c.ctx.balance);
-    i.nivel = nivel; // Isola a dificuldade: criaturas inferiores têm antifarm próprio.
+    i.nivel = nivelInimigo; // Isola a dificuldade: criaturas inferiores têm antifarm próprio.
     i.hp = 0; i.xpBase = xp; i.abates = abates;
     i.participacao = [{ id: c.j.id, tick: 0 }];
     c.estado.entidades.push(i);
@@ -176,8 +176,8 @@ describe('nível 30 e o fim da faixa avançada', () => {
   it.each([['facil', 80], ['normal', 100], ['dificil', 125], ['pesadelo', 160]] as const)('%s concede %i XP no 19, no 20 e no 60', (d, xp) => {
     for (const nivel of [19, 20, 60]) expect(abate(nivel, d).j.xp).toBe(xp);
   });
-  it('o ouro também não muda do 19 para o 20', () => {
-    const a = abate(19, 'normal'), b = abate(20, 'normal');
+  it('o ouro do mesmo inimigo não muda quando o herói passa do 19 para o 20', () => {
+    const a = abate(19, 'normal',100,0,20), b = abate(20, 'normal');
     expect(b.estado.objetos.filter((o) => o.tipo === 'ouro')).toEqual(a.estado.objetos.filter((o) => o.tipo === 'ouro'));
   });
   it('recompensa fracionária preserva a cota sem a antiga penalidade de respawn', () => {

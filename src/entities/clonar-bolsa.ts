@@ -4,6 +4,8 @@ const copiarItem = (i: ItemNaMochila | null): ItemNaMochila | null => (i ? { ...
 export function clonarBolsa(b: Bolsa): Bolsa {
   return {
     ...b,
+    ...(b.desafiosCovil && { desafiosCovil:[...b.desafiosCovil] }),
+    ...(b.trofeus && { trofeus: {...b.trofeus} }),
     ...(b.desafiosForja && {desafiosForja:{...b.desafiosForja}}),
     ...(b.projetosOficio && {projetosOficio:{...b.projetosOficio,...(b.projetosOficio.favoritas && {favoritas:[...b.projetosOficio.favoritas]}),...(b.projetosOficio.moldes && {moldes:[...b.projetosOficio.moldes]}),...(b.projetosOficio.deposito && {deposito:{...b.projetosOficio.deposito}})}}),
     ...(b.prioridadeItens && { prioridadeItens: [...b.prioridadeItens] }),

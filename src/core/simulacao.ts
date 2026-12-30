@@ -1,3 +1,4 @@
+import { atenderServico } from '../progression/servicos-loja';
 import { anotar } from '../progression/caderno-oficios';
 import { priorizarItem } from '../progression/ativas-equipamento';
 import { processarPulsos } from '../combat/pulsos-forja';
@@ -466,6 +467,9 @@ function aplicarComandos(
         if (cmd.montaria) interagirMontaria(estado, ctx, ator, cmd);
         else if (cmd.tecno) interagirTecnomagia(estado, ctx, ator, cmd, saida); // Marco 63 (D-239)
         else interagir(estado, ctx, ator, saida, cmd.objetoId);
+        break;
+      case 'servicoLoja':
+        atenderServico(estado,ctx,ator,cmd.servico,cmd.alvo,saida,cmd.insumos);
         break;
       case 'comprar':
         comprar(estado, ctx, ator, cmd.itemId, saida);

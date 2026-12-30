@@ -67,6 +67,7 @@ export interface CatalogoGeracao {
   estoque: readonly string[];
   /** Marco 18 (D-070): os livros de grau S (o mercador errante) e as bases (a peça Lendária e a de conjunto). */
   livrosRaros: readonly string[];
+  livrosSecretos?: readonly string[];
   bases: readonly string[];
   basesDeConjunto: readonly string[];
   /** Marco 23 (D-092): os temas, e a chance da variante extrema entre os afins. */
@@ -85,7 +86,8 @@ export function catalogoDeGeracao(conteudo: Conteudo, estoque: readonly string[]
     .map((i) => i.id);
   const bases = [...conteudo.itensComFormas.bases.keys()];
   const basesDeConjunto = [...new Set([...conteudo.conjuntos.values()].flatMap((c) => c.pecas))];
-  return { comuns, boss, estoque: [...estoque], livrosRaros, bases, basesDeConjunto, temas: conteudo.temas, chanceExtrema: BALANCE_PADRAO.afinidade.chanceExtrema };
+  const livrosSecretos = [...conteudo.itens.values()].filter(i=>i.dropavel && i.ensina).map(i=>i.id);
+  return { comuns, boss, estoque: [...estoque], livrosSecretos, livrosRaros, bases, basesDeConjunto, temas: conteudo.temas, chanceExtrema: BALANCE_PADRAO.afinidade.chanceExtrema };
 }
 
 /**
@@ -345,7 +347,12 @@ function aplicarEventos(
     if (c && base) {
       ocupar(c);
       const peca = idItemBase(base, 'epica', null, Math.min(BALANCE_PADRAO.xp.nivelMax, p.nivelInimigos), inteiro(rng, 0, 0x7fffffff));
-      objetos.push({ tipo: 'bau', x: normalizado(c.x, largura), y: normalizado(c.y, altura), loot: [peca], ouro: 60, chave: 'chave_cripta' });
+      const livros=catalogo.livrosSecretos ?? catalogo.livrosRaros;
+      const elemento=catalogo.temas.get(p.tema ?? '')?.elemento;
+      const locais=elemento ? livros.filter(id=>id.endsWith('_'+elemento)) : [];
+      const sorte=criarRng(hashTexto([p.id,p.semente,'segredo'].join('/')));
+      const loot=livros.length ? [peca,escolher(sorte,locais.length ? locais : livros)] : [peca];
+      objetos.push({ tipo: 'bau', x: normalizado(c.x, largura), y: normalizado(c.y, altura), loot, ouro: 60, chave: 'chave_cripta' });
     }
   }
 }

@@ -218,6 +218,7 @@ export class SalaCampanha extends SalaArena {
     const anterior = this.mundos.get(chaveDaFase(proxima));
     const estado = anterior ? clonarEstado(anterior) : estadoInicialDaFase(r.ctx);
     estado.dificuldade = this.estado.dificuldade;
+    if (this.estado.lootGrupo) estado.lootGrupo = {...this.estado.lootGrupo};
     const fase = comRetorno(r.ctx.fase, proxima);
     const spawn = chegadaNaFase(fase, retorno, estado);
     for (const s of this.sessoes.values()) {

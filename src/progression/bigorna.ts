@@ -1,3 +1,4 @@
+import { vinculado } from '../progression/viagem';
 import { lembrada, procedimento, segredos } from './ligas';
 import { forjaPortatil } from './bancadas';
 import { emCombate } from './buffs';
@@ -36,13 +37,13 @@ export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano 
     if (raridade) {
       const inv = b.mochila.find(i => i.invId === pedido.base && i.ref === null && i.qtd === 1);
       const base = inv && ctx.conteudo.itens.get(inv.itemId);
-      if (!base || base.tipo !== 'equipamento' || base.raridade !== raridade || base.obra || base.inscricoes || semEngastes(base.id).materiais.length) return null;
+      if (!base || vinculado(base.id) || base.tipo !== 'equipamento' || base.raridade !== raridade || base.obra || base.inscricoes || semEngastes(base.id).materiais.length) return null;
     } else if (pedido.base !== null) return null;
     return custoObra(p);
   }
   const inv = b.mochila.find(i => i.invId === pedido.base);
   const p = inv && ctx.conteudo.itens.get(inv.itemId);
-  if (!p || p.tipo !== 'equipamento') return null;
+  if (!p || vinculado(p.id) || p.tipo !== 'equipamento') return null;
   const linha = linhaDaPeca(p);
   const familia = familiasDaPeca(linha).find(i => 'selo_' + String(i) === pedido.obra);
   if (familia === undefined) return null;

@@ -135,8 +135,8 @@ test.describe('desktop', () => {
     await expect(mochila).toBeVisible();
     await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
     await mochila.getByRole('button', { name: 'Equipamentos', exact: true }).click();
-    await mochila.getByRole('button', { name: 'Tirar: Arma: Garras de ferro' }).click();
-    await mochila.getByRole('button', { name: 'Equipar: Garras de ferro' }).click();
+    await mochila.getByRole('button', { name: /^Tirar: Arma: .*Viagem/ }).click();
+    await mochila.getByRole('button', { name: /^Equipar: .*Viagem/ }).click();
     await expect(diag).toHaveAttribute('data-equipados', '1');
     await mochila.getByRole('button', { name: 'Ficha' }).click();
     // Marco 18: o aventureiro começa com Vontade (antes, Força) 13 (a arma de partida não dá atributo).
@@ -157,7 +157,7 @@ test.describe('desktop', () => {
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
     await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
     await mochila.getByRole('button', { name: 'Equipamentos', exact: true }).click();
-    await mochila.getByRole('button', { name: 'Tirar: Arma: Garras de ferro' }).click();
+    await mochila.getByRole('button', { name: /^Tirar: Arma: .*Viagem/ }).click();
     await expect(diag).toHaveAttribute('data-equipados', '0');
     await page.keyboard.press('Escape');
     // "Menu" grava e volta para a tela de slots.
@@ -690,8 +690,8 @@ test.describe('celular (emulação)', () => {
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
     await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
     await mochila.getByRole('button', { name: 'Equipamentos', exact: true }).click();
-    await mochila.getByRole('button', { name: 'Tirar: Arma: Garras de ferro' }).click();
-    await mochila.getByRole('button', { name: 'Equipar: Garras de ferro' }).click();
+    await mochila.getByRole('button', { name: /^Tirar: Arma: .*Viagem/ }).click();
+    await mochila.getByRole('button', { name: /^Equipar: .*Viagem/ }).click();
     await expect(mochila).toBeVisible();
     await expect(diag).toHaveAttribute('data-equipados', '1');
     expect(erros).toEqual([]);

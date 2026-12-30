@@ -1,3 +1,4 @@
+import { perdaDeFamilia } from '../../progression/viagem';
 // O sustento do Alquimista dentro do próprio círculo (marco 60, 05/12/2026, D-215): leva menos dano, cura uma parte
 // da vida perdida a cada golpe (no máximo uma vez a cada `curaIntervaloMs`) e a dor alimenta o círculo (fraca, com teto
 // por segundo). Os estilos mudam o sustento: o Hermético cura mais, o Andarilho de Prata o leva por um tempo depois de
@@ -15,7 +16,7 @@ import { enfileirar, melhoria, regrasDosCirculos } from './nucleo';
 import { corpoNoCirculo, type CirculoAlquimico } from './tipos';
 
 /** O fator da passiva da ombreira: sem a arma da família, o sustento cai (`semFamiliaridade.circulosPct`). */
-const fatorDaArma = (ctx: ContextoSimulacao, e: Entidade): number => (passivaSemArma(ctx, e, 'circulos') ? 1 + ctx.balance.armas.semFamiliaridade.circulosPct / 100 : 1);
+const fatorDaArma = (ctx: ContextoSimulacao, e: Entidade): number => (passivaSemArma(ctx, e, 'circulos') ? 1 + perdaDeFamilia(ctx.modo.sobrevivencia.estudoAvanca, e.bolsa, ctx.balance.armas.semFamiliaridade.circulosPct) / 100 : 1);
 
 /** O círculo do próprio Alquimista em que ele está (o primeiro), ou nenhum. */
 export function circuloProprioEm(estado: EstadoJogo, e: Pick<Entidade, 'id' | 'px' | 'py'>): CirculoAlquimico | undefined {

@@ -21,7 +21,7 @@ export function aceitaVenda(loja: ObjetoNoMundo,item: Item) {
 }
 
 export function fatorDaOferta(loja: ObjetoNoMundo, itemId: string, normal: number) {
-  return loja.ref !== 'errante' ? normal : (80+hashTexto([loja.objetoId,loja.lote?.rodada,itemId].join('/'))%121)/100;
+  return loja.ref !== 'errante' ? normal : (90+hashTexto([loja.objetoId,loja.lote?.rodada,itemId].join('/'))%51)/100;
 }
 
 export function saldoLoja(loja: ObjetoNoMundo, item: Item, tick: number, catalogo: boolean) {

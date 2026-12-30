@@ -71,7 +71,7 @@ export function conferirBancas(estado: EstadoJogo,ctx: ContextoSimulacao,agora: 
     let banca = o;
     if (o.fimTurno !== turno) {
       if (o.fimTurno !== undefined) {
-        banca = novoObjeto(o.objetoId, 'loja', o.x, o.y, { ref: o.ref, itens: o.itens, ...(o.lote && { lote: o.lote }) });
+        banca = novoObjeto(o.objetoId, 'loja', o.x, o.y, { ref: o.ref, itens: o.itens, ...(o.baseLoja && { baseLoja:o.baseLoja }), ...(o.abertura !== undefined && { abertura:o.abertura }), ...(o.lote && { lote: o.lote }) });
         partirMercador(estado, ctx, o.objetoId);
         estado.objetos.push(banca);
       }

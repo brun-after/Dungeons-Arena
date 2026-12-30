@@ -1,0 +1,6 @@
+.loja .servicos-banca { padding: .7rem; border: 1px solid currentColor; border-radius: .5rem; margin-block: .5rem; overflow-wrap: anywhere; }
+.loja .servicos-banca summary { cursor: pointer; font-weight: 600; }
+.loja .servicos-banca select, .loja .buscar-banca { width: 100%; min-width: 0; box-sizing: border-box; padding: .6rem; font: inherit; margin-block: .4rem; }
+.loja .servicos-banca button { max-width: 100%; white-space: normal; margin-block: .3rem; }
+.loja .estoque-loja [hidden] { display: none; }
+.loja .linha-item:has(button[data-confirmar]), .loja .linha-item:has(button:nth-of-type(3)) { flex-wrap: wrap; }

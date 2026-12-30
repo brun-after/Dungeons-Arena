@@ -1,3 +1,4 @@
+import { vinculado } from '../progression/viagem';
 import { estacaoDaRegiao } from '../progression/estacoes';
 import { DURACAO_RECONSTRUCAO, inicioDaVolta } from '../world/reconstrucao';
 import { povoarFontes, renovarFonte } from './fontes';
@@ -181,15 +182,16 @@ export function criarTumulo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
   const bolsa = e.bolsa;
   if (!bolsa) return;
   // 02/11/2026: pedras subsidiadas não se convertem em pedras revendáveis no loot do túmulo.
-  const pilhas = bolsa.mochila.filter(m => m.ref !== 'resgate_dungeon');
+  const pilhas = bolsa.mochila.filter(m => m.ref !== 'resgate_dungeon' && !vinculado(m.itemId));
   for (const [slot, m] of Object.entries(bolsa.equipamento)) {
     if (!m) continue;
+    if (vinculado(m.itemId)) continue;
     pilhas.push(m);
     bolsa.equipamento[slot as keyof typeof bolsa.equipamento] = null;
   }
-  bolsa.mochila = [];
-  if (pilhas.length === 0) return;
+  bolsa.mochila = bolsa.mochila.filter(m=>vinculado(m.itemId));
   recalcularFicha(e, ctx);
+  if (pilhas.length === 0) return;
   if (semTumulo) {
     espalharNaNoite(estado, ctx, e, pilhas, saida);
     const itens = pilhas.reduce((total, m) => total + m.qtd, 0);

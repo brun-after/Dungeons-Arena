@@ -1,3 +1,4 @@
+import { vinculado } from '../progression/viagem';
 // O baú do banco do Mundo (marco 30, 30/10/2026, D-129): um por personagem, aberto no banqueiro de qualquer vila e
 // guardado na ficha, fora da mochila (a morte fora de dungeon leva a mochila e o equipado, nunca o banco). Os itens
 // empilham como na mochila. Puro.
@@ -37,7 +38,7 @@ function pilhasNovas(banco: Banco, item: Item, ref: string | null, qtd: number, 
 export function guardarNoBanco(banco: Banco, bolsa: Bolsa, item: Item, invId: string, qtd: number, slots: number, pilhaMax: number): MotivoDoMundo | null {
   const i = bolsa.mochila.findIndex((m) => m.invId === invId);
   const origem = bolsa.mochila[i];
-  if (!origem || origem.itemId !== item.id || origem.qtd < qtd) return 'sem_item';
+  if (!origem || vinculado(origem.itemId) || origem.itemId !== item.id || origem.qtd < qtd) return 'sem_item';
   if (!guardarDropNoBanco(banco, item, origem.ref, qtd, slots, pilhaMax)) return 'banco_cheio';
   origem.qtd -= qtd;
   if (origem.qtd <= 0) bolsa.mochila.splice(i, 1);

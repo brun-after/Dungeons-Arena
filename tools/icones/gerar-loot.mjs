@@ -83,6 +83,7 @@ const ficha = [...itens.values()].map(item => {
     return { id, base: 'capa_' + familia, plano };
   }
   if (item.pocaoEnsinada) return { id, base: 'pergaminho', selo: item.pocaoEnsinada };
+  if (id === 'receita_cajado_do_ossuario') return { id, base: 'pergaminho', selo: 'osso_antigo' };
   if (id === 'receita_anel_do_vampiro') return { id, base: 'pergaminho', selo: 'anel_vampiro' };
   if (id === 'receita_coroa_da_fenda') return { id, base: 'pergaminho', selo: 'coroa_do_rei_goblin' };
   if (id === 'receita_ultima_forma') return { id, base: 'projeto' };

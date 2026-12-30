@@ -1,3 +1,8 @@
+import { conheceReceita } from '../progression/receitas-pocao';
+import { servicosDaLoja, confirmarServico } from './servicos-loja';
+import { recuperacao } from '../progression/servicos-loja';
+import { familiasEmPortugues, escolaDe } from '../progression/origens-loot';
+import './servicos-loja.css';
 import { receitasDaForja } from './forja/receitas';
 import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
@@ -61,6 +66,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
   const { ctx, emitir } = o;
   const itens = ctx.conteudo.itens;
   let assinatura = '';
+  let consulta = '';
   // Fechado pela simulação (a janela acabou): não emite `fecharLoja` de novo.
   let fechandoPeloEstado = false;
   // Fechado pelo jogador: não reabre enquanto o `fecharLoja` não chega à simulação.
@@ -78,7 +84,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
   let lojaDosFiltros = '';
   let renovacao: HTMLElement | null = null;
   const assinaturaDe = (bolsa: NonNullable<Entidade['bolsa']>, loja: ObjetoNoMundo) =>
-    JSON.stringify([bolsa.mochila, bolsa.equipamento, bolsa.atributosBase, bolsa.ajusteMetal, o.jogador()?.nivel, bolsa.ouro, bolsa.tomosComprados, loja.objetoId, loja.lote, loja.revendas, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
+    JSON.stringify([bolsa.mochila, bolsa.equipamento, bolsa.atributosBase, bolsa.ajusteMetal, o.jogador()?.nivel, bolsa.ouro, bolsa.tomosComprados, bolsa.trofeus, bolsa.abatesLoot, bolsa.sucata, loja.objetoId, loja.lote, loja.revendas, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
 
   const modal = criarModal({
     titulo: t('loja.titulo'),
@@ -146,6 +152,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
     if (lojaDosFiltros !== loja.objetoId) {
       lojaDosFiltros = loja.objetoId;
       filtros = filtrosVazios();
+      consulta = '';
     }
     assinatura = assinaturaDe(bolsa, loja);
     const focoAntes = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.chave : undefined;
@@ -171,12 +178,29 @@ export function criarLoja(o: OpcoesLoja): Loja {
       listas.append(renovacao);
     }
     const estoque = el('ul', 'lista-itens estoque-loja');
+    const busca = el('input','buscar-banca');
+    busca.type='search';
+    busca.value=consulta;
+    busca.dataset.chave='busca-banca';
+    busca.placeholder='Nome, família, escola, raridade, nível, receita ou preço';
+    busca.setAttribute('aria-label',busca.placeholder);
+    const filtrar = ()=>{
+      consulta=busca.value;
+      const texto = (s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      for(const li of estoque.querySelectorAll<HTMLElement>('[data-busca]')){
+        const alvo=texto(li.dataset.busca ?? '');
+        li.hidden=!texto(busca.value.trim()).split(/\s+/).every(p=>alvo.includes(p));
+      }
+    };
+    busca.oninput=filtrar;
+    listas.append(busca);
     if (o.chamarCargueiro) {
       const chamar = o.chamarCargueiro;
       estoque.append(ofertaCargueiro(ctx, bolsa, () => { modal.fechar(); chamar(); }, true));
     }
     const vitrine = new Set(vitrineDaLoja(o.estado(), o.ctx, loja));
     const catalogo = new Set(catalogoDaLoja(o.estado(),o.ctx,loja));
+    if (loja.ref==='noturno') listas.prepend(el('p','detalhe-item','Sobretaxa noturna de '+String(ctx.balance.mundo.vilaNoite.sobretaxa.pct)+'% incluída nos preços.'));
     if (loja.ref === 'errante') listas.prepend(el('p','detalhe-item','O ambulante só compra materiais raros ou superiores. As vendas são finais e ficam na banca por até 3 minutos.'));
     const ofertas = ofertasDoMundo(o.estado(), o.ctx, loja);
     // Marco 17: o preço já com o desconto do Carisma.
@@ -184,14 +208,27 @@ export function criarLoja(o: OpcoesLoja): Loja {
       // Marco 53 (D-203): à noite, o vendedor da noite e o andarilho cobram mais (o relógio do cliente, como no aviso).
       const preco = precoDoItem(item, j, o.ctx, fatorDaOferta(loja,item.id,fatorDaNoite(o.ctx, loja, o.ctx.fase.exterior ? horaDoMundo(agoraDoMundo(), o.ctx.balance.mundo.ciclo).noite : 0)));
       const saldo = saldoLoja(loja,item,o.estado().tick,catalogo.has(item.id));
+      if (loja.ref==='errante') {
+        const margem=Math.round(fatorDaOferta(loja,item.id,1)*100)-100;
+        rotulo+=' · '+(margem>0?'+':'')+String(margem)+'%';
+      }
       if (Number.isFinite(saldo)) rotulo += saldo ? ' · Restam ' + String(saldo) : ' · Esgotado';
-      return linha(item, rotulo, 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: !saldo || bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
+      const oferta=linha(item, rotulo, 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: !saldo || bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
+      oferta.dataset.preco=String(preco);
+      return oferta;
     };
     for (const id of estoqueDaLoja(o.estado(), o.ctx, loja)) {
       const item = itens.get(id);
       if (!item || vitrine.has(id)) continue;
-      estoque.append(linhaDeCompra(item, ofertas.includes(id) ? `${item.nome} · ${t('loja.ofertaTemporaria')}` : item.nome));
+      const familia = item.arma && ctx.conteudo.armas.familias.get(item.arma);
+      const origem = familia ? familiasEmPortugues[familia] : item.ensina ? escolaDe(item) : '';
+      const receita=item.pocaoEnsinada ? (conheceReceita(bolsa,item.pocaoEnsinada)?'Receita conhecida':'Receita nova') : '';
+      const rotulo = [item.nome,origem,receita,ofertas.includes(id)?t('loja.ofertaTemporaria'):'',!catalogo.has(id)?'Revenda':''].filter(Boolean).join(' · ');
+      const linhaItem = linhaDeCompra(item,rotulo);
+      linhaItem.dataset.busca = [rotulo,item.raridade,item.tipo,'nv '+String(item.nivelMinimo),linhaItem.dataset.preco,'ouro'].join(' ');
+      estoque.append(linhaItem);
     }
+    filtrar();
     listas.append(estoque);
     if (vitrine.size > 0) desenharVitrine([...vitrine].map((id) => itens.get(id)).filter((i): i is Item => !!i), linhaDeCompra);
 
@@ -204,6 +241,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
       const lista: unknown = JSON.parse(lerOpcao(chaveProtecao) ?? '[]');
       if (Array.isArray(lista)) protegidos = lista.filter((id): id is string => typeof id === 'string');
     } catch { /* Sem preferências salvas. */ }
+    servicosDaLoja(o,bolsa,loja,listas,protegidos);
     for (const entrada of bolsa.mochila) {
       const idProtegido = entrada.itemId + (entrada.ref ? '/' + entrada.ref : '');
       const protegido = protegidos.includes(idProtegido);
@@ -230,6 +268,11 @@ export function criarLoja(o: OpcoesLoja): Loja {
           desenhar(j, loja);
         };
         oferta.append(trava);
+      }
+      const sucata = item && recuperacao(item,bolsa);
+      if(sucata && !protegido && !entrada.ref && ferreiroAberto(o.estado(),j)) {
+        const texto = 'Desmontar · '+String(sucata.qtd)+' minério de ferro · sobra '+String(sucata.resto)+'%';
+        oferta.append(confirmarServico(texto,()=>{emitir({t:'servicoLoja',servico:'desmontar',alvo:entrada.invId,insumos:[entrada.itemId]});}));
       }
       mochila.append(oferta);
     }

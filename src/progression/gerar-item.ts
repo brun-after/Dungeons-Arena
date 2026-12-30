@@ -1,3 +1,4 @@
+import { iniciais } from './viagem';
 import { pecaDaForja, pecaInscrita } from './obras-forja';
 // Equipamento gerado por semente (marco 17, 15/10/2026, D-063): o item nasce do id — `gi_<base>_<nível>_<raridade>_<semente>`
 // — como as habilidades geradas (D-057). O catálogo resolve esses ids sob demanda (`CatalogoDeItens`), então mochila,
@@ -205,6 +206,19 @@ export class CatalogoDeItens extends Map<string, Item> {
   override get(id: string): Item | undefined {
     const fixo = super.get(id);
     if (fixo) return fixo;
+    if (id.startsWith('vinc_')) {
+      const original = id.slice(5);
+      const base = original.startsWith('ib_') ? this.get(original) : super.get(original);
+      if (base && (base.tipo==='equipamento'||base.ensina)) return {
+        ...base,id,nome:base.nome+' · Vinculado',dropavel:false,valorBase:0,
+      };
+      return undefined;
+    }
+    if (id.startsWith('viagem_') && iniciais.includes(id.slice(7))) {
+      const base = super.get(id.slice(7));
+      if (base) return { ...base, id, nome: base.nome + ' · Viagem', valorBase: 0, dropavel: false,
+        descricao: 'Reserva vinculada. Pode guardar ou trocar. Ao retirar a substituta, a reserva volta se não estiver na mochila. ' + base.descricao };
+    }
     if (id.startsWith('obra_') || id.startsWith('sig_')) {
       const pronta = this.gerados.get(id);
       if (pronta) return pronta;
