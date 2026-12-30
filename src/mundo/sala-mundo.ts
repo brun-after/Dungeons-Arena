@@ -500,11 +500,12 @@ export class SalaMundo extends SalaDeSaidas {
       const dono = donoDoAcampamento({ ref });
       this.caixaSelecionada.set(e.id, { dono, objetoId });
       const b = this.balcao(s, e, p), acesso = this.acessoCaixa(e);
-      if (b && acesso) this.avisarCaixa(s, b, acesso, tipo === 'fogueira' ? 'magias' : 'fila');
+      if (b && acesso && (tipo !== 'fogueira' || acesso.gere)) this.avisarCaixa(s, b, acesso, tipo === 'fogueira' ? 'magias' : 'fila');
       else {
         const fogo = tipo === 'fogueira' && this.estado.objetos.find(o => o.objetoId === objetoId && o.valor > this.estado.tick);
-        if (fogo) acenderTocha(this.estado, this.ctx, e, fogo, this.eventosDoTick);
-        else this.avisar(s, { tipo: 'recusa', motivo: this.motivoDaCaixa(e) });
+        if (fogo) {
+          if (acenderTocha(this.estado, this.ctx, e, fogo, this.eventosDoTick, { ficha: p.ficha, agora: this.opcoesMundo.agora() }) === 'tocha_dia') this.avisar(s, { tipo: 'recusa', motivo: 'tocha_dia' });
+        } else this.avisar(s, { tipo: 'recusa', motivo: this.motivoDaCaixa(e) });
       }
     } else if (tipo === 'portal_temporario') {
       if(ref===REF_SINO)this.acaoSino(s,p,{a:'sino',op:'portal'});

@@ -205,7 +205,7 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
     // Uma criatura anterior pode ter apagado o fogo neste mesmo pulso.
     const aceso = fogoAceso(fogo, estado.tick);
     if (d > (aceso ? raioAceso : raioApagado) || (!jogador && !monstroDoErmo(e, ctx))) continue;
-    const magia = aceso ? fogo.magiaFogueira : undefined;
+    const magia = aceso && e.arquetipo !== 'boss' ? fogo.magiaFogueira : undefined;
     const enfraquece = !jogador && magia === 'enfraquecer' && d <= ALCANCE_DA_FOGUEIRA;
     if (enfraquece) {
       aplicarEfeito(estado, ctx, e, construirEfeito('definhando', { duracaoMs: 1100, pct: regras.fraquezaPct }),

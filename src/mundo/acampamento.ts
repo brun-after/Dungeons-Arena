@@ -3,7 +3,7 @@ import { portadores } from '../entities/luzes-do-lugar';
 import { vizinhosDe } from '../entities/vizinhanca';
 import { planejarCaminho } from '../world/movimento';
 import { ALCANCE_DA_FOGUEIRA } from './repulsao-fogueira';
-import { revelarNaFogueira, magiaDaTocha, monstroDoErmo } from './magias-fogueira';
+import { revelarNaFogueira, magiaAtivaDaTocha, monstroDoErmo } from './magias-fogueira';
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
@@ -79,14 +79,15 @@ export function processarAcampamentos(estado: EstadoJogo, ctx: ContextoSimulacao
   if (!ctx.modo.acampamento) return;
   const regras = ctx.balance.mundo.acampamento.magias;
   for (const p of portadores(estado)) {
-    const magia = magiaDaTocha(p, estado.tick);
+    const magia = magiaAtivaDaTocha(estado, ctx, p);
     if (!magia || magia === 'afastar' || (magia !== 'revelar' && estado.tick % ticksDe(1000))) continue;
     const raio = magia === 'atrair' ? regras.raioAtracao : magia === 'revelar' ? regras.raioRevelacao : ALCANCE_DA_FOGUEIRA;
     for (const e of vizinhosDe(estado, p.x, p.y, raio)) {
-      if (!vivo(e) || Math.hypot(e.px - p.px, e.py - p.py) > raio || !monstroDoErmo(e, ctx)) continue;
+      if (!vivo(e) || e.arquetipo === 'boss' || Math.hypot(e.px - p.px, e.py - p.py) > raio || !monstroDoErmo(e, ctx)) continue;
       if (magia === 'revelar') e.invisivelAteTick = Math.min(estado.tick, e.invisivelAteTick);
       if (magia === 'atrair' && !e.ia?.alvoId) planejarCaminho(e, p, ctx, estado.tick, []);
-      if (magia === 'enfraquecer') aplicarEfeito(estado, ctx, e, construirEfeito('definhando', { duracaoMs: 1100, pct: regras.fraquezaPct }),
+      // Definhamento já renova por tipo. Só o primeiro portador aplica o pulso.
+      if (magia === 'enfraquecer' && !e.efeitos.some(f => f.tipo === 'definhando' && f.inicioTick === estado.tick)) aplicarEfeito(estado, ctx, e, construirEfeito('definhando', { duracaoMs: 1100, pct: regras.fraquezaPct }),
         { id: 'tocha:' + p.id, x: p.x, y: p.y }, null, saida, false);
     }
   }
@@ -135,7 +136,7 @@ export function conferirAcampamentos(
   const tick = estado.tick;
   for (const e of estado.entidades) {
     if (!naZona(e) || !vivo(e) || e.controlador === 'ia' || e.arquetipo !== 'jogador') continue;
-    if (noite && magiaDaTocha(e, tick) === 'atrair') {
+    if (noite && magiaAtivaDaTocha(estado, ctx, e) === 'atrair') {
       const rng = criarRng(hashTexto(`${e.id}/tocha/${tick}`));
       if (aleatorio(rng) * 6000 < a.atraiChancePorMinPct * a.magias.atracaoMult) nascerPerto(e, a.atraiDistancia[0], a.magias.raioAtracao, `tocha:${e.id}:${tick}`);
     }

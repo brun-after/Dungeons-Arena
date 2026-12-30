@@ -13,6 +13,9 @@ import { rendimentoDaFonte } from '../modos/regras-por-zona';
 
 import { ehDeAcampamento } from '../world/fogo-aceso';
 import { pvpEm } from '../modos/regras-por-zona';
+import { chefePertoDaTocha } from './magias-fogueira';
+import { duracaoDoCiclo, horaDoMundo } from './ciclo';
+import type { FichaDoMundo } from './ficha-mundo';
 import { apagadaDeAcampamento } from './acampamento';
 
 import type { ContextoSimulacao } from '../core/contexto';
@@ -90,15 +93,22 @@ export function chaveDoDono(e: Entidade): string {
   return e.bolsa?.personagemId || e.id;
 }
 
-export const DURACAO_TOCHA_MAGICA = 120_000;
+type RegistroTocha = { ficha: Pick<FichaDoMundo, 'tochaMagicaLivreEm'>; agora: number };
 
-export function acenderTocha(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, fogo: ObjetoNoMundo, saida: EventoSimulacao[]): MotivoItem | null {
+export function acenderTocha(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, fogo: ObjetoNoMundo, saida: EventoSimulacao[], registro?: RegistroTocha): MotivoItem | null {
+  const ciclo = ctx.balance.mundo.ciclo;
+  if (registro ? horaDoMundo(registro.agora, ciclo).fase === 'dia' : ctx.modo.dia) return 'tocha_dia';
   if (apagadaDeAcampamento(fogo, estado.tick)) return 'fogo_apagado';
   const item = ctx.conteudo.itens.get(ITEM_TOCHA);
   if (!item) return 'nao_encontrado';
+  const magia = registro && registro.agora >= (registro.ficha.tochaMagicaLivreEm ?? 0) &&
+    fogo.magiaFogueira && !chefePertoDaTocha(estado, ctx, e) ? fogo.magiaFogueira : undefined;
   for (const ef of item.efeitos) {
-    const efeito = ef.tipo === 'tocha' && fogo.magiaFogueira ? { ...ef, ref: fogo.magiaFogueira, duracaoMs: DURACAO_TOCHA_MAGICA } : ef;
+    const efeito = ef.tipo === 'tocha' && magia ? { ...ef, ref: magia } : ef;
     aplicarEfeito(estado, ctx, e, efeito, { id: e.id, x: e.x, y: e.y }, null, saida);
+  }
+  if (registro && magia && e.efeitos.some(f => f.tipo === 'tocha' && f.ref === magia && f.inicioTick === estado.tick)) {
+    registro.ficha.tochaMagicaLivreEm = registro.agora + 10 * duracaoDoCiclo(ciclo);
   }
   return null;
 }

@@ -13,7 +13,9 @@ import { lerLugar, montarLugar } from '../../src/mundo/lugares';
 import { MODO_MUNDO } from '../../src/mundo/sala-mundo';
 import { morteSemTumulo, recompensaDaNoite } from '../../src/mundo/noite';
 import { processarAcampamentos } from '../../src/mundo/acampamento';
-import { magiaDaTocha } from '../../src/mundo/magias-fogueira';
+import { duracaoDoCiclo } from '../../src/mundo/ciclo';
+import { usarItem } from '../../src/progression/inventario';
+import { magiaAtivaDaTocha, magiaDaTocha } from '../../src/mundo/magias-fogueira';
 import { novoObjeto } from '../../src/world/objeto-novo';
 import { acenderTocha, criarTumulo } from '../../src/mundo/objetos-mundo';
 import { alfaNoEscuro, revelarAgressor, visaoNoEscuro } from '../../src/ui/visao-no-escuro';
@@ -155,12 +157,12 @@ describe('a tocha à noite (D-178)', () => {
     }
   });
 
-  it.each(['revelar', 'atrair', 'afastar', 'enfraquecer'] as const)('a tocha leva %s por dois minutos, sem extensão por mana', magia => {
+  it.each(['revelar', 'atrair', 'afastar', 'enfraquecer'] as const)('a tocha leva %s por cinco minutos e só a luz se prolonga com mana', magia => {
     const { ctx, estado, eu, monstro, acender } = cena(1);
     const m = monstro('m', magia === 'atrair' ? 1 : 100, 6);
     const fogo = novoObjeto('f', 'fogueira', 50, 50, { ref: 'acampamento:p1', valor: 500, magiaFogueira: magia });
     acender();
-    expect(acenderTocha(estado, ctx, eu, fogo, [])).toBeNull();
+    expect(acenderTocha(estado, ctx, eu, fogo, [], { ficha: {}, agora: 0 })).toBeNull();
     expect(magiaDaTocha(eu)).toBe(magia);
     m.invisivelAteTick = 100;
     processarAcampamentos(estado, ctx, [], 0);
@@ -169,11 +171,80 @@ describe('a tocha à noite (D-178)', () => {
     if (magia === 'afastar') expect(reacaoAoFogo(estado, ctx, m, eu)).toBe('evita');
     if (magia === 'enfraquecer') expect(m.efeitos).toContainEqual(expect.objectContaining({ tipo: 'definhando', pct: ctx.balance.mundo.acampamento.magias.fraquezaPct }));
     const mana = eu.mana;
-    estado.tick = ticksDe(120000);
+    const chefe = monstro('chefe', 100, 30);
+    chefe.arquetipo = 'boss';
+    expect(magiaAtivaDaTocha(estado, ctx, eu)).toBeUndefined();
+    expect(reacaoAoFogo(estado, ctx, chefe, eu)).toBe('normal');
+    chefe.morto = true;
+    estado.tick = ticksDe(300000) - 1;
+    expect(magiaAtivaDaTocha(estado, ctx, eu)).toBe(magia);
+    estado.tick++;
     processarEfeitos(estado, ctx, []);
+    expect(temLuzPropria(eu)).toBe(true);
+    expect(magiaDaTocha(eu)).toBeUndefined();
+    expect(eu.mana).toBeLessThan(mana);
+    expect(fogo.magiaFogueira).toBe(magia);
+  });
+
+  it('recarga compartilhada entre fogueiras, sem renovar o encanto nem perder tempo perto de chefe antes de acender', () => {
+    const { ctx, estado, eu, monstro } = cena(1);
+    const chefe = monstro('chefe', 100, 2);
+    chefe.arquetipo = 'boss';
+    const fogo = novoObjeto('f', 'fogueira', 50, 50, { ref: 'acampamento:p1', valor: 99999, magiaFogueira: 'afastar' });
+    const ficha = { tochaMagicaLivreEm: 0 };
+    const acender = (agora: number) => acenderTocha(estado, ctx, eu, fogo, [], { ficha, agora });
+    acender(100);
+    expect(ficha.tochaMagicaLivreEm).toBe(0);
+    expect(magiaDaTocha(eu)).toBeUndefined();
+    chefe.morto = true;
+    acender(100);
+    const prazo = 100 + 10 * duracaoDoCiclo(ctx.balance.mundo.ciclo);
+    expect(ficha.tochaMagicaLivreEm).toBe(prazo);
+    estado.tick = ticksDe(200000);
+    fogo.magiaFogueira = 'atrair';
+    acender(200100);
+    expect(magiaDaTocha(eu)).toBe('afastar');
+    estado.tick = ticksDe(300000);
+    processarEfeitos(estado, ctx, []);
+    expect(magiaDaTocha(eu)).toBeUndefined();
+    expect(temLuzPropria(eu)).toBe(true);
+    acender(prazo - 1);
+    expect(magiaDaTocha(eu)).toBeUndefined();
+    acender(prazo);
+    expect(magiaDaTocha(eu)).toBe('atrair');
+  });
+
+  it('vários portadores só aplicam um Definhamento e a presença do chefe impede o pulso', () => {
+    const { ctx, estado, eu, monstro } = cena(1);
+    const outro = { ...eu, id: 'outro', efeitos: [] };
+    estado.entidades.push(outro);
+    const fogo = novoObjeto('f', 'fogueira', 50, 50, { ref: 'acampamento:p1', valor: 500, magiaFogueira: 'enfraquecer' });
+    for (const p of [eu, outro]) acenderTocha(estado, ctx, p, fogo, [], { ficha: {}, agora: 0 });
+    const alvo = monstro('m', 2, 3);
+    processarAcampamentos(estado, ctx, [], 0);
+    expect(alvo.efeitos).toMatchObject([{ tipo: 'definhando', acumulos: 1, pct: 30 }]);
+    const chefe = monstro('chefe', 100, 1);
+    chefe.arquetipo = 'boss';
+    estado.tick = ticksDe(1000);
+    processarEfeitos(estado, ctx, []);
+    processarAcampamentos(estado, ctx, [], 0);
+    expect(alvo.efeitos).toHaveLength(0);
+    expect(chefe.efeitos).toHaveLength(0);
+  });
+
+  it('dia apaga a tocha e impede o uso de poste e de item sem gastar mana nem estoque', () => {
+    const { ctx, estado, eu, acender } = cena(1);
+    acender();
+    const mana = eu.mana;
+    ctx.modo.dia = true;
+    processarEfeitos(estado, ctx, []);
+    expect(acenderTocha(estado, ctx, eu, novoObjeto('p', 'poste_tocha', 50, 50), [])).toBe('tocha_dia');
+    const item = { invId: 'tx', itemId: 'tocha', qtd: 2, ref: null };
+    eu.bolsa?.mochila.push(item);
+    usarItem(estado, eu, ctx, 'tx', []);
     expect(temLuzPropria(eu)).toBe(false);
     expect(eu.mana).toBe(mana);
-    expect(fogo.magiaFogueira).toBe(magia);
+    expect(item.qtd).toBe(2);
   });
 
   it('acabado o tempo, a tocha queima a mana e apaga quando ela acaba', () => {

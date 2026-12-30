@@ -25,7 +25,13 @@ export function apagarLuz(e: Entidade): boolean {
 export function sustentarLuzComMana(ctx: ContextoSimulacao, e: Entidade, tick: number): void {
   const t = ctx.balance.mundo.tocha;
   for (const f of e.efeitos) {
-    if (f.ateTick > tick || (f.tipo === 'tocha' && f.ref) || !REGISTRO_EFEITOS[f.tipo].ilumina) continue;
+    if (!REGISTRO_EFEITOS[f.tipo].ilumina) continue;
+    if (f.tipo === 'tocha') {
+      if (ctx.modo.dia) { f.ateTick = tick; continue; }
+      // Reabastecer a chama ou gastar mana só sustenta a luz comum.
+      if (f.ref && tick >= (f.magiaTochaAteTick ?? f.ateTick)) f.ref = null;
+    }
+    if (f.ateTick > tick) continue;
     const custo = Math.max(t.manaMin, Math.ceil((e.manaMax * t.manaPct) / 100));
     if (e.mana < custo) continue;
     e.mana -= custo;

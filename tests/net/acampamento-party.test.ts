@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { criarInimigo } from '../../src/entities/fabrica';
-import { diaDoCiclo } from '../../src/mundo/ciclo';
+import { diaDoCiclo, duracaoDoCiclo } from '../../src/mundo/ciclo';
 import { aplicarPatch } from '../../src/arena/patches';
 import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
@@ -25,8 +25,8 @@ function obter<T>(v: T | undefined | null, nome: string): T {
 
 const REINO: Reino = obter(CONTEUDO.reinos.get('reino_central'), 'reino');
 
-function montar(acampados = new Map<string, RegistroDeAcampamentos>(), amigos = [] as { id: string; nome: string }[]) {
-  const s = new SalaMundo(REINO, obter(lerLugar(REINO, 'regiao:campos_do_oeste'), 'campos'), CONTEUDO, { amigos: () => amigos, semente: 9, agora: () => 1_000_000, acampados });
+function montar(acampados = new Map<string, RegistroDeAcampamentos>(), amigos = [] as { id: string; nome: string }[], agora = () => 1_000_000) {
+  const s = new SalaMundo(REINO, obter(lerLugar(REINO, 'regiao:campos_do_oeste'), 'campos'), CONTEUDO, { amigos: () => amigos, semente: 9, agora, acampados });
   s.restaurarAcampamentosDaSala();
   const entrar = (identidade: string, nome: string, id: string, classe = 'mago', salva?: FichaDoMundo) => {
     const f: FichaDoMundo = salva ?? obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, classe, nome, id), 'ficha');
@@ -178,7 +178,8 @@ describe('acampamento da party', () => {
   });
 
   it('a fogueira consome uma madeira por magia, respeita a gestão e não cobra por recusas', () => {
-    const { s, entrar, acampar, doAcampamento } = montar();
+    let momento = 1_000_000;
+    const { s, entrar, acampar, doAcampamento } = montar(undefined, [], () => momento);
     const dona = entrar('u1', 'Dona', 'p1'), gestora = entrar('u2', 'Lia', 'p2');
     acampar(dona, 0);
     s.definirGrupo('u1', 'g');
@@ -209,18 +210,31 @@ describe('acampamento da party', () => {
     expect(fogo.magiaFogueira).toBe('afastar');
     dona.acao({ a: 'manter', recurso: 'tocha' });
     const tocha = () => dona.e().efeitos.find(f => f.tipo === 'tocha');
+    expect(tocha()).toBeUndefined();
+    expect(dona.avisos().at(-1)).toMatchObject({ motivo: 'tocha_dia' });
+    expect(dona.f.tochaMagicaLivreEm ?? 0).toBe(0);
+    momento = 1_900_000;
+    s.tick(DT_MS);
+    dona.acao({ a: 'manter', recurso: 'tocha' });
     expect(tocha()?.ref).toBe('afastar');
-    expect((tocha()?.ateTick ?? 0) - s.estado.tick).toBe(Math.ceil(120000 / DT_MS));
+    expect((tocha()?.ateTick ?? 0) - s.estado.tick).toBe(Math.ceil(300000 / DT_MS));
+    const prazo = momento + 10 * duracaoDoCiclo(s.ctx.balance.mundo.ciclo);
+    expect(lerFichaDoMundo(JSON.parse(JSON.stringify(dona.f)), REINO)?.tochaMagicaLivreEm).toBe(prazo);
     dona.cmd({ t: 'apagarTocha', soMagia: true });
     for (let i = 0; i < 4; i++) s.tick(DT_MS);
     expect(tocha()?.ref).toBeNull();
     dona.cmd({ t: 'apagarTocha' });
     for (let i = 0; i < 4; i++) s.tick(DT_MS);
     expect(tocha()).toBeUndefined();
+    dona.acao({ a: 'manter', recurso: 'tocha' });
+    expect(tocha()?.ref).toBeNull();
+    expect(dona.f.tochaMagicaLivreEm).toBe(prazo);
     expect(fogo.magiaFogueira).toBe('afastar');
     const lunar = { invId: 'lunar', itemId: 'madeira_lunar', ref: null, qtd: 2 };
     obter(gestora.e().bolsa, 'bolsa').mochila.push(lunar);
     gestora.interagir(totem);
+    expect(gestora.e().efeitos.find(f => f.tipo === 'tocha')?.ref).toBe('afastar');
+    expect(gestora.f.tochaMagicaLivreEm).toBe(prazo);
     gestora.acao({ a: 'manter', recurso: 'revelar' });
     expect(lunar.qtd).toBe(2);
     dona.acao({ a: 'acampamento', op: 'acesso', nome: 'Lia', nivel: 'gestao' });

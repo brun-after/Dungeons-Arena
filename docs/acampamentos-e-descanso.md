@@ -14,7 +14,9 @@ Dentro do círculo, **Gerenciar acampamento** abre a fila de proteção, as insc
 
 A Fortaleza e as nove barreiras elementais bloqueiam invasores e projéteis de qualquer nível. Cada selo tem 60 de resistência mais os reforços. Os elementais atacam até seis células e aplicam uma aura do mesmo elemento. O dano base é 8 contra monstros e 16 em retaliação PvP.
 
-A tocha acesa em fogo encantado leva a cor e a magia por dois minutos, sem prorrogação por mana. Repulsão usa verde, Definhamento violeta, Luz lunar azul e Chamado vermelho. Em **Início**, use **Cessar magia da tocha** para manter a luz ou **Apagar tocha** para encerrar ambos. Uma tocha comum dura cinco minutos antes de consumir mana.
+Tochas funcionam no entardecer, à noite e ao amanhecer. Apagam quando começa o dia. A tocha acesa em fogo encantado leva a cor e a magia pelos cinco minutos iniciais. Renovar a chama ou gastar mana prolonga apenas a luz. Cada personagem pode receber uma magia a cada dez dias do Mundo, mesmo trocando de fogueira ou reconectando. Durante a recarga é possível acender a tocha comum.
+
+Chefes são imunes. A até 30 células de um chefe vivo, a magia da tocha fica suspensa, o prazo continua correndo e acender uma tocha comum não inicia recarga. Definhamento de várias tochas e fogueiras não se acumula. Repulsão usa verde, Definhamento violeta, Luz lunar azul e Chamado vermelho. Em **Início**, use **Cessar magia da tocha** para manter a luz ou **Apagar tocha** para encerrar ambos. Uma tocha comum dura cinco minutos antes de consumir mana.
 
 O mapa, a viagem e o nascimento distinguem acampamentos de donos diferentes na mesma região. As permissões são conferidas novamente no servidor ao usar o destino. O tempo dos selos corresponde à duração restante de toda a fila. Um ataque pode quebrar a defesa antes desse prazo.
 

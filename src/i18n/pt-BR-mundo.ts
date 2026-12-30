@@ -234,6 +234,7 @@ export const textosMundo = {
   'mundo.recusa.destino_invalido': 'Não dá para viajar daqui para lá.',
   'mundo.recusa.masmorra_em_recarga': 'A recompensa desta dungeon ainda não voltou para você.',
   'mundo.recusa.sem_chamado': 'Você precisa de 1 Pedra do Chamado na mochila para mover seu acampamento.',
+  'mundo.recusa.tocha_dia': 'A tocha só funciona no entardecer, à noite e ao amanhecer.',
   'mundo.recusa.acampamento_combate': 'Saia de combate para montar ou mover o acampamento.',
   'mundo.recusa.mesmo_lugar': 'Você já está aqui.',
   'mundo.recusa.longe': 'Chegue mais perto.',

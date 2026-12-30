@@ -53,6 +53,7 @@ export interface TrilhaDeClasse {
   degraus: number;
 }
 export interface EfeitoAtivo {
+  magiaTochaAteTick?: number;
   /** Somente o dano já resolvido que o Círculo rúnico ainda vai entregar. */
   marcaRunica?: import('../combat/circulo-runico').MarcaRunica;
   /** Célula na última pulsação do sangramento da armadilha. */

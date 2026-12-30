@@ -250,6 +250,7 @@ export abstract class SalaDeDesafios extends SalaDeAcampamentos {
           const regiao = this.regiaoDe(campo.jogadores[0]);
           if (regiao) campo.conferirNoite(this.ctx, regiao, this.opcoesMundo.agora());
         }
+        campo.ctx.modo.dia = this.ctx.modo.dia ?? false;
         campo.tick(comandos.filter(c => ids.has(c.entidadeId)), dtMs);
         // Derrotas no campo não disparam a tela de renascimento do Mundo.
         const eventos = campo.eventos.filter(ev => ev.t !== 'morreu' || !ids.has(ev.id));

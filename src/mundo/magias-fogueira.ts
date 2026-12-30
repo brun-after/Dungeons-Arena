@@ -1,5 +1,6 @@
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
-import type { Entidade } from '../entities/entidade';
+import { vivo, type Entidade } from '../entities/entidade';
+import { chefesDe } from '../entities/luzes-do-lugar';
 import { vizinhosDe } from '../entities/vizinhanca';
 import { relacao } from '../modos/relacao';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -26,7 +27,7 @@ export function monstroDoErmo(e: Entidade, ctx: ContextoSimulacao): boolean {
 }
 
 export function naLuzLunar(e: Entidade, fogo: ObjetoNoMundo, ctx: ContextoSimulacao): boolean {
-  return fogo.magiaFogueira === 'revelar' && Math.hypot(e.px - fogo.x, e.py - fogo.y) <= ctx.balance.mundo.acampamento.magias.raioRevelacao &&
+  return e.arquetipo !== 'boss' && fogo.magiaFogueira === 'revelar' && Math.hypot(e.px - fogo.x, e.py - fogo.y) <= ctx.balance.mundo.acampamento.magias.raioRevelacao &&
     monstroDoErmo(e, ctx);
 }
 
@@ -39,8 +40,19 @@ export function revelarNaFogueira(estado: EstadoJogo, ctx: ContextoSimulacao, fo
 }
 
 export function magiaDaTocha(e: Entidade, tick = 0): MagiaDaFogueira | undefined {
-  const magia = e.efeitos.find(f => f.tipo === 'tocha' && f.ateTick > tick)?.ref;
+  const tocha = e.efeitos.find(f => f.tipo === 'tocha' && f.ateTick > tick);
+  const magia = tocha && (tocha.magiaTochaAteTick ?? tocha.ateTick) > tick ? tocha.ref : null;
   return ehMagiaDaFogueira(magia) ? magia : undefined;
+}
+
+export function chefePertoDaTocha(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): boolean {
+  const raio = ctx.balance.mundo.acampamento.magias.raioAtracao;
+  return chefesDe(estado).some(c => vivo(c) && Math.hypot(c.px - e.px, c.py - e.py) <= raio);
+}
+
+export function magiaAtivaDaTocha(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): MagiaDaFogueira | undefined {
+  const magia = magiaDaTocha(e, estado.tick);
+  return magia && !ctx.modo.dia && !chefePertoDaTocha(estado, ctx, e) ? magia : undefined;
 }
 
 export function corDaTocha(e: Entidade): number | undefined {

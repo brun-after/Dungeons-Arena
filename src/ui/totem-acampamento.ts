@@ -12,7 +12,8 @@ import type { AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import { ALCANCE_DA_FOGUEIRA } from '../mundo/repulsao-fogueira';
 import { ehMagiaDaFogueira, MAGIAS_DA_FOGUEIRA } from '../mundo/magias-fogueira';
-import { duracaoDoCiclo } from '../mundo/ciclo';
+import { agoraDoMundo } from './hora-do-mundo';
+import { duracaoDoCiclo, horaDoMundo } from '../mundo/ciclo';
 import { criarJogador } from '../entities/fabrica';
 import { PRESETS_QUALIDADE } from '../render/qualidade';
 import { janelaDeTreino } from './treino/janela';
@@ -123,7 +124,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     if (recurso) o.enviar({ a: 'manter', recurso });
   });
   const nivel = (gestao.nivelFogueira ?? 1).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-  const tocha = botao(gestao.magiaFogueira ? 'Acender tocha mágica · 2 min' : 'Acender tocha · 5 min', () => {
+  const tocha = botao('', () => {
     o.enviar({ a: 'manter', recurso: 'tocha' });
     o.fechar?.();
   });
@@ -302,6 +303,13 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     const usado = vivo?.usado ?? (gestao.fogoMs > 0 || opcoes.some((op) => op.chave === 'recolher'));
     botaoFogo.hidden = restante > 0;
     tocha.hidden = restante <= 0;
+    const recarga = (gestao.recargaTochaMs ?? 0) - passou;
+    const motivo = recarga > 0 ? 'magia em ' + duracaoLegivel(recarga) : gestao.chefePerto ? 'chefe próximo' : '';
+    tocha.disabled = horaDoMundo(agoraDoMundo(), o.ctx.balance.mundo.ciclo).fase === 'dia';
+    tocha.textContent = tocha.disabled ? 'Tocha disponível ao entardecer'
+      : !gestao.magiaFogueira ? 'Acender tocha · 5 min'
+      : motivo ? 'Acender tocha comum · ' + motivo : 'Acender tocha mágica · 5 min';
+    tocha.title = 'A magia recarrega em 10 dias do Mundo. Renovar a chama prolonga só a luz. Chefes próximos suspendem a magia.';
     botaoFogo.dataset.recurso = usado ? 'recolher' : 'acender';
     botaoFogo.textContent = usado ? t('totem.recolher') : t('totem.acender', { lenha: o.ctx.balance.mundo.acampamento.lenhaPorNoite });
     for (const { span, s } of relogios) {

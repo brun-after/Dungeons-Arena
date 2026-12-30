@@ -95,6 +95,7 @@ export type MotivoItem =
   | 'sem_espaco_no_chao'
   /** Marco 44 (D-178): a lenha só monta fogueira no ermo; a fogueira apagada pede a tocha acesa (ou uma skill de fogo). */
   | 'sem_acampamento'
+  | 'tocha_dia'
   | 'fogo_apagado';
 
 /** Marco 14: por que a habilidade não subiu de rank ou não foi para a barra. */

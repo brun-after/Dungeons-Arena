@@ -61,6 +61,7 @@ export interface FichaDoMundo {
   recargas: Record<string, number>;
   /** Hora (ms) em que o portal volta a ficar livre para o personagem. */
   portalLivreEm: number;
+  tochaMagicaLivreEm?: number;
   /** Marco 30: o baú do banco (os mesmos itens da mochila, com o próprio invId) e o ouro guardado. */
   bauResgate?: { itens: ItemNaMochila[]; ouro: number; origens: string[] };
   banco: { itens: ItemNaMochila[]; ouro: number };
@@ -249,6 +250,7 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
     descobertas: [...new Set([`regiao:${reino.inicio}`, ...descobertas])],
     masmorrasVisitadas: reino.masmorras.filter(m => visitas.has(m.id) || inteiroNaoNegativo(mortes[m.id]) > 0).map(m => m.id),
     recargas,
+    tochaMagicaLivreEm: inteiroNaoNegativo(v.tochaMagicaLivreEm),
     portalLivreEm: typeof v.portalLivreEm === 'number' && Number.isFinite(v.portalLivreEm) ? v.portalLivreEm : 0,
     ...(ehObjeto(v.bauResgate) && { bauResgate: { itens: lerItens(v.bauResgate.itens, Infinity), ouro: inteiroNaoNegativo(v.bauResgate.ouro),
       origens: Array.isArray(v.bauResgate.origens) ? v.bauResgate.origens.filter((x): x is string => typeof x === 'string') : [] } }),

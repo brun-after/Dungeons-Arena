@@ -17,6 +17,10 @@ interface Guardada<T> {
 
 const FOGOS = new WeakMap<readonly ObjetoNoMundo[], Guardada<ObjetoNoMundo>>();
 const FOGUEIRAS = new WeakMap<readonly ObjetoNoMundo[], Guardada<ObjetoNoMundo>>();
+const CHEFES = new WeakMap<readonly Entidade[], Guardada<Entidade>>();
+export const chefesDe = (estado: EstadoJogo): readonly Entidade[] =>
+  guardar(CHEFES, estado.entidades, estado.tick, e => e.arquetipo === 'boss');
+
 const PORTADORES = new WeakMap<readonly Entidade[], Guardada<Entidade>>();
 export const portadores = (estado: EstadoJogo): readonly Entidade[] =>
   guardar(PORTADORES, estado.entidades, estado.tick, e => e.controlador !== 'ia' && !e.morto);

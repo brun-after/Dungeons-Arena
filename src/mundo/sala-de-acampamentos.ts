@@ -17,12 +17,12 @@ import { depositarNoBanco } from './banco';
 import { destinarDropDoSelo, largarDropDoSelo } from './loot-de-selo';
 import { bloqueada, CORES } from './barracas';
 import { rodadaDaPedra } from './calendario-vilas';
-import { duracaoDoCiclo } from './ciclo';
+import { duracaoDoCiclo, horaDoMundo } from './ciclo';
 import { Cargueiros } from './cargueiro';
 import { enviarPeloEntregador, enviarRemessa, soltarLobos } from './entregador';
 import { animarMudanca, ritualAcampamento } from './chamado';
 import { SELOS, aliadoDoEscudo, gastarMaterial, noRaioDaFogueira, gastarDoAcampamento, manterDefesa, mexerNaFila, seloAtual } from './selos';
-import { ehMagiaDaFogueira, MAGIAS_DA_FOGUEIRA } from './magias-fogueira';
+import { chefePertoDaTocha, ehMagiaDaFogueira, MAGIAS_DA_FOGUEIRA } from './magias-fogueira';
 import { fogoAceso } from '../world/fogo-aceso';
 import { pode, raioDoAcampamento } from './acampamento-party';
 import { pararMovimento } from '../world/movimento';
@@ -67,6 +67,10 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     this.proximoCheckpoint = ticksDe(ctx.balance.mundo.checkpointS * 1000);
     this.acampados = opcoesMundo.acampados ?? new Map<string, RegistroDeAcampamentos>();
     this.cargueiros = new Cargueiros(this.acampados, (e, a, dono) => this.permissaoDeCaixa(e, a, dono, false), opcoesMundo.gravarAcampamentosAusentes);
+  }
+  override tick(dtMs: number): void {
+    this.ctx.modo.dia = horaDoMundo(this.opcoesMundo.agora(), this.ctx.balance.mundo.ciclo).fase === 'dia';
+    super.tick(dtMs);
   }
   protected restaurarDoJogador(ficha: FichaDoMundo, e: Entidade, identidade: string): void {
     const dono = chaveDoDono(e), anterior = this.acampados.get(dono);
@@ -142,7 +146,8 @@ export abstract class SalaDeAcampamentos extends SalaArena {
           if (!fogo) break;
           const eventos: EventoSimulacao[] = [];
           if (acao.recurso === 'tocha') {
-            if (a.acesoAteMs <= b.agora || acenderTocha(this.estado, this.ctx, e, fogo, eventos)) this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' });
+            const erro = a.acesoAteMs <= b.agora || acenderTocha(this.estado, this.ctx, e, fogo, eventos, b);
+            if (erro) this.avisar(s, { tipo: 'recusa', motivo: erro === 'tocha_dia' ? erro : 'destino_invalido' });
             else this.transmitirEventos(eventos);
             break;
           }
@@ -489,6 +494,8 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     const aviso = avisoDaCaixa(b, acesso);
     if (aviso.tipo === 'banco' && aviso.gestao) {
       if (abrirEm) aviso.gestao.abrirEm = abrirEm;
+      aviso.gestao.recargaTochaMs = Math.max(0, (b.ficha.tochaMagicaLivreEm ?? 0) - b.agora);
+      aviso.gestao.chefePerto = chefePertoDaTocha(this.estado, this.ctx, b.e);
       const party = partyNoTotem(this.salaDaParty(), acesso.dono, acesso.a, chaveDoDono(b.e), this.convitesDeMescla);
       if (party) aviso.gestao.party = party;
     }

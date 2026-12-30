@@ -2,7 +2,7 @@
 import { fogueirasDe, haFogoPerto, portadores } from './luzes-do-lugar';
 import { vizinhosDe } from './vizinhanca';
 import { fogoAceso } from '../world/fogo-aceso';
-import { naLuzLunar, magiaDaTocha, monstroDoErmo } from '../mundo/magias-fogueira';
+import { naLuzLunar, magiaAtivaDaTocha, monstroDoErmo } from '../mundo/magias-fogueira';
 import { ninhoDe } from '../world/ninhos';
 import { fatorDaNoite, percepcaoNoEscuro } from '../mundo/noite';
 import { temLuzPropria } from '../combat/luz-propria';
@@ -87,7 +87,7 @@ export function iluminado(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidad
   const r = ctx.balance.mundo.tocha.raioDoFogo;
   if (haFogoPerto(estado, e, r)) return true;
   for (const p of portadores(estado)) {
-    if (magiaDaTocha(p, estado.tick) === 'revelar' && Math.hypot(e.px - p.px, e.py - p.py) <= ctx.balance.mundo.acampamento.magias.raioRevelacao && monstroDoErmo(e, ctx)) return true;
+    if (e.arquetipo !== 'boss' && magiaAtivaDaTocha(estado, ctx, p) === 'revelar' && Math.hypot(e.px - p.px, e.py - p.py) <= ctx.balance.mundo.acampamento.magias.raioRevelacao && monstroDoErmo(e, ctx)) return true;
   }
   // A magia da fogueira que revela alcança mais longe que a luz dela.
   for (const o of fogueirasDe(estado)) if (o.magiaFogueira === 'revelar' && fogoAceso(o, estado.tick) && naLuzLunar(e, o, ctx)) return true;
@@ -102,8 +102,8 @@ export function iluminado(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidad
 export type ReacaoAoFogo = 'normal' | 'atraido' | 'cauteloso' | 'evita';
 
 export function reacaoAoFogo(estado: EstadoJogo, ctx: ContextoSimulacao, monstro: Entidade, alvo: Entidade): ReacaoAoFogo {
-  if (!ctx.fase.exterior || !temLuzPropria(alvo)) return 'normal';
-  const magia = magiaDaTocha(alvo, estado.tick);
+  if (monstro.arquetipo === 'boss' || !ctx.fase.exterior || !temLuzPropria(alvo)) return 'normal';
+  const magia = magiaAtivaDaTocha(estado, ctx, alvo);
   if (magia === 'atrair') return 'atraido';
   if (magia === 'afastar') return 'evita';
   if (monstro.nivel > alvo.nivel) return 'atraido';

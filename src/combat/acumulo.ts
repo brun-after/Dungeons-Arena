@@ -180,7 +180,10 @@ export function registrarEfeitoAtivo(
         break;
     }
     if (ef.tipo === 'tocha') {
-      ativo.ref = ef.ref;
+      if (ef.ref) {
+        ativo.ref = ef.ref;
+        ativo.magiaTochaAteTick = ateTick;
+      }
       ativo.inicioTick = tick;
       ativo.ateTick = ateTick;
     }
@@ -200,6 +203,7 @@ export function registrarEfeitoAtivo(
       proximoTick: def.periodico ? tick + intervalo : 0,
       interno: ef.interno ? { ...ef.interno } : null,
       ref: ef.ref,
+      ...(ef.tipo === 'tocha' && ef.ref && { magiaTochaAteTick: ateTick }),
       inicioTick: tick,
       acumulos: 1,
     };
