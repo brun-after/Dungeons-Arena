@@ -87,6 +87,26 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
 
   // Marco 44 (D-178): a caixa do acampamento traz o título, a defesa e a manutenção por cima.
   if (a.titulo) corpo.append(subtitulo(a.titulo));
+  const painel = a.mesclaBaus;
+  if (painel && !entrega) {
+    const detalhes = document.createElement('details');
+    const resumo = document.createElement('summary');
+    resumo.textContent = 'Baús individuais da mescla';
+    detalhes.append(resumo, paragrafo('Liberar meu baú permite retirar itens e ouro enquanto a mescla durar.'));
+    const agir = (op: 'abrirBau' | 'liberarBau' | 'fecharBau', chave: string) => {
+      estado.escolhido = null;
+      o.enviar({ a:'acampamento', op, chave });
+    };
+    detalhes.append(botao('Abrir meu baú', () => { agir('abrirBau', painel.meu); }));
+    for (const m of painel.membros) {
+      const linha = el('div', 'acoes-slot');
+      linha.append(botao((m.liberado ? 'Revogar acesso de ' : 'Liberar meu baú para ') + m.nome,
+        () => { agir(m.liberado ? 'fecharBau' : 'liberarBau', m.chave); }));
+      if (m.abrir) linha.append(botao('Abrir baú de ' + m.nome, () => { agir('abrirBau', m.chave); }));
+      detalhes.append(linha);
+    }
+    corpo.append(detalhes);
+  }
   if (a.defesa) corpo.append(paragrafo(a.defesa));
   if (a.opcoes?.length) {
     const acoes = el('div', 'acoes-cofre');

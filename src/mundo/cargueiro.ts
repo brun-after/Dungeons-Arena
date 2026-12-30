@@ -6,7 +6,7 @@ import { criarInimigo } from '../entities/fabrica';
 import { acampamentosValidos, slotsDaCaixa, transferirNaCaixa, type AcampamentoDaFicha, type CaixaAberta } from './acampamento-sala';
 import type { AcaoDoMundo } from './acoes';
 import type { AvisoDoMundo, BauDoCargueiro, MotivoDoMundo } from './avisos';
-import type { Balcao } from './balcao';
+import { avisoDoBanco, type Balcao } from './balcao';
 import { guardarNoBanco, slotsDoBanco, tirarDoBanco } from './banco';
 import { chaveDoDono } from './objetos-mundo';
 import type { RegistroDeAcampamentos } from './sala-mundo';
@@ -26,17 +26,16 @@ function depositos(b: Balcao, visita: Visita, acampados: ReadonlyMap<string, Reg
   function incluir(bau: Bau, nome: string, acesso?: CaixaAberta, registro?: RegistroDeAcampamentos) {
     const id = visita.chaves.get(bau) ?? String(visita.chaves.size);
     visita.chaves.set(bau, id);
-    const slots = acesso ? slotsDaCaixa(b, acesso) : slotsDoBanco(b.ctx.balance);
+    const slots = acesso ? slotsDaCaixa(b) : slotsDoBanco(b.ctx.balance);
     lista.push({ id, nome, slots, itens: bau.itens, bau, ...(acesso && { acesso }), ...(registro && { registro }) });
   }
   function acampamento(a: AcampamentoDaFicha, chave: string, registro?: RegistroDeAcampamentos) {
-    if (a.mesclado) return;
     const acesso = permissao(b.e, a, chave);
     if (!acesso) return;
     const regiao = b.reino.regioes.find(r => r.id === a.regiao)?.nome ?? a.regiao;
     const nome = registro ? regiao + ' · ' + registro.ficha.personagem.nome : regiao;
-    if (acesso.propria) incluir(a.caixa, nome, acesso, registro);
-    if (a.compartilhado) incluir(a.compartilhado.bau, nome + ' · Party', { ...acesso, compartilhada: true }, registro);
+    if (acesso.propria && acesso.a === a) incluir(a.caixa, nome, acesso, registro);
+
   }
   for (const a of acampamentosValidos({ ...b.ficha }, b.agora)) acampamento(a, dono);
   incluir(b.ficha.banco, 'Banco das vilas');
@@ -98,7 +97,20 @@ export class Cargueiros {
       if (!erro && destino?.registro) this.salvar?.(destino.registro);
     }
     const baus = lista.map(({ id, nome, itens, slots }) => ({ id, nome, itens, slots }));
-    b.avisar({ tipo: 'cargueiro', visita: visita.id, inicio: pedido.op === 'chamar', baus, mochila: bolsa.mochila, ouro: bolsa.ouro, ...(erro && { erro }) });
+    const r = b.ficha.bauResgate;
+    b.avisar({ tipo: 'cargueiro', ...(r && { bauResgate: { itens: r.itens, ouro: r.ouro } }), visita: visita.id, inicio: pedido.op === 'chamar', baus, mochila: bolsa.mochila, ouro: bolsa.ouro, ...(erro && { erro }) });
+  }
+
+  resgatar(estado: EstadoJogo, b: Balcao, pedido: Extract<AcaoDoMundo, { a: 'resgatarBau' }>) {
+    const { visita } = pedido;
+    if (!vivo(b.e) || (visita ? this.visitas.get(b.e.id)?.id !== visita : !b.perto('banco'))) return;
+    const camp = pedido.destino === 'acampamento' ? depositos(b, this.visitas.get(b.e.id) ?? { id: '', chaves: new Map() },
+      this.acampados, this.permissao).find(x => x.acesso?.propria) : undefined;
+    const erro = retirarResgate(b, pedido, camp?.acesso);
+    if (erro) b.avisar({ tipo: 'recusa', motivo: erro });
+    else if (camp?.registro) this.salvar?.(camp.registro);
+    if (visita) this.atender(estado, b, { a: 'cargueiro', op: 'atualizar', visita });
+    else b.avisar(avisoDoBanco(b));
   }
 
   dispensar(estado: EstadoJogo, dono: string): void {
@@ -122,4 +134,31 @@ export class Cargueiros {
       avisar(id, { tipo: 'cargueiroSaiu', visita: visita.id, taxa: custo, saldo: e.bolsa.ouro });
     }
   }
+}
+
+/** A origem é determinada pela sessão. Nenhum comando de depósito recebe esse baú como destino. */
+export function retirarResgate(b: Balcao, pedido: Extract<AcaoDoMundo, { a: 'resgatarBau' }>, camp?: CaixaAberta): MotivoDoMundo | null {
+  const { destino, invId, qtd } = pedido;
+  const r = b.ficha.bauResgate;
+  if (!r || !Number.isSafeInteger(qtd) || qtd < 1) return 'sem_item';
+  const banco = destino === 'banco' ? b.ficha.banco : undefined;
+  const caixa = banco ?? (destino === 'acampamento' && camp?.propria ? camp.a.caixa : undefined);
+  if (!caixa && destino !== 'mochila') return 'destino_invalido';
+  if (invId === 'ouro') {
+    if (qtd > r.ouro) return 'sem_ouro';
+    const alvo = caixa ?? b.bolsa;
+    if (!Number.isSafeInteger(alvo.ouro + qtd) || (!caixa && alvo.ouro + qtd > b.ctx.balance.economia.ouroMax)) return 'limite_ouro';
+    alvo.ouro += qtd;
+    r.ouro -= qtd;
+  } else {
+    const item = b.ctx.conteudo.itens.get(r.itens.find(i => i.invId === invId)?.itemId ?? '');
+    if (!item) return 'sem_item';
+    const regras = b.ctx.balance.inventario;
+    if (!caixa) return tirarDoBanco(r, b.bolsa, item, invId, qtd, regras);
+    const slots = camp ? slotsDaCaixa(b) : slotsDoBanco(b.ctx.balance);
+    const erro = guardarNoBanco(caixa, { ...b.bolsa, mochila: r.itens }, item, invId, qtd, slots, regras.pilhaMax);
+    if (erro) return erro;
+  }
+  if (camp) camp.a.ateMs = b.agora + b.ctx.balance.mundo.acampamento.duraMin * 60000;
+  return null;
 }

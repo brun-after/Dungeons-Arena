@@ -135,7 +135,8 @@ export function avisoDoQuadro(b: Balcao): AvisoDoMundo {
 }
 
 export function avisoDoBanco(b: Balcao): AvisoDoMundo {
-  return { tipo: 'banco', itens: b.ficha.banco.itens.map((i) => ({ ...i })), ouro: b.ficha.banco.ouro, slots: slotsDoBanco(b.ctx.balance) };
+  const r = b.ficha.bauResgate;
+  return { tipo: 'banco', ...(r && { bauResgate: { itens: r.itens, ouro: r.ouro } }), itens: b.ficha.banco.itens.map((i) => ({ ...i })), ouro: b.ficha.banco.ouro, slots: slotsDoBanco(b.ctx.balance) };
 }
 
 export function atenderMissao(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'missao' }>): boolean {

@@ -498,7 +498,7 @@ export interface Balance {
     entradaVilas: { ouroInicial: number; descontoPorMissao: number };
     vilaNoite: { fechaDesde: number; fecham: readonly string[]; estoque: readonly string[]; sobretaxa: { lojas: readonly string[]; pct: number } };
     acampamento: {
-      lenhaPorNoite: number; duraMin: number; raioFogo: number; raioDescanso: number; noiteDesde: number; curaPctPorS: number;
+      chamadoChancePct: number; lenhaPorNoite: number; duraMin: number; raioFogo: number; raioDescanso: number; noiteDesde: number; curaPctPorS: number;
       descansoMinS: number; marcaMin: number; bonusDanoPct: number; bonusMin: number; atraiChancePorMinPct: number;
       atraiDistancia: [number, number];
       magias: { raioRevelacao: number; fraquezaPct: number; raioAtracao: number; atracaoMult: number };

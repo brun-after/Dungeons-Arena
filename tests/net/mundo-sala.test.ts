@@ -1,7 +1,6 @@
 // Marco 29 (30/10/2026, D-128): a sala do Mundo: a entrada pela ficha reservada, o save na vila, a passagem pela
 // borda, o portal, a porta da estrutura, a saída da masmorra com a recompensa, o renascer na vila salva e a gravação
 // ao sair.
-
 import { idDoInimigo } from '../../src/world/populacao';
 import { describe, expect, it } from 'vitest';
 import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
@@ -27,23 +26,18 @@ import { concederXpDeProgressao, curvaDeXp, xpParaProximo } from '../../src/prog
 import { PROFUNDIDADE_PASSAGEM } from '../../src/world/passagens-exterior';
 import { ORIGEM_DE_FORA } from '../../src/mundo/bagagem';
 import { CONTEUDO } from '../apoio/fases';
-
 function obter<T>(v: T | undefined | null, nome: string): T {
   if (v === undefined || v === null) throw new Error(`${nome} ausente`);
   return v;
 }
-
 const REINO: Reino = obter(CONTEUDO.reinos.get('reino_central'), 'reino');
 const relogio = 1_000_000;
-
 function sala(lugar: string): SalaMundo {
   return new SalaMundo(REINO, obter(lerLugar(REINO, lugar), lugar), CONTEUDO, { semente: 9, agora: () => relogio });
 }
-
 function ficha(): FichaDoMundo {
   return obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'guerreiro', 'Tester', 'pers-0001-teste'), 'ficha');
 }
-
 function entrar(s: SalaMundo, identidade: string, f: FichaDoMundo = ficha(), chegada: { x: number; y: number } | null = null) {
   s.reservar(identidade, f, chegada);
   const recebidas: MensagemServidor[] = [];
@@ -58,19 +52,16 @@ function entrar(s: SalaMundo, identidade: string, f: FichaDoMundo = ficha(), che
   };
   return { conexao, recebidas, bem, avisos, e, enviar, seq: { n: 0 } };
 }
-
 const rodar = (s: SalaMundo, n = 1) => {
   for (let i = 0; i < n; i++) s.tick(DT_MS);
 };
-
 /** Põe a entidade ao lado do objeto e interage (o comando vai pela agenda da sala). */
 function interagirCom(s: SalaMundo, c: ReturnType<typeof entrar>, tipo: string) {
-  const o = obter(s.estado.objetos.find((x) => x.tipo === tipo), tipo);
-  posicionar(c.e(), o.x, o.y + (tipo === 'caixa_acampamento' || tipo === 'totem_acampamento' ? 0 : 1));
+  const o = obter(s.estado.objetos.find((x) => x.tipo === tipo && (tipo !== 'fogueira' || x.ref?.startsWith('acampamento:'))), tipo);
+  posicionar(c.e(), o.x, o.y + (tipo === 'caixa_acampamento' || tipo === 'fogueira' ? 0 : 1));
   c.enviar({ t: 'cmd', pacote: { sessaoId: c.bem.sessaoId, seq: ++c.seq.n, epocaSala: s.epoca, tickCliente: s.estado.tick, cmd: { t: 'interagir' } } });
   rodar(s, 4);
 }
-
 describe('Cargueiro', () => {
   function preparar(f = ficha()) {
     const s = sala('masmorra:toca_dos_goblins');
@@ -87,7 +78,27 @@ describe('Cargueiro', () => {
     };
     return { s, c, bolsa, pedir, painel };
   }
-
+  it('o resgate do cargueiro envia aos três destinos e rejeita visita encerrada ou pilha insuficiente', () => {
+    const f = ficha();
+    f.bauResgate = { origens: [], ouro: 20, itens: [{ itemId: 'lenha', invId:'b1', ref:null, qtd:5 }] };
+    f.acampamento = { regiao:'campos_do_oeste', x:2, y:2, ateMs:relogio+50000, acesoAteMs:0, caixa:{ itens:[], ouro:0 } };
+    const { c, pedir, painel, bolsa } = preparar(f);
+    pedir('chamar');
+    const { visita } = painel();
+    const retirar = (destino:string, qtd:number, invId='b1') => { c.enviar({ t:'acaoMundo', acao:{ a:'resgatarBau', visita, destino, invId, qtd } }); };
+    retirar('mochila',1);
+    retirar('acampamento',2);
+    retirar('banco',1);
+    retirar('banco',3);
+    expect(painel().baus.map(b => b.itens[0]?.qtd)).toEqual([2,1]);
+    expect(painel().bauResgate?.itens[0]?.qtd).toBe(1);
+    expect(bolsa.mochila[0]?.qtd).toBe(1);
+    retirar('mochila',5,'ouro');
+    expect(bolsa.ouro).toBe(15);
+    pedir('fechar',{ visita });
+    retirar('mochila',1);
+    expect(bolsa.mochila[0]?.qtd).toBe(1);
+  });
   it('cobra só 10 de ouro por visita, mesmo sem orelhas', () => {
     const { s, c, bolsa, pedir } = preparar();
     bolsa.ouro = 9;
@@ -100,7 +111,6 @@ describe('Cargueiro', () => {
     expect(bolsa.ouro).toBe(0);
     expect(s.estado.entidades.filter(e => e.invocacao?.cargueiro)).toHaveLength(1);
   });
-
   it('preserva as orelhas ao chamar e recusa guardá-las ou retirá-las de qualquer baú', () => {
     const f = ficha();
     const orelhas = { invId: 'b1', itemId: 'orelha_de_goblin', ref: null, qtd: 3 };
@@ -112,7 +122,7 @@ describe('Cargueiro', () => {
     bolsa.mochila = [{ ...orelhas, invId: 'o1', qtd: 5 }];
     pedir('chamar');
     const { visita, baus } = painel();
-    expect(baus).toHaveLength(3);
+    expect(baus).toHaveLength(2);
     for (const { id: bau } of baus) {
       pedir('guardar', { visita, bau, invId: 'o1', qtd: 1 });
       expect(painel().erro).toBe('cargueiro_recusa');
@@ -120,10 +130,9 @@ describe('Cargueiro', () => {
       expect(painel().erro).toBe('cargueiro_recusa');
     }
     expect(bolsa.mochila).toEqual([{ ...orelhas, invId: 'o1', qtd: 5 }]);
-    expect(painel().baus.map(b => b.itens)).toEqual([[orelhas], [orelhas], [orelhas]]);
+    expect(painel().baus.map(b => b.itens)).toEqual([[orelhas], [orelhas]]);
     expect(bolsa.ouro).toBe(10);
   });
-
   it('respeita o destino entre baús com o mesmo invId e encerra ao fechar', () => {
     const f = ficha();
     const caixa = (regiao: string) => ({ regiao, x: 2, y: 2, ateMs: relogio + 50000, acesoAteMs: 0,
@@ -146,8 +155,7 @@ describe('Cargueiro', () => {
     expect(s.estado.entidades.some(e => e.invocacao?.cargueiro)).toBe(false);
     expect(bolsa.ouro).toBe(10);
   });
-
-  it('retira o acesso ao baú da party quando o jogador sai do grupo', () => {
+  it('não expõe o baú do anfitrião nem um antigo baú coletivo na party', () => {
     const { s, pedir, painel, bolsa } = preparar();
     const f = obter(fichaNova(s.ctx, REINO, 'mago', 'Vizinho', 'pers-vizinho'), 'ficha');
     const itens = [{ itemId: 'lenha', invId: 'b1', qtd: 1, ref: null }];
@@ -158,15 +166,14 @@ describe('Cargueiro', () => {
     s.definirGrupo('u2', 'grupo1');
     pedir('chamar');
     const { visita, baus } = painel();
-    expect(baus.map(b => b.itens.length)).toEqual([0, 1]);
+    expect(baus.map(b => b.itens.length)).toEqual([0]);
     expect(outro.avisos().some(a => a.tipo === 'cargueiro')).toBe(false);
     s.definirGrupo('u1', null);
-    pedir('tirar', { visita, bau: obter(baus[1], 'party').id, invId: 'b1', qtd: 1 });
+    pedir('tirar', { visita, bau: '1', invId: 'b1', qtd: 1 });
     expect(painel().erro).toBe('destino_invalido');
     expect(painel().baus).toHaveLength(1);
     expect(bolsa.mochila).toEqual([]);
   });
-
   it('uma criatura hostil consegue acertar o Cargueiro sem ocupar a vaga de invocação do jogador', () => {
     const { s, c, bolsa, pedir } = preparar();
     pedir('chamar');
@@ -178,7 +185,6 @@ describe('Cargueiro', () => {
     expect(bolsa.ouro).toBe(-490);
     expect(c.avisos().filter(a => a.tipo === 'cargueiroSaiu')).toHaveLength(1);
   });
-
   it('dano periódico no goblin cobra uma vez e a dívida sobrevive à reconexão', () => {
     const { s, c, bolsa, pedir } = preparar();
     pedir('chamar');
@@ -194,7 +200,6 @@ describe('Cargueiro', () => {
     expect(retorno.e().bolsa?.ouro).toBe(-490);
   });
 });
-
 describe('sala do Mundo', () => {
   it('separa as descobertas de visitas e mantém o histórico por personagem ao recarregar', () => {
     const descoberta = 'masmorra:caverna_de_gelo';
@@ -215,7 +220,6 @@ describe('sala do Mundo', () => {
     expect(a.avisos().filter(x => x.tipo === 'progressoMasmorras')).toEqual([{ tipo: 'progressoMasmorras', masmorras: { caverna_de_gelo: 'visitada', toca_dos_goblins: 'visitada' } }]);
     expect(b.avisos().filter(x => x.tipo === 'progressoMasmorras')).toEqual([{ tipo: 'progressoMasmorras', masmorras: {} }]);
   });
-
   it('preserva a lápide do Necromante em posse se a sala ficar vazia até o fim do prazo', () => {
     const s = sala('regiao:vila_do_centro');
     const c = entrar(s, 'necro', obter(fichaNova(s.ctx, REINO, 'necromante', 'Necro', 'pers-necro'), 'ficha'));
@@ -242,7 +246,6 @@ describe('sala do Mundo', () => {
     rodar(s);
     expect(s.manterSalaVazia()).toBe(false);
   });
-
   it('avisa da morte sem lápide e mantém a sala vazia só até o saque noturno vencer', () => {
     const s = sala('regiao:vila_do_centro');
     const c = entrar(s, 'noturno');
@@ -263,7 +266,6 @@ describe('sala do Mundo', () => {
     rodar(s);
     expect(s.manterSalaVazia()).toBe(false);
   });
-
   it('a reserva de reconexão não conta como tempo online para habilidades feridas', () => {
     const s = sala('regiao:vila_do_centro');
     const c = entrar(s, 'ferida');
@@ -736,7 +738,7 @@ it('guarda o loot do golpe fatal da barreira no mesmo tick, mesmo com o dono lon
   expect(bau.itens.length).toBeGreaterThan(0);
 });
 
-it('baú pessoal e baú compartilhado convivem e a permissão vale até o dono revogar', () => {
+it('preserva ouro e itens no baú pessoal e recusa conceder acesso fora da mescla', () => {
   const s = sala('regiao:campos_do_oeste'), dono = entrar(s, 'u1');
   const f = obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'mago', 'Visita', 'pers-visita'), 'ficha');
   const visita = entrar(s, 'u2', f);
@@ -753,8 +755,9 @@ it('baú pessoal e baú compartilhado convivem e a permissão vale até o dono r
   s.definirGrupo('u2', 'party');
   interagirCom(s, dono, 'caixa_acampamento');
   const capacidadeMochila = BALANCE_PADRAO.inventario.capacidade;
-  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', slots: 2 * capacidadeMochila, titulo: 'Meu baú pessoal' });
+  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', slots: 10 * capacidadeMochila, titulo: 'Meu baú pessoal' });
   acao(dono, { a: 'manter', recurso: 'party' });
+  expect(dono.avisos().at(-1)).toMatchObject({ tipo:'recusa' });
   const bolsa = obter(dono.e().bolsa, 'bolsa');
   bolsa.ouro = 100;
   acao(dono, { a: 'bancoOuro', op: 'guardar', valor: 75, caixa: true });
@@ -773,28 +776,12 @@ it('baú pessoal e baú compartilhado convivem e a permissão vale até o dono r
   expect(bolsa.ouro).toBe(35);
   bolsa.mochila.push({ invId: 'deposito', itemId: 'lenha', ref: null, qtd: 3 });
   acao(dono, { a: 'banco', op: 'guardar', invId: 'deposito', qtd: 3, caixa: true });
-  acao(dono, { a: 'manter', recurso: 'pessoal' });
-  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', itens: [] });
-  // D-217: sem a permissão do dono, o membro da party não abre o baú (e o motivo não é mais « chegue mais perto »).
-  interagirCom(s, visita, 'caixa_acampamento');
-  expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
-  interagirCom(s, dono, 'totem_acampamento');
+  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', itens: [{ itemId:'lenha', qtd:3 }] });
+  interagirCom(s, dono, 'fogueira');
   acao(dono, { a: 'acampamento', op: 'acesso', nome: 'Visita', nivel: 'bau' });
-  expect(s.estado.objetos.filter(o => o.tipo === 'barraca_acampamento')).toHaveLength(2);
-  interagirCom(s, visita, 'totem_acampamento');
-  expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
+  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
+  expect(s.estado.objetos.filter(o => o.tipo === 'barraca_acampamento')).toHaveLength(0);
   interagirCom(s, visita, 'caixa_acampamento');
-  const bau = visita.avisos().at(-1);
-  // O baú compartilhado soma uma mochila por barraca às duas de base.
-  expect(bau).toMatchObject({ tipo: 'banco', slots: 4 * capacidadeMochila, itens: [{ itemId: 'lenha', qtd: 3 }] });
-  if (bau?.tipo !== 'banco') throw new Error('baú');
-  // D-233: sair da party não tira o acesso; quem tira é o dono, e vale também para o baú já aberto.
-  s.definirGrupo('u2', null);
-  const tirar = () => { acao(visita, { a: 'banco', op: 'tirar', invId: bau.itens[0]?.invId, qtd: 1, caixa: true }); };
-  tirar();
-  expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'banco', itens: [{ itemId: 'lenha', qtd: 2 }] });
-  acao(dono, { a: 'acampamento', op: 'acesso', nome: 'Visita', nivel: 'nenhum', chave: visita.e().bolsa?.personagemId });
-  tirar();
   expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
-  expect(s.fichaDaIdentidade('u1')?.acampamento?.compartilhado?.bau.itens).toMatchObject([{ itemId: 'lenha', qtd: 2 }]);
+  expect(s.fichaDaIdentidade('u1')?.acampamento?.caixa.itens).toMatchObject([{ itemId: 'lenha', qtd: 3 }]);
 });

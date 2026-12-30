@@ -165,3 +165,6 @@ dialog.modal.mochila .bloco-tecla .botao-cabecalho { min-width:32px; min-height:
 dialog.modal.mochila .tabela-ficha { width:100%; max-width:100%; }
 dialog.modal.mochila .campos-atributo { max-width:100%; overflow:auto }
 dialog.modal.mochila[data-pagina=preferencias] .opcoes-menu input { accent-color:var(--menta) }
+
+.acoes-tocha { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px }
+.acoes-tocha button { white-space:normal; min-height:36px }

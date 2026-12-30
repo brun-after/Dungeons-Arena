@@ -21,7 +21,6 @@ import { textosUltimates } from './pt-BR-ultimates';
 import { textosLoot } from './pt-BR-loot';
 import { textosDesempenho } from './pt-BR-desempenho';
 import { textosArtifice } from './pt-BR-artifice';
-
 export const ptBR = {
   'progressao.selecionarHabilidade': 'Escolha uma habilidade compatível e o caminho de evolução, quando necessário.',
   'progressao.xpLegado': 'XP preservado do antigo limite de nível: {n}. Não aplicado automaticamente à nova progressão.',
@@ -193,6 +192,7 @@ export const ptBR = {
   'item.nada_perto': 'Nada para abrir aqui perto',
   'item.congelado': 'Espere terminar o que está fazendo',
   'item.sem_acampamento': 'A fogueira só se monta no ermo, fora da vila, com um lugar livre em volta',
+  'item.tocha_dia': 'A tocha só funciona no entardecer, à noite e ao amanhecer.',
   'item.fogo_apagado': 'Reúna 3 lenhas para acender a fogueira até o próximo amanhecer',
   'item.sem_espaco_no_chao': 'Não há espaço livre no chão por perto',
   'mochila.soltar': 'Soltar 1',
@@ -796,5 +796,4 @@ export const ptBR = {
   ...textosPecas,
   ...textosAlquimia, ...textosPortal, ...textosUltimates, ...textosLoot,
 } as const;
-
 export type ChaveTexto = keyof typeof ptBR;

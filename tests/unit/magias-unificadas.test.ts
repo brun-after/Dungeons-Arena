@@ -86,7 +86,7 @@ describe('retirada de magias repetidas', () => {
     const banco = { itens: [item], ouro: 31 };
     const acampamento = { regiao: reino.inicio, caixa: banco, compartilhado: { grupo: 'g', bau: banco }, dropsNoChao: [{ ...item, ateMs: null }] };
     const lida = lerFichaDoMundo({ ...ficha, banco, acampamento, acampamentos: [acampamento] }, reino);
-    for (const livro of [lida?.banco.itens[0], lida?.acampamento?.caixa.itens[0], lida?.acampamento?.compartilhado?.bau.itens[0], lida?.acampamento?.dropsNoChao?.[0], lida?.acampamentos?.[0]?.caixa.itens[0]]) {
+    for (const livro of [lida?.banco.itens[0], lida?.acampamento?.caixa.itens[0], lida?.acampamento?.compartilhado?.bau?.itens[0], lida?.acampamento?.dropsNoChao?.[0], lida?.acampamentos?.[0]?.caixa.itens[0]]) {
       expect(livro).toMatchObject({ itemId: 'livro_chuva_fogo', qtd: 3 });
     }
   });

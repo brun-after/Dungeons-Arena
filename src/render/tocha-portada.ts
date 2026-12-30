@@ -12,7 +12,7 @@ const ALTURA_NO_CORPO = 0.78;
 
 const ROTULO = 'tocha-portada';
 
-function desenharTocha(g: Graphics, tMs: number, reduzido: boolean): void {
+function desenharTocha(g: Graphics, tMs: number, reduzido: boolean, tinta?: number): void {
   const bob = reduzido ? 0 : Math.sin(tMs / 420) * 1.6;
   const inclina = reduzido ? 0 : Math.sin(tMs / 900) * 0.06;
   g.clear();
@@ -24,14 +24,14 @@ function desenharTocha(g: Graphics, tMs: number, reduzido: boolean): void {
   g.roundRect(-3.2, bob - 7, 6.4, 6, 1.5).fill(0x3a2a1c).stroke({ width: 0.8, color: 0x140d08 });
   g.moveTo(-3.2, bob - 4.5).lineTo(3.2, bob - 3.5).stroke({ width: 0.8, color: 0x1c140c, alpha: 0.8 });
   g.ellipse(0, bob - 7, 3.2, 1.4).fill(0xff7a2a);
-  chama(g, 0, bob - 7, 11, reduzido ? 0 : tMs);
+  chama(g, 0, bob - 7, 11, reduzido ? 0 : tMs, tinta);
 }
 
 /**
  * Mostra (ou esconde) a tocha na raiz do personagem. `direcao` é o olhar na tela (normalizado) e `topo` a altura do
  * desenho acima dos pés (negativo).
  */
-export function atualizarTochaPortada(raiz: Container, acesa: boolean, direcao: { x: number; y: number }, topo: number, tMs: number, reduzido: boolean): void {
+export function atualizarTochaPortada(raiz: Container, acesa: boolean, direcao: { x: number; y: number }, topo: number, tMs: number, reduzido: boolean, tinta?: number): void {
   let g = raiz.getChildByLabel(ROTULO) as Graphics | null;
   if (!acesa) {
     if (g) g.visible = false;
@@ -53,5 +53,5 @@ export function atualizarTochaPortada(raiz: Container, acesa: boolean, direcao: 
   const indice = raiz.getChildIndex(g);
   const alvo = atras ? 0 : raiz.children.length - 1;
   if (indice !== alvo) raiz.setChildIndex(g, alvo);
-  desenharTocha(g, tMs, reduzido);
+  desenharTocha(g, tMs, reduzido, tinta);
 }

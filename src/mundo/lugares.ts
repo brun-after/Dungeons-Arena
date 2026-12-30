@@ -94,7 +94,7 @@ export function comMateriais(modo: ModoDeJogo, reino: Reino, lugarId?: string): 
   }
   // 09/11/2026 (D-143): qualquer monstro do Mundo pode deixar o fragmento de portal e, bem raro, o portal inteiro.
   const pt = BALANCE_PADRAO.mundo.portalTemporario;
-  materiais[QUALQUER_PRESET] = [{ itemId: FRAGMENTO_DE_PORTAL, chancePct: pt.fragmentoChancePct }, { itemId: PORTAL_TEMPORARIO, chancePct: pt.inteiroChancePct }];
+  materiais[QUALQUER_PRESET] = [{ itemId: 'pedra_chamado', chancePct: BALANCE_PADRAO.mundo.acampamento.chamadoChancePct }, { itemId: FRAGMENTO_DE_PORTAL, chancePct: pt.fragmentoChancePct }, { itemId: PORTAL_TEMPORARIO, chancePct: pt.inteiroChancePct }];
   return { ...modo, materiaisDeInimigos: materiais };
 }
 

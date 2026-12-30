@@ -11,11 +11,11 @@ import { botao, comChave, paragrafo, subtitulo } from './mundo-dialogos';
 import './gestao-mundo.css';
 
 export interface EstadoDaPartyNoTotem {
-  /** O que espera confirmação: 'levantar' ou 'mudar'. */
-  confirmando: 'levantar' | 'mudar' | null;
+  /** Levantar exige confirmação por causa dos itens que podem cair no chão. */
+  confirmando: 'levantar' | null;
 }
 
-const NIVEIS: readonly NivelDeAcesso[] = ['nenhum', 'bau', 'gestao'];
+const NIVEIS: readonly NivelDeAcesso[] = ['nenhum', 'gestao'];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -44,9 +44,8 @@ export function desenharPartyNoTotem(party: PartyNoTotem | undefined, ui: Estado
       niveis.setAttribute('aria-label', t('partyTotem.acessoDe', { nome: m.nome }));
       if (m.ausente) nome.append(' · Fora da party ativa');
       for (const n of NIVEIS) {
-        if (m.ausente && n !== 'nenhum') continue;
         const b = comChave(botao(t(`partyTotem.nivel.${n}`), () => { enviar({ a: 'acampamento', op: 'acesso', nome: m.nome, ...(m.chave && { chave: m.chave }), nivel: n }); }, false, 'botao-selo nivel-acesso'), `acesso-${m.nome}-${n}`);
-        b.setAttribute('aria-pressed', String(m.acesso === n));
+        b.setAttribute('aria-pressed', String((m.acesso === 'gestao') === (n === 'gestao')));
         niveis.append(b);
       }
       li.append(nome, niveis);
@@ -59,18 +58,17 @@ export function desenharPartyNoTotem(party: PartyNoTotem | undefined, ui: Estado
     }
     secao.append(lista, paragrafo(t('partyTotem.dica')));
   }
-  // Mudar de lugar e levantar (só o dono vê esta parte).
+  // Só o dono pode levantar o acampamento.
   const acoes = el('div', 'acoes-acampamento');
   if (ui.confirmando) {
     const qual = ui.confirmando;
     acoes.append(
-      el('span', 'aviso-apagar', t(qual === 'levantar' ? 'partyTotem.confirmarLevantar' : 'partyTotem.confirmarMudar')),
-      comChave(botao(t(qual === 'levantar' ? 'partyTotem.levantar' : 'partyTotem.mudar'), () => { ui.confirmando = null; enviar({ a: 'acampamento', op: qual }); }, false, `botao-selo${qual === 'levantar' ? ' perigo' : ''}`), `confirmar-${qual}`),
+      el('span', 'aviso-apagar', t('partyTotem.confirmarLevantar')),
+      comChave(botao(t('partyTotem.levantar'), () => { ui.confirmando = null; enviar({ a: 'acampamento', op: qual }); }, false, 'botao-selo perigo'), `confirmar-${qual}`),
       comChave(botao(t('totem.cancelar'), () => { ui.confirmando = null; redesenhar(); }, false, 'botao-selo'), 'cancelar-acampamento'),
     );
   } else {
     acoes.append(
-      comChave(botao(t('partyTotem.mudar'), () => { ui.confirmando = 'mudar'; redesenhar(); }, false, 'botao-selo'), 'mudar-acampamento'),
       comChave(botao(t('partyTotem.levantar'), () => { ui.confirmando = 'levantar'; redesenhar(); }, false, 'botao-selo apagar'), 'levantar-acampamento'),
     );
   }

@@ -58,6 +58,7 @@ import { semAVolta, direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, a
 import { anelDeVida, arcoNaElipse } from './anel-invocacao';
 import { coresDasRunas, desenharRuna } from './runas';
 import { mostrarAgradecimento } from './agradecimento';
+import { corDaTocha } from '../mundo/magias-fogueira';
 import { atualizarTochaPortada } from './tocha-portada';
 import { atualizarMarcaDoChefe } from './marca-de-chefe';
 import { temLuzPropria } from '../combat/luz-propria';
@@ -384,7 +385,8 @@ export class CamadaEntidades {
       const daAcao = e.acao ? (conjura > 0 ? Math.min(1, Math.max(0, (tickVisual - e.acao.inicioTick) / conjura)) : 1) : null;
       const preparoAcao = mira ? m.puxada : daAcao === null ? null : m.puxada + (1 - m.puxada) * daAcao;
       const preparo = m.golpe ? preparoAcao : null;
-      m.preparoAcao = preparoAcao;
+      const ritual = e.ritualAcampamentoTick === undefined ? Infinity : msDe(tickVisual - e.ritualAcampamentoTick);
+      m.preparoAcao = preparoAcao ?? (ritual >= 0 && ritual < 850 ? ritual / 850 : null);
       if (mira) m.conjuraMs = msDe(mira.cargaTicks);
       else if (e.acao && !m.puxada) m.conjuraMs = msDe(conjura);
       const corpoVisivel = m.raiz.visible && this.desenharCorpo(m, e, escolha, ctx, { // D-202: escondido (longe ou dentro de casa), sem corpo
@@ -399,7 +401,7 @@ export class CamadaEntidades {
       if (ajuste?.travessia?.classe === CLASSE_DESCONEXAO && m.raiz.visible) this.o.vivos?.desfazer?.(ajuste.travessia, m.escalaAtlas);
       desenharCorpoElemental(m, voo, ctx, proj, c, pt);
       this.acompanhar(m, voo ? null : ajuste?.acompanhante ?? null, pt, proj, iso, agoraMs);
-      atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido); // Marco 43 (D-177)
+      atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido, corDaTocha(e)); // Marco 43 (D-177)
       // 15/11/2026 (D-179): os mortos do Necromante jogador ficam todos no mesmo vermelho (render/tom-dos-mortos.ts).
       const tintaInv = tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta);
       if (e.invocacao?.cargueiro) cargaDoGoblin(m, iso, m.angulo, !!m.vivo?.visible);

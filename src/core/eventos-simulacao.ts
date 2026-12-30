@@ -95,6 +95,7 @@ export type MotivoItem =
   | 'sem_espaco_no_chao'
   /** Marco 44 (D-178): a lenha só monta fogueira no ermo; a fogueira apagada pede a tocha acesa (ou uma skill de fogo). */
   | 'sem_acampamento'
+  | 'tocha_dia'
   | 'fogo_apagado';
 
 /** Marco 14: por que a habilidade não subiu de rank ou não foi para a barra. */
@@ -156,6 +157,7 @@ export interface EventoExtraordinario {
 
 export type EventoSimulacao =
   | EventoExtraordinario
+  | { t: 'ritualAcampamento'; tick: number; id: EntidadeId; x: number; y: number; raio: number; barreira?: import('../mundo/selos').ElementoDeSelo | null; chama?: import('../mundo/magias-fogueira').MagiaDaFogueira | null }
   | { t: 'orbeDeSelo'; tick: number; x: number; y: number; alvoId: EntidadeId; origem: { x: number; y: number }; elemento: import('../mundo/selos').ElementoDeSelo; viagemMs: number }
   | { t: 'pulsoDeSelo'; tick: number; alvoId: EntidadeId; x: number; y: number; origem: { x: number; y: number }; efeito: import('../mundo/selos').ElementoDeSelo | 'cura' }
   | { t: 'moveu'; tick: number; id: EntidadeId; x: number; y: number }
@@ -350,7 +352,7 @@ export type EventoSimulacao =
   | { t: 'tumuloCriado'; tick: number; id: EntidadeId; objetoId: string; x: number; y: number; itens: number }
   // Marco 44 (15/11/2026, D-178): a fogueira de acampamento montada (apagada) e acesa (até `ateTick`).
   | { t: 'itemDoSelo'; tick: number; objetoId: string; itemId: string; qtd: number; ref: string | null; x: number; y: number }
-  | { t: 'acampamentoMontado'; nivelFogueira?: number; totemDx?: number; totemDy?: number; caixaDx: number; caixaDy: number; dono: string; tick: number; id: EntidadeId; objetoId: string; x: number; y: number }
+  | { t: 'acampamentoMontado'; nivelFogueira?: number; caixaDx: number; caixaDy: number; dono: string; tick: number; id: EntidadeId; objetoId: string; x: number; y: number }
   | { t: 'fogueiraRecolhida'; tick: number; dono: string; x: number; y: number }
   | { t: 'acampamentoAceso'; tick: number; objetoId: string; dono: string; x: number; y: number; ateTick: number }
   | { t: 'tumuloAberto'; tick: number; id: EntidadeId; objetoId: string; itens: number; restantes: number }

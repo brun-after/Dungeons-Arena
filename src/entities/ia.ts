@@ -30,7 +30,9 @@ import { celulaDeParada, celulaLivre, pararMovimento, planejarCaminho, rumoPrete
 import { emPasso, vivo, type Entidade, type EstadoIa, type ModoIa } from './entidade';
 import { emCamuflagem } from '../combat/movimento-classe';
 import { podeFerir } from '../modos/relacao';
-import { recuaDaFogueira } from '../mundo/repulsao-fogueira';
+import { portadores } from './luzes-do-lugar';
+import { magiaAtivaDaTocha, monstroDoErmo } from '../mundo/magias-fogueira';
+import { ALCANCE_DA_FOGUEIRA, recuaDaFogueira } from '../mundo/repulsao-fogueira';
 import { ehDeAcampamento, fogoAceso } from '../world/fogo-aceso';
 import { fogoQueAfasta, processarExercitoNecromante, raioContra, raioDeAtencao } from './ia-mundo';
 import { processarInvocacao } from './ia-invocacao';
@@ -140,6 +142,7 @@ function ultimaInteracao(e: Entidade, alvo: Entidade): number {
 
 export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   const acordada = filtroDeAtivacao(estado, ctx.modo.iaRaioAtivacao);
+  const repelentes = ctx.modo.acampamento ? portadores(estado).filter(p => magiaAtivaDaTocha(estado, ctx, p) === 'afastar') : [];
   const fogueiras = ctx.modo.acampamento ? estado.objetos.filter(o => ehDeAcampamento(o) && fogoAceso(o, estado.tick)) : [];
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
     if (e.bonecoAte || e.quedaPortal || e.emDialogo || e.controlador !== 'ia' || !vivo(e) || e.arquetipo === 'boneco') continue;
@@ -147,7 +150,8 @@ export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: E
       if (e.arvore.modo !== 'dormindo' || estado.tick >= e.arvore.proximoTick) pensarArvore(estado, ctx, e, saida);
       continue;
     }
-    const fogueira = fogueiras.find(o => recuaDaFogueira(e, o, estado.tick, ctx));
+    const fogueira = fogueiras.find(o => recuaDaFogueira(e, o, estado.tick, ctx))
+      ?? repelentes.find(p => e.arquetipo !== 'boss' && Math.hypot(e.px - p.px, e.py - p.py) <= ALCANCE_DA_FOGUEIRA && monstroDoErmo(e, ctx));
     if (!fogueira && !acordada(e)) continue;
     const preset = presetDe(ctx, e);
     if (!preset) continue;

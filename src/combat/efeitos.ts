@@ -47,6 +47,7 @@ import { efeitoDaPostura, janelasDaPostura } from './posturas-elementais';
 import { avancar, empurrar, puxar, reposicionar, teleportar, trocarLugar } from './efeitos-instantaneos';
 import { consumirFileira, linhaDeMinas } from './minas-riscador';
 import { registrarParticipacao } from './participacao';
+import { magiaAtivaDaTocha } from '../mundo/magias-fogueira';
 import { sustentarLuzComMana } from './luz-propria';
 import { comecarDeslize } from './deslize';
 import { aplicarInstantaneoNovo } from './efeitos-novos';
@@ -493,6 +494,10 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
     if (e.efeitos.length === 0) continue;
     if (vivo(e)) {
       for (const f of e.efeitos) {
+        if (f.tipo === 'definhando' && f.origemId.startsWith('tocha:')) {
+          const portador = buscarEntidade(estado, f.origemId.slice(6));
+          if (!portador || !vivo(portador) || magiaAtivaDaTocha(estado, ctx, portador) !== 'enfraquecer') f.ateTick = tick;
+        }
         const periodico = REGISTRO_EFEITOS[f.tipo].periodico;
         if (!periodico || f.proximoTick === 0 || tick < f.proximoTick) continue;
         const marca = f.marcaRunica;

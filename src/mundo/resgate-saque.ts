@@ -51,7 +51,7 @@ export function saquear(a: AcampamentoDaFicha, agora: number, conteudo: Conteudo
     }
   }
   const pessoais = donos.filter(({ camp }) => camp.caixa.ouro || camp.caixa.itens.length);
-  const compartilhados = donos.filter(({ camp }) => camp.compartilhado?.bau.ouro || camp.compartilhado?.bau.itens.length);
+  const compartilhados = donos.filter(({ camp }) => camp.compartilhado?.bau?.ouro || camp.compartilhado?.bau?.itens.length);
   if (!pessoais.length && !compartilhados.length) return false;
   const dimensao = conteudo.presets.get(invasor)?.dimensao;
   if (!dimensao) return false;

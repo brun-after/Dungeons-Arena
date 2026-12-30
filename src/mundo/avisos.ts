@@ -39,6 +39,9 @@ export type MotivoDoMundo =
   | 'destino_invalido'
   | 'masmorra_em_recarga'
   | 'mesmo_lugar'
+  | 'sem_chamado'
+  | 'tocha_dia'
+  | 'acampamento_combate'
   // Marco 38 (08/11/2026, D-142): o protegido da escolta morreu.
   | 'escolta_falhou'
   // 09/11/2026 (D-143): o Portal temporário.
@@ -135,6 +138,7 @@ export interface PartyNoTotem {
   membros: { nome: string; chave?: string; ausente?: boolean; acesso: import('./acampamento-party').NivelDeAcesso; temAcampamento: boolean; mesclado: boolean; convidado: boolean }[];
 }
 
+export interface ConteudoResgate { itens: ItemNaMochila[]; ouro: number }
 export interface BauDoCargueiro {
   id: string;
   nome: string;
@@ -145,7 +149,7 @@ export interface BauDoCargueiro {
 export type ProgressoMasmorras = Record<string, 'visitada' | 'vencida'>;
 
 export type AvisoDoMundo =
-  | { tipo: 'cargueiro'; visita: string; inicio: boolean; baus: BauDoCargueiro[]; mochila: ItemNaMochila[]; ouro: number; erro?: MotivoDoMundo }
+  | { tipo: 'cargueiro'; bauResgate?: ConteudoResgate; visita: string; inicio: boolean; baus: BauDoCargueiro[]; mochila: ItemNaMochila[]; ouro: number; erro?: MotivoDoMundo }
   | { tipo: 'cargueiroSaiu'; visita: string; taxa: number; saldo: number }
   | import('./ultimo-sino').VisaoSino
   | { tipo: 'remessaConcluida' }
@@ -176,11 +180,11 @@ export type AvisoDoMundo =
   /** 04/12/2026: o diário das missões em andamento (pedido de qualquer lugar, sem o quadro por perto). */
   | { tipo: 'missoes'; resgates?: import('./resgate-saque').Pista[]; marcos: MarcosDeClasse; ativas: MissaoAtiva[]; ativasMax: number }
   /** D-217: um membro da party convida a mesclar os acampamentos (o convidado aceita ou recusa). */
-  | { tipo: 'mesclaAcampamento'; de: string; expiraEm: number }
+  | { tipo: 'mesclaAcampamento'; mudanca?: string; de: string; expiraEm: number }
   /** Marco 30: uma missão aceita andou (o cliente atualiza o painel e avisa quando completa). */
   | { tipo: 'missao'; id: string; nome?: string; progresso: number; meta: number }
   // Marco 44 (D-178): `caixa` é a caixa do acampamento (sem ouro), no mesmo painel do banco.
-  | { tipo: 'banco'; itens: ItemNaMochila[]; ouro: number; slots: number; caixa?: true; titulo?: string; defesa?: string; gestao?: { nivelFogueira?: number; magiaFogueira?: import('./magias-fogueira').MagiaDaFogueira; fogoMs: number; circulo: number; grau: number; fila: import('./selos').SeloNaFila[]; party?: PartyNoTotem; mesclarConta?: string; saude?: import('./selos').SaudeDoAcampamento }; opcoes?: import('./selos').OpcaoDoAcampamento[] }
+  | { tipo: 'banco'; mesclaBaus?: import('./baus-mescla').PainelBaus; bauResgate?: ConteudoResgate; itens: ItemNaMochila[]; ouro: number; slots: number; caixa?: true; titulo?: string; defesa?: string; gestao?: { recargaTochaMs?: number; chefePerto?: boolean; abrirEm?: 'magias' | 'fila' | 'ritual'; nivelFogueira?: number; magiaFogueira?: import('./magias-fogueira').MagiaDaFogueira; fogoMs: number; circulo: number; grau: number; fila: import('./selos').SeloNaFila[]; party?: PartyNoTotem; mesclarConta?: string; saude?: import('./selos').SaudeDoAcampamento }; opcoes?: import('./selos').OpcaoDoAcampamento[] }
   // D-205: 'troca' é o chat de dentro da troca, só entre os dois.
   | import('./vinculos').VinculosVistos
   | { tipo: 'conviteEnviado'; nome: string }

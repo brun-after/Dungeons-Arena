@@ -263,9 +263,9 @@ it('calcula a média da party entre salas e usa o nível atual de cada personage
 it('protege e depois saqueia o acampamento salvo sem abrir sala, inclusive após reinício', async () => {
   const p = new PersistenciaEmMemoria(), c = new CoordenadorDoMundo(p, CONTEUDO), f = ficha();
   const hora = 3600000;
-  f.acampamento = { regiao: 'campos_do_oeste', x: 10, y: 5, nivelFogueira: 23.5, ateMs: 12 * hora, acesoAteMs: 12 * hora, simuladoAteMs: 0,
+  f.acampamento = { individual: true, regiao: 'campos_do_oeste', x: 10, y: 5, nivelFogueira: 23.5, ateMs: 12 * hora, acesoAteMs: 12 * hora, simuladoAteMs: 0,
     caixa: { itens: [{ itemId: 'lenha', invId: 'l', qtd: 99, ref: null }], ouro: 0 },
-    selos: [{ tipo: 'vigilia', inicio: 0, ate: hora, vida: 10000 }, { tipo: 'vigilia', inicio: hora, ate: 2 * hora, vida: 10000 }] };
+    selos: [{ tipo: 'fortaleza', inicio: 0, ate: hora, vida: 10000 }, { tipo: 'fortaleza', inicio: hora, ate: 2 * hora, vida: 10000 }] };
   await p.gravar('local:vigia', 1, f);
   vi.spyOn(c, 'horaDoMundo').mockReturnValue(hora / 2);
   await c.atualizarAcampamentosAusentes();

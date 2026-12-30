@@ -162,6 +162,8 @@ export interface ObjetoNoMundo {
   nivelFogueira?: number;
   magiaFogueira?: import('../mundo/magias-fogueira').MagiaDaFogueira;
   ataqueRunicoTick?: number;
+  surgeTick?: number;
+  raioChamado?: number;
   impactoRunicoTick?: number;
   /** D-217: `raio`, o alcance da barreira (cresce com as barracas da party; ausente = 3). */
   protecao?: { grupo?: string | null; circulo: boolean; selos: import('../mundo/selos').Selo[]; raio?: number; aliados?: string[] };

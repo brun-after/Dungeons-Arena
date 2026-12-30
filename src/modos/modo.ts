@@ -173,6 +173,8 @@ export interface ModoDeJogo {
   luzSoComTocha?: boolean;
   /** Marco 44 (15/11/2026, D-178): a lenha monta a fogueira de acampamento (no Mundo); ausente = não monta. */
   amanhecerTick?: number;
+  /** Fase diurna exata, independente do escuro do local. */
+  dia?: boolean;
   /** No servidor, a lista padrão vale para os monstros. Cada jogador tem seu próprio acesso. */
   vilasFechadas?: readonly string[];
   portoesPorJogador?: ReadonlyMap<string, readonly string[]>;

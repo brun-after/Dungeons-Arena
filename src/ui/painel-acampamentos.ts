@@ -153,8 +153,24 @@ export function criarPainelDeAcampamentos(o: OpcoesDoPainelDeAcampamentos): Pain
   const fechar = () => { aberto?.fechar(); parar(); };
   const desenhar = () => {
     if (!aberto) return;
-    const acampar = botao(t('acampamentos.acampar'), () => { o.enviar({ a: 'acampar' }); setTimeout(pedir, 300); }, !o.podeAcampar());
-    acampar.title = t('acampamentos.acamparDica');
+    const mover = ultimo?.some(r => !r.barraca || r.mescla);
+    const acampar = botao(mover ? 'Mover acampamento para cá' : t('acampamentos.acampar'), () => {
+      if (ultimo?.some(r => r.mescla)) {
+        const d = dialogo('Mover acampamento para cá');
+        const moverParaCa = (convidar: boolean) => {
+          o.enviar({ a: 'acampar', mover: true, ...(convidar && { convidar: true }) });
+          d.fechar();
+          fechar();
+        };
+        d.corpo.append(paragrafo('Custa 1 Pedra do Chamado. Quem não aceitar fica no local atual.'),
+          botao('Mover e convidar os participantes', () => { moverParaCa(true); }),
+          botao('Mover só o meu', () => { moverParaCa(false); }), botao('Cancelar', d.fechar));
+        return;
+      }
+      o.enviar(mover ? { a: 'acampar', mover: true } : { a: 'acampar' });
+      fechar();
+    }, !ultimo || !o.podeAcampar());
+    acampar.title = mover ? 'Custa 1 Pedra do Chamado da mochila. Seu baú e suas defesas vão junto. Apenas fora de combate.' : t('acampamentos.acamparDica');
     const lista = el('div', 'lista-acampamentos');
     if (foco) {
       const camp = ultimo?.find(r => r.destino === foco);
@@ -168,7 +184,7 @@ export function criarPainelDeAcampamentos(o: OpcoesDoPainelDeAcampamentos): Pain
     const n = o.fragmentos();
     const viagem = n >= o.custo ? 'Você tem ' + String(n) + ' fragmentos.' : (o.custo - n === 1 ? 'Falta 1 fragmento.' : 'Faltam ' + String(o.custo - n) + ' fragmentos.');
     aberto.corpo.replaceChildren(paragrafo(acampar.title,'detalhe-acampamento'), acampar,
-      paragrafo('Viajar até uma barraca custa ' + String(o.custo) + ' fragmentos de portal. ' + viagem,'viagem-acampamento'), lista);
+      paragrafo('Viajar até um acampamento custa ' + String(o.custo) + ' fragmentos de portal. ' + viagem,'viagem-acampamento'), lista);
   };
   const abrir = () => {
     if (aberto) return;

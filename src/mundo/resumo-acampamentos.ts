@@ -40,7 +40,7 @@ export function resumoDosAcampamentos(ficha: FichaDoMundo, agora: number, balanc
       saude: saudeDoAcampamento(a, agora, balance.mundo.ciclo),
       selos: fila.length,
       protegidoMs: Math.max(0, (fila.at(-1)?.ate ?? agora) - agora),
-      itensNoBau: (compartilhado ? 0 : a.caixa.itens.length) + (a.compartilhado?.bau.itens.length ?? 0),
+      itensNoBau: compartilhado ? ficha.acampamento?.caixa.itens.length ?? 0 : a.caixa.itens.length,
       venceEmMs: Math.max(0, a.ateMs - agora),
     };
   });

@@ -1,6 +1,9 @@
 // 14/12/2026 (D-229): onde nasce quem entra no Mundo contínuo: a escolha da tela (a cidade do centro, a vila salva ou
 // um acampamento) e o padrão quando a vila salva está de portões fechados.
 
+import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
+import { buscarEntidade } from '../../src/core/estado';
+import { posicionar } from '../../src/entities/entidade';
 import { ondeRenascer } from '../../src/mundo/renascer';
 import { describe, expect, it } from 'vitest';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
@@ -27,6 +30,36 @@ function ficha(agora: number): FichaDoMundo {
 }
 
 describe('nascer no Mundo', () => {
+  it('move a mesma defesa entre regiões, gravando o destino local e animando as pontas no atlas', () => {
+    const agora = DIA + 1;
+    const s = new SalaMundoContinuo(REINO, CONTEUDO, MUNDO, { semente: 3, agora: () => agora });
+    const f = ficha(agora);
+    if (!f.acampamento) throw new Error('camp');
+    f.acampamento.selos = [{ tipo: 'geada', vida: 19, inicio: agora, ate: agora + DIA }];
+    s.reservar('conta#1', f, null);
+    const mensagens: MensagemServidor[] = [];
+    const conexao = s.conectar(t => { mensagens.push(JSON.parse(t) as MensagemServidor); }, 'conta#1');
+    conexao.receber(JSON.stringify({ t: 'entrar', nome: 'x', pedidoFicha: null, versaoConteudo: versaoDoConteudo() }));
+    const entrada = mensagens.find(m => m.t === 'bemVindo');
+    if (!entrada) throw new Error('entrada');
+    const e = buscarEntidade(s.estado, entrada.entidadeId);
+    const destino = s.chegadaNoAtlas('campos_do_oeste', { x: 30, y: 30 });
+    if (!e?.bolsa || !destino) throw new Error('destino');
+    const origem = s.chegadaNoAtlas('encosta_do_leste', f.acampamento);
+    posicionar(e, destino.x, destino.y);
+    e.bolsa.mochila.push({ itemId: 'pedra_chamado', qtd: 1, invId: 'pedra', ref: null });
+    conexao.receber(JSON.stringify({ t: 'acaoMundo', acao: { a: 'acampar', mover: true } }));
+    const fichaAtual = s.fichaDaIdentidade('conta#1');
+    const a = fichaAtual?.acampamento;
+    if (!a) throw new Error('camp ausente');
+    expect(a.regiao).toBe('campos_do_oeste');
+    expect(fichaAtual.acampamentos).toEqual([]);
+    expect(a.selos).toMatchObject([{ tipo: 'geada', vida: 19 }]);
+    expect(s.estado.objetos.filter(o => o.raioChamado)).toMatchObject([origem, s.chegadaNoAtlas(a.regiao, a)]);
+    expect(s.estado.objetos.filter(o => o.tipo === 'fogueira' && o.protecao)).toHaveLength(1);
+    expect(e.bolsa.mochila.some(i => i.itemId === 'pedra_chamado')).toBe(false);
+  });
+
   it('nasce onde a tela escolheu, e no padrão quando a escolha não vale', () => {
     const agora = DIA + 1;
     const s = new SalaMundoContinuo(REINO, CONTEUDO, MUNDO, { semente: 3, agora: () => agora });
@@ -59,7 +92,7 @@ describe('nascer no Mundo', () => {
     dono.personagem.bolsa.personagemId = 'pers-2';
     b.x = 40;
     b.compartilhado = { grupo: 'g', usuarios: [], bau: { itens: [], ouro: 0 },
-      barracas: [{ dono: 'pers-1', nome: 'Tester', dx: 1, dy: 0 }] };
+      mesclados: ['pers-1'], barracas: [{ dono: 'pers-1', nome: 'Tester', dx: 1, dy: 0 }] };
     f.barraca = { dono: 'pers-2', grupo: 'g', regiao: b.regiao, x: b.x, y: b.y };
     const host = { ficha: dono, jogador: 'AB12' };
     const destinos = () => resumoDosAcampamentos(f, agora, BALANCE_PADRAO, host);

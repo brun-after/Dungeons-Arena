@@ -68,7 +68,7 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
   if (selo) {
     const { tipo, grau } = selo;
     const def = SELOS[tipo];
-    const alvo = criarInimigo(boneco, 'alvo', 8, 6, ctx.balance, { nivel: def.nivel });
+    const alvo = criarInimigo(boneco, 'alvo', 8, 6, ctx.balance, { nivel: 100 });
     alvo.hpMax = alvo.hp = 200;
     autor.hpMax = 200;
     autor.hp = 100;
@@ -86,7 +86,7 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
       while (estado.tick < Math.round(ms / DT_MS)) {
         if (estado.tick % ticksDe(1000) === ticksDe(400)) {
           defenderAcampamento(estado, treino, fogo, camp, estado.tick * DT_MS, eventos);
-          if (tipo === 'tempestade') iniciarAcao(estado, treino, autor, 'bola_de_fogo', alvo.id, eventos);
+          if (tipo === 'trovao') iniciarAcao(estado, treino, autor, 'bola_de_fogo', alvo.id, eventos);
         }
         simular(estado, treino, [], eventos, DT_MS, true);
         for (const ev of eventos) emitir(ev);
