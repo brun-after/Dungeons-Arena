@@ -5,9 +5,11 @@ export function criarLegenda() {
   const balao = elemento('span','guia-legenda');
   balao.setAttribute('aria-hidden','true');
   let alvo: HTMLElement | null = null;
+  let coluna: Element | null = null;
   function remover() {
     alvo?.classList.remove('guia-alvo');
     alvo = null;
+    coluna = null;
     balao.remove();
   }
   function mostrar(botao: HTMLElement | null, texto: string, painel: HTMLElement, recentrar = false) {
@@ -15,10 +17,13 @@ export function criarLegenda() {
       remover();
       return;
     }
-    const mudou = alvo !== botao;
+    // O redesenho da mochila pode reaproveitar a mesma peça em outra área de rolagem.
+    const conteudo = botao.closest('.conteudo-modal');
+    const mudou = alvo !== botao || coluna !== conteudo;
     if (mudou) {
       remover();
       alvo = botao;
+      coluna = conteudo;
       botao.classList.add('guia-alvo');
     }
     const mochila = botao.closest('dialog.mochila');
@@ -29,7 +34,7 @@ export function criarLegenda() {
     if (balao.parentElement !== pai) pai.append(balao);
     const r = botao.getBoundingClientRect();
     const p = painel.getBoundingClientRect();
-    const area = botao.closest('.conteudo-modal')?.getBoundingClientRect();
+    const area = conteudo?.getBoundingClientRect();
     const x = r.left + r.width / 2, y = r.top + r.height / 2;
     if (area && (y < area.top || y > area.bottom)) { balao.hidden = true; return; }
     balao.hidden = false;

@@ -1,3 +1,4 @@
+import { chamarBancada } from '../../src/progression/bancadas';
 import { alternarResultado, avancar, desafio, lerDesafios } from '../../src/progression/desafios-oficios';
 import dados from '../../src/data/obras-forja.json';
 import { combinacao, ressoar } from '../../src/combat/ressonancias-forja';
@@ -70,7 +71,7 @@ describe('Bigorna', () => {
     b.equipamento.pes = null;
     expect(poderesDisponiveis(j,ctx)).toHaveLength(3);
   });
-  it('fabrica cada uma das 60 obras na estação com o custo previsto', () => {
+  it.each(['local', 'portátil'])('fabrica cada uma das 60 obras na forja %s com o custo previsto', tipo => {
     const mundo = contexto(faseDeTexto(SALA_ABERTA),undefined,'mundo');
     expect(obrasAtivas).toHaveLength(60);
     for (const p of obras.values()) {
@@ -78,7 +79,11 @@ describe('Bigorna', () => {
       b.mochila = [];
       b.profissoes = { ferraria: { pontos: xpDoNivel(100)*100, trabalhos: { 'obra:f01_1': 1 } } };
       const raridade = raridadeDaBase(p.grau);
-      if (p.estacao) {
+      if (tipo === 'portátil') {
+        j.interacao = null;
+        s.objetos = [];
+        chamarBancada(s, mundo, j, 'Forja');
+      } else if (p.estacao) {
         j.interacao = null;
         s.objetos.push(novoObjeto('b','poste_tocha',5,3,{ref:'forja:'+String(p.estacao)}));
       }

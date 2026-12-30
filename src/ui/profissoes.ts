@@ -1,30 +1,23 @@
 import { painelDeProjetos } from './forja/projetos';
 import { poderesDisponiveis } from '../progression/ativas-equipamento';
 import type { ContextoSimulacao } from '../core/contexto';
-import type { EstadoJogo } from '../core/estado';
 import type { Comando } from '../core/comandos';
-import { alcanceDaBigorna, bancadaMaisProxima, nomeDaBase } from '../progression/estacoes';
-import { obrasAtivas } from '../progression/bigorna';
-import { obras } from '../progression/obras-forja';
-import { bigorna } from './forja/bigorna';
 import { seloFerreiro } from './insignia';
 import type { Bolsa, Entidade } from '../entities/entidade';
 import { maestria, profissoesDisponiveis } from '../progression/profissoes';
 import { acao, elemento as el } from './menu-acessivel';
 import './profissoes.css';
 
-const selecoes = new WeakMap<(cmd: Comando) => void, { aberta: boolean; base: string }>();
-
 const titulos = ['Inexperiente', 'I · Aprendiz', 'II · Artesão', 'III · Especialista', 'IV · Mestre', 'V · Grão-Mestre'];
 const nomes = { ferraria: 'Ferraria', pocoes: 'Preparo de poções', transmutacao: 'Transmutação' };
 const dicas = {
-  ferraria: 'Vá à ferraria da vila. Fabrique equipamentos, use moldes ou faça fusões elementais.',
+  ferraria: 'Fabrique equipamentos, use moldes ou faça fusões elementais.',
   pocoes: 'Reúna três ervas curativas e prepare uma poção de vida fora de combate.',
   transmutacao: 'A chance depende da compreensão e da Inteligência. Na falha, as runas são gastas e as habilidades usadas ficam feridas. O grau II libera a escrita de receitas e o III, livros de criações próprias com 100% de compreensão.',
 };
 
 export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void, magias: () => void, marcar: (valor: boolean) => void,
-  local: { ctx: ContextoSimulacao; estado: EstadoJogo | undefined; j: Entidade; emitir: (cmd: Comando) => void }) {
+  local: { abrirForja: () => void; ctx: ContextoSimulacao; j: Entidade; emitir: (cmd: Comando) => void }) {
   const livro = el('section', 'livro-profissoes');
   livro.append(el('h3', 'subtitulo-modal', 'Profissões'), el('p', 'detalhe-item', 'O primeiro trabalho abre o nível 1. Variar receitas acelera o aprendizado. Cada ofício evolui até o nível 100.'));
   const grade = el('div', 'oficios-filo');
@@ -40,6 +33,7 @@ export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void
       el('span', 'detalhe-item', m.proximo ? String(m.xp - m.inicio) + ' / ' + String(progresso.max) + ' XP' : m.nivel ? 'Maestria máxima' : 'Primeiro trabalho pendente'),
       el('p','', dicas[p]));
     if (p !== 'ferraria') card.append(acao(p === 'pocoes' ? 'Preparar poções' : 'Transmutar', 'oficio-' + p, p === 'pocoes' ? pocoes : magias));
+    if (p === 'ferraria' && local.ctx.modo.comandosDeRede.includes('forjar')) card.append(acao('Abrir forja', 'oficio-ferraria', local.abrirForja));
     if (p === 'ferraria') card.append(acao('Catálogo da forja', 'atlas-forja', () => {
       const anterior = livro.querySelector('.obras-forja');
       if (anterior) { anterior.remove(); return; }
@@ -70,24 +64,6 @@ export function livroDeProfissoes(pai: HTMLElement, b: Bolsa, pocoes: () => void
       lista.append(card);
     }
     livro.append(lista);
-  }
-  if (local.estado && local.ctx.modo.id === 'mundo') {
-    const perto = bancadaMaisProxima(local.estado, local.j);
-    if (perto) {
-      livro.append(el('h4', '', perto.nome + ' · ' + String(perto.distancia) + ' casas'));
-      livro.append(el('p', '', 'Posição ' + String(perto.x) + ', ' + String(perto.y) + ' · Aproxime-se a até duas casas, fora de combate.'));
-      if (perto.numero) {
-        for (const id of obrasAtivas) {
-          const p = obras.get(id);
-          if (p && p.estacao === perto.numero) livro.append(el('p', '', p.nome + ' · Escolha uma base ' + nomeDaBase(p.grau) + ' sem engastes ou inscrições. ' + p.receita));
-        }
-      }
-      if (perto.distancia <= alcanceDaBigorna) {
-        const selecao = selecoes.get(local.emitir) ?? { aberta: false, base: '' };
-        selecoes.set(local.emitir, selecao);
-        bigorna(livro, b, local.ctx, local.emitir, selecao, perto.numero);
-      }
-    }
   }
   pai.append(livro);
 }

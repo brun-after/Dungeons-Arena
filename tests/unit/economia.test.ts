@@ -2,6 +2,7 @@
 // Sem duplicação, sem saldo negativo, sem recompensa repetida; toda recusa deixa o estado igual.
 
 import { describe, expect, it } from 'vitest';
+import { conferirBancadas } from '../../src/progression/bancadas';
 import { estadoPublico } from '../../src/arena/estado-publico';
 import { lerComando } from '../../src/arena/protocolo';
 import type { Comando } from '../../src/core/comandos';
@@ -58,6 +59,62 @@ function cenario(jogadores: [string, number, number][] = [['j', 3, 5]], balance:
   };
   return { ctx, estado, eventos, e, bolsa, tick, tickCom, avancar, de, recusas, objeto, dar };
 }
+
+describe('Bancadas portáteis', () => {
+  it('a rede aceita apenas uma das três mesas ou a retirada e ignora coordenadas do cliente', () => {
+    expect(lerComando({ t: 'bancada', oficio: 'Loja' })).toBeNull();
+    for (const oficio of ['Magias', 'Poções', 'Forja', null]) {
+      expect(lerComando({ t: 'bancada', oficio, x: 900 })).toEqual({ t: 'bancada', oficio });
+    }
+  });
+
+  it('forja sem loja, desconta o custo uma vez e fecha sem deixar acesso à forja', () => {
+    const c = cenario();
+    c.dar('fragmento_eco', 10);
+    c.bolsa().ouro = 100;
+    const fazer = { t: 'forjar', receita: 'anel_do_eco' } as const;
+    c.tick({ t: 'bancada', oficio: 'Forja' }, fazer);
+    expect(c.de('forjou')).toHaveLength(1);
+    expect(c.bolsa().ouro).toBe(50);
+    c.tick({ t: 'fecharMochila' }, fazer);
+    expect(c.e().bancadas).toBeUndefined();
+    expect(c.recusas()).toEqual(['loja_fechada']);
+    expect(c.bolsa().mochila.find(i => i.itemId === 'fragmento_eco')?.qtd).toBe(5);
+  });
+
+  it('o acampamento guarda cada mesa no ponto original até ela ser chamada fora', () => {
+    const c = cenario();
+    c.objeto(novoObjeto('f', 'fogueira', 4,5,{ ref: 'acampamento:j' }));
+    c.tick({ t:'bancada', oficio:'Poções' });
+    const publico = estadoPublico(c.estado);
+    c.tick({ t:'bancada', oficio:null });
+    expect(publico.entidades[0]?.bancadas?.[0]?.ativa).toBe(true);
+    expect(c.e().bancadas).toMatchObject([{ oficio:'Poções', ativa:false, x:3, y:5 }]);
+    c.e().x = 1;
+    c.tick({ t:'bancada', oficio:'Poções' });
+    expect(c.e().bancadas).toMatchObject([{ oficio:'Poções', ativa:true, x:1 }]);
+    c.tick({ t:'bancada', oficio:null });
+    expect(c.e().bancadas).toBeUndefined();
+  });
+
+  it('o ataque dissolve apenas a bancada em uso, inclusive dentro do acampamento', () => {
+    const c = cenario();
+    c.objeto(novoObjeto('f', 'fogueira', 4,5,{ ref: 'acampamento:j' }));
+    c.tick({ t:'bancada', oficio:'Magias' }, { t:'bancada', oficio:'Forja' });
+    expect(new Set(c.e().bancadas?.map(m => [m.x,m.y].join(','))).size).toBe(2);
+    const golpe = { t:'esquivou', atorId:'g', alvoId:'j', acaoId:2, tick: c.estado.tick } as const;
+    conferirBancadas(c.estado, [{ ...golpe, alvoId:'aliado' }], 0);
+    expect(c.e().bancadas?.[1]?.ativa).toBe(true);
+    conferirBancadas(c.estado, [golpe], 0);
+    c.tick({ t:'fecharMochila' });
+    expect(c.e().bancadas?.[1]).toMatchObject({ ativa:false, interrompida:golpe.tick });
+    c.avancar(ticksDe(1400));
+    expect(c.e().bancadas).toMatchObject([{ oficio:'Magias', ativa:false }]);
+    c.estado.objetos = [];
+    c.tick();
+    expect(c.e().bancadas).toBeUndefined();
+  });
+});
 
 const loja = (x = 4, y = 5, estoque = ['pocao_vida', 'escudo_madeira']) => novoObjeto('loja1', 'loja', x, y, { itens: estoque });
 const bau = (campos: Partial<ObjetoNoMundo> = {}, x = 4, y = 5) =>

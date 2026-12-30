@@ -12,7 +12,7 @@ import dados from '../../data/obras-forja.json';
 import { acao, elemento as el } from '../menu-acessivel';
 import { iconeDoItem } from '../icones';
 
-export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emitir: (cmd: Comando) => void, selecao: { aberta: boolean; base: string; busca?: string; disponiveis?: boolean }, estacao = 0) {
+export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emitir: (cmd: Comando) => void, selecao: { aberta: boolean; base: string; busca?: string; disponiveis?: boolean; troca?: string }, estacao: number | null = 0) {
   const mesa = el('details', 'apoio-menu');
   const m = maestria(b, 'ferraria');
   mesa.append(el('summary', '', 'Bigorna · Ferraria nível ' + String(m.nivel)));
@@ -58,7 +58,7 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
   };
   busca.oninput = filtrar;
   possiveis.onchange = filtrar;
-  let trocar = '';
+  let trocar = selecao.troca ?? '';
   const mostrar = () => {
     grade.replaceChildren();
     opcoes.length = 0;
@@ -98,13 +98,13 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
         opcao.selected = trocar === opcao.value;
         selos.append(opcao);
       }
-      selos.onchange = () => { trocar = selos.value; mostrar(); };
+      selos.onchange = () => { selecao.troca = trocar = selos.value; mostrar(); };
       gravuras.append(selos);
     }
     const troca = trocar && peca ? { sai: Number(trocar), antes: peca.id } : undefined;
     const projetos = base ? familiasDaPeca(linha).map(n => 'selo_' + String(n)) : obrasAtivas.filter(id => !dados.pecas.find(p => p.id === id)?.estacao);
-    if (estacao && base) {
-      for (const p of dados.pecas) if (p.estacao === estacao && obrasAtivas.includes(p.id)) projetos.unshift(p.id);
+    if (estacao !== 0 && base) {
+      for (const p of dados.pecas) if ((estacao === null ? !!p.estacao : p.estacao === estacao) && obrasAtivas.includes(p.id)) projetos.unshift(p.id);
     }
     for (const obra of projetos) {
       const pedido = { obra, base, ...(troca && { troca }) };
@@ -160,10 +160,11 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
     filtrar();
     if (!grade.childElementCount) grade.append(el('p', '', 'Esta peça atingiu o limite de gravações disponíveis.'));
   };
-  escolha.addEventListener('change', () => { trocar = ''; selecao.base = escolha.selectedIndex ? escolha.value : ''; mostrar(); });
+  escolha.addEventListener('change', () => { selecao.troca = trocar = ''; selecao.base = escolha.selectedIndex ? escolha.value : ''; mostrar(); });
   const filtros = el('div', 'filtros-obras');
   filtros.append(escolha, busca, rotulo);
   mesa.append(filtros, gravuras, laboratorio, grade, vazio);
-  mesa.addEventListener('toggle', () => { if (mesa.isConnected) selecao.aberta = mesa.open; if (mesa.open) mostrar(); });
+  mesa.addEventListener('toggle', () => { if (mesa.isConnected) selecao.aberta = mesa.open; if (mesa.open && !grade.childElementCount) mostrar(); });
+  if (mesa.open) mostrar();
   pai.append(mesa);
 }

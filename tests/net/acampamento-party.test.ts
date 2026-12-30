@@ -74,6 +74,34 @@ function montar(acampados = new Map<string, RegistroDeAcampamentos>(), amigos = 
 }
 
 describe('acampamento da party', () => {
+  it('o vizinho vê a bancada, inclusive depois de fechar no acampamento e ao chamar em outro local', () => {
+    const { entrar, rodar, acampar } = montar();
+    const dona = entrar('a#1','Lia','personagem-lia'), outro = entrar('b#1','Sol','personagem-sol');
+    acampar(dona, 0);
+    const { x,y } = obter(dona.f.acampamento, 'acampamento');
+    posicionar(outro.e(), x+1, y);
+    const naTela = () => {
+      rodar(8);
+      let estado: EstadoJogo | undefined;
+      for (const m of outro.recebidas) {
+        if (m.t === 'estado') estado = m.estado;
+        if (m.t === 'patch' && estado) estado = aplicarPatch(estado, m.patch);
+      }
+      return obter(buscarEntidade(obter(estado, 'estado recebido'), dona.e().id), 'artífice').bancadas;
+    };
+    dona.cmd({ t:'bancada', oficio:'Magias' });
+    const mesa = obter(naTela()?.[0], 'mesa no mapa');
+    expect(mesa).toMatchObject({ oficio:'Magias', ativa:true });
+    dona.cmd({ t:'bancada', oficio:null });
+    expect(naTela()).toEqual([{ ...mesa, ativa:false }]);
+    posicionar(dona.e(), x+15, y);
+    posicionar(outro.e(), x+16, y);
+    dona.cmd({ t:'bancada', oficio:'Magias' });
+    expect(naTela()).toEqual([{ oficio:'Magias', ativa:true, x:x+15, y }]);
+    dona.cmd({ t:'bancada', oficio:null });
+    expect(naTela()).toBeUndefined();
+  });
+
   it.each([true, false])('ao mover, deixa os demais no local e só move quem aceita, convidar %s', convidar => {
     const { s, entrar, acampar, doAcampamento, rodar } = montar();
     const lia = entrar('a#1','Lia','personagem-lia'), sol = entrar('b#1','Sol','personagem-sol'), lua = entrar('c#1','Lua','personagem-lua');

@@ -106,6 +106,8 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
     const aula = aulas[indice];
     if (!aula) return;
     atual = aula;
+    // A última etapa do guia de criação ainda pede que o jogador feche a mochila.
+    painel.toggleAttribute('data-aula-criacao', aula.alvo === 'alquimia' || aula.alvo === 'pausa');
     const acoes = el('div','guia-acoes');
     const anterior = aulas[indice-1];
     const proxima = aulas[indice+1];

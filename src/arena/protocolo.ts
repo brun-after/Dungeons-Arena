@@ -219,6 +219,8 @@ export function lerComando(v: unknown): Comando | null {
     case 'apagarTocha': return v.soMagia === true ? { t: 'apagarTocha', soMagia: true } : { t: 'apagarTocha' };
     case 'abrirMenu':
       return { t: 'abrirMenu' };
+    case 'bancada':
+      return v.oficio === null || v.oficio === 'Magias' || v.oficio === 'Forja' || v.oficio === 'Poções' ? { t: 'bancada', oficio: v.oficio } : null;
     case 'fecharMochila':
       return { t: 'fecharMochila' };
     // Marco 9A: a arena não tem economia (sem bolsa), mas o protocolo aceita a forma e a simulação recusa.

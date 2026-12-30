@@ -290,6 +290,7 @@ export interface Estudo {
 // 22/11/2026 (marco 53): a interação em curso mora em interacao-tipos.ts (só tipos).
 export type { Interacao, VendaDesfazivel } from './interacao-tipos';
 export interface Entidade {
+  bancadas?: import('../progression/bancadas').Bancada[];
   fortaleza?: { ateTick: number; placas: number; resistencia: number; habilidadeId: string };
   retornoCelestial?: { ateTick: number; x: number; y: number; habilidadeId: string; geracao: number };
   arvore?: import('./arvore').ArvoreViva;
@@ -773,6 +774,7 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
   c.efeitos = e.efeitos.map((f) => ({ ...f, interno: f.interno ? { ...f.interno } : null }));
   if (e.paralelo) c.paralelo = { ...e.paralelo };
   c.acao = e.acao ? { ...e.acao, ...(e.acao.uso && { uso: { ...e.acao.uso } }), ...(e.acao.tiro && { tiro: { ...e.acao.tiro } }) } : null;
+  if (e.bancadas) c.bancadas = e.bancadas.map(m => ({ ...m }));
   c.participacao = e.participacao.map((p) => ({ ...p }));
   c.ia = privados && e.ia
     ? {

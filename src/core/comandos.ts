@@ -47,6 +47,7 @@ export type Comando =
   | { t: 'apagarTocha'; soMagia?: true }
   | { t: 'abrirMenu' }
   /** Marco 53 (D-203): a mochila fechou; o que o jogador soltou nela fica recolhível em 5 s. */
+  | { t: 'bancada'; oficio: import('../progression/bancadas').Oficio | null }
   | { t: 'fecharMochila' }
   /** Marco 9A (14/10/2026): loja (com a janela aberta) e ordenação manual da mochila. */
   | { t:'servicoLoja'; servico:import('../progression/servicos-loja').Servico; alvo:string; insumos?:string[] }
@@ -136,6 +137,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'interagir',
   'apagarTocha',
   'abrirMenu',
+  'bancada',
   'fecharMochila',
   'comprar',
   'vender',

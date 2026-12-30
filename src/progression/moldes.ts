@@ -3,7 +3,7 @@
 // pronta (a base: o slot e, na arma, a família) e pede mais materiais, às vezes uma segunda peça e uma runa elemental. O
 // resultado é a própria base transformada: a Última forma (ascender), a fusão com o elemento (`fu_`) e os materiais já
 // engastados (`en_`), sem passar dos engastes da peça. No ferreiro, sem receita, também se engasta, extrai e refunde.
-// Tudo por comando, com a loja do ferreiro aberta (ou a da campanha). Puro.
+// Tudo por comando, na mesa portátil ou no ferreiro. Puro.
 
 import { ehElemento, type Elemento } from '../combat/elementos';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -20,6 +20,8 @@ import { ehIdFundido, idFundido } from './fusao-elemental';
 import { idItemBase, lerIdItemBase } from './gerar-item-base';
 import { guardarItem, recusarItem } from './inventario';
 import type { Item } from './itens';
+import { forjaPortatil } from './bancadas';
+import { emCombate } from './buffs';
 import { lojaAberta } from './loja';
 
 export const PREFIXO_RECEITA = 'receita_';
@@ -151,16 +153,18 @@ function gastarItem(e: Entidade, itemId: string, qtd: number): void {
 
 /** A forja do ferreiro está aberta? (o ferreiro do Mundo, ou a loja da campanha, sem papel) */
 export function ferreiroAberto(estado: EstadoJogo, e: Entidade): boolean {
+  if (forjaPortatil(e)) return true;
   const loja = lojaAberta(estado, e);
   return !!loja && (loja.ref === 'ferreiro' || loja.ref === null);
 }
 
-export type MotivoForja = 'loja_fechada' | 'nao_encontrado' | 'sem_ouro' | 'sem_material' | 'slot_invalido';
+export type MotivoForja = 'preparo_em_combate' | 'loja_fechada' | 'nao_encontrado' | 'sem_ouro' | 'sem_material' | 'slot_invalido';
 
 /** Por que não dá para forjar com esta receita (null = dá). */
 export function motivoDoMolde(estado: EstadoJogo, ctx: Ctx, e: Entidade, receitaInvId: string, baseInvId: string, segundaInvId: string | null): { motivo: MotivoForja } | { molde: Molde; base: ItemNaMochila; segunda: ItemNaMochila | null; resultado: string } {
   const bolsa = e.bolsa;
   if (!bolsa || !ferreiroAberto(estado, e)) return { motivo: 'loja_fechada' };
+  if (forjaPortatil(e) && emCombate(estado, ctx, e)) return { motivo: 'preparo_em_combate' };
   const receita = bolsa.mochila.find((i) => i.invId === receitaInvId);
   const permanente = bolsa.projetosOficio?.moldes?.find(id=>modeloRegistrado(id)===receitaInvId);
   const molde = permanente ? ctx.conteudo.moldes.get(permanente) : receita?.itemId.startsWith(PREFIXO_RECEITA) ? ctx.conteudo.moldes.get(receita.itemId.slice(PREFIXO_RECEITA.length)) : undefined;
@@ -211,6 +215,7 @@ export function engastar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
     recusarItem(e, motivo, estado.tick, saida);
     return false;
   };
+  if (forjaPortatil(e) && emCombate(estado, ctx, e)) return recusar('preparo_em_combate');
   if (!bolsa || !ferreiroAberto(estado, e)) return recusar('loja_fechada');
   const peca = bolsa.mochila.find((i) => i.invId === invId);
   const material = bolsa.mochila.find((i) => i.invId === materialInvId && i.qtd > 0);
@@ -233,6 +238,10 @@ export function engastar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
 /** O comando `extrair`: tira o material do engaste (`indice`); ele volta com a chance de `extrairVoltaPct`. */
 export function extrair(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, invId: string, indice: number, saida: EventoSimulacao[]): boolean {
   const bolsa = e.bolsa;
+  if (forjaPortatil(e) && emCombate(estado, ctx, e)) {
+    recusarItem(e, 'preparo_em_combate', estado.tick, saida);
+    return false;
+  }
   if (!bolsa || !ferreiroAberto(estado, e)) {
     recusarItem(e, 'loja_fechada', estado.tick, saida);
     return false;
