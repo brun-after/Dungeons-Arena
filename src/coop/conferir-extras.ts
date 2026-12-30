@@ -178,6 +178,7 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
   }
   if (Array.isArray(b.desafiosCovil)) {
     const validos = new Set([...ctx.conteudo.reinos.values()].flatMap(r=>r.covis.map(c=>c.id)));
+    validos.add('necromante_ancestral');
     bolsa.desafiosCovil = [...new Set(b.desafiosCovil.filter((id):id is string=>typeof id==='string' && validos.has(id)))];
   }
   if (ehObjeto(b.trofeus)) {

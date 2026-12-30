@@ -43,7 +43,7 @@ it('cada classe começa apenas com sua arma principal equipada', () => {
 
 const apoios = ['escudo_madeira', ...instrumentosBasicos, ...Object.keys(habilidadesDosInstrumentos)];
 
-it('vende os secundários no comércio da campanha e no ferreiro do Mundo', () => {
+it('a loja inicial exclui apoios avançados mesmo em um catálogo antigo, e o ferreiro vende o que está exposto', () => {
   const campanha = [...fase01.objetos, ...fase02.objetos].filter(o => o.tipo === 'loja').flatMap(o => o.estoque ?? []);
   for (const itemId of apoios) {
     expect(campanha).toContain(itemId);
@@ -54,7 +54,17 @@ it('vende os secundários no comércio da campanha e no ferreiro do Mundo', () =
     if (!e.bolsa) throw Error('Jogador sem bolsa');
     e.bolsa.ouro = 10000;
     e.interacao = { tipo: 'loja', objetoId: loja.objetoId, ateTick: 100 };
+    const apoio=ctx.conteudo.itens.get(itemId);
+    if(!apoio) throw Error(itemId);
     comprar(estado, ctx, e, itemId, []);
+    const permitido=apoio.nivelMinimo<=2 && apoio.raridade!=='lendario';
+    expect(e.bolsa.mochila.some(i=>i.itemId===itemId),itemId).toBe(permitido);
+    if (!permitido) {
+      expect(e.bolsa.ouro).toBe(10000);
+      loja.ref='ferreiro';
+      loja.itens=[itemId];
+      comprar(estado,ctx,e,itemId,[]);
+    }
     expect(e.bolsa.mochila.some(i => i.itemId === itemId), itemId).toBe(true);
   }
 });

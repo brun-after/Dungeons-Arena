@@ -8,7 +8,7 @@ import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { fatorDosServos } from '../../src/combat/basico';
 import { novoObjeto } from '../../src/world/objeto-novo';
 import { armaNaMao, FAMILIAS_DE_ARMA } from '../../src/progression/armas';
-import { recalcularFicha } from '../../src/progression/derivados';
+import { equiparNaCriacao, recalcularFicha } from '../../src/progression/derivados';
 import { guardarItem, equipar, desequipar } from '../../src/progression/inventario';
 import { atenderServico, livrosParaEstudo } from '../../src/progression/servicos-loja';
 import { sortearItensDoAbate } from '../../src/progression/morte';
@@ -44,6 +44,9 @@ describe('Reforma de equipamentos e comércio',()=>{
       for(const id of iniciais){
         const e=criarJogador(classe,'j',2,2,ctx.balance);
         const b=obter(e.bolsa);
+        equiparNaCriacao(e,ctx);
+        expect(e.hp).toBe(e.hpMax);
+        expect(e.mana).toBe(e.manaMax);
         b.viagem=id;
         b.equipamento.arma_principal=null;
         recalcularFicha(e,ctx);
@@ -158,6 +161,24 @@ describe('Reforma de equipamentos e comércio',()=>{
     expect(b.ouro).toBe(60);
     expect(b.mochila.some(m=>m.itemId==='vinc_'+obter(alvo).id)).toBe(true);
   });
+  it('o molde do Ancestral exige eliminar o exército e só cai uma vez',()=>{
+    const {estado,b,e}=cena();
+    const chefe=criarInimigo(obter(c.presets.get('necromante_ancestral')),'boss',3,3,ctx.balance);
+    const servo=criarInimigo(obter(c.presets.get('goblin')),'servo',2,3,ctx.balance);
+    servo.invocacao={donoId:chefe.id,expiraTick:100,dominado:false,comportamento:'agressivo',avatar:false,golpesRestantes:0,abates:0,criadoTick:0,nivelDominacao:0,exercitoBoss:true};
+    estado.entidades.push(servo);
+    const itens:string[]=[];
+    const vencer=()=>{sortearItensDoAbate(estado,ctx,chefe,id=>itens.push(id),1,1,e);};
+    vencer();
+    expect(itens).not.toContain('receita_cajado_do_ossuario');
+    b.vitorias={necromante_ancestral:1};
+    servo.morto=true;
+    vencer();
+    vencer();
+    expect(itens.filter(id=>id==='receita_cajado_do_ossuario')).toHaveLength(1);
+    expect(c.moldes.has('cajado_do_ossuario')).toBe(true);
+  });
+
   it('o primeiro desafio rende só um troféu extra e o original encerra o ciclo',()=>{
     const {estado,b,e}=cena();
     const covil={...obter([...c.reinos.values()].flatMap(r=>r.covis)[0]),chanceDropPct:0};

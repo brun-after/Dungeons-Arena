@@ -451,6 +451,14 @@ export function sortearItensDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, 
     return;
   }
   const bonus = ctx.conteudo.sorteio.loot.raridadePorDificuldadePct[estado.dificuldade];
+  if (boss && e.preset==='necromante_ancestral' && autor?.bolsa) {
+    const b=autor.bolsa;
+    if (!b.vitorias?.[e.preset]) entregar('breu_liquido');
+    if (!b.desafiosCovil?.includes(e.preset) && !estado.entidades.some(x=>vivo(x) && x.invocacao?.donoId===e.id && x.invocacao.exercitoBoss)) {
+      (b.desafiosCovil ??= []).push(e.preset);
+      entregar('receita_cajado_do_ossuario');
+    }
+  }
   const passo = Math.min(1,renascido);
   const semArma = (bolsa?.semArma ?? 0)+passo;
   const semLivro = (bolsa?.semLivro ?? 0)+passo;

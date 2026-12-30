@@ -1,3 +1,4 @@
+import { temFamiliaridade } from '../progression/armas';
 import { origemDoSaque } from '../combat/posse';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
 import { faixaSuperior } from './aviso';
@@ -114,6 +115,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
   const aoMover = (ev: PointerEvent) => { mouse = ev.pointerType === 'touch' ? null : { x: ev.clientX, y: ev.clientY }; };
   window.addEventListener('pointermove', aoMover);
   let chaveDaLista = '';
+  let avisos = new Map<string,string>();
 
   /** O jogador com o filtro da tela (o do servidor pode ainda não ter chegado). */
   const comFiltro = (j: Entidade): Entidade => ({ ...j, filtroLoot: o.config.filtro() });
@@ -130,7 +132,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
     // Uma só avaliação do filtro por item, inclusive quando há muitos drops no mesmo ponto.
     const foraDoFiltro = new Set(perto.filter(obj => !pega(j, obj)));
     if (centro) perto.sort((a, b) => Number(foraDoFiltro.has(b)) - Number(foraDoFiltro.has(a)));
-    const chave = (perto.length ? JSON.stringify([j.bolsa?.equipamento, j.bolsa?.atributosBase, j.nivel]) : '') + perto.map((x) => `${x.objetoId}:${String(x.valor)}:${String(foraDoFiltro.has(x))}`).join('|');
+    const chave = (perto.length ? JSON.stringify([[...avisos],j.bolsa?.equipamento, j.bolsa?.atributosBase, j.nivel]) : '') + perto.map((x) => `${x.objetoId}:${String(x.valor)}:${String(foraDoFiltro.has(x))}`).join('|');
     if (painel.hidden !== (perto.length === 0)) painel.hidden = perto.length === 0;
     if (chave === chaveDaLista) return;
     chaveDaLista = chave;
@@ -146,7 +148,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
       b.title = nome(obj); // 07/12/2026: o nome inteiro ao passar o mouse (a linha corta os longos).
       const texto = document.createElement('span');
       const indicador = indicadorDeEquipamento(ctx, j, item);
-      texto.textContent = nome(obj);
+      texto.textContent = (avisos.get(obj.objetoId) ?? '')+nome(obj);
       b.append(iconeDoItem(item), texto);
       if (indicador) {
         b.title += ' · ' + indicador.title;
@@ -196,13 +198,26 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
     const origem = origemDoSaque(estado, eu);
     const raio = ctx.balance.coletaLoot.raioLista;
     const perto = estado.objetos.filter((x) => x.tipo === 'item' && x.itemId && chebyshev(x, origem) <= raio);
+    avisos=new Map();
+    if (perto.length && eu.bolsa) {
+      const natural=temFamiliaridade(ctx,eu) ? null : ctx.conteudo.armas.naturalDaClasse.get(eu.bolsa.classeId);
+      const destaque=o.config.destaque?.();
+      if(natural || destaque) for (const x of perto) {
+        const arma=x.itemId && ctx.conteudo.itens.get(x.itemId)?.arma;
+        const familia=arma && ctx.conteudo.armas.familias.get(arma);
+        if(familia && familia===natural) avisos.set(x.objetoId,'Afinidade · ');
+        else if(familia && familia===destaque) avisos.set(x.objetoId,'★ ');
+      }
+    }
     if (centro) {
+      alternar.dataset.destaque=avisos.size?'sim':'nao';
+      alternar.style.outline=avisos.size?'2px solid #eac078':'';
       atualizarResumo(perto.length, expandido && perto.length > 0);
       // No combate basta a contagem. Comparações e miniaturas só entram ao abrir a lista.
       if (!expandido) return;
     }
     const j = comFiltro(eu);
-    perto.sort((a, b) => chebyshev(a, origem) - chebyshev(b, origem) || a.objetoId.localeCompare(b.objetoId));
+    perto.sort((a, b) => Number(avisos.has(b.objetoId))-Number(avisos.has(a.objetoId)) || chebyshev(a, origem) - chebyshev(b, origem) || a.objetoId.localeCompare(b.objetoId));
     desenharLista(j, centro ? perto : perto.slice(0, MAX_NA_LISTA));
     desenharDica(j, estado);
   };

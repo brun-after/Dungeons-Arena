@@ -1,3 +1,4 @@
+import { receitasPocoes } from '../progression/receitas-pocao';
 import { mostruario } from '../progression/abastecimento';
 import { catalogoLoot, temaDe } from '../progression/origens-loot';
 import { diaDoCiclo, duracaoDoCiclo } from './ciclo';
@@ -68,7 +69,7 @@ export function sortearEstoqueDaDungeon(conteudo: Conteudo, territorio: Reino, d
   const {livros,escolas} = catalogoLoot({conteudo});
   const tema = temaDe(dungeon.boss ?? '')?.escola;
   const locais = escolas.get(tema ?? '') ?? livros;
-  return [...new Set(['pergaminho_retorno', ...embaralhar(basicos,'basicos').slice(0,r.basicos),
+  return [...new Set(['pergaminho_retorno', ...['pocao_vida','pocao_mana',...embaralhar(basicos.filter(id=>!['pocao_vida','pocao_mana'].includes(id)),'basicos')].slice(0,r.basicos),
     ...mostruario(conteudo,s,dungeon.nivel,'dungeon'),
     ...embaralhar(receitas,'receitas').slice(0,2),
     ...embaralhar(locais.map(i=>i.id),'local').slice(0,1)])].filter(id=>conteudo.itens.has(id));
@@ -91,6 +92,7 @@ export function aplicarEstoqueDaDungeon(objetos: ObjetoNoMundo[], ctx: ContextoS
 export function marcarVitrinesDaVila(objetos: ObjetoNoMundo[], ctx: ContextoSimulacao, rodada: number, nivel: readonly [number, number]): void {
   const r = ctx.conteudo.sorteio;
   const n = Math.max(1, Math.round((nivel[0] + nivel[1]) / 2));
+  const regionais=new Set(Object.values(ctx.modo.materiaisDeInimigos ?? {}).flatMap(ms=>ms.map(m=>m.itemId)));
   for (const o of objetos) {
     if (o.tipo !== 'loja' || o.ref === null) continue;
     if (o.ref === 'noturno') o.abertura = rodada;
@@ -98,10 +100,15 @@ export function marcarVitrinesDaVila(objetos: ObjetoNoMundo[], ctx: ContextoSimu
       o.abertura=rodada;
       o.baseLoja ??= [...o.itens];
       const chave = o.objetoId+'/'+String(rodada);
-      const regionais = [...ctx.conteudo.itens.values()].filter(i=>i.tipo==='material' && i.valorBase>0 && i.raridade==='raro' && !i.progressao)
+      const moldes=[...ctx.conteudo.moldes.values()].filter(m=>!m.cai.chefes && !m.resultado.ascender && (m.cai.presets.length || m.cai.dimensoes.length))
+        .map(m=>'receita_'+m.id).filter(id=>{
+          const item=ctx.conteudo.itens.get(id);
+          return item && item.valorBase>0 && item.nivelMinimo<=n && ['incomum','raro'].includes(item.raridade);
+        }).sort((a,b)=>hashTexto(chave+a)-hashTexto(chave+b));
+      const distantes = [...ctx.conteudo.itens.values()].filter(i=>i.tipo==='material' && i.valorBase>0 && i.raridade==='raro' && !i.progressao)
         .map(i=>i.id).sort((a,b)=>hashTexto(chave+a)-hashTexto(chave+b));
       o.itens = [...new Set([...o.baseLoja.filter(id=>ctx.conteudo.itens.get(id)?.tipo!=='equipamento'),
-        ...mostruario(ctx.conteudo,chave,n,'errante'),...regionais.slice(0,2)])];
+        ...mostruario(ctx.conteudo,chave,n,'errante'),...distantes.sort((a,b)=>Number(regionais.has(a))-Number(regionais.has(b))).slice(0,2),...moldes.slice(0,1)])];
     }
     if (o.abertura !== rodada && ['alquimista','ferreiro','mercado','mercador'].includes(o.ref)) {
       o.abertura = rodada;
@@ -112,16 +119,20 @@ export function marcarVitrinesDaVila(objetos: ObjetoNoMundo[], ctx: ContextoSimu
       const itens = [...ctx.conteudo.itens.values()];
       const ids = (f: (i: Item) => boolean) => itens.filter(f).map(i => i.id);
       if (o.ref === 'alquimista') {
-        const receitas = ids(i => i.tipo === 'receita');
+        const receitas = ids(i => i.tipo === 'receita' && !!i.pocaoEnsinada);
+        const metadeLocal=(lista:string[],vagas:number)=>{
+          const locais=sortear(lista.filter(id=>receitasPocoes.get(id.replace(/^receita_/,''))?.ingredientes.some(i=>regionais.has(i.id))),vagas/2);
+          return [...locais,...sortear(lista.filter(id=>!locais.includes(id)),vagas-locais.length)];
+        };
         o.itens = [...new Set(['pocao_vida','pocao_mana','pocao_vida_maior','pocao_mana_maior',SEIVA_SAGRADA,
-          ...sortear(receitas.map(id => id.slice(8)),10),...sortear(receitas,8),...sortear(ids(i => i.id.startsWith('elixir_') && i.id !== SEIVA_SAGRADA),6)])];
+          ...metadeLocal(receitas.map(id => id.slice(8)),10),...metadeLocal(receitas,8),...sortear(ids(i => i.id.startsWith('elixir_') && i.id !== SEIVA_SAGRADA),6)])];
       } else {
         o.baseLoja ??= [...o.itens];
         if (o.ref === 'mercado') o.baseLoja = [...new Set([...o.baseLoja,'pergaminho_retorno','pergaminho_entregador','montaria_de_aluguel'])];
         const base = o.baseLoja.filter(id=>ctx.conteudo.itens.get(id)?.tipo!=='equipamento');
         const materiais = ids(i=>i.tipo==='material' && i.valorBase>0 && i.nivelMinimo<=n &&
           (i.raridade==='comum'||i.raridade==='incomum') && !base.includes(i.id));
-        o.itens = [...new Set([...base,...(o.ref==='ferreiro' ? mostruario(ctx.conteudo,o.objetoId+'/'+String(rodada),n,'vila') : sortear(materiais,6))])];
+        o.itens = [...new Set([...base,...(o.ref==='ferreiro' ? mostruario(ctx.conteudo,o.objetoId+'/'+String(rodada),n,'vila') : sortear(materiais,materiais.length).sort((a,b)=>Number(regionais.has(b))-Number(regionais.has(a))).slice(0,6))])];
       }
     }
     if (!oficioComVitrine(r, o)) continue;

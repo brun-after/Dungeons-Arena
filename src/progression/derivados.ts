@@ -1,4 +1,4 @@
-import { restaurarViagem } from './viagem';
+import { iniciarViagem, restaurarViagem } from './viagem';
 // Equipamento derivado (§2.10, v4.0). Marco 6 (13/10/2026). Para cada atributo:
 //   efetivo = clamp(round((base + Σ fixos) × (1 + Σ percentuais / 100)), mínimo, máximo)
 // Percentuais somam entre si, sem compor; arredonda uma vez, no final. A ficha é sempre
@@ -105,6 +105,15 @@ export function derivarFicha(bolsa: Bolsa, nivel: number, ctx: Pick<ContextoSimu
     danoPct,
     defesaPct,
   };
+}
+
+/** Somente para a criação. O radar já entra no máximo de vida antes do primeiro tick. */
+export function equiparNaCriacao(e:Entidade,ctx:Pick<ContextoSimulacao,'balance'|'conteudo'>) {
+  if (!e.bolsa) return;
+  iniciarViagem(e.bolsa);
+  recalcularFicha(e,ctx);
+  e.hp=e.hpMax;
+  e.mana=e.manaMax;
 }
 
 /** Reaplica a ficha derivada na entidade. HP e mana atuais só são cortados no novo máximo. */

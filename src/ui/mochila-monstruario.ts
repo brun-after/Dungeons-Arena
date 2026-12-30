@@ -93,6 +93,10 @@ function fichaDaCriatura(preset: PresetInimigo, ctx: ContextoSimulacao, j:Entida
     if (natural==='cajado') linhas.push(linha('Seus servos mantêm vida e dano com qualquer arma.'));
   }
   const covil = [...ctx.conteudo.reinos.values()].flatMap(r=>r.covis).find(c=>c.boss===preset.id);
+  if (preset.id==='necromante_ancestral') {
+    linhas.push(linha('Primeira vitória · Breu líquido'),linha('Molde de Cajado do Ossuário · '+
+      (j.bolsa?.desafiosCovil?.includes(preset.id)?'Desafio concluído':'Vença sem deixar servos vivos')));
+  }
   if(covil){
     const tarefa = preset.id==='rei_goblin'?'Nenhum participante pode cair':preset.id==='bruxa_do_pantano'?
       'Vença sem usar poções ou elixires':preset.id==='dragao_das_ruinas'?'Evite o golpe Chamar pedras':'Vença sem cair';

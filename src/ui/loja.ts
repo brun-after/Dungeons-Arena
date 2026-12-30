@@ -1,3 +1,4 @@
+import { conheceReceita } from '../progression/receitas-pocao';
 import { servicosDaLoja, confirmarServico } from './servicos-loja';
 import { recuperacao } from '../progression/servicos-loja';
 import { familiasEmPortugues, escolaDe } from '../progression/origens-loot';
@@ -181,13 +182,14 @@ export function criarLoja(o: OpcoesLoja): Loja {
     busca.type='search';
     busca.value=consulta;
     busca.dataset.chave='busca-banca';
-    busca.placeholder='Buscar por nome, família, escola, raridade ou nível';
+    busca.placeholder='Nome, família, escola, raridade, nível, receita ou preço';
     busca.setAttribute('aria-label',busca.placeholder);
     const filtrar = ()=>{
       consulta=busca.value;
       const texto = (s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
       for(const li of estoque.querySelectorAll<HTMLElement>('[data-busca]')){
-        li.hidden=!texto(li.dataset.busca ?? '').includes(texto(busca.value.trim()));
+        const alvo=texto(li.dataset.busca ?? '');
+        li.hidden=!texto(busca.value.trim()).split(/\s+/).every(p=>alvo.includes(p));
       }
     };
     busca.oninput=filtrar;
@@ -198,6 +200,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
     }
     const vitrine = new Set(vitrineDaLoja(o.estado(), o.ctx, loja));
     const catalogo = new Set(catalogoDaLoja(o.estado(),o.ctx,loja));
+    if (loja.ref==='noturno') listas.prepend(el('p','detalhe-item','Sobretaxa noturna de '+String(ctx.balance.mundo.vilaNoite.sobretaxa.pct)+'% incluída nos preços.'));
     if (loja.ref === 'errante') listas.prepend(el('p','detalhe-item','O ambulante só compra materiais raros ou superiores. As vendas são finais e ficam na banca por até 3 minutos.'));
     const ofertas = ofertasDoMundo(o.estado(), o.ctx, loja);
     // Marco 17: o preço já com o desconto do Carisma.
@@ -210,16 +213,19 @@ export function criarLoja(o: OpcoesLoja): Loja {
         rotulo+=' · '+(margem>0?'+':'')+String(margem)+'%';
       }
       if (Number.isFinite(saldo)) rotulo += saldo ? ' · Restam ' + String(saldo) : ' · Esgotado';
-      return linha(item, rotulo, 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: !saldo || bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
+      const oferta=linha(item, rotulo, 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: !saldo || bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
+      oferta.dataset.preco=String(preco);
+      return oferta;
     };
     for (const id of estoqueDaLoja(o.estado(), o.ctx, loja)) {
       const item = itens.get(id);
       if (!item || vitrine.has(id)) continue;
       const familia = item.arma && ctx.conteudo.armas.familias.get(item.arma);
       const origem = familia ? familiasEmPortugues[familia] : item.ensina ? escolaDe(item) : '';
-      const rotulo = [item.nome,origem,ofertas.includes(id)?t('loja.ofertaTemporaria'):'',!catalogo.has(id)?'Revenda':''].filter(Boolean).join(' · ');
+      const receita=item.pocaoEnsinada ? (conheceReceita(bolsa,item.pocaoEnsinada)?'Receita conhecida':'Receita nova') : '';
+      const rotulo = [item.nome,origem,receita,ofertas.includes(id)?t('loja.ofertaTemporaria'):'',!catalogo.has(id)?'Revenda':''].filter(Boolean).join(' · ');
       const linhaItem = linhaDeCompra(item,rotulo);
-      linhaItem.dataset.busca = [rotulo,item.raridade,item.tipo,'nv '+String(item.nivelMinimo)].join(' ');
+      linhaItem.dataset.busca = [rotulo,item.raridade,item.tipo,'nv '+String(item.nivelMinimo),linhaItem.dataset.preco,'ouro'].join(' ');
       estoque.append(linhaItem);
     }
     filtrar();
