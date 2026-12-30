@@ -23,6 +23,7 @@ test('fichas do mercador e do inimigo por clique ou toque, sem perder a interaç
   j.autoAtaque = false;
   // Mantém o modelo e o preset do goblin, com a IA estacionária do treino.
   inimigo.arquetipo = 'boneco';
+  inimigo.nivel = 50;
   inimigo.x = inimigo.px = j.x - 2;
   inimigo.y = inimigo.py = j.y + 2;
   inimigo.ia = null;
@@ -78,6 +79,11 @@ test('fichas do mercador e do inimigo por clique ou toque, sem perder a interaç
   const especie = mochila.locator('.pagina-monstro[data-entrada="criatura:goblin"]');
   await expect(especie.locator('.fraquezas')).toContainText(/\+\d+%/);
   await expect(especie.locator('.resistencias')).toContainText(/−\d+%/);
+  const taticas = especie.locator('.taticas-monstro');
+  if (hasTouch) await taticas.locator('summary').tap();
+  else await taticas.locator('summary').click();
+  await expect(taticas.getByText(/Defesa treinada · 6%/)).toBeVisible();
+  await expect(taticas.getByText(/Derrote a espécie/)).toBeVisible();
   await mochila.getByRole('button', { name: 'Fechar a mochila' }).click();
   await clicar(true);
   const quadro = page.locator('.quadro-alvo');

@@ -74,6 +74,14 @@ export interface EstadoCriatura {
   repeticao?: { origem: Celula; mira: Celula; tick: number };
   fragmento?: Celula & { alvoId: string; disputaTick: number; ateTick: number };
   brasaAteTick?: number;
+  guardaAte?: number;
+  guardaX?: number;
+  guardaY?: number;
+  guardaHp?: number;
+  brechaAte?: number;
+  moralAte?: number;
+  coberturaAte?: number;
+  concentradoAte?: number;
   placas?: number;
   furia?: boolean;
   fugiu?: boolean;

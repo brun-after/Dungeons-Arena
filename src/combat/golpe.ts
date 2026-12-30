@@ -7,6 +7,7 @@ import { aoAcertarComManopla } from './emprestimos';
 import { reagirAoAcerto } from './alquimista/corpo';
 import { CIRCULO_RUNICO, ecoRunico, POTENCIA_RUNICA, PULSOS_RUNICOS } from './circulo-runico';
 import { ajustarGolpe } from './equilibrio-vias';
+import { registrarPressao, veterano } from '../entities/criaturas/postura';
 import { defenderTecnica, impactoTecnica } from './tecnicas';
 import { reducaoNoCirculoPct, sustentoAoSofrer } from './circulos';
 import { ehRetorno } from './buffs-de-leitura';
@@ -321,6 +322,7 @@ export function aplicarImpacto(
       saida.push({ t:'efeitoResultado', tick, alvoId:alvo.id, origemId:alvo.id, tipo:'cura', dano:0, cura:ganho, mana:0 });
     }
     const efetivo = retirarVida(alvo, dano);
+    if (veterano(ctx, alvo)) registrarPressao(alvo, mago ?? atacante, tick, efetivo);
     if (hab.extraordinaria === 'supernova' && impacto.projetil && atacante) {
       armarSupernova(estado, ctx, atacante, impacto.projetil, efetivo, saida);
     }

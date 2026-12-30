@@ -99,6 +99,10 @@ dialog.modal.mochila[data-pagina] :is(.filtros-habilidades [hidden],[data-lista-
 .alcance-esquema .atingida { background:#438171; border:1px solid var(--menta) }
 dialog.modal.mochila[data-pagina] .ver-golpe { margin-top:6px }
 .golpes-avistados { margin:10px 0; border-block:1px solid var(--borda-menu); padding:10px 0 }
+.taticas-monstro { margin:8px 0; padding:0 10px; border:1px solid var(--borda-menu); border-radius:7px; background:#12242c; overflow-wrap:anywhere }
+.taticas-monstro summary { padding:11px 0; color:#a8deed; cursor:pointer }
+.taticas-monstro p { margin:0 0 9px; line-height:1.42 }
+.taticas-monstro strong,.taticas-monstro small { display:block; color:var(--ouro-claro); margin-bottom:8px }
 .golpe-monstro p { margin:4px 0 }
 .golpe-monstro button { margin-block:7px }
 dialog.previa-golpe { width:min(730px,96vw); max-width:96vw; max-height:94dvh; padding:0; overflow:auto }

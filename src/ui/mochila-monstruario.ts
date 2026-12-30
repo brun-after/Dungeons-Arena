@@ -1,4 +1,5 @@
 import { habilidadesDoNivel } from '../entities/fabrica';
+import { notasTaticas } from './taticas-monstruario';
 import { descreverHabilidade } from './descrever';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { especieDoMonstruario, segredosDaEspecie } from '../combat/segredos-especie';
@@ -95,9 +96,20 @@ export function golpesAvistados(p: PresetInimigo, nivel: number) {
   return [...new Set([p.ataqueBasico, ...p.habilidades, ...habilidadesDoNivel(p, nivel)])];
 }
 
-function tecnicas(p: PresetInimigo, nivel: number, j: Entidade, ctx: ContextoSimulacao, ver: VerGolpe) {
+function tecnicas(p: PresetInimigo, nivel: number, j: Entidade, ctx: ContextoSimulacao, ver: VerGolpe, caiu: boolean) {
   const bloco = el('section', 'golpes-avistados');
   bloco.append(el('strong', '', nivel ? p.nome + ' · visto até o nível ' + String(nivel) : 'Golpes básicos · aviste novamente para registrar o nível'));
+  const { sinais, respostas } = notasTaticas(p, nivel, caiu);
+  if (sinais.length) {
+    const taticas = el('details', 'taticas-monstro');
+    taticas.append(el('summary', '', 'Táticas de combate · Nv. ' + String(nivel)));
+    for (const texto of sinais) taticas.append(el('p', 'linha-diario', texto));
+    if (respostas.length) {
+      taticas.append(el('strong', '', 'Como reagir'));
+      for (const texto of respostas) taticas.append(el('p', 'linha-diario', texto));
+    } else taticas.append(el('small', '', 'Derrote a espécie para revelar como reagir.'));
+    bloco.append(taticas);
+  }
   for (const id of golpesAvistados(p, nivel)) {
     const h = resolverHabilidade(ctx,id);
     if (!h) continue;
@@ -135,8 +147,8 @@ function pagina(preset: PresetInimigo, j: Entidade, vistas: ReadonlySet<string>,
   textos.append(el('span', 'linha-diario mortes-especie', 'Mortes causadas por esta espécie · ' + (registro ? String(registro.mortes) : 'Sem registro')));
   const nivel = Math.max(registro?.nivel ?? 0, forma === preset ? foco?.nivel ?? 0 : 0);
   const grau = Math.max(registro?.general ?? 0, forma !== preset ? foco?.nivel ?? 0 : 0);
-  if (nivel || !grau) textos.append(tecnicas(preset, nivel, j, ctx, ver));
-  if (grau) textos.append(tecnicas(formaDeChefe(preset), grau, j, ctx, ver));
+  if (nivel || !grau) textos.append(tecnicas(preset, nivel, j, ctx, ver, caiu));
+  if (grau) textos.append(tecnicas(formaDeChefe(preset), grau, j, ctx, ver, (j.bolsa?.vitorias?.[preset.id] ?? 0) > 0));
   if (!caiu) {
     textos.append(el('span', 'linha-diario', t('monstro.derrote')));
     return li;

@@ -4,6 +4,8 @@
 // Alvo, detecção e dano passam sempre por `relacao()` (via alvoOfensivoValido).
 
 import { vizinhosDe } from './vizinhanca';
+import { avaliarFormacao, controla, controleOcupado, escolherGolpe, manobrar, reconheceu } from './ia-veterana';
+import { moralDaEspecie, NIVEL, revisarGuarda, veterano } from './criaturas/postura';
 import { pensarArvore } from './arvores-vivas';
 import { presetDe } from './criaturas/terreno';
 import { npcCercado } from './npc-aliado';
@@ -163,6 +165,7 @@ export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: E
       recuar(estado, ctx, e, fogueira);
       continue;
     }
+    if (e.criatura?.guardaAte) revisarGuarda(e, estado.tick);
     revidar(estado, ctx, e, ia, saida);
     // 09/11/2026 (D-143): onde há fogo amigo, às vezes dois monstros se estranham e brigam.
     const estranho = sortearEstranhamento(estado, ctx, e, ia);
@@ -214,7 +217,7 @@ function revidar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: Es
   for (const p of e.participacao) if (p.tick > ia.ultimaAgressaoVista && (!ultimo || p.tick > ultimo.tick)) ultimo = p;
   if (!ultimo) return;
   ia.ultimaAgressaoVista = ultimo.tick;
-  if (ia.modo === 'perseguindo' && ia.alvoId === ultimo.id) return;
+  if (ia.modo === 'perseguindo' && (ia.alvoId === ultimo.id || (ia.focoAte ?? 0) > estado.tick)) return;
   const agressor = buscarEntidade(estado, ultimo.id);
   if (!agressor || !alvoDaIa(estado, ctx, e, agressor)) return;
   comecarPerseguicao(estado, ctx, e, ia, agressor.id, saida);
@@ -284,6 +287,8 @@ function reagirAoEstado(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
 function voltarAPatrulhar(estado: EstadoJogo, e: Entidade, ia: EstadoIa): void {
   mudarModo(ia, 'patrulha', estado.tick);
   ia.alvoId = null;
+  if (ia.focoAte) ia.focoAte = 0;
+  if (ia.lembrarAte) ia.lembrarAte = 0;
   ia.falhasCaminho = 0;
   ia.direcaoPatrulha = null;
   marcarCaca(estado, e, ia, null, false);
@@ -474,8 +479,13 @@ function perseguir(
   }
 
   // Marco 25 (25/10/2026, D-100): a tática da dificuldade (entities/ia-tatica.ts).
-  const perfil = perfilDaIa(estado, ctx);
-  const maisFerido = perfil.focoFracoPct > 0 ? alvoMaisFerido(estado, ctx, e, alvo, preset.deteccao, perfil) : null;
+  const experiente = !escondido && veterano(ctx, e) && !!(alvo.bolsa || alvo.invocacao);
+  const perfilBase = perfilDaIa(estado, ctx);
+  const perfil = experiente && reconheceu(ia, estado.tick) && alvo.acao?.habilidadeId === ia.golpeVisto
+    ? { ...perfilBase, esquivaAvisoPct: Math.min(95, perfilBase.esquivaAvisoPct + 30) } : perfilBase;
+  const fixo = experiente && e.efeitos.some(f => f.tipo === 'desafiado' && f.ateTick > estado.tick);
+  const prioridade = experiente ? avaliarFormacao(estado, ctx, e, ia, alvo) : null;
+  const maisFerido = prioridade ?? (!fixo && perfil.focoFracoPct > 0 && (ia.focoAte ?? 0) <= estado.tick ? alvoMaisFerido(estado, ctx, e, alvo, preset.deteccao, perfil) : null);
   if (maisFerido) {
     comecarPerseguicao(estado, ctx, e, ia, maisFerido.id, saida);
     return;
@@ -499,6 +509,7 @@ function perseguir(
   const distancia = chebyshev(origem, celulaAlvo);
   // 06/11/2026 (D-135): com o alvo atrás da parede, o básico de projétil não sai: o atirador dá a volta até vê-lo.
   const semVisao = semLinha(estado, ctx, e, basico, alvo);
+  if (experiente && e.arquetipo !== 'boss' && manobrar(estado, ctx, e, ia, alvo, saida)) return;
   const mantemDistancia = e.arquetipo === 'atirador' || e.arquetipo === 'controlador';
   const distanciaMax = mantemDistancia ? Math.min(regras.distanciaMaxAtirador, basico.alcanceCelulas) : basico.alcanceCelulas;
 
@@ -524,20 +535,34 @@ function perseguir(
   }
 
   if (recuando || escondido || e.acao || estado.tick < ia.proximoAtaqueTick) return;
-  const daVez = resolverHabilidade(ctx, habilidadeDaVez(estado, ctx, e, ia, preset));
-  if (!daVez) return;
+  const previsto = resolverHabilidade(ctx, habilidadeDaVez(estado, ctx, e, ia, preset));
+  if (!previsto) return;
+  const tatico = experiente && e.habilidades.length > 0 && !(preset.comportamento && COM_SKILLS_PROPRIAS.has(preset.comportamento));
+  if (tatico && (ia.tentarEm ?? 0) > estado.tick && distancia > basico.alcanceCelulas) return;
+  const daVez = tatico ? escolherGolpe(estado, ctx, e, ia, alvo, previsto, distancia, basico) : previsto;
   // D-139: se a skill não alcançar ou for recusada, ainda cabe o básico no mesmo tick.
   const cabeBasico = distancia <= basico.alcanceCelulas && !semVisao;
   let iniciou = false;
   if (daVez.id !== basico.id && alcancaAlvo(estado, ctx, e, daVez, alvo, distancia)) {
     iniciou = iniciarAcao(estado, ctx, e, daVez.id, miraDaArea(estado, ctx, e, daVez, alvo), saida);
   }
-  if (!iniciou && cabeBasico) iniciou = iniciarAcao(estado, ctx, e, basico.id, alvo.id, saida);
-  if (!iniciou && e.arquetipo === 'boss' && distancia > basico.alcanceCelulas && !semVisao) {
+  const usado = iniciou ? daVez : basico;
+  if (!iniciou && cabeBasico && !(experiente && controla(basico) && controleOcupado(estado, ctx, e, alvo))) {
+    iniciou = iniciarAcao(estado, ctx, e, basico.id, alvo.id, saida);
+  }
+  if (tatico && !iniciou) ia.tentarEm = estado.tick + ticksDe(160);
+  if (!tatico && !iniciou && e.arquetipo === 'boss' && distancia > basico.alcanceCelulas && !semVisao) {
     iniciou = atacarNaPerseguicao(estado, ctx, e, ia, alvo, distancia, daVez.id, saida);
   }
   if (iniciou) {
-    const intervalo = intervaloDeAtaqueMs(e, preset.intervaloAtaqueMs, regras.cadencia);
+    // A reserva inclui a preparação e uma janela curta após o impacto.
+    if (experiente && controla(usado)) {
+      ia.reservouControle = alvo.id;
+      ia.controleAte = estado.tick + ticksDe(Math.max(550, usado.conjuracaoMs) + 1450);
+    }
+    const furia = (e.criatura?.moralAte ?? 0) > estado.tick && moralDaEspecie(e.preset) === 'furia';
+    const final = experiente && e.arquetipo === 'boss' && e.hp <= e.hpMax * 0.25;
+    const intervalo = intervaloDeAtaqueMs(e, preset.intervaloAtaqueMs, regras.cadencia) * (furia || final ? 0.85 : 1);
     ia.proximoAtaqueTick = estado.tick + ticksDe(intervaloComAura(e, estado.tick, intervalo));
     ia.ataquesFeitos++;
   }
@@ -564,7 +589,8 @@ function atacarNaPerseguicao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
 
 /** O chefe adianta o centro da área uma única vez. O aviso fica fixo, mesmo que o alvo mude de rumo. */
 function miraDaArea(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, h: Habilidade, alvo: Entidade): Celula | string {
-  if (e.arquetipo !== 'boss' || h.politicaImpacto !== 'area' || h.tipoArea !== 'quadrado' || h.entrega) return alvo.id;
+  if (h.politicaImpacto !== 'area' || h.tipoArea !== 'quadrado' || h.entrega) return alvo.id;
+  if (e.arquetipo !== 'boss' && (!veterano(ctx, e) || e.nivel < NIVEL.cooperacao || !e.ia || (e.nivel < NIVEL.mestre && !reconheceu(e.ia, estado.tick) && e.arquetipo !== 'controlador'))) return alvo.id;
   const rumo = rumoPretendido(alvo);
   if (!rumo) return alvo.id;
   const norma = Math.hypot(rumo.dx, rumo.dy);

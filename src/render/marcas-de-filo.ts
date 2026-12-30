@@ -23,7 +23,8 @@ const JEITOS: Readonly<Record<string, { bracos: number; quebra: number }>> = {
   geodo: { bracos: 6, quebra: 0.35 }, coro: { bracos: 12, quebra: 0.05 }, sopro: { bracos: 5, quebra: 0.6 },
 };
 const ZONAS: Readonly<Record<string, number>> = {
-  silencio: 0xbfe4f8, bombardeio: 0xff6a3a, coluna: 0xa98f6a, mergulho: 0xeef9ff, sonho: 0xd79bff,
+  silencio: 0xbfe4f8, avisoSilencio: 0xffdc75, repulsao: 0xff873f,
+  bombardeio: 0xff6a3a, coluna: 0xa98f6a, mergulho: 0xeef9ff, sonho: 0xd79bff,
 };
 
 const cor = (hex: string): number => Number.parseInt(hex.replace('#', ''), 16) || 0xffffff;
@@ -38,7 +39,14 @@ function marcarZona(g: Graphics, tipo: string, x: number, y: number, r: number, 
     g.moveTo(x+dx*r*0.72,y+dy*r*0.97).lineTo(x+dx*r*0.91,y+dy*r*0.97)
       .lineTo(x+dx*r*0.97,y+dy*r*0.91).lineTo(x+dx*r*0.97,y+dy*r*0.72).stroke({ color: c, width: 2.4, alpha: 0.82 });
   }
-  if (tipo === 'coluna') {
+  if (tipo === 'repulsao') {
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2, dx = Math.cos(a), dy = Math.sin(a);
+      const px = x + dx * r * (0.42 + 0.42 * iminente), py = y + dy * r * (0.42 + 0.42 * iminente);
+      g.moveTo(px - dx * 10 + dy * 9, py - dy * 10 - dx * 9).lineTo(px, py)
+        .lineTo(px - dx * 10 - dy * 9, py - dy * 10 + dx * 9).stroke({ color: c, width: 3 });
+    }
+  } else if (tipo === 'coluna') {
     for (let i = 0; i < 7; i++) {
       const a = i * Math.PI * 2 / 7, d = r * (0.48 + iminente*0.42);
       g.moveTo(x+Math.cos(a)*8,y+Math.sin(a)*8).lineTo(x+Math.cos(a+0.21)*d*0.48,y+Math.sin(a+0.21)*d*0.48)
@@ -81,6 +89,23 @@ function desenharTecnicas(g: Graphics, e: Entidade, tick: number, proj?: Projeca
   const c = e.criatura;
   if (!c || e.morto) return;
   const raio = CELULA_PX * 0.37;
+  if ((c.guardaAte ?? 0) > tick || (c.brechaAte ?? 0) > tick || (c.moralAte ?? 0) > tick
+    || (c.coberturaAte ?? 0) > tick || (c.concentradoAte ?? 0) > tick) {
+    const { x, y } = centroNoChao(proj, e.px, e.py);
+    const r = raio * (e.arquetipo === 'boss' ? 2.1 : 1.45);
+    if ((c.brechaAte ?? 0) > tick || (c.moralAte ?? 0) > tick) {
+      const cor = (c.brechaAte ?? 0) > tick ? 0xffcb55 : 0xff9677;
+      g.poly([x, y-r, x+r, y, x, y+r, x-r, y]).stroke({ color: cor, width: 2.6 });
+    } else if ((c.guardaAte ?? 0) > tick) {
+      const mira = centroNoChao(proj, e.px + (c.guardaX ?? 0), e.py + (c.guardaY ?? 0));
+      const a = Math.atan2(mira.y - y, mira.x - x);
+      tracarArco(g, x, y, r, a - Math.PI/2, a + Math.PI/2, { color: 0x3487d6, width: 5 });
+      tracarArco(g, x, y, r+2, a - Math.PI/2, a + Math.PI/2, { color: 0xb9f4ff, width: 1.5 });
+    } else {
+      const coberto = (c.coberturaAte ?? 0) > tick;
+      g.circle(x, y, r).stroke({ color: coberto ? 0x91defe : 0xd0a3ff, width: 2 });
+    }
+  }
   for (const p of c.trilha ?? []) {
     if (p.ateTick <= tick) continue;
     const { x, y } = centroNoChao(proj, p.x, p.y);

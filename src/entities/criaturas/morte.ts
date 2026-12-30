@@ -11,6 +11,7 @@ import { chebyshev } from '../../combat/geometria';
 import { construirEfeito } from '../../combat/registro-efeitos';
 import { vivo, type Entidade } from '../entidade';
 import { aoCairNaArena } from './chefes';
+import { reagirABaixa } from '../ia-veterana';
 import { presetDe, reacaoAgora } from './terreno';
 import { criaturaDe, hostis } from './tracos';
 import { naturezaImpedeRemontar } from '../../combat/elementos-ferem';
@@ -62,5 +63,6 @@ export function aoCair(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
     f.hpMax += extra;
     f.hp += extra;
   }
+  reagirABaixa(estado, ctx, e);
   aoCairNaArena(estado, ctx, e, saida);
 }

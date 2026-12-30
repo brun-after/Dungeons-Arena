@@ -3,6 +3,7 @@ import { resistenciaAoEstado } from '../progression/vestes';
 import { posturaAcesa } from './guerreiro/estado';
 import { interceptarAvanco } from './guerreiro/impacto';
 import { ajustarGolpe } from './equilibrio-vias';
+import { registrarPressao, veterano } from '../entities/criaturas/postura';
 import { parcelaRunica } from './circulo-runico';
 import { agradecerCuidado } from '../progression/presente-arvore';
 import { retirarVida } from './reserva-necromante';
@@ -196,7 +197,9 @@ export function sofrerDano(e: Entidade, valor: number, tick: number, fator = 1, 
   let dano = absorverEscudo(e, ctx ? ajustarGolpe(ctx, fonte, e, tick, bruto) : bruto, tick);
   // Marco 63 (23/12/2026, D-239): quem veste a peça ou a máquina do Artífice divide o dano com ela.
   if (ctx && e.tecno) dano = repartirDano(ctx, e, dano);
-  return retirarVida(e, Math.min(e.hp, dano));
+  const efetivo = retirarVida(e, Math.min(e.hp, dano));
+  if (ctx && veterano(ctx, e)) registrarPressao(e, fonte, tick, efetivo);
+  return efetivo;
 }
 
 function resultado(
