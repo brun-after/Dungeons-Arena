@@ -555,7 +555,7 @@ export const ptBR = {
   'estilos.classeProximo': 'Próximo degrau em {pct}%.',
   'estilos.classeFator': '{efeito} +{v}%',
   'estilos.classeEmBreve': 'em {pct}%: {texto}',
-  'estilos.classeSkills': 'A classe cresce nos estilos: a cada {passo}% de uma ponta (pelos pontos e itens, sem a inclinação inicial), um degrau. Skills de classe e ultimates: +{pct}% ({d} degraus somados). Sem a arma da classe, rende {sem}% e os marcos travam.',
+  'estilos.classeSkills': 'A classe cresce nos estilos: a cada {passo}% de uma ponta (pelos pontos e itens, sem a inclinação inicial), um degrau. Skills de classe e ultimates: +{pct}% ({d} degraus somados). Sem a arma da classe, os bônus contínuos rendem {sem}% e os marcos ficam inativos. Os servos do Necromante conservam seus bônus e marcos.',
   'dominio.porPonto.furia': 'Ganho da Fúria',
   'dominio.porPonto.aura': 'Dano e cura da aura',
   'dominio.porPonto.servos': 'Ataque e vida dos mortos',

@@ -45,11 +45,11 @@ export function tirarMaterial(b:Bolsa,id:string) {
 
 // O servidor refaz todos os custos e só efetiva a transação completa.
 export function atenderServico(estado:EstadoJogo,ctx:ContextoSimulacao,e:Entidade,servico:Servico,alvo:string,saida:EventoSimulacao[],insumos?:string[]) {
-  const falhar = (m:MotivoItem)=>recusarItem(e,m,estado.tick,saida);
+  const falhar = (m:MotivoItem)=>{ recusarItem(e,m,estado.tick,saida); };
   const loja = lojaAberta(estado,e);
-  if(!loja || !ctx.modo.sobrevivencia.estudoAvanca) return falhar('loja_fechada');
-  if(!e.bolsa) return falhar('sem_mochila');
-  if(loja.ref!==null && loja.ref!=='ferreiro' && !(loja.ref==='mercado' && servico==='escriba')) return falhar('loja_fechada');
+  if(!loja || !ctx.modo.sobrevivencia.estudoAvanca) { falhar('loja_fechada'); return; }
+  if(!e.bolsa) { falhar('sem_mochila'); return; }
+  if(loja.ref!==null && loja.ref!=='ferreiro' && !(loja.ref==='mercado' && servico==='escriba')) { falhar('loja_fechada'); return; }
   const b = clonarBolsa(e.bolsa);
   const nivel = nivelBanca(ctx,loja);
   let preco = 0;
@@ -57,12 +57,12 @@ export function atenderServico(estado:EstadoJogo,ctx:ContextoSimulacao,e:Entidad
   let resultado: string;
   if(servico==='encomenda'){
     const familia = FAMILIAS_DE_ARMA.find(f=>f===alvo);
-    if(!familia || (b.abatesLoot ?? 0)<60) return falhar('fora_do_estoque');
+    if(!familia || (b.abatesLoot ?? 0)<60) { falhar('fora_do_estoque'); return; }
     const rng = criarRng(hashTexto([b.personagemId,b.encomendas ?? 0,alvo,nivel].join('/')));
     const id = equipamentoDe(ctx,rng,nivel,'comum',familia);
-    if(!id) return falhar('nao_encontrado');
+    if(!id) { falhar('nao_encontrado'); return; }
     preco = referencia(nivel);
-    if(!tirarMaterial(b,'minerio_ferro')) return falhar('sem_material');
+    if(!tirarMaterial(b,'minerio_ferro')) { falhar('sem_material'); return; }
     resultado = (b.encomendas ? '' : 'vinc_') + id;
     b.encomendas = (b.encomendas ?? 0)+1;
   } else if(servico==='desmontar'){
@@ -70,28 +70,28 @@ export function atenderServico(estado:EstadoJogo,ctx:ContextoSimulacao,e:Entidad
     const m = b.mochila[k];
     const item = m && ctx.conteudo.itens.get(m.itemId);
     const r = item && recuperacao(item,b);
-    if(!r || !m || m.ref || m.qtd!==1 || insumos?.[0]!==m.itemId) return falhar('nao_encontrado');
+    if(!r || m.ref || m.qtd!==1 || insumos?.[0]!==m.itemId) { falhar('nao_encontrado'); return; }
     b.mochila.splice(k,1);
     b.sucata = r.resto;
     qtd = r.qtd;
     resultado = 'minerio_ferro';
   } else if(servico==='escriba'){
     const livro = ctx.conteudo.itens.get(alvo);
-    if(!livro?.dropavel || !livro.ensina || !['incomum','raro'].includes(livro.raridade)) return falhar('nao_encontrado');
+    if(!livro?.dropavel || !livro.ensina || !['incomum','raro'].includes(livro.raridade)) { falhar('nao_encontrado'); return; }
     const livros = livrosParaEstudo(ctx,b,livro);
-    if(livros.length!==3 || livros.some((id,k)=>id!==insumos?.[k] || !tirarMaterial(b,id)) || !tirarMaterial(b,'cristal_arcano')) return falhar('sem_material');
+    if(livros.length!==3 || livros.some((id,k)=>id!==insumos?.[k] || !tirarMaterial(b,id)) || !tirarMaterial(b,'cristal_arcano')) { falhar('sem_material'); return; }
     preco = Math.round(referencia(livro.nivelMinimo)*1.2);
     resultado = 'vinc_'+alvo;
   } else {
-    if(!Object.hasOwn(b.trofeus ?? {},alvo) || (b.trofeus?.[alvo] ?? 0)<6) return falhar('sem_material');
-    if(b.trofeus) delete b.trofeus[alvo];
+    if(!Object.hasOwn(b.trofeus ?? {},alvo) || (b.trofeus?.[alvo] ?? 0)<6) { falhar('sem_material'); return; }
+    if(b.trofeus) Reflect.deleteProperty(b.trofeus,alvo);
     preco = referencia(nivel);
     resultado = 'vinc_'+alvo;
   }
   const item = ctx.conteudo.itens.get(resultado);
-  if (!item) return falhar('nao_encontrado');
-  if (b.ouro<preco) return falhar('sem_ouro');
-  if (!guardarItem(b,item,qtd,ctx.balance.inventario)) return falhar('mochila_cheia');
+  if (!item) { falhar('nao_encontrado'); return; }
+  if (b.ouro<preco) { falhar('sem_ouro'); return; }
+  if (!guardarItem(b,item,qtd,ctx.balance.inventario)) { falhar('mochila_cheia'); return; }
   b.ouro-=preco;
   Object.assign(e.bolsa,b);
   saida.push({t:'comprou',tick:estado.tick,id:e.id,itemId:resultado,preco});

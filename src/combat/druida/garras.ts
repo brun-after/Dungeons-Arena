@@ -24,7 +24,7 @@ function curar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, valor: n
 /** O quanto da passiva vale: inteira com as garras, menor sem elas (só para a classe dona). */
 function fatorDaPassiva(ctx: ContextoSimulacao, e: Entidade): number {
   if (passivaAtiva(ctx, e, 'garras')) return 1;
-  if (passivaSemArma(ctx, e, 'garras')) return Math.max(0, 1 + perdaDeFamilia(e.bolsa, ctx.balance.armas.semFamiliaridade.garrasPct) / 100);
+  if (passivaSemArma(ctx, e, 'garras')) return Math.max(0, 1 + perdaDeFamilia(ctx.modo.sobrevivencia.estudoAvanca, e.bolsa, ctx.balance.armas.semFamiliaridade.garrasPct) / 100);
   return 0;
 }
 

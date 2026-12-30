@@ -1,3 +1,6 @@
+import { complementoDeOuro } from '../../src/progression/precos';
+import { precoDeVenda } from '../../src/progression/itens';
+import { saqueDoCovil } from '../../src/mundo/saque-covil';
 import { describe, expect, it } from 'vitest';
 import { criarEstado } from '../../src/core/estado';
 import { criarRng } from '../../src/core/rng';
@@ -59,7 +62,7 @@ describe('Reforma de equipamentos e comércio',()=>{
     expect(b.equipamento.arma_principal).toBeNull();
     expect(b.mochila.filter(i=>i.itemId.startsWith('viagem_'))).toHaveLength(1);
     equipar(e,ctx,'viagem','arma_principal',0,[]);
-    expect(b.equipamento.arma_principal?.itemId).toBe('viagem_'+b.viagem);
+    expect(b.equipamento.arma_principal?.itemId).toBe('viagem_'+obter(b.viagem));
     expect(b.mochila.some(i=>i.itemId.startsWith('viagem_'))).toBe(false);
   });
   it('o pacote cooperativo acompanha o grupo, sem repetir garantias por aliado',()=>{
@@ -132,7 +135,7 @@ describe('Reforma de equipamentos e comércio',()=>{
   it('a encomenda é atômica, só após 60 abates, com família e nível determinados no servidor',()=>{
     const {estado,e,b,dar}=cena();
     b.ouro=300;
-    const pedir=()=>atenderServico(estado,ctx,e,'encomenda','cajado',[]);
+    const pedir=()=>{ atenderServico(estado,ctx,e,'encomenda','cajado',[]); };
     dar('minerio_ferro');pedir();
     expect(b.ouro).toBe(300);
     b.abatesLoot=60;
@@ -148,18 +151,56 @@ describe('Reforma de equipamentos e comércio',()=>{
     for(const i of outros.slice(0,3)) dar(i.id);
     dar('cristal_arcano');b.ouro=300;
     const insumos=livrosParaEstudo(ctx,b,obter(alvo));
-    const pedir=(ids:string[])=>atenderServico(estado,ctx,e,'escriba',obter(alvo).id,[],ids);
+    const pedir=(ids:string[])=>{ atenderServico(estado,ctx,e,'escriba',obter(alvo).id,[],ids); };
     pedir(insumos.slice(0,2));
     expect(b.ouro).toBe(300);
     pedir(insumos);
     expect(b.ouro).toBe(60);
     expect(b.mochila.some(m=>m.itemId==='vinc_'+obter(alvo).id)).toBe(true);
   });
+  it('o primeiro desafio rende só um troféu extra e o original encerra o ciclo',()=>{
+    const {estado,b,e}=cena();
+    const covil={...obter([...c.reinos.values()].flatMap(r=>r.covis)[0]),chanceDropPct:0};
+    let premios=0;
+    const vencer=()=>{ saqueDoCovil(estado,covil,'chefe',10,new Map([[e.id,100]]),new Set(),()=>true,(_s,_e,_d,original)=>{
+      if(original) premios++;
+    }); };
+    vencer();
+    vencer();
+    expect(b.trofeus?.[covil.dropExclusivo]).toBe(3);
+    covil.chanceDropPct=100;
+    vencer();
+    expect(premios).toBe(1);
+    expect(b.trofeus?.[covil.dropExclusivo]).toBeUndefined();
+  });
+
+  it('a rota de referência preserva ao menos 85% da renda de combate e venda',()=>{
+    // Mesma semente e três mil encontros por nível medidos antes da reforma.
+    const campanha=contexto(faseDeTexto(SALA_ABERTA));
+    for(const [nivel,antes] of [[1,39.25],[10,64.47],[30,173.41],[60,295.06],[100,468.88]] as const){
+      const e=criarJogador(obter(c.classes.get('necromante')),'j',2,2,campanha.balance);
+      const estado=criarEstado({semente:27729,faseId:'diag'});
+      const m=criarInimigo(obter(c.presets.get('goblin')),'g',3,3,campanha.balance,{nivel});
+      let venda=0;
+      for(let k=0;k<3000;k++){
+        m.id='mob-'+String(k);
+        estado.tick=k*120;
+        sortearItensDoAbate(estado,campanha,m,(id,q=1)=>{
+          const i=obter(c.itens.get(id));
+          venda+=q*precoDeVenda(i,campanha.balance.economia.vendaPct);
+        },1,1,e);
+      }
+      const renda=m.xpBase*campanha.balance.drops.ouroPorXp+complementoDeOuro(nivel)+venda/3000;
+      expect(renda).toBeGreaterThanOrEqual(antes*0.85);
+      expect(renda).toBeLessThanOrEqual(antes*1.15);
+    }
+  },30000);
+
   it('dez mil rodadas respeitam os limites de oferta e progressão',()=>{
     for(const [nivel,meta] of [[2,0],[20,0.03],[45,0.07],[69,0.12]] as const){
       let lendarios=0;
       for(let k=0;k<2500;k++){
-        const ids=mostruario(c,'loja/'+k,nivel,'dungeon');
+        const ids=mostruario(c,'loja/'+String(k),nivel,'dungeon');
         const itens=ids.map(id=>obter(c.itens.get(id)));
         if(itens.length!==4 || itens.some(i=>i.nivelMinimo<nivel-1||i.nivelMinimo>nivel+3)) throw new Error('faixa de nível');
         const n=itens.filter(i=>i.raridade==='lendario').length;

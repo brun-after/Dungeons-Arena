@@ -175,7 +175,7 @@ export function motivoDoMolde(estado: EstadoJogo, ctx: Ctx, e: Entidade, receita
   let segunda: ItemNaMochila | null = null;
   if (molde.segunda) {
     segunda = bolsa.mochila.find((i) => i.invId === segundaInvId && i.invId !== baseInvId) ?? null;
-    if (!segunda || !atende(ctx, ctx.conteudo.itens.get(segunda.itemId), molde.segunda)) return { motivo: 'slot_invalido' };
+    if (!segunda || vinculado(segunda.itemId) || !atende(ctx, ctx.conteudo.itens.get(segunda.itemId), molde.segunda)) return { motivo: 'slot_invalido' };
   }
   if (bolsa.ouro < molde.ouro) return { motivo: 'sem_ouro' };
   if (molde.materiais.some((m) => quantidade(e, m.item) < m.qtd)) return { motivo: 'sem_material' };

@@ -1,3 +1,4 @@
+import { complementoDeOuro } from './precos';
 import { catalogoLoot, equipamentoDoEncontro, livroDe } from './origens-loot';
 import { ehPergaminho } from './passiva-aventureiro';
 import { morteTecnica } from '../combat/tecnicas';
@@ -366,7 +367,11 @@ function largarDrops(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, sa
   // Marco 30 (D-129): o loot do lugar (no Mundo, pelo perigo da região).
   const renascido = Math.max(d.pisoRenascidoPct / 100, ctx.balance.xp.decaimentoAntifarm ** e.abates);
   const lootMult = (lootPctEm(ctx.modo, e.x, e.y) / 100) * renascido * recompensaDaNoite(ctx);
-  const ouro = Math.round(e.xpBase * d.ouroPorXp * (0.5 + aleatorio(estado.rng)) * fatoresDoMundo(estado, ctx).recompensa * Math.min(2.5 * renascido,lootMult));
+  const progressao = ctx.modo.sobrevivencia.estudoAvanca && !e.bolsa && e.xpBase>0 && d.ouroPorXp>0;
+  const ameaca = e.arquetipo==='boss' ? (ctx.modo.chefeMaior ? 15 : 8) : e.elite ? 3 : 1;
+  const base = e.xpBase*d.ouroPorXp + (progressao ? complementoDeOuro(e.nivel)*ameaca : 0);
+  const variacao = progressao ? 0.75+0.5*aleatorio(estado.rng) : 0.5+aleatorio(estado.rng);
+  const ouro = Math.round(base*variacao*fatoresDoMundo(estado,ctx).recompensa*Math.min(2.5*renascido,lootMult));
   if (ouro > 0) largarPerto(ctx, e.x, e.y, (x, y) => largarOuro(estado, ouro, x, y, saida));
   sortearItensDoAbate(estado, ctx, e, entregar, lootMult, renascido, quem);
 }

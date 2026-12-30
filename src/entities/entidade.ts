@@ -1,3 +1,4 @@
+import type { ProgressoEconomico } from '../progression/viagem';
 import type { EstadoArmas } from './estado-armas';
 export type { EstadoArmas } from './estado-armas';
 import { grauVisivel } from '../progression/insignia';
@@ -85,7 +86,6 @@ export interface EfeitoAtivo {
  * Marco 27 (29/10/2026, D-126): o estado das armas de classe na entidade. Só primitivos. O básico da mão secundária é
  * derivado do equipamento (progression/armas.ts); o contador anda a cada básico lançado.
  */
-
 /**
  * Só o falcão do Aventureiro: `pousado` no ombro do dono (marco 24, D-098); `mergulho` voando ao alvo do golpe e
  * `dash` cortando a linha de um projétil (marco 25, D-102), os dois mais rápidos que a patrulha.
@@ -180,7 +180,7 @@ export interface HabilidadeConhecida {
  * volta também os pontos que tinha posto nele.
  */
 export const SISTEMA_DO_PERSONAGEM = 40;
-export interface Bolsa {
+export interface Bolsa extends ProgressoEconomico {
   atributosBase: Atributos;
   defesaBase: number;
   hpBase: number;
@@ -244,15 +244,6 @@ export interface Bolsa {
   /** Maior nível visto em cada forma. O número de mortes é da espécie inteira. */
   encontros?: Record<string, { nivel: number; general: number; mortes: number }>;
   /** Marco 47 (20/11/2026, D-190): a garantia contra azar no loot de armadura (abates sem peça e sem peça rara). */
-  /** Aventura persistida. Nenhuma dessas contagens depende de pegar o item. */
-  viagem?: string;
-  encomendas?: number;
-  sucata?: number;
-  trofeus?: Record<string,number>;
-  desafiosCovil?: string[];
-  abatesLoot?: number;
-  semArma?: number;
-  semLivro?: number;
   azarDePeca?: { semPeca: number; semRara: number };
   /** Marco 50 (21/11/2026, D-196): a compreensão de cada skill (0 a 100%); com 100%, ela entra numa fórmula. */
   compreensao?: Record<string, number>;

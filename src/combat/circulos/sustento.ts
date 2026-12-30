@@ -16,7 +16,7 @@ import { enfileirar, melhoria, regrasDosCirculos } from './nucleo';
 import { corpoNoCirculo, type CirculoAlquimico } from './tipos';
 
 /** O fator da passiva da ombreira: sem a arma da família, o sustento cai (`semFamiliaridade.circulosPct`). */
-const fatorDaArma = (ctx: ContextoSimulacao, e: Entidade): number => (passivaSemArma(ctx, e, 'circulos') ? 1 + perdaDeFamilia(e.bolsa, ctx.balance.armas.semFamiliaridade.circulosPct) / 100 : 1);
+const fatorDaArma = (ctx: ContextoSimulacao, e: Entidade): number => (passivaSemArma(ctx, e, 'circulos') ? 1 + perdaDeFamilia(ctx.modo.sobrevivencia.estudoAvanca, e.bolsa, ctx.balance.armas.semFamiliaridade.circulosPct) / 100 : 1);
 
 /** O círculo do próprio Alquimista em que ele está (o primeiro), ou nenhum. */
 export function circuloProprioEm(estado: EstadoJogo, e: Pick<Entidade, 'id' | 'px' | 'py'>): CirculoAlquimico | undefined {

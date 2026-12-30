@@ -150,7 +150,7 @@ export function painelDeEstilos(ctx: CtxPainel, bolsa: Bolsa, efetivos: Atributo
   // D-155: a classe nos estilos (o atributo de classe saiu).
   const trilha = trilhaDoRadar(ctx, radar);
   painel.append(el('p', 'detalhe-item estilo-classe-resumo', t('estilos.classeSkills', {
-    passo: ctx.balance.dominio.degrauPct, pct: Math.round(trilha.degraus * ctx.balance.dominio.skillsPorDegrauPct), d: trilha.degraus, sem: ctx.balance.dominio.semFamiliaridadePct,
+    passo: ctx.balance.dominio.degrauPct, pct: Math.round(trilha.degraus * ctx.balance.dominio.skillsPorDegrauPct), d: trilha.degraus, sem: bolsa.classeId==='necromante'?ctx.balance.dominio.necromanteSemCajadoPct:ctx.balance.dominio.semFamiliaridadePct,
   })));
   const principal = especializacao(radar);
   if (principal) {

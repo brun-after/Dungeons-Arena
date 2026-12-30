@@ -1,4 +1,4 @@
-import { familiasEmPortugues, temaDe } from '../progression/origens-loot';
+import { catalogoLoot, familiasEmPortugues, temaDe } from '../progression/origens-loot';
 import { lootPctEm } from '../modos/regras-por-zona';
 import { recompensaDaNoite } from '../mundo/noite';
 import { habilidadesDoNivel } from '../entities/fabrica';
@@ -96,8 +96,8 @@ function fichaDaCriatura(preset: PresetInimigo, ctx: ContextoSimulacao, j:Entida
   if(covil){
     const tarefa = preset.id==='rei_goblin'?'Nenhum participante pode cair':preset.id==='bruxa_do_pantano'?
       'Vença sem usar poções ou elixires':preset.id==='dragao_das_ruinas'?'Evite o golpe Chamar pedras':'Vença sem cair';
-    linhas.push(linha(covil.nome+' · '+ctx.conteudo.itens.get(covil.dropExclusivo)?.nome+' · '+covil.chanceDropPct+'% com 10% do dano'),
-      linha('Troféus no ferreiro · '+(j.bolsa?.trofeus?.[covil.dropExclusivo] ?? 0)+'/6 · '+(j.bolsa?.desafiosCovil?.includes(covil.id)?'Desafio concluído':tarefa+' (+1 na primeira conclusão sem exclusivo)')));
+    linhas.push(linha(covil.nome+' · '+(ctx.conteudo.itens.get(covil.dropExclusivo)?.nome ?? covil.dropExclusivo)+' · '+String(covil.chanceDropPct)+'% com 10% do dano'),
+      linha('Troféus no ferreiro · '+String(j.bolsa?.trofeus?.[covil.dropExclusivo] ?? 0)+'/6 · '+(j.bolsa?.desafiosCovil?.includes(covil.id)?'Desafio concluído':tarefa+' (+1 na primeira conclusão sem exclusivo)')));
   }
   const mult=Math.min(2.5,lootPctEm(ctx.modo,j.x,j.y)*recompensaDaNoite(ctx)/100);
   const pct=(p:number)=>String(Math.round(p*mult*10)/10).replace('.',',')+'%';
@@ -232,9 +232,32 @@ export function desenharMonstruario(corpo: HTMLElement, j: Entidade, ctx: Contex
   corpo.append(pessoas);
   // Marco 47 (D-190): a garantia contra azar do loot de armadura, com o contador de quem lê.
   const g = ctx.conteudo.sorteio.loot.garantia;
-  corpo.append(el('p','linha-diario garantia-loot','Sem arma · '+Math.floor(bolsa.semArma ?? 0)+'/20 · Sem livro fixo · '+Math.floor(bolsa.semLivro ?? 0)+'/80 · 5% das armas favorecem sua classe.'));
+  corpo.append(el('p','linha-diario garantia-loot','Sem arma · '+String(Math.floor(bolsa.semArma ?? 0))+'/20 · Sem livro fixo · '+String(Math.floor(bolsa.semLivro ?? 0))+'/80 · 5% das armas favorecem sua classe.'));
   const azar = bolsa.azarDePeca ?? { semPeca: 0, semRara: 0 };
   corpo.append(el('p', 'linha-diario garantia-loot', t('monstro.garantia', { semPeca: Math.floor(azar.semPeca), tetoPeca: g.abatesSemPeca, semRara: Math.floor(azar.semRara), tetoRara: g.abatesSemRara })));
+  const busca=el('input','buscar-banca');
+  busca.type='search';
+  busca.placeholder='Buscar criatura descoberta, família ou livro';
+  busca.setAttribute('aria-label',busca.placeholder);
+  const fontes=el('ul','paginas-monstro');
+  const normalizar=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  busca.oninput=()=>{
+    fontes.replaceChildren();
+    const termo=normalizar(busca.value.trim());
+    if (!termo) return;
+    const {escolas}=catalogoLoot(ctx);
+    for (const preset of ctx.conteudo.presets.values()) {
+      if (!vistas.has('criatura:'+preset.id) || preset.id.startsWith('sino_')) continue;
+      const tema=temaDe(preset.id);
+      const familias=tema?.familias.map(f=>familiasEmPortugues[f]).join(' e ') ?? '';
+      const livros=escolas.get(tema?.escola ?? '');
+      if (!normalizar([preset.nome,familias,tema?.escola].join(' ')).includes(termo) &&
+          !livros?.some(i=>normalizar(i.nome).includes(termo))) continue;
+      fontes.append(el('li','linha-diario',[preset.nome,familias,tema?.escola].filter(Boolean).join(' · ')));
+    }
+    if (!fontes.childElementCount) fontes.append(el('li','linha-diario','Nenhuma fonte favorecida descoberta. O sorteio geral continua disponível.'));
+  };
+  corpo.append(busca,fontes);
   for (const secao of [...ctx.conteudo.dimensoes.values(), null, 'sino' as const]) {
     const campanha=secao==='sino';
     const d=campanha?null:secao;

@@ -180,7 +180,7 @@ function consertoDoBasico(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Enti
   const r = regrasDe(ctx);
   const meus = pecasDoDono(estado, ator.id);
   if (meus.length === 0) return;
-  const pct = r.consertoPct * fatorDeDominio(ctx, ator, 'consertoPct') * (semArma ? 1 + perdaDeFamilia(ator.bolsa, ctx.balance.armas.semFamiliaridade.consertoPct) / 100 : 1);
+  const pct = r.consertoPct * fatorDeDominio(ctx, ator, 'consertoPct') * (semArma ? 1 + perdaDeFamilia(ctx.modo.sobrevivencia.estudoAvanca, ator.bolsa, ctx.balance.armas.semFamiliaridade.consertoPct) / 100 : 1);
   consertarPerto(estado, ctx, ator, ator, r.consertoRaio, pct, saida);
   // O Fole vestido: o que conserta também cura.
   const cura = passivaDe(ctx, ator)?.curaAoConsertarPct ?? 0;

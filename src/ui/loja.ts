@@ -219,7 +219,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
       const origem = familia ? familiasEmPortugues[familia] : item.ensina ? escolaDe(item) : '';
       const rotulo = [item.nome,origem,ofertas.includes(id)?t('loja.ofertaTemporaria'):'',!catalogo.has(id)?'Revenda':''].filter(Boolean).join(' · ');
       const linhaItem = linhaDeCompra(item,rotulo);
-      linhaItem.dataset.busca = [rotulo,item.raridade,item.tipo,'nv '+item.nivelMinimo].join(' ');
+      linhaItem.dataset.busca = [rotulo,item.raridade,item.tipo,'nv '+String(item.nivelMinimo)].join(' ');
       estoque.append(linhaItem);
     }
     filtrar();
@@ -265,8 +265,8 @@ export function criarLoja(o: OpcoesLoja): Loja {
       }
       const sucata = item && recuperacao(item,bolsa);
       if(sucata && !protegido && !entrada.ref && ferreiroAberto(o.estado(),j)) {
-        const texto = 'Desmontar · '+sucata.qtd+' minério de ferro · sobra '+sucata.resto+'%';
-        oferta.append(confirmarServico(texto,()=>emitir({t:'servicoLoja',servico:'desmontar',alvo:entrada.invId,insumos:[entrada.itemId]})));
+        const texto = 'Desmontar · '+String(sucata.qtd)+' minério de ferro · sobra '+String(sucata.resto)+'%';
+        oferta.append(confirmarServico(texto,()=>{emitir({t:'servicoLoja',servico:'desmontar',alvo:entrada.invId,insumos:[entrada.itemId]});}));
       }
       mochila.append(oferta);
     }

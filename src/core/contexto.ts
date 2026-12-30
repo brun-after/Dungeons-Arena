@@ -1,6 +1,5 @@
 // Contexto injetado em `simular()`: conteúdo imutável (fase e catálogos), modo de jogo e números
 // de balanceamento. Fica fora do estado: não entra no digest nem no checkpoint (D-007).
-
 import balanceJson from '../data/balance.json';
 import type { RegrasHabilidades } from '../combat/compilar-habilidade';
 import type { RegrasDoXp } from './regras-xp';
@@ -441,7 +440,7 @@ export interface Balance {
   dominio: {
     degrauPct: number;
     skillsPorDegrauPct: number;
-    semFamiliaridadePct: number;
+    semFamiliaridadePct: number; necromanteSemCajadoPct: number;
     tetos: Readonly<Record<string, number>>;
     efeitos: {
       rastroIntervaloMs: number; rastroPct: number;

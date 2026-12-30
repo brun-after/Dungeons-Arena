@@ -190,9 +190,10 @@ function conferirItens(b: Objeto, bolsa: Bolsa, nivel: number, ctx: ContextoSimu
     .map(entrada)
     .filter((e): e is ItemNaMochila => e !== null)
     .slice(0, capacidade);
-  if (bolsa.viagem && !bolsa.equipamento.arma_principal && bolsa.mochila.length<capacidade &&
-    lista(b.mochila).some(v=>ehObjeto(v) && v.itemId==='viagem_'+bolsa.viagem)) {
-    bolsa.mochila.push({invId:'viagem',itemId:'viagem_'+bolsa.viagem,qtd:1,ref:null});
+  const reserva=bolsa.viagem;
+  if (reserva && !bolsa.equipamento.arma_principal && bolsa.mochila.length<capacidade &&
+    lista(b.mochila).some(v=>ehObjeto(v) && v.itemId==='viagem_'+reserva)) {
+    bolsa.mochila.push({invId:'viagem',itemId:'viagem_'+reserva,qtd:1,ref:null});
   }
   bolsa.proximoInv = proximo;
   bolsa.ouro = limitar(inteiro(b.ouro) ?? 0, 0, ctx.balance.economia.ouroMax);

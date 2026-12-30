@@ -76,21 +76,24 @@ export function trilhaDe(ctx: Ctx, e: Entidade): TrilhaDeClasse {
 }
 
 function rendimento(ctx: Ctx, e: Entidade): number {
-  return !e.bolsa || temFamiliaridade(ctx, e) ? 1 : ctx.balance.dominio.semFamiliaridadePct / 100;
+  if (!e.bolsa || temFamiliaridade(ctx,e)) return 1;
+  const d=ctx.balance.dominio;
+  return (e.bolsa.classeId==='necromante' ? d.necromanteSemCajadoPct : d.semFamiliaridadePct)/100;
 }
 
 /** O multiplicador contínuo da chave (`1 + valor%`); 1 se nenhum estilo dá a chave. */
 export function fatorDeDominio(ctx: Ctx, e: Entidade, chave: string): number {
   const v = trilhaDe(ctx, e).chaves[chave];
   if (!v) return 1;
-  if (chave === 'servos') return 1 + v / 100;
+  if (chave === 'servos' || chave === 'retornoServo') return 1 + v / 100;
   return 1 + (v * rendimento(ctx, e)) / 100;
 }
 
-/** O valor de marco da chave (0 se nenhum estilo dá). Sem a arma natural, os marcos ficam travados. */
+// Os marcos aprendidos de invocação não dependem de portar um cajado.
+const daHorda = (chave:string) => chave==='legiao' || chave==='servosDaPassiva' || chave==='retornoServoPct';
 export function marcoDe(ctx: Ctx, e: Entidade, chave: string): number {
   const v = trilhaDe(ctx, e).chaves[chave] ?? 0;
-  if (v <= 0 || (e.bolsa && !temFamiliaridade(ctx, e))) return 0;
+  if (v <= 0 || (!daHorda(chave) && e.bolsa && !temFamiliaridade(ctx, e))) return 0;
   return v;
 }
 
@@ -105,7 +108,7 @@ export function marcoAMostra(ctx: Ctx, e: Entidade, chave: string): number {
   const familia = (desenho: string | null | undefined) => (desenho ? ctx.conteudo.armas.familias.get(desenho) : undefined);
   const naMao = !natural || familia(e.aparencia?.arma) === natural
     || (ctx.conteudo.armas.porFamilia[natural].maos === 'qualquer' && familia(e.aparencia?.secundaria) === natural);
-  if (!naMao) return 0;
+  if (!naMao && !daHorda(chave)) return 0;
   return e.trilhaClasse?.chaves[chave] ?? 0;
 }
 

@@ -41,19 +41,19 @@ export function servicosDaLoja(o:OpcoesLoja,b:Bolsa,loja:ObjetoNoMundo,painel:HT
   if(ferreiro){
     const abates = Math.floor(b.abatesLoot ?? 0);
     const ajuda = document.createElement('p');
-    ajuda.textContent=abates<60 ? 'Escolha a família após 60 abates equivalentes · '+abates+'/60' :
-      'Arma comum de nível '+nivel+' · Modelo aleatório · 1 minério de ferro e '+preco+' de ouro'+(b.encomendas?'':' · Primeira arma vinculada');
+    ajuda.textContent=abates<60 ? 'Escolha a família após 60 abates equivalentes · '+String(abates)+'/60' :
+      'Arma comum de nível '+String(nivel)+' · Modelo aleatório · 1 minério de ferro e '+String(preco)+' de ouro'+(b.encomendas?'':' · Primeira arma vinculada');
     caixa.append(ajuda);
     if(abates>=60){
       const escolha = document.createElement('select');
       escolha.setAttribute('aria-label','Família da encomenda');
       for (const f of FAMILIAS_DE_ARMA) escolha.add(new Option(familiasEmPortugues[f],f));
-      const pedir=confirmarServico('Encomendar arma',()=>emitir({t:'servicoLoja',servico:'encomenda',alvo:escolha.value}));
+      const pedir=confirmarServico('Encomendar arma',()=>{emitir({t:'servicoLoja',servico:'encomenda',alvo:escolha.value});});
       pedir.disabled=b.ouro<preco || !b.mochila.some(m=>m.itemId==='minerio_ferro' && !m.ref) || protegidos.includes('minerio_ferro');
       caixa.append(escolha,pedir);
     }
     for(const [alvo,n] of Object.entries(b.trofeus ?? {})){
-      const pedir=confirmarServico(nome(alvo)+' · Vinculado · '+n+'/6 · '+preco+' ouro',()=>emitir({t:'servicoLoja',servico:'trofeu',alvo}));
+      const pedir=confirmarServico(nome(alvo)+' · Vinculado · '+String(n)+'/6 · '+String(preco)+' ouro',()=>{emitir({t:'servicoLoja',servico:'trofeu',alvo});});
       pedir.disabled=n<6 || b.ouro<preco;
       caixa.append(pedir);
     }
@@ -66,8 +66,8 @@ export function servicosDaLoja(o:OpcoesLoja,b:Bolsa,loja:ObjetoNoMundo,painel:HT
     if(!alvo) return;
     const insumos=livrosParaEstudo(ctx,b,alvo);
     const custo=Math.round(1.2*referencia(alvo.nivelMinimo));
-    previa.textContent='Cópia vinculada · '+custo+' ouro + 1 cristal arcano + 3 livros diferentes da mesma escola. Serão consumidos '+(insumos.map(nome).join(', ') || '0 livros disponíveis')+'. ';
-    const pedir=confirmarServico('Encomendar '+alvo.nome,()=>emitir({t:'servicoLoja',servico:'escriba',alvo:alvo.id,insumos}));
+    previa.textContent='Cópia vinculada · '+String(custo)+' ouro + 1 cristal arcano + 3 livros diferentes da mesma escola. Serão consumidos '+(insumos.map(nome).join(', ') || '0 livros disponíveis')+'. ';
+    const pedir=confirmarServico('Encomendar '+alvo.nome,()=>{emitir({t:'servicoLoja',servico:'escriba',alvo:alvo.id,insumos});});
     pedir.disabled=insumos.length!==3 || [...insumos,'cristal_arcano'].some(id=>protegidos.includes(id)) || b.ouro<custo || !b.mochila.some(m=>m.itemId==='cristal_arcano'&&!m.ref);
     previa.append(pedir);
   };

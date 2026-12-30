@@ -1,6 +1,18 @@
 import { hashTexto } from '../core/rng';
 import type { Bolsa } from '../entities/entidade';
 
+export interface ProgressoEconomico {
+  /** Aventura persistida. Nenhuma dessas contagens depende de pegar o item. */
+  viagem?: string;
+  encomendas?: number;
+  sucata?: number;
+  trofeus?: Record<string,number>;
+  desafiosCovil?: string[];
+  abatesLoot?: number;
+  semArma?: number;
+  semLivro?: number;
+}
+
 // Uma opção simples por família. A identidade do personagem vem do criador, não do relógio da sala.
 export const vinculado = (id:string) => id.startsWith('vinc_') || id.startsWith('viagem_');
 
@@ -16,13 +28,14 @@ export function iniciarViagem(b: Bolsa) {
 
 // Reserva vinculada. Respeita a retirada manual. Nunca restaura outra cópia enquanto estiver na mochila.
 export function restaurarViagem(b: Bolsa) {
-  if (b.viagem && !b.equipamento.arma_principal && !b.mochila.some(i=>i.itemId==='viagem_'+b.viagem)) {
-    b.equipamento.arma_principal = { invId: 'viagem', itemId: 'viagem_'+b.viagem, qtd: 1, ref: null };
+  const reserva=b.viagem;
+  if (reserva && !b.equipamento.arma_principal && !b.mochila.some(i=>i.itemId==='viagem_'+reserva)) {
+    b.equipamento.arma_principal = { invId: 'viagem', itemId: 'viagem_'+reserva, qtd: 1, ref: null };
   }
 }
 
-export function perdaDeFamilia(b: Bolsa | null | undefined, pct: number) {
-  if (!b?.viagem || pct >= -10) return pct;
+export function perdaDeFamilia(progressao:boolean, b: Bolsa | null | undefined, pct: number) {
+  if (!progressao || !b?.viagem || pct >= -10) return pct;
   const t = Math.max(0, Math.min(1, ((b.abatesLoot ?? 0)-20)/20));
   return -10 + t * (pct+10);
 }
