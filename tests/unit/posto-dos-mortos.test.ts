@@ -68,6 +68,35 @@ describe('Posto dos Mortos', () => {
     expect(s.invocacao?.posto).toMatchObject({ x: 8, y: 4 });
   });
 
+  it('no nível 50, outro servo livre não bloqueia a troca durante a recarga da colocação', () => {
+    const { estado, dono, s, ativar, servo, passar } = cena(50);
+    ativar();
+    const prazo = obter(dono.movimentoClasse?.cargas[posto]?.[0]);
+    servo();
+    passar(1);
+    expect(acaoDoPosto(estado, dono, 2)).toBe('trocar');
+    ativar(6);
+    expect(dono).toMatchObject({ x: 8, y: 4 });
+    expect(s.invocacao?.posto).toBeUndefined();
+    expect(dono.movimentoClasse?.cargas[posto]).toEqual([prazo]);
+  });
+
+  it('libera o segundo posto no fim da recarga e troca com o mais distante sem esperar de novo', () => {
+    const { estado, dono, s, ativar, servo, passar } = cena(50);
+    ativar(8);
+    const segundo = servo();
+    passar(obter(dono.movimentoClasse?.cargas[posto]?.[0]) - estado.tick - 1);
+    expect(acaoDoPosto(estado, dono, 2)).toBe('trocar');
+    passar(1);
+    expect(acaoDoPosto(estado, dono, 2)).toBe('deixar');
+    ativar(5);
+    expect(acaoDoPosto(estado, dono, 2)).toBe('trocar');
+    ativar();
+    expect(dono).toMatchObject({ x: 8, y: 4 });
+    expect(s.invocacao?.posto).toBeUndefined();
+    expect(segundo.invocacao?.posto).toMatchObject({ x: 5, y: 4 });
+  });
+
   it('com dois espaços e só um servo, o dono ainda pode voltar pelo posto ativo', () => {
     const { estado, dono, s, ativar } = cena(50);
     ativar();

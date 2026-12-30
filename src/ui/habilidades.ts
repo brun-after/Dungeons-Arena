@@ -257,6 +257,7 @@ export function criarBarraHabilidades(
         if (chave === item.ultimo) continue;
         const [, , iconeAntes = ''] = item.ultimo.split('/');
         item.ultimo = chave;
+        item.b.dataset.skill = (s.outra ?? item.h).id;
         if (s.guia || item.b.dataset.guia) {
           if (s.guia) item.b.dataset.guia = s.guia;
           else delete item.b.dataset.guia;

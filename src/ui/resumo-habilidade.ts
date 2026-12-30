@@ -66,12 +66,18 @@ function danoDaHabilidade(ctx: ContextoSimulacao, j: Entidade, h: Habilidade, f:
   return 'Sem dano direto';
 }
 
+/** O mesmo raio no grimório e na barra, sem calcular dano a cada quadro da prévia. */
+export function alcanceDaPrevia(ctx: ContextoSimulacao, j: Entidade, h: Habilidade, tick: number) {
+  if (h.passiva) return 0;
+  if (h.tipoArea === 'ao_redor' || h.tipoArea === 'cone') return raioAreaDaEncarnacao(ctx, j, h, tick).raioArea;
+  return alvoDaHabilidade(h) === 'Em você' ? 0 : Math.floor(alcanceDe(ctx, j, h, tick));
+}
+
 export function resumoHabilidade(ctx: ContextoSimulacao, j: Entidade, h: Habilidade, tick: number) {
   const forma = h.politicaImpacto === 'area' ? raioAreaDaEncarnacao(ctx, j, h, tick) : h;
   const alvo = alvoDaHabilidade(forma);
   if (h.passiva) return { alvo, alcance: 0, distancia: '', dano: '', previa: h };
-  const centrada = forma.tipoArea === 'ao_redor' || forma.tipoArea === 'cone';
-  const alcance = centrada ? forma.raioArea : alvo === 'Em você' ? 0 : Math.floor(alcanceDe(ctx, j, h, tick));
+  const alcance = alcanceDaPrevia(ctx, j, h, tick);
   const distancia = alcance ? 'Alcance ' + String(alcance) + (alcance === 1 ? ' célula' : ' células') : 'Alcance pessoal';
   const fonte = fonteDaHabilidade(j, ctx, tick, h);
   const efeitos = h.efeitos.map(e => estenderNoClima(ctx, h, reforcarEstado(ctx, j, comPotencia(e, fonte.potencia))));
