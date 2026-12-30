@@ -65,6 +65,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
   const { ctx, emitir } = o;
   const itens = ctx.conteudo.itens;
   let assinatura = '';
+  let consulta = '';
   // Fechado pela simulação (a janela acabou): não emite `fecharLoja` de novo.
   let fechandoPeloEstado = false;
   // Fechado pelo jogador: não reabre enquanto o `fecharLoja` não chega à simulação.
@@ -150,6 +151,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
     if (lojaDosFiltros !== loja.objetoId) {
       lojaDosFiltros = loja.objetoId;
       filtros = filtrosVazios();
+      consulta = '';
     }
     assinatura = assinaturaDe(bolsa, loja);
     const focoAntes = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.chave : undefined;
@@ -177,9 +179,12 @@ export function criarLoja(o: OpcoesLoja): Loja {
     const estoque = el('ul', 'lista-itens estoque-loja');
     const busca = el('input','buscar-banca');
     busca.type='search';
+    busca.value=consulta;
+    busca.dataset.chave='busca-banca';
     busca.placeholder='Buscar por nome, família, escola, raridade ou nível';
     busca.setAttribute('aria-label',busca.placeholder);
     const filtrar = ()=>{
+      consulta=busca.value;
       const texto = (s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
       for(const li of estoque.querySelectorAll<HTMLElement>('[data-busca]')){
         li.hidden=!texto(li.dataset.busca ?? '').includes(texto(busca.value.trim()));
@@ -213,6 +218,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
       linhaItem.dataset.busca = [rotulo,item.raridade,item.tipo,'nv '+item.nivelMinimo].join(' ');
       estoque.append(linhaItem);
     }
+    filtrar();
     listas.append(estoque);
     if (vitrine.size > 0) desenharVitrine([...vitrine].map((id) => itens.get(id)).filter((i): i is Item => !!i), linhaDeCompra);
 

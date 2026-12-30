@@ -13,7 +13,8 @@ export function confirmarServico(texto:string, confirmar:()=>void) {
   botao.textContent = texto;
   botao.onclick = ()=>{
     if(botao.dataset.confirmar==='sim'){
-      botao.disabled=true;
+      delete botao.dataset.confirmar;
+      botao.textContent=texto;
       confirmar();
     } else {
       botao.dataset.confirmar='sim';

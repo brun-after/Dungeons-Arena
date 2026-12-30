@@ -373,11 +373,34 @@ function largarDrops(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, sa
 
 type EntregarDrop = (itemId: string, qtd?: number, ref?: string | null) => void;
 
+// Um só pacote para a sala, mesmo se o golpe final vier de um servo.
+function grupoDoLoot(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade, autor?: Entidade) {
+  if (ctx.modo.id !== 'cooperativo' || !autor?.bolsa || morto.bolsa) return;
+  const janela = ticksDe(ctx.balance.combate.janelaParticipacaoS * 1000);
+  const lutaram = morto.participacao.filter(p=>estado.tick-p.tick<=janela)
+    .map(p=>creditado(estado,buscarEntidade(estado,p.id)))
+    .filter((e): e is Entidade => !!e?.bolsa && podeFerir(e,morto,ctx.modo));
+  const grupo = partilhaDeGrupo(estado,ctx,morto,autor,lutaram);
+  const lista = [...(grupo?.keys() ?? new Set([autor,...lutaram]))].sort((a,b)=>a.id<b.id?-1:1);
+  const b = autor.bolsa;
+  const contadores = estado.lootGrupo ??= {turno:0,semArma:b.semArma ?? 0,semLivro:b.semLivro ?? 0,
+    semPeca:b.azarDePeca?.semPeca ?? 0,semRara:b.azarDePeca?.semRara ?? 0};
+  const escolhido = lista[contadores.turno++ % lista.length] ?? autor;
+  if (escolhido.bolsa) {
+    escolhido.bolsa.semArma=contadores.semArma;
+    escolhido.bolsa.semLivro=contadores.semLivro;
+    escolhido.bolsa.azarDePeca={semPeca:contadores.semPeca,semRara:contadores.semRara};
+  }
+  return { lista, escolhido, contadores };
+}
+
 export function sortearItensDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, entregar: EntregarDrop, lootMult: number, renascido: number, quem?: Entidade): void {
   const d = ctx.balance.drops;
   const boss = e.arquetipo === 'boss';
   const maior = boss && ctx.modo.chefeMaior;
-  const dono = creditado(estado,quem);
+  const autor = creditado(estado,quem);
+  const grupo = grupoDoLoot(estado,ctx,e,autor);
+  const dono = grupo?.escolhido ?? autor;
   const bolsa = dono?.bolsa ?? undefined;
   const limite = Math.min(2.5 * renascido,lootMult);
   const extra = boss ? 1 : (limite+renascido)/2;
@@ -416,7 +439,7 @@ export function sortearItensDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, 
   largarDaForja(ctx,e,entregar,sorte('forja'),extra);
   for (const id of pecasDoAbate(estado,ctx,e,dono,limite,renascido)) entregar(id);
   if (!ctx.modo.sobrevivencia.estudoAvanca || e.bolsa) {
-    if (aleatorio(estado.rng)<(boss?d.chanceItemBoss:d.chanceItem)*lootMult) {
+    if (aleatorio(estado.rng)<(boss?d.chanceItemBoss:d.chanceItemLivre)*lootMult) {
       const item = sortearItem(estado,ctx,boss,e.nivel,sorteDePergaminhoPct(ctx,dono));
       if (item) entregar(item.id);
     }
@@ -440,9 +463,15 @@ export function sortearItensDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, 
     ? livroDe(ctx,livroFixo,e.preset) : null;
   if (fixo) entregar(fixo.id);
   if (bolsa) {
-    bolsa.abatesLoot = (bolsa.abatesLoot ?? 0)+passo;
-    bolsa.semArma = alvo ? 0 : semArma;
-    bolsa.semLivro = fixo ? 0 : semLivro;
+    const protecao = {semArma:alvo ? 0 : semArma,semLivro:fixo ? 0 : semLivro};
+    if (grupo) Object.assign(grupo.contadores,protecao,bolsa.azarDePeca);
+    for (const participante of grupo?.lista ?? [dono]) {
+      const b=participante?.bolsa;
+      if (!b) continue;
+      b.abatesLoot=(b.abatesLoot ?? 0)+passo;
+      Object.assign(b,protecao);
+      if (bolsa.azarDePeca && grupo) b.azarDePeca={...bolsa.azarDePeca};
+    }
   }
   const consumo = sorte('consumo');
   if (aleatorio(consumo)<taxa(0.05,0.08,0.15,0.2)*(boss?1:limite)) {

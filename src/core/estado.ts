@@ -404,6 +404,7 @@ export interface EstadoJogo {
   /** Marco 10A-1: a porta de saída trancada já foi aberta (boss morto ou chave usada) e fica aberta. */
   saidaAberta: boolean;
   /** Gerador de IDs de ação e de projétil, para não duplicar VFX/som (§3.6). */
+  lootGrupo?: { turno:number; semArma:number; semLivro:number; semPeca:number; semRara:number };
   proximoId: number;
   /** Marco 15 (D-061): a dificuldade do mundo; muda pelo comando `definirDificuldade`, nunca o personagem. */
   dificuldade: Dificuldade;
@@ -539,6 +540,7 @@ export function clonarEstado(estado: EstadoJogo, copiar: (e: Entidade) => Entida
     ...(estado.orbesDeSelo && { orbesDeSelo: estado.orbesDeSelo.map(o => ({ ...o })) }),
     atrasados: estado.atrasados.map((a) => ({ ...a, efeito: { ...a.efeito, interno: copiaEfeito(a.efeito.interno) } })),
     saidaAberta: estado.saidaAberta,
+    ...(estado.lootGrupo && {lootGrupo:{...estado.lootGrupo}}),
     proximoId: estado.proximoId,
     dificuldade: estado.dificuldade,
     ...(estado.quebraveis && { quebraveis: true }),

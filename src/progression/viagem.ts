@@ -12,9 +12,9 @@ export function iniciarViagem(b: Bolsa) {
   restaurarViagem(b);
 }
 
-// Reserva vinculada. Só existe na mão principal, nunca entra na mochila ou no túmulo.
+// Reserva vinculada. Respeita a retirada manual. Nunca restaura outra cópia enquanto estiver na mochila.
 export function restaurarViagem(b: Bolsa) {
-  if (b.viagem && !b.equipamento.arma_principal) {
+  if (b.viagem && !b.equipamento.arma_principal && !b.mochila.some(i=>i.itemId==='viagem_'+b.viagem)) {
     b.equipamento.arma_principal = { invId: 'viagem', itemId: 'viagem_'+b.viagem, qtd: 1, ref: null };
   }
 }

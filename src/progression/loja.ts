@@ -50,7 +50,7 @@ export function catalogoDaLoja(estado: EstadoJogo, ctx: ContextoSimulacao, loja:
     const item=ctx.conteudo.itens.get(id);
     return item?.tipo!=='equipamento' || (item.slotPadrao!=='arma_principal' && item.raridade!=='lendario' && item.nivelMinimo<=nivelDaFase(ctx)+1);
   }) : loja.itens;
-  if (campanha) extras.push(...mostruario(ctx.conteudo,s,nivelDaFase(ctx),'vila'));
+  if (campanha) extras.push('minerio_ferro','cristal_arcano',...mostruario(ctx.conteudo,s,nivelDaFase(ctx),'vila'));
   return [...new Set([...principal, ...extras, ...ofertasDoMundo(estado, ctx, loja), ...vitrineDaLoja(estado, ctx, loja)])];
 }
 

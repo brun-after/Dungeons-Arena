@@ -52,7 +52,8 @@ function indexar(ctx: Ctx) {
   const escolas = new Map<string, Item[]>();
   for (const i of livros) escolas.set(escolaDe(i),[...escolas.get(escolaDe(i)) ?? [],i]);
   const consumiveis = itens.filter(i=>i.tipo==='consumivel');
-  return { armas, acessorios, livros, escolas, consumiveis };
+  const fixos = itens.filter(i=>i.tipo==='equipamento' && (i.slotPadrao==='arma_secundaria' || i.slotPadrao==='anel' || i.slotPadrao==='amuleto'));
+  return { armas, acessorios, livros, escolas, consumiveis, fixos };
 }
 const indices = new WeakMap<Ctx['conteudo'], ReturnType<typeof indexar>>();
 export function catalogoLoot(ctx: Ctx) {
@@ -127,6 +128,10 @@ export function equipamentoDoEncontro(ctx: ContextoSimulacao,rng: EstadoRng,e: P
   const perfil = chefe ?? perfilComum(e.nivel,e.elite);
   const raridade = raridadePorPeso(rng,pesosDoPedido(ctx,{ nivel:e.nivel,perfil,bonusRaridadePct:bonus }));
   const nivel = e.nivel + inteiro(rng,...perfil.folgaNivel);
+  if (!arma && aleatorio(rng)<0.35) {
+    const fixos = catalogoLoot(ctx).fixos.filter(i=>i.raridade===raridade && i.nivelMinimo<=Math.max(1,nivel));
+    if (fixos.length) return escolher(rng,fixos).id;
+  }
   const alvo = arma ? familiaSorteada(rng,e.preset,b && ctx.conteudo.armas.naturalDaClasse.get(b.classeId)) : null;
   return equipamentoDe(ctx,rng,nivel,raridade,alvo?.familia,(alvo?.pessoal ?? (aleatorio(rng)<0.05))?b:undefined);
 }

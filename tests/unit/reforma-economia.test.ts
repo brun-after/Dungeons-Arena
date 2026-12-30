@@ -6,7 +6,7 @@ import { fatorDosServos } from '../../src/combat/basico';
 import { novoObjeto } from '../../src/world/objeto-novo';
 import { armaNaMao, FAMILIAS_DE_ARMA } from '../../src/progression/armas';
 import { recalcularFicha } from '../../src/progression/derivados';
-import { guardarItem } from '../../src/progression/inventario';
+import { guardarItem, equipar, desequipar } from '../../src/progression/inventario';
 import { atenderServico, livrosParaEstudo } from '../../src/progression/servicos-loja';
 import { sortearItensDoAbate } from '../../src/progression/morte';
 import { catalogoLoot, equipamentoDe, familiaSorteada, perfilComum } from '../../src/progression/origens-loot';
@@ -15,7 +15,7 @@ import { conferirPersonagem, pedidoDoPersonagem } from '../../src/coop/personage
 import { mostruario } from '../../src/progression/abastecimento';
 import { CONTEUDO as c, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
-function obter<T>(v:T|undefined|null):T {
+function obter<T>(v:T):NonNullable<T> {
   if(v==null) throw new Error('Dado necessário ausente');
   return v;
 }
@@ -51,6 +51,31 @@ describe('Reforma de equipamentos e comércio',()=>{
       }
       expect(familias).toEqual(new Set(FAMILIAS_DE_ARMA));
     }
+  });
+  it('guardar a reserva manualmente não a duplica ao recalcular e permite reequipar',()=>{
+    const {e,b}=cena();
+    desequipar(e,ctx,'arma_principal',0,[]);
+    recalcularFicha(e,ctx);
+    expect(b.equipamento.arma_principal).toBeNull();
+    expect(b.mochila.filter(i=>i.itemId.startsWith('viagem_'))).toHaveLength(1);
+    equipar(e,ctx,'viagem','arma_principal',0,[]);
+    expect(b.equipamento.arma_principal?.itemId).toBe('viagem_'+b.viagem);
+    expect(b.mochila.some(i=>i.itemId.startsWith('viagem_'))).toBe(false);
+  });
+  it('o pacote cooperativo acompanha o grupo, sem repetir garantias por aliado',()=>{
+    const coop=contexto(faseDeTexto(SALA_ABERTA),undefined,'cooperativo');
+    const {estado,e,b}=cena();
+    const aliado=criarJogador(obter(c.classes.get('guerreiro')),'aliado',2,3,coop.balance);
+    aliado.equipe=e.equipe;
+    estado.entidades.push(aliado);
+    const m=criarInimigo(obter(c.presets.get('goblin')),'m',3,3,coop.balance);
+    b.semArma=18;
+    const itens:string[]=[];
+    for(const autor of [e,aliado]) sortearItensDoAbate(estado,coop,m,id=>itens.push(id),0,1,autor);
+    expect(itens.filter(id=>c.itens.get(id)?.slotPadrao==='arma_principal')).toHaveLength(1);
+    expect(estado.lootGrupo?.turno).toBe(2);
+    expect(b.semArma).toBe(0);
+    expect(aliado.bolsa?.semArma).toBe(0);
   });
   it('preserva arma e proteção ao reentrar sem duplicar a reserva',()=>{
     const {e,b}=cena();

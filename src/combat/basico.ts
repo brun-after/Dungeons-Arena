@@ -142,12 +142,14 @@ export function recargaDoBasicoPct(ctx: ContextoSimulacao, ator: Entidade, hab: 
 
 /** O quanto da redução de recarga pela Destreza fica (sem o arco, o Arqueiro perde parte do multiplicador). */
 export function fatorDaVelocidade(ctx: ContextoSimulacao, ator: Entidade): number {
-  return passivaSemArma(ctx, ator, 'alcance') ? 1 + ctx.balance.armas.semFamiliaridade.velocidadePct / 100 : 1;
+  if (!passivaSemArma(ctx, ator, 'alcance')) return 1;
+  return ator.bolsa?.equipamento.arma_principal ? 1 + ctx.balance.armas.semFamiliaridade.velocidadePct / 100 : 0.5;
 }
 
 /** O alcance que o básico perde sem o arco (o alcance característico do Arqueiro). */
 export function alcanceSemArma(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): number {
-  return ehBasico(ator, hab.id) && passivaSemArma(ctx, ator, 'alcance') ? ctx.balance.armas.semFamiliaridade.alcance : 0;
+  if (!ehBasico(ator, hab.id) || !passivaSemArma(ctx, ator, 'alcance')) return 0;
+  return ator.bolsa?.equipamento.arma_principal ? ctx.balance.armas.semFamiliaridade.alcance : -1;
 }
 
 /**

@@ -91,6 +91,18 @@ function criar(estado: EstadoJogo, ctx: ContextoSimulacao, categoria: Categoria,
       return;
     }
     case 'loot': {
+      if (ctx.modo.sobrevivencia.estudoAvanca) {
+        const nivel = nivelDaFase(ctx);
+        const rng = criarRng(hashTexto([estado.faseId,objetoId,estado.tick,'chao'].join('/')));
+        const n = aleatorio(rng);
+        const lista = catalogoLoot(ctx);
+        const pool = (n<0.8 ? lista.consumiveis : lista.livros).filter(i=>i.nivelMinimo<=nivel);
+        const id = n<0.25 || !pool.length
+          ? equipamentoDoEncontro(ctx,rng,{nivel,arquetipo:'perseguidor',preset:''},0,n<0.15)
+          : pool[inteiro(rng,0,pool.length-1)]?.id;
+        if (id) largarItem(estado,id,c.x,c.y,saida,1,objetoId);
+        return;
+      }
       const item = sortearItem(estado, ctx, false, nivelDaFase(ctx));
       if (item) largarItem(estado, item.id, c.x, c.y, saida, 1, objetoId);
       return;

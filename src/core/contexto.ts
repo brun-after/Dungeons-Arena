@@ -177,6 +177,7 @@ export interface Balance {
     orbeRecursoPct: number;
     /** Sorteio de item, independente do de orbe (§2.10); boss tem chance própria. */
     chanceItem: number;
+    chanceItemLivre: number;
     chanceItemBoss: number;
     chanceReceita: { comum: number; boss: number };
     /** Orbe de efeito (§2.10, 8%), sorteado à parte; o efeito vem do registro, por peso. */

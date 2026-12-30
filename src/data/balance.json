@@ -322,6 +322,7 @@
     "orbeHpPct": 25,
     "orbeRecursoPct": 50,
     "chanceItem": 0.04,
+    "chanceItemLivre": 0.1,
     "chanceItemBoss": 1,
     "chanceReceita": { "comum": 0.04, "boss": 0.35 },
     "raridadeMinBoss": "raro",

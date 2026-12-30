@@ -137,6 +137,7 @@ export function equipar(e: Entidade, ctx: ContextoSimulacao, invId: string, slot
     const entrada = bolsa.mochila[indice];
     const item = entrada ? ctx.conteudo.itens.get(entrada.itemId) : undefined;
     if (!entrada || !item) return recusa('nao_encontrado');
+    if (entrada.itemId.startsWith('viagem_') && slot!=='arma_principal') return recusa('slot_invalido');
     if (!cabeNoSlot(item, slot)) return recusa('slot_invalido');
     if (e.nivel < item.nivelMinimo) return recusa('nivel_insuficiente');
     // Tira da mochila e troca com o que estava no slot: a troca sempre cabe.
@@ -157,7 +158,6 @@ export function desequipar(e: Entidade, ctx: ContextoSimulacao, slot: Slot, tick
     if (!bolsa) return recusa('sem_mochila');
     const entrada = bolsa.equipamento[slot];
     if (!entrada) return recusa('nao_encontrado');
-    if (entrada.itemId.startsWith('viagem_')) return recusa('slot_invalido');
     if (bolsa.mochila.length >= ctx.balance.inventario.capacidade) return recusa('mochila_cheia');
     bolsa.equipamento[slot] = null;
     bolsa.mochila.push(entrada);
