@@ -93,15 +93,21 @@ export function tirarMembro(c: Compartilhado, chave: string, dono: string): void
 }
 
 export function barracasNoChao(a: AcampamentoDaFicha, dono: string, nomeDono: string): BarracaDoAcampamento[] {
-  const membros = a.compartilhado?.mesclados;
-  if (!membros?.length) return [];
-  const daParty = (a.compartilhado?.barracas ?? []).filter(b => b.dono === dono || membros.includes(b.dono));
+  // A lista de acesso inclui gestores sem barraca. Só o dono e as contas mescladas ocupam vagas.
+  const participantes = new Set([dono, ...(a.compartilhado?.mesclados ?? [])]);
+  const salvas = a.compartilhado?.barracas ?? [];
+  const barracas: BarracaDoAcampamento[] = [];
   const estilo = a.lonaDono;
-  if (estilo) return [{ dono, nome: nomeDono, dx: estilo.dx, dy: estilo.dy, estilo }, ...daParty.filter(b => b.dono !== dono)];
-  if (daParty.some((b) => b.dono === dono)) return daParty;
-  const usados = new Set(daParty.map((b) => `${String(b.dx)},${String(b.dy)}`));
-  const lugar = LUGARES_DAS_BARRACAS.find((l) => !usados.has(`${String(l.x)},${String(l.y)}`));
-  return lugar ? [{ dono, nome: nomeDono, dx: lugar.x, dy: lugar.y }, ...daParty] : daParty;
+  if (estilo) barracas.push({ dono, nome: nomeDono, dx: estilo.dx, dy: estilo.dy, estilo });
+  for (const chave of participantes) {
+    if (chave === dono && estilo) continue;
+    const salva = salvas.find(b => b.dono === chave);
+    if (salva) barracas.push(salva);
+  }
+  // Reconstitui vagas ausentes em acampamentos antigos sem alterar a ficha durante a leitura.
+  const local = { grupo: '', usuarios: [], barracas };
+  for (const chave of participantes) garantirBarraca(local, chave, chave === dono ? nomeDono : '');
+  return barracas;
 }
 
 function arrumarBarracaDoDono(c: Compartilhado, dono: string): void {
@@ -121,8 +127,7 @@ export function membrosDoAcampamento(c: Compartilhado | undefined, dono: string)
 
 /** Os integrantes com barraca além do dono alargam a barreira. */
 export function raioDoAcampamento(a: AcampamentoDaFicha, regras: Balance['mundo']['acampamento']['party']): number {
-  const barracas = a.compartilhado?.mesclados?.length ? a.compartilhado.barracas?.length ?? 0 : 0;
-  return regras.raioBase + regras.raioPorBarraca * Math.max(0, barracas - 1);
+  return regras.raioBase + regras.raioPorBarraca * (a.compartilhado?.mesclados?.length ?? 0);
 }
 
 /** Cada baú individual comporta dez mochilas. */

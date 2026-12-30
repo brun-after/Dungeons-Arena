@@ -23,6 +23,15 @@ function obter<T>(v: T | undefined | null, nome: string): T {
   return v;
 }
 
+function estadoNaTela(mensagens: MensagemServidor[]): EstadoJogo {
+  let estado: EstadoJogo | undefined;
+  for (const m of mensagens) {
+    if (m.t === 'estado') estado = m.estado;
+    if (m.t === 'patch' && estado) estado = aplicarPatch(estado, m.patch);
+  }
+  return obter(estado, 'estado do cliente');
+}
+
 const REINO: Reino = obter(CONTEUDO.reinos.get('reino_central'), 'reino');
 
 function montar(acampados = new Map<string, RegistroDeAcampamentos>(), amigos = [] as { id: string; nome: string }[], agora = () => 1_000_000) {
@@ -79,11 +88,15 @@ describe('acampamento da party', () => {
       j.acao({ a:'acampamento', op:'aceitarMescla', nome:'Lia' });
       expect(j.f.acampamento?.mesclado?.dono).toBe('personagem-lia');
     }
+    const tendas = (host: string) => doAcampamento('barraca_acampamento', host).map(o => o.inquilino).sort();
+    expect(tendas('personagem-lia')).toEqual(['personagem-lia', 'personagem-lua', 'personagem-sol']);
     lia.e().bolsa?.mochila.push({ invId: 'pedra', itemId: 'pedra_chamado', qtd: 1, ref: null });
     acampar(lia, 3, convidar);
     expect(lia.f.acampamento?.x === x && lia.f.acampamento.y === y).toBe(false);
     expect(sol.f.acampamento).toMatchObject({ x, y });
     expect(lua.f.acampamento?.mesclado).toMatchObject({ dono: 'personagem-sol', x, y });
+    expect(tendas('personagem-lia')).toEqual(['personagem-lia']);
+    expect(tendas('personagem-sol')).toEqual(['personagem-lua','personagem-sol']);
     expect(sol.avisos().some(a => a.tipo === 'mesclaAcampamento' && a.mudanca)).toBe(convidar);
     if (convidar) {
       sol.acao({ a:'acampamento', op:'aceitarMescla', nome:'Lia' });
@@ -110,7 +123,7 @@ describe('acampamento da party', () => {
     acampar(lia,0);
     const fogo = obter(doAcampamento('fogueira','personagem-lia')[0],'fogo');
     lia.interagir(fogo);
-    expect(lia.avisos().at(-1)).toMatchObject({ gestao: { party: { membros: [{ chave:'b', nome:'Sol' }] } } });
+    expect(lia.avisos().at(-1)).toMatchObject({ gestao: { party: { barracas: 1, membros: [{ chave:'b', nome:'Sol' }] } } });
     lia.acao({ a:'acampamento', op:'acesso', nome:'Sol', chave:'b', nivel:'gestao' });
     const sol = entrar('b#1','Sol','personagem-sol');
     sol.interagir(fogo);
@@ -123,7 +136,9 @@ describe('acampamento da party', () => {
     sol.interagir(obter(doAcampamento('caixa_acampamento','personagem-lia')[0],'caixa'));
     expect(sol.avisos().at(-1)).toMatchObject({ tipo:'recusa', motivo:'sem_permissao' });
     expect(sol.f.barraca).toBeUndefined();
-    expect(doAcampamento('barraca_acampamento','personagem-lia')).toHaveLength(0);
+    sol.interagir(obter(doAcampamento('barraca_acampamento','personagem-lia')[0], 'barraca da dona'));
+    expect(sol.e().sono).toBeUndefined();
+    expect(doAcampamento('barraca_acampamento','personagem-lia')).toMatchObject([{ inquilino:'personagem-lia' }]);
   });
 
   it('apaga o marcador do acampamento vazio expirado sem reabrir o mapa', () => {
@@ -169,7 +184,8 @@ describe('acampamento da party', () => {
     expect(bolsa.mochila.find(i => i.invId === 'pedra')?.qtd).toBe(1);
     expect(a).toMatchObject({ grau: 10, circulo: 3, selos: [{ vida: 27, ate: 1600000 }] });
     expect(doAcampamento('fogueira', 'personagem-lia')).toMatchObject([{ x: a.x, y: a.y, magiaFogueira: 'revelar', protecao: { selos: ['brasa'] } }]);
-    expect(doAcampamento('barraca_acampamento', 'personagem-lia')).toHaveLength(0);
+    const tenda = obter(doAcampamento('barraca_acampamento', 'personagem-lia')[0], 'barraca movida');
+    expect(Math.hypot(tenda.x - a.x, tenda.y - a.y)).toBeLessThan(s.ctx.balance.mundo.acampamento.party.raioBase);
     const portais = s.estado.objetos.filter(o => o.raioChamado);
     expect(portais).toMatchObject([origem, { x: a.x, y: a.y }]);
     expect(portais[0]?.valor).toBe(portais[1]?.abertoTick);
@@ -291,14 +307,7 @@ describe('acampamento da party', () => {
     rodar(65);
     expect(dona.e()).toMatchObject({ x:tenda.x,y:tenda.y,sono:{ objetoId:tenda.objetoId },acao:null });
     // Reconstruir o que chega ao cliente, inclusive a remoção da pose ao apertar E.
-    const naTela = (mensagens: MensagemServidor[]) => {
-      let estado: EstadoJogo | undefined;
-      for (const m of mensagens) {
-        if (m.t === 'estado') estado = m.estado;
-        if (m.t === 'patch' && estado) estado = aplicarPatch(estado, m.patch);
-      }
-      return obter(buscarEntidade(obter(estado, 'estado do cliente'), dona.e().id), 'corpo na tela');
-    };
+    const naTela = (mensagens: MensagemServidor[]) => obter(buscarEntidade(estadoNaTela(mensagens), dona.e().id), 'corpo na tela');
     const dormindo = naTela(dona.recebidas);
     expect(dormindo.sono?.objetoId).toBe(tenda.objetoId);
     expect(naTela(outro.recebidas).sono).toBeDefined();
@@ -312,8 +321,8 @@ describe('acampamento da party', () => {
     expect(dormindo.sono?.objetoId).toBe(tenda.objetoId);
   });
 
-  it('um acampamento por conta com baú individual e sem barraca enquanto solo', () => {
-    const { entrar, acampar, doAcampamento } = montar();
+  it('um acampamento por conta com baú individual e uma única barraca editável', () => {
+    const { entrar, acampar, doAcampamento, rodar } = montar();
     const dona = entrar('u1#1','Lia','personagem-lia');
     const outra = entrar('u1#2','Lua','personagem-lua');
     acampar(dona,0);
@@ -325,8 +334,20 @@ describe('acampamento da party', () => {
     const aviso = outra.avisos().at(-1);
     if (aviso?.tipo !== 'acampamentos') throw new Error('painel');
     const r = obter(aviso.resumo?.[0],'resumo');
-    expect(r.minhaBarraca).toBeUndefined();
-    expect(doAcampamento('barraca_acampamento','personagem-lia')).toHaveLength(0);
+    const minha = obter(r.minhaBarraca, 'edição da barraca da conta');
+    const tendas = doAcampamento('barraca_acampamento','personagem-lia');
+    expect(tendas).toMatchObject([{ inquilino:'personagem-lia' }]);
+    const tenda = obter(tendas[0], 'tenda');
+    outra.interagir(tenda);
+    expect(outra.e().sono?.objetoId).toBe(tenda.objetoId);
+    outra.cmd({ t:'interagir' });
+    rodar(6);
+    expect(outra.e().sono).toBeUndefined();
+    const lona = { formato: 'triangular', cor: 0xa64338, aberta: false };
+    outra.acao({ a:'acampamentos', op:'editar', destino:r.destino, estilo:{ ...lona, dx:minha.dx, dy:minha.dy } });
+    rodar(8);
+    const visiveis = estadoNaTela(outra.recebidas).objetos.filter(o => o.tipo === 'barraca_acampamento');
+    expect(visiveis).toMatchObject([{ objetoId: tenda.objetoId, inquilino: 'personagem-lia', lona }]);
   });
 
   it('mesclar com outro personagem reutiliza a vaga e a revogação vale para toda a conta', () => {
@@ -483,7 +504,7 @@ describe('acampamento da party', () => {
     expect(s.estado.objetos.filter(o => o.objetoId.startsWith('saque-party-'))).toEqual([]);
   });
 
-  it('a mescla preserva cada baú individual e só dá descanso até o fim da party', () => {
+  it('a mescla preserva cada baú individual e devolve as barracas quando a party termina', () => {
     const { s, entrar, acampar, doAcampamento, rodar } = montar();
     const dono = entrar('u1', 'Dona', 'pers-dona'), visita = entrar('u2', 'Visita', 'pers-visita');
     acampar(dono, 0);
@@ -525,7 +546,8 @@ describe('acampamento da party', () => {
     expect(visita.f.acampamento).toMatchObject(lugarDaVisita);
     expect(visita.f.acampamento?.caixa.itens).toMatchObject([{ itemId: 'erva_lunar', qtd: 4 }]);
     expect(dono.f.acampamento?.compartilhado?.bau).toBeUndefined();
-    expect(doAcampamento('barraca_acampamento', 'pers-dona')).toHaveLength(0);
+    expect(doAcampamento('barraca_acampamento', 'pers-dona')).toMatchObject([{ inquilino: 'pers-dona' }]);
+    expect(doAcampamento('barraca_acampamento', 'pers-visita')).toMatchObject([{ inquilino: 'pers-visita' }]);
     visita.interagir(obter(doAcampamento('caixa_acampamento', 'pers-dona')[0], 'caixa'));
     expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
   });

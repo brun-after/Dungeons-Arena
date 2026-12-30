@@ -144,7 +144,7 @@ export const textosGestao = {
   'partyTotem.nivel.gestao': 'Gestão',
   'partyTotem.convidado': 'Convite enviado',
   'partyTotem.mesclar': 'Mesclar acampamentos',
-  'partyTotem.dica': 'Gestores usam seus próprios materiais. Só a mescla cria barracas para descansar. Cada participante usa seu baú individual.',
+  'partyTotem.dica': 'Gestores usam seus próprios materiais. A gestão não dá barraca. O dono e cada participante da mescla têm sua própria barraca de descanso. Cada participante usa seu baú individual.',
   'partyTotem.levantar': 'Levantar acampamento',
   'partyTotem.confirmarLevantar': 'Os membros levam o que guardaram. O resto vai para a sua mochila, e o que não couber fica no chão como loot.',
   'mescla.titulo': 'Mesclar acampamentos',
