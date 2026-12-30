@@ -66,6 +66,23 @@
   "dragoes": { "alturaAtlas": 2.6, "larguraAtlas": 3.9, "alturaMin": 2.4, "alturaMax": 3.5, "alturaDoAnel": 1.35, "nivelMax": 100, "folgaCorredor": 1, "salaMin": 12, "salaPorCorredor": 3, "salaExtra": 4, "areaPorSala": 2 },
   "necromancia": { "crescimento": { "de": 1, "ate": 20 }, "caster": { "danoPct": [10, 20], "bonusPorIntPct": 1, "bonusMaxPct": 50, "bonusCombinadoMaxPct": 100, "alvosMax": 3, "recargaMinMs": 1500 }, "ataquesPorInvocacao": [12, 36], "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": [75, 150], "vidaFrontPct": [100, 600], "vidaCasterPct": [100, 300], "servosExtras": 4, "hordaCheia": 10, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "poderInicial": 8, "poderDaRetaPct": 40, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
   "versao": 42,
+  "veteranos": {
+    "_doc": "30/12/2026. Encontros no Mundo e na Campanha. Frações de vida entre 0 e 1. Os campos Pct são variações de dano em pontos por cento.",
+    "linha": { "livre": 0.18, "margem": 0.24, "baseMs": 1300, "porNivelMs": 16, "extraMaxMs": 800 },
+    "chefe": { "livre": 0.10, "margem": 0.08, "livreBrecha": 0.19, "margemBrecha": 0.13, "atenuacao": 0.96, "rampaNiveis": 30, "silencioMinMs": 900, "silencioPorNivelMs": 60 },
+    "reacao": { "rampaNiveis": 40, "reducaoComum": 0.55, "reducaoEspecial": 0.84, "esquivaMaxPct": 35, "esquivaPorNivelPct": 0.6 },
+    "apoio": { "rampaNiveis": 55, "preparoMinMs": 750, "preparoMs": 150, "recargaMs": 500, "pensarMs": 70, "manobraMs": 250, "reservaMs": 950, "reavaliarMs": 100 },
+    "classes": {
+      "rampaNiveis": 10,
+      "guerreiro": { "contatoPct": 14, "areaPertoPct": -10, "areaLongePct": -22 },
+      "mago": { "controlePct": 10, "alternanciaPct": 12, "janelaMs": 3000, "aberturaPct": -28, "vidaAbertura": 0.75 },
+      "arqueiro": { "marcaPct": 12, "dispersaoPct": -20 },
+      "necromante": { "servoFocoPct": 32, "servoPct": 12, "janelaMs": 3000, "assistenciaPct": 26, "trevasPct": 15 },
+      "alquimista": { "retortaChefePct": 12, "retortaPct": 38, "venenoPct": 22, "borda": 0.75, "fracaoBorda": 0.75 },
+      "druida": { "quimeraPct": 38, "formaPct": 16, "nivelBorda": 30, "borda": 1, "fracaoBorda": 0.65 },
+      "artifice": { "chefePct": 18, "bobinaPct": -18 }
+    }
+  },
   "ajustesClasses": {
     "tecnoartifice": {
       "_doc": "Marco 63 (23/12/2026, D-239): os construtos e as máquinas do Artífice (combat/artifice/). Guia em docs/ARTIFICE.md.",

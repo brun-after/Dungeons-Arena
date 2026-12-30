@@ -1,4 +1,5 @@
 import { potenciaNaDistancia } from './alcance';
+import { veterano } from '../../entities/criaturas/postura';
 import { origemTracao, registrarTracao } from './tracao';
 import type { Celula } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
@@ -121,7 +122,13 @@ export function explosao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: 
   const local = ponto(c);
   const id = b?.id ?? novoId(s);
   const sintonia = b ? efeitosDeSintonia(ctx, e, 'circuloAplica', s.tick) : [];
-  for (const [i, o] of proximos(s, ctx, e, c, r, podeAtingir).entries()) {
+  // O frasco misto espalha uma fração do impacto além da ruptura. Não
+  // propaga a propriedade da mistura nem amplia o alcance contra jogadores.
+  const ajuste = ctx.balance.veteranos.classes;
+  const borda = b?.b && !b.fragmento && e.bolsa && !e.invocacao ? ajuste.alquimista.borda * Math.max(0,Math.min(1,(e.nivel-20)/ajuste.rampaNiveis)) : 0;
+  for (const [i, o] of proximos(s, ctx, e, c, r + borda, podeAtingir).entries()) {
+    const periferia = distancia(o,c) > r;
+    if (periferia && (!veterano(ctx,o) || o.arquetipo === 'boss')) continue;
     if (b?.fila !== undefined) {
       const visitados = b.alvos ??= [];
       if (visitados.includes(o.id)) continue;
@@ -136,8 +143,8 @@ export function explosao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: 
       historico.push(o.id);
     }
     const queda=b ? potenciaNaDistancia(distancia(o,c),r) : 1;
-    ferir(s, ctx, e, o, p.a, mult*queda*(1-.25*anteriores), out, b ?? p, i, id);
-    if (anteriores) continue;
+    ferir(s, ctx, e, o, p.a, mult*queda*(1-.25*anteriores)*(periferia ? ajuste.alquimista.fracaoBorda : 1), out, b ?? p, i, id);
+    if (anteriores || periferia) continue;
     // O Verniz dá um passo de deslize e endurece onde a vítima ainda pode pisar.
     if (par(p,'resina','oleo')) deslocar(s,ctx,o,distancia(c,o)<.7?e:c,1);
     else propriedade(s,ctx,e,o,p,c,out);

@@ -165,15 +165,15 @@ describe('Inimigos veteranos', () => {
     expect(fecharLinha(estado,ctx,e,j)).toBe(true);
     expect(fecharLinha(estado,ctx,e,j)).toBe(false);
     const pico = b.hpMax * 3;
-    expect(protegerLinha(b,j,1,pico)).toBeLessThan(b.hpMax / 2);
-    expect(protegerLinha(b,j,ticksDe(2200),pico)).toBe(pico);
-    expect(protegerLinha(b,{...j,alvoSelecionado:b.id},1,pico)).toBe(pico);
-    expect(protegerLinha(b,{...j,px:b.px + 2},1,pico)).toBe(pico);
+    expect(protegerLinha(ctx,b,j,1,pico)).toBeLessThan(b.hpMax / 2);
+    expect(protegerLinha(ctx,b,j,ticksDe(2200),pico)).toBe(pico);
+    expect(protegerLinha(ctx,b,{...j,alvoSelecionado:b.id},1,pico)).toBe(pico);
+    expect(protegerLinha(ctx,b,{...j,px:b.px + 2},1,pico)).toBe(pico);
     a.hp = 0;
     reagirABaixa(estado,ctx,a);
     expect(b.criatura?.moralAte).toBeGreaterThan(0);
     expect(b.ia?.linha).toBeUndefined();
-    expect(protegerLinha(b,j,1,pico)).toBe(pico);
+    expect(protegerLinha(ctx,b,j,1,pico)).toBe(pico);
   });
 
   it('impede que uma rajada apague o chefe e preserva uma brecha mais eficaz', () => {

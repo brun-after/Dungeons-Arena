@@ -40,7 +40,7 @@ export function ajustarGolpe(ctx: ContextoSimulacao, fonte: Entidade | null | un
   // A brecha libera o combo e amplia a margem por golpe. Um único pico
   // ainda tem retorno decrescente para não apagar a mecânica inteira.
   const base = alvo.hpMax * (aberto ? 0.20 : chefe ? 0.10 : 0.16);
-  const finalizar = (n: number) => chefe && pve ? amortecerSequencia(alvo, fonte, tick, Math.round(n)) : Math.round(n);
+  const finalizar = (n: number) => chefe && pve ? amortecerSequencia(ctx, alvo, fonte, tick, Math.round(n)) : Math.round(n);
   if (dano <= base) return finalizar(dano);
   // No PvP ambos ficam sujeitos à mesma curva, mesmo se apenas um se especializou.
   // Contra um chefe importa a via do atacante. Entre jogadores, proteger os

@@ -73,7 +73,8 @@ export function processarChefes(estado: EstadoJogo, ctx: ContextoSimulacao, acor
       if (m) MECANICAS[m.mecanica]?.inicio?.(estado, ctx, e, m, saida);
       if (experiente && m && (m.numeros.aCadaMs ?? 0) > 4000) {
         // Só a estreia é antecipada. As demais rodadas mantêm a cadência da espécie.
-        const estreia = m.mecanica === 'zonasSilencio' ? Math.max(900, 3500 - 60 * (e.nivel - 20))
+        const regra = ctx.balance.veteranos.chefe;
+        const estreia = m.mecanica === 'zonasSilencio' ? Math.max(regra.silencioMinMs, 3500 - regra.silencioPorNivelMs * (e.nivel - 20))
           : Math.max(1800, 3500 - 40 * (e.nivel - 20));
         c.proximoCicloTick = estado.tick + ticksDe(estreia);
       }

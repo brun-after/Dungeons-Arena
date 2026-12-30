@@ -44,7 +44,8 @@ export function fecharLinha(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
     && tiroLivre(estado,ctx,celulaOcupada(e),celulaOcupada(a),e));
   if (aliados.length < 2) return false;
   abrirGuarda(e,alvo,t);
-  const ate = t + ticksDe(1300 + Math.min(800,(e.nivel - 40) * 16));
+  const regra = ctx.balance.veteranos.linha;
+  const ate = t + ticksDe(regra.baseMs + Math.min(regra.extraMaxMs,(e.nivel - 40) * regra.porNivelMs));
   for (const a of aliados) {
     if (!a.ia || (a.ia.linha?.ate ?? 0) > t || sobControle(a,t)) continue;
     a.ia.linha = { ate, dx: alvo.px - e.px, dy: alvo.py - e.py };

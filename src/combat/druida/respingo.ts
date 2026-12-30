@@ -13,6 +13,7 @@ import { chebyshev } from '../geometria';
 import { registrarParticipacao } from '../participacao';
 import { retirarVida } from '../reserva-necromante';
 import { areaDaRotacao } from './rotacao';
+import { veterano } from '../../entities/criaturas/postura';
 
 /** O id que a tela reconhece no resultado (render/vfx/resultados-classes.ts). */
 export const RESPINGO_DA_FERA = 'respingo_da_fera';
@@ -23,9 +24,17 @@ export function respingarDaFera(estado: EstadoJogo, ctx: ContextoSimulacao, e: E
   const primordial = (e.giganteAteTick ?? 0) > estado.tick;
   const pct = primordial ? r.primordialPct : (e.formaDoador ? r.quimeraPct : 0) + areaDaRotacao(ctx, e);
   if (pct <= 0) return;
+  const ajuste = ctx.balance.veteranos.classes.druida;
   for (const o of estado.entidades) {
-    if (o === alvo || !vivo(o) || chebyshev(o, alvo) > r.raio || !podeFerir(e, o, ctx.modo) || imuneADano(o, estado.tick)) continue;
-    const pedido = Math.max(1, Math.round((dano * pct) / 100 * multiplicadorDanoRecebido(o, estado.tick)));
+    if (o === alvo || !vivo(o)) continue;
+    const distancia = chebyshev(o, alvo);
+    if (distancia > r.raio + ajuste.borda) continue;
+    // A borda adicional da quimera só alcança comuns veteranos. Não
+    // transfere dano de uma vítima frágil a um chefe nem amplia o PvP.
+    const borda = distancia > r.raio;
+    if (borda && (!e.bolsa || e.nivel < ajuste.nivelBorda || !e.formaDoador || o.arquetipo === 'boss' || !veterano(ctx,o))) continue;
+    if (!podeFerir(e, o, ctx.modo) || imuneADano(o, estado.tick)) continue;
+    const pedido = Math.max(1, Math.round((dano * pct) / 100 * multiplicadorDanoRecebido(o, estado.tick) * (borda ? ajuste.fracaoBorda : 1)));
     const tirado = retirarVida(o, absorverEscudo(o, pedido, estado.tick));
     if (tirado <= 0) continue;
     registrarParticipacao(o, e.id, estado.tick, ctx);

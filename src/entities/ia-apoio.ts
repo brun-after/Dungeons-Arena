@@ -112,7 +112,7 @@ export function concluirApoio(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   if (e.criatura) e.criatura.canal = null;
   if (!a || !validos || t !== canal.fim) return false;
   const origem = { id: e.id, x: e.x, y: e.y };
-  const grau = ritmoDeApoio(e.nivel).grau;
+  const grau = ritmoDeApoio(e.nivel,ctx.balance.veteranos.apoio).grau;
   if (canal.elemento) {
     (a.criatura ??= {}).encanto = {
       fonte: e.id, elemento: canal.elemento, ate: t + ticksDe(4800), pct: Math.round(18 + 12 * grau),
@@ -161,7 +161,7 @@ export function tentarApoio(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
   const t = estado.tick;
   if (!apto(e) || e.acao || emPasso(e) || t < (ia.analisarEm ?? 0) || ocupado(e, t)
     || (ctx.modo.id !== 'mundo' && ctx.modo.id !== 'campanha')) return false;
-  const ritmo = ritmoDeApoio(e.nivel);
+  const ritmo = ritmoDeApoio(e.nivel,ctx.balance.veteranos.apoio);
   ia.analisarEm = t + ticksDe(ritmo.pensar);
   const aliados = vizinhosDe(estado, e.x, e.y, alcance + 1).filter(a =>
     chebyshev(e, a) <= alcance + 1 && companheiro(ctx, e, a, t));
@@ -177,11 +177,11 @@ export function tentarApoio(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
       return true;
     }
   }
-  // Guardar a ação quando o grupo já está sob fogo. Antes, um ataque
+  // Guardar a ação nos primeiros 950 ms de perseguição. Antes, um ataque
   // básico ou um passo podia ocupar toda a janela para salvar um aliado.
   if (e.nivel >= 41 && papel !== 'agoureiro' && t >= (ia.apoioEm ?? 0)
-    && t - ia.modoDesdeTick < ticksDe(950) && aliados.some(a => visivel(estado,ctx,e,a))) {
-    ia.analisarEm = Math.min(ia.analisarEm,t + ticksDe(100));
+    && t - ia.modoDesdeTick < ticksDe(ctx.balance.veteranos.apoio.reservaMs) && aliados.some(a => visivel(estado,ctx,e,a))) {
+    ia.analisarEm = Math.min(ia.analisarEm,t + ticksDe(ctx.balance.veteranos.apoio.reavaliarMs));
     ia.proximoAtaqueTick = Math.max(ia.proximoAtaqueTick,ia.analisarEm);
     if (!emPerigo(estado,ctx,e,e.x,e.y) && chebyshev(e,alvo) >= 3) return true;
   }

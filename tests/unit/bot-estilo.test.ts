@@ -148,13 +148,14 @@ describe('classe sem estilo', () => {
   });
 });
 
-// O robô do Artífice ainda quase nunca acha ocasião para o Remanejar (a carga dele raramente fica sem ninguém em volta).
-const SEM_USO: Readonly<Record<string, readonly string[]>> = { tecnoartifice: ['remanejar'] };
 
 describe('contra hordas, toda classe usa os movimentos dela e a ultimate', () => {
   it.each(CLASSES_COM_ESTILO)('%s', (classe) => {
-    const m = medirHordas({ classe, nivel: NIVEL, tamanho: 7, sementes: 1, seguidas: 3, robo: 'estilo' });
-    expect(Object.keys(m.movimentos).filter((id) => !SEM_USO[classe]?.includes(id))).toHaveLength(3 - (SEM_USO[classe]?.length ?? 0));
+    // A Monorroda pede distância e Remanejar exige uma peça isolada. Em três
+    // disposições diferentes o Artífice deve conseguir usar os três movimentos.
+    const sementes = classe === 'tecnoartifice' ? 3 : 1;
+    const m = medirHordas({ classe, nivel: NIVEL, tamanho: 7, sementes, seguidas: 3, robo: 'estilo' });
+    expect(Object.keys(m.movimentos)).toHaveLength(3);
     expect(m.ultimates).toBeGreaterThan(0);
     expect(m.abatesPorMin).toBeGreaterThan(5);
     // O campo tem espaço para recuar: ninguém luta encurralado na parede.
