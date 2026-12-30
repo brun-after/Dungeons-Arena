@@ -101,10 +101,13 @@ export function resistenciaPct(ctx: ContextoSimulacao, alvo: Entidade, elemento:
   if (tick !== undefined && elemento && trocada && trocada.ateTick > tick && trocada.elemento === elemento) return -trocada.pct;
   if (!elemento) return resistenciaNaturalPct(ctx, alvo, null, doVinculo);
   const daAfinidade = resistenciaDaAfinidade(ctx, alvo, elemento);
-  if (daAfinidade !== null) return daAfinidade;
+  const encanto = alvo.criatura?.encanto;
+  const bonus = encanto && tick !== undefined && encanto.ate > tick && encanto.elemento === elemento
+    && !alvo.invocacao && !alvo.bolsa ? encanto.pct : 0;
+  if (daAfinidade !== null) return daAfinidade >= 90 ? daAfinidade : Math.min(90, daAfinidade + bonus);
   // Marco 18 (D-069): o equipamento resiste a todo elemento ou a um só.
   const doEquipamento = alvo.bolsa ? passivosDe(ctx, alvo).resistencias.filter((r) => r.elemento === null || r.elemento === elemento).reduce((s, r) => s + r.pct, 0) : 0;
-  return resistenciaNaturalPct(ctx, alvo, elemento, doEquipamento + doVinculo);
+  return resistenciaNaturalPct(ctx, alvo, elemento, doEquipamento + doVinculo + bonus);
 }
 
 /** A ficha do Monstruário usa a mesma soma e os mesmos limites do combate. */

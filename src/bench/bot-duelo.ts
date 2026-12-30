@@ -76,6 +76,8 @@ export class BotDeDuelo {
     private readonly passivo = false,
     /** Sai das áreas telegrafadas e toma poção com a vida baixa (o que o aviso existe para permitir). */
     private readonly defendeSe = true,
+    /** Critério opcional de foco antes da distância, para comparar o mesmo robô em hordas. */
+    private readonly prioridade?: (e: Entidade) => number,
   ) {}
 
   agir(estado: EstadoJogo, ctx: ContextoSimulacao): Comando[] {
@@ -90,7 +92,8 @@ export class BotDeDuelo {
     const invocada = (e: Entidade) => (e.invocacao && buscarEntidade(estado, e.invocacao.donoId)?.controlador !== 'ia' ? 1 : 0);
     const alvo = estado.entidades
       .filter((e) => vivo(e) && podeFerir(eu, e, ctx.modo))
-      .sort((a, b) => invocada(a) - invocada(b) || chebyshev(celulaOcupada(eu), celulaOcupada(a)) - chebyshev(celulaOcupada(eu), celulaOcupada(b)) || (a.id < b.id ? -1 : 1))[0];
+      .sort((a, b) => invocada(a) - invocada(b) || (this.prioridade?.(a) ?? 0) - (this.prioridade?.(b) ?? 0)
+        || chebyshev(celulaOcupada(eu), celulaOcupada(a)) - chebyshev(celulaOcupada(eu), celulaOcupada(b)) || (a.id < b.id ? -1 : 1))[0];
     if (eu.miraPrecisao) {
       const id = eu.miraPrecisao.habilidadeId;
       if (!alvo) return [{ t: 'usarHabilidade', id, pressao: 'cancelar' }];

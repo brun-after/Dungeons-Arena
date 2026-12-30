@@ -6,6 +6,7 @@ import type { ContextoSimulacao } from '../../core/contexto';
 import type { EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { ticksDe } from '../../core/tempo';
+import { veterano } from './postura';
 import { aplicarEfeito } from '../../combat/efeitos';
 import { vizinhasLivres } from '../../combat/efeitos-fluxo';
 import { celulaOcupada, chebyshev } from '../../combat/geometria';
@@ -76,10 +77,16 @@ const fornalhaFases: Mecanica = {
 // Dragão do Silêncio: zonas no chão em que ninguém usa skill.
 const zonasSilencio: Mecanica = {
   tick: (estado, ctx, chefe, m, saida) => {
+    const duracao = numero(m, 'ms', 6000);
     if (ciclo(estado, chefe, numero(m, 'aCadaMs', 9000))) {
-      for (const h of daArena(estado, ctx, chefe).slice(0, numero(m, 'zonas', 2))) marcarZona(estado, chefe, 'silencio', celulaOcupada(h), numero(m, 'raio', 2), numero(m, 'ms', 6000), saida);
+      const aviso = veterano(ctx, chefe) ? 1100 : 0;
+      for (const h of daArena(estado, ctx, chefe).slice(0, numero(m, 'zonas', 2))) marcarZona(estado, chefe, aviso ? 'avisoSilencio' : 'silencio', celulaOcupada(h), numero(m, 'raio', 2), duracao + aviso, saida);
     }
-    for (const z of chefe.criatura?.zonas ?? []) for (const h of daArena(estado, ctx, chefe)) if (dentro(z, h)) dar(estado, ctx, chefe, h, 'silenciar', 600, saida);
+    for (const z of chefe.criatura?.zonas ?? []) {
+      if (z.tipo === 'avisoSilencio' && z.ateTick - estado.tick <= ticksDe(duracao)) z.tipo = 'silencio';
+      if (z.tipo !== 'silencio') continue;
+      for (const h of daArena(estado, ctx, chefe)) if (dentro(z, h)) dar(estado, ctx, chefe, h, 'silenciar', 600, saida);
+    }
   },
 };
 

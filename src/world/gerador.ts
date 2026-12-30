@@ -15,6 +15,7 @@
 //      tema e as salas grandes ganham pilares. Tudo em PRNGs próprios; sem `tema`, a fase é a mesma de antes.
 
 import { idItemBase } from '../progression/gerar-item-base';
+import { formarApoio } from './formacao-de-apoio';
 import { ehDragao, porteDoDragao } from './porte-dragoes';
 import type { Celula } from '../core/comandos';
 import type { Conteudo } from '../core/conteudo';
@@ -238,8 +239,10 @@ export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao, esboc
       portaSaida = { x: s.x, y: s.y, tranca: 'livre' };
     }
   }
+  const grupos: InimigoPosicionado[][] = [];
   // Demais salas (nem a do início, nem a do boss).
   for (const s of salas.slice(1, comBoss ? -1 : undefined)) {
+    const inicio = inimigos.length;
     const n = 1 + Math.floor(aleatorio(rng) * Math.min(3, Math.floor((s.l * s.a) / 8))) + (p.inimigosExtra ?? 0);
     for (let i = 0; i < n; i++) {
       const c = celulaNaSala(s);
@@ -247,10 +250,12 @@ export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao, esboc
       ocupar(c);
       inimigos.push({ preset: escolher(rng, catalogo.comuns), x: c.x, y: c.y, nivel: p.nivelInimigos });
     }
+    grupos.push(inimigos.slice(inicio));
   }
 
   const tema = p.tema ? catalogo.temas.get(p.tema) : undefined;
   if (tema) temperarInimigos(inimigos, tema, catalogo, p, portaSaida?.bossIndice);
+  for (const grupo of grupos) formarApoio(grupo, p.semente);
 
   const portasInternas: PortaInterna[] = [];
   for (let par = 0; par < Math.floor(salas.length / 10); par++) {

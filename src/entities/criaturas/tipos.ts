@@ -3,8 +3,24 @@
 // aos terrenos elementais (`naFenda`) e, nos chefes, a mecânica de arena (`chefe`). Só tipos e o clone do estado.
 
 import type { Celula } from '../../core/comandos';
+import type { Elemento } from '../../combat/elementos';
+import type { FuncaoDeApoio } from '../presets';
 import type { EfeitoCanonico } from '../../combat/registro-efeitos';
 import type { TipoTerrenoVivo } from '../../world/ambiente-tipos';
+
+export type Ameaca = { elemento: Elemento | null; dano: number; tick: number };
+export type Praga = 'definhando' | 'exposto' | 'resfriado';
+export interface CanalDeApoio {
+  papel: FuncaoDeApoio;
+  alvo: string;
+  geracao: number;
+  inicio: number;
+  fim: number;
+  x: number;
+  y: number;
+  elemento: Elemento | null;
+  praga?: Praga;
+}
 
 /** O que cada traço faz fica em entities/criaturas/tracos.ts, golpes.ts e morte.ts (uma função pequena por tipo). */
 export type Traco =
@@ -69,11 +85,21 @@ export interface MecanicaDeChefe {
 
 /** O estado da criatura na entidade (só dados; clonado por `clonarCriatura`). */
 export interface EstadoCriatura {
+  canal?: CanalDeApoio | null;
+  encanto?: { fonte: string; elemento: Elemento; ate: number; pct: number } | null;
   /** Células efetivamente percorridas pela pedra do Obelisco ou pela lança da Candelinha. */
   trilha?: (Celula & { ateTick: number })[];
   repeticao?: { origem: Celula; mira: Celula; tick: number };
   fragmento?: Celula & { alvoId: string; disputaTick: number; ateTick: number };
   brasaAteTick?: number;
+  guardaAte?: number;
+  guardaX?: number;
+  guardaY?: number;
+  guardaHp?: number;
+  brechaAte?: number;
+  moralAte?: number;
+  coberturaAte?: number;
+  concentradoAte?: number;
   placas?: number;
   furia?: boolean;
   fugiu?: boolean;
@@ -130,6 +156,8 @@ export interface EstadoCriatura {
 export function clonarCriatura(c: EstadoCriatura): EstadoCriatura {
   return {
     ...c,
+    ...(c.canal && { canal: { ...c.canal } }),
+    ...(c.encanto && { encanto: { ...c.encanto } }),
     ...(c.trilha && { trilha: c.trilha.map(p => ({ ...p })) }),
     ...(c.repeticao && { repeticao: { ...c.repeticao, origem: { ...c.repeticao.origem }, mira: { ...c.repeticao.mira } } }),
     ...(c.fragmento && { fragmento: { ...c.fragmento } }),

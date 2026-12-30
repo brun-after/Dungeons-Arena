@@ -15,6 +15,7 @@ import { podeAjudar, podeFerir } from '../../modos/relacao';
 import { vivo, type Entidade } from '../entidade';
 import { iluminado } from '../ia-mundo';
 import { protecaoDoChefe } from './chefes';
+import { defesaDoComum } from './postura';
 import { devolucaoDaMascara } from './chefes-mecanicas';
 import { presetDe, reacaoAgora, terrenoSob, tracoDe } from './terreno';
 import { bloqueiaPelaFrente, criaturaDe, enrolado, flutuando, largarPedra, protecaoDaEstase } from './tracos';
@@ -41,7 +42,8 @@ export function fatorRecebidoDaCriatura(estado: EstadoJogo, ctx: ContextoSimulac
   if (alvo.criatura?.plantada && p.comportamento === 'pousar' && hab.politicaImpacto === 'contato') f = 0;
   const estase = protecaoDaEstase(estado, ctx, alvo);
   if (estase > 0) f *= 1 - estase / 100;
-  return f * protecaoDoChefe(estado, ctx, alvo, { costas, contato: hab.politicaImpacto === 'contato' });
+  return f * defesaDoComum(ctx, alvo, atacante, estado.tick, costas)
+    * protecaoDoChefe(estado, ctx, alvo, { costas, contato: hab.politicaImpacto === 'contato' });
 }
 
 /** O fator do dano que a criatura causa (o bando, a penitência, a fome, o terreno, o Enxame no alvo parado). */
@@ -50,6 +52,7 @@ export function fatorCausadoDaCriatura(estado: EstadoJogo, ctx: ContextoSimulaca
   const p = presetDe(ctx, atacante);
   if (!p) return 1;
   let f = 1 + reacaoAgora(estado, ctx, atacante).danoPct / 100;
+  if ((atacante.criatura?.concentradoAte ?? 0) > estado.tick && !atacante.caminho.length && !atacante.invocacao) f *= 1.12;
   for (const t of p.tracos) {
     if (t.tipo === 'bando') {
       const n = estado.entidades.filter((o) => o !== atacante && vivo(o) && o.preset === atacante.preset && chebyshev(o, atacante) <= t.raio).length;

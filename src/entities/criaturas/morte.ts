@@ -11,6 +11,7 @@ import { chebyshev } from '../../combat/geometria';
 import { construirEfeito } from '../../combat/registro-efeitos';
 import { vivo, type Entidade } from '../entidade';
 import { aoCairNaArena } from './chefes';
+import { reagirABaixa } from '../ia-veterana';
 import { presetDe, reacaoAgora } from './terreno';
 import { criaturaDe, hostis } from './tracos';
 import { naturezaImpedeRemontar } from '../../combat/elementos-ferem';
@@ -62,5 +63,13 @@ export function aoCair(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
     f.hpMax += extra;
     f.hp += extra;
   }
+  // A proteção acaba mesmo se o aliado se afastou depois do lançamento.
+  if (p?.apoio && !e.invocacao) {
+    if (e.criatura) e.criatura.canal = null;
+    if (p.apoio === 'encantador') for (const a of estado.entidades) {
+      if (a.criatura?.encanto?.fonte === e.id) a.criatura.encanto = null;
+    }
+  }
+  reagirABaixa(estado, ctx, e);
   aoCairNaArena(estado, ctx, e, saida);
 }

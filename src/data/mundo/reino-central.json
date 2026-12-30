@@ -5818,6 +5818,276 @@
     }
   ],
   "materiais": {
+    "casco_de_escoria": [
+      {
+        "itemId": "escama_ignea",
+        "chancePct": 8
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "mariposa_de_cera": [
+      {
+        "itemId": "escama_ignea",
+        "chancePct": 8
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "vespa_de_fuligem": [
+      {
+        "itemId": "escama_ignea",
+        "chancePct": 8
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "prisma_polar": [
+      {
+        "itemId": "escama_glacial",
+        "chancePct": 8
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "fiandeira_de_neve": [
+      {
+        "itemId": "escama_glacial",
+        "chancePct": 8
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "ferrugem_branca": [
+      {
+        "itemId": "escama_glacial",
+        "chancePct": 8
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "dinamo_de_ambar": [
+      {
+        "itemId": "escama_trovejante",
+        "chancePct": 8
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "remendadora_de_cobre": [
+      {
+        "itemId": "escama_trovejante",
+        "chancePct": 8
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "agulha_de_inducao": [
+      {
+        "itemId": "escama_trovejante",
+        "chancePct": 8
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "casca_de_liquen": [
+      {
+        "itemId": "seiva_venenosa",
+        "chancePct": 20
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "flor_de_sutura": [
+      {
+        "itemId": "seiva_venenosa",
+        "chancePct": 20
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "mata_seiva": [
+      {
+        "itemId": "seiva_venenosa",
+        "chancePct": 20
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "escudo_de_breu": [
+      {
+        "itemId": "cinza_de_alma",
+        "chancePct": 15
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "cerzideira_de_almas": [
+      {
+        "itemId": "cinza_de_alma",
+        "chancePct": 15
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "viuva_do_ocaso": [
+      {
+        "itemId": "cinza_de_alma",
+        "chancePct": 15
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "olho_de_opala": [
+      {
+        "itemId": "olho_da_bruxa",
+        "chancePct": 10
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "tecedeira_de_sonos": [
+      {
+        "itemId": "olho_da_bruxa",
+        "chancePct": 10
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "pungente_do_pesadelo": [
+      {
+        "itemId": "olho_da_bruxa",
+        "chancePct": 10
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "couraca_de_mica": [
+      {
+        "itemId": "couro_de_troll",
+        "chancePct": 15
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "lapidaria_de_jade": [
+      {
+        "itemId": "couro_de_troll",
+        "chancePct": 15
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "broca_de_onix": [
+      {
+        "itemId": "couro_de_troll",
+        "chancePct": 15
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "relicario_solar": [
+      {
+        "itemId": "pano_cultista",
+        "chancePct": 25
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "serafina_do_orvalho": [
+      {
+        "itemId": "pano_cultista",
+        "chancePct": 25
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "vespa_do_dizimo": [
+      {
+        "itemId": "pano_cultista",
+        "chancePct": 25
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "casco_de_brisa": [
+      {
+        "itemId": "presa_de_lobo",
+        "chancePct": 20
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "asa_de_balsamo": [
+      {
+        "itemId": "presa_de_lobo",
+        "chancePct": 20
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
+    "fura_vento": [
+      {
+        "itemId": "presa_de_lobo",
+        "chancePct": 20
+      },
+      {
+        "itemId": "pergaminho_retorno",
+        "chancePct": 6
+      }
+    ],
     "ticaozinho": [
       {
         "itemId": "escama_ignea",
