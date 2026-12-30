@@ -1,0 +1,6148 @@
+[
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "guerreiro",
+    "nivel": 30,
+    "par": [
+      "redemoinho",
+      "investida_de_escudo"
+    ],
+    "comuns": [
+      "investida_fisico",
+      "nova_fisico",
+      "grito_fisico",
+      "cura_fisico"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 43,
+      "destreza": 39,
+      "constituicao": 41,
+      "inteligencia": 8,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 10,
+    "habilidades": [
+      {
+        "id": "redemoinho",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "sanguessuga"
+        ]
+      },
+      {
+        "id": "investida_de_escudo",
+        "rank": 5,
+        "caminhos": [
+          "controle",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "investida_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "nova_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "grito_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "amplo"
+        ]
+      },
+      {
+        "id": "cura_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      }
+    ],
+    "runas": {
+      "redemoinho": "fisico",
+      "investida_de_escudo": "fisico",
+      "ult_ciclone_de_aco": "fisico"
+    },
+    "ultimate": "ult_ciclone_de_aco",
+    "estilo": "carniceiro",
+    "grau": 50
+  },
+  {
+    "perfil": "especializada",
+    "id": 4,
+    "classe": "guerreiro",
+    "nivel": 30,
+    "par": [
+      "redemoinho",
+      "investida_de_escudo"
+    ],
+    "comuns": [
+      "investida_fisico",
+      "nova_fisico",
+      "grito_fisico",
+      "cura_fisico"
+    ],
+    "passivas": [
+      "disciplina_marcial",
+      "tenacidade",
+      "sangue_quente"
+    ],
+    "variante": 3,
+    "via": "comandante",
+    "atributos": {
+      "vontade": 14,
+      "destreza": 10,
+      "constituicao": 41,
+      "inteligencia": 8,
+      "sabedoria": 10,
+      "carisma": 68
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "redemoinho",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "sanguessuga"
+        ]
+      },
+      {
+        "id": "investida_de_escudo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "investida_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "nova_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "controle"
+        ]
+      },
+      {
+        "id": "grito_fisico",
+        "rank": 4,
+        "caminhos": [
+          "fortificado"
+        ]
+      },
+      {
+        "id": "cura_fisico",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "disciplina_marcial",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "tenacidade",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "sangue_quente",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "redemoinho": "fisico",
+      "investida_de_escudo": "fisico",
+      "ult_ciclone_de_aco": "fisico"
+    },
+    "ultimate": "ult_ciclone_de_aco",
+    "estilo": "comandante",
+    "grau": 68
+  },
+  {
+    "perfil": "otimizada",
+    "id": 59,
+    "classe": "guerreiro",
+    "nivel": 30,
+    "par": [
+      "salto_esmagador",
+      "lamina_em_brasa"
+    ],
+    "comuns": [
+      "investida_fisico",
+      "nova_fisico",
+      "grito_fisico",
+      "detonar_fogo"
+    ],
+    "passivas": [
+      "disciplina_marcial",
+      "tenacidade",
+      "peso_da_rocha"
+    ],
+    "via": "baluarte",
+    "variante": 1,
+    "atributos": {
+      "vontade": 14,
+      "destreza": 10,
+      "constituicao": 70,
+      "inteligencia": 8,
+      "sabedoria": 39,
+      "carisma": 10
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "investida_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "salto_esmagador",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "elemental_terra"
+        ]
+      },
+      {
+        "id": "lamina_em_brasa",
+        "rank": 5,
+        "caminhos": [
+          "elemental_raio",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "nova_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "grito_fisico",
+        "rank": 4,
+        "caminhos": [
+          "fortificado"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 4,
+        "caminhos": [
+          "amplo"
+        ]
+      },
+      {
+        "id": "disciplina_marcial",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "tenacidade",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "peso_da_rocha",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "salto_esmagador": "fogo",
+      "lamina_em_brasa": "fisico",
+      "ult_fenda_ardente": "fogo"
+    },
+    "ultimate": "ult_fenda_ardente",
+    "estilo": "baluarte",
+    "grau": 69
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "guerreiro",
+    "nivel": 40,
+    "par": [
+      "redemoinho",
+      "investida_de_escudo"
+    ],
+    "comuns": [
+      "investida_fisico",
+      "nova_fisico",
+      "grito_fisico",
+      "cura_fisico"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 53,
+      "destreza": 49,
+      "constituicao": 51,
+      "inteligencia": 8,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 20,
+    "habilidades": [
+      {
+        "id": "redemoinho",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "sanguessuga"
+        ]
+      },
+      {
+        "id": "investida_de_escudo",
+        "rank": 5,
+        "caminhos": [
+          "controle",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "investida_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "nova_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "grito_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "amplo"
+        ]
+      },
+      {
+        "id": "cura_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      }
+    ],
+    "runas": {
+      "redemoinho": "fisico",
+      "investida_de_escudo": "fisico",
+      "ult_ciclone_de_aco": "fisico"
+    },
+    "ultimate": "ult_ciclone_de_aco",
+    "estilo": "carniceiro",
+    "grau": 62
+  },
+  {
+    "perfil": "especializada",
+    "id": 1,
+    "classe": "guerreiro",
+    "nivel": 40,
+    "par": [
+      "redemoinho",
+      "investida_de_escudo"
+    ],
+    "comuns": [
+      "investida_fisico",
+      "nova_fisico",
+      "grito_fisico",
+      "cura_fisico"
+    ],
+    "passivas": [
+      "disciplina_marcial",
+      "tenacidade",
+      "sangue_quente"
+    ],
+    "variante": 0,
+    "via": "carniceiro",
+    "atributos": {
+      "vontade": 92,
+      "destreza": 10,
+      "constituicao": 51,
+      "inteligencia": 8,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "redemoinho",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "sanguessuga"
+        ]
+      },
+      {
+        "id": "investida_de_escudo",
+        "rank": 5,
+        "caminhos": [
+          "controle",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "investida_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "nova_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "grito_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "amplo"
+        ]
+      },
+      {
+        "id": "cura_fisico",
+        "rank": 5,
+        "caminhos": [
+          "fortificado",
+          "controle"
+        ]
+      },
+      {
+        "id": "disciplina_marcial",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "tenacidade",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "sangue_quente",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "redemoinho": "fisico",
+      "investida_de_escudo": "fisico",
+      "ult_ciclone_de_aco": "fisico"
+    },
+    "ultimate": "ult_ciclone_de_aco",
+    "estilo": "carniceiro",
+    "grau": 90
+  },
+  {
+    "perfil": "otimizada",
+    "id": 25,
+    "classe": "guerreiro",
+    "nivel": 40,
+    "par": [
+      "salto_esmagador",
+      "redemoinho"
+    ],
+    "comuns": [
+      "investida_fisico",
+      "nova_fisico",
+      "nova_terra",
+      "cura_fisico"
+    ],
+    "passivas": [
+      "disciplina_marcial",
+      "foco_arcano",
+      "sangue_quente"
+    ],
+    "via": "runico",
+    "secundaria": "comandante",
+    "variante": 3,
+    "atributos": {
+      "vontade": 14,
+      "destreza": 10,
+      "constituicao": 12,
+      "inteligencia": 79,
+      "sabedoria": 10,
+      "carisma": 56
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "redemoinho",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "investida_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "salto_esmagador",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "controle"
+        ]
+      },
+      {
+        "id": "nova_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "controle"
+        ]
+      },
+      {
+        "id": "nova_terra",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "cura_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "disciplina_marcial",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "foco_arcano",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "sangue_quente",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "salto_esmagador": "terra",
+      "redemoinho": "fisico",
+      "ult_olho_do_furacao": "terra"
+    },
+    "ultimate": "ult_olho_do_furacao",
+    "estilo": "runico",
+    "grau": 66
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "guerreiro",
+    "nivel": 60,
+    "par": [
+      "redemoinho",
+      "investida_de_escudo"
+    ],
+    "comuns": [
+      "investida_fisico",
+      "nova_fisico",
+      "grito_fisico",
+      "cura_fisico"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 73,
+      "destreza": 69,
+      "constituicao": 71,
+      "inteligencia": 8,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 40,
+    "habilidades": [
+      {
+        "id": "redemoinho",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "sanguessuga"
+        ]
+      },
+      {
+        "id": "investida_de_escudo",
+        "rank": 5,
+        "caminhos": [
+          "controle",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "investida_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "nova_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "grito_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "amplo"
+        ]
+      },
+      {
+        "id": "cura_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      }
+    ],
+    "runas": {
+      "redemoinho": "fisico",
+      "investida_de_escudo": "fisico",
+      "ult_ciclone_de_aco": "fisico"
+    },
+    "ultimate": "ult_ciclone_de_aco",
+    "estilo": "carniceiro",
+    "grau": 84,
+    "parceiro": "duelista"
+  },
+  {
+    "perfil": "especializada",
+    "id": 5,
+    "classe": "guerreiro",
+    "nivel": 60,
+    "par": [
+      "redemoinho",
+      "investida_de_escudo"
+    ],
+    "comuns": [
+      "investida_fisico",
+      "nova_fisico",
+      "grito_fisico",
+      "cura_fisico"
+    ],
+    "passivas": [
+      "disciplina_marcial",
+      "tenacidade",
+      "sangue_quente"
+    ],
+    "variante": 0,
+    "via": "baluarte",
+    "atributos": {
+      "vontade": 14,
+      "destreza": 10,
+      "constituicao": 100,
+      "inteligencia": 8,
+      "sabedoria": 99,
+      "carisma": 10
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "redemoinho",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "sanguessuga"
+        ]
+      },
+      {
+        "id": "investida_de_escudo",
+        "rank": 5,
+        "caminhos": [
+          "controle",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "investida_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "nova_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "grito_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "amplo"
+        ]
+      },
+      {
+        "id": "cura_fisico",
+        "rank": 5,
+        "caminhos": [
+          "fortificado",
+          "controle"
+        ]
+      },
+      {
+        "id": "disciplina_marcial",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "tenacidade",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "sangue_quente",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "redemoinho": "fisico",
+      "investida_de_escudo": "fisico",
+      "ult_ciclone_de_aco": "fisico"
+    },
+    "ultimate": "ult_ciclone_de_aco",
+    "estilo": "baluarte",
+    "grau": 100
+  },
+  {
+    "perfil": "otimizada",
+    "id": 25,
+    "classe": "guerreiro",
+    "nivel": 60,
+    "par": [
+      "salto_esmagador",
+      "redemoinho"
+    ],
+    "comuns": [
+      "investida_fisico",
+      "nova_fisico",
+      "nova_terra",
+      "cura_fisico"
+    ],
+    "passivas": [
+      "disciplina_marcial",
+      "foco_arcano",
+      "sangue_quente"
+    ],
+    "via": "runico",
+    "secundaria": "comandante",
+    "variante": 3,
+    "atributos": {
+      "vontade": 14,
+      "destreza": 10,
+      "constituicao": 12,
+      "inteligencia": 100,
+      "sabedoria": 10,
+      "carisma": 95
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "redemoinho",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "investida_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "salto_esmagador",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "controle"
+        ]
+      },
+      {
+        "id": "nova_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "controle"
+        ]
+      },
+      {
+        "id": "nova_terra",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "cura_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "disciplina_marcial",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "foco_arcano",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "sangue_quente",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "salto_esmagador": "terra",
+      "redemoinho": "fisico",
+      "ult_olho_do_furacao": "terra"
+    },
+    "ultimate": "ult_olho_do_furacao",
+    "estilo": "runico",
+    "grau": 81,
+    "parceiro": "comandante"
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "mago",
+    "nivel": 30,
+    "par": [
+      "forja_de_auras",
+      "olho_do_ciclone"
+    ],
+    "comuns": [
+      "projetil_fogo",
+      "chuva_raio",
+      "detonar_fogo",
+      "cadeia_raio"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 39,
+      "inteligencia": 72,
+      "sabedoria": 12,
+      "carisma": 10
+    },
+    "pontosLivres": 10,
+    "habilidades": [
+      {
+        "id": "forja_de_auras",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "olho_do_ciclone",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "projetil_fogo",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "cadeia_raio",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      }
+    ],
+    "runas": {
+      "forja_de_auras": "gelo",
+      "olho_do_ciclone": "psiquico",
+      "ult_sentenca_runica": "fogo"
+    },
+    "ultimate": "ult_sentenca_runica",
+    "estilo": "artilheiro",
+    "grau": 59
+  },
+  {
+    "perfil": "especializada",
+    "id": 3,
+    "classe": "mago",
+    "nivel": 30,
+    "par": [
+      "forja_de_auras",
+      "olho_do_ciclone"
+    ],
+    "comuns": [
+      "projetil_fogo",
+      "chuva_raio",
+      "detonar_fogo",
+      "cadeia_raio"
+    ],
+    "passivas": [
+      "foco_arcano",
+      "brasa_interior",
+      "manto_runico"
+    ],
+    "variante": 2,
+    "via": "encantador",
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 10,
+      "inteligencia": 14,
+      "sabedoria": 41,
+      "carisma": 68
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "forja_de_auras",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "controle"
+        ]
+      },
+      {
+        "id": "olho_do_ciclone",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "projetil_fogo",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 4,
+        "caminhos": [
+          "amplo"
+        ]
+      },
+      {
+        "id": "cadeia_raio",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "foco_arcano",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "brasa_interior",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "manto_runico",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "forja_de_auras": "raio",
+      "olho_do_ciclone": "raio",
+      "ult_sentenca_runica": "raio"
+    },
+    "ultimate": "ult_sentenca_runica",
+    "estilo": "encantador",
+    "grau": 68
+  },
+  {
+    "perfil": "otimizada",
+    "id": 33,
+    "classe": "mago",
+    "nivel": 30,
+    "par": [
+      "prisma_de_eco",
+      "lanca_errante"
+    ],
+    "comuns": [
+      "projetil_fogo",
+      "explosao_gelo",
+      "detonar_fogo",
+      "cadeia_raio"
+    ],
+    "passivas": [
+      "toxinas_potentes",
+      "brasa_interior",
+      "manto_runico"
+    ],
+    "via": "lamina_runica",
+    "secundaria": "encantador",
+    "variante": 3,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 63,
+      "constituicao": 10,
+      "inteligencia": 14,
+      "sabedoria": 12,
+      "carisma": 44
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "projetil_fogo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "prisma_de_eco",
+        "rank": 5,
+        "caminhos": [
+          "fortificado",
+          "eco"
+        ]
+      },
+      {
+        "id": "lanca_errante",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "explosao_gelo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "cadeia_raio",
+        "rank": 4,
+        "caminhos": [
+          "brutal"
+        ]
+      },
+      {
+        "id": "toxinas_potentes",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "brasa_interior",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "manto_runico",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "prisma_de_eco": "sagrado",
+      "lanca_errante": "fogo",
+      "ult_corpo_de_estrelas": "gelo"
+    },
+    "ultimate": "ult_corpo_de_estrelas",
+    "estilo": "lamina_runica",
+    "grau": 53
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "mago",
+    "nivel": 40,
+    "par": [
+      "forja_de_auras",
+      "olho_do_ciclone"
+    ],
+    "comuns": [
+      "projetil_fogo",
+      "chuva_raio",
+      "detonar_fogo",
+      "cadeia_raio"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 49,
+      "inteligencia": 92,
+      "sabedoria": 12,
+      "carisma": 10
+    },
+    "pontosLivres": 20,
+    "habilidades": [
+      {
+        "id": "forja_de_auras",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "olho_do_ciclone",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "projetil_fogo",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "cadeia_raio",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      }
+    ],
+    "runas": {
+      "forja_de_auras": "gelo",
+      "olho_do_ciclone": "psiquico",
+      "ult_sentenca_runica": "fogo"
+    },
+    "ultimate": "ult_sentenca_runica",
+    "estilo": "artilheiro",
+    "grau": 74
+  },
+  {
+    "perfil": "especializada",
+    "id": 3,
+    "classe": "mago",
+    "nivel": 40,
+    "par": [
+      "forja_de_auras",
+      "olho_do_ciclone"
+    ],
+    "comuns": [
+      "projetil_fogo",
+      "chuva_raio",
+      "detonar_fogo",
+      "cadeia_raio"
+    ],
+    "passivas": [
+      "foco_arcano",
+      "brasa_interior",
+      "manto_runico"
+    ],
+    "variante": 2,
+    "via": "encantador",
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 10,
+      "inteligencia": 14,
+      "sabedoria": 51,
+      "carisma": 88
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "forja_de_auras",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "controle"
+        ]
+      },
+      {
+        "id": "olho_do_ciclone",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "projetil_fogo",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "cadeia_raio",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "foco_arcano",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "brasa_interior",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "manto_runico",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "forja_de_auras": "raio",
+      "olho_do_ciclone": "raio",
+      "ult_sentenca_runica": "raio"
+    },
+    "ultimate": "ult_sentenca_runica",
+    "estilo": "encantador",
+    "grau": 87
+  },
+  {
+    "perfil": "otimizada",
+    "id": 51,
+    "classe": "mago",
+    "nivel": 40,
+    "par": [
+      "elo_dos_astros",
+      "olho_do_ciclone"
+    ],
+    "comuns": [
+      "projetil_fogo",
+      "nova_terra",
+      "detonar_fogo",
+      "cadeia_raio"
+    ],
+    "passivas": [
+      "golpe_traicoeiro",
+      "brasa_interior",
+      "manto_runico"
+    ],
+    "via": "encantador",
+    "variante": 1,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 10,
+      "inteligencia": 14,
+      "sabedoria": 51,
+      "carisma": 88
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "olho_do_ciclone",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "controle"
+        ]
+      },
+      {
+        "id": "projetil_fogo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "elo_dos_astros",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "nova_terra",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "cadeia_raio",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "golpe_traicoeiro",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "brasa_interior",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "manto_runico",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "elo_dos_astros": "gelo",
+      "olho_do_ciclone": "raio",
+      "ult_prisao_de_esferas": "psiquico"
+    },
+    "ultimate": "ult_prisao_de_esferas",
+    "estilo": "encantador",
+    "grau": 87
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "mago",
+    "nivel": 60,
+    "par": [
+      "forja_de_auras",
+      "olho_do_ciclone"
+    ],
+    "comuns": [
+      "projetil_fogo",
+      "chuva_raio",
+      "detonar_fogo",
+      "cadeia_raio"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 100,
+      "inteligencia": 100,
+      "sabedoria": 13,
+      "carisma": 10
+    },
+    "pontosLivres": 40,
+    "habilidades": [
+      {
+        "id": "forja_de_auras",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "olho_do_ciclone",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "projetil_fogo",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "cadeia_raio",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      }
+    ],
+    "runas": {
+      "forja_de_auras": "gelo",
+      "olho_do_ciclone": "psiquico",
+      "ult_sentenca_runica": "fogo"
+    },
+    "ultimate": "ult_sentenca_runica",
+    "estilo": "guardiao",
+    "grau": 81,
+    "parceiro": "artilheiro"
+  },
+  {
+    "perfil": "especializada",
+    "id": 1,
+    "classe": "mago",
+    "nivel": 60,
+    "par": [
+      "forja_de_auras",
+      "olho_do_ciclone"
+    ],
+    "comuns": [
+      "projetil_fogo",
+      "chuva_raio",
+      "detonar_fogo",
+      "cadeia_raio"
+    ],
+    "passivas": [
+      "foco_arcano",
+      "brasa_interior",
+      "manto_runico"
+    ],
+    "variante": 0,
+    "via": "artilheiro",
+    "atributos": {
+      "vontade": 8,
+      "destreza": 100,
+      "constituicao": 11,
+      "inteligencia": 100,
+      "sabedoria": 12,
+      "carisma": 10
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "forja_de_auras",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "olho_do_ciclone",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "projetil_fogo",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "cadeia_raio",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "foco_arcano",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "brasa_interior",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "manto_runico",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "forja_de_auras": "fogo",
+      "olho_do_ciclone": "fogo",
+      "ult_sentenca_runica": "fogo"
+    },
+    "ultimate": "ult_sentenca_runica",
+    "estilo": "artilheiro",
+    "grau": 115,
+    "parceiro": "lamina_runica"
+  },
+  {
+    "perfil": "otimizada",
+    "id": 65,
+    "classe": "mago",
+    "nivel": 60,
+    "par": [
+      "elo_dos_astros",
+      "moncao_arcana"
+    ],
+    "comuns": [
+      "projetil_fogo",
+      "chuva_raio",
+      "detonar_fogo",
+      "nova_fisico"
+    ],
+    "passivas": [
+      "foco_arcano",
+      "brasa_interior",
+      "disciplina_marcial"
+    ],
+    "via": "encantador",
+    "secundaria": "artilheiro",
+    "variante": 3,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 10,
+      "inteligencia": 100,
+      "sabedoria": 13,
+      "carisma": 100
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "projetil_fogo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "elo_dos_astros",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "moncao_arcana",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "nova_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "foco_arcano",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "brasa_interior",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "disciplina_marcial",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "elo_dos_astros": "raio",
+      "moncao_arcana": "fisico",
+      "ult_singularidade": "fogo"
+    },
+    "ultimate": "ult_singularidade",
+    "estilo": "encantador",
+    "grau": 81,
+    "parceiro": "artilheiro"
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "arqueiro",
+    "nivel": 30,
+    "par": [
+      "flecha_perfurante",
+      "flecha_herdeira"
+    ],
+    "comuns": [
+      "explosao_gelo",
+      "chuva_fisico",
+      "projetil_fisico",
+      "fragmentos_fisico"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 44,
+      "destreza": 42,
+      "constituicao": 39,
+      "inteligencia": 10,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 10,
+    "habilidades": [
+      {
+        "id": "flecha_perfurante",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "flecha_herdeira",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "explosao_gelo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "projetil_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "fragmentos_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      }
+    ],
+    "runas": {
+      "flecha_perfurante": "raio",
+      "flecha_herdeira": "raio",
+      "ult_ultima_vontade": "raio"
+    },
+    "ultimate": "ult_ultima_vontade",
+    "estilo": "mira_firme",
+    "grau": 52
+  },
+  {
+    "perfil": "especializada",
+    "id": 2,
+    "classe": "arqueiro",
+    "nivel": 30,
+    "par": [
+      "flecha_perfurante",
+      "flecha_herdeira"
+    ],
+    "comuns": [
+      "explosao_gelo",
+      "chuva_fisico",
+      "projetil_fisico",
+      "fragmentos_fisico"
+    ],
+    "passivas": [
+      "silhueta_esquiva",
+      "golpe_traicoeiro",
+      "disciplina_marcial"
+    ],
+    "variante": 1,
+    "via": "mira_firme",
+    "atributos": {
+      "vontade": 73,
+      "destreza": 42,
+      "constituicao": 10,
+      "inteligencia": 10,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "flecha_perfurante",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "flecha_herdeira",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "explosao_gelo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "chuva_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "projetil_fisico",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "fragmentos_fisico",
+        "rank": 4,
+        "caminhos": [
+          "brutal"
+        ]
+      },
+      {
+        "id": "silhueta_esquiva",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "golpe_traicoeiro",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "disciplina_marcial",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "flecha_perfurante": "gelo",
+      "flecha_herdeira": "raio",
+      "ult_ultima_vontade": "fisico"
+    },
+    "ultimate": "ult_ultima_vontade",
+    "estilo": "mira_firme",
+    "grau": 72
+  },
+  {
+    "perfil": "otimizada",
+    "id": 83,
+    "classe": "arqueiro",
+    "nivel": 30,
+    "par": [
+      "marca_do_cacador",
+      "olho_de_aguia"
+    ],
+    "comuns": [
+      "explosao_gelo",
+      "chuva_fisico",
+      "projetil_fisico",
+      "cura_sagrado"
+    ],
+    "passivas": [
+      "silhueta_esquiva",
+      "golpe_traicoeiro",
+      "couraca_treinada"
+    ],
+    "via": "atirador",
+    "variante": 1,
+    "atributos": {
+      "vontade": 15,
+      "destreza": 71,
+      "constituicao": 10,
+      "inteligencia": 10,
+      "sabedoria": 10,
+      "carisma": 39
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "explosao_gelo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "marca_do_cacador",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "olho_de_aguia",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "projetil_fisico",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "cura_sagrado",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "silhueta_esquiva",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "golpe_traicoeiro",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "couraca_treinada",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "marca_do_cacador": "gelo",
+      "olho_de_aguia": "raio",
+      "ult_sentenca_do_cacador": "sagrado"
+    },
+    "ultimate": "ult_sentenca_do_cacador",
+    "estilo": "atirador",
+    "grau": 70
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "arqueiro",
+    "nivel": 40,
+    "par": [
+      "flecha_perfurante",
+      "flecha_herdeira"
+    ],
+    "comuns": [
+      "explosao_gelo",
+      "chuva_fisico",
+      "projetil_fisico",
+      "fragmentos_fisico"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 54,
+      "destreza": 52,
+      "constituicao": 49,
+      "inteligencia": 10,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 20,
+    "habilidades": [
+      {
+        "id": "flecha_perfurante",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "flecha_herdeira",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "explosao_gelo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "projetil_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "fragmentos_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      }
+    ],
+    "runas": {
+      "flecha_perfurante": "raio",
+      "flecha_herdeira": "raio",
+      "ult_ultima_vontade": "raio"
+    },
+    "ultimate": "ult_ultima_vontade",
+    "estilo": "mira_firme",
+    "grau": 63
+  },
+  {
+    "perfil": "especializada",
+    "id": 5,
+    "classe": "arqueiro",
+    "nivel": 40,
+    "par": [
+      "flecha_perfurante",
+      "flecha_herdeira"
+    ],
+    "comuns": [
+      "explosao_gelo",
+      "chuva_fisico",
+      "projetil_fisico",
+      "fragmentos_fisico"
+    ],
+    "passivas": [
+      "silhueta_esquiva",
+      "golpe_traicoeiro",
+      "disciplina_marcial"
+    ],
+    "variante": 0,
+    "via": "flecheiro_arcano",
+    "atributos": {
+      "vontade": 15,
+      "destreza": 52,
+      "constituicao": 10,
+      "inteligencia": 88,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "flecha_perfurante",
+        "rank": 5,
+        "caminhos": [
+          "longo_alcance",
+          "eco"
+        ]
+      },
+      {
+        "id": "flecha_herdeira",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "explosao_gelo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "chuva_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "projetil_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "fragmentos_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "silhueta_esquiva",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "golpe_traicoeiro",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "disciplina_marcial",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "flecha_perfurante": "fisico",
+      "flecha_herdeira": "fisico",
+      "ult_ultima_vontade": "fisico"
+    },
+    "ultimate": "ult_ultima_vontade",
+    "estilo": "flecheiro_arcano",
+    "grau": 87
+  },
+  {
+    "perfil": "otimizada",
+    "id": 19,
+    "classe": "arqueiro",
+    "nivel": 40,
+    "par": [
+      "olho_de_aguia",
+      "flecha_perfurante"
+    ],
+    "comuns": [
+      "explosao_gelo",
+      "chuva_fisico",
+      "grito_fisico",
+      "fragmentos_fisico"
+    ],
+    "passivas": [
+      "silhueta_esquiva",
+      "peso_da_rocha",
+      "disciplina_marcial"
+    ],
+    "via": "flecheiro_arcano",
+    "variante": 1,
+    "atributos": {
+      "vontade": 15,
+      "destreza": 52,
+      "constituicao": 10,
+      "inteligencia": 88,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "flecha_perfurante",
+        "rank": 5,
+        "caminhos": [
+          "longo_alcance",
+          "eco"
+        ]
+      },
+      {
+        "id": "explosao_gelo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "olho_de_aguia",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "grito_fisico",
+        "rank": 5,
+        "caminhos": [
+          "fortificado",
+          "amplo"
+        ]
+      },
+      {
+        "id": "fragmentos_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "silhueta_esquiva",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "peso_da_rocha",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "disciplina_marcial",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "olho_de_aguia": "gelo",
+      "flecha_perfurante": "raio",
+      "ult_olho_do_ceu": "fisico"
+    },
+    "ultimate": "ult_olho_do_ceu",
+    "estilo": "flecheiro_arcano",
+    "grau": 87
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "arqueiro",
+    "nivel": 60,
+    "par": [
+      "flecha_perfurante",
+      "flecha_herdeira"
+    ],
+    "comuns": [
+      "explosao_gelo",
+      "chuva_fisico",
+      "projetil_fisico",
+      "fragmentos_fisico"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 74,
+      "destreza": 72,
+      "constituicao": 69,
+      "inteligencia": 10,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 40,
+    "habilidades": [
+      {
+        "id": "flecha_perfurante",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "flecha_herdeira",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "explosao_gelo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_fisico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "projetil_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "fragmentos_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      }
+    ],
+    "runas": {
+      "flecha_perfurante": "raio",
+      "flecha_herdeira": "raio",
+      "ult_ultima_vontade": "raio"
+    },
+    "ultimate": "ult_ultima_vontade",
+    "estilo": "mira_firme",
+    "grau": 85,
+    "parceiro": "inabalavel"
+  },
+  {
+    "perfil": "especializada",
+    "id": 3,
+    "classe": "arqueiro",
+    "nivel": 60,
+    "par": [
+      "flecha_perfurante",
+      "flecha_herdeira"
+    ],
+    "comuns": [
+      "explosao_gelo",
+      "chuva_fisico",
+      "projetil_fisico",
+      "fragmentos_fisico"
+    ],
+    "passivas": [
+      "silhueta_esquiva",
+      "golpe_traicoeiro",
+      "disciplina_marcial"
+    ],
+    "variante": 2,
+    "via": "inabalavel",
+    "atributos": {
+      "vontade": 100,
+      "destreza": 15,
+      "constituicao": 100,
+      "inteligencia": 10,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "flecha_perfurante",
+        "rank": 5,
+        "caminhos": [
+          "longo_alcance",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "flecha_herdeira",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "explosao_gelo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "projetil_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "fragmentos_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "silhueta_esquiva",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "golpe_traicoeiro",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "disciplina_marcial",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "flecha_perfurante": "raio",
+      "flecha_herdeira": "raio",
+      "ult_ultima_vontade": "raio"
+    },
+    "ultimate": "ult_ultima_vontade",
+    "estilo": "inabalavel",
+    "grau": 115,
+    "parceiro": "mira_firme"
+  },
+  {
+    "perfil": "otimizada",
+    "id": 56,
+    "classe": "arqueiro",
+    "nivel": 60,
+    "par": [
+      "chuva_de_flechas",
+      "olho_de_aguia"
+    ],
+    "comuns": [
+      "explosao_gelo",
+      "chuva_fisico",
+      "projetil_fisico",
+      "grito_fisico"
+    ],
+    "passivas": [
+      "silhueta_esquiva",
+      "golpe_traicoeiro",
+      "graca"
+    ],
+    "via": "flecheiro_arcano",
+    "secundaria": "atirador",
+    "variante": 2,
+    "atributos": {
+      "vontade": 15,
+      "destreza": 100,
+      "constituicao": 10,
+      "inteligencia": 100,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "explosao_gelo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_de_flechas",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "elemental_fogo"
+        ]
+      },
+      {
+        "id": "olho_de_aguia",
+        "rank": 5,
+        "caminhos": [
+          "controle",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "projetil_fisico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "grito_fisico",
+        "rank": 5,
+        "caminhos": [
+          "fortificado",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "silhueta_esquiva",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "golpe_traicoeiro",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "graca",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "chuva_de_flechas": "raio",
+      "olho_de_aguia": "raio",
+      "ult_firmamento_vigilante": "raio"
+    },
+    "ultimate": "ult_firmamento_vigilante",
+    "estilo": "flecheiro_arcano",
+    "grau": 115,
+    "parceiro": "atirador"
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "necromante",
+    "nivel": 30,
+    "par": [
+      "dardo_funesto",
+      "ceifa_de_almas"
+    ],
+    "comuns": [
+      "detonar_trevas",
+      "cadeia_trevas",
+      "campo_trevas",
+      "maldicao_trevas"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 39,
+      "inteligencia": 72,
+      "sabedoria": 12,
+      "carisma": 12
+    },
+    "pontosLivres": 10,
+    "habilidades": [
+      {
+        "id": "dardo_funesto",
+        "rank": 5,
+        "caminhos": [
+          "acumulo",
+          "arsenal"
+        ]
+      },
+      {
+        "id": "ceifa_de_almas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "maldicao_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "detonar_trevas",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "cadeia_trevas",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "campo_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      }
+    ],
+    "runas": {
+      "dardo_funesto": "trevas",
+      "ceifa_de_almas": "trevas",
+      "ult_foice_de_almas": "trevas"
+    },
+    "ultimate": "ult_foice_de_almas",
+    "estilo": "mestre_de_elite",
+    "grau": 60
+  },
+  {
+    "perfil": "especializada",
+    "id": 5,
+    "classe": "necromante",
+    "nivel": 30,
+    "par": [
+      "dardo_funesto",
+      "ceifa_de_almas"
+    ],
+    "comuns": [
+      "detonar_trevas",
+      "cadeia_trevas",
+      "campo_trevas",
+      "maldicao_trevas"
+    ],
+    "passivas": [
+      "foco_arcano",
+      "fluxo_restaurador",
+      "manto_runico"
+    ],
+    "variante": 0,
+    "via": "ceifador",
+    "atributos": {
+      "vontade": 37,
+      "destreza": 68,
+      "constituicao": 10,
+      "inteligencia": 14,
+      "sabedoria": 12,
+      "carisma": 12
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "dardo_funesto",
+        "rank": 5,
+        "caminhos": [
+          "pressa",
+          "arsenal"
+        ]
+      },
+      {
+        "id": "ceifa_de_almas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "maldicao_trevas",
+        "rank": 4,
+        "caminhos": [
+          "controle"
+        ]
+      },
+      {
+        "id": "detonar_trevas",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "cadeia_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "campo_trevas",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "foco_arcano",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "fluxo_restaurador",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "manto_runico",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "dardo_funesto": "trevas",
+      "ceifa_de_almas": "trevas",
+      "ult_foice_de_almas": "trevas"
+    },
+    "ultimate": "ult_foice_de_almas",
+    "estilo": "ceifador",
+    "grau": 67
+  },
+  {
+    "perfil": "otimizada",
+    "id": 59,
+    "classe": "necromante",
+    "nivel": 30,
+    "par": [
+      "levante_profano",
+      "mortalha_funebre"
+    ],
+    "comuns": [
+      "detonar_trevas",
+      "cadeia_trevas",
+      "campo_trevas",
+      "grito_fisico"
+    ],
+    "passivas": [
+      "foco_arcano",
+      "fluxo_restaurador",
+      "peso_da_rocha"
+    ],
+    "via": "ceifador",
+    "variante": 1,
+    "atributos": {
+      "vontade": 37,
+      "destreza": 68,
+      "constituicao": 10,
+      "inteligencia": 14,
+      "sabedoria": 12,
+      "carisma": 12
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "levante_profano",
+        "rank": 5,
+        "caminhos": [
+          "controle",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "mortalha_funebre",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "detonar_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "cadeia_trevas",
+        "rank": 4,
+        "caminhos": [
+          "brutal"
+        ]
+      },
+      {
+        "id": "campo_trevas",
+        "rank": 4,
+        "caminhos": [
+          "controle"
+        ]
+      },
+      {
+        "id": "grito_fisico",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "foco_arcano",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "fluxo_restaurador",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "peso_da_rocha",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "levante_profano": "trevas",
+      "mortalha_funebre": "fisico",
+      "ult_cripta": "trevas"
+    },
+    "ultimate": "ult_cripta",
+    "estilo": "ceifador",
+    "grau": 67
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "necromante",
+    "nivel": 40,
+    "par": [
+      "dardo_funesto",
+      "ceifa_de_almas"
+    ],
+    "comuns": [
+      "detonar_trevas",
+      "cadeia_trevas",
+      "campo_trevas",
+      "maldicao_trevas"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 49,
+      "inteligencia": 92,
+      "sabedoria": 12,
+      "carisma": 12
+    },
+    "pontosLivres": 20,
+    "habilidades": [
+      {
+        "id": "dardo_funesto",
+        "rank": 5,
+        "caminhos": [
+          "acumulo",
+          "arsenal"
+        ]
+      },
+      {
+        "id": "ceifa_de_almas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "maldicao_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "detonar_trevas",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "cadeia_trevas",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "campo_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      }
+    ],
+    "runas": {
+      "dardo_funesto": "trevas",
+      "ceifa_de_almas": "trevas",
+      "ult_foice_de_almas": "trevas"
+    },
+    "ultimate": "ult_foice_de_almas",
+    "estilo": "mestre_de_elite",
+    "grau": 75
+  },
+  {
+    "perfil": "especializada",
+    "id": 1,
+    "classe": "necromante",
+    "nivel": 40,
+    "par": [
+      "dardo_funesto",
+      "ceifa_de_almas"
+    ],
+    "comuns": [
+      "detonar_trevas",
+      "cadeia_trevas",
+      "campo_trevas",
+      "maldicao_trevas"
+    ],
+    "passivas": [
+      "foco_arcano",
+      "fluxo_restaurador",
+      "manto_runico"
+    ],
+    "variante": 0,
+    "via": "senhor_da_horda",
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 10,
+      "inteligencia": 14,
+      "sabedoria": 51,
+      "carisma": 90
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "dardo_funesto",
+        "rank": 5,
+        "caminhos": [
+          "pressa",
+          "arsenal"
+        ]
+      },
+      {
+        "id": "ceifa_de_almas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "maldicao_trevas",
+        "rank": 5,
+        "caminhos": [
+          "controle",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "detonar_trevas",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "cadeia_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "campo_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "foco_arcano",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "fluxo_restaurador",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "manto_runico",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "dardo_funesto": "trevas",
+      "ceifa_de_almas": "trevas",
+      "ult_foice_de_almas": "trevas"
+    },
+    "ultimate": "ult_foice_de_almas",
+    "estilo": "senhor_da_horda",
+    "grau": 88
+  },
+  {
+    "perfil": "otimizada",
+    "id": 21,
+    "classe": "necromante",
+    "nivel": 40,
+    "par": [
+      "explosao_cadaverica",
+      "dardo_funesto"
+    ],
+    "comuns": [
+      "detonar_trevas",
+      "detonar_fogo",
+      "campo_trevas",
+      "maldicao_trevas"
+    ],
+    "passivas": [
+      "mente_blindada",
+      "fluxo_restaurador",
+      "manto_runico"
+    ],
+    "via": "mestre_de_elite",
+    "secundaria": "senhor_da_horda",
+    "variante": 3,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 10,
+      "inteligencia": 85,
+      "sabedoria": 12,
+      "carisma": 58
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "dardo_funesto",
+        "rank": 5,
+        "caminhos": [
+          "pressa",
+          "gatilho"
+        ]
+      },
+      {
+        "id": "maldicao_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "explosao_cadaverica",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "detonar_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "campo_trevas",
+        "rank": 5,
+        "caminhos": [
+          "controle",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "mente_blindada",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "fluxo_restaurador",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "manto_runico",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "explosao_cadaverica": "trevas",
+      "dardo_funesto": "fogo",
+      "ult_pira_de_almas": "trevas"
+    },
+    "ultimate": "ult_pira_de_almas",
+    "estilo": "mestre_de_elite",
+    "grau": 87
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "necromante",
+    "nivel": 60,
+    "par": [
+      "dardo_funesto",
+      "ceifa_de_almas"
+    ],
+    "comuns": [
+      "detonar_trevas",
+      "cadeia_trevas",
+      "campo_trevas",
+      "maldicao_trevas"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 100,
+      "inteligencia": 100,
+      "sabedoria": 13,
+      "carisma": 12
+    },
+    "pontosLivres": 40,
+    "habilidades": [
+      {
+        "id": "dardo_funesto",
+        "rank": 5,
+        "caminhos": [
+          "acumulo",
+          "arsenal"
+        ]
+      },
+      {
+        "id": "ceifa_de_almas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "maldicao_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "detonar_trevas",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "cadeia_trevas",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "campo_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      }
+    ],
+    "runas": {
+      "dardo_funesto": "trevas",
+      "ceifa_de_almas": "trevas",
+      "ult_foice_de_almas": "trevas"
+    },
+    "ultimate": "ult_foice_de_almas",
+    "estilo": "pacto_de_sangue",
+    "grau": 81,
+    "parceiro": "mestre_de_elite"
+  },
+  {
+    "perfil": "especializada",
+    "id": 1,
+    "classe": "necromante",
+    "nivel": 60,
+    "par": [
+      "dardo_funesto",
+      "ceifa_de_almas"
+    ],
+    "comuns": [
+      "detonar_trevas",
+      "cadeia_trevas",
+      "campo_trevas",
+      "maldicao_trevas"
+    ],
+    "passivas": [
+      "foco_arcano",
+      "fluxo_restaurador",
+      "manto_runico"
+    ],
+    "variante": 0,
+    "via": "senhor_da_horda",
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 11,
+      "inteligencia": 14,
+      "sabedoria": 100,
+      "carisma": 100
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "dardo_funesto",
+        "rank": 5,
+        "caminhos": [
+          "pressa",
+          "arsenal"
+        ]
+      },
+      {
+        "id": "ceifa_de_almas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "maldicao_trevas",
+        "rank": 5,
+        "caminhos": [
+          "controle",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "detonar_trevas",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "cadeia_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "campo_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "foco_arcano",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "fluxo_restaurador",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "manto_runico",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "dardo_funesto": "trevas",
+      "ceifa_de_almas": "trevas",
+      "ult_foice_de_almas": "trevas"
+    },
+    "ultimate": "ult_foice_de_almas",
+    "estilo": "senhor_da_horda",
+    "grau": 115,
+    "parceiro": "pestilento"
+  },
+  {
+    "perfil": "otimizada",
+    "id": 30,
+    "classe": "necromante",
+    "nivel": 60,
+    "par": [
+      "comando_sepulcral",
+      "mortalha_funebre"
+    ],
+    "comuns": [
+      "detonar_trevas",
+      "cadeia_trevas",
+      "campo_trevas",
+      "maldicao_trevas"
+    ],
+    "passivas": [
+      "foco_arcano",
+      "fluxo_restaurador",
+      "manto_runico"
+    ],
+    "via": "mestre_de_elite",
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 13,
+      "inteligencia": 100,
+      "sabedoria": 12,
+      "carisma": 100
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "maldicao_trevas",
+        "rank": 5,
+        "caminhos": [
+          "controle",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "comando_sepulcral",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "mortalha_funebre",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "detonar_trevas",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "cadeia_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "campo_trevas",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "fortificado"
+        ]
+      },
+      {
+        "id": "foco_arcano",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "fluxo_restaurador",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "manto_runico",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "comando_sepulcral": "trevas",
+      "mortalha_funebre": "trevas",
+      "ult_guarda_de_ossos": "trevas"
+    },
+    "ultimate": "ult_guarda_de_ossos",
+    "estilo": "mestre_de_elite",
+    "grau": 115,
+    "parceiro": "senhor_da_horda"
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "alquimista",
+    "nivel": 30,
+    "par": [
+      "circulo_petrificacao",
+      "circulo_refracao"
+    ],
+    "comuns": [
+      "chuva_veneno",
+      "explosao",
+      "detonar_fogo",
+      "fragmentos_veneno"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 40,
+      "inteligencia": 71,
+      "sabedoria": 12,
+      "carisma": 10
+    },
+    "pontosLivres": 10,
+    "habilidades": [
+      {
+        "id": "circulo_petrificacao",
+        "rank": 5,
+        "caminhos": [
+          "formula_petrificacao_3a",
+          "formula_petrificacao_5a"
+        ]
+      },
+      {
+        "id": "circulo_refracao",
+        "rank": 5,
+        "caminhos": [
+          "formula_refracao_3a",
+          "formula_refracao_5a"
+        ]
+      },
+      {
+        "id": "chuva_veneno",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "explosao",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "elemental_gelo"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "fragmentos_veneno",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      }
+    ],
+    "runas": {
+      "circulo_petrificacao": "veneno",
+      "circulo_refracao": "veneno",
+      "ult_jardim_de_cristal": "veneno"
+    },
+    "ultimate": "ult_jardim_de_cristal",
+    "estilo": "prismatico",
+    "grau": 59
+  },
+  {
+    "perfil": "especializada",
+    "id": 3,
+    "classe": "alquimista",
+    "nivel": 30,
+    "par": [
+      "circulo_petrificacao",
+      "circulo_refracao"
+    ],
+    "comuns": [
+      "chuva_veneno",
+      "explosao",
+      "detonar_fogo",
+      "fragmentos_veneno"
+    ],
+    "passivas": [
+      "toxinas_potentes",
+      "imunidade_adquirida",
+      "brasa_interior"
+    ],
+    "variante": 2,
+    "via": "artifice",
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 11,
+      "inteligencia": 13,
+      "sabedoria": 41,
+      "carisma": 68
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "circulo_petrificacao",
+        "rank": 5,
+        "caminhos": [
+          "formula_petrificacao_3a",
+          "formula_petrificacao_5b"
+        ]
+      },
+      {
+        "id": "circulo_refracao",
+        "rank": 5,
+        "caminhos": [
+          "formula_refracao_3b",
+          "formula_refracao_5b"
+        ]
+      },
+      {
+        "id": "chuva_veneno",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "explosao",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "elemental_gelo"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 4,
+        "caminhos": [
+          "amplo"
+        ]
+      },
+      {
+        "id": "fragmentos_veneno",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "toxinas_potentes",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "imunidade_adquirida",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "brasa_interior",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "circulo_petrificacao": "veneno",
+      "circulo_refracao": "veneno",
+      "ult_jardim_de_cristal": "veneno"
+    },
+    "ultimate": "ult_jardim_de_cristal",
+    "estilo": "artifice",
+    "grau": 68
+  },
+  {
+    "perfil": "otimizada",
+    "id": 11,
+    "classe": "alquimista",
+    "nivel": 30,
+    "par": [
+      "circulo_condensacao",
+      "circulo_refracao"
+    ],
+    "comuns": [
+      "chuva_veneno",
+      "explosao",
+      "detonar_fogo",
+      "explosao_gelo"
+    ],
+    "passivas": [
+      "toxinas_potentes",
+      "imunidade_adquirida",
+      "manto_runico"
+    ],
+    "via": "artifice",
+    "variante": 1,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 11,
+      "inteligencia": 13,
+      "sabedoria": 41,
+      "carisma": 68
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "circulo_refracao",
+        "rank": 5,
+        "caminhos": [
+          "formula_refracao_3a",
+          "formula_refracao_5b"
+        ]
+      },
+      {
+        "id": "chuva_veneno",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "circulo_condensacao",
+        "rank": 5,
+        "caminhos": [
+          "formula_condensacao_3b",
+          "formula_condensacao_5a"
+        ]
+      },
+      {
+        "id": "explosao",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "elemental_gelo"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "explosao_gelo",
+        "rank": 4,
+        "caminhos": [
+          "amplo"
+        ]
+      },
+      {
+        "id": "toxinas_potentes",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "imunidade_adquirida",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "manto_runico",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "circulo_condensacao": "fogo",
+      "circulo_refracao": "gelo",
+      "ult_prisma_condensado": "veneno"
+    },
+    "ultimate": "ult_prisma_condensado",
+    "estilo": "artifice",
+    "grau": 68
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "alquimista",
+    "nivel": 40,
+    "par": [
+      "circulo_petrificacao",
+      "circulo_refracao"
+    ],
+    "comuns": [
+      "chuva_veneno",
+      "explosao",
+      "detonar_fogo",
+      "fragmentos_veneno"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 50,
+      "inteligencia": 91,
+      "sabedoria": 12,
+      "carisma": 10
+    },
+    "pontosLivres": 20,
+    "habilidades": [
+      {
+        "id": "circulo_petrificacao",
+        "rank": 5,
+        "caminhos": [
+          "formula_petrificacao_3a",
+          "formula_petrificacao_5a"
+        ]
+      },
+      {
+        "id": "circulo_refracao",
+        "rank": 5,
+        "caminhos": [
+          "formula_refracao_3a",
+          "formula_refracao_5a"
+        ]
+      },
+      {
+        "id": "chuva_veneno",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "explosao",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "elemental_gelo"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "fragmentos_veneno",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      }
+    ],
+    "runas": {
+      "circulo_petrificacao": "veneno",
+      "circulo_refracao": "veneno",
+      "ult_jardim_de_cristal": "veneno"
+    },
+    "ultimate": "ult_jardim_de_cristal",
+    "estilo": "prismatico",
+    "grau": 73
+  },
+  {
+    "perfil": "especializada",
+    "id": 3,
+    "classe": "alquimista",
+    "nivel": 40,
+    "par": [
+      "circulo_petrificacao",
+      "circulo_refracao"
+    ],
+    "comuns": [
+      "chuva_veneno",
+      "explosao",
+      "detonar_fogo",
+      "fragmentos_veneno"
+    ],
+    "passivas": [
+      "toxinas_potentes",
+      "imunidade_adquirida",
+      "brasa_interior"
+    ],
+    "variante": 2,
+    "via": "artifice",
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 11,
+      "inteligencia": 13,
+      "sabedoria": 51,
+      "carisma": 88
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "circulo_petrificacao",
+        "rank": 5,
+        "caminhos": [
+          "formula_petrificacao_3a",
+          "formula_petrificacao_5b"
+        ]
+      },
+      {
+        "id": "circulo_refracao",
+        "rank": 5,
+        "caminhos": [
+          "formula_refracao_3b",
+          "formula_refracao_5b"
+        ]
+      },
+      {
+        "id": "chuva_veneno",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "explosao",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "elemental_gelo"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "fragmentos_veneno",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "toxinas_potentes",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "imunidade_adquirida",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "brasa_interior",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "circulo_petrificacao": "veneno",
+      "circulo_refracao": "veneno",
+      "ult_jardim_de_cristal": "veneno"
+    },
+    "ultimate": "ult_jardim_de_cristal",
+    "estilo": "artifice",
+    "grau": 87
+  },
+  {
+    "perfil": "otimizada",
+    "id": 60,
+    "classe": "alquimista",
+    "nivel": 40,
+    "par": [
+      "circulo_condensacao",
+      "circulo_espelho"
+    ],
+    "comuns": [
+      "chuva_veneno",
+      "projetil_fogo",
+      "detonar_fogo",
+      "fragmentos_veneno"
+    ],
+    "passivas": [
+      "pressao_mental",
+      "imunidade_adquirida",
+      "brasa_interior"
+    ],
+    "via": "prismatico",
+    "secundaria": "artifice",
+    "variante": 2,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 11,
+      "inteligencia": 84,
+      "sabedoria": 12,
+      "carisma": 56
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "chuva_veneno",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "circulo_condensacao",
+        "rank": 5,
+        "caminhos": [
+          "formula_condensacao_3a",
+          "formula_condensacao_5b"
+        ]
+      },
+      {
+        "id": "circulo_espelho",
+        "rank": 5,
+        "caminhos": [
+          "formula_espelho_3b",
+          "formula_espelho_5b"
+        ]
+      },
+      {
+        "id": "projetil_fogo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "fragmentos_veneno",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "pressao_mental",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "imunidade_adquirida",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "brasa_interior",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "circulo_condensacao": "fogo",
+      "circulo_espelho": "fogo",
+      "ult_gota_de_mercurio": "fogo"
+    },
+    "ultimate": "ult_gota_de_mercurio",
+    "estilo": "prismatico",
+    "grau": 68
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "alquimista",
+    "nivel": 60,
+    "par": [
+      "circulo_petrificacao",
+      "circulo_refracao"
+    ],
+    "comuns": [
+      "chuva_veneno",
+      "explosao",
+      "detonar_fogo",
+      "fragmentos_veneno"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 100,
+      "inteligencia": 100,
+      "sabedoria": 13,
+      "carisma": 10
+    },
+    "pontosLivres": 40,
+    "habilidades": [
+      {
+        "id": "circulo_petrificacao",
+        "rank": 5,
+        "caminhos": [
+          "formula_petrificacao_3a",
+          "formula_petrificacao_5a"
+        ]
+      },
+      {
+        "id": "circulo_refracao",
+        "rank": 5,
+        "caminhos": [
+          "formula_refracao_3a",
+          "formula_refracao_5a"
+        ]
+      },
+      {
+        "id": "chuva_veneno",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "explosao",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "elemental_gelo"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "fragmentos_veneno",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "perfurante"
+        ]
+      }
+    ],
+    "runas": {
+      "circulo_petrificacao": "veneno",
+      "circulo_refracao": "veneno",
+      "ult_jardim_de_cristal": "veneno"
+    },
+    "ultimate": "ult_jardim_de_cristal",
+    "estilo": "prismatico",
+    "grau": 80
+  },
+  {
+    "perfil": "especializada",
+    "id": 3,
+    "classe": "alquimista",
+    "nivel": 60,
+    "par": [
+      "circulo_petrificacao",
+      "circulo_refracao"
+    ],
+    "comuns": [
+      "chuva_veneno",
+      "explosao",
+      "detonar_fogo",
+      "fragmentos_veneno"
+    ],
+    "passivas": [
+      "toxinas_potentes",
+      "imunidade_adquirida",
+      "brasa_interior"
+    ],
+    "variante": 2,
+    "via": "artifice",
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 11,
+      "inteligencia": 13,
+      "sabedoria": 99,
+      "carisma": 100
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "circulo_petrificacao",
+        "rank": 5,
+        "caminhos": [
+          "formula_petrificacao_3a",
+          "formula_petrificacao_5b"
+        ]
+      },
+      {
+        "id": "circulo_refracao",
+        "rank": 5,
+        "caminhos": [
+          "formula_refracao_3b",
+          "formula_refracao_5b"
+        ]
+      },
+      {
+        "id": "chuva_veneno",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "explosao",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "elemental_gelo"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "fragmentos_veneno",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "toxinas_potentes",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "imunidade_adquirida",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "brasa_interior",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "circulo_petrificacao": "veneno",
+      "circulo_refracao": "veneno",
+      "ult_jardim_de_cristal": "veneno"
+    },
+    "ultimate": "ult_jardim_de_cristal",
+    "estilo": "artifice",
+    "grau": 115,
+    "parceiro": "hermetico"
+  },
+  {
+    "perfil": "otimizada",
+    "id": 77,
+    "classe": "alquimista",
+    "nivel": 60,
+    "par": [
+      "circulo_natureza",
+      "circulo_inversao"
+    ],
+    "comuns": [
+      "chuva_veneno",
+      "explosao",
+      "detonar_fogo",
+      "explosao_gelo"
+    ],
+    "passivas": [
+      "toxinas_potentes",
+      "imunidade_adquirida",
+      "pele_de_pedra"
+    ],
+    "via": "prismatico",
+    "secundaria": "artifice",
+    "variante": 3,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 10,
+      "constituicao": 11,
+      "inteligencia": 100,
+      "sabedoria": 12,
+      "carisma": 100
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "chuva_veneno",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "circulo_natureza",
+        "rank": 5,
+        "caminhos": [
+          "formula_natureza_3a",
+          "formula_natureza_5a"
+        ]
+      },
+      {
+        "id": "circulo_inversao",
+        "rank": 5,
+        "caminhos": [
+          "formula_inversao_3b",
+          "formula_inversao_5b"
+        ]
+      },
+      {
+        "id": "explosao",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "detonar_fogo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "explosao_gelo",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "toxinas_potentes",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "imunidade_adquirida",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "pele_de_pedra",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "circulo_natureza": "veneno",
+      "circulo_inversao": "fisico",
+      "ult_natureza_invertida": "fogo"
+    },
+    "ultimate": "ult_natureza_invertida",
+    "estilo": "artifice",
+    "grau": 80,
+    "parceiro": "prismatico"
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "aventureiro",
+    "nivel": 30,
+    "par": [
+      "forma_lobo",
+      "forma_urso"
+    ],
+    "comuns": [
+      "cura_sagrado",
+      "nova_terra",
+      "explosao_raio",
+      "chuva_raio"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 42,
+      "destreza": 39,
+      "constituicao": 41,
+      "inteligencia": 11,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 10,
+    "habilidades": [
+      {
+        "id": "forma_lobo",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "forma_urso",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "cura_sagrado",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "nova_terra",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "explosao_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      }
+    ],
+    "runas": {
+      "forma_lobo": "terra",
+      "forma_urso": "terra",
+      "ult_forma_primordial": "terra"
+    },
+    "ultimate": "ult_forma_primordial",
+    "estilo": "implacavel",
+    "grau": 49
+  },
+  {
+    "perfil": "especializada",
+    "id": 2,
+    "classe": "aventureiro",
+    "nivel": 30,
+    "par": [
+      "forma_lobo",
+      "forma_urso"
+    ],
+    "comuns": [
+      "cura_sagrado",
+      "nova_terra",
+      "explosao_raio",
+      "chuva_raio"
+    ],
+    "passivas": [
+      "graca",
+      "pele_de_pedra",
+      "peso_da_rocha"
+    ],
+    "variante": 1,
+    "via": "batedor",
+    "atributos": {
+      "vontade": 13,
+      "destreza": 68,
+      "constituicao": 12,
+      "inteligencia": 11,
+      "sabedoria": 10,
+      "carisma": 39
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "forma_lobo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "forma_urso",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "cura_sagrado",
+        "rank": 5,
+        "caminhos": [
+          "fortificado",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "nova_terra",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "explosao_raio",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 4,
+        "caminhos": [
+          "amplo"
+        ]
+      },
+      {
+        "id": "graca",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "pele_de_pedra",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "peso_da_rocha",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "forma_lobo": "terra",
+      "forma_urso": "sagrado",
+      "ult_forma_primordial": "raio"
+    },
+    "ultimate": "ult_forma_primordial",
+    "estilo": "batedor",
+    "grau": 68
+  },
+  {
+    "perfil": "otimizada",
+    "id": 7,
+    "classe": "aventureiro",
+    "nivel": 30,
+    "par": [
+      "forma_urso",
+      "forma_lobo"
+    ],
+    "comuns": [
+      "cura_sagrado",
+      "nova_terra",
+      "explosao_gelo",
+      "chuva_raio"
+    ],
+    "passivas": [
+      "graca",
+      "tenacidade",
+      "peso_da_rocha"
+    ],
+    "via": "batedor",
+    "variante": 1,
+    "atributos": {
+      "vontade": 13,
+      "destreza": 68,
+      "constituicao": 12,
+      "inteligencia": 11,
+      "sabedoria": 10,
+      "carisma": 39
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "forma_lobo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "forma_urso",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "cura_sagrado",
+        "rank": 5,
+        "caminhos": [
+          "fortificado",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "nova_terra",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "explosao_gelo",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 4,
+        "caminhos": [
+          "amplo"
+        ]
+      },
+      {
+        "id": "graca",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "tenacidade",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "peso_da_rocha",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "forma_urso": "raio",
+      "forma_lobo": "terra",
+      "ult_forma_primordial": "sagrado"
+    },
+    "ultimate": "ult_forma_primordial",
+    "estilo": "batedor",
+    "grau": 68
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "aventureiro",
+    "nivel": 40,
+    "par": [
+      "forma_lobo",
+      "forma_urso"
+    ],
+    "comuns": [
+      "cura_sagrado",
+      "nova_terra",
+      "explosao_raio",
+      "chuva_raio"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 52,
+      "destreza": 49,
+      "constituicao": 51,
+      "inteligencia": 11,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 20,
+    "habilidades": [
+      {
+        "id": "forma_lobo",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "forma_urso",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "cura_sagrado",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "nova_terra",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "explosao_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      }
+    ],
+    "runas": {
+      "forma_lobo": "terra",
+      "forma_urso": "terra",
+      "ult_forma_primordial": "terra"
+    },
+    "ultimate": "ult_forma_primordial",
+    "estilo": "implacavel",
+    "grau": 60
+  },
+  {
+    "perfil": "especializada",
+    "id": 5,
+    "classe": "aventureiro",
+    "nivel": 40,
+    "par": [
+      "forma_lobo",
+      "forma_urso"
+    ],
+    "comuns": [
+      "cura_sagrado",
+      "nova_terra",
+      "explosao_raio",
+      "chuva_raio"
+    ],
+    "passivas": [
+      "graca",
+      "pele_de_pedra",
+      "peso_da_rocha"
+    ],
+    "variante": 0,
+    "via": "pergaminhista",
+    "atributos": {
+      "vontade": 13,
+      "destreza": 10,
+      "constituicao": 12,
+      "inteligencia": 89,
+      "sabedoria": 49,
+      "carisma": 10
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "forma_lobo",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "forma_urso",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "cura_sagrado",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "nova_terra",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "explosao_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "graca",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "pele_de_pedra",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "peso_da_rocha",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "forma_lobo": "raio",
+      "forma_urso": "raio",
+      "ult_forma_primordial": "raio"
+    },
+    "ultimate": "ult_forma_primordial",
+    "estilo": "pergaminhista",
+    "grau": 87
+  },
+  {
+    "perfil": "otimizada",
+    "id": 0,
+    "classe": "aventureiro",
+    "nivel": 40,
+    "par": [
+      "forma_lobo",
+      "forma_urso"
+    ],
+    "comuns": [
+      "cura_sagrado",
+      "nova_terra",
+      "explosao_raio",
+      "chuva_raio"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 52,
+      "destreza": 49,
+      "constituicao": 51,
+      "inteligencia": 11,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 20,
+    "habilidades": [
+      {
+        "id": "forma_lobo",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "forma_urso",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "cura_sagrado",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "nova_terra",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "explosao_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      }
+    ],
+    "runas": {
+      "forma_lobo": "terra",
+      "forma_urso": "terra",
+      "ult_forma_primordial": "terra"
+    },
+    "ultimate": "ult_forma_primordial",
+    "estilo": "implacavel",
+    "grau": 60
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "aventureiro",
+    "nivel": 60,
+    "par": [
+      "forma_lobo",
+      "forma_urso"
+    ],
+    "comuns": [
+      "cura_sagrado",
+      "nova_terra",
+      "explosao_raio",
+      "chuva_raio"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 72,
+      "destreza": 69,
+      "constituicao": 71,
+      "inteligencia": 11,
+      "sabedoria": 10,
+      "carisma": 10
+    },
+    "pontosLivres": 40,
+    "habilidades": [
+      {
+        "id": "forma_lobo",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "forma_urso",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "cura_sagrado",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "nova_terra",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "explosao_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      }
+    ],
+    "runas": {
+      "forma_lobo": "terra",
+      "forma_urso": "terra",
+      "ult_forma_primordial": "terra"
+    },
+    "ultimate": "ult_forma_primordial",
+    "estilo": "implacavel",
+    "grau": 82,
+    "parceiro": "sobrevivente"
+  },
+  {
+    "perfil": "especializada",
+    "id": 2,
+    "classe": "aventureiro",
+    "nivel": 60,
+    "par": [
+      "forma_lobo",
+      "forma_urso"
+    ],
+    "comuns": [
+      "cura_sagrado",
+      "nova_terra",
+      "explosao_raio",
+      "chuva_raio"
+    ],
+    "passivas": [
+      "graca",
+      "pele_de_pedra",
+      "peso_da_rocha"
+    ],
+    "variante": 1,
+    "via": "batedor",
+    "atributos": {
+      "vontade": 13,
+      "destreza": 100,
+      "constituicao": 12,
+      "inteligencia": 11,
+      "sabedoria": 10,
+      "carisma": 97
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "forma_lobo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "forma_urso",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "cura_sagrado",
+        "rank": 5,
+        "caminhos": [
+          "fortificado",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "nova_terra",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "explosao_raio",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "chuva_raio",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "graca",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "pele_de_pedra",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "peso_da_rocha",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "forma_lobo": "terra",
+      "forma_urso": "sagrado",
+      "ult_forma_primordial": "raio"
+    },
+    "ultimate": "ult_forma_primordial",
+    "estilo": "batedor",
+    "grau": 100
+  },
+  {
+    "perfil": "otimizada",
+    "id": 23,
+    "classe": "aventureiro",
+    "nivel": 60,
+    "par": [
+      "forma_revoada",
+      "forma_lobo"
+    ],
+    "comuns": [
+      "cura_sagrado",
+      "nova_terra",
+      "explosao_raio",
+      "projetil_fogo"
+    ],
+    "passivas": [
+      "graca",
+      "pele_de_pedra",
+      "couraca_treinada"
+    ],
+    "via": "mestre_de_feras",
+    "variante": 1,
+    "atributos": {
+      "vontade": 13,
+      "destreza": 10,
+      "constituicao": 12,
+      "inteligencia": 11,
+      "sabedoria": 100,
+      "carisma": 97
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "forma_lobo",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "cura_sagrado",
+        "rank": 5,
+        "caminhos": [
+          "fortificado",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "forma_revoada",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "nova_terra",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "explosao_raio",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "projetil_fogo",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "graca",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "pele_de_pedra",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "couraca_treinada",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "forma_revoada": "raio",
+      "forma_lobo": "terra",
+      "ult_forma_primordial": "sagrado"
+    },
+    "ultimate": "ult_forma_primordial",
+    "estilo": "mestre_de_feras",
+    "grau": 100
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "tecnoartifice",
+    "nivel": 30,
+    "par": [
+      "construto_canhao",
+      "construto_barreira"
+    ],
+    "comuns": [
+      "telecinese_arremesso",
+      "explosao_psiquico",
+      "cadeia_psiquico",
+      "detonar_psiquico"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 11,
+      "constituicao": 41,
+      "inteligencia": 71,
+      "sabedoria": 11,
+      "carisma": 9
+    },
+    "pontosLivres": 10,
+    "habilidades": [
+      {
+        "id": "construto_canhao",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "amplo"
+        ]
+      },
+      {
+        "id": "construto_barreira",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "telecinese_arremesso",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "explosao_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "cadeia_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "detonar_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      }
+    ],
+    "runas": {
+      "construto_canhao": "psiquico",
+      "construto_barreira": "psiquico",
+      "ult_ob_canhao_barreira": "psiquico"
+    },
+    "ultimate": "ult_ob_canhao_barreira",
+    "estilo": "canhoneiro",
+    "grau": 59
+  },
+  {
+    "perfil": "especializada",
+    "id": 1,
+    "classe": "tecnoartifice",
+    "nivel": 30,
+    "par": [
+      "construto_canhao",
+      "construto_barreira"
+    ],
+    "comuns": [
+      "telecinese_arremesso",
+      "explosao_psiquico",
+      "cadeia_psiquico",
+      "detonar_psiquico"
+    ],
+    "passivas": [
+      "pressao_mental",
+      "mente_blindada",
+      "couraca_treinada"
+    ],
+    "variante": 0,
+    "via": "canhoneiro",
+    "atributos": {
+      "vontade": 8,
+      "destreza": 40,
+      "constituicao": 12,
+      "inteligencia": 71,
+      "sabedoria": 11,
+      "carisma": 9
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "construto_canhao",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "amplo"
+        ]
+      },
+      {
+        "id": "construto_barreira",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "telecinese_arremesso",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "explosao_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "cadeia_psiquico",
+        "rank": 4,
+        "caminhos": [
+          "brutal"
+        ]
+      },
+      {
+        "id": "detonar_psiquico",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "pressao_mental",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "mente_blindada",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "couraca_treinada",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "construto_canhao": "fisico",
+      "construto_barreira": "fisico",
+      "ult_ob_canhao_barreira": "fisico"
+    },
+    "ultimate": "ult_ob_canhao_barreira",
+    "estilo": "canhoneiro",
+    "grau": 70
+  },
+  {
+    "perfil": "otimizada",
+    "id": 88,
+    "classe": "tecnoartifice",
+    "nivel": 30,
+    "par": [
+      "construto_serra",
+      "construto_lente"
+    ],
+    "comuns": [
+      "telecinese_arremesso",
+      "explosao_psiquico",
+      "cura_sagrado",
+      "detonar_psiquico"
+    ],
+    "passivas": [
+      "pressao_mental",
+      "sangue_quente",
+      "couraca_treinada"
+    ],
+    "via": "engenheiro_de_campo",
+    "secundaria": "mecanico",
+    "variante": 2,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 11,
+      "constituicao": 12,
+      "inteligencia": 13,
+      "sabedoria": 64,
+      "carisma": 43
+    },
+    "pontosLivres": 0,
+    "habilidades": [
+      {
+        "id": "telecinese_arremesso",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "construto_serra",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "sanguessuga"
+        ]
+      },
+      {
+        "id": "construto_lente",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eficiente"
+        ]
+      },
+      {
+        "id": "explosao_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "cura_sagrado",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "detonar_psiquico",
+        "rank": 4,
+        "caminhos": [
+          "eficiente"
+        ]
+      },
+      {
+        "id": "pressao_mental",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "sangue_quente",
+        "rank": 4,
+        "caminhos": []
+      },
+      {
+        "id": "couraca_treinada",
+        "rank": 4,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "construto_serra": "sagrado",
+      "construto_lente": "sagrado",
+      "ult_ob_serra_lente": "sagrado"
+    },
+    "ultimate": "ult_ob_serra_lente",
+    "estilo": "mecanico",
+    "grau": 59
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "tecnoartifice",
+    "nivel": 40,
+    "par": [
+      "construto_canhao",
+      "construto_barreira"
+    ],
+    "comuns": [
+      "telecinese_arremesso",
+      "explosao_psiquico",
+      "cadeia_psiquico",
+      "detonar_psiquico"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 11,
+      "constituicao": 51,
+      "inteligencia": 91,
+      "sabedoria": 11,
+      "carisma": 9
+    },
+    "pontosLivres": 20,
+    "habilidades": [
+      {
+        "id": "construto_canhao",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "amplo"
+        ]
+      },
+      {
+        "id": "construto_barreira",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "telecinese_arremesso",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "explosao_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "cadeia_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "detonar_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      }
+    ],
+    "runas": {
+      "construto_canhao": "psiquico",
+      "construto_barreira": "psiquico",
+      "ult_ob_canhao_barreira": "psiquico"
+    },
+    "ultimate": "ult_ob_canhao_barreira",
+    "estilo": "canhoneiro",
+    "grau": 73
+  },
+  {
+    "perfil": "especializada",
+    "id": 1,
+    "classe": "tecnoartifice",
+    "nivel": 40,
+    "par": [
+      "construto_canhao",
+      "construto_barreira"
+    ],
+    "comuns": [
+      "telecinese_arremesso",
+      "explosao_psiquico",
+      "cadeia_psiquico",
+      "detonar_psiquico"
+    ],
+    "passivas": [
+      "pressao_mental",
+      "mente_blindada",
+      "couraca_treinada"
+    ],
+    "variante": 0,
+    "via": "canhoneiro",
+    "atributos": {
+      "vontade": 8,
+      "destreza": 50,
+      "constituicao": 12,
+      "inteligencia": 91,
+      "sabedoria": 11,
+      "carisma": 9
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "construto_canhao",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "amplo"
+        ]
+      },
+      {
+        "id": "construto_barreira",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "telecinese_arremesso",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "explosao_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "cadeia_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "detonar_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "eco"
+        ]
+      },
+      {
+        "id": "pressao_mental",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "mente_blindada",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "couraca_treinada",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "construto_canhao": "fisico",
+      "construto_barreira": "fisico",
+      "ult_ob_canhao_barreira": "fisico"
+    },
+    "ultimate": "ult_ob_canhao_barreira",
+    "estilo": "canhoneiro",
+    "grau": 89
+  },
+  {
+    "perfil": "otimizada",
+    "id": 43,
+    "classe": "tecnoartifice",
+    "nivel": 40,
+    "par": [
+      "construto_serra",
+      "construto_barreira"
+    ],
+    "comuns": [
+      "telecinese_arremesso",
+      "explosao_psiquico",
+      "fragmentos_veneno",
+      "detonar_psiquico"
+    ],
+    "passivas": [
+      "pressao_mental",
+      "peso_da_rocha",
+      "couraca_treinada"
+    ],
+    "via": "canhoneiro",
+    "variante": 1,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 50,
+      "constituicao": 12,
+      "inteligencia": 91,
+      "sabedoria": 11,
+      "carisma": 9
+    },
+    "pontosLivres": 5,
+    "habilidades": [
+      {
+        "id": "construto_barreira",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "telecinese_arremesso",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "construto_serra",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "sanguessuga"
+        ]
+      },
+      {
+        "id": "explosao_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "fragmentos_veneno",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "perfurante"
+        ]
+      },
+      {
+        "id": "detonar_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "pressao_mental",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "peso_da_rocha",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "couraca_treinada",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "construto_serra": "veneno",
+      "construto_barreira": "psiquico",
+      "ult_ob_barreira_serra": "fisico"
+    },
+    "ultimate": "ult_ob_barreira_serra",
+    "estilo": "canhoneiro",
+    "grau": 89
+  },
+  {
+    "perfil": "basica",
+    "id": 0,
+    "classe": "tecnoartifice",
+    "nivel": 60,
+    "par": [
+      "construto_canhao",
+      "construto_barreira"
+    ],
+    "comuns": [
+      "telecinese_arremesso",
+      "explosao_psiquico",
+      "cadeia_psiquico",
+      "detonar_psiquico"
+    ],
+    "passivas": [],
+    "variante": 0,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 11,
+      "constituicao": 100,
+      "inteligencia": 100,
+      "sabedoria": 13,
+      "carisma": 9
+    },
+    "pontosLivres": 40,
+    "habilidades": [
+      {
+        "id": "construto_canhao",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "amplo"
+        ]
+      },
+      {
+        "id": "construto_barreira",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "telecinese_arremesso",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "explosao_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "cadeia_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "eco"
+        ]
+      },
+      {
+        "id": "detonar_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      }
+    ],
+    "runas": {
+      "construto_canhao": "psiquico",
+      "construto_barreira": "psiquico",
+      "ult_ob_canhao_barreira": "psiquico"
+    },
+    "ultimate": "ult_ob_canhao_barreira",
+    "estilo": "blindado",
+    "grau": 80,
+    "parceiro": "canhoneiro"
+  },
+  {
+    "perfil": "especializada",
+    "id": 4,
+    "classe": "tecnoartifice",
+    "nivel": 60,
+    "par": [
+      "construto_canhao",
+      "construto_barreira"
+    ],
+    "comuns": [
+      "telecinese_arremesso",
+      "explosao_psiquico",
+      "cadeia_psiquico",
+      "detonar_psiquico"
+    ],
+    "passivas": [
+      "pressao_mental",
+      "mente_blindada",
+      "couraca_treinada"
+    ],
+    "variante": 3,
+    "via": "mecanico",
+    "atributos": {
+      "vontade": 8,
+      "destreza": 11,
+      "constituicao": 12,
+      "inteligencia": 13,
+      "sabedoria": 97,
+      "carisma": 100
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "construto_canhao",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "amplo"
+        ]
+      },
+      {
+        "id": "construto_barreira",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "sanguessuga"
+        ]
+      },
+      {
+        "id": "telecinese_arremesso",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "explosao_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "cadeia_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "longo_alcance"
+        ]
+      },
+      {
+        "id": "detonar_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "pressao_mental",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "mente_blindada",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "couraca_treinada",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "construto_canhao": "psiquico",
+      "construto_barreira": "fisico",
+      "ult_ob_canhao_barreira": "psiquico"
+    },
+    "ultimate": "ult_ob_canhao_barreira",
+    "estilo": "mecanico",
+    "grau": 115,
+    "parceiro": "engenheiro_de_campo"
+  },
+  {
+    "perfil": "otimizada",
+    "id": 13,
+    "classe": "tecnoartifice",
+    "nivel": 60,
+    "par": [
+      "construto_bobina",
+      "construto_canhao"
+    ],
+    "comuns": [
+      "telecinese_arremesso",
+      "explosao_psiquico",
+      "nova_fisico",
+      "detonar_psiquico"
+    ],
+    "passivas": [
+      "pressao_mental",
+      "silhueta_esquiva",
+      "couraca_treinada"
+    ],
+    "via": "sucateiro",
+    "secundaria": "blindado",
+    "variante": 3,
+    "atributos": {
+      "vontade": 8,
+      "destreza": 100,
+      "constituicao": 100,
+      "inteligencia": 13,
+      "sabedoria": 11,
+      "carisma": 9
+    },
+    "pontosLivres": 25,
+    "habilidades": [
+      {
+        "id": "construto_canhao",
+        "rank": 5,
+        "caminhos": [
+          "brutal",
+          "amplo"
+        ]
+      },
+      {
+        "id": "telecinese_arremesso",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "construto_bobina",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "brutal"
+        ]
+      },
+      {
+        "id": "explosao_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "brutal"
+        ]
+      },
+      {
+        "id": "nova_fisico",
+        "rank": 5,
+        "caminhos": [
+          "eficiente",
+          "controle"
+        ]
+      },
+      {
+        "id": "detonar_psiquico",
+        "rank": 5,
+        "caminhos": [
+          "amplo",
+          "eco"
+        ]
+      },
+      {
+        "id": "pressao_mental",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "silhueta_esquiva",
+        "rank": 5,
+        "caminhos": []
+      },
+      {
+        "id": "couraca_treinada",
+        "rank": 5,
+        "caminhos": []
+      }
+    ],
+    "runas": {
+      "construto_bobina": "psiquico",
+      "construto_canhao": "fisico",
+      "ult_ob_canhao_bobina": "psiquico"
+    },
+    "ultimate": "ult_ob_canhao_bobina",
+    "estilo": "sucateiro",
+    "grau": 80,
+    "parceiro": "blindado"
+  }
+]

@@ -50,7 +50,8 @@ export class Visao {
   /** Os hostis vivos, do mais perto para o mais longe (quem invoca antes das invocações dele). */
   readonly hostis: Entidade[];
 
-  constructor(readonly estado: EstadoJogo, readonly ctx: ContextoSimulacao, readonly eu: Entidade) {
+  constructor(readonly estado: EstadoJogo, readonly ctx: ContextoSimulacao, readonly eu: Entidade,
+    readonly preferir?: (e: Entidade) => boolean) {
     this.tick = estado.tick;
     const doJogador = new Set(estado.entidades.filter((e) => e.controlador !== 'ia').map((e) => e.id));
     const invocada = (e: Entidade) => (e.invocacao && doJogador.has(e.invocacao.donoId) ? 1 : 0);
@@ -158,6 +159,8 @@ export class Visao {
     const alcance = Math.max(1, h.tipoArea === 'ao_redor' ? h.raioArea : alcanceDe(ctx, eu, h, this.tick));
     const validos = this.hostis.filter((e) => !h.formulaDano || resistenciaPct(ctx, e, h.elemento) < 100);
     const candidatos = validos.filter((e) => this.celulas(e) <= alcance);
+    // Desempata por função sem sacrificar o número de alvos atingidos.
+    if (this.preferir) candidatos.sort((a,b) => Number(this.preferir?.(b)) - Number(this.preferir?.(a)));
     let melhor: Mira | null = null;
     for (const c of candidatos) {
       const celula = celulaOcupada(c);

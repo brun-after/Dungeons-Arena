@@ -31,6 +31,10 @@ const VIDA_PARA_CURA = 0.6;
 /** Fica no alvo de agora enquanto ele está ao alcance; senão, o mais perto (empate: o mais ferido). */
 export function escolherAlvo(v: Visao, alcance: number): Entidade | undefined {
   const atual = v.hostis.find((e) => e.id === v.eu.alvoSelecionado);
+  if (v.preferir) {
+    const preferido = v.hostis.find(e => v.celulas(e) <= alcance && v.preferir?.(e));
+    if (preferido && (!atual || !v.preferir(atual) || v.celulas(atual) > alcance)) return preferido;
+  }
   if (atual && v.celulas(atual) <= alcance) return atual;
   const perto = v.perto;
   return v.hostis.filter((e) => v.celulas(e) <= Math.max(perto, alcance)).sort((a, b) => a.hp - b.hp)[0] ?? v.hostis[0];
