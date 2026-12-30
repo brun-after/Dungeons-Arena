@@ -42,7 +42,8 @@ if (chaves.size !== base.length || base.length !== 9030) throw Error('Amostra in
 for (const lote of lotes) {
   if (lote.length !== base.length) throw Error('Lotes de tamanhos diferentes');
   lote.forEach((l,i) => {
-    if (l.chave !== base[i]?.chave || (l.prova.startsWith('controle') && l.linha !== base[i]?.linha)) throw Error(l.chave);
+    const referencia = base[i];
+    if (!referencia || l.chave !== referencia.chave || (l.prova.startsWith('controle') && l.linha !== referencia.linha)) throw Error(l.chave);
   });
 }
 function mediana(v: number[]) {
@@ -59,7 +60,7 @@ function medir(a: Linha[]) {
 }
 const rodadas = ['original','inimigos','final'];
 const resumo: string[] = ['prova,classe,perfil,rodada,n,vitorias,mortes,tempo_s,vida_min_pct,ate_1s,acao,zona,perda_chefe_1s_pct,cura,efeito_apoio'];
-const linhas = ['# Encontros veteranos em três etapas','',
+const linhas = ['# Encontros veteranos em três etapas','','Versão 1 · 30/12/2026','',
   'Cada célula mostra vitórias e tempo mediano em segundos nas vitórias. São 210 tentativas por célula, 30 por classe. A vida mínima inclui derrotas. Os controles de nível 20 são idênticos nas três rodadas.','',
   '[Resultados por classe em CSV](veteranos.csv) · [Método e interpretação](veteranos-metodo.md)',''];
 const fmt = (v: number | null) => v === null ? '—' : v.toFixed(2).replace('.',',');
@@ -103,8 +104,39 @@ for (const cenarios of [['horda50','rei60','dragao60','apoio75'],['horda70','rei
   }
   linhas.push('');
 }
+// Índice de tempo. Cada família pesa um terço, mesmo quando há dois confrontos.
+const familias = [['horda50'],['rei60','dragao60'],['frente75','apoio75']];
+const mediaGeometrica = (vs: number[]) => vs.reduce((p,v) => p*v,1) ** (1/vs.length);
+linhas.push('## Índice de tempo por classe','',
+  '100 representa o tempo da classe central. Cada família tem o mesmo peso. A faixa proposta é de 80 a 120 no conjunto. Um valor menor indica maior velocidade. Leia junto das vitórias.','',
+  '| Classe | Básica | Especializada | Otimizada |','|---|---|---|---|');
+for (const classe of CLASSES_COM_ESTILO) {
+  const colunas = perfis.map(p => bancos.map(b => {
+    const tempos = (c: string, prova: string) => medir(b.get([prova,c,p].join(',')) ?? []).tempo;
+    const indices = familias.map(f => mediaGeometrica(f.map(prova => {
+      const tempo = tempos(classe,prova);
+      const todos = CLASSES_COM_ESTILO.map(c => tempos(c,prova)).filter((x): x is number => x !== null);
+      const centro = mediana(todos);
+      return tempo && centro && todos.length === CLASSES_COM_ESTILO.length ? tempo/centro : NaN;
+    })));
+    const indice = 100 * mediaGeometrica(indices);
+    return Number.isFinite(indice) ? String(Math.round(indice)) : '—';
+  }).join(' → '));
+  linhas.push('| ' + [CONTEUDO.classes.get(classe)?.nome ?? classe,...colunas].join(' | ') + ' |');
+}
 writeFileSync(join(destino,'veteranos.md'),linhas.join('\n'));
 writeFileSync(join(destino,'veteranos.csv'),resumo.join('\n') + '\n');
 writeFileSync(join(dirname(antes),'lutas-veteranos.csv'), 'rodada,' + cabecalho + '\n' +
   lotes.flatMap((lote,i) => lote.map(l => String(rodadas[i]) + ',' + l.linha)).join('\n') + '\n');
+const campos = resumo[0]?.split(',') ?? [];
+const registros = resumo.slice(1).map(l => {
+  const valores = l.split(',');
+  return Object.fromEntries(campos.map((k,i) => [k,valores[i]]));
+});
+const rotulosClasse = Object.fromEntries(CLASSES_COM_ESTILO.map(c => [c,CONTEUDO.classes.get(c)?.nome ?? c]));
+const html = readFileSync(new URL('./veteranos.html',import.meta.url),'utf8')
+  .replace('__CSV__',JSON.stringify(registros))
+  .replace('__CENARIOS__',JSON.stringify(Object.fromEntries(nomes)))
+  .replace('__CLASSES__',JSON.stringify(rotulosClasse));
+writeFileSync(join(dirname(antes),'veteranos.html'),html);
 console.log('Três lotes de',base.length,'lutas pareadas. Controles de nível 20 conferidos.');

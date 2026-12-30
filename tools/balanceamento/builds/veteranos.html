@@ -1,0 +1,50 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PvE · Comparação em três etapas</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#101823;color:#f4f4ee;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}body{margin:0}main{max-width:1120px;padding:36px 28px;margin:auto}h1,h2{font-family:Georgia,serif;line-height:1.2;margin:12px 0}h1{font-size:clamp(32px,5vw,52px);font-weight:500}h2{font-size:26px}header{border-bottom:1px solid #405065;margin-bottom:22px}p{color:#bfcedd;margin:8px 0 18px}small{display:block;font-size:13px;color:#bbc9db}label,.tag,h3{font-size:12px;letter-spacing:.09em;font-weight:650;text-transform:uppercase;color:#adcae4}.tag{color:#f7c081}section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 26px}select,article{background:#192738;border-radius:8px;border:1px solid #3a4c61;color:#f2f5f9;font-size:16px}select{display:block;padding:11px;margin-top:5px;width:100%}article{border-top:3px solid var(--c);padding:16px}article strong{font:500 32px Georgia,serif}h3{color:var(--c);margin:0 0 6px}article p{margin-bottom:5px;font-size:14px}table{width:100%;border-collapse:collapse;text-align:right}th,td{padding:13px 8px;border-bottom:1px solid #314151}tr th:first-child{text-align:left;padding-left:0}td,thead th{color:var(--c)}.p0{--c:#a8c8ed}.p1{--c:#ffca82}.p2{--c:#74e3c4}.meter{background:#304457;display:block;margin-top:6px;height:5px;border-radius:3px}.meter i{display:block;height:100%;border-radius:3px;background:var(--c)}aside{border-left:2px solid #ffca82;padding:5px 16px;margin:20px 0;color:#d6e3f1}summary{cursor:pointer}footer{margin-top:35px;border-top:1px solid #405065;padding-top:18px}a{color:#86d6ef}
+@media(max-width:700px){main{padding:22px 12px}section{grid-template-columns:1fr;gap:9px}article{padding:10px 14px}article strong{font-size:26px}th,td{font-size:13px;padding:11px 3px}thead th{font-size:12px;overflow-wrap:anywhere}table{table-layout:fixed}th:first-child{width:28%;overflow-wrap:anywhere}h2{font-size:24px}small{font-size:12px}p{font-size:15px}.delta{display:none}aside{font-size:14px}}
+</style>
+<main><header><div class="tag">Dungeons Arena &nbsp; / &nbsp; Combate PvE</div>
+<h1>O efeito de cada mudança</h1><p>27.090 combates · 7 classes · 30 sementes · 3 etapas. Cada confronto repete a mesma ficha e a mesma formação nas três versões.</p></header>
+<section><label>Confronto<select id="c"></select></label>
+<label>Build<select id="p"><option value="basica">Básica</option><option value="especializada">Especializada</option><option value="otimizada" selected>Otimizada</option></select></label>
+<label>Indicador<select id="m"></select></label></section>
+<section id="cards" aria-live="polite"></section>
+<h2 id="measure"></h2>
+<p id="detail"></p>
+<table><thead><tr><th>Classe</th><th class="p0">Original</th><th class="p1">Só inimigos</th><th class="p2">Final</th><th class="delta">Final − original</th></tr></thead><tbody></tbody></table>
+<aside id="note"></aside>
+<details><summary>Como ler o painel</summary><p>A segunda versão altera apenas os adversários. A terceira incorpora também o balanceamento das classes. Cada perfil usa o mesmo piloto nas três etapas. A prova de ataque direto só usa a ficha otimizada. Os controles no nível 20 só usam a básica.</p><p>Amostras sintéticas solo, com o limite de 45 s e o mesmo equipamento de referência. As decisões de build dos níveis 80 e 100 vêm da ficha de nível 60, reavaliada com recursos legais do novo nível. Hiemália alterna formação compacta, aberta e em flancos. A preferência de alvo vale dentro do alcance. Uma vitória rápida pode incluir vários impactos.</p></details>
+<footer><small>Os tempos incluem aproximação. As barras representam a magnitude da medida. As diferenças de percentuais são dadas em pontos percentuais. <a href="https://github.com/brun-after/Dungeons-Arena/pull/446">Seleção original das fichas</a></small></footer>
+<script>
+const base=__CSV__,es=__CENARIOS__,cs=__CLASSES__,perfis=['original','inimigos','final'],titulos=['Original','Só inimigos','Final'];
+const $=s=>document.querySelector(s),c=$('#c'),p=$('#p'),m=$('#m');
+const ms={
+tempo_s:['Duração das vitórias','Mediana em segundos das lutas vencidas. Uma derrota não entra na mediana.','s'],
+vitorias:['Taxa de vitória','Vitórias divididas pelo total de tentativas.','%'],
+vida_min_pct:['Vida mínima','Mediana do menor percentual de vida alcançado em cada tentativa, incluindo derrotas.','%'],
+ate_1s:['Vitórias em até 1 s','Percentual de todas as lutas que terminaram em vitória em até um segundo.','%'],
+acao:['Ações inimigas','Lutas em que pelo menos um inimigo inicial registrou o início de uma ação. Movimentos e preparos de apoio são medidos separadamente.','%'],
+zona:['Zona do chefe','Lutas com uma zona registrada pelo chefe, mesmo quando o jogador cancelou a ameaça.','%'],
+perda_chefe_1s_pct:['Dano inicial no chefe','Mediana do maior percentual de vida perdido no primeiro segundo a partir do primeiro dano.','%'],
+efeito_apoio:['Apoios efetivos','Lutas em que se observou cura, encantamento ou praga.','%'],
+cura:['Curas dos inimigos','Lutas com ao menos uma cura da curandeira de Hiemália.','%']};
+for(const [k,v] of Object.entries(es)) c.add(new Option(v,k));c.value='rei60';
+for(const [k,v] of Object.entries(ms))m.add(new Option(v[0],k));
+const texto=(n,s=1)=>n.toFixed(s).replace('.',',');
+const valor=(o,id)=>o[id]===''?null:['tempo_s','vida_min_pct','perda_chefe_1s_pct'].includes(id)?+o[id]:100*o[id]/o.n;
+const legenda=(n,k)=>n===null?'—':texto(n,ms[k][2]==='s'?2:1)+(ms[k][2]==='s'?' s':'%');
+function atualizar(){
+const h=c.value,apoio=['apoio75','frente75','controleTrio'].includes(h),chefe=/^(rei|dragao|controleRei)/.test(h);
+p.disabled=h.startsWith('controle')||h==='direto50';if(p.disabled)p.value=h==='direto50'?'otimizada':'basica';
+for (const op of m.options)op.disabled=['zona','perda_chefe_1s_pct'].includes(op.value)?!chefe:['efeito_apoio','cura'].includes(op.value)?!apoio:false;
+if(m.selectedOptions[0].disabled)m.value='tempo_s';
+const k=m.value,rows=base.filter(r=>r.prova===h&&r.perfil===p.value),por=cl=>perfis.map(x=>rows.find(r=>r.classe===cl&&r.rodada===x));
+$('#measure').textContent=ms[k][0];$('#detail').textContent=ms[k][1];
+$('#cards').innerHTML=por('todas').map((o,i)=>'<article class="p'+i+'"><h3>'+titulos[i]+'</h3><strong>'+legenda(valor(o,k),k)+'</strong><p>'+o.vitorias+' de '+o.n+' vitórias · '+o.mortes+' mortes</p><small>'+legenda(valor(o,'tempo_s'),'tempo_s')+' · vida mínima de '+texto(+o.vida_min_pct)+'%</small></article>').join('');
+const max=k==='tempo_s'?Math.max(.1,...rows.map(o=>+o[k])):100;
+$('tbody').innerHTML=Object.entries(cs).map(([id,nome])=>{const a=por(id).map(o=>valor(o,k)),d=a[0]===null||a[2]===null?null:a[2]-a[0];return '<tr><th>'+nome+'</th>'+a.map((v,i)=>'<td class="p'+i+'">'+legenda(v,k)+'<span class="meter"><i style="width:'+100*v/max+'%"></i></span></td>').join('')+'<td class="delta">'+(d===null?'—':(d>0?'+':'')+texto(d,k==='tempo_s'?2:1)+(k==='tempo_s'?' s':' pp'))+'</td></tr>'}).join('');
+$('#note').textContent=h.startsWith('controle')?'As 630 lutas de controle por etapa foram comparadas linha a linha no nível 20.':apoio?'Cada classe enfrenta dez sorteios por formação. Compare a preferência pela frente e pelos apoios nas mesmas posições.':chefe?'Compare a duração com a perda de vida no primeiro segundo e a frequência de zonas. Um aviso pode ser interrompido antes de surtir efeito.':'A horda tem sete inimigos. Para isolar o efeito do piloto, compare 30 × 50 com a versão de ataque direto, usando a build otimizada.';
+}
+c.onchange=p.onchange=m.onchange=atualizar;atualizar();
+</script></html>
