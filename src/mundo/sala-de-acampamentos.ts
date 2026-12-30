@@ -410,12 +410,14 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     const dono = donoDoAcampamento(o);
     const f = this.fichaDoDono(dono), regiao = this.regiaoDe(o);
     const a = f && regiao && acampamentoValido(f, this.opcoesMundo.agora(), regiao.id);
-    if (!a?.compartilhado?.mesclados?.length) return;
+    if (!a || a.mesclado) return;
     const eu = chaveDoDono(e);
-    const propria = o.inquilino === dono && (eu === dono || this.mesmaConta(dono, eu));
+    if (o.inquilino === dono) return eu === dono || this.mesmaConta(dono, eu) ? o : undefined;
+    const c = a.compartilhado;
+    if (!c?.mesclados?.includes(o.inquilino)) return;
     const convidado = o.inquilino === this.vagaDaConta(a, e) ||
-      (o.inquilino === eu && (this.mesmaConta(dono, eu) || (!!e.grupo && e.grupo === a.compartilhado.grupo && pode(a, eu, false, 'bau'))));
-    return propria || convidado ? o : undefined;
+      (o.inquilino === eu && !!e.grupo && e.grupo === c.grupo);
+    return convidado ? o : undefined;
   }
 
   protected descansar(s: Sessao, e: Entidade, objetoId: string) {
