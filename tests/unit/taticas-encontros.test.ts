@@ -5,9 +5,9 @@ import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { ticksDe } from '../../src/core/tempo';
 import { aoCairNaArena, processarChefes, protecaoDoChefe } from '../../src/entities/criaturas/chefes';
 import { formaDeChefe } from '../../src/entities/criaturas/generais';
-import { abrirGuarda, defesaDoComum, defesaTreinadaPct, fatorPostura, registrarPressao, revisarGuarda, veterano } from '../../src/entities/criaturas/postura';
+import { abrirGuarda, defesaDoComum, defesaTreinadaPct, fatorPostura, protegerLinha, registrarPressao, revisarGuarda, veterano } from '../../src/entities/criaturas/postura';
 import { comecarPerseguicao, criarEstadoIa } from '../../src/entities/ia';
-import { avaliarFormacao, controleOcupado, reagirABaixa, reconheceu } from '../../src/entities/ia-veterana';
+import { avaliarFormacao, controleOcupado, fecharLinha, reagirABaixa, reconheceu } from '../../src/entities/ia-veterana';
 import { notasTaticas } from '../../src/ui/taticas-monstruario';
 import { contextoDoCenario, inimigo, jogadorTipico, mundo } from '../../tools/balanceamento/cenarios';
 
@@ -151,6 +151,46 @@ describe('Inimigos veteranos', () => {
       expect(reconheceu(ia, tick)).toBe(tick !== 1);
     }
     expect(reconheceu(ia, ticksDe(5700))).toBe(false);
+  });
+
+  it('protege a formação uma vez e permite furar a linha por foco, flanco e baixa de apoio', () => {
+    const { ctx, estado, j, e, m } = encontro();
+    const a = inimigo(ctx,'fiandeira_de_neve',50,'cura',8,8);
+    const b = inimigo(ctx,'cultista',50,'mago',8,10);
+    for (const o of [a,b]) {
+      estado.entidades.push(o);
+      o.ia = criarEstadoIa(estado,o,ctx.balance.ia);
+      comecarPerseguicao(estado,ctx,o,o.ia,j.id,m.eventos);
+    }
+    expect(fecharLinha(estado,ctx,e,j)).toBe(true);
+    expect(fecharLinha(estado,ctx,e,j)).toBe(false);
+    const pico = b.hpMax * 3;
+    expect(protegerLinha(ctx,b,j,1,pico)).toBeLessThan(b.hpMax / 2);
+    expect(protegerLinha(ctx,b,j,ticksDe(2200),pico)).toBe(pico);
+    expect(protegerLinha(ctx,b,{...j,alvoSelecionado:b.id},1,pico)).toBe(pico);
+    expect(protegerLinha(ctx,b,{...j,px:b.px + 2},1,pico)).toBe(pico);
+    a.hp = 0;
+    reagirABaixa(estado,ctx,a);
+    expect(b.criatura?.moralAte).toBeGreaterThan(0);
+    expect(b.ia?.linha).toBeUndefined();
+    expect(protegerLinha(ctx,b,j,1,pico)).toBe(pico);
+  });
+
+  it('impede que uma rajada apague o chefe e preserva uma brecha mais eficaz', () => {
+    const { ctx, e, j } = encontro('rei_goblin',60);
+    const pico = e.hpMax;
+    for (let i = 0; i < 12; i++) {
+      const recebido = ajustarGolpe(ctx,j,e,i,pico);
+      expect(recebido).toBeGreaterThan(0);
+      e.hp -= recebido;
+      registrarPressao(e,j,i,recebido);
+    }
+    expect(e.hp).toBeGreaterThan(pico / 2);
+    const fechado = ajustarGolpe(ctx,j,e,13,pico);
+    e.criatura = { brechaAte: 60 };
+    expect(ajustarGolpe(ctx,j,e,13,pico)).toBeGreaterThan(fechado);
+    e.criatura = { expostoAteTick: 60 };
+    expect(ajustarGolpe(ctx,j,e,13,pico)).toBeGreaterThan(0.3 * pico);
   });
 
   it('o Rei das Fagulhas chama o bando na abertura', () => {

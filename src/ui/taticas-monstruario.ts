@@ -52,6 +52,7 @@ export function notasTaticas(p: PresetInimigo, nivel: number, derrotada: boolean
       respostas.push('Saia do alcance ou quebre a linha de visão antes que o elo se complete. Purificar remove a praga.');
     }
     respostas.push('Silencie, desloque ou derrube a criatura durante o preparo para cortar o elo.');
+    if (nivel >= NIVEL.cooperacao) respostas.push('Derrubar um apoio desorganiza os veteranos em combate a até sete células. Os suscetíveis sofrem abalo logo na primeira baixa.');
   }
   if (nivel < NIVEL.leitura) return { sinais, respostas: derrotada ? respostas : [] };
   const fixo = p.comportamento === 'fixo';
@@ -61,12 +62,17 @@ export function notasTaticas(p: PresetInimigo, nivel: number, derrotada: boolean
     if ((p.chefe?.numeros.aCadaMs ?? 0) > 4000) sinais.push('A primeira mecânica chega mais cedo. Os ciclos seguintes mantêm o intervalo habitual.');
     sinais.push('Resiste a rajadas, inclusive de servos. No último quarto de vida acelera os ataques e deixa de amortecer sequências rápidas.');
     if (nivel >= NIVEL.cooperacao) sinais.push('Sob pressão ou cercado, pode anunciar um empurrão no quadrado laranja.');
-    respostas.push('Guarde sua sequência para uma brecha ou para o fim da luta.');
+    respostas.push('A guarda absorve melhor os impactos em sequência. Contorne o arco ou interrompa o chefe antes de usar a rajada. No último quarto de vida, finalize.');
+    if (nivel >= NIVEL.cooperacao && p.chefe?.mecanica === 'bandoArmadura') sinais.push('O Rei também pode marcar o chão sob um atacante distante. A marca não acompanha o alvo.');
     if (nivel >= NIVEL.cooperacao) respostas.push('Saia do quadrado em 1,2 s ou interrompa o chefe para evitar o empurrão.');
   } else {
     const pct = defesaTreinadaPct(nivel).toLocaleString('pt-BR');
     sinais.push('Defesa treinada · ' + pct + '% de redução contra golpes diretos no nível registrado.');
     respostas.push('Ataque pelas costas, imobilize ou exponha o alvo. A defesa treinada cai durante uma brecha e não reduz dano periódico.');
+    if (nivel >= NIVEL.cooperacao) {
+      sinais.push('Na abertura, um defensor com dois aliados pode proteger a retaguarda contra dano em área. Procure o círculo azul-claro.');
+      respostas.push('Selecione o alvo prioritário, ataque pelo flanco ou exponha a retaguarda. A cobertura inicial dura até 2,1 s e não se renova ao agrupar os inimigos.');
+    }
     if (nivel >= NIVEL.formacao) {
       if (fixo) sinais.push('Ataca de uma posição fixa.');
       else if (guarda) sinais.push('Protege a linha de trás.');

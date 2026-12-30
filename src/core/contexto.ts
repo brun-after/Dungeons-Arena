@@ -30,8 +30,8 @@ import type { RegrasDosAndares } from '../mundo/andares';
 // Marco 61 (D-223): `fera` é o golpe de animal do Druida (no lugar do falcão).
 export type MomentoCargaClasse = 'furiaCheia' | 'encarnacao' | 'miraFirme' | 'servoCaiu' | 'fera';
 
-
 export interface Balance {
+  veteranos: typeof balanceJson.veteranos;
   maestriaClasse: typeof balanceJson.maestriaClasse;
   mago: typeof balanceJson.mago;
   arremesso: typeof balanceJson.arremesso;

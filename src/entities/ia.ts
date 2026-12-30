@@ -5,7 +5,7 @@
 
 import { vizinhosDe } from './vizinhanca';
 import { concluirApoio, tentarApoio } from './ia-apoio';
-import { avaliarFormacao, controla, controleOcupado, escolherGolpe, manobrar, reconheceu } from './ia-veterana';
+import { avaliarFormacao, controla, controleOcupado, escolherGolpe, fecharLinha, manobrar, reconheceu } from './ia-veterana';
 import { moralDaEspecie, NIVEL, revisarGuarda, veterano } from './criaturas/postura';
 import { pensarArvore } from './arvores-vivas';
 import { presetDe } from './criaturas/terreno';
@@ -338,7 +338,11 @@ function tentarDetectar(
   const segundos = hesitacaoComTeto(sortearHesitacaoS(ia.rng, alvo.atributos.carisma, ctx.balance.combate.carismaNeutro, preset.hesitacaoS, ctx.balance.ia) * fatoresDoMundo(estado, ctx).hesitacao, ctx.balance.ia);
   mudarModo(ia, 'hesitando', estado.tick);
   ia.alvoId = alvo.id;
-  ia.hesitacaoAteTick = estado.tick + ticksDe(segundos * 1000);
+  // Preserva o sorteio e a influência do carisma. A experiência encurta a reação.
+  const regra = ctx.balance.veteranos.reacao;
+  const treino = veterano(ctx,e) && (alvo.bolsa || alvo.invocacao) ? Math.min(1,(e.nivel - 20) / regra.rampaNiveis) : 0;
+  const prontidao = preset.apoio || e.arquetipo === 'boss' ? regra.reducaoEspecial : regra.reducaoComum;
+  ia.hesitacaoAteTick = estado.tick + ticksDe(segundos * 1000 * (1 - treino * prontidao));
   saida.push({ t: 'iaNotou', tick: estado.tick, id: e.id, alvoId: alvo.id, hesitacaoAteTick: ia.hesitacaoAteTick });
   return true;
 }
@@ -355,6 +359,8 @@ function hesitar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: Es
     voltarAPatrulhar(estado, e, ia);
     return;
   }
+  // Um tick depois da detecção, os vizinhos também já receberam EstadoIa.
+  if (estado.tick === ia.modoDesdeTick + 1) fecharLinha(estado,ctx,e,alvo);
   if (ultimaInteracao(e, alvo) >= ia.modoDesdeTick) {
     comecarPerseguicao(estado, ctx, e, ia, alvo.id, saida);
     return;
@@ -487,14 +493,19 @@ function perseguir(
     }
   }
 
+  if (!escondido && estado.tick === ia.modoDesdeTick + 1) fecharLinha(estado,ctx,e,alvo);
   if (preset.apoio && !escondido && (alvo.bolsa || alvo.invocacao)
     && tentarApoio(estado, ctx, e, ia, preset.apoio, alvo, saida)) return;
 
   // Marco 25 (25/10/2026, D-100): a tática da dificuldade (entities/ia-tatica.ts).
   const experiente = !escondido && veterano(ctx, e) && !!(alvo.bolsa || alvo.invocacao);
   const perfilBase = perfilDaIa(estado, ctx);
-  const perfil = experiente && reconheceu(ia, estado.tick) && alvo.acao?.habilidadeId === ia.golpeVisto
-    ? { ...perfilBase, esquivaAvisoPct: Math.min(95, perfilBase.esquivaAvisoPct + 30) } : perfilBase;
+  const repetiu = experiente && reconheceu(ia, estado.tick) && alvo.acao?.habilidadeId === ia.golpeVisto;
+  const reacao = ctx.balance.veteranos.reacao;
+  const alerta = experiente && e.nivel >= NIVEL.cooperacao && alvo.acao && e.arquetipo !== 'boss'
+    ? Math.min(reacao.esquivaMaxPct, (e.nivel - 30) * reacao.esquivaPorNivelPct) : 0;
+  const perfil = repetiu || alerta
+    ? { ...perfilBase, esquivaAvisoPct: Math.min(95, perfilBase.esquivaAvisoPct + alerta + (repetiu ? 30 : 0)) } : perfilBase;
   const fixo = experiente && e.efeitos.some(f => f.tipo === 'desafiado' && f.ateTick > estado.tick);
   const prioridade = experiente ? avaliarFormacao(estado, ctx, e, ia, alvo) : null;
   const maisFerido = prioridade ?? (!fixo && perfil.focoFracoPct > 0 && (ia.focoAte ?? 0) <= estado.tick ? alvoMaisFerido(estado, ctx, e, alvo, preset.deteccao, perfil) : null);

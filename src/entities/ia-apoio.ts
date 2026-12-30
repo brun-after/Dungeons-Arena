@@ -112,7 +112,7 @@ export function concluirApoio(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   if (e.criatura) e.criatura.canal = null;
   if (!a || !validos || t !== canal.fim) return false;
   const origem = { id: e.id, x: e.x, y: e.y };
-  const grau = ritmoDeApoio(e.nivel).grau;
+  const grau = ritmoDeApoio(e.nivel,ctx.balance.veteranos.apoio).grau;
   if (canal.elemento) {
     (a.criatura ??= {}).encanto = {
       fonte: e.id, elemento: canal.elemento, ate: t + ticksDe(4800), pct: Math.round(18 + 12 * grau),
@@ -147,6 +147,8 @@ function reposicionar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a
       if (distancia > alcance || !tiroLivre(estado, ctx, p, celulaOcupada(a), e)) continue;
       valor += 1 + (a.hp < a.hpMax ? 1 : 0);
       if (grau >= 0.3 && distancia <= 1) valor -= 2;
+      if (grau >= 0.4 && ctx.conteudo.presets.get(a.preset)?.apoio && distancia < 3) valor -= 3;
+      if (grau >= 0.4 && (a.criatura?.guardaAte ?? 0) > estado.tick && chebyshev(a,alvo) < d && distancia <= 4) valor += 3;
       if (grau >= 0.5 && chebyshev(a, alvo) < d && distancia <= 4) valor += 1;
     }
     if (valor > nota) { nota = valor; melhor = p; }
@@ -159,7 +161,7 @@ export function tentarApoio(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
   const t = estado.tick;
   if (!apto(e) || e.acao || emPasso(e) || t < (ia.analisarEm ?? 0) || ocupado(e, t)
     || (ctx.modo.id !== 'mundo' && ctx.modo.id !== 'campanha')) return false;
-  const ritmo = ritmoDeApoio(e.nivel);
+  const ritmo = ritmoDeApoio(e.nivel,ctx.balance.veteranos.apoio);
   ia.analisarEm = t + ticksDe(ritmo.pensar);
   const aliados = vizinhosDe(estado, e.x, e.y, alcance + 1).filter(a =>
     chebyshev(e, a) <= alcance + 1 && companheiro(ctx, e, a, t));
@@ -174,6 +176,14 @@ export function tentarApoio(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
       ia.proximoAtaqueTick = Math.max(ia.proximoAtaqueTick, fim + ticksDe(400));
       return true;
     }
+  }
+  // Guardar a ação nos primeiros 950 ms de perseguição. Antes, um ataque
+  // básico ou um passo podia ocupar toda a janela para salvar um aliado.
+  if (e.nivel >= 41 && papel !== 'agoureiro' && t >= (ia.apoioEm ?? 0)
+    && t - ia.modoDesdeTick < ticksDe(ctx.balance.veteranos.apoio.reservaMs) && aliados.some(a => visivel(estado,ctx,e,a))) {
+    ia.analisarEm = Math.min(ia.analisarEm,t + ticksDe(ctx.balance.veteranos.apoio.reavaliarMs));
+    ia.proximoAtaqueTick = Math.max(ia.proximoAtaqueTick,ia.analisarEm);
+    if (!emPerigo(estado,ctx,e,e.x,e.y) && chebyshev(e,alvo) >= 3) return true;
   }
   if (t < (ia.reposicionarEm ?? 0)) return false;
   ia.reposicionarEm = t + ticksDe(ritmo.manobra);
