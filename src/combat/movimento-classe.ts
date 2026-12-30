@@ -60,6 +60,11 @@ export function movimentosLiberados(ctx: ContextoSimulacao, e: Entidade): Movime
 export function alcanceNoNivel(p: ParametrosMovimento, nivel: number): number {
   return p.alcance + Math.floor(Math.floor(Math.min(100, Math.max(1, nivel)) / 10) * p.crescimento);
 }
+export function distanciasDoAcelerar(ctx: ContextoSimulacao, nivel: number) {
+  const b = ctx.balance.movimentoClasse.acelerar;
+  const passo = Math.floor(nivel / Math.max(1, b.aproximaPorNiveis));
+  return { perto: Math.max(0, b.distanciaMin - passo), longe: b.distanciaMax + passo };
+}
 
 export function movimentoAtivo(ctx: ContextoSimulacao, e: Entidade): MovimentoDaClasse | null {
   const liberados = movimentosLiberados(ctx, e);
@@ -307,7 +312,6 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
     saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio', ...(ponta && { ponta }) });
   };
   const r = rumoDoMovimento(e, dx, dy, alvo);
-  const b = ctx.balance.movimentoClasse;
   // Marco 60 (05/12/2026, D-215): os movimentos do Alquimista (combat/movimento-alquimista.ts).
   const ferramentas = { gastar: () => gastarCarga(estado, ctx, e, m, p), recusar, iniciar, destino: noAlcance(e, alvo ?? aFrente(e, r, alcance), alcance), mira: alvo ?? null, rumo: r };
   if (TIPOS_ALQUIMICOS.includes(m.tipo)) { usarMovimentoAlquimico(estado, ctx, e, m, p, alcance, ferramentas, saida); return; }
@@ -431,9 +435,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       // D-170: o círculo vai à frente do Mago, entre a distância mínima e a máxima (5 e 7 células no começo); a cada
       // `aproximaPorNiveis`, a mínima cai 1 e a máxima sobe 1, até ele conjurar nos próprios pés. Sem ponto mirado, a
       // mínima; perto de uma parede, recua.
-      const passo = Math.floor(e.nivel / Math.max(1, b.acelerar.aproximaPorNiveis));
-      const perto = Math.max(0, b.acelerar.distanciaMin - passo);
-      const longe = b.acelerar.distanciaMax + passo;
+      const { perto, longe } = distanciasDoAcelerar(ctx, e.nivel);
       const pedida = alvo ? Math.hypot(alvo.x - e.px, alvo.y - e.py) : perto;
       let centro: Celula | null = null;
       for (let k = Math.round(Math.min(longe, Math.max(perto, pedida))); k >= 0 && !centro; k--) {

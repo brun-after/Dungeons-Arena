@@ -22,7 +22,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { DT_MS } from '../core/loop';
 import { podePossuir } from '../combat/posse';
-import { alcanceNoNivel, movimentosDosBotoes, parametros, servoPerto, type MovimentoDaClasse } from '../combat/movimento-classe';
+import { alcanceNoNivel, distanciasDoAcelerar, movimentosDosBotoes, parametros, servoPerto, type MovimentoDaClasse } from '../combat/movimento-classe';
 import { acaoDoPosto } from '../combat/posto-dos-mortos';
 import type { Entidade } from '../entities/entidade';
 import { t } from '../i18n';
@@ -50,6 +50,7 @@ export interface OpcoesMovimentoToque {
 export interface MovimentoToque {
   /** Botões de movimento da classe em ordem de prioridade. */
   botoes: HTMLElement;
+  alcanceDoBotao: (botao: HTMLButtonElement) => number;
   /** Os botões 0, 1 e 2 (Shift, V e X por padrão; D-187: as teclas das Configurações). */
   doTeclado: (rumo: Rumo, botao: number) => undefined | (() => void);
   soltarCorda: () => void;
@@ -393,6 +394,15 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
 
   return {
     botoes: caixa, atualizar, soltarCorda,
+    alcanceDoBotao: botao => {
+      const i = botoes.findIndex(b => b.botao === botao);
+      const eu = o.jogador();
+      const m = i >= 0 && doBotao(i);
+      if (!eu || !m || eu.posseId || seletorAte > o.estado().tick || saltoDaMaquina(eu, i, o.estado().tick)
+        || comandoDeMovimento(o.estado(), eu, i) || posto(m, eu) === 'trocar') return 0;
+      if (m.tipo === 'acelerar') return distanciasDoAcelerar(o.ctx, eu.nivel).longe;
+      return alcanceNoNivel(parametros(m, eu.nivel), eu.nivel);
+    },
     doTeclado: (r, i) => {
       rumo = r;
       if (escolher(i) || saltou(i, r)) return;
