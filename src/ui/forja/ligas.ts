@@ -10,7 +10,7 @@ import { acao, elemento as el } from '../menu-acessivel';
 
 const escolhas = new WeakMap<object, string[]>();
 
-export function experimentar(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emitir: (c: Comando) => void, selecao: object, estacao: number, base: string | null) {
+export function experimentar(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emitir: (c: Comando) => void, selecao: object, estacao: number | null, base: string | null) {
   const mesa = el('details','apoio-menu');
   mesa.append(el('summary','','Experimentar uma liga'));
   const selecoes = escolhas.get(selecao) ?? [];
@@ -59,7 +59,7 @@ export function experimentar(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao,
     const p = obras.get(r.id);
     if (!p) return;
     resposta.append(el('h4','',(lembrada(b,r.id) ? 'Receita conhecida · ' : 'Descoberta possível · ') + p.nome), el('p','',p.efeito));
-    if (p.estacao && p.estacao !== estacao) { resposta.append('Procure a estação ' + String(p.estacao) + ' no catálogo.'); return; }
+    if (estacao !== null && p.estacao && p.estacao !== estacao) { resposta.append('Procure a estação ' + String(p.estacao) + ' no catálogo.'); return; }
     const pedido = { obra: r.id, base, manual: true as const, tecnica: [liga.value, material.value, passos].join('.') };
     const planoAtual = plano(b,ctx,pedido);
     if (!planoAtual) {

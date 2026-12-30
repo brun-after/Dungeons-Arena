@@ -279,7 +279,7 @@ export class PalcoVivo implements PalcoDosVivos {
    */
   private retratoEmCache: { chave: string; ator: NoAtlas } | null = null;
 
-  async retrato(p: PedidoVivo, largura: number, altura: number, giro = -0.42, saida = document.createElement('canvas')): Promise<HTMLCanvasElement | null> {
+  private async baseDoRetrato(p: PedidoVivo) {
     let base = this.elenco.base(p.modelo);
     for (let i = 0; !base && i < 600 && this.elenco.carregando(p.modelo) && !this.destruido; i++) {
       await new Promise((r) => setTimeout(r, 50));
@@ -289,6 +289,32 @@ export class PalcoVivo implements PalcoDosVivos {
     await Promise.all(Object.values(p.desenhos ?? {}).map(async id => { await this.elenco.estampas.ilustracao(id)?.pronta; }));
     if (p.pecas.corpo) await this.elenco.estampas.couraca(p.pecas.corpo.split('.')[1] ?? '')?.pronta;
     if (!base || this.destruido) return null;
+    return base;
+  }
+
+  /** Usa o contexto dos retratos e um esqueleto independente, sem alterar o retrato em cache. */
+  async atorDeOficina(p: PedidoVivo) {
+    const base = await this.baseDoRetrato(p);
+    if (!base) return null;
+    const ator = this.elenco.novoAtor(base);
+    ator.raiz.removeFromParent();
+    this.elenco.vestir(ator, p);
+    const repouso = base.clipes.get('Idle_Loop');
+    if (repouso) ator.mixer.clipAction(repouso).play();
+    return {
+      ator, renderer: this.renderer, ambiente: this.cena.environment,
+      posar: () => {
+        if (repouso) ator.mixer.setTime(p.tempoMs/1000);
+        else this.elenco.posar(ator,p);
+        ator.guia?.(p, performance.now(), 0);
+      },
+      destruir: () => { this.elenco.soltar(ator); },
+    };
+  }
+
+  async retrato(p: PedidoVivo, largura: number, altura: number, giro = -0.42, saida = document.createElement('canvas')): Promise<HTMLCanvasElement | null> {
+    const base = await this.baseDoRetrato(p);
+    if (!base) return null;
     const chave = JSON.stringify(p);
     if (this.retratoEmCache?.chave !== chave) {
       this.liberarRetrato();

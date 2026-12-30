@@ -175,7 +175,7 @@ export class Passagens3d {
   }
 
   /** 23/12/2026 (D-231): quem se desconecta. Os grãos partem da silhueta e se perdem no alto (movimento/desconexao.ts). */
-  desfazer(v: TravessiaVisual, escala: number) {
+  desfazer(v: Pick<TravessiaVisual, 'x' | 'y' | 't' | 'reduzido'>, escala: number) {
     const base = this.altura(v.x, v.y);
     const n = v.reduzido ? 38 : 150;
     for (let i = 0; i < n; i++) {

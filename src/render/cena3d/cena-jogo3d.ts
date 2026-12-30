@@ -125,7 +125,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const lente = new Lente3d();
   lente.preparar(palco.renderer);
   const portais = new Portais3d(palco.cena, altura);
-  const vivos = new Vivos3d(palco.renderer, palco.cena, palco.camera, altura, o.sombras);
+  const vivos = new Vivos3d(palco.renderer, palco.cena, palco.camera, altura, o.sombras, o.reduzido);
   const retorta = new Retorta3d(palco.cena, altura, e => vivos.pes(e.id));
   // 26/12/2026 (D-251): a mira, os tiros e a aura das armas do Arqueiro.
   const arqueiro = new Arqueiro3d(palco.cena, altura, o.ctx, id => vivos.pes(id), (id, esquerda) => vivos.armaNaMao(id, esquerda));

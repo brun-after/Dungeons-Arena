@@ -1,3 +1,4 @@
+import { MesasNoMundo } from '../oficina/mundo';
 // Os personagens vivos na cena 3D do jogo (10/12/2026, D-221). A camada das entidades (render/sprites.ts) continua
 // montando a pose de cada um (o golpe com a carga e a volta, o saque, o voo, a montaria) e pede o quadro ao palco dos
 // vivos; aqui o pedido não vai para a vaga do atlas: o ator do elenco (vivos/elenco-vivo.ts) fica no lugar dele no
@@ -112,6 +113,7 @@ export class Vivos3d implements PalcoDosVivos {
   private estreando = false;
   private amostra?: THREE.Group;
   private escuro = 0;
+  private readonly bancadas: MesasNoMundo;
 
   /** `altura(x, y)`: o chão em unidades no ponto (células, o centro da célula é o inteiro + 0,5). */
   constructor(
@@ -120,9 +122,11 @@ export class Vivos3d implements PalcoDosVivos {
     private readonly camera: THREE.Camera,
     private readonly altura: (x: number, y: number) => number,
     private readonly sombras: boolean,
+    private readonly reduzido?: (() => boolean) | undefined,
   ) {
     this.astrais = new AnimaisAstrais(cena);
     this.passagens = new Passagens3d(cena, altura);
+    this.bancadas = new MesasNoMundo(cena, altura, this.passagens);
     this.artifice = new Tecnomagia3d(cena, camera, altura);
     this.vultos = new Vultos3d(cena);
     this.fila = new FilaDeProgramas(renderer, camera, cena);
@@ -680,6 +684,7 @@ export class Vivos3d implements PalcoDosVivos {
     for (const q of this.esperas.values()) q.distancia = Infinity;
     this.artifice.quadro(estado, this.fila.ritmo.fluindo);
     this.astrais.finalizarPedidos();
+    this.bancadas.quadro(estado, agora, this.reduzido?.() ?? false);
     this.passagens.finalizarPedidos();
     for (const [id, a] of this.atores) {
       a.semPedido++;
@@ -732,6 +737,7 @@ export class Vivos3d implements PalcoDosVivos {
     this.vultos.destruir();
     this.astrais.destruir();
     this.artifice.destruir();
+    this.bancadas.destruir();
     this.passagens.destruir();
     this.fumaca.destruir();
     this.rastros.destruir();

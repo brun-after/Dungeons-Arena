@@ -88,11 +88,12 @@ const raridades: Record<string, string> = { comum: 'Comum', incomum: 'Incomum', 
 const alvos: Record<string, string> = { proprio: 'Uso próprio', aliados: 'Aliados', hostil: 'Inimigo' };
 
 export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade | undefined, bus: Barramento<EventosDaSimulacao> | undefined, atualizar: () => void) {
-  type Aba = 'Magias' | 'Poções' | 'Portais';
+  type Aba = import('../progression/bancadas').Oficio | 'Portais';
   const podePreparar = ctx.modo.comandosDeRede.includes('prepararPocao');
   const experimentar = mesaDePocoes();
+  const lotes = new Map<string, number>();
   let aba: Aba | null = null;
-  const escolher = () => { aba = null; retorno = null; quantidade = 1; filtro = ''; mostrar = ''; };
+  const escolher = () => { aba = null; retorno = null; };
   let quantidade = 1;
   let filtro = '';
   let mostrar: '' | 'estoque' | 'preparo' = '';
@@ -127,12 +128,14 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     const objetivos = [
       ['Magias','Habilidade','estrela','Combine habilidades e até três materiais. Confira a chance antes de transmutar.'],
       ['Poções','Poção','pocao','Escolha uma receita, veja o que falta e use um frasco pronto.'],
+      ['Forja','Forja','martelo','Fabrique equipamentos, use moldes e grave inscrições.'],
       ['Portais','Portal','teleporte','Junte fragmentos e abra um caminho para uma região descoberta.'],
     ] as const;
     if (!aba) {
       barra.classList.add('escolher-resultado');
       barra.append(el('h3','', 'O que você quer criar?'));
       for (const [id, titulo, simbolo, descricao] of objetivos) {
+        if (id === 'Forja' && !ctx.modo.comandosDeRede.includes('forjar')) continue;
         if (id === 'Portais' && ctx.modo.id !== 'mundo') continue;
         const b = botao('', () => { aba = id; voltarAoTopo(); atualizar(); });
         b.setAttribute('aria-label',titulo);
@@ -162,7 +165,8 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
       msg.textContent = 'Na arena, use as poções da mochila. Prepare novas poções na campanha.';
     } else if (aba === 'Magias' && !ctx.modo.comandosDeRede.includes('fundir')) {
       msg.textContent = 'Na arena, você pode simular combinações. Faça a transmutação na campanha.';
-    } else msg.textContent = aba === 'Portais' ? 'Combine fragmentos fora de combate.' : aba === 'Poções' ? 'Prepare fora de combate. Encontre novas receitas no loot.' : 'Combine magias e confira a chance antes de transmutar.';
+    } else if (aba === 'Forja') msg.textContent = 'Escolha uma peça ou um projeto. Trabalhe fora de combate.';
+    else msg.textContent = aba === 'Portais' ? 'Combine fragmentos fora de combate.' : aba === 'Poções' ? 'Prepare fora de combate. Encontre novas receitas no loot.' : 'Combine magias e confira a chance antes de transmutar.';
     barra.append(msg);
     return aba;
   }
@@ -227,7 +231,8 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
         const max = Math.min(oficios.loteMax, ...r.ingredientes.map(i => Math.floor((quantidades.get(i.id) ?? 0) / i.qtd)));
         const dose = el('input', 'lote-pocoes');
         dose.type = 'number';
-        dose.min = dose.value = '1';
+        dose.min = '1';
+        dose.value = String(Math.max(1, Math.min(max, lotes.get(r.itemId) ?? 1)));
         dose.max = String(max);
         dose.setAttribute('aria-label', 'Quantidade de ' + item.nome);
         const b = botao(!podePreparar ? 'Preparo indisponível' : pode ? 'Preparar ×1' : 'Faltam ingredientes', () => {
@@ -243,6 +248,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
           const atualizar = () => {
             const n = dose.valueAsNumber;
             b.disabled = !Number.isInteger(n) || n < 1 || n > max;
+            if (!b.disabled) lotes.set(r.itemId, n);
             b.textContent = b.disabled ? 'Ajustar quantidade' : 'Preparar ×' + String(n);
             resumo.textContent = b.disabled ? 'Escolha de 1 a ' + String(max) :
               r.ingredientes.map(i => String(n * i.qtd) + ' ' + (ctx.conteudo.itens.get(i.id)?.nome ?? i.id)).join(' + ') +
@@ -308,8 +314,6 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
 
   function abrirPocoes() {
     aba = 'Poções';
-    mostrar = '';
-    filtro = '';
   }
-  return { escolher, abrirMistura: () => { aba = 'Magias'; retorno = null; }, cabecalho, portais, listar, acompanhar, abrirPocoes, emPocoes: () => aba === 'Poções', limpar: () => { retorno = null; tentativa = null; } };
+  return { escolher, objetivo: () => aba, abrirForja: () => { aba = 'Forja'; retorno = null; }, abrirMistura: () => { aba = 'Magias'; retorno = null; }, cabecalho, portais, listar, acompanhar, abrirPocoes, emPocoes: () => aba === 'Poções', limpar: () => { retorno = null; tentativa = null; } };
 }

@@ -1,0 +1,64 @@
+dialog.modal.mochila[open][data-oficio] {
+  display: grid;
+  grid-template: auto minmax(0,1fr) / minmax(0, 38fr) minmax(0, 62fr);
+  width: min(1540px, 97vw);
+  height: 94dvh;
+  max-width: var(--largura-util,97vw);
+  max-height: var(--altura-util,94dvh);
+  overflow: hidden;
+}
+dialog.modal.mochila[data-oficio] > .modal-topo { grid-column: 1/-1 }
+dialog.modal.mochila[data-oficio] > .modal-corpo {
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  animation: painel-oficio .5s ease-out both;
+}
+.oficina {
+  margin: 0;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid #41625c;
+  background: radial-gradient(ellipse at 49% 47%,#466560 0,#213e3f 32%,#0a181d 74%),
+    #0a181d;
+}
+[data-oficio="Forja"] .oficina { background: radial-gradient(ellipse at 48% 53%,#874427,#332323 45%,#11181d 78%) }
+.oficina::before {
+  content: "";
+  position: absolute;
+  inset: 56% 4% 5%;
+  background: radial-gradient(ellipse,#050e12b3,transparent 68%);
+}
+.oficina canvas { position: absolute; width:100%; height:100%; inset:0; pointer-events:none }
+.oficina figcaption {
+  position:absolute;
+  inset:auto 6% 6%;
+  font: 1.35em Georgia, serif;
+  color:#f8db96;
+  letter-spacing:.04em;
+  text-align:center;
+  text-shadow:0 2px 6px #000;
+}
+.oficina figcaption::before,.oficina figcaption::after { content:"✧"; padding:0 .55em }
+dialog.modal.mochila[data-oficio] .conteudo-alquimia { min-width:0; padding:12px }
+dialog.modal.mochila[data-oficio] .oficios-filo { grid-template-columns: repeat(auto-fit,minmax(min(238px,100%),1fr)) }
+dialog.modal.mochila[data-oficio] .forja-loja .textos-item { min-width:0; display:grid; flex:1 }
+dialog.modal.mochila[data-oficio] .forja-loja .icone { flex:none; width:34px; height:34px }
+dialog.modal.mochila[data-oficio] .mesa-forja { max-width:100% }
+dialog.modal.mochila[data-oficio] .palco-forja canvas { max-width:100%; height:auto!important }
+@keyframes painel-oficio { from { opacity:0; transform:translateX(42px) } to { opacity:1; transform:none } }
+dialog.modal.mochila[data-oficio].oficina-quieta > .modal-corpo { animation:none }
+@media(prefers-reduced-motion: reduce) {
+  dialog.modal.mochila[data-oficio] > .modal-corpo { animation:none }
+}
+@media(max-width:720px) and (orientation:portrait) {
+  dialog.modal.mochila[open][data-oficio] { grid-template: auto minmax(128px,29dvh) minmax(0,1fr) / minmax(0,1fr) }
+  .oficina { border-right:none; border-bottom:1px solid #41625c }
+  .oficina figcaption { display:none }
+}
+@media(max-height:540px) {
+  dialog.modal.mochila[open][data-oficio] { grid-template: auto minmax(0,1fr) / minmax(0,32fr) minmax(0,68fr) }
+  .oficina figcaption { display:none }
+}

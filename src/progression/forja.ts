@@ -1,6 +1,6 @@
 // Forja (marco 18, 17/10/2026, D-070): na loja, materiais raros viram itens (5 fragmentos de eco = Anel do eco) e uma
 // peça Lendária sobe para a Última forma (com fragmentos e ouro). É a única porta da Última fora das missões e das
-// origens raras. Receitas em data/forja.json; o comando `forjar` só vale com a loja aberta.
+// origens raras. Receitas em data/forja.json; a mesa portátil também atende fora da loja.
 // Marco 30 (30/10/2026, D-129): a receita pode ter `oficio` (ferreiro, alquimista): só vale na loja daquele papel no
 // Mundo (o `ref` da loja). A sem ofício é a da campanha, nas lojas sem papel.
 // Marco 38 (08/11/2026, D-142): o grau da receita (I a V, quanto mais alto, mais raros os materiais) e a saída
@@ -16,6 +16,8 @@ import { idItemBase, lerIdItemBase } from './gerar-item-base';
 import { ehElemento, type Elemento } from '../combat/elementos';
 import { fundivel, idFundido } from './fusao-elemental';
 import { guardarItem, recusarItem } from './inventario';
+import { forjaPortatil } from './bancadas';
+import { emCombate } from './buffs';
 import { lojaAberta } from './loja';
 
 export const OFICIOS = ['ferreiro', 'alquimista'] as const;
@@ -89,10 +91,18 @@ function gastar(e: Entidade, itemId: string, qtd: number): void {
 export const receitaDaLoja = (r: ReceitaDeForja, loja: ObjetoNoMundo): boolean => r.oficio === loja.ref;
 
 /** Pode forjar? (null = pode; senão o motivo, o mesmo que a recusa mostra). */
-export function motivoParaNaoForjar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: ReceitaDeForja, invId: string | null): 'loja_fechada' | 'sem_ouro' | 'sem_material' | 'nao_encontrado' | null {
+export const receitaPortatil = (r: ReceitaDeForja, ctx: ContextoSimulacao) => r.oficio === (ctx.modo.id === 'mundo' ? 'ferreiro' : null);
+
+export function motivoParaNaoForjar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: ReceitaDeForja, invId: string | null): 'preparo_em_combate' | 'loja_fechada' | 'sem_ouro' | 'sem_material' | 'nao_encontrado' | null {
   const loja = lojaAberta(estado, e);
-  if (!loja || !e.bolsa) return 'loja_fechada';
-  if (!receitaDaLoja(r, loja)) return 'nao_encontrado';
+  if (!e.bolsa) return 'loja_fechada';
+  if (forjaPortatil(e)) {
+    if (emCombate(estado, ctx, e)) return 'preparo_em_combate';
+    if (!receitaPortatil(r, ctx)) return 'nao_encontrado';
+  } else {
+    if (!loja) return 'loja_fechada';
+    if (!receitaDaLoja(r, loja)) return 'nao_encontrado';
+  }
   if (e.bolsa.ouro < r.ouro) return 'sem_ouro';
   if (r.entrada.some((x) => quantidade(e, x.item) < x.qtd)) return 'sem_material';
   if (r.saida.tipo === 'ascender') {

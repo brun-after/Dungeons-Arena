@@ -90,6 +90,7 @@ import { acordar } from '../progression/descanso';
 import { fecharLoja, interagir, processarInteracoes } from '../world/interacao';
 import { revelarArmadilhas } from '../world/armadilhas-ocultas';
 import { atualizarEstilosDespertos } from '../progression/estilos-despertos';
+import { chamarBancada, conferirBancadas } from '../progression/bancadas';
 import { forjar } from '../progression/forja';
 import { trabalharMetal } from '../progression/bigorna';
 import { engastar, extrair, forjarMolde } from '../progression/moldes';
@@ -236,6 +237,7 @@ export function simular(
   reacoesDasVestes(estado, ctx, saida, inicio);
   processarEnxame(estado, ctx);
   processarSpawner(estado, ctx, saida);
+  conferirBancadas(estado, saida, inicio);
   estado.tick++;
   atualizarVariedade(estado);
 }
@@ -263,6 +265,11 @@ function aplicarComandos(
       if (cmd.janela === undefined || cmd.janela === (dono.interacao?.janela ?? 0)) fecharLoja(estado, ctx, dono, saida);
       continue;
     }
+    if (cmd.t === 'bancada') {
+      chamarBancada(estado, ctx, dono, cmd.oficio);
+      continue;
+    }
+    if (cmd.t === 'fecharMochila') chamarBancada(estado, ctx, dono, null);
     const ator = atorDaPosse(estado, ctx, dono, cmd);
     if (!ator || !vivo(ator) || ator.bonecoAte || ator.quedaPortal) continue;
     if (ator.sono) {

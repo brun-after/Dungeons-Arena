@@ -88,6 +88,7 @@ import { nuvemDoBuild } from '../plataforma/nuvem';
 import type { AcaoDaPausa, OpcaoDificuldade } from './pausa';
 import { criarLoja } from './loja';
 import { mirarPocao } from './pocoes';
+import { Mesas2d } from '../render/oficina/mundo2d';
 import { criarMochila } from './mochila';
 import { DadoD20 } from './dado';
 import { criarGuiaDaMira } from './guia-da-mira';
@@ -410,6 +411,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   let teclado: Teclado | null = null;
   const cancelarControles = () => { cliques.cancelar(); barra.soltar(); teclado?.soltarTudo(); movToque.soltarCorda(); };
   const servico = o.chamarCargueiro ? { chamarCargueiro: o.chamarCargueiro } : {};
+  const mesas2d = c3d ? null : new Mesas2d(palco.entidades);
   const mochila = criarMochila({
     ...servico,
     qualidade: ap.qualidade, reduzido: ap.movimentoReduzido, ...(o.jornada && { jornada: o.jornada }),
@@ -424,9 +426,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     },
   });
   hud.invocacoes.onclick = mochila.invocacoes;
-  // Marco 9A: a loja abre sozinha com a janela da simulação; a mochila fecha para dar lugar a ela.
   const loja = criarLoja({
-    ...servico,
+    ...servico, abrirForja: mochila.abrirForja,
     ctx,
     estado: o.estado,
     jogador,
@@ -707,6 +708,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       visao.esmaecer(grupo?.[0] ? q.posicao(grupo[0]) : j ? posicaoVisual : null, grupo ? 10000 : dtMs);
       c3d?.cena.destrocos.iniciar();
       objetos.desenhar(estado, q.agoraMs, reduzido, vista, ctx.modo.vilasFechadas ? ctx.fase.refugios?.filter((r) => ctx.modo.vilasFechadas?.includes(r.regiao ?? '') ?? false) : undefined);
+      mesas2d?.quadro(estado, projecao(), q.agoraMs, reduzido);
       sprites.desenhar(estado, ctx, posicaoDosCorpos, q.alpha, q.agoraMs, q.aoRemover);
       ap.combos.desenhar(estado, q.agoraMs, q.alpha, c3d?.cena.destrocos, ctx);
       const g0 = performance.now(); palco.renderizar();
