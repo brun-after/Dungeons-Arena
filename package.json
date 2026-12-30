@@ -21,6 +21,8 @@
     "fonte": "tsx tools/fonte/gerar.ts src/assets/fontes/runas-de-filo.otf",
     "balancear:hordas": "tsx tools/balanceamento/medir-hordas.ts",
     "balancear:vias": "tsx tools/balanceamento/medir-vias.ts",
+    "balancear:builds": "tsx tools/balanceamento/builds/medir.ts",
+    "balancear:relatorio-builds": "tsx tools/balanceamento/builds/relatorio.ts",
     "balancear:diagnostico": "tsx tools/balanceamento/balancear.ts --diagnostico",
     "balancear:completo": "npm run balancear && npm run balancear:diagnostico",
     "bench": "npm run build && tsx tools/bench/bench.ts",

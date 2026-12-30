@@ -55,14 +55,14 @@ export class BotDeEstilo implements Robo {
   private estilo: Estilo | null = null;
   private ultimoCaminho = -Infinity;
 
-  constructor(readonly id: string) {}
+  constructor(readonly id: string, private readonly preferir?: (e: Entidade) => boolean) {}
 
   agir(estado: EstadoJogo, ctx: ContextoSimulacao): Comando[] {
     if (estado.tick % DECIDE_A_CADA_TICKS !== 0) return [];
     const eu = buscarEntidade(estado, this.id);
     if (!eu || !vivo(eu)) return [];
     this.estilo ??= criarEstilo(eu.bolsa?.classeId ?? eu.classeId ?? '');
-    const v = new Visao(estado, ctx, eu);
+    const v = new Visao(estado, ctx, eu, this.preferir);
     if (v.hostis.length === 0) {
       const segura = this.estilo.segurar?.(v);
       return segura ? [segura] : [];

@@ -38,9 +38,10 @@ export class EstiloNecromante implements Estilo {
     if (!v.maoLivre) return null;
     const ultimate = v.ultimateNaHorda();
     if (ultimate) return ultimate;
-    const seta = v.pronta(SETA);
+    const temSeta = v.eu.habilidades.includes(SETA);
+    const seta = temSeta ? v.pronta(SETA) : null;
     if (seta?.mira) return v.usar(seta);
-    const custoDaSeta = v.custo(SETA);
+    const custoDaSeta = temSeta ? v.custo(SETA) : 0;
     const s = melhorSkill(v.ofensivas(0, (id) => id === SETA).filter((p) => p.custo + custoDaSeta <= v.eu.mana || (p.mira?.acertos ?? 0) >= VALE_A_MANA));
     return suporte(v) ?? (s ? v.usar(s) : null);
   }

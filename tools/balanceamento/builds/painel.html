@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builds de combate · Dungeons Arena</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--fundo:#101820;--tinta:#f8f1de;--traco:#31424e;--apaga:#b2c2ca;--ouro:#ffcf85}
+body{margin:auto;max-width:1200px;padding:32px 24px 60px;background:var(--fundo);color:var(--tinta);font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2{font:600 34px Georgia,serif;margin:.25em 0}h2{font-size:26px}
+small,label,p{color:var(--apaga)}p{margin:6px 0 14px;max-width:95ch}
+header,section{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid var(--traco);padding-bottom:16px;margin-bottom:18px}
+header small{color:var(--ouro);font-weight:700;letter-spacing:.17em}
+select,button{font:inherit;color:var(--tinta);border:1px solid var(--traco);background:#1c2b36;border-radius:7px;cursor:pointer;padding:9px}
+select{display:block;max-width:100%;margin-top:4px}button{background:none;border:0;text-align:left;padding:8px 0;width:100%;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6d858f}
+table{width:100%;border-spacing:0;table-layout:fixed;margin:10px 0 15px}
+td,th{text-align:left;padding:7px 14px;border-bottom:1px solid var(--traco)}
+tr[aria-selected=true]{background:#253642}tr:hover{background:#1c2b36}
+th:first-child{width:19%}th{font-size:14px}
+td strong{font-weight:620}td small{margin-left:9px}
+tbody tr{cursor:pointer}tfoot{color:var(--ouro)}
+.b{--tom:#9ccce7}.e{--tom:#7de1bd}.o{--tom:#ffcb7e}
+th:not(:first-child),h3{color:var(--tom)}
+meter{display:block;width:100%;height:5px;margin-top:5px;appearance:none;background:#30404b;border:0;border-radius:2px}
+meter::-webkit-meter-bar{background:#30404b;border:0}meter::-webkit-meter-optimum-value{background:var(--tom)}meter::-moz-meter-bar{background:var(--tom)}
+section{margin-top:26px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+article{background:#182632;border:1px solid var(--traco);border-top:3px solid var(--tom);border-radius:9px;padding:18px}
+h3{margin:0;font-size:19px}h4{margin:16px 0 6px;color:var(--tom);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+article small{display:block;font-size:13px}article div{margin-top:7px}
+summary{color:var(--ouro);cursor:pointer}details{padding-top:12px;border-top:1px solid var(--traco)}
+@media(max-width:740px){body{padding:18px 10px;font-size:14px}h1{font-size:28px}td,th{padding:6px 4px;font-size:12px}th:first-child{width:24%}td small{margin:0;display:block}main{grid-template-columns:1fr}button{padding:7px 0}th{overflow-wrap:anywhere}}
+</style>
+<header><div><small>DUNGEONS ARENA · PVE</small><h1>Builds de combate</h1><span id="amostra"></span></div>
+<label>Encontro<select id="cenario"><option value="">Todos os encontros</option></select></label></header>
+<p>Cada célula mostra vitórias por tentativas e a duração mediana das vitórias. Selecione uma classe para comparar as fichas.</p>
+<table><thead><tr><th>Classe</th><th class="b">Básica</th><th class="e">Especializada</th><th class="o">Otimizada</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+<section><h2 id="titulo"></h2><label>Nível da ficha<select id="nivel"><option>30</option><option>40</option><option>60</option></select></label></section>
+<p id="legenda"></p><main></main>
+<details><summary>Como interpretar as três builds</summary>
+<p>As três usam o mesmo robô e equipamento equivalente. A básica usa as habilidades iniciais e as primeiras evoluções. A especializada preserva a barra e testa cinco distribuições de atributos com passivas, evoluções e runas. A otimizada também testa todos os pares de exclusivas e variações de habilidades comuns.</p>
+<p>A busca prioriza vitórias, preservação da vida e tempo. A otimizada pode repetir outra ficha se essa vencer a seleção. As lutas exibidas usam sementes separadas. Cada encontro tem só seis repetições por perfil e classe. Os resultados não medem o desempenho de jogadores humanos.</p>
+<p>Os atributos são valores base antes de equipamento. Os movimentos e as técnicas indicam ativações observadas em combate. As formações de Hiemália têm os mesmos inimigos, com duas prioridades de alvo.</p>
+</details>
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+const $=s=>document.querySelector(s)
+const {classes,cenarios,perfis,fichas,nomes}=JSON.parse($('#dados').textContent)
+const lista=Object.keys(perfis), todos=fichas.flatMap(f=>f.lutas.map(l=>({...l,perfil:f.perfil})))
+const tempo=a=>{
+ const ts=a.filter(l=>l.resultado==='vitoria').map(l=>l.tempo).sort((x,y)=>x-y)
+ return ts.length?((ts[ts.length>>1]+ts[(ts.length-1)>>1])/2).toFixed(2).replace('.',',')+' s':'—'
+}
+function criar(p,t,s,classe){
+ const e=document.createElement(t)
+ if(s!==undefined)e.textContent=s
+ if(classe)e.className=classe
+ p.append(e)
+ return e
+}
+let classe=Object.keys(classes)[0]
+const cenario=$('#cenario'),nivel=$('#nivel')
+for(const [id,n] of Object.entries(cenarios))criar(cenario,'option',n).value=id
+$('#amostra').textContent=todos.length+' lutas de validação · 7 classes · 3 perfis'
+function linha(p,cl,a){
+ const tr=criar(p,'tr'),td=criar(tr,'td')
+ if(cl){
+  tr.setAttribute('aria-selected',cl===classe)
+  criar(td,'button',classes[cl]).type='button'
+  tr.onclick=()=>{classe=cl;for(const r of p.rows)r.setAttribute('aria-selected',r===tr);detalhar()}
+ }else td.textContent='Total'
+ for(const k of lista){
+  const l=a.filter(x=>x.perfil===k),v=l.filter(x=>x.resultado==='vitoria').length
+  const cel=criar(tr,'td',undefined,k[0])
+  criar(cel,'strong',v+'/'+l.length)
+  criar(cel,'small',tempo(l))
+  const m=criar(cel,'meter');m.max=l.length;m.value=v;m.setAttribute('aria-label','Vitórias')
+ }
+}
+function atualizar(){
+ const a=todos.filter(l=>!cenario.value||l.encontro===cenario.value)
+ nivel.disabled=!!cenario.value
+ if(cenario.value)nivel.value=a[0].nivel
+ $('tbody').replaceChildren();$('tfoot').replaceChildren()
+ for(const cl of Object.keys(classes))linha($('tbody'),cl,a.filter(l=>l.classe===cl))
+ linha($('tfoot'),null,a);detalhar()
+}
+function detalhar(){
+ const n=Number(nivel.value),main=$('main')
+ main.replaceChildren()
+ $('#titulo').textContent=classes[classe]+' · nível '+n
+ const defs=fichas.filter(v=>v.ficha.classe===classe&&v.ficha.nivel===n)
+ const filtrar=l=>!cenario.value||l.encontro===cenario.value
+ $('#legenda').textContent=[...new Set(defs[0].lutas.filter(filtrar).map(l=>cenarios[l.encontro]))].join('  /  ')
+ for(const {perfil,ficha:f,lutas,id} of defs){
+  const a=lutas.filter(filtrar),p=criar(main,'article',undefined,perfil[0])
+  const h=t=>criar(p,'h4',t),d=t=>criar(p,'div',t),s=t=>criar(p,'small',t)
+  criar(p,'h3',perfis[perfil])
+  d([f.estilo,f.parceiro].filter(Boolean).map(i=>nomes[i]||i).join(' + ')+' · '+(f.grau||0)+'%')
+  s('Ficha '+id+' · '+a.filter(l=>l.resultado==='vitoria').length+'/'+a.length+' vitórias · '+tempo(a))
+  s(a.filter(l=>l.resultado==='morte').length+' mortes · '+a.filter(l=>l.resultado==='limite').length+' por tempo')
+  s('Vitórias em até 1 s · '+a.filter(l=>l.resultado==='vitoria'&&l.tempo<=1).length)
+  h('Atributos investidos e iniciais')
+  s(Object.entries(f.atributos).map(([k,v])=>k.slice(0,3).toUpperCase()+' '+v).join(' · '))
+  function skill(id){
+   const x=f.habilidades.find(o=>o.id===id)
+   d((nomes[id]||id)+' · '+x.rank)
+   const desc=[x.caminhos.map(k=>nomes[k]||k).join(' → '),f.runas[id]].filter(Boolean)
+   if(desc.length)s(desc.join(' · '))
+  }
+  h('Exclusivas e evoluções');f.par.forEach(skill)
+  h('Ultimate');d(nomes[f.ultimate]||f.ultimate);s([f.runas[f.ultimate],a.reduce((z,l)=>z+l.ultimates,0)+' ativações'].filter(Boolean).join(' · '))
+  h('Comuns');f.comuns.forEach(skill)
+  h('Passivas');if(!f.passivas.length)s('Nenhuma adicional');f.passivas.forEach(skill)
+  h('Recursos usados')
+  s('Técnica em '+a.filter(l=>l.tecnicaUsada).length+' de '+a.length+' lutas · híbrida em '+a.filter(l=>l.hibrida).length)
+  s([...new Set(a.flatMap(l=>l.movimentos))].map(k=>k.replaceAll('_',' ')).join(' · ')||'Sem movimento de classe registrado')
+ }
+}
+cenario.onchange=atualizar;nivel.onchange=detalhar;atualizar()
+</script>
+</html>
