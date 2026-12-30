@@ -615,6 +615,10 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     }
   };
 
+  // O roteiro usa ingredientes fictícios e pede para experimentar o filtro de poções.
+  // Ao sair do guia com Criar aberto, redesenhe para voltar à bancada real.
+  const aulaDeCriacao = () => aba === 'alquimia' && !!modal.dialogo.querySelector(':scope > .guia-partida[data-aula-criacao]');
+
   /** A assinatura do que muda a mochila (o estudo entra sem o tempo que falta, que corre a cada tick). */
   const assinaturaDe = (j: Entidade): string => {
     const b = j.bolsa;
@@ -625,7 +629,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     }
     const estudo = b?.estudo ? { id: b.estudo.id, velocidade12: b.estudo.velocidade12 } : null;
     const feridas = b?.feridas && Object.keys(b.feridas);
-    return JSON.stringify([b ? { ...b, estudo, feridas } : null, j.nivel, j.xp, j.aparencia, aba === 'inicio' && j.efeitos.filter(f => f.tipo === 'tocha').map(f => f.ref)]);
+    return JSON.stringify([b ? { ...b, estudo, feridas } : null, j.nivel, j.xp, j.aparencia, aulaDeCriacao(), aba === 'inicio' && j.efeitos.filter(f => f.tipo === 'tocha').map(f => f.ref)]);
   };
 
   const desenhar = () => {
@@ -642,7 +646,8 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     const paineis = () => [corpo, ...corpo.querySelectorAll<HTMLElement>('.conteudo-modal, .bolsa-rolavel, .equipamento-fixo')];
     rolagens.set(abaDesenhada, paineis().map(e => e.scrollTop));
     const modoAtual = aba === 'alquimia' ? alquimia.objetivo() : null;
-    criacao.trocar(modoAtual === 'Portais' ? null : modoAtual, j);
+    const treino = (modoAtual === 'Magias' || modoAtual === 'Poções') && aulaDeCriacao();
+    criacao.trocar(modoAtual === 'Portais' || treino ? null : modoAtual, j);
     corpo.textContent = '';
     modal.dialogo.dataset.texto = String(leitura.tamanho);
     modal.dialogo.dataset.pagina = aba;

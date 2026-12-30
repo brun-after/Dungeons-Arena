@@ -48,6 +48,7 @@ test('Próximo exige cada ação do menu e a bancada ensina as fusões sem gasta
   await proximo.click();
   const mesa = mochila.locator('.guia-bancada');
   await expect(mesa).toBeVisible();
+  await expect(mochila.locator('.oficina')).toHaveCount(0);
   await expect(mochila.locator('[data-chave="transmutar"]:visible')).toHaveCount(0);
   await chave('orbe-projetil_fogo');
   await bloqueado('Filactério');
@@ -62,6 +63,7 @@ test('Próximo exige cada ação do menu e a bancada ensina as fusões sem gasta
   await chave('trocar-objetivo');
   await chave('criar-Poções');
   await chave('filtro-preparo');
+  await expect(mochila.locator('.oficina')).toHaveCount(0);
   await proximo.click();
   await expect(guia).toContainText('Volte quando quiser');
   await alvo('.modal-fechar');
