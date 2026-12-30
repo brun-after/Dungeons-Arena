@@ -412,15 +412,12 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   };
   let teclado: Teclado | null = null;
   const cancelarControles = () => { cliques.cancelar(); barra.soltar(); teclado?.soltarTudo(); movToque.soltarCorda(); };
-  const servico = o.chamarCargueiro ? { chamarCargueiro: o.chamarCargueiro } : {};
+  const servicos = { ctx, jogador, estado: o.estado, ...(o.chamarCargueiro && { chamarCargueiro: o.chamarCargueiro }) };
   const mesas2d = c3d ? null : new Mesas2d(palco.entidades);
   const mochila = criarMochila({
-    ...servico,
+    ...servicos, ui, toque, bus, emitir: miraPocao.emitir,
     qualidade: ap.qualidade, reduzido: ap.movimentoReduzido, ...(o.jornada && { jornada: o.jornada }),
-    ui, ctx, jogador, bus, emitir: miraPocao.emitir,
     ...(o.retornoDosPontos && { retornoDosPontos: o.retornoDosPontos }),
-    estado: o.estado,
-    toque,
     ...(o.usosDoItem && { usosDoItem: o.usosDoItem }),
     aoAbrir: () => {
       miraPocao.cancelar(); cancelarControles();
@@ -429,10 +426,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   });
   hud.invocacoes.onclick = mochila.invocacoes;
   const loja = criarLoja({
-    ...servico, abrirForja: mochila.abrirForja,
-    ctx,
-    estado: o.estado,
-    jogador,
+    ...servicos, abrirForja: mochila.abrirForja,
     emitir, ...(o.abrirAnuncios ? { abrirAnuncios: o.abrirAnuncios } : {}),
     aoAbrir: () => {
       if (mochila.aberta()) mochila.alternar();
