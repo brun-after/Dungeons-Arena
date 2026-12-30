@@ -5,7 +5,6 @@
 import type { Veste } from './sombrio-base';
 import { vesteDoCeifador } from './skin-ceifador';
 import { ALTURA_DO_CEIFADOR } from './skin-ceifador-medidas';
-import { vesteDoGuia } from './skin-guia';
 import { vesteDaSombraRubra } from './skin-mago';
 import { vesteDoMagico } from './skin-magico';
 import { vesteDaMuseElf } from './skin-muse-elf';
@@ -33,19 +32,22 @@ interface CorpoDaSkin {
    * inclina para a frente conforme ganha velocidade (palco-vivo.ts).
    */
   voo?: boolean;
-  veste: Veste;
   /** 26/12/2026 (D-248): a postura e as proporções próprias, aplicadas aos clipes do rig (druida/ossos.ts). */
   postura?: Postura;
 }
 
 /** Uma skin com arma própria define o manejo. O Guia usa o equipamento e os gestos da classe. */
 export type SkinViva = CorpoDaSkin & (
+  | { glb: string; veste: null }
+  | { glb?: never; veste: Veste }
+) & (
   | { arma: { modelo: string; grau: number }; manejo: EstiloDeManejo }
   | { arma: null; manejo?: never }
 );
 
 export const SKINS_VIVAS: Readonly<Record<string, SkinViva>> = {
-  'mago-guia': { classe: 'mago', altura: 1.15, largura: .935, veste: vesteDoGuia, arma: null },
+  // A altura já escala os três eixos. Compensamos em X e Z para crescerem 14% sobre a Guia de 1,15.
+  'mago-guia': { classe: 'mago', altura: 1.38, largura: 0.935 * 1.14 / 1.2, glb: 'mago-guia', veste: null, arma: null },
   'necromante-ceifador': { classe: 'necromante', altura: ALTURA_DO_CEIFADOR, largura: 0.9, veste: vesteDoCeifador, arma: { modelo: 'gadanha_ceifador', grau: 4 }, manejo: MANEJO_DO_CEIFADOR }, // alto e esguio (06/11/2026)
   // o mago adolescente: 20% mais baixo e 15% mais magro, flutuando com a cabeça na altura de antes; o passo divino cobre 3x o chão
   'mago-sombra-rubra': { classe: 'mago', altura: 1.12 * 0.8, largura: 0.85, elevacao: 1.12 * 0.2, passada: 3, veste: vesteDaSombraRubra, arma: { modelo: 'cajado_retorcido', grau: 4 }, manejo: MANEJO_DA_SOMBRA_RUBRA },

@@ -20,8 +20,8 @@ describe('Capa do Guia',()=>{
     expect(forma.limite(0,.4)).toBeCloseTo(.2-.2*Math.SQRT2);
   });
 
-  it('acompanha os clipes reais, libera a barra durante a corrida e volta a cair ao parar',async()=>{
-    const { scene, animations } = await magoComClipes();
+  it.each(['mago','mago-guia'] as const)('%s acompanha os clipes reais, libera a barra durante a corrida e volta a cair ao parar',async modelo=>{
+    const { scene, animations } = await magoComClipes(modelo);
     const ossos:Bone[]=[];
     scene.traverse(o=>{ if (o instanceof Bone) ossos.push(o as Bone); });
     scene.scale.setScalar(.63);
