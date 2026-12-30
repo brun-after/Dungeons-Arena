@@ -49,6 +49,10 @@ export class VinculosMundo {
     for (const p of this.rede?.contatos(id) ?? []) if (p.id !== id) this.publicar(p.id);
   }
 
+  amigos(social: string) {
+    return this.rede?.ver(social, id => this.online.has(id)).amigos ?? [];
+  }
+
   private publicar(id: string) {
     if (!this.rede || !this.online.has(id)) return;
     const aviso = this.rede.ver(id, p => this.online.has(p), p => {

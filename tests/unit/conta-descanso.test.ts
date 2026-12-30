@@ -27,7 +27,7 @@ describe('Conta, barraca e descanso', () => {
       const f = fichaNova(ctx,reino,'mago',id,id);
       if (!f) throw new Error('ficha');
       if (conta === 'a') {
-        f.acampamento = { x:2,y:2,regiao:'campos_do_oeste',ateMs:100000,acesoAteMs:0,caixa:{ ouro:12,itens:[] } };
+        f.acampamento = { x:2,y:2,regiao:slot === 1 ? 'campos_do_oeste' : 'vila_do_centro',ateMs:100000,acesoAteMs:0,caixa:{ ouro:12,itens:[] } };
         if (slot === 1) f.acampamento.compartilhado = {
           grupo:'g',nomeParty:'Time',usuarios:[],bau:{ ouro:0,itens:[] },
           acessos:{ a2:'gestao',b1:'gestao',b2:'gestao' },
@@ -41,10 +41,71 @@ describe('Conta, barraca e descanso', () => {
       const c = lista[0]?.ficha.acampamento?.compartilhado;
       expect(c?.acessos).toEqual({ b1:'gestao' });
       expect(c?.contas?.['b1']).toBe(outra);
-      expect(c?.barracas?.map(b => b.dono)).toEqual(['a1','b1']);
-      expect((await banco.carregar('a',2))?.banco.ouro).toBe(12);
+      expect(c?.barracas?.map(b => b.dono)).toEqual([]);
+      expect((await banco.carregar('a',2))?.bauResgate?.ouro).toBe(12);
       expect((await banco.carregar('a',2))?.acampamento).toBeUndefined();
     }
+  });
+
+  it('migra cotas por personagem uma vez mesmo se o servidor cair antes de gravar o anfitrião', async () => {
+    const reino = ctx.conteudo.reinos.get('reino_central');
+    if (!reino) throw new Error('reino');
+    const banco = new PersistenciaEmMemoria();
+    const a = fichaNova(ctx, reino, 'mago', 'Lia', 'a1'), b = fichaNova(ctx, reino, 'mago', 'Sol', 'b1');
+    if (!a || !b) throw new Error('ficha');
+    const pilha = { invId:'i1', itemId:'lenha', ref:null, qtd:9 };
+    a.acampamento = { regiao:'campos_do_oeste', x:1, y:1, ateMs:10000, acesoAteMs:0, caixa:{ itens:[{ ...pilha, qtd:2 }], ouro:4 },
+      compartilhado: { grupo:'g', usuarios:[], cotas:{ b1:{ 'lenha|':6 } }, bau:{ itens:[pilha], ouro:5 } } };
+    await banco.gravar('a',1,a);
+    await banco.gravar('b',1,b);
+    const gravar = banco.gravar.bind(banco);
+    banco.gravar = (conta,slot,f) => conta === 'a' ? Promise.reject(new Error('queda')) : gravar(conta,slot,f);
+    await expect(carregarAcampamentos(banco,1)).rejects.toThrow('queda');
+    banco.gravar = gravar;
+    await carregarAcampamentos(banco,1);
+    const anfitria = await banco.carregar('a',1);
+    if (!anfitria?.acampamento) throw new Error('camp');
+    anfitria.acampamento.caixa.itens.push(pilha);
+    await banco.gravar('a',1,anfitria);
+    await carregarAcampamentos(banco,1);
+    expect((await banco.carregar('a',1))?.acampamento?.caixa.itens).toEqual([pilha]);
+    expect(lerFichaDoMundo(anfitria,reino)?.bauResgate).toMatchObject({ ouro:9, itens:[{ qtd:2 },{ qtd:3 }] });
+    expect((await banco.carregar('b',1))?.bauResgate?.itens).toMatchObject([{ qtd:6 }]);
+  });
+
+  it('atualiza a versão do save ao migrar alguém que recebeu uma cota antes de migrar o próprio acampamento', async () => {
+    const reino = ctx.conteudo.reinos.get('reino_central');
+    if (!reino) throw new Error('reino');
+    const banco = new PersistenciaEmMemoria();
+    for (const id of ['a','b']) {
+      const f = fichaNova(ctx,reino,'mago',id,id);
+      if (!f) throw new Error('personagem');
+      f.acampamento = { regiao:'campos_do_oeste', x:1, y:1, ateMs:1000, acesoAteMs:0, caixa:{ ouro:1,itens:[] },
+        compartilhado:{ grupo:'g',usuarios:[],cotas:{ [id === 'a' ? 'b' : 'a']:{ 'lenha|':2 } },
+          bau:{ itens:[{ invId:'b1',itemId:'lenha',qtd:2,ref:null }], ouro:0 } } };
+      await banco.gravar(id,1,f);
+    }
+    const gravar = banco.gravar.bind(banco), carregar = banco.carregar.bind(banco);
+    const gravadas = new Set<string>();
+    banco.gravar = async (id,slot,f) => {
+      if (gravadas.has(id)) throw new Error('versão desatualizada');
+      await gravar(id,slot,f);
+      gravadas.add(id);
+    };
+    banco.carregar = (id,slot) => { gravadas.delete(id); return carregar(id,slot); };
+    await carregarAcampamentos(banco,1);
+    for (const id of ['a','b']) expect((await carregar(id,1))?.bauResgate).toMatchObject({ ouro:1, itens:[{ qtd:2 }] });
+  });
+
+  it('conserva o baú compartilhado inteiro ao recarregar mais de 500 pilhas', () => {
+    const reino = ctx.conteudo.reinos.get('reino_central');
+    if (!reino) throw new Error('reino');
+    const f = fichaNova(ctx, reino, 'mago', 'Lia', 'a1');
+    if (!f) throw new Error('ficha');
+    const itens = Array.from({ length: 520 }, (_, i) => ({ invId: String(i), itemId: 'lenha', qtd: 1, ref: null }));
+    f.acampamento = { regiao: 'campos_do_oeste', x: 1, y: 1, ateMs: 10000, acesoAteMs: 0, caixa: { itens: [], ouro: 0 },
+      compartilhado: { grupo: 'g', usuarios: [], bau: { itens, ouro: 0 } } };
+    expect(lerFichaDoMundo(f, reino)?.acampamento?.compartilhado?.bau?.itens).toEqual(itens);
   });
 
   it('mantém liderança, convite e vaga ao trocar o slot', () => {
@@ -114,7 +175,7 @@ describe('Conta, barraca e descanso', () => {
       if (!f) throw new Error('ficha');
       f.acampamento = { x:2,y:2,regiao:'campos_do_oeste',ateMs:100000,acesoAteMs:0,caixa:{ ouro:0,itens:[] },
         ...(permissao && { compartilhado:{ grupo:id,nomeParty:'Time '+id,usuarios:[],bau:{ ouro:0,itens:[] },
-          contas:{ antigo:permissao },acessos:{ antigo:'bau' },barracas:[{ dono:'antigo',nome:'Ana',dx:2,dy:0 }] } }) };
+          mesclados:['antigo'],contas:{ antigo:permissao },acessos:{ antigo:'bau' },barracas:[{ dono:'antigo',nome:'Ana',dx:2,dy:0 }] } }) };
       return lerFichaDoMundo(f,reino) ?? f;
     };
     const atual = criar('atual');
@@ -126,7 +187,7 @@ describe('Conta, barraca e descanso', () => {
     expect(new Set(locais().map(o => o.info.cor)).size).toBe(4);
     const c = mapa.get('um')?.ficha.acampamento?.compartilhado;
     if (!c) throw new Error('acesso');
-    c.acessos = {};
+    c.mesclados = [];
     expect(locais()).toHaveLength(3);
   });
 

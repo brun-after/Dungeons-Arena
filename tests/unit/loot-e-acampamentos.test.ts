@@ -163,10 +163,11 @@ describe('o painel Acampamentos (D-218)', () => {
     eu.acampamento = { ...acampamento(), x: 2 };
     eu.barraca = { dono: 'h', grupo: 'g', regiao: a.regiao, x: a.x, y: a.y };
     const dono = { chave: 'h', nome: 'Sol' }, membro = { chave: 'm', nome: 'Lua' };
+    a.compartilhado = { grupo:'g', usuarios:[], bau:{ itens:[], ouro:0 }, mesclados:['m'], barracas:[{ dono:'m', nome:'Lua', dx:2,dy:0 }] };
     definirAcesso(a, 'g', dono, membro, 'bau');
     atingirDefesa(a, undefined, 8, false, 500);
     const ler = () => resumoDosAcampamentos(eu, 600, ctx, { ficha: host, jogador: 'AB12' });
-    expect(ler()[1]).toEqual({ ...resumoDoAcampamento(a, 600, ctx), barraca: true, destino: 'barraca:h:' + a.regiao, cor: 'hsl(198 78% 68%)', criador: 'Sol', dono: { jogador: 'AB12', personagem: 'Sol' } });
+    expect(ler()[1]).toEqual({ ...resumoDoAcampamento(a, 600, ctx), mescla:true, barraca: true, destino: 'barraca:h:' + a.regiao, cor: 'hsl(198 78% 68%)', criador: 'Sol', dono: { jogador: 'AB12', personagem: 'Sol' } });
     definirAcesso(a, 'g', dono, membro, 'nenhum');
     expect(ler()).toHaveLength(1);
   });
@@ -240,8 +241,8 @@ describe('acampamento entre personagens da mesma conta e PvP (D-218)', () => {
     expect(saida.some((ev) => ev.t === 'orbeDeSelo' || ev.t === 'pulsoDeSelo')).toBe(true);
   });
 
-  it('a barraca do dono existe mesmo sem companheiros', () => {
+  it('não há barraca sem mescla', () => {
     const a: AcampamentoDaFicha = { regiao: 'r', x: 6, y: 6, ateMs: 1e12, acesoAteMs: 0, caixa: { itens: [], ouro: 0 } };
-    expect(barracasNoChao(a, 'pers1', 'Eu')).toEqual([{ dono: 'pers1', nome: 'Eu', dx: 2, dy: 0 }]);
+    expect(barracasNoChao(a, 'pers1', 'Eu')).toEqual([]);
   });
 });

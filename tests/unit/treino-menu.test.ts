@@ -73,7 +73,7 @@ describe('Demonstração isolada', () => {
     const g = prepararGolpe(sala, { jogador, id: 'bola_de_fogo', selo: { tipo, grau: 4 } });
     expect(g.avancar(5300, () => {}).acabou).toBe(true);
     expect(g.estado.objetos[0]?.protecao?.selos).toContain(tipo);
-    if (SELOS[tipo].modo === 'ataque') expect(g.alvo.hp).toBeLessThan(g.alvo.hpMax);
+    if (SELOS[tipo].modo === 'elemental') expect(g.alvo.hp).toBeLessThan(g.alvo.hpMax);
     if (tipo === 'santuario') expect(g.autor.hp).toBeGreaterThan(100);
     expect(JSON.stringify(jogador)).toBe(antes);
   });

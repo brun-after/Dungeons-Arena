@@ -188,6 +188,7 @@ export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao
     const entrada = bolsa.mochila[indice];
     const item = entrada ? ctx.conteudo.itens.get(entrada.itemId) : undefined;
     if (!entrada || !item) return recusa('nao_encontrado');
+    if (ctx.modo.dia && item.id === 'tocha') return recusa('tocha_dia');
     if (estudar && item.tipo !== 'livro') return recusa('nao_consumivel');
     if (item.id === 'livro_transmutado' || item.id === 'formula_transmutada') {
       if (!entrada.ref) return recusa('nao_consumivel');

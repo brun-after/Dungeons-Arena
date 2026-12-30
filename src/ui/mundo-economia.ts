@@ -1,3 +1,4 @@
+import { bauDeResgate } from './bau-resgate';
 import { nomeDaReputacao } from '../mundo/reputacao';
 // Os diálogos da economia do Mundo (marco 30, 30/10/2026, D-129), abertos pelos NPCs da vila e redesenhados a cada
 // resposta da sala:
@@ -147,17 +148,30 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
   // 04/12/2026: o totem ficou num módulo próprio (a fila de proteção com ordem editável).
   const estadoTotem = novoEstadoDoTotem();
   const estadoCofre = novoEstadoDoCofre();
+  let resgateAberto = false;
   const banco = (a: Aviso<'banco'>, recebidoEm = Date.now()) => {
     const gestao = a.gestao;
     if (gestao) {
+      if (gestao.abrirEm === 'ritual') { pTotem.fechar(); return; }
+      if (gestao.abrirEm) {
+        estadoTotem.pagina = gestao.abrirEm;
+        delete gestao.abrirEm;
+      }
       // Redesenhar (a confirmação de apagar) reusa o último aviso, com os prazos contados de quando chegou.
       const redesenhar = () => { banco(a, recebidoEm); };
-      pTotem.mostrar((corpo) => { desenharTotem(corpo, gestao, a.opcoes ?? [], estadoTotem, { ctx: o.ctx, enviar: o.enviar, redesenhar, recebidoEm, ...(o.fogoLocal && { fogoLocal: o.fogoLocal }) }); });
+      pTotem.mostrar((corpo) => { desenharTotem(corpo, gestao, a.opcoes ?? [], estadoTotem, { fechar: () => { pTotem.fechar(); }, ctx: o.ctx, enviar: o.enviar, redesenhar, recebidoEm, ...(o.fogoLocal && { fogoLocal: o.fogoLocal }) }); });
       return;
     }
     // 06/12/2026 (D-217): o baú e o banco em grade, lado a lado com a mochila (janela-cofre.ts).
     const redesenhar = () => { banco(a, recebidoEm); };
-    (a.caixa ? pCaixa : pBanco).mostrar((corpo) => { desenharCofre(corpo, a, estadoCofre, { ctx: o.ctx, enviar: o.enviar, mochila, ouro }, redesenhar); });
+    (a.caixa ? pCaixa : pBanco).mostrar((corpo) => { desenharCofre(corpo, a, estadoCofre, { ctx: o.ctx, enviar: o.enviar, mochila, ouro }, redesenhar);
+      if (a.bauResgate) {
+        const resgate = bauDeResgate(o.ctx, a.bauResgate, o.enviar);
+        resgate.open = resgateAberto;
+        resgate.ontoggle = () => { resgateAberto = resgate.open; };
+        corpo.prepend(resgate);
+      }
+    });
   };
 
   // O mercado lembra a busca e a página entre as respostas.
@@ -284,7 +298,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
   const mescla = (a: Aviso<'mesclaAcampamento'>) => {
     pMescla.mostrar((corpo, fechar) => {
       const responder = (op: 'aceitarMescla' | 'recusarMescla') => { o.enviar({ a: 'acampamento', op, nome: a.de }); fechar(); };
-      corpo.append(paragrafo(t('mescla.texto', { de: a.de }), 'texto-mundo'), linhaDeAcoes(
+      corpo.append(paragrafo(a.mudanca ? a.de + ' moveu o acampamento para ' + a.mudanca + '. Acompanhar a mudança sem gastar outra pedra? Se recusar, você fica no local original.' : t('mescla.texto', { de: a.de }), 'texto-mundo'), linhaDeAcoes(
         comChave(botao(t('mescla.aceitar'), () => { responder('aceitarMescla'); }), 'aceitar-mescla'),
         comChave(botao(t('mescla.recusar'), () => { responder('recusarMescla'); }), 'recusar-mescla'),
       ));

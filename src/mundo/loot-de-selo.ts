@@ -1,3 +1,4 @@
+import { slotsDoBauPessoal } from './acampamento-party';
 import type { ContextoSimulacao } from '../core/contexto';
 import { criarEstado, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -26,9 +27,7 @@ export function destinarDropDoSelo(a: AcampamentoDaFicha, ctx: Regras, drop: Dro
   const guardar = raro || item.nivelMinimo >= (a.nivelFogueira ?? 1) - 3;
   if (guardar) {
     const { capacidade, pilhaMax } = ctx.balance.inventario;
-    if (guardarDropNoBanco(a.caixa, item, drop.ref, drop.qtd, capacidade * 2, pilhaMax)) return null;
-    const compartilhado = a.compartilhado;
-    if (compartilhado && guardarDropNoBanco(compartilhado.bau, item, drop.ref, drop.qtd, capacidade * 2 * compartilhado.usuarios.length, pilhaMax)) return null;
+    if (guardarDropNoBanco(a.caixa, item, drop.ref, drop.qtd, slotsDoBauPessoal(capacidade), pilhaMax)) return null;
   }
   const prazo = !guardar && item.raridade === 'comum' ? 5000 : prazoNoChaoMs(ctx, { ...drop, tipo: 'item' });
   return { itemId: drop.itemId, qtd: drop.qtd, ref: drop.ref, ateMs: prazo === null ? null : agora + prazo };

@@ -30,6 +30,7 @@ export interface IdentificacaoCamp {
 }
 
 export interface ResumoDeAcampamento extends IdentificacaoCamp {
+  mescla?: boolean;
   minhaBarraca?: import('./barracas').MinhaBarraca;
   protegidoMs?: number;
   selos?: number;
@@ -116,7 +117,7 @@ export function acampamentosDaConta(registros: ReadonlyMap<string, { ficha: Fich
       if (a.mesclado) continue;
       const c = a.compartilhado;
       if (!daConta && !Object.entries(c?.contas ?? {}).some(([k, id]) =>
-        id === social && c?.acessos?.[k] && c.barracas?.some(b => b.dono === k))) continue;
+        id === social && c?.mesclados?.includes(k) && c.barracas?.some(b => b.dono === k))) continue;
       saida.push({ a, criador: r.ficha.personagem.nome, donoId, daConta });
     }
   }
@@ -148,7 +149,7 @@ export function daParty(ficha: FichaDoMundo, agora: number, host?: Hospedeiro) {
   if (!b || !host || host.ficha.personagem.bolsa.personagemId !== b.dono) return;
   const membro = ficha.personagem.bolsa.personagemId;
   const a = acampamentosValidos({ ...host.ficha }, agora).find(a => !a.mesclado && a.regiao === b.regiao &&
-    a.compartilhado?.barracas?.some(x => x.dono === membro) && (!a.compartilhado.acessos || !!a.compartilhado.acessos[membro]));
+    a.compartilhado?.mesclados?.includes(membro) && a.compartilhado.barracas?.some(x => x.dono === membro) && (!a.compartilhado.acessos || !!a.compartilhado.acessos[membro]));
   if (!a) return;
   return { a, dono: { jogador: host.jogador, personagem: host.ficha.personagem.nome } };
 }
@@ -156,7 +157,7 @@ export function daParty(ficha: FichaDoMundo, agora: number, host?: Hospedeiro) {
 /** Os acampamentos do jogador no painel (os mesclados não estão no mapa) e a barraca na party, se houver. */
 export function resumoDosAcampamentos(ficha: FichaDoMundo, agora: number, ctx: Regras, host?: Hospedeiro): ResumoDeAcampamento[] {
   return locaisAcessiveis(ficha, agora, host).map(({ a, info }) => ({
-    ...resumoDoAcampamento({ ...a, selos: (a.selos ?? []).map(s => ({ ...s })) }, agora, ctx), ...info,
+    ...(a.compartilhado?.mesclados?.length && { mescla: true }), ...resumoDoAcampamento({ ...a, selos: (a.selos ?? []).map(s => ({ ...s })) }, agora, ctx), ...info,
   }));
 }
 

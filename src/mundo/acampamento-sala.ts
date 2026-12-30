@@ -7,8 +7,7 @@ import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { msDe, ticksDe } from '../core/tempo';
 import { PREFIXO_ACAMPAMENTO } from '../world/fogo-aceso';
-import { barracasNoChao, raioDoAcampamento, membrosDoAcampamento, registrarEntrada, registrarSaida, slotsDoBauDaParty, type BarracaDoAcampamento } from './acampamento-party';
-import { chaveDoDono } from './objetos-mundo';
+import { barracasNoChao, raioDoAcampamento, membrosDoAcampamento, slotsDoBauPessoal, type BarracaDoAcampamento } from './acampamento-party';
 import { novoObjeto } from '../world/objeto-novo';
 import { bloqueada } from './barracas';
 import { passavel } from '../world/fase';
@@ -26,7 +25,6 @@ export interface AcampamentoDaFicha {
   simuladoAteMs?: number;
   xpAusente?: { instante: number; valor: number };
   lonaDono?: BarracaDoAcampamento['estilo'];
-  posicaoTotem?: Celula;
   posicaoCaixa?: Celula; // Deslocamento a partir da fogueira.
   dia?: number;
   circulo?: number;
@@ -34,12 +32,10 @@ export interface AcampamentoDaFicha {
   selos?: SeloAtivo[];
   /** 06/12/2026 (D-218): a investida de agora na defesa (mundo/painel-acampamentos.ts); não vai para o save. */
   ataque?: { inicioMs: number; ultimoMs: number; perda: number };
-  /**
-   * O baú e a gestão da party (D-217, mundo/acampamento-party.ts): os acessos que o dono liberou, as cotas de cada um
-   * no baú, as barracas e os acampamentos mesclados neste.
-   */
+  /** O conteúdo anterior à mudança para baús individuais já foi creditado no resgate. */
+  individual?: true;
   compartilhado?: {
-    grupo: string; usuarios: string[]; bau: AcampamentoDaFicha['caixa'];
+    grupo: string; usuarios: string[]; bau?: AcampamentoDaFicha['caixa']; // Legado, somente para migração.
     nomeParty?: string;
     contas?: Record<string, string>;
     acessos?: Record<string, 'bau' | 'gestao'>;
@@ -64,7 +60,7 @@ export const refDoAcampamento = (dono: string): string => `${PREFIXO_ACAMPAMENTO
 
 export function acampamentosValidos(f: FichaDoMundo, agora: number): AcampamentoDaFicha[] {
   const todos = [...(f.acampamento ? [f.acampamento] : []), ...(f.acampamentos ?? [])];
-  const ativos = todos.filter(a => a.ateMs > agora || a.caixa.itens.length || a.caixa.ouro || a.compartilhado?.bau.itens.length || a.compartilhado?.bau.ouro || a.mesclado || membrosDoAcampamento(a.compartilhado, '').length);
+  const ativos = todos.filter(a => a.ateMs > agora || a.caixa.itens.length || a.caixa.ouro || a.compartilhado?.bau?.itens.length || a.compartilhado?.bau?.ouro || a.mesclado || membrosDoAcampamento(a.compartilhado, '').length);
   const [primeiro, ...outros] = ativos;
   if (primeiro) f.acampamento = primeiro;
   else delete f.acampamento;
@@ -83,9 +79,8 @@ export function registrarAcampamentos(eventos: readonly EventoSimulacao[], regia
     const f = ficha(ev.dono);
     if (!f) continue;
     const ativos = acampamentosValidos(f, agoraMs);
-    const a: AcampamentoDaFicha = ativos.find(x => x.regiao === regiao) ?? { regiao, nivelFogueira: f.personagem.nivel, simuladoAteMs: agoraMs, x: ev.x, y: ev.y, ateMs: 0, acesoAteMs: 0, caixa: { itens: [], ouro: 0 } };
+    const a: AcampamentoDaFicha = ativos.find(x => x.regiao === regiao) ?? { individual: true, regiao, nivelFogueira: f.personagem.nivel, simuladoAteMs: agoraMs, x: ev.x, y: ev.y, ateMs: 0, acesoAteMs: 0, caixa: { itens: [], ouro: 0 } };
     if (!a.ateMs) a.ateMs = agoraMs + ctx.balance.mundo.acampamento.duraMin * 60000;
-    if (ev.t === 'acampamentoMontado' && ev.totemDx !== undefined && ev.totemDy !== undefined) a.posicaoTotem = { x: ev.totemDx, y: ev.totemDy };
     if (ev.t === 'acampamentoMontado') {
       // D-217: montar de novo um acampamento que já existe é mudá-lo de lugar (nada mais muda).
       a.x = ev.x;
@@ -112,8 +107,6 @@ export function garantirAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
   const selo = seloAtual(a, agoraMs);
   estado.objetos.push(novoObjeto(id, 'fogueira', a.x, a.y, { ref, valor: ateTick, ...(ateTick > estado.tick && a.magiaFogueira && { magiaFogueira: a.magiaFogueira }), nivelFogueira: a.nivelFogueira ?? ficha.personagem.nivel, protecao: { circulo: a.dia !== diaDoCiclo(agoraMs, ctx.balance.mundo.ciclo) || (a.circulo ?? 12) > 0, selos: selo ? [selo.tipo] : [] } }));
   const caixa = [...(a.posicaoCaixa ? [a.posicaoCaixa] : []), { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }].map((d) => ({ x: a.x + d.x, y: a.y + d.y })).find((c) => passavel(ctx.fase, c.x, c.y));
-  const totem = [...(a.posicaoTotem ? [a.posicaoTotem] : []), { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 0 }, { x: 0, y: -1 }].map(d => ({ x: a.x + d.x, y: a.y + d.y })).find(c => passavel(ctx.fase, c.x, c.y) && (c.x !== caixa?.x || c.y !== caixa.y));
-  if (totem) estado.objetos.push(novoObjeto(`${id}_totem`, 'totem_acampamento', totem.x, totem.y, { ref }));
   if (caixa) estado.objetos.push(novoObjeto(`${id}_caixa`, 'caixa_acampamento', caixa.x, caixa.y, { ref }));
   sincronizarBarracas(estado, ctx, a, dono, ficha.personagem.nome);
 }
@@ -133,7 +126,7 @@ export function sincronizarBarracas(estado: EstadoJogo, ctx: ContextoSimulacao, 
   const raio = raioDoAcampamento(a, ctx.balance.mundo.acampamento.party);
   if (fogo.protecao) fogo.protecao.raio = raio;
   const prefixo = 'acamp_' + a.regiao + '_' + dono + '_barraca_';
-  const barracas = barracasNoChao(a, dono, nomeDono); // D-218: a do dono existe mesmo sem party
+  const barracas = barracasNoChao(a, dono, nomeDono);
   const lugar = (b: BarracaDoAcampamento) => ({ x: fogo.x + b.dx, y: fogo.y + b.dy });
   estado.objetos = estado.objetos.filter(o => o.tipo !== 'barraca_acampamento' || !o.objetoId.startsWith(prefixo) || barracas.some(b => b.dono === o.inquilino));
   for (const b of barracas) {
@@ -158,46 +151,43 @@ export function renascerNoAcampamento(ficha: FichaDoMundo, agoraMs: number): (Ce
 }
 
 export interface CaixaAberta {
-  totem?: boolean;
+  mesclaBaus?: import('./baus-mescla').PainelBaus;
+  gestao?: boolean;
   a: AcampamentoDaFicha;
-  compartilhada: boolean;
   propria: boolean;
   /** D-217: o dono do acampamento e se quem abriu pode gerir (o dono, ou o membro com a gestão liberada). */
   dono: string;
   gere: boolean;
-  /** D-218: quem abriu é outro personagem da conta do dono (usa e gere sem permissão). */
-  participante?: string;
 }
 
-export function slotsDaCaixa(b: Balcao, acesso: CaixaAberta): number {
-  // D-217: o baú da party cresce uma mochila por barraca.
+export function slotsDaCaixa(b: Balcao): number {
   const capacidade = b.ctx.balance.inventario.capacidade;
-  return acesso.compartilhada ? slotsDoBauDaParty(acesso.a, capacidade) : capacidade * 2;
+  return slotsDoBauPessoal(capacidade);
 }
 
 export function avisoDaCaixa(b: Balcao, acesso: CaixaAberta): AvisoDoMundo {
-  const { a, propria, compartilhada } = acesso;
-  const opcoes = opcoesDoAcampamento(b, a, propria, compartilhada, acesso.gere);
-  // O combustível só é oferecido no totem. A lista de selos e reforços independe dele.
-  if (acesso.totem && acesso.gere) {
+  const { a, propria } = acesso;
+  const opcoes = opcoesDoAcampamento(b, a, propria, acesso.gere);
+  // O combustível só é oferecido na gestão. A lista de selos e reforços independe dele.
+  if (acesso.gestao && acesso.gere) {
     for (const [chave, { madeira }] of Object.entries(MAGIAS_DA_FOGUEIRA)) {
       const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, madeira, propria);
       const nome = b.ctx.conteudo.itens.get(madeira)?.nome ?? madeira;
       opcoes.push({ chave, nome, estoque: { mochila, bau }, indisponivel: !total });
     }
   }
-  const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
-  if (acesso.totem) return { tipo: 'banco', caixa: true, itens: [], ouro: 0, slots: 0, titulo: 'Totem do acampamento',
+  const bau = a.caixa;
+  if (acesso.gestao) return { tipo: 'banco', caixa: true, itens: [], ouro: 0, slots: 0, titulo: 'Gerenciar acampamento',
     gestao: { ...(a.acesoAteMs > b.agora && a.magiaFogueira && { magiaFogueira: a.magiaFogueira }), nivelFogueira: a.nivelFogueira ?? 1, fogoMs: Math.max(0, a.acesoAteMs - b.agora), circulo: a.circulo ?? 12, grau: a.grau ?? 0, fila: itensDaFila(a, b.agora), saude: saudeDoAcampamento(a, b.agora, b.ctx.balance.mundo.ciclo) },
     opcoes: [...(a.acesoAteMs && a.acesoAteMs <= b.agora ? [{ chave: 'recolher', nome: 'Recolher as brasas' }] : []), ...opcoes.filter(op => op.chave !== 'party' && op.chave !== 'pessoal')] };
-  return { tipo: 'banco', itens: bau.itens.map(i => ({ ...i })), ouro: bau.ouro, slots: slotsDaCaixa(b, acesso), caixa: true,
-    titulo: compartilhada ? 'Baú da party' : 'Meu baú pessoal', opcoes: opcoes.filter(op => op.chave === 'party' || op.chave === 'pessoal') };
+  return { tipo: 'banco', itens: bau.itens.map(i => ({ ...i })), ouro: bau.ouro, slots: slotsDaCaixa(b), caixa: true,
+    ...(acesso.mesclaBaus && { mesclaBaus: acesso.mesclaBaus }), titulo: acesso.mesclaBaus?.titulo ?? 'Meu baú pessoal', opcoes: [] };
 }
 
 export function atenderCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' | 'bancoOuro' }>, acesso: CaixaAberta): void {
-  if (acesso.totem) return;
-  const { a, compartilhada } = acesso;
-  const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
+  if (acesso.gestao) return;
+  const { a } = acesso;
+  const bau = a.caixa;
   if (acao.a === 'bancoOuro') {
     const motivo = moverOuro(bau, b.bolsa, acao.op, acao.valor, b.ctx.balance.economia.ouroMax);
     if (motivo) b.avisar({ tipo: 'recusa', motivo });
@@ -211,24 +201,17 @@ export function atenderCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' 
 }
 
 export function transferirNaCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' }>, acesso: CaixaAberta): MotivoDoMundo | null {
-  const { a, compartilhada } = acesso;
-  const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
+  const { a } = acesso;
+  const bau = a.caixa;
   const lista = acao.op === 'guardar' ? b.bolsa.mochila : bau.itens;
   const pilha = lista.find(i => i.invId === acao.invId);
-  const refDaPilha = pilha?.ref ?? null;
   const item = b.ctx.conteudo.itens.get(pilha?.itemId ?? '');
   const regras = b.ctx.balance.inventario;
   const motivo: MotivoDoMundo | null = !item ? 'sem_item' : acao.op === 'guardar'
-    ? guardarNoBanco(bau, b.bolsa, item, acao.invId, acao.qtd, slotsDaCaixa(b, acesso), regras.pilhaMax)
+    ? guardarNoBanco(bau, b.bolsa, item, acao.invId, acao.qtd, slotsDaCaixa(b), regras.pilhaMax)
     : tirarDoBanco(bau, b.bolsa, item, acao.invId, acao.qtd, regras);
   if (!motivo) {
     a.ateMs = b.agora + b.ctx.balance.mundo.acampamento.duraMin * 60000;
-    // D-217: no baú da party, cada um tem a sua cota (o que guardou volta para ele quando a party acaba).
-    if (compartilhada && a.compartilhado && item) {
-      const registro = { itemId: item.id, ref: refDaPilha };
-      if (acao.op === 'guardar') registrarEntrada(a.compartilhado, acesso.participante ?? chaveDoDono(b.e), registro, acao.qtd);
-      else registrarSaida(a.compartilhado, acesso.participante ?? chaveDoDono(b.e), registro, acao.qtd);
-    }
   }
   return motivo;
 }

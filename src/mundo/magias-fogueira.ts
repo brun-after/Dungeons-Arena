@@ -1,5 +1,6 @@
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
-import type { Entidade } from '../entities/entidade';
+import { vivo, type Entidade } from '../entities/entidade';
+import { chefesDe } from '../entities/luzes-do-lugar';
 import { vizinhosDe } from '../entities/vizinhanca';
 import { relacao } from '../modos/relacao';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -7,7 +8,7 @@ import { ehDeAcampamento, fogoAceso } from '../world/fogo-aceso';
 
 /** As chaves são também os pedidos de manutenção do totem. O cliente nunca escolhe o custo. */
 export const MAGIAS_DA_FOGUEIRA = {
-  afastar: { madeira: 'madeira_antiga', cor: 0xffc459 },
+  afastar: { madeira: 'madeira_antiga', cor: 0x68ef9d },
   enfraquecer: { madeira: 'madeira_murcha', cor: 0xb791ff },
   revelar: { madeira: 'madeira_lunar', cor: 0x88eaff },
   atrair: { madeira: 'madeira_cantante', cor: 0xff6354 },
@@ -26,7 +27,7 @@ export function monstroDoErmo(e: Entidade, ctx: ContextoSimulacao): boolean {
 }
 
 export function naLuzLunar(e: Entidade, fogo: ObjetoNoMundo, ctx: ContextoSimulacao): boolean {
-  return fogo.magiaFogueira === 'revelar' && Math.hypot(e.px - fogo.x, e.py - fogo.y) <= ctx.balance.mundo.acampamento.magias.raioRevelacao &&
+  return e.arquetipo !== 'boss' && fogo.magiaFogueira === 'revelar' && Math.hypot(e.px - fogo.x, e.py - fogo.y) <= ctx.balance.mundo.acampamento.magias.raioRevelacao &&
     monstroDoErmo(e, ctx);
 }
 
@@ -36,4 +37,25 @@ export function revelarNaFogueira(estado: EstadoJogo, ctx: ContextoSimulacao, fo
   for (const e of vizinhosDe(estado, fogo.x, fogo.y, ctx.balance.mundo.acampamento.magias.raioRevelacao)) {
     if (e.invisivelAteTick > estado.tick && naLuzLunar(e, fogo, ctx)) e.invisivelAteTick = estado.tick;
   }
+}
+
+export function magiaDaTocha(e: Entidade, tick = 0): MagiaDaFogueira | undefined {
+  const tocha = e.efeitos.find(f => f.tipo === 'tocha' && f.ateTick > tick);
+  const magia = tocha && (tocha.magiaTochaAteTick ?? tocha.ateTick) > tick ? tocha.ref : null;
+  return ehMagiaDaFogueira(magia) ? magia : undefined;
+}
+
+export function chefePertoDaTocha(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): boolean {
+  const raio = ctx.balance.mundo.acampamento.magias.raioAtracao;
+  return chefesDe(estado).some(c => vivo(c) && Math.hypot(c.px - e.px, c.py - e.py) <= raio);
+}
+
+export function magiaAtivaDaTocha(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): MagiaDaFogueira | undefined {
+  const magia = magiaDaTocha(e, estado.tick);
+  return magia && !ctx.modo.dia && !chefePertoDaTocha(estado, ctx, e) ? magia : undefined;
+}
+
+export function corDaTocha(e: Entidade): number | undefined {
+  const magia = magiaDaTocha(e);
+  return magia && MAGIAS_DA_FOGUEIRA[magia].cor;
 }

@@ -44,6 +44,7 @@ export type Comando =
   | InteracaoMontaria
   | InteracaoTecnomagia
   /** Ajuste de 16/10/2026 (D-067): abriu a mochila (gasta a carga de refúgio, se houver). */
+  | { t: 'apagarTocha'; soMagia?: true }
   | { t: 'abrirMenu' }
   /** Marco 53 (D-203): a mochila fechou; o que o jogador soltou nela fica recolhível em 5 s. */
   | { t: 'fecharMochila' }
@@ -132,6 +133,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'distribuirPonto',
   'distribuirPontos',
   'interagir',
+  'apagarTocha',
   'abrirMenu',
   'fecharMochila',
   'comprar',

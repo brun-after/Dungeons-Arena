@@ -61,7 +61,7 @@ for (const tela of [{ width: 568, height: 320 }, { width: 360, height: 740 }]) {
     await expect(itens).toHaveCount(10);
     await page.getByRole('button', { name: 'Fechar (10)' }).tap();
     await expect(lista).toBeHidden();
-    for (const [nome, id] of [['Baú', 'base_caixa'], ['Totem', 'base_totem']] as const) {
+    for (const [nome, id] of [['Baú', 'base_caixa'], ['Gerenciar acampamento', 'base']] as const) {
       await page.getByRole('button', { name: nome, exact: true }).tap();
       await expect(page.locator('#app')).toHaveAttribute('data-objeto', id);
     }

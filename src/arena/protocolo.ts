@@ -216,6 +216,7 @@ export function lerComando(v: unknown): Comando | null {
         return tecno && v.objetoId === undefined && id(v.alvo) ? { t: 'interagir', tecno, alvo: v.alvo } : null;
       }
       return v.objetoId === undefined ? { t: 'interagir' } : typeof v.objetoId === 'string' && v.objetoId.length <= 250 ? { t: 'interagir', objetoId: v.objetoId } : null;
+    case 'apagarTocha': return v.soMagia === true ? { t: 'apagarTocha', soMagia: true } : { t: 'apagarTocha' };
     case 'abrirMenu':
       return { t: 'abrirMenu' };
     case 'fecharMochila':

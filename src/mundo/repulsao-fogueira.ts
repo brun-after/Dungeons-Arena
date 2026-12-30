@@ -14,7 +14,7 @@ export function chanceDeAfastar(nivelAcampamento: number, nivelMonstro: number, 
 }
 
 export function recuaDaFogueira(e: Entidade, fogo: ObjetoNoMundo, tick: number, ctx?: ContextoSimulacao): boolean {
-  if (e.controlador !== 'ia' || e.bolsa || e.invocacao || e.criatura?.donoId || !ehDeAcampamento(fogo) || !fogoAceso(fogo, tick)) return false;
+  if (e.arquetipo === 'boss' || e.controlador !== 'ia' || e.bolsa || e.invocacao || e.criatura?.donoId || !ehDeAcampamento(fogo) || !fogoAceso(fogo, tick)) return false;
   if (Math.hypot(e.px - fogo.x, e.py - fogo.y) > ALCANCE_DA_FOGUEIRA) return false;
   if (ctx && !monstroDoErmo(e, ctx)) return false;
   // A mesma criatura conserva a reação ao encontrar de novo a fogueira.

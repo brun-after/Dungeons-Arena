@@ -27,7 +27,7 @@ export function validarLote(c:CoordenadorDoMundo, lote:Lote) {
     const lida=lerFichaDoMundo(f,c.reino);
     exigir(lida && lida.vilaSalva===f.vilaSalva && (!f.sino || lida.sino));
     exigir(lida.acampamentos?.length===(f.acampamentos?.length??0) && (!f.acampamento || lida.acampamento));
-    for (const bau of [f.banco,...[f.acampamento,...f.acampamentos??[]].flatMap(a=>[a?.caixa,a?.compartilhado?.bau])]) {
+    for (const bau of [f.banco,f.bauResgate,...[f.acampamento,...f.acampamentos??[]].flatMap(a=>[a?.caixa,a?.compartilhado?.bau])]) {
       if (!bau) continue;
       exigir(Number.isSafeInteger(bau.ouro) && bau.ouro>=0);
       exigir(new Set(bau.itens.map(i=>i.invId)).size===bau.itens.length);

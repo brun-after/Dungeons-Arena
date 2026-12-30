@@ -16,8 +16,8 @@ function acampamento(): AcampamentoDaFicha {
     regiao: 'r', x: 0, y: 0, ateMs: 0, acesoAteMs: 0, caixa: { itens: [], ouro: 0 },
     selos: [
       { tipo: 'brasa', inicio: 0, ate: 10 * H, vida: 40 },
-      { tipo: 'guarda', inicio: 10 * H, ate: 34 * H, vida: 60 },
-      { tipo: 'frio', inicio: 34 * H, ate: 58 * H, vida: 60 },
+      { tipo: 'fortaleza', inicio: 10 * H, ate: 34 * H, vida: 60 },
+      { tipo: 'geada', inicio: 34 * H, ate: 58 * H, vida: 60 },
     ],
   };
 }
@@ -30,15 +30,15 @@ describe('fila de selos do totem', () => {
   it('mostra cada selo com o estado, quando começa e quanto dura', () => {
     const fila = itensDaFila(acampamento(), 4 * H);
     expect(fila.map((s) => [s.tipo, s.ativo, s.comecaEmMs, s.restanteMs])).toEqual([
-      ['brasa', true, 0, 6 * H], ['guarda', false, 6 * H, 24 * H], ['frio', false, 30 * H, 24 * H],
+      ['brasa', true, 0, 6 * H], ['fortaleza', false, 6 * H, 24 * H], ['geada', false, 30 * H, 24 * H],
     ]);
   });
 
   it('mover troca a ordem sem ganhar nem perder tempo', () => {
     const a = acampamento();
-    expect(mexerNaFila(balcao(4 * H, []), a, 2, 'frio', 0)).toBe(true);
-    expect(a.selos?.map((s) => s.tipo)).toEqual(['frio', 'brasa', 'guarda']);
-    expect(seloAtual(a, 4 * H)?.tipo).toBe('frio');
+    expect(mexerNaFila(balcao(4 * H, []), a, 2, 'geada', 0)).toBe(true);
+    expect(a.selos?.map((s) => s.tipo)).toEqual(['geada', 'brasa', 'fortaleza']);
+    expect(seloAtual(a, 4 * H)?.tipo).toBe('geada');
     expect(a.selos?.map((s) => [s.inicio, s.ate])).toEqual([[4 * H, 28 * H], [28 * H, 34 * H], [34 * H, 58 * H]]);
     // A resistência acompanha o selo.
     expect(a.selos?.[1]?.vida).toBe(40);
@@ -47,25 +47,25 @@ describe('fila de selos do totem', () => {
   it('recusa posição inválida ou selo que não é mais o da posição', () => {
     const a = acampamento();
     const b = balcao(4 * H, []);
-    expect(mexerNaFila(b, a, 1, 'frio', 0)).toBe(false);
-    expect(mexerNaFila(b, a, 1, 'guarda', 1)).toBe(false);
-    expect(mexerNaFila(b, a, 1, 'guarda', 3)).toBe(false);
-    expect(mexerNaFila(b, a, 9, 'guarda', 0)).toBe(false);
+    expect(mexerNaFila(b, a, 1, 'geada', 0)).toBe(false);
+    expect(mexerNaFila(b, a, 1, 'fortaleza', 1)).toBe(false);
+    expect(mexerNaFila(b, a, 1, 'fortaleza', 3)).toBe(false);
+    expect(mexerNaFila(b, a, 9, 'fortaleza', 0)).toBe(false);
   });
 
   it('apagar devolve o material só do selo que não começou e antecipa os seguintes', () => {
     const a = acampamento();
     const dados: string[] = [];
-    expect(mexerNaFila(balcao(4 * H, dados), a, 1, 'guarda', 'remover')).toBe(true);
-    expect(dados).toEqual(['minerio_ferro']);
-    expect(a.selos?.map((s) => [s.tipo, s.inicio, s.ate])).toEqual([['brasa', 4 * H, 10 * H], ['frio', 10 * H, 34 * H]]);
+    expect(mexerNaFila(balcao(4 * H, dados), a, 1, 'fortaleza', 'remover')).toBe(true);
+    expect(dados).toEqual(['cinza_de_alma']);
+    expect(a.selos?.map((s) => [s.tipo, s.inicio, s.ate])).toEqual([['brasa', 4 * H, 10 * H], ['geada', 10 * H, 34 * H]]);
     expect(mexerNaFila(balcao(4 * H, dados), a, 0, 'brasa', 'remover')).toBe(true);
-    expect(dados).toEqual(['minerio_ferro']);
-    expect(seloAtual(a, 4 * H)?.tipo).toBe('frio');
+    expect(dados).toEqual(['cinza_de_alma']);
+    expect(seloAtual(a, 4 * H)?.tipo).toBe('geada');
   });
 
   it('lê as ações da fila e do diário', () => {
-    expect(lerAcaoDoMundo({ a: 'fila', op: 'mover', i: 2, para: 0, tipo: 'frio' })).toEqual({ a: 'fila', op: 'mover', i: 2, para: 0, tipo: 'frio' });
+    expect(lerAcaoDoMundo({ a: 'fila', op: 'mover', i: 2, para: 0, tipo: 'geada' })).toEqual({ a: 'fila', op: 'mover', i: 2, para: 0, tipo: 'geada' });
     expect(lerAcaoDoMundo({ a: 'fila', op: 'remover', i: 0, tipo: 'brasa' })).toEqual({ a: 'fila', op: 'remover', i: 0, tipo: 'brasa' });
     expect(lerAcaoDoMundo({ a: 'fila', op: 'mover', i: 0, tipo: 'brasa' })).toBeNull();
     expect(lerAcaoDoMundo({ a: 'fila', op: 'girar', i: 0, para: 1, tipo: 'brasa' })).toBeNull();

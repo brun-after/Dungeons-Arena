@@ -6,7 +6,7 @@ import { podeAjudar } from '../modos/relacao';
 import { luzDoAndar } from '../mundo/andares';
 import { criarLuzesDeMagia } from './luzes-magia';
 import { fogoAceso } from '../world/fogo-aceso';
-import { MAGIAS_DA_FOGUEIRA } from '../mundo/magias-fogueira';
+import { MAGIAS_DA_FOGUEIRA, corDaTocha } from '../mundo/magias-fogueira';
 import { luzesDosAmbientes } from '../render/solo/ambientes-solo';
 import { faixaDeJogo, faixaSuperior } from './aviso';
 import { IndicadorCombo } from './combos';
@@ -470,7 +470,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const fundo = ctx.fase.andar ? luzDoAndar(ctx.balance.mundo.andares, ctx.fase.andar.numero) : 1;
   const luzDoJogador = (e: Entidade): { raio: number; cor: number; intensidade: number } => {
     if (semTocha(e)) return { raio: vis.raioSemTocha * fundo, cor: 0x9fb4d8, intensidade: vis.intensidadeSemTocha };
-    if (ctx.modo.luzSoComTocha) return { raio: vis.raioJogador * fundo, cor: 0xff9a48, intensidade: vis.intensidadeTocha };
+    if (ctx.modo.luzSoComTocha) return { raio: vis.raioJogador * fundo, cor: corDaTocha(e) ?? 0xff9a48, intensidade: vis.intensidadeTocha };
     return { raio: vis.raioJogador * fundo, cor: tema?.luz ?? 0xffd9a0, intensidade: 0.5 };
   };
   const pontosDeLuz = (estado: EstadoJogo, posicao: (e: Entidade) => PontoVisual): PontoDeLuz[] => {

@@ -75,13 +75,13 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
       [missoes, 'Acompanhar objetivos e entregas'],
       [campanha, 'O Último Sino · acompanhar a campanha'],
       [party.botao, 'Formar um grupo e lançar desafios'],
-      [painel.botao, 'Montar uma barraca ou viajar'],
+      [painel.botao, 'Montar, mover ou visitar o acampamento'],
       [config.botao, 'Escolher o que coletar automaticamente'],
     ])],
     receber: painel.receber,
     ligar: (c, estado, idLocal) => {
       lista?.destruir();
-      lista = criarLootProximo({ ctx: o.ctx, estado, idLocal, emitir: o.emitir, tocarObjeto: c.tocarObjeto, celulaDoCursor: c.celulaDoCursor, raiz: ui(), config });
+      lista = criarLootProximo({ ctx: o.ctx, estado, idLocal, emitir: o.emitir, tocarObjeto: c.tocarObjeto, gerenciar: objetoId => { o.enviar({ a: 'gerenciar', objetoId }); }, celulaDoCursor: c.celulaDoCursor, raiz: ui(), config });
     },
     destruir: () => {
       party.destruir();

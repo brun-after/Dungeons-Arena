@@ -1,3 +1,4 @@
+import { MAGIAS_DA_FOGUEIRA } from '../mundo/magias-fogueira';
 // O desenho dos objetos do Mundo (marco 29, 30/10/2026, D-128): os NPCs da vila (a cor da roupa pelo papel), os nós
 // de coleta (rocha com veio para minério e cristal, planta para ervas e flores; o nó colhido fica apagado), o túmulo,
 // as pedras de save e de portal (com brilho que pulsa) e o arco da porta das estruturas. Desenha em volta de (cx, cy),
@@ -105,10 +106,10 @@ function portalDoReino(g: Graphics, cx: number, cy: number, cor: number, tMs: nu
 }
 
 /** Marco 42 (15/11/2026, D-176): a chama que dança (o poste e a fogueira), três línguas de fogo sobrepostas. */
-export function chama(g: Graphics, cx: number, cy: number, alto: number, tMs: number): void {
+export function chama(g: Graphics, cx: number, cy: number, alto: number, tMs: number, tinta?: number): void {
   const t = tMs / 140;
-  g.circle(cx, cy - alto * 0.45, alto * 0.9).fill({ color: 0xff9a40, alpha: 0.16 });
-  for (const [cor, k, fase] of [[0xd84a1a, 1, 0], [0xff9a30, 0.72, 1.7], [0xffe08a, 0.42, 3.1]] as const) {
+  g.circle(cx, cy - alto * 0.45, alto * 0.9).fill({ color: tinta ?? 0xff9a40, alpha: 0.16 });
+  for (const [cor, k, fase] of [[tinta ?? 0xd84a1a, 1, 0], [tinta ? tinta | 0x555555 : 0xff9a30, 0.72, 1.7], [tinta ? 0xffffff : 0xffe08a, 0.42, 3.1]] as const) {
     const balanco = Math.sin(t + fase) * 1.4 * k;
     const h = alto * k * (0.9 + Math.sin(t * 1.3 + fase) * 0.1);
     const w = alto * 0.32 * k;
@@ -125,7 +126,7 @@ function posteDeTocha(g: Graphics, cx: number, cy: number, tMs: number): void {
 }
 
 /** Marco 42 (D-176): a fogueira: pedras em roda, lenha cruzada e a chama grande. */
-function fogueira(g: Graphics, cx: number, cy: number, tMs: number, acesa: boolean): void {
+function fogueira(g: Graphics, cx: number, cy: number, tMs: number, acesa: boolean, tinta?: number): void {
   g.ellipse(cx, cy, 17, 7).fill({ color: 0x000000, alpha: 0.35 });
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2;
@@ -133,7 +134,7 @@ function fogueira(g: Graphics, cx: number, cy: number, tMs: number, acesa: boole
   }
   g.poly([cx - 10, cy + 1, cx + 8, cy - 4, cx + 10, cy - 1, cx - 8, cy + 4]).fill(0x4a2e1a);
   g.poly([cx - 9, cy - 4, cx + 10, cy + 2, cx + 8, cy + 4, cx - 10, cy - 1]).fill(0x5a3a22);
-  if (acesa) chama(g, cx, cy - 1, 18, tMs);
+  if (acesa) chama(g, cx, cy - 1, 18, tMs, tinta);
 }
 
 /**
@@ -190,7 +191,7 @@ export function desenharObjetoDoMundo(g: Graphics, o: ObjetoNoMundo, cx: number,
       posteDeTocha(g, cx, cy, tMs);
       return true;
     case 'fogueira':
-      fogueira(g, cx, cy, tMs, !o.ref?.startsWith('acampamento:') || o.valor > tick);
+      fogueira(g, cx, cy, tMs, !o.ref?.startsWith('acampamento:') || o.valor > tick, o.magiaFogueira && MAGIAS_DA_FOGUEIRA[o.magiaFogueira].cor);
       return true;
     case 'porta_estrutura':
       // Marco 30 (D-129): a porta escondida não aparece (quem chega perto acha pelo prompt e pela descoberta).

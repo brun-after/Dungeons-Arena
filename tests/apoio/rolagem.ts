@@ -37,7 +37,7 @@ export function montar(raiz: HTMLElement, morte: boolean) {
   estado.entidades.push(eu);
   const ref = 'acampamento:' + (eu.bolsa?.personagemId || eu.id);
   estado.objetos.push(novoObjeto('base', 'fogueira', 2, 2, { ref, protecao: { circulo: false, selos: [] } }),
-    novoObjeto('base_caixa', 'caixa_acampamento', 3, 2, { ref }), novoObjeto('base_totem', 'totem_acampamento', 2, 3, { ref }));
+    novoObjeto('base_caixa', 'caixa_acampamento', 3, 2, { ref }));
   const prompt = criarPrompt(ctx, eu.id, true, () => '', {
     estado: () => estado, interagir: () => { raiz.dataset.interacao = 'sim'; },
   });

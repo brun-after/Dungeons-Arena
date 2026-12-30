@@ -661,7 +661,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     }
     const estudo = b?.estudo ? { id: b.estudo.id, velocidade12: b.estudo.velocidade12 } : null;
     const feridas = b?.feridas && Object.keys(b.feridas);
-    return JSON.stringify([b ? { ...b, estudo, feridas } : null, j.nivel, j.xp, j.aparencia]);
+    return JSON.stringify([b ? { ...b, estudo, feridas } : null, j.nivel, j.xp, j.aparencia, aba === 'inicio' && j.efeitos.filter(f => f.tipo === 'tocha').map(f => f.ref)]);
   };
 
   const desenhar = () => {
@@ -693,7 +693,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
         estadoHabilidades.gruposFechados = new Set();
         ir('habilidades');
         modal.corpo.querySelector<HTMLElement>('[data-habilidade="' + CSS.escape(id) + '"] .abrir-carta')?.focus();
-      }, () => { dispensada = true; desenhar(); }, () => { leitura.objetivo = ''; salvar(); });
+      }, () => { dispensada = true; desenhar(); }, () => { leitura.objetivo = ''; salvar(); }, emitir);
       if (j.bolsa) conteudo.append(acao('Profissões', 'livro-profissoes', () => { ir('profissoes'); }));
       // 15/11/2026: no computador, o dano, a velocidade de ataque e a de movimento no canto inferior esquerdo.
       const estado = o.estado?.();

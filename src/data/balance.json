@@ -959,7 +959,7 @@
     "tocha": { "atraiMult": 1.6, "afastaRaio": 5, "iguaisAvancamPct": 50, "fracosAvancamPct": 50, "fracosAlcancePct": 50, "janelaIguaisMs": 20000, "raioDoFogo": 4, "visaoSemTocha": 3, "visaoComTocha": 10, "visaoDeDia": 34, "bordaDeDia": 6, "manaPct": 2, "manaMin": 10 },
     "elementosPelaHora": { "noite": ["trevas", "gelo"], "dia": ["sagrado", "fogo"], "pct": 15 },
     "vilaNoite": { "fechaDesde": 0.5, "fecham": ["ferreiro", "alquimista", "mercado"], "_docSobretaxa": "Marco 53 (D-203): à noite, o vendedor da noite e o comerciante andarilho cobram mais que a loja da vila.", "sobretaxa": { "lojas": ["noturno", "errante"], "pct": 50 }, "estoque": ["tocha", "lenha", "po_revelador", "pocao_vida", "pocao_mana", "pergaminho_retorno"] },
-    "acampamento": { "lenhaPorNoite": 3, "duraMin": 120, "raioFogo": 1.5, "raioDescanso": 2, "noiteDesde": 0.5, "curaPctPorS": 2, "descansoMinS": 60, "marcaMin": 10, "bonusDanoPct": 10, "bonusMin": 10, "atraiChancePorMinPct": 40, "atraiDistancia": [9, 14],
+    "acampamento": { "chamadoChancePct": 2, "lenhaPorNoite": 3, "duraMin": 120, "raioFogo": 1.5, "raioDescanso": 2, "noiteDesde": 0.5, "curaPctPorS": 2, "descansoMinS": 60, "marcaMin": 10, "bonusDanoPct": 10, "bonusMin": 10, "atraiChancePorMinPct": 40, "atraiDistancia": [9, 14],
       "magias": { "raioRevelacao": 15, "fraquezaPct": 30, "raioAtracao": 30, "atracaoMult": 6 },
       "party": { "raioBase": 3.5, "raioPorBarraca": 1, "mesclaExpiraS": 120 }, "inscricaoMax": 60 },
     "lojaDungeon": { "periodoDias": 3, "inicioSemanaAtivos": 3, "fusoHoras": -3, "basicos": 4, "incomuns": 3, "raros": 4, "raroExtraChancePct": 30, "epicoChancePct": 40, "lendarioChancePct": 6, "nivelFolga": 10 },

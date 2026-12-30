@@ -179,6 +179,14 @@ export function registrarEfeitoAtivo(
         ativo.pct = Math.max(ativo.pct, ef.pct);
         break;
     }
+    if (ef.tipo === 'tocha') {
+      if (ef.ref) {
+        ativo.ref = ef.ref;
+        ativo.magiaTochaAteTick = ateTick;
+      }
+      ativo.inicioTick = tick;
+      ativo.ateTick = ateTick;
+    }
     ativo.origemId = origemId;
     if (ef.interno) ativo.interno = { ...ef.interno };
   } else {
@@ -195,6 +203,7 @@ export function registrarEfeitoAtivo(
       proximoTick: def.periodico ? tick + intervalo : 0,
       interno: ef.interno ? { ...ef.interno } : null,
       ref: ef.ref,
+      ...(ef.tipo === 'tocha' && ef.ref && { magiaTochaAteTick: ateTick }),
       inicioTick: tick,
       acumulos: 1,
     };
