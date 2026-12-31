@@ -746,7 +746,11 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
   if (privados && e.guardia) c.guardia = { ...e.guardia };
   else delete c.guardia;
   if (e.recargasItens) c.recargasItens = { ...e.recargasItens };
-  if (e.armas) c.armas = { ...e.armas };
+  if (e.armas) c.armas = {
+    ...e.armas,
+    ...(e.armas.poderes && { poderes: Object.fromEntries(Object.entries(e.armas.poderes).map(([slot, p]) =>
+      [slot, { ...p, acoes: [...p.acoes] }])) }),
+  };
   if (e.criatura) c.criatura = clonarCriatura(e.criatura);
   if (e.tracao) c.tracao = { ...e.tracao };
   if (e.retorta) c.retorta = clonarRetorta(e.retorta);

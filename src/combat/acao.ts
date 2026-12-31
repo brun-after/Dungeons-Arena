@@ -544,6 +544,7 @@ function prepararLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
   if (!daFase) contarBasico(ator, hab.id);
   let fonte = daFase ? fonteDaHabilidade(ator, ctx, estado.tick, hab) : comCombo(fonteDaHabilidade(ator, ctx, estado.tick, hab), fazerCombo(estado, ctx, ator, hab, alvo, mira, saida, false));
   fonte = fonteDaTecnomagia(estado, ctx, ator, hab, fonte, daFase, (quem) => fonteDaHabilidade(quem, ctx, estado.tick, hab)); // D-239
+  if (hab.id === ator.armas?.secundario && (hab.id !== ator.ataqueBasico || ator.armas.contador % ctx.balance.armas.secundariaACada === 0)) fonte.maoSecundaria = true;
   if (tecnica?.variante) fonte.varianteEstilo = tecnica.variante;
   if (poderes?.length) fonte.poderesEstilo = poderes;
   // Marco 24 (D-095): o crítico garantido (Presságio) sai no próximo golpe; a sobrecarga sai na magia que fortaleceu.
@@ -563,7 +564,6 @@ function prepararLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
     // 26/12/2026 (D-251): a Flecha herdeira copia o último elemento próprio usado.
     const copiavel = temMira(ator) && !ehBasico(ator, hab.id) && hab.precisao?.forma !== 'heranca' ? elementoProprio(ctx, ator, hab, estado.tick) : null;
     if (copiavel) ator.ultimoElemento = { elemento: copiavel, tick: estado.tick };
-    // Marco 46 (D-189): as botas que aceleram ao usar o elemento (o básico não conta, como no vínculo).
     if (ator.bolsa && !ehBasico(ator, hab.id)) aoUsarHabilidadeDasPecas(estado, ctx, ator, hab, saida);
     // Marco 24 (D-096): a anterior fica para as sinergias de sequência.
     if (ator.ultimaHabilidade) ator.habilidadeAnterior = { id: ator.ultimaHabilidade.id, tick: ator.ultimaHabilidade.tick };

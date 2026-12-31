@@ -1,3 +1,4 @@
+import { poderesEquipamento } from '../../src/progression/poderes-equipamento';
 import { arteDaObra } from '../../src/ui/arte-oficios';
 import dados from '../../src/data/obras-forja.json';
 import { expect, it } from 'vitest';
@@ -23,7 +24,8 @@ it('distingue as assinaturas e limita o custo de cada ativação mesmo com trilh
       if (max === 40) vistos.add(visual.join(','));
     }
   }
-  expect(vistos.size).toBe(120);
+  for (const [id] of Object.values(poderesEquipamento)) expect(assinaturasDaForja).toContain(id);
+  expect(vistos.size).toBe(116 + Object.keys(poderesEquipamento).length);
 });
 
 it('entrega uma ilustração vetorial por peça e reutiliza o resultado',()=>{

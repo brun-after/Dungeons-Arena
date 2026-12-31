@@ -1,4 +1,4 @@
-import { poderDoEquipamento, poderesEquipamento } from '../progression/poderes-equipamento';
+import { textoDoPoder } from '../progression/poderes-equipamento';
 import { golpeNasMaosDe } from '../combat/arremesso';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { textoDaPeca } from './texto-da-peca';
@@ -50,7 +50,7 @@ export function resumoDoItem(item: Item, arma?: { familia: string; basico: strin
   if (item.forma && item.descricao) partes.push(item.descricao);
   // Marco 46 (D-189): o propósito, o estilo e os efeitos da peça de armadura.
   if (item.peca) partes.push(textoDaPeca(item.peca));
-  const poder = poderDoEquipamento(item);
-  if (poder) partes.push(poderesEquipamento[poder].texto);
+  const poder = textoDoPoder(item);
+  if (poder) partes.push(poder);
   return partes.join(' · ');
 }

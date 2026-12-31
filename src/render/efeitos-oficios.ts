@@ -143,6 +143,28 @@ const assinaturas: Record<number, Assinatura> = {
   502: criar(0xff964d,0xffedb1,'lasca','anel','corte',true),
   503: criar(0x729eff,0xffed97,'runa','anel','estrela',true),
   504: criar(0x60efa3,0xedffd8,'gota','espiral','anel',true),
+  505: criar(0xff5229,0xffca58,'chama','cone','estrela'),
+  506: criar(0xffdd36,0xe6faff,'arco','anel','estrela',true),
+  507: criar(0x94ef45,0x48b99f,'gota','cone','teia'),
+  508: criar(0xbc893f,0xc5fa85,'lasca','anel','teia'),
+  509: criar(0xffc251,0xfffcdb,'estrela','espiral','runa',true),
+  510: criar(0x965bea,0xfdb7df,'fumaca','espiral','corte',true),
+  511: criar(0xc662ef,0xffeaff,'runa','anel','corte'),
+  512: criar(0xc5944b,0xfaefbb,'lasca','cone','teia',true),
+  513: criar(0x89e5cb,0xf5ffa1,'corte','cone','anel',true),
+  514: criar(0xe43552,0xffbcb5,'gota','cone','corte'),
+  515: criar(0x5ce5cb,0xe0ffd9,'fumaca','anel','gota',true),
+  516: criar(0x95dcf8,0xf7fff1,'arco','cone','corte'),
+  517: criar(0xaa7eff,0xffe5ff,'estrela','espiral','runa'),
+  518: criar(0xffe791,0xaffaff,'cristal','anel','runa'),
+  519: criar(0xffb25e,0xfff2bc,'faisca','cone','corte'),
+  520: criar(0x59bc59,0xe4ff9f,'lasca','espiral','teia',true),
+  521: criar(0x61d7ff,0xe0fff4,'arco','espiral','anel'),
+  522: criar(0xf6c670,0xfff6de,'faisca','espiral','runa'),
+  523: criar(0x7376bd,0xc8d3ff,'fumaca','anel','teia'),
+  524: criar(0x7596df,0xfcde80,'cristal','cone','corte',true),
+  525: criar(0x56d9c9,0xecfcef,'faisca','cone','estrela'),
+  526: criar(0x8d93ff,0xf6e6ff,'runa','espiral','estrela'),
   439: criar(0xffb431,0x7358a4,'estrela','anel','estrela',true), // Constelação dos Vivos
 };
 export const assinaturasDaForja=Object.keys(assinaturas).map(Number);
@@ -150,7 +172,8 @@ export const assinaturasDaForja=Object.keys(assinaturas).map(Number);
 export function desenharPoder(p: Particulas, ev: EventosDaSimulacao['poderItem']) {
   const a = assinaturas[ev.familia];
   if (!a || p.limite <= 0) return;
-  const n = Math.min(ev.familia === 501 ? 3 : 6,ev.pontos.length);
+  const corrente = ev.familia === 501 || ev.familia === 506 || ev.familia === 513;
+  const n = Math.min(corrente ? 4 : 6, ev.pontos.length);
   const rico = !p.reduzido && p.limite >= 200;
   let anterior = { x: ev.x, y: ev.y };
   for (let i = 0; i < n; i++) {
@@ -159,7 +182,7 @@ export function desenharPoder(p: Particulas, ev: EventosDaSimulacao['poderItem']
     const dir = { x: q.x - anterior.x, y: q.y - anterior.y };
     p.emitirLista(a.nucleos,q.x,q.y,a.cor,undefined,dir);
     if (!p.reduzido && (rico || i === n-1)) p.emitirLista(a.detalhe,q.x,q.y,a.cor,undefined,dir);
-    if (a.fio && (dir.x || dir.y) && ((rico && (i === 0 || i === n-1)) || (ev.familia === 501 && rico))) p.emitirLista(a.fio,anterior.x,anterior.y,a.cor,q,dir);
+    if (a.fio && (dir.x || dir.y) && rico && (corrente || i === 0 || i === n-1)) p.emitirLista(a.fio,anterior.x,anterior.y,a.cor,q,dir);
     anterior = q;
   }
 }

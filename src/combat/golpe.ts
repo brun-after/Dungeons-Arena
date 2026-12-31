@@ -474,9 +474,6 @@ export function aplicarImpacto(
   // Marco 21 (D-088): o básico que fere enche a fúria do Guerreiro (antes da cura, que já dobra no golpe que a enche).
   if (conjurador && basicoQueFere && conjurador.bolsa) {
     impactoDaForja(estado, ctx, conjurador, alvo, hab.id, saida, Math.min(hpAntes,dano));
-    if (!impacto.deEncanto && !impacto.deCampo && !impacto.secundario) {
-      acertoDoEquipamento(estado, ctx, conjurador, alvo, hab.id, impacto.acaoId, saida);
-    }
   }
   if (conjurador && basicoQueFere && acumularFuria(ctx, conjurador, estado.tick)) encherFuria(estado, ctx, conjurador, origem, saida);
   // Marco 24 (D-095): com a sintonia técnica, as gerais técnicas que ferem também enchem.
@@ -602,6 +599,10 @@ export function aplicarImpacto(
     dispararGanchosDe(estado, ctx, conjurador, 'aoAcertar', { outro: alvo, hab, estadosDoOutro: estadosAntes }, saida);
     if (critico) dispararGanchosDe(estado, ctx, conjurador, 'aoCritico', { outro: alvo, hab, estadosDoOutro: estadosAntes }, saida);
     if (dano > 0) dispararGanchosDe(estado, ctx, alvo, 'aoReceberGolpe', { outro: conjurador, hab }, saida);
+    if (dano > 0 && conjurador.bolsa && !impacto.deEncanto && !impacto.deCampo && !impacto.secundario) {
+      acertoDoEquipamento(estado, ctx, conjurador, alvo, hab.id, impacto.acaoId, saida,
+        basicoQueFere, critico, hab.politicaImpacto === 'projetil', fonte.maoSecundaria);
+    }
     // Marco 46 (16/11/2026, D-189): as peças de quem levou o golpe (botas, peitoral e manto).
     if (dano > 0) aoSerAtingidoDasPecas(estado, ctx, alvo, conjurador, hab, dano, saida);
   }

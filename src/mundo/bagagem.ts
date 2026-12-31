@@ -98,6 +98,8 @@ function deslocarArmas(a: EstadoArmas, base: number, ida: boolean): EstadoArmas 
   const t = (x: number) => (ida ? relativo(x, base) : absoluto(x, base));
   return {
     ...a,
+    ...(a.poderes && { poderes: Object.fromEntries(Object.entries(a.poderes).map(([slot, p]) =>
+      [slot, { ...p, ate: t(p.ate), acoes: [] }])) }),
     ...(a.elementoAteTick !== undefined && { elementoAteTick: t(a.elementoAteTick) }),
     ...(a.ripostaAteTick !== undefined && { ripostaAteTick: t(a.ripostaAteTick) }),
   };

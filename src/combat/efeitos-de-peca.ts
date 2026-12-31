@@ -26,7 +26,8 @@ import { efeitosDasPecas } from '../progression/pecas-vestidas';
 import { registrarUso } from '../progression/vinculo';
 import { ELEMENTO_DO_AMBIENTE, dentroDaArea } from '../world/ambiente-tipos';
 import { areasEfetivas } from '../world/terrenos-vivos';
-import { aplicarEfeito } from './efeitos';
+import { aoConjurarComEquipamento, aoControleComEquipamento, aoMoverComEquipamento, aoSofrerComEquipamento } from './acerto-equipamento';
+import { aplicarEfeito, REGISTRO_EFEITOS } from './efeitos';
 import { causarDano } from './efeitos-fluxo';
 import type { Elemento } from './elementos';
 import { chebyshev } from './geometria';
@@ -118,6 +119,7 @@ function acelerar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, lista
 
 /** O gatilho `usar`: a skill usada (o elemento dela, ou o tipo de ataque). */
 export function aoUsarHabilidadeDasPecas(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, hab: Hab, saida: EventoSimulacao[]): void {
+  if (e.bolsa && vivo(e)) aoConjurarComEquipamento({ s: estado, ctx, j: e, out: saida });
   const efeitos = efeitosDasPecas(ctx, e);
   if (efeitos.length === 0 || !vivo(e)) return;
   acelerar(estado, ctx, e, quais(efeitos, 'usar', 'velocidade', (se) => condicaoVale(se, hab)), saida);
@@ -129,6 +131,7 @@ export function aoUsarHabilidadeDasPecas(estado: EstadoJogo, ctx: ContextoSimula
  */
 export function aoSerAtingidoDasPecas(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade, atacante: Entidade | null, hab: Hab, dano: number, saida: EventoSimulacao[]): void {
   if (dano <= 0 || !vivo(alvo)) return;
+  if (alvo.bolsa && atacante && podeFerir(atacante, alvo, ctx.modo)) aoSofrerComEquipamento({ s: estado, ctx, j: alvo, out: saida }, atacante);
   const efeitos = efeitosDasPecas(ctx, alvo);
   if (efeitos.length === 0) return;
   const t = regrasDe(ctx).tetos;
@@ -201,9 +204,18 @@ function chegar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, efeitos
  */
 export function pecasNosEventos(estado: EstadoJogo, ctx: ContextoSimulacao, eventos: readonly EventoSimulacao[], saida: EventoSimulacao[]): void {
   for (const ev of eventos) {
+    if (ev.t === 'efeitoAplicado' && ev.ateTick > estado.tick && ev.origemId !== ev.alvoId) {
+      const def = REGISTRO_EFEITOS[ev.tipo];
+      if (def.bloqueiaMovimento || def.bloqueiaAcoes !== 'nenhuma') {
+        const j = estado.entidades.find(x => x.id === ev.alvoId);
+        if (j?.bolsa) aoControleComEquipamento({ s: estado, ctx, j, out: saida }, ev.tipo);
+      }
+    }
     if (ev.t !== 'movimentoClasse' || (ev.fase !== 'inicio' && ev.fase !== 'fim')) continue;
     const e = estado.entidades.find((x) => x.id === ev.id);
     if (!e?.bolsa || !vivo(e)) continue;
+    const chegou = ev.fase === 'fim' || e.movimentoClasse?.modo === undefined;
+    aoMoverComEquipamento({ s: estado, ctx, j: e, out: saida }, ev.fase === 'inicio', chegou);
     const efeitos = efeitosDasPecas(ctx, e);
     if (efeitos.length === 0) continue;
     if (ev.fase === 'inicio') {
@@ -214,7 +226,6 @@ export function pecasNosEventos(estado: EstadoJogo, ctx: ContextoSimulacao, even
         aplicarEfeito(estado, ctx, e, construirEfeito('rastro_efeito', { duracaoMs: msDe(x.efeito.ticks), interno: estadoDoElemento }), { id: e.id, x: e.x, y: e.y }, null, saida, false);
       }
     }
-    const emCurso = e.movimentoClasse?.modo !== undefined;
-    if (ev.fase === 'fim' || !emCurso) chegar(estado, ctx, e, efeitos, saida);
+    if (chegou) chegar(estado, ctx, e, efeitos, saida);
   }
 }

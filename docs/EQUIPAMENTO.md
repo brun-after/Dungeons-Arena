@@ -15,13 +15,51 @@ A curva de dano usa 0,12% por nível até o nível 10 e 21% desse ritmo nos nív
 | Lendário | 4% | 5,6% | 11,4% | 0,005% |
 | Última | 5,3% | 7,5% | 15% | 0,001% |
 
-### Poderes a partir da raridade rara
+### Poderes por peça
 
-A cada três ataques básicos que causam dano, a peça ativa seu poder. Vários acertos da mesma ação contam uma vez. Cada mão conta os ataques da própria arma. As peças de suporte contam as duas mãos.
+Todos os equipamentos, inclusive os já guardados, têm um poder. O inventário mostra a condição de ativação, os valores da peça e a recarga. Os poderes funcionam junto dos efeitos de estilo, forma, elemento e forja. A recarga pertence ao slot e acompanha o portador entre salas. Trocar a peça não antecipa a próxima ativação. O gelo conta cada ataque uma vez, mesmo que o golpe acerte vários alvos.
 
-- **Arco glacial** congela até três inimigos por 0,8 s, incluindo o alvo inicial se sobreviver. O raio salta até três células por vez e respeita paredes e imunidades. Aparece em armas de gelo e parte das neutras.
-- **Onda de impacto** atinge até três outros inimigos em duas células do alvo. As demais armas causam 3 mais um ponto para cada quatro níveis da peça, arredondando para cima.
-- **Amparo** dos peitorais concede escudo por três segundos. **Fonte viva** dos amuletos cura. Ambos escolhem o jogador aliado com menor fração de vida em até quatro células, incluindo o portador.
+A raridade aumenta a potência ou a duração e reduz as recargas em 0,4 s por grau. Os poderes de área que atingem um inimigo no Comum alcançam dois no Incomum, três no Raro e quatro na Última. O raio aumenta no Épico e na Última. A partir de Lendário, cada poder ganha uma função adicional.
+
+Uma arma lendária de gelo de nível 33 passou de +43,6% para +5,9% de dano. O terceiro ataque básico que causa dano dispara **Arco glacial**. A corrente congela até três inimigos por 0,95 s e pode saltar até quatro células de cada vez. Os atingidos ficam com 28% de lentidão por 2,4 s a partir do impacto, inclusive após o degelo.
+
+#### Armas
+
+A afinidade elemental tem prioridade. Nas armas neutras, o modelo e a família determinam o poder. Cada mão usa sua própria arma.
+
+| Poder | Ativação e efeito | A partir de Lendário |
+| --- | --- | --- |
+| Arco glacial | Terceiro básico congela em cadeia | Lentidão após o degelo |
+| Onda de impacto | Básico causa dano nos vizinhos do alvo | Desarma os vizinhos |
+| Chuva de brasas | Acerto incendeia uma área | Reduz o dano dos atingidos |
+| Circuito de raios | Crítico eletriza e causa dano nos saltos | Atordoa |
+| Mordida da víbora | Acerto abaixo de 70% da vida do alvo envenena e reduz cura | Imobiliza |
+| Garras da terra | Básico prende em área | Reduz o dano dos atingidos |
+| Voto solar | Acerto consagra inimigos para curar quem os atacar | Escudo para o portador |
+| Ceifa das sombras | Ferir um alvo com até metade da vida cura o portador | Cura também um aliado |
+| Quebra de encanto | Acerto silencia em área | Reduz o dano dos atingidos |
+| Flecha de cerco | Básico a pelo menos três células prende o alvo | Os próximos projéteis atravessam |
+| Lâmina de retorno | Básico ricocheteia entre outros alvos | Desacelera |
+| Caçada rubra | Básico causa sangramento | Acelera a corrida |
+| Névoa restauradora | Usar habilidade cura em área | Concede firmeza |
+| Vento de cauda | Básico aumenta o alcance dos próximos básicos | Acelera a corrida |
+| Clarão arcano | Usar habilidade reduz a maior recarga normal da barra | Amplia o alcance básico |
+
+#### Armaduras, acessórios e mão secundária
+
+| Peça | Ativação e efeito | A partir de Lendário |
+| --- | --- | --- |
+| Elmo | Vigília encurta o controle recebido | Firmeza para os próximos controles |
+| Peitoral | Última muralha dá escudo ao sofrer dano com até 60% de vida | Protege também um aliado próximo |
+| Luvas | Punho longo aumenta o alcance básico ao conjurar | Acelera os básicos |
+| Grevas | Passo de espinhos prende inimigos ao concluir movimento de classe | Lentidão após a prisão |
+| Botas | Passo de vento acelera ao iniciar movimento de classe | Permite atravessar criaturas |
+| Anel | Areia do tempo reduz a maior recarga normal da barra no crítico | Reduz também a segunda |
+| Amuleto | Fonte viva cura quem tem menor fração de vida ao conjurar | Cura um segundo alvo |
+| Capa | Manto de bruma enfraquece inimigos próximos ao sofrer dano com até 40% de vida | Desarma |
+| Escudo | Contraguarda enfraquece o atacante ao sofrer dano | Escudo para o portador |
+| Aljava | Flecha fantasma faz os próximos tiros atravessarem após acertar um projétil | Amplia o alcance básico |
+| Livro de apoio | Página viva concede escudo ao conjurar | Concede firmeza |
 
 ### Sobrevida
 
