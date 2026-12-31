@@ -289,7 +289,7 @@ export class BotDeDuelo {
 export function ritualDoNecromante(estado: EstadoJogo, ctx: ContextoSimulacao, eu: Entidade, tipos: readonly string[], distanciaDoAlvo: number): boolean | null {
   const alcance = ctx.balance.necromancia.alcanceRitual;
   if (tipos.includes('comandar_mortos')) {
-    const perto = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === eu.id && chebyshev(celulaOcupada(eu), celulaOcupada(e)) <= alcance);
+    const perto = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === eu.id && !e.invocacao.copiaPostoDe && chebyshev(celulaOcupada(eu), celulaOcupada(e)) <= alcance);
     return perto.length > 0 && distanciaDoAlvo <= alcance + 2;
   }
   if (tipos.includes('drenar_invocacao')) {

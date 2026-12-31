@@ -39,6 +39,14 @@ function preparar(nivel = 1, hpMax = 1000) {
 }
 
 describe('Regeneração ao beber', () => {
+  it('uma bebida misturada conserva uma dose e regenera 20% mais', () => {
+    const { s, j, out, passar } = preparar(70);
+    beber(s, ctx, j, 'resina', 'oleo', out);
+    expect(j.retorta?.curas).toHaveLength(1);
+    passar(6000);
+    expect(j.hp).toBe(10 + 288);
+  });
+
   it('começa após um segundo, continua parado e encerra com a mutação', () => {
     const { j, tomar, passar } = preparar();
     tomar();

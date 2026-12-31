@@ -68,6 +68,7 @@ export class BotDeEstilo implements Robo {
       return segura ? [segura] : [];
     }
     const plano = this.estilo.decidir(v);
+    if (plano.movimento?.t === 'possuir') return [plano.movimento];
     const cmds: Comando[] = [];
     const pocao = v.vida() < VIDA_PARA_POCAO ? eu.bolsa?.mochila.find((i) => i.itemId === 'pocao_vida') : undefined;
     if (pocao) cmds.push({ t: 'usarItem', invId: pocao.invId });
@@ -76,7 +77,7 @@ export class BotDeEstilo implements Robo {
     if (plano.alvo && eu.alvoSelecionado !== plano.alvo.id) cmds.push({ t: 'selecionarAlvo', alvo: plano.alvo.id });
     if (plano.movimento) cmds.push(plano.movimento);
     if (plano.acao) cmds.push(plano.acao);
-    const fuga = fugaDaArea(estado, ctx, eu);
+    const fuga = eu.posseId ? null : fugaDaArea(estado, ctx, eu);
     const passo: Comando | null | undefined = fuga ? { t: 'mover', dir: fuga } : plano.passo;
     if (passo && this.vale(passo, eu, estado.tick)) cmds.push(passo);
     return cmds;

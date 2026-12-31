@@ -422,7 +422,7 @@ export class CamadaEntidades {
       const anelVida = anelDeVida(e, estado);
       // 27/12/2026 (D-257): quem não aparece (o escuro, dentro de casa) não refaz os anéis nem as barras.
       const aVista = m.raiz.visible && m.raiz.alpha > 0;
-      if (aVista) this.desenharAneis(m, e, estado, controle === e, controle?.alvoSelecionado === e.id ? (controle.alvoTravado ? 'travado' : 'auto') : null, anelVida, transformacaoDe(ctx, e, tickVisual)); // D-225: o anel da sobrecarga
+      if (aVista) this.desenharAneis(m, e, estado, !!local?.movimentoClasse?.marcasTravessia?.some(a => a.alvoId === e.id && a.ateTick > estado.tick), controle === e, controle?.alvoSelecionado === e.id ? (controle.alvoTravado ? 'travado' : 'auto') : null, anelVida, transformacaoDe(ctx, e, tickVisual)); // D-225: o anel da sobrecarga
       // 01/11/2026: ondulações identificam o nado; a sombra de chão desaparece.
       const nadando = !e.morto && !ajuste?.alturaPx && tipoEm(ctx.fase, e.x, e.y) === 'agua'; // no ar, sem ondas
       m.chao.visible = !nadando;
@@ -685,7 +685,7 @@ export class CamadaEntidades {
     g.ellipse(0, 0, r, r * k).fill({ color: m.cor, alpha: 0.08 }).stroke({ width: 1.5, color: m.cor, alpha: 0.6 });
   }
 
-  private desenharAneis(m: Marcador, e: Entidade, estado: EstadoJogo, proprio: boolean, selecao: 'auto' | 'travado' | null, anelVida: ReturnType<typeof anelDeVida>, t: TransformacaoVisual | null): void {
+  private desenharAneis(m: Marcador, e: Entidade, estado: EstadoJogo, travessia: boolean, proprio: boolean, selecao: 'auto' | 'travado' | null, anelVida: ReturnType<typeof anelDeVida>, t: TransformacaoVisual | null): void {
     const k = m.achatamento;
     // Marco 8A: marcador do status mais importante (negativo antes de positivo), na cor do registro.
     const status = e.morto ? [] : efeitosAtivos(e, estado.tick).filter((d) => d.ehStatus);
@@ -694,13 +694,14 @@ export class CamadaEntidades {
     // 27/12/2026 (D-257): só o que anima (as brasas e a coroa dos graus altos, a aura do jogador, a sobrecarga) se refaz a
     // cada quadro. O arco da vida muda de fio em fio de cabelo: passos de 1/512 da volta.
     const anima = !e.morto && (proprio || grauDoNivel(e) >= 3) || !!t;
-    const chave = anima ? '' : [k, m.escala, selecao, anelVida && `${Math.round(anelVida.fracao * 512)}:${anelVida.cor}:${anelVida.alpha.toFixed(2)}`,
+    const chave = anima ? '' : [k, m.escala, travessia, selecao, anelVida && `${Math.round(anelVida.fracao * 512)}:${anelVida.cor}:${anelVida.alpha.toFixed(2)}`,
       e.invocacao ? (e.invocacao.dominado ? 2 : 1) : 0, golpes, e.morto ? 0 : grauDoNivel(e), principal ? `${principal.cor}:${m.topo}` : ''].join('|');
     if (chave && chave === m.aneisDesenhados) return;
     m.aneisDesenhados = chave;
     const g = m.aneis.clear();
     desenharPorteDoNivel(g, e, m.escala, k, m.topo, this.o.reduzido() ? 0 : performance.now()); if (proprio && !e.morto) desenharDestaqueProprio(g, RAIO * 1.15 * m.escala, k, this.o.reduzido() ? 0 : performance.now()); // D-135 o grau do nível; D-203 a aura do jogador.
     const anel = (r: number) => g.ellipse(0, 0, r, r * k);
+    if (travessia && !e.morto) anel(RAIO * m.escala + 6).stroke({ width: 2.5, color: 0x78ffbf, alpha: 0.95 });
     if (t && this.o.corElemento) desenharAnelDaSobrecarga(g, e, RAIO * 1.15 * m.escala + 11, k, { estagiosPct: t.estagiosPct, cor: this.o.corElemento, segundo: t.b, agoraMs: performance.now(), reduzido: this.o.reduzido() });
     // Ajuste de 15/10/2026 (D-065): automático, o anel amarelo fino; travado, laranja-avermelhado e grosso, com as
     // quatro marcas da mira.

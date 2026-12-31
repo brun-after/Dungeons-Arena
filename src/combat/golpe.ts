@@ -1,3 +1,5 @@
+import { defesaNoImpacto, type DefesaDeNivel } from './penetracao-defesa';
+import { encurralado, guardaDoGolpe, premiarGuarda } from './ordens-horda';
 import { defenderComSentinela } from './vigia-forja';
 import { impactoDaForja } from './impacto-forja';
 import { desviarDano } from './artifice/defesa';
@@ -7,6 +9,7 @@ import { aoAcertarComManopla } from './emprestimos';
 import { reagirAoAcerto } from './alquimista/corpo';
 import { CIRCULO_RUNICO, ecoRunico, POTENCIA_RUNICA, PULSOS_RUNICOS } from './circulo-runico';
 import { ajustarGolpe } from './equilibrio-vias';
+import { poderDoMorto, registrarGolpeDaHorda } from './dominio-mortos';
 import { especialidadePve } from './especialidades-pve';
 import { protegerLinha, registrarPressao, veterano } from '../entities/criaturas/postura';
 import { observarDano } from '../entities/criaturas/ameacas';
@@ -239,6 +242,7 @@ export function aplicarImpacto(
   // Marco 48 (20/11/2026, D-193): quem marcou o alvo (o marcado sai no golpe; o dreno das trevas vai para ele) e o
   // golpe antes da resistência do alvo (o que os estados guardam).
   const marcadorId = alvo.efeitos.find((f) => f.tipo === 'marcado' && f.ateTick > tick)?.origemId ?? null;
+  let reforco: DefesaDeNivel | undefined;
   let golpeBruto = 0;
   let saldoRunico = 0;
 
@@ -263,11 +267,16 @@ export function aplicarImpacto(
     // Marco 45 (16/11/2026, D-182): os traços das criaturas de Filo e as mecânicas dos chefes, nos dois lados.
     const criatura = fatorRecebidoDaCriatura(estado, ctx, alvo, atacante, hab, costas) * (atacante ? fatorCausadoDaCriatura(estado, ctx, atacante, alvo) * forcaDoChefe(estado, ctx, atacante) : 1);
     const recebido = (absorve > 0 ? absorve / 100 : multiplicadorRecebido(estado, ctx, alvo, hab, tick, extraPct, resistenciaIgnorada(ctx, atacante), pen) * multiplicadorMarco24(ctx, atacante, alvo, hab, costas, tick)) * fatorDoGolpe(estado, ctx, fonte, alvo) * fatorDoNpcAliado(estado, ctx, atacante, alvo) * protecaoInicial(estado, ctx, alvo, atacante) * pvp * criatura * (1 - resistenciaFisicaDasPecas(ctx, alvo, hab) / 100);
+    const cerco = (atacante?.bolsa || atacante?.invocacao) && encurralado(estado,alvo);
+    const cercoMult = cerco ? 0.85 : 1;
+    // Absorção elemental dá vida. Uma manobra ofensiva nunca pode aumentar essa cura.
+    if (!absorve) reforco = defesaNoImpacto(estado,ctx,atacante,alvo,impacto,costas,resposta,!!cerco);
+    if (reforco) reforco.pontos *= cercoMult;
     const r = resolverGolpe(
       estado.rng,
       hab.formulaDano,
       { ...fonte, bonusAtributo: fonte.bonusAtributo + (impacto.danoExtra ?? 0) },
-      { defesa: alvo.defesa * defesaDaForma(ctx, alvo), imune: absorve === 0 && (imuneADano(alvo, tick) || recebido === 0), multRecebido: recebido },
+      { defesa: alvo.defesa * defesaDaForma(ctx, alvo) * cercoMult, reforco, imune: absorve === 0 && (imuneADano(alvo, tick) || recebido === 0), multRecebido: recebido },
       ctx.balance.combate,
       fonte.multDano * multiplicadorClima(ctx, hab.elemento) * (atacante ? multiplicadorArma(ctx, atacante, hab) * extraGuerreiro(ctx, atacante, alvo) * multiplicadorDireto(ctx, atacante, hab, impacto.secundario ?? false, alvo) * multiplicadorDardo(ctx, atacante, alvo, hab, tick) * multiplicadorDaEncarnacao(ctx, atacante, alvo, hab, tick) * multiplicadorDasPecas(ctx, atacante, hab) : 1),
     );
@@ -277,7 +286,7 @@ export function aplicarImpacto(
     if (absorve === 0) {
       const autor = mago ?? atacante;
       const especialidade = atacante && r.dano > 0 ? especialidadePve(estado,ctx,atacante,alvo,hab,impacto.secundario ?? false) : 1;
-      r.dano = ajustarGolpe(ctx, autor, alvo, tick, r.dano * especialidade);
+      r.dano = ajustarGolpe(ctx, autor, alvo, tick, r.dano * especialidade * (cerco && hab.daHorda ? 1.15 : 1) * (atacante?.invocacao ? poderDoMorto(estado, atacante) : 1));
       if (alvo.ia?.linha && autor && (autor.bolsa || autor.invocacao) && veterano(ctx,alvo)
         && (hab.politicaImpacto === 'area' || hab.raioArea > 0)) {
         r.dano = protegerLinha(ctx, alvo, autor, tick, r.dano);
@@ -331,6 +340,20 @@ export function aplicarImpacto(
       alvo.hp += ganho;
       saida.push({ t:'efeitoResultado', tick, alvoId:alvo.id, origemId:alvo.id, tipo:'cura', dano:0, cura:ganho, mana:0 });
     }
+    // O Front assume o golpe que de fato passaria pelas defesas. Não rola o dano de novo.
+    const frente = dano > 0 && atacante && !impacto.secundario && !impacto.deCampo && !impacto.deEncanto &&
+      (hab.politicaImpacto === 'contato' || hab.politicaImpacto === 'projetil') && hab.raioArea <= 0 &&
+      guardaDoGolpe(estado,ctx,alvo,atacante);
+    if (frente) {
+      const tomado = retirarVida(frente,dano);
+      observarDano(frente,atacante,tick,tomado,hab.elemento);
+      registrarGolpeDaHorda(estado,ctx,atacante,frente);
+      premiarGuarda(estado,frente,alvo,dano >= alvo.hp);
+      saida.push({ t:'impacto', tick, acaoId:impacto.acaoId, fonteId:fonte.id, alvoId:frente.id,
+        habilidadeId:hab.id, chave:hab.chave, dano:tomado, danoEfetivo:tomado, absorvidoEscudo, cura:0,
+        d20, mult, falha, critico, imune, indice:impacto.indice, sinergias:[] });
+      return { interceptadoPor: frente.id, defesa: 'front' };
+    }
     const efetivo = retirarVida(alvo, dano);
     observarDano(alvo, atacante, tick, efetivo, hab.elemento);
     if (veterano(ctx, alvo)) registrarPressao(alvo, mago ?? atacante, tick, efetivo);
@@ -348,6 +371,7 @@ export function aplicarImpacto(
     }
     if (alvo.invocacao?.resistenciaRestante !== undefined) dano = efetivo;
     // 06/11/2026 (D-135): o Necromante se cura com o que os mortos dele causam e levam.
+    if (efetivo > 0) registrarGolpeDaHorda(estado, ctx, atacante, alvo);
     vinculoDosMortos(estado, ctx, atacante, alvo, efetivo, saida);
     // 15/11/2026 (D-179): e com o que o próprio básico dele tira.
     curaDoBasico(estado, ctx, atacante, alvo, hab.id, efetivo, saida);
@@ -413,6 +437,7 @@ export function aplicarImpacto(
     sinergias: disparadas,
     ...(absorveu && { absorveu: true }),
     ...(costas && dano > 0 && { costas: true }),
+    ...(reforco && dano > 0 && { defesaExtra:reforco.pontos, penetracaoDefesa:reforco.penetracao, penetracaoClasse:reforco.classe }),
   });
 
   // Efeitos dependentes de acerto não se aplicam na falha crítica nem com imunidade (§2.7, passo 7). Marco 23: nem

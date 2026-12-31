@@ -22,7 +22,7 @@ import { soltarDestrocos } from '../destrocos-soltos';
 import { acaoBloqueada, aplicarEfeito, REGISTRO_EFEITOS } from '../efeitos';
 import { tornarInvocacao } from '../efeitos-fluxo';
 import { celulaOcupada, chebyshev } from '../geometria';
-import { custoDaHabilidade, registrarMana } from '../mana';
+import { custoDaHabilidade, gastarMana, registrarMana } from '../mana';
 import { habilidadeDoAtor, perfilPara } from '../perfil';
 import { construirEfeito } from '../registro-efeitos';
 import { runaDoAtor } from '../runas';
@@ -350,7 +350,7 @@ export function usarConstruto(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
   // A mesma conta das outras skills (combat/mana.ts), que é a que o botão mostra.
   const custo = custoDaHabilidade(ctx, ator, hab);
   if (ator.mana < custo.custoMana) return recusar('recurso');
-  ator.mana -= custo.custoMana;
+  gastarMana(ator, custo.custoMana);
   registrarMana(estado, ator, [custo]);
   if (custo.semMana) delete ator.classeSemMana;
   vestir(estado, ctx, ator, [novaPeca(estado, ctx, ator, peca)], saida, custo.custoMana);

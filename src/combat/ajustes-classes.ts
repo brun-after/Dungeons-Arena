@@ -1,4 +1,6 @@
+import { defesaNoImpacto } from './penetracao-defesa';
 import { retirarVida } from './reserva-necromante';
+import { danoAposDefesa } from './dano';
 // Ajustes de produção (18/10/2026). A aura resolve dano sem voltar ao dispatcher de acertos.
 import { ehGolpeDeForma } from './druida/formas';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -162,7 +164,11 @@ export function pulsarAura(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
     if (!vivo(e) || !podeFerir(ator, e, ctx.modo) || chebyshev(centro, celulaOcupada(e)) > raio || imuneADano(e, estado.tick)) continue;
     atingidos.push(e);
     const id = `${e.id}/${e.geracao}`;
-    const bruto = Math.max(0, danoEfetivo * pct / 100 - e.defesa * r.auraDefesaPct / 100) * multiplicadorDanoRecebido(e, estado.tick) * protecaoInicial(estado, ctx, e, ator);
+    const defesa = e.defesa * r.auraDefesaPct / 100;
+    const reforco = defesaNoImpacto(estado,ctx,ator,e);
+    if (reforco) reforco.pontos *= r.auraDefesaPct / 100;
+    const bruto = danoAposDefesa(danoEfetivo * pct / 100, defesa, ctx.balance.combate, reforco)
+      * multiplicadorDanoRecebido(e, estado.tick) * protecaoInicial(estado, ctx, e, ator);
     const total = bruto + (fracoes[id] ?? 0);
     const inteiro = Math.floor(total + 1e-9);
     fracoes[id] = Math.max(0, total - inteiro);

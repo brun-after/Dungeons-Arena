@@ -5,9 +5,8 @@
 //   os bônus da encarnação (combat/encarnacao.ts) e o toque;
 // - o toque elemental (do estágio `toqueEstagioMin` em diante): quem encosta no Mago encarnado leva dano e o estado
 //   do elemento, e o Mago se cura numa parte do dano causado;
-// - o básico é fraco (`basicoMult`) e carrega um pouco (`ganhoBasicoPct`); cheia, o próximo básico solta a Descarga
-//   elemental (a skill interna `descarga_<elemento>`, as duas na dupla) no alvo e, no mesmo instante, uma onda em volta
-//   do Mago cujo raio cresce com o nível (`raioDaOnda`), e enche a mana. Segurada por `instavelMs`, estoura sozinha.
+// - a carga cheia pode sair em voo ou na Mana Zone, e sozinha após o prazo. Apenas o retorno ao totem
+//   habilita temporariamente o disparo mirado pelo básico. Todos os caminhos consomem a mesma carga.
 // Os números ficam em balance.ajustesClasses.mago.encarnacao.sobrecarga. Puro.
 
 import type { ContextoSimulacao } from '../core/contexto';
@@ -63,17 +62,26 @@ export function zerarSobrecarga(e: Entidade): void {
 function ganhar(e: Entidade, pct: number, tick: number, saida: EventoSimulacao[]): void {
   const antes = e.sobrecarga ?? 0;
   if (antes >= 100 || pct <= 0) return;
-  e.sobrecarga = Math.min(100, antes + pct);
+  e.sobrecarga = Math.min(100, antes + pct * (e.movimentoClasse?.modo?.tipo === 'voo' ? 1.5 : 1));
   if (e.sobrecarga >= 100) {
     e.sobrecargaCheiaTick = tick;
     saida.push({ t: 'sobrecargaCheia', tick, id: e.id });
   }
 }
 
-/**
- * Depois da encarnação de uma ação lançada pelo Mago: o básico com a sobrecarga cheia descarrega no alvo (devolve
- * true: a descarga toma o lugar do "básico corta a carga pela metade"); a magia do elemento encarnado enche.
- */
+const JANELA_BASICO_MS = 2500;
+
+/** A volta também funciona sem uma magia anterior. Conserva a encarnação atual ou usa a afinidade. */
+export function carregarNaAncora(ctx: ContextoSimulacao, e: Entidade, tick: number, ponta: string, saida: EventoSimulacao[]) {
+  if (!ehMago(e) || !e.movimentoClasse) return;
+  e.encarnacao ??= ponta === 'raio' || ponta === 'gelo' ? ponta : 'fogo';
+  e.sobrecarga = 100;
+  e.sobrecargaCheiaTick = tick;
+  e.encarnacaoAteTick = Math.max(e.encarnacaoAteTick ?? 0, tick + ticksDe(regras(ctx).instavelMs) + 1);
+  e.movimentoClasse.descargaBasicoAte = tick + ticksDe(JANELA_BASICO_MS);
+  saida.push({ t: 'sobrecargaCheia', tick, id: e.id });
+}
+
 export function aoAgirComSobrecarga(
   estado: EstadoJogo,
   ctx: ContextoSimulacao,
@@ -87,57 +95,76 @@ export function aoAgirComSobrecarga(
   if (!encarnacaoDe(mago)) return false;
   if (basico) {
     // Cheia, o básico solta a Descarga; antes disso, carrega um pouco (o básico fraco alimenta o golpe forte).
-    if (sobrecargaDe(mago) >= 100) {
+    if (sobrecargaDe(mago) >= 100 && (mago.movimentoClasse?.descargaBasicoAte ?? 0) > estado.tick) {
       descarregar(estado, ctx, mago, alvo, false, saida);
       return true;
     }
     ganhar(mago, regras(ctx).ganhoBasicoPct, estado.tick, saida);
+    sustentarCarga(ctx, mago);
     return false;
   }
   const el = elementoDaMagia(ctx, mago, hab, estado.tick);
   if (!hab.formulaDano || !ehElemento(el ?? '') || !elementosDaTransformacao(ctx, mago, estado.tick).includes(el as Elemento)) return false;
   const r = regras(ctx);
   ganhar(mago, r.ganhoMagiaPct + (trocou ? r.ganhoTrocaPct : 0), estado.tick, saida);
+  sustentarCarga(ctx, mago);
   return false;
 }
 
-/** A Descarga elemental: as skills internas dos elementos no alvo (ou em volta, quando instável) e a mana cheia. */
-export function descarregar(estado: EstadoJogo, ctx: ContextoSimulacao, mago: Entidade, alvo: Entidade | Celula, instavel: boolean, saida: EventoSimulacao[]): void {
+function sustentarCarga(ctx: ContextoSimulacao, e: Entidade) {
+  if (e.sobrecargaCheiaTick != null && sobrecargaDe(e) >= 100) {
+    e.encarnacaoAteTick = Math.max(e.encarnacaoAteTick ?? 0, e.sobrecargaCheiaTick + ticksDe(regras(ctx).instavelMs) + 1);
+  }
+}
+
+type Zona = { x: number; y: number; raio: number };
+
+/** Sem alvo só a onda acerta. A mira da Âncora acrescenta um disparo no alvo, sem duplicar a onda. */
+export function descarregar(estado: EstadoJogo, ctx: ContextoSimulacao, mago: Entidade, alvo: Entidade | Celula | null, instavel: boolean, saida: EventoSimulacao[], zona?: Zona): void {
+  if (sobrecargaDe(mago) < 100) return;
   const elementos = elementosDaTransformacao(ctx, mago, estado.tick);
-  if (elementos.length === 0) return;
-  // A descarga estoura depois do preparo dela (o aviso de §3.6 vale para ela também). Na dupla, sai a do elemento
-  // encarnado e a onda leva os dois (duas descargas inteiras dobravam o pico).
-  for (const el of elementos.slice(0, 1)) {
+  const el = elementos[0];
+  if (!el) return;
+  if (alvo) {
     const h = ctx.conteudo.habilidades.get(descargaDe(el));
     if (h) agendarFase(estado, mago, descargaDe(el), alvo, h.conjuracaoMs);
   }
-  const raioOnda = ondaDe(estado, ctx, mago, elementos, saida);
+  const voo = mago.movimentoClasse?.modo;
+  if (voo?.tipo === 'voo' && voo.ateTick !== undefined && voo.ateTick > estado.tick) {
+    voo.duracaoVoo ??= voo.ateTick - voo.desdeTick;
+    voo.ateTick += voo.duracaoVoo;
+  }
+  if (mago.movimentoClasse) delete mago.movimentoClasse.descargaBasicoAte;
+  const raioOnda = ondaDe(estado, ctx, mago, elementos, saida, zona);
   zerarSobrecarga(mago);
   mago.mana = Math.min(mago.manaMax, mago.mana + Math.round((mago.manaMax * regras(ctx).manaDescargaPct) / 100));
-  const c = 'id' in alvo ? celulaOcupada(alvo) : alvo;
-  const o = celulaOcupada(mago);
+  const o = zona ?? celulaOcupada(mago);
+  const c = alvo && 'id' in alvo ? celulaOcupada(alvo) : alvo ?? o;
   saida.push({ t: 'descargaElemental', tick: estado.tick, id: mago.id, elementos, x: c.x, y: c.y, instavel, origemX: o.x, origemY: o.y, raioOnda });
 }
 
 /** O raio da onda da descarga: cresce com o nível (`ondaRaioBase` + 1 a cada `ondaNiveisPorCelula`, até `ondaRaioMax`). */
-export function raioDaOnda(ctx: Pick<ContextoSimulacao, 'balance'>, mago: Pick<Entidade, 'nivel'>): number {
+export function raioDaOnda(ctx: Pick<ContextoSimulacao, 'balance'>, mago: Pick<Entidade, 'nivel' | 'movimentoClasse'>): number {
   const r = regras(ctx);
-  return Math.min(r.ondaRaioMax, r.ondaRaioBase + Math.floor(Math.max(0, mago.nivel - 1) / Math.max(1, r.ondaNiveisPorCelula)));
+  const base = Math.min(r.ondaRaioMax, r.ondaRaioBase + Math.floor(Math.max(0, mago.nivel - 1) / Math.max(1, r.ondaNiveisPorCelula)));
+  return mago.movimentoClasse?.modo?.tipo === 'voo' ? base + 1 : Math.max(1, base - 1);
 }
 
 /**
  * A onda da descarga: no instante em que ela sai, um anel em volta do Mago fere os hostis no raio dele com a matéria
  * da descarga do elemento (`ondaMult` do dano dela). Devolve o raio.
  */
-function ondaDe(estado: EstadoJogo, ctx: ContextoSimulacao, mago: Entidade, elementos: readonly Elemento[], saida: EventoSimulacao[]): number {
-  const raio = raioDaOnda(ctx, mago);
-  const centro = celulaOcupada(mago);
-  const alvos = estado.entidades.filter((e) => vivo(e) && e !== mago && podeFerir(mago, e, ctx.modo) && chebyshev(centro, celulaOcupada(e)) <= raio);
+function ondaDe(estado: EstadoJogo, ctx: ContextoSimulacao, mago: Entidade, elementos: readonly Elemento[], saida: EventoSimulacao[], zona?: Zona): number {
+  const raio = zona?.raio ?? raioDaOnda(ctx, mago);
+  const centro = zona ?? celulaOcupada(mago);
+  const alvos = estado.entidades.filter((e) => vivo(e) && e !== mago && podeFerir(mago, e, ctx.modo) &&
+    (zona ? Math.hypot(e.px - zona.x, e.py - zona.y) <= raio + 0.5 : chebyshev(centro, celulaOcupada(e)) <= raio));
   for (const el of elementos) {
     const hab = ctx.conteudo.habilidades.get(descargaDe(el));
     if (!hab) continue;
     const f = fonteDaHabilidade(mago, ctx, estado.tick, hab);
-    const fonte = { ...f, multDano: (f.multDano * regras(ctx).ondaMult) / elementos.length };
+    const preparada = zona || mago.movimentoClasse?.modo?.tipo === 'voo';
+    const fonte = { ...f, ...(preparada && { preparoDefesa:'completo' as const }), multDano: (f.multDano * regras(ctx).ondaMult) / elementos.length };
     const acaoId = novoId(estado);
     alvos.forEach((e, indice) => { if (vivo(e)) aplicarImpacto(estado, ctx, e, { acaoId, fonte, hab, indice, secundario: true }, saida); });
   }
@@ -209,7 +236,7 @@ export function processarSobrecarga(estado: EstadoJogo, ctx: ContextoSimulacao, 
     if (!vivo(mago) || !encarnacaoDe(mago)) continue;
     const cheia = mago.sobrecargaCheiaTick;
     if (cheia !== undefined && cheia !== null && sobrecargaDe(mago) >= 100 && estado.tick - cheia >= ticksDe(r.instavelMs)) {
-      descarregar(estado, ctx, mago, celulaOcupada(mago), true, saida);
+      descarregar(estado, ctx, mago, null, true, saida);
     }
     if (estagioDaSobrecarga(ctx, mago) >= r.toqueEstagioMin) tocar(estado, ctx, mago, saida);
   }

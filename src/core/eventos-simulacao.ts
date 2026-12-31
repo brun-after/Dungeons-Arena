@@ -209,6 +209,10 @@ export type EventoSimulacao =
   | { t: 'marcoDeClasse'; tick: number; id: EntidadeId; marco: string; celulas: { x: number; y: number }[]; itemId?: string }
   | {
       t: 'impacto';
+      /** Reforço em pontos e porcentagem ignorada pelo impacto, já incluindo a parcela da classe. */
+      defesaExtra?: number;
+      penetracaoDefesa?: number;
+      penetracaoClasse?: number;
       giroDaArma?: boolean;
       saltoDeId?: EntidadeId;
       tick: number;

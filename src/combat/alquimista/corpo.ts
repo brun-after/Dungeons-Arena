@@ -17,7 +17,7 @@ import { atrairEscombros, vagasDeEscombros } from './escombros';
 import { RAIO_ETER } from './alcance';
 import { aplicarFormula, deslocar, distancia, explosao, ferir, ponto, presa, proximos, puxarPeloEter } from './impactos';
 import { curaDaBebidaPctPorS, duracaoDaBebidaMs } from './bebida';
-import { contem, expirarCapturas, idFormula, par, retorta, type CuraDaBebida, type Dose, type Formula } from './tipos';
+import { contem, potenciaMistura, expirarCapturas, idFormula, par, retorta, type CuraDaBebida, type Dose, type Formula } from './tipos';
 import { acertoImbuidoDaVia } from './vias';
 
 export function beber(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: Formula, b: Formula | undefined, out: EventoSimulacao[]) {
@@ -28,7 +28,7 @@ export function beber(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: For
     if (antiga?.ateTick === s.tick) regenerar(s, ctx, e, antiga, out);
   }
   const ateTick = aplicarMutacao(s, ctx, e, a, b, out);
-  curas.push({ a, inicioTick: s.tick, ateTick });
+  curas.push({ a, ...(b && { b }), inicioTick: s.tick, ateTick });
 }
 
 /** O Metabolismo Duplo aplica a segunda mutação sem consumir outra bebida. */
@@ -41,8 +41,8 @@ export function aplicarMutacao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidad
   r.tocados = [];
   const origem = { id:e.id,...ponto(e) };
   const pecas = par(dose,'eter','resina') ? blindar(s,ctx,e,dose,out) : 0;
-  if (contem(dose,'cristal') || par(dose,'eter','resina')) aplicarEfeito(s,ctx,e,construirEfeito('escudo',{valor:Math.ceil(e.hpMax*(0.12+pecas*0.02)),duracaoMs}),origem,null,out);
-  if (contem(dose,'oleo') || contem(dose,'mercurio')) aplicarEfeito(s,ctx,e,construirEfeito('acelerado',{pct:45,duracaoMs}),origem,null,out);
+  if (contem(dose,'cristal') || par(dose,'eter','resina')) aplicarEfeito(s,ctx,e,construirEfeito('escudo',{valor:Math.ceil(e.hpMax*(0.12+pecas*0.02)*potenciaMistura(dose)),duracaoMs}),origem,null,out);
+  if (contem(dose,'oleo') || contem(dose,'mercurio')) aplicarEfeito(s,ctx,e,construirEfeito('acelerado',{pct:45 * potenciaMistura(dose),duracaoMs}),origem,null,out);
   if (contem(dose,'enxofre')) {
     const o = presa(s,ctx,e,e);
     if (o) {
@@ -112,7 +112,7 @@ function pulso(s:EstadoJogo,ctx:ContextoSimulacao,e:Entidade,d:Dose,antes:Celula
     for (const o of proximos(s,ctx,e,e,1.6)) {
       if (e.retorta?.tocados?.includes(o.id)) continue;
       e.retorta?.tocados?.push(o.id);
-      ferir(s,ctx,e,o,d.a,0.62,out);
+      ferir(s,ctx,e,o,d.a,0.62,out,d);
       if (d.presa!==o.id) deslocar(s,ctx,o,e,2);
     }
   }
@@ -127,7 +127,7 @@ function regenerar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dose: Cur
   const parcial = tempo % SEGUNDO;
   if (parcial && s.tick !== dose.ateTick) return;
   // Arredondar os totais preserva frações de HP entre pulsos e os 0,4 s finais da Fermentação.
-  const porSegundo = e.hpMax * curaDaBebidaPctPorS(ctx, e, dose.a) / 100;
+  const porSegundo = e.hpMax * curaDaBebidaPctPorS(ctx, e, dose.a) * potenciaMistura(dose) / 100;
   const anterior = tempo - (parcial || SEGUNDO);
   const valor = Math.round(porSegundo * tempo / SEGUNDO) - Math.round(porSegundo * anterior / SEGUNDO);
   if (valor > 0) aplicarEfeito(s, ctx, e, construirEfeito('cura', { valor }), { id: e.id, ...ponto(e), habilidadeId: idFormula(dose.a) }, null, out);

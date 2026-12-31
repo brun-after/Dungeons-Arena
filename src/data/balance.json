@@ -64,10 +64,15 @@
   },
   "arremesso": { "limite": 21, "primeiraPct": 60, "adicionalPct": 15, "tetoPct": 120, "ricochetePct": 50 },
   "dragoes": { "alturaAtlas": 2.6, "larguraAtlas": 3.9, "alturaMin": 2.4, "alturaMax": 3.5, "alturaDoAnel": 1.35, "nivelMax": 100, "folgaCorredor": 1, "salaMin": 12, "salaPorCorredor": 3, "salaExtra": 4, "areaPorSala": 2 },
-  "necromancia": { "crescimento": { "de": 1, "ate": 20 }, "caster": { "danoPct": [10, 20], "bonusPorIntPct": 1, "bonusMaxPct": 50, "bonusCombinadoMaxPct": 100, "alvosMax": 3, "recargaMinMs": 1500 }, "ataquesPorInvocacao": [12, 36], "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": [75, 150], "vidaFrontPct": [100, 600], "vidaCasterPct": [100, 300], "servosExtras": 4, "hordaCheia": 10, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "poderInicial": 8, "poderDaRetaPct": 40, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
+  "necromancia": { "crescimento": { "de": 1, "ate": 20 }, "front": { "danoPct": 50, "vidaPct": 130 }, "caster": { "vidaPct": 70, "danoPct": [10, 20], "bonusPorIntPct": 1, "bonusMaxPct": 50, "bonusCombinadoMaxPct": 100, "alvosMax": 3, "recargaMinMs": 1500 }, "ataquesPorInvocacao": [12, 36], "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": [75, 150], "vidaFrontPct": [100, 600], "vidaCasterPct": [100, 300], "servosExtras": 4, "hordaCheia": 10, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "poderInicial": 8, "poderDaRetaPct": 40, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
   "versao": 42,
   "veteranos": {
     "_doc": "30/12/2026. Encontros no Mundo e na Campanha. Frações de vida entre 0 e 1. Os campos Pct são variações de dano em pontos por cento.",
+    "penetracao": {
+      "nivelMax": 100, "comumPorNivel": 0.4, "chefePorNivel": 0.5, "limiteFixoPct": 10,
+      "aberturaPct": 35, "parcialPct": 35, "completoPct": 60, "maxPct": 95,
+      "encadearMs": 3000, "formaMs": 2000
+    },
     "linha": { "livre": 0.18, "margem": 0.24, "baseMs": 1300, "porNivelMs": 16, "extraMaxMs": 800 },
     "chefe": { "livre": 0.10, "margem": 0.08, "livreBrecha": 0.19, "margemBrecha": 0.13, "atenuacao": 0.96, "rampaNiveis": 30, "silencioMinMs": 900, "silencioPorNivelMs": 60 },
     "reacao": { "rampaNiveis": 40, "reducaoComum": 0.55, "reducaoEspecial": 0.84, "esquivaMaxPct": 35, "esquivaPorNivelPct": 0.6 },
@@ -222,7 +227,7 @@
       "concentracaoJanelaMs": 12000,
       "concentracaoExtraPct": 25,
       "encarnacao": { "fogoDanoPct": 5, "fogoIntervaloMs": 1000, "geloReducaoPct": 10, "geloResfriarMs": 2000, "raioVelocidadePct": 15, "duracaoMs": 10000, "lentidaoPct": 20, "duplaJanelaMs": 3000, "duplaDuracaoMs": 6000,
-        "sobrecarga": { "ganhoMagiaPct": 25, "ganhoTrocaPct": 10, "estagiosPct": [34, 67, 100], "instavelMs": 6000, "fogoDanoPctPorEstagio": 5, "geloReducaoPctPorEstagio": 5, "raioVelocidadePctPorEstagio": 5, "lentidaoMenosPctPorEstagio": 5, "manaDescargaPct": 100, "toqueIntervaloMs": 1000, "toqueRaio": 1, "toqueBase": 2, "toquePctNivel": 25, "toquePctPorEstagio": 50, "toqueCuraPct": 50, "descargaCuraPct": 20, "toqueEstadoMs": 4000, "toqueEstagioMin": 1, "ganhoBasicoPct": 5, "basicoMult": 0.5, "ondaRaioBase": 1, "ondaNiveisPorCelula": 10, "ondaRaioMax": 5, "ondaMult": 0.5, "descargaPvpPct": 40 } }
+        "sobrecarga": { "ganhoMagiaPct": 25, "ganhoTrocaPct": 10, "estagiosPct": [34, 67, 100], "instavelMs": 6000, "fogoDanoPctPorEstagio": 5, "geloReducaoPctPorEstagio": 5, "raioVelocidadePctPorEstagio": 5, "lentidaoMenosPctPorEstagio": 5, "manaDescargaPct": 100, "toqueIntervaloMs": 1000, "toqueRaio": 1, "toqueBase": 2, "toquePctNivel": 25, "toquePctPorEstagio": 50, "toqueCuraPct": 50, "descargaCuraPct": 20, "toqueEstadoMs": 4000, "toqueEstagioMin": 1, "ganhoBasicoPct": 5, "basicoMult": 0.15, "ondaRaioBase": 1, "ondaNiveisPorCelula": 10, "ondaRaioMax": 5, "ondaMult": 0.5, "descargaPvpPct": 40 } }
     },
     "aventureiro": {
       "gritoDeFera": { "baseMs": 500, "porNivelMs": 100, "maxMs": 4000 },
@@ -241,8 +246,8 @@
       "doisPct": 10,
       "grupoPct": 20,
       "danoProprioPct": 11,
-      "vinculoCausadoPct": 8,
-      "vinculoLevadoPct": 6,
+      "vinculoCausadoPct": 4,
+      "vinculoLevadoPct": 2,
       "curaBasico": { "pct": 9, "perdaPorServoPct": 1 },
       "passo": { "velocidadePct": 20, "freioPct": 10 },
       "lanca": { "alcanceAlvo": 6, "perfuradoPct": 50 }
@@ -284,6 +289,7 @@
     "raioTrocaAlvo": 5,
     "janelaParticipacaoS": 10,
     "carismaNeutro": 10,
+    "defesaParaMetade": 100,
     "critico": [
       { "ate": 3, "mult": 0 },
       { "ate": 12, "mult": 1 },

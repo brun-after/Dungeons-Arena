@@ -25,7 +25,7 @@ import { areaVoa } from './tipos';
 /** O servo de quem lança mais perto do destino (a origem do sentido da invocação). */
 function servoDe(estado: EstadoJogo, ator: Entidade, destino: Celula): Entidade | undefined {
   return estado.entidades
-    .filter((e) => vivo(e) && e.invocacao?.donoId === ator.id)
+    .filter((e) => vivo(e) && !e.invocacao?.copiaPostoDe && e.invocacao?.donoId === ator.id)
     .sort((a, b) => chebyshev(celulaOcupada(a), destino) - chebyshev(celulaOcupada(b), destino) || (a.id < b.id ? -1 : 1))[0];
 }
 

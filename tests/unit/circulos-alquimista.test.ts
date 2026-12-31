@@ -5,7 +5,8 @@ import { reagirAoAcerto } from '../../src/combat/alquimista/corpo';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clonarEstado } from '../../src/core/estado';
 import { FORMULAS, idFormula, type Formula } from '../../src/combat/alquimista/tipos';
-import { criarBomba, interagirComBomba, processarBombas } from '../../src/combat/alquimista/bombas';
+import { fatorInstabilidade, raioDeRuptura } from '../../src/combat/alquimista/alcance';
+import { criarBomba, interagirComBomba, manipular, processarBombas } from '../../src/combat/alquimista/bombas';
 import { usarMovimento } from '../../src/combat/movimento-classe';
 import { erguer } from '../../src/combat/necromancia';
 import { processarRiosDePrata } from '../../src/combat/movimento-alquimista';
@@ -74,6 +75,42 @@ describe('Manopla do Alquimista',()=>{
     for(let i=0;i<30 && !a.estado.bombas?.length;i++) a.tick();
     expect(a.estado.bombas?.[0]).toMatchObject({a:'resina',b:'eter',controle:botao==='eter'?'repelir':'atrair'});
   });
+  it('a explosão da mistura recebe o bônus uma vez e multiplica pela instabilidade', () => {
+    const impacto = (mistura: boolean, cargas: number) => {
+      const { estado, ent, eventos } = arena();
+      const alvo = ent('b0');
+      const b = obter(criarBomba(estado, ctx, ent('j'), 'resina', mistura ? 'eter' : undefined, alvo), 'bomba');
+      Object.assign(b, { x: alvo.x, y: alvo.y, instabilidade: cargas, detonar: true, vx: 0, vy: 0 });
+      b.fonte.d20Minimo = 20;
+      b.fonte.bonusAtributo = 100;
+      processarBombas(estado, ctx, eventos);
+      return alvo.hpMax - alvo.hp;
+    };
+    const simples = impacto(false, 0);
+    expect(simples).toBeGreaterThan(0);
+    expect(impacto(true, 0) / simples).toBeCloseTo(1.56 * 1.2, 1);
+    expect(impacto(true, 3) / impacto(true, 0)).toBeCloseTo(1.3, 1);
+  });
+
+  it('a instabilidade exige deslocamento, conta uma vez por gesto e limita dano e área a +30%', () => {
+    const { estado, ent, eventos } = arena([]);
+    const j = ent('j');
+    const b = obter(criarBomba(estado, ctx, j, 'resina', 'eter', { x: 6, y: 5 }), 'mistura');
+    const raio = raioDeRuptura(b);
+    const avancar = () => { estado.tick++; processarBombas(estado, ctx, eventos); };
+    manipular(estado, j, true);
+    avancar();
+    expect(b.instabilidade).toBeUndefined();
+    for (const [i, puxar] of [false, true, false, true].entries()) {
+      manipular(estado, j, puxar);
+      avancar();
+      avancar();
+      const fator = 1 + Math.min(3, i + 1) / 10;
+      expect(fatorInstabilidade(b)).toBeCloseTo(fator);
+      expect((raioDeRuptura(b) / raio) ** 2).toBeCloseTo(fator);
+    }
+  });
+
   it('X antecipa o fechamento do Núcleo e só volta a saltar depois da implosão',()=>{
     const a=arena(), j=a.ent('j');
     a.tick([usar('eter'),usar('resina'),usar('eter')]);
@@ -224,11 +261,13 @@ describe('Manopla do Alquimista',()=>{
     };
     posto();
     expect(primeiro.invocacao?.posto).toBeUndefined();
-    expect(segundo.invocacao?.posto).toMatchObject(destino);
+    expect(segundo.invocacao?.posto).toBeUndefined();
+    expect(estado.entidades.at(-1)?.invocacao).toMatchObject({ copiaPostoDe: segundo.id, posto: destino });
     expect(b).toMatchObject(destino);
     posto();
     expect(n).toMatchObject(destino);
-    expect(b).toMatchObject({ ...origem, transportada:true, presa:segundo.id });
+    expect(b).toMatchObject({ ...origem, pousada:true });
+    expect(b.presa).toBeUndefined();
     b.detonar = true;
     processarBombas(estado,pvp,eventos);
     expect(segundo.hp).toBe(1);

@@ -17,6 +17,8 @@ import { explosao } from './alquimista/impactos';
 // Aventureiro precisa estar perto para montar e fica onde a viagem acabar.
 // O Druida combina Corrida astral, Salto duplo e Travessia selvagem em druida/movimento-forma.ts.
 
+import { criarInimigo } from '../entities/fabrica';
+import { tornarInvocacao, vagasDeNpc } from './efeitos-fluxo';
 import { criarTrampolim, processarTrampolins, quicarDeNovo, trajetoriaDoSalto } from './trampolim';
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -45,6 +47,8 @@ import { passavel } from '../world/fase';
 import { rumoPretendido, velocidadeDeViagem } from '../world/movimento';
 import { armadilhaDoRecuo, assentarServo, deixarEco, estenderVoo, levarServosNaNevoa, pontaDaAfinidade, processarCirculos, servosDaNevoa, tocarEmVolta } from './movimento-extras';
 import { animalAstral, bonusDaDisparada, continuarSalto, iniciarSaltoDruida } from './druida/movimento-forma';
+import { premiar, trocarIsco, prepararFuga, conferirFuga } from './dominio-mortos';
+import { carregarNaAncora, descarregar } from './sobrecarga';
 import { acaoDoPosto, liberarTravessia, processarTravessia, servoDoPosto } from './posto-dos-mortos';
 
 /** Os modos que dão o bônus de viagem (e o perdem ao atacar ou ser atingido). */
@@ -99,7 +103,11 @@ function terminar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida
   }
   // D-251 (26/12/2026): a camuflagem agora é só a da poção (progression/pocoes.ts).
   if (m.tipo === 'camuflado') e.invisivelAteTick = Math.min(e.invisivelAteTick, tick);
-  if (m.tipo === 'nevoa') sairDaNevoa(estado, ctx, e);
+  if (m.tipo === 'nevoa') {
+    if (!m.semBuff) conferirFuga(estado, e);
+    else if (e.dominioMortos) delete e.dominioMortos.fuga;
+    sairDaNevoa(estado, ctx, e);
+  }
   if (m.tipo === 'vestido') sairDoVeu(estado, ctx, e, m, saida); // Marco 60 (D-215): a emboscada pelo chão.
   // Só o uso pago ativa os efeitos das peças. Os quiques no chão não são novos usos da classe.
   if (m.trampolim === undefined || m.saltoInicial) saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'fim' });
@@ -277,6 +285,10 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   const recusar = (motivo: string) => { saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'recusado', motivo }); };
   const atual = modo(e);
   if (atual?.trampolim !== undefined) return;
+  if (atual?.tipo === 'voo' && m.tipo === 'voo') {
+    descarregar(estado, ctx, e, null, false, saida);
+    return;
+  }
   const acaoPosto = m.tipo === 'posto' ? acaoDoPosto(estado, e, p.postos) : null;
   if (m.tipo === 'posto' && !acaoPosto) { recusar('sem_servo_posto'); return; }
   if (m.forma === 'salto' || m.forma === 'esquiva') {
@@ -294,7 +306,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   const ancora = mc.ancora && mc.ancora.ateTick > tick ? mc.ancora : undefined;
   // Fincar o totem no ar mantém o voo ativo, mesmo sobre um telhado. Voltar ainda exige pousar.
   const fincarEmVoo = atual?.tipo === 'voo' && m.tipo === 'ancora' && !ancora;
-  if (!fincarEmVoo) {
+  if (!fincarEmVoo && !(atual?.tipo === 'voo' && m.tipo === 'acelerar')) {
     if (atual?.tipo === 'voo' && !cabeAli(ctx, e.px, e.py)) { recusar('pouso'); return; }
     mc.ativo = m.id;
     // Os modos de viagem desligam no mesmo botão.
@@ -327,11 +339,15 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       const daForma = m.forma === 'disparada' ? { astral: animalAstral(ctx, e), atravessa: true, ...(e.formaCorpo && { forma: e.formaCorpo }) } : {};
       if (m.forma === 'disparada' && e.seguindo?.andando) { e.waypoints = []; e.caminho = []; delete e.seguindo; }
       iniciar(tipo, { ateTick: tick + duracao, ...(m.pesada && { pesada: true }), ...daForma });
-      if (tipo === 'voo') estenderVoo(e, ctx, tick);
+      if (tipo === 'voo' && mc.modo) {
+        mc.modo.duracaoVoo = duracao;
+        estenderVoo(e, ctx, tick);
+      }
       // D-170: a névoa leva a cor da afinidade no rastro (só desenho).
       const viagem = mc.modo;
       if (tipo === 'nevoa' && viagem) viagem.ponta = pontaDaAfinidade(ctx, e, tick);
       if (tipo === 'nevoa') {
+        prepararFuga(estado, e);
         // D-168: a névoa leva todos os servos (os do posto ficam), em volta do Necromante, até o fim.
         for (const s of servosDaNevoa(estado, e)) if (s.invocacao) s.invocacao.nevoaAteTick = tick + duracao;
         protegerNaNevoa(estado, ctx, e, saida);
@@ -343,10 +359,11 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
         trocarComPosto(estado, ctx, e, p, saida);
         return;
       }
+      if (!vagasDeNpc(estado, ctx)) { recusar('limite'); return; }
       const c = noAlcance(e, alvo ?? aFrente(e, r, alcance), alcance);
       if (!cabeAli(ctx, c.x, c.y)) { recusar('bloqueado'); return; }
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
-      deixarNoPosto(estado, e, c, p, saida);
+      deixarNoPosto(estado, ctx, e, c, p, saida);
       saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio' });
       return;
     }
@@ -424,6 +441,12 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       const { x, y } = e;
       if (!teleportar(estado, ctx, e, { x: ancora.x, y: ancora.y })) { recusar('bloqueado'); return; }
       delete mc.ancora;
+      carregarNaAncora(ctx, e, tick, pontaDaAfinidade(ctx, e, tick), saida);
+      const mana = Math.min(e.manaMax - e.mana, Math.round((ancora.manaGasta ?? 0) / 2));
+      if (mana > 0) {
+        e.mana += mana;
+        saida.push({ t: 'efeitoResultado', tick, alvoId: e.id, origemId: e.id, habilidadeId: m.id, de: { x, y }, tipo: 'recuperar_recurso', dano: 0, cura: 0, mana });
+      }
       const eco = p.eco > 0;
       saida.push({ t: 'deslocado', tick, id: e.id, deX: x, deY: y, paraX: e.x, paraY: e.y, origemId: e.id, causa: 'teleporte' });
       comecarDeslize(ctx, e, tick, 'teleporte', x, y);
@@ -444,7 +467,8 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       }
       if (!centro) { recusar('bloqueado'); return; }
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
-      mc.circulo = { x: centro.x, y: centro.y, raio: p.raio, pct: p.velocidadePct, desdeTick: tick, ateTick: tick + ticksDe(p.duracaoMs), ...(ponta && { ponta }) };
+      mc.circulo = { x: centro.x, y: centro.y, raio: p.raio, pct: 3, desdeTick: tick, ateTick: tick + ticksDe(p.duracaoMs), ...(ponta && { ponta }) };
+      descarregar(estado, ctx, e, null, false, saida, mc.circulo);
       saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio', ...(ponta && { ponta }) });
       return;
     }
@@ -465,7 +489,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
 
 /** O servo do Necromante para a troca e a possessão: o selecionado, ou o mais longe dentro do alcance. */
 export function servoPerto(estado: EstadoJogo, e: Entidade, alcance: number): Entidade | undefined {
-  return estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === e.id && !s.invocacao.posto?.aliadoId && chebyshev(s, e) <= alcance)
+  return estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === e.id && !s.invocacao.posto && !s.invocacao.copiaPostoDe && chebyshev(s, e) <= alcance)
     .sort((a, b) => (a.id === e.alvoSelecionado ? -1 : 0) - (b.id === e.alvoSelecionado ? -1 : 0) || chebyshev(b, e) - chebyshev(a, e))[0];
 }
 
@@ -494,6 +518,9 @@ export function processarMovimentoClasse(estado: EstadoJogo, ctx: ContextoSimula
   processarCirculos(estado, ctx, saida);
   processarTrampolins(estado, ctx);
   for (const e of estado.entidades) {
+    const mc = e.movimentoClasse;
+    if (mc?.ancora && (mc.ancora.ateTick <= tick || !vivo(e))) delete mc.ancora;
+    if (mc?.marcasTravessia && (!vivo(e) || mc.marcasTravessia.every(a => a.ateTick <= tick))) delete mc.marcasTravessia;
     if (e.formaPocao && (!vivo(e) || tick >= e.formaPocao.ateTick)) e.formaPocao = null;
     const m = e.movimentoClasse?.modo;
     if (!m) continue;
@@ -562,11 +589,11 @@ export function fatorDeVelocidade(ctx: ContextoSimulacao, e: Entidade): number {
   return 1 + ((m.pesada ? b.viagemPesadaPct : b.viagemPct) + bonusDaDisparada(ctx, m)) / 100;
 }
 
-// O Posto dos Mortos (catálogo 1.3; D-168, 14/11/2026): duas ativações. A primeira põe o servo de vida mais cheia no
+// O Posto dos Mortos (catálogo 1.3; D-168, 14/11/2026): duas ativações. A primeira põe uma cópia do servo no
 // ponto mirado (até o alcance, que cresce com o nível como os outros); ele fica ali parado até 1 min, sem chamar a
 // atenção dos monstros (só a dos jogadores, nas áreas hostis) e sem lutar. A segunda troca de corpo com ele, a qualquer
 // distância: uma rota de fuga preparada antes do desafio. Marcos: 30 o servo parado recupera vida, 50 dois postos, 70 o
-// servo chega à troca com escudo, 90 os outros servos se reúnem no Necromante ao trocar.
+// servo original ganha escudo, 90 os outros servos se reúnem no Necromante ao trocar.
 
 /** Prioriza o portador de uma bomba aliada. Entre iguais, vale a vida mais cheia e o sorteio de D-170. */
 function servoParaPosto(estado: EstadoJogo, e: Entidade): Entidade | undefined {
@@ -579,17 +606,29 @@ function servoParaPosto(estado: EstadoJogo, e: Entidade): Entidade | undefined {
   return escolher(estado.rng, candidatos.filter((s) => fracao(s) >= maior - 1e-9));
 }
 
-/** Leva o servo ao ponto (pela escuridão) e o deixa no posto. */
-function deixarNoPosto(estado: EstadoJogo, e: Entidade, c: Celula, p: ParametrosMovimento, saida: EventoSimulacao[]): void {
+/** Só a cópia guarda o ponto. Não herda efeitos, ataques, reservas, nem a vaga do original. */
+function deixarNoPosto(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: Celula, p: ParametrosMovimento, saida: EventoSimulacao[]): void {
   const servo = servoParaPosto(estado, e);
-  if (!servo?.invocacao) return;
-  const { x, y } = servo;
-  posicionar(servo, c.x, c.y);
-  servo.alvoSelecionado = null;
-  servo.direcao = 'parado';
-  delete servo.invocacao.nevoaAteTick;
-  servo.invocacao.posto = { x: c.x, y: c.y, ateTick: estado.tick + ticksDe(p.duracaoMs) };
-  saida.push({ t: 'deslocado', tick: estado.tick, id: servo.id, deX: x, deY: y, paraX: c.x, paraY: c.y, origemId: e.id, causa: 'teleporte' });
+  const preset = servo && ctx.conteudo.presets.get(servo.preset);
+  if (!servo || !preset) return;
+  const copia = criarInimigo(preset, 'v' + String(estado.proximoId++), c.x, c.y, ctx.balance, { nivel: servo.nivel });
+  const ateTick = estado.tick + ticksDe(p.duracaoMs);
+  tornarInvocacao(copia, e, estado.tick, ateTick, 0);
+  if (!copia.invocacao) return;
+  copia.hpMax = servo.hpMax;
+  copia.hp = servo.hp;
+  copia.invocacao.extra = true;
+  copia.invocacao.copiaPostoDe = servo.id;
+  copia.invocacao.posto = { x: c.x, y: c.y, ateTick };
+  estado.entidades.push(copia);
+  for (const b of estado.bombas ?? []) {
+    if (b.transportada && b.presa === servo.id) {
+      b.presa = copia.id;
+      b.x = c.x;
+      b.y = c.y;
+    }
+  }
+  saida.push({ t: 'deslocado', tick: estado.tick, id: copia.id, deX: servo.x, deY: servo.y, paraX: c.x, paraY: c.y, origemId: e.id, causa: 'teleporte' });
 }
 
 /** A segunda ativação: troca de corpo com o servo do posto (com dois, o mais longe). */
@@ -600,12 +639,24 @@ function trocarComPosto(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   delete servo.invocacao.posto;
   const { x, y } = e;
   posicionar(e, servo.x, servo.y);
-  posicionar(servo, x, y);
+  const original = servo.invocacao.copiaPostoDe ? buscarEntidade(estado, servo.invocacao.copiaPostoDe) : servo;
+  if (servo.invocacao.copiaPostoDe) {
+    // A carga volta ao ponto de partida. A cópia se dissipa e deixa a bomba no chão.
+    for (const b of estado.bombas ?? []) if (b.transportada && b.presa === servo.id) {
+      b.x = x;
+      b.y = y;
+    }
+    if (trocarIsco(estado, e, servo, x, y)) {
+      posicionar(servo, x, y);
+      premiar(e, estado.tick, 'posto', 15, 4000);
+    } else servo.hp = 0;
+  }
+  else posicionar(servo, x, y);
   // A troca com o servo do posto passa pela escuridão (não desliza pelo mapa).
   saida.push({ t: 'deslocado', tick: estado.tick, id: e.id, deX: x, deY: y, paraX: e.x, paraY: e.y, origemId: e.id, causa: 'teleporte' });
   comecarDeslize(ctx, e, estado.tick, 'teleporte', x, y);
   saida.push({ t: 'movimentoClasse', tick: estado.tick, id: e.id, mov: movimentoAtivo(ctx, e)?.id ?? 'posto_dos_mortos', fase: 'inicio' });
-  if (p.escudo > 0) aplicarEfeito(estado, ctx, servo, construirEfeito('escudo', { valor: p.escudo, duracaoMs: 8000 }), { id: e.id, x: e.x, y: e.y }, null, saida);
+  if (p.escudo > 0 && original && vivo(original)) aplicarEfeito(estado, ctx, original, construirEfeito('escudo', { valor: p.escudo, duracaoMs: 8000 }), { id: e.id, x: e.x, y: e.y }, null, saida);
   if (p.reuniao > 0) {
     // A reunião: os outros servos livres vêm para perto do Necromante.
     for (const s of estado.entidades) {
@@ -620,7 +671,7 @@ export const emCamuflagem = (e: Entidade): boolean => modo(e)?.tipo === 'camufla
 
 /** O servo está no posto: fica parado e não luta (a IA dele espera). */
 export function postoDormente(_estado: EstadoJogo, _ctx: ContextoSimulacao, s: Entidade): boolean {
-  return !!s.invocacao?.posto;
+  return !!s.invocacao?.posto || !!s.invocacao?.copiaPostoDe;
 }
 
 /** O servo no posto não chama a atenção dos monstros (só a dos jogadores). */
@@ -639,12 +690,14 @@ function processarPostos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Even
     if (!vivo(s) || !dono || !vivo(dono) || (posto.ateTick ?? 0) <= tick) {
       liberarTravessia(estado, s);
       delete s.invocacao.posto;
+      if (s.invocacao.copiaPostoDe) s.hp = 0;
       continue;
     }
     // D-170: longe demais do Necromante (o limite, alto), o servo volta para perto dele e deixa o posto.
     if (Math.hypot(dono.px - posto.x, dono.py - posto.y) > ctx.balance.movimentoClasse.posto.limite) { // 12/12/2026: o corpo, como a linha desenhada
       liberarTravessia(estado, s);
       delete s.invocacao.posto;
+      if (s.invocacao.copiaPostoDe) { s.hp = 0; continue; }
       const { x, y } = s;
       if (teleportar(estado, ctx, s, { x: dono.x, y: dono.y })) saida.push({ t: 'deslocado', tick, id: s.id, deX: x, deY: y, paraX: s.x, paraY: s.y, origemId: dono.id, causa: 'teleporte' });
       continue;

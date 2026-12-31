@@ -15,7 +15,7 @@ export function podePossuir(estado: EstadoJogo, dono: Entidade, e: Entidade): bo
   return (dono.classeId ?? dono.bolsa?.classeId) === 'necromante' && !dono.invocacao && vivo(dono)
     && !dono.desconectada && !dono.sono && !dono.bonecoAte && !dono.quedaPortal && !emViagem(dono, estado.tick)
     && dono.movimentoClasse?.modo?.tipo !== 'nevoa' && vivo(e) && !!inv && inv.donoId === dono.id
-    && !inv.dominado && !inv.avatar && !inv.posto && !inv.tecno && !inv.golem && !inv.exercitoBoss
+    && !inv.dominado && !inv.avatar && !inv.posto && !inv.copiaPostoDe && !inv.tecno && !inv.golem && !inv.exercitoBoss
     && inv.comportamento !== 'escoltado' && inv.comportamento !== 'isca' && inv.comportamento !== 'torre'
     && (inv.nevoaAteTick ?? 0) <= estado.tick && inv.expiraTick > estado.tick;
 }

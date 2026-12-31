@@ -73,7 +73,7 @@ export const cursos = {
       iniciais.forja_de_auras, iniciais.olho_do_ciclone, praticas.lanca_errante,
     ],
     planos: [
-      { id:'recuar', titulo:'Recuar pelo alto', alvo:'movimento', texto:'Contorne o centro do seu círculo de Acelerar para ganhar a curva. Decole de dentro dele ou atravesse-o com Voo Arcano para dobrar o tempo restante uma vez por voo. No ar, mire a Âncora Rúnica no chão com o mouse ou toque no mapa. Use de novo dentro do alcance para voltar.' },
+      { id:'recuar', titulo:'Recuar pelo alto', alvo:'movimento', texto:'Use a Mana Zone para regenerar mana e descarregar na área. No ar, aperte Voo Arcano de novo para descarregar e prolongar o voo. Decole de dentro dele ou atravesse-o com Voo Arcano para dobrar o tempo restante uma vez por voo. No ar, mire a Âncora Rúnica no chão com o mouse ou toque no mapa. Use de novo dentro do alcance para voltar.' },
       { id:'zona', titulo:'Defender uma passagem', alvo:'barra', treino:['forja_de_auras','bola_de_fogo'], texto:'Marque a entrada com a Forja e lance fogo de dentro do círculo. Deixe os golens pressionarem quem atravessar.' },
       { id:'cacar', titulo:'Atacar a retaguarda', alvo:'barra', treino:['lanca_errante'], texto:'Prepare a Lança antes de avançar. Toque de novo e priorize o inimigo distante que está atacando seu grupo.' },
     ], estilos:['artilheiro','ocultista'],
@@ -157,7 +157,7 @@ export const cursos = {
       { id:'servos', titulo:'Ataque pelos servos', alvo:'barra', treino:['dizimo_vital'],
         texto:'Seu servo retorna sozinho e abates reanimam inimigos. Quando aprender Lanças da escuridão, observe a posição dos mortos antes de lançar. Os disparos partem deles.' },
       { id:'horda', titulo:'Comande a horda', alvo:'ficha',
-        texto:'Aperte L ou toque na caveira. Front aguenta mais e usa ataques básicos. Caster lança magias com bônus de Inteligência. Escolha Dispensar ou Possuir em um morto. Durante a posse, seu corpo segue você e só usa ataques básicos. Abra a Horda para voltar ao corpo.' },
+        texto:'Aperte L ou toque na caveira para ajustar a horda. Espaço ou dois toques na caveira alternam as composições. Segure para abrir a roda e solte sobre uma ordem. O círculo mostra só a vida. Front tem 30% mais vida e ataca com metade da força. Caster tem 30% menos vida e lança magias com bônus de Inteligência. Escolha Dispensar ou Possuir em um morto. Durante a posse, seu corpo segue você e só usa ataques básicos. Abra a Horda para voltar ao corpo.' },
       { id:'reforcos', titulo:'Reforce a horda cheia', alvo:'ficha',
         texto:'Com a horda completa, use Erguer mortos ou uma ultimate que invoque aliados. Os reforços duram pelo tempo da habilidade. Em Gerenciar horda, veja quanto tempo resta para cada um.' },
     ],

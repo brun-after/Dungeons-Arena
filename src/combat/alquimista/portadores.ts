@@ -9,7 +9,7 @@ import { contem, type Preparo } from './tipos';
 /** O Servo do ossuário herda a equipe, mas o grupo de PvP está no Necromante. */
 export function podeTransportar(s: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, alvo: Entidade): boolean {
   if (dono.id === alvo.id || !vivo(alvo) || !podeAjudar(dono, alvo, ctx.modo)) return false;
-  const aliado = alvo.invocacao?.necromancia === 'servo' ? buscarEntidade(s, alvo.invocacao.donoId) : alvo;
+  const aliado = alvo.invocacao?.necromancia === 'servo' || alvo.invocacao?.copiaPostoDe ? buscarEntidade(s, alvo.invocacao.donoId) : alvo;
   return !!aliado && vivo(aliado) && podeAjudar(dono, aliado, ctx.modo) && !podeFerir(dono, aliado, ctx.modo);
 }
 

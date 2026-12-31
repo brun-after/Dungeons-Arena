@@ -137,7 +137,7 @@ export function multiplicadorEncarnacao(ctx: ContextoSimulacao, e: Entidade, hab
   const r = ctx.balance.ajustesClasses.mago.encarnacao;
   // Marco 62 (13/12/2026, D-225): o bônus cresce com o estágio da sobrecarga.
   const fogo = encarnacaoDe(e) === 'fogo' && hab.tipoAtaque === 'magico' ? 1 + (r.fogoDanoPct + estagio(ctx, e) * r.sobrecarga.fogoDanoPctPorEstagio) / 100 : 1;
-  // D-225: o básico do Mago é fraco (a força dele está na Descarga, que o básico solta com a sobrecarga cheia).
+  // D-225: o básico do Mago é fraco (a força dele está na Descarga).
   const basico = ehBasico(e, hab.id) ? r.sobrecarga.basicoMult : 1;
   // Marco 28 (D-127): o Arcano fortalece a parte elemental (as magias com elemento).
   return fogo * basico * (hab.elemento ? fatorDeDominio(ctx, e, 'elemental') : 1);
@@ -165,6 +165,7 @@ export function velocidadeEncarnacao(ctx: ContextoSimulacao, e: Entidade): numbe
  */
 export function aoAgirEncarnado(ctx: ContextoSimulacao, e: Entidade, basico: boolean, tick: number): void {
   if (!encarnacaoDe(e) || e.encarnacaoAteTick === undefined) return;
+  if (basico && (e.sobrecarga ?? 0) >= 100) return;
   if (basico) e.encarnacaoAteTick = tick + Math.ceil(Math.max(0, e.encarnacaoAteTick - tick) / 2);
   else e.encarnacaoAteTick = Math.max(e.encarnacaoAteTick, tick + ticksDe(duracaoDaEncarnacao(ctx, e, tick)));
 }

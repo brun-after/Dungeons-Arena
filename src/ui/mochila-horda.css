@@ -68,3 +68,30 @@ dialog.modal.mochila[data-pagina=horda] .rodape-horda button { color: var(--ouro
   .dica-horda { margin: 6px 0; font-size: .94em }
   .membro-horda { padding: 6px 10px }
 }
+
+.formacoes-horda { display:flex; flex-wrap:wrap; gap:.4rem; }
+.formacoes-horda button[aria-pressed=true] { outline:2px solid #c9a5fa; outline-offset:1px; }
+
+.perfis-horda {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 14rem),1fr));gap:.6rem}
+.perfil-horda {display:grid;gap:4px;min-width:0}
+.perfil-horda select {font:inherit;text-align:center;background:#162932;color:var(--ouro-claro);border:1px solid var(--borda-menu);border-radius:6px}
+.perfil-horda > * {min-height:44px;min-width:0}
+.perfil-horda [aria-pressed=true],.funcoes-horda [aria-checked=true] {box-shadow:inset 0 0 0 2px var(--menta)}
+.funcoes-horda [role=switch] {grid-column:1/-1}
+.chip-invocacoes {touch-action:none;-webkit-touch-callout:none;user-select:none}
+.roda-horda {
+  position:fixed;z-index:20000;aspect-ratio:1;transform:translate(-50%,-50%);
+  pointer-events:none;isolation:isolate;container-type:inline-size;color:#fff1ce;
+  background:radial-gradient(circle,#09202af5 22%,#0c2429f2 23%,#0e2028f2 66%,#284142ef);
+  border:2px solid #c7a465;border-radius:50%;box-shadow:0 5px 32px #0009,inset 0 0 0 5px #13232c;
+}
+.roda-horda span {
+  display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%);
+  width:26%;min-height:14%;font-size:clamp(10px,3.15cqw,14px);line-height:1.13;text-align:center;
+  white-space:pre-line;overflow-wrap:anywhere;box-sizing:border-box;
+}
+.centro-horda {left:50%;top:50%;color:#d3dbd9}
+.setor-horda {background:#182f36;border:1px solid #57707b;border-radius:10px;padding:3px}
+.setor-horda[data-tipo=ordem] {color:#aeefd5}
+.setor-horda.ativa {border-color:currentColor}
+.setor-horda.escolhido {color:#15212a;background:#ffdf99;border-color:white;box-shadow:0 1px 15px #d7b066aa}

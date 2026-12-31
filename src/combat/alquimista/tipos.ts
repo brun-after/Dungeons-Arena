@@ -14,6 +14,7 @@ export const formulaDe = (id: string) => POR_ID.get(id);
 export const idFormula = (f: Formula): string => CHAVES[f];
 export const alquimista = (e: Entidade) => (e.bolsa?.classeId ?? e.classeId) === 'alquimista';
 export interface Preparo { a: Formula; b?: Formula }
+export const potenciaMistura = (p: Pick<Preparo, 'b'>) => p.b ? 1.2 : 1;
 export const contem = (p: Preparo, f: Formula) => p.a === f || p.b === f;
 export const par = (p: Preparo, a: Formula, b: Formula) => contem(p, a) && contem(p, b);
 export interface Dose extends Preparo, FocoDeCaptura {
@@ -24,7 +25,7 @@ export interface Uso extends Preparo {
   beber?: boolean; aliado?: string; comando?: 'detonar' | 'atrair' | 'repelir';
   limiteBombas?: typeof LIMITE.bombas | typeof LIMITE.extras;
 }
-export interface CuraDaBebida { a: Formula; inicioTick: number; ateTick: number }
+export interface CuraDaBebida extends Preparo { inicioTick: number; ateTick: number }
 export interface Retorta {
   gesto?: { tipo: 'atrair' | 'repelir'; inicio: number; fim: number; angulo: number };
   reacao?: { id: string; tick: number };
@@ -46,6 +47,9 @@ export interface Bomba extends Celula, Preparo, FocoDeCaptura {
   ajusteRaio?:number; impactosIrmaos?:string[];
   rumoX?: number; rumoY?: number; impulsoInicial?: number; acionarEm?: number;
   mina?: boolean; pousada?: boolean;
+  /** Cada comando só conta ao deslocar a carga, mesmo se o voo durar muitos ticks. */
+  instabilidade?: number;
+  impulsoPendente?: boolean;
   controle?: 'atrair' | 'repelir'; controleAte?: number; reagente?: number;
   orbita?: number; polo?: number; trilha?: number; ressoou?: boolean; herdou?: boolean;
   oficio?: import('./oficio').OficioNaBomba;

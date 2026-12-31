@@ -2,7 +2,7 @@
 // espaço e tempo (o bônus sai ao atacar ou ser atingido), o salto do Guerreiro, os telhados, a imunidade ao chão e o
 // Posto dos Mortos.
 import { describe, expect, it } from 'vitest';
-import { alvoOfensivoValido, fonteDaHabilidade } from '../../src/combat/acao';
+import { alvoOfensivoValido, fonteDaHabilidade, iniciarAcao } from '../../src/combat/acao';
 import { aplicarImpacto } from '../../src/combat/golpe';
 import { balancoDaCorda } from '../../src/combat/balanco';
 import { fracaoMira } from '../../src/combat/mira';
@@ -94,12 +94,12 @@ describe('movimento da classe (D-164)', () => {
     expect(modo(j)).toBeUndefined();
   });
 
-  it('pousa mesmo entre centros de células quando há piso para o corpo', () => {
+  it('segundo toque sem carga mantém o voo mesmo entre centros de células', () => {
     const { j, eventos, passo } = cena('mago');
     passo([{ t: 'movimentoClasse' }]);
     j.px = j.x + 0.25;
     passo([{ t: 'movimentoClasse' }]);
-    expect(modo(j)).toBeUndefined();
+    expect(modo(j)).toBe('voo');
     expect(eventos.some(e => e.t === 'movimentoClasse' && e.fase === 'recusado')).toBe(false);
   });
 
@@ -130,7 +130,7 @@ describe('movimento da classe (D-164)', () => {
     expect(modo(j)).toBe('voo');
     passo([{ t: 'movimentoClasse' }]);
     expect(modo(j)).toBe('voo');
-    expect(eventos.some((e) => e.t === 'movimentoClasse' && e.motivo === 'pouso')).toBe(true);
+    expect(eventos.some((e) => e.t === 'movimentoClasse' && e.motivo === 'pouso')).toBe(false);
     obter(obter(j.movimentoClasse).modo).ateTick = 0;
     passo();
     expect(modo(j)).toBeUndefined();
@@ -326,6 +326,26 @@ describe('movimento da classe (D-164)', () => {
     }
   });
 
+  it('X marca apenas ao pisar. Mesmo sem alvo próximo, a próxima forma atinge todos os marcados uma vez', () => {
+    const c = cena('aventureiro', 30, campo);
+    c.j.autoAtaque = false;
+    const alvos = [c.orc(4, 5), c.orc(7, 5), c.orc(9, 5)];
+    for (const e of alvos) { e.arquetipo = 'boneco'; e.hp = e.hpMax = 5000; }
+    c.passo([x]);
+    expect(c.j.movimentoClasse?.marcasTravessia).toBeUndefined();
+    for (let i = 0; i < 200 && noAr(c.j); i++) c.passo();
+    expect(c.j.movimentoClasse?.marcasTravessia?.map(m => m.alvoId)).toEqual(alvos.map(o => o.id));
+    const marcas = obter(c.j.movimentoClasse?.marcasTravessia);
+    obter(marcas[2]).ateTick = c.estado.tick;
+    posicionar(c.j, 25, 5);
+    expect(iniciarAcao(c.estado, campo, c.j, 'forma_lobo', undefined, c.eventos)).toBe(true);
+    expect(alvos.map(e => e.hp < e.hpMax)).toEqual([true, true, false]);
+    expect(c.j.movimentoClasse?.marcasTravessia).toBeUndefined();
+    const vida = alvos.map(e => e.hp);
+    iniciarAcao(c.estado, campo, c.j, 'forma_urso', undefined, c.eventos);
+    expect(alvos.map(e => e.hp)).toEqual(vida);
+  });
+
   it('X recusa a 3 células sem gastar carga, mas pode começar a 5 no ar', () => {
     const c = cena('aventureiro', 1, campo);
     const o = c.orc(5, 5);
@@ -422,14 +442,16 @@ describe('movimento da classe (D-164)', () => {
     expect(lerComando({ t: 'trocarMovimento' })).toEqual({ t: 'trocarMovimento' });
   });
 
-  it('o Posto dos Mortos (D-168): o 1º uso manda o servo ao ponto mirado; ele espera sem chamar os monstros; o 2º troca', () => {
+  it('o Posto dos Mortos (D-168): o 1º uso deixa uma cópia no ponto mirado; ele espera sem chamar os monstros; o 2º troca', () => {
     const c = cena('necromante', 20);
     c.passo([], 1500);
-    const servo = obter(c.estado.entidades.find((e) => e.invocacao?.donoId === 'j' && e.invocacao.necromancia));
+    const original = obter(c.estado.entidades.find((e) => e.invocacao?.donoId === 'j' && e.invocacao.necromancia));
     c.passo([{ t: 'trocarMovimento' }]);
     c.passo([{ t: 'trocarMovimento' }]);
     expect(movimentoAtivo(ctx, c.j)?.id).toBe('posto_dos_mortos');
     c.passo([{ t: 'movimentoClasse', alvo: { x: 8, y: 3 } }]);
+    const servo = obter(c.estado.entidades.find(e => e.invocacao?.copiaPostoDe === original.id));
+    expect(original.invocacao?.posto).toBeUndefined();
     expect(servo.invocacao?.posto).toMatchObject({ x: 8, y: 3 });
     expect(servo.x).toBe(8);
     expect(postoDormente(c.estado, ctx, servo)).toBe(true);
@@ -441,11 +463,10 @@ describe('movimento da classe (D-164)', () => {
     expect(servo.x).toBe(8);
     expect(servo.y).toBe(3);
     // O 2º uso troca de lugar, a qualquer distância.
-    const antes = { x: c.j.x, y: c.j.y };
     c.passo([{ t: 'movimentoClasse' }]);
     expect(c.j.x).toBe(8);
     expect(c.j.y).toBe(3);
-    expect(servo.x).toBe(antes.x);
+    expect(servo.hp).toBe(0);
     expect(servo.invocacao?.posto).toBeUndefined();
     // O ponto longe demais é puxado para o alcance (10 + 2 no nível 20).
     expect(lerComando({ t: 'movimentoClasse', alvo: { x: 3, y: 4 } })).toEqual({ t: 'movimentoClasse', alvo: { x: 3, y: 4 } });

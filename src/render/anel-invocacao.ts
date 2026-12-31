@@ -1,14 +1,11 @@
-// O anel acompanha a primeira condição de queda entre o prazo e as reservas de combate.
+// O anel da horda mostra só a vida. Ataques, reservas e prazo permanecem no painel L.
 
 import type { Graphics } from 'pixi.js';
-import type { DadosInvocacao, Entidade } from '../entities/entidade';
+import type { Entidade } from '../entities/entidade';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { misturarCor } from './decoracao';
 
 export const COR_ANEL_NECROMANTE = 0x8e44ad;
-/** Prazo acima disto é "permanente" (o servo expira em Number.MAX_SAFE_INTEGER). */
-const PERMANENTE_TICKS = 1_000_000_000;
-
 export interface AnelDaInvocacao {
   /** Fração do círculo que ainda resta (1 = inteiro). */
   fracao: number;
@@ -23,18 +20,11 @@ export function anelDeVida(e: Entidade, estado: EstadoJogo): AnelDaInvocacao | n
   const necromante = inv.necromancia || (dono?.bolsa?.classeId ?? dono?.classeId) === 'necromante';
   if (!necromante && !inv.pergaminho) return null;
   const vida = Math.max(0, Math.min(1, e.hp / Math.max(1, e.hpMax)));
-  if (necromante) {
-    const anel = anelDaInvocacao(inv, estado.tick);
-    return { ...anel, fracao: Math.min(vida, anel.fracao) };
-  }
-  return { fracao: vida, cor: inv.dominado ? 0x8e44ad : 0x1abc9c, alpha: 0.9 };
+  if (!necromante) return { fracao: vida, cor: inv.dominado ? 0x8e44ad : 0x1abc9c, alpha: 0.9 };
+  return anelDaInvocacao(vida);
 }
 
-export function anelDaInvocacao(inv: Pick<DadosInvocacao, 'criadoTick' | 'expiraTick' | 'ataquesRestantes' | 'ataquesTotal' | 'resistenciaRestante' | 'resistenciaTotal'>, tick: number): AnelDaInvocacao {
-  const total = inv.expiraTick - inv.criadoTick;
-  const reserva = inv.ataquesTotal && inv.resistenciaTotal ? Math.min((inv.ataquesRestantes ?? 0) / inv.ataquesTotal, (inv.resistenciaRestante ?? 0) / inv.resistenciaTotal) : undefined;
-  const prazo = inv.expiraTick >= PERMANENTE_TICKS || total <= 0 ? 1 : (inv.expiraTick - tick) / total;
-  const fracao = Math.max(0, Math.min(1, reserva ?? 1, prazo));
+function anelDaInvocacao(fracao: number): AnelDaInvocacao {
   // No último terço, de roxo a branco e de 0,95 a 0,25 de opacidade.
   const fim = fracao < 1 / 3 ? 1 - fracao * 3 : 0;
   return { fracao, cor: misturarCor(COR_ANEL_NECROMANTE, 0xffffff, fim), alpha: 0.95 - 0.7 * fim };

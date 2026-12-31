@@ -1,4 +1,6 @@
-import { prepararReservas, retirarVida } from './reserva-necromante';
+import { organizar } from './composicao-horda';
+import { limitarVinculo, premiar, revisarDominio } from './dominio-mortos';
+import { prepararReservas, retirarVida, trocarFuncaoDoMorto } from './reserva-necromante';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -70,7 +72,7 @@ export function erguer(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidad
   morto.hp = morto.hpMax;
   prepararReservas(morto, dono, ctx, estado);
   morto.aparencia = fonte?.aparencia ? { ...fonte.aparencia } : null;
-  contarExercito(estado, dono);
+  contarExercito(estado, ctx, dono);
   return true;
 }
 
@@ -92,10 +94,16 @@ function trazerDeVolta(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidad
 }
 
 /** O reforço sofre a redução pelo grupo inteiro, sem enfraquecer a horda que já estava de pé. */
-function contarExercito(estado: EstadoJogo, dono: Entidade): void {
+function contarExercito(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade): void {
   const mortos = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === dono.id && !!e.invocacao.necromancia);
+  organizar(estado, ctx, dono, mortos);
   const regulares = mortos.reduce((n, m) => m.invocacao?.extra ? n : n + 1, 0);
-  for (const m of mortos) if (m.invocacao) m.invocacao.exercito = m.invocacao.extra ? mortos.length : regulares;
+  for (const m of mortos) if (m.invocacao) {
+    const inv = m.invocacao;
+    inv.exercito = inv.extra ? mortos.length : regulares;
+    // Servos de partidas salvas antes da especialização das funções.
+    if (inv.vidaBaseHorda === undefined && inv.resistenciaTotal !== undefined) trocarFuncaoDoMorto(ctx, m, inv.modo ?? 'front');
+  }
 }
 
 /** Passiva de classe, sem depender das quatro habilidades equipadas. */
@@ -103,7 +111,8 @@ export function processarServosNecromantes(estado: EstadoJogo, ctx: ContextoSimu
   for (const dono of [...estado.entidades]) {
     if (necromante(dono)) {
       trazerDeVolta(estado, ctx, dono, saida);
-      contarExercito(estado, dono);
+      contarExercito(estado, ctx, dono);
+      revisarDominio(estado, dono);
     }
     // Marco 28 (D-127): o Ritual permite até 2 e 3 servos da passiva.
     if (!necromante(dono) || servosDaPassiva(estado, dono) >= Math.max(1, marcoDe(ctx, dono, 'servosDaPassiva'))) continue;
@@ -114,6 +123,7 @@ export function processarServosNecromantes(estado: EstadoJogo, ctx: ContextoSimu
 
 /** Uma morte confirmada cria no máximo um eco aliado; nunca consome o personagem original. */
 export function colherMorto(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade, matador: Entidade | undefined, saida: EventoSimulacao[]): void {
+  if (morto.invocacao?.copiaPostoDe) return;
   if (morto.invocacao) {
     // Marco 24 (D-095): o que a sintonia faz quando um morto cai; o Pastor das almas traz o servo mais cedo.
     aoCairOMorto(estado, ctx, morto, saida);
@@ -173,7 +183,7 @@ export function podeErguerNoDizimo(estado: EstadoJogo, ctx: ContextoSimulacao, d
 
 /** O alvo nunca é um jogador, um avatar ou uma invocação de outro dono. */
 export function invocacaoParaDrenar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade): Entidade | undefined {
-  return estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === dono.id && !e.invocacao.avatar && chebyshev(dono, e) <= ctx.balance.necromancia.alcanceRitual)
+  return estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === dono.id && !e.invocacao.copiaPostoDe && !e.invocacao.avatar && chebyshev(dono, e) <= ctx.balance.necromancia.alcanceRitual)
     .sort((a, b) => chebyshev(a, dono) - chebyshev(b, dono) || a.id.localeCompare(b.id))[0];
 }
 
@@ -189,14 +199,16 @@ export function executarRitual(estado: EstadoJogo, ctx: ContextoSimulacao, dono:
     const gasto = Math.max(0, Math.min(alvo.hp, ef.valor, Math.ceil((dono.hpMax - dono.hp) / fatorCura)));
     if (gasto <= 0) return;
     retirarVida(alvo, gasto);
+    premiar(dono, estado.tick, 'ritual', 10, 4000);
     aplicar(dono, construirEfeito('cura', { valor: gasto }));
     fato(dono, 'drenou', alvo.id, acaoId);
     saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: alvo.id, origemId: dono.id, tipo: ef.tipo, dano: gasto, cura: 0, mana: 0 });
   } else if (ef.tipo === 'comandar_mortos') {
     for (const alvo of estado.entidades) {
-      if (!vivo(alvo) || alvo.invocacao?.donoId !== dono.id || chebyshev(dono, alvo) > ctx.balance.necromancia.alcanceRitual) continue;
+      if (!vivo(alvo) || alvo.invocacao?.donoId !== dono.id || alvo.invocacao.copiaPostoDe || chebyshev(dono, alvo) > ctx.balance.necromancia.alcanceRitual) continue;
       aplicar(alvo, construirEfeito('bonus_dano', { pct: ef.pct, duracaoMs: ef.duracaoMs }));
       aplicar(alvo, construirEfeito('ab_recarga', { pct: 20, duracaoMs: ef.duracaoMs }));
+      if (alvo.ia?.alvoId) premiar(dono, estado.tick, 'ritual', 10, 4000);
       fato(dono, 'comandou', alvo.id, acaoId);
     }
   }
@@ -231,7 +243,12 @@ export function vinculoDosMortos(estado: EstadoJogo, ctx: ContextoSimulacao, ata
     const inv = servo.invocacao;
     const dono = inv ? buscarEntidade(estado, inv.donoId) : undefined;
     if (!dono || !necromante(dono) || dono.invocacao || pct <= 0) return;
-    curarPeloVinculo(estado, dono, servo.id, (dano * pct) / 100, saida);
+    if (inv?.copiaPostoDe) return;
+    const preparado = dono.dominioMortos?.preparado;
+    const foco = servo === atacante && preparado?.alvo === alvo.id && preparado.ate >= estado.tick;
+    const posse = servo === atacante && dono.posseId === servo.id;
+    const total = pct + (foco ? 5 : 0) + (posse ? 8 : 0);
+    curarPeloVinculo(estado, dono, servo.id, limitarVinculo(dono, estado.tick, dano * total / 100), saida);
   };
   if (atacante && atacante !== alvo) curar(atacante, r.vinculoCausadoPct);
   curar(alvo, r.vinculoLevadoPct);

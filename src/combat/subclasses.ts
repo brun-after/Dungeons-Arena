@@ -94,7 +94,7 @@ export function ativar(u: Uso, p: Poder, impactos: Poder[]) {
       else aplicar(u, e, 'esquiva', 3000, 30);
       return;
     case 'horda': case 'legiao': case 'elite': case 'reforco': case 'bando': {
-      const servos = estado.entidades.filter(a => a.invocacao?.donoId === e.id && vivo(a) && distancia(e, a) <= 8);
+      const servos = estado.entidades.filter(a => !a.invocacao?.copiaPostoDe && a.invocacao?.donoId === e.id && vivo(a) && distancia(e, a) <= 8);
       if (p === 'bando') aplicar(u, e, 'acelerado', 4000, 30);
       if (p === 'elite' || p === 'reforco') {
         const lider = servos.sort((a, b) => b.hpMax - a.hpMax)[0];

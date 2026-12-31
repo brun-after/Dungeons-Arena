@@ -55,6 +55,7 @@ function usosDoFrasco(ctx: ContextoSimulacao, a: Formula, j: Entidade): string[]
     linhas.push('Misture com ' + outra.nome + ' e confirme com qualquer uma das duas.',
       mistura.nome + ' · ' + mistura.jogar, 'Beber a mistura · ' + mistura.beber, 'Mistura em aliado · ' + mistura.aliado);
   }
+  linhas.push('Misturas aumentam em 20% o dano, a cura, o escudo e a aceleração da fórmula. Cada deslocamento com Atrair ou Repelir aumenta o dano e a área da explosão em 10%, até 3 vezes por frasco.');
   linhas.push(tecla('Propulsão', 'movimento1') + ' cancela o preparo. Com bombas ativas, Salto explosivo vira ' + tecla('Detonar', 'movimento3') + '. Os frascos só explodem ao seu comando.');
   if (posicao >= 0) linhas.push('Durante a recarga ou no limite de bombas, ' + (posicao === 0
     ? tecla('a primeira fórmula', 'habilidade1') + ' atrai as bombas e todos os inimigos grudados nelas.'

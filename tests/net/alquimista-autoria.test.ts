@@ -104,8 +104,10 @@ describe('Autoria do Alquimista na sala do Mundo', () => {
     const destino = { x: 26, y: 20 };
     bia.enviar({ t: 'movimentoClasse', botao: 1, alvo: destino });
     avancar(3);
-    expect(servo.invocacao?.posto).toMatchObject(destino);
-    expect(b).toMatchObject({ ...destino, presa: servo.id, transportada: true });
+    const copia = obter(s.entidades.find(e => e.invocacao?.copiaPostoDe === servo.id));
+    expect(servo.invocacao?.posto).toBeUndefined();
+    expect(copia.invocacao?.posto).toMatchObject(destino);
+    expect(b).toMatchObject({ ...destino, presa: copia.id, transportada: true, aliadoXp: aliado.id });
     const alvo = goblin('vitima', 27);
     alvo.hp = 1;
     detonar();

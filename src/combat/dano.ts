@@ -1,5 +1,6 @@
+import type { DefesaDeNivel, Preparo } from './penetracao-defesa';
 // Cálculo de dano (§2.7), passos 4 a 9:
-//   rolagem × (Força e Inteligência, meio a meio) -> + atributo -> crítico (d20) -> − defesa plana -> buffs de saída ->
+//   rolagem escalada + bônus -> crítico (d20) -> defesa fixa e proporcional -> multiplicadores ->
 //   arredonda uma vez,
 //   com dano acertado ≥ 1. Falha crítica (×0) e imunidade dão zero e nunca viram dano 1.
 // Bloqueios, alvo e área (passos 1–3) e a aplicação (passo 10) ficam em acao.ts e golpe.ts.
@@ -9,6 +10,7 @@ import { multiplicadorD20, rolarD20, type FaixaCritico } from './critico';
 import { rolar } from './dados';
 
 export interface FonteDeDano {
+  preparoDefesa?: Preparo;
   marcial?: import('./guerreiro/estado').GolpeMarcial;
   varianteEstilo?: string;
   poderesEstilo?: readonly import('../progression/subclasses').Poder[];
@@ -32,6 +34,22 @@ export interface FonteDeDano {
 export interface RegrasDano {
   critico: readonly FaixaCritico[];
   carismaNeutro: number;
+  defesaParaMetade: number;
+}
+
+/** D-260 (30/12/2026). Com K de Defesa, só metade do que passou pelo desconto fixo chega aos
+ * multiplicadores. O chamador decide o arredondamento, o piso e o destino das frações da aura. */
+export function danoAposDefesa(dano: number, defesa: number, regras: Pick<RegrasDano, 'defesaParaMetade'>, reforco?: DefesaDeNivel): number {
+  const k = regras.defesaParaMetade;
+  if (reforco) {
+    const restante = 1 - reforco.penetracao / 100;
+    const saldo = Math.max(0, dano - defesa * restante);
+    // O limite só vale para o desconto fixo extra. Assim a nova armadura não apaga golpes pequenos.
+    const fixo = Math.min(reforco.pontos, saldo * reforco.limiteFixo) * restante;
+    return (saldo - fixo) * k / (k + (defesa + reforco.pontos) * restante);
+  }
+  if (defesa <= 0) return Math.max(0, dano);
+  return Math.max(0, dano - defesa) * k / (k + defesa);
 }
 
 export interface ResultadoGolpe {
@@ -46,6 +64,7 @@ export interface ResultadoGolpe {
 }
 
 export interface AlvoDoGolpe {
+  reforco?: DefesaDeNivel | undefined;
   defesa: number;
   imune: boolean;
   /** Marco 14: exposto, resistência ao elemento e sinergias (1 = neutro). */
@@ -66,6 +85,7 @@ export function resolverGolpe(
   const base = { rolagem, d20, mult, critico: mult > 1 };
   if (mult === 0) return { ...base, dano: 0, falha: true, imune: false };
   if (alvo.imune) return { ...base, dano: 0, falha: false, imune: true };
-  const bruto = ((rolagem * fonte.multRolagem + fonte.bonusAtributo) * mult - alvo.defesa) * multiplicadorSaida * (alvo.multRecebido ?? 1);
+  const impacto = (rolagem * fonte.multRolagem + fonte.bonusAtributo) * mult;
+  const bruto = danoAposDefesa(impacto, alvo.defesa, regras, alvo.reforco) * multiplicadorSaida * (alvo.multRecebido ?? 1);
   return { ...base, dano: Math.max(1, Math.round(bruto)), falha: false, imune: false };
 }

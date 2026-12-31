@@ -1,3 +1,4 @@
+import { bonusProtegido, preparoDoCaster } from './ordens-horda';
 import { maestrias } from '../progression/maestria-classe';
 import { pecaDaSkill } from './artifice/estado';
 import { efeitosDeMaestria } from './maestria-classe';
@@ -71,6 +72,7 @@ import { lancarProjetil } from './projeteis';
 import { esticarVoo, FOLGA } from './projeteis-variacoes';
 import { aoUsarSkill, basicoComVariacao, basicoDaVez, chaveDoBasico, consumirRiposta, contarBasico, ehBasico, fatorDaVelocidade, multiplosDaVez, preparaGiro, recargaDoBasicoPct } from './basico';
 import { lancarSolo } from './solos';
+import { entrarNaForma } from './druida/travessia';
 import { animalDaSkill, aplicarForma, formaNada, transicaoDe } from './druida/formas';
 import { comumNoPrimordial, emPrimordial, fatoresDoPrimordial } from './druida/gigante';
 import { aoAgirEncarnado, encarnar } from './encarnacao';
@@ -80,7 +82,7 @@ import { elementoProprio } from './runas';
 import { prepararTiroCheio } from './sintonia-arqueiro';
 import { comBuffsDeLeitura, ehRetorno } from './buffs-de-leitura';
 import { papelDe } from './combos-papel';
-import { custoDaHabilidade, registrarMana } from './mana';
+import { custoDaHabilidade, gastarMana, registrarMana } from './mana';
 export { custoDaHabilidade } from './mana';
 import { comCombosDoLancamento, fatorDeConjuracaoDoCombo } from './combos-assinados';
 import { aoAgir, motivoDoMovimento, naTirolesa, noAr } from './movimento-classe';
@@ -237,7 +239,7 @@ export function iniciarAcao(
   if (!podePagar(ator, custoMana, custoVida)) return recusar('recurso');
   // Limites de invocação e armadilha do modo: recusa antes de cobrar (§5.6, marco 8A-2).
   if (excedeLimite(estado, ctx, ator, hab.efeitos)) return recusar('limite');
-  if (animal) aplicarForma(estado, ctx, ator, animal, saida);
+  if (animal) entrarNaForma(estado, ctx, ator, animal, hab, saida);
   const origem = celulaOcupada(ator);
   const alcance = tecla?.desmonte ? Infinity : alcanceDe(ctx, ator, hab, estado.tick);
   if (pressao === 'iniciar') {
@@ -321,7 +323,7 @@ export function iniciarAcao(
   // Marco 24 (D-097): quem ataca olha para o alvo (decide o "pelas costas" de quem bate nele).
   if (mira.x !== origem.x || mira.y !== origem.y) virarPara(ator, mira);
   // Conjuração (§2.7, etapa 3): custo e recarga descontados aqui, com recarga monotônica.
-  ator.mana -= custoMana;
+  gastarMana(ator, custoMana);
   if (!ultimate && ator.bolsa?.barra.includes(hab.id) && !ehBasico(ator, hab.id)) {
     registrarMana(estado, ator, adicional ? [principal, adicional] : [principal], voluntario);
   }
@@ -354,7 +356,7 @@ export function iniciarAcao(
   const instantanea = (pressao === 'soltar' && !precisao) || ehToqueDaChuva(ator, hab.id, mira) || comumNoPrimordial(ctx, ator, hab) ||
     (!suprema && !ehBasico(ator, hab.id) && fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) === 0);
   const preparo = tempoDePreparo(ctx, ator, hab, pressa, suprema, estado.tick) * (uso && (ator.retorta?.pressao ?? 0) >= 31 ? 0.8 : 1) * (segurado ? 0 : 1) + (segurado ? ctx.balance.ajustesClasses.arqueiro.precisao.soltarMs : 0);
-  const lancamentoTick = estado.tick + (instantanea ? 0 : ticksDe(preparo + avisoExtra / (suprema ? 1 : pressa)));
+  const lancamentoTick = estado.tick + (instantanea ? 0 : ticksDe((preparo + avisoExtra / (suprema ? 1 : pressa)) * (hab.daHorda ? preparoDoCaster(ator,estado.tick) : 1)));
   // D-171: a skill fora da classe enche a Mira firme.
   if (!ultimate) adiantarMiraPorSkill(ctx, ator, hab.id, ehBasico(ator, hab.id), estado.tick);
   // D-164: atacar tira o bônus de viagem do movimento da classe.
@@ -519,7 +521,7 @@ function prepararLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
     const { atributos, fator, adicional } = poderDaHorda(ctx, ator, dono);
     const fonte = fonteDaHabilidade({ ...ator, atributos }, ctx, estado.tick, habilidadeBase);
     fonte.bonusAtributo += adicional;
-    fonte.multDano *= fator;
+    fonte.multDano *= fator * bonusProtegido(ator,estado.tick,acaoId);
     return { hab: habilidadeBase, fonte, tecnica: undefined, combo: null, multiplos: undefined };
   }
   const poderes = daFase ? undefined : lancarEstilo(estado, ctx, ator, habilidadeBase, acaoId, saida);
@@ -579,7 +581,7 @@ function prepararLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
       cargaDaClasse(ctx, ator, 'encarnacao', estado.tick, saida);
     }
     // 09/11/2026 (D-143): a skill recomeça a carga elemental; o básico descarrega metade do que falta.
-    // Marco 62 (13/12/2026, D-225): a magia do elemento enche a sobrecarga; cheia, o básico a descarrega no alvo.
+    // Marco 62 (13/12/2026, D-225): o básico só dispara a Descarga logo após o retorno à Âncora.
     const descarregou = aoAgirComSobrecarga(estado, ctx, ator, hab, ehBasico(ator, hab.id), trocou, alvo ?? mira, saida);
     if (encarnadoAntes && !descarregou) aoAgirEncarnado(ctx, ator, ehBasico(ator, hab.id), estado.tick);
   }

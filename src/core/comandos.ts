@@ -59,6 +59,10 @@ export type Comando =
   /** Marco 10A-3: dispensa as próprias invocações (§2.9). */
   | { t: 'dispensar'; alvo?: EntidadeId }
   | { t: 'possuir'; alvo: EntidadeId | null }
+  | { t: 'composicaoHorda'; indice: number | 'alternar' }
+  | { t: 'favoritaHorda'; indice: number; fronts: number }
+  | { t: 'fixarMorto'; alvo: EntidadeId; fixa: boolean }
+  | { t: 'formacaoHorda'; modo: import('../combat/dominio-mortos').Formacao | 'alternar' }
   | { t: 'modoInvocacao'; alvo: EntidadeId; modo: 'front' | 'caster' }
   /** O passageiro escolhe a nuvem ou o servo. A simulação resolve o destino. */
   | { t: 'viajarNasTrevas'; alvo: EntidadeId }
@@ -145,6 +149,8 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'moverItem',
   'dispensar',
   'possuir',
+  'composicaoHorda', 'favoritaHorda', 'fixarMorto',
+  'formacaoHorda',
   'modoInvocacao',
   'viajarNasTrevas',
   'escolherMaestria',

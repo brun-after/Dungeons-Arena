@@ -21,7 +21,7 @@ const POSTO = 'posto_dos_mortos';
 
 /** Apenas os servos da passiva, inclusive no modo Caster. */
 export function servoDoPosto(s: Entidade, dono: Entidade): boolean {
-  return s.invocacao?.donoId === dono.id && s.invocacao.necromancia === 'servo' && vivo(s);
+  return s.invocacao?.donoId === dono.id && (s.invocacao.necromancia === 'servo' || (!!s.invocacao.copiaPostoDe && !!s.invocacao.posto)) && vivo(s);
 }
 
 /** Mesma decisão para o botão e a simulação, sem sortear o servo ao consultar o HUD. */
@@ -61,7 +61,7 @@ export function emViagem(aliado: Entidade, tick: number): boolean {
 function podePartir(estado: EstadoJogo, ctx: ContextoSimulacao, aliado: Entidade, servo: Entidade): boolean {
   const inv = servo.invocacao;
   const posto = inv?.posto;
-  if (!inv || !posto || inv.necromancia !== 'servo' || !vivo(servo) || (posto.ateTick ?? 0) <= estado.tick || inv.donoId === aliado.id) return false;
+  if (!inv || !posto || (inv.necromancia !== 'servo' && !inv.copiaPostoDe) || !vivo(servo) || (posto.ateTick ?? 0) <= estado.tick || inv.donoId === aliado.id) return false;
   const modo = aliado.movimentoClasse?.modo?.tipo;
   if (aliado.arquetipo !== 'jogador' || !vivo(aliado) || aliado.bonecoAte || aliado.quedaPortal || aliado.sono || aliado.movimentoClasse?.passageiroDe
     || modo === 'salto' || modo === 'tirolesa' || modo === 'nevoa') return false;
@@ -150,7 +150,7 @@ export function processarTravessia(estado: EstadoJogo, ctx: ContextoSimulacao, d
   if (tick < posto.travessiaTick) return false;
   liberarTravessia(estado, servo);
   const [chegada, volta] = destinos(estado, ctx, dono, aliado, servo);
-  if (!chegada || !volta) return false;
+  if (!chegada || (!volta && !inv.copiaPostoDe)) return false;
   delete inv.posto;
   if (dono.movimentoClasse) delete dono.movimentoClasse.cargas.posto_dos_mortos;
   const { x: deX, y: deY } = aliado;
@@ -158,6 +158,10 @@ export function processarTravessia(estado: EstadoJogo, ctx: ContextoSimulacao, d
   posicionar(aliado, chegada.x, chegada.y);
   comecarDeslize(ctx, aliado, tick, 'teleporte', deX, deY);
   saida.push({ t: 'deslocado', tick, id: aliado.id, deX, deY, paraX: aliado.x, paraY: aliado.y, origemId: servo.id, causa: 'teleporte', habilidadeId: POSTO });
+  if (inv.copiaPostoDe || !volta) {
+    servo.hp = 0;
+    return true;
+  }
   saida.push({ t: 'deslocado', tick, id: servo.id, deX: servo.x, deY: servo.y, paraX: volta.x, paraY: volta.y, origemId: dono.id, causa: 'teleporte' });
   posicionar(servo, volta.x, volta.y);
   return true;

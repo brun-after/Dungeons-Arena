@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { iniciarAcao } from '../../src/combat/acao';
 import { aplicarEfeito } from '../../src/combat/efeitos';
+import { processarCirculos } from '../../src/combat/movimento-extras';
 import { movimentoAtivo } from '../../src/combat/movimento-classe';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
 import type { Comando } from '../../src/core/comandos';
@@ -150,7 +151,7 @@ describe('Voo Arcano, Âncora Rúnica e Acelerar', () => {
     posicionar(c.j, 8.5, 5);
     const direcoes = ['E', 'SE', 'S', 'SO', 'O', 'NO', 'N', 'NE'] as const;
     let volta = 0;
-    for (let i = 0; i < 210 && volta < 2 * Math.PI; i++) {
+    for (let i = 0; i < 300 && volta < 2 * Math.PI; i++) {
       const x = c.j.px - 7, y = c.j.py - 5;
       const indice = Math.round(Math.atan2(y, x) * 4 / Math.PI) + 2 * sentido;
       c.passo([{ t: 'mover', dir: obter(direcoes[(indice + 8) % 8]) }]);
@@ -160,7 +161,7 @@ describe('Voo Arcano, Âncora Rúnica e Acelerar', () => {
     }
     expect(volta).toBeGreaterThanOrEqual(2 * Math.PI);
     const y = c.j.py;
-    c.passo([{ t: 'mover', dir: 'E' }], 400);
+    c.passo([{ t: 'mover', dir: 'E' }], 800);
     expect(c.j.py).toBe(y);
     expect(c.j.px).toBeGreaterThan(9.5);
   });
@@ -186,10 +187,27 @@ describe('movimento da classe: o que cada mecânica faz (D-168)', () => {
     for (const q of [c.j, servo]) expect(q.efeitos.some((f) => f.tipo === 'imune_dano' && f.origemId === 'j')).toBe(false);
   });
 
-  it('o Acelerar (D-170) forma o círculo à frente, no ponto mirado; só quem está dentro, já formado, ganha velocidade', () => {
+  it('Mana Zone distribui 3% por segundo no solo e 4,5% voando, inclusive sobrepostas', () => {
+    const { j, orc, estado, eventos } = cena('mago', 30);
+    const outro = orc(3,5);
+    const fora = orc(8,5);
+    for (const e of [j,outro,fora]) { e.manaMax = 200; e.mana = 0; }
+    const circulo = { x:2,y:5,raio:2.4,pct:3,desdeTick:0,ateTick:5000 };
+    j.movimentoClasse = { ativo:'voo_arcano', cargas:{}, circulo, modo:{ tipo:'voo',id:'voo_arcano',desdeTick:0 } };
+    outro.movimentoClasse = { ativo:'acelerar', cargas:{}, circulo };
+    for (let tick=ticksDe(1000);tick<ticksDe(2000);tick++) {
+      estado.tick = tick;
+      processarCirculos(estado,ctx,eventos);
+    }
+    expect([j.mana,outro.mana,fora.mana]).toEqual([9,6,0]);
+  });
+
+  it('Mana Zone regenera mana no ponto mirado sem aumentar a velocidade', () => {
     const c = cena('mago', 30);
     c.ativar('acelerar');
     const perto = c.orc(8, 6);
+    perto.manaMax = 1000;
+    perto.mana = 0;
     const longe = c.orc(4, 8);
     c.passo([{ t: 'movimentoClasse', alvo: { x: 8, y: 5 } }]);
     expect(c.j.movimentoClasse?.circulo).toMatchObject({ x: 8, y: 5, ponta: 'fogo' });
@@ -197,12 +215,14 @@ describe('movimento da classe: o que cada mecânica faz (D-168)', () => {
     c.passo([], 200);
     expect(perto.efeitos.some((f) => f.tipo === 'acelerado')).toBe(false);
     c.passo([], 1100);
-    expect(perto.efeitos.some((f) => f.tipo === 'acelerado')).toBe(true);
+    expect(perto.efeitos.some((f) => f.tipo === 'acelerado')).toBe(false);
+    // Três pulsos já formados dão 22 pontos, além da regeneração natural.
+    expect(perto.mana).toBeGreaterThanOrEqual(22);
     // O Mago, fora do círculo, não acelera.
     expect(c.j.efeitos.some((f) => f.tipo === 'acelerado')).toBe(false);
     expect(longe.efeitos.some((f) => f.tipo === 'acelerado')).toBe(false);
     expect(perto.efeitos.some((f) => f.tipo === obter(ctx.conteudo.elementos.get('fogo')).estado.tipo)).toBe(true);
-    // Quem sai do círculo perde a pressa logo.
+    // Mesmo depois de sair, não há efeito de velocidade residual.
     posicionar(perto, 2, 2);
     c.passo([], 600);
     expect(perto.efeitos.some((f) => f.tipo === 'acelerado' && f.ateTick > c.estado.tick)).toBe(false);

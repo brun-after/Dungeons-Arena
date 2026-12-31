@@ -20,7 +20,7 @@ import { atrairEscombros, espalharEscombros, vagasDeEscombros } from './escombro
 import { construirEfeito } from '../registro-efeitos';
 import { caminhoFormula } from './oficio';
 import { podeTransportar } from './portadores';
-import { contem, idFormula, par, type Bomba, type Formula, type Preparo } from './tipos';
+import { contem, idFormula, par, potenciaMistura, type Bomba, type Formula, type Preparo } from './tipos';
 
 export const ponto = (p: Celula): Celula => ({ x: Math.round(p.x), y: Math.round(p.y) });
 export const distancia = (a: Celula, b: Celula) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -69,7 +69,7 @@ export function puxarPeloEter(s: EstadoJogo, ctx: ContextoSimulacao, o: Entidade
   return true;
 }
 
-type Credito = Pick<Bomba, 'aliadoXp'>;
+type Credito = Pick<Bomba, 'aliadoXp' | 'b'>;
 
 /** Uma colisão usa a mesma rolagem, defesas, runa, XP e autoria dos demais golpes. */
 export function ferir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, a: Formula, mult: number, out: EventoSimulacao[], origem?: Bomba | Credito, i = 0, id?: number) {
@@ -82,7 +82,9 @@ export function ferir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Ent
   const aliado = origem?.aliadoXp && buscarEntidade(s, origem.aliadoXp);
   const creditoId = aliado && aliado.bolsa && podeAjudar(e, aliado, ctx.modo) && podeAtingir(aliado, o, ctx.modo) ? aliado.id : undefined;
   const hab = { ...h, formulaDano: h.formulaDano ?? '1d6', formulaCura: null, efeitos: [], tags: [...h.tags, 'reacao_retorta'] };
-  aplicarImpacto(s, ctx, o, { acaoId: id ?? b?.id ?? novoId(s), fonte: { ...base, multDano: base.multDano * mult }, hab, indice: i,
+  const instavel = (b?.instabilidade ?? 0) > 0;
+  const preparoDefesa = origem?.b && instavel ? 'completo' : origem?.b || instavel ? 'parcial' : undefined;
+  aplicarImpacto(s, ctx, o, { acaoId: id ?? b?.id ?? novoId(s), fonte: { ...base, ...(preparoDefesa && { preparoDefesa }), multDano: base.multDano * mult * (origem ? potenciaMistura(origem) : 1) }, hab, indice: i,
     secundario: !!i, mira: ponto(b ?? o), ...(creditoId && { creditoId }) }, out);
 }
 export function propriedade(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, p: Preparo & Credito, centro: Celula, out: EventoSimulacao[]) {
@@ -98,7 +100,7 @@ export function propriedade(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
   if (par(p,'resina','oleo')) return;
   if (contem(p, 'oleo') || contem(p, 'mercurio')) {
     const bateu = !deslocar(s, ctx, o, de, contem(p, 'oleo') ? 3 : 2);
-    if (bateu && contem(p, 'mercurio')) ferir(s, ctx, e, o, 'mercurio', 0.35, out, p.aliadoXp ? { aliadoXp: p.aliadoXp } : undefined);
+    if (bateu && contem(p, 'mercurio')) ferir(s, ctx, e, o, 'mercurio', 0.35, out, { ...(p.aliadoXp && { aliadoXp: p.aliadoXp }), ...(p.b && { b: p.b }) });
   } else if (contem(p, 'fulminato') && !contem(p, 'eter')) deslocar(s, ctx, o, de, 1);
 }
 
@@ -109,13 +111,13 @@ export function aplicarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidad
   const vizinhos = proximos(s, ctx, e, foco, contem(uso, 'eter') ? 4 : 2.5).slice(0, 6);
   for (const [i, alvo] of vizinhos.entries()) {
     if (contem(uso, 'eter')) deslocar(s, ctx, alvo, foco, -2);
-    if (alvo !== o && (contem(uso, 'fulminato') || contem(uso, 'cristal') || contem(uso, 'mercurio'))) ferir(s, ctx, e, alvo, a, 0.34, out, undefined, i + 1);
+    if (alvo !== o && (contem(uso, 'fulminato') || contem(uso, 'cristal') || contem(uso, 'mercurio'))) ferir(s, ctx, e, alvo, a, 0.34, out, uso, i + 1);
     if (contem(uso, 'resina') && alvo !== o) deslocar(s, ctx, alvo, foco, -1);
     if (alvo === o || contem(uso, 'resina')) propriedade(s, ctx, e, alvo, uso, foco, out);
   }
   if (contem(uso, 'enxofre')) {
     const outro = presa(s, ctx, e, foco, o.id);
-    if (outro) ferir(s, ctx, e, outro, 'enxofre', 0.4, out);
+    if (outro) ferir(s, ctx, e, outro, 'enxofre', 0.4, out, uso);
   }
 }
 export function explosao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: Celula, p: Preparo & Credito, r: number, mult: number, out: EventoSimulacao[], b?: Bomba) {

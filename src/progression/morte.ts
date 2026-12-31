@@ -21,6 +21,7 @@ import { colherMorto } from '../combat/necromancia';
 import { aoAbaterComEncarnacao } from '../combat/encarnacao-efeitos';
 import { multiplicadorFuria, temFuria } from '../combat/furia';
 import { fatorDeCura } from '../combat/basico';
+import { morteNaHorda } from '../combat/dominio-mortos';
 import { aoAbaterComArmas } from '../combat/emprestimos';
 import { aplicarAoAbater } from '../combat/ao-abater';
 import { marcosNaMorte } from '../combat/marcos-abate';
@@ -205,6 +206,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
     // Marco 18: os ganchos "ao abater" de quem derrubou (com a habilidade do último golpe, se foi dele).
     const selo = e.abatidoPorSelo;
     const quemAbateu = porId ? buscarEntidade(estado, porId.id) : undefined;
+    morteNaHorda(estado, e, quemAbateu, ctx);
     // 06/12/2026 (D-218): onde o modo filtra o loot, o drop do abate fica pouco no chão (menos ainda o de NPC).
     const porNpc = ctx.modo.loot.filtro && abateDeNpc(estado, ctx, e, quemAbateu);
     const prazoDrop = ctx.modo.loot.filtro ? ctx.balance.economia.prazoNoChao[porNpc ? 'abateNpcMs' : 'abateMs'] : undefined;

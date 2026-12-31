@@ -54,7 +54,7 @@ export function revestirGolpe(s: EstadoJogo, ctx: ContextoSimulacao, dono: Entid
   for (const alvo of alvos) {
     if (oleo && (alvo.x-centro.x)*(centro.x-e.x)+(alvo.y-centro.y)*(centro.y-e.y)<0) continue;
     if (fogo) explosao(s,ctx,e,alvo,m,1.2,0.2,out);
-    else ferir(s,ctx,e,alvo,'cristal',0.22,out,undefined,1);
+    else ferir(s,ctx,e,alvo,'cristal',0.22,out,m,1);
     if (eter) deixarResiduo(s,dono,alvo,'eter','cristal').raio=1.8;
     if (quica || oleo) deslocar(s,ctx,alvo,e,2);
   }

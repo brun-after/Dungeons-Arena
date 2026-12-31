@@ -11,7 +11,7 @@ import { atravessavelPorTiro } from '../../world/fase';
 import { fonteDaHabilidade } from '../acao';
 import { ehBasico } from '../basico';
 import { tiroLivre } from '../linha-de-tiro';
-import { raioDeRuptura } from './alcance';
+import { fatorInstabilidade, raioDeRuptura } from './alcance';
 import { habilidadeDoAtor } from '../perfil';
 import { muralhaEm } from '../tatica';
 import { atingirCampo, deixarResiduo } from './campos';
@@ -134,6 +134,7 @@ export function manipular(s: EstadoJogo, e: Entidade, atrair: boolean, mira?: Ce
     delete b.orbita;
     delete b.trilha;
     b.manipulada = true;
+    b.impulsoPendente = true;
     b.controle = atrair ? 'atrair' : 'repelir';
     b.controleAte = s.tick + ticksDe(800);
     const dx = b.x - e.x, dy = b.y - e.y;
@@ -191,7 +192,7 @@ function dividir(s: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, b: Bomba
   const rumo = b.vx || b.vy ? Math.atan2(b.vy,b.vx) : Math.atan2(b.rumoY ?? 0,b.rumoX ?? 0);
   for (let i = 0; i < n; i++) {
     const ang = leque ? rumo + (i / Math.max(1, n - 1) - 0.5) * 1.9 : rumo + i * Math.PI * 2 / n;
-    const c: Bomba = { id: novoId(s), origem: b.id, donoId: b.donoId, a: b.a, ...(b.b && { b: b.b }),
+    const c: Bomba = { id: novoId(s), origem: b.id, donoId: b.donoId, a: b.a, ...(b.instabilidade && { instabilidade: b.instabilidade }), ...(b.b && { b: b.b }),
       x: b.x, y: b.y, vx: Math.cos(ang) * 0.155, vy: Math.sin(ang) * 0.155, quicou: 0,
       alvoX: b.alvoX, alvoY: b.alvoY, chave: b.chave, fonte: { ...b.fonte }, fragmento: true, desdeTick: s.tick, chegada: s.tick + 22, ateTick: s.tick + ticksDe(8000) };
     c.rumoX = c.vx; c.rumoY = c.vy;
@@ -247,11 +248,12 @@ function detonar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, o
   colisaoDaVia(s, ctx, e, b, out);
   resolverOficio(s, ctx, b, out);
   const r = raioDeRuptura(b);
+  const potencia = fatorInstabilidade(b);
   if (!b.fragmento) amparar(s, ctx, e, b, r, out);
   if (!b.fragmento && contem(b, 'cristal') && dividir(s, ctx, e, b)) {
     // Os oito cacos começam a colidir depois de saírem do centro. A fratura em si
     // atinge quem recebeu o frasco, sem aplicar oito vezes o segundo reagente.
-    explosao(s,ctx,e,b,{a:'cristal'},r,b.b ? .81 : .68,out,b);
+    explosao(s,ctx,e,b,{a:'cristal'},r,potencia * (b.b ? .81 : .68),out,b);
     return;
   }
   acenderTrilha(s,b);
@@ -259,7 +261,7 @@ function detonar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, o
   if (!b.fragmento || b.herdou || contem(b, 'eter') || contem(b, 'oleo')) atingirCampo(s, ctx, e, b, out);
   const v = velocidadeDeImpacto(b);
   const mult = (b.fragmento ? 0.31 : b.b ? 1.56 : 1) * (1 + b.quicou * 0.14 + Math.max(0, v - 0.18));
-  explosao(s, ctx, e, b, b, r, mult, out, b);
+  explosao(s, ctx, e, b, b, r, mult * potencia, out, b);
   if (b.fragmento && b.origem!==undefined && b.impactosIrmaos) {
     for (const outra of s.bombas??[]) if(outra.fragmento && outra.origem===b.origem) {
       outra.impactosIrmaos=b.impactosIrmaos.slice();
@@ -289,7 +291,7 @@ function rebater(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, v
   colisaoDaVia(s, ctx, e, b, out);
   // Acertar uma criatura não pode depender de ela também estar na explosão do fim do voo.
   if (vitima && !b.fragmento) ferir(s,ctx,e,vitima,'mercurio',b.quicou===0 ? .62 : .26,out,b,1);
-  if (contem(b, 'fulminato')) explosao(s, ctx, e, b, b, 1.9, 0.55, out, b);
+  if (contem(b, 'fulminato')) explosao(s, ctx, e, b, b, 1.9 * Math.sqrt(fatorInstabilidade(b)), 0.55 * fatorInstabilidade(b), out, b);
   if (vitima && contem(b, 'oleo')) deslocar(s,ctx,vitima,{x:vitima.x-Math.sign(b.vx),y:vitima.y-Math.sign(b.vy)},2);
   if (contem(b, 'enxofre')) delete b.alvo;
   const v = Math.min(0.43, Math.max(0.2, velocidadeDeImpacto(b)) * 1.15);
@@ -470,8 +472,13 @@ export function processarBombas(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
     const e = buscarEntidade(s, b.donoId);
     if (!e || !vivo(e)) { ativas.splice(ativas.indexOf(b), 1); continue; }
     if ((comPavio(b) && b.ateTick <= s.tick) || (b.acionarEm !== undefined && b.acionarEm <= s.tick)) b.detonar = true;
+    const { x, y } = b;
     andar(s, ctx, e, b, out);
     if (b.presa) acompanharGrupo(s,ctx,e,b,out,movidos);
+    if (b.impulsoPendente && (b.x !== x || b.y !== y || !b.controle || b.presa)) {
+      if (b.x !== x || b.y !== y) b.instabilidade = Math.min(3, (b.instabilidade ?? 0) + 1);
+      delete b.impulsoPendente;
+    }
     if (!b.detonar) continue;
     let fila = pendentes.get(e.id);
     if (!fila) { fila = []; pendentes.set(e.id, fila); }

@@ -14,6 +14,7 @@ import { desnivel, passaDesnivel } from '../../world/relevo';
 import { chebyshev } from '../geometria';
 import type { MovimentoDaClasse } from '../movimentos-dados';
 import { alvoOfensivoValido } from '../selecao-de-alvos';
+import { marcarApoio } from './travessia';
 import { animalDaSkill, definicaoDoAnimal, emQuimera, formaNada } from './formas';
 
 type Rumo = { dx: number; dy: number };
@@ -159,6 +160,7 @@ export function continuarSalto(estado: EstadoJogo, ctx: ContextoSimulacao, e: En
     delete m.apoioId;
     if (!alvo || chebyshev(e, alvo) > 1 || !alvoOfensivoValido(estado, ctx, e, alvo)) return false;
     m.atingidos.push(alvo.id);
+    marcarApoio(e, alvo, estado.tick);
     if (alvo.ia && !m.astral && (alvo.ia.alvoId !== e.id || alvo.ia.modo !== 'perseguindo')) {
       comecarPerseguicao(estado, ctx, alvo, alvo.ia, e.id, saida);
     }

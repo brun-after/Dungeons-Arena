@@ -97,13 +97,49 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     atualizar();
     return true;
   }
-  // Só a Troca de Corpo espera pelo segundo toque. A janela é local, independente do ping.
+  // A janela de toque duplo é local, independente do ping.
   let trocaPendente: number | undefined;
   function cancelarTroca() {
     window.clearTimeout(trocaPendente);
     trocaPendente = undefined;
   }
   window.addEventListener('blur', cancelarTroca);
+  let nevoa: { timer: number; ponteiro: number | null; inicio: number; id: string; disparou: boolean } | undefined;
+  let toque: { instante: number; id: string } | undefined;
+  function cancelarNevoa() {
+    window.clearTimeout(nevoa?.timer);
+    nevoa = undefined;
+    toque = undefined;
+  }
+  function segurarX(ponteiro: number | null) {
+    const eu = o.jogador();
+    if (!eu || nevoa) return;
+    armar(null);
+    const disparar = () => {
+      const atual = o.jogador();
+      if (!nevoa || nevoa.disparou || atual?.id !== eu.id || atual.morto || doBotao(2)?.tipo !== 'nevoa') return;
+      nevoa.disparou = true;
+      toque = undefined;
+      if (!atual.posseId) o.emitir({ t: 'movimentoClasse', botao: 2 });
+    };
+    nevoa = { timer: window.setTimeout(disparar, 1000), ponteiro, inicio: performance.now(), id: eu.id, disparou: false };
+    return (cancelado = false) => {
+      if (!nevoa || nevoa.ponteiro !== ponteiro) return;
+      const agora = performance.now();
+      if (cancelado || o.jogador()?.id !== nevoa.id || o.jogador()?.morto) { cancelarNevoa(); return; }
+      if (agora - nevoa.inicio >= 1000) disparar();
+      window.clearTimeout(nevoa.timer);
+      if (!nevoa.disparou && agora - nevoa.inicio <= 300) {
+        if (toque?.id === nevoa.id && agora - toque.instante <= 300) {
+          toque = undefined;
+          o.emitir({ t: 'formacaoHorda', modo: 'alternar' });
+        } else toque = { instante: agora, id: nevoa.id };
+      } else toque = undefined;
+      nevoa = undefined;
+    };
+  }
+  window.addEventListener('blur', cancelarNevoa);
+  document.addEventListener('visibilitychange', cancelarNevoa);
   const usar = (i: number, alvo?: Celula, direcao = rumo) => {
     const eu = o.jogador();
     const m = i === 0 && eu && !eu.posseId ? doBotao(i) : null;
@@ -208,12 +244,20 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     botao.dataset.testid = `movimento-classe-${i}`;
     botao.hidden = true;
     let imediato = false;
+    let soltarX: ((cancelado?: boolean) => void) | undefined;
     botao.addEventListener('pointerdown', (ev) => {
       ev.preventDefault();
       botao.classList.add('pressionado');
       const eu = o.jogador();
       if (escolher(i)) { imediato=true; return; }
       if (saltou(i)) { imediato = true; return; }
+      if (doBotao(i)?.tipo === 'nevoa') {
+        if (!nevoa) {
+          if (ev.isTrusted) botao.setPointerCapture(ev.pointerId);
+          soltarX = segurarX(ev.pointerId);
+        }
+        return;
+      }
       if (doBotao(i)?.id === 'chegada') {
         if (corda) return;
         botao.setPointerCapture(ev.pointerId);
@@ -235,6 +279,10 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     botao.addEventListener('pointerup', (ev) => {
       if (corda?.ponteiro === ev.pointerId) soltarCorda();
       botao.classList.remove('pressionado');
+      if (doBotao(i)?.tipo === 'nevoa') {
+        if (nevoa?.ponteiro === ev.pointerId) { soltarX?.(); soltarX = undefined; }
+        return;
+      }
       if (imediato) { imediato = false; return; }
       const m = doBotao(i);
       if (!m || m.id === 'chegada' || resolverPosto(m, i)) return;
@@ -252,9 +300,10 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     botao.addEventListener('click', ev => {
       if (ev.detail || escolher(i)) return;
       const m = doBotao(i);
-      if (m && !saltou(i) && !resolverPosto(m, i)) usar(i, undefined, m.tipo === 'espelho' ? peloMouse(m) : rumo);
+      if (m && m.tipo !== 'nevoa' && !saltou(i) && !resolverPosto(m, i)) usar(i, undefined, m.tipo === 'espelho' ? peloMouse(m) : rumo);
     });
     const soltar = (ev: PointerEvent) => {
+      if (nevoa?.ponteiro === ev.pointerId && ev.type !== 'pointerleave') { soltarX?.(true); soltarX = undefined; }
       if (corda?.ponteiro === ev.pointerId) soltarCorda();
       botao.classList.remove('pressionado');
     };
@@ -320,7 +369,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       const semServo = acao === null;
       const trocar = acao === 'trocar';
       if (mirando === i && (semServo || trocar)) armar(null);
-      const alternativo = eu.posseId ? (i === 0 ? 'Próxima invocação' : 'Voltar ao corpo') : comandoDeMovimento(o.estado(),eu,i) ?? '';
+      const alternativo = eu.posseId ? (i === 0 ? 'Próxima invocação' : i === 1 ? 'Voltar ao corpo' : 'Formação') : comandoDeMovimento(o.estado(),eu,i) ?? '';
       const bombas = alternativo === 'Detonar' ? cargasDaRetorta(o.estado(),eu).total : alternativo === 'Implodir' ? nucleosAtivos(o.estado(),eu).length : 0;
       const preparo = alternativo === 'Beber' ? eu.retorta?.preparo : undefined;
       const dose = preparo && receita(preparo);
@@ -341,7 +390,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         const icone = preparo || bombas ? desenhoDaRetorta(preparo ?? { a:alternativo === 'Implodir' ? 'eter' : 'fulminato' },alternativo) : gravura(m);
         b.botao.replaceChildren(icone,b.resta);
         if (eu.posseId) {
-          b.botao.dataset.legenda = i === 0 ? 'Alternar' : 'Voltar';
+          b.botao.dataset.legenda = i === 0 ? 'Alternar' : i === 1 ? 'Voltar' : 'Formação';
           b.botao.style.setProperty('--reagente', '#ecd9ff');
         } else if (alquimista(eu)) b.botao.dataset.legenda = alternativo || ['Propulsão','Deslizar','Saltar'][i] || '';
         else {
@@ -409,6 +458,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       const m = doBotao(i);
       if (!m || resolverPosto(m, i)) return;
       armar(null);
+      if (m.tipo === 'nevoa') return segurarX(null);
       if (m.id === 'chegada') {
         if (corda) return;
         segurarCorda(i, null);
@@ -439,6 +489,9 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     },
     desligar: () => {
       cancelarTroca();
+      cancelarNevoa();
+      window.removeEventListener('blur', cancelarNevoa);
+      document.removeEventListener('visibilitychange', cancelarNevoa);
       window.removeEventListener('blur', cancelarTroca);
       window.removeEventListener('blur', soltarCorda);
       document.removeEventListener('visibilitychange', soltarCorda);

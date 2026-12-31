@@ -64,21 +64,21 @@ describe('ajustes das classes (18/10/2026)', () => {
     const c = cena(); c.alvo.x = 5; c.alvo.defesa = 2;
     aplicarEfeito(c.estado, c.ctx, c.alvo, construirEfeito('escudo', { valor: 3, duracaoMs: 2000 }), c.alvo, null, c.eventos);
     pulsarAura(c.estado, c.ctx, c.j, c.alvo, 100, c.eventos);
-    // 15 − metade da defesa (1) = 14; o escudo absorve 3.
-    expect(c.alvo.hp).toBe(989);
+    // Defesa efetiva 1. Cada pulso deixa 14 × 100/101. O primeiro perde 3 no escudo.
+    expect(c.alvo.hp).toBe(990);
     pulsarAura(c.estado, c.ctx, c.j, c.alvo, 100, c.eventos);
-    expect(c.alvo.hp).toBe(975);
-    expect(c.j.auraCuraFracao).toBeCloseTo(.5);
+    expect(c.alvo.hp).toBe(976);
+    expect(c.j.auraCuraFracao).toBeCloseTo(0);
     c.j.hp--;
     pulsarAura(c.estado, c.ctx, c.j, c.alvo, 0, c.eventos);
     expect(c.j.hp).toBe(c.j.hpMax - 1);
     aplicarEfeito(c.estado, c.ctx, c.alvo, construirEfeito('imune_dano', { duracaoMs: 2000 }), c.alvo, null, c.eventos);
     pulsarAura(c.estado, c.ctx, c.j, c.alvo, 1000, c.eventos);
-    expect(c.alvo.hp).toBe(975);
+    expect(c.alvo.hp).toBe(976);
     c.alvo.x = 6;
     c.alvo.efeitos = [];
     pulsarAura(c.estado, c.ctx, c.j, c.alvo, 1000, c.eventos);
-    expect(c.alvo.hp).toBe(975);
+    expect(c.alvo.hp).toBe(976);
   });
   it('impacto letal remoto pulsa no atingido e não junto ao Guerreiro', () => {
     const c = cena(); c.alvo.x = 9; c.alvo.hp = 0;

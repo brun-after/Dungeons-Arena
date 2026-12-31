@@ -87,6 +87,7 @@ describe('campanha cooperativa no servidor real', () => {
     if (!servo?.invocacao?.modo) throw new Error('O cliente aliado não recebeu a função do servo');
     const modo = servo.invocacao.modo === 'front' ? 'caster' : 'front';
     a.cliente.enviarComando({ t: 'modoInvocacao', alvo: servo.id, modo });
+    a.cliente.enviarComando({ t: 'formacaoHorda', modo: 'aliado' });
     expect(b.cliente.bolsaPropria?.classeId).toBe('mago');
     const outroEmA = a.cliente.previsto && b.cliente.entidadeId ? buscarEntidade(a.cliente.previsto, b.cliente.entidadeId) : undefined;
     expect(outroEmA?.bolsa).toBeNull();
@@ -95,7 +96,8 @@ describe('campanha cooperativa no servidor real', () => {
     if (!pocao) throw new Error('Poção inicial ausente');
     const qtdAntes = b.cliente.bolsaPropria?.mochila.find((i) => i.itemId === 'pocao_vida')?.qtd ?? 0;
     a.cliente.enviarComando({ t: 'soltarItem', invId: pocao.invId, qtd: 1 });
-    await jogar(400, [a.cliente, b.cliente]);
+    await jogar(1100, [a.cliente, b.cliente]);
+    expect(b.cliente.previsto?.entidades.find(e => e.id === a.cliente.entidadeId)?.formacaoHorda).toBe('aliado');
     for (const cliente of [a.cliente, b.cliente]) {
       expect(cliente.previsto?.entidades.find(e => e.id === servo.id)?.invocacao?.modo).toBe(modo);
     }

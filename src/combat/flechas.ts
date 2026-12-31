@@ -168,6 +168,9 @@ export function prepararPonta(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   }
   e.flechasProntas = prontas.filter(f => f.restantes > 0);
   if (!e.flechasProntas.length) delete e.flechasProntas;
+  if (cheia || mistura.pontas.length >= 2) {
+    for (const p of mistura.pontas) p.fonte = { ...p.fonte, preparoDefesa:cheia ? 'completo' : 'parcial' };
+  }
   return mistura.pontas.length ? mistura : undefined;
 }
 

@@ -20,7 +20,7 @@ const VIDA_PARA_BEBER = 0.6;
 /** Um toque de cada vez na retorta, como uma mão. */
 const TOQUE_MS = 100;
 /** Entre um puxão e outro nos frascos. */
-const PUXAR_MS = 500;
+const PUXAR_MS = 300;
 /** Quantos pegos fazem valer a detonação antes de o pavio acabar. */
 const PEGOS_BASTAM = 3;
 /** Depois deste tempo no chão, um pego já basta. */
@@ -149,11 +149,20 @@ export class EstiloAlquimista implements Estilo {
 
   /** Sem poção para arremessar, os frascos longe de todos são puxados (a horda está no caminho) ou empurrados. */
   private puxar(v: Visao): Comando | null {
-    if (v.tick - this.puxao < ticksDe(PUXAR_MS)) return null;
+    // Contra um alvo isolado, preservar a trajetória e o ritmo de disparo.
+    const grupo = v.luta.length > 1;
+    if (v.tick - this.puxao < ticksDe(grupo ? PUXAR_MS : 500)) return null;
     const horda = v.centro();
-    const solto = this.frascos(v).find((b) => controlavel(b) && !b.presa && v.hostis.every((e) => Math.hypot(e.px - b.x, e.py - b.y) > raioDeRuptura(b)));
+    // Se o frasco já pega o grupo, detonar tem prioridade. Nos demais, aproximar e instabilizar.
+    const solto = this.frascos(v).find(b => {
+      if (!controlavel(b) || b.presa || (grupo && v.tick - b.desdeTick < ticksDe(200))) return false;
+      const pegos = v.hostis.filter(e => Math.hypot(e.px - b.x, e.py - b.y) <= raioDeRuptura(b)).length;
+      return !pegos && ((b.instabilidade ?? 0) < 3 || v.tick - this.puxao >= ticksDe(500));
+    });
     if (!horda || !solto) return null;
-    const alem = Math.hypot(solto.x - v.eu.px, solto.y - v.eu.py) > Math.hypot(horda.x - v.eu.px, horda.y - v.eu.py);
+    const dx = solto.x - v.eu.px, dy = solto.y - v.eu.py;
+    const alem = grupo ? dx * (horda.x - solto.x) + dy * (horda.y - solto.y) < 0
+      : Math.hypot(dx, dy) > Math.hypot(horda.x - v.eu.px, horda.y - v.eu.py);
     const quer = alem ? 'atrair' : 'repelir';
     const id = equipadas(v.eu)[alem ? 0 : 1];
     const f = id ? formulaDe(id) : undefined;

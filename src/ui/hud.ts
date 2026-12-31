@@ -47,6 +47,7 @@ const ROTULOS_DA_BARRA = {
   pressao: ['hud.pressao', 'hud.pressaoCheia'],
   furia: ['hud.furia', 'hud.furiaCheia'],
   mira: ['hud.mira', 'hud.miraCheia'],
+  dominio: ['hud.dominioMortos', 'hud.dominioMortos'],
   sobrecarga: ['hud.sobrecarga', 'hud.sobrecargaCheia'],
 } as const;
 export class Hud {
@@ -185,9 +186,15 @@ export class Hud {
     const textoInv = inv?.posse ?? (inv ? `${inv.vivas}/${inv.limite}${inv.extras > 0 ? ` +${inv.extras}` : ''}` : '');
     const r = jogador.retorta;
     const mistura = r?.preparo ?? r?.mutacoes?.[0];
-    const fase = r?.rupturaAte ? 'Ruptura' : mistura ? receita(mistura).nome : '';
+    const fase = bc?.tipo === 'sobrecarga' && pct >= 100
+      ? (jogador.movimentoClasse?.descargaBasicoAte ?? 0) > tick ? 'Básico' : 'Descarga'
+      : bc?.tipo === 'dominio' ? (jogador.dominioMortos?.alertaAte ?? 0) > tick ? 'Detectando você' :
+      (jogador.dominioMortos?.alertaCasterAte ?? 0) > tick ? 'Caster em risco' :
+      ({livre: 'Livre', mestre: 'Defesa', aliado: 'Aliado', alvo: 'Alvo'})[jogador.formacaoHorda ?? 'livre'] +
+      (jogador.composicaoHorda === undefined ? '' : ' · ' + (['Def.', 'Equil.', 'Ofens.', 'Pers.'][jogador.composicaoHorda] ?? ''))
+      : r?.rupturaAte ? 'Ruptura' : mistura ? receita(mistura).nome : '';
     const chave = `${fase}/${jogador.hp}/${jogador.hpMax}/${jogador.mana}/${jogador.manaMax}/${jogador.morto}/${bc?.tipo ?? ''}${pct}/${encarnacao ?? ''}${encarnacaoS}/${textoInv}/${identidade.estilo?.texto ?? ''}/${forma ?? ''}/${jogador.nivel}/${jogador.xp}`;
-    const recurso = bc ? ({ pressao: 'Pressão', mira: 'Mira', furia: 'Fúria', sobrecarga: 'Sobrecarga' })[bc.tipo] : '';
+    const recurso = bc ? ({ pressao: 'Pressão', mira: 'Mira', furia: 'Fúria', dominio: 'Domínio', sobrecarga: 'Sobrecarga' })[bc.tipo] : '';
     this.atual.atualizar(jogador, tick, recurso + ' ' + String(pct) + '%');
     if (chave === this.ultimo) return;
     this.ultimo = chave;
@@ -221,7 +228,7 @@ export class Hud {
       const rotulo = ROTULOS_DA_BARRA[bc.tipo][cheia ? 1 : 0];
       this.classe.raiz.toggleAttribute('data-receita', !!fase);
       this.classe.raiz.setAttribute('aria-label', (fase ? fase + ' · ' : '') + t(rotulo, { pct }));
-      this.classe.raiz.dataset.valor = fase && bc.tipo === 'pressao' ? fase + ' · ' + String(pct) + '%' : (bc.tipo === 'sobrecarga' ? '' : recurso + ' ') + String(pct) + '%';
+      this.classe.raiz.dataset.valor = fase && (bc.tipo === 'pressao' || bc.tipo === 'dominio' || bc.tipo === 'sobrecarga') ? fase + ' · ' + String(pct) + '%' : (bc.tipo === 'sobrecarga' ? '' : recurso + ' ') + String(pct) + '%';
     }
     this.encarnacao.hidden = !encarnacao;
     if (encarnacao) {
@@ -243,7 +250,7 @@ export class Hud {
     this.invocacoes.hidden = !inv;
     if (inv) {
       this.invocacoes.replaceChildren(icone('caveira'), document.createTextNode(textoInv));
-      const dica = 'Abrir a horda · ' + (inv.posse ?? t('hud.invocacoes', { vivas: inv.vivas, limite: inv.limite, extras: inv.extras }));
+      const dica = 'Abrir a horda · Toque duplo alterna composições · Segure para dar ordens · ' + (inv.posse ?? t('hud.invocacoes', { vivas: inv.vivas, limite: inv.limite, extras: inv.extras }));
       this.invocacoes.title = dica;
       this.invocacoes.setAttribute('aria-label', dica);
       this.invocacoes.dataset.cheio = String(inv.vivas >= inv.limite);

@@ -6,10 +6,14 @@ const RAIO: Record<Formula,number> = {
   fulminato:2.85, mercurio:2.05, resina:1.85, eter:2.05, oleo:1.85, enxofre:1.65, cristal:1.45,
 };
 
-export function raioDeRuptura(p: Pick<Bomba,'a'|'fragmento'|'ajusteRaio'> & {b?:Formula|undefined}) {
-  if (p.fragmento) return 1.15;
+export const fatorInstabilidade = (b: Pick<Bomba, 'instabilidade'>) => 1 + Math.min(3, b.instabilidade ?? 0) / 10;
+
+export function raioDeRuptura(p: Pick<Bomba,'a'|'fragmento'|'ajusteRaio'|'instabilidade'> & {b?:Formula|undefined}) {
+  // A área circular aumenta linearmente com as cargas.
+  const fatorRaio = Math.sqrt(fatorInstabilidade(p));
+  if (p.fragmento) return 1.15 * fatorRaio;
   const base=p.a==='cristal'||p.b==='cristal' ? RAIO.cristal : p.b ? Math.max(RAIO[p.a],RAIO[p.b]) : RAIO[p.a];
-  return Math.min(4,Math.max(1,base+(p.ajusteRaio??0)));
+  return fatorRaio * Math.min(4,Math.max(1,base+(p.ajusteRaio??0)));
 }
 
 /** O eixo do impacto mantém a potência. Na borda ainda vale o efeito da fórmula. */

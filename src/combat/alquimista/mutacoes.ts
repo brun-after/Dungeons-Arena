@@ -65,7 +65,7 @@ export function aoMover(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, d: D
   if (par(d,'cristal','oleo')) {
     for (const o of proximos(s,ctx,e,antes,3).slice(0,4)) {
       if ((o.x-e.x)*(e.x-antes.x)+(o.y-e.y)*(e.y-antes.y)>0) continue;
-      ferir(s,ctx,e,o,'cristal',0.24,out,undefined,1);
+      ferir(s,ctx,e,o,'cristal',0.24,out,d,1);
       deslocar(s,ctx,o,e,1);
     }
   }
@@ -81,10 +81,10 @@ export function revidar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, d: D
   if (contem(d,'resina')) deixarResiduo(s,e,e,'resina','cristal');
   if (contem(d,'fulminato')) { explosao(s,ctx,e,e,d,2,0.48,out); return; }
   for (const alvo of proximos(s,ctx,e,e,3).slice(0,4)) {
-    ferir(s,ctx,e,alvo,'cristal',0.26,out,undefined,1);
+    ferir(s,ctx,e,alvo,'cristal',0.26,out,d,1);
     if (contem(d,'mercurio')) {
       const outro = proximos(s,ctx,e,alvo,3).find(o=>o!==alvo);
-      if (outro) ferir(s,ctx,e,outro,'mercurio',0.18,out,undefined,1);
+      if (outro) ferir(s,ctx,e,outro,'mercurio',0.18,out,d,1);
     }
   }
 }
@@ -93,5 +93,5 @@ export function marcarCalor(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
   const o = presa(s,ctx,e,e);
   if (!o) return;
   aplicarEfeito(s,ctx,o,construirEfeito('marcado',{duracaoMs:850}),{id:e.id,...ponto(e)},null,out,false);
-  if (contem(d,'cristal')) ferir(s,ctx,e,o,'cristal',0.35,out);
+  if (contem(d,'cristal')) ferir(s,ctx,e,o,'cristal',0.35,out,d);
 }

@@ -1,6 +1,7 @@
 // A luz própria (marco 42, 15/11/2026, D-176): a tocha é um efeito com o gancho `ilumina` (combat/registro-efeitos.ts).
 // Quem nada ou leva uma rajada de vento fica sem luz. Puro.
 
+import { gastarMana } from './mana';
 import type { ContextoSimulacao } from '../core/contexto';
 import { ticksDe } from '../core/tempo';
 import type { Entidade } from '../entities/entidade';
@@ -34,7 +35,7 @@ export function sustentarLuzComMana(ctx: ContextoSimulacao, e: Entidade, tick: n
     if (f.ateTick > tick) continue;
     const custo = Math.max(t.manaMin, Math.ceil((e.manaMax * t.manaPct) / 100));
     if (e.mana < custo) continue;
-    e.mana -= custo;
+    gastarMana(e, custo);
     f.ateTick = tick + ticksDe(1000);
   }
 }

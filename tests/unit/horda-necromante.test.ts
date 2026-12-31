@@ -1,9 +1,17 @@
+import { escolherComposicao, configurarFavorita, favoritas, fixarMorto, organizar, ordenarFuncao } from '../../src/combat/composicao-horda';
+import { mudarFormacao, premiar, registrarGolpeDaHorda } from '../../src/combat/dominio-mortos';
+import { aplicarImpacto } from '../../src/combat/golpe';
+import { bonusProtegido, encurralado, guardaDoGolpe, preparoDoCaster, sobPressao } from '../../src/combat/ordens-horda';
+import { ticksDe } from '../../src/core/tempo';
+import { lerLinha } from '../../src/entities/tatica-horda';
+import { setorDaHorda } from '../../src/ui/roda-horda';
 import { describe, expect, it } from 'vitest';
 import { eventosPorInteresse, recortarPorInteresse } from '../../src/arena/interesse';
 import { lerComando } from '../../src/arena/protocolo';
 import { fonteDaHabilidade, iniciarAcao, processarAcoes } from '../../src/combat/acao';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { noNivelDoNecromante } from '../../src/combat/crescimento-necromante';
+import { multiplicadorDanoRecebido, sofrerDano } from '../../src/combat/efeitos';
 import { invocar, limiteDeInvocacoes } from '../../src/combat/efeitos-fluxo';
 import { rampaDeInvocacao } from '../../src/combat/invocacoes';
 import { magiasDaHorda, nivelDaHorda, poderDaHorda } from '../../src/combat/magias-horda';
@@ -24,7 +32,7 @@ import { modeloVivoDe } from '../../src/render/sprites';
 import { velocidadeAgora } from '../../src/world/movimento';
 import { posicionar } from '../../src/entities/entidade';
 import { atributosDoInimigo, criarInimigo, criarJogador } from '../../src/entities/fabrica';
-import { processarIa } from '../../src/entities/ia';
+import { criarEstadoIa, processarIa } from '../../src/entities/ia';
 import { recolherComitiva, soltarComitiva } from '../../src/mundo/comitiva';
 import { fatorDeDominio } from '../../src/progression/dominio';
 import { fatorDosServos } from '../../src/combat/basico';
@@ -316,6 +324,7 @@ describe('Comando da horda', () => {
     const alternados = novos.map((_, i) => i % 2 === 0 ? 'caster' : 'front');
     processarServosNecromantes(estado, ctx, eventos);
     expect(novos.map(e => e.invocacao?.modo)).toEqual(alternados);
+    for (const e of novos) expect(e.invocacao?.resistenciaTotal).toBe(e.hpMax);
     expect(estado.rng).toEqual(rng);
     obter(novos.find(e => e.invocacao?.modo === 'front')).hp = 0;
     invocar(estado, ctx, j, construirEfeito('invocar_temporario', { ref: 'esqueleto_profano', valor: 1, duracaoMs: 12000 }), eventos);
@@ -339,19 +348,61 @@ describe('Comando da horda', () => {
     expect(vida(20, 'caster').ataquesTotal).toBe(36);
   });
 
-  it('trocar a função leva a vida dela na mesma proporção, sem curar (D-247)', () => {
+  it('altera a vida de cada função em 30% sem alterar o dano recebido ou os ataques', () => {
+    for (const nivel of [1, 10, 20, 60]) {
+      const { ctx, morto, inv } = cena('goblin', nivel);
+      const r = ctx.balance.necromancia;
+      const antes = (curva: [number, number]) => Math.round(obter(inv.vidaBaseHorda) * noNivelDoNecromante(ctx.balance, curva, nivel) / 100);
+      const ataques = Math.round(noNivelDoNecromante(ctx.balance, r.ataquesPorInvocacao, nivel));
+      for (const modo of ['front', 'caster'] as const) {
+        trocarFuncaoDoMorto(ctx, morto, modo);
+        const vida = Math.round(modo === 'front' ? antes([100, 600]) * 1.3 : antes([100, 300]) * 0.7);
+        expect(morto.hpMax).toBe(vida);
+        expect(morto.hp).toBe(vida);
+        expect(inv).toMatchObject({ resistenciaTotal: vida, resistenciaRestante: vida, ataquesRestantes: ataques, ataquesTotal: ataques });
+        expect(multiplicadorDanoRecebido(morto, 0)).toBe(1);
+      }
+    }
+  });
+
+  it('troca a função sem recuperar por arredondamento vida, reserva ou ataques', () => {
     const { ctx, morto, inv } = cena('goblin', 20);
     expect(inv.modo).toBe('front');
     const cheia = morto.hpMax;
-    retirarVida(morto, Math.round(cheia / 4));
-    const fracao = morto.hp / morto.hpMax;
+    inv.ataquesRestantes = 5;
+    expect(sofrerDano(morto, 100, 0)).toBe(100);
+    morto.hp += 17;
+    for (let i = 0; i < 10; i++) {
+      trocarFuncaoDoMorto(ctx, morto, 'caster');
+      expect(morto.hpMax).toBe(Math.round(Math.round(obter(inv.vidaBaseHorda) * 3) * 0.7));
+      expect(morto.hp / morto.hpMax).toBeCloseTo((cheia - 83) / cheia, 2);
+      expect(obter(inv.resistenciaRestante) / obter(inv.resistenciaTotal)).toBeCloseTo((cheia - 100) / cheia, 2);
+      trocarFuncaoDoMorto(ctx, morto, 'front');
+      expect(morto.hpMax).toBe(cheia);
+      expect(morto.hp).toBe(cheia - 83);
+      expect(inv.resistenciaRestante).toBe(cheia - 100);
+      expect(inv.ataquesRestantes).toBe(5);
+    }
+    retirarVida(morto, cheia - 101);
     trocarFuncaoDoMorto(ctx, morto, 'caster');
-    expect(morto.hpMax).toBe(Math.round(cheia / 2));
-    expect(morto.hp / morto.hpMax).toBeCloseTo(fracao, 1);
-    expect(inv.resistenciaRestante).toBe(morto.hp);
     trocarFuncaoDoMorto(ctx, morto, 'front');
-    expect(Math.abs(morto.hpMax - cheia)).toBeLessThanOrEqual(1);
-    expect(morto.hp / morto.hpMax).toBeCloseTo(fracao, 1);
+    expect(inv.resistenciaRestante).toBe(1);
+  });
+
+  it('atualiza uma horda antiga uma só vez e conserva as frações já gastas', () => {
+    for (const modo of ['front', 'caster'] as const) {
+      const { ctx, estado, morto, inv, eventos } = cena('goblin', 20);
+      delete inv.vidaBaseHorda;
+      inv.modo = modo;
+      morto.hpMax = inv.resistenciaTotal = 400;
+      morto.hp = inv.resistenciaRestante = 200;
+      inv.ataquesRestantes = 4;
+      for (let i = 0; i < 3; i++) processarServosNecromantes(estado, ctx, eventos);
+      const max = modo === 'front' ? 520 : 280;
+      expect(morto.hpMax).toBe(max);
+      expect(morto.hp).toBe(max / 2);
+      expect(inv).toMatchObject({ resistenciaTotal: max, resistenciaRestante: max / 2, ataquesRestantes: 4 });
+    }
   });
 
   it('o corte no dano direto do Necromante some até o nível 20 (D-247)', () => {
@@ -381,6 +432,8 @@ describe('Comando da horda', () => {
     expect(inv.modo).toBe('front');
     const antes = { ...inv };
     aplicar(j.id);
+    expect(inv).toMatchObject({modo:'front',mudandoPara:'caster'});
+    for (let i=0;i<Math.ceil(600/DT_MS);i++) simular(estado,ctx,[],eventos,DT_MS,true);
     expect(inv).toMatchObject({ modo: 'caster', ataquesRestantes: antes.ataquesRestantes, ataquesTotal: antes.ataquesTotal });
     expect(obter(inv.resistenciaRestante) / obter(inv.resistenciaTotal)).toBeCloseTo(obter(antes.resistenciaRestante) / obter(antes.resistenciaTotal), 1);
     const comitiva = recolherComitiva(estado, j.id);
@@ -389,6 +442,8 @@ describe('Comando da horda', () => {
     soltarComitiva(chegada, ctx, j, comitiva, eventos);
     const voltou = obter(chegada.entidades.find(e => e.invocacao?.presetOriginal === 'goblin'));
     expect(voltou.invocacao?.modo).toBe('caster');
+    expect(voltou.invocacao?.resistenciaTotal).toBe(inv.resistenciaTotal);
+    expect(voltou.hpMax).toBe(morto.hpMax);
     expect(magiasDaHorda(ctx, voltou, j)).toEqual(['lamina_em_brasa', 'projetil_fogo']);
   });
 });
@@ -437,7 +492,7 @@ describe('Magias e poder dos mortos', () => {
     const parcela = noNivelDoNecromante(ctx.balance, ctx.balance.necromancia.caster.danoPct, 15) / 100;
     expect(parcela).toBeCloseTo(0.10 + 0.10 * 14 / 19);
     expect(rampaDeInvocacao(morto, 0, ctx, true)).toBeCloseTo(parcela);
-    expect(rampaDeInvocacao(morto, 0, ctx)).toBeCloseTo((0.75 + 0.75 * 14 / 19) * 10 ** -0.8);
+    expect(rampaDeInvocacao(morto, 0, ctx)).toBeCloseTo((0.75 + 0.75 * 14 / 19) * 0.5 * 10 ** -0.8);
     inv.exercito = 14;
     expect(rampaDeInvocacao(morto, 0, ctx, true)).toBeLessThan(parcela);
     j.atributos.inteligencia = 10;
@@ -452,6 +507,22 @@ describe('Magias e poder dos mortos', () => {
     expect(poderDaHorda(ctx, morto, j).adicional).toBeGreaterThan(solo.adicional);
     j.atributos.inteligencia = 500;
     expect(poderDaHorda(ctx, morto, j).fator).toBeCloseTo(base() * 1.5);
+  });
+
+  it('só o golpe de Front usa metade do poder. Trocar durante o preparo não muda o tipo de golpe', () => {
+    for (const nivel of [1, 20, 60]) {
+      const { ctx, morto, inv } = cena('goblin', nivel);
+      const normal = noNivelDoNecromante(ctx.balance, ctx.balance.necromancia.danoPct, nivel) / 100;
+      const magia = noNivelDoNecromante(ctx.balance, ctx.balance.necromancia.caster.danoPct, nivel) / 100;
+      const basico = obter(habilidadeDoAtor(ctx, morto, morto.ataqueBasico, 0));
+      const fonte = fonteDaHabilidade(morto, ctx, 0, basico);
+      expect(rampaDeInvocacao(morto, 0, ctx)).toBeCloseTo(normal / 2);
+      trocarFuncaoDoMorto(ctx, morto, 'caster');
+      expect(fonteDaHabilidade(morto, ctx, 0, basico).multDano).toBeCloseTo(fonte.multDano);
+      expect(rampaDeInvocacao(morto, 0, ctx, true)).toBeCloseTo(magia);
+      delete inv.ataquesRestantes;
+      expect(rampaDeInvocacao(morto, 0, ctx)).toBeCloseTo(0.75);
+    }
   });
 
   it('limita o bônus conjunto do Caster sem reaplicar o estilo no projétil ou limitar o Front', () => {
@@ -566,5 +637,157 @@ describe('Magias e poder dos mortos', () => {
     inimigo(5, 4);
     processarIa(estado, ctx, eventos);
     expect(morto.acao?.habilidadeId).toBe(morto.ataqueBasico);
+  });
+});
+
+describe('Ordens táticas da horda', () => {
+  it('valida composições, fixação e os oito setores sem reservar um toque para o cancelamento', () => {
+    expect(lerComando({t:'composicaoHorda',indice:'alternar'})).toEqual({t:'composicaoHorda',indice:'alternar'});
+    for (const indice of [-1,4,.5,'0']) expect(lerComando({t:'composicaoHorda',indice})).toBeNull();
+    for (const fronts of [7,-1,1.5]) expect(lerComando({t:'favoritaHorda',indice:0,fronts})).toBeNull();
+    expect(lerComando({t:'fixarMorto',alvo:'servo',fixa:1})).toBeNull();
+    expect(setorDaHorda(1,2,150)).toBe(-1);
+    for (let i=0;i<8;i++) expect(setorDaHorda(100*Math.sin(i*Math.PI/4),-100*Math.cos(i*Math.PI/4),150)).toBe(i);
+    const {j} = cena();
+    expect(favoritas(j)).toEqual([5,3,1,3]);
+    for (const indice of [0,1,2,0]) {
+      escolherComposicao(j,'alternar');
+      expect(j.composicaoHorda).toBe(indice);
+    }
+  });
+
+  it('aguarda 600 ms e respeita função fixa e intervalo individual sem restaurar vida ou ataques', () => {
+    const {j,estado,ctx,morto,inv} = cena();
+    retirarVida(morto, Math.floor(morto.hp*.4));
+    const antes = morto.hp, ataques = inv.ataquesRestantes;
+    configurarFavorita(j,3,0);
+    escolherComposicao(j,3);
+    fixarMorto(j,morto,true);
+    const atualizar = () => { organizar(estado,ctx,j,[morto]); };
+    atualizar();
+    expect(inv.mudandoPara).toBeUndefined();
+    fixarMorto(j,morto,false);
+    atualizar();
+    estado.tick = ticksDe(600)-1;
+    atualizar();
+    expect(inv.modo).toBe('front');
+    estado.tick++;
+    atualizar();
+    expect(inv.modo).toBe('caster');
+    ordenarFuncao(estado,j,morto,'front');
+    expect(inv.mudandoPara).toBeUndefined();
+    estado.tick = ticksDe(3000);
+    ordenarFuncao(estado,j,morto,'front');
+    estado.tick += ticksDe(600);
+    atualizar();
+    expect(inv.modo).toBe('front');
+    expect(inv.ataquesRestantes).toBe(ataques);
+    expect(morto.hp).toBe(antes);
+    expect(j.composicaoHorda).toBeUndefined();
+  });
+
+  it('a proteção assume um ataque direto e nunca transfere uma área', () => {
+    const {j,estado,ctx,morto,inv,eventos,inimigo} = cena();
+    const a = inimigo(4,3);
+    mudarFormacao(estado,ctx,j,'mestre',eventos);
+    expect(guardaDoGolpe(estado,ctx,j,a)).toBe(morto);
+    const hab = {...obter(resolverHabilidade(ctx,a.ataqueBasico)),formulaDano:'12',politicaImpacto:'contato' as const,raioArea:0};
+    const fonte = {...fonteDaHabilidade(a,ctx,0,hab),d20Minimo:10};
+    const vida = j.hp, hp = morto.hp;
+    aplicarImpacto(estado,ctx,j,{acaoId:34,hab,fonte,indice:0},eventos);
+    expect(j.hp).toBe(vida);
+    expect(morto.hp).toBeLessThan(hp);
+    expect(j.dominioMortos?.estatisticas?.interceptacoes).toBe(1);
+    expect(guardaDoGolpe(estado,ctx,j,a)).toBeUndefined();
+    estado.tick = obter(inv.interceptarApos);
+    aplicarImpacto(estado,ctx,j,{acaoId:35,hab:{...hab,politicaImpacto:'area',raioArea:2},fonte,indice:0},eventos);
+    expect(j.hp).toBeLessThan(vida);
+    expect(j.dominioMortos?.estatisticas?.interceptacoes).toBe(1);
+  });
+
+  it('protege o aliado mais próximo e reconhece uma interceptação letal uma vez', () => {
+    const {j,estado,ctx,eventos,inimigo,morto} = cena();
+    const amigo = criarJogador(obter(CONTEUDO.classes.get('mago')),'protegido',5,5,ctx.balance);
+    amigo.equipe = j.equipe;
+    amigo.hp = 1;
+    estado.entidades.push(amigo);
+    const autor = inimigo(4,3);
+    registrarGolpeDaHorda(estado,ctx,j,autor);
+    mudarFormacao(estado,ctx,j,'aliado',eventos);
+    expect(guardaDoGolpe(estado,ctx,j,autor)).toBeUndefined();
+    expect(guardaDoGolpe(estado,ctx,amigo,autor)).toBe(morto);
+    const hab = {...obter(resolverHabilidade(ctx,autor.ataqueBasico)),formulaDano:'12',politicaImpacto:'contato' as const,raioArea:0};
+    const fonte = {...fonteDaHabilidade(autor,ctx,0,hab),d20Minimo:10};
+    aplicarImpacto(estado,ctx,amigo,{acaoId:40,hab,fonte,indice:0},eventos);
+    expect(amigo.hp).toBe(1);
+    expect(j.dominioMortos?.pontos).toBe(70);
+    expect(guardaDoGolpe(estado,ctx,amigo,autor)).toBeUndefined();
+  });
+
+  it('exige dois Fronts ativos em lados distintos do mesmo alvo', () => {
+    const {j,ctx,estado,eventos,morto,inimigo} = cena();
+    const a = inimigo(5,4);
+    processarServosNecromantes(estado,ctx,eventos);
+    const outro = obter(estado.entidades.find(e=>e.invocacao?.necromancia === 'servo'));
+    trocarFuncaoDoMorto(ctx,outro,'front');
+    outro.alvoSelecionado = morto.alvoSelecionado = a.id;
+    posicionar(outro,4,3);
+    expect(encurralado(estado,a)).toBe(false);
+    posicionar(outro,6,4);
+    expect(encurralado(estado,a,j.id)).toBe(true);
+    trocarFuncaoDoMorto(ctx,outro,'caster');
+    expect(encurralado(estado,a)).toBe(false);
+  });
+
+  it('uma interrupção por preparo, sem recuperar o bônus da magia atingida', () => {
+    const {estado,ctx,eventos,morto,inv,inimigo} = cena();
+    inv.modo = 'caster';
+    inimigo(8,4);
+    estado.tick = ticksDe(2000);
+    processarIa(estado,ctx,eventos);
+    const a = obter(morto.acao), lancamento = a.lancamentoTick;
+    expect(bonusProtegido(morto,estado.tick,a.acaoId)).toBe(1.2);
+    sobPressao(morto,estado.tick);
+    sobPressao(morto,estado.tick+1);
+    expect(a.lancamentoTick).toBe(lancamento+ticksDe(300));
+    expect(bonusProtegido(morto,estado.tick+ticksDe(2200),a.acaoId)).toBe(1);
+    expect(bonusProtegido(morto,estado.tick+ticksDe(2200),a.acaoId+1)).toBe(1.2);
+  });
+
+  it('ordens continuam disponíveis em recarga e assistência sozinha não passa de 70', () => {
+    const {j,estado,ctx,morto,inv,inimigo} = cena();
+    inv.modo = 'caster';
+    registrarGolpeDaHorda(estado,ctx,j,inimigo(6,4));
+    for (let i=0;i<9;i++) premiar(j,i,'dupla',5,0);
+    expect(j.dominioMortos?.pontos).toBe(70);
+    premiar(j,10,'cerco',8);
+    premiar(j,11,'dupla',5,0);
+    expect(j.dominioMortos?.pontos).toBe(78);
+    mudarFormacao(estado,ctx,j,'alvo');
+    expect(preparoDoCaster(morto,0)).toBeCloseTo(1/1.4);
+    expect(preparoDoCaster(morto,0)).toBe(1);
+    mudarFormacao(estado,ctx,j,'livre');
+    expect(j.formacaoHorda).toBe('livre');
+    expect(inv.correrAte).toBeUndefined();
+    mudarFormacao(estado,ctx,j,'mestre');
+    estado.tick = ticksDe(6000);
+    mudarFormacao(estado,ctx,j,'livre');
+    expect(inv.correrAte).toBe(estado.tick+ticksDe(2000));
+  });
+
+  it('um inimigo aprende a mirar o Caster exposto e dá tempo para reação', () => {
+    const {j,estado,ctx,morto,inv,inimigo} = cena();
+    inv.modo = 'caster';
+    const a = inimigo(6,4);
+    const ia = a.ia = criarEstadoIa(estado,a,ctx.balance.ia);
+    const mirar = () => lerLinha(estado,ctx,a,ia,j);
+    a.nivel = 20;
+    expect(mirar()).toBeUndefined();
+    expect(ia.miraHorda).toBeUndefined();
+    a.nivel = 21;
+    expect(mirar()).toBeUndefined();
+    expect(ia.miraHorda).toBe(morto.id);
+    estado.tick = obter(ia.miraHordaEm);
+    expect(mirar()).toBe(morto);
   });
 });
