@@ -38,7 +38,7 @@ A afinidade elemental tem prioridade. Nas armas neutras, o modelo e a família d
 | Voto solar | Acerto consagra inimigos para curar quem os atacar | Escudo para o portador |
 | Ceifa das sombras | Ferir um alvo com até metade da vida cura o portador | Cura também um aliado |
 | Quebra de encanto | Acerto silencia em área | Reduz o dano dos atingidos |
-| Flecha de cerco | Básico a pelo menos três células prende o alvo | Os próximos projéteis atravessam |
+| Flecha de cerco | Básico a pelo menos três células desacelera o alvo | Os próximos projéteis atravessam |
 | Lâmina de retorno | Básico ricocheteia entre outros alvos | Desacelera |
 | Caçada rubra | Básico causa sangramento | Acelera a corrida |
 | Névoa restauradora | Usar habilidade cura em área | Concede firmeza |

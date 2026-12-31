@@ -103,7 +103,7 @@ export function textoDoPoder(item: Item): string {
       case 'voto': return 'Ao acertar, consagra até ' + max + '. Quem os atacar recupera ' + n(Math.ceil(valor / 2)) + ' de vida.' + extra('Também protege você com escudo.');
       case 'colheita': return 'Ao ferir um alvo com até metade da vida, recupera ' + n(valor) + ' de vida.' + extra('Também cura o aliado mais ferido.');
       case 'silencio': return 'Ao acertar, silencia até ' + max + ' por ' + s(controle) + '.' + extra('Também enfraquece os atingidos.');
-      case 'cerco': return 'A 3 ou mais células, o básico prende o alvo por ' + s(controle) + '.' + extra('Também atravessa alvos nos próximos disparos.');
+      case 'cerco': return 'A 3 ou mais células, o básico desacelera o alvo em ' + n(12 + grau * 4) + '% por ' + s(duracao) + '.' + extra('Também atravessa alvos nos próximos disparos.');
       case 'retorno': return 'O básico ricocheteia em até ' + max + (alvos === 1 ? ' adicional, causando ' : ' adicionais, causando ') + n(valor) + ' por salto.' + extra('Também desacelera.');
       case 'garra': return 'O básico causa sangramento por 3 s (' + n(valor) + ' por pulso).' + extra('Também acelera sua corrida.');
       case 'sopro': return 'Ao usar habilidade, cura até ' + max + ' em ' + n(raio + 2) + ' células em ' + n(valor) + ' de vida.' + extra('Também concede firmeza.');

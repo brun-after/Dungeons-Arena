@@ -134,7 +134,7 @@ function ativar(c: Cena, p: PerfilPoder, m: Momento): Entidade[] {
       return [j];
     case 'cerco':
       if (!vivo(alvo) || chebyshev(j, alvo) < 3) return [];
-      aplicar(alvo, 'enraizado', { duracaoMs: controle });
+      lento(alvo);
       if (maior) aplicar(j, 'atravessar', { duracaoMs: duracao });
       return [alvo];
     case 'colheita': {

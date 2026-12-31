@@ -153,7 +153,7 @@ describe('Poderes próprios dos equipamentos', () => {
     ['mangual','raiz','enraizado','modificar_dano'],
     ['elfico','voto','consagrado','escudo'],
     ['vazio','silencio','silenciar','modificar_dano'],
-    ['arco','cerco','enraizado','atravessar'],
+    ['arco','cerco','atolado','atravessar'],
     ['serrilha','garra','sangrando','acelerado'],
     ['rapieira','impulso','ab_alcance','acelerado'],
     ['sabre','retorno','atolado','atolado'],
@@ -175,6 +175,7 @@ describe('Poderes próprios dos equipamentos', () => {
     const efeitos = [j, alvo, pegar(alvos[0])].flatMap(e => e.efeitos.map(f => f.tipo));
     expect(efeitos).toContain(efeito);
     expect(efeitos).toContain(extra);
+    if (poder === 'cerco') expect(efeitos).not.toContain('enraizado');
     if (poder === 'retorno' || poder === 'trovoada') expect(pegar(alvos[0]).hp).toBeLessThan(5000);
     expect(out.filter(e => e.t === 'poderItem' && e.familia === poderesEquipamento[poder][0])).toHaveLength(1);
   });
