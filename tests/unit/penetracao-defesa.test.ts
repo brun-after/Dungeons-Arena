@@ -4,6 +4,8 @@ import { danoAposDefesa } from '../../src/combat/dano';
 import { aplicarImpacto, type Impacto } from '../../src/combat/golpe';
 import { defesaExtra, defesaNoImpacto } from '../../src/combat/penetracao-defesa';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
+import { lancarProjetil } from '../../src/combat/projeteis';
+import { prepararTiroCheio } from '../../src/combat/sintonia-arqueiro';
 import { ticksDe } from '../../src/core/tempo';
 import { observarDano } from '../../src/entities/criaturas/ameacas';
 import { criarEstadoIa } from '../../src/entities/ia';
@@ -37,7 +39,7 @@ describe('Defesa e penetração por impacto no PvE', () => {
     expect(defesaNoImpacto(estado, ctx, j, inimigo(ctx,'rei_goblin',50))?.pontos).toBe(15);
     expect(defesaNoImpacto(estado, ctx, e, j)).toBeUndefined();
     expect(defesaNoImpacto(estado, contextoDoCenario('campanha'), j, e)?.pontos).toBe(12);
-    expect(defesaNoImpacto(estado, contextoDoCenario('arena'), j, e)).toBeUndefined();
+    expect(defesaNoImpacto(estado, contextoDoCenario('livre'), j, e)).toBeUndefined();
     e.nivel = 20;
     expect(avaliar(undefined,true)).toBeUndefined();
     e.nivel = 50;
@@ -120,6 +122,18 @@ describe('Defesa e penetração por impacto no PvE', () => {
     i.fonte.preparoDefesa = 'completo';
     expect(avaliar(i)?.penetracao).toBe(60);
     expect(avaliar()?.penetracao).toBe(0);
+  });
+
+  it('reconhece a Mira Firme sem ponta e o disparo espelhado', () => {
+    const { ctx, j, estado, eventos, e, impacto, avaliar } = cena('arqueiro');
+    const i = impacto();
+    const [tiro] = lancarProjetil(estado, j, i.hab, 1, i.fonte, e, eventos);
+    if (!tiro) throw Error('faltou o disparo');
+    expect(tiro.pontaArqueiro).toBeUndefined();
+    expect(avaliar({ ...i, projetil: tiro })?.classe).toBe(0);
+    expect(avaliar({ ...i, projetil: { ...tiro, espelhado: 1 } })?.classe).toBe(60);
+    prepararTiroCheio(ctx,j,tiro,estado.tick);
+    expect(avaliar({ ...i, projetil: tiro })?.classe).toBe(60);
   });
 
   it('recompensa a entrada do Druida, a rotação e a detonação de marcas', () => {

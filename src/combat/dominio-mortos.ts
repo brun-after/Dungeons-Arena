@@ -50,7 +50,7 @@ export function aliadoProximo(s: EstadoJogo, ctx: ContextoSimulacao, d: Entidade
   let melhor: Entidade | undefined;
   let alcance = 8;
   for (const a of s.entidades) {
-    if (a === d || a.tipo !== 'jogador' || a.invocacao || a.desconectada || !vivo(a) || !podeAjudar(d, a, ctx.modo)) continue;
+    if (a === d || a.arquetipo !== 'jogador' || a.invocacao || a.desconectada || !vivo(a) || !podeAjudar(d, a, ctx.modo)) continue;
     const dist = chebyshev(d, a);
     if (dist < alcance || (dist === alcance && (!melhor || a.id < melhor.id))) {
       melhor = a;

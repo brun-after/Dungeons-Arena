@@ -168,15 +168,16 @@ describe('classe sem estilo', () => {
 
 
 describe('contra hordas, toda classe usa os movimentos dela e a ultimate', () => {
-  it.each(CLASSES_COM_ESTILO)('%s', (classe) => {
-    // A Monorroda pede distância e Remanejar exige uma peça isolada. Com a Defesa híbrida
-    // a primeira tríade de disposições termina sem a segunda oportunidade.
+  for (const classe of CLASSES_COM_ESTILO) {
+    // Remanejar exige uma peça isolada. As oito sementes do Artífice cobrem 24 hordas.
     const sementes = classe === 'tecnoartifice' ? 8 : 1;
-    const m = medirHordas({ classe, nivel: NIVEL, tamanho: 7, sementes, seguidas: 3, robo: 'estilo' });
-    expect(Object.keys(m.movimentos)).toHaveLength(3);
-    expect(m.ultimates).toBeGreaterThan(0);
-    expect(m.abatesPorMin).toBeGreaterThan(5);
-    // O campo tem espaço para recuar: ninguém luta encurralado na parede.
-    expect(m.naParedePct).toBeLessThan(5);
-  }, 60_000);
+    it(classe, { timeout: sementes > 1 ? 240_000 : 60_000 }, () => {
+      const m = medirHordas({ classe, nivel: NIVEL, tamanho: 7, sementes, seguidas: 3, robo: 'estilo' });
+      expect(Object.keys(m.movimentos)).toHaveLength(3);
+      expect(m.ultimates).toBeGreaterThan(0);
+      expect(m.abatesPorMin).toBeGreaterThan(5);
+      // O campo tem espaço para recuar: ninguém luta encurralado na parede.
+      expect(m.naParedePct).toBeLessThan(5);
+    });
+  }
 });

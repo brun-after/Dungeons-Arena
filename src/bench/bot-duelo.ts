@@ -253,9 +253,12 @@ export class BotDeDuelo {
       return h?.formulaDano ? resistenciaPct(ctx, alvo, h.elemento) : 0;
     };
     let barra = alvo.afinidade ? [...eu.habilidades].sort((a, b) => resistencia(a) - resistencia(b)) : eu.habilidades;
-    // Com pouca mana, desempata ataques prontos pelo preço visível na barra.
+    // Com pouca mana, desempata ataques prontos pelo custo. Em duelos contra personagens, o Mago
+    // preserva mana desde a abertura, pois depende das magias. No Livre a ficha não tem bolsa.
     // Mantém as prioridades de fraqueza elemental, cura e suporte.
-    if (eu.bolsa && !alvo.afinidade && eu.mana > 0 && eu.mana <= eu.manaMax / 2) {
+    const dueloDoMago = !eu.invocacao && (eu.bolsa?.classeId ?? eu.classeId) === 'mago'
+      && alvo.arquetipo === 'jogador' && !alvo.invocacao;
+    if (!alvo.afinidade && eu.mana > 0 && (dueloDoMago || (eu.bolsa && eu.mana <= eu.manaMax / 2))) {
       const ataques = barra.flatMap((id, posicao) => {
         if (recargaRestante(estado, eu.id, id)) return [];
         const h = habilidadeDoAtor(ctx, eu, id, estado.tick);

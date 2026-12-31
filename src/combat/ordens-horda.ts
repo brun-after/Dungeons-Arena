@@ -90,7 +90,7 @@ export function bonusProtegido(e: Entidade, t: number, acaoId: number) {
 
 /** Um Front adjacente na direção do ataque cobre um único impacto direto por vez. */
 export function guardaDoGolpe(s: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade, autor: Entidade) {
-  if (alvo.tipo !== 'jogador' || alvo.invocacao || !podeFerir(autor,alvo,ctx.modo)) return;
+  if (alvo.arquetipo !== 'jogador' || alvo.invocacao || !podeFerir(autor,alvo,ctx.modo)) return;
   let melhor: Entidade | undefined;
   for (const e of s.entidades) {
     const inv = e.invocacao;

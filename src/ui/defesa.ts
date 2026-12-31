@@ -36,6 +36,6 @@ export function dicaPenetracao(ctx: ContextoSimulacao, classe?: string) {
   };
   return 'Penetração de Defesa · Ataque pelas costas, durante uma brecha, exposição ou controle para ignorar '+
     String(r.aberturaPct)+'% da Defesa. Um preparo de classe acrescenta '+String(r.parcialPct)+' ou '+String(r.completoPct)+
-    ' pontos percentuais, até '+String(r.maxPct)+'% por golpe. O símbolo ↗ no dano indica penetração. '+
+    ' pontos percentuais, até '+String(r.maxPct)+'% por golpe. A sigla PEN no dano indica penetração. '+
     (dica[classe ?? ''] ?? '');
 }
