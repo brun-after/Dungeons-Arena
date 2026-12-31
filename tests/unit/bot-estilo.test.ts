@@ -115,6 +115,24 @@ describe('o estilo de cada classe', () => {
     expect(Math.max(...lados)).toBeGreaterThan(600);
   });
 
+  it('o Druida encadeia o X com a transformação e guarda o Shift para a perseguição', () => {
+    const c = cena('aventureiro', [[11, 9], [12, 9]]);
+    const inicio = c.agir();
+    expect(movimento(inicio)?.botao).toBe(botaoDe(c, 'esquiva'));
+    expect(skills(inicio)).toEqual([]);
+    c.j.movimentoClasse = { ativo: 'esquiva', cargas: {}, marcasTravessia: [{ alvoId: 'h0', ateTick: 100 }] };
+    expect(skills(c.agir())[0]).toMatch(/^forma_/);
+    const r = cena('aventureiro', [[11, 9], [12, 9]]);
+    semSkills(r);
+    const fuga = r.agir();
+    expect(movimento(fuga)?.botao).toBe(botaoDe(r, 'disparada'));
+    expect(skills(fuga)).toEqual([]);
+    r.j.movimentoClasse = { ativo: 'disparada', cargas: {}, modo: { id: 'disparada', tipo: 'marcha', desdeTick: 0, astral: 'lobo' } };
+    r.m.estado.tick += 4;
+    r.m.estado.recargas = {};
+    expect(skills(r.agir())).toEqual([]);
+  });
+
   it('Druida: guarda a ultimate para quando a cura dela serve', () => {
     const com = (vida: number) => cena('aventureiro', [[11, 9]], (j) => { j.cargaUltimate = 100; j.hp = Math.round(j.hpMax * vida); }).agir();
     expect(com(1).some((c) => c.t === 'usarUltimate')).toBe(false);
@@ -150,15 +168,16 @@ describe('classe sem estilo', () => {
 
 
 describe('contra hordas, toda classe usa os movimentos dela e a ultimate', () => {
-  it.each(CLASSES_COM_ESTILO)('%s', (classe) => {
-    // A Monorroda pede distância e Remanejar exige uma peça isolada. Em três
-    // disposições diferentes o Artífice deve conseguir usar os três movimentos.
-    const sementes = classe === 'tecnoartifice' ? 3 : 1;
-    const m = medirHordas({ classe, nivel: NIVEL, tamanho: 7, sementes, seguidas: 3, robo: 'estilo' });
-    expect(Object.keys(m.movimentos)).toHaveLength(3);
-    expect(m.ultimates).toBeGreaterThan(0);
-    expect(m.abatesPorMin).toBeGreaterThan(5);
-    // O campo tem espaço para recuar: ninguém luta encurralado na parede.
-    expect(m.naParedePct).toBeLessThan(5);
-  }, 60_000);
+  for (const classe of CLASSES_COM_ESTILO) {
+    // Remanejar exige uma peça isolada. As oito sementes do Artífice cobrem 24 hordas.
+    const sementes = classe === 'tecnoartifice' ? 8 : 1;
+    it(classe, { timeout: sementes > 1 ? 240_000 : 60_000 }, () => {
+      const m = medirHordas({ classe, nivel: NIVEL, tamanho: 7, sementes, seguidas: 3, robo: 'estilo' });
+      expect(Object.keys(m.movimentos)).toHaveLength(3);
+      expect(m.ultimates).toBeGreaterThan(0);
+      expect(m.abatesPorMin).toBeGreaterThan(5);
+      // O campo tem espaço para recuar: ninguém luta encurralado na parede.
+      expect(m.naParedePct).toBeLessThan(5);
+    });
+  }
 });

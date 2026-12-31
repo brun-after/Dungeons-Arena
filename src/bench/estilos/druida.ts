@@ -40,6 +40,7 @@ interface ProximaQuimera {
 }
 
 export class EstiloDruida implements Estilo {
+  private manobra: { tick: number; rumo: Rumo } | null = null;
   private sentido: 1 | -1 = 1;
 
   decidir(v: Visao): Plano {
@@ -48,10 +49,44 @@ export class EstiloDruida implements Estilo {
     if (!alvo) return {};
     const formas = this.formas(v);
     const entrada = this.entrada(v, formas);
+    // Termina a cadeia de apoios antes de gastar a entrada. Não cancela a Disparada com um ataque simultâneo.
+    if (v.modo?.tipo === 'salto' && v.modo.atingidos) return { alvo };
+    const manobra = this.manobra;
+    if (manobra && v.modo?.astral && v.tick - manobra.tick < 16 && v.longe(alvo) < 7) {
+      return { alvo, passo: andar(manobra.rumo) };
+    }
+    this.manobra = null;
+    const marcas = v.eu.movimentoClasse?.marcasTravessia;
+    if (marcas?.some(m => m.ateTick > v.tick && v.hostis.some(e => e.id === m.alvoId)) && v.maoLivre && !this.primordial(v)) {
+      const pronta = entrada ?? formas.map(id => v.pronta(id)).find(s => s && v.ctx.conteudo.druida.porSkill.get(s.h.id) !== v.eu.formaCorpo);
+      if (pronta && !v.eu.formaDoador) return { alvo, acao: v.usar(pronta, pronta.mira?.alvo ?? v.eu.id) };
+    }
+    if (!v.modo && v.maoLivre && !this.primordial(v) && v.perto <= ENCOSTADO && v.vida() > 0.55 &&
+        !v.eu.formaDoador && (entrada || this.proxima(v)?.pronta) && v.quantos(5) >= 2) {
+      const movimento = v.mover('esquiva', { alvo });
+      if (movimento) return { alvo, movimento };
+    }
+    const pressao = v.cacadores.length >= 2 || (v.cacadores.length >= 1 && v.vida() < 0.75);
+    if (!manobra && !v.modo && v.maoLivre && pressao && v.perto <= 3 && !entrada && !v.ultimate()) {
+      const rumo = v.melhorRumo((x, y) => {
+        const d = Math.hypot(x - alvo.px, y - alvo.py);
+        return -Math.abs(d - 2) - v.hostis.filter(e => Math.hypot(x - e.px, y - e.py) < 1.6).length * 2;
+      }, 3.5);
+      const movimento = v.mover('disparada', { rumo });
+      if (movimento) {
+        this.manobra = { rumo, tick: v.tick };
+        return { alvo, movimento, passo: andar(rumo) };
+      }
+    }
     const recuando = !entrada && v.vida() < VIDA_PARA_RECUAR && !this.primordial(v);
     const buscar = !entrada && !!this.proxima(v)?.pronta;
     const passo = buscar && v.perto > 1 ? irAte(alvo) : recuando && v.perto < LONGE - 1 ? andar(v.fuga()) : v.celulas(alvo) > alcance ? irAte(alvo) : andar(this.aoRedor(v, alvo));
-    return { alvo, acao: this.agir(v, entrada), movimento: this.movimento(v, alvo, recuando), passo };
+    const movimento = this.movimento(v, alvo, recuando);
+    if (movimento?.t === 'movimentoClasse' && movimento.botao === v.botao('disparada')) {
+      this.manobra = { rumo: v.fuga(), tick: v.tick };
+      return { alvo, movimento, passo: andar(this.manobra.rumo) };
+    }
+    return { alvo, acao: this.agir(v, entrada), movimento, passo };
   }
 
   private proxima(v: Visao): ProximaQuimera | null {
@@ -123,7 +158,7 @@ export class EstiloDruida implements Estilo {
       if (v.perto > ENCOSTADO) return null;
       return v.mover('salto_druida', { rumo: v.fuga() }) ?? v.mover('disparada', { rumo: v.fuga() });
     }
-    if (v.perto >= LONGE) return v.mover('disparada', { rumo: rumoAte(v.eu, alvo) });
+    if (v.perto >= LONGE) return null;
     if (v.perto > ENCOSTADO) return v.mover('salto_druida', { alvo });
     // Cercado, pisa em um deles e sai do outro lado.
     return v.quantos(ENCOSTADO) >= 3 && v.vida() < VIDA_PARA_ESQUIVAR ? v.mover('esquiva', { alvo }) : null;

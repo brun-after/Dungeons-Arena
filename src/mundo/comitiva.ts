@@ -47,6 +47,13 @@ function prazosDaInvocacao(inv: DadosInvocacao, base: number, ida: boolean): Dad
   const t = (x: number) => (ida ? x - base : x + base);
   const resto: DadosInvocacao = { ...inv };
   delete resto.posto;
+  delete resto.atrasouAcao;
+  delete resto.salvoAte;
+  delete resto.perigoHorda;
+  for (const campo of ['trocaEm','trocarApos','reposicionarEm','atingidoEm','interceptarApos','conjurarAte','avancoAte','correrAte'] as const) {
+    const valor = inv[campo];
+    if (valor !== undefined) resto[campo] = t(valor);
+  }
   return {
     ...resto,
     ...(inv.nevoaAteTick !== undefined && { nevoaAteTick: t(inv.nevoaAteTick) }),
@@ -56,7 +63,7 @@ function prazosDaInvocacao(inv: DadosInvocacao, base: number, ida: boolean): Dad
 /** O retrato das invocações do dono, na hora em que ele sai da sala. */
 export function recolherComitiva(estado: EstadoJogo, donoId: EntidadeId): InvocacaoQueViaja[] {
   // O corpo do golem só existe junto do encanto da sala onde nasceu.
-  const ids = new Set(estado.entidades.filter((e) => daComitiva(e, donoId) && !e.invocacao?.golem && !e.invocacao?.tecno).map((e) => e.id));
+  const ids = new Set(estado.entidades.filter((e) => daComitiva(e, donoId) && !e.invocacao?.copiaPostoDe && !e.invocacao?.golem && !e.invocacao?.tecno).map((e) => e.id));
   const origem = (id: EntidadeId) => (id === donoId || ids.has(id) ? id : ORIGEM_DE_FORA);
   return estado.entidades.filter((e) => ids.has(e.id)).map((e) => {
     const inv = e.invocacao as DadosInvocacao;

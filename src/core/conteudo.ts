@@ -378,6 +378,15 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
     if ('id' in item ? !it.itens.has(item.id) : !fo.dados.bases.has(item.base)) erros.push(`origem ${o.id}: item desconhecido`);
   }
   if (!RARIDADES.includes(BALANCE_PADRAO.drops.raridadeMinBoss)) erros.push('balance.json: drops.raridadeMinBoss desconhecida');
+  const metade = BALANCE_PADRAO.combate.defesaParaMetade;
+  if (!Number.isFinite(metade) || metade <= 0) erros.push('balance.json: combate.defesaParaMetade deve ser positiva');
+  const pen = BALANCE_PADRAO.veteranos.penetracao;
+  const percentuais = [pen.limiteFixoPct, pen.aberturaPct, pen.parcialPct, pen.completoPct, pen.maxPct];
+  if (percentuais.some(x => !Number.isFinite(x) || x < 0 || x > 100) || pen.parcialPct > pen.completoPct ||
+      !Number.isInteger(pen.nivelMax) || pen.nivelMax <= 20 ||
+      [pen.comumPorNivel, pen.chefePorNivel, pen.encadearMs, pen.formaMs].some(x => !Number.isFinite(x) || x <= 0)) {
+    erros.push('balance.json: curva de Defesa ou Penetração inválida em veteranos.penetracao');
+  }
   // Marco 14: o que o jogador alcança (classes e livros) cabe no orçamento de poder, em todo rank e caminho.
   const jogaveis = new Set<string>();
   for (const classe of c.classes.values()) for (const id of [...classe.habilidades, ...classe.exclusivas]) jogaveis.add(id);

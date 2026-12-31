@@ -1,3 +1,4 @@
+import { criarRodaHorda } from './roda-horda';
 import type { QuadroCena } from './quadro-cena';
 import { paginaDeItens } from './pagina-itens';
 import { criarPreviaDeAlcance } from './previa-alcance';
@@ -424,7 +425,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       emitir({ t: 'mover', dir: 'parado' });
     },
   });
-  hud.invocacoes.onclick = mochila.invocacoes;
+  const roda = criarRodaHorda(hud.invocacoes, jogador, emitir, mochila.invocacoes, bloqueado);
   const loja = criarLoja({
     ...servicos, abrirForja: mochila.abrirForja,
     emitir, ...(o.abrirAnuncios ? { abrirAnuncios: o.abrirAnuncios } : {}),
@@ -541,6 +542,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     },
     aoInteragir: interagir, aoAtacar: () => { const alvo = golpeQuebravel.escudoSelecionado(); emitir({ t: 'ataqueBasico', ...(alvo && { alvo }) }); },
     aoDispensar: mochila.invocacoes,
+    ...(jogador()?.bolsa?.classeId === 'necromante' ? { aoComandarHorda: roda.teclado } : {}),
     aoTrocarAlvo: trocarAlvo,
     aoTravarAlvo: travarAlvo,
     aoUltimate: usarUltimate,
@@ -777,7 +779,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       preparo.destruir();
       ponteiro.desligar(); guiaDaMira.desligar();
       paineisParty.limpar(); perf?.desligar();
-      mochila.destruir(); teclado.desligar(); barra.soltar(); suporte.destruir(); movToque.desligar();
+      roda.destruir(); mochila.destruir(); teclado.desligar(); barra.soltar(); suporte.destruir(); movToque.desligar();
       encerrarSessaoDeTela();
       desmontarTopo?.();
       hud.destruir(); visao.destruir(); mundo.destruir();

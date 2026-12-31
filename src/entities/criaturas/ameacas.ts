@@ -23,7 +23,7 @@ export function observarDano(alvo: Entidade, fonte: Entidade | undefined, tick: 
   if (alvo.ia && alvo.equipe === 'inimigos' && !alvo.invocacao && (fonte.bolsa || fonte.invocacao)) {
     const golpes = alvo.ia.ameacas ??= [];
     if (golpes.length >= 12) golpes.shift();
-    golpes.push({ elemento, dano, tick });
+    golpes.push({ elemento, dano, tick, fonteId:fonte.id });
   }
   if (fonte.ia && fonte.equipe === 'inimigos' && !fonte.invocacao && (alvo.bolsa || alvo.invocacao)) {
     const ia = fonte.ia;

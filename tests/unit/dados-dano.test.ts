@@ -3,7 +3,7 @@ import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { criarRng } from '../../src/core/rng';
 import { chanceDeVinte, multiplicadorD20, rolarD20 } from '../../src/combat/critico';
 import { faixaDaFormula, formulaValida, interpretarFormula, rolar } from '../../src/combat/dados';
-import { resolverGolpe, type FonteDeDano } from '../../src/combat/dano';
+import { danoAposDefesa, resolverGolpe, type FonteDeDano } from '../../src/combat/dano';
 import { bonusDeAtributo, hpMaximo, manaMaxima } from '../../src/progression/ficha';
 import { ATRIBUTOS_NEUTROS } from '../../src/entities/entidade';
 
@@ -95,13 +95,49 @@ describe('pipeline de dano (§2.7)', () => {
     }
   });
 
-  it('atributo é aditivo e a defesa é plana: (rolagem + bônus) × mult − defesa, arredondado uma vez', () => {
+  it('soma o bônus e aplica o crítico antes das duas reduções, com um arredondamento', () => {
     const rng = criarRng(3);
     for (let i = 0; i < 2000; i++) {
       const r = resolverGolpe(rng, '2d6', fonte(5), { defesa: 2, imune: false }, REGRAS);
       if (r.falha) continue;
-      expect(r.dano).toBe(Math.max(1, Math.round((r.rolagem + 5) * r.mult - 2)));
+      expect(r.dano).toBe(Math.max(1, Math.round(((r.rolagem + 5) * r.mult - 2) * 100 / 102)));
     }
+  });
+});
+
+describe('Defesa por impacto (D-260)', () => {
+  it.each([
+    [500, 0, 500], [500, 20, 400], [1000, 100, 450], [20, 20, 0], [10, 100, 0],
+    [101, 0.5, 100],
+  ])('impacto %d, Defesa %d, saldo %d antes do piso de acerto', (dano, defesa, esperado) => {
+    expect(danoAposDefesa(dano, defesa, REGRAS)).toBeCloseTo(esperado);
+  });
+
+  it('desconta a parte fixa a cada golpe sem consumir a Defesa', () => {
+    const alvo = { defesa: 20, imune: false };
+    const regras = { ...REGRAS, critico: [{ ate: 20, mult: 1 }] };
+    const rng = criarRng(48);
+    const bater = (n: number) => resolverGolpe(rng, String(n), fonte(), alvo, regras).dano;
+    expect(bater(1000)).toBe(817);
+    expect(Array.from({ length: 10 }, () => bater(100)).reduce((s,n) => s+n)).toBe(670);
+    expect(alvo.defesa).toBe(20);
+  });
+
+  it('usa K do contexto, mantém as frações até depois dos multiplicadores e respeita o crítico', () => {
+    const alvo = { defesa: 10, imune: false, multRecebido: 0.5 };
+    const regras = { ...REGRAS, defesaParaMetade: 10 };
+    const f = { ...fonte(3), d20Minimo: 20 };
+    // (23 + 3) × 2 = 52. Restam 42 × 0,5 × 1,5 × 0,5 = 15,75.
+    expect(resolverGolpe(criarRng(1), '23', f, alvo, regras, 1.5).dano).toBe(16);
+    // Sem arredondamento intermediário, a amplificação de um saldo pequeno também funciona.
+    expect(resolverGolpe(criarRng(1), '3', f, { ...alvo, defesa: 11 }, regras, 10).dano).toBe(2);
+  });
+
+  it('a parcela proporcional tem retorno decrescente para golpes grandes', () => {
+    const reducao = (d: number) => 1 - danoAposDefesa(1000+d,d,REGRAS) / 1000;
+    expect(reducao(100)).toBeCloseTo(0.5);
+    expect(reducao(200)).toBeGreaterThan(reducao(100));
+    expect(reducao(200) - reducao(100)).toBeLessThan(reducao(100) - reducao(0));
   });
 });
 

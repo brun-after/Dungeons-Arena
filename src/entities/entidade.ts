@@ -21,7 +21,7 @@ import type { EfeitoCanonico, TipoEfeito } from '../combat/registro-efeitos';
 import type { Afinidade } from '../combat/afinidade';
 import type { Animal } from '../combat/druida/dados';
 import type { Elemento } from '../combat/elementos';
-import type { EstadoMovimento } from './movimento-estado';
+import { clonarMovimento, type EstadoMovimento } from './movimento-estado';
 import type { Escalada } from '../world/escalada';
 import type { CanalAtivo } from '../combat/entrega/tipos';
 import type { MiraDaChuva } from '../combat/mira-da-chuva';
@@ -372,6 +372,10 @@ export interface Entidade {
   autoAtaque: boolean;
   /** O jogador continua dono da ficha. Movimento e combate vão para esta invocação. */
   posseId?: EntidadeId;
+  favoritasHorda?: readonly number[];
+  composicaoHorda?: number;
+  formacaoHorda?: import('../combat/dominio-mortos').Formacao;
+  dominioMortos?: import('../combat/dominio-mortos').EstadoDominio;
   /** Marco 26 (28/10/2026, D-121): a opção seguir alvo do jogador (comando `seguirAlvo`); ausente = desligada. */
   seguirAlvo?: boolean;
   /** Centro do raio da perseguição automática, independente do inimigo selecionado. */
@@ -475,6 +479,7 @@ export interface Entidade {
   encarnacaoDuplaAteTick?: number;
   /** Marco 62 (13/12/2026, D-225): a sobrecarga do Mago (0 a 100) e desde quando está cheia (null: não está); 0 e null, nunca apagados (a rede). */
   sobrecarga?: number; sobrecargaCheiaTick?: number | null;
+  fracaoManaZona?: number;
   formaPocao?: Readonly<{ animal: Animal; ateTick: number }> | null;
   /**
    * Marco 61 (12/12/2026, D-223): a forma do Druida (combat/druida/formas.ts). `formaCorpo` é o animal em que ele está
@@ -722,19 +727,8 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
   if (e.furia) c.furia = { ...e.furia };
   if (e.parcelasRecebidas) c.parcelasRecebidas = [...e.parcelasRecebidas];
   if (e.reacoesAte) c.reacoesAte = { ...e.reacoesAte };
-  if (e.movimentoClasse) c.movimentoClasse = {
-    ativo: e.movimentoClasse.ativo,
-    ...(e.movimentoClasse.passageiroDe && { passageiroDe: e.movimentoClasse.passageiroDe }),
-    ...(e.movimentoClasse.travessiaAteTick !== undefined && { travessiaAteTick: e.movimentoClasse.travessiaAteTick }),
-    cargas: Object.fromEntries(Object.entries(e.movimentoClasse.cargas).map(([k, v]) => [k, [...v]])),
-    ...(e.movimentoClasse.modo ? { modo: { ...e.movimentoClasse.modo, ...(e.movimentoClasse.modo.prolongar && { prolongar: { ...e.movimentoClasse.modo.prolongar } }), ...(e.movimentoClasse.modo.atingidos && { atingidos: [...e.movimentoClasse.modo.atingidos] }) } } : {}),
-    ...(e.movimentoClasse.ancora ? { ancora: { ...e.movimentoClasse.ancora } } : {}),
-    ...(e.movimentoClasse.circulo ? { circulo: { ...e.movimentoClasse.circulo } } : {}),
-    ...(e.movimentoClasse.linha ? { linha: { ...e.movimentoClasse.linha } } : {}),
-    ...(e.movimentoClasse.tiroElemental ? { tiroElemental: { ...e.movimentoClasse.tiroElemental } } : {}),
-    ...(e.movimentoClasse.recuoTick !== undefined ? { recuoTick: e.movimentoClasse.recuoTick } : {}),
-    ...(e.movimentoClasse.avancoAteTick !== undefined ? { avancoAteTick: e.movimentoClasse.avancoAteTick } : {}),
-  };
+  if (e.dominioMortos) c.dominioMortos = { ...e.dominioMortos, limites: { ...e.dominioMortos.limites } };
+  if (e.movimentoClasse) c.movimentoClasse = clonarMovimento(e.movimentoClasse);
   if (e.ultimaDePapel) c.ultimaDePapel = { ...e.ultimaDePapel, alvos: [...e.ultimaDePapel.alvos] };
   if (e.elo) c.elo = { ...e.elo, sai: [...e.elo.sai] };
   if (e.trilhaClasse) c.trilhaClasse = { chaves: { ...e.trilhaClasse.chaves }, degraus: e.trilhaClasse.degraus };

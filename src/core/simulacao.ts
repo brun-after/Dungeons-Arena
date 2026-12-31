@@ -35,6 +35,7 @@ import { processarCampos } from '../combat/tatica';
 
 import { atualizarAparencias, processarBuffsArmados, usarRefugio } from '../progression/buffs';
 import { sustentarFrenesi } from '../combat/frenesi';
+import { mudarFormacao } from '../combat/dominio-mortos';
 import { processarMovimentoClasse, rumoDoMovimento, trocarMovimento, usarMovimento } from '../combat/movimento-classe';
 import { desembarcar, saiDaNuvem, viajarNasTrevas } from '../combat/viagem-nevoa';
 import { controlarCorda } from '../combat/balanco';
@@ -48,7 +49,7 @@ import { processarSinergiasPassivas } from '../combat/sinergias-passivas';
 import { dispararGanchosDosEventos } from '../progression/ganchos-do-portador';
 import { acompanharPosse, atorDaPosse, basicoDaPosse, invocacaoPossuida, proximaPosse, trocarPosse } from '../combat/posse';
 import { dispensarInvocacoes } from '../combat/invocacoes';
-import { trocarFuncaoDoMorto } from '../combat/reserva-necromante';
+import { configurarFavorita, escolherComposicao, fixarMorto, ordenarFuncao } from '../combat/composicao-horda';
 import { moverProjeteis } from '../combat/projeteis';
 import { processarSupernovas } from '../combat/fusao/supernova';
 import { resolverRituais } from '../combat/fusao/ritual-combate';
@@ -493,13 +494,20 @@ function aplicarComandos(
         if (possuida) possuida.ia ??= criarEstadoIa(estado, possuida, ctx.balance.ia);
         break;
       }
+      case 'formacaoHorda':
+        mudarFormacao(estado, ctx, ator, cmd.modo, saida);
+        break;
+      case 'composicaoHorda':
+        escolherComposicao(ator, cmd.indice);
+        break;
+      case 'favoritaHorda':
+        configurarFavorita(ator, cmd.indice, cmd.fronts);
+        break;
+      case 'fixarMorto':
       case 'modoInvocacao': {
-        if ((ator.classeId ?? ator.bolsa?.classeId) !== 'necromante') break;
         const morto = buscarEntidade(estado, cmd.alvo);
-        const inv = morto?.invocacao;
-        if (morto && vivo(morto) && inv?.necromancia && inv.donoId === ator.id && !inv.dominado && !inv.avatar) {
-          trocarFuncaoDoMorto(ctx, morto, cmd.modo);
-        }
+        if (morto && cmd.t === 'fixarMorto') fixarMorto(ator, morto, cmd.fixa);
+        else if (morto && cmd.t === 'modoInvocacao') ordenarFuncao(estado, ator, morto, cmd.modo);
         break;
       }
       // Marco 14: ranks, caminhos e a barra de habilidades.

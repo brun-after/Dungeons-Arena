@@ -32,7 +32,10 @@ export function rampaDeInvocacao(e: Entidade, tick: number, ctx: ContextoSimulac
   if (magiaDaHorda) {
     return base * (noNivelDoNecromante(ctx.balance, n.caster.danoPct, nivel) / 100) * Math.pow(Math.max(1, (inv.exercito ?? 1) / n.hordaCheia), -n.perdaPorQuantidade);
   }
-  return base * (noNivelDoNecromante(ctx.balance, n.danoPct, nivel) / 100) * Math.pow(Math.max(1, inv.exercito ?? 1), -n.perdaPorQuantidade);
+  // O golpe iniciado como Front mantém seu custo ofensivo mesmo trocando de função antes do impacto.
+  // As magias de Caster (inclusive Toque funesto) saíram acima. Mortos de inimigos não usam reservas.
+  const ataque = inv.ataquesRestantes !== undefined ? n.front.danoPct / 100 : 1;
+  return base * ataque * (noNivelDoNecromante(ctx.balance, n.danoPct, nivel) / 100) * Math.pow(Math.max(1, inv.exercito ?? 1), -n.perdaPorQuantidade);
 }
 
 /** Chamado por todo dano maior que zero (participacao.ts): o avatar perde um golpe. */

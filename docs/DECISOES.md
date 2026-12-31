@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 2.28 · **Data:** 28/12/2026
+**Versão:** 2.29 · **Data:** 30/12/2026
 
 > **Histórico**
+> - **2.29 (30/12/2026)** — D-260. A Defesa desconta um valor fixo por impacto e reduz uma fração do restante.
 > - **2.28 (28/12/2026)** — D-259. No celular, duas interfaces de toque: a clássica e uma em arco, trocadas nas Configurações no meio da partida.
 > - **2.27 (28/12/2026)** — D-258. Menos memória e menos download sem mudar o que se vê: os atlas dos monstros que ninguém mostra saem da memória, e os modelos 3D dividem as animações e as imagens repetidas.
 > - **2.26 (27/12/2026)** — D-257. O jogo fica mais leve sem mudar o que se vê: o quadro da tela e o tique do servidor param de refazer contas cujo resultado é o mesmo.
@@ -7042,6 +7043,25 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-260 — Defesa fixa e proporcional por impacto (30/12/2026)
+
+**Motivo.** O desconto plano do §2.7 perdia importância contra grandes golpes nos níveis altos.
+Preservamos o benefício contra ataques divididos em várias parcelas e acrescentamos uma curva
+com retorno percentual decrescente. A ficha continua guardando a mesma quantidade de Defesa.
+
+**Regra.** Para um impacto acertado de valor A após o crítico, Defesa efetiva D e constante positiva
+K (`combate.defesaParaMetade` em `balance.json`, inicialmente 100), o saldo é
+`máx(0, A − D) × K / (K + D)`. Com 20 de Defesa, um golpe de 500 deixa 480 na etapa fixa
+e 400 na proporcional. O percentual da ficha se refere ao saldo após a primeira etapa.
+Os bônus percentuais dos itens continuam aumentando o atributo antes de calcular a curva.
+
+O motor usa a mesma regra em todos os níveis, em PvE e em PvP, para impactos físicos e mágicos.
+A forma do Druida modifica D antes das duas etapas. A aura do Guerreiro considera a fração
+de D definida em `auraDefesaPct` e continua acumulando frações de dano por alvo. Golpes normais
+ainda arredondam após os multiplicadores, com piso de 1 para acertos, antes de esquiva e escudos.
+Falha crítica e imunidade continuam em zero. Efeitos que já ignoravam Defesa, como os pulsos
+de dano periódico, mantêm sua regra. A defesa treinada de veteranos continua separada.
 
 ## D-259 — Duas interfaces de toque: a clássica e a em arco (28/12/2026)
 

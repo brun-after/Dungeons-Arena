@@ -108,6 +108,8 @@ export function avaliarFormacao(estado: EstadoJogo, ctx: ContextoSimulacao, e: E
   for (const a of perto) {
     if (a === alvo || !a.bolsa || !vivo(a) || chebyshev(e, a) > 7 || !alvoDaIa(estado, ctx, e, a)) continue;
     const dono = alvo.invocacao?.donoId === a.id;
+    // Seguir a ligação do Necromante exige observação, mesmo para veteranos.
+    if (dono && a.bolsa.classeId === 'necromante') continue;
     const u = a.ultimaHabilidade;
     const cura = u && u.alvoId === alvo.id && t - u.tick < ticksDe(1600) && resolverHabilidade(ctx, u.id)?.formulaCura;
     if ((!dono && !cura) || !tiroLivre(estado, ctx, celulaOcupada(e), celulaOcupada(a), e)) continue;

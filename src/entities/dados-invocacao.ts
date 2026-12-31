@@ -30,10 +30,27 @@ export interface DadosInvocacao {
   ultimoAtaqueId?: number;
   resistenciaRestante?: number;
   resistenciaTotal?: number;
+  /** Vida antes da função. As frações evitam cura ou perda por arredondamento ao alternar. */
+  vidaBaseHorda?: number;
+  fracaoVidaTroca?: number;
+  fracaoReservaTroca?: number;
   exercitoBoss?: boolean;
   necromancia?: 'servo' | 'reanimado' | 'eco';
   /** Papel escolhido pelo dono. Mortos antigos sem o campo continuam Front. */
   modo?: 'front' | 'caster';
+  funcaoFixa?: boolean;
+  mudandoPara?: 'front' | 'caster';
+  trocaEm?: number;
+  reposicionarEm?: number;
+  trocarApos?: number;
+  salvoAte?: number;
+  atingidoEm?: number;
+  interceptarApos?: number;
+  conjurarAte?: number;
+  avancoAte?: number;
+  correrAte?: number;
+  atrasouAcao?: number;
+  perigoHorda?: { x: number; y: number; raio: number; ate: number; inicio: number };
   /** O corpo usa o preset do servo, mas as magias vêm da criatura derrubada. */
   presetOriginal?: string;
   generalOriginal?: boolean;
@@ -52,6 +69,7 @@ export interface DadosInvocacao {
    * Marco 40 (13/11/2026, D-164): o servo deixado no Posto dos Mortos (a célula do posto). D-168 (14/11/2026): até o
    * tick `ateTick` (1 min); depois volta a ser um servo comum.
    */
+  copiaPostoDe?: EntidadeId;
   posto?: {
     x: number; y: number; ateTick?: number;
     /** O aliado que reservou o posto e o instante em que as trevas terminam de envolvê-lo. */

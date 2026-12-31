@@ -11,6 +11,16 @@ export interface MemoriaVeterana {
   analisarEm?: number;
   curadoAte?: number;
   observarEm?: number;
+  observandoDono?: string;
+  perceberDonoTick?: number;
+  enganoAte?: number;
+  miraHorda?: string;
+  miraHordaEm?: number;
+  rondaHordaAte?: number;
+  desvioHordaAte?: number;
+  ameacaFront?: string;
+  ameacaFrontAte?: number;
+  alertaDoBando?: number;
   reposicionarEm?: number;
   lembrarAte?: number;
   observado?: string;

@@ -1,6 +1,8 @@
 import { armaDoItem, molduraDoItem, resumoDoItem } from './resumo-item';
 export { armaDoItem, molduraDoItem, resumoDoItem } from './resumo-item';
 import { oficina } from './oficina';
+import { defesaDaForma } from '../combat/druida/formas';
+import { textoDefesa } from './defesa';
 import { compararHabilidades } from './comparar-habilidades';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
 import { buscaItens } from './busca-itens';
@@ -571,6 +573,11 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     const resumo = el('p', 'resumo-ficha', t('ficha.resumo', { defesa: efetiva.defesa, hp: efetiva.hpMax, mana: efetiva.manaMax }));
     if (total) resumo.append(el('strong','valor-previsto', 'Prévia · ' + t('ficha.resumo', { defesa: previa.defesa, hp: previa.hpMax, mana: previa.manaMax })));
     corpo.append(resumo);
+    const fatorForma = defesaDaForma(ctx, j);
+    corpo.append(el('p','detalhe-item', textoDefesa(efetiva.defesa * fatorForma, ctx.balance.combate)));
+    if (total && previa.defesa !== efetiva.defesa) {
+      corpo.append(el('p','valor-previsto', 'Prévia · ' + textoDefesa(previa.defesa * fatorForma, ctx.balance.combate)));
+    }
     const detalhes = el('details', 'apoio-menu');
     detalhes.open = detalhesDaFicha;
     detalhes.ontoggle = () => { if (detalhes.isConnected) detalhesDaFicha = detalhes.open; };
@@ -625,7 +632,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     if (aba === 'horda') {
       const estado = o.estado?.();
       const invocacoes = invocacoesDoDono(estado, j);
-      return JSON.stringify([j.nivel, b?.ouro, j.posseId, invocacoes.map(e => [e.id, e.invocacao?.modo, estado && podePossuir(estado, j, e)])]);
+      return JSON.stringify([j.nivel, b?.ouro, j.posseId, j.formacaoHorda, j.composicaoHorda, j.favoritasHorda, invocacoes.map(e => [e.id, e.invocacao?.modo, e.invocacao?.funcaoFixa, e.invocacao?.mudandoPara, (e.invocacao?.trocarApos ?? 0) > (estado?.tick ?? 0), estado && podePossuir(estado, j, e)])]);
     }
     const estudo = b?.estudo ? { id: b.estudo.id, velocidade12: b.estudo.velocidade12 } : null;
     const feridas = b?.feridas && Object.keys(b.feridas);

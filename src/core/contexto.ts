@@ -3,7 +3,7 @@
 import balanceJson from '../data/balance.json';
 import type { RegrasHabilidades } from '../combat/compilar-habilidade';
 import type { RegrasDoXp } from './regras-xp';
-import type { FaixaCritico } from '../combat/critico';
+import type { RegrasDano } from '../combat/dano';
 import type { RegrasElementosFerem } from '../combat/regras-elementos-ferem';
 import type { RegrasEntrega } from '../combat/entrega/regras';
 import type { RegrasAlquimia } from '../combat/fusao/regras';
@@ -89,7 +89,7 @@ export interface Balance {
     necromante: { protecaoMs: number; doisPct: number; grupoPct: number; danoProprioPct: number; vinculoCausadoPct: number; vinculoLevadoPct: number; /** D-179. */ curaBasico: { pct: number; perdaPorServoPct: number }; /** D-247: anda mais rápido e é menos freado ao atacar. */ passo: { velocidadePct: number; freioPct: number }; lanca: { alcanceAlvo: number; perfuradoPct: number } };
   };
   /** D-247: os pares [no nível `de`, no nível `ate`] crescem em linha reta (combat/crescimento-necromante.ts). */
-  necromancia: { crescimento: { de: number; ate: number }; caster: { danoPct: [number, number]; bonusPorIntPct: number; bonusMaxPct: number; bonusCombinadoMaxPct: number; alvosMax: number; recargaMinMs: number }; ataquesPorInvocacao: [number, number]; resistenciaPorSabPct: number; resistenciaSabMaxPct: number; danoPct: [number, number]; vidaFrontPct: [number, number]; vidaCasterPct: [number, number]; servosExtras: number; /** O tamanho de horda a que se refere o poder do Caster. */ hordaCheia: number; retornoServoMs: number; duracaoMortoMs: number; raioColheita: number; ecoRecargaMs: number; vidaBase: number; vidaPorNivel: number; vidaServoPct: number; alcanceRitual: number; /** Marco 22 (D-090). */ distanciaRetorno: number; /** D-246: a força inicial do morto e quanto ele ganha da reta do dono. */ poderInicial: number; poderDaRetaPct: number; atributoPorInt: number; perdaPorQuantidade: number };
+  necromancia: { crescimento: { de: number; ate: number }; front: { danoPct: number; vidaPct: number }; caster: { vidaPct: number; danoPct: [number, number]; bonusPorIntPct: number; bonusMaxPct: number; bonusCombinadoMaxPct: number; alvosMax: number; recargaMinMs: number }; ataquesPorInvocacao: [number, number]; resistenciaPorSabPct: number; resistenciaSabMaxPct: number; danoPct: [number, number]; vidaFrontPct: [number, number]; vidaCasterPct: [number, number]; servosExtras: number; /** O tamanho de horda a que se refere o poder do Caster. */ hordaCheia: number; retornoServoMs: number; duracaoMortoMs: number; raioColheita: number; ecoRecargaMs: number; vidaBase: number; vidaPorNivel: number; vidaServoPct: number; alcanceRitual: number; /** Marco 22 (D-090). */ distanciaRetorno: number; /** D-246: a força inicial do morto e quanto ele ganha da reta do dono. */ poderInicial: number; poderDaRetaPct: number; atributoPorInt: number; perdaPorQuantidade: number };
   tatica: { respostaPct: number; respostaMs: number; aparoJanelaMaxMs: number; veuJanelaMaxMs: number; muralhaMaxMs: number; campoMaxMs: number; janelaEtapaMs: number; janelaTotalMs: number; tetoCampos: number; escudoMaxHpPct: number; fluxoIntervaloMs: number; fluxoDuracaoMs: number; fluxoTeto: number; consumoTeto: number; consumoPct: number; colisaoDano: number; colisaoAtordoarMs: number; tenacidadeMaxPct: number; removiveis: string[] };
   progressaoItens: { tomoPrecoBase: number; aceleracaoIncomumChancePct: number; aceleracaoRaraChancePct: number; essenciaChancePct: number; runaTransmutacaoBossChancePct: number };
   versao: number;
@@ -128,14 +128,12 @@ export interface Balance {
     maxPassosToque: number;
   };
   colisao: RegrasColisao;
-  combate: {
+  combate: RegrasDano & {
     multiplicadorAtributoPadrao: number;
     autoAtaqueMs: number;
     /** Ajuste de 15/10/2026 (D-065): até quantas células a troca manual de alvo procura. */
     raioTrocaAlvo: number;
     janelaParticipacaoS: number;
-    carismaNeutro: number;
-    critico: FaixaCritico[];
     /** Marco 24 (D-097): abertura do cone de trás, em graus (135 = a célula de trás e as duas diagonais). */
     costasConeGraus: number;
   };

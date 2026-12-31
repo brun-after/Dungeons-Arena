@@ -1,3 +1,5 @@
+import { distribuir, posicionar } from './tatica-horda';
+import { faixaDaFormula } from '../combat/dados';
 // IA das invocações (§2.9). Marco 10A-3 (14/10/2026), D-054. Etapa 2 do tick, no lugar da IA comum
 // para quem tem `invocacao`. Alvos sempre por `relacao()` (alvoOfensivoValido), com o avatar hostil
 // primeiro. Raio de engajamento de 5 células; ataca adjacente (Chebyshev ≤ 1); sem alvo, segue o
@@ -14,6 +16,7 @@ import { aplicarEfeito } from '../combat/efeitos';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { construirEfeito } from '../combat/registro-efeitos';
 import { ataqueDoMorto } from '../combat/sintonia-necromante';
+import { aliadoProximo, mestre } from '../combat/dominio-mortos';
 import { ataqueAutomaticoPausado } from '../combat/pausa-automatica';
 import { DISPARO_DA_HORDA, magiasDaHorda } from '../combat/magias-horda';
 import { habilidadeDoAtor } from '../combat/perfil';
@@ -55,11 +58,27 @@ function escolherAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, d
     const ordem = dono?.tecnica;
     if (ordem && ordem.ate > estado.tick && ordem.alvo === x.id &&
         (ordem.id === 'senhor_da_horda' || (ordem.id === 'mestre_de_feras' && ordem.vinculo === e.id))) return x;
-    const chave = inv.comportamento === 'assassino' ? [prioridadeDeAlvo(x), x.hp, d] : [prioridadeDeAlvo(x), d, x.hp];
+    const chave = dono && mestre(dono) && inv.necromancia && !inv.dominado ?
+      [prioridadeDeAlvo(x), distribuir(estado,ctx,e,x,d), d, x.hp] : inv.comportamento === 'assassino' ? [prioridadeDeAlvo(x), x.hp, d] : [prioridadeDeAlvo(x), d, x.hp];
     const c = melhor ? compara(chave, chaveMelhor) : -1;
     if (!melhor || c < 0 || (c === 0 && x.id < melhor.id)) {
       melhor = x;
       chaveMelhor = chave;
+    }
+  }
+  return melhor;
+}
+
+function ameacaProxima(s: EstadoJogo, ctx: ContextoSimulacao, servo: Entidade, protegido: Entidade) {
+  let melhor: Entidade | null = null;
+  let menor = Infinity;
+  for (const e of s.entidades) {
+    const dist = chebyshev(protegido, e);
+    if (dist > 4 || !alvoOfensivoValido(s, ctx, servo, e)) continue;
+    const peso = dist + (ameacaODono(s, e, protegido, ticksDe(3000)) ? 0 : 5);
+    if (peso < menor || (peso === menor && melhor && e.id < melhor.id)) {
+      melhor = e;
+      menor = peso;
     }
   }
   return melhor;
@@ -104,11 +123,11 @@ function empilhada(estado: EstadoJogo, e: Entidade): boolean {
   return irmas(estado, e).some((x) => x.id < e.id && celulaOcupada(x).x === aqui.x && celulaOcupada(x).y === aqui.y);
 }
 
-function seguirDono(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dono: Entidade | undefined): void {
+function seguirDono(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dono: Entidade | undefined, guarda = false): void {
   if (!dono || !vivo(dono) || emPasso(e) || e.caminho.length > 0) return;
-  const perto = chebyshev(celulaOcupada(e), celulaOcupada(dono)) <= ctx.balance.invocacoes.distanciaDono;
+  const perto = chebyshev(celulaOcupada(e), celulaOcupada(dono)) <= (guarda ? 1 : ctx.balance.invocacoes.distanciaDono);
   if (perto && !empilhada(estado, e)) return;
-  const lugar = lugarProprio(estado, ctx, e, celulaOcupada(dono), ANEL) ?? { x: dono.x, y: dono.y };
+  const lugar = lugarProprio(estado, ctx, e, celulaOcupada(dono), guarda ? VIZINHAS : ANEL) ?? { x: dono.x, y: dono.y };
   planejarCaminho(e, lugar, ctx, estado.tick, [], ctx.balance.ia.maxPassosPerseguicao);
 }
 
@@ -177,20 +196,32 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
   }
   const ordem = dono?.tecnica;
   const guarda = dono && ordem?.id === 'senhor_da_horda' && ordem.modo === 2 && ordem.ate > estado.tick;
-  const alvo = escolherAlvo(estado, ctx, e, dono);
+  const formacao = dono && mestre(dono) && !inv.dominado && !inv.avatar ? dono.formacaoHorda : undefined;
+  const protegido = formacao === 'aliado' && dono ? aliadoProximo(estado, ctx, dono) : formacao === 'mestre' ? dono : undefined;
+  const selecionado = formacao === 'alvo' && dono?.alvoSelecionado ? buscarEntidade(estado, dono.alvoSelecionado) : undefined;
+  const alvo = formacao === 'alvo'
+    ? (selecionado && alvoOfensivoValido(estado, ctx, e, selecionado) && chebyshev(e, selecionado) <= ctx.balance.invocacoes.raioEngajamento ? selecionado : null)
+    : protegido ? ameacaProxima(estado, ctx, e, protegido) : escolherAlvo(estado, ctx, e, dono);
+  if ((protegido || formacao === 'alvo') && ia.alvoId !== alvo?.id && ia.alvoId) pararMovimento(e);
+  if (protegido && (!alvo || chebyshev(e, protegido) > 5)) {
+    mudarModo(ia, 'patrulha', null, estado.tick);
+    seguirDono(estado, ctx, e, protegido, inv.modo !== 'caster');
+    return;
+  }
   if (guarda && (!alvo || chebyshev(celulaOcupada(dono), celulaOcupada(alvo)) > 2)) {
     mudarModo(ia, 'patrulha', null, estado.tick);
     seguirDono(estado, ctx, e, dono);
     return;
   }
   // O protetor não se afasta do dono além do raio dele.
-  const longeDemais = inv.comportamento === 'protetor' && dono !== undefined && chebyshev(celulaOcupada(e), celulaOcupada(dono)) > ctx.balance.invocacoes.raioProtetor;
+  const longeDemais = !protegido && formacao !== 'alvo' && inv.comportamento === 'protetor' && dono !== undefined && chebyshev(celulaOcupada(e), celulaOcupada(dono)) > ctx.balance.invocacoes.raioProtetor;
   if (!alvo || longeDemais) {
     mudarModo(ia, 'patrulha', null, estado.tick);
     seguirDono(estado, ctx, e, dono);
     return;
   }
   mudarModo(ia, 'perseguindo', alvo.id, estado.tick);
+  if (dono && mestre(dono) && posicionar(estado,ctx,e,alvo,protegido)) return;
   if (inv.necromancia && inv.modo === 'caster' && dono) {
     if (e.acao || estado.tick < ia.proximoAtaqueTick) return;
     const magia = escolherMagia(estado, ctx, e, dono, alvo, ia.ataquesFeitos);
@@ -215,6 +246,7 @@ function escolherMagia(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
   const origem = celulaOcupada(e), destino = celulaOcupada(alvo);
   const distancia = chebyshev(origem, destino);
   let melhor: { id: string; alcance: number; celula: boolean } | undefined;
+  let maior = -1;
   for (let i = 0; i < ids.length; i++) {
     const id = ids[(vez + i) % ids.length];
     if (!id || recargaRestante(estado, e.id, id)) continue;
@@ -223,8 +255,12 @@ function escolherMagia(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
     const alcance = h.tipoArea === 'ao_redor' ? h.raioArea : h.alcanceCelulas;
     const livre = h.politicaImpacto !== 'projetil' || tiroLivre(estado, ctx, origem, destino);
     const magia = { id, alcance: livre ? alcance : 0, celula: h.politicaAlvo === 'celula' };
-    if (distancia <= magia.alcance) return magia;
-    if (!melhor || magia.alcance > melhor.alcance) melhor = magia;
+    if (distancia <= magia.alcance) {
+      if (dono.formacaoHorda !== 'alvo') return magia;
+      const faixa = h.formulaDano && faixaDaFormula(h.formulaDano);
+      const peso = faixa ? faixa.min + faixa.max : 0;
+      if (peso > maior) { maior = peso; melhor = magia; }
+    } else if (maior < 0 && (!melhor || magia.alcance > melhor.alcance)) melhor = magia;
   }
   if (melhor || recargaRestante(estado, e.id, DISPARO_DA_HORDA)) return melhor;
   // A técnica original tem prioridade. Durante a recarga, não deixa o morto parado por vários segundos.

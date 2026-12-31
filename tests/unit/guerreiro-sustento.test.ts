@@ -33,9 +33,10 @@ describe('recuperação do guerreiro no ataque básico', () => {
   it('cura 5% do HP retirado depois da defesa e do escudo', () => {
     const c = cena(); c.a.defesa = 10; c.efeito('escudo', 20);
     c.bater();
-    expect(c.a.hp).toBe(930);
-    expect(c.j.hp).toBe(104);
-    expect(c.eventos.some((e) => e.t === 'efeitoResultado' && e.tipo === 'cura' && e.cura === 4)).toBe(true);
+    // Defesa 10 deixa (100 - 10) × 100 / 110, arredondado para 82. O escudo retém 20.
+    expect(c.a.hp).toBe(938);
+    expect(c.j.hp).toBe(103);
+    expect(c.eventos.some((e) => e.t === 'efeitoResultado' && e.tipo === 'cura' && e.cura === 3)).toBe(true);
   });
   it('não conta excesso letal e respeita o máximo de vida', () => {
     const c = cena(); c.a.hp = 10; c.bater(); expect(c.j.hp).toBe(101);

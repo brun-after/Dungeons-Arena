@@ -1,3 +1,4 @@
+import { gastarMana } from './mana';
 import { AJUSTES_DUPLAS, AJUSTES_VIAS } from '../progression/ajustes-vias';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, novoId, type EstadoJogo } from '../core/estado';
@@ -33,7 +34,7 @@ const amigos = ({ estado, ctx, e }: Uso, p: Ponto, r: number) => estado.entidade
   vivo(a) && perto(a, p, r) && podeAjudar(e, a, ctx.modo) && !podeFerir(e, a, ctx.modo));
 const inimigos = ({ estado, ctx, e }: Uso, p: Ponto, r: number) => estado.entidades.filter(a =>
   perto(a, p, r) && alvoOfensivoValido(estado, ctx, e, a) && tiroLivre(estado, ctx, p, celulaOcupada(a)));
-const servos = (u: Uso) => amigos(u, celulaOcupada(u.e), 8).filter(a => a.invocacao?.donoId === u.e.id)
+const servos = (u: Uso) => amigos(u, celulaOcupada(u.e), 8).filter(a => !a.invocacao?.copiaPostoDe && a.invocacao?.donoId === u.e.id)
   .sort((a, b) => b.hpMax - a.hpMax);
 function presa(u: Uso, raio = 6) {
   return inimigos(u, celulaOcupada(u.e), raio).sort((a, b) =>
@@ -440,11 +441,11 @@ export function defenderTecnica(u: Uso, agressor: Entidade, dano: number, bloque
     const taxa = 1 + Math.floor(a.nivel / 6);
     const disponivel = Math.min(a.mana, Math.max(40, Math.ceil(a.manaMax / 4)));
     const n = Math.min(Math.ceil(dano * 0.4), Math.floor(disponivel * taxa / 10));
-    a.mana -= Math.ceil(n * 10 / taxa);
+    gastarMana(a, Math.ceil(n * 10 / taxa));
     dano -= n;
     m.valor = Math.floor(Math.min(a.hpMax / 3, m.valor + n));
     if (a === e && dano >= e.hp && e.mana > 0 && tick >= (m.salvacao ?? 0)) {
-      e.mana = 0;
+      gastarMana(e, e.mana);
       m.salvacao = tick + ticksDe(90000);
       return e.hp - 1;
     }

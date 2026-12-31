@@ -2,6 +2,8 @@
 // encarnação, o toque fere e cura, o básico com ela cheia solta a Descarga (e enche a mana), e segurada ela estoura.
 import { describe, expect, it } from 'vitest';
 import { ELEMENTOS_ENCARNAVEIS, multiplicadorEncarnacao, processarEncarnacoes, protecaoEncarnacao, velocidadeEncarnacao } from '../../src/combat/encarnacao';
+import { gastarMana, pagarPulso } from '../../src/combat/mana';
+import { usarMovimento } from '../../src/combat/movimento-classe';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
 import { aoAgirComSobrecarga, descargaDe, descargaEntrePersonagens, estagioDaSobrecarga, processarSobrecarga, raioDaOnda, sobrecargaDe, valorDoToque } from '../../src/combat/sobrecarga';
 import { buscarEntidade, criarEstado } from '../../src/core/estado';
@@ -9,7 +11,7 @@ import { DT_MS } from '../../src/core/loop';
 import { simular, type EventoSimulacao } from '../../src/core/simulacao';
 import { ticksDe } from '../../src/core/tempo';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
-import type { Entidade } from '../../src/entities/entidade';
+import { clonarEntidade, type Entidade } from '../../src/entities/entidade';
 import { desenhoDaTransformacao, transformacaoDe } from '../../src/render/transformacao-elemental';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -38,7 +40,89 @@ const encarnado = (j: Entidade, el: NonNullable<Entidade['encarnacao']>, pct = 0
   j.sobrecarga = pct;
 };
 
+function janelaDoTotem(e: Entidade) {
+  e.movimentoClasse = { ativo: 'ancora_runica', cargas: {}, descargaBasicoAte: ticksDe(2500) };
+}
+
 describe('sobrecarga do Mago (D-225)', () => {
+  it('em voo multiplica o ganho da magia e do básico, inclusive após perder a velocidade extra', () => {
+    const { estado, j, boneco, eventos } = arena();
+    encarnado(j, 'fogo');
+    j.movimentoClasse = { ativo: 'voo_arcano', cargas: {}, modo: { id: 'voo_arcano', tipo: 'voo', desdeTick: 0, semBuff: true } };
+    for (const basico of [false, true]) aoAgirComSobrecarga(estado, ctx, j, hab('bola_de_fogo', j), basico, false, boneco, eventos);
+    expect(j.sobrecarga).toBe(1.5 * (S.ganhoMagiaPct + S.ganhoBasicoPct));
+  });
+
+  it('a Âncora só devolve a metade do que foi pago desde a colocação, incluindo pulsos e descontando o teto', () => {
+    const { estado, j, eventos } = arena();
+    const toque = () => { usarMovimento(estado, ctx, j, eventos, undefined, undefined, undefined, 1); };
+    j.mana = j.manaMax = 200;
+    gastarMana(j, 20);
+    toque();
+    gastarMana(j, 60);
+    expect(pagarPulso(ctx, j, hab('bola_de_fogo', j), 10)).toBe(true);
+    j.mana += 5;
+    j.px = j.x = 30;
+    toque();
+    expect(j.mana).toBe(115);
+    j.px = j.x = 6;
+    toque();
+    expect(j.mana).toBe(150);
+    expect(sobrecargaDe(j)).toBe(100);
+    expect(j.movimentoClasse?.descargaBasicoAte).toBe(estado.tick + ticksDe(2500));
+    expect(clonarEntidade(j).movimentoClasse?.descargaBasicoAte).toBe(estado.tick + ticksDe(2500));
+    expect(j.movimentoClasse?.ancora).toBeUndefined();
+    toque();
+    expect(j.mana).toBe(150);
+  });
+
+  it('o básico fora da janela preserva a barra e as magias custam 25% a mais até a onda em área', () => {
+    const { estado, j, boneco, eventos } = arena();
+    encarnado(j, 'fogo', 100);
+    j.sobrecargaCheiaTick = 0;
+    janelaDoTotem(j);
+    estado.tick = ticksDe(2500);
+    expect(aoAgirComSobrecarga(estado, ctx, j, hab('dardo_arcano', j), true, false, boneco, eventos)).toBe(false);
+    expect(sobrecargaDe(j)).toBe(100);
+    j.mana = 100;
+    expect(pagarPulso(ctx, j, hab('bola_de_fogo', j), 20)).toBe(true);
+    expect(j.mana).toBe(75);
+    estado.tick = ticksDe(S.instavelMs);
+    processarSobrecarga(estado, ctx, eventos);
+    expect(sobrecargaDe(j)).toBe(0);
+    expect(estado.fases ?? []).toHaveLength(0);
+  });
+
+  it('segundo voo solta uma única onda sem alvo, ganha uma duração completa e continua no ar', () => {
+    const { estado, j, eventos, de } = arena();
+    j.nivel = 100;
+    const voo = () => { usarMovimento(estado, ctx, j, eventos, undefined, undefined, undefined, 0); }
+    voo();
+    const m = obter(j.movimentoClasse?.modo);
+    const fim = obter(m.ateTick);
+    estado.tick = 4;
+    voo();
+    expect(m.ateTick).toBe(fim);
+    encarnado(j, 'raio', 100);
+    voo();
+    voo();
+    expect(j.movimentoClasse?.modo).toBe(m);
+    expect(m.ateTick).toBe(2 * fim);
+    expect(de('descargaElemental')).toEqual([expect.objectContaining({ raioOnda: S.ondaRaioMax + 1 })]);
+  });
+
+  it('Mana Zone em voo descarrega no centro escolhido, sem exigir alvo nem encerrar o voo', () => {
+    const { estado, j, eventos, de } = arena(10);
+    j.nivel = 60;
+    usarMovimento(estado, ctx, j, eventos, undefined, undefined, undefined, 0);
+    encarnado(j, 'gelo', 100);
+    usarMovimento(estado, ctx, j, eventos, undefined, undefined, { x: 8, y: 5 }, 2);
+    expect(j.movimentoClasse?.circulo).toMatchObject({ x: 8, y: 5, raio: 2.4 });
+    expect(j.movimentoClasse?.modo?.tipo).toBe('voo');
+    expect(de('descargaElemental')).toEqual([expect.objectContaining({ x: 8, y: 5, origemX: 8, origemY: 5, raioOnda: 2.4 })]);
+    expect(j.sobrecarga).toBe(0);
+  });
+
   it('cada elemento encarnável tem a sua Descarga interna, com o elemento certo', () => {
     for (const el of ELEMENTOS_ENCARNAVEIS) {
       const h = obter(ctx.conteudo.habilidades.get(descargaDe(el)), descargaDe(el));
@@ -123,7 +207,7 @@ describe('sobrecarga do Mago (D-225)', () => {
     expect(a.j.hp).toBe(inicial * 2 - 1);
   });
 
-  it.each([false, true])('a onda e o impacto curam sobre o dano efetivo (instável = %s)', instavel => {
+  it.each([false, true])('só a onda e os impactos que ocorrerem curam sobre o dano efetivo (instável = %s)', instavel => {
     const a = arena(4, 4);
     a.j.hp = 1;
     encarnado(a.j, 'gelo', 100);
@@ -132,7 +216,10 @@ describe('sobrecarga do Mago (D-225)', () => {
     if (instavel) {
       a.estado.tick = ticksDe(S.instavelMs);
       processarSobrecarga(a.estado, ctx, a.eventos);
-    } else aoAgirComSobrecarga(a.estado, ctx, a.j, hab('dardo_arcano', a.j), true, false, a.boneco, a.eventos);
+    } else {
+      janelaDoTotem(a.j);
+      aoAgirComSobrecarga(a.estado, ctx, a.j, hab('dardo_arcano', a.j), true, false, a.boneco, a.eventos);
+    }
     const onda = antes - a.boneco.hp;
     expect(onda).toBeGreaterThan(0);
     expect(a.j.hp).toBe(1 + Math.round(onda * .2));
@@ -140,7 +227,8 @@ describe('sobrecarga do Mago (D-225)', () => {
     const preparo = obter(ctx.conteudo.habilidades.get(descargaDe('gelo'))).conjuracaoMs;
     for (let i=0;i<=ticksDe(preparo)+1;i++) simular(a.estado,ctx,[],a.eventos,DT_MS);
     const impacto = depois - a.boneco.hp;
-    expect(impacto).toBeGreaterThan(0);
+    if (instavel) expect(impacto).toBe(0);
+    else expect(impacto).toBeGreaterThan(0);
     expect(a.j.hp).toBe(vida + Math.round(impacto * .2));
   });
 
@@ -148,6 +236,7 @@ describe('sobrecarga do Mago (D-225)', () => {
     const a = arena(4, 3);
     a.j.hp = 1;
     encarnado(a.j, 'gelo', 100);
+    janelaDoTotem(a.j);
     aoAgirComSobrecarga(a.estado, ctx, a.j, hab('dardo_arcano', a.j), true, false, a.boneco, a.eventos);
     const vida = a.j.hp;
     const preparo = obter(ctx.conteudo.habilidades.get(descargaDe('gelo'))).conjuracaoMs;
@@ -161,15 +250,17 @@ describe('sobrecarga do Mago (D-225)', () => {
     a.boneco.hp = 1;
     a.j.hp = 1;
     encarnado(a.j, 'gelo', 100);
+    janelaDoTotem(a.j);
     aoAgirComSobrecarga(a.estado, ctx, a.j, hab('dardo_arcano', a.j), true, false, a.boneco, a.eventos);
     expect(a.boneco.hp).toBe(0);
     expect(a.j.hp).toBe(1);
   });
 
-  it('cheia, o básico solta a Descarga no alvo, zera a sobrecarga e enche a mana', () => {
+  it('na janela da Âncora, o básico solta a Descarga no alvo, zera a sobrecarga e enche a mana', () => {
     const a = arena();
     encarnado(a.j, 'raio', 100);
     a.j.mana = 0;
+    janelaDoTotem(a.j);
     const desc = aoAgirComSobrecarga(a.estado, ctx, a.j, hab('bola_de_fogo', a.j), true, false, a.boneco, a.eventos);
     expect(desc).toBe(true);
     expect(sobrecargaDe(a.j)).toBe(0);
@@ -186,11 +277,12 @@ describe('sobrecarga do Mago (D-225)', () => {
 
   it('a onda da descarga fere em volta do Mago no instante, com o raio crescendo com o nível', () => {
     expect(raioDaOnda(ctx, { nivel: 1 })).toBe(S.ondaRaioBase);
-    expect(raioDaOnda(ctx, { nivel: 1 + S.ondaNiveisPorCelula })).toBe(S.ondaRaioBase + 1);
-    expect(raioDaOnda(ctx, { nivel: 100 })).toBe(S.ondaRaioMax);
+    expect(raioDaOnda(ctx, { nivel: 1 + S.ondaNiveisPorCelula })).toBe(S.ondaRaioBase);
+    expect(raioDaOnda(ctx, { nivel: 100 })).toBe(S.ondaRaioMax - 1);
     const a = arena(4);
     encarnado(a.j, 'fogo', 100);
     const hp = a.boneco.hp;
+    janelaDoTotem(a.j);
     aoAgirComSobrecarga(a.estado, ctx, a.j, hab('bola_de_fogo', a.j), true, false, a.boneco, a.eventos);
     expect(a.boneco.hp).toBeLessThan(hp);
   });

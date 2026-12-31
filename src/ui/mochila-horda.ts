@@ -1,3 +1,5 @@
+import { favoritas, PERFIS_HORDA } from '../combat/composicao-horda';
+import { aliadoProximo, FORMACOES, mestre, nomeFormacao } from '../combat/dominio-mortos';
 import { podePossuir } from '../combat/posse';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { noNivelDoNecromante } from '../combat/crescimento-necromante';
@@ -21,6 +23,9 @@ export function invocacoesDoDono(estado: EstadoJogo | undefined, j: Entidade) {
 
 function reservas(inv: DadosInvocacao, tick: number) {
   const partes = [];
+  if (inv.mudandoPara) partes.push(inv.mudandoPara === 'front' ? 'Assumindo Front' : 'Assumindo Caster');
+  else if ((inv.trocarApos ?? 0) > tick) partes.push('Troca em ' + duracaoLegivel(msDe((inv.trocarApos ?? 0)-tick)));
+  if (inv.funcaoFixa) partes.push('Função fixa');
   if (inv.extra) partes.push('Extra por ' + duracaoLegivel(msDe(inv.expiraTick - tick)));
   if (inv.ataquesRestantes !== undefined) partes.push(inv.ataquesRestantes === 1 ? '1 ataque' : `${inv.ataquesRestantes} ataques`);
   if (inv.resistenciaRestante !== undefined) partes.push('Resistência ' + String(Math.ceil(inv.resistenciaRestante)));
@@ -29,7 +34,7 @@ function reservas(inv: DadosInvocacao, tick: number) {
 
 export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimulacao, estado: EstadoJogo | undefined,
   emitir: (cmd: Comando) => void, fechar: () => void) {
-  const todas = invocacoesDoDono(estado, j).filter(e => e.invocacao?.comportamento !== 'escoltado');
+  const todas = invocacoesDoDono(estado, j).filter(e => !e.invocacao?.copiaPostoDe && e.invocacao?.comportamento !== 'escoltado');
   const mortos = todas.filter(e => e.invocacao?.necromancia && !e.invocacao.avatar);
   const casters = mortos.filter(e => e.invocacao?.modo === 'caster').length;
   const extras = mortos.filter(e => e.invocacao?.extra).length;
@@ -40,12 +45,51 @@ export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimula
   const limite = el('span', 'limite-horda', `${vagas} / ${limiteDeInvocacoes(ctx, j)}${extras ? ' +' + String(extras) : ''}`);
   topo.append(titulo, limite, el('span', '', `${mortos.length - casters} Front · ${casters} Caster`));
   const disparo = resolverHabilidade(ctx, DISPARO_DA_HORDA)?.nome ?? 'Toque funesto';
-  pai.append(topo, el('p', 'dica-horda', `Front usa ataques básicos. Caster lança magias com ${Math.round(noNivelDoNecromante(ctx.balance, ctx.balance.necromancia.caster.danoPct, j.nivel))}% do dano base e bônus de Inteligência. Entre recargas, usa ${disparo}. Quem chega entra na função que tem menos mortos.`));
+  const { front, caster } = ctx.balance.necromancia;
+  pai.append(topo, el('p', 'dica-horda',
+    `O círculo mostra só a vida. Front tem ${front.vidaPct - 100}% mais vida e ataca com ${front.danoPct}% da força. Caster tem ${100 - caster.vidaPct}% menos vida e lança magias com ${Math.round(noNivelDoNecromante(ctx.balance, caster.danoPct, j.nivel))}% do dano base e bônus de Inteligência. Entre recargas, usa ${disparo}. Sem uma composição ativa, quem chega assume a função menos numerosa.`));
 
+  const situacao = el('p', 'dica-horda');
+  if (mestre(j)) {
+    const tecla = teclaDaAcao('comandarHorda');
+    const perfis = el('div', 'perfis-horda');
+    PERFIS_HORDA.forEach((nome,indice) => {
+      const linha = el('div','perfil-horda');
+      const fronts = favoritas(j)[indice] ?? 3;
+      const aplicar = acao(nome, 'perfil-horda-' + String(indice), () => { emitir({t:'composicaoHorda',indice}); }, j.composicaoHorda === indice);
+      const numero = document.createElement('select');
+      numero.setAttribute('aria-label','Composição ' + nome);
+      numero.dataset.chave = 'ajustar-horda-' + String(indice);
+      for (let f=0; f<=6; f++) numero.add(new Option(String(f)+' Front · '+String(6-f)+' Caster',String(f),false,f===fronts));
+      numero.onchange = () => { emitir({t:'favoritaHorda',indice,fronts:Number(numero.value)}); }
+      linha.append(aplicar,numero);
+      perfis.append(linha);
+    });
+    pai.append(el('h4','','Composição da horda'), perfis, el('p','dica-horda',
+      (tecla ? 'Toque em '+tecla+' para alternar as três favoritas ou segure para abrir a roda. ' : '') +
+      'Na caveira, toque duas vezes para alternar ou segure e arraste para escolher. Solte no centro para cancelar. A proporção acompanha o tamanho da horda. A troca leva 0,6 s e cada morto pode mudar a cada 3 s. A troca individual sai da composição. Fixar impede trocas automáticas.'));
+    const tituloFormacao = el('h4', '', 'Formação da horda');
+    const opcoes = el('div', 'funcoes-horda formacoes-horda');
+    opcoes.setAttribute('role', 'group');
+    opcoes.setAttribute('aria-label', 'Formação da horda');
+    for (const modo of FORMACOES) {
+      const selecionada = (j.formacaoHorda ?? 'livre') === modo;
+      const botao = acao(nomeFormacao[modo], 'formacao-' + modo, () => {
+        if (!selecionada) emitir({ t: 'formacaoHorda', modo });
+      }, selecionada);
+      botao.setAttribute('aria-pressed', String(selecionada));
+      opcoes.append(botao);
+    }
+    pai.append(el('p','dica-horda','Fronts adjacentes interceptam golpes individuais ao proteger. Em lados opostos, reduzem a Defesa do alvo em 15% e os Casters causam mais 15% de dano nele. Após 2 s sem dano, o Caster ganha 20% de dano. Um acerto durante o preparo remove esse bônus e atrasa a magia em 0,3 s.'));
+    const teclaX = teclaDaAcao('movimento3') || 'o botão da Névoa';
+    pai.append(tituloFormacao, opcoes, situacao, el('p', 'dica-horda',
+      `Dois toques rápidos em ${teclaX} alternam as formações. Segure por 1 s para entrar ou sair da Névoa. Soltar mantém a forma. A ordem de proteção escolhe o aliado mais próximo em até 8 células. Sem aliado, a horda ataca livremente e o atalho pula essa opção. Só o meu alvo aguarda sua seleção.`),
+      el('p', 'dica-horda', 'Uma nova ordem pode ativar um bônus a cada 6 s. Livre acelera a horda em 40% por 2 s. Proteger faz os Fronts avançarem e, no modo aliado, provocarem por 1,5 s. Só o meu alvo acelera a próxima magia em 40%. Ganhe Domínio interceptando, salvando Casters, cercando, eliminando apoios sob foco, desviando de áreas e combinando golpes com os mortos até 70%, usando rituais, possuindo, esquivando com o Posto ou a Névoa e mudando a formação em combate. A nova ordem precisa ser cumprida. Abandono, distância e baixas seguidas enfraquecem o dano e a cura do vínculo.'));
+  }
   if (todas.length) {
     const tecla = teclaDaAcao('movimento1') || 'o primeiro botão';
     const voltar = teclaDaAcao('movimento2') || 'o segundo botão';
-    pai.append(el('p', 'dica-horda', `Toque duas vezes em ${tecla} para possuir o alvo da Troca de Corpo. Durante a posse, ${tecla} alterna entre invocações e ${voltar} volta ao corpo. A invocação recolhe ouro e itens para você. Seu corpo a segue e só usa ataques básicos.`));
+    pai.append(el('p', 'dica-horda', `Toque duas vezes em ${tecla} para possuir o alvo da Troca de Corpo. Durante a posse, ${tecla} alterna entre invocações e ${voltar} volta ao corpo. A invocação recolhe ouro e itens para você. Seu corpo a segue, só usa ataques básicos e recebe 20% menos dano. Inimigos que enfrentam suas invocações podem perceber quem as controla e mirar você. Quanto maior o nível do inimigo, mais rápida e provável é a descoberta.`));
   }
 
   const lista = el('ol', 'lista-horda');
@@ -70,9 +114,19 @@ export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimula
     funcoes.setAttribute('role', 'group');
     funcoes.setAttribute('aria-label', `${i + 1} · ${morto.nome}`);
     if (daHorda) for (const [modo, texto] of [['front', 'Front'], ['caster', 'Caster']] as const) {
-      funcoes.append(acao(texto, `horda-${morto.id}-${modo}`, () => {
+      const mudar = acao(texto, `horda-${morto.id}-${modo}`, () => {
         if (ativo !== modo) emitir({ t: 'modoInvocacao', alvo: morto.id, modo });
-      }, ativo === modo));
+      }, ativo === modo);
+      mudar.disabled = !!morto.invocacao?.mudandoPara || (morto.invocacao?.trocarApos ?? 0) > (estado?.tick ?? 0);
+      funcoes.append(mudar);
+    }
+    if (daHorda) {
+      const fixa = !!morto.invocacao?.funcaoFixa;
+      const fixar = acao(fixa ? 'Liberar função' : 'Fixar função', 'fixar-' + morto.id,
+        () => { emitir({t:'fixarMorto',alvo:morto.id,fixa:!fixa}); });
+      fixar.setAttribute('role','switch');
+      fixar.setAttribute('aria-checked',String(fixa));
+      funcoes.append(fixar);
     }
     if (possuida || (estado && podePossuir(estado, j, morto))) {
       funcoes.append(acao(possuida ? 'Voltar ao corpo' : 'Possuir', 'posse-' + morto.id, () => {
@@ -94,6 +148,14 @@ export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimula
   // O relógio e as reservas mudam durante o combate sem substituir os botões sob o dedo ou o foco.
   const atualizar = (atual: EstadoJogo | undefined) => {
     if (!atual) return;
+    const dono = atual.entidades.find(e => e.id === j.id);
+    if (dono && mestre(dono)) {
+      const alvo = dono.formacaoHorda === 'aliado' ? aliadoProximo(atual, ctx, dono) : undefined;
+      const texto = 'Domínio ' + String(dono.dominioMortos?.pontos ?? 50) + '% · ' +
+        (dono.formacaoHorda === 'aliado' ? (alvo ? 'Protegendo ' + alvo.nome : 'Ataque livre até um aliado se aproximar') : nomeFormacao[dono.formacaoHorda ?? 'livre']) +
+        ((dono.dominioMortos?.especialEm ?? 0) > atual.tick ? ' · Bônus em ' + duracaoLegivel(msDe((dono.dominioMortos?.especialEm ?? 0)-atual.tick)) : ' · Bônus disponível');
+      if (situacao.textContent !== texto) situacao.textContent = texto;
+    }
     for (const e of atual.entidades) {
       const campo = valores.get(e.id);
       if (!campo || !e.invocacao) continue;

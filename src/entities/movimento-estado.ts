@@ -12,6 +12,7 @@ export interface ModoDeMovimento {
   ateTick?: number;
   /** O Acelerar já dobrou o tempo restante deste Voo Arcano. */
   vooEstendido?: boolean;
+  duracaoVoo?: number;
   x?: number;
   y?: number;
   rumoX?: number;
@@ -84,8 +85,11 @@ export interface EstadoMovimento {
   cargas: Record<string, number[]>;
   modo?: ModoDeMovimento;
   /** A Âncora Rúnica do Mago: o totem no ponto de volta, até `ateTick`; `raio` é o alcance para voltar (D-168). */
-  ancora?: { x: number; y: number; ateTick: number; raio: number };
-  /** Marco 40 (14/11/2026, D-168): o círculo do Acelerar (o Mago), com a ponta quando é elemental. */
+  ancora?: { x: number; y: number; ateTick: number; raio: number; manaGasta?: number };
+  /** Limite da descarga pelo básico após o retorno ao totem. */
+  descargaBasicoAte?: number;
+  marcasTravessia?: { alvoId: string; ateTick: number }[];
+  /** Marco 40 (14/11/2026, D-168): a Mana Zone do Mago, com a ponta quando é elemental. */
   circulo?: { x: number; y: number; raio: number; pct: number; desdeTick: number; ateTick: number; ponta?: PontaElemental };
   /** D-170: o tick do último Salto para Trás (a armadilha sob o Arqueiro não dispara se ele saltou a tempo). */
   recuoTick?: number;
@@ -95,4 +99,23 @@ export interface EstadoMovimento {
   linha?: LinhaEncantada;
   /** D-168: o tiro solto no balanço da corda leva a ponta até sair, mesmo que o balanço acabe antes. */
   tiroElemental?: { ponta: PontaElemental; ateTick: number };
+}
+
+/** Mantém também os prazos escalares usados pela previsão no cliente. */
+export function clonarMovimento(m: EstadoMovimento): EstadoMovimento {
+  const copia = {
+    ...m,
+    cargas: Object.fromEntries(Object.entries(m.cargas).map(([k, v]) => [k, [...v]])),
+  };
+  if (m.modo) copia.modo = {
+    ...m.modo,
+    ...(m.modo.prolongar && { prolongar: { ...m.modo.prolongar } }),
+    ...(m.modo.atingidos && { atingidos: [...m.modo.atingidos] }),
+  };
+  if (m.marcasTravessia) copia.marcasTravessia = m.marcasTravessia.map(marca => ({ ...marca }));
+  if (m.ancora) copia.ancora = { ...m.ancora };
+  if (m.circulo) copia.circulo = { ...m.circulo };
+  if (m.linha) copia.linha = { ...m.linha };
+  if (m.tiroElemental) copia.tiroElemental = { ...m.tiroElemental };
+  return copia;
 }

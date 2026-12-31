@@ -3,6 +3,7 @@ import { lootPctEm } from '../modos/regras-por-zona';
 import { recompensaDaNoite } from '../mundo/noite';
 import { habilidadesDoNivel } from '../entities/fabrica';
 import { funcoes, notasTaticas } from './taticas-monstruario';
+import { defesaDaCriatura, dicaPenetracao } from './defesa';
 import { descreverHabilidade } from './descrever';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { especieDoMonstruario, segredosDaEspecie } from '../combat/segredos-especie';
@@ -77,11 +78,12 @@ function segredos(preset: PresetInimigo, ctx: ContextoSimulacao) {
 }
 
 /** A ficha e o loot da criatura vista (números do conteúdo e do modo do lugar). */
-function fichaDaCriatura(preset: PresetInimigo, ctx: ContextoSimulacao, j:Entidade): HTMLElement[] {
+function fichaDaCriatura(preset: PresetInimigo, ctx: ContextoSimulacao, j: Entidade, nivel: number): HTMLElement[] {
   const linha = (texto: string) => el('span', 'linha-diario ficha-monstro', texto);
   const chefe = preset.arquetipo === 'boss';
   const loot = lootDaCriatura(ctx, preset);
-  const linhas = [linha(t('monstro.ficha', { hp: preset.hpBase, xp: preset.xp }))];
+  const linhas = [linha(t('monstro.ficha', { hp: preset.hpBase, xp: preset.xp })),
+    linha(defesaDaCriatura(ctx,preset.defesa,nivel,chefe))];
   if (loot.elemento) linhas.push(linha(t('monstro.elemento', { elemento: nomeDoElemento(loot.elemento) })));
   linhas.push(segredos(preset, ctx));
   if (preset.id.startsWith('sino_')) return linhas;
@@ -125,6 +127,7 @@ function tecnicas(p: PresetInimigo, nivel: number, j: Entidade, ctx: ContextoSim
   bloco.append(el('strong', '', nivel ? p.nome + ' · visto até o nível ' + String(nivel) : 'Golpes básicos · aviste novamente para registrar o nível'));
   const { sinais, respostas } = notasTaticas(p, nivel, caiu);
   if (sinais.length) {
+    if (nivel > 20 && caiu) respostas.push(dicaPenetracao(ctx, j.bolsa?.classeId));
     const taticas = el('details', 'taticas-monstro');
     taticas.append(el('summary', '', 'Táticas de combate · Nv. ' + String(nivel)));
     for (const texto of sinais) taticas.append(el('p', 'linha-diario', texto));
@@ -167,8 +170,9 @@ function pagina(preset: PresetInimigo, j: Entidade, vistas: ReadonlySet<string>,
   if (forma !== preset) titulo.append(' · ' + preset.nome);
   if (forma.arquetipo === 'boss') titulo.append(' ', el('span', 'marca-chefe', t('monstro.chefe')));
   if (forma.apoio) titulo.append(' · ' + funcoes[forma.apoio]);
-  textos.append(titulo, ...fichaDaCriatura(forma, ctx,j));
   const registro = j.bolsa?.encontros?.[preset.id];
+  const visto = foco?.nivel ?? (forma === preset ? registro?.nivel : registro?.general) ?? 0;
+  textos.append(titulo, ...fichaDaCriatura(forma, ctx, j, visto));
   textos.append(el('span', 'linha-diario mortes-especie', 'Mortes causadas por esta espécie · ' + (registro ? String(registro.mortes) : 'Sem registro')));
   const nivel = Math.max(registro?.nivel ?? 0, forma === preset ? foco?.nivel ?? 0 : 0);
   const grau = Math.max(registro?.general ?? 0, forma !== preset ? foco?.nivel ?? 0 : 0);
@@ -193,6 +197,7 @@ function pagina(preset: PresetInimigo, j: Entidade, vistas: ReadonlySet<string>,
       const bloco = el('details', 'general-monstro');
       bloco.append(el('summary', undefined, general.nome),
         tecnica(t('monstro.atributosGeneral', { hp: forma.hpBase, xp: forma.xp })),
+        tecnica(defesaDaCriatura(ctx,forma.defesa,grau,true)),
         tecnica(t('monstro.guarda', { lista: [...locais].join(' · ') })));
       textos.append(bloco);
     }

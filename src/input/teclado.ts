@@ -38,6 +38,7 @@ export interface OpcoesTeclado {
   aoAtacar?: () => void;
   /** Abre a Horda do Necromante ou dispensa as invocações das demais classes. */
   aoDispensar?: () => void;
+  aoComandarHorda?: () => undefined | ((cancelar?: boolean) => void);
   /** D-172: o movimento do botão (0 o principal; 1 e 2 os outros), no rumo das teclas. */
   aoMovimento?: (rumo: Rumo, botao: number) => undefined | (() => void);
   /** Com um modal aberto, as teclas não chegam ao jogo (marco 6). */
@@ -106,6 +107,10 @@ export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
     mochila: opcoes.aoMochila,
     pocoes: opcoes.aoPocoes,
     dispensar: opcoes.aoDispensar,
+    comandarHorda: opcoes.aoComandarHorda && ((codigo) => {
+      const soltar = opcoes.aoComandarHorda?.();
+      if (soltar) aoSoltarAtalho.set(codigo, soltar);
+    }),
     centralizar: opcoes.aoCentralizar,
     pausar: opcoes.aoCancelar,
   };

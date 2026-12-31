@@ -55,6 +55,9 @@ export interface EstadoQueViaja {
   encarnacaoDuplaAteTick?: number;
   /** Marco 62 (D-225): a sobrecarga do Mago viaja com a encarnação (a cheia recomeça a contar na chegada). */
   sobrecarga?: number;
+  favoritasHorda?: readonly number[];
+  composicaoHorda?: number;
+  formacaoHorda?: Entidade['formacaoHorda'];
   armas?: EstadoArmas;
   refugio: boolean;
   /** D-218: o filtro de loot do jogador. */
@@ -142,6 +145,9 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
     ...(e.encarnacaoUltimoTick !== undefined && { encarnacaoUltimoTick: relativo(e.encarnacaoUltimoTick, base) }),
     ...(e.encarnacaoDupla !== undefined && { encarnacaoDupla: e.encarnacaoDupla }),
     ...(e.encarnacaoDuplaAteTick !== undefined && { encarnacaoDuplaAteTick: relativo(e.encarnacaoDuplaAteTick, base) }),
+    ...(e.favoritasHorda && { favoritasHorda: [...e.favoritasHorda] }),
+    ...(e.composicaoHorda !== undefined && { composicaoHorda: e.composicaoHorda }),
+    ...(e.formacaoHorda && { formacaoHorda: e.formacaoHorda }),
     ...(e.sobrecarga !== undefined && { sobrecarga: e.sobrecarga }),
     ...(e.armas && { armas: deslocarArmas(e.armas, base, true) }),
     refugio: e.refugio,
@@ -201,6 +207,9 @@ export function aplicarBagagem(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 
   if (b.encarnacaoUltimoTick !== undefined) e.encarnacaoUltimoTick = absoluto(b.encarnacaoUltimoTick, base);
   if (b.encarnacaoDupla !== undefined) e.encarnacaoDupla = b.encarnacaoDupla;
   if (b.encarnacaoDuplaAteTick !== undefined) e.encarnacaoDuplaAteTick = absoluto(b.encarnacaoDuplaAteTick, base);
+  if (b.favoritasHorda) e.favoritasHorda = [...b.favoritasHorda];
+  if (b.composicaoHorda !== undefined) e.composicaoHorda = b.composicaoHorda;
+  if (b.formacaoHorda) e.formacaoHorda = b.formacaoHorda;
   if (b.sobrecarga !== undefined) {
     e.sobrecarga = b.sobrecarga;
     e.sobrecargaCheiaTick = b.sobrecarga >= 100 ? base : null;

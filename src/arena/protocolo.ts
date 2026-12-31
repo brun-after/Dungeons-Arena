@@ -1,3 +1,4 @@
+import { ehFormacao } from '../combat/dominio-mortos';
 import oficios from '../data/profissoes.json';
 // Protocolo da arena (§3.3, §3.6): mensagens tipadas entre cliente e sala, e a validação de tudo
 // o que chega do cliente. Estado recebido de cliente nunca é confiado: o servidor deriva o jogador
@@ -248,6 +249,16 @@ export function lerComando(v: unknown): Comando | null {
       return v.alvo === null || id(v.alvo) ? { t: 'possuir', alvo: v.alvo } : null;
     case 'viajarNasTrevas':
       return id(v.alvo) ? { t: 'viajarNasTrevas', alvo: v.alvo } : null;
+    case 'composicaoHorda':
+      return v.indice === 'alternar' || (inteiro(v.indice) && v.indice >= 0 && v.indice < 4)
+        ? { t: 'composicaoHorda', indice: v.indice } : null;
+    case 'favoritaHorda':
+      return inteiro(v.indice) && v.indice >= 0 && v.indice < 4 && inteiro(v.fronts) && v.fronts >= 0 && v.fronts <= 6
+        ? { t: 'favoritaHorda', indice: v.indice, fronts: v.fronts } : null;
+    case 'fixarMorto':
+      return id(v.alvo) && typeof v.fixa === 'boolean' ? { t: 'fixarMorto', alvo: v.alvo, fixa: v.fixa } : null;
+    case 'formacaoHorda':
+      return v.modo === 'alternar' || ehFormacao(v.modo) ? { t: 'formacaoHorda', modo: v.modo } : null;
     case 'modoInvocacao':
       return id(v.alvo) && (v.modo === 'front' || v.modo === 'caster')
         ? { t: 'modoInvocacao', alvo: v.alvo, modo: v.modo } : null;

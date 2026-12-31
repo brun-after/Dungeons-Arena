@@ -189,12 +189,13 @@ export function orbitarNoCirculo(e: Entidade, ctx: ContextoSimulacao, tick: numb
   return { dx: dx / n, dy: dy / n };
 }
 
-/** Os círculos do Acelerar: quem está dentro (inimigo também) corre; no marco, o elemento a cada tanto. */
+/** Mana Zone inclui inimigos. Zonas sobrepostas regeneram uma vez por pulso. */
 export function processarCirculos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   const b = ctx.balance.movimentoClasse.acelerar;
   const tick = estado.tick;
   const pulso = tick % Math.max(1, ticksDe(b.pulsoMs)) === 0;
   const elemento = tick % Math.max(1, ticksDe(b.elementoMs)) === 0;
+  let recuperados: Set<Entidade> | undefined;
   if (!pulso && !elemento) return;
   for (const dono of estado.entidades) {
     const linha = dono.movimentoClasse?.linha;
@@ -209,7 +210,14 @@ export function processarCirculos(estado: EstadoJogo, ctx: ContextoSimulacao, sa
     if (!circuloFormado(dono, ctx, tick)) continue;
     for (const o of estado.entidades) {
       if (!vivo(o) || Math.hypot(o.px - c.x, o.py - c.y) > c.raio + 0.5) continue;
-      if (pulso) aplicarEfeito(estado, ctx, o, construirEfeito('acelerado', { pct: c.pct, duracaoMs: b.pulsoMs + 60 }), { id: dono.id, x: c.x, y: c.y }, null, saida, false);
+      if (pulso && o.mana < o.manaMax && !recuperados?.has(o)) {
+        (recuperados ??= new Set()).add(o);
+        const pct = c.pct + (o.movimentoClasse?.modo?.tipo === 'voo' ? 1.5 : 0);
+        // Acumula frações para não arredondar os dois pulsos para o mesmo ganho.
+        const bruto = (o.fracaoManaZona ?? 0) + Math.round(o.manaMax * pct * 2 * b.pulsoMs);
+        o.mana = Math.min(o.manaMax, o.mana + Math.floor(bruto / 200000));
+        o.fracaoManaZona = o.mana === o.manaMax ? 0 : bruto % 200000;
+      }
       if (elemento && c.ponta) tocarPonta(estado, ctx, dono, o, c.ponta, saida, Math.max(1, Math.round(dono.nivel * b.curaPorNivel)));
     }
   }
@@ -232,7 +240,7 @@ const cabeAli = (ctx: ContextoSimulacao, x: number, y: number) => passavel(ctx.f
 
 /** Os servos do Necromante que entram na névoa: todos os dele (fora os do posto e o companheiro). */
 export function servosDaNevoa(estado: EstadoJogo, dono: Entidade): Entidade[] {
-  return estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === dono.id && !s.invocacao.posto && s.invocacao.comportamento !== 'isca' && s.invocacao.comportamento !== 'torre');
+  return estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === dono.id && !s.invocacao.posto && !s.invocacao.copiaPostoDe && s.invocacao.comportamento !== 'isca' && s.invocacao.comportamento !== 'torre');
 }
 
 /**

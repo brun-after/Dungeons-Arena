@@ -1,3 +1,5 @@
+import { lerLinha, flanquear } from './tatica-horda';
+import { avisarMestre } from '../combat/dominio-mortos';
 // Inteligência artificial (§2.6) — etapa 2 do tick, só na simulação (no servidor, na arena).
 // Três estados contínuos: patrulha -> hesitação -> perseguição. A IA age pelas mesmas funções
 // internas que os comandos usam (iniciarAcao, planejarCaminho), nunca por atalho (D-025).
@@ -296,6 +298,10 @@ function reagirAoEstado(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
 function voltarAPatrulhar(estado: EstadoJogo, e: Entidade, ia: EstadoIa): void {
   mudarModo(ia, 'patrulha', estado.tick);
   ia.alvoId = null;
+  delete ia.enganoAte;
+  delete ia.alertaDoBando;
+  delete ia.observandoDono;
+  delete ia.perceberDonoTick;
   if (ia.focoAte) ia.focoAte = 0;
   if (ia.lembrarAte) ia.lembrarAte = 0;
   ia.falhasCaminho = 0;
@@ -304,12 +310,76 @@ function voltarAPatrulhar(estado: EstadoJogo, e: Entidade, ia: EstadoIa): void {
   pararMovimento(e);
 }
 
+/** Cada inimigo precisa observar os lacaios. Trocar entre servos do mesmo dono preserva a leitura. */
+export function leituraDoComando(nivel: number) {
+  const progresso = Math.min(1, Math.max(0, (nivel - 1) / 99));
+  return { intervalo: ticksDe(4000 - 3000 * progresso), chance: 0.15 + 0.7 * progresso };
+}
+
+function perceberComando(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, alvo: Entidade): Entidade | null {
+  const id = ia.observandoDono;
+  const t = estado.tick;
+  if (!id || id !== alvo.invocacao?.donoId) return null;
+  const quando = ia.perceberDonoTick ?? Infinity;
+  if (t < quando - ticksDe(700)) return null;
+  const dono = buscarEntidade(estado, id);
+  if (!dono || dono.posseId || dono.movimentoClasse?.modo?.tipo === 'nevoa' || !alvoDaIa(estado, ctx, e, dono)
+    || chebyshev(e, dono) > ctx.balance.ia.perseguicaoMaxCelulas || !tiroLivre(estado, ctx, celulaOcupada(e), celulaOcupada(dono), e)) {
+    ia.perceberDonoTick = t + leituraDoComando(e.nivel).intervalo;
+    return null;
+  }
+  if (t < quando) {
+    avisarMestre(dono, t, quando);
+    return null;
+  }
+  if (e.acao || (ia.focoAte ?? 0) > t || e.efeitos.some(f => f.tipo === 'desafiado' && f.ateTick > t)) return null;
+  const regra = leituraDoComando(e.nivel);
+  ia.perceberDonoTick = t + regra.intervalo;
+  const avisado = (ia.alertaDoBando ?? 0) > t;
+  const isolado = e.nivel >= 61 && !estado.entidades.some(a => a.invocacao?.donoId === dono.id &&
+    a.invocacao.necromancia && !a.invocacao.copiaPostoDe && vivo(a) && chebyshev(a,dono) <= 3);
+  if (!avisado && aleatorio(ia.rng) >= regra.chance * (isolado ? 1.4 : 1)) return null;
+  if (!avisado && e.nivel >= 41) {
+    // Um aliado móvel contorna a frente. Os demais continuam segurando os mortos.
+    const batedor = estado.entidades.find(a => {
+      if (a === e || a.equipe !== e.equipe || a.nivel < 41 || !a.ia?.alvoId || a.acao || a.invocacao || !vivo(a)
+        || a.arquetipo === 'boss' || ctx.conteudo.presets.get(a.preset)?.apoio || chebyshev(e,a) > 6
+        || (a.ia.focoAte ?? 0) > t || a.efeitos.some(f => f.tipo === 'desafiado' && f.ateTick > t)) return false;
+      const servo = buscarEntidade(estado, a.ia.alvoId)?.invocacao;
+      return servo?.donoId === dono.id && !servo.copiaPostoDe && alvoDaIa(estado, ctx, a, dono);
+    });
+    if (batedor?.ia) {
+      batedor.ia.alertaDoBando = t + ticksDe(3000);
+      batedor.ia.perceberDonoTick = t + ticksDe(750);
+      avisarMestre(dono, t, batedor.ia.perceberDonoTick);
+    }
+  }
+  if (e.nivel >= 41) ia.desvioHordaAte = t + ticksDe(1400);
+  ia.focoAte = t + ticksDe(2100);
+  return dono;
+}
+
 export function comecarPerseguicao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, alvoId: string, saida: EventoSimulacao[]): void {
   // Ajuste de 15/10/2026: quem já foi perseguido volta a ser perseguido sem hesitar.
   if (!ia.detectados.includes(alvoId)) ia.detectados.push(alvoId);
   ia.foraDaZonaTicks = 0;
   mudarModo(ia, 'perseguindo', estado.tick);
+  if (alvoId !== ia.alvoId) {
+    delete ia.enganoAte;
+    if (alvoId !== ia.observandoDono) delete ia.alertaDoBando;
+  }
   ia.alvoId = alvoId;
+  const inv = !e.invocacao && buscarEntidade(estado, alvoId)?.invocacao;
+  const dono = inv && !inv.copiaPostoDe && buscarEntidade(estado, inv.donoId);
+  if (dono && (dono.bolsa?.classeId ?? dono.classeId) === 'necromante') {
+    if (ia.observandoDono !== dono.id) {
+      ia.observandoDono = dono.id;
+      ia.perceberDonoTick = estado.tick + leituraDoComando(e.nivel).intervalo;
+    }
+  } else {
+    delete ia.observandoDono;
+    delete ia.perceberDonoTick;
+  }
   ia.falhasCaminho = 0;
   ia.alvoCacheX = -1;
   ia.alvoCacheY = -1;
@@ -469,6 +539,17 @@ function perseguir(
 ): void {
   const regras = ctx.balance.ia;
   const alvo = ia.alvoId ? buscarEntidade(estado, ia.alvoId) : undefined;
+  if (ia.enganoAte !== undefined && (estado.tick >= ia.enganoAte || !alvo || !vivo(alvo))) {
+    delete ia.enganoAte;
+    const mestre = alvo?.invocacao?.copiaPostoDe ? buscarEntidade(estado, alvo.invocacao.donoId) : undefined;
+    if (mestre && !mestre.posseId && mestre.movimentoClasse?.modo?.tipo !== 'nevoa' && alvoDaIa(estado, ctx, e, mestre)
+      && tiroLivre(estado, ctx, celulaOcupada(e), celulaOcupada(mestre), e)) {
+      comecarPerseguicao(estado, ctx, e, ia, mestre.id, saida);
+      return;
+    }
+    voltarAPatrulhar(estado, e, ia);
+    return;
+  }
   // D-170: quem já perseguia o camuflado (D-251: hoje, só pela poção) segue atrás dele, mas não consegue atacá-lo (a camuflagem só impede
   // que novos inimigos o vejam).
   const escondido = !!alvo && vivo(alvo) && emCamuflagem(alvo) && podeFerir(e, alvo, ctx.modo);
@@ -493,6 +574,11 @@ function perseguir(
     }
   }
 
+  const controlador = !escondido && (perceberComando(estado, ctx, e, ia, alvo) ?? lerLinha(estado,ctx,e,ia,alvo));
+  if (controlador) {
+    comecarPerseguicao(estado, ctx, e, ia, controlador.id, saida);
+    return;
+  }
   if (!escondido && estado.tick === ia.modoDesdeTick + 1) fecharLinha(estado,ctx,e,alvo);
   if (preset.apoio && !escondido && (alvo.bolsa || alvo.invocacao)
     && tentarApoio(estado, ctx, e, ia, preset.apoio, alvo, saida)) return;
@@ -507,7 +593,7 @@ function perseguir(
   const perfil = repetiu || alerta
     ? { ...perfilBase, esquivaAvisoPct: Math.min(95, perfilBase.esquivaAvisoPct + alerta + (repetiu ? 30 : 0)) } : perfilBase;
   const fixo = experiente && e.efeitos.some(f => f.tipo === 'desafiado' && f.ateTick > estado.tick);
-  const prioridade = experiente ? avaliarFormacao(estado, ctx, e, ia, alvo) : null;
+  const prioridade = experiente && !ia.enganoAte && (ia.alertaDoBando ?? 0) <= estado.tick ? avaliarFormacao(estado, ctx, e, ia, alvo) : null;
   const maisFerido = prioridade ?? (!fixo && perfil.focoFracoPct > 0 && (ia.focoAte ?? 0) <= estado.tick ? alvoMaisFerido(estado, ctx, e, alvo, preset.deteccao, perfil) : null);
   if (maisFerido) {
     comecarPerseguicao(estado, ctx, e, ia, maisFerido.id, saida);
@@ -648,6 +734,17 @@ function marcarCaca(estado: EstadoJogo, e: Entidade, ia: EstadoIa, alvo: Entidad
 
 function aproximar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, celulaAlvo: Celula, saida: EventoSimulacao[], perfil: PerfilIa): void {
   const regras = ctx.balance.ia;
+  celulaAlvo = flanquear(estado,ctx,e,ia,celulaAlvo);
+  if ((ia.alertaDoBando ?? 0) > estado.tick && e.nivel >= 61 && chebyshev(e, celulaAlvo) >= 4 && ia.alvoId) {
+    const d = buscarEntidade(estado, ia.alvoId);
+    if (d?.bolsa && d.dominioMortos) {
+      const rota = d.caminho[0] ?? celulaAlvo;
+      const lado = e.x < rota.x ? -1 : 1;
+      const corte = { x: rota.x + (Math.abs(rota.x - e.x) < Math.abs(rota.y - e.y) ? lado : 0),
+        y: rota.y + (Math.abs(rota.x - e.x) >= Math.abs(rota.y - e.y) ? (e.y < rota.y ? -1 : 1) : 0) };
+      if (celulaLivre(e, corte.x, corte.y, estado, ctx)) celulaAlvo = corte;
+    }
+  }
   const proxima = e.waypoints[0] ?? e.caminho[0];
   const bloqueado = proxima !== undefined && !emPasso(e) && !celulaLivre(e, proxima.x, proxima.y, estado, ctx);
   const semCaminho = !proxima;

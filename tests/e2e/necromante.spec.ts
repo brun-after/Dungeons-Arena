@@ -95,7 +95,15 @@ test('Horda abre no L e no toque, troca a função individual e exige dispensa e
   await expect(contador).toContainText('3/6', { timeout: 30_000 });
   await page.keyboard.press('KeyL');
   const painel = page.locator('dialog.mochila[data-pagina=horda][open]');
-  const grupos = painel.getByRole('group');
+  await expect(painel).toContainText('O círculo mostra só a vida.');
+  await expect(painel).toContainText('Front tem 30% mais vida e ataca com 50% da força.');
+  await expect(painel).toContainText('Caster tem 30% menos vida');
+  const formacoes = painel.getByRole('group', { name: 'Formação da horda' });
+  await expect(formacoes.getByRole('button')).toHaveCount(4);
+  await formacoes.getByRole('button', { name: 'Proteger aliado' }).click();
+  await expect(formacoes.getByRole('button', { name: 'Proteger aliado' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(painel).toContainText(/Domínio 50% · (Protegendo Mago|Ataque livre até um aliado se aproximar)/);
+  const grupos = painel.locator('.lista-horda [role="group"]');
   await expect(grupos).toHaveCount(3);
   const selecionadas = grupos.locator('[aria-pressed=true]');
   const antes = await selecionadas.allTextContents();
@@ -193,7 +201,7 @@ test('Posto dos Mortos permite a troca imediata pelo botão sem pedir uma nova m
   await expect(posto).not.toHaveAttribute('data-mirando', 'true');
 });
 
-test('a simulação continua após ativar a Forma de Névoa com servos', async ({ page }) => {
+test('X curto, duplo e mantido separam formação e Forma de Névoa com servos', async ({ page, hasTouch }) => {
   const erros: string[] = [];
   page.on('pageerror', erro => erros.push(erro.message));
   await page.goto('/');
@@ -202,10 +210,107 @@ test('a simulação continua após ativar a Forma de Névoa com servos', async (
   await page.goto('/?jogo=campanha&slot=1&diag=1');
   const botao = page.getByTestId('movimento-classe-2');
   await expect(botao).toHaveAttribute('title', /Forma de Névoa/, { timeout: 30000 });
-  await botao.click();
+  const tocar = async () => { if (hasTouch) await botao.tap(); else await page.keyboard.press('KeyX'); };
+  await tocar();
+  await expect(botao).toHaveAttribute('aria-pressed', 'false');
+  await page.waitForTimeout(350);
+  // Os dois toques precisam cair na mesma janela ainda que um quadro de WebGL demore mais de 300 ms.
+  await botao.evaluate((b, touch) => {
+    for (let i = 0; i < 2; i++) {
+      if (touch) {
+        const init = { pointerType: 'touch', pointerId: i + 1, bubbles: true, cancelable: true };
+        b.dispatchEvent(new PointerEvent('pointerdown', init));
+        b.dispatchEvent(new PointerEvent('pointerup', init));
+      } else {
+        const init = { code: 'KeyX', key: 'x', bubbles: true, cancelable: true };
+        window.dispatchEvent(new KeyboardEvent('keydown', init));
+        window.dispatchEvent(new KeyboardEvent('keyup', init));
+      }
+    }
+  }, hasTouch);
+  await expect(page.locator('.barra.classe[data-tipo=dominio]')).toHaveAttribute('data-valor', /Defesa/);
+  await expect(botao).toHaveAttribute('aria-pressed', 'false');
+  if (hasTouch) {
+    const ponto = await botao.boundingBox();
+    if (!ponto) throw Error('Névoa não está visível');
+    const cdp = await page.context().newCDPSession(page);
+    const touchPoints = [{ x:ponto.x + ponto.width / 2, y:ponto.y + ponto.height / 2 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+    await page.waitForTimeout(1100);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  } else {
+    await page.keyboard.down('KeyX');
+    await page.waitForTimeout(1100);
+    await page.keyboard.up('KeyX');
+  }
   await expect(botao).toHaveAttribute('aria-pressed', 'true');
   const tick = () => page.locator('#diag').getAttribute('data-tick').then(Number);
   const inicio = await tick();
   await expect.poll(tick, { timeout: 30000 }).toBeGreaterThan(inicio + 60);
+  expect(erros).toEqual([]);
+});
+
+test('Roda da horda alterna favoritos, permite arrastar e respeita o cancelamento', async ({page,hasTouch},info) => {
+  test.setTimeout(180000);
+  const erros: string[] = [];
+  page.on('pageerror', erro => erros.push(erro.message));
+  await page.goto('/');
+  await page.addScriptTag({content:semear});
+  await page.goto('/?jogo=campanha&slot=1&diag=1');
+  const caveira = page.getByRole('button',{name:/Abrir a horda/});
+  const barra = page.locator('.barra.classe[data-tipo=dominio]');
+  const roda = page.getByRole('group',{name:'Ordens da horda'});
+  await expect(caveira).toContainText('3/6',{timeout:60000});
+  if (hasTouch) {
+    // Espere a caveira terminar de se posicionar no HUD antes de medir as coordenadas.
+    await caveira.tap({trial:true});
+    const p = await caveira.boundingBox();
+    if (!p) throw Error('Sem caveira');
+    const cdp = await page.context().newCDPSession(page);
+    const x = p.x+p.width/2, y = p.y+p.height/2;
+    const iniciar = () => cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    const soltar = () => cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    // Enfileira os eventos em ordem, sem esperar quatro viagens ao navegador entre os toques.
+    await Promise.all([iniciar(),soltar(),iniciar(),soltar()]);
+    await expect(barra).toHaveAttribute('data-valor',/Def\./);
+    await iniciar();
+    await expect(roda).toBeVisible();
+    for (const nome of ['Proteger aliado','Ofensiva']) {
+      const alvo = await roda.getByText(nome,{exact:false}).boundingBox();
+      if (!alvo) throw Error('Setor ausente');
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:alvo.x+alvo.width/2,y:alvo.y+alvo.height/2}]});
+      await expect(roda.locator('.escolhido')).toContainText(nome);
+    }
+    await expect(roda.locator('.escolhido')).toContainText('Ofensiva');
+    await page.screenshot({path:info.outputPath('roda-celular.png')});
+    await soltar();
+    await cdp.detach();
+  } else {
+    await page.keyboard.press('Space');
+    await expect(barra).toHaveAttribute('data-valor',/Def\./);
+    await page.keyboard.down('Space');
+    await expect(roda.locator('.setor-horda')).toHaveCount(8);
+    await roda.locator('.centro-horda').hover({force:true});
+    await page.keyboard.up('Space');
+    await expect(barra).toHaveAttribute('data-valor',/Def\./);
+    await page.keyboard.down('Space');
+    await expect(roda).toBeVisible();
+    await roda.getByText('Ofensiva',{exact:false}).hover({force:true});
+    await expect(roda.locator('.escolhido')).toContainText('Ofensiva');
+    await page.screenshot({path:info.outputPath('roda-pc.png')});
+    await page.keyboard.up('Space');
+  }
+  await expect(roda).toBeHidden();
+  await expect(barra).toHaveAttribute('data-valor',/Ofens\./);
+  await page.keyboard.press('KeyL');
+  const painel = page.locator('dialog.mochila[data-pagina=horda][open]');
+  await expect(painel.getByRole('button',{name:'Ofensiva',exact:true})).toHaveAttribute('aria-pressed','true');
+  const perfil = painel.getByRole('combobox',{name:'Composição Personalizada'});
+  await perfil.selectOption('4');
+  await expect(perfil).toHaveValue('4');
+  const trava = painel.getByRole('switch').first();
+  await trava.click();
+  await expect(trava).toHaveAttribute('aria-checked','true');
   expect(erros).toEqual([]);
 });

@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { recortarPorInteresse } from '../../src/arena/interesse';
 import { estadoPublico } from '../../src/arena/estado-publico';
 import { lerComando } from '../../src/arena/protocolo';
+import { contarInvocacoes } from '../../src/combat/efeitos-fluxo';
 import { chebyshev } from '../../src/combat/geometria';
 import { processarMovimentoClasse, usarMovimento } from '../../src/combat/movimento-classe';
-import { erguer } from '../../src/combat/necromancia';
+import { aliadoProximo, eficiencia, morteNaHorda, mudarFormacao, poderDoMorto, registrarGolpeDaHorda, revisarDominio } from '../../src/combat/dominio-mortos';
+import { erguer, vinculoDosMortos } from '../../src/combat/necromancia';
 import { acaoDoPosto, aliadoEmTravessia, emViagem, ENVOLVER_POSTO_MS, podeUsarPostoAliado, usarPostoAliado } from '../../src/combat/posto-dos-mortos';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
@@ -12,7 +14,10 @@ import { DT_MS } from '../../src/core/loop';
 import { simular } from '../../src/core/simulacao';
 import { ticksDe } from '../../src/core/tempo';
 import { posicionar } from '../../src/entities/entidade';
-import { criarJogador } from '../../src/entities/fabrica';
+import { multiplicadorDanoRecebido } from '../../src/combat/efeitos';
+import { trocarPosse } from '../../src/combat/posse';
+import { comecarPerseguicao, criarEstadoIa, leituraDoComando, processarIa } from '../../src/entities/ia';
+import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { recolherComitiva } from '../../src/mundo/comitiva';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -46,11 +51,150 @@ function cena(nivel = 20) {
     processarMovimentoClasse(estado, ctx, eventos);
   };
   const s = servo();
-  const viajar = () => usarPostoAliado(estado, ctx, aliado, s.id);
+  const viajar = () => usarPostoAliado(estado, ctx, aliado, estado.entidades.find(e => e.invocacao?.posto)?.id ?? s.id);
   return { ctx, estado, dono, aliado, outro, eventos, servo, ativar, passar, s, viajar };
 }
 
+describe('Formações e Domínio dos mortos', () => {
+  it('valida a ordem de rede e pula aliado só no ciclo sem outro jogador por perto', () => {
+    const { estado, dono, ctx, aliado, outro } = cena(60);
+    for (const modo of ['mestre', 'aliado', 'alvo', 'livre', 'alternar']) {
+      const cmd = { t:'formacaoHorda', modo };
+      expect(lerComando(cmd)).toEqual(cmd);
+    }
+    expect(lerComando({ t:'formacaoHorda', modo:'todos' })).toBeNull();
+    expect(aliadoProximo(estado,ctx,dono)).toBe(aliado);
+    const avancar = () => { mudarFormacao(estado, ctx, dono, 'alternar'); }
+    avancar();
+    expect(dono.formacaoHorda).toBe('mestre');
+    avancar();
+    expect(dono.formacaoHorda).toBe('aliado');
+    posicionar(aliado, 14, 5);
+    expect(aliadoProximo(estado,ctx,dono)).toBe(outro);
+    outro.hp = 0;
+    expect(aliadoProximo(estado,ctx,dono)).toBeUndefined();
+    avancar();
+    avancar();
+    avancar();
+    avancar();
+    expect(dono.formacaoHorda).toBe('alvo');
+    mudarFormacao(estado, ctx, dono, 'aliado');
+    expect(dono.formacaoHorda).toBe('aliado');
+    expect(dono.dominioMortos?.pontos).toBe(50);
+  });
+
+  it('usa ataque livre sem aliado, assume a guarda ao se aproximar e respeita o foco estrito', () => {
+    const { estado, dono, s, ctx, aliado, outro, eventos } = cena(60);
+    posicionar(s, 4, 5);
+    const perto = criarInimigo(obter(CONTEUDO.presets.get('orc')), 'perto', 4, 6, ctx.balance);
+    const ameaca = criarInimigo(obter(CONTEUDO.presets.get('orc')), 'ameaca', 7, 5, ctx.balance);
+    estado.entidades.push(perto, ameaca);
+    outro.hp = 0;
+    posicionar(aliado, 15, 5);
+    mudarFormacao(estado,ctx,dono,'aliado');
+    processarIa(estado,ctx,eventos);
+    expect(s.ia?.alvoId).toBe(perto.id);
+    posicionar(aliado, 8, 5);
+    const ia = ameaca.ia = criarEstadoIa(estado, ameaca, ctx.balance.ia);
+    comecarPerseguicao(estado, ctx, ameaca, ia, aliado.id, eventos);
+    processarIa(estado,ctx,eventos);
+    expect(s.ia?.alvoId).toBe(ameaca.id);
+    mudarFormacao(estado,ctx,dono,'alvo');
+    dono.alvoSelecionado = null;
+    processarIa(estado,ctx,eventos);
+    expect(s.ia?.alvoId).toBeNull();
+    dono.alvoSelecionado = perto.id;
+    processarIa(estado,ctx,eventos);
+    expect(s.ia?.alvoId).toBe(perto.id);
+  });
+
+  it('só recompensa ordens cumpridas, limita repetições e desconta inatividade', () => {
+    const { estado, dono, s, ctx } = cena(60);
+    const a = criarInimigo(obter(CONTEUDO.presets.get('orc')), 'a1', 4, 6, ctx.balance);
+    estado.entidades.push(a);
+    registrarGolpeDaHorda(estado,ctx,s,a);
+    dono.alvoSelecionado = a.id;
+    for (let i=0;i<6;i++) mudarFormacao(estado,ctx,dono,i%2 ? 'alvo' : 'livre');
+    expect(dono.dominioMortos?.pontos).toBe(50);
+    registrarGolpeDaHorda(estado,ctx,s,a);
+    expect(dono.dominioMortos?.pontos).toBe(58);
+    registrarGolpeDaHorda(estado,ctx,dono,a);
+    expect(dono.dominioMortos?.pontos).toBe(63);
+    estado.tick += ticksDe(4100);
+    revisarDominio(estado,dono);
+    expect(dono.dominioMortos?.pontos).toBe(58);
+    expect(eficiencia(dono,true)).toBe(.75);
+    expect(eficiencia(dono)).toBe(1);
+  });
+
+  it('a posse fortalece o servo, cura pelo ataque e o abate fortalece os demais sem duplicar o vínculo', () => {
+    const { estado, dono, s, ctx, servo, eventos } = cena(60);
+    const outro = servo('reanimado');
+    const a = criarInimigo(obter(CONTEUDO.presets.get('orc')), 'a1', 4, 6, ctx.balance);
+    estado.entidades.push(a);
+    trocarPosse(estado, dono, s.id);
+    expect(poderDoMorto(estado,s)).toBe(1.25);
+    dono.hpMax = 1000;
+    dono.hp = 100;
+    registrarGolpeDaHorda(estado,ctx,s,a);
+    vinculoDosMortos(estado,ctx,s,a,100,eventos);
+    expect(dono.hp).toBe(109);
+    morteNaHorda(estado,a,s);
+    expect(dono.dominioMortos?.pontos).toBe(70);
+    expect(poderDoMorto(estado,outro)).toBeCloseTo(1.15);
+    vinculoDosMortos(estado,ctx,s,a,10000,eventos);
+    expect(dono.hp).toBe(220);
+  });
+
+  it('o Posto deixa a cópia no ponto abandonado durante a fuga e o perseguidor retoma a caçada', () => {
+    const { estado, dono, ctx, eventos, ativar } = cena(20);
+    const a = criarInimigo(obter(CONTEUDO.presets.get('orc')), 'vigia', 3, 6, ctx.balance);
+    estado.entidades.push(a);
+    const ia = a.ia = criarEstadoIa(estado, a, ctx.balance.ia);
+    ativar(8);
+    const copia = obter(estado.entidades.find(e => e.invocacao?.copiaPostoDe));
+    comecarPerseguicao(estado,ctx,a,ia,dono.id,eventos);
+    ativar();
+    expect(copia.x).toBe(2);
+    expect(ia.alvoId).toBe(copia.id);
+    expect(dono.dominioMortos?.pontos).toBe(65);
+    estado.tick = obter(ia.enganoAte);
+    processarIa(estado,ctx,eventos);
+    expect(ia.alvoId).toBe(dono.id);
+  });
+});
+
 describe('Posto dos Mortos', () => {
+  it('a proteção da posse só se aplica ao corpo original enquanto controla um servo', () => {
+    const { estado, dono, s } = cena();
+    const antes = multiplicadorDanoRecebido(s, 0);
+    trocarPosse(estado, dono, s.id);
+    expect(multiplicadorDanoRecebido(dono, 0)).toBeCloseTo(0.8);
+    expect(multiplicadorDanoRecebido(s, 0)).toBe(antes);
+    trocarPosse(estado, dono, null);
+    expect(multiplicadorDanoRecebido(dono, 0)).toBe(1);
+  });
+
+  it('observar um servo exige tempo, e a chance e a velocidade crescem com o nível', () => {
+    const { estado, ctx, dono, s, eventos } = cena();
+    const orc = criarInimigo(obter(CONTEUDO.presets.get('orc')), 'vigia', 6, 6, ctx.balance, { nivel: 100 });
+    estado.entidades.push(orc);
+    const ia = orc.ia = criarEstadoIa(estado, orc, ctx.balance.ia);
+    comecarPerseguicao(estado, ctx, orc, ia, s.id, eventos);
+    expect(ia.perceberDonoTick).toBe(leituraDoComando(orc.nivel).intervalo);
+    expect(leituraDoComando(1).intervalo).toBeGreaterThan(leituraDoComando(100).intervalo);
+    expect(leituraDoComando(1).chance).toBeLessThan(leituraDoComando(100).chance);
+    estado.tick = obter(ia.perceberDonoTick) - 1;
+    ia.proximoAtaqueTick = 999;
+    processarIa(estado, ctx, eventos);
+    expect(ia.alvoId).toBe(s.id);
+    ia.rng = { a: 0, b: 0, c: 0, d: 1 };
+    estado.tick++;
+    processarIa(estado, ctx, eventos);
+    expect(ia.alvoId).toBe(dono.id);
+    expect(ia.observandoDono).toBeUndefined();
+  });
+
   it('só um servo vivo da passiva habilita o botão e consultá-lo preserva o sorteio', () => {
     const { estado, dono, s, ativar, servo, eventos } = cena();
     servo('reanimado');
@@ -65,7 +209,11 @@ describe('Posto dos Mortos', () => {
     expect(acaoDoPosto(estado, dono, 1)).toBe('deixar');
     expect(estado.rng).toEqual(rng);
     ativar();
-    expect(s.invocacao?.posto).toMatchObject({ x: 8, y: 4 });
+    const copia = obter(estado.entidades.at(-1));
+    expect(copia.invocacao).toMatchObject({ copiaPostoDe: s.id, posto: { x: 8, y: 4 } });
+    expect(s.invocacao?.posto).toBeUndefined();
+    expect(contarInvocacoes(estado, dono.id)).toBe(2);
+    expect(recolherComitiva(estado, dono.id)).toHaveLength(2);
   });
 
   it('no nível 50, outro servo livre não bloqueia a troca durante a recarga da colocação', () => {
@@ -94,7 +242,8 @@ describe('Posto dos Mortos', () => {
     ativar();
     expect(dono).toMatchObject({ x: 8, y: 4 });
     expect(s.invocacao?.posto).toBeUndefined();
-    expect(segundo.invocacao?.posto).toMatchObject({ x: 5, y: 4 });
+    expect(segundo.invocacao?.posto).toBeUndefined();
+    expect(estado.entidades.find(e => e.invocacao?.posto)?.invocacao?.posto).toMatchObject({ x: 5, y: 4 });
   });
 
   it('com dois espaços e só um servo, o dono ainda pode voltar pelo posto ativo', () => {
@@ -111,13 +260,15 @@ describe('Posto dos Mortos', () => {
     ativar();
     const doDono = recortarPorInteresse(estado, dono.id, 1);
     expect(acaoDoPosto(doDono, dono, 1)).toBe('trocar');
-    expect(doDono.entidades).toEqual([dono, s]);
-    expect(recortarPorInteresse(estado, outro.id, 1).entidades).not.toContain(s);
+    const copia = obter(estado.entidades.find(e => e.invocacao?.copiaPostoDe === s.id));
+    expect(doDono.entidades).toContain(copia);
+    expect(recortarPorInteresse(estado, outro.id, 1).entidades).not.toContain(copia);
   });
 
-  it('o clique de rede reserva o servo e leva os dois ao lado da posição atual do dono, liberando novo uso', () => {
-    const { ctx, estado, dono, aliado, outro, s, ativar, eventos, passar } = cena();
+  it('o clique de rede reserva o servo e leva o aliado ao lado da posição atual do dono, liberando novo uso', () => {
+    const { ctx, estado, dono, aliado, outro, ativar, eventos, passar } = cena();
     ativar();
+    const s = obter(estado.entidades.at(-1));
     const mc = obter(dono.movimentoClasse);
     mc.cargas.troca_de_corpo = [999];
     expect(mc.cargas[posto]).toHaveLength(1);
@@ -140,8 +291,7 @@ describe('Posto dos Mortos', () => {
     passar(1);
     expect(dono).toMatchObject({ x: 4, y: 9 });
     expect(chebyshev(aliado, dono)).toBe(1);
-    expect(chebyshev(s, dono)).toBe(1);
-    expect(chebyshev(s, aliado)).toBeGreaterThan(0);
+    expect(s.hp).toBe(0);
     expect(chebyshev(outro, aliado)).toBeGreaterThan(0);
     expect(s.invocacao?.posto).toBeUndefined();
     expect(aliadoEmTravessia(estado, aliado)).toBe(false);
@@ -152,15 +302,16 @@ describe('Posto dos Mortos', () => {
     ]);
     expect(mc.cargas).toEqual({ troca_de_corpo: [999] });
     ativar();
-    expect(s.invocacao?.posto).toBeDefined();
+    expect(estado.entidades.at(-1)?.invocacao?.posto).toBeDefined();
   });
 
-  it('consome apenas o servo clicado e rejeita duas viagens simultâneas pelo mesmo aliado', () => {
-    const { ctx, estado, dono, aliado, s, ativar, servo, passar } = cena(50);
+  it('consome apenas o posto clicado e rejeita duas viagens simultâneas pelo mesmo aliado', () => {
+    const { ctx, estado, dono, aliado, ativar, passar } = cena(50);
     ativar(7);
-    const segundo = servo();
+    const s = obter(estado.entidades.at(-1));
     passar(ticksDe(5000));
     ativar(8);
+    const segundo = obter(estado.entidades.at(-1));
     expect(usarPostoAliado(estado, ctx, aliado, segundo.id)).toBe(true);
     expect(usarPostoAliado(estado, ctx, aliado, s.id)).toBe(false);
     expect(acaoDoPosto(estado, dono, 2)).toBe('trocar');
@@ -170,9 +321,10 @@ describe('Posto dos Mortos', () => {
   });
 
   it('rejeita o próprio dono, um alvo inexistente, hostis, jogadores distantes e passageiros da Névoa', () => {
-    const { ctx, estado, dono, aliado, s, ativar, viajar } = cena();
+    const { ctx, estado, dono, aliado, ativar, viajar } = cena();
     expect(viajar()).toBe(false);
     ativar();
+    const s = obter(estado.entidades.at(-1));
     expect(usarPostoAliado(estado, ctx, dono, s.id)).toBe(false);
     expect(usarPostoAliado(estado, ctx, aliado, 'ausente')).toBe(false);
     aliado.equipe = 'hostil';
@@ -186,8 +338,9 @@ describe('Posto dos Mortos', () => {
   });
 
   it('no PvP considera o grupo do dono mesmo sem grupo no servo', () => {
-    const { ctx, estado, dono, aliado, s, ativar } = cena();
+    const { ctx, estado, dono, aliado, ativar } = cena();
     ativar();
+    const s = obter(estado.entidades.at(-1));
     const pvp = { ...ctx, modo: { ...ctx.modo, fogoAmigo: true } };
     expect(podeUsarPostoAliado(estado, pvp, aliado, s)).toBe(false);
     dono.grupo = aliado.grupo = 'grupo';
@@ -195,7 +348,7 @@ describe('Posto dos Mortos', () => {
   });
 
   it('não invade o acampamento protegido nem registra agressão por testar os lugares de chegada', () => {
-    const { ctx, estado, dono, aliado, s, ativar, viajar, passar } = cena();
+    const { ctx, estado, dono, aliado, ativar, viajar, passar } = cena();
     ctx.modo = { ...ctx.modo, acampamento: true };
     estado.objetos.push({
       tipo: 'fogueira', objetoId: 'f', ref: 'acampamento:' + dono.id, x: dono.x, y: dono.y,
@@ -204,6 +357,7 @@ describe('Posto dos Mortos', () => {
       chave: null, abertoTick: 0, abridorId: null,
     });
     ativar();
+    const s = obter(estado.entidades.at(-1));
     expect(viajar()).toBe(true);
     passar();
     expect(aliado).toMatchObject({ x: 9, y: 5 });
@@ -213,8 +367,9 @@ describe('Posto dos Mortos', () => {
   });
 
   it.each(['morte', 'hostilidade', 'sem espaço', 'servo morto', 'dono morto', 'distância', 'prazo'])('cancela sem deslocar o aliado se houver %s', motivo => {
-    const { ctx, estado, dono, aliado, s, ativar, viajar, passar } = cena();
+    const { ctx, estado, dono, aliado, ativar, viajar, passar } = cena();
     ativar();
+    const s = obter(estado.entidades.at(-1));
     expect(viajar()).toBe(true);
     if (motivo === 'morte') aliado.hp = 0;
     if (motivo === 'hostilidade') aliado.equipe = 'inimigo';

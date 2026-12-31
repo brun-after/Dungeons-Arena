@@ -17,7 +17,7 @@ import { textoDaForma } from './nome-da-forma';
 import { textoDaTecnomagia } from './tecnomagia';
 
 export interface BarraClasse {
-  tipo: 'furia' | 'mira' | 'sobrecarga' | 'pressao';
+  tipo: 'furia' | 'mira' | 'sobrecarga' | 'pressao' | 'dominio';
   fracao: number;
   /** Marco 62 (D-225): o elemento que pinta a barra da sobrecarga. */
   elemento?: ElementoEncarnado;
@@ -61,7 +61,9 @@ export function identidadeDaClasse(ctx: ContextoSimulacao, j: Entidade | undefin
   // Marco 62 (13/12/2026, D-225): o Mago encarnado mostra a sobrecarga na barra da classe.
   const el = encarnacaoDe(j);
   const sobre: BarraClasse | null = el ? { tipo: 'sobrecarga', fracao: sobrecargaDe(j) / 100, elemento: el } : null;
-  const barra: BarraClasse | null = (j.bolsa?.classeId ?? j.classeId) === 'alquimista'
+  const barra: BarraClasse | null = !j.invocacao && (j.bolsa?.classeId ?? j.classeId) === 'necromante'
+    ? { tipo: 'dominio', fracao: (j.dominioMortos?.pontos ?? 50) / 100 }
+    : (j.bolsa?.classeId ?? j.classeId) === 'alquimista'
     ? { tipo: 'pressao', fracao: (j.retorta?.pressao ?? 0) / 100 }
     : furia !== null ? { tipo: 'furia', fracao: furia } : mira !== null ? { tipo: 'mira', fracao: mira } : sobre;
   const s = subclasseDe(ctx, j);
@@ -75,7 +77,7 @@ export function identidadeDaClasse(ctx: ContextoSimulacao, j: Entidade | undefin
 export function invocacoesDoNecromante(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade | undefined): ContagemInvocacoes | null {
   if (!j || j.invocacao || (j.bolsa?.classeId ?? j.classeId) !== 'necromante') return null;
   const vivas = contarInvocacoes(estado, j.id);
-  const todas = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === j.id && !e.invocacao.avatar).length;
+  const todas = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === j.id && !e.invocacao.avatar && !e.invocacao.copiaPostoDe).length;
   const e = j.posseId && estado.entidades.find(x => x.id === j.posseId);
   return { vivas, limite: limiteDeInvocacoes(ctx, j), extras: Math.max(0, todas - vivas),
     ...(e && { posse: `Posse · ${e.nome} · ${e.hp}/${e.hpMax} PV` }) };

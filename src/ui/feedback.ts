@@ -89,7 +89,9 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
     }
     if (ev.d20 > 0) {
       const tipo = ev.falha ? 'falha' : ev.critico ? 'critico' : 'dano';
-      const texto = ev.critico ? `${ev.dano}!` : String(ev.dano);
+      const pen = ev.penetracaoDefesa ?? 0;
+      const local = pen>0 && (ev.fonteId === idLocal || posicao(ev.fonteId)?.invocacao?.donoId===idLocal);
+      const texto = (ev.critico ? `${ev.dano}!` : String(ev.dano)) + (local ? ' PEN' : '');
       if (alvo && !ev.absorveu) numeros.mostrar(texto, tipo, alvo.x, alvo.y, o.agora(), atraso);
       // Ajuste de 15/10/2026 (D-060): o d20 perto da barra a cada rolagem sua; nos extremos que envolvem você, o
       // d20 também aparece sobre o alvo.
@@ -100,7 +102,10 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
       if (ev.alvoId === idLocal && ev.dano > 0) vibrar(30);
       if (envolveLocal) {
         const chave: ChaveTexto = ev.falha ? 'log.falha' : ev.critico ? 'log.critico' : 'log.acertou';
-        hud.registrar(t(chave, { fonte: nome(ev.fonteId), alvo: nome(ev.alvoId), dano: ev.dano }));
+        const classe = ev.penetracaoClasse ?? 0;
+        const motivo = classe === 0 ? 'abertura' : classe === pen ? 'classe' : 'abertura + classe';
+        const detalhe = local ? ' · Penetração de Defesa ' + String(pen) + '% (' + motivo + ')' : '';
+        hud.registrar(t(chave, { fonte: nome(ev.fonteId), alvo: nome(ev.alvoId), dano: ev.dano }) + detalhe);
       }
     }
   });

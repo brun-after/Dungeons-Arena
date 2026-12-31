@@ -465,14 +465,20 @@ A encarnação do Mago vira uma **transformação**: o corpo é tomado pelo elem
   de metal soltando arcos. Luz: o corpo vira luz. Trevas: roxo, soltando fumaça negra. Terra: placas de pedra. Veneno:
   gosma verde que pinga. Na dupla, metade do corpo de cada elemento.
 - **Toque elemental.** Do segundo estágio em diante, encostar nos inimigos fere, aplica o estado do elemento e cura o Mago no dano causado.
-- **Básico fraco, golpe carregado forte.** O básico do Mago fere metade e carrega um pouco a sobrecarga.
-- **Descarga elemental.** Cheia, o próximo ataque básico solta um golpe de área forte do elemento no alvo e, no mesmo
-  instante, uma onda em volta do Mago, cujo raio cresce com o nível (1 célula, mais 1 a cada 10 níveis, até 5). Enche a
-  mana. Segurada por 6 s, estoura sozinha em volta dele.
-- **Para acompanhar:** um anel no chão em volta do Mago enche na cor do elemento e pulsa quando está cheio; a barra da
-  classe no HUD mostra "Sobrecarga 60%" e, cheia, "DESCARGA PRONTA: ataque básico".
+- **Ataque básico.** Causa 15% do dano de referência e ajuda a carregar a Sobrecarga. Com a barra cheia, as magias gastam mais mana até a descarga.
+- **Voo.** A barra enche 1,5 vez mais rápido no ar. Aperte o botão de voo de novo para descarregar sem pousar. Uma descarga em voo acrescenta outra duração de voo. Se a barra ficar cheia por 6 s, a onda sai automaticamente.
+- **Mana Zone.** O X cria uma área de regeneração de mana e, com a barra cheia, descarrega na área do círculo. Voar sobre o círculo aumenta a regeneração.
+- **Totem.** Ao voltar, o Mago recupera metade da mana gasta e enche a Sobrecarga. Por 2,5 s, um ataque básico também pode disparar a descarga.
 
-Detalhes em D-225.
+### Defesa e decisões de combate no PvE
+
+A Defesa desconta pontos do impacto e reduz o saldo pela fração Defesa ÷ (100 + Defesa). Em Mundo e Campanha, comuns e chefes veteranos recebem Defesa adicional a partir do nível 21. A parcela fixa adicional desconta até 10% do saldo após a base.
+
+Acerte pelas costas ou durante uma abertura para ignorar 35% da Defesa. Um preparo de classe acrescenta 35 ou 60 pontos percentuais, até 95% por impacto. A sigla **PEN** identifica o golpe. O registro informa a porcentagem e o motivo. Consulte as dicas da sua classe no Monstruário após derrotar a espécie.
+
+No Necromante, **L** permite escolher formações e composições da horda. Dois toques em **X** alternam a formação. Segure **X** por 1 s para ativar a névoa persistente. **Espaço** alterna as composições favoritas e, quando segurado, abre a roda. Na tela de toque, use a caveira.
+
+Veja os [resultados da penetração por classe e build](docs/ESTUDO-PENETRACAO-DEFESA.md) e o [estudo anterior de Defesa e ordens em hordas consecutivas](docs/ESTUDO-DEFESA-ORDENS.md).
 
 ### Marco 60 — o Alquimista (05/12/2026)
 

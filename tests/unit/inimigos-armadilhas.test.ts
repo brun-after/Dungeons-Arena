@@ -232,7 +232,7 @@ describe('inimigos novos (D-135)', () => {
 });
 
 describe('vínculo do Necromante (D-135)', () => {
-  it('cura com o dano que o morto causa e leva', () => {
+  it('o vínculo básico cura 4% do dano causado e 2% do recebido pelo morto', () => {
     const { ctx, estado, eventos } = cena(SALA_ABERTA);
     const n = criarJogador(obter(CONTEUDO.classes.get('necromante')), 'n', 2, 2, ctx.balance);
     const servo = criarInimigo(preset('servo_ossuario'), 's', 3, 3, ctx.balance);
@@ -241,9 +241,9 @@ describe('vínculo do Necromante (D-135)', () => {
     estado.entidades.push(n, servo, g);
     n.hp = n.hpMax - 50;
     vinculoDosMortos(estado, ctx, servo, g, 100, eventos);
-    expect(n.hp).toBe(n.hpMax - 50 + 8);
+    expect(n.hp).toBe(n.hpMax - 50 + 4);
     vinculoDosMortos(estado, ctx, g, servo, 100, eventos);
-    expect(n.hp).toBe(n.hpMax - 50 + 14);
+    expect(n.hp).toBe(n.hpMax - 50 + 6);
   });
 
   it('15/11/2026 (D-179): o básico cura 10% sem morto, 9% com 1 e perde 1% por morto além do 1º', () => {

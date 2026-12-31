@@ -3,7 +3,7 @@
   "classes": {
     "mago": [
       { "id": "voo_arcano", "principal": true, "nivel": 1, "tipo": "voo", "alcance": 10, "crescimento": 1, "recargaMs": 5000, "icone": "hab_voo_arcano", "cor": "#a569bd" },
-      { "id": "acelerar", "nivel": 1, "tipo": "acelerar", "raio": 2, "duracaoMs": 8000, "velocidadePct": 80, "recargaMs": 16000, "icone": "hab_acelerar", "cor": "#c39bd3", "mira": true, "marcos": { "30": { "elemental": 1 } } },
+      { "id": "acelerar", "nivel": 1, "tipo": "acelerar", "raio": 2.4, "duracaoMs": 8000, "recargaMs": 12000, "icone": "hab_acelerar", "cor": "#c39bd3", "mira": true, "marcos": { "30": { "elemental": 1 } } },
       { "id": "ancora_runica", "nivel": 1, "tipo": "ancora", "alcance": 8, "crescimento": 1.2, "duracaoMs": 30000, "recargaMs": 8000, "icone": "hab_ancora_runica", "cor": "#85c1e9", "marcos": { "30": { "eco": 1 } } }
     ],
     "arqueiro": [

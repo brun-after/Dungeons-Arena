@@ -4717,6 +4717,8 @@ button.chip-estilo { pointer-events: auto; cursor: pointer; border: 1px solid #b
 }
 
 /* Retorta: o recurso da classe e a ação que ocupa o lugar do movimento. */
+.barra.classe[data-tipo='dominio'] .preenchimento { background: linear-gradient(90deg, #413362, #854dac); }
+.barra.classe[data-tipo='dominio'][data-cheia='true'] .preenchimento { background: #6c349c; }
 .barra.classe[data-tipo='pressao'] { height:15px; position:relative; overflow:hidden; outline:1px solid #ba9861; }
 .barra.classe[data-tipo='pressao'] .preenchimento { background:linear-gradient(90deg,#176963,#298878,#aa6524); }
 .barra.classe[data-tipo='pressao'][data-cheia='true'] .preenchimento { background:#bd4320; box-shadow:0 0 7px #ff7036; }

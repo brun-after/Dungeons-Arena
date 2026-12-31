@@ -47,17 +47,14 @@ import { podePisarNoRefugio } from './refugio';
 import { GradeDeCorpos } from './grade-corpos';
 import { alcancavelMaisPerto, caminho, caminhoComCusto } from './navegacao';
 import { andarNoCanal } from '../combat/entrega/canal';
-
 export const VETOR_DIR: Readonly<Record<Dir8, readonly [number, number]>> = {
   N: [0, -1], NE: [1, -1],
   E: [1, 0], SE: [1, 1],
   S: [0, 1], SO: [-1, 1],
   O: [-1, 0], NO: [-1, -1],
 };
-
 /** A escala da direção quantizada (o comando `mover` leva inteiros em ±ESCALA_RUMO). */
 export const ESCALA_RUMO = 1000;
-
 /** 03/11/2026: asas e pernas do dragão não atravessam paredes; colisão entre atores conserva as regras de combate. */
 export const raioNoTerreno = (e: Entidade, ctx: ContextoSimulacao): number => ehDragao(e.preset) ? porteDoDragao(e.nivel,ctx.balance).raio : ctx.balance.movimento.raioCorpo;
 /** O maior trecho andado de uma vez: menor que o raio do corpo, nenhuma quina passa no meio. */
@@ -70,7 +67,6 @@ const MAX_TRECHOS_POR_TICK = 16;
 const EPS = 1e-9;
 /** Quantas bissecções para encostar na parede (0,2 / 2¹⁰: rente a menos de 0,0002 célula). */
 const BISSECCOES = 10;
-
 /** Velocidade em células por segundo (§2.3). Destreza 10 -> 2,5; destreza 20 -> 3,75. */
 export function velocidade(destreza: number, velocidadeBaseMs: number, dominado = false, multMax = Infinity): number {
   // Marco 28 (D-127): com a Destreza até 100, a velocidade tem teto (`movimento.velocidadeMaxMult`).
@@ -235,7 +231,11 @@ export function velocidadeAgora(e: Entidade, estado: EstadoJogo, ctx: ContextoSi
   // 04/11/2026 (D-132): a aceleração dos personagens, o recuo de quem atacou de longe e o fôlego de caça.
   const arranque = fatorDoImpulso(e, ctx);
   const passo = e.arvore ? ctx.balance.ia.arvores.velocidade[e.arvore.modo] : 1;
-  return vel * passo * (1 - lentidaoPct(e, estado.tick) / 100) * conjurando * classe * (1 + bonus / 100)
+  const guarda = e.ia?.ameacaFront && (e.ia.ameacaFrontAte ?? 0) > estado.tick && buscarEntidade(estado,e.ia.ameacaFront);
+  const linha = guarda && guarda.hp > 0 && guarda.invocacao?.modo !== 'caster' &&
+    Math.max(Math.abs(guarda.x-e.x),Math.abs(guarda.y-e.y)) <= 1 ? 0.75 : 1;
+  const ordem = (inv?.avancoAte ?? 0) > estado.tick ? 1.65 : (inv?.correrAte ?? 0) > estado.tick ? 1.4 : 1;
+  return vel * linha * ordem * passo * (1 - lentidaoPct(e, estado.tick) / 100) * conjurando * classe * (1 + bonus / 100)
     * arranque * (1 - recuoAgoraPct(e, estado.tick) / 100) * (1 + bonusDeCacaPct(e, estado, ctx) / 100)
     // Marco 40 (13/11/2026, D-164): o movimento da classe (viagem rápida fora de combate; o voo lento em combate).
     * fatorDeVelocidade(ctx, e);

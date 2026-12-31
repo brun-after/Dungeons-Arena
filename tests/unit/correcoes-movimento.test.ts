@@ -51,18 +51,18 @@ describe('correções do movimento (D-170)', () => {
     expect(fatorNaAgua(padrao, c.j, undefined)).toBe(1);
   });
 
-  it('o Posto deixa o servo da passiva; longe demais do Necromante, o servo volta para perto dele', () => {
+  it('o Posto cria uma cópia e ela desaparece se o Necromante se afastar demais', () => {
     const ctx: ContextoSimulacao = { ...padrao, balance: { ...padrao.balance, movimentoClasse: { ...padrao.balance.movimentoClasse, posto: { limite: 4 } } } };
     const c = cena('necromante', 20, ctx);
     c.passo([], 1500);
     c.ativar('posto_dos_mortos');
     c.passo([{ t: 'movimentoClasse', alvo: { x: 3, y: 3 } }]);
     const servo = obter(c.estado.entidades.find((e) => e.invocacao?.donoId === 'j' && e.invocacao.posto));
-    expect(servo.invocacao?.necromancia).toBe('servo');
+    expect(servo.invocacao?.copiaPostoDe).toBeDefined();
     posicionar(c.j, 9, 9);
     c.passo([], 100);
     expect(servo.invocacao?.posto).toBeUndefined();
-    expect(Math.max(Math.abs(servo.x - 9), Math.abs(servo.y - 9))).toBeLessThanOrEqual(2);
+    expect(servo.hp).toBe(0);
   });
 
   // D-251 (26/12/2026): a camuflagem saiu do Arqueiro; quem ainda a dá é a poção.

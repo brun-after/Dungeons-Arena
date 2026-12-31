@@ -39,6 +39,7 @@ function usaCompreensao(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade)
 
 /** Uma consulta nunca consome o crédito, nem a oportunidade. */
 export function preverMana(e: Entidade, id: string, normal: number, geral: boolean, lancamento = true) {
+  if (!e.invocacao && (e.bolsa?.classeId ?? e.classeId) === 'mago' && (e.sobrecarga ?? 0) >= 100) normal = Math.ceil(normal * 1.25);
   const credito = e.bolsa?.creditoMana?.[id] ?? 0;
   const v = lancamento ? e.variedade?.[id] : undefined;
   const n = Math.min(5, v ? Object.keys(v.outras).length : 0);
@@ -64,11 +65,18 @@ function guardarCredito(e: Entidade, id: string, credito: number): void {
   else if (b.creditoMana) Reflect.deleteProperty(b.creditoMana, id);
 }
 
+/** Conta o gasto efetivo enquanto o totem existir, independente de regeneração e de drenos inimigos. */
+export function gastarMana(e: Entidade, custo: number): void {
+  e.mana -= custo;
+  const ancora = e.movimentoClasse?.ancora;
+  if (ancora && custo > 0) ancora.manaGasta = (ancora.manaGasta ?? 0) + custo;
+}
+
 /** Cada pulso paga pela compreensão. A variedade só se aplica na escolha da habilidade. */
 export function pagarPulso(ctx: ContextoSimulacao, e: Entidade, hab: Habilidade, normal: number): boolean {
   const { custoMana, credito } = preverMana(e, hab.id, normal, usaCompreensao(ctx, e, hab), false);
   if (e.mana < custoMana) return false;
-  e.mana -= custoMana;
+  gastarMana(e, custoMana);
   guardarCredito(e, hab.id, credito);
   return true;
 }

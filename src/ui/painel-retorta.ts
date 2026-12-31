@@ -188,10 +188,11 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
       const aderidos = bomba.aderidos?.length ?? 0;
       const grupo = aderidos > 0 ? ' +' + String(aderidos) : '';
       const ultimo = alvo && !bomba.transportada && bomba.controle;
+      const instabilidade = bomba.instabilidade ? ' · Instabilidade +' + String(bomba.instabilidade * 10) + '%' : '';
       const dica = controle ? (ultimo ? (ultimo === 'atrair' ? 'Atraída' : 'Repelida') : 'Reposicione ou detone') : combinar ?? 'Use Detonar';
       const tempo = bomba.transportada ? 'Cai em ' + segundos(bomba.ateTick-s.tick)
         : comPavio(bomba) ? segundos(bomba.ateTick-s.tick) : '';
-      mostrar(bomba,limite ? 'Limite de bombas' : receita(bomba).nome,bomba.acionarEm ? modo : modo + grupo + ' · ' + dica,tempo);
+      mostrar(bomba,limite ? 'Limite de bombas' : receita(bomba).nome,bomba.acionarEm ? modo : modo + grupo + instabilidade + ' · ' + dica,tempo);
       return;
     }
     if (campo) {

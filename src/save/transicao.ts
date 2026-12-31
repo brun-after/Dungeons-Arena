@@ -53,6 +53,8 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?:
   delete p.recuoAteTick;
   delete p.recuoPct;
   delete p.posseId;
+  delete p.dominioMortos;
+  delete p.fracaoManaZona;
   delete p.encontro;
   delete p.deslize;
   delete p.guardia;

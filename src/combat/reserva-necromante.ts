@@ -13,6 +13,11 @@ function vidaDaFuncaoPct(ctx: ContextoSimulacao, morto: Entidade, modo: FuncaoDo
   return noNivelDoNecromante(ctx.balance, modo === 'front' ? r.vidaFrontPct : r.vidaCasterPct, morto.nivel);
 }
 
+function vidaDaFuncao(ctx: ContextoSimulacao, morto: Entidade, modo: FuncaoDoMorto, base: number) {
+  const antiga = Math.max(1, Math.round(base * vidaDaFuncaoPct(ctx, morto, modo) / 100));
+  return Math.max(1, Math.round(antiga * ctx.balance.necromancia[modo].vidaPct / 100));
+}
+
 export function limiteDaHorda(ctx: ContextoSimulacao): number {
   return ctx.modo.limites.invocacoesPorJogador + ctx.balance.necromancia.servosExtras;
 }
@@ -24,13 +29,14 @@ export function prepararReservas(morto: Entidade, dono: Entidade, ctx: ContextoS
   const de = (modo: FuncaoDoMorto) => estado.entidades.filter(e => e !== morto && e.hp > 0 && e.invocacao?.donoId === dono.id && e.invocacao.modo === modo).length;
   morto.invocacao.modo = de('front') <= de('caster') ? 'front' : 'caster';
   const r = ctx.balance.necromancia;
-  const base = morto.hpMax * vidaDaFuncaoPct(ctx, morto, morto.invocacao.modo) / 100;
   const sab = Math.max(0, pontosUteis(dono.atributos.sabedoria, ctx.balance) - 10);
-  morto.hpMax = Math.max(1, Math.round(base * (1 + Math.min(r.resistenciaSabMaxPct, sab * r.resistenciaPorSabPct) / 100)));
+  const base = morto.hpMax * (1 + Math.min(r.resistenciaSabMaxPct, sab * r.resistenciaPorSabPct) / 100);
+  morto.hpMax = vidaDaFuncao(ctx, morto, morto.invocacao.modo, base);
   morto.hp = morto.hpMax;
   const ataques = Math.round(noNivelDoNecromante(ctx.balance, r.ataquesPorInvocacao, morto.nivel));
   Object.assign(morto.invocacao, {
     expiraTick: morto.invocacao.extra ? morto.invocacao.expiraTick : Number.MAX_SAFE_INTEGER,
+    vidaBaseHorda: base,
     ataquesRestantes: ataques,
     ataquesTotal: ataques,
     resistenciaRestante: morto.hpMax,
@@ -38,18 +44,27 @@ export function prepararReservas(morto: Entidade, dono: Entidade, ctx: ContextoS
   });
 }
 
-/** 25/12/2026 (D-247): a troca de função no painel leva junto a vida dela, na mesma proporção (não cura nem gasta). */
+const pontos = (fracao: number, total: number) => fracao <= 0 ? 0 : Math.max(1, Math.round(fracao * total));
+
+function fracaoAtual(valor: number, total: number, antes?: number) {
+  return antes !== undefined && pontos(antes, total) === valor ? antes : Math.min(1, valor / Math.max(1, total));
+}
+
+/** Mantém a proporção de vida e de reserva separadamente. Cura não devolve a reserva nem os ataques. */
 export function trocarFuncaoDoMorto(ctx: ContextoSimulacao, morto: Entidade, modo: FuncaoDoMorto): void {
   const inv = morto.invocacao;
-  if (!inv || (inv.modo ?? 'front') === modo) return;
-  const fator = vidaDaFuncaoPct(ctx, morto, modo) / vidaDaFuncaoPct(ctx, morto, inv.modo ?? 'front');
+  if (!inv || (inv.modo === modo && inv.vidaBaseHorda !== undefined)) return;
+  if (inv.resistenciaRestante !== undefined && inv.resistenciaTotal !== undefined) {
+    // Em partidas anteriores a reserva total já incluía a curva do nível e a Sabedoria.
+    inv.vidaBaseHorda ??= inv.resistenciaTotal * 100 / vidaDaFuncaoPct(ctx, morto, inv.modo ?? 'front');
+    const total = vidaDaFuncao(ctx, morto, modo, inv.vidaBaseHorda);
+    inv.fracaoVidaTroca = fracaoAtual(morto.hp, morto.hpMax, inv.fracaoVidaTroca);
+    inv.fracaoReservaTroca = fracaoAtual(inv.resistenciaRestante, inv.resistenciaTotal, inv.fracaoReservaTroca);
+    morto.hpMax = inv.resistenciaTotal = total;
+    morto.hp = pontos(inv.fracaoVidaTroca, total);
+    inv.resistenciaRestante = pontos(inv.fracaoReservaTroca, total);
+  }
   inv.modo = modo;
-  if (inv.resistenciaRestante === undefined || inv.resistenciaTotal === undefined) return;
-  const ajustar = (v: number) => (v <= 0 ? 0 : Math.max(1, Math.round(v * fator)));
-  morto.hpMax = ajustar(morto.hpMax);
-  morto.hp = Math.min(morto.hpMax, ajustar(morto.hp));
-  inv.resistenciaRestante = ajustar(inv.resistenciaRestante);
-  inv.resistenciaTotal = ajustar(inv.resistenciaTotal);
 }
 
 /** Só HP efetivamente retirado conta; escudo, imunidade e excesso letal não consomem reserva. */

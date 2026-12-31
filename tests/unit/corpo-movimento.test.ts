@@ -14,7 +14,7 @@ import { CorpoEmMovimento, viradoNevoa } from '../../src/render/movimento/corpo-
 import { RastrosDeMovimento } from '../../src/render/movimento/rastros-movimento';
 import { criarProjecao } from '../../src/render/projecao';
 import { topoDosRotulosEmVoo } from '../../src/render/movimento-visual';
-import { movimentosDosBotoes, usarMovimento } from '../../src/combat/movimento-classe';
+import { movimentosDosBotoes, processarMovimentoClasse, usarMovimento } from '../../src/combat/movimento-classe';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
@@ -95,6 +95,12 @@ describe('corpo do movimento da classe (D-164)', () => {
     expect(topoDosRotulosEmVoo(mago, -40, 62)).toBe(-102);
     estado.tick += 80;
     usarMovimento(estado, ctx, mago, [], undefined, undefined, {x:5,y:5}, botao);
+    // O segundo toque tenta descarregar a Sobrecarga e mantém a projeção até o pouso.
+    expect(topoDosRotulosEmVoo(mago, -40, 62)).toBe(-102);
+    const fim = mago.movimentoClasse?.modo?.ateTick;
+    if (fim === undefined) throw Error('Voo sem prazo');
+    estado.tick = fim;
+    processarMovimentoClasse(estado, ctx, []);
     expect(topoDosRotulosEmVoo(mago, -40, 62)).toBe(-40);
   });
   it('sincroniza o ápice do duende com a metade do avanço e aterrissa no fim declarado', () => {

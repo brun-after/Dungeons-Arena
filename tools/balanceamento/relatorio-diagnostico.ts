@@ -6,7 +6,7 @@ const valor = (v: number | null, unidade = '') => v === null ? '—' : `${br(v)}
 const pct = (parte: number, total: number) => total > 0 ? `${br(100 * parte / total)}%` : '—';
 const rotulos: Record<Intervencao, string> = {
   base: 'Completo', sem_cura_basico: 'Sem cura do básico', sem_pocoes: 'Sem poções de vida',
-  sem_barra: 'Sem habilidades da barra', sem_defesa: 'Defesa plana zerada',
+  sem_barra: 'Sem habilidades da barra', sem_defesa: 'Defesa zerada (fixa e proporcional)',
 };
 export function grupoDoCenario(a: AmostraCombate): string {
   const c = a.configuracao;
@@ -70,7 +70,7 @@ export function gerarRelatorioDiagnostico(amostras: readonly AmostraCombate[], d
     'Duelo: orc; pressão: orc, goblin e esqueleto simultâneos; atrito: goblin → orc → esqueleto → orc → goblin, sem restaurar HP, mana, recargas ou consumíveis; chefe: boss do mesmo nível. A troca de onda é imediata, preservando posição e invocações. Esses cenários isolam combate, não reproduzem exploração de fases.', '',
     'Dano efetivo exclui excesso letal, soma o jogador e suas invocações e é separado por fonte. DPS = soma do dano / soma do tempo vivo, incluindo aproximação e conjuração, em todas as tentativas (também derrotas e limites). Cura é HP efetivamente recuperado; escudo é absorção em impactos diretos, não inclui dano periódico. Os custos são os realmente cobrados após afinidades, inclusive ações posteriormente canceladas. Cura por efeito não é atribuída artificialmente à última habilidade.', '',
     'As taxas exibem intervalo de Wilson de 95% sobre as sementes selecionadas. É incerteza amostral descritiva, não prova de equilíbrio nem garantia sobre jogadores humanos. Sementes iguais pareiam as condições iniciais; mudanças de ações alteram o consumo do RNG, portanto não garantem rolagens idênticas. Comparações múltiplas são exploratórias, sem significância estatística certificada.', '',
-    'As intervenções retiram um fator por vez: cura proporcional do básico (somente classes com esse fator), poções iniciais, ações da barra (passivas/invocações automáticas continuam), ou defesa plana inicial. Os efeitos são condicionais à build e ao bot; não são parcelas aditivas da vantagem. “Sem cura do básico” não desliga todas as curas. Não há ajuste automático dos números do jogo.', '',
+    'Cada intervenção desliga um fator por vez. As opções são a cura proporcional do básico nas classes que a possuem, as poções iniciais, as ações da barra ou a Defesa inicial com suas duas parcelas. Passivas e invocações automáticas continuam ativas sem a barra. Os efeitos dependem da build e do robô e podem se sobrepor. O diagnóstico preserva os parâmetros do jogo.', '',
     '## Visão geral por cenário', '',
     ...tabela(['Cenário', 'Classe', 'Vitórias / n (IC 95%)', 'Mortes', 'Limites', 'DPS', 'HP final médio %'], [...grupos].flatMap(([cenario, grupo]) =>
       [...new Set(grupo.map(a => a.configuracao.classe))].map(classe => {

@@ -1,37 +1,54 @@
-// Marco 25 (25/10/2026, D-103): o anel roxo das invocações do Necromante é a contagem regressiva da duração.
 import { describe, expect, it } from 'vitest';
-import { anelDaInvocacao, COR_ANEL_NECROMANTE } from '../../src/render/anel-invocacao';
+import { anelDeVida, COR_ANEL_NECROMANTE } from '../../src/render/anel-invocacao';
+import { criarEstado } from '../../src/core/estado';
+import { criarInimigo } from '../../src/entities/fabrica';
+import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
-describe('anel das invocações do Necromante', () => {
-  it('cheio e roxo ao nascer; esvazia com o tempo; no fim, quase branco e apagado', () => {
-    const inv = { criadoTick: 100, expiraTick: 400 };
-    expect(anelDaInvocacao(inv, 100)).toEqual({ fracao: 1, cor: COR_ANEL_NECROMANTE, alpha: 0.95 });
-    const meio = anelDaInvocacao(inv, 250);
-    expect(meio.fracao).toBeCloseTo(0.5, 5);
-    expect(meio.cor).toBe(COR_ANEL_NECROMANTE);
-    const fim = anelDaInvocacao(inv, 395);
-    expect(fim.fracao).toBeLessThan(0.05);
-    expect(fim.alpha).toBeLessThan(0.35);
-    expect(fim.cor & 0xff).toBeGreaterThan(0xf0);
-    expect(anelDaInvocacao(inv, 500).fracao).toBe(0);
+function cena() {
+  const ctx = contexto(faseDeTexto(SALA_ABERTA));
+  const estado = criarEstado({ semente: 7, faseId: ctx.fase.id });
+  const preset = CONTEUDO.presets.get('esqueleto_profano');
+  if (!preset) throw Error('Faltou o esqueleto');
+  const morto = criarInimigo(preset, 'morto', 3, 3, ctx.balance);
+  morto.hp = morto.hpMax = 100;
+  morto.invocacao = {
+    criadoTick: 0, expiraTick: 500, donoId: 'mestre', necromancia: 'reanimado',
+    comportamento: 'agressivo', avatar: false, dominado: false, golpesRestantes: 0,
+    nivelDominacao: 0, abates: 0, ataquesTotal: 36, ataquesRestantes: 36,
+    resistenciaTotal: 100, resistenciaRestante: 100,
+  };
+  return { morto, inv: morto.invocacao, estado, anel: () => anelDeVida(morto, estado) };
+}
+
+describe('anel de vida da horda', () => {
+  it('só a vida determina o arco, a cor e a opacidade, inclusive no fim do prazo de um reforço', () => {
+    const { morto, inv, estado, anel } = cena();
+    const cheio = { fracao: 1, cor: COR_ANEL_NECROMANTE, alpha: 0.95 };
+    expect(anel()).toEqual(cheio);
+    inv.extra = true;
+    estado.tick = inv.expiraTick - 1;
+    inv.ataquesRestantes = 1;
+    inv.resistenciaRestante = 12;
+    expect(anel()).toEqual(cheio);
+    morto.hp = 50;
+    expect(anel()).toEqual({ ...cheio, fracao: 0.5 });
+    morto.hp = 1;
+    expect(anel()?.fracao).toBe(0.01);
+    expect(anel()?.alpha).toBeLessThan(0.35);
+    expect(anel()?.cor).not.toBe(COR_ANEL_NECROMANTE);
+    morto.hp = 0;
+    expect(anel()?.fracao).toBe(0);
   });
 
-  it('a permanente fica com o anel roxo inteiro', () => {
-    expect(anelDaInvocacao({ criadoTick: 10, expiraTick: Number.MAX_SAFE_INTEGER }, 99_999)).toEqual({ fracao: 1, cor: COR_ANEL_NECROMANTE, alpha: 0.95 });
+  it('a cura aumenta o círculo mesmo sem renovar reserva ou ataques', () => {
+    const { morto, inv, anel } = cena();
+    inv.expiraTick = Number.MAX_SAFE_INTEGER;
+    inv.ataquesRestantes = 2;
+    inv.resistenciaRestante = morto.hp = 15;
+    expect(anel()?.fracao).toBe(0.15);
+    morto.hp = 85;
+    expect(anel()?.fracao).toBe(0.85);
+    expect(inv.resistenciaRestante).toBe(15);
+    expect(inv.ataquesRestantes).toBe(2);
   });
-});
-
-it('um reforço mostra a menor fração entre o prazo e as reservas', () => {
-  const inv = { criadoTick: 100, expiraTick: 500, ataquesTotal: 12, ataquesRestantes: 6, resistenciaTotal: 40, resistenciaRestante: 30 };
-  expect(anelDaInvocacao(inv, 100).fracao).toBe(0.5);
-  expect(anelDaInvocacao(inv, 400).fracao).toBe(0.25);
-  expect(anelDaInvocacao(inv, 500).fracao).toBe(0);
-});
-
-it('o anel de um morto sem prazo acompanha a menor reserva, independentemente do tempo', () => {
-  const inv = { criadoTick: 0, expiraTick: Number.MAX_SAFE_INTEGER, ataquesTotal: 100, ataquesRestantes: 70, resistenciaTotal: 40, resistenciaRestante: 10 };
-  expect(anelDaInvocacao(inv, 0).fracao).toBe(0.25);
-  expect(anelDaInvocacao(inv, 999999).fracao).toBe(0.25);
-  inv.ataquesRestantes = 0;
-  expect(anelDaInvocacao(inv, 999999).fracao).toBe(0);
 });

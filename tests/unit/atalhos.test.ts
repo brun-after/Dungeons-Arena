@@ -13,7 +13,10 @@ describe('teclas das ações (D-187)', () => {
     expect(acaoDaTecla(TECLAS_PADRAO, 'Numpad1')).toBe('habilidade1');
     expect(acaoDaTecla(TECLAS_PADRAO, 'Digit0')).toBe('consumivel4');
     expect(acaoDaTecla(TECLAS_PADRAO, 'Escape')).toBe('pausar');
-    expect(acaoDaTecla(TECLAS_PADRAO, 'Space')).toBeNull();
+    expect(acaoDaTecla(TECLAS_PADRAO, 'Space')).toBe('comandarHorda');
+    const salvo = normalizarTeclas({atacar:'Space'});
+    expect(acaoDaTecla(salvo,'Space')).toBe('atacar');
+    expect(salvo.comandarHorda).toBeNull();
   });
 
   it('poções no P, portal sem tecla e retorno no H, inclusive ao migrar um save antigo', () => {

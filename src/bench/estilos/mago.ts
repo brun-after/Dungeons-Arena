@@ -1,6 +1,7 @@
 // O Mago joga por turnos (23/12/2026, D-237): com as skills prontas, finca o totem, avança e solta tudo; sem elas, volta
 // ao totem ou voa para longe e recua, batendo de longe enquanto recarregam.
 
+import { raioDaOnda } from '../../combat/sobrecarga';
 import { escolherAlvo, irAte, melhorSkill, suporte, type Estilo, type Plano } from './estilo';
 import { andar, PARAR, rumoAte } from './rumos';
 import type { SkillPronta, Visao } from './visao';
@@ -24,6 +25,34 @@ export class EstiloMago implements Estilo {
     const prontas = v.ofensivas().filter((s) => s.h.id !== 'lanca_errante' || v.luta.length > 1 || alvo.hp >= v.eu.hpMax);
     this.virar(v, prontas.length);
     const acao = this.lancar(v, prontas);
+    const totem = this.totem(v);
+    const cheia = (v.eu.sobrecarga ?? 0) >= 100;
+    if (cheia && (v.eu.movimentoClasse?.descargaBasicoAte ?? 0) > v.tick && v.perto <= alcance) {
+      return { alvo, basico: true, passo: PARAR };
+    }
+    if (cheia) {
+      const centro = v.bolo();
+      const aqui = v.quantos(raioDaOnda(v.ctx, v.eu));
+      const zona = centro && v.celulas(centro) <= 9 && (aqui < 2 || v.modo?.tipo !== 'voo')
+        ? v.mover('acelerar', { alvo: centro }) : null;
+      if (zona) return { alvo, movimento: zona, passo: this.passoDoAvanco(v, prontas, alcance) };
+      if (v.modo?.tipo === 'voo' && (aqui || v.eu.mana < v.eu.manaMax * 0.25)) {
+        return { alvo, movimento: v.segundoToque('voo_arcano'), passo: this.passoDoRecuo(v, alcance) };
+      }
+      if (v.modo?.tipo !== 'voo') {
+        const voo = v.mover('voo_arcano', { rumo: rumoAte(v.eu, alvo) });
+        if (voo) return { alvo, movimento: voo, passo: irAte(alvo) };
+      }
+    }
+    if (!cheia && totem && (totem.manaGasta ?? 0) > 0 && v.eu.mana < v.eu.manaMax * 0.55 &&
+        v.longe({ px: totem.x, py: totem.y }) <= totem.raio && v.folgaEm(totem) >= Math.min(v.perto, PERTO)) {
+      return { alvo, movimento: v.segundoToque('ancora_runica'), passo: PARAR };
+    }
+    // A primeira janela de conjuração em voo acelera a descarga. Conservar o voo até a barra encher.
+    if (v.maoLivre && prontas.some(s => s.mira) && (v.eu.sobrecarga ?? 0) < 100 && (totem || v.perto <= PERTO)) {
+      const movimento = v.mover('voo_arcano', { rumo: v.perto <= PERTO ? v.fuga() : rumoAte(v.eu, alvo) });
+      if (movimento) return { alvo, movimento, acao, passo: this.passoDoAvanco(v, prontas, alcance) };
+    }
     return this.turno === 'avancar'
       ? { alvo, acao, movimento: this.avancar(v), passo: this.passoDoAvanco(v, prontas, alcance) }
       : { alvo, acao, movimento: this.recuar(v), passo: this.passoDoRecuo(v, alcance) };
@@ -69,14 +98,15 @@ export class EstiloMago implements Estilo {
   private recuar(v: Visao) {
     const totem = this.totem(v);
     if (totem && v.perto <= PERTO && Math.hypot(totem.x - v.eu.px, totem.y - v.eu.py) <= totem.raio && v.folgaEm(totem) > v.perto + 1) return v.segundoToque('ancora_runica');
-    if (v.modo?.tipo === 'voo') return v.perto > FOLGA + 1 ? v.segundoToque('voo_arcano') : null;
+    if (v.modo?.tipo === 'voo') return null;
     if (v.cacadores.length === 0) return null;
     if (v.perto < PERTO) {
       const voo = v.mover('voo_arcano', { rumo: v.fuga() });
       if (voo) return voo;
     }
     if (v.perto > PERTO + 1) return null;
-    // O círculo do Acelerar vai à frente, no caminho da fuga.
+    // Reserva a zona para a descarga, salvo se estiver sem mana durante a retirada.
+    if (v.eu.mana > v.eu.manaMax * 0.3) return null;
     const r = v.fuga();
     return v.mover('acelerar', { alvo: { x: v.eu.px + r.dx * 3, y: v.eu.py + r.dy * 3 } });
   }

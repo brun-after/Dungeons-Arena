@@ -121,7 +121,7 @@ function centroDoPulso(st: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, f
       return mira;
     }
     case 'servo': {
-      const servos = vizinhosDe(st, mira.x, mira.y, raio).filter(e => vivo(e) && e.invocacao?.donoId === ator.id && chebyshev(mira, e) <= raio);
+      const servos = vizinhosDe(st, mira.x, mira.y, raio).filter(e => vivo(e) && !e.invocacao?.copiaPostoDe && e.invocacao?.donoId === ator.id && chebyshev(mira, e) <= raio);
       const servo = servos.sort((a, b) => chebyshev(mira, a) - chebyshev(mira, b) || (a.id < b.id ? -1 : 1))[0];
       return servo ? celulaOcupada(servo) : mira;
     }

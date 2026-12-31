@@ -147,7 +147,7 @@ export function aplicarInstantaneoNovo(
       const dono = buscarEntidade(estado, origem.id);
       if (!dono) break;
       const morto = estado.entidades
-        .filter((e) => vivo(e) && e.invocacao?.donoId === dono.id && chebyshev(e, alvo) <= 6)
+        .filter((e) => vivo(e) && !e.invocacao?.copiaPostoDe && e.invocacao?.donoId === dono.id && chebyshev(e, alvo) <= 6)
         .sort((a, b) => chebyshev(a, alvo) - chebyshev(b, alvo) || (a.id < b.id ? -1 : 1))[0];
       if (!morto) break;
       const dano = Math.round((morto.hp * ef.pct) / 100);

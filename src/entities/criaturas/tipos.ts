@@ -8,7 +8,7 @@ import type { FuncaoDeApoio } from '../presets';
 import type { EfeitoCanonico } from '../../combat/registro-efeitos';
 import type { TipoTerrenoVivo } from '../../world/ambiente-tipos';
 
-export type Ameaca = { elemento: Elemento | null; dano: number; tick: number };
+export type Ameaca = { fonteId?: string; elemento: Elemento | null; dano: number; tick: number };
 export type Praga = 'definhando' | 'exposto' | 'resfriado';
 export interface CanalDeApoio {
   papel: FuncaoDeApoio;
