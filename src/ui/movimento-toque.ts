@@ -21,6 +21,7 @@ import type { Celula, Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { DT_MS } from '../core/loop';
+import { mestre } from '../combat/dominio-mortos';
 import { podePossuir } from '../combat/posse';
 import { alcanceNoNivel, distanciasDoAcelerar, movimentosDosBotoes, parametros, servoPerto, type MovimentoDaClasse } from '../combat/movimento-classe';
 import { acaoDoPosto } from '../combat/posto-dos-mortos';
@@ -54,6 +55,7 @@ export interface MovimentoToque {
   /** Os botões 0, 1 e 2 (Shift, V e X por padrão; D-187: as teclas das Configurações). */
   doTeclado: (rumo: Rumo, botao: number) => undefined | (() => void);
   soltarCorda: () => void;
+  cancelarHorda: () => boolean;
   /** O rumo do joystick (o toque nos botões usa o último). */
   rumo: (r: Rumo) => void;
   /** Toque no mapa: com uma mira armada, escolhe o ponto e devolve true (o toque não anda). */
@@ -64,6 +66,11 @@ export interface MovimentoToque {
 
 
 const MAX_BOTOES = 3;
+const ORDENS = [
+  { nome: 'Possuir', legenda: 'Possuir' },
+  { nome: 'Troca de Corpo', legenda: 'Trocar' },
+  { nome: 'Formação', legenda: 'Formação' },
+] as const;
 
 /** D-187: as ações de cada botão; a tecla vem das Configurações. */
 const ACOES = ['movimento1', 'movimento2', 'movimento3'] as const;
@@ -97,68 +104,50 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     atualizar();
     return true;
   }
-  // A janela de toque duplo é local, independente do ping.
-  let trocaPendente: number | undefined;
-  function cancelarTroca() {
-    window.clearTimeout(trocaPendente);
-    trocaPendente = undefined;
+  // O primeiro comando só abre a escolha local. A segunda tecla resolve antes da mira do Posto.
+  let horda: { dono: string; ate: number } | undefined;
+  const escolhendoHorda = (eu: Entidade) => horda?.dono === eu.id && !eu.posseId && !eu.morto && performance.now() < horda.ate;
+  function cancelarHorda() {
+    if (!horda) return false;
+    horda = undefined;
+    ultimoTick = -1;
+    atualizar();
+    return true;
   }
-  window.addEventListener('blur', cancelarTroca);
-  let nevoa: { timer: number; ponteiro: number | null; inicio: number; id: string; disparou: boolean } | undefined;
-  let toque: { instante: number; id: string } | undefined;
-  function cancelarNevoa() {
-    window.clearTimeout(nevoa?.timer);
-    nevoa = undefined;
-    toque = undefined;
-  }
-  function segurarX(ponteiro: number | null) {
+  window.addEventListener('blur', cancelarHorda);
+  document.addEventListener('visibilitychange', cancelarHorda);
+
+  function comandarHorda(i: number) {
     const eu = o.jogador();
-    if (!eu || nevoa) return;
+    if (!eu || !mestre(eu)) return false;
+    // Durante a posse, a simulação já trata Alternar e Voltar.
+    if (eu.posseId && i !== 2) return false;
+    if (eu.morto) return true;
+    const escolha = escolhendoHorda(eu);
+    if (!escolha && i === 1) return false;
     armar(null);
-    const disparar = () => {
-      const atual = o.jogador();
-      if (!nevoa || nevoa.disparou || atual?.id !== eu.id || atual.morto || doBotao(2)?.tipo !== 'nevoa') return;
-      nevoa.disparou = true;
-      toque = undefined;
-      if (!atual.posseId) o.emitir({ t: 'movimentoClasse', botao: 2 });
-    };
-    nevoa = { timer: window.setTimeout(disparar, 1000), ponteiro, inicio: performance.now(), id: eu.id, disparou: false };
-    return (cancelado = false) => {
-      if (!nevoa || nevoa.ponteiro !== ponteiro) return;
-      const agora = performance.now();
-      if (cancelado || o.jogador()?.id !== nevoa.id || o.jogador()?.morto) { cancelarNevoa(); return; }
-      if (agora - nevoa.inicio >= 1000) disparar();
-      window.clearTimeout(nevoa.timer);
-      if (!nevoa.disparou && agora - nevoa.inicio <= 300) {
-        if (toque?.id === nevoa.id && agora - toque.instante <= 300) {
-          toque = undefined;
-          o.emitir({ t: 'formacaoHorda', modo: 'alternar' });
-        } else toque = { instante: agora, id: nevoa.id };
-      } else toque = undefined;
-      nevoa = undefined;
-    };
-  }
-  window.addEventListener('blur', cancelarNevoa);
-  document.addEventListener('visibilitychange', cancelarNevoa);
-  const usar = (i: number, alvo?: Celula, direcao = rumo) => {
-    const eu = o.jogador();
-    const m = i === 0 && eu && !eu.posseId ? doBotao(i) : null;
-    if (eu && m?.tipo === 'troca') {
-      if (trocaPendente === undefined) {
-        trocaPendente = window.setTimeout(() => {
-          trocaPendente = undefined;
-          const atual = o.jogador();
-          if (atual?.id === eu.id && !atual.posseId && !atual.morto) o.emitir({ t: 'movimentoClasse', botao: i });
-        }, 250);
-      } else {
-        cancelarTroca();
-        const estado = o.estado();
-        const servo = servoPerto(estado, eu, alcanceNoNivel(parametros(m, eu.nivel), eu.nivel));
-        if (servo && podePossuir(estado, eu, servo)) o.emitir({ t: 'possuir', alvo: servo.id });
-        else o.avisar('Nenhuma invocação disponível para possuir nesse alcance.');
-      }
-      return;
+    if (!escolha && i === 0) {
+      horda = { dono: eu.id, ate: performance.now() + 3000 };
+      ultimoTick = -1;
+      atualizar();
+      return true;
     }
+    cancelarHorda();
+    if (i === 2) {
+      if (escolha || eu.posseId) o.emitir({ t: 'formacaoHorda', modo: 'alternar' });
+      else o.emitir({ t: 'movimentoClasse', botao: 2 });
+    } else if (i === 1) {
+      o.emitir({ t: 'movimentoClasse', botao: 0 });
+    } else {
+      const estado = o.estado();
+      const m = doBotao(0);
+      const servo = m && servoPerto(estado, eu, alcanceNoNivel(parametros(m, eu.nivel), eu.nivel));
+      if (servo && podePossuir(estado, eu, servo)) o.emitir({ t: 'possuir', alvo: servo.id });
+      else o.avisar('Nenhuma invocação disponível para possuir nesse alcance.');
+    }
+    return true;
+  }
+  const usar = (i: number, alvo?: Celula, direcao = rumo) => {
     const base = comandoDoMovimento(direcao);
     if (base.t === 'movimentoClasse') o.emitir({ ...base, botao: i, ...(alvo && { alvo }) });
   };
@@ -244,20 +233,11 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     botao.dataset.testid = `movimento-classe-${i}`;
     botao.hidden = true;
     let imediato = false;
-    let soltarX: ((cancelado?: boolean) => void) | undefined;
     botao.addEventListener('pointerdown', (ev) => {
       ev.preventDefault();
       botao.classList.add('pressionado');
       const eu = o.jogador();
-      if (escolher(i)) { imediato=true; return; }
-      if (saltou(i)) { imediato = true; return; }
-      if (doBotao(i)?.tipo === 'nevoa') {
-        if (!nevoa) {
-          if (ev.isTrusted) botao.setPointerCapture(ev.pointerId);
-          soltarX = segurarX(ev.pointerId);
-        }
-        return;
-      }
+      if (escolher(i) || saltou(i) || comandarHorda(i)) { imediato = true; return; }
       if (doBotao(i)?.id === 'chegada') {
         if (corda) return;
         botao.setPointerCapture(ev.pointerId);
@@ -279,10 +259,6 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     botao.addEventListener('pointerup', (ev) => {
       if (corda?.ponteiro === ev.pointerId) soltarCorda();
       botao.classList.remove('pressionado');
-      if (doBotao(i)?.tipo === 'nevoa') {
-        if (nevoa?.ponteiro === ev.pointerId) { soltarX?.(); soltarX = undefined; }
-        return;
-      }
       if (imediato) { imediato = false; return; }
       const m = doBotao(i);
       if (!m || m.id === 'chegada' || resolverPosto(m, i)) return;
@@ -298,12 +274,11 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       }
     });
     botao.addEventListener('click', ev => {
-      if (ev.detail || escolher(i)) return;
+      if (ev.detail || escolher(i) || comandarHorda(i)) return;
       const m = doBotao(i);
-      if (m && m.tipo !== 'nevoa' && !saltou(i) && !resolverPosto(m, i)) usar(i, undefined, m.tipo === 'espelho' ? peloMouse(m) : rumo);
+      if (m && !saltou(i) && !resolverPosto(m, i)) usar(i, undefined, m.tipo === 'espelho' ? peloMouse(m) : rumo);
     });
     const soltar = (ev: PointerEvent) => {
-      if (nevoa?.ponteiro === ev.pointerId && ev.type !== 'pointerleave') { soltarX?.(true); soltarX = undefined; }
       if (corda?.ponteiro === ev.pointerId) soltarCorda();
       botao.classList.remove('pressionado');
     };
@@ -324,7 +299,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     if (ultimoTick === o.estado().tick) return;
     ultimoTick = o.estado().tick;
     const eu = o.jogador();
-    if (eu?.posseId && trocaPendente !== undefined) cancelarTroca();
+    if (horda && (!eu || !escolhendoHorda(eu))) horda = undefined;
     const lista = eu ? movimentosDosBotoes(o.ctx, eu) : [];
     const tick = o.estado().tick;
     const modo = eu?.movimentoClasse?.modo;
@@ -362,14 +337,19 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         if (b.resta && b.resta.textContent !== falta) b.resta.textContent = falta;
         return;
       }
-      const m = lista[i];
+      const ordem = horda ? ORDENS[i] : undefined;
+      const trocaDeCorpo = ordem === ORDENS[1];
+      const m = lista[trocaDeCorpo ? 0 : i];
       b.botao.hidden = !m;
       if (!m || !eu) return;
       const acao = eu.posseId ? undefined : posto(m, eu);
       const semServo = acao === null;
       const trocar = acao === 'trocar';
       if (mirando === i && (semServo || trocar)) armar(null);
-      const alternativo = eu.posseId ? (i === 0 ? 'Próxima invocação' : i === 1 ? 'Voltar ao corpo' : 'Formação') : comandoDeMovimento(o.estado(),eu,i) ?? '';
+      const alternativo = ordem?.nome ?? (eu.posseId
+        ? (i === 0 ? 'Próxima invocação' : i === 1 ? 'Voltar ao corpo' : 'Formação')
+        : comandoDeMovimento(o.estado(),eu,i) ?? '');
+      const nome = alternativo || (m.tipo === 'troca' ? 'Comandos da horda' : nomeDoMovimento(m));
       const bombas = alternativo === 'Detonar' ? cargasDaRetorta(o.estado(),eu).total : alternativo === 'Implodir' ? nucleosAtivos(o.estado(),eu).length : 0;
       const preparo = alternativo === 'Beber' ? eu.retorta?.preparo : undefined;
       const dose = preparo && receita(preparo);
@@ -387,10 +367,12 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         else delete b.botao.dataset.posto;
         b.resta = document.createElement('span');
         b.resta.className = 'resta';
-        const icone = preparo || bombas ? desenhoDaRetorta(preparo ?? { a:alternativo === 'Implodir' ? 'eter' : 'fulminato' },alternativo) : gravura(m);
+        const icone = ordem === ORDENS[0] ? gravura({ id: 'pressagio', icone: 'olho', elemento: 'trevas' })
+          : alternativo === 'Formação' ? gravura({ id: 'comando_sepulcral', icone: 'caveira', elemento: 'trevas' })
+          : preparo || bombas ? desenhoDaRetorta(preparo ?? { a:alternativo === 'Implodir' ? 'eter' : 'fulminato' },alternativo) : gravura(m);
         b.botao.replaceChildren(icone,b.resta);
-        if (eu.posseId) {
-          b.botao.dataset.legenda = i === 0 ? 'Alternar' : i === 1 ? 'Voltar' : 'Formação';
+        if (ordem || eu.posseId) {
+          b.botao.dataset.legenda = ordem?.legenda ?? (i === 0 ? 'Alternar' : i === 1 ? 'Voltar' : 'Formação');
           b.botao.style.setProperty('--reagente', '#ecd9ff');
         } else if (alquimista(eu)) b.botao.dataset.legenda = alternativo || ['Propulsão','Deslizar','Saltar'][i] || '';
         else {
@@ -409,23 +391,26 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
           : trocar ? `${nomeDoMovimento(m)} · ${t('movimento.posto.trocarAgora')}`
           : dose ? 'Beber ' + dose.nome + ' · ' + descricaoCuraAoBeber(o.ctx, eu, preparo.a) + ' ' + dose.beber
           : alternativo === 'Cancelar' ? 'Descarta o preparo e usa Propulsão se estiver disponível.' : alternativo === 'Implodir' ? 'Antecipa a implosão dos seus campos de Éter.' : alternativo || `${nomeDoMovimento(m)}: ${textoDoMovimento(m)}`;
-        if (!alternativo && m.tipo === 'troca') b.botao.title += ' Toque duas vezes para possuir a invocação.';
+        if (ordem === ORDENS[0]) b.botao.title = 'Possuir a invocação selecionada ou a mais distante ao alcance';
+        if (trocaDeCorpo) b.botao.title = textoDoMovimento(m);
+        if (alternativo === 'Formação') b.botao.title = 'Alternar a formação da horda';
+        if (!alternativo && m.tipo === 'troca') b.botao.title = 'Comandos da horda · Escolha Possuir, Trocar ou Formação em até 3 s.';
         b.botao.setAttribute('aria-description', b.botao.title);
-        b.botao.setAttribute('aria-label', alternativo || nomeDoMovimento(m));
+        b.botao.setAttribute('aria-label', nome);
       }
       // D-187: a tecla pode mudar nas Configurações com o jogo aberto.
       if (b.tecla) {
-        const nome = teclaDaAcao(ACOES[i] ?? null);
-        if (b.tecla.textContent !== nome) b.tecla.textContent = nome;
-        const rotulo = t('movimento.botao', { nome: alternativo || nomeDoMovimento(m) });
+        const tecla = teclaDaAcao(ACOES[i] ?? null);
+        if (b.tecla.textContent !== tecla) b.tecla.textContent = tecla;
+        const rotulo = t('movimento.botao', { nome });
         if (b.botao.getAttribute('aria-label') !== rotulo) b.botao.setAttribute('aria-label',rotulo);
       }
       const cargas = (eu.movimentoClasse?.cargas[m.id] ?? []).filter((x) => x > tick);
       const salto = eu.movimentoClasse?.modo;
       const ativo = m.forma === 'salto' && salto?.saltosV !== undefined
-        ? salto.saltosV < 2 && !salto.prolongar : emCurso(m);
+        ? salto.saltosV < 2 && !salto.prolongar : !ordem && emCurso(m);
       if (b.botao.getAttribute('aria-pressed') !== String(ativo)) b.botao.setAttribute('aria-pressed', String(ativo));
-      const carregando = String(!alternativo && cargas.length > 0 && !ativo && !trocar && !semServo);
+      const carregando = String((!alternativo || trocaDeCorpo) && cargas.length > 0 && !ativo && !trocar && !semServo);
       if (b.botao.dataset.recarga !== carregando) b.botao.dataset.recarga = carregando;
       // Os segundos até a próxima carga voltar.
       const proxima = cargas.length > 0 ? Math.min(...cargas) : 0;
@@ -442,11 +427,12 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
   };
 
   return {
-    botoes: caixa, atualizar, soltarCorda,
+    botoes: caixa, atualizar, soltarCorda, cancelarHorda,
     alcanceDoBotao: botao => {
       const i = botoes.findIndex(b => b.botao === botao);
       const eu = o.jogador();
-      const m = i >= 0 && doBotao(i);
+      if (horda && i === 2) return 0;
+      const m = i >= 0 && doBotao(horda ? 0 : i);
       if (!eu || !m || eu.posseId || seletorAte > o.estado().tick || saltoDaMaquina(eu, i, o.estado().tick)
         || comandoDeMovimento(o.estado(), eu, i) || posto(m, eu) === 'trocar') return 0;
       if (m.tipo === 'acelerar') return distanciasDoAcelerar(o.ctx, eu.nivel).longe;
@@ -454,11 +440,10 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     },
     doTeclado: (r, i) => {
       rumo = r;
-      if (escolher(i) || saltou(i, r)) return;
+      if (escolher(i) || saltou(i, r) || comandarHorda(i)) return;
       const m = doBotao(i);
       if (!m || resolverPosto(m, i)) return;
       armar(null);
-      if (m.tipo === 'nevoa') return segurarX(null);
       if (m.id === 'chegada') {
         if (corda) return;
         segurarCorda(i, null);
@@ -474,6 +459,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     },
     rumo: (r) => { rumo = r; },
     tocar: (c) => {
+      if (cancelarHorda()) return true;
       if (seletorAte>o.estado().tick) { seletorAte=0; ultimoTick=-1; atualizar(); return true; }
       if (mirando === null) return false;
       const i = mirando;
@@ -488,11 +474,8 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       return true;
     },
     desligar: () => {
-      cancelarTroca();
-      cancelarNevoa();
-      window.removeEventListener('blur', cancelarNevoa);
-      document.removeEventListener('visibilitychange', cancelarNevoa);
-      window.removeEventListener('blur', cancelarTroca);
+      window.removeEventListener('blur', cancelarHorda);
+      document.removeEventListener('visibilitychange', cancelarHorda);
       window.removeEventListener('blur', soltarCorda);
       document.removeEventListener('visibilitychange', soltarCorda);
       soltarCorda();

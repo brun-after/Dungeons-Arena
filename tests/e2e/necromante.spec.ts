@@ -143,25 +143,17 @@ test('Horda abre no L e no toque, troca a função individual e exige dispensa e
   if (hasTouch) await contador.tap(); else await page.keyboard.press('KeyL');
   await grupos.nth(1).getByRole('button', { name: 'Voltar ao corpo' }).click();
   await expect(page.getByTestId('habilidade-ceifa_de_almas')).toBeVisible();
-  // Duplo toque usa a posse sem consumir a troca física. V não deve armar o Posto.
-  if (hasTouch) {
-    // Em WebGL por software, uma ida ao Playwright pode demorar mais que os 250 ms do gesto.
-    // Dispare os dois toques no mesmo turno do navegador, no botão real.
-    await alternar.evaluate(botao => {
-      for (let i = 0; i < 2; i++) {
-        const toque = { pointerType: 'touch', pointerId: i + 1, bubbles: true, cancelable: true };
-        botao.dispatchEvent(new PointerEvent('pointerdown', toque));
-        botao.dispatchEvent(new PointerEvent('pointerup', toque));
-      }
-    });
-  } else {
-    await page.keyboard.press('Shift');
-    await page.keyboard.press('Shift');
-  }
+  // O primeiro toque só abre as opções. O segundo possui sem consumir a Troca de Corpo.
+  if (hasTouch) await alternar.tap(); else await page.keyboard.press('Shift');
+  await expect(alternar).toHaveAccessibleName(/Possuir/);
+  if (hasTouch) await alternar.tap(); else await page.keyboard.press('Shift');
   await expect(contador).toContainText('Posse');
   const voltar = page.getByTestId('movimento-classe-1');
   await expect(voltar).toHaveAccessibleName(/Voltar ao corpo/);
   await expect(voltar).toBeVisible();
+  const formacao = page.getByTestId('movimento-classe-2');
+  await expect(formacao).toBeVisible();
+  await expect(formacao).toHaveAccessibleName(/Formação/);
   if (hasTouch) await voltar.tap(); else await page.keyboard.press('KeyV');
   await expect(contador).not.toContainText('Posse');
   await expect(alternar).toHaveAttribute('data-recarga', 'false');
@@ -201,50 +193,72 @@ test('Posto dos Mortos permite a troca imediata pelo botão sem pedir uma nova m
   await expect(posto).not.toHaveAttribute('data-mirando', 'true');
 });
 
-test('X curto, duplo e mantido separam formação e Forma de Névoa com servos', async ({ page, hasTouch }) => {
+test('Shift e V trocam com a invocação sem usar o Posto já colocado', async ({ page, hasTouch }) => {
+  await page.goto('/');
+  await page.addScriptTag({ content: semear });
+  await expect(page.locator('body')).toHaveAttribute('data-semeado', 'sim');
+  await page.goto('/?jogo=campanha&slot=1&diag=1');
+  await expect(page.getByRole('button', { name: /Abrir a horda/ })).toContainText('3/6', { timeout: 30_000 });
+  const principal = page.getByTestId('movimento-classe-0');
+  const posto = page.getByTestId('movimento-classe-1');
+  await page.keyboard.press('KeyV');
+  await expect(posto).toContainText('Trocar');
+  if (hasTouch) await principal.tap(); else await page.keyboard.press('Shift');
+  await expect(posto).toHaveAccessibleName(/Troca de Corpo/);
+  await expect(posto).toHaveAttribute('data-recarga', 'false');
+  if (hasTouch) await posto.tap(); else await page.keyboard.press('KeyV');
+  await expect(principal).toHaveAttribute('data-recarga', 'true');
+  await expect(posto).toContainText('Trocar');
+  await expect(posto).not.toHaveAttribute('data-mirando', 'true');
+  // Mesmo com a troca em recarga, as outras ordens continuam disponíveis.
+  if (hasTouch) await principal.tap(); else await page.keyboard.press('Shift');
+  await expect(principal).toHaveAttribute('data-recarga', 'false');
+  await expect(posto).toHaveAttribute('data-recarga', 'true');
+  await page.keyboard.press('Escape');
+  await expect(posto).toContainText('Trocar');
+});
+
+test('Shift e X alternam a formação. X sozinho entra na Névoa ao pressionar', async ({ page, hasTouch }, info) => {
   const erros: string[] = [];
   page.on('pageerror', erro => erros.push(erro.message));
   await page.goto('/');
   await page.addScriptTag({ content: semear });
   await expect(page.locator('body')).toHaveAttribute('data-semeado', 'sim');
   await page.goto('/?jogo=campanha&slot=1&diag=1');
+  const principal = page.getByTestId('movimento-classe-0');
+  const posto = page.getByTestId('movimento-classe-1');
   const botao = page.getByTestId('movimento-classe-2');
   await expect(botao).toHaveAttribute('title', /Forma de Névoa/, { timeout: 30000 });
-  const tocar = async () => { if (hasTouch) await botao.tap(); else await page.keyboard.press('KeyX'); };
-  await tocar();
-  await expect(botao).toHaveAttribute('aria-pressed', 'false');
-  await page.waitForTimeout(350);
-  // Os dois toques precisam cair na mesma janela ainda que um quadro de WebGL demore mais de 300 ms.
-  await botao.evaluate((b, touch) => {
-    for (let i = 0; i < 2; i++) {
-      if (touch) {
-        const init = { pointerType: 'touch', pointerId: i + 1, bubbles: true, cancelable: true };
-        b.dispatchEvent(new PointerEvent('pointerdown', init));
-        b.dispatchEvent(new PointerEvent('pointerup', init));
-      } else {
-        const init = { code: 'KeyX', key: 'x', bubbles: true, cancelable: true };
-        window.dispatchEvent(new KeyboardEvent('keydown', init));
-        window.dispatchEvent(new KeyboardEvent('keyup', init));
-      }
-    }
-  }, hasTouch);
-  await expect(page.locator('.barra.classe[data-tipo=dominio]')).toHaveAttribute('data-valor', /Defesa/);
-  await expect(botao).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.preparando-cena')).toBeHidden({ timeout: 30000 });
+  if (hasTouch) await principal.tap(); else await page.keyboard.press('Shift');
+  await expect(principal).toHaveAccessibleName(/Possuir/);
+  await expect(posto).toHaveAccessibleName(/Troca de Corpo/);
+  await expect(botao).toHaveAccessibleName(/Formação/);
+  await page.screenshot({ path: info.outputPath('comandos-horda.png') });
+  // Sem segunda tecla, a seleção expira sem gastar a troca.
+  await expect(botao).toHaveAccessibleName(/Forma de Névoa/);
+  await expect(principal).toHaveAttribute('data-recarga', 'false');
   if (hasTouch) {
-    const ponto = await botao.boundingBox();
-    if (!ponto) throw Error('Névoa não está visível');
-    const cdp = await page.context().newCDPSession(page);
-    const touchPoints = [{ x:ponto.x + ponto.width / 2, y:ponto.y + ponto.height / 2 }];
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
-    await page.waitForTimeout(1100);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await cdp.detach();
+    await principal.tap();
+    await botao.tap();
   } else {
+    await page.keyboard.press('Shift+KeyX');
+  }
+  const barra = page.locator('.barra.classe[data-tipo=dominio]');
+  await expect(barra).toHaveAttribute('data-valor', /Defesa/);
+  await expect(botao).toHaveAttribute('aria-pressed', 'false');
+  if (hasTouch) await botao.tap();
+  else {
     await page.keyboard.down('KeyX');
-    await page.waitForTimeout(1100);
+    await expect(botao).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.down('KeyX'); // repetição automática
     await page.keyboard.up('KeyX');
   }
   await expect(botao).toHaveAttribute('aria-pressed', 'true');
+  // Saia antes de a duração natural vencer. O jogo deve continuar simulando após os dois comandos.
+  if (hasTouch) await botao.tap(); else await page.keyboard.press('KeyX');
+  await expect(botao).toHaveAttribute('aria-pressed', 'false');
+  await expect(barra).toHaveAttribute('data-valor', /Defesa/);
   const tick = () => page.locator('#diag').getAttribute('data-tick').then(Number);
   const inicio = await tick();
   await expect.poll(tick, { timeout: 30000 }).toBeGreaterThan(inicio + 60);

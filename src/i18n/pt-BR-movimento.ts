@@ -109,9 +109,9 @@ export const textosMovimento = {
   'movimento.marcha_de_guerra': 'Marcha de Guerra',
   'movimento.marcha_de_guerra.texto': 'Só marchando você ganha impulso. Marcha rápido pelo tempo de andar o alcance. Atacar ou ser atingido tira a velocidade.',
   'movimento.forma_de_nevoa': 'Forma de Névoa',
-  'movimento.forma_de_nevoa.texto': 'Segure por 1 s para entrar ou sair da Névoa. Soltar mantém a forma. Dois toques rápidos alternam a formação da horda. Eles acompanham você sem lutar pelo tempo de andar 10 células, mais 1 a cada 10 níveis. Aliados a até 4 células podem clicar ou tocar na nuvem para viajar com você. Eles saem ao se mover ou atacar. Se você atacar ou for atingido, perde a velocidade extra e a proteção contra dano.',
+  'movimento.forma_de_nevoa.texto': 'Aperte uma vez para entrar na Névoa e outra para sair. Os servos livres acompanham você sem lutar pelo tempo de andar 10 células, mais 1 a cada 10 níveis. Aliados a até 4 células podem clicar ou tocar na nuvem para viajar com você. Eles saem ao se mover ou atacar. Se você atacar ou for atingido, perde a velocidade extra e a proteção contra dano.',
   'movimento.troca_de_corpo': 'Troca de Corpo',
-  'movimento.troca_de_corpo.texto': 'Troca de lugar com um servo (o selecionado, ou o mais longe).',
+  'movimento.troca_de_corpo.texto': 'Abra os comandos da horda e escolha Trocar. Você troca de lugar com a invocação selecionada ou a mais distante ao alcance. O Posto dos Mortos fica de fora.',
   'movimento.posto_dos_mortos': 'Posto dos Mortos',
   'movimento.posto_dos_mortos.texto': 'Deixe uma cópia de um Servo do ossuário em até 10 células, mais 1 a cada 10 níveis. O original continua lutando. A cópia leva a bomba aliada, não ocupa vaga no exército, não luta e não atrai monstros. Dura 1 min ou até você se afastar mais de 30 células. Use Trocar para ir ao posto. Um aliado pode tocar na cópia para viajar até você sem recarga. A cópia desaparece após a viagem.',
   // Marco 60 (05/12/2026, D-215): os movimentos do Alquimista.
