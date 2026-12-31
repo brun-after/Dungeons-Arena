@@ -165,7 +165,7 @@ describe('Poderes próprios dos equipamentos', () => {
     expect(poderDoEquipamento(item(id))).toBe(poder);
     b.equipamento.arma_principal = entrada(id);
     const basico = !['brasa','toxina','silencio','voto','trovoada'].includes(poder);
-    const bater = (critico: boolean) => acertoDoEquipamento(s, ctx, j, alvo, basico ? j.ataqueBasico : 'explosao', 1, out, basico, critico);
+    const bater = (critico: boolean) => { acertoDoEquipamento(s, ctx, j, alvo, basico ? j.ataqueBasico : 'explosao', 1, out, basico, critico); };
     if (poder === 'trovoada') {
       bater(false);
       expect(out).toHaveLength(0);
@@ -263,7 +263,7 @@ describe('Poderes próprios dos equipamentos', () => {
     b.equipamento.corpo = entrada(gerado('peitoral'));
     b.equipamento.capa = entrada(gerado('capa'));
     b.equipamento.arma_secundaria = entrada(gerado('escudo'));
-    const sofrer = () => aoSerAtingidoDasPecas(s, ctx, j, alvo, habilidade, 5, out);
+    const sofrer = () => { aoSerAtingidoDasPecas(s, ctx, j, alvo, habilidade, 5, out); };
     sofrer();
     expect(alvo.efeitos.some(f => f.tipo === 'modificar_dano')).toBe(true);
     expect(amigo.efeitos.some(f => f.tipo === 'escudo')).toBe(false);

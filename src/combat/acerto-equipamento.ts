@@ -73,15 +73,16 @@ function abreviar({ s, ctx, j }: Cena, p: PerfilPoder): boolean {
 function ativar(c: Cena, p: PerfilPoder, m: Momento): Entidade[] {
   const { s, ctx, j, out } = c;
   const { poder, grau, maior, duracao, controle, valor, pct } = p;
-  const aplicar = (e: Entidade, tipo: TipoEfeito, dados: Partial<EfeitoCanonico>) =>
+  const aplicar = (e: Entidade, tipo: TipoEfeito, dados: Partial<EfeitoCanonico>) => {
     aplicarEfeito(s, ctx, e, construirEfeito(tipo, dados), j, null, out);
-  const acelerar = () => aplicar(j, 'acelerado', { pct: 10 + grau * 4, duracaoMs: duracao });
-  const alcance = () => aplicar(j, 'ab_alcance', { valor: grau >= 3 ? 2 : 1, duracaoMs: duracao });
-  const firme = (e: Entidade) => aplicar(e, 'firme', { pct: 10 + grau * 8, duracaoMs: duracao });
-  const escudo = (e: Entidade) => aplicar(e, 'escudo', { valor, duracaoMs: duracao });
-  const enfraquecer = (e: Entidade) => aplicar(e, 'modificar_dano', { pct: 8 + grau * 3, duracaoMs: duracao });
-  const lento = (e: Entidade) => aplicar(e, 'atolado', { pct: 12 + grau * 4, duracaoMs: duracao });
-  const acertar = (e: Entidade) => aplicar(e, 'dano_direto', { valor });
+  };
+  const acelerar = () => { aplicar(j, 'acelerado', { pct: 10 + grau * 4, duracaoMs: duracao }); };
+  const alcance = () => { aplicar(j, 'ab_alcance', { valor: grau >= 3 ? 2 : 1, duracaoMs: duracao }); };
+  const firme = (e: Entidade) => { aplicar(e, 'firme', { pct: 10 + grau * 8, duracaoMs: duracao }); };
+  const escudo = (e: Entidade) => { aplicar(e, 'escudo', { valor, duracaoMs: duracao }); };
+  const enfraquecer = (e: Entidade) => { aplicar(e, 'modificar_dano', { pct: 8 + grau * 3, duracaoMs: duracao }); };
+  const lento = (e: Entidade) => { aplicar(e, 'atolado', { pct: 12 + grau * 4, duracaoMs: duracao }); };
+  const acertar = (e: Entidade) => { aplicar(e, 'dano_direto', { valor }); };
   const alvo = m.alvo ?? j;
   switch (poder) {
     case 'vigilia': {
