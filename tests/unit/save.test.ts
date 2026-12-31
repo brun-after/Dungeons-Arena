@@ -34,6 +34,20 @@ function estadoJogado(ticks = 600): EstadoJogo {
   return estado;
 }
 
+it('refaz só o bônus de dano antigo ao abrir o save e mantém a carga de sobrevida', () => {
+  const r = registro(1, estadoJogado(0));
+  const j = r.estado.entidades.find(e => e.bolsa);
+  if (!j?.bolsa) throw Error('personagem');
+  j.bolsa.equipamento.arma_principal = { invId: 'a', itemId: 'gi_espada_30_lendario_1', qtd: 1, ref: 'sobrevida_lendario' };
+  j.danoItensPct = 39.6;
+  const leitura = lerRegistro(r);
+  if (!leitura.ok) throw Error(leitura.erro);
+  const aberto = leitura.registro.estado.entidades.find(e => e.id === j.id);
+  expect(aberto?.danoItensPct).toBe(5.6);
+  expect(aberto?.bolsa?.equipamento.arma_principal).toEqual(j.bolsa.equipamento.arma_principal);
+  expect(j.danoItensPct).toBe(39.6);
+});
+
 function registro(slot: number, estado = estadoJogado()): RegistroProgresso {
   return {
     versaoSchema: VERSAO_SCHEMA,

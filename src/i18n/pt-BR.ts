@@ -187,7 +187,7 @@ export const ptBR = {
   'item.sem_pontos': 'Sem pontos para distribuir',
   'item.atributo_no_maximo': 'Atributo no máximo',
   'item.atributo_acima_do_nivel': 'Esse atributo já está no teto do seu nível',
-  'item.danoPct': '+{v}% de dano',
+  'item.danoPct': '+{v}% de dano base',
   'item.defesaPct': '+{v}% de defesa',
   'item.sem_espaco': 'Não há lugar livre em volta para a criatura',
   'item.nada_perto': 'Nada para abrir aqui perto',

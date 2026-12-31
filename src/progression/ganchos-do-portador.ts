@@ -1,3 +1,4 @@
+import { referenciaDano } from './multiplicadores';
 // Os ganchos de quem joga (marco 18, 17/10/2026, D-069): os dos itens equipados, os dos conjuntos completos e os das
 // ressonâncias de atributo ativas. Também os passivos somados e os modificadores que os conjuntos dão às habilidades.
 
@@ -28,7 +29,13 @@ export function ganchosDe(ctx: ContextoGancho, e: Entidade): Gancho[] {
   const saida: Gancho[] = [];
   for (const entrada of Object.values(bolsa.equipamento)) {
     const item = entrada ? ctx.conteudo.itens.get(entrada.itemId) : undefined;
-    if (item) saida.push(...item.ganchos);
+    if (!item || !entrada) continue;
+    for (const g of item.ganchos) {
+      const ef = g.efeito;
+      if (ef.tipo === 'aplicar' && ef.em === 'portador' && ef.efeito.tipo === 'bonus_dano') {
+        saida.push({ ...g, efeito: { ...ef, efeito: { ...ef.efeito, ref: referenciaDano(entrada.invId) } } });
+      } else saida.push(g);
+    }
   }
   for (const a of bonusAtivos(ctx.conteudo.conjuntos, bolsa, ctx.conteudo.itens)) for (const b of a.bonus) saida.push(...b.ganchos);
   // Marco 39 (D-147): as mecânicas dos estilos, na força de cada ponta (substituem as ressonâncias).

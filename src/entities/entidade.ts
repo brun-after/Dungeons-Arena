@@ -154,7 +154,7 @@ export interface ItemNaMochila {
   invId: string;
   itemId: string;
   qtd: number;
-  /** Marco 14: o conteúdo do livro raro (o id da habilidade gerada); null nos demais. */
+  /** Marco 14: conteúdo do livro, carga de sobrevida de uma peça ou outra referência da unidade. */
   ref: string | null;
 }
 /** Marco 24 (24/10/2026, D-094): a barra tem 6 teclas — 1 e 2 só de classe, 3 a 6 só gerais (eram 4 livres). */
@@ -746,7 +746,11 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
   if (privados && e.guardia) c.guardia = { ...e.guardia };
   else delete c.guardia;
   if (e.recargasItens) c.recargasItens = { ...e.recargasItens };
-  if (e.armas) c.armas = { ...e.armas };
+  if (e.armas) c.armas = {
+    ...e.armas,
+    ...(e.armas.poderes && { poderes: Object.fromEntries(Object.entries(e.armas.poderes).map(([slot, p]) =>
+      [slot, { ...p, acoes: [...p.acoes] }])) }),
+  };
   if (e.criatura) c.criatura = clonarCriatura(e.criatura);
   if (e.tracao) c.tracao = { ...e.tracao };
   if (e.retorta) c.retorta = clonarRetorta(e.retorta);

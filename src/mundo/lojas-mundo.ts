@@ -105,7 +105,7 @@ export function marcarVitrinesDaVila(objetos: ObjetoNoMundo[], ctx: ContextoSimu
           const item=ctx.conteudo.itens.get(id);
           return item && item.valorBase>0 && item.nivelMinimo<=n && ['incomum','raro'].includes(item.raridade);
         }).sort((a,b)=>hashTexto(chave+a)-hashTexto(chave+b));
-      const distantes = [...ctx.conteudo.itens.values()].filter(i=>i.tipo==='material' && i.valorBase>0 && i.raridade==='raro' && !i.progressao)
+      const distantes = [...ctx.conteudo.itens.values()].filter(i=>i.tipo==='material' && !i.id.startsWith('sobrevida_') && i.valorBase>0 && i.raridade==='raro' && !i.progressao)
         .map(i=>i.id).sort((a,b)=>hashTexto(chave+a)-hashTexto(chave+b));
       o.itens = [...new Set([...o.baseLoja.filter(id=>ctx.conteudo.itens.get(id)?.tipo!=='equipamento'),
         ...mostruario(ctx.conteudo,chave,n,'errante'),...distantes.sort((a,b)=>Number(regionais.has(a))-Number(regionais.has(b))).slice(0,2),...moldes.slice(0,1)])];
@@ -130,7 +130,7 @@ export function marcarVitrinesDaVila(objetos: ObjetoNoMundo[], ctx: ContextoSimu
         o.baseLoja ??= [...o.itens];
         if (o.ref === 'mercado') o.baseLoja = [...new Set([...o.baseLoja,'pergaminho_retorno','pergaminho_entregador','montaria_de_aluguel'])];
         const base = o.baseLoja.filter(id=>ctx.conteudo.itens.get(id)?.tipo!=='equipamento');
-        const materiais = ids(i=>i.tipo==='material' && i.valorBase>0 && i.nivelMinimo<=n &&
+        const materiais = ids(i=>i.tipo==='material' && !i.id.startsWith('sobrevida_') && i.valorBase>0 && i.nivelMinimo<=n &&
           (i.raridade==='comum'||i.raridade==='incomum') && !base.includes(i.id));
         o.itens = [...new Set([...base,...(o.ref==='ferreiro' ? mostruario(ctx.conteudo,o.objetoId+'/'+String(rodada),n,'vila') : sortear(materiais,materiais.length).sort((a,b)=>Number(regionais.has(b))-Number(regionais.has(a))).slice(0,6))])];
       }

@@ -1,3 +1,4 @@
+import { ajustarSobrevida } from './sobrevida';
 import { vinculado } from '../progression/viagem';
 // Marco 51 (21/11/2026, D-197): a forja aprofundada. As receitas viram loot (o item `receita_<id>`), que cai das
 // criaturas pela dimensão, pelo preset ou pelo chefe, e o jogador leva ao ferreiro. Toda receita parte de uma peça
@@ -195,6 +196,7 @@ export function forjarMolde(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
     return false;
   }
   m.base.itemId = m.resultado;
+  ajustarSobrevida(m.base, ctx.conteudo.itens.get(m.resultado));
   m.base.qtd = 1;
   if (m.segunda) bolsa.mochila = bolsa.mochila.filter((i) => i !== m.segunda);
   for (const x of m.molde.materiais) gastarItem(e, x.item, x.qtd);

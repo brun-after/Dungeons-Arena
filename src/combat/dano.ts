@@ -10,6 +10,7 @@ import { multiplicadorD20, rolarD20, type FaixaCritico } from './critico';
 import { rolar } from './dados';
 
 export interface FonteDeDano {
+  maoSecundaria?: boolean;
   preparoDefesa?: Preparo;
   marcial?: import('./guerreiro/estado').GolpeMarcial;
   varianteEstilo?: string;

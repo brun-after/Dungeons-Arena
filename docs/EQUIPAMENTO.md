@@ -1,5 +1,74 @@
 # Equipamento por propósito, estilo, grau e elemento (marco 46)
 
+## Dano, poderes de equipamento e sobrevida
+
+Cada peça contribui com até 15% sobre a mesma base de dano. Se uma arma dá 10% e uma luva dá 5%, um golpe de 100 passa a 115 antes dos demais ajustes do combate. Os bônus condicionais de luvas e mantos entram no lançamento do golpe, junto com a têmpera e os bônus temporários da respectiva peça. O equipamento que o jogador troca depois do disparo não modifica esse percentual.
+
+A curva de dano usa 0,12% por nível até o nível 10 e 21% desse ritmo nos níveis seguintes, ponderados pela raridade e pelo slot. A defesa segue a curva anterior. Para armas principais, os valores são os seguintes.
+
+| Raridade | Nível 10 | Nível 30 | Nível 100 | Selo por abate normal |
+| --- | ---: | ---: | ---: | ---: |
+| Comum | 1,2% | 1,7% | 3,5% | 2% |
+| Incomum | 1,7% | 2,4% | 4,9% | 0,8% |
+| Raro | 2,3% | 3,2% | 6,6% | 0,25% |
+| Épico | 3% | 4,3% | 8,7% | 0,05% |
+| Lendário | 4% | 5,6% | 11,4% | 0,005% |
+| Última | 5,3% | 7,5% | 15% | 0,001% |
+
+### Poderes por peça
+
+Todos os equipamentos, inclusive os já guardados, têm um poder. O inventário mostra a condição de ativação, os valores da peça e a recarga. Os poderes funcionam junto dos efeitos de estilo, forma, elemento e forja. A recarga pertence ao slot e acompanha o portador entre salas. Trocar a peça não antecipa a próxima ativação. O gelo conta cada ataque uma vez, mesmo que o golpe acerte vários alvos.
+
+A raridade aumenta a potência ou a duração e reduz as recargas em 0,4 s por grau. Os poderes de área que atingem um inimigo no Comum alcançam dois no Incomum, três no Raro e quatro na Última. O raio aumenta no Épico e na Última. A partir de Lendário, cada poder ganha uma função adicional.
+
+Uma arma lendária de gelo de nível 33 passou de +43,6% para +5,9% de dano. O terceiro ataque básico que causa dano dispara **Arco glacial**. A corrente congela até três inimigos por 0,95 s e pode saltar até quatro células de cada vez. Os atingidos ficam com 28% de lentidão por 2,4 s a partir do impacto, inclusive após o degelo.
+
+#### Armas
+
+A afinidade elemental tem prioridade. Nas armas neutras, o modelo e a família determinam o poder. Cada mão usa sua própria arma.
+
+| Poder | Ativação e efeito | A partir de Lendário |
+| --- | --- | --- |
+| Arco glacial | Terceiro básico congela em cadeia | Lentidão após o degelo |
+| Onda de impacto | Básico causa dano nos vizinhos do alvo | Desarma os vizinhos |
+| Chuva de brasas | Acerto incendeia uma área | Reduz o dano dos atingidos |
+| Circuito de raios | Crítico eletriza e causa dano nos saltos | Atordoa |
+| Mordida da víbora | Acerto abaixo de 70% da vida do alvo envenena e reduz cura | Imobiliza |
+| Garras da terra | Básico prende em área | Reduz o dano dos atingidos |
+| Voto solar | Acerto consagra inimigos para curar quem os atacar | Escudo para o portador |
+| Ceifa das sombras | Ferir um alvo com até metade da vida cura o portador | Cura também um aliado |
+| Quebra de encanto | Acerto silencia em área | Reduz o dano dos atingidos |
+| Flecha de cerco | Básico a pelo menos três células desacelera o alvo | Os próximos projéteis atravessam |
+| Lâmina de retorno | Básico ricocheteia entre outros alvos | Desacelera |
+| Caçada rubra | Básico causa sangramento | Acelera a corrida |
+| Névoa restauradora | Usar habilidade cura em área | Concede firmeza |
+| Vento de cauda | Básico aumenta o alcance dos próximos básicos | Acelera a corrida |
+| Clarão arcano | Usar habilidade reduz a maior recarga normal da barra | Amplia o alcance básico |
+
+#### Armaduras, acessórios e mão secundária
+
+| Peça | Ativação e efeito | A partir de Lendário |
+| --- | --- | --- |
+| Elmo | Vigília encurta o controle recebido | Firmeza para os próximos controles |
+| Peitoral | Última muralha dá escudo ao sofrer dano com até 60% de vida | Protege também um aliado próximo |
+| Luvas | Punho longo aumenta o alcance básico ao conjurar | Acelera os básicos |
+| Grevas | Passo de espinhos prende inimigos ao concluir movimento de classe | Lentidão após a prisão |
+| Botas | Passo de vento acelera ao iniciar movimento de classe | Permite atravessar criaturas |
+| Anel | Areia do tempo reduz a maior recarga normal da barra no crítico | Reduz também a segunda |
+| Amuleto | Fonte viva cura quem tem menor fração de vida ao conjurar | Cura um segundo alvo |
+| Capa | Manto de bruma enfraquece inimigos próximos ao sofrer dano com até 40% de vida | Desarma |
+| Escudo | Contraguarda enfraquece o atacante ao sofrer dano | Escudo para o portador |
+| Aljava | Flecha fantasma faz os próximos tiros atravessarem após acertar um projétil | Amplia o alcance básico |
+| Livro de apoio | Página viva concede escudo ao conjurar | Concede firmeza |
+
+### Sobrevida
+
+Na Forja, abra a Bigorna, selecione uma peça da mochila e use **Aplicar sobrevida**. A operação consome um Selo de Sobrevida da mesma raridade, sem ouro nem chance de falha. Cada cópia aceita uma carga. A mudança de raridade remove a proteção.
+
+Aproximadamente 4% das armas, acessórios e armaduras sorteados em abates elegíveis já vêm com sobrevida. O sorteio de selos é independente. A tabela usa o fator de loot 1. Elites recebem o dobro da chance, chefes cinco vezes e chefes maiores oito vezes. O desgaste de loot afeta os abates comuns e de elite.
+
+Quando a morte enviaria itens ao túmulo ou ao chão à noite, a peça protegida permanece no lugar em que estava e gasta a carga. É possível aplicar outro selo. Reviver sem perder itens preserva a carga. A proteção não altera perdas de XP ou ouro.
+
 **Versão:** 1.4 · **Data:** 20/11/2026
 
 > **Histórico**

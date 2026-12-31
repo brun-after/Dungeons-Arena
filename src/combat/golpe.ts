@@ -1,3 +1,4 @@
+import { acertoDoEquipamento } from './acerto-equipamento';
 import { defesaNoImpacto, type DefesaDeNivel } from './penetracao-defesa';
 import { encurralado, guardaDoGolpe, premiarGuarda } from './ordens-horda';
 import { defenderComSentinela } from './vigia-forja';
@@ -83,7 +84,7 @@ import { miraDaGeral } from './sintonia-arqueiro';
 import { aoGolpeDoMorto, curaGeralNosMortos, mortoEsquivou } from './sintonia-necromante';
 import { aoAcertarDoDruida, criticoDaFera, feraGuardiaAbsorve } from './druida/sintonia';
 import { aoAcertarMagia, multiplicadorDaEncarnacao } from './encarnacao-efeitos';
-import { aoSerAtingidoDasPecas, multiplicadorDasPecas, resistenciaFisicaDasPecas } from './efeitos-de-peca';
+import { aoSerAtingidoDasPecas, resistenciaFisicaDasPecas } from './efeitos-de-peca';
 import { aoFecharSequencia, efeitoDaSinergia } from './sinergias-passivas';
 import { curaDoBasico, vinculoDosMortos } from './necromancia';
 import { penetracaoPct } from '../progression/vinculo';
@@ -278,7 +279,7 @@ export function aplicarImpacto(
       { ...fonte, bonusAtributo: fonte.bonusAtributo + (impacto.danoExtra ?? 0) },
       { defesa: alvo.defesa * defesaDaForma(ctx, alvo) * cercoMult, reforco, imune: absorve === 0 && (imuneADano(alvo, tick) || recebido === 0), multRecebido: recebido },
       ctx.balance.combate,
-      fonte.multDano * multiplicadorClima(ctx, hab.elemento) * (atacante ? multiplicadorArma(ctx, atacante, hab) * extraGuerreiro(ctx, atacante, alvo) * multiplicadorDireto(ctx, atacante, hab, impacto.secundario ?? false, alvo) * multiplicadorDardo(ctx, atacante, alvo, hab, tick) * multiplicadorDaEncarnacao(ctx, atacante, alvo, hab, tick) * multiplicadorDasPecas(ctx, atacante, hab) : 1),
+      fonte.multDano * multiplicadorClima(ctx, hab.elemento) * (atacante ? multiplicadorArma(ctx, atacante, hab) * extraGuerreiro(ctx, atacante, alvo) * multiplicadorDireto(ctx, atacante, hab, impacto.secundario ?? false, alvo) * multiplicadorDardo(ctx, atacante, alvo, hab, tick) * multiplicadorDaEncarnacao(ctx, atacante, alvo, hab, tick) : 1),
     );
     ({ d20, mult, falha, critico, imune } = r);
     // Entre personagens o estado guarda menos do golpe (o duelo não vira uma troca de queimaduras).
@@ -471,7 +472,9 @@ export function aplicarImpacto(
   const curaBasicoPct = conjurador?.bolsa ? (ctx.balance.recursos.curaBasicoPorClassePct[conjurador.bolsa.classeId] ?? 0) : 0;
   const basicoQueFere = !!conjurador && vivo(conjurador) && conjurador !== alvo && ehBasico(conjurador, hab.id) && dano > 0 && podeFerir(conjurador, alvo, ctx.modo);
   // Marco 21 (D-088): o básico que fere enche a fúria do Guerreiro (antes da cura, que já dobra no golpe que a enche).
-  if (conjurador && basicoQueFere && conjurador.bolsa) impactoDaForja(estado, ctx, conjurador, alvo, hab.id, saida, Math.min(hpAntes,dano));
+  if (conjurador && basicoQueFere && conjurador.bolsa) {
+    impactoDaForja(estado, ctx, conjurador, alvo, hab.id, saida, Math.min(hpAntes,dano));
+  }
   if (conjurador && basicoQueFere && acumularFuria(ctx, conjurador, estado.tick)) encherFuria(estado, ctx, conjurador, origem, saida);
   // Marco 24 (D-095): com a sintonia técnica, as gerais técnicas que ferem também enchem.
   const furiaGeral = conjurador && !basicoQueFere && dano > 0 && conjurador !== alvo && podeFerir(conjurador, alvo, ctx.modo) ? furiaDaGeral(ctx, conjurador, hab, estado.tick) : 0;
@@ -596,6 +599,10 @@ export function aplicarImpacto(
     dispararGanchosDe(estado, ctx, conjurador, 'aoAcertar', { outro: alvo, hab, estadosDoOutro: estadosAntes }, saida);
     if (critico) dispararGanchosDe(estado, ctx, conjurador, 'aoCritico', { outro: alvo, hab, estadosDoOutro: estadosAntes }, saida);
     if (dano > 0) dispararGanchosDe(estado, ctx, alvo, 'aoReceberGolpe', { outro: conjurador, hab }, saida);
+    if (dano > 0 && conjurador.bolsa && !impacto.deEncanto && !impacto.deCampo && !impacto.secundario) {
+      acertoDoEquipamento(estado, ctx, conjurador, alvo, hab.id, impacto.acaoId, saida,
+        basicoQueFere, critico, hab.politicaImpacto === 'projetil', fonte.maoSecundaria);
+    }
     // Marco 46 (16/11/2026, D-189): as peças de quem levou o golpe (botas, peitoral e manto).
     if (dano > 0) aoSerAtingidoDasPecas(estado, ctx, alvo, conjurador, hab, dano, saida);
   }

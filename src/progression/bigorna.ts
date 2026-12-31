@@ -1,3 +1,4 @@
+import { ajustarSobrevida, seloDeSobrevida } from './sobrevida';
 import { vinculado } from '../progression/viagem';
 import { lembrada, procedimento, segredos } from './ligas';
 import { forjaPortatil } from './bancadas';
@@ -44,6 +45,11 @@ export function plano(b: Bolsa, ctx: ContextoSimulacao, pedido: Projeto): Plano 
   const inv = b.mochila.find(i => i.invId === pedido.base);
   const p = inv && ctx.conteudo.itens.get(inv.itemId);
   if (!p || vinculado(p.id) || p.tipo !== 'equipamento') return null;
+  if (pedido.obra === seloDeSobrevida(p.raridade)) {
+    if (inv.ref !== null || inv.qtd !== 1 || pedido.manual || pedido.troca || !p.slotPadrao) return null;
+    somar(pedido.obra, 1);
+    return { item: p.id, grau: 1, ouro: 0, materiais };
+  }
   const linha = linhaDaPeca(p);
   const familia = familiasDaPeca(linha).find(i => 'selo_' + String(i) === pedido.obra);
   if (familia === undefined) return null;
@@ -104,7 +110,11 @@ export function trabalharMetal(estado: EstadoJogo, ctx: ContextoSimulacao, j: En
   }
   copia.mochila = copia.mochila.filter(i => i.qtd > 0);
   const alvo = copia.mochila.find(i => i.invId === pedido.base);
-  if (alvo) alvo.itemId = item.id;
+  if (alvo) {
+    alvo.itemId = item.id;
+    if (pedido.obra === seloDeSobrevida(item.raridade)) alvo.ref = pedido.obra;
+    else ajustarSobrevida(alvo, item);
+  }
   else if (!guardarItem(copia, item, 1, ctx.balance.inventario)) return erro('mochila_cheia');
   const chave = p.item + ':' + (pedido.base ?? '');
   if (pedido.manual && b.ajusteMetal !== chave && aleatorio(estado.rng) * 100 >= chanceProfissional(b, 'ferraria', p.grau)) {

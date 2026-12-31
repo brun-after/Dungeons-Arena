@@ -113,10 +113,12 @@ export function imuneADano(e: Entidade, tick: number): boolean {
 }
 
 /** Multiplicador do dano causado: bônus somam, reduções somam, e os dois se multiplicam (D-048). */
-export function multiplicadorDanoCausado(e: Entidade, tick: number): number {
-  let mais = 0;
+export function multiplicadorDanoCausado(e: Entidade, tick: number, itensPct?: number): number {
+  let mais = itensPct ?? 0;
   let menos = 0;
   for (const [f, d] of comDefinicao(e, tick)) {
+    // Quando a fonte já reuniu os itens, cada bônus temporário já entrou no teto da sua peça.
+    if (itensPct !== undefined && f.tipo === 'bonus_dano' && f.ref?.startsWith('equip:')) continue;
     if (d.danoCausado > 0) mais += f.pct;
     else if (d.danoCausado < 0) menos += f.pct;
   }

@@ -1,3 +1,5 @@
+import { multiplicadoresDoItem } from './multiplicadores';
+export { multiplicadoresDoItem } from './multiplicadores';
 import { iniciarViagem, restaurarViagem } from './viagem';
 // Equipamento derivado (§2.10, v4.0). Marco 6 (13/10/2026). Para cada atributo:
 //   efetivo = clamp(round((base + Σ fixos) × (1 + Σ percentuais / 100)), mínimo, máximo)
@@ -27,22 +29,6 @@ export interface FichaDerivada {
   danoPct: number;
   /** A soma do % de defesa (armaduras), aplicada sobre a defesa total. */
   defesaPct: number;
-}
-
-/**
- * Marco 28 (30/10/2026, D-127): todo equipamento tem o valor base (atributos e defesa, que param de crescer no
- * `nivelPontosMax`) e um multiplicador que cresce com o nível do item e a raridade (ou a forma):
- * `porNivelPct × nível × poder × peso do slot`. Derivado na hora, então itens e saves antigos ganham sozinhos.
- */
-export function multiplicadoresDoItem(item: Pick<Item, 'tipo' | 'slotPadrao' | 'nivelMinimo' | 'raridade'>, balance: ContextoSimulacao['balance']): { danoPct: number; defesaPct: number } {
-  const r = balance.itensGerados;
-  if (item.tipo !== 'equipamento' || !item.slotPadrao) return { danoPct: 0, defesaPct: 0 };
-  const base = Math.max(1, item.nivelMinimo) * r.multiplicador[item.raridade];
-  const arred = (v: number) => Math.round(v * 10) / 10;
-  return {
-    danoPct: arred((base * r.danoPorNivelPct * (r.pesoPorSlot[item.slotPadrao] ?? 0)) / 100),
-    defesaPct: arred((base * r.defesaPorNivelPct * (r.defesaPorSlot[item.slotPadrao] ?? 0)) / 100),
-  };
 }
 
 const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -116,6 +102,19 @@ export function equiparNaCriacao(e:Entidade,ctx:Pick<ContextoSimulacao,'balance'
   e.mana=e.manaMax;
 }
 
+/** Saves de campanha guardam o percentual antigo. Refaz só o valor derivado sem mexer na bolsa. */
+export function atualizarDanoDosItens(e: Entidade, ctx: Pick<ContextoSimulacao, 'balance' | 'conteudo'>, soma?: number) {
+  if (!e.bolsa) return;
+  const fixo = soma ?? itensEquipados(e.bolsa, ctx.conteudo.itens)
+    .reduce((s, item) => s + multiplicadoresDoItem(item, ctx.balance).danoPct, 0);
+  const arma = e.bolsa.equipamento.arma_principal;
+  const temperada = arma && arma.invId === e.temperaSino && ctx.conteudo.itens.get(arma.itemId);
+  const dano = fixo + (temperada ? Math.min(ctx.balance.mundo.sino.bonus,
+    ctx.balance.itensGerados.tetoDanoPct - multiplicadoresDoItem(temperada, ctx.balance).danoPct) : 0);
+  if (dano > 0) e.danoItensPct = dano;
+  else delete e.danoItensPct;
+}
+
 /** Reaplica a ficha derivada na entidade. HP e mana atuais só são cortados no novo máximo. */
 export function recalcularFicha(e: Entidade, ctx: Pick<ContextoSimulacao, 'balance' | 'conteudo'>): void {
   if (!e.bolsa) return;
@@ -127,9 +126,7 @@ export function recalcularFicha(e: Entidade, ctx: Pick<ContextoSimulacao, 'balan
   e.defesa = f.defesa;
   e.hpMax = f.hpMax;
   e.manaMax = f.manaMax;
-  const dano = f.danoPct + (e.temperaSino && e.bolsa.equipamento.arma_principal?.invId===e.temperaSino ? ctx.balance.mundo.sino.bonus : 0);
-  if (dano > 0) e.danoItensPct = dano;
-  else delete e.danoItensPct;
+  atualizarDanoDosItens(e, ctx, f.danoPct);
   e.hp = Math.min(e.hp, e.hpMax);
   e.mana = Math.min(e.mana, e.manaMax);
   // Marco 39 (12/11/2026, D-155): a trilha de classe vai publicada, para quem vê sem a bolsa.

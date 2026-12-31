@@ -736,7 +736,10 @@
     "raridadePorNivelPct": 8,
     "nivelMax": 100,
     "nivelPontosMax": 30,
-    "danoPorNivelPct": 0.4,
+    "danoPorNivelPct": 0.12,
+    "nivelDanoLinear": 10,
+    "danoAposLinear": 0.21,
+    "tetoDanoPct": 15,
     "defesaPorNivelPct": 0.3,
     "pesoPorSlot": { "arma_principal": 100, "arma_secundaria": 50, "anel": 40, "amuleto": 40, "cabeca": 25, "corpo": 25, "maos": 25, "pernas": 25, "pes": 25, "capa": 25 },
     "defesaPorSlot": { "cabeca": 100, "corpo": 100, "maos": 100, "pernas": 100, "pes": 100, "capa": 100 }

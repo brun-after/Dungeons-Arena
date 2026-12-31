@@ -121,7 +121,7 @@ export class TrocasDaSala {
 
 /** A oferta como o outro a vê (o item de cada pilha, pela mochila de quem oferece). */
 export function dadosDaPublicacao(m: ItemNaMochila) {
-  return (m.itemId === 'livro_transmutado' || m.itemId === 'formula_transmutada') && m.ref ? { ref: m.ref } : {};
+  return (m.itemId === 'livro_transmutado' || m.itemId === 'formula_transmutada' || m.ref?.startsWith('sobrevida_')) && m.ref ? { ref: m.ref } : {};
 }
 
 export function ofertaVista(l: LadoDaTroca, bolsa: Bolsa | null): OfertaVista {

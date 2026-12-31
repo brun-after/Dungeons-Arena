@@ -3,7 +3,6 @@ import { multiplicadorDireto } from '../combat/ajustes-classes';
 import { multiplicadorArma } from '../combat/basico';
 import { estenderNoClima, multiplicadorClima } from '../combat/clima';
 import { faixaDaFormula } from '../combat/dados';
-import { multiplicadorDasPecas } from '../combat/efeitos-de-peca';
 import { raioAreaDaEncarnacao } from '../combat/encarnacao-efeitos';
 import { espacarSalva, ritmoDoCanal } from '../combat/entrega/cadencias';
 import { fatorDaEntrega, planejarTiros } from '../combat/entrega/projetil';
@@ -47,7 +46,7 @@ function danoDaHabilidade(ctx: ContextoSimulacao, j: Entidade, h: Habilidade, f:
   const formula = h.precisao?.toque ?? h.formulaDano;
   if (formula) {
     const fator = f.multDano * parcela(ctx, h) * multiplicadorArma(ctx, j, h) * multiplicadorClima(ctx, h.elemento)
-      * multiplicadorDireto(ctx, j, h, false) * multiplicadorDasPecas(ctx, j, h);
+      * multiplicadorDireto(ctx, j, h, false);
     const dano = (n: number) => Math.max(1, Math.round((n * f.multRolagem + f.bonusAtributo) * fator));
     const faixa = faixaDaFormula(formula);
     const min = dano(faixa.min);

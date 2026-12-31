@@ -1,3 +1,4 @@
+import { comSobrevida } from '../progression/sobrevida';
 import { temFamiliaridade } from '../progression/armas';
 import { origemDoSaque } from '../combat/posse';
 import { indicadorDeEquipamento } from './comparacao-equipamento';
@@ -121,7 +122,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
   const comFiltro = (j: Entidade): Entidade => ({ ...j, filtroLoot: o.config.filtro() });
   const nome = (obj: ObjetoNoMundo): string => {
     const item = obj.itemId ? ctx.conteudo.itens.get(obj.itemId) : undefined;
-    return `${item?.nome ?? obj.itemId ?? ''}${obj.valor > 1 ? ` ×${String(obj.valor)}` : ''}`;
+    return `${item?.nome ?? obj.itemId ?? ''}${comSobrevida(item, obj.ref) ? ' · Sobrevida' : ''}${obj.valor > 1 ? ` ×${String(obj.valor)}` : ''}`;
   };
   const pega = (j: Entidade, obj: ObjetoNoMundo): boolean => {
     const item = obj.itemId ? ctx.conteudo.itens.get(obj.itemId) : undefined;

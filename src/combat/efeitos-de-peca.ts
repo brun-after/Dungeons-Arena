@@ -1,3 +1,4 @@
+import { multiplicadoresDoItem, referenciaDano } from '../progression/multiplicadores';
 // O motor dos efeitos de peça (marco 46, 16/11/2026, D-189). Puro e determinístico.
 //
 // Cada peça de armadura vestida traz efeitos `gatilho > condição > efeito` (progression/pecas.ts, data/pecas.json).
@@ -25,7 +26,8 @@ import { efeitosDasPecas } from '../progression/pecas-vestidas';
 import { registrarUso } from '../progression/vinculo';
 import { ELEMENTO_DO_AMBIENTE, dentroDaArea } from '../world/ambiente-tipos';
 import { areasEfetivas } from '../world/terrenos-vivos';
-import { aplicarEfeito } from './efeitos';
+import { aoConjurarComEquipamento, aoControleComEquipamento, aoMoverComEquipamento, aoSofrerComEquipamento } from './acerto-equipamento';
+import { aplicarEfeito, REGISTRO_EFEITOS } from './efeitos';
 import { causarDano } from './efeitos-fluxo';
 import type { Elemento } from './elementos';
 import { chebyshev } from './geometria';
@@ -61,17 +63,35 @@ function quais<T extends EfeitoDePeca['tipo']>(efeitos: readonly EfeitoDaPeca[],
 const somaPct = (lista: readonly { pct: number }[], teto: number) => Math.min(teto, lista.reduce((s, x) => s + x.pct, 0));
 const regrasDe = (ctx: Pick<ContextoSimulacao, 'conteudo'>): RegrasDePecas => ctx.conteudo.pecas;
 
-/**
- * O multiplicador de dano das peças no golpe dado: as luvas (`atacar` com a condição do ataque) e o manto (`passivo`
- * com o elemento da skill), cada um no seu teto.
- */
-export function multiplicadorDasPecas(ctx: Pick<ContextoSimulacao, 'conteudo'>, atacante: Pick<Entidade, 'bolsa'>, hab: Hab): number {
-  const efeitos = efeitosDasPecas(ctx, atacante);
-  if (efeitos.length === 0) return 1;
-  const t = regrasDe(ctx).tetos;
+function condicional(efeitos: readonly EfeitoDaPeca[], t: RegrasDePecas['tetos'], hab: Hab): number {
   const luvas = somaPct(quais(efeitos, 'atacar', 'dano', (se) => condicaoVale(se, hab)), t.danoPct);
   const manto = hab.elemento ? somaPct(quais(efeitos, 'passivo', 'poderElemento', (se) => se.elemento === hab.elemento), t.poderElementoPct) : 0;
-  return (1 + luvas / 100) * (1 + manto / 100);
+  return luvas + manto;
+}
+
+/** Parcela condicional isolada, para consultar os efeitos de armadura. */
+export function multiplicadorDasPecas(ctx: Pick<ContextoSimulacao, 'conteudo'>, atacante: Pick<Entidade, 'bolsa'>, hab: Hab): number {
+  return 1 + condicional(efeitosDasPecas(ctx, atacante), regrasDe(ctx).tetos, hab) / 100;
+}
+
+/** Fecha o bônus no lançamento. Luvas, manto, têmpera e ganchos usam o espaço restante da própria peça. */
+export function danoDosItensPct(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, e: Entidade, hab: Hab, tick?: number): number {
+  let total = e.danoItensPct ?? 0;
+  const eq = e.bolsa?.equipamento;
+  if (!eq) return total;
+  const teto = ctx.balance.itensGerados.tetoDanoPct;
+  const temporarios = tick === undefined ? [] : e.efeitos.filter(f => f.tipo === 'bonus_dano' && f.ateTick > tick && f.ref?.startsWith('equip:'));
+  for (const entrada of Object.values(eq)) {
+    if (!entrada || (!temporarios.length && entrada !== eq.maos && entrada !== eq.capa)) continue;
+    const item = ctx.conteudo.itens.get(entrada.itemId);
+    if (!item) continue;
+    const extra = (item.peca ? condicional(item.peca.efeitos, ctx.conteudo.pecas.tetos, hab) : 0)
+      + (temporarios.find(f => f.ref === referenciaDano(entrada.invId))?.pct ?? 0);
+    if (!extra) continue;
+    const tempera = entrada === eq.arma_principal && entrada.invId === e.temperaSino ? ctx.balance.mundo.sino.bonus : 0;
+    total += Math.min(extra, Math.max(0, teto - multiplicadoresDoItem(item, ctx.balance).danoPct - tempera));
+  }
+  return Math.round(total * 10) / 10;
 }
 
 /** O fator da recarga do movimento da classe (as perneiras: 1 = sem mudança; 0,8 = 20% mais rápido). */
@@ -99,6 +119,7 @@ function acelerar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, lista
 
 /** O gatilho `usar`: a skill usada (o elemento dela, ou o tipo de ataque). */
 export function aoUsarHabilidadeDasPecas(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, hab: Hab, saida: EventoSimulacao[]): void {
+  if (e.bolsa && vivo(e)) aoConjurarComEquipamento({ s: estado, ctx, j: e, out: saida });
   const efeitos = efeitosDasPecas(ctx, e);
   if (efeitos.length === 0 || !vivo(e)) return;
   acelerar(estado, ctx, e, quais(efeitos, 'usar', 'velocidade', (se) => condicaoVale(se, hab)), saida);
@@ -110,6 +131,7 @@ export function aoUsarHabilidadeDasPecas(estado: EstadoJogo, ctx: ContextoSimula
  */
 export function aoSerAtingidoDasPecas(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade, atacante: Entidade | null, hab: Hab, dano: number, saida: EventoSimulacao[]): void {
   if (dano <= 0 || !vivo(alvo)) return;
+  if (alvo.bolsa && atacante && podeFerir(atacante, alvo, ctx.modo)) aoSofrerComEquipamento({ s: estado, ctx, j: alvo, out: saida }, atacante);
   const efeitos = efeitosDasPecas(ctx, alvo);
   if (efeitos.length === 0) return;
   const t = regrasDe(ctx).tetos;
@@ -128,7 +150,7 @@ export function aoSerAtingidoDasPecas(estado: EstadoJogo, ctx: ContextoSimulacao
   const poder = absorver.filter((x) => x.em === 'poder');
   if (poder.length > 0) {
     const ticks = Math.max(...poder.map((x) => x.ticks));
-    aplicarEfeito(estado, ctx, alvo, construirEfeito('bonus_dano', { duracaoMs: msDe(ticks), pct: Math.min(t.danoPct, somaPct(poder, t.absorverPct)) }), { id: alvo.id, x: alvo.x, y: alvo.y }, null, saida, false);
+    aplicarEfeito(estado, ctx, alvo, construirEfeito('bonus_dano', { ref: referenciaDano(alvo.bolsa?.equipamento.capa?.invId ?? ''), duracaoMs: msDe(ticks), pct: Math.min(t.danoPct, somaPct(poder, t.absorverPct)) }), { id: alvo.id, x: alvo.x, y: alvo.y }, null, saida, false);
   }
   if (alvo.bolsa && absorver.some((x) => x.em === 'sintonia')) registrarUso(ctx, alvo.bolsa, hab.elemento, estado.tick);
 }
@@ -182,9 +204,18 @@ function chegar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, efeitos
  */
 export function pecasNosEventos(estado: EstadoJogo, ctx: ContextoSimulacao, eventos: readonly EventoSimulacao[], saida: EventoSimulacao[]): void {
   for (const ev of eventos) {
+    if (ev.t === 'efeitoAplicado' && ev.ateTick > estado.tick && ev.origemId !== ev.alvoId) {
+      const def = REGISTRO_EFEITOS[ev.tipo];
+      if (def.bloqueiaMovimento || def.bloqueiaAcoes !== 'nenhuma') {
+        const j = estado.entidades.find(x => x.id === ev.alvoId);
+        if (j?.bolsa) aoControleComEquipamento({ s: estado, ctx, j, out: saida }, ev.tipo);
+      }
+    }
     if (ev.t !== 'movimentoClasse' || (ev.fase !== 'inicio' && ev.fase !== 'fim')) continue;
     const e = estado.entidades.find((x) => x.id === ev.id);
     if (!e?.bolsa || !vivo(e)) continue;
+    const chegou = ev.fase === 'fim' || e.movimentoClasse?.modo === undefined;
+    aoMoverComEquipamento({ s: estado, ctx, j: e, out: saida }, ev.fase === 'inicio', chegou);
     const efeitos = efeitosDasPecas(ctx, e);
     if (efeitos.length === 0) continue;
     if (ev.fase === 'inicio') {
@@ -195,7 +226,6 @@ export function pecasNosEventos(estado: EstadoJogo, ctx: ContextoSimulacao, even
         aplicarEfeito(estado, ctx, e, construirEfeito('rastro_efeito', { duracaoMs: msDe(x.efeito.ticks), interno: estadoDoElemento }), { id: e.id, x: e.x, y: e.y }, null, saida, false);
       }
     }
-    const emCurso = e.movimentoClasse?.modo !== undefined;
-    if (ev.fase === 'fim' || !emCurso) chegar(estado, ctx, e, efeitos, saida);
+    if (chegou) chegar(estado, ctx, e, efeitos, saida);
   }
 }

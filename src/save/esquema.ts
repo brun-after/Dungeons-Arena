@@ -4,7 +4,7 @@ import { recargaDaPosturaMs } from '../combat/guerreiro/estado';
 import { parametros } from '../combat/movimentos-dados';
 import { ticksDe } from '../core/tempo';
 import { BALANCE_PADRAO } from '../core/contexto';
-import { recalcularFicha } from '../progression/derivados';
+import { atualizarDanoDosItens, recalcularFicha } from '../progression/derivados';
 import { creditoDeAtributos } from '../progression/nivel';
 // Save da campanha (§3.5). Marco 6B (13/10/2026). Puro: sem IndexedDB, sem DOM (tsconfig.nucleo).
 // Um registro por slot guarda o `EstadoJogo` inteiro da campanha (D-041): ficha, mochila, fase,
@@ -678,9 +678,13 @@ export function lerRegistro(bruto: unknown, migracoes: Readonly<Record<number, M
     corrigido.entidades = corrigido.entidades.map(j => {
       if (!ehObjeto(j) || !j.bolsa || !ehObjeto(j.bolsa.atributosBase)) return j;
       const credito = creditoDeAtributos(j.bolsa, j.nivel, contexto);
-      if (!credito) return j;
-      const bolsa = { ...j.bolsa, atributosBase: { ...j.bolsa.atributosBase }, pontosAtributo: j.bolsa.pontosAtributo + credito };
-      return { ...j, bolsa };
+      const atualizado = { ...j };
+      if (j.danoItensPct !== undefined && ehObjeto(j.bolsa.equipamento) &&
+          Object.values(j.bolsa.equipamento).every(i => !i || typeof i.itemId === 'string')) {
+        atualizarDanoDosItens(atualizado, contexto);
+      }
+      if (credito) atualizado.bolsa = { ...j.bolsa, atributosBase: { ...j.bolsa.atributosBase }, pontosAtributo: j.bolsa.pontosAtributo + credito };
+      return atualizado;
     });
     return corrigido;
   };
