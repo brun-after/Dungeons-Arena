@@ -1,3 +1,4 @@
+import { preparoComPlacas } from './criaturas/placas-vida';
 // As três funções compartilham linha de visão, sinalização e regras de interrupção.
 // O servidor decide a partir do que aconteceu na luta, sem prever o próximo comando.
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
@@ -53,8 +54,8 @@ export function elementoMaisPerigoso(aliados: readonly Entidade[], tick: number)
 /** Triagem por risco de morte. Em níveis altos contam também o dano que o
  * aliado conseguiu causar nesta luta, seu porte e seu papel na formação. */
 export function prioridadeDeCura(a: Entidade, tick: number, grau: number): number {
-  const ferida = 1 - a.hp / a.hpMax;
-  if (ferida < 0.08 || (a.ia?.curadoAte ?? 0) > tick) return 0;
+  const ferida = (a.hpMax - a.hp) / a.hpMax;
+  if (ferida < (a.arquetipo === 'boss' ? 0.035 : 0.08) || (a.ia?.curadoAte ?? 0) > tick) return 0;
   const recente = a.ia?.ameacas?.reduce((s, g) => s + (tick - g.tick <= ticksDe(1800) ? g.dano : 0), 0) ?? 0;
   const urgencia = ferida + Math.min(0.45, recente / a.hpMax) + (ferida > 0.78 ? 0.65 : 0);
   const ataque = tick - (a.ia?.ofensivaTick ?? -memoria) < memoria ? a.ia?.ofensivaRecente ?? 0 : 0;
@@ -170,7 +171,7 @@ export function tentarApoio(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
     if (escolha) {
       pararMovimento(e);
       const { destino, ...efeito } = escolha;
-      const fim = t + ticksDe(ritmo.preparo);
+      const fim = t + ticksDe(preparoComPlacas(e, ritmo.preparo));
       (e.criatura ??= {}).canal = { ...efeito, papel, inicio: t, fim, alvo: destino.id, geracao: destino.geracao, x: e.x, y: e.y };
       ia.apoioEm = fim + ticksDe(ritmo.recarga);
       ia.proximoAtaqueTick = Math.max(ia.proximoAtaqueTick, fim + ticksDe(400));

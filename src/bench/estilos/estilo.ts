@@ -30,14 +30,16 @@ const VIDA_PARA_CURA = 0.6;
 
 /** Fica no alvo de agora enquanto ele está ao alcance; senão, o mais perto (empate: o mais ferido). */
 export function escolherAlvo(v: Visao, alcance: number): Entidade | undefined {
-  const atual = v.hostis.find((e) => e.id === v.eu.alvoSelecionado);
+  const objetivo = v.alvos.find(e => (e.criatura?.vinculo || e.arquetipo === 'boss') && v.celulas(e) <= alcance);
+  if (objetivo && (v.placas || v.hostis.length > v.alvos.length)) return objetivo;
+  const atual = v.alvos.find((e) => e.id === v.eu.alvoSelecionado);
   if (v.preferir) {
-    const preferido = v.hostis.find(e => v.celulas(e) <= alcance && v.preferir?.(e));
+    const preferido = v.alvos.find(e => v.celulas(e) <= alcance && v.preferir?.(e));
     if (preferido && (!atual || !v.preferir(atual) || v.celulas(atual) > alcance)) return preferido;
   }
   if (atual && v.celulas(atual) <= alcance) return atual;
   const perto = v.perto;
-  return v.hostis.filter((e) => v.celulas(e) <= Math.max(perto, alcance)).sort((a, b) => a.hp - b.hp)[0] ?? v.hostis[0];
+  return v.alvos.filter((e) => v.celulas(e) <= Math.max(perto, alcance)).sort((a, b) => a.hp - b.hp)[0] ?? v.alvos[0];
 }
 
 /** Das prontas que pegam alguém, a que pega mais gente (empate: a ordem da barra). */

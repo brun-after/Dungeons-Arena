@@ -1,3 +1,4 @@
+import { preparoComPlacas } from '../entities/criaturas/placas-vida';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import { reducaoConjuracaoPct } from '../progression/efeitos-atributo';
@@ -9,11 +10,11 @@ import type { Habilidade } from './habilidades';
 
 /** Tempo em ms antes do arredondamento em ticks. Os combos instantâneos pulam esta etapa. */
 export function tempoDePreparo(ctx: ContextoSimulacao, e: Entidade, h: Habilidade, pressa = 1, ultimate = h.tags.includes('ultimate'), tick?: number): number {
-  if (!h.conjuracaoMs || ehBasico(e, h.id)) return h.conjuracaoMs;
+  if (!h.conjuracaoMs || ehBasico(e, h.id)) return preparoComPlacas(e, h.conjuracaoMs);
   if (comumNoPrimordial(ctx, e, h)) return 0;
   const base = ultimate ? h.conjuracaoMs : Math.min(h.conjuracaoMs * conjuracaoDaClasse(ctx, e), tetoDeConjuracao(ctx, e, h.id));
   const ritmo = ultimate ? 1 : pressa;
-  if (!e.bolsa || e.invocacao) return base / ritmo;
+  if (!e.bolsa || e.invocacao) return preparoComPlacas(e, base / ritmo);
   const reducao = reducaoConjuracaoPct(e.atributos, ultimate);
   const s = tick === undefined ? null : subclasseDe(ctx, e);
   const volatil = !ultimate && s?.estilo.id === 'andarilho_de_prata' && s.grau >= 45;

@@ -57,7 +57,7 @@ function gastar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, valor: 
   const v = Math.max(0, Math.round(valor));
   if (!t || v <= 0) return;
   if (e.invocacao?.tecno) {
-    retirarVida(e, v);
+    retirarVida(e, v, estado.tick, estado.rng);
     if (t.maquina) t.maquina.vida = e.hp;
   } else if (t.maquina) t.maquina.vida = Math.max(0, t.maquina.vida - v);
   else if (t.pecas) gastarIntegridade(t.pecas, v);
@@ -90,7 +90,7 @@ export function desviarDano(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: En
     const piloto = Math.max(1, Math.round((dano * r.maquina.pilotoRecebePct) / 100));
     gastar(estado, ctx, alvo, dano - piloto);
     const est = doEstilo(ctx, t.maquina);
-    if (est?.estilo.devolvePct && atacante && atacante !== alvo && hostil) retirarVida(atacante, Math.min(atacante.hp - 1, Math.round((dano * est.estilo.devolvePct * est.peso) / 100)));
+    if (est?.estilo.devolvePct && atacante && atacante !== alvo && hostil) retirarVida(atacante, Math.min(atacante.hp - 1, Math.round((dano * est.estilo.devolvePct * est.peso) / 100)), estado.tick, estado.rng);
     return { dano: piloto, bloqueado: false };
   }
   const dono = t.pecas && artificeDe(estado, alvo);

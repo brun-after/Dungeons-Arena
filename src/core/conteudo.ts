@@ -380,6 +380,12 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
   if (!RARIDADES.includes(BALANCE_PADRAO.drops.raridadeMinBoss)) erros.push('balance.json: drops.raridadeMinBoss desconhecida');
   const metade = BALANCE_PADRAO.combate.defesaParaMetade;
   if (!Number.isFinite(metade) || metade <= 0) erros.push('balance.json: combate.defesaParaMetade deve ser positiva');
+  const leitura = BALANCE_PADRAO.veteranos.leitura;
+  if (Object.values(leitura).some(x => !Number.isFinite(x) || x <= 0) ||
+      leitura.avisoMinMs > leitura.avisoMs || leitura.intervaloMs <= leitura.duracaoMs + leitura.avisoMs ||
+      Math.max(leitura.comumPct, leitura.chefePct) >= 100) {
+    erros.push('balance.json: tempos ou reduções inválidos em veteranos.leitura');
+  }
   const pen = BALANCE_PADRAO.veteranos.penetracao;
   const percentuais = [pen.limiteFixoPct, pen.aberturaPct, pen.parcialPct, pen.completoPct, pen.maxPct];
   if (percentuais.some(x => !Number.isFinite(x) || x < 0 || x > 100) || pen.parcialPct > pen.completoPct ||

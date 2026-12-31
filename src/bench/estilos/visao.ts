@@ -20,6 +20,7 @@ import type { Celula, Comando } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { EstadoJogo } from '../../core/estado';
 import { vivo, type Entidade } from '../../entities/entidade';
+import { imunePorPlacas, placasRestantes } from '../../entities/criaturas/placas-vida';
 import { podeFerir } from '../../modos/relacao';
 import { passavel } from '../../world/fase';
 import { emDirecao, unitario, type Rumo } from './rumos';
@@ -50,6 +51,10 @@ export class Visao {
   /** Os hostis vivos, do mais perto para o mais longe (quem invoca antes das invocações dele). */
   readonly hostis: Entidade[];
 
+  /** A imunidade esconde o alvo da mira, mas não da avaliação de perigo ou da fuga. */
+  readonly alvos: Entidade[];
+  readonly placas: boolean;
+
   constructor(readonly estado: EstadoJogo, readonly ctx: ContextoSimulacao, readonly eu: Entidade,
     readonly preferir?: (e: Entidade) => boolean) {
     this.tick = estado.tick;
@@ -58,6 +63,13 @@ export class Visao {
     this.hostis = estado.entidades
       .filter((e) => e !== eu && vivo(e) && podeFerir(eu, e, ctx.modo))
       .sort((a, b) => invocada(a) - invocada(b) || this.longe(a) - this.longe(b) || (a.id < b.id ? -1 : 1));
+    this.alvos = this.hostis.filter(e => !imunePorPlacas(e, this.tick));
+    this.placas = this.alvos.some(e => this.celulas(e) <= RAIO_DA_LUTA && placasRestantes(e) > 0);
+  }
+
+  /** Evita sobrepor duas janelas que já atravessam a placa. */
+  get janela(): boolean {
+    return (this.eu.perfuracao?.janelaAte ?? 0) > this.tick;
   }
 
   /** A distância do corpo (contínua). */
@@ -97,11 +109,12 @@ export class Visao {
   bolo(raio = 2): Entidade | undefined {
     let melhor: Entidade | undefined;
     let maior = 0;
-    for (const e of this.luta) {
-      const n = this.quantos(raio, e);
+    for (const e of this.alvos) {
+      if (this.celulas(e) > RAIO_DA_LUTA) continue;
+      const n = this.alvos.filter(a => chebyshev(e, a) <= raio).length;
       if (n > maior) [melhor, maior] = [e, n];
     }
-    return melhor ?? this.hostis[0];
+    return melhor ?? this.alvos[0];
   }
 
   /** O centro dos hostis da luta (null sem ninguém). */
@@ -152,15 +165,20 @@ export class Visao {
     const { ctx, eu } = this;
     if (h.id === 'lanca_errante') {
       // A lança caça sozinha em volta do Mago.
-      const acertos = this.quantos(ctx.balance.mago.busca);
+      const acertos = this.alvos.filter(a => this.celulas(a) <= ctx.balance.mago.busca).length;
       return acertos > 0 ? { alvo: eu.id, celula: celulaOcupada(eu), acertos } : null;
     }
     const minha = celulaOcupada(eu);
     const alcance = Math.max(1, h.tipoArea === 'ao_redor' ? h.raioArea : alcanceDe(ctx, eu, h, this.tick));
-    const validos = this.hostis.filter((e) => !h.formulaDano || resistenciaPct(ctx, e, h.elemento) < 100);
+    const validos = this.alvos.filter((e) => !h.formulaDano || resistenciaPct(ctx, e, h.elemento) < 100);
     const candidatos = validos.filter((e) => this.celulas(e) <= alcance);
     // Desempata por função sem sacrificar o número de alvos atingidos.
     if (this.preferir) candidatos.sort((a,b) => Number(this.preferir?.(b)) - Number(this.preferir?.(a)));
+    // Entre duas miras equivalentes, interrompe a fonte dos reforços ou abre o escudo da arena.
+    if (this.placas || this.alvos.length < this.hostis.length) {
+      const prioridade = (e: Entidade) => Number(!!e.criatura?.vinculo || e.arquetipo === 'boss');
+      candidatos.sort((a, b) => prioridade(b) - prioridade(a));
+    }
     let melhor: Mira | null = null;
     for (const c of candidatos) {
       const celula = celulaOcupada(c);

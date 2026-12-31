@@ -1,3 +1,4 @@
+import { perfuraPorEstado } from '../perfuracao-placas';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
@@ -15,7 +16,7 @@ export function aplicarDanoDerivado(st: EstadoJogo, ctx: ContextoSimulacao, atac
   if (!vivo(alvo) || !podeFerir(atacante, alvo, ctx.modo) || imuneADano(alvo, tick)) return 0;
   const bruto = Math.min(limite, Math.round(dano * multiplicadorDanoRecebido(alvo, tick) * protecaoInicial(st, ctx, alvo, atacante)));
   if (bruto <= 0) return 0;
-  const efetivo = retirarVida(alvo, absorverEscudo(alvo, bruto, tick));
+  const efetivo = retirarVida(alvo, absorverEscudo(alvo, bruto, tick), tick, st.rng, perfuraPorEstado(st, atacante, alvo), !!atacante.invocacao);
   if (efetivo > 0) {
     registrarParticipacao(alvo, atacante.id, tick, ctx);
     alvo.ultimoGolpe = null;

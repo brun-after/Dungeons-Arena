@@ -1,3 +1,4 @@
+import { desenharBarras } from './barras-vida';
 import { corposEmCena } from './vfx/deslizes'; import { CLASSE_DESCONEXAO } from './movimento/desconexao';
 import { CorposDosGolens } from './corpos-golens';
 import type { ArvoresNaCena } from './arvores-iso';
@@ -89,12 +90,7 @@ const COR_FERIDA = 0xff5a4a;
 /** Marco 25 (D-103): o pulso do arco branco do Arqueiro. */
 const PULSO_ARMA_MS = 2000;
 
-/** Cor da barra de HP por faixa (§2.15). */
-export function corDoHp(fracao: number): number {
-  if (fracao > 0.5) return 0x27ae60;
-  if (fracao > 0.25) return 0xf39c12;
-  return 0xe74c3c;
-}
+export { corDoHp } from './barras-vida';
 
 /**
  * Silhueta por arquétipo (§2.6): a ameaça se distingue pela forma, não só pela cor.
@@ -432,7 +428,7 @@ export class CamadaEntidades {
         const r = RAIO * m.escala * (1 + pulso);
         m.aneis.ellipse(0, 0, r, r * m.achatamento).stroke({ width: 2, color: 0xb7ebf4, alpha: 0.7 * (1 - pulso) });
       }
-      if (aVista) this.desenharBarras(m, e, tickVisual, e.id === this.o.idLocal, anelVida === null);
+      if (aVista) desenharBarras(larguraDaBarra(m), m, e, tickVisual, e.id === this.o.idLocal, anelVida === null);
       if (corpoVisivel) this.inspecao.registrar(estado, ctx, local, m, e, larguraDaBarra(m), RAIO * m.escala);
       if (m.runa) this.desenharRunaDe(m, e, coresRunas?.get(e.id) ?? null); atualizarMarcaDoChefe(m.sobre, m.topo, m.achatamento, m.escala, e, ctx, agoraMs, reduzido); // D-211 o destaque do chefe
     }
@@ -728,39 +724,6 @@ export class CamadaEntidades {
     if (principal) {
       const largura = larguraDaBarra(m);
       g.circle(largura / 2 + 7, m.topo - 6, 5).fill(Number.parseInt(principal.cor.slice(1), 16)).stroke({ width: 1, color: 0x000000 });
-    }
-  }
-
-  private desenharBarras(m: Marcador, e: Entidade, tickVisual: number, proprio: boolean, mostrarVida: boolean): void {
-    const largura = larguraDaBarra(m);
-    const fracaoHp = e.hp / Math.max(1, e.hpMax);
-    const fracaoMana = proprio ? e.mana / Math.max(1, e.manaMax) : 0;
-    // 27/12/2026 (D-257): a altura é do gráfico, não do traço, e o desenho só muda com os números (conjurando, todo quadro).
-    m.barras.y = m.topo - 8;
-    const chave = e.morto ? 'morto' : e.acao ? '' : `${largura}|${proprio ? 1 : 0}|${mostrarVida ? fracaoHp : '-'}|${fracaoMana}`;
-    if (chave && chave === m.barrasDesenhadas) return;
-    m.barrasDesenhadas = chave;
-    const g = m.barras.clear();
-    if (e.morto) return;
-    const x = -largura / 2;
-    let y = 0;
-
-    // Barra de conjuração: a telegrafia que dá ao oponente a chance de reagir (§1.3, §2.15).
-    if (e.acao) {
-      const total = Math.max(1, e.acao.lancamentoTick - e.acao.inicioTick);
-      const fracao = Math.min(1, Math.max(0, (tickVisual - e.acao.inicioTick) / total));
-      g.rect(x - 1, y - 9, largura + 2, 7).fill({ color: 0x000000, alpha: 0.75 });
-      g.rect(x, y - 8, largura * fracao, 5).fill(proprio ? 0x5dade2 : 0xff7b54);
-    }
-
-    if (!mostrarVida) return;
-    // Marco 31 (D-130): a moldura escura com borda de metal gasto e um brilho no alto da barra (volume).
-    g.rect(x - 1, y - 1, largura + 2, proprio ? 9 : 6).fill({ color: 0x0b0a0d, alpha: 0.85 }).stroke(proprio ? { width: 1.5, color: 0xf5c542, alpha: 0.95 } : { width: 1, color: 0x5a5046, alpha: 0.7 }); // D-203: a sua, dourada
-    g.rect(x, y, largura * fracaoHp, 4).fill(corDoHp(fracaoHp));
-    g.rect(x, y, largura * fracaoHp, 1).fill({ color: 0xffffff, alpha: 0.25 });
-    if (proprio) {
-      y += 5;
-      g.rect(x, y, largura * fracaoMana, 2).fill(0x5dade2);
     }
   }
 

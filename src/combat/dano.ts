@@ -11,7 +11,10 @@ import { rolar } from './dados';
 
 export interface FonteDeDano {
   maoSecundaria?: boolean;
+  /** Autoria do disparo, inclusive depois que o servo saiu do mapa. */
+  origemInvocacao?: 'horda' | 'outra';
   preparoDefesa?: Preparo;
+  perfuraPlaca?: boolean;
   marcial?: import('./guerreiro/estado').GolpeMarcial;
   varianteEstilo?: string;
   poderesEstilo?: readonly import('../progression/subclasses').Poder[];

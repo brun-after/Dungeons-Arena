@@ -89,6 +89,23 @@ function desenharTecnicas(g: Graphics, e: Entidade, tick: number, proj?: Projeca
   const c = e.criatura;
   if (!c || e.morto) return;
   const raio = CELULA_PX * 0.37;
+  const leitura = c.leitura;
+  if (leitura && leitura.ate > tick) {
+    const { x, y } = centroNoChao(proj, e.px, e.py);
+    const ponta = centroNoChao(proj, e.px + leitura.dx, e.py + leitura.dy);
+    const a = Math.atan2(ponta.y - y, ponta.x - x);
+    const r = raio * (e.arquetipo === 'boss' ? 2.45 : 1.78);
+    const lado = Math.PI / 3;
+    if (tick < leitura.ativaEm) {
+      // As duas metades se fecham durante o aviso. O arco contínuo já defende.
+      const vao = lado * Math.min(0.8, (leitura.ativaEm - tick) / ticksDe(900));
+      tracarArco(g,x,y,r,a-lado,a-vao,{ color: 0xffda79, width: 3 });
+      tracarArco(g,x,y,r,a+vao,a+lado,{ color: 0xffda79, width: 3 });
+    } else {
+      tracarArco(g,x,y,r,a-lado,a+lado,{ color: 0x995acb, width: 6 });
+      tracarArco(g,x,y,r+2,a-lado,a+lado,{ color: 0xf2ddff, width: 2 });
+    }
+  }
   if ((c.guardaAte ?? 0) > tick || (c.brechaAte ?? 0) > tick || (c.moralAte ?? 0) > tick
     || (c.coberturaAte ?? 0) > tick || (c.concentradoAte ?? 0) > tick) {
     const { x, y } = centroNoChao(proj, e.px, e.py);

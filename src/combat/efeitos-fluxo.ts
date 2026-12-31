@@ -1,3 +1,6 @@
+import { servoDaHorda } from '../entities/dados-invocacao';
+import { perfuraPorEstado } from './perfuracao-placas';
+import { imunePorPlacas } from '../entities/criaturas/placas-vida';
 import { desviarDano } from './artifice/defesa';
 import { limiteDaHorda, prepararReservas, retirarVida } from './reserva-necromante';
 import { prepararPoderDoMorto } from './magias-horda';
@@ -37,6 +40,8 @@ import { fatorDeDominio, marcoDe } from '../progression/dominio';
 import { efeitosDeEstiloDe } from '../progression/estilos';
 
 export interface OrigemFluxo {
+  deServoNecromante?: boolean;
+  perfuraPlaca?: boolean;
   saltoDeId?: EntidadeId;
   habilidadeId?: string;
   id: EntidadeId;
@@ -132,6 +137,7 @@ export function agendarAtrasado(estado: EstadoJogo, alvo: Entidade, ef: EfeitoCa
     ...(origem.habilidadeId && { habilidadeId: origem.habilidadeId }),
     alvoId: alvo.id,
     origemId: origem.id,
+    ...((origem.deServoNecromante || servoDaHorda(buscarEntidade(estado, origem.id))) && { deServoNecromante: true }),
     origemX: origem.x,
     origemY: origem.y,
     ...(origem.habilidadeId === 'marca_fogo' && { inicioTick: estado.tick }),
@@ -167,6 +173,7 @@ export function armarArmadilha(
   // 06/11/2026 (D-135): a runa de pé do armadilheiro leva o elemento dele (o estado do elemento no lugar do interno).
   const estilo = estiloDaArmadilha(ctx, dono);
   estado.armadilhas.push({
+    ...(servoDaHorda(dono) && { deServoNecromante: true }),
     ...(fileira !== undefined && { fileira }),
     ...(habilidadeId && { habilidadeId }),
     ...(estilo.runa && { runa: true }),
@@ -321,7 +328,7 @@ export function processarFluxo(estado: EstadoJogo, ctx: ContextoSimulacao, aplic
     for (const a of vencidos) {
       const alvo = buscarEntidade(estado, a.alvoId);
       if (!alvo || !vivo(alvo)) continue;
-      const origem = { id: a.origemId, x: a.origemX, y: a.origemY, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
+      const origem = { id: a.origemId, ...(a.deServoNecromante && { deServoNecromante: true }), x: a.origemX, y: a.origemY, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
       const centro = celulaOcupada(alvo);
       aplicar(alvo, a.efeito, origem, centro);
       // O pavio viaja com o portador. Mesmo se ele morrer na explosão,
@@ -365,7 +372,7 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
       const existente = estado.rastros.find((r) => r.x === e.x && r.y === e.y && r.donoId === e.id && r.tipo === tipo);
       if (existente) existente.ateTick = tick + duracao;
       else {
-        estado.rastros.push({ x: e.x, y: e.y, donoId: e.id, equipeDono: e.equipe, ...(f.habilidadeId && { habilidadeId: f.habilidadeId }), tipo, valor: f.valor, interno: f.interno, ateTick: tick + duracao, atingidos: [] });
+        estado.rastros.push({ x: e.x, y: e.y, donoId: e.id, ...(servoDaHorda(e) && { deServoNecromante: true }), equipeDono: e.equipe, ...(f.habilidadeId && { habilidadeId: f.habilidadeId }), tipo, valor: f.valor, interno: f.interno, ateTick: tick + duracao, atingidos: [] });
       }
     }
   }
@@ -380,9 +387,9 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
       if (e.x !== r.x || e.y !== r.y || !vivo(e) || noAr(e) || r.atingidos.includes(e.id) || !podeReceber(dono, e, ctx.modo)) continue;
       r.atingidos.push(e.id);
       const efeito = r.tipo === 'rastro_dano' ? null : r.interno;
-      const origem = { id: r.donoId, x: r.x, y: r.y };
+      const origem = { id: r.donoId, ...(r.deServoNecromante && { deServoNecromante: true }), x: r.x, y: r.y, ...(r.perfuraPlaca && { perfuraPlaca: true }) };
       if (efeito) aplicar(e, efeito, origem, null);
-      else causarDano(estado, ctx, e, r.valor, r.donoId, 'rastro_dano', saida);
+      else causarDano(estado, ctx, e, r.valor, r.donoId, 'rastro_dano', saida, r);
     }
   }
   const disparadas = new Set<number>();
@@ -411,6 +418,7 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
       const quem = buscarEntidade(estado, id);
       if (quem && vivo(quem) && podeFerir(ladoDoDono(estado, a), quem, ctx.modo)) {
         if ((quem.movimentoClasse?.recuoTick ?? -1) >= desdeTick) {
+          if (quem.bolsa?.classeId === 'arqueiro') (quem.perfuracao ??= {}).aposEsquiva = true;
           saida.push({ t: 'armadilhaDisparou', tick, donoId: a.donoId, armadilhaId: a.id, alvoId: quem.id, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }), x: a.x, y: a.y, ...(a.elemento && { elemento: a.elemento }), ...(a.runa && { runa: true }), protegido: true });
           consumir(a, quem);
         } else if (dispararArmadilha(estado, ctx, a, quem, aplicar, saida)) consumir(a, quem);
@@ -463,8 +471,8 @@ export function dispararArmadilha(estado: EstadoJogo, ctx: ContextoSimulacao, a:
   }
   // 06/11/2026 (D-135): o valor mais uma parte da vida atual; o estado do elemento (ou o atordoar da explosão) e o
   // puxão na direção do hostil mais perto de quem pisou.
-  causarDano(estado, ctx, alvo, danoDaArmadilha(ctx, a, alvo), a.donoId, 'armadilha', saida);
-  const origem = { id: a.donoId, x: a.x, y: a.y, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
+  causarDano(estado, ctx, alvo, danoDaArmadilha(ctx, a, alvo), a.donoId, 'armadilha', saida, a);
+  const origem = { id: a.donoId, ...(a.deServoNecromante && { deServoNecromante: true }), x: a.x, y: a.y, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
   // Dentes conserva a aproximação do kit inicial do Arqueiro. Só o
   // movimento depois da queda pode agravar a ferida no primeiro pulso.
   const dentes = a.habilidadeId === 'armadilha_fisico';
@@ -493,7 +501,7 @@ export function dispararArmadilha(estado: EstadoJogo, ctx: ContextoSimulacao, a:
  * um salto por vez, sem atingir o mesmo corpo duas vezes. */
 function propagarDisparo(estado: EstadoJogo, ctx: ContextoSimulacao, a: Armadilha, alvo: Entidade, aplicar: AplicarDireto): void {
   const dono = ladoDoDono(estado, a);
-  const origem = { id: a.donoId, x: alvo.x, y: alvo.y, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
+  const origem = { id: a.donoId, ...(a.deServoNecromante && { deServoNecromante: true }), x: alvo.x, y: alvo.y, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
   const candidatos = estado.entidades.filter(e => e !== alvo && vivo(e) && !noAr(e) && podeFerir(dono, e, ctx.modo));
   if (a.habilidadeId === 'armadilha_fogo') {
     for (const e of candidatos) {
@@ -542,12 +550,15 @@ export function causarDano(
   origemId: EntidadeId,
   tipo: 'rastro_dano' | 'armadilha' | 'reflexo',
   saida: EventoSimulacao[],
+  origem: Pick<OrigemFluxo, 'perfuraPlaca' | 'deServoNecromante'> = {},
 ): void {
-  const imune = alvo.efeitos.some((f) => f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].imuneDano);
+  const imune = imunePorPlacas(alvo, estado.tick) || alvo.efeitos.some((f) => f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].imuneDano);
   const quem = buscarEntidade(estado, origemId);
   if (quem && quem !== alvo && mesmoGrupo(quem, alvo)) return;
   const fator = (quem ? extraGuerreiro(ctx, quem, alvo) : 1) * protecaoInicial(estado, ctx, alvo, quem);
-  const dano = retirarVida(alvo, desviarDano(estado, ctx, alvo, imune ? 0 : Math.max(0, Math.round(valor * fator)), undefined, quem, saida).dano);
+  const recebido = desviarDano(estado, ctx, alvo, imune ? 0 : Math.max(0, Math.round(valor * fator)), undefined, quem, saida).dano;
+  const dano = retirarVida(alvo, recebido, estado.tick, estado.rng,
+    origem.perfuraPlaca || perfuraPorEstado(estado, quem, alvo), origem.deServoNecromante || servoDaHorda(quem));
   if (quem) pulsarAura(estado, ctx, quem, alvo, dano, saida);
   if (dano > 0) registrarParticipacao(alvo, origemId, estado.tick, ctx);
   saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: alvo.id, origemId, tipo, dano, cura: 0, mana: 0 });

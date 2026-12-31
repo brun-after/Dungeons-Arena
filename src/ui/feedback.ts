@@ -105,7 +105,10 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
         const classe = ev.penetracaoClasse ?? 0;
         const motivo = classe === 0 ? 'abertura' : classe === pen ? 'classe' : 'abertura + classe';
         const detalhe = local ? ' · Penetração de Defesa ' + String(pen) + '% (' + motivo + ')' : '';
-        hud.registrar(t(chave, { fonte: nome(ev.fonteId), alvo: nome(ev.alvoId), dano: ev.dano }) + detalhe);
+        const leitura = ev.respostaDefensiva === 'aviso' ? ' · Mude de ângulo ou prepare o golpe' :
+          ev.respostaDefensiva === 'rompeu' ? ' · Brecha aberta' :
+          ev.respostaDefensiva === 'defendeu' ? ' · Ataque previsto' : '';
+        hud.registrar(t(chave, { fonte: nome(ev.fonteId), alvo: nome(ev.alvoId), dano: ev.dano }) + detalhe + leitura);
       }
     }
   });

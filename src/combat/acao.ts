@@ -1,3 +1,5 @@
+import { autoriaInvocacao } from '../entities/dados-invocacao';
+import { confirmarEsquiva, reservarPerfuracao } from './perfuracao-placas';
 import { bonusProtegido, preparoDoCaster } from './ordens-horda';
 import { maestrias } from '../progression/maestria-classe';
 import { pecaDaSkill } from './artifice/estado';
@@ -107,22 +109,15 @@ import { chegaDepois, lancarEntrega } from './entrega/lancar';
 import { soltarCanal, trocarAlvoDoFeixe } from './entrega/canal';
 import { chuvaNoToque, ehToqueDaChuva, forcaDaChuva, pontoDaChuva } from './mira-da-chuva';
 import { aoLancarNoCirculo, fatorDaUltimateDireta, habDaFaseDoCirculo, herdarDoCirculo, pedidoDeCirculo, rearmarCirculo } from './circulos'; // Marco 60 (D-215)
-export function chaveRecarga(entidadeId: EntidadeId, habilidadeId: string): string {
-  return `${entidadeId}_${habilidadeId}`;
-}
-/** Custo em vida (marco 14): nunca mata quem conjura. */
-export const podePagar = (ator: Entidade, custoMana: number, custoVida: number): boolean => ator.mana >= custoMana && !(custoVida > 0 && ator.hp <= custoVida);
-/** Ticks até a habilidade sair de recarga (0 = pronta). */
-export function recargaRestante(estado: EstadoJogo, entidadeId: EntidadeId, habilidadeId: string): number {
-  return Math.max(0, (estado.recargas[chaveRecarga(entidadeId, habilidadeId)] ?? 0) - estado.tick);
-}
+import { chaveRecarga, podePagar, recargaRestante } from './custos';
+export { chaveRecarga, podePagar, recargaRestante };
 export function fonteDe(e: Entidade, ctx: ContextoSimulacao, tick: number, hab: Habilidade): FonteDeDano {
   // inimigos, invocações e mortos seguem a fórmula de atributos (D-068), com o estilo de invocação do dono.
   const estilos = estilosNaFonte(ctx, e, hab);
   const poder = e.bolsa ? poderBase(e.nivel, ctx, e.bolsa.classeId) : null;
   return {
-    id: e.id,
-    equipe: e.equipe,
+    id: e.id, equipe: e.equipe,
+    ...autoriaInvocacao(e),
     bonusAtributo: poder ? poder.bonus : bonusDeAtributo(atributosDeFormula(e, ctx.balance), hab.escalaCom, ctx.balance.combate.multiplicadorAtributoPadrao),
     multRolagem: poder ? poder.multRolagem : multiplicadorDeRolagem(atributosDeFormula(e, ctx.balance), ctx.balance, hab.escalaCom, hab.escalaRolagem),
     potencia: (poder ? poder.potencia * estilos.potencia : potenciaDeEfeito(e.atributos, ctx.balance)) * (1 + passivosDe(ctx, e).potenciaPct / 100),
@@ -638,6 +633,9 @@ function lancar(
   if (!usoAtual) return;
   const { hab, fonte, tecnica, combo, multiplos } = usoAtual;
   if (!daFase) registrarComum(ator,hab);
+  if (!daFase && hab.formulaDano && (ator.bolsa || ator.invocacao)) {
+    fonte.perfuraPlaca = reservarPerfuracao(estado, ator, acaoId);
+  }
   if (golpeMarcial) fonte.marcial = golpeMarcial;
   const daCorda = modificadorDoArqueiro(ctx, ator, hab.id); // D-247: o golpe da skill sai agora; a ponta fica para os básicos
   if (!daFase) lancamentoDoMago(estado, ctx, ator, hab, acaoId, fonte, mira, saida);
@@ -669,6 +667,7 @@ function lancar(
       if (usoFlecha && cheia) usoFlecha.fonte.d20Minimo = Math.max(usoFlecha.fonte.d20Minimo ?? 0, ctx.balance.ajustesClasses.arqueiro.mira.d20Minimo);
       return usoFlecha;
     }) : undefined;
+  if (ponta && fonte.perfuraPlaca) for (const p of ponta.pontas) p.fonte.perfuraPlaca = true;
   if (daCorda && !daFase) prepararFlecha(estado, ctx, ator, hab);
   const base = { acaoId, fonte, hab, mira, ...(basico && basico.dano > 0 && { danoExtra: basico.dano }) };
   // Marco 26 (29/10/2026, D-125): a célula de onde a habilidade sai, antes de quem conjura avançar.
@@ -729,6 +728,7 @@ function lancar(
       }
       const origem = celulaOcupada(ator);
       if (!falcaoChegou && chebyshev(origem, celulaOcupada(alvo)) > alcance) {
+        if (hab.formulaDano) confirmarEsquiva(estado, ctx, ator, alvo, p => chebyshev(origem, p) <= alcance);
         saida.push({ t: 'esquivou', tick: estado.tick, acaoId, atorId: ator.id, alvoId: alvo.id });
         break;
       }

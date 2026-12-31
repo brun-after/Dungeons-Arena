@@ -36,6 +36,10 @@ export interface MemoriaVeterana {
   baixas?: number;
   ultimaBaixa?: number;
   defesaPronta?: number;
+  /** Último acerto direto, sem consultar comandos futuros. */
+  acertoVisto?: { autor: string; geracao: number; acao: number; tick: number; x: number; y: number; dx: number; dy: number; preparado: boolean };
+  lendoGolpe?: { autor: string; geracao: number; acao: number };
+  novaLeituraEm?: number;
   linha?: { ate: number; dx: number; dy: number };
   ondaPronta?: number;
   origemOnda?: { x: number; y: number };

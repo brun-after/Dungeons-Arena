@@ -24,6 +24,14 @@ export class EstiloMago implements Estilo {
     if (!alvo) return {};
     const prontas = v.ofensivas().filter((s) => s.h.id !== 'lanca_errante' || v.luta.length > 1 || alvo.hp >= v.eu.hpMax);
     this.virar(v, prontas.length);
+    const primeiro = v.placas && v.modo?.tipo === 'voo' && v.modo.primeiroDisparo === undefined;
+    // Uma magia comum com dano aproveita o primeiro voo. Os efeitos elementais já perfuram por si.
+    const exclusivas = v.ctx.conteudo.classes.get('mago')?.exclusivas;
+    if (v.placas) prontas.sort((a, b) => {
+      const prioridade = (s: SkillPronta) => primeiro ? Number(!!s.h.formulaDano && !exclusivas?.includes(s.h.id))
+        : Number(exclusivas?.includes(s.h.id));
+      return prioridade(b) - prioridade(a);
+    });
     const acao = this.lancar(v, prontas);
     const totem = this.totem(v);
     const cheia = (v.eu.sobrecarga ?? 0) >= 100;
@@ -32,8 +40,8 @@ export class EstiloMago implements Estilo {
     }
     if (cheia) {
       const centro = v.bolo();
-      const aqui = v.quantos(raioDaOnda(v.ctx, v.eu));
-      const zona = centro && v.celulas(centro) <= 9 && (aqui < 2 || v.modo?.tipo !== 'voo')
+      const aqui = v.alvos.filter(e => v.celulas(e) <= raioDaOnda(v.ctx, v.eu)).length;
+      const zona = centro && v.celulas(centro) <= 9 && (aqui < (v.placas ? 1 : 2) || v.modo?.tipo !== 'voo')
         ? v.mover('acelerar', { alvo: centro }) : null;
       if (zona) return { alvo, movimento: zona, passo: this.passoDoAvanco(v, prontas, alcance) };
       if (v.modo?.tipo === 'voo' && (aqui || v.eu.mana < v.eu.manaMax * 0.25)) {
@@ -44,12 +52,12 @@ export class EstiloMago implements Estilo {
         if (voo) return { alvo, movimento: voo, passo: irAte(alvo) };
       }
     }
-    if (!cheia && totem && (totem.manaGasta ?? 0) > 0 && v.eu.mana < v.eu.manaMax * 0.55 &&
+    if (!cheia && totem && (totem.manaGasta ?? 0) > 0 && v.eu.mana < v.eu.manaMax * (v.placas ? .8 : .55) &&
         v.longe({ px: totem.x, py: totem.y }) <= totem.raio && v.folgaEm(totem) >= Math.min(v.perto, PERTO)) {
       return { alvo, movimento: v.segundoToque('ancora_runica'), passo: PARAR };
     }
     // A primeira janela de conjuração em voo acelera a descarga. Conservar o voo até a barra encher.
-    if (v.maoLivre && prontas.some(s => s.mira) && (v.eu.sobrecarga ?? 0) < 100 && (totem || v.perto <= PERTO)) {
+    if (v.maoLivre && prontas.some(s => s.mira) && (v.eu.sobrecarga ?? 0) < 100 && (totem || v.perto <= PERTO || (v.placas && v.botao('ancora_runica') === null))) {
       const movimento = v.mover('voo_arcano', { rumo: v.perto <= PERTO ? v.fuga() : rumoAte(v.eu, alvo) });
       if (movimento) return { alvo, movimento, acao, passo: this.passoDoAvanco(v, prontas, alcance) };
     }
@@ -70,7 +78,7 @@ export class EstiloMago implements Estilo {
   /** No recuo, a que ficou pronta antes das outras ainda sai, se ninguém está em cima. */
   private lancar(v: Visao, prontas: readonly SkillPronta[]) {
     if (!v.maoLivre) return null;
-    const s = this.turno === 'avancar' || v.perto > PERTO ? melhorSkill(prontas) : undefined;
+    const s = this.turno === 'avancar' || v.perto > PERTO || (v.placas && v.modo?.tipo === 'voo') ? melhorSkill(prontas) : undefined;
     return v.ultimateNaHorda() ?? suporte(v) ?? (s ? v.usar(s) : null);
   }
 

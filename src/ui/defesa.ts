@@ -31,11 +31,13 @@ export function dicaPenetracao(ctx: ContextoSimulacao, classe?: string) {
     arqueiro:'Acerte sua presa marcada ou combine duas pontas. Use mira cheia ou acerte com a cópia da Linha do Espelho para o bônus maior.',
     necromante:'Foque o alvo ou ordene proteção. Durante a ordem, combine seus golpes com os da horda. Com cerco ou 75 de Domínio o bônus aumenta. Atacar durante a posse também dá o bônus maior.',
     alquimista:'Misture fórmulas ou mova uma poção com atração ou repulsão. Faça as duas coisas na mesma poção para o bônus maior.',
-    aventureiro:'Ataque nos primeiros '+String(r.formaMs/1000)+' s da transformação ou feche a rotação das duas quimeras. Entrar em quimera ou detonar marcas da travessia dá o bônus maior.',
+    aventureiro:'Ataque nos primeiros '+String(r.formaMs/1000)+' s da transformação ou feche a rotação das duas quimeras. Entrar em quimera dá o bônus maior. Detonar a marca da travessia com outra transformação dá a penetração máxima.',
     tecnoartifice:'Concentre o construto no seu alvo ou lute com o alvo a até 2 células de uma peça plantada. Para o bônus maior, ataque na desmontagem, cerque o alvo com uma peça a até 4 células, lute na sua zona ou pilote a máquina.',
   };
-  return 'Penetração de Defesa · Ataque pelas costas, durante uma brecha, exposição ou controle para ignorar '+
-    String(r.aberturaPct)+'% da Defesa. Um preparo de classe acrescenta '+String(r.parcialPct)+' ou '+String(r.completoPct)+
-    ' pontos percentuais, até '+String(r.maxPct)+'% por golpe. A sigla PEN no dano indica penetração. '+
+  const segundos = (ctx.balance.veteranos.leitura.memoriaMs / 1000).toLocaleString('pt-BR');
+  return 'Penetração de Defesa · Ignore ' + String(r.aberturaPct) + '% ao contornar a guarda, cumprir o objetivo que expõe o chefe, ' +
+    'ou acertar de novo pelas costas após mudar de lado em até ' + segundos + ' s. Também vale usar outra técnica após o seu controle. ' +
+    'Um preparo de classe dá ' + String(r.parcialPct) + '% ou ' + String(r.completoPct) + '%. Combine com costas, brecha, exposição ' +
+    'ou controle para somar a abertura, até ' + String(r.maxPct) + '% por golpe. A sigla PEN no dano indica penetração. ' +
     (dica[classe ?? ''] ?? '');
 }

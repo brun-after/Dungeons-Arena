@@ -1,3 +1,5 @@
+import { DANO_INVOCACAO_PLACA_PCT, placasPorNivel, pressaDasPlacas, reduzirPreparo, ritmoReforcos, vinculoDoChefe } from '../entities/criaturas/placas-vida';
+import { BALANCE_PADRAO } from '../core/contexto';
 import type { PresetInimigo } from '../entities/presets';
 import { ritmoDeApoio } from '../entities/criaturas/ameacas';
 
@@ -23,24 +25,24 @@ const especies: Record<string, string> = {
   hierofante: 'Durante seis segundos, respeite a regra anunciada. Ele pode punir uma técnica, a imobilidade ou uma cura.',
   almirante_dos_ventos: 'Mude de posição ao ver a marca. O bombardeio cai após 1,5 s.',
   dragao_gelo: 'Saia do quadrado dourado antes de ele ficar azul. O silêncio começa após 1,1 s de aviso.',
-  dragao_raio: 'Quebre uma torre para expor o dragão. Concentre os golpes enquanto a defesa estiver caída.',
+  dragao_raio: 'Destrua todas as torres. A última expõe o dragão por 8 s e ele recebe mais 25% de dano nessa janela.',
   imperatriz_das_estatuas: 'Mova-se entre conjurações. Quebre a estátua de um aliado caído antes que o prazo termine.',
   rei_goblin: 'Os Fagulheiros próximos protegem o rei. Afaste-o do bando ou derrube os guardas primeiro.',
-  monarca_de_geodo: 'Derrube os pilares e reserve os golpes mais fortes para quando o geodo abrir.',
+  monarca_de_geodo: 'Derrube todos os pilares. O geodo abre por 15 s e depois os pilares voltam. As placas já quebradas continuam destruídas.',
   harpia_soberana: 'Use controle durante o voo. Aproveite a queda para golpear de perto.',
-  necromante_ancestral: 'Prepare luz para lidar com a sombra copiada. O primeiro roubo chega cedo.',
+  necromante_ancestral: 'Elimine a Tecelã e o Devorador do Sepulcro. Guarde luz para a sombra roubada, que não sustenta o escudo.',
   maquinista_voltaico: 'Corte os cabos dos reféns para remover a proteção e a cura do Maquinista.',
   rei_das_mascaras: 'Ataque pelas costas na primeira fase e evite golpes fortes durante a devolução.',
 };
 
-export function notasTaticas(p: PresetInimigo, nivel: number, derrotada: boolean) {
+export function notasTaticas(p: PresetInimigo, nivel: number, derrotada: boolean, leitura = BALANCE_PADRAO.veteranos.leitura) {
   const sinais: string[] = [], respostas: string[] = [];
   const chefe = p.arquetipo === 'boss';
   if (!nivel || p.arquetipo === 'boneco' || p.invocacao || p.id === 'arvore_viva') return { sinais, respostas };
   if (p.apoio) {
     const ritmo = ritmoDeApoio(nivel);
     const segundos = (ms: number) => (ms / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' s';
-    sinais.push(`${funcoes[p.apoio]} · alcance de 7 células · preparo de ${segundos(ritmo.preparo)} · recarga de ${segundos(ritmo.recarga)}.`);
+    sinais.push(`${funcoes[p.apoio]} · alcance de 7 células · preparo inicial de ${segundos(reduzirPreparo(ritmo.preparo, pressaDasPlacas(nivel, false, 0)))} · recarga de ${segundos(ritmo.recarga)}.`);
     if (p.apoio === 'encantador') {
       sinais.push(`Escudo azul. Aprende com o dano elemental recente e concede a um aliado +${String(Math.round(18 + 12 * ritmo.grau))} pontos de resistência ao elemento escolhido por 4,8 s.`);
       respostas.push('Troque o elemento ou use dano físico. Derrubar a fonte desfaz os escudos elementais dela.');
@@ -53,6 +55,34 @@ export function notasTaticas(p: PresetInimigo, nivel: number, derrotada: boolean
     }
     respostas.push('Silencie, desloque ou derrube a criatura durante o preparo para cortar o elo.');
     if (nivel >= NIVEL.cooperacao) respostas.push('Derrubar um apoio desorganiza os veteranos em combate a até sete células. Os suscetíveis sofrem abalo logo na primeira baixa.');
+  }
+  const placas = placasPorNivel(nivel, chefe);
+  if (placas > 1) {
+    const pausa = chefe ? 'entre 1 e 3 s' : '1 s';
+    const inicio = Math.round(pressaDasPlacas(nivel, chefe, 0));
+    const fim = Math.round(pressaDasPlacas(nivel, chefe, placas - 1));
+    sinais.push(String(placas) + ' placas acima da vida, cada uma com ' + (nivel / 5).toLocaleString('pt-BR') +
+      '% dos PV máximos. Cada quebra antes da última dá imunidade por ' + pausa +
+      '. A redução de conjuração vai de ' + String(inicio) + '% a ' + String(fim) + '% conforme perde placas.');
+    sinais.push('Ataques comuns desgastam a placa. Uma perfuração de classe atinge placa e vida ao mesmo tempo. Sem placas, todo golpe atinge a vida.');
+    sinais.push('As placas recebem ' + String(DANO_INVOCACAO_PLACA_PCT) + '% do dano da horda do Necromante. Só os servos, reanimados e ecos da horda têm essa redução. O dano que chega à vida continua integral.');
+    respostas.push('O dano excedente não passa à próxima placa. Aproveite a barra azul para se reposicionar ou preparar o próximo golpe.');
+  }
+  if (chefe) {
+    const vinculo = vinculoDoChefe(p.id);
+    if (vinculo) {
+      const nomes = { torre: 'torres', pilar: 'pilares', subchefe: 'tenentes do Sepulcro' };
+      sinais.push('Barra violeta. Nenhum dano chega às placas enquanto houver ' + nomes[vinculo] + ' com barra dourada.');
+      if (vinculo !== 'subchefe') {
+        sinais.push('Após 1,25 s sem dano, cada estrutura recupera 25% da vida por segundo e pode reparar 25% do dano recente das outras.');
+        respostas.push('Em grupo, dividam os alvos para cortar os reparos. Sozinho, concentre o dano em uma estrutura por vez.');
+      }
+    }
+    const r = ritmoReforcos(nivel);
+    const segundos = (ms: number) => (ms / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    sinais.push('Chama reforços após ' + segundos(r.primeiraMs) + ' s, depois a cada ' + segundos(r.intervaloMs) +
+      ' s. Até ' + String(r.quantidade) + ' por onda e ' + String(r.limite) + ' em campo.');
+    respostas.push('Use a troca de placa para derrubar a escolta. Silenciar ou controlar o chefe adia a chamada.');
   }
   if (nivel < NIVEL.leitura) return { sinais, respostas: derrotada ? respostas : [] };
   const fixo = p.comportamento === 'fixo';
@@ -84,6 +114,13 @@ export function notasTaticas(p: PresetInimigo, nivel: number, derrotada: boolean
       sinais.push('Ganha cobertura perto de um defensor em guarda e concentra o ataque se ficar parado.');
       respostas.push(fixo ? 'Tire os defensores de perto dele e use obstáculos para bloquear os tiros.' : 'Separe-o do arco azul e force o deslocamento para interromper a concentração.');
     }
+  }
+  if (chefe ? guarda : nivel >= NIVEL.formacao) {
+    const duracao = (leitura.duracaoMs / 1000).toLocaleString('pt-BR');
+    const pct = chefe ? leitura.chefePct : leitura.comumPct;
+    sinais.push('Dois ataques sem preparo vindos do mesmo lado podem formar um arco amarelo. Ao ficar roxo, reduz em ' +
+      String(pct) + '% os próximos golpes diretos sem preparo desse atacante no setor por ' + duracao + ' s.');
+    respostas.push('A direção fica travada. Desde o aviso, saia do setor e acerte de novo ou use o preparo de classe para abrir uma brecha. Controle também cancela a defesa.');
   }
   if (guarda) {
     sinais.push('O arco azul protege a frente. O losango dourado indica uma brecha.');

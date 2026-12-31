@@ -245,6 +245,8 @@ export function fonteDoProjetil(estado: EstadoJogo, p: Projetil, mult = 1): Font
   return {
     id: p.donoId,
     equipe: dono?.equipe ?? p.equipeDono,
+    ...(p.origemInvocacao && { origemInvocacao: p.origemInvocacao }),
+    ...(p.perfuraPlaca !== undefined || p.espelhado !== undefined ? { perfuraPlaca: !!p.perfuraPlaca || p.espelhado !== undefined } : {}),
     ...(p.varianteEstilo && { varianteEstilo: p.varianteEstilo }), ...(p.poderesEstilo && { poderesEstilo: p.poderesEstilo }),
     bonusAtributo: p.bonusAtributo,
     carisma: p.carisma,

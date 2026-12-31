@@ -113,15 +113,17 @@ describe('Inimigos veteranos', () => {
     expect(avaliarFormacao(estado, ctx, e, ia, servo)).toBe(j);
   });
 
-  it('não sobrepõe a guarda a objetivos de arena e preserva a recompensa por derrubar uma torre', () => {
+  it('não sobrepõe a guarda a objetivos de arena e preserva a recompensa por derrubar a última torre', () => {
     const { ctx, e, chefes, estado } = encontro('dragao_raio');
     chefes();
     expect(e.criatura?.guardaAte).toBeUndefined();
-    const torre = estado.entidades.find(a => a.criatura?.donoId === e.id);
-    if (!torre) throw Error('Torre ausente');
-    expect(protecaoDoChefe(estado, ctx, e)).toBeCloseTo(0.4);
-    torre.hp = 0;
-    aoCairNaArena(estado, ctx, torre, []);
+    const torres = estado.entidades.filter(a => a.criatura?.vinculo === 'torre');
+    expect(torres.length).toBeGreaterThan(1);
+    for (const torre of torres) {
+      expect(protecaoDoChefe(estado, ctx, e)).toBe(0);
+      torre.hp = 0;
+      aoCairNaArena(estado, ctx, torre, []);
+    }
     expect(protecaoDoChefe(estado, ctx, e)).toBe(1.25);
   });
 

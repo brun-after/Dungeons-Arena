@@ -92,6 +92,19 @@ export interface EstadoCriatura {
   repeticao?: { origem: Celula; mira: Celula; tick: number };
   fragmento?: Celula & { alvoId: string; disputaTick: number; ateTick: number };
   brasaAteTick?: number;
+  /** Rumo travado no segundo acerto. O arco avisa antes de reduzir dano. */
+  leitura?: { dx: number; dy: number; ativaEm: number; ate: number };
+  placasQuebradas?: number;
+  danoNaPlaca?: number;
+  imunePlacaAte?: number;
+  proximoReforco?: number;
+  reforcosChamados?: number;
+  reforcoDoChefe?: boolean;
+  /** Ausente antes da abertura da arena. Zero significa que o escudo já caiu. */
+  vinculosVivos?: number;
+  vinculo?: 'torre' | 'pilar' | 'subchefe';
+  reparoEm?: number;
+  danoParaReparo?: number;
   guardaAte?: number;
   guardaX?: number;
   guardaY?: number;

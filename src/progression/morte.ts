@@ -228,7 +228,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       // Aliados do jogador não ganham a cura de inimigo; mortes simultâneas não ressuscitam o matador.
       // Ajuste de 21/10/2026: derrubar invocações (pergaminhos, criaturas do Necromante) não cura.
       if (quemAbateu.controlador === 'ia' && !e.invocacao && !ladoDoJogador(estado, quemAbateu) && vivo(quemAbateu) && podeFerir(quemAbateu, e, ctx.modo)) {
-        const cura = Math.round((quemAbateu.hpMax - quemAbateu.hp) * ctx.balance.recursos.curaNpcAoAbaterPct / 100);
+        const cura = Math.min(quemAbateu.hpMax - quemAbateu.hp, Math.round((quemAbateu.hpMax - quemAbateu.hp) * ctx.balance.recursos.curaNpcAoAbaterPct / 100));
         quemAbateu.hp = Math.min(quemAbateu.hpMax, quemAbateu.hp + cura);
         if (cura > 0) saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: quemAbateu.id, origemId: quemAbateu.id, tipo: 'cura', dano: 0, cura, mana: 0 });
       } else if (temFuria(quemAbateu) && !e.invocacao && vivo(quemAbateu) && podeFerir(quemAbateu, e, ctx.modo)) {
@@ -275,7 +275,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       // Boss morto abre a passagem (§2.1, marco 10A-1).
       // O Último Sino entrega XP individual e premia a expedição na sua própria frente.
       // Abrir passagens, espalhar itens e converter inimigos vazaria efeitos para outros grupos.
-      if(e.id.startsWith('sino-')){
+      if (e.criatura?.reforcoDoChefe || e.criatura?.vinculo || e.id.startsWith('sino-')) {
         removidos.add(e.id);
         continue;
       }

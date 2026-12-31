@@ -24,6 +24,7 @@ export { criarEntidade, clonarEntidade, type Entidade } from '../entities/entida
 
 /** Projétil em voo (§2.7, etapa 4). Continua mesmo se o lançador morrer ou for atordoado. */
 export interface Projetil {
+  origemInvocacao?: 'horda' | 'outra';
   desafioTiro?: 'F18' | 'F31';
   coletasForja?: number;
   refratado?: boolean;
@@ -34,6 +35,8 @@ export interface Projetil {
   dividido?: boolean;
   /** D-251 (26/12/2026): já se dobrou na Linha do Espelho do Arqueiro (uma vez só, em qualquer faixa): o id do par. */
   espelhado?: number;
+  perfuraPlaca?: boolean;
+  esquivaRecuo?: { alvo: string; x: number; y: number; ate: number };
   /** D-251: a arma arremessada que se crava e abre o solo dela onde para, e a que gira em volta do alvo. */
   planta?: boolean;
   gira?: boolean;
@@ -237,6 +240,8 @@ export interface ObjetoNoMundo {
 
 /** Célula de rastro (§2.8): aplica dano ou efeito a quem é hostil ao dono e entra nela. */
 export interface Rastro {
+  deServoNecromante?: boolean;
+  perfuraPlaca?: boolean;
   habilidadeId?: string;
   x: number;
   y: number;
@@ -258,6 +263,7 @@ export const DONO_FASE = 'fase';
  * permanente, única ou com rearme) ou do spawner (única, expira). Marco 9A-2 (14/10/2026).
  */
 export interface Armadilha {
+  deServoNecromante?: boolean;
   habilidadeId?: string;
   id: number;
   donoId: EntidadeId;
@@ -304,6 +310,7 @@ export function armadilhaCobre(a: Pick<Armadilha, 'x' | 'y' | 'lado'>, x: number
 
 /** Efeito agendado para disparar numa entidade (§2.8, `efeito_atrasado`). */
 export interface Atrasado {
+  deServoNecromante?: boolean;
   inicioTick?: number;
   habilidadeId?: string;
   alvoId: EntidadeId;

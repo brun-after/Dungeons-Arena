@@ -1,3 +1,4 @@
+import { servoDaHorda } from '../entities/dados-invocacao';
 // A sintonia do Necromante (marco 24, 24/10/2026, D-095): a família das gerais de tecla muda os mortos (o servo, os
 // reanimados e os ecos); as vertentes Lich, Senhor da praga e Pastor das almas somam as suas. Cada função é o ponto de
 // entrada de um tipo do vocabulário (progression/sintonia-efeitos.ts); os números vêm de data/sintonia.json.
@@ -83,18 +84,19 @@ export function aoCairOMorto(estado: EstadoJogo, ctx: ContextoSimulacao, morto: 
   const dono = donoDoMorto(estado, morto);
   if (!dono) return;
   const tick = estado.tick;
+  const deServoNecromante = servoDaHorda(morto);
   const c = celulaOcupada(morto);
   const hostis = estado.entidades.filter((e) => vivo(e) && e !== morto && podeFerir(dono, e, ctx.modo))
     .sort((a, b) => chebyshev(c, celulaOcupada(a)) - chebyshev(c, celulaOcupada(b)) || (a.id < b.id ? -1 : 1));
   for (const ef of efeitosDeSintonia(ctx, dono, 'mortoCaiSeta', tick)) {
     const alvo = hostis.find((e) => chebyshev(c, celulaOcupada(e)) <= ef.raio && e.invisivelAteTick <= tick);
-    if (alvo) causarDano(estado, ctx, alvo, ef.valor, dono.id, 'armadilha', saida);
+    if (alvo) causarDano(estado, ctx, alvo, ef.valor, dono.id, 'armadilha', saida, { deServoNecromante });
   }
   for (const ef of efeitosDeSintonia(ctx, dono, 'mortoCaiExplode', tick)) {
     saida.push({ t: 'explodiu', tick, id: morto.id, x: morto.x, y: morto.y, raio: ef.raio });
     for (const e of hostis.filter((h) => chebyshev(c, celulaOcupada(h)) <= ef.raio)) {
-      causarDano(estado, ctx, e, ef.valor, dono.id, 'armadilha', saida);
-      if (ef.efeito) aplicarEfeito(estado, ctx, e, ef.efeito, origemDe(dono), null, saida);
+      causarDano(estado, ctx, e, ef.valor, dono.id, 'armadilha', saida, { deServoNecromante });
+      if (ef.efeito) aplicarEfeito(estado, ctx, e, ef.efeito, { ...origemDe(dono), deServoNecromante }, null, saida);
     }
   }
   const curas = efeitosDeSintonia(ctx, dono, 'mortoCaiCura', tick);

@@ -74,6 +74,7 @@ export function vestir(estado: EstadoJogo, ctx: ContextoSimulacao, quem: Entidad
   const lista = [...(t.pecas ?? []).filter((p) => !pecas.some((n) => n.peca === p.peca && n.donoId === p.donoId)), ...pecas.map((p) => ({ ...p, desdeTick: estado.tick }))];
   t.pecas = lista;
   const donoId = pecas[0]?.donoId ?? quem.id;
+  if (pecas.length && donoId === quem.id) (quem.perfuracao ??= {}).janelaAte = estado.tick + ticksDe(2000);
   avisar(estado, saida, 'vestiu', quem, donoId, { pecas: pecas.map((p) => p.peca), ...(custoMana !== undefined && { custoMana }) });
   if (encaixeDe(ctx, lista)) avisar(estado, saida, 'encaixou', quem, donoId, { pecas: lista.map((p) => p.peca) });
   const escudo = somaDeSintonia(ctx, buscarEntidade(estado, donoId) ?? quem, 'vestirEscudo', 'pct', estado.tick);
@@ -164,6 +165,7 @@ export function plantar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
   const perto = pecas.length === 1
     ? estado.entidades.find((e) => ehPlantado(e) && vivo(e) && e.invocacao?.donoId === dono.id && (e.tecno?.pecas?.length ?? 0) === 1 && Math.max(Math.abs(e.x - lugar.x), Math.abs(e.y - lugar.y)) <= regrasDe(ctx).encaixeRaio)
     : undefined;
+  if (pecas.length && !ehPlantado(de)) (dono.perfuracao ??= {}).janelaAte = estado.tick + ticksDe(2000);
   const vindas = pecas.map((p) => ({ ...p, desdeTick: estado.tick }));
   const vida = integridadeDe(vindas), max = vindas.reduce((s, p) => s + p.max, 0);
   let corpo = perto;

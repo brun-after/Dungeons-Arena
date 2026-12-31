@@ -1,3 +1,5 @@
+import { confirmarEsquiva } from './perfuracao-placas';
+import { vizinhosDe } from '../entities/vizinhanca';
 import { moldarTerra } from './relevo-temporario';
 import { areaVoa } from './entrega/tipos';
 // O impacto em área de uma skill (antes dentro de `lancar`, em acao.ts). Marco 49 (21/11/2026, D-194): fica à parte
@@ -45,6 +47,12 @@ export function impactoEmArea(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
     });
   }
   let atingidos = alvosDaForma(estado, ctx, ator, hab, celulas).filter(e => e !== fora);
+  if (hab.formulaDano && ator.controlador === 'ia') {
+    for (const e of vizinhosDe(estado, mira.x, mira.y, area.raioArea + 12)) {
+      if (e.movimentoClasse?.recuoTick === undefined || atingidos.includes(e) || e === fora) continue;
+      confirmarEsquiva(estado, ctx, ator, e, p => celulas.some(c => c.x === p.x && c.y === p.y));
+    }
+  }
   if (hab.daHorda) {
     atingidos = atingidos.sort((a, b) => chebyshev(celulaOcupada(a), mira) - chebyshev(celulaOcupada(b), mira))
       .slice(0, ctx.balance.necromancia.caster.alvosMax);

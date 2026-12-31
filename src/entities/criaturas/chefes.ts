@@ -17,6 +17,9 @@ import { tiroLivre } from '../../combat/linha-de-tiro';
 import { podeFerir } from '../../modos/relacao';
 import { vizinhosDe } from '../vizinhanca';
 import { abrirGuarda, guardaDoChefe, NIVEL, romperGuarda, sobControle, veterano } from './postura';
+import { protegidoPorObjetivos } from './placas-vida';
+import { atualizarVinculos, processarVinculos } from './vinculos';
+import { chamarReforcos } from './reforcos';
 import { MECANICAS } from './chefes-mecanicas';
 import { presetDe } from './terreno';
 
@@ -64,6 +67,7 @@ export function processarChefes(estado: EstadoJogo, ctx: ContextoSimulacao, acor
   for (const e of estado.entidades) {
     if (e.bonecoAte || e.quedaPortal || e.arquetipo !== 'boss' || e.controlador !== 'ia' || !acordada(e) || !vivo(e)) continue;
     const m = presetDe(ctx, e)?.chefe;
+    chamarReforcos(estado,ctx,e,saida);
     const experiente = veterano(ctx, e);
     if (!m && !experiente) continue;
     const c = criaturaDoChefe(e);
@@ -79,6 +83,7 @@ export function processarChefes(estado: EstadoJogo, ctx: ContextoSimulacao, acor
         c.proximoCicloTick = estado.tick + ticksDe(estreia);
       }
     }
+    processarVinculos(estado, e);
     if (experiente) posturaDeChefe(estado, ctx, e, saida, m?.mecanica);
     c.zonas = (c.zonas ?? []).filter((z) => {
       if (z.tipo === 'repulsao' && (sobControle(e, estado.tick) || chebyshev(e, e.ia?.origemOnda ?? z) > 1
@@ -95,6 +100,7 @@ export function processarChefes(estado: EstadoJogo, ctx: ContextoSimulacao, acor
 /** O fator do dano que o chefe leva (o bando, as torres, os reféns, o geodo, as máscaras, os braseiros, o voo). */
 export function protecaoDoChefe(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade, contexto: { costas: boolean; contato: boolean } = { costas: false, contato: false }): number {
   if (alvo.arquetipo !== 'boss') return 1;
+  if (protegidoPorObjetivos(alvo)) return 0;
   const m = presetDe(ctx, alvo)?.chefe;
   const f = m ? MECANICAS[m.mecanica]?.protecao : undefined;
   return m && f ? f(estado, ctx, alvo, m, contexto) : 1;
@@ -111,14 +117,17 @@ export function forcaDoChefe(estado: EstadoJogo, ctx: ContextoSimulacao, chefe: 
 /** Quando algo cai: o objeto de arena avisa o dono; o chefe leva os objetos com ele; o aliado que cai perto da
  * Imperatriz vira estátua. */
 export function aoCairNaArena(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
+  if (e.criatura?.reforcoDoChefe) return;
   const donoId = e.criatura?.donoId;
   const dono = donoId ? estado.entidades.find((x) => x.id === donoId) : undefined;
   if (dono && vivo(dono)) {
+    if (e.criatura?.vinculo) atualizarVinculos(estado, dono);
     const m = presetDe(ctx, dono)?.chefe;
     if (m) MECANICAS[m.mecanica]?.objetoCaiu?.(estado, ctx, dono, m, e, saida);
   }
   if (e.arquetipo === 'boss') {
     for (const o of objetosVivos(estado, e)) o.hp = 0;
+    for (const o of estado.entidades) if (o.criatura?.reforcoDoChefe && o.criatura.donoId === e.id) o.hp = 0;
     return;
   }
   for (const chefe of estado.entidades) {

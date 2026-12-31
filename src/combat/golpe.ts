@@ -1,5 +1,10 @@
 import { acertoDoEquipamento } from './acerto-equipamento';
-import { defesaNoImpacto, type DefesaDeNivel } from './penetracao-defesa';
+import { servoDaHorda } from '../entities/dados-invocacao';
+import { provocarSemDano } from '../entities/ia';
+import { perfuraNoGolpe } from './perfuracao-placas';
+import { protegidoPorObjetivos, totalPlacas } from '../entities/criaturas/placas-vida';
+import { aprenderComAcerto, type RespostaDefensiva } from '../entities/criaturas/leitura';
+import { acertoLegivel, defesaNoImpacto, type DefesaDeNivel } from './penetracao-defesa';
 import { encurralado, guardaDoGolpe, premiarGuarda } from './ordens-horda';
 import { defenderComSentinela } from './vigia-forja';
 import { impactoDaForja } from './impacto-forja';
@@ -222,10 +227,12 @@ export function aplicarImpacto(
   let falha = false;
   let critico = false;
   let imune = false;
+  let perfura = false;
   const conjurador = buscarEntidade(estado, fonte.id);
   // O corpo ataca do seu lugar, mas a queimadura e o crédito persistem após a invocação expirar.
   const mago = conjurador?.invocacao?.golem || conjurador?.invocacao?.tecno ? buscarEntidade(estado,conjurador.invocacao.donoId) : undefined;
-  const origem = { habilidadeId: hab.id, acaoId: impacto.acaoId, id: mago?.id ?? fonte.id, x: conjurador?.x ?? alvo.x, y: conjurador?.y ?? alvo.y };
+  const deServoNecromante = servoDaHorda(conjurador) || fonte.origemInvocacao === 'horda' || impacto.projetil?.origemInvocacao === 'horda';
+  const origem = { ...(deServoNecromante && { deServoNecromante }), ...(impacto.deEncanto && { perfuraPlaca: true }), habilidadeId: hab.id, acaoId: impacto.acaoId, id: mago?.id ?? fonte.id, x: conjurador?.x ?? alvo.x, y: conjurador?.y ?? alvo.y };
   const mira = impacto.mira ?? { x: alvo.x, y: alvo.y };
   // Marco 40 (13/11/2026, D-162): o golpe físico sem elemento reage como Físico (o mágico sem elemento não reage).
   const ponta = hab.elemento ?? (hab.tipoAtaque === 'fisico' ? 'fisico' : null);
@@ -244,6 +251,7 @@ export function aplicarImpacto(
   // golpe antes da resistência do alvo (o que os estados guardam).
   const marcadorId = alvo.efeitos.find((f) => f.tipo === 'marcado' && f.ateTick > tick)?.origemId ?? null;
   let reforco: DefesaDeNivel | undefined;
+  let respostaDefensiva: RespostaDefensiva | undefined;
   let golpeBruto = 0;
   let saldoRunico = 0;
 
@@ -282,6 +290,9 @@ export function aplicarImpacto(
       fonte.multDano * multiplicadorClima(ctx, hab.elemento) * (atacante ? multiplicadorArma(ctx, atacante, hab) * extraGuerreiro(ctx, atacante, alvo) * multiplicadorDireto(ctx, atacante, hab, impacto.secundario ?? false, alvo) * multiplicadorDardo(ctx, atacante, alvo, hab, tick) * multiplicadorDaEncarnacao(ctx, atacante, alvo, hab, tick) : 1),
     );
     ({ d20, mult, falha, critico, imune } = r);
+    if (atacante && !alvo.criatura?.arena && protegidoPorObjetivos(alvo)) {
+      provocarSemDano(estado, ctx, atacante, alvo, saida);
+    }
     // Entre personagens o estado guarda menos do golpe (o duelo não vira uma troca de queimaduras).
     const entrePersonagens = entreJogadores(estado, atacante, alvo) ? ctx.balance.elementosFerem.entrePersonagensPct / 100 : 1;
     if (absorve === 0) {
@@ -292,6 +303,11 @@ export function aplicarImpacto(
         && (hab.politicaImpacto === 'area' || hab.raioArea > 0)) {
         r.dano = protegerLinha(ctx, alvo, autor, tick, r.dano);
       }
+    }
+    if (reforco?.leitura === 'defendeu' && r.dano > 0) {
+      const leitura = ctx.balance.veteranos.leitura;
+      const pct = alvo.arquetipo === 'boss' ? leitura.chefePct : leitura.comumPct;
+      r.dano = Math.max(1, Math.round(r.dano * (1 - pct / 100)));
     }
     golpeBruto = recebido > 0 && !r.falha ? (r.dano / recebido) * entrePersonagens : 0;
     absorveu = absorve > 0 && !r.falha;
@@ -313,7 +329,6 @@ export function aplicarImpacto(
       saldoRunico = antesDoEscudo - entrada + Math.round(ecos * POTENCIA_RUNICA * recebido * defesa.fator);
       antesDoEscudo = entrada;
     }
-    // 22/12/2026. Só o excedente da última placa chega aos escudos e à vida.
     if (antesDoEscudo>0 && alvo.guardia?.sentinelas && defenderComSentinela(estado,ctx,alvo,saida)) return { interceptadoPor: alvo.id, defesa: 'obra_f39' };
     const recebidoPelasPlacas = antesDoEscudo;
     if (antesDoEscudo > 0 && alvo.fortaleza && impacto.projetil && hab.politicaImpacto === 'projetil') {
@@ -346,7 +361,7 @@ export function aplicarImpacto(
       (hab.politicaImpacto === 'contato' || hab.politicaImpacto === 'projetil') && hab.raioArea <= 0 &&
       guardaDoGolpe(estado,ctx,alvo,atacante);
     if (frente) {
-      const tomado = retirarVida(frente,dano);
+      const tomado = retirarVida(frente,dano,tick,estado.rng);
       observarDano(frente,atacante,tick,tomado,hab.elemento);
       registrarGolpeDaHorda(estado,ctx,atacante,frente);
       premiarGuarda(estado,frente,alvo,dano >= alvo.hp);
@@ -355,9 +370,15 @@ export function aplicarImpacto(
         d20, mult, falha, critico, imune, indice:impacto.indice, sinergias:[] });
       return { interceptadoPor: frente.id, defesa: 'front' };
     }
-    const efetivo = retirarVida(alvo, dano);
+    perfura = dano > 0 && perfuraNoGolpe(estado, atacante, alvo, impacto);
+    const efetivo = retirarVida(alvo, dano, tick, estado.rng, perfura, deServoNecromante);
+    if (dano > efetivo && totalPlacas(alvo) > 1) dano = efetivo;
     observarDano(alvo, atacante, tick, efetivo, hab.elemento);
     if (veterano(ctx, alvo)) registrarPressao(alvo, mago ?? atacante, tick, efetivo);
+    if (efetivo > 0 && reforco && atacante && acertoLegivel(atacante, impacto)) {
+      respostaDefensiva = aprenderComAcerto(ctx, alvo, atacante, impacto.acaoId, tick,
+        reforco.penetracao > 0, reforco.leitura);
+    }
     if (hab.extraordinaria === 'supernova' && impacto.projetil && atacante) {
       armarSupernova(estado, ctx, atacante, impacto.projetil, efetivo, saida);
     }
@@ -395,7 +416,7 @@ export function aplicarImpacto(
       // Marco 61 (D-223): as garras curam o Druida pelo golpe de perto.
       if (atacante && atacante !== alvo && hab.politicaImpacto === 'contato') curarAoBater(estado, ctx, atacante, Math.min(hpAntes, dano), saida);
       // D-247: o básico da quimera pega quem está em volta do primeiro alvo.
-      if (atacante && atacante !== alvo && impacto.indice === 0 && !impacto.secundario && ehBasico(atacante, hab.id)) respingarDaFera(estado, ctx, atacante, alvo, dano, saida);
+      if (atacante && atacante !== alvo && impacto.indice === 0 && !impacto.secundario && ehBasico(atacante, hab.id)) respingarDaFera(estado, ctx, atacante, alvo, dano, saida, !!fonte.perfuraPlaca);
       // D-223: o golpe do básico da fera primordial leva o efeito do corpo (o urso arremessa, o lobo faz sangrar).
       if (atacante?.giganteAteTick && ehBasico(atacante, hab.id)) golpeDoGigante(estado, ctx, atacante, alvo, saida);
     }
@@ -438,6 +459,7 @@ export function aplicarImpacto(
     sinergias: disparadas,
     ...(absorveu && { absorveu: true }),
     ...(costas && dano > 0 && { costas: true }),
+    ...(respostaDefensiva && { respostaDefensiva }),
     ...(reforco && dano > 0 && { defesaExtra:reforco.pontos, penetracaoDefesa:reforco.penetracao, penetracaoClasse:reforco.classe }),
   });
 
@@ -489,7 +511,7 @@ export function aplicarImpacto(
   if (conjurador && dano > 0 && podeFerir(conjurador,alvo,ctx.modo)) {
     acertouMarcial(estado,ctx,conjurador,alvo,hab,impacto.fonte.marcial ?? impacto.projetil?.marcial,basicoQueFere,dano,impacto.indice,saida);
   }
-  if (conjurador) pulsarAura(estado, ctx, conjurador, alvo, Math.min(hpAntes, dano), saida, entregaRemota(hab));
+  if (conjurador) pulsarAura(estado, ctx, conjurador, alvo, Math.min(hpAntes, dano), saida, entregaRemota(hab), perfura);
   // Marco 24 (D-094): o primeiro alvo de cada ação enche o medidor da ultimate (a própria ultimate não enche).
   // Marco 24 (D-095): a sintonia do Aventureiro (o falcão golpeia junto, aplica estados, cura em volta).
   if (conjurador) aoAcertarTecnomagia(estado, ctx, conjurador, alvo, hab, { indice: impacto.indice, dano, basico: ehBasico(conjurador, hab.id) }, saida); // D-239

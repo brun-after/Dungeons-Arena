@@ -79,3 +79,16 @@ export interface DadosInvocacao {
   /** Marco 40 (14/11/2026, D-168): o servo vai na névoa do Necromante até este tick (em volta dele, sem lutar). */
   nevoaAteTick?: number;
 }
+
+/** Só a horda do Necromante recebe uma função e uma reserva de ataques.
+ * O cajado também pode reanimar um morto para outra classe, sem integrá-lo à horda. */
+export function servoDaHorda(e?: { invocacao: DadosInvocacao | null }): boolean {
+  const i = e?.invocacao;
+  return !!i?.necromancia && !i.dominado && !i.copiaPostoDe && (i.modo !== undefined || i.ataquesTotal !== undefined);
+}
+
+/** Guarda a origem até o impacto, mesmo que o lançador já tenha saído do mapa. */
+export function autoriaInvocacao(e: { invocacao: DadosInvocacao | null }) {
+  if (!e.invocacao) return {};
+  return { origemInvocacao: servoDaHorda(e) ? 'horda' : 'outra' } as const;
+}

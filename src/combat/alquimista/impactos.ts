@@ -84,12 +84,12 @@ export function ferir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Ent
   const hab = { ...h, formulaDano: h.formulaDano ?? '1d6', formulaCura: null, efeitos: [], tags: [...h.tags, 'reacao_retorta'] };
   const instavel = (b?.instabilidade ?? 0) > 0;
   const preparoDefesa = origem?.b && instavel ? 'completo' : origem?.b || instavel ? 'parcial' : undefined;
-  aplicarImpacto(s, ctx, o, { acaoId: id ?? b?.id ?? novoId(s), fonte: { ...base, ...(preparoDefesa && { preparoDefesa }), multDano: base.multDano * mult * (origem ? potenciaMistura(origem) : 1) }, hab, indice: i,
+  aplicarImpacto(s, ctx, o, { acaoId: id ?? b?.id ?? novoId(s), fonte: { ...base, ...(preparoDefesa && { preparoDefesa, perfuraPlaca: true }), multDano: base.multDano * mult * (origem ? potenciaMistura(origem) : 1) }, hab, indice: i,
     secundario: !!i, mira: ponto(b ?? o), ...(creditoId && { creditoId }) }, out);
 }
 export function propriedade(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, p: Preparo & Credito, centro: Celula, out: EventoSimulacao[]) {
   if (!vivo(o)) return;
-  const origem = { id: e.id, ...ponto(centro) };
+  const origem = { id: e.id, ...ponto(centro), perfuraPlaca: !!p.b };
   if (contem(p, 'resina')) {
     const cola = caminhoFormula(e, idFormula('resina'), 3) === 'a' && !o.rumoX && !o.rumoY && !o.caminho.length || par(p, 'resina', 'oleo');
     aplicarEfeito(s, ctx, o, construirEfeito(cola ? 'sem_movimento' : 'resfriado', { duracaoMs: cola ? 750 : 2200, pct: 45 }), origem, null, out);
@@ -151,7 +151,7 @@ export function explosao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: 
     if (par(p,'resina','oleo')) deslocar(s,ctx,o,distancia(c,o)<.7?e:c,1);
     else propriedade(s,ctx,e,o,p,c,out);
     for (const ef of sintonia) if (ef.efeito && vivo(o)) {
-      aplicarEfeito(s, ctx, o, ef.efeito, { id: e.id, ...local, habilidadeId: idFormula(p.a) }, null, out);
+      aplicarEfeito(s, ctx, o, ef.efeito, { id: e.id, ...local, habilidadeId: idFormula(p.a), perfuraPlaca: !!p.b || !!b?.instabilidade }, null, out);
     }
   }
   // A fratura central do Cristal usa apenas o dano do cristal, mas a bomba conserva a mistura.

@@ -45,10 +45,19 @@ export class EstiloDruida implements Estilo {
 
   decidir(v: Visao): Plano {
     const alcance = v.alcanceDoBasico();
-    const alvo = escolherAlvo(v, Math.max(2, alcance));
+    const marcas = v.eu.movimentoClasse?.marcasTravessia;
+    const marcado = v.placas && marcas?.length ? v.alvos.find(e => v.celulas(e) <= alcance &&
+      marcas.some(m => m.alvoId === e.id && m.ateTick > v.tick && m.golpePlaca === undefined)) : undefined;
+    const alvo = marcado ?? escolherAlvo(v, Math.max(2, alcance));
     if (!alvo) return {};
     const formas = this.formas(v);
     const entrada = this.entrada(v, formas);
+    // A troca de placa dura menos que uma rotação. Não montar a quimera só para os reforços.
+    const chefe = v.hostis.find(e => e.arquetipo === 'boss' && (e.criatura?.imunePlacaAte ?? 0) > v.tick);
+    if (chefe && v.vida() > VIDA_PARA_PRIMORDIAL && v.luta.every(e => e === chefe || e.criatura?.reforcoDoChefe)) {
+      const guardar = !!v.eu.perfuracao?.quimera;
+      return { alvo, basico: !guardar, passo: v.celulas(chefe) > 2 ? irAte(chefe) : andar(this.aoRedor(v, chefe)) };
+    }
     // Termina a cadeia de apoios antes de gastar a entrada. Não cancela a Disparada com um ataque simultâneo.
     if (v.modo?.tipo === 'salto' && v.modo.atingidos) return { alvo };
     const manobra = this.manobra;
@@ -56,15 +65,29 @@ export class EstiloDruida implements Estilo {
       return { alvo, passo: andar(manobra.rumo) };
     }
     this.manobra = null;
-    const marcas = v.eu.movimentoClasse?.marcasTravessia;
-    if (marcas?.some(m => m.ateTick > v.tick && v.hostis.some(e => e.id === m.alvoId)) && v.maoLivre && !this.primordial(v)) {
+    if (marcas?.some(m => m.ateTick > v.tick && v.alvos.some(e => e.id === m.alvoId)) && v.maoLivre && !this.primordial(v)) {
       const pronta = entrada ?? formas.map(id => v.pronta(id)).find(s => s && v.ctx.conteudo.druida.porSkill.get(s.h.id) !== v.eu.formaCorpo);
       if (pronta && !v.eu.formaDoador) return { alvo, acao: v.usar(pronta, pronta.mira?.alvo ?? v.eu.id) };
     }
+    // O salto comum pode ultrapassar o alvo. Aproximar a pé para marcar antes da primeira transformação.
+    if (v.placas && !v.modo && !v.eu.formaCorpo && !this.primordial(v) && v.maoLivre && v.vida() > .55 &&
+        v.celulas(alvo) > v.ctx.balance.movimentoClasse.druida.primeiro && v.celulas(alvo) < LONGE &&
+        v.perto > ENCOSTADO && v.botao('esquiva') !== null && formas.some(id => v.pronta(id))) {
+      return { alvo, passo: irAte(alvo) };
+    }
     if (!v.modo && v.maoLivre && !this.primordial(v) && v.perto <= ENCOSTADO && v.vida() > 0.55 &&
-        !v.eu.formaDoador && (entrada || this.proxima(v)?.pronta) && v.quantos(5) >= 2) {
+        !v.eu.formaDoador && (entrada || this.proxima(v)?.pronta || (v.placas && !v.eu.formaCorpo && formas.some(id => v.pronta(id)))) &&
+        (v.placas || v.quantos(5) >= 2) && v.celulas(alvo) > 0) {
       const movimento = v.mover('esquiva', { alvo });
       if (movimento) return { alvo, movimento };
+    }
+    // Não abandonar a quimera no meio da sequência. Na falta de uma skill, deixar a garra sair.
+    if (v.placas && v.eu.formaDoador && (v.eu.perfuracao?.quimera ?? 0) > 0 &&
+        v.vida() >= VIDA_PARA_PRIMORDIAL && !this.primordial(v)) {
+      const golpe = v.maoLivre && !v.eu.acao && v.luta.length >= LUTA_GRANDE &&
+        melhorSkill(v.ofensivas(0, id => formas.includes(id)));
+      return { alvo, passo: v.celulas(alvo) > alcance ? irAte(alvo) : andar(this.aoRedor(v, alvo)),
+        acao: golpe ? v.usar(golpe) : null };
     }
     const pressao = v.cacadores.length >= 2 || (v.cacadores.length >= 1 && v.vida() < 0.75);
     if (!manobra && !v.modo && v.maoLivre && pressao && v.perto <= 3 && !entrada && !v.ultimate()) {

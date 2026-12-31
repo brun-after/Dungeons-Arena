@@ -951,8 +951,7 @@
         "numeros": {
           "qtd": 3,
           "raio": 6,
-          "expostoMs": 8000,
-          "reducaoPct": 60
+          "expostoMs": 8000
         },
         "ref": "torre_engrenada"
       }
