@@ -29,6 +29,8 @@ function duelo(presetId: string, opcoes: OpcoesInimigo, distancia = 1, provocado
   j.autoAtaque = false;
   j.hpMax = j.hp = 1e9;
   const e = criarInimigo(obter(CONTEUDO.presets.get(presetId), presetId), 'g', 5, 5, ctx.balance, opcoes);
+  // Medimos o rodízio em alcance. A fuga durante a zona tem seu próprio ensaio em zonas-controle.
+  (e.criatura ??= {}).proximaZona = ticksDe((SEGUNDOS + 1) * 1000);
   if (provocado) registrarParticipacao(e, j.id, 1, ctx);
   estado.entidades.push(j, e);
   const eventos: EventoSimulacao[] = [];

@@ -1,4 +1,5 @@
 import { fracaoDoArco } from '../combat/projeteis-variacoes';
+import { ZonasVisuais } from './zonas-controle';
 import { celulaOcupada } from '../combat/geometria';
 import { tracarArco } from './arco';
 import { PincelNoPixi } from './arqueiro/pincel';
@@ -70,6 +71,7 @@ export class CamadaTelegrafia {
   private readonly ultimaEmissao = new Map<number, number>();
   /** Marco 45 (16/11/2026, D-182): a fenda de Filo e as marcas dos chefes no chão. */
   private readonly filo = new MarcasDeFilo();
+  private readonly zonas: ZonasVisuais;
   /** Marco 60 (05/12/2026, D-215): o caminho total de cada frasco em voo (a parábola sai da fração já feita). */
   private readonly voosDeFrasco = new Map<number, number>();
   private readonly arqueiro: { quadro: QuadroDoArqueiro; pincel: PincelNoPixi } | null;
@@ -86,6 +88,7 @@ export class CamadaTelegrafia {
     mundo3d = false,
   ) {
     camadaChao.addChild(this.chao);
+    this.zonas = new ZonasVisuais(camadaChao);
     camadaVoo.addChild(this.voo);
     this.arqueiro = mundo3d ? null : { quadro: new QuadroDoArqueiro(), pincel: new PincelNoPixi(this.voo, projecao) };
   }
@@ -121,6 +124,7 @@ export class CamadaTelegrafia {
     }
     const agora = performance.now();
     this.filo.desenhar(chao, estado, ctx, agora, this.projecao());
+    this.zonas.desenhar(estado, this.projecao(), !this.particulas?.limite);
     const p = this.particulas && this.particulas.limite > 0 ? this.particulas : null;
     const vez = (id: number, intervalo: number) => {
       if (agora - (this.ultimaEmissao.get(id) ?? -Infinity) < intervalo) return false;
@@ -316,6 +320,7 @@ export class CamadaTelegrafia {
   }
 
   destruir(): void {
+    this.zonas.destruir();
     this.chao.destroy();
     this.voo.destroy();
   }

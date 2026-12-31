@@ -35,6 +35,7 @@ export const AURA_DO_ESTADO: Readonly<Partial<Record<TipoEfeito, NomePreset>>> =
   molhado: 'aura_molhado',
   atolado: 'aura_atolado',
   definhando: 'aura_definhando',
+  maldicao_cura: 'aura_definhando',
   consagrado: 'aura_consagrado',
   sangrando: 'aura_sangrando',
   cego: 'aura_cego',

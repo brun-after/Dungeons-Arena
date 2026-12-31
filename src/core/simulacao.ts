@@ -69,6 +69,7 @@ import { acompanharDruida, desmontar, interagirMontaria } from '../combat/druida
 import { skinValida } from '../entities/skins';
 import { alertarNinhos, criarEstadoIa, filtroDeAtivacao, processarIa } from '../entities/ia';
 import { processarTracos } from '../entities/criaturas/tracos';
+import { processarZonas, removerZonasEncerradas } from '../entities/criaturas/zonas-controle';
 import { processarChefes } from '../entities/criaturas/chefes';
 import { desequipar, distribuirPonto, distribuirPontos, equipar, moverItem, usarItem } from '../progression/inventario';
 import { escolherFormas } from '../progression/escolha-druida';
@@ -142,6 +143,7 @@ export function simular(
     const acordada = filtroDeAtivacao(estado, ctx.modo.iaRaioAtivacao);
     processarTracos(estado, ctx, acordada, saida);
     processarChefes(estado, ctx, acordada, saida);
+    if (estado.zonasControle) processarZonas(estado, ctx, saida);
   }
   processarAcoes(estado, ctx, saida);
   processarTelecineses(estado, ctx, saida);
@@ -228,6 +230,7 @@ export function simular(
   // Marco 63 (D-239): os construtos e as máquinas; antes das mortes, porque o corpo sem vida quebra em vez de morrer.
   processarTecnomagia(estado, ctx, saida);
   const abates = processarMortes(estado, ctx, saida);
+  if (estado.zonasControle) removerZonasEncerradas(estado, ctx);
   for (const e of estado.entidades) if (e.posseId && !invocacaoPossuida(estado, e)) trocarPosse(estado, e, null);
   // Marco 18 (D-070): missões e o diário de descobertas.
   processarMissoes(estado, ctx, saida.slice(inicio), abates, saida);

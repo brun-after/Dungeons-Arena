@@ -40,14 +40,18 @@ export function chamarReforcos(estado: EstadoJogo, ctx: ContextoSimulacao, chefe
   c.proximoReforco = t + ticksDe(1000);
   if (!alvo || !vivo(alvo) || !podeFerir(chefe,alvo,ctx.modo) || sobControle(chefe,t) ||
       chefe.efeitos.some(f => f.tipo === 'silenciar' && f.ateTick > t)) return;
-  const ativos = estado.entidades.filter(o => o.criatura?.reforcoDoChefe && o.criatura.donoId === chefe.id && vivo(o)).length;
-  const vagas = Math.min(ritmo.quantidade, ritmo.limite - ativos, vagasDeNpc(estado,ctx));
+  const ativos = estado.entidades.filter(o => o.criatura?.reforcoDoChefe && o.criatura.donoId === chefe.id && vivo(o));
+  const vagas = Math.min(ritmo.quantidade, ritmo.limite - ativos.length, vagasDeNpc(estado,ctx));
   if (vagas <= 0) return;
   const dimensao = ctx.conteudo.presets.get(chefe.preset)?.dimensao;
   const sino = chefe.id.startsWith('sino-') || chefe.preset.startsWith('sino_');
   const grupo = escoltas[sino ? 'sino' : dimensao ?? ''] ?? ['goblin'];
+  const onda = c.ondasDeReforco ?? 0;
+  const bruxo = !sino && dimensao && 'bruxo_' + dimensao;
+  const chamarBruxo = bruxo && onda % 2 === 0 && ctx.conteudo.presets.has(bruxo) && !ativos.some(o => o.preset === bruxo);
   for (let i = 0; i < vagas; i++) {
-    const id = grupo[(c.reforcosChamados ?? 0) % grupo.length];
+    const especial = i === 0 && chamarBruxo;
+    const id = especial ? bruxo : grupo[(c.reforcosChamados ?? 0) % grupo.length];
     const preset = id && ctx.conteudo.presets.get(id);
     if (!preset || preset.arquetipo === 'boss') break;
     const o = criarInimigo(preset, (sino ? 'sino-r' : 'ref-') + String(estado.proximoId++),
@@ -64,7 +68,8 @@ export function chamarReforcos(estado: EstadoJogo, ctx: ContextoSimulacao, chefe
     o.ia = criarEstadoIa(estado,o,ctx.balance.ia);
     comecarPerseguicao(estado,ctx,o,o.ia,alvo.id,saida);
     saida.push({ t: 'invocou', tick: t, donoId: chefe.id, id: o.id, x: o.x, y: o.y });
-    c.reforcosChamados = (c.reforcosChamados ?? 0) + 1;
+    if (!especial) c.reforcosChamados = (c.reforcosChamados ?? 0) + 1;
+    c.ondasDeReforco = onda + 1;
     c.proximoReforco = t + ticksDe(ritmo.intervaloMs);
   }
 }

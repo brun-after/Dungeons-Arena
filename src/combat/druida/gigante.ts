@@ -1,3 +1,4 @@
+import { fatorCuraTerreno } from '../selo-do-ocaso';
 // Marco 61 (12/12/2026, D-223): a Forma Primordial, a ultimate do Druida (uma só para a classe, data/ultimates.json ›
 // classes.aventureiro.unica). Ao fim do espetáculo do círculo (o efeito `forma_primordial`), a forma atual vira a fera
 // primordial gigante e humanoide (o lobo, o lobisomem; o urso, o homem-urso...) por um tempo. Em humano, ele vira na
@@ -55,12 +56,13 @@ export function fatoresDoPrimordial(ctx: ContextoSimulacao, e: Entidade, hab: Ha
 function curarAoDespertar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
   const p = ctx.balance.ajustesClasses.aventureiro.druida.primordial;
   const total = Math.round((e.hpMax * p.curaPct) / 100);
-  const cura = Math.min(total, e.hpMax - e.hp);
+  const falta = Math.max(0, e.hpMax - e.hp);
+  const cura = Math.min(Math.round(total * fatorCuraTerreno(e, estado.tick)), falta);
   if (cura > 0) {
     e.hp += cura;
     saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: e.id, origemId: e.id, tipo: 'cura', dano: 0, cura, mana: 0 });
   }
-  const sobra = total - Math.max(0, cura);
+  const sobra = Math.max(0, total - falta);
   if (sobra > 0) aplicarEfeito(estado, ctx, e, construirEfeito('escudo', { valor: sobra, duracaoMs: p.escudoMs }), { id: e.id, x: e.x, y: e.y, habilidadeId: 'ult_forma_primordial' }, null, saida);
 }
 

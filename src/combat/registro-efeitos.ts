@@ -107,6 +107,7 @@ export const TIPOS_EFEITO = [
   // Marco 49 (21/11/2026, D-195): a mente tomada pelo psíquico — vira contra os seus, mira em si mesmo, não enxerga ninguém.
   'enfeiticado', 'iludido', 'sem_visao',
   'marca_runica',
+  'maldicao_cura',
 ] as const;
 export type TipoEfeito = (typeof TIPOS_EFEITO)[number];
 
@@ -368,6 +369,7 @@ const DEFINICOES: Readonly<Record<TipoEfeito, Def>> = {
   molhado: negativo('efeito_molhado', '#5dade2', [], { duracaoMs: 5000, valor: 0, pct: 0 }, {}),
   atolado: negativo('efeito_atolado', '#7d6b4f', ['pct'], { duracaoMs: 4000, valor: 0, pct: 50 }, { lentidao: true }),
   definhando: negativo('efeito_definhando', '#8b68d9', ['pct'], { duracaoMs: 4000, valor: 0, pct: 20 }, { danoCausado: -1, curaRecebida: -1 }),
+  maldicao_cura: { ...negativo('efeito_definhando', '#df69f7', ['pct'], { duracaoMs: 5000, valor: 0, pct: 0 }, { curaRecebida: -1 }), elegivelParaOrbe: false },
   drenar_invocacao: instantaneo('efeito_drenar_invocacao', '#7ee0bb', ['valor'], { duracaoMs: 0, valor: 18, pct: 0 }, 'drenar_invocacao', true),
   comandar_mortos: instantaneo('efeito_comandar_mortos', '#8b68d9', ['pct'], { duracaoMs: 6000, valor: 0, pct: 25 }, 'comandar_mortos', true),
   escudo: { ...BASE, icone: 'barreira', cor: '#5dade2', positivo: true, campos: ['valor'], padrao: { duracaoMs: 8000, valor: 12, pct: 0 }, escudo: true },

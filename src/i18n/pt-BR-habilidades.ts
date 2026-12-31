@@ -5,6 +5,8 @@
 export const textosHabilidades = {
   'classe.necromante.dom': 'Seu servo retorna após 8 s. Abates reanimam inimigos e aliados caídos deixam ecos. A horda comporta 6 mortos. Você escolhe a proporção de Fronts e Casters. Habilidades e ultimates podem trazer reforços temporários além desse limite. Até o nível 20, os mortos ganham vida, dano e ataques a cada nível. No painel da horda, escolha a formação, as composições favoritas e a função de cada morto. O círculo mostra só a vida. Front tem 30% mais vida e ataca com metade da força. Caster tem 30% menos vida e lança magias. Os mortos caem ao esgotar ataques ou resistência. Sabedoria e Ritual aumentam a resistência. Curas não repõem reservas. Sua Inteligência fortalece a horda, mas cada morto bate menos em grupos maiores. Os distantes voltam para perto. Parte do dano que causam e sofrem cura você. Cada um dispara Lanças da escuridão. Você anda 20% mais rápido e recupera mana em dobro. Seu dano direto começa reduzido, e o corte some até o nível 20. Você ganha proteção contra grupos nos primeiros 5 s de combate.',
   'efeito.definhando': 'Definhando',
+  'efeito.maldicao_cura': 'Selo do Ocaso',
+  'desc.efeito.maldicao_cura': 'Recebe {pct}% menos cura por {s} s. Ao fim, fica imune ao selo por 2 s.',
   'desc.efeito.definhando': 'Reduz dano causado e cura recebida em {pct}% por {s} s',
   'efeito.drenar_invocacao': 'Dreno dos mortos',
   'desc.efeito.drenar_invocacao': 'Consome até {valor} de vida da invocação própria mais próxima, a até 6 células, para curar você; nunca drena um aliado jogador. Sem invocação ao alcance, ergue um morto (o servo, se ele caiu)',

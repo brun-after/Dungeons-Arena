@@ -1,12 +1,13 @@
 import { lerLinha, flanquear } from './tatica-horda';
 import { avisarMestre } from '../combat/dominio-mortos';
 // Inteligência artificial (§2.6) — etapa 2 do tick, só na simulação (no servidor, na arena).
-// Três estados contínuos: patrulha -> hesitação -> perseguição. A IA age pelas mesmas funções
-// internas que os comandos usam (iniciarAcao, planejarCaminho), nunca por atalho (D-025).
+// Patrulha, hesitação e perseguição usam as ações e caminhos do núcleo.
 // Alvo, detecção e dano passam sempre por `relacao()` (via alvoOfensivoValido).
-
 import { vizinhosDe } from './vizinhanca';
 import { concluirApoio, tentarApoio } from './ia-apoio';
+import { raioDaEspecie } from './percepcao';
+import { conduzirZona } from './criaturas/zonas-controle';
+import { tentarSeloDoOcaso } from './criaturas/bruxos';
 import { avaliarFormacao, controla, controleOcupado, escolherGolpe, fecharLinha, manobrar, reconheceu } from './ia-veterana';
 import { encerrarLeitura, revisarLeitura } from './criaturas/leitura';
 import { moralDaEspecie, NIVEL, revisarGuarda, veterano } from './criaturas/postura';
@@ -400,7 +401,7 @@ function tentarDetectar(
   preset: PresetInimigo,
   saida: EventoSimulacao[],
 ): boolean {
-  const alvo = detectar(estado, ctx, e, raioDeAtencao(estado, ctx, e, preset.deteccao));
+  const alvo = detectar(estado, ctx, e, raioDeAtencao(estado, ctx, e, raioDaEspecie(e, preset)));
   if (!alvo) return false;
   pararMovimento(e);
   if (ia.detectados.includes(alvo.id)) {
@@ -412,7 +413,6 @@ function tentarDetectar(
   const segundos = hesitacaoComTeto(sortearHesitacaoS(ia.rng, alvo.atributos.carisma, ctx.balance.combate.carismaNeutro, preset.hesitacaoS, ctx.balance.ia) * fatoresDoMundo(estado, ctx).hesitacao, ctx.balance.ia);
   mudarModo(ia, 'hesitando', estado.tick);
   ia.alvoId = alvo.id;
-  // Preserva o sorteio e a influência do carisma. A experiência encurta a reação.
   const regra = ctx.balance.veteranos.reacao;
   const treino = veterano(ctx,e) && (alvo.bolsa || alvo.invocacao) ? Math.min(1,(e.nivel - 20) / regra.rampaNiveis) : 0;
   const prontidao = preset.apoio || e.arquetipo === 'boss' ? regra.reducaoEspecial : regra.reducaoComum;
@@ -439,7 +439,7 @@ function hesitar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: Es
     comecarPerseguicao(estado, ctx, e, ia, alvo.id, saida);
     return;
   }
-  if (manhattan(celulaOcupada(e), celulaOcupada(alvo)) > raioContra(estado, ctx, e, alvo, raioDeAtencao(estado,ctx,e,preset.deteccao))) {
+  if (manhattan(celulaOcupada(e), celulaOcupada(alvo)) > raioContra(estado, ctx, e, alvo, raioDeAtencao(estado,ctx,e,raioDaEspecie(e, preset)))) {
     ia.foraDaZonaTicks++;
     ia.hesitacaoAteTick++;
     if (ia.foraDaZonaTicks >= ticksDe(ctx.balance.ia.gracaForaDaZonaMs)) {
@@ -562,7 +562,7 @@ function perseguir(
     return;
   }
   // 09/11/2026 (D-144): o alvo que se afasta mais de `perseguicaoMaxCelulas` escapa (a perseguição acaba).
-  if (chebyshev(celulaOcupada(e), celulaOcupada(alvo)) > regras.perseguicaoMaxCelulas) {
+  if (chebyshev(celulaOcupada(e), celulaOcupada(alvo)) > Math.max(regras.perseguicaoMaxCelulas, raioDaEspecie(e, preset))) {
     saida.push({ t: 'iaDesistiu', tick: estado.tick, id: e.id, alvoId: alvo.id });
     voltarAPatrulhar(estado, e, ia);
     return;
@@ -583,11 +583,12 @@ function perseguir(
     comecarPerseguicao(estado, ctx, e, ia, controlador.id, saida);
     return;
   }
+  if (conduzirZona(estado, ctx, e, alvo, escondido, saida)) return;
   if (!escondido && estado.tick === ia.modoDesdeTick + 1) fecharLinha(estado,ctx,e,alvo);
   if (preset.apoio && !escondido && (alvo.bolsa || alvo.invocacao)
     && tentarApoio(estado, ctx, e, ia, preset.apoio, alvo, saida)) return;
+  if (!escondido && e.preset.startsWith('bruxo_') && tentarSeloDoOcaso(estado, ctx, e, ia, alvo, saida)) return;
 
-  // Marco 25 (25/10/2026, D-100): a tática da dificuldade (entities/ia-tatica.ts).
   const experiente = !escondido && veterano(ctx, e) && !!(alvo.bolsa || alvo.invocacao);
   const perfilBase = perfilDaIa(estado, ctx);
   const repetiu = experiente && reconheceu(ia, estado.tick) && alvo.acao?.habilidadeId === ia.golpeVisto;
@@ -598,7 +599,7 @@ function perseguir(
     ? { ...perfilBase, esquivaAvisoPct: Math.min(95, perfilBase.esquivaAvisoPct + alerta + (repetiu ? 30 : 0)) } : perfilBase;
   const fixo = experiente && e.efeitos.some(f => f.tipo === 'desafiado' && f.ateTick > estado.tick);
   const prioridade = experiente && !ia.enganoAte && (ia.alertaDoBando ?? 0) <= estado.tick ? avaliarFormacao(estado, ctx, e, ia, alvo) : null;
-  const maisFerido = prioridade ?? (!fixo && perfil.focoFracoPct > 0 && (ia.focoAte ?? 0) <= estado.tick ? alvoMaisFerido(estado, ctx, e, alvo, preset.deteccao, perfil) : null);
+  const maisFerido = prioridade ?? (!fixo && perfil.focoFracoPct > 0 && (ia.focoAte ?? 0) <= estado.tick ? alvoMaisFerido(estado, ctx, e, alvo, raioDaEspecie(e, preset), perfil) : null);
   if (maisFerido) {
     comecarPerseguicao(estado, ctx, e, ia, maisFerido.id, saida);
     return;

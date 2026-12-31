@@ -71,7 +71,8 @@ describe('registro (§2.8)', () => {
     // Marco 42 (D-176): mais a tocha, apagar a luz, o arrastado do vento e dispersar os tiros.
     // Marco 49 (D-195): mais o enfeitiçado, o iludido e o sem visão do psíquico.
     // D-173: montaria alugada. D-178: descanso e sono do covil. A marca rúnica tem seu próprio estado.
-    expect(TIPOS_EFEITO).toHaveLength(110);
+    expect(TIPOS_EFEITO).toHaveLength(111);
+    expect(REGISTRO_EFEITOS.maldicao_cura.elegivelParaOrbe).toBe(false);
     const pesos = Object.fromEntries(elegiveisParaOrbe().map((d) => [d.id, d.pesoOrbe]));
     expect(pesos).toEqual({
       cura_periodica: 20,
@@ -203,12 +204,13 @@ describe('efeitos com duração', () => {
     const t = c.estado.tick;
     c.aplicar('j', 'silenciar');
     expect([acaoBloqueada(j, t, 'magico'), acaoBloqueada(j, t, 'fisico'), movimentoBloqueado(j,t)]).toEqual([true, true, false]);
-    j.efeitos = [];
-    c.aplicar('j', 'sem_ataque');
-    expect([acaoBloqueada(j, t, 'magico'), acaoBloqueada(j, t, 'fisico'), movimentoBloqueado(j, t)]).toEqual([false, true, false]);
-    j.efeitos = [];
-    c.aplicar('j', 'atordoar');
-    expect([acaoBloqueada(j, t, 'magico'), acaoBloqueada(j, t, 'fisico'), movimentoBloqueado(j, t)]).toEqual([true, true, true]);
+    // Um jogador já silenciado está protegido contra o próximo bloqueio.
+    const d = cenario(), desarmado = d.ent('j');
+    d.aplicar('j', 'sem_ataque');
+    expect([acaoBloqueada(desarmado, t, 'magico'), acaoBloqueada(desarmado, t, 'fisico'), movimentoBloqueado(desarmado, t)]).toEqual([false, true, false]);
+    const a = cenario(), atordoado = a.ent('j');
+    a.aplicar('j', 'atordoar');
+    expect([acaoBloqueada(atordoado, t, 'magico'), acaoBloqueada(atordoado, t, 'fisico'), movimentoBloqueado(atordoado, t)]).toEqual([true, true, true]);
   });
 
   it('bonus_dano e modificar_dano: somam entre si e se multiplicam', () => {

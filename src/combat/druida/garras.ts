@@ -1,3 +1,4 @@
+import { fatorCuraTerreno } from '../selo-do-ocaso';
 import { perdaDeFamilia } from '../../progression/viagem';
 // Marco 61 (12/12/2026, D-223): a passiva das garras, a família de arma do Druida (data/armas.json). O apetrecho de
 // garras deixa o Druida de corpo a corpo mesmo em humano e o cura: uma fração do dano de cada golpe de perto que ele
@@ -15,7 +16,7 @@ import { passivaAtiva, passivaSemArma, temEmprestimo } from '../../progression/a
 function curar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, valor: number, saida: EventoSimulacao[]): void {
   // A sintonia sagrada espalha a cura das garras aos aliados perto (mesmo com a vida dele cheia).
   curaDasGarrasEmVolta(estado, ctx, e, Math.round(valor), saida);
-  const cura = Math.min(e.hpMax - e.hp, Math.round(valor));
+  const cura = Math.min(e.hpMax - e.hp, Math.round(valor * fatorCuraTerreno(e, estado.tick)));
   if (cura <= 0) return;
   e.hp += cura;
   saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: e.id, origemId: e.id, tipo: 'cura', dano: 0, cura, mana: 0 });

@@ -1,3 +1,4 @@
+import { passoNaZona } from '../combat/influencia-zona';
 import { emSalto, emMarcha, depoisDoPasso } from '../combat/guerreiro/estado';
 import { balancoDaCorda, curvarCorda, LIMITE_DA_CORDA } from '../combat/balanco';
 import { curvarDeslize, prolongarRio } from '../combat/deslize-prata';
@@ -238,7 +239,7 @@ export function velocidadeAgora(e: Entidade, estado: EstadoJogo, ctx: ContextoSi
   return vel * linha * ordem * passo * (1 - lentidaoPct(e, estado.tick) / 100) * conjurando * classe * (1 + bonus / 100)
     * arranque * (1 - recuoAgoraPct(e, estado.tick) / 100) * (1 + bonusDeCacaPct(e, estado, ctx) / 100)
     // Marco 40 (13/11/2026, D-164): o movimento da classe (viagem rápida fora de combate; o voo lento em combate).
-    * fatorDeVelocidade(ctx, e);
+    * fatorDeVelocidade(ctx, e) * passoNaZona(e);
 }
 
 /**

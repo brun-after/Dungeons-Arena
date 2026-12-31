@@ -1,8 +1,10 @@
+import { fatorCuraTerreno } from '../combat/selo-do-ocaso';
 import { sobrevidaNatural, sortearSelo } from './sobrevida';
 import { complementoDeOuro } from './precos';
 import { catalogoLoot, equipamentoDoEncontro, livroDe } from './origens-loot';
 import { ehPergaminho } from './passiva-aventureiro';
 import { morteTecnica } from '../combat/tecnicas';
+import { limparProtecoesDeControle } from '../combat/controle-jogador';
 import { registrarEncontro } from './diario';
 import { especieInspecionavel } from '../combat/segredos-especie';
 import { arvoreNatural } from '../entities/arvore';
@@ -235,7 +237,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
         // Marco 21 (23/10/2026, D-088): o Guerreiro também se cura ao derrubar um hostil, como os inimigos (metade da
         // vida que falta); com a fúria cheia, dobra. Invocações derrubadas não curam.
         const pct = ctx.balance.ajustesClasses.guerreiro.curaAoAbaterPct * multiplicadorFuria(ctx, quemAbateu, estado.tick) * fatorDeCura(ctx, quemAbateu);
-        const cura = Math.min(quemAbateu.hpMax - quemAbateu.hp, Math.round((quemAbateu.hpMax - quemAbateu.hp) * pct / 100));
+        const cura = Math.min(quemAbateu.hpMax - quemAbateu.hp, Math.round((quemAbateu.hpMax - quemAbateu.hp) * pct / 100 * fatorCuraTerreno(quemAbateu, estado.tick)));
         quemAbateu.hp += cura;
         if (cura > 0) saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: quemAbateu.id, origemId: quemAbateu.id, tipo: 'cura', dano: 0, cura, mana: 0 });
       }
@@ -588,6 +590,7 @@ function reviverJogadores(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Eve
     e.invisivelAteTick = estado.tick + protecaoDeRespawnTicks(ctx.modo);
     // O patch de rede transmite o zero. Remover o campo deixaria o prazo anterior no cliente.
     if (e.imuneTeiaAteTick !== undefined) e.imuneTeiaAteTick = 0;
+    limparProtecoesDeControle(e);
     saida.push({ t: 'reviveu', tick: estado.tick, id: e.id });
   }
 }
