@@ -1,6 +1,7 @@
 // 16/12/2026. O terreno da região é compartilhado só para leitura. Cada campo tem sua própria
 // simulação, bolsa, IA, objetos, relógio de combate e efeitos. Nada disso vai para a ficha do Mundo.
 import { aplicarEfeito } from '../combat/efeitos';
+import { limparProtecoesDeControle } from '../combat/controle-jogador';
 import { construirEfeito } from '../combat/registro-efeitos';
 import type { Celula, ComandoDoTick } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -85,6 +86,7 @@ export class CampoDesafio {
       delete e.nascimentoNoPortao;
       e.efeitos = [];
       delete e.imuneTeiaAteTick;
+      limparProtecoesDeControle(e);
       e.participacao = [];
       e.hp = e.hpMax;
       e.mana = e.manaMax;

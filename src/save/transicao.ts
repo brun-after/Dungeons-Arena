@@ -1,4 +1,5 @@
 import { novaMemoria } from '../combat/estado-tatico';
+import { limparProtecoesDeControle } from '../combat/controle-jogador';
 import { largarPontas } from '../combat/flechas';
 import { recargasDeItensAoViajar } from '../progression/recargas-itens';
 // Troca de fase da campanha (§2.1 "Transições", §3.5). Marco 10A-1 (14/10/2026), D-052.
@@ -76,6 +77,7 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id, relogios?:
   // Marco 63 (23/12/2026, D-239): os construtos e a máquina ficam para trás; na fase nova, voltam prontos à barra.
   delete p.tecno;
   delete p.imuneTeiaAteTick;
+  limparProtecoesDeControle(p);
   delete p.concentracaoArcana;
   delete p.auraFracoes;
   delete p.auraCuraFracao;

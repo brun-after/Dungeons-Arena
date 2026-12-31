@@ -15324,6 +15324,28 @@
     {"id": "sino_barqueira_magia", "familiaEvolucao": "arcana", "grau": "B", "nome": "Maré de ossos", "icone": "hab_sino_barqueira_magia", "tipoAtaque": "magico", "formulaDano": "2d6", "formulaCura": null, "alcanceCelulas": 6, "tipoArea": "quadrado", "raioArea": 2, "custoRecurso": 0, "recargaMs": 4600, "conjuracaoMs": 1200, "politicaAlvo": "hostil", "politicaImpacto": "area", "interrupcao": "interrompivel", "velocidadeProjetil": 0, "efeitos": [{"tipo": "empurrao", "valor": 2}, {"tipo": "sangrando", "duracaoMs": 4500, "valor": 4}], "visual": {"cor": "#48efd5", "conjuracao": "sombra", "impacto": "sombra", "camera": "leve", "som": "explosao", "assinatura": "marca_sombria"}},
     {"id": "sino_astrolabio_magia", "familiaEvolucao": "arcana", "grau": "B", "nome": "Órbita quebrada", "icone": "hab_sino_astrolabio_magia", "tipoAtaque": "magico", "formulaDano": "2d6", "formulaCura": null, "alcanceCelulas": 7, "tipoArea": "nenhuma", "raioArea": 0, "custoRecurso": 0, "recargaMs": 5030, "conjuracaoMs": 1320, "politicaAlvo": "hostil", "politicaImpacto": "projetil", "interrupcao": "interrompivel", "velocidadeProjetil": 8, "efeitos": [{"tipo": "atordoar", "duracaoMs": 950}], "visual": {"cor": "#9d99ff", "impacto": "estrelas", "som": "gelo", "assinatura": "mente_partida", "projetil": "orbe"}},
     {"id": "sino_cerva_magia", "familiaEvolucao": "tecnica", "grau": "B", "nome": "Galhada de sal", "icone": "hab_sino_cerva_magia", "tipoAtaque": "fisico", "formulaDano": "2d6", "formulaCura": null, "alcanceCelulas": 2, "tipoArea": "nenhuma", "raioArea": 0, "custoRecurso": 0, "recargaMs": 5460, "conjuracaoMs": 1440, "politicaAlvo": "hostil", "politicaImpacto": "contato", "interrupcao": "interrompivel", "velocidadeProjetil": 0, "efeitos": [{"tipo": "empurrao", "valor": 3}, {"tipo": "sangrando", "duracaoMs": 4400, "valor": 5}], "visual": {"impacto": "pedra", "camera": "forte", "som": "golpe", "assinatura": "golpe_pesado", "cor": "#fff6ce"}},
-    {"id": "sino_vaelthor_magia", "familiaEvolucao": "arcana", "grau": "B", "nome": "Décima terceira badalada", "icone": "hab_sino_vaelthor_magia", "tipoAtaque": "magico", "formulaDano": "3d6", "formulaCura": null, "alcanceCelulas": 6, "tipoArea": "quadrado", "raioArea": 2, "custoRecurso": 0, "recargaMs": 5890, "conjuracaoMs": 1200, "politicaAlvo": "hostil", "politicaImpacto": "area", "interrupcao": "interrompivel", "velocidadeProjetil": 0, "efeitos": [{"tipo": "apagar_luz"}, {"tipo": "silenciar", "duracaoMs": 1400}, {"dano_periodico": {"valor": 7, "duracaoMs": 4200}}], "visual": {"cor": "#ffcb4a", "conjuracao": "runas", "impacto": "estrelas", "camera": "forte", "som": "explosao", "assinatura": "marca_sombria"}}
+    {"id": "sino_vaelthor_magia", "familiaEvolucao": "arcana", "grau": "B", "nome": "Décima terceira badalada", "icone": "hab_sino_vaelthor_magia", "tipoAtaque": "magico", "formulaDano": "3d6", "formulaCura": null, "alcanceCelulas": 6, "tipoArea": "quadrado", "raioArea": 2, "custoRecurso": 0, "recargaMs": 5890, "conjuracaoMs": 1200, "politicaAlvo": "hostil", "politicaImpacto": "area", "interrupcao": "interrompivel", "velocidadeProjetil": 0, "efeitos": [{"tipo": "apagar_luz"}, {"tipo": "silenciar", "duracaoMs": 1400}, {"dano_periodico": {"valor": 7, "duracaoMs": 4200}}], "visual": {"cor": "#ffcb4a", "conjuracao": "runas", "impacto": "estrelas", "camera": "forte", "som": "explosao", "assinatura": "marca_sombria"}},
+    {
+      "id": "selo_do_ocaso",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "nome": "Selo do Ocaso",
+      "icone": "efeito_definhando",
+      "tipoAtaque": "magico",
+      "formulaDano": null,
+      "formulaCura": null,
+      "alcanceCelulas": 12,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 0,
+      "recargaMs": 10000,
+      "conjuracaoMs": 1500,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "proprio",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [{ "tipo": "campo_veneno", "duracaoMs": 5000, "valor": 0 }],
+      "visual": { "cor": "#df69f7", "conjuracao": "runas", "impacto": "sombra", "som": "magia", "assinatura": "marca_sombria" }
+    }
   ]
 }

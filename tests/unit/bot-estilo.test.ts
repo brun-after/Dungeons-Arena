@@ -180,7 +180,8 @@ describe('contra hordas, toda classe usa os movimentos dela e a ultimate', () =>
   for (const classe of CLASSES_COM_ESTILO) {
     // Remanejar exige uma peça isolada. As oito sementes do Artífice cobrem 24 hordas.
     // Nas primeiras três hordas o Alquimista mantém distância. A segunda semente também exige Vestir Filo.
-    const sementes = classe === 'tecnoartifice' ? 8 : classe === 'alquimista' ? 2 : 1;
+    // Com a percepção ampliada, a segunda semente exige Forma de Névoa do Necromante.
+    const sementes = classe === 'tecnoartifice' ? 8 : classe === 'alquimista' || classe === 'necromante' ? 2 : 1;
     it(classe, { timeout: sementes > 1 ? 240_000 : 60_000 }, () => {
       const m = medirHordas({ classe, nivel: NIVEL, tamanho: 7, sementes, seguidas: 3, robo: 'estilo' });
       expect(Object.keys(m.movimentos)).toHaveLength(3);

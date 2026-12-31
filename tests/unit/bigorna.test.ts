@@ -467,6 +467,9 @@ describe('Bigorna', () => {
     expect(sangue?.ateTick).toBe(fim - ticksDe(300));
     expect(empurrar(s, ctx, j, { x: 2, y: 3 }, 3)).toBe(true);
     expect(j.x).toBe(4);
+    // A âncora já reagiu. A proteção contra deslocamentos em sequência dura mais dois segundos.
+    expect(empurrar(s, ctx, j, { x: 2, y: 3 }, 3)).toBe(false);
+    s.tick += ticksDe(2000);
     expect(empurrar(s, ctx, j, { x: 2, y: 3 }, 3)).toBe(true);
     expect(j.x).toBe(7);
   });

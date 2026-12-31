@@ -99,6 +99,8 @@ export interface EstadoCriatura {
   imunePlacaAte?: number;
   proximoReforco?: number;
   reforcosChamados?: number;
+  proximaZona?: number;
+  ondasDeReforco?: number;
   reforcoDoChefe?: boolean;
   /** Ausente antes da abertura da arena. Zero significa que o escudo já caiu. */
   vinculosVivos?: number;

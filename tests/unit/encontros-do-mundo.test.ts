@@ -112,7 +112,8 @@ describe('chefes no mapa e nos eventos', () => {
         }
       }
     }
-    expect(marcas.size).toBe(36);
+    expect(marcas.has('selo_do_ocaso')).toBe(true);
+    expect(marcas.size).toBe(37);
   });
 
   it('a Gosma Colossal invoca duas crias e cospe gosma durante a perseguição', () => {

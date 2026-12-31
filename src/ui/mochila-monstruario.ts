@@ -1,3 +1,4 @@
+import { leituraPercepcao } from '../entities/percepcao';
 import { catalogoLoot, familiasEmPortugues, temaDe } from '../progression/origens-loot';
 import { lootPctEm } from '../modos/regras-por-zona';
 import { recompensaDaNoite } from '../mundo/noite';
@@ -83,7 +84,7 @@ function fichaDaCriatura(preset: PresetInimigo, ctx: ContextoSimulacao, j: Entid
   const chefe = preset.arquetipo === 'boss';
   const loot = lootDaCriatura(ctx, preset);
   const linhas = [linha(t('monstro.ficha', { hp: preset.hpBase, xp: preset.xp })),
-    linha(defesaDaCriatura(ctx,preset.defesa,nivel,chefe))];
+    linha(defesaDaCriatura(ctx,preset.defesa,nivel,chefe)), linha(leituraPercepcao(preset, nivel))];
   if (loot.elemento) linhas.push(linha(t('monstro.elemento', { elemento: nomeDoElemento(loot.elemento) })));
   linhas.push(segredos(preset, ctx));
   if (preset.id.startsWith('sino_')) return linhas;

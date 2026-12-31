@@ -1,3 +1,4 @@
+import { fatorCuraTerreno } from './selo-do-ocaso';
 import { organizar } from './composicao-horda';
 import { limitarVinculo, premiar, revisarDominio } from './dominio-mortos';
 import { prepararReservas, retirarVida, trocarFuncaoDoMorto } from './reserva-necromante';
@@ -256,7 +257,7 @@ export function vinculoDosMortos(estado: EstadoJogo, ctx: ContextoSimulacao, ata
 
 /** A cura fracionária do vínculo: a fração que sobra fica em `vinculoResto` para a próxima. */
 function curarPeloVinculo(estado: EstadoJogo, dono: Entidade, origemId: string, valor: number, saida: EventoSimulacao[]): void {
-  const bruto = (dono.vinculoResto ?? 0) + valor;
+  const bruto = (dono.vinculoResto ?? 0) + valor * fatorCuraTerreno(dono, estado.tick);
   const inteiro = Math.floor(bruto);
   dono.vinculoResto = bruto - inteiro;
   const cura = Math.min(dono.hpMax - dono.hp, inteiro);

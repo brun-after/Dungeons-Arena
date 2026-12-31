@@ -1,3 +1,4 @@
+import { fatorCuraTerreno } from '../combat/selo-do-ocaso';
 import { gastarMaterial } from './selos';
 import { portadores } from '../entities/luzes-do-lugar';
 import { vizinhosDe } from '../entities/vizinhanca';
@@ -142,7 +143,7 @@ export function conferirAcampamentos(
     }
     const dorme = !!e.sono && barracas.some(o => o.objetoId === e.sono?.objetoId && chebyshev(o, e) === 0) && e.caminho.length === 0 && !emCombate(estado, ctx, e);
     if (dorme) {
-      e.hp = Math.min(e.hpMax, e.hp + Math.ceil((e.hpMax * a.curaPctPorS) / 100));
+      e.hp = Math.min(e.hpMax, e.hp + Math.round(Math.ceil((e.hpMax * a.curaPctPorS) / 100) * fatorCuraTerreno(e, estado.tick)));
       e.mana = Math.min(e.manaMax, e.mana + Math.ceil((e.manaMax * a.curaPctPorS) / 100));
     }
     const marca = e.efeitos.find((f) => f.tipo === 'descansado');
@@ -154,7 +155,7 @@ export function conferirAcampamentos(
     }
     if (!dorme && (!fogos.some((o) => chebyshev(o, e) <= a.raioDescanso) || emCombate(estado, ctx, e) || e.caminho.length > 0)) continue;
     if (!dorme) {
-      e.hp = Math.min(e.hpMax, e.hp + Math.ceil((e.hpMax * a.curaPctPorS) / 100));
+      e.hp = Math.min(e.hpMax, e.hp + Math.round(Math.ceil((e.hpMax * a.curaPctPorS) / 100) * fatorCuraTerreno(e, estado.tick)));
       e.mana = Math.min(e.manaMax, e.mana + Math.ceil((e.manaMax * a.curaPctPorS) / 100));
     }
     if (marca) {

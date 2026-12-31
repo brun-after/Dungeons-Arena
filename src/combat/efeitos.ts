@@ -1,4 +1,7 @@
+import { sobZona, ZONA } from './influencia-zona';
 import { servoDaHorda } from '../entities/dados-invocacao';
+import { fatorCuraTerreno } from './selo-do-ocaso';
+import { ajustarProtecao, lentoPeloVento, protegidoDeControle, protegidoDeDeslocamento, registrarControle, registrarDeslocamento } from './controle-jogador';
 import { efeitoDoMago, perfuraPorEstado } from './perfuracao-placas';
 import { imunePorPlacas } from '../entities/criaturas/placas-vida';
 import { grauDoSelo } from '../progression/vestes';
@@ -120,7 +123,8 @@ export function imuneADano(e: Entidade, tick: number): boolean {
 /** Multiplicador do dano causado: bônus somam, reduções somam, e os dois se multiplicam (D-048). */
 export function multiplicadorDanoCausado(e: Entidade, tick: number, itensPct?: number): number {
   let mais = itensPct ?? 0;
-  let menos = 0;
+  if (sobZona(e, ZONA.abrigo)) mais += e.abrigoZona?.danoPct ?? 0;
+  let menos = sobZona(e, ZONA.maldita) ? 20 : 0;
   for (const [f, d] of comDefinicao(e, tick)) {
     // Quando a fonte já reuniu os itens, cada bônus temporário já entrou no teto da sua peça.
     if (itensPct !== undefined && f.tipo === 'bonus_dano' && f.ref?.startsWith('equip:')) continue;
@@ -157,15 +161,17 @@ export function projeteisAtravessam(e: Entidade, tick: number): boolean {
 /** Marco 14: lentidão somada (resfriado), em %, até 80. */
 export function lentidaoPct(e: Entidade, tick: number): number {
   let soma = 0;
-  for (const [f, d] of comDefinicao(e, tick)) if (d.lentidao) soma += f.pct;
+  for (const [f, d] of comDefinicao(e, tick)) {
+    if (d.lentidao && (f.tipo !== 'arrastado' || lentoPeloVento(e, tick))) soma += f.pct;
+  }
   return Math.min(80, soma);
 }
 
 /** Marco 14: o veneno reduz toda cura recebida (golpe, efeito e periódico). */
 export function multiplicadorCuraRecebida(e: Entidade, tick: number): number {
   let menos = 0;
-  for (const [f, d] of comDefinicao(e, tick)) if (d.curaRecebida < 0) menos += f.pct;
-  return Math.max(0, 1 - menos / 100);
+  for (const [f, d] of comDefinicao(e, tick)) if (d.curaRecebida < 0 && f.tipo !== 'maldicao_cura') menos += f.pct;
+  return Math.max(0, 1 - menos / 100) * fatorCuraTerreno(e, tick);
 }
 
 /** Marco 14: exposto aumenta todo dano recebido. */
@@ -181,6 +187,11 @@ export function multiplicadorDanoRecebido(e: Entidade, tick: number): number {
 export function absorverEscudo(e: Entidade, dano: number, tick: number): number {
   if (imunePorPlacas(e,tick)) return 0;
   let resto = dano;
+  if (sobZona(e, ZONA.abrigo) && e.abrigoZona && e.abrigoZona.escudo > 0) {
+    const absorvido = Math.min(resto, e.abrigoZona.escudo);
+    e.abrigoZona.escudo -= absorvido;
+    resto -= absorvido;
+  }
   for (const f of e.efeitos) {
     if (resto <= 0) break;
     if (f.ateTick <= tick || !REGISTRO_EFEITOS[f.tipo].escudo) continue;
@@ -263,6 +274,19 @@ export function aplicarEfeito(
   if (imuneAoEstado(ctx, alvo, ef.tipo)) return;
   const def = REGISTRO_EFEITOS[ef.tipo];
   const tick = estado.tick;
+  if (!def.positivo && ef.duracaoMs > 0 && sobZona(alvo, ZONA.resiste) && ef.tipo !== 'maldicao_cura') {
+    ef = { ...ef, duracaoMs: Math.max(1, Math.round(ef.duracaoMs * 0.25)) };
+  }
+  if (ef.tipo === 'queimando' && sobZona(alvo, ZONA.absorve)) return;
+  const protegido = protegidoDeControle(alvo, ef.tipo, tick);
+  // Frio pode acumular até congelar, sem reiniciar a duração. O vento conserva seu dano.
+  const frio = protegido && ef.tipo === 'resfriado' && alvo.efeitos.find(f => f.tipo === 'resfriado' && f.ateTick > tick);
+  if (protegido && !frio && ef.tipo !== 'arrastado') return;
+  if (protegido && ef.tipo === 'arrastado' && !alvo.efeitos.some(f => f.tipo === 'arrastado' && f.ateTick > tick)) {
+    ef = { ...ef, pct: 0 };
+  }
+  if ((ef.tipo === 'empurrao' || ef.tipo === 'puxao' || ef.tipo === 'arremessar' || ef.tipo === 'trocar_lugar') &&
+      protegidoDeDeslocamento(alvo, tick)) return;
   // Marco 24 (D-095): a sintonia do suporte do Aventureiro reforça os escudos recebidos.
   ef = escudoNaFera(ctx, alvo, ef, tick);
   if (ef.tipo === 'aparando') ef = { ...ef, duracaoMs: Math.min(ef.duracaoMs, ctx.balance.tatica.aparoJanelaMaxMs) };
@@ -277,7 +301,7 @@ export function aplicarEfeito(
     if (pct > 0) ef = { ...ef, duracaoMs: Math.round(ef.duracaoMs * (1 - pct / 100)) };
   }
   // Marco 24 (D-095): as passivas gerais tiram estados (Mente blindada) e encurtam os que pegam (Sangue quente).
-  if (alvo.bolsa && !def.positivo && ef.duracaoMs > 0) {
+  if (alvo.bolsa && !def.positivo && ef.duracaoMs > 0 && ef.tipo !== 'maldicao_cura') {
     const passivas = passivasDaBolsa(ctx, alvo.bolsa);
     if (passivas.some((p) => p.imunes?.includes(ef.tipo))) return;
     // Marco 24 (D-096): e a ressonância Resiliente encurta todos.
@@ -365,6 +389,7 @@ export function aplicarEfeito(
         // 23/12/2026 (D-234): a troca não põe para dentro do acampamento quem a barreira barra.
         if (outro && ctx.modo.acampamento && (seloImpedePasso(estado, alvo, outro.x, outro.y, false) || seloImpedePasso(estado, outro, x, y, false))) break;
         if (outro && vivo(outro) && trocarLugar(alvo, outro)) {
+          registrarDeslocamento(alvo, tick, true);
           fato(outro, 'trocou', undefined, origem.acaoId);
           anotarDeslocamento(saida, tick, alvo, x, y, origem, 'troca');
           anotarDeslocamento(saida, tick, outro, alvo.x, alvo.y, origem, 'troca');
@@ -385,6 +410,7 @@ export function aplicarEfeito(
       default:
         aplicarInstantaneoNovo(estado, ctx, alvo, ef, instantaneo, origem, saida);
     }
+    if (instantaneo === 'purificar' || instantaneo === 'libertar') ajustarProtecao(alvo, tick);
     saida.push({ t: 'efeitoAplicado', tick, alvoId: alvo.id, origemId: origem.id, ...(origem.habilidadeId && { habilidadeId: origem.habilidadeId }), tipo: ef.tipo, ateTick: tick });
     return;
   }
@@ -460,10 +486,16 @@ export function aplicarEfeito(
   const postura = origem.habilidadeId;
   const anterior = alvo.efeitos.find(f => f.tipo === ef.tipo && f.ateTick > tick);
   const janelas = janelasDaPostura(anterior);
+  const fimFrio = frio && frio.ateTick;
   const ativo = registrarEfeitoAtivo(ctx, alvo, ef, origem.id, tick, (vira) => {
     aplicarEfeito(estado, ctx, alvo, vira, origem, mira, saida);
   }, origem.marcaRunica);
   if (ativo) {
+    if (fimFrio) ativo.ateTick = fimFrio;
+    if (!protegido && alvo.arquetipo === 'jogador' && !def.positivo) {
+      const duelo = ctx.modo.id === 'livre' && origem.id !== alvo.id && buscarEntidade(estado, origem.id)?.arquetipo === 'jogador';
+      registrarControle(alvo, ativo, tick, duelo);
+    }
     if (efeitoDaPostura(postura, ef.tipo)) {
       ativo.posturasAte = { ...janelas, [postura]: Math.max(janelas?.[postura] ?? tick, tick + ticksDe(ef.duracaoMs)) };
     } else if (janelas) ativo.posturasAte = janelas;
@@ -499,6 +531,7 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
   const tick = estado.tick;
   const intervalo = ticksDe(ctx.balance.efeitos.intervaloPeriodicoMs);
   for (const e of estado.entidades) {
+    ajustarProtecao(e, tick);
     // Marco 40 (D-161): os escudos que quebraram soltam o que levavam.
     if (e.aoQuebrarEscudo && vivo(e)) {
       const fila = e.aoQuebrarEscudo;

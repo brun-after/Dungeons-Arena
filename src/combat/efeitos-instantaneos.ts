@@ -1,4 +1,5 @@
 import { distanciaDeEmpurrao } from '../progression/vestes';
+import { protegidoDeDeslocamento, registrarDeslocamento } from './controle-jogador';
 import { muralhaEm } from './tatica';
 // Efeitos instantâneos de deslocamento (§2.8): teleporte, avanço e empurrão. Marco 8A (13/10/2026).
 // Marco 14 (14/10/2026): puxão (para perto de quem puxa) e troca de lugar.
@@ -163,8 +164,10 @@ export function avancar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
 
 /** Puxa em direção à origem, parando ao lado dela (marco 14). */
 export function puxar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, origem: Celula, celulas: number): boolean {
+  if (protegidoDeDeslocamento(e, estado.tick)) return false;
   const distancia = Math.max(Math.abs(origem.x - e.x), Math.abs(origem.y - e.y));
-  return deslizar(estado, ctx, e, Math.sign(origem.x - e.x), Math.sign(origem.y - e.y), Math.min(celulas, distancia - 1));
+  const moveu = deslizar(estado, ctx, e, Math.sign(origem.x - e.x), Math.sign(origem.y - e.y), Math.min(celulas, distancia - 1));
+  return registrarDeslocamento(e, estado.tick, moveu);
 }
 
 /** Troca de lugar (marco 14): as duas param no meio do passo e trocam de célula. */
@@ -178,7 +181,9 @@ export function trocarLugar(a: Entidade, b: Entidade): boolean {
 
 /** Empurra para longe da origem. Sem direção (mesma célula), não empurra. */
 export function empurrar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, origem: Celula, celulas: number): boolean {
-  return deslizar(estado, ctx, e, Math.sign(e.x - origem.x), Math.sign(e.y - origem.y), distanciaDeEmpurrao(e, ctx, estado.tick, celulas));
+  if (protegidoDeDeslocamento(e, estado.tick)) return false;
+  const moveu = deslizar(estado, ctx, e, Math.sign(e.x - origem.x), Math.sign(e.y - origem.y), distanciaDeEmpurrao(e, ctx, estado.tick, celulas));
+  return registrarDeslocamento(e, estado.tick, moveu);
 }
 
 /**
@@ -186,6 +191,7 @@ export function empurrar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
  * as células (parede, muralha ou alguém no caminho) — quem bate fica atordoado em efeitos.ts.
  */
 export function arremessar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, origem: Celula, celulas: number): boolean {
+  if (protegidoDeDeslocamento(e, estado.tick)) return false;
   const dx = Math.sign(e.x - origem.x);
   const dy = Math.sign(e.y - origem.y);
   if (dx === 0 && dy === 0) return false;
@@ -197,5 +203,6 @@ export function arremessar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entida
     andou++;
   }
   if (andou > 0) reposicionar(e, x, y);
+  registrarDeslocamento(e, estado.tick, andou > 0);
   return andou < celulas;
 }

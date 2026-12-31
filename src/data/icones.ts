@@ -179,6 +179,7 @@ export const ICONES = {
   efeito_descansado: '<path d="M12 2a10 10 0 1 0 10 11 9 9 0 0 1-10-11Z"/><path d="M18 3v6m-3-3h6"/>',
   efeito_adormecido: '<path d="M3 10h9L3 20h9m2-17h7l-7 8h7"/>',
   efeito_definhando: emblema('caveira', 'seta_baixo'),
+  efeito_selo_ocaso: '<path d="M4 10a8 8 0 0 1 12-7 7 7 0 0 0 5 10 9 9 0 0 1-9 5M3 21 21 3M7 12v8m-4-4h8"/>',
   efeito_drenar_invocacao: emblema('invocar', 'sangue'),
   efeito_comandar_mortos: emblema('caveira', 'coroa'),
   efeito_aterrorizado: emblema('grito', 'aviso'),

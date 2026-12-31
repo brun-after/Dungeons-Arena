@@ -1,3 +1,4 @@
+import { fatorCuraTerreno } from '../combat/selo-do-ocaso';
 // Objetos coletáveis (§2.1): orbes de HP, de recurso e de efeito (marco 8A), posicionados pela fase
 // ou largados por inimigos, e itens (marco 6) largados por inimigos. A coleta acontece na etapa 7 do tick (gatilhos por célula alcançada) como uma
 // transação: o primeiro coletor válido, na ordem rotativa do tick, consome o objeto, que sai do
@@ -28,10 +29,10 @@ import { RARIDADES } from '../modos/modo';
 export { novoObjeto };
 
 /** Quanto o orbe daria a esta entidade agora (0 = não serve, não coleta). */
-export function ganhoDoObjeto(o: ObjetoNoMundo, e: Entidade): number {
+export function ganhoDoObjeto(o: ObjetoNoMundo, e: Entidade, tick?: number): number {
   const [atual, maximo] = o.tipo === 'orbe_hp' ? [e.hp, e.hpMax] : [e.mana, e.manaMax];
   const bruto = o.modo === 'pct' ? Math.round((maximo * o.valor) / 100) : o.valor;
-  return Math.max(0, Math.min(maximo - atual, bruto));
+  return Math.max(0, Math.min(maximo - atual, o.tipo === 'orbe_hp' && tick !== undefined ? Math.round(bruto * fatorCuraTerreno(e, tick)) : bruto));
 }
 
 /** Baú e loja abrem por `interagir`; o resto é coletado ao pisar. */
@@ -123,7 +124,7 @@ export function coletarObjetos(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       saida.push({ t: 'coletou', tick: estado.tick, id: quem.id, objetoId: o.objetoId, tipo: o.tipo, ganho: 1, itemId: null });
       continue;
     }
-    const ganho = ganhoDoObjeto(o, quem);
+    const ganho = ganhoDoObjeto(o, quem, estado.tick);
     if (ganho <= 0) continue;
     consumidos.add(o.objetoId);
     if (o.tipo === 'orbe_hp') quem.hp += ganho;

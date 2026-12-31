@@ -439,6 +439,9 @@ export interface Entidade {
   aoQuebrarEscudo?: EfeitoCanonico[];
   /** Marco 40 (13/11/2026, D-162): até que tick cada reação elemental espera para disparar de novo neste alvo. */
   reacoesAte?: Record<string, number>;
+  /** Influências transitórias das zonas que cobrem o corpo, recalculadas pela simulação. */
+  zonaControle?: number;
+  abrigoZona?: { fonte: number; escudo: number; danoPct: number };
   parcelasRecebidas?: number[]; // Ações parceladas que já ativaram efeitos nesta vítima.
   /** Marco 18: a última habilidade que usou (combos e a Lâmina rúnica). */
   tatica?: MemoriaTatica;
@@ -696,9 +699,7 @@ export function congelada(e: Entidade): boolean {
 }
 const copiarCelulas = (lista: readonly Celula[]): Celula[] => lista.map((c) => ({ x: c.x, y: c.y }));
 // Clone explícito, campo a campo (§5.3 regra 4).
-export function clonarEntidade(e: Entidade): Entidade {
-  return copiarEntidade(e, true);
-}
+export function clonarEntidade(e: Entidade): Entidade { return copiarEntidade(e, true); }
 /** 27/12/2026 (D-257): a cópia do estado público, sem a bolsa e sem a IA (quem chama põe o que é público). */
 export function clonarSemPrivados(e: Entidade): Entidade {
   return copiarEntidade(e, false);
@@ -731,6 +732,7 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
   if (e.furia) c.furia = { ...e.furia };
   if (e.parcelasRecebidas) c.parcelasRecebidas = [...e.parcelasRecebidas];
   if (e.reacoesAte) c.reacoesAte = { ...e.reacoesAte };
+  if (e.abrigoZona) c.abrigoZona = { ...e.abrigoZona };
   if (e.dominioMortos) c.dominioMortos = { ...e.dominioMortos, limites: { ...e.dominioMortos.limites } };
   if (e.movimentoClasse) c.movimentoClasse = clonarMovimento(e.movimentoClasse);
   if (e.ultimaDePapel) c.ultimaDePapel = { ...e.ultimaDePapel, alvos: [...e.ultimaDePapel.alvos] };

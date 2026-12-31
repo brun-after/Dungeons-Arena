@@ -376,6 +376,7 @@ export interface EstadoJogo {
   supernovas?: { donoId: string; acaoId: number; x: number; y: number; dano: number; tick: number }[];
   encantos?: import('../combat/mago').Encanto[];
   telecineses?: import('../combat/telecinese').Telecinese[];
+  zonasControle?: import('../entities/criaturas/zona-formas').ZonaControle[];
   camposTaticos?: CampoTatico[];
   /** Marco 27 (29/10/2026, D-126): o solo amaldiçoado do Necromante e a runa do Mago (combat/solos.ts). */
   solos?: Solo[];
@@ -528,6 +529,7 @@ export function clonarEstado(estado: EstadoJogo, copiar: (e: Entidade) => Entida
       ...t, mira: { ...t.mira }, atingidos: [...t.atingidos], fonte: { ...t.fonte }, origens: t.origens.map(o => ({ ...o })),
       ...(t.choques && { choques: t.choques.map(c => ({ ...c })) }),
     })) }),
+    ...(estado.zonasControle && { zonasControle: estado.zonasControle.map(z => ({ ...z, ...(z.gelo && { gelo: Object.fromEntries(Object.entries(z.gelo).map(([id, p]) => [id, { ...p }])) }) })) }),
     ...(estado.camposTaticos ? { camposTaticos: estado.camposTaticos.map((c) => ({ ...c, ...(c.doses && { doses: { ...c.doses } }), efeito: copiaEfeito(c.efeito) })) } : {}),
     versao: estado.versao,
     faseId: estado.faseId,

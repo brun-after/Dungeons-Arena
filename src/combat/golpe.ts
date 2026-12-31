@@ -1,3 +1,5 @@
+import { sobZona, ZONA } from './influencia-zona';
+import { fatorCuraTerreno } from './selo-do-ocaso';
 import { acertoDoEquipamento } from './acerto-equipamento';
 import { servoDaHorda } from '../entities/dados-invocacao';
 import { provocarSemDano } from '../entities/ia';
@@ -171,7 +173,7 @@ function multiplicadorRecebido(estado: EstadoJogo, ctx: ContextoSimulacao, alvo:
 function partesDoGolpe(ctx: ContextoSimulacao, alvo: Entidade, hab: Habilidade, tick: number, elemental: number, passa: (r: number) => number): number {
   const f = hab.fracaoElemental;
   if (f === undefined || hab.elemento === null) return elemental;
-  const absorvido = absorcaoPct(ctx, alvo, hab.elemento);
+  const absorvido = hab.elemento === 'fogo' && sobZona(alvo, ZONA.absorve) ? 100 : absorcaoPct(ctx, alvo, hab.elemento);
   const doElemento = absorvido > 0 ? 0 : elemental;
   return (1 - f) * passa(resistenciaPct(ctx, alvo, null, tick)) + f * doElemento;
 }
@@ -268,7 +270,7 @@ export function aplicarImpacto(
     // Marco 23 (D-092): o inimigo afim absorve o próprio elemento — o golpe rola igual, mas cura em vez de ferir.
     // Marco 39 (D-150): a penetração do especialista no próprio elemento fura parte da absorção.
     const pen = penetracaoPct(ctx, atacante, hab.elemento, tick);
-    const absorvido = absorcaoPct(ctx, alvo, hab.elemento);
+    const absorvido = hab.elemento === 'fogo' && sobZona(alvo, ZONA.absorve) ? 100 : absorcaoPct(ctx, alvo, hab.elemento);
     // Marco 39 (D-151): na skill com runa, a absorção só anula a parte elemental (multiplicadorRecebido).
     const absorve = absorvido > 0 && hab.fracaoElemental === undefined ? Math.max(0, comPenetracao(100 + absorvido, pen) - 100) : 0;
     // Marco 25 (25/10/2026, D-102): entre personagens, as skills de classe batem menos no modo que pede (arena).
@@ -313,7 +315,7 @@ export function aplicarImpacto(
     absorveu = absorve > 0 && !r.falha;
     if (absorveu) {
       const antes = alvo.hp;
-      alvo.hp = Math.min(alvo.hpMax, alvo.hp + r.dano);
+      alvo.hp = Math.min(alvo.hpMax, alvo.hp + Math.round(r.dano * fatorCuraTerreno(alvo, tick)));
       cura += alvo.hp - antes;
     }
     // Marco 14: o escudo absorve antes da vida.
@@ -352,7 +354,7 @@ export function aplicarImpacto(
     const conversao = atacante && podeFerir(atacante,alvo,ctx.modo) ? parcelaAbsorvida(alvo,hab,dano,tick) : 0;
     if (conversao > 0) {
       dano -= conversao;
-      const ganho = Math.min(alvo.hpMax - alvo.hp + dano,conversao);
+      const ganho = Math.min(alvo.hpMax - alvo.hp + dano, Math.round(conversao * fatorCuraTerreno(alvo, tick)));
       alvo.hp += ganho;
       saida.push({ t:'efeitoResultado', tick, alvoId:alvo.id, origemId:alvo.id, tipo:'cura', dano:0, cura:ganho, mana:0 });
     }

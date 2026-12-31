@@ -12,7 +12,9 @@ Cada espécie comum tem um ataque básico, uma habilidade de classe e seus próp
 
 ## Dois controles de grupo que mudam a luta
 
-**Tecelã do Vazio.** A teia lançada prende e puxa. A armada no chão também pode atordoar. Depois que o controle termina, o jogador tem dois segundos livres de novas teias. As teias ainda ferem. Outra aranha não renova a proteção e as demais fontes de controle continuam valendo.
+**Tecelã do Vazio.** A teia lançada prende e puxa. A armada no chão também pode atordoar. Depois que o controle termina, o jogador tem dois segundos livres de novas teias. As teias ainda ferem.
+
+**Tempo para reagir.** Em PvE e PvP, os bloqueios de ação e movimento compartilham a proteção. Um Silente não consegue prolongar o silêncio do Dragão nem emendar um atordoamento durante os dois segundos seguintes. Lentidão, interferências na visão ou na mira e deslocamentos forçados têm janelas separadas. Purificar um controle antecipa o início da imunidade. O dano dos golpes continua valendo.
 
 **Riscador.** O salto tem 0,55 s de preparo e 3 s de recarga. A criatura anda em volta do alvo entre os saltos. Cada salto deixa três minas em linha por até 8,5 s. Pisar em qualquer uma detona a fileira e aplica o dano e o controle de uma só mina. Cada fileira é independente. As fileiras já não formam o antigo anel de aprisionamento.
 
@@ -135,6 +137,48 @@ A segunda coluna descreve o sinal no chão. O Monstruário mostra a regra da té
 | Obelisco Vigia | Passagem verde | A Pedra arremessada abre uma passagem verde por 3 s. Dentro dela, a estase desse Obelisco deixa de retardar você e de proteger os monstros. |
 | Candelinha | Círculos dourados | A Lança radiante ilumina por 4 s as células que atravessa. Os círculos dourados revelam teias e expõem quem se esconde no escuro. |
 | Bobinadora | Faixa vermelha com linha de carga | Em postura de torre, repete o Míssil arcano após 1,25 s na mesma linha, com 50% mais dano. |
+
+## Percepção e Zonas de Controle
+
+O Monstruário mostra a percepção base da espécie e o alcance no maior nível visto. A distância soma os passos horizontais e verticais. Depois do nível 20, o alcance mínimo passa a 6 células. A base e o mínimo sobem 1 célula nos níveis 30, 40, 50 e assim por diante até 100. O Tiçãozinho, por exemplo, enxerga a 4 células no nível 20, 9 no nível 50 e 14 no nível 100. A escuridão, a iluminação do alvo, um ninho ou uma batalha próxima podem alterar a detecção.
+
+Cada chefe dimensional a partir do nível 15 e três espécies comuns por dimensão a partir do nível 25 podem preparar a Zona de Controle. Quem desbloqueia a zona ganha metade do alcance base como bônus, arredondado para cima, com um mínimo de 5 células extras. O alcance antes dos efeitos ambientais tem teto de 30.
+
+O círculo tem raio de 10 células. Durante o aviso de 1 s é possível interromper a conjuração. A duração cresce de 10 a 16 s e a recarga cai de 15 a 10 s até o nível 100. A recarga começa no lançamento. Mesmo com a recarga concluída, o conjurador espera pelo menos 1 s após o fim da zona para preparar outra. Uma dimensão evita sobrepor conjurações próximas. Matar o conjurador desfaz o efeito e as paredes dele imediatamente. Os chefes continuam atacando. O conjurador comum recua dentro da zona e pode usar o Passo de Fenda para escapar até 4 células quando alguém se aproxima.
+
+Os nativos da dimensão ganham escudo de 5% a 9% da vida máxima, regeneração de 0,6% a 1,08% por segundo e 10% a 18% de dano adicional, conforme o nível do conjurador. Sair e voltar ao mesmo círculo não repõe o escudo. Jogadores com pelo menos 60% de vínculo no elemento da zona ganham os mesmos benefícios e evitam as penalidades. Jogadores, NPCs aliados e neutros sofrem as ameaças. Nas regiões de perigo alto, monstros de outras dimensões também sofrem.
+
+| Dimensão | Espécies comuns conjuradoras | Como reagir |
+| --- | --- | --- |
+| Ignárea | Fagulheiro, Vidraceiro, Fornalheiro | Evite o fogo, que os defensores absorvem. Seis gêiseres se alternam. Cada um dispara a cada 2 s e atinge a origem e o destino do arco. |
+| Hiemália | Quebra-gelo, Silente, Escultor de Geada | Mova-se mesmo com a lentidão de 30%. O gelo perfura a posição de quem ficar 1 s parado. |
+| Fulgúria | Saltafaísca, Bobinadora, Para-raios | Os inimigos andam 30% mais rápido. A cada 2 s, a faixa dourada recebe uma descarga. |
+| Toxívia | Bebedor, Esporeiro, Enxame | Saia para se curar. O veneno causa dano periódico e corta 80% da cura. Se coincidir com o Selo do Ocaso, prevalece o maior corte. |
+| Umbrália | Arqueiro de Osso, Tecelã do Vazio, Faminto | Evite os fantasmas que drenam vida e mana. A maldição reduz o dano causado e a cura recebida em 20%. Efeitos negativos aplicados aos defensores duram 75% menos. |
+| Oníria | Riscador, Espelhante, Marionetista | As espirais têm 2 células de largura. A turquesa acelera em 40% e a rosa desacelera em 40% e causa dano. |
+| Lítia | Colosso de Geodo, Fundeiro, Obelisco Vigia | Evite os blocos marcados no chão. As paredes mudam a cada 2,5 s e lançam quem está sobre elas até 5 células em direção aleatória. |
+| Halônia | Pregador, Penitente, Guardião de Mármore | Atraia os inimigos para longe da cura adicional. Esta zona não causa dano. |
+| Zefíria | Galgo do Vendaval, Velejador, Ciclonista | Quatro corredores de vento se formam a cada ciclo. Seguir as setas acelera em até 40%. Andar contra a corrente causa dano crescente até o empurrão. |
+
+## Os nove bruxos de reforço
+
+Um bruxo ocupa uma vaga na primeira onda de reforços de cada chefe dimensional e depois nas ondas ímpares, desde que o anterior tenha caído. Cada chefe mantém no máximo um bruxo vivo.
+
+O **Selo do Ocaso** tem alcance de 12 células, preparo base de 1,5 s e recarga de 10 s. O alvo fica marcado no chão desde o início. Interrompa o bruxo ou saia do círculo de raio 4 antes do fim do aviso. O solo permanece amaldiçoado por 5 s, mesmo se o bruxo morrer.
+
+Quem toca o solo recebe 5 s de redução de cura, inclusive ao sair do círculo. A redução usa o nível do jogador atingido, com arredondamento para o percentual inteiro mais próximo e limites de 1% a 80%. Nos níveis 25, 50, 75 e 100, reduz a cura em 20%, 40%, 60% e 80%. Sobrepor selos não acumula nem renova o efeito. Ao fim, há 2 s de imunidade a outras aplicações, independentes da proteção contra controles.
+
+| Dimensão | Bruxo |
+| --- | --- |
+| Ignárea | Bruxo das Cinzas |
+| Hiemália | Bruxo da Geada Pálida |
+| Fulgúria | Bruxo do Trovão Oco |
+| Toxívia | Bruxo dos Esporos |
+| Umbrália | Bruxo do Eclipse |
+| Oníria | Bruxo dos Sonhos Vazios |
+| Lítia | Bruxo da Ametista |
+| Halônia | Bruxo do Sol Poente |
+| Zefíria | Bruxo das Sete Brisas |
 
 ## Os 18 chefes exclusivos
 

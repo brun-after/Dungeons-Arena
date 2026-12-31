@@ -1,3 +1,4 @@
+import { fatorCuraTerreno } from '../combat/selo-do-ocaso';
 // Regeneração contínua de recurso (§2.12), etapa 4 do tick, e por célula caminhada (10A-2).
 
 import type { ContextoSimulacao } from '../core/contexto';
@@ -72,6 +73,6 @@ export function regenerarPorPasso(estado: EstadoJogo, ctx: ContextoSimulacao, e:
   if ((e.hp >= e.hpMax && e.mana >= e.manaMax) || perseguido(estado, ctx, e)) return;
   const r = ctx.balance.recursos;
   // Marco 17: a Constituição acima de 10 dá mais vida por célula.
-  e.hp = Math.min(e.hpMax, e.hp + vidaPorCelula(e.atributos, ctx.balance));
+  e.hp = Math.min(e.hpMax, e.hp + Math.round(vidaPorCelula(e.atributos, ctx.balance) * fatorCuraTerreno(e, estado.tick)));
   e.mana = Math.min(e.manaMax, e.mana + r.regenManaPorCelula);
 }

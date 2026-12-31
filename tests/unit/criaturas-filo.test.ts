@@ -291,10 +291,10 @@ describe('mecânicas de arena dos chefes', () => {
 });
 
 describe('o monstruário no diário', () => {
-  it('as 81 criaturas das dimensões e os encontros especiais entram no diário com lore e dica', () => {
+  it('as 90 criaturas das dimensões e os encontros especiais entram no diário com lore e dica', () => {
     const c = cena();
     const criaturas = entradasDoDiario(c.ctx).filter((e) => e.tipo === 'criatura');
-    expect(criaturas.filter(e => preset(e.id.slice(9)).dimensao)).toHaveLength(81);
+    expect(criaturas.filter(e => preset(e.id.slice(9)).dimensao)).toHaveLength(90);
     expect(criaturas.filter(e => !preset(e.id.slice(9)).dimensao).map(e => e.id).sort()).toEqual([
       'criatura:arvore_viva', 'criatura:reflexo_do_sonho',
       ...['agulhao','astrolabio','barqueira','carcereiro','ceifaluz','cerva','escrivao','estalo','estandarte','fundidor','haldora','mariposa','raspa','relicario','vaelthor','voraz'].map(id=>'criatura:sino_'+id),

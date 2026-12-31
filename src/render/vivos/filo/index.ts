@@ -3,6 +3,7 @@
 
 import type { Fera } from './kit';
 import { APOIOS_FILO } from './apoios';
+import { BRUXOS_FILO } from './bruxos';
 import { breuzinho, candelinha, floquinho, gosminho, sonequinha, ticaozinho } from './bolhas';
 import { bobinadora, enxamePutrido, maeColmeia, tecelaDoVazio, zunzum } from './insetos';
 import { faminto, galgoDoVendaval, pedrico, pluminha } from './feras';
@@ -28,6 +29,7 @@ const dragao = (criar: () => Fera): ProcDeFilo => ({ criar, altura: 2.6, quadro:
 
 export const PROCS_FILO: Readonly<Record<string, ProcDeFilo>> = {
   ...APOIOS_FILO,
+  ...BRUXOS_FILO,
   ticaozinho: p(ticaozinho, 0.6),
   floquinho: p(floquinho, 0.72),
   gosminho: p(gosminho, 0.55),
