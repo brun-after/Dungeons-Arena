@@ -1,3 +1,4 @@
+import { perdaDeFamilia } from '../../progression/viagem';
 // Marco 61 (12/12/2026, D-223): a passiva das garras, a família de arma do Druida (data/armas.json). O apetrecho de
 // garras deixa o Druida de corpo a corpo mesmo em humano e o cura: uma fração do dano de cada golpe de perto que ele
 // dá e uma fração da vida a cada troca de forma. Sem as garras na mão, a cura cai (`semFamiliaridade.garrasPct`); na
@@ -23,7 +24,7 @@ function curar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, valor: n
 /** O quanto da passiva vale: inteira com as garras, menor sem elas (só para a classe dona). */
 function fatorDaPassiva(ctx: ContextoSimulacao, e: Entidade): number {
   if (passivaAtiva(ctx, e, 'garras')) return 1;
-  if (passivaSemArma(ctx, e, 'garras')) return Math.max(0, 1 + ctx.balance.armas.semFamiliaridade.garrasPct / 100);
+  if (passivaSemArma(ctx, e, 'garras')) return Math.max(0, 1 + perdaDeFamilia(ctx.modo.sobrevivencia.estudoAvanca, e.bolsa, ctx.balance.armas.semFamiliaridade.garrasPct) / 100);
   return 0;
 }
 

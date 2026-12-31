@@ -125,13 +125,13 @@ export function pesosDoPedido(ctx: ContextoSimulacao, p: Omit<PedidoDePeca, 'ele
   const porNivel = p.perfil.crescePorNivel ? 1 + (ctx.balance.itensGerados.raridadePorNivelPct / 100) * Math.max(0, p.nivel - 1) : 1;
   const bonus = Math.max(0, 1 + (p.bonusRaridadePct ?? 0) / 100);
   const min = p.raridadeMin ? RARIDADES.indexOf(p.raridadeMin) : 0;
-  const pesos = Object.fromEntries(RARIDADES.map((r, i) => [r, i < min ? 0 : Math.max(0, p.perfil.pesoRaridade[r]) * (r === 'comum' ? 1 : porNivel * bonus)])) as Record<Raridade, number>;
+  const pesos = Object.fromEntries(RARIDADES.map((r, i) => [r, i < min ? 0 : Math.max(0, p.perfil.pesoRaridade[r]) * (r === 'comum' ? 1 : porNivel * (i >= 2 ? bonus : 1))])) as Record<Raridade, number>;
   // Sem nenhum peso na faixa pedida (o perfil não chega à raridade mínima), vale a mínima.
   if (RARIDADES.every((r) => pesos[r] <= 0)) pesos[p.raridadeMin ?? 'comum'] = 1;
   return pesos;
 }
 
-function raridadePorPeso(rng: EstadoRng, pesos: Readonly<Record<Raridade, number>>): Raridade {
+export function raridadePorPeso(rng: EstadoRng, pesos: Readonly<Record<Raridade, number>>): Raridade {
   const total = RARIDADES.reduce((s, r) => s + pesos[r], 0);
   let sorteio = aleatorio(rng) * total;
   for (const r of RARIDADES) {

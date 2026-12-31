@@ -37,10 +37,11 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   const estoque = loja.locator('.estoque-loja');
   await expect(estoque.locator('[data-chave="comprar-escudo_madeira"]')).toHaveAccessibleName(/Requer nível 1$/);
   await expect(estoque.locator('[data-chave="comprar-livro_ceifa_de_almas"]')).toHaveAccessibleName(/Requer nível 5$/);
-  const paves = estoque.locator('.linha-item').filter({ has: page.locator('[data-chave="comprar-paves_do_campanario"]') });
-  await expect(paves.locator('.nome-item')).toContainText('Requer nível 24');
-  await expect(paves.locator('.nome-item [role="img"]')).toBeVisible();
-  await expect(paves.getByRole('button')).toBeEnabled();
+  await expect(estoque.locator('[data-chave="comprar-paves_do_campanario"]')).toHaveCount(0);
+  const escudo = estoque.locator('.linha-item').filter({ has: page.locator('[data-chave="comprar-escudo_madeira"]') });
+  await expect(escudo.locator('.nome-item')).toContainText('Requer nível 1');
+  await expect(escudo.locator('.nome-item [role="img"]')).toBeVisible();
+  await expect(escudo.getByRole('button')).toBeEnabled();
   const peca = loja.locator('.vitrine-loja .nome-item').first();
   await expect(peca).toContainText(/Requer nível \d+/);
   await expect(peca).not.toContainText(' · nv ');

@@ -1,3 +1,4 @@
+import type { ProgressoEconomico } from '../progression/viagem';
 import type { EstadoArmas } from './estado-armas';
 export type { EstadoArmas } from './estado-armas';
 import { grauVisivel } from '../progression/insignia';
@@ -85,7 +86,6 @@ export interface EfeitoAtivo {
  * Marco 27 (29/10/2026, D-126): o estado das armas de classe na entidade. Só primitivos. O básico da mão secundária é
  * derivado do equipamento (progression/armas.ts); o contador anda a cada básico lançado.
  */
-
 /**
  * Só o falcão do Aventureiro: `pousado` no ombro do dono (marco 24, D-098); `mergulho` voando ao alvo do golpe e
  * `dash` cortando a linha de um projétil (marco 25, D-102), os dois mais rápidos que a patrulha.
@@ -180,7 +180,7 @@ export interface HabilidadeConhecida {
  * volta também os pontos que tinha posto nele.
  */
 export const SISTEMA_DO_PERSONAGEM = 40;
-export interface Bolsa {
+export interface Bolsa extends ProgressoEconomico {
   atributosBase: Atributos;
   defesaBase: number;
   hpBase: number;
@@ -400,6 +400,7 @@ export interface Entidade {
   arquetipo: Arquetipo;
   nivel: number;
   /** Incrementa a cada respawn; o id continua estável (§3.6). */
+  elite?: boolean;
   geracao: number;
   origemX: number;
   origemY: number;

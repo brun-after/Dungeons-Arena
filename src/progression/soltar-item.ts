@@ -1,3 +1,4 @@
+import { vinculado } from '../progression/viagem';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -13,7 +14,7 @@ export function soltarItem(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entida
   if (e.interacao) { recusarItem(e, 'congelado', estado.tick, saida); return; }
   const indice = bolsa.mochila.findIndex((i) => i.invId === invId);
   const entrada = bolsa.mochila[indice];
-  if (!entrada || !ctx.conteudo.itens.has(entrada.itemId) || !Number.isSafeInteger(qtd) || qtd <= 0 || qtd > entrada.qtd) {
+  if (!entrada || vinculado(entrada.itemId) || !ctx.conteudo.itens.has(entrada.itemId) || !Number.isSafeInteger(qtd) || qtd <= 0 || qtd > entrada.qtd) {
     recusarItem(e, 'nao_encontrado', estado.tick, saida); return;
   }
   const origem = { x: e.x, y: e.y };

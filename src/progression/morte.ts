@@ -1,3 +1,6 @@
+import { complementoDeOuro } from './precos';
+import { catalogoLoot, equipamentoDoEncontro, livroDe } from './origens-loot';
+import { ehPergaminho } from './passiva-aventureiro';
 import { morteTecnica } from '../combat/tecnicas';
 import { registrarEncontro } from './diario';
 import { especieInspecionavel } from '../combat/segredos-especie';
@@ -298,6 +301,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
           x: e.origemX,
           y: e.origemY,
           nivel: e.nivel,
+          ...(e.elite && { elite: true }),
           geracao: e.geracao + 1,
           abates: e.abates + 1,
           noTick: estado.tick + ticksDe(segundos * 1000),
@@ -365,34 +369,68 @@ function largarDrops(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, sa
   // Marco 30 (D-129): o loot do lugar (no Mundo, pelo perigo da região).
   const renascido = Math.max(d.pisoRenascidoPct / 100, ctx.balance.xp.decaimentoAntifarm ** e.abates);
   const lootMult = (lootPctEm(ctx.modo, e.x, e.y) / 100) * renascido * recompensaDaNoite(ctx);
-  const ouro = Math.round(e.xpBase * d.ouroPorXp * (0.5 + aleatorio(estado.rng)) * fatoresDoMundo(estado, ctx).recompensa * lootMult);
+  const progressao = ctx.modo.sobrevivencia.estudoAvanca && !e.bolsa && e.xpBase>0 && d.ouroPorXp>0;
+  const ameaca = e.arquetipo==='boss' ? (ctx.modo.chefeMaior ? 15 : 8) : e.elite ? 3 : 1;
+  const base = e.xpBase*d.ouroPorXp + (progressao ? complementoDeOuro(e.nivel)*ameaca : 0);
+  const variacao = progressao ? 0.75+0.5*aleatorio(estado.rng) : 0.5+aleatorio(estado.rng);
+  const ouro = Math.round(base*variacao*fatoresDoMundo(estado,ctx).recompensa*Math.min(2.5*renascido,lootMult));
   if (ouro > 0) largarPerto(ctx, e.x, e.y, (x, y) => largarOuro(estado, ouro, x, y, saida));
   sortearItensDoAbate(estado, ctx, e, entregar, lootMult, renascido, quem);
 }
 
 type EntregarDrop = (itemId: string, qtd?: number, ref?: string | null) => void;
 
+// Um só pacote para a sala, mesmo se o golpe final vier de um servo.
+function grupoDoLoot(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade, autor?: Entidade) {
+  if (ctx.modo.id !== 'cooperativo' || !autor?.bolsa || morto.bolsa) return;
+  const janela = ticksDe(ctx.balance.combate.janelaParticipacaoS * 1000);
+  const lutaram = morto.participacao.filter(p=>estado.tick-p.tick<=janela)
+    .map(p=>creditado(estado,buscarEntidade(estado,p.id)))
+    .filter((e): e is Entidade => !!e?.bolsa && podeFerir(e,morto,ctx.modo));
+  const grupo = partilhaDeGrupo(estado,ctx,morto,autor,lutaram);
+  const lista = [...(grupo?.keys() ?? new Set([autor,...lutaram]))].sort((a,b)=>a.id<b.id?-1:1);
+  const b = autor.bolsa;
+  const contadores = estado.lootGrupo ??= {turno:0,semArma:b.semArma ?? 0,semLivro:b.semLivro ?? 0,
+    semPeca:b.azarDePeca?.semPeca ?? 0,semRara:b.azarDePeca?.semRara ?? 0};
+  const escolhido = lista[contadores.turno++ % lista.length] ?? autor;
+  if (escolhido.bolsa) {
+    escolhido.bolsa.semArma=contadores.semArma;
+    escolhido.bolsa.semLivro=contadores.semLivro;
+    escolhido.bolsa.azarDePeca={semPeca:contadores.semPeca,semRara:contadores.semRara};
+  }
+  return { lista, escolhido, contadores };
+}
+
 export function sortearItensDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, entregar: EntregarDrop, lootMult: number, renascido: number, quem?: Entidade): void {
   const d = ctx.balance.drops;
+  const boss = e.arquetipo === 'boss';
+  const maior = boss && ctx.modo.chefeMaior;
+  const autor = creditado(estado,quem);
+  const grupo = grupoDoLoot(estado,ctx,e,autor);
+  const dono = grupo?.escolhido ?? autor;
+  const bolsa = dono?.bolsa ?? undefined;
+  const limite = Math.min(2.5 * renascido,lootMult);
+  const extra = boss ? 1 : (limite+renascido)/2;
+  const taxa = (normal:number, elite:number, chefe:number, final:number) => boss ? (maior ? final : chefe) : e.elite ? elite : normal;
+  const origem = [estado.faseId,e.id,e.geracao,e.abates,estado.tick,bolsa?.personagemId,bolsa?.abatesLoot].join('/');
+  const sorte = (canal:string) => criarRng(hashTexto(origem+'/'+canal));
+  const gerada = sorte('gerada');
   // Marco 14: livro raro, com uma habilidade gerada pela semente no nível do inimigo (D-057).
   const livro = ctx.conteudo.itens.get(ID_LIVRO_RARO);
-  if (livro && aleatorio(estado.rng) < ctx.balance.geracao.chanceLivroRaro) {
-    const bolsa = creditado(estado, quem)?.bolsa;
+  if (livro && aleatorio(gerada) < taxa(ctx.balance.geracao.chanceLivroRaro,0.06,0.10,0.15)*extra) {
     const presentes = bolsa && assinaturasNaBolsa(ctx, bolsa, true);
     for (let tentativa = 0; tentativa < 16; tentativa++) {
-      const ref = idGerada(proximoU32(estado.rng), e.nivel);
+      const ref = idGerada(proximoU32(gerada), e.nivel);
       if (presentes?.size && presentes.has(assinaturaDoLivro(ctx, ref) ?? '')) continue;
       entregar(livro.id, 1, ref);
       break;
     }
   }
-  const boss = e.arquetipo === 'boss';
-  const rngReceita = criarRng(hashTexto([estado.faseId, e.id, e.abates, estado.tick, 'receita'].join('/')));
-  const receita = sortearReceita(ctx, rngReceita, boss, lootMult);
+  const receita = sortearReceita(ctx, sorte('receita'), boss, extra * (e.elite && !boss ? 1.5 : 1));
   if (receita) entregar(receita.id);
   // D-075: essências temáticas têm sorteio independente, sem deslocar o RNG do combate e do loot existente.
-  const rngEssencia = criarRng(hashTexto(`${estado.faseId}/${e.id}/${e.nivel}/essencia`));
-  const chance = boss ? ctx.balance.progressaoItens.runaTransmutacaoBossChancePct : ctx.balance.progressaoItens.essenciaChancePct;
+  const rngEssencia = sorte('essencia');
+  const chance = boss ? ctx.balance.progressaoItens.runaTransmutacaoBossChancePct : (e.elite ? 5 : ctx.balance.progressaoItens.essenciaChancePct) * extra;
   if (ctx.modo.sobrevivencia.estudoAvanca && aleatorio(rngEssencia) * 100 < chance) {
     // 22/12/2026. A runa de transmutação herda o sorteio da antiga essência de fusão.
     if (boss) entregar('runa_de_transmutacao');
@@ -404,15 +442,59 @@ export function sortearItensDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, 
     }
   }
   largarMateriais(estado, ctx, e, entregar);
-  largarRunaElemental(estado, ctx, e, entregar);
-  largarDaForja(estado, ctx, e, entregar);
-  // Marco 47 (20/11/2026, D-190): as peças de armadura, com a garantia contra azar de quem leva o crédito.
-  for (const id of pecasDoAbate(estado, ctx, e, creditado(estado, quem), lootMult, renascido)) entregar(id);
-  if (aleatorio(estado.rng) >= Math.min(1, (boss ? d.chanceItemBoss : d.chanceItem) * lootMult)) return;
-  // Marco 27 (D-126): a sorte do Aventureiro nos pergaminhos (de quem abateu, ou do dono da invocação).
-  const item = sortearItem(estado, ctx, boss, e.nivel, sorteDePergaminhoPct(ctx, quem ? creditado(estado, quem) : undefined));
-  if (!item) return;
-  entregar(item.id);
+  largarRunaElemental(ctx,e,entregar,sorte('runa'),extra);
+  largarDaForja(ctx,e,entregar,sorte('forja'),extra);
+  for (const id of pecasDoAbate(estado,ctx,e,dono,limite,renascido)) entregar(id);
+  if (!ctx.modo.sobrevivencia.estudoAvanca || e.bolsa) {
+    if (aleatorio(estado.rng)<(boss?d.chanceItemBoss:d.chanceItemLivre)*lootMult) {
+      const item = sortearItem(estado,ctx,boss,e.nivel,sorteDePergaminhoPct(ctx,dono));
+      if (item) entregar(item.id);
+    }
+    return;
+  }
+  const bonus = ctx.conteudo.sorteio.loot.raridadePorDificuldadePct[estado.dificuldade];
+  if (boss && e.preset==='necromante_ancestral' && autor?.bolsa) {
+    const b=autor.bolsa;
+    if (!b.vitorias?.[e.preset]) entregar('breu_liquido');
+    if (!b.desafiosCovil?.includes(e.preset) && !estado.entidades.some(x=>vivo(x) && x.invocacao?.donoId===e.id && x.invocacao.exercitoBoss)) {
+      (b.desafiosCovil ??= []).push(e.preset);
+      entregar('receita_cajado_do_ossuario');
+    }
+  }
+  const passo = Math.min(1,renascido);
+  const semArma = (bolsa?.semArma ?? 0)+passo;
+  const semLivro = (bolsa?.semLivro ?? 0)+passo;
+  const arma = sorte('arma');
+  const livroFixo = sorte('livro');
+  const acessorio = sorte('acessorio');
+  const alvo = boss || semArma>=20 || aleatorio(arma)<taxa(d.chanceItem,0.12,1,1)*limite
+    ? equipamentoDoEncontro(ctx,arma,e,bonus,true,bolsa) : null;
+  if (alvo) entregar(alvo);
+  if (aleatorio(acessorio)<taxa(0.02,0.06,0.25,0.4)*(boss?1:limite)) {
+    const id = equipamentoDoEncontro(ctx,acessorio,e,bonus,false,bolsa);
+    if (id) entregar(id);
+  }
+  const fixo = semLivro>=80 || aleatorio(livroFixo)<taxa(0.02,0.06,0.25,0.4)*(boss?1:limite)
+    ? livroDe(ctx,livroFixo,e.preset) : null;
+  if (fixo) entregar(fixo.id);
+  if (bolsa) {
+    const protecao = {semArma:alvo ? 0 : semArma,semLivro:fixo ? 0 : semLivro};
+    if (grupo) Object.assign(grupo.contadores,protecao,bolsa.azarDePeca);
+    for (const participante of grupo?.lista ?? [dono]) {
+      const b=participante?.bolsa;
+      if (!b) continue;
+      b.abatesLoot=(b.abatesLoot ?? 0)+passo;
+      Object.assign(b,protecao);
+      if (bolsa.azarDePeca && grupo) b.azarDePeca={...bolsa.azarDePeca};
+    }
+  }
+  const consumo = sorte('consumo');
+  if (aleatorio(consumo)<taxa(0.05,0.08,0.15,0.2)*(boss?1:limite)) {
+    const lista = catalogoLoot(ctx).consumiveis.filter(i=>i.nivelMinimo<=e.nivel);
+    const peso = (i:typeof lista[number])=>ehPergaminho(i)?1+sorteDePergaminhoPct(ctx,dono)/100:1;
+    let n = aleatorio(consumo)*lista.reduce((s,i)=>s+peso(i),0);
+    for(const i of lista) if((n-=peso(i))<0){ entregar(i.id); break; }
+  }
 }
 
 /**
@@ -442,23 +524,21 @@ function largarMateriais(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
  * Marco 50 (21/11/2026, D-196): a runa elemental cai da criatura do elemento (o de uma das skills dela, sorteado), com
  * um RNG próprio pela instância. Só onde o estudo avança (as runas são da alquimia).
  */
-function largarRunaElemental(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, entregar: EntregarDrop): void {
+function largarRunaElemental(ctx: ContextoSimulacao, e: Entidade, entregar: EntregarDrop, rng: ReturnType<typeof criarRng>, mult:number): void {
   if (!ctx.modo.sobrevivencia.estudoAvanca || e.bolsa) return;
   const elementos = [...new Set([e.ataqueBasico, ...e.habilidades].map((h) => definicaoDe(ctx, h)?.base.elemento).filter((x): x is Elemento => !!x))];
   if (elementos.length === 0) return;
   const r = ctx.balance.alquimia.dropRuna;
-  const rng = criarRng(hashTexto(`${estado.faseId}/${e.id}/${String(e.geracao)}/runa`));
-  if (aleatorio(rng) * 100 >= (e.arquetipo === 'boss' ? r.chefePct : r.chancePct)) return;
+  if (aleatorio(rng) * 100 >= (e.arquetipo === 'boss' ? r.chefePct : (e.elite ? 8 : r.chancePct)*mult)) return;
   const item = ctx.conteudo.itens.get(`runa_${elementos[inteiro(rng, 0, elementos.length - 1)] ?? ''}`);
   if (item) entregar(item.id);
 }
 
 /** Marco 51 (21/11/2026, D-197): a receita da forja e o material da dimensão, onde o estudo avança. */
-function largarDaForja(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, entregar: EntregarDrop): void {
+function largarDaForja(ctx: ContextoSimulacao, e: Entidade, entregar: EntregarDrop, rng: ReturnType<typeof criarRng>, mult:number): void {
   if (!ctx.modo.sobrevivencia.estudoAvanca || e.bolsa) return;
-  const rng = criarRng(hashTexto(`${estado.faseId}/${e.id}/${String(e.geracao)}/forja`));
   const noNinho = ninhoDe(ctx.fase.ninhos, e.preset, e.x, e.y) !== null; // Marco 53 (D-203)
-  for (const id of dropsDaForja(ctx, e.preset, e.arquetipo === 'boss', rng, noNinho, ctx.fase.dimensaoDominante)) entregar(id);
+  for (const id of dropsDaForja(ctx, e.preset, e.arquetipo === 'boss', rng, noNinho, ctx.fase.dimensaoDominante, mult*(e.elite?2:1))) entregar(id);
 }
 
 function celulaLivreParaRenascer(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: { x: number; y: number }): { x: number; y: number } {
@@ -525,6 +605,7 @@ function processarRespawns(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Ev
       pendentes.push(r);
       continue;
     }
+    if (r.elite) e.elite = true;
     e.geracao = r.geracao;
     e.abates = r.abates;
     estado.entidades.push(e);

@@ -1,3 +1,4 @@
+import { iniciais as armasDeViagem } from '../progression/viagem';
 import { maestrias, opcoesValidas } from '../progression/maestria-classe';
 import { lerHistoricoXp, unirHistoricosXp } from '../progression/xp-antifarm';
 // O personagem que cada um traz do próprio slot para a campanha cooperativa (marco 15, 15/10/2026, D-061). Puro.
@@ -169,6 +170,7 @@ function conferirItens(b: Objeto, bolsa: Bolsa, nivel: number, ctx: ContextoSimu
   let proximo = 1;
   const entrada = (v: unknown): ItemNaMochila | null => {
     if (!ehObjeto(v) || typeof v.itemId !== 'string') return null;
+    if (v.itemId.startsWith('viagem_')) return null;
     const item = ctx.conteudo.itens.get(v.itemId);
     if (!item) return null;
     const qtd = limitar(inteiro(v.qtd) ?? 1, 1, empilha(item) ? pilhaMax : 1);
@@ -180,7 +182,7 @@ function conferirItens(b: Objeto, bolsa: Bolsa, nivel: number, ctx: ContextoSimu
     const e = entrada(pedidoEquip[slot]);
     const item = e ? ctx.conteudo.itens.get(e.itemId) : undefined;
     // Marco 27 (D-126): sem arma na mão principal, fica a de partida da classe (criarJogador já pôs).
-    const atual = slot === 'arma_principal' && !e ? bolsa.equipamento.arma_principal : null;
+    const atual = slot === 'arma_principal' && !e && !bolsa.viagem ? bolsa.equipamento.arma_principal : null;
     const inicial = atual ? { ...atual, invId: `i${String(proximo++)}` } : null;
     bolsa.equipamento[slot] = e && item && cabeNoSlot(item, slot) && item.nivelMinimo <= nivel ? e : inicial;
   }
@@ -188,6 +190,11 @@ function conferirItens(b: Objeto, bolsa: Bolsa, nivel: number, ctx: ContextoSimu
     .map(entrada)
     .filter((e): e is ItemNaMochila => e !== null)
     .slice(0, capacidade);
+  const reserva=bolsa.viagem;
+  if (reserva && !bolsa.equipamento.arma_principal && bolsa.mochila.length<capacidade &&
+    lista(b.mochila).some(v=>ehObjeto(v) && v.itemId==='viagem_'+reserva)) {
+    bolsa.mochila.push({invId:'viagem',itemId:'viagem_'+reserva,qtd:1,ref:null});
+  }
   bolsa.proximoInv = proximo;
   bolsa.ouro = limitar(inteiro(b.ouro) ?? 0, 0, ctx.balance.economia.ouroMax);
 }
@@ -219,6 +226,11 @@ export function conferirPersonagem(pedido: unknown, ctx: ContextoSimulacao, id: 
   if (b.xpFracao !== undefined) bolsa.xpFracao = typeof b.xpFracao === 'number' && Number.isFinite(b.xpFracao) && b.xpFracao >= 0 && b.xpFracao < 1 ? b.xpFracao : 0;
   if (b.xpPorFase !== undefined) bolsa.xpPorFase = lerHistoricoXp(b.xpPorFase);
   // Marco 47 (20/11/2026, D-190): a garantia contra azar do loot de armadura segue o personagem (nunca acima do teto).
+  if (typeof b.viagem === 'string' && armasDeViagem.includes(b.viagem)) bolsa.viagem = b.viagem;
+  for (const campo of ['semArma','semLivro','abatesLoot','encomendas','sucata'] as const) {
+    const n = b[campo];
+    if (typeof n === 'number' && Number.isFinite(n)) bolsa[campo] = limitar(campo==='sucata'?Math.floor(n):n,0,campo==='sucata'?99:campo === 'semArma' ? 20 : campo === 'semLivro' ? 80 : 1_000_000);
+  }
   const azar = b.azarDePeca;
   if (ehObjeto(azar)) {
     const g = ctx.conteudo.sorteio.loot.garantia;

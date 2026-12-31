@@ -137,12 +137,13 @@ export function equipar(e: Entidade, ctx: ContextoSimulacao, invId: string, slot
     const entrada = bolsa.mochila[indice];
     const item = entrada ? ctx.conteudo.itens.get(entrada.itemId) : undefined;
     if (!entrada || !item) return recusa('nao_encontrado');
+    if (entrada.itemId.startsWith('viagem_') && slot!=='arma_principal') return recusa('slot_invalido');
     if (!cabeNoSlot(item, slot)) return recusa('slot_invalido');
     if (e.nivel < item.nivelMinimo) return recusa('nivel_insuficiente');
     // Tira da mochila e troca com o que estava no slot: a troca sempre cabe.
     bolsa.mochila.splice(indice, 1);
     const anterior = bolsa.equipamento[slot];
-    if (anterior) bolsa.mochila.push(anterior);
+    if (anterior && !anterior.itemId.startsWith('viagem_')) bolsa.mochila.push(anterior);
     bolsa.equipamento[slot] = entrada;
     recalcularFicha(e, ctx);
     saida.push({ t: 'equipou', tick, id: e.id, itemId: item.id, slot });

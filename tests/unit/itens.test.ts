@@ -211,7 +211,7 @@ describe('nível e pontos (§2.12)', () => {
 });
 
 describe('drops e coleta de itens', () => {
-  const comItem = (chance: number): Balance => ({ ...BALANCE_PADRAO, drops: { ...BALANCE_PADRAO.drops, chanceOrbeHp: 1, chanceItem: chance } });
+  const comItem = (chance: number): Balance => ({ ...BALANCE_PADRAO, drops: { ...BALANCE_PADRAO.drops, chanceOrbeHp: 1, chanceItem: chance, chanceItemLivre: chance } });
 
   it('o item é sorteado à parte do orbe e do ouro, cai ao lado deles e só na primeira morte', () => {
     const c = cenario(comItem(1));

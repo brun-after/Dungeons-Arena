@@ -1,3 +1,4 @@
+import { revenda } from './precos';
 // Catálogo de itens (§2.10), lido e validado de src/data/itens.json. Marco 6 (13/10/2026):
 // equipamento com bônus de atributo (absoluto ou percentual) e de defesa, e consumíveis com
 // efeitos. Marco 8A: os efeitos vêm do registro (§2.8), normalizados como os das habilidades.
@@ -82,7 +83,8 @@ export const recebeEfeitoDeArma = (item: Pick<Item, 'slotPadrao' | 'icone' | 'ar
   item.slotPadrao === 'arma_principal' || (item.slotPadrao === 'arma_secundaria' && item.icone === 'aljava') || !!item.arma;
 
 /** Marco 27 (D-126): qualquer arma também cabe na mão secundária (o 3º básico sai por ela). */
-export function cabeNoSlot(item: Pick<Item, 'tipo' | 'slotPadrao' | 'arma'>, slot: Slot): boolean {
+export function cabeNoSlot(item: Pick<Item, 'tipo' | 'slotPadrao' | 'arma'> & {id?:string}, slot: Slot): boolean {
+  if (slot==='arma_secundaria' && item.id?.startsWith('viagem_')) return false;
   if (item.tipo !== 'equipamento') return false;
   return item.slotPadrao === slot || (slot === 'arma_secundaria' && item.slotPadrao === 'arma_principal' && !!item.arma);
 }
@@ -178,9 +180,9 @@ export function vendavel(item: Item): boolean {
   return item.valorBase > 0;
 }
 
-/** Preço que a loja paga por uma unidade: `floor(valorBase × vendaPct / 100)`. */
+/** Valor unitário de recompra por categoria, limitado pela regra do modo. */
 export function precoDeVenda(item: Item, vendaPct: number): number {
-  return Math.floor((item.valorBase * vendaPct) / 100);
+  return revenda(item,vendaPct);
 }
 
 /** Itens que podem cair de uma raridade, na ordem do catálogo (determinística). */

@@ -1,3 +1,5 @@
+import { vinculado } from '../progression/viagem';
+import { precoDeVenda } from '../progression/itens';
 import { bauDeResgate } from './bau-resgate';
 import { nomeDaReputacao } from '../mundo/reputacao';
 // Os diálogos da economia do Mundo (marco 30, 30/10/2026, D-129), abertos pelos NPCs da vila e redesenhados a cada
@@ -246,6 +248,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
       escolha.setAttribute('aria-label', t('mundo.mercado.item'));
       comChave(escolha, 'item-anuncio');
       for (const i of mochila()) {
+        if (vinculado(i.itemId) || i.ref==='resgate_dungeon') continue;
         const op = document.createElement('option');
         op.value = i.invId;
         op.textContent = pilha(i);
@@ -257,13 +260,18 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
       const conta = () => {
         const p = preco.valor();
         taxa.textContent = t('mundo.mercado.taxa', { taxa: taxaDeAnuncio(p, regras), liquido: liquidoDaVenda(p, regras) });
+        const entrada=mochila().find(i=>i.invId===escolha.value);
+        const item=entrada && itens.get(entrada.itemId);
+        if (entrada && item) taxa.textContent+=' · NPC paga '+String(precoDeVenda(item,o.ctx.balance.economia.vendaPct)*Math.min(qtd.valor(),entrada.qtd))+' · Líquido após as duas taxas '+String(liquidoDaVenda(p,regras)-taxaDeAnuncio(p,regras));
       };
+      escolha.addEventListener('change',conta);
+      qtd.el.addEventListener('input',conta);
       preco.el.addEventListener('input', conta);
       conta();
       const anunciar = botao(t('mundo.mercado.anunciar'), () => {
         const item = mochila().find((i) => i.invId === escolha.value);
         if (item) o.enviar({ a: 'mercado', op: 'anunciar', invId: item.invId, qtd: Math.min(item.qtd, qtd.valor()), preco: preco.valor() });
-      }, mochila().length === 0);
+      }, escolha.options.length === 0);
       corpo.append(linhaDeAcoes(escolha, qtd.el, preco.el), taxa, linhaDeAcoes(comChave(anunciar, 'anunciar')));
     });
   };

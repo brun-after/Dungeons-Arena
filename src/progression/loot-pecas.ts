@@ -1,3 +1,5 @@
+import { perfilComum, focoDe, sementeDeAtributos } from './origens-loot';
+import { ehCatalogoDeItens, lerIdItemGerado, idItemGerado } from './gerar-item';
 // O loot de armadura (marco 47, 20/11/2026, D-190). Puro.
 //
 // Além do drop de sempre (progression/sorteio.ts), cada abate pode largar uma peça de armadura gerada pelo mesmo sorteio
@@ -44,10 +46,16 @@ export function pecasDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, morto: 
   const bonusRaridadePct = L.raridadePorDificuldadePct[estado.dificuldade];
   const ids: string[] = [];
   const pedir = (perfilId: string, raridadeMin?: (typeof RARIDADES)[number], elementoPct = L.elementoDaCriaturaPct) => {
-    const perfil = ctx.conteudo.sorteio.perfis.get(perfilId);
+    const perfil = perfilId===L.perfilComum ? perfilComum(morto.nivel,morto.elite) : ctx.conteudo.sorteio.perfis.get(perfilId);
     for (let i = 0; perfil && i < perfil.quantidade; i++) {
       const id = sortearPeca(ctx, rng, { nivel: morto.nivel, perfil, ...(raridadeMin && { raridadeMin }), bonusRaridadePct, elemento, elementoPct });
-      if (id) ids.push(id);
+      if (!id) continue;
+      const itens = ctx.conteudo.itens;
+      const p = lerIdItemGerado(id);
+      const base = p && ehCatalogoDeItens(itens) && itens.basesDeItem.bases.get(p.base);
+      if (p && base && quem?.bolsa && !elemento && aleatorio(rng)<0.05) {
+        ids.push(idItemGerado(p.base,p.nivel,p.raridade,sementeDeAtributos(rng,base.atributos,focoDe(ctx,quem.bolsa))));
+      } else ids.push(id);
     }
   };
   const bolsa = quem?.bolsa;
@@ -61,7 +69,7 @@ export function pecasDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, morto: 
     const sorte = aleatorio(rng) * 100;
     const forcarRara = !!azar && azar.semRara + passo >= L.garantia.abatesSemRara;
     const forcarPeca = !!azar && azar.semPeca + passo >= L.garantia.abatesSemPeca;
-    if (forcarRara || forcarPeca || sorte < L.chancePorAbatePct * lootMult) pedir(L.perfilComum, forcarRara ? L.garantia.raridade : undefined);
+    if (forcarRara || forcarPeca || sorte < (morto.elite ? 18 : L.chancePorAbatePct) * lootMult) pedir(L.perfilComum, forcarRara ? L.garantia.raridade : undefined);
   }
   if (bolsa && azar) {
     bolsa.azarDePeca = {
@@ -77,7 +85,8 @@ export function pecaDoBau(ctx: ContextoSimulacao, rng: EstadoRng): string | null
   const b = ctx.conteudo.sorteio.loot.bau;
   const perfil = ctx.conteudo.sorteio.perfis.get(b.perfil);
   if (!perfil || aleatorio(rng) * 100 >= b.chancePct) return null;
-  return sortearPeca(ctx, rng, { nivel: nivelDaFase(ctx), perfil });
+  const nivel = nivelDaFase(ctx);
+  return sortearPeca(ctx, rng, { nivel, perfil: perfilComum(nivel) });
 }
 
 /** O que o monstruário mostra do loot de armadura de uma criatura (números de data/equipamento-sorteio.json). */

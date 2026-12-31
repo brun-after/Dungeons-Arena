@@ -1,6 +1,5 @@
 // Contexto injetado em `simular()`: conteúdo imutável (fase e catálogos), modo de jogo e números
 // de balanceamento. Fica fora do estado: não entra no digest nem no checkpoint (D-007).
-
 import balanceJson from '../data/balance.json';
 import type { RegrasHabilidades } from '../combat/compilar-habilidade';
 import type { RegrasDoXp } from './regras-xp';
@@ -175,6 +174,7 @@ export interface Balance {
     orbeRecursoPct: number;
     /** Sorteio de item, independente do de orbe (§2.10); boss tem chance própria. */
     chanceItem: number;
+    chanceItemLivre: number;
     chanceItemBoss: number;
     chanceReceita: { comum: number; boss: number };
     /** Orbe de efeito (§2.10, 8%), sorteado à parte; o efeito vem do registro, por peso. */
@@ -438,7 +438,7 @@ export interface Balance {
   dominio: {
     degrauPct: number;
     skillsPorDegrauPct: number;
-    semFamiliaridadePct: number;
+    semFamiliaridadePct: number; necromanteSemCajadoPct: number;
     tetos: Readonly<Record<string, number>>;
     efeitos: {
       rastroIntervaloMs: number; rastroPct: number;

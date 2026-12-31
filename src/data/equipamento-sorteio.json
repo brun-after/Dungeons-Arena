@@ -23,13 +23,13 @@
     "chefe": {
       "quantidade": 1,
       "folgaNivel": [0, 2],
-      "pesoRaridade": { "comum": 0, "incomum": 0, "raro": 80, "epico": 18, "lendario": 2, "ultima": 0 },
+      "pesoRaridade": { "comum": 0, "incomum": 0, "raro": 82, "epico": 16, "lendario": 2, "ultima": 0 },
       "crescePorNivel": false
     },
     "chefeMaior": {
       "quantidade": 2,
       "folgaNivel": [0, 3],
-      "pesoRaridade": { "comum": 0, "incomum": 0, "raro": 76, "epico": 20, "lendario": 4, "ultima": 0 },
+      "pesoRaridade": { "comum": 0, "incomum": 0, "raro": 70, "epico": 26, "lendario": 4, "ultima": 0 },
       "crescePorNivel": false
     },
     "chefeFilo": {
@@ -58,7 +58,7 @@
   },
   "loot": {
     "perfilComum": "comum",
-    "chancePorAbatePct": 8,
+    "chancePorAbatePct": 6,
     "garantia": { "abatesSemPeca": 20, "abatesSemRara": 60, "raridade": "raro" },
     "elementoDaCriaturaPct": 20,
     "tentativasDoElemento": 40,

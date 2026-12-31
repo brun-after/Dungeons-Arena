@@ -1,3 +1,4 @@
+import { vinculado } from '../progression/viagem';
 import { dadosDaPublicacao } from './troca';
 // O mercado do Mundo (marco 30, 30/10/2026, D-129): um quadro de anúncios que vale para o reino todo (todas as
 // vilas e salas). O vendedor deixa o item no mercado e paga a taxa de anúncio; quem compra paga o preço; o vendedor
@@ -75,7 +76,7 @@ export function reservaDoMercado(
     const qtd = acao.qtd ?? 1;
     const preco = acao.preco ?? 0;
     const taxa = taxaDeAnuncio(preco, r);
-    if (!m || m.ref === 'resgate_dungeon' || m.qtd < qtd) return 'sem_item';
+    if (!m || vinculado(m.itemId) || m.ref === 'resgate_dungeon' || m.qtd < qtd) return 'sem_item';
     if (preco > r.precoMax) return 'preco_invalido';
     if (bolsa.ouro < taxa) return 'sem_ouro';
     m.qtd -= qtd;

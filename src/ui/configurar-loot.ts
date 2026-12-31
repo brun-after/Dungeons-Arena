@@ -1,3 +1,5 @@
+import { FAMILIAS_DE_ARMA } from '../progression/armas';
+import { familiasEmPortugues } from '../progression/origens-loot';
 import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 // O « Loot » com a engrenagem, no cabeçalho do Mundo (06/12/2026, D-218): o jogador escolhe o que o personagem pega sozinho ao pisar
 // (progression/filtro-loot.ts). Fica guardado por personagem neste aparelho (`localStorage`, opcional) e vai à sala
@@ -22,6 +24,7 @@ const REENVIO_MS = 3000;
 
 export interface ConfiguracaoDeLoot {
   botao: HTMLButtonElement;
+  destaque?: () => string;
   filtro: () => FiltroDeLoot;
   /** Reenvia o filtro se a entidade não o tem (chame de tempos em tempos). */
   sincronizar: (e: Entidade | undefined) => void;
@@ -105,6 +108,13 @@ export function resumoDoFiltro(f: FiltroDeLoot, nivel: number): string {
 export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: () => number; regras: RegrasDaColetaDeLoot; emitir: (c: Comando) => void; raiz: () => HTMLElement }): ConfiguracaoDeLoot {
   let lido: FiltroDeLoot | null = null;
   const filtro = (): FiltroDeLoot => (lido ??= carregar(o.personagem(), o.regras));
+  let favorito:string|undefined;
+  const chaveDestaque=()=>PREFIXO+o.personagem()+':familia';
+  const destaque=()=>{
+    if(favorito!==undefined) return favorito;
+    try { favorito=lerOpcao(chaveDestaque()) ?? ''; } catch { favorito=''; }
+    return favorito;
+  };
   let enviadoEm = -Infinity;
   const enviar = () => {
     enviadoEm = Date.now();
@@ -121,6 +131,11 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
       const faixa = document.createElement('div');
       faixa.className = 'faixa-loot';
       faixa.append(abaixo.el, acima.el);
+      const familia=document.createElement('select');
+      familia.setAttribute('aria-label','Destacar família sem coletar');
+      familia.add(new Option('Sem destaque extra',''));
+      for (const id of FAMILIAS_DE_ARMA) familia.add(new Option(familiasEmPortugues[id],id));
+      familia.value=destaque();
       const magias = caixa('loot.magias', f.magiasNovas);
       const novas = caixa('loot.receitasNovas', f.receitasNovas !== false);
       const aprender = caixa('loot.aprenderReceitas', f.aprenderReceitas !== false, 'loot.aprenderDica');
@@ -153,6 +168,8 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
       const salvar = botao(t('loot.salvar'), () => {
         lido = ler();
         gravar(o.personagem(), lido);
+        favorito=familia.value;
+        try { salvarOpcao(chaveDestaque(),favorito); } catch { /* Só nesta sessão. */ }
         enviar();
         d.fechar();
         mostrarAviso(o.raiz(), t('loot.salvo'), 2000);
@@ -162,6 +179,7 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
       const cancelar = botao(t('loot.cancelar'), d.fechar);
       d.corpo.replaceChildren(
         paragrafo(t('loot.explica'), 'detalhe-acampamento'),
+        paragrafo('Destacar família sem alterar coleta ou equipar automaticamente','detalhe-acampamento'),familia,
         resumo,
         grupo('loot.grupoEquipamento', equiparAuto.el, equipamentos.el, faixa),
         grupo('loot.grupoMagias', magias.el),
@@ -180,7 +198,7 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
   b.title = t('loot.dica');
   return {
     botao: b,
-    filtro,
+    filtro,destaque,
     sincronizar: (e) => {
       if (!e?.bolsa || iguais(e.filtroLoot, filtro()) || Date.now() - enviadoEm < REENVIO_MS) return;
       enviar();

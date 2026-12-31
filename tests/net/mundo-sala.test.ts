@@ -230,11 +230,14 @@ describe('sala do Mundo', () => {
     rodar(s, 4);
     expect(c.e().posseId).toBe(servo.id);
     const bolsa = obter(c.e().bolsa, 'bolsa');
-    const itens = [...bolsa.mochila, ...Object.values(bolsa.equipamento)].flatMap(m => m ? Array<string>(m.qtd).fill(m.itemId) : []);
+    const reserva = bolsa.equipamento.arma_principal;
+    expect(reserva?.itemId).toMatch(/^viagem_/);
+    const itens = [...bolsa.mochila, ...Object.values(bolsa.equipamento)].flatMap(m => m && m!==reserva ? Array<string>(m.qtd).fill(m.itemId) : []);
     c.e().hp = 0;
     rodar(s, 4);
     const lapide = obter(s.estado.objetos.find(o => o.tipo === 'tumulo'), 'lápide');
     expect(lapide.ref).toBe('pers-necro');
+    expect(c.e().bolsa?.equipamento.arma_principal).toEqual(reserva);
     expect(c.recebidas.filter(m => m.t === 'privado').at(-1)?.bolsa?.mochila).toEqual([]);
     c.conexao.encerrar();
     expect(s.jogadores).toBe(0);

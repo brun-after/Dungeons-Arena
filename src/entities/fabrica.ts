@@ -41,6 +41,7 @@ export function criarJogador(
 }
 
 export interface OpcoesInimigo {
+  elite?: boolean;
   nivel?: number;
   /** Override de HP base da instância (§2.5: precede o da fase e o do preset). */
   hpBase?: number;
@@ -112,5 +113,6 @@ export function criarInimigo(
     xpBase: Math.round(preset.xp * crescimentoDoXp(nivel, balance.xp.curva) * (1 + (af ? (af.extrema ? balance.afinidade.xpExtremaPct : balance.afinidade.xpPct) : 0) / 100)),
   });
   if (af) e.afinidade = { elemento: af.elemento, extrema: af.extrema };
+  if (opcoes.elite) e.elite = true;
   return e;
 }

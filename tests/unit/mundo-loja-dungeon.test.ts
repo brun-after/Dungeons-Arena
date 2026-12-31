@@ -44,14 +44,19 @@ describe('loja das dungeons (D-144)', () => {
     expect(estoque(a, s)).not.toEqual(estoque(a, s + 1));
   });
 
-  it('é melhor que a loja da vila: incomuns e raros garantidos, e às vezes épico ou lendário', () => {
+  it('só sorteia peças da faixa da dungeon e no máximo um equipamento lendário', () => {
     const raridades = new Map<string, number>();
     for (const id of MASMORRAS) {
       for (let s = 0; s < 40; s++) {
         const lista = estoque(id, s);
         expect(lista).toContain('pergaminho_retorno');
         const itens = lista.map((x) => obter(CONTEUDO.itens.get(x), x));
-        expect(itens.filter((i) => i.raridade === 'raro').length).toBeGreaterThanOrEqual(REGRAS.raros);
+        const n = masmorra(id).nivel;
+        const equipamento = itens.filter(i=>i.tipo==='equipamento');
+        expect(equipamento).toHaveLength(4);
+        expect(equipamento.filter(i=>i.slotPadrao==='arma_principal')).toHaveLength(2);
+        expect(equipamento.every(i=>i.nivelMinimo>=n-1 && i.nivelMinimo<=n+3)).toBe(true);
+        expect(equipamento.filter(i=>i.raridade==='lendario').length).toBeLessThanOrEqual(n<=10?0:1);
         for (const i of itens) {
           expect(i.valorBase).toBeGreaterThan(0);
           if (i.id !== 'pergaminho_retorno') expect(i.tipo).not.toBe('chave');

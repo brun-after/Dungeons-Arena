@@ -1,3 +1,4 @@
+import { vinculado } from './viagem';
 import { recebeEfeitoDeArma } from './itens';
 // A fusão elemental (marco 38, 08/11/2026, D-142): o ferreiro funde o troféu elemental de um chefe (o núcleo do
 // dragão de fogo, o amuleto do necromante…) numa peça equipável. Como os itens gerados, a peça fundida nasce do id —
@@ -32,7 +33,7 @@ export function lerIdFundido(id: string): { elemento: Elemento; grau: number; ba
 
 /** A peça aceita a fusão? (equipável e ainda não fundida). */
 // Marco 51 (D-197): a peça engastada (`en_`) não funde: a fusão fica por dentro e os engastes por fora.
-export const fundivel = (item: Item | undefined): item is Item => !!item && item.tipo === 'equipamento' && item.slotPadrao !== null && !ehIdFundido(item.id) && !item.id.startsWith('en_');
+export const fundivel = (item: Item | undefined): item is Item => !!item && !vinculado(item.id) && item.tipo === 'equipamento' && item.slotPadrao !== null && !ehIdFundido(item.id) && !item.id.startsWith('en_');
 
 
 
