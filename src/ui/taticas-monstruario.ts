@@ -1,3 +1,4 @@
+import { ritmoZona, vigiaZona } from '../entities/criaturas/zona-formas';
 import { DANO_INVOCACAO_PLACA_PCT, placasPorNivel, pressaDasPlacas, reduzirPreparo, ritmoReforcos, vinculoDoChefe } from '../entities/criaturas/placas-vida';
 import { BALANCE_PADRAO } from '../core/contexto';
 import type { PresetInimigo } from '../entities/presets';
@@ -24,7 +25,7 @@ const especies: Record<string, string> = {
   o_apagador: 'Ative os braseiros para enfraquecer o chefe e aumentar o dano que ele recebe.',
   hierofante: 'Durante seis segundos, respeite a regra anunciada. Ele pode punir uma técnica, a imobilidade ou uma cura.',
   almirante_dos_ventos: 'Mude de posição ao ver a marca. O bombardeio cai após 1,5 s.',
-  dragao_gelo: 'Saia do quadrado dourado antes de ele ficar azul. O silêncio começa após 1,1 s de aviso.',
+  dragao_gelo: 'Saia do quadrado dourado antes de ele ficar azul. O silêncio começa após 1,1 s de aviso. Quando passar, aproveite os 2 s livres de bloqueios para sair.',
   dragao_raio: 'Destrua todas as torres. A última expõe o dragão por 8 s e ele recebe mais 25% de dano nessa janela.',
   imperatriz_das_estatuas: 'Mova-se entre conjurações. Quebre a estátua de um aliado caído antes que o prazo termine.',
   rei_goblin: 'Os Fagulheiros próximos protegem o rei. Afaste-o do bando ou derrube os guardas primeiro.',
@@ -35,10 +36,38 @@ const especies: Record<string, string> = {
   rei_das_mascaras: 'Ataque pelas costas na primeira fase e evite golpes fortes durante a devolução.',
 };
 
+const perigos: Record<string, string> = {
+  ignarea: 'Queima quem fica e faz os inimigos absorverem fogo. Cada gêiser dispara a cada 2 s. Saia da origem e do círculo onde o arco termina.',
+  hiemalia: 'Reduz o movimento em 30%. Após 1 s parado, o gelo perfura o chão sob seus pés.',
+  fulguria: 'Acelera os inimigos em 30%. Saia do anel antes da descarga a cada 2 s.',
+  litia: 'As marcas indicam onde as paredes vão subir. Quem estiver sobre elas sofre dano e é arremessado até 5 células.',
+  umbralia: 'Reduz em 20% o dano causado e a cura recebida de quem invade. Os efeitos negativos nos defensores duram 75% menos. Fantasmas drenam vida e mana.',
+  halonia: 'Cura os defensores sem ferir os invasores. Atraia os inimigos para fora do círculo.',
+  oniria: 'As duas trilhas têm 2 células de largura. O turquesa acelera em 40%. O rosa reduz o movimento em 40% e causa dano.',
+  putrevia: 'Reduz a cura em 80% e fere a cada segundo. Guarde a cura para depois de sair.',
+  zefiria: 'Os ventos mudam de direção e ganham força até empurrar. Andar contra eles fere. Seguir as setas acelera.',
+};
+
 export function notasTaticas(p: PresetInimigo, nivel: number, derrotada: boolean, leitura = BALANCE_PADRAO.veteranos.leitura) {
   const sinais: string[] = [], respostas: string[] = [];
   const chefe = p.arquetipo === 'boss';
   if (!nivel || p.arquetipo === 'boneco' || p.invocacao || p.id === 'arvore_viva') return { sinais, respostas };
+  if (p.dimensao && vigiaZona({ nivel, arquetipo: p.arquetipo, preset: p.id })) {
+    const r = ritmoZona(nivel, chefe);
+    const tempo = (ms: number) => (ms / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    sinais.push('Zona de Controle a partir do nível ' + String(r.minimo) + ' · raio de 10 células · duração de ' + tempo(r.duracao) +
+      ' s · recarga de ' + tempo(r.recarga) + ' s. A duração e a força crescem com o nível.');
+    const perigo = perigos[p.dimensao];
+    if (perigo) sinais.push(perigo);
+    respostas.push('Interrompa o preparo de 1 s ou derrote o conjurador marcado pelos anéis. ' +
+      (chefe ? 'O chefe continua atacando.' : 'O Passo de Fenda permite que ele recue até 4 células. Encurrale-o antes de atacar.'));
+    respostas.push('Com 60% de vínculo no elemento, você ganha escudo, regeneração e dano extra, como os nativos da dimensão.');
+  }
+  if (p.id.startsWith('bruxo_')) {
+    sinais.push('Selo do Ocaso · alcance de 12 células · raio de 4 células · recarga de 10 s. O anel violeta se fecha sobre uma posição fixa.');
+    sinais.push('O chão fica amaldiçoado por 5 s. Ao tocar a área, cada jogador perde 0,8% de cura recebida por nível, até 80% no nível 100.');
+    respostas.push('Saia antes de o anel encher ou interrompa o bruxo. Após o contato, a maldição dura 5 s mesmo se o bruxo morrer. Aproveite os 2 s de imunidade seguintes para se curar.');
+  }
   if (p.apoio) {
     const ritmo = ritmoDeApoio(nivel);
     const segundos = (ms: number) => (ms / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' s';
@@ -79,6 +108,7 @@ export function notasTaticas(p: PresetInimigo, nivel: number, derrotada: boolean
       }
     }
     const r = ritmoReforcos(nivel);
+    if (p.dimensao && !p.id.startsWith('sino_')) sinais.push('Na primeira onda e depois em ondas alternadas, um bruxo da dimensão ocupa uma vaga se o anterior já caiu.');
     const segundos = (ms: number) => (ms / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
     sinais.push('Chama reforços após ' + segundos(r.primeiraMs) + ' s, depois a cada ' + segundos(r.intervaloMs) +
       ' s. Até ' + String(r.quantidade) + ' por onda e ' + String(r.limite) + ' em campo.');

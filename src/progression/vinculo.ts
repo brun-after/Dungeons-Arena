@@ -100,10 +100,17 @@ export function vinculoDe(ctx: CtxVinculo, e: Pick<Entidade, 'bolsa'>, tick: num
   return v;
 }
 
-function calcularVinculo(ctx: CtxVinculo, bolsa: Bolsa, tick: number): Vinculo {
+/** O vento não aparece no eneágono. Na zona ele usa os mesmos pesos das outras pontas. */
+export function vinculoDaZona(ctx: CtxVinculo, e: Pick<Entidade, 'bolsa'>, elemento: Elemento, tick: number): number {
+  if (!e.bolsa) return 0;
+  return elemento === 'vento' ? calcularVinculo(ctx, e.bolsa, tick, true).vento : vinculoDe(ctx, e, tick)[elemento];
+}
+
+function calcularVinculo(ctx: CtxVinculo, bolsa: Bolsa, tick: number, vento = false): Vinculo {
   const v = vazio();
   const r = ctx.balance.vinculo;
   const barra = vazio();
+  if (vento) barra.vento = 0;
   const teclas = bolsa.barra.filter((id): id is string => id !== null);
   // Marco 39 (D-151): a skill com encaixe de runa conta pela runa padrão na barra (a escolhida se sustenta pelo uso; se
   // contasse na barra, nunca sumiria).
@@ -118,9 +125,10 @@ function calcularVinculo(ctx: CtxVinculo, bolsa: Bolsa, tick: number): Vinculo {
     for (const p of ps) barra[p] += 1 / Math.max(1, teclas.length) / ps.length;
   }
   const itens = vazio();
+  if (vento) itens.vento = 0;
   const pecas = itensEquipados(bolsa, ctx.conteudo.itens).filter((i) => i.tipo === 'equipamento');
   for (const i of pecas) if (i.elemento) itens[i.elemento] += 1 / Math.max(1, pecas.length);
-  for (const p of PONTAS_ELEMENTAIS) {
+  for (const p of vento ? PONTAS_DE_REACAO : PONTAS_ELEMENTAIS) {
     const uso = Math.min(1, usoAtual(r, bolsa.vinculoUso?.[p], tick) / Math.max(1, r.usoSaturacao));
     v[p] = Math.min(1, (barra[p] * r.barraPct + uso * r.usoPct + itens[p] * r.itensPct) / 100);
   }

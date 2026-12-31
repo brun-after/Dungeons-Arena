@@ -1,3 +1,4 @@
+import { fatorCuraTerreno } from './selo-do-ocaso';
 import { moldarTerra } from './relevo-temporario';
 // O solo amaldiçoado (marco 27, 29/10/2026, D-126): o básico do Necromante é uma área sob o alvo que pulsa algumas
 // vezes e some, sem projétil. A runa do Códice das runas é o mesmo solo, com um pulso só e um atraso. Cada cajado muda
@@ -191,7 +192,7 @@ function drenar(estado: EstadoJogo, s: Solo, total: number, saida: EventoSimulac
   const grupo = [dono, ...estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === dono.id && !!e.invocacao.necromancia)];
   const parte = Math.max(1, Math.round(total / grupo.length));
   for (const e of grupo) {
-    const cura = Math.min(parte, e.hpMax - e.hp);
+    const cura = Math.min(Math.round(parte * fatorCuraTerreno(e, estado.tick)), e.hpMax - e.hp);
     if (cura <= 0) continue;
     e.hp += cura;
     saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: e.id, origemId: s.donoId, habilidadeId: s.habilidadeId, de: { x: s.x, y: s.y }, tipo: 'cura', dano: 0, cura, mana: 0 });

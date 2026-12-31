@@ -46,7 +46,8 @@ export function lerDimensoes(json: unknown): { dimensoes: Map<string, Dimensao>;
 export function criaturasDaDimensao(presets: ReadonlyMap<string, PresetInimigo>, dimensao: string) {
   const todos = [...presets.values()].filter((p) => p.dimensao === dimensao && p.invocacao === null && p.arquetipo !== 'boneco');
   return {
-    comuns: todos.filter(p => p.arquetipo !== 'boss' && !p.apoio),
+    comuns: todos.filter(p => p.arquetipo !== 'boss' && !p.apoio && !p.id.startsWith('bruxo_')),
+    bruxos: todos.filter(p => p.id.startsWith('bruxo_')),
     apoios: todos.filter(p => p.arquetipo !== 'boss' && p.apoio),
     chefes: todos.filter(p => p.arquetipo === 'boss'),
   };
@@ -84,7 +85,7 @@ export function comunsDaDimensaoNoNivel(presets: ReadonlyMap<string, PresetInimi
   return [...cabem, ...resto.slice(0, Math.max(0, minimo - cabem.length))].map((p) => p.id);
 }
 
-/** Cada dimensão traz 4 comuns, um apoio de cada função e 2 chefes. */
+/** Cada dimensão traz 4 comuns, um apoio de cada função, um bruxo de reforço e 2 chefes. */
 export function conferirDimensoes(dimensoes: ReadonlyMap<string, Dimensao>, presets: ReadonlyMap<string, PresetInimigo>): string[] {
   const erros: string[] = [];
   for (const p of presets.values()) if (p.dimensao !== null && !dimensoes.has(p.dimensao)) erros.push(`preset ${p.id}: dimensão desconhecida "${p.dimensao}"`);
@@ -97,7 +98,8 @@ export function conferirDimensoes(dimensoes: ReadonlyMap<string, Dimensao>, pres
   // Os conteúdos de teste sem criaturas de Filo não precisam das nove dimensões completas.
   if (dimensoes.size === 0 || ![...presets.values()].some((p) => p.dimensao !== null)) return erros;
   for (const d of dimensoes.values()) {
-    const { comuns, chefes, apoios } = criaturasDaDimensao(presets, d.id);
+    const { comuns, chefes, apoios, bruxos } = criaturasDaDimensao(presets, d.id);
+    if (bruxos.length !== 1 || bruxos[0]?.id !== 'bruxo_' + d.id) erros.push(`dimensão ${d.id}: falta o bruxo de reforço`);
     for (const papel of FUNCOES_DE_APOIO) {
       if (apoios.filter(p => p.apoio === papel).length !== 1) erros.push(`dimensão ${d.id}: precisa de um ${papel}`);
     }

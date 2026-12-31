@@ -34,6 +34,7 @@ export interface PatchDeEstado {
   ultimatesAlquimicas?: NonNullable<EstadoJogo['ultimatesAlquimicas']> | null;
   cargasEmprestadas?: NonNullable<EstadoJogo['cargasEmprestadas']> | null;
   camposTaticos?: CampoTatico[] | null;
+  zonasControle?: NonNullable<EstadoJogo['zonasControle']> | null;
   /** Marco 27 (29/10/2026, D-126): o solo amaldiçoado e a runa; ausente = sem mudança, null = nenhum. */
   solos?: Solo[] | null;
   /** Marco 60 (05/12/2026, D-215): os círculos do Alquimista; ausente = sem mudança, null = nenhum. */
@@ -116,6 +117,7 @@ export class GeradorDePatches {
   private ultimatesAlquimicas = '';
   private cargasEmprestadas = '';
   private camposTaticos = '';
+  private zonasControle = '';
   private solos = '';
   private circulos = '';
   private rituaisAtivos = '';
@@ -167,6 +169,7 @@ export class GeradorDePatches {
     const textoUltimatesAlquimicas = JSON.stringify(publico.ultimatesAlquimicas ?? null);
     const textoCargasEmprestadas = JSON.stringify(publico.cargasEmprestadas ?? null);
     const textoCampos = JSON.stringify(publico.camposTaticos ?? null);
+    const textoZonasControle = JSON.stringify(publico.zonasControle ?? null);
     const encantos = textoEncantos === this.encantos ? undefined : publico.encantos ?? null;
     const telecineses = textoTelecineses === this.telecineses ? undefined : publico.telecineses ?? null;
     const flechasCravadas = textoFlechasCravadas === this.flechasCravadas ? undefined : publico.flechasCravadas ?? null;
@@ -176,6 +179,7 @@ export class GeradorDePatches {
     const ultimatesAlquimicas = textoUltimatesAlquimicas === this.ultimatesAlquimicas ? undefined : publico.ultimatesAlquimicas ?? null;
     const cargasEmprestadas = textoCargasEmprestadas === this.cargasEmprestadas ? undefined : publico.cargasEmprestadas ?? null;
     const camposTaticos = textoCampos === this.camposTaticos ? undefined : publico.camposTaticos ?? null;
+    const zonasControle = textoZonasControle === this.zonasControle ? undefined : publico.zonasControle ?? null;
     const textoSolos = JSON.stringify(publico.solos ?? null);
     const solos = textoSolos === this.solos ? undefined : publico.solos ?? null;
     const textoCirculos = JSON.stringify(publico.circulos ?? null);
@@ -218,6 +222,7 @@ export class GeradorDePatches {
       ...(ultimatesAlquimicas !== undefined ? { ultimatesAlquimicas } : {}),
       ...(cargasEmprestadas !== undefined ? { cargasEmprestadas } : {}),
       ...(camposTaticos !== undefined ? { camposTaticos } : {}),
+      ...(zonasControle !== undefined ? { zonasControle } : {}),
       ...(solos !== undefined ? { solos } : {}),
       ...(circulos !== undefined ? { circulos } : {}),
       ...(rituaisAtivos !== undefined ? { rituaisAtivos } : {}),
@@ -249,6 +254,7 @@ export class GeradorDePatches {
     this.ultimatesAlquimicas = textoUltimatesAlquimicas;
     this.cargasEmprestadas = textoCargasEmprestadas;
     this.camposTaticos = textoCampos;
+    this.zonasControle = textoZonasControle;
     this.solos = textoSolos;
     this.circulos = textoCirculos;
     this.rituaisAtivos = textoRituaisAtivos;
@@ -305,6 +311,7 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
     ...(patch.ultimatesAlquimicas ? { ultimatesAlquimicas: patch.ultimatesAlquimicas } : {}),
     ...(patch.cargasEmprestadas ? { cargasEmprestadas: patch.cargasEmprestadas } : {}),
     ...(patch.camposTaticos ? { camposTaticos: patch.camposTaticos } : {}),
+    ...(patch.zonasControle ? { zonasControle: patch.zonasControle } : {}),
     ...(patch.solos ? { solos: patch.solos } : {}),
     ...(patch.circulos ? { circulos: patch.circulos } : {}),
     ...(patch.rituaisAtivos ? { rituaisAtivos: patch.rituaisAtivos } : {}),
@@ -336,6 +343,7 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
   if (patch.ultimatesAlquimicas === null) delete resultado.ultimatesAlquimicas;
   if (patch.cargasEmprestadas === null) delete resultado.cargasEmprestadas;
   if (patch.camposTaticos === null) delete resultado.camposTaticos;
+  if (patch.zonasControle === null) delete resultado.zonasControle;
   if (patch.solos === null) delete resultado.solos;
   if (patch.circulos === null) delete resultado.circulos;
   if (patch.rituaisAtivos === null) delete resultado.rituaisAtivos;

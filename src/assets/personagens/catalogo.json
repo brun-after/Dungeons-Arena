@@ -141794,5 +141794,365 @@
       }
     },
     "altura": 1.13
+  },
+  "bruxo_fulguria": {
+    "quadroL": 176,
+    "quadroA": 191,
+    "ancoraX": 88,
+    "ancoraY": 139.10566037735848,
+    "pxCelula": 72,
+    "colunas": 42,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      }
+    },
+    "altura": 1.55
+  },
+  "bruxo_halonia": {
+    "quadroL": 176,
+    "quadroA": 191,
+    "ancoraX": 88,
+    "ancoraY": 139.10566037735848,
+    "pxCelula": 72,
+    "colunas": 42,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      }
+    },
+    "altura": 1.55
+  },
+  "bruxo_hiemalia": {
+    "quadroL": 176,
+    "quadroA": 191,
+    "ancoraX": 88,
+    "ancoraY": 139.10566037735848,
+    "pxCelula": 72,
+    "colunas": 42,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      }
+    },
+    "altura": 1.55
+  },
+  "bruxo_ignarea": {
+    "quadroL": 176,
+    "quadroA": 191,
+    "ancoraX": 88,
+    "ancoraY": 139.10566037735848,
+    "pxCelula": 72,
+    "colunas": 42,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      }
+    },
+    "altura": 1.55
+  },
+  "bruxo_litia": {
+    "quadroL": 176,
+    "quadroA": 191,
+    "ancoraX": 88,
+    "ancoraY": 139.10566037735848,
+    "pxCelula": 72,
+    "colunas": 42,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      }
+    },
+    "altura": 1.55
+  },
+  "bruxo_oniria": {
+    "quadroL": 176,
+    "quadroA": 191,
+    "ancoraX": 88,
+    "ancoraY": 139.10566037735848,
+    "pxCelula": 72,
+    "colunas": 42,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      }
+    },
+    "altura": 1.55
+  },
+  "bruxo_putrevia": {
+    "quadroL": 176,
+    "quadroA": 191,
+    "ancoraX": 88,
+    "ancoraY": 139.10566037735848,
+    "pxCelula": 72,
+    "colunas": 42,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      }
+    },
+    "altura": 1.55
+  },
+  "bruxo_umbralia": {
+    "quadroL": 176,
+    "quadroA": 191,
+    "ancoraX": 88,
+    "ancoraY": 139.10566037735848,
+    "pxCelula": 72,
+    "colunas": 42,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      }
+    },
+    "altura": 1.55
+  },
+  "bruxo_zefiria": {
+    "quadroL": 176,
+    "quadroA": 191,
+    "ancoraX": 88,
+    "ancoraY": 139.10566037735848,
+    "pxCelula": 72,
+    "colunas": 42,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      }
+    },
+    "altura": 1.55
   }
 }

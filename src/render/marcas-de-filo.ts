@@ -6,6 +6,7 @@
 //   da Harpia e o sonho, cada uma na sua cor, enchendo até o fim.
 
 import type { Graphics } from 'pixi.js';
+import { RAIO_OCASO, SELO_DO_OCASO } from '../combat/selo-do-ocaso';
 import { tracarArco } from './arco';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
@@ -200,6 +201,22 @@ export class MarcasDeFilo {
     const tick = estado.tick;
     for (const e of estado.entidades) {
       desenharTecnicas(g, e, tick, proj);
+      const a = e.acao;
+      if (a?.habilidadeId === SELO_DO_OCASO && a.lancamentoTick > tick) {
+        // O contorno exterior é a área real. O anel interior a alcança no lançamento.
+        const progresso = (tick - a.inicioTick) / Math.max(1, a.lancamentoTick - a.inicioTick);
+        for (const escala of [1, progresso]) {
+          const r = (RAIO_OCASO + 0.5) * escala;
+          for (let i = 0; i <= 40; i++) {
+            const t = i * Math.PI / 20;
+            const p = centroNoChao(proj, a.alvoX + r * Math.cos(t), a.alvoY + r * Math.sin(t));
+            if (i === 0) g.moveTo(p.x, p.y);
+            else g.lineTo(p.x, p.y);
+          }
+          g.closePath().fill({ color: 0xac2abc, alpha: 0.09 })
+            .stroke({ color: escala === 1 ? 0xff95fd : 0xd07cff, width: 2.4, alpha: 0.88 });
+        }
+      }
       if (e.criatura?.canal || e.criatura?.encanto) marcarApoio(g, estado, ctx, e, proj);
       for (const z of e.criatura?.zonas ?? []) {
         if (z.ateTick <= tick) continue;

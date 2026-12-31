@@ -1,3 +1,4 @@
+import { fatorCuraTerreno } from '../selo-do-ocaso';
 import { perdaDeFamilia } from '../../progression/viagem';
 // O sustento do Alquimista dentro do próprio círculo (marco 60, 05/12/2026, D-215): leva menos dano, cura uma parte
 // da vida perdida a cada golpe (no máximo uma vez a cada `curaIntervaloMs`) e a dor alimenta o círculo (fraca, com teto
@@ -46,7 +47,7 @@ export function sustentoAoSofrer(estado: EstadoJogo, ctx: ContextoSimulacao, alv
   const a = (alvo.alquimia ??= {});
   if (a.curaTick === undefined || estado.tick - a.curaTick >= ticksDe(r.curaIntervaloMs)) {
     const pct = (r.curaVidaPerdidaPct + melhoria(ctx, alvo, 'curaPerdidaPct')) * fatorDaArma(ctx, alvo);
-    const cura = Math.min(alvo.hpMax - alvo.hp, Math.round(((alvo.hpMax - alvo.hp) * pct) / 100));
+    const cura = Math.min(alvo.hpMax - alvo.hp, Math.round(((alvo.hpMax - alvo.hp) * pct) / 100 * fatorCuraTerreno(alvo, estado.tick)));
     a.curaTick = estado.tick;
     if (cura > 0) {
       alvo.hp += cura;

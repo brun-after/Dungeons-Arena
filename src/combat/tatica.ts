@@ -1,5 +1,7 @@
 // Marco 19 (17/10/2026): campos persistentes, obstáculos, aparo e cura efetiva no mesmo núcleo dos modos.
 import { combinarComum } from './mago';
+import { gravarSelo, reducaoDoOcaso, SELO_DO_OCASO } from './selo-do-ocaso';
+import { protegidoDeControle } from './controle-jogador';
 import { comecarDeslize } from './deslize';
 import { noAr } from './movimento-classe';
 import type { Celula } from '../core/comandos';
@@ -61,7 +63,9 @@ function criarCampo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, 
 export function executarTatica(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade, ef: EfeitoCanonico, origem: OrigemDoEfeito, mira: Celula | null): void {
   const ator = buscarEntidade(estado, origem.id);
   if (!ator || !vivo(ator)) return;
-  if (ef.tipo === 'purificar') {
+  if (ef.tipo === 'campo_veneno' && origem.habilidadeId === SELO_DO_OCASO && mira) {
+    if (passavel(ctx.fase, mira.x, mira.y)) gravarSelo(estado, ator, mira);
+  } else if (ef.tipo === 'purificar') {
     const negativo = alvo.efeitos.find((f) => f.ateTick > estado.tick && ctx.balance.tatica.removiveis.includes(f.tipo));
     if (negativo) { alvo.efeitos = alvo.efeitos.filter((f) => f !== negativo); fato(ator, 'purificou', alvo.id, origem.acaoId); }
   } else if (ef.tipo === 'passo_sombrio') {
@@ -121,6 +125,16 @@ export function processarCampos(estado: EstadoJogo, ctx: ContextoSimulacao, said
   for (const c of estado.camposTaticos) {
     if (!c.efeito || c.proximoPulso > estado.tick) continue;
     c.proximoPulso = estado.tick + c.intervaloTicks;
+    if (c.habilidadeId === SELO_DO_OCASO) {
+      // A origem gravada no solo sobrevive à morte e à remoção da escolta.
+      const origem = { id: c.donoId, equipe: c.equipe, x: c.x, y: c.y, habilidadeId: SELO_DO_OCASO };
+      for (const e of estado.entidades) {
+        if (e.arquetipo !== 'jogador' || !vivo(e) || noAr(e) || protegidoDeControle(e, 'maldicao_cura', estado.tick)
+            || Math.hypot(e.px - c.x, e.py - c.y) > c.raio + 0.5 || !podeFerir(origem, e, ctx.modo)) continue;
+        aplicarEfeito(estado, ctx, e, { ...c.efeito, pct: reducaoDoOcaso(e.nivel) }, origem, e, saida);
+      }
+      continue;
+    }
     const dono = buscarEntidade(estado, c.donoId);
     if (!dono || !vivo(dono)) continue;
     // A cortina queima na entrada, mesmo se o jogador cruzar entre dois pulsos.

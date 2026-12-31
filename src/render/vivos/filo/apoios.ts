@@ -10,7 +10,7 @@ const cascos: Record<Dimensao, number> = {
   umbralia: 0x312343, oniria: 0x79447c, litia: 0x665145, halonia: 0xbc9241, zefiria: 0x3e7885,
 };
 
-function crista(pai: THREE.Group, d: Dimensao, luz: THREE.Material) {
+export function crista(pai: THREE.Group, d: Dimensao, luz: THREE.Material) {
   const aro = (r: number) => new THREE.Mesh(new THREE.TorusGeometry(r, 0.016, 6, 20), luz);
   switch (d) {
     case 'hiemalia': cristais(pai, 6, 0.065, 0.22, luz, 73); break;

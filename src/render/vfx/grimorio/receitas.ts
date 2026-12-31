@@ -71,6 +71,7 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   campo_veneno: receita('ceu', 'espiral', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'gota_viva', arte('area', 'veneno')),
   campo_sagrado: receita('sob_alvo', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'clarao', arte('area', 'sagrado', undefined, 'cura')),
   campo_trevas: receita('chao', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'alma', arte('area', 'trevas'), true),
+  selo_do_ocaso: receita('sob_alvo', 'radial', 'golpe', 'nenhuma', 'pulsa', 'ida', 'grande', 'runa2', arte('area', 'trevas'), true),
   nova_gelo: receita('mao', 'radial', 'golpe', 'chao', 'nenhuma', 'ida', 'graos', 'gelo', arte('anel', 'gelo')),
   nova_raio: receita('circulos_frente', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'cintilar', arte('onda', 'raio', undefined, 'sinal')),
   nova_terra: receita('chao', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'rachadura', arte('onda', 'terra', undefined, 'prisao')),
@@ -380,7 +381,6 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   agulha_mental: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'olho', arte('ponta', 'psiquico')),
   telecinese: receita('sob_alvo', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'olho', arte('prisao', 'psiquico'), true),
   pressagio: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'grande', 'hexagono', arte('casca', 'fisico')),
-  // Criatura ou roteiro
   golpe: receita('mao', 'varredura', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'lamina', arte('arco', 'fisico')),
   raio: receita('circulos_frente', 'caotica', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'cintilar', arte('ponta', 'raio')),
   flecha: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'pena', arte('ponta', 'arco')),
