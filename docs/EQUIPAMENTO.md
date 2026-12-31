@@ -1,5 +1,36 @@
 # Equipamento por propósito, estilo, grau e elemento (marco 46)
 
+## Dano, poderes de equipamento e sobrevida
+
+Cada peça contribui com até 15% sobre a mesma base de dano. Se uma arma dá 10% e uma luva dá 5%, um golpe de 100 passa a 115 antes dos demais ajustes do combate. Os bônus condicionais de luvas e mantos entram no lançamento do golpe, junto com a têmpera e os bônus temporários da respectiva peça. O equipamento que o jogador troca depois do disparo não modifica esse percentual.
+
+A curva de dano usa 0,12% por nível até o nível 10 e 21% desse ritmo nos níveis seguintes, ponderados pela raridade e pelo slot. A defesa segue a curva anterior. Para armas principais, os valores são os seguintes.
+
+| Raridade | Nível 10 | Nível 30 | Nível 100 | Selo por abate normal |
+| --- | ---: | ---: | ---: | ---: |
+| Comum | 1,2% | 1,7% | 3,5% | 2% |
+| Incomum | 1,7% | 2,4% | 4,9% | 0,8% |
+| Raro | 2,3% | 3,2% | 6,6% | 0,25% |
+| Épico | 3% | 4,3% | 8,7% | 0,05% |
+| Lendário | 4% | 5,6% | 11,4% | 0,005% |
+| Última | 5,3% | 7,5% | 15% | 0,001% |
+
+### Poderes a partir da raridade rara
+
+A cada três ataques básicos que causam dano, a peça ativa seu poder. Vários acertos da mesma ação contam uma vez. Cada mão conta os ataques da própria arma. As peças de suporte contam as duas mãos.
+
+- **Arco glacial** congela até três inimigos por 0,8 s, incluindo o alvo inicial se sobreviver. O raio salta até três células por vez e respeita paredes e imunidades. Aparece em armas de gelo e parte das neutras.
+- **Onda de impacto** atinge até três outros inimigos em duas células do alvo. As demais armas causam 3 mais um ponto para cada quatro níveis da peça, arredondando para cima.
+- **Amparo** dos peitorais concede escudo por três segundos. **Fonte viva** dos amuletos cura. Ambos escolhem o jogador aliado com menor fração de vida em até quatro células, incluindo o portador.
+
+### Sobrevida
+
+Na Forja, abra a Bigorna, selecione uma peça da mochila e use **Aplicar sobrevida**. A operação consome um Selo de Sobrevida da mesma raridade, sem ouro nem chance de falha. Cada cópia aceita uma carga. A mudança de raridade remove a proteção.
+
+Aproximadamente 4% das armas, acessórios e armaduras sorteados em abates elegíveis já vêm com sobrevida. O sorteio de selos é independente. A tabela usa o fator de loot 1. Elites recebem o dobro da chance, chefes cinco vezes e chefes maiores oito vezes. O desgaste de loot afeta os abates comuns e de elite.
+
+Quando a morte enviaria itens ao túmulo ou ao chão à noite, a peça protegida permanece no lugar em que estava e gasta a carga. É possível aplicar outro selo. Reviver sem perder itens preserva a carga. A proteção não altera perdas de XP ou ouro.
+
 **Versão:** 1.4 · **Data:** 20/11/2026
 
 > **Histórico**

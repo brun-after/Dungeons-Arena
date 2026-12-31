@@ -2,6 +2,7 @@ import type { Elemento } from '../combat/elementos';
 
 interface MarcaDeArma { cargas?: number; estrelas?: readonly {x:number; y:number}[]; item: string; peca: string; alvo: string; acertos: number; x: number; y: number }
 export interface EstadoArmas {
+  poderes?: Partial<Record<'arma_principal' | 'arma_secundaria' | 'corpo' | 'amuleto', { invId: string; acertos: number; acoes: number[] }>>;
   marcaPrincipal?: MarcaDeArma;
   marcaSecundaria?: MarcaDeArma;
   ritmo?: { item: string; peca: string; passos: number };

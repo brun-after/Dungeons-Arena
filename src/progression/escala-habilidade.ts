@@ -1,3 +1,4 @@
+import { danoDosItensPct } from '../combat/efeitos-de-peca';
 // Marco 28 (30/10/2026, D-127): com o que a habilidade escala, para o cartão mostrar. A fonte é a mesma do combate
 // (`fonteDe`/`fonteDaHabilidade` em combat/acao.ts). Marco 39 (12/11/2026, D-148): quem tem ficha escala pelo poder base
 // (a rolagem cresce com o nível), pelos estilos (dano e, nas de área, dano em área), pelo atributo de classe (skills
@@ -23,7 +24,7 @@ export interface EscalaDaHabilidade {
   itensPct: number;
 }
 
-export function escalaDaHabilidade(ctx: Ctx, e: Entidade, hab: Pick<Habilidade, 'id' | 'politicaImpacto' | 'raioArea'>): EscalaDaHabilidade {
+export function escalaDaHabilidade(ctx: Ctx, e: Entidade, hab: Pick<Habilidade, 'id' | 'politicaImpacto' | 'raioArea' | 'elemento' | 'tipoAtaque'>): EscalaDaHabilidade {
   const classe = fatorDeSkillDeClasse(ctx, e, hab.id);
   const pct = (f: number) => Math.round((f - 1) * 100);
   return {
@@ -31,6 +32,6 @@ export function escalaDaHabilidade(ctx: Ctx, e: Entidade, hab: Pick<Habilidade, 
     rolagemPct: pct(rolagemDoNivel(e.nivel, ctx.balance).multRolagem),
     estilosPct: pct(multiplicadorDosEstilos(efeitosDeEstiloDe(ctx, e), hab)),
     classePct: pct(classe),
-    itensPct: Math.round(e.danoItensPct ?? 0),
+    itensPct: danoDosItensPct(ctx, e, hab),
   };
 }

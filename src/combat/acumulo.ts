@@ -140,7 +140,8 @@ export function registrarEfeitoAtivo(
   }
   // Cada círculo tem seu próprio saldo. Ele não renova o dano periódico comum
   // nem transforma outra invocação em um acúmulo com o mesmo autor.
-  let ativo = marcaRunica ? null : alvo.efeitos.find((f) => f.tipo === ef.tipo && !f.marcaRunica && f.ateTick > tick) ?? null;
+  let ativo = marcaRunica ? null : alvo.efeitos.find((f) => f.tipo === ef.tipo && !f.marcaRunica && f.ateTick > tick
+    && (ef.tipo !== 'bonus_dano' || f.ref === ef.ref)) ?? null;
   if (ativo) {
     switch (regraDe(interacoes, ef.tipo)) {
       case 'ignora':

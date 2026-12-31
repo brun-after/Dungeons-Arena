@@ -41,12 +41,12 @@
         "ultima": {
           "nome": "Fim dos clãs",
           "genero": "m",
-          "texto": "Abater cura 12% da vida e dá +20% de dano por 4 s.",
+          "texto": "Abater cura 12% da vida e dá +6% de dano por 4 s.",
           "ganchos": [
             { "quando": "aoMatar", "efeito": { "curarPct": 12 } },
             {
               "quando": "aoMatar",
-              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 4000, "pct": 20 }, "em": "portador" }
+              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 4000, "pct": 6 }, "em": "portador" }
             }
           ]
         }
@@ -112,22 +112,22 @@
         "lendaria": {
           "nome": "Roda de aço",
           "genero": "m",
-          "texto": "No crítico, +20% de dano por 4 s.",
+          "texto": "No crítico, +6% de dano por 4 s.",
           "ganchos": [
             {
               "quando": "aoCritico",
-              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 4000, "pct": 20 }, "em": "portador" }
+              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 4000, "pct": 6 }, "em": "portador" }
             }
           ]
         },
         "ultima": {
           "nome": "Ciclone de aço",
           "genero": "m",
-          "texto": "No crítico, +30% de dano por 5 s; levar golpe pode dar escudo.",
+          "texto": "No crítico, +9% de dano por 5 s; levar golpe pode dar escudo.",
           "ganchos": [
             {
               "quando": "aoCritico",
-              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 5000, "pct": 30 }, "em": "portador" }
+              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 5000, "pct": 9 }, "em": "portador" }
             },
             {
               "quando": "aoReceberGolpe",
@@ -154,22 +154,22 @@
         "lendaria": {
           "nome": "Aurora de aço",
           "genero": "f",
-          "texto": "No crítico, +20% de dano por 4 s.",
+          "texto": "No crítico, +6% de dano por 4 s.",
           "ganchos": [
             {
               "quando": "aoCritico",
-              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 4000, "pct": 20 }, "em": "portador" }
+              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 4000, "pct": 6 }, "em": "portador" }
             }
           ]
         },
         "ultima": {
           "nome": "Alvorada eterna",
           "genero": "f",
-          "texto": "No crítico, +30% de dano por 5 s; abater cura 8% da vida.",
+          "texto": "No crítico, +9% de dano por 5 s; abater cura 8% da vida.",
           "ganchos": [
             {
               "quando": "aoCritico",
-              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 5000, "pct": 30 }, "em": "portador" }
+              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 5000, "pct": 9 }, "em": "portador" }
             },
             { "quando": "aoMatar", "efeito": { "curarPct": 8 } }
           ]
@@ -1380,22 +1380,22 @@
         "lendaria": {
           "nome": "Lua de ferro",
           "genero": "f",
-          "texto": "No crítico, +20% de dano por 4 s.",
+          "texto": "No crítico, +6% de dano por 4 s.",
           "ganchos": [
             {
               "quando": "aoCritico",
-              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 4000, "pct": 20 }, "em": "portador" }
+              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 4000, "pct": 6 }, "em": "portador" }
             }
           ]
         },
         "ultima": {
           "nome": "Bico do trovão",
           "genero": "f",
-          "texto": "No crítico, +30% de dano; abater cura 6%.",
+          "texto": "No crítico, +9% de dano; abater cura 6%.",
           "ganchos": [
             {
               "quando": "aoCritico",
-              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 5000, "pct": 30 }, "em": "portador" }
+              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 5000, "pct": 9 }, "em": "portador" }
             },
             { "quando": "aoMatar", "efeito": { "curarPct": 6 } }
           ]
@@ -1958,12 +1958,12 @@
         "ultima": {
           "nome": "Eco do primeiro dia",
           "genero": "m",
-          "texto": "O crítico devolve 50 de mana e potencializa o próximo golpe (+20%).",
+          "texto": "O crítico devolve 50 de mana e dá +6% de dano por 3 s.",
           "ganchos": [
             { "quando": "aoCritico", "efeito": { "mana": 50 } },
             {
               "quando": "aoCritico",
-              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 3000, "pct": 20 }, "em": "portador" }
+              "efeito": { "aplicar": { "tipo": "bonus_dano", "duracaoMs": 3000, "pct": 6 }, "em": "portador" }
             }
           ]
         }

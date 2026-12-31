@@ -65,6 +65,20 @@ const ficha = [...itens.values()].map(item => {
   if (id === 'pedra_chamado') return { id, base: 'pedra_runica', selo: 'portal_temporario' };
   if (id === 'elixir_seiva_sagrada') return { id, base: 'pocao_seiva', selo: 'folha_nevoa' };
   if (origens.includes(id)) return { id, base: id };
+  if (id.startsWith('sobrevida_')) {
+    const graus = ['comum', 'incomum', 'raro', 'epico', 'lendario', 'ultima'];
+    const grau = graus.indexOf(item.raridade);
+    const cor = ['#cbd0d3', '#71dd87', '#53bfff', '#c17eff', '#ffab39', '#ff586f'][grau];
+    const gemas = Array.from({ length: grau + 1 }, (_, k) => '<circle cx="48" cy="12" r="5" stroke="#472a20" fill="' + cor
+      + '" transform="rotate(' + (k - grau / 2) * 31 + ' 48 48)"/>').join('');
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">'
+      + '<path fill="#743425" stroke="#30191b" stroke-width="4" d="M22 43L9 90l20-6 10 9 9-46 10 46 10-9 19 6-14-47Z"/>'
+      + '<circle cx="48" cy="46" r="38" stroke="#38212a" stroke-width="5" fill="#d69d4f"/>'
+      + '<circle cx="48" cy="46" r="31" stroke="#ffdd96" stroke-width="3" fill="#221729"/>'
+      + '<path fill="' + cor + '" stroke="#fff0c9" stroke-width="2" d="M48 22Q58 30 70 30Q70 56 48 71Q26 56 26 30Q38 30 48 22Z"/>'
+      + '<path fill="#402439" d="M48 56L36 44C30 35 42 30 48 38C54 30 66 35 60 44Z"/>' + gemas + '</svg>';
+    return { id, arte: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) };
+  }
   if (Object.hasOwn(ICONES_DE_MADEIRA, id)) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24">${ICONES_DE_MADEIRA[id]}</svg>`;
     return { id, arte: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) };

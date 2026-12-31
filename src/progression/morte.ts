@@ -1,3 +1,4 @@
+import { sobrevidaNatural, sortearSelo } from './sobrevida';
 import { complementoDeOuro } from './precos';
 import { catalogoLoot, equipamentoDoEncontro, livroDe } from './origens-loot';
 import { ehPergaminho } from './passiva-aventureiro';
@@ -444,7 +445,18 @@ export function sortearItensDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, 
   largarMateriais(estado, ctx, e, entregar);
   largarRunaElemental(ctx,e,entregar,sorte('runa'),extra);
   largarDaForja(ctx,e,entregar,sorte('forja'),extra);
-  for (const id of pecasDoAbate(estado,ctx,e,dono,limite,renascido)) entregar(id);
+  const permiteSelo = ctx.modo.sobrevivencia.estudoAvanca && !e.bolsa && !e.invocacao && !e.criatura?.donoId;
+  const natural = sorte('sobrevida');
+  const equipamento = (id: string) => {
+    const ref = permiteSelo && sobrevidaNatural(ctx.conteudo.itens.get(id), natural);
+    if (ref) entregar(id, 1, ref);
+    else entregar(id);
+  };
+  if (permiteSelo) {
+    const selo = sortearSelo(sorte('selo'), extra * taxa(1, 2, 5, 8));
+    if (selo) entregar(selo);
+  }
+  for (const id of pecasDoAbate(estado,ctx,e,dono,limite,renascido)) equipamento(id);
   if (!ctx.modo.sobrevivencia.estudoAvanca || e.bolsa) {
     if (aleatorio(estado.rng)<(boss?d.chanceItemBoss:d.chanceItemLivre)*lootMult) {
       const item = sortearItem(estado,ctx,boss,e.nivel,sorteDePergaminhoPct(ctx,dono));
@@ -469,10 +481,10 @@ export function sortearItensDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, 
   const acessorio = sorte('acessorio');
   const alvo = boss || semArma>=20 || aleatorio(arma)<taxa(d.chanceItem,0.12,1,1)*limite
     ? equipamentoDoEncontro(ctx,arma,e,bonus,true,bolsa) : null;
-  if (alvo) entregar(alvo);
+  if (alvo) equipamento(alvo);
   if (aleatorio(acessorio)<taxa(0.02,0.06,0.25,0.4)*(boss?1:limite)) {
     const id = equipamentoDoEncontro(ctx,acessorio,e,bonus,false,bolsa);
-    if (id) entregar(id);
+    if (id) equipamento(id);
   }
   const fixo = semLivro>=80 || aleatorio(livroFixo)<taxa(0.02,0.06,0.25,0.4)*(boss?1:limite)
     ? livroDe(ctx,livroFixo,e.preset) : null;

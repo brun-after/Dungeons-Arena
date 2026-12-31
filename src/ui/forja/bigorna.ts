@@ -1,3 +1,5 @@
+import { comSobrevida, seloDeSobrevida } from '../../progression/sobrevida';
+import { nomeDaEntrada } from '../nome-do-item';
 import { recuperar } from '../../progression/caderno-oficios';
 import { experimentar } from './ligas';
 import { lembrada, pistas } from '../../progression/ligas';
@@ -23,7 +25,7 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
   for (const i of b.mochila) {
     const p = itens.get(i.itemId);
     if (!p || p.tipo !== 'equipamento') continue;
-    const opt = el('option', '', (estacao ? 'Usar · ' : 'Encantar · ') + p.nome);
+    const opt = el('option', '', (estacao ? 'Usar · ' : 'Encantar · ') + nomeDaEntrada(ctx, i));
     opt.value = i.invId;
     escolha.append(opt);
   }
@@ -69,6 +71,29 @@ export function bigorna(pai: HTMLElement, b: Bolsa, ctx: ContextoSimulacao, emit
     const peca = entrada && itens.get(entrada.itemId);
     const linha = peca ? linhaDaPeca(peca) : -1;
     gravuras.replaceChildren();
+    if (entrada && peca) {
+      const obra = seloDeSobrevida(peca.raridade);
+      const pedido = { obra, base: entrada.invId };
+      const projeto = plano(b, ctx, pedido);
+      const selo = itens.get(obra);
+      if (comSobrevida(peca, entrada.ref)) {
+        gravuras.append(el('p', '', 'Sobrevida ativa · Na próxima morte com perda de itens, a peça fica com você e o selo se desfaz.'));
+      } else if (projeto && selo) {
+        const card = el('article', 'oficio-filo');
+        const titulo = el('h4', '', 'Sobrevida');
+        titulo.prepend(iconeDoItem(selo));
+        const disponivel = !impedimento(b, projeto);
+        const aplicar = acao(disponivel ? 'Aplicar sobrevida' : 'Falta o selo', 'bigorna-' + obra, () => {
+          aplicar.disabled = true;
+          emitir({ t: 'trabalharMetal', ...pedido });
+        });
+        aplicar.disabled = !disponivel;
+        card.append(titulo, el('p', '', 'Mantém a peça equipada ou na mochila por uma morte. A proteção acaba ao mudar de raridade.'),
+          el('small', '', '1× ' + selo.nome + ' · Sem custo em ouro'), aplicar);
+        grade.append(card);
+        opcoes.push({ card, termos: chave(selo.nome + ' ' + peca.nome), disponivel });
+      }
+    }
     const retorno=entrada && !estacao && recuperar(ctx,entrada);
     if (retorno && peca) {
       const antes=entrada.itemId;

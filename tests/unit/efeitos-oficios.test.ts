@@ -23,7 +23,7 @@ it('distingue as assinaturas e limita o custo de cada ativação mesmo com trilh
       if (max === 40) vistos.add(visual.join(','));
     }
   }
-  expect(vistos.size).toBe(116);
+  expect(vistos.size).toBe(120);
 });
 
 it('entrega uma ilustração vetorial por peça e reutiliza o resultado',()=>{

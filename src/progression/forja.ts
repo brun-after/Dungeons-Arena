@@ -1,3 +1,4 @@
+import { ajustarSobrevida } from './sobrevida';
 // Forja (marco 18, 17/10/2026, D-070): na loja, materiais raros viram itens (5 fragmentos de eco = Anel do eco) e uma
 // peça Lendária sobe para a Última forma (com fragmentos e ouro). É a única porta da Última fora das missões e das
 // origens raras. Receitas em data/forja.json; a mesa portátil também atende fora da loja.
@@ -139,12 +140,14 @@ export function forjar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
     if (!entrada || !p) return;
     itemId = idItemBase(p.base, 'ultima', p.elemento, p.nivel, p.semente);
     entrada.itemId = itemId;
+    ajustarSobrevida(entrada, ctx.conteudo.itens.get(itemId));
   } else if (r.saida.tipo === 'fundir') {
     // Marco 38 (D-142): a peça escolhida vira a fundida (o mesmo lugar na mochila).
     const entrada = bolsa.mochila.find((i) => i.invId === invId);
     if (!entrada) return;
     itemId = idFundido(r.saida.elemento, r.saida.grau, entrada.itemId);
     entrada.itemId = itemId;
+    ajustarSobrevida(entrada, ctx.conteudo.itens.get(itemId));
   } else {
     itemId = r.saida.item;
     const item = ctx.conteudo.itens.get(itemId);

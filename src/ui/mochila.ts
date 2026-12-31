@@ -386,7 +386,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
           chave: `slot-${slot}`,
           item,
           qtd: 1,
-          rotulo: item ? `${nomeSlot}: ${item.nome}` : `${nomeSlot}: ${t('mochila.vazio')}`,
+          rotulo: item && entrada ? `${nomeSlot}: ${nomeDaEntrada(ctx, entrada)}` : `${nomeSlot}: ${t('mochila.vazio')}`,
           vazio: !item,
           acao: item ? () => { agir({ t: 'desequipar', slot }); } : null,
           textoAcao: t('mochila.desequipar'),

@@ -1,3 +1,4 @@
+import { comSobrevida } from '../progression/sobrevida';
 import { vinculado } from '../progression/viagem';
 import { estacaoDaRegiao } from '../progression/estacoes';
 import { DURACAO_RECONSTRUCAO, inicioDaVolta } from '../world/reconstrucao';
@@ -182,14 +183,24 @@ export function criarTumulo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
   const bolsa = e.bolsa;
   if (!bolsa) return;
   // 02/11/2026: pedras subsidiadas não se convertem em pedras revendáveis no loot do túmulo.
-  const pilhas = bolsa.mochila.filter(m => m.ref !== 'resgate_dungeon' && !vinculado(m.itemId));
+  const manter = (m: (typeof bolsa.mochila)[number]) => {
+    if (vinculado(m.itemId)) return true;
+    if (!m.ref || !comSobrevida(ctx.conteudo.itens.get(m.itemId), m.ref)) return false;
+    m.ref = null;
+    return true;
+  };
+  const pilhas: typeof bolsa.mochila = [];
+  bolsa.mochila = bolsa.mochila.filter(m => {
+    if (manter(m)) return true;
+    if (m.ref !== 'resgate_dungeon') pilhas.push(m);
+    return false;
+  });
   for (const [slot, m] of Object.entries(bolsa.equipamento)) {
     if (!m) continue;
-    if (vinculado(m.itemId)) continue;
+    if (manter(m)) continue;
     pilhas.push(m);
     bolsa.equipamento[slot as keyof typeof bolsa.equipamento] = null;
   }
-  bolsa.mochila = bolsa.mochila.filter(m=>vinculado(m.itemId));
   recalcularFicha(e, ctx);
   if (pilhas.length === 0) return;
   if (semTumulo) {

@@ -139,6 +139,10 @@ const assinaturas: Record<number, Assinatura> = {
   436: criar(0x6862fa,0x9462a1,'estrela','espiral','runa',true), // Queda do Firmamento
   437: criar(0xff521a,0xc18ba2,'chama','cone','estrela',true), // Coroa dos Três Climas
   438: criar(0xa66d3e,0x64a4a3,'lasca','anel','anel',true), // Sentinela das Eras
+  501: criar(0x6edbff,0xf5ffff,'arco','espiral','floco',true),
+  502: criar(0xff964d,0xffedb1,'lasca','anel','corte',true),
+  503: criar(0x729eff,0xffed97,'runa','anel','estrela',true),
+  504: criar(0x60efa3,0xedffd8,'gota','espiral','anel',true),
   439: criar(0xffb431,0x7358a4,'estrela','anel','estrela',true), // Constelação dos Vivos
 };
 export const assinaturasDaForja=Object.keys(assinaturas).map(Number);
@@ -146,7 +150,7 @@ export const assinaturasDaForja=Object.keys(assinaturas).map(Number);
 export function desenharPoder(p: Particulas, ev: EventosDaSimulacao['poderItem']) {
   const a = assinaturas[ev.familia];
   if (!a || p.limite <= 0) return;
-  const n = Math.min(6,ev.pontos.length);
+  const n = Math.min(ev.familia === 501 ? 3 : 6,ev.pontos.length);
   const rico = !p.reduzido && p.limite >= 200;
   let anterior = { x: ev.x, y: ev.y };
   for (let i = 0; i < n; i++) {
@@ -155,7 +159,7 @@ export function desenharPoder(p: Particulas, ev: EventosDaSimulacao['poderItem']
     const dir = { x: q.x - anterior.x, y: q.y - anterior.y };
     p.emitirLista(a.nucleos,q.x,q.y,a.cor,undefined,dir);
     if (!p.reduzido && (rico || i === n-1)) p.emitirLista(a.detalhe,q.x,q.y,a.cor,undefined,dir);
-    if (rico && a.fio && (dir.x || dir.y) && (i === 0 || i === n-1)) p.emitirLista(a.fio,anterior.x,anterior.y,a.cor,q,dir);
+    if (a.fio && (dir.x || dir.y) && ((rico && (i === 0 || i === n-1)) || (ev.familia === 501 && rico))) p.emitirLista(a.fio,anterior.x,anterior.y,a.cor,q,dir);
     anterior = q;
   }
 }

@@ -89,7 +89,7 @@ import { aoAgir, motivoDoMovimento, naTirolesa, noAr } from './movimento-classe'
 import { basicoElemental } from './movimento-extras';
 import { quantidadeDeSaltos, saltar } from './saltos';
 import { dispararGanchosDe, passivosDe } from '../progression/ganchos-do-portador';
-import { aoUsarHabilidadeDasPecas } from './efeitos-de-peca';
+import { aoUsarHabilidadeDasPecas, danoDosItensPct } from './efeitos-de-peca';
 import { comCombo, fazerCombo } from './combos';
 import { dizimoErgue, podeErguerNoDizimo } from './necromancia';
 import { agendarFase, fasesVencidas } from './fases';
@@ -128,7 +128,7 @@ export function fonteDe(e: Entidade, ctx: ContextoSimulacao, tick: number, hab: 
     potencia: (poder ? poder.potencia * estilos.potencia : potenciaDeEfeito(e.atributos, ctx.balance)) * (1 + passivosDe(ctx, e).potenciaPct / 100),
     carisma: e.atributos.carisma,
     // Marco 10A-3: a rampa da invocação multiplica junto com os efeitos (§2.9).
-    multDano: multiplicadorDanoCausado(e, tick) * rampaDeInvocacao(e, tick, ctx, hab.daHorda) * (1 + (e.danoItensPct ?? 0) / 100) * estilos.multDano,
+    multDano: multiplicadorDanoCausado(e, tick, danoDosItensPct(ctx, e, hab, tick)) * rampaDeInvocacao(e, tick, ctx, hab.daHorda) * estilos.multDano,
     multCura: estilos.multCura,
   };
 }

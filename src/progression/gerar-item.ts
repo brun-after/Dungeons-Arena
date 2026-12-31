@@ -53,6 +53,9 @@ export interface RegrasItensGerados {
   /** Marco 28 (D-127): acima deste nível, os pontos e a defesa param; o item cresce pelo % de dano e de defesa. */
   nivelPontosMax: number;
   danoPorNivelPct: number;
+  nivelDanoLinear: number;
+  danoAposLinear: number;
+  tetoDanoPct: number;
   defesaPorNivelPct: number;
   pesoPorSlot: Readonly<Record<string, number>>;
   defesaPorSlot: Readonly<Record<string, number>>;

@@ -21,10 +21,10 @@
   "elementosSorteaveis": ["fogo", "gelo", "raio", "veneno", "psiquico", "terra", "trevas", "sagrado"],
   "tetos": {
     "velocidadePct": 45,
-    "danoPct": 40,
+    "danoPct": 15,
     "refletirPct": 40,
     "recargaMovimentoPct": 35,
-    "poderElementoPct": 30,
+    "poderElementoPct": 15,
     "absorverPct": 45,
     "resistenciaPct": 30
   },
@@ -44,11 +44,11 @@
     { "id": "fuga_do_golpe", "peca": "pes", "gatilho": "atingido", "se": { "elemento": "fisico" }, "efeito": { "tipo": "velocidade", "pct": 14, "ticks": 72 }, "marca": "garras" },
     { "id": "passo_arcano", "peca": "pes", "gatilho": "usar", "se": { "ataque": "magia" }, "efeito": { "tipo": "velocidade", "pct": 8, "ticks": 60 }, "marca": "filigrana", "grauMinimo": 2 },
 
-    { "id": "punho", "peca": "maos", "gatilho": "atacar", "se": { "ataque": "corpoACorpo" }, "efeito": { "tipo": "dano", "pct": 8 }, "marca": "garras" },
-    { "id": "mira", "peca": "maos", "gatilho": "atacar", "se": { "ataque": "distancia" }, "efeito": { "tipo": "dano", "pct": 8 }, "marca": "penas" },
-    { "id": "foco_elemental", "peca": "maos", "gatilho": "atacar", "se": { "ataque": "magia", "elemento": "*" }, "efeito": { "tipo": "dano", "pct": 11 }, "marca": "filigrana" },
-    { "id": "foco_arcano", "peca": "maos", "gatilho": "atacar", "se": { "ataque": "magia" }, "efeito": { "tipo": "dano", "pct": 6 }, "marca": "filigrana" },
-    { "id": "garra_cruel", "peca": "maos", "gatilho": "atacar", "se": { "ataque": "corpoACorpo" }, "efeito": { "tipo": "dano", "pct": 7 }, "marca": "garras", "grauMinimo": 4 },
+    { "id": "punho", "peca": "maos", "gatilho": "atacar", "se": { "ataque": "corpoACorpo" }, "efeito": { "tipo": "dano", "pct": 2 }, "marca": "garras" },
+    { "id": "mira", "peca": "maos", "gatilho": "atacar", "se": { "ataque": "distancia" }, "efeito": { "tipo": "dano", "pct": 2 }, "marca": "penas" },
+    { "id": "foco_elemental", "peca": "maos", "gatilho": "atacar", "se": { "ataque": "magia", "elemento": "*" }, "efeito": { "tipo": "dano", "pct": 3 }, "marca": "filigrana" },
+    { "id": "foco_arcano", "peca": "maos", "gatilho": "atacar", "se": { "ataque": "magia" }, "efeito": { "tipo": "dano", "pct": 2 }, "marca": "filigrana" },
+    { "id": "garra_cruel", "peca": "maos", "gatilho": "atacar", "se": { "ataque": "corpoACorpo" }, "efeito": { "tipo": "dano", "pct": 2 }, "marca": "garras", "grauMinimo": 4 },
 
     { "id": "espinhos", "peca": "corpo", "gatilho": "atingido", "se": { "elemento": "fisico" }, "efeito": { "tipo": "refletir", "pct": 10 }, "marca": "espinhos" },
     { "id": "espelho_elemental", "peca": "corpo", "gatilho": "atingido", "se": { "elemento": "*" }, "efeito": { "tipo": "refletir", "pct": 15 }, "marca": "espinhos" },
@@ -59,7 +59,7 @@
     { "id": "queda", "peca": "pernas", "gatilho": "chegada", "se": {}, "efeito": { "tipo": "chegadaDano", "pctDoPoder": 60, "raio": 2 }, "marca": "espinhos" },
     { "id": "guarda_da_chegada", "peca": "pernas", "gatilho": "chegada", "se": {}, "efeito": { "tipo": "chegadaEscudo", "pctDaVida": 6, "ticks": 240 }, "marca": "placas" },
 
-    { "id": "manto_elemental", "peca": "capa", "gatilho": "passivo", "se": { "elemento": "*" }, "efeito": { "tipo": "poderElemento", "pct": 8 }, "marca": "filigrana" },
+    { "id": "manto_elemental", "peca": "capa", "gatilho": "passivo", "se": { "elemento": "*" }, "efeito": { "tipo": "poderElemento", "pct": 2 }, "marca": "filigrana" },
     { "id": "absorver_em_poder", "peca": "capa", "gatilho": "atingido", "se": { "elemento": "*" }, "efeito": { "tipo": "absorver", "pct": 18, "em": "poder", "ticks": 240 }, "marca": "brasa" },
     { "id": "absorver_em_sintonia", "peca": "capa", "gatilho": "atingido", "se": { "elemento": "*" }, "efeito": { "tipo": "absorver", "pct": 14, "em": "sintonia", "ticks": 0 }, "marca": "filigrana" },
 
