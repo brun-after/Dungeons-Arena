@@ -8,6 +8,7 @@ import { avisarMestre } from '../combat/dominio-mortos';
 import { vizinhosDe } from './vizinhanca';
 import { concluirApoio, tentarApoio } from './ia-apoio';
 import { avaliarFormacao, controla, controleOcupado, escolherGolpe, fecharLinha, manobrar, reconheceu } from './ia-veterana';
+import { encerrarLeitura, revisarLeitura } from './criaturas/leitura';
 import { moralDaEspecie, NIVEL, revisarGuarda, veterano } from './criaturas/postura';
 import { pensarArvore } from './arvores-vivas';
 import { presetDe } from './criaturas/terreno';
@@ -159,6 +160,7 @@ export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: E
     if (!preset) continue;
     e.ia ??= criarEstadoIa(estado, e, ctx.balance.ia);
     const ia = e.ia;
+    if (e.criatura?.leitura) revisarLeitura(e, estado.tick);
     if (e.criatura?.canal) {
       if (fogueira || e.invocacao) e.criatura.canal = null;
       else if (concluirApoio(estado, ctx, e, e.criatura.canal, saida)) continue;
@@ -234,8 +236,8 @@ function revidar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: Es
   comecarPerseguicao(estado, ctx, e, ia, agressor.id, saida);
 }
 
-/** A aderência provoca o revide, mas não é dano nem participação no abate. */
-export function provocarPorAderencia(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, alvo: Entidade, saida: EventoSimulacao[]): void {
+/** Aderência e impacto num escudo de arena provocam revide sem crédito de dano. */
+export function provocarSemDano(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, alvo: Entidade, saida: EventoSimulacao[]): void {
   if (!ctx.balance.ia.revide || alvo.controlador !== 'ia' || alvo.arquetipo === 'boneco' || !vivo(alvo)
     || alvo.bonecoAte || alvo.quedaPortal || alvo.emDialogo || alvo.arvore || (alvo.invocacao && !alvo.invocacao.exercitoBoss)
     || !presetDe(ctx, alvo) || !alvoDaIa(estado, ctx, alvo, dono)) return;
@@ -296,6 +298,8 @@ function reagirAoEstado(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
 }
 
 function voltarAPatrulhar(estado: EstadoJogo, e: Entidade, ia: EstadoIa): void {
+  encerrarLeitura(e);
+  delete ia.acertoVisto;
   mudarModo(ia, 'patrulha', estado.tick);
   ia.alvoId = null;
   delete ia.enganoAte;

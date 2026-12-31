@@ -198,7 +198,7 @@ export function executarRitual(estado: EstadoJogo, ctx: ContextoSimulacao, dono:
     if (dono.hp >= dono.hpMax || fatorCura <= 0) return;
     const gasto = Math.max(0, Math.min(alvo.hp, ef.valor, Math.ceil((dono.hpMax - dono.hp) / fatorCura)));
     if (gasto <= 0) return;
-    retirarVida(alvo, gasto);
+    retirarVida(alvo, gasto, estado.tick, estado.rng);
     premiar(dono, estado.tick, 'ritual', 10, 4000);
     aplicar(dono, construirEfeito('cura', { valor: gasto }));
     fato(dono, 'drenou', alvo.id, acaoId);

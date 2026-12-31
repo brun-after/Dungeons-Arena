@@ -103,6 +103,7 @@ export function trocarPostura(ctx: ComBalance, e: Entidade, i: number, tick: num
   if ((mov.cargas[chave]?.[0] ?? 0) > tick) return false;
   const g = marcial(e);
   g.postura = i;
+  if (e.perfuracao) delete e.perfuracao.postura;
   g.aura = g.proxima;
   g.efeitoDesde = tick;
   g.efeitoAte = tick + ticksDe(ctx.balance.ajustesClasses.guerreiro.posturas.duracaoMs);

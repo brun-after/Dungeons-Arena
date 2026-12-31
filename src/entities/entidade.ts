@@ -9,7 +9,7 @@ import { clonarVia } from '../combat/alquimista/vias-estado';
 import { clonarAlquimico } from '../combat/circulos/tipos';
 import { clonarTecno, type EstadoTecno } from '../combat/artifice/tipos';
 import type { Interacao } from './interacao-tipos';
-import type { DadosInvocacao } from './dados-invocacao';
+import { clonarInvocacao, type DadosInvocacao } from './dados-invocacao';
 export type { ComportamentoInvocacao, DadosInvocacao } from './dados-invocacao';
 import type { MemoriaTatica } from '../combat/estado-tatico';
 // Entidade (§2.5). Só dados, para clonar, comparar no digest e gravar em checkpoint.
@@ -55,6 +55,8 @@ export interface TrilhaDeClasse {
   degraus: number;
 }
 export interface EfeitoAtivo {
+  deServoNecromante?: boolean;
+  perfuraPlaca?: boolean;
   magiaTochaAteTick?: number;
   /** Somente o dano já resolvido que o Círculo rúnico ainda vai entregar. */
   marcaRunica?: import('../combat/circulo-runico').MarcaRunica;
@@ -372,6 +374,7 @@ export interface Entidade {
   autoAtaque: boolean;
   /** O jogador continua dono da ficha. Movimento e combate vão para esta invocação. */
   posseId?: EntidadeId;
+  perfuracao?: import('../combat/perfuracao-placas').EstadoPerfuracao;
   favoritasHorda?: readonly number[];
   composicaoHorda?: number;
   formacaoHorda?: import('../combat/dominio-mortos').Formacao;
@@ -714,6 +717,7 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
   if (e.concentracaoArcana) c.concentracaoArcana = { ...e.concentracaoArcana };
   if (e.auraFracoes) c.auraFracoes = { ...e.auraFracoes };
   if (e.variedade) c.variedade = Object.fromEntries(Object.entries(e.variedade).map(([id, v]) => [id, { ...v, outras: { ...v.outras } }]));
+  if (e.perfuracao) c.perfuracao = { ...e.perfuracao };
   if (e.guerreiro) c.guerreiro = {
     ...e.guerreiro,
     ...(e.guerreiro.campos && { campos: e.guerreiro.campos.map(c => ({ ...c,
@@ -777,11 +781,7 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
     : null;
   if (!privados && e.bolsa?.exibirFerraria) c.insigniaFerreiro = grauVisivel(e);
   c.bolsa = privados && e.bolsa ? clonarBolsa(e.bolsa) : null;
-  c.invocacao = e.invocacao ? {
-    ...e.invocacao,
-    ...(e.invocacao.posto && { posto: { ...e.invocacao.posto } }),
-    ...(e.invocacao.magiasDoEco && { magiasDoEco: [...e.invocacao.magiasDoEco] }),
-  } : null;
+  c.invocacao = e.invocacao ? clonarInvocacao(e.invocacao) : null;
   c.interacao = e.interacao ? { ...e.interacao, ...(e.interacao.vendas && { vendas: e.interacao.vendas.map((v) => ({ ...v })) }) } : null;
   c.buffsArmados = e.buffsArmados.map((b) => ({ ateTick: b.ateTick, efeito: { ...b.efeito, interno: b.efeito.interno ? { ...b.efeito.interno } : null } }));
   c.aparencia = clonarAparencia(e.aparencia);

@@ -1,3 +1,5 @@
+import { vinculoDoChefe } from './placas-vida';
+import { anunciarEscudo, atualizarVinculos, convocarTenentes, porVinculo } from './vinculos';
 // Marco 45 (16/11/2026, D-182): as mecânicas dos chefes de Filo, uma por id (`chefe.mecanica` no preset). Cada uma
 // diz o que acontece no começo da luta, a cada tick, no dano que o chefe leva ou causa, quando cai um objeto dele ou
 // alguém perto, e quando uma marca no chão vence. Os números vêm de `chefe.numeros` (o padrão fica ao lado).
@@ -49,7 +51,15 @@ const dentro = (z: Zona, e: Entidade): boolean => Math.max(Math.abs(Math.round(e
 function porObjetos(estado: EstadoJogo, ctx: ContextoSimulacao, chefe: Entidade, m: MecanicaDeChefe, saida: EventoSimulacao[]): void {
   if (!m.ref) return;
   const centro = chefe.criatura?.arena ?? celulaOcupada(chefe);
-  for (const c of anel(centro, numero(m, 'raio', 6), numero(m, 'qtd', 3))) porNaArena(estado, ctx, chefe, m.ref, c, saida);
+  const vinculo = vinculoDoChefe(chefe.preset);
+  for (const c of anel(centro, numero(m, 'raio', 6), numero(m, 'qtd', 3))) {
+    if (vinculo) porVinculo(estado, ctx, chefe, m.ref, c, saida);
+    else porNaArena(estado, ctx, chefe, m.ref, c, saida);
+  }
+  if (vinculo) {
+    atualizarVinculos(estado, chefe);
+    anunciarEscudo(estado, chefe, saida);
+  }
 }
 
 // Rei das Fagulhas: com fagulheiros vivos por perto, leva metade do dano.
@@ -117,12 +127,15 @@ const estatuasDeAliados: Mecanica = {
   },
 };
 
-// Dragão da Tempestade Engrenada: as torres o recarregam; derrubar uma o expõe.
+// O último vínculo derrubado expõe o dragão por oito segundos.
 const torresDeRecarga: Mecanica = {
   inicio: porObjetos,
   tick: () => undefined,
-  protecao: (estado, _ctx, chefe, m) => (exposto(estado, chefe) ? 1.25 : objetosVivos(estado, chefe).length > 0 ? 1 - numero(m, 'reducaoPct', 60) / 100 : 1),
-  objetoCaiu: (estado, _ctx, chefe, m) => { criaturaDoChefe(chefe).expostoAteTick = estado.tick + ticksDe(numero(m, 'expostoMs', 8000)); },
+  protecao: (estado, _ctx, chefe) => exposto(estado, chefe) ? 1.25 : 1,
+  objetoCaiu: (estado, _ctx, chefe, m) => {
+    const c = criaturaDoChefe(chefe);
+    if (!c.vinculosVivos) c.expostoAteTick = estado.tick + ticksDe(numero(m, 'expostoMs', 8000));
+  },
 };
 
 // Maquinista Voltaico: os reféns nos cabos o curam e o protegem; cortar o cabo solta o refém.
@@ -172,6 +185,7 @@ const casulos: Mecanica = {
 
 // Necromante Ancestral: rouba a sombra do alvo, que vira um clone que só sente a luz.
 const roubarSombra: Mecanica = {
+  inicio: (estado, ctx, chefe, _m, saida) => { convocarTenentes(estado, ctx, chefe, saida); },
   tick: (estado, ctx, chefe, m, saida) => {
     if (!ciclo(estado, chefe, numero(m, 'aCadaMs', 15000)) || !m.ref || objetosVivos(estado, chefe).some((o) => o.preset === m.ref)) return;
     const alvo = chefe.ia?.alvoId ? estado.entidades.find((x) => x.id === chefe.ia?.alvoId) : daArena(estado, ctx, chefe)[0];

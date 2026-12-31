@@ -1,3 +1,6 @@
+import { ticksDe } from '../core/tempo';
+import type { EstadoRng } from '../core/rng';
+import { atingirPlaca, imunePorPlacas } from '../entities/criaturas/placas-vida';
 // 01/11/2026: reservas de combate, sem renovação por cura ou passagem do tempo.
 import type { Entidade } from '../entities/entidade';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -67,11 +70,19 @@ export function trocarFuncaoDoMorto(ctx: ContextoSimulacao, morto: Entidade, mod
   inv.modo = modo;
 }
 
-/** Só HP efetivamente retirado conta; escudo, imunidade e excesso letal não consomem reserva. */
-export function retirarVida(alvo: Entidade, pedido: number): number {
+/** Retorna o dano efetivo uma vez, mesmo se o golpe afetou a placa e o corpo. */
+export function retirarVida(alvo: Entidade, pedido: number, tick = 0, rng?: EstadoRng, perfura = false, deServoNecromante = false): number {
+  if (pedido <= 0 || alvo.hp <= 0 || imunePorPlacas(alvo, tick)) return 0;
+  const placa = atingirPlaca(alvo, pedido, tick, rng, deServoNecromante);
+  if (placa !== null && !perfura) return placa;
   const defesa = alvo.invocacao;
-  const dano = Math.max(0, Math.min(alvo.hp, pedido, defesa?.resistenciaRestante ?? Infinity));
+  const dano = Math.min(alvo.hp, pedido, defesa?.resistenciaRestante ?? Infinity);
   alvo.hp -= dano;
+  const c = alvo.criatura;
+  if (dano > 0 && (c?.vinculo === 'torre' || c?.vinculo === 'pilar')) {
+    c.reparoEm = tick + ticksDe(1250);
+    c.danoParaReparo = (c.danoParaReparo ?? 0) + dano;
+  }
   if (defesa?.resistenciaRestante !== undefined) {
     defesa.resistenciaRestante = Math.max(0, defesa.resistenciaRestante - dano);
     if (defesa.resistenciaRestante === 0) alvo.hp = 0;

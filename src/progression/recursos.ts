@@ -2,6 +2,7 @@
 
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
+import { repararAposRetirada } from '../entities/criaturas/placas-vida';
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { regeneraPorCelula } from '../modos/regras';
@@ -25,13 +26,15 @@ export function regenerarRecursos(estado: EstadoJogo, ctx: ContextoSimulacao): v
       e.mana = Math.min(e.manaMax, e.mana + ganho);
     }
     // D-071 (17/10/2026): o chefe se recupera após a retirada, nunca durante perseguição ou dano periódico.
-    if (!vivo(e) || e.controlador !== 'ia' || e.arquetipo !== 'boss' || e.invocacao || e.hp >= e.hpMax) continue;
+    if (!vivo(e) || e.controlador !== 'ia' || e.arquetipo !== 'boss' || e.invocacao || (e.hp >= e.hpMax && !e.criatura?.placasQuebradas && !e.criatura?.danoNaPlaca)) continue;
     const espera = ticksDe(ctx.balance.recursos.regenBossEsperaMs);
     if (e.acao || (e.ia && (e.ia.modo !== 'patrulha' || estado.tick - e.ia.modoDesdeTick < espera))) continue;
     const recente = (tick: number) => estado.tick - tick < espera;
     if (e.participacao.some((p) => recente(p.tick)) || perseguido(estado, ctx, e)) continue;
     if (estado.entidades.some((outro) => outro.participacao.some((p) => p.id === e.id && recente(p.tick)))) continue;
-    e.hp = Math.min(e.hpMax, e.hp + Math.max(1, Math.round(e.hpMax * ctx.balance.recursos.regenBossPorSegundoPct / 100)));
+    const ganho = Math.max(1, Math.round(e.hpMax * ctx.balance.recursos.regenBossPorSegundoPct / 100));
+    e.hp = Math.min(e.hpMax, e.hp + ganho);
+    repararAposRetirada(e, ganho);
   }
 }
 

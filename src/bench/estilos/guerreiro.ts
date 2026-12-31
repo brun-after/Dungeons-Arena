@@ -27,11 +27,13 @@ export class EstiloGuerreiro implements Estilo {
     const bolo = v.bolo();
     if (!bolo || !v.maoLivre) return null;
     const d = v.celulas(bolo);
-    if (v.perto >= LONGE) {
+    const armada = posturaAcesa(v.eu, v.tick) !== null && v.eu.perfuracao?.postura === undefined;
+    // A Marcha também é ofensiva no corpo a corpo. Deixe o primeiro golpe da postura sair antes.
+    if (v.placas ? !v.janela && !armada && d <= LONGE + 1 : v.perto >= LONGE) {
       const marcha = v.mover('marcha_de_guerra', { rumo: rumoAte(v.eu, bolo) });
       if (marcha) return marcha;
     }
-    const postura = this.postura(v);
+    const postura = v.placas && (armada || v.janela) ? undefined : this.postura(v);
     if (postura !== undefined) return { t: 'movimentoClasse', botao: 0, postura } as const;
     // O salto cai em cima do bolo; correndo, vai mais longe.
     if (d >= 2 && d <= v.alcanceDoMovimento('salto_de_guerra') + 1) {
@@ -46,6 +48,8 @@ export class EstiloGuerreiro implements Estilo {
     const ordem: Postura[] = v.eu.hp < v.eu.hpMax * .5 ? [1, 0, 2] : v.perto >= LONGE ? [2, 0, 1] : [0, 1, 2];
     const prontas = ordem.filter((p) => (v.eu.movimentoClasse?.cargas[chavePostura(p)]?.[0] ?? 0) <= v.tick);
     const acesa = posturaAcesa(v.eu, v.tick);
+    // Revezar posturas depois do acerto, quando uma delas está pronta para outra abertura.
+    if (v.placas && v.perto <= 3 && v.eu.perfuracao?.postura !== undefined) return prontas[0];
     return acesa === null ? prontas[0] : ordem[0] !== acesa && prontas[0] === ordem[0] ? prontas[0] : undefined;
   }
 

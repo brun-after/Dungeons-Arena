@@ -894,7 +894,46 @@ body.toque .mensagens-topo {
 .quadro-alvo .ponto-monstruario:hover { background: #ffdc8e; color: #191321; }
 body.toque .quadro-alvo .ponto-monstruario { width: 32px; height: 32px; }
 
+.quadro-alvo .placas-alvo {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #ffe6ae;
+}
+.quadro-alvo .placas-alvo[data-imune='true'] { color: #aff2ff; }
+.quadro-alvo .barra.vida[data-imune='true'] .preenchimento { background: #65daff; }
+.quadro-alvo .barra.vida[data-imune='true'] { border-color: #c4f5ff; }
+.quadro-alvo[data-vinculo='protegido'] .placas-alvo { color: #e2bdff; }
+.quadro-alvo[data-vinculo='protegido'] .barra.vida .preenchimento { background: #d3a0ff; }
+.quadro-alvo[data-vinculo='objetivo'] .barra.vida .preenchimento { background: #ffcb64; }
+.quadro-alvo:has(.placas-alvo:not([hidden])) .barra { flex-shrink: 1; min-width: 50px; }
+.quadro-alvo:has(.placas-alvo:not([hidden])) .nome-alvo { min-width: 3em; }
+@media (max-width: 780px) {
+  body.toque .quadro-alvo:has(.placas-alvo:not([hidden])) {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 14px;
+    gap: 2px 4px;
+  }
+  body.toque .quadro-alvo:has(.placas-alvo:not([hidden])) .nome-alvo { flex: 1 1 3em; }
+  body.toque .quadro-alvo:has(.placas-alvo:not([hidden])) .barra { width: 38%; }
+  body.toque .quadro-alvo .placas-alvo { order: 1; flex-basis: 100%; text-align: center; }
+}
+.quadro-alvo .barra.vida[data-placas='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 54%;
+  --cor-placa: #ffc454;
+  background:
+    linear-gradient(to left, #100e18 1px, transparent 1px) 0 0 / calc(100% / var(--placas, 1)) 100%,
+    linear-gradient(to right, var(--cor-placa) var(--reserva), #383544 var(--reserva));
+  border-bottom: 1px solid #100e18;
+  pointer-events: none;
+}
+.quadro-alvo .barra.vida[data-placas='true'][data-imune='true']::after { --cor-placa: #65daff; }
+.quadro-alvo[data-vinculo='protegido'] .barra.vida[data-placas='true']::after { --cor-placa: #d3a0ff; }
 .quadro-alvo .barra {
+  position: relative;
   /* O cabeçalho respeita a escala escolhida; a barra do alvo acompanha a mesma medida visível. */
   width: calc(var(--largura-barra-vida) * var(--escala-ui, 1));
   height: calc(var(--altura-barra-vida) * var(--escala-ui, 1));

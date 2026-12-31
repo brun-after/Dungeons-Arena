@@ -8,6 +8,7 @@
 import { alcanceDe } from '../../combat/acao';
 import { balancoDaCorda } from '../../combat/balanco';
 import { celulaOcupada, chebyshev } from '../../combat/geometria';
+import { cruzaEspelho } from '../../combat/linha-do-espelho';
 import { fracaoMira } from '../../combat/mira';
 import { tempoDePreparo } from '../../combat/preparo';
 import type { Entidade } from '../../entities/entidade';
@@ -35,19 +36,30 @@ export class EstiloArqueiro implements Estilo {
     const alcance = v.alcanceDoBasico();
     const mira = fracaoMira(v.ctx, v.eu, v.tick) ?? 0;
     const carregado = mira === 1 || !!v.eu.flechasProntas?.length;
-    const alvo = (carregado ? this.melhorLinha(v, alcance) : undefined) ?? escolherAlvo(v, alcance);
+    const linha = v.eu.movimentoClasse?.linha;
+    const peloEspelho = v.placas && linha && linha.ateTick > v.tick ? v.alvos.find(e =>
+      v.celulas(e) <= alcance && cruzaEspelho(linha, v.ctx.balance.movimentoClasse.espelho.fundo / 2,
+        v.eu.px, v.eu.py, e.px, e.py)) : undefined;
+    const alvo = peloEspelho ?? (carregado ? this.melhorLinha(v, alcance) : undefined) ?? escolherAlvo(v, alcance);
     if (!alvo) return {};
-    return { alvo, basico: true, movimento: this.escapar(v) ?? this.espelhar(v, alvo, alcance), acao: this.lancar(v), passo: this.passo(v, alvo, alcance) };
+    const movimento = this.escapar(v) ?? (!peloEspelho ? this.espelhar(v, alvo, alcance) : null);
+    const abrindo = movimento?.t === 'movimentoClasse' && movimento.botao === v.botao('linha_do_espelho');
+    const oportunidade = v.placas && (abrindo || peloEspelho || v.eu.perfuracao?.aposEsquiva ||
+      (v.modo?.id === 'chegada' && v.modo.primeiroDisparo === undefined));
+    // Não cancelar um disparo preparado para encaixar outra magia na mesma janela.
+    const preservar = oportunidade && v.eu.acao?.habilidadeId === v.eu.ataqueBasico;
+    const acao = preservar ? null : this.lancar(v, (abrindo || peloEspelho) && v.placas ? alvo : undefined);
+    return { alvo, basico: true, movimento, acao, passo: this.passo(v, alvo, alcance) };
   }
 
   /** O alvo cuja linha atravessa mais gente. */
   private melhorLinha(v: Visao, alcance: number): Entidade | undefined {
     let melhor: Entidade | undefined;
     let maior = 0;
-    for (const e of v.hostis) {
+    for (const e of v.alvos) {
       if (v.celulas(e) > alcance) continue;
       const r = rumoAte(v.eu, e);
-      const n = v.hostis.filter((o) => {
+      const n = v.alvos.filter((o) => {
         const [x, y] = [o.px - v.eu.px, o.py - v.eu.py];
         const ao = x * r.dx + y * r.dy;
         return ao > 0 && ao <= alcance + 0.5 && Math.abs(x * r.dy - y * r.dx) <= 0.6;
@@ -66,7 +78,21 @@ export class EstiloArqueiro implements Estilo {
     const m = v.modo;
     if (m?.id === 'chegada') {
       const b = balancoDaCorda(m, v.alcanceDoMovimento('chegada'));
+      if (v.placas && m.primeiroDisparo === undefined && v.eu.acao) return null;
       return b.impulso && b.andou >= CORDA_MIN ? v.segundoToque('chegada') : null;
+    }
+    if (v.placas && !v.eu.perfuracao?.aposEsquiva) {
+      const ameaca = v.cacadores.some(e => e.acao && e.acao.impactoPrevistoTick > v.tick &&
+        e.acao.impactoPrevistoTick - v.tick <= 24 && (e.acao.alvoId === v.eu.id ||
+          chebyshev(v.eu, { x: e.acao.alvoX, y: e.acao.alvoY }) <= 1));
+      if (ameaca) {
+        const salto = v.mover('salto_atras', { rumo: v.recuo(LACO) });
+        if (salto) return salto;
+      }
+      if (v.perto <= 3 && !ameaca && v.eu.acao && !m && (v.eu.movimentoClasse?.linha?.ateTick ?? 0) <= v.tick) {
+        const corda = v.mover('chegada', { rumo: v.recuo(LACO, v.luta, 4) });
+        if (corda) return corda;
+      }
     }
     if (v.perto > ENCOSTADO || v.cacadores.length === 0) return null;
     const salto = v.mover('salto_atras', { rumo: v.recuo(LACO) });
@@ -75,10 +101,18 @@ export class EstiloArqueiro implements Estilo {
   }
 
   /** Armar o tiro trava os pés: só quando ele sai antes de alguém chegar. */
-  private lancar(v: Visao) {
+  private lancar(v: Visao, espelho?: Entidade) {
     if (!v.maoLivre) return null;
     const daTempo = (s: SkillPronta) => s.h.mobilidade !== 'trava' || (v.perto - 1) / PASSO_DO_MONSTRO >= s.h.conjuracaoMs / 1000;
-    const s = melhorSkill(v.ofensivas(0, (id) => id === CHUVA).filter(daTempo));
+    const prontas = v.ofensivas(0, (id) => id === CHUVA).filter(daTempo);
+    // Uma área de chão não cruza a faixa. Mirar o disparo no alvo alinhado mesmo se houver um grupo ao lado.
+    if (espelho) {
+      const tiro = melhorSkill(prontas.filter(p => p.h.politicaImpacto === 'projetil' &&
+        p.h.politicaAlvo === 'hostil' && v.celulas(espelho) <= alcanceDe(v.ctx, v.eu, p.h, v.tick)));
+      if (tiro) return v.usar(tiro, espelho.id);
+      if (v.eu.flechasProntas?.length || v.vida() > .6) return null;
+    }
+    const s = melhorSkill(prontas);
     return v.ultimateNaHorda() ?? suporte(v) ?? this.chuva(v) ?? (s ? v.usar(s) : null);
   }
 
@@ -102,7 +136,7 @@ export class EstiloArqueiro implements Estilo {
     const segundos = (tempoDePreparo(v.ctx, v.eu, s.h, 1, false, v.tick) + v.ctx.balance.entrega.ceu.quedaMs) / 1000;
     const raio = this.raioDaChuva(v, s);
     const alcance = alcanceDe(v.ctx, v.eu, s.h, v.tick);
-    const la = v.luta.map((e) => {
+    const la = v.alvos.filter(e => v.celulas(e) <= 10).map((e) => {
       const [dx, dy] = [v.eu.px - e.px, v.eu.py - e.py];
       const d = Math.hypot(dx, dy);
       const anda = v.cacadores.includes(e) && d > 1 ? Math.min(d - 1, PASSO_DO_MONSTRO * segundos) / d : 0;

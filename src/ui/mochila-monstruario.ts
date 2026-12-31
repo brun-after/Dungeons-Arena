@@ -125,7 +125,7 @@ export function golpesAvistados(p: PresetInimigo, nivel: number) {
 function tecnicas(p: PresetInimigo, nivel: number, j: Entidade, ctx: ContextoSimulacao, ver: VerGolpe, caiu: boolean) {
   const bloco = el('section', 'golpes-avistados');
   bloco.append(el('strong', '', nivel ? p.nome + ' · visto até o nível ' + String(nivel) : 'Golpes básicos · aviste novamente para registrar o nível'));
-  const { sinais, respostas } = notasTaticas(p, nivel, caiu);
+  const { sinais, respostas } = notasTaticas(p, nivel, caiu, ctx.balance.veteranos.leitura);
   if (sinais.length) {
     if (nivel > 20 && caiu) respostas.push(dicaPenetracao(ctx, j.bolsa?.classeId));
     const taticas = el('details', 'taticas-monstro');

@@ -285,7 +285,7 @@ function atingir(estado: EstadoJogo, ctx: ContextoSimulacao, c: Encanto, alvos: 
   // O golpe parte do próprio golem. Ele herda a potência da magia, sem voltar
   // a disparar as reações do equipamento e do estilo do Mago a cada pulso.
   const id = c.tipo === 'golem' ? c.corpoId : c.fonte.id;
-  const fonte = { ...c.fonte, id, multDano: c.fonte.multDano * pct / 100 * (ultima ? ctx.balance.mago.ultimatePct / 100 : 1) };
+  const fonte = { ...c.fonte, id, perfuraPlaca: true, multDano: c.fonte.multDano * pct / 100 * (ultima ? ctx.balance.mago.ultimatePct / 100 : 1) };
   if (c.tipo === 'golem') {
     delete fonte.poderesEstilo;
     delete fonte.varianteEstilo;

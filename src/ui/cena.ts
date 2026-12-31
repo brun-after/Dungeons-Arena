@@ -667,7 +667,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     hud.atualizar(corpo, estado.tick, { ...identidadeDaClasse(ctx, corpo, estado.tick), invocacoes: invocacoesDoNecromante(estado, ctx, corpo) });
     feedback.conferirBasico();
     const alvo = j?.alvoSelecionado ? estado.entidades.find((e) => e.id === j.alvoSelecionado && e.arvore?.modo !== 'dormindo') : undefined;
-    quadroAlvo.atualizar(j, alvo);
+    quadroAlvo.atualizar(j, alvo, estado.tick);
     controles?.marcarTrava(!!alvo && j?.alvoTravado === true);
     controles?.marcarBasico(j?.autoAtaque ?? true);
     botaoBasico?.marcar(j?.autoAtaque ?? true, aparencia.atalhos.alternarBasico);

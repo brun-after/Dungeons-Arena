@@ -12,6 +12,7 @@ export interface ModoDeMovimento {
   ateTick?: number;
   /** O Acelerar já dobrou o tempo restante deste Voo Arcano. */
   vooEstendido?: boolean;
+  primeiroDisparo?: number;
   duracaoVoo?: number;
   x?: number;
   y?: number;
@@ -88,11 +89,13 @@ export interface EstadoMovimento {
   ancora?: { x: number; y: number; ateTick: number; raio: number; manaGasta?: number };
   /** Limite da descarga pelo básico após o retorno ao totem. */
   descargaBasicoAte?: number;
-  marcasTravessia?: { alvoId: string; ateTick: number }[];
+  marcasTravessia?: { alvoId: string; ateTick: number; golpePlaca?: number }[];
   /** Marco 40 (14/11/2026, D-168): a Mana Zone do Mago, com a ponta quando é elemental. */
   circulo?: { x: number; y: number; raio: number; pct: number; desdeTick: number; ateTick: number; ponta?: PontaElemental };
   /** D-170: o tick do último Salto para Trás (a armadilha sob o Arqueiro não dispara se ele saltou a tempo). */
   recuoTick?: number;
+  recuoX?: number;
+  recuoY?: number;
   /** 15/11/2026: o tick em que a Arremetida (o dash) acaba; saltar logo depois dá o alcance máximo do salto. */
   avancoAteTick?: number;
   /** D-251 (26/12/2026): a Linha do Espelho do Arqueiro (combat/linha-do-espelho.ts). */

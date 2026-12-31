@@ -5,6 +5,7 @@ import { criarBomba } from '../../src/combat/alquimista/bombas';
 import { especialidadePve } from '../../src/combat/especialidades-pve';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { CLASSES_COM_ESTILO } from '../../src/bench/bot-estilo';
+import { vidaDaPlaca } from '../../src/entities/criaturas/placas-vida';
 import { contextoDoCenario, inimigo, jogadorTipico, mundo } from '../../tools/balanceamento/cenarios';
 
 const ctx = contextoDoCenario('mundo');
@@ -70,19 +71,29 @@ describe('Especialidades contra veteranos', () => {
   it('a nova borda da quimera protege o chefe e só alcança comuns veteranos', () => {
     const { j,e,m } = cena('aventureiro','nova_terra');
     const comum = inimigo(ctx,'orc',50,'comum',7,9);
+    const semPlaca = inimigo(ctx,'orc',49,'semPlaca',7,10);
     const jovem = inimigo(ctx,'orc',20,'jovem',5,7);
     const rei = inimigo(ctx,'rei_goblin',50,'rei',5,11);
-    m.estado.entidades.push(comum,jovem,rei);
+    const placaComum = vidaDaPlaca(comum);
+    const placaRei = vidaDaPlaca(rei);
+    m.estado.entidades.push(comum,semPlaca,jovem,rei);
     j.formaCorpo = 'lobo';
     j.formaDoador = 'urso';
     j.nivel = 29;
     respingarDaFera(m.estado,ctx,j,e,100,[]);
     expect(comum.hp).toBe(comum.hpMax);
+    expect(vidaDaPlaca(comum)).toBe(placaComum);
+    expect(semPlaca.hp).toBe(semPlaca.hpMax);
     j.nivel = 30;
     respingarDaFera(m.estado,ctx,j,e,100,[]);
+    expect(semPlaca.hp).toBeLessThan(semPlaca.hpMax);
+    expect(vidaDaPlaca(comum)).toBeLessThan(placaComum);
+    expect(comum.hp).toBe(comum.hpMax);
+    respingarDaFera(m.estado,ctx,j,e,100,[],true);
     expect(comum.hp).toBeLessThan(comum.hpMax);
     expect(jovem.hp).toBe(jovem.hpMax);
     expect(rei.hp).toBe(rei.hpMax);
+    expect(vidaDaPlaca(rei)).toBe(placaRei);
   });
 
   it('a borda da bomba mista fere sem o deslocamento do Verniz', () => {

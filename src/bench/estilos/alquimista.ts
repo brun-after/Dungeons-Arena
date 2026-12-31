@@ -75,7 +75,9 @@ export class EstiloAlquimista implements Estilo {
     };
     if (v.luta.length === 0 || !v.maoLivre) return null;
     const cercado = v.quantos(ENCOSTADO) >= 2;
-    if (!this.vezDeMover && !cercado) return null;
+    const bebendo = v.eu.retorta?.curas?.some(c => c.ateTick > v.tick);
+    // Serve também de abertura para as magias comuns, mesmo antes do primeiro frasco.
+    if (!cercado && (v.placas ? v.janela || bebendo || v.eu.retorta?.preparo : !this.vezDeMover)) return null;
     const salto = cercado && livre('vestir_filo') ? v.mover('vestir_filo', { rumo: volta }) : null;
     const daVez = salto ? undefined : (this.solves >= SOLVES_POR_DESLIZE ? ['caminho_de_prata', 'solve_et_coagula'] : ['solve_et_coagula', 'caminho_de_prata']).find(livre);
     const cmd = salto ?? (daVez ? v.mover(daVez, { rumo: volta }) : null);
@@ -101,11 +103,16 @@ export class EstiloAlquimista implements Estilo {
     let velho = false;
     for (const b of this.frascos(v)) {
       const raio = raioDeRuptura(b);
-      const nele = v.hostis.filter((e) => Math.hypot(e.px - b.x, e.py - b.y) <= raio);
+      const nele = v.alvos.filter((e) => Math.hypot(e.px - b.x, e.py - b.y) <= raio);
       nele.forEach((e) => pegos.add(e.id));
       if (nele.length > 0 && v.tick - b.desdeTick > ticksDe(FRASCO_VELHO_MS)) velho = true;
     }
     if (pegos.size === 0 || (pegos.size < Math.min(PEGOS_BASTAM, v.luta.length) && !velho)) return null;
+    // Se não há mistura nem outra janela, instabilizar uma vez antes de detonar.
+    if (v.placas && !v.janela && this.frascos(v).some(b => !b.b && !b.instabilidade && controlavel(b) && !b.presa)) {
+      const ajustar = this.puxar(v, true);
+      if (ajustar) return ajustar;
+    }
     return { t: 'movimentoClasse', botao: 2 };
   }
 
@@ -113,7 +120,7 @@ export class EstiloAlquimista implements Estilo {
   private preparar(v: Visao, bolo: Entidade): Comando | null {
     if (!v.maoLivre) return null;
     const preparo = v.eu.retorta?.preparo;
-    if (!preparo) this.bebendo = v.vida() < VIDA_PARA_BEBER && !v.eu.retorta?.curas?.some((c) => c.ateTick > v.tick);
+    if (!preparo) this.bebendo = v.vida() < (v.placas && !v.janela ? .8 : VIDA_PARA_BEBER) && !v.eu.retorta?.curas?.some((c) => c.ateTick > v.tick);
     const prontas = equipadas(v.eu).flatMap((id): SkillPronta[] => {
       const f = id ? formulaDe(id) : undefined;
       const s = f && id && ['preparar', 'misturar', 'lancar'].includes(comandoDaFormula(v.estado, v.ctx, v.eu, f)) ? v.pronta(id) : null;
@@ -131,7 +138,7 @@ export class EstiloAlquimista implements Estilo {
     const primeira = prontas.find((s) => s.h.id === idFormula(preparo.a));
     if (!primeira?.mira) return null;
     const outra = prontas.find((s) => s !== primeira && s.custo + primeira.custo <= v.eu.mana);
-    const grupo = !preparo.b && v.quantos(RAIO_DO_GRUPO, bolo) >= GRUPO;
+    const grupo = !preparo.b && (v.placas || v.quantos(RAIO_DO_GRUPO, bolo) >= GRUPO);
     if (grupo && outra) return v.usar(outra);
     if (grupo && this.outraVolta(v, preparo.a)) return null;
     if (preparo.b && !outra) return null;
@@ -148,7 +155,7 @@ export class EstiloAlquimista implements Estilo {
   }
 
   /** Sem poção para arremessar, os frascos longe de todos são puxados (a horda está no caminho) ou empurrados. */
-  private puxar(v: Visao): Comando | null {
+  private puxar(v: Visao, instabilizar = false): Comando | null {
     // Contra um alvo isolado, preservar a trajetória e o ritmo de disparo.
     const grupo = v.luta.length > 1;
     if (v.tick - this.puxao < ticksDe(grupo ? PUXAR_MS : 500)) return null;
@@ -156,6 +163,7 @@ export class EstiloAlquimista implements Estilo {
     // Se o frasco já pega o grupo, detonar tem prioridade. Nos demais, aproximar e instabilizar.
     const solto = this.frascos(v).find(b => {
       if (!controlavel(b) || b.presa || (grupo && v.tick - b.desdeTick < ticksDe(200))) return false;
+      if (instabilizar) return !b.b && !b.instabilidade && v.alvos.some(e => Math.hypot(e.px - b.x, e.py - b.y) <= raioDeRuptura(b));
       const pegos = v.hostis.filter(e => Math.hypot(e.px - b.x, e.py - b.y) <= raioDeRuptura(b)).length;
       return !pegos && ((b.instabilidade ?? 0) < 3 || v.tick - this.puxao >= ticksDe(500));
     });

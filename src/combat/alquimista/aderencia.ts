@@ -4,7 +4,7 @@ import type { ContextoSimulacao } from '../../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { vivo, type Entidade } from '../../entities/entidade';
-import { provocarPorAderencia } from '../../entities/ia';
+import { provocarSemDano } from '../../entities/ia';
 import { invalidarVizinhanca } from '../../entities/vizinhanca';
 import { podeFerir } from '../../modos/relacao';
 import { celulaLivrePara } from '../../world/colisao';
@@ -26,7 +26,7 @@ export function vincular(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: 
         o.efeitos.some(f=>f.tipo==='imune_dano' && f.ateTick>s.tick)) return;
     vistos.add(o.id);
     fontes.push(o);
-    if (frasco && novo) provocarPorAderencia(s,ctx,e,o,out);
+    if (frasco && novo) provocarSemDano(s,ctx,e,o,out);
     if (o.id !== r.presa) aderidos.push({id:o.id,...(de && {de})});
   }
   const host = r.presa && buscarEntidade(s,r.presa);

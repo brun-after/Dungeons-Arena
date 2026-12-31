@@ -1,3 +1,4 @@
+import { perfuraPorEstado, efeitoDoMago } from './perfuracao-placas';
 // Instantâneos do marco 24 (24/10/2026, D-094/D-095): ficar invisível, dissipar defesas, consumir um estado de uma vez,
 // detonar uma invocação, arremessar (Telecinese), zerar uma recarga, libertar de lentidão e prisão, encher a fúria e o
 // medidor da ultimate. Chamados pelo dispatcher único (efeitos.ts), nunca direto.
@@ -30,9 +31,11 @@ function duracaoDoGrito(ctx: ContextoSimulacao, quem: Entidade | undefined, alvo
 }
 
 /** Dano sem rolagem de quem originou (consumir, detonar), respeitando imunidade e contando participação. */
-function ferir(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade, valor: number, origemId: string, tipo: EfeitoCanonico['tipo'], saida: EventoSimulacao[], habilidadeId?: string): void {
+function ferir(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade, valor: number, origemId: string, tipo: EfeitoCanonico['tipo'], saida: EventoSimulacao[], habilidadeId?: string, deServoNecromante = false): void {
   if (valor <= 0 || imuneADano(alvo, estado.tick)) return;
-  const dano = sofrerDano(alvo, repartirDano(ctx, alvo, valor), estado.tick);
+  const ator = buscarEntidade(estado, origemId);
+  const perfura = perfuraPorEstado(estado, ator, alvo) || efeitoDoMago(ctx, ator, habilidadeId);
+  const dano = sofrerDano(alvo, repartirDano(ctx, alvo, valor), estado.tick, 1, undefined, ator, perfura, deServoNecromante);
   if (dano > 0) registrarParticipacao(alvo, origemId, estado.tick, ctx);
   saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: alvo.id, origemId, tipo, dano, cura: 0, mana: 0,
     ...(habilidadeId && { habilidadeId }), ...(tipo === 'executar' && dano > 0 && alvo.hp === 0 && { executou: true }) });
@@ -139,7 +142,7 @@ export function aplicarInstantaneoNovo(
       if (!f) break;
       alvo.efeitos = alvo.efeitos.filter((x) => x !== f);
       const pulsos = Math.max(1, Math.ceil((f.ateTick - tick) / Math.max(1, ticksDe(ctx.balance.efeitos.intervaloPeriodicoMs))));
-      ferir(estado, ctx, alvo, Math.round(f.valor * pulsos * (1 + ef.pct / 100)), origem.id, ef.tipo, saida, origem.habilidadeId);
+      ferir(estado, ctx, alvo, Math.round(f.valor * pulsos * (1 + ef.pct / 100)), origem.id, ef.tipo, saida, origem.habilidadeId, origem.deServoNecromante);
       break;
     }
     case 'detonar': {
@@ -154,7 +157,7 @@ export function aplicarInstantaneoNovo(
       saida.push({ t: 'explodiu', tick, id: morto.id, x: morto.x, y: morto.y, raio: ef.valor, cadaver: true });
       for (const e of estado.entidades) {
         if (e === morto || !vivo(e) || chebyshev(e, morto) > ef.valor || !podeFerir(dono, e, ctx.modo)) continue;
-        ferir(estado, ctx, e, dano, dono.id, ef.tipo, saida);
+        ferir(estado, ctx, e, dano, dono.id, ef.tipo, saida, undefined, true);
       }
       morto.hp = 0;
       break;

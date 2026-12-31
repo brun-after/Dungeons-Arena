@@ -32,6 +32,6 @@ export function entrarNaForma(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
     if (marca.ateTick <= estado.tick) continue;
     const alvo = buscarEntidade(estado, marca.alvoId);
     if (!alvo || !alvoOfensivoValido(estado, ctx, ator, alvo)) continue;
-    aplicarImpacto(estado, ctx, alvo, { acaoId: novoId(estado), fonte, hab: eco, indice: 0, secundario: true }, saida);
+    aplicarImpacto(estado, ctx, alvo, { acaoId: novoId(estado), fonte: { ...fonte, perfuraPlaca: marca.golpePlaca === undefined }, hab: eco, indice: 0, secundario: true }, saida);
   }
 }

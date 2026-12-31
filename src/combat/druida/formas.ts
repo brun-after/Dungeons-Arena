@@ -78,6 +78,8 @@ function mudar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, corpo: A
   delete e.formaPausaTick;
   e.formaCorpo = corpo;
   e.formaDoador = corpo ? doador : null;
+  if (e.formaDoador) (e.perfuracao ??= {}).quimera = 3;
+  else if (e.perfuracao) delete e.perfuracao.quimera;
   if (!corpo) e.formaAteTick = null;
   else if (ate !== undefined) e.formaAteTick = ate;
   if (!corpo || ate !== undefined) e.formaPrazoDesdeTick = corpo ? estado.tick : null;

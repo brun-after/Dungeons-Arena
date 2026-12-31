@@ -114,6 +114,40 @@ describe('Dano dos equipamentos', () => {
     expect(out.filter(ev => ev.t === 'poderItem' && ev.familia === 501)).toHaveLength(1);
   });
 
+  it('o arco conta acertos na placa, não conta golpes durante a imunidade e mantém a prisão da arma', () => {
+    const { j, b, s, out, alvo } = cena();
+    b.equipamento.arma_principal = entrada(arco);
+    recalcularFicha(j, ctx);
+    alvo.nivel = 100;
+    alvo.hp = alvo.hpMax = 50000;
+    const hab = pegar(resolverHabilidade(ctx, j.ataqueBasico));
+    const fonte = { ...fonteDe(j, ctx, 0, hab), d20Minimo: 20 };
+    const bater = (acaoId: number) => aplicarImpacto(s, ctx, alvo, { hab, fonte, indice: 0, acaoId }, out);
+    alvo.criatura = { placasQuebradas: 1, imunePlacaAte: 60 };
+    bater(1);
+    expect(alvo.criatura.danoNaPlaca ?? 0).toBe(0);
+    s.tick = 60;
+    bater(2);
+    bater(3);
+    expect(out.some(ev => ev.t === 'poderItem' && ev.familia === 501)).toBe(false);
+    bater(4);
+    expect(alvo.hp).toBe(alvo.hpMax);
+    expect(alvo.criatura.danoNaPlaca).toBeGreaterThan(0);
+    expect(out.filter(ev => ev.t === 'poderItem' && ev.familia === 501)).toHaveLength(1);
+    expect(alvo.efeitos.some(f => f.tipo === 'congelado')).toBe(true);
+    expect(alvo.efeitos.some(f => f.tipo === 'atolado')).toBe(true);
+  });
+
+  it('a onda da espada atinge a placa do vizinho e não atravessa a proteção', () => {
+    const { j, b, s, out, alvos, alvo } = cena();
+    b.equipamento.arma_principal = entrada(idItemGerado('espada', 30, 'lendario', 7));
+    const vizinho = pegar(alvos[1]);
+    vizinho.nivel = 100;
+    for (const i of [1, 2, 3]) acertoDoEquipamento(s, ctx, j, alvo, j.ataqueBasico, i, out);
+    expect(vizinho.criatura?.danoNaPlaca).toBeGreaterThan(0);
+    expect(vizinho.hp).toBe(vizinho.hpMax);
+  });
+
   it('a onda acerta o vizinho sem atingir o aliado nem duplicar o impacto no alvo', () => {
     const { j, b, s, out, alvos, alvo, amigo } = cena();
     b.equipamento.arma_principal = entrada(idItemGerado('espada', 30, 'lendario', 7));

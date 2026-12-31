@@ -1,3 +1,4 @@
+import { placasRestantes, totalPlacas, vidaDaPlaca } from '../../src/entities/criaturas/placas-vida';
 import { registrarColetaDoSaque } from '../../src/mundo/saque-compartilhado';
 import { aceitarResgate, saquear, soltarResgates, type Resgate } from '../../src/mundo/resgate-saque';
 import { atenderMissao, avisoDoQuadro, type Balcao } from '../../src/mundo/balcao';
@@ -43,6 +44,12 @@ import { fogoAceso } from '../../src/world/fogo-aceso';
 import { emRefugio, podePisarNoRefugio, raioDoMuro } from '../../src/world/refugio';
 import { CONTEUDO } from '../apoio/fases';
 
+function goblin() {
+  const preset = CONTEUDO.presets.get('goblin');
+  if (!preset) throw new Error('goblin');
+  return preset;
+}
+
 function cena() {
   const reino = CONTEUDO.reinos.get('reino_central');
   if (!reino) throw new Error('reino');
@@ -81,9 +88,7 @@ function montar() {
 describe('a fogueira de acampamento (D-178)', () => {
   it('afasta inclusive o monstro de nível alto e reduz seu dano com a madeira murcha', () => {
     const { ctx, estado, fogo, eu } = montar();
-    const preset = CONTEUDO.presets.get('goblin');
-    if (!preset) throw new Error('goblin');
-    const monstro = criarInimigo(preset, 'forte', fogo.x + 1, fogo.y, ctx.balance);
+    const monstro = criarInimigo(goblin(), 'forte', fogo.x + 1, fogo.y, ctx.balance);
     monstro.nivel = 16;
     estado.entidades.push(monstro);
     const a = { regiao: 'r', x: fogo.x, y: fogo.y, ateMs: 10000, acesoAteMs: 10000, dia: 0, circulo: 12, caixa: { itens: [], ouro: 0 } };
@@ -102,11 +107,9 @@ describe('a fogueira de acampamento (D-178)', () => {
 
   it('a luz lunar revela na sombra e remove a invisibilidade só de monstros no alcance', () => {
     const { ctx, estado, fogo, eu } = montar();
-    const preset = CONTEUDO.presets.get('goblin');
-    if (!preset) throw new Error('goblin');
-    const perto = criarInimigo(preset, 'perto', fogo.x + 14, fogo.y, ctx.balance);
-    const longe = criarInimigo(preset, 'longe', fogo.x + 16, fogo.y, ctx.balance);
-    const aliado = criarInimigo(preset, 'amigo', fogo.x + 8, fogo.y, ctx.balance);
+    const perto = criarInimigo(goblin(), 'perto', fogo.x + 14, fogo.y, ctx.balance);
+    const longe = criarInimigo(goblin(), 'longe', fogo.x + 16, fogo.y, ctx.balance);
+    const aliado = criarInimigo(goblin(), 'amigo', fogo.x + 8, fogo.y, ctx.balance);
     aliado.equipe = eu.equipe;
     estado.entidades.push(perto, longe, aliado);
     for (const e of estado.entidades) e.invisivelAteTick = 100;
@@ -123,11 +126,9 @@ describe('a fogueira de acampamento (D-178)', () => {
 
   it('o chamado dobra o raio de busca e atrai patrulhas fora do raio normal', () => {
     const { ctx, estado, fogo } = montar();
-    const preset = CONTEUDO.presets.get('goblin');
-    if (!preset) throw new Error('goblin');
     let x = fogo.x + 20;
     while (x < fogo.x + 30 && !passavel(ctx.fase, x, fogo.y)) x++;
-    const e = criarInimigo(preset, 'longe', x, fogo.y, ctx.balance);
+    const e = criarInimigo(goblin(), 'longe', x, fogo.y, ctx.balance);
     estado.entidades = [e];
     e.caminho = [{ x: x + 1, y: fogo.y }];
     const a = { regiao: 'r', x: fogo.x, y: fogo.y, ateMs: 10000, acesoAteMs: 10000, dia: 0, circulo: 12, caixa: { itens: [], ouro: 0 } };
@@ -238,10 +239,8 @@ describe('a fogueira de acampamento (D-178)', () => {
 
   it('o monstro repelido recua na sala vazia e só volta a atacar as defesas ao apagar', () => {
     const { ctx, estado, fogo } = montar();
-    const preset = CONTEUDO.presets.get('goblin');
-    if (!preset) throw new Error('goblin');
     fogo.valor = 5000;
-    const monstros = Array.from({ length: 100 }, (_, i) => criarInimigo(preset, String(i), fogo.x, fogo.y + 1, ctx.balance));
+    const monstros = Array.from({ length: 100 }, (_, i) => criarInimigo(goblin(), String(i), fogo.x, fogo.y + 1, ctx.balance));
     const repelidos = monstros.filter(e => recuaDaFogueira(e, fogo, estado.tick));
     expect(repelidos.length).toBeGreaterThan(50);
     expect(repelidos.length).toBeLessThan(90);
@@ -342,9 +341,7 @@ it('distribui a pedra de retorno a cada onze amanheceres', () => {
 
 it('só saqueia depois da ruptura e renova o círculo no próximo dia', () => {
   const { ctx, estado, fogo } = montar();
-  const preset = CONTEUDO.presets.get('goblin');
-  if (!preset) throw new Error('preset');
-  const e = criarInimigo(preset, 'invasor', fogo.x + 1, fogo.y, ctx.balance);
+  const e = criarInimigo(goblin(), 'invasor', fogo.x + 1, fogo.y, ctx.balance);
   estado.entidades.push(e);
   const a = { x: fogo.x, y: fogo.y, regiao: 'r', ateMs: 0, acesoAteMs: 0, dia: 0, circulo: 1, caixa: { ouro: 0, itens: [{ itemId: 'lenha', invId: 'a', ref: null, qtd: 2 }] } };
   defenderAcampamento(estado, ctx, fogo, a, 1);
@@ -388,9 +385,7 @@ it('o selo exige magia e material, pode ser renovado e recebe reforço arcano', 
   bolsa.mochila.push({ itemId: 'cristal_arcano', invId: 'reforco', qtd: 1, ref: null });
   expect(manterDefesa(b, a, 'cristal_arcano')).toBe(true);
   expect(a.selos?.[0]?.vida).toBe(70);
-  const preset = CONTEUDO.presets.get('goblin');
-  if (!preset) throw new Error('goblin');
-  const monstro = criarInimigo(preset, 'invasor', fogo.x + 3, fogo.y, ctx.balance);
+  const monstro = criarInimigo(goblin(), 'invasor', fogo.x + 3, fogo.y, ctx.balance);
   monstro.hp = 1;
   estado.entidades.push(monstro);
   defenderAcampamento(estado, ctx, fogo, a, b.agora);
@@ -423,12 +418,10 @@ it('a ruptura ativa o próximo selo para o segundo invasor do mesmo instante', (
   const a: AcampamentoDaFicha = { regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y, ateMs: 1000, acesoAteMs: 0,
     dia: 0, circulo: 0, caixa: { itens: [], ouro: 0 },
     selos: [{ tipo: 'fortaleza', vida: 0.25, inicio: 0, ate: 100 }, { tipo: 'brasa', vida: 60, inicio: 100, ate: 200 }] };
-  const preset = CONTEUDO.presets.get('goblin');
-  if (!preset) throw new Error('goblin');
-  const inimigo = criarInimigo(preset, 'invasor', fogo.x + 2, fogo.y, ctx.balance);
+  const inimigo = criarInimigo(goblin(), 'invasor', fogo.x + 2, fogo.y, ctx.balance);
   inimigo.hp = 1;
   estado.entidades.push(inimigo);
-  const segundo = criarInimigo(preset, 'segundo', fogo.x + 2, fogo.y, ctx.balance);
+  const segundo = criarInimigo(goblin(), 'segundo', fogo.x + 2, fogo.y, ctx.balance);
   segundo.nivel = 1;
   segundo.hp = 1;
   estado.entidades.push(segundo);
@@ -525,11 +518,9 @@ it('o Santuário cura a party até a décima célula mesmo sem o dono presente',
   expect(aliado.hp).toBe(5);
 });
 
-it('a defesa neutra bloqueia sem dano e a estaca atinge mesmo acima do nível 100', () => {
+it.each([true, false])('a defesa neutra bloqueia e a estaca atinge o nível 150 com placas ativas = %s', comPlacas => {
   const { estado, ctx, fogo } = montar();
-  const preset = CONTEUDO.presets.get('goblin');
-  if (!preset) throw new Error('preset');
-  const inimigo = criarInimigo(preset, 'invasor', fogo.x + 4, fogo.y, ctx.balance);
+  const inimigo = criarInimigo(goblin(), 'invasor', fogo.x + 4, fogo.y, ctx.balance);
   inimigo.nivel = 35;
   estado.entidades.push(inimigo);
   const hp = inimigo.hp;
@@ -541,8 +532,16 @@ it('a defesa neutra bloqueia sem dano e a estaca atinge mesmo acima do nível 10
   expect(inimigo.hp).toBe(hp);
   expect(eventos.splice(0)).toMatchObject([{ t: 'investidaNoEscudo', fonteId: inimigo.id }]);
   inimigo.nivel = 150;
+  if (!comPlacas) (inimigo.criatura ??= {}).placasQuebradas = totalPlacas(inimigo);
+  const placas = placasRestantes(inimigo), reserva = vidaDaPlaca(inimigo);
+  expect(placas).toBe(comPlacas ? 3 : 0);
   defenderAcampamento(estado, ctx, fogo, a, 10, eventos);
-  expect(inimigo.hp).toBeLessThan(hp);
+  if (comPlacas) {
+    expect(inimigo.hp).toBe(hp);
+    expect(placasRestantes(inimigo) < placas || vidaDaPlaca(inimigo) < reserva).toBe(true);
+  } else {
+    expect(inimigo.hp).toBeLessThan(hp);
+  }
   expect(eventos.filter(ev => ev.t === 'pulsoDeSelo')).toMatchObject([{ t: 'pulsoDeSelo', efeito: 'terra', x: inimigo.px, y: inimigo.py }]);
 });
 
@@ -558,10 +557,8 @@ it.each([
   ['brasa', 'queimando'], ['geada', 'resfriado'], ['miasma', 'envenenado'], ['vertigem', 'confuso'],
 ] as const)('a aura %s aplica %s no alcance enquanto o ataque viaja', (tipo, efeito) => {
   const { ctx, estado, fogo } = montar();
-  const preset = CONTEUDO.presets.get('goblin');
-  if (!preset) throw new Error('goblin');
-  const alvo = criarInimigo(preset, 'alvo', fogo.x + 6, fogo.y, ctx.balance);
-  const fora = criarInimigo(preset, 'fora', fogo.x + 7, fogo.y, ctx.balance);
+  const alvo = criarInimigo(goblin(), 'alvo', fogo.x + 6, fogo.y, ctx.balance);
+  const fora = criarInimigo(goblin(), 'fora', fogo.x + 7, fogo.y, ctx.balance);
   estado.entidades.push(alvo, fora);
   const hp = alvo.hp;
   const a: AcampamentoDaFicha = { regiao: 'r', x: fogo.x, y: fogo.y, acesoAteMs: 0, ateMs: 2000,
@@ -576,9 +573,7 @@ it.each([
 
 it.each(['brasa', 'geada', 'trovao', 'eclipse', 'santuario', 'miasma', 'vertigem', 'vendaval'] as const)('a barreira %s causa dano reduzido no impacto', tipo => {
   const { ctx, estado, fogo } = montar();
-  const preset = CONTEUDO.presets.get('goblin');
-  if (!preset) throw new Error('goblin');
-  const alvo = criarInimigo(preset, 'alvo', fogo.x + 4, fogo.y, ctx.balance);
+  const alvo = criarInimigo(goblin(), 'alvo', fogo.x + 4, fogo.y, ctx.balance);
   alvo.hp = alvo.hpMax = 500;
   estado.entidades.push(alvo);
   const a: AcampamentoDaFicha = { regiao: 'r', x: fogo.x, y: fogo.y, acesoAteMs: 0, ateMs: 2000,
@@ -598,9 +593,7 @@ it.each(['brasa', 'geada', 'trovao', 'eclipse', 'santuario', 'miasma', 'vertigem
 
 it('trevas reforça o dono e raio só descarrega após acerto aliado, saltando entre invasores', () => {
   const { ctx, estado, fogo, eu } = montar();
-  const preset = CONTEUDO.presets.get('goblin');
-  if (!preset) throw new Error('goblin');
-  const alvos = [3, 6, 9].map((dx, i) => criarInimigo(preset, 'invasor' + String(i), fogo.x + dx, fogo.y, ctx.balance));
+  const alvos = [3, 6, 9].map((dx, i) => criarInimigo(goblin(), 'invasor' + String(i), fogo.x + dx, fogo.y, ctx.balance));
   const primeiro = alvos[0];
   if (!primeiro) throw new Error('invasor');
   for (const e of alvos) e.hp = e.hpMax = 500;
@@ -653,9 +646,7 @@ it('o monstro rompe o círculo, apaga a fogueira e só depois saqueia', () => {
   fogo.valor = estado.tick + 500;
   const pilha = { invId: 'i', itemId: 'lenha', qtd: 2, ref: null };
   const a: AcampamentoDaFicha = { regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y, ateMs: 1000, acesoAteMs: 900, dia: 0, circulo: 1, caixa: { itens: [pilha], ouro: 0 } };
-  const preset = CONTEUDO.presets.get('goblin');
-  if (!preset) throw new Error('goblin');
-  const saqueador = criarInimigo(preset, 'saqueador', fogo.x + 1, fogo.y, ctx.balance);
+  const saqueador = criarInimigo(goblin(), 'saqueador', fogo.x + 1, fogo.y, ctx.balance);
   saqueador.nivel = 15; // Avança mesmo com a fogueira de nível 1 acesa.
   estado.entidades.push(saqueador);
   defenderAcampamento(estado, ctx, fogo, a, 40);

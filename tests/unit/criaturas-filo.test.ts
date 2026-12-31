@@ -198,13 +198,16 @@ describe('mecânicas de arena dos chefes', () => {
     return b;
   };
 
-  it('o Dragão Engrenado leva pouco dano com as torres de pé e fica exposto quando uma cai', () => {
+  it('o Dragão Engrenado só fica exposto quando a última torre cai', () => {
     const c = cena();
     const b = comecar(c, 'dragao_raio');
     const torres = c.estado.entidades.filter((e) => e.preset === 'torre_engrenada' && e.hp > 0);
     expect(torres.length).toBeGreaterThan(0);
-    expect(protecaoDoChefe(c.estado, c.ctx, b)).toBeLessThan(1);
+    expect(protecaoDoChefe(c.estado, c.ctx, b)).toBe(0);
     obter(torres[0]).hp = 0;
+    c.tick(2);
+    expect(protecaoDoChefe(c.estado, c.ctx, b)).toBe(0);
+    for (const torre of torres) torre.hp = 0;
     c.tick(2);
     expect(protecaoDoChefe(c.estado, c.ctx, b)).toBeGreaterThan(1);
   });

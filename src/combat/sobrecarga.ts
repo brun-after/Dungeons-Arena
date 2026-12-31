@@ -206,7 +206,7 @@ function tocar(estado: EstadoJogo, ctx: ContextoSimulacao, mago: Entidade, saida
   const r = regras(ctx);
   const elementos = elementosDaTransformacao(ctx, mago, estado.tick);
   const centro = celulaOcupada(mago);
-  const origem = { id: mago.id, x: mago.x, y: mago.y };
+  const origem = { id: mago.id, x: mago.x, y: mago.y, perfuraPlaca: true };
   const valor = valorDoToque(ctx, mago);
   let causado = 0;
   for (const e of vizinhosDe(estado, centro.x, centro.y, r.toqueRaio)) {

@@ -7,12 +7,13 @@ import type { Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { vivo, type Entidade } from '../entities/entidade';
+import { andar, PARAR } from './estilos/rumos';
 import { fugaDaArea } from './bot-duelo';
 import { EstiloAlquimista } from './estilos/alquimista';
 import { EstiloArqueiro } from './estilos/arqueiro';
 import { EstiloArtifice } from './estilos/artifice';
 import { EstiloDruida } from './estilos/druida';
-import type { Estilo } from './estilos/estilo';
+import type { Estilo, Plano } from './estilos/estilo';
 import { EstiloGuerreiro } from './estilos/guerreiro';
 import { EstiloMago } from './estilos/mago';
 import { EstiloNecromante } from './estilos/necromante';
@@ -67,7 +68,10 @@ export class BotDeEstilo implements Robo {
       const segura = this.estilo.segurar?.(v);
       return segura ? [segura] : [];
     }
-    const plano = this.estilo.decidir(v);
+    // Sem um alvo vulnerável, conserva as cargas e o primeiro ataque. Continua saindo de áreas.
+    const plano: Plano = v.alvos.length ? this.estilo.decidir(v) : {
+      basico: false, passo: v.perto <= 2 && v.vida() < .6 ? andar(v.fuga()) : PARAR,
+    };
     if (plano.movimento?.t === 'possuir') return [plano.movimento];
     const cmds: Comando[] = [];
     const pocao = v.vida() < VIDA_PARA_POCAO ? eu.bolsa?.mochila.find((i) => i.itemId === 'pocao_vida') : undefined;

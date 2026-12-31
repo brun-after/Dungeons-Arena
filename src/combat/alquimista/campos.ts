@@ -255,7 +255,7 @@ function pulsar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, 
     // Só o impacto empurra. O fogo remanescente mantém a queimadura.
     if ((r.inflamou || contem(r,'fulminato') && (contem(r,'resina') || contem(r,'oleo'))) &&
         !o.efeitos.some(f=>f.tipo==='queimando' && f.ateTick>s.tick+18)) {
-      aplicarEfeito(s,ctx,o,construirEfeito('queimando',{duracaoMs:1500,valor:3}),{id:e.id,...ponto(r)},null,out);
+      aplicarEfeito(s,ctx,o,construirEfeito('queimando',{duracaoMs:1500,valor:3}),{id:e.id,...ponto(r),perfuraPlaca:!!r.b},null,out);
     }
   }
 }

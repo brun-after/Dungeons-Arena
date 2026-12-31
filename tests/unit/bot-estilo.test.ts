@@ -95,6 +95,15 @@ describe('o estilo de cada classe', () => {
     expect(com(0)).not.toEqual([]);
   });
 
+  it('Alquimista: com as fórmulas em recarga, guarda Vestir Filo para quando fica cercado', () => {
+    const longe = cena('alquimista', [[14, 9], [15, 9]]);
+    const perto = cena('alquimista', [[11, 9], [9, 9]]);
+    semSkills(longe);
+    semSkills(perto);
+    expect(movimento(longe.agir())?.botao).not.toBe(botaoDe(longe, 'vestir_filo'));
+    expect(movimento(perto.agir())).toMatchObject({ botao: botaoDe(perto, 'vestir_filo') });
+  });
+
   it('Alquimista: circunda a horda com os movimentos e bebe quando ferido', () => {
     const c = cena('alquimista', [[14, 9], [15, 9]], (j) => { j.hp = Math.round(j.hpMax * 0.4); });
     // Aqui a luta roda: cada monstro cria a própria perseguição.
@@ -170,7 +179,8 @@ describe('classe sem estilo', () => {
 describe('contra hordas, toda classe usa os movimentos dela e a ultimate', () => {
   for (const classe of CLASSES_COM_ESTILO) {
     // Remanejar exige uma peça isolada. As oito sementes do Artífice cobrem 24 hordas.
-    const sementes = classe === 'tecnoartifice' ? 8 : 1;
+    // Nas primeiras três hordas o Alquimista mantém distância. A segunda semente também exige Vestir Filo.
+    const sementes = classe === 'tecnoartifice' ? 8 : classe === 'alquimista' ? 2 : 1;
     it(classe, { timeout: sementes > 1 ? 240_000 : 60_000 }, () => {
       const m = medirHordas({ classe, nivel: NIVEL, tamanho: 7, sementes, seguidas: 3, robo: 'estilo' });
       expect(Object.keys(m.movimentos)).toHaveLength(3);

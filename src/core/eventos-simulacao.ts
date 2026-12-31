@@ -213,6 +213,7 @@ export type EventoSimulacao =
       defesaExtra?: number;
       penetracaoDefesa?: number;
       penetracaoClasse?: number;
+      respostaDefensiva?: import('../entities/criaturas/leitura').RespostaDefensiva;
       giroDaArma?: boolean;
       saltoDeId?: EntidadeId;
       tick: number;

@@ -1,3 +1,4 @@
+import { servoDaHorda } from '../entities/dados-invocacao';
 // Ciclo de vida das invocações (§2.9). Marco 10A-3 (14/10/2026), D-054.
 // - Rampa: a invocação causa mais dano com o tempo vivo e com os abates, até um teto.
 // - Golpes do avatar: cada dano maior que zero consome um golpe; no zero, ele cai.
@@ -56,7 +57,7 @@ export function explodirSeIsca(estado: EstadoJogo, ctx: ContextoSimulacao, e: En
   const centro = celulaOcupada(e);
   for (const alvo of estado.entidades) {
     if (alvo.id === e.id || !vivo(alvo) || chebyshev(centro, celulaOcupada(alvo)) > explosao.raio || !podeFerir(e, alvo, ctx.modo)) continue;
-    causarDano(estado, ctx, alvo, explosao.dano, e.invocacao?.donoId ?? e.id, 'armadilha', saida);
+    causarDano(estado, ctx, alvo, explosao.dano, e.invocacao?.donoId ?? e.id, 'armadilha', saida, { deServoNecromante: servoDaHorda(e) });
   }
 }
 

@@ -53,6 +53,11 @@ export class EstiloArtifice implements Estilo {
     if (!v.maoLivre) return null;
     // Enquanto a máquina existe, a tecla da ultimate só entra e sai dela.
     const livre = !v.estado.entidades.some((e) => e.tecno?.maquina?.donoId === v.eu.id);
+    // Explorar a janela antes de sobrepor outra peça. A próxima ação depois de Remanejar é compartilhada.
+    if (v.placas && (v.janela || v.eu.perfuracao?.aposRemanejar)) {
+      const golpe = this.arremessar(v, bolo) ?? this.comum(v);
+      if (golpe && v.vida() >= FERIDO) return golpe;
+    }
     return (livre ? v.ultimateNaHorda() : null) ?? suporte(v) ?? this.arremessar(v, bolo) ?? this.construir(v, bolo) ?? this.comum(v);
   }
 
@@ -84,6 +89,7 @@ export class EstiloArtifice implements Estilo {
       if (!peca || !habilidadeDoAtor(ctx, eu, id, v.tick)) continue;
       const usar = (alvo: Celula | string): Comando => ({ t: 'usarHabilidade', id, alvo });
       const posta = postas.find((p) => p.peca.peca === peca);
+      if (v.placas && v.janela && v.vida() >= FERIDO && (!posta || posta.portador === eu)) continue;
       if (!posta) {
         if (v.pronta(id)) return usar(eu.id);
         continue;
@@ -94,6 +100,8 @@ export class EstiloArtifice implements Estilo {
         const nela = v.quantos(1, celulaOcupada(portador));
         const gasta = portador.hp < portador.hpMax * PECA_GASTA;
         const velha = v.tick - posta.peca.desdeTick > ticksDe(CARGA_ESPERA_MS);
+        // Manter o canhão na linha de tiro para reposicioná-lo, em vez de desmontá-lo inteiro.
+        if (v.placas && !gasta && ctx.conteudo.artifice.pecas.get(peca)?.plantado.golpes.length) continue;
         if (nela >= bastante || (nela > 0 && (gasta || velha))) return usar(eu.id);
         continue;
       }
@@ -101,7 +109,7 @@ export class EstiloArtifice implements Estilo {
       const atira = (ctx.conteudo.artifice.pecas.get(peca)?.plantado.golpes.length ?? 0) > 0;
       const quebrando = posta.peca.integridade < posta.peca.max * PECA_GASTA;
       const alcanca = v.celulas(bolo) <= regrasDe(ctx).plantarAlcance;
-      if ((!atira || quebrando) && alcanca && v.quantos(1, celulaOcupada(bolo)) >= bastante) return usar(celulaOcupada(bolo));
+      if ((v.placas || !atira || quebrando) && alcanca && v.quantos(1, celulaOcupada(bolo)) >= bastante) return usar(celulaOcupada(bolo));
     }
     return null;
   }
@@ -124,6 +132,12 @@ export class EstiloArtifice implements Estilo {
     // A carga que ficou sem ninguém voa para o bolo.
     const sozinha = minhas.some((p) => v.quantos(2, celulaOcupada(p)) === 0);
     const vale = v.celulas(bolo) <= ALCANCE_DO_REMANEJAR && v.quantos(1, celulaOcupada(bolo)) >= Math.min(2, v.luta.length);
+    if (v.placas && !v.janela && !v.eu.perfuracao?.aposRemanejar && minhas.length &&
+        v.celulas(bolo) <= ALCANCE_DO_REMANEJAR) {
+      // Mudar de lado mesmo com o adversário parado. A própria célula não conta.
+      const lado = minhas[0] && minhas[0].x > bolo.x ? -1 : 1;
+      return v.mover('remanejar', { alvo: { x: bolo.x + lado, y: bolo.y } });
+    }
     return sozinha && vale ? v.mover('remanejar', { alvo: celulaOcupada(bolo) }) : null;
   }
 

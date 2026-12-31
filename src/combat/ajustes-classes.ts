@@ -143,7 +143,7 @@ export function curvaDaAura(ctx: ContextoSimulacao, nivel: number): { danoPct: n
 
 // Marco 21 (23/10/2026, D-088): a aura vale com força desde o nível 1 (de 3% a 15% de dano e de 20% a 50% de cura), desconta
 // só metade da defesa e o pulso dos golpes à distância deixa de esperar o nível 16. Com a fúria cheia, a cura dobra.
-export function pulsarAura(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, danoEfetivo: number, saida: EventoSimulacao[], remoto = false): void {
+export function pulsarAura(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, danoEfetivo: number, saida: EventoSimulacao[], remoto = false, perfura = false): void {
   if (danoEfetivo <= 0 || !vivo(ator) || !extraElegivel(ator, alvo, ctx)) return;
   const r = ctx.balance.ajustesClasses.guerreiro;
   const curva = curvaDaAura(ctx, ator.nivel);
@@ -172,7 +172,7 @@ export function pulsarAura(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
     const total = bruto + (fracoes[id] ?? 0);
     const inteiro = Math.floor(total + 1e-9);
     fracoes[id] = Math.max(0, total - inteiro);
-    const dano = retirarVida(e, absorverEscudo(e, inteiro, estado.tick));
+    const dano = retirarVida(e, absorverEscudo(e, inteiro, estado.tick), estado.tick, estado.rng, perfura || (ator.perfuracao?.janelaAte ?? 0) > estado.tick);
     soma += dano;
     if (dano > 0) {
       registrarParticipacao(e, ator.id, estado.tick, ctx);

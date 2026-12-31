@@ -18,7 +18,7 @@ import { veterano } from '../../entities/criaturas/postura';
 /** O id que a tela reconhece no resultado (render/vfx/resultados-classes.ts). */
 export const RESPINGO_DA_FERA = 'respingo_da_fera';
 
-export function respingarDaFera(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, alvo: Entidade, dano: number, saida: EventoSimulacao[]): void {
+export function respingarDaFera(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, alvo: Entidade, dano: number, saida: EventoSimulacao[], perfura = false): void {
   if (dano <= 0 || !e.formaCorpo || e.invocacao) return;
   const r = ctx.balance.ajustesClasses.aventureiro.druida.respingo;
   const primordial = (e.giganteAteTick ?? 0) > estado.tick;
@@ -35,7 +35,7 @@ export function respingarDaFera(estado: EstadoJogo, ctx: ContextoSimulacao, e: E
     if (borda && (!e.bolsa || e.nivel < ajuste.nivelBorda || !e.formaDoador || o.arquetipo === 'boss' || !veterano(ctx,o))) continue;
     if (!podeFerir(e, o, ctx.modo) || imuneADano(o, estado.tick)) continue;
     const pedido = Math.max(1, Math.round((dano * pct) / 100 * multiplicadorDanoRecebido(o, estado.tick) * (borda ? ajuste.fracaoBorda : 1)));
-    const tirado = retirarVida(o, absorverEscudo(o, pedido, estado.tick));
+    const tirado = retirarVida(o, absorverEscudo(o, pedido, estado.tick), estado.tick, estado.rng, perfura);
     if (tirado <= 0) continue;
     registrarParticipacao(o, e.id, estado.tick, ctx);
     o.ultimoGolpe = null;

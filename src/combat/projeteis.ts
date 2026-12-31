@@ -1,3 +1,4 @@
+import { autoriaInvocacao } from '../entities/dados-invocacao';
 import { aplicarEfeito } from './efeitos';
 import { construirEfeito } from './registro-efeitos';
 import { ladoDoDono, podeFerir } from '../modos/relacao';
@@ -104,6 +105,8 @@ export function lancarProjetil(
       multDano: i > 0 && multiplos ? (fonte.multDano * multiplos.pctExtras) / 100 : fonte.multDano,
       multCura: fonte.multCura,
       atravessa: !!carregado || hab.perfura || projeteisAtravessam(ator, estado.tick),
+      ...autoriaInvocacao(ator),
+      ...(fonte.perfuraPlaca !== undefined && { perfuraPlaca: fonte.perfuraPlaca }),
       ...(fonte.d20Minimo ? { d20Minimo: fonte.d20Minimo } : {}),
       // Marco 39 (D-156): a forma gradual do atravessar passa por tantos alvos.
       ...(hab.perfuraAlvos ? { perfuraExtra: hab.perfuraAlvos } : {}),
@@ -166,7 +169,7 @@ function ferirParede(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, ha
   const corpo = buscarEntidade(estado, corpoId);
   if (!corpo || !vivo(corpo) || p.atingidos.includes(corpo.id)) return;
   p.atingidos.push(corpo.id);
-  const fonte: FonteDeDano = { id: p.donoId, equipe: p.equipeDono, bonusAtributo: p.bonusAtributo, carisma: p.carisma, multRolagem: p.multRolagem, potencia: p.potencia, multDano: p.multDano, multCura: p.multCura };
+  const fonte: FonteDeDano = { ...(p.origemInvocacao && { origemInvocacao: p.origemInvocacao }), id: p.donoId, equipe: p.equipeDono, bonusAtributo: p.bonusAtributo, carisma: p.carisma, multRolagem: p.multRolagem, potencia: p.potencia, multDano: p.multDano, multCura: p.multCura };
   aplicarImpacto(estado, ctx, corpo, { acaoId: p.acaoId, fonte, hab, projetil: p, indice: p.atingidos.length - 1 }, saida);
 }
 
@@ -307,12 +310,21 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         fim = 'parede';
         break;
       }
+      const esquiva = p.esquivaRecuo;
+      if (!noAr && esquiva && esquiva.x === cx && esquiva.y === cy && estado.tick <= esquiva.ate) {
+        const arqueiro = buscarEntidade(estado, esquiva.alvo);
+        if (arqueiro && alvo !== arqueiro && vivo(arqueiro) && (arqueiro.x !== cx || arqueiro.y !== cy)) {
+          (arqueiro.perfuracao ??= {}).aposEsquiva = true;
+        }
+        delete p.esquivaRecuo;
+      }
       if (alvo && hab) {
         const dono = buscarEntidade(estado, p.donoId);
         // O encontro das curvas precisa ajustar a força antes da cópia do impacto.
         if (p.rota) antesDoAcerto(ctx, estado, p, alvo);
         const fonte: FonteDeDano = {
           id: p.donoId,
+          ...(p.origemInvocacao && { origemInvocacao: p.origemInvocacao }),
           equipe: dono?.equipe ?? p.equipeDono,
           ...(p.varianteEstilo && { varianteEstilo: p.varianteEstilo }), ...(p.poderesEstilo && { poderesEstilo: p.poderesEstilo }),
           bonusAtributo: p.bonusAtributo,
@@ -321,6 +333,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
           potencia: p.potencia,
           multDano: p.multDano,
           multCura: p.multCura,
+          ...(p.perfuraPlaca !== undefined && { perfuraPlaca: p.perfuraPlaca }),
           ...(p.d20Minimo ? { d20Minimo: p.d20Minimo } : {}),
         };
         const volta = p.var?.fase === 'volta';
@@ -337,6 +350,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
           break;
         }
         if (p.pontaArqueiro && dono && !volta) {
+          if (p.espelhado !== undefined) for (const ponta of p.pontaArqueiro.pontas) ponta.fonte.perfuraPlaca = true;
           impactoDaPonta(estado, ctx, dono, alvo, p.pontaArqueiro, p.atingidos.length, saida, emAcao);
           aoAcertarTiro(estado, ctx, dono, alvo, p.pontaArqueiro, p.atingidos.length, saida);
           if (!p.pontaArqueiro.cheia && !p.pontaArqueiro.tiro && !seguePelaLinha(p.pontaArqueiro)) delete p.pontaArqueiro;

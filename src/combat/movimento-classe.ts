@@ -1,3 +1,4 @@
+import { observarRecuo } from './perfuracao-placas';
 import { impulso as impulsoAtual } from './guerreiro/estado';
 import { balancoDaCorda } from './balanco';
 import { desembarcar, NEVOA_PULSO_MS, protegerPassageiro } from './viagem-nevoa';
@@ -326,7 +327,14 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   const r = rumoDoMovimento(e, dx, dy, alvo);
   // Marco 60 (05/12/2026, D-215): os movimentos do Alquimista (combat/movimento-alquimista.ts).
   const ferramentas = { gastar: () => gastarCarga(estado, ctx, e, m, p), recusar, iniciar, destino: noAlcance(e, alvo ?? aFrente(e, r, alcance), alcance), mira: alvo ?? null, rumo: r };
-  if (TIPOS_ALQUIMICOS.includes(m.tipo)) { usarMovimentoAlquimico(estado, ctx, e, m, p, alcance, ferramentas, saida); return; }
+  if (TIPOS_ALQUIMICOS.includes(m.tipo)) {
+    usarMovimentoAlquimico(estado, ctx, e, m, p, alcance, { ...ferramentas, gastar: () => {
+      if (!ferramentas.gastar()) return false;
+      (e.perfuracao ??= {}).janelaAte = tick + ticksDe(2000);
+      return true;
+    } }, saida);
+    return;
+  }
   // Marco 63 (23/12/2026, D-239): os do Artífice (combat/movimento-artifice.ts).
   if (TIPOS_DO_ARTIFICE.includes(m.tipo)) { usarMovimentoDoArtifice(estado, ctx, e, m, p, alcance, duracaoDaViagem(estado, ctx, e, alcance), ferramentas, saida); return; }
   switch (m.tipo) {
@@ -339,6 +347,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       const daForma = m.forma === 'disparada' ? { astral: animalAstral(ctx, e), atravessa: true, ...(e.formaCorpo && { forma: e.formaCorpo }) } : {};
       if (m.forma === 'disparada' && e.seguindo?.andando) { e.waypoints = []; e.caminho = []; delete e.seguindo; }
       iniciar(tipo, { ateTick: tick + duracao, ...(m.pesada && { pesada: true }), ...daForma });
+      if (m.id === 'marcha_de_guerra') (e.perfuracao ??= {}).janelaAte = tick + ticksDe(3000);
       if (tipo === 'voo' && mc.modo) {
         mc.modo.duracaoVoo = duracao;
         estenderVoo(e, ctx, tick);
@@ -416,7 +425,10 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       comecarDeslize(ctx, e, tick, causa, x, y);
       if (m.tipo === 'recuo') largarSeguirNoRecuo(estado, ctx, e, rumo);
       saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio', ...(ponta && { ponta }) });
-      if (m.tipo === 'recuo') mc.recuoTick = tick;
+      if (m.tipo === 'recuo') {
+        mc.recuoTick = tick;
+        observarRecuo(estado, ctx, e, x, y);
+      }
       if (m.tipo === 'avanco') mc.avancoAteTick = Math.max(tick, e.deslize?.ateTick ?? tick);
       if (m.tipo === 'recuo' && p.armadilha > 0) armadilhaDoRecuo(estado, ctx, e, { x, y }, pontaDaAfinidade(ctx, e, tick), saida);
       return;

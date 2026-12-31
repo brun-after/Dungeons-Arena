@@ -189,8 +189,10 @@ describe('arquétipos', () => {
     const j = c.ent('j');
     j.autoAtaque = false;
     j.hp = j.hpMax = 100_000;
-    c.rodar(ticksDe(15_000), () => c.de('acaoIniciada').length >= 4);
-    const usadas = c.de('acaoIniciada').map((e) => e.habilidadeId);
+    // A escolta também age. Aqui interessa a rotação do próprio chefe.
+    const acoes = () => c.de('acaoIniciada').filter(ev => ev.atorId === 'i0');
+    c.rodar(ticksDe(15_000), () => acoes().length >= 4);
+    const usadas = acoes().map((e) => e.habilidadeId);
     expect(usadas.slice(0, 4)).toEqual(['golpe_demoniaco', 'marca_de_area', 'golpe_demoniaco', 'invocar_lacaios']);
   });
 
@@ -206,7 +208,7 @@ describe('arquétipos', () => {
     c.rodar(2, () => !!c.ent('i0').acao);
     const aviso = obter(c.de('acaoIniciada')[0], 'aviso');
     expect(aviso).toMatchObject({ habilidadeId: 'marca_de_area', alvoId: null, alvoX: 8, alvoY: 6 });
-    expect(aviso.lancamentoTick - aviso.tick).toBe(ticksDe(1200));
+    expect(aviso.lancamentoTick - aviso.tick).toBe(ticksDe(1200 * 0.95)); // Chefe no primeiro nível, com as placas intactas.
     mover('N');
     expect(c.ent('i0').acao).toMatchObject({ alvoX: 8, alvoY: 6 });
     c.rodar(ticksDe(1300));

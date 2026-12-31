@@ -1,3 +1,6 @@
+import { servoDaHorda } from '../entities/dados-invocacao';
+import { efeitoDoMago, perfuraPorEstado } from './perfuracao-placas';
+import { imunePorPlacas } from '../entities/criaturas/placas-vida';
 import { grauDoSelo } from '../progression/vestes';
 import { resistenciaAoEstado } from '../progression/vestes';
 import { posturaAcesa } from './guerreiro/estado';
@@ -64,6 +67,8 @@ export { REGISTRO_EFEITOS, TIPOS_EFEITO, type EfeitoCanonico, type TipoEfeito } 
 
 /** Quem originou o efeito e de onde (o empurrão afasta desta posição). */
 export interface OrigemDoEfeito {
+  deServoNecromante?: boolean;
+  perfuraPlaca?: boolean;
   marcaRunica?: EfeitoAtivo['marcaRunica'];
   saltoDeId?: EntidadeId;
   invocadora?: import('./habilidades').Habilidade;
@@ -109,7 +114,7 @@ export function acaoBloqueada(e: Entidade, tick: number, tipoAtaque: 'fisico' | 
 }
 
 export function imuneADano(e: Entidade, tick: number): boolean {
-  return efeitosAtivos(e, tick).some((d) => d.imuneDano);
+  return imunePorPlacas(e, tick) || efeitosAtivos(e, tick).some((d) => d.imuneDano);
 }
 
 /** Multiplicador do dano causado: bônus somam, reduções somam, e os dois se multiplicam (D-048). */
@@ -174,6 +179,7 @@ export function multiplicadorDanoRecebido(e: Entidade, tick: number): number {
 
 /** Marco 14: o escudo absorve dano antes da vida e se gasta; devolve o dano que sobra. */
 export function absorverEscudo(e: Entidade, dano: number, tick: number): number {
+  if (imunePorPlacas(e,tick)) return 0;
   let resto = dano;
   for (const f of e.efeitos) {
     if (resto <= 0) break;
@@ -196,12 +202,12 @@ export function absorverEscudo(e: Entidade, dano: number, tick: number): number 
  * Dano que não passa pelo d20 (periódico e dano direto): exposto, escudo e o HP mínimo 0. `fator`: dificuldade e
  * grupo (marco 15), pelo lado de quem originou.
  */
-export function sofrerDano(e: Entidade, valor: number, tick: number, fator = 1, ctx?: ContextoSimulacao, fonte?: Entidade): number {
+export function sofrerDano(e: Entidade, valor: number, tick: number, fator = 1, ctx?: ContextoSimulacao, fonte?: Entidade, perfura = false, deServoNecromante = false): number {
   const bruto = Math.max(0, Math.round(valor * multiplicadorDanoRecebido(e, tick) * fator));
   let dano = absorverEscudo(e, ctx ? ajustarGolpe(ctx, fonte, e, tick, bruto) : bruto, tick);
   // Marco 63 (23/12/2026, D-239): quem veste a peça ou a máquina do Artífice divide o dano com ela.
   if (ctx && e.tecno) dano = repartirDano(ctx, e, dano);
-  const efetivo = retirarVida(e, Math.min(e.hp, dano));
+  const efetivo = retirarVida(e, dano, tick, undefined, perfura, deServoNecromante || servoDaHorda(fonte));
   if (ctx && veterano(ctx, e)) registrarPressao(e, fonte, tick, efetivo);
   return efetivo;
 }
@@ -369,7 +375,8 @@ export function aplicarEfeito(
         if (imuneADano(alvo, tick)) break;
         const quem = buscarEntidade(estado, origem.id);
         if (quem && quem !== alvo && mesmoGrupo(quem, alvo)) break;
-        const dano = sofrerDano(alvo, ef.valor, tick, (quem ? fatorDoGolpe(estado, ctx, quem, alvo) * fatorDoNpcAliado(estado, ctx, quem, alvo) * extraGuerreiro(ctx, quem, alvo) : 1) * protecaoInicial(estado, ctx, alvo, quem), ctx, quem);
+        const dano = sofrerDano(alvo, ef.valor, tick, (quem ? fatorDoGolpe(estado, ctx, quem, alvo) * fatorDoNpcAliado(estado, ctx, quem, alvo) * extraGuerreiro(ctx, quem, alvo) : 1) * protecaoInicial(estado, ctx, alvo, quem), ctx, quem,
+          origem.perfuraPlaca || efeitoDoMago(ctx, quem, origem.habilidadeId) || perfuraPorEstado(estado, quem, alvo), origem.deServoNecromante);
         if (quem && !origem.habilidadeId?.startsWith('colisao_')) pulsarAura(estado, ctx, quem, alvo, dano, saida);
         if (dano > 0) registrarParticipacao(alvo, origem.id, tick, ctx);
         resultado(saida, tick, alvo, origem.id, ef, { dano }, origem.habilidadeId);
@@ -473,6 +480,11 @@ export function aplicarEfeito(
       ativo.feridaX = alvo.x;
       ativo.feridaY = alvo.y;
     }
+    if (origem.deServoNecromante || servoDaHorda(buscarEntidade(estado, origem.id))) ativo.deServoNecromante = true;
+    else delete ativo.deServoNecromante;
+    if (origem.perfuraPlaca || (def.periodico === 'dano' && efeitoDoMago(ctx, buscarEntidade(estado, origem.id), origem.habilidadeId))) {
+      ativo.perfuraPlaca = true;
+    } else delete ativo.perfuraPlaca;
     if (origem.habilidadeId) ativo.habilidadeId = origem.habilidadeId;
     else delete ativo.habilidadeId;
   }
@@ -518,8 +530,9 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
           }
           // A defesa, o crítico, o elemento e o ajuste PvP do círculo já entraram uma vez.
           // Cada pulso ainda respeita a imunidade e o escudo existentes na hora.
-          const dano = marca ? retirarVida(e, absorverEscudo(e, intensidade, tick))
-            : sofrerDano(e, intensidade, tick, (quem ? fatorDoGolpe(estado, ctx, quem, e) * fatorDoNpcAliado(estado, ctx, quem, e) * extraGuerreiro(ctx, quem, e) : 1) * protecaoInicial(estado, ctx, e, quem) * fatorDoTique(ctx, e, f.tipo, tick), ctx, quem);
+          const perfura = f.perfuraPlaca || perfuraPorEstado(estado, quem, e);
+          const dano = marca ? retirarVida(e, absorverEscudo(e, intensidade, tick), tick, estado.rng, perfura, f.deServoNecromante || servoDaHorda(quem))
+            : sofrerDano(e, intensidade, tick, (quem ? fatorDoGolpe(estado, ctx, quem, e) * fatorDoNpcAliado(estado, ctx, quem, e) * extraGuerreiro(ctx, quem, e) : 1) * protecaoInicial(estado, ctx, e, quem) * fatorDoTique(ctx, e, f.tipo, tick), ctx, quem, perfura, f.deServoNecromante);
           if (dano > 0 && (e.ia || quem?.ia)) observarDano(e, quem, tick, dano, elementoDoEstado(ctx, f.tipo));
           if (marca && dano > 0) e.ultimoGolpe = { fonteId: f.origemId, chave: marca.chave };
           // Espasmo da Praga. Uma tentativa por tique com canal ativo e

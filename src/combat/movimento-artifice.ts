@@ -65,7 +65,8 @@ export function usarMovimentoDoArtifice(
         const de = { ...corpo };
         const pecas = tirarPecas(estado, ctx, corpo, () => true);
         if (p.reparoPct > 0) consertar(pecas, (pecas.reduce((s, q) => s + q.max, 0) * p.reparoPct) / 100);
-        plantar(estado, ctx, e, de, pecas, f.destino, saida);
+        const novo = plantar(estado, ctx, e, de, pecas, f.destino, saida);
+        if (novo.x !== de.x || novo.y !== de.y) (e.perfuracao ??= {}).aposRemanejar = true;
       }
     }
   }

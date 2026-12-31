@@ -2,6 +2,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
+import { mudouDeFlanco, respostaAoGolpe } from '../entities/criaturas/leitura';
 import { naFrente, NIVEL, sobControle, veterano } from '../entities/criaturas/postura';
 import type { Impacto } from './golpe';
 import { pecaDaSkill } from './artifice/estado';
@@ -15,6 +16,7 @@ export interface DefesaDeNivel {
   limiteFixo: number;
   penetracao: number;
   classe: number;
+  leitura?: 'defendeu' | 'rompeu';
 }
 
 /** Apenas o nível da criatura determina o reforço. A Defesa de catálogo e os saves ficam intactos. */
@@ -23,11 +25,27 @@ export function defesaExtra(nivel: number, chefe: boolean, r: Curva) {
   return niveis * (chefe ? r.chefePorNivel : r.comumPorNivel);
 }
 
-function abertura(e: Entidade, tick: number, atacante: Entidade, costas: boolean) {
+function abertura(ctx: ContextoSimulacao, e: Entidade, tick: number, atacante: Entidade,
+  costas: boolean, preparado: boolean, direto?: Impacto) {
   const c = e.criatura;
-  return costas || (c?.brechaAte ?? 0)>tick || (c?.expostoAteTick ?? 0)>tick ||
-    ((c?.guardaAte ?? 0)>tick && !naFrente(e,atacante)) || sobControle(e,tick) ||
-    e.efeitos.some(f=>f.ateTick>tick && (f.tipo==='exposto'||f.tipo==='enraizado'||f.tipo==='sem_movimento'));
+  // Um objetivo cumprido ou o flanco do arco azul são aberturas reais para todo o grupo.
+  if ((c?.expostoAteTick ?? 0) > tick || ((c?.guardaAte ?? 0) > tick && !naFrente(e,atacante))) return true;
+  if (preparado) {
+    return costas || (c?.brechaAte ?? 0) > tick || sobControle(e,tick) ||
+      e.efeitos.some(f => f.ateTick > tick && (f.tipo === 'exposto' || f.tipo === 'enraizado' || f.tipo === 'sem_movimento'));
+  }
+  if (!direto) return false;
+  if (costas && mudouDeFlanco(e,atacante,direto.acaoId,tick,ctx.balance.veteranos.leitura)) return true;
+  // Sem preparo, exigir uma técnica diferente para aproveitar o controle que o próprio jogador aplicou.
+  return direto.hab.id !== atacante.ataqueBasico && e.efeitos.some(f =>
+    f.ateTick > tick && f.origemId === atacante.id && f.habilidadeId && f.habilidadeId !== atacante.ataqueBasico &&
+    f.habilidadeId !== direto.hab.id && ['exposto','enraizado','sem_movimento','congelado','petrificado',
+      'atordoar','adormecido','aterrorizado','confuso'].includes(f.tipo));
+}
+
+/** Nunca interpretar dano de campo, servos ou ecos como uma nova decisão de ataque. */
+export function acertoLegivel(a: Entidade, i: Impacto) {
+  return !!a.bolsa && !a.invocacao && !i.deCampo && !i.deEncanto && !i.secundario && !i.saltoDeId;
 }
 
 /** Um único preparo por classe. Os projéteis e as reações conservam o preparo do lançamento. */
@@ -112,7 +130,11 @@ export function defesaNoImpacto(s: EstadoJogo,ctx: ContextoSimulacao,atacante: E
   if (pontos<=0) return;
   const grau=preparo(s,ctx,d,atacante,alvo,impacto,resposta,cerco,r);
   const classe=grau==='completo' ? r.completoPct : grau==='parcial' ? r.parcialPct : 0;
-  const posicao=abertura(alvo,s.tick,atacante,costas) ? r.aberturaPct : 0;
+  const direto = impacto && acertoLegivel(atacante,impacto) ? impacto : undefined;
+  const eco = d.bolsa.classeId === 'aventureiro' && impacto?.fonte.preparoDefesa === 'completo';
+  const abriu = eco || abertura(ctx,alvo,s.tick,atacante,costas,!!grau,direto);
+  const leitura = direto && respostaAoGolpe(alvo,atacante,direto.acaoId,s.tick,!!grau || abriu);
+  const posicao = abriu || leitura === 'rompeu' ? r.aberturaPct : 0;
   return { pontos, limiteFixo:r.limiteFixoPct/100, classe:Math.min(r.maxPct,classe),
-    penetracao:Math.min(100,r.maxPct,classe+posicao) };
+    ...(leitura && { leitura }), penetracao:Math.min(r.maxPct,classe+posicao) };
 }

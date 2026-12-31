@@ -18,7 +18,7 @@ import { celulaOcupada, chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import { construirEfeito } from './registro-efeitos';
 
-const origemDe = (e: Entidade): OrigemDoEfeito => ({ id: e.id, x: e.x, y: e.y });
+const origemDe = (e: Entidade): OrigemDoEfeito => ({ id: e.id, x: e.x, y: e.y, perfuraPlaca: true });
 const ativo = (e: Entidade, tipo: string | null, tick: number): boolean => !!tipo && e.efeitos.some((f) => f.tipo === tipo && f.ateTick > tick);
 
 /**
@@ -92,7 +92,7 @@ function magiaNoChaoEAliados(estado: EstadoJogo, ctx: ContextoSimulacao, mago: E
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const x = c.x + dx, y = c.y + dy;
       if (estado.rastros.some((r) => r.x === x && r.y === y && r.donoId === mago.id && r.tipo === tipo)) continue;
-      estado.rastros.push({ x, y, donoId: mago.id, equipeDono: mago.equipe, tipo, valor: ef.valor, interno: ef.efeito, ateTick: tick + ticksDe(ef.ms), atingidos: [] });
+      estado.rastros.push({ perfuraPlaca: true, x, y, donoId: mago.id, equipeDono: mago.equipe, tipo, valor: ef.valor, interno: ef.efeito, ateTick: tick + ticksDe(ef.ms), atingidos: [] });
     }
   }
   for (const ef of efeitosDoMago(ctx, mago, 'magiaAliados', tick)) {

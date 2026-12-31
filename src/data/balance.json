@@ -68,6 +68,10 @@
   "versao": 42,
   "veteranos": {
     "_doc": "30/12/2026. Encontros no Mundo e na Campanha. Frações de vida entre 0 e 1. Os campos Pct são variações de dano em pontos por cento.",
+    "leitura": {
+      "memoriaMs": 3000, "avisoMs": 750, "avisoMinMs": 450, "duracaoMs": 1750,
+      "intervaloMs": 6500, "brechaMs": 1250, "comumPct": 35, "chefePct": 45
+    },
     "penetracao": {
       "nivelMax": 100, "comumPorNivel": 0.4, "chefePorNivel": 0.5, "limiteFixoPct": 10,
       "aberturaPct": 35, "parcialPct": 35, "completoPct": 60, "maxPct": 95,
