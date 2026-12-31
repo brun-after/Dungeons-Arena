@@ -9,7 +9,7 @@ import { clonarVia } from '../combat/alquimista/vias-estado';
 import { clonarAlquimico } from '../combat/circulos/tipos';
 import { clonarTecno, type EstadoTecno } from '../combat/artifice/tipos';
 import type { Interacao } from './interacao-tipos';
-import type { DadosInvocacao } from './dados-invocacao';
+import { clonarInvocacao, type DadosInvocacao } from './dados-invocacao';
 export type { ComportamentoInvocacao, DadosInvocacao } from './dados-invocacao';
 import type { MemoriaTatica } from '../combat/estado-tatico';
 // Entidade (§2.5). Só dados, para clonar, comparar no digest e gravar em checkpoint.
@@ -781,11 +781,7 @@ function copiarEntidade(e: Entidade, privados: boolean): Entidade {
     : null;
   if (!privados && e.bolsa?.exibirFerraria) c.insigniaFerreiro = grauVisivel(e);
   c.bolsa = privados && e.bolsa ? clonarBolsa(e.bolsa) : null;
-  c.invocacao = e.invocacao ? {
-    ...e.invocacao,
-    ...(e.invocacao.posto && { posto: { ...e.invocacao.posto } }),
-    ...(e.invocacao.magiasDoEco && { magiasDoEco: [...e.invocacao.magiasDoEco] }),
-  } : null;
+  c.invocacao = e.invocacao ? clonarInvocacao(e.invocacao) : null;
   c.interacao = e.interacao ? { ...e.interacao, ...(e.interacao.vendas && { vendas: e.interacao.vendas.map((v) => ({ ...v })) }) } : null;
   c.buffsArmados = e.buffsArmados.map((b) => ({ ateTick: b.ateTick, efeito: { ...b.efeito, interno: b.efeito.interno ? { ...b.efeito.interno } : null } }));
   c.aparencia = clonarAparencia(e.aparencia);

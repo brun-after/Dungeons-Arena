@@ -10,6 +10,7 @@ import { lancarProjetil } from '../../src/combat/projeteis';
 import { fonteDoProjetil } from '../../src/combat/projeteis-variacoes';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { placasRestantes, totalPlacas, vidaDaPlaca } from '../../src/entities/criaturas/placas-vida';
+import { clonarEntidade } from '../../src/entities/entidade';
 import { notasTaticas } from '../../src/ui/taticas-monstruario';
 import { contextoDoCenario, inimigo, jogadorTipico, mundo } from '../../tools/balanceamento/cenarios';
 
@@ -27,6 +28,20 @@ function batalha(preset = 'orc', nivel = 100) {
 }
 
 describe('Resistência das placas à horda do Necromante', () => {
+  it('isola a autoria e os dados do servo nas cópias de combate', () => {
+    const { servo } = batalha();
+    const inv = servo.invocacao;
+    if (!inv) throw Error('Faltou invocação');
+    inv.posto = { x: 2, y: 3 };
+    inv.magiasDoEco = ['flecha'];
+    inv.perigoHorda = { x: 1, y: 2, raio: 2, inicio: 1, ate: 5 };
+    const copia = clonarEntidade(servo).invocacao;
+    expect(copia).toEqual(inv);
+    expect(copia?.posto).not.toBe(inv.posto);
+    expect(copia?.magiasDoEco).not.toBe(inv.magiasDoEco);
+    expect(copia?.perigoHorda).not.toBe(inv.perigoHorda);
+  });
+
   it.each(['orc', 'rei_goblin'])('%s recebe 30 na placa por 100, com a vida independente e integral', preset => {
     const { j, servo, e } = batalha(preset);
     const placa = vidaDaPlaca(e);

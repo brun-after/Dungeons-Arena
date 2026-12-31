@@ -92,3 +92,12 @@ export function autoriaInvocacao(e: { invocacao: DadosInvocacao | null }) {
   if (!e.invocacao) return {};
   return { origemInvocacao: servoDaHorda(e) ? 'horda' : 'outra' } as const;
 }
+
+export function clonarInvocacao(i: DadosInvocacao): DadosInvocacao {
+  return {
+    ...i,
+    ...(i.posto && { posto: { ...i.posto } }),
+    ...(i.magiasDoEco && { magiasDoEco: [...i.magiasDoEco] }),
+    ...(i.perigoHorda && { perigoHorda: { ...i.perigoHorda } }),
+  };
+}
