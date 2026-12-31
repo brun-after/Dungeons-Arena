@@ -23,10 +23,10 @@ function cena(pvp = false) {
   return { ctx, j, e, estado, eventos, aplicar, ativo };
 }
 
-describe('Dois segundos para reagir a controles', () => {
+describe('Janela para reagir a controles', () => {
   it.each(['atordoar','silenciar','sem_movimento','sem_ataque','congelado','enraizado','petrificado','aterrorizado',
     'confuso','adormecido','enfeiticado','iludido','sem_visao','cego','desafiado','atolado'] as const)('%s respeita o fim efetivo e o limite exato', tipo => {
-    const { aplicar, ativo, estado, eventos } = cena(true);
+    const { aplicar, ativo, estado, eventos } = cena();
     aplicar(tipo);
     const fim = ativo(tipo)?.ateTick;
     if (!fim) throw Error(tipo);
@@ -37,6 +37,21 @@ describe('Dois segundos para reagir a controles', () => {
     aplicar(tipo);
     expect(ativo(tipo)).toBeUndefined();
     expect(eventos.filter(x => x.t === 'efeitoAplicado')).toHaveLength(1);
+    estado.tick++;
+    aplicar(tipo);
+    expect(ativo(tipo)).toBeDefined();
+  });
+
+  it.each([['silenciar', 1750], ['atolado', 2000]] as const)('Livre dá a janela exata para %s após purificação', (tipo, ms) => {
+    const { aplicar, ativo, estado, j } = cena(true);
+    aplicar(tipo, 5000);
+    expect(ativo(tipo)).toBeDefined();
+    estado.tick++;
+    aplicar('purificar', 0, j);
+    expect(ativo(tipo)).toBeUndefined();
+    estado.tick += ticksDe(ms) - 1;
+    aplicar(tipo);
+    expect(ativo(tipo)).toBeUndefined();
     estado.tick++;
     aplicar(tipo);
     expect(ativo(tipo)).toBeDefined();

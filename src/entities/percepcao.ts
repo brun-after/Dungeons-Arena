@@ -19,7 +19,7 @@ export function raioDaEspecie(e: Entidade, p: PresetInimigo): number {
 
 export function leituraPercepcao(p: PresetInimigo, nivel: number): string {
   const r = percepcao(p, nivel);
-  const observado = nivel ? ' · nível ' + String(nivel) + ' → ' + String(r.total) : '';
+  const observado = nivel ? ' · no nível ' + String(nivel) + ', percebe a ' + String(r.total) + ' células' : '';
   const extra = r.extra ? ' Inclui +' + String(r.extra) + ' pela Zona de Controle.' : '';
   return 'Percepção em células · base ' + String(r.base) + observado + '. Após o nível 20, o mínimo sobe para 6. A base e o mínimo ganham 1 a cada 10 níveis do 30 ao 100. Limite de 30.' + extra +
     ' A escuridão reduz o alcance. Luz, ninhos e lutas próximas podem ampliá-lo.';

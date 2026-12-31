@@ -95,6 +95,7 @@ export const VARIANTES: Catalogo = {
 
 // As artes são indexadas pelo id estável da ação. Não se usa o nome traduzido nem a ordem no JSON.
 export const TECNICAS: Catalogo = {
+  selo_do_ocaso: ['maldicao', 'sigilo', 'cura'],
   leitura_estouro: 'explosao', leitura_golpe_area: ['cortes','sigilo'], leitura_hesitacao: 'mascara',
   leitura_medo: 'espectro', leitura_provocar: 'rugido', leitura_onda_runa: ['runa','reacao','onda'],
   leitura_revelar: 'olho', leitura_contagio: 'gosma', leitura_detonar: ['osso','reacao','explosao'],

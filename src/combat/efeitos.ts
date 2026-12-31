@@ -492,7 +492,10 @@ export function aplicarEfeito(
   }, origem.marcaRunica);
   if (ativo) {
     if (fimFrio) ativo.ateTick = fimFrio;
-    if (!protegido) registrarControle(alvo, ativo, tick);
+    if (!protegido && alvo.arquetipo === 'jogador' && !def.positivo) {
+      const duelo = ctx.modo.id === 'livre' && origem.id !== alvo.id && buscarEntidade(estado, origem.id)?.arquetipo === 'jogador';
+      registrarControle(alvo, ativo, tick, duelo);
+    }
     if (efeitoDaPostura(postura, ef.tipo)) {
       ativo.posturasAte = { ...janelas, [postura]: Math.max(janelas?.[postura] ?? tick, tick + ticksDe(ef.duracaoMs)) };
     } else if (janelas) ativo.posturasAte = janelas;
