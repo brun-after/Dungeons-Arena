@@ -7,7 +7,7 @@ import { posicaoTracao } from '../combat/alquimista/tracao';
 import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
 import { desenhoDaTransformacao, transformacaoDe, type TransformacaoVisual } from './transformacao-elemental';
 import { desenharAnelDaSobrecarga } from './anel-sobrecarga';
-import { giganteAgora, modeloDaForma } from './vivos/druida/modelo-da-forma';
+import { giganteAgora } from './vivos/druida/modelo-da-forma';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
 import { cargaDoGoblin } from './npcs-mundo';
@@ -47,7 +47,10 @@ import { centroDaCelula, type Projecao } from './projecao';
 import { equipamento3d } from './adornos';
 import { existeArma3d, existeAtlas, type AtlasDePersonagens } from './personagens-3d';
 import { Figura3d } from './figura-3d';
-import { chaveDaSkin, chaveDoChefe, type PalcoDosVivos } from './vivos/palco-vivo';
+import type { PalcoDosVivos } from './vivos/palco-vivo';
+import { modeloVivoDe } from './preparar-personagens';
+export { modeloVivoDe, prepararPersonagens } from './preparar-personagens';
+import { BEBEDOR, cinzasDoPasso, mostrarCaixao, noCaixao, usaVazio } from './skin-vazio';
 import { anteciparCorpo } from './antecipar-corpo';
 import { pedidoVivo } from './vivos/pedido-vivo';
 import { ArmasEmVoo } from './armas-em-voo';
@@ -120,42 +123,6 @@ export function desenharSilhueta(g: Graphics, arquetipo: Arquetipo, cor: number)
   }
 }
 
-/** A mesma escolha para a preparação e o desenho evita baixar a folha 2D do ator 3D. */
-export function modeloVivoDe(e: Entidade, modelo: string, tick: number): string {
-  if (e.invocacao?.cargueiro) return 'cargueiro';
-  if (e.bonecoAte) return modelo;
-  const inv = e.invocacao;
-  const chefe = inv?.generalOriginal && inv.presetOriginal ? chaveDoChefe(inv.presetOriginal)
-    : e.arquetipo === 'boss' || inv?.necromancia === 'servo' || inv?.presetOriginal === 'servo_ossuario' ? chaveDoChefe(e.preset) : null;
-  return chefe ?? modeloDaForma(e, tick) ?? chaveDaSkin(e.aparencia?.skin, modelo) ?? modelo;
-}
-
-/** Só criaturas que dependem de placas precisam do atlas na entrada. */
-export function prepararPersonagens(
-  personagens: AtlasDePersonagens, inicial: EstadoJogo, ctx: ContextoSimulacao, idLocal: string,
-  vivos?: Pick<import('./cena3d/vivos3d').Vivos3d, 'suporta' | 'preparar'>,
-): Promise<void> {
-  const modelos: string[] = [], armas: string[] = [];
-  for (const e of inicial.entidades) {
-    if (e.arvore) continue;
-    const modelo = e.invocacao?.modeloOriginal ?? ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo ?? ctx.conteudo.presets.get(e.preset)?.modelo;
-    if (!modelo) continue;
-    if (vivos) {
-      const vivo = modeloVivoDe(e, modelo, inicial.tick);
-      if (vivos.suporta(vivo)) {
-        if (e.id === idLocal) vivos.preparar(vivo, e.bolsa?.classeId ?? e.classeId);
-        continue;
-      }
-    }
-    modelos.push(modelo);
-    const eq = equipamento3d(modelo, e.aparencia, existeArma3d, existeAtlas);
-    modelos.push(...(eq?.camadas.map(c => c.nome) ?? []));
-    if (eq?.arma) armas.push(eq.arma.modelo);
-    if (eq?.secundaria) armas.push(eq.secundaria.modelo);
-  }
-  return personagens.preparar(modelos, armas);
-}
-
 export interface OpcoesEntidades {
   guia?: import('./vivos/conjuracao-guia').ConjuracoesGuia;
   idLocal: string;
@@ -191,6 +158,7 @@ const RASTRO_DE_PERTO: ReadonlySet<Golpe> = new Set(['corte', 'corte_pesado', 'c
 /** O modelo da entidade (o atlas 3D ou o personagem vivo). 06/12/2026: sem o token 2D, quem não tem 3D é a silhueta. */
 interface EscolhaDeFonte {
   modelo: string;
+  vazio?: boolean;
 }
 
 export class CamadaEntidades {
@@ -252,6 +220,7 @@ export class CamadaEntidades {
     // Marco 61 (12/12/2026, D-223): o Druida em forma animal tem o atlas da forma (a reserva sem o 3D); a quimera
     // e o gigante ficam no atlas humano quando não há o 3D.
     if (nome === 'aventureiro' && e.formaCorpo && (!e.formaDoador || e.formaCorpo === 'revoada') && this.o.personagens?.existe(`forma_${e.formaCorpo}`)) return { modelo: `forma_${e.formaCorpo}` };
+    if (!trocado && usaVazio(nome, e.aparencia?.skin)) return { modelo: BEBEDOR, vazio: true };
     return nome ? { modelo: nome } : null;
   }
 
@@ -387,12 +356,18 @@ export class CamadaEntidades {
       m.preparoAcao = preparoAcao ?? (ritual >= 0 && ritual < 850 ? ritual / 850 : null);
       if (mira) m.conjuraMs = msDe(mira.cargaTicks);
       else if (e.acao && !m.puxada) m.conjuraMs = msDe(conjura);
-      const corpoVisivel = m.raiz.visible && this.desenharCorpo(m, e, escolha, ctx, { // D-202: escondido (longe ou dentro de casa), sem corpo
+      if (escolha?.vazio || m.cinzas) {
+        const aPe = !!escolha?.vazio && !e.morto && !e.movimentoClasse?.modo && !ajuste?.sela && !ajuste?.deslize && !voo;
+        const pe = ox || oy ? proj.projetar(c.x - ox * CELULA_PX, c.y - oy * CELULA_PX) : pt;
+        cinzasDoPasso(m, aPe, pe, agoraMs, reduzido);
+      }
+      const caixao = mostrarCaixao(m, noCaixao(e, estado));
+      const corpoVisivel = m.raiz.visible && (caixao || this.desenharCorpo(m, e, escolha, ctx, { // D-202: escondido (longe ou dentro de casa), sem corpo
         iso, reduzido, agoraMs, andando, preparo, ajuste, tick: estado.tick,
         instanteRetorta: this.o.vivos?.aparencia || (e.retorta?.gesto && !e.acao)
           ? instanteDaRetorta(ctx, e, estado, agoraMs, reduzido, preparoAcao, tickDoGesto(m,e,tickVisual)) : undefined,
         angulo: Math.atan2(dty, dtx), x: p.x + ox, y: p.y + oy,
-      });
+      }));
       this.tecnomagia.desenhar(m, e, ctx, { x: p.x + ox, y: p.y + oy }, ajuste?.alturaPx ?? 0, tickVisual, agoraMs);
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
       m.posturas.atualizar(e.morto ? [] : e.efeitos, tickVisual, m.topo, andando, reduzido, agoraMs);
@@ -499,9 +474,9 @@ export class CamadaEntidades {
       return false;
     };
     // A arma na mão vale também de cima (o projétil das armas de arremesso tem a forma dela).
-    const equipamento = equipamento3d(escolha.modelo, e.aparencia, existeArma3d, existeAtlas);
+    const equipamento = escolha.vazio ? null : equipamento3d(escolha.modelo, e.aparencia, existeArma3d, existeAtlas);
     m.dono3d = { modelo: escolha.modelo, arma: equipamento?.arma ?? null, secundaria:equipamento?.secundaria ?? null, acaoSecundaria:m.lancada?.secundaria ? m.lancada.acaoId : undefined };
-    if (!q.iso) return esconder();
+    if (!q.iso && !escolha.vazio) return esconder();
     const ataqueMs = q.agoraMs - m.ataqueDesdeMs;
     const comPreparo = m.conjuraMs >= 150;
     const canal = e.criatura?.canal;
@@ -591,11 +566,11 @@ export class CamadaEntidades {
         indice,
         escala: medidas.escala * m.escalaAtlas * (q.ajuste?.escala ?? 1),
         alturaPx: q.ajuste?.alturaPx ?? 0,
-        tinta,
+        tinta: escolha.vazio ? 0x000000 : tinta,
         equipamento,
         saque: faseDoSaque(golpe, golpeando || preparando),
-        acessorio: e.aparencia?.desenhos?.arma_secundaria,
-        joias: e.aparencia?.desenhos,
+        acessorio: escolha.vazio ? undefined : e.aparencia?.desenhos?.arma_secundaria,
+        joias: escolha.vazio ? undefined : e.aparencia?.desenhos,
         grauDoApoio: grauDe(e.aparencia?.raridadeSecundaria),
         branca: branca ? 0.45 + 0.3 * pulso : 0,
         pulso,

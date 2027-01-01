@@ -14,6 +14,8 @@ import type { RelogioDaRetorta } from './vivos/instante-retorta';
 export interface Marcador extends RelogioDaRetorta {
   anterior?: Entidade;
   materia?: Graphics;
+  caixao?: Graphics;
+  cinzas?: import('./skin-vazio').Cinzas;
   raiz: Container;
   corpo: Container;
   formaEspectral: FormaEspectral;

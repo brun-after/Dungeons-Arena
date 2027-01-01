@@ -14,6 +14,7 @@
 // D-170: o que fica no chão está em chao-movimento.ts (nas coordenadas do plano); aqui, o que sobe no ar (projetado).
 
 import { graoDesfeito } from './desconexao';
+import { usaVazio } from '../skin-vazio';
 import { escaladaNoQuadro, tempoNaBorda, rampa } from './travessia-visual';
 import { RotulosDeViagem } from './rotulo-viagem';
 import { Graphics, type Container } from 'pixi.js';
@@ -250,7 +251,7 @@ export class RastrosDeMovimento {
           membros.push(this.tela(q.x, q.y));
         }
         const cor = this.o.corDasAfinidades?.(e) ?? (m.ponta ? this.o.corDaPonta(m.ponta) : CINZA);
-        nuvens.push({ id: e.id, membros, cor, entrada: rampa(0, 300, (estado.tick - m.desdeTick) * DT_MS) });
+        nuvens.push({ id: e.id, membros, cor, vazio: usaVazio(classe ?? '', e.aparencia?.skin), entrada: rampa(0, 300, (estado.tick - m.desdeTick) * DT_MS) });
       } else if (m.tipo === 'vestido') {
         // D-215: vestido do chão, só a ondulação por onde escorre (para todos: no PvP é o que se vê dele).
         if (!reduzido) this.levantar(e, pos, agoraMs, 'ondula', 150, this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 });
