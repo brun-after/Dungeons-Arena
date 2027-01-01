@@ -1,0 +1,111 @@
+import * as THREE from 'three';
+import { afterEach, expect, it, vi } from 'vitest';
+import { PECAS } from '../../src/combat/artifice/dados';
+import { criarEstado } from '../../src/core/estado';
+import { DT_MS } from '../../src/core/loop';
+import { simular } from '../../src/core/simulacao';
+import { criarJogador } from '../../src/entities/fabrica';
+import { skinPorId } from '../../src/entities/skins';
+import { escreverOssos } from '../../src/render/cena3d/artifice/assar';
+import { Copia } from '../../src/render/cena3d/artifice/copia';
+import { forno, idDaFundida, variante } from '../../src/render/cena3d/artifice/forno';
+import { modelosDe, Tecnomagia3d } from '../../src/render/cena3d/artifice/tecnomagia3d';
+import type { Ator } from '../../src/render/vivos/elenco-vivo';
+import { KINGMACHINA, vesteKingMachina } from '../../src/render/vivos/kingmachina';
+import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
+import { magoComClipes } from '../apoio/mago-com-clipes';
+
+afterEach(() => vi.unstubAllGlobals());
+
+it('prende a armadura ao rig publicado sem cortar a pele compartilhada do Artífice', async () => {
+  expect(skinPorId(KINGMACHINA)).toMatchObject({ classe: 'tecnoartifice', nome: 'KingMachina' });
+  const { scene } = await magoComClipes('alquimista');
+  const pele = scene.getObjectByName('Male_Peasant_Arms_2') as THREE.SkinnedMesh;
+  const original = pele.geometry, contagem = original.index?.count ?? 0;
+  const { extras } = vesteKingMachina({ modelo: scene, get: nome => pele.skeleton.getBoneByName(nome) });
+  const juntas = extras.map(o => o.parent?.name);
+  for (const osso of ['Head', 'spine_03', 'upperarm_r', 'lowerarm_r', 'hand_r', 'index_01_r']) {
+    expect(juntas).toContain(osso);
+  }
+  expect(pele.geometry).not.toBe(original);
+  expect(original.index?.count).toBe(contagem);
+  expect(pele.geometry.index?.count).toBeGreaterThan(0);
+  expect(pele.geometry.index?.count).toBeLessThan(contagem);
+});
+
+it('separa os moldes dos sete construtos e dos quatro encaixes nos dois modos', async () => {
+  const ids = PECAS.flatMap(p => modelosDe([p], undefined, true));
+  for (const [i, p] of PECAS.entries()) {
+    for (const q of PECAS.slice(i + 1)) {
+      for (const modo of ['vestido', 'plantado'] as const) {
+        const par = idDaFundida(p, q, modo);
+        if (par) ids.push(variante(par, true));
+      }
+    }
+  }
+  expect(new Set(ids).size).toBe(22);
+  await forno.adiantar([...ids, 'lente:vestido']);
+  for (const id of ids) expect(forno.pegar(id)?.molde.triangulos, id).toBeGreaterThan(0);
+  expect(forno.pegar('lente:vestido')?.modelo.onde).toBe('corpo');
+  expect(forno.pegar('king:lente:vestido')?.modelo.onde).toBe('olho');
+  expect(forno.pegar('king:canhao:vestido')?.modelo.onde).toBe('braco');
+}, 20000);
+
+it('substitui o braço pelo Colosso e o devolve quando a peça sai', async () => {
+  vi.stubGlobal('document', { createElement: () => ({ getContext: () => null }) });
+  const ctx = contexto(faseDeTexto(SALA_ABERTA));
+  const estado = criarEstado({ semente: 7, faseId: ctx.fase.id });
+  const classe = CONTEUDO.classes.get('tecnoartifice');
+  if (!classe) throw new Error('Artífice ausente');
+  const id = 'construto_braco';
+  const e = comKit(criarJogador(classe, 'j', 5, 6, ctx.balance), [id]);
+  estado.entidades.push(e);
+  simular(estado, ctx, [{ tick: estado.tick, entidadeId: e.id, cmd: { t: 'usarHabilidade', id } }], [], DT_MS);
+  e.aparencia = { skin: KINGMACHINA, arma: null, secundaria: null, cabeca: null, corpo: null,
+    capa: null, formaArma: null, elementoArma: null, formaMaxima: null };
+  await forno.adiantar([variante('braco:vestido', true)]);
+  const cena = new Tecnomagia3d(new THREE.Scene(), new THREE.Camera(), () => 0);
+  const braco = new THREE.Mesh(), peito = new THREE.Mesh();
+  braco.name = 'braco-kingmachina';
+  const ator = { raiz: new THREE.Group(), doCorpo: new Set([braco, peito]), esqueleto: new THREE.Skeleton([]) } as Ator;
+  try {
+    cena.pedir(e, { x: e.px, y: e.py, angulo: 0, escala: 1, alturaPx: 0,
+      visivel: true, local: true, tick: 100, agoraMs: 2000, ctx, cor: () => 0xffffff }, ator);
+    cena.quadro(estado);
+    expect(cena.vestidas(e.id)).toHaveLength(1);
+    expect(braco.visible).toBe(false);
+    expect(peito.visible).toBe(true);
+    cena.quadro(estado);
+    expect(braco.visible).toBe(true);
+  } finally {
+    cena.destruir();
+  }
+});
+
+it('monta o canhão plantado a partir da mão e apaga a projeção quando o aço chega', async () => {
+  vi.stubGlobal('document', { createElement: () => ({ getContext: () => null }) });
+  const id = variante('canhao:plantado', true);
+  await forno.adiantar([id]);
+  const assado = forno.pegar(id);
+  if (!assado) throw new Error('Canhão ausente');
+  const { molde } = assado, origem = new THREE.Vector3(-3, 1, 2);
+  const saida = new Float32Array(molde.nos.length * 16);
+  escreverOssos(molde, saida, { monta: 0, origem });
+  const i = molde.nasce.findIndex(t => t >= 0);
+  expect(i).toBeGreaterThanOrEqual(0);
+  expect([...saida.slice(i * 16 + 12, i * 16 + 15)]).toEqual(origem.toArray());
+  const c = new Copia(id, assado, new THREE.Scene());
+  try {
+    const malhas = c.raiz.children.length;
+    c.escrever(.1, 100, origem);
+    expect(c.raiz.children).toHaveLength(malhas + 1);
+    const holograma = c.raiz.children[malhas];
+    expect(holograma?.visible).toBe(true);
+    c.escrever(undefined, 1200);
+    expect(holograma?.visible).toBe(false);
+    c.escrever(.1, 1500);
+    expect(holograma?.visible).toBe(false);
+  } finally {
+    c.destruir();
+  }
+});

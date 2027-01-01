@@ -5,12 +5,13 @@ import * as THREE from 'three';
 import type { Peca } from '../../../combat/artifice/dados';
 import { chave, dispor, fazerBraco, type Braco, type Quadro } from './braco';
 import { aro, aroDaLente, bola, caixa, cil, coracao, cupula, curvo, disco, em, engrenagem, fio, forquilha, garra, junto, luz, M, malha, pedra, placa, Q, sanfona, segunda, TAU, tubo, V, veu, vidro } from './materiais';
+import { couracaDoCano, cristal, luneta } from './kingmachina';
 import { deitar, Montador, type Modelo } from './pose';
 
 export type Modo = 'vestido' | 'plantado';
 
 // ---------- os canos ----------
-function cano(m: Montador, s: number, y: number, z0: number): { roda: THREE.Mesh; meio: THREE.Group; boca: THREE.Group } {
+function cano(m: Montador, s: number, y: number, z0: number, king = false): { roda: THREE.Mesh; meio: THREE.Group; boca: THREE.Group } {
   const roda = engrenagem(0.17 * s, 14, 0.035 * s, M.latao, 0.7);
   roda.position.z = 0.02 * s;
   const culatra = m.peca(0, y, z0, tubo([[0.05, -0.16], [0.12, -0.13], [0.135, 0], [0.12, 0.1], [0.095, 0.12]], M.escuro, s), roda);
@@ -18,15 +19,19 @@ function cano(m: Montador, s: number, y: number, z0: number): { roda: THREE.Mesh
   const meio = m.peca(0, y, z0 + 0.24 * s, tubo([[0.075, -0.08], [0.1, -0.07], [0.1, 0.07], [0.075, 0.08]], M.chapa, s), aro(0.103 * s, 0.014 * s, M.latao));
   const boca = m.peca(0, y, z0 + 0.45 * s, tubo([[0.07, -0.09], [0.085, -0.08], [0.085, 0.03], [0.125, 0.1], [0.13, 0.13], [0.095, 0.13], [0.06, 0.02]], M.escuro, s), em(aro(0.128 * s, 0.015 * s, M.latao), 0, 0, 0.125 * s));
   m.brilho(deitar(cil(0.048 * s, 0.048 * s, 0.62 * s, luz, 8)), 0, y, z0 + 0.22 * s);
+  if (king) {
+    culatra.add(couracaDoCano(s));
+    boca.add(em(aro(.133*s,.016*s,M.aco),0,0,.106*s),em(aro(.094*s,.008*s,luz),0,0,.13*s));
+  }
   return { roda, meio, boca };
 }
-function canhao(modo: Modo): Modelo {
+function canhao(modo: Modo, king = false): Modelo {
   const m = new Montador();
   if (modo === 'vestido') {
-    const c = cano(m, 0.82, 0, 0.06);
-    return m.fim('braco', V(0, 0, 0.62), m.selo(0, 0.4, 0, 0.34), ({ t, tranco: a }) => { c.roda.rotation.z = t * 1.5 + a * 6; c.boca.position.z = 0.43 - a * 0.1; c.meio.position.z = 0.257 - a * 0.05; });
+    const c = cano(m, 0.82, 0, 0.06, king);
+    return m.fim('braco', V(0, 0, 0.62), m.selo(0, king ? 0.59 : 0.4, 0, 0.34), ({ t, tranco: a }) => { c.roda.rotation.z = t * 1.5 + a * 6; c.boca.position.z = 0.43 - a * 0.1; c.meio.position.z = 0.257 - a * 0.05; });
   }
-  const s = 1.35, y = 0.62, c = cano(m, s, y, -0.16), nuc = coracao(0.1);
+  const s = 1.35, y = 0.62, c = cano(m, s, y, -0.16, king), nuc = coracao(0.1);
   m.peca(0, 0.4, 0, cil(0.17, 0.2, 0.07, M.escuro), caixa(0.06, 0.26, 0.1, M.latao, 0.24, 0.17, 0), caixa(0.06, 0.26, 0.1, M.latao, -0.24, 0.17, 0), caixa(0.5, 0.05, 0.1, M.latao, 0, 0.05, 0));
   m.peca(0, 0.26, 0, nuc.g);
   for (let i = 0; i < 3; i++) m.peca(0, 0, 0, garra(0.44, 0.24, M.escuro, 0.05)).rotation.y = (i * TAU) / 3 + Math.PI;
@@ -110,10 +115,15 @@ function fole(modo: Modo): Modelo {
 }
 
 // ---------- a serra ----------
-function serraOrbital(modo: Modo): Modelo {
+function lamina(r: number, dentes: number, king: boolean) {
+  const g = disco(r, dentes);
+  if (king) g.add(em(cristal(r*.27),0,0,r*.16),em(cristal(r*.27),0,0,-r*.16));
+  return g;
+}
+function serraOrbital(modo: Modo, king = false): Modelo {
   const m = new Montador();
   if (modo === 'vestido') {
-    const l = [0, 1, 2].map(() => m.peca(0, 0.52, 0, disco(0.24, 12)));
+    const l = [0, 1, 2].map(() => m.peca(0, 0.52, 0, lamina(0.24, 12, king)));
     m.brilho(deitar(aro(0.72, 0.009, fio)), 0, 0.52, 0);
     return m.fim('corpo', V(0, 0.52, 0.72), m.selo(0, 1.42, 0, 0.4), ({ t, tranco: a }) => { l.forEach((p, i) => {
       const g = t * 3 + (i * TAU) / 3, r = 0.72 + a * 0.12;
@@ -127,7 +137,7 @@ function serraOrbital(modo: Modo): Modelo {
   m.peca(0, 0.09, 0, cil(0.22, 0.16, 0.14, M.escuro), deitar(engrenagem(0.25, 14, 0.05, M.latao, 0.7)));
   m.peca(0, 0.36, 0, nuc.g);
   for (let i = 0; i < 3; i++) m.peca(0, 0, 0, em(caixa(0.035, 0.34, 0.05, M.latao), 0, 0.32, 0.15, 0.25)).rotation.y = (i * TAU) / 3;
-  const s = m.peca(0, 0.46, 0.6, disco(0.44, 18));
+  const s = m.peca(0, 0.46, 0.6, lamina(0.44, 18, king));
   return m.fim('chao', V(0, 0.36, 0), m.selo(0, 0.92, 0, 0.58), ({ t }) => {
     nuc.girar(t);
     // A serra plantada corre em volta do Núcleo dela, de pé, com a runa no meio da roda.
@@ -139,7 +149,8 @@ function serraOrbital(modo: Modo): Modelo {
 }
 
 // ---------- a lente ----------
-function lente(modo: Modo): Modelo {
+function lente(modo: Modo, king = false): Modelo {
+  if (king && modo === 'vestido') return luneta();
   const m = new Montador(), v = modo === 'vestido', roda = engrenagem(v ? 0.2 : 0.56, v ? 18 : 26, v ? 0.018 : 0.045, M.aco, 0.88);
   if (v) {
     const a = m.peca(-0.2, 0.88, 0.5, aroDaLente(0.15)), b = m.peca(-0.2, 0.88, 0.5, roda), c = m.peca(-0.12, 0.93, 0.32, aroDaLente(0.08));
@@ -172,10 +183,18 @@ function bracoVestido(m: Montador, b: Braco, solta: number, selo: THREE.Mesh): M
     if (c) costas.position.set(c.x, c.y + 0.03, c.z - 0.17); else costas.position.set(0, 0.8, -0.2);
   });
 }
-function braco(modo: Modo): Modelo {
+function braco(modo: Modo, king = false): Modelo {
   const m = new Montador();
-  if (modo === 'vestido') return bracoVestido(m, fazerBraco(0.68), 0, m.selo(-0.28, 1.46, 0, 0.42));
-  const b = fazerBraco(1.02), nuc = coracao(0.11);
+  const montar = (s: number) => {
+    const b = fazerBraco(s);
+    if (king) {
+      b.ombro.add(em(cristal(.112*s),-.305*s,0,0,0,-Q));
+      b.ante.add(em(aro(.204*s,.026*s,M.latao),0,0,.48*s));
+    }
+    return b;
+  };
+  if (modo === 'vestido') return bracoVestido(m, montar(0.68), 0, m.selo(-0.28, 1.46, 0, 0.42));
+  const b = montar(1.02), nuc = coracao(0.11);
   const base = m.peca(0, 0.12, 0, cil(0.3, 0.22, 0.16, M.escuro), deitar(engrenagem(0.34, 18, 0.06, M.fosco, 0.7)), nuc.g);
   nuc.g.position.y = 0.2;
   const [alto, cotovelo, ante, mao] = [b.alto, b.cotovelo, b.ante, b.mao].map((p) => m.peca(0, 0, 0, p)) as [THREE.Group, THREE.Group, THREE.Group, THREE.Group];
@@ -191,8 +210,8 @@ function braco(modo: Modo): Modelo {
 }
 
 // ---------- os encaixes ----------
-function bastiao(modo: Modo): Modelo {
-  const m = new Montador(0.04), v = modo === 'vestido', s = v ? 0.86 : 1.4, y = v ? 0 : 0.66, z0 = v ? 0.08 : -0.1, c = cano(m, s, y, z0), n = v ? 3 : 4;
+function bastiao(modo: Modo, king = false): Modelo {
+  const m = new Montador(0.04), v = modo === 'vestido', s = v ? 0.86 : 1.4, y = v ? 0 : 0.66, z0 = v ? 0.08 : -0.1, c = cano(m, s, y, z0, king), n = v ? 3 : 4;
   const petalas = Array.from({ length: n }, (_, i) => {
     const a = v ? (i * TAU) / 3 + Q : [0.62, Math.PI - 0.62, Math.PI + 0.42, -0.42][i] ?? 0, r = v ? 0.23 : 0.52;
     const p = m.peca(Math.cos(a) * r, y + Math.sin(a) * r * (v ? 1 : 0.86), z0 + (v ? 0.2 : 0.34), segunda(placa(v ? 0.24 : 0.5, v ? 0.4 : 0.86, v ? 0.035 : 0.06)));
@@ -226,12 +245,12 @@ function domo(modo: Modo): Modelo {
   segunda(...m.raiz.children.filter((o) => !antes.has(o)));
   return m.fim('chao', V(0, 1.17, 0), m.selo(0, 1.72, 0, 0.68), ({ t, tranco }) => { mover(t, tranco); abrir(t, tranco); });
 }
-function caleidoscopio(modo: Modo): Modelo {
+function caleidoscopio(modo: Modo, king = false): Modelo {
   const m = new Montador(0.04), v = modo === 'vestido', cy = v ? 0.6 : 0.92, R = v ? 0.7 : 0.72;
   const giros = ([[0.25, 0], [1.25, 0.9], [1.25, -0.9]] as const).map(([a, b]) => new THREE.Quaternion().setFromEuler(new THREE.Euler(a, 0, b)));
   const discos = giros.map((q) => {
     m.peca(0, cy, 0, deitar(aro(R, 0.012, M.latao)), deitar(aro(R * 0.985, 0.007, fio))).quaternion.copy(q);
-    return m.peca(0, cy, 0, disco(v ? 0.17 : 0.22, 12));
+    return m.peca(0, cy, 0, lamina(v ? 0.17 : 0.22, 12, king));
   });
   if (v) m.peca(-0.18, 0.95, 0.42, segunda(aroDaLente(0.12)));
   else {
@@ -277,9 +296,10 @@ function bateEstaca(modo: Modo): Modelo {
   });
 }
 
-const MODELOS: Readonly<Record<string, (m: Modo) => Modelo>> = { canhao, barreira, bobina, fole, braco, serra: serraOrbital, lente } satisfies Record<Peca, (m: Modo) => Modelo>;
-const ENCAIXES: Readonly<Record<string, (m: Modo) => Modelo>> = { 'canhao+barreira': bastiao, 'canhao+braco': bateEstaca, 'barreira+bobina': domo, 'serra+lente': caleidoscopio };
-export const fazerPeca = (id: Peca, modo: Modo): Modelo => (MODELOS[id] as (m: Modo) => Modelo)(modo);
+type Fabrica = (modo: Modo, king?: boolean) => Modelo;
+const MODELOS: Record<Peca, Fabrica> = { canhao, barreira, bobina, fole, braco, serra: serraOrbital, lente };
+const ENCAIXES: Readonly<Record<string, Fabrica>> = { 'canhao+barreira': bastiao, 'canhao+braco': bateEstaca, 'barreira+bobina': domo, 'serra+lente': caleidoscopio };
+export const fazerPeca = (id: Peca, modo: Modo, king = false): Modelo => MODELOS[id](modo, king);
 /** A peça fundida de um par, se ele tem uma. */
 export const temFundida = (a: Peca, b: Peca): boolean => `${a}+${b}` in ENCAIXES;
-export const fazerFundida = (a: Peca, b: Peca, modo: Modo): Modelo | null => ENCAIXES[`${a}+${b}`]?.(modo) ?? null;
+export const fazerFundida = (a: Peca, b: Peca, modo: Modo, king = false): Modelo | null => ENCAIXES[`${a}+${b}`]?.(modo, king) ?? null;

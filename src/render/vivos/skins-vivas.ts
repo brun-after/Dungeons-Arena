@@ -2,6 +2,8 @@
 // catálogo e o código de cada uma ficam em entities/skins.ts. Cada skin vira uma "classe" do palco com a chave
 // `skin:<id>`: o rig da classe dela, a veste fixa e a arma própria, sem o equipamento.
 
+import { KINGMACHINA, vesteKingMachina } from './kingmachina';
+import { MANEJO_KINGMACHINA } from './manejo/kingmachina';
 import type { Veste } from './sombrio-base';
 import { vesteDoCeifador } from './skin-ceifador';
 import { corpoDoVazio } from './vazio/corpo';
@@ -47,6 +49,7 @@ export type SkinViva = CorpoDaSkin & (
 );
 
 export const SKINS_VIVAS: Readonly<Record<string, SkinViva>> = {
+  [KINGMACHINA]: { classe: 'tecnoartifice', altura: 1.16, veste: vesteKingMachina, arma: { modelo: 'pulso_kingmachina', grau: 3 }, manejo: MANEJO_KINGMACHINA },
   // No repouso curvado o crânio fica a 1,306 célula e o capuz do Ceifador a 1,468 na mesma escala.
   'necromante-vazio': { classe: 'necromante', altura: ALTURA_DO_CEIFADOR * 1.124, largura: .9, veste: corpoDoVazio, arma: null },
   // A altura já escala os três eixos. Compensamos em X e Z para crescerem 14% sobre a Guia de 1,15.

@@ -5,6 +5,7 @@ import { equipamento3d } from '../adornos';
 import { golpeDaAcao } from '../golpe-visual';
 import { existeArma3d, existeAtlas } from '../personagens-3d';
 import { estadoDoPersonagem, type EstadoPersonagem } from '../quadros-personagem';
+import { KINGMACHINA } from '../vivos/kingmachina';
 import { modeloVivoDe } from '../sprites';
 import type { Repertorio } from '../vfx/preparo-jogador';
 import type { Retorta3d } from '../vfx/ultimates/retorta3d';
@@ -62,7 +63,7 @@ export function prepararCombate(palco: Palco3d, vivos: Vivos3d, retorta: Retorta
       const camera = new THREE.OrthographicCamera(-2, 2, 2, -2, 0.1, 20);
       camera.position.set(0.5, 2, 5);
       camera.lookAt(0.5, 0.65, 0.5);
-      const pecas = r.habilidades.flatMap((h) => ctx.conteudo.artifice.porSkill.get(h.id) ?? []), obras = classe === 'tecnoartifice' ? modelosDe(pecas, ultimateDe(ctx, e)?.id) : [];
+      const pecas = r.habilidades.flatMap((h) => ctx.conteudo.artifice.porSkill.get(h.id) ?? []), obras = classe === 'tecnoartifice' ? modelosDe(pecas, ultimateDe(ctx, e)?.id, vivo === 'skin:' + KINGMACHINA) : [];
       const recorte = renderer.getScissor(new THREE.Vector4());
       const ativo = renderer.getScissorTest();
       const tamanho = renderer.getSize(new THREE.Vector2());

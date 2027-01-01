@@ -8,6 +8,7 @@ import { assarAosPoucos, type Molde } from './assar';
 import type { ModeloDeMaquina } from './maquina';
 import { fazerObra } from './obras';
 import { fazerFundida, fazerPeca, temFundida, type Modo } from './pecas';
+import { acabamentos } from './kingmachina';
 import { amostras, type Modelo, type Pose } from './pose';
 
 export interface Assado { molde: Molde<Pose>; modelo: Modelo | ModeloDeMaquina }
@@ -17,10 +18,15 @@ export const idDaPeca = (p: Peca, modo: Modo): string => `${p}:${modo}`;
 export const emOrdem = (a: Peca, b: Peca): readonly [Peca, Peca] => (PECAS.indexOf(a) <= PECAS.indexOf(b) ? [a, b] : [b, a]);
 export const idDaFundida = (a: Peca, b: Peca, modo: Modo): string | null => { const [x, y] = emOrdem(a, b); return temFundida(x, y) ? `${x}+${y}:${modo}` : null; };
 
+const PREFIXO = 'king:';
+export const variante = (id: string, king: boolean): string => king && !id.startsWith('ult_') ? PREFIXO + id : id;
+
 function fazer(id: string): Modelo | null {
   if (id.startsWith('ult_')) return fazerObra(id);
-  const [peca, modo] = id.split(':') as [string, Modo], [a, b] = peca.split('+') as [Peca, Peca | undefined];
-  return b ? fazerFundida(a, b, modo) : fazerPeca(a, modo);
+  const king = id.startsWith(PREFIXO);
+  const [peca, modo] = (king ? id.slice(PREFIXO.length) : id).split(':') as [string, Modo], [a, b] = peca.split('+') as [Peca, Peca | undefined];
+  const modelo = b ? fazerFundida(a, b, modo, king) : fazerPeca(a, modo, king);
+  return modelo && king ? acabamentos(modelo, peca, modo) : modelo;
 }
 
 export class Forno {

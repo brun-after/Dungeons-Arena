@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import type { EntidadeId } from '../../../core/comandos';
 import type { ContextoSimulacao } from '../../../core/contexto';
-import type { EstadoJogo } from '../../../core/estado';
+import { KINGMACHINA } from '../../vivos/kingmachina';
+import { buscarEntidade, type EstadoJogo } from '../../../core/estado';
 import { msDe } from '../../../core/tempo';
 import type { PecaMontada } from '../../../combat/artifice/tipos';
 import type { Peca } from '../../../combat/artifice/dados';
@@ -16,7 +17,7 @@ import { CELULA_PX } from '../../camera-calculo';
 import type { Ator } from '../../vivos/elenco-vivo';
 import { COS_ELEVACAO } from '../escala';
 import { Copia } from './copia';
-import { emOrdem, forno, idDaFundida, idDaPeca } from './forno';
+import { emOrdem, forno, idDaFundida, idDaPeca, variante } from './forno';
 import type { Assento, ModeloDeMaquina } from './maquina';
 import { parDaObra } from './obras';
 import type { Modo } from './pecas';
@@ -66,10 +67,12 @@ export class Tecnomagia3d {
   private quente: Copia | null = null;
   private readonly v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as const;
   private readonly q = new THREE.Quaternion();
+  private readonly retraidos: THREE.Object3D[] = [];
   private readonly m4 = new THREE.Matrix4();
   private readonly tinta = new THREE.Color();
 
-  constructor(private readonly cena: THREE.Scene, private readonly camera: THREE.Camera, private readonly altura: (x: number, y: number) => number) {
+  constructor(private readonly cena: THREE.Scene, private readonly camera: THREE.Camera, private readonly altura: (x: number, y: number) => number,
+    private readonly atorVisivel?: (id: EntidadeId) => Ator | undefined) {
     const g = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true);
     g.rotateX(Math.PI / 2);
     g.translate(0, 0, 0.5);
@@ -98,8 +101,8 @@ export class Tecnomagia3d {
   }
 
   /** O que um Artífice pode mostrar a qualquer momento, assado quando houver folga. */
-  conhecer(pecas: readonly Peca[], obra?: string): void {
-    const ids = modelosDe(pecas, obra).filter((id) => !this.conhecidos.has(id));
+  conhecer(pecas: readonly Peca[], obra?: string, king = false): void {
+    const ids = modelosDe(pecas, obra, king).filter((id) => !this.conhecidos.has(id));
     if (!ids.length) return;
     for (const id of ids) this.conhecidos.add(id);
     this.aquecer.push(...ids);
@@ -157,11 +160,12 @@ export class Tecnomagia3d {
     this.vistos.clear();
     this.topos.clear();
     this.vestes.clear();
+    this.restaurarBracos();
     const cheias = this.copias.size <= POSE_CHEIA;
     for (const p of this.pedidos) {
       const t = p.e.tecno;
       if (t?.maquina) this.maquina(p, cheias);
-      else if (t?.pecas) this.pecas(p, t.pecas, cheias);
+      else if (t?.pecas) this.pecas(p, t.pecas, cheias, estado);
     }
     this.pedidos = [];
     if (this.fios.count > 0) {
@@ -249,28 +253,37 @@ export class Tecnomagia3d {
   }
 
   // ---------- as peças ----------
-  private pecas({ e, l, ator }: Pedido, pecas: readonly PecaMontada[], cheias: boolean): void {
+  private pecas({ e, l, ator }: Pedido, pecas: readonly PecaMontada[], cheias: boolean, estado: EstadoJogo | null): void {
     const modo: Modo = e.invocacao?.tecno === 'peca' ? 'plantado' : 'vestido', [p0, p1] = pecas;
     if (!p0 || (modo === 'vestido' && !ator)) return;
     const vida = pecas.reduce((s, p) => s + p.integridade, 0) / Math.max(1, pecas.reduce((s, p) => s + p.max, 0)), viva = modo === 'plantado' ? e.hp / Math.max(1, e.hpMax) : vida;
     const [a, b] = p1 ? emOrdem(p0.peca, p1.peca) : [p0.peca, p0.peca], runaDe = (q: Peca) => pecas.find((p) => p.peca === q)?.runa ?? p0.runa;
     // Quem está perto já vê as peças: a máquina delas fica pronta antes de ser conjurada.
+    const dono = p0.donoId === e.id ? e : estado && buscarEntidade(estado, p0.donoId);
+    const origem = p0.donoId === e.id ? ator : this.atorVisivel?.(p0.donoId);
+    const base = origem?.base;
+    const king = dono?.aparencia?.skin === KINGMACHINA || base?.nome === 'skin:' + KINGMACHINA;
     const par = p1 ? `ult_ob_${a}_${b}` : a;
-    if (!l.local && !this.conhecidos.has(par)) {
-      this.conhecer(p1 ? [a, b] : [a], p1 && par);
-      this.conhecidos.add(par);
+    const grupo = king ? 'king:' + par : par;
+    if (!l.local && !this.conhecidos.has(grupo)) {
+      this.conhecer(p1 ? [a, b] : [a], p1 && par, king);
+      this.conhecidos.add(grupo);
     }
     const fundida = p1 ? idDaFundida(a, b, modo) : null, lista = fundida ? [{ id: fundida, nome: `${a}+${b}`, desde: Math.max(p0.desdeTick, p1?.desdeTick ?? 0) }] : pecas.map((p) => ({ id: idDaPeca(p.peca, modo), nome: p.peca, desde: p.desdeTick }));
     const selos: { v: THREE.Vector3; cor: number }[] = [];
     lista.forEach((q, i) => {
-      const chave = `p|${p0.donoId}|${q.nome}`, c = this.copia(chave, q.id);
+      const chave = `p|${p0.donoId}|${q.nome}`, c = this.copia(chave, variante(q.id, king));
       this.vistos.add(chave);
       if (!c) return;
       if (modo === 'plantado') this.plantada(c, e, l, i, lista.length);
-      else if (ator) this.vestida(c, e, l, ator, i);
+      else if (ator) this.vestida(c, e, l, ator, king && c.assado.modelo.onde === 'braco' ? 0 : i, king);
       const so = pecas[i]?.peca ?? a;
       c.u.runas.value.set(casaDaRuna(a), casaDaRuna(b));
       this.cores(c, l, fundida ? runaDe(a) : runaDe(so), fundida ? runaDe(b) : runaDe(so), viva);
+      if (king) {
+        if (runaDe(fundida ? a : so) === 'psiquico') c.u.corA.value.setHex(0xff388d);
+        if (runaDe(fundida ? b : so) === 'psiquico') c.u.corB.value.setHex(0xff388d);
+      }
       c.raiz.visible = l.visivel;
       // A runa fica abaixo do nome e das barras: vestida, a altura conta a partir do ponto do corpo onde a peça está.
       const alto = c.assado.modelo.alto + (modo === 'vestido' ? c.raiz.position.y - (ator?.raiz.position.y ?? 0) : 0);
@@ -278,9 +291,25 @@ export class Tecnomagia3d {
       if (!l.visivel) return;
       if (modo === 'vestido') this.vestiu(e.id, c);
       const monta = msDe(l.tick - q.desde) / 1000;
+      if (king && modo === 'vestido' && ator && monta >= .35 && (q.nome === 'braco' || q.nome === 'canhao+braco')) {
+        for (const parte of ator.doCorpo) {
+          if (parte.visible && parte.name === 'braco-kingmachina') {
+            parte.visible = false;
+            this.retraidos.push(parte);
+          }
+        }
+      }
       if (this.vez(c, l, cheias) || monta < 1) {
         c.posar(l.agoraMs, this.camera);
-        c.escrever(monta < 1 ? monta : undefined, l.agoraMs);
+        let mao: THREE.Vector3 | undefined;
+        if (king && monta < 1 && origem?.raiz.visible) {
+          mao = origem.esqueleto.getBoneByName('hand_r')?.getWorldPosition(new THREE.Vector3());
+          if (mao) {
+            if (monta < .62) this.fio(mao,c.raiz.localToWorld(c.assado.modelo.boca.clone()),0xff479a,l.agoraMs);
+            c.raiz.worldToLocal(mao);
+          }
+        }
+        c.escrever(monta < 1 ? monta : undefined, l.agoraMs, mao);
       }
       if (lista.length > 1) selos.push({ v: c.raiz.localToWorld(c.assado.modelo.boca.clone()), cor: c.u.corA.value.getHex() });
     });
@@ -295,7 +324,7 @@ export class Tecnomagia3d {
     // Recém-plantado, o rumo já vem pronto; depois, a torre vira aos poucos para o alvo.
     c.por(l.x + 0.5 + Math.cos(giro) * lado, this.chao(l), l.y + 0.5 - Math.sin(giro) * lado, giro, l.agoraMs);
   }
-  private vestida(c: Copia, e: Entidade, l: LugarDaTecnomagia, ator: Ator, i: number): void {
+  private vestida(c: Copia, e: Entidade, l: LugarDaTecnomagia, ator: Ator, i: number, king: boolean): void {
     const ac = e.acao, chao = ator.raiz.position, { onde } = c.assado.modelo, golpe = ac?.habilidadeId ?? '';
     if (ac) c.armar(ac.acaoId, golpe.endsWith('chao') || golpe.endsWith('estaca') ? 2 : 1, (l.tick - ac.inicioTick) / Math.max(1, ac.lancamentoTick - ac.inicioTick), 3, 420);
     else c.soltar(l.agoraMs);
@@ -308,7 +337,15 @@ export class Tecnomagia3d {
     ator.raiz.updateMatrixWorld(true);
     const osso = (n: string, v: THREE.Vector3) => ator.esqueleto.getBoneByName(n)?.getWorldPosition(v) ?? v.copy(chao);
     const [p, r, s] = this.v, giro = c.raiz.quaternion;
-    if (onde === 'braco') {
+    if (onde === 'olho') {
+      const cabeca = ator.esqueleto.getBoneByName('Head');
+      if (cabeca) {
+        const inv = ator.esqueleto.boneInverses[ator.esqueleto.bones.indexOf(cabeca)];
+        if (inv) c.raiz.quaternion.setFromRotationMatrix(this.m4.extractRotation(this.m4.multiplyMatrices(cabeca.matrixWorld,inv)));
+      }
+      c.raiz.position.copy(osso('Head',p)).add(s.set(-.027,.057,.062).applyQuaternion(giro));
+    } else if (onde === 'braco') {
+      if (king) c.raiz.scale.setScalar(.76);
       const l2 = i > 0 ? 'l' : 'r';
       osso(`lowerarm_${l2}`, p);
       osso(`hand_${l2}`, r);
@@ -351,7 +388,13 @@ export class Tecnomagia3d {
     }
   }
   contagem(): number { return this.copias.size; }
+  private restaurarBracos(): void {
+    for (const parte of this.retraidos) parte.visible = true;
+    this.retraidos.length = 0;
+  }
+
   destruir(): void {
+    this.restaurarBracos();
     this.quente?.destruir();
     this.quente = null;
     for (const c of this.copias.values()) c.destruir();
@@ -368,10 +411,11 @@ const FRENTE = new THREE.Vector3(0, 0, 1);
 const ehVazia = (e: Entidade): boolean => e.invocacao?.tecno === 'maquina';
 
 /** Os modelos que estas peças (e a obra delas) podem pedir: vestidas, plantadas e encaixadas. */
-export function modelosDe(pecas: readonly Peca[], obra?: string): string[] {
+export function modelosDe(pecas: readonly Peca[], obra?: string, king = false): string[] {
   const l = pecas.flatMap((p) => [idDaPeca(p, 'vestido'), idDaPeca(p, 'plantado')]), [a, b] = pecas;
   if (a && b) for (const modo of ['vestido', 'plantado'] as const) { const f = idDaFundida(a, b, modo); if (f) l.push(f); }
-  return obra ? [...l, obra] : l;
+  const ids = king ? l.map(id => variante(id, true)) : l;
+  return obra ? [...ids, obra] : ids;
 }
 /** Tudo o que existe de tecnomagia no estado, para saber o que sumiu da vista e o que desabou. */
 function chavesVivas(estado: EstadoJogo | null): Set<string> {

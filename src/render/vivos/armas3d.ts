@@ -412,6 +412,18 @@ const CONSTRUTORES: Readonly<Record<string, Construtor>> = {
   cajado_orango: cajadoDoOrango,
   arco_glacial: arcoGlacial,
   palco_do_magico: palcoDoMagico,
+  pulso_kingmachina: (k) => {
+    const pulso = new THREE.Group();
+    pulso.name = 'pulso';
+    const luz = new THREE.MeshBasicMaterial({ color: 0xff57ad, transparent: true, opacity: .75, depthWrite: false });
+    for (const y of [.09, .14]) {
+      const aro = new THREE.Mesh(new THREE.TorusGeometry(y * .58, .006, 5, 24), luz);
+      aro.rotation.x = Math.PI / 2;
+      aro.position.y = y;
+      pulso.add(aro);
+    }
+    k.g.add(pulso);
+  },
   // --- As antigas (bipede.ts)
   espada: espadaDeGuerra,
   adaga: (k) => { espadaComum(k, 0.22, 0.05, 0.1); },

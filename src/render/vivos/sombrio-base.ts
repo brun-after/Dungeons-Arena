@@ -8,6 +8,8 @@ import * as THREE from 'three';
 import type { Etapas } from './montagem-em-fatias';
 
 export interface Ossos {
+  /** Cópia do rig da classe para os encaixes medidos na pose de referência do GLB. */
+  modelo?: THREE.Object3D;
   get(nome: string): THREE.Bone | undefined;
 }
 

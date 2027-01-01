@@ -130,7 +130,10 @@ export class Vivos3d implements PalcoDosVivos {
     this.astrais = new AnimaisAstrais(cena);
     this.passagens = new Passagens3d(cena, altura);
     this.bancadas = new MesasNoMundo(cena, altura, this.passagens);
-    this.artifice = new Tecnomagia3d(cena, camera, altura);
+    this.artifice = new Tecnomagia3d(cena, camera, altura, id => {
+      const a = this.atores.get(id);
+      return a && a.semPedido === 0 && a.ator.raiz.visible ? a.ator : undefined;
+    });
     this.vultos = new Vultos3d(cena);
     this.fila = new FilaDeProgramas(renderer, camera, cena);
     this.elenco = new ElencoVivo(renderer, cena, camera, undefined, {

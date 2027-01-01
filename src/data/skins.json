@@ -1,6 +1,14 @@
 {
   "skins": [
     {
+      "id": "tecnoartifice-kingmachina",
+      "classe": "tecnoartifice",
+      "classeNome": "Artífice",
+      "nome": "KingMachina",
+      "descricao": "Sob a viseira holográfica, um olho de cristal guia a forja. O braço de titânio vira um canhão ou projeta as peças de aço e bronze que se montam no chão.",
+      "codigo": "oz11cyq0dz"
+    },
+    {
       "id": "necromante-ceifador",
       "classe": "necromante",
       "classeNome": "Necromante",
