@@ -13,7 +13,9 @@ import { CLASSES } from '../../src/render/vivos/classes-vivas';
 import { SKINS_VIVAS } from '../../src/render/vivos/skins-vivas';
 import { CorrentesDoVazio } from '../../src/render/vivos/vazio/correntes';
 import { atlasDe } from '../../src/render/personagens-3d';
-import { cinzasDoPasso, noCaixao, VAZIO, type Cinzas } from '../../src/render/skin-vazio';
+import { poseDoBebedor } from '../../src/render/vivos/vazio/pose';
+import { deslocarDesfoque, quadroDoDesfoque, type Desfoque } from '../../src/render/desfoque-vazio';
+import { noCaixao, VAZIO } from '../../src/render/skin-vazio';
 import { contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 function cena() {
@@ -88,25 +90,39 @@ describe('Vazio', () => {
     expect(p.manejo).toBeUndefined();
   });
 
-  it('emite cinzas só ao andar, sem unir teleportes nem deixar resíduos depois da troca', () => {
-    const m: { raiz: Container; cinzas?: Cinzas } = { raiz: new Container() };
+  it('mantém cada pose do Bebedor até a troca de quadro, inclusive na garra em movimento', () => {
+    for (const [estado, n, ms] of [['andar',8,95], ['parado',4,220], ['conjurar',6,110], ['andarConjurar',6,110]] as const) {
+      expect(atlasDe('bebedor')?.estados[estado]?.n).toBe(n);
+      for (let i=0; i<n; i++) for (const t of [0, .5, .999]) {
+        expect(poseDoBebedor({ estado, tempoMs:(i+t)*ms, fracao:0 })).toEqual({ passo:i/n, clipe:i/n });
+      }
+      expect(poseDoBebedor({ estado, tempoMs:n*ms, fracao:0 })?.clipe).toBe(0);
+    }
+    expect(poseDoBebedor({ estado:'andarGolpe', tempoMs:43, fracao:.99 })).toEqual({ passo:5/6, clipe:1 });
+    expect(poseDoBebedor({ estado:'morte', tempoMs:561, fracao:0 })?.clipe).toBe(1);
+    expect(pedidoVivo('n','skin:'+VAZIO,null,null,'andar',110,0,.9).angulo).toBe(Math.PI/4);
+  });
+
+  it('usa só um desfoque de até 2,5 px atrás da pose, sem unir teleportes ou deixar resíduos', () => {
+    const m: { raiz: Container; desfoque?: Desfoque } = { raiz: new Container() };
     m.raiz.addChild(new Container());
-    const andar = (x: number, ms: number) => { cinzasDoPasso(m, true, { x, y: 1 }, ms, false); };
+    const andar = (x: number, ms: number) => { deslocarDesfoque(m, true, { x, y: 1 }, ms); };
     andar(0, 0);
     andar(0, 100);
     andar(160, 150);
-    expect(m.cinzas?.flocos).toHaveLength(0);
-    expect(m.cinzas?.trevas).toHaveLength(0);
+    expect(m.desfoque?.imagem.x).toBe(0);
     andar(165, 210);
-    expect(m.cinzas?.flocos.length).toBeGreaterThan(0);
-    expect(m.cinzas?.trevas).toHaveLength(3);
-    expect(m.cinzas?.trevas.every(t => t.x < 165)).toBe(true);
-    andar(165, 420);
-    expect(m.cinzas?.trevas).toHaveLength(0);
-    expect(m.cinzas?.flocos.length).toBeGreaterThan(0);
-    andar(165, 1200);
-    expect(m.cinzas?.flocos).toHaveLength(0);
-    cinzasDoPasso(m, false, { x: 165, y: 1 }, 1300, false);
+    expect(m.desfoque?.imagem.x).toBe(-2.5);
+    andar(163, 230);
+    expect(m.desfoque?.imagem.x).toBe(2.5);
+    andar(163, 320);
+    expect(m.desfoque?.imagem.x).toBe(0);
+    expect(m.raiz.children).toHaveLength(2);
+    expect(quadroDoDesfoque('andar', 190, 0, 0)).toBe(2);
+    expect(quadroDoDesfoque('andarGolpe', 190, .99, 0)).toBe(13);
+    expect(quadroDoDesfoque('andarConjurar', 110, 0, Math.PI/4)).toBe(35);
+    expect(quadroDoDesfoque('parado', 0, 0, 0)).toBe(-1);
+    deslocarDesfoque(m, false, { x: 163, y: 1 }, 330);
     expect(m.raiz.children).toHaveLength(1);
   });
 

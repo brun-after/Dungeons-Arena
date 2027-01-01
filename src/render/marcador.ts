@@ -15,7 +15,7 @@ export interface Marcador extends RelogioDaRetorta {
   anterior?: Entidade;
   materia?: Graphics;
   caixao?: Graphics;
-  cinzas?: import('./skin-vazio').Cinzas;
+  desfoque?: import('./desfoque-vazio').Desfoque;
   raiz: Container;
   corpo: Container;
   formaEspectral: FormaEspectral;
