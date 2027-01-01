@@ -129,14 +129,19 @@ export function vesteKingMachina(ossos: Ossos): PecaSombria {
     const a = (i-9)*.15, z = Math.cos(a);
     return V(.098*Math.sin(a),1.759+.029*k+.021*z,.110*z-.009);
   })),holo,fio);
-  prender('Head',visor,oval(rosa,-.034,1.702,.093,.007,.005,.003),
-    oval(fio,-.034,1.703,.096,.003,.0027,.001));
+  prender('Head',visor,oval(rosa,-.034,1.702,.094,.006,.006,.004),
+    oval(fio,-.034,1.703,.098,.0025,.0025,.001));
+  const cristal = new THREE.Mesh(new THREE.OctahedronGeometry(.022),rosa);
+  cristal.position.set(0,1.443,.181);
+  cristal.scale.set(.88,1.78,.56);
+  cristal.rotation.x=-.42;
+  prender('spine_03',cristal);
   // Materiais próprios permitem recolher as duas projeções com o Colosso.
   const vidroDoBraco = holo.clone(), bordaDoBraco = fio.clone();
   vidroDoBraco.name = bordaDoBraco.name = 'braco-kingmachina';
   const ombreira = projetor([0,.34,.68,1].map(k => Array.from({length:11},(_,i) => {
     const t = (i-5)/5;
-    return V(-.158-.183*k+.015*t*t,1.604+.023*k-.108*k*k-.041*t*t,
+    return V(-.167-.181*k+.015*t*t,1.637+.023*k-.088*k*k-.038*t*t,
       -.056+t*(.078+.036*Math.sin(k*Math.PI)));
   })),vidroDoBraco,bordaDoBraco);
   prender('clavicle_r',ombreira);
@@ -147,9 +152,9 @@ export function vesteKingMachina(ossos: Ossos): PecaSombria {
     caixa(.011,.047,.01,rosa,-.068,.949,.197),
     caixa(.076,.045,.048,junta,-.123,.983,.17),caixa(.015,.042,.007,grafite,-.123,.967,.198),
     caixa(.046,.009,.009,grafite,.008,.995,.192),
-    curvar(placa(grafite,[[-.215,.627],[.043,.753],[.038,.766],[-.213,.644]],.184,.002,.001), (x,y)=>-1.4*x*x+(.96-y)*.19),
-    curvar(placa(vinho,[[.042,.954],[.19,.95],[.241,.645],[.054,.724]],.153,.01),(x,y)=>-1.12*x*x+(.96-y)*.24),
-    curvar(placa(pano,[[-.185,.955],[.074,.953],[.047,.746],[-.217,.618]],.167,.01),(x,y)=>-1.4*x*x+(.96-y)*.19),
+    curvar(placa(grafite,[[-.215,.627],[.043,.753],[.038,.766],[-.213,.644]],.192,.002,.001), (x,y)=>-1.4*x*x+(.96-y)*.19),
+    curvar(placa(vinho,[[.053,.945],[.19,.945],[.241,.645],[.065,.724]],.155,.01),(x,y)=>-1.04*x*x+(.96-y)*.26),
+    curvar(placa(pano,[[-.185,.955],[.085,.953],[.047,.746],[-.217,.618]],.175,.01),(x,y)=>-1.4*x*x+(.96-y)*.19),
     curvar(placa(pano,[[-.18,.969],[.18,.969],[.198,.659],[-.155,.735]],-.172,.009),(x,y)=>1.95*x*x-(.96-y)*.105),
     curvar(placa(vinho,[[-.184,.957],[-.113,.963],[-.09,.696],[-.193,.668]],-.182,.009),(x,y)=>1.95*x*x-(.96-y)*.105));
   // A manga esquerda segue o braço humano na pose T.
@@ -161,8 +166,8 @@ export function vesteKingMachina(ossos: Ossos): PecaSombria {
   }
   prender('upperarm_l',oval(vinho,.198,1.451,-.062,.099,.099,.106),braco(1,vinho,[[.12,.064,.069],[.196,.092,.102],[.31,.081,.079],[.426,.066,.068],[.44,.082,.086],[.48,.074,.075],[.49,.06,.058]]));
   prender('lowerarm_l',oval(vinho,.452,1.455,-.068,.066,.078,.075));
-  const emissor = projetor([0,1].map(k => [V(-.522,1.456+k*.014,.022),
-    V(-.542,1.447+k*.032,.021),V(-.608,1.454+k*.018,.007),V(-.623,1.458+k*.01,.002)]),
+  const emissor = projetor([0,1].map(k => [V(-.522,1.456+k*.014,.031),
+    V(-.542,1.447+k*.032,.029),V(-.608,1.454+k*.018,.012),V(-.623,1.458+k*.01,.008)]),
     vidroDoBraco,bordaDoBraco);
   prender('lowerarm_r',emissor);
   return {extras, esconder:'Peasant_(Arms_1|Body|Feet|Legs)'};

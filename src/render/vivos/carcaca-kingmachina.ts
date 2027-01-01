@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { polir } from '../metal-kingmachina';
+import { Relevos } from './relevos-kingmachina';
 
 export const CARCACA = 'carcaca-kingmachina';
 const recolhidas = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
@@ -19,7 +20,7 @@ function em<T>(lista: readonly T[], i: number): T {
 
 type Peso = [string, string?, number?];
 type Perfil = [number, number, number, number, number, ...Peso];
-const prata = 0xe1e9f2, titanio = 0x9daabe, sombra = 0x515e74, fenda = 0x222b39;
+const prata = 0x424a58, titanio = 0x29313c, sombra = 0x232632, fenda = 0x0c0c17;
 
 // Uma superfície contínua na pose de referência do próprio GLB. As junções
 // reutilizam os vértices de contorno, inclusive quando os ossos giram.
@@ -49,13 +50,13 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
     });
   }
 
-  // Um vinco em V e dois relevos peitorais saem do mesmo metal do abdome.
+  // O chassi continua sob a blindagem externa na pose T.
   const tronco: Perfil[] = [
-    [938,175,130,-18,titanio,'pelvis'],[1012,146,121,-10,titanio,'pelvis','spine_01',.45],
+    [938,175,130,-18,titanio,'pelvis'],[1012,146,116,-10,titanio,'pelvis','spine_01',.45],
     [1080,143,130,-6,titanio,'spine_01'],[1130,147,124,-6,titanio,'spine_01','spine_02',.6],
     [1215,168,137,-5,titanio,'spine_02'],[1265,179,130,-5,titanio,'spine_02','spine_03',.5],
-    [1300,202,155,-4,prata,'spine_03'],[1340,211,168,-7,prata,'spine_03'],
-    [1390,219,153,-12,prata,'spine_03'],[1440,221,136,-20,prata,'spine_03'],
+    [1300,202,128,-4,prata,'spine_03'],[1340,211,138,-7,prata,'spine_03'],
+    [1390,219,133,-12,prata,'spine_03'],[1440,221,136,-20,prata,'spine_03'],
     [1486,203,112,-25,prata,'spine_03'],[1514,164,99,-30,titanio,'spine_03'],
     [1527,102,84,-32,sombra,'spine_03','neck_01',.65],[1546,76,76,-36,titanio,'neck_01'],
     [1587,70,73,-34,titanio,'neck_01','Head',.5],[1605,64,68,-30,sombra,'Head'],
@@ -66,7 +67,7 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
     const linha = anel(32,(s,c) => {
       const frente = Math.max(0,c), centro = Math.abs(s);
       const alto = y>=1265 && y<=1486;
-      const relevo = alto ? (30*Math.sin(centro*Math.PI*1.24)-12*frente**32)*frente : 0;
+      const relevo = alto ? (12*Math.sin(centro*Math.PI*1.24)-12*frente**32)*frente : 0;
       const vinco = y>=1265 && y<=1340 ? 32*(1-Math.abs(centro-.46)*2)*frente : 0;
       return vertice(rx*s,y-vinco,z+rz*c+relevo,alto && frente>.99 ? titanio : cor,peso);
     });
@@ -93,7 +94,8 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
     ];
     let ultima: Faixa = [];
     for (const [y,rx,rz,z,cor,...peso] of perfis) {
-      const linha = anel(24,(s,c) => vertice(91*lado+rx*s,y,z+rz*c+(y>=198 && y<=490?13*Math.max(0,c)**10:0),
+      const reducao = y>=490 && y<=612 ? .82 : y>610 ? .92 : y<124 ? .91 : .88;
+      const linha = anel(24,(s,c) => vertice(91*lado+rx*s*reducao,y,z+rz*c*reducao,
         y>=198 && y<=490 && Math.abs(s)>.88 ? titanio : cor,peso));
       if (ultima.length) unir(ultima,linha);
       else for (let j=2; j<24; j++) indices.push(em(linha,0),em(linha,j),em(linha,j-1));
@@ -121,7 +123,7 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
   ] as const;
   let anterior = em(corpo,corpo.length-1).slice(24,30).reverse();
   for (const [k,perfil] of rosto.entries()) {
-    const linha = perfil.map(([x,y,z],j) => vertice(-x,y,z,j>=4 ? titanio : k===7 || (k===6 && j===1) ? fenda : prata,['Head']));
+    const linha = perfil.map(([x,y,z],j) => vertice(-x,y,z-(k>=8 ? 4 : 0),j>=4 ? titanio : k===7 || (k===6 && j===1) ? fenda : 0x2b3039,['Head']));
     unir(anterior,linha,0,5);
     anterior = linha;
   }
@@ -129,7 +131,12 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
   // A abertura da cava tem 24 vértices, os mesmos do braço até a mão.
   const cava = [...em(corpo,7).slice(20,29), ...[8,9,10].map(i=>em(em(corpo,i),28)),
     ...em(corpo,11).slice(20,29).reverse(), ...[10,9,8].map(i=>em(em(corpo,i),20))];
+  const relevos = new Relevos(vertice,unir);
+  relevos.rosto();
+  relevos.tronco();
+  relevos.pernas();
   const corte = indices.length;
+  relevos.braco();
   const braco: Perfil[] = [
     [201,100,114,-56,prata,'upperarm_r','spine_03',.58],[235,117,121,-61,prata,'upperarm_r','spine_03',.86],
     [270,123,125,-64,prata,'upperarm_r'],[290,116,117,-64,prata,'upperarm_r'],
@@ -142,7 +149,8 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
   ];
   let punho = cava;
   for (const [x,ry,rz,z,cor,...peso] of braco) {
-    const linha = anel(24,(s,c) => vertice(-x,1455-ry*c,z+rz*s,cor,peso));
+    const raio = x<300 ? .82 : x>480 && x<661 ? .78 : .85;
+    const linha = anel(24,(s,c) => vertice(-x,1455-raio*ry*c,z+raio*rz*s,cor,peso));
     const alinhada = linha.map((_,j)=>em(linha,(j+20)%24));
     unir(punho,alinhada);
     punho = alinhada;
@@ -158,7 +166,8 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
     pontos.push(p.getX(i),p.getY(i),p.getZ(i));
     juntas.push(si.getX(i),si.getY(i),si.getZ(i),si.getW(i));
     pesos.push(sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i));
-    tinta.setHex(prata).toArray(tons,j*3);
+    const nome = pele.skeleton.bones[si.getX(i)]?.name;
+    tinta.setHex(nome === 'hand_r' ? 0x484f5b : sw.getX(i) > .87 ? 0xb2c0ca : 0x252d3a).toArray(tons,j*3);
     mapa.set(i,j);
     if (p.getX(i)>-.693) borda.push(j);
     return j;
@@ -178,7 +187,7 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
     return proximo;
   }));
 
-  const metal = polir(new THREE.MeshStandardMaterial({vertexColors:true,metalness:.77,roughness:.24,side:THREE.DoubleSide}));
+  const metal = polir(new THREE.MeshStandardMaterial({vertexColors:true,metalness:.76,roughness:.31,side:THREE.DoubleSide}));
   const malha = pele.clone(false);
   malha.name = CARCACA;
   malha.material = metal;
@@ -189,6 +198,7 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
   geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(pesos,4));
   geo.setIndex(indices);
   geo.computeVertexNormals();
+  relevos.suavizar(geo.getAttribute('normal') as THREE.BufferAttribute);
   malha.geometry = geo;
   const curta = new THREE.BufferGeometry();
   for (const [nome,atributo] of Object.entries(geo.attributes)) curta.setAttribute(nome,atributo);

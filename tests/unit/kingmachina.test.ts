@@ -29,12 +29,17 @@ it('prende a armadura ao rig publicado sem cortar a pele compartilhada do Artíf
   const [corpo] = scene.getObjectsByProperty('name', CARCACA) as THREE.SkinnedMesh[];
   if (!corpo) throw new Error('Carcaça ausente');
   const g = corpo.geometry;
+  // Mede a geometria de referência sem iluminação, textura ou shader.
+  const posicao = g.getAttribute('position');
+  const limite = new THREE.Box3().setFromBufferAttribute(posicao as THREE.BufferAttribute);
+  expect(limite.max.z).toBeGreaterThan(.20);
   const indices = g.getAttribute('skinIndex'), pesos = g.getAttribute('skinWeight');
   const juntas = new Set<string>();
   for (let i = 0; i < indices.count; i++) {
     const osso = corpo.skeleton.bones[indices.getX(i)];
     if (osso) juntas.add(osso.name);
-    expect(pesos.getX(i)+pesos.getY(i)+pesos.getZ(i)+pesos.getW(i)).toBeCloseTo(1, 3);
+    const soma = pesos.getX(i)+pesos.getY(i)+pesos.getZ(i)+pesos.getW(i);
+    if (!Number.isFinite(soma) || Math.abs(soma-1)>.0005) throw new Error(`Pesos inválidos no vértice ${i}`);
   }
   for (const nome of ['Head', 'spine_03', 'upperarm_r', 'lowerarm_r', 'hand_r', 'index_01_r', 'calf_l']) {
     expect(juntas).toContain(nome);
