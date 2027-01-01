@@ -17,23 +17,15 @@ export function desenharBarras(largura: number, m: Marcador, e: Entidade, tickVi
   const imune = imuneNaTroca(e, tickVisual);
   const vinculo = protegidoPorObjetivos(e) ? 0xd3a0ff : e.criatura?.vinculo ? 0xffcb64 : 0;
   const fracaoMana = proprio ? e.mana / Math.max(1, e.manaMax) : 0;
-  // 27/12/2026 (D-257): a altura é do gráfico, não do traço, e o desenho só muda com os números (conjurando, todo quadro).
+  // 27/12/2026 (D-257): a altura é do gráfico, não do traço, e o desenho só muda com os números.
   m.barras.y = m.topo - 8;
-  const chave = e.morto ? 'morto' : e.acao ? '' : `${largura}|${proprio ? 1 : 0}|${mostrarVida ? fracaoHp : '-'}|${fracaoMana}|${placas}|${restantes}|${fracaoPlaca}|${imune ? 1 : 0}|${vinculo}`;
-  if (chave && chave === m.barrasDesenhadas) return;
+  const chave = e.morto ? 'morto' : `${largura}|${proprio ? 1 : 0}|${mostrarVida ? fracaoHp : '-'}|${fracaoMana}|${placas}|${restantes}|${fracaoPlaca}|${imune ? 1 : 0}|${vinculo}`;
+  if (chave === m.barrasDesenhadas) return;
   m.barrasDesenhadas = chave;
   const g = m.barras.clear();
   if (e.morto) return;
   const x = -largura / 2;
   let y = restantes ? -4 : 0;
-
-  // Barra de conjuração: a telegrafia que dá ao oponente a chance de reagir (§1.3, §2.15).
-  if (e.acao) {
-    const total = Math.max(1, e.acao.lancamentoTick - e.acao.inicioTick);
-    const fracao = Math.min(1, Math.max(0, (tickVisual - e.acao.inicioTick) / total));
-    g.rect(x - 1, y - 9, largura + 2, 7).fill({ color: 0x000000, alpha: 0.75 });
-    g.rect(x, y - 8, largura * fracao, 5).fill(proprio ? 0x5dade2 : 0xff7b54);
-  }
 
   if (!mostrarVida) return;
   // Fileira independente acima da vida. Só o último bloco aceso recebe o golpe.

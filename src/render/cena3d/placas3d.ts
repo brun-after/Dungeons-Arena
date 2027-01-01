@@ -15,6 +15,7 @@ const LIMITE_PIXELS = 6 * 1024 * 1024;
 const PARA_A_CAMERA = 0.35;
 
 export interface PedidoDaPlaca {
+  trevas?: boolean;
   textura: Texture;
   ancoraX: number;
   ancoraY: number;
@@ -48,7 +49,8 @@ function imagemDe(t: Texture): CanvasImageSource | null {
 
 export class Placas3d {
   private readonly placas = new Map<string, Placa>();
-  private readonly recortes = new Map<Texture, Recorte>();
+  private readonly recortes = new Map<Texture | symbol, Recorte>();
+  private readonly contornos = new WeakMap<Texture, symbol>();
   private pixels = 0;
   private quadro = 0;
   private readonly geometria = new THREE.PlaneGeometry(1, 1);
@@ -64,14 +66,21 @@ export class Placas3d {
     private readonly altura: (x: number, y: number) => number,
   ) {}
 
-  private mapaDoQuadro(t: Texture): THREE.CanvasTexture | null {
+  private mapaDoQuadro(t: Texture, trevas = false): THREE.CanvasTexture | null {
     // O catálogo devolve a mesma Texture para a espécie, direção e coluna da animação.
-    const pronto = this.recortes.get(t);
+    // A mesma pose pode aparecer com e sem contorno no mesmo quadro.
+    let chave: Texture | symbol = t;
+    if (trevas) {
+      const contorno = this.contornos.get(t);
+      chave = contorno ?? Symbol();
+      if (!contorno) this.contornos.set(t, chave);
+    }
+    const pronto = this.recortes.get(chave);
     if (pronto) {
       if (pronto.ultimoUso !== this.quadro) {
         pronto.ultimoUso = this.quadro;
-        this.recortes.delete(t);
-        this.recortes.set(t, pronto);
+        this.recortes.delete(chave);
+        this.recortes.set(chave, pronto);
       }
       return pronto.mapa;
     }
@@ -86,10 +95,29 @@ export class Placas3d {
     // Um canvas na CPU evita que o Chrome suba o atlas inteiro para fazer o recorte.
     const g = canvas.getContext('2d', { willReadFrequently: true });
     if (!g || !w || !h) return null;
+    if (trevas) {
+      // Dilata o alfa uma vez por recorte. A tinta nunca altera o atlas nem a placa de outro jogador.
+      const camada = document.createElement('canvas');
+      camada.width = w;
+      camada.height = h;
+      const tinta = camada.getContext('2d', { willReadFrequently: true });
+      if (tinta) for (const [raio, cor] of [[0.04, '#763ac1'], [0.026, '#160922']] as const) {
+        tinta.globalCompositeOperation = 'source-over';
+        tinta.clearRect(0, 0, w, h);
+        for (let i = 0; i < 12; i++) {
+          const a = i * Math.PI / 6;
+          tinta.drawImage(imagem, x * r, y * r, w, h, Math.cos(a) * h * raio, Math.sin(a) * h * raio, w, h);
+        }
+        tinta.globalCompositeOperation = 'source-in';
+        tinta.fillStyle = cor;
+        tinta.fillRect(0, 0, w, h);
+        g.drawImage(camada, 0, 0);
+      }
+    }
     g.drawImage(imagem, x * r, y * r, w, h, 0, 0, w, h);
     const mapa = new THREE.CanvasTexture(canvas);
     mapa.colorSpace = THREE.SRGBColorSpace;
-    this.recortes.set(t, { mapa, pixels: w * h, ultimoUso: this.quadro });
+    this.recortes.set(chave, { mapa, pixels: w * h, ultimoUso: this.quadro });
     this.pixels += w * h;
     return mapa;
   }
@@ -103,7 +131,7 @@ export class Placas3d {
 
   /** Põe a criatura na cena 3D; false quando não dá (a imagem ainda não é legível): o Pixi continua desenhando. */
   pedir(id: string, p: PedidoDaPlaca): boolean {
-    const mapa = this.mapaDoQuadro(p.textura);
+    const mapa = this.mapaDoQuadro(p.textura, p.trevas);
     if (!mapa) return false;
     let placa = this.placas.get(id);
     if (!placa) {

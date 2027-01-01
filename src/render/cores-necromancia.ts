@@ -1,5 +1,7 @@
 // 02/11/2026: identidade das invocações, sem alterar relações de combate ou cores das barras.
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
+import { mesmoGrupo, podeAjudar, podeFerir } from '../modos/relacao';
+import type { ModoDeJogo } from '../modos/modo';
 import type { Entidade } from '../entities/entidade';
 
 /**
@@ -8,6 +10,15 @@ import type { Entidade } from '../entities/entidade';
  */
 export const TOM_DOS_MORTOS = 0xff332b;
 export const TOM_DO_OSSUARIO = 0x37333d;
+
+/** A cor do contorno é local. Em zona PvP, compartilhar equipe não basta. */
+export function veTrevas(local: Entidade | undefined, e: Entidade, estado: EstadoJogo, modo: ModoDeJogo): boolean {
+  const inv = e.invocacao;
+  if (!local || !inv?.necromancia || inv.exercitoBoss || e.morto) return false;
+  if (local.id === inv.donoId) return true;
+  const dono = buscarEntidade(estado, inv.donoId) ?? e;
+  return mesmoGrupo(local, dono) || (podeAjudar(local, dono, modo) && !podeFerir(local, dono, modo));
+}
 
 export function tintaDaInvocacao(e: Entidade, estado: EstadoJogo, doPreset?: string): number | null {
   const inv = e.invocacao;

@@ -28,7 +28,7 @@ export type Comando =
   | { t: 'ataqueBasico'; alvo?: EntidadeId | Celula }
   // Ajuste de 15/10/2026 (D-065): `travar` (padrão true com alvo): a escolha manual trava; false destrava.
   // Marco 60 (D-215): `circulo` escolhe um círculo do Alquimista como alvo (o `alvo` fica null).
-  | { t: 'selecionarAlvo'; alvo: EntidadeId | null; travar?: boolean; circulo?: number }
+  | { t: 'selecionarAlvo'; alvo: EntidadeId | null; travar?: boolean; circulo?: number; proximo?: true }
   | { t: 'usarItem'; invId: string; alvo?: string | Celula; estudar?: true }
   | { t: 'criarPortais'; qtd: number }
   | { t: 'prepararPocao'; itemId: string; qtd?: number; mistura?: string[] }

@@ -72,6 +72,7 @@ export interface LugarDoVivo {
 
 /** 12/12/2026: o que a cena 2D pintava por cima do corpo (a tinta das invocações e da afinidade, a transparência). */
 export interface AparenciaDoVivo {
+  trevas?: boolean;
   tinta: number;
   alfa: number;
   /** Marco 62 (13/12/2026, D-225): a transformação elemental do Mago (cena3d/transformacao3d.ts); null: nenhuma. */

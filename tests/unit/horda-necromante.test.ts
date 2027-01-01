@@ -266,7 +266,7 @@ describe('Comando da horda', () => {
     expect(eventos).toContainEqual(expect.objectContaining({ t: 'acaoIniciada', atorId: morto.id, habilidadeId: morto.ataqueBasico }));
     for (let i = 0; i < 120; i++) passo();
     expect(inv.ataquesRestantes).toBe(antes - 1);
-    passo({ t: 'possuir', alvo: servo.id });
+    passo({ t: 'possuir', alvo: servo.id }, { t: 'selecionarAlvo', alvo: alvo.id });
     expect(j.posseId).toBe(servo.id);
     expect(morto.ia?.modo).toBe('perseguindo');
     for (let i = 0; i < 180; i++) passo();
@@ -547,6 +547,7 @@ describe('Magias e poder dos mortos', () => {
     inv.modo = 'caster';
     const alvo = inimigo(8, 4);
     inv.exercito = 10;
+    j.alvoSelecionado = alvo.id;
     processarIa(estado, ctx, eventos);
     const acao = obter(morto.acao);
     expect(acao.habilidadeId).toBe('projetil_fogo');
@@ -573,9 +574,10 @@ describe('Magias e poder dos mortos', () => {
   });
 
   it('mira a área da magia original, limita a três alvos e gasta um ataque', () => {
-    const { ctx, estado, eventos, morto, inv, inimigo } = cena('piromante_profano');
+    const { ctx, estado, eventos, j, morto, inv, inimigo } = cena('piromante_profano');
     inv.modo = 'caster';
-    for (const y of [4, 5, 6]) for (const x of [7, 8]) inimigo(x, y);
+    j.alvoSelecionado = inimigo(7, 5).id;
+    for (const y of [4, 5, 6]) for (const x of [7, 8]) if (x !== 7 || y !== 5) inimigo(x, y);
     processarIa(estado, ctx, eventos);
     const acao = obter(morto.acao);
     expect(acao.habilidadeId).toBe('bola_de_fogo');
@@ -616,9 +618,9 @@ describe('Magias e poder dos mortos', () => {
   });
 
   it('durante a recarga de uma técnica lenta o Caster intercala Toque funesto', () => {
-    const { ctx, estado, eventos, morto, inv, inimigo } = cena('orc');
+    const { ctx, estado, eventos, j, morto, inv, inimigo } = cena('orc');
     inv.modo = 'caster';
-    inimigo(5, 4);
+    j.alvoSelecionado = inimigo(5, 4).id;
     processarIa(estado, ctx, eventos);
     expect(morto.acao?.habilidadeId).toBe('golpe_atordoante');
     estado.tick = obter(morto.acao).lancamentoTick;
@@ -634,7 +636,7 @@ describe('Magias e poder dos mortos', () => {
     expect(magiasDaHorda(ctx, morto, j)).toEqual(['toque_funesto']);
     expect(habilidadeDoAtor(ctx, morto, 'toque_funesto')?.daHorda).toBe(true);
     inv.modo = 'front';
-    inimigo(5, 4);
+    j.alvoSelecionado = inimigo(5, 4).id;
     processarIa(estado, ctx, eventos);
     expect(morto.acao?.habilidadeId).toBe(morto.ataqueBasico);
   });
@@ -740,9 +742,9 @@ describe('Ordens táticas da horda', () => {
   });
 
   it('uma interrupção por preparo, sem recuperar o bônus da magia atingida', () => {
-    const {estado,ctx,eventos,morto,inv,inimigo} = cena();
+    const {estado,ctx,eventos,morto,inv,inimigo,j} = cena();
     inv.modo = 'caster';
-    inimigo(8,4);
+    j.alvoSelecionado = inimigo(8,4).id;
     estado.tick = ticksDe(2000);
     processarIa(estado,ctx,eventos);
     const a = obter(morto.acao), lancamento = a.lancamentoTick;
@@ -785,6 +787,11 @@ describe('Ordens táticas da horda', () => {
     expect(mirar()).toBeUndefined();
     expect(ia.miraHorda).toBeUndefined();
     a.nivel = 21;
+    expect(mirar()).toBeUndefined();
+    expect(ia.miraHorda).toBeUndefined();
+    j.alvoSelecionado = a.id;
+    processarIa(estado,ctx,[]);
+    estado.tick += ticksDe(500);
     expect(mirar()).toBeUndefined();
     expect(ia.miraHorda).toBe(morto.id);
     estado.tick = obter(ia.miraHordaEm);

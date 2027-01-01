@@ -352,13 +352,13 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     abrir: ficha => { mochila.inspecionar(ficha); }, bloqueado,
   });
   // Ajuste de 15/10/2026 (D-065): Q / botão de alvo trocam para o hostil seguinte (e travam); T / segurar o botão trava ou destrava.
-  const trocarAlvo = (sentido: 1 | -1) => {
+  const trocarAlvo = (sentido: 1 | -1, proximoManual = sentido === 1) => {
     cliques.cancelar();
     const local = controlada();
     if (!local) return;
     suporte.esquecer();
     const proximo = trocarAlvoComCirculos(o.estado(), ctx, local, sentido, ctx.balance.combate.raioTrocaAlvo, emitir) ? null : proximoHostil(o.estado(), ctx, local, local.alvoSelecionado, sentido, ctx.balance.combate.raioTrocaAlvo);
-    if (proximo) emitir({ t: 'selecionarAlvo', alvo: proximo.id });
+    if (proximo) emitir({ t: 'selecionarAlvo', alvo: proximo.id, ...(proximoManual && { proximo: true as const }) });
   };
   const travarAlvo = () => {
     cliques.cancelar();
@@ -366,7 +366,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     const local = controlada();
     const atual = local?.alvoSelecionado ? o.estado().entidades.find((e) => e.id === local.alvoSelecionado && !e.morto) : undefined;
     if (local && atual) emitir({ t: 'selecionarAlvo', alvo: atual.id, travar: !local.alvoTravado });
-    else trocarAlvo(1);
+    else trocarAlvo(1, false);
   };
 
   const dadosHabilidade = (id: string) => resolverHabilidade(ctx, id) ?? null;

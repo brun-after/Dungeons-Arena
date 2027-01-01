@@ -16,7 +16,7 @@ import { aplicarEfeito } from '../combat/efeitos';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { construirEfeito } from '../combat/registro-efeitos';
 import { ataqueDoMorto } from '../combat/sintonia-necromante';
-import { aliadoProximo, mestre } from '../combat/dominio-mortos';
+import { aliadoProximo, mestre, servoReal } from '../combat/dominio-mortos';
 import { ataqueAutomaticoPausado } from '../combat/pausa-automatica';
 import { DISPARO_DA_HORDA, magiasDaHorda } from '../combat/magias-horda';
 import { habilidadeDoAtor } from '../combat/perfil';
@@ -58,8 +58,7 @@ function escolherAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, d
     const ordem = dono?.tecnica;
     if (ordem && ordem.ate > estado.tick && ordem.alvo === x.id &&
         (ordem.id === 'senhor_da_horda' || (ordem.id === 'mestre_de_feras' && ordem.vinculo === e.id))) return x;
-    const chave = dono && mestre(dono) && inv.necromancia && !inv.dominado ?
-      [prioridadeDeAlvo(x), distribuir(estado,ctx,e,x,d), d, x.hp] : inv.comportamento === 'assassino' ? [prioridadeDeAlvo(x), x.hp, d] : [prioridadeDeAlvo(x), d, x.hp];
+    const chave = inv.comportamento === 'assassino' ? [prioridadeDeAlvo(x), x.hp, d] : [prioridadeDeAlvo(x), d, x.hp];
     const c = melhor ? compara(chave, chaveMelhor) : -1;
     if (!melhor || c < 0 || (c === 0 && x.id < melhor.id)) {
       melhor = x;
@@ -69,19 +68,56 @@ function escolherAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, d
   return melhor;
 }
 
-function ameacaProxima(s: EstadoJogo, ctx: ContextoSimulacao, servo: Entidade, protegido: Entidade) {
-  let melhor: Entidade | null = null;
-  let menor = Infinity;
-  for (const e of s.entidades) {
-    const dist = chebyshev(protegido, e);
-    if (dist > 4 || !alvoOfensivoValido(s, ctx, servo, e)) continue;
-    const peso = dist + (ameacaODono(s, e, protegido, ticksDe(3000)) ? 0 : 5);
-    if (peso < menor || (peso === menor && melhor && e.id < melhor.id)) {
-      melhor = e;
+/** Sem percepção própria. Só a defesa automática depende da distância ao mestre. */
+function alvoDaHorda(s: EstadoJogo, ctx: ContextoSimulacao, servo: Entidade, dono: Entidade) {
+  const buscar = (id?: string | null) => {
+    const x = id && buscarEntidade(s, id);
+    return x && alvoOfensivoValido(s, ctx, servo, x) ? x : null;
+  };
+  const comandante = (dono.posseId && buscarEntidade(s, dono.posseId)) || dono;
+  const selecionado = buscar(comandante.alvoSelecionado);
+  const h = dono.dominioMortos;
+  const foco = h?.focoDirigido;
+  if (foco) {
+    if (foco.comandante === comandante.id && selecionado?.id === foco.alvo && selecionado.geracao === foco.geracao)
+      return { alvo: selecionado, investir: true };
+    if (comandante.alvoSelecionado !== foco.alvo || comandante.id !== foco.comandante || (selecionado && selecionado.geracao !== foco.geracao))
+      delete h.focoDirigido;
+  }
+  const tecnica = dono.tecnica;
+  const ordem = tecnica?.id === 'senhor_da_horda' && tecnica.ate > s.tick && buscar(tecnica.alvo);
+  if (ordem) return { alvo: ordem, investir: true };
+
+  // O último agressor válido tem prioridade sobre a defesa automática, mesmo longe do mestre.
+  const desde = s.tick - ticksDe(ctx.balance.combate.janelaParticipacaoS * 1000);
+  for (let i = servo.participacao.length - 1; i >= 0; i--) {
+    const golpe = servo.participacao[i];
+    if (!golpe || golpe.tick < desde) break;
+    const agressor = buscar(golpe.id);
+    if (agressor) return { alvo: agressor, investir: true };
+  }
+  if (dono.formacaoHorda === 'alvo') return { alvo: selecionado, investir: true };
+
+  const centro = celulaOcupada(dono);
+  const origem = celulaOcupada(servo);
+  const atingido = h?.preparado && h.preparado.ate >= s.tick ? h.preparado.alvo : null;
+  let alvo = buscar(comandante.acao?.alvoId) ?? selecionado ?? buscar(atingido);
+  let menor = alvo ? distribuir(s, ctx, servo, alvo, chebyshev(origem, celulaOcupada(alvo))) : Infinity;
+  for (const x of s.entidades) {
+    const ia = x.ia;
+    const notou = ia?.alvoId === dono.id && (ia.modo === 'perseguindo' || (ia.modo === 'hesitando' && !ia.foraDaZonaTicks));
+    if (x === alvo) continue;
+    if (x.acao?.alvoId === servo.id && alvoOfensivoValido(s, ctx, servo, x)) return { alvo: x, investir: true };
+    if (!notou && x.acao?.alvoId !== dono.id) continue;
+    const pos = celulaOcupada(x);
+    if (chebyshev(centro, pos) > ctx.balance.invocacoes.raioEngajamento || !alvoOfensivoValido(s, ctx, servo, x)) continue;
+    const peso = distribuir(s, ctx, servo, x, chebyshev(origem, pos));
+    if (peso < menor || (peso === menor && alvo && alvo !== selecionado && x.id < alvo.id)) {
+      alvo = x;
       menor = peso;
     }
   }
-  return melhor;
+  return { alvo, investir: false };
 }
 
 function compara(a: readonly number[], b: readonly number[]): number {
@@ -196,32 +232,37 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
   }
   const ordem = dono?.tecnica;
   const guarda = dono && ordem?.id === 'senhor_da_horda' && ordem.modo === 2 && ordem.ate > estado.tick;
-  const formacao = dono && mestre(dono) && !inv.dominado && !inv.avatar ? dono.formacaoHorda : undefined;
+  const horda = dono && mestre(dono) && servoReal(e) ? alvoDaHorda(estado, ctx, e, dono) : undefined;
+  const formacao = horda && !horda.investir ? dono?.formacaoHorda : undefined;
   const protegido = formacao === 'aliado' && dono ? aliadoProximo(estado, ctx, dono) : formacao === 'mestre' ? dono : undefined;
-  const selecionado = formacao === 'alvo' && dono?.alvoSelecionado ? buscarEntidade(estado, dono.alvoSelecionado) : undefined;
-  const alvo = formacao === 'alvo'
-    ? (selecionado && alvoOfensivoValido(estado, ctx, e, selecionado) && chebyshev(e, selecionado) <= ctx.balance.invocacoes.raioEngajamento ? selecionado : null)
-    : protegido ? ameacaProxima(estado, ctx, e, protegido) : escolherAlvo(estado, ctx, e, dono);
-  if ((protegido || formacao === 'alvo') && ia.alvoId !== alvo?.id && ia.alvoId) pararMovimento(e);
-  if (protegido && (!alvo || chebyshev(e, protegido) > 5)) {
+  const alvo = horda ? horda.alvo : escolherAlvo(estado, ctx, e, dono);
+  if (horda && ia.alvoId !== (alvo?.id ?? null)) {
+    pararMovimento(e);
+    // A nova ordem interrompe o preparo contra o alvo anterior, sem mexer em projéteis já lançados ou na recarga.
+    if (ia.alvoId && alvo && dono?.dominioMortos?.focoDirigido?.alvo === alvo.id && e.acao) {
+      saida.push({ t: 'acaoCancelada', tick: estado.tick, acaoId: e.acao.acaoId, atorId: e.id, motivo: 'substituido' });
+      e.acao = null;
+    }
+  }
+  if (protegido && !alvo) {
     mudarModo(ia, 'patrulha', null, estado.tick);
     seguirDono(estado, ctx, e, protegido, inv.modo !== 'caster');
     return;
   }
-  if (guarda && (!alvo || chebyshev(celulaOcupada(dono), celulaOcupada(alvo)) > 2)) {
+  if (guarda && !horda?.investir && (!alvo || chebyshev(celulaOcupada(dono), celulaOcupada(alvo)) > 2)) {
     mudarModo(ia, 'patrulha', null, estado.tick);
     seguirDono(estado, ctx, e, dono);
     return;
   }
   // O protetor não se afasta do dono além do raio dele.
-  const longeDemais = !protegido && formacao !== 'alvo' && inv.comportamento === 'protetor' && dono !== undefined && chebyshev(celulaOcupada(e), celulaOcupada(dono)) > ctx.balance.invocacoes.raioProtetor;
+  const longeDemais = !horda && inv.comportamento === 'protetor' && dono !== undefined && chebyshev(celulaOcupada(e), celulaOcupada(dono)) > ctx.balance.invocacoes.raioProtetor;
   if (!alvo || longeDemais) {
     mudarModo(ia, 'patrulha', null, estado.tick);
     seguirDono(estado, ctx, e, dono);
     return;
   }
   mudarModo(ia, 'perseguindo', alvo.id, estado.tick);
-  if (dono && mestre(dono) && posicionar(estado,ctx,e,alvo,protegido)) return;
+  if (dono && mestre(dono) && posicionar(estado,ctx,e,alvo,protegido && chebyshev(protegido, alvo) <= 2 ? protegido : undefined)) return;
   if (inv.necromancia && inv.modo === 'caster' && dono) {
     if (e.acao || estado.tick < ia.proximoAtaqueTick) return;
     const magia = escolherMagia(estado, ctx, e, dono, alvo, ia.ataquesFeitos);

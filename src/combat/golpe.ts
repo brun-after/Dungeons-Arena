@@ -365,6 +365,7 @@ export function aplicarImpacto(
     if (frente) {
       const tomado = retirarVida(frente,dano,tick,estado.rng);
       observarDano(frente,atacante,tick,tomado,hab.elemento);
+      if (tomado > 0) registrarParticipacao(frente, atacante.id, tick, ctx);
       registrarGolpeDaHorda(estado,ctx,atacante,frente);
       premiarGuarda(estado,frente,alvo,dano >= alvo.hp);
       saida.push({ t:'impacto', tick, acaoId:impacto.acaoId, fonteId:fonte.id, alvoId:frente.id,

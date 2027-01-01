@@ -686,9 +686,13 @@ export function postoDormente(_estado: EstadoJogo, _ctx: ContextoSimulacao, s: E
   return !!s.invocacao?.posto || !!s.invocacao?.copiaPostoDe;
 }
 
-/** O servo no posto não chama a atenção dos monstros (só a dos jogadores). */
+/** A isca do Posto continua visível. A horda que só acompanha o dono não atrai a IA. */
 export function ocultoDosMonstros(ator: Entidade, alvo: Entidade): boolean {
-  return !!alvo.invocacao?.posto && !ator.bolsa;
+  const inv = alvo.invocacao;
+  if (!inv) return false;
+  if (inv.posto) return !ator.bolsa;
+  return !!inv.necromancia && !inv.copiaPostoDe && !inv.dominado && !inv.exercitoBoss &&
+    ator.controlador === 'ia' && !alvo.acao && alvo.ia?.modo !== 'perseguindo';
 }
 
 /** Os servos nos postos: ficam no ponto até o prazo e, a partir do marco 30, recuperam vida. */

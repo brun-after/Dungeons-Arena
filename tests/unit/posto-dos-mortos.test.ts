@@ -83,7 +83,7 @@ describe('Formações e Domínio dos mortos', () => {
     expect(dono.dominioMortos?.pontos).toBe(50);
   });
 
-  it('usa ataque livre sem aliado, assume a guarda ao se aproximar e respeita o foco estrito', () => {
+  it('protege sem adquirir alvos exclusivos do aliado e respeita o foco estrito', () => {
     const { estado, dono, s, ctx, aliado, outro, eventos } = cena(60);
     posicionar(s, 4, 5);
     const perto = criarInimigo(obter(CONTEUDO.presets.get('orc')), 'perto', 4, 6, ctx.balance);
@@ -98,7 +98,7 @@ describe('Formações e Domínio dos mortos', () => {
     const ia = ameaca.ia = criarEstadoIa(estado, ameaca, ctx.balance.ia);
     comecarPerseguicao(estado, ctx, ameaca, ia, aliado.id, eventos);
     processarIa(estado,ctx,eventos);
-    expect(s.ia?.alvoId).toBe(ameaca.id);
+    expect(s.ia?.alvoId).toBe(perto.id);
     mudarFormacao(estado,ctx,dono,'alvo');
     dono.alvoSelecionado = null;
     processarIa(estado,ctx,eventos);
@@ -180,6 +180,8 @@ describe('Posto dos Mortos', () => {
     const orc = criarInimigo(obter(CONTEUDO.presets.get('orc')), 'vigia', 6, 6, ctx.balance, { nivel: 100 });
     estado.entidades.push(orc);
     const ia = orc.ia = criarEstadoIa(estado, orc, ctx.balance.ia);
+    dono.alvoSelecionado = orc.id;
+    processarIa(estado, ctx, eventos);
     comecarPerseguicao(estado, ctx, orc, ia, s.id, eventos);
     expect(ia.perceberDonoTick).toBe(leituraDoComando(orc.nivel).intervalo);
     expect(leituraDoComando(1).intervalo).toBeGreaterThan(leituraDoComando(100).intervalo);
