@@ -2,6 +2,7 @@
 // esqueleto de dados. A cópia guarda só o que é dela (o lugar, o passo, o golpe em curso) e pede a pose ao molde comum.
 
 import * as THREE from 'three';
+import { polir } from '../../metal-kingmachina';
 import { escreverOssos } from './assar';
 import type { Assado } from './forno';
 import { materialDaLuz, materialDoCorpo, novosUniformesTecno, type UniformesTecno } from './tinta';
@@ -48,6 +49,7 @@ export class Copia {
     for (const [g, m, ordem] of [[molde.corpo, materialDoCorpo, 0], [molde.veu, materialDaLuz, 4]] as const) {
       if (!g) continue;
       const mat = m(this.u), malha = new THREE.SkinnedMesh(g, mat);
+      if (id.startsWith('king:') && mat instanceof THREE.MeshStandardMaterial) polir(mat, true);
       malha.bindMode = THREE.DetachedBindMode;
       malha.bind(this.esq, IGUAL);
       malha.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 3);
@@ -133,7 +135,7 @@ export class Copia {
     if (this.projecao) this.projecao.visible = false;
     if (origem && montaS !== undefined && montaS < .85 && molde.corpo) {
       if (!this.projecao) {
-        const mat = new THREE.MeshBasicMaterial({ color: 0xff499e, wireframe: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+        const mat = new THREE.MeshBasicMaterial({ color: 0xe4b1d2, wireframe: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
         const g = new THREE.SkinnedMesh(molde.corpo, mat);
         g.bindMode = THREE.DetachedBindMode;
         g.bind(new EsqueletoDeDados(molde.nos.length), IGUAL);
@@ -145,7 +147,7 @@ export class Copia {
       }
       const h = this.projecao;
       h.visible = true;
-      h.material.opacity = .21 * Math.max(0,1-montaS/.85);
+      h.material.opacity = .135 * Math.max(0,1-montaS/.85);
       escreverOssos(molde, h.skeleton.boneMatrices as Float32Array);
       if (h.skeleton.boneTexture) h.skeleton.boneTexture.needsUpdate = true;
     }

@@ -415,7 +415,7 @@ const CONSTRUTORES: Readonly<Record<string, Construtor>> = {
   pulso_kingmachina: (k) => {
     const pulso = new THREE.Group();
     pulso.name = 'pulso';
-    const luz = new THREE.MeshBasicMaterial({ color: 0xff57ad, transparent: true, opacity: .75, depthWrite: false });
+    const luz = new THREE.MeshBasicMaterial({ color: 0xedaccf, transparent: true, opacity: .56, depthWrite: false });
     for (const y of [.09, .14]) {
       const aro = new THREE.Mesh(new THREE.TorusGeometry(y * .58, .006, 5, 24), luz);
       aro.rotation.x = Math.PI / 2;

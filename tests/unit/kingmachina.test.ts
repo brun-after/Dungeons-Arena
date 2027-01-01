@@ -11,6 +11,7 @@ import { Copia } from '../../src/render/cena3d/artifice/copia';
 import { forno, idDaFundida, variante } from '../../src/render/cena3d/artifice/forno';
 import { modelosDe, Tecnomagia3d } from '../../src/render/cena3d/artifice/tecnomagia3d';
 import type { Ator } from '../../src/render/vivos/elenco-vivo';
+import { CARCACA, semBraco } from '../../src/render/vivos/carcaca-kingmachina';
 import { KINGMACHINA, vesteKingMachina } from '../../src/render/vivos/kingmachina';
 import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 import { magoComClipes } from '../apoio/mago-com-clipes';
@@ -23,10 +24,22 @@ it('prende a armadura ao rig publicado sem cortar a pele compartilhada do Artíf
   const pele = scene.getObjectByName('Male_Peasant_Arms_2') as THREE.SkinnedMesh;
   const original = pele.geometry, contagem = original.index?.count ?? 0;
   const { extras } = vesteKingMachina({ modelo: scene, get: nome => pele.skeleton.getBoneByName(nome) });
-  const juntas = extras.map(o => o.parent?.name);
-  for (const osso of ['Head', 'spine_03', 'upperarm_r', 'lowerarm_r', 'hand_r', 'index_01_r']) {
-    expect(juntas).toContain(osso);
+  expect(extras.map(o => o.parent?.name)).toContain('Head');
+  const [corpo] = scene.getObjectsByProperty('name', CARCACA) as THREE.SkinnedMesh[];
+  if (!corpo) throw new Error('Carcaça ausente');
+  const g = corpo.geometry;
+  const indices = g.getAttribute('skinIndex'), pesos = g.getAttribute('skinWeight');
+  const juntas = new Set<string>();
+  for (let i = 0; i < indices.count; i++) {
+    const osso = corpo.skeleton.bones[indices.getX(i)];
+    if (osso) juntas.add(osso.name);
+    expect(pesos.getX(i)+pesos.getY(i)+pesos.getZ(i)+pesos.getW(i)).toBeCloseTo(1, 3);
   }
+  for (const nome of ['Head', 'spine_03', 'upperarm_r', 'lowerarm_r', 'hand_r', 'index_01_r', 'calf_l']) {
+    expect(juntas).toContain(nome);
+  }
+  expect(semBraco(g)?.index?.count).toBeLessThan(g.index?.count ?? 0);
+  expect(semBraco(g)?.getAttribute('position')).toBe(g.getAttribute('position'));
   expect(pele.geometry).not.toBe(original);
   expect(original.index?.count).toBe(contagem);
   expect(pele.geometry.index?.count).toBeGreaterThan(0);
@@ -67,7 +80,7 @@ it('substitui o braço pelo Colosso e o devolve quando a peça sai', async () =>
   const cena = new Tecnomagia3d(new THREE.Scene(), new THREE.Camera(), () => 0);
   const braco = new THREE.Mesh(), peito = new THREE.Mesh();
   braco.name = 'braco-kingmachina';
-  const ator = { raiz: new THREE.Group(), doCorpo: new Set([braco, peito]), esqueleto: new THREE.Skeleton([]) } as Ator;
+  const ator = { raiz: new THREE.Object3D(), doCorpo: new Set<THREE.Mesh>([braco, peito]), esqueleto: new THREE.Skeleton([]) } as Ator;
   try {
     cena.pedir(e, { x: e.px, y: e.py, angulo: 0, escala: 1, alturaPx: 0,
       visivel: true, local: true, tick: 100, agoraMs: 2000, ctx, cor: () => 0xffffff }, ator);

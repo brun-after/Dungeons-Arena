@@ -76,7 +76,7 @@ export function acabamentos(modelo: Modelo, chave: string, modo: Modo): Modelo {
   modelo.raiz.add(m.raiz);
   modelo.raiz.traverse(o=>{
     if (o instanceof THREE.Mesh) {
-      if (o.material === M.chapa || o.material === M.bruto) o.material = M.aco;
+      if (o.material === M.chapa || o.material === M.bruto || o.material === M.aco) o.material = M.espelho;
       else if (o.material === M.madeira || o.material === M.couro) o.material = M.cobre;
     }
   });

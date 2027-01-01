@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import type { EntidadeId } from '../../../core/comandos';
 import type { ContextoSimulacao } from '../../../core/contexto';
+import { CARCACA, semBraco } from '../../vivos/carcaca-kingmachina';
 import { KINGMACHINA } from '../../vivos/kingmachina';
 import { buscarEntidade, type EstadoJogo } from '../../../core/estado';
 import { msDe } from '../../../core/tempo';
@@ -67,6 +68,7 @@ export class Tecnomagia3d {
   private quente: Copia | null = null;
   private readonly v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as const;
   private readonly q = new THREE.Quaternion();
+  private readonly inteiras = new Map<THREE.Mesh, THREE.BufferGeometry>();
   private readonly retraidos: THREE.Object3D[] = [];
   private readonly m4 = new THREE.Matrix4();
   private readonly tinta = new THREE.Color();
@@ -281,8 +283,8 @@ export class Tecnomagia3d {
       c.u.runas.value.set(casaDaRuna(a), casaDaRuna(b));
       this.cores(c, l, fundida ? runaDe(a) : runaDe(so), fundida ? runaDe(b) : runaDe(so), viva);
       if (king) {
-        if (runaDe(fundida ? a : so) === 'psiquico') c.u.corA.value.setHex(0xff388d);
-        if (runaDe(fundida ? b : so) === 'psiquico') c.u.corB.value.setHex(0xff388d);
+        if (runaDe(fundida ? a : so) === 'psiquico') c.u.corA.value.setHex(0xc57597);
+        if (runaDe(fundida ? b : so) === 'psiquico') c.u.corB.value.setHex(0xc57597);
       }
       c.raiz.visible = l.visivel;
       // A runa fica abaixo do nome e das barras: vestida, a altura conta a partir do ponto do corpo onde a peça está.
@@ -292,6 +294,15 @@ export class Tecnomagia3d {
       if (modo === 'vestido') this.vestiu(e.id, c);
       const monta = msDe(l.tick - q.desde) / 1000;
       if (king && modo === 'vestido' && ator && monta >= .35 && (q.nome === 'braco' || q.nome === 'canhao+braco')) {
+        const corpo = ator.raiz.getObjectByName(CARCACA);
+        if (corpo instanceof THREE.SkinnedMesh) {
+          const malha = corpo as THREE.SkinnedMesh;
+          const curta = semBraco(malha.geometry);
+          if (curta) {
+            this.inteiras.set(malha, malha.geometry);
+            malha.geometry = curta;
+          }
+        }
         for (const parte of ator.doCorpo) {
           if (parte.visible && parte.name === 'braco-kingmachina') {
             parte.visible = false;
@@ -305,7 +316,7 @@ export class Tecnomagia3d {
         if (king && monta < 1 && origem?.raiz.visible) {
           mao = origem.esqueleto.getBoneByName('hand_r')?.getWorldPosition(new THREE.Vector3());
           if (mao) {
-            if (monta < .62) this.fio(mao,c.raiz.localToWorld(c.assado.modelo.boca.clone()),0xff479a,l.agoraMs);
+            if (monta < .62) this.fio(mao,c.raiz.localToWorld(c.assado.modelo.boca.clone()),0xe6a7c6,l.agoraMs);
             c.raiz.worldToLocal(mao);
           }
         }
@@ -391,6 +402,8 @@ export class Tecnomagia3d {
   private restaurarBracos(): void {
     for (const parte of this.retraidos) parte.visible = true;
     this.retraidos.length = 0;
+    for (const [malha, geometria] of this.inteiras) malha.geometry = geometria;
+    this.inteiras.clear();
   }
 
   destruir(): void {
