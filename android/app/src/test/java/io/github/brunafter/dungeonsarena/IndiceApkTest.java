@@ -97,6 +97,8 @@ public class IndiceApkTest {
         Amostra alvo = new Amostra(1068, c, bloco(17, 5), pequeno, bloco(23, 6), a, bloco(41, 7), b);
         File instalado = gravar(base.apk), destino = cache.newFile();
         List<Integer> limites = new ArrayList<>(), progresso = new ArrayList<>(), tamanho = new ArrayList<>();
+        int previa = alvo.indice().estimar(base.indice(), instalado, destino);
+        assertEquals(0, destino.length());
         assertTrue(alvo.indice().montar(base.indice(), instalado, destino, (de, ate) -> {
             limites.add(de);
             limites.add(ate);
@@ -105,6 +107,8 @@ public class IndiceApkTest {
         // A faixa traz também o cabeçalho do primeiro arquivo alterado.
         assertEquals(Arrays.asList(alvo.fim[0], alvo.fim[3], alvo.fim[4], alvo.fim[5]), limites);
         assertEquals(Arrays.asList(alvo.fim[3] - alvo.fim[0] + alvo.fim[5] - alvo.fim[4]), tamanho);
+        assertEquals(Arrays.asList(previa), tamanho);
+        assertEquals(0, alvo.indice().estimar(base.indice(), instalado, destino));
         assertEquals(Integer.valueOf(100), progresso.get(progresso.size() - 1));
         assertArrayEquals(alvo.apk, Files.readAllBytes(destino.toPath()));
         assertArrayEquals(base.apk, Files.readAllBytes(instalado.toPath()));
@@ -115,6 +119,8 @@ public class IndiceApkTest {
         byte[] a = bloco(256 * 1024, 1);
         Amostra base = new Amostra(770, a);
         Amostra semReuso = new Amostra(1068, bloco(256 * 1024, 2));
+        assertThrows(DownloadApk.RequerCompleto.class,
+            () -> semReuso.indice().estimar(base.indice(), gravar(base.apk), cache.newFile()));
         Amostra comReuso = new Amostra(1068, a, bloco(15, 3));
         IndiceApk.Fonte nenhuma = (de, ate) -> { throw new AssertionError("Faixa inesperada"); };
         assertFalse(semReuso.indice().montar(base.indice(), gravar(base.apk), cache.newFile(), nenhuma, p -> {}, n -> {}));
@@ -144,11 +150,14 @@ public class IndiceApkTest {
         assertThrows(IOException.class, () -> novo.montar(anterior, instalado, destino,
             (de, ate) -> alvo.faixa(de, ate - 1), p -> {}, n -> {}));
         assertEquals(alvo.fim[1] - 1, destino.length());
+        assertEquals(1, novo.estimar(anterior, instalado, destino));
+        List<Integer> tamanho = new ArrayList<>();
         assertTrue(novo.montar(anterior, instalado, destino, (de, ate) -> {
             assertEquals(alvo.fim[1] - 1, de);
             assertEquals(alvo.fim[1], ate);
             return alvo.faixa(de, ate);
-        }, p -> {}, n -> {}));
+        }, p -> {}, tamanho::add));
+        assertEquals(Arrays.asList(1), tamanho);
         assertArrayEquals(alvo.apk, Files.readAllBytes(destino.toPath()));
     }
 

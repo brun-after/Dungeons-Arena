@@ -1,5 +1,5 @@
 import { t, type ChaveTexto } from '../i18n';
-import { abrirApkOficial, baixarAtualizacao, procurarAtualizacao, versaoDoApp, type VersaoPublicada } from '../plataforma/atualizacao';
+import { abrirApkOficial, baixarAtualizacao, estimarDownload, procurarAtualizacao, versaoDoApp, type VersaoPublicada } from '../plataforma/atualizacao';
 import { ehAppNativo } from '../plataforma/nativo';
 
 const falhas = new Map<string, ChaveTexto>([
@@ -23,6 +23,12 @@ function alternativa(estado: HTMLElement): HTMLButtonElement {
   return botao;
 }
 
+function tamanhoDownload(bytes: number): string {
+  const [unidade, divisor] = bytes >= 1_000_000 ? ['MB', 1_000_000] : bytes >= 1000 ? ['KB', 1000] : ['B', 1];
+  const valor = (bytes / divisor).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  return t('atualizacao.download', { tamanho: `${valor} ${unidade}` });
+}
+
 /** A mesma faixa no menu e em Tutoriais e updates. Uma consulta automática nunca interrompe uma instalação. */
 export function criarAvisoDeAtualizacao(nova: VersaoPublicada) {
   const aviso = document.createElement('div');
@@ -30,13 +36,19 @@ export function criarAvisoDeAtualizacao(nova: VersaoPublicada) {
   aviso.setAttribute('role', 'status');
   const texto = document.createElement('p');
   let solicitarCompleto = false;
-  function exibir(alvo: VersaoPublicada) {
-    solicitarCompleto = false;
-    nova = alvo;
+  let consulta = 0;
+  function exibir(bytes?: number) {
     texto.textContent = t('atualizacao.disponivel', { versao: `1.0.${nova.versao}` })
-      + (nova.bytes ? ` · APK ${Math.ceil(nova.bytes / 1_000_000)} MB` : '');
+      + (bytes === undefined || bytes < 0 ? '' : ` · ${bytes === 0 ? t('atualizacao.semDownload') : tamanhoDownload(bytes)}`);
   }
-  exibir(nova);
+  function consultarTamanho() {
+    const id = ++consulta;
+    exibir();
+    void estimarDownload(nova.versao).then(bytes => {
+      if (consulta === id) exibir(bytes);
+    });
+  }
+  consultarTamanho();
   const botao = document.createElement('button');
   botao.type = 'button';
   botao.className = 'botao-menu';
@@ -47,7 +59,9 @@ export function criarAvisoDeAtualizacao(nova: VersaoPublicada) {
   const navegador = alternativa(dica);
   function oferecer(alvo: VersaoPublicada) {
     if (botao.disabled || alvo.versao <= nova.versao) return;
-    exibir(alvo);
+    solicitarCompleto = false;
+    nova = alvo;
+    consultarTamanho();
     botao.hidden = false;
     botao.textContent = t('atualizacao.baixar');
     dica.textContent = t('atualizacao.dica');
@@ -55,6 +69,7 @@ export function criarAvisoDeAtualizacao(nova: VersaoPublicada) {
   }
   async function atualizar(): Promise<void> {
     if (botao.disabled) return;
+    consulta++; // Uma prévia tardia não pode substituir o tamanho real da transferência.
     botao.disabled = true;
     navegador.hidden = true;
     try {
@@ -62,15 +77,20 @@ export function criarAvisoDeAtualizacao(nova: VersaoPublicada) {
       // reabrir um APK já validado, inclusive ao voltar do instalador sem internet.
       botao.textContent = t('atualizacao.consultando');
       const recente = await procurarAtualizacao();
-      if (recente && recente.versao > nova.versao) exibir(recente);
+      if (recente && recente.versao > nova.versao) {
+        solicitarCompleto = false;
+        nova = recente;
+        exibir();
+      }
       botao.textContent = t('atualizacao.preparando');
       dica.textContent = t('atualizacao.autorizacao');
       await baixarAtualizacao(nova.versao, (percentual) => {
         botao.textContent = percentual === 100 ? t('atualizacao.instalando') : t('atualizacao.progresso', { percentual });
         if (percentual === 100) dica.textContent = t('atualizacao.confirmacao');
       }, bytes => {
-        dica.textContent = bytes < 0 ? t('atualizacao.completa') : bytes === 0 ? t('atualizacao.local')
-          : t('atualizacao.diferencial', { mb: Math.ceil(bytes / 1_000_000) });
+        exibir(bytes);
+        dica.textContent = t(bytes === 0 ? 'atualizacao.local'
+          : solicitarCompleto || bytes < 0 ? 'atualizacao.completa' : 'atualizacao.diferencial');
       }, solicitarCompleto);
       botao.hidden = true;
       texto.textContent = t('atualizacao.emDia');
@@ -78,6 +98,8 @@ export function criarAvisoDeAtualizacao(nova: VersaoPublicada) {
     } catch (erro) {
       const codigo = (erro as { code?: string } | null)?.code ?? '';
       solicitarCompleto = codigo === 'COMPLETO' || (solicitarCompleto && codigo === 'DOWNLOAD');
+      if (codigo === 'DOWNLOAD' && !solicitarCompleto) consultarTamanho();
+      else exibir(codigo === 'CANCELADO' ? 0 : undefined);
       navegador.hidden = ['ASSINATURA', 'ESPACO', 'BLOQUEADO', 'INCOMPATIVEL', 'CONFLITO'].includes(codigo);
       botao.textContent = t(solicitarCompleto ? 'atualizacao.baixarCompleto'
         : codigo === 'CANCELADO' ? 'atualizacao.reabrir' : 'atualizacao.repetir');

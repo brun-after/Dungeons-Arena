@@ -12,7 +12,6 @@ const RELEASES = 'https://github.com/brun-after/Dungeons-Arena/releases/';
 export interface VersaoPublicada {
   versao: number;
   urlApk: string;
-  bytes?: number;
 }
 
 /** A versão deste APK (0 fora do app ou num build local sem número). */
@@ -37,11 +36,8 @@ export function lerRelease(json: unknown): VersaoPublicada | null {
   if (!publicada || !Array.isArray(r.assets)) return null;
   for (const a of r.assets as unknown[]) {
     if (typeof a !== 'object' || a === null) continue;
-    const { name, browser_download_url: url, size } = a as { name?: unknown; browser_download_url?: unknown; size?: unknown };
-    if (name === 'dungeons-arena.apk' && url === publicada.urlApk) {
-      if (typeof size === 'number' && Number.isSafeInteger(size) && size > 0) publicada.bytes = size;
-      return publicada;
-    }
+    const { name, browser_download_url: url } = a as { name?: unknown; browser_download_url?: unknown };
+    if (name === 'dungeons-arena.apk' && url === publicada.urlApk) return publicada;
   }
   return null;
 }
@@ -88,6 +84,7 @@ export async function abrirApkOficial(): Promise<void> {
 }
 
 interface AtualizacaoApp {
+  estimar(opcoes: { versao: number }): Promise<{ bytesRede?: number }>;
   atualizar(opcoes: { versao: number; completo?: boolean }): Promise<void>;
   addListener(evento: 'progresso', aoProgredir: (dados: { percentual?: number; bytesRede?: number }) => void): Promise<PluginListenerHandle>;
 }
@@ -95,19 +92,34 @@ interface AtualizacaoApp {
 let plugin: AtualizacaoApp | undefined;
 
 /** A ponte recebe só a versão. O destino e a validação do pacote ficam no Android. */
-export async function baixarAtualizacao(versao: number, aoProgredir: (percentual: number) => void,
-  aoDimensionar?: (bytes: number) => void, completo = false): Promise<void> {
+async function atualizador(versao: number): Promise<{ app: AtualizacaoApp }> {
   if (!ehAppNativo() || !Number.isInteger(versao) || versao <= versaoDoApp() || versaoDoApp() === 0) {
     throw new Error('Versão indisponível');
   }
   const { registerPlugin } = await import('@capacitor/core');
   plugin ??= registerPlugin<AtualizacaoApp>('AtualizacaoApp');
-  const evento = await plugin.addListener('progresso', ({ percentual, bytesRede }) => {
+  // O proxy do Capacitor também intercepta "then". Não resolva a Promise com o proxy diretamente.
+  return { app: plugin };
+}
+
+export async function estimarDownload(versao: number): Promise<number | undefined> {
+  try {
+    const { app } = await atualizador(versao);
+    return (await app.estimar({ versao })).bytesRede;
+  } catch {
+    return undefined; // A prévia é opcional e nunca impede a atualização.
+  }
+}
+
+export async function baixarAtualizacao(versao: number, aoProgredir: (percentual: number) => void,
+  aoDimensionar?: (bytes: number) => void, completo = false): Promise<void> {
+  const { app } = await atualizador(versao);
+  const evento = await app.addListener('progresso', ({ percentual, bytesRede }) => {
     if (bytesRede !== undefined) aoDimensionar?.(bytesRede);
     if (percentual !== undefined) aoProgredir(percentual);
   });
   try {
-    await plugin.atualizar(completo ? { versao, completo } : { versao });
+    await app.atualizar(completo ? { versao, completo } : { versao });
   } finally {
     await evento.remove().catch(() => undefined);
   }
