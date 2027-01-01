@@ -1,5 +1,6 @@
 // O Bebedor é um atlas em ambas as cenas. A skin mantém até a passada dos clipes Zombie da receita original.
 import { Graphics } from 'pixi.js';
+import { servoDoPosto } from '../combat/posto-dos-mortos';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 import type { Marcador } from './marcador';
@@ -13,9 +14,9 @@ export function usaVazio(modelo: string, skin?: string | null): boolean {
 }
 
 export function noCaixao(e: Entidade, estado: EstadoJogo): boolean {
-  if (!e.invocacao?.posto || e.invocacao.necromancia !== 'servo' || e.morto || e.bonecoAte) return false;
+  if (!e.invocacao?.posto || e.bonecoAte) return false;
   const dono = buscarEntidade(estado, e.invocacao.donoId);
-  return !!dono && usaVazio(dono.classeId ?? dono.bolsa?.classeId ?? '', dono.aparencia?.skin);
+  return !!dono && servoDoPosto(e, dono) && usaVazio(dono.classeId ?? dono.bolsa?.classeId ?? '', dono.aparencia?.skin);
 }
 
 /** A tampa, em perspectiva, com duas cintas de ferro e um selo de ossos. Uma peça só por servo. */

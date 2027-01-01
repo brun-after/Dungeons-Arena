@@ -49,14 +49,18 @@ describe('Vazio', () => {
     expect(noCaixao(servo, estado)).toBe(false);
     const posto = () => { usarMovimento(estado, ctx, dono, [], undefined, undefined, { x: 8, y: 4 }, 1); };
     posto();
-    expect(noCaixao(servo, estado)).toBe(true);
+    const guarda = estado.entidades.find(e => e.invocacao?.posto);
+    if (!guarda) throw Error('Posto ausente');
+    expect(guarda.invocacao?.copiaPostoDe).toBe(servo.id);
+    expect(noCaixao(servo, estado)).toBe(false);
+    expect(noCaixao(guarda, estado)).toBe(true);
     const aparencia = dono.aparencia;
     dono.aparencia = null;
-    expect(noCaixao(servo, estado)).toBe(false);
+    expect(noCaixao(guarda, estado)).toBe(false);
     dono.aparencia = aparencia;
     posto();
     expect(dono).toMatchObject({ x: 8, y: 4 });
-    expect(noCaixao(servo, estado)).toBe(false);
+    expect(noCaixao(guarda, estado)).toBe(false);
   });
 
   it('os braços seguem as curvas do caminho, recuam e somem ao sair da névoa', () => {
