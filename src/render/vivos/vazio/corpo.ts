@@ -97,7 +97,7 @@ function mao(c: Corpo, extras: THREE.Object3D[], lado: string): void {
   const l = centro.distanceTo(c.p(pulso))/c.u;
   volume(palma,pele,[0,-l*.52,0],[.04,l*.67,.047]);
   for (const dedo of ['thumb','index','middle','ring','pinky']) {
-    const ossoDoDedo = (i:number) => dedo+'_0'+i+(i===4?'_leaf':'')+'_'+lado;
+    const ossoDoDedo = (i: number) => `${dedo}_0${i}${i === 4 ? '_leaf' : ''}_${lado}`;
     const raiz = c.p(ossoDoDedo(1));
     const tendao = colocar(c,extras,pulso,raiz);
     const d = raiz.distanceTo(c.p(pulso))/c.u;
