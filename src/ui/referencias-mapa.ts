@@ -17,6 +17,7 @@ export type Camada = Rumo | 'servicos' | 'entradas' | 'ninhos' | 'inimigos' | 'm
 export type Setas = Record<Rumo, boolean>;
 export type Camadas = Record<Camada, boolean>;
 export interface ReferenciasMapa {
+  abrirAliado?: import('./pedras-party').AbrirAliado;
   historico: HistoricoMapa;
   atlas: AtlasDoCliente | null;
   lugar: () => string;
@@ -155,16 +156,22 @@ export function referenciasVivas(refs: ReferenciasMapa, estado: EstadoJogo | nul
   }
   if (!estado || !eu) return pontos;
   const aliados = estado.entidades.filter(e => aliadoDaParty(eu, e));
-  const aliado = (p: Ponto, nome: string) => pontos.push({ x: p.x, y: p.y, tipo: 'aliado', cor: '#6edbff', nome });
-  for (const e of aliados) aliado(e, e.nome);
-  for (const e of estado.aliadosMapa ?? []) aliado(e, e.nome);
+  const aliado = (p: Ponto, nome: string, m?: MembroVisto) => {
+    const abrir = refs.abrirAliado;
+    pontos.push({ x: p.x, y: p.y, tipo: 'aliado', cor: '#6edbff', nome,
+      ...(abrir && m?.personagemId && !m.eu && m.lugar && { abrir: () => { abrir(m); } }) });
+  };
+  const membro = (id: string) => refs.membros().find(m => !m.eu && m.atual?.id === id &&
+    (refs.atlas ? m.lugar?.startsWith('regiao:') : m.lugar === refs.lugar()));
+  for (const e of aliados) aliado(e, e.nome, membro(e.id));
+  for (const e of estado.aliadosMapa ?? []) aliado(e, e.nome, membro(e.id));
   for (const m of refs.membros()) {
     const a = m.atual;
     if (m.eu || !a || !m.lugar || a.id === eu.id || m.nome === eu.nome || aliados.some(e => e.id === a.id || e.nome === m.nome)
       || estado.aliadosMapa?.some(e => e.id === a.id || e.nome === m.nome)) continue;
     const area = refs.atlas?.atlas.areas.get(a.lugar.slice('regiao:'.length));
-    if (area && a.lugar.startsWith('regiao:')) aliado(paraOAtlas(area, a.x, a.y), m.nome);
-    else if (a.lugar === refs.lugar()) aliado(a, m.nome);
+    if (area && a.lugar.startsWith('regiao:')) aliado(paraOAtlas(area, a.x, a.y), m.nome, m);
+    else if (a.lugar === refs.lugar()) aliado(a, m.nome, m);
   }
   const cidade = maisProximo(eu, cidades);
   if (cidade) pontos.push(cidade);

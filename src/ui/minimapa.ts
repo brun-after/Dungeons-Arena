@@ -80,6 +80,7 @@ export function criarMinimapa(ctx: ContextoSimulacao, idLocal: string, toque: bo
   const ox = (lado - fase.largura * escala) / 2;
   const oy = (lado - fase.altura * escala) / 2;
   let ultimo = -Infinity, zoom = 1;
+  let sinais: ReturnType<typeof indicadores> = [];
   const desvio = { x: 0, y: 0 };
   let pintadaCom: Fase['ambientes'] | null = null;
   let descobertas = -1, progresso: ReferenciasMapa['historico']['masmorras'] | undefined;
@@ -99,6 +100,12 @@ export function criarMinimapa(ctx: ContextoSimulacao, idLocal: string, toque: bo
       ultimo = -Infinity;
     });
     canvas.title = t('minimapa.arrastar');
+    canvas.addEventListener('click', ev => {
+      const r = canvas.getBoundingClientRect();
+      const x = (ev.clientX - r.left) * lado / r.width, y = (ev.clientY - r.top) * lado / r.height;
+      const aliado = sinais.find(i => i.alvo.tipo === 'aliado' && i.alvo.abrir && Math.hypot(i.x - x, i.y - y) <= i.lado * .75);
+      if (aliado) { ev.stopImmediatePropagation(); aliado.alvo.abrir?.(); }
+    });
   }
 
   return {
@@ -174,7 +181,8 @@ export function criarMinimapa(ctx: ContextoSimulacao, idLocal: string, toque: bo
         g.beginPath(); g.arc(meio, meio, meio - 2, 0, Math.PI * 2); g.stroke();
         if (refs && eu) {
           const pontos = referenciasVivas(refs, estado, eu, cidades);
-          for (const i of indicadores(pontos, projetar, eu, lado, lado, refs.setas)) desenharIndicador(g, i);
+          sinais = indicadores(pontos, projetar, eu, lado, lado, refs.setas);
+          for (const i of sinais) desenharIndicador(g, i);
         }
       }
       if (eu && mundo) marcarJogador(g, projetar(eu.x, eu.y), 4);

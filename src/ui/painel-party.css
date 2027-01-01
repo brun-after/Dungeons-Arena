@@ -11,6 +11,7 @@ dialog.modal.painel-party { width: min(40rem, 96vw); }
 .party-membro.selecionavel { cursor: pointer; }
 .party-membro:has(input:checked), .party-modos button[aria-pressed=true] { border-color: #f2c275; box-shadow: 0 0 0 1px #f2c275 inset; background-color: #5c4022; }
 .party-ficha { flex: 1; min-width: 0; gap: .2rem; overflow-wrap: anywhere; }
+.party-ficha .botao-cabecalho { min-height: 44px; height: auto; white-space: normal; padding: .35rem; }
 .party-nome span:first-child { font-weight: 700; font-size: .96rem; color: #ffdd9d; }
 .party-vida progress { width: 0; flex: 1; accent-color: #7fbd70; height: .95rem; }
 .party-membro input { width: 1.35rem; height: 1.35rem; accent-color: #dea34e; }

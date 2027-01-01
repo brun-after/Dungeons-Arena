@@ -1,3 +1,6 @@
+import { guardarItem } from '../progression/inventario';
+import { largarItem, largarPerto } from '../world/objetos';
+import { lugarAoAcaso } from './sala-viagem';
 // 17/12/2026. A sala valida o Portal temporário pela região do personagem. O registro e a
 // sincronização no chão usam a sala de cada ponta, que no Mundo contínuo é o atlas inteiro.
 import { celulaOcupada, chebyshev } from '../combat/geometria';
@@ -13,13 +16,16 @@ import { emCombate } from '../progression/buffs';
 import { mediasRegionais, type MediaRegional } from './viagem-cidade';
 import type { Sessao } from '../arena/sala';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
-import type { Celula } from '../core/comandos';
+import type { Celula, EntidadeId } from '../core/comandos';
 import { vivo, type Entidade } from '../entities/entidade';
 import { RetornosDaSala } from './retorno';
 import { resumoDosAcampamentos } from './painel-acampamentos';
 import { descobrir, fichaAtualizada, type FichaDoMundo } from './ficha-mundo';
-import { estruturaDoDestino, limitesDasCriaturas } from './reino';
+import { estruturaDoDestino, limitesDasCriaturas, type RegiaoDoMundo } from './reino';
 import { niveisDoInterior } from './destinos-portais';
+import { PedrasParty, type DestinoDaParty } from './pedras-party';
+import { gastarMaterial } from './selos';
+import type { AcaoDoMundo } from './acoes';
 import { instanciaDaEntrada } from './escadas';
 import { idDoLugar } from './lugares';
 import { chaveDoDono } from './objetos-mundo';
@@ -30,6 +36,62 @@ import type { Presenca } from './sala-mundo';
 export const PERGAMINHO_RETORNO = 'pergaminho_retorno';
 
 export abstract class SalaDePortais extends SalaDeDesafios {
+  protected readonly pedras = this.opcoesMundo.pedrasParty ?? new PedrasParty();
+  protected readonly removerDasPedras = new Map<string, () => void>();
+
+  protected registrarPedras(s: Sessao, p: Presenca, saindo: () => boolean): void {
+    const id = p.ficha.personagem.bolsa.personagemId;
+    if (!id || buscarEntidade(this.estado, s.entidadeId)?.bolsa?.personagemId !== id) return;
+    const corpo = () => buscarEntidade(this.estado, s.entidadeId);
+    const remover = this.pedras.registrar(id, {
+      grupo: () => p.grupo,
+      avisar: a => { this.avisar(s, a); },
+      local: comoDestino => {
+        const e = corpo();
+        if (!s.conectada || s.partida || saindo() || !e?.bolsa || !vivo(e) || e.sono || e.bonecoAte || e.quedaPortal
+          || this.ocupadoParaPartida(e.id) || this.emDesafio(e.id)) return null;
+        const regiao = this.regiaoDe(e);
+        if (regiao?.id === 'vespera' || (!regiao && this.lugar.tipo === 'mundo')) return null;
+        const instancia = this.opcoesMundo.instancia ?? null;
+        if (comoDestino && this.lugar.tipo === 'masmorra' && (!p.grupo || instancia !== 'grupo:' + p.grupo + ':' + this.lugar.masmorra.id)) return null;
+        const lugar = regiao ? 'regiao:' + regiao.id : this.idLugar;
+        return { id, nome: e.nome, lugar, ponto: this.pontoDaParty(e), instancia };
+      },
+      gastarChamado: () => {
+        const e = corpo();
+        if (!e?.bolsa || !gastarMaterial(e.bolsa, 'pedra_chamado', 1)) return false;
+        Object.assign(p.ficha, fichaAtualizada(p.ficha, e));
+        return true;
+      },
+      viajar: d => {
+        const e = corpo();
+        if (e) this.irAoAliado(s, e, p, d);
+      },
+    });
+    this.removerDasPedras.set(s.entidadeId, remover);
+  }
+
+  protected irAoAliado(s: Sessao, e: Entidade, p: Presenca, d: DestinoDaParty): void {
+    Object.assign(p.ficha, fichaAtualizada(p.ficha, e));
+    if (d.lugar === this.idLugar && d.instancia === (this.opcoesMundo.instancia ?? null)) {
+      const ponto = this.chegadaDaCidade(d.ponto, p.ficha, p.visita) ?? d.ponto;
+      this.levar(e, ponto);
+      this.protegerChegada(e, ponto);
+    } else this.trocar(s, p, d.lugar, d.ponto, d.instancia);
+  }
+
+  protected chamadoParty(s: Sessao, e: Entidade, p: Presenca, a: Extract<AcaoDoMundo, { a: 'chamadoParty' }>): void {
+    const agora = this.opcoesMundo.agora(), id = p.ficha.personagem.bolsa.personagemId;
+    if (a.op === 'responder') {
+      this.pedras.responder(id, a.numero, a.aceitar, agora);
+    } else if (!e.bolsa?.mochila.some(i => i.itemId === 'pedra_chamado' && i.qtd > 0)) {
+      this.avisar(s, { tipo: 'recusa', motivo: 'sem_chamado' });
+    } else if (a.op === 'listar') {
+      this.avisar(s, { tipo: 'destinosChamado', aliados: this.pedras.aliados(id, true) });
+    } else if (!this.pedras.chamar(id, a.alvo, agora, this.ctx.balance.mundo.grupo.conviteS * 1000)) {
+      this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' });
+    }
+  }
   protected readonly retornos = new RetornosDaSala();
   private readonly portais = this.opcoesMundo.portais ?? new PortaisTemporarios();
   private readonly curasNpc = new WeakMap<Entidade, Map<string, number>>();
@@ -192,6 +254,50 @@ export abstract class SalaDePortais extends SalaDeDesafios {
     } else this.trocar(s, p, 'regiao:' + destino, null, null);
   }
 
+  protected regiaoAtual(e?: { x: number; y: number }): RegiaoDoMundo | null {
+    if (this.lugar.tipo === 'regiao') return this.lugar.regiao;
+    if (this.lugar.tipo === 'mundo') return e ? this.regiaoDe(e) : null;
+    const id = this.lugar.tipo === 'masmorra' ? this.lugar.masmorra.id : this.lugar.covil.id;
+    return estruturaDoDestino(this.reino, id)?.regiao ?? null;
+  }
+  custoDoPortal(alvo: RegiaoDoMundo, e?: { x: number; y: number }): number {
+    const aqui = this.regiaoAtual(e);
+    const distancia = aqui ? Math.max(Math.abs(aqui.gx - alvo.gx), Math.abs(aqui.gy - alvo.gy)) : 1;
+    const regras = this.ctx.balance.mundo.portal;
+    return regras.ouroBase + regras.ouroPorRegiao * distancia;
+  }
+  protected sessaoDaEntidade(id: EntidadeId): Sessao | undefined {
+    return [...this.sessoes.values()].find((s) => s.entidadeId === id);
+  }
+  protected dar(e: Entidade, itemId: string): void {
+    const item = this.ctx.conteudo.itens.get(itemId);
+    if (!item || !e.bolsa) return;
+    if (!guardarItem(e.bolsa, item, 1, this.ctx.balance.inventario)) largarPerto(this.ctx, e.x, e.y, (x, y) => largarItem(this.estado, itemId, x, y, []));
+  }
+  protected conferirRetornos(): void {
+    for (const { entidadeId, fim: resultado, destino } of this.retornos.conferir(this.estado, this.ctx)) {
+      const s = this.sessaoDaEntidade(entidadeId);
+      const p = this.presencas.get(entidadeId);
+      const e = buscarEntidade(this.estado, entidadeId);
+      if (!s || !p || !e) continue;
+      // A barraca pode expirar ou deixar de ser compartilhada durante a conjuração.
+      const acampando = resultado === 'concluido' && (destino?.startsWith('acampamento:') || destino?.startsWith('barraca:'));
+      const ponto = acampando ? this.acampamentosDeRetorno(p).find(a => a.destino === destino) : undefined;
+      const paraAliado = resultado === 'concluido' && destino?.startsWith('aliado:');
+      const aliado = paraAliado && this.pedras.destino(p.ficha.personagem.bolsa.personagemId, destino?.slice(7) ?? '');
+      const fim = (acampando && !ponto) || (paraAliado && !aliado) ? 'cancelado' : resultado;
+      this.avisar(s, { tipo: 'retorno', fim });
+      if (fim !== 'concluido') this.dar(e, PERGAMINHO_RETORNO);
+      Object.assign(p.ficha, fichaAtualizada(p.ficha, e));
+      if (aliado) this.irAoAliado(s, e, p, aliado);
+      else if (ponto) this.irAoAcampamento(s, e, p, ponto);
+      else if (fim === 'concluido') this.chegarPeloPortal(s, p, destino ?? p.ficha.vilaSalva);
+      else if (fim === 'desviado') {
+        const destino = lugarAoAcaso(this.reino, this.regiaoAtual(e)?.id ?? p.ficha.vilaSalva, `${p.identidade}:${this.estado.tick}`);
+        if (destino) this.trocar(s, p, `regiao:${destino.regiao.id}`, destino.chegada, null);
+      }
+    }
+  }
   protected informarRetornos(s: Sessao, e: Entidade, p: Presenca): void {
     if (!vivo(e) || this.retornos.conjurando(e.id)) return;
     if (!e.bolsa?.mochila.some(m => m.itemId === PERGAMINHO_RETORNO && m.qtd > 0)) {
@@ -199,7 +305,8 @@ export abstract class SalaDePortais extends SalaDeDesafios {
       return;
     }
     const acampamentos = this.acampamentosDeRetorno(p).map(({ destino, regiao, party, nome }) => ({ destino, regiao, party, nome }));
-    this.avisar(s, { tipo: 'destinosRetorno', central: this.reino.inicio, salva: p.ficha.vilaSalva, acampamentos });
+    const aliados = this.pedras.aliados(p.ficha.personagem.bolsa.personagemId);
+    this.avisar(s, { tipo: 'destinosRetorno', central: this.reino.inicio, salva: p.ficha.vilaSalva, acampamentos, ...(aliados.length && { aliados }) });
   }
 
   get idLugar(): string {

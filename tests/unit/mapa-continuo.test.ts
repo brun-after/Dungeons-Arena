@@ -37,6 +37,12 @@ describe('cartografia contínua', () => {
     estado.aliadosMapa = [{id:'a', nome:'Ana', x:830, y:622, morto:false}];
     expect(referenciasVivas(refs, estado, eu, []).filter(p => p.tipo === 'aliado'))
       .toEqual([{tipo:'aliado', x:830, y:622, nome:'Ana', cor:'#6edbff'}]);
+    const abrirAliado = vi.fn();
+    const ana = { nome: 'Ana', personagemId: 'pers-ana', lugar: refs.lugar(), lider: false, classeId: 'mago', nivel: 5,
+      atual: { id: 'a', x: 3, y: 4, lugar: refs.lugar(), hp: 12, hpMax: 18, nivel: 5 } };
+    const sinais = referenciasVivas({ ...refs, abrirAliado, membros: () => [ana] }, estado, eu, []);
+    sinais.find(p => p.tipo === 'aliado')?.abrir?.();
+    expect(abrirAliado).toHaveBeenCalledWith(ana);
   });
   it('mostra o progresso só nas masmorras e preserva o segredo das entradas ocultas', () => {
     const historico: HistoricoMapa = { descobertas: [], masmorras: { gruta_do_orvalho: 'vencida', gruta_das_nascentes: 'visitada' } };

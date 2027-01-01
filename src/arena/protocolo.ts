@@ -422,7 +422,8 @@ export function lerMensagemCliente(texto: string): LeituraCliente {
     case 'pedirCertificado':
       return { ok: true, msg: { t: 'pedirCertificado' } };
     case 'viajar':
-      if ((typeof bruto.destino !== 'string' || !bruto.destino || bruto.destino.length > (bruto.destino.startsWith('barraca:') ? 128 : MAX_ID)) || (bruto.pagamento !== 'ouro' && bruto.pagamento !== 'pergaminho')) return malformada();
+      if (typeof bruto.destino !== 'string' || !bruto.destino || (bruto.pagamento !== 'ouro' && bruto.pagamento !== 'pergaminho')) return malformada();
+      if (bruto.destino.length > (bruto.destino.startsWith('barraca:') ? 128 : bruto.destino.startsWith('aliado:') ? MAX_ID + 7 : MAX_ID)) return malformada();
       return { ok: true, msg: { t: 'viajar', destino: bruto.destino, pagamento: bruto.pagamento } };
     case 'acaoMundo': {
       const acao = lerAcaoDoMundo(bruto.acao);

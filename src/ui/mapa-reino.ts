@@ -3,7 +3,7 @@ import { t } from '../i18n';
 import { AZUL_BARRACA, TRACADO_BARRACA } from './marcos-do-mapa';
 
 /** Rede de estradas em vista geográfica, com o norte para cima. O terreno e o minimapa seguem a câmera. */
-export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly string[], escolher: (id: string, nome: string) => void, acampamentos: readonly import('./mundo-continuo-tela').PontoDeAcampamento[] = [], membros: readonly import('../mundo/avisos').MembroVisto[] = []): SVGSVGElement {
+export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly string[], escolher: (id: string, nome: string) => void, acampamentos: readonly import('./mundo-continuo-tela').PontoDeAcampamento[] = [], membros: readonly import('../mundo/avisos').MembroVisto[] = [], abrirAliado?: import('./pedras-party').AbrirAliado): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 1000 550');
@@ -79,8 +79,23 @@ export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly 
       const marca = document.createElementNS(ns, 'text');
       marca.setAttribute('x', String(p.x)); marca.setAttribute('y', String(p.y + 54));
       marca.style.fill = '#83dcfe'; marca.style.fontSize = '12px';
-      marca.textContent = aliados.map(m => m.nome).join(' · ');
-      grupo.append(marca);
+      for (const [i, m] of aliados.entries()) {
+        const nome = document.createElementNS(ns, 'tspan');
+        if (i) marca.append(' · ');
+        nome.textContent = m.nome;
+        if (abrirAliado && m.personagemId) {
+          nome.style.pointerEvents = 'all';
+          nome.style.cursor = 'pointer';
+          nome.setAttribute('role', 'button');
+          nome.setAttribute('tabindex', '0');
+          nome.addEventListener('click', () => { abrirAliado(m); });
+          nome.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirAliado(m); }
+          });
+        }
+        marca.append(nome);
+      }
+      marcadores.append(marca);
     }
     const locais = acampamentos.filter(a => a.regiao === r.id);
     for (const [i, a] of locais.entries()) {

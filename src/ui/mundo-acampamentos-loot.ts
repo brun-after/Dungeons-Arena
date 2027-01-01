@@ -21,6 +21,7 @@ import { medalhaoNoArco } from './interface-toque';
 import './loot-acampamentos.css';
 
 export interface OpcoesAcampamentosELoot {
+  abrirAliado: import('./pedras-party').AbrirAliado;
   marcar: (r: import('../mundo/painel-acampamentos').ResumoDeAcampamento) => void;
   ctx: ContextoSimulacao;
   reino: Reino;

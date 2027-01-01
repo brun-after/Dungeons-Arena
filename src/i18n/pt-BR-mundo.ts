@@ -177,7 +177,7 @@ export const textosMundo = {
   'mundo.passagem.trilha': 'Trilha entre as árvores · trégua',
   'mundo.falha': 'Não deu para entrar no Mundo. Tente de novo.',
   'mundo.retorno.botao': 'Pedra de retorno',
-  'mundo.retorno.dica': 'Volte à vila central, ao último save em cidade ou a um acampamento.',
+  'mundo.retorno.dica': 'Vá até um aliado da party, a vila central, o último save em cidade ou um acampamento.',
   'mundo.sair': 'Sair',
   'mundo.sairRotulo': 'Sair do Mundo (a progressão fica; você volta na última vila salva)',
 
@@ -235,7 +235,7 @@ export const textosMundo = {
   'mundo.recusa.nao_descoberto': 'Você ainda não descobriu esse lugar.',
   'mundo.recusa.destino_invalido': 'Não dá para viajar daqui para lá.',
   'mundo.recusa.masmorra_em_recarga': 'A recompensa desta dungeon ainda não voltou para você.',
-  'mundo.recusa.sem_chamado': 'Você precisa de 1 Pedra do Chamado na mochila para mover seu acampamento.',
+  'mundo.recusa.sem_chamado': 'Você precisa de 1 Pedra do Chamado na mochila.',
   'mundo.recusa.tocha_dia': 'A tocha só funciona no entardecer, à noite e ao amanhecer.',
   'mundo.recusa.acampamento_combate': 'Saia de combate para montar ou mover o acampamento.',
   'mundo.recusa.mesmo_lugar': 'Você já está aqui.',

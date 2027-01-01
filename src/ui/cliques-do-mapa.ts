@@ -25,6 +25,7 @@ import { tocarViagem } from './viagem-necro';
 const DUPLO_MS = 240;
 
 interface Opcoes {
+  referenciasMapa?: import('./referencias-mapa').ReferenciasMapa | undefined;
   ctx: ContextoSimulacao;
   estado: () => EstadoJogo;
   jogador: () => Entidade | undefined;
@@ -156,6 +157,17 @@ export function criarCliquesDoMapa(o: Opcoes) {
       return false;
     }
     if (!hostil) {
+      // O primeiro toque continua escolhendo o alvo da cura. Repetir no mesmo aliado abre as pedras.
+      if (!seguindo && !eu?.retorta?.preparo && o.referenciasMapa?.abrirAliado && suporte.escolhido) {
+        const refs = o.referenciasMapa;
+        const m = refs.membros().find(m => !m.eu && m.personagemId && m.atual?.id === suporte.escolhido &&
+          (refs.atlas ? m.lugar?.startsWith('regiao:') : m.lugar === refs.lugar()));
+        const alvo = m && mundo.entidades.find(e => e.id === suporte.escolhido && !e.morto && e.grupo && e.grupo === eu?.grupo);
+        if (m && alvo && celulaOcupada(alvo).x === c.x && celulaOcupada(alvo).y === c.y) {
+          o.referenciasMapa.abrirAliado(m);
+          return false;
+        }
+      }
       if (suporte.tocar(c) || suporte.mirarChao(c) || tocarCirculo(mundo, ctx, eu, c, emitir)) return false;
       emitir({ t: 'irPara', x: ponto.x, y: ponto.y });
       return true;

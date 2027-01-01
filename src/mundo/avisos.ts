@@ -8,6 +8,7 @@ import type { EventoDaRegiao } from './eventos-mundo';
 import type { ItemNaMochila } from '../entities/entidade';
 import type { MissaoAtiva } from './ficha-mundo';
 import type { Perigo } from './reino';
+import type { AliadoDaPedra } from './pedras-party';
 
 export interface MarcosDeClasse {
   classe: string;
@@ -169,7 +170,10 @@ export type AvisoDoMundo =
   | { tipo: 'lugar'; lugar: string; nome: string; perigo: Perigo | 'dungeon'; pvp: boolean; canal: number; vilaSalva: string; descobertas: string[]; andar?: { numero: number; total: number; torre?: boolean } }
   | { tipo: 'encontroMissao'; nome: string; regiao: string; vagas: number; ate: number }
   | { tipo: 'salvo'; vila: string }
-  | { tipo: 'destinosRetorno'; central: string; salva: string; acampamentos: { destino: string; regiao: string; party: boolean; nome?: string }[] }
+  | { tipo: 'destinosRetorno'; aliados?: AliadoDaPedra[]; central: string; salva: string; acampamentos: { destino: string; regiao: string; party: boolean; nome?: string }[] }
+  | { tipo: 'destinosChamado'; aliados: AliadoDaPedra[] }
+  | { tipo: 'chamadoParty'; numero: number; ate: number; nome: string; lugar: string }
+  | { tipo: 'resultadoChamado'; numero: number; resultado: 'enviado' | 'recusado' | 'expirado' | 'cancelado' | 'aceito' }
   | { tipo: 'portais'; destinos: DestinoDePortal[]; livreEm: number; temPergaminho: boolean }
   | { tipo: 'descoberta'; lugar: string; nome: string }
   | { tipo: 'progressoMasmorras'; masmorras: ProgressoMasmorras }

@@ -45,6 +45,7 @@ import { criarCondutor } from './ui/condutor';
 import { criarEscolhaDeRenascer } from './ui/escolha-renascer';
 import { criarGuiaMundo, criarOrientacaoMundo, esquecerLapide, marcarLapide, type OrientacaoMundo } from './ui/orientacao-mundo';
 import { abrirPortalTemporario } from './ui/portal-mapa';
+import { criarPedrasParty } from './ui/pedras-party';
 import { PORTAL_TEMPORARIO } from './mundo/objetos-mundo';
 import type { ContextoSimulacao } from './core/contexto';
 import { proximaEtapa, type DestinoNoMapa } from './mundo/orientacao';
@@ -359,14 +360,16 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   const idDoJogador = () => eu.entidadeId ?? 'p1';
   const vilaSalvaAgora = (): string | null => ultimoLugar?.vilaSalva ?? vilaSalva;
   const estadoAtual = () => eu.previsto;
-  const enviarAcao = (acao: AcaoDoMundo) => {
-    eu.acaoDoMundo(acao);
-  };
+  const enviarAcao = (acao: AcaoDoMundo) => { eu.acaoDoMundo(acao); };
   // Marco 53 (22/11/2026, D-203): o condutor anda sozinho até o ponto do mapa ou atrás do companheiro seguido.
   const condutor = criarCondutor(() => ctx.fase, (cmd) => { eu.enviarComando(cmd); }, (c) => {
     if (c) avisar(c.tipo === 'seguir' ? t('mundo.condutor.seguindo', { nome: c.nome }) : t('mundo.condutor.indo'), 3500);
   });
+  const euAgora = () => (eu.previsto ? buscarEntidade(eu.previsto, idDoJogador()) : undefined);
+  const pedras = criarPedrasParty({ reino, enviar: enviarAcao, jogador: euAgora, agora: horaDaSala, avisar,
+    viajar: destino => { eu.viajar(destino, 'pergaminho'); }, parar: () => { condutor.conduzir(null); } });
   const social = criarPainelSocial({
+    abrirAliado: pedras.abrir,
     ctx, reino, estado: estadoAtual, idLocal: idDoJogador, enviar: enviarAcao, avisar: (texto) => { avisar(texto, 4000); },
     seguir: (nome) => { condutor.conduzir(nome ? { tipo: 'seguir', nome } : null); },
     seguindo: () => { const c = condutor.atual(); return c?.tipo === 'seguir' ? c.nome : null; },
@@ -393,7 +396,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     },
     agoraMs: () => Date.now(),
   });
-  const euAgora = () => (eu.previsto ? buscarEntidade(eu.previsto, idDoJogador()) : undefined);
   const viagem = viagemCidade({ ctx, reino, agora:horaDaSala, lugar:()=>lugarAgora(), jogador:euAgora, enviar:enviarAcao,
     emitir:cmd=>{ eu.enviarComando(cmd); }, marcar:d=>{
       const a = noAtlas?.areaDe(d.lugar);
@@ -406,7 +408,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     const lugar='regiao:'+m.regiao, area=noAtlas?.areaDe(lugar);
     orientacao.definir({lugar,nome:m.titulo,ponto:{x:m.x+(area?.dx??0),y:m.y+(area?.dy??0)}});
   },id=>id==='vespera'?'Véspera':reino.regioes.find(r=>r.id===id)?.nome??id,ctx.balance.mundo.sino,avisar);
-  const extras = criarAcampamentosELoot({ ctx, reino,abrirCampanha:sino.abrir,
+  const extras = criarAcampamentosELoot({ ctx, reino, abrirCampanha: sino.abrir, abrirAliado: pedras.abrir,
     marcar: r => {
       const lugar = 'regiao:' + r.regiao;
       const area = noAtlas?.areaDe(lugar);
@@ -416,7 +418,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   const desmontar = () => {
     tirarAnterior();
     clearInterval(pollingParty.timer);
-    cargueiro.fechar(); viagem.fechar(); relogio.destruir();
+    cargueiro.fechar(); viagem.fechar(); pedras.fechar(); relogio.destruir();
     pararLaco?.();
     cena?.desmontar(); extras.destruir();
     cena = null;
@@ -434,7 +436,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   const referenciasMapa: ReferenciasMapa = {
     historico: { descobertas: [], masmorras: {} },
     atlas: noAtlas?.atlas ?? null, observarMapa: noAtlas?.observarMapa, lugar: lugarAgora, membros: () => membrosParty,
-    acampamentos: () => pontosAcampados, setas: lerSetas(),
+    acampamentos: () => pontosAcampados, setas: lerSetas(), abrirAliado: pedras.abrir,
   };
   const verMapa = () => {
     if (!ultimoLugar || document.querySelector('.mapa-expandido')) return;
@@ -461,6 +463,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     ev.preventDefault();
   };
   const tratarAviso = (a: AvisoDoMundo) => {
+    if (pedras.receber(a)) return;
     viagem.receber(a);
     if (a.tipo === 'desafio' || a.tipo === 'erroDesafio') {
       if (a.tipo === 'desafio' && a.placar.fase === 'jogando' && !extras.party.jogando()) condutor.conduzir(null);
@@ -484,11 +487,9 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       anuncioChefe.chegou();
       if (a.pvp && !document.body.classList.contains('toque')) avisar(t('mundo.perigo.perigoso'), 6000);
     } else if (a.tipo === 'destinosRetorno') {
-      abrirRetorno(a, reino, destino => { eu.viajar(destino, 'pergaminho'); });
+      abrirRetorno(a, reino, destino => { condutor.conduzir(null); eu.viajar(destino, 'pergaminho'); });
     } else if (a.tipo === 'portais') {
-      abrirPortal(a, horaDaSala, (destino, pagamento) => {
-        eu.viajar(destino, pagamento);
-      });
+      abrirPortal(a, horaDaSala, (destino, pagamento) => { eu.viajar(destino, pagamento); });
     } else if (a.tipo === 'visoesParty') {
       consultaParty.concluir();
       visoesExternas = a.visoes;
@@ -609,7 +610,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       eu.enviarComando(cmd);
     },
     acoesExtras: [...extras.botoes, sair],
-    usosDoItem: { [PORTAL_TEMPORARIO]: usarPortal, [PERGAMINHO_RETORNO]: usarRetorno },
+    usosDoItem: { [PORTAL_TEMPORARIO]: usarPortal, [PERGAMINHO_RETORNO]: usarRetorno, pedra_chamado: pedras.listar },
     jornada: extras.jornada,
     pausaOJogo: false, partyMundo: true,
     referenciasMapa,

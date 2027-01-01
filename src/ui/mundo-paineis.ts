@@ -20,6 +20,7 @@ import { nomeDaEntrada, limitesDasCriaturas, territorioDoLugar, type Reino } fro
 import { botao, dialogo, paragrafo } from './mundo-dialogos';
 import { buscaNoMapa, buscaRegiao } from './busca-regiao';
 import { niveisDoPortal } from './niveis-portal';
+import { destinoDaPedra } from './pedras-party';
 
 export function abrirRetorno(aviso: Extract<AvisoDoMundo, { tipo: 'destinosRetorno' }>, reino: Reino, viajar: (destino: string) => void): void {
   if (document.querySelector('dialog.escolher-retorno[open]')) return;
@@ -39,6 +40,7 @@ export function abrirRetorno(aviso: Extract<AvisoDoMundo, { tipo: 'destinosRetor
   const mesma = aviso.central === aviso.salva;
   opcao((mesma ? 'Vila central · Último save em cidade' : 'Vila central') + ' · ' + cidade(aviso.central), aviso.central);
   if (!mesma) opcao('Último save em cidade · ' + cidade(aviso.salva), aviso.salva);
+  for (const m of aviso.aliados ?? []) opcao('Ir até ' + m.nome + ' · ' + destinoDaPedra(reino, m.lugar), 'aliado:' + m.id);
   for (const a of aviso.acampamentos) {
     const regiao = reino.regioes.find(r => r.id === a.regiao);
     opcao((a.nome || (a.party ? 'Barraca da party' : 'Acampamento')) + ' · ' + (regiao?.nome ?? a.regiao), a.destino);
@@ -147,8 +149,10 @@ export function abrirMapa(reino: Reino, lugar: string, historico: HistoricoMapa,
   const { descobertas } = historico;
   if (document.querySelector('.mapa-expandido')) return;
   const camadas = camadasIniciais();
-  const refs = terreno?.referenciasMapa;
   const d = dialogo(t('mundo.mapa.titulo'), undefined, 'mapa');
+  const originais = terreno?.referenciasMapa;
+  const abrirAliado = originais?.abrirAliado;
+  const refs = abrirAliado ? { ...originais, abrirAliado: (m: import('../mundo/avisos').MembroVisto) => { abrirAliado(m, d.fechar); } } : originais;
   d.el.classList.add('mapa-expandido');
   const atual = [...reino.regioes, ...reino.masmorras, ...reino.covis].find(x => lugar.endsWith(`:${x.id}`));
   // 09/11/2026 (D-143): as instruções e a bússola recolhidas (no celular, tomavam meia tela antes do mapa).
@@ -239,7 +243,7 @@ export function abrirMapa(reino: Reino, lugar: string, historico: HistoricoMapa,
   const desenharReino = (mapa: Reino) => {
   territorioAtual = mapa;
   grade.textContent='';
-  atlas.replaceChildren(atlasDoReino(mapa, lugar, descobertas, (id, nome) => { void abrirRegiao(id, nome); }, acampamentosVisiveis(), refs?.membros() ?? []));
+  atlas.replaceChildren(atlasDoReino(mapa, lugar, descobertas, (id, nome) => { void abrirRegiao(id, nome); }, acampamentosVisiveis(), refs?.membros() ?? [], refs?.abrirAliado));
   for(const [id,b] of botoesReinos)b.setAttribute('aria-pressed',String(id===mapa.id));
   grade.style.gridTemplateColumns = `repeat(${String(mapa.largura)}, 1fr)`;
   for (let gy = 0; gy < mapa.altura; gy++) {

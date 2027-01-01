@@ -53,7 +53,7 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
 
   function membros() {
     const linhas = grupo.membros.map(m => {
-      const a = m.atual, chave = a?.id, eu = !!chave && chave === id();
+      const a = m.atual, chave = a?.id, eu = m.eu ?? (!!chave && chave === id());
       const linha = bloco('party-membro');
       const nome = bloco('party-nome');
       const jogador = texto(m.nome);
@@ -73,6 +73,12 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
         ficha.append(vida);
       }
       linha.append(ficha);
+      if (!atual && !eu && m.personagemId && m.lugar && a && a.hp > 0) {
+        const viajar = botao('Ir até ou convocar', () => { o.abrirAliado(m, fechar); }, false, 'botao-cabecalho');
+        viajar.setAttribute('aria-label', 'Ir até ou convocar ' + m.nome);
+        viajar.addEventListener('click', ev => { ev.stopPropagation(); });
+        ficha.append(viajar);
+      }
       if (eu) linha.append(texto(modo === 'times' && !atual ? equipe('A') : t('party.eu')));
       else if (!atual && chave && permitido(m)) {
         if (modo === 'times') {
