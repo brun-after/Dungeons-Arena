@@ -80,7 +80,7 @@ function linhasProprias(nome: NomeAtributo, a: Atributos, ctx: ContextoSimulacao
     }
     case 'carisma':
       return [
-        t('dica.carisma.1', { d20: fmt(chanceDeVinte(a.carisma, b.combate.carismaNeutro) * 100) }),
+        t('dica.carisma.1', { d20: fmt(chanceDeVinte(a.carisma, b.combate) * 100), teto: b.combate.chanceMaxVintePct, pontos: b.combate.carismaTetoD20 }),
         t('dica.carisma.2'),
         t('dica.carisma.3', { desconto: descontoNaLojaPct(a, b) }),
       ];

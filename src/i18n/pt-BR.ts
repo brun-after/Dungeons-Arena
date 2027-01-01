@@ -532,7 +532,7 @@ export const ptBR = {
   'dica.inteligencia.3': 'Estudo de habilidades {pct}% mais curto.',
   'dica.sabedoria.1': 'Mana máxima {mana}; recupera {regen} por segundo.',
   'dica.sabedoria.2': 'Armadilhas: procura a {raio} células, {revelar}% por teste para revelar e {desarmar}% para desarmar.',
-  'dica.carisma.1': 'Chance extra de tirar 20 no d20 (crítico ×2): +{d20}%.',
+  'dica.carisma.1': 'Chance de tirar 20 no d20 (crítico ×2) de {d20}%. Chega a {teto}% com {pontos} de Carisma.',
   'dica.carisma.2': 'Inimigos hesitam mais antes de agir.',
   'dica.carisma.3': 'Desconto na loja: {desconto}%.',
   'ficha.resumo': 'Defesa {defesa} · Vida máx. {hp} · Mana máx. {mana}',

@@ -52,22 +52,22 @@ describe('crítico pelo d20 (§2.7)', () => {
     for (const [d20, mult] of casos) expect(multiplicadorD20(d20, TABELA)).toBe(mult);
   });
 
-  it('chance de Carisma acumula 1% + i × 0,5% por ponto acima de 10', () => {
-    expect(chanceDeVinte(10, 10)).toBe(0);
-    expect(chanceDeVinte(11, 10)).toBeCloseTo(0.015);
-    expect(chanceDeVinte(12, 10)).toBeCloseTo(0.035);
-    expect(chanceDeVinte(14, 10)).toBeCloseTo(0.04 + 0.05);
+  it('Carisma eleva a chance total de 5% a 25% em linha reta entre 10 e 100 pontos', () => {
+    expect(chanceDeVinte(0, REGRAS)).toBe(0.05);
+    expect(chanceDeVinte(10, REGRAS)).toBe(0.05);
+    expect(chanceDeVinte(28, REGRAS)).toBeCloseTo(0.09, 10);
+    expect(chanceDeVinte(55, REGRAS)).toBeCloseTo(0.15, 10);
+    expect(chanceDeVinte(99, REGRAS)).toBeLessThan(0.25);
+    expect(chanceDeVinte(100, REGRAS)).toBe(0.25);
+    expect(chanceDeVinte(150, REGRAS)).toBe(0.25);
   });
 
-  it('Carisma alto converte rolagens em 20 com a frequência esperada', () => {
+  it.each([[10, 0.05], [55, 0.15], [100, 0.25], [150, 0.25]])('inclui o 20 natural na frequência com Carisma %i', (carisma, esperado) => {
     const rng = criarRng(9);
     let vintes = 0;
-    const n = 20_000;
-    for (let i = 0; i < n; i++) if (rolarD20(rng, 20, 10) === 20) vintes++;
-    // 1/20 + (19/20) × chance(20)
-    const esperado = 0.05 + 0.95 * chanceDeVinte(20, 10);
-    expect(vintes / n).toBeGreaterThan(esperado - 0.02);
-    expect(vintes / n).toBeLessThan(esperado + 0.02);
+    const n = 100_000;
+    for (let i = 0; i < n; i++) if (rolarD20(rng, carisma, REGRAS) === 20) vintes++;
+    expect(Math.abs(vintes / n - esperado)).toBeLessThan(0.005);
   });
 });
 

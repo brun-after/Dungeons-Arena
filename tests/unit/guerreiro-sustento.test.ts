@@ -23,7 +23,7 @@ function cena(classe = 'guerreiro') {
   const efeito = (tipo: 'escudo' | 'envenenado' | 'imune_dano', valor = 0, pct = 0, alvo = a) => { aplicarEfeito(estado, ctx, alvo, construirEfeito(tipo, { valor, pct, duracaoMs: 10000 }), { acaoId: 0, id: j.id, x: j.x, y: j.y }, null, eventos); };
   const bater = (id = j.ataqueBasico, falha = false) => {
     const hab = { ...obter(resolverHabilidade(ctx, id)), formulaDano: '50', efeitos: [] };
-    const fonte = { ...fonteDaHabilidade(j, ctx, 0, hab), bonusAtributo: 0, multRolagem: 1, multDano: 1, carisma: falha ? -30 : 30 };
+    const fonte = { ...fonteDaHabilidade(j, ctx, 0, hab), bonusAtributo: 0, multRolagem: 1, multDano: 1, carisma: 10, d20Minimo: falha ? 0 : 20 };
     aplicarImpacto(estado, ctx, a, { acaoId: 1, fonte, hab, indice: 0 }, eventos);
   };
   return { ctx, estado, j, a, eventos, efeito, bater };

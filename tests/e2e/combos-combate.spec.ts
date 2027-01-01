@@ -1,6 +1,7 @@
 // Marco 19 (17/10/2026): importar uma build, executar o triplo pelos controles e persistir a descoberta.
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { criarRng } from '../../src/core/rng';
 import type { RegistroProgresso } from '../../src/save/esquema';
 
 test('Estaca, Névoa e Abalo concluem Prisão pestilenta e o diário persiste', async ({ page, isMobile }) => {
@@ -22,8 +23,8 @@ test('Estaca, Névoa e Abalo concluem Prisão pestilenta e o diário persiste', 
   j.bolsa.barra = ['estaca_de_pedra','nevoa_venenosa','abalo_sismico',null];
   // O save guarda também a barra derivada; a fixture mantém as duas representações coerentes.
   j.habilidades = j.bolsa.barra.filter((id): id is string => id !== null);
-  // Carisma 30 converte o d20 em 20; o smoke mede a sequência, sem falhas críticas aleatórias.
-  j.atributos.carisma = j.bolsa.atributosBase.carisma = 30;
+  // As primeiras 32 rolagens desta semente evitam falhas críticas durante a sequência.
+  salvo.registro.estado.rng = criarRng(135);
   j.bolsa.conhecidas.push(...j.bolsa.barra.filter((id): id is string => id !== null).map((id) => ({ id, rank: 1, caminhos: [] })));
   a.hp = a.hpMax = 5000; a.ia = null;
   salvo.registro.estado.entidades = [j,a]; salvo.registro.estado.objetos = [];

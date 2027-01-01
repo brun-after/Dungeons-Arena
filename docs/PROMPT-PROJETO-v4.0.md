@@ -557,7 +557,8 @@ configurável — mais próximo (padrão) ou menor HP. Recarga própria, modific
 | 16–19 | ×1.5 |
 | 20 | **×2** |
 
-**Carisma** dá chance de converter qualquer rolagem em 20: cada ponto acima de 10 acumula **1%** + `i × 0,5%`.
+**Carisma** aumenta linearmente a chance total de tirar 20 no d20, de **5%** com 10 pontos ou menos até
+**25%** com 100 pontos ou mais. O teto inclui o 20 natural. Combos que garantem um 20 continuam valendo.
 
 ### Defesa
 
