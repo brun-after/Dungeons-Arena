@@ -9,7 +9,7 @@ export function descargas(z: ZonaControle, t: number, simples: boolean, emitir: 
   const impacto = t >= CICLO && f < .09;
   const carga = impacto ? 1 - f * 6 : .22 + .72 * f ** 3;
   const quadro = Math.floor(t / (simples ? 8 : 5));
-  const n = simples ? 3 : 5;
+  const n = simples ? 2 : 3;
   for (let i = 0; i < n; i++) {
     const a = (z.semente % 360) * Math.PI / 180 + (i + f) * Math.PI * 2 / n;
     const r = 5 + .54 * Math.sin(i * 3 + t * .023);
@@ -24,8 +24,8 @@ export function descargas(z: ZonaControle, t: number, simples: boolean, emitir: 
       const curva = Math.sin(k * Math.PI);
       const q = polar(a + comprimento * k, r + .37 * Math.sin(fase * 5) * curva,
         curva * (.38 + carga * .97 + .24 * Math.sin(fase * 3)));
-      emitir(p, q, .035 + .056 * carga, .54 + carga * .46);
-      if (!simples && (j === 3 || j === 7)) {
+      emitir(p, q, .027 + .042 * carga, .48 + carga * .52);
+      if (!simples && j === 5 && carga > .49) {
         const b = polar(a + comprimento * k - .06, r + .52 * Math.cos(fase), q.h * .6);
         emitir(q, b, .036, .76);
         emitir(b, polar(a + comprimento * k + .03, r + .71 * Math.cos(fase), 0), .022, .5);
@@ -34,8 +34,8 @@ export function descargas(z: ZonaControle, t: number, simples: boolean, emitir: 
     }
     if (impacto) {
       for (let k = 1; k <= 9; k++) {
-        const q = polar(a + comprimento + Math.sin(k * 41 + quadro) * .05, r + .26 * Math.sin(k * 13.9), k * .39);
-        emitir(p, q, .094, carga);
+        const q = polar(a + comprimento + Math.sin(k * 41 + quadro) * .05, r + .26 * Math.sin(k * 13.9), k * .35);
+        emitir(p, q, .078, carga);
         p = q;
       }
     }

@@ -43,7 +43,7 @@ const perigos: Record<string, string> = {
   litia: 'As marcas indicam onde as paredes vão subir. Quem estiver sobre elas sofre dano e é arremessado até 5 células.',
   umbralia: 'Reduz em 20% o dano causado e a cura recebida de quem invade. Os efeitos negativos nos defensores duram 75% menos. Fantasmas drenam vida e mana.',
   halonia: 'Cura os defensores sem ferir os invasores. Atraia os inimigos para fora do círculo.',
-  oniria: 'As duas trilhas têm 2 células de largura. O turquesa acelera em 40%. O rosa reduz o movimento em 40% e causa dano.',
+  oniria: 'As duas trilhas têm 2 células de largura. O lilás claro acelera em 40%. O violeta escuro reduz o movimento em 40% e causa dano.',
   putrevia: 'Reduz a cura em 80% e fere a cada segundo. Guarde a cura para depois de sair.',
   zefiria: 'Os ventos mudam de direção e ganham força até empurrar. Andar contra eles fere. Seguir as setas acelera.',
 };

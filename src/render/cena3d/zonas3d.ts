@@ -10,26 +10,30 @@ import { MalhaZona, type Ponto } from './malha-zona';
 const S = ticksDe(1000), TAU = Math.PI * 2;
 const TEMAS: Record<string, [MateriaDoChao, number, number]> = {
   ignarea: ['fogo', 0xff601e, 0xffe28c], hiemalia: ['gelo', 0x54bcff, 0xcfffff],
-  fulguria: ['raio', 0xffb128, 0xfff5ac], putrevia: ['veneno', 0x84c52d, 0xecff90],
+  fulguria: ['raio', 0xf7dc6f, 0xffe039], putrevia: ['veneno', 0x84c52d, 0xecff90],
   umbralia: ['trevas', 0x9752ec, 0xf3b8ff], halonia: ['sagrado', 0xffc34d, 0xfffadb],
-  oniria: ['psiquico', 0xbd67ff, 0xffc5eb], litia: ['terra', 0xcf804c, 0xffdf99],
+  oniria: ['psiquico', 0xd980fa, 0xf0a0ff], litia: ['terra', 0xcf804c, 0xffdf99],
   zefiria: ['vento', 0x58d6bb, 0xd4ffff],
 };
+// Intensidade anterior à suavização no shader. As faixas de perigo têm contraste próprio.
+const INTENSIDADE: Record<string, number> = { ignarea: .275, fulguria: .16, umbralia: .34, oniria: .23 };
 const subir = (a: Ponto, h: number) => ({ x: a.x, y: a.y, h: a.h + h });
 const limitar = (f: number) => Math.max(0, Math.min(1, f));
 
 function gravar(g: MalhaZona, z: ZonaControle, ativa: boolean, cor: number, luz: number, simples: boolean) {
   const { x, y, raio } = z;
-  g.anel(x, y, raio, .27, cor, .22);
-  g.anel(x, y, raio, .065, luz, .91);
+  const discreta = z.dimensao === 'ignarea' || z.dimensao === 'fulguria' || z.dimensao === 'oniria';
+  g.anel(x, y, raio, .2, cor, .16);
+  g.anel(x, y, raio, .055, luz, .76);
   for (let i = 0; i < 24; i++) {
+    if (discreta && i % 6 !== 0) continue;
     const a = TAU * i / 24, dx = Math.cos(a), dy = Math.sin(a);
     const u = x + dx * (raio - .21), v = y + dy * (raio - .21);
     if (!(i % 3)) {
       const base = g.ponto(u, v, .04);
       const h = ativa ? .78 : .59;
       g.cristal(base, .153, h, cor, luz);
-      if (!simples) g.faixa(g.ponto(u - dy * .22, v + dx * .22), g.ponto(u + dy * .22, v - dx * .22),
+      if (!simples && !discreta) g.faixa(g.ponto(u - dy * .22, v + dx * .22), g.ponto(u + dy * .22, v - dx * .22),
         subir(base, h * 2.2), subir(base, h * 2.2), cor, .46, 0);
     } else {
       g.face(g.ponto(u - dy * .095, v + dx * .095), g.ponto(u + dy * .095, v - dx * .095), g.ponto(u - dx * .3, v - dy * .3, .1), cor, .85, luz);
@@ -38,11 +42,9 @@ function gravar(g: MalhaZona, z: ZonaControle, ativa: boolean, cor: number, luz:
   if (!ativa) return;
   if (z.dimensao === 'fulguria') for (const r of [3.5, 6.5]) g.anel(x, y, r, .07, luz, .7);
   if (z.dimensao === 'ignarea') for (const { a, b } of desenhoZona(z).jatos) {
-    for (const p of [a, b]) {
-      g.anel(p.x, p.y, .49, .49, 0x291324, .9);
-      g.anel(p.x, p.y, .42, .09, 0xff7222, .95);
-      g.anel(p.x, p.y, .25, .2, 0xffbf43, .72);
-    }
+    g.anel(a.x, a.y, .34, .34, 0x291324, .8);
+    g.anel(a.x, a.y, .34, .06, 0xff832c, .81);
+    g.anel(b.x, b.y, .18, .18, 0xff9447, .46);
   }
 }
 
@@ -54,7 +56,7 @@ function fontes(g: MalhaZona, z: ZonaControle, t: number, simples: boolean) {
     if (t < j.atraso || fase > VOO + S * .22) continue;
     const f = fase / VOO;
     g.anel(b.x, b.y, 1.4, .09, 0xffdf73, .96);
-    g.anel(b.x, b.y, 1.4, 1.39, 0xff5520, .12 + .22 * f);
+    g.anel(b.x, b.y, 1.4, 1.39, 0xff5520, .08 + .13 * f);
     const ponto = (k: number) => {
       const h = g.altura(a.x, a.y) * (1 - k) + g.altura(b.x, b.y) * k + .18 + 10 * k * (1 - k);
       return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, h };
@@ -66,7 +68,7 @@ function fontes(g: MalhaZona, z: ZonaControle, t: number, simples: boolean) {
       const q = ponto(Math.max(0, k));
       g.fita(p, q, .65 * r, 0xf43a11, .7, .58 * r);
       g.fita(subir(p, .085), subir(q, .085), .3 * r, 0xffeb83, 1, .24 * r);
-      if (!simples && i % 2) g.cristal(q, .2 * r, .7 * r, 0xff4523, 0xffd05a, .17);
+      if (!simples && i % 4 === 1) g.cristal(q, .2 * r, .7 * r, 0xff4523, 0xffd05a, .17);
       p = q;
       if (k <= 0) break;
     }
@@ -75,8 +77,12 @@ function fontes(g: MalhaZona, z: ZonaControle, t: number, simples: boolean) {
 }
 
 function espirais(g: MalhaZona, z: ZonaControle, t: number, simples: boolean) {
+  const iris = .49 + (simples ? 0 : .095 * Math.cos(t * .047));
+  g.anel(z.x, z.y, 1.06, .12, 0xd980fa, .8);
+  g.anel(z.x, z.y, iris, iris, 0xefafff, .68);
   for (const [i, trilha] of desenhoZona(z).trilhas.entries()) {
-    const cor = i ? 0xff3478 : 0x1ce7c9;
+    // Duas espirais intercaladas. A luz percorre as trilhas em sentidos opostos, sem deslocar a colisão.
+    const cor = i ? 0x501674 : 0xd980fa;
     let anterior: { dir: Ponto; esq: Ponto; fio: Ponto } | undefined;
     for (const [k, p] of trilha.entries()) {
       const a = g.ponto(p.x, p.y);
@@ -85,11 +91,12 @@ function espirais(g: MalhaZona, z: ZonaControle, t: number, simples: boolean) {
       const ang = Math.atan2(c.y - b.y, c.x - b.x);
       const dx = Math.sin(ang), dy = -Math.cos(ang);
       const dir = g.ponto(p.x + dx, p.y + dy), esq = g.ponto(p.x - dx, p.y - dy);
-      const fio = subir(a, .13 + .09 * Math.sin(k * .47 - t * .075));
+      const fase = k * .21 + (i ? -1 : 1) * t * .036;
+      const brilho = simples ? .5 : .5 + .5 * Math.cos(fase);
+      const fio = subir(a, .035 + .038 * brilho);
       if (anterior) {
-        g.faixa(anterior.esq, anterior.dir, dir, esq, cor, .35);
-        g.fita(anterior.fio, fio, .074, i ? 0xff97ab : 0xbefff9, .9);
-        if (k % (simples ? 16 : 8) === 0) g.cristal(fio, .095, .42, cor, 0xfffaff, 0, .9);
+        g.faixa(anterior.esq, anterior.dir, dir, esq, cor, (i ? .68 : .36) + .09 * brilho);
+        g.fita(anterior.fio, fio, .12 + .17 * brilho, i ? 0x270833 : 0xf1b2ff, .5 + .24 * brilho);
       }
       anterior = { dir, esq, fio };
     }
@@ -147,11 +154,11 @@ function motivos(g: MalhaZona, z: ZonaControle, t: number, simples: boolean, cor
       break;
     case 'fulguria': {
       const f = (t % CICLO) / CICLO;
-      g.anel(x, y, 6.5, 3, cor, t >= CICLO && f < .08 ? .55 : .07 + .36 * f ** 4);
+      g.anel(x, y, 6.5, 3, cor, t >= CICLO && f < .08 ? .24 : .035 + .16 * f ** 4);
       descargas(z, t, simples, (a, b, largura, alfa) => {
         const p = g.ponto(a.x, a.y, a.h), q = g.ponto(b.x, b.y, b.h);
-        g.fita(p, q, largura * 4, cor, .29 * alfa);
-        g.fita(p, q, largura, 0xfffbe1, alfa);
+        g.fita(p, q, largura * 3, 0xffca00, .26 * alfa);
+        g.fita(p, q, largura, 0xffdf18, alfa);
       });
       break;
     }
@@ -226,7 +233,7 @@ export class Zonas3d {
       const t = s.tick - z.inicio;
       // O material do terreno já acompanha a noite, a elevação e os efeitos do elemento.
       if (t >= 0) areas.push({ chave, semente: z.semente, x: z.x, y: z.y, raio: z.raio - .5,
-        materia, quadrada: false, intensidade: z.dimensao === 'oniria' ? .31 : .56,
+        materia, quadrada: false, intensidade: INTENSIDADE[z.dimensao] ?? .51,
         estatico: simples, faltaMs: (z.fim - s.tick) * 1000 / S, saidaImediata: true, gradePorCelula: true });
       let c = this.camadas.get(chave);
       if (!c) {
