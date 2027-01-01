@@ -1,21 +1,11 @@
 import * as THREE from 'three';
 import { montarCarcaca } from './carcaca-kingmachina';
-import { aceso, caixa, esfera, liso, type Ossos, type PecaSombria, seg, V } from './sombrio-base';
+import { aceso, esfera, liso, type Ossos, type PecaSombria, seg, V } from './sombrio-base';
 
 export const KINGMACHINA = 'tecnoartifice-kingmachina';
 
 type Mat = THREE.Material;
-type Ponto = readonly [number, number];
 type Anel = readonly [number, number, number, number?];
-
-// A roupa e os hologramas acompanham a carcaça na mesma pose T.
-function placa(m: Mat, pontos: Ponto[], z: number, esp = .012, bisel = .006) {
-  const forma = new THREE.Shape(pontos.map(([x,y]) => new THREE.Vector2(x,y)));
-  const g = new THREE.ExtrudeGeometry(forma, { depth: esp, bevelSegments: 1, bevelThickness: bisel, bevelSize: bisel });
-  const p = new THREE.Mesh(g,m);
-  p.position.z = z;
-  return p;
-}
 
 function casco(m: Mat, x: number, aneis: Anel[]) {
   const n = seg(32,12), p: number[] = [], idx: number[] = [];
@@ -42,19 +32,39 @@ function oval(m: Mat, x: number,y: number,z: number, a: number,b: number,d: numb
   return o;
 }
 
-// Curvatura na própria malha preserva os chanfros e aproxima a placa do corpo.
-function curvar(o: THREE.Mesh, f: (x: number, y: number) => number) {
-  const p = o.geometry.getAttribute('position');
-  const n = o.geometry.getAttribute('normal'), v = V(0,0,0), d = .001;
-  for (let i=0; i<p.count; i++) {
-    const x = p.getX(i), y = p.getY(i);
-    p.setZ(i,p.getZ(i)+f(x,y));
-    // Corrige a normal com a inclinação da superfície sem alisar o bisel.
-    const dx = (f(x+d,y)-f(x-d,y))/(2*d), dy = (f(x,y+d)-f(x,y-d))/(2*d);
-    v.set(n.getX(i)-dx*n.getZ(i), n.getY(i)-dy*n.getZ(i), n.getZ(i)).normalize();
-    n.setXYZ(i,v.x,v.y,v.z);
+// A câmara fica atrás do aro do esterno. As camadas aditivas respeitam a
+// profundidade das placas e se fundem num único desenho, sem luz por ator.
+function nucleo() {
+  const plasma = new THREE.MeshStandardMaterial({color:0xf76d8d,emissive:0xff2b59,emissiveIntensity:1.35,roughness:.23});
+  plasma.name = 'nucleo-kingmachina';
+  const luz = new THREE.MeshStandardMaterial({color:0xffe6ee,emissive:0xffd9e6,emissiveIntensity:1.65});
+  const halo = new THREE.MeshStandardMaterial({emissive:0xff467c,color:0,metalness:1,vertexColors:true,
+    transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+  function brilho(frente: boolean) {
+    // O alfa decai continuamente até a borda, inclusive ao aproximar a câmera.
+    const g = new THREE.SphereGeometry(1,seg(32,16),seg(24,12));
+    const p = g.getAttribute('position'), cores = new Float32Array(p.count*4);
+    for (let i=0;i<p.count;i++) {
+      cores[i*4+3] = frente ? .62*Math.max(0,p.getZ(i))**6 : .16*(1-p.getY(i)**2);
+    }
+    g.setAttribute('color',new THREE.BufferAttribute(cores,4));
+    const o = new THREE.Mesh(g,halo);
+    if (frente) {
+      o.position.set(0,1.397,.173);
+      o.scale.set(.108,.132,.053);
+    } else {
+      o.position.set(0,1.323,.022);
+      o.scale.set(.106,.138,.113);
+    }
+    return o;
   }
-  return o;
+  return [
+    oval(plasma,0,1.319,.011,.082,.106,.092),
+    oval(luz,0,1.297,.002,.086,.045,.096),
+    oval(plasma,0,1.379,.102,.044,.068,.032),
+    oval(luz,0,1.383,.126,.029,.046,.021),
+    brilho(false),brilho(true),
+  ];
 }
 
 // Preserva o antebraço esquerdo e retira os trechos de orelha e barba
@@ -120,8 +130,7 @@ export function vesteKingMachina(ossos: Ossos): PecaSombria {
     osso.add(g);
     extras.push(g);
   }
-  const prata = liso(0xe4ecf5,.24,.42), grafite = liso(0x68758a,.31,.48), junta = liso(0x171b26,.63);
-  const vinho = liso(0x791d39), pano = liso(0x312b40), rosa = aceso(0xdf5989,.5);
+  const vinho = liso(0x791d39), rosa = aceso(0xdf5989,.5);
   const holo = new THREE.MeshStandardMaterial({ color: 0xd074ae, emissive: 0xea418c, emissiveIntensity: .48,
     transparent: true, opacity: .33, side: THREE.DoubleSide, depthWrite: false, roughness: .22 });
   const fio = new THREE.MeshBasicMaterial({color:0xf493c9});
@@ -131,11 +140,7 @@ export function vesteKingMachina(ossos: Ossos): PecaSombria {
   })),holo,fio);
   prender('Head',visor,oval(rosa,-.034,1.702,.094,.006,.006,.004),
     oval(fio,-.034,1.703,.098,.0025,.0025,.001));
-  const cristal = new THREE.Mesh(new THREE.OctahedronGeometry(.022),rosa);
-  cristal.position.set(0,1.443,.181);
-  cristal.scale.set(.88,1.78,.56);
-  cristal.rotation.x=-.42;
-  prender('spine_03',cristal);
+  prender('spine_03',...nucleo());
   // Materiais próprios permitem recolher as duas projeções com o Colosso.
   const vidroDoBraco = holo.clone(), bordaDoBraco = fio.clone();
   vidroDoBraco.name = bordaDoBraco.name = 'braco-kingmachina';
@@ -145,18 +150,6 @@ export function vesteKingMachina(ossos: Ossos): PecaSombria {
       -.056+t*(.078+.036*Math.sin(k*Math.PI)));
   })),vidroDoBraco,bordaDoBraco);
   prender('clavicle_r',ombreira);
-  prender('pelvis',
-    casco(junta,0,[[.942,.175,.139,-.012],[.951,.204,.176,-.012],[1.039,.193,.168,-.009],[1.048,.153,.129,-.006]]),
-    caixa(.082,.063,.026,prata,0,.995,.166),caixa(.056,.038,.03,junta,0,.995,.172),
-    caixa(.072,.114,.045,pano,-.123,.942,.163),caixa(.024,.083,.027,grafite,-.068,.949,.18),
-    caixa(.011,.047,.01,rosa,-.068,.949,.197),
-    caixa(.076,.045,.048,junta,-.123,.983,.17),caixa(.015,.042,.007,grafite,-.123,.967,.198),
-    caixa(.046,.009,.009,grafite,.008,.995,.192),
-    curvar(placa(grafite,[[-.215,.627],[.043,.753],[.038,.766],[-.213,.644]],.192,.002,.001), (x,y)=>-1.4*x*x+(.96-y)*.19),
-    curvar(placa(vinho,[[.053,.945],[.19,.945],[.241,.645],[.065,.724]],.155,.01),(x,y)=>-1.04*x*x+(.96-y)*.26),
-    curvar(placa(pano,[[-.185,.955],[.085,.953],[.047,.746],[-.217,.618]],.175,.01),(x,y)=>-1.4*x*x+(.96-y)*.19),
-    curvar(placa(pano,[[-.18,.969],[.18,.969],[.198,.659],[-.155,.735]],-.172,.009),(x,y)=>1.95*x*x-(.96-y)*.105),
-    curvar(placa(vinho,[[-.184,.957],[-.113,.963],[-.09,.696],[-.193,.668]],-.182,.009),(x,y)=>1.95*x*x-(.96-y)*.105));
   // A manga esquerda segue o braço humano na pose T.
   function braco(lado: number, m: Mat, perfil: Anel[]) {
     const o = casco(m,0,perfil);

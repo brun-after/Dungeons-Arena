@@ -65,6 +65,33 @@ it('prende a armadura ao rig publicado sem cortar a pele compartilhada do Artíf
   expect(pele.geometry.index?.count).toBeLessThan(contagem);
 });
 
+it('deixa o núcleo à vista pelo esterno e as duas coxas livres da cintura', async () => {
+  const { scene } = await magoComClipes('alquimista');
+  const pele = scene.getObjectByName('Male_Peasant_Arms_2') as THREE.SkinnedMesh;
+  const { extras } = vesteKingMachina({ modelo: scene, get: nome => pele.skeleton.getBoneByName(nome) });
+  const corpo = scene.getObjectByName(CARCACA) as THREE.SkinnedMesh;
+  const malha = new THREE.Mesh(corpo.geometry,corpo.material);
+  const nucleo = extras.find(o => o.parent?.name === 'spine_03')?.children.find(
+    (o): o is THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial> =>
+      o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial && o.material.name === 'nucleo-kingmachina');
+  if (!nucleo) throw new Error('Núcleo ausente');
+  expect(nucleo.material.emissiveIntensity).toBeGreaterThan(0);
+  const luz = nucleo.clone();
+  luz.updateMatrixWorld();
+  const raio = new THREE.Raycaster(new THREE.Vector3(0,1.38,.3),new THREE.Vector3(0,0,-1));
+  const foco = raio.intersectObjects([malha,luz])[0];
+  expect(foco?.object).toBe(luz);
+  expect(foco?.point.z).toBeLessThan(.15);
+  expect(extras.some(o => o.parent?.name === 'pelvis')).toBe(false);
+  const juntas = corpo.geometry.getAttribute('skinIndex');
+  for (const lado of [-1,1]) {
+    raio.ray.origin.set(lado*.103,.8,.3);
+    const face = raio.intersectObject(malha)[0]?.face;
+    if (!face) throw new Error('Proteção da coxa ausente');
+    expect(corpo.skeleton.bones[juntas.getX(face.a)]?.name).toBe(lado<0 ? 'thigh_r' : 'thigh_l');
+  }
+});
+
 it('separa os moldes dos sete construtos e dos quatro encaixes nos dois modos', async () => {
   const ids = PECAS.flatMap(p => modelosDe([p], undefined, true));
   for (const [i, p] of PECAS.entries()) {

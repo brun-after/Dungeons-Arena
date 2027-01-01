@@ -129,9 +129,9 @@ export class Relevos {
   tronco() {
     const p:Peso=['spine_03'];
     for (const s of [-1,1]) {
-      this.escudo(p,[[s*6,1321,172],[s*92,1259,156],[s*175,1306,118],
-        [s*213,1362,73],[s*180,1453,101],[s*69,1471,143],[s*32,1445,161],
-        [s*9,1382,174]],[s*90,1375,204],28);
+      this.escudo(p,[[s*7,1312,172],[s*92,1259,156],[s*175,1306,118],
+        [s*213,1362,73],[s*180,1453,101],[s*69,1471,143],[s*39,1448,161],
+        [s*57,1406,176]],[s*108,1375,204],28);
       this.escudo(p,[[s*31,1461,149],[s*74,1479,139],[s*180,1457,99],[s*202,1473,45],
         [s*126,1534,47],[s*59,1524,84]],[s*99,1498,134],20,titanio);
       this.escudo(p,[[s*88,1481,81],[s*126,1504,64],[s*167,1510,22],[s*156,1487,-106],
@@ -150,8 +150,28 @@ export class Relevos {
     }
     this.torno(p,[0,1512,-22],[0,1,0],[[-26,102,junta],[-6,112,grafite],[9,111,titanio],
       [18,102,prata],[18,94,aco],[13,81,fundo]],28);
-    this.escudo(p,[[0,1388,180],[36,1441,154],[0,1500,127],[-36,1441,154]],
-      [0,1442,186],14,aco);
+    // Moldura vazada. A seção interna recua até o núcleo, deixando o
+    // cristal visível tanto pelo esterno como entre as costelas.
+    const aro:Perfil[] = [[1.05,125,junta],[1.05,168,aco],[.96,181,cromo],[.84,181,titanio],
+      [.79,177,grafite],[.75,169,fundo],[.75,158,0xa6577a],[.71,154,0xffbfd8],
+      [.67,152,0xac496a],[.66,147,junta],[.83,107,0x742a48],[.95,84,junta]];
+    const contorno=[[0,-95],[57,-5],[57,7],[0,95],[-57,7],[-57,-5]] as const;
+    let anterior:number[]=[];
+    for (const [r,z,cor] of aro) {
+      const faixa=contorno.map(([x,y])=>this.vertice(x*r,1403+y*r,z-.22*y*r,cor,p));
+      if (anterior.length) this.unir(anterior,faixa);
+      anterior=faixa;
+    }
+    this.escudo(p,[[-73,1465,115],[0,1474,135],[73,1465,115],[64,1528,79],
+      [-64,1528,79]],[0,1503,129],15,grafite);
+    for (const y of [1219,1419]) {
+      this.torno(p,[0,y,10],[0,1,0],[[-16,53,junta],[-9,72,aco],[-5,73,titanio],
+        [3,74,prata],[9,70,grafite],[11,52,0x913957]],20);
+    }
+    for (const y of [1264,1332]) {
+      this.torno(p,[0,y,10],[0,1,0],[[-10,67,junta],[-7,88,grafite],[-4,92,aco],
+        [1,92,prata],[6,90,titanio],[8,80,0x6f3149],[10,67,junta]],20);
+    }
   }
 
   // Arcos de seção octogonal. Cada costela contorna o flanco até o
@@ -221,16 +241,47 @@ export class Relevos {
       [7,18,grafite],[4,16,fundo],[5,13,rubi],[7,9,0xffbad9],[8,0,0xffe0ed]],20);
   }
 
+  quadril() {
+    const p:Peso=['pelvis'];
+    this.torno(p,[0,996,-14],[0,1,0],[[-57,117,junta],[-33,144,grafite],
+      [24,144,junta],[31,139,aco],[37,111,grafite],[40,82,junta]],20);
+    this.escudo(p,[[-19,866,81],[19,866,81],[54,916,110],[70,980,120],[0,1006,144],
+      [-70,980,120],[-54,916,110]],[0,937,149],24,grafite);
+    this.escudo(p,[[0,915,147],[49,966,146],[34,1003,142],[-34,1003,142],
+      [-49,966,146]],[0,969,170],15,aco);
+    this.rotor(p,[0,972,174],[0,0,1],24,true);
+    for (const s of [-1,1]) {
+      this.escudo(p,[[s*41,946,133],[s*109,954,107],[s*180,936,41],
+        [s*181,1007,21],[s*131,1036,95],[s*40,1001,145]],
+        [s*108,989,144],20,titanio,[s*.5,0,1]);
+      this.escudo(p,[[s*29,916,-133],[s*121,900,-120],[s*179,917,-61],
+        [s*175,1009,-34],[s*87,993,-145],[s*24,969,-155]],
+        [s*102,953,-158],21,grafite,[s*.4,0,-1]);
+      this.torno(p,[s*102,909,-23],[s,0,0],[[0,72,junta],[38,83,grafite],
+        [58,79,aco],[67,67,titanio],[68,46,junta]],18);
+      this.rotor(p,[s*184,909,-23],[s,0,0],54);
+    }
+  }
+
   pernas() {
     for (const s of [-1,1]) {
       const x=91*s, lado=s<0?'r':'l';
       const perna:Peso=['calf_'+lado], coxa:Peso=['thigh_'+lado], pe:Peso=['foot_'+lado];
+      // Cada proteção gira com o próprio fêmur, livre da outra perna.
+      this.torno(coxa,[x,837,-26],[0,1,0],[[-44,44,junta],[-26,67,aco],
+        [-19,69,prata],[4,72,grafite],[18,68,aco],[39,57,junta]],16);
+      this.escudo(coxa,[[x-s*48,792,38],[x+s*29,697,46],[x+s*74,763,9],
+        [x+s*78,862,12],[x+s*28,911,65],[x-s*27,874,74]],
+        [x+s*19,811,95],22,prata,[s*.22,0,1]);
+      this.escudo(coxa,[[x+s*64,683,-4],[x+s*72,745,21],[x+s*82,842,-6],
+        [x+s*67,837,-77],[x+s*51,734,-71]],
+        [x+s*88,773,-32],15,aco,[s,0,0]);
       this.torno(coxa,[x,600,-38],[0,1,0],[[0,41,junta],[16,55,aco],[23,56,prata],
         [34,47,grafite],[58,46,aco],[65,35,junta]],14);
       this.pistao(coxa,[x+s*49,857,-69],[x+s*28,619,-78],17);
       this.pistao(coxa,[x-s*39,841,-67],[x-s*26,615,-75],13);
-      this.escudo(coxa,[[x-54,641,35],[x,601,58],[x+54,641,35],[x+71,736,9],
-        [x+23,759,48],[x-70,740,11]],[x,667,64],18,titanio);
+      this.escudo(coxa,[[x-s*50,641,35],[x,601,58],[x+s*54,641,35],[x+s*59,694,9],
+        [x+s*21,682,52],[x-s*58,758,23]],[x,667,64],18,aco);
       this.torno(perna,[x,542,-36],[s,0,0],[[-54,0,junta],[-54,41,aco],[-48,50,titanio],
         [-35,50,aco],[-30,46,junta],[26,46,junta],[37,55,aco],[60,56,grafite],[70,50,aco],[74,42,titanio]],20);
       this.rotor(perna,[x+83*s,541,-35],[s,0,0],45);

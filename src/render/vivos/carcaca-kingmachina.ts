@@ -55,9 +55,9 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
   const tronco: Perfil[] = [
     [938,166,119,-18,titanio,'pelvis'],[1012,95,87,-10,titanio,'pelvis','spine_01',.45],
     [1080,53,61,-28,sombra,'spine_01'],[1130,52,62,-28,titanio,'spine_01','spine_02',.6],
-    [1215,58,67,-25,sombra,'spine_02'],[1265,81,82,-16,titanio,'spine_02','spine_03',.5],
-    [1300,113,90,-3,titanio,'spine_03'],[1340,152,101,-7,titanio,'spine_03'],
-    [1390,174,109,-12,titanio,'spine_03'],[1440,189,113,-20,titanio,'spine_03'],
+    [1215,45,38,-61,sombra,'spine_02'],[1265,39,25,-86,titanio,'spine_02','spine_03',.5],
+    [1300,40,23,-101,titanio,'spine_03'],[1340,51,25,-105,titanio,'spine_03'],
+    [1390,71,28,-98,titanio,'spine_03'],[1440,161,62,-63,titanio,'spine_03'],
     [1486,174,99,-25,titanio,'spine_03'],[1514,139,86,-30,titanio,'spine_03'],
     [1527,102,84,-32,sombra,'spine_03','neck_01',.65],[1546,76,76,-36,titanio,'neck_01'],
     [1587,49,54,-34,titanio,'neck_01','Head',.5],[1605,64,68,-30,sombra,'Head'],
@@ -65,13 +65,7 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
   const corpo: Faixa[] = [];
   for (const [y,rx,rz,z,cor,...peso] of tronco) {
     const anterior = corpo.at(-1);
-    const linha = anel(32,(s,c) => {
-      const frente = Math.max(0,c), centro = Math.abs(s);
-      const alto = y>=1265 && y<=1486;
-      const relevo = alto ? (12*Math.sin(centro*Math.PI*1.24)-12*frente**32)*frente : 0;
-      const vinco = y>=1265 && y<=1340 ? 32*(1-Math.abs(centro-.46)*2)*frente : 0;
-      return vertice(rx*s,y-vinco,z+rz*c+relevo,alto && frente>.99 ? titanio : cor,peso);
-    });
+    const linha = anel(32,(s,c) => vertice(rx*s,y,z+rz*c,cor,peso));
     if (anterior) {
       if (y>1340 && y<=1514) unir(anterior,linha,28,52);
       else unir(anterior,linha);
@@ -136,6 +130,7 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
   relevos.rosto();
   relevos.tronco();
   relevos.dorso();
+  relevos.quadril();
   relevos.pernas();
   const corte = indices.length;
   relevos.braco();
