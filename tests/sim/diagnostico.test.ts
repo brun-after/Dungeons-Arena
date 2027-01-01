@@ -35,7 +35,7 @@ describe('contabilidade real do combate', () => {
     aplicarEfeito(estado, ctx, alvo, construirEfeito('escudo', { valor: 20, duracaoMs: 10000 }), { id: alvo.id, x: alvo.x, y: alvo.y }, null, eventos);
     const hab = { ...obter(habilidadeDoAtor(ctx, j, j.ataqueBasico)), formulaDano: '50', efeitos: [] };
     aplicarImpacto(estado, ctx, alvo, { acaoId: 1, indice: 0, hab,
-      fonte: { ...fonteDaHabilidade(j, ctx, 0, hab), bonusAtributo: 0, multRolagem: 1, multDano: 1, carisma: 30 } }, eventos);
+      fonte: { ...fonteDaHabilidade(j, ctx, 0, hab), bonusAtributo: 0, multRolagem: 1, multDano: 1, d20Minimo: 20 } }, eventos);
     const impacto = obter(eventos.find(e => e.t === 'impacto'));
     expect(impacto).toMatchObject({ danoEfetivo: 3, absorvidoEscudo: 20 });
     expect(impacto.dano).toBeGreaterThan(3);

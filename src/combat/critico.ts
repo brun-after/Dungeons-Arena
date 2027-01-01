@@ -1,5 +1,4 @@
-// Crítico pelo d20 (§2.7). A tabela vem do balance.json; Carisma dá chance de converter a
-// rolagem em 20: cada ponto acima do neutro acumula 1% + i × 0,5%.
+// Crítico pelo d20 (§2.7). O teto de Carisma já inclui o 20 natural.
 
 import { aleatorio, inteiro, type EstadoRng } from '../core/rng';
 
@@ -14,14 +13,27 @@ export function multiplicadorD20(d20: number, tabela: readonly FaixaCritico[]): 
   return 1;
 }
 
-export function chanceDeVinte(carisma: number, neutro: number): number {
-  let chance = 0;
-  for (let i = 1; i <= carisma - neutro; i++) chance += 0.01 + i * 0.005;
-  return Math.min(1, chance);
+export interface RegrasD20 {
+  carismaNeutro: number;
+  carismaTetoD20: number;
+  chanceMaxVintePct: number;
 }
 
-export function rolarD20(rng: EstadoRng, carisma: number, neutro: number): number {
+const NATURAL = 1 / 20;
+
+/** Probabilidade total de tirar 20, antes de eventuais garantias de combo. */
+export function chanceDeVinte(carisma: number, regras: RegrasD20): number {
+  const { carismaNeutro, carismaTetoD20, chanceMaxVintePct } = regras;
+  if (carisma <= carismaNeutro) return NATURAL;
+  if (carisma >= carismaTetoD20) return chanceMaxVintePct / 100;
+  const progresso = (carisma - carismaNeutro) / (carismaTetoD20 - carismaNeutro);
+  return NATURAL + progresso * (chanceMaxVintePct / 100 - NATURAL);
+}
+
+export function rolarD20(rng: EstadoRng, carisma: number, regras: RegrasD20): number {
   const d20 = inteiro(rng, 1, 20);
-  if (d20 === 20 || carisma <= neutro) return d20;
-  return aleatorio(rng) < chanceDeVinte(carisma, neutro) ? 20 : d20;
+  if (d20 === 20 || carisma <= regras.carismaNeutro) return d20;
+  // Só as outras 19 faces podem ser convertidas. P(20) = 1/20 + 19/20 × conversão.
+  const conversao = (chanceDeVinte(carisma, regras) - NATURAL) / (1 - NATURAL);
+  return aleatorio(rng) < conversao ? 20 : d20;
 }

@@ -6,7 +6,7 @@ import type { DefesaDeNivel, Preparo } from './penetracao-defesa';
 // Bloqueios, alvo e área (passos 1–3) e a aplicação (passo 10) ficam em acao.ts e golpe.ts.
 
 import type { EstadoRng } from '../core/rng';
-import { multiplicadorD20, rolarD20, type FaixaCritico } from './critico';
+import { multiplicadorD20, rolarD20, type FaixaCritico, type RegrasD20 } from './critico';
 import { rolar } from './dados';
 
 export interface FonteDeDano {
@@ -35,9 +35,8 @@ export interface FonteDeDano {
   multCura: number;
 }
 
-export interface RegrasDano {
+export interface RegrasDano extends RegrasD20 {
   critico: readonly FaixaCritico[];
-  carismaNeutro: number;
   defesaParaMetade: number;
 }
 
@@ -84,7 +83,7 @@ export function resolverGolpe(
   multiplicadorSaida = 1,
 ): ResultadoGolpe {
   const rolagem = rolar(rng, formula).total;
-  const d20 = Math.max(fonte.d20Minimo ?? 0, rolarD20(rng, fonte.carisma, regras.carismaNeutro));
+  const d20 = Math.max(fonte.d20Minimo ?? 0, rolarD20(rng, fonte.carisma, regras));
   const mult = multiplicadorD20(d20, regras.critico);
   const base = { rolagem, d20, mult, critico: mult > 1 };
   if (mult === 0) return { ...base, dano: 0, falha: true, imune: false };

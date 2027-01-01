@@ -293,6 +293,8 @@
     "raioTrocaAlvo": 5,
     "janelaParticipacaoS": 10,
     "carismaNeutro": 10,
+    "carismaTetoD20": 100,
+    "chanceMaxVintePct": 25,
     "defesaParaMetade": 100,
     "critico": [
       { "ate": 3, "mult": 0 },
