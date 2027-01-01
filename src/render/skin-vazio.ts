@@ -18,7 +18,7 @@ export function noCaixao(e: Entidade, estado: EstadoJogo): boolean {
   return !!dono && servoDoPosto(e, dono) && usaVazio(dono.classeId ?? dono.bolsa?.classeId ?? '', dono.aparencia?.skin);
 }
 
-/** Tampa chanfrada, madeira queimada e ferro. O losango vazado repete o fecho da mortalha. */
+/** Tampa chanfrada, madeira queimada e ferro. */
 function caixao(): Graphics {
   const g = new Graphics({ label: 'caixao' });
   const ouro = 0xba9775, ferro = 0x534652, breu = 0x090810;
@@ -81,75 +81,4 @@ export function mostrarCaixao(m: Marcador, ativo: boolean): boolean {
   m.dono3d = null;
   m.topo = -54;
   return true;
-}
-
-type Ponto = { x: number; y: number };
-type Floco = Ponto & { inicio: number; fase: number };
-export interface Cinzas {
-  g: Graphics;
-  ultima: Ponto;
-  ms: number;
-  flocos: Floco[];
-  trevas: Floco[];
-}
-
-/** Um recorte descontínuo da nuca aos ombros, que se solta por poucos pixels.
- * Vive menos que a cinza e acompanha a direção do passo em que nasceu. */
-function soltarTrevas(c: Cinzas, p: Ponto, d: number, ms: number, reduzido: boolean): void {
-  const dx = (p.x-c.ultima.x)/d, dy = (p.y-c.ultima.y)/d;
-  const atraso = Math.min(6,d);
-  for (let i=0;i<(reduzido ? 2 : 3);i++) {
-    const fase = ms*.037 + i*2.17;
-    const altura = 51+8*Math.sin(fase)+3*Math.cos(2.67*fase);
-    const borda = 6+2.2*Math.cos(fase*1.61);
-    const r = borda+atraso*.65;
-    c.trevas.push({ x:p.x-dx*r, y:p.y-dy*r-altura, inicio:ms, fase });
-  }
-}
-
-/** Posições no mundo projetado, relativas à raiz apenas ao pintar. A câmera não arrasta as cinzas. */
-export function cinzasDoPasso(m: Pick<Marcador, 'raiz' | 'cinzas'>, ativo: boolean, p: Ponto, ms: number, reduzido: boolean): void {
-  if (!ativo || !m.raiz.visible || m.raiz.alpha <= 0) {
-    if (m.cinzas) {
-      m.cinzas.g.destroy();
-      delete m.cinzas;
-    }
-    return;
-  }
-  const c: Cinzas = m.cinzas ??= {
-    g: m.raiz.addChildAt(new Graphics({ label: 'cinzas' }), 1), ultima:p, ms, flocos:[], trevas:[],
-  };
-  const d = Math.hypot(p.x - c.ultima.x, p.y - c.ultima.y);
-  if (d > 64 || ms - c.ms > 350) {
-    c.trevas.length = 0;
-    c.ultima = p;
-    c.ms = ms;
-  } else if (d > 1 && ms - c.ms >= (reduzido ? 110 : 40)) {
-    soltarTrevas(c,p,d,ms,reduzido);
-    for (let i = 0; i < (reduzido ? 1 : 3); i++) {
-      const fase = ms * .047 + i * 2.4;
-      c.flocos.push({ x: c.ultima.x + 8 * Math.sin(fase), y: c.ultima.y - 21 + 16 * Math.cos(fase * 3), inicio: ms, fase });
-    }
-    c.ultima = p;
-    c.ms = ms;
-  }
-  if (!c.flocos.length && !c.trevas.length) return;
-  const g = c.g.clear();
-  while (c.trevas[0] && ms-c.trevas[0].inicio >= 165) c.trevas.shift();
-  for (const f of c.trevas) {
-    const t = (ms-f.inicio)/165;
-    const x = f.x-p.x+1.4*t*Math.cos(f.fase);
-    const y = f.y-p.y-3*t;
-    const lado = 1+Math.round((1-t)*(.9+.43*Math.sin(f.fase)));
-    g.rect(Math.round(x),Math.round(y),lado,lado).fill({color:0x0a0716,alpha:.93*(1-t*t)});
-  }
-  while (c.flocos[0] && ms - c.flocos[0].inicio >= 760) c.flocos.shift();
-  for (const f of c.flocos) {
-    const t = (ms - f.inicio) / 760;
-    const x = f.x - p.x + 11 * t * Math.cos(f.fase + t * 2);
-    const y = f.y - p.y - 17 * t + 30 * t * t;
-    const r = (1 - t) * (1.7 + .65 * Math.sin(f.fase));
-    const a = Math.sin(f.fase + 6 * t) * r;
-    g.poly([x-a,y-r, x+r,y, x+a,y+r, x-r*.65,y]).fill({ color: 0x030105, alpha: 1 - t*t });
-  }
 }

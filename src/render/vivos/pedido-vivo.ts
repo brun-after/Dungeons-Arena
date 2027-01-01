@@ -7,7 +7,7 @@ import { manejoDaArma } from './manejo/manejo';
 import { quimeraEmpunha } from './druida/quimera';
 import type { AparenciaEquipada } from '../../entities/entidade';
 import type { Equipamento3d } from '../adornos';
-import type { EstadoPersonagem } from '../quadros-personagem';
+import { direcaoDoAngulo, type EstadoPersonagem } from '../quadros-personagem';
 import type { PedidoVivo } from './classes-vivas';
 import { GUIA } from './conjuracao-guia';
 import { grauDe } from '../../progression/graus';
@@ -28,7 +28,8 @@ export function pedidoVivo(
   // O Bebedor já tem preparação e impacto na garra. A fração vem do atlas.
   // Sem o gesto de arma, o elenco não soma recuo, guarda ou espelhamento ao clipe.
   if (modelo === 'skin:necromante-vazio') {
-    return { id, modelo, pecas: {}, estado, tempoMs, fracao, angulo, arma: null, secundaria: null };
+    const rumo = direcaoDoAngulo(angulo) * Math.PI / 4;
+    return { id, modelo, pecas: {}, estado, tempoMs, fracao, angulo: rumo, arma: null, secundaria: null };
   }
   // 06/11/2026: com skin (a chave `skin:<id>`), prevalece a skin: sem peças e sem armas do equipamento (a skin tem a dela).
   // Marco 61 (D-223): o Druida em forma animal também (o equipamento some; os efeitos ficam).
