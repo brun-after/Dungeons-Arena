@@ -2,9 +2,9 @@
 // O vazio frontal absorve a luz. Os tecidos que o cercam só revelam as dobras de perfil.
 import * as THREE from 'three';
 import { aoLongo, Corpo, esfera, grupoEm, liso, pano, seg, V, type Ossos, type PecaSombria } from '../sombrio-base';
-import { naDensidadeDoJogo, superficie, ventoso } from '../skin-pano';
+import { naDensidadeDoJogo, superficie } from '../skin-pano';
 import type { Etapas } from '../montagem-em-fatias';
-import { mortalha } from './mortalha';
+import { troncoDoVazio } from './tronco';
 
 type Grupo = THREE.Group;
 type Mat = THREE.Material;
@@ -172,8 +172,6 @@ export function* corpoDoVazio(ossos: Ossos): Etapas<PecaSombria> {
   const c = new Corpo(ossos), extras: THREE.Object3D[] = [];
   const tecido = pano('#09091a', 7301, { aspereza: .87 }).clone();
   tecido.metalness = .89;
-  const trapos = ventoso(pano('#0d0a20', 7302, { aspereza: .82 }));
-  trapos.metalness = .86;
   yield;
   cabeca(colocar(c, extras, 'Head'), tecido);
   for (const lado of ['l','r']) {
@@ -181,7 +179,9 @@ export function* corpoDoVazio(ossos: Ossos): Etapas<PecaSombria> {
     const ombro='upperarm_'+lado, cotovelo='lowerarm_'+lado, pulso='hand_'+lado;
     const coxa='thigh_'+lado, joelho='calf_'+lado, tornozelo='foot_'+lado;
     yield;
+    volume(colocar(c,extras,ombro),tecido,[0,-.011,0],[.077,.082,.078]);
     naDensidadeDoJogo(()=>{
+      membro(c,extras,'clavicle_'+lado,ombro,.082,tecido);
       membro(c,extras,ombro,cotovelo,.069,tecido);
       membro(c,extras,cotovelo,pulso,.055,pele);
       membro(c,extras,coxa,joelho,.089,tecido);
@@ -211,6 +211,6 @@ export function* corpoDoVazio(ossos: Ossos): Etapas<PecaSombria> {
     }
   }
   yield;
-  naDensidadeDoJogo(() => { mortalha(c, extras, tecido, trapos); });
+  naDensidadeDoJogo(() => { troncoDoVazio(c, extras, tecido); });
   return { extras, esconder: '.' };
 }

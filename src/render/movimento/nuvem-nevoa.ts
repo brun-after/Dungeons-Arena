@@ -70,7 +70,7 @@ export class NuvemDaNevoa {
   private readonly ultimo = new Map<string, { x: number; y: number; ms: number; visto: number }>();
 
   constructor(camadaAr: Container) {
-    this.almas = new AlmasDoVazio(camadaAr);
+    this.almas = new AlmasDoVazio(camadaAr, this.fumaca);
     camadaAr.addChild(this.camada);
   }
 
@@ -130,7 +130,6 @@ export class NuvemDaNevoa {
     }
     const x = sx / peso, y = sy / peso - ALTURA;
     const entrada = n.entrada ?? 1;
-    if (n.vazio) this.almas.perseguir(n.id, dono, agoraMs, entrada, simples);
     const fase = (n.id.charCodeAt(n.id.length - 1) || 0) * 2.4;
     const f = t * .65 + fase;
     let longe = 0;
@@ -156,7 +155,10 @@ export class NuvemDaNevoa {
     this.desenhar(x, y, r * 2.96, r * (1.96 + .12 * pulso), -.17 * pulso, n.vazio ? 0x040207 : 0x472768, .94 * entrada);
     const px = dono.x, py = dono.y - ALTURA - 4 + 2 * pulso;
     this.desenhar(px, py, 54, 49, -f, n.vazio ? 0x000000 : 0x291535, entrada);
-    if (n.vazio) return;
+    if (n.vazio) {
+      this.almas.perseguir(n.id, { x, y }, r, agoraMs, entrada, simples);
+      return;
+    }
     const pisca = t && Math.sin(t * .86 + fase) > .993 ? .18 : 1;
     for (let lado = -1; lado <= 1; lado += 2) {
       const olho = px + lado * 4;
