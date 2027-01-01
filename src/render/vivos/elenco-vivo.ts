@@ -520,7 +520,12 @@ export class ElencoVivo {
       const andar = a.base.pernas.get(classe.clipes.andar);
       const tronco = a.base.tronco.get(tocado);
       const troncoParado = a.base.tronco.get(parado);
-      if (andar) tocar(andar, ((p.tempoMs % (760 * passo)) / (760 * passo)) * andar.duration);
+      // No Bebedor, poseAndando (tools/sprites/pagina.ts) amostra os pés junto
+      // com o tronco. Na garra, o tronco vai de 0 a 5/5 e os pés de 0 a 5/6.
+      const fase = classe.clipes.andar === 'Zombie_Walk_Fwd_Loop'
+        ? (deGolpe ? p.fracao * 5 / 6 : tempo(clipe, ciclo) / clipe.duration)
+        : (p.tempoMs % (760 * passo)) / (760 * passo);
+      if (andar) tocar(andar, fase * andar.duration);
       if (tronco) tocar(tronco, tempo(clipe, ciclo), 1 - guarda);
       if (troncoParado && guarda > 0) tocar(troncoParado, tParado(troncoParado), guarda);
     } else {
