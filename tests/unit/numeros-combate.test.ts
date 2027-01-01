@@ -3,6 +3,7 @@ import { Barramento } from '../../src/core/events';
 import type { EventosDaSimulacao } from '../../src/core/eventos-simulacao';
 import type { EstadoJogo } from '../../src/core/estado';
 import { normalizarPreferencias } from '../../src/plataforma/preferencias';
+import type { CamadaNumeros } from '../../src/render/numeros';
 import { ligarFeedback } from '../../src/ui/feedback';
 
 vi.mock('../../src/render/numeros', () => ({ ESCALONAMENTO_MS: 80 }));
@@ -10,7 +11,7 @@ vi.mock('../../src/render/numeros', () => ({ ESCALONAMENTO_MS: 80 }));
 function combate() {
   const bus = new Barramento<EventosDaSimulacao>();
   const prefs = normalizarPreferencias({});
-  const mostrar = vi.fn(), mostrarDado = vi.fn(), registrar = vi.fn();
+  const mostrar = vi.fn<CamadaNumeros['mostrar']>(), mostrarDado = vi.fn(), registrar = vi.fn();
   const estado = { entidades: [{ id: 'eu', x: 1, y: 2 }, { id: 'alvo', x: 3, y: 4 }] } as EstadoJogo;
   const feedback = ligarFeedback({
     bus, preferencias: () => prefs, estado: () => estado, idLocal: 'eu',
