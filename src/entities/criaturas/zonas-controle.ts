@@ -90,15 +90,15 @@ export function conduzirZona(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   const dimensao = ctx.conteudo.presets.get(e.preset)?.dimensao;
   if (!dimensao) return false;
   const c = e.criatura ??= {};
-  // O aviso já reserva o círculo, inclusive contra outras dimensões. As bordas podem se tocar.
-  if (s.zonasControle?.some(z => z.fim > t && dist(e, z.x, z.y) < (2 * z.raio) ** 2)) {
+  const r = ritmoZona(e.nivel, chefe);
+  // O novo conjurador mede a partir da célula que vai reservar, inclusive contra avisos de outras dimensões.
+  if (s.zonasControle?.some(z => z.fim > t && (e.x - z.x) ** 2 + (e.y - z.y) ** 2 < r.distanciaMinima ** 2)) {
     c.proximaZona = t + SEGUNDO;
     return false;
   }
-  const r = ritmoZona(e.nivel, chefe);
   const inicio = t + ANTECIPACAO;
   const fim = inicio + ticksDe(r.duracao);
-  c.proximaZona = Math.max(inicio + ticksDe(r.recarga), fim + SEGUNDO);
+  c.proximaZona = t + ticksDe(r.recarga);
   const semente = hashTexto([e.id, t, s.rng.a, e.x, e.y].join('/'));
   (s.zonasControle ??= []).push({ dono: e.id, dimensao, x: e.x, y: e.y, raio: r.raio, semente, inicio, fim,
     nivel: e.nivel, hostil: perigoEm(ctx.modo, e.x, e.y) === 'perigoso' });
