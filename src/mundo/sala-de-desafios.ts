@@ -36,6 +36,7 @@ const segundo = ticksDe(1000);
 export abstract class SalaDeDesafios extends SalaDeAcampamentos {
   private proximoDesafio = 1;
   private readonly porMembro = new Map<string, Desafio>();
+  protected emDesafio(id: string): boolean { return this.porMembro.has(id); }
   private readonly desafios = new Set<Desafio>();
   protected abstract ocupadoParaPartida(id: string): boolean;
 

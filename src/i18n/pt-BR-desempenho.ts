@@ -4,6 +4,10 @@ export const textosDesempenho = {
   'diag.rotulo': 'Diagnóstico',
   // 10/12/2026 (D-221): a cena do mundo em three.js, só no computador com placa de vídeo.
   'config.relatorioDesempenho': 'Relatório de desempenho por fase (vale ao entrar no jogo de novo)',
+  'config.numerosCombate': 'Números de combate',
+  'config.numerosDano': 'Dano comum e contínuo',
+  'config.numerosCriticos': 'Acertos e falhas críticas',
+  'config.numerosCura': 'Curas',
   'perf.rotulo': 'Desempenho por fase',
   'perf.fases': 'quadro {quadro} ms · sim {simulacao} · rede {rede} · interface {interface} · efeitos {efeitos} · cenário {cenario} · gpu {gpu} · fora {fora} · travadas {travadas}',
   'perf.copiar': 'Copiar relatório',

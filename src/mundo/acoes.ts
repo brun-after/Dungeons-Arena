@@ -36,6 +36,9 @@ export type AcaoDoMundo =
   | { a: 'gerenciar'; objetoId: string }
   /** 06/12/2026 (D-218): o painel Acampamentos (a saúde e o ataque de cada um) e a ida a um deles por fragmentos. */
   | { a: 'destinosRetorno' }
+  | { a: 'chamadoParty'; op: 'listar' }
+  | { a: 'chamadoParty'; op: 'chamar'; alvo: string }
+  | { a: 'chamadoParty'; op: 'responder'; numero: number; aceitar: boolean }
   | { a: 'acampamentos'; op: 'editar'; destino: string; estilo: EdicaoBarraca }
   | { a: 'acampamentos'; op: 'ver' }
   | { a: 'acampamentos'; op: 'ir'; regiao: string; party?: true; destino?: string }
@@ -134,6 +137,13 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
     case 'vinculos': return lerVinculos(v);
     case 'desafio': return lerDesafio(v);
     case 'destinosRetorno': return { a: 'destinosRetorno' };
+    case 'chamadoParty':
+      if (v.op === 'listar') return { a: v.a, op: v.op };
+      if (v.op === 'chamar' && id(v.alvo)) return { a: v.a, op: v.op, alvo: v.alvo };
+      if (v.op === 'responder' && inteiro(v.numero, 1, Number.MAX_SAFE_INTEGER) && typeof v.aceitar === 'boolean') {
+        return { a: v.a, op: v.op, numero: v.numero, aceitar: v.aceitar };
+      }
+      return null;
     case 'cargueiro':
       if (v.op === 'chamar') return { a: 'cargueiro', op: v.op };
       if (!id(v.visita)) return null;

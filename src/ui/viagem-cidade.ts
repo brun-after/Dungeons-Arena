@@ -10,7 +10,8 @@ import { AJUDAS_POR_PONTO, type EntradaVila } from '../mundo/reputacao';
 import { PORTAL_TEMPORARIO } from '../mundo/objetos-mundo';
 import type { DestinoNoMapa } from '../mundo/orientacao';
 import { fragmentosNaMochila } from '../mundo/painel-acampamentos';
-import { territorioDoLugar, type Reino, type RegiaoDoMundo } from '../mundo/reino';
+import { limitesDasCriaturas, territorioDoLugar, type Reino, type RegiaoDoMundo } from '../mundo/reino';
+import { niveisDoPortal } from './niveis-portal';
 import { distanciasDasCidades, estimativaDaRegiao, type MediaRegional } from '../mundo/viagem-cidade';
 import { botao, dialogo, linhaDeAcoes, paragrafo, type Dialogo } from './mundo-dialogos';
 import './viagem-cidade.css';
@@ -131,7 +132,7 @@ export function viagemCidade(o: Opcoes) {
         : distancia === 1 ? '1 região de distância' : String(distancia) + ' regiões de distância';
       const media = medias.find(m=>m.regiao === r.id);
       const nome = territorioDoLugar(reino,r.id).nome + (r.nome === vila.nome ? '' : ' · ' + r.nome);
-      const nivel = 'Nível médio dos inimigos · ' + numero.format(media?.nivel ?? estimativaDaRegiao(r)) +
+      const nivel = niveisDoPortal(limitesDasCriaturas(reino, r)) + ' · Média ' + numero.format(media?.nivel ?? estimativaDaRegiao(r)) +
         (media ? ' (' + String(media.quantidade) + (media.quantidade === 1 ? ' inimigo)' : ' inimigos)') : ' (estimativa pelas faixas da região)');
       const marcar = botao('Marcar no mapa',()=>{
         fechar();

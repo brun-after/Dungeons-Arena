@@ -111,6 +111,12 @@ export function criarConfiguracoes(o: { toque: boolean; direcional?: boolean; ao
       campo(t('config.iconeMonstruario'), marcador('iconeMonstruario', p.iconeMonstruario, (v) => { mudar({ iconeMonstruario: v }); })),
       campo(t('config.estiloNasGeradas'), marcador('estiloNasGeradas', p.estiloNasGeradas, (v) => { mudar({ estiloNasGeradas: v }); })),
     );
+    secao(
+      t('config.numerosCombate'),
+      campo(t('config.numerosDano'), marcador('numerosDano', p.numerosDano, (v) => { mudar({ numerosDano: v }); })),
+      campo(t('config.numerosCriticos'), marcador('numerosCriticos', p.numerosCriticos, (v) => { mudar({ numerosCriticos: v }); })),
+      campo(t('config.numerosCura'), marcador('numerosCura', p.numerosCura, (v) => { mudar({ numerosCura: v }); })),
+    );
     const creditosAudio = el('a', undefined, t('config.creditosAudio'));
     creditosAudio.href = `${import.meta.env.BASE_URL}audio/index.html`;
     creditosAudio.target = '_blank';

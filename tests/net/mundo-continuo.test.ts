@@ -14,9 +14,11 @@ import type { AvisoDoMundo } from '../../src/mundo/avisos';
 import { fichaNova, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { eventoDaRegiao } from '../../src/mundo/eventos-mundo';
 import { montarMundoContinuo } from '../../src/mundo/mundo-continuo';
-import { reinoDoConteudo } from '../../src/mundo/reino';
+import { limitesDasCriaturas, reinoDoConteudo } from '../../src/mundo/reino';
 import { SalaMundoContinuo } from '../../src/mundo/sala-continua';
-import { MODO_MUNDO } from '../../src/mundo/sala-mundo';
+import { MODO_MUNDO, SalaMundo } from '../../src/mundo/sala-mundo';
+import { PedrasParty } from '../../src/mundo/pedras-party';
+import { lerLugar } from '../../src/mundo/lugares';
 import { zonaEm } from '../../src/mundo/zonas';
 import { celulaDoPortal } from '../../src/mundo/portais-temporarios';
 import { pontoDoPortao } from '../../src/world/refugio';
@@ -40,8 +42,8 @@ function ficha(id: string): FichaDoMundo {
   return obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'guerreiro', 'Tester', id), 'ficha');
 }
 
-function entrar(s: SalaMundoContinuo, identidade: string, regiao = REINO.inicio) {
-  s.reservar(identidade, ficha(`pers-${identidade}`), s.chegadaNoAtlas(regiao, null));
+function entrar(s: SalaMundo, identidade: string, regiao = REINO.inicio) {
+  s.reservar(identidade, ficha(`pers-${identidade}`), s instanceof SalaMundoContinuo ? s.chegadaNoAtlas(regiao, null) : null);
   const recebidas: MensagemServidor[] = [];
   const conexao = s.conectar((t) => recebidas.push(JSON.parse(t) as MensagemServidor), identidade);
   conexao.receber(JSON.stringify({ t: 'entrar', nome: 'x', pedidoFicha: null, versaoConteudo: versaoDoConteudo() }));
@@ -57,6 +59,93 @@ const rodar = (s: SalaMundoContinuo, n = 1) => {
 };
 
 describe('sala do Mundo contínuo', () => {
+  it('a pedra de retorno acompanha o aliado e volta para a mochila se ele deixa a party', () => {
+    const s = sala(), eu = entrar(s, 'autor'), aliada = entrar(s, 'lia', 'eclipse_baluarte');
+    rodar(s, 60); // A abertura dos portões também pode conceder uma pedra.
+    const bolsa = obter(eu.e().bolsa, 'bolsa');
+    bolsa.mochila.push({ invId: 'volta', itemId: 'pergaminho_retorno', qtd: 2, ref: null });
+    const saldo = () => bolsa.mochila.reduce((n, m) => n + (m.itemId === 'pergaminho_retorno' ? m.qtd : 0), 0);
+    const inicial = saldo();
+    const ir = () => { eu.enviar({ t: 'viajar', destino: 'aliado:pers-lia', pagamento: 'pergaminho' }); };
+    ir();
+    expect(saldo()).toBe(inicial);
+    s.definirGrupo('autor', 'g');
+    s.definirGrupo('lia', 'g');
+    eu.enviar({ t: 'acaoMundo', acao: { a: 'destinosRetorno' } });
+    expect(eu.avisos().at(-1)).toMatchObject({ tipo: 'destinosRetorno', aliados: [{ id: 'pers-lia' }] });
+    ir();
+    expect(saldo()).toBe(inicial - 1);
+    s.definirGrupo('lia', null);
+    const tempo = Math.ceil(s.ctx.balance.mundo.retorno.conjuracaoMs / DT_MS) + 2;
+    rodar(s, tempo);
+    expect(eu.avisos()).toContainEqual({ tipo: 'retorno', fim: 'cancelado' });
+    expect(saldo()).toBe(inicial);
+    s.definirGrupo('lia', 'g');
+    ir();
+    const chegada = obter(s.chegadaNoAtlas('eclipse_baluarte', { x: 120, y: 120 }), 'chegada');
+    posicionar(aliada.e(), chegada.x, chegada.y);
+    rodar(s, tempo);
+    expect(eu.avisos()).toContainEqual({ tipo: 'retorno', fim: 'concluido' });
+    expect(Math.hypot(eu.e().x - aliada.e().x, eu.e().y - aliada.e().y)).toBeLessThan(9);
+    expect(saldo()).toBe(inicial - 1);
+  });
+
+  it('entre salas usa o personagem certo e a instância da party, mesmo com ids locais iguais', () => {
+    const pedrasParty = new PedrasParty();
+    const atlas = new SalaMundoContinuo(REINO, CONTEUDO, MUNDO, { pedrasParty, semente: 9, agora: () => relogio });
+    const id = obter(REINO.masmorras[0], 'masmorra').id;
+    const lugar = 'masmorra:' + id, instancia = 'grupo:g:' + id;
+    const salaInterna = new SalaMundo(REINO, obter(lerLugar(REINO, lugar), lugar), CONTEUDO,
+      { pedrasParty, instancia, semente: 7, agora: () => relogio });
+    const eu = entrar(atlas, 'autor'), lia = entrar(salaInterna, 'lia');
+    atlas.definirGrupo('autor', 'g');
+    salaInterna.definirGrupo('lia', 'g');
+    obter(eu.e().bolsa, 'bolsa').mochila.push({ invId: 'volta', itemId: 'pergaminho_retorno', qtd: 1, ref: null });
+    eu.enviar({ t: 'viajar', destino: 'aliado:pers-lia', pagamento: 'pergaminho' });
+    rodar(atlas, Math.ceil(atlas.ctx.balance.mundo.retorno.conjuracaoMs / DT_MS) + 2);
+    expect(atlas.retirarPendencias().find(p => p.tipo === 'trocar')).toMatchObject({
+      destino: lugar, instancia, chegada: { x: lia.e().x, y: lia.e().y },
+    });
+  });
+
+  it('só o convidado aceita o chamado, que cobra do autor uma vez e respeita a recusa, o prazo e a party', () => {
+    let agora = relogio;
+    const s = new SalaMundoContinuo(REINO, CONTEUDO, MUNDO, { semente: 9, agora: () => agora });
+    const eu = entrar(s, 'autor'), lia = entrar(s, 'lia', 'eclipse_baluarte'), outro = entrar(s, 'outro');
+    const pedra = { invId: 'chamado', itemId: 'pedra_chamado', qtd: 2, ref: null };
+    obter(eu.e().bolsa, 'bolsa').mochila.push(pedra);
+    for (const id of ['autor', 'lia', 'outro']) s.definirGrupo(id, 'g');
+    const chamar = () => {
+      eu.enviar({ t: 'acaoMundo', acao: { a: 'chamadoParty', op: 'chamar', alvo: 'pers-lia' } });
+      const a = lia.avisos().at(-1);
+      if (a?.tipo !== 'chamadoParty') throw Error('Convite ausente');
+      return a.numero;
+    };
+    const responder = (numero: number, aceitar = true, quem = lia) => {
+      quem.enviar({ t: 'acaoMundo', acao: { a: 'chamadoParty', op: 'responder', numero, aceitar } });
+    };
+    responder(chamar(), false);
+    const vencido = chamar();
+    agora += 1000 * s.ctx.balance.mundo.grupo.conviteS;
+    responder(vencido);
+    const antigo = chamar();
+    s.definirGrupo('lia', null);
+    s.definirGrupo('lia', 'g');
+    responder(antigo);
+    const semPedra = chamar();
+    pedra.qtd = 0;
+    responder(semPedra);
+    expect(lia.avisos().at(-1)).toMatchObject({ tipo: 'resultadoChamado', resultado: 'cancelado' });
+    pedra.qtd = 2;
+    const convite = chamar();
+    responder(convite, true, outro);
+    expect(pedra.qtd).toBe(2);
+    expect(zonaEm(MUNDO.zonas, lia.e().x, lia.e().y)).toBe('eclipse_baluarte');
+    responder(convite);
+    responder(convite);
+    expect(pedra.qtd).toBe(1);
+    expect(Math.hypot(eu.e().x - lia.e().x, eu.e().y - lia.e().y)).toBeLessThan(4);
+  });
   it('manda o aliado e o mercador móvel distantes nas coordenadas do atlas e retira o aliado ao sair da party', () => {
     const s = sala();
     const eu = entrar(s, 'eu');
@@ -246,6 +335,8 @@ describe('sala do Mundo contínuo', () => {
     abrir();
     rodar(s, 6);
     const ida = obter(s.estado.objetos.find(o => o.tipo === 'portal_temporario' && o.x === eu.x && o.y === eu.y), 'ida');
+    const niveis = (id: string) => limitesDasCriaturas(REINO, obter(REINO.regioes.find(r => r.id === id), id));
+    expect(ida.niveisDestino).toEqual(niveis('eclipse_baluarte'));
     expect(dono.pontas()).toEqual([ida]);
     expect(outro.pontas()).toHaveLength(0);
     expect(dono.cliente.base?.entidades.every(e => e.bolsa === null)).toBe(true);
@@ -254,6 +345,7 @@ describe('sala do Mundo contínuo', () => {
     rodar(s, 9);
     expect(zonaEm(MUNDO.zonas, eu.x, eu.y)).toBe('eclipse_baluarte');
     const volta = obter(s.estado.objetos.find(o => o.tipo === 'portal_temporario' && o.ref !== ida.ref), 'volta');
+    expect(volta.niveisDestino).toEqual(niveis(REINO.inicio));
     expect(dono.pontas()).toEqual([volta]);
     dono.conexao.fechar();
     dono.conexao.retomar();

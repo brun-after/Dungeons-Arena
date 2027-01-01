@@ -41,6 +41,9 @@ export interface Preferencias {
   qualidade: EscolhaQualidade;
   /** Tremor, flash, congelamento e soco de zoom (§2.4). */
   efeitosDeTela: boolean;
+  numerosDano: boolean;
+  numerosCriticos: boolean;
+  numerosCura: boolean;
   /** Enquadrar atacante e alvo (§2.4, só campanha). */
   enquadrarDois: boolean;
   /** Volumes de 0 a 1 (§2.14: música 0,45 e efeitos 0,75 por padrão). */
@@ -98,6 +101,9 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   camera: 'janela',
   qualidade: 'auto',
   efeitosDeTela: true,
+  numerosDano: false,
+  numerosCriticos: true,
+  numerosCura: true,
   enquadrarDois: true,
   volumeMusica: 0.45,
   volumeEfeitos: 0.75,
@@ -142,6 +148,9 @@ export function normalizarPreferencias(dados: unknown): Preferencias {
     camera: d.camera === 'centralizada' ? 'centralizada' : 'janela',
     qualidade: opcao(d.qualidade, ['auto', ...QUALIDADES], PADRAO.qualidade),
     efeitosDeTela: booleano(d.efeitosDeTela, PADRAO.efeitosDeTela),
+    numerosDano: booleano(d.numerosDano, PADRAO.numerosDano),
+    numerosCriticos: booleano(d.numerosCriticos, PADRAO.numerosCriticos),
+    numerosCura: booleano(d.numerosCura, PADRAO.numerosCura),
     enquadrarDois: booleano(d.enquadrarDois, PADRAO.enquadrarDois),
     volumeMusica: numeroEntre(d.volumeMusica, 0, 1, PADRAO.volumeMusica),
     volumeEfeitos: numeroEntre(d.volumeEfeitos, 0, 1, PADRAO.volumeEfeitos),

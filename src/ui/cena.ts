@@ -348,6 +348,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const bloqueado = () => mochila.aberta() || loja.aberta() || ap.menuAberto() || seletor.aberto() || document.querySelector('dialog.modal[open]') !== null;
   const previaAlcance = criarPreviaDeAlcance(ui, palco.marcas, ctx, projecao, movToque, bloqueado);
   const cliques = criarCliquesDoMapa({
+    referenciasMapa: o.referenciasMapa,
     ctx, estado: o.estado, jogador: controlada, emitir, camera, sprites, objetos, suporte, movToque, miraPocao, golpeQuebravel,
     abrir: ficha => { mochila.inspecionar(ficha); }, bloqueado,
   });
@@ -580,6 +581,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   });
   palco.canvas.addEventListener('contextmenu', (ev) => { ev.preventDefault(); });
   const feedback = ligarFeedback({
+    preferencias: () => aparencia,
     bus,
     nomeHabilidade: (id) => dadosHabilidade(id)?.nome ?? id,
     estado: o.estado,

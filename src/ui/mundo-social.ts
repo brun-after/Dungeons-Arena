@@ -44,6 +44,7 @@ function gravarSilenciados(s: ReadonlySet<string>): void {
 }
 
 export interface OpcoesDoSocial {
+  abrirAliado?: import('./pedras-party').AbrirAliado;
   ctx: ContextoSimulacao;
   reino: Reino;
   estado: () => EstadoJogo | null;
@@ -120,6 +121,9 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
       const detalhes = t('social.detalhes', { classe, nivel: m.nivel, lugar: nomeDoLugar(m.lugar) });
       li.append(nome, paragrafo(m.lider ? t('social.lider') + ' · ' + detalhes : detalhes, 'detalhes-social'));
       const acoes = !m.eu && m.personagemId ? contatos.atalhos({ nome: m.nome, id: m.socialId ?? m.personagemId }, !!m.lugar, true) : [];
+      if (o.abrirAliado && !m.eu && m.personagemId && m.lugar && m.atual && m.atual.hp > 0) {
+        acoes.push(botao('Ir até ou convocar', () => { o.abrirAliado?.(m); }, false, 'botao-cabecalho'));
+      }
       const estado = o.estado();
       const aqui = estado?.aliadosMapa?.some(e => e.nome === m.nome)
         || estado?.entidades.some(e => e.nome === m.nome && e.controlador !== 'ia');

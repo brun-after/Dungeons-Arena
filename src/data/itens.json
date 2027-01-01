@@ -2019,7 +2019,7 @@
       "efeitos": [],
       "dropavel": false
     },
-    {"id": "pedra_chamado", "nome": "Pedra do Chamado", "tipo": "material", "descricao": "No painel Acampamentos, consuma uma pedra para trazer seu acampamento, baús e defesas até você fora de combate.", "icone": "runa", "raridade": "incomum", "valorBase": 60, "slotPadrao": null, "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "efeitos": [], "dropavel": false},
+    {"id": "pedra_chamado", "nome": "Pedra do Chamado", "tipo": "material", "descricao": "Convoque um aliado da party até você. A pedra só é gasta se ele aceitar. No painel Acampamentos, também serve para trazer seu acampamento, baús e defesas até você fora de combate.", "icone": "runa", "raridade": "incomum", "valorBase": 60, "slotPadrao": null, "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "efeitos": [], "dropavel": false},
     {
       "id": "fragmento_portal",
       "nome": "Fragmento de portal",
@@ -2039,7 +2039,7 @@
       "id": "pergaminho_retorno",
       "nome": "Pedra de retorno",
       "tipo": "chave",
-      "descricao": "Use pela mochila ou pela tecla H para voltar à vila central, ao último save em cidade ou a um acampamento. No portal da cidade, a pedra só vale para a vila central e a última cidade salva. A cada abertura dos portões, você ganha uma pedra. Também pode obtê-la de monstros ou com o alquimista.",
+      "descricao": "Use pela mochila ou pela tecla H para ir até um aliado da party, a vila central, o último save em cidade ou um acampamento. No portal da cidade, a pedra só vale para a vila central e a última cidade salva. A cada abertura dos portões, você ganha uma pedra. Também pode obtê-la de monstros ou com o alquimista.",
       "icone": "pergaminho",
       "raridade": "incomum",
       "valorBase": 40,

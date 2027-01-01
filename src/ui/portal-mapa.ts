@@ -12,6 +12,7 @@ import { mapaDoLugar } from './mapa-lugar';
 import { botao, dialogo, paragrafo } from './mundo-dialogos';
 import { lapideAtiva, type OrientacaoMundo } from './orientacao-mundo';
 import { janelaComZoom } from './zoom-mapa';
+import { niveisDoPortal } from './niveis-portal';
 
 export interface OpcoesDoPortal {
   reino: Reino;
@@ -57,6 +58,7 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
     const op = document.createElement('option');
     op.value = destino.regiao.includes(':') ? destino.regiao : 'regiao:' + destino.regiao;
     op.textContent = (destino.preferida ? 'Preferencial · ' : '') + destino.nome + (lapide?.lugar === op.value ? ' · ' + t('mundo.lapide.nome') : '');
+    if (destino.niveis) op.textContent += ' · ' + niveisDoPortal(destino.niveis);
     escolha.append(op);
     const el = botao(op.textContent, () => {
       campo.value = '';
@@ -83,15 +85,17 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
   const atualizar = () => {
     confirmar.disabled = !ponto;
     const nome = escolha.selectedOptions[0]?.textContent ?? '';
-    status.textContent = ponto ? t('mundo.portalT.destino', { nome, x: ponto.x, y: ponto.y }) : t('mundo.portalT.toque');
+    const niveis = destinos[escolha.selectedIndex]?.niveis;
+    status.textContent = ponto ? t('mundo.portalT.destino', { nome, x: ponto.x, y: ponto.y })
+      : (niveis ? niveisDoPortal(niveis) + ' · ' : '') + t('mundo.portalT.toque');
   };
   let versao = 0;
   const montar = async () => {
     const pedido = ++versao;
     const lugar = escolha.value;
     ponto = lapide?.lugar === lugar ? { ...lapide.ponto } : null;
+    atualizar();
     confirmar.disabled = true;
-    status.textContent = '';
     area.replaceChildren();
     if (!lugar.startsWith('regiao:')) {
       ponto = { x: 0, y: 0 };

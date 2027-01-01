@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { destinosDosPortais } from '../../src/mundo/destinos-portais';
-import { reinoDoConteudo } from '../../src/mundo/reino';
+import { limitesDasCriaturas, reinoDoConteudo } from '../../src/mundo/reino';
 import { abrirPortal } from '../../src/ui/mundo-paineis';
 import { CONTEUDO } from '../apoio/fases';
 
@@ -88,6 +88,10 @@ it('filtra a linha inteira sem perder a recarga, o pagamento ou a correspondênc
   expect(vazio.hidden).toBe(true);
   const ouro = elementos.find(el => el.textContent.includes('Encosta do Leste'));
   if (!ouro) throw new Error('Pedravale ausente');
+  const reino = reinoDoConteudo(CONTEUDO);
+  const encosta = reino.regioes.find(r => r.id === 'encosta_do_leste');
+  if (!encosta) throw new Error('Região ausente');
+  expect(ouro.textContent).toContain('Inimigos Nv. ' + limitesDasCriaturas(reino, encosta).join('–'));
   expect(ouro.disabled).toBe(true);
   vi.advanceTimersByTime(1500);
   buscar('encosta');

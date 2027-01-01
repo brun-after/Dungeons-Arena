@@ -103,6 +103,7 @@ export abstract class SalaDeSaidas extends SalaDePortais {
   /** Caiu: grava já, sem esperar o checkpoint. */
   protected override aoCair(s: Sessao): void {
     const p = this.presencas.get(s.entidadeId), e = this.corpoDe(s.entidadeId);
+    if (p) this.pedras.cancelar(p.ficha.personagem.bolsa.personagemId);
     if (p && e) this.gravarFicha(p, e);
   }
 

@@ -19,6 +19,7 @@ import { ID_LUGAR_MUNDO, idDoLugar, lerLugar, montarLugar, type Lugar, type Luga
 import { etapasDoMundoContinuo, montarMundoContinuo, type MundoMontado } from '../src/mundo/mundo-continuo';
 import { acampamentosDaConta } from '../src/mundo/painel-acampamentos';
 import { PortaisTemporarios } from '../src/mundo/portais-temporarios';
+import { PedrasParty } from '../src/mundo/pedras-party';
 import { reinoDoConteudo, type Reino } from '../src/mundo/reino';
 import { MODO_MUNDO, type ResultadoDoMercado } from '../src/mundo/sala-mundo';
 import { simularAusencia } from '../src/mundo/saques';
@@ -239,6 +240,7 @@ export class CoordenadorDoMundo {
   }
 
   readonly portais = new PortaisTemporarios();
+  readonly pedrasParty = new PedrasParty();
 
   /** Uma compra em trânsito também precisa terminar antes de apagar o personagem. */
   iniciarMercado(identidade: string): () => void {

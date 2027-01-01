@@ -25,6 +25,8 @@ import { PORTAL_TEMPORARIO } from './objetos-mundo';
 export { FRAGMENTO_DE_PORTAL, PORTAL_TEMPORARIO } from './objetos-mundo';
 
 export interface PontaDoPortal {
+  /** Níveis neste lugar, antes da conversão para as coordenadas do atlas. */
+  niveis?: readonly [number, number];
   entrada?: boolean;
   instancia?: string;
   lugar: string;
@@ -134,18 +136,19 @@ export function celulaDoPortal(ctx: ContextoSimulacao, c: Celula): Celula {
 
 /** Põe no chão as pontas abertas deste lugar e tira as que fecharam. */
 export function sincronizarPortais(estado: EstadoJogo, ctx: ContextoSimulacao, portais: PortaisTemporarios, lugar: string, agoraMs: number, instancia?: string): void {
-  const queridos = new Map<string, { c: Celula; soPara: { dono: string; grupo: string | null } }>();
+  const queridos = new Map<string, { c: Celula; niveisDestino: PontaDoPortal['niveis']; soPara: { dono: string; grupo: string | null } }>();
   for (const p of portais.ativos(agoraMs)) {
     p.pontas.forEach((ponta, i) => {
       // 06/12/2026 (D-218): a ponta só é vista por quem pode atravessar (quem abriu e o grupo dele).
       if (ponta.lugar !== lugar || ponta.instancia !== instancia) return;
       const chegada = ponta.entrada ? ctx.fase.spawns[0] ?? ponta : ponta;
-      queridos.set(idDaPonta(p.id, i), { c: celulaDoPortal(ctx, chegada), soPara: { dono: p.chave ?? p.dono, grupo: p.grupo } });
+      const niveisDestino = p.pontas[i === 0 ? 1 : 0].niveis;
+      queridos.set(idDaPonta(p.id, i), { c: celulaDoPortal(ctx, chegada), niveisDestino, soPara: { dono: p.chave ?? p.dono, grupo: p.grupo } });
     });
   }
   estado.objetos = estado.objetos.filter((o) => o.tipo !== 'portal_temporario' || o.ref === 'ultimo_sino' || o.ref === SAIDA_MERCADOR || (o.ref !== null && queridos.has(o.ref)));
-  for (const [ref, { c, soPara }] of queridos) {
-    if (!estado.objetos.some((o) => o.ref === ref && o.tipo === 'portal_temporario')) estado.objetos.push(novoObjeto(idDoObjeto(ref), 'portal_temporario', c.x, c.y, { ref, soPara }));
+  for (const [ref, { c, soPara, niveisDestino }] of queridos) {
+    if (!estado.objetos.some((o) => o.ref === ref && o.tipo === 'portal_temporario')) estado.objetos.push(novoObjeto(idDoObjeto(ref), 'portal_temporario', c.x, c.y, { ref, soPara, ...(niveisDestino && { niveisDestino }) }));
   }
 }
 

@@ -21,6 +21,7 @@ import { medalhaoNoArco } from './interface-toque';
 import './loot-acampamentos.css';
 
 export interface OpcoesAcampamentosELoot {
+  abrirAliado: import('./pedras-party').AbrirAliado;
   marcar: (r: import('../mundo/painel-acampamentos').ResumoDeAcampamento) => void;
   ctx: ContextoSimulacao;
   reino: Reino;
@@ -51,7 +52,7 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
   const party = criarPainelParty(o);
   const painel = criarPainelDeAcampamentos({
     marcar: o.marcar, enviar: o.enviar,
-    nomeDaRegiao: (id) => o.reino.regioes.find((r) => r.id === id)?.nome ?? id,
+    reino: o.reino,
     fragmentos: () => { const e = o.euAgora(); return e ? fragmentosNaMochila(e) : 0; },
     custo: o.ctx.balance.mundo.portalTemporario.fragmentosAcampamento,
     regiaoAqui: () => { const l = o.lugarAgora(); return l.startsWith('regiao:') ? l.slice('regiao:'.length) : null; },

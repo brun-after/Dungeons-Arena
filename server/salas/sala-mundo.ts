@@ -79,6 +79,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       agora: this.coordenador.horaDoMundo,
       versaoConteudo: versaoDoConteudo(),
       portais: this.coordenador.portais,
+      pedrasParty: this.coordenador.pedrasParty,
       codigoDoJogador: (conta: string) => this.coordenador.codigoDoJogador(conta),
       lote: this.coordenador.comercio.lote,
       acampados: this.coordenador.acampados,
