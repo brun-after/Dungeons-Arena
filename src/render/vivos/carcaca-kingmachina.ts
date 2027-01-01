@@ -52,9 +52,9 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
   // Um vinco em V e dois relevos peitorais saem do mesmo metal do abdome.
   const tronco: Perfil[] = [
     [938,175,130,-18,titanio,'pelvis'],[1012,146,121,-10,titanio,'pelvis','spine_01',.45],
-    [1080,143,127,-6,prata,'spine_01'],[1130,151,129,-6,titanio,'spine_01','spine_02',.6],
-    [1215,166,136,-5,prata,'spine_02'],[1265,181,135,-5,titanio,'spine_02','spine_03',.5],
-    [1300,196,143,-4,prata,'spine_03'],[1340,211,151,-7,prata,'spine_03'],
+    [1080,143,130,-6,titanio,'spine_01'],[1130,147,124,-6,titanio,'spine_01','spine_02',.6],
+    [1215,168,137,-5,titanio,'spine_02'],[1265,179,130,-5,titanio,'spine_02','spine_03',.5],
+    [1300,202,155,-4,prata,'spine_03'],[1340,211,168,-7,prata,'spine_03'],
     [1390,219,153,-12,prata,'spine_03'],[1440,221,136,-20,prata,'spine_03'],
     [1486,203,112,-25,prata,'spine_03'],[1514,164,99,-30,titanio,'spine_03'],
     [1527,102,84,-32,sombra,'spine_03','neck_01',.65],[1546,76,76,-36,titanio,'neck_01'],
@@ -66,8 +66,8 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
     const linha = anel(32,(s,c) => {
       const frente = Math.max(0,c), centro = Math.abs(s);
       const alto = y>=1265 && y<=1486;
-      const relevo = alto ? 23*Math.sin(centro*Math.PI*1.24)*frente : 0;
-      const vinco = y>=1080 && y<=1340 ? 24*frente**4 : 0;
+      const relevo = alto ? (30*Math.sin(centro*Math.PI*1.24)-12*frente**32)*frente : 0;
+      const vinco = y>=1265 && y<=1340 ? 32*(1-Math.abs(centro-.46)*2)*frente : 0;
       return vertice(rx*s,y-vinco,z+rz*c+relevo,alto && frente>.99 ? titanio : cor,peso);
     });
     if (anterior) {
@@ -87,8 +87,8 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
       [64,76,152,1,prata,pe],[84,71,131,-7,prata,pe],[99,68,102,-30,prata,pe],
       [123,62,73,-68,titanio,pe,perna,.65],[157,54,65,-75,sombra,pe,perna,.24],
       [198,57,69,-74,titanio,perna],[370,81,90,-60,prata,perna],[451,75,84,-52,prata,perna],
-      [490,68,78,-39,titanio,perna],[516,73,85,-32,prata,perna,coxa,.8],
-      [548,78,90,-28,prata,perna,coxa,.5],[581,76,80,-36,prata,perna,coxa,.16],
+      [490,63,73,-39,titanio,perna],[516,72,91,-32,prata,perna,coxa,.8],
+      [548,80,97,-28,prata,perna,coxa,.5],[581,76,80,-36,prata,perna,coxa,.16],
       [612,74,81,-40,titanio,coxa],[756,91,102,-28,prata,coxa],[861,92,108,-22,titanio,coxa,'pelvis',.84],
     ];
     let ultima: Faixa = [];
@@ -132,7 +132,8 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
   const corte = indices.length;
   const braco: Perfil[] = [
     [201,100,114,-56,prata,'upperarm_r','spine_03',.58],[235,117,121,-61,prata,'upperarm_r','spine_03',.86],
-    [270,112,112,-64,prata,'upperarm_r'],[298,92,99,-64,titanio,'upperarm_r'],
+    [270,123,125,-64,prata,'upperarm_r'],[290,116,117,-64,prata,'upperarm_r'],
+    [304,82,85,-64,titanio,'upperarm_r'],
     [328,82,85,-64,prata,'upperarm_r'],[402,63,68,-68,prata,'upperarm_r'],
     [428,58,62,-69,titanio,'upperarm_r','lowerarm_r',.8],[445,62,67,-69,sombra,'upperarm_r','lowerarm_r',.5],
     [465,62,69,-68,titanio,'upperarm_r','lowerarm_r',.15],[502,84,85,-66,prata,'lowerarm_r'],

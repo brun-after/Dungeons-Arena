@@ -24,7 +24,8 @@ it('prende a armadura ao rig publicado sem cortar a pele compartilhada do Artíf
   const pele = scene.getObjectByName('Male_Peasant_Arms_2') as THREE.SkinnedMesh;
   const original = pele.geometry, contagem = original.index?.count ?? 0;
   const { extras } = vesteKingMachina({ modelo: scene, get: nome => pele.skeleton.getBoneByName(nome) });
-  expect(extras.map(o => o.parent?.name)).toContain('Head');
+  expect(extras.map(o => o.parent?.name)).toEqual(expect.arrayContaining(['Head', 'clavicle_r', 'lowerarm_r']));
+  expect(scene.getObjectsByProperty('name', CARCACA)).toHaveLength(1);
   const [corpo] = scene.getObjectsByProperty('name', CARCACA) as THREE.SkinnedMesh[];
   if (!corpo) throw new Error('Carcaça ausente');
   const g = corpo.geometry;
@@ -78,18 +79,31 @@ it('substitui o braço pelo Colosso e o devolve quando a peça sai', async () =>
     capa: null, formaArma: null, elementoArma: null, formaMaxima: null };
   await forno.adiantar([variante('braco:vestido', true)]);
   const cena = new Tecnomagia3d(new THREE.Scene(), new THREE.Camera(), () => 0);
-  const braco = new THREE.Mesh(), peito = new THREE.Mesh();
-  braco.name = 'braco-kingmachina';
-  const ator = { raiz: new THREE.Object3D(), doCorpo: new Set<THREE.Mesh>([braco, peito]), esqueleto: new THREE.Skeleton([]) } as Ator;
+  const { scene } = await magoComClipes('alquimista');
+  const pele = scene.getObjectByName('Male_Peasant_Arms_2') as THREE.SkinnedMesh;
+  const { extras } = vesteKingMachina({ modelo: scene, get: nome => pele.skeleton.getBoneByName(nome) });
+  const corpo = scene.getObjectByName(CARCACA) as THREE.SkinnedMesh;
+  const inteira = corpo.geometry;
+  const projecoes = new Set<THREE.Mesh>();
+  for (const parte of extras) parte.traverse(o => {
+    if (o instanceof THREE.Mesh && o.material instanceof THREE.Material && o.material.name === 'braco-kingmachina') {
+      o.name = o.material.name;
+      projecoes.add(o as THREE.Mesh);
+    }
+  });
+  expect(projecoes.size).toBe(4);
+  const ator = { raiz: new THREE.Object3D().add(scene), doCorpo: projecoes, esqueleto: pele.skeleton } as Ator;
   try {
     cena.pedir(e, { x: e.px, y: e.py, angulo: 0, escala: 1, alturaPx: 0,
       visivel: true, local: true, tick: 100, agoraMs: 2000, ctx, cor: () => 0xffffff }, ator);
     cena.quadro(estado);
     expect(cena.vestidas(e.id)).toHaveLength(1);
-    expect(braco.visible).toBe(false);
-    expect(peito.visible).toBe(true);
+    expect(corpo.geometry).toBe(semBraco(inteira));
+    expect(corpo.visible).toBe(true);
+    for (const m of projecoes) expect(m.visible).toBe(false);
     cena.quadro(estado);
-    expect(braco.visible).toBe(true);
+    expect(corpo.geometry).toBe(inteira);
+    for (const m of projecoes) expect(m.visible).toBe(true);
   } finally {
     cena.destruir();
   }

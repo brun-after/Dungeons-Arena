@@ -69,6 +69,34 @@ function recortarPele(pele: THREE.SkinnedMesh, limite: number) {
   pele.geometry = g.setIndex(idx);
 }
 
+// As projeções ficam ligeiramente acima da pele. O filete sai dos mesmos
+// pontos da película para que os dois acompanhem a curva da articulação.
+function projetor(faixas: THREE.Vector3[][], vidro: Mat, fio: Mat) {
+  const g = new THREE.Group(), pontos: THREE.Vector3[] = [], triangulos: number[] = [];
+  for (const faixa of faixas) {
+    const n = faixa.length;
+    for (let j = 0; j < n; j++) {
+      const p = faixa[j];
+      if (!p) continue;
+      const i = pontos.length;
+      pontos.push(p);
+      if (i >= n && j) triangulos.push(i-n-1,i-n,i,i-n-1,i,i-1);
+    }
+  }
+  const superficie = new THREE.BufferGeometry().setFromPoints(pontos);
+  superficie.setIndex(triangulos);
+  superficie.computeVertexNormals();
+  g.add(new THREE.Mesh(superficie,vidro));
+  const inicio = faixas[0], fim = faixas.at(-1);
+  if (inicio && fim) {
+    const borda = [...inicio,...faixas.slice(1,-1).flatMap(l => l.slice(-1)),
+      ...fim.slice().reverse(),...faixas.slice(1,-1).reverse().flatMap(l => l.slice(0,1))];
+    const curva = new THREE.CatmullRomCurve3(borda,true,'centripetal');
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curva,seg(60,32),.00165,4,true),fio));
+  }
+  return g;
+}
+
 export function vesteKingMachina(ossos: Ossos): PecaSombria {
   const malha = ossos.modelo?.getObjectByName('Male_Peasant_Arms_2');
   if (!(malha instanceof THREE.SkinnedMesh)) throw new Error('KingMachina requer o rig humano do Artífice');
@@ -94,19 +122,34 @@ export function vesteKingMachina(ossos: Ossos): PecaSombria {
   }
   const prata = liso(0xe4ecf5,.24,.42), grafite = liso(0x68758a,.31,.48), junta = liso(0x171b26,.63);
   const vinho = liso(0x791d39), pano = liso(0x312b40), rosa = aceso(0xdf5989,.5);
-  const holo = new THREE.MeshStandardMaterial({ color: 0xe4afcc, emissive: 0xd15b9a, emissiveIntensity: .36,
+  const holo = new THREE.MeshStandardMaterial({ color: 0xd074ae, emissive: 0xea418c, emissiveIntensity: .48,
     transparent: true, opacity: .33, side: THREE.DoubleSide, depthWrite: false, roughness: .22 });
-  const visor = new THREE.Mesh(new THREE.CylinderGeometry(.113,.115,.027,seg(32,14),1,true,-1.24,2.48),holo);
-  visor.position.set(0,1.763,-.005);
-  visor.rotation.x = -.12;
-  prender('Head',visor,oval(rosa,-.034,1.702,.093,.008,.005,.003));
+  const fio = new THREE.MeshBasicMaterial({color:0xf493c9});
+  const visor = projetor([0,1].map(k => Array.from({length:19},(_,i) => {
+    const a = (i-9)*.15, z = Math.cos(a);
+    return V(.098*Math.sin(a),1.759+.029*k+.021*z,.110*z-.009);
+  })),holo,fio);
+  prender('Head',visor,oval(rosa,-.034,1.702,.093,.007,.005,.003),
+    oval(fio,-.034,1.703,.096,.003,.0027,.001));
+  // Materiais próprios permitem recolher as duas projeções com o Colosso.
+  const vidroDoBraco = holo.clone(), bordaDoBraco = fio.clone();
+  vidroDoBraco.name = bordaDoBraco.name = 'braco-kingmachina';
+  const ombreira = projetor([0,.34,.68,1].map(k => Array.from({length:11},(_,i) => {
+    const t = (i-5)/5;
+    return V(-.158-.183*k+.015*t*t,1.604+.023*k-.108*k*k-.041*t*t,
+      -.056+t*(.078+.036*Math.sin(k*Math.PI)));
+  })),vidroDoBraco,bordaDoBraco);
+  prender('clavicle_r',ombreira);
   prender('pelvis',oval(pano,0,.929,-.034,.19,.148,.137),
     casco(junta,0,[[.942,.175,.139,-.012],[.951,.204,.176,-.012],[1.039,.193,.168,-.009],[1.048,.153,.129,-.006]]),
     caixa(.082,.063,.026,prata,0,.995,.166),caixa(.056,.038,.03,junta,0,.995,.172),
     caixa(.072,.114,.045,pano,-.123,.942,.163),caixa(.024,.083,.027,grafite,-.068,.949,.18),
     caixa(.011,.047,.01,rosa,-.068,.949,.197),
-    curvar(placa(vinho,[[.035,.96],[.19,.95],[.241,.645],[.04,.736]],.157,.01),(x,y)=>-1.12*x*x+(.96-y)*.24),
-    curvar(placa(pano,[[-.185,.955],[.063,.953],[.036,.746],[-.217,.618]],.163,.01),(x,y)=>-1.4*x*x+(.96-y)*.19),
+    caixa(.076,.045,.048,junta,-.123,.983,.17),caixa(.015,.042,.007,grafite,-.123,.967,.198),
+    caixa(.046,.009,.009,grafite,.008,.995,.192),
+    curvar(placa(grafite,[[-.215,.627],[.043,.753],[.038,.766],[-.213,.644]],.184,.002,.001), (x,y)=>-1.4*x*x+(.96-y)*.19),
+    curvar(placa(vinho,[[.042,.954],[.19,.95],[.241,.645],[.054,.724]],.153,.01),(x,y)=>-1.12*x*x+(.96-y)*.24),
+    curvar(placa(pano,[[-.185,.955],[.074,.953],[.047,.746],[-.217,.618]],.167,.01),(x,y)=>-1.4*x*x+(.96-y)*.19),
     curvar(placa(pano,[[-.18,.969],[.18,.969],[.198,.659],[-.155,.735]],-.172,.009),(x,y)=>1.95*x*x-(.96-y)*.105),
     curvar(placa(vinho,[[-.184,.957],[-.113,.963],[-.09,.696],[-.193,.668]],-.182,.009),(x,y)=>1.95*x*x-(.96-y)*.105));
   // A manga esquerda segue o braço humano na pose T.
@@ -118,8 +161,9 @@ export function vesteKingMachina(ossos: Ossos): PecaSombria {
   }
   prender('upperarm_l',oval(vinho,.198,1.451,-.062,.099,.099,.106),braco(1,vinho,[[.12,.064,.069],[.196,.092,.102],[.31,.081,.079],[.426,.066,.068],[.44,.082,.086],[.48,.074,.075],[.49,.06,.058]]));
   prender('lowerarm_l',oval(vinho,.452,1.455,-.068,.066,.078,.075));
-  const emissor = holo.clone();
-  emissor.name = 'braco-kingmachina';
-  prender('lowerarm_r',placa(emissor,[[-.516,1.482],[-.613,1.463],[-.62,1.452],[-.518,1.456]],.023));
+  const emissor = projetor([0,1].map(k => [V(-.522,1.456+k*.014,.022),
+    V(-.542,1.447+k*.032,.021),V(-.608,1.454+k*.018,.007),V(-.623,1.458+k*.01,.002)]),
+    vidroDoBraco,bordaDoBraco);
+  prender('lowerarm_r',emissor);
   return {extras, esconder:'Peasant_(Arms_1|Body|Feet|Legs)'};
 }
