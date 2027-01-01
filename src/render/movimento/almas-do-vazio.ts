@@ -1,10 +1,10 @@
-import { Assets, Rectangle, Sprite, Texture, type Container } from 'pixi.js';
+import { Assets, Rectangle, Sprite, Texture, Container } from 'pixi.js';
 import url from '../../assets/animacoes/almas-vazio.webp?url';
 
 type Ponto = { x: number; y: number };
 interface Rastro {
   pontos: Ponto[];
-  almas: Sprite[];
+  almas: { raiz: Container; corpo: Sprite; veu: Sprite }[];
   visto: number;
 }
 
@@ -26,7 +26,7 @@ export function atras(pontos: readonly Ponto[], distancia: number): Ponto {
   return { x: a.x - dx * distancia, y: a.y - dy * distancia };
 }
 
-// A dupla de braços, a cabeça e a mortalha vêm da mesma pose tridimensional.
+// Cada quadro contém a cabeça e os dois braços da mesma pose tridimensional.
 // A folha é compartilhada entre todos os rastros e só entra em memória com a skin.
 const quadros: Texture[] = [];
 let carregando = false;
@@ -44,9 +44,19 @@ export function prepararAlmas(): void {
 
 export class AlmasDoVazio {
   private readonly rastros = new Map<string, Rastro>();
-  constructor(private readonly camada: Container) {}
+  constructor(private readonly camada: Container, private readonly fumaca: Texture) {}
 
-  perseguir(id: string, p: Ponto, ms: number, entrada: number, reduzido: boolean): void {
+  private criarAlma() {
+    const raiz = this.camada.addChild(new Container({ label: 'alma' }));
+    const corpo = raiz.addChild(new Sprite());
+    corpo.anchor.set(.5,36/64);
+    const veu = raiz.addChild(new Sprite(this.fumaca));
+    veu.anchor.set(.5);
+    veu.tint = 0x100c17;
+    return { raiz, corpo, veu };
+  }
+
+  perseguir(id: string, p: Ponto, raio: number, ms: number, entrada: number, reduzido: boolean): void {
     prepararAlmas();
     let r = this.rastros.get(id);
     if (!r) {
@@ -56,37 +66,46 @@ export class AlmasDoVazio {
     const anterior = r.pontos[0] ?? p;
     const d = Math.hypot(p.x - anterior.x, p.y - anterior.y);
     if (d > 90 || ms - r.visto > 400) r.pontos = [p];
-    else if (d >= 4) {
+    else if (d >= .5) {
       r.pontos.unshift(p);
-      if (r.pontos.length > 34) r.pontos.pop();
+      if (r.pontos.length > 16) r.pontos.pop();
     }
     r.visto = ms;
     const n = reduzido ? 2 : 3;
     for (let i = 0; i < n; i++) {
-      const g = r.almas[i] ??= this.camada.addChild(new Sprite({ label: 'alma' }));
-      const fase = (reduzido ? 0 : ms * .006) + i * 2.1;
-      const estica = .5 + .5 * Math.sin(fase);
-      const de = atras(r.pontos, 85 + 21*i - estica*14);
-      const para = atras(r.pontos, 12 + 8*i);
-      const angulo = Math.atan2(para.y-de.y, para.x-de.x);
-      const lado = (i === 0 ? -1 : i === 1 ? 1 : 0) * (41 + 4 * Math.sin(fase*.8));
-      const x = de.x - lado * Math.sin(angulo), y = de.y + lado * Math.cos(angulo);
-      g.position.set(x, y - 24);
-      g.rotation = Math.atan2(para.y-y, para.x-x);
+      const alma = r.almas[i] ??= this.criarAlma();
+      const fase = (reduzido ? 0 : ms * .0044) + i * 2.1;
+      const sobe = .5 + .5 * Math.sin(fase);
+      const meio = !reduzido && i === 0;
+      const lado = meio ? 0 : i === n-1 ? 1 : -1;
+      // A raiz acompanha a curva dentro da nuvem. A cabeça continua para cima
+      // mesmo nas viradas e quando a névoa se desloca para baixo.
+      const atraso = atras(r.pontos, 2 + 1.5*i);
+      const largura = Math.min(32, raio);
+      const x = atraso.x + lado * largura * .57;
+      const y = p.y + (atraso.y-p.y)*.4 - (meio ? 9 : 0);
+      const escala = Math.min(1, raio/22);
+      alma.raiz.position.set(x,y);
+      alma.raiz.alpha = entrada;
+      const g = alma.corpo;
       const quadro = Math.floor(fase*32/(2*Math.PI)) % 32;
       g.texture = quadros[quadro] ?? Texture.EMPTY;
-      g.anchor.set(42/120, .5);
-      const escala = (.96-i*.06)*120/320;
-      g.scale.set(escala, Math.cos(g.rotation)<0 ? -escala : escala);
-      g.alpha = entrada * (.98-i*.07);
+      g.position.set(0,(1 - 9*sobe)*escala);
+      g.rotation = lado*.25 + .09*Math.cos(fase);
+      g.scale.set((lado < 0 ? -1 : 1)*escala*.20,escala*.20);
+      g.alpha = .66 + .34*sobe;
+      // A mesma voluta do X encobre o peito primeiro e depois o rosto.
+      alma.veu.rotation = fase*.5;
+      alma.veu.scale.set(38*escala/this.fumaca.width,24*escala/this.fumaca.height);
+      alma.veu.alpha = .96 - .32*sobe;
     }
-    while (r.almas.length > n) r.almas.pop()?.destroy();
+    while (r.almas.length > n) r.almas.pop()?.raiz.destroy({ children:true });
   }
 
   fimDoQuadro(ms?: number): void {
     for (const [id, r] of this.rastros) {
       if (ms === r.visto) continue;
-      for (const g of r.almas) g.destroy();
+      for (const g of r.almas) g.raiz.destroy({ children:true });
       this.rastros.delete(id);
     }
   }

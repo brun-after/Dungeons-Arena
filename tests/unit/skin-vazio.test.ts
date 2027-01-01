@@ -132,7 +132,7 @@ describe('Vazio', () => {
     expect(noCaixao(guarda, estado)).toBe(false);
   });
 
-  it('os braços seguem as curvas do caminho, recuam e somem ao sair da névoa', () => {
+  it('mantém as almas dentro da névoa ao mudar de direção e as dissolve ao sair', () => {
     expect(atras([{ x: 80, y: 30 }, { x: 80, y: 0 }, { x: 0, y: 0 }], 70)).toEqual({ x: 40, y: 0 });
     const palco = new Container();
     const nevoa = new NuvemDaNevoa(palco);
@@ -144,13 +144,29 @@ describe('Vazio', () => {
     expect(almas()).toHaveLength(0);
     quadro(80, true);
     expect(almas()).toHaveLength(3);
+    const primeira = almas()[0];
+    if (!primeira) throw Error('Alma ausente');
+    const corpo = primeira.getChildAt(0);
+    const altura = corpo.y;
     const x = almas()[0]?.x;
     quadro(160, true);
     expect(almas()[0]?.x).not.toBe(x);
+    expect(corpo.y).not.toBe(altura);
+    for (const [x, y, ms] of [[32, 40, 170], [-7, 40, 180], [210, 0, 190]] as const) {
+      nevoa.quadro([{ id: 'n', membros: [{ x, y }], vazio: true, cor: 0 }], ms, false);
+      for (const alma of almas()) {
+        expect(Math.hypot(alma.x - x, alma.y - (y - 22))).toBeLessThan(22);
+        expect(Math.abs(alma.getChildAt(0).rotation)).toBeLessThan(Math.PI/4);
+      }
+    }
     quadro(240, true, true);
     expect(almas()).toHaveLength(2);
+    const parada = corpo.y;
+    quadro(300, true, true);
+    expect(corpo.y).toBe(parada);
     nevoa.quadro([], 320, false);
     expect(almas()).toHaveLength(0);
+    expect(corpo.destroyed).toBe(true);
     nevoa.destruir();
     expect(palco.children).toHaveLength(0);
   });
