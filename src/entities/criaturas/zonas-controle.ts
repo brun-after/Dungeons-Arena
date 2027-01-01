@@ -91,8 +91,9 @@ export function conduzirZona(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   if (!dimensao) return false;
   const c = e.criatura ??= {};
   const r = ritmoZona(e.nivel, chefe);
-  // O novo conjurador mede a partir da célula que vai reservar, inclusive contra avisos de outras dimensões.
-  if (s.zonasControle?.some(z => z.fim > t && (e.x - z.x) ** 2 + (e.y - z.y) ** 2 < r.distanciaMinima ** 2)) {
+  // A distância mínima fica livre entre as bordas desde o aviso, inclusive entre dimensões.
+  if (s.zonasControle?.some(z => z.fim > t &&
+      (e.x - z.x) ** 2 + (e.y - z.y) ** 2 < (r.raio + z.raio + r.distanciaMinima) ** 2)) {
     c.proximaZona = t + SEGUNDO;
     return false;
   }
