@@ -42,6 +42,14 @@ describe('Vazio', () => {
     expect(atlasDe(VAZIO)?.estados.andar?.n).toBe(8);
   });
 
+  it('mantém a garra do Bebedor mesmo no ataque da mão secundária', () => {
+    const p = pedidoVivo('n', 'skin:' + VAZIO, null, null, 'andarGolpe', 190, .38, 0,
+      { preparo: null, desdeMs: 0, comPreparo: true, variacao: 1, esquerda: true });
+    expect(p).toMatchObject({ estado: 'andarGolpe', tempoMs: 190, fracao: .38, secundaria: null });
+    expect(p.golpe).toBeUndefined();
+    expect(p.manejo).toBeUndefined();
+  });
+
   it('emite cinzas só ao andar, sem unir teleportes nem deixar resíduos depois da troca', () => {
     const m: { raiz: Container; cinzas?: Cinzas } = { raiz: new Container() };
     m.raiz.addChild(new Container());

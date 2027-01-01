@@ -455,10 +455,9 @@ export class ElencoVivo {
     const g = p.golpe;
     const deGolpe = peloGolpe(p.estado);
     // O golpe: a variação da vez entre as que o modelo tem; a magia prepara com as mãos subindo.
-    const garra = classe.clipes.golpe === 'Zombie_Scratch';
     const gesto = deGolpe || base==='conjurar' ? gestoDoPedido(p) : undefined;
     const opcoes = (gesto && a.base.clipes.has(gesto[0]) ? [gesto[0]] : GOLPES[p.estado] ?? (base === 'golpe' ? VARIACOES[daClasse] : undefined) ?? [daClasse]).filter((n) => a.base.clipes.has(n));
-    const preparaMagia = !garra && !deGolpe && base === 'conjurar' && g?.preparo != null && a.base.clipes.has(PREPARO_DA_MAGIA);
+    const preparaMagia = !deGolpe && base === 'conjurar' && g?.preparo != null && a.base.clipes.has(PREPARO_DA_MAGIA);
     const nome = preparaMagia ? PREPARO_DA_MAGIA : deGolpe && opcoes.length > 0 ? (opcoes[(g?.variacao ?? 0) % opcoes.length] ?? daClasse) : daClasse;
     // 12/12/2026: depois do seguimento, a volta do autor (o `_Rec` do golpe), quando o modelo a tem.
     const doPerfil = PERFIS_DE_GOLPE[nome] ?? PERFIL_PADRAO;
@@ -474,8 +473,6 @@ export class ElencoVivo {
       if (p.estado === 'morte') return Math.min(c.duration - 1e-3, (p.tempoMs / (ms ?? 660)) * c.duration);
       if (p.estado === 'voar') return Math.min(1, Math.max(0, p.tempoMs) / BATIDA_DO_VOO_MS) * FRACAO_PLANAR * c.duration;
       if (preparaMagia) return Math.min(c.duration - 1e-3, saida(g.preparo ?? 0) * c.duration);
-      // O atlas do Bebedor recebe a fração do golpe já calculada por sprites.ts.
-      if (garra && deGolpe) return Math.min(c.duration - 1e-3, p.fracao * c.duration);
       if (deGolpe && g && fVolta !== null) return fVolta * c.duration;
       if (deGolpe && g) return progressoDoGolpe(perfil, g.preparo, g.desdeMs, g.comPreparo, g.conjuraMs) * c.duration;
       return ms !== undefined ? ((p.tempoMs % ms) / ms) * c.duration : Math.min(c.duration - 1e-3, p.fracao * c.duration);
@@ -540,9 +537,9 @@ export class ElencoVivo {
       if (x.name === 'municao-da-aljava') animarFlechaDaAljava(x,p,deGolpe);
     }
     animarEmpunhadura(a.extras,p,deGolpe||base==='conjurar');
-    if (!garra && g?.esquerda && (deGolpe || base === 'conjurar')) espelharBracos(a.esqueleto);
+    if (g?.esquerda && (deGolpe || base === 'conjurar')) espelharBracos(a.esqueleto);
     if (gesto) posarGesto(a.ossos,p,gesto);
-    if (!garra) posarBracoDeApoio(a.ossos,p,deGolpe || base === 'conjurar');
+    posarBracoDeApoio(a.ossos,p,deGolpe || base === 'conjurar');
     // Sobre a pose amostrada neste quadro. Deixe o clipe controlar as mãos ao atacar.
     if (p.posturaGuerreiro !== undefined && (p.estado === 'parado' || p.estado === 'andar' || p.estado === 'correr')) {
       const postura = p.posturaGuerreiro;
