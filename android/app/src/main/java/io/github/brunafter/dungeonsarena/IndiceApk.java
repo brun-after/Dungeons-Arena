@@ -100,18 +100,38 @@ final class IndiceApk {
         return rede;
     }
 
-    boolean montar(IndiceApk anterior, File instalado, File destino, Fonte fonte,
-                   IntConsumer progresso, IntConsumer tamanhoRede) throws IOException {
-        if (instalado.length() != anterior.tamanho) return false;
-        Map<ByteBuffer, Parte> locais = new HashMap<>();
+    private List<int[]> planejar(IndiceApk anterior, File instalado, Map<ByteBuffer, Parte> locais) {
+        if (instalado.length() != anterior.tamanho) return null;
         for (Parte parte : anterior.partes) locais.put(parte.hash, parte);
         int distancia = 128 * 1024;
         List<int[]> rede = intervalos(locais, distancia);
         while (rede.size() > 64) rede = intervalos(locais, distancia *= 2);
+        return restantes(rede, 0) >= tamanho * 0.8 ? null : rede;
+    }
+
+    private int restantes(List<int[]> rede, long parcial) {
+        // A montagem descarta um parcial maior que o APK de destino.
+        int salvo = parcial > tamanho ? 0 : (int) parcial;
         int bytes = 0;
-        for (int[] faixa : rede) bytes += partes.get(faixa[1]).fim() - partes.get(faixa[0]).inicio;
-        if (bytes >= tamanho * 0.8) return false;
-        tamanhoRede.accept(bytes);
+        for (int[] faixa : rede) {
+            int inicio = Math.max(salvo, partes.get(faixa[0]).inicio);
+            bytes += Math.max(0, partes.get(faixa[1]).fim() - inicio);
+        }
+        return bytes;
+    }
+
+    int estimar(IndiceApk anterior, File instalado, File destino) throws DownloadApk.RequerCompleto {
+        List<int[]> rede = planejar(anterior, instalado, new HashMap<>());
+        if (rede == null) throw new DownloadApk.RequerCompleto();
+        return restantes(rede, destino.length());
+    }
+
+    boolean montar(IndiceApk anterior, File instalado, File destino, Fonte fonte,
+                   IntConsumer progresso, IntConsumer tamanhoRede) throws IOException {
+        Map<ByteBuffer, Parte> locais = new HashMap<>();
+        List<int[]> rede = planejar(anterior, instalado, locais);
+        if (rede == null) return false;
+        tamanhoRede.accept(restantes(rede, destino.length()));
         byte[] bloco = new byte[128 * 1024];
         try (RandomAccessFile base = new RandomAccessFile(instalado, "r");
              RandomAccessFile saida = new RandomAccessFile(destino, "rw")) {

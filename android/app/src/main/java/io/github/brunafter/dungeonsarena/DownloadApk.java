@@ -8,6 +8,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.ref.SoftReference;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
@@ -82,17 +83,40 @@ final class DownloadApk {
         return etag != null && etag.matches("\"[!#-~]{1,200}\"");
     }
 
+    // A prévia e a montagem compartilham apenas os índices da mesma dupla de versões.
+    // O Android pode liberar os índices sob pressão de memória.
+    private static SoftReference<Indices> cache = new SoftReference<>(null);
+
+    static final class Indices {
+        final int versao, instalada;
+        final IndiceApk novo, base;
+
+        Indices(int versao, int instalada) throws IOException {
+            this.versao = versao;
+            this.instalada = instalada;
+            novo = indice(versao);
+            base = indice(instalada);
+        }
+    }
+
+    static synchronized Indices indices(int versao, int instalada) throws IOException {
+        Indices par = cache.get();
+        if (par == null || par.versao != versao || par.instalada != instalada) {
+            par = new Indices(versao, instalada);
+            cache = new SoftReference<>(par);
+        }
+        return par;
+    }
+
     static void baixar(int versao, File arquivo, IntConsumer progresso, File instalado,
                        int versaoInstalada, IntConsumer tamanhoRede, boolean completo) throws IOException {
         if (!completo) {
             if (instalado == null || !instalado.isFile()) throw new RequerCompleto();
-            IndiceApk novo = indice(versao);
-            IndiceApk base = indice(versaoInstalada);
-            if (novo.montar(base, instalado, arquivo, new Faixas(versao, novo.tamanho), progresso, tamanhoRede)) return;
+            Indices par = indices(versao, versaoInstalada);
+            if (par.novo.montar(par.base, instalado, arquivo, new Faixas(versao, par.novo.tamanho), progresso, tamanhoRede)) return;
             throw new RequerCompleto();
         }
-        tamanhoRede.accept(-1);
-        baixar(versao, arquivo, progresso);
+        baixar(versao, arquivo, progresso, tamanhoRede);
     }
 
     private static IndiceApk indice(int versao) throws IOException {
@@ -153,27 +177,27 @@ final class DownloadApk {
         }
     }
 
-    static void baixar(int versao, File arquivo, IntConsumer progresso) throws IOException {
+    private static void baixar(int versao, File arquivo, IntConsumer progresso, IntConsumer tamanhoRede) throws IOException {
         long antes = arquivo.length();
         String etag = identificador(arquivo);
         try {
-            transferir(versao, arquivo, etag, progresso);
+            transferir(versao, arquivo, etag, progresso, tamanhoRede);
         } catch (IOException e) {
             // Uma única reconexão, sem entrar em loop nem repetir um download inteiro ao perder a rede.
             if (Thread.currentThread().isInterrupted() || e instanceof SemEspaco) throw e;
             String salvo = identificador(arquivo);
             boolean reiniciar = etag != null && salvo == null;
             if (!reiniciar && (salvo == null || arquivo.length() <= antes)) throw e;
-            transferir(versao, arquivo, salvo, progresso);
+            transferir(versao, arquivo, salvo, progresso, tamanhoRede);
         }
         new File(arquivo + ".etag").delete();
     }
 
-    private static void transferir(int versao, File arquivo, String etag, IntConsumer progresso) throws IOException {
+    private static void transferir(int versao, File arquivo, String etag, IntConsumer progresso, IntConsumer tamanhoRede) throws IOException {
         String faixa = etag != null ? "bytes=" + arquivo.length() + "-" : null;
         HttpsURLConnection conexao = abrir(endereco(versao), faixa, etag);
         try {
-            receber(conexao, arquivo, etag, progresso);
+            receber(conexao, arquivo, etag, progresso, tamanhoRede);
         } finally {
             conexao.disconnect();
         }
@@ -206,6 +230,10 @@ final class DownloadApk {
     }
 
     static void receber(HttpURLConnection conexao, File arquivo, String etag, IntConsumer progresso) throws IOException {
+        receber(conexao, arquivo, etag, progresso, n -> {});
+    }
+
+    static void receber(HttpURLConnection conexao, File arquivo, String etag, IntConsumer progresso, IntConsumer tamanhoRede) throws IOException {
         File marcador = new File(arquivo + ".etag");
         int status = conexao.getResponseCode();
         long tamanho = conexao.getContentLengthLong();
@@ -224,6 +252,7 @@ final class DownloadApk {
             tamanho = total;
         } else if (status != 200) throw new IOException();
         if (tamanho == 0 || tamanho > LIMITE) throw new IOException();
+        tamanhoRede.accept(tamanho < 0 ? -1 : (int) (tamanho - inicio));
         try (InputStream entrada = conexao.getInputStream(); OutputStream saida = new FileOutputStream(arquivo, inicio > 0)) {
             if (inicio == 0) {
                 // Um 200 após Range substitui o parcial, nunca é concatenado com ele.

@@ -24,7 +24,7 @@ describe('Release do app', () => {
     const urlApk = URL_APK.replace('v42', 'v1068');
     const dados = { tag_name: 'android-v1068', assets: [{ name: 'dungeons-arena.apk', browser_download_url: urlApk, size: 496204486 }] };
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(Response.json(dados))));
-    expect(await procurarAtualizacao()).toEqual({ versao: 1068, urlApk, bytes: 496204486 });
+    expect(await procurarAtualizacao()).toEqual({ versao: 1068, urlApk });
   });
 
   it('recusa tag de outro formato, APK de fora e resposta malformada', () => {

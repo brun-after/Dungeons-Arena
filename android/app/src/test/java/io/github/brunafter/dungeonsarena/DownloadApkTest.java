@@ -125,12 +125,14 @@ public class DownloadApkTest {
     public void retomaCom206EContaOProgressoDoArquivoInteiroMesmoAposOutraQueda() throws IOException {
         File arquivo = parcial();
         List<Integer> progresso = new ArrayList<>();
+        List<Integer> tamanhos = new ArrayList<>();
         assertThrows(IOException.class, () -> DownloadApk.receber(
             resposta(206, ETAG, "bytes 2-3/4", 2, new byte[] { 3 }), arquivo,
-            DownloadApk.identificador(arquivo), progresso::add));
+            DownloadApk.identificador(arquivo), progresso::add, tamanhos::add));
         assertEquals(ETAG, DownloadApk.identificador(arquivo));
         DownloadApk.receber(resposta(206, ETAG, "bytes 3-3/4", -1, new byte[] { 4 }), arquivo,
-            DownloadApk.identificador(arquivo), progresso::add);
+            DownloadApk.identificador(arquivo), progresso::add, tamanhos::add);
+        assertEquals(Arrays.asList(2, 1), tamanhos);
         assertEquals(Arrays.asList(75, 100), progresso);
         assertArrayEquals(new byte[] { 1, 2, 3, 4 }, Files.readAllBytes(arquivo.toPath()));
     }

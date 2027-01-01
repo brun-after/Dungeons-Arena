@@ -3,12 +3,17 @@ import { mostrarMenu } from '../../src/ui/menu';
 import { buscaDeAtualizacao, criarAvisoDeAtualizacao } from '../../src/ui/atualizacao-app';
 
 vi.mock('../../src/ui/icones', () => ({ icone: vi.fn() }));
+vi.mock('../../src/plataforma/nativo', () => ({ ehAppNativo: () => true }));
 vi.mock('../../src/ui/servidor-menu', () => ({ criarCampoServidor: vi.fn() }));
 const plugin = vi.hoisted(() => ({
+  estimar: vi.fn<(opcoes: { versao: number }) => Promise<{ bytesRede?: number }>>(),
   atualizar: vi.fn<(opcoes: { versao: number }) => Promise<void>>(),
   addListener: vi.fn<(evento: string, ouvir: (dados: { percentual?: number; bytesRede?: number }) => void) => Promise<{ remove: () => Promise<void> }>>(),
 }));
-vi.mock('@capacitor/core', () => ({ registerPlugin: (nome: string) => nome === 'AtualizacaoApp' ? plugin : undefined }));
+vi.mock('@capacitor/core', () => ({
+  registerPlugin: (nome: string) => nome === 'AtualizacaoApp' ? plugin : undefined,
+  CapacitorHttp: { get: vi.fn().mockRejectedValue(new Error('offline')) },
+}));
 const abrir = vi.hoisted(() => vi.fn<() => Promise<void>>());
 vi.mock('@capacitor/browser', () => ({ Browser: { open: abrir } }));
 
@@ -21,7 +26,7 @@ afterEach(() => {
 function publicacao(versao: number) {
   return Response.json({
     tag_name: `android-v${versao}`,
-    assets: [{ name: 'dungeons-arena.apk', browser_download_url: `https://github.com/brun-after/Dungeons-Arena/releases/download/android-v${versao}/dungeons-arena.apk` }],
+    assets: [{ name: 'dungeons-arena.apk', size: 512000000, browser_download_url: `https://github.com/brun-after/Dungeons-Arena/releases/download/android-v${versao}/dungeons-arena.apk` }],
   });
 }
 
@@ -41,12 +46,12 @@ function prepararMenu() {
   const pagina = Object.assign(new EventTarget(), { createElement: criar, hidden: true });
   vi.stubGlobal('document', pagina);
   vi.stubGlobal('setInterval', vi.fn());
-  vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
   vi.stubEnv('VITE_VERSAO_APP', '41');
   const buscar = vi.fn(() => Promise.resolve(publicacao(42)));
   vi.stubGlobal('fetch', buscar);
   const remove = vi.fn(() => Promise.resolve());
   plugin.addListener.mockResolvedValue({ remove });
+  plugin.estimar.mockResolvedValue({});
   abrir.mockResolvedValue(undefined);
   return { pagina, botoes, textos, criar, buscar, remove };
 }
@@ -76,7 +81,7 @@ it('o menu baixa pelo Android, mantém o progresso ao voltar e reconsulta a vers
   expect(botao.disabled).toBe(true);
   const ouvir = plugin.addListener.mock.calls.find(([evento]) => evento === 'progresso')?.[1];
   ouvir?.({ bytesRede: 3921540 });
-  expect(textos.some(t => t.textContent.includes('4 MB do APK'))).toBe(true);
+  expect(textos.some(t => t.textContent.includes('Download de 3,9 MB'))).toBe(true);
   ouvir?.({ percentual: 37 });
   pagina.dispatchEvent(new Event('visibilitychange'));
   expect(fetch).toHaveBeenCalledTimes(3);
@@ -98,6 +103,34 @@ it('o menu baixa pelo Android, mantém o progresso ao voltar e reconsulta a vers
   expect(remove).toHaveBeenCalledTimes(2);
   expect(plugin.atualizar).toHaveBeenCalledTimes(2);
   expect(plugin.atualizar).toHaveBeenLastCalledWith({ versao: 1068 });
+});
+
+it('mostra só a transferência antes do toque na consulta manual, mesmo com APK de 512 MB', async () => {
+  const { botoes, textos } = prepararMenu();
+  plugin.estimar.mockResolvedValueOnce({ bytesRede: 4302390 });
+  buscaDeAtualizacao();
+  const verificar = await vi.waitUntil(() => botoes.find(e => e.textContent === 'Buscar por atualizações'));
+  verificar.onclick?.(new Event('click') as PointerEvent);
+  await vi.waitFor(() => { expect(textos.some(t => t.textContent.includes('Download de 4,3 MB'))).toBe(true); });
+  expect(plugin.estimar).toHaveBeenCalledWith({ versao: 42 });
+  expect(textos.some(t => t.textContent.includes('512 MB'))).toBe(false);
+  expect(plugin.atualizar).not.toHaveBeenCalled();
+});
+
+it('ignora a prévia antiga e mostra downloads pequenos ou já disponíveis no aparelho', async () => {
+  const { textos } = prepararMenu();
+  let concluir!: (dados: { bytesRede: number }) => void;
+  plugin.estimar.mockImplementationOnce(() => new Promise(resolve => { concluir = resolve; }))
+    .mockResolvedValueOnce({ bytesRede: 125000 }).mockResolvedValueOnce({ bytesRede: 0 });
+  const aviso = criarAvisoDeAtualizacao({ versao: 42, urlApk: '' });
+  await vi.waitFor(() => { expect(plugin.estimar).toHaveBeenCalledWith({ versao: 42 }); });
+  aviso.oferecer({ versao: 43, urlApk: '' });
+  await vi.waitFor(() => { expect(textos[0].textContent).toContain('Download de 125 KB'); });
+  concluir({ bytesRede: 5000000 });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  expect(textos[0].textContent).toContain('1.0.43 disponível · Download de 125 KB');
+  aviso.oferecer({ versao: 44, urlApk: '' });
+  await vi.waitFor(() => { expect(textos[0].textContent).toContain('Sem download adicional'); });
 });
 
 it('preserva a versão conhecida ao reabrir o instalador mesmo sem conexão', async () => {
@@ -145,8 +178,9 @@ it.each([['ESPACO', 'Libere espaço'], ['ASSINATURA', 'assinatura'], ['INCOMPATI
   ['BLOQUEADO', 'bloqueou'], ['CONFLITO', 'conflito']])('explica %s sem induzir um segundo download', async (code, mensagem) => {
   const { botoes, textos } = prepararMenu();
   plugin.atualizar.mockRejectedValueOnce(Object.assign(new Error(), { code }));
-  criarAvisoDeAtualizacao({ versao: 1068, urlApk: '', bytes: 496204486 });
-  expect(textos.some(t => t.textContent.includes('497 MB'))).toBe(true);
+  plugin.estimar.mockRejectedValueOnce(new Error('sem índice'));
+  criarAvisoDeAtualizacao({ versao: 1068, urlApk: '' });
+  expect(textos[0].textContent).toBe('Versão 1.0.1068 disponível');
   const botao = await vi.waitUntil(() => botoes.find(e => e.textContent === 'Atualizar'));
   botao.dispatchEvent(new Event('click'));
   await vi.waitFor(() => { expect(botao.disabled).toBe(false); });

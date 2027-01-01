@@ -57,6 +57,36 @@ public class AtualizacaoApp extends Plugin {
         });
     }
 
+    /** Consulta os índices sem pedir permissão, abrir faixas do APK ou alterar o cache em disco. */
+    @PluginMethod
+    public void estimar(PluginCall call) {
+        Context app = getContext().getApplicationContext();
+        int versao = call.getInt("versao", 0);
+        executor.execute(() -> {
+            JSObject resposta = new JSObject();
+            try {
+                PackageInfo instalado = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
+                int atual = (int) PackageInfoCompat.getLongVersionCode(instalado);
+                if (versao > atual && instalado.applicationInfo != null) {
+                    File pasta = new File(app.getCacheDir(), "atualizacao");
+                    File apk = new File(pasta, "android-v" + versao + ".apk");
+                    File parcial = new File(pasta, "android-v" + versao + ".parcial.apk");
+                    File origem = new File(instalado.applicationInfo.sourceDir);
+                    if (apk.isFile()) {
+                        // Só a montagem validada recebe esse nome. A instalação confere novamente.
+                        resposta.put("bytesRede", 0);
+                    } else if (origem.isFile()) {
+                        DownloadApk.Indices par = DownloadApk.indices(versao, atual);
+                        resposta.put("bytesRede", par.novo.estimar(par.base, origem, parcial));
+                    }
+                }
+            } catch (IOException | PackageManager.NameNotFoundException | RuntimeException e) {
+                // Sem estimativa: nunca usar o tamanho do pacote como substituto.
+            }
+            call.resolve(resposta);
+        });
+    }
+
     @PluginMethod
     public void atualizar(PluginCall call) {
         getActivity().runOnUiThread(() -> {
@@ -193,7 +223,10 @@ public class AtualizacaoApp extends Plugin {
         // Ao cancelar o instalador e tentar outra vez, reaproveita só um APK conferido de novo.
         if (apk.isFile()) {
             PackageInfo cache = pm.getPackageArchiveInfo(apk.getPath(), flags);
-            if (pacoteCorreto(instalado, cache, versao) && mesmaAssinatura(instalado, cache)) return apk;
+            if (pacoteCorreto(instalado, cache, versao) && mesmaAssinatura(instalado, cache)) {
+                tamanhoRede.accept(0);
+                return apk;
+            }
             if (!apk.delete()) throw new IOException();
         }
         File parcial = new File(pasta, "android-v" + versao + ".parcial.apk");
