@@ -50,16 +50,17 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
     });
   }
 
-  // O chassi continua sob a blindagem externa na pose T.
+  // A lombar afunila até a longarina central. O espaço entre ela e as
+  // costelas fica vazio, inclusive quando o tronco gira com a animação.
   const tronco: Perfil[] = [
-    [938,175,130,-18,titanio,'pelvis'],[1012,146,116,-10,titanio,'pelvis','spine_01',.45],
-    [1080,143,130,-6,titanio,'spine_01'],[1130,147,124,-6,titanio,'spine_01','spine_02',.6],
-    [1215,168,137,-5,titanio,'spine_02'],[1265,179,130,-5,titanio,'spine_02','spine_03',.5],
-    [1300,202,128,-4,prata,'spine_03'],[1340,211,138,-7,prata,'spine_03'],
-    [1390,219,133,-12,prata,'spine_03'],[1440,221,136,-20,prata,'spine_03'],
-    [1486,203,112,-25,prata,'spine_03'],[1514,164,99,-30,titanio,'spine_03'],
+    [938,166,119,-18,titanio,'pelvis'],[1012,95,87,-10,titanio,'pelvis','spine_01',.45],
+    [1080,53,61,-28,sombra,'spine_01'],[1130,52,62,-28,titanio,'spine_01','spine_02',.6],
+    [1215,58,67,-25,sombra,'spine_02'],[1265,81,82,-16,titanio,'spine_02','spine_03',.5],
+    [1300,113,90,-3,titanio,'spine_03'],[1340,152,101,-7,titanio,'spine_03'],
+    [1390,174,109,-12,titanio,'spine_03'],[1440,189,113,-20,titanio,'spine_03'],
+    [1486,174,99,-25,titanio,'spine_03'],[1514,139,86,-30,titanio,'spine_03'],
     [1527,102,84,-32,sombra,'spine_03','neck_01',.65],[1546,76,76,-36,titanio,'neck_01'],
-    [1587,70,73,-34,titanio,'neck_01','Head',.5],[1605,64,68,-30,sombra,'Head'],
+    [1587,49,54,-34,titanio,'neck_01','Head',.5],[1605,64,68,-30,sombra,'Head'],
   ];
   const corpo: Faixa[] = [];
   for (const [y,rx,rz,z,cor,...peso] of tronco) {
@@ -86,15 +87,15 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
     const perfis: Perfil[] = [
       [5,68,135,0,sombra,pe],[17,78,157,0,sombra,pe],[33,79,157,0,titanio,pe],
       [64,76,152,1,prata,pe],[84,71,131,-7,prata,pe],[99,68,102,-30,prata,pe],
-      [123,62,73,-68,titanio,pe,perna,.65],[157,54,65,-75,sombra,pe,perna,.24],
-      [198,57,69,-74,titanio,perna],[370,81,90,-60,prata,perna],[451,75,84,-52,prata,perna],
-      [490,63,73,-39,titanio,perna],[516,72,91,-32,prata,perna,coxa,.8],
-      [548,80,97,-28,prata,perna,coxa,.5],[581,76,80,-36,prata,perna,coxa,.16],
-      [612,74,81,-40,titanio,coxa],[756,91,102,-28,prata,coxa],[861,92,108,-22,titanio,coxa,'pelvis',.84],
+      [123,62,73,-68,titanio,pe,perna,.65],[157,42,44,-66,sombra,pe,perna,.24],
+      [198,30,32,-54,prata,perna],[370,32,33,-41,prata,perna],[451,33,35,-40,titanio,perna],
+      [490,45,46,-39,titanio,perna],[516,51,55,-32,sombra,perna,coxa,.8],
+      [548,54,59,-28,prata,perna,coxa,.5],[581,49,50,-36,sombra,perna,coxa,.16],
+      [612,35,36,-40,titanio,coxa],[756,40,41,-28,prata,coxa],[861,53,62,-22,titanio,coxa,'pelvis',.84],
     ];
     let ultima: Faixa = [];
     for (const [y,rx,rz,z,cor,...peso] of perfis) {
-      const reducao = y>=490 && y<=612 ? .82 : y>610 ? .92 : y<124 ? .91 : .88;
+      const reducao = y<124 ? .91 : 1;
       const linha = anel(24,(s,c) => vertice(91*lado+rx*s*reducao,y,z+rz*c*reducao,
         y>=198 && y<=490 && Math.abs(s)>.88 ? titanio : cor,peso));
       if (ultima.length) unir(ultima,linha);
@@ -134,17 +135,18 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
   const relevos = new Relevos(vertice,unir);
   relevos.rosto();
   relevos.tronco();
+  relevos.dorso();
   relevos.pernas();
   const corte = indices.length;
   relevos.braco();
   const braco: Perfil[] = [
     [201,100,114,-56,prata,'upperarm_r','spine_03',.58],[235,117,121,-61,prata,'upperarm_r','spine_03',.86],
     [270,123,125,-64,prata,'upperarm_r'],[290,116,117,-64,prata,'upperarm_r'],
-    [304,82,85,-64,titanio,'upperarm_r'],
-    [328,82,85,-64,prata,'upperarm_r'],[402,63,68,-68,prata,'upperarm_r'],
+    [304,64,67,-64,titanio,'upperarm_r'],
+    [328,37,38,-64,prata,'upperarm_r'],[402,33,35,-68,prata,'upperarm_r'],
     [428,58,62,-69,titanio,'upperarm_r','lowerarm_r',.8],[445,62,67,-69,sombra,'upperarm_r','lowerarm_r',.5],
-    [465,62,69,-68,titanio,'upperarm_r','lowerarm_r',.15],[502,84,85,-66,prata,'lowerarm_r'],
-    [534,83,83,-65,prata,'lowerarm_r'],[625,64,64,-65,prata,'lowerarm_r'],
+    [465,62,69,-68,titanio,'upperarm_r','lowerarm_r',.15],[502,42,44,-66,prata,'lowerarm_r'],
+    [534,39,40,-65,prata,'lowerarm_r'],[625,36,36,-65,prata,'lowerarm_r'],
     [661,49,52,-65,titanio,'lowerarm_r','hand_r',.82],[684,43,48,-65,sombra,'lowerarm_r','hand_r',.45],
   ];
   let punho = cava;

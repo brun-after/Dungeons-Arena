@@ -59,9 +59,9 @@ function curvar(o: THREE.Mesh, f: (x: number, y: number) => number) {
 
 // Preserva o antebraço esquerdo e retira os trechos de orelha e barba
 // sob o metal. O recorte afeta só as cópias da skin, nunca o GLB comum.
-function recortarPele(pele: THREE.SkinnedMesh, limite: number) {
+function recortarPele(pele: THREE.SkinnedMesh, limite: number, altura = -Infinity) {
   const g = pele.geometry.clone(), p = g.getAttribute('position'), idx: number[] = [];
-  const manter = (i: number) => p.getX(i) > limite;
+  const manter = (i: number) => p.getX(i) > limite && p.getY(i) > altura;
   for (let i = 0; i < (g.index?.count ?? p.count); i += 3) {
     const a = g.index?.getX(i) ?? i, b = g.index?.getX(i+1) ?? i+1, c = g.index?.getX(i+2) ?? i+2;
     if (manter(a) || manter(b) || manter(c)) idx.push(a,b,c);
@@ -104,7 +104,7 @@ export function vesteKingMachina(ossos: Ossos): PecaSombria {
   montarCarcaca(pele);
   recortarPele(pele, .43);
   const cabeca = ossos.modelo?.getObjectByName('SuperHero_Male');
-  if (cabeca instanceof THREE.SkinnedMesh) recortarPele(cabeca as THREE.SkinnedMesh, -.071);
+  if (cabeca instanceof THREE.SkinnedMesh) recortarPele(cabeca as THREE.SkinnedMesh, -.071, 1.605);
   const barba = ossos.modelo?.getObjectByName('Hair_Beard');
   if (barba instanceof THREE.SkinnedMesh) recortarPele(barba as THREE.SkinnedMesh, -.021);
   const extras: THREE.Object3D[] = [];
@@ -145,7 +145,7 @@ export function vesteKingMachina(ossos: Ossos): PecaSombria {
       -.056+t*(.078+.036*Math.sin(k*Math.PI)));
   })),vidroDoBraco,bordaDoBraco);
   prender('clavicle_r',ombreira);
-  prender('pelvis',oval(pano,0,.929,-.034,.19,.148,.137),
+  prender('pelvis',
     casco(junta,0,[[.942,.175,.139,-.012],[.951,.204,.176,-.012],[1.039,.193,.168,-.009],[1.048,.153,.129,-.006]]),
     caixa(.082,.063,.026,prata,0,.995,.166),caixa(.056,.038,.03,junta,0,.995,.172),
     caixa(.072,.114,.045,pano,-.123,.942,.163),caixa(.024,.083,.027,grafite,-.068,.949,.18),

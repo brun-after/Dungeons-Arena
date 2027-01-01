@@ -33,6 +33,19 @@ it('prende a armadura ao rig publicado sem cortar a pele compartilhada do Artíf
   const posicao = g.getAttribute('position');
   const limite = new THREE.Box3().setFromBufferAttribute(posicao as THREE.BufferAttribute);
   expect(limite.max.z).toBeGreaterThan(.20);
+  // Na pose de referência o eixo e os êmbolos ficam separados por ar.
+  // Um tronco ou uma panturrilha maciços voltariam a interceptar esses raios.
+  const referencia = new THREE.Mesh(g, corpo.material);
+  function profundidade(x: number, y: number) {
+    const raio = new THREE.Raycaster(new THREE.Vector3(x,y,-.3),new THREE.Vector3(0,0,1));
+    return raio.intersectObject(referencia)[0]?.point.z ?? Infinity;
+  }
+  expect(profundidade(0,1.437)).toBeLessThan(-.2);
+  expect(profundidade(0,1.096)).toBeLessThan(-.14);
+  for (const lado of [-1,1]) {
+    expect(profundidade(lado*.092,1.103)).toBeGreaterThan(-.04);
+    expect(profundidade(lado*.075,.33)).toBeGreaterThan(-.085);
+  }
   const indices = g.getAttribute('skinIndex'), pesos = g.getAttribute('skinWeight');
   const juntas = new Set<string>();
   for (let i = 0; i < indices.count; i++) {
