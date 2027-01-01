@@ -139,7 +139,9 @@ for (const id of COMUNS_DO_SINO) { const c = PROCS_FILO[id]; if (c) CLASSES[id] 
 for (const [modelo, c] of Object.entries(PROCS_FILO)) CLASSES[`filo:${modelo}`] ??= deFera(c.altura, c.criar);
 for (const [id, k] of Object.entries(SKINS_VIVAS)) {
   const base = CLASSES[k.classe];
-  const clipes = base && k.voo ? { ...base.clipes, andar: base.clipes.parado } : base?.clipes;
+  const clipes = id === 'necromante-vazio'
+    ? { ...HUMANO, parado: 'Zombie_Idle_Loop', andar: 'Zombie_Walk_Fwd_Loop', golpe: 'Zombie_Scratch' }
+    : base && k.voo ? { ...base.clipes, andar: base.clipes.parado } : base?.clipes;
   if (base && clipes) CLASSES[`skin:${id}`] = { ...base, glb: k.glb ?? base.glb, clipes, altura: k.altura, largura: k.largura ?? base.largura, elevacao: k.elevacao, passada: k.voo ? 880 / 760 : k.passada, voo: k.voo, veste: k.veste, postura: k.postura, arma: k.arma, manejo: k.manejo };
 }
 /** A chave do palco da skin (só se existir o modelo e a skin for da classe), ou null. */

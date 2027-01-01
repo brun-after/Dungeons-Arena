@@ -2,8 +2,9 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 import { equipamento3d } from './adornos';
+import { prepararAlmas } from './movimento/almas-do-vazio';
+import { VAZIO } from './skin-vazio';
 import { existeArma3d, existeAtlas, type AtlasDePersonagens } from './personagens-3d';
-import { BEBEDOR, usaVazio } from './skin-vazio';
 import { modeloDaForma } from './vivos/druida/modelo-da-forma';
 import { chaveDaSkin, chaveDoChefe } from './vivos/palco-vivo';
 
@@ -14,7 +15,7 @@ export function modeloVivoDe(e: Entidade, modelo: string, tick: number): string 
   const inv = e.invocacao;
   const chefe = inv?.generalOriginal && inv.presetOriginal ? chaveDoChefe(inv.presetOriginal)
     : e.arquetipo === 'boss' || inv?.necromancia === 'servo' || inv?.presetOriginal === 'servo_ossuario' ? chaveDoChefe(e.preset) : null;
-  return chefe ?? modeloDaForma(e, tick) ?? (usaVazio(modelo, e.aparencia?.skin) ? BEBEDOR : chaveDaSkin(e.aparencia?.skin, modelo) ?? modelo);
+  return chefe ?? modeloDaForma(e, tick) ?? chaveDaSkin(e.aparencia?.skin, modelo) ?? modelo;
 }
 
 /** Só criaturas que dependem de placas precisam do atlas na entrada. */
@@ -27,14 +28,13 @@ export function prepararPersonagens(
     if (e.arvore) continue;
     const modelo = e.invocacao?.modeloOriginal ?? ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo ?? ctx.conteudo.presets.get(e.preset)?.modelo;
     if (!modelo) continue;
-    if (usaVazio(modelo, e.aparencia?.skin)) { modelos.push(BEBEDOR); continue; }
-    if (vivos) {
-      const vivo = modeloVivoDe(e, modelo, inicial.tick);
-      if (vivos.suporta(vivo)) {
-        if (e.id === idLocal) vivos.preparar(vivo, e.bolsa?.classeId ?? e.classeId);
-        continue;
-      }
+    const vivo = modeloVivoDe(e, modelo, inicial.tick);
+    if (vivo === 'skin:' + VAZIO) prepararAlmas();
+    if (vivos?.suporta(vivo)) {
+      if (e.id === idLocal) vivos.preparar(vivo, e.bolsa?.classeId ?? e.classeId);
+      continue;
     }
+    if (vivo === 'skin:' + VAZIO) { modelos.push(VAZIO); continue; }
     modelos.push(modelo);
     const eq = equipamento3d(modelo, e.aparencia, existeArma3d, existeAtlas);
     modelos.push(...(eq?.camadas.map(c => c.nome) ?? []));

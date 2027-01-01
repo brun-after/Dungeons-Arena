@@ -4,6 +4,7 @@
 
 import type { Veste } from './sombrio-base';
 import { vesteDoCeifador } from './skin-ceifador';
+import { corpoDoVazio } from './vazio/corpo';
 import { ALTURA_DO_CEIFADOR } from './skin-ceifador-medidas';
 import { vesteDaSombraRubra } from './skin-mago';
 import { vesteDoMagico } from './skin-magico';
@@ -46,6 +47,7 @@ export type SkinViva = CorpoDaSkin & (
 );
 
 export const SKINS_VIVAS: Readonly<Record<string, SkinViva>> = {
+  'necromante-vazio': { classe: 'necromante', altura: 1.16, largura: .9, veste: corpoDoVazio, arma: null },
   // A altura já escala os três eixos. Compensamos em X e Z para crescerem 14% sobre a Guia de 1,15.
   'mago-guia': { classe: 'mago', altura: 1.38, largura: 0.935 * 1.14 / 1.2, glb: 'mago-guia', veste: null, arma: null },
   'necromante-ceifador': { classe: 'necromante', altura: ALTURA_DO_CEIFADOR, largura: 0.9, veste: vesteDoCeifador, arma: { modelo: 'gadanha_ceifador', grau: 4 }, manejo: MANEJO_DO_CEIFADOR }, // alto e esguio (06/11/2026)

@@ -14,6 +14,14 @@ export const REACOES = { peito: 'Hit_Chest', cabeca: 'Hit_Head', tranco: 'Hit_Kn
 
 let promessa: Promise<THREE.AnimationClip[]> | null = null;
 
+let bebedor: Promise<THREE.AnimationClip[]> | undefined;
+
+/** Só o Vazio baixa estes clipes. Uma falha deixa a skin usar sua folha de reserva. */
+export function clipesDoBebedor(): Promise<THREE.AnimationClip[]> {
+  const url = new URL('../../assets/animacoes/bebedor.glb', import.meta.url).href;
+  return bebedor ??= new GLTFLoader().loadAsync(url).then(g => g.animations);
+}
+
 /** Os clipes extras (vazio se o arquivo falhar: o golpe volta com a mistura antiga e ninguém reage). */
 export function golpesExtras(): Promise<THREE.AnimationClip[]> {
   promessa ??= ENDERECO_DO_GLB ? new GLTFLoader().loadAsync(ENDERECO_DO_GLB).then((g) => g.animations, () => []) : Promise.resolve([]);

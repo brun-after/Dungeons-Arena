@@ -31,7 +31,7 @@ import { abrirFolio } from './folio-equipado';
 import { dividirEsqueletos } from './esqueletos';
 import { clone as clonarComEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 import { posarNaSela } from './sela';
-import { golpesExtras, noEsqueletoDaBiblioteca, REACOES } from './golpes-extras';
+import { clipesDoBebedor, golpesExtras, noEsqueletoDaBiblioteca, REACOES } from './golpes-extras';
 import { fundirEmEtapas, malhasDe, type MalhaFundida } from './fundir-pecas';
 import { medirModelo } from './medida-da-pele';
 import { clipesComuns } from './clipes-comuns';
@@ -168,7 +168,7 @@ export class ElencoVivo {
     // Junto com o modelo, e não depois dele. Se falhar, quem avisa é a leitura do modelo.
     clipesComuns(deUmaVez ? undefined : animacoesEmFatias).catch(() => undefined);
     void url()
-      .then((u) => Promise.all([this.modelos.ler(u, deUmaVez), golpesExtras()]))
+      .then((u) => Promise.all([this.modelos.ler(u, deUmaVez), modelo === 'skin:necromante-vazio' ? clipesDoBebedor() : golpesExtras()]))
       .then(async ([g, extras]) => {
         // 12/12/2026: mais a volta dos golpes e as reações (golpes-extras.ts), no mesmo esqueleto.
         const nomes = new Set(g.animacoes.map((c) => c.name));
@@ -455,9 +455,10 @@ export class ElencoVivo {
     const g = p.golpe;
     const deGolpe = peloGolpe(p.estado);
     // O golpe: a variação da vez entre as que o modelo tem; a magia prepara com as mãos subindo.
+    const garra = classe.clipes.golpe === 'Zombie_Scratch';
     const gesto = deGolpe || base==='conjurar' ? gestoDoPedido(p) : undefined;
     const opcoes = (gesto && a.base.clipes.has(gesto[0]) ? [gesto[0]] : GOLPES[p.estado] ?? (base === 'golpe' ? VARIACOES[daClasse] : undefined) ?? [daClasse]).filter((n) => a.base.clipes.has(n));
-    const preparaMagia = !deGolpe && base === 'conjurar' && g?.preparo != null && a.base.clipes.has(PREPARO_DA_MAGIA);
+    const preparaMagia = !garra && !deGolpe && base === 'conjurar' && g?.preparo != null && a.base.clipes.has(PREPARO_DA_MAGIA);
     const nome = preparaMagia ? PREPARO_DA_MAGIA : deGolpe && opcoes.length > 0 ? (opcoes[(g?.variacao ?? 0) % opcoes.length] ?? daClasse) : daClasse;
     // 12/12/2026: depois do seguimento, a volta do autor (o `_Rec` do golpe), quando o modelo a tem.
     const doPerfil = PERFIS_DE_GOLPE[nome] ?? PERFIL_PADRAO;
@@ -473,6 +474,8 @@ export class ElencoVivo {
       if (p.estado === 'morte') return Math.min(c.duration - 1e-3, (p.tempoMs / (ms ?? 660)) * c.duration);
       if (p.estado === 'voar') return Math.min(1, Math.max(0, p.tempoMs) / BATIDA_DO_VOO_MS) * FRACAO_PLANAR * c.duration;
       if (preparaMagia) return Math.min(c.duration - 1e-3, saida(g.preparo ?? 0) * c.duration);
+      // O atlas do Bebedor recebe a fração do golpe já calculada por sprites.ts.
+      if (garra && deGolpe) return Math.min(c.duration - 1e-3, p.fracao * c.duration);
       if (deGolpe && g && fVolta !== null) return fVolta * c.duration;
       if (deGolpe && g) return progressoDoGolpe(perfil, g.preparo, g.desdeMs, g.comPreparo, g.conjuraMs) * c.duration;
       return ms !== undefined ? ((p.tempoMs % ms) / ms) * c.duration : Math.min(c.duration - 1e-3, p.fracao * c.duration);
@@ -537,9 +540,9 @@ export class ElencoVivo {
       if (x.name === 'municao-da-aljava') animarFlechaDaAljava(x,p,deGolpe);
     }
     animarEmpunhadura(a.extras,p,deGolpe||base==='conjurar');
-    if (g?.esquerda && (deGolpe || base === 'conjurar')) espelharBracos(a.esqueleto);
+    if (!garra && g?.esquerda && (deGolpe || base === 'conjurar')) espelharBracos(a.esqueleto);
     if (gesto) posarGesto(a.ossos,p,gesto);
-    posarBracoDeApoio(a.ossos,p,deGolpe || base === 'conjurar');
+    if (!garra) posarBracoDeApoio(a.ossos,p,deGolpe || base === 'conjurar');
     // Sobre a pose amostrada neste quadro. Deixe o clipe controlar as mãos ao atacar.
     if (p.posturaGuerreiro !== undefined && (p.estado === 'parado' || p.estado === 'andar' || p.estado === 'correr')) {
       const postura = p.posturaGuerreiro;
