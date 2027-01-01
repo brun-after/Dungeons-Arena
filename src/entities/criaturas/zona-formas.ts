@@ -16,16 +16,11 @@ export interface ZonaControle extends Celula {
   gelo?: Record<string, Celula & { desde: number; atingiu?: boolean }>;
 }
 
-export const CONJURADORES = new Set([
-  'goblin', 'vidraceiro', 'fornalheiro',
-  'orc', 'silente', 'escultor_de_geada',
-  'duende_saltador', 'bobinadora', 'para_raios',
-  'vampiro', 'esporeiro', 'enxame_putrido',
-  'esqueleto', 'aranha', 'faminto',
-  'runista_medroso', 'espelhante', 'marionetista',
-  'troll', 'arremessador', 'obelisco_vigia',
-  'cultista', 'penitente', 'guardiao_de_marmore',
-  'lobo', 'velejador', 'ciclonista',
+// Das três espécies de cada dimensão, só a de maior nível de entrada mantém a zona.
+export const CONJURADORES: ReadonlySet<string> = new Set([
+  'fornalheiro', 'escultor_de_geada', 'para_raios',
+  'enxame_putrido', 'faminto', 'marionetista',
+  'obelisco_vigia', 'guardiao_de_marmore', 'ciclonista',
 ]);
 
 export function vigiaZona(e: { nivel: number; preset: string; arquetipo: string }): boolean {
@@ -39,7 +34,8 @@ export function forcaZona(z: ZonaControle): number {
 export function ritmoZona(nivel: number, chefe: boolean) {
   const minimo = chefe ? 15 : 25;
   const progresso = Math.min(1, Math.max(0, (nivel - minimo) / (100 - minimo)));
-  return { minimo, raio: 10, duracao: Math.round(10000 + 6000 * progresso), recarga: Math.round(15000 - 5000 * progresso) };
+  const recarga = Math.round(15000 - 5000 * progresso) * (chefe ? 2 : 3);
+  return { minimo, raio: 10, duracao: Math.round(10000 + 6000 * progresso), recarga };
 }
 
 export const CICLO = ticksDe(2000);
