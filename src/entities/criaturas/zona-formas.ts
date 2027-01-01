@@ -34,8 +34,11 @@ export function forcaZona(z: ZonaControle): number {
 export function ritmoZona(nivel: number, chefe: boolean) {
   const minimo = chefe ? 15 : 25;
   const progresso = Math.min(1, Math.max(0, (nivel - minimo) / (100 - minimo)));
-  const recarga = Math.round(15000 - 5000 * progresso) * (chefe ? 2 : 3);
-  return { minimo, raio: 10, duracao: Math.round(10000 + 6000 * progresso), recarga };
+  const raio = 10;
+  const inicial = chefe ? 30000 : 45000;
+  const recarga = Math.round(inicial - (inicial - 20000) * progresso);
+  const distanciaMinima = Math.round((2 * raio - (2 * raio - 3) * progresso) * 10) / 10;
+  return { minimo, raio, distanciaMinima, duracao: Math.round(10000 + 6000 * progresso), recarga };
 }
 
 export const CICLO = ticksDe(2000);
