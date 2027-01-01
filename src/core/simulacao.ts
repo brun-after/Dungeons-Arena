@@ -35,7 +35,7 @@ import { processarCampos } from '../combat/tatica';
 
 import { atualizarAparencias, processarBuffsArmados, usarRefugio } from '../progression/buffs';
 import { sustentarFrenesi } from '../combat/frenesi';
-import { mudarFormacao } from '../combat/dominio-mortos';
+import { direcionarHorda, mudarFormacao } from '../combat/dominio-mortos';
 import { processarMovimentoClasse, rumoDoMovimento, trocarMovimento, usarMovimento } from '../combat/movimento-classe';
 import { desembarcar, saiDaNuvem, viajarNasTrevas } from '../combat/viagem-nevoa';
 import { controlarCorda } from '../combat/balanco';
@@ -323,7 +323,9 @@ function aplicarComandos(
         }
         if (ator.alquimia) delete ator.alquimia.alvoCirculo;
         const alvo = cmd.alvo === null ? undefined : buscarEntidade(estado, cmd.alvo);
+        const anterior = ator.alvoSelecionado;
         ator.alvoSelecionado = alvo && alvoOfensivoValido(estado, ctx, ator, alvo) ? alvo.id : null;
+        if (cmd.proximo && alvo && ator.alvoSelecionado && anterior !== alvo.id) direcionarHorda(estado, ctx, dono, ator, alvo);
         // Marco 26 (D-121): escolher um alvo de propósito desfaz o cancelamento do seguir alvo.
         delete ator.seguirCanceladoDe;
         ator.alvoTravado = ator.alvoSelecionado !== null && cmd.travar !== false;

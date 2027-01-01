@@ -3,8 +3,9 @@ import type { ContextoSimulacao } from '../core/contexto';
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { podeAjudar, podeFerir } from '../modos/relacao';
-import { chebyshev } from './geometria';
+import { celulaOcupada, chebyshev } from './geometria';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
+import { ataqueAutomaticoPausado } from './pausa-automatica';
 import { executarOrdem, sobPressao, encurralado } from './ordens-horda';
 
 export const FORMACOES = ['livre', 'mestre', 'aliado', 'alvo'] as const;
@@ -25,6 +26,9 @@ export interface EstadoDominio {
   limites: Partial<Record<Motivo, number>>;
   guardaAte?: number;
   ordemAte?: number;
+  direcionarAte?: number;
+  direcionou?: boolean;
+  focoDirigido?: { alvo: string; geracao: number; comandante: string };
   especialEm?: number;
   focoAte?: number;
   alertaCasterAte?: number;
@@ -72,11 +76,32 @@ export function mudarFormacao(s: EstadoJogo, ctx: ContextoSimulacao, d: Entidade
   if (nova === antes || !ehFormacao(nova)) return;
   d.formacaoHorda = nova;
   const h = iniciar(d, s.tick);
+  delete h.focoDirigido;
+  delete h.direcionou;
+  if (escolha === 'alternar') h.direcionarAte = s.tick + ticksDe(3000);
+  else delete h.direcionarAte;
   // Só a execução da nova ordem em combate dá pontos. Alternar sozinho não dá nada.
   if (h.ativoAte >= s.tick || s.entidades.some(e => vivo(e) && e.ia?.alvoId === d.id)) h.ordemAte = s.tick + ticksDe(4000);
   if (nova === 'alvo') h.focoAte = s.tick + ticksDe(5000);
   contarHorda(d,s.tick,'ordens');
   executarOrdem(s,ctx,d,nova,h,saida);
+}
+
+/** Uma troca explícita pelo próximo alvo após alternar a formação. A seleção automática não passa aqui. */
+export function direcionarHorda(s: EstadoJogo, ctx: ContextoSimulacao, d: Entidade, comandante: Entidade, alvo: Entidade) {
+  const h = d.dominioMortos;
+  if (!h || (h.direcionarAte ?? -1) < s.tick || !mestre(d) ||
+      chebyshev(celulaOcupada(comandante), celulaOcupada(alvo)) > ctx.balance.combate.raioTrocaAlvo) return;
+  if (!s.entidades.some(e => e.invocacao?.donoId === d.id && servoReal(e) && vivo(e) && e !== comandante &&
+      !e.invocacao.posto && (e.invocacao.nevoaAteTick ?? 0) <= s.tick && !ataqueAutomaticoPausado(s, ctx, e, d) &&
+      podeFerir(e, alvo, ctx.modo))) return;
+  h.focoDirigido = { alvo: alvo.id, geracao: alvo.geracao, comandante: comandante.id };
+  // Pode percorrer vários alvos com Q na mesma janela, mas recebe o bônus só pela primeira troca.
+  if (h.direcionou) return;
+  h.direcionou = true;
+  delete h.ordemAte;
+  h.participou = s.tick;
+  somar(h, 20);
 }
 
 function somar(h: EstadoDominio, pontos: number) {

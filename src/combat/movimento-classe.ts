@@ -686,9 +686,15 @@ export function postoDormente(_estado: EstadoJogo, _ctx: ContextoSimulacao, s: E
   return !!s.invocacao?.posto || !!s.invocacao?.copiaPostoDe;
 }
 
-/** O servo no posto não chama a atenção dos monstros (só a dos jogadores). */
-export function ocultoDosMonstros(ator: Entidade, alvo: Entidade): boolean {
-  return !!alvo.invocacao?.posto && !ator.bolsa;
+/** A isca do Posto continua visível. A horda que só acompanha o dono não atrai a IA. */
+export function ocultoDosMonstros(ator: Entidade, alvo: Entidade, tick: number): boolean {
+  const inv = alvo.invocacao;
+  if (!inv) return false;
+  if (inv.posto) return !ator.bolsa;
+  if (!inv.necromancia || inv.copiaPostoDe || inv.dominado || inv.exercitoBoss || ator.controlador !== 'ia') return false;
+  // O dano indireto também inicia combate com a vítima, mesmo antes do próximo turno de IA do servo.
+  return !alvo.acao && alvo.ia?.modo !== 'perseguindo' &&
+    !ator.participacao.some(p => p.id === alvo.id && tick - p.tick <= ticksDe(5000));
 }
 
 /** Os servos nos postos: ficam no ponto até o prazo e, a partir do marco 30, recuperam vida. */

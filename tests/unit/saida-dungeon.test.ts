@@ -50,18 +50,23 @@ it('só o viajante e o servo passam despercebidos, por 20 s, sem imunidade nem i
   estado.tick = ticksDe(20000) - 1;
   for (const e of [j, servo]) expect(alvoDaIa(estado, ctx, inimigo, e)).toBe(false);
   estado.tick++;
-  for (const e of [j, servo]) expect(alvoDaIa(estado, ctx, inimigo, e)).toBe(true);
+  expect(alvoDaIa(estado, ctx, inimigo, j)).toBe(true);
+  expect(alvoDaIa(estado, ctx, inimigo, servo)).toBe(false);
   processarAutoAtaque(estado, ctx, []);
   processarIa(estado, ctx, []);
   expect(j.acao).toBeTruthy();
   expect(servo.ia?.alvoId).toBe(inimigo.id);
+  expect(alvoDaIa(estado, ctx, inimigo, servo)).toBe(true);
 });
 
-it('um ataque manual válido revela imediatamente o necromante e a comitiva', () => {
+it('um ataque manual revela o necromante e o servo se revela ao entrar em combate', () => {
   const { estado, ctx, j, servo, inimigo } = cena();
   j.saidaDungeonAteTick = ticksDe(20000);
   expect(iniciarAcao(estado, ctx, j, j.ataqueBasico, inimigo.id, [])).toBe(true);
   expect(alvoDaIa(estado, ctx, inimigo, j)).toBe(true);
+  expect(alvoDaIa(estado, ctx, inimigo, servo)).toBe(false);
+  processarIa(estado, ctx, []);
+  expect(servo.ia?.alvoId).toBe(inimigo.id);
   expect(alvoDaIa(estado, ctx, inimigo, servo)).toBe(true);
 });
 

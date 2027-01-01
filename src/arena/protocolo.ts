@@ -156,6 +156,8 @@ export function lerComando(v: unknown): Comando | null {
     case 'selecionarAlvo':
       if (v.alvo !== null && !id(v.alvo)) return null;
       if (v.circulo !== undefined) return inteiro(v.circulo) ? { t: 'selecionarAlvo', alvo: null, circulo: v.circulo } : null; // Marco 60 (D-215)
+      if (v.proximo !== undefined) return v.proximo === true && v.alvo !== null && v.travar === undefined
+        ? { t: 'selecionarAlvo', alvo: v.alvo, proximo: true } : null;
       if (v.travar === undefined) return { t: 'selecionarAlvo', alvo: v.alvo };
       return typeof v.travar === 'boolean' ? { t: 'selecionarAlvo', alvo: v.alvo, travar: v.travar } : null;
     case 'usarItem': {

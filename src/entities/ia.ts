@@ -32,7 +32,7 @@ import { temTronco } from '../world/troncos';
 import { ninhoDe } from '../world/ninhos';
 import { celulaDeParada, celulaLivre, pararMovimento, planejarCaminho, rumoPretendido, velocidadeAgora, VETOR_DIR } from '../world/movimento';
 import { emPasso, vivo, type Entidade, type EstadoIa, type ModoIa } from './entidade';
-import { emCamuflagem } from '../combat/movimento-classe';
+import { emCamuflagem, ocultoDosMonstros } from '../combat/movimento-classe';
 import { podeFerir } from '../modos/relacao';
 import { portadores } from './luzes-do-lugar';
 import { magiaAtivaDaTocha, monstroDoErmo } from '../mundo/magias-fogueira';
@@ -342,7 +342,7 @@ function perceberComando(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
   ia.perceberDonoTick = t + regra.intervalo;
   const avisado = (ia.alertaDoBando ?? 0) > t;
   const isolado = e.nivel >= 61 && !estado.entidades.some(a => a.invocacao?.donoId === dono.id &&
-    a.invocacao.necromancia && !a.invocacao.copiaPostoDe && vivo(a) && chebyshev(a,dono) <= 3);
+    a.invocacao.necromancia && !a.invocacao.copiaPostoDe && !ocultoDosMonstros(e, a, t) && vivo(a) && chebyshev(a,dono) <= 3);
   if (!avisado && aleatorio(ia.rng) >= regra.chance * (isolado ? 1.4 : 1)) return null;
   if (!avisado && e.nivel >= 41) {
     // Um aliado móvel contorna a frente. Os demais continuam segurando os mortos.

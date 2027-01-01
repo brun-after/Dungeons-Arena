@@ -9,7 +9,7 @@ import { desenhoDaTransformacao, transformacaoDe, type TransformacaoVisual } fro
 import { desenharAnelDaSobrecarga } from './anel-sobrecarga';
 import { giganteAgora } from './vivos/druida/modelo-da-forma';
 import { grauDe } from '../progression/graus';
-import { tintaDaInvocacao } from './cores-necromancia';
+import { tintaDaInvocacao, veTrevas } from './cores-necromancia';
 import { cargaDoGoblin } from './npcs-mundo';
 import { pintarInvocacao } from './tom-dos-mortos';
 import { alfaDoCorpo, sumidoPara, topoDosRotulosEmVoo, type Acompanhante, type AjusteVisual } from './movimento-visual';
@@ -362,9 +362,10 @@ export class CamadaEntidades {
         const pe = ox || oy ? proj.projetar(c.x - ox * CELULA_PX, c.y - oy * CELULA_PX) : pt;
         deslocarDesfoque(m, aPe && !reduzido, pe, agoraMs);
       }
+      const trevas = veTrevas(local, e, estado, ctx.modo);
       const caixao = mostrarCaixao(m, noCaixao(e, estado));
       const corpoVisivel = m.raiz.visible && (caixao || this.desenharCorpo(m, e, escolha, ctx, { // D-202: escondido (longe ou dentro de casa), sem corpo
-        iso, reduzido, agoraMs, andando, preparo, ajuste, tick: estado.tick,
+        iso, reduzido, agoraMs, andando, preparo, ajuste, trevas, tick: estado.tick,
         instanteRetorta: this.o.vivos?.aparencia || (e.retorta?.gesto && !e.acao)
           ? instanteDaRetorta(ctx, e, estado, agoraMs, reduzido, preparoAcao, tickDoGesto(m,e,tickVisual)) : undefined,
         angulo: Math.atan2(dty, dtx), x: p.x + ox, y: p.y + oy,
@@ -379,12 +380,12 @@ export class CamadaEntidades {
       // 15/11/2026 (D-179): os mortos do Necromante jogador ficam todos no mesmo vermelho (render/tom-dos-mortos.ts).
       const tintaInv = tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta);
       if (e.invocacao?.cargueiro) cargaDoGoblin(m, iso, m.angulo, !!m.vivo?.visible);
-      pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], tintaInv, e.preset === 'esqueleto_do_ossuario', ajuste?.pedra === true);
+      pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], tintaInv, e.preset === 'esqueleto_do_ossuario', ajuste?.pedra === true, trevas);
       // 12/12/2026: na cena 3D o sprite do vivo é vazio; a tinta (a dos mortos, a da pedra, a da afinidade) e a
       // transparência (o furtivo, o escuro) vão para o ator (cena3d/vivos3d.ts).
       if (m.vivo?.visible && this.o.vivos?.aparencia) {
         const af = e.afinidade && this.o.corElemento && !e.preset.startsWith('dragao_') ? misturarCor(0xffffff, this.o.corElemento(e.afinidade.elemento), e.afinidade.extrema ? 0.6 : 0.42) : 0xffffff;
-        this.o.vivos.aparencia(e.id, { tinta: ajuste?.pedra ? 0x9a9a9a : tintaInv ?? af, alfa: m.raiz.alpha, transformacao: desenhoDaTransformacao(ctx, e, tickVisual) }); // D-225
+        this.o.vivos.aparencia(e.id, { trevas, tinta: ajuste?.pedra ? 0x9a9a9a : tintaInv ?? af, alfa: m.raiz.alpha, transformacao: desenhoDaTransformacao(ctx, e, tickVisual) }); // D-225
       }
       this.desenharChao(m, iso);
 
@@ -436,6 +437,7 @@ export class CamadaEntidades {
     escolha: EscolhaDeFonte | null,
     ctx: ContextoSimulacao,
     q: PontoVisual & {
+      trevas: boolean;
       instanteRetorta: InstanteDaRetorta | undefined;
       iso: boolean;
       reduzido: boolean;
@@ -463,7 +465,7 @@ export class CamadaEntidades {
     e: Entidade,
     escolha: EscolhaDeFonte,
     ctx: ContextoSimulacao,
-    q: { instanteRetorta: InstanteDaRetorta | undefined; iso: boolean; agoraMs: number; andando: boolean; reduzido: boolean; preparo: number | null; ajuste: AjusteVisual | null; tick: number; x: number; y: number; angulo: number },
+    q: { trevas: boolean; instanteRetorta: InstanteDaRetorta | undefined; iso: boolean; agoraMs: number; andando: boolean; reduzido: boolean; preparo: number | null; ajuste: AjusteVisual | null; tick: number; x: number; y: number; angulo: number },
   ): boolean {
     const atlas = this.o.personagens;
     if (e.morto) {
@@ -598,7 +600,7 @@ export class CamadaEntidades {
     if (gira) m.figura3d.raiz.position.y -= MEIO_DO_GIRO_PX * m.figura3d.raiz.scale.y;
     // 12/12/2026: a figura que é só o corpo (o monstro comum) vai para a placa da cena 3D, atrás das paredes.
     const corpo = this.o.placas && !gira ? m.figura3d.soCorpo() : null;
-    m.figura3d.raiz.visible = !(corpo && this.o.placas?.pedir(e.id, { ...corpo, escala: m.figura3d.raiz.scale.x, x: q.x, y: q.y, alturaPx: q.ajuste?.alturaPx ?? 0, alfa: m.raiz.alpha }));
+    m.figura3d.raiz.visible = !(corpo && this.o.placas?.pedir(e.id, { ...corpo, trevas: q.trevas, escala: m.figura3d.raiz.scale.x, x: q.x, y: q.y, alturaPx: q.ajuste?.alturaPx ?? 0, alfa: m.raiz.alpha }));
     m.topo = topoDosRotulosEmVoo(e, -medidas.topo * m.escalaAtlas * 1.02, q.ajuste?.alturaPx ?? 0, !!q.ajuste?.travessia);
     this.arcoDoGolpe(m, e, q, golpeando ? ataqueMs : null);
     return true;

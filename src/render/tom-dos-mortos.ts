@@ -3,7 +3,7 @@
 // cor de baixo e conserva a luminosidade das dobras, dentes e articulações dentro do vermelho de facção. Um filtro só,
 // compartilhado por todos os mortos. Só apresentação.
 
-import { ColorMatrixFilter, type Container } from 'pixi.js';
+import { ColorMatrixFilter, defaultFilterVert, Filter, GlProgram, type Container } from 'pixi.js';
 import { TOM_DOS_MORTOS, TOM_DO_OSSUARIO } from './cores-necromancia';
 
 const filtros = new Map<number, ColorMatrixFilter>();
@@ -35,22 +35,58 @@ function filtroDosMortos(tom: number): ColorMatrixFilter {
   return f;
 }
 
-/** Liga ou desliga o tom dos mortos num objeto da cena (sem trocar a lista de filtros a cada quadro). */
-function aplicarTom(obj: Container, tom: number | null): void {
+let trevas: Filter | undefined;
+function filtroDeTrevas() {
+  return trevas ??= new Filter({
+    glProgram: GlProgram.from({
+      name: 'trevas-horda', vertex: defaultFilterVert,
+      fragment: `
+        in vec2 vTextureCoord;
+        out vec4 finalColor;
+        uniform sampler2D uTexture;
+        uniform highp vec4 uInputSize;
+        uniform vec4 uInputClamp;
+        float alfa(vec2 d) {
+          return texture(uTexture, clamp(vTextureCoord + d * uInputSize.zw, uInputClamp.xy, uInputClamp.zw)).a;
+        }
+        void main() {
+          vec4 corpo = texture(uTexture, vTextureCoord);
+          float perto = 0.0, longe = 0.0;
+          for (int i = 0; i < 8; i++) {
+            float a = float(i) * 0.78539816;
+            vec2 d = vec2(cos(a), sin(a));
+            perto = max(perto, alfa(2.0*d));
+            longe = max(longe, alfa(3.2*d));
+          }
+          vec3 cor = mix(vec3(0.46,0.23,0.76), vec3(0.08,0.035,0.14), perto);
+          finalColor = corpo + vec4(cor,1.0) * (1.0 - corpo.a) * max(perto,longe);
+        }`,
+    }),
+    padding: 5,
+  });
+}
+
+// Antes do primeiro filtro o getter do Pixi pode devolver undefined.
+function filtrosAtuais(obj: { readonly filters?: readonly Filter[] }) {
+  return obj.filters;
+}
+
+function aplicarTom(obj: Container, tom: number | null, contorno: boolean): void {
   const ativo = tom === null ? null : filtroDosMortos(tom);
-  const tem: unknown = Array.isArray(obj.filters) ? obj.filters[0] : obj.filters;
-  if (ativo && tem !== ativo) obj.filters = [ativo];
-  else if (!ativo && tem) obj.filters = [];
+  const sombra = contorno ? filtroDeTrevas() : null;
+  const filtros = filtrosAtuais(obj);
+  if ((filtros?.[0] ?? null) === (ativo ?? sombra) && (filtros?.[1] ?? null) === (ativo && sombra)) return;
+  obj.filters = ativo ? (sombra ? [ativo, sombra] : [ativo]) : sombra ? [sombra] : [];
 }
 
 /** A cor da invocação no corpo: o tom único dos mortos (filtro) ou a tinta comum. */
-export function pintarInvocacao(partes: readonly (Container | null | undefined)[], tinta: number | null, ossuario = false, pedra = false): void {
+export function pintarInvocacao(partes: readonly (Container | null | undefined)[], tinta: number | null, ossuario = false, pedra = false, contorno = false): void {
   // D-215: a estátua vale sobre qualquer outra cor (é o estado da vez).
   const tom = pedra ? TOM_DA_PEDRA : tinta === TOM_DOS_MORTOS || (ossuario && tinta === TOM_DO_OSSUARIO) ? tinta : null;
   const comum = tom !== null ? null : tinta;
   for (const p of partes) {
     if (!p) continue;
     p.tint = comum ?? 0xffffff;
-    aplicarTom(p, tom);
+    aplicarTom(p, tom, contorno && p.visible);
   }
 }

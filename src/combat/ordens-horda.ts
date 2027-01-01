@@ -60,7 +60,8 @@ export function executarOrdem(s: EstadoJogo, ctx: ContextoSimulacao, d: Entidade
   if (modo !== 'aliado') return;
   for (const a of s.entidades) {
     if (!a.ia || a.invocacao || !vivo(a) || chebyshev(a,protegido) > 3 || !podeFerir(d,a,ctx.modo)) continue;
-    const f = fronts.filter(e => chebyshev(e,a) <= 5 && tiroLivre(s,ctx,e,a,e)).sort((x,y)=>chebyshev(x,a)-chebyshev(y,a))[0];
+    if (a.ia.alvoId !== protegido.id && a.acao?.alvoId !== protegido.id) continue;
+    const f = fronts.filter(e => (e.acao || e.ia?.modo === 'perseguindo') && chebyshev(e,a) <= 5 && tiroLivre(s,ctx,e,a,e)).sort((x,y)=>chebyshev(x,a)-chebyshev(y,a))[0];
     if (f) aplicarEfeito(s,ctx,a,construirEfeito('desafiado',{duracaoMs:1500,pct:0}),{ id:f.id,x:f.x,y:f.y },null,saida,false);
   }
 }

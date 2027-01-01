@@ -269,7 +269,16 @@ test('Shift e V trocam com a invocação sem usar o Posto já colocado', async (
   if (hasTouch) await principal.tap(); else await page.keyboard.press('Shift');
   await expect(posto).toHaveAccessibleName(/Troca de Corpo/);
   await expect(posto).toHaveAttribute('data-recarga', 'false');
-  if (hasTouch) await posto.tap(); else await page.keyboard.press('KeyV');
+  if (hasTouch) {
+    // No WebGL por software, as verificações e a espera de estabilidade do segundo
+    // tap podem consumir os 3 s da ordem. Meça a opção e reabra para tocar em sequência.
+    const opcao = await posto.boundingBox();
+    if (!opcao) throw new Error('Troca de Corpo fora da tela');
+    await page.keyboard.press('Escape');
+    await expect(principal).toHaveAccessibleName(/Comandos da horda/);
+    await principal.tap();
+    await page.touchscreen.tap(opcao.x + opcao.width / 2, opcao.y + opcao.height / 2);
+  } else await page.keyboard.press('KeyV');
   await expect(principal).toHaveAttribute('data-recarga', 'true');
   await expect(posto).toContainText('Trocar');
   await expect(posto).not.toHaveAttribute('data-mirando', 'true');

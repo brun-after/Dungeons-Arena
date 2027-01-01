@@ -18,6 +18,7 @@ import { ElencoVivo, type Ator, type Base } from '../vivos/elenco-vivo';
 import type { AparenciaDoVivo, LugarDoVivo, PalcoDosVivos, QuadroVivo } from '../vivos/palco-vivo';
 import { peloGolpe } from '../quadros-personagem';
 import { ehAura, tomAstral } from '../vivos/druida/orango/aura';
+import { materialDasTrevas } from './trevas3d';
 import { Contorno3d } from './contorno3d';
 import { COS_ELEVACAO } from './escala';
 import { FumacaIra } from './fumaca-ira';
@@ -47,6 +48,7 @@ interface NoMundo {
   semPedido: number;
   sombraPosta: boolean;
   /** 12/12/2026: a tinta e a transparência que a cena 2D daria ao sprite, e o piscar de quem apanhou. */
+  trevas?: boolean;
   tinta: number;
   alfa: number;
   brilho: number;
@@ -99,6 +101,7 @@ export class Vivos3d implements PalcoDosVivos {
   private readonly fumaca: FumacaIra;
   private readonly rastros: RastrosDaLamina;
   /** As passadas por cima do ator: a tinta (multiplica) e o piscar de quem apanhou (soma). */
+  private readonly trevas: Passada;
   private readonly tingir: Passada<THREE.MeshBasicMaterial>;
   private readonly piscar: Passada<THREE.MeshBasicMaterial>;
   /** Marco 62 (13/12/2026, D-225): a passada da transformação elemental do Mago. */
@@ -149,6 +152,7 @@ export class Vivos3d implements PalcoDosVivos {
     this.estreias = new Estreias(this.fila);
     const porCima = { transparent: true, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 } as const;
     const passada = <M extends THREE.Material>(m: M) => new Passada<M>(this.estreias, m);
+    this.trevas = passada<THREE.Material>(materialDasTrevas());
     this.tingir = passada(new THREE.MeshBasicMaterial({ ...porCima, color: 0xffffff, blending: THREE.MultiplyBlending, premultipliedAlpha: true }));
     this.piscar = passada(new THREE.MeshBasicMaterial({ ...porCima, color: 0xff5a4a, blending: THREE.AdditiveBlending }));
     this.contorno = new Contorno3d(this.estreias, cena, renderer.getContextAttributes().stencil === true);
@@ -473,6 +477,7 @@ export class Vivos3d implements PalcoDosVivos {
     if (ap.alfa < ALFA_OPACO) this.vultos.esquecer(id);
     const a = this.atores.get(id);
     if (!a) return;
+    a.trevas = !!ap.trevas;
     a.tinta = ap.tinta;
     a.alfa = ap.alfa;
     a.transformacao = ap.transformacao ?? null;
@@ -578,6 +583,7 @@ export class Vivos3d implements PalcoDosVivos {
     }
     for (const a of this.atores.values()) {
       if (!a.ator.raiz.visible || a.alfa < 0.98) continue;
+      if (a.trevas) this.porCima(a, this.trevas);
       if (a.alvorada) this.porCima(a, a.alvorada.banho);
       if (a.tinta !== 0xffffff) {
         this.tingir.material.color.setHex(a.tinta);
@@ -742,7 +748,7 @@ export class Vivos3d implements PalcoDosVivos {
     this.fumaca.destruir();
     this.rastros.destruir();
     this.contorno.destruir();
-    for (const p of [this.tingir, this.piscar, this.transformar]) p.destruir();
+    for (const p of [this.tingir, this.piscar, this.transformar, this.trevas]) p.destruir();
     for (const m of (this.amostra?.children ?? []) as THREE.Mesh[]) m.geometry.dispose();
     this.atores.clear();
     this.elenco.destruir();

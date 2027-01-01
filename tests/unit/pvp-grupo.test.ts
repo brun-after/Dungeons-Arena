@@ -59,6 +59,14 @@ describe('proteção do grupo em PvP', () => {
     }
     expect(autoAlvo(estado, ctx, dono, 6)).toBe(rival);
     processarIa(estado, ctx, eventos);
+    expect(morto.ia?.alvoId).toBeNull();
+    expect(servo.ia?.alvoId).toBeNull();
+    dono.alvoSelecionado = rival.id;
+    processarIa(estado, ctx, eventos);
+    expect(morto.ia?.alvoId).toBe(rival.id);
+    expect(servo.ia?.alvoId).toBeNull();
+    aliado.alvoSelecionado = rival.id;
+    processarIa(estado, ctx, eventos);
     expect(morto.ia?.alvoId).toBe(rival.id);
     expect(servo.ia?.alvoId).toBe(rival.id);
   });

@@ -8,7 +8,7 @@ function preparar() {
   class Imagem { readonly width = 4096; }
   vi.stubGlobal('HTMLImageElement', Imagem);
   vi.stubGlobal('document', {
-    createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage }) }),
+    createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage, clearRect: vi.fn(), fillRect: vi.fn() }) }),
   });
   const cena = new THREE.Scene();
   const placas = new Placas3d(cena, new THREE.OrthographicCamera(), () => 0);
@@ -55,6 +55,24 @@ describe('recortes de criaturas no mundo 3D', () => {
     expect(liberar).not.toHaveBeenCalled();
     placas.destruir();
     expect(liberar).toHaveBeenCalledTimes(1);
+  });
+
+  it('separa as trevas do recorte comum e troca a borda sem trocar a pose', () => {
+    const { placas, pedido, mapa, drawImage } = preparar();
+    const comum = pedido(48);
+    const aliado = { ...comum, trevas: true };
+    placas.pedir('orc', comum);
+    placas.pedir('morto', aliado);
+    const semBorda = mapa(0), comBorda = mapa(1);
+    expect(comBorda).toBeInstanceOf(THREE.CanvasTexture);
+    expect(comBorda).not.toBe(semBorda);
+    drawImage.mockClear();
+    placas.pedir('morto', comum);
+    expect(mapa(1)).toBe(semBorda);
+    placas.pedir('morto', aliado);
+    expect(mapa(1)).toBe(comBorda);
+    expect(drawImage).not.toHaveBeenCalled();
+    placas.destruir();
   });
 
   it('sob pressão de memória só descarta recortes fora do desenho atual', () => {

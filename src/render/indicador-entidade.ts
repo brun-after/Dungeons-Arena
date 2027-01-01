@@ -3,7 +3,7 @@ import type { Entidade } from '../entities/entidade';
 /** "?" enquanto hesita; "!" por um segundo ao começar a perseguir. */
 export function textoIndicador(e: Entidade, tick: number): string {
   if (!e.ia || e.morto) return '';
-  if (e.ia.modo === 'hesitando') return '?';
+  if (e.ia.modo === 'hesitando') return e.invocacao?.necromancia ? '' : '?';
   if (e.ia.modo === 'perseguindo' && tick - e.ia.modoDesdeTick < 60) return '!';
   return '';
 }
