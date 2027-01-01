@@ -2,6 +2,8 @@ import { Graphics, type Container } from 'pixi.js';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
 import { ANTECIPACAO, CICLO, desenhoZona, fantasma, TERRA, VENTO, VOO, type ZonaControle } from '../entities/criaturas/zona-formas';
+import { descargas } from './descargas-zona';
+import { fantasma2d } from './golem2d';
 import { CELULA_PX as PX } from './camera-calculo';
 import { centroNoChao, type Projecao } from './projecao';
 
@@ -80,7 +82,7 @@ function gravar(g: Graphics, z: ZonaControle, proj: Projecao, cor: number) {
   }
 }
 
-function animar(g: Graphics, z: ZonaControle, t: number, proj: Projecao, cor: number) {
+function animar(g: Graphics, z: ZonaControle, t: number, proj: Projecao, cor: number, simples: boolean) {
   const { x, y } = ponto(proj, z);
   if (t < 0) {
     g.circle(x, y, z.raio * PX * Math.max(0, 1 + t / ANTECIPACAO)).stroke({ color: cor, width: 6, alpha: 0.85 });
@@ -121,20 +123,19 @@ function animar(g: Graphics, z: ZonaControle, t: number, proj: Projecao, cor: nu
     case 'fulguria': {
       const f = (t % CICLO) / CICLO;
       g.circle(x, y, 5 * PX).stroke({ color: cor, width: 3 * PX, alpha: f < 0.08 ? 0.53 : f ** 4 * 0.42 });
-      for (let k = 0; k < 6; k++) {
-        const a = k * VOLTA / 6 + f;
-        const u = x + Math.cos(a) * 5 * PX, v = y + Math.sin(a) * 5 * PX;
-        g.poly([u + 9, v - 22, u - 12, v + 2, u, v + 2, u - 7, v + 22, u + 13, v - 3, u + 3, v - 3]).fill(0xffe985);
-      }
+      descargas(z, t, simples, (a, b, largura, alfa) => {
+        const p = ponto(proj, a), q = ponto(proj, b);
+        const u = p.y - a.h * PX * .48, v = q.y - b.h * PX * .48;
+        g.moveTo(p.x, u).lineTo(q.x, v).stroke({ color: cor, alpha: .28 * alfa, width: largura * PX * 3, cap: 'round' });
+        g.moveTo(p.x, u).lineTo(q.x, v).stroke({ color: 0xfffbe1, alpha: alfa, width: largura * PX, cap: 'round' });
+      });
       break;
     }
     case 'umbralia':
       for (let i = 0; i < 3; i++) {
         const p = ponto(proj, fantasma(z, t, i)), u = p.x, v = p.y;
         g.circle(u, v, 1.5 * PX).fill({ color: cor, alpha: 0.13 }).stroke({ color: cor, width: 1.8 });
-        g.beginPath().arc(u, v, 24, Math.PI, VOLTA).lineTo(u + 24, v + 29).lineTo(u + 9, v + 18)
-          .lineTo(u, v + 31).lineTo(u - 14, v + 21).lineTo(u - 24, v + 30).closePath().fill({ color: 0xb89ce7, alpha: 0.91 });
-        for (const dx of [-9, 9]) g.ellipse(u + dx, v - 2, 4, 8).fill(0x271640);
+        fantasma2d(g, u, v, t / SEG + i);
       }
       break;
     case 'litia':
@@ -187,7 +188,7 @@ export class ZonasVisuais {
       const t = s.tick - z.inicio;
       c.base.alpha = t < 0 ? 0.55 : Math.min(1, 0.4 + (z.fim - s.tick) / SEG);
       const g = c.pulso.clear();
-      animar(g, z, t, proj, cor);
+      animar(g, z, t, proj, cor, simples);
       const dono = buscarEntidade(s, z.dono);
       if (dono) {
         const a = centroNoChao(proj, dono.px, dono.py);

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Golem } from '../../combat/mago';
-import { corpoOculto, corpoVivo, montarGolem, raiosDoGolem } from '../golem';
+import { fantasma } from '../../entities/criaturas/zona-formas';
+import { ALTURA_FANTASMA, corpoOculto, corpoVivo, montarFantasma, montarGolem, raiosDoGolem } from '../golem';
 import { labareda, estalactite, veu } from './golem3d';
 import { CorposElementais3d } from './corpos-elementais3d';
 import { alturaDoGolem } from '../altura-golem';
@@ -212,6 +213,23 @@ export class Encantos3d {
           const g = i*volta/12, r = c.raio*(reduzido ? .8 : 1-(1-vida)**4);
           this.por(this.cristal,i%2 ? cor : borda,x+r*Math.cos(g),y+.24,z-r*Math.sin(g),.077,.54*alfa,.077,g,-.55);
         }
+      }
+    }
+    // Ocupam os lotes já usados pelo golem. A posição é a mesma que drena mana no núcleo.
+    for (const zona of estado.zonasControle ?? []) {
+      if (zona.dimensao !== 'umbralia' || estado.tick < zona.inicio || estado.tick >= zona.fim) continue;
+      const idade = estado.tick - zona.inicio;
+      for (let i = 0; i < 3; i++) {
+        const { x, y } = fantasma(zona, idade, i);
+        if (x < (vista[0] ?? 0) - 2 || x > (vista[2] ?? 0) + 2 || y < (vista[1] ?? 0) - 2 || y > (vista[3] ?? 0) + 2) continue;
+        const t = msDe(idade) / 1000 + i;
+        const h = this.altura(x, y) + .12 + .056 * Math.sin(t * 2.4);
+        const k = ALTURA_FANTASMA, d = k * Math.SQRT1_2;
+        montarFantasma(t, (forma, cor, u, v, w, rx, ry, rz, inc = 0, avanco = 0) => {
+          this.por(this.partes[forma], cor, x + .5 + d * (u + w), h + k * v, y + .5 + d * (w - u),
+            k * rx, k * ry, k * rz, Math.PI / 4, -inc, avanco);
+        });
+        if (!reduzido) this.particulas?.emitirDaForja(x + .5, h + .32, y + .5, t % 1, i * .43, .59, true, .8);
       }
     }
     this.elementos.concluir();

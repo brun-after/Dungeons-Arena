@@ -4,6 +4,7 @@ import { ticksDe } from '../../core/tempo';
 import { ANTECIPACAO, CICLO, desenhoZona, fantasma, TERRA, VENTO, VOO, type ZonaControle } from '../../entities/criaturas/zona-formas';
 import type { MateriaDoChao } from '../chao-elemental';
 import type { AlturaDoChao3d, AreaNoChao3d } from './chao-elemental3d';
+import { descargas } from '../descargas-zona';
 import { MalhaZona, type Ponto } from './malha-zona';
 
 const S = ticksDe(1000), TAU = Math.PI * 2;
@@ -142,33 +143,16 @@ function motivos(g: MalhaZona, z: ZonaControle, t: number, simples: boolean, cor
         const p = fantasma(z, t, i);
         g.anel(p.x, p.y, 1.5, .074, luz, .86);
         g.anel(p.x, p.y, 1.44, 1.43, cor, .26);
-        const a = g.ponto(p.x, p.y, .94 + .13 * Math.sin(t * .088 + i));
-        const capuz = subir(a, .76);
-        for (let j = 0; j < 10; j++) {
-          const ombro = (k: number) => ({ x: a.x + .39 * Math.cos(k * TAU / 10), y: a.y + .39 * Math.sin(k * TAU / 10), h: a.h });
-          const b = ombro(j), c = ombro(j + 1);
-          const cauda = (q: Ponto, n: number) => ({ x: q.x + .14 * Math.sin(t * .13 + n), y: q.y - .12, h: a.h - (n % 2 ? .58 : .89) });
-          g.face(b, c, capuz, j < 3 ? 0x2e184e : cor, .98, luz);
-          g.faixa(b, c, cauda(c, j + 1), cauda(b, j), cor, .77, 0, luz);
-        }
-        for (const d of [-1, 1]) g.cristal({ x: a.x + .29 + d * .095, y: a.y + .29 - d * .095, h: a.h + .07 }, .046, .16, 0xffffff, luz);
       }
       break;
     case 'fulguria': {
       const f = (t % CICLO) / CICLO;
       g.anel(x, y, 6.5, 3, cor, t >= CICLO && f < .08 ? .55 : .07 + .36 * f ** 4);
-      for (let i = 0; i < 6; i++) {
-        const a = i * TAU / 6 + f * TAU / 6;
-        const base = g.ponto(x + 5 * Math.cos(a), y + 5 * Math.sin(a));
-        let p = base;
-        for (let j = 1; j <= 7; j++) {
-          const h = .9 + f ** 3 * 2.3;
-          const q = { x: base.x + .18 * Math.sin(j * 8 + Math.floor(t / 5)), y: base.y + .11 * Math.cos(j * 4 - t), h: base.h + h * j / 7 };
-          g.fita(p, q, .155, cor, .47);
-          g.fita(p, q, .071, 0xfff9cc, .99);
-          p = q;
-        }
-      }
+      descargas(z, t, simples, (a, b, largura, alfa) => {
+        const p = g.ponto(a.x, a.y, a.h), q = g.ponto(b.x, b.y, b.h);
+        g.fita(p, q, largura * 4, cor, .29 * alfa);
+        g.fita(p, q, largura, 0xfffbe1, alfa);
+      });
       break;
     }
     case 'litia': {

@@ -1,5 +1,8 @@
+import { descargas } from '../../src/render/descargas-zona';
+import { ALTURA_FANTASMA, montarFantasma } from '../../src/render/golem';
+import { ALTURA_MAGO } from '../../src/render/altura-golem';
 import { Container } from 'pixi.js';
-import { Mesh, Scene, type BufferGeometry } from 'three';
+import { Mesh, Scene } from 'three';
 import { describe, expect, it } from 'vitest';
 import { criarEstado } from '../../src/core/estado';
 import { ticksDe } from '../../src/core/tempo';
@@ -12,7 +15,7 @@ import { contextoDoCenario, inimigo } from '../../tools/balanceamento/cenarios';
 
 const ctx = contextoDoCenario('mundo');
 const S = ticksDe(1000);
-const ehMalha = (objeto: unknown): objeto is Mesh<BufferGeometry> => objeto instanceof Mesh;
+const ehMalha = (objeto: unknown): objeto is Mesh => objeto instanceof Mesh;
 
 describe('Zonas de Controle no mundo 3D', () => {
   it.each([...ctx.conteudo.dimensoes.keys()])('eleva %s, respeita a câmera e solta a malha e o chão junto com o dono', dimensao => {
@@ -81,5 +84,34 @@ describe('Zonas de Controle no mundo 3D', () => {
     atualizar('ignarea');
     expect(selo?.visible).toBe(false);
     sobre.destroy({ children: true });
+  });
+
+  it('mantém o olho do golem menor e sem as lâminas laterais', () => {
+    const partes: number[] = [];
+    let pupila = false;
+    montarFantasma(1, (forma, cor, x, _y, _z, rx) => {
+      if (forma === 'luz' && cor === 0xfff2ff) pupila = true;
+      partes.push(Math.abs(x) + rx);
+    });
+    expect(pupila).toBe(true);
+    expect(Math.max(...partes)).toBeLessThan(.36);
+    expect(ALTURA_FANTASMA).toBeLessThan(ALTURA_MAGO * 1.5);
+  });
+
+  it('as descargas variam durante a carga e atingem o piso da faixa no pulso', () => {
+    const z: ZonaControle = { dimensao: 'fulguria', x: 0, y: 0, raio: 10, semente: 19, dono: 'a', nivel: 50, inicio: 0, fim: 12 * S, hostil: false };
+    const arcos = (tick: number) => {
+      const pontos: number[] = [];
+      descargas(z, tick, false, (a, b) => {
+        const d = Math.hypot(a.x, a.y);
+        expect(d).toBeGreaterThanOrEqual(3.5);
+        expect(d).toBeLessThanOrEqual(6.5);
+        pontos.push(b.h);
+      });
+      return pontos;
+    };
+    expect(arcos(10)).not.toEqual(arcos(20));
+    expect(Math.max(...arcos(2 * S))).toBeGreaterThan(3);
+    expect(Math.max(...arcos(S))).toBeLessThan(2);
   });
 });
