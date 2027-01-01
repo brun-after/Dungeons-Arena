@@ -146,7 +146,9 @@ Cada chefe dimensional a partir do nível 15 e uma espécie comum por dimensão 
 
 O círculo tem raio de 10 células. A recarga começa no início do aviso de 1 s, quando ainda é possível interromper a conjuração. No primeiro nível elegível, a recarga é de 45 s para comuns (nível 25) e de 30 s para chefes (nível 15). A duração cresce de 10 a 16 s e a recarga cai linearmente até 20 s no nível 100 para ambos.
 
-Cada aviso reserva seu centro até a zona acabar. O nível de quem tenta abrir a próxima zona determina a distância mínima a todos os centros reservados, inclusive de outras dimensões. Essa distância cai linearmente de 20 células no primeiro nível elegível a 3 no nível 100. A distância exata é permitida, e as áreas podem se sobrepor. Matar o conjurador desfaz o efeito e as paredes dele imediatamente. Os chefes continuam atacando. O conjurador comum recua dentro da zona e pode usar o Passo de Fenda para escapar até 4 células quando alguém se aproxima.
+Cada aviso reserva o círculo até a zona acabar. O nível do novo conjurador determina a distância mínima entre a borda do seu círculo e a de cada zona reservada, inclusive de outras dimensões. Essa distância cai linearmente de 20 células no primeiro nível elegível a 3 no nível 100. Com dois círculos de raio 10, os centros precisam ficar a pelo menos 40 e 23 células de distância, respectivamente.
+
+Matar o conjurador desfaz o efeito e as paredes dele imediatamente. Os chefes continuam atacando. O conjurador comum recua dentro da zona e pode usar o Passo de Fenda para escapar até 4 células quando alguém se aproxima.
 
 Os nativos da dimensão ganham escudo de 5% a 9% da vida máxima, regeneração de 0,6% a 1,08% por segundo e 10% a 18% de dano adicional, conforme o nível do conjurador. Sair e voltar ao mesmo círculo não repõe o escudo. Jogadores com pelo menos 60% de vínculo no elemento da zona ganham os mesmos benefícios e evitam as penalidades. Jogadores, NPCs aliados e neutros sofrem as ameaças. Nas regiões de perigo alto, monstros de outras dimensões também sofrem.
 

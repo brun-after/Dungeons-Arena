@@ -56,7 +56,7 @@ export function notasTaticas(p: PresetInimigo, nivel: number, derrotada: boolean
     const r = ritmoZona(nivel, chefe);
     const tempo = (ms: number) => (ms / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
     sinais.push('Zona de Controle a partir do nível ' + String(r.minimo) + ' · raio de ' + String(r.raio) + ' células · duração de ' + tempo(r.duracao) +
-      ' s · recarga de ' + tempo(r.recarga) + ' s desde o início da conjuração · distância mínima entre centros de ' +
+      ' s · recarga de ' + tempo(r.recarga) + ' s desde o início da conjuração · distância mínima entre bordas de ' +
       r.distanciaMinima.toLocaleString('pt-BR') + ' células. Com o nível, as zonas ficam mais fortes, duram mais e podem surgir mais próximas e com maior frequência.');
     const perigo = perigos[p.dimensao];
     if (perigo) sinais.push(perigo);

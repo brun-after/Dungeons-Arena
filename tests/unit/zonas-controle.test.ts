@@ -132,15 +132,15 @@ describe('Percepção de ameaça e Zona de Controle', () => {
     }
   });
 
-  it.each([false, true])('reserva o diâmetro no primeiro nível desde o aviso até o fim, inclusive entre dimensões (chefe %s)', chefe => {
+  it.each([false, true])('exige 20 células entre bordas no primeiro nível desde o aviso até o fim, inclusive entre dimensões (chefe %s)', chefe => {
     for (const dimensao of ['ignarea', 'oniria']) {
-      for (const distancia of [19, 20]) {
+      for (const distancia of [39, 40]) {
         const { estado, z, e, iniciar } = cena('ignarea', chefe ? 15 : 25, chefe);
         estado.tick = 3 * seg;
         const outra = { ...z, dono: 'outro', nivel: 100, x: e.x + distancia, dimensao, inicio: 4 * seg };
         estado.zonasControle = [outra];
-        expect(iniciar()).toBe(distancia === 20);
-        if (distancia === 20) continue;
+        expect(iniciar()).toBe(distancia === 40);
+        if (distancia === 40) continue;
         estado.tick = 6 * seg;
         expect(iniciar()).toBe(false);
         estado.tick = outra.fim;
@@ -149,14 +149,32 @@ describe('Percepção de ameaça e Zona de Controle', () => {
     }
   });
 
-  it.each([false, true])('no nível 100 mede 3 células do centro mais próximo e 20 s desde o aviso (chefe %s)', chefe => {
+  it.each([19, 20, 22, 23])('no nível 100 exige 3 células livres com centros a %i células', distancia => {
+    const { estado, z, e, iniciar } = cena('ignarea', 100);
+    estado.tick = 3 * seg;
+    estado.zonasControle = [{ ...z, dono: 'outro', x: e.x + distancia }];
+    expect(iniciar()).toBe(distancia === 23);
+  });
+
+  it('soma os dois raios à distância de 14,3 células do conjurador de nível 50', () => {
+    const { estado, z, e, iniciar } = cena('ignarea', 50);
+    estado.tick = 3 * seg;
+    const outra = { ...z, dono: 'outro', raio: 8, x: e.x + 32 };
+    estado.zonasControle = [outra];
+    expect(iniciar()).toBe(false);
+    outra.x++;
+    estado.tick += seg;
+    expect(iniciar()).toBe(true);
+  });
+
+  it.each([false, true])('no nível 100 mede 3 células entre bordas e 20 s desde o aviso (chefe %s)', chefe => {
     const { estado, z, e, iniciar, especie, passo } = cena('ignarea', 100, chefe);
     const sinais = notasTaticas(especie, 100, true).sinais.join();
     expect(sinais).toContain('recarga de 20 s desde o início da conjuração');
-    expect(sinais).toContain('distância mínima entre centros de 3 células');
+    expect(sinais).toContain('distância mínima entre bordas de 3 células');
     estado.tick = 3 * seg;
-    const outra = { ...z, dono: 'outro', nivel: 25, x: e.x + 3, dimensao: 'oniria' };
-    const perto = { ...outra, dono: 'terceiro', x: e.x + 2, y: e.y + 2, inicio: 4 * seg };
+    const outra = { ...z, dono: 'outro', nivel: 25, x: e.x + 23, dimensao: 'oniria' };
+    const perto = { ...outra, dono: 'terceiro', x: e.x - 10, y: e.y + 20, inicio: 4 * seg };
     estado.zonasControle = [outra, perto];
     expect(iniciar()).toBe(false);
     estado.zonasControle.pop();
