@@ -75,15 +75,23 @@ describe('Percepção de ameaça e Zona de Controle', () => {
     expect(final.dano).toBeGreaterThan(inicial.dano);
     expect(final.escudo).toBeGreaterThan(inicial.escudo);
   });
-  it('mantém uma espécie por dimensão e multiplica a recarga original em todos os níveis', () => {
+  it('mantém uma espécie por dimensão e diminui distância e recarga a cada nível até 100', () => {
     expect(CONJURADORES.size).toBe(9);
     for (const chefe of [false, true]) {
       const minimo = chefe ? 15 : 25;
-      for (let nivel = minimo; nivel <= 100; nivel++) {
-        const anterior = Math.round(15000 - 5000 * ((nivel - minimo) / (100 - minimo)));
-        expect(ritmoZona(nivel, chefe).recarga).toBe(anterior * (chefe ? 2 : 3));
+      let anterior = ritmoZona(minimo, chefe);
+      expect(anterior).toMatchObject({ distanciaMinima: 20, recarga: chefe ? 30000 : 45000 });
+      for (let nivel = minimo + 1; nivel <= 100; nivel++) {
+        const atual = ritmoZona(nivel, chefe);
+        expect(atual.distanciaMinima).toBeLessThan(anterior.distanciaMinima);
+        expect(atual.recarga).toBeLessThan(anterior.recarga);
+        expect(atual.raio).toBe(10);
+        anterior = atual;
       }
+      expect(ritmoZona(120, chefe)).toEqual(anterior);
     }
+    expect(ritmoZona(50, false)).toMatchObject({ distanciaMinima: 14.3, recarga: 36667 });
+    expect(ritmoZona(50, true)).toMatchObject({ distanciaMinima: 13, recarga: 25882 });
   });
 
   it.each([...ctx.conteudo.dimensoes.keys()])('uma espécie elegível, níveis, visão e duração em %s', dim => {
@@ -112,9 +120,9 @@ describe('Percepção de ameaça e Zona de Controle', () => {
       expect(zona).toMatchObject({ raio: 10, inicio: 4 * seg, fim: 14 * seg });
       const recarga = chefe ? 30 : 45;
       expect(notasTaticas(b.especie, minimo, true).sinais.join()).toContain('recarga de ' + String(recarga) + ' s');
-      const proxima = (4 + recarga) * seg;
+      const proxima = (3 + recarga) * seg;
       expect(b.e.criatura?.proximaZona).toBe(proxima);
-      expect(ritmoZona(100, chefe)).toMatchObject({ duracao: 16000, recarga: chefe ? 20000 : 30000 });
+      expect(ritmoZona(100, chefe)).toMatchObject({ duracao: 16000, recarga: 20000, distanciaMinima: 3 });
       b.passo(14 * seg);
       expect(b.estado.zonasControle).toBeUndefined();
       b.estado.tick = proxima - 1;
@@ -124,12 +132,12 @@ describe('Percepção de ameaça e Zona de Controle', () => {
     }
   });
 
-  it.each([false, true])('reserva o diâmetro desde o aviso até o fim, inclusive entre dimensões (chefe %s)', chefe => {
+  it.each([false, true])('reserva o diâmetro no primeiro nível desde o aviso até o fim, inclusive entre dimensões (chefe %s)', chefe => {
     for (const dimensao of ['ignarea', 'oniria']) {
       for (const distancia of [19, 20]) {
-        const { estado, z, e, iniciar } = cena('ignarea', 50, chefe);
+        const { estado, z, e, iniciar } = cena('ignarea', chefe ? 15 : 25, chefe);
         estado.tick = 3 * seg;
-        const outra = { ...z, dono: 'outro', x: e.x + distancia, dimensao, inicio: 4 * seg };
+        const outra = { ...z, dono: 'outro', nivel: 100, x: e.x + distancia, dimensao, inicio: 4 * seg };
         estado.zonasControle = [outra];
         expect(iniciar()).toBe(distancia === 20);
         if (distancia === 20) continue;
@@ -139,6 +147,27 @@ describe('Percepção de ameaça e Zona de Controle', () => {
         expect(iniciar()).toBe(true);
       }
     }
+  });
+
+  it.each([false, true])('no nível 100 mede 3 células do centro mais próximo e 20 s desde o aviso (chefe %s)', chefe => {
+    const { estado, z, e, iniciar, especie, passo } = cena('ignarea', 100, chefe);
+    const sinais = notasTaticas(especie, 100, true).sinais.join();
+    expect(sinais).toContain('recarga de 20 s desde o início da conjuração');
+    expect(sinais).toContain('distância mínima entre centros de 3 células');
+    estado.tick = 3 * seg;
+    const outra = { ...z, dono: 'outro', nivel: 25, x: e.x + 3, dimensao: 'oniria' };
+    const perto = { ...outra, dono: 'terceiro', x: e.x + 2, y: e.y + 2, inicio: 4 * seg };
+    estado.zonasControle = [outra, perto];
+    expect(iniciar()).toBe(false);
+    estado.zonasControle.pop();
+    estado.tick += seg;
+    expect(iniciar()).toBe(true);
+    expect(estado.zonasControle.at(-1)).toMatchObject({ inicio: 5 * seg, fim: 21 * seg, raio: 10 });
+    passo(21 * seg);
+    estado.tick = 24 * seg - 1;
+    expect(iniciar()).toBe(false);
+    estado.tick++;
+    expect(iniciar()).toBe(true);
   });
 
   it('a IA prepara, recua dentro da zona e não atravessa o próprio limite', () => {
