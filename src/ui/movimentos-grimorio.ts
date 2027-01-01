@@ -34,7 +34,10 @@ export function desenharMovimentos(corpo: HTMLElement, j: Entidade, ctx: Context
     const titulo = el('strong', 'nome-item');
     titulo.append(gravura(m), ` ${nomeDoMovimento(m)}`);
     titulo.style.color = m.cor;
-    const tecla = teclaDaAcao(ACOES[botoes.indexOf(m.id)] ?? null);
+    const teclas = m.tipo === 'troca'
+      ? [teclaDaAcao('movimento1'), teclaDaAcao('movimento2')]
+      : [teclaDaAcao(ACOES[botoes.indexOf(m.id)] ?? null)];
+    const tecla = teclas.every(Boolean) ? teclas.join(' e depois ') : '';
     if (tecla) titulo.append(el('span', 'grimorio-rank', tecla));
     textos.append(titulo, el('p', 'detalhe-item', textoDoMovimento(m)));
     li.append(textos);

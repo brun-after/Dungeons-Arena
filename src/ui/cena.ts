@@ -412,7 +412,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     barra.definir(habs, livre);
   };
   let teclado: Teclado | null = null;
-  const cancelarControles = () => { cliques.cancelar(); barra.soltar(); teclado?.soltarTudo(); movToque.soltarCorda(); };
+  const cancelarControles = () => { cliques.cancelar(); barra.soltar(); teclado?.soltarTudo(); movToque.cancelarHorda(); movToque.soltarCorda(); };
   const servicos = { ctx, jogador, estado: o.estado, ...(o.chamarCargueiro && { chamarCargueiro: o.chamarCargueiro }) };
   const mesas2d = c3d ? null : new Mesas2d(palco.entidades);
   const mochila = criarMochila({
@@ -551,7 +551,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     aoMovimento: movToque.doTeclado,
     // `Esc` contextual (§2.15): com alvo, cancela a mira; sem alvo, pausa (ou abre o menu, na arena).
     aoCancelar: () => {
-      if (miraPocao.cancelar()) return;
+      if (movToque.cancelarHorda() || miraPocao.cancelar()) return;
       if (controleSkill.cancelar()) { barra.soltar(); return; }
       if (controlada()?.alvoSelecionado) emitir({ t: 'selecionarAlvo', alvo: null });
       else ap.abrirPausa();

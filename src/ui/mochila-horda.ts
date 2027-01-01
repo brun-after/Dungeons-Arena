@@ -49,6 +49,9 @@ export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimula
   pai.append(topo, el('p', 'dica-horda',
     `O círculo mostra só a vida. Front tem ${front.vidaPct - 100}% mais vida e ataca com ${front.danoPct}% da força. Caster tem ${100 - caster.vidaPct}% menos vida e lança magias com ${Math.round(noNivelDoNecromante(ctx.balance, caster.danoPct, j.nivel))}% do dano base e bônus de Inteligência. Entre recargas, usa ${disparo}. Sem uma composição ativa, quem chega assume a função menos numerosa.`));
 
+  const principal = teclaDaAcao('movimento1') || 'o primeiro botão';
+  const posto = teclaDaAcao('movimento2') || 'o segundo botão';
+  const nevoa = teclaDaAcao('movimento3') || 'o terceiro botão';
   const situacao = el('p', 'dica-horda');
   if (mestre(j)) {
     const tecla = teclaDaAcao('comandarHorda');
@@ -81,15 +84,12 @@ export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimula
       opcoes.append(botao);
     }
     pai.append(el('p','dica-horda','Fronts adjacentes interceptam golpes individuais ao proteger. Em lados opostos, reduzem a Defesa do alvo em 15% e os Casters causam mais 15% de dano nele. Após 2 s sem dano, o Caster ganha 20% de dano. Um acerto durante o preparo remove esse bônus e atrasa a magia em 0,3 s.'));
-    const teclaX = teclaDaAcao('movimento3') || 'o botão da Névoa';
     pai.append(tituloFormacao, opcoes, situacao, el('p', 'dica-horda',
-      `Dois toques rápidos em ${teclaX} alternam as formações. Segure por 1 s para entrar ou sair da Névoa. Soltar mantém a forma. A ordem de proteção escolhe o aliado mais próximo em até 8 células. Sem aliado, a horda ataca livremente e o atalho pula essa opção. Só o meu alvo aguarda sua seleção.`),
+      `Aperte ${principal} e depois ${nevoa} para alternar a formação. Use ${nevoa} sozinho para entrar ou sair da Névoa imediatamente. A ordem de proteção escolhe o aliado mais próximo em até 8 células. Sem aliado, a horda ataca livremente e o atalho pula essa opção. Só o meu alvo aguarda sua seleção.`),
       el('p', 'dica-horda', 'Uma nova ordem pode ativar um bônus a cada 6 s. Livre acelera a horda em 40% por 2 s. Proteger faz os Fronts avançarem e, no modo aliado, provocarem por 1,5 s. Só o meu alvo acelera a próxima magia em 40%. Ganhe Domínio interceptando, salvando Casters, cercando, eliminando apoios sob foco, desviando de áreas e combinando golpes com os mortos até 70%, usando rituais, possuindo, esquivando com o Posto ou a Névoa e mudando a formação em combate. A nova ordem precisa ser cumprida. Abandono, distância e baixas seguidas enfraquecem o dano e a cura do vínculo.'));
   }
   if (todas.length) {
-    const tecla = teclaDaAcao('movimento1') || 'o primeiro botão';
-    const voltar = teclaDaAcao('movimento2') || 'o segundo botão';
-    pai.append(el('p', 'dica-horda', `Toque duas vezes em ${tecla} para possuir o alvo da Troca de Corpo. Durante a posse, ${tecla} alterna entre invocações e ${voltar} volta ao corpo. A invocação recolhe ouro e itens para você. Seu corpo a segue, só usa ataques básicos e recebe 20% menos dano. Inimigos que enfrentam suas invocações podem perceber quem as controla e mirar você. Quanto maior o nível do inimigo, mais rápida e provável é a descoberta.`));
+    pai.append(el('p', 'dica-horda', `Aperte ${principal} para abrir os comandos da horda. Em até 3 s, aperte ${principal} de novo para possuir ou ${posto} para trocar de lugar com uma invocação. Use ${posto} sozinho para o Posto dos Mortos. Durante a posse, ${principal} alterna entre invocações, ${posto} volta ao corpo e ${nevoa} muda a formação. A invocação recolhe ouro e itens para você. Seu corpo a segue, só usa ataques básicos e recebe 20% menos dano. Inimigos que enfrentam suas invocações podem perceber quem as controla e mirar você. Quanto maior o nível do inimigo, mais rápida e provável é a descoberta.`));
   }
 
   const lista = el('ol', 'lista-horda');
