@@ -50,7 +50,7 @@ import { Figura3d } from './figura-3d';
 import type { PalcoDosVivos } from './vivos/palco-vivo';
 import { modeloVivoDe } from './preparar-personagens';
 export { modeloVivoDe, prepararPersonagens } from './preparar-personagens';
-import { BEBEDOR, cinzasDoPasso, mostrarCaixao, noCaixao, usaVazio } from './skin-vazio';
+import { VAZIO, cinzasDoPasso, mostrarCaixao, noCaixao, usaVazio } from './skin-vazio';
 import { anteciparCorpo } from './antecipar-corpo';
 import { pedidoVivo } from './vivos/pedido-vivo';
 import { ArmasEmVoo } from './armas-em-voo';
@@ -220,7 +220,7 @@ export class CamadaEntidades {
     // Marco 61 (12/12/2026, D-223): o Druida em forma animal tem o atlas da forma (a reserva sem o 3D); a quimera
     // e o gigante ficam no atlas humano quando não há o 3D.
     if (nome === 'aventureiro' && e.formaCorpo && (!e.formaDoador || e.formaCorpo === 'revoada') && this.o.personagens?.existe(`forma_${e.formaCorpo}`)) return { modelo: `forma_${e.formaCorpo}` };
-    if (!trocado && usaVazio(nome, e.aparencia?.skin)) return { modelo: BEBEDOR, vazio: true };
+    if (!trocado && usaVazio(nome, e.aparencia?.skin)) return { modelo: nome, vazio: true };
     return nome ? { modelo: nome } : null;
   }
 
@@ -485,12 +485,13 @@ export class CamadaEntidades {
     const modeloVivo = modeloVivoDe(e, escolha.modelo, q.tick);
     const emVivo = !!this.o.vivos?.suporta(modeloVivo);
     // 12/12/2026: o corpo vivo tem a volta do autor depois do golpe; o atlas só o clipe do golpe (volta mais curta).
-    const doAtlas = perfilDoAtlas(peloGolpe(estadoBase) ? estadoBase : estadoDoPersonagem({ morto: false, golpeando: true, conjurando: false, andando: false, golpe: m.golpe }), escolha.modelo);
+    const doAtlas = escolha.vazio ? perfilDoAtlas('golpe', 'bebedor') : perfilDoAtlas(peloGolpe(estadoBase) ? estadoBase : estadoDoPersonagem({ morto: false, golpeando: true, conjurando: false, andando: false, golpe: m.golpe }), escolha.modelo);
     const perfil = emVivo ? doAtlas : semAVolta(doAtlas);
     // No arremesso de Éter o corpo já completou o gesto antes de o vidro quebrar.
     const golpeando = !preparando && ataqueMs < duracaoVisualDoGolpe(perfil, comPreparo)
       && !(m.habilidadeGolpe && buracoNegro(m.habilidadeGolpe));
-    const estado = golpeando ? estadoDoPersonagem({ morto: e.morto, golpeando: true, conjurando: false, andando: q.andando, golpe: m.golpe, movimento: q.ajuste?.estado ?? poseNaMaquina(e) }) : estadoBase;
+    const acao = golpeando ? estadoDoPersonagem({ morto: e.morto, golpeando: true, conjurando: false, andando: q.andando, golpe: m.golpe, movimento: q.ajuste?.estado ?? poseNaMaquina(e) }) : estadoBase;
+    const estado = escolha.vazio && peloGolpe(acao) ? (q.andando ? 'andarGolpe' : 'golpe') : acao;
     const ciclo = q.reduzido && estado !== 'morte' && !peloGolpe(estado) ? 0 : q.agoraMs + faseDe(e.id) * 1000;
     const tempo = estado === 'morte' ? q.agoraMs - m.morteDesdeMs : estado === 'voar' ? (q.ajuste?.desdeMs ?? 0) : ciclo;
     const fracao = peloGolpe(estado)
@@ -538,6 +539,7 @@ export class CamadaEntidades {
     // Não iniciar a transferência de uma folha inteira enquanto o GLB chega.
     // O jogador já tem corpo provisório na cena 3D. Um GLB que falhou ainda pode usar o atlas.
     if (emVivo && this.o.vivos?.carregando?.(modeloVivo)) return esconder();
+    if (escolha.vazio) escolha = { modelo: VAZIO, vazio: true };
     if (!atlas || !atlas.existe(escolha.modelo)) return esconder();
     const gesto = !q.ajuste?.estado && q.instanteRetorta?.controle;
     const pose = gesto ? (q.andando ? 'andarConjurar' : 'conjurar') : estado;
@@ -566,7 +568,7 @@ export class CamadaEntidades {
         indice,
         escala: medidas.escala * m.escalaAtlas * (q.ajuste?.escala ?? 1),
         alturaPx: q.ajuste?.alturaPx ?? 0,
-        tinta: escolha.vazio ? 0x000000 : tinta,
+        tinta,
         equipamento,
         saque: faseDoSaque(golpe, golpeando || preparando),
         acessorio: escolha.vazio ? undefined : e.aparencia?.desenhos?.arma_secundaria,

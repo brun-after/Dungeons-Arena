@@ -7,8 +7,8 @@ import { grauDe, modeloDaArma3d, SEM_GIRO, TOMOS, tomoFechado } from '../render/
 import { ARMA_DE_CLASSE } from '../render/classes-jogaveis';
 import catalogo from '../assets/retratos/armas/catalogo.json';
 import { equipamento3d } from '../render/adornos';
-import { atlasDe, existeArma3d, existeAtlas, urlDoAtlas } from '../render/personagens-3d';
-import { BEBEDOR, usaVazio } from '../render/skin-vazio';
+import { existeArma3d, existeAtlas } from '../render/personagens-3d';
+import { usaVazio } from '../render/skin-vazio';
 import { direcaoDoAngulo } from '../render/quadros-personagem';
 import { webglAcelerado } from '../render/vivos/acelerado';
 
@@ -203,39 +203,44 @@ export function palco(sobDemanda: boolean): Promise<import('../render/vivos/palc
   return palcoDosRetratos;
 }
 
-/** As oito vistas do próprio Bebedor, inclusive nos menus sem WebGL. */
-async function retratoVazio(giro: number, canvas = document.createElement('canvas')) {
-  const a = atlasDe(BEBEDOR);
-  const url = await urlDoAtlas(BEBEDOR);
+/** Contraluz discreto para que o recorte do tecido continue legível nos menus escuros. */
+function destacarVazio(canvas: HTMLCanvasElement): HTMLCanvasElement {
   const ctx = canvas.getContext('2d');
-  if (!a || !url || !ctx) return null;
+  if (!ctx) return canvas;
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.translate(canvas.width / 2, canvas.height * .54);
+  ctx.scale(canvas.width / 2, canvas.height * .52);
+  const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  halo.addColorStop(0, '#9882b4bd');
+  halo.addColorStop(1, '#79648e00');
+  ctx.fillStyle = halo;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+  return canvas;
+}
+
+/** As oito vistas da skin na reserva sem WebGL. */
+async function retratoVazio(giro: number, canvas = document.createElement('canvas')) {
+  const url = new URL('../assets/retratos/necromante-vazio.webp', import.meta.url).href;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
   let imagem = imagens.get(url);
   if (!imagem) imagens.set(url, imagem = carregar(url));
   const folha = await imagem;
   canvas.width = LARGURA + MARGEM * 2;
   canvas.height = ALTURA;
-  const d = direcaoDoAngulo(Math.PI / 4 - giro);
-  const k = Math.min(canvas.width / (a.quadroL * .72), canvas.height / (a.altura * a.pxCelula * 1.28));
+  const d = direcaoDoAngulo(-giro);
+  const largura = folha.naturalWidth / 8;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(folha, 0, d * a.quadroA, a.quadroL, a.quadroA,
-    canvas.width / 2 - a.ancoraX * k, canvas.height * .82 - a.ancoraY * k, a.quadroL*k, a.quadroA*k);
-  ctx.globalCompositeOperation = 'source-in';
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.globalCompositeOperation = 'destination-over';
-  ctx.translate(canvas.width / 2, canvas.height / 2);
-  ctx.scale(1, 1.44);
-  const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 270);
-  halo.addColorStop(0, '#9882b4');
-  halo.addColorStop(1, '#79648e00');
-  ctx.fillStyle = halo;
-  ctx.fillRect(-270, -270, 540, 540);
-  return canvas;
+  ctx.drawImage(folha, d*largura, 0, largura, folha.naturalHeight, 0, 0, canvas.width, canvas.height);
+  return destacarVazio(canvas);
 }
 
 export async function retrato3d(modelo: string, eq: AparenciaEquipada | null, giro = -0.42, destino?: HTMLCanvasElement): Promise<HTMLCanvasElement | null> {
-  if (usaVazio(modelo, eq?.skin)) return retratoVazio(giro, destino);
+  const vazio = usaVazio(modelo, eq?.skin);
   const p = await palco(!!destino);
+  if (!p && vazio) return retratoVazio(giro, destino);
   if (!p?.suporta(modelo)) return null;
   const [{ chaveDaSkin }, { pedidoVivo }] = await Promise.all([import('../render/vivos/palco-vivo'), import('../render/vivos/pedido-vivo')]);
   // 06/11/2026: com skin vestida, o retrato é a skin (sem o equipamento).
@@ -244,7 +249,8 @@ export async function retrato3d(modelo: string, eq: AparenciaEquipada | null, gi
   const pedido = pedidoVivo(`retrato:${chave}`, chave, eq, equipamento3d(modelo, eq, existeArma3d, existeAtlas), 'parado', 0, 0, Math.PI / 2);
   const escala = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
   const canvas = await p.retrato(pedido, Math.round((LARGURA + MARGEM * 2) * escala), Math.round(ALTURA * escala), giro, destino);
-  return canvas;
+  if (!vazio) return canvas;
+  return canvas ? destacarVazio(canvas) : retratoVazio(giro, destino);
 }
 
 /**

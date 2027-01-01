@@ -7,7 +7,11 @@ import { criarJogador } from '../../src/entities/fabrica';
 import { atras } from '../../src/render/movimento/almas-do-vazio';
 import { NuvemDaNevoa } from '../../src/render/movimento/nuvem-nevoa';
 import { modeloVivoDe } from '../../src/render/preparar-personagens';
-import { BEBEDOR, cinzasDoPasso, noCaixao, VAZIO, type Cinzas } from '../../src/render/skin-vazio';
+import { pedidoVivo } from '../../src/render/vivos/pedido-vivo';
+import { CLASSES } from '../../src/render/vivos/classes-vivas';
+import { SKINS_VIVAS } from '../../src/render/vivos/skins-vivas';
+import { atlasDe } from '../../src/render/personagens-3d';
+import { cinzasDoPasso, noCaixao, VAZIO, type Cinzas } from '../../src/render/skin-vazio';
 import { contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 function cena() {
@@ -25,6 +29,27 @@ function cena() {
 }
 
 describe('Vazio', () => {
+  it('tem corpo, postura e atlas próprios e deixa as duas mãos livres', () => {
+    const skin = SKINS_VIVAS[VAZIO];
+    expect(skin?.veste).toBeTypeOf('function');
+    expect(skin?.postura).toBeUndefined();
+    expect(CLASSES['skin:' + VAZIO]?.clipes).toEqual({
+      parado:'Zombie_Idle_Loop', andar:'Zombie_Walk_Fwd_Loop', golpe:'Zombie_Scratch',
+      conjurar:'Spell_Simple_Shoot', morte:'Death01',
+    });
+    const p = pedidoVivo('n', 'skin:' + VAZIO, null, null, 'andar', 200, 0, 0);
+    expect(p.arma).toBeFalsy();
+    expect(atlasDe(VAZIO)?.estados.andar?.n).toBe(8);
+  });
+
+  it('mantém a garra do Bebedor mesmo no ataque da mão secundária', () => {
+    const p = pedidoVivo('n', 'skin:' + VAZIO, null, null, 'andarGolpe', 190, .38, 0,
+      { preparo: null, desdeMs: 0, comPreparo: true, variacao: 1, esquerda: true });
+    expect(p).toMatchObject({ estado: 'andarGolpe', tempoMs: 190, fracao: .38, secundaria: null });
+    expect(p.golpe).toBeUndefined();
+    expect(p.manejo).toBeUndefined();
+  });
+
   it('emite cinzas só ao andar, sem unir teleportes nem deixar resíduos depois da troca', () => {
     const m: { raiz: Container; cinzas?: Cinzas } = { raiz: new Container() };
     m.raiz.addChild(new Container());
@@ -41,10 +66,10 @@ describe('Vazio', () => {
     expect(m.raiz.children).toHaveLength(1);
   });
 
-  it('reutiliza o modelo do Bebedor e conserva o servo para a troca do posto', () => {
+  it('usa um modelo próprio e conserva o servo para a troca do posto', () => {
     const { estado, ctx, dono, servo } = cena();
-    expect(modeloVivoDe(dono, 'necromante', 0)).toBe(ctx.conteudo.presets.get('vampiro')?.modelo);
-    expect(modeloVivoDe(dono, 'mago', 0)).not.toBe(BEBEDOR);
+    expect(modeloVivoDe(dono, 'necromante', 0)).toBe('skin:necromante-vazio');
+    expect(modeloVivoDe(dono, 'mago', 0)).toBe('mago');
     expect(movimentosDosBotoes(ctx, dono).map(m => m.tipo)).toEqual(['troca', 'posto', 'nevoa']);
     expect(noCaixao(servo, estado)).toBe(false);
     const posto = () => { usarMovimento(estado, ctx, dono, [], undefined, undefined, { x: 8, y: 4 }, 1); };

@@ -25,6 +25,11 @@ export function pedidoVivo(
   angulo: number,
   golpe?: PedidoVivo['golpe'],
 ): PedidoVivo {
+  // O Bebedor já tem preparação e impacto na garra. A fração vem do atlas.
+  // Sem o gesto de arma, o elenco não soma recuo, guarda ou espelhamento ao clipe.
+  if (modelo === 'skin:necromante-vazio') {
+    return { id, modelo, pecas: {}, estado, tempoMs, fracao, angulo, arma: null, secundaria: null };
+  }
   // 06/11/2026: com skin (a chave `skin:<id>`), prevalece a skin: sem peças e sem armas do equipamento (a skin tem a dela).
   // Marco 61 (D-223): o Druida em forma animal também (o equipamento some; os efeitos ficam).
   // 26/12/2026 (D-248): e a quimera do Orango, que é a skin dele na aura dos dois animais.

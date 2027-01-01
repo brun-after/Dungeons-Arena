@@ -2,6 +2,8 @@
 // (34 a 51 mil triângulos), e o retrato dos menus segue com o cabelo mecha por mecha.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { concluir } from '../../src/render/vivos/montagem-em-fatias';
+import { corpoDoVazio } from '../../src/render/vivos/vazio/corpo';
 import * as THREE from 'three';
 import { vesteDaSombraRubra } from '../../src/render/vivos/skin-mago';
 import { vesteDaMuseElf } from '../../src/render/vivos/skin-muse-elf';
@@ -43,9 +45,9 @@ function esqueleto(): Ossos {
 function triangulos(veste: Veste, detalhe: number): number {
   definirDetalhe(detalhe);
   const pronta = veste(esqueleto());
-  if (!('extras' in pronta)) throw new Error('a veste devia sair de uma vez');
+  const corpo = 'extras' in pronta ? pronta : concluir(pronta);
   let total = 0;
-  for (const peca of pronta.extras) peca.traverse((o) => {
+  for (const peca of corpo.extras) peca.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     const g = o.geometry as THREE.BufferGeometry;
     total += (g.index ?? g.getAttribute('position')).count / 3;
@@ -57,7 +59,13 @@ describe('o peso das skins no jogo', () => {
   beforeEach(() => { vi.stubGlobal('document', { createElement: () => { const g = pincel() as { canvas: object }; return Object.assign(g.canvas, { getContext: () => g }); } }); });
   afterEach(() => { definirDetalhe(1); vi.unstubAllGlobals(); });
 
-  it.each([['Sombra Rubra', vesteDaSombraRubra], ['Muse Elf', vesteDaMuseElf]] as const)('%s: menos de 40 mil triângulos no jogo, e as mechas inteiras no retrato', (_nome, veste) => {
+  it('Vazio mantém mãos articuladas nos dois níveis de detalhe', () => {
+    const jogo = triangulos(corpoDoVazio, .4);
+    expect(jogo).toBeLessThan(40_000);
+    expect(triangulos(corpoDoVazio, 1)).toBeGreaterThan(jogo*3);
+  });
+
+  it.each([['Sombra Rubra', vesteDaSombraRubra], ['Muse Elf', vesteDaMuseElf]] as const)('%s: menos de 40 mil triângulos no jogo e detalhe completo no retrato', (_nome, veste) => {
     expect(triangulos(veste, 0.4)).toBeLessThan(40_000);
     expect(triangulos(veste, 1)).toBeGreaterThan(120_000);
   });

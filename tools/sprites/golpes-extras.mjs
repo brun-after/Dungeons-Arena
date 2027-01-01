@@ -8,14 +8,18 @@ import { join } from 'node:path';
 
 const RAIZ = join(import.meta.dirname, '..', '..');
 const B = join(RAIZ, '.brutos');
+// --bebedor grava à parte os mesmos três clipes de ZUMBI de receitas.ts.
+const bebedor = process.argv.includes('--bebedor');
 const FONTES = {
   ual1: join(B, 'q-anim', 'x', 'Universal Animation Library[Standard]', 'Unreal-Godot', 'UAL1_Standard.glb'),
-  ual2: join(B, 'q-anim2', 'x', 'Universal Animation Library 2 [Standard]', 'Unreal-Godot', 'UAL2_Standard.glb'),
+  ual2: process.env.UAL2 ?? join(B, 'q-anim2', 'x', 'Universal Animation Library 2 [Standard]', 'Unreal-Godot', 'UAL2_Standard.glb'),
 };
 // 24/12/2026 (D-243): e a guarda (`Sword_Idle`), que só os rigs do guerreiro, do goblin e do demônio traziam. Os chefes de
 // espada nos rigs do mago e do necromante (o Rei das Fagulhas, o Apagador...) ficavam em T, com as peças fora do corpo.
 export const CLIPES = ['ual2:Sword_Regular_A_Rec', 'ual2:Sword_Regular_B_Rec', 'ual2:Melee_Hook_Rec', 'ual1:Hit_Chest', 'ual1:Hit_Head', 'ual2:Hit_Knockback', 'ual1:Sword_Idle'];
-const DESTINO = join(RAIZ, 'src', 'assets', 'animacoes', 'golpes-extras.glb');
+const lista = bebedor ? ['ual2:Zombie_Idle_Loop', 'ual2:Zombie_Walk_Fwd_Loop', 'ual2:Zombie_Scratch'] : CLIPES;
+const arquivo = bebedor ? 'bebedor.glb' : 'golpes-extras.glb';
+const DESTINO = join(RAIZ, 'src', 'assets', 'animacoes', arquivo);
 
 function lerGlb(arquivo) {
   const b = readFileSync(arquivo);
@@ -26,7 +30,7 @@ function lerGlb(arquivo) {
   return { json, bin };
 }
 
-const fontes = Object.fromEntries(Object.entries(FONTES).map(([k, f]) => [k, lerGlb(f)]));
+const fontes = Object.fromEntries(Object.entries(FONTES).filter(([k]) => !bebedor || k === 'ual2').map(([k, f]) => [k, lerGlb(f)]));
 // Os nós (o esqueleto, sem malha nem pele) vêm da UAL2; os canais da UAL1 casam pelo nome do osso.
 const base = fontes.ual2.json;
 const nos = base.nodes.map((n) => {
@@ -57,7 +61,7 @@ const copiarAcessor = (fonte, i) => {
   copiados.set(chave, saida.accessors.length - 1);
   return saida.accessors.length - 1;
 };
-for (const ref of CLIPES) {
+for (const ref of lista) {
   const [bib, nome] = ref.split(':');
   const fonte = fontes[bib];
   const anim = fonte.json.animations.find((a) => a.name === nome);
@@ -65,6 +69,9 @@ for (const ref of CLIPES) {
   // Só a rotação dos ossos e a posição da raiz e da bacia: a escala e a posição dos outros ossos são as do esqueleto
   // (a biblioteca as grava constantes em todo quadro); sem elas, o arquivo cai a menos da metade.
   const usados = anim.channels.filter((c) => {
+    // O atlas do Bebedor usa as 3 trilhas por osso. As translações dos punhos,
+    // ombros e joelhos na UAL2 diferem das do rig do Necromante.
+    if (bebedor) return true;
     const osso = fonte.json.nodes[c.target.node]?.name;
     return c.target.path === 'rotation' || (c.target.path === 'translation' && (osso === 'root' || osso === 'pelvis'));
   });
@@ -93,4 +100,4 @@ const pedaco = (tipo, dados) => {
   return Buffer.concat([c, dados]);
 };
 writeFileSync(DESTINO, Buffer.concat([cab, pedaco(0x4e4f534a, jsonPad), pedaco(0x004e4942, bin)]));
-console.log('golpes-extras.glb', Math.round((12 + 16 + jsonPad.length + bin.length) / 1024), 'KB', CLIPES.length, 'clipes');
+console.log(arquivo, Math.round((12 + 16 + jsonPad.length + bin.length) / 1024), 'KB', lista.length, 'clipes');
