@@ -39,6 +39,19 @@ describe('teclas das ações (D-187)', () => {
     expect(acaoDaTecla(atalhosDaClasse(outroL, 'necromante'), 'KeyL')).toBe('mochila');
   });
 
+  it('as ordens diretas começam vazias e preservam o seletor, o Posto e a Névoa', () => {
+    const antigo = normalizarPreferencias({ atalhos: { diario: 'KeyL' } }).atalhos;
+    expect([antigo.possuirHorda, antigo.trocarCorpo, antigo.alternarFormacao]).toEqual([null, null, null]);
+    const salvo = normalizarPreferencias({ atalhos: {
+      ...antigo, possuirHorda: 'KeyU', trocarCorpo: 'Quote', alternarFormacao: 'Backquote',
+    } }).atalhos;
+    expect(salvo.possuirHorda).toBeNull(); // U já abre a alquimia
+    expect(acaoDaTecla(salvo, 'Quote')).toBe('trocarCorpo');
+    expect(acaoDaTecla(salvo, 'Backquote')).toBe('alternarFormacao');
+    expect([salvo.movimento1, salvo.movimento2, salvo.movimento3]).toEqual(['ShiftLeft', 'KeyV', 'KeyX']);
+    expect(definirTecla(salvo, 'trocarCorpo', null).trocarCorpo).toBeNull();
+  });
+
   it('os direcionais e o Tab não entram em ação nenhuma', () => {
     for (const c of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'Tab']) expect(teclaPermitida(c)).toBe(false);
     expect(definirTecla(TECLAS_PADRAO, 'ultimate', 'KeyW').ultimate).toBe('KeyR');

@@ -33,6 +33,12 @@ Os pares ficam em `necromancia` no arquivo `src/data/balance.json`, e a conta, e
 exército dos necromantes inimigos continua nos valores do nível 1. O Necromante também anda 20% mais rápido, é freado 10%
 menos ao atacar e recupera o dobro da mana base.
 
+### Atalhos diretos da horda
+
+Abra a **Horda** com **L**. Em **Atalhos diretos da horda**, clique no botão de **Possuir invocação**, **Troca de Corpo** ou **Alternar formação** e pressione uma tecla livre. Por exemplo, use o apóstrofo para alternar a formação e o til para trocar de lugar com uma invocação. **Esc** cancela a edição e **Backspace** remove o atalho.
+
+Os três atalhos começam vazios. O seletor de **Shift** continua disponível, com as mesmas regras de alcance, alvo e recarga. Durante a posse, você pode alternar a formação. Volte ao corpo antes de usar as outras duas ordens.
+
 ### Front e Caster
 
 Pressione **L** com os atalhos padrão do Necromante, toque na caveira junto à vida ou use a ficha para abrir a Horda. O Diário continua no menu. Quem chega entra na função que tem menos mortos (no empate, Front), sem sorteio. Trocar a função leva junto a vida dela, na mesma proporção. A escolha individual acompanha o morto entre salas. A dispensa de todas as invocações é uma ação separada.

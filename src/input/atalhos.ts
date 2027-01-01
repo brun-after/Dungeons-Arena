@@ -2,6 +2,10 @@
 // setas) ficam fixos. Uma tecla por ação (ou nenhuma); os lados esquerdo e direito do Shift, do Ctrl e do Alt valem
 // igual, e os números do teclado lateral valem como os de cima. Funções puras.
 
+/** Na ordem dos botões do seletor do Necromante. */
+export const ORDENS_DA_HORDA = ['possuirHorda', 'trocarCorpo', 'alternarFormacao'] as const;
+export type OrdemDaHorda = (typeof ORDENS_DA_HORDA)[number];
+
 /** As ações do teclado, na ordem em que as Configurações as mostram. */
 export const ACOES_DO_TECLADO = [
   'movimento1', 'movimento2', 'movimento3',
@@ -11,6 +15,7 @@ export const ACOES_DO_TECLADO = [
   'consumivel1', 'consumivel2', 'consumivel3', 'consumivel4',
   'interagir', 'mochila', 'mapa', 'missoes', 'pocoes', 'portal', 'retorno', 'dispensar', 'centralizar', 'pausar',
   'ficha', 'itens', 'habilidades', 'alquimia', 'diario', 'party', 'acampamentos', 'loot', 'comandarHorda',
+  ...ORDENS_DA_HORDA,
 ] as const;
 
 export type AcaoTeclado = (typeof ACOES_DO_TECLADO)[number];
@@ -28,6 +33,7 @@ export const TECLAS_PADRAO: Readonly<MapaTeclas> = {
   consumivel1: 'Digit7', consumivel2: 'Digit8', consumivel3: 'Digit9', consumivel4: 'Digit0',
   interagir: 'KeyE', mochila: 'KeyI', mapa: 'KeyM', missoes: 'KeyJ', pocoes: 'KeyP', portal: null, retorno: 'KeyH', dispensar: null, centralizar: 'KeyC', pausar: 'Escape',
   ficha: 'KeyG', itens: 'KeyB', habilidades: 'KeyK', alquimia: 'KeyU', diario: 'KeyL', party: 'KeyN', acampamentos: 'KeyY', loot: 'KeyO', comandarHorda: 'Space',
+  possuirHorda: null, trocarCorpo: null, alternarFormacao: null,
 };
 
 /** As ações que não podem ficar sem tecla (sem o Esc, não há como pausar no teclado). */

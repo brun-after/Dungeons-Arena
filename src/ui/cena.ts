@@ -542,7 +542,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     },
     aoInteragir: interagir, aoAtacar: () => { const alvo = golpeQuebravel.escudoSelecionado(); emitir({ t: 'ataqueBasico', ...(alvo && { alvo }) }); },
     aoDispensar: mochila.invocacoes,
-    ...(jogador()?.bolsa?.classeId === 'necromante' ? { aoComandarHorda: roda.teclado } : {}),
+    ...(jogador()?.bolsa?.classeId === 'necromante' ? { aoComandarHorda: roda.teclado, aoOrdemHorda: movToque.ordemDireta } : {}),
     aoTrocarAlvo: trocarAlvo,
     aoTravarAlvo: travarAlvo,
     aoUltimate: usarUltimate,
@@ -558,7 +558,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     },
     isometrico,
     iniciais: o.troca?.teclas() ?? [],
-    teclas: () => aparencia.teclasMovimento, atalhos: () => atalhosDaClasse(aparencia.atalhos, jogador()?.bolsa?.classeId),
+    teclas: () => aparencia.teclasMovimento, atalhos: () => atalhosDaClasse(lerPreferencias().atalhos, jogador()?.bolsa?.classeId),
     menus: mochila.menus, aoMochila: mochila.alternar, aoPocoes: mochila.abrirPocoes,
     // Marco 30 (30/10/2026, D-129): qualquer diálogo modal aberto (os do Mundo: quadro, banco, mercado, troca, portal)
     // fica com o teclado; o Esc dele fecha o diálogo, não abre a pausa.

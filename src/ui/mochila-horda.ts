@@ -10,6 +10,9 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { msDe } from '../core/tempo';
 import { vivo, type DadosInvocacao, type Entidade } from '../entities/entidade';
+import { ORDENS_DA_HORDA } from '../input/atalhos';
+import { gravarPreferencias, lerPreferencias } from '../plataforma/preferencias';
+import { linhasDasTeclas } from './config-teclas';
 import { icone } from './icones';
 import { teclaDaAcao } from './nome-tecla';
 import { acao, elemento as el } from './menu-acessivel';
@@ -54,6 +57,14 @@ export function desenharHorda(pai: HTMLElement, j: Entidade, ctx: ContextoSimula
   const nevoa = teclaDaAcao('movimento3') || 'o terceiro botão';
   const situacao = el('p', 'dica-horda');
   if (mestre(j)) {
+    const atalhos = el('section', 'atalhos-horda');
+    atalhos.append(el('h4', '', 'Atalhos diretos da horda'), ...linhasDasTeclas({
+      acoes: ORDENS_DA_HORDA,
+      dica: `Para usar uma ordem sem apertar ${principal} antes, clique no botão e pressione uma tecla livre. Esc cancela e Backspace remove o atalho.`,
+      atual: () => lerPreferencias().atalhos,
+      mudar: atalhos => { gravarPreferencias({ ...lerPreferencias(), atalhos }); },
+    }));
+    pai.append(atalhos);
     const tecla = teclaDaAcao('comandarHorda');
     const perfis = el('div', 'perfis-horda');
     PERFIS_HORDA.forEach((nome,indice) => {
