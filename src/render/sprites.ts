@@ -50,7 +50,8 @@ import { Figura3d } from './figura-3d';
 import type { PalcoDosVivos } from './vivos/palco-vivo';
 import { modeloVivoDe } from './preparar-personagens';
 export { modeloVivoDe, prepararPersonagens } from './preparar-personagens';
-import { VAZIO, cinzasDoPasso, mostrarCaixao, noCaixao, usaVazio } from './skin-vazio';
+import { deslocarDesfoque, mostrarDesfoque, quadroDoDesfoque } from './desfoque-vazio';
+import { VAZIO, mostrarCaixao, noCaixao, usaVazio } from './skin-vazio';
 import { anteciparCorpo } from './antecipar-corpo';
 import { pedidoVivo } from './vivos/pedido-vivo';
 import { ArmasEmVoo } from './armas-em-voo';
@@ -356,10 +357,10 @@ export class CamadaEntidades {
       m.preparoAcao = preparoAcao ?? (ritual >= 0 && ritual < 850 ? ritual / 850 : null);
       if (mira) m.conjuraMs = msDe(mira.cargaTicks);
       else if (e.acao && !m.puxada) m.conjuraMs = msDe(conjura);
-      if (escolha?.vazio || m.cinzas) {
+      if (escolha?.vazio || m.desfoque) {
         const aPe = !!escolha?.vazio && !e.morto && !e.movimentoClasse?.modo && !ajuste?.sela && !ajuste?.deslize && !voo;
         const pe = ox || oy ? proj.projetar(c.x - ox * CELULA_PX, c.y - oy * CELULA_PX) : pt;
-        cinzasDoPasso(m, aPe, pe, agoraMs, reduzido);
+        deslocarDesfoque(m, aPe && !reduzido, pe, agoraMs);
       }
       const caixao = mostrarCaixao(m, noCaixao(e, estado));
       const corpoVisivel = m.raiz.visible && (caixao || this.desenharCorpo(m, e, escolha, ctx, { // D-202: escondido (longe ou dentro de casa), sem corpo
@@ -486,7 +487,7 @@ export class CamadaEntidades {
     const emVivo = !!this.o.vivos?.suporta(modeloVivo);
     // 12/12/2026: o corpo vivo tem a volta do autor depois do golpe; o atlas só o clipe do golpe (volta mais curta).
     const doAtlas = escolha.vazio ? perfilDoAtlas('golpe', 'bebedor') : perfilDoAtlas(peloGolpe(estadoBase) ? estadoBase : estadoDoPersonagem({ morto: false, golpeando: true, conjurando: false, andando: false, golpe: m.golpe }), escolha.modelo);
-    const perfil = emVivo ? doAtlas : semAVolta(doAtlas);
+    const perfil = emVivo && !escolha.vazio ? doAtlas : semAVolta(doAtlas);
     // No arremesso de Éter o corpo já completou o gesto antes de o vidro quebrar.
     const golpeando = !preparando && ataqueMs < duracaoVisualDoGolpe(perfil, comPreparo)
       && !(m.habilidadeGolpe && buracoNegro(m.habilidadeGolpe));
@@ -505,6 +506,9 @@ export class CamadaEntidades {
     const ira = !e.morto && m.raiz.visible && (emFrenesi(e, q.tick) || iraVisivel(e,q.tick));
     const movimento = e.morto ? undefined : e.movimentoClasse?.modo;
     const orientacao = anguloDoControle(m.angulo,q.instanteRetorta);
+    if (m.desfoque && q.andando) {
+      mostrarDesfoque(m.desfoque, quadroDoDesfoque(estado, tempo, fracao, orientacao), m.escalaAtlas * (q.ajuste?.escala ?? 1));
+    }
     const vivo = emVivo && this.o.vivos
       ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, orientacao, golpe), golpeado, retorta: e.retorta,
         ...(modeloVivo === 'skin:mago-guia' && { guia: this.o.guia?.quadro(e, ctx, q.tick), movimentoGuia: { x: m.visualX, y: m.visualY } }),

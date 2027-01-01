@@ -1,7 +1,7 @@
 // Corpo próprio sobre o esqueleto do Necromante. As medidas locais são em metros.
-// O vazio frontal absorve a luz. Os tecidos que o cercam só revelam as dobras de perfil.
+// A silhueta é contínua do crânio ao quadril. Não há máscara ou roupa sobre a pele.
 import * as THREE from 'three';
-import { aoLongo, Corpo, esfera, grupoEm, liso, pano, seg, V, type Ossos, type PecaSombria } from '../sombrio-base';
+import { aoLongo, Corpo, esfera, grupoEm, liso, seg, V, type Ossos, type PecaSombria } from '../sombrio-base';
 import { naDensidadeDoJogo, superficie } from '../skin-pano';
 import type { Etapas } from '../montagem-em-fatias';
 import { troncoDoVazio } from './tronco';
@@ -10,7 +10,6 @@ type Grupo = THREE.Group;
 type Mat = THREE.Material;
 type Ponto = readonly [number, number, number];
 type Vetor = THREE.Vector3;
-const sombra = new THREE.MeshBasicMaterial({ color: 0x010103, side: THREE.DoubleSide });
 const pele = liso(0x080714, .73, .89);
 const osso = liso(0x19172c, .62, .81);
 const aro = liso(0x373044, .48, .72);
@@ -25,11 +24,11 @@ function volume(g: Grupo, m: Mat, p: Ponto, r: Ponto, giro = 0): THREE.Mesh {
   return o;
 }
 
-/** Os veios do pescoço, mangueiras e garras têm secção variável e terminam em ponta. */
-function nervura(g: Grupo, m: Mat, pontos: Ponto[], raio: number, fim = .02, fechada = false): void {
-  const curva = new THREE.CatmullRomCurve3(pontos.map(p => V(...p)), fechada);
+/** As mangueiras e garras têm secção variável e terminam em ponta. */
+function nervura(g: Grupo, m: Mat, pontos: Ponto[], raio: number, fim = .02): void {
+  const curva = new THREE.CatmullRomCurve3(pontos.map(p => V(...p)));
   const n = seg(pontos.length * 4, pontos.length * 2), lados = seg(9, 5);
-  const geo = new THREE.TubeGeometry(curva, n, raio, lados, fechada);
+  const geo = new THREE.TubeGeometry(curva, n, raio, lados);
   const pos = geo.getAttribute('position'), c = V(), p = V();
   for (let j = 0; j <= n; j++) {
     const t = j / n;
@@ -45,48 +44,24 @@ function nervura(g: Grupo, m: Mat, pontos: Ponto[], raio: number, fim = .02, fec
   g.add(new THREE.Mesh(geo, m));
 }
 
-function cabeca(g: Grupo, panoEscuro: Mat): void {
-  // O alto da cabeça é liso e fechado atrás. A frente afunda até uma cavidade sem fundo.
-  g.rotateX(.68).rotateY(-.17).rotateZ(.03);
-  const n = seg(88, 44);
-  const pos: number[] = [], uv: number[] = [], indices: number[] = [];
-  const perfil = [
-    [-.164,.002],[-.155,.048],[-.133,.091],[-.103,.119],[-.063,.135],[-.012,.138],
-    [.041,.132],[.088,.12],[.113,.111],[.118,.103],[.114,.096],[.091,.086],[.063,.078],[.02,.07],
-  ] as const;
-  const borda: Ponto[] = [];
-  for (const [i,[z,r]] of perfil.entries()) {
-    for (let j=0;j<=n;j++) {
-      const a = j*Math.PI*2/n, h = Math.cos(a);
-      const dobra = 1 + .021*Math.sin(9*a+z*10) + .012*Math.cos(17*a-z*13);
-      const x = Math.sin(a)*r*(1+.17*h)*dobra;
-      const y = .072 + h*r*1.34*dobra;
-      const frente = z + .03*h + .009*Math.sin(6*a+z*8) + .016*Math.cos(2*a);
-      if (i===9 && j%4===0 && j<n) borda.push([x,y,frente]);
-      pos.push(x,y,frente);
-      uv.push(j/n,i/13);
-      if (i && j) {
-        const k = i*(n+1)+j;
-        indices.push(k-n-2,k-n-1,k, k-n-2,k,k-1);
-      }
-    }
+function cabeca(g: Grupo): void {
+  // A parte inferior afunila na direção do pescoço. A superfície é fechada
+  // e o reflexo fica no contorno, sem aro, abertura, cabelo ou traços faciais.
+  const geo = esfera(1,48,32);
+  const pos = geo.getAttribute('position');
+  for (let i=0; i<pos.count; i++) {
+    const y = pos.getY(i);
+    const largura = 1 + .17*y - .08*y*y;
+    pos.setXYZ(i, pos.getX(i)*.104*largura, y*.147,
+      pos.getZ(i)*.118*largura - .012*y);
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-  geo.setIndex(indices);
   geo.computeVertexNormals();
-  g.add(new THREE.Mesh(geo,panoEscuro));
-  nervura(g,aro,borda,.0045,1,true);
-  volume(g,sombra,[0,.068,.032],[.099,.148,.057]);
-  // Uma dobra desce por baixo do queixo e fecha a costura com a gola.
-  volume(g,panoEscuro,[0,-.03,-.062],[.115,.117,.107]);
-  // As lascas escorrem da têmpora até o pescoço. Fica livre a abertura negra inteira.
-  for (const s of [-1,1]) for (let i=0;i<4;i++) {
-    const x = s*(.108+.006*i);
-    nervura(g, i%2 ? pele : osso, [[x,.13,.066-.034*i],[x*1.17,.066,.055-.03*i],
-      [x*1.02,-.011,.05-.032*i],[x*.77,-.082,.017-.028*i],[x*.63,-.126-.015*i,-.018-.03*i]], .009);
-  }
+  // Centro do crânio do Ranger na pose inicial de Zombie_Idle_Loop,
+  // medido em relação ao pivô Head, que fica na junção com o pescoço.
+  const cranio = new THREE.Mesh(geo,liso(0x060610,.61,.87));
+  cranio.position.set(-.011,.054,.088);
+  cranio.rotation.set(.75,-.14,.03,'YXZ');
+  g.add(cranio);
 }
 
 // Cada falange acompanha o osso correspondente no clipe, inclusive ao fechar a mão.
@@ -170,21 +145,19 @@ function colocar(c: Corpo, extras: THREE.Object3D[], nome: string, ate?: Vetor):
 
 export function* corpoDoVazio(ossos: Ossos): Etapas<PecaSombria> {
   const c = new Corpo(ossos), extras: THREE.Object3D[] = [];
-  const tecido = pano('#09091a', 7301, { aspereza: .87 }).clone();
-  tecido.metalness = .89;
   yield;
-  cabeca(colocar(c, extras, 'Head'), tecido);
+  cabeca(colocar(c, extras, 'Head'));
   for (const lado of ['l','r']) {
     const s = lado==='l'?1:-1;
     const ombro='upperarm_'+lado, cotovelo='lowerarm_'+lado, pulso='hand_'+lado;
     const coxa='thigh_'+lado, joelho='calf_'+lado, tornozelo='foot_'+lado;
     yield;
-    volume(colocar(c,extras,ombro),tecido,[0,-.011,0],[.077,.082,.078]);
+    volume(colocar(c,extras,ombro),pele,[0,-.011,0],[.077,.082,.078]);
     naDensidadeDoJogo(()=>{
-      membro(c,extras,'clavicle_'+lado,ombro,.082,tecido);
-      membro(c,extras,ombro,cotovelo,.069,tecido);
+      membro(c,extras,'clavicle_'+lado,ombro,.082,pele);
+      membro(c,extras,ombro,cotovelo,.069,pele);
       membro(c,extras,cotovelo,pulso,.055,pele);
-      membro(c,extras,coxa,joelho,.089,tecido);
+      membro(c,extras,coxa,joelho,.089,pele);
       membro(c,extras,joelho,tornozelo,.066,pele);
     });
     const braco = colocar(c,extras,cotovelo,c.p(pulso));
@@ -211,6 +184,6 @@ export function* corpoDoVazio(ossos: Ossos): Etapas<PecaSombria> {
     }
   }
   yield;
-  naDensidadeDoJogo(() => { troncoDoVazio(c, extras, tecido); });
+  naDensidadeDoJogo(() => { troncoDoVazio(c, extras, pele); });
   return { extras, esconder: '.' };
 }

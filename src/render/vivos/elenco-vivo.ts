@@ -32,6 +32,7 @@ import { dividirEsqueletos } from './esqueletos';
 import { clone as clonarComEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 import { posarNaSela } from './sela';
 import { clipesDoBebedor, golpesExtras, noEsqueletoDaBiblioteca, REACOES } from './golpes-extras';
+import { poseDoBebedor } from './vazio/pose';
 import { CorrentesDoVazio } from './vazio/correntes';
 import { fundirEmEtapas, malhasDe, type MalhaFundida } from './fundir-pecas';
 import { medirModelo } from './medida-da-pele';
@@ -471,7 +472,9 @@ export class ElencoVivo {
     if (!clipe) return;
     const passo = p.estado.startsWith('andar') ? classe.passada ?? 1 : 1;
     const ciclo = preparaMagia || deGolpe ? undefined : (CICLO_MS[p.estado] ?? Number.NaN) * passo || undefined;
+    const bebedor = p.modelo === 'skin:necromante-vazio' ? poseDoBebedor(p) : null;
     const tempo = (c: THREE.AnimationClip, ms: number | undefined) => {
+      if (bebedor) return Math.min(c.duration - 1e-3, bebedor.clipe * c.duration);
       if (p.estado === 'morte') return Math.min(c.duration - 1e-3, (p.tempoMs / (ms ?? 660)) * c.duration);
       if (p.estado === 'voar') return Math.min(1, Math.max(0, p.tempoMs) / BATIDA_DO_VOO_MS) * FRACAO_PLANAR * c.duration;
       if (preparaMagia) return Math.min(c.duration - 1e-3, saida(g.preparo ?? 0) * c.duration);
@@ -522,11 +525,7 @@ export class ElencoVivo {
       const andar = a.base.pernas.get(classe.clipes.andar);
       const tronco = a.base.tronco.get(tocado);
       const troncoParado = a.base.tronco.get(parado);
-      // No Bebedor, poseAndando (tools/sprites/pagina.ts) amostra os pés junto
-      // com o tronco. Na garra, o tronco vai de 0 a 5/5 e os pés de 0 a 5/6.
-      const fase = classe.clipes.andar === 'Zombie_Walk_Fwd_Loop'
-        ? (deGolpe ? p.fracao * 5 / 6 : tempo(clipe, ciclo) / clipe.duration)
-        : (p.tempoMs % (760 * passo)) / (760 * passo);
+      const fase = bebedor?.passo ?? (p.tempoMs % (760 * passo)) / (760 * passo);
       if (andar) tocar(andar, fase * andar.duration);
       if (tronco) tocar(tronco, tempo(clipe, ciclo), 1 - guarda);
       if (troncoParado && guarda > 0) tocar(troncoParado, tParado(troncoParado), guarda);
@@ -535,7 +534,7 @@ export class ElencoVivo {
       const cParado = a.base.clipes.get(parado);
       if (cParado && guarda > 0 && cParado !== clipe) tocar(cParado, tParado(cParado), guarda);
     }
-    this.reagir(a, p, deGolpe || preparaMagia || base === 'conjurar', tocadas, tocar);
+    if (!bebedor) this.reagir(a, p, deGolpe || preparaMagia || base === 'conjurar', tocadas, tocar);
     a.mixer.update(0);
     if (p.deslize && p.estado === 'parado') posarDeslize(a.ossos, p.deslize);
     if (a.bainha) a.bainha.arma.quaternion.copy(a.bainha.pega);
