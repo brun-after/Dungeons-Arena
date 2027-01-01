@@ -144,6 +144,8 @@ O Monstruário mostra a percepção base da espécie e o alcance no maior nível
 
 Cada chefe dimensional a partir do nível 15 e uma espécie comum por dimensão a partir do nível 25 podem preparar a Zona de Controle. Quem desbloqueia a zona ganha metade do alcance base como bônus, arredondado para cima, com um mínimo de 5 células extras. O alcance antes dos efeitos ambientais tem teto de 30.
 
+Ao povoar a fase, os chefes elegíveis têm prioridade. Um inimigo comum só recebe a conjuração se nascer a pelo menos 24 células dos conjuradores já escolhidos, mesmo de outra dimensão. A regra inclui os reforços. Nas levas de enxame, nas matas e à noite, a distância considera a posição atual dos conjuradores vivos. Os demais inimigos preservam sua espécie, percepção e ataques. Eles não assumem a zona quando o vizinho morre e mantêm seu papel ao renascer.
+
 O círculo tem raio de 10 células. A recarga começa no início do aviso de 1 s, quando ainda é possível interromper a conjuração. No primeiro nível elegível, a recarga é de 45 s para comuns (nível 25) e de 30 s para chefes (nível 15). A duração cresce de 10 a 16 s e a recarga cai linearmente até 20 s no nível 100 para ambos.
 
 Cada aviso reserva o círculo até a zona acabar. O nível do novo conjurador determina a distância mínima entre a borda do seu círculo e a de cada zona reservada, inclusive de outras dimensões. Essa distância cai linearmente de 20 células no primeiro nível elegível a 3 no nível 100. Com dois círculos de raio 10, os centros precisam ficar a pelo menos 40 e 23 células de distância, respectivamente.

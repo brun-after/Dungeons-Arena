@@ -439,8 +439,8 @@ export interface Entidade {
   aoQuebrarEscudo?: EfeitoCanonico[];
   /** Marco 40 (13/11/2026, D-162): até que tick cada reação elemental espera para disparar de novo neste alvo. */
   reacoesAte?: Record<string, number>;
-  /** Influências transitórias das zonas que cobrem o corpo, recalculadas pela simulação. */
-  zonaControle?: number;
+  semConjuracaoZona?: boolean; // Outro conjurador foi escolhido na vizinhança de origem.
+  zonaControle?: number; // Influências transitórias das zonas que cobrem o corpo.
   abrigoZona?: { fonte: number; escudo: number; danoPct: number };
   parcelasRecebidas?: number[]; // Ações parceladas que já ativaram efeitos nesta vítima.
   /** Marco 18: a última habilidade que usou (combos e a Lâmina rúnica). */

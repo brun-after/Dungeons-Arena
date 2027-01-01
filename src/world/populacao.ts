@@ -16,6 +16,7 @@ import { passavel, type Fase, type InimigoPosicionado } from './fase';
 import { largarItem, largarObjeto, largarOrbeEfeito, novoObjeto } from './objetos';
 import { temaDaFase } from '../combat/clima';
 import { decoracoesDaFase } from './decoracao';
+import { distribuirConjuradores } from './dispersao-zonas';
 
 /**
  * Marco 45 (16/11/2026, D-182): a fenda só traz quem cabe no nível (acima do pico, outra criatura da mesma dimensão).
@@ -124,6 +125,7 @@ export function povoarFase(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Ev
     });
     // Marco 25 (D-101): mais inimigos conforme se avança (fora do enxame, que já tem a sua leva).
     if (!ctx.fase.eventos.includes('enxame')) reforcar(estado, ctx);
+    distribuirConjuradores(estado, ctx);
   }
   if (ctx.modo.objetosDeFase) {
     ctx.fase.objetos.forEach((o, indice) => {

@@ -305,6 +305,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
           y: e.origemY,
           nivel: e.nivel,
           ...(e.elite && { elite: true }),
+          ...(e.semConjuracaoZona && { semConjuracaoZona: true }),
           geracao: e.geracao + 1,
           abates: e.abates + 1,
           noTick: estado.tick + ticksDe(segundos * 1000),
@@ -621,6 +622,7 @@ function processarRespawns(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Ev
       continue;
     }
     if (r.elite) e.elite = true;
+    if (r.semConjuracaoZona) e.semConjuracaoZona = true;
     e.geracao = r.geracao;
     e.abates = r.abates;
     estado.entidades.push(e);
