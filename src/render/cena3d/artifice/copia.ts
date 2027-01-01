@@ -2,6 +2,7 @@
 // esqueleto de dados. A cópia guarda só o que é dela (o lugar, o passo, o golpe em curso) e pede a pose ao molde comum.
 
 import * as THREE from 'three';
+import { polir } from '../../metal-kingmachina';
 import { escreverOssos } from './assar';
 import type { Assado } from './forno';
 import { materialDaLuz, materialDoCorpo, novosUniformesTecno, type UniformesTecno } from './tinta';
@@ -26,6 +27,7 @@ export class Copia {
   readonly pose: Pose = { ...POSE };
   private readonly esq: EsqueletoDeDados;
   private readonly materiais: THREE.Material[] = [];
+  private projecao?: THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private readonly olho = new THREE.Quaternion();
   /** O golpe em curso: qual, quanto dura a segunda metade e quando saiu. */
   private armando: number | string | null = null;
@@ -47,6 +49,7 @@ export class Copia {
     for (const [g, m, ordem] of [[molde.corpo, materialDoCorpo, 0], [molde.veu, materialDaLuz, 4]] as const) {
       if (!g) continue;
       const mat = m(this.u), malha = new THREE.SkinnedMesh(g, mat);
+      if (id.startsWith('king:') && mat instanceof THREE.MeshStandardMaterial) polir(mat, true);
       malha.bindMode = THREE.DetachedBindMode;
       malha.bind(this.esq, IGUAL);
       malha.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 3);
@@ -125,14 +128,37 @@ export class Copia {
     this.assado.modelo.mover(this.pose);
   }
   /** Grava os ossos deste quadro. Vem sempre logo depois de `posar`: o molde é o mesmo para todas as cópias. */
-  escrever(montaS: number | undefined, agoraMs: number): void {
-    escreverOssos(this.assado.molde, this.esq.boneMatrices as Float32Array, { ...(montaS !== undefined && { monta: montaS }), ...(this.caiMs !== null && { cai: (agoraMs - this.caiMs) / 1000 }) });
+  escrever(montaS: number | undefined, agoraMs: number, origem?: THREE.Vector3): void {
+    // A silhueta usa a pose final enquanto o metal viaja da mão até ela.
+    // Só há um desenho extra durante a montagem e a geometria é a mesma.
+    const { molde } = this.assado;
+    if (this.projecao) this.projecao.visible = false;
+    if (origem && montaS !== undefined && montaS < .85 && molde.corpo) {
+      if (!this.projecao) {
+        const mat = new THREE.MeshBasicMaterial({ color: 0xe4b1d2, wireframe: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+        const g = new THREE.SkinnedMesh(molde.corpo, mat);
+        g.bindMode = THREE.DetachedBindMode;
+        g.bind(new EsqueletoDeDados(molde.nos.length), IGUAL);
+        g.frustumCulled = false;
+        g.renderOrder = 3;
+        this.materiais.push(mat);
+        this.projecao = g;
+        this.raiz.add(g);
+      }
+      const h = this.projecao;
+      h.visible = true;
+      h.material.opacity = .135 * Math.max(0,1-montaS/.85);
+      escreverOssos(molde, h.skeleton.boneMatrices as Float32Array);
+      if (h.skeleton.boneTexture) h.skeleton.boneTexture.needsUpdate = true;
+    }
+    escreverOssos(this.assado.molde, this.esq.boneMatrices as Float32Array, { origem, ...(montaS !== undefined && { monta: montaS }), ...(this.caiMs !== null && { cai: (agoraMs - this.caiMs) / 1000 }) });
     if (this.esq.boneTexture) this.esq.boneTexture.needsUpdate = true;
     this.u.tempo.value = this.pose.t % 1000;
   }
   destruir(): void {
     this.raiz.removeFromParent();
     for (const m of this.materiais) m.dispose();
+    this.projecao?.skeleton.dispose();
     this.esq.dispose();
   }
 }

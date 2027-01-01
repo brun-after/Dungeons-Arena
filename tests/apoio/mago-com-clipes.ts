@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clipesPedidos, escolherClipes } from '../../src/render/vivos/clipes-comuns';
 
 /** O esqueleto e os clipes publicados. Só as texturas exigiriam um navegador. */
-export async function magoComClipes(modelo: 'mago' | 'mago-guia' = 'mago') {
+export async function magoComClipes(modelo: 'mago' | 'mago-guia' | 'alquimista' = 'mago') {
   const loader = new GLTFLoader().register(() => ({
     name: 'semTexturas', loadMaterial: () => Promise.resolve(new MeshBasicMaterial()),
   }));

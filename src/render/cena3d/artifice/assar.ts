@@ -142,7 +142,7 @@ const v = new THREE.Vector3(), s = new THREE.Vector3(), giro = new THREE.Quatern
 const acaso = (i: number, k: number): number => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /** Como o modelo está neste quadro, além da pose: montando-se (s desde o começo) ou desabando (s desde a queda). */
-export interface Montagem { monta?: number | undefined; cai?: number | undefined; aberto?: number | undefined }
+export interface Montagem { origem?: THREE.Vector3 | undefined; monta?: number | undefined; cai?: number | undefined; aberto?: number | undefined }
 
 /**
  * Escreve nas matrizes `para` (16 por osso, no espaço do modelo) a pose que o molde tem agora. Na montagem, cada peça
@@ -169,6 +169,10 @@ export function escreverOssos(molde: Molde<never>, para: Float32Array, q: Montag
         v.setFromMatrixPosition(m4);
         const fora = Math.max(0.2, Math.hypot(v.x, v.z)), longe = (1 - k) * 0.9;
         s.set((v.x / fora) * longe, (0.5 + v.y * 0.4) * longe, (v.z / fora) * longe).add(v);
+        if (q.origem) {
+          s.copy(q.origem).lerp(v,k);
+          s.y += k * (1-k) * 1.3;
+        }
         girarEm(m4, v, s, euler.set(0, (1 - k) * 2.4, 0), Math.max(0.001, k));
       }
     }

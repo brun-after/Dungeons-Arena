@@ -32,7 +32,7 @@ export interface Pose {
 export const POSE: Readonly<Pose> = { t: 0, anda: 0, vel: 0, ar: 0, agacha: 0, golpe: 0, k: 1, dur: 1, longe: 3, tranco: 0, olho: null, ombro: null, costas: null };
 export const pose = (p: Partial<Pose>): Pose => ({ ...POSE, ...p });
 
-export type Onde = 'braco' | 'costas' | 'corpo' | 'chao';
+export type Onde = 'olho' | 'braco' | 'costas' | 'corpo' | 'chao';
 export interface Modelo {
   raiz: THREE.Group;
   onde: Onde;

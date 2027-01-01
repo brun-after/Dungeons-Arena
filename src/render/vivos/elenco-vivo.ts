@@ -248,7 +248,7 @@ export class ElencoVivo {
     // As peças: montadas no modelo de referência em repouso, já na escala do jogo. 09/11/2026 (D-144): só quando
     // alguém veste cada uma (antes, as 36 peças de todos os graus saíam juntas e o jogo travava quando chegava um
     // jogador de uma classe ainda não vista; o ping medido subia junto).
-    const ossos = { get: (n: string) => modelo.getObjectByName(n) as THREE.Bone | undefined };
+    const ossos = { modelo, get: (n: string) => modelo.getObjectByName(n) as THREE.Bone | undefined };
     const emRepouso = <T>(montar: (inverso: THREE.Matrix4) => T): T => {
       if (parado) {
         mixer.clipAction(parado).play();
@@ -405,6 +405,7 @@ export class ElencoVivo {
           a.panos.push(mat);
         }
         const s = new THREE.SkinnedMesh(geometria, mat);
+        if (material.name === 'braco-kingmachina') s.name = material.name;
         s.frustumCulled = false;
         // 24/12/2026 (D-241): sem ela, o three a mede vértice a vértice no primeiro desenho de cada ator.
         if (geometria.boundingSphere) s.boundingSphere = geometria.boundingSphere.clone();
