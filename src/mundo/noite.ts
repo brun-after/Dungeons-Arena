@@ -18,6 +18,7 @@ import { aleatorio, criarRng, hashTexto, inteiro } from '../core/rng';
 import { vivo, type Entidade } from '../entities/entidade';
 import { criarInimigo } from '../entities/fabrica';
 import { presetNaFenda } from '../world/populacao';
+import { adicionarNaLeva } from '../world/dispersao-zonas';
 import { passavel } from '../world/fase';
 import { temTronco } from '../world/troncos';
 import { ninhoDe } from '../world/ninhos';
@@ -159,7 +160,7 @@ function nascer(estado: EstadoJogo, ctx: ContextoSimulacao, id: string, preset: 
   if (estado.entidades.length >= ctx.modo.limites.npcs) return false;
   const p = id.startsWith(ID_CHEFE_NOTURNO) ? ctx.conteudo.presets.get(preset) : presetNaFenda(ctx, preset, Math.min(100, nivel), c.x, c.y);
   if (!p || estado.entidades.some((e) => e.id === id)) return false;
-  estado.entidades.push(criarInimigo(p, id, c.x, c.y, ctx.balance, { nivel: Math.min(100, nivel) }));
+  adicionarNaLeva(estado, ctx, criarInimigo(p, id, c.x, c.y, ctx.balance, { nivel: Math.min(100, nivel) }));
   return true;
 }
 

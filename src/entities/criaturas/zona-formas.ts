@@ -23,8 +23,8 @@ export const CONJURADORES: ReadonlySet<string> = new Set([
   'obelisco_vigia', 'guardiao_de_marmore', 'ciclonista',
 ]);
 
-export function vigiaZona(e: { nivel: number; preset: string; arquetipo: string }): boolean {
-  return e.arquetipo === 'boss' ? e.nivel >= 15 : e.nivel >= 25 && CONJURADORES.has(e.preset);
+export function vigiaZona(e: { nivel: number; preset: string; arquetipo: string; semConjuracaoZona?: boolean }): boolean {
+  return e.arquetipo === 'boss' ? e.nivel >= 15 : !e.semConjuracaoZona && e.nivel >= 25 && CONJURADORES.has(e.preset);
 }
 
 export function forcaZona(z: ZonaControle): number {

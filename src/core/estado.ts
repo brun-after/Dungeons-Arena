@@ -355,6 +355,7 @@ export interface FaseAgendada {
 /** Respawn agendado de um inimigo (§2.5): o id continua estável e a geração incrementa. */
 export interface RespawnPendente {
   elite?: boolean;
+  semConjuracaoZona?: boolean;
   id: EntidadeId;
   preset: string;
   x: number;
