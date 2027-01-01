@@ -342,7 +342,7 @@ function perceberComando(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
   ia.perceberDonoTick = t + regra.intervalo;
   const avisado = (ia.alertaDoBando ?? 0) > t;
   const isolado = e.nivel >= 61 && !estado.entidades.some(a => a.invocacao?.donoId === dono.id &&
-    a.invocacao.necromancia && !a.invocacao.copiaPostoDe && !ocultoDosMonstros(e, a) && vivo(a) && chebyshev(a,dono) <= 3);
+    a.invocacao.necromancia && !a.invocacao.copiaPostoDe && !ocultoDosMonstros(e, a, t) && vivo(a) && chebyshev(a,dono) <= 3);
   if (!avisado && aleatorio(ia.rng) >= regra.chance * (isolado ? 1.4 : 1)) return null;
   if (!avisado && e.nivel >= 41) {
     // Um aliado móvel contorna a frente. Os demais continuam segurando os mortos.

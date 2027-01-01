@@ -40,7 +40,7 @@ function posturaDeChefe(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   if (e.nivel < NIVEL.cooperacao || (ia.ondaPronta ?? 0) > t || t % 15 !== 0 || e.acao || c.zonas?.length) return;
   let cercado = 0;
   for (const a of vizinhosDe(estado, e.x, e.y, 2)) {
-    if ((a.bolsa || a.invocacao) && vivo(a) && chebyshev(e, a) <= 2 && !ocultoDosMonstros(e, a) && podeFerir(e, a, ctx.modo)) cercado++;
+    if ((a.bolsa || a.invocacao) && vivo(a) && chebyshev(e, a) <= 2 && !ocultoDosMonstros(e, a, t) && podeFerir(e, a, ctx.modo)) cercado++;
   }
   // Sem outra zona de abertura, o Rei pode expulsar quem prepara a rajada
   // de longe. A marca fica no chão e o jogador tem os mesmos 1,2 s para sair.

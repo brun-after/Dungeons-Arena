@@ -209,7 +209,7 @@ export function escolherGolpe(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   const ocupado = controleOcupado(estado, ctx, e, alvo);
   const parado = t - (ia.paradoDesde ?? t) >= ticksDe(1600);
   const cercado = vizinhosDe(estado, alvo.x, alvo.y, 3).some(o => o !== alvo && vivo(o) && chebyshev(o, alvo) <= 3
-    && (o.bolsa || o.invocacao) && !ocultoDosMonstros(e, o) && podeFerir(e, o, ctx.modo));
+    && (o.bolsa || o.invocacao) && !ocultoDosMonstros(e, o, t) && podeFerir(e, o, ctx.modo));
   const conjura = alvo.acao && alvo.acao.habilidadeId !== alvo.ataqueBasico;
   const preparado = e.nivel >= NIVEL.combo && ocupado;
   const basicoCabe = distancia <= basico.alcanceCelulas && !semLinha(estado, ctx, e, basico, alvo);
