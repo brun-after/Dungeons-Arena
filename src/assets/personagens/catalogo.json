@@ -116329,8 +116329,8 @@
     "quadroL": 256,
     "quadroA": 168,
     "ancoraX": 128,
-    "ancoraY": 110,
-    "pxCelula": 72,
+    "ancoraY": 102,
+    "pxCelula": 52,
     "colunas": 42,
     "faixa": 14,
     "estados": {
@@ -116363,7 +116363,7 @@
         "n": 6
       }
     },
-    "altura": 1.16
+    "altura": 1.5736
   },
   "necromante": {
     "quadroL": 108,

@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import type { PedidoVivo } from '../classes-vivas';
 import { liso } from '../sombrio-base';
 
-const ELOS = 9;
-const PASSO = .046;
-const FOLGA = .095;
-const PRATA = liso(0x524c65, .47, .76);
+const ELOS = 21;
+const PASSO = .064;
+const PISO = .031;
+const PRATA = liso(0x514d60, .47, .76);
 const vertical = new THREE.Vector3(0, -1, 0);
 
 /** Elo oval com laterais retas. Os dois lados usam a mesma geometria e um único desenho. */
@@ -14,10 +14,10 @@ function eloDeFerro(): THREE.TubeGeometry {
   for (const s of [1,-1]) {
     for (let i=0;i<=6;i++) {
       const a = Math.PI*i/6;
-      pontos.push(new THREE.Vector3(s*.019*Math.cos(a), s*(.013+.019*Math.sin(a)), 0));
+      pontos.push(new THREE.Vector3(s*.027*Math.cos(a), s*(.018+.027*Math.sin(a)), 0));
     }
   }
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pontos,true),20,.0068,6,true);
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pontos,true),20,.010,6,true);
 }
 
 export class CorrentesDoVazio {
@@ -53,21 +53,33 @@ export class CorrentesDoVazio {
       this.raiz.worldToLocal(cotovelo.getWorldPosition(direcao));
       ponto.lerp(direcao,.16);
       ponto.x += lado*.046;
-      const alto = Math.max(0,ponto.y-FOLGA);
-      // Se o pulso desce, o peso vai para trás em arco, sem encolher os elos.
-      const recuo = Math.acos(Math.min(1,alto/(PASSO*ELOS)));
-      ponto.y = Math.max(ponto.y,FOLGA);
+      // O elo de baixo deita ao tocar o piso. A parte apoiada serpenteia
+      // atrás do passo, com a onda chegando por último às pontas livres.
+      ponto.y = Math.max(ponto.y, PISO);
+      let arrasto = 0;
       for (let i=0;i<ELOS;i++) {
         const t = i/(ELOS-1);
-        const balanço = lado*Math.sin(fase-t*.94);
-        const angulo = recuo+(anda ? .28+.21*balanço : .09+.045*balanço)*(.6+t*.6);
-        direcao.set(lado*(.27-.23*t),-Math.cos(angulo),-Math.sin(angulo)).normalize();
+        const altura = Math.max(0, ponto.y-PISO);
+        const balanco = lado*Math.sin(fase-t*1.5);
+        const pendulo = anda ? .25 + .09*balanco : .08 + .035*balanco;
+        const inclinacao = pendulo + .55*Math.max(0,1-altura/.18);
+        const queda = Math.min(altura/PASSO, Math.cos(inclinacao));
+        const plano = Math.sqrt(1-queda*queda);
+        const onda = (anda ? .38 : .18)*Math.sin(8*arrasto-fase+.8*lado);
+        const dobra = Math.max(0, arrasto-.32);
+        // Quando o braço baixa, o excesso se enrola no chão sem cortar o corpo.
+        const curva = p.estado === 'morte' ? Math.PI + lado*(.5+onda) :
+          lado*(.19 + onda + 4.7*dobra);
+        direcao.set(Math.sin(curva)*plano,-queda,-Math.cos(curva)*plano);
         elo.position.copy(ponto).addScaledVector(direcao,PASSO/2);
         elo.quaternion.setFromUnitVectors(vertical,direcao);
-        elo.rotateY(lado*(.62+(i%2)*Math.PI/2+t*.35+.16*balanço));
+        // No piso, os elos alternam a ±45° em torno da tangente da corrente.
+        const torcao = Math.atan2(direcao.x, -direcao.z);
+        elo.rotateY(-torcao + (i%2 ? 1 : -1)*Math.PI/4 + queda*.2*balanco);
         elo.updateMatrix();
         this.malha.setMatrixAt(indice++,elo.matrix);
         ponto.addScaledVector(direcao,PASSO);
+        if (queda < 1) arrasto += PASSO*plano*(1-queda);
       }
     }
     this.malha.instanceMatrix.needsUpdate = true;

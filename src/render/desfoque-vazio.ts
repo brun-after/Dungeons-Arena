@@ -48,7 +48,7 @@ export function deslocarDesfoque(m: Pick<Marcador, 'raiz'|'desfoque'>, ativo: bo
   if (!m.desfoque) {
     prepararDesfoque();
     const imagem = m.raiz.addChildAt(new Sprite({ label:'desfoque-vazio' }),1);
-    imagem.anchor.set(.5,68/88);
+    imagem.anchor.set(.5,96/132);
     imagem.alpha = .52;
     imagem.visible = false;
     m.desfoque = { imagem, anterior:pe, ms };

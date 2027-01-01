@@ -1,4 +1,4 @@
-import { Container } from 'pixi.js';
+import { Container, Graphics } from 'pixi.js';
 import { Bone, Group, Matrix4, Skeleton, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { movimentosDosBotoes, usarMovimento } from '../../src/combat/movimento-classe';
@@ -13,6 +13,7 @@ import { CLASSES } from '../../src/render/vivos/classes-vivas';
 import { SKINS_VIVAS } from '../../src/render/vivos/skins-vivas';
 import { CorrentesDoVazio } from '../../src/render/vivos/vazio/correntes';
 import { atlasDe } from '../../src/render/personagens-3d';
+import { anelDeVida, correnteDeVida } from '../../src/render/anel-invocacao';
 import { poseDoBebedor } from '../../src/render/vivos/vazio/pose';
 import { deslocarDesfoque, quadroDoDesfoque, type Desfoque } from '../../src/render/desfoque-vazio';
 import { noCaixao, VAZIO } from '../../src/render/skin-vazio';
@@ -33,7 +34,7 @@ function cena() {
 }
 
 describe('Vazio', () => {
-  it('mantém as duas correntes suspensas ao abaixar as mãos, inclusive com o ator girado', () => {
+  it('arrasta os dois extremos pelo chão sem atravessá-lo, inclusive com o ator girado', () => {
     const raiz = new Group();
     raiz.position.set(12, 0, -10);
     raiz.rotation.y = 1.8;
@@ -51,22 +52,54 @@ describe('Vazio', () => {
     const esqueleto = new Skeleton(ossos);
     const correntes = new CorrentesDoVazio(raiz, esqueleto);
     const { malha } = correntes;
-    expect(malha.count).toBe(18);
+    expect(malha.count).toBe(42);
     const matriz = new Matrix4(), v = new Vector3();
     const pos = malha.geometry.getAttribute('position');
     for (const ms of [0, 190, 380, 570]) {
       correntes.posar(pedidoVivo('n', 'skin:' + VAZIO, null, null, 'andar', ms, 0, 0));
-      let minimo = Infinity;
+      const apoiados = [0,0];
       for (let i=0; i<malha.count; i++) {
         malha.getMatrixAt(i, matriz);
-        expect(Math.sign(v.setFromMatrixPosition(matriz).x)).toBe(i<9 ? 1 : -1);
+        const lado = i<21 ? 0 : 1;
+        if (i%21 === 0) expect(Math.sign(v.setFromMatrixPosition(matriz).x)).toBe(lado ? -1 : 1);
+        let minimo = Infinity;
         for (let j=0; j<pos.count; j++) minimo = Math.min(minimo, v.fromBufferAttribute(pos,j).applyMatrix4(matriz).y);
+        expect(minimo).toBeGreaterThanOrEqual(0);
+        if (minimo < .004) apoiados[lado] = (apoiados[lado] ?? 0)+1;
+        if (i%21 === 20) expect(minimo).toBeLessThan(.004);
       }
-      expect(minimo).toBeGreaterThan(.04);
+      expect(Math.min(...apoiados)).toBeGreaterThan(2);
     }
     correntes.destruir();
     expect(malha.parent).toBeNull();
     esqueleto.dispose();
+  });
+
+  it('usa o porte do Ceifador compensando a curvatura da postura de repouso', () => {
+    const altura = SKINS_VIVAS[VAZIO]?.altura;
+    expect(altura).toBeCloseTo((SKINS_VIVAS['necromante-ceifador']?.altura ?? 0) * 1.468/1.306,3);
+    expect(atlasDe(VAZIO)?.altura).toBe(altura);
+  });
+
+  it('somente as invocações do dono com Vazio têm corrente de vida, inclusive ao trocar de skin', () => {
+    const { estado, dono, servo } = cena();
+    servo.hpMax = 100;
+    const g = new Graphics();
+    for (const hp of [100,65,1,85,0]) {
+      servo.hp = hp;
+      const anel = anelDeVida(servo, estado);
+      if (!anel) throw Error('Sem anel de vida');
+      expect(anel.corrente).toBe(true);
+      expect(anel.fracao).toBe(hp/100);
+      correnteDeVida(g.clear(),20,.5,anel);
+      expect(g.context.instructions.length > 0).toBe(hp > 0);
+    }
+    const visual = dono.aparencia;
+    dono.aparencia = null;
+    expect(anelDeVida(servo, estado)?.corrente).toBeUndefined();
+    dono.aparencia = visual;
+    expect(anelDeVida(servo, estado)?.corrente).toBe(true);
+    g.destroy();
   });
 
   it('tem corpo, postura e atlas próprios e deixa as duas mãos livres', () => {
