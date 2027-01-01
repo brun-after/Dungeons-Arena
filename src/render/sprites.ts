@@ -60,7 +60,7 @@ export { forcaDoIndicador } from './indicador-entidade';
 import { faseDoSaque } from './vivos/saque-secundario';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
 import { semAVolta, direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe } from './quadros-personagem';
-import { anelDeVida, arcoNaElipse } from './anel-invocacao';
+import { anelDeVida, arcoNaElipse, correnteDeVida } from './anel-invocacao';
 import { coresDasRunas, desenharRuna } from './runas';
 import { mostrarAgradecimento } from './agradecimento';
 import { corDaTocha } from '../mundo/magias-fogueira';
@@ -676,7 +676,7 @@ export class CamadaEntidades {
     // 27/12/2026 (D-257): só o que anima (as brasas e a coroa dos graus altos, a aura do jogador, a sobrecarga) se refaz a
     // cada quadro. O arco da vida muda de fio em fio de cabelo: passos de 1/512 da volta.
     const anima = !e.morto && (proprio || grauDoNivel(e) >= 3) || !!t;
-    const chave = anima ? '' : [k, m.escala, travessia, selecao, anelVida && `${Math.round(anelVida.fracao * 512)}:${anelVida.cor}:${anelVida.alpha.toFixed(2)}`,
+    const chave = anima ? '' : [k, m.escala, travessia, selecao, anelVida && `${Math.round(anelVida.fracao * 512)}:${anelVida.cor}:${anelVida.alpha.toFixed(2)}:${anelVida.corrente ? 1 : 0}`,
       e.invocacao ? (e.invocacao.dominado ? 2 : 1) : 0, golpes, e.morto ? 0 : grauDoNivel(e), principal ? `${principal.cor}:${m.topo}` : ''].join('|');
     if (chave && chave === m.aneisDesenhados) return;
     m.aneisDesenhados = chave;
@@ -700,7 +700,8 @@ export class CamadaEntidades {
     if (anelVida) {
       const r = RAIO * 1.15 * m.escala + 3;
       const { fracao, cor, alpha } = anelVida;
-      if (fracao >= 1) anel(r).stroke({ width: 2, color: cor, alpha });
+      if (anelVida.corrente) correnteDeVida(g, r, k, anelVida);
+      else if (fracao >= 1) anel(r).stroke({ width: 2, color: cor, alpha });
       else if (fracao > 0) arcoNaElipse(g, r, k, fracao).stroke({ width: 2, color: cor, alpha });
     }
     else if (e.invocacao?.dominado) anel(RAIO * 1.15 * m.escala + 3).stroke({ width: 2, color: 0x8e44ad, alpha: 0.95 });

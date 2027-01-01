@@ -17,7 +17,7 @@ try {
     await img.decode();
     const folha = document.createElement('canvas');
     const celula = document.createElement('canvas');
-    const w=celula.width=80, h=celula.height=88;
+    const w=celula.width=108, h=celula.height=132;
     const poses = ['andar','andarGolpe','andarConjurar'].flatMap(estado=>{
       const {inicio,n} = a.estados[estado];
       return Array.from({length:n},(_,i)=>inicio+i);
@@ -30,7 +30,7 @@ try {
     for(const [i,j] of poses.entries()) for(let d=0;d<8;d++) {
       g.clearRect(0,0,w,h);
       g.drawImage(img, j%a.faixa*a.quadroL, (8*Math.floor(j/a.faixa)+d)*a.quadroA,
-        a.quadroL,a.quadroA,w/2-k*a.ancoraX,68-k*a.ancoraY,k*a.quadroL,k*a.quadroA);
+        a.quadroL,a.quadroA,w/2-k*a.ancoraX,96-k*a.ancoraY,k*a.quadroL,k*a.quadroA);
       ctx.drawImage(celula,i*w,d*h);
     }
     ctx.globalCompositeOperation = 'source-in';

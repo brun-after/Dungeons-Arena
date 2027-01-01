@@ -4,14 +4,18 @@ import * as THREE from 'three';
 import { aoLongo, Corpo, esfera, grupoEm, liso, seg, V, type Ossos, type PecaSombria } from '../sombrio-base';
 import { naDensidadeDoJogo, superficie } from '../skin-pano';
 import type { Etapas } from '../montagem-em-fatias';
+import { PeleDoEspetro } from './pele';
 import { troncoDoVazio } from './tronco';
 
 type Grupo = THREE.Group;
 type Mat = THREE.Material;
 type Ponto = readonly [number, number, number];
 type Vetor = THREE.Vector3;
-const pele = liso(0x080714, .73, .89);
-const osso = liso(0x19172c, .62, .81);
+const pele = new PeleDoEspetro();
+// Os anéis de superficie() têm a face voltada para dentro.
+const peleDosAneis = new PeleDoEspetro(0x080714, THREE.BackSide);
+const osso = new PeleDoEspetro(0x19172c);
+const rosto = new PeleDoEspetro(0x060610);
 const aro = liso(0x373044, .48, .72);
 const fio = liso(0x5d536b, .45, .74);
 
@@ -58,7 +62,7 @@ function cabeca(g: Grupo): void {
   geo.computeVertexNormals();
   // Centro do crânio do Ranger na pose inicial de Zombie_Idle_Loop,
   // medido em relação ao pivô Head, que fica na junção com o pescoço.
-  const cranio = new THREE.Mesh(geo,liso(0x060610,.61,.87));
+  const cranio = new THREE.Mesh(geo,rosto);
   cranio.position.set(-.011,.054,.088);
   cranio.rotation.set(.75,-.14,.03,'YXZ');
   g.add(cranio);
@@ -154,11 +158,11 @@ export function* corpoDoVazio(ossos: Ossos): Etapas<PecaSombria> {
     yield;
     volume(colocar(c,extras,ombro),pele,[0,-.011,0],[.077,.082,.078]);
     naDensidadeDoJogo(()=>{
-      membro(c,extras,'clavicle_'+lado,ombro,.082,pele);
-      membro(c,extras,ombro,cotovelo,.069,pele);
-      membro(c,extras,cotovelo,pulso,.055,pele);
-      membro(c,extras,coxa,joelho,.089,pele);
-      membro(c,extras,joelho,tornozelo,.066,pele);
+      membro(c,extras,'clavicle_'+lado,ombro,.082,peleDosAneis);
+      membro(c,extras,ombro,cotovelo,.069,peleDosAneis);
+      membro(c,extras,cotovelo,pulso,.055,peleDosAneis);
+      membro(c,extras,coxa,joelho,.089,peleDosAneis);
+      membro(c,extras,joelho,tornozelo,.066,peleDosAneis);
     });
     const braco = colocar(c,extras,cotovelo,c.p(pulso));
     antebraco(braco,s,c.p(pulso).distanceTo(c.p(cotovelo))/c.u);
@@ -184,6 +188,6 @@ export function* corpoDoVazio(ossos: Ossos): Etapas<PecaSombria> {
     }
   }
   yield;
-  naDensidadeDoJogo(() => { troncoDoVazio(c, extras, pele); });
+  naDensidadeDoJogo(() => { troncoDoVazio(c, extras, peleDosAneis); });
   return { extras, esconder: '.' };
 }
