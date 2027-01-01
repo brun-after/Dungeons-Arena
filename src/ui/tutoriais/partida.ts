@@ -1,3 +1,4 @@
+import { movimentosDosBotoes } from '../../combat/movimento-classe';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
@@ -223,7 +224,12 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
         : controle === 'detonar' ? '[data-retorta="Detonar"],[data-retorta="Implodir"]'
         : controle === 'cancelar' ? '[data-retorta="Cancelar"]'
         : controle ? '[data-testid="habilidade-' + controle + '"]' : '';
-    } else if (alvo === 'movimento' || alvo === 'arpéu') seletor = '[data-testid="movimento-classe-' + (alvo === 'arpéu' ? '1' : '0') + '"]';
+    } else if (alvo === 'movimento') {
+      const jogador = buscarEntidade(partida.estado(),partida.idLocal);
+      const indice = atual.movimento && jogador
+        ? movimentosDosBotoes(ctx,jogador).findIndex(m => m.id === atual?.movimento) : 0;
+      seletor = '[data-testid="movimento-classe-' + String(indice) + '"]';
+    } else if (alvo === 'horda') seletor = '.chip-invocacoes';
     else if (alvo === 'beber' && ui.querySelector('[data-retorta="Beber"]')) seletor = '[data-retorta="Beber"]';
     else {
       const passos = atual.treino;

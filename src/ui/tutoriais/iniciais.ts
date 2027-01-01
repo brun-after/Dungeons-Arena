@@ -91,7 +91,7 @@ export const iniciais = {
   },
   forja_de_auras: {
     id:'forja', titulo:'Forja de Auras', alvo:'barra', treino:['forja_de_auras','projetil_fogo'],
-    texto:'O primeiro acerto grava um círculo no chão. Lance uma magia comum de dentro dele para criar um golem do mesmo elemento da magia.',
+    texto:'Acerte um inimigo para abrir a Forja por 9 s. Dentro dela, cada magia comum elemental cria um golem do elemento lançado, mesmo se for igual ao da Forja.',
     passos:[
       'Selecione uma presa perto de uma passagem. O círculo aparece onde a Forja acerta.',
       'Use Forja de Auras e espere o círculo surgir. Se a magia errar, tente outra vez quando recarregar.',
@@ -110,7 +110,7 @@ export const iniciais = {
       'Lance Forja de Auras de dentro do Olho para marcar o gelo.',
       'Ainda dentro do Olho, lance Bola de fogo. Se os dois círculos se sobrepõem, você também cria um golem.',
     ],
-    resultado:'O tornado persegue quem tem menos vida. Você também pode criá-lo com duas magias comuns de elementos diferentes.',
+    resultado:'O tornado persegue primeiro quem tem menos vida. Ele dura 6 s e pode absorver o elemento de uma chuva sua. Também é possível criá-lo com duas magias comuns diferentes, de elementos distintos, dentro do Olho.',
   },
   circulo_petrificacao: {
     id:'resina', titulo:'Resina Viva', alvo:'barra', treino:['circulo_petrificacao','circulo_petrificacao'],

@@ -1,3 +1,4 @@
+import { maestrias } from '../../progression/maestria-classe';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { Licao, Tema } from './licoes';
 import { bancadaDeTreino } from './bancada';
@@ -38,6 +39,13 @@ export function roteiroMenu(ctx: ContextoSimulacao, tema: Tema, aula: Licao, atu
       return { seletor, nome:'?', mensagem:'Toque em ? para ver o atributo', concluir:true };
     }
     if (aba === 'habilidades') {
+      if (aula.id === 'maestria') {
+        if (mochila.querySelector('.maestria-classe')) return null;
+        const cartas = mochila.querySelectorAll<HTMLElement>('.cartas-em-uso .cartao-habilidade[data-habilidade], .grimorio-conhecidas .cartao-habilidade[data-habilidade]');
+        const carta = Array.from(cartas).find(c => maestrias.has(c.dataset.habilidade ?? '') && c.getClientRects().length);
+        if (carta?.dataset.habilidade) return chave('abrir-' + carta.dataset.habilidade, 'Carta de classe', 'Abra a carta com +', true);
+        return null;
+      }
       if (abriuCarta && mochila.querySelector('.ver-golpe')) {
         return { seletor:'.ver-golpe', nome:'Ver em ação', mensagem:'Assista e feche o treino', concluir:true };
       }

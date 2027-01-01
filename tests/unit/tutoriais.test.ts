@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 import { criarJogador } from '../../src/entities/fabrica';
+import { movimentosDosBotoes } from '../../src/combat/movimento-classe';
 import { montarFusao } from '../../src/progression/alquimia';
 import { idDaFusao } from '../../src/combat/fusao/receita';
 import { t, type ChaveTexto } from '../../src/i18n';
@@ -37,6 +38,14 @@ describe('Cobertura dos tutoriais e dos updates públicos', () => {
     expect(curso.find(a => a.id === 'portais')?.somenteMundo).toBe(true);
   });
 
+  it('mantém as novidades em ordem decrescente e explica a perfuração para cada classe', () => {
+    const datas = notas.map(n => n.data.split('/').reverse().join('-'));
+    expect(datas).toEqual([...datas].sort().reverse());
+    for (const tema of CONTEUDO.classes.keys()) {
+      expect(notas.some(n => n.tema === tema && n.licao === 'placas'),tema).toBe(true);
+    }
+  });
+
   it('exige um curso para cada classe jogável e destino válido para cada nota', () => {
     expect(Object.keys(cursos).sort()).toEqual([...CONTEUDO.classes.keys()].sort());
     expect(new Set(notas.map(n => n.id)).size).toBe(notas.length);
@@ -61,6 +70,13 @@ describe('Cobertura dos tutoriais e dos updates públicos', () => {
       if (!principal) throw new Error('Revise o movimento principal de ' + tema);
       const movimento = t(('movimento.' + principal.id) as ChaveTexto);
       expect(aulas.some(a => a.texto.includes(movimento)),movimento).toBe(true);
+      const modelo = CONTEUDO.classes.get(tema);
+      if (!modelo) throw new Error(tema);
+      const jogador = criarJogador(modelo,'eu',3,6,sala.balance);
+      const botoes = movimentosDosBotoes(sala,jogador).map(m => m.id);
+      for (const aula of aulas) {
+        if (aula.movimento) expect(botoes,aula.id).toContain(aula.movimento);
+      }
     }
     for (const aula of aulas) {
       if (!aula.treino) continue;
