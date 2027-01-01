@@ -55,6 +55,8 @@ export interface AreaNoChao3d {
   faltaMs: number;
   intensidade?: number;
   estatico?: boolean;
+  /** Uma área vinculada ao dono precisa desaparecer junto com ele. */
+  saidaImediata?: boolean;
 }
 
 /** Os campos táticos que viram chão (a muralha é de pé, não chão). */
@@ -180,6 +182,7 @@ export class ChaosElementais3d {
     }
     for (const [chave, placa] of this.placas) {
       if (vistas.has(chave)) continue;
+      if (placa.area.saidaImediata) { this.soltar(chave, placa); continue; }
       if (Number.isNaN(placa.saiu)) placa.saiu = agoraMs;
       const alfa = Math.min(1, 0.3 + (placa.saiu - placa.nasceu) / FADE_MS) * (1 - (agoraMs - placa.saiu) / SAIDA_MS);
       if (alfa <= 0 || placa.area.faltaMs <= FADE_MS) this.soltar(chave, placa);
