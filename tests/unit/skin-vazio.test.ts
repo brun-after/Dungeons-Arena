@@ -33,7 +33,7 @@ function cena() {
   return { ctx, estado, dono, servo };
 }
 
-describe('Vazio', () => {
+describe('Espetro', () => {
   it('arrasta os dois extremos pelo chão sem atravessá-lo, inclusive com o ator girado', () => {
     const raiz = new Group();
     raiz.position.set(12, 0, -10);
@@ -81,7 +81,7 @@ describe('Vazio', () => {
     expect(atlasDe(VAZIO)?.altura).toBe(altura);
   });
 
-  it('somente as invocações do dono com Vazio têm corrente de vida, inclusive ao trocar de skin', () => {
+  it('somente as invocações do dono com Espetro têm corrente de vida, inclusive ao trocar de skin', () => {
     const { estado, dono, servo } = cena();
     servo.hpMax = 100;
     const g = new Graphics();

@@ -59,7 +59,7 @@ describe('o peso das skins no jogo', () => {
   beforeEach(() => { vi.stubGlobal('document', { createElement: () => { const g = pincel() as { canvas: object }; return Object.assign(g.canvas, { getContext: () => g }); } }); });
   afterEach(() => { definirDetalhe(1); vi.unstubAllGlobals(); });
 
-  it('Vazio mantém mãos articuladas nos dois níveis de detalhe', () => {
+  it('Espetro mantém mãos articuladas nos dois níveis de detalhe', () => {
     const jogo = triangulos(corpoDoVazio, .4);
     expect(jogo).toBeLessThan(40_000);
     expect(triangulos(corpoDoVazio, 1)).toBeGreaterThan(jogo*3);
