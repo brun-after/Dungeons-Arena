@@ -57,6 +57,8 @@ export interface AreaNoChao3d {
   estatico?: boolean;
   /** Uma área vinculada ao dono precisa desaparecer junto com ele. */
   saidaImediata?: boolean;
+  /** Tesselar as áreas grandes em passos de uma célula. A textura continua por fragmento. */
+  gradePorCelula?: boolean;
 }
 
 /** Os campos táticos que viram chão (a muralha é de pé, não chão). */
@@ -83,7 +85,7 @@ export type AlturaDoChao3d = (x: number, y: number) => number;
 /** A placa da área: uma grade que cobre a mancha e acompanha o relevo; `local` é o ponto em células a partir do centro. */
 function gradeDoChao(c: AreaNoChao3d, altura: AlturaDoChao3d): THREE.BufferGeometry {
   const meio = (c.raio + 0.5) * 1.25;
-  const lados = Math.max(6, Math.ceil(meio * 2 * 2.5));
+  const lados = Math.max(6, Math.ceil(meio * 2 * (c.gradePorCelula ? 1 : 2.5)));
   const n = lados + 1;
   const pos = new Float32Array(n * n * 3);
   const local = new Float32Array(n * n * 2);

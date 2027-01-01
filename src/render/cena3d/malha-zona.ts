@@ -14,6 +14,8 @@ function tinta(hex: number) {
 
 export class MalhaZona {
   private n = 0;
+  private fixos = 0;
+  private inicio = 0;
   private capacidade = 3072;
   private pos = new THREE.BufferAttribute(new Float32Array(this.capacidade * 3), 3);
   private rgba = new THREE.BufferAttribute(new Float32Array(this.capacidade * 4), 4);
@@ -53,15 +55,22 @@ export class MalhaZona {
     this.rgba.setXYZW(this.n++, c.r, c.g, c.b, a);
   }
 
+  /** O perímetro, as bocas e os avisos permanentes ficam no início do mesmo buffer. */
+  gravarBase(desenhar: () => void) {
+    this.n = this.inicio = 0;
+    desenhar();
+    this.fixos = this.n;
+  }
+
   terminar() {
     this.objeto.visible = this.n > 0;
     this.objeto.geometry.setDrawRange(0, this.n);
-    for (const a of [this.pos, this.rgba]) {
+    if (this.n > this.inicio) for (const a of [this.pos, this.rgba]) {
       a.clearUpdateRanges();
-      a.addUpdateRange(0, this.n * a.itemSize);
+      a.addUpdateRange(this.inicio * a.itemSize, (this.n - this.inicio) * a.itemSize);
       a.needsUpdate = true;
     }
-    this.n = 0;
+    this.n = this.inicio = this.fixos;
   }
 
   destruir() {

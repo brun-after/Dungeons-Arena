@@ -1,5 +1,5 @@
 import { Container } from 'pixi.js';
-import { Mesh, Scene } from 'three';
+import { Mesh, Scene, type BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 import { criarEstado } from '../../src/core/estado';
 import { ticksDe } from '../../src/core/tempo';
@@ -12,6 +12,7 @@ import { contextoDoCenario, inimigo } from '../../tools/balanceamento/cenarios';
 
 const ctx = contextoDoCenario('mundo');
 const S = ticksDe(1000);
+const ehMalha = (objeto: unknown): objeto is Mesh<BufferGeometry> => objeto instanceof Mesh;
 
 describe('Zonas de Controle no mundo 3D', () => {
   it.each([...ctx.conteudo.dimensoes.keys()])('eleva %s, respeita a câmera e solta a malha e o chão junto com o dono', dimensao => {
@@ -35,7 +36,7 @@ describe('Zonas de Controle no mundo 3D', () => {
     expect(malha()).toBeUndefined();
     expect(quadro(S / 2)).toHaveLength(0);
     const m = malha();
-    if (!(m instanceof Mesh)) throw Error('Faltou o aviso');
+    if (!ehMalha(m)) throw Error('Faltou o aviso');
     for (const t of [S, S + 9, S + 49, 3 * S, 6 * S]) {
       expect(quadro(t, t >= 3 * S)).toHaveLength(1);
       expect(malha()).toBe(m);
@@ -64,7 +65,7 @@ describe('Zonas de Controle no mundo 3D', () => {
     if (!especie) throw Error('Sem espécie');
     const e = inimigo(ctx, especie.id, 50, 'a', 10, 10);
     const sobre = new Container();
-    const atualizar = (id?: string) => atualizarMarcaDoChefe(sobre, -60, .5, 1, e, ctx, 0, false, id);
+    const atualizar = (id?: string) => { atualizarMarcaDoChefe(sobre, -60, .5, 1, e, ctx, 0, false, id); };
     atualizar();
     expect(sobre.children.length).toBe(chefe ? 2 : 0);
     atualizar('ignarea');

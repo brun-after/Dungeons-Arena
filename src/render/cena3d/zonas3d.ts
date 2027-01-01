@@ -17,23 +17,30 @@ const TEMAS: Record<string, [MateriaDoChao, number, number]> = {
 const subir = (a: Ponto, h: number) => ({ x: a.x, y: a.y, h: a.h + h });
 const limitar = (f: number) => Math.max(0, Math.min(1, f));
 
-function borda(g: MalhaZona, z: ZonaControle, t: number, cor: number, luz: number, simples: boolean) {
+function gravar(g: MalhaZona, z: ZonaControle, ativa: boolean, cor: number, luz: number, simples: boolean) {
   const { x, y, raio } = z;
-  const pulso = .5 + .5 * Math.sin(t * .059);
   g.anel(x, y, raio, .27, cor, .22);
   g.anel(x, y, raio, .065, luz, .91);
-  if (t < 0) g.anel(x, y, raio * limitar(1 + t / ANTECIPACAO), .14, luz, .85);
   for (let i = 0; i < 24; i++) {
     const a = TAU * i / 24, dx = Math.cos(a), dy = Math.sin(a);
     const u = x + dx * (raio - .21), v = y + dy * (raio - .21);
     if (!(i % 3)) {
       const base = g.ponto(u, v, .04);
-      const h = .58 + .26 * pulso;
+      const h = ativa ? .78 : .59;
       g.cristal(base, .153, h, cor, luz);
       if (!simples) g.faixa(g.ponto(u - dy * .22, v + dx * .22), g.ponto(u + dy * .22, v - dx * .22),
         subir(base, h * 2.2), subir(base, h * 2.2), cor, .46, 0);
     } else {
       g.face(g.ponto(u - dy * .095, v + dx * .095), g.ponto(u + dy * .095, v - dx * .095), g.ponto(u - dx * .3, v - dy * .3, .1), cor, .85, luz);
+    }
+  }
+  if (!ativa) return;
+  if (z.dimensao === 'fulguria') for (const r of [3.5, 6.5]) g.anel(x, y, r, .07, luz, .7);
+  if (z.dimensao === 'ignarea') for (const { a, b } of desenhoZona(z).jatos) {
+    for (const p of [a, b]) {
+      g.anel(p.x, p.y, .49, .49, 0x291324, .9);
+      g.anel(p.x, p.y, .42, .09, 0xff7222, .95);
+      g.anel(p.x, p.y, .25, .2, 0xffbf43, .72);
     }
   }
 }
@@ -42,11 +49,6 @@ function fontes(g: MalhaZona, z: ZonaControle, t: number, simples: boolean) {
   for (const j of desenhoZona(z).jatos) {
     const { a, b } = j;
     const fase = (t - j.atraso + CICLO) % CICLO;
-    for (const p of [a, b]) {
-      g.anel(p.x, p.y, .49, .49, 0x291324, .9);
-      g.anel(p.x, p.y, .42, .09, 0xff7222, .95);
-      g.anel(p.x, p.y, .25, .2, 0xffbf43, .72);
-    }
     if (fase > CICLO - S) g.anel(a.x, a.y, 1.1, .115, 0xffd45b, (fase - CICLO + S) / S);
     if (t < j.atraso || fase > VOO + S * .22) continue;
     const f = fase / VOO;
@@ -155,7 +157,6 @@ function motivos(g: MalhaZona, z: ZonaControle, t: number, simples: boolean, cor
     case 'fulguria': {
       const f = (t % CICLO) / CICLO;
       g.anel(x, y, 6.5, 3, cor, t >= CICLO && f < .08 ? .55 : .07 + .36 * f ** 4);
-      for (const r of [3.5, 6.5]) g.anel(x, y, r, .07, luz, .7);
       for (let i = 0; i < 6; i++) {
         const a = i * TAU / 6 + f * TAU / 6;
         const base = g.ponto(x + 5 * Math.cos(a), y + 5 * Math.sin(a));
@@ -242,19 +243,21 @@ export class Zonas3d {
       // O material do terreno já acompanha a noite, a elevação e os efeitos do elemento.
       if (t >= 0) areas.push({ chave, semente: z.semente, x: z.x, y: z.y, raio: z.raio - .5,
         materia, quadrada: false, intensidade: z.dimensao === 'oniria' ? .31 : .56,
-        estatico: simples, faltaMs: (z.fim - s.tick) * 1000 / S, saidaImediata: true });
+        estatico: simples, faltaMs: (z.fim - s.tick) * 1000 / S, saidaImediata: true, gradePorCelula: true });
       let c = this.camadas.get(chave);
       if (!c) {
         c = { malha: new MalhaZona(this.cena, this.altura), tick: -Infinity, vista: true, simples };
         this.camadas.set(chave, c);
       }
       c.vista = true;
-      if (s.tick >= c.tick && s.tick - c.tick < (simples ? 4 : 2) && c.simples === simples && !(c.tick < z.inicio && t >= 0)) continue;
+      const g = c.malha;
+      const mudou = c.tick === -Infinity || c.simples !== simples || (c.tick < z.inicio) !== (t < 0);
+      if (!mudou && s.tick >= c.tick && s.tick - c.tick < (simples ? 4 : 2)) continue;
+      if (mudou) g.gravarBase(() => { gravar(g, z, t >= 0, cor, luz, simples); });
       c.tick = s.tick;
       c.simples = simples;
-      const g = c.malha;
-      borda(g, z, t, cor, luz, simples);
-      if (t >= 0) motivos(g, z, t, simples, cor, luz);
+      if (t < 0) g.anel(z.x, z.y, z.raio * limitar(1 + t / ANTECIPACAO), .14, luz, .85);
+      else motivos(g, z, t, simples, cor, luz);
       const e = buscarEntidade(s, z.dono);
       if (e && !e.morto) {
         g.anel(e.px, e.py, .8, .105, luz, .97);
