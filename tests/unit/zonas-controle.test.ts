@@ -124,6 +124,23 @@ describe('Percepção de ameaça e Zona de Controle', () => {
     }
   });
 
+  it.each([false, true])('reserva o diâmetro desde o aviso até o fim, inclusive entre dimensões (chefe %s)', chefe => {
+    for (const dimensao of ['ignarea', 'oniria']) {
+      for (const distancia of [19, 20]) {
+        const { estado, z, e, iniciar } = cena('ignarea', 50, chefe);
+        estado.tick = 3 * seg;
+        const outra = { ...z, dono: 'outro', x: e.x + distancia, dimensao, inicio: 4 * seg };
+        estado.zonasControle = [outra];
+        expect(iniciar()).toBe(distancia === 20);
+        if (distancia === 20) continue;
+        estado.tick = 6 * seg;
+        expect(iniciar()).toBe(false);
+        estado.tick = outra.fim;
+        expect(iniciar()).toBe(true);
+      }
+    }
+  });
+
   it('a IA prepara, recua dentro da zona e não atravessa o próprio limite', () => {
     const { e, j, estado, rodar } = cena('hiemalia');
     rodar(5 * seg, () => !!estado.zonasControle?.length);
