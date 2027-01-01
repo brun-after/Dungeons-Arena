@@ -18,6 +18,7 @@ import { textoDoChefe } from './chefe-da-fase';
 import { textoMontaria } from './montaria-druida';
 import { textoTecnomagia } from './tecnomagia';
 import { icone } from './icones';
+import { niveisDoPortal } from './niveis-portal';
 
 const INTERVALO_MS = 200;
 
@@ -59,6 +60,7 @@ export function criarPrompt(ctx: ContextoSimulacao, idLocal: string, toque: bool
     if (o && apagadaDeAcampamento(o, estado.tick) && o.valor !== 0) return `${tecla()} · Recolher a fogueira da noite passada`;
     if (o && apagadaDeAcampamento(o, estado.tick)) return t('prompt.mundo.fogueiraApagada', { tecla: tecla(), qtd: ctx.balance.mundo.acampamento.lenhaPorNoite });
     if (o?.tipo === 'barraca_acampamento') return tecla() + (eu.sono ? ' · Acordar' : ' · Descansar na barraca de ' + (o.nomeInquilino || 'aventureiro'));
+    if (o?.tipo === 'portal_temporario' && o.niveisDestino) return t('prompt.mundo.portal_temporario', { tecla: tecla() }) + ' · ' + niveisDoPortal(o.niveisDestino);
     if (o && TIPOS_DO_MUNDO.has(o.tipo)) return t((o.tipo === 'npc' ? `prompt.mundo.npc.${papel}` : `prompt.mundo.${o.tipo}`) as ChaveTexto, { tecla: tecla() });
     if (o?.tipo === 'bau') return t(o.chave ? 'prompt.bauTrancado' : 'prompt.bau', { tecla: tecla() });
     // Marco 18 (D-068): armadilha revelada ao alcance.

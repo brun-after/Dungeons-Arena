@@ -19,18 +19,20 @@ import { t, type ChaveTexto } from '../i18n';
 import { duracaoLegivel } from './tempo';
 import { descreverEfeito, nomeDoEfeito } from './descrever';
 import { vibrar } from '../plataforma/dispositivo';
+import type { Preferencias } from '../plataforma/preferencias';
 import type { Item } from '../progression/itens';
 import { ESCALONAMENTO_MS, type CamadaNumeros } from '../render/numeros';
 import { faixaDoDado, type DadoD20 } from './dado';
 import type { Hud } from './hud';
 
 export interface OpcoesFeedback {
+  preferencias: () => Pick<Preferencias, 'numerosDano' | 'numerosCriticos' | 'numerosCura'>;
   bus: Barramento<EventosDaSimulacao>;
   /** Função, porque na arena o estado é trocado a cada reconciliação. */
   estado: () => EstadoJogo;
   idLocal: string;
-  numeros: CamadaNumeros;
-  hud: Hud;
+  numeros: Pick<CamadaNumeros, 'mostrar' | 'mostrarDado'>;
+  hud: Pick<Hud, 'registrar'>;
   agora: () => number;
   itens: Catalogo<Item>;
   /** Aviso curto e não bloqueante (toast). */
@@ -71,6 +73,7 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
 
   bus.on('impacto', (ev) => {
     impactos++;
+    const prefs = o.preferencias();
     const alvo = posicao(ev.alvoId);
     const envolveLocal = ev.fonteId === idLocal || ev.alvoId === idLocal;
     const atraso = ev.indice * ESCALONAMENTO_MS;
@@ -84,21 +87,24 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
       }
     }
     if (ev.cura > 0) {
-      if (alvo) numeros.mostrar(`+${ev.cura}`, 'cura', alvo.x, alvo.y, o.agora(), atraso);
+      if (alvo && prefs.numerosCura) numeros.mostrar(`+${ev.cura}`, 'cura', alvo.x, alvo.y, o.agora(), atraso);
       if (envolveLocal) hud.registrar(t('log.curou', { alvo: nome(ev.alvoId), cura: ev.cura }));
     }
     if (ev.d20 > 0) {
       const tipo = ev.falha ? 'falha' : ev.critico ? 'critico' : 'dano';
       const pen = ev.penetracaoDefesa ?? 0;
       const local = pen>0 && (ev.fonteId === idLocal || posicao(ev.fonteId)?.invocacao?.donoId===idLocal);
-      const texto = (ev.critico ? `${ev.dano}!` : String(ev.dano)) + (local ? ' PEN' : '');
-      if (alvo && !ev.absorveu) numeros.mostrar(texto, tipo, alvo.x, alvo.y, o.agora(), atraso);
+      const mostrar = tipo === 'dano' ? prefs.numerosDano : prefs.numerosCriticos;
+      if (mostrar && alvo && !ev.absorveu) {
+        const texto = (ev.critico ? `${ev.dano}!` : String(ev.dano)) + (local ? ' PEN' : '');
+        numeros.mostrar(texto, tipo, alvo.x, alvo.y, o.agora(), atraso);
+      }
       // Ajuste de 15/10/2026 (D-060): o d20 perto da barra a cada rolagem sua; nos extremos que envolvem você, o
       // d20 também aparece sobre o alvo.
       if (ev.fonteId === idLocal) o.dado?.mostrar(ev.d20, o.agora());
       const faixa = faixaDoDado(ev.d20);
       const extremo = ev.d20 >= 16 ? 'bom' : faixa === 'falha' ? 'falha' : null;
-      if (extremo && envolveLocal && alvo) numeros.mostrarDado(ev.d20, extremo, alvo.x, alvo.y, o.agora());
+      if (mostrar && extremo && envolveLocal && alvo) numeros.mostrarDado(ev.d20, extremo, alvo.x, alvo.y, o.agora());
       if (ev.alvoId === idLocal && ev.dano > 0) vibrar(30);
       if (envolveLocal) {
         const chave: ChaveTexto = ev.falha ? 'log.falha' : ev.critico ? 'log.critico' : 'log.acertou';
@@ -205,9 +211,12 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
     const alvo = posicao(ev.alvoId);
     if (!alvo) return;
     // Marco 48 (20/11/2026, D-193): o dano do elemento além do golpe sai como reação; o tique, na cor do elemento.
-    if (ev.dano > 0 && ev.tipo === 'dano_direto') numeros.mostrar(String(ev.dano), 'reacao', alvo.x, alvo.y, o.agora(), ESCALONAMENTO_MS);
-    else if (ev.dano > 0) numeros.mostrar(String(ev.dano), 'estado', alvo.x, alvo.y, o.agora(), 0, o.corDoEstado?.(ev.tipo) ?? undefined);
-    if (ev.cura > 0) numeros.mostrar(`+${ev.cura}`, 'cura', alvo.x, alvo.y, o.agora());
+    const prefs = o.preferencias();
+    if (prefs.numerosDano && ev.dano > 0) {
+      if (ev.tipo === 'dano_direto') numeros.mostrar(String(ev.dano), 'reacao', alvo.x, alvo.y, o.agora(), ESCALONAMENTO_MS);
+      else numeros.mostrar(String(ev.dano), 'estado', alvo.x, alvo.y, o.agora(), 0, o.corDoEstado?.(ev.tipo) ?? undefined);
+    }
+    if (prefs.numerosCura && ev.cura > 0) numeros.mostrar(`+${ev.cura}`, 'cura', alvo.x, alvo.y, o.agora());
     if (ev.mana > 0) numeros.mostrar(`+${ev.mana}`, 'recurso', alvo.x, alvo.y, o.agora(), ESCALONAMENTO_MS);
   });
   bus.on('morreu', (ev) => {
@@ -247,7 +256,7 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
       return;
     }
     const quem = posicao(ev.id);
-    if (quem) numeros.mostrar(`+${ev.ganho}`, ev.tipo === 'orbe_hp' ? 'cura' : 'recurso', quem.x, quem.y, o.agora());
+    if (quem && (ev.tipo !== 'orbe_hp' || o.preferencias().numerosCura)) numeros.mostrar(`+${ev.ganho}`, ev.tipo === 'orbe_hp' ? 'cura' : 'recurso', quem.x, quem.y, o.agora());
     if (ev.id === idLocal) hud.registrar(t(ev.tipo === 'orbe_hp' ? 'log.orbeHp' : 'log.orbeRecurso', { ganho: ev.ganho }));
   });
   // Marco 23 (D-093): o básico muda com a arma (de outra família, o da arma; de volta, o da classe). Conferido a cada

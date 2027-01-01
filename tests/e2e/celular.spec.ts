@@ -72,6 +72,14 @@ test.describe('celular: girar e área segura', () => {
     const escolher = async (valor: string) => {
       await page.locator('.botao-pausa').tap();
       await page.locator('[data-chave="configuracoes"]').tap();
+      const criticos = page.locator('[data-config="numerosCriticos"]');
+      await expect(page.locator('[data-config="numerosDano"]')).not.toBeChecked();
+      await expect(page.locator('[data-config="numerosCura"]')).toBeChecked();
+      if (valor === 'arco') {
+        await expect(criticos).toBeChecked();
+        await criticos.tap();
+      }
+      await expect(criticos).not.toBeChecked();
       await page.locator('[data-config="interfaceToque"]').selectOption(valor);
       await page.locator('dialog.configuracoes .modal-topo button').tap();
       await expect(page.locator('dialog.configuracoes')).toBeHidden();

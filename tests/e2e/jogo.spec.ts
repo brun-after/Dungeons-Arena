@@ -414,6 +414,15 @@ test.describe('desktop', () => {
     await page.getByRole('dialog', { name: 'Jogo pausado' }).getByRole('button', { name: 'Configurações' }).click();
     const config = page.getByRole('dialog', { name: 'Configurações' });
     const icone = config.getByRole('checkbox', { name: 'Ícone do Monstruário sobre os inimigos' });
+    const dano = config.getByLabel('Dano comum e contínuo');
+    const criticos = config.getByLabel('Acertos e falhas críticas');
+    const cura = config.getByLabel('Curas', { exact: true });
+    await expect(dano).not.toBeChecked();
+    await expect(criticos).toBeChecked();
+    await expect(cura).toBeChecked();
+    await dano.check();
+    await criticos.uncheck();
+    await cura.uncheck();
     await expect(icone).not.toBeChecked();
     await icone.check();
     await config.getByLabel('Qualidade').selectOption('minimo');
@@ -428,6 +437,9 @@ test.describe('desktop', () => {
     await page.getByRole('button', { name: 'Pausar (Esc)' }).click();
     await page.getByRole('dialog', { name: 'Jogo pausado' }).getByRole('button', { name: 'Configurações' }).click();
     await expect(icone).toBeChecked();
+    await expect(dano).toBeChecked();
+    await expect(criticos).not.toBeChecked();
+    await expect(cura).not.toBeChecked();
     await icone.uncheck();
     await expect(icone).not.toBeChecked();
     expect(erros).toEqual([]);

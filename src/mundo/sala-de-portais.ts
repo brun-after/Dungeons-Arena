@@ -18,7 +18,8 @@ import { vivo, type Entidade } from '../entities/entidade';
 import { RetornosDaSala } from './retorno';
 import { resumoDosAcampamentos } from './painel-acampamentos';
 import { descobrir, fichaAtualizada, type FichaDoMundo } from './ficha-mundo';
-import { estruturaDoDestino } from './reino';
+import { estruturaDoDestino, limitesDasCriaturas } from './reino';
+import { niveisDoInterior } from './destinos-portais';
 import { instanciaDaEntrada } from './escadas';
 import { idDoLugar } from './lugares';
 import { chaveDoDono } from './objetos-mundo';
@@ -225,9 +226,14 @@ export abstract class SalaDePortais extends SalaDeDesafios {
     const instancia = entrada && instanciaDaEntrada(entrada.estrutura, p, this.estado.tick);
     const ponta = entrada ? { ...destino, entrada: true, ...(instancia && { instancia }) } : this.destinoDoPortal(destino, p);
     if (!ponta) { this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' }); return; }
+    // No atlas ambas as pontas passam a ter o mesmo id de lugar.
+    const alvo = entrada ? null : this.reino.regioes.find(r => 'regiao:' + r.id === destino.lugar);
+    const niveis = entrada ? niveisDoInterior(this.reino, entrada.estrutura.destino) : alvo && limitesDasCriaturas(this.reino, alvo);
+    if (!regiao || !niveis) { this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' }); return; }
+    const origem = { lugar: this.idLugar, x: e.x, y: e.y, niveis: limitesDasCriaturas(this.reino, regiao) };
     gastarPortal(e);
     const fim = this.opcoesMundo.agora() + this.ctx.balance.mundo.portalTemporario.duracaoS * 1000;
-    this.portais.abrir(p.identidade, p.grupo, [{ lugar: this.idLugar, x: e.x, y: e.y }, ponta], fim, chaveDoDono(e));
+    this.portais.abrir(p.identidade, p.grupo, [origem, { ...ponta, niveis }], fim, chaveDoDono(e));
     this.sincronizarPortais();
     this.avisar(s, { tipo: 'portalAberto', destino: destino.lugar, fim });
   }

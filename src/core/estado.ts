@@ -154,6 +154,8 @@ export type TipoObjeto =
  * tick (§3.6): verifica, consome e transfere sem pausa entre os passos.
  */
 export interface ObjetoNoMundo {
+  /** No portal temporário, faixa dos inimigos da outra ponta. */
+  niveisDestino?: readonly [number, number];
   autorDoDrop?: string;
   reacao?: Elemento;
   reconstruirEm?: number;

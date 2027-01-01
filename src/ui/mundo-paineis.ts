@@ -19,6 +19,7 @@ import type { AvisoDoMundo } from '../mundo/avisos';
 import { nomeDaEntrada, limitesDasCriaturas, territorioDoLugar, type Reino } from '../mundo/reino';
 import { botao, dialogo, paragrafo } from './mundo-dialogos';
 import { buscaNoMapa, buscaRegiao } from './busca-regiao';
+import { niveisDoPortal } from './niveis-portal';
 
 export function abrirRetorno(aviso: Extract<AvisoDoMundo, { tipo: 'destinosRetorno' }>, reino: Reino, viajar: (destino: string) => void): void {
   if (document.querySelector('dialog.escolher-retorno[open]')) return;
@@ -61,6 +62,7 @@ export function abrirPortal(aviso: Extract<AvisoDoMundo, { tipo: 'portais' }>, h
     ouro.type = 'button';
     ouro.className = 'botao-menu';
     ouro.textContent = (destino.preferida ? 'Preferencial · ' : '') + t('mundo.portal.ouro', { nome: destino.nome, custo: destino.custo }) + (destino.vila === false ? '' : ` · ${t(destino.fechada ? 'mundo.portal.fechada' : 'mundo.portal.aberta')}`);
+    if (destino.niveis) ouro.textContent += ' · ' + niveisDoPortal(destino.niveis);
     if (destino.fechada) ouro.title = t('mundo.portal.fechadaDica');
     pagos.push(ouro);
     ouro.addEventListener('click', () => {

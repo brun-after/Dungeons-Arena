@@ -14,7 +14,7 @@ import type { AvisoDoMundo } from '../../src/mundo/avisos';
 import { fichaNova, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { eventoDaRegiao } from '../../src/mundo/eventos-mundo';
 import { montarMundoContinuo } from '../../src/mundo/mundo-continuo';
-import { reinoDoConteudo } from '../../src/mundo/reino';
+import { limitesDasCriaturas, reinoDoConteudo } from '../../src/mundo/reino';
 import { SalaMundoContinuo } from '../../src/mundo/sala-continua';
 import { MODO_MUNDO } from '../../src/mundo/sala-mundo';
 import { zonaEm } from '../../src/mundo/zonas';
@@ -246,6 +246,8 @@ describe('sala do Mundo contínuo', () => {
     abrir();
     rodar(s, 6);
     const ida = obter(s.estado.objetos.find(o => o.tipo === 'portal_temporario' && o.x === eu.x && o.y === eu.y), 'ida');
+    const niveis = (id: string) => limitesDasCriaturas(REINO, obter(REINO.regioes.find(r => r.id === id), id));
+    expect(ida.niveisDestino).toEqual(niveis('eclipse_baluarte'));
     expect(dono.pontas()).toEqual([ida]);
     expect(outro.pontas()).toHaveLength(0);
     expect(dono.cliente.base?.entidades.every(e => e.bolsa === null)).toBe(true);
@@ -254,6 +256,7 @@ describe('sala do Mundo contínuo', () => {
     rodar(s, 9);
     expect(zonaEm(MUNDO.zonas, eu.x, eu.y)).toBe('eclipse_baluarte');
     const volta = obter(s.estado.objetos.find(o => o.tipo === 'portal_temporario' && o.ref !== ida.ref), 'volta');
+    expect(volta.niveisDestino).toEqual(niveis(REINO.inicio));
     expect(dono.pontas()).toEqual([volta]);
     dono.conexao.fechar();
     dono.conexao.retomar();

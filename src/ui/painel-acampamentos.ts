@@ -8,6 +8,8 @@ import { t } from '../i18n';
 import type { AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import type { ResumoDeAcampamento } from '../mundo/painel-acampamentos';
+import { limitesDasCriaturas, type Reino } from '../mundo/reino';
+import { niveisDoPortal } from './niveis-portal';
 import { duracaoLegivel } from './tempo';
 import { SELOS } from '../mundo/selos';
 import { botao, dialogo, paragrafo, type Dialogo } from './mundo-dialogos';
@@ -17,7 +19,7 @@ const RELEITURA_MS = 2000;
 export interface OpcoesDoPainelDeAcampamentos {
   marcar: (r: ResumoDeAcampamento) => void;
   enviar: (acao: AcaoDoMundo) => void;
-  nomeDaRegiao: (id: string) => string;
+  reino: Reino;
   /** Quantos fragmentos de portal há na mochila agora. */
   fragmentos: () => number;
   /** Quantos a ida custa (`portalTemporario.fragmentosAcampamento`). */
@@ -100,7 +102,8 @@ function editar(b: MinhaBarraca, destino: string, o: OpcoesDoPainelDeAcampamento
 
 function cartao(r: ResumoDeAcampamento, o: OpcoesDoPainelDeAcampamentos, fechar: () => void): HTMLElement {
   const c = el('section', `cartao-acampamento${r.atacado ? ' atacado' : ''}`);
-  c.append(el('h3', 'subtitulo-modal', `${o.nomeDaRegiao(r.regiao)} (${String(r.x)}, ${String(r.y)})`));
+  const regiao = o.reino.regioes.find(local => local.id === r.regiao);
+  c.append(el('h3', 'subtitulo-modal', `${regiao?.nome ?? r.regiao} (${String(r.x)}, ${String(r.y)})`));
   if (r.cor) c.style.borderLeft = '4px solid ' + r.cor;
   c.append(paragrafo([r.nomeParty ?? (r.barraca ? 'Party' : 'Sua conta'), r.criador ?? r.dono?.personagem].filter(Boolean).join(' · ')),
     el('strong', 'tempo-camp', r.protegidoMs ? 'Proteção dos selos · ' + duracaoLegivel(r.protegidoMs) + ' · ' + String(r.selos) + ' na fila' : 'Sem proteção de selos'));
@@ -126,6 +129,7 @@ function cartao(r: ResumoDeAcampamento, o: OpcoesDoPainelDeAcampamentos, fechar:
   if (o.regiaoAqui() === r.regiao) c.append(paragrafo(t('acampamentos.aqui'), 'detalhe-acampamento'));
   c.append(botao('Ir para…', () => {
     const d = dialogo(r.barraca ? 'Acampamento de ' + (r.criador ?? 'amigo') : 'Meu acampamento');
+    if (regiao) d.corpo.append(paragrafo(regiao.nome + ' · ' + niveisDoPortal(limitesDasCriaturas(o.reino, regiao))));
     d.corpo.append(botao('Marcar no mapa', () => { o.marcar(r); d.fechar(); fechar(); }),
       botao('Usar portal · ' + String(o.custo) + ' fragmentos', () => {
         o.enviar({ a:'acampamentos', op:'ir', regiao:r.regiao, ...(r.destino && { destino:r.destino }), ...(r.barraca && { party:true }) });

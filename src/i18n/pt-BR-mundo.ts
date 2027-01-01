@@ -219,6 +219,8 @@ export const textosMundo = {
   'mundo.portal.vazio': 'Você ainda não descobriu outra vila. Explore o reino a pé.',
   'mundo.portal.semResultados': 'Nenhum destino com esse nome.',
   'mundo.portal.ouro': '{nome}: {custo} de ouro',
+  'mundo.portal.niveis': 'Inimigos Nv. {min}–{max}',
+  'mundo.portal.nivel': 'Inimigos Nv. {nivel}',
   'mundo.portal.pergaminho': 'Usar pedra de retorno',
   'mundo.portal.recarga': 'O portal recarrega em {s} s.',
   'mundo.portal.fechar': 'Fechar',

@@ -580,6 +580,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   });
   palco.canvas.addEventListener('contextmenu', (ev) => { ev.preventDefault(); });
   const feedback = ligarFeedback({
+    preferencias: () => aparencia,
     bus,
     nomeHabilidade: (id) => dadosHabilidade(id)?.nome ?? id,
     estado: o.estado,

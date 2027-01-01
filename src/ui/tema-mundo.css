@@ -130,6 +130,7 @@ dialog.modal.mapa-expandido .modal-corpo { gap: .5rem; }
 .modal-mundo .busca-regiao::placeholder { color: var(--texto); opacity: .78; }
 .modal-mundo .busca-regiao:focus-visible { outline: 2px solid var(--destaque); }
 .portal-fragmentos input.busca-regiao { box-sizing: border-box; width: 100%; }
+.portal-fragmentos .campo-mundo select { min-width: 0; max-width: 100%; }
 .portal-fragmentos .modal-corpo > [hidden], .portal-fragmentos .resultados-regiao > [hidden] { display: none; }
 .portal-fragmentos .resultados-regiao { max-height: 52dvh; }
 .portal-fragmentos .resultados-regiao button { white-space: normal; overflow-wrap: anywhere; min-height: 44px; }

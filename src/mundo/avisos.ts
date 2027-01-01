@@ -17,6 +17,7 @@ export interface MarcosDeClasse {
 }
 
 export interface DestinoDePortal {
+  niveis?: readonly [number, number];
   aceitaPedra?: boolean;
   preferida?: boolean;
   vila?: boolean;
