@@ -142,23 +142,23 @@ A segunda coluna descreve o sinal no chão. O Monstruário mostra a regra da té
 
 O Monstruário mostra a percepção base da espécie e o alcance no maior nível visto. A distância soma os passos horizontais e verticais. Depois do nível 20, o alcance mínimo passa a 6 células. A base e o mínimo sobem 1 célula nos níveis 30, 40, 50 e assim por diante até 100. O Tiçãozinho, por exemplo, enxerga a 4 células no nível 20, 9 no nível 50 e 14 no nível 100. A escuridão, a iluminação do alvo, um ninho ou uma batalha próxima podem alterar a detecção.
 
-Cada chefe dimensional a partir do nível 15 e três espécies comuns por dimensão a partir do nível 25 podem preparar a Zona de Controle. Quem desbloqueia a zona ganha metade do alcance base como bônus, arredondado para cima, com um mínimo de 5 células extras. O alcance antes dos efeitos ambientais tem teto de 30.
+Cada chefe dimensional a partir do nível 15 e uma espécie comum por dimensão a partir do nível 25 podem preparar a Zona de Controle. Quem desbloqueia a zona ganha metade do alcance base como bônus, arredondado para cima, com um mínimo de 5 células extras. O alcance antes dos efeitos ambientais tem teto de 30.
 
-O círculo tem raio de 10 células. Durante o aviso de 1 s é possível interromper a conjuração. A duração cresce de 10 a 16 s e a recarga cai de 15 a 10 s até o nível 100. A recarga começa no lançamento. Mesmo com a recarga concluída, o conjurador espera pelo menos 1 s após o fim da zona para preparar outra. Uma dimensão evita sobrepor conjurações próximas. Matar o conjurador desfaz o efeito e as paredes dele imediatamente. Os chefes continuam atacando. O conjurador comum recua dentro da zona e pode usar o Passo de Fenda para escapar até 4 células quando alguém se aproxima.
+O círculo tem raio de 10 células. Durante o aviso de 1 s é possível interromper a conjuração. A duração cresce de 10 a 16 s. A recarga dos comuns cai de 45 s no nível 25 para 30 s no nível 100. A dos chefes cai de 30 s no nível 15 para 20 s no nível 100. A recarga começa no lançamento. Mesmo com a recarga concluída, o conjurador espera pelo menos 1 s após o fim da zona para preparar outra. Desde o aviso até o fim da zona, outro conjurador de qualquer dimensão precisa estar a pelo menos um diâmetro do centro reservado (20 células). As bordas podem se tocar. Matar o conjurador desfaz o efeito e as paredes dele imediatamente. Os chefes continuam atacando. O conjurador comum recua dentro da zona e pode usar o Passo de Fenda para escapar até 4 células quando alguém se aproxima.
 
 Os nativos da dimensão ganham escudo de 5% a 9% da vida máxima, regeneração de 0,6% a 1,08% por segundo e 10% a 18% de dano adicional, conforme o nível do conjurador. Sair e voltar ao mesmo círculo não repõe o escudo. Jogadores com pelo menos 60% de vínculo no elemento da zona ganham os mesmos benefícios e evitam as penalidades. Jogadores, NPCs aliados e neutros sofrem as ameaças. Nas regiões de perigo alto, monstros de outras dimensões também sofrem.
 
-| Dimensão | Espécies comuns conjuradoras | Como reagir |
+| Dimensão | Espécie comum conjuradora | Como reagir |
 | --- | --- | --- |
-| Ignárea | Fagulheiro, Vidraceiro, Fornalheiro | Evite o fogo, que os defensores absorvem. Seis gêiseres se alternam. Cada um dispara a cada 2 s e atinge a origem e o destino do arco. |
-| Hiemália | Quebra-gelo, Silente, Escultor de Geada | Mova-se mesmo com a lentidão de 30%. O gelo perfura a posição de quem ficar 1 s parado. |
-| Fulgúria | Saltafaísca, Bobinadora, Para-raios | Os inimigos andam 30% mais rápido. A cada 2 s, a faixa dourada recebe uma descarga. |
-| Toxívia | Bebedor, Esporeiro, Enxame | Saia para se curar. O veneno causa dano periódico e corta 80% da cura. Se coincidir com o Selo do Ocaso, prevalece o maior corte. |
-| Umbrália | Arqueiro de Osso, Tecelã do Vazio, Faminto | Evite os fantasmas que drenam vida e mana. A maldição reduz o dano causado e a cura recebida em 20%. Efeitos negativos aplicados aos defensores duram 75% menos. |
-| Oníria | Riscador, Espelhante, Marionetista | As espirais têm 2 células de largura. A turquesa acelera em 40% e a rosa desacelera em 40% e causa dano. |
-| Lítia | Colosso de Geodo, Fundeiro, Obelisco Vigia | Evite os blocos marcados no chão. As paredes mudam a cada 2,5 s e lançam quem está sobre elas até 5 células em direção aleatória. |
-| Halônia | Pregador, Penitente, Guardião de Mármore | Atraia os inimigos para longe da cura adicional. Esta zona não causa dano. |
-| Zefíria | Galgo do Vendaval, Velejador, Ciclonista | Quatro corredores de vento se formam a cada ciclo. Seguir as setas acelera em até 40%. Andar contra a corrente causa dano crescente até o empurrão. |
+| Ignárea | Fornalheiro | Evite o fogo, que os defensores absorvem. Seis gêiseres se alternam. Cada um dispara a cada 2 s e atinge a origem e o destino do arco. |
+| Hiemália | Escultor de Geada | Mova-se mesmo com a lentidão de 30%. O gelo perfura a posição de quem ficar 1 s parado. |
+| Fulgúria | Para-raios | Os inimigos andam 30% mais rápido. A cada 2 s, a faixa dourada recebe uma descarga. |
+| Toxívia | Enxame | Saia para se curar. O veneno causa dano periódico e corta 80% da cura. Se coincidir com o Selo do Ocaso, prevalece o maior corte. |
+| Umbrália | Faminto | Evite os fantasmas que drenam vida e mana. A maldição reduz o dano causado e a cura recebida em 20%. Efeitos negativos aplicados aos defensores duram 75% menos. |
+| Oníria | Marionetista | As espirais têm 2 células de largura. A turquesa acelera em 40% e a rosa desacelera em 40% e causa dano. |
+| Lítia | Obelisco Vigia | Evite os blocos marcados no chão. As paredes mudam a cada 2,5 s e lançam quem está sobre elas até 5 células em direção aleatória. |
+| Halônia | Guardião de Mármore | Atraia os inimigos para longe da cura adicional. Esta zona não causa dano. |
+| Zefíria | Ciclonista | Quatro corredores de vento se formam a cada ciclo. Seguir as setas acelera em até 40%. Andar contra a corrente causa dano crescente até o empurrão. |
 
 ## Os nove bruxos de reforço
 

@@ -90,8 +90,8 @@ export function conduzirZona(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   const dimensao = ctx.conteudo.presets.get(e.preset)?.dimensao;
   if (!dimensao) return false;
   const c = e.criatura ??= {};
-  // Evita que uma horda sobreponha a mesma ameaça dezenas de vezes no mesmo espaço.
-  if (s.zonasControle?.some(z => z.dimensao === dimensao && z.fim > t && dist(e, z.x, z.y) < (z.raio * 1.5) ** 2)) {
+  // O aviso já reserva o círculo, inclusive contra outras dimensões. As bordas podem se tocar.
+  if (s.zonasControle?.some(z => z.fim > t && dist(e, z.x, z.y) < (2 * z.raio) ** 2)) {
     c.proximaZona = t + SEGUNDO;
     return false;
   }

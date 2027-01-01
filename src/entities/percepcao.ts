@@ -1,11 +1,10 @@
-import { CONJURADORES } from './criaturas/zona-formas';
+import { vigiaZona } from './criaturas/zona-formas';
 import type { PresetInimigo } from './presets';
 import type { Entidade } from './entidade';
 
 export function percepcao(p: PresetInimigo, nivel: number) {
   const base = p.deteccao;
-  const chefe = p.arquetipo === 'boss';
-  const vigia = !!p.dimensao && (chefe ? nivel >= 15 : nivel >= 25 && CONJURADORES.has(p.id));
+  const vigia = !!p.dimensao && vigiaZona({ nivel, arquetipo: p.arquetipo, preset: p.id });
   const treino = Math.floor(Math.min(80, Math.max(0, nivel - 20)) / 10);
   const minimo = nivel > 20 ? 6 + treino : 0;
   const extra = vigia ? Math.max(5, Math.ceil(base * 0.5)) : 0;

@@ -75,10 +75,26 @@ describe('Percepção de ameaça e Zona de Controle', () => {
     expect(final.dano).toBeGreaterThan(inicial.dano);
     expect(final.escudo).toBeGreaterThan(inicial.escudo);
   });
-  it.each([...ctx.conteudo.dimensoes.keys()])('três espécies elegíveis, níveis, visão e duração em %s', dim => {
+  it('mantém uma espécie por dimensão e multiplica a recarga original em todos os níveis', () => {
+    expect(CONJURADORES.size).toBe(9);
+    for (const chefe of [false, true]) {
+      const minimo = chefe ? 15 : 25;
+      for (let nivel = minimo; nivel <= 100; nivel++) {
+        const anterior = Math.round(15000 - 5000 * ((nivel - minimo) / (100 - minimo)));
+        expect(ritmoZona(nivel, chefe).recarga).toBe(anterior * (chefe ? 2 : 3));
+      }
+    }
+  });
+
+  it.each([...ctx.conteudo.dimensoes.keys()])('uma espécie elegível, níveis, visão e duração em %s', dim => {
     const { grupo, especie } = cena(dim);
-    expect(grupo.comuns.filter(p => CONJURADORES.has(p.id))).toHaveLength(3);
-    for (const p of grupo.comuns) expect(percepcao(p, 50).total).toBeGreaterThan(percepcao(p, 20).total);
+    expect(grupo.comuns.filter(p => CONJURADORES.has(p.id))).toHaveLength(1);
+    for (const p of grupo.comuns) {
+      expect(percepcao(p, 50).total).toBeGreaterThan(percepcao(p, 20).total);
+      if (p.id === especie.id) continue;
+      expect(percepcao(p, 100).extra).toBe(0);
+      expect(notasTaticas(p, 100, true).sinais.join()).not.toContain('Zona de Controle');
+    }
     expect(percepcao(especie, 50).extra).toBeGreaterThanOrEqual(5);
     expect(leituraPercepcao(especie, 50)).toContain(String(percepcao(especie, 50).total));
     for (const chefe of [true, false]) {
@@ -94,11 +110,34 @@ describe('Percepção de ameaça e Zona de Controle', () => {
       expect(b.iniciar()).toBe(true);
       const zona = b.estado.zonasControle?.[0];
       expect(zona).toMatchObject({ raio: 10, inicio: 4 * seg, fim: 14 * seg });
-      expect(b.e.criatura?.proximaZona).toBe(19 * seg);
-      expect(ritmoZona(100, chefe).duracao).toBeGreaterThan(10000);
-      expect(ritmoZona(100, chefe).recarga).toBeLessThan(15000);
+      const recarga = chefe ? 30 : 45;
+      expect(notasTaticas(b.especie, minimo, true).sinais.join()).toContain('recarga de ' + String(recarga) + ' s');
+      const proxima = (4 + recarga) * seg;
+      expect(b.e.criatura?.proximaZona).toBe(proxima);
+      expect(ritmoZona(100, chefe)).toMatchObject({ duracao: 16000, recarga: chefe ? 20000 : 30000 });
       b.passo(14 * seg);
       expect(b.estado.zonasControle).toBeUndefined();
+      b.estado.tick = proxima - 1;
+      expect(b.iniciar()).toBe(false);
+      b.estado.tick++;
+      expect(b.iniciar()).toBe(true);
+    }
+  });
+
+  it.each([false, true])('reserva o diâmetro desde o aviso até o fim, inclusive entre dimensões (chefe %s)', chefe => {
+    for (const dimensao of ['ignarea', 'oniria']) {
+      for (const distancia of [19, 20]) {
+        const { estado, z, e, iniciar } = cena('ignarea', 50, chefe);
+        estado.tick = 3 * seg;
+        const outra = { ...z, dono: 'outro', x: e.x + distancia, dimensao, inicio: 4 * seg };
+        estado.zonasControle = [outra];
+        expect(iniciar()).toBe(distancia === 20);
+        if (distancia === 20) continue;
+        estado.tick = 6 * seg;
+        expect(iniciar()).toBe(false);
+        estado.tick = outra.fim;
+        expect(iniciar()).toBe(true);
+      }
     }
   });
 
