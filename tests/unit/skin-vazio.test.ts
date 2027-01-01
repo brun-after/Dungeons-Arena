@@ -1,4 +1,5 @@
 import { Container } from 'pixi.js';
+import { Bone, Group, Matrix4, Skeleton, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { movimentosDosBotoes, usarMovimento } from '../../src/combat/movimento-classe';
 import { erguer } from '../../src/combat/necromancia';
@@ -10,6 +11,7 @@ import { modeloVivoDe } from '../../src/render/preparar-personagens';
 import { pedidoVivo } from '../../src/render/vivos/pedido-vivo';
 import { CLASSES } from '../../src/render/vivos/classes-vivas';
 import { SKINS_VIVAS } from '../../src/render/vivos/skins-vivas';
+import { CorrentesDoVazio } from '../../src/render/vivos/vazio/correntes';
 import { atlasDe } from '../../src/render/personagens-3d';
 import { cinzasDoPasso, noCaixao, VAZIO, type Cinzas } from '../../src/render/skin-vazio';
 import { contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
@@ -29,6 +31,42 @@ function cena() {
 }
 
 describe('Vazio', () => {
+  it('mantém as duas correntes suspensas ao abaixar as mãos, inclusive com o ator girado', () => {
+    const raiz = new Group();
+    raiz.position.set(12, 0, -10);
+    raiz.rotation.y = 1.8;
+    raiz.scale.set(.8, .9, .8);
+    const ossos = ['l', 'r'].flatMap((lado, indice) => {
+      const mao = new Bone(), cotovelo = new Bone();
+      mao.name = 'hand_' + lado;
+      cotovelo.name = 'lowerarm_' + lado;
+      mao.position.set(indice ? -.3 : .3, indice ? .08 : .7, 0);
+      cotovelo.position.copy(mao.position);
+      cotovelo.position.y += .24;
+      raiz.add(mao, cotovelo);
+      return [mao, cotovelo];
+    });
+    const esqueleto = new Skeleton(ossos);
+    const correntes = new CorrentesDoVazio(raiz, esqueleto);
+    const { malha } = correntes;
+    expect(malha.count).toBe(18);
+    const matriz = new Matrix4(), v = new Vector3();
+    const pos = malha.geometry.getAttribute('position');
+    for (const ms of [0, 190, 380, 570]) {
+      correntes.posar(pedidoVivo('n', 'skin:' + VAZIO, null, null, 'andar', ms, 0, 0));
+      let minimo = Infinity;
+      for (let i=0; i<malha.count; i++) {
+        malha.getMatrixAt(i, matriz);
+        expect(Math.sign(v.setFromMatrixPosition(matriz).x)).toBe(i<9 ? 1 : -1);
+        for (let j=0; j<pos.count; j++) minimo = Math.min(minimo, v.fromBufferAttribute(pos,j).applyMatrix4(matriz).y);
+      }
+      expect(minimo).toBeGreaterThan(.04);
+    }
+    correntes.destruir();
+    expect(malha.parent).toBeNull();
+    esqueleto.dispose();
+  });
+
   it('tem corpo, postura e atlas próprios e deixa as duas mãos livres', () => {
     const skin = SKINS_VIVAS[VAZIO];
     expect(skin?.veste).toBeTypeOf('function');
@@ -58,7 +96,13 @@ describe('Vazio', () => {
     andar(0, 100);
     andar(160, 150);
     expect(m.cinzas?.flocos).toHaveLength(0);
+    expect(m.cinzas?.trevas).toHaveLength(0);
     andar(165, 210);
+    expect(m.cinzas?.flocos.length).toBeGreaterThan(0);
+    expect(m.cinzas?.trevas).toHaveLength(3);
+    expect(m.cinzas?.trevas.every(t => t.x < 165)).toBe(true);
+    andar(165, 420);
+    expect(m.cinzas?.trevas).toHaveLength(0);
     expect(m.cinzas?.flocos.length).toBeGreaterThan(0);
     andar(165, 1200);
     expect(m.cinzas?.flocos).toHaveLength(0);

@@ -32,6 +32,7 @@ import { dividirEsqueletos } from './esqueletos';
 import { clone as clonarComEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 import { posarNaSela } from './sela';
 import { clipesDoBebedor, golpesExtras, noEsqueletoDaBiblioteca, REACOES } from './golpes-extras';
+import { CorrentesDoVazio } from './vazio/correntes';
 import { fundirEmEtapas, malhasDe, type MalhaFundida } from './fundir-pecas';
 import { medirModelo } from './medida-da-pele';
 import { clipesComuns } from './clipes-comuns';
@@ -97,6 +98,7 @@ export interface Ator {
   /** O vento do pano da skin: os uniformes do ator, o estado da mola; `panos` são os materiais clonados com ele. */
   vento: { u: UniformesDeVento; estado: EstadoDoVento } | null;
   panos: THREE.Material[];
+  correntes?: CorrentesDoVazio;
   vagas: number;
 }
 
@@ -576,6 +578,10 @@ export class ElencoVivo {
     }
     if ((deGolpe || preparaMagia) && g) this.inclinar(a, g, PERFIS_DE_GOLPE[nome] ?? PERFIL_PADRAO, preparaMagia || nome.startsWith('Spell'));
     if (deGolpe || base === 'conjurar') tocarTrompa(a.esqueleto,a.raiz,p);
+    if (p.modelo === 'skin:necromante-vazio') {
+      a.correntes ??= new CorrentesDoVazio(a.raiz,a.esqueleto);
+      a.correntes.posar(p);
+    }
   }
 
   /**
@@ -682,6 +688,7 @@ export class ElencoVivo {
 
   /** Solta o ator (a cena, o esqueleto e os panos dele). */
   soltar(a: Ator): void {
+    a.correntes?.destruir();
     a.forja?.destruir();
     a.sinaisRetorta?.destruir();
     a.raiz.removeFromParent();
