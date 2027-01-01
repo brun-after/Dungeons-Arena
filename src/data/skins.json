@@ -9,6 +9,14 @@
       "codigo": "21y8mtw1huv"
     },
     {
+      "id": "necromante-vazio",
+      "classe": "necromante",
+      "classeNome": "Necromante",
+      "nome": "Vazio",
+      "descricao": "Um Bebedor sem rosto nem luz. Cinzas negras caem a cada passo. No Posto dos Mortos fica um caixão e, na névoa, as almas estendem os braços para alcançá-lo.",
+      "codigo": "hbxt1wuenz"
+    },
+    {
       "id": "mago-guia",
       "classe": "mago",
       "classeNome": "Mago",

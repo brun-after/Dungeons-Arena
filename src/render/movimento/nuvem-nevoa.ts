@@ -3,6 +3,7 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import { PONTAS_ELEMENTAIS, type PontaElemental } from '../../progression/vinculo';
 import { texturaDaNevoa } from './textura-nevoa';
+import { AlmasDoVazio } from './almas-do-vazio';
 import { rampa } from './travessia-visual';
 
 type Ponto = { x: number; y: number };
@@ -13,6 +14,7 @@ export interface NuvemNoQuadro {
   membros: Ponto[];
   cor: number;
   entrada?: number;
+  vazio?: boolean;
 }
 
 export interface TrevasNoQuadro {
@@ -60,6 +62,7 @@ export function raioDaNuvem(membros: number, maisLonge: number): number {
 }
 
 export class NuvemDaNevoa {
+  private readonly almas: AlmasDoVazio;
   private readonly fumaca = texturaDaNevoa();
   private readonly camada = new Container<Sprite>({ label: 'nevoa' });
   private usados = 0;
@@ -67,6 +70,7 @@ export class NuvemDaNevoa {
   private readonly ultimo = new Map<string, { x: number; y: number; ms: number; visto: number }>();
 
   constructor(camadaAr: Container) {
+    this.almas = new AlmasDoVazio(camadaAr);
     camadaAr.addChild(this.camada);
   }
 
@@ -106,6 +110,7 @@ export class NuvemDaNevoa {
       }
     }
     for (const n of nuvens) this.nuvem(n, agoraMs, t, simples, grupo);
+    this.almas.fimDoQuadro(agoraMs);
     for (const passagem of travessias) this.travessia(passagem, reduzido);
     for (const [id, u] of this.ultimo) if (u.visto !== agoraMs) this.ultimo.delete(id);
     for (let i = this.usados; i < antes; i++) this.camada.getChildAt(i).visible = false;
@@ -125,6 +130,7 @@ export class NuvemDaNevoa {
     }
     const x = sx / peso, y = sy / peso - ALTURA;
     const entrada = n.entrada ?? 1;
+    if (n.vazio) this.almas.perseguir(n.id, dono, agoraMs, entrada, simples);
     const fase = (n.id.charCodeAt(n.id.length - 1) || 0) * 2.4;
     const f = t * .65 + fase;
     let longe = 0;
@@ -138,18 +144,19 @@ export class NuvemDaNevoa {
     const r = Math.min(grupo ? 72 : 94, raioDaNuvem(n.membros.length, longe)) * (.72 + .28 * entrada);
     const pulso = Math.sin(f);
     if (!grupo) this.desenhar(x, y + ALTURA, 3 * r, .83 * r, 0, 0x09030c, .48 * entrada);
-    this.desenhar(x, y, r * (3.75 + .17 * pulso), 2.45 * r, .12 * Math.cos(f), 0x9553d8, .81 * entrada);
+    this.desenhar(x, y, r * (3.75 + .17 * pulso), 2.45 * r, .12 * Math.cos(f), n.vazio ? 0x514060 : 0x9553d8, .81 * entrada);
     if (!simples) {
       // Volutas nos flancos, em ritmos diferentes: sobem e se misturam ao miolo.
       for (let i = 0; i < (grupo ? 3 : 6); i++) {
         const a = f * .65 + i * 2.4;
         const dx = Math.cos(a) * r * .7, dy = Math.sin(a * 1.7) * r * .38;
-        this.desenhar(x + dx, y + dy, r * 1.56, r * 1.85, a, i % 2 ? 0x9259cb : 0x442764, .76 * entrada);
+        this.desenhar(x + dx, y + dy, r * 1.56, r * 1.85, a, n.vazio ? 0x100c17 : i % 2 ? 0x9259cb : 0x442764, .76 * entrada);
       }
     }
-    this.desenhar(x, y, r * 2.96, r * (1.96 + .12 * pulso), -.17 * pulso, 0x472768, .94 * entrada);
+    this.desenhar(x, y, r * 2.96, r * (1.96 + .12 * pulso), -.17 * pulso, n.vazio ? 0x040207 : 0x472768, .94 * entrada);
     const px = dono.x, py = dono.y - ALTURA - 4 + 2 * pulso;
-    this.desenhar(px, py, 54, 49, -f, 0x291535, entrada);
+    this.desenhar(px, py, 54, 49, -f, n.vazio ? 0x000000 : 0x291535, entrada);
+    if (n.vazio) return;
     const pisca = t && Math.sin(t * .86 + fase) > .993 ? .18 : 1;
     for (let lado = -1; lado <= 1; lado += 2) {
       const olho = px + lado * 4;
@@ -205,6 +212,7 @@ export class NuvemDaNevoa {
   }
 
   limpar(): void {
+    this.almas.fimDoQuadro();
     this.usados = 0;
     for (const s of this.camada.children) s.visible = false;
     this.pedacos.length = 0;
@@ -212,6 +220,7 @@ export class NuvemDaNevoa {
   }
 
   destruir(): void {
+    this.almas.fimDoQuadro();
     this.camada.destroy({ children: true });
     this.fumaca.destroy(true);
   }

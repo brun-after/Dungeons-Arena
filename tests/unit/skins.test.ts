@@ -61,6 +61,9 @@ describe('catálogo de skins', () => {
     expect(skinDoCodigo('MAGO-SOMBRA-RUBRA-4KR7')?.id).toBe('mago-sombra-rubra');
     expect(skinDoCodigo('mago sombra rubra 4kr7')?.classe).toBe('mago');
     expect(skinDoCodigo(CODIGO)?.classe).toBe('necromante');
+    expect(skinDoCodigo('NECRO-VAZIO-7M4K')?.id).toBe('necromante-vazio');
+    expect(skinValida('necromante', 'necromante-vazio')).toBe(true);
+    expect(skinValida('mago', 'necromante-vazio')).toBe(false);
     expect(JSON.stringify(SKINS).toUpperCase()).not.toContain('SOMBRARUBRA4KR7');
     expect(skinDoCodigo('AVENT-MAGICO-6TQ2')?.id).toBe('aventureiro-magico');
     expect(skinDoCodigo('avent magico 6tq2')?.classe).toBe('aventureiro');

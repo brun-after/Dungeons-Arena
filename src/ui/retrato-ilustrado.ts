@@ -7,7 +7,9 @@ import { grauDe, modeloDaArma3d, SEM_GIRO, TOMOS, tomoFechado } from '../render/
 import { ARMA_DE_CLASSE } from '../render/classes-jogaveis';
 import catalogo from '../assets/retratos/armas/catalogo.json';
 import { equipamento3d } from '../render/adornos';
-import { existeArma3d, existeAtlas } from '../render/personagens-3d';
+import { atlasDe, existeArma3d, existeAtlas, urlDoAtlas } from '../render/personagens-3d';
+import { BEBEDOR, usaVazio } from '../render/skin-vazio';
+import { direcaoDoAngulo } from '../render/quadros-personagem';
 import { webglAcelerado } from '../render/vivos/acelerado';
 
 const CLASSES = ['aventureiro', 'guerreiro', 'mago', 'arqueiro', 'necromante'] as const;
@@ -201,7 +203,38 @@ export function palco(sobDemanda: boolean): Promise<import('../render/vivos/palc
   return palcoDosRetratos;
 }
 
+/** As oito vistas do próprio Bebedor, inclusive nos menus sem WebGL. */
+async function retratoVazio(giro: number, canvas = document.createElement('canvas')) {
+  const a = atlasDe(BEBEDOR);
+  const url = await urlDoAtlas(BEBEDOR);
+  const ctx = canvas.getContext('2d');
+  if (!a || !url || !ctx) return null;
+  let imagem = imagens.get(url);
+  if (!imagem) imagens.set(url, imagem = carregar(url));
+  const folha = await imagem;
+  canvas.width = LARGURA + MARGEM * 2;
+  canvas.height = ALTURA;
+  const d = direcaoDoAngulo(Math.PI / 4 - giro);
+  const k = Math.min(canvas.width / (a.quadroL * .72), canvas.height / (a.altura * a.pxCelula * 1.28));
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(folha, 0, d * a.quadroA, a.quadroL, a.quadroA,
+    canvas.width / 2 - a.ancoraX * k, canvas.height * .82 - a.ancoraY * k, a.quadroL*k, a.quadroA*k);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.scale(1, 1.44);
+  const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 270);
+  halo.addColorStop(0, '#9882b4');
+  halo.addColorStop(1, '#79648e00');
+  ctx.fillStyle = halo;
+  ctx.fillRect(-270, -270, 540, 540);
+  return canvas;
+}
+
 export async function retrato3d(modelo: string, eq: AparenciaEquipada | null, giro = -0.42, destino?: HTMLCanvasElement): Promise<HTMLCanvasElement | null> {
+  if (usaVazio(modelo, eq?.skin)) return retratoVazio(giro, destino);
   const p = await palco(!!destino);
   if (!p?.suporta(modelo)) return null;
   const [{ chaveDaSkin }, { pedidoVivo }] = await Promise.all([import('../render/vivos/palco-vivo'), import('../render/vivos/pedido-vivo')]);
