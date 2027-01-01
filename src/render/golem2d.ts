@@ -1,7 +1,7 @@
 import type { Graphics } from 'pixi.js';
 import type { Golem } from '../combat/mago';
 import type { Celula } from '../core/comandos';
-import { corpoOculto, corpoVivo, montarGolem, raiosDoGolem } from './golem';
+import { ALTURA_FANTASMA, corpoOculto, corpoVivo, montarFantasma, montarGolem, raiosDoGolem, type PecaDoGolem } from './golem';
 import { luz } from './selos-mago';
 import { CELULA_PX } from './camera-calculo';
 import { COS_ELEVACAO } from './cena3d/escala';
@@ -51,7 +51,15 @@ export function desenharGolem(g: Graphics, c: Golem, tick: number, t: number, al
   });
   // Vista de três quartos. Os membros da frente avançam na direção da marcha
   // sem achatar a leitura das asas e das faces nos deslocamentos laterais.
-  montarGolem(c,tick,t,reduzido,(forma,color,dx,dy,dz,rx,ry,_rz,a=0,b=0) => {
+  montarGolem(c, tick, t, reduzido, pecas(g, x, y, k, frente, alpha), apenasAdornos);
+}
+
+export function fantasma2d(g: Graphics, x: number, y: number, t: number) {
+  montarFantasma(t, pecas(g, x, y, ALTURA_FANTASMA * CELULA_PX * COS_ELEVACAO, 0, 1));
+}
+
+function pecas(g: Graphics, x: number, y: number, k: number, frente: number, alpha: number): PecaDoGolem {
+  return (forma,color,dx,dy,dz,rx,ry,_rz,a=0,b=0) => {
     const px = x+k*(dx+.78*dz*frente), py = y-k*(dy-.24*dz);
     const ux = rx*k*Math.cos(a), uy = rx*k*Math.sin(a);
     const vx = ry*k*(Math.sin(a)+.78*frente*Math.sin(b)*Math.cos(a));
@@ -84,5 +92,5 @@ export function desenharGolem(g: Graphics, c: Golem, tick: number, t: number, al
       g.poly([...ponto(-1,.48),...ponto(-.42,1),...ponto(.56,.84),...ponto(.4,.39),...ponto(-.5,0)])
         .fill({color:luz,alpha:alpha*(forma === 'aco' ? .68 : .26)});
     }
-  },apenasAdornos);
+  };
 }

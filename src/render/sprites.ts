@@ -275,6 +275,8 @@ export class CamadaEntidades {
     const reduzido = this.o.reduzido();
     const runas = this.o.runaDaClasse?.() ?? true;
     const coresRunas = runas ? coresDasRunas(estado.entidades) : null;
+    const zonas = estado.zonasControle?.length ? new Map<string, string>() : null;
+    if (zonas) for (const z of estado.zonasControle ?? []) if (z.fim > estado.tick) zonas.set(z.dono, z.dimensao);
     this.inspecao.iniciar(this.o.iconeMonstruario?.() ?? false);
     for (const original of corposEmCena(estado, this.marcadores, this.o.desconexoes, agoraMs)) {
       if (original.invocacao?.golem) continue; // O encanto já desenha o corpo e a aura.
@@ -430,7 +432,8 @@ export class CamadaEntidades {
       }
       if (aVista) desenharBarras(larguraDaBarra(m), m, e, tickVisual, e.id === this.o.idLocal, anelVida === null);
       if (corpoVisivel) this.inspecao.registrar(estado, ctx, local, m, e, larguraDaBarra(m), RAIO * m.escala);
-      if (m.runa) this.desenharRunaDe(m, e, coresRunas?.get(e.id) ?? null); atualizarMarcaDoChefe(m.sobre, m.topo, m.achatamento, m.escala, e, ctx, agoraMs, reduzido); // D-211 o destaque do chefe
+      if (m.runa) this.desenharRunaDe(m, e, coresRunas?.get(e.id) ?? null);
+      atualizarMarcaDoChefe(m.sobre, m.topo, m.achatamento, m.escala, e, ctx, agoraMs, reduzido, zonas?.get(e.id));
     }
 
     this.o.guia?.fimDoQuadro(vistos);

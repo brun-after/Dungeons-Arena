@@ -37,9 +37,15 @@ interface Pose {
   golpe: number;
 }
 
+// O eco de Umbrália conserva o olho e a névoa do golem, sem braços nem lâminas.
+export const ALTURA_FANTASMA = 1.12;
+export function montarFantasma(t: number, p: PecaDoGolem) {
+  sombrio({ p, t, flutua: 0, passo: 0, golpe: 0 }, true);
+}
+
 // Aparição de um olho só. Duas lâminas crescem da névoa e se fecham em
 // tesoura à frente do olho. O dorso ondula e a extremidade da cauda vem depois.
-function sombrio({ p, t, passo, golpe }: Pose) {
+function sombrio({ p, t, passo, golpe }: Pose, fantasma = false) {
   const y = .669+.028*Math.sin(3*t)+.021*passo-.07*golpe;
   const z = .056+.029*Math.cos(3*t)+.18*golpe;
   const deriva = .034*Math.sin(2.34*t)+.036*passo;
@@ -50,7 +56,7 @@ function sombrio({ p, t, passo, golpe }: Pose) {
     const r = .137*(1-.82*u);
     const lateral = deriva*(1-u)+(.046+.123*u)*Math.sin(a)*u;
     const h = .093+(y-.15)*(1-u)**2+.052*u*Math.sin(a+.8);
-    const d = -.08-.786*u**2-.14*u*passo;
+    const d = -.08-(fantasma ? .32 : .786)*u**2-.14*u*passo;
     p('vulto',i%3 ? sombra : penumbra,lateral,h,d,r,r*1.32,r*1.35,.25*Math.sin(a));
     if (i%2) p('vulto',0x4b1b79,lateral+r*Math.cos(a),h+.042,d-.045,r*.47,r*.78,r*.48);
   }
@@ -65,7 +71,7 @@ function sombrio({ p, t, passo, golpe }: Pose) {
     p('luz',cor,(x+X)/2,(h+H)/2,(d+D)/2,largura,comprimento*Math.hypot(dx,dy,dz),espessura,
       Math.atan2(dx,Math.hypot(dy,dz)),Math.atan2(dz,dy));
   };
-  for (const s of lados) {
+  if (!fantasma) for (const s of lados) {
     const ondula = .036*Math.sin(3.4*t+s)+.039*s*passo;
     const fecha = s > 0 ? golpe : golpe*golpe;
     const cotovelo = deriva+s*(.382-.117*fecha);

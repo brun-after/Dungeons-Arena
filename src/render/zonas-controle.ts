@@ -2,12 +2,14 @@ import { Graphics, type Container } from 'pixi.js';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
 import { ANTECIPACAO, CICLO, desenhoZona, fantasma, TERRA, VENTO, VOO, type ZonaControle } from '../entities/criaturas/zona-formas';
+import { descargas } from './descargas-zona';
+import { fantasma2d } from './golem2d';
 import { CELULA_PX as PX } from './camera-calculo';
 import { centroNoChao, type Projecao } from './projecao';
 
 const CORES: Record<string, number> = {
-  ignarea: 0xff742d, hiemalia: 0x86ddff, fulguria: 0xffdb5e, litia: 0xe2ae79, halonia: 0xffec9b,
-  oniria: 0xfa83cb, putrevia: 0xb2e356, umbralia: 0xb882f0, zefiria: 0x76eddb,
+  ignarea: 0xff742d, hiemalia: 0x86ddff, fulguria: 0xf7dc6f, litia: 0xe2ae79, halonia: 0xffec9b,
+  oniria: 0xd980fa, putrevia: 0xb2e356, umbralia: 0xb882f0, zefiria: 0x76eddb,
 };
 const VOLTA = 2 * Math.PI;
 const SEG = ticksDe(1000);
@@ -15,7 +17,7 @@ const ponto = (p: Projecao, a: { x: number; y: number }) => centroNoChao(p, a.x,
 
 function faixa(g: Graphics, proj: Projecao, pontos: { x: number; y: number }[], cor: number) {
   const pts = pontos.map(a => ponto(proj, a));
-  for (const [width, alpha] of [[2 * PX, 0.26], [3, 0.85]] as const) {
+  for (const [width, alpha] of [[2 * PX, 0.48], [4, 0.85]] as const) {
     for (const [k, p] of pts.entries()) {
       if (k) g.lineTo(p.x, p.y);
       else g.moveTo(p.x, p.y);
@@ -36,6 +38,7 @@ function gravar(g: Graphics, z: ZonaControle, proj: Projecao, cor: number) {
   g.closePath().fill({ color: cor, alpha: 0.085 }).stroke({ color: cor, width: 4, alpha: 0.9 });
   g.circle(x, y, raio - 10).stroke({ color: cor, width: 1.5, alpha: 0.55 });
   for (let i = 0; i < 24; i++) {
+    if ((z.dimensao === 'ignarea' || z.dimensao === 'fulguria' || z.dimensao === 'oniria') && i % 6) continue;
     const a = VOLTA * i / 24;
     const dx = Math.cos(a), dy = Math.sin(a);
     const u = x + (raio - 10) * dx, v = y + (raio - 10) * dy;
@@ -44,14 +47,12 @@ function gravar(g: Graphics, z: ZonaControle, proj: Projecao, cor: number) {
   }
   const mapa = desenhoZona(z);
   if (z.dimensao === 'oniria') {
-    for (const [i, pontos] of mapa.trilhas.entries()) faixa(g, proj, pontos, i ? 0xff538d : 0x61fadc);
+    for (const [i, pontos] of mapa.trilhas.entries()) faixa(g, proj, pontos, i ? 0x631488 : 0xd980fa);
   }
   if (z.dimensao === 'ignarea') for (const j of mapa.jatos) {
-    for (const a of [j.a, j.b]) {
-      const p = ponto(proj, a);
-      g.circle(p.x, p.y, 21).fill({ color: 0x23141c, alpha: 0.86 }).stroke({ color: 0xff7624, width: 4 });
-      g.circle(p.x, p.y, 12).stroke({ color: 0xffcc66, width: 2 });
-    }
+    const a = ponto(proj, j.a), b = ponto(proj, j.b);
+    g.circle(a.x, a.y, 16).fill({ color: 0x23141c, alpha: .8 }).stroke({ color: 0xff832c, width: 3 });
+    g.circle(b.x, b.y, 8).fill({ color: 0xff9447, alpha: .46 });
   }
   if (z.dimensao === 'fulguria') {
     for (const r of [3.5, 6.5]) g.circle(x, y, r * PX).stroke({ color: cor, width: 3, alpha: 0.7 });
@@ -80,7 +81,7 @@ function gravar(g: Graphics, z: ZonaControle, proj: Projecao, cor: number) {
   }
 }
 
-function animar(g: Graphics, z: ZonaControle, t: number, proj: Projecao, cor: number) {
+function animar(g: Graphics, z: ZonaControle, t: number, proj: Projecao, cor: number, simples: boolean) {
   const { x, y } = ponto(proj, z);
   if (t < 0) {
     g.circle(x, y, z.raio * PX * Math.max(0, 1 + t / ANTECIPACAO)).stroke({ color: cor, width: 6, alpha: 0.85 });
@@ -118,23 +119,34 @@ function animar(g: Graphics, z: ZonaControle, t: number, proj: Projecao, cor: nu
         }
       }
       break;
+    case 'oniria': {
+      const iris = PX * (.49 + .095 * Math.cos(t * .047));
+      g.circle(x, y, iris).fill({ color: 0xefafff, alpha: .68 });
+      for (const [i, tr] of desenhoZona(z).trilhas.entries()) {
+        const u = Math.floor(t / 3) % tr.length;
+        const p = tr[i ? tr.length - 1 - u : u];
+        if (!p) continue;
+        const a = ponto(proj, p);
+        g.circle(a.x, a.y, 9).fill({ color: i ? 0x2e0c44 : 0xf1b2ff, alpha: .86 });
+      }
+      break;
+    }
     case 'fulguria': {
       const f = (t % CICLO) / CICLO;
-      g.circle(x, y, 5 * PX).stroke({ color: cor, width: 3 * PX, alpha: f < 0.08 ? 0.53 : f ** 4 * 0.42 });
-      for (let k = 0; k < 6; k++) {
-        const a = k * VOLTA / 6 + f;
-        const u = x + Math.cos(a) * 5 * PX, v = y + Math.sin(a) * 5 * PX;
-        g.poly([u + 9, v - 22, u - 12, v + 2, u, v + 2, u - 7, v + 22, u + 13, v - 3, u + 3, v - 3]).fill(0xffe985);
-      }
+      g.circle(x, y, 5 * PX).stroke({ color: cor, width: 3 * PX, alpha: t >= CICLO && f < .08 ? .24 : .035 + .16 * f ** 4 });
+      descargas(z, t, simples, (a, b, largura, alfa) => {
+        const p = ponto(proj, a), q = ponto(proj, b);
+        const u = p.y - a.h * PX * .48, v = q.y - b.h * PX * .48;
+        g.moveTo(p.x, u).lineTo(q.x, v).stroke({ color: cor, alpha: .28 * alfa, width: largura * PX * 3, cap: 'round' });
+        g.moveTo(p.x, u).lineTo(q.x, v).stroke({ color: 0xffdf18, alpha: alfa, width: largura * PX, cap: 'round' });
+      });
       break;
     }
     case 'umbralia':
       for (let i = 0; i < 3; i++) {
         const p = ponto(proj, fantasma(z, t, i)), u = p.x, v = p.y;
         g.circle(u, v, 1.5 * PX).fill({ color: cor, alpha: 0.13 }).stroke({ color: cor, width: 1.8 });
-        g.beginPath().arc(u, v, 24, Math.PI, VOLTA).lineTo(u + 24, v + 29).lineTo(u + 9, v + 18)
-          .lineTo(u, v + 31).lineTo(u - 14, v + 21).lineTo(u - 24, v + 30).closePath().fill({ color: 0xb89ce7, alpha: 0.91 });
-        for (const dx of [-9, 9]) g.ellipse(u + dx, v - 2, 4, 8).fill(0x271640);
+        fantasma2d(g, u, v, t / SEG + i);
       }
       break;
     case 'litia':
@@ -187,7 +199,7 @@ export class ZonasVisuais {
       const t = s.tick - z.inicio;
       c.base.alpha = t < 0 ? 0.55 : Math.min(1, 0.4 + (z.fim - s.tick) / SEG);
       const g = c.pulso.clear();
-      animar(g, z, t, proj, cor);
+      animar(g, z, t, proj, cor, simples);
       const dono = buscarEntidade(s, z.dono);
       if (dono) {
         const a = centroNoChao(proj, dono.px, dono.py);

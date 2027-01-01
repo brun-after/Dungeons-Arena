@@ -35,6 +35,7 @@ import { Portais3d } from './portais3d';
 import { Vivos3d } from './vivos3d';
 import { Placas3d } from './placas3d';
 import { areasDosCampos, ChaosElementais3d, type AreaNoChao3d } from './chao-elemental3d';
+import { Zonas3d } from './zonas3d';
 import type { Solo } from '../../combat/solos';
 import type { MateriaDoChao } from '../chao-elemental';
 import { ehFungo } from '../bestiario-chao';
@@ -137,6 +138,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const voos = new Voos3d(palco.cena, altura, o.ctx, { ...corpo, pes: id => vivos.pes(id) ?? placas.pes(id) }, destrocos);
   // 14/12/2026 (D-226): o chão tomado pelos elementos (campos táticos e o chão amaldiçoado) no mundo, não no Pixi.
   const chaos = new ChaosElementais3d(palco.cena, altura);
+  const zonas = new Zonas3d(palco.cena, altura);
   const encantos = new Encantos3d(palco.cena,altura,chaos,id => vivos.costasDoGolem(id));
   const vis = o.balance.visual.luz;
   const regioes = criarRegioes3d(palco.cena, { fontesOcultas: o.fontesOcultas, balance: o.balance, escalaSolo: o.escalaSolo, sombras: o.sombras, raioTocha: vis.raioTocha * 1.4, quebraveis: o.quebraveis }, o.regioes);
@@ -225,6 +227,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       }
       const areas = areasDoChao(q.estado.camposTaticos ?? [], q.estado.tick, q.estado.solos ?? [], o.materiaDoSolo);
       encantos.quadro(q.estado, vista, o.reduzido?.() ?? false, areas);
+      zonas.quadro(q.estado, vista, o.reduzido?.() ?? false, areas);
       chaos.quadro(areas, q.agoraMs, q.escuro.nivel);
       guerreiro.quadro(q.estado, q.agoraMs, vista, o.reduzido?.() ?? false, q.escuro.nivel);
       voos.quadro(q.estado, q.agoraMs, vista, o.reduzido?.() ?? false, q.escuro.nivel);
@@ -263,6 +266,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       portais.destruir();
       vivos.destruir();
       placas.destruir();
+      zonas.destruir();
       chaos.destruir();
       luz.destruir();
       palco.cena.remove(frente, frente.target);

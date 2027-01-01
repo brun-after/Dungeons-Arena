@@ -155,7 +155,7 @@ Os nativos da dimensão ganham escudo de 5% a 9% da vida máxima, regeneração 
 | Fulgúria | Para-raios | Os inimigos andam 30% mais rápido. A cada 2 s, a faixa dourada recebe uma descarga. |
 | Toxívia | Enxame | Saia para se curar. O veneno causa dano periódico e corta 80% da cura. Se coincidir com o Selo do Ocaso, prevalece o maior corte. |
 | Umbrália | Faminto | Evite os fantasmas que drenam vida e mana. A maldição reduz o dano causado e a cura recebida em 20%. Efeitos negativos aplicados aos defensores duram 75% menos. |
-| Oníria | Marionetista | As espirais têm 2 células de largura. A turquesa acelera em 40% e a rosa desacelera em 40% e causa dano. |
+| Oníria | Marionetista | As espirais têm 2 células de largura. A lilás clara acelera em 40% e a violeta escura desacelera em 40% e causa dano. |
 | Lítia | Obelisco Vigia | Evite os blocos marcados no chão. As paredes mudam a cada 2,5 s e lançam quem está sobre elas até 5 células em direção aleatória. |
 | Halônia | Guardião de Mármore | Atraia os inimigos para longe da cura adicional. Esta zona não causa dano. |
 | Zefíria | Ciclonista | Quatro corredores de vento se formam a cada ciclo. Seguir as setas acelera em até 40%. Andar contra a corrente causa dano crescente até o empurrão. |
