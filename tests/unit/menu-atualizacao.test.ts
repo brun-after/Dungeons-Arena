@@ -125,12 +125,12 @@ it('ignora a prévia antiga e mostra downloads pequenos ou já disponíveis no a
   const aviso = criarAvisoDeAtualizacao({ versao: 42, urlApk: '' });
   await vi.waitFor(() => { expect(plugin.estimar).toHaveBeenCalledWith({ versao: 42 }); });
   aviso.oferecer({ versao: 43, urlApk: '' });
-  await vi.waitFor(() => { expect(textos[0].textContent).toContain('Download de 125 KB'); });
+  await vi.waitFor(() => { expect(textos[0]?.textContent).toContain('Download de 125 KB'); });
   concluir({ bytesRede: 5000000 });
   await new Promise(resolve => setTimeout(resolve, 0));
-  expect(textos[0].textContent).toContain('1.0.43 disponível · Download de 125 KB');
+  expect(textos[0]?.textContent).toContain('1.0.43 disponível · Download de 125 KB');
   aviso.oferecer({ versao: 44, urlApk: '' });
-  await vi.waitFor(() => { expect(textos[0].textContent).toContain('Sem download adicional'); });
+  await vi.waitFor(() => { expect(textos[0]?.textContent).toContain('Sem download adicional'); });
 });
 
 it('preserva a versão conhecida ao reabrir o instalador mesmo sem conexão', async () => {
@@ -180,7 +180,7 @@ it.each([['ESPACO', 'Libere espaço'], ['ASSINATURA', 'assinatura'], ['INCOMPATI
   plugin.atualizar.mockRejectedValueOnce(Object.assign(new Error(), { code }));
   plugin.estimar.mockRejectedValueOnce(new Error('sem índice'));
   criarAvisoDeAtualizacao({ versao: 1068, urlApk: '' });
-  expect(textos[0].textContent).toBe('Versão 1.0.1068 disponível');
+  expect(textos[0]?.textContent).toBe('Versão 1.0.1068 disponível');
   const botao = await vi.waitUntil(() => botoes.find(e => e.textContent === 'Atualizar'));
   botao.dispatchEvent(new Event('click'));
   await vi.waitFor(() => { expect(botao.disabled).toBe(false); });
