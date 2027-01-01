@@ -4,11 +4,14 @@
 
 import { t, type ChaveTexto } from '../i18n';
 import { ACOES_DO_TECLADO, ACOES_OBRIGATORIAS, definirTecla, normalizarCodigo, TECLAS_PADRAO, teclaPermitida, type AcaoTeclado, type MapaTeclas } from '../input/atalhos';
-import { nomeDaTecla } from './nome-tecla';
+import { nomeDaTecla, reconhecerTeclado } from './nome-tecla';
 
 export interface OpcoesSecaoTeclas {
   atual: () => Readonly<MapaTeclas>;
   mudar: (mapa: MapaTeclas) => void;
+  /** Um painel parcial só pode trocar teclas entre as ações que exibe. */
+  acoes?: readonly AcaoTeclado[];
+  dica?: string;
 }
 
 const nomeDaAcao = (acao: AcaoTeclado): string => t(`acaoTecla.${acao}` as ChaveTexto);
@@ -17,7 +20,7 @@ const nomeDaAcao = (acao: AcaoTeclado): string => t(`acaoTecla.${acao}` as Chave
 export function linhasDasTeclas(o: OpcoesSecaoTeclas): HTMLElement[] {
   const dica = document.createElement('p');
   dica.className = 'dica-config';
-  dica.textContent = t('config.atalhosDica');
+  dica.textContent = o.dica ?? t('config.atalhosDica');
   const aviso = document.createElement('p');
   aviso.className = 'dica-config aviso-teclas';
   aviso.setAttribute('role', 'status');
@@ -50,6 +53,10 @@ export function linhasDasTeclas(o: OpcoesSecaoTeclas): HTMLElement[] {
     const depois = definirTecla(antes, acao, codigo);
     const tecla = codigo === null ? null : normalizarCodigo(codigo);
     const outra = tecla === null ? undefined : ACOES_DO_TECLADO.find((a) => a !== acao && antes[a] === tecla);
+    if (tecla && outra && !botoes.has(outra)) {
+      avisar(t('config.atalhosOcupada', { tecla: nomeDaTecla(tecla) }));
+      return;
+    }
     if (outra && depois[outra] === antes[outra]) {
       // A troca não aconteceu (a outra é obrigatória e esta não tinha tecla para dar).
       avisar(t('config.atalhosObrigatoria', { acao: nomeDaAcao(outra) }));
@@ -102,6 +109,7 @@ export function linhasDasTeclas(o: OpcoesSecaoTeclas): HTMLElement[] {
         return;
       }
       parar();
+      reconhecerTeclado(ev);
       aplicar(acao, ev.code);
       pintar();
     };
@@ -109,12 +117,13 @@ export function linhasDasTeclas(o: OpcoesSecaoTeclas): HTMLElement[] {
     const aoClicar = (ev: PointerEvent) => {
       if (ev.target !== botoes.get(acao)) parar();
     };
-    document.addEventListener('keydown', aoTecla, true);
+    // Antes dos atalhos da mochila, que escutam na captura do document.
+    window.addEventListener('keydown', aoTecla, true);
     document.addEventListener('pointerdown', aoClicar, true);
     esperando = {
       acao,
       parar: () => {
-        document.removeEventListener('keydown', aoTecla, true);
+        window.removeEventListener('keydown', aoTecla, true);
         document.removeEventListener('pointerdown', aoClicar, true);
       },
     };
@@ -122,14 +131,14 @@ export function linhasDasTeclas(o: OpcoesSecaoTeclas): HTMLElement[] {
     pintar();
   };
 
-  const linhas = ACOES_DO_TECLADO.map((acao) => {
+  const linhas = (o.acoes ?? ACOES_DO_TECLADO).map((acao) => {
     const linha = document.createElement('div');
     linha.className = 'linha-config linha-tecla';
     const rotulo = document.createElement('span');
     rotulo.textContent = nomeDaAcao(acao);
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'botao-config botao-tecla';
+    b.className = o.acoes ? 'botao-cabecalho botao-tecla' : 'botao-config botao-tecla';
     b.dataset.config = `tecla-${acao}`;
     b.addEventListener('click', () => {
       if (esperando?.acao === acao) parar();
@@ -140,6 +149,8 @@ export function linhasDasTeclas(o: OpcoesSecaoTeclas): HTMLElement[] {
     return linha;
   });
 
+  pintar();
+  if (o.acoes) return [dica, ...linhas, aviso];
   const restaurar = document.createElement('button');
   restaurar.type = 'button';
   restaurar.className = 'botao-config';
@@ -152,6 +163,5 @@ export function linhasDasTeclas(o: OpcoesSecaoTeclas): HTMLElement[] {
     pintar();
   });
 
-  pintar();
   return [dica, ...linhas, aviso, restaurar];
 }

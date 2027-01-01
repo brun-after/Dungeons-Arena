@@ -5,7 +5,7 @@
 // 19/11/2026 (D-187): as outras teclas vêm do mapa das Configurações (input/atalhos.ts); só os direcionais são fixos.
 
 import { PARADO, type Rumo } from './direcao';
-import { acaoDaTecla, indiceDoAtalhoDaAcao, normalizarCodigo, TECLAS_PADRAO, type AcaoTeclado, type MapaTeclas } from './atalhos';
+import { acaoDaTecla, indiceDoAtalhoDaAcao, normalizarCodigo, TECLAS_PADRAO, type AcaoTeclado, type MapaTeclas, type OrdemDaHorda } from './atalhos';
 import { ehTeclaDeMovimento, rumoDasTeclas, teclaDeInteragir, type TeclasMovimento } from './teclas';
 
 export interface OpcoesTeclado {
@@ -39,6 +39,7 @@ export interface OpcoesTeclado {
   /** Abre a Horda do Necromante ou dispensa as invocações das demais classes. */
   aoDispensar?: () => void;
   aoComandarHorda?: () => undefined | ((cancelar?: boolean) => void);
+  aoOrdemHorda?: (ordem: OrdemDaHorda) => void;
   /** D-172: o movimento do botão (0 o principal; 1 e 2 os outros), no rumo das teclas. */
   aoMovimento?: (rumo: Rumo, botao: number) => undefined | (() => void);
   /** Com um modal aberto, as teclas não chegam ao jogo (marco 6). */
@@ -92,6 +93,7 @@ export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
     if (soltar) aoSoltarAtalho.set(codigo, soltar);
   });
   const trocar = (sentido: 1 | -1) => opcoes.aoTrocarAlvo && (() => { opcoes.aoTrocarAlvo?.(sentido); });
+  const ordenar = (ordem: OrdemDaHorda) => opcoes.aoOrdemHorda && (() => { opcoes.aoOrdemHorda?.(ordem); });
   const funcoes: Partial<Record<AcaoTeclado, ((codigo: string) => void) | undefined>> = {
     movimento1: mover(0),
     movimento2: mover(1),
@@ -107,6 +109,9 @@ export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
     mochila: opcoes.aoMochila,
     pocoes: opcoes.aoPocoes,
     dispensar: opcoes.aoDispensar,
+    possuirHorda: ordenar('possuirHorda'),
+    trocarCorpo: ordenar('trocarCorpo'),
+    alternarFormacao: ordenar('alternarFormacao'),
     comandarHorda: opcoes.aoComandarHorda && ((codigo) => {
       const soltar = opcoes.aoComandarHorda?.();
       if (soltar) aoSoltarAtalho.set(codigo, soltar);

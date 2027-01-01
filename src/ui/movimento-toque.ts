@@ -27,6 +27,7 @@ import { alcanceNoNivel, distanciasDoAcelerar, movimentosDosBotoes, parametros, 
 import { acaoDoPosto } from '../combat/posto-dos-mortos';
 import type { Entidade } from '../entities/entidade';
 import { t } from '../i18n';
+import { ORDENS_DA_HORDA, type OrdemDaHorda } from '../input/atalhos';
 import { comandoDoMovimento, PARADO, rumoMudou, type Rumo } from '../input/direcao';
 import { botaoDaEscolha, botaoDaPosturaAcesa } from './botao-postura';
 import { gravura } from './gravuras/icone';
@@ -56,6 +57,7 @@ export interface MovimentoToque {
   doTeclado: (rumo: Rumo, botao: number) => undefined | (() => void);
   soltarCorda: () => void;
   cancelarHorda: () => boolean;
+  ordemDireta: (ordem: OrdemDaHorda) => void;
   /** O rumo do joystick (o toque nos botões usa o último). */
   rumo: (r: Rumo) => void;
   /** Toque no mapa: com uma mira armada, escolhe o ponto e devolve true (o toque não anda). */
@@ -132,11 +134,27 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       atualizar();
       return true;
     }
+    if (!escolha && !eu.posseId && i === 2) {
+      cancelarHorda();
+      o.emitir({ t: 'movimentoClasse', botao: 2 });
+    } else {
+      const ordem = ORDENS_DA_HORDA[i];
+      if (ordem) ordemDireta(ordem);
+    }
+    return true;
+  }
+
+  function ordemDireta(ordem: OrdemDaHorda) {
+    const eu = o.jogador();
+    if (!eu || !mestre(eu) || eu.morto) return;
+    armar(null);
     cancelarHorda();
-    if (i === 2) {
-      if (escolha || eu.posseId) o.emitir({ t: 'formacaoHorda', modo: 'alternar' });
-      else o.emitir({ t: 'movimentoClasse', botao: 2 });
-    } else if (i === 1) {
+    if (ordem === 'alternarFormacao') {
+      o.emitir({ t: 'formacaoHorda', modo: 'alternar' });
+    } else if (eu.posseId) {
+      // Na posse, o botão 0 da simulação alterna de servo em vez de trocar de lugar.
+      o.avisar('Volte ao corpo antes de usar esta ordem.');
+    } else if (ordem === 'trocarCorpo') {
       o.emitir({ t: 'movimentoClasse', botao: 0 });
     } else {
       const estado = o.estado();
@@ -145,7 +163,6 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       if (servo && podePossuir(estado, eu, servo)) o.emitir({ t: 'possuir', alvo: servo.id });
       else o.avisar('Nenhuma invocação disponível para possuir nesse alcance.');
     }
-    return true;
   }
   const usar = (i: number, alvo?: Celula, direcao = rumo) => {
     const base = comandoDoMovimento(direcao);
@@ -427,7 +444,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
   };
 
   return {
-    botoes: caixa, atualizar, soltarCorda, cancelarHorda,
+    botoes: caixa, atualizar, soltarCorda, cancelarHorda, ordemDireta,
     alcanceDoBotao: botao => {
       const i = botoes.findIndex(b => b.botao === botao);
       const eu = o.jogador();

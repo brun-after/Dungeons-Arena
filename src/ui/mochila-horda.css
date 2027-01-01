@@ -17,6 +17,21 @@
 .resumo-horda .icone { width: 1.25em; height: 1.25em; color: var(--ouro-claro) }
 .limite-horda { margin-right: auto; color: var(--ouro-claro); font-variant-numeric: tabular-nums }
 .dica-horda, .vazio-horda { margin: 12px 0 16px; color: #cbdcda }
+.atalhos-horda {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 8px;
+  padding: 12px;
+  background: var(--painel);
+  border: 1px solid var(--borda-menu);
+  border-radius: 10px;
+}
+.atalhos-horda :is(h4, p) { grid-column: 1/-1; margin: 0 }
+.atalhos-horda .linha-tecla { display: grid; grid-template-columns: 1fr; justify-content: stretch; gap: 4px; text-align: center; min-width: 0 }
+.atalhos-horda .botao-tecla { min-height: 44px; overflow-wrap: anywhere }
+.atalhos-horda .botao-tecla[data-esperando=true] { outline: 2px solid var(--menta) }
+.atalhos-horda .aviso-teclas { color: var(--ouro-claro) }
+.atalhos-horda .aviso-teclas:empty { display: none }
 .lista-horda { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0 }
 @media(min-width: 1100px) {
   .lista-horda:has(> li:nth-child(5)) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
