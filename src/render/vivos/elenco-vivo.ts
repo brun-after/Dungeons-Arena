@@ -5,6 +5,8 @@
 
 import { posarNaBorda } from './pose-relevo';
 import { vestirGolem } from './golem-vivo';
+import { KINGMACHINA } from './kingmachina';
+import { posarArtifice, Propulsores } from './propulsores-artifice';
 import { posarDeslize } from './pose-deslize';
 import { ajustarPecaDruida, prepararDruidaHumano } from './druida/humano';
 import { ajustarClipe } from './druida/ossos';
@@ -99,6 +101,7 @@ export interface Ator {
   /** O vento do pano da skin: os uniformes do ator, o estado da mola; `panos` são os materiais clonados com ele. */
   vento: { u: UniformesDeVento; estado: EstadoDoVento } | null;
   panos: THREE.Material[];
+  propulsores?: Propulsores;
   correntes?: CorrentesDoVazio;
   vagas: number;
 }
@@ -666,10 +669,17 @@ export class ElencoVivo {
   atualizar(a: Ator, p: PedidoVivo, origem: THREE.Vector3): void {
     this.vestir(a, p);
     this.posar(a, p);
+    const motor = p.propulsao;
+    if (motor) {
+      const rei = p.modelo === 'skin:' + KINGMACHINA;
+      posarArtifice(a.esqueleto, motor, rei, peloGolpe(p.estado) || p.estado.endsWith('onjurar') || !!p.manejo);
+      if (motor.tipo === 'jetpack') a.propulsores ??= new Propulsores(a.raiz, a.esqueleto, rei);
+    }
+    a.propulsores?.atualizar(motor);
     CLASSES[p.modelo]?.aoPosar?.(a.raiz, p, performance.now());
     if (a.vento) avancarVento(a.vento.estado, a.vento.u, p.estado.startsWith('andar') || p.estado === 'correr' || p.estado === 'voar', p.angulo, performance.now());
     const giro = p.estado === 'golpeGiro' ? 2 * Math.PI * p.fracao : 0;
-    a.raiz.rotation.y = Math.atan2(Math.cos(p.angulo), Math.sin(p.angulo)) + giro;
+    a.raiz.rotation.y = Math.atan2(Math.cos(p.angulo), Math.sin(p.angulo)) + giro + (motor?.tipo === 'vortice' ? motor.giro : 0);
     // 22/11/2026: quem voa se inclina para a frente conforme ganha velocidade (o ritmo suavizado do vento)
     if (CLASSES[p.modelo]?.voo && a.vento) { a.raiz.rotation.order = 'YXZ'; a.raiz.rotation.x = 0.3 * Math.max(0, Math.min(1, a.vento.estado.ritmo)); }
     a.raiz.position.copy(origem);
@@ -688,6 +698,7 @@ export class ElencoVivo {
 
   /** Solta o ator (a cena, o esqueleto e os panos dele). */
   soltar(a: Ator): void {
+    a.propulsores?.destruir();
     a.correntes?.destruir();
     a.forja?.destruir();
     a.sinaisRetorta?.destruir();

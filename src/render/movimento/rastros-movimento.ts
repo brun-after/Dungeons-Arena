@@ -27,6 +27,10 @@ import type { Entidade, PontoVisual } from '../../entities/entidade';
 import type { PontaElemental } from '../../progression/vinculo';
 import { centroDaCelula, centroNoChao, type Projecao } from '../projecao';
 import { anelDePoeira, baseDoTotem, circuloAcelerar, COR_ARCANA, linhaDeAlcance, marcaDoPosto, rachaduras, sigilo } from './chao-movimento';
+import { KINGMACHINA } from '../vivos/kingmachina';
+import { chaveDaSkin } from '../vivos/classes-vivas';
+import { desenharVortice, jatosPlanos } from './vortice-artifice';
+import { propulsao, alturaDoJetpack, instanteVortice } from './voo-artifice';
 import { NuvemDaNevoa, type NuvemNoQuadro, type TrevasNoQuadro } from './nuvem-nevoa';
 import { TrilhasDeslize, VERDE_DESLIZE, reflexoDeslize } from './trilhas-deslize';
 import { ARCO_DO_BALANCO, balancoDaCorda, MAOS_PX, naNevoa, pendulo, PIVO_PX, type CorpoEmMovimento } from './corpo-movimento';
@@ -93,7 +97,7 @@ export class RastrosDeMovimento {
         this.chegadasDoPosto.set(ev.origemId, { aliadoId: ev.id, inicio: agora() });
         return;
       }
-      if (ev.origemId !== ev.id) return;
+      if (ev.origemId !== ev.id || ev.habilidadeId === 'vortice_espacial') return;
       if (ev.habilidadeId === 'recuo_fisico' || ev.habilidadeId === 'recuo_gelo' || ev.habilidadeId === 'recuo_psiquico') return;
       const ms = agora();
       const quem = estado().entidades.find((e) => e.id === ev.id);
@@ -243,7 +247,12 @@ export class RastrosDeMovimento {
       const m = mc?.modo;
       if (!m || (m.tipo === 'camuflado' && !aliado)) continue;
       const pos = this.o.posicao(e);
-      if (m.tipo === 'nevoa') {
+      if (m.tipo === 'vortice') {
+        desenharVortice(ar, this.tela(pos.x, pos.y), instanteVortice(m, estado.tick), chaveDaSkin(e.aparencia?.skin, 'tecnoartifice') === 'skin:' + KINGMACHINA, reduzido);
+      } else if (m.jetpack && this.o.borda2d?.(e)) {
+        const motor = propulsao(m, estado.tick, agoraMs, reduzido);
+        jatosPlanos(ar, this.tela(pos.x, pos.y), alturaDoJetpack(motor), motor.pulso, chaveDaSkin(e.aparencia?.skin, 'tecnoartifice') === 'skin:' + KINGMACHINA);
+      } else if (m.tipo === 'nevoa') {
         const membros = [this.tela(pos.x, pos.y)];
         for (const s of estado.entidades) {
           if (s.morto || (s.movimentoClasse?.passageiroDe ?? s.invocacao?.donoId) !== e.id || !naNevoa(s, estado)) continue;

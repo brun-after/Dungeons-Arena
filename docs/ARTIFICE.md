@@ -14,7 +14,7 @@
 > - **0.3 (23/12/2026)**: as 21 ultimates (Obras-primas), com a regra da classe, o que cada peça dá e o que o nível e o
 >   estilo mudam. Todas animadas no protótipo. O Fole + Serra e o Trilho + Lente mudaram em relação aos exemplos da 0.1.
 > - **0.2 (23/12/2026)**: runas próprias da tecnomagia, uma por construto, com meia runa de cada peça no encaixe; a cor
->   vem do elemento da skill. Movimentos refeitos: entra a Monorroda e sai o Salto de Sucata.
+>   vem do elemento da skill. O Vórtice Espacial e o Jetpack substituem o deslize e a roda.
 > - **0.1 (23/12/2026)**: desenho da classe para revisão. Marco 63.
 >   O visual dos construtos e as skills em movimento estão no protótipo: https://claude.ai/artifact/TUaFfXtr2omboJBQxnT2BU
 >   (código em `docs/prototipo-artifice/`).
@@ -212,12 +212,15 @@ ultimate, eles dão lugar aos três saltos, descritos em "As ultimates".
 
 | Tecla | Movimento | Papel | O que faz | Alcance e recarga |
 |---|---|---|---|---|
-| Shift | **Deslize de Engate** | fuga | O Núcleo vira uma prancha e ele desliza. Se passar por um construto plantado, veste sem parar; se passar pelos dois, sai com o encaixe | 4 células, 5 s |
-| V | **Monorroda** | viagem | O Núcleo abre numa roda e ele viaja sentado dentro dela. Os construtos plantados a até 5 células vão junto e descem na chegada | 10 células no nível 1, 20 no nível 100, 6 s |
+| Shift | **Vórtice Espacial** | fuga | Em 1,5 s o corpo se recolhe na espiral de partida e se recompõe no destino. Não recolhe peças pelo caminho | 4 células no nível 1, 5 s |
+| V | **Jetpack** | viagem | Os propulsores das pernas ligam em voo baixo. V de novo pousa em chão livre | 5 s de voo, 6 s de recarga |
+| C | **Subir ou descer** | altitude | Durante o voo, alterna entre baixo (+85% de velocidade) e alto (+60%). No alto passa sobre peças, telhados e muros das vilas abertas | Sem custo, mantém o prazo do voo |
 | X | **Remanejar** | tática | Os construtos plantados voam até a mira. Se chegam juntos, as runas se fecham e eles encaixam | 8 células, 10 s |
 
-- Nenhum causa dano direto. A Monorroda segue a regra das viagens: atacar ou ser atingido tira o bônus de velocidade.
-- O Deslize ganha a segunda carga no nível 30 e a terceira no 90. No 30, o Remanejar também devolve 10% da integridade.
+- Nenhum causa dano direto. Lutar e usar Remanejar preservam o voo e a velocidade. Em voo baixo, pisar na peça volta a vesti-la.
+- O botão de centralizar a câmera vira Subir ou Descer durante o voo. O atalho configurado acompanha o botão.
+- A KingMachina abre aletas nas pernas e projeta plasma rosa. Seu braço metálico conduz o vórtice.
+- O Vórtice ganha a segunda carga no nível 30 e a terceira no 90. No 30, o Remanejar também devolve 10% da integridade.
 - **Por que saiu o Salto de Sucata:** ele gastava os destroços que o Arremesso em Massa usa, e a classe ficava sem viagem
   longa, que todas as outras têm.
 

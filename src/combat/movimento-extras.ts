@@ -160,7 +160,7 @@ function circuloFormado(e: Entidade, ctx: ContextoSimulacao, tick: number) {
 /** Testa a decolagem ou o trecho voado, inclusive entre dois pulsos do Acelerar. */
 export function estenderVoo(e: Entidade, ctx: ContextoSimulacao, tick: number, x = e.px, y = e.py): void {
   const voo = e.movimentoClasse?.modo;
-  if (voo?.tipo !== 'voo' || voo.vooEstendido || voo.ateTick === undefined || voo.ateTick <= tick) return;
+  if (voo?.tipo !== 'voo' || voo.jetpack || voo.vooEstendido || voo.ateTick === undefined || voo.ateTick <= tick) return;
   const c = circuloFormado(e, ctx, tick);
   if (!c || !segmentoCruza(c, { x, y }, { x: e.px, y: e.py })) return;
   voo.ateTick += voo.ateTick - tick;

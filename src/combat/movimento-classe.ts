@@ -40,7 +40,7 @@ import { chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import { construirEfeito } from './registro-efeitos';
 import { comecarDeslize, largarSeguirNoRecuo } from './deslize';
-import { TIPOS_DO_ARTIFICE, usarMovimentoDoArtifice } from './movimento-artifice';
+import { atravessarVortice, TIPOS_DO_ARTIFICE, usarMovimentoDoArtifice } from './movimento-artifice';
 import { estenderEspelho, lugarDoEspelho } from './linha-do-espelho';
 import { sairDoVeu, TIPOS_ALQUIMICOS, usarMovimentoAlquimico } from './movimento-alquimista';
 import { corpoCabe } from '../world/corpo';
@@ -189,7 +189,7 @@ function gastarCarga(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, m:
 /** G: a próxima mecânica liberada (desfaz o modo em curso). */
 export function trocarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
   const liberados = movimentosLiberados(ctx, e);
-  if (liberados.length === 0 || noSalto(e) || naTirolesa(e)) return;
+  if (modo(e)?.tipo === 'vortice' || liberados.length === 0 || noSalto(e) || naTirolesa(e)) return;
   const atual = movimentoAtivo(ctx, e);
   const i = atual ? liberados.indexOf(atual) : -1;
   const proximo = liberados[(i + 1) % liberados.length];
@@ -285,7 +285,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   const tick = estado.tick;
   const recusar = (motivo: string) => { saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'recusado', motivo }); };
   const atual = modo(e);
-  if (atual?.trampolim !== undefined) return;
+  if (atual?.tipo === 'vortice' || atual?.trampolim !== undefined) return;
   if (atual?.tipo === 'voo' && m.tipo === 'voo') {
     descarregar(estado, ctx, e, null, false, saida);
     return;
@@ -307,7 +307,8 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   const ancora = mc.ancora && mc.ancora.ateTick > tick ? mc.ancora : undefined;
   // Fincar o totem no ar mantém o voo ativo, mesmo sobre um telhado. Voltar ainda exige pousar.
   const fincarEmVoo = atual?.tipo === 'voo' && m.tipo === 'ancora' && !ancora;
-  if (!fincarEmVoo && !(atual?.tipo === 'voo' && m.tipo === 'acelerar')) {
+  const remanejarEmVoo = atual?.jetpack && m.tipo === 'remanejar';
+  if (!remanejarEmVoo && !fincarEmVoo && !(atual?.tipo === 'voo' && m.tipo === 'acelerar')) {
     if (atual?.tipo === 'voo' && !cabeAli(ctx, e.px, e.py)) { recusar('pouso'); return; }
     mc.ativo = m.id;
     // Os modos de viagem desligam no mesmo botão.
@@ -336,7 +337,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
     return;
   }
   // Marco 63 (23/12/2026, D-239): os do Artífice (combat/movimento-artifice.ts).
-  if (TIPOS_DO_ARTIFICE.includes(m.tipo)) { usarMovimentoDoArtifice(estado, ctx, e, m, p, alcance, duracaoDaViagem(estado, ctx, e, alcance), ferramentas, saida); return; }
+  if (TIPOS_DO_ARTIFICE.includes(m.tipo)) { usarMovimentoDoArtifice(estado, ctx, e, m, p, ferramentas, saida); return; }
   switch (m.tipo) {
     case 'voo':
     case 'marcha':
@@ -537,6 +538,7 @@ export function processarMovimentoClasse(estado: EstadoJogo, ctx: ContextoSimula
     const m = e.movimentoClasse?.modo;
     if (!m) continue;
     if (!vivo(e)) { terminar(estado, ctx, e, saida); continue; }
+    if (m.tipo === 'vortice') atravessarVortice(estado, ctx, e, saida);
     if (m.tipo !== 'preparo' && m.tipo !== 'salto' && !m.id.startsWith('pocao_') && m.id !== movimentoAtivo(ctx, e)?.id) {
       if (m.tipo === 'voo') pousar(estado, ctx, e);
       terminar(estado, ctx, e, saida);
@@ -557,13 +559,13 @@ export function processarMovimentoClasse(estado: EstadoJogo, ctx: ContextoSimula
 /** A skill que a entidade quer usar agora: o movimento deixa? (null = deixa; senão, o motivo). */
 export function motivoDoMovimento(e: Entidade): string | null {
   const t = modo(e)?.tipo;
-  return t === 'preparo' || t === 'salto' ? t : null;
+  return t === 'vortice' || t === 'preparo' || t === 'salto' ? t : null;
 }
 
 /** Perde o bônus de viagem até o modo acabar (o modo segue). */
 function perderBonus(estado: EstadoJogo, e: Entidade, saida: EventoSimulacao[]): void {
   const m = modo(e);
-  if (!m || m.semBuff || !VIAGEM.includes(m.tipo)) return;
+  if (!m || m.jetpack || m.semBuff || !VIAGEM.includes(m.tipo)) return;
   m.semBuff = true;
   if (m.astral) { delete m.astral; delete m.atravessa; }
   saida.push({ t: 'movimentoClasse', tick: estado.tick, id: e.id, mov: m.id, fase: 'perdeu' });
@@ -594,6 +596,10 @@ function apear(e: Entidade): void {
 export function fatorDeVelocidade(ctx: ContextoSimulacao, e: Entidade): number {
   const m = modo(e);
   if (!m) return 1;
+  if (m.jetpack) {
+    const b = ctx.balance.movimentoClasse.jetpack;
+    return 1 + (m.jetpack === 'alto' ? b.altoPct : b.baixoPct) / 100;
+  }
   if (m.tipo === 'camuflado') return 1 - (m.lentidaoPct ?? 0) / 100;
   if (m.semBuff || !VIAGEM.includes(m.tipo)) return 1;
   const b = ctx.balance.movimentoClasse;

@@ -67,10 +67,10 @@ export const textosArtifice = {
   'marco.arremessoPct': 'o Arremesso em Massa com sucata bate {valor}% mais',
 
   // Os movimentos.
-  'movimento.deslize_de_engate': 'Deslize de Engate',
-  'movimento.deslize_de_engate.texto': 'O Núcleo vira uma prancha e você desliza na direção da mira. Se passar por um construto plantado, veste sem parar. Se passar por dois, sai com o encaixe.',
-  'movimento.monorroda': 'Monorroda',
-  'movimento.monorroda.texto': 'O Núcleo abre numa roda e você viaja sentado dentro dela. Os construtos plantados a até 5 células vão junto e descem na chegada. Atacar ou ser atingido tira a velocidade.',
+  'movimento.vortice_espacial': 'Vórtice Espacial',
+  'movimento.vortice_espacial.texto': 'Você desaparece num vórtice e ressurge no ponto mirado em 1,5 s. Atravessa o espaço sem vestir as peças pelo caminho.',
+  'movimento.jetpack': 'Jetpack',
+  'movimento.jetpack.texto': 'Os propulsores das pernas dão 5 s de voo rápido. Use a tecla de centralizar a câmera ou o botão Subir para ganhar altura. No alto você perde um pouco de velocidade e passa sobre muros e peças. Desça para recuperar velocidade. Pode lutar e remanejar nas duas alturas.',
   'movimento.remanejar': 'Remanejar',
   'movimento.remanejar.texto': 'Seus construtos plantados voam até a mira. Se chegam juntos, encaixam.',
 

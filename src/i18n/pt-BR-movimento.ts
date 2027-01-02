@@ -90,7 +90,7 @@ export const textosMovimento = {
   'movimento.mirar': 'Toque no mapa para escolher o ponto',
   'movimento.mirarCancelado': 'Mira do movimento cancelada',
   'movimento.voo_arcano': 'Voo Arcano',
-  'movimento.voo_arcano.texto': 'Voe sobre obstáculos e telhados pelo tempo de caminhar 10 células, mais 1 a cada 10 níveis. No ar, aperte novamente para soltar a Sobrecarga cheia sem pousar. A onda alcança duas células a mais que no chão nos níveis altos. Cada descarga concede mais uma duração de voo. Cruzar sua Mana Zone dobra o tempo restante uma vez por voo. Atacar ou ser atingido tira a velocidade extra. Durante o voo, a Sobrecarga enche 50% mais rápido.',
+  'movimento.voo_arcano.texto': 'Voe sobre obstáculos, telhados e muros de vilas abertas pelo tempo de caminhar 10 células, mais 1 a cada 10 níveis. No ar, aperte novamente para soltar a Sobrecarga cheia sem pousar. A onda alcança duas células a mais que no chão nos níveis altos. Cada descarga concede mais uma duração de voo. Cruzar sua Mana Zone dobra o tempo restante uma vez por voo. Atacar ou ser atingido tira a velocidade extra. Durante o voo, a Sobrecarga enche 50% mais rápido.',
   'movimento.ancora_runica': 'Âncora Rúnica',
   'movimento.ancora_runica.texto': 'Finca um totem aos seus pés. Em voo, mire o chão com o mouse ou toque no mapa para posicioná-lo sem pousar. Use de novo dentro do alcance para voltar ao totem, recuperar 50% da mana gasta, encher a Sobrecarga e deixar um rastro elemental. Nos próximos 2,5 s, o ataque básico dispara a Descarga no alvo. A partir do nível 30, um eco atrai inimigos, você fica invisível por 1 s e só os aliados e você veem o rastro.',
   'movimento.recusa.ancora_longe': 'Fora do alcance da Âncora Rúnica',

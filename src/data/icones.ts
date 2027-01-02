@@ -298,8 +298,8 @@ export const ICONES = {
   hab_nucleo_geodo: emblema('nucleo', 'pedra'),
   hab_nucleo_relicario: emblema('nucleo', 'runa'),
   hab_nucleo_fulguria: emblema('nucleo', 'explosao'),
-  hab_deslize_de_engate: emblema('botas', 'engrenagem'),
-  hab_monorroda: emblema('ciclo', 'engrenagem'),
+  hab_vortice_espacial: emblema('redemoinho', 'nucleo'),
+  hab_jetpack: emblema('botas', 'fogo'),
   hab_remanejar: emblema('centralizar', 'nucleo'),
   // Marco 60 (05/12/2026, D-215): o Alquimista.
   hab_circulo_refracao: emblema('transmutacao', 'leque'),

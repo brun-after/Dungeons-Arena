@@ -119,6 +119,8 @@ export const cursos = {
   tecnoartifice: {
     mecanicas: [
       iniciais.construto_canhao, iniciais.construto_barreira,
+      { id:'vortice', titulo:'Teleportar para a mira', alvo:'movimento', movimento:'vortice_espacial',
+        texto:'Mire um ponto livre e use Vórtice Espacial. Você desaparece na espiral e reaparece no destino em 1,5 s. As peças entre os dois pontos ficam no chão.' },
       { id:'sucata', titulo:'Arremesse a sucata', alvo:'barra', treino:['construto_canhao','construto_canhao','construto_canhao','telecinese_arremesso'],
         texto:'Vista, plante e desmonte o Canhão perto do inimigo. Ele deixa cinco destroços no chão por 20 segundos. Use Arremesso em Massa para lançar todos no alvo. Os destroços levam a runa da peça.' },
       { id:'encaixe', titulo:'Encaixe duas peças', alvo:'barra', treino:['construto_canhao','construto_barreira'],
@@ -132,7 +134,7 @@ export const cursos = {
     ],
     planos: [
       { id:'ninho', titulo:'Segurar uma passagem', alvo:'barra', treino:['construto_canhao','construto_canhao'], texto:'Plante as duas peças juntas na entrada e fique atrás delas. Os seus ataques básicos consertam o que está perto. Desmonte quando o grupo inimigo chegar.' },
-      { id:'avanco', titulo:'Avançar vestido', alvo:'movimento', texto:'Plante uma peça à frente e use Deslize de Engate para passar por ela. Você a veste sem parar e já chega com o encaixe pronto.' },
+      { id:'avanco', titulo:'Voar sobre as peças', alvo:'movimento', movimento:'jetpack', texto:'Ligue o Jetpack e use Subir ou a tecla de centralizar a câmera (C por padrão). Passe sobre um construto sem vesti-lo. Use Remanejar no ar e desça para recuperar velocidade.' },
       { id:'oficina', titulo:'Equipar o grupo', alvo:'barra', texto:'Plante a Barreira ao lado de quem segura a linha de frente e deixe que ele a vista. Fique com o Canhão e conserte os dois de longe.' },
     ], estilos:['canhoneiro','engenheiro_de_campo'],
   },

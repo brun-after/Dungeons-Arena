@@ -1,3 +1,4 @@
+import { fatorDeVelocidade, aoSerAtingido } from '../../src/combat/movimento-classe';
 // Marco 63 (23/12/2026, D-239): o Artífice. O ciclo do construto (vestir, plantar, desmontar, vestir de novo pisando), os
 // encaixes, a integridade e a sucata; o aliado que veste; as 21 máquinas com o Artífice, com um aliado e vazias; a
 // preferência do Artífice; os três saltos; e os movimentos da classe.
@@ -415,28 +416,68 @@ describe('as 21 Obras-primas (D-239)', () => {
 });
 
 describe('os movimentos do Artífice (D-239)', () => {
-  it('o Deslize de Engate veste o que está no caminho', () => {
+  const altura = { t: 'movimentoClasse', botao: 1, alternarAltura: true };
+  const ligar = { t: 'movimentoClasse', botao: 1 };
+  it('o vórtice dura 1500 ms e não veste peças pelo caminho', () => {
     const c = cena(undefined, []);
     c.tecla('construto_canhao');
     c.tecla('construto_canhao', { x: 7, y: 6 });
-    c.tick({ t: 'movimentoClasse', botao: 0, dx: 1, dy: 0 });
-    expect(c.j.x).toBeGreaterThanOrEqual(8);
-    expect(c.j.tecno?.pecas).toHaveLength(1);
-    expect(c.plantados()).toHaveLength(0);
+    c.tick({ t: 'movimentoClasse', botao: 0, alvo: { x: 9, y: 6 } });
+    const modo = obter(c.j.movimentoClasse?.modo);
+    expect(obter(modo.ateTick) - modo.desdeTick).toBe(ticksDe(1500));
+    c.tick({ t: 'mover', dir: 'N' });
+    c.esperar(650);
+    expect([c.j.px, c.j.py]).toEqual([5,6]);
+    c.tick(ligar);
+    c.esperar(150);
+    expect([c.j.px, c.j.py]).toEqual([9,6]);
+    expect(c.j.movimentoClasse?.modo?.tipo).toBe('vortice');
+    c.esperar(700);
+    expect(c.j.movimentoClasse?.modo).toBeUndefined();
+    expect(c.plantados()).toHaveLength(1);
+    expect(c.eventos.filter(e=>e.t==='deslocado' && e.causa==='teleporte')).toHaveLength(1);
   });
 
-  it('a Monorroda leva o construto de perto e o deixa no chão ao parar', () => {
+  it('o jetpack mantém a velocidade em combate e permite remanejar no alto sem vestir', () => {
     const c = cena(undefined, []);
+    c.tick(altura);
+    expect(c.j.movimentoClasse?.modo).toBeUndefined();
+    c.tick(ligar);
+    const fim = c.j.movimentoClasse?.modo?.ateTick;
+    const rapido = fatorDeVelocidade(c.ctx,c.j);
+    expect(rapido).toBeGreaterThan(1);
     c.tecla('construto_canhao');
-    c.tecla('construto_canhao', { x: 5, y: 9 });
-    c.tick({ t: 'movimentoClasse', botao: 1 });
-    c.tick({ t: 'irPara', x: 15, y: 6 });
-    c.esperar(400);
-    expect(c.plantados()[0]?.tecno?.carona).toBeDefined();
-    c.esperar(6000);
-    const corpo = obter(c.plantados()[0]);
-    expect(corpo.tecno?.carona).toBeUndefined();
-    expect(corpo.x).toBeGreaterThan(8);
+    c.tecla('construto_canhao', {x:7,y:6});
+    c.tick(altura);
+    aoSerAtingido(c.estado,c.j,c.eventos);
+    expect(fatorDeVelocidade(c.ctx,c.j)).toBeGreaterThan(1);
+    expect(fatorDeVelocidade(c.ctx,c.j)).toBeLessThan(rapido);
+    c.tick({t:'movimentoClasse',botao:2,alvo:{x:9,y:6}});
+    expect(c.plantados()[0]?.x).toBe(9);
+    c.tick({t:'irPara',x:9,y:6});
+    c.esperar(1600);
+    expect(c.j.x).toBe(9);
+    expect(c.j.movimentoClasse?.modo).toMatchObject({jetpack:'alto',ateTick:fim});
+    expect(c.plantados()).toHaveLength(1);
+    c.tick(altura);
+    expect(fatorDeVelocidade(c.ctx,c.j)).toBe(rapido);
+    expect(c.j.tecno?.pecas).toHaveLength(1);
+    c.tick(ligar);
+    expect(c.j.movimentoClasse?.modo).toBeUndefined();
+  });
+
+  it.each(['baixo','alto'])('o Canhão acerta sem cancelar o voo %s', nivel => {
+    const c = cena();
+    c.tecla('construto_canhao');
+    c.tick(ligar);
+    if (nivel === 'alto') c.tick(altura);
+    const velocidade = fatorDeVelocidade(c.ctx,c.j);
+    c.tick({ t: 'selecionarAlvo', alvo: 'b0' });
+    c.tick({ t: 'ataqueBasico', alvo: 'b0' });
+    c.esperar(1500);
+    expect(c.eventos.some(e => e.t === 'impacto' && e.habilidadeId === 'tec_canhao' && e.fonteId === 'j' && e.dano > 0)).toBe(true);
+    expect(c.j.movimentoClasse?.modo?.jetpack).toBe(nivel);
+    expect(fatorDeVelocidade(c.ctx,c.j)).toBe(velocidade);
   });
 
   it('Remanejar junta os plantados na mira e eles se encaixam', () => {

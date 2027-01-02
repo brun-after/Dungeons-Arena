@@ -433,7 +433,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       const proxima = cargas.length > 0 ? Math.min(...cargas) : 0;
       const soltar = m.id === 'chegada' && salto?.id === m.id && (!corda || salto.cordaEstendida === true) && balancoDaCorda(salto).impulso;
       if (b.botao.dataset.impulso !== String(soltar)) b.botao.dataset.impulso = String(soltar);
-      const voo = m.tipo === 'voo' && salto?.tipo === 'voo' ? salto : undefined;
+      const voo = (m.tipo === 'voo' || m.tipo === 'jetpack') && salto?.tipo === 'voo' ? salto : undefined;
       const estendido = String(!!voo?.vooEstendido);
       if (b.botao.dataset.vooEstendido !== estendido) b.botao.dataset.vooEstendido = estendido;
       const segundos = (fim: number) => Math.max(0, Math.ceil(((fim - tick) * DT_MS) / 1000));

@@ -211,7 +211,7 @@ export function tirarPecas(estado: EstadoJogo, ctx: ContextoSimulacao, portador:
   sincronizar(portador);
   const saem = t.pecas.filter(quais);
   if (saem.length === 0) return [];
-  // Toda troca passa aqui, inclusive o empréstimo, o Remanejar e a Monorroda.
+  // Toda troca passa aqui, inclusive o empréstimo e o Remanejar.
   const plantada = ehPlantado(portador);
   for (const p of saem) {
     p[plantada ? 'chaoTicks' : 'corpoTicks'] = tempoDaPeca(p, plantada, estado.tick);
@@ -363,7 +363,7 @@ export function usarConstruto(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
 /** O aliado que pode vestir este construto plantado agora (perto, do grupo, sem outra tecnomagia no corpo). */
 export function podeVestirPlantado(estado: EstadoJogo, ctx: ContextoSimulacao, quem: Entidade, corpo: Entidade): boolean {
   const dono = corpo.invocacao && buscarEntidade(estado, corpo.invocacao.donoId);
-  return !!dono && ehPlantado(corpo) && vivo(corpo) && vivo(quem) && !quem.tecno?.maquina && doGrupo(ctx, dono, quem)
+  return quem.movimentoClasse?.modo?.jetpack !== 'alto' && !!dono && ehPlantado(corpo) && vivo(corpo) && vivo(quem) && !quem.tecno?.maquina && doGrupo(ctx, dono, quem)
     && !!corpo.tecno?.pecas?.some((p) => p.corpoTicks > 0)
     && (quem.tecno?.pecas ?? []).length + corpo.tecno.pecas.filter((p) => p.corpoTicks > 0).length <= MAX_NO_CORPO
     && (quem.tecno?.pecas ?? []).every((p) => p.donoId === dono.id)
@@ -391,7 +391,7 @@ export function devolverAoChao(estado: EstadoJogo, ctx: ContextoSimulacao, quem:
 export function pisarNosConstrutos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   const r = regrasDe(ctx);
   for (const corpo of [...estado.entidades]) {
-    if (!ehPlantado(corpo) || !vivo(corpo) || corpo.tecno?.carona) continue;
+    if (!ehPlantado(corpo) || !vivo(corpo)) continue;
     const dono = buscarEntidade(estado, corpo.invocacao?.donoId ?? '');
     if (!dono || !vivo(dono) || dono.tecno?.maquina) continue;
     const d = Math.hypot(corpo.px - dono.px, corpo.py - dono.py);
@@ -399,6 +399,8 @@ export function pisarNosConstrutos(estado: EstadoJogo, ctx: ContextoSimulacao, s
       if (d > 1 && corpo.tecno) corpo.tecno.solto = true;
       continue;
     }
+    const modo = dono.movimentoClasse?.modo;
+    if (modo?.jetpack === 'alto' || modo?.tipo === 'vortice') continue;
     const deslizando = dono.movimentoClasse?.modo?.tipo === 'marcha' || (dono.deslize?.ateTick ?? 0) > estado.tick;
     if (d <= (deslizando ? r.pisarRaio * 2 : r.pisarRaio)) vestirPlantado(estado, ctx, dono, corpo, saida);
   }

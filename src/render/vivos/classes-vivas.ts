@@ -162,6 +162,7 @@ export interface PedidoVivo {
   posturaGuerreiro?: number;
   /** Altura em células do duplo sagrado da Forja. */
   golem?: number;
+  propulsao?: import('../movimento/voo-artifice').PoseArtifice | undefined;
   quique?: number | undefined;
   deslize?: import('./pose-deslize').PoseDeslize | undefined;
   instanteRetorta?: import('./instante-retorta').InstanteDaRetorta | undefined;

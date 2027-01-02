@@ -61,7 +61,7 @@ import { processarRiosDePrata } from '../combat/movimento-alquimista';
 import { processarCanais } from '../combat/entrega/canal';
 import { montadoNoDruida, renovarSeguimento, vivo } from '../entities/entidade';
 import { ehBasico } from '../combat/basico';
-import { levarCarona } from '../combat/movimento-artifice';
+import { alternarAltura } from '../combat/movimento-artifice';
 import { pisarNosConstrutos } from '../combat/artifice/construtos';
 import { interagirTecnomagia, saltoDoPiloto } from '../combat/artifice/maquina';
 import { processarTecnomagia } from '../combat/artifice/tick';
@@ -198,7 +198,6 @@ export function simular(
   processarMarciais(estado,ctx,saida,(e,id,alvo) => iniciarAcao(estado,ctx,e,id,alvo,saida));
   acompanharDruida(estado, ctx);
   // Marco 63 (23/12/2026, D-239): pisar no construto plantado veste de novo.
-  levarCarona(estado, ctx, saida);
   pisarNosConstrutos(estado, ctx, saida);
   if (estado.pactosDeSangue || estado.coroasDoInverno) atualizarVinculosExtraordinarios(estado, ctx, saida);
   if (estado.rituaisAtivos) resolverRituais(estado, ctx, saida);
@@ -258,7 +257,7 @@ function aplicarComandos(
     if (!dono || !vivo(dono)) continue;
     // Durante a posse, Shift alterna e V devolve o controle ao corpo, como no menu da Horda.
     let cmd = recebido;
-    if (dono.posseId && cmd.t === 'movimentoClasse' && cmd.postura === undefined) {
+    if (dono.posseId && cmd.t === 'movimentoClasse' && !cmd.alternarAltura && cmd.postura === undefined) {
       if (cmd.botao === 0) {
         const proxima = proximaPosse(estado, dono);
         if (!proxima) continue;
@@ -338,6 +337,7 @@ function aplicarComandos(
         break;
       // Marco 40 (13/11/2026, D-164): o movimento da classe.
       case 'movimentoClasse':
+        if (cmd.alternarAltura) { alternarAltura(estado, ctx, ator, saida); break; }
         if (cmd.postura !== undefined) {
           if (cmd.botao === 0 && trocarPostura(ctx, ator, cmd.postura, estado.tick))
             saida.push({ t: 'movimentoClasse', tick: estado.tick, id: ator.id, mov: 'posturas', fase: 'inicio' });

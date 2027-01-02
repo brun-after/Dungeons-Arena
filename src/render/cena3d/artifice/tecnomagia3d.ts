@@ -32,6 +32,7 @@ export interface LugarDaTecnomagia {
   /** Para onde ele olha, no plano das células. */
   angulo: number;
   escala: number;
+  dobra?: number;
   alturaPx: number;
   visivel: boolean;
   local: boolean;
@@ -381,6 +382,7 @@ export class Tecnomagia3d {
     ator.raiz.updateMatrixWorld(true);
     const osso = (n: string, v: THREE.Vector3) => ator.esqueleto.getBoneByName(n)?.getWorldPosition(v) ?? v.copy(chao);
     const [p, r, s] = this.v, giro = c.raiz.quaternion;
+    c.raiz.scale.setScalar((l.dobra ?? 1) * (king && onde === 'braco' ? .76 : 1));
     if (onde === 'olho') {
       const cabeca = ator.esqueleto.getBoneByName('Head');
       if (cabeca) {
@@ -389,7 +391,6 @@ export class Tecnomagia3d {
       }
       c.raiz.position.copy(osso('Head',p)).add(s.set(-.027,.057,.062).applyQuaternion(giro));
     } else if (onde === 'braco') {
-      if (king) c.raiz.scale.setScalar(.76);
       const l2 = i > 0 ? 'l' : 'r';
       osso(`lowerarm_${l2}`, p);
       osso(`hand_${l2}`, r);

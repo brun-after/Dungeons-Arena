@@ -18,6 +18,7 @@ export interface AjusteVisual {
   travessia?: TravessiaVisual;
   sela?: { posicao: PontoVisual; angulo: number };
   deslize?: PoseDeslize;
+  propulsao?: import('./movimento/voo-artifice').PoseArtifice;
   quique?: number;
   estado?: MovimentoDoAtlas | null;
   alfa?: number;

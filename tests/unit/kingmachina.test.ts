@@ -1,3 +1,4 @@
+import { posarArtifice, Propulsores } from '../../src/render/vivos/propulsores-artifice';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PECAS } from '../../src/combat/artifice/dados';
@@ -266,4 +267,32 @@ it('monta o canhão plantado a partir da mão e apaga a projeção quando o aço
   } finally {
     c.destruir();
   }
+});
+
+it('abre os propulsores nas duas pernas, mantém o braço de ataque e recolhe ao pousar', async () => {
+  const { scene } = await magoComClipes('alquimista');
+  const pele = scene.getObjectByName('Male_Peasant_Arms_2') as THREE.SkinnedMesh;
+  const rig = pele.skeleton;
+  vesteKingMachina({modelo:scene, get:n=>rig.getBoneByName(n)});
+  const motores = new Propulsores(scene,rig,true);
+  const braco = rig.getBoneByName('upperarm_r'), joelho = rig.getBoneByName('calf_l');
+  if (!braco || !joelho) throw Error('Rig incompleto');
+  const antes = braco.quaternion.clone(), perna = joelho.quaternion.clone();
+  const baixo = {tipo:'jetpack',alto:0,motor:1,pulso:0,impulso:0} as const;
+  posarArtifice(rig,baixo,true,true);
+  motores.atualizar(baixo);
+  expect(braco.quaternion.equals(antes)).toBe(true);
+  expect(joelho.quaternion.angleTo(perna)).toBeGreaterThan(.4);
+  const par = scene.children.filter(o=>o.name.startsWith('propulsor-'));
+  expect(par).toHaveLength(2);
+  expect(par[0]?.position.distanceTo(par[1]?.position ?? new THREE.Vector3())).toBeGreaterThan(.08);
+  const angulo = par[0]?.rotation.x;
+  motores.atualizar({...baixo,alto:1});
+  expect(par.every(o=>o.visible && o.rotation.x < (angulo ?? 0))).toBe(true);
+  motores.atualizar(undefined);
+  expect(par.some(o=>o.visible)).toBe(false);
+  posarArtifice(rig,{tipo:'vortice',dobra:.7,giro:3},true,false);
+  expect(braco.quaternion.angleTo(antes)).toBeGreaterThan(.6);
+  motores.destruir();
+  expect(par.every(o=>!o.parent)).toBe(true);
 });

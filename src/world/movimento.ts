@@ -1,3 +1,4 @@
+import { sobTelhado, sobrevoavel, vooAlto } from './voo';
 import { passoNaZona } from '../combat/influencia-zona';
 import { emSalto, emMarcha, depoisDoPasso } from '../combat/guerreiro/estado';
 import { balancoDaCorda, curvarCorda, LIMITE_DA_CORDA } from '../combat/balanco';
@@ -149,6 +150,11 @@ const PASSO_RETA = 0.1;
 export function planejarIrPara(e: Entidade, destino: Celula, ctx: ContextoSimulacao, tick: number, saida: EventoSimulacao[]): boolean {
   const fase = ctx.fase;
   const ponto = { x: Math.min(fase.largura - 1, Math.max(0, destino.x)), y: Math.min(fase.altura - 1, Math.max(0, destino.y)) };
+  if (vooAlto(e)) {
+    pararMovimento(e);
+    e.caminho = [ponto];
+    return true;
+  }
   if (planejarCaminho(e, ponto, ctx, tick, [])) return true;
   const perto = alcancavelMaisPerto(fase, { x: e.x, y: e.y }, ponto, ctx.balance.navegacao.maxPassosToque);
   if (perto.x !== e.x || perto.y !== e.y) return planejarCaminho(e, perto, ctx, tick, saida);
@@ -336,6 +342,7 @@ export function integrarEntidade(e: Entidade, estado: EstadoJogo, ctx: ContextoS
     return;
   }
   sincronizarPosicao(e);
+  if (e.movimentoClasse?.modo?.tipo === 'vortice') return;
   // Quem conjura uma ação que trava ou está atordoado não anda (D-017, D-060); e perde o impulso (D-132).
   const arranque = temArranque(e);
   // Na tirolesa o básico não para. O atordoado cai dela.
@@ -717,11 +724,9 @@ function cabe(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: Contex
   if (origem && (x - origem.x) ** 2 + (y - origem.y) ** 2 > ctx.balance.seguirAlvo.raioMaximo ** 2 + EPS) return false;
   if (!podePisarNoRefugio(estado, ctx, e, x, y)) return false;
   const r = raioNoTerreno(e,ctx);
-  // Marco 40 (D-164): quem voa passa por cima dos telhados das casas.
-  // Marco 42 (15/11/2026, D-176): o relevo barra pelo desnível desde onde o corpo está (a pé ou voando); D-191: ou da
-  // altura de chegada da escalada (`h0`).
-  const relevo = barraPorAltura(ctx.fase, ctx.balance.relevo, h0 ?? alturaEm(ctx.fase, e.px, e.py), noAr(e) ? 'voar' : naTirolesa(e) ? 'saltar' : 'andar');
-  if (!corpoCabe(ctx.fase, x, y, r, (i, j) => muralhaPara(estado, ctx, i, j, e) !== undefined || (relevo?.(i, j) ?? false), noAr(e) ? (i, j) => sobTelhado(ctx, i, j) : null, { x: e.px, y: e.py })) return false;
+  const alto = vooAlto(e);
+  const relevo = barraPorAltura(ctx.fase, ctx.balance.relevo, h0 ?? alturaEm(ctx.fase, e.px, e.py), alto || noSalto(e) ? 'voar' : naTirolesa(e) ? 'saltar' : 'andar');
+  if (!corpoCabe(ctx.fase, x, y, r, (i, j) => muralhaPara(estado, ctx, i, j, e) !== undefined || (relevo?.(i, j) ?? false), alto ? (i, j) => sobrevoavel(ctx, i, j) : noSalto(e) ? (i, j) => sobTelhado(ctx, i, j) : null, { x: e.px, y: e.py })) return false;
   // Marco 44 (15/11/2026, D-178): só o tronco fino da árvore barra (quem voa passa por cima).
   if (!noAr(e) && !semTronco && troncoBarra(ctx.fase, e.px, e.py, x, y, r, ctx.balance.movimento.raioTronco)) return false;
   // Marco 30 (30/10/2026, D-129): o monstro não entra no refúgio (os muros da vila do Mundo). D-138: salvo atrás de quem
@@ -734,7 +739,7 @@ function cabe(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: Contex
 function bloqueadoPorEntidade(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: ContextoSimulacao, grade?: GradeDeCorpos): boolean {
   const minimo = 2 * ctx.balance.movimento.raioCorpo;
   // Marco 40 (D-164): a tirolesa, a névoa e o voo passam pelos corpos.
-  if (atravessaCorpos(e) || noAr(e) || (e.tecno && passaPorCimaDosCorpos(ctx, e))) return false; // D-239: o Desmanche e a Monorroda
+  if (atravessaCorpos(e) || noAr(e) || (e.tecno && passaPorCimaDosCorpos(ctx, e))) return false; // D-239: o Desmanche
   for (const o of grade ? grade.perto(x, y, minimo) : estado.entidades) {
     if (o === e || o.morto || !bloqueia(e, o, ctx.balance.colisao)) continue;
     const nx = o.px - x;
@@ -747,11 +752,6 @@ function bloqueadoPorEntidade(e: Entidade, x: number, y: number, estado: EstadoJ
     if (novo < ax * ax + ay * ay - EPS || novo < EPS) return true;
   }
   return false;
-}
-
-/** Marco 40 (D-164): a célula fica debaixo de um telhado (o voo pousa em cima). */
-export function sobTelhado(ctx: ContextoSimulacao, i: number, j: number): boolean {
-  return (ctx.fase.telhados ?? []).some((t) => i >= t.x && i < t.x + t.largura && j >= t.y && j < t.y + t.altura);
 }
 
 /** Atualiza a célula ocupada; ao mudar, o evento `moveu`, a regeneração por célula andada e o cruzar com inimigo. */

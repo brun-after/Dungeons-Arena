@@ -299,6 +299,8 @@ export function lerComando(v: unknown): Comando | null {
       return typeof v.ligado === 'boolean' ? { t: 'autoAtaque', ligado: v.ligado } : null;
     // Marco 40 (D-164): o rumo do movimento é opcional (±1000). D-168: o ponto mirado também (a célula).
     case 'movimentoClasse': {
+      if (v.alternarAltura !== undefined) return v.alternarAltura === true && v.botao === 1 && v.postura === undefined
+        ? { t: 'movimentoClasse', botao: 1, alternarAltura: true } : null;
       const alvo = v.alvo === undefined ? undefined : lerCelula(v.alvo);
       if (v.alvo !== undefined && !alvo) return null;
       // D-172: o botão (0 a 2) é opcional.

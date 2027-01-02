@@ -1,6 +1,6 @@
 // O Artífice joga com a oficina aberta (25/12/2026, D-237): fica a meia distância com o Canhão vestido e bate andando em
 // volta da horda. A peça que não atira é a carga: vai para o meio do bolo e desmonta em cima dele, e a sucata que sobra
-// volta no Arremesso em Massa. Cercado, escorrega para longe, de preferência por cima de uma peça, que se veste no caminho.
+// volta no Arremesso em Massa. Cercado, escapa pelo vórtice.
 // Na máquina, entra no meio da horda, alterna os dois golpes e salta para quem está longe.
 
 import { ehPlantado, obraDe, pecaDaSkill, pecasDoDono, regrasDe } from '../../combat/artifice/estado';
@@ -22,9 +22,9 @@ const RAIO_DA_VOLTA = 4.5;
 const RAIO_NA_MAQUINA = 1.5;
 /** Mais perto que isto, recua. */
 const APERTADO = 2;
-/** Encostado por tantos, usa o Deslize. */
+/** Encostado por tantos, usa o Vórtice. */
 const CERCO = 2;
-/** Ferido assim, foge até com a Monorroda. */
+/** Ferido assim, foge até com o Jetpack. */
 const FERIDO = 0.5;
 /** Uma peça com menos vida que isto já vale mais como golpe e sucata. */
 const PECA_GASTA = 0.35;
@@ -115,19 +115,13 @@ export class EstiloArtifice implements Estilo {
   }
 
   private mover(v: Visao, bolo: Entidade): Comando | null {
-    if (!v.maoLivre || v.modo) return null;
-    if (v.perto >= LONGE) return v.mover('monorroda', { rumo: rumoAte(v.eu, { x: bolo.px, y: bolo.py }) });
+    if (!v.maoLivre || (v.modo && !v.modo.jetpack)) return null;
+    if (!v.modo && v.perto >= LONGE) return v.mover('jetpack', { rumo: rumoAte(v.eu, { x: bolo.px, y: bolo.py }) });
     const minhas = pecasDoDono(v.estado, v.eu.id).filter((p) => ehPlantado(p.portador)).map((p) => p.portador);
     const ferido = v.vida() < FERIDO;
-    if (v.quantos(1) >= CERCO || (v.perto <= 1 && ferido)) {
+    if (!v.modo && (v.quantos(1) >= CERCO || (v.perto <= 1 && ferido))) {
       const fuga = v.fuga();
-      const alcance = v.alcanceDoMovimento('deslize_de_engate');
-      const peca = minhas.find((p) => {
-        const r = rumoAte(v.eu, { x: p.px, y: p.py });
-        return v.longe(p) <= alcance && r.dx * fuga.dx + r.dy * fuga.dy > 0.3 && v.quantos(1, celulaOcupada(p)) === 0;
-      });
-      const rumo = peca ? rumoAte(v.eu, { x: peca.px, y: peca.py }) : fuga;
-      return v.mover('deslize_de_engate', { rumo }) ?? (ferido ? v.mover('monorroda', { rumo: fuga }) : null);
+      return v.mover('vortice_espacial', { rumo: fuga }) ?? (ferido ? v.mover('jetpack', { rumo: fuga }) : null);
     }
     // A carga que ficou sem ninguém voa para o bolo.
     const sozinha = minhas.some((p) => v.quantos(2, celulaOcupada(p)) === 0);

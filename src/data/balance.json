@@ -274,6 +274,7 @@
   "movimentoClasse": {
     "trampolim": { "verticalMs": 600, "desvioGraus": 45 },
     "druida": { "primeiro": 2, "proximo": 5, "minApoios": 3, "maxApoios": 10, "nivelMax": 50, "saltoMs": 580, "impulsoMs": 720, "apoioMs": 310 },
+    "jetpack": { "baixoPct": 85, "altoPct": 60 },
     "viagemPct": 60, "viagemPesadaPct": 30, "recargaEmCombatePct": 200, "fugaRaio": 12,
     "salto": { "velocidadeParadoPct": 90, "velocidadeMaxPct": 125, "raio": 2, "atordoarMs": 1000, "danoPorNivel": 1.5, "extensao": 5, "corridaMetadePct": 50, "dashGracaMs": 500 },
     "nevoa": { "servosRaio": 5, "anel": 1.6, "velocidadeMin": 10, "raioEmbarque": 4 },

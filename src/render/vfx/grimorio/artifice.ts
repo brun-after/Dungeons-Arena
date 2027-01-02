@@ -55,8 +55,8 @@ export const FORMAS_ARTIFICE: Readonly<Record<string, Forma>> = {
   nucleo_giroscopio: nucleo('fatia_aro', 'prata', 'arco', 'espiral'), nucleo_astrolabio: nucleo('cintilar', 'sagrado', 'lua', 'sinal'),
   nucleo_bobinado: nucleo('onda_som', 'raio', 'arco', 'onda'), nucleo_quartzo: nucleo('caco', 'gelo', 'prata'),
   nucleo_geodo: nucleo('rocha', 'terra', 'psiquico'), nucleo_relicario: nucleo('clarao', 'sagrado', 'cura', 'cura'), nucleo_fulguria: nucleo('cintilar', 'raio', 'prata', 'raio'),
-  deslize_de_engate: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'cintilar', arte('linha', 'arco', 'raio', 'salto')),
-  monorroda: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'engrenagem', arte('anel', 'arco', 'prata', 'espiral')),
+  vortice_espacial: receita('mao', 'orbita', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'cintilar', arte('anel', 'arco', 'raio', 'espiral')),
+  jetpack: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'engrenagem', arte('anel', 'arco', 'prata', 'espiral')),
   remanejar: receita('sob_alvo', 'convergente', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'elo', arte('duo', 'psiquico', 'arco', 'troca')),
 };
 

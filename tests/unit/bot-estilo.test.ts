@@ -154,7 +154,7 @@ describe('Artífice', () => {
     const c = cena('tecnoartifice', [[13, 9], [14, 10]]);
     expect(skills(c.agir())[0]).toMatch(/^construto_/);
     const cercado = cena('tecnoartifice', [[11, 9], [11, 10]]);
-    expect(movimento(cercado.agir())).toMatchObject({ botao: botaoDe(cercado, 'deslize_de_engate') });
+    expect(movimento(cercado.agir())).toMatchObject({ botao: botaoDe(cercado, 'vortice_espacial') });
   });
 });
 
