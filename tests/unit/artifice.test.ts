@@ -416,8 +416,30 @@ describe('as 21 Obras-primas (D-239)', () => {
 });
 
 describe('os movimentos do Artífice (D-239)', () => {
-  const altura = { t: 'movimentoClasse', botao: 1, alternarAltura: true };
+  const principal = { t: 'movimentoClasse', botao: 0 };
   const ligar = { t: 'movimentoClasse', botao: 1 };
+  it.each([[1,10], [49,10], [50,13], [99,13], [100,15]] as const)('limita a mira do vórtice no nível %i a %i células', (nivel, alcance) => {
+    const c = cena(undefined, [], nivel);
+    c.j.x = c.j.px = 2;
+    c.tick({ ...principal, alvo: {x:18,y:6} });
+    c.esperar(1500);
+    expect(c.j.x).toBe(2 + alcance);
+  });
+
+  it('alterna a altura mesmo com o teleporte em recarga, sem gastar carga', () => {
+    const c = cena(undefined, [], 1);
+    c.tick({ ...principal, alvo: {x:8,y:6} });
+    c.esperar(1600);
+    const cargas = c.j.movimentoClasse?.cargas.vortice_espacial?.slice();
+    expect(cargas).toHaveLength(1);
+    c.tick(ligar);
+    c.tick(principal);
+    expect(c.j.movimentoClasse?.modo?.jetpack).toBe('alto');
+    c.tick(principal);
+    expect(c.j.movimentoClasse?.modo?.jetpack).toBe('baixo');
+    expect(c.j.movimentoClasse?.cargas.vortice_espacial).toEqual(cargas);
+  });
+
   it('o vórtice dura 1500 ms e não veste peças pelo caminho', () => {
     const c = cena(undefined, []);
     c.tecla('construto_canhao');
@@ -440,15 +462,13 @@ describe('os movimentos do Artífice (D-239)', () => {
 
   it('o jetpack mantém a velocidade em combate e permite remanejar no alto sem vestir', () => {
     const c = cena(undefined, []);
-    c.tick(altura);
-    expect(c.j.movimentoClasse?.modo).toBeUndefined();
     c.tick(ligar);
     const fim = c.j.movimentoClasse?.modo?.ateTick;
     const rapido = fatorDeVelocidade(c.ctx,c.j);
     expect(rapido).toBeGreaterThan(1);
     c.tecla('construto_canhao');
     c.tecla('construto_canhao', {x:7,y:6});
-    c.tick(altura);
+    c.tick(principal);
     aoSerAtingido(c.estado,c.j,c.eventos);
     expect(fatorDeVelocidade(c.ctx,c.j)).toBeGreaterThan(1);
     expect(fatorDeVelocidade(c.ctx,c.j)).toBeLessThan(rapido);
@@ -459,7 +479,7 @@ describe('os movimentos do Artífice (D-239)', () => {
     expect(c.j.x).toBe(9);
     expect(c.j.movimentoClasse?.modo).toMatchObject({jetpack:'alto',ateTick:fim});
     expect(c.plantados()).toHaveLength(1);
-    c.tick(altura);
+    c.tick(principal);
     expect(fatorDeVelocidade(c.ctx,c.j)).toBe(rapido);
     expect(c.j.tecno?.pecas).toHaveLength(1);
     c.tick(ligar);
@@ -470,7 +490,7 @@ describe('os movimentos do Artífice (D-239)', () => {
     const c = cena();
     c.tecla('construto_canhao');
     c.tick(ligar);
-    if (nivel === 'alto') c.tick(altura);
+    if (nivel === 'alto') c.tick(principal);
     const velocidade = fatorDeVelocidade(c.ctx,c.j);
     c.tick({ t: 'selecionarAlvo', alvo: 'b0' });
     c.tick({ t: 'ataqueBasico', alvo: 'b0' });

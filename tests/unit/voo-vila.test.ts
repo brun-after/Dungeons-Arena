@@ -29,7 +29,7 @@ function vila(classe: string) {
   return {j,x,y,ctx,estado,passo,andar};
 }
 
-const altura = {t:'movimentoClasse',botao:1,alternarAltura:true} as const;
+const altura = {t:'movimentoClasse',botao:0} as const;
 const ligar = {t:'movimentoClasse',botao:1} as const;
 describe('voo na muralha da Vila do Centro', () => {
   it.each(['mago','tecnoartifice'])('%s passa pelo muro sem entrar pelo portão', classe => {
@@ -46,7 +46,7 @@ describe('voo na muralha da Vila do Centro', () => {
     andar(42);
     expect(j.px).toBeLessThan(x);
   });
-  it('voo baixo para na parede, C e V não pousam nela e o fim automático procura chão', () => {
+  it('voo baixo para na parede, nem Descer nem Pousar funcionam nela e o fim automático procura chão', () => {
     const {j,x,y,ctx,estado,passo,andar} = vila('tecnoartifice');
     passo(ligar,{t:'mover',dir:'E',dx:1000,dy:0});
     andar(45);

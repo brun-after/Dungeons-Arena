@@ -395,6 +395,10 @@ export class CamadaEntidades {
       m.indicador.position.set(0, m.topo - 16);
       if (e.obrigadoAteTick || m.agradecimento) mostrarAgradecimento(m, !e.morto && (e.obrigadoAteTick ?? 0) > estado.tick);
       const anelVida = anelDeVida(e, estado);
+      // A runa e o anel acompanham o corpo na dobra. A barra de vida continua legível.
+      const dobra = ajuste?.propulsao?.tipo === 'vortice' ? ajuste.propulsao.dobra : 0;
+      m.aneis.alpha = 1 - dobra;
+      if (m.runa) m.runa.alpha = 1 - dobra;
       // 27/12/2026 (D-257): quem não aparece (o escuro, dentro de casa) não refaz os anéis nem as barras.
       const aVista = m.raiz.visible && m.raiz.alpha > 0;
       if (aVista) this.desenharAneis(m, e, estado, !!local?.movimentoClasse?.marcasTravessia?.some(a => a.alvoId === e.id && a.ateTick > estado.tick), controle === e, controle?.alvoSelecionado === e.id ? (controle.alvoTravado ? 'travado' : 'auto') : null, anelVida, transformacaoDe(ctx, e, tickVisual)); // D-225: o anel da sobrecarga

@@ -8,6 +8,7 @@ function filtros(atuais: readonly Filter[] | undefined): readonly Filter[] {
 
 function criar() {
   const grupo = new UniformGroup({
+    uVortices: { value: new Float32Array(3), type: 'vec3<f32>' },
     uA: { value: new Float32Array(4), type: 'vec4<f32>' },
     uB: { value: new Float32Array(4), type: 'vec4<f32>' },
     uC: { value: new Float32Array(4), type: 'vec4<f32>' },
@@ -25,8 +26,9 @@ function criar() {
     ${REFRACAO}
     void main() {
       vec2 p = vTextureCoord * uInputSize.xy + uOutputFrame.xy;
-      vec2 uv = vTextureCoord + dobra(p, uA, uB, uC) * uInputSize.zw;
-      finalColor = texture(uTexture, clamp(uv, uInputClamp.xy, uInputClamp.zw));
+      vec4 luz;
+      vec2 uv = vTextureCoord + dobra(p, uA, uB, uC, luz) * uInputSize.zw;
+      finalColor = refratar(texture(uTexture, clamp(uv, uInputClamp.xy, uInputClamp.zw)), luz);
     }`;
   const filtro = new Filter({
     glProgram: GlProgram.from({ name: 'lente-psiquica', vertex: defaultFilterVert, fragment }),
@@ -39,24 +41,25 @@ export class LenteDoPalco {
   private material?: ReturnType<typeof criar>;
   private ligada = false;
 
-  constructor(private readonly mundo: Container) {}
+  constructor(private readonly mundo: Container, private readonly cenario: Container) {}
 
   quadro(): void {
     const lentes = espacoDo(this.mundo).lentes;
     if (!lentes.length) { this.retirar(); return; }
     const { filtro, u } = this.material ??= criar();
+    for (let i = 0; i < 3; i++) u.uVortices[i] = lentes[i]?.vortice ?? 0;
     projetarLente(this.mundo, lentes[0], u.uA);
     projetarLente(this.mundo, lentes[1], u.uB);
     projetarLente(this.mundo, lentes[2], u.uC);
     if (!this.ligada) {
-      this.mundo.filters = [...filtros(this.mundo.filters), filtro];
+      this.cenario.filters = [...filtros(this.cenario.filters), filtro];
       this.ligada = true;
     }
   }
 
   private retirar(): void {
     if (!this.ligada) return;
-    this.mundo.filters = filtros(this.mundo.filters).filter(f => f !== this.material?.filtro);
+    this.cenario.filters = filtros(this.cenario.filters).filter(f => f !== this.material?.filtro);
     this.ligada = false;
   }
 

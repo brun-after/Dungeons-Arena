@@ -130,8 +130,11 @@ export async function criarPalco(host: HTMLElement, transparente = false): Promi
   const rotulos = new Container({ label: 'rotulos' });
   const voo = new Container({ label: 'voo' });
   const efeitos = new Container({ label: 'efeitos' });
-  const lente = new LenteDoPalco(mundo);
-  mundo.addChild(plano, entidades, escuro, marcas, rotulos, voo, efeitos);
+  // Só o cenário passa pela lente. As barras de vida e as miras continuam legíveis.
+  const cenario = new Container({ label: 'cenario' });
+  cenario.addChild(plano, entidades, escuro);
+  const lente = new LenteDoPalco(mundo, cenario);
+  mundo.addChild(cenario, marcas, rotulos, voo, efeitos);
   const tela = new Container({ label: 'tela' });
   app.stage.addChild(mundo, tela);
 

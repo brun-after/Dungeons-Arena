@@ -267,6 +267,8 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
       !ev.saltoDeId && (h.politicaImpacto === 'projetil' || h.entrega?.cadencia === 'feixe' || voou(h)));
   });
   bus.on('movimentoClasse', ev => {
+    // A própria cena se dobra durante o teleporte, sem o clarão da receita genérica.
+    if (ev.mov === 'vortice_espacial') return;
     if (ev.fase === 'recusado' || ev.fase === 'perdeu') return;
     const de = pos(ev.id);
     const f = RECEITAS[ev.mov];

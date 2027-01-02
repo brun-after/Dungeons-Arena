@@ -3,7 +3,7 @@ import { DT_MS } from '../../core/loop';
 
 export type PoseArtifice =
   | { tipo: 'vortice'; dobra: number; giro: number }
-  | { tipo: 'jetpack'; alto: number; motor: number; pulso: number; impulso: number };
+  | { tipo: 'jetpack'; alto: number; motor: number; pulso: number; impulso: number; tempo?: number };
 
 const suave = (x: number) => {
   const t = Math.min(1, Math.max(0, x));
@@ -26,7 +26,7 @@ export function propulsao(m: ModoDeMovimento, tick: number, agora: number, reduz
   const alto = m.jetpack === 'alto' ? troca : 1 - troca;
   const motor = suave(desde / 240) * suave(resta / 300);
   const impulso = Math.sin(Math.PI * troca) * (m.jetpack === 'alto' ? 1 : -.65);
-  return { tipo:'jetpack', alto, impulso, motor, pulso: reduzido ? 0 : Math.sin(agora / 68) };
+  return { tipo:'jetpack', alto, impulso, motor, tempo: reduzido ? 0 : agora / 1000, pulso: reduzido ? 0 : Math.sin(agora / 68) };
 }
 
 export const ALTURA_VOO = 108;

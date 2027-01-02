@@ -212,13 +212,13 @@ ultimate, eles dão lugar aos três saltos, descritos em "As ultimates".
 
 | Tecla | Movimento | Papel | O que faz | Alcance e recarga |
 |---|---|---|---|---|
-| Shift | **Vórtice Espacial** | fuga | Em 1,5 s o corpo se recolhe na espiral de partida e se recompõe no destino. Não recolhe peças pelo caminho | 4 células no nível 1, 5 s |
+| Shift | **Vórtice Espacial** | fuga | Em 1,5 s o corpo se recolhe na espiral de partida e se recompõe no destino. Não recolhe peças pelo caminho | 10 células no nível 1, 13 no 50 e 15 no 100, 5 s |
 | V | **Jetpack** | viagem | Os propulsores das pernas ligam em voo baixo. V de novo pousa em chão livre | 5 s de voo, 6 s de recarga |
-| C | **Subir ou descer** | altitude | Durante o voo, alterna entre baixo (+85% de velocidade) e alto (+60%). No alto passa sobre peças, telhados e muros das vilas abertas | Sem custo, mantém o prazo do voo |
+| Shift | **Subir ou descer** | altitude | Durante o voo, alterna entre baixo (+85% de velocidade) e alto (+60%). No alto passa sobre peças, telhados e muros das vilas abertas | Sem custo, mantém o prazo do voo |
 | X | **Remanejar** | tática | Os construtos plantados voam até a mira. Se chegam juntos, as runas se fecham e eles encaixam | 8 células, 10 s |
 
 - Nenhum causa dano direto. Lutar e usar Remanejar preservam o voo e a velocidade. Em voo baixo, pisar na peça volta a vesti-la.
-- O botão de centralizar a câmera vira Subir ou Descer durante o voo. O atalho configurado acompanha o botão.
+- O botão do Vórtice Espacial vira Subir ou Descer durante o voo. O atalho configurado acompanha o botão.
 - A KingMachina abre aletas nas pernas e projeta plasma rosa. Seu braço metálico conduz o vórtice.
 - O Vórtice ganha a segunda carga no nível 30 e a terceira no 90. No 30, o Remanejar também devolve 10% da integridade.
 - **Por que saiu o Salto de Sucata:** ele gastava os destroços que o Arremesso em Massa usa, e a classe ficava sem viagem

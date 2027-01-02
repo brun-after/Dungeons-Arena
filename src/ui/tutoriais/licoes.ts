@@ -134,7 +134,7 @@ export const cursos = {
     ],
     planos: [
       { id:'ninho', titulo:'Segurar uma passagem', alvo:'barra', treino:['construto_canhao','construto_canhao'], texto:'Plante as duas peças juntas na entrada e fique atrás delas. Os seus ataques básicos consertam o que está perto. Desmonte quando o grupo inimigo chegar.' },
-      { id:'avanco', titulo:'Voar sobre as peças', alvo:'movimento', movimento:'jetpack', texto:'Ligue o Jetpack e use Subir ou a tecla de centralizar a câmera (C por padrão). Passe sobre um construto sem vesti-lo. Use Remanejar no ar e desça para recuperar velocidade.' },
+      { id:'avanco', titulo:'Voar sobre as peças', alvo:'movimento', movimento:'jetpack', texto:'Ligue o Jetpack e use o movimento principal da classe para subir. Passe sobre um construto sem vesti-lo. Use Remanejar no ar e desça para recuperar velocidade.' },
       { id:'oficina', titulo:'Equipar o grupo', alvo:'barra', texto:'Plante a Barreira ao lado de quem segura a linha de frente e deixe que ele a vista. Fique com o Canhão e conserte os dois de longe.' },
     ], estilos:['canhoneiro','engenheiro_de_campo'],
   },

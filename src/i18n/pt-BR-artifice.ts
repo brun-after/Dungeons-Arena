@@ -70,7 +70,7 @@ export const textosArtifice = {
   'movimento.vortice_espacial': 'Vórtice Espacial',
   'movimento.vortice_espacial.texto': 'Você desaparece num vórtice e ressurge no ponto mirado em 1,5 s. Atravessa o espaço sem vestir as peças pelo caminho.',
   'movimento.jetpack': 'Jetpack',
-  'movimento.jetpack.texto': 'Os propulsores das pernas dão 5 s de voo rápido. Use a tecla de centralizar a câmera ou o botão Subir para ganhar altura. No alto você perde um pouco de velocidade e passa sobre muros e peças. Desça para recuperar velocidade. Pode lutar e remanejar nas duas alturas.',
+  'movimento.jetpack.texto': 'Os propulsores das pernas dão 5 s de voo rápido. Durante o voo, o movimento principal da classe alterna entre Subir e Descer. No alto você perde um pouco de velocidade e passa sobre muros e peças. Desça para recuperar velocidade. Pode lutar e remanejar nas duas alturas.',
   'movimento.remanejar': 'Remanejar',
   'movimento.remanejar.texto': 'Seus construtos plantados voam até a mira. Se chegam juntos, encaixam.',
 
