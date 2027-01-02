@@ -454,9 +454,9 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     if (entrada) miraPocao.emitir({ t: 'usarItem', invId: entrada.invId });
   };
   const centralizar = criarBotaoCentralizar({
-    aoCentralizar: () => {
-      camera.recentralizar();
-    },
+    jetpack: () => jogador()?.movimentoClasse?.modo?.jetpack,
+    alternarAltura: () => { emitir({ t: 'movimentoClasse', botao: 1, alternarAltura: true }); },
+    aoCentralizar: () => { camera.recentralizar(); },
     aoDica: (texto) => {
       mostrarAviso(ui, texto, 1500);
     },

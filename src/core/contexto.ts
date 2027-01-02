@@ -219,6 +219,7 @@ export interface Balance {
     trampolim: { verticalMs: number; desvioGraus: number };
     druida: { primeiro: number; proximo: number; minApoios: number; maxApoios: number; nivelMax: number; saltoMs: number; impulsoMs: number; apoioMs: number };
     viagemPct: number;
+    jetpack: { baixoPct: number; altoPct: number };
     /** Marco 53 (D-203): o recuo foge do inimigo que persegue a até tantas células (senão, o "para trás" de sempre). */
     fugaRaio: number;
     /** D-172: a recarga dos movimentos que não são o principal, em combate (% da normal). */

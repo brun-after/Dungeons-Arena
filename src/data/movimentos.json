@@ -32,8 +32,8 @@
       { "id": "vestir_filo", "nivel": 1, "tipo": "salto", "alcance": 5, "raio": 2, "duracaoMs": 6000, "recargaMs": 14000, "icone": "hab_vestir_filo", "cor": "#ea8a47", "marcos": { "50": { "cargas": 2 } } }
     ],
     "tecnoartifice": [
-      {"id": "deslize_de_engate", "principal": true, "nivel": 1, "tipo": "engate", "alcance": 4, "crescimento": 0.2, "velocidade": 16, "recargaMs": 5000, "icone": "hab_deslize_de_engate", "cor": "#c9a2ff", "mira": true, "marcos": {"30": {"cargas": 2}, "90": {"cargas": 3}}},
-      {"id": "monorroda", "nivel": 1, "tipo": "monorroda", "alcance": 10, "crescimento": 1, "recargaMs": 6000, "raio": 5, "icone": "hab_monorroda", "cor": "#e8c47a"},
+      {"id": "vortice_espacial", "principal": true, "nivel": 1, "tipo": "vortice", "alcance": 4, "crescimento": 0.2, "duracaoMs": 1500, "recargaMs": 5000, "icone": "hab_vortice_espacial", "cor": "#c9a2ff", "mira": true, "marcos": {"30": {"cargas": 2}, "90": {"cargas": 3}}},
+      {"id": "jetpack", "nivel": 1, "tipo": "jetpack", "alcance": 10, "crescimento": 1, "recargaMs": 6000, "duracaoMs": 5000, "icone": "hab_jetpack", "cor": "#e8c47a"},
       {"id": "remanejar", "nivel": 1, "tipo": "remanejar", "alcance": 8, "recargaMs": 10000, "icone": "hab_remanejar", "cor": "#9fc4ff", "mira": true, "marcos": {"30": {"reparoPct": 10}}}
     ]
   }

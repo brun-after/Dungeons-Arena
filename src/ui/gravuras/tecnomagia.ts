@@ -57,7 +57,7 @@ const DO_NUCLEO: Readonly<Record<string, Motivo>> = {
   nucleo_relicario: ['orbe', 'reacao', 'cura'], nucleo_fulguria: ['orbe', 'reacao', 'raio'],
 };
 const DO_MOVIMENTO: Readonly<Record<string, Motivo>> = {
-  deslize_de_engate: ['ancora', 'dardo', 'feixe'], monorroda: ['chakram', 'reacao', 'fenda'], remanejar: ['mao', 'reacao', 'ancora'],
+  vortice_espacial: 'vortex', jetpack: ['chama', 'par'], remanejar: ['mao', 'reacao', 'ancora'],
   // Os três saltos de quem está na máquina: para a frente, de volta e no lugar.
   salto_a_frente: ['salto', 'dardo', 'feixe'], salto_para_tras: ['perna', 'reacao', 'vortex'], salto_da_maquina: ['bota', 'reacao', 'fenda'],
 };

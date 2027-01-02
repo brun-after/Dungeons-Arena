@@ -1,3 +1,4 @@
+import { ALTURA_VOO, alturaDoJetpack, dobraDoVortice, instanteVortice, propulsao } from './voo-artifice';
 import { balancoDaCorda } from '../../combat/balanco';
 export { ARCO_DO_BALANCO, balancoDaCorda } from '../../combat/balanco';
 // Marco 40 (13/11/2026, D-164): o corpo de quem usa o movimento da classe. Antes, o movimento era só o token mais rápido,
@@ -55,8 +56,6 @@ export interface OpcoesCorpoMovimento {
   aliadoDoLocal?: (e: Entidade) => boolean;
 }
 
-/** Alturas em px de tela. */
-const ALTURA_VOO = 62;
 /** Deslocamento dos pés do passageiro para o quadril assentar no dorso de cada modelo. */
 const SELA_PX: Partial<Record<Animal, number>> = { lobo: 7, urso: 18, sapo: 6, tatu: 8, cervo: 10 };
 /** 26/12/2026 (D-248): as costas do Orango de quatro são mais altas que as dos bichos pequenos. */
@@ -117,7 +116,7 @@ export class CorpoEmMovimento {
         this.lances.set(ev.id, { mov: ev.habilidadeId, tipo: 'recuo', inicioMs: agora(), de, para, durMs: 270, fimMs: null });
         return;
       }
-      if (ev.causa === 'teleporte') this.chegadas.set(ev.id, { ms: agora(), de, para });
+      if (ev.causa === 'teleporte' && ev.habilidadeId !== 'vortice_espacial') this.chegadas.set(ev.id, { ms: agora(), de, para });
     });
     bus.on('desconectou', (ev) => { this.desconexoes.desconectou([ev.id, ...(ev.junto ?? [])], agora()); });
     bus.on('reconectou', (ev) => { this.desconexoes.reconectou(ev.id, agora()); });
@@ -188,7 +187,22 @@ export class CorpoEmMovimento {
       mudou = true;
       if (m.astral) a.tinta = 0x78efda;
       switch (m.tipo) {
+        case 'vortice': {
+          const u = instanteVortice(m, estado.tick);
+          const dobra = dobraDoVortice(u);
+          a.propulsao = { tipo:'vortice', dobra, giro: this.o.reduzido?.() ? 0 : 5.4 * dobra };
+          a.alfa = 1 - suave((dobra - .6) / .4);
+          a.escala = Math.max(.001, 1 - dobra);
+          a.alturaPx = 25 * dobra;
+          break;
+        }
         case 'voo': {
+          if (m.jetpack) {
+            a.propulsao = propulsao(m, estado.tick, agoraMs, !!this.o.reduzido?.());
+            a.alturaPx = alturaDoJetpack(a.propulsao);
+            a.zMais = NO_AR;
+            break;
+          }
           // O Mago voa deitado e alto.
           const h = ALTURA_VOO * subidaDoVoo(m, estado, desde);
           a.alturaPx = h + 3 * Math.sin(agoraMs / 260);

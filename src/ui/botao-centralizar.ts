@@ -16,7 +16,7 @@ export interface BotaoCentralizar {
   marcar: (solta: boolean) => void;
 }
 
-export function criarBotaoCentralizar(o: { aoCentralizar: () => void; aoDica: (texto: string) => void }): BotaoCentralizar {
+export function criarBotaoCentralizar(o: { jetpack?: () => 'baixo' | 'alto' | undefined; alternarAltura?: () => void; aoCentralizar: () => void; aoDica: (texto: string) => void }): BotaoCentralizar {
   const botao = document.createElement('button');
   botao.type = 'button';
   botao.className = 'botao-acao centralizar';
@@ -26,7 +26,13 @@ export function criarBotaoCentralizar(o: { aoCentralizar: () => void; aoDica: (t
   botao.title = t('camera.centralizar');
   botao.append(icone('centralizar'));
   let ultimoMs = -Infinity;
+  let altura: 'alto' | 'baixo' | undefined;
   const tocar = (agoraMs: number) => {
+    if (o.jetpack?.()) {
+      ultimoMs = -Infinity;
+      o.alternarAltura?.();
+      return;
+    }
     if (agoraMs - ultimoMs <= DUPLO_MS) {
       ultimoMs = -Infinity;
       o.aoCentralizar();
@@ -47,6 +53,16 @@ export function criarBotaoCentralizar(o: { aoCentralizar: () => void; aoDica: (t
     elemento: botao,
     tocar,
     marcar: (solta) => {
+      const atual = o.jetpack?.();
+      if (altura !== atual) {
+        altura = atual;
+        ultimoMs = -Infinity;
+        const acao = altura === 'baixo' ? 'Subir' : 'Descer';
+        botao.title = altura ? acao + ' com o jetpack' : t('camera.centralizar');
+        botao.setAttribute('aria-label', botao.title);
+        botao.replaceChildren(altura ? acao : icone('centralizar'));
+        botao.classList.toggle('jetpack', !!altura);
+      }
       const v = String(solta);
       if (botao.dataset.solta !== v) botao.dataset.solta = v;
     },

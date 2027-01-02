@@ -6,7 +6,7 @@ import type { PontaElemental } from '../progression/vinculo';
 
 /** Marco 40 (D-164): o modo de movimento em curso (voo, montaria, névoa, marcha, tirolesa, camuflagem ou o preparo). */
 export interface ModoDeMovimento {
-  tipo: 'preparo' | 'voo' | 'nevoa' | 'marcha' | 'tirolesa' | 'camuflado' | 'salto' | 'vestido';
+  tipo: 'vortice' | 'preparo' | 'voo' | 'nevoa' | 'marcha' | 'tirolesa' | 'camuflado' | 'salto' | 'vestido';
   id: string;
   desdeTick: number;
   ateTick?: number;
@@ -14,6 +14,8 @@ export interface ModoDeMovimento {
   vooEstendido?: boolean;
   primeiroDisparo?: number;
   duracaoVoo?: number;
+  jetpack?: 'baixo' | 'alto';
+  trocaAlturaTick?: number;
   x?: number;
   y?: number;
   rumoX?: number;
