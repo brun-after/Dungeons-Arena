@@ -206,7 +206,8 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     const mc = o.jogador()?.movimentoClasse;
     return m.tipo === 'ancora' && mc?.modo?.tipo === 'voo' && (mc.ancora?.ateTick ?? 0) <= o.estado().tick;
   };
-  const miraNoMapa = (m: MovimentoDaClasse) => m.mira || mirarAncora(m) || (m.tipo === 'prata' && o.teclas);
+  const altura = (m: MovimentoDaClasse) => m.tipo === 'vortice' && o.jogador()?.movimentoClasse?.modo?.jetpack;
+  const miraNoMapa = (m: MovimentoDaClasse) => !altura(m) && (m.mira || mirarAncora(m) || (m.tipo === 'prata' && o.teclas));
 
   // O mouse tem prioridade sobre as teclas. No celular o direcional continua livre para guiar.
   let deslize: { desde: number; enviado: number; mira: Rumo } | null = null;
@@ -363,7 +364,8 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       const semServo = acao === null;
       const trocar = acao === 'trocar';
       if (mirando === i && (semServo || trocar)) armar(null);
-      const alternativo = ordem?.nome ?? (eu.posseId
+      const nivel = altura(m);
+      const alternativo = nivel ? (nivel === 'baixo' ? 'Subir' : 'Descer') : ordem?.nome ?? (eu.posseId
         ? (i === 0 ? 'Próxima invocação' : i === 1 ? 'Voltar ao corpo' : 'Formação')
         : comandoDeMovimento(o.estado(),eu,i) ?? '');
       const nome = alternativo || (m.tipo === 'troca' ? 'Comandos da horda' : nomeDoMovimento(m));
@@ -388,7 +390,10 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
           : alternativo === 'Formação' ? gravura({ id: 'comando_sepulcral', icone: 'caveira', elemento: 'trevas' })
           : preparo || bombas ? desenhoDaRetorta(preparo ?? { a:alternativo === 'Implodir' ? 'eter' : 'fulminato' },alternativo) : gravura(m);
         b.botao.replaceChildren(icone,b.resta);
-        if (ordem || eu.posseId) {
+        if (nivel) {
+          b.botao.dataset.legenda = alternativo;
+          b.botao.style.removeProperty('--reagente');
+        } else if (ordem || eu.posseId) {
           b.botao.dataset.legenda = ordem?.legenda ?? (i === 0 ? 'Alternar' : i === 1 ? 'Voltar' : 'Formação');
           b.botao.style.setProperty('--reagente', '#ecd9ff');
         } else if (alquimista(eu)) b.botao.dataset.legenda = alternativo || ['Propulsão','Deslizar','Saltar'][i] || '';
@@ -396,7 +401,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
           delete b.botao.dataset.legenda;
           b.botao.style.removeProperty('--reagente');
         }
-        b.botao.dataset.retorta = alternativo;
+        b.botao.dataset.retorta = nivel ? '' : alternativo;
         if (o.teclas) {
           b.tecla = document.createElement('span');
           b.tecla.className = 'tecla';
@@ -451,7 +456,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       if (horda && i === 2) return 0;
       const m = i >= 0 && doBotao(horda ? 0 : i);
       if (!eu || !m || eu.posseId || seletorAte > o.estado().tick || saltoDaMaquina(eu, i, o.estado().tick)
-        || comandoDeMovimento(o.estado(), eu, i) || posto(m, eu) === 'trocar') return 0;
+        || altura(m) || comandoDeMovimento(o.estado(), eu, i) || posto(m, eu) === 'trocar') return 0;
       if (m.tipo === 'acelerar') return distanciasDoAcelerar(o.ctx, eu.nivel).longe;
       return alcanceNoNivel(parametros(m, eu.nivel), eu.nivel);
     },
@@ -470,7 +475,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         usar(i, undefined, peloMouse(m, r));
         return;
       }
-      const c = mirarAncora(m) ? o.cursor(true) : m.mira ? o.cursor() : null;
+      const c = mirarAncora(m) ? o.cursor(true) : m.mira && !altura(m) ? o.cursor() : null;
       usar(i, c ?? undefined);
       return undefined;
     },

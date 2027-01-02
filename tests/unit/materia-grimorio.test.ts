@@ -1,6 +1,7 @@
 import { Container, Texture } from 'pixi.js';
 import { BufferGeometry, InstancedMesh, Scene } from 'three';
 import { describe, expect, it } from 'vitest';
+import { desenharVortice } from '../../src/render/movimento/vortice-artifice';
 import { Materia3d } from '../../src/render/cena3d/materia3d';
 import { Pincel } from '../../src/render/vfx/pincel';
 import { Espaco, espacoDo, projetarLente, type Frente } from '../../src/render/vfx/grimorio/espaco';
@@ -89,6 +90,19 @@ describe('Matéria no espaço da câmera', () => {
     voo(p, formaDe(h), pontos, 0.6, true);
     expect(espaco.lentes).toHaveLength(0);
     p.destruir();
+  });
+
+  it('o vórtice fecha no salto e inverte a mesma refração na chegada', () => {
+    const lente = (u: number, rei = false, reduzido = false) => {
+      const espaco = new Espaco();
+      desenharVortice(espaco, { x: 8, y: 40 }, u, rei, reduzido);
+      return espaco.lentes[0];
+    };
+    for (const u of [0, .5, 1]) expect(lente(u)).toBeUndefined();
+    expect(lente(.25)).toEqual(lente(.75));
+    expect(lente(.25)).toMatchObject({ x: 8, y: 15, vortice: -.5, forca: 1 });
+    expect(lente(.25, true)).toMatchObject({ vortice: .5 });
+    expect(lente(.25, false, true)?.forca).toBeLessThan(1);
   });
 
   it('limita o custo de lentes simultâneas e isola as câmeras', () => {

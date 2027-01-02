@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { criarPlasma } from './plasma-artifice';
 import type { PoseArtifice } from '../movimento/voo-artifice';
 
 const JOELHO_DIREITO = new THREE.Vector3(.53, 0, .85).normalize();
@@ -29,49 +30,46 @@ export function posarArtifice(rig: THREE.Skeleton, p: PoseArtifice, rei: boolean
   osso('lowerarm_r')?.rotateZ((rei ? -.81 : -.38) * dobra);
 }
 
-type Motor = { pe: THREE.Bone; joelho: THREE.Bone; bocal: THREE.Group; chama: THREE.Group; aletas: THREE.Mesh[] };
+type Motor = { pe: THREE.Bone; joelho: THREE.Bone; bocal: THREE.Group; chama: THREE.Mesh; plasma: ReturnType<typeof criarPlasma>; aletas: THREE.Mesh[] };
 
 /** Dois bocais independentes, com aletas articuladas e plasma rosa na KingMachina. */
 export class Propulsores {
   private readonly motores: Motor[] = [];
   private readonly apoio = new THREE.Vector3();
   private readonly metal = new THREE.MeshStandardMaterial({color:0x424a58, metalness:.67, roughness:.35});
-  private readonly plasma: THREE.MeshBasicMaterial;
   private readonly luz = new THREE.MeshBasicMaterial({color:0xfff6ef});
   private readonly bocal = new THREE.CylinderGeometry(.065,.094,.17,10);
   private readonly aro = new THREE.CylinderGeometry(.099,.099,.033,10);
-  private readonly jato = new THREE.ConeGeometry(.083,1,10).rotateX(Math.PI).translate(0,-.5,0);
+  private readonly jato = new THREE.BoxGeometry(.48,1,.48).translate(0,-.5,0);
   private readonly aleta = new THREE.BoxGeometry(.025,.19,.066).translate(0,-.09,0);
 
   constructor(private readonly raiz: THREE.Object3D, rig: THREE.Skeleton, rei: boolean) {
-    this.plasma = new THREE.MeshBasicMaterial({ color:rei ? 0xff479c : 0x50ddff, toneMapped:false });
+    this.luz.color.setHex(rei ? 0xffcedd : 0xccfaff);
     for (const lado of ['l','r']) {
       const pe = rig.getBoneByName('foot_'+lado), joelho = rig.getBoneByName('calf_'+lado);
       if (!pe || !joelho) continue;
-      const bocal = new THREE.Group(), chama = new THREE.Group();
+      const bocal = new THREE.Group();
+      const plasma = criarPlasma(rei, lado === 'l' ? 0 : 4);
+      const chama = new THREE.Mesh(this.jato, plasma.material);
       bocal.name = 'propulsor-'+lado;
       const aro = new THREE.Mesh(this.aro,this.luz);
       aro.position.y = -.08;
       chama.position.y = -.09;
-      const miolo = new THREE.Mesh(this.jato,this.luz);
-      miolo.scale.set(.74,.68,.74);
-      miolo.position.z = .031;
-      chama.add(new THREE.Mesh(this.jato,this.plasma),miolo);
       bocal.add(new THREE.Mesh(this.bocal,this.metal),aro,chama);
       const aletas = rei ? [-1,1].map(s => {
-        const placa = new THREE.Mesh(this.aleta,this.plasma);
+        const placa = new THREE.Mesh(this.aleta,this.metal);
         placa.position.set(s*.073,.079,0);
         bocal.add(placa);
         return placa;
       }) : [];
-      this.motores.push({pe,joelho,bocal,chama,aletas});
+      this.motores.push({pe,joelho,bocal,chama,plasma,aletas});
       raiz.add(bocal);
     }
   }
 
   atualizar(p: PoseArtifice | undefined): void {
-    for (const {pe,joelho,bocal,chama,aletas} of this.motores) {
-      bocal.visible = p?.tipo === 'jetpack';
+    for (const {pe,joelho,bocal,chama,plasma,aletas} of this.motores) {
+      bocal.visible = p?.tipo === 'jetpack' && p.motor > .001;
       if (p?.tipo !== 'jetpack') continue;
       this.raiz.worldToLocal(pe.getWorldPosition(bocal.position));
       this.raiz.worldToLocal(joelho.getWorldPosition(this.apoio));
@@ -79,13 +77,17 @@ export class Propulsores {
       bocal.position.z -= .12;
       bocal.scale.setScalar(p.motor);
       bocal.rotation.x = .52 - .43 * p.alto;
-      chama.scale.y = .44 + .23 * (1 - p.alto) + .25 * p.impulso + .055 * p.pulso;
+      plasma.tempo.value = (p.tempo ?? 0) + plasma.fase;
+      chama.scale.y = .64 + .32 * (1 - p.alto) + .25 * p.impulso + .055 * p.pulso;
       for (const a of aletas) a.rotation.z = Math.sign(a.position.x) * (.18 + .75 * p.alto + .25 * p.impulso);
     }
   }
 
   destruir(): void {
-    for (const m of this.motores) m.bocal.removeFromParent();
-    for (const recurso of [this.bocal,this.aro,this.jato,this.aleta,this.plasma,this.luz,this.metal]) recurso.dispose();
+    for (const m of this.motores) {
+      m.bocal.removeFromParent();
+      m.plasma.material.dispose();
+    }
+    for (const recurso of [this.bocal,this.aro,this.jato,this.aleta,this.luz,this.metal]) recurso.dispose();
   }
 }

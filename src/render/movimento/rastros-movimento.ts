@@ -29,8 +29,9 @@ import { centroDaCelula, centroNoChao, type Projecao } from '../projecao';
 import { anelDePoeira, baseDoTotem, circuloAcelerar, COR_ARCANA, linhaDeAlcance, marcaDoPosto, rachaduras, sigilo } from './chao-movimento';
 import { KINGMACHINA } from '../vivos/kingmachina';
 import { chaveDaSkin } from '../vivos/classes-vivas';
-import { desenharVortice, jatosPlanos } from './vortice-artifice';
-import { propulsao, alturaDoJetpack, instanteVortice } from './voo-artifice';
+import { espacoDo } from '../vfx/grimorio/espaco';
+import { desenharVortice, JatosDoAtlas } from './vortice-artifice';
+import { propulsao, instanteVortice } from './voo-artifice';
 import { NuvemDaNevoa, type NuvemNoQuadro, type TrevasNoQuadro } from './nuvem-nevoa';
 import { TrilhasDeslize, VERDE_DESLIZE, reflexoDeslize } from './trilhas-deslize';
 import { ARCO_DO_BALANCO, balancoDaCorda, MAOS_PX, naNevoa, pendulo, PIVO_PX, type CorpoEmMovimento } from './corpo-movimento';
@@ -73,6 +74,8 @@ export interface OpcoesRastros {
 }
 
 export class RastrosDeMovimento {
+  private readonly jatos: JatosDoAtlas;
+  private readonly espaco;
   private readonly chao = new Graphics();
   private readonly ar = new Graphics();
   private readonly adornos = new Graphics();
@@ -85,6 +88,8 @@ export class RastrosDeMovimento {
   private readonly rotulos: RotulosDeViagem;
 
   constructor(camadaChao: Container, camadaAr: Container, private readonly corpo: CorpoEmMovimento, private readonly o: OpcoesRastros) {
+    this.jatos = new JatosDoAtlas(camadaAr);
+    this.espaco = espacoDo(camadaAr.parent ?? camadaAr);
     camadaChao.addChild(this.chao);
     camadaAr.addChild(this.ar, this.adornos);
     this.rotulos = new RotulosDeViagem(camadaAr);
@@ -183,6 +188,7 @@ export class RastrosDeMovimento {
   }
 
   quadro(estado: EstadoJogo, agoraMs: number, detalhes = true, convite?: (e: Entidade) => string | null): void {
+    this.jatos.limpar();
     const { chao, ar, adornos } = this;
     if (detalhes && adornos.context.instructions.length) adornos.clear();
     if (chao.context.instructions.length) chao.clear();
@@ -248,10 +254,10 @@ export class RastrosDeMovimento {
       if (!m || (m.tipo === 'camuflado' && !aliado)) continue;
       const pos = this.o.posicao(e);
       if (m.tipo === 'vortice') {
-        desenharVortice(ar, this.tela(pos.x, pos.y), instanteVortice(m, estado.tick), chaveDaSkin(e.aparencia?.skin, 'tecnoartifice') === 'skin:' + KINGMACHINA, reduzido);
+        desenharVortice(this.espaco, this.tela(pos.x, pos.y), instanteVortice(m, estado.tick), chaveDaSkin(e.aparencia?.skin, 'tecnoartifice') === 'skin:' + KINGMACHINA, reduzido);
       } else if (m.jetpack && this.o.borda2d?.(e)) {
         const motor = propulsao(m, estado.tick, agoraMs, reduzido);
-        jatosPlanos(ar, this.tela(pos.x, pos.y), alturaDoJetpack(motor), motor.pulso, chaveDaSkin(e.aparencia?.skin, 'tecnoartifice') === 'skin:' + KINGMACHINA);
+        this.jatos.desenhar(this.tela(pos.x, pos.y), motor, chaveDaSkin(e.aparencia?.skin, 'tecnoartifice') === 'skin:' + KINGMACHINA);
       } else if (m.tipo === 'nevoa') {
         const membros = [this.tela(pos.x, pos.y)];
         for (const s of estado.entidades) {
@@ -465,6 +471,7 @@ export class RastrosDeMovimento {
     this.chao.clear();
     this.adornos.clear();
     this.efemeros = [];
+    this.jatos.limpar();
     this.nevoa.limpar();
     this.chegadasDoPosto.clear();
     this.corpo.trevasDoPosto.clear();
@@ -478,6 +485,7 @@ export class RastrosDeMovimento {
     this.ar.destroy();
     this.adornos.destroy();
     this.rotulos.destruir();
+    this.jatos.destruir();
     this.nevoa.destruir();
   }
 }

@@ -38,7 +38,7 @@ export function desenharMovimentos(corpo: HTMLElement, j: Entidade, ctx: Context
       ? [teclaDaAcao('movimento1'), teclaDaAcao('movimento2')]
       : [teclaDaAcao(ACOES[botoes.indexOf(m.id)] ?? null)];
     const tecla = m.tipo === 'jetpack'
-      ? [teclas[0], teclaDaAcao('centralizar')].filter(Boolean).join(' / ')
+      ? [teclas[0], teclaDaAcao('movimento1')].filter(Boolean).join(' / ')
       : teclas.every(Boolean) ? teclas.join(' e depois ') : '';
     if (tecla) titulo.append(el('span', 'grimorio-rank', tecla));
     textos.append(titulo, el('p', 'detalhe-item', textoDoMovimento(m)));

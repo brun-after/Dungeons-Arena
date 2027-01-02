@@ -55,7 +55,7 @@ export const textosTeclas = {
   'acaoTecla.alternarFormacao': 'Alternar formação',
   'config.atalhosOcupada': '{tecla} já está em uso. Escolha outra tecla ou libere essa em Configurações.',
   'acaoTecla.dispensar': 'Horda do Necromante (L por padrão) ou dispensar invocações',
-  'acaoTecla.centralizar': 'Centralizar a câmera / Altura do jetpack',
+  'acaoTecla.centralizar': 'Centralizar a câmera',
   'acaoTecla.pausar': 'Limpar o alvo e pausar',
   // 28/12/2026 (D-259): as duas interfaces de toque e os nomes sob os medalhões da interface em arco.
   'config.interfaceToque': 'Botões na tela',

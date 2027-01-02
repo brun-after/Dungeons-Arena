@@ -40,7 +40,7 @@ import { chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import { construirEfeito } from './registro-efeitos';
 import { comecarDeslize, largarSeguirNoRecuo } from './deslize';
-import { atravessarVortice, TIPOS_DO_ARTIFICE, usarMovimentoDoArtifice } from './movimento-artifice';
+import { alternarAltura, atravessarVortice, TIPOS_DO_ARTIFICE, usarMovimentoDoArtifice } from './movimento-artifice';
 import { estenderEspelho, lugarDoEspelho } from './linha-do-espelho';
 import { sairDoVeu, TIPOS_ALQUIMICOS, usarMovimentoAlquimico } from './movimento-alquimista';
 import { corpoCabe } from '../world/corpo';
@@ -285,6 +285,11 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   const tick = estado.tick;
   const recusar = (motivo: string) => { saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'recusado', motivo }); };
   const atual = modo(e);
+  // Em voo, o movimento principal muda de função mesmo com o Vórtice em recarga.
+  if (atual?.jetpack && m.tipo === 'vortice') {
+    alternarAltura(estado, ctx, e, saida);
+    return;
+  }
   if (atual?.tipo === 'vortice' || atual?.trampolim !== undefined) return;
   if (atual?.tipo === 'voo' && m.tipo === 'voo') {
     descarregar(estado, ctx, e, null, false, saida);

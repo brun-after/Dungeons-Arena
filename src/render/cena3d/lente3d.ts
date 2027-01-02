@@ -10,6 +10,7 @@ export class Lente3d {
   private readonly tamanho = new THREE.Vector2();
   private readonly canto = new THREE.Vector2();
   private readonly tela = new THREE.Vector2();
+  private readonly vortices = new Float32Array(3);
   private readonly a = new Float32Array(4);
   private readonly b = new Float32Array(4);
   private readonly c = new Float32Array(4);
@@ -18,6 +19,7 @@ export class Lente3d {
     uniforms: {
       imagem: { value: null as THREE.FramebufferTexture | null },
       tela: { value: this.tela }, tamanho: { value: this.tamanho }, canto: { value: this.canto },
+      uVortices: { value: this.vortices },
       uA: { value: this.a }, uB: { value: this.b }, uC: { value: this.c },
     },
     depthTest: false, depthWrite: false, blending: THREE.NoBlending,
@@ -34,8 +36,9 @@ export class Lente3d {
       ${REFRACAO}
       void main(){
         vec2 p = vec2(gl_FragCoord.x, tela.y - gl_FragCoord.y);
-        vec2 uv = (gl_FragCoord.xy - canto + vec2(1., -1.) * dobra(p, uA, uB, uC)) / tamanho;
-        gl_FragColor = texture2D(imagem, uv);
+        vec4 luz;
+        vec2 uv = (gl_FragCoord.xy - canto + vec2(1., -1.) * dobra(p, uA, uB, uC, luz)) / tamanho;
+        gl_FragColor = refratar(texture2D(imagem, uv), luz);
       }`,
   });
 
@@ -56,6 +59,7 @@ export class Lente3d {
     const dpr = r.getPixelRatio();
     let x0 = this.tela.x, y0 = this.tela.y, x1 = 0, y1 = 0;
     for (const [i, v] of [this.a, this.b, this.c].entries()) {
+      this.vortices[i] = lentes[i]?.vortice ?? 0;
       projetarLente(mundo, lentes[i], v);
       v[0] = (v[0] ?? 0) * dpr;
       v[1] = (v[1] ?? 0) * dpr;
