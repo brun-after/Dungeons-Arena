@@ -43,7 +43,7 @@ function* acharOssos<P>(raiz: THREE.Object3D, mover: (p: P) => void, amostras: r
   return nos.filter((o) => move.has(o));
 }
 
-const TIPO: Record<NonNullable<Marca['veu']>['tipo'], number> = { liso: 0, casca: 1, runa: 2, facho: 3 };
+const TIPO: Record<NonNullable<Marca['veu']>['tipo'], number> = { liso: 0, casca: 1, runa: 2, facho: 3, laser: 4 };
 
 interface Lote { pos: number[]; nor: number[]; uv: number[]; cor: number[]; mat: number[]; osso: number[]; idx: number[] }
 const lote = (): Lote => ({ pos: [], nor: [], uv: [], cor: [], mat: [], osso: [], idx: [] });
@@ -142,7 +142,15 @@ const v = new THREE.Vector3(), s = new THREE.Vector3(), giro = new THREE.Quatern
 const acaso = (i: number, k: number): number => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /** Como o modelo está neste quadro, além da pose: montando-se (s desde o começo) ou desabando (s desde a queda). */
-export interface Montagem { origem?: THREE.Vector3 | undefined; monta?: number | undefined; cai?: number | undefined; aberto?: number | undefined }
+export interface Montagem {
+  origem?: THREE.Vector3 | undefined;
+  placas?: readonly THREE.Matrix4[] | undefined;
+  monta?: number | undefined;
+  cai?: number | undefined;
+  aberto?: number | undefined;
+}
+const pontoInicial = new THREE.Vector3(), giroInicial = new THREE.Quaternion(), escalaInicial = new THREE.Vector3();
+const escalaFinal = new THREE.Vector3();
 
 /**
  * Escreve nas matrizes `para` (16 por osso, no espaço do modelo) a pose que o molde tem agora. Na montagem, cada peça
@@ -163,8 +171,21 @@ export function escreverOssos(molde: Molde<never>, para: Float32Array, q: Montag
     }
     m4.copy(o.matrixWorld);
     const n0 = nasce[i] as number;
-    if (q.monta !== undefined && n0 >= 0) {
-      const k = saidaDaPeca((q.monta - n0) / 0.42);
+    const de = q.placas && q.placas[o.userData.placa as number];
+    if (q.monta !== undefined && de) {
+      // O primeiro quadro reproduz a transformação da própria placa no rig.
+      // Ela se solta para fora, gira e trava na armação da máquina.
+      const t = Math.max(0,Math.min(1,(q.monta-n0)/.74)), k=t*t*(3-2*t);
+      de.decompose(pontoInicial,giroInicial,escalaInicial);
+      m4.decompose(v,giro,escalaFinal);
+      const arco = Math.sin(t*Math.PI), lado = Math.sign(v.x);
+      pontoInicial.lerp(v,k);
+      pontoInicial.x += lado*arco*.33;
+      pontoInicial.y += arco*.23;
+      pontoInicial.z += arco*.34;
+      m4.compose(pontoInicial,giroInicial.slerp(giro,k),escalaInicial.lerp(escalaFinal,k));
+    } else if (q.monta !== undefined && (n0 >= 0 || q.placas)) {
+      const k = saidaDaPeca((q.monta - (n0>=0 ? n0 : .28)) / 0.42);
       if (k < 1) {
         v.setFromMatrixPosition(m4);
         const fora = Math.max(0.2, Math.hypot(v.x, v.z)), longe = (1 - k) * 0.9;

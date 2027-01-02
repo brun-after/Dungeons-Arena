@@ -468,7 +468,7 @@ export class Vivos3d implements PalcoDosVivos {
     a.programas.conferir(a.ator.roupa, a.ator.sinaisRetorta ? 1 : 0, a.ator.cobertas);
   }
 
-  conjurando(obra: string): void { this.artifice.conhecer([], obra); }
+  conjurando(obra: string, king = false): void { this.artifice.conhecer([], obra, king); }
   /** Marco 63 (D-239): vem depois de `pedir`, com o ator já na pose do quadro. */
   tecnomagia(e: Entidade, l: LugarDaTecnomagia): number | null {
     const a = this.atores.get(e.id);
