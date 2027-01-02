@@ -1,4 +1,5 @@
 import { movimentosDosBotoes } from '../../combat/movimento-classe';
+import { sobrecargaDe } from '../../combat/sobrecarga';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
@@ -226,8 +227,10 @@ export function tutoriaisNaPartida(ctx: ContextoSimulacao, ui: HTMLElement, op: 
         : controle ? '[data-testid="habilidade-' + controle + '"]' : '';
     } else if (alvo === 'movimento') {
       const jogador = buscarEntidade(partida.estado(),partida.idLocal);
-      const indice = atual.movimento && jogador
-        ? movimentosDosBotoes(ctx,jogador).findIndex(m => m.id === atual?.movimento) : 0;
+      const movimento = atual.id === 'ancora-voo' && jogador && sobrecargaDe(jogador) === 100
+        ? 'voo_arcano' : atual.movimento;
+      const indice = movimento && jogador
+        ? movimentosDosBotoes(ctx,jogador).findIndex(m => m.id === movimento) : 0;
       seletor = '[data-testid="movimento-classe-' + String(indice) + '"]';
     } else if (alvo === 'horda') seletor = '.chip-invocacoes';
     else if (alvo === 'beber' && ui.querySelector('[data-retorta="Beber"]')) seletor = '[data-retorta="Beber"]';

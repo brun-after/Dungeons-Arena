@@ -13,6 +13,8 @@ export interface Nota {
 // Lista editorial pública. Cada mudança tem identidade própria, mesmo na mesma versão.
 // Não incluir segredos nem notas técnicas no cliente. Ver docs/TUTORIAIS.md.
 export const notas: readonly Nota[] = [
+  { id:'mago-ancora-voo', data:'02/01/2027', tema:'mago', licao:'ancora-voo',
+    texto:'Aprenda a descarregar mesmo começando com a barra vazia. Coloque a Âncora, volte ao totem e use Voo Arcano duas vezes.' },
   { id:'horda-proximo-alvo', data:'01/01/2027', tema:'necromante', licao:'formacao',
     texto:'Após alternar a formação pelo atalho, use Próximo alvo em até 3 s. A horda ataca o novo alvo e você ganha 20 de Domínio uma vez por ordem.' },
   { id:'horda-atalhos-diretos', data:'01/01/2027', tema:'necromante', licao:'ordens',
