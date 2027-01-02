@@ -43,7 +43,7 @@ function chama(pai: Container) {
         }`,
     }),
   });
-  const malha = pai.addChild(new Mesh({ geometry: new MeshGeometry(), shader }));
+  const malha = pai.addChild(new Mesh({ geometry: new MeshGeometry({}), shader }));
   malha.blendMode = 'add';
   malha.pivot.x = .5;
   return { malha, shader, u: dados.uniforms };
