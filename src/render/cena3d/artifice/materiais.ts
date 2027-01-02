@@ -12,7 +12,7 @@ export interface Marca {
   /** Peça acesa: 1 na cor da primeira runa, 2 na da segunda. */
   luz?: 1 | 2;
   /** Luz em volume: vai para a segunda malha, a transparente. */
-  veu?: { tipo: 'liso' | 'casca' | 'runa' | 'facho'; a: number; b: number; cor: 1 | 2 | 3 };
+  veu?: { tipo: 'liso' | 'casca' | 'runa' | 'facho' | 'laser'; a: number; b: number; cor: 1 | 2 | 3 };
 }
 const marca = (m: Marca): THREE.MeshBasicMaterial => {
   const q = new THREE.MeshBasicMaterial();
@@ -54,6 +54,12 @@ export const facho = veuDe('facho', 0.8, 0.5, 1);
 export const facho2 = veuDe('facho', 0.8, 0.5, 2);
 /** A runa gravada numa placa: a metade esquerda é da primeira peça, a direita da segunda. */
 export const gravada = veuDe('runa', 0.95, 0, 1);
+/** Faces, nervuras e emissores das máquinas da KingMachina. */
+export const holograma = veuDe('laser',.19,0,1);
+export const vitral = veuDe('laser',.17,0,2);
+export const nervura = veuDe('laser',.25,.36,2);
+export const laser = veuDe('laser',.86,1,1);
+export const laser2 = veuDe('laser',.86,1,2);
 
 const PAR = new Map<THREE.Material, THREE.Material>([[luz, luz2], [vidro, vidro2], [fio, fio2], [veu, veu2], [facho, facho2], [cupula, vidro2]]);
 /** Passa as peças para a luz da segunda runa do par. */

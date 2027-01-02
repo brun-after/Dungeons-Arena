@@ -97,6 +97,7 @@ varying vec4 vTec;
 varying vec2 vUv2;
 varying vec3 vN;
 varying vec3 vO;
+varying vec3 vPos;
 void main() {
   vTec = tecMat;
   vUv2 = uv;
@@ -106,6 +107,7 @@ void main() {
   #include <defaultnormal_vertex>
   #include <begin_vertex>
   #include <skinning_vertex>
+  vPos = transformed;
   #include <project_vertex>
   vN = transformedNormal;
   vO = isOrthographic ? vec3(0.0, 0.0, 1.0) : -mvPosition.xyz;
@@ -122,6 +124,7 @@ varying vec4 vTec;
 varying vec2 vUv2;
 varying vec3 vN;
 varying vec3 vO;
+varying vec3 vPos;
 float grao(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
 float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(grao(i), grao(i + vec2(1.0, 0.0)), f.x), mix(grao(i + vec2(0.0, 1.0)), grao(i + vec2(1.0, 1.0)), f.x), f.y); }
 void main() {
@@ -145,11 +148,32 @@ void main() {
     cor *= mix(0.1, 1.0, traco) * mix(0.45, 1.0, viva);
     alfa = contorno * vTec.y * mix(0.45, 1.0, viva) * min(1.0, 0.35 + forca);
     cobre = 1.0;
-  } else {
+  } else if (vTec.x < 3.5) {
     float corre = ruido(vec2(vUv2.x * 14.0, vUv2.y * 5.0 - tempo * 7.0)) * 0.6 + ruido(vec2(vUv2.x * 31.0, vUv2.y * 11.0 - tempo * 13.0)) * 0.4;
     float ponta = smoothstep(0.0, 0.03, vUv2.y) * (1.0 - smoothstep(0.45, 1.0, vUv2.y));
     cor = mix(cor, vec3(1.0), 0.6 * smoothstep(0.8, 1.0, frente));
     alfa = pow(frente, 1.8) * vTec.y * ponta * mix(1.0, 0.3 + 1.3 * corre, vTec.z) * forca;
+  } else {
+    // Luz projetada no espaço da máquina. Filtrar as linhas evita cintilação
+    // nas vistas distantes. Só a face de entrada acumula cor nos volumes.
+    if (!gl_FrontFacing) discard;
+    float h = vPos.y + .18*vPos.x;
+    float linhas = (.5+.5*cos(h*144.0-tempo*3.0))*(1.0-smoothstep(.018,.055,fwidth(h)));
+    float pulso = pow(.5+.5*cos(7.7*h-tempo*4.5),32.0);
+    vec2 margem = min(vUv2,1.-vUv2);
+    vec2 pixel = margem / max(fwidth(vUv2),vec2(.00001));
+    float contorno = (1.-smoothstep(.2,1.15,min(pixel.x,pixel.y)))*step(.0001,min(margem.x,margem.y));
+    float borda = max(pow(max(0.,1.0-frente),1.75),contorno*.83);
+    float fio = max(vTec.z, max(borda,pulso*.74));
+    vec3 base = mix(vec3(.034,.11,.35), vec3(.29,.042,.32), .5+.5*sin(vPos.y*2.3+vPos.z));
+    vec3 neon = mix(vec3(.12,.83,1.0),vec3(1.,.16,.53),step(1.5,vTec.w));
+    cor = mix(base, mix(neon,cor,.23), min(1.,fio+.12*linhas));
+    cor += vec3(.62,.86,1.) * pow(fio,7.)*.66;
+    alfa = clamp((vTec.y+.44*borda+.09*linhas+.3*pulso)*forca,0.,.96);
+    gl_FragColor = vec4(cor,alfa);
+    #include <colorspace_fragment>
+    gl_FragColor.rgb *= alfa;
+    return;
   }
   alfa = min(alfa, 1.0);
   if (alfa < 0.004) discard;

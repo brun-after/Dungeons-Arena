@@ -43,6 +43,18 @@ export class Copia {
   chave = '';
   giro: number | null = null;
 
+  /** Os cabos de laser seguem as braçadeiras durante o voo. */
+  ligarPlacas(ligar: (p:THREE.Vector3)=>void): void {
+    const matrizes = this.esq.boneMatrices;
+    if (!matrizes) return;
+    this.assado.molde.nos.forEach((o,i)=>{
+      if (o.userData.bracadeira) {
+        const centro = new THREE.Vector3().fromArray(matrizes,i*16+12);
+        ligar(centro.applyMatrix4(this.raiz.matrixWorld));
+      }
+    });
+  }
+
   constructor(readonly id: string, readonly assado: Assado, cena: THREE.Scene) {
     const { molde } = assado;
     this.esq = new EsqueletoDeDados(molde.nos.length);
@@ -50,6 +62,7 @@ export class Copia {
       if (!g) continue;
       const mat = m(this.u), malha = new THREE.SkinnedMesh(g, mat);
       if (id.startsWith('king:') && mat instanceof THREE.MeshStandardMaterial) polir(mat, true);
+      if (id.startsWith('king:ult_') && ordem === 0) mat.side = THREE.DoubleSide;
       malha.bindMode = THREE.DetachedBindMode;
       malha.bind(this.esq, IGUAL);
       malha.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 3);
@@ -128,12 +141,12 @@ export class Copia {
     this.assado.modelo.mover(this.pose);
   }
   /** Grava os ossos deste quadro. Vem sempre logo depois de `posar`: o molde é o mesmo para todas as cópias. */
-  escrever(montaS: number | undefined, agoraMs: number, origem?: THREE.Vector3): void {
+  escrever(montaS: number | undefined, agoraMs: number, origem?: THREE.Vector3, placas?: readonly THREE.Matrix4[]): void {
     // A silhueta usa a pose final enquanto o metal viaja da mão até ela.
     // Só há um desenho extra durante a montagem e a geometria é a mesma.
     const { molde } = this.assado;
     if (this.projecao) this.projecao.visible = false;
-    if (origem && montaS !== undefined && montaS < .85 && molde.corpo) {
+    if (origem && montaS !== undefined && montaS < .85 && molde.corpo && !placas) {
       if (!this.projecao) {
         const mat = new THREE.MeshBasicMaterial({ color: 0xe4b1d2, wireframe: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
         const g = new THREE.SkinnedMesh(molde.corpo, mat);
@@ -151,7 +164,7 @@ export class Copia {
       escreverOssos(molde, h.skeleton.boneMatrices as Float32Array);
       if (h.skeleton.boneTexture) h.skeleton.boneTexture.needsUpdate = true;
     }
-    escreverOssos(this.assado.molde, this.esq.boneMatrices as Float32Array, { origem, ...(montaS !== undefined && { monta: montaS }), ...(this.caiMs !== null && { cai: (agoraMs - this.caiMs) / 1000 }) });
+    escreverOssos(this.assado.molde, this.esq.boneMatrices as Float32Array, { origem, placas, ...(montaS !== undefined && { monta: montaS }), ...(this.caiMs !== null && { cai: (agoraMs - this.caiMs) / 1000 }) });
     if (this.esq.boneTexture) this.esq.boneTexture.needsUpdate = true;
     this.u.tempo.value = this.pose.t % 1000;
   }

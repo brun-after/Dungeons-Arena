@@ -10,6 +10,28 @@ const prata = 0xdce5ed, titanio = 0x909ba9, cromo = 0xf1f6fa, aco = 0x677280;
 const grafite = 0x39404d, junta = 0x1d222c, fundo = 0x10121c, rubi = 0xf24a91;
 const V = (p:Ponto) => new Vector3(...p);
 
+// A placa tem o mesmo perfil e pivô quando está no corpo e na máquina.
+export type Placa = { osso:string; borda:Ponto[]; centro:Ponto; esp:number; eixo?:Ponto };
+export const PLACAS: readonly Placa[] = [-1,1].flatMap((s):Placa[]=>{
+  const x=91*s, lado=s<0?'r':'l';
+  return [
+    {osso:'spine_03',borda:[[s*7,1312,172],[s*92,1259,156],[s*175,1306,118],
+      [s*213,1362,73],[s*180,1453,101],[s*69,1471,143],[s*39,1448,161],
+      [s*57,1406,176]],centro:[s*108,1375,204],esp:28},
+    {osso:'thigh_'+lado,borda:[[x-s*48,792,38],[x+s*29,697,46],[x+s*74,763,9],
+      [x+s*78,862,12],[x+s*28,911,65],[x-s*27,874,74]],
+      centro:[x+s*19,811,95],esp:22,eixo:[s*.22,0,1]},
+    {osso:'calf_'+lado,borda:[[x,161,22],[x+49,199,-14],[x+81,380,-24],[x+64,479,23],
+      [x,447,66],[x-64,479,23],[x-81,380,-24],[x-49,199,-14]],centro:[x,361,83],esp:25},
+  ];
+});
+export const BRACADEIRAS: readonly Placa[] = [
+  {osso:'lowerarm_r',borda:[[-466,1473,-4],[-492,1538,-42],[-557,1534,-47],[-651,1500,-48],
+    [-670,1472,-21],[-646,1457,4],[-524,1478,24]],centro:[-538,1504,24],esp:18},
+  {osso:'lowerarm_r',borda:[[-478,1436,1],[-505,1383,-28],[-577,1390,-30],[-659,1413,-45],
+    [-665,1452,-13],[-532,1441,23]],centro:[-541,1420,27],esp:19},
+];
+
 /**
  * Relevos da carcaça em milímetros. Compartilham os índices, pesos e material
  * da pele articulada. A ordem deixa o segmento retrátil no fim do índice.
@@ -126,12 +148,16 @@ export class Relevos {
     }
   }
 
+  placa({osso,borda,centro,esp,eixo}:Placa) {
+    this.escudo([osso],borda,centro,esp,prata,eixo);
+  }
+
   tronco() {
     const p:Peso=['spine_03'];
+    // O encaixe fica exposto quando o braço se desdobra na máquina.
+    this.torno(p,[-151,1444,-57],[-1,0,0],[[-49,66,junta],[10,79,aco],[25,72,grafite],[33,49,junta]],18);
+    this.rotor(p,[-191,1444,-57],[-1,0,0],54,true);
     for (const s of [-1,1]) {
-      this.escudo(p,[[s*7,1312,172],[s*92,1259,156],[s*175,1306,118],
-        [s*213,1362,73],[s*180,1453,101],[s*69,1471,143],[s*39,1448,161],
-        [s*57,1406,176]],[s*108,1375,204],28);
       this.escudo(p,[[s*31,1461,149],[s*74,1479,139],[s*180,1457,99],[s*202,1473,45],
         [s*126,1534,47],[s*59,1524,84]],[s*99,1498,134],20,titanio);
       this.escudo(p,[[s*88,1481,81],[s*126,1504,64],[s*167,1510,22],[s*156,1487,-106],
@@ -270,9 +296,6 @@ export class Relevos {
       // Cada proteção gira com o próprio fêmur, livre da outra perna.
       this.torno(coxa,[x,837,-26],[0,1,0],[[-44,44,junta],[-26,67,aco],
         [-19,69,prata],[4,72,grafite],[18,68,aco],[39,57,junta]],16);
-      this.escudo(coxa,[[x-s*48,792,38],[x+s*29,697,46],[x+s*74,763,9],
-        [x+s*78,862,12],[x+s*28,911,65],[x-s*27,874,74]],
-        [x+s*19,811,95],22,prata,[s*.22,0,1]);
       this.escudo(coxa,[[x+s*64,683,-4],[x+s*72,745,21],[x+s*82,842,-6],
         [x+s*67,837,-77],[x+s*51,734,-71]],
         [x+s*88,773,-32],15,aco,[s,0,0]);
@@ -287,8 +310,6 @@ export class Relevos {
       this.rotor(perna,[x+83*s,541,-35],[s,0,0],45);
       this.escudo(perna,[[x,469,68],[x+64,517,44],[x+61,574,43],[x,609,68],
         [x-61,574,43],[x-64,517,44]],[x,548,94],26);
-      this.escudo(perna,[[x,161,22],[x+49,199,-14],[x+81,380,-24],[x+64,479,23],
-        [x,447,66],[x-64,479,23],[x-81,380,-24],[x-49,199,-14]],[x,361,83],25);
       this.torno(perna,[x,474,-57],[0,1,0],[[-39,38,junta],[-33,68,aco],[-25,72,prata],
         [-4,69,grafite],[1,61,aco],[23,53,junta],[30,36,junta]],14);
       this.pistao(perna,[x+43*s,144,-86],[x+55*s,456,-82],14);
@@ -331,10 +352,7 @@ export class Relevos {
     this.rotor(baixo,[-443,1455,11],[0,0,1],53);
     this.rotor(baixo,[-443,1455,-133],[0,0,-1],44);
     this.torno(baixo,[-444,1455,-12],[0,0,1],[[0,59,grafite],[6,60,titanio],[8,53,aco]],24);
-    this.escudo(baixo,[[-466,1473,-4],[-492,1538,-42],[-557,1534,-47],[-651,1500,-48],
-      [-670,1472,-21],[-646,1457,4],[-524,1478,24]],[-538,1504,24],18);
-    this.escudo(baixo,[[-478,1436,1],[-505,1383,-28],[-577,1390,-30],[-659,1413,-45],
-      [-665,1452,-13],[-532,1441,23]],[-541,1420,27],19);
+    for (const placa of BRACADEIRAS) this.placa(placa);
     this.escudo(baixo,[[-479,1468,2],[-514,1510,-110],[-640,1489,-99],[-655,1469,-47]],
       [-551,1533,-57],15,titanio,[0,1,0]);
     this.torno(baixo,[-484,1455,-69],[-1,0,0],[[-10,46,junta],[0,69,aco],

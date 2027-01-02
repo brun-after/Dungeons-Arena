@@ -6,6 +6,7 @@ import type { Entidade } from '../entities/entidade';
 import type { PontaElemental } from '../progression/vinculo';
 import type { Marcador } from './marcador';
 import type { OpcoesEntidades } from './sprites';
+import { KINGMACHINA } from './vivos/kingmachina';
 
 /** Quem está dentro de uma máquina fica parado nela: quem anda são as pernas dela. */
 export const naMaquina = (e: Entidade): boolean => !!e.tecno?.maquina && !e.invocacao;
@@ -21,7 +22,7 @@ export class TecnomagiaDosCorpos {
 
   desenhar(m: Marcador, e: Entidade, ctx: ContextoSimulacao, p: { x: number; y: number }, alturaPx: number, tick: number, agoraMs: number): void {
     // A conjuração da obra-prima dura mais do que o forno leva: a máquina já está pronta quando o círculo fecha.
-    if (e.acao && ctx.conteudo.artifice.obras.has(e.acao.habilidadeId)) this.o.vivos?.conjurando?.(e.acao.habilidadeId);
+    if (e.acao && ctx.conteudo.artifice.obras.has(e.acao.habilidadeId)) this.o.vivos?.conjurando?.(e.acao.habilidadeId,e.aparencia?.skin === KINGMACHINA);
     if (!e.tecno) return;
     const corpo = !!e.invocacao?.tecno;
     if (corpo && this.o.vivos?.tecnomagia) m.silhueta.visible = m.seta.visible = false;

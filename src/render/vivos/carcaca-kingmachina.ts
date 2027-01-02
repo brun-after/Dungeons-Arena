@@ -1,9 +1,14 @@
 import * as THREE from 'three';
 import { polir } from '../metal-kingmachina';
-import { Relevos } from './relevos-kingmachina';
+import { PLACAS, Relevos } from './relevos-kingmachina';
 
 export const CARCACA = 'carcaca-kingmachina';
 const recolhidas = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+const chassis = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+
+export function semPlacas(g: THREE.BufferGeometry) {
+  return chassis.get(g);
+}
 
 /** A versão curta compartilha os vértices. Só o ator que veste o Colosso troca de índice. */
 export function semBraco(g: THREE.BufferGeometry) {
@@ -132,6 +137,8 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
   relevos.dorso();
   relevos.quadril();
   relevos.pernas();
+  const semBlindagem = indices.length;
+  for (const placa of PLACAS) relevos.placa(placa);
   const corte = indices.length;
   relevos.braco();
   const braco: Perfil[] = [
@@ -201,5 +208,10 @@ export function montarCarcaca(pele: THREE.SkinnedMesh): void {
   for (const [nome,atributo] of Object.entries(geo.attributes)) curta.setAttribute(nome,atributo);
   curta.setIndex(indices.slice(0,corte));
   recolhidas.set(geo,curta);
+  const esqueleto = new THREE.BufferGeometry();
+  for (const [nome,atributo] of Object.entries(geo.attributes)) esqueleto.setAttribute(nome,atributo);
+  esqueleto.setIndex(curta.getIndex());
+  esqueleto.setDrawRange(0,semBlindagem);
+  chassis.set(geo,esqueleto);
   pele.parent?.add(malha);
 }

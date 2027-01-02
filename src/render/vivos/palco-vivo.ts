@@ -89,7 +89,7 @@ export interface PalcoDosVivos {
   /** Marco 63 (23/12/2026, D-239): os construtos e a máquina deste corpo (só a cena 3D); devolve a altura do topo em px. */
   tecnomagia?: (e: import('../../entities/entidade').Entidade, l: import('../cena3d/artifice/tecnomagia3d').LugarDaTecnomagia) => number | null;
   /** Marco 63: alguém conjura esta obra-prima (o modelo dela entra no forno). */
-  conjurando?: (obra: string) => void;
+  conjurando?: (obra: string, king?: boolean) => void;
   suporta: (modelo: string) => boolean;
   carregando?: (modelo: string) => boolean;
   /** 24/12/2026 (D-244): alguém deste modelo está por perto (o preparo dele começa); a alma dos mortos que são placas. */
