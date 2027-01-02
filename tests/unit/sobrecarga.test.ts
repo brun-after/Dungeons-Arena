@@ -48,8 +48,10 @@ function janelaDoTotem(e: Entidade) {
 describe('sobrecarga do Mago (D-225)', () => {
   it.each(['básico', 'voo', 'zona'])('da barra vazia à Descarga por %s após voltar à Âncora', via => {
     const { estado, j, boneco, eventos, de } = arena();
-    const agir = (cmd: Comando) => simular(estado, ctx, [{ tick: estado.tick, entidadeId: j.id, cmd }], eventos, DT_MS);
-    const movimento = (botao: number) => agir({ t:'movimentoClasse', botao });
+    const agir = (cmd: Comando) => {
+      simular(estado, ctx, [{ tick: estado.tick, entidadeId: j.id, cmd }], eventos, DT_MS);
+    };
+    const movimento = (botao: number) => { agir({ t:'movimentoClasse', botao }); };
     expect(sobrecargaDe(j)).toBe(0);
     movimento(1);
     expect(j.movimentoClasse?.ancora).toBeDefined();
