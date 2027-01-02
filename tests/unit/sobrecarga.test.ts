@@ -1,5 +1,5 @@
 // Marco 62 (13/12/2026, D-225): a sobrecarga do Mago — enche com as magias do elemento, os estágios fortalecem a
-// encarnação, o toque fere e cura, o básico com ela cheia solta a Descarga (e enche a mana), e segurada ela estoura.
+// encarnação, o toque fere e cura e o básico só dispara a Descarga na janela de retorno da Âncora.
 import { describe, expect, it } from 'vitest';
 import { ELEMENTOS_ENCARNAVEIS, multiplicadorEncarnacao, processarEncarnacoes, protecaoEncarnacao, velocidadeEncarnacao } from '../../src/combat/encarnacao';
 import { gastarMana, pagarPulso } from '../../src/combat/mana';
@@ -7,6 +7,7 @@ import { usarMovimento } from '../../src/combat/movimento-classe';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
 import { aoAgirComSobrecarga, descargaDe, descargaEntrePersonagens, estagioDaSobrecarga, processarSobrecarga, raioDaOnda, sobrecargaDe, valorDoToque } from '../../src/combat/sobrecarga';
 import { buscarEntidade, criarEstado } from '../../src/core/estado';
+import type { Comando } from '../../src/core/comandos';
 import { DT_MS } from '../../src/core/loop';
 import { simular, type EventoSimulacao } from '../../src/core/simulacao';
 import { ticksDe } from '../../src/core/tempo';
@@ -45,6 +46,37 @@ function janelaDoTotem(e: Entidade) {
 }
 
 describe('sobrecarga do Mago (D-225)', () => {
+  it.each(['básico', 'voo', 'zona'])('da barra vazia à Descarga por %s após voltar à Âncora', via => {
+    const { estado, j, boneco, eventos, de } = arena();
+    const agir = (cmd: Comando) => {
+      simular(estado, ctx, [{ tick: estado.tick, entidadeId: j.id, cmd }], eventos, DT_MS);
+    };
+    const movimento = (botao: number) => { agir({ t:'movimentoClasse', botao }); };
+    expect(sobrecargaDe(j)).toBe(0);
+    movimento(1);
+    expect(j.movimentoClasse?.ancora).toBeDefined();
+    movimento(1);
+    expect(sobrecargaDe(j)).toBe(100);
+    expect(de('descargaElemental')).toHaveLength(0);
+    if (via === 'voo') {
+      movimento(0);
+      const fim = obter(j.movimentoClasse?.modo?.ateTick);
+      movimento(0);
+      expect(j.movimentoClasse?.modo?.ateTick).toBeGreaterThan(fim);
+    } else if (via === 'zona') {
+      agir({ t:'movimentoClasse', botao:2, alvo:{ x:8, y:5 } });
+    } else {
+      agir({ t:'ataqueBasico', alvo:boneco.id });
+      // A janela é verificada no lançamento do básico, após a conjuração.
+      for (let i = 0; i < ticksDe(2500); i++) simular(estado, ctx, [], eventos, DT_MS);
+    }
+    const centro = via === 'zona' ? 8 : j.x;
+    expect(de('descargaElemental')).toEqual([expect.objectContaining({
+      instavel:false, origemX:centro, x:via === 'básico' ? boneco.x : centro,
+    })]);
+    expect(sobrecargaDe(j)).toBe(0);
+  });
+
   it('em voo multiplica o ganho da magia e do básico, inclusive após perder a velocidade extra', () => {
     const { estado, j, boneco, eventos } = arena();
     encarnado(j, 'fogo');

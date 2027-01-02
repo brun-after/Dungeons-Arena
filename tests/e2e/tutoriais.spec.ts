@@ -24,6 +24,10 @@ test('Próximo exige cada ação do menu e a bancada ensina as fusões sem gasta
   await guia.getByText('Tutorial do jogo',{ exact:true }).click({ timeout:45000 });
   await proximo.click();
   await proximo.click();
+  await expect(guia).toContainText('Acerte a placa e o corpo');
+  await proximo.click();
+  await expect(guia).toContainText('Abra a guarda dos veteranos');
+  await proximo.click();
   await bloqueado('Menu');
   await alvo('.botao-mochila');
   await bloqueado('Habilidades');
@@ -37,6 +41,11 @@ test('Próximo exige cada ação do menu e a bancada ensina as fusões sem gasta
   await chave('aba-ficha');
   await bloqueado('?');
   await alvo('.botao-dica');
+  await proximo.click();
+  await expect(guia).toContainText('Maestria de Classe');
+  await chave('aba-habilidades');
+  if (!await mochila.locator('.maestria-classe').count()) await alvo('.abrir-carta');
+  await expect(mochila.locator('.maestria-classe')).toBeVisible();
   await proximo.click();
   await chave('aba-itens');
   await bloqueado('Equipamentos');
@@ -126,6 +135,29 @@ test('Druida acompanha as duas transformações e a saída pelo estado da partid
   }
 });
 
+test('o update do voo leva aos três controles de Descarga do Mago', async ({ page, isMobile }) => {
+  await page.goto('/?jogo=campanha&slot=0&classe=mago');
+  const guia = page.locator('.guia-partida');
+  const nota = guia.locator('.guia-nota').filter({ hasText:'prolongar o voo' });
+  await expect(nota).toBeVisible({ timeout:45000 });
+  if (isMobile) await nota.tap();
+  else await nota.click();
+  for (const [indice, titulo, comando] of [
+    [0,'Solte a Descarga no ar','Shift para decolar e Shift de novo com 100%'],
+    [2,'Descarregue à distância','aperte X'],
+    [1,'Mire a Descarga com o básico','V duas vezes, depois ataque básico'],
+  ] as const) {
+    await expect(guia.locator('h3')).toHaveText(titulo);
+    await expect(guia).toContainText(comando);
+    await expect(page.getByTestId('movimento-classe-' + String(indice))).toHaveClass(/guia-alvo/);
+    if (indice !== 1) await guia.getByText('Próximo').click();
+  }
+  await expect(guia).toContainText('2,5 s');
+  await guia.getByText('Próximo').click();
+  await expect(guia).toContainText('V duas vezes, depois Shift duas vezes');
+  await expect(page.getByTestId('movimento-classe-1')).toHaveClass(/guia-alvo/);
+});
+
 test('arquivo no menu, links para aulas e simulação sem entrar na partida', async ({ page }) => {
   await page.goto('/?jogar=1');
   await page.getByRole('button',{ name:/Tutoriais e updates/ }).click();
@@ -168,6 +200,8 @@ test('guia na partida, troca de classe, pular e desativar sem silenciar notas', 
   await expect(guia).not.toContainText('Mago');
   await guia.getByText('Tutorial do jogo').click();
   await expect(page.getByTestId('movimento-classe-0')).toHaveClass(/guia-alvo/);
+  await guia.getByText('Próximo').click();
+  await guia.getByText('Próximo').click();
   await guia.getByText('Próximo').click();
   await guia.getByText('Próximo').click();
   await page.locator('.botao-mochila.guia-alvo').click();
