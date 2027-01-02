@@ -143,9 +143,9 @@ test('o update do voo leva aos três controles de Descarga do Mago', async ({ pa
   if (isMobile) await nota.tap();
   else await nota.click();
   for (const [indice, titulo, comando] of [
-    [0,'Solte a Descarga no ar','Shift → Shift'],
+    [0,'Solte a Descarga no ar','Shift para decolar e Shift de novo com 100%'],
     [2,'Descarregue à distância','aperte X'],
-    [1,'Mire a Descarga com o básico','V → V → ataque básico'],
+    [1,'Mire a Descarga com o básico','V duas vezes, depois ataque básico'],
   ] as const) {
     await expect(guia.locator('h3')).toHaveText(titulo);
     await expect(guia).toContainText(comando);
@@ -154,7 +154,7 @@ test('o update do voo leva aos três controles de Descarga do Mago', async ({ pa
   }
   await expect(guia).toContainText('2,5 s');
   await guia.getByText('Próximo').click();
-  await expect(guia).toContainText('V → V → Shift → Shift');
+  await expect(guia).toContainText('V duas vezes, depois Shift duas vezes');
   await expect(page.getByTestId('movimento-classe-1')).toHaveClass(/guia-alvo/);
 });
 
